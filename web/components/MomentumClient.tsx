@@ -675,8 +675,8 @@ const MethodsPanel: React.FC<{ methods: MomentumMethods }> = ({ methods }) => {
               {samples.map((s) => (
                 <li key={s.sample}>
                   {s.sample}:{' '}
-                  {s.available && s.mean_ic !== undefined
-                    ? `${s.mean_ic.toFixed(2)} over ${s.n_dates} dates (equal-weight ${s.equal_weight_mean_ic?.toFixed(2)})`
+                  {s.available && s.mean_ic != null
+                    ? `${s.mean_ic.toFixed(2)} over ${s.n_dates} dates (equal-weight ${s.equal_weight_mean_ic != null ? s.equal_weight_mean_ic.toFixed(2) : 'missing'})`
                     : `not available yet${s.reason ? ` (${s.reason})` : ''}`}
                 </li>
               ))}

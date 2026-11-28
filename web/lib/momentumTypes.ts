@@ -131,8 +131,8 @@ export interface MomentumValidationSample {
   sample: string;
   available: boolean;
   reason?: string;
-  mean_ic?: number;
-  equal_weight_mean_ic?: number;
+  mean_ic?: number | null;
+  equal_weight_mean_ic?: number | null;
   n_dates?: number;
   date_range?: string[];
   components_used?: string[];
