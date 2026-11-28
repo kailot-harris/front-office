@@ -269,6 +269,18 @@ describe('MomentumClient: tooltips, methods panel, language', () => {
     for (const d of DATA.methods.flags.definitions) expect(panel.textContent).toContain(d.label);
   });
 
+  it('shows a validation sample whose figures could not be computed as not available, without crashing', async () => {
+    const user = userEvent.setup();
+    const data: MomentumPayload = structuredClone(DATA);
+    const sample = data.methods.combined_score.validation.current_season[0];
+    sample.mean_ic = null;
+    sample.equal_weight_mean_ic = null;
+    render(<MomentumClient data={data} />);
+    await user.click(screen.getByRole('button', { name: 'How this is calculated' }));
+    const item = screen.getByText((_, el) => el?.tagName === 'LI' && (el.textContent ?? '').startsWith(`${sample.sample}:`));
+    expect(item.textContent).toContain('not available yet');
+  });
+
   it('uses no betting terms or internal jargon in visible text, even fully expanded', async () => {
     const user = userEvent.setup();
     render(<MomentumClient data={DATA} />);
