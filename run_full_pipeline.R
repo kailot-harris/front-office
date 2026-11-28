@@ -122,6 +122,14 @@ run_stage("roster_bottom_up_engine.R", "Generate 30-Team Bottom-Up Standings & F
 run_stage("build_tactical_events_dataset.R", "Extract After-Timeout Possessions & Challenge Outcomes",
           output = file.path(CACHE_DIR, "pbp_timeout_cache.rds"))
 
+# 3.9. Refresh the season schedule cache BEFORE the first stage that reads it (issue #273).
+# The simulator, the prediction logger and TreeSHAP read cache/matchups_schedule_<season>.rds,
+# which was previously refreshed only by stage 9, so games added that day were missed.
+run_stage("tools/refresh_matchups_schedule.R",
+          "Refresh Season Schedule Ahead of Simulation & TreeSHAP",
+          call_fn = "run_refresh_matchups_schedule",
+          output = CACHE_MATCHUPS_SCHEDULE(MATCHUPS_HOOPR_SEASON))
+
 # Season-long projections (issue #18). This stage consumes the shot-quality,
 # RAPM, and bottom-up engines above and writes BOTH cache/ and web/public/data/.
 # Every projection-dependent stage below (coaching, clutch, defense, DNA,
