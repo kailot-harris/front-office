@@ -1005,6 +1005,129 @@ if (!dir.exists(WEB_MEDIA_DIR)) dir.create(WEB_MEDIA_DIR, recursive = TRUE)
 }
 
 # ------------------------------------------------------------------------------
+# ASSERTION I - SHAP coverage for prior-history games (NBA_analytics#279).
+#
+# Using only the uncommitted web/public/data/ files, verifies that every game
+# where both teams already have at least one completed game strictly before
+# game_date (d < g$game_date, matching web/tests/contracts/game_detail.contract.test.ts)
+# has a non-null xgboost_shap payload in games/<id>.json (when has_game_detail
+# is true) or explainability/<id>.json (when has_explainability is true).
+# Missing attribution files for games marked has_game_detail/has_explainability
+# are also flagged. Non-fatal (fatal = FALSE) at rollout.
+# ------------------------------------------------------------------------------
+.assert_shap_coverage <- function(web_data_dir = WEB_DATA_DIR, max_ids = 20L) {
+  or_else <- function(x, y) if (is.null(x)) y else x
+  res_fn <- function(pass, summary, detail, flagged_ids = character(0), prior_total = 0L) {
+    list(id = "I",
+         name = "SHAP coverage for prior-history games (NBA#279)",
+         pass = pass,
+         fatal = FALSE,
+         flagged_ids = flagged_ids,
+         prior_history_count = prior_total,
+         summary = summary,
+         detail = detail)
+  }
+
+  slates_path <- file.path(web_data_dir, "matchups_slates.json")
+  if (!file.exists(slates_path)) {
+    return(res_fn(
+      FALSE,
+      "matchups_slates.json missing (reported, non-fatal)",
+      "    [WARN]    cannot check xgboost_shap coverage without matchups_slates.json"))
+  }
+
+  ms <- tryCatch(
+    jsonlite::fromJSON(slates_path, simplifyVector = FALSE),
+    error = function(e) NULL
+  )
+  if (is.null(ms) || is.null(ms$matchups)) {
+    return(res_fn(
+      FALSE,
+      "matchups_slates.json unreadable (reported, non-fatal)",
+      "    [WARN]    failed to parse matchups_slates.json for xgboost_shap coverage"))
+  }
+
+  matchups <- ms$matchups
+  completed_dates <- new.env(hash = TRUE, parent = emptyenv())
+  for (g in matchups) {
+    if (!isTRUE(g$is_completed)) next
+    gd <- as.character(or_else(g$game_date, ""))
+    for (tm in c(as.character(or_else(g$away_team, "")),
+                 as.character(or_else(g$home_team, "")))) {
+      if (!nzchar(tm)) next
+      completed_dates[[tm]] <- c(completed_dates[[tm]], gd)
+    }
+  }
+
+  prior_total <- 0L
+  flagged_ids <- character(0)
+  flagged_labels <- character(0)
+
+  for (g in matchups) {
+    away <- as.character(or_else(g$away_team, ""))
+    home <- as.character(or_else(g$home_team, ""))
+    gd   <- as.character(or_else(g$game_date, ""))
+    away_prior <- sum(or_else(completed_dates[[away]], character(0)) < gd)
+    home_prior <- sum(or_else(completed_dates[[home]], character(0)) < gd)
+    if (away_prior < 1L || home_prior < 1L) next
+
+    prior_total <- prior_total + 1L
+    gid <- as.character(or_else(g$game_id, ""))
+    reason <- NULL
+
+    if (isTRUE(g$has_game_detail)) {
+      src_path <- file.path(web_data_dir, "games", paste0(gid, ".json"))
+      if (!file.exists(src_path)) {
+        reason <- "missing games/<id>.json"
+      } else {
+        obj <- tryCatch(jsonlite::fromJSON(src_path, simplifyVector = FALSE),
+                        error = function(e) NULL)
+        shap <- if (is.null(obj)) NULL else obj$data$explainability$xgboost_shap
+        if (is.null(shap)) reason <- "xgboost_shap is null"
+      }
+    } else if (isTRUE(g$has_explainability)) {
+      src_path <- file.path(web_data_dir, "explainability", paste0(gid, ".json"))
+      if (!file.exists(src_path)) {
+        reason <- "missing explainability/<id>.json"
+      } else {
+        obj <- tryCatch(jsonlite::fromJSON(src_path, simplifyVector = FALSE),
+                        error = function(e) NULL)
+        shap <- if (is.null(obj)) NULL else obj$data$xgboost_shap
+        if (is.null(shap)) reason <- "xgboost_shap is null"
+      }
+    } else {
+      reason <- "no attribution source"
+    }
+
+    if (!is.null(reason)) {
+      flagged_ids <- c(flagged_ids, gid)
+      flagged_labels <- c(flagged_labels, sprintf("%s (%s %s @ %s: %s)", gid, gd, away, home, reason))
+    }
+  }
+
+  n_flagged <- length(flagged_ids)
+  if (n_flagged == 0L) {
+    return(res_fn(
+      TRUE,
+      sprintf("0 of %d prior-history game(s) missing xgboost_shap", prior_total),
+      sprintf("    all %d prior-history game(s) carry non-null xgboost_shap", prior_total),
+      flagged_ids, prior_total))
+  }
+
+  shown <- utils::head(flagged_labels, max_ids)
+  detail <- paste0("    ", shown)
+  if (n_flagged > max_ids) {
+    detail <- c(detail, sprintf("    +%d more", n_flagged - max_ids))
+  }
+  res_fn(
+    FALSE,
+    sprintf("%d of %d prior-history game(s) missing xgboost_shap (reported, non-fatal)",
+            n_flagged, prior_total),
+    detail,
+    flagged_ids, prior_total)
+}
+
+# ------------------------------------------------------------------------------
 # Commit / push sequence. ONLY reached when dry_run = FALSE and every fatal
 # assertion passed. Commits the published tree and pushes NBA_analytics --
 # nothing more. The deploy belongs to the aggregator's sync-sports.yml.
@@ -1549,7 +1672,8 @@ publish_web <- function(dry_run = TRUE,
     .assert_payload_provenance(run_start),
     .assert_web_contracts(skip_contracts),
     .assert_manifest_and_coverage(WEB_DATA_DIR, schedule_path = CACHE_MATCHUPS_SCHEDULE(season)),
-    .assert_lifecycle(WEB_DATA_DIR)
+    .assert_lifecycle(WEB_DATA_DIR),
+    .assert_shap_coverage(WEB_DATA_DIR)
   )
 
   passed  <- vapply(checks, function(ch) isTRUE(ch$pass), logical(1))
