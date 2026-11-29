@@ -791,11 +791,11 @@ source("config.R")
 #
 # The suite that does ask already exists, and as of today it runs in CI - but
 # CI runs over the COMMITTED tree, i.e. after a publish, which is too late to
-# stop one. Pointing its `contracts` stage at the uncommitted payload is the
-# whole of this assertion. It is vitest over JSON: no browser, no build,
-# about three seconds.
+# stop one. Pointing its `contracts` and `components` stages (`--only=contracts,components`)
+# at the uncommitted payload is the whole of this assertion. It runs vitest over
+# JSON + jsdom component renders against web/public/data/*.json: no browser, no build.
 #
-# ONLY the `contracts` stage. typecheck, lint, build and e2e are claims about
+# ONLY `contracts,components`. typecheck, lint, build and e2e are claims about
 # the code, and the code is not what this gate is deciding about.
 #
 # FATAL, with a documented escape valve: web/tests/known-issues.json. The
@@ -813,7 +813,7 @@ source("config.R")
 .PW_WEB_RUNNER  <- file.path("scripts", "run-test-suite.mjs")
 
 .pw_contract_result <- function(pass, fatal, summary, detail) {
-  list(id = "G", name = "web dataset contracts (vitest node project)",
+  list(id = "G", name = "web dataset contracts & components (vitest node + jsdom)",
        pass = pass, fatal = fatal, summary = summary, detail = detail)
 }
 
@@ -851,7 +851,7 @@ source("config.R")
   old_wd <- getwd()
   on.exit(setwd(old_wd), add = TRUE)
   setwd(web_dir)
-  out <- suppressWarnings(system2(node, c(shQuote(.PW_WEB_RUNNER), "--only=contracts"),
+  out <- suppressWarnings(system2(node, c(shQuote(.PW_WEB_RUNNER), "--only=contracts,components"),
                                   stdout = TRUE, stderr = TRUE))
   st  <- attr(out, "status")
   setwd(old_wd)
@@ -870,8 +870,8 @@ source("config.R")
 
   .pw_contract_result(
     status == 0L, TRUE,
-    sprintf("%s - %s", if (status == 0L) "no undocumented contract failures" else
-            "payload FAILS the contract suite; publishing it would ship the defect",
+    sprintf("%s - %s", if (status == 0L) "no undocumented contract or component failures" else
+            "payload FAILS the contract or component suite; publishing it would ship the defect",
             if (length(counts) && nzchar(counts)) counts else sprintf("runner exit %d", status)),
     detail)
 }

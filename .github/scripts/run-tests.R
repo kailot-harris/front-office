@@ -46,7 +46,8 @@ RUN_TESTS_DIR <- c(
   "tests/unit/test_offseason_lifecycle_gate.R",
   "tests/unit/test_season_lifecycle_freeze.R",
   "tests/unit/test_publish_push_rebase.R",
-  "tests/unit/test_landing_digest_game_end.R"
+  "tests/unit/test_landing_digest_game_end.R",
+  "tests/test_publish_gate_components.R"
 )
 
 # Deliberately not run, and why. Every entry here is a measured reason, not a
