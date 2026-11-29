@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-11-29T05:09:38Z",
-  "totalResolvedGames": 272,
-  "overallAccuracy": 0.6287,
-  "brierScore": 0.2203,
-  "brierSkillScore": 0.119,
-  "logLoss": 0.6264,
-  "homeWinRate": 0.5074,
-  "weightedCalibError": 0.07,
+  "generated_at": "2026-11-29T14:02:23Z",
+  "totalResolvedGames": 277,
+  "overallAccuracy": 0.6282,
+  "brierScore": 0.2226,
+  "brierSkillScore": 0.1095,
+  "logLoss": 0.6326,
+  "homeWinRate": 0.509,
+  "weightedCalibError": 0.0731,
   "calibrationStatus": "OPTIMAL",
   "calibration": [
     {
@@ -19,9 +19,9 @@
     {
       "bin": "10-20%",
       "midpoint": 0.15,
-      "count": 11,
-      "meanPredictedProb": 0.1564,
-      "empiricalWinRate": 0.1818
+      "count": 12,
+      "meanPredictedProb": 0.1543,
+      "empiricalWinRate": 0.25
     },
     {
       "bin": "20-30%",
@@ -33,9 +33,9 @@
     {
       "bin": "30-40%",
       "midpoint": 0.35,
-      "count": 33,
-      "meanPredictedProb": 0.3517,
-      "empiricalWinRate": 0.3333
+      "count": 34,
+      "meanPredictedProb": 0.3515,
+      "empiricalWinRate": 0.3235
     },
     {
       "bin": "40-50%",
@@ -47,9 +47,9 @@
     {
       "bin": "50-60%",
       "midpoint": 0.55,
-      "count": 40,
-      "meanPredictedProb": 0.5421,
-      "empiricalWinRate": 0.45
+      "count": 41,
+      "meanPredictedProb": 0.5411,
+      "empiricalWinRate": 0.4634
     },
     {
       "bin": "60-70%",
@@ -61,9 +61,9 @@
     {
       "bin": "70-80%",
       "midpoint": 0.75,
-      "count": 39,
+      "count": 41,
       "meanPredictedProb": 0.7516,
-      "empiricalWinRate": 0.6154
+      "empiricalWinRate": 0.6098
     },
     {
       "bin": "80-90%",
@@ -83,20 +83,20 @@
   "accuracyDrift": [
     {
       "season": "2027",
-      "games": 272,
-      "accuracy": 0.6287,
-      "brierScore": 0.2203
+      "games": 277,
+      "accuracy": 0.6282,
+      "brierScore": 0.2226
     }
   ],
   "residualDistribution": [
     {
       "bucket": "< -0.4",
-      "count": 56,
+      "count": 58,
       "label": "Large Under-forecast"
     },
     {
       "bucket": "-0.4 to -0.2",
-      "count": 44,
+      "count": 45,
       "label": "Moderate Under-forecast"
     },
     {
@@ -111,23 +111,23 @@
     },
     {
       "bucket": "0.2 to 0.4",
-      "count": 44,
+      "count": 45,
       "label": "Moderate Over-forecast"
     },
     {
       "bucket": "> 0.4",
-      "count": 81,
+      "count": 82,
       "label": "Large Over-forecast"
     }
   ],
   "genuineForecast": {
-    "totalGames": 272,
-    "overallAccuracy": 0.6287,
-    "brierScore": 0.2203,
-    "brierSkillScore": 0.119,
-    "logLoss": 0.6264,
-    "homeWinRate": 0.5074,
-    "weightedCalibError": 0.07,
+    "totalGames": 277,
+    "overallAccuracy": 0.6282,
+    "brierScore": 0.2226,
+    "brierSkillScore": 0.1095,
+    "logLoss": 0.6326,
+    "homeWinRate": 0.509,
+    "weightedCalibError": 0.0731,
     "calibrationStatus": "OPTIMAL",
     "calibration": [
       {
@@ -140,9 +140,9 @@
       {
         "bin": "10-20%",
         "midpoint": 0.15,
-        "count": 11,
-        "meanPredictedProb": 0.1564,
-        "empiricalWinRate": 0.1818
+        "count": 12,
+        "meanPredictedProb": 0.1543,
+        "empiricalWinRate": 0.25
       },
       {
         "bin": "20-30%",
@@ -154,9 +154,9 @@
       {
         "bin": "30-40%",
         "midpoint": 0.35,
-        "count": 33,
-        "meanPredictedProb": 0.3517,
-        "empiricalWinRate": 0.3333
+        "count": 34,
+        "meanPredictedProb": 0.3515,
+        "empiricalWinRate": 0.3235
       },
       {
         "bin": "40-50%",
@@ -168,9 +168,9 @@
       {
         "bin": "50-60%",
         "midpoint": 0.55,
-        "count": 40,
-        "meanPredictedProb": 0.5421,
-        "empiricalWinRate": 0.45
+        "count": 41,
+        "meanPredictedProb": 0.5411,
+        "empiricalWinRate": 0.4634
       },
       {
         "bin": "60-70%",
@@ -182,9 +182,9 @@
       {
         "bin": "70-80%",
         "midpoint": 0.75,
-        "count": 39,
+        "count": 41,
         "meanPredictedProb": 0.7516,
-        "empiricalWinRate": 0.6154
+        "empiricalWinRate": 0.6098
       },
       {
         "bin": "80-90%",
@@ -204,20 +204,20 @@
     "accuracyDrift": [
       {
         "season": "2027",
-        "games": 272,
-        "accuracy": 0.6287,
-        "brierScore": 0.2203
+        "games": 277,
+        "accuracy": 0.6282,
+        "brierScore": 0.2226
       }
     ],
     "residualDistribution": [
       {
         "bucket": "< -0.4",
-        "count": 56,
+        "count": 58,
         "label": "Large Under-forecast"
       },
       {
         "bucket": "-0.4 to -0.2",
-        "count": 44,
+        "count": 45,
         "label": "Moderate Under-forecast"
       },
       {
@@ -232,12 +232,12 @@
       },
       {
         "bucket": "0.2 to 0.4",
-        "count": 44,
+        "count": 45,
         "label": "Moderate Over-forecast"
       },
       {
         "bucket": "> 0.4",
-        "count": 81,
+        "count": 82,
         "label": "Large Over-forecast"
       }
     ]
@@ -371,8 +371,8 @@
     ]
   },
   "rowCounts": {
-    "resolvedTotal": 2912,
-    "genuinePregame": 272,
+    "resolvedTotal": 2917,
+    "genuinePregame": 277,
     "seededHindsight": 2631
   }
 }
