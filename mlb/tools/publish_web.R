@@ -1016,10 +1016,10 @@ source("config.R")
 # ------------------------------------------------------------------------------
 # ASSERTION G - web dataset contracts.
 #
-# Runs the vitest node contract suite (`web/scripts/run-test-suite.mjs
-# --only=contracts`) over the uncommitted `web/public/data/*.json` payloads
-# before a publish commit can happen. Seconds: vitest over JSON, no browser and
-# no build.
+# Runs the vitest node contract suite and jsdom component suite
+# (`web/scripts/run-test-suite.mjs --only=contracts,components`) over the
+# uncommitted `web/public/data/*.json` payloads before a publish commit can
+# happen. No browser and no build.
 #
 # FATAL, with a documented escape valve: web/tests/known-issues.json. The
 # runner reports a listed failure as KNOWN and still exits 0, so a defect
@@ -1035,7 +1035,7 @@ source("config.R")
 .PW_WEB_RUNNER  <- file.path("scripts", "run-test-suite.mjs")
 
 .pw_contract_result <- function(pass, fatal, summary, detail) {
-  list(id = "G", name = "web dataset contracts (vitest node project)",
+  list(id = "G", name = "web dataset contracts & components (vitest node + jsdom)",
        pass = pass, fatal = fatal, summary = summary, detail = detail)
 }
 
@@ -1071,7 +1071,7 @@ source("config.R")
   old_wd <- getwd()
   on.exit(setwd(old_wd), add = TRUE)
   setwd(web_dir)
-  out <- suppressWarnings(system2(node, c(shQuote(.PW_WEB_RUNNER), "--only=contracts"),
+  out <- suppressWarnings(system2(node, c(shQuote(.PW_WEB_RUNNER), "--only=contracts,components"),
                                   stdout = TRUE, stderr = TRUE))
   st  <- attr(out, "status")
   setwd(old_wd)
@@ -1088,8 +1088,8 @@ source("config.R")
 
   .pw_contract_result(
     status == 0L, TRUE,
-    sprintf("%s - %s", if (status == 0L) "no undocumented contract failures" else
-            "payload FAILS the contract suite; publishing it would ship the defect",
+    sprintf("%s - %s", if (status == 0L) "no undocumented contract or component failures" else
+            "payload FAILS the contract or component suite; publishing it would ship the defect",
             if (length(counts) && nzchar(counts)) counts else sprintf("runner exit %d", status)),
     detail)
 }

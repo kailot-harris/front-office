@@ -8,9 +8,10 @@ const alias = { '@': path.resolve(import.meta.dirname) };
 const jsx = { jsx: { runtime: 'automatic' as const, importSource: 'react' } };
 
 /**
- * Node project for MLB Analytics dataset contract, invariant, referential,
- * and asset tests. Invoked by `scripts/run-test-suite.mjs --only=contracts`
- * and by `tools/publish_web.R` Assertion G.
+ * Node and jsdom component projects for MLB Analytics dataset contract,
+ * invariant, referential, asset, and component tests. Invoked by
+ * `scripts/run-test-suite.mjs --only=contracts,components` and by
+ * `tools/publish_web.R` Assertion G.
  */
 export default defineConfig({
   resolve: { alias },
@@ -27,9 +28,21 @@ export default defineConfig({
           environment: 'node',
           include: [
             'tests/contracts/**/*.test.ts',
-            'tests/unit/**/*.test.{ts,tsx}',
+            'tests/unit/**/*.test.ts',
             'tests/drift/**/*.test.ts',
             'tests/*.test.ts',
+          ],
+        },
+      },
+      {
+        resolve: { alias },
+        oxc: jsx,
+        test: {
+          name: 'components',
+          environment: 'jsdom',
+          include: [
+            'tests/components/**/*.test.{ts,tsx}',
+            'tests/unit/**/*.test.tsx',
           ],
         },
       },
