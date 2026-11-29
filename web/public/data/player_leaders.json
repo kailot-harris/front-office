@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-29T09:30:37Z",
+  "generated_at": "2026-11-29T22:00:24Z",
   "season": "2026",
   "season_type": "REG",
   "through_date": "2026-11-27",
@@ -1418,7 +1418,7 @@
       "unit_label": "designed carries",
       "minimum_full_season": 100,
       "minimum_constant": "LEADERS_MIN_DESIGNED_CARRIES_RUSHING_RATES",
-      "through_date": "2026-11-25",
+      "through_date": "2026-11-26",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -1463,8 +1463,8 @@
           "position": "RB",
           "value": 2.5094,
           "sample": 159,
-          "required": 58.8,
-          "team_games_played": 10
+          "required": 64.7,
+          "team_games_played": 11
         },
         {
           "rank": 4,
@@ -1501,17 +1501,6 @@
         },
         {
           "rank": 7,
-          "player_id": "00-0040236",
-          "player": "Kyle Monangai",
-          "team": "CHI",
-          "position": "RB",
-          "value": 2.3529,
-          "sample": 68,
-          "required": 58.8,
-          "team_games_played": 10
-        },
-        {
-          "rank": 8,
           "player_id": "00-0039794",
           "player": "Braelon Allen",
           "team": "NYJ",
@@ -1522,18 +1511,7 @@
           "team_games_played": 11
         },
         {
-          "rank": 9,
-          "player_id": "00-0034844",
-          "player": "Saquon Barkley",
-          "team": "PHI",
-          "position": "RB",
-          "value": 2.2326,
-          "sample": 86,
-          "required": 58.8,
-          "team_games_played": 10
-        },
-        {
-          "rank": 10,
+          "rank": 8,
           "player_id": "00-0036919",
           "player": "Kenny Gainwell",
           "team": "TB",
@@ -1542,6 +1520,28 @@
           "sample": 67,
           "required": 58.8,
           "team_games_played": 10
+        },
+        {
+          "rank": 9,
+          "player_id": "00-0032764",
+          "player": "Derrick Henry",
+          "team": "BAL",
+          "position": "RB",
+          "value": 2.1111,
+          "sample": 198,
+          "required": 64.7,
+          "team_games_played": 11
+        },
+        {
+          "rank": 10,
+          "player_id": "00-0034844",
+          "player": "Saquon Barkley",
+          "team": "PHI",
+          "position": "RB",
+          "value": 2.1099,
+          "sample": 91,
+          "required": 64.7,
+          "team_games_played": 11
         }
       ]
     },
@@ -2522,7 +2522,7 @@
       "unit_label": "season total",
       "minimum_full_season": null,
       "minimum_constant": null,
-      "through_date": "2026-11-25",
+      "through_date": "2026-11-26",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -2532,8 +2532,8 @@
       "source": "nflreadr::load_pfr_advstats(stat_type = \"def\")",
       "refresh": "pipeline_and_evening",
       "formula": "sum(PFR def_pressures)",
-      "candidates": 831,
-      "qualified_count": 541,
+      "candidates": 832,
+      "qualified_count": 544,
       "excluded_no_value": 0,
       "notes": null,
       "leaders": [
@@ -2543,10 +2543,10 @@
           "player": "Gregory Rousseau",
           "team": "BUF",
           "position": "LB",
-          "value": 39,
+          "value": 40,
           "sample": null,
           "required": null,
-          "team_games_played": 10
+          "team_games_played": 11
         },
         {
           "rank": 2,
@@ -2579,7 +2579,7 @@
           "value": 31,
           "sample": null,
           "required": null,
-          "team_games_played": 10
+          "team_games_played": 11
         },
         {
           "rank": 5,
@@ -2590,7 +2590,7 @@
           "value": 27,
           "sample": null,
           "required": null,
-          "team_games_played": 10
+          "team_games_played": 11
         },
         {
           "rank": 5,
@@ -3024,7 +3024,7 @@
       }
     ],
     "diagnostics": {
-      "snap_link_rate": 0.9974
+      "snap_link_rate": 0.9985
     },
     "nulls": "Values that cannot be supported are null with a reason; nothing is imputed or synthesised."
   },
@@ -3035,6 +3035,7 @@
     "players": "nflreadr::load_players() for the pfr -> gsis link (09:00 pipeline)",
     "pfr_rush": "nflreadr::load_pfr_advstats(stat_type = \"rush\") (09:00 pipeline)",
     "pfr_def": "nflreadr::load_pfr_advstats(stat_type = \"def\") (09:00 pipeline)",
-    "study": "tools/leader_reliability_study.R at 75998e2d55f705d76f4ee4530829d01f81122894"
+    "study": "tools/leader_reliability_study.R at 75998e2d55f705d76f4ee4530829d01f81122894",
+    "evening_refresh": "Non-model cards rebuilt by tools/refresh_live_results.R from the nflverse release files at 2026-11-29T22:00:24Z; total EPA copied from the 09:00 run"
   }
 }
