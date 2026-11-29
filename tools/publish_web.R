@@ -597,10 +597,11 @@ if (!dir.exists(WEB_MEDIA_DIR)) dir.create(WEB_MEDIA_DIR, recursive = TRUE)
 # The suite that does ask already exists in this repo and runs in CI -- but CI
 # runs over the COMMITTED tree, i.e. after a publish, which is too late to
 # stop one. G points the same assertions at the UNCOMMITTED payload, through
-# the suite's own `contracts` stage. Seconds: vitest over JSON, no browser and
-# no build.
+# the suite's own `contracts` and `components` stages (`--only=contracts,components`).
+# Vitest over JSON + jsdom component renders against the real web/public/data/*.json
+# payloads, with no Next.js build and no browser.
 #
-# ONLY the `contracts` stage. typecheck, lint, build and e2e are claims about
+# ONLY `contracts,components`. typecheck, lint, build and e2e are claims about
 # the code, and the code is not what this gate is deciding about.
 #
 # Lettered G in all three repos even though this file has A to F, so the
@@ -621,7 +622,7 @@ if (!dir.exists(WEB_MEDIA_DIR)) dir.create(WEB_MEDIA_DIR, recursive = TRUE)
 .PW_WEB_RUNNER  <- file.path("scripts", "run-test-suite.mjs")
 
 .pw_contract_result <- function(pass, fatal, summary, detail) {
-  list(id = "G", name = "web dataset contracts (vitest node project)",
+  list(id = "G", name = "web dataset contracts & components (vitest node + jsdom)",
        pass = pass, fatal = fatal, summary = summary, detail = detail)
 }
 
@@ -659,7 +660,7 @@ if (!dir.exists(WEB_MEDIA_DIR)) dir.create(WEB_MEDIA_DIR, recursive = TRUE)
   old_wd <- getwd()
   on.exit(setwd(old_wd), add = TRUE)
   setwd(web_dir)
-  out <- suppressWarnings(system2(node, c(shQuote(.PW_WEB_RUNNER), "--only=contracts"),
+  out <- suppressWarnings(system2(node, c(shQuote(.PW_WEB_RUNNER), "--only=contracts,components"),
                                   stdout = TRUE, stderr = TRUE))
   st  <- attr(out, "status")
   setwd(old_wd)
@@ -678,8 +679,8 @@ if (!dir.exists(WEB_MEDIA_DIR)) dir.create(WEB_MEDIA_DIR, recursive = TRUE)
 
   .pw_contract_result(
     status == 0L, TRUE,
-    sprintf("%s - %s", if (status == 0L) "no undocumented contract failures" else
-            "payload FAILS the contract suite; publishing it would ship the defect",
+    sprintf("%s - %s", if (status == 0L) "no undocumented contract or component failures" else
+            "payload FAILS the contract or component suite; publishing it would ship the defect",
             if (length(counts) && nzchar(counts)) counts else sprintf("runner exit %d", status)),
     detail)
 }
