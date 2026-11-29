@@ -16,6 +16,7 @@
  *   node scripts/run-test-suite.mjs                 # everything
  *   node scripts/run-test-suite.mjs --fast          # skip build + e2e
  *   node scripts/run-test-suite.mjs --only=e2e      # one stage
+ *   node scripts/run-test-suite.mjs --only=contracts,components  # specific stages
  *   node scripts/run-test-suite.mjs --strict        # ignore the baseline; any failure fails
  *   node scripts/run-test-suite.mjs --update-baseline
  *
@@ -230,8 +231,30 @@ function runStage(stage) {
 }
 
 const issues = loadKnownIssues();
+const ONLY_IDS = ONLY
+  ? ONLY.split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+  : null;
+
+if (ONLY !== undefined && (!ONLY_IDS || ONLY_IDS.length === 0)) {
+  console.error(`No stage matched --only=${ONLY}. Known stages: ${STAGES.map((s) => s.id).join(', ')}`);
+  process.exit(2);
+}
+
+if (ONLY_IDS) {
+  const knownIds = new Set(STAGES.map((s) => s.id));
+  const unknown = ONLY_IDS.filter((id) => !knownIds.has(id));
+  if (unknown.length) {
+    console.error(
+      `No stage matched --only=${ONLY} (unknown: ${unknown.join(', ')}). Known stages: ${STAGES.map((s) => s.id).join(', ')}`,
+    );
+    process.exit(2);
+  }
+}
+
 const stagesToRun = STAGES.filter((s) => {
-  if (ONLY) return s.id === ONLY;
+  if (ONLY_IDS) return ONLY_IDS.includes(s.id);
   if (FAST) return s.fastOk;
   return true;
 });
