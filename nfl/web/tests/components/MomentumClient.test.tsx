@@ -188,11 +188,40 @@ describe('MomentumClient: expanded row', () => {
     const user = userEvent.setup();
     render(<MomentumClient data={DATA} />);
     await user.click(screen.getByRole('button', { name: windowLabel(3) }));
-    const row = DATA.boards['3'].rows.find((r) => r.flags.some((f) => f.value === null && f.null_reason));
+    // Only luck and context flags render as flag cards; the availability flags
+    // (starting-QB change, key players missing) have their own sections, tested below.
+    const isCard = (f: { group: string; value: unknown; null_reason?: string | null }) =>
+      (f.group === 'luck' || f.group === 'context') && f.value === null && !!f.null_reason;
+    const row = DATA.boards['3'].rows.find((r) => r.flags.some(isCard));
     if (!row) return;
-    const flag = row.flags.find((f) => f.value === null && f.null_reason)!;
+    const flag = row.flags.find(isCard)!;
     const detail = await expand(user, row.team);
     expect(within(detail).getByTestId(`flag-${flag.key}`)).toHaveTextContent(`Missing: ${flag.null_reason}`);
+  });
+
+  it('shows a missing starting-QB change or key-players value with its reason in its own section', async () => {
+    const user = userEvent.setup();
+    const data = clone();
+    const row = data.boards['3'].rows[0];
+    const reasons: Record<string, string> = {
+      starting_qb_change: 'starting QB unknown for 1 of the window\'s games this season',
+      key_players_missing: 'snap counts not yet available for 1 of the window\'s 3 games this season',
+    };
+    for (const f of row.flags) {
+      if (f.key in reasons) {
+        f.value = null;
+        f.null_reason = reasons[f.key];
+      }
+    }
+    render(<MomentumClient data={data} />);
+    await user.click(screen.getByRole('button', { name: windowLabel(3) }));
+    const detail = await expand(user, row.team);
+    expect(within(detail).getByRole('region', { name: 'Starting-QB change' })).toHaveTextContent(
+      `Missing: ${reasons.starting_qb_change}`,
+    );
+    expect(within(detail).getByRole('region', { name: 'Key players missing' })).toHaveTextContent(
+      `Missing: ${reasons.key_players_missing}`,
+    );
   });
 });
 
