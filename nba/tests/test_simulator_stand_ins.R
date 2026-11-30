@@ -351,5 +351,33 @@ check("shot quality xfg_method: no unconditional empirical_league_baseline stamp
       !grepl('xfg_method = "empirical_league_baseline"', sq_src, fixed = TRUE) &&
         grepl("xfg_prior_bins = n_prior_bins", sq_src, fixed = TRUE))
 
+# ------------------------------------------------------------------------------
+# 6. season_simulator.R games not yet on the schedule (zero-sum)
+# ------------------------------------------------------------------------------
+ug <- load_defs(season_path, c("simulate_unscheduled_games"))
+ug$n_teams <- 30L
+ug$MARGIN_SIGMA <- 11.8
+local({
+  set.seed(7)
+  ratings <- seq(-10, 10, length.out = 30)
+  short <- c(3L, 8L, 12L, 17L, 21L, 24L, 28L, 30L)
+  listed <- rep(82L, 30); listed[short] <- 81L
+  x <- ug$simulate_unscheduled_games(ratings, 500, listed = listed)
+  check("unscheduled games: 8 open games make exactly 4 wins in every season",
+        all(colSums(x) == 4L))
+  check("unscheduled games: only the short teams gain wins, at most one each",
+        all(x[-short, ] == 0L) && all(x[short, ] <= 1L))
+  check("unscheduled games: strong short teams win more often than weak ones",
+        mean(x[30, ]) > mean(x[3, ]))
+
+  listed_odd <- rep(82L, 30); listed_odd[c(5L, 10L, 15L)] <- 81L
+  y <- ug$simulate_unscheduled_games(ratings, 500, listed = listed_odd)
+  check("unscheduled games: an odd open game adds 0 or 1 to the one pairing's win",
+        all(colSums(y) %in% c(1L, 2L)))
+
+  z <- ug$simulate_unscheduled_games(ratings, 10, listed = rep(82L, 30))
+  check("unscheduled games: a full schedule adds nothing", all(z == 0L))
+})
+
 cat(sprintf("\n=== %s: %d failure(s) ===\n", if (n_fail == 0L) "PASS" else "FAIL", n_fail))
 if (n_fail > 0L) quit(status = 1L)

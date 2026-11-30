@@ -11,6 +11,26 @@ const DATA: MomentumPayload = JSON.parse(
   fs.readFileSync(path.join(process.cwd(), 'public', 'data', 'momentum_board.json'), 'utf8'),
 );
 
+// The last-18 board has unranked teams only early in the season. Once every team
+// has played 18 games, demote the lowest-ranked team in a copy so the unranked
+// display is still tested. Uses the published payload's note wording.
+const withUnranked = (src: MomentumPayload): MomentumPayload => {
+  const data: MomentumPayload = structuredClone(src);
+  const board = data.boards['18'];
+  if (board.rows.some((r) => !r.ranked)) return data;
+  const last = board.rows.filter((r) => r.ranked).sort((a, b) => b.rank! - a.rank!)[0];
+  last.ranked = false;
+  last.rank = null;
+  last.games_in_window = 17;
+  last.combined_score.value = null;
+  last.combined_score.rank = null;
+  last.combined_score.null_reason = 'has played 17 of the 18 games this window needs';
+  board.ranked_count -= 1;
+  board.note = `${board.ranked_count} of ${board.rows.length} teams have played 18 games; the rest are shown unranked with their games so far.`;
+  return data;
+};
+const UNRANKED_DATA = withUnranked(DATA);
+
 const teamRows = () => Array.from(document.querySelectorAll<HTMLElement>('tbody tr[data-team]'));
 const teamOrder = () => teamRows().map((r) => r.dataset.team);
 const rowFor = (team: string) => document.querySelector<HTMLElement>(`tr[data-team="${team}"]`)!;
@@ -79,7 +99,7 @@ describe('MomentumClient: sorting', () => {
 
   it('puts unranked teams last for every sort', async () => {
     const user = userEvent.setup();
-    render(<MomentumClient data={DATA} />);
+    render(<MomentumClient data={UNRANKED_DATA} />);
     await user.click(screen.getByRole('button', { name: 'Last 18' }));
     for (const o of DATA.sort_options) {
       await user.selectOptions(screen.getByRole('combobox', { name: 'Sort by' }), o.key);
@@ -118,11 +138,11 @@ describe('MomentumClient: every sort has a visible column', () => {
 });
 
 describe('MomentumClient: unranked teams and the board note', () => {
-  const unranked = DATA.boards['18'].rows.filter((r) => !r.ranked);
+  const unranked = UNRANKED_DATA.boards['18'].rows.filter((r) => !r.ranked);
 
   it('greys unranked teams, shows n of N games, and no rank', async () => {
     const user = userEvent.setup();
-    render(<MomentumClient data={DATA} />);
+    render(<MomentumClient data={UNRANKED_DATA} />);
     await user.click(screen.getByRole('button', { name: 'Last 18' }));
     expect(unranked.length).toBeGreaterThan(0);
     for (const u of unranked) {
@@ -136,16 +156,16 @@ describe('MomentumClient: unranked teams and the board note', () => {
 
   it('shows the board note when fewer than 30 teams are ranked, and not when all are', async () => {
     const user = userEvent.setup();
-    render(<MomentumClient data={DATA} />);
+    render(<MomentumClient data={UNRANKED_DATA} />);
     await user.click(screen.getByRole('button', { name: 'Last 18' }));
-    expect(screen.getByTestId('momentum-note')).toHaveTextContent(DATA.boards['18'].note!);
+    expect(screen.getByTestId('momentum-note')).toHaveTextContent(UNRANKED_DATA.boards['18'].note!);
     await user.click(screen.getByRole('button', { name: 'Last 5' }));
     expect(screen.queryByTestId('momentum-note')).toBeNull();
   });
 
   it('gives a missing score its reason as a tooltip and expands the row', async () => {
     const user = userEvent.setup();
-    render(<MomentumClient data={DATA} />);
+    render(<MomentumClient data={UNRANKED_DATA} />);
     await user.click(screen.getByRole('button', { name: 'Last 18' }));
     const u = unranked.find((r) => r.combined_score.null_reason)!;
     expect(rowFor(u.team).querySelector(`[title="${u.combined_score.null_reason}"]`)).not.toBeNull();
@@ -155,9 +175,9 @@ describe('MomentumClient: unranked teams and the board note', () => {
 
   it('shows why drivers and the net rating change are blank when a team has too few earlier games', async () => {
     const user = userEvent.setup();
-    render(<MomentumClient data={DATA} />);
+    render(<MomentumClient data={UNRANKED_DATA} />);
     await user.click(screen.getByRole('button', { name: 'Last 18' }));
-    const r = DATA.boards['18'].rows.find((x) => x.ratings.net.change === null && x.ratings.net.change_null_reason);
+    const r = UNRANKED_DATA.boards['18'].rows.find((x) => x.ratings.net.change === null && x.ratings.net.change_null_reason);
     if (!r) return;
     await user.click(within(rowFor(r.team)).getByRole('button', { name: new RegExp(r.team_name) }));
     const region = screen.getByRole('region', { name: `${r.team_name} details` });
