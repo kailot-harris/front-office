@@ -153,6 +153,7 @@ export interface MomentumMethods {
   };
   combined_score: {
     weights: { form: number; trend: number; residual: number; elo: number };
+    source?: string;
     validation: {
       current_season: MomentumValidationSample[];
       previous_season: MomentumValidationSample[];

@@ -102,15 +102,9 @@ BASELINE_MIN_GAMES <- 5L
 BASELINE_NULL_REASON <- "too few games before this window"
 # Default window: the longest window in which at least this share of teams is ranked.
 DEFAULT_WINDOW_MIN_SHARE <- 0.8
-# Combined momentum score weights over cross-sectional z-scores (see
-# validate_combined_weights() and the PR for the out-of-sample evidence). The
-# owner reviews these before merge.
-# Grid result (2025-26, step 0.1, train = first half of dates): form alone has the
-# best train and test correlation in every window; trend and Elo change add less,
-# and the 2026-27 residual check is too short to support more than a small weight.
-# Form carries most of the weight; trend, residual and Elo change keep 0.1 each so
-# the score still reflects change, not only level. Owner to review.
-COMBINED_WEIGHTS <- c(form = 0.7, trend = 0.1, residual = 0.1, elo = 0.1)
+# Combined momentum score weights from config.R (commit 45108448,
+# docs/research/combined_weights_study.md).
+COMBINED_WEIGHTS <- MOMENTUM_COMBINED_WEIGHTS
 
 ESPN_ABBR_FIXUPS_MOMENTUM <- c(GS = "GSW", SA = "SAS", NY = "NYK", UTAH = "UTA",
                                NO = "NOP", WSH = "WAS")
@@ -1308,6 +1302,7 @@ build_momentum_dataset <- function(season = MATCHUPS_HOOPR_SEASON,
     combined_score = list(
       formula = "sum_k weight_k * z_k, z_k = cross-sectional z-score among ranked teams of: form = opponent-adjusted form, trend = net-rating change (window minus the team's games before the window), residual = model residual (needs the residual minimum), elo = Elo change across the window's games",
       weights = as.list(COMBINED_WEIGHTS),
+      source = "docs/research/combined_weights_study.md (commit 45108448)",
       null_rule = sprintf("Null (and unranked) when any weighted component is unavailable; components are never filled or imputed. The trend component is unavailable for a team with fewer than %d games before the window (and for every team when fewer than 3 ranked teams have it); like a residual below its minimum, that leaves the team's combined score and rank null, with the reason in combined_score.null_reason. z-score mean and sd use only the ranked teams that have the component. A component with zero variation among those teams has z = 0, so it adds nothing to the ranking.", BASELINE_MIN_GAMES),
       validation = list(target = sprintf("each team's mean scoring margin over its next %d games after date d", VALIDATION_HORIZON),
                         metric = "mean over dates of the cross-team Spearman correlation of the score at d (games through d only) with the target",

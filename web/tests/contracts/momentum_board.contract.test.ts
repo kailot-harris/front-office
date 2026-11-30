@@ -321,6 +321,8 @@ describe('momentum_board.json contract', () => {
     const weights = m.combined_score.weights as Record<string, number>;
     expect(Object.keys(weights).sort()).toEqual(['elo', 'form', 'residual', 'trend']);
     expect(Object.values(weights).reduce((a, c) => a + c, 0)).toBeCloseTo(1, 6);
+    expect(typeof m.combined_score.source).toBe('string');
+    expect(m.combined_score.source.length).toBeGreaterThan(0);
     expect(m.combined_score.validation.previous_season.length + m.combined_score.validation.current_season.length).toBeGreaterThan(0);
     expect(m.elo.k).toBeGreaterThan(0);
     expect(typeof m.elo.home_advantage_elo).toBe('number');

@@ -603,9 +603,9 @@ const MethodsPanel: React.FC<{ methods: MomentumMethods }> = ({ methods }) => {
             <p>
               Each part is compared with the other ranked teams, then combined: {wp(w.form)} form against the
               opponents faced (adjusted for opponent strength, home court and fatigue), {wp(w.trend)} net rating
-              trend against the season, {wp(w.residual)} beating the model&apos;s expectation, and {wp(w.elo)} Elo
-              change. If any part is unavailable the score is left missing and the team is unranked. Nothing is
-              filled in or estimated.
+              trend against the season, and {wp(w.elo)} Elo change (model expectation residual is {wp(w.residual)},
+              not used in the combined score). If any weighted part is unavailable the score is left missing and the
+              team is unranked. Nothing is filled in or estimated.
             </p>
             <p className="mt-1">
               Possessions: {methods.possessions} Ratings: {methods.ratings}
@@ -838,7 +838,7 @@ export const MomentumClient: React.FC<{ data: MomentumPayload | null }> = ({ dat
               <Th
                 label="Momentum score"
                 sorted={sort.key === 'combined_score'}
-                help={`Higher means stronger recent form than other ranked teams; 0 is average. ${wp(weights.form)} form against opponents faced, ${wp(weights.trend)} net rating trend, ${wp(weights.residual)} beating model expectation, ${wp(weights.elo)} Elo change.`}
+                help={`Higher means stronger recent form than other ranked teams; 0 is average. ${wp(weights.form)} form against opponents faced, ${wp(weights.trend)} net rating trend, ${wp(weights.elo)} Elo change (residual is ${wp(weights.residual)}, not used in the combined score).`}
               />
               <Th label="Elo 7d" sorted={sort.key === 'elo_change_7d'} help={`Change in Elo over the last 7 days. ${ELO_HELP}`} />
               <Th label="Elo 14d" sorted={sort.key === 'elo_change_14d'} help={`Change in Elo over the last 14 days. ${ELO_HELP}`} />

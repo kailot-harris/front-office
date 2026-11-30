@@ -295,5 +295,23 @@ ok("short sample: report is available with NA figures that serialise as null",
      is.na(short_rep$mean_ic) && short_rep$n_team_dates == 7L &&
      grepl('"ic_t_stat":null', jsonlite::toJSON(short_rep, auto_unbox = TRUE, null = "null", na = "null"), fixed = TRUE))
 
+# --- 10. Combined weights from config.R and zero-weight residual (#252) ------
+cat("\n[config weights & zero-weight residual]\n")
+cfg <- new.env(parent = baseenv())
+sys.source("config.R", envir = cfg)
+ok("COMBINED_WEIGHTS comes from config.R MOMENTUM_COMBINED_WEIGHTS",
+   identical(env$COMBINED_WEIGHTS, cfg$MOMENTUM_COMBINED_WEIGHTS) &&
+   near(env$COMBINED_WEIGHTS[["residual"]], 0) &&
+   near(sum(env$COMBINED_WEIGHTS), 1))
+st_nores <- mk_state(6, 1:6)
+st_nores$residual <- NA_real_
+st_nores$residual_ranked <- FALSE
+st_nores$residual_games <- 0L
+ss_nores <- env$score_states(st_nores)
+ok("missing residual does not block combined score when residual weight is 0",
+   all(is.finite(ss_nores$combined)) &&
+   identical(sort(ss_nores$combined_rank), 1:6) &&
+   is.null(env$combined_null_reason(ss_nores[1, ], 18L)))
+
 cat(sprintf("\n%d failure(s)\n", failures))
 if (failures > 0L) quit(status = 1L)
