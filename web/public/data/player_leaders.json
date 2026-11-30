@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-30T09:30:45Z",
+  "generated_at": "2026-11-30T22:00:17Z",
   "season": "2026",
   "season_type": "REG",
   "through_date": "2026-11-29",
@@ -38,7 +38,7 @@
       "unit_label": "games played",
       "minimum_full_season": 8,
       "minimum_constant": "LEADERS_MIN_GAMES_YARDS_PER_GAME",
-      "through_date": "2026-11-27",
+      "through_date": "2026-11-29",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -48,10 +48,10 @@
       "source": "nflreadr::load_player_stats(summary_level = \"week\") + load_snap_counts()",
       "refresh": "pipeline_and_evening",
       "formula": "sum(passing yards) / games played",
-      "candidates": 81,
+      "candidates": 82,
       "qualified_count": 42,
       "excluded_no_value": 0,
-      "notes": "6 of 87 pool players have no linked snap-count rows and cannot be ranked.",
+      "notes": "6 of 88 pool players have no linked snap-count rows and cannot be ranked.",
       "leaders": [
         {
           "rank": 1,
@@ -59,10 +59,10 @@
           "player": "Joe Burrow",
           "team": "CIN",
           "position": "QB",
-          "value": 309.5,
-          "sample": 10,
-          "required": 4.7,
-          "team_games_played": 10
+          "value": 294.1818,
+          "sample": 11,
+          "required": 5.2,
+          "team_games_played": 11
         },
         {
           "rank": 2,
@@ -103,10 +103,10 @@
           "player": "C.J. Stroud",
           "team": "HOU",
           "position": "QB",
-          "value": 265.6,
-          "sample": 10,
-          "required": 4.7,
-          "team_games_played": 10
+          "value": 272.9091,
+          "sample": 11,
+          "required": 5.2,
+          "team_games_played": 11
         },
         {
           "rank": 6,
@@ -127,8 +127,8 @@
           "position": "QB",
           "value": 262.4,
           "sample": 10,
-          "required": 4.7,
-          "team_games_played": 10
+          "required": 5.2,
+          "team_games_played": 11
         },
         {
           "rank": 8,
@@ -158,10 +158,10 @@
           "player": "Trevor Lawrence",
           "team": "JAX",
           "position": "QB",
-          "value": 258.5,
-          "sample": 10,
-          "required": 4.7,
-          "team_games_played": 10
+          "value": 258.4545,
+          "sample": 11,
+          "required": 5.2,
+          "team_games_played": 11
         }
       ]
     },
@@ -176,7 +176,7 @@
       "unit_label": "season total",
       "minimum_full_season": null,
       "minimum_constant": null,
-      "through_date": "2026-11-27",
+      "through_date": "2026-11-29",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -186,8 +186,8 @@
       "source": "nflreadr::load_player_stats(summary_level = \"week\")",
       "refresh": "pipeline_and_evening",
       "formula": "sum(passing TDs)",
-      "candidates": 1846,
-      "qualified_count": 52,
+      "candidates": 1874,
+      "qualified_count": 55,
       "excluded_no_value": 0,
       "notes": null,
       "leaders": [
@@ -197,10 +197,10 @@
           "player": "Joe Burrow",
           "team": "CIN",
           "position": "QB",
-          "value": 29,
+          "value": 30,
           "sample": null,
           "required": null,
-          "team_games_played": 10
+          "team_games_played": 11
         },
         {
           "rank": 2,
@@ -215,6 +215,17 @@
         },
         {
           "rank": 3,
+          "player_id": "00-0039163",
+          "player": "C.J. Stroud",
+          "team": "HOU",
+          "position": "QB",
+          "value": 24,
+          "sample": null,
+          "required": null,
+          "team_games_played": 11
+        },
+        {
+          "rank": 4,
           "player_id": "00-0037834",
           "player": "Brock Purdy",
           "team": "SF",
@@ -222,18 +233,7 @@
           "value": 23,
           "sample": null,
           "required": null,
-          "team_games_played": 10
-        },
-        {
-          "rank": 4,
-          "player_id": "00-0039163",
-          "player": "C.J. Stroud",
-          "team": "HOU",
-          "position": "QB",
-          "value": 22,
-          "sample": null,
-          "required": null,
-          "team_games_played": 10
+          "team_games_played": 11
         },
         {
           "rank": 4,
@@ -241,13 +241,13 @@
           "player": "Kirk Cousins",
           "team": "MIN",
           "position": "QB",
-          "value": 22,
+          "value": 23,
           "sample": null,
           "required": null,
-          "team_games_played": 10
+          "team_games_played": 11
         },
         {
-          "rank": 4,
+          "rank": 6,
           "player_id": "00-0033873",
           "player": "Patrick Mahomes",
           "team": "KC",
@@ -258,7 +258,7 @@
           "team_games_played": 11
         },
         {
-          "rank": 4,
+          "rank": 6,
           "player_id": "00-0036971",
           "player": "Trevor Lawrence",
           "team": "JAX",
@@ -266,7 +266,7 @@
           "value": 22,
           "sample": null,
           "required": null,
-          "team_games_played": 10
+          "team_games_played": 11
         },
         {
           "rank": 8,
@@ -324,7 +324,7 @@
       "source": "nflreadr::load_pbp()",
       "refresh": "pipeline_and_evening",
       "formula": "sum(qb_epa) / dropbacks",
-      "candidates": 87,
+      "candidates": 88,
       "qualified_count": 32,
       "excluded_no_value": 0,
       "notes": null,
@@ -337,8 +337,8 @@
           "position": "QB",
           "value": 0.3551,
           "sample": 323,
-          "required": 147.1,
-          "team_games_played": 10
+          "required": 161.8,
+          "team_games_played": 11
         },
         {
           "rank": 2,
@@ -403,8 +403,8 @@
           "position": "QB",
           "value": 0.1736,
           "sample": 323,
-          "required": 147.1,
-          "team_games_played": 10
+          "required": 161.8,
+          "team_games_played": 11
         },
         {
           "rank": 8,
@@ -462,7 +462,7 @@
       "source": "nflreadr::load_pbp()",
       "refresh": "pipeline_and_evening",
       "formula": "mean(cpoe) over dropbacks that are pass attempts with a cpoe value (percentage points)",
-      "candidates": 87,
+      "candidates": 88,
       "qualified_count": 32,
       "excluded_no_value": 4,
       "notes": null,
@@ -486,8 +486,8 @@
           "position": "QB",
           "value": 6.9622,
           "sample": 323,
-          "required": 147.1,
-          "team_games_played": 10
+          "required": 161.8,
+          "team_games_played": 11
         },
         {
           "rank": 3,
@@ -497,8 +497,8 @@
           "position": "QB",
           "value": 6.3877,
           "sample": 323,
-          "required": 147.1,
-          "team_games_played": 10
+          "required": 161.8,
+          "team_games_played": 11
         },
         {
           "rank": 4,
@@ -539,10 +539,10 @@
           "player": "Jayden Daniels",
           "team": "WAS",
           "position": "QB",
-          "value": 4.0215,
-          "sample": 296,
-          "required": 147.1,
-          "team_games_played": 10
+          "value": 3.1895,
+          "sample": 331,
+          "required": 161.8,
+          "team_games_played": 11
         },
         {
           "rank": 8,
@@ -600,7 +600,7 @@
       "source": "nflreadr::load_pbp()",
       "refresh": "pipeline_and_evening",
       "formula": "sum(success) / dropbacks (success = EPA > 0)",
-      "candidates": 87,
+      "candidates": 88,
       "qualified_count": 32,
       "excluded_no_value": 0,
       "notes": null,
@@ -613,8 +613,8 @@
           "position": "QB",
           "value": 0.582,
           "sample": 323,
-          "required": 147.1,
-          "team_games_played": 10
+          "required": 161.8,
+          "team_games_played": 11
         },
         {
           "rank": 2,
@@ -679,8 +679,8 @@
           "position": "QB",
           "value": 0.5046,
           "sample": 323,
-          "required": 147.1,
-          "team_games_played": 10
+          "required": 161.8,
+          "team_games_played": 11
         },
         {
           "rank": 8,
@@ -738,7 +738,7 @@
       "source": "nflreadr::load_pbp()",
       "refresh": "pipeline_and_evening",
       "formula": "sacks / dropbacks",
-      "candidates": 87,
+      "candidates": 88,
       "qualified_count": 32,
       "excluded_no_value": 0,
       "notes": null,
@@ -806,8 +806,8 @@
           "position": "QB",
           "value": 0.0433,
           "sample": 323,
-          "required": 147.1,
-          "team_games_played": 10
+          "required": 161.8,
+          "team_games_played": 11
         },
         {
           "rank": 7,
@@ -876,24 +876,13 @@
       "source": "nflreadr::load_pbp()",
       "refresh": "pipeline_and_evening",
       "formula": "interceptions / pass attempts (sacks and scrambles excluded)",
-      "candidates": 87,
+      "candidates": 88,
       "qualified_count": 32,
       "excluded_no_value": 2,
       "notes": null,
       "leaders": [
         {
           "rank": 1,
-          "player_id": "00-0039910",
-          "player": "Jayden Daniels",
-          "team": "WAS",
-          "position": "QB",
-          "value": 0.0082,
-          "sample": 296,
-          "required": 147.1,
-          "team_games_played": 10
-        },
-        {
-          "rank": 2,
           "player_id": "00-0030565",
           "player": "Geno Smith",
           "team": "NYJ",
@@ -904,7 +893,7 @@
           "team_games_played": 12
         },
         {
-          "rank": 3,
+          "rank": 2,
           "player_id": "00-0039163",
           "player": "C.J. Stroud",
           "team": "HOU",
@@ -915,7 +904,18 @@
           "team_games_played": 11
         },
         {
-          "rank": 4,
+          "rank": 3,
+          "player_id": "00-0039910",
+          "player": "Jayden Daniels",
+          "team": "WAS",
+          "position": "QB",
+          "value": 0.011,
+          "sample": 331,
+          "required": 161.8,
+          "team_games_played": 11
+        },
+        {
+          "rank": 3,
           "player_id": "00-0033873",
           "player": "Patrick Mahomes",
           "team": "KC",
@@ -927,6 +927,17 @@
         },
         {
           "rank": 5,
+          "player_id": "00-0033537",
+          "player": "Deshaun Watson",
+          "team": "CLE",
+          "position": "QB",
+          "value": 0.0123,
+          "sample": 394,
+          "required": 161.8,
+          "team_games_played": 11
+        },
+        {
+          "rank": 6,
           "player_id": "00-0033106",
           "player": "Jared Goff",
           "team": "DET",
@@ -935,17 +946,6 @@
           "sample": 400,
           "required": 161.8,
           "team_games_played": 11
-        },
-        {
-          "rank": 6,
-          "player_id": "00-0033537",
-          "player": "Deshaun Watson",
-          "team": "CLE",
-          "position": "QB",
-          "value": 0.0138,
-          "sample": 352,
-          "required": 147.1,
-          "team_games_played": 10
         },
         {
           "rank": 7,
@@ -1004,7 +1004,7 @@
       "unit_label": "games played",
       "minimum_full_season": 8,
       "minimum_constant": "LEADERS_MIN_GAMES_YARDS_PER_GAME",
-      "through_date": "2026-11-27",
+      "through_date": "2026-11-29",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -1014,10 +1014,10 @@
       "source": "nflreadr::load_player_stats(summary_level = \"week\") + load_snap_counts()",
       "refresh": "pipeline_and_evening",
       "formula": "sum(rushing yards) / games played",
-      "candidates": 272,
-      "qualified_count": 205,
+      "candidates": 279,
+      "qualified_count": 204,
       "excluded_no_value": 0,
-      "notes": "5 of 277 pool players have no linked snap-count rows and cannot be ranked.",
+      "notes": "4 of 283 pool players have no linked snap-count rows and cannot be ranked.",
       "leaders": [
         {
           "rank": 1,
@@ -1058,10 +1058,10 @@
           "player": "Bijan Robinson",
           "team": "ATL",
           "position": "RB",
-          "value": 95.1,
-          "sample": 10,
-          "required": 4.7,
-          "team_games_played": 10
+          "value": 100.1818,
+          "sample": 11,
+          "required": 5.2,
+          "team_games_played": 11
         },
         {
           "rank": 5,
@@ -1087,28 +1087,39 @@
         },
         {
           "rank": 7,
+          "player_id": "00-0036223",
+          "player": "Jonathan Taylor",
+          "team": "IND",
+          "position": "RB",
+          "value": 74.4167,
+          "sample": 12,
+          "required": 5.6,
+          "team_games_played": 12
+        },
+        {
+          "rank": 8,
           "player_id": "00-0035261",
           "player": "Tony Pollard",
           "team": "TEN",
           "position": "RB",
-          "value": 73.8,
-          "sample": 10,
-          "required": 4.7,
-          "team_games_played": 10
-        },
-        {
-          "rank": 8,
-          "player_id": "00-0032764",
-          "player": "Derrick Henry",
-          "team": "BAL",
-          "position": "RB",
-          "value": 72.0909,
+          "value": 73.9091,
           "sample": 11,
           "required": 5.2,
           "team_games_played": 11
         },
         {
-          "rank": 8,
+          "rank": 9,
+          "player_id": "00-0032764",
+          "player": "Derrick Henry",
+          "team": "BAL",
+          "position": "RB",
+          "value": 73,
+          "sample": 12,
+          "required": 5.6,
+          "team_games_played": 12
+        },
+        {
+          "rank": 10,
           "player_id": "00-0037228",
           "player": "Jaylen Warren",
           "team": "PIT",
@@ -1117,17 +1128,6 @@
           "sample": 11,
           "required": 5.2,
           "team_games_played": 11
-        },
-        {
-          "rank": 10,
-          "player_id": "00-0036997",
-          "player": "Javonte Williams",
-          "team": "DAL",
-          "position": "RB",
-          "value": 71.6667,
-          "sample": 12,
-          "required": 5.6,
-          "team_games_played": 12
         }
       ]
     },
@@ -1152,7 +1152,7 @@
       "source": "nflreadr::load_pbp()",
       "refresh": "pipeline_and_evening",
       "formula": "sum(epa) / designed carries",
-      "candidates": 277,
+      "candidates": 283,
       "qualified_count": 47,
       "excluded_no_value": 0,
       "notes": null,
@@ -1181,17 +1181,6 @@
         },
         {
           "rank": 3,
-          "player_id": "00-0033280",
-          "player": "Christian McCaffrey",
-          "team": "SF",
-          "position": "RB",
-          "value": 0.1029,
-          "sample": 127,
-          "required": 58.8,
-          "team_games_played": 10
-        },
-        {
-          "rank": 4,
           "player_id": "00-0038134",
           "player": "Kenneth Walker III",
           "team": "KC",
@@ -1202,7 +1191,7 @@
           "team_games_played": 11
         },
         {
-          "rank": 5,
+          "rank": 4,
           "player_id": "00-0038611",
           "player": "Chris Rodriguez Jr.",
           "team": "JAX",
@@ -1213,13 +1202,24 @@
           "team_games_played": 11
         },
         {
-          "rank": 6,
+          "rank": 5,
           "player_id": "00-0037248",
           "player": "James Cook",
           "team": "BUF",
           "position": "RB",
           "value": 0.0797,
           "sample": 241,
+          "required": 64.7,
+          "team_games_played": 11
+        },
+        {
+          "rank": 6,
+          "player_id": "00-0033280",
+          "player": "Christian McCaffrey",
+          "team": "SF",
+          "position": "RB",
+          "value": 0.0783,
+          "sample": 140,
           "required": 64.7,
           "team_games_played": 11
         },
@@ -1258,14 +1258,14 @@
         },
         {
           "rank": 10,
-          "player_id": "00-0039361",
-          "player": "Bucky Irving",
-          "team": "TB",
+          "player_id": "00-0036875",
+          "player": "Rhamondre Stevenson",
+          "team": "NE",
           "position": "RB",
-          "value": 0.0209,
-          "sample": 185,
-          "required": 58.8,
-          "team_games_played": 10
+          "value": 0.0246,
+          "sample": 126,
+          "required": 64.7,
+          "team_games_played": 11
         }
       ]
     },
@@ -1290,7 +1290,7 @@
       "source": "nflreadr::load_pbp()",
       "refresh": "pipeline_and_evening",
       "formula": "sum(success) / designed carries",
-      "candidates": 277,
+      "candidates": 283,
       "qualified_count": 47,
       "excluded_no_value": 0,
       "notes": null,
@@ -1341,17 +1341,6 @@
         },
         {
           "rank": 5,
-          "player_id": "00-0033280",
-          "player": "Christian McCaffrey",
-          "team": "SF",
-          "position": "RB",
-          "value": 0.4961,
-          "sample": 127,
-          "required": 58.8,
-          "team_games_played": 10
-        },
-        {
-          "rank": 6,
           "player_id": "00-0038134",
           "player": "Kenneth Walker III",
           "team": "KC",
@@ -1362,7 +1351,7 @@
           "team_games_played": 11
         },
         {
-          "rank": 7,
+          "rank": 6,
           "player_id": "00-0041013",
           "player": "Emmett Johnson",
           "team": "KC",
@@ -1373,13 +1362,24 @@
           "team_games_played": 11
         },
         {
-          "rank": 8,
+          "rank": 7,
           "player_id": "00-0037248",
           "player": "James Cook",
           "team": "BUF",
           "position": "RB",
           "value": 0.4855,
           "sample": 241,
+          "required": 64.7,
+          "team_games_played": 11
+        },
+        {
+          "rank": 8,
+          "player_id": "00-0033280",
+          "player": "Christian McCaffrey",
+          "team": "SF",
+          "position": "RB",
+          "value": 0.4786,
+          "sample": 140,
           "required": 64.7,
           "team_games_played": 11
         },
@@ -1418,7 +1418,7 @@
       "unit_label": "designed carries",
       "minimum_full_season": 100,
       "minimum_constant": "LEADERS_MIN_DESIGNED_CARRIES_RUSHING_RATES",
-      "through_date": "2026-11-26",
+      "through_date": "2026-11-27",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -1429,7 +1429,7 @@
       "refresh": "pipeline_and_evening",
       "formula": "sum(PFR rushing_yards_after_contact) / sum(PFR carries); qualifying sample = designed carries (play-by-play) in the games PFR covers",
       "candidates": 290,
-      "qualified_count": 44,
+      "qualified_count": 45,
       "excluded_no_value": 0,
       "notes": "1 PFR rushers could not be linked to a gsis id and cannot be ranked.",
       "leaders": [
@@ -1446,17 +1446,6 @@
         },
         {
           "rank": 2,
-          "player_id": "00-0037228",
-          "player": "Jaylen Warren",
-          "team": "PIT",
-          "position": "RB",
-          "value": 2.6074,
-          "sample": 135,
-          "required": 58.8,
-          "team_games_played": 10
-        },
-        {
-          "rank": 3,
           "player_id": "00-0038134",
           "player": "Kenneth Walker III",
           "team": "KC",
@@ -1467,7 +1456,7 @@
           "team_games_played": 11
         },
         {
-          "rank": 4,
+          "rank": 3,
           "player_id": "00-0038611",
           "player": "Chris Rodriguez Jr.",
           "team": "JAX",
@@ -1478,7 +1467,7 @@
           "team_games_played": 10
         },
         {
-          "rank": 5,
+          "rank": 4,
           "player_id": "00-0038542",
           "player": "Bijan Robinson",
           "team": "ATL",
@@ -1489,7 +1478,7 @@
           "team_games_played": 10
         },
         {
-          "rank": 6,
+          "rank": 5,
           "player_id": "00-0040719",
           "player": "Bhayshul Tuten",
           "team": "JAX",
@@ -1498,6 +1487,17 @@
           "sample": 158,
           "required": 58.8,
           "team_games_played": 10
+        },
+        {
+          "rank": 6,
+          "player_id": "00-0037228",
+          "player": "Jaylen Warren",
+          "team": "PIT",
+          "position": "RB",
+          "value": 2.271,
+          "sample": 155,
+          "required": 64.7,
+          "team_games_played": 11
         },
         {
           "rank": 7,
@@ -1556,7 +1556,7 @@
       "unit_label": "games played",
       "minimum_full_season": 8,
       "minimum_constant": "LEADERS_MIN_GAMES_YARDS_PER_GAME",
-      "through_date": "2026-11-27",
+      "through_date": "2026-11-29",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -1566,10 +1566,10 @@
       "source": "nflreadr::load_player_stats(summary_level = \"week\") + load_snap_counts()",
       "refresh": "pipeline_and_evening",
       "formula": "sum(receiving yards) / games played",
-      "candidates": 471,
-      "qualified_count": 363,
+      "candidates": 472,
+      "qualified_count": 356,
       "excluded_no_value": 0,
-      "notes": "2 of 473 pool players have no linked snap-count rows and cannot be ranked.",
+      "notes": "1 of 473 pool players have no linked snap-count rows and cannot be ranked.",
       "leaders": [
         {
           "rank": 1,
@@ -1577,10 +1577,10 @@
           "player": "Jaxon Smith-Njigba",
           "team": "SEA",
           "position": "WR",
-          "value": 120.7,
-          "sample": 10,
-          "required": 4.7,
-          "team_games_played": 10
+          "value": 122.2727,
+          "sample": 11,
+          "required": 5.2,
+          "team_games_played": 11
         },
         {
           "rank": 2,
@@ -1617,14 +1617,14 @@
         },
         {
           "rank": 5,
-          "player_id": "00-0036900",
-          "player": "Ja'Marr Chase",
-          "team": "CIN",
+          "player_id": "00-0037239",
+          "player": "Chris Olave",
+          "team": "NO",
           "position": "WR",
-          "value": 90.9,
-          "sample": 10,
-          "required": 4.7,
-          "team_games_played": 10
+          "value": 90.4545,
+          "sample": 11,
+          "required": 5.2,
+          "team_games_played": 11
         },
         {
           "rank": 6,
@@ -1645,22 +1645,11 @@
           "position": "WR",
           "value": 86.7,
           "sample": 10,
-          "required": 4.7,
-          "team_games_played": 10
+          "required": 5.2,
+          "team_games_played": 11
         },
         {
           "rank": 8,
-          "player_id": "00-0037239",
-          "player": "Chris Olave",
-          "team": "NO",
-          "position": "WR",
-          "value": 86.6,
-          "sample": 10,
-          "required": 4.7,
-          "team_games_played": 10
-        },
-        {
-          "rank": 9,
           "player_id": "00-0036963",
           "player": "Amon-Ra St. Brown",
           "team": "DET",
@@ -1671,13 +1660,24 @@
           "team_games_played": 11
         },
         {
-          "rank": 10,
+          "rank": 9,
           "player_id": "00-0039338",
           "player": "Brock Bowers",
           "team": "LV",
           "position": "TE",
           "value": 84.5,
           "sample": 8,
+          "required": 5.6,
+          "team_games_played": 12
+        },
+        {
+          "rank": 10,
+          "player_id": "00-0036900",
+          "player": "Ja'Marr Chase",
+          "team": "CIN",
+          "position": "WR",
+          "value": 84,
+          "sample": 11,
           "required": 5.2,
           "team_games_played": 11
         }
@@ -1694,7 +1694,7 @@
       "unit_label": "season total",
       "minimum_full_season": null,
       "minimum_constant": null,
-      "through_date": "2026-11-27",
+      "through_date": "2026-11-29",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -1704,8 +1704,8 @@
       "source": "nflreadr::load_player_stats(summary_level = \"week\")",
       "refresh": "pipeline_and_evening",
       "formula": "sum(receptions)",
-      "candidates": 1846,
-      "qualified_count": 444,
+      "candidates": 1874,
+      "qualified_count": 449,
       "excluded_no_value": 0,
       "notes": null,
       "leaders": [
@@ -1726,10 +1726,10 @@
           "player": "Trey McBride",
           "team": "ARI",
           "position": "TE",
-          "value": 87,
+          "value": 93,
           "sample": null,
           "required": null,
-          "team_games_played": 11
+          "team_games_played": 12
         },
         {
           "rank": 3,
@@ -1737,10 +1737,10 @@
           "player": "Jaxon Smith-Njigba",
           "team": "SEA",
           "position": "WR",
-          "value": 79,
+          "value": 86,
           "sample": null,
           "required": null,
-          "team_games_played": 10
+          "team_games_played": 11
         },
         {
           "rank": 4,
@@ -1755,11 +1755,11 @@
         },
         {
           "rank": 5,
-          "player_id": "00-0039075",
-          "player": "Puka Nacua",
-          "team": "LA",
+          "player_id": "00-0037239",
+          "player": "Chris Olave",
+          "team": "NO",
           "position": "WR",
-          "value": 70,
+          "value": 75,
           "sample": null,
           "required": null,
           "team_games_played": 11
@@ -1770,21 +1770,21 @@
           "player": "Ja'Marr Chase",
           "team": "CIN",
           "position": "WR",
-          "value": 69,
+          "value": 70,
           "sample": null,
           "required": null,
-          "team_games_played": 10
+          "team_games_played": 11
         },
         {
-          "rank": 7,
-          "player_id": "00-0037239",
-          "player": "Chris Olave",
-          "team": "NO",
+          "rank": 6,
+          "player_id": "00-0039075",
+          "player": "Puka Nacua",
+          "team": "LA",
           "position": "WR",
-          "value": 68,
+          "value": 70,
           "sample": null,
           "required": null,
-          "team_games_played": 10
+          "team_games_played": 11
         },
         {
           "rank": 8,
@@ -1792,10 +1792,10 @@
           "player": "Malik Nabers",
           "team": "NYG",
           "position": "WR",
-          "value": 65,
+          "value": 69,
           "sample": null,
           "required": null,
-          "team_games_played": 10
+          "team_games_played": 11
         },
         {
           "rank": 9,
@@ -1809,15 +1809,15 @@
           "team_games_played": 12
         },
         {
-          "rank": 10,
-          "player_id": "00-0040667",
-          "player": "Matthew Golden",
-          "team": "GB",
+          "rank": 9,
+          "player_id": "00-0039064",
+          "player": "Zay Flowers",
+          "team": "BAL",
           "position": "WR",
-          "value": 59,
+          "value": 62,
           "sample": null,
           "required": null,
-          "team_games_played": 11
+          "team_games_played": 12
         }
       ]
     },
@@ -1843,12 +1843,23 @@
       "refresh": "pipeline_and_evening",
       "formula": "sum(epa) / targets",
       "candidates": 473,
-      "qualified_count": 68,
+      "qualified_count": 69,
       "excluded_no_value": 0,
       "notes": null,
       "leaders": [
         {
           "rank": 1,
+          "player_id": "00-0031408",
+          "player": "Mike Evans",
+          "team": "SF",
+          "position": "WR",
+          "value": 0.7374,
+          "sample": 54,
+          "required": 51.8,
+          "team_games_played": 11
+        },
+        {
+          "rank": 2,
           "player_id": "00-0036410",
           "player": "Tee Higgins",
           "team": "CIN",
@@ -1859,18 +1870,18 @@
           "team_games_played": 11
         },
         {
-          "rank": 2,
+          "rank": 3,
           "player_id": "00-0038543",
           "player": "Jaxon Smith-Njigba",
           "team": "SEA",
           "position": "WR",
-          "value": 0.5554,
-          "sample": 109,
-          "required": 47.1,
-          "team_games_played": 10
+          "value": 0.575,
+          "sample": 117,
+          "required": 51.8,
+          "team_games_played": 11
         },
         {
-          "rank": 3,
+          "rank": 4,
           "player_id": "00-0038124",
           "player": "Christian Watson",
           "team": "GB",
@@ -1881,7 +1892,7 @@
           "team_games_played": 11
         },
         {
-          "rank": 4,
+          "rank": 5,
           "player_id": "00-0030506",
           "player": "Travis Kelce",
           "team": "KC",
@@ -1892,7 +1903,7 @@
           "team_games_played": 11
         },
         {
-          "rank": 5,
+          "rank": 6,
           "player_id": "00-0039919",
           "player": "Rome Odunze",
           "team": "CHI",
@@ -1903,7 +1914,7 @@
           "team_games_played": 11
         },
         {
-          "rank": 6,
+          "rank": 7,
           "player_id": "00-0036554",
           "player": "Nico Collins",
           "team": "HOU",
@@ -1914,18 +1925,18 @@
           "team_games_played": 11
         },
         {
-          "rank": 7,
+          "rank": 8,
           "player_id": "00-0039338",
           "player": "Brock Bowers",
           "team": "LV",
           "position": "TE",
           "value": 0.4884,
           "sample": 71,
-          "required": 51.8,
-          "team_games_played": 11
+          "required": 56.5,
+          "team_games_played": 12
         },
         {
-          "rank": 8,
+          "rank": 9,
           "player_id": "00-0039065",
           "player": "Sam LaPorta",
           "team": "DET",
@@ -1936,24 +1947,13 @@
           "team_games_played": 11
         },
         {
-          "rank": 9,
+          "rank": 10,
           "player_id": "00-0036900",
           "player": "Ja'Marr Chase",
           "team": "CIN",
           "position": "WR",
           "value": 0.4434,
           "sample": 101,
-          "required": 51.8,
-          "team_games_played": 11
-        },
-        {
-          "rank": 10,
-          "player_id": "00-0035229",
-          "player": "T.J. Hockenson",
-          "team": "MIN",
-          "position": "TE",
-          "value": 0.4158,
-          "sample": 57,
           "required": 51.8,
           "team_games_played": 11
         }
@@ -1981,7 +1981,7 @@
       "refresh": "pipeline_and_evening",
       "formula": "receptions / targets",
       "candidates": 473,
-      "qualified_count": 68,
+      "qualified_count": 69,
       "excluded_no_value": 0,
       "notes": null,
       "leaders": [
@@ -2002,13 +2002,24 @@
           "player": "Christian McCaffrey",
           "team": "SF",
           "position": "RB",
-          "value": 0.8077,
-          "sample": 52,
-          "required": 47.1,
-          "team_games_played": 10
+          "value": 0.8103,
+          "sample": 58,
+          "required": 51.8,
+          "team_games_played": 11
         },
         {
-          "rank": 3,
+          "rank": 2,
+          "player_id": "00-0039066",
+          "player": "Michael Mayer",
+          "team": "LV",
+          "position": "TE",
+          "value": 0.8103,
+          "sample": 58,
+          "required": 56.5,
+          "team_games_played": 12
+        },
+        {
+          "rank": 4,
           "player_id": "00-0035229",
           "player": "T.J. Hockenson",
           "team": "MIN",
@@ -2019,7 +2030,7 @@
           "team_games_played": 11
         },
         {
-          "rank": 4,
+          "rank": 5,
           "player_id": "00-0039139",
           "player": "Jahmyr Gibbs",
           "team": "DET",
@@ -2030,37 +2041,26 @@
           "team_games_played": 11
         },
         {
-          "rank": 5,
-          "player_id": "00-0039066",
-          "player": "Michael Mayer",
-          "team": "LV",
-          "position": "TE",
-          "value": 0.7925,
-          "sample": 53,
-          "required": 51.8,
-          "team_games_played": 11
-        },
-        {
           "rank": 6,
-          "player_id": "00-0037744",
-          "player": "Trey McBride",
-          "team": "ARI",
-          "position": "TE",
-          "value": 0.7699,
-          "sample": 113,
-          "required": 51.8,
-          "team_games_played": 11
-        },
-        {
-          "rank": 7,
           "player_id": "00-0040122",
           "player": "Ashton Jeanty",
           "team": "LV",
           "position": "RB",
-          "value": 0.7612,
-          "sample": 67,
-          "required": 51.8,
-          "team_games_played": 11
+          "value": 0.7714,
+          "sample": 70,
+          "required": 56.5,
+          "team_games_played": 12
+        },
+        {
+          "rank": 7,
+          "player_id": "00-0037744",
+          "player": "Trey McBride",
+          "team": "ARI",
+          "position": "TE",
+          "value": 0.7623,
+          "sample": 122,
+          "required": 56.5,
+          "team_games_played": 12
         },
         {
           "rank": 8,
@@ -2108,7 +2108,7 @@
       "unit_label": "season total",
       "minimum_full_season": null,
       "minimum_constant": null,
-      "through_date": "2026-11-27",
+      "through_date": "2026-11-29",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -2118,11 +2118,33 @@
       "source": "nflreadr::load_player_stats(summary_level = \"week\")",
       "refresh": "pipeline_and_evening",
       "formula": "sum(def_sacks)",
-      "candidates": 1846,
-      "qualified_count": 368,
+      "candidates": 1874,
+      "qualified_count": 377,
       "excluded_no_value": 0,
       "notes": null,
       "leaders": [
+        {
+          "rank": 1,
+          "player_id": "00-0038133",
+          "player": "Boye Mafe",
+          "team": "CIN",
+          "position": "DE",
+          "value": 11.5,
+          "sample": null,
+          "required": null,
+          "team_games_played": 11
+        },
+        {
+          "rank": 1,
+          "player_id": "00-0041026",
+          "player": "David Bailey",
+          "team": "NYJ",
+          "position": "LB",
+          "value": 11.5,
+          "sample": null,
+          "required": null,
+          "team_games_played": 12
+        },
         {
           "rank": 1,
           "player_id": "00-0039108",
@@ -2132,10 +2154,10 @@
           "value": 11.5,
           "sample": null,
           "required": null,
-          "team_games_played": 10
+          "team_games_played": 11
         },
         {
-          "rank": 2,
+          "rank": 4,
           "player_id": "00-0036914",
           "player": "Greg Rousseau",
           "team": "BUF",
@@ -2146,29 +2168,40 @@
           "team_games_played": 11
         },
         {
-          "rank": 3,
-          "player_id": "00-0038133",
-          "player": "Boye Mafe",
-          "team": "CIN",
-          "position": "DE",
-          "value": 9.5,
-          "sample": null,
-          "required": null,
-          "team_games_played": 10
-        },
-        {
-          "rank": 3,
-          "player_id": "00-0041026",
-          "player": "David Bailey",
-          "team": "NYJ",
-          "position": "LB",
-          "value": 9.5,
+          "rank": 5,
+          "player_id": "00-0035272",
+          "player": "Andrew Van Ginkel",
+          "team": "MIN",
+          "position": "OLB",
+          "value": 10,
           "sample": null,
           "required": null,
           "team_games_played": 11
         },
         {
           "rank": 5,
+          "player_id": "00-0040722",
+          "player": "Mike Green",
+          "team": "BAL",
+          "position": "LB",
+          "value": 10,
+          "sample": null,
+          "required": null,
+          "team_games_played": 12
+        },
+        {
+          "rank": 7,
+          "player_id": "00-0036321",
+          "player": "Chase Young",
+          "team": "NO",
+          "position": "DE",
+          "value": 9,
+          "sample": null,
+          "required": null,
+          "team_games_played": 11
+        },
+        {
+          "rank": 7,
           "player_id": "00-0035643",
           "player": "Jeffery Simmons",
           "team": "CHI",
@@ -2179,7 +2212,7 @@
           "team_games_played": 11
         },
         {
-          "rank": 5,
+          "rank": 7,
           "player_id": "00-0035718",
           "player": "Quinnen Williams",
           "team": "DAL",
@@ -2190,18 +2223,7 @@
           "team_games_played": 12
         },
         {
-          "rank": 7,
-          "player_id": "00-0035272",
-          "player": "Andrew Van Ginkel",
-          "team": "MIN",
-          "position": "OLB",
-          "value": 8.5,
-          "sample": null,
-          "required": null,
-          "team_games_played": 10
-        },
-        {
-          "rank": 7,
+          "rank": 10,
           "player_id": "00-0035402",
           "player": "Carl Granderson",
           "team": "NO",
@@ -2209,29 +2231,7 @@
           "value": 8.5,
           "sample": null,
           "required": null,
-          "team_games_played": 10
-        },
-        {
-          "rank": 9,
-          "player_id": "00-0036321",
-          "player": "Chase Young",
-          "team": "NO",
-          "position": "DE",
-          "value": 8,
-          "sample": null,
-          "required": null,
-          "team_games_played": 10
-        },
-        {
-          "rank": 9,
-          "player_id": "00-0039924",
-          "player": "Dallas Turner",
-          "team": "MIN",
-          "position": "LB",
-          "value": 8,
-          "sample": null,
-          "required": null,
-          "team_games_played": 10
+          "team_games_played": 11
         }
       ]
     },
@@ -2246,7 +2246,7 @@
       "unit_label": "season total",
       "minimum_full_season": null,
       "minimum_constant": null,
-      "through_date": "2026-11-27",
+      "through_date": "2026-11-29",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -2256,8 +2256,8 @@
       "source": "nflreadr::load_player_stats(summary_level = \"week\")",
       "refresh": "pipeline_and_evening",
       "formula": "sum(def_interceptions)",
-      "candidates": 1846,
-      "qualified_count": 165,
+      "candidates": 1874,
+      "qualified_count": 172,
       "excluded_no_value": 0,
       "notes": null,
       "leaders": [
@@ -2284,7 +2284,29 @@
           "team_games_played": 11
         },
         {
-          "rank": 3,
+          "rank": 2,
+          "player_id": "00-0035236",
+          "player": "Byron Murphy",
+          "team": "MIN",
+          "position": "CB",
+          "value": 5,
+          "sample": null,
+          "required": null,
+          "team_games_played": 11
+        },
+        {
+          "rank": 2,
+          "player_id": "00-0036998",
+          "player": "Jevon Holland",
+          "team": "NYG",
+          "position": "SAF",
+          "value": 5,
+          "sample": null,
+          "required": null,
+          "team_games_played": 11
+        },
+        {
+          "rank": 5,
           "player_id": "00-0033914",
           "player": "Alex Anzalone",
           "team": "TB",
@@ -2295,29 +2317,18 @@
           "team_games_played": 10
         },
         {
-          "rank": 3,
-          "player_id": "00-0035236",
-          "player": "Byron Murphy",
-          "team": "MIN",
+          "rank": 5,
+          "player_id": "00-0033551",
+          "player": "Rasul Douglas",
+          "team": "WAS",
           "position": "CB",
           "value": 4,
           "sample": null,
           "required": null,
-          "team_games_played": 10
+          "team_games_played": 11
         },
         {
-          "rank": 3,
-          "player_id": "00-0036998",
-          "player": "Jevon Holland",
-          "team": "NYG",
-          "position": "SAF",
-          "value": 4,
-          "sample": null,
-          "required": null,
-          "team_games_played": 10
-        },
-        {
-          "rank": 3,
+          "rank": 5,
           "player_id": "00-0039345",
           "player": "Renardo Green",
           "team": "SF",
@@ -2325,10 +2336,10 @@
           "value": 4,
           "sample": null,
           "required": null,
-          "team_games_played": 10
+          "team_games_played": 11
         },
         {
-          "rank": 3,
+          "rank": 5,
           "player_id": "00-0037268",
           "player": "Zyon McCollum",
           "team": "TB",
@@ -2339,33 +2350,22 @@
           "team_games_played": 10
         },
         {
-          "rank": 8,
-          "player_id": "00-0034856",
-          "player": "Denzel Ward",
-          "team": "CLE",
+          "rank": 9,
+          "player_id": "00-0039369",
+          "player": "Cam Hart",
+          "team": "LAC",
           "position": "CB",
           "value": 3,
           "sample": null,
           "required": null,
-          "team_games_played": 10
+          "team_games_played": 11
         },
         {
-          "rank": 8,
-          "player_id": "00-0037244",
-          "player": "Devin Lloyd",
-          "team": "CAR",
-          "position": "LB",
-          "value": 3,
-          "sample": null,
-          "required": null,
-          "team_games_played": 10
-        },
-        {
-          "rank": 8,
-          "player_id": "00-0041538",
-          "player": "Dillon Thieneman",
-          "team": "CHI",
-          "position": "SAF",
+          "rank": 9,
+          "player_id": "00-0034856",
+          "player": "Denzel Ward",
+          "team": "CLE",
+          "position": "CB",
           "value": 3,
           "sample": null,
           "required": null,
@@ -2384,7 +2384,7 @@
       "unit_label": "season total",
       "minimum_full_season": null,
       "minimum_constant": null,
-      "through_date": "2026-11-27",
+      "through_date": "2026-11-29",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -2394,8 +2394,8 @@
       "source": "nflreadr::load_player_stats(summary_level = \"week\")",
       "refresh": "pipeline_and_evening",
       "formula": "sum(def_tackles_for_loss)",
-      "candidates": 1846,
-      "qualified_count": 510,
+      "candidates": 1874,
+      "qualified_count": 526,
       "excluded_no_value": 0,
       "notes": null,
       "leaders": [
@@ -2419,10 +2419,32 @@
           "value": 15,
           "sample": null,
           "required": null,
-          "team_games_played": 10
+          "team_games_played": 11
         },
         {
           "rank": 3,
+          "player_id": "00-0041026",
+          "player": "David Bailey",
+          "team": "NYJ",
+          "position": "LB",
+          "value": 14,
+          "sample": null,
+          "required": null,
+          "team_games_played": 12
+        },
+        {
+          "rank": 4,
+          "player_id": "00-0038133",
+          "player": "Boye Mafe",
+          "team": "CIN",
+          "position": "DE",
+          "value": 13,
+          "sample": null,
+          "required": null,
+          "team_games_played": 11
+        },
+        {
+          "rank": 4,
           "player_id": "00-0036914",
           "player": "Greg Rousseau",
           "team": "BUF",
@@ -2433,7 +2455,7 @@
           "team_games_played": 11
         },
         {
-          "rank": 3,
+          "rank": 4,
           "player_id": "00-0035643",
           "player": "Jeffery Simmons",
           "team": "CHI",
@@ -2444,18 +2466,7 @@
           "team_games_played": 11
         },
         {
-          "rank": 5,
-          "player_id": "00-0041026",
-          "player": "David Bailey",
-          "team": "NYJ",
-          "position": "LB",
-          "value": 12,
-          "sample": null,
-          "required": null,
-          "team_games_played": 11
-        },
-        {
-          "rank": 5,
+          "rank": 7,
           "player_id": "00-0037192",
           "player": "George Karlaftis",
           "team": "KC",
@@ -2466,7 +2477,7 @@
           "team_games_played": 11
         },
         {
-          "rank": 5,
+          "rank": 7,
           "player_id": "00-0033886",
           "player": "T.J. Watt",
           "team": "PIT",
@@ -2477,33 +2488,22 @@
           "team_games_played": 11
         },
         {
-          "rank": 8,
-          "player_id": "00-0038133",
-          "player": "Boye Mafe",
-          "team": "CIN",
-          "position": "DE",
+          "rank": 9,
+          "player_id": "00-0040685",
+          "player": "Mason Graham",
+          "team": "CLE",
+          "position": "DT",
           "value": 11,
           "sample": null,
           "required": null,
-          "team_games_played": 10
+          "team_games_played": 11
         },
         {
-          "rank": 9,
-          "player_id": "00-0035683",
-          "player": "Dexter Lawrence",
-          "team": "CIN",
-          "position": "DT",
-          "value": 10,
-          "sample": null,
-          "required": null,
-          "team_games_played": 10
-        },
-        {
-          "rank": 9,
-          "player_id": "00-0038038",
-          "player": "Kyle Hamilton",
-          "team": "BAL",
-          "position": "SAF",
+          "rank": 10,
+          "player_id": "00-0035272",
+          "player": "Andrew Van Ginkel",
+          "team": "MIN",
+          "position": "OLB",
           "value": 10,
           "sample": null,
           "required": null,
@@ -2522,7 +2522,7 @@
       "unit_label": "season total",
       "minimum_full_season": null,
       "minimum_constant": null,
-      "through_date": "2026-11-26",
+      "through_date": "2026-11-27",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -2612,7 +2612,7 @@
           "value": 26,
           "sample": null,
           "required": null,
-          "team_games_played": 10
+          "team_games_played": 11
         },
         {
           "rank": 8,
@@ -3035,6 +3035,7 @@
     "players": "nflreadr::load_players() for the pfr -> gsis link (09:00 pipeline)",
     "pfr_rush": "nflreadr::load_pfr_advstats(stat_type = \"rush\") (09:00 pipeline)",
     "pfr_def": "nflreadr::load_pfr_advstats(stat_type = \"def\") (09:00 pipeline)",
-    "study": "tools/leader_reliability_study.R at 75998e2d55f705d76f4ee4530829d01f81122894"
+    "study": "tools/leader_reliability_study.R at 75998e2d55f705d76f4ee4530829d01f81122894",
+    "evening_refresh": "Non-model cards rebuilt by tools/refresh_live_results.R from the nflverse release files at 2026-11-30T22:00:17Z; total EPA copied from the 09:00 run"
   }
 }
