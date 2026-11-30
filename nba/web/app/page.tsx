@@ -8,7 +8,7 @@ import { GlossaryTerm } from '@/components/GlossaryTerm';
 export const metadata = {
   title: 'Season Projections & Standings',
   description:
-    'Probabilistic 1,000-season Monte Carlo simulation results across all 30 NBA teams and a 4-variant model blend, with playoff and title odds.',
+    'Probabilistic 1,000-season Monte Carlo simulation results across all 30 NBA teams and a 4-variant model blend, with playoff and title probabilities.',
 };
 
 export default function HomePage() {
@@ -50,7 +50,7 @@ export default function HomePage() {
       </div>
 
       <HowToReadDisclosure pageKey="home">
-        Each team&rsquo;s projected wins, playoff odds, and title odds come from a{' '}
+        Each team&rsquo;s projected wins, playoff probabilities, and title probabilities come from a{' '}
         <GlossaryTerm term="Monte Carlo" /> simulation that replays the rest of the season 1,000
         times across four independent model variants (see the Variants page for a breakout) and
         averages the results. The <GlossaryTerm term="Elo" /> bump chart and other visuals track

@@ -610,7 +610,7 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ dataset }) => {
         <AnimatedMediaCard
           name="nba_predictions_today"
           title="Daily Matchup Model Predictions & Win Probabilities"
-          alt="Visual chart of model win probability projections and home/away spreads across daily matchups"
+          alt="Visual chart of model win probability projections and projected margins across daily matchups"
           caption="Model win probability distribution across daily game slates, illustrating home vs away edges and model certainty across all scheduled matchups."
         />
       </div>
