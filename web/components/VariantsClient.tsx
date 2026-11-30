@@ -139,7 +139,7 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams, metadata 
         'Superior accuracy in second halves of road back-to-backs',
       ],
       methodology:
-        'Applies fatigue discount factor and expected shot quality differential to adjust baseline team point spreads.',
+        'Applies fatigue discount factor and expected shot quality differential to adjust baseline team projected margins.',
     },
     variant_embeddings: {
       id: 'variant_embeddings',

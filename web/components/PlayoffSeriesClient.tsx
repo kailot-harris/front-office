@@ -592,8 +592,8 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
         <AnimatedMediaCard
           name="gif_playoff_prob_bump"
           title="Playoff Probability Over Time"
-          alt="Animated line chart of model playoff probability at each published projection update for the 14 teams whose odds moved most"
-          caption="Model playoff probability at each published projection update this season, for the 14 teams whose odds have moved most."
+          alt="Animated line chart of model playoff probability at each published projection update for the 14 teams whose playoff probabilities moved most"
+          caption="Model playoff probability at each published projection update this season, for the 14 teams whose playoff probabilities have moved most."
         />
       </div>
 

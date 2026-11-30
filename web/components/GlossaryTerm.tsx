@@ -22,9 +22,9 @@ export const GLOSSARY: Record<string, string> = {
   'z-score':
     'A statistic expressed in standard deviations from the league-average value, used to compare players across different scales or seasons.',
   'margin sigma':
-    'The modeled standard deviation of single-game score differentials around the expected margin, used to convert point-spread projections into win probabilities.',
+    'The modeled standard deviation of single-game score differentials around the expected margin, used to convert projected margins into win probabilities.',
   'Monte Carlo':
-    'A simulation technique that replays a season (or many seasons) thousands of times with randomized outcomes to estimate probability distributions like playoff odds.',
+    'A simulation technique that replays a season (or many seasons) thousands of times with randomized outcomes to estimate probability distributions like playoff probabilities.',
   embeddings:
     'A learned numerical representation of a player\'s style or skill profile, positioned in a multi-dimensional space so similar players sit close together.',
   manifold:

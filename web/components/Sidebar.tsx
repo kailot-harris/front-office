@@ -167,7 +167,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, brierScore, seaso
       label: 'Matchups',
       badge: 'Weekly Grid',
       icon: CalendarDays,
-      desc: 'Per-game picks, scores & grades',
+      desc: 'Per-game projections, scores & grades',
     },
     {
       href: '/momentum',
