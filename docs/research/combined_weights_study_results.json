@@ -1,0 +1,185 @@
+{
+  "meta": {
+    "issue": "NBA_analytics#252",
+    "part": "Part 2: combined-score weights study",
+    "source_commit_sha": "8ca07e0060b5ecac88855bed849bac36aa8ec5b1",
+    "runtime_minutes": 0.66,
+    "seed": 20261129,
+    "n_boot": 2000,
+    "grid_step": 0.05,
+    "grid_points": 231,
+    "windows": [5, 10, 18],
+    "seasons_held_out": [2020, 2021, 2022, 2023, 2024, 2025, 2026],
+    "elo_seed_season": 2019,
+    "excluded_season": 2027,
+    "current_weights_4": [0.7, 0.1, 0.1, 0.1],
+    "current_weights_3_rescaled": [0.777778, 0.111111, 0.111111],
+    "residual_note": "Residual component exists only for 2026-27 (LOGGED_PREGAME), so it cannot be fitted on 2019-20 to 2025-26."
+  },
+  "results": {
+    "net10_beyond_elo": {
+      "w5": {
+        "target": "net10_beyond_elo",
+        "rows": 12559,
+        "current_weights": [0.777778, 0.111111, 0.111111],
+        "current_r2_gain": 0.002122,
+        "best_weights": [0.9, 0.1, 0],
+        "best_r2_gain": 0.002465,
+        "best_vs_current": [0.000344, -0.000025, 0.000694],
+        "flatness": [231, 231],
+        "nested": {
+          "chosen": {
+            "2019-20": [0.85, 0.15, 0],
+            "2020-21": [1, 0, 0],
+            "2021-22": [0.75, 0.25, 0],
+            "2022-23": [0.95, 0.05, 0],
+            "2023-24": [0.65, 0.35, 0],
+            "2024-25": [1, 0, 0],
+            "2025-26": [1, 0, 0]
+          },
+          "r2_gain": 0.002271,
+          "vs_current": [0.000149, -0.000357, 0.000621]
+        }
+      },
+      "w10": {
+        "target": "net10_beyond_elo",
+        "rows": 11497,
+        "current_weights": [0.777778, 0.111111, 0.111111],
+        "current_r2_gain": 0.00161,
+        "best_weights": [1, 0, 0],
+        "best_r2_gain": 0.001715,
+        "best_vs_current": [0.000105, -0.000578, 0.00075],
+        "flatness": [231, 231],
+        "nested": {
+          "chosen": {
+            "2019-20": [0.65, 0.35, 0],
+            "2020-21": [0.85, 0, 0.15],
+            "2021-22": [0.6, 0, 0.4],
+            "2022-23": [1, 0, 0],
+            "2023-24": [0.75, 0.25, 0],
+            "2024-25": [1, 0, 0],
+            "2025-26": [1, 0, 0]
+          },
+          "r2_gain": 0.000364,
+          "vs_current": [-0.001245, -0.002038, -0.000424]
+        }
+      },
+      "w18": {
+        "target": "net10_beyond_elo",
+        "rows": 9811,
+        "current_weights": [0.777778, 0.111111, 0.111111],
+        "current_r2_gain": 0.001342,
+        "best_weights": [0.4, 0, 0.6],
+        "best_r2_gain": 0.002201,
+        "best_vs_current": [0.00086, -0.001017, 0.002958],
+        "flatness": [231, 231],
+        "nested": {
+          "chosen": {
+            "2019-20": [0.2, 0.1, 0.7],
+            "2020-21": [0.3, 0, 0.7],
+            "2021-22": [0, 0, 1],
+            "2022-23": [0.65, 0, 0.35],
+            "2023-24": [0.5, 0, 0.5],
+            "2024-25": [0.4, 0, 0.6],
+            "2025-26": [0.65, 0, 0.35]
+          },
+          "r2_gain": 0.000928,
+          "vs_current": [-0.000414, -0.002086, 0.001403]
+        }
+      }
+    },
+    "next1_beyond_elo": {
+      "w5": {
+        "target": "next1_beyond_elo",
+        "rows": 14449,
+        "current_weights": [0.777778, 0.111111, 0.111111],
+        "current_r2_gain": 0.000078,
+        "best_weights": [0, 1, 0],
+        "best_r2_gain": 0.000247,
+        "best_vs_current": [0.000169, -0.000073, 0.000424],
+        "flatness": [231, 231],
+        "nested": {
+          "chosen": {
+            "2019-20": [0, 1, 0],
+            "2020-21": [0, 1, 0],
+            "2021-22": [0, 1, 0],
+            "2022-23": [0, 1, 0],
+            "2023-24": [0, 1, 0],
+            "2024-25": [0, 1, 0],
+            "2025-26": [0, 1, 0]
+          },
+          "r2_gain": 0.000247,
+          "vs_current": [0.000169, -0.000073, 0.000424]
+        }
+      },
+      "w10": {
+        "target": "next1_beyond_elo",
+        "rows": 13387,
+        "current_weights": [0.777778, 0.111111, 0.111111],
+        "current_r2_gain": 0.000879,
+        "best_weights": [0.5, 0.5, 0],
+        "best_r2_gain": 0.001055,
+        "best_vs_current": [0.000176, -0.000096, 0.000448],
+        "flatness": [95, 231],
+        "nested": {
+          "chosen": {
+            "2019-20": [0.7, 0.3, 0],
+            "2020-21": [0.4, 0.6, 0],
+            "2021-22": [0.1, 0.9, 0],
+            "2022-23": [0.65, 0.35, 0],
+            "2023-24": [0, 1, 0],
+            "2024-25": [0.65, 0.35, 0],
+            "2025-26": [0.7, 0.3, 0]
+          },
+          "r2_gain": 0.000835,
+          "vs_current": [-0.000044, -0.000337, 0.000235]
+        }
+      },
+      "w18": {
+        "target": "next1_beyond_elo",
+        "rows": 11701,
+        "current_weights": [0.777778, 0.111111, 0.111111],
+        "current_r2_gain": 0.000441,
+        "best_weights": [0, 0.8, 0.2],
+        "best_r2_gain": 0.000595,
+        "best_vs_current": [0.000154, -0.000173, 0.000493],
+        "flatness": [231, 231],
+        "nested": {
+          "chosen": {
+            "2019-20": [0, 0.85, 0.15],
+            "2020-21": [0, 0.85, 0.15],
+            "2021-22": [0, 0.4, 0.6],
+            "2022-23": [0.35, 0.5, 0.15],
+            "2023-24": [0, 1, 0],
+            "2024-25": [0, 0.6, 0.4],
+            "2025-26": [0.3, 0.55, 0.15]
+          },
+          "r2_gain": 0.000343,
+          "vs_current": [-0.000098, -0.000428, 0.000235]
+        }
+      }
+    }
+  },
+  "shared_vs_separate": {
+    "net10_beyond_elo": {
+      "common_rows": 9811,
+      "shared_best_weights": [0.75, 0.05, 0.2],
+      "shared_best_mean_r2_gain": 0.001527,
+      "separate_best_mean_r2_gain": 0.001963,
+      "separate_minus_shared_best": [0.000436, -0.000069, 0.000975],
+      "nested_shared_mean_r2_gain": 0.000132,
+      "nested_separate_mean_r2_gain": 0.000826,
+      "nested_separate_minus_shared": [0.000694, -0.000021, 0.001423]
+    },
+    "next1_beyond_elo": {
+      "common_rows": 11701,
+      "shared_best_weights": [0.05, 0.95, 0],
+      "shared_best_mean_r2_gain": 0.000603,
+      "separate_best_mean_r2_gain": 0.000617,
+      "separate_minus_shared_best": [0.000014, -0.00006, 0.000092],
+      "nested_shared_mean_r2_gain": 0.000509,
+      "nested_separate_mean_r2_gain": 0.000444,
+      "nested_separate_minus_shared": [-0.000065, -0.000134, 4.355977e-06]
+    }
+  }
+}
