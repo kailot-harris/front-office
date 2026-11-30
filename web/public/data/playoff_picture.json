@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-30T22:04:51Z",
+  "generated_at": "2026-11-30T22:36:53Z",
   "season": 2026,
   "n_simulations": 10000,
   "seeding_method": "Real NFL tiebreaker procedure (head-to-head, division/conference record, common games, strength of victory/schedule, combined point rankings, net points) via nfl_tiebreakers.R - see that file's header for the full verified procedure and its two documented scope limitations (net touchdowns / coin toss not modeled, alphabetical fallback instead).",
@@ -191,28 +191,28 @@
   ],
   "afc_bubble": [
     {
-      "team": "HOU",
-      "team_name": "Houston Texans",
-      "division": "AFC South",
-      "playoff_prob": 0.48
-    },
-    {
       "team": "CLE",
       "team_name": "Cleveland Browns",
       "division": "AFC North",
-      "playoff_prob": 0.48
+      "playoff_prob": 0.309
+    },
+    {
+      "team": "HOU",
+      "team_name": "Houston Texans",
+      "division": "AFC South",
+      "playoff_prob": 0.296
     },
     {
       "team": "LV",
       "team_name": "Las Vegas Raiders",
       "division": "AFC West",
-      "playoff_prob": 0.146
+      "playoff_prob": 0.044
     },
     {
       "team": "BAL",
       "team_name": "Baltimore Ravens",
       "division": "AFC North",
-      "playoff_prob": 0.034
+      "playoff_prob": 0.004
     }
   ],
   "nfc_bubble": [
@@ -220,25 +220,25 @@
       "team": "TB",
       "team_name": "Tampa Bay Buccaneers",
       "division": "NFC South",
-      "playoff_prob": 0.48
+      "playoff_prob": 0.368
     },
     {
       "team": "SEA",
       "team_name": "Seattle Seahawks",
       "division": "NFC West",
-      "playoff_prob": 0.446
+      "playoff_prob": 0.342
     },
     {
       "team": "WAS",
       "team_name": "Washington Commanders",
       "division": "NFC East",
-      "playoff_prob": 0.413
+      "playoff_prob": 0.245
     },
     {
-      "team": "NO",
-      "team_name": "New Orleans Saints",
-      "division": "NFC South",
-      "playoff_prob": 0.122
+      "team": "GB",
+      "team_name": "Green Bay Packers",
+      "division": "NFC North",
+      "playoff_prob": 0.133
     }
   ]
 }

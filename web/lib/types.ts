@@ -22,9 +22,10 @@ export interface TeamStanding {
   points_for: number;
   points_against: number;
   point_diff: number;
-  win_pct_pyth: number;
   projected_wins: number;
   wins_p10: number;
+  wins_p25: number;
+  wins_p75: number;
   wins_p90: number;
   playoff_prob: number;
   division_title_prob: number;

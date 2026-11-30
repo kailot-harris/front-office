@@ -87,8 +87,15 @@ source("playoff_simulator.R")
 # run_playoff_simulator()'s non-stop()ping error contract. Returns a character vector of
 # length 14 on success. Pass `seed` to seed a standalone single trial deterministically
 # (restoring .Random.seed on exit); leave NULL when called inside a Monte Carlo loop.
+#
+# `detail = TRUE` (used by run_playoff_odds_engine(), issue #251) returns the same trial as a
+# list instead: `seeds` = the 14-row team/seed/role table from .seed_conference() (so the
+# caller can tally division winners and #1 seeds per trial, the same tally
+# tools/playoff_odds_history_backfill.R makes), and `wins` = every team's final regular-season
+# win total in that hypothetical season (real completed wins plus simulated wins), named by
+# team. The default (FALSE) keeps the flat 14-abbreviation return.
 # ------------------------------------------------------------------------------------------
-.simulate_one_season <- function(seed = NULL) {
+.simulate_one_season <- function(seed = NULL, detail = FALSE) {
   if (!is.null(seed)) {
     had_seed <- exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
     if (had_seed) old_seed <- get(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
@@ -114,6 +121,14 @@ source("playoff_simulator.R")
 
   team_ratings <- readRDS(CACHE_TEAM_RATINGS)
   sch          <- readRDS(CACHE_SCHEDULES)
+  pm_prob_lookup <- NULL
+  if (exists("CACHE_PROJECTED_MATCHUPS", inherits = TRUE) && file.exists(CACHE_PROJECTED_MATCHUPS)) {
+    pm_df <- readRDS(CACHE_PROJECTED_MATCHUPS)
+    if (is.data.frame(pm_df) && all(c("game_id", "home_win_prob") %in% names(pm_df))) {
+      valid_pm <- !is.na(pm_df$game_id) & is.finite(pm_df$home_win_prob)
+      pm_prob_lookup <- setNames(pm_df$home_win_prob[valid_pm], pm_df$game_id[valid_pm])
+    }
+  }
 
   # Same documented fallback run_playoff_simulator() uses: league-mean power_rating for any
   # team missing a rating, so a gap in CACHE_TEAM_RATINGS can't crash the simulation.
@@ -131,13 +146,27 @@ source("playoff_simulator.R")
   completed <- reg_season |> dplyr::filter(!is.na(home_score), !is.na(away_score))
   remaining <- reg_season |> dplyr::filter(is.na(home_score) | is.na(away_score))
 
-  # ---- Simulate every remaining game once (team-vs-team version of .simulate_game()'s formula) ----
+  # ---- Simulate every remaining game once ----
+  # Prefer CACHE_PROJECTED_MATCHUPS$home_win_prob (matched by game_id) so the season
+  # simulation and projected_wins share the exact same per-game win probabilities. Fall back
+  # to the ratings-only pnorm() formula only when CACHE_PROJECTED_MATCHUPS is absent or a
+  # game has no entry (e.g. minimal unit-test fixtures).
+  has_game_id <- "game_id" %in% names(remaining)
   if (nrow(remaining) > 0) {
     sim_home_win <- vapply(seq_len(nrow(remaining)), function(i) {
-      home <- remaining$home_team[i]
-      away <- remaining$away_team[i]
-      rating_diff <- .rating_for(home) - .rating_for(away)
-      p_home_win <- pnorm((rating_diff + NFL_HCA) / NFL_MARGIN_SIGMA)
+      p_home_win <- NA_real_
+      if (has_game_id && !is.null(pm_prob_lookup)) {
+        gid <- remaining$game_id[i]
+        if (!is.na(gid) && gid %in% names(pm_prob_lookup)) {
+          p_home_win <- pm_prob_lookup[[gid]]
+        }
+      }
+      if (!is.finite(p_home_win)) {
+        home <- remaining$home_team[i]
+        away <- remaining$away_team[i]
+        rating_diff <- .rating_for(home) - .rating_for(away)
+        p_home_win <- pnorm((rating_diff + NFL_HCA) / NFL_MARGIN_SIGMA)
+      }
       runif(1) < p_home_win
     }, logical(1))
 
@@ -171,6 +200,14 @@ source("playoff_simulator.R")
   afc_seeds <- .seed_conference(records, game_log, "AFC")
   nfc_seeds <- .seed_conference(records, game_log, "NFC")
 
+  if (isTRUE(detail)) {
+    seeds <- dplyr::bind_rows(afc_seeds, nfc_seeds)[, c("team", "seed", "role")]
+    return(list(
+      seeds = as.data.frame(seeds, stringsAsFactors = FALSE),
+      wins  = setNames(as.integer(records$wins), records$team)
+    ))
+  }
+
   c(afc_seeds$team, nfc_seeds$team)
 }
 
@@ -187,6 +224,13 @@ source("playoff_simulator.R")
 # abbreviations appears in the returned 14-team field, and writes a 32-row
 # team/conference/division/playoff_prob result to CACHE_PLAYOFF_ODDS. Mirrors
 # run_playoff_simulator()'s structure and non-stop()ping TRUE/FALSE return contract.
+#
+# Issue #251: the same loop also tallies, per trial, which team won each division
+# (role == "division_winner") and which team took each conference's #1 seed (the only
+# first-round bye), and keeps every team's final win total per trial. The field table
+# therefore also carries division_win_prob, bye_prob and wins_p10 / wins_p90 (the 10th and
+# 90th percentiles of the simulated final win totals, quantile() type 7). All of these are
+# plain counts or percentiles over the seeded trials - nothing is rescaled afterwards.
 #
 # A single .simulate_one_season() call returning NULL (its own documented failure path when a
 # required cache is missing) aborts the whole run immediately (log + return FALSE) rather than
@@ -212,18 +256,35 @@ run_playoff_odds_engine <- function(seed = 42L) {
   result <- tryCatch({
     team_abbrs <- names(NFL_TEAMS)
     appearance_counts <- setNames(integer(length(team_abbrs)), team_abbrs)
+    division_counts   <- setNames(integer(length(team_abbrs)), team_abbrs)
+    bye_counts        <- setNames(integer(length(team_abbrs)), team_abbrs)
+    # One row per team, one column per trial: final regular-season wins in that trial.
+    trial_wins <- matrix(NA_integer_, nrow = length(team_abbrs), ncol = N_SEASON_SIMULATIONS,
+                         dimnames = list(team_abbrs, NULL))
 
     for (trial in seq_len(N_SEASON_SIMULATIONS)) {
-      field <- .simulate_one_season()
+      sim <- .simulate_one_season(detail = TRUE)
 
-      if (is.null(field)) {
+      if (is.null(sim)) {
         log_error(sprintf(".simulate_one_season() returned NULL on trial %d of %d - aborting run_playoff_odds_engine().",
                            trial, N_SEASON_SIMULATIONS),
                   call = "run_playoff_odds_engine()")
         return(FALSE)
       }
 
-      appearance_counts[field] <- appearance_counts[field] + 1L
+      seeds <- sim$seeds
+      appearance_counts[seeds$team] <- appearance_counts[seeds$team] + 1L
+      div_teams <- seeds$team[seeds$role == "division_winner"]
+      division_counts[div_teams] <- division_counts[div_teams] + 1L
+      bye_teams <- seeds$team[seeds$seed == 1]
+      bye_counts[bye_teams] <- bye_counts[bye_teams] + 1L
+      trial_wins[, trial] <- unname(sim$wins[team_abbrs])
+    }
+
+    win_quantile <- function(p) {
+      apply(trial_wins, 1, function(w) {
+        if (all(is.na(w))) NA_real_ else unname(stats::quantile(w, probs = p, type = 7, na.rm = TRUE))
+      })
     }
 
     conf_div <- NFL_DIVISIONS[team_abbrs]
@@ -232,6 +293,12 @@ run_playoff_odds_engine <- function(seed = 42L) {
       conference   = sub(" .*$", "", conf_div),
       division     = conf_div,
       playoff_prob = appearance_counts[team_abbrs] / N_SEASON_SIMULATIONS,
+      division_win_prob = division_counts[team_abbrs] / N_SEASON_SIMULATIONS,
+      bye_prob     = bye_counts[team_abbrs] / N_SEASON_SIMULATIONS,
+      wins_p10     = win_quantile(0.10)[team_abbrs],
+      wins_p25     = win_quantile(0.25)[team_abbrs],
+      wins_p75     = win_quantile(0.75)[team_abbrs],
+      wins_p90     = win_quantile(0.90)[team_abbrs],
       stringsAsFactors = FALSE,
       row.names = NULL
     )
