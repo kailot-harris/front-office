@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-30T22:06:35Z",
+  "generated_at": "2026-11-30T22:07:47Z",
   "season": "2026",
   "season_type": "REG",
   "through_date": "2026-11-29",
@@ -2522,21 +2522,132 @@
       "unit_label": "season total",
       "minimum_full_season": null,
       "minimum_constant": null,
-      "through_date": null,
-      "through_date_null_reason": "Pro Football Reference def stats for 2026 could not be fetched (nflreadr::load_pfr_advstats): no rows returned for the current season",
+      "through_date": "2026-11-27",
+      "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
-      "status": "unavailable",
-      "status_text": "Data not available",
-      "null_reason": "Pro Football Reference def stats for 2026 could not be fetched (nflreadr::load_pfr_advstats): no rows returned for the current season",
+      "status": "ok",
+      "status_text": null,
+      "null_reason": null,
       "source": "nflreadr::load_pfr_advstats(stat_type = \"def\")",
       "refresh": "pipeline_and_evening",
       "formula": "sum(PFR def_pressures)",
-      "candidates": 0,
-      "qualified_count": 0,
+      "candidates": 832,
+      "qualified_count": 544,
       "excluded_no_value": 0,
       "notes": null,
-      "leaders": []
+      "leaders": [
+        {
+          "rank": 1,
+          "player_id": "00-0036914",
+          "player": "Gregory Rousseau",
+          "team": "BUF",
+          "position": "LB",
+          "value": 40,
+          "sample": null,
+          "required": null,
+          "team_games_played": 11
+        },
+        {
+          "rank": 2,
+          "player_id": "00-0034973",
+          "player": "Maxx Crosby",
+          "team": "LV",
+          "position": "DE",
+          "value": 38,
+          "sample": null,
+          "required": null,
+          "team_games_played": 11
+        },
+        {
+          "rank": 3,
+          "player_id": "00-0039924",
+          "player": "Dallas Turner",
+          "team": "MIN",
+          "position": "LB",
+          "value": 31,
+          "sample": null,
+          "required": null,
+          "team_games_played": 10
+        },
+        {
+          "rank": 3,
+          "player_id": "00-0037192",
+          "player": "George Karlaftis III",
+          "team": "KC",
+          "position": "DE",
+          "value": 31,
+          "sample": null,
+          "required": null,
+          "team_games_played": 11
+        },
+        {
+          "rank": 5,
+          "player_id": "00-0037236",
+          "player": "Aidan Hutchinson",
+          "team": "DET",
+          "position": "DE",
+          "value": 27,
+          "sample": null,
+          "required": null,
+          "team_games_played": 11
+        },
+        {
+          "rank": 5,
+          "player_id": "00-0039108",
+          "player": "Will Anderson",
+          "team": "HOU",
+          "position": "DE",
+          "value": 27,
+          "sample": null,
+          "required": null,
+          "team_games_played": 10
+        },
+        {
+          "rank": 7,
+          "player_id": "00-0035248",
+          "player": "Zach Allen",
+          "team": "DEN",
+          "position": "DE",
+          "value": 26,
+          "sample": null,
+          "required": null,
+          "team_games_played": 11
+        },
+        {
+          "rank": 8,
+          "player_id": "00-0039911",
+          "player": "Chop Robinson",
+          "team": "MIA",
+          "position": "LB",
+          "value": 25,
+          "sample": null,
+          "required": null,
+          "team_games_played": 10
+        },
+        {
+          "rank": 9,
+          "player_id": "00-0039137",
+          "player": "Byron Young",
+          "team": "LA",
+          "position": "LB",
+          "value": 23,
+          "sample": null,
+          "required": null,
+          "team_games_played": 11
+        },
+        {
+          "rank": 9,
+          "player_id": "00-0034163",
+          "player": "Jacob Martin",
+          "team": "TEN",
+          "position": "DE",
+          "value": 23,
+          "sample": null,
+          "required": null,
+          "team_games_played": 10
+        }
+      ]
     },
     {
       "key": "total_epa",
@@ -2924,6 +3035,7 @@
     "players": "nflreadr::load_players() for the pfr -> gsis link (09:00 pipeline)",
     "pfr_rush": "nflreadr::load_pfr_advstats(stat_type = \"rush\") (09:00 pipeline)",
     "pfr_def": "unavailable: no rows returned for the current season",
-    "study": "tools/leader_reliability_study.R at 75998e2d55f705d76f4ee4530829d01f81122894"
+    "study": "tools/leader_reliability_study.R at 75998e2d55f705d76f4ee4530829d01f81122894",
+    "evening_refresh": "Non-model cards rebuilt by tools/refresh_live_results.R from the nflverse release files at 2026-11-30T22:07:47Z; total EPA copied from the 09:00 run"
   }
 }
