@@ -58,6 +58,17 @@ calc_expected_shot_prob <- function(distance_ft, is_corner_3 = FALSE) {
 # construction. Bins with thin support fall back to the parametric prior above.
 MIN_BIN_ATTEMPTS <- 200
 
+# The method stamp says what the expected-value model actually was (issue #283):
+# purely empirical only when no bin fell back to the hand-written prior curve.
+# The count of prior bins is published next to it (xfg_prior_bins).
+xfg_method_stamp <- function(n_prior_bins) {
+  if (is.na(n_prior_bins) || n_prior_bins > 0) {
+    "empirical_league_baseline_with_parametric_prior_bins"
+  } else {
+    "empirical_league_baseline"
+  }
+}
+
 build_xfg_baseline <- function(fga) {
   fga %>%
     group_by(dist_bin, is_corner_3) %>%
@@ -285,7 +296,9 @@ generate_team_shot_profiles <- function(n_rolling_games = 15) {
         TRUE ~ "NEUTRAL"
       ),
       data_source = real$source,
-      xfg_method = "empirical_league_baseline",
+      xfg_method = xfg_method_stamp(n_prior_bins),
+      xfg_prior_bins = n_prior_bins,
+      xfg_bins = nrow(baseline),
       source_seasons = paste(sort(unique(recent$season)), collapse = "+"),
       season_label = season_label_text,
       generated_at = format(Sys.time(), "%Y-%m-%d %H:%M:%S")

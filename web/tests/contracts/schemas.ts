@@ -45,17 +45,20 @@ const seasonSpan = z
 // ----------------------------------------------------------------------------
 // 1. projections_season_teams.json -> TeamProjection[] (lib/types.ts)
 // ----------------------------------------------------------------------------
+// A variant's fields are null when its input was missing for the team (#283);
+// `<prefix>_unavailable_reason` then says why, and is null when the variant ran.
 const variantBlock = (prefix: string) => ({
-  [`${prefix}_mean_wins`]: wins,
-  [`${prefix}_median_wins`]: wins,
-  [`${prefix}_sd_wins`]: num.min(0).max(41),
-  [`${prefix}_p10`]: wins,
-  [`${prefix}_p25`]: wins,
-  [`${prefix}_p50`]: wins,
-  [`${prefix}_p75`]: wins,
-  [`${prefix}_p90`]: wins,
-  [`${prefix}_playoff_prob`]: prob,
-  [`${prefix}_title_prob`]: prob,
+  [`${prefix}_mean_wins`]: wins.nullable(),
+  [`${prefix}_median_wins`]: wins.nullable(),
+  [`${prefix}_sd_wins`]: num.min(0).max(41).nullable(),
+  [`${prefix}_p10`]: wins.nullable(),
+  [`${prefix}_p25`]: wins.nullable(),
+  [`${prefix}_p50`]: wins.nullable(),
+  [`${prefix}_p75`]: wins.nullable(),
+  [`${prefix}_p90`]: wins.nullable(),
+  [`${prefix}_playoff_prob`]: prob.nullable(),
+  [`${prefix}_title_prob`]: prob.nullable(),
+  [`${prefix}_unavailable_reason`]: z.string().min(5).nullable(),
 });
 
 export const TeamProjectionSchema = z
@@ -93,10 +96,12 @@ const nonNeg = num.min(0);
 const games = num.min(0).max(82);
 export const PlayerProjectionSchema = z
   .object({
-    player_id: z.string().regex(/^\d+$/),
+    // null when the player is not matched to the roster cache (#283) -- never a
+    // defaulted position or a synthetic id.
+    player_id: z.string().regex(/^\d+$/).nullable(),
     player_name: z.string().min(2),
     team: teamEnum,
-    position: positionEnum,
+    position: positionEnum.nullable(),
     proj_games: num.min(1).max(82),
     proj_mpg: num.min(0).max(48),
     proj_min_total: nonNeg,
@@ -131,6 +136,14 @@ const VariantMetaSchema = z
     weight: prob,
     description: z.string().min(5),
     source_season_label: seasonSpan.optional(),
+    // Schema 1.3 (#283): what the variant actually ran on.
+    available: z.boolean().optional(),
+    teams_available: z.number().int().min(0).max(30).optional(),
+    teams_unavailable: z.array(teamEnum).min(1).optional(),
+    unavailable_reason: z.string().min(5).optional(),
+    input_provenance: z.string().min(1).optional(),
+    xfg_method: z.string().min(1).optional(),
+    xfg_prior_bins: z.number().int().min(0).optional(),
   })
   .strict();
 
@@ -148,7 +161,11 @@ export const ModelMetadataSchema = z
     completed_games: z.number().int().min(0).max(1230).optional(),
     schedule_source: z.enum(['REAL_SCHEDULE', 'SYNTHETIC_BALANCED']).optional(),
     teams_count: z.literal(30),
-    players_count: z.number().int().positive(),
+    players_count: z.number().int().min(0),
+    players_unmatched_roster: z.number().int().min(0).optional(),
+    players_unavailable: z
+      .array(z.object({ team: teamEnum, reason: z.string().min(5) }).strict())
+      .optional(),
     models: z
       .object({
         ensemble: z
@@ -156,6 +173,17 @@ export const ModelMetadataSchema = z
             name: z.string().min(2),
             weights: z.record(z.string(), prob),
             description: z.string().min(5),
+            team_overrides: z
+              .record(
+                teamEnum,
+                z
+                  .object({
+                    weights: z.record(z.string(), prob),
+                    left_out: z.record(z.string(), z.string().min(5)),
+                  })
+                  .strict(),
+              )
+              .optional(),
           })
           .strict(),
         variant_bottom_up: VariantMetaSchema,
@@ -634,11 +662,14 @@ export const OffseasonTransactionSchema = z
 // ----------------------------------------------------------------------------
 // 13. playoff_series_matchups.json -> PlayoffMatchupsCatalog (lib/playoffTypes.ts)
 // ----------------------------------------------------------------------------
+const tacticalFill = z.enum(['league_median', 'scale_midpoint', 'unweighted_mean']).optional();
+
 const PlayoffPlayerSchema = z
   .object({
-    playerId: z.union([z.string().min(1), z.number().int()]),
+    // null when the player is not matched to the roster cache (#283).
+    playerId: z.union([z.string().min(1), z.number().int()]).nullable(),
     playerName: z.string().min(2),
-    position: positionEnum,
+    position: positionEnum.nullable(),
     regularMpg: num.min(0).max(48),
     playoffMpg: num.min(0).max(48),
     pts: nonNeg,
@@ -665,6 +696,16 @@ export const TeamPlayoffProfileSchema = z
         interiorDominance: pct,
         switchability: pct,
         clutchExecution: pct,
+      })
+      .strict(),
+    // Ratings that are fills, by name -> fill method; {} when all were measured (#283).
+    tacticalInputsFilled: z
+      .object({
+        perimeterCreation: tacticalFill,
+        dropVulnerability: tacticalFill,
+        interiorDominance: tacticalFill,
+        switchability: tacticalFill,
+        clutchExecution: tacticalFill,
       })
       .strict(),
     rotation: z.array(PlayoffPlayerSchema).length(8),

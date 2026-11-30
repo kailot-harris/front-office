@@ -60,6 +60,42 @@ function hashSeed(key: string): number {
  * tests/consumers can confirm two calls for the "same matchup" really do
  * share a seed, and that a different `rerollNonce` produces a different one.
  */
+
+const FILL_LABEL: Record<string, string> = {
+  league_median: 'league median (no raw input for this team)',
+  scale_midpoint: 'scale midpoint (no team had a raw input)',
+  unweighted_mean: 'unweighted mean (no player had a minutes weight)',
+};
+
+/**
+ * Lists the tactical ratings that are fills rather than measurements (#283), so
+ * a filled value is not read as a real one. Renders nothing when all are measured.
+ */
+export const TacticalFillNotice: React.FC<{ profiles: Array<{ teamAbbr: string; tacticalInputsFilled?: TeamPlayoffProfile['tacticalInputsFilled'] }> }> = ({
+  profiles,
+}) => {
+  const rows = profiles.flatMap((p) =>
+    Object.entries(p.tacticalInputsFilled ?? {}).map(([rating, method]) => ({
+      team: p.teamAbbr,
+      rating,
+      method: method as string,
+    })),
+  );
+  if (rows.length === 0) return null;
+  return (
+    <div role="note" className="mt-3 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+      <span className="font-semibold">Not measured:</span> these ratings were filled, not observed.
+      <ul className="mt-1 list-disc pl-4">
+        {rows.map((r) => (
+          <li key={`${r.team}-${r.rating}`}>
+            {r.team} {r.rating}: {FILL_LABEL[r.method] ?? r.method}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+};
+
 export function playoffSeriesSeedKey(
   teamAAbbr: string,
   teamBAbbr: string,
@@ -547,6 +583,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
             ratingsB={profileB.tacticalRatings}
             tacticalEdges={matchupResult.tacticalEdges}
           />
+          <TacticalFillNotice profiles={[profileA, profileB]} />
         </div>
       </div>
 
@@ -599,13 +636,15 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
             <div className="space-y-1.5">
               {profileA.rotation.map((p) => (
                 <div
-                  key={p.playerId}
+                  key={p.playerId ?? p.playerName}
                   className="p-2 rounded-lg bg-surface/60 border border-slate-800/80 flex items-center justify-between text-xs"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="text-[11px] sm:text-[10px] font-mono px-1 py-0.2 rounded bg-slate-800 text-slate-300">
-                        {p.position}
+                        {p.position ?? (
+                          <span title="Position not available: player not matched to the roster cache">n/a</span>
+                        )}
                       </span>
                       <span className="font-semibold text-white truncate">{p.playerName}</span>
                       <span className="text-[11px] sm:text-[9px] text-slate-400 italic hidden sm:inline">
@@ -636,13 +675,15 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
             <div className="space-y-1.5">
               {profileB.rotation.map((p) => (
                 <div
-                  key={p.playerId}
+                  key={p.playerId ?? p.playerName}
                   className="p-2 rounded-lg bg-surface/60 border border-slate-800/80 flex items-center justify-between text-xs"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="text-[11px] sm:text-[10px] font-mono px-1 py-0.2 rounded bg-slate-800 text-slate-300">
-                        {p.position}
+                        {p.position ?? (
+                          <span title="Position not available: player not matched to the roster cache">n/a</span>
+                        )}
                       </span>
                       <span className="font-semibold text-white truncate">{p.playerName}</span>
                       <span className="text-[11px] sm:text-[9px] text-slate-400 italic hidden sm:inline">

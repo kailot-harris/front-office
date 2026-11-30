@@ -12,7 +12,7 @@
 #
 # The logger is SOURCED for real, with NBA_SKIP_STAGE_AUTORUN=1 so its trailing
 # `run_prediction_accuracy_logger()` does not fire - no pipeline stage runs and
-# no API is called, but config.R, live_calibration.R and team_name_resolver.R
+# no API is called, but config.R and team_name_resolver.R
 # load exactly as they do in production. An earlier version of this file instead
 # parsed the logger and evaluated only top-level `name <- value` forms, which
 # stepped over its `setwd()` / `source()` lines by construction - so it could

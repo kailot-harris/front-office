@@ -177,25 +177,55 @@ cat(sprintf("      Schedule: %s, %d games (%d completed, %d to simulate).\n",
 # ------------------------------------------------------------------------------
 cat("[2/6] Computing ratings for 4 model variants...\n")
 
-# --- Variant 1: Production Bottom-Up Rotation BPM ---
-standings_path <- get_cache_file("projected_30_team_standings.rds")
-if (file.exists(standings_path)) {
-  standings <- readRDS(standings_path)
-  bu_map <- setNames(standings$Net_Rating, standings$Team)
-  rating_bu <- sapply(NBA_TEAMS$team_name, function(tn) {
-    if (tn %in% names(bu_map)) bu_map[[tn]] else 0.0
-  })
-} else {
-  message(">>> [WARN] Using SYNTHETIC_FALLBACK: projected_30_team_standings.rds missing.")
-  rating_bu <- setNames(rep(0.0, n_teams), NBA_TEAMS$team)
+# Missing inputs (issue #283). A variant whose input is missing -- for one team or
+# for the whole run -- is NOT fed a zero or a flat matrix. Its rating for that team
+# is NA, its published fields are null with a reason, and it is left out of that
+# team's ensemble with the remaining weights renormalised to sum to 1.
+VARIANT_KEYS <- c("bottom_up", "rapm", "shot_fatigue", "embeddings")
+ENSEMBLE_BASE_WEIGHTS <- c(bottom_up = 0.35, rapm = 0.25, shot_fatigue = 0.20, embeddings = 0.20)
+
+# Centre a rating vector on the teams that have one; NA stays NA.
+center_available <- function(x) {
+  x <- as.numeric(x)
+  if (all(is.na(x))) return(x)
+  round(x - mean(x, na.rm = TRUE), 2)
 }
-# Center at 0.00
-rating_bu <- round(rating_bu - mean(rating_bu), 2)
+
+# Per-team ensemble weights. `rating_mat` is teams x variants (NA = unavailable).
+# Each row keeps the base weights of the variants that team has, rescaled to sum
+# to 1. A row with no variant at all is all zeros (the caller refuses to publish).
+team_ensemble_weights <- function(rating_mat, base_weights = ENSEMBLE_BASE_WEIGHTS) {
+  avail <- !is.na(rating_mat)
+  w <- sweep(avail * 1.0, 2, base_weights[colnames(rating_mat)], `*`)
+  tot <- rowSums(w)
+  # Rows that already sum to 1 (every variant present) keep the exact base weights.
+  rescale <- tot > 0 & abs(tot - 1) > 1e-9
+  w[rescale, ] <- w[rescale, , drop = FALSE] / tot[rescale]
+  w
+}
+
+# Variant drawn for each simulated season, per team. Teams whose weights equal
+# the run-level weights share `run_draw` (one draw for the league, unchanged from
+# before); a team that lacks a variant the run has maps the shared uniforms
+# `u_draw` through its own renormalised weights instead.
+team_variant_draws <- function(weights, run_draw, u_draw = NULL) {
+  n_t <- nrow(weights)
+  draws <- matrix(rep(run_draw, each = n_t), nrow = n_t)
+  run_w <- colSums(weights > 0) > 0
+  for (i in seq_len(n_t)) {
+    if (all((weights[i, ] > 0) == run_w)) next
+    if (is.null(u_draw)) stop("team_variant_draws: u_draw is required when a team's variants differ from the run's.")
+    cum <- cumsum(weights[i, ])
+    draws[i, ] <- 1L + vapply(u_draw, function(u) sum(u >= cum[-length(cum)]), integer(1))
+  }
+  draws
+}
 
 # Provenance guard: the engines now stamp a `data_source` column onto their outputs.
 # A cache artifact that is stamped SYNTHETIC_FALLBACK -- or predates the stamp
 # entirely -- is not an observation, and the variant built on it carries no
-# information about real teams. Report it here, where the rating is actually used.
+# information about real teams. `gate_input()` acts on this: a failed check
+# removes the input (the variant is skipped), it is not only logged.
 check_provenance <- function(df, label) {
   src <- if ("data_source" %in% names(df)) unique(as.character(df$data_source)) else NA_character_
   if (length(src) == 0 || all(is.na(src))) {
@@ -210,6 +240,57 @@ check_provenance <- function(df, label) {
   message(sprintf(">>> [PROVENANCE] %s sourced from %s.", label, paste(src, collapse = ", ")))
   invisible("real")
 }
+
+# Gate an input on its provenance. Returns list(ok, status, reason). A SYNTHETIC
+# stamp always fails; a missing stamp fails when `require_stamp` is TRUE (the
+# engines that write RAPM and shot quality stamp every artifact, so an unstamped
+# copy is stale or foreign). The bottom-up standings carry no stamp at all, so
+# that input is gated on SYNTHETIC only and its status is reported as "unstamped".
+gate_input <- function(df, label, require_stamp = TRUE) {
+  status <- check_provenance(df, label)
+  if (identical(status, "synthetic")) {
+    return(list(ok = FALSE, status = status,
+                reason = sprintf("%s is stamped synthetic; not evidence about real teams", label)))
+  }
+  if (identical(status, "unstamped") && require_stamp) {
+    return(list(ok = FALSE, status = status,
+                reason = sprintf("%s carries no data_source stamp; provenance unverified", label)))
+  }
+  list(ok = TRUE, status = status, reason = NA_character_)
+}
+
+# Per-team reasons a variant is unavailable (NA = available), filled below.
+variant_reason <- matrix(NA_character_, nrow = n_teams, ncol = length(VARIANT_KEYS),
+                         dimnames = list(NBA_TEAMS$team, VARIANT_KEYS))
+input_provenance <- list()
+
+# --- Variant 1: Production Bottom-Up Rotation BPM ---
+standings_path <- get_cache_file("projected_30_team_standings.rds")
+rating_bu <- setNames(rep(NA_real_, n_teams), NBA_TEAMS$team)
+if (file.exists(standings_path)) {
+  standings <- readRDS(standings_path)
+  bu_gate <- gate_input(standings, "projected_30_team_standings.rds (Variant 1)", require_stamp = FALSE)
+  input_provenance$bottom_up <- bu_gate$status
+  if (bu_gate$ok) {
+    bu_map <- setNames(suppressWarnings(as.numeric(standings$Net_Rating)), standings$Team)
+    for (i in seq_len(n_teams)) {
+      tn <- NBA_TEAMS$team_name[i]
+      if (tn %in% names(bu_map) && is.finite(bu_map[[tn]])) {
+        rating_bu[i] <- bu_map[[tn]]
+      } else {
+        variant_reason[i, "bottom_up"] <- "team has no net rating in projected_30_team_standings.rds"
+      }
+    }
+  } else {
+    variant_reason[, "bottom_up"] <- bu_gate$reason
+  }
+} else {
+  message(">>> [WARN] projected_30_team_standings.rds missing; the bottom-up variant (and the two built on it) is not run.")
+  input_provenance$bottom_up <- "missing"
+  variant_reason[, "bottom_up"] <- "projected_30_team_standings.rds missing"
+}
+# Center at 0.00 over the teams that have a rating
+rating_bu <- center_available(rating_bu)
 
 # Which NBA season a variant's inputs were actually observed in. Several engines now
 # stamp a `season_label` / `source_seasons` column onto their artifacts; this reads it
@@ -253,44 +334,74 @@ read_season_label <- function(df) {
 # --- Variant 2: Possession-Level RAPM (ORAPM / DRAPM) ---
 rapm_path <- get_cache_file("rapm_ratings.rds")
 rapm_season_label <- NULL
+rating_rapm_raw <- setNames(rep(NA_real_, n_teams), NBA_TEAMS$team)
 if (file.exists(rapm_path)) {
   rapm_df <- readRDS(rapm_path)
-  check_provenance(rapm_df, "rapm_ratings.rds (Variant 2)")
-  rapm_season_label <- read_season_label(rapm_df)
-  if (!is.null(rapm_season_label)) {
-    message(sprintf(">>> [PROVENANCE] rapm_ratings.rds was fit on the %s season.", rapm_season_label))
-  }
-  # Proportional weights for 10-man rotation
-  rot_weights <- c(36, 34, 32, 28, 26, 24, 22, 18, 10, 10) / 240 * 5.0
-  rating_rapm_raw <- sapply(NBA_TEAMS$team, function(tm) {
-    tm_players <- rapm_df %>% filter(team == tm) %>% arrange(desc(total_rapm))
-    if (nrow(tm_players) >= 5) {
-      n_p <- min(nrow(tm_players), length(rot_weights))
-      sum(head(tm_players$total_rapm, n_p) * rot_weights[1:n_p])
-    } else {
-      0.0
+  rapm_gate <- gate_input(rapm_df, "rapm_ratings.rds (Variant 2)")
+  input_provenance$rapm <- rapm_gate$status
+  if (rapm_gate$ok) {
+    rapm_season_label <- read_season_label(rapm_df)
+    if (!is.null(rapm_season_label)) {
+      message(sprintf(">>> [PROVENANCE] rapm_ratings.rds was fit on the %s season.", rapm_season_label))
     }
-  })
+    # Proportional weights for 10-man rotation
+    rot_weights <- c(36, 34, 32, 28, 26, 24, 22, 18, 10, 10) / 240 * 5.0
+    for (i in seq_len(n_teams)) {
+      tm <- NBA_TEAMS$team[i]
+      tm_players <- rapm_df %>% filter(team == tm, is.finite(total_rapm)) %>% arrange(desc(total_rapm))
+      if (nrow(tm_players) >= 5) {
+        n_p <- min(nrow(tm_players), length(rot_weights))
+        rating_rapm_raw[i] <- sum(head(tm_players$total_rapm, n_p) * rot_weights[1:n_p])
+      } else {
+        variant_reason[i, "rapm"] <- sprintf(
+          "only %d RAPM-rated player(s) on the team in rapm_ratings.rds; 5 needed", nrow(tm_players))
+      }
+    }
+  } else {
+    variant_reason[, "rapm"] <- rapm_gate$reason
+  }
 } else {
-  message(">>> [WARN] Using SYNTHETIC_FALLBACK: rapm_ratings.rds missing.")
-  rating_rapm_raw <- setNames(rep(0.0, n_teams), NBA_TEAMS$team)
+  message(">>> [WARN] rapm_ratings.rds missing; the RAPM variant is not run.")
+  input_provenance$rapm <- "missing"
+  variant_reason[, "rapm"] <- "rapm_ratings.rds missing"
 }
-rating_rapm <- round(rating_rapm_raw - mean(rating_rapm_raw), 2)
+rating_rapm <- center_available(rating_rapm_raw)
 
 # --- Variant 3: Shot-Quality Regression & Circadian Travel Fatigue ---
 sq_path <- get_cache_file("team_shot_quality.rds")
 sq_season_label <- NULL
+sq_xfg_method <- NULL
+sq_xfg_prior_bins <- NULL
+sq_adj <- setNames(rep(NA_real_, n_teams), NBA_TEAMS$team)
 if (file.exists(sq_path)) {
   sq_df <- readRDS(sq_path)
-  check_provenance(sq_df, "team_shot_quality.rds (Variant 3)")
-  sq_season_label <- read_season_label(sq_df)
-  sq_map <- setNames(sq_df$regression_edge_pts, sq_df$team)
-  # Full season regress 60% of shot-luck residuals
-  sq_adj <- sapply(NBA_TEAMS$team, function(tm) {
-    if (tm %in% names(sq_map)) sq_map[[tm]] * 0.60 else 0.0
-  })
+  sq_gate <- gate_input(sq_df, "team_shot_quality.rds (Variant 3)")
+  input_provenance$shot_fatigue <- sq_gate$status
+  if (sq_gate$ok) {
+    sq_season_label <- read_season_label(sq_df)
+    if ("xfg_method" %in% names(sq_df)) {
+      sq_xfg_method <- paste(sort(unique(as.character(sq_df$xfg_method))), collapse = " + ")
+    }
+    if ("xfg_prior_bins" %in% names(sq_df)) {
+      sq_xfg_prior_bins <- max(as.integer(sq_df$xfg_prior_bins), na.rm = TRUE)
+    }
+    sq_map <- setNames(suppressWarnings(as.numeric(sq_df$regression_edge_pts)), sq_df$team)
+    # Full season regress 60% of shot-luck residuals
+    for (i in seq_len(n_teams)) {
+      tm <- NBA_TEAMS$team[i]
+      if (tm %in% names(sq_map) && is.finite(sq_map[[tm]])) {
+        sq_adj[i] <- sq_map[[tm]] * 0.60
+      } else {
+        variant_reason[i, "shot_fatigue"] <- "team missing from team_shot_quality.rds"
+      }
+    }
+  } else {
+    variant_reason[, "shot_fatigue"] <- sq_gate$reason
+  }
 } else {
-  sq_adj <- setNames(rep(0.0, n_teams), NBA_TEAMS$team)
+  message(">>> [WARN] team_shot_quality.rds missing; the shot-quality/fatigue variant is not run.")
+  input_provenance$shot_fatigue <- "missing"
+  variant_reason[, "shot_fatigue"] <- "team_shot_quality.rds missing"
 }
 
 # Arena coordinates for travel fatigue
@@ -353,8 +464,11 @@ for (i in 1:n_teams) {
 }
 fatigue_adj <- -(road_fatigue_penalty - mean(road_fatigue_penalty))
 
+# Built on the bottom-up rating, so a team without one has no shot/fatigue rating.
+no_bu <- is.na(rating_bu) & is.na(variant_reason[, "shot_fatigue"])
+variant_reason[no_bu, "shot_fatigue"] <- "bottom-up rating unavailable (this variant is built on it)"
 rating_sf_raw <- rating_bu + sq_adj + fatigue_adj
-rating_sf <- round(rating_sf_raw - mean(rating_sf_raw), 2)
+rating_sf <- center_available(rating_sf_raw)
 
 # --- Variant 4: 16-D Team Latent Style Embeddings ---
 emb_file <- if (file.exists("team_similarity_matrix.csv")) {
@@ -365,22 +479,48 @@ emb_file <- if (file.exists("team_similarity_matrix.csv")) {
   NULL
 }
 
+style_centrality <- setNames(rep(NA_real_, n_teams), NBA_TEAMS$team)
 if (!is.null(emb_file)) {
+  input_provenance$embeddings <- "team_similarity_matrix.csv"
   sim_raw <- read.csv(emb_file, row.names = 1, check.names = FALSE)
-  # Extract submatrix for 1:30
-  sim_sub <- as.matrix(sim_raw[as.character(1:30), as.character(1:30)])
+  # Extract submatrix for 1:30 (ids absent from the file come back as NA rows/cols)
+  ids <- as.character(NBA_TEAMS$team_id)
+  sim_sub <- matrix(NA_real_, n_teams, n_teams, dimnames = list(ids, ids))
+  r_ok <- intersect(ids, rownames(sim_raw))
+  c_ok <- intersect(ids, colnames(sim_raw))
+  sim_sub[r_ok, c_ok] <- as.matrix(sim_raw[r_ok, c_ok])
+  emb_ok <- apply(sim_sub, 1, function(r) all(is.finite(r)))
+  if (any(emb_ok)) {
+    # Style adaptation factor: teams with favorable style matchups overperform
+    sim_valid <- sim_sub[emb_ok, , drop = FALSE]
+    style_centrality[emb_ok] <- (rowMeans(sim_valid) - mean(sim_valid)) * 3.5
+  }
+  variant_reason[!emb_ok, "embeddings"] <- "team has no complete row in team_similarity_matrix.csv"
 } else {
-  sim_sub <- matrix(0.2, nrow = 30, ncol = 30)
-  diag(sim_sub) <- 1.0
+  message(">>> [WARN] team_similarity_matrix.csv missing; the embeddings variant is not run.")
+  input_provenance$embeddings <- "missing"
+  variant_reason[, "embeddings"] <- "team_similarity_matrix.csv missing"
 }
-
-# Style adaptation factor: teams with favorable style matchups overperform
-style_centrality <- (rowMeans(sim_sub) - mean(sim_sub)) * 3.5
+no_bu <- is.na(rating_bu) & is.na(variant_reason[, "embeddings"])
+variant_reason[no_bu, "embeddings"] <- "bottom-up rating unavailable (this variant is built on it)"
 rating_emb_raw <- rating_bu + style_centrality
-rating_emb <- round(rating_emb_raw - mean(rating_emb_raw), 2)
+rating_emb <- center_available(rating_emb_raw)
 
+rating_mat <- cbind(bottom_up = rating_bu, rapm = rating_rapm,
+                    shot_fatigue = rating_sf, embeddings = rating_emb)
+rownames(rating_mat) <- NBA_TEAMS$team
+# Every NA rating has a reason, and no reason is left on a rating that exists.
+variant_reason[!is.na(rating_mat)] <- NA_character_
+stopifnot(all(is.na(rating_mat) == !is.na(variant_reason)))
+
+sd_or_na <- function(x) if (sum(!is.na(x)) > 1) sd(x, na.rm = TRUE) else NA_real_
 cat(sprintf("      Variant ratings ready: bottom_up (sd=%.2f), rapm (sd=%.2f), shot_fatigue (sd=%.2f), embeddings (sd=%.2f)\n",
-            sd(rating_bu), sd(rating_rapm), sd(rating_sf), sd(rating_emb)))
+            sd_or_na(rating_bu), sd_or_na(rating_rapm), sd_or_na(rating_sf), sd_or_na(rating_emb)))
+n_missing_by_variant <- colSums(is.na(rating_mat))
+for (k in VARIANT_KEYS[n_missing_by_variant > 0]) {
+  message(sprintf(">>> [WARN] Variant %s unavailable for %d team(s): %s", k, n_missing_by_variant[[k]],
+                  paste(NBA_TEAMS$team[is.na(rating_mat[, k])], collapse = ", ")))
+}
 
 # ------------------------------------------------------------------------------
 # 5. Fast Vectorized Monte Carlo Simulation Engine
@@ -534,27 +674,46 @@ simulate_variant <- function(ratings, n_sims = 1000) {
   )
 }
 
+# Per-team ensemble weights over the variants each team actually has.
+ens_weights <- team_ensemble_weights(rating_mat)
+no_variant_teams <- NBA_TEAMS$team[rowSums(ens_weights) == 0]
+if (length(no_variant_teams) > 0) {
+  # No input at all for these teams: there is nothing real to project from, and
+  # the downstream stages (matchups, playoff simulator) need a rating for every
+  # team. Refuse to publish rather than invent one; the previous artifacts stay.
+  stop(sprintf(paste0(
+    "No model variant has a real input for %d team(s) (%s): %s. Refusing to publish ",
+    "season projections without a rating for every team."),
+    length(no_variant_teams), paste(no_variant_teams, collapse = ", "),
+    paste(unique(na.omit(as.vector(variant_reason[no_variant_teams, , drop = FALSE]))), collapse = "; ")),
+    call. = FALSE)
+}
+
+rating_ensemble_raw <- numeric(n_teams)
+for (k in VARIANT_KEYS) {
+  has_k <- ens_weights[, k] > 0
+  rating_ensemble_raw[has_k] <- rating_ensemble_raw[has_k] + ens_weights[has_k, k] * rating_mat[has_k, k]
+}
+
+# A variant that is missing for some teams still needs an opponent strength for
+# them when it simulates the league. It uses that team's ensemble rating, built
+# only from the variants the team does have (a real-derived value, recorded in the
+# metadata); the team's own fields for that variant are published as null.
 set.seed(SIM_SEED)
-sim_bottom_up   <- simulate_variant(rating_bu, n_sims = N_SIMS)
-sim_rapm        <- simulate_variant(rating_rapm, n_sims = N_SIMS)
-sim_shot_fatigue <- simulate_variant(rating_sf, n_sims = N_SIMS)
-sim_embeddings  <- simulate_variant(rating_emb, n_sims = N_SIMS)
+variant_sims <- list()
+for (k in VARIANT_KEYS) {
+  r_k <- rating_mat[, k]
+  if (all(is.na(r_k))) next
+  r_k[is.na(r_k)] <- rating_ensemble_raw[is.na(r_k)]
+  variant_sims[[k]] <- simulate_variant(unname(r_k), n_sims = N_SIMS)
+}
 
 # ------------------------------------------------------------------------------
-# 6. Ensemble Blend (35% Bottom-Up, 25% RAPM, 20% Shot-Fatigue, 20% Embeddings)
+# 6. Ensemble Blend (35% Bottom-Up, 25% RAPM, 20% Shot-Fatigue, 20% Embeddings,
+#    renormalised per team over the variants that team has)
 # ------------------------------------------------------------------------------
 cat("[4/6] Computing weighted ensemble blend...\n")
 
-ens_w_bu  <- 0.35
-ens_w_rap <- 0.25
-ens_w_sf  <- 0.20
-ens_w_emb <- 0.20
-
-rating_ensemble_raw <-
-  ens_w_bu * rating_bu +
-  ens_w_rap * rating_rapm +
-  ens_w_sf * rating_sf +
-  ens_w_emb * rating_emb
 rating_ensemble <- round(rating_ensemble_raw, 2)
 
 # RATING-SCALE DISAGREEMENT. How far apart the four models put this team, as a
@@ -566,11 +725,11 @@ rating_ensemble <- round(rating_ensemble_raw, 2)
 # values in quadrature to MARGIN_SIGMA, widening a game's win probability
 # toward 0.5 exactly where the ensemble is least sure of the teams in it.
 # Weights sum to 1, so this is the weighted variance around the weighted mean.
-rating_variant_mat <- cbind(rating_bu, rating_rapm, rating_sf, rating_emb)
-rating_disagreement_sd <- round(sqrt(as.numeric(
-  ((rating_variant_mat - rating_ensemble_raw)^2) %*%
-    c(ens_w_bu, ens_w_rap, ens_w_sf, ens_w_emb)
-)), 2)
+D_sq <- (rating_mat - rating_ensemble_raw)^2
+D_sq[ens_weights == 0] <- 0
+rating_disagreement_sd <- round(sqrt(vapply(seq_len(n_teams), function(i) {
+  as.numeric(D_sq[i, , drop = FALSE] %*% ens_weights[i, ])
+}, numeric(1))), 2)
 cat(sprintf(paste0(
   "      Rating-scale disagreement SD: mean %.2f, range %.2f .. %.2f pts ",
   "(widest: %s)\n"),
@@ -583,14 +742,19 @@ cat(sprintf(paste0(
 # cancelled most of the game-to-game randomness and left the win-total spread
 # about half its real size (SD under 2 wins with 60+ games left). The mixture keeps
 # the same expected wins and an honest spread.
+# The league-wide draw uses the weights of the variants this run has; a team
+# missing one of those variants maps the same seeded uniforms through its own
+# renormalised weights.
+run_has_variant <- colSums(ens_weights > 0) > 0
 set.seed(SIM_SEED + 1L)
-ens_pick <- sample(1:4, N_SIMS, replace = TRUE, prob = c(ens_w_bu, ens_w_rap, ens_w_sf, ens_w_emb))
-variant_wins <- list(sim_bottom_up$wins_matrix, sim_rapm$wins_matrix,
-                     sim_shot_fatigue$wins_matrix, sim_embeddings$wins_matrix)
+ens_draw <- sample(1:4, N_SIMS, replace = TRUE, prob = ENSEMBLE_BASE_WEIGHTS * run_has_variant)
+team_differs <- apply(ens_weights > 0, 1, function(r) !all(r == run_has_variant))
+u_draw <- if (any(team_differs)) runif(N_SIMS) else NULL
+draw_mat <- team_variant_draws(ens_weights, ens_draw, u_draw)
 ensemble_wins_matrix <- matrix(0, nrow = n_teams, ncol = N_SIMS)
-for (k in 1:4) {
-  cols <- which(ens_pick == k)
-  if (length(cols)) ensemble_wins_matrix[, cols] <- variant_wins[[k]][, cols]
+for (k in seq_along(VARIANT_KEYS)) {
+  idx <- which(draw_mat == k)
+  if (length(idx)) ensemble_wins_matrix[idx] <- variant_sims[[VARIANT_KEYS[k]]]$wins_matrix[idx]
 }
 
 ensemble_mean_wins   <- round(rowMeans(ensemble_wins_matrix), 1)
@@ -602,19 +766,32 @@ ensemble_p50         <- round(apply(ensemble_wins_matrix, 1, quantile, 0.50), 1)
 ensemble_p75         <- round(apply(ensemble_wins_matrix, 1, quantile, 0.75), 1)
 ensemble_p90         <- round(apply(ensemble_wins_matrix, 1, quantile, 0.90), 1)
 
-ensemble_playoff_prob <- round(
-  ens_w_bu * sim_bottom_up$playoff_prob +
-  ens_w_rap * sim_rapm$playoff_prob +
-  ens_w_sf * sim_shot_fatigue$playoff_prob +
-  ens_w_emb * sim_embeddings$playoff_prob, 4
-)
+weighted_variant_prob <- function(field) {
+  acc <- numeric(n_teams)
+  for (k in VARIANT_KEYS) {
+    has_k <- ens_weights[, k] > 0
+    if (any(has_k)) acc[has_k] <- acc[has_k] + ens_weights[has_k, k] * variant_sims[[k]][[field]][has_k]
+  }
+  round(acc, 4)
+}
+ensemble_playoff_prob <- weighted_variant_prob("playoff_prob")
+ensemble_title_prob   <- weighted_variant_prob("title_prob")
 
-ensemble_title_prob <- round(
-  ens_w_bu * sim_bottom_up$title_prob +
-  ens_w_rap * sim_rapm$title_prob +
-  ens_w_sf * sim_shot_fatigue$title_prob +
-  ens_w_emb * sim_embeddings$title_prob, 4
-)
+# One variant's published block: the simulated value where the team has the
+# variant, NA (JSON null) where it does not, plus the reason.
+variant_block <- function(k) {
+  s <- variant_sims[[k]]
+  has_k <- !is.na(rating_mat[, k])
+  take <- function(field) if (is.null(s)) rep(NA_real_, n_teams) else ifelse(has_k, s[[field]], NA_real_)
+  out <- tibble::tibble(
+    mean_wins = take("mean_wins"), median_wins = take("median_wins"), sd_wins = take("sd_wins"),
+    p10 = take("p10"), p25 = take("p25"), p50 = take("p50"), p75 = take("p75"), p90 = take("p90"),
+    playoff_prob = take("playoff_prob"), title_prob = take("title_prob"),
+    unavailable_reason = unname(variant_reason[, k])
+  )
+  names(out) <- paste0("variant_", k, "_", names(out))
+  out
+}
 
 # Build 30-Team Final Projection Table
 team_projections <- NBA_TEAMS %>%
@@ -634,56 +811,10 @@ team_projections <- NBA_TEAMS %>%
     # Aliases
     proj_wins   = ensemble_mean_wins,
     proj_losses = round(82 - ensemble_mean_wins, 1),
-    win_pct     = round(ensemble_mean_wins / 82, 3),
-
-    # Variant: Bottom-Up
-    variant_bottom_up_mean_wins   = sim_bottom_up$mean_wins,
-    variant_bottom_up_median_wins = sim_bottom_up$median_wins,
-    variant_bottom_up_sd_wins     = sim_bottom_up$sd_wins,
-    variant_bottom_up_p10         = sim_bottom_up$p10,
-    variant_bottom_up_p25         = sim_bottom_up$p25,
-    variant_bottom_up_p50         = sim_bottom_up$p50,
-    variant_bottom_up_p75         = sim_bottom_up$p75,
-    variant_bottom_up_p90         = sim_bottom_up$p90,
-    variant_bottom_up_playoff_prob = sim_bottom_up$playoff_prob,
-    variant_bottom_up_title_prob   = sim_bottom_up$title_prob,
-
-    # Variant: RAPM
-    variant_rapm_mean_wins   = sim_rapm$mean_wins,
-    variant_rapm_median_wins = sim_rapm$median_wins,
-    variant_rapm_sd_wins     = sim_rapm$sd_wins,
-    variant_rapm_p10         = sim_rapm$p10,
-    variant_rapm_p25         = sim_rapm$p25,
-    variant_rapm_p50         = sim_rapm$p50,
-    variant_rapm_p75         = sim_rapm$p75,
-    variant_rapm_p90         = sim_rapm$p90,
-    variant_rapm_playoff_prob = sim_rapm$playoff_prob,
-    variant_rapm_title_prob   = sim_rapm$title_prob,
-
-    # Variant: Shot Quality / Travel Fatigue
-    variant_shot_fatigue_mean_wins   = sim_shot_fatigue$mean_wins,
-    variant_shot_fatigue_median_wins = sim_shot_fatigue$median_wins,
-    variant_shot_fatigue_sd_wins     = sim_shot_fatigue$sd_wins,
-    variant_shot_fatigue_p10         = sim_shot_fatigue$p10,
-    variant_shot_fatigue_p25         = sim_shot_fatigue$p25,
-    variant_shot_fatigue_p50         = sim_shot_fatigue$p50,
-    variant_shot_fatigue_p75         = sim_shot_fatigue$p75,
-    variant_shot_fatigue_p90         = sim_shot_fatigue$p90,
-    variant_shot_fatigue_playoff_prob = sim_shot_fatigue$playoff_prob,
-    variant_shot_fatigue_title_prob   = sim_shot_fatigue$title_prob,
-
-    # Variant: Embeddings
-    variant_embeddings_mean_wins   = sim_embeddings$mean_wins,
-    variant_embeddings_median_wins = sim_embeddings$median_wins,
-    variant_embeddings_sd_wins     = sim_embeddings$sd_wins,
-    variant_embeddings_p10         = sim_embeddings$p10,
-    variant_embeddings_p25         = sim_embeddings$p25,
-    variant_embeddings_p50         = sim_embeddings$p50,
-    variant_embeddings_p75         = sim_embeddings$p75,
-    variant_embeddings_p90         = sim_embeddings$p90,
-    variant_embeddings_playoff_prob = sim_embeddings$playoff_prob,
-    variant_embeddings_title_prob   = sim_embeddings$title_prob
+    win_pct     = round(ensemble_mean_wins / 82, 3)
   ) %>%
+  bind_cols(variant_block("bottom_up"), variant_block("rapm"),
+            variant_block("shot_fatigue"), variant_block("embeddings")) %>%
   arrange(desc(ensemble_mean_wins)) %>%
   mutate(rank = row_number()) %>%
   relocate(rank, team_id, team, team_name, conference, division, proj_wins, proj_losses, win_pct)
@@ -699,51 +830,82 @@ if (file.exists("roster_join_utils.R")) {
   source("roster_join_utils.R")
 }
 
-# Load active rotation players (11 per team = 330 players)
+ROTATION_SIZE <- 11L
+
+# Keep only rotation rows whose production comes from real box scores, then take
+# each team's top ROTATION_SIZE by minutes. build_real_rotation_table() can return
+# placeholder rows (SYNTHETIC_FALLBACK / SYNTHETIC_PRIORS when a cache is missing,
+# ROOKIE_BENCH_PRIOR for players with no box score); none of those is an
+# observation, so none is projected (issue #283). A wide pull first, so dropping a
+# placeholder row lets the next real player in rather than shortening the team.
+select_real_rotation <- function(rosters, rotation_size = ROTATION_SIZE) {
+  if (is.null(rosters)) return(NULL)
+  if (nrow(rosters) == 0 || !"data_source" %in% names(rosters)) {
+    return(rosters[0, , drop = FALSE])
+  }
+  rosters %>%
+    filter(grepl("^REAL_", as.character(data_source))) %>%
+    group_by(team) %>%
+    arrange(desc(avg_min), .by_group = TRUE) %>%
+    slice_head(n = rotation_size) %>%
+    ungroup()
+}
+
+# Position and player_id come from the active roster cache (hoopR/ESPN roster),
+# matched on the normalised player name. A name the cache does not hold exactly
+# once gets NA for both (published as null) -- never a default position or a
+# made-up id.
+attach_roster_ids <- function(players, roster_df) {
+  players$position  <- rep(NA_character_, nrow(players))
+  players$player_id <- rep(NA_character_, nrow(players))
+  if (is.null(roster_df) || nrow(roster_df) == 0 || nrow(players) == 0) return(players)
+  norm <- function(x) gsub("\\s+", " ", gsub("[^a-z ]", "", tolower(trimws(x))))
+  key <- norm(roster_df$player_name)
+  unique_keys <- names(which(table(key) == 1))
+  lookup <- roster_df[key %in% unique_keys, , drop = FALSE]
+  lookup_key <- norm(lookup$player_name)
+  m <- match(norm(players$player_name), lookup_key)
+  pos <- as.character(lookup$position)[m]
+  pid <- as.character(lookup$player_id)[m]
+  players$position  <- ifelse(!is.na(pos) & nzchar(pos), pos, NA_character_)
+  players$player_id <- ifelse(!is.na(pid) & nzchar(pid), pid, NA_character_)
+  players
+}
+
+# Load active rotation players (11 per team = 330 players when every team has a real rotation)
 rosters_raw <- if (exists("build_real_rotation_table")) {
-  build_real_rotation_table(rotation_size = 11)
+  build_real_rotation_table(rotation_size = 60)
 } else {
   NULL
 }
 
-if (is.null(rosters_raw) || nrow(rosters_raw) < 300) {
-  message(">>> [WARN] Using SYNTHETIC_FALLBACK player rotation pool.")
-  teams_vec <- rep(NBA_TEAMS$team, each = 11)
-  rosters_raw <- tibble(
-    player_name = paste(teams_vec, "Player", rep(1:11, times = 30)),
-    team = teams_vec,
-    pts_mu = rep(c(25, 20, 16, 14, 12, 10, 8, 7, 6, 5, 4), times = 30),
-    reb_mu = rep(c(7, 8, 5, 4, 5, 3, 3, 2, 2, 2, 1), times = 30),
-    ast_mu = rep(c(6, 4, 4, 3, 2, 2, 1, 1, 1, 1, 1), times = 30),
-    avg_min = rep(c(34, 32, 30, 28, 25, 22, 18, 15, 12, 10, 8), times = 30),
-    data_source = "SYNTHETIC_FALLBACK"
-  )
+player_base <- select_real_rotation(rosters_raw)
+if (is.null(player_base)) player_base <- tibble(player_name = character(0), team = character(0))
+if (nrow(player_base) > 0) {
+  player_base <- player_base %>% mutate(team = vapply(as.character(team), normalize_abbr, character(1)))
 }
 
-# Normalize team abbreviations and add metadata
+# Teams with no real rotation get no player projections, with the reason recorded
+# in the metadata (players_unavailable) rather than a placeholder pool.
+player_teams_missing <- setdiff(NBA_TEAMS$team, unique(player_base$team))
+players_unavailable <- lapply(player_teams_missing, function(tm) {
+  list(team = tm, reason = if (is.null(rosters_raw) || nrow(rosters_raw) == 0) {
+    "no rotation table (roster_join_utils.R or the active roster cache is unavailable)"
+  } else {
+    "no player with real box-score production in the rotation table"
+  })
+})
+if (length(player_teams_missing) > 0) {
+  message(sprintf(">>> [WARN] No real rotation for %d team(s); their player projections are empty: %s",
+                  length(player_teams_missing), paste(player_teams_missing, collapse = ", ")))
+}
+
 roster_meta_path <- get_cache_file("active_rosters_cache.rds")
 active_rosters_df <- if (file.exists(roster_meta_path)) readRDS(roster_meta_path) else NULL
-
-player_base <- rosters_raw %>%
-  mutate(team = sapply(team, normalize_abbr))
-
-if (!is.null(active_rosters_df)) {
-  pos_lookup <- active_rosters_df %>%
-    distinct(player_name, .keep_all = TRUE) %>%
-    select(player_name, position, player_id)
-  player_base <- player_base %>%
-    left_join(pos_lookup, by = "player_name") %>%
-    mutate(
-      position = coalesce(position, "F"),
-      player_id = coalesce(as.character(player_id), paste0(team, "_", row_number()))
-    )
-} else {
-  player_base <- player_base %>%
-    mutate(
-      position = "F",
-      player_id = paste0(team, "_", row_number())
-    )
-}
+player_base <- attach_roster_ids(player_base, active_rosters_df)
+n_unmatched_roster <- sum(is.na(player_base$position) | is.na(player_base$player_id))
+message(sprintf(">>> [ROSTER] %d of %d projected player(s) not matched to the active roster cache; position and player_id published as null for them.",
+                n_unmatched_roster, nrow(player_base)))
 
 n_players <- nrow(player_base)
 
@@ -765,7 +927,7 @@ injury_penalty_map <- c(
   "Day-To-Day" = 0.10, "Probable" = 0.05
 )
 
-for (p in 1:n_players) {
+for (p in seq_len(n_players)) {
   # Durability / load management prior: Beta distribution centered around ~72 games (0.88),
   # adjusted by current injury report status when available.
   inj_penalty <- 0.0
@@ -919,11 +1081,54 @@ cat("[6/6] Exporting RDS caches and Next.js frontend JSON schemas...\n")
 projected_season_label <- sprintf("%d-%d", CURR_SEASON - 1L, CURR_SEASON)
 prior_season_label     <- sprintf("%d-%d", CURR_SEASON - 2L, CURR_SEASON - 1L)
 
+# What each variant actually ran on (issue #283): availability, the run-level
+# weights after dropping a variant no team has, and the teams whose ensemble used
+# a different set of variants.
+drop_null <- function(x) Filter(Negate(is.null), x)
+variant_teams_available <- colSums(!is.na(rating_mat))
+run_weights <- ENSEMBLE_BASE_WEIGHTS * run_has_variant
+if (!all(run_has_variant)) run_weights <- round(run_weights / sum(run_weights), 4)
+variant_status <- function(k) {
+  n_ok <- unname(variant_teams_available[[k]])
+  reasons <- unique(na.omit(unname(variant_reason[, k])))
+  drop_null(list(
+    available = n_ok > 0,
+    teams_available = n_ok,
+    teams_unavailable = if (n_ok < n_teams) I(NBA_TEAMS$team[is.na(rating_mat[, k])]) else NULL,
+    unavailable_reason = if (length(reasons)) paste(reasons, collapse = "; ") else NULL,
+    input_provenance = input_provenance[[k]]
+  ))
+}
+team_overrides <- list()
+for (i in which(team_differs)) {
+  used <- VARIANT_KEYS[ens_weights[i, ] > 0]
+  left_out <- VARIANT_KEYS[ens_weights[i, ] == 0 & run_has_variant]
+  team_overrides[[NBA_TEAMS$team[i]]] <- list(
+    weights = setNames(as.list(round(unname(ens_weights[i, used]), 4)), paste0("variant_", used)),
+    left_out = setNames(as.list(unname(variant_reason[i, left_out])), paste0("variant_", left_out))
+  )
+}
+variants_used <- VARIANT_KEYS[run_has_variant]
+join_and <- function(x) {
+  x <- unname(x)
+  if (length(x) <= 1) return(paste(x, collapse = ""))
+  paste0(paste(head(x, -1), collapse = ", "), ", and ", tail(x, 1))
+}
+# A variant that did not run does not keep a name that claims its method (e.g. "16-D").
+not_run_name <- function(name, k) if (run_has_variant[[k]]) name else paste0(sub("^16-D ", "", name), " (not run)")
+not_run_desc <- function(desc, k) {
+  if (run_has_variant[[k]]) desc else paste0("Not run: ", variant_status(k)$unavailable_reason, ".")
+}
+
 metadata_obj <- list(
   # 1.2 adds the projected `season_label` and full-year per-model
   # `source_season_label`, so the UI can distinguish the season being PROJECTED
   # from the season each variant's inputs were OBSERVED in.
-  schema_version       = "1.2",
+  # 1.3 (issue #283) adds per-variant availability (`available`,
+  # `teams_available`, `teams_unavailable`, `unavailable_reason`,
+  # `input_provenance`), the ensemble's `team_overrides`, and the player-side
+  # `players_unmatched_roster` / `players_unavailable`.
+  schema_version       = "1.3",
   pipeline_stage       = "season_long_projections",
   generated_at         = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
   season               = CURR_SEASON,
@@ -936,48 +1141,54 @@ metadata_obj <- list(
   schedule_source = schedule_source,
   teams_count          = nrow(team_projections),
   players_count        = nrow(player_projections),
+  players_unmatched_roster = n_unmatched_roster,
+  # Always an array: [] when every team has a real rotation.
+  players_unavailable  = players_unavailable,
   models = list(
-    ensemble = list(
+    ensemble = drop_null(list(
       name = "Multi-Model Ensemble Blend",
-      weights = list(
-        variant_bottom_up   = ens_w_bu,
-        variant_rapm        = ens_w_rap,
-        variant_shot_fatigue = ens_w_sf,
-        variant_embeddings  = ens_w_emb
-      ),
-      description = "Weighted blend of production bottom-up, possession-level RAPM, shot quality fatigue, and style embeddings"
-    ),
-    variant_bottom_up = list(
-      name = "Production Bottom-Up Rotation BPM",
-      weight = ens_w_bu,
-      description = "Minute-weighted player BPM ratings aggregated over 240-minute active roster rotations",
+      weights = setNames(as.list(unname(run_weights[variants_used])), paste0("variant_", variants_used)),
+      description = paste0(
+        "Weighted blend of ",
+        join_and(c(bottom_up = "production bottom-up", rapm = "possession-level RAPM",
+                   shot_fatigue = "shot quality fatigue", embeddings = "style embeddings")[variants_used]),
+        if (length(team_overrides)) "; teams missing a variant use the remaining weights renormalised (team_overrides)" else ""),
+      team_overrides = if (length(team_overrides)) team_overrides else NULL
+    )),
+    variant_bottom_up = drop_null(c(list(
+      name = not_run_name("Production Bottom-Up Rotation BPM", "bottom_up"),
+      weight = unname(run_weights[["bottom_up"]]),
+      description = not_run_desc("Minute-weighted player BPM ratings aggregated over 240-minute active roster rotations", "bottom_up"),
       # Player BPM and rotation form come from the last completed season; only the
       # schedule and simulation horizon are 2026-2027.
-      source_season_label = prior_season_label
-    ),
-    variant_rapm = list(
-      name = "Possession-Level RAPM (ORAPM / DRAPM)",
-      weight = ens_w_rap,
-      description = paste0("Ridge-regularized adjusted plus-minus fit one row per possession, ",
-                           "separating offensive and defensive impact, centered across league"),
+      source_season_label = if (run_has_variant[["bottom_up"]]) prior_season_label else NULL
+    ), variant_status("bottom_up"))),
+    variant_rapm = drop_null(c(list(
+      name = not_run_name("Possession-Level RAPM (ORAPM / DRAPM)", "rapm"),
+      weight = unname(run_weights[["rapm"]]),
+      description = not_run_desc(paste0("Ridge-regularized adjusted plus-minus fit one row per possession, ",
+                           "separating offensive and defensive impact, centered across league"), "rapm"),
       # The season the ratings were OBSERVED in, which is not the season being
       # projected: hoopR publishes no possession table for a season in progress.
       source_season_label = rapm_season_label
-    ),
-    variant_shot_fatigue = list(
-      name = "Shot Quality & Circadian Travel Fatigue",
-      weight = ens_w_sf,
-      description = "Bottom-up ratings adjusted for spatial shot-quality regression and travel/circadian rest fatigue",
-      source_season_label = sq_season_label
-    ),
-    variant_embeddings = list(
-      name = "16-D Style Latent Embeddings",
-      weight = ens_w_emb,
-      description = "Pythagorean expected win probability modulated by 16-D team stylistic similarity matrix",
+    ), variant_status("rapm"))),
+    variant_shot_fatigue = drop_null(c(list(
+      name = not_run_name("Shot Quality & Circadian Travel Fatigue", "shot_fatigue"),
+      weight = unname(run_weights[["shot_fatigue"]]),
+      description = not_run_desc("Bottom-up ratings adjusted for spatial shot-quality regression and travel/circadian rest fatigue", "shot_fatigue"),
+      source_season_label = sq_season_label,
+      xfg_method = sq_xfg_method,
+      xfg_prior_bins = sq_xfg_prior_bins
+    ), variant_status("shot_fatigue"))),
+    variant_embeddings = drop_null(c(list(
+      name = not_run_name("16-D Style Latent Embeddings", "embeddings"),
+      weight = unname(run_weights[["embeddings"]]),
+      description = not_run_desc(paste0("Bottom-up ratings shifted by each team's mean cosine similarity to the league ",
+                                        "in a 16-D team style embedding (team_similarity_matrix.csv)"), "embeddings"),
       # The similarity matrix is estimated from the last completed season's style
       # profile, so the observed input span is the prior season.
-      source_season_label = prior_season_label
-    )
+      source_season_label = if (run_has_variant[["embeddings"]]) prior_season_label else NULL
+    ), variant_status("embeddings")))
   )
 )
 
@@ -1023,11 +1234,11 @@ cat(sprintf("      Saved: %s (%d teams)\n", out_ensemble_ratings_rds, nrow(ensem
 
 # Write cache JSON (pretty, auto_unbox for clean API ingestion) and publish the
 # exact same payloads to the web data directory.
-write_json(team_projections, out_teams_json, pretty = TRUE, auto_unbox = TRUE)
-write_json(player_projections, out_players_json, pretty = TRUE, auto_unbox = TRUE)
+write_json(team_projections, out_teams_json, pretty = TRUE, auto_unbox = TRUE, na = "null")
+write_json(player_projections, out_players_json, pretty = TRUE, auto_unbox = TRUE, na = "null")
 write_json(metadata_obj, out_meta_json, pretty = TRUE, auto_unbox = TRUE)
-write_json(team_projections, web_teams_json, pretty = TRUE, auto_unbox = TRUE)
-write_json(player_projections, web_players_json, pretty = TRUE, auto_unbox = TRUE)
+write_json(team_projections, web_teams_json, pretty = TRUE, auto_unbox = TRUE, na = "null")
+write_json(player_projections, web_players_json, pretty = TRUE, auto_unbox = TRUE, na = "null")
 write_json(metadata_obj, web_meta_json, pretty = TRUE, auto_unbox = TRUE)
 cat(sprintf("      Saved: %s\n", out_teams_json))
 cat(sprintf("      Saved: %s\n", out_players_json))

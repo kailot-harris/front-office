@@ -22,6 +22,32 @@ type VariantKey =
   | 'variant_shot_fatigue'
   | 'variant_embeddings';
 
+type ModelVariantKey = Exclude<VariantKey, 'ensemble'>;
+
+/**
+ * One variant's projected wins for a team. A variant whose input was missing for
+ * the team publishes null with a reason (#283); show that instead of a number.
+ */
+export const VariantWinsCell: React.FC<{ value: number | null; ens: number; reason: string | null }> = ({
+  value,
+  ens,
+  reason,
+}) => {
+  if (value === null) {
+    return (
+      <span className="text-slate-500 italic" title={reason ?? undefined}>
+        not available
+        {reason && <span className="block not-italic text-[10px] text-slate-500 max-w-[12rem] mx-auto">{reason}</span>}
+      </span>
+    );
+  }
+  return (
+    <span className={value > ens ? 'text-emerald-400 font-semibold' : value < ens ? 'text-rose-400' : ''}>
+      {value.toFixed(1)}
+    </span>
+  );
+};
+
 export const VariantsClient: React.FC<VariantsClientProps> = ({ teams, metadata }) => {
   const [activeVariant, setActiveVariant] = useState<VariantKey>('ensemble');
   const [divergenceSort, setDivergenceSort] = useState<'divergence' | 'alpha' | 'wins'>('divergence');
@@ -138,12 +164,15 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams, metadata 
       const rapm = t.variant_rapm_mean_wins;
       const sf = t.variant_shot_fatigue_mean_wins;
       const emb = t.variant_embeddings_mean_wins;
-      const values = [bu, rapm, sf, emb];
-      const minVal = Math.min(...values);
-      const maxVal = Math.max(...values);
+      // Only the variants this team has: a null one (missing input, #283) is
+      // left out rather than read as zero wins.
+      const values = [bu, rapm, sf, emb].filter((v): v is number => v !== null);
+      const minVal = values.length > 1 ? Math.min(...values) : 0;
+      const maxVal = values.length > 1 ? Math.max(...values) : 0;
       const spread = maxVal - minVal;
-      const variance =
-        values.reduce((acc, v) => acc + Math.pow(v - t.ensemble_mean_wins, 2), 0) / 4;
+      const variance = values.length
+        ? values.reduce((acc, v) => acc + Math.pow(v - t.ensemble_mean_wins, 2), 0) / values.length
+        : 0;
       const divergenceStd = Math.sqrt(variance);
 
       // Which model likes them most/least?
@@ -152,15 +181,21 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams, metadata 
         { model: 'Possession-Level RAPM', wins: rapm },
         { model: 'Shot & Fatigue', wins: sf },
         { model: '16-D Embeddings', wins: emb },
-      ];
+      ].filter((m): m is { model: string; wins: number } => m.wins !== null);
       modelScores.sort((a, b) => b.wins - a.wins);
 
       return {
         ...t,
         spread,
         divergenceStd,
-        highestModel: modelScores[0],
-        lowestModel: modelScores[3],
+        highestModel: modelScores[0] ?? null,
+        lowestModel: modelScores.length > 1 ? modelScores[modelScores.length - 1] : null,
+        variantReasons: {
+          variant_bottom_up: t.variant_bottom_up_unavailable_reason ?? null,
+          variant_rapm: t.variant_rapm_unavailable_reason ?? null,
+          variant_shot_fatigue: t.variant_shot_fatigue_unavailable_reason ?? null,
+          variant_embeddings: t.variant_embeddings_unavailable_reason ?? null,
+        } as Record<ModelVariantKey, string | null>,
         variantWins: {
           ensemble: t.ensemble_mean_wins,
           variant_bottom_up: bu,
@@ -278,6 +313,14 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams, metadata 
               />
             </div>
             <p className="text-slate-300 text-sm mt-1">{currentVariantInfo.description}</p>
+            {activeVariant !== 'ensemble' && metadata?.models[activeVariant]?.unavailable_reason && (
+              <p className="text-amber-300 text-xs mt-2" role="note">
+                {metadata.models[activeVariant].available === false
+                  ? 'Not available this run'
+                  : `Not available for ${metadata.models[activeVariant].teams_unavailable?.join(', ') ?? 'some teams'}`}
+                : {metadata.models[activeVariant].unavailable_reason}
+              </p>
+            )}
           </div>
           <div className="text-xs text-slate-400 bg-surface p-3 rounded-lg border border-slate-800 max-w-sm">
             <span className="text-amber-400 font-semibold block mb-0.5">Methodology:</span>
@@ -434,24 +477,16 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams, metadata 
                         {ens.toFixed(1)}
                       </td>
                       <td className="py-3 px-3 text-center font-mono text-xs text-slate-300">
-                        <span className={bu > ens ? 'text-emerald-400 font-semibold' : bu < ens ? 'text-rose-400' : ''}>
-                          {bu.toFixed(1)}
-                        </span>
+                        <VariantWinsCell value={bu} ens={ens} reason={team.variantReasons.variant_bottom_up} />
                       </td>
                       <td className="py-3 px-3 text-center font-mono text-xs text-slate-300">
-                        <span className={rapm > ens ? 'text-emerald-400 font-semibold' : rapm < ens ? 'text-rose-400' : ''}>
-                          {rapm.toFixed(1)}
-                        </span>
+                        <VariantWinsCell value={rapm} ens={ens} reason={team.variantReasons.variant_rapm} />
                       </td>
                       <td className="py-3 px-3 text-center font-mono text-xs text-slate-300">
-                        <span className={sf > ens ? 'text-emerald-400 font-semibold' : sf < ens ? 'text-rose-400' : ''}>
-                          {sf.toFixed(1)}
-                        </span>
+                        <VariantWinsCell value={sf} ens={ens} reason={team.variantReasons.variant_shot_fatigue} />
                       </td>
                       <td className="py-3 px-3 text-center font-mono text-xs text-slate-300">
-                        <span className={emb > ens ? 'text-emerald-400 font-semibold' : emb < ens ? 'text-rose-400' : ''}>
-                          {emb.toFixed(1)}
-                        </span>
+                        <VariantWinsCell value={emb} ens={ens} reason={team.variantReasons.variant_embeddings} />
                       </td>
                       <td className="py-3 px-4 text-center">
                         <span
@@ -467,15 +502,19 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams, metadata 
                         </span>
                       </td>
                       <td className="py-3 px-4 text-xs">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-emerald-400 font-medium">
-                            +{team.highestModel.model.split(' ')[0]} ({team.highestModel.wins.toFixed(1)})
-                          </span>
-                          <span className="text-slate-500">•</span>
-                          <span className="text-rose-400 font-medium">
-                            -{team.lowestModel.model.split(' ')[0]} ({team.lowestModel.wins.toFixed(1)})
-                          </span>
-                        </div>
+                        {team.highestModel && team.lowestModel ? (
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-emerald-400 font-medium">
+                              +{team.highestModel.model.split(' ')[0]} ({team.highestModel.wins.toFixed(1)})
+                            </span>
+                            <span className="text-slate-500">•</span>
+                            <span className="text-rose-400 font-medium">
+                              -{team.lowestModel.model.split(' ')[0]} ({team.lowestModel.wins.toFixed(1)})
+                            </span>
+                          </div>
+                        ) : (
+                          <span className="text-slate-500 italic">not available: fewer than two variants</span>
+                        )}
                       </td>
                     </tr>
                   );

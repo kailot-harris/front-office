@@ -4,9 +4,11 @@
 // ==============================================================================
 
 export interface PlayoffPlayer {
-  playerId: number;
+  /** null when the player is not matched to the roster cache (#283). */
+  playerId: number | string | null;
   playerName: string;
-  position: string;
+  /** null when the player is not matched to the roster cache (#283). */
+  position: string | null;
   regularMpg: number;
   playoffMpg: number;
   pts: number;
@@ -24,6 +26,16 @@ export interface TacticalRatings {
   clutchExecution: number;       // 0-100 (Half-court late-game PPP)
 }
 
+/**
+ * Ratings that are fills rather than measurements, rating name -> fill method:
+ * 'league_median' / 'scale_midpoint' (the team had no raw input) or
+ * 'unweighted_mean' (no player carried a minutes weight). Empty when every
+ * rating was measured (#283).
+ */
+export type TacticalInputsFilled = Partial<
+  Record<keyof TacticalRatings, 'league_median' | 'scale_midpoint' | 'unweighted_mean'>
+>;
+
 export interface TeamPlayoffProfile {
   teamAbbr: string;
   teamName: string;
@@ -33,6 +45,8 @@ export interface TeamPlayoffProfile {
   playoffNetRtg: number;
   top3TalentBump: number;
   tacticalRatings: TacticalRatings;
+  /** Optional so hand-built profiles (custom matchups) need not carry it. */
+  tacticalInputsFilled?: TacticalInputsFilled;
   rotation: PlayoffPlayer[];
 }
 

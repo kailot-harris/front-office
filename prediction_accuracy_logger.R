@@ -46,7 +46,6 @@ suppressPackageStartupMessages({
 # this file into the global environment anyway) and what lets a test load the
 # whole stage into a throwaway environment.
 source(file.path(.THIS_DIR, "config.R"), local = TRUE)
-source(file.path(.THIS_DIR, "live_calibration.R"), local = TRUE)
 # `resolve_team_name()` - the single shared 30-branch nickname resolver. This
 # file used to carry its own byte-identical copy as `.resolve_team_name`
 # (issue 24); two copies of a 30-branch lookup table drift.

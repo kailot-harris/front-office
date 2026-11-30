@@ -1268,7 +1268,7 @@ export const OffseasonClient: React.FC<OffseasonClientProps> = ({
                       .filter((p) => !sandboxOutgoingA.includes(p.player_name))
                       .map((p) => (
                         <option key={p.player_name} value={p.player_name}>
-                          {p.player_name} ({p.position} • {p.proj_mpg} mpg • {p.proj_pts} ppg)
+                          {p.player_name} ({p.position ?? 'position not available'} • {p.proj_mpg} mpg • {p.proj_pts} ppg)
                         </option>
                       ))}
                   </select>
@@ -1321,7 +1321,7 @@ export const OffseasonClient: React.FC<OffseasonClientProps> = ({
                       .filter((p) => !sandboxIncomingA.includes(p.player_name))
                       .map((p) => (
                         <option key={p.player_name} value={p.player_name}>
-                          {p.player_name} ({p.position} • {p.proj_mpg} mpg • {p.proj_pts} ppg)
+                          {p.player_name} ({p.position ?? 'position not available'} • {p.proj_mpg} mpg • {p.proj_pts} ppg)
                         </option>
                       ))}
                   </select>

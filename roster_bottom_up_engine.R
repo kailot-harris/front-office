@@ -29,7 +29,6 @@ suppressPackageStartupMessages({
 })
 
 source(file.path(.THIS_DIR, "config.R"), local = TRUE)
-source(file.path(.THIS_DIR, "live_calibration.R"), local = TRUE)
 
 # Ensure cache paths exist
 if (!exists("CACHE_DIR")) CACHE_DIR <- file.path(PROJECT_DIR, "cache")

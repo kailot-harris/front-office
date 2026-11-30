@@ -53,6 +53,9 @@ describe('Domain & mathematical invariants: projections_season_teams.json', () =
 
     for (const t of teams) {
       for (const v of variants) {
+        // A variant with no input for this team publishes null (#283); its
+        // percentiles are checked where they exist.
+        if ((t as any)[`${v}_mean_wins`] === null) continue;
         const p10 = (t as any)[`${v}_p10`];
         const p25 = (t as any)[`${v}_p25`];
         const p50 = (t as any)[`${v}_p50`];
@@ -76,10 +79,6 @@ describe('Domain & mathematical invariants: projections_season_teams.json', () =
 
     const sumProjWins = sum(teams.map((t) => t.proj_wins));
     const sumEnsembleWins = sum(teams.map((t) => t.ensemble_mean_wins));
-    const sumBottomUpWins = sum(teams.map((t) => t.variant_bottom_up_mean_wins));
-    const sumRapmWins = sum(teams.map((t) => t.variant_rapm_mean_wins));
-    const sumShotFatigueWins = sum(teams.map((t) => t.variant_shot_fatigue_mean_wins));
-    const sumEmbeddingsWins = sum(teams.map((t) => t.variant_embeddings_mean_wins));
 
     // Each sum is of 30 per-team values; allow 1e-9 on top of the 0.5 tolerance
     // so floating-point error in the addition cannot push an exact 0.5 over it.
@@ -87,10 +86,15 @@ describe('Domain & mathematical invariants: projections_season_teams.json', () =
 
     expect(Math.abs(sumProjWins - totalGames), `sum(proj_wins)=${sumProjWins}`).toBeLessThanOrEqual(ZERO_SUM_TOL);
     expect(Math.abs(sumEnsembleWins - totalGames), `sum(ensemble_mean_wins)=${sumEnsembleWins}`).toBeLessThanOrEqual(ZERO_SUM_TOL);
-    expect(Math.abs(sumBottomUpWins - totalGames), `sum(bu_mean_wins)=${sumBottomUpWins}`).toBeLessThanOrEqual(ZERO_SUM_TOL);
-    expect(Math.abs(sumRapmWins - totalGames), `sum(rapm_mean_wins)=${sumRapmWins}`).toBeLessThanOrEqual(ZERO_SUM_TOL);
-    expect(Math.abs(sumShotFatigueWins - totalGames), `sum(shot_mean_wins)=${sumShotFatigueWins}`).toBeLessThanOrEqual(ZERO_SUM_TOL);
-    expect(Math.abs(sumEmbeddingsWins - totalGames), `sum(emb_mean_wins)=${sumEmbeddingsWins}`).toBeLessThanOrEqual(ZERO_SUM_TOL);
+
+    // A variant conserves wins only when it covers all 30 teams; one missing for
+    // some teams publishes null for them (#283) and has no full sum to check.
+    for (const v of ['variant_bottom_up', 'variant_rapm', 'variant_shot_fatigue', 'variant_embeddings'] as const) {
+      const vals = teams.map((t) => t[`${v}_mean_wins`]);
+      if (vals.some((x) => x === null)) continue;
+      const s = sum(vals as number[]);
+      expect(Math.abs(s - totalGames), `sum(${v}_mean_wins)=${s}`).toBeLessThanOrEqual(ZERO_SUM_TOL);
+    }
   });
 
   it('probability conservation: 16 playoff spots (sum(playoff_prob) ≈ 16.0) and 1 champion (sum(title_prob) ≈ 1.0)', () => {
@@ -109,22 +113,41 @@ describe('Domain & mathematical invariants: projections_season_teams.json', () =
   });
 
   it('ensemble_mean_wins matches weighted linear combination of the 4 model variants', () => {
-    const wBu = metadata.models.variant_bottom_up.weight ?? 0.35;
-    const wRapm = metadata.models.variant_rapm.weight ?? 0.25;
-    const wSf = metadata.models.variant_shot_fatigue.weight ?? 0.2;
-    const wEmb = metadata.models.variant_embeddings.weight ?? 0.2;
-    expect(wBu + wRapm + wSf + wEmb).toBeCloseTo(1.0, 5);
+    const keys = ['variant_bottom_up', 'variant_rapm', 'variant_shot_fatigue', 'variant_embeddings'] as const;
+    const runWeights = metadata.models.ensemble.weights;
+    expect(Object.values(runWeights).reduce((a, b) => a + b, 0)).toBeCloseTo(1.0, 3);
 
     for (const t of teams) {
-      const expectedBlend =
-        wBu * t.variant_bottom_up_mean_wins +
-        wRapm * t.variant_rapm_mean_wins +
-        wSf * t.variant_shot_fatigue_mean_wins +
-        wEmb * t.variant_embeddings_mean_wins;
+      // A team missing a variant blends the rest with renormalised weights (#283).
+      const w = metadata.models.ensemble.team_overrides?.[t.team]?.weights ?? runWeights;
+      expect(Object.values(w).reduce((a, b) => a + b, 0), `${t.team} weights`).toBeCloseTo(1.0, 3);
+      let expectedBlend = 0;
+      for (const k of keys) {
+        const wk = w[k] ?? 0;
+        if (wk === 0) continue;
+        const v = t[`${k}_mean_wins`];
+        expect(v, `${t.team}: ${k} has weight ${wk} but no value`).not.toBeNull();
+        expectedBlend += wk * (v as number);
+      }
       expect(
         Math.abs(t.ensemble_mean_wins - expectedBlend),
         `${t.team}: ensemble=${t.ensemble_mean_wins} vs blend=${expectedBlend.toFixed(2)}`
       ).toBeLessThanOrEqual(0.5);
+    }
+  });
+
+  it('a variant field is null exactly when its unavailable_reason is set (#283)', () => {
+    const keys = ['variant_bottom_up', 'variant_rapm', 'variant_shot_fatigue', 'variant_embeddings'] as const;
+    for (const t of teams) {
+      for (const k of keys) {
+        const isNull = t[`${k}_mean_wins`] === null;
+        const reason = t[`${k}_unavailable_reason`];
+        expect(isNull, `${t.team} ${k}: null value needs a reason, a value must have none`).toBe(reason !== null);
+        const status = metadata.models[k];
+        if (isNull) {
+          expect(status.teams_unavailable ?? [], `${t.team} ${k} listed in metadata`).toContain(t.team);
+        }
+      }
     }
   });
 });
