@@ -610,6 +610,42 @@ simulate_season_playoffs <- function(team_wins, team_ratings, east_idx, west_idx
   )
 }
 
+# Games not yet on the schedule. The NBA Cup leaves games unassigned: two per team
+# until its group stage ends, then one for each knockout-round team until the
+# bracket is set. Those games are between teams that are short of 82, so each
+# simulated season pairs the short teams' open games at random and plays them at a
+# neutral site with both teams' ratings: every win has a matching loss and the
+# league total stays at 1,230. Playing them against an average opponent instead
+# added wins with no matching losses; once only the knockout teams (the Cup's
+# stronger teams) were short, the league total ran about 0.3 to 0.6 wins high.
+# An odd number of open games leaves one, which is played against an average
+# opponent (its only fallback).
+# Returns a 30 x n_sims integer matrix of wins from those games.
+simulate_unscheduled_games <- function(ratings, n_sims,
+                                       listed = table(factor(c(schedule_df$home, schedule_df$away),
+                                                             levels = seq_len(n_teams)))) {
+  extra <- matrix(0L, nrow = n_teams, ncol = n_sims)
+  n_missing <- pmax(82L - as.integer(listed), 0L)
+  slots <- rep(seq_len(n_teams), n_missing)
+  if (!length(slots)) return(extra)
+  n_pairs <- length(slots) %/% 2L
+  for (s in seq_len(n_sims)) {
+    perm <- slots[sample(length(slots))]
+    if (n_pairs > 0) {
+      a <- perm[seq(1L, 2L * n_pairs, by = 2L)]
+      b <- perm[seq(2L, 2L * n_pairs, by = 2L)]
+      a_won <- runif(n_pairs) < pnorm((ratings[a] - ratings[b]) / MARGIN_SIGMA)
+      winners <- ifelse(a_won, a, b)
+      extra[, s] <- extra[, s] + tabulate(winners, nbins = n_teams)
+    }
+    if (length(slots) %% 2L == 1L) {
+      odd <- perm[length(perm)]
+      extra[odd, s] <- extra[odd, s] + as.integer(runif(1) < pnorm(ratings[odd] / MARGIN_SIGMA))
+    }
+  }
+  extra
+}
+
 # Run Monte Carlo simulation for a given variant
 simulate_variant <- function(ratings, n_sims = 1000) {
   # Expected margin for each game
@@ -634,15 +670,8 @@ simulate_variant <- function(ratings, n_sims = 1000) {
     h_wins <- colSums(home_won[home_indices[[i]], , drop = FALSE])
     a_wins <- colSums(!home_won[away_indices[[i]], , drop = FALSE])
     wins_matrix[i, ] <- h_wins + a_wins
-    # Games not yet on the schedule (the NBA Cup leaves 2 per team unassigned until
-    # its group stage ends) are simulated as neutral-site games against an average
-    # opponent, so every team still finishes with 82.
-    n_missing <- 82L - length(home_indices[[i]]) - length(away_indices[[i]])
-    if (n_missing > 0) {
-      wins_matrix[i, ] <- wins_matrix[i, ] +
-        rbinom(n_sims, n_missing, pnorm(ratings[i] / MARGIN_SIGMA))
-    }
   }
+  wins_matrix <- wins_matrix + simulate_unscheduled_games(ratings, n_sims)
   
   # Conference indices
   east_idx <- which(NBA_TEAMS$conference == "East")
