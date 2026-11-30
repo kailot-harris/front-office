@@ -1,9 +1,9 @@
 {
   "version": "2026-2027.1.0",
-  "lastPublished": "2026-11-28T12:00:28Z",
+  "lastPublished": "2026-11-30T12:00:29Z",
   "currentWeekNumber": 5,
-  "baselineAsOfDate": "2026-11-27T12:00:29Z",
-  "elapsedDaysSinceLastPublish": 1,
+  "baselineAsOfDate": "2026-11-28T12:00:28Z",
+  "elapsedDaysSinceLastPublish": 2,
   "leagueOperatingStatus": "NORMAL",
   "freezeDayCount": null,
   "activePhase": "Pre-Lockout Surge",
@@ -12,7 +12,7 @@
       "weekNumber": 5,
       "weekStartDate": "2026-11-28",
       "weekEndDate": "2026-12-04",
-      "publishDate": "2026-11-28",
+      "publishDate": "2026-11-30",
       "isQuietWeek": false,
       "isFrozenWeek": false,
       "isArchived": false
@@ -59,14 +59,58 @@
       "weekNumber": 5,
       "weekStartDate": "2026-11-28",
       "weekEndDate": "2026-12-04",
-      "publishDate": "2026-11-28",
+      "publishDate": "2026-11-30",
       "isQuietWeek": false,
       "isFrozenWeek": false,
       "freezeDayCount": null,
       "freezeStartDate": null,
-      "stateOfPlay": "6 confirmed state transitions recorded across 3 club(s) (6 40-man roster moves, 0 minor-league moves). By transaction type: 3 Free agent signing, 2 Designated for Assignment, 1 Trade. Notable moves: Luis Gil (FA, Free agent signing), Beau Brieske (DET, Designated for Assignment), JoJo Romero (FA, Free agent signing).",
-      "totalConfirmedCount": 6,
+      "stateOfPlay": "10 confirmed state transitions recorded across 3 club(s) (10 40-man roster moves, 0 minor-league moves). By transaction type: 7 Free agent signing, 2 Designated for Assignment, 1 Trade. Notable moves: Foster Griffin (FA, Free agent signing), Tyler Mahle (FA, Free agent signing), Luis Robert Jr. (FA, Free agent signing).",
+      "totalConfirmedCount": 10,
       "confirmedChanges": [
+        {
+          "date": "2026-11-28",
+          "team": "FA",
+          "playerName": "Foster Griffin",
+          "playerId": "P_16432",
+          "rosterTier": "MAJOR_40_MAN",
+          "transactionType": "FREE_AGENT_SIGNING",
+          "priorValue": "FREE_AGENT",
+          "newValue": "40_MAN",
+          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=114&transactionIds=951388"
+        },
+        {
+          "date": "2026-11-28",
+          "team": "FA",
+          "playerName": "Tyler Mahle",
+          "playerId": "P_16358",
+          "rosterTier": "MAJOR_40_MAN",
+          "transactionType": "FREE_AGENT_SIGNING",
+          "priorValue": "FREE_AGENT",
+          "newValue": "40_MAN",
+          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=144&transactionIds=951338"
+        },
+        {
+          "date": "2026-11-28",
+          "team": "FA",
+          "playerName": "Luis Robert Jr.",
+          "playerId": "B_20043",
+          "rosterTier": "MAJOR_40_MAN",
+          "transactionType": "FREE_AGENT_SIGNING",
+          "priorValue": "FREE_AGENT",
+          "newValue": "40_MAN",
+          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=110&transactionIds=951339"
+        },
+        {
+          "date": "2026-11-29",
+          "team": "FA",
+          "playerName": "Gary Sánchez",
+          "playerId": "B_11442",
+          "rosterTier": "MAJOR_40_MAN",
+          "transactionType": "FREE_AGENT_SIGNING",
+          "priorValue": "FREE_AGENT",
+          "newValue": "40_MAN",
+          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=146&transactionIds=951398"
+        },
         {
           "date": "2026-11-27",
           "team": "FA",
@@ -2243,8 +2287,8 @@
     }
   ],
   "currentStateSummary": {
-    "totalConfirmedTransactions": 6,
-    "totalConfirmedCount": 6,
+    "totalConfirmedTransactions": 10,
+    "totalConfirmedCount": 10,
     "pendingReportedRumors": 0,
     "expiredRumorCount": 0,
     "cbtPayrollLeader": "NYM"
