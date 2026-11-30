@@ -169,10 +169,13 @@ describe('MomentumClient: expanded row', () => {
     const user = userEvent.setup();
     const data = clone();
     const kpm = data.boards[D].rows.find((r) => r.team === team)!.flags.find((f) => f.key === 'key_players_missing')!;
-    const raw = kpm.value;
-    render(<MomentumClient data={DATA} />);
+    // Set both cases on the clone: on a given night the team's real value may be
+    // null (snap counts for the latest games arrive after the pipeline runs).
+    kpm.value = 2;
+    kpm.null_reason = undefined;
+    render(<MomentumClient data={data} />);
     let detail = await expand(user, team);
-    expect(within(detail).getByTestId('key-players-missing')).toHaveTextContent(`Raw value ${raw}`);
+    expect(within(detail).getByTestId('key-players-missing')).toHaveTextContent('Raw value 2');
     document.body.innerHTML = '';
 
     kpm.value = null;
