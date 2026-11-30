@@ -421,6 +421,12 @@
       "rule": "hardcoded_metric_vector",
       "pattern": "~team_abbr, ~team_name, ~conf",
       "justification": "NBA_TEAMS_REF team reference table (abbreviation, nickname, conference); structural identifiers only, no salary, payroll or other metric values (#75 removed the payroll fallbacks)."
+    },
+    {
+      "file": "nba/season_simulator.R",
+      "rule": "hardcoded_metric_vector",
+      "pattern": "c\\(bottom_up = 0\\.35, rapm = 0\\.25, shot_fatigue = 0\\.20, embeddings = 0\\.20\\)",
+      "justification": "Season-simulator ensemble base weights (model configuration, not data); the same values main sets as four scalars, gathered into one vector so missing variants can be dropped and the rest renormalised (NBA_analytics#283)."
     }
   ],
   "exclusions": [
@@ -479,6 +485,10 @@
     {
       "file": "nba/tests/test_forward_log_windows.R",
       "justification": "Automated unit test checking that the forward-log windows are derived from ROLLING_WINDOW_SIZE; compares against expected window vectors, never writes published data."
+    },
+    {
+      "file": "nba/tests/test_simulator_stand_ins.R",
+      "justification": "Automated unit test suite checking the season simulator's missing-input handling against small seeded hand-built fixtures; never writes published data."
     }
   ]
 }
