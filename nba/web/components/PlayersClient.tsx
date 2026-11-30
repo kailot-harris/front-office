@@ -347,7 +347,10 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players }) => {
             <tbody className="divide-y divide-slate-800/60 font-sans">
               {filteredPlayers.flatMap((player, idx) => {
                 const isOutlier = player.is_outlier;
-                const isExpanded = expandedPlayerId === player.player_id;
+                // player_id is null when the player is not matched to the roster
+                // cache (#283); the row still needs a stable key.
+                const rowKey = player.player_id ?? `${player.team}:${player.player_name}`;
+                const isExpanded = expandedPlayerId === rowKey;
                 const ptsDisplay =
                   statMode === 'per_game' ? player.proj_pts.toFixed(1) : player.proj_pts_total.toFixed(0);
                 const rebDisplay =
@@ -357,7 +360,7 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players }) => {
 
                 const playerRow = (
                   <tr
-                    key={player.player_id}
+                    key={rowKey}
                     className={`hover:bg-slate-800/40 transition-colors text-slate-200 ${
                       isExpanded
                         ? 'bg-accent-950/30 border-l-4 border-accent-500'
@@ -372,7 +375,7 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players }) => {
                     <td
                       className="py-3 px-4 cursor-pointer group sticky left-0 z-10 bg-surface-raised border-r border-slate-800"
                       onClick={() =>
-                        setExpandedPlayerId((prev) => (prev === player.player_id ? null : player.player_id))
+                        setExpandedPlayerId((prev) => (prev === rowKey ? null : rowKey))
                       }
                     >
                       <div className="font-semibold text-white group-hover:text-indigo-300 transition-colors flex items-center gap-2">
@@ -400,7 +403,11 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players }) => {
                       </div>
                     </td>
                     <td className="py-3 px-3 text-center text-xs font-semibold text-slate-300 hidden sm:table-cell">
-                      {player.position}
+                      {player.position ?? (
+                        <span className="text-slate-500 italic font-normal" title="Position not available: player not matched to the roster cache">
+                          not available
+                        </span>
+                      )}
                     </td>
                     <td className="py-3 px-3 text-center font-mono text-xs text-slate-300 hidden sm:table-cell">
                       {player.proj_games.toFixed(1)}
@@ -448,7 +455,7 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players }) => {
                         onClick={(e) => {
                           e.preventDefault();
                           e.stopPropagation();
-                          setExpandedPlayerId((prev) => (prev === player.player_id ? null : player.player_id));
+                          setExpandedPlayerId((prev) => (prev === rowKey ? null : rowKey));
                         }}
                         className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all shadow-sm ${
                           isExpanded
@@ -477,14 +484,20 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players }) => {
                 }
 
                 const expandedRow = (
-                  <tr key={`${player.player_id}-expanded`} className="bg-surface/80 border-b border-indigo-500/40">
+                  <tr key={`${rowKey}-expanded`} className="bg-surface/80 border-b border-indigo-500/40">
                     <td colSpan={12} className="p-3 sm:p-5">
-                      <InlinePlayerShotCard
-                        playerId={player.player_id}
-                        playerName={player.player_name}
-                        playerTeam={player.team}
-                        onClose={() => setExpandedPlayerId(null)}
-                      />
+                      {player.player_id ? (
+                        <InlinePlayerShotCard
+                          playerId={player.player_id}
+                          playerName={player.player_name}
+                          playerTeam={player.team}
+                          onClose={() => setExpandedPlayerId(null)}
+                        />
+                      ) : (
+                        <p className="text-xs text-slate-400">
+                          Shot data not available: {player.player_name} is not matched to the roster cache, so there is no player id.
+                        </p>
+                      )}
                     </td>
                   </tr>
                 );

@@ -1,7 +1,7 @@
 {
-  "schema_version": "1.2",
+  "schema_version": "1.3",
   "pipeline_stage": "season_long_projections",
-  "generated_at": "2026-11-30T05:09:41Z",
+  "generated_at": "2026-11-30T06:44:19Z",
   "season": 2027,
   "season_label": "2026-2027",
   "n_simulations": 1000,
@@ -12,6 +12,8 @@
   "schedule_source": "REAL_SCHEDULE",
   "teams_count": 30,
   "players_count": 330,
+  "players_unmatched_roster": 0,
+  "players_unavailable": [],
   "models": {
     "ensemble": {
       "name": "Multi-Model Ensemble Blend",
@@ -27,25 +29,39 @@
       "name": "Production Bottom-Up Rotation BPM",
       "weight": 0.35,
       "description": "Minute-weighted player BPM ratings aggregated over 240-minute active roster rotations",
-      "source_season_label": "2025-2026"
+      "source_season_label": "2025-2026",
+      "available": true,
+      "teams_available": 30,
+      "input_provenance": "unstamped"
     },
     "variant_rapm": {
       "name": "Possession-Level RAPM (ORAPM / DRAPM)",
       "weight": 0.25,
       "description": "Ridge-regularized adjusted plus-minus fit one row per possession, separating offensive and defensive impact, centered across league",
-      "source_season_label": "2025-2026"
+      "source_season_label": "2025-2026",
+      "available": true,
+      "teams_available": 30,
+      "input_provenance": "real"
     },
     "variant_shot_fatigue": {
       "name": "Shot Quality & Circadian Travel Fatigue",
       "weight": 0.2,
       "description": "Bottom-up ratings adjusted for spatial shot-quality regression and travel/circadian rest fatigue",
-      "source_season_label": "2026-2027"
+      "source_season_label": "2026-2027",
+      "xfg_method": "empirical_league_baseline_with_parametric_prior_bins",
+      "xfg_prior_bins": 9,
+      "available": true,
+      "teams_available": 30,
+      "input_provenance": "real"
     },
     "variant_embeddings": {
       "name": "16-D Style Latent Embeddings",
       "weight": 0.2,
-      "description": "Pythagorean expected win probability modulated by 16-D team stylistic similarity matrix",
-      "source_season_label": "2025-2026"
+      "description": "Bottom-up ratings shifted by each team's mean cosine similarity to the league in a 16-D team style embedding (team_similarity_matrix.csv)",
+      "source_season_label": "2025-2026",
+      "available": true,
+      "teams_available": 30,
+      "input_provenance": "team_similarity_matrix.csv"
     }
   }
 }

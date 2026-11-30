@@ -61,35 +61,49 @@ message(sprintf(
 # ------------------------------------------------------------------------------
 message(">>> Computing empirical team tactical ratings and 8-man playoff rotations...")
 
+# Minutes-weighted team mean. When no player has a usable minutes weight it falls
+# back to the unweighted mean; the "method" attribute says which one was used so
+# the published profile can flag it (issue #283).
 weighted_mean_safe <- function(vals, wts) {
-  if (length(vals) == 0) return(NA_real_)
+  out <- function(v, m) structure(v, method = m)
+  if (length(vals) == 0) return(out(NA_real_, "missing"))
   vals_num <- suppressWarnings(as.numeric(vals))
   wts_num <- suppressWarnings(as.numeric(wts))
   ok <- is.finite(vals_num) & is.finite(wts_num) & wts_num > 0
   if (any(ok)) {
-    return(sum(vals_num[ok] * wts_num[ok]) / sum(wts_num[ok]))
+    return(out(sum(vals_num[ok] * wts_num[ok]) / sum(wts_num[ok]), "weighted"))
   }
   ok_v <- is.finite(vals_num)
   if (any(ok_v)) {
-    return(mean(vals_num[ok_v]))
+    return(out(mean(vals_num[ok_v]), "unweighted_mean"))
   }
-  NA_real_
+  out(NA_real_, "missing")
 }
 
+# Rescale a raw team metric to lo..hi. A team with no raw value is filled with the
+# league median (or the scale midpoint when no team has one); the "filled"
+# attribute names the fill per team (NA = measured) so the published profile can
+# say which ratings are fills rather than measurements (issue #283).
 scale_rating <- function(x, lo, hi, metric_name = "metric") {
   x_num <- suppressWarnings(as.numeric(x))
   bad <- !is.finite(x_num)
+  filled <- rep(NA_character_, length(x_num))
   if (any(bad)) {
     med <- median(x_num[!bad], na.rm = TRUE)
-    if (!is.finite(med)) med <- (lo + hi) / 2
-    warning(sprintf("Empirical %s had %d missing/non-finite team value(s); filled with league median.", metric_name, sum(bad)))
+    fill_label <- "league_median"
+    if (!is.finite(med)) {
+      med <- (lo + hi) / 2
+      fill_label <- "scale_midpoint"
+    }
+    warning(sprintf("Empirical %s had %d missing/non-finite team value(s); filled with %s.", metric_name, sum(bad), fill_label))
     x_num[bad] <- med
+    filled[bad] <- fill_label
   }
   rng <- range(x_num)
   if (diff(rng) == 0) {
-    return(rep(as.integer(round((lo + hi) / 2)), length(x_num)))
+    return(structure(rep(as.integer(round((lo + hi) / 2)), length(x_num)), filled = filled))
   }
-  as.integer(round(lo + ((x_num - rng[1]) / (rng[2] - rng[1])) * (hi - lo)))
+  structure(as.integer(round(lo + ((x_num - rng[1]) / (rng[2] - rng[1])) * (hi - lo))), filled = filled)
 }
 
 compute_empirical_tactical_ratings <- function(team_codes, dna_profiles, def_profiles, clutch_profiles) {
@@ -99,6 +113,10 @@ compute_empirical_tactical_ratings <- function(team_codes, dna_profiles, def_pro
   raw_inter <- numeric(n_teams)
   raw_switc <- numeric(n_teams)
   raw_clutc <- numeric(n_teams)
+  # How each team's raw input was aggregated ("weighted" is the normal case).
+  agg_method <- matrix("weighted", nrow = n_teams, ncol = 5,
+                       dimnames = list(team_codes, c("perimeterCreation", "dropVulnerability",
+                                                     "interiorDominance", "switchability", "clutchExecution")))
 
   for (idx in seq_len(n_teams)) {
     tc <- team_codes[idx]
@@ -109,8 +127,10 @@ compute_empirical_tactical_ratings <- function(team_codes, dna_profiles, def_pro
       cs <- d_sub$categoryScores
       p_player <- 0.60 * as.numeric(sv$pullup_3p) + 0.40 * as.numeric(sv$drive_ast)
       i_player <- 0.45 * as.numeric(cs$finishing) + 0.35 * as.numeric(cs$rebounding) + 0.20 * as.numeric(sv$rim_protection)
-      raw_perim[idx] <- weighted_mean_safe(p_player, d_sub$projMpg)
-      raw_inter[idx] <- weighted_mean_safe(i_player, d_sub$projMpg)
+      wm <- weighted_mean_safe(p_player, d_sub$projMpg)
+      raw_perim[idx] <- wm; agg_method[idx, "perimeterCreation"] <- attr(wm, "method")
+      wm <- weighted_mean_safe(i_player, d_sub$projMpg)
+      raw_inter[idx] <- wm; agg_method[idx, "interiorDominance"] <- attr(wm, "method")
     } else {
       raw_perim[idx] <- NA_real_
       raw_inter[idx] <- NA_real_
@@ -118,8 +138,10 @@ compute_empirical_tactical_ratings <- function(team_codes, dna_profiles, def_pro
 
     df_sub <- def_profiles[def_profiles$team == tc, , drop = FALSE]
     if (nrow(df_sub) > 0) {
-      raw_dropv[idx] <- weighted_mean_safe(-as.numeric(df_sub$dRapm), df_sub$projMpg)
-      raw_switc[idx] <- weighted_mean_safe(as.numeric(df_sub$versatilityScore), df_sub$projMpg)
+      wm <- weighted_mean_safe(-as.numeric(df_sub$dRapm), df_sub$projMpg)
+      raw_dropv[idx] <- wm; agg_method[idx, "dropVulnerability"] <- attr(wm, "method")
+      wm <- weighted_mean_safe(as.numeric(df_sub$versatilityScore), df_sub$projMpg)
+      raw_switc[idx] <- wm; agg_method[idx, "switchability"] <- attr(wm, "method")
     } else {
       raw_dropv[idx] <- NA_real_
       raw_switc[idx] <- NA_real_
@@ -144,30 +166,40 @@ compute_empirical_tactical_ratings <- function(team_codes, dna_profiles, def_pro
     }
   }
 
-  scaled_df <- data.frame(
-    team = team_codes,
+  scaled <- list(
     perimeterCreation = scale_rating(raw_perim, 35, 95, "perimeterCreation"),
     dropVulnerability = scale_rating(raw_dropv, 20, 85, "dropVulnerability"),
     interiorDominance = scale_rating(raw_inter, 35, 95, "interiorDominance"),
     switchability     = scale_rating(raw_switc, 35, 95, "switchability"),
-    clutchExecution   = scale_rating(raw_clutc, 35, 95, "clutchExecution"),
-    stringsAsFactors  = FALSE
+    clutchExecution   = scale_rating(raw_clutc, 35, 95, "clutchExecution")
   )
 
   out <- list()
   for (idx in seq_len(n_teams)) {
-    out[[team_codes[idx]]] <- list(
-      perimeterCreation = scaled_df$perimeterCreation[idx],
-      dropVulnerability = scaled_df$dropVulnerability[idx],
-      interiorDominance = scaled_df$interiorDominance[idx],
-      switchability     = scaled_df$switchability[idx],
-      clutchExecution   = scaled_df$clutchExecution[idx]
-    )
+    out[[team_codes[idx]]] <- lapply(scaled, function(v) as.integer(v[idx]))
   }
+  # Per team: which ratings are fills, and how ("league_median" / "scale_midpoint"
+  # when the team had no raw value, "unweighted_mean" when no player carried a
+  # minutes weight). Measured ratings are absent; {} when every rating was measured.
+  filled <- list()
+  for (idx in seq_len(n_teams)) {
+    f <- list()
+    for (nm in names(scaled)) {
+      fill <- attr(scaled[[nm]], "filled")[idx]
+      if (!is.na(fill)) {
+        f[[nm]] <- fill
+      } else if (agg_method[idx, nm] == "unweighted_mean") {
+        f[[nm]] <- "unweighted_mean"
+      }
+    }
+    filled[[team_codes[idx]]] <- if (length(f)) f else setNames(list(), character(0))
+  }
+  attr(out, "filled") <- filled
   out
 }
 
-build_playoff_profiles <- function(teams, players, tactical_ratings_by_team) {
+build_playoff_profiles <- function(teams, players, tactical_ratings_by_team,
+                                   tactical_filled_by_team = attr(tactical_ratings_by_team, "filled")) {
   profiles <- list()
   
   for (i in 1:nrow(teams)) {
@@ -238,6 +270,9 @@ build_playoff_profiles <- function(teams, players, tactical_ratings_by_team) {
       playoffNetRtg = playoff_net_rtg,
       top3TalentBump = top3_bump,
       tacticalRatings = t_ratings,
+      # Ratings that are fills rather than measurements, rating name -> fill
+      # method ({} when every rating was measured). Issue #283.
+      tacticalInputsFilled = tactical_filled_by_team[[tm_code]],
       rotation = rotation_list
     )
   }
@@ -480,6 +515,6 @@ message(sprintf(">>> Saving playoff simulation cache to: %s", out_rds))
 saveRDS(output_catalog, out_rds)
 
 message(sprintf(">>> Exporting public JSON for Next.js to: %s", out_json))
-write_json(output_catalog, out_json, pretty = TRUE, auto_unbox = TRUE)
+write_json(output_catalog, out_json, pretty = TRUE, auto_unbox = TRUE, na = "null")
 
 message(">>> [SUCCESS] Playoff Series Simulation Engine complete!")

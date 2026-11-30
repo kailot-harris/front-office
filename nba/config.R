@@ -92,6 +92,11 @@ data_through_date <- function(pbp, box) {
 # Rolling Window & Modeling Hyperparameters
 ROLLING_WINDOW_SIZE <- 18
 OFFSEASON_METHOD    <- "reset"  # "reset", "mean_regress", or "decay"
+# Combined Momentum Board score weights (commit 45108448,
+# docs/research/combined_weights_study.md). The study found no weighting that
+# beat the others on held-out seasons; giving residual weight 0 lets teams
+# without enough residual data still get a combined score.
+MOMENTUM_COMBINED_WEIGHTS <- c(form = 7 / 9, trend = 1 / 9, residual = 0, elo = 1 / 9)
 REST_DAYS_CAP       <- 7
 N_SIMULATIONS       <- 10000
 
