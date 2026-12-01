@@ -36,7 +36,7 @@ if (!exists("NFL_MARGIN_SIGMA", mode = "numeric")) {
 #' @param elo_available Logical vector or scalar indicating whether Elo is
 #'   available for each game. Defaults to TRUE.
 #' @param margin_sigma Numeric scalar, standard deviation of points margin
-#'   (defaults to NFL_MARGIN_SIGMA or 14.60).
+#'   (defaults to NFL_MARGIN_SIGMA).
 #' @return A list with components:
 #'   - `projected_margin`: numeric vector of blended point margins (home - away)
 #'   - `home_win_prob`: numeric vector of home win probabilities in [0, 1]
@@ -44,7 +44,7 @@ if (!exists("NFL_MARGIN_SIGMA", mode = "numeric")) {
 compute_game_forecast <- function(ridge_margin,
                                   elo_margin = NULL,
                                   elo_available = TRUE,
-                                  margin_sigma = if (exists("NFL_MARGIN_SIGMA", mode = "numeric")) NFL_MARGIN_SIGMA else 14.60) {
+                                  margin_sigma = NFL_MARGIN_SIGMA) {
   if (length(ridge_margin) == 0L) {
     return(list(
       projected_margin = numeric(0),

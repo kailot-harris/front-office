@@ -508,7 +508,7 @@ run_prediction_accuracy_logger <- function(
     get_ridge_coefficient_list(ridge_fit)
   }
 
-  sigma_val <- if (exists("NFL_MARGIN_SIGMA", mode = "numeric")) NFL_MARGIN_SIGMA else 14.60
+  sigma_val <- NFL_MARGIN_SIGMA
 
   # 8. Process projected matchups: refresh unplayed pre-kickoff forecasts and create new rows
   new_rows_list <- list()

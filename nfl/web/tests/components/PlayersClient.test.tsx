@@ -64,7 +64,7 @@ describe('PlayersClient leaderboards', () => {
 
   it('the CPOE podium holds the top three qualified quarterbacks', () => {
     render(<PlayersClient initialQbs={all} />);
-    const top3 = [...qualified].sort((a, b) => b.off_cpoe_roll - a.off_cpoe_roll).slice(0, 3);
+    const top3 = [...qualified].sort((a, b) => (b.off_cpoe_roll ?? -Infinity) - (a.off_cpoe_roll ?? -Infinity)).slice(0, 3);
     for (const qb of top3) {
       expect(screen.getAllByText(qb.player_name).length).toBeGreaterThan(0);
     }
@@ -171,7 +171,7 @@ describe('PlayersClient sorting', () => {
   it('sorting by CPOE puts the CPOE leader first', () => {
     const { table } = renderPlayers();
     clickHeader(table, /CPOE/i);
-    const expected = [...all].sort((a, b) => b.off_cpoe_roll - a.off_cpoe_roll)[0].player_name;
+    const expected = [...all].sort((a, b) => (b.off_cpoe_roll ?? -Infinity) - (a.off_cpoe_roll ?? -Infinity))[0].player_name;
     expect(rowOrder(table)[0]).toBe(expected);
   });
 });

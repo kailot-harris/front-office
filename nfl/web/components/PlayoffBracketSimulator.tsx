@@ -5,6 +5,8 @@ import { PlayoffDataset, PlayoffSeed } from '@/lib/types';
 import { TeamLogo } from '@/components/TeamLogo';
 import { Trophy, Swords, RotateCcw, Sparkles } from 'lucide-react';
 import { num, percent } from '@/lib/format';
+import { normalCdf } from '@/lib/math';
+import modelDiagnostics from '@/public/data/model_diagnostics.json';
 
 interface PlayoffBracketSimulatorProps {
   dataset: PlayoffDataset;
@@ -61,9 +63,8 @@ export const PlayoffBracketSimulator: React.FC<PlayoffBracketSimulatorProps> = (
     // Higher seed is teamA (home unless neutral)
     const hca = isNeutral ? 0 : 1.93;
     const diff = teamA.power_rating - teamB.power_rating + hca;
-    // Win prob using pnorm approximation (sigma = 14.6)
-    const z = diff / 14.6;
-    const winProbA = 0.5 * (1 + Math.sign(z) * Math.sqrt(1 - Math.exp(-2 * z * z / Math.PI)));
+    // Win prob using normal CDF with model_diagnostics.margin_sigma
+    const winProbA = normalCdf(diff / modelDiagnostics.margin_sigma);
 
     const rand = rng();
     const aWins = rand < winProbA;

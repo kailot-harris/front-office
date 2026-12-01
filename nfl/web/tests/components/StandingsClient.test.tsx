@@ -174,7 +174,7 @@ describe('StandingsClient sorting', () => {
 
   it('defaults to projected wins, descending', () => {
     const { table } = renderTable();
-    const expected = [...dataset.teams].sort((a, b) => b.projected_wins - a.projected_wins)[0].team_name;
+    const expected = [...dataset.teams].sort((a, b) => (b.projected_wins ?? -1) - (a.projected_wins ?? -1))[0].team_name;
     expect(rowOrder(table)[0]).toBe(expected);
   });
 
@@ -184,7 +184,7 @@ describe('StandingsClient sorting', () => {
     clickHeader(table, /Proj Wins/i);
     const after = rowOrder(table);
     expect(after[0], 'clicking the active header did not flip the sort').not.toBe(before[0]);
-    expect(after[0]).toBe([...dataset.teams].sort((a, b) => a.projected_wins - b.projected_wins)[0].team_name);
+    expect(after[0]).toBe([...dataset.teams].sort((a, b) => (a.projected_wins ?? -1) - (b.projected_wins ?? -1))[0].team_name);
   });
 
   it('sorting by team name is alphabetical ascending on first click', () => {
@@ -209,7 +209,7 @@ describe('StandingsClient sorting', () => {
     const { table } = renderTable();
     clickHeader(table, /Proj Wins/i); // now ascending
     clickHeader(table, /Playoff %/i); // different field
-    expect(rowOrder(table)[0]).toBe([...dataset.teams].sort((a, b) => b.playoff_prob - a.playoff_prob)[0].team_name);
+    expect(rowOrder(table)[0]).toBe([...dataset.teams].sort((a, b) => (b.playoff_prob ?? -1) - (a.playoff_prob ?? -1))[0].team_name);
   });
 
   it('sorting is stable with respect to the filter (no rows gained or lost)', () => {

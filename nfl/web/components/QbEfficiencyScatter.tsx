@@ -196,15 +196,16 @@ export default function QbEfficiencyScatter({
 
         {/* Scatter Points (Quarterbacks with lightweight Team Logo nodes) */}
         {validQbs.map((qb) => {
+          const cpoe = qb.off_cpoe_roll!;
           const posX = toPercentX(qb.off_epa_roll);
-          const posY = toPercentY(qb.off_cpoe_roll);
+          const posY = toPercentY(cpoe);
           const isSelected = selectedQb?.player_name === qb.player_name;
           const isHovered = hoveredQb?.player_name === qb.player_name;
 
           // Color by composite score
-          const isElite = qb.off_epa_roll > 0.08 && qb.off_cpoe_roll > 1.0;
-          const isGood = qb.off_epa_roll > 0 && qb.off_cpoe_roll > -2.0;
-          const isSubpar = qb.off_epa_roll < -0.05 && qb.off_cpoe_roll < -3.0;
+          const isElite = qb.off_epa_roll > 0.08 && cpoe > 1.0;
+          const isGood = qb.off_epa_roll > 0 && cpoe > -2.0;
+          const isSubpar = qb.off_epa_roll < -0.05 && cpoe < -3.0;
           const labelAlignClass =
             posX > 75 ? 'right-0' : posX < 25 ? 'left-0' : 'left-1/2 -translate-x-1/2';
 

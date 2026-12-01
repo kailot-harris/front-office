@@ -29,32 +29,14 @@ function numericLiterals(src: string): number[] {
 describe('margin sigma is not duplicated in the UI', () => {
   const d = diagnostics();
 
-  it('the home page sigma chip matches model_diagnostics.margin_sigma', () => {
-    // app/page.tsx prints a "Margin Sigma (σ)" stat card with a literal value.
+  it('the home page sigma chip reads model_diagnostics.margin_sigma', () => {
     const src = read('app', 'page.tsx');
-    const chip = src.match(/Margin Sigma[\s\S]{0,400}?([\d]+\.[\d]+)\s*pts/);
-    expect(chip, 'could not find the sigma chip in app/page.tsx — update this test if the layout changed').not.toBeNull();
-    const shown = Number(chip![1]);
-    expect(
-      shown,
-      `app/page.tsx advertises a margin sigma of ${shown} pts but model_diagnostics.json reports ` +
-        `${d.margin_sigma}. Read it from the dataset instead of re-typing it.`,
-    ).toBeCloseTo(d.margin_sigma, 1);
+    expect(src, 'app/page.tsx should read margin_sigma from model_diagnostics').toContain('modelDiagnostics.margin_sigma');
   });
 
-  it('PlayoffBracketSimulator simulates with the real sigma, not a literal', () => {
-    // The simulator converts a power-rating gap into a win probability via
-    // `z = diff / <sigma>`. A stale sigma changes every simulated bracket.
+  it('PlayoffBracketSimulator simulates with model_diagnostics.margin_sigma, not a literal', () => {
     const src = read('components', 'PlayoffBracketSimulator.tsx');
-    const sigma = src.match(/diff\s*\/\s*([\d.]+)/);
-    expect(sigma, 'PlayoffBracketSimulator no longer divides by a sigma literal').not.toBeNull();
-    const shown = Number(sigma![1]);
-    expect(
-      shown,
-      `PlayoffBracketSimulator divides the rating gap by a hardcoded ${shown} while ` +
-        `model_diagnostics.json reports margin_sigma=${d.margin_sigma}. Every simulated bracket is ` +
-        `computed off the wrong dispersion.`,
-    ).toBeCloseTo(d.margin_sigma, 1);
+    expect(src, 'PlayoffBracketSimulator should read margin_sigma from model_diagnostics').toContain('modelDiagnostics.margin_sigma');
   });
 
   it('PlayoffBracketSimulator uses the real home-field advantage', () => {
@@ -69,34 +51,24 @@ describe('margin sigma is not duplicated in the UI', () => {
     ).toBeCloseTo(d.home_field_adv, 1);
   });
 
-  it('all hardcoded margin sigma literals agree with each other', () => {
-    // Before worrying about whether the UI matches the data, the UI should at
-    // least agree with itself. Sidebar.tsx prints "σ = 14.6" while
-    // app/page.tsx prints "13.8 pts" and PlayoffBracketSimulator divides by
-    // 13.8 — so the navigation and the banner contradict each other on screen.
+  it('no UI component hardcodes a margin sigma literal in the 10-18 band', () => {
     const sources: Array<[string, string]> = [
       ['app/page.tsx', read('app', 'page.tsx')],
       ['components/Sidebar.tsx', read('components', 'Sidebar.tsx')],
       ['components/PlayoffBracketSimulator.tsx', read('components', 'PlayoffBracketSimulator.tsx')],
+      ['components/GameDetailModal.tsx', read('components', 'GameDetailModal.tsx')],
     ];
-    const found = new Map<string, Set<string>>();
+    const found: string[] = [];
     for (const [label, src] of sources) {
       for (const m of src.matchAll(/(?:σ\s*=\s*|margin\s*\/\s*|diff\s*\/\s*)(\d+\.\d+)|(\d+\.\d+)\s*pts/gi)) {
         const value = m[1] ?? m[2];
         if (!value) continue;
         const asNum = Number(value);
-        // Only consider values in the plausible NFL margin-sigma band.
         if (asNum < 10 || asNum > 18) continue;
-        if (!found.has(value)) found.set(value, new Set());
-        found.get(value)!.add(label);
+        found.push(`${value} in ${label}`);
       }
     }
-    expect(
-      [...found.keys()].sort(),
-      `the app hardcodes more than one margin sigma: ` +
-        [...found.entries()].map(([v, files]) => `${v} in ${[...files].join(', ')}`).join(' | ') +
-        `. model_diagnostics.json says ${d.margin_sigma}.`,
-    ).toEqual([String(d.margin_sigma)]);
+    expect(found, `hardcoded margin sigma literals found: ${found.join(', ')}`).toEqual([]);
   });
 
   it('DiagnosticsClient reads the sigma and HFA from props, not from literals', () => {

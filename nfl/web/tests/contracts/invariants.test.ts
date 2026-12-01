@@ -92,16 +92,26 @@ describe('standings — per-team arithmetic', () => {
     }
   });
 
-  it('wins_p10 <= projected_wins <= wins_p90', () => {
+  it('wins_p10 <= wins_p25 <= wins_p75 <= wins_p90, projected_wins lies in [wins_p10, wins_p90], and the range fits inside the games still to play', () => {
+    // wins_p10 / wins_p25 / wins_p75 / wins_p90 are the 10th / 25th / 75th / 90th percentiles
+    // of each team's simulated final win total (run_playoff_odds_engine(), issue #251). Both
+    // projected_wins and the season simulation draw from CACHE_PROJECTED_MATCHUPS's per-game
+    // win probabilities, so projected_wins equals the simulation mean within Monte Carlo
+    // error and lies within [wins_p10, wins_p90]. Every trial keeps the real completed
+    // results and only simulates the remaining games, so the gap between p10 and p90 can
+    // never exceed the number of games left.
     for (const t of teams) {
-      expect(t.wins_p10, `${t.team} p10 above mean`).toBeLessThanOrEqual(t.projected_wins);
-      expect(t.wins_p90, `${t.team} p90 below mean`).toBeGreaterThanOrEqual(t.projected_wins);
-    }
-  });
-
-  it('win_pct_pyth === projected_wins / 17', () => {
-    for (const t of teams) {
-      expect(t.win_pct_pyth, `${t.team}`).toBeCloseTo(t.projected_wins / LEAGUE.SEASON_GAMES, 2);
+      expect(t.wins_p10, `${t.team} p10 above p25`).toBeLessThanOrEqual(t.wins_p25);
+      expect(t.wins_p25, `${t.team} p25 above p75`).toBeLessThanOrEqual(t.wins_p75);
+      expect(t.wins_p75, `${t.team} p75 above p90`).toBeLessThanOrEqual(t.wins_p90);
+      if (t.projected_wins !== null) {
+        expect(t.projected_wins, `${t.team} projected_wins below wins_p10`).toBeGreaterThanOrEqual(t.wins_p10);
+        expect(t.projected_wins, `${t.team} projected_wins above wins_p90`).toBeLessThanOrEqual(t.wins_p90);
+      } else {
+        expect(t.projected_wins_unavailable_reason, `${t.team} null projected_wins without reason`).toBeTruthy();
+      }
+      expect(t.wins_p90 - t.wins_p10, `${t.team} range wider than the games left`)
+        .toBeLessThanOrEqual(LEAGUE.SEASON_GAMES - t.games_played);
     }
   });
 
@@ -145,12 +155,16 @@ describe('standings — per-team arithmetic', () => {
 
   it('deeper playoff rounds are never more likely than shallower ones', () => {
     for (const t of teams) {
-      expect(t.division_title_prob, `${t.team}: wins division more often than it makes the field`)
-        .toBeLessThanOrEqual(t.playoff_prob + roundingSlack(1));
-      expect(t.first_round_bye_prob, `${t.team}: gets a bye more often than it makes the field`)
-        .toBeLessThanOrEqual(t.playoff_prob + roundingSlack(1));
-      expect(t.conf_champ_prob, `${t.team}: wins conference more often than it makes the field`)
-        .toBeLessThanOrEqual(t.playoff_prob + roundingSlack(1));
+      if (t.playoff_prob !== null) {
+        expect(t.division_title_prob, `${t.team}: wins division more often than it makes the field`)
+          .toBeLessThanOrEqual(t.playoff_prob + roundingSlack(1));
+        expect(t.first_round_bye_prob, `${t.team}: gets a bye more often than it makes the field`)
+          .toBeLessThanOrEqual(t.playoff_prob + roundingSlack(1));
+        expect(t.conf_champ_prob, `${t.team}: wins conference more often than it makes the field`)
+          .toBeLessThanOrEqual(t.playoff_prob + roundingSlack(1));
+      } else {
+        expect(t.playoff_prob_unavailable_reason, `${t.team} null playoff_prob without reason`).toBeTruthy();
+      }
       expect(t.super_bowl_prob, `${t.team}: wins SB more often than it wins its conference`)
         .toBeLessThanOrEqual(t.conf_champ_prob + roundingSlack(1, 4));
     }
@@ -163,7 +177,7 @@ describe('standings — mutually exclusive outcomes sum to one', () => {
   it('exactly 7 teams per conference make the playoffs', () => {
     for (const conf of LEAGUE.CONFERENCES) {
       const rows = teams.filter((t) => t.conference === conf);
-      expect(sumBy(rows, (t) => t.playoff_prob), `${conf} expected playoff teams`)
+      expect(sumBy(rows, (t) => t.playoff_prob ?? 0), `${conf} expected playoff teams`)
         .toBeCloseTo(LEAGUE.SEEDS_PER_CONFERENCE, 1);
     }
   });
@@ -336,17 +350,22 @@ describe('matchups — projection coherence', () => {
 
   it('rest_diff === home_rest_days - away_rest_days', () => {
     for (const m of d.matchups) {
-      expect(m.rest_diff, `${m.game_id}`).toBe(m.home_rest_days - m.away_rest_days);
+      if (m.home_rest_days !== null && m.away_rest_days !== null) {
+        expect(m.rest_diff, `${m.game_id}`).toBe(m.home_rest_days - m.away_rest_days);
+      } else {
+        expect(m.rest_diff, `${m.game_id}`).toBeNull();
+        expect(m.rest_travel_unavailable_reason, `${m.game_id} null rest without reason`).toBeTruthy();
+      }
     }
   });
 
-  it('travel miles measure distance since the previous game, so week 1 is all zeros', () => {
+  it('travel miles measure distance since the previous game, so week 1 has no prior-game travel (null or 0)', () => {
     // Confirmed semantics: a *home* team can carry travel miles (it flew back
-    // from a road game), and nobody has travelled before their opener. If this
-    // ever flips to "distance to this game", the fatigue inputs change meaning.
+    // from a road game), and nobody has a prior regular-season game before their
+    // opener, so week 1 travel_miles is null (with reason) or 0.
     const wk1 = d.matchups.filter((m) => m.week === Math.min(...d.available_weeks));
     const offenders = wk1
-      .filter((m) => m.home_travel_miles !== 0 || m.away_travel_miles !== 0)
+      .filter((m) => (m.home_travel_miles !== null && m.home_travel_miles !== 0) || (m.away_travel_miles !== null && m.away_travel_miles !== 0))
       .map((m) => `${m.game_id}: ${m.away_travel_miles}/${m.home_travel_miles}`);
     expect(offenders).toEqual([]);
   });
@@ -529,23 +548,39 @@ describe('playoffs — agreement with the standings dataset', () => {
     }
   });
 
-  it('every seeded team has a non-trivial playoff_prob in the standings', () => {
-    const byTeam = new Map(standings().teams.map((t) => [t.team, t]));
-    const offenders = [...playoffs().afc_seeds, ...playoffs().nfc_seeds]
-      .filter((s) => (byTeam.get(s.team)?.playoff_prob ?? 0) < 0.25)
-      .map((s) => `${s.team} seeded #${s.seed} but playoff_prob=${byTeam.get(s.team)?.playoff_prob}`);
-    expect(offenders).toEqual([]);
-  });
-
-  it('bubble teams rank below the field on playoff_prob', () => {
+  // The seeds are today's standings; playoff_prob is the share of simulated seasons in which
+  // a team finishes in the field (issue #251). A team seeded today can have a low simulated
+  // probability and a bubble team a high one, so neither is asserted to out-rank the other.
+  it('bubble teams are outside the field, carry the standings playoff_prob and are sorted by it', () => {
     const byTeam = new Map(standings().teams.map((t) => [t.team, t]));
     const d = playoffs();
     for (const conf of ['afc', 'nfc'] as const) {
-      const field = (conf === 'afc' ? d.afc_seeds : d.nfc_seeds).map((s) => byTeam.get(s.team)?.playoff_prob ?? 0);
-      const worstInField = Math.min(...field);
-      for (const b of conf === 'afc' ? d.afc_bubble : d.nfc_bubble) {
-        expect(b.playoff_prob, `${b.team} is on the bubble but out-ranks the weakest seed`)
-          .toBeLessThanOrEqual(worstInField + 1e-9);
+      const seeded = new Set((conf === 'afc' ? d.afc_seeds : d.nfc_seeds).map((s) => s.team));
+      const bubble = conf === 'afc' ? d.afc_bubble : d.nfc_bubble;
+      for (const b of bubble) {
+        expect(seeded.has(b.team), `${b.team} is both seeded and on the bubble`).toBe(false);
+        expect(b.playoff_prob, `${b.team} bubble playoff_prob`).toBe(byTeam.get(b.team)?.playoff_prob);
+      }
+      for (let i = 1; i < bubble.length; i++) {
+        expect(bubble[i - 1].playoff_prob, `${conf} bubble out of order at ${bubble[i].team}`)
+          .toBeGreaterThanOrEqual(bubble[i].playoff_prob);
+      }
+    }
+  });
+
+  it('conference-title and Super Bowl probabilities come from the bracket simulation', () => {
+    // Seeded teams publish the bracket simulation's own values; a team outside the current
+    // field never enters the simulated bracket, so it publishes exactly 0 (issue #251).
+    const d = playoffs();
+    const seeds = new Map([...d.afc_seeds, ...d.nfc_seeds].map((s) => [s.team, s]));
+    for (const t of standings().teams) {
+      const s = seeds.get(t.team);
+      if (s) {
+        expect(t.conf_champ_prob, `${t.team} conf_champ_prob`).toBeCloseTo(s.conf_champ_win_prob, 4);
+        expect(t.super_bowl_prob, `${t.team} super_bowl_prob`).toBeCloseTo(s.super_bowl_win_prob, 4);
+      } else {
+        expect(t.conf_champ_prob, `${t.team} is outside the field`).toBe(0);
+        expect(t.super_bowl_prob, `${t.team} is outside the field`).toBe(0);
       }
     }
   });

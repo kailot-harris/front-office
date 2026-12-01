@@ -101,6 +101,33 @@ ok("PO-5 run_playoff_odds_engine() Monte Carlo trials vary across the loop (frac
    any(res1$playoff_prob > 0 & res1$playoff_prob < 1),
    sprintf("%d teams with 0 < p < 1", sum(res1$playoff_prob > 0 & res1$playoff_prob < 1)))
 
+# ---- 3. Per-trial tallies returned with the field (issue #251) ----
+div_sums  <- tapply(res1$division_win_prob, res1$division, sum)
+conf_po   <- tapply(res1$playoff_prob, res1$conference, sum)
+conf_bye  <- tapply(res1$bye_prob, res1$conference, sum)
+ok("PO-6 run_playoff_odds_engine() returns division_win_prob summing to 1 in every division",
+   all(c("division_win_prob", "bye_prob", "wins_p10", "wins_p25", "wins_p75", "wins_p90") %in% names(res1)) &&
+     length(div_sums) == 8L && all(abs(div_sums - 1) < 1e-9),
+   paste(sprintf("%s=%.3f", names(div_sums), div_sums), collapse = ", "))
+ok("PO-7 run_playoff_odds_engine() returns bye_prob summing to 1 and playoff_prob summing to 7 per conference",
+   all(abs(conf_bye - 1) < 1e-9) && all(abs(conf_po - NFL_PLAYOFF_FIELD / 2) < 1e-9),
+   sprintf("bye %s; playoff %s", paste(round(conf_bye, 3), collapse = "/"), paste(round(conf_po, 3), collapse = "/")))
+ok("PO-8 division_win_prob and bye_prob never exceed playoff_prob",
+   all(res1$division_win_prob <= res1$playoff_prob + 1e-12) && all(res1$bye_prob <= res1$playoff_prob + 1e-12))
+# Every team plays 2 games in the fixture: 1 completed, 1 simulated, so final wins are 0, 1 or 2.
+ok("PO-9 wins_p10 <= wins_p25 <= wins_p75 <= wins_p90 are percentiles of the per-trial win totals",
+   all(is.finite(res1$wins_p10)) && all(is.finite(res1$wins_p25)) &&
+     all(is.finite(res1$wins_p75)) && all(is.finite(res1$wins_p90)) &&
+     all(res1$wins_p10 <= res1$wins_p25) && all(res1$wins_p25 <= res1$wins_p75) &&
+     all(res1$wins_p75 <= res1$wins_p90) &&
+     all(res1$wins_p10 >= 0) && all(res1$wins_p90 <= 2),
+   sprintf("p10 range %.1f-%.1f, p90 range %.1f-%.1f",
+           min(res1$wins_p10), max(res1$wins_p10), min(res1$wins_p90), max(res1$wins_p90)))
+d1 <- .simulate_one_season(seed = 42L, detail = TRUE)
+ok("PO-10 .simulate_one_season(detail = TRUE) draws the same trial as the flat return",
+   identical(d1$seeds$team, s1) && length(d1$wins) == 32L &&
+     all(d1$wins[d1$seeds$team[d1$seeds$seed == 1]] >= 0))
+
 ok_sim1 <- run_playoff_simulator()
 sim1 <- readRDS(CACHE_PLAYOFF_SIMULATION)$field
 ok_sim2 <- run_playoff_simulator()
@@ -108,6 +135,33 @@ sim2 <- readRDS(CACHE_PLAYOFF_SIMULATION)$field
 
 ok("PS-5 run_playoff_simulator() produces identical field probabilities across runs",
    isTRUE(ok_sim1) && isTRUE(ok_sim2) && identical(sim1, sim2))
+
+# ---- 4. Ratings-only fallback counting & warning ----
+CACHE_PROJECTED_MATCHUPS <- file.path(tmp_dir, "projected_matchups.rds")
+sch_gid <- sch
+sch_gid$game_id <- sprintf("2026_01_%02d", seq_len(nrow(sch_gid)))
+saveRDS(sch_gid, CACHE_SCHEDULES)
+rem_gid <- sch_gid[is.na(sch_gid$home_score), ]
+
+pm_full <- data.frame(
+  game_id = rem_gid$game_id,
+  home_win_prob = rep(0.6, nrow(rem_gid)),
+  stringsAsFactors = FALSE
+)
+saveRDS(pm_full, CACHE_PROJECTED_MATCHUPS)
+log_full <- capture.output(ok_full <- run_playoff_odds_engine(), type = "output")
+ok("PO-11 run_playoff_odds_engine() logs 0 fallbacks and no fallback warning when all remaining games match",
+   isTRUE(ok_full) &&
+     any(grepl("Remaining games simulated: 16 total, 0 ratings-only fallback", log_full, fixed = TRUE)) &&
+     !any(grepl("Ratings-only fallback used for", log_full, fixed = TRUE)))
+
+pm_one_missing <- pm_full[-1, , drop = FALSE]
+saveRDS(pm_one_missing, CACHE_PROJECTED_MATCHUPS)
+log_miss <- capture.output(ok_miss <- run_playoff_odds_engine(), type = "output")
+ok("PO-12 run_playoff_odds_engine() logs count and warns when 1 remaining game is missing from CACHE_PROJECTED_MATCHUPS",
+   isTRUE(ok_miss) &&
+     any(grepl("Remaining games simulated: 16 total, 1 ratings-only fallback (15 matched CACHE_PROJECTED_MATCHUPS)", log_miss, fixed = TRUE)) &&
+     any(grepl("\\[WARN\\].*Ratings-only fallback used for 1 of 16 remaining game\\(s\\)", log_miss)))
 
 cat(sprintf("\n=== Playoff Sim Determinism Summary: %d failure(s) ===\n", failures))
 if (failures > 0L) quit(status = 1L)

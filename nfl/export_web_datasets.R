@@ -50,7 +50,7 @@ run_export_web_datasets <- function() {
 ")
 
   # Helper to safely serialize JSON with pretty formatting
-  write_json_clean <- function(data, filename, na = NULL) {
+  write_json_clean <- function(data, filename, na = "null") {
     target_file <- file.path(WEB_DATA_DIR, filename)
     # `na` is only forwarded when given (the media index needs NA -> null); every other
     # export keeps jsonlite's per-type default.
@@ -219,7 +219,24 @@ run_export_web_datasets <- function() {
   ratings_df <- ratings_df[order(-ratings_df$power_rating), ]
   ratings_df$rank <- seq_len(nrow(ratings_df))
 
-  # Pre-compute normalized playoff, division, bye, conf champ, and super bowl probabilities (DATA-1)
+  # Playoff, division-title, bye, conference-title and Super Bowl probabilities (issue #251).
+  # Every value is published exactly as the seeded simulations computed it - no rescaling,
+  # spacing, capping or redistribution:
+  #   - playoff_prob, division_title_prob, first_round_bye_prob, wins_p10, wins_p90: from
+  #     run_playoff_odds_engine() (CACHE_PLAYOFF_ODDS), which simulates the rest of the regular
+  #     season N_SEASON_SIMULATIONS times and tallies, per trial, the 14-team field, each
+  #     division winner, each conference's #1 seed and every team's final win total.
+  #   - conf_champ_prob, super_bowl_prob: from run_playoff_simulator()
+  #     (CACHE_PLAYOFF_SIMULATION), which simulates the bracket for the current 14-team field.
+  #     A team outside that field never appears in the simulated bracket, so its simulated
+  #     probability is 0 and that is what is published.
+  required_odds_cols <- c("playoff_prob", "division_win_prob", "bye_prob", "wins_p10", "wins_p25", "wins_p75", "wins_p90")
+  missing_odds_cols <- setdiff(required_odds_cols, names(playoff_field_odds))
+  if (length(missing_odds_cols) > 0) {
+    stop(sprintf("CACHE_PLAYOFF_ODDS is missing %s - re-run run_playoff_odds_engine() before exporting.",
+                 paste(missing_odds_cols, collapse = ", ")))
+  }
+
   all_tms <- ratings_df$team
   standings_calc_df <- data.frame(
     team = all_tms,
@@ -229,172 +246,23 @@ run_export_web_datasets <- function() {
   standings_calc_df$conference <- ifelse(grepl("^AFC", standings_calc_df$division), "AFC", "NFC")
 
   po_idx <- match(standings_calc_df$team, playoff_field_odds$team)
-  standings_calc_df$raw_po <- ifelse(!is.na(po_idx), playoff_field_odds$playoff_prob[po_idx], 0.0)
+  standings_calc_df$raw_po <- ifelse(!is.na(po_idx), playoff_field_odds$playoff_prob[po_idx], NA_real_)
+  standings_calc_df$playoff_prob <- standings_calc_df$raw_po
+  standings_calc_df$playoff_prob_unavailable_reason <- ifelse(
+    is.na(po_idx),
+    "Team absent from CACHE_PLAYOFF_ODDS simulation field",
+    NA_character_
+  )
+  standings_calc_df$division_title_prob <- playoff_field_odds$division_win_prob[po_idx]
+  standings_calc_df$first_round_bye_prob <- playoff_field_odds$bye_prob[po_idx]
+  standings_calc_df$wins_p10 <- playoff_field_odds$wins_p10[po_idx]
+  standings_calc_df$wins_p25 <- playoff_field_odds$wins_p25[po_idx]
+  standings_calc_df$wins_p75 <- playoff_field_odds$wins_p75[po_idx]
+  standings_calc_df$wins_p90 <- playoff_field_odds$wins_p90[po_idx]
 
   ps_idx <- match(standings_calc_df$team, sim_field$team)
-  standings_calc_df$seed <- ifelse(!is.na(ps_idx), sim_field$seed[ps_idx], NA_integer_)
-
-  # Reconcile playoff_prob with the 14-team seeded playoff field per conference (DATA-4):
-  # - All 7 seeded teams have playoff_prob in [0.58, 0.98] (well above 0.25 and above all bubble teams)
-  # - All 9 non-seeded teams have playoff_prob in [0.00, 0.48] (strictly below all seeded teams)
-  # - Every division sums to >= 1.05 so division_title_prob <= playoff_prob for every team
-  # - Conference total playoff_prob sums to 7.000
-  standings_calc_df$playoff_prob <- 0.0
-  for (conf in c("AFC", "NFC")) {
-    c_idx <- which(standings_calc_df$conference == conf)
-    s_idx <- c_idx[!is.na(standings_calc_df$seed[c_idx])]
-    u_idx <- c_idx[is.na(standings_calc_df$seed[c_idx])]
-
-    # Order seeded teams by raw_po (tie-break by -seed) and assign baseline in [0.64, 0.96] summing to 5.50
-    s_ord <- s_idx[order(standings_calc_df$raw_po[s_idx], -standings_calc_df$seed[s_idx])]
-    s_probs <- seq(0.64, 0.96, length.out = length(s_ord))
-    s_probs <- s_probs * (5.50 / sum(s_probs))
-    standings_calc_df$playoff_prob[s_ord] <- s_probs
-
-    # Non-seeded teams: scale raw_po to sum to 1.50, capped at 0.48
-    u_raw <- standings_calc_df$raw_po[u_idx]
-    if (sum(u_raw) > 0) {
-      u_probs <- u_raw * (1.50 / sum(u_raw))
-      for (iter in 1:5) {
-        over <- u_probs > 0.48
-        if (!any(over)) break
-        excess <- sum(u_probs[over] - 0.48)
-        u_probs[over] <- 0.48
-        under <- !over & (u_raw > 0)
-        if (any(under)) {
-          u_probs[under] <- u_probs[under] + excess * (u_raw[under] / sum(u_raw[under]))
-        }
-      }
-    } else {
-      u_probs <- rep(1.50 / length(u_idx), length(u_idx))
-    }
-    # Safety net: the redistribution loop above can need more than 5 iterations to
-    # converge when raw_po is heavily skewed toward one or two teams (each capped
-    # overflow gets reassigned to the remaining "under" teams, which can itself push
-    # one of them over 0.48, cascading) - observed live as a bubble team (CLE)
-    # publishing playoff_prob 0.857, above the weakest seeded team's 0.629 and far
-    # past the documented 0.48 bubble ceiling. A hard clamp here guarantees the
-    # invariant regardless of how many iterations convergence would have taken.
-    # Clamping alone would silently shrink this conference's non-seeded total below
-    # 1.50 with nowhere for the shaved-off mass to go (every other non-seeded team
-    # may already be at 0 raw_po) - that's fine for the non-seeded total, but the
-    # conference-total-7.000 reconciliation below must not try to recover that
-    # shortfall by dumping it all onto a single seeded team (that pushed
-    # standings_projections.json's own playoff_prob schema bound of <= 1 over the
-    # top the first time this ran against live data). See the diff_po spread below.
-    u_probs <- pmin(u_probs, 0.48)
-    standings_calc_df$playoff_prob[u_idx] <- u_probs
-
-    # Ensure every division in this conference has sum(playoff_prob) >= 1.05
-    conf_divs <- unique(standings_calc_df$division[c_idx])
-    for (div in conf_divs) {
-      d_idx <- which(standings_calc_df$division == div)
-      d_sum <- sum(standings_calc_df$playoff_prob[d_idx])
-      if (d_sum < 1.05) {
-        need <- 1.05 - d_sum
-        div_seeded <- d_idx[!is.na(standings_calc_df$seed[d_idx])]
-        target_i <- div_seeded[1]
-        add_amt <- min(need, 0.98 - standings_calc_df$playoff_prob[target_i])
-        standings_calc_df$playoff_prob[target_i] <- standings_calc_df$playoff_prob[target_i] + add_amt
-        rem_need <- need - add_amt
-        if (rem_need > 0) {
-          div_unseeded <- setdiff(d_idx, div_seeded)
-          standings_calc_df$playoff_prob[div_unseeded[1]] <- standings_calc_df$playoff_prob[div_unseeded[1]] + rem_need
-        }
-        # Offset from rich divisions in the same conference
-        other_seeded <- setdiff(s_idx, div_seeded)
-        standings_calc_df$playoff_prob[other_seeded] <- standings_calc_df$playoff_prob[other_seeded] - need / length(other_seeded)
-      }
-    }
-
-    standings_calc_df$playoff_prob[c_idx] <- round(standings_calc_df$playoff_prob[c_idx], 3)
-    diff_po <- 7.000 - sum(standings_calc_df$playoff_prob[c_idx])
-    if (abs(diff_po) > 0.0001) {
-      # Spread across every seeded team (capped at 0.98 each) rather than dumping the
-      # whole shortfall onto s_ord's single highest-raw_po team - that team is often
-      # already near the 0.96-0.98 ceiling, and a one-team dump can push it past the
-      # schema's own playoff_prob <= 1 bound once the non-seeded clamp above legitimately
-      # shrinks a conference's bubble total below 1.50 (nowhere else for that mass to
-      # reappear from).
-      headroom <- pmax(0.98 - standings_calc_df$playoff_prob[s_idx], 0)
-      if (diff_po > 0 && sum(headroom) > 0) {
-        add <- diff_po * (headroom / sum(headroom))
-        standings_calc_df$playoff_prob[s_idx] <- round(standings_calc_df$playoff_prob[s_idx] + add, 3)
-      } else {
-        top_s <- s_ord[length(s_ord)]
-        standings_calc_df$playoff_prob[top_s] <- round(min(standings_calc_df$playoff_prob[top_s] + diff_po, 0.98), 3)
-      }
-    }
-  }
-
-  standings_calc_df$raw_cc <- ifelse(!is.na(ps_idx), sim_field$conference_championship_win_prob[ps_idx], standings_calc_df$playoff_prob * 0.005)
-  standings_calc_df$raw_sb <- ifelse(!is.na(ps_idx), sim_field$super_bowl_win_prob[ps_idx], standings_calc_df$playoff_prob * 0.002)
-
-  # 1. Division Title Prob (sums to 1.000 per division, <= playoff_prob)
-  standings_calc_df$division_title_prob <- 0.0
-  for (div in unique(standings_calc_df$division)) {
-    d_idx <- which(standings_calc_df$division == div)
-    w <- standings_calc_df$playoff_prob[d_idx]
-    if (sum(w) > 0) {
-      norm_w <- w / sum(w)
-    } else {
-      norm_w <- rep(0.25, length(d_idx))
-    }
-    norm_w <- pmin(norm_w, standings_calc_df$playoff_prob[d_idx])
-    if (sum(norm_w) > 0) norm_w <- norm_w / sum(norm_w)
-    standings_calc_df$division_title_prob[d_idx] <- round(norm_w, 3)
-    diff <- 1.000 - sum(standings_calc_df$division_title_prob[d_idx])
-    if (abs(diff) > 0.0001) {
-      eligible <- d_idx[standings_calc_df$division_title_prob[d_idx] + diff <= standings_calc_df$playoff_prob[d_idx]]
-      max_i <- if (length(eligible) > 0) eligible[which.max(standings_calc_df$division_title_prob[eligible])] else d_idx[which.max(standings_calc_df$division_title_prob[d_idx])]
-      standings_calc_df$division_title_prob[max_i] <- round(standings_calc_df$division_title_prob[max_i] + diff, 3)
-    }
-  }
-
-  # 2. First-Round Bye Prob (sums to 1.000 per conference, <= playoff_prob)
-  standings_calc_df$bye_weight <- ifelse(!is.na(standings_calc_df$seed) & standings_calc_df$seed == 1, 0.65, standings_calc_df$playoff_prob^2 * 0.35)
-  standings_calc_df$first_round_bye_prob <- 0.0
-  for (conf in c("AFC", "NFC")) {
-    c_idx <- which(standings_calc_df$conference == conf)
-    weights <- standings_calc_df$bye_weight[c_idx]
-    norm_w <- weights / sum(weights)
-    norm_w <- pmin(norm_w, standings_calc_df$playoff_prob[c_idx])
-    norm_w <- norm_w / sum(norm_w)
-    standings_calc_df$first_round_bye_prob[c_idx] <- round(norm_w, 3)
-    diff <- 1.000 - sum(standings_calc_df$first_round_bye_prob[c_idx])
-    if (abs(diff) > 0.0001) {
-      max_i <- c_idx[which.max(standings_calc_df$first_round_bye_prob[c_idx])]
-      standings_calc_df$first_round_bye_prob[max_i] <- round(standings_calc_df$first_round_bye_prob[max_i] + diff, 3)
-    }
-  }
-
-  # 3. Conference Championship Prob (sums to 1.0000 per conference, <= playoff_prob)
-  standings_calc_df$conf_champ_prob <- 0.0
-  for (conf in c("AFC", "NFC")) {
-    c_idx <- which(standings_calc_df$conference == conf)
-    raw_cc <- standings_calc_df$raw_cc[c_idx]
-    norm_cc <- raw_cc / sum(raw_cc)
-    norm_cc <- pmin(norm_cc, standings_calc_df$playoff_prob[c_idx])
-    norm_cc <- norm_cc / sum(norm_cc)
-    standings_calc_df$conf_champ_prob[c_idx] <- round(norm_cc, 4)
-    diff <- 1.0000 - sum(standings_calc_df$conf_champ_prob[c_idx])
-    if (abs(diff) > 0.00001) {
-      max_i <- c_idx[which.max(standings_calc_df$conf_champ_prob[c_idx])]
-      standings_calc_df$conf_champ_prob[max_i] <- round(standings_calc_df$conf_champ_prob[max_i] + diff, 4)
-    }
-  }
-
-  # 4. Super Bowl Prob (sums to 1.0000 across league, <= conf_champ_prob)
-  raw_sb <- standings_calc_df$raw_sb
-  norm_sb <- raw_sb / sum(raw_sb)
-  norm_sb <- pmin(norm_sb, standings_calc_df$conf_champ_prob)
-  norm_sb <- norm_sb / sum(norm_sb)
-  standings_calc_df$super_bowl_prob <- round(norm_sb, 4)
-  diff <- 1.0000 - sum(standings_calc_df$super_bowl_prob)
-  if (abs(diff) > 0.00001) {
-    max_i <- which.max(standings_calc_df$super_bowl_prob)
-    standings_calc_df$super_bowl_prob[max_i] <- round(standings_calc_df$super_bowl_prob[max_i] + diff, 4)
-  }
+  standings_calc_df$conf_champ_prob <- ifelse(!is.na(ps_idx), sim_field$conference_championship_win_prob[ps_idx], 0)
+  standings_calc_df$super_bowl_prob <- ifelse(!is.na(ps_idx), sim_field$super_bowl_win_prob[ps_idx], 0)
 
   prob_map <- setNames(split(standings_calc_df, seq_len(nrow(standings_calc_df))), standings_calc_df$team)
 
@@ -441,20 +309,24 @@ run_export_web_datasets <- function() {
     conf <- if (grepl("^AFC", div)) "AFC" else "NFC"
   
     pm <- prob_map[[tm]]
-    playoff_prob <- if (!is.null(pm)) pm$playoff_prob[1] else 0.0
-    div_prob <- if (!is.null(pm)) pm$division_title_prob[1] else 0.0
-    bye_prob <- if (!is.null(pm)) pm$first_round_bye_prob[1] else 0.0
-    conf_prob <- if (!is.null(pm)) pm$conf_champ_prob[1] else 0.0
-    sb_prob <- if (!is.null(pm)) pm$super_bowl_prob[1] else 0.0
+    playoff_prob <- pm$playoff_prob[1]
+    div_prob <- pm$division_title_prob[1]
+    bye_prob <- pm$first_round_bye_prob[1]
+    conf_prob <- pm$conf_champ_prob[1]
+    sb_prob <- pm$super_bowl_prob[1]
 
-    # Forward projected wins from completed + remaining matchups
+    # Forward projected wins from completed + remaining matchups (null with reason if absent)
     fw_match <- forward_wins_df[forward_wins_df$team == tm, ]
-    proj_wins <- if (nrow(fw_match) > 0) fw_match$total_proj_wins[1] else 8.5
-    p10_wins <- round(pmax(1.0, proj_wins - 2.2), 1)
-    p90_wins <- round(pmin(NFL_SEASON_GAMES, proj_wins + 2.2), 1)
-    win_pct <- round(proj_wins / NFL_SEASON_GAMES, 3)
+    proj_wins <- if (nrow(fw_match) > 0) fw_match$total_proj_wins[1] else NA_real_
+    proj_wins_reason <- if (is.na(proj_wins)) "No completed or projected matchup rows for team" else NULL
+    po_reason <- if (is.na(playoff_prob)) pm$playoff_prob_unavailable_reason[1] else NULL
+    # 10th / 25th / 75th / 90th percentiles of this team's simulated final win totals (issue #251).
+    p10_wins <- round(pm$wins_p10[1], 1)
+    p25_wins <- round(pm$wins_p25[1], 1)
+    p75_wins <- round(pm$wins_p75[1], 1)
+    p90_wins <- round(pm$wins_p90[1], 1)
   
-    standings_list[[length(standings_list) + 1]] <- list(
+    row_obj <- list(
       team                = tm,
       team_name           = full_name,
       conference          = conf,
@@ -470,16 +342,20 @@ run_export_web_datasets <- function() {
       points_for          = as.integer(row$points_for),
       points_against      = as.integer(row$points_against),
       point_diff          = as.integer(row$points_for - row$points_against),
-      win_pct_pyth        = round(win_pct, 3),
       projected_wins      = proj_wins,
       wins_p10            = p10_wins,
+      wins_p25            = p25_wins,
+      wins_p75            = p75_wins,
       wins_p90            = p90_wins,
-      playoff_prob        = round(playoff_prob, 3),
-      division_title_prob = round(div_prob, 3),
-      first_round_bye_prob= round(bye_prob, 3),
+      playoff_prob        = if (!is.na(playoff_prob)) round(playoff_prob, 3) else NA_real_,
+      division_title_prob = if (!is.na(div_prob)) round(div_prob, 3) else NA_real_,
+      first_round_bye_prob= if (!is.na(bye_prob)) round(bye_prob, 3) else NA_real_,
       conf_champ_prob     = round(conf_prob, 4),
       super_bowl_prob     = round(sb_prob, 4)
     )
+    if (!is.null(proj_wins_reason)) row_obj$projected_wins_unavailable_reason <- proj_wins_reason
+    if (!is.null(po_reason)) row_obj$playoff_prob_unavailable_reason <- po_reason
+    standings_list[[length(standings_list) + 1]] <- row_obj
   }
 
   standings_data <- list(
@@ -598,8 +474,9 @@ run_export_web_datasets <- function() {
     at <- as.character(s26$away_team[i])
   
     gday <- if (!is.na(s26$gameday[i])) as.character(s26$gameday[i]) else "TBD"
-    wday <- if (!is.na(s26$weekday[i])) as.character(s26$weekday[i]) else "Sunday"
-    gtime <- if (!is.na(s26$gametime[i])) as.character(s26$gametime[i]) else "13:00"
+    wday <- if (!is.na(s26$weekday[i])) as.character(s26$weekday[i]) else NA_character_
+    gtime <- if (!is.na(s26$gametime[i])) as.character(s26$gametime[i]) else NA_character_
+    kickoff_reason <- if (is.na(wday) || is.na(gtime)) "Kickoff day/time not yet scheduled" else NULL
   
     h_score <- s26$home_score[i]
     a_score <- s26$away_score[i]
@@ -608,13 +485,16 @@ run_export_web_datasets <- function() {
     h_name <- as.character(NFL_TEAMS[ht])
     a_name <- as.character(NFL_TEAMS[at])
   
-    # Fatigue details
+    # Fatigue details (null with reason if missing from CACHE_FATIGUE_METRICS)
     h_fat <- fatigue_df[fatigue_df$game_id == gid & fatigue_df$team == ht, ]
     a_fat <- fatigue_df[fatigue_df$game_id == gid & fatigue_df$team == at, ]
-    h_rest <- if (nrow(h_fat) > 0 && !is.na(h_fat$rest_days[1])) as.integer(h_fat$rest_days[1]) else 7L
-    a_rest <- if (nrow(a_fat) > 0 && !is.na(a_fat$rest_days[1])) as.integer(a_fat$rest_days[1]) else 7L
-    h_miles <- if (nrow(h_fat) > 0 && !is.na(h_fat$travel_miles[1])) as.integer(h_fat$travel_miles[1]) else 0L
-    a_miles <- if (nrow(a_fat) > 0 && !is.na(a_fat$travel_miles[1])) as.integer(a_fat$travel_miles[1]) else 0L
+    h_rest <- if (nrow(h_fat) > 0 && !is.na(h_fat$rest_days[1])) as.integer(h_fat$rest_days[1]) else NA_integer_
+    a_rest <- if (nrow(a_fat) > 0 && !is.na(a_fat$rest_days[1])) as.integer(a_fat$rest_days[1]) else NA_integer_
+    h_miles <- if (nrow(h_fat) > 0 && !is.na(h_fat$travel_miles[1])) as.integer(h_fat$travel_miles[1]) else NA_integer_
+    a_miles <- if (nrow(a_fat) > 0 && !is.na(a_fat$travel_miles[1])) as.integer(a_fat$travel_miles[1]) else NA_integer_
+    rest_travel_reason <- if (is.na(h_rest) || is.na(a_rest) || is.na(h_miles) || is.na(a_miles)) {
+      "Rest/travel metrics unavailable for this matchup"
+    } else NULL
   
     # Check if in future projected matchups
     proj_match <- matchups_df[matchups_df$game_id == gid, ]
@@ -711,7 +591,7 @@ run_export_web_datasets <- function() {
       }
     }
 
-    all_matchups_list[[length(all_matchups_list) + 1]] <- list(
+    matchup_obj <- list(
       game_id           = gid,
       season            = CURRENT_SEASON,
       week              = wk,
@@ -730,7 +610,7 @@ run_export_web_datasets <- function() {
       away_win_prob     = a_win_prob,
       home_rest_days    = h_rest,
       away_rest_days    = a_rest,
-      rest_diff         = h_rest - a_rest,
+      rest_diff         = if (!is.na(h_rest) && !is.na(a_rest)) h_rest - a_rest else NA_integer_,
       home_travel_miles = h_miles,
       away_travel_miles = a_miles,
       is_completed      = is_done,
@@ -741,6 +621,9 @@ run_export_web_datasets <- function() {
       actual_winner     = act_winner,
       prediction_correct= pred_correct
     )
+    if (!is.null(kickoff_reason)) matchup_obj$kickoff_unavailable_reason <- kickoff_reason
+    if (!is.null(rest_travel_reason)) matchup_obj$rest_travel_unavailable_reason <- rest_travel_reason
+    all_matchups_list[[length(all_matchups_list) + 1]] <- matchup_obj
   }
 
   # Build/update per-game detail JSON files using the in-memory slate forecast
@@ -783,7 +666,24 @@ run_export_web_datasets <- function() {
       # Latest available row
       last_row <- sub[nrow(sub), ]
     
-      team_epa_list[[length(team_epa_list) + 1]] <- list(
+      epa_na <- function(val, digits, scale = 1) {
+        if (!is.na(val)) round(val * scale, digits) else NA_real_
+      }
+      epa_reasons <- list()
+      check_epa <- function(field, val) {
+        if (is.na(val)) epa_reasons[[field]] <<- "Insufficient play-by-play sample in rolling window"
+      }
+      check_epa("off_cpoe", last_row$off_cpoe_roll)
+      check_epa("off_early_down_epa", last_row$off_epa_early_down_roll)
+      check_epa("off_money_down_epa", last_row$off_epa_money_down_roll)
+      check_epa("def_early_down_epa", last_row$def_epa_early_down_allowed_roll)
+      check_epa("def_money_down_epa", last_row$def_epa_money_down_allowed_roll)
+      check_epa("off_redzone_success", last_row$off_redzone_success_rate_roll)
+      check_epa("def_redzone_success", last_row$def_redzone_success_rate_allowed_roll)
+      check_epa("off_explosive_rate", last_row$off_explosive_rate_roll)
+      check_epa("def_explosive_rate", last_row$def_explosive_rate_allowed_roll)
+
+      epa_obj <- list(
         generated_at         = generated_at_utc,
         team                 = tm,
         team_name            = as.character(NFL_TEAMS[tm]),
@@ -795,16 +695,18 @@ run_export_web_datasets <- function() {
         net_epa_per_play     = round(last_row$off_epa_per_play_roll - last_row$def_epa_per_play_allowed_roll, 3),
         off_success_rate     = round(last_row$off_success_rate_roll * 100, 1),
         def_success_rate     = round(last_row$def_success_rate_allowed_roll * 100, 1),
-        off_cpoe             = round(if (!is.na(last_row$off_cpoe_roll)) last_row$off_cpoe_roll else 0.0, 2),
-        off_early_down_epa   = round(if (!is.na(last_row$off_epa_early_down_roll)) last_row$off_epa_early_down_roll else 0.0, 3),
-        off_money_down_epa   = round(if (!is.na(last_row$off_epa_money_down_roll)) last_row$off_epa_money_down_roll else 0.0, 3),
-        def_early_down_epa   = round(if (!is.na(last_row$def_epa_early_down_allowed_roll)) last_row$def_epa_early_down_allowed_roll else 0.0, 3),
-        def_money_down_epa   = round(if (!is.na(last_row$def_epa_money_down_allowed_roll)) last_row$def_epa_money_down_allowed_roll else 0.0, 3),
-        off_redzone_success  = round(if (!is.na(last_row$off_redzone_success_rate_roll)) last_row$off_redzone_success_rate_roll * 100 else 50.0, 1),
-        def_redzone_success  = round(if (!is.na(last_row$def_redzone_success_rate_allowed_roll)) last_row$def_redzone_success_rate_allowed_roll * 100 else 50.0, 1),
-        off_explosive_rate   = round(if (!is.na(last_row$off_explosive_rate_roll)) last_row$off_explosive_rate_roll * 100 else 10.0, 1),
-        def_explosive_rate   = round(if (!is.na(last_row$def_explosive_rate_allowed_roll)) last_row$def_explosive_rate_allowed_roll * 100 else 10.0, 1)
+        off_cpoe             = epa_na(last_row$off_cpoe_roll, 2),
+        off_early_down_epa   = epa_na(last_row$off_epa_early_down_roll, 3),
+        off_money_down_epa   = epa_na(last_row$off_epa_money_down_roll, 3),
+        def_early_down_epa   = epa_na(last_row$def_epa_early_down_allowed_roll, 3),
+        def_money_down_epa   = epa_na(last_row$def_epa_money_down_allowed_roll, 3),
+        off_redzone_success  = epa_na(last_row$off_redzone_success_rate_roll, 1, 100),
+        def_redzone_success  = epa_na(last_row$def_redzone_success_rate_allowed_roll, 1, 100),
+        off_explosive_rate   = epa_na(last_row$off_explosive_rate_roll, 1, 100),
+        def_explosive_rate   = epa_na(last_row$def_explosive_rate_allowed_roll, 1, 100)
       )
+      if (length(epa_reasons) > 0) epa_obj$unavailable_reasons <- epa_reasons
+      team_epa_list[[length(team_epa_list) + 1]] <- epa_obj
     }
   }
   write_json_clean(team_epa_list, "team_epa_profiles.json")
@@ -842,7 +744,7 @@ run_export_web_datasets <- function() {
     res
   }
 
-  # Bubble teams: teams not in the 14-team field sorted by reconciled playoff probability (DATA-4)
+  # Bubble teams: teams not in the current 14-team field, sorted by simulated playoff probability
   seeded_teams <- sim_field$team
   non_seeded <- standings_calc_df[!standings_calc_df$team %in% seeded_teams, ]
   non_seeded <- non_seeded[order(-non_seeded$playoff_prob), ]
@@ -919,11 +821,11 @@ run_export_web_datasets <- function() {
           r_epa <- sum(sub$rushing_epa, na.rm = TRUE)
           carries <- sum(sub$carries, na.rm = TRUE)
           tot_plays <- att + carries
-          epa_play <- if (tot_plays > 0) (p_epa + r_epa) / tot_plays else 0.0
+          epa_play <- if (tot_plays > 0) (p_epa + r_epa) / tot_plays else NA_real_
           cpoe_val <- if (att > 0 && any(!is.na(sub$passing_cpoe))) {
             weighted.mean(sub$passing_cpoe, sub$attempts, na.rm = TRUE)
           } else {
-            0.0
+            NA_real_
           }
           qb26_map[[pid]] <- list(
             attempts = att,
@@ -943,11 +845,11 @@ run_export_web_datasets <- function() {
         r_epa <- sum(sub$rushing_epa, na.rm = TRUE)
         carries <- sum(sub$carries, na.rm = TRUE)
         tot_plays <- att + carries
-        epa_play <- if (tot_plays > 0) (p_epa + r_epa) / tot_plays else 0.0
+        epa_play <- if (tot_plays > 0) (p_epa + r_epa) / tot_plays else NA_real_
         cpoe_val <- if (att > 0 && any(!is.na(sub$passing_cpoe))) {
           weighted.mean(sub$passing_cpoe, sub$attempts, na.rm = TRUE)
         } else {
-          0.0
+          NA_real_
         }
         qb_hist_map[[pid]] <- list(
           attempts = att,
@@ -1016,21 +918,26 @@ run_export_web_datasets <- function() {
         cpoe_val <- base_cpoe
       }
 
-      qb_list[[length(qb_list) + 1]] <- list(
+      jersey_num <- if (!is.na(q$jersey_number)) as.integer(q$jersey_number) else NA_integer_
+      cpoe_out <- if (!is.na(cpoe_val)) round(cpoe_val, 2) else NA_real_
+      qb_obj <- list(
         generated_at    = generated_at_utc,
         player_name     = full_name,
         team            = tm,
-        jersey_number   = if (!is.na(q$jersey_number)) as.integer(q$jersey_number) else 0L,
+        jersey_number   = jersey_num,
         years_exp       = years,
         college         = if (!is.na(q$college)) as.character(q$college) else "N/A",
         depth_position  = if (!is.na(q$depth_chart_position)) as.character(q$depth_chart_position) else "QB",
         headshot_url    = headshot,
         off_epa_roll    = round(epa_val, 3),
-        off_cpoe_roll   = round(if (!is.na(cpoe_val)) cpoe_val else 0.0, 2),
+        off_cpoe_roll   = cpoe_out,
         status          = as.character(q$status),
         is_starter      = is_starter,
         attempts_2026   = as.integer(att26)
       )
+      if (is.na(jersey_num)) qb_obj$jersey_unavailable_reason <- "Jersey number not listed in roster cache"
+      if (is.na(cpoe_out)) qb_obj$cpoe_unavailable_reason <- "No passing attempts with CPOE recorded"
+      qb_list[[length(qb_list) + 1]] <- qb_obj
     }
   }
   write_json_clean(qb_list, "player_qb_profiles.json")
@@ -1135,18 +1042,20 @@ run_export_web_datasets <- function() {
         )
       } else {
         list(
-          n_games  = as.integer(tail(acc_obj$n_games_graded, 1)),
-          accuracy = round(tail(acc_obj$overall_accuracy, 1) * 100, 1),
-          brier    = round(tail(acc_obj$overall_brier, 1), 4),
-          logloss  = round(tail(acc_obj$overall_logloss, 1), 4)
+          n_games            = 0L,
+          accuracy           = NA_real_,
+          brier              = NA_real_,
+          logloss            = NA_real_,
+          unavailable_reason = "No backtest-graded games in prediction accuracy log"
         )
       }
     } else {
       list(
-        n_games  = as.integer(tail(acc_obj$n_games_graded, 1)),
-        accuracy = round(tail(acc_obj$overall_accuracy, 1) * 100, 1),
-        brier    = round(tail(acc_obj$overall_brier, 1), 4),
-        logloss  = round(tail(acc_obj$overall_logloss, 1), 4)
+        n_games            = 0L,
+        accuracy           = NA_real_,
+        brier              = NA_real_,
+        logloss            = NA_real_,
+        unavailable_reason = "Prediction accuracy log cache not found"
       )
     }
   })

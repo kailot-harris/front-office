@@ -132,8 +132,8 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
       const actual_gp = actual.wins + actual.losses + actual.ties;
       const actual_win_pct = actual_gp > 0 ? (actual.wins + 0.5 * actual.ties) / actual_gp : 0;
       const current_pace = actual_gp > 0 && Number.isFinite(actual_win_pct) ? actual_win_pct * 17 : 0;
-      const projectedWins = Number.isFinite(team.projected_wins) ? team.projected_wins : 0;
-      const performance_delta = Number.isFinite(current_pace - projectedWins)
+      const projectedWins = typeof team.projected_wins === 'number' && Number.isFinite(team.projected_wins) ? team.projected_wins : null;
+      const performance_delta = projectedWins !== null && Number.isFinite(current_pace - projectedWins)
         ? current_pace - projectedWins
         : 0;
       const actual_pt_diff = Number.isFinite(actual.pointsFor - actual.pointsAgainst)
@@ -186,7 +186,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
         if (sortBy === 'team') {
           cmp = a.team_name.localeCompare(b.team_name);
         } else if (sortBy === 'division') {
-          cmp = a.division.localeCompare(b.division) || b.projected_wins - a.projected_wins;
+          cmp = a.division.localeCompare(b.division) || (b.projected_wins ?? -1) - (a.projected_wins ?? -1);
         } else if (sortBy === 'rank') {
           cmp = a.rank - b.rank;
         } else if (sortBy === 'actual_record') {
@@ -240,7 +240,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
   const topSbFavorite = useMemo(() => [...teams].sort((a, b) => b.super_bowl_prob - a.super_bowl_prob)[0], [teams]);
   const topPowerTeam = useMemo(() => [...teams].sort((a, b) => b.power_rating - a.power_rating)[0], [teams]);
   const topPointDiffTeam = useMemo(() => [...teams].sort((a, b) => b.point_diff - a.point_diff)[0], [teams]);
-  const topPlayoffLock = useMemo(() => [...teams].sort((a, b) => b.playoff_prob - a.playoff_prob)[0], [teams]);
+  const topPlayoffLock = useMemo(() => [...teams].sort((a, b) => (b.playoff_prob ?? -1) - (a.playoff_prob ?? -1))[0], [teams]);
 
   const handleExportCsv = () => {
     if (tableMode === 'reality') {
@@ -256,7 +256,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
           points_for: t.actual.pointsFor,
           points_against: t.actual.pointsAgainst,
           point_diff: t.actual_pt_diff > 0 ? `+${t.actual_pt_diff}` : `${t.actual_pt_diff}`,
-          projected_wins: (Number.isFinite(t.projected_wins) ? t.projected_wins : 0).toFixed(1),
+          projected_wins: t.projected_wins !== null && Number.isFinite(t.projected_wins) ? t.projected_wins.toFixed(1) : 'not available',
           current_pace_17g: t.current_pace.toFixed(1),
           performance_delta: (t.performance_delta > 0 ? '+' : '') + t.performance_delta.toFixed(1),
         })),
@@ -322,7 +322,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
               </span>
             </div>
             <div className="text-xs text-slate-400 font-mono">
-              {topSbFavorite ? `${topSbFavorite.projected_wins.toFixed(1)} proj wins` : '—'}
+              {topSbFavorite && topSbFavorite.projected_wins !== null ? `${topSbFavorite.projected_wins.toFixed(1)} proj wins` : '—'}
             </div>
           </div>
         </div>
@@ -390,7 +390,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
             <div className="text-base font-bold text-white flex items-baseline gap-2 truncate">
               <span className="truncate">{topPlayoffLock?.team_name ?? '—'}</span>
               <span className="text-xs font-semibold text-purple-400 flex-shrink-0 font-mono">
-                {topPlayoffLock ? `${(topPlayoffLock.playoff_prob * 100).toFixed(1)}%` : '—'}
+                {topPlayoffLock && topPlayoffLock.playoff_prob !== null ? `${(topPlayoffLock.playoff_prob * 100).toFixed(1)}%` : '—'}
               </span>
             </div>
             <div className="text-xs text-slate-400 font-mono">
@@ -672,7 +672,9 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                   <div className="grid grid-cols-2 gap-2 text-xs font-mono">
                     <div className="bg-surface/60 p-2 rounded-lg border border-slate-800/60">
                       <span className="text-[11px] sm:text-[10px] text-slate-500 block uppercase">Proj Wins</span>
-                      <span className="text-white font-bold text-sm">{team.projected_wins.toFixed(1)}W</span>
+                      <span className="text-white font-bold text-sm" title={team.projected_wins_unavailable_reason ?? undefined}>
+                        {team.projected_wins !== null ? `${team.projected_wins.toFixed(1)}W` : 'not available'}
+                      </span>
                       <span className="text-[11px] sm:text-[10px] text-slate-500 block">
                         ({team.wins_p10.toFixed(0)} - {team.wins_p90.toFixed(0)})
                       </span>
@@ -681,14 +683,15 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                       <span className="text-[11px] sm:text-[10px] text-slate-500 block uppercase">Playoff Prob</span>
                       <span
                         className={`font-bold text-sm ${
-                          team.playoff_prob >= 0.7
+                          (team.playoff_prob ?? 0) >= 0.7
                             ? 'text-emerald-400'
-                            : team.playoff_prob >= 0.4
+                            : (team.playoff_prob ?? 0) >= 0.4
                             ? 'text-cyan-400'
                             : 'text-amber-400'
                         }`}
+                        title={team.playoff_prob_unavailable_reason ?? undefined}
                       >
-                        {(team.playoff_prob * 100).toFixed(0)}%
+                        {team.playoff_prob !== null ? `${(team.playoff_prob * 100).toFixed(0)}%` : 'not available'}
                       </span>
                       <span className="text-[11px] sm:text-[10px] text-slate-500 block">
                         Div: {(team.division_title_prob * 100).toFixed(0)}%
@@ -1086,8 +1089,8 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                             {team.actual_pt_diff > 0 ? `+${team.actual_pt_diff}` : team.actual_pt_diff}
                           </span>
                         </td>
-                        <td className="py-3 px-3 text-right font-mono font-semibold text-slate-300">
-                          {team.projected_wins.toFixed(1)}W
+                        <td className="py-3 px-3 text-right font-mono font-semibold text-slate-300" title={team.projected_wins_unavailable_reason ?? undefined}>
+                          {team.projected_wins !== null ? `${team.projected_wins.toFixed(1)}W` : 'not available'}
                         </td>
                         <td className="py-3 px-3 text-right font-mono font-bold text-white text-sm">
                           {team.current_pace.toFixed(1)}W
@@ -1131,8 +1134,8 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                             {team.point_diff > 0 ? `+${team.point_diff}` : team.point_diff}
                           </span>
                         </td>
-                        <td className="py-3 px-3 text-right font-mono font-bold text-white text-sm">
-                          {team.projected_wins.toFixed(1)}
+                        <td className="py-3 px-3 text-right font-mono font-bold text-white text-sm" title={team.projected_wins_unavailable_reason ?? undefined}>
+                          {team.projected_wins !== null ? team.projected_wins.toFixed(1) : 'not available'}
                         </td>
                         <td className="py-3 px-3 text-center font-mono text-slate-400 text-[11px]">
                           {team.wins_p10.toFixed(0)} - {team.wins_p90.toFixed(0)} W
@@ -1140,14 +1143,15 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                         <td className="py-3 px-3 text-right font-mono font-bold">
                           <span
                             className={
-                              team.playoff_prob >= 0.70
+                              (team.playoff_prob ?? 0) >= 0.70
                                 ? 'text-emerald-400'
-                                : team.playoff_prob >= 0.40
+                                : (team.playoff_prob ?? 0) >= 0.40
                                 ? 'text-cyan-400'
                                 : 'text-amber-400'
                             }
+                            title={team.playoff_prob_unavailable_reason ?? undefined}
                           >
-                            {(team.playoff_prob * 100).toFixed(1)}%
+                            {team.playoff_prob !== null ? `${(team.playoff_prob * 100).toFixed(1)}%` : 'not available'}
                           </span>
                         </td>
                         <td className="py-3 px-3 text-right font-mono text-slate-300">
@@ -1191,7 +1195,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                       b.actual_pt_diff - a.actual_pt_diff
                     );
                   }
-                  return b.projected_wins - a.projected_wins;
+                  return (b.projected_wins ?? -1) - (a.projected_wins ?? -1);
                 });
               const isAfc = divName.startsWith('AFC');
 
@@ -1240,7 +1244,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                               </span>
                             ) : (
                               <span className="text-[11px] sm:text-[10px] font-mono text-slate-400">
-                                PO: {(team.playoff_prob * 100).toFixed(0)}% • Div: {(team.division_title_prob * 100).toFixed(0)}%
+                                PO: {team.playoff_prob !== null ? `${(team.playoff_prob * 100).toFixed(0)}%` : 'not available'} • Div: {(team.division_title_prob * 100).toFixed(0)}%
                               </span>
                             )}
                           </div>
@@ -1273,8 +1277,8 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                             </>
                           ) : (
                             <>
-                              <span className="text-xs font-mono font-bold text-white block">
-                                {team.projected_wins.toFixed(1)}W
+                              <span className="text-xs font-mono font-bold text-white block" title={team.projected_wins_unavailable_reason ?? undefined}>
+                                {team.projected_wins !== null ? `${team.projected_wins.toFixed(1)}W` : 'not available'}
                               </span>
                               <span
                                 className={`text-[11px] sm:text-[10px] font-mono ${

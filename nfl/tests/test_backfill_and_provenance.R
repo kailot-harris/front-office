@@ -316,7 +316,7 @@ test_that("BFP-8 backfill preserves existing LOGGED_PREGAME rows permanently", {
     home_win_prob      = 0.672,
     away_win_prob      = 0.328,
     predicted_winner   = "KC",
-    margin_sigma       = 14.60,
+    margin_sigma       = NFL_MARGIN_SIGMA,
     step_current_epa   = 2.1,
     step_prior_epa     = 0.5,
     step_elo_diff      = 1.8,

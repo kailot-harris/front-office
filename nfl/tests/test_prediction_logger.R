@@ -281,7 +281,7 @@ test_that("PAL-5a Pre-kickoff refresh updates forecast, waterfall, and refreshed
     home_games_played = 10L,
     away_games_played = 10L,
     projected_margin  = m1,
-    home_win_prob     = pnorm(m1 / 14.60),
+    home_win_prob     = pnorm(m1 / NFL_MARGIN_SIGMA),
     stringsAsFactors  = FALSE
   )
   saveRDS(pm_df1, test_pm_path)
@@ -310,7 +310,7 @@ test_that("PAL-5a Pre-kickoff refresh updates forecast, waterfall, and refreshed
   m2 <- 3.61
   pm_df2 <- pm_df1
   pm_df2$projected_margin <- m2
-  pm_df2$home_win_prob <- pnorm(m2 / 14.60)
+  pm_df2$home_win_prob <- pnorm(m2 / NFL_MARGIN_SIGMA)
   saveRDS(pm_df2, test_pm_path)
 
   t2 <- as.POSIXct("2026-11-28 14:00:00", tz = "America/New_York")
@@ -393,7 +393,7 @@ test_that("PAL-5b Post-kickoff run (as_of >= kickoff_time) leaves forecast compl
     home_games_played = 10L,
     away_games_played = 10L,
     projected_margin  = m_pre,
-    home_win_prob     = pnorm(m_pre / 14.60),
+    home_win_prob     = pnorm(m_pre / NFL_MARGIN_SIGMA),
     stringsAsFactors  = FALSE
   )
   saveRDS(pm_df, test_pm_path)
@@ -509,7 +509,7 @@ test_that("PAL-5c Missing kickoff time (gametime = NA) freezes at start of the d
     home_games_played = 10L,
     away_games_played = 10L,
     projected_margin  = m_val,
-    home_win_prob     = pnorm(m_val / 14.60),
+    home_win_prob     = pnorm(m_val / NFL_MARGIN_SIGMA),
     stringsAsFactors  = FALSE
   )
   saveRDS(pm_df, test_pm_path)
@@ -606,7 +606,7 @@ test_that("PAL-5d Unlogged game past kickoff is NOT created as LOGGED_PREGAME", 
     home_games_played = 10L,
     away_games_played = 10L,
     projected_margin  = 2.0,
-    home_win_prob     = pnorm(2.0 / 14.60),
+    home_win_prob     = pnorm(2.0 / NFL_MARGIN_SIGMA),
     stringsAsFactors  = FALSE
   )
   saveRDS(pm_df, test_pm_path)
@@ -691,7 +691,7 @@ test_that("PAL-5e Rescheduled game follows its new kickoff time", {
     home_games_played = 10L,
     away_games_played = 10L,
     projected_margin  = m1,
-    home_win_prob     = pnorm(m1 / 14.60),
+    home_win_prob     = pnorm(m1 / NFL_MARGIN_SIGMA),
     stringsAsFactors  = FALSE
   )
   saveRDS(pm_df, test_pm_path)
@@ -721,7 +721,7 @@ test_that("PAL-5e Rescheduled game follows its new kickoff time", {
 
   m2 <- -2.48
   pm_df$projected_margin <- m2
-  pm_df$home_win_prob <- pnorm(m2 / 14.60)
+  pm_df$home_win_prob <- pnorm(m2 / NFL_MARGIN_SIGMA)
   saveRDS(pm_df, test_pm_path)
 
   t_resched <- as.POSIXct("2026-11-29 15:00:00", tz = "America/New_York")
@@ -927,7 +927,7 @@ test_that("PAL-6 Game completion updates result fields while preserving pregame 
   m_ari <- 1.0 * (test_coefs$ridge_b_raw + test_coefs$ridge_b_raw_gp * 9) * (-17.2) +
            1.0 * (test_coefs$ridge_b_prior + test_coefs$ridge_b_prior_gp * 9) * (-15.0) +
            test_coefs$ridge_b_intercept - 1.60
-  p_ari <- pnorm(m_ari / 14.60)
+  p_ari <- pnorm(m_ari / NFL_MARGIN_SIGMA)
 
   pm_df <- data.frame(
     game_id           = "2026_10_LA_ARI",

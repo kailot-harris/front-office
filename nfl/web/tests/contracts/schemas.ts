@@ -43,15 +43,18 @@ export const teamStandingSchema = z.object({
   points_for: z.number().int().min(0),
   points_against: z.number().int().min(0),
   point_diff: z.number().int(),
-  win_pct_pyth: prob,
-  projected_wins: z.number().min(0).max(17),
+  projected_wins: z.number().min(0).max(17).nullable(),
   wins_p10: z.number().min(0).max(17),
+  wins_p25: z.number().min(0).max(17),
+  wins_p75: z.number().min(0).max(17),
   wins_p90: z.number().min(0).max(17),
-  playoff_prob: prob,
+  playoff_prob: prob.nullable(),
   division_title_prob: prob,
   first_round_bye_prob: prob,
   conf_champ_prob: prob,
   super_bowl_prob: prob,
+  projected_wins_unavailable_reason: z.string().nullable().optional(),
+  playoff_prob_unavailable_reason: z.string().nullable().optional(),
 }).strict();
 
 export const standingsDatasetSchema = z.object({
@@ -66,8 +69,8 @@ export const matchupGameSchema = z.object({
   season: z.number().int(),
   week: z.number().int().min(1).max(22),
   gameday: isoishDate,
-  weekday: z.enum(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']),
-  gametime: z.string().regex(/^\d{2}:\d{2}$/, 'expected HH:MM'),
+  weekday: z.enum(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']).nullable(),
+  gametime: z.string().regex(/^\d{2}:\d{2}$/, 'expected HH:MM').nullable(),
   home_team: teamCode,
   home_team_name: z.string().min(3),
   away_team: teamCode,
@@ -78,11 +81,13 @@ export const matchupGameSchema = z.object({
   projected_margin: z.number().min(-60).max(60).nullable().optional(),
   home_win_prob: prob.nullable().optional(),
   away_win_prob: prob.nullable().optional(),
-  home_rest_days: z.number().int().min(0).max(30),
-  away_rest_days: z.number().int().min(0).max(30),
-  rest_diff: z.number().int().min(-30).max(30),
-  home_travel_miles: z.number().min(0).max(12000),
-  away_travel_miles: z.number().min(0).max(12000),
+  home_rest_days: z.number().int().min(0).max(30).nullable(),
+  away_rest_days: z.number().int().min(0).max(30).nullable(),
+  rest_diff: z.number().int().min(-30).max(30).nullable(),
+  home_travel_miles: z.number().min(0).max(12000).nullable(),
+  away_travel_miles: z.number().min(0).max(12000).nullable(),
+  kickoff_unavailable_reason: z.string().nullable().optional(),
+  rest_travel_unavailable_reason: z.string().nullable().optional(),
   // The R export emits JSON `null` (not an absent key) for games that have not
   // been played. `lib/types.ts` declares these as `?: number` / `?: string`,
   // i.e. `undefined`-able but NOT null-able — so at runtime these fields hold a
@@ -120,15 +125,16 @@ export const teamEpaProfileSchema = z.object({
   // upstream switch to proportions would silently show "0.5%" instead of "50%".
   off_success_rate: pct100,
   def_success_rate: pct100,
-  off_cpoe: z.number().min(-25).max(25),
-  off_early_down_epa: z.number().min(-1).max(1),
-  off_money_down_epa: z.number().min(-2).max(2),
-  def_early_down_epa: z.number().min(-1).max(1),
-  def_money_down_epa: z.number().min(-2).max(2),
-  off_redzone_success: pct100,
-  def_redzone_success: pct100,
-  off_explosive_rate: pct100,
-  def_explosive_rate: pct100,
+  off_cpoe: z.number().min(-25).max(25).nullable(),
+  off_early_down_epa: z.number().min(-1).max(1).nullable(),
+  off_money_down_epa: z.number().min(-2).max(2).nullable(),
+  def_early_down_epa: z.number().min(-1).max(1).nullable(),
+  def_money_down_epa: z.number().min(-2).max(2).nullable(),
+  off_redzone_success: pct100.nullable(),
+  def_redzone_success: pct100.nullable(),
+  off_explosive_rate: pct100.nullable(),
+  def_explosive_rate: pct100.nullable(),
+  unavailable_reasons: z.record(z.string(), z.string()).nullable().optional(),
 }).strict();
 
 export const playoffSeedSchema = z.object({
@@ -167,16 +173,18 @@ export const qbProfileSchema = z.object({
   generated_at: isoUtcStamp,
   player_name: z.string().min(2),
   team: teamCode,
-  jersey_number: z.number().int().min(0).max(99),
+  jersey_number: z.number().int().min(0).max(99).nullable(),
   years_exp: z.number().int().min(0).max(30),
   college: z.string(),
   depth_position: z.string().min(1),
   headshot_url: z.string().url(),
   off_epa_roll: z.number().min(-2).max(2),
-  off_cpoe_roll: z.number().min(-30).max(30),
+  off_cpoe_roll: z.number().min(-30).max(30).nullable(),
   status: z.string().min(1),
   is_starter: z.boolean().optional(),
   attempts_2026: z.number().int().min(0).optional(),
+  jersey_unavailable_reason: z.string().nullable().optional(),
+  cpoe_unavailable_reason: z.string().nullable().optional(),
 }).strict();
 
 export const calibrationBinSchema = z.object({
@@ -200,6 +208,7 @@ export const modelTrackRecordSchema = z.object({
   accuracy: pct100.nullable(),
   brier: z.number().min(0).max(1).nullable(),
   logloss: z.number().min(0).max(5).nullable(),
+  unavailable_reason: z.string().nullable().optional(),
 }).strict();
 
 export const diagnosticsDatasetSchema = z.object({
@@ -729,8 +738,8 @@ export const nflGameDetailPayloadSchema = z.object({
   week: z.number().int().min(1).max(22),
   week_label: z.string().min(4),
   gameday: isoishDate,
-  weekday: z.enum(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']),
-  gametime: z.string().regex(/^\d{2}:\d{2}$/, 'expected HH:MM'),
+  weekday: z.enum(['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']).nullable(),
+  gametime: z.string().regex(/^\d{2}:\d{2}$/, 'expected HH:MM').nullable(),
   is_completed: z.boolean(),
   has_box_score: z.boolean(),
 

@@ -7,6 +7,7 @@ import { Swords, Activity, Award } from 'lucide-react';
 import Link from 'next/link';
 import { GlossaryButton, GlossaryTerm } from '@/components/Glossary';
 import { HowToRead } from '@/components/HowToRead';
+import modelDiagnostics from '@/public/data/model_diagnostics.json';
 
 export const metadata: Metadata = {
   title: 'Season Projections & Standings | NFL Front Office',
@@ -51,7 +52,7 @@ export default function HomePage() {
             </div>
             <div className="bg-surface-raised border border-slate-800 rounded-lg px-3 py-2 text-right">
               <span className="text-slate-500 block text-[11px] sm:text-[10px] uppercase font-mono">Margin Sigma (σ)</span>
-              <span className="text-white font-mono font-bold text-sm">14.6 pts</span>
+              <span className="text-white font-mono font-bold text-sm">{modelDiagnostics.margin_sigma.toFixed(1)} pts</span>
             </div>
           </div>
         </div>

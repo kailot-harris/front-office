@@ -47,8 +47,8 @@ function stubDetailFetch() {
           week: game ? game.week : 1,
           week_label: `Week ${game ? game.week : 1}`,
           gameday: game ? game.gameday : '2026-09-13',
-          weekday: game ? game.weekday : 'Sunday',
-          gametime: game ? game.gametime : '13:00',
+          weekday: game?.weekday ?? 'Sunday',
+          gametime: game?.gametime ?? '13:00',
           is_completed: game ? (game.is_completed ?? true) : true,
           has_box_score: true,
           away_team: { teamAbbr: awayTeam, teamName: awayName, score: game?.away_score ?? 24, is_winner: true },
@@ -241,7 +241,7 @@ describe('MatchupsClient weekday filter', () => {
   it('offers an All chip plus every weekday in the slate', () => {
     render(<MatchupsClient dataset={dataset} />);
     expect(chip('All'), 'no All chip').toBeTruthy();
-    for (const day of new Set(weekGames(dataset.active_week).map((m) => m.weekday))) {
+    for (const day of new Set(weekGames(dataset.active_week).map((m) => m.weekday).filter((w): w is string => Boolean(w)))) {
       expect(chip(day), `${day} chip missing`).toBeTruthy();
     }
   });
@@ -249,7 +249,7 @@ describe('MatchupsClient weekday filter', () => {
   it('filtering by a weekday keeps only that day', () => {
     const { container } = render(<MatchupsClient dataset={dataset} />);
     const games = weekGames(dataset.active_week);
-    const day = games[0].weekday;
+    const day = games[0].weekday!;
     fireEvent.click(chip(day)!);
     const text = container.textContent ?? '';
     for (const g of games.filter((x) => x.weekday !== day)) {
@@ -263,7 +263,7 @@ describe('MatchupsClient weekday filter', () => {
   it('the All chip restores the full slate', () => {
     const { container } = render(<MatchupsClient dataset={dataset} />);
     const games = weekGames(dataset.active_week);
-    fireEvent.click(chip(games[0].weekday)!);
+    fireEvent.click(chip(games[0].weekday!)!);
     fireEvent.click(chip('All')!);
     for (const g of games.slice(0, 5)) expect(container.textContent).toContain(g.home_team_name);
   });

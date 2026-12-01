@@ -153,7 +153,7 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ dataset }) => {
 
   // Unique weekdays in the current week
   const daysInWeek = useMemo(() => {
-    const set = new Set(weekMatchups.map((m) => m.weekday));
+    const set = new Set(weekMatchups.map((m) => m.weekday).filter((w): w is string => Boolean(w)));
     return ['All', ...Array.from(set)];
   }, [weekMatchups]);
 
@@ -192,8 +192,9 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ dataset }) => {
   }, [weekMatchups]);
 
   const biggestRestMismatch = useMemo(() => {
-    if (weekMatchups.length === 0) return null;
-    return [...weekMatchups].sort((a, b) => Math.abs(b.rest_diff) - Math.abs(a.rest_diff))[0];
+    const withRest = weekMatchups.filter((m) => m.rest_diff !== null);
+    if (withRest.length === 0) return null;
+    return [...withRest].sort((a, b) => Math.abs(b.rest_diff!) - Math.abs(a.rest_diff!))[0];
   }, [weekMatchups]);
 
   const handleExportCsv = () => {
@@ -285,7 +286,7 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ dataset }) => {
                   Rest Differential
                 </span>
                 <span className="text-sm font-bold text-white block truncate">
-                  {biggestRestMismatch && biggestRestMismatch.rest_diff !== 0
+                  {biggestRestMismatch && biggestRestMismatch.rest_diff !== null && biggestRestMismatch.rest_diff !== 0
                     ? biggestRestMismatch.rest_diff > 0
                       ? `${biggestRestMismatch.home_team} +${biggestRestMismatch.rest_diff}d Rest`
                       : `${biggestRestMismatch.away_team} +${Math.abs(biggestRestMismatch.rest_diff)}d Rest`
@@ -468,7 +469,7 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ dataset }) => {
                       }`}
                     >
                       <td className="py-2.5 px-3 font-mono text-slate-300 whitespace-nowrap">
-                        <span className="text-slate-400">{m.weekday.slice(0, 3)}</span> {m.gameday}
+                        {m.weekday && <span className="text-slate-400">{m.weekday.slice(0, 3)} </span>}{m.gameday}
                       </td>
                       <td className="py-2.5 px-3">
                         <div className="flex items-center gap-2">
@@ -537,7 +538,9 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ dataset }) => {
                         )}
                       </td>
                       <td className="py-2.5 px-3 text-center font-mono text-xs">
-                        {m.rest_diff !== 0 ? (
+                        {m.rest_diff === null ? (
+                          <span className="text-slate-500 italic" title={m.rest_travel_unavailable_reason ?? undefined}>not available</span>
+                        ) : m.rest_diff !== 0 ? (
                           <span className={m.rest_diff > 0 ? 'text-emerald-400' : 'text-amber-400'}>
                             {m.rest_diff > 0 ? `${m.home_team} +${m.rest_diff}d` : `${m.away_team} +${Math.abs(m.rest_diff)}d`}
                           </span>
