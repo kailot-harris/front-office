@@ -161,6 +161,9 @@ generate_gif_trade_deadline_splits <- function(season = 2026,
       top_slider$team_abbr, top_slider$delta_pct
     )
 
+    deadline_label <- sub(" 0", " ", format(as.Date(deadline_date), "%b %d"))
+    deadline_long <- sub(" 0", " ", format(as.Date(deadline_date), "%B %d"))
+
     p <- ggplot(split_data, aes(y = team_order)) +
       geom_segment(
         aes(x = pre_pct, xend = post_pct, y = team_order, yend = team_order, color = surge_type),
@@ -173,9 +176,10 @@ generate_gif_trade_deadline_splits <- function(season = 2026,
         width = 0.04
       ) +
       geom_vline(xintercept = 0.500, linetype = "dashed", color = "#484F58", linewidth = 0.5) +
+
       scale_color_manual(
         values = c("Accelerating (+)" = "#2EA043", "Decelerating (-)" = "#F85149"),
-        name = "August 1 Inflection"
+        name = sprintf("%s Inflection", deadline_long)
       ) +
       scale_x_continuous(
         labels = scales::number_format(accuracy = 0.001),
@@ -189,11 +193,11 @@ generate_gif_trade_deadline_splits <- function(season = 2026,
         legend.justification = "right"
       ) +
       labs(
-        title = sprintf("%d MLB Trade Deadline Inflection: Pre vs Post Aug 1 Splits", season),
+        title = sprintf("%d MLB Trade Deadline Inflection: Pre vs Post %s Splits", season, deadline_label),
         subtitle = subtitle_txt,
-        x = "Win Percentage (Dumbbell: Grey Dot = Pre-Aug 1, Colored Dot/Logo = Post-Aug 1)",
+        x = sprintf("Win Percentage (Dumbbell: Grey Dot = Pre-%s, Colored Dot/Logo = Post-%s)", deadline_label, deadline_label),
         y = "MLB Franchises (Ordered by Win % Delta)",
-        caption = "Front-Office Macro Analytics | Trade Deadline: Aug 1 | mlbplotR"
+        caption = sprintf("Front-Office Macro Analytics | Trade Deadline: %s | mlbplotR", deadline_label)
       )
 
     frame_path <- file.path(tmp_dir, sprintf("frame_%04d.png", i))

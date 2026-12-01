@@ -91,10 +91,10 @@ generate_gif_bullpen_fatigue_race <- function(season = 2026,
     ) %>%
     filter(!is.na(team_abbr))
 
-  # If season dates exist, filter to season
-  d_2026 <- bf %>% filter(date >= as.Date(sprintf("%d-01-01", season)))
-  if (nrow(d_2026) > 0) {
-    bf <- d_2026
+  # Filter to target season (stop if none rather than plotting another season)
+  bf <- bf %>% filter(date >= as.Date(sprintf("%d-01-01", season)))
+  if (nrow(bf) == 0) {
+    stop(sprintf("[SKIP-NO-DATA] no bullpen fatigue rows for season %d; nothing rendered.", season), call. = FALSE)
   }
 
   # Aggregate mean bullpen fatigue and count of fatigued/exhausted relievers per team per date
@@ -118,7 +118,6 @@ generate_gif_bullpen_fatigue_race <- function(season = 2026,
     tidyr::fill(bullpen_fatigue, high_stress_relievers, .direction = "down") %>%
     ungroup() %>%
     mutate(
-      bullpen_fatigue = coalesce(bullpen_fatigue, 20.0),
       high_stress_relievers = coalesce(high_stress_relievers, 0L),
       team_name = team_name_map[team_abbr],
       division  = factor(team_div_map[team_abbr],

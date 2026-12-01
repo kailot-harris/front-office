@@ -98,6 +98,11 @@ generate_gif_bracket_progression <- function(season = 2026,
   )
 
   won_label <- function(s) sprintf("Won %d-%d", s$winner_wins, s$loser_wins)
+  win_pct_of <- function(tm) {
+    r <- rec[rec$team == tm, , drop = FALSE]
+    if (nrow(r) != 1 || (r$wins + r$losses) == 0) return(NA_real_)
+    r$wins / (r$wins + r$losses)
+  }
 
   fill_league <- function(lg) {
     s   <- series[series$league == lg, , drop = FALSE]
@@ -108,10 +113,11 @@ generate_gif_bracket_progression <- function(season = 2026,
       stop(sprintf("[SKIP-NO-DATA] the %s bracket is not complete in the results on record; nothing rendered.", lg),
            call. = FALSE)
     }
-    ds <- ds[order(ds$series), , drop = FALSE]
-    out <- list()
-    for (i in 1:2) {
-      half <- c("a", "b")[i]
+
+    # Identify each DS's feeder WC series and bye team, then order halves so the
+    # #1 seed (higher regular-season win%, tiebreak LCS first_home) is top ("a")
+    # and the #2 seed is bottom ("b").
+    ds_info <- lapply(seq_len(nrow(ds)), function(i) {
       d <- ds[i, , drop = FALSE]
       d_teams <- c(d$winner, d$loser)
       feeder <- wc[wc$winner %in% d_teams, , drop = FALSE]
@@ -120,19 +126,48 @@ generate_gif_bracket_progression <- function(season = 2026,
              call. = FALSE)
       }
       bye_team <- setdiff(d_teams, feeder$winner)
-      wc_away  <- setdiff(c(feeder$winner, feeder$loser), feeder$first_home)
+      list(d = d, feeder = feeder, bye_team = bye_team,
+           wp = win_pct_of(bye_team), is_lcs_home = identical(bye_team, lcs$first_home))
+    })
+    ord <- order(
+      -vapply(ds_info, function(x) x$wp, numeric(1)),
+      -vapply(ds_info, function(x) as.integer(x$is_lcs_home), integer(1))
+    )
+    ds_info <- ds_info[ord]
+
+    seed_map <- setNames(integer(0), character(0))
+    out <- list()
+    for (i in 1:2) {
+      half <- c("a", "b")[i]
+      info <- ds_info[[i]]
+      d <- info$d
+      feeder <- info$feeder
+      bye_team <- info$bye_team
+      wc_away <- setdiff(c(feeder$winner, feeder$loser), feeder$first_home)
+
+      bye_seed <- i
+      wc_home_seed <- if (i == 1L) 4L else 3L
+      wc_away_seed <- if (i == 1L) 5L else 6L
+      seed_map[bye_team] <- bye_seed
+      seed_map[feeder$first_home] <- wc_home_seed
+      seed_map[wc_away] <- wc_away_seed
+
       out[[length(out) + 1]] <- data.frame(
         league = lg,
         pos = c(paste0("wc_", half, "_home"), paste0("wc_", half, "_away"),
                 paste0("ds_", half, "_bye"), paste0("ds_", half, "_wc"), paste0("lcs_", half)),
         team_abbr = c(feeder$first_home, wc_away, bye_team, feeder$winner, d$winner),
+        seed = unname(seed_map[c(feeder$first_home, wc_away, bye_team, feeder$winner, d$winner)]),
         note = c(rec_label[[feeder$first_home]], rec_label[[wc_away]],
                  paste("Bye", rec_label[[bye_team]]), won_label(feeder), won_label(d)),
         stringsAsFactors = FALSE
       )
     }
-    out[[length(out) + 1]] <- data.frame(league = lg, pos = "ws", team_abbr = lcs$winner,
-                                         note = won_label(lcs), stringsAsFactors = FALSE)
+    out[[length(out) + 1]] <- data.frame(
+      league = lg, pos = "ws", team_abbr = lcs$winner,
+      seed = unname(seed_map[lcs$winner]), note = won_label(lcs),
+      stringsAsFactors = FALSE
+    )
     do.call(rbind, out)
   }
 
@@ -172,15 +207,20 @@ generate_gif_bracket_progression <- function(season = 2026,
     6.5, 4.5, 5.5, 5.0, 4
   )
 
-  # One frame per round. The subtitle lists that round's real series results.
+  # One frame per round. Titles and subtitles are derived from the series data.
+  need_wins_by_round <- c(2L, 3L, 4L, 4L)
+  round_title <- function(r) {
+    s <- series[series$round == r, , drop = FALSE]
+    labels <- unique(sub("^(AL|NL)\\s+", "", sub("\\s+'[A-Z]+'$", "", s$series)))
+    labels <- gsub("^DS$", "Division Series", gsub("^CS$", "League Championship Series", labels))
+    sprintf("%s (best of %d)", paste(labels, collapse = " / "), 2L * need_wins_by_round[r] - 1L)
+  }
   round_results <- function(r) {
     s <- series[series$round == r, , drop = FALSE]
     paste(sprintf("%s beat %s %d-%d", s$winner, s$loser, s$winner_wins, s$loser_wins), collapse = "  |  ")
   }
-  round_titles <- c("Wild Card Series (best of 3)", "Division Series (best of 5)",
-                    "League Championship Series (best of 7)", "World Series (best of 7)")
-  stages <- lapply(1:4, function(r) {
-    list(round = r, title = round_titles[r], subtitle = round_results(r), highlight_round = r)
+  stages <- lapply(sort(unique(series$round)), function(r) {
+    list(round = r, title = round_title(r), subtitle = round_results(r), highlight_round = r)
   })
 
   tmp_dir <- file.path(tempdir(), "mlb_bracket_frames")
@@ -250,7 +290,7 @@ generate_gif_bracket_progression <- function(season = 2026,
       # Team seed and label text
       geom_text(
         data = active_slots %>% filter(visible),
-        aes(x = x + 0.06, y = y + 0.12, label = team_abbr),
+        aes(x = x + 0.06, y = y + 0.12, label = sprintf("#%d %s", seed, team_abbr)),
         color = "#F8FAFC",
         fontface = "bold",
         size = 3.6,
