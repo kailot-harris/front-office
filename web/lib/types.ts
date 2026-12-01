@@ -22,16 +22,18 @@ export interface TeamStanding {
   points_for: number;
   points_against: number;
   point_diff: number;
-  projected_wins: number;
+  projected_wins: number | null;
   wins_p10: number;
   wins_p25: number;
   wins_p75: number;
   wins_p90: number;
-  playoff_prob: number;
+  playoff_prob: number | null;
   division_title_prob: number;
   first_round_bye_prob: number;
   conf_champ_prob: number;
   super_bowl_prob: number;
+  projected_wins_unavailable_reason?: string | null;
+  playoff_prob_unavailable_reason?: string | null;
 }
 
 export interface NflActualTeamRecord {
@@ -54,8 +56,8 @@ export interface MatchupGame {
   season: number;
   week: number;
   gameday: string;
-  weekday: string;
-  gametime: string;
+  weekday: string | null;
+  gametime: string | null;
   home_team: string;
   home_team_name: string;
   away_team: string;
@@ -66,11 +68,13 @@ export interface MatchupGame {
   projected_margin: number | null;
   home_win_prob: number | null;
   away_win_prob: number | null;
-  home_rest_days: number;
-  away_rest_days: number;
-  rest_diff: number;
-  home_travel_miles: number;
-  away_travel_miles: number;
+  home_rest_days: number | null;
+  away_rest_days: number | null;
+  rest_diff: number | null;
+  home_travel_miles: number | null;
+  away_travel_miles: number | null;
+  kickoff_unavailable_reason?: string | null;
+  rest_travel_unavailable_reason?: string | null;
   is_completed?: boolean;
   has_box_score?: boolean;
   has_game_detail?: boolean;
@@ -100,15 +104,16 @@ export interface TeamEpaProfile {
   net_epa_per_play: number;
   off_success_rate: number;
   def_success_rate: number;
-  off_cpoe: number;
-  off_early_down_epa: number;
-  off_money_down_epa: number;
-  def_early_down_epa: number;
-  def_money_down_epa: number;
-  off_redzone_success: number;
-  def_redzone_success: number;
-  off_explosive_rate: number;
-  def_explosive_rate: number;
+  off_cpoe: number | null;
+  off_early_down_epa: number | null;
+  off_money_down_epa: number | null;
+  def_early_down_epa: number | null;
+  def_money_down_epa: number | null;
+  off_redzone_success: number | null;
+  def_redzone_success: number | null;
+  off_explosive_rate: number | null;
+  def_explosive_rate: number | null;
+  unavailable_reasons?: Record<string, string> | null;
 }
 
 export interface PlayoffSeed {
@@ -147,16 +152,18 @@ export interface QbProfile {
   generated_at: string;
   player_name: string;
   team: string;
-  jersey_number: number;
+  jersey_number: number | null;
   years_exp: number;
   college: string;
   depth_position: string;
   headshot_url: string;
   off_epa_roll: number;
-  off_cpoe_roll: number;
+  off_cpoe_roll: number | null;
   status: string;
   is_starter?: boolean;
   attempts_2026?: number;
+  jersey_unavailable_reason?: string | null;
+  cpoe_unavailable_reason?: string | null;
 }
 
 export interface CalibrationBin {
@@ -171,6 +178,7 @@ export interface ModelTrackRecord {
   accuracy: number | null;
   brier: number | null;
   logloss: number | null;
+  unavailable_reason?: string | null;
 }
 
 export interface DiagnosticsDataset {

@@ -18,9 +18,9 @@ export const WinDistributionBoxWhisker: React.FC<WinDistributionBoxWhiskerProps>
   // Filter contenders
   const contenders = useMemo(() => {
     return teams
-      .filter((t) => t.playoff_prob >= filterThreshold)
+      .filter((t) => (t.playoff_prob ?? 0) >= filterThreshold)
       .filter((t) => (selectedConf === 'All' ? true : t.conference === selectedConf))
-      .sort((a, b) => b.projected_wins - a.projected_wins);
+      .sort((a, b) => (b.projected_wins ?? -1) - (a.projected_wins ?? -1));
   }, [teams, selectedConf, filterThreshold]);
 
   // Scale constants: 0 to 17 wins (full regular-season range)
@@ -169,7 +169,7 @@ export const WinDistributionBoxWhisker: React.FC<WinDistributionBoxWhiskerProps>
               const rightBoxPct = toPct(p75);
               const boxWidthPct = Math.max(1, rightBoxPct - leftBoxPct);
 
-              const meanPct = toPct(mean);
+              const meanPct = mean !== null ? toPct(mean) : null;
 
               return (
                 <div
@@ -189,7 +189,9 @@ export const WinDistributionBoxWhisker: React.FC<WinDistributionBoxWhiskerProps>
                       <div className="flex items-center gap-1.5 text-[11px] sm:text-[10px] text-slate-400 font-mono">
                         <span>{team.division}</span>
                         <span>•</span>
-                        <span className="text-emerald-400 font-semibold">{mean.toFixed(1)} W</span>
+                        <span className="text-emerald-400 font-semibold">
+                          {mean !== null ? `${mean.toFixed(1)} W` : 'not available'}
+                        </span>
                       </div>
                     </div>
                   </div>
@@ -230,25 +232,27 @@ export const WinDistributionBoxWhisker: React.FC<WinDistributionBoxWhiskerProps>
                     />
 
                     {/* Diamond Marker (Mean Projected Wins) */}
-                    <div
-                      className="absolute w-3 h-3 bg-white border-2 border-emerald-500 rotate-45 shadow-md shadow-emerald-500/30 z-30 transform -translate-x-1/2"
-                      style={{ left: `${meanPct}%` }}
-                      title={`Projected Wins: ${mean.toFixed(1)} (p10: ${p10.toFixed(1)}, p25: ${p25.toFixed(1)}, p75: ${p75.toFixed(1)}, p90: ${p90.toFixed(1)})`}
-                    />
+                    {mean !== null && meanPct !== null && (
+                      <div
+                        className="absolute w-3 h-3 bg-white border-2 border-emerald-500 rotate-45 shadow-md shadow-emerald-500/30 z-30 transform -translate-x-1/2"
+                        style={{ left: `${meanPct}%` }}
+                        title={`Projected Wins: ${mean.toFixed(1)} (p10: ${p10.toFixed(1)}, p25: ${p25.toFixed(1)}, p75: ${p75.toFixed(1)}, p90: ${p90.toFixed(1)})`}
+                      />
+                    )}
 
                     {/* Badges Floating on the Right */}
                     <div className="absolute right-0 flex items-center gap-1.5 z-30">
                       <span
                         className={`text-[11px] sm:text-[10px] font-mono px-1.5 py-0.5 rounded font-bold ${
-                          team.playoff_prob >= 0.70
+                          (team.playoff_prob ?? 0) >= 0.70
                             ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                            : team.playoff_prob >= 0.40
+                            : (team.playoff_prob ?? 0) >= 0.40
                             ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/30'
                             : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
                         }`}
-                        title="Probability of making the playoffs"
+                        title={team.playoff_prob !== null ? 'Probability of making the playoffs' : (team.playoff_prob_unavailable_reason ?? 'Not available')}
                       >
-                        {(team.playoff_prob * 100).toFixed(0)}% PO
+                        {team.playoff_prob !== null ? `${(team.playoff_prob * 100).toFixed(0)}% PO` : 'not available'}
                       </span>
                       {team.super_bowl_prob >= 0.05 && (
                         <span

@@ -72,7 +72,7 @@ export default function PlayersClient({ initialQbs }: PlayersClientProps) {
   const topCpoe = useMemo(() => {
     return [...initialQbs]
       .filter((q) => (q.is_starter || (q.attempts_2026 ?? 0) >= 35) && typeof q.off_cpoe_roll === 'number' && !isNaN(q.off_cpoe_roll))
-      .sort((a, b) => b.off_cpoe_roll - a.off_cpoe_roll)
+      .sort((a, b) => (b.off_cpoe_roll ?? -Infinity) - (a.off_cpoe_roll ?? -Infinity))
       .slice(0, 3);
   }, [initialQbs]);
 
@@ -168,8 +168,7 @@ export default function PlayersClient({ initialQbs }: PlayersClientProps) {
                     +{qb.off_epa_roll.toFixed(3)}
                   </span>
                   <div className="text-[11px] sm:text-[10px] font-mono text-slate-400">
-                    CPOE: {qb.off_cpoe_roll > 0 ? '+' : ''}
-                    {qb.off_cpoe_roll.toFixed(1)}%
+                    CPOE: {qb.off_cpoe_roll !== null ? `${qb.off_cpoe_roll > 0 ? '+' : ''}${qb.off_cpoe_roll.toFixed(1)}%` : 'not available'}
                   </div>
                 </div>
               </div>
@@ -210,7 +209,7 @@ export default function PlayersClient({ initialQbs }: PlayersClientProps) {
                 </div>
                 <div className="text-right">
                   <span className="text-xs font-mono font-bold text-cyan-400">
-                    +{qb.off_cpoe_roll.toFixed(1)}%
+                    {qb.off_cpoe_roll !== null ? `${qb.off_cpoe_roll > 0 ? '+' : ''}${qb.off_cpoe_roll.toFixed(1)}%` : 'not available'}
                   </span>
                   <div className="text-[11px] sm:text-[10px] font-mono text-slate-400">
                     EPA: {qb.off_epa_roll > 0 ? '+' : ''}
@@ -512,9 +511,10 @@ export default function PlayersClient({ initialQbs }: PlayersClientProps) {
             </div>
             <div className="bg-surface/60 p-3 rounded-lg border border-slate-800">
               <span className="text-[11px] sm:text-[10px] font-mono uppercase text-slate-500 block">Completion % Over Expected</span>
-              <span className="text-base font-mono font-bold text-cyan-400">
-                {(selectedQb.off_cpoe_roll ?? 0) > 0 ? '+' : ''}
-                {(selectedQb.off_cpoe_roll ?? 0).toFixed(1)}%
+              <span className="text-base font-mono font-bold text-cyan-400" title={selectedQb.cpoe_unavailable_reason ?? undefined}>
+                {selectedQb.off_cpoe_roll !== null
+                  ? `${selectedQb.off_cpoe_roll > 0 ? '+' : ''}${selectedQb.off_cpoe_roll.toFixed(1)}%`
+                  : 'not available'}
               </span>
             </div>
             <div className="bg-surface/60 p-3 rounded-lg border border-slate-800">

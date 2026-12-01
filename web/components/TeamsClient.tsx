@@ -122,7 +122,7 @@ export const TeamsClient: React.FC<TeamsClientProps> = ({ teams, generatedAt }) 
   const topOffense = useMemo(() => [...teams].sort((a, b) => b.off_epa_per_play - a.off_epa_per_play)[0], [teams]);
   const topDefense = useMemo(() => [...teams].sort((a, b) => a.def_epa_per_play - b.def_epa_per_play)[0], [teams]);
   const topSuccessRate = useMemo(() => [...teams].sort((a, b) => b.off_success_rate - a.off_success_rate)[0], [teams]);
-  const topExplosive = useMemo(() => [...teams].sort((a, b) => b.off_explosive_rate - a.off_explosive_rate)[0], [teams]);
+  const topExplosive = useMemo(() => [...teams].sort((a, b) => (b.off_explosive_rate ?? -1) - (a.off_explosive_rate ?? -1))[0], [teams]);
 
   const handleExportCsv = () => {
     exportToCsv(
@@ -209,7 +209,9 @@ export const TeamsClient: React.FC<TeamsClientProps> = ({ teams, generatedAt }) 
                 {topSuccessRate?.off_success_rate.toFixed(1)}%
               </span>
             </div>
-            <div className="text-xs text-slate-400 font-mono">CPOE: {topSuccessRate?.off_cpoe.toFixed(1)}</div>
+            <div className="text-xs text-slate-400 font-mono">
+              CPOE: {topSuccessRate?.off_cpoe != null ? topSuccessRate.off_cpoe.toFixed(1) : 'not available'}
+            </div>
           </div>
         </div>
 
@@ -228,10 +230,12 @@ export const TeamsClient: React.FC<TeamsClientProps> = ({ teams, generatedAt }) 
             <div className="text-base font-bold text-white flex items-baseline gap-2 truncate">
               <span className="truncate">{topExplosive?.team_name}</span>
               <span className="text-xs font-semibold text-amber-400 flex-shrink-0 font-mono">
-                {topExplosive?.off_explosive_rate.toFixed(1)}%
+                {topExplosive?.off_explosive_rate != null ? `${topExplosive.off_explosive_rate.toFixed(1)}%` : 'not available'}
               </span>
             </div>
-            <div className="text-xs text-slate-400 font-mono">Redzone: {topExplosive?.off_redzone_success.toFixed(1)}%</div>
+            <div className="text-xs text-slate-400 font-mono">
+              Redzone: {topExplosive?.off_redzone_success != null ? `${topExplosive.off_redzone_success.toFixed(1)}%` : 'not available'}
+            </div>
           </div>
         </div>
       </div>
@@ -504,20 +508,28 @@ export const TeamsClient: React.FC<TeamsClientProps> = ({ teams, generatedAt }) 
                       {t.off_success_rate.toFixed(1)}%
                     </td>
                     <td className="hidden sm:table-cell py-2.5 px-3 text-right font-mono font-bold">
-                      <span className={t.off_cpoe > 0 ? 'text-emerald-400' : t.off_cpoe < 0 ? 'text-amber-400' : 'text-slate-400'}>
-                        {t.off_cpoe > 0 ? `+${t.off_cpoe.toFixed(1)}` : t.off_cpoe.toFixed(1)}
-                      </span>
+                      {t.off_cpoe !== null ? (
+                        <span className={t.off_cpoe > 0 ? 'text-emerald-400' : t.off_cpoe < 0 ? 'text-amber-400' : 'text-slate-400'}>
+                          {t.off_cpoe > 0 ? `+${t.off_cpoe.toFixed(1)}` : t.off_cpoe.toFixed(1)}
+                        </span>
+                      ) : (
+                        <span className="text-slate-500 italic" title={t.unavailable_reasons?.off_cpoe}>not available</span>
+                      )}
                     </td>
                     <td className="hidden sm:table-cell py-2.5 px-3 text-right font-mono">
-                      <span className={t.off_money_down_epa > 0 ? 'text-emerald-400' : 'text-red-400'}>
-                        {t.off_money_down_epa > 0 ? `+${t.off_money_down_epa.toFixed(3)}` : t.off_money_down_epa.toFixed(3)}
-                      </span>
+                      {t.off_money_down_epa !== null ? (
+                        <span className={t.off_money_down_epa > 0 ? 'text-emerald-400' : 'text-red-400'}>
+                          {t.off_money_down_epa > 0 ? `+${t.off_money_down_epa.toFixed(3)}` : t.off_money_down_epa.toFixed(3)}
+                        </span>
+                      ) : (
+                        <span className="text-slate-500 italic" title={t.unavailable_reasons?.off_money_down_epa}>not available</span>
+                      )}
                     </td>
-                    <td className="hidden sm:table-cell py-2.5 px-3 text-right font-mono text-slate-300">
-                      {t.off_redzone_success.toFixed(1)}%
+                    <td className="hidden sm:table-cell py-2.5 px-3 text-right font-mono text-slate-300" title={t.unavailable_reasons?.off_redzone_success}>
+                      {t.off_redzone_success !== null ? `${t.off_redzone_success.toFixed(1)}%` : 'not available'}
                     </td>
-                    <td className="hidden sm:table-cell py-2.5 px-3 text-right font-mono text-amber-400 font-semibold">
-                      {t.off_explosive_rate.toFixed(1)}%
+                    <td className="hidden sm:table-cell py-2.5 px-3 text-right font-mono text-amber-400 font-semibold" title={t.unavailable_reasons?.off_explosive_rate}>
+                      {t.off_explosive_rate !== null ? `${t.off_explosive_rate.toFixed(1)}%` : 'not available'}
                     </td>
                   </tr>
                 ))}
@@ -591,12 +603,15 @@ export const TeamsClient: React.FC<TeamsClientProps> = ({ teams, generatedAt }) 
                   <span className="text-[11px] sm:text-[10px] text-slate-500 uppercase block">Passing CPOE</span>
                   <span
                     className={`text-lg font-black ${
-                      selectedTeam.off_cpoe > 0 ? 'text-emerald-400' : 'text-amber-400'
+                      (selectedTeam.off_cpoe ?? 0) > 0 ? 'text-emerald-400' : 'text-amber-400'
                     }`}
+                    title={selectedTeam.unavailable_reasons?.off_cpoe}
                   >
-                    {selectedTeam.off_cpoe > 0
-                      ? `+${selectedTeam.off_cpoe.toFixed(1)}`
-                      : selectedTeam.off_cpoe.toFixed(1)}
+                    {selectedTeam.off_cpoe !== null
+                      ? selectedTeam.off_cpoe > 0
+                        ? `+${selectedTeam.off_cpoe.toFixed(1)}`
+                        : selectedTeam.off_cpoe.toFixed(1)
+                      : 'not available'}
                   </span>
                 </div>
               </div>
@@ -613,23 +628,27 @@ export const TeamsClient: React.FC<TeamsClientProps> = ({ teams, generatedAt }) 
                     </span>
                     <div className="flex justify-between">
                       <span className="text-slate-400">Early Down EPA (1st/2nd):</span>
-                      <strong className={selectedTeam.off_early_down_epa > 0 ? 'text-emerald-400' : 'text-red-400'}>
-                        {selectedTeam.off_early_down_epa > 0 ? `+${selectedTeam.off_early_down_epa.toFixed(3)}` : selectedTeam.off_early_down_epa.toFixed(3)}
+                      <strong className={(selectedTeam.off_early_down_epa ?? 0) > 0 ? 'text-emerald-400' : 'text-red-400'} title={selectedTeam.unavailable_reasons?.off_early_down_epa}>
+                        {selectedTeam.off_early_down_epa !== null ? (selectedTeam.off_early_down_epa > 0 ? `+${selectedTeam.off_early_down_epa.toFixed(3)}` : selectedTeam.off_early_down_epa.toFixed(3)) : 'not available'}
                       </strong>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-400">Money Down EPA (3rd/4th):</span>
-                      <strong className={selectedTeam.off_money_down_epa > 0 ? 'text-emerald-400' : 'text-red-400'}>
-                        {selectedTeam.off_money_down_epa > 0 ? `+${selectedTeam.off_money_down_epa.toFixed(3)}` : selectedTeam.off_money_down_epa.toFixed(3)}
+                      <strong className={(selectedTeam.off_money_down_epa ?? 0) > 0 ? 'text-emerald-400' : 'text-red-400'} title={selectedTeam.unavailable_reasons?.off_money_down_epa}>
+                        {selectedTeam.off_money_down_epa !== null ? (selectedTeam.off_money_down_epa > 0 ? `+${selectedTeam.off_money_down_epa.toFixed(3)}` : selectedTeam.off_money_down_epa.toFixed(3)) : 'not available'}
                       </strong>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-400">Red Zone Success Rate:</span>
-                      <strong className="text-white">{selectedTeam.off_redzone_success.toFixed(1)}%</strong>
+                      <strong className="text-white" title={selectedTeam.unavailable_reasons?.off_redzone_success}>
+                        {selectedTeam.off_redzone_success !== null ? `${selectedTeam.off_redzone_success.toFixed(1)}%` : 'not available'}
+                      </strong>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-400">Explosive Play Rate:</span>
-                      <strong className="text-amber-400">{selectedTeam.off_explosive_rate.toFixed(1)}%</strong>
+                      <strong className="text-amber-400" title={selectedTeam.unavailable_reasons?.off_explosive_rate}>
+                        {selectedTeam.off_explosive_rate !== null ? `${selectedTeam.off_explosive_rate.toFixed(1)}%` : 'not available'}
+                      </strong>
                     </div>
                   </div>
 
@@ -639,23 +658,27 @@ export const TeamsClient: React.FC<TeamsClientProps> = ({ teams, generatedAt }) 
                     </span>
                     <div className="flex justify-between">
                       <span className="text-slate-400">Early Down Allowed:</span>
-                      <strong className={selectedTeam.def_early_down_epa < 0 ? 'text-emerald-400' : 'text-red-400'}>
-                        {selectedTeam.def_early_down_epa > 0 ? `+${selectedTeam.def_early_down_epa.toFixed(3)}` : selectedTeam.def_early_down_epa.toFixed(3)}
+                      <strong className={(selectedTeam.def_early_down_epa ?? 0) < 0 ? 'text-emerald-400' : 'text-red-400'} title={selectedTeam.unavailable_reasons?.def_early_down_epa}>
+                        {selectedTeam.def_early_down_epa !== null ? (selectedTeam.def_early_down_epa > 0 ? `+${selectedTeam.def_early_down_epa.toFixed(3)}` : selectedTeam.def_early_down_epa.toFixed(3)) : 'not available'}
                       </strong>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-400">Money Down Allowed:</span>
-                      <strong className={selectedTeam.def_money_down_epa < 0 ? 'text-emerald-400' : 'text-red-400'}>
-                        {selectedTeam.def_money_down_epa > 0 ? `+${selectedTeam.def_money_down_epa.toFixed(3)}` : selectedTeam.def_money_down_epa.toFixed(3)}
+                      <strong className={(selectedTeam.def_money_down_epa ?? 0) < 0 ? 'text-emerald-400' : 'text-red-400'} title={selectedTeam.unavailable_reasons?.def_money_down_epa}>
+                        {selectedTeam.def_money_down_epa !== null ? (selectedTeam.def_money_down_epa > 0 ? `+${selectedTeam.def_money_down_epa.toFixed(3)}` : selectedTeam.def_money_down_epa.toFixed(3)) : 'not available'}
                       </strong>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-400">Red Zone Stop Rate:</span>
-                      <strong className="text-white">{(100 - selectedTeam.def_redzone_success).toFixed(1)}%</strong>
+                      <strong className="text-white" title={selectedTeam.unavailable_reasons?.def_redzone_success}>
+                        {selectedTeam.def_redzone_success !== null ? `${(100 - selectedTeam.def_redzone_success).toFixed(1)}%` : 'not available'}
+                      </strong>
                     </div>
                     <div className="flex justify-between">
                       <span className="text-slate-400">Explosive Allowed:</span>
-                      <strong className="text-slate-300">{selectedTeam.def_explosive_rate.toFixed(1)}%</strong>
+                      <strong className="text-slate-300" title={selectedTeam.unavailable_reasons?.def_explosive_rate}>
+                        {selectedTeam.def_explosive_rate !== null ? `${selectedTeam.def_explosive_rate.toFixed(1)}%` : 'not available'}
+                      </strong>
                     </div>
                   </div>
                 </div>

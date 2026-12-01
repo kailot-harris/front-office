@@ -104,8 +104,12 @@ describe('standings — per-team arithmetic', () => {
       expect(t.wins_p10, `${t.team} p10 above p25`).toBeLessThanOrEqual(t.wins_p25);
       expect(t.wins_p25, `${t.team} p25 above p75`).toBeLessThanOrEqual(t.wins_p75);
       expect(t.wins_p75, `${t.team} p75 above p90`).toBeLessThanOrEqual(t.wins_p90);
-      expect(t.projected_wins, `${t.team} projected_wins below wins_p10`).toBeGreaterThanOrEqual(t.wins_p10);
-      expect(t.projected_wins, `${t.team} projected_wins above wins_p90`).toBeLessThanOrEqual(t.wins_p90);
+      if (t.projected_wins !== null) {
+        expect(t.projected_wins, `${t.team} projected_wins below wins_p10`).toBeGreaterThanOrEqual(t.wins_p10);
+        expect(t.projected_wins, `${t.team} projected_wins above wins_p90`).toBeLessThanOrEqual(t.wins_p90);
+      } else {
+        expect(t.projected_wins_unavailable_reason, `${t.team} null projected_wins without reason`).toBeTruthy();
+      }
       expect(t.wins_p90 - t.wins_p10, `${t.team} range wider than the games left`)
         .toBeLessThanOrEqual(LEAGUE.SEASON_GAMES - t.games_played);
     }
@@ -151,12 +155,16 @@ describe('standings — per-team arithmetic', () => {
 
   it('deeper playoff rounds are never more likely than shallower ones', () => {
     for (const t of teams) {
-      expect(t.division_title_prob, `${t.team}: wins division more often than it makes the field`)
-        .toBeLessThanOrEqual(t.playoff_prob + roundingSlack(1));
-      expect(t.first_round_bye_prob, `${t.team}: gets a bye more often than it makes the field`)
-        .toBeLessThanOrEqual(t.playoff_prob + roundingSlack(1));
-      expect(t.conf_champ_prob, `${t.team}: wins conference more often than it makes the field`)
-        .toBeLessThanOrEqual(t.playoff_prob + roundingSlack(1));
+      if (t.playoff_prob !== null) {
+        expect(t.division_title_prob, `${t.team}: wins division more often than it makes the field`)
+          .toBeLessThanOrEqual(t.playoff_prob + roundingSlack(1));
+        expect(t.first_round_bye_prob, `${t.team}: gets a bye more often than it makes the field`)
+          .toBeLessThanOrEqual(t.playoff_prob + roundingSlack(1));
+        expect(t.conf_champ_prob, `${t.team}: wins conference more often than it makes the field`)
+          .toBeLessThanOrEqual(t.playoff_prob + roundingSlack(1));
+      } else {
+        expect(t.playoff_prob_unavailable_reason, `${t.team} null playoff_prob without reason`).toBeTruthy();
+      }
       expect(t.super_bowl_prob, `${t.team}: wins SB more often than it wins its conference`)
         .toBeLessThanOrEqual(t.conf_champ_prob + roundingSlack(1, 4));
     }
@@ -169,7 +177,7 @@ describe('standings — mutually exclusive outcomes sum to one', () => {
   it('exactly 7 teams per conference make the playoffs', () => {
     for (const conf of LEAGUE.CONFERENCES) {
       const rows = teams.filter((t) => t.conference === conf);
-      expect(sumBy(rows, (t) => t.playoff_prob), `${conf} expected playoff teams`)
+      expect(sumBy(rows, (t) => t.playoff_prob ?? 0), `${conf} expected playoff teams`)
         .toBeCloseTo(LEAGUE.SEEDS_PER_CONFERENCE, 1);
     }
   });
@@ -342,17 +350,22 @@ describe('matchups — projection coherence', () => {
 
   it('rest_diff === home_rest_days - away_rest_days', () => {
     for (const m of d.matchups) {
-      expect(m.rest_diff, `${m.game_id}`).toBe(m.home_rest_days - m.away_rest_days);
+      if (m.home_rest_days !== null && m.away_rest_days !== null) {
+        expect(m.rest_diff, `${m.game_id}`).toBe(m.home_rest_days - m.away_rest_days);
+      } else {
+        expect(m.rest_diff, `${m.game_id}`).toBeNull();
+        expect(m.rest_travel_unavailable_reason, `${m.game_id} null rest without reason`).toBeTruthy();
+      }
     }
   });
 
-  it('travel miles measure distance since the previous game, so week 1 is all zeros', () => {
+  it('travel miles measure distance since the previous game, so week 1 has no prior-game travel (null or 0)', () => {
     // Confirmed semantics: a *home* team can carry travel miles (it flew back
-    // from a road game), and nobody has travelled before their opener. If this
-    // ever flips to "distance to this game", the fatigue inputs change meaning.
+    // from a road game), and nobody has a prior regular-season game before their
+    // opener, so week 1 travel_miles is null (with reason) or 0.
     const wk1 = d.matchups.filter((m) => m.week === Math.min(...d.available_weeks));
     const offenders = wk1
-      .filter((m) => m.home_travel_miles !== 0 || m.away_travel_miles !== 0)
+      .filter((m) => (m.home_travel_miles !== null && m.home_travel_miles !== 0) || (m.away_travel_miles !== null && m.away_travel_miles !== 0))
       .map((m) => `${m.game_id}: ${m.away_travel_miles}/${m.home_travel_miles}`);
     expect(offenders).toEqual([]);
   });

@@ -136,7 +136,7 @@ export const MatchupCard: React.FC<MatchupCardProps> = ({ matchup, onSelect }) =
         <div className="flex items-center gap-2">
           <Calendar className="w-3.5 h-3.5 text-slate-500" />
           <span className="font-semibold text-slate-300">
-            {matchup.weekday.slice(0, 3)}, {matchup.gameday}
+            {matchup.weekday ? `${matchup.weekday.slice(0, 3)}, ` : ''}{matchup.gameday}
           </span>
           <span className="text-slate-600">•</span>
           {matchup.is_completed ? (
@@ -355,7 +355,11 @@ export const MatchupCard: React.FC<MatchupCardProps> = ({ matchup, onSelect }) =
         <div className="flex items-center gap-1.5 text-slate-400">
           <Shield className="w-3.5 h-3.5 text-slate-500" />
           <span>Rest:</span>
-          {matchup.rest_diff !== 0 ? (
+          {matchup.rest_diff === null ? (
+            <span className="text-slate-500 italic" title={matchup.rest_travel_unavailable_reason ?? undefined}>
+              not available
+            </span>
+          ) : matchup.rest_diff !== 0 ? (
             <span
               className={`font-semibold ${
                 matchup.rest_diff > 0 ? 'text-emerald-400' : 'text-amber-400'
@@ -366,7 +370,9 @@ export const MatchupCard: React.FC<MatchupCardProps> = ({ matchup, onSelect }) =
                 : `${matchup.away_team} +${Math.abs(matchup.rest_diff)}d`}
             </span>
           ) : (
-            <span className="text-slate-500">Even (7d vs 7d)</span>
+            <span className="text-slate-500">
+              Even ({matchup.home_rest_days ?? '—'}d vs {matchup.away_rest_days ?? '—'}d)
+            </span>
           )}
         </div>
 
@@ -374,7 +380,11 @@ export const MatchupCard: React.FC<MatchupCardProps> = ({ matchup, onSelect }) =
         <div className="flex items-center gap-1.5 text-slate-400">
           <Plane className="w-3.5 h-3.5 text-slate-500" />
           <span>Travel:</span>
-          {matchup.away_travel_miles > 0 ? (
+          {matchup.away_travel_miles === null ? (
+            <span className="text-slate-500 italic" title={matchup.rest_travel_unavailable_reason ?? undefined}>
+              not available
+            </span>
+          ) : matchup.away_travel_miles > 0 ? (
             <span
               className={
                 matchup.away_travel_miles >= 1500
@@ -390,7 +400,8 @@ export const MatchupCard: React.FC<MatchupCardProps> = ({ matchup, onSelect }) =
         </div>
 
         {/* Short week warning */}
-        {(matchup.home_rest_days < 7 || matchup.away_rest_days < 7) && (
+        {((matchup.home_rest_days !== null && matchup.home_rest_days < 7) ||
+          (matchup.away_rest_days !== null && matchup.away_rest_days < 7)) && (
           <div className="flex items-center gap-1 text-[11px] sm:text-[10px] text-red-400 bg-red-500/10 border border-red-500/20 px-1.5 py-0.5 rounded">
             <AlertCircle className="w-3 h-3" />
             <span>Short Week</span>

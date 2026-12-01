@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "sport": "nfl",
-  "generated_at": "2026-12-01T00:34:24Z",
+  "generated_at": "2026-12-01T02:03:54Z",
   "schedule_through_date": "2026-11-29",
   "datasets": {
     "clutch_leverage_metrics.json": {
@@ -42,9 +42,9 @@
     },
     "matchups_current_week.json": {
       "builder": "export_web_datasets.R",
-      "generated_at": "2026-12-01T00:33:27Z",
+      "generated_at": "2026-12-01T02:02:22Z",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "8cef51e5aac9265bedbe7eb40ff013f9704ff133abcabb5ffe81563b5554e54a",
+      "content_sha256": "19bd52ae5d94adce6d5a0da0e8d8cc962ac2b8c40247337c6838aecbcaefd878",
       "through_date": "2026-11-29",
       "through_date_source": "payload:matchups[is_completed].gameday",
       "static": false,
@@ -54,9 +54,9 @@
     },
     "model_diagnostics.json": {
       "builder": "export_web_datasets.R",
-      "generated_at": "2026-12-01T00:33:27Z",
+      "generated_at": "2026-12-01T02:02:22Z",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "9a7b7bc3bfa053d9a31103973f2c6f197f2ac458b6f60bef6373b60004c58afb",
+      "content_sha256": "9212d96b7f8f6fbfa1509b11e93c790ec4880f2e4959fe6791b6395a0bbc7d66",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "coverage_note": "Accuracy history keyed by evaluation run time (last_evaluated), not by game date",
@@ -138,9 +138,9 @@
     },
     "player_qb_profiles.json": {
       "builder": "export_web_datasets.R",
-      "generated_at": "2026-12-01T00:33:27Z",
+      "generated_at": "2026-12-01T02:02:22Z",
       "stamp_source": "payload:[max].generated_at",
-      "content_sha256": "d9a50a610e7f8f5ff759ec3d786ab750fc4df7a0ed6d4044365ee8ec4ccdc2f6",
+      "content_sha256": "27d3b298f3533621d9e68eddf4b17c785058ad1a24b040a1f1ed6ba7fd29ea1d",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "coverage_note": "Rolling QB profiles; carries no game date",
@@ -150,9 +150,9 @@
     },
     "playoff_picture.json": {
       "builder": "export_web_datasets.R",
-      "generated_at": "2026-12-01T00:33:27Z",
+      "generated_at": "2026-12-01T02:02:22Z",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "900a6f83dc6ac95629175f14d3a9fffa2c924bfb630020b7e3064e3b57fc197b",
+      "content_sha256": "69c53268b362fbc7638292a010c58d2e0afb70b6b0fae09271549b4e25f9eb62",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "coverage_note": "Simulated seeding probabilities; carries no game date",
@@ -162,9 +162,9 @@
     },
     "salary_cap_profiles.json": {
       "builder": "export_web_datasets.R",
-      "generated_at": "2026-12-01T00:33:27Z",
+      "generated_at": "2026-12-01T02:02:22Z",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "872940dd6334bdaf2ea2baf47f9271e84f7450d3a687d7420a664a081feb4238",
+      "content_sha256": "ef08dae188c0e332669fdf8e74101f64e3b74ca19d1a182c5487661d5c78cde4",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "coverage_note": "Annual cap snapshot; carries no game date",
@@ -174,9 +174,9 @@
     },
     "standings_projections.json": {
       "builder": "export_web_datasets.R",
-      "generated_at": "2026-12-01T00:33:27Z",
+      "generated_at": "2026-12-01T02:02:22Z",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "4bcf01c3dcaa9f351e4d81ce28f2b15784313886def53b7da5bf636bbe20e267",
+      "content_sha256": "27355413cc4c96968090cd65595cf1af2866c99af7c389ede7d1b33e6a6116f9",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "coverage_note": "Team ratings and projections carry games_played counts, not game dates",
@@ -186,9 +186,9 @@
     },
     "team_epa_profiles.json": {
       "builder": "export_web_datasets.R",
-      "generated_at": "2026-12-01T00:33:27Z",
+      "generated_at": "2026-12-01T02:02:22Z",
       "stamp_source": "payload:[max].generated_at",
-      "content_sha256": "d10649d7d718e198ad387e2e4bb11bec6505b1443e7f928ed4c383c0166ead06",
+      "content_sha256": "b610ac0b0f63590732698a4fd9bd7f23acd004fd3cdd2fef08f0fbd0688dc241",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "coverage_note": "Rolling team EPA profiles; carries no game date",

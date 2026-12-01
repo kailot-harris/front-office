@@ -76,8 +76,8 @@ describe('TeamsClient renders', () => {
 
   it('signs CPOE explicitly for positive values', () => {
     const { container } = renderTeams();
-    const positive = teams.find((t) => t.off_cpoe > 0);
-    if (positive) expect(container.textContent).toContain(`+${positive.off_cpoe.toFixed(1)}`);
+    const positive = teams.find((t) => t.off_cpoe !== null && t.off_cpoe > 0);
+    if (positive && positive.off_cpoe !== null) expect(container.textContent).toContain(`+${positive.off_cpoe.toFixed(1)}`);
   });
 
   it('does not print a doubled sign like "+-"', () => {

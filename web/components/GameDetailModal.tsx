@@ -918,8 +918,8 @@ export const GameDetailModal: React.FC<GameDetailModalProps> = ({
             week: matchup.week,
             week_label: `Week ${matchup.week}`,
             gameday: matchup.gameday,
-            weekday: matchup.weekday,
-            gametime: matchup.gametime,
+            weekday: matchup.weekday ?? 'TBD',
+            gametime: matchup.gametime ?? 'TBD',
             is_completed: false,
             has_box_score: false,
             away_team: {
