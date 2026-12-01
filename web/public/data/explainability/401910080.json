@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
   "game_id": "401910080",
-  "generated_at": "2026-11-30T18:29:28Z",
+  "generated_at": "2026-12-01T05:13:41Z",
   "data": {
-    "projection_basis": "primary_ensemble",
+    "projection_basis": "logged_model_margin",
     "predicted_margin": -4.52,
     "predicted_home_win_prob": 0.3515,
     "sigma_game": 11.8567,
@@ -12,37 +12,37 @@
         "key": "bottom_up",
         "label": "Bottom-up BPM",
         "points": -3.35,
-        "detail": "35% BPM blend (MIL -5.22 vs NYK +4.36)"
+        "detail": "Logged pregame 35% BPM blend differential"
       },
       {
         "key": "rapm",
         "label": "Regularized APM",
         "points": -1.81,
-        "detail": "25% RAPM blend (MIL -4.74 vs NYK +2.49)"
+        "detail": "Logged pregame 25% RAPM blend differential"
       },
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": -1.7,
-        "detail": "20% Shot/Fatigue blend (MIL -3.44 vs NYK +5.07)"
+        "detail": "Logged pregame 20% Shot/Fatigue blend differential"
       },
       {
         "key": "embeddings",
         "label": "Player embeddings",
         "points": -1.93,
-        "detail": "20% Embeddings blend (MIL -5.28 vs NYK +4.39)"
+        "detail": "Logged pregame 20% Embeddings blend differential"
       },
       {
         "key": "home_court",
         "label": "Home court advantage",
         "points": 2.4,
-        "detail": "MIL home-court constant (+2.40 pts)"
+        "detail": "Logged pregame home-court constant"
       },
       {
         "key": "schedule",
         "label": "Schedule & travel",
         "points": 1.88,
-        "detail": "NYK fatigue 1.88 minus MIL fatigue 0.00"
+        "detail": "Logged pregame schedule & travel drag differential"
       },
       {
         "key": "rounding",
@@ -52,7 +52,12 @@
       }
     ],
     "schedule_context_available": true,
-    "logged_forecast": null,
+    "logged_forecast": {
+      "prediction_timestamp": "2026-12-01T05:12:46Z",
+      "log_source": "LOGGED_PREGAME",
+      "brier_component": null,
+      "log_loss_component": null
+    },
     "entering_baselines": null,
     "xgboost_shap": {
       "model_id": "xgboost_feature_fusion_v1",

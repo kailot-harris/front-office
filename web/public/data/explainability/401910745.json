@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "game_id": "401910745",
-  "generated_at": "2026-11-30T18:29:28Z",
+  "generated_at": "2026-12-01T05:13:41Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 0.12,
-    "predicted_home_win_prob": 0.504,
+    "predicted_margin": 0.11,
+    "predicted_home_win_prob": 0.5037,
     "sigma_game": 11.9202,
     "margin_waterfall": [
       {
@@ -24,13 +24,13 @@
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": -1.06,
-        "detail": "20% Shot/Fatigue blend (HOU +2.13 vs SAS +7.45)"
+        "detail": "20% Shot/Fatigue blend (HOU +2.12 vs SAS +7.44)"
       },
       {
         "key": "embeddings",
         "label": "Player embeddings",
         "points": -0.13,
-        "detail": "20% Embeddings blend (HOU +6.20 vs SAS +6.85)"
+        "detail": "20% Embeddings blend (HOU +6.19 vs SAS +6.85)"
       },
       {
         "key": "home_court",
@@ -43,6 +43,12 @@
         "label": "Schedule & travel",
         "points": 0.17,
         "detail": "SAS fatigue 0.17 minus HOU fatigue 0.00"
+      },
+      {
+        "key": "rounding",
+        "label": "Component rounding",
+        "points": -0.01,
+        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,

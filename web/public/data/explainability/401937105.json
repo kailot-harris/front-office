@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0",
   "game_id": "401937105",
-  "generated_at": "2026-11-30T18:29:28Z",
+  "generated_at": "2026-12-01T05:13:41Z",
   "data": {
-    "projection_basis": "primary_ensemble",
+    "projection_basis": "logged_model_margin",
     "predicted_margin": 5.7,
     "predicted_home_win_prob": 0.6842,
     "sigma_game": 11.8854,
@@ -12,41 +12,52 @@
         "key": "bottom_up",
         "label": "Bottom-up BPM",
         "points": 0.78,
-        "detail": "35% BPM blend (CHI -4.91 vs BKN -7.15)"
+        "detail": "Logged pregame 35% BPM blend differential"
       },
       {
         "key": "rapm",
         "label": "Regularized APM",
         "points": 0.7,
-        "detail": "25% RAPM blend (CHI -2.77 vs BKN -5.56)"
+        "detail": "Logged pregame 25% RAPM blend differential"
       },
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": 1.12,
-        "detail": "20% Shot/Fatigue blend (CHI -2.42 vs BKN -8.00)"
+        "detail": "Logged pregame 20% Shot/Fatigue blend differential"
       },
       {
         "key": "embeddings",
         "label": "Player embeddings",
-        "points": 0.42,
-        "detail": "20% Embeddings blend (CHI -4.87 vs BKN -6.99)"
+        "points": 0.43,
+        "detail": "Logged pregame 20% Embeddings blend differential"
       },
       {
         "key": "home_court",
         "label": "Home court advantage",
         "points": 2.4,
-        "detail": "CHI home-court constant (+2.40 pts)"
+        "detail": "Logged pregame home-court constant"
       },
       {
         "key": "schedule",
         "label": "Schedule & travel",
         "points": 0.28,
-        "detail": "BKN fatigue 0.28 minus CHI fatigue 0.00"
+        "detail": "Logged pregame schedule & travel drag differential"
+      },
+      {
+        "key": "rounding",
+        "label": "Component rounding",
+        "points": -0.01,
+        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,
-    "logged_forecast": null,
+    "logged_forecast": {
+      "prediction_timestamp": "2026-12-01T05:12:46Z",
+      "log_source": "LOGGED_PREGAME",
+      "brier_component": null,
+      "log_loss_component": null
+    },
     "entering_baselines": null,
     "xgboost_shap": {
       "model_id": "xgboost_feature_fusion_v1",

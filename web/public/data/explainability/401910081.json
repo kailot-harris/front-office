@@ -1,58 +1,57 @@
 {
   "schema_version": "1.0",
   "game_id": "401910081",
-  "generated_at": "2026-11-30T18:29:28Z",
+  "generated_at": "2026-12-01T05:13:41Z",
   "data": {
-    "projection_basis": "primary_ensemble",
-    "predicted_margin": -4.12,
-    "predicted_home_win_prob": 0.3675,
+    "projection_basis": "logged_model_margin",
+    "predicted_margin": -4.13,
+    "predicted_home_win_prob": 0.3672,
     "sigma_game": 12.1724,
     "margin_waterfall": [
       {
         "key": "bottom_up",
         "label": "Bottom-up BPM",
         "points": -3.01,
-        "detail": "35% BPM blend (NOP -8.95 vs LAL -0.35)"
+        "detail": "Logged pregame 35% BPM blend differential"
       },
       {
         "key": "rapm",
         "label": "Regularized APM",
         "points": -0.58,
-        "detail": "25% RAPM blend (NOP -3.53 vs LAL -1.21)"
+        "detail": "Logged pregame 25% RAPM blend differential"
       },
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": 0.06,
-        "detail": "20% Shot/Fatigue blend (NOP -3.68 vs LAL -3.99)"
+        "detail": "Logged pregame 20% Shot/Fatigue blend differential"
       },
       {
         "key": "embeddings",
         "label": "Player embeddings",
         "points": -1.68,
-        "detail": "20% Embeddings blend (NOP -8.86 vs LAL -0.47)"
+        "detail": "Logged pregame 20% Embeddings blend differential"
       },
       {
         "key": "home_court",
         "label": "Home court advantage",
         "points": 2.4,
-        "detail": "NOP home-court constant (+2.40 pts)"
+        "detail": "Logged pregame home-court constant"
       },
       {
         "key": "schedule",
         "label": "Schedule & travel",
         "points": -1.32,
-        "detail": "LAL fatigue 0.13 minus NOP fatigue 1.45"
-      },
-      {
-        "key": "rounding",
-        "label": "Component rounding",
-        "points": 0.01,
-        "detail": "2-decimal component rounding residual"
+        "detail": "Logged pregame schedule & travel drag differential"
       }
     ],
     "schedule_context_available": true,
-    "logged_forecast": null,
+    "logged_forecast": {
+      "prediction_timestamp": "2026-12-01T05:12:46Z",
+      "log_source": "LOGGED_PREGAME",
+      "brier_component": null,
+      "log_loss_component": null
+    },
     "entering_baselines": null,
     "xgboost_shap": {
       "model_id": "xgboost_feature_fusion_v1",

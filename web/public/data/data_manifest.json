@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
   "sport": "nba",
-  "generated_at": "2026-11-30T18:30:55Z",
+  "generated_at": "2026-12-01T05:15:50Z",
   "schedule_through_date": "2026-11-29",
   "datasets": {
     "cba_cap_sheet.json": {
-      "generated_at": "2026-11-30T18:28:37Z",
+      "generated_at": "2026-12-01T05:12:23Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "665abdd340d2b46826f17b0df4626077a7d5a65c27a22cb32f1e707d81f898ff",
+      "content_sha256": "117b40f633374a26402c30ff91235b52a9cfd8fe940a11f66c76e5971ecac7c6",
       "coverage_note": "Cap/payroll snapshot; content carries no game date.",
       "source_season": "2026-27",
       "builder": "build_cba_cap_dataset.R",
@@ -19,11 +19,11 @@
       "lifecycle": "live"
     },
     "clutch_leverage_metrics.json": {
-      "generated_at": "2026-11-30T18:28:44Z",
+      "generated_at": "2026-12-01T05:12:33Z",
       "through_date": "2026-11-29",
       "through_date_source": "payload:throughDate",
       "stamp_source": "payload:generatedAt",
-      "content_sha256": "575d3a92cbb8ea304b3ac62bb91e0919b3a62a44e0d675c0f579e5fdf469725c",
+      "content_sha256": "7329efacde45bd809e62d86ec611aa197a1be599da722fb05ec9d3d3c6b6ade7",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_clutch_dataset.R",
@@ -33,11 +33,11 @@
       "lifecycle": "live"
     },
     "coaching_metrics.json": {
-      "generated_at": "2026-11-30T18:28:27Z",
+      "generated_at": "2026-12-01T05:12:07Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:[].provenance.generatedAt",
-      "content_sha256": "f4170d1cc51573708e4ae9f672bc2a6a76df6b5b39c46a6303cdba0f41395136",
+      "content_sha256": "5736b31c1272fa5ed0623d9b4e07215686b63421acfebdfdfa54be9e979e669b",
       "coverage_note": "Per-staff ratings; content carries no game date.",
       "source_season": "2026-27",
       "builder": "build_coaching_dataset.R",
@@ -47,11 +47,11 @@
       "lifecycle": "live"
     },
     "defensive_metrics.json": {
-      "generated_at": "2026-11-30T18:28:38Z",
+      "generated_at": "2026-12-01T05:12:25Z",
       "through_date": "2026-11-29",
       "through_date_source": "payload:throughDate",
       "stamp_source": "payload:generatedAt",
-      "content_sha256": "bf3200e16ac59834f54ee465b8c6d69d729f5d83f4f5b5a5de41500bce0c5075",
+      "content_sha256": "ba75aab5ce6d7d2da53881601b88ee5b2a31780e59896cf6cd6344d2a8071854",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_defense_dataset.R",
@@ -61,12 +61,12 @@
       "lifecycle": "live"
     },
     "landing_digest.json": {
-      "generated_at": "2026-11-30T18:30:05Z",
-      "through_date": "2026-11-29",
-      "through_date_source": "payload:yesterday[final].game_date",
+      "generated_at": "2026-12-01T05:14:37Z",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "1f762eeb6b03dd98b8591d347f2680a5d8a72bc5ab4e08fefd27c823e75765a1",
-      "coverage_note": null,
+      "content_sha256": "aa6b5c0dbefe15f864479d1933bdc9c85555f6a0d6ccd3fa0122dd5544cfb659",
+      "coverage_note": "extractor payload:yesterday[final].game_date found no game date in the payload",
       "source_season": "2026-27",
       "builder": "build_landing_digest.R",
       "max_lag_days": 2,
@@ -89,11 +89,11 @@
       "lifecycle": "live"
     },
     "matchups_slates.json": {
-      "generated_at": "2026-11-30T18:29:45Z",
+      "generated_at": "2026-12-01T05:14:11Z",
       "through_date": "2026-11-29",
       "through_date_source": "payload:matchups[is_completed].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "1236170d354b603aac6347da455a7969f299057d5fda1f9238a4b61003db8fc3",
+      "content_sha256": "bd8517e7ba4d4d460e8db004f893eeb4a8d63bba70fec130778fa9ca62cf5a2c",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_matchups_dataset.R",
@@ -103,11 +103,11 @@
       "lifecycle": "live"
     },
     "momentum_board.json": {
-      "generated_at": "2026-11-30T18:29:59Z",
+      "generated_at": "2026-12-01T05:14:30Z",
       "through_date": "2026-11-29",
       "through_date_source": "payload:through_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "d73faa6949d0e694e9ae6368cd0154d27ed66900d2a6556e2ce2c0d5c1f7bf13",
+      "content_sha256": "45675dfa6c7deeb02fefff800dc87ed5e7029d3dfa3e3c892fd84afbc5bff6d5",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_momentum_dataset.R",
@@ -145,11 +145,11 @@
       "lifecycle": "live"
     },
     "offseason_teams.json": {
-      "generated_at": "2026-11-30T18:30:55Z",
+      "generated_at": "2026-12-01T05:15:50Z",
       "through_date": null,
       "through_date_source": "static",
       "stamp_source": "manifest:content_hash",
-      "content_sha256": "3b9a28dd41c32d8d664d720a05b3df132d568b36f4a0071de4481d95c17a9301",
+      "content_sha256": "e05ac93c595160bebc200238a54f2b10c9fc17358aba270f11e2f503af549c9b",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_offseason_dataset.R",
@@ -173,11 +173,11 @@
       "lifecycle": "live"
     },
     "player_dna_profiles.json": {
-      "generated_at": "2026-11-30T18:28:40Z",
+      "generated_at": "2026-12-01T05:12:27Z",
       "through_date": "2026-11-29",
       "through_date_source": "payload:throughDate",
       "stamp_source": "payload:generatedAt",
-      "content_sha256": "305c7a1cbba256a7c362ea294a59bb8eff94ee798cd07aaf82bf215490111772",
+      "content_sha256": "a1b757746dab87212c82094e8f73ec76aca6b147180bc81ac3ab66c2b582f35c",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_player_dna_dataset.R",
@@ -187,11 +187,11 @@
       "lifecycle": "live"
     },
     "player_leaders.json": {
-      "generated_at": "2026-11-30T18:30:04Z",
+      "generated_at": "2026-12-01T05:14:37Z",
       "through_date": "2026-11-29",
       "through_date_source": "payload:through_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "850722d1260351030b996968baa237f323be4aeace9b1e2b5dbcf65ebba8148c",
+      "content_sha256": "5690d0afedc56c197c403a2166ee02cc23ac33f6a160e9a893048911d832c280",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_player_leaders.R",
@@ -201,11 +201,11 @@
       "lifecycle": "live"
     },
     "playoff_series_matchups.json": {
-      "generated_at": "2026-11-30T18:28:51Z",
+      "generated_at": "2026-12-01T05:12:41Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "7011e305cd1eb56a2f0ea5528e2e70dc67d0ff4e80f0b046aa54eafb0863d3b3",
+      "content_sha256": "1d2f8b12bbff268263a0c1ecd79357d6f92d747acf5b3f7fc5863356a679278d",
       "coverage_note": "Series simulation catalog; content carries no game date.",
       "source_season": "2026-27",
       "builder": "playoff_simulator.R",
@@ -215,11 +215,11 @@
       "lifecycle": "live"
     },
     "projections_diagnostics.json": {
-      "generated_at": "2026-11-30T18:28:52Z",
+      "generated_at": "2026-12-01T05:12:47Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "74686a425e7ac258b3628e069cb19fa2c6c00d4b4ab8e2dbaf289a56e36a5bb3",
+      "content_sha256": "5175cdb180ff1451f7f18ce1a035dcd9af6a41a239c9a363dfd3ffa60dc82faf",
       "coverage_note": "Aggregate accuracy metrics (resolved-game counts, no per-game dates); exposing a coverage date needs a builder change.",
       "source_season": "2026-27",
       "builder": "accuracy_governance.R",
@@ -229,11 +229,11 @@
       "lifecycle": "live"
     },
     "projections_models_metadata.json": {
-      "generated_at": "2026-11-30T18:28:27Z",
+      "generated_at": "2026-12-01T05:12:06Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "69f6d6b7ec1c5edc390ca41ee6f4d8c53876720a77097c18c216dcbe303e104c",
+      "content_sha256": "0ff1074dcfcad990a903a70235ba20259e957c587f38fa9c2f200445d1e55218",
       "coverage_note": "Model metadata catalog; content carries no game date.",
       "source_season": "2026-27",
       "builder": "season_simulator.R",
@@ -243,11 +243,11 @@
       "lifecycle": "live"
     },
     "projections_season_players.json": {
-      "generated_at": "2026-11-30T18:30:55Z",
+      "generated_at": "2026-12-01T05:15:50Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "manifest:content_hash",
-      "content_sha256": "a038d67d3fb7bc16f0756576cfc681d8fe365372319eac0c0d328cdbfa4caa26",
+      "content_sha256": "37ed1c88a3cb105dfa58976a4837fc00094ce543166a4e23c67c6ad5bd675dae",
       "coverage_note": "Season-long player projections; content carries no game date or stamp.",
       "source_season": "2026-27",
       "builder": "season_simulator.R",
@@ -257,11 +257,11 @@
       "lifecycle": "live"
     },
     "projections_season_teams.json": {
-      "generated_at": "2026-11-30T18:30:55Z",
+      "generated_at": "2026-12-01T05:15:50Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "manifest:content_hash",
-      "content_sha256": "6849598053b3a0077c8c66b1d916d34e0a0e40cbd653eca769d0992d22185bd8",
+      "content_sha256": "c9eea42182b302bdf51b1644ad0ca6b078d5e858560d1d4a0ba649b22360b425",
       "coverage_note": "Season-long team projections; content carries no game date or stamp.",
       "source_season": "2026-27",
       "builder": "season_simulator.R",
@@ -271,11 +271,11 @@
       "lifecycle": "live"
     },
     "shots_index.json": {
-      "generated_at": "2026-11-30T18:30:55Z",
+      "generated_at": "2026-12-01T05:15:50Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "manifest:content_hash",
-      "content_sha256": "03887bea5a728ff4ba5d250b60ade2fdea4dfee902ee651044ff1950552e03ea",
+      "content_sha256": "6a13c98e7b46f362f7da98c3246ebd01b52f22b5832636c75d28940dfca3aab5",
       "coverage_note": "Player shot index (counts only); content carries no game date. Coverage lives in shots_metadata.json.",
       "source_season": "2026-27",
       "builder": "build_shot_chart_dataset.R",
@@ -285,11 +285,11 @@
       "lifecycle": "live"
     },
     "shots_metadata.json": {
-      "generated_at": "2026-11-30T18:28:46Z",
+      "generated_at": "2026-12-01T05:12:35Z",
       "through_date": "2026-11-29",
       "through_date_source": "payload:through_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "e7d0b4c5d4967ce23423c78defa775e8e9a565018bc722eeb2063ab1fef82434",
+      "content_sha256": "d37c86231a52ff36168a4868f72ea63af1a30c7e964cbd8fd8fea717951fdeb6",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_shot_chart_dataset.R",
@@ -299,11 +299,11 @@
       "lifecycle": "live"
     },
     "visual_media_index.json": {
-      "generated_at": "2026-11-30T05:13:01Z",
+      "generated_at": "2026-12-01T05:14:45Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:[].generated_at",
-      "content_sha256": "5f13122eec267be6b608e56d7ad2c9e18e98f914e6a888dfbb0cfb93d3127ae3",
+      "content_sha256": "cbc80313e5b5b2ae2c8e7131315c72e0359fba65239da47dd4f5a3673c7f579a",
       "coverage_note": "Media inventory (per-item build stamps); content carries no game date.",
       "source_season": "2026-27",
       "builder": "export_visual_media_index.R",

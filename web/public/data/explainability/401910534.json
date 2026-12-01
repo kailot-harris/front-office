@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "game_id": "401910534",
-  "generated_at": "2026-11-30T18:29:28Z",
+  "generated_at": "2026-12-01T05:13:41Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 4.18,
-    "predicted_home_win_prob": 0.6382,
+    "predicted_margin": 4.19,
+    "predicted_home_win_prob": 0.6385,
     "sigma_game": 11.8232,
     "margin_waterfall": [
       {
@@ -30,7 +30,7 @@
         "key": "embeddings",
         "label": "Player embeddings",
         "points": 0.31,
-        "detail": "20% Embeddings blend (MIL -5.28 vs SAC -6.83)"
+        "detail": "20% Embeddings blend (MIL -5.28 vs SAC -6.84)"
       },
       {
         "key": "home_court",
@@ -43,12 +43,6 @@
         "label": "Schedule & travel",
         "points": -0.44,
         "detail": "SAC fatigue 1.41 minus MIL fatigue 1.85"
-      },
-      {
-        "key": "rounding",
-        "label": "Component rounding",
-        "points": -0.01,
-        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,
