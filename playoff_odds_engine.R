@@ -152,6 +152,7 @@ source("playoff_simulator.R")
   # to the ratings-only pnorm() formula only when CACHE_PROJECTED_MATCHUPS is absent or a
   # game has no entry (e.g. minimal unit-test fixtures).
   has_game_id <- "game_id" %in% names(remaining)
+  n_fallback <- 0L
   if (nrow(remaining) > 0) {
     sim_home_win <- vapply(seq_len(nrow(remaining)), function(i) {
       p_home_win <- NA_real_
@@ -162,6 +163,7 @@ source("playoff_simulator.R")
         }
       }
       if (!is.finite(p_home_win)) {
+        n_fallback <<- n_fallback + 1L
         home <- remaining$home_team[i]
         away <- remaining$away_team[i]
         rating_diff <- .rating_for(home) - .rating_for(away)
@@ -204,7 +206,9 @@ source("playoff_simulator.R")
     seeds <- dplyr::bind_rows(afc_seeds, nfc_seeds)[, c("team", "seed", "role")]
     return(list(
       seeds = as.data.frame(seeds, stringsAsFactors = FALSE),
-      wins  = setNames(as.integer(records$wins), records$team)
+      wins  = setNames(as.integer(records$wins), records$team),
+      n_remaining = nrow(remaining),
+      n_fallback  = n_fallback
     ))
   }
 
@@ -262,6 +266,9 @@ run_playoff_odds_engine <- function(seed = 42L) {
     trial_wins <- matrix(NA_integer_, nrow = length(team_abbrs), ncol = N_SEASON_SIMULATIONS,
                          dimnames = list(team_abbrs, NULL))
 
+    n_remaining_games <- NA_integer_
+    n_fallback_games  <- NA_integer_
+
     for (trial in seq_len(N_SEASON_SIMULATIONS)) {
       sim <- .simulate_one_season(detail = TRUE)
 
@@ -272,6 +279,11 @@ run_playoff_odds_engine <- function(seed = 42L) {
         return(FALSE)
       }
 
+      if (trial == 1L) {
+        n_remaining_games <- sim$n_remaining
+        n_fallback_games  <- sim$n_fallback
+      }
+
       seeds <- sim$seeds
       appearance_counts[seeds$team] <- appearance_counts[seeds$team] + 1L
       div_teams <- seeds$team[seeds$role == "division_winner"]
@@ -279,6 +291,15 @@ run_playoff_odds_engine <- function(seed = 42L) {
       bye_teams <- seeds$team[seeds$seed == 1]
       bye_counts[bye_teams] <- bye_counts[bye_teams] + 1L
       trial_wins[, trial] <- unname(sim$wins[team_abbrs])
+    }
+
+    log_info(sprintf("Remaining games simulated: %d total, %d ratings-only fallback (%d matched CACHE_PROJECTED_MATCHUPS).",
+                     n_remaining_games, n_fallback_games, n_remaining_games - n_fallback_games),
+             call = "run_playoff_odds_engine()")
+    if (is.finite(n_fallback_games) && n_fallback_games > 0L) {
+      log_warn(sprintf("Ratings-only fallback used for %d of %d remaining game(s) - check CACHE_PROJECTED_MATCHUPS game_id coverage.",
+                       n_fallback_games, n_remaining_games),
+               call = "run_playoff_odds_engine()")
     }
 
     win_quantile <- function(p) {

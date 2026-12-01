@@ -136,5 +136,32 @@ sim2 <- readRDS(CACHE_PLAYOFF_SIMULATION)$field
 ok("PS-5 run_playoff_simulator() produces identical field probabilities across runs",
    isTRUE(ok_sim1) && isTRUE(ok_sim2) && identical(sim1, sim2))
 
+# ---- 4. Ratings-only fallback counting & warning ----
+CACHE_PROJECTED_MATCHUPS <- file.path(tmp_dir, "projected_matchups.rds")
+sch_gid <- sch
+sch_gid$game_id <- sprintf("2026_01_%02d", seq_len(nrow(sch_gid)))
+saveRDS(sch_gid, CACHE_SCHEDULES)
+rem_gid <- sch_gid[is.na(sch_gid$home_score), ]
+
+pm_full <- data.frame(
+  game_id = rem_gid$game_id,
+  home_win_prob = rep(0.6, nrow(rem_gid)),
+  stringsAsFactors = FALSE
+)
+saveRDS(pm_full, CACHE_PROJECTED_MATCHUPS)
+log_full <- capture.output(ok_full <- run_playoff_odds_engine(), type = "output")
+ok("PO-11 run_playoff_odds_engine() logs 0 fallbacks and no fallback warning when all remaining games match",
+   isTRUE(ok_full) &&
+     any(grepl("Remaining games simulated: 16 total, 0 ratings-only fallback", log_full, fixed = TRUE)) &&
+     !any(grepl("Ratings-only fallback used for", log_full, fixed = TRUE)))
+
+pm_one_missing <- pm_full[-1, , drop = FALSE]
+saveRDS(pm_one_missing, CACHE_PROJECTED_MATCHUPS)
+log_miss <- capture.output(ok_miss <- run_playoff_odds_engine(), type = "output")
+ok("PO-12 run_playoff_odds_engine() logs count and warns when 1 remaining game is missing from CACHE_PROJECTED_MATCHUPS",
+   isTRUE(ok_miss) &&
+     any(grepl("Remaining games simulated: 16 total, 1 ratings-only fallback (15 matched CACHE_PROJECTED_MATCHUPS)", log_miss, fixed = TRUE)) &&
+     any(grepl("\\[WARN\\].*Ratings-only fallback used for 1 of 16 remaining game\\(s\\)", log_miss)))
+
 cat(sprintf("\n=== Playoff Sim Determinism Summary: %d failure(s) ===\n", failures))
 if (failures > 0L) quit(status = 1L)
