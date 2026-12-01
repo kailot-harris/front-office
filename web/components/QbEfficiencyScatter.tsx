@@ -19,10 +19,11 @@ export default function QbEfficiencyScatter({
   const [hoveredQb, setHoveredQb] = useState<QbProfile | null>(null);
   const [startersOnly, setStartersOnly] = useState(true);
 
-  // Filter QBs with valid numeric ratings
+  // Filter QBs with valid 2026-season numeric ratings (exclude career-basis points from 2026 scatter)
   const validQbs = useMemo(() => {
     const list = qbs.filter(
       (q) =>
+        q.stat_basis !== '2024-2026' &&
         typeof q.off_epa_roll === 'number' &&
         !isNaN(q.off_epa_roll) &&
         typeof q.off_cpoe_roll === 'number' &&
@@ -196,16 +197,17 @@ export default function QbEfficiencyScatter({
 
         {/* Scatter Points (Quarterbacks with lightweight Team Logo nodes) */}
         {validQbs.map((qb) => {
+          const epa = qb.off_epa_roll!;
           const cpoe = qb.off_cpoe_roll!;
-          const posX = toPercentX(qb.off_epa_roll);
+          const posX = toPercentX(epa);
           const posY = toPercentY(cpoe);
           const isSelected = selectedQb?.player_name === qb.player_name;
           const isHovered = hoveredQb?.player_name === qb.player_name;
 
           // Color by composite score
-          const isElite = qb.off_epa_roll > 0.08 && cpoe > 1.0;
-          const isGood = qb.off_epa_roll > 0 && cpoe > -2.0;
-          const isSubpar = qb.off_epa_roll < -0.05 && cpoe < -3.0;
+          const isElite = epa > 0.08 && cpoe > 1.0;
+          const isGood = epa > 0 && cpoe > -2.0;
+          const isSubpar = epa < -0.05 && cpoe < -3.0;
           const labelAlignClass =
             posX > 75 ? 'right-0' : posX < 25 ? 'left-0' : 'left-1/2 -translate-x-1/2';
 
@@ -254,8 +256,8 @@ export default function QbEfficiencyScatter({
                 >
                   <span className="font-semibold">{qb.player_name.split(' ').pop()}</span>
                   <span className="ml-1 opacity-80 text-[11px] sm:text-[9px]">
-                    ({qb.off_epa_roll > 0 ? '+' : ''}
-                    {qb.off_epa_roll.toFixed(2)})
+                    ({epa > 0 ? '+' : ''}
+                    {epa.toFixed(2)})
                   </span>
                 </div>
               )}

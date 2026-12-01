@@ -682,6 +682,24 @@ describe('QB profiles', () => {
     expect(offenders).toEqual([]);
   });
 
+  it('QB EPA/CPOE enforces 35-attempt sample floor and labels stat_basis (#252 PR B)', () => {
+    for (const q of d) {
+      const att26 = q.attempts_2026 ?? 0;
+      const attCareer = q.attempts_career ?? 0;
+      if (att26 >= 35) {
+        expect(q.stat_basis, `${q.player_name} att26=${att26}`).toBe('2026');
+      } else if (attCareer >= 35) {
+        expect(q.stat_basis, `${q.player_name} attCareer=${attCareer}`).toBe('2024-2026');
+      } else {
+        expect(q.stat_basis, `${q.player_name} below floor`).toBeNull();
+        expect(q.off_epa_roll, `${q.player_name} below floor must have null off_epa_roll`).toBeNull();
+        expect(q.off_cpoe_roll, `${q.player_name} below floor must have null off_cpoe_roll`).toBeNull();
+        expect(q.epa_unavailable_reason).toMatch(/Fewer than 35 pass attempts/);
+        expect(q.cpoe_unavailable_reason).toMatch(/Fewer than 35 pass attempts/);
+      }
+    }
+  });
+
   it('headshot hosts are allow-listed in next.config.mjs', () => {
     const allowed = ['a.espncdn.com', 'static.www.nfl.com', 'static.nfl.com'];
     const hosts = [...new Set(d.map((q) => new URL(q.headshot_url).host))];
@@ -977,10 +995,23 @@ describe('model diagnostics', () => {
     // monotonicity, which small per-bin counts make noisy.
     const bins = d.calibration_curve.filter((b) => b.count > 0);
     const third = Math.max(1, Math.floor(bins.length / 3));
-    const wmean = (rows: typeof bins) => sumBy(rows, (b) => b.actual_win_rate * b.count) / sumBy(rows, (b) => b.count);
+    const wmean = (rows: typeof bins) => sumBy(rows, (b) => (b.actual_win_rate ?? 0) * b.count) / sumBy(rows, (b) => b.count);
     const low = wmean(bins.slice(0, third));
     const high = wmean(bins.slice(-third));
     expect(high, `low-confidence bins hit ${low.toFixed(3)}, high-confidence bins ${high.toFixed(3)}`).toBeGreaterThan(low);
+  });
+
+  it('empty calibration bins publish actual_win_rate: null and populated bins are non-null (#252 PR B)', () => {
+    for (const bin of d.calibration_curve) {
+      if (bin.count === 0) {
+        expect(bin.actual_win_rate, `empty bin ${bin.bin} must have actual_win_rate: null`).toBeNull();
+      } else {
+        expect(bin.actual_win_rate, `populated bin ${bin.bin} must have non-null actual_win_rate`).not.toBeNull();
+      }
+    }
+    if (d.calibration_curve.length === 0) {
+      expect(d.calibration_unavailable_reason).toBeTruthy();
+    }
   });
 
   it('margin_sigma and home_field_adv are in NFL-plausible ranges', () => {

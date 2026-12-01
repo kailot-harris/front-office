@@ -164,7 +164,7 @@ export default function DiagnosticsClient({ data }: DiagnosticsClientProps) {
       {/* Main Calibration Chart & Deciles Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
-          <CalibrationCurve bins={data.calibration_curve} />
+          <CalibrationCurve bins={data.calibration_curve} unavailableReason={data.calibration_unavailable_reason} />
         </div>
 
         {/* Calibration Decile Table */}
@@ -198,31 +198,43 @@ export default function DiagnosticsClient({ data }: DiagnosticsClientProps) {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/60">
-                  {data.calibration_curve.map((bin) => {
-                    const diff = bin.actual_win_rate - bin.predicted_mid;
-                    return (
-                      <tr key={bin.bin} className="hover:bg-slate-800/40">
-                        <td className="px-2 py-1.5 text-slate-300">{bin.bin}</td>
-                        <td className="px-2 py-1.5 text-right text-slate-400">
-                          {(bin.predicted_mid * 100).toFixed(0)}%
-                        </td>
-                        <td className="px-2 py-1.5 text-right font-semibold">
-                          <span
-                            className={
-                              Math.abs(diff) < 0.05
-                                ? 'text-emerald-400'
-                                : Math.abs(diff) < 0.1
-                                ? 'text-amber-400'
-                                : 'text-rose-400'
-                            }
-                          >
-                            {(bin.actual_win_rate * 100).toFixed(1)}%
-                          </span>
-                        </td>
-                        <td className="px-2 py-1.5 text-right text-slate-400">{bin.count}</td>
-                      </tr>
-                    );
-                  })}
+                  {data.calibration_curve.length === 0 ? (
+                    <tr>
+                      <td colSpan={4} className="px-2 py-4 text-center text-slate-500">
+                        {data.calibration_unavailable_reason || 'not available'}
+                      </td>
+                    </tr>
+                  ) : (
+                    data.calibration_curve.map((bin) => {
+                      const diff = bin.actual_win_rate !== null ? bin.actual_win_rate - bin.predicted_mid : null;
+                      return (
+                        <tr key={bin.bin} className="hover:bg-slate-800/40">
+                          <td className="px-2 py-1.5 text-slate-300">{bin.bin}</td>
+                          <td className="px-2 py-1.5 text-right text-slate-400">
+                            {(bin.predicted_mid * 100).toFixed(0)}%
+                          </td>
+                          <td className="px-2 py-1.5 text-right font-semibold">
+                            {bin.actual_win_rate !== null && diff !== null ? (
+                              <span
+                                className={
+                                  Math.abs(diff) < 0.05
+                                    ? 'text-emerald-400'
+                                    : Math.abs(diff) < 0.1
+                                    ? 'text-amber-400'
+                                    : 'text-rose-400'
+                                }
+                              >
+                                {(bin.actual_win_rate * 100).toFixed(1)}%
+                              </span>
+                            ) : (
+                              <span className="text-slate-500 font-normal">not available</span>
+                            )}
+                          </td>
+                          <td className="px-2 py-1.5 text-right text-slate-400">{bin.count}</td>
+                        </tr>
+                      );
+                    })
+                  )}
                 </tbody>
               </table>
             </div>

@@ -47,8 +47,11 @@ export default function PlayersClient({ initialQbs }: PlayersClientProps) {
         return matchesSearch && matchesTeam;
       })
       .sort((a, b) => {
-        const aVal = a[sortField] ?? 0;
-        const bVal = b[sortField] ?? 0;
+        const aVal = a[sortField];
+        const bVal = b[sortField];
+        if (aVal === null && bVal === null) return 0;
+        if (aVal === null) return 1;
+        if (bVal === null) return -1;
         return sortDirection === 'desc' ? (bVal as number) - (aVal as number) : (aVal as number) - (bVal as number);
       });
   }, [initialQbs, searchQuery, selectedTeam, sortField, sortDirection]);
@@ -65,7 +68,7 @@ export default function PlayersClient({ initialQbs }: PlayersClientProps) {
   const topEpa = useMemo(() => {
     return [...initialQbs]
       .filter((q) => (q.is_starter || (q.attempts_2026 ?? 0) >= 35) && typeof q.off_epa_roll === 'number' && !isNaN(q.off_epa_roll))
-      .sort((a, b) => b.off_epa_roll - a.off_epa_roll)
+      .sort((a, b) => (b.off_epa_roll ?? -Infinity) - (a.off_epa_roll ?? -Infinity))
       .slice(0, 3);
   }, [initialQbs]);
 
@@ -157,6 +160,14 @@ export default function PlayersClient({ initialQbs }: PlayersClientProps) {
                     <div className="text-xs font-medium text-white flex items-center gap-1.5">
                       {qb.player_name}
                       <span className="text-[11px] sm:text-[10px] font-mono text-slate-400">({qb.team})</span>
+                      {qb.stat_basis === '2024-2026' && (
+                        <span
+                          title="2024-2026 career sample (fewer than 35 attempts in 2026)"
+                          className="px-1.5 py-0.2 rounded text-[10px] sm:text-[9px] font-mono bg-amber-500/10 text-amber-300 border border-amber-500/30"
+                        >
+                          career
+                        </span>
+                      )}
                     </div>
                     <div className="text-[11px] sm:text-[10px] text-slate-400 font-mono">
                       Exp: {qb.years_exp}y • {qb.college || 'N/A'}
@@ -165,7 +176,7 @@ export default function PlayersClient({ initialQbs }: PlayersClientProps) {
                 </div>
                 <div className="text-right">
                   <span className="text-xs font-mono font-bold text-emerald-400">
-                    +{qb.off_epa_roll.toFixed(3)}
+                    {qb.off_epa_roll !== null ? `${qb.off_epa_roll > 0 ? '+' : ''}${qb.off_epa_roll.toFixed(3)}` : 'not available'}
                   </span>
                   <div className="text-[11px] sm:text-[10px] font-mono text-slate-400">
                     CPOE: {qb.off_cpoe_roll !== null ? `${qb.off_cpoe_roll > 0 ? '+' : ''}${qb.off_cpoe_roll.toFixed(1)}%` : 'not available'}
@@ -201,6 +212,14 @@ export default function PlayersClient({ initialQbs }: PlayersClientProps) {
                     <div className="text-xs font-medium text-white flex items-center gap-1.5">
                       {qb.player_name}
                       <span className="text-[11px] sm:text-[10px] font-mono text-slate-400">({qb.team})</span>
+                      {qb.stat_basis === '2024-2026' && (
+                        <span
+                          title="2024-2026 career sample (fewer than 35 attempts in 2026)"
+                          className="px-1.5 py-0.2 rounded text-[10px] sm:text-[9px] font-mono bg-amber-500/10 text-amber-300 border border-amber-500/30"
+                        >
+                          career
+                        </span>
+                      )}
                     </div>
                     <div className="text-[11px] sm:text-[10px] text-slate-400 font-mono">
                       Exp: {qb.years_exp}y • {qb.college || 'N/A'}
@@ -212,8 +231,7 @@ export default function PlayersClient({ initialQbs }: PlayersClientProps) {
                     {qb.off_cpoe_roll !== null ? `${qb.off_cpoe_roll > 0 ? '+' : ''}${qb.off_cpoe_roll.toFixed(1)}%` : 'not available'}
                   </span>
                   <div className="text-[11px] sm:text-[10px] font-mono text-slate-400">
-                    EPA: {qb.off_epa_roll > 0 ? '+' : ''}
-                    {qb.off_epa_roll.toFixed(3)}
+                    EPA: {qb.off_epa_roll !== null ? `${qb.off_epa_roll > 0 ? '+' : ''}${qb.off_epa_roll.toFixed(3)}` : 'not available'}
                   </div>
                 </div>
               </div>
@@ -321,8 +339,8 @@ export default function PlayersClient({ initialQbs }: PlayersClientProps) {
             <tbody className="divide-y divide-slate-800/60 font-mono">
               {paginatedQbs.map((qb) => {
                 const isSelected = selectedQb?.player_name === qb.player_name;
-                const epa = qb.off_epa_roll ?? 0;
-                const cpoe = qb.off_cpoe_roll ?? 0;
+                const epa = qb.off_epa_roll;
+                const cpoe = qb.off_cpoe_roll;
 
                 return (
                   <tr
@@ -366,6 +384,14 @@ export default function PlayersClient({ initialQbs }: PlayersClientProps) {
                               Backup
                             </span>
                           )}
+                          {qb.stat_basis === '2024-2026' && (
+                            <span
+                              title="2024-2026 career sample (fewer than 35 attempts in 2026)"
+                              className="px-1.5 py-0.2 rounded text-[11px] sm:text-[9px] font-mono bg-amber-500/10 text-amber-300 border border-amber-500/30 font-normal"
+                            >
+                              career
+                            </span>
+                          )}
                         </div>
                       </div>
                     </td>
@@ -384,17 +410,25 @@ export default function PlayersClient({ initialQbs }: PlayersClientProps) {
                     <td className="px-3 py-2.5 text-slate-400 font-sans truncate max-w-[140px]">
                       {qb.college || '—'}
                     </td>
-                    <td className="px-3 py-2.5 text-right font-bold">
-                      <span className={epa >= 0.05 ? 'text-emerald-400' : epa < 0 ? 'text-rose-400' : 'text-slate-300'}>
-                        {epa > 0 ? '+' : ''}
-                        {epa.toFixed(3)}
-                      </span>
+                    <td className="px-3 py-2.5 text-right font-bold" title={qb.epa_unavailable_reason ?? undefined}>
+                      {epa !== null ? (
+                        <span className={epa >= 0.05 ? 'text-emerald-400' : epa < 0 ? 'text-rose-400' : 'text-slate-300'}>
+                          {epa > 0 ? '+' : ''}
+                          {epa.toFixed(3)}
+                        </span>
+                      ) : (
+                        <span className="text-slate-500 font-normal">not available</span>
+                      )}
                     </td>
-                    <td className="px-3 py-2.5 text-right font-bold">
-                      <span className={cpoe >= 1.0 ? 'text-cyan-400' : cpoe < 0 ? 'text-amber-400' : 'text-slate-300'}>
-                        {cpoe > 0 ? '+' : ''}
-                        {cpoe.toFixed(1)}%
-                      </span>
+                    <td className="px-3 py-2.5 text-right font-bold" title={qb.cpoe_unavailable_reason ?? undefined}>
+                      {cpoe !== null ? (
+                        <span className={cpoe >= 1.0 ? 'text-cyan-400' : cpoe < 0 ? 'text-amber-400' : 'text-slate-300'}>
+                          {cpoe > 0 ? '+' : ''}
+                          {cpoe.toFixed(1)}%
+                        </span>
+                      ) : (
+                        <span className="text-slate-500 font-normal">not available</span>
+                      )}
                     </td>
                     <td className="px-4 py-2.5 text-center">
                       <span className="inline-block px-2 py-0.5 rounded text-[11px] sm:text-[10px] font-mono bg-emerald-950/60 border border-emerald-800 text-emerald-400">
@@ -486,6 +520,14 @@ export default function PlayersClient({ initialQbs }: PlayersClientProps) {
                   <span className="text-xs font-mono font-normal text-slate-400">
                     #{selectedQb.jersey_number ?? '-'} • {selectedQb.team}
                   </span>
+                  {selectedQb.stat_basis === '2024-2026' && (
+                    <span
+                      title="2024-2026 career sample (fewer than 35 attempts in 2026)"
+                      className="px-1.5 py-0.5 rounded text-[10px] font-mono font-normal bg-amber-500/10 text-amber-300 border border-amber-500/30"
+                    >
+                      career
+                    </span>
+                  )}
                 </h2>
                 <p className="text-xs text-slate-400">
                   {selectedQb.college} • {selectedQb.years_exp === 0 ? 'Rookie Season' : `${selectedQb.years_exp} Years Experience`}
@@ -504,9 +546,10 @@ export default function PlayersClient({ initialQbs }: PlayersClientProps) {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4">
             <div className="bg-surface/60 p-3 rounded-lg border border-slate-800">
               <span className="text-[11px] sm:text-[10px] font-mono uppercase text-slate-500 block">Offensive EPA / Play</span>
-              <span className="text-base font-mono font-bold text-emerald-400">
-                {(selectedQb.off_epa_roll ?? 0) > 0 ? '+' : ''}
-                {(selectedQb.off_epa_roll ?? 0).toFixed(3)}
+              <span className="text-base font-mono font-bold text-emerald-400" title={selectedQb.epa_unavailable_reason ?? undefined}>
+                {selectedQb.off_epa_roll !== null
+                  ? `${selectedQb.off_epa_roll > 0 ? '+' : ''}${selectedQb.off_epa_roll.toFixed(3)}`
+                  : 'not available'}
               </span>
             </div>
             <div className="bg-surface/60 p-3 rounded-lg border border-slate-800">
@@ -526,7 +569,9 @@ export default function PlayersClient({ initialQbs }: PlayersClientProps) {
             <div className="bg-surface/60 p-3 rounded-lg border border-slate-800">
               <span className="text-[11px] sm:text-[10px] font-mono uppercase text-slate-500 block">Roster Depth</span>
               <span className="text-base font-mono font-bold text-white">
-                Starter (Tier {selectedQb.off_epa_roll > 0.08 ? '1' : selectedQb.off_epa_roll > 0 ? '2' : '3'})
+                {selectedQb.off_epa_roll === null
+                  ? 'Unranked (no sample)'
+                  : `Starter (Tier ${selectedQb.off_epa_roll > 0.08 ? '1' : selectedQb.off_epa_roll > 0 ? '2' : '3'})`}
               </span>
             </div>
           </div>
