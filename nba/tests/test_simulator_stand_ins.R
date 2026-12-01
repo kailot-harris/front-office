@@ -178,13 +178,18 @@ NAMES <- c("Hawks", "Celtics", "Pelicans", "Bulls", "Cavaliers", "Mavericks", "N
            "Spurs", "Thunder", "Jazz", "Wizards", "Raptors", "Grizzlies", "Hornets")
 
 write_fixtures <- function(dir, standings = TRUE, rapm = TRUE, sq = TRUE, sim = TRUE,
-                           rapm_short_team = NULL, sq_source = "hoopR season 2026") {
+                           rapm_short_team = NULL, standings_drop_team = NULL,
+                           sq_source = "hoopR season 2026") {
   cache <- file.path(dir, "cache")
   dir.create(cache, recursive = TRUE, showWarnings = FALSE)
   set.seed(7)
   if (standings) {
-    saveRDS(data.frame(Team = NAMES, Net_Rating = round(seq(-8, 8, length.out = 30), 2)),
-            file.path(cache, "projected_30_team_standings.rds"))
+    df_st <- data.frame(Team = NAMES, Net_Rating = round(seq(-8, 8, length.out = 30), 2))
+    if (!is.null(standings_drop_team)) {
+      drop_name <- NAMES[match(standings_drop_team, TEAMS)]
+      df_st <- df_st[df_st$Team != drop_name, , drop = FALSE]
+    }
+    saveRDS(df_st, file.path(cache, "projected_30_team_standings.rds"))
   }
   if (rapm) {
     r <- expand.grid(i = 1:8, team = TEAMS, stringsAsFactors = FALSE)
@@ -296,6 +301,22 @@ check("e2e bottom-up missing: ensemble is RAPM alone with weight 1",
 none <- run_season(standings = FALSE, rapm = FALSE)
 check("e2e no input for any team: the stage refuses to publish",
       none$status != 0L && any(grepl("Refusing to publish", none$log)))
+
+one_only <- run_season(standings_drop_team = "BOS")
+bos_one <- Filter(function(t) t$team == "BOS", one_only$teams)[[1]]
+bos_ens_rtg <- readRDS(file.path(one_only$dir, "cache", "ensemble_team_ratings.rds"))
+bos_rtg_val <- bos_ens_rtg$ensemble_net_rating[bos_ens_rtg$team == "BOS"]
+ov_one <- one_only$meta$models$ensemble$team_overrides$BOS
+check("e2e one team has only RAPM (1 real variant): finite blended rating and weights renormalised to 1",
+      one_only$status == 0L && length(bos_rtg_val) == 1L && is.finite(bos_rtg_val) &&
+        is.finite(bos_one$ensemble_mean_wins) &&
+        !is.null(ov_one) && identical(names(ov_one$weights), "variant_rapm") &&
+        abs(ov_one$weights$variant_rapm - 1) < 1e-9)
+
+one_none <- run_season(standings_drop_team = "BOS", rapm_short_team = "BOS")
+check("e2e one team has all four variants NA: the stage stops and names the team",
+      one_none$status != 0L && any(grepl("Refusing to publish", one_none$log)) &&
+        any(grepl("\\bBOS\\b", one_none$log)))
 
 # ------------------------------------------------------------------------------
 # 4. playoff_simulator.R tactical-input fill flags
