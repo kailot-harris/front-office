@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "game_id": "401910190",
-  "generated_at": "2026-11-30T18:29:28Z",
+  "generated_at": "2026-12-01T05:13:41Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 2.85,
-    "predicted_home_win_prob": 0.5929,
+    "predicted_margin": 2.86,
+    "predicted_home_win_prob": 0.5932,
     "sigma_game": 12.1237,
     "margin_waterfall": [
       {
@@ -24,13 +24,13 @@
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": -0.86,
-        "detail": "20% Shot/Fatigue blend (BKN -8.00 vs NOP -3.68)"
+        "detail": "20% Shot/Fatigue blend (BKN -8.01 vs NOP -3.69)"
       },
       {
         "key": "embeddings",
         "label": "Player embeddings",
         "points": 0.37,
-        "detail": "20% Embeddings blend (BKN -6.99 vs NOP -8.86)"
+        "detail": "20% Embeddings blend (BKN -7.00 vs NOP -8.86)"
       },
       {
         "key": "home_court",
@@ -43,6 +43,12 @@
         "label": "Schedule & travel",
         "points": 0.82,
         "detail": "NOP fatigue 0.82 minus BKN fatigue 0.00"
+      },
+      {
+        "key": "rounding",
+        "label": "Component rounding",
+        "points": 0.01,
+        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,

@@ -1,58 +1,57 @@
 {
   "schema_version": "1.0",
   "game_id": "401910072",
-  "generated_at": "2026-11-30T18:29:28Z",
+  "generated_at": "2026-12-01T05:13:41Z",
   "data": {
-    "projection_basis": "primary_ensemble",
-    "predicted_margin": 2.88,
-    "predicted_home_win_prob": 0.5955,
+    "projection_basis": "logged_model_margin",
+    "predicted_margin": 2.87,
+    "predicted_home_win_prob": 0.5952,
     "sigma_game": 11.9178,
     "margin_waterfall": [
       {
         "key": "bottom_up",
         "label": "Bottom-up BPM",
         "points": 1.15,
-        "detail": "35% BPM blend (HOU +6.07 vs TOR +2.79)"
+        "detail": "Logged pregame 35% BPM blend differential"
       },
       {
         "key": "rapm",
         "label": "Regularized APM",
         "points": 0.18,
-        "detail": "25% RAPM blend (HOU +3.90 vs TOR +3.16)"
+        "detail": "Logged pregame 25% RAPM blend differential"
       },
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": -0.37,
-        "detail": "20% Shot/Fatigue blend (HOU +2.13 vs TOR +3.96)"
+        "detail": "Logged pregame 20% Shot/Fatigue blend differential"
       },
       {
         "key": "embeddings",
         "label": "Player embeddings",
         "points": 0.69,
-        "detail": "20% Embeddings blend (HOU +6.20 vs TOR +2.76)"
+        "detail": "Logged pregame 20% Embeddings blend differential"
       },
       {
         "key": "home_court",
         "label": "Home court advantage",
         "points": 2.4,
-        "detail": "HOU home-court constant (+2.40 pts)"
+        "detail": "Logged pregame home-court constant"
       },
       {
         "key": "schedule",
         "label": "Schedule & travel",
         "points": -1.18,
-        "detail": "TOR fatigue 0.67 minus HOU fatigue 1.85"
-      },
-      {
-        "key": "rounding",
-        "label": "Component rounding",
-        "points": 0.01,
-        "detail": "2-decimal component rounding residual"
+        "detail": "Logged pregame schedule & travel drag differential"
       }
     ],
     "schedule_context_available": true,
-    "logged_forecast": null,
+    "logged_forecast": {
+      "prediction_timestamp": "2026-12-01T05:12:46Z",
+      "log_source": "LOGGED_PREGAME",
+      "brier_component": null,
+      "log_loss_component": null
+    },
     "entering_baselines": null,
     "xgboost_shap": {
       "model_id": "xgboost_feature_fusion_v1",

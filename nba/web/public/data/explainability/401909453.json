@@ -1,58 +1,63 @@
 {
   "schema_version": "1.0",
   "game_id": "401909453",
-  "generated_at": "2026-11-30T18:29:28Z",
+  "generated_at": "2026-12-01T05:13:41Z",
   "data": {
-    "projection_basis": "primary_ensemble",
-    "predicted_margin": 7.11,
-    "predicted_home_win_prob": 0.7222,
-    "sigma_game": 12.0616,
+    "projection_basis": "logged_model_margin",
+    "predicted_margin": 7.12,
+    "predicted_home_win_prob": 0.7225,
+    "sigma_game": 12.0615,
     "margin_waterfall": [
       {
         "key": "bottom_up",
         "label": "Bottom-up BPM",
         "points": 1.35,
-        "detail": "35% BPM blend (POR +1.60 vs MEM -2.27)"
+        "detail": "Logged pregame 35% BPM blend differential"
       },
       {
         "key": "rapm",
         "label": "Regularized APM",
         "points": -0.33,
-        "detail": "25% RAPM blend (POR -2.44 vs MEM -1.13)"
+        "detail": "Logged pregame 25% RAPM blend differential"
       },
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": 1.63,
-        "detail": "20% Shot/Fatigue blend (POR +2.17 vs MEM -5.99)"
+        "detail": "Logged pregame 20% Shot/Fatigue blend differential"
       },
       {
         "key": "embeddings",
         "label": "Player embeddings",
         "points": 0.81,
-        "detail": "20% Embeddings blend (POR +1.68 vs MEM -2.39)"
+        "detail": "Logged pregame 20% Embeddings blend differential"
       },
       {
         "key": "home_court",
         "label": "Home court advantage",
         "points": 2.4,
-        "detail": "POR home-court constant (+2.40 pts)"
+        "detail": "Logged pregame home-court constant"
       },
       {
         "key": "schedule",
         "label": "Schedule & travel",
         "points": 1.24,
-        "detail": "MEM fatigue 1.24 minus POR fatigue 0.00"
+        "detail": "Logged pregame schedule & travel drag differential"
       },
       {
         "key": "rounding",
         "label": "Component rounding",
-        "points": 0.01,
+        "points": 0.02,
         "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,
-    "logged_forecast": null,
+    "logged_forecast": {
+      "prediction_timestamp": "2026-12-01T05:12:46Z",
+      "log_source": "LOGGED_PREGAME",
+      "brier_component": null,
+      "log_loss_component": null
+    },
     "entering_baselines": null,
     "xgboost_shap": {
       "model_id": "xgboost_feature_fusion_v1",
