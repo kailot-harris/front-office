@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest';
 import * as fs from 'fs';
 import * as path from 'path';
 import type { GameDetailEnvelope, WeeklyAttributionDataset } from '@/lib/gameDetailTypes';
+import { normalCdf } from '@/lib/math';
+import { diagnostics } from '../helpers/datasets';
 
 const REPO_WEB_ROOT = path.resolve(__dirname, '../..');
 const GAMES_DIR = path.join(REPO_WEB_ROOT, 'public', 'data', 'games');
@@ -13,20 +15,6 @@ const BANNED_BETTING_REGEX =
 
 function sigmoid(z: number): number {
   return 1 / (1 + Math.exp(-z));
-}
-
-function normalCdf(z: number): number {
-  const p = 0.3275911;
-  const a1 = 0.254829592;
-  const a2 = -0.284496736;
-  const a3 = 1.421413741;
-  const a4 = -1.453152027;
-  const a5 = 1.061405429;
-  const sign = z < 0 ? -1 : 1;
-  const x = Math.abs(z) / Math.sqrt(2);
-  const t = 1.0 / (1.0 + p * x);
-  const erf = 1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-x * x);
-  return 0.5 * (1.0 + sign * erf);
 }
 
 describe('Contract Suite: Waterfall Sum, Additivity & Entering Baselines (Issue #117 / 2-8)', () => {
@@ -93,7 +81,7 @@ describe('Contract Suite: Waterfall Sum, Additivity & Entering Baselines (Issue 
         ).toBeLessThanOrEqual(0.02);
 
         // Margin probability conversion via normal CDF Phi(margin / sigma)
-        const sigma = wf.sigma || 14.6;
+        const sigma = wf.sigma || diagnostics().margin_sigma;
         const expectedProb = normalCdf(wf.projected_margin / sigma);
         expect(
           Math.abs(wf.home_win_prob - expectedProb),

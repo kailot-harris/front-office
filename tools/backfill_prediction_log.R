@@ -232,7 +232,7 @@ compute_walkforward_backfill <- function(
   elo_m   <- target_games$elo_margin_pts + qb_shift
   elo_avail <- !is.na(target_games$elo_margin_pts)
 
-  sigma_val <- if (exists("NFL_MARGIN_SIGMA", mode = "numeric")) NFL_MARGIN_SIGMA else 14.60
+  sigma_val <- NFL_MARGIN_SIGMA
 
   # Evaluate Variant 1: 50% Ridge margin + 50% Elo margin, zero fatigue
   forecast <- compute_game_forecast(

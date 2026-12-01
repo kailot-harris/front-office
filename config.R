@@ -188,19 +188,25 @@ ALL_SEASONS         <- MODERN_ERA_START_SEASON:CURRENT_SEASON
 # ------------------------------------------------------------------------------------------
 # Margin -> Win-Probability Sigma (pnorm()-style win-probability / spread-to-prob conversions)
 # ------------------------------------------------------------------------------------------
-# EMPIRICALLY DERIVED - see tools/derive_nfl_constants.R for the full script and methodology.
+# EMPIRICALLY DERIVED - see tools/derive_margin_sigma.R for the full script and methodology.
 # This is the SINGLE SOURCE for this constant; per the WNBA repo's Finding C-1 (a hardcoded
 # sigma silently drifted between config.R and a live call site until it implied a wildly wrong
 # win-probability curve), no other script in this repo may restate this literal.
 #
-# Derivation run 2026-09-16 against real nflreadr::load_schedules() data:
-#   sd(home_score - away_score), modern 32-team era (2002-2025 seasons, n = 6,499 completed
-#   games, current in-progress 2026 season excluded) = 14.60
-# For comparison (see the script's per-season table): full 1999-2025 history = 14.59,
-# recent-10-seasons (2016-2025) = 14.16, recent-5-seasons (2021-2025) = 14.17. Sigma is stable
-# across windows (unlike NFL_HCA below), so the longer modern-era window is used for a
-# lower-noise estimate rather than a short recent window.
-NFL_MARGIN_SIGMA <- 14.60
+# Derivation run 2026-11-30 via tools/derive_margin_sigma.R against completed non-tie games
+# (seasons 2003-2025, n = 5,535) using the live 2-model production margin (0.5 * ridge_margin +
+# 0.5 * elo_margin + QB-backup shift):
+#   - Previously set to 14.60 from unconditional sd(home_score - away_score) (2002-2025, n = 6,499;
+#     see tools/derive_nfl_constants.R), which overstated residual dispersion around projected_margin
+#     and produced under-confident win probabilities.
+#   - Expanding-window out-of-sample log-loss fits (fit on seasons < S, scored on S for 2016-2025)
+#     stay tightly clustered in 12.37..12.73 (yearly: 12.64, 12.42, 12.43, 12.37, 12.40, 12.38,
+#     12.60, 12.60, 12.73, 12.66). Full-history 2003-2025 fit = 12.60.
+#   - Expanding-window OOS (2016-2025, n = 2,672): Brier 0.22283 -> 0.22239 (-0.00044),
+#     LogLoss 0.63618 -> 0.63511 (-0.00107).
+#   - CURRENT_SEASON (2026, n = 177 completed non-tie games): Brier 0.21911 -> 0.21858 (-0.00054),
+#     LogLoss 0.62640 -> 0.62393 (-0.00247).
+NFL_MARGIN_SIGMA <- 12.60
 
 # ------------------------------------------------------------------------------------------
 # Home-Field Advantage (points added to the home side's projected margin)

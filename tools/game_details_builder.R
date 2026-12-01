@@ -576,7 +576,7 @@ if (!dir.exists(WEB_GAMES_DIR)) {
     home_win_prob    = round(as.numeric(pred_row$home_win_prob), 3),
     steps            = waterfall_steps,
     rounding         = shown_rounding,
-    sigma            = if (!is.null(pred_row$margin_sigma) && !is.na(pred_row$margin_sigma)) as.numeric(pred_row$margin_sigma) else 14.60,
+    sigma            = if (!is.null(pred_row$margin_sigma) && !is.na(pred_row$margin_sigma)) as.numeric(pred_row$margin_sigma) else NFL_MARGIN_SIGMA,
     intercept        = if (!is.null(pred_row$ridge_b_intercept) && !is.na(pred_row$ridge_b_intercept)) round(as.numeric(pred_row$ridge_b_intercept), 2) else 1.84
   )
 

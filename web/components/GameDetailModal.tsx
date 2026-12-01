@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { BASE_PATH } from '@/lib/basePath';
+import modelDiagnostics from '@/public/data/model_diagnostics.json';
 import type {
   EfficiencyBaselineComparison,
   GameDetailEnvelope,
@@ -382,7 +383,7 @@ export const PointsWaterfallCard: React.FC<PointsWaterfallCardProps> = ({
           </div>
           <div className="text-[11px] text-slate-500">
             Win probability: {(waterfall.home_win_prob * 100).toFixed(1)}% via Φ(margin /{' '}
-            {waterfall.sigma?.toFixed(2) ?? '14.60'}).
+            {(waterfall.sigma ?? modelDiagnostics.margin_sigma).toFixed(2)}).
             {marginDiscrepancy <= 0.02 && (
               <span className="text-emerald-500 ml-1">✓ Additivity verified (&le; 0.02)</span>
             )}

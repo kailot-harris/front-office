@@ -3,6 +3,12 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import modelDiagnostics from '@/public/data/model_diagnostics.json';
+import { normalCdf } from '@/lib/math';
+
+function normalWinPct(margin: number, sigma: number): string {
+  return `${(normalCdf(margin / sigma) * 100).toFixed(1)}%`;
+}
 import {
   Trophy,
   BarChart3,
@@ -341,7 +347,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, seasonState }) =>
                   <HelpCircle className="w-3.5 h-3.5" />
                 </button>
               </div>
-              <span className="font-mono font-bold text-slate-200">14.6 pts</span>
+              <span className="font-mono font-bold text-slate-200">{modelDiagnostics.margin_sigma.toFixed(1)} pts</span>
 
               {/* Localized Compact Popover Card (Not Full Page) */}
               {showSigmaExplainer && (
@@ -354,7 +360,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, seasonState }) =>
                     <div className="flex items-center justify-between border-b border-slate-800 pb-2">
                       <div className="flex items-center gap-1.5 text-xs font-bold text-amber-400">
                         <Zap className="w-3.5 h-3.5" />
-                        <span>Margin σ = 14.6 pts</span>
+                        <span>Margin σ = {modelDiagnostics.margin_sigma.toFixed(1)} pts</span>
                       </div>
                       <button
                         onClick={() => setShowSigmaExplainer(false)}
@@ -369,7 +375,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, seasonState }) =>
                     </p>
 
                     <div className="bg-surface p-2 rounded border border-slate-800 font-mono text-[10.5px] text-emerald-400 font-semibold">
-                      P(Win) = Φ( Expected_Margin / 14.6 )
+                      P(Win) = Φ( Expected_Margin / {modelDiagnostics.margin_sigma.toFixed(1)} )
                     </div>
 
                     <div className="space-y-1 font-mono text-[10.5px]">
@@ -379,15 +385,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, seasonState }) =>
                       </div>
                       <div className="flex justify-between text-slate-300">
                         <span>+3.0 pt favorite:</span>
-                        <span className="font-bold text-white">58.1%</span>
+                        <span className="font-bold text-white">{normalWinPct(3, modelDiagnostics.margin_sigma)}</span>
                       </div>
                       <div className="flex justify-between text-slate-300">
                         <span>+7.0 pt favorite:</span>
-                        <span className="font-bold text-white">68.0%</span>
+                        <span className="font-bold text-white">{normalWinPct(7, modelDiagnostics.margin_sigma)}</span>
                       </div>
                       <div className="flex justify-between text-slate-300">
                         <span>+10.0 pt favorite:</span>
-                        <span className="font-bold text-white">74.9%</span>
+                        <span className="font-bold text-white">{normalWinPct(10, modelDiagnostics.margin_sigma)}</span>
                       </div>
                     </div>
                   </div>
