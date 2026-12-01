@@ -23,16 +23,16 @@ export const WinDistributionBoxWhisker: React.FC<WinDistributionBoxWhiskerProps>
       .sort((a, b) => b.projected_wins - a.projected_wins);
   }, [teams, selectedConf, filterThreshold]);
 
-  // Scale constants: 0 to 17 wins
-  const minWinsScale = 2;
-  const maxWinsScale = 16;
+  // Scale constants: 0 to 17 wins (full regular-season range)
+  const minWinsScale = 0;
+  const maxWinsScale = 17;
   const scaleSpan = maxWinsScale - minWinsScale;
 
   const toPct = (val: number) => {
     return Math.max(0, Math.min(100, ((val - minWinsScale) / scaleSpan) * 100));
   };
 
-  const winTicks = [4, 6, 8, 10, 12, 14];
+  const winTicks = [0, 3, 6, 9, 12, 15, 17];
 
   return (
     <div className="bg-surface-raised/80 border border-slate-800 rounded-xl overflow-hidden shadow-lg">
@@ -52,7 +52,7 @@ export const WinDistributionBoxWhisker: React.FC<WinDistributionBoxWhiskerProps>
               </span>
             </div>
             <p className="text-xs text-slate-400 mt-0.5">
-              1,000-season Monte Carlo win distributions: Whiskers (p10–p90 range), Box (Core Expected Range), Diamond (Projected Wins).
+              1,000-season Monte Carlo win distributions: Whiskers (p10–p90 range), Box (p25–p75 interquartile range), Diamond (Projected Wins).
             </p>
           </div>
         </div>
@@ -123,15 +123,11 @@ export const WinDistributionBoxWhisker: React.FC<WinDistributionBoxWhiskerProps>
               </div>
               <div className="flex items-center gap-1.5">
                 <div className="w-4 h-2.5 bg-emerald-500/30 border border-emerald-400/80 rounded-xs"></div>
-                <span>Expected Range</span>
+                <span>Interquartile Range (25th - 75th Pct)</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <div className="w-2.5 h-2.5 bg-white border border-emerald-400 rotate-45"></div>
-                <span>Mean Projected Wins</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <div className="w-2 h-2 rounded-full bg-cyan-400"></div>
-                <span>Playoff Cutoff (~9.5 Wins)</span>
+                <span>Projected Wins</span>
               </div>
             </div>
 
@@ -141,7 +137,7 @@ export const WinDistributionBoxWhisker: React.FC<WinDistributionBoxWhiskerProps>
           </div>
 
           {/* Team Rows */}
-          <div role="figure" aria-label="Projected win distribution per team: each row shows the 10th to 90th percentile range of simulated wins, the core expected range, the projected wins and the 9.5-win playoff line" className="space-y-2.5 pt-1">
+          <div role="figure" aria-label="Projected win distribution per team: each row shows the 10th to 90th percentile whiskers, 25th to 75th percentile box, and projected wins" className="space-y-2.5 pt-1">
             {/* Axis Ruler Header */}
             <div className="grid grid-cols-12 items-center gap-2 text-[11px] sm:text-[10px] font-mono text-slate-400 select-none pb-1">
               <div className="col-span-4 sm:col-span-3 font-semibold uppercase tracking-wider">Franchise</div>
@@ -161,18 +157,19 @@ export const WinDistributionBoxWhisker: React.FC<WinDistributionBoxWhiskerProps>
 
             {contenders.map((team) => {
               const p10 = team.wins_p10;
+              const p25 = team.wins_p25;
+              const p75 = team.wins_p75;
               const p90 = team.wins_p90;
               const mean = team.projected_wins;
               const leftWhiskerPct = toPct(p10);
               const rightWhiskerPct = toPct(p90);
               const whiskerWidthPct = Math.max(1, rightWhiskerPct - leftWhiskerPct);
 
-              const leftBoxPct = toPct(Math.max(p10, mean - 1.2));
-              const rightBoxPct = toPct(Math.min(p90, mean + 1.2));
+              const leftBoxPct = toPct(p25);
+              const rightBoxPct = toPct(p75);
               const boxWidthPct = Math.max(1, rightBoxPct - leftBoxPct);
 
               const meanPct = toPct(mean);
-              const playoffLinePct = toPct(9.5);
 
               return (
                 <div
@@ -208,13 +205,6 @@ export const WinDistributionBoxWhisker: React.FC<WinDistributionBoxWhiskerProps>
                       />
                     ))}
 
-                    {/* Playoff Line Marker (9.5 Wins) */}
-                    <div
-                      className="absolute top-0 bottom-0 w-0.5 bg-cyan-500/40 pointer-events-none z-0 border-r border-dashed border-cyan-400/80"
-                      style={{ left: `${playoffLinePct}%` }}
-                      title="Estimated Playoff Threshold (~9.5 Wins)"
-                    />
-
                     {/* Whisker Line (p10 to p90) */}
                     <div
                       className="absolute h-0.5 bg-slate-500 rounded z-10"
@@ -229,21 +219,21 @@ export const WinDistributionBoxWhisker: React.FC<WinDistributionBoxWhiskerProps>
                       <div className="absolute right-0 top-1/2 -translate-y-1/2 w-0.5 h-3 bg-slate-400 rounded"></div>
                     </div>
 
-                    {/* Box (Interquartile / Core Range) */}
+                    {/* Box (Interquartile Range: p25 to p75) */}
                     <div
                       className="absolute h-5 bg-gradient-to-r from-emerald-600/30 to-teal-600/30 border border-emerald-400/60 rounded-xs shadow-xs z-20 backdrop-blur-xs flex items-center justify-center"
                       style={{
                         left: `${leftBoxPct}%`,
                         width: `${boxWidthPct}%`,
                       }}
-                      title={`Range: ${p10.toFixed(1)} to ${p90.toFixed(1)} wins`}
+                      title={`IQR (p25–p75): ${p25.toFixed(1)} to ${p75.toFixed(1)} wins (p10–p90: ${p10.toFixed(1)} to ${p90.toFixed(1)})`}
                     />
 
                     {/* Diamond Marker (Mean Projected Wins) */}
                     <div
                       className="absolute w-3 h-3 bg-white border-2 border-emerald-500 rotate-45 shadow-md shadow-emerald-500/30 z-30 transform -translate-x-1/2"
                       style={{ left: `${meanPct}%` }}
-                      title={`Projected Wins: ${mean.toFixed(1)} (p10: ${p10.toFixed(1)}, p90: ${p90.toFixed(1)})`}
+                      title={`Projected Wins: ${mean.toFixed(1)} (p10: ${p10.toFixed(1)}, p25: ${p25.toFixed(1)}, p75: ${p75.toFixed(1)}, p90: ${p90.toFixed(1)})`}
                     />
 
                     {/* Badges Floating on the Right */}
