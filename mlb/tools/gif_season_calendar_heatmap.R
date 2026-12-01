@@ -225,15 +225,15 @@ generate_gif_season_calendar_heatmap <- function(season = 2026,
       ) +
       theme_mlb_dark() +
       labs(
-        title = sprintf("%d MLB Season in 60 Seconds — 30-Team Micro-Calendar Heatmap", season),
+        title = sprintf("%d MLB Season — %d-Team Micro-Calendar Heatmap", season, n_distinct(frame_grid$team_abbr)),
         subtitle = sprintf(
-          "Game %d of 162 | Chronological Sweep Across 4,860 Individual Franchise Battles (Green = Win, Red = Loss)",
-          cur_max_g
+          "Game %d of %d | Chronological Sweep Across %s Individual Team-Games (Green = Win, Red = Loss)",
+          cur_max_g, max(frame_grid$game_num, na.rm = TRUE), format(nrow(frame_grid), big.mark = ",")
         ),
-        x = "Regular Season Chronological Progression (Games 1 to 162)",
+        x = sprintf("Regular Season Chronological Progression (Games 1 to %d)", max(frame_grid$game_num, na.rm = TRUE)),
         y = "MLB Franchises (Ordered by Division & Record)",
         fill = "Game Outcome",
-        caption = "Source: MLB Analytics Engine | 30 MLB Franchises | mlbplotR transparent franchise logos"
+        caption = sprintf("Source: MLB Analytics Engine | %d MLB Franchises | mlbplotR transparent franchise logos", n_distinct(frame_grid$team_abbr))
       ) +
       theme(
         panel.grid.major = element_blank(),

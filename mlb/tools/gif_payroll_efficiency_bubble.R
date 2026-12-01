@@ -185,11 +185,16 @@ generate_gif_payroll_efficiency_bubble <- function(season = 2026,
       team_abbr_std = case_when(
         team_abbr == "AZ" ~ "ARI",
         team_abbr == "CWS" ~ "CHW",
+        team_abbr == "KCR" ~ "KC",
+        team_abbr == "SDP" ~ "SD",
+        team_abbr == "SFG" ~ "SF",
+        team_abbr == "TBR" ~ "TB",
+        team_abbr == "WSN" ~ "WSH",
         TRUE ~ team_abbr
       )
     )
   team_war <- war_combined %>%
-    transmute(team_abbr = team_abbr_std, total_war = pmax(5.0, round(war_sum, 1)))
+    transmute(team_abbr = team_abbr_std, total_war = round(war_sum, 1))
 
   # Build master efficiency dataset from real payroll, schedule wins, and WAR
   master_df <- team_wins %>%

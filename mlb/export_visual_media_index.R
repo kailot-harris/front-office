@@ -47,12 +47,12 @@ MLB_MEDIA_METADATA <- list(
     desc = "30-team cumulative run differential (+/-) trajectory race faceted across divisions with zero baseline and leading team logos."
   ),
   "gif_playoff_prob_bump.gif" = list(
-    title = "Postseason Probability Progression",
+    title = "Projected Wins vs. 6th-Seed Cutline",
     category = "standings",
     categoryLabel = "Standings & Parity",
     phase = 1L,
     previewPng = "gif_playoff_prob_bump.png",
-    desc = "AL and NL simulated postseason qualification progression race across chronological milestone dates with seed thresholds."
+    desc = "AL and NL projected wins relative to the 6th-seed playoff cutline across the season, by division."
   ),
   "gif_pythag_luck_scatter.gif" = list(
     title = "Pythagorean Luck & RS vs. RA Scatter",

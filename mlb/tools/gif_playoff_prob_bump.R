@@ -81,11 +81,16 @@ generate_gif_playoff_prob_bump <- function(season = 2026,
   all_dates <- sort(unique(reg$game_d))
   milestone_dates <- all_dates[round(seq(10, length(all_dates), length.out = n_frames))]
 
-  # Elo ratings lookup if available
-  elo_df <- if (file.exists(elo_file)) readRDS(elo_file) else data.frame()
-  if (nrow(elo_df) > 0) {
-    elo_df$date <- as.Date(substr(elo_df$game_date, 1, 10))
+  # Elo ratings lookup (required; no 1500 fallback)
+  if (!file.exists(elo_file)) {
+    viz_stop_no_data("gif_playoff_prob_bump.R",
+                     sprintf("Elo ratings file not found at '%s'. Run mlb_elo_engine.R first.", elo_file))
   }
+  elo_df <- readRDS(elo_file)
+  if (nrow(elo_df) == 0) {
+    viz_stop_no_data("gif_playoff_prob_bump.R", "Elo ratings cache is empty.")
+  }
+  elo_df$date <- as.Date(substr(elo_df$game_date, 1, 10))
 
   prog_list <- list()
 
@@ -124,13 +129,7 @@ generate_gif_playoff_prob_bump <- function(season = 2026,
       mutate(
         league_rank = row_number(),
         threshold_wins = proj_wins[7],
-        prob_playoff = round(100 / (1 + exp((threshold_wins - proj_wins) * 0.70)), 1),
-        prob_playoff = case_when(
-          league_rank <= 4 ~ pmax(prob_playoff, 80.0),
-          league_rank <= 6 ~ pmax(prob_playoff, 55.0),
-          league_rank >= 12 ~ pmin(prob_playoff, 5.0),
-          TRUE ~ prob_playoff
-        ),
+        cutline_margin = round(proj_wins - threshold_wins, 1),
         step_idx = f_idx,
         date = cur_d
       ) %>%
@@ -152,21 +151,20 @@ generate_gif_playoff_prob_bump <- function(season = 2026,
     sub_data <- bump_df %>% filter(date <= cur_d)
     cur_pts  <- bump_df %>% filter(date == cur_d)
 
-    top_al <- cur_pts %>% filter(league == "American League") %>% arrange(desc(prob_playoff)) %>% slice(1)
-    top_nl <- cur_pts %>% filter(league == "National League") %>% arrange(desc(prob_playoff)) %>% slice(1)
+    top_al <- cur_pts %>% filter(league == "American League") %>% arrange(desc(cutline_margin)) %>% slice(1)
+    top_nl <- cur_pts %>% filter(league == "National League") %>% arrange(desc(cutline_margin)) %>% slice(1)
 
-    subtitle_txt <- sprintf("Through %s | Clinch Leaders: AL %s (%.0f%%) \u00b7 NL %s (%.0f%%)",
-                            format(cur_d, "%B %d, %Y"), top_al$team_abbreviation, top_al$prob_playoff,
-                            top_nl$team_abbreviation, top_nl$prob_playoff)
+    subtitle_txt <- sprintf("Through %s | Cutline Leaders: AL %s (%+.1f W) \u00b7 NL %s (%+.1f W)",
+                            format(cur_d, "%B %d, %Y"), top_al$team_abbreviation, top_al$cutline_margin,
+                            top_nl$team_abbreviation, top_nl$cutline_margin)
 
-    p <- ggplot(sub_data, aes(x = date, y = prob_playoff, group = team_id, color = division)) +
-      # 50% leverage bubble line and 90% lock line
-      geom_hline(yintercept = 50, linetype = "dashed", color = "#484F58", linewidth = 0.5) +
-      geom_hline(yintercept = 90, linetype = "dotted", color = "#30363D", linewidth = 0.5) +
+    p <- ggplot(sub_data, aes(x = date, y = cutline_margin, group = team_id, color = division)) +
+      # 6th-seed playoff cutline (0 games above/below 7th-place pace)
+      geom_hline(yintercept = 0, linetype = "dashed", color = "#484F58", linewidth = 0.6) +
       geom_line(linewidth = 0.85, alpha = 0.85) +
       geom_mlb_logos(
         data = cur_pts,
-        aes(x = date, y = prob_playoff, team_abbr = team_abbreviation),
+        aes(x = date, y = cutline_margin, team_abbr = team_abbreviation),
         width = 0.065,
         inherit.aes = FALSE
       ) +
@@ -178,9 +176,7 @@ generate_gif_playoff_prob_bump <- function(season = 2026,
         limits = c(min(milestone_dates), max(milestone_dates))
       ) +
       scale_y_continuous(
-        limits = c(-2, 105),
-        breaks = seq(0, 100, by = 25),
-        labels = function(x) paste0(x, "%")
+        labels = function(x) sprintf("%+.0f W", x)
       ) +
       theme_mlb_dark(base_size = 11) +
       theme(
@@ -189,11 +185,11 @@ generate_gif_playoff_prob_bump <- function(season = 2026,
         strip.text = element_text(face = "bold", size = 11)
       ) +
       labs(
-        title = sprintf("%d MLB Postseason Probability Progression Race", season),
+        title = sprintf("%d MLB Projected Wins vs. 6th-Seed Cutline Progression", season),
         subtitle = subtitle_txt,
         x = sprintf("Date (%d Regular Season)", season),
-        y = "Simulated Postseason Probability (%)",
-        caption = "Top 6 seeds per league qualify | Source: MLB Analytics Engine"
+        y = "Projected Wins vs. 6th-Seed Cutline",
+        caption = "0 W = 6th-seed playoff cutline (7th-place pace) | Source: MLB Analytics Engine"
       )
 
     fpath <- file.path(tmp_dir, sprintf("frame_%03d.png", idx))

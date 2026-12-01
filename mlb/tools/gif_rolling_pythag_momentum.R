@@ -118,11 +118,13 @@ generate_gif_rolling_pythag_momentum <- function(season = 2026,
     arrange(team_id, date, game_pk)
 
   # Calculate team game number and rolling pythag
+  win_window <- 10L
+  exp_val <- 1.83
   team_rolling <- long_games %>%
     group_by(team_id) %>%
     mutate(
       game_num = row_number(),
-      rolling_pythag = calc_rolling_pythag(rs, ra, window = 10),
+      rolling_pythag = calc_rolling_pythag(rs, ra, window = win_window),
       team_abbr = team_abbr_map[as.character(team_id)],
       division = team_div_map[as.character(team_id)]
     ) %>%
@@ -158,8 +160,9 @@ generate_gif_rolling_pythag_momentum <- function(season = 2026,
     # Dynamic top surge
     top_streak <- head_data %>% arrange(desc(rolling_pythag)) %>% slice(1)
     subtitle_txt <- sprintf(
-      "Through %s | Top 10-Game Momentum: %s (%.3f Exp Win %%)",
+      "Through %s | Top %d-Game Momentum: %s (%.3f Exp Win %%)",
       format(cur_date, "%b %d, %Y"),
+      win_window,
       top_streak$team_abbr,
       top_streak$rolling_pythag
     )
@@ -185,11 +188,11 @@ generate_gif_rolling_pythag_momentum <- function(season = 2026,
       ) +
       theme_mlb_dark(base_size = 11) +
       labs(
-        title = sprintf("%d MLB Rolling 10-Game Pythagorean Win %% Momentum", season),
+        title = sprintf("%d MLB Rolling %d-Game Pythagorean Win %% Momentum", season, win_window),
         subtitle = subtitle_txt,
         x = "Regular Season Game Number",
-        y = "10-Game Rolling Expected Pythagorean Win %",
-        caption = "Front-Office Macro Analytics | Exponent: 1.83 | mlbplotR"
+        y = sprintf("%d-Game Rolling Expected Pythagorean Win %%", win_window),
+        caption = sprintf("Front-Office Macro Analytics | Exponent: %.2f | mlbplotR", exp_val)
       )
 
     frame_path <- file.path(tmp_dir, sprintf("frame_%04d.png", i))
