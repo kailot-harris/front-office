@@ -1,10 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import { StandingsClient } from '@/components/StandingsClient';
 import { MatchupCard } from '@/components/MatchupCard';
 import { TeamsClient } from '@/components/TeamsClient';
 import PlayersClient from '@/components/PlayersClient';
-import { matchups, standings, teamEpa } from '../helpers/datasets';
+import QbEfficiencyScatter from '@/components/QbEfficiencyScatter';
+import DiagnosticsClient from '@/components/DiagnosticsClient';
+import { matchups, standings, teamEpa, diagnostics } from '../helpers/datasets';
 import qbsData from '@/public/data/player_qb_profiles.json';
 import type { QbProfile } from '@/lib/types';
 import { deriveActualTeamRecords } from '@/lib/standingsRecords';
@@ -73,15 +75,78 @@ describe('Bucket C null-with-reason UI rendering (#252 PR A)', () => {
     expect(screen.getAllByText('not available').length).toBeGreaterThanOrEqual(3);
   });
 
-  it('PlayersClient renders "not available" when off_cpoe_roll is null', () => {
+  it('PlayersClient renders "not available" when off_epa_roll and off_cpoe_roll are null', () => {
     const qbs = (qbsData as QbProfile[]).map((q) => ({
       ...q,
       jersey_number: null,
+      off_epa_roll: null,
       off_cpoe_roll: null,
       jersey_unavailable_reason: 'Jersey number not listed in roster cache',
+      epa_unavailable_reason: 'No passing or rushing plays recorded in 2024-2026',
       cpoe_unavailable_reason: 'No passing attempts with CPOE recorded',
     }));
     render(<PlayersClient initialQbs={qbs} />);
-    expect(screen.getAllByText(/not available/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('not available').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByTitle('No passing or rushing plays recorded in 2024-2026').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByTitle('No passing attempts with CPOE recorded').length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('DiagnosticsClient renders "not available" for empty calibration bins and empty curve reason (#252 PR B)', () => {
+    const diag = diagnostics();
+    const withEmptyBin = {
+      ...diag,
+      calibration_curve: diag.calibration_curve.map((b, idx) =>
+        idx === diag.calibration_curve.length - 1 ? { ...b, count: 0, actual_win_rate: null } : b,
+      ),
+    };
+    const { unmount } = render(<DiagnosticsClient data={withEmptyBin} />);
+    expect(screen.getByText('not available')).toBeInTheDocument();
+    unmount();
+
+    const emptyCurve = {
+      ...diag,
+      calibration_curve: [],
+      calibration_unavailable_reason: 'No graded games available to build calibration curve',
+    };
+    render(<DiagnosticsClient data={emptyCurve} />);
+    expect(screen.getAllByText('No graded games available to build calibration curve').length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('PlayersClient renders "career" tag for stat_basis "2024-2026" in leader cards, table, and detail panel, and QbEfficiencyScatter excludes career points (#252 PR B)', () => {
+    const base = (qbsData as QbProfile[]).slice(0, 2);
+    const seasonQb: QbProfile = {
+      ...base[0],
+      player_name: 'Season Starter',
+      team: 'BUF',
+      is_starter: true,
+      attempts_2026: 300,
+      attempts_career: 900,
+      off_epa_roll: 0.12,
+      off_cpoe_roll: 2.5,
+      stat_basis: '2026',
+    };
+    const careerQb: QbProfile = {
+      ...base[1],
+      player_name: 'Career Backup',
+      team: 'CAR',
+      is_starter: true,
+      attempts_2026: 1,
+      attempts_career: 198,
+      off_epa_roll: -0.05,
+      off_cpoe_roll: -1.2,
+      stat_basis: '2024-2026',
+    };
+    render(<PlayersClient initialQbs={[seasonQb, careerQb]} />);
+    // Appears in EPA Leaders, CPOE Leaders, and the table
+    expect(screen.getAllByText('career').length).toBeGreaterThanOrEqual(3);
+
+    // Clicking the table row opens the detail panel, which also shows the career tag
+    const tableRows = screen.getAllByText('Career Backup');
+    fireEvent.click(tableRows[tableRows.length - 1]);
+    expect(screen.getAllByText('career').length).toBeGreaterThanOrEqual(4);
+
+    // QbEfficiencyScatter excludes career-basis points
+    const { container } = render(<QbEfficiencyScatter qbs={[careerQb]} />);
+    expect(container.textContent).toContain('No quarterback efficiency coordinates available.');
   });
 });

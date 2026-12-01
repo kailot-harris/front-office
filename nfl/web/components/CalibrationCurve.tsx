@@ -7,9 +7,10 @@ import { exportSvgAsPng } from '@/lib/exportSvgAsPng';
 
 interface CalibrationCurveProps {
   bins: CalibrationBin[];
+  unavailableReason?: string | null;
 }
 
-export default function CalibrationCurve({ bins }: CalibrationCurveProps) {
+export default function CalibrationCurve({ bins, unavailableReason }: CalibrationCurveProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   const handleExportPng = () => {
@@ -30,15 +31,17 @@ export default function CalibrationCurve({ bins }: CalibrationCurveProps) {
   const getX = (val: number) => padding + val * innerWidth;
   const getY = (val: number) => height - padding - val * innerHeight;
 
-  // Calculate points
-  const points = bins.map((bin) => ({
-    x: getX(bin.predicted_mid),
-    y: getY(bin.actual_win_rate),
-    pred: bin.predicted_mid,
-    actual: bin.actual_win_rate,
-    count: bin.count,
-    binName: bin.bin,
-  }));
+  // Calculate points (skip empty bins where actual_win_rate is null)
+  const points = bins
+    .filter((bin): bin is CalibrationBin & { actual_win_rate: number } => bin.actual_win_rate !== null)
+    .map((bin) => ({
+      x: getX(bin.predicted_mid),
+      y: getY(bin.actual_win_rate),
+      pred: bin.predicted_mid,
+      actual: bin.actual_win_rate,
+      count: bin.count,
+      binName: bin.bin,
+    }));
 
   const linePath = points.reduce((acc, pt, idx) => {
     return `${acc} ${idx === 0 ? 'M' : 'L'} ${pt.x} ${pt.y}`;
@@ -90,6 +93,13 @@ export default function CalibrationCurve({ bins }: CalibrationCurveProps) {
       </div>
 
       <div className="relative w-full aspect-[5/3.5] max-h-[380px] select-none">
+        {points.length === 0 && (
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none z-10">
+            <span className="px-3 py-1.5 rounded bg-surface/90 border border-slate-700 text-xs font-mono text-slate-300">
+              {unavailableReason || 'not available'}
+            </span>
+          </div>
+        )}
         <svg
           viewBox={`0 0 ${width} ${height}`}
           role="img"

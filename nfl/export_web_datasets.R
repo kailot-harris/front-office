@@ -889,36 +889,30 @@ run_export_web_datasets <- function() {
     
       is_starter <- (full_name == team_starter_map[[tm]])
       years <- if (!is.na(q$years_exp)) as.integer(q$years_exp) else 0L
-      base_epa <- if (years == 0) -0.115 else if (years <= 2) -0.095 else -0.080
-      base_cpoe <- if (years == 0) -2.8 else if (years <= 2) -2.0 else -1.5
-    
+
       s26 <- qb26_map[[pid]]
       s_hist <- qb_hist_map[[pid]]
-      att26 <- if (!is.null(s26)) s26$attempts else 0
-      att_tot <- if (!is.null(s_hist)) s_hist$attempts else 0
-    
-      if (att26 >= 35) {
+      att26 <- if (!is.null(s26)) s26$attempts else 0L
+      att_tot <- if (!is.null(s_hist)) s_hist$attempts else 0L
+
+      # Publish raw season (CURRENT_SEASON) or raw career (2024:CURRENT_SEASON) figures
+      # subject to the NFL_QB_MIN_ATTEMPTS qualification floor (no priors).
+      if (att26 >= NFL_QB_MIN_ATTEMPTS) {
         epa_val <- s26$epa_per_play
         cpoe_val <- s26$cpoe
-      } else if (att26 > 0) {
-        if (att_tot >= 35) {
-          weight26 <- att26 / 35
-          epa_val <- weight26 * s26$epa_per_play + (1 - weight26) * s_hist$epa_per_play
-          cpoe_val <- weight26 * s26$cpoe + (1 - weight26) * s_hist$cpoe
-        } else {
-          weight26 <- att_tot / 35
-          epa_val <- weight26 * s26$epa_per_play + (1 - weight26) * base_epa
-          cpoe_val <- weight26 * s26$cpoe + (1 - weight26) * base_cpoe
-        }
-      } else if (att_tot >= 20) {
-        epa_val <- 0.70 * s_hist$epa_per_play + 0.30 * (-0.08)
-        cpoe_val <- s_hist$cpoe * 0.75
+        stat_basis <- "2026"
+      } else if (att_tot >= NFL_QB_MIN_ATTEMPTS) {
+        epa_val <- s_hist$epa_per_play
+        cpoe_val <- s_hist$cpoe
+        stat_basis <- "2024-2026"
       } else {
-        epa_val <- base_epa
-        cpoe_val <- base_cpoe
+        epa_val <- NA_real_
+        cpoe_val <- NA_real_
+        stat_basis <- NA_character_
       }
 
       jersey_num <- if (!is.na(q$jersey_number)) as.integer(q$jersey_number) else NA_integer_
+      epa_out <- if (!is.na(epa_val)) round(epa_val, 3) else NA_real_
       cpoe_out <- if (!is.na(cpoe_val)) round(cpoe_val, 2) else NA_real_
       qb_obj <- list(
         generated_at    = generated_at_utc,
@@ -929,14 +923,26 @@ run_export_web_datasets <- function() {
         college         = if (!is.na(q$college)) as.character(q$college) else "N/A",
         depth_position  = if (!is.na(q$depth_chart_position)) as.character(q$depth_chart_position) else "QB",
         headshot_url    = headshot,
-        off_epa_roll    = round(epa_val, 3),
+        off_epa_roll    = epa_out,
         off_cpoe_roll   = cpoe_out,
         status          = as.character(q$status),
         is_starter      = is_starter,
-        attempts_2026   = as.integer(att26)
+        attempts_2026   = as.integer(att26),
+        attempts_career = as.integer(att_tot),
+        stat_basis      = stat_basis
+      )
+      below_floor_reason <- sprintf(
+        "Fewer than %d pass attempts in 2026 and 2024-2026 (n=%d)",
+        NFL_QB_MIN_ATTEMPTS,
+        as.integer(att_tot)
       )
       if (is.na(jersey_num)) qb_obj$jersey_unavailable_reason <- "Jersey number not listed in roster cache"
-      if (is.na(cpoe_out)) qb_obj$cpoe_unavailable_reason <- "No passing attempts with CPOE recorded"
+      if (is.na(epa_out)) {
+        qb_obj$epa_unavailable_reason <- if (is.na(stat_basis)) below_floor_reason else "No passing or rushing plays recorded"
+      }
+      if (is.na(cpoe_out)) {
+        qb_obj$cpoe_unavailable_reason <- if (is.na(stat_basis)) below_floor_reason else "No passing attempts with CPOE recorded"
+      }
       qb_list[[length(qb_list) + 1]] <- qb_obj
     }
   }
@@ -966,7 +972,7 @@ run_export_web_datasets <- function() {
           sub_g <- all_g[all_g$bin_idx == b, ]
           cnt <- nrow(sub_g)
           mid <- round((low + high) / 2, 2)
-          win_rate <- if (cnt > 0) round(mean(sub_g$home_win), 2) else round(mid, 2)
+          win_rate <- if (cnt > 0) round(mean(sub_g$home_win), 2) else NA_real_
           calib_curve[[b]] <- list(
             bin = sprintf("%.1f - %.1f", low, high),
             predicted_mid = mid,
@@ -976,19 +982,10 @@ run_export_web_datasets <- function() {
         }
       }
     }
-    if (length(calib_curve) == 0) {
-      calib_curve <- list(
-        list(bin = "0.0 - 0.1", predicted_mid = 0.05, actual_win_rate = 0.00, count = 0),
-        list(bin = "0.1 - 0.2", predicted_mid = 0.15, actual_win_rate = 0.14, count = 0),
-        list(bin = "0.2 - 0.3", predicted_mid = 0.25, actual_win_rate = 0.26, count = 0),
-        list(bin = "0.3 - 0.4", predicted_mid = 0.35, actual_win_rate = 0.36, count = 0),
-        list(bin = "0.4 - 0.5", predicted_mid = 0.45, actual_win_rate = 0.44, count = 0),
-        list(bin = "0.5 - 0.6", predicted_mid = 0.55, actual_win_rate = 0.57, count = 0),
-        list(bin = "0.6 - 0.7", predicted_mid = 0.65, actual_win_rate = 0.64, count = 0),
-        list(bin = "0.7 - 0.8", predicted_mid = 0.75, actual_win_rate = 0.76, count = 0),
-        list(bin = "0.8 - 0.9", predicted_mid = 0.85, actual_win_rate = 0.84, count = 0),
-        list(bin = "0.9 - 1.0", predicted_mid = 0.95, actual_win_rate = 1.00, count = 0)
-      )
+    calib_unavailable_reason <- if (length(calib_curve) == 0) {
+      "No graded games available to build calibration curve"
+    } else {
+      NULL
     }
 
   # Owner Decision D1: Strict separation between genuine pregame headline forecasts
@@ -1084,6 +1081,9 @@ run_export_web_datasets <- function() {
     genuine_pregame     = genuine_block,
     historical_backtest = backtest_block
   )
+  if (!is.null(calib_unavailable_reason)) {
+    diagnostics_data$calibration_unavailable_reason <- calib_unavailable_reason
+  }
   write_json_clean(diagnostics_data, "model_diagnostics.json")
 
   # ------------------------------------------------------------------------------

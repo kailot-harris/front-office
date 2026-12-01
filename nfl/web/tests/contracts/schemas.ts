@@ -178,19 +178,22 @@ export const qbProfileSchema = z.object({
   college: z.string(),
   depth_position: z.string().min(1),
   headshot_url: z.string().url(),
-  off_epa_roll: z.number().min(-2).max(2),
+  off_epa_roll: z.number().min(-2).max(2).nullable(),
   off_cpoe_roll: z.number().min(-30).max(30).nullable(),
   status: z.string().min(1),
   is_starter: z.boolean().optional(),
   attempts_2026: z.number().int().min(0).optional(),
+  attempts_career: z.number().int().min(0).optional(),
+  stat_basis: z.enum(['2026', '2024-2026']).nullable().optional(),
   jersey_unavailable_reason: z.string().nullable().optional(),
+  epa_unavailable_reason: z.string().nullable().optional(),
   cpoe_unavailable_reason: z.string().nullable().optional(),
 }).strict();
 
 export const calibrationBinSchema = z.object({
   bin: z.string().min(1),
   predicted_mid: prob,
-  actual_win_rate: prob,
+  actual_win_rate: prob.nullable(),
   count: z.number().int().min(0),
 }).strict();
 
@@ -228,7 +231,8 @@ export const diagnosticsDatasetSchema = z.object({
     elo_dynamic: prob,
     ridge_massey_fallback: prob.optional(),
   }).strict(),
-  calibration_curve: z.array(calibrationBinSchema).nonempty(),
+  calibration_curve: z.array(calibrationBinSchema),
+  calibration_unavailable_reason: z.string().nullable().optional(),
   genuine_pregame: modelTrackRecordSchema,
   historical_backtest: modelTrackRecordSchema,
 }).strict();

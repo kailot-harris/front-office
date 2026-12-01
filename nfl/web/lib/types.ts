@@ -157,19 +157,22 @@ export interface QbProfile {
   college: string;
   depth_position: string;
   headshot_url: string;
-  off_epa_roll: number;
+  off_epa_roll: number | null;
   off_cpoe_roll: number | null;
   status: string;
   is_starter?: boolean;
   attempts_2026?: number;
+  attempts_career?: number;
+  stat_basis?: '2026' | '2024-2026' | null;
   jersey_unavailable_reason?: string | null;
+  epa_unavailable_reason?: string | null;
   cpoe_unavailable_reason?: string | null;
 }
 
 export interface CalibrationBin {
   bin: string;
   predicted_mid: number;
-  actual_win_rate: number;
+  actual_win_rate: number | null;
   count: number;
 }
 
@@ -199,6 +202,7 @@ export interface DiagnosticsDataset {
     ridge_massey_fallback?: number;
   };
   calibration_curve: CalibrationBin[];
+  calibration_unavailable_reason?: string | null;
   genuine_pregame: ModelTrackRecord;
   historical_backtest: ModelTrackRecord;
 }

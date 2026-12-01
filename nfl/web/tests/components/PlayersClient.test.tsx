@@ -56,7 +56,7 @@ describe('PlayersClient leaderboards', () => {
 
   it('the EPA podium holds the top three qualified quarterbacks', () => {
     render(<PlayersClient initialQbs={all} />);
-    const top3 = [...qualified].sort((a, b) => b.off_epa_roll - a.off_epa_roll).slice(0, 3);
+    const top3 = [...qualified].sort((a, b) => (b.off_epa_roll ?? -Infinity) - (a.off_epa_roll ?? -Infinity)).slice(0, 3);
     for (const qb of top3) {
       expect(screen.getAllByText(qb.player_name).length, `${qb.player_name} missing from the EPA podium`).toBeGreaterThan(0);
     }
@@ -76,9 +76,9 @@ describe('PlayersClient leaderboards', () => {
     // outrank real starters on the podium.
     const unqualifiedLeader = [...all]
       .filter((q) => !q.is_starter && (q.attempts_2026 ?? 0) < 35)
-      .sort((a, b) => b.off_epa_roll - a.off_epa_roll)[0];
+      .sort((a, b) => (b.off_epa_roll ?? -Infinity) - (a.off_epa_roll ?? -Infinity))[0];
     if (!unqualifiedLeader) return;
-    const podium = [...qualified].sort((a, b) => b.off_epa_roll - a.off_epa_roll).slice(0, 3);
+    const podium = [...qualified].sort((a, b) => (b.off_epa_roll ?? -Infinity) - (a.off_epa_roll ?? -Infinity)).slice(0, 3);
     expect(podium.map((q) => q.player_name)).not.toContain(unqualifiedLeader.player_name);
   });
 
@@ -157,14 +157,14 @@ describe('PlayersClient sorting', () => {
 
   it('defaults to EPA descending', () => {
     const { table } = renderPlayers();
-    const expected = [...all].sort((a, b) => b.off_epa_roll - a.off_epa_roll)[0].player_name;
+    const expected = [...all].sort((a, b) => (b.off_epa_roll ?? -Infinity) - (a.off_epa_roll ?? -Infinity))[0].player_name;
     expect(rowOrder(table)[0]).toBe(expected);
   });
 
   it('clicking the active EPA header flips to ascending', () => {
     const { table } = renderPlayers();
     clickHeader(table, /EPA \/ Play/i);
-    const expected = [...all].sort((a, b) => a.off_epa_roll - b.off_epa_roll)[0].player_name;
+    const expected = [...all].sort((a, b) => (a.off_epa_roll ?? Infinity) - (b.off_epa_roll ?? Infinity))[0].player_name;
     expect(rowOrder(table)[0]).toBe(expected);
   });
 
