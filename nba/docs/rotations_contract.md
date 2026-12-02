@@ -18,18 +18,25 @@ Every schema is `.strict()`: an unexpected key fails validation.
 All files live under `web/public/data/rotations/`. Team codes in file names are
 lower case (`nyk`, `lal`); inside files they are the upper-case codes used
 everywhere else on the site. Season labels look like `2026-27`. The current
-season is `season_label(CURRENT_SEASON)` in `config.R`; the prior season is
-`2025-26`.
+season is `season_label(CURRENT_SEASON)` in `config.R`. Every file is published
+for the current season only: the rotation stage (`build_rotation_dataset.R`)
+builds no other season, and after a team's current-season files are published
+it deletes that team's `<team>_stints_<season>.json` files of any other season.
+A team whose stage run failed keeps all of its old files until its next
+successful run.
 
 | File | One per | Seasons |
 |---|---|---|
-| `rotations/<team>_stints_<season>.json` | team and season | 2026-27 and 2025-26 |
+| `rotations/<team>_stints_<season>.json` | team | current season only |
 | `rotations/<team>_cards.json` | team | current season only |
 | `rotations/<team>_map.json` | team | current season only |
 | `rotations/index.json` | site | - |
 
-Pilot teams are `ROTATION_PILOT_TEAMS` (NYK, LAL). No rotation files are
-published by #295; the test-only fixtures are described at the end.
+Teams with live rotation pages are `ROTATION_PILOT_TEAMS` in `config.R`: all 30
+teams (`ROTATION_ALL_TEAMS`; the name is kept from the two-team pilot so the
+contract does not change). The daily stage writes every team's files; a team
+whose first build fails has no files until a later run succeeds. The test-only
+fixtures are described at the end.
 
 ## Common field types
 
@@ -105,6 +112,52 @@ file's team's side: `team_margin = net_points` when `is_home` is true, and
 stint's margin unflipped makes every away split read backwards. The contract
 test catches this because `team_margin` must equal
 `team_points - opponent_points`, and those two are counted from the events.
+
+### A miss and its rebound share a stint
+
+Events are placed in stints by `join_events_to_stints()` in
+`build_rotation_events.R`. Two steps decide where each event lands:
+
+1. **Boundary repair** (per event). When play order puts an event in a stint
+   whose five does not hold the player it names, and the event sits on a
+   boundary where two stints meet at the same clock, the event moves to the
+   neighbouring stint at that clock whose five does hold the player. This
+   covers events the feed logs on the wrong side of a substitution.
+2. **Pair rule** (applied after the repair). A missed shot and the rebound of
+   that miss always land in the same stint. The ball is live between them, so
+   no real substitution can come in between. `classify_game_events()` records
+   each rebound's `rebound_of` (the `game_play_number` of the miss it follows).
+   The pair goes to the earlier of its two stints whose five holds both the
+   shooter and the rebounder, and whose clock span holds both events. If that
+   fails, it goes to the later stint. If neither stint fits, the pair stays
+   split and the whole game is left out of the export with the reason
+   "rebound(s) not in the stint of the miss they follow". No event is dropped,
+   moved to a stint that does not contain its player, or recounted.
+
+**Why the pair rule exists (2026-12-02).** HOU vs SAS on 2026-10-23
+(game 401909096), Q2 at 4:13: after a timeout and an overturned coach's
+challenge, the feed logged three substitutions (one took the HOU rebounder out)
+and only then the SAS missed layup (play 192) and the HOU defensive rebound
+(play 193). Row order, `game_play_number` and `sequence_number` all agree on
+that order, so re-sorting does not help. The boundary repair moved the rebound
+back to the rebounder's earlier stint. The miss stayed in the later stint,
+because the shooter was in both fives. The earlier stint then had 3 HOU
+defensive rebounds against 2 SAS misses, and failed the contract invariant
+`dreb <= dreb_chances`.
+
+The same pattern is common with free throws. The feed often logs a
+substitution between the last free throw and its rebound. Adding the rule moved
+722 of 20,834 stints (all 30 teams, 2026-27 to date), all in adjacent pairs.
+Per-game and per-player totals did not change.
+
+**Checks.** The R file checks (`rotation_file_checks.R`) now test every per-stint
+invariant that the web contract (`web/tests/contracts/rotationInvariants.ts`)
+tests, including `oreb <= oreb_chances <= misses` and
+`dreb <= dreb_chances <= opponent misses`. A team whose files break one of them
+fails inside the rotation stage and keeps its last good files; it does not
+pass R and then block the whole publish at assertion G. The regression test is
+`tests/test_rotation_boundary.R`, on real fixture data from that game
+(`tests/fixtures/rotation_boundary_{pbp,box}.csv`).
 
 ### How the 11 stats come from the counts
 
@@ -213,8 +266,8 @@ The rotation map: who plays which minutes.
 |---|---|
 | `generated_at` | |
 | `current_season` | Season label of `CURRENT_SEASON`. |
-| `seasons` | Seasons with stint files, newest first (`seasons[0] == current_season`). |
-| `teams[]` | All 30 teams: `team`, `pilot_active` (true exactly for `ROTATION_PILOT_TEAMS`). |
+| `seasons` | Seasons with stint files, newest first (`seasons[0] == current_season`). With stints published for the current season only, this is `[current_season]`; an older season is listed only while a failed team still holds its stale stints file. |
+| `teams[]` | All 30 teams: `team`, `pilot_active` (the exporter sets it true exactly for `ROTATION_PILOT_TEAMS`; the checks accept any subset of that list, so an index written before a team was added still passes). |
 
 ## Invariants
 
@@ -266,7 +319,7 @@ Map files:
 
 Index:
 
-21. 30 distinct teams; `pilot_active` true exactly for the pilot teams;
+21. 30 distinct teams; `pilot_active` true only for teams in `ROTATION_PILOT_TEAMS`;
     `seasons[0] == current_season`.
 
 ## Sample tiers (explorer)

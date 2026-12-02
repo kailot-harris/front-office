@@ -323,13 +323,24 @@ describe('rotation contract: map file invariants', () => {
 });
 
 describe('rotation contract: index file invariants', () => {
-  it('the index fixture passes, with NYK and LAL the only active pilots', () => {
+  it('the index fixture passes, with two of the 30 live teams active', () => {
     expect(indexViolations(indexFixture)).toEqual([]);
+    expect(indexFixture.teams.filter((t) => t.pilot_active)).toHaveLength(2);
   });
 
-  it('negative: a third active team fails', () => {
+  it('the index fixture lists the current season only (stints are published for it alone)', () => {
+    expect(indexFixture.seasons).toEqual([indexFixture.current_season]);
+  });
+
+  it('an index with all 30 teams active passes', () => {
+    const all = clone(indexFixture);
+    for (const t of all.teams) t.pilot_active = true;
+    expect(indexViolations(all)).toEqual([]);
+  });
+
+  it('negative: an active team outside ROTATION_PILOT_TEAMS fails', () => {
     const bad = clone(indexFixture);
-    bad.teams.find((t) => t.team === 'BOS')!.pilot_active = true;
+    bad.teams[0] = { ...bad.teams[0], team: 'XYZ' as RotationIndex['teams'][number]['team'], pilot_active: true };
     expect(indexViolations(bad).some((m) => m.includes('pilot_active'))).toBe(true);
   });
 

@@ -8,11 +8,17 @@
 import type { RotationStatCategory, RotationStatKey } from '@/lib/types';
 
 /**
- * Pilot team slugs used by generateStaticParams when
- * public/data/rotations/index.json has not been published yet. Mirrors
- * ROTATION_PILOT_TEAMS in config.R (NYK, LAL); file names and URLs use lower case.
+ * Slugs of the teams with live rotation pages, used by generateStaticParams and
+ * the landing page when public/data/rotations/index.json has not been published
+ * yet. Mirrors ROTATION_PILOT_TEAMS in config.R (all 30 teams, the order of
+ * ROTATION_ALL_TEAMS); file names and URLs use lower case. The identifier keeps
+ * its pilot-era name so the code matches the index's `pilot_active` field.
  */
-export const ROTATION_PILOT_TEAM_SLUGS_FALLBACK: readonly string[] = ['nyk', 'lal'];
+export const ROTATION_PILOT_TEAM_SLUGS_FALLBACK: readonly string[] = [
+  'atl', 'bos', 'bkn', 'cha', 'chi', 'cle', 'dal', 'den', 'det', 'gsw',
+  'hou', 'ind', 'lac', 'lal', 'mem', 'mia', 'mil', 'min', 'nop', 'nyk',
+  'okc', 'orl', 'phi', 'phx', 'por', 'sac', 'sas', 'tor', 'uta', 'was',
+];
 
 /**
  * Mirrors ROTATION_MAX_CARDS in config.R: cards shown per team, all Impact

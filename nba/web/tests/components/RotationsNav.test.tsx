@@ -43,7 +43,7 @@ describe('Rotations navigation', () => {
     expect(labels[at + 1]).toBe('Defense');
     const link = within(aside).getByRole('link', { name: /Rotations/ });
     expect(link).toHaveAttribute('href', '/rotations');
-    expect(link).toHaveTextContent('Pilot');
+    expect(link).not.toHaveTextContent(/pilot/i);
   });
 
   it('the entry is marked current on the rotations page and opens its group', () => {

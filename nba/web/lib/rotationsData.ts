@@ -1,7 +1,7 @@
 /**
  * Build-time loaders for the rotation analysis files (NBA_analytics#294).
  * Server only: reads web/public/data/rotations/*.json with fs. A missing file
- * is normal until the pilot publishes, so it returns null instead of throwing;
+ * is normal until a team's first build publishes, so it returns null instead of throwing;
  * pages then render their shell with ROTATION_DATA_MISSING_MESSAGE.
  */
 import { promises as fs } from 'fs';
@@ -51,7 +51,11 @@ export function readRotationMap(
   return readJsonOrNull<RotationMapFile>(path.join(dataDir, `${slug}_map.json`));
 }
 
-/** Lower-case slugs of the pilot-active teams: from index.json when present, else the fallback. */
+/**
+ * Lower-case slugs of the teams with live rotation pages (`pilot_active` in
+ * index.json, a name kept from the pilot): from index.json when present, else
+ * the fallback.
+ */
 export function pilotSlugsFromIndex(index: RotationIndex | null): string[] {
   if (!index) return [...ROTATION_PILOT_TEAM_SLUGS_FALLBACK];
   return index.teams.filter((t) => t.pilot_active).map((t) => rotationTeamSlug(t.team));

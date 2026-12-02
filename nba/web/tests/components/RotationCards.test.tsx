@@ -7,11 +7,13 @@
  */
 import { describe, expect, it } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import {
   ROTATION_CARDS_SCOPE_LINE,
   RotationCards,
   adjustedRawText,
   formatSigned,
+  nearQualifyingCountText,
   rotationCardSentence,
 } from '@/components/rotations/RotationCards';
 import {
@@ -200,9 +202,48 @@ describe('RotationCards: empty state', () => {
     expect(screen.getByRole('link', { name: 'How these findings are checked' })).toBeInTheDocument();
   });
 
-  it('says so when no pair is close to qualifying', () => {
+  it('says so when no pair is close to qualifying, as plain text with no drawer', () => {
     render(<RotationCards team="LAL" cards={{ ...lal, near_qualifying: [] }} />);
-    expect(screen.getByText('No pair is close to the minutes floor yet.')).toBeInTheDocument();
+    expect(screen.getByText('No pair is close to the minutes floor yet.')).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Close to qualifying' })).toBeInTheDocument();
+    expect(screen.queryByTestId('rotation-near-qualifying-drawer')).toBeNull();
+    expect(screen.queryByTestId('rotation-near-qualifying')).toBeNull();
+  });
+});
+
+describe('RotationCards: close-to-qualifying drawer', () => {
+  it('is closed by default, while the cards, also-passed list and bar text stay visible', () => {
+    render(<RotationCards team="NYK" cards={nyk} />);
+    const drawer = screen.getByTestId('rotation-near-qualifying-drawer');
+    expect(drawer.tagName).toBe('DETAILS');
+    expect(drawer).not.toHaveAttribute('open');
+    expect(screen.getByTestId('rotation-near-qualifying')).not.toBeVisible();
+    expect(screen.getAllByTestId('rotation-card')[0]).toBeVisible();
+    expect(screen.getByTestId('rotation-also-passed')).toBeVisible();
+    expect(screen.getByTestId('rotation-bar-text')).toBeVisible();
+  });
+
+  it('shows the pairing count in its summary, singular for one', () => {
+    render(<RotationCards team="NYK" cards={nyk} />);
+    const summary = within(screen.getByTestId('rotation-near-qualifying-drawer')).getByText(/^Close to qualifying/);
+    expect(summary).toHaveTextContent('Close to qualifying (2 pairings)');
+    expect(nearQualifyingCountText(1)).toBe('1 pairing');
+    expect(nearQualifyingCountText(47)).toBe('47 pairings');
+  });
+
+  it('reads "1 pairing" in the summary of a file with one near-qualifying pair', () => {
+    render(<RotationCards team="LAL" cards={lal} />);
+    expect(screen.getByTestId('rotation-near-qualifying-drawer')).toHaveTextContent('Close to qualifying (1 pairing)');
+  });
+
+  it('reveals the list when the summary is clicked', async () => {
+    const user = userEvent.setup();
+    render(<RotationCards team="NYK" cards={nyk} />);
+    const drawer = screen.getByTestId('rotation-near-qualifying-drawer');
+    await user.click(within(drawer).getByText('Close to qualifying (2 pairings)'));
+    expect(drawer).toHaveAttribute('open');
+    expect(screen.getByTestId('rotation-near-qualifying')).toBeVisible();
+    expect(within(screen.getByTestId('rotation-near-qualifying')).getAllByRole('listitem')).toHaveLength(2);
   });
 });
 

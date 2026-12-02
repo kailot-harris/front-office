@@ -1,17 +1,32 @@
 /**
- * Rotation analysis routes (NBA_analytics#298): /rotations and a pilot team page
+ * Rotation analysis routes (NBA_analytics#298): /rotations and a team page
  * render under the site's basePath and have no serious or critical axe
  * violations in light and dark mode (same gate as axe.spec.ts).
- * The built site has no map file yet (NBA_analytics#300), so the team page's
- * rotation map slot shows the empty state; it gets its own scoped axe check.
- * The filled map is covered by tests/components/RotationMap.test.tsx.
+ * The map and cards slots are read from the committed files at build time, so
+ * each scoped check follows what is committed: the filled slot when the team's
+ * file exists, the not-published state when it does not. The explorer fetches
+ * its stints in the browser; its check blocks that request to test the
+ * not-published state. Filled details are covered by the component tests.
  */
+import fs from 'fs';
+import path from 'path';
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { ROTATION_DATA_MISSING_MESSAGE } from '../../lib/rotationsConfig';
+import { ROTATION_EXPLORER_SEASONS_FALLBACK } from '../../lib/rotationSplits';
 
 const ROUTES = ['/rotations', '/rotations/nyk'] as const;
 const BLOCKING = new Set(['serious', 'critical']);
+const ROTATIONS_DIR = path.join(process.cwd(), 'public', 'data', 'rotations');
+const isPublished = (file: string): boolean => fs.existsSync(path.join(ROTATIONS_DIR, file));
+const NYK_MAP_PUBLISHED = isPublished('nyk_map.json');
+const NYK_CARDS_PUBLISHED = isPublished('nyk_cards.json');
+// Seasons the explorer offers: the committed index's `seasons`, else the fallback.
+const EXPLORER_SEASONS: readonly string[] = (() => {
+  if (!isPublished('index.json')) return ROTATION_EXPLORER_SEASONS_FALLBACK;
+  const index = JSON.parse(fs.readFileSync(path.join(ROTATIONS_DIR, 'index.json'), 'utf8')) as { seasons?: string[] };
+  return index.seasons && index.seasons.length > 0 ? index.seasons : ROTATION_EXPLORER_SEASONS_FALLBACK;
+})();
 
 for (const colorScheme of ['light', 'dark'] as const) {
   test.describe(`rotations axe (${colorScheme})`, () => {
@@ -39,14 +54,20 @@ for (const colorScheme of ['light', 'dark'] as const) {
       });
     }
 
-    test(`/rotations/nyk map slot shows the empty state with no violations in ${colorScheme} mode`, async ({ page }) => {
+    test(`/rotations/nyk map slot has no violations in ${colorScheme} mode`, async ({ page }) => {
       test.setTimeout(120_000);
       await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
       await page.goto('/rotations/nyk', { waitUntil: 'load' });
-      const slot = page.getByRole('region', { name: 'Rotation map' });
+      // exact: the filled map also holds a region named "NYK rotation map grid".
+      const slot = page.getByRole('region', { name: 'Rotation map', exact: true });
       await expect(slot).toBeVisible();
-      await expect(slot.getByTestId('rotation-map-missing')).toHaveText('Rotation data has not been published yet.');
-      await expect(slot.getByRole('table')).toHaveCount(0);
+      if (NYK_MAP_PUBLISHED) {
+        await expect(slot.getByTestId('rotation-map-table')).toBeVisible();
+        await expect(slot.getByTestId('rotation-map-missing')).toHaveCount(0);
+      } else {
+        await expect(slot.getByTestId('rotation-map-missing')).toHaveText(ROTATION_DATA_MISSING_MESSAGE);
+        await expect(slot.getByRole('table')).toHaveCount(0);
+      }
 
       const results = await new AxeBuilder({ page })
         .include('[data-testid="slot-rotation-map"]')
@@ -58,17 +79,22 @@ for (const colorScheme of ['light', 'dark'] as const) {
   });
 }
 
-// Insight cards slot (NBA_analytics#301). Until the pipeline publishes
-// <team>_cards.json the built site shows the slot's not-published state, so
-// that is what is checked here, scoped to the slot, in both colour schemes.
+// Insight cards slot (NBA_analytics#301): the filled slot when nyk_cards.json
+// is committed, else the not-published state, scoped to the slot, in both
+// colour schemes.
 for (const colorScheme of ['light', 'dark'] as const) {
-  test(`/rotations/nyk insight cards slot (no cards file) has no serious or critical violations in ${colorScheme} mode`, async ({ page }) => {
+  test(`/rotations/nyk insight cards slot has no serious or critical violations in ${colorScheme} mode`, async ({ page }) => {
     test.setTimeout(120_000);
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
     await page.goto('/rotations/nyk', { waitUntil: 'load' });
     const slot = page.getByTestId('slot-insight-cards');
     await expect(slot.getByRole('heading', { name: 'Insight cards' })).toBeVisible();
-    await expect(slot.getByTestId('rotation-cards-missing')).toHaveText(ROTATION_DATA_MISSING_MESSAGE);
+    if (NYK_CARDS_PUBLISHED) {
+      await expect(slot.getByTestId('rotation-cards')).toBeVisible();
+      await expect(slot.getByTestId('rotation-cards-missing')).toHaveCount(0);
+    } else {
+      await expect(slot.getByTestId('rotation-cards-missing')).toHaveText(ROTATION_DATA_MISSING_MESSAGE);
+    }
 
     const results = await new AxeBuilder({ page })
       .include('[data-testid="slot-insight-cards"]')
@@ -81,20 +107,32 @@ for (const colorScheme of ['light', 'dark'] as const) {
   });
 }
 
-// Explorer slot (NBA_analytics#304). The built site has no stints files, so the
-// explorer fetches data/rotations/nyk_stints_<season>.json under the basePath,
-// gets a 404 and shows the not-published state. That state is checked here,
+// Explorer slot (NBA_analytics#304). The explorer fetches
+// data/rotations/nyk_stints_<season>.json under the basePath in the browser.
+// The test answers that request with a 404, whatever is committed, so the
+// slot shows its not-published state. That state is checked here,
 // scoped to the slot, in both colour schemes; the filled explorer is covered by
 // tests/components/RotationExplorer.test.tsx with the real parity fixture.
+// The URL carries a ?season=2025-26 link. Stints are published for the current
+// season only, so once the index lists one season the explorer falls back to
+// it and shows a plain label (no season choice). While a committed index still
+// lists several seasons, the link's season is selected in the season select.
 for (const colorScheme of ['light', 'dark'] as const) {
-  test(`/rotations/nyk explorer slot (no stints file) has no serious or critical violations in ${colorScheme} mode`, async ({ page }) => {
+  test(`/rotations/nyk explorer slot (stints request answered 404) has no serious or critical violations in ${colorScheme} mode`, async ({ page }) => {
     test.setTimeout(120_000);
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    await page.route('**/data/rotations/nyk_stints_*.json', (route) => route.fulfill({ status: 404, body: '' }));
     await page.goto('/rotations/nyk?season=2025-26&on=1,2#explorer', { waitUntil: 'load' });
     const slot = page.locator('section#explorer');
     await expect(slot.getByRole('heading', { name: 'Explorer' })).toBeVisible();
     await expect(slot.getByTestId('rotation-explorer-missing')).toHaveText(ROTATION_DATA_MISSING_MESSAGE);
-    await expect(slot.getByTestId('rotation-explorer-season')).toHaveValue('2025-26');
+    const linked = EXPLORER_SEASONS.includes('2025-26') ? '2025-26' : EXPLORER_SEASONS[0];
+    if (EXPLORER_SEASONS.length > 1) {
+      await expect(slot.getByTestId('rotation-explorer-season')).toHaveValue(linked);
+    } else {
+      await expect(slot.getByTestId('rotation-explorer-season')).toHaveText(linked);
+      await expect(slot.getByRole('combobox')).toHaveCount(0);
+    }
 
     const results = await new AxeBuilder({ page })
       .include('[data-testid="slot-explorer"]')
@@ -107,13 +145,13 @@ for (const colorScheme of ['light', 'dark'] as const) {
   });
 }
 
-test('the landing page links the pilot team and the methodology page', async ({ page }) => {
+test('the landing page links a team page and the methodology page', async ({ page }) => {
   await page.goto('/rotations', { waitUntil: 'load' });
   await expect(page.getByTestId('rotation-team-tile')).toHaveCount(30);
   await page.getByRole('link', { name: /New York Knicks/ }).click();
   await expect(page).toHaveURL(/\/rotations\/nyk\/?$/);
   await expect(page.locator('h1')).toContainText('New York Knicks');
-  await expect(page.getByRole('region', { name: 'Rotation map' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Rotation map', exact: true })).toBeVisible();
 
   await page.goto('/rotations', { waitUntil: 'load' });
   await page.getByRole('link', { name: 'How the rotation analysis works' }).click();

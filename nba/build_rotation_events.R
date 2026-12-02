@@ -32,6 +32,17 @@
 # clock whose five does contain him. Substitutions made between periods are logged at the new period's opening
 # clock and apply before its first event (stint_clock_utils.R).
 #
+# Pair rule, applied after that repair: a missed shot and the rebound of that
+# miss always land in the same stint. The ball stays live between them, so no
+# substitution can come in between; when the feed logs one (or the repair moves
+# only one of the two), the pair goes to the earlier of its two stints whose
+# fives contain both named players and whose clock span holds both events, else
+# to the later one. Example: after an overturned coach's challenge, the feed can
+# insert the miss and its rebound after the substitutions made during the
+# stoppage, so the rebounder has already "left" by play order; the repair
+# moves his rebound back to his stint and the pair rule brings the miss with
+# it. A pair that fits neither stint stays split, and its game is left out.
+#
 # A stint whose clock span is zero (two substitution runs at the same clock with
 # free throws between them) cannot be a contract stint (minutes must be
 # positive). Its events are merged into the neighbouring stint of the same period
@@ -78,8 +89,8 @@
 #   games           regular-season games only (season_type 2).
 # A game is left out of the file, and listed with its reason, when its stints
 # cannot be reconciled with its events: stint minutes short of the game length,
-# a counted event by a player not in the five, or stint points that do not add
-# up to the final score.
+# a counted event by a player not in the five, a counted rebound whose miss is
+# in another stint, or stint points that do not add up to the final score.
 # ==============================================================================
 
 if (!exists("game_side_map")) {
@@ -146,14 +157,18 @@ classify_game_events <- function(g, side_of) {
     side[is.na(a1) | is.na(side)] <- tside[is.na(a1) | is.na(side)]
   }
   # Which miss does each rebound follow? The last field goal or free throw before it.
+  # rebound_of is that miss's game_play_number, so the join can keep the two in
+  # one stint (the pair rule in join_events_to_stints()).
   last_shot <- NA_integer_
   follows <- rep(NA_character_, nrow(g))
   follows_side <- rep(NA, nrow(g))
+  follows_play <- rep(NA_real_, nrow(g))
   for (i in seq_len(nrow(g))) {
     if (is_fga[i] || is_ft[i]) last_shot <- i
     else if ((is_oreb[i] || is_dreb[i]) && !is.na(last_shot) && !made[last_shot]) {
       follows[i] <- if (is_fga[last_shot]) "fg" else "ft"
       follows_side[i] <- side[last_shot]
+      follows_play[i] <- g$game_play_number[last_shot]
     }
   }
   elapsed <- event_elapsed_seconds(g)
@@ -175,6 +190,7 @@ classify_game_events <- function(g, side_of) {
     assist_id = ifelse(is_fga & made, a2, NA_character_),
     rebound_follows = follows,
     rebound_follows_home = follows_side,
+    rebound_of = follows_play,
     stringsAsFactors = FALSE
   )[keep, ]
   rownames(ev) <- NULL
@@ -221,6 +237,27 @@ join_events_to_stints <- function(events, stints_game) {
     nb <- nb[sk$period[nb] == sk$period[k] & has_rows[nb] &
                (sk$end_clock[nb] >= events$t[i] & sk$start_clock[nb] <= events$t[i])]
     for (k2 in nb) if (fits(k2, i)) { events$stint_key[i] <- sk$stint_key[k2]; break }
+  }
+  # Pair rule: a missed shot and the rebound of that miss share one stint. No
+  # substitution can be made between a miss and its rebound (the ball stays
+  # live), so a substitution logged between them, or a repair above that moved
+  # only one of them, would split one possession across two lineups. The pair
+  # goes to the earlier of its two stints whose fives contain both named
+  # players and whose clock span holds both events, else to the later one; if
+  # neither fits, the pair stays split and team_game_stints() reports the game.
+  shot_i <- match(events$rebound_of, events$play)
+  for (r in which(!is.na(shot_i))) {
+    s <- shot_i[r]
+    if (is.na(events$stint_key[r]) || is.na(events$stint_key[s]) ||
+        events$stint_key[r] == events$stint_key[s]) next
+    ks <- sort(match(c(events$stint_key[s], events$stint_key[r]), sk$stint_key))
+    tt <- range(events$t[c(s, r)])
+    for (k in ks) {
+      if (sk$start_clock[k] <= tt[1] && tt[2] <= sk$end_clock[k] && fits(k, s) && fits(k, r)) {
+        events$stint_key[c(s, r)] <- sk$stint_key[k]
+        break
+      }
+    }
   }
   events$boundary_moved <- !is.na(pos) & events$stint_key != sk$stint_key[pos]
 
@@ -322,6 +359,11 @@ team_game_stints <- function(team, stints_game, events) {
     lost <- ev[us & !is.na(ev$player_id) & !(ev$player_id %in% mine) &
                  ev$kind %in% c("fga", "fta", "oreb", "dreb", "tov"), ]
     if (nrow(lost)) problems <- c(problems, sprintf("%s: %d %s event(s) by players not in the five", key, nrow(lost), team))
+    # a counted rebound whose miss is in another stint (the pair rule could not
+    # place both in one five) would break rebounds <= chances: the game goes
+    split <- ev[ev$kind %in% c("oreb", "dreb") & !is.na(ev$player_id) & ev$rebound_follows %in% "fg" &
+                  !(events$stint_key[match(ev$rebound_of, events$play)] %in% sk$members[[k]]), ]
+    if (nrow(split)) problems <- c(problems, sprintf("%s: %d rebound(s) not in the stint of the miss they follow", key, nrow(split)))
     opp_fg <- ev[them & ev$kind == "fga", ]
     opp_ft <- ev[them & ev$kind == "fta", ]
     os <- list(fga = nrow(opp_fg), fgm = sum(opp_fg$made),
@@ -453,7 +495,7 @@ export_rotation_stints <- function(team, season, out_dir, inputs = NULL,
       so <- sum(vapply(res$stints, function(s) s$opponent_points, numeric(1)))
       if (sp != tp || so != op)
         res$problems <- c(res$problems, sprintf("stint points %d-%d != final %d-%d", sp, so, tp, op))
-      bad <- grep("not in the five|!= final|net_points", res$problems, value = TRUE)
+      bad <- grep("not in the five|!= final|net_points|stint of the miss", res$problems, value = TRUE)
       if (length(bad)) why <- paste(unique(sub("^[0-9-]+: ", "", bad)), collapse = "; ")
     }
     if (!is.null(why)) {

@@ -60,10 +60,10 @@ export const ROTATION_FLOOR_MINUTES_DEFAULT = 300;
 
 /**
  * Seasons the explorer offers when rotations/index.json has not been
- * published: the current season (season_label(CURRENT_SEASON) in config.R),
- * then the prior one.
+ * published: the current season only (season_label(CURRENT_SEASON) in
+ * config.R), the only season whose stints files are published.
  */
-export const ROTATION_EXPLORER_SEASONS_FALLBACK: readonly string[] = ['2026-27', '2025-26'];
+export const ROTATION_EXPLORER_SEASONS_FALLBACK: readonly string[] = ['2026-27'];
 
 /** Two-sided 95% normal quantile used for the interval. */
 export const ROTATION_INTERVAL_Z = 1.96;

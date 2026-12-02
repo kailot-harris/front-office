@@ -302,9 +302,18 @@ LEADERS_RAPM_CACHE_FILE <- "rapm_ratings_leaders.rds"
 # feed is docs/rotations_contract.md; the web tests mirror these values in
 # web/tests/contracts/rotations.contract.test.ts, so change both together.
 #
-# ROTATION_PILOT_TEAMS: teams whose rotation pages are live (pilot_active in
-#   rotations/index.json). Expanding past the pilot needs the owner's sign-off.
-ROTATION_PILOT_TEAMS <- c("NYK", "LAL")
+# ROTATION_ALL_TEAMS: the 30 team codes used across the site (web/lib/teams.ts,
+#   teamEnum in web/tests/contracts/schemas.ts), in the order index.json lists
+#   them. The one hand-typed copy; build_rotation_cards.R and
+#   rotation_file_checks.R fall back to the same list only when sourced without
+#   this file, and tests/test_rotation_file_checks.R checks those copies match.
+ROTATION_ALL_TEAMS <- c("ATL", "BOS", "BKN", "CHA", "CHI", "CLE", "DAL", "DEN", "DET", "GSW",
+                        "HOU", "IND", "LAC", "LAL", "MEM", "MIA", "MIL", "MIN", "NOP", "NYK",
+                        "OKC", "ORL", "PHI", "PHX", "POR", "SAC", "SAS", "TOR", "UTA", "WAS")
+# ROTATION_PILOT_TEAMS: teams with live rotation pages (pilot_active in
+#   rotations/index.json). The name is kept from the two-team pilot so the JSON
+#   contract does not change; the owner signed off on all 30 teams.
+ROTATION_PILOT_TEAMS <- ROTATION_ALL_TEAMS
 # ROTATION_FLOOR_MINUTES_DEFAULT: minimum shared minutes for a pair before any
 #   card can be shown, used for every stat until the per-stat reliability study
 #   (#302) sets its own floors. A quick study on net rating found it near noise

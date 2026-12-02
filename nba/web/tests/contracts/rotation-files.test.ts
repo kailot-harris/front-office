@@ -13,7 +13,9 @@
  *
  * Every `*_stints_*.json`, `*_cards.json` and `*_map.json` file there, and
  * `index.json` when present, must parse with its schema and pass its
- * invariants; the directory must hold at least one stint file. The publish
+ * invariants; the directory must hold at least one stint file, and the
+ * index's `seasons` must be the seasons that have stint files there (stints
+ * are published for the current season only, so normally just that). The publish
  * gate's R-side check of the same files is rotation_file_checks.R (assertion R);
  * zod here stays the authority.
  */
@@ -87,6 +89,13 @@ describe.skipIf(!DIR)(`rotation files in ${LABEL}`, () => {
       expect(parsed.success ? [] : parsed.error.issues.slice(0, 10)).toEqual([]);
       if (!parsed.success) return;
       expect(indexViolations(parsed.data as RotationIndex)).toEqual([]);
+    });
+
+    it('index.json: seasons lists exactly the seasons with stint files (plus the current season)', () => {
+      const ix = read('index.json') as RotationIndex;
+      const withFiles = new Set(files.map((f) => f.replace(/^[a-z]{3}_stints_(\d{4}-\d{2})\.json$/, '$1')));
+      withFiles.add(ix.current_season);
+      expect([...ix.seasons].sort()).toEqual([...withFiles].sort());
     });
   }
 });

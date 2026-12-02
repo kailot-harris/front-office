@@ -21,7 +21,13 @@
  *
  * URL: ?season=&on=&off= (rotationExplorerHref / parseRotationExplorerParams)
  * pre-sets the split, and the URL is kept in sync with history.replaceState as
- * the reader changes it.
+ * the reader changes it. A season that is not in `seasons` (an old link to a
+ * season whose stints are no longer published) falls back to the first,
+ * current, season.
+ *
+ * Season control: a select when there are several seasons; with one season
+ * (stints are published for the current season only) a plain, non-interactive
+ * label.
  */
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -255,24 +261,33 @@ export function RotationExplorer({
       </p>
 
       <div className="flex flex-wrap items-end gap-4">
-        <div>
-          <label htmlFor={`${ids}-season`} className="block text-xs text-slate-400">
-            Season
-          </label>
-          <select
-            id={`${ids}-season`}
-            data-testid="rotation-explorer-season"
-            className="rounded-md border border-slate-700 bg-surface-raised px-2 py-1 text-sm text-slate-100"
-            value={sel.season}
-            onChange={(e) => update({ ...sel, season: e.target.value })}
-          >
-            {seasons.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-        </div>
+        {seasons.length > 1 ? (
+          <div>
+            <label htmlFor={`${ids}-season`} className="block text-xs text-slate-400">
+              Season
+            </label>
+            <select
+              id={`${ids}-season`}
+              data-testid="rotation-explorer-season"
+              className="rounded-md border border-slate-700 bg-surface-raised px-2 py-1 text-sm text-slate-100"
+              value={sel.season}
+              onChange={(e) => update({ ...sel, season: e.target.value })}
+            >
+              {seasons.map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : (
+          <div>
+            <p className="text-xs text-slate-400">Season</p>
+            <p className="py-1 text-sm text-slate-100" data-testid="rotation-explorer-season">
+              {sel.season}
+            </p>
+          </div>
+        )}
         {(sel.on.length > 0 || sel.off.length > 0) && (
           <button
             type="button"

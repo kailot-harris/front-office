@@ -299,6 +299,8 @@ active <- teams[vapply(ix$teams, `[[`, logical(1), "pilot_active")]
 ok("index: 30 distinct teams", length(teams) == 30L && !anyDuplicated(teams))
 ok("index: pilot_active exactly for ROTATION_PILOT_TEAMS", setequal(active, ROTATION_PILOT_TEAMS))
 ok("index: current season first", identical(ix$seasons[[1]], season_label(CURRENT_SEASON)))
+ok("index: the current season only while no other season has a stint file",
+   identical(unlist(ix$seasons), season_label(CURRENT_SEASON)))
 invisible(file.create(file.path(out_dir, sprintf("nyk_stints_%s.json", season_label(CURRENT_SEASON - 1L)))))
 ix2 <- fromJSON(export_rotation_index(out_dir), simplifyVector = FALSE)
 ok("index: seasons with stint files, newest first",

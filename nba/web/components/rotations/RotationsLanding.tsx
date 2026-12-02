@@ -1,6 +1,7 @@
 /**
- * /rotations landing (NBA_analytics#298): one tile per team. Pilot-active teams
- * link to their rotation page; the rest say "pilot: coming later" with no link.
+ * /rotations landing (NBA_analytics#298): one tile per team. Teams with live
+ * rotation pages link to them; a team that is not active (for example, one
+ * whose first build has not published) says "Not published yet" with no link.
  */
 import React from 'react';
 import Link from 'next/link';
@@ -9,7 +10,7 @@ import { TeamLogo } from '@/components/TeamLogo';
 import { ROTATION_DATA_MISSING_MESSAGE, rotationTeamSlug } from '@/lib/rotationsConfig';
 
 export interface RotationsLandingProps {
-  /** Lower-case slugs of the pilot-active teams (from index.json, or the fallback constant). */
+  /** Lower-case slugs of the teams with live pages (`pilot_active` in index.json, or the fallback constant). */
   pilotSlugs: readonly string[];
   /** False when rotations/index.json has not been published yet. */
   dataPublished: boolean;
@@ -27,8 +28,8 @@ export function RotationsLanding({ pilotSlugs, dataPublished }: RotationsLanding
       <header className="space-y-2">
         <h1 className="text-2xl font-bold text-slate-100">Rotation analysis</h1>
         <p className="text-sm text-slate-300 max-w-3xl">
-          How each team&apos;s lineups and pairings perform together. The pilot covers two teams
-          while the method and layout settle; the rest follow after a review.
+          How each team&apos;s lineups and pairings perform together, for all 30 teams. Pick a team
+          to see its rotation map, checked pairing findings and an explorer.
         </p>
         <p className="text-sm">
           <Link href="/rotations/methodology" className="font-medium text-indigo-400 hover:underline">
@@ -48,7 +49,7 @@ export function RotationsLanding({ pilotSlugs, dataPublished }: RotationsLanding
               <span className="min-w-0">
                 <span className="block font-semibold text-slate-100">{team.fullName}</span>
                 <span className="block text-xs text-slate-400">
-                  {isActive ? 'Pilot team: view rotations' : 'pilot: coming later'}
+                  {isActive ? 'View rotations' : 'Not published yet'}
                 </span>
               </span>
             </>

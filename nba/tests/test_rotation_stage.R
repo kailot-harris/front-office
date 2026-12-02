@@ -6,9 +6,11 @@
 # team's published files stay byte-identical, the other team's files update,
 # the stage logs ">>> [ROTATION-FAILED]" and returns normally, and
 # run_stage() (taken from run_full_pipeline.R) reports it COMPLETED so the
-# pipeline goes on. Also: the previous season's stints are written only when
-# missing, a build that fails validation is never swapped in, and an index
-# failure keeps the old index.
+# pipeline goes on. Also: only the current season's stints are built; a
+# team's other-season stints are deleted only after its current-season
+# publish succeeded (and kept when it failed), index.json lists only the
+# seasons that still have stint files, a build that fails validation is never
+# swapped in, and an index failure keeps the old index.
 #
 # Runs without cache/ on CI: every exporter is a stub writing the test-only
 # fixtures of tests/fixtures/rotation_stage_fixture.R, into temporary copies
@@ -91,8 +93,11 @@ lal_cur <- c("lal_stints_2026-27.json", "lal_cards.json", "lal_map.json")
 # ------------------------------------------------------------------------------
 cat("1. Forced failure in NYK's cards export\n")
 pub <- rotation_fixture_dir(REPO_ROOT)
-write_rotation_fixture(rotation_fixture_obj(REPO_ROOT, "stints", "NYK", "2025-26"),
-                       file.path(pub, "nyk_stints_2025-26.json"))
+# Stale previous-season stints for both teams, as published before this change.
+for (tm in c("NYK", "LAL")) {
+  write_rotation_fixture(rotation_fixture_obj(REPO_ROOT, "stints", tm, "2025-26"),
+                         file.path(pub, sprintf("%s_stints_2025-26.json", tolower(tm))))
+}
 ok("fixture publish dir is structurally valid before the run", length(guard_off(pub)) == 0L)
 nyk_before <- md5_of(pub, c(nyk_cur, "nyk_stints_2025-26.json"))
 lal_before <- md5_of(pub, lal_cur)
@@ -101,7 +106,7 @@ r <- capture(run_rotation_dataset(teams = c("NYK", "LAL"), season = 2027L, publi
                                   exporters = s$exporters, validator = guard_off))
 ok("the stage does not throw", is.null(r$error))
 ok("NYK is reported failed and LAL published", identical(r$value$failed, "NYK") && identical(r$value$ok, "LAL"))
-ok("NYK's old files (current and previous season) are byte-identical",
+ok("NYK's old files (current and stale previous season) are byte-identical",
    identical(md5_of(pub, c(nyk_cur, "nyk_stints_2025-26.json")), nyk_before))
 ok("every LAL current-season file was replaced", all(md5_of(pub, lal_cur) != lal_before))
 ok("LAL's files carry the new stamp", all(vapply(file.path(pub, lal_cur), stamp_of, character(1)) == NEW_STAMP))
@@ -110,15 +115,48 @@ ok("the failure is logged with the isolated tag",
 ok("the tag says the old files are kept", any(grepl("previously published files are kept", r$messages, fixed = TRUE)))
 ok("no [FAILED]/[FAIL]/[WARN] stage-warning shape is logged",
    !any(grepl(">>> \\[(WARN|FAIL|FAILED)\\]", r$messages)))
-ok("NYK previous-season stints (present) were not rebuilt", !("NYK 2026" %in% s$calls$stints))
-ok("LAL previous-season stints (missing) were written", "LAL 2026" %in% s$calls$stints &&
-     file.exists(file.path(pub, "lal_stints_2025-26.json")))
+ok("only current-season stints were built", identical(sort(s$calls$stints), c("LAL 2027", "NYK 2027")))
+ok("LAL's stale 2025-26 stints were deleted after its publish", !file.exists(file.path(pub, "lal_stints_2025-26.json")))
+ok("the deletion is logged", any(grepl("^>>> \\[ROTATION\\] LAL: deleted lal_stints_2025-26[.]json", r$messages)))
+ok("NYK (failed) keeps its stale stints and logs no deletion",
+   file.exists(file.path(pub, "nyk_stints_2025-26.json")) && !any(grepl("NYK: deleted", r$messages, fixed = TRUE)))
+ok("no stale-stints deletion failure is logged", !any(grepl("stale stints", r$messages, fixed = TRUE)))
 idx <- jsonlite::fromJSON(file.path(pub, "index.json"), simplifyVector = FALSE)
-ok("index.json was rewritten and lists both seasons",
+ok("index.json was rewritten and still lists 2025-26 while NYK's stale file remains",
    identical(idx$generated_at, NEW_STAMP) && identical(unlist(idx$seasons), c("2026-27", "2025-26")))
 ok("no hidden temporary files are left in the published dir",
    !length(list.files(pub, all.files = TRUE, no.. = TRUE, pattern = "^[.]")))
 ok("the published dir is still structurally valid", length(guard_off(pub)) == 0L)
+
+# ------------------------------------------------------------------------------
+cat("1b. A clean run deletes every stale season and the index lists the current season only\n")
+s1b <- make_stubs()
+r1b <- capture(run_rotation_dataset(teams = c("NYK", "LAL"), season = 2027L, publish_dir = pub,
+                                    exporters = s1b$exporters, validator = guard_off))
+ok("both teams publish", setequal(r1b$value$ok, c("NYK", "LAL")) && !length(r1b$value$failed))
+ok("NYK's stale 2025-26 stints are deleted on the next successful run",
+   !file.exists(file.path(pub, "nyk_stints_2025-26.json")) &&
+     any(grepl("^>>> \\[ROTATION\\] NYK: deleted nyk_stints_2025-26[.]json", r1b$messages)))
+ok("the published dir holds exactly index, cards, map and current stints per team",
+   setequal(list.files(pub), c("index.json", nyk_cur, lal_cur)))
+idx1b <- jsonlite::fromJSON(file.path(pub, "index.json"), simplifyVector = FALSE)
+ok("index.json seasons is the current season only", identical(unlist(idx1b$seasons), "2026-27"))
+ok("the published dir is structurally valid after the deletions", length(guard_off(pub)) == 0L)
+
+cat("1c. Stale-stints deletion touches only <team>_stints_<YYYY-YY>.json of that team\n")
+d1c <- tempfile("rot_stale_"); dir.create(d1c)
+keep1c <- c("nyk_stints_2026-27.json", "nyk_cards.json", "nyk_map.json", "index.json",
+            "bos_stints_2025-26.json", "nyk_stints_2025-26.json.bak", "nyk_stints_2025.json",
+            "xnyk_stints_2025-26.json", ".nyk_stints_2025-26.json.old")
+gone1c <- c("nyk_stints_2025-26.json", "nyk_stints_2024-25.json")
+invisible(file.create(file.path(d1c, c(keep1c, gone1c))))
+r1c <- capture(rotation_remove_stale_stints("NYK", 2027L, d1c))
+ok("both stale NYK seasons are deleted and returned",
+   setequal(r1c$value, gone1c) && !any(file.exists(file.path(d1c, gone1c))))
+ok("every other file is left alone", all(file.exists(file.path(d1c, keep1c))))
+ok("each deletion is logged", sum(grepl("^>>> \\[ROTATION\\] NYK: deleted ", r1c$messages)) == 2L)
+r1d <- capture(rotation_remove_stale_stints("NYK", 2027L, file.path(d1c, "absent")))
+ok("an absent directory deletes nothing and does not throw", is.null(r1d$error) && !length(r1d$value))
 
 # ------------------------------------------------------------------------------
 cat("2. Through run_stage(): the pipeline goes on\n")
@@ -185,9 +223,8 @@ ok("the teams still update", setequal(r4$value$ok, c("NYK", "LAL")))
 pub5 <- file.path(tempfile("rot_first_"), "rotations")
 r5 <- capture(run_rotation_dataset(teams = c("NYK", "LAL"), season = 2027L, publish_dir = pub5,
                                    exporters = make_stubs()$exporters, validator = guard_off))
-ok("a first run creates the directory with every file",
-   all(file.exists(file.path(pub5, c(nyk_cur, lal_cur, "index.json",
-                                    "nyk_stints_2025-26.json", "lal_stints_2025-26.json")))))
+ok("a first run creates the directory with every current-season file and nothing else",
+   setequal(list.files(pub5), c(nyk_cur, lal_cur, "index.json")))
 r6 <- capture(run_rotation_dataset(teams = "NYK", season = 2027L, publish_dir = tempfile("rot_x_"),
                                    exporters = list(), validator = guard_off))
 ok("broken exporters are caught and tagged, never thrown",

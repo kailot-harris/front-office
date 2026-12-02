@@ -48,10 +48,15 @@ const rStr = (vars: Map<string, string>, name: string): string => {
   if (!m) throw new Error(`${name} is not a string: ${raw}`);
   return m[1];
 };
-const rStrVec = (vars: Map<string, string>, name: string): string[] => {
-  const raw = vars.get(name) ?? '';
-  const m = /^c\((.*)\)$/.exec(raw);
-  if (!m) throw new Error(`${name} is not a c() vector: ${raw}`);
+/**
+ * A character vector `NAME <- c("A", "B", ...)` from an R source, which may span
+ * several lines; `NAME <- OTHER` (one upper-case name) is followed to OTHER.
+ */
+const rStrVec = (src: string, name: string, depth = 0): string[] => {
+  const alias = new RegExp(`^${name}\\s*<-\\s*([A-Z][A-Z0-9_]*)\\s*(#.*)?$`, 'm').exec(src);
+  if (alias && depth < 3) return rStrVec(src, alias[1], depth + 1);
+  const m = new RegExp(`^${name}\\s*<-\\s*c\\(([^)]*)\\)`, 'm').exec(src);
+  if (!m) throw new Error(`${name} is not a c() vector`);
   return m[1].split(',').map((x) => x.trim().replace(/^"|"$/g, ''));
 };
 
@@ -73,7 +78,7 @@ const check = (actual: unknown, expected: unknown, what: string) => {
 };
 
 describe('rotation methodology numbers match config.R', () => {
-  it('scalars and the pilot list', () => {
+  it('scalars and the list of teams with live pages', () => {
     check(M.fdrQ, rNum(cfg, 'ROTATION_FDR_Q'), 'ROTATION_FDR_Q');
     check(M.fdrMethod, rStr(cfg, 'ROTATION_FDR_METHOD'), 'ROTATION_FDR_METHOD');
     check(M.fdrMethodName, 'Benjamini-Hochberg', 'BH plain name');
@@ -83,7 +88,9 @@ describe('rotation methodology numbers match config.R', () => {
     check(M.smallSampleMinutes, rNum(cfg, 'ROTATION_SMALL_SAMPLE_MINUTES'), 'ROTATION_SMALL_SAMPLE_MINUTES');
     check(M.floorDefault, rNum(cfg, 'ROTATION_FLOOR_MINUTES_DEFAULT'), 'ROTATION_FLOOR_MINUTES_DEFAULT');
     check(M.floorMin, rNum(cfg, 'ROTATION_FLOOR_MINUTES_MIN'), 'ROTATION_FLOOR_MINUTES_MIN');
-    check([...M.pilotTeams], rStrVec(cfg, 'ROTATION_PILOT_TEAMS'), 'ROTATION_PILOT_TEAMS');
+    check([...M.pilotTeams], rStrVec(configR, 'ROTATION_PILOT_TEAMS'), 'ROTATION_PILOT_TEAMS');
+    check(rStrVec(configR, 'ROTATION_PILOT_TEAMS'), rStrVec(configR, 'ROTATION_ALL_TEAMS'), 'all 30 teams are live');
+    check(M.pilotTeams.length, 30, '30 teams');
   });
 
   it('one floor per stat, in contract order, equal to ROTATION_FLOOR_MINUTES_<STAT>', () => {

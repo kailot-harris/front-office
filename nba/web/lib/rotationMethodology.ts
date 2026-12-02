@@ -4,7 +4,7 @@
  *
  * Sources, checked by tests/unit/rotationMethodology.test.ts:
  *   - config.R, the ROTATION_* block (q, method, bootstrap N, caps, floors,
- *     small-sample minutes, pilot teams);
+ *     small-sample minutes, teams with live rotation pages);
  *   - docs/rotation_floor_study.md (study data counts, the rule's thresholds,
  *     the floor table: floor, tier and reliability per stat);
  *   - rotation_models.R (ridge prior minutes, bootstrap percentiles);
@@ -33,8 +33,12 @@ export interface RotationFloorRow {
 }
 
 export const ROTATION_METHODOLOGY = {
-  /** ROTATION_PILOT_TEAMS. */
-  pilotTeams: ['NYK', 'LAL'] as readonly string[],
+  /** ROTATION_PILOT_TEAMS: teams with live rotation pages (all 30, in config.R order). */
+  pilotTeams: [
+    'ATL', 'BOS', 'BKN', 'CHA', 'CHI', 'CLE', 'DAL', 'DEN', 'DET', 'GSW',
+    'HOU', 'IND', 'LAC', 'LAL', 'MEM', 'MIA', 'MIL', 'MIN', 'NOP', 'NYK',
+    'OKC', 'ORL', 'PHI', 'PHX', 'POR', 'SAC', 'SAS', 'TOR', 'UTA', 'WAS',
+  ] as readonly string[],
 
   /** ROTATION_FDR_Q: false discovery rate across one team's Impact tests. */
   fdrQ: 0.1,

@@ -1,6 +1,6 @@
 /**
  * Build-time rotation loaders (NBA_analytics#298): missing files are null, only
- * the requested team's file is read, and pilot slugs come from index.json.
+ * the requested team's file is read, and live-team slugs come from index.json.
  * Uses a temp directory; the fixtures are copied there for the test only.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { getRotationPilotSlugs, readRotationCards, readRotationIndex, readRotationMap } from '@/lib/rotationsData';
+import { ROTATION_PILOT_TEAM_SLUGS_FALLBACK } from '@/lib/rotationsConfig';
 
 const FIXTURES = path.join(process.cwd(), 'tests', 'fixtures', 'rotations');
 let dir: string;
@@ -27,13 +28,15 @@ afterAll(() => {
 });
 
 describe('rotation loaders', () => {
-  it('return null when files are missing and fall back to the pilot constant', async () => {
+  it('return null when files are missing and fall back to all 30 team slugs', async () => {
     expect(await readRotationIndex(empty)).toBeNull();
     expect(await readRotationCards('nyk', empty)).toBeNull();
-    expect(await getRotationPilotSlugs(empty)).toEqual(['nyk', 'lal']);
+    const fallback = await getRotationPilotSlugs(empty);
+    expect(fallback).toEqual([...ROTATION_PILOT_TEAM_SLUGS_FALLBACK]);
+    expect(fallback).toHaveLength(30);
   });
 
-  it('read pilot slugs from index.json when present', async () => {
+  it('read live-team slugs from index.json when present (the fixture lists two)', async () => {
     expect((await getRotationPilotSlugs(dir)).sort()).toEqual(['lal', 'nyk']);
   });
 

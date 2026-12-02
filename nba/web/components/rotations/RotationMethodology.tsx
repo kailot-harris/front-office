@@ -81,8 +81,8 @@ export function RotationMethodology({ generatedAt }: RotationMethodologyProps) {
         <div className={card}>
           <p>
             The rotation analysis looks at pairs of teammates. For each pair it compares how the team does while
-            both players are on the floor together with how it does the rest of the time. Pages cover the pilot
-            teams ({listJoin(M.pilotTeams)}) for now; other teams follow after a review.
+            both players are on the floor together with how it does the rest of the time. Pages cover all{' '}
+            {M.pilotTeams.length} teams.
           </p>
           <p>
             Each team page has insight cards (checked findings), a rotation map (who plays which minutes) and an

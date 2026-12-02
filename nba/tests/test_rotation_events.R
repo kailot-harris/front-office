@@ -153,7 +153,10 @@ test_that("events follow the boundary rule start_clock < t <= end_clock", {
     g <- pbp[pbp$game_id == gid, ]
     sub_at <- function(t, play) any(g$type_text == "Substitution" & g$game_play_number < play &
                                       abs(event_elapsed_seconds(g) - t) < 1e-9)
-    expect_true(all(mapply(sub_at, ev$t[at_start], ev$play[at_start])), info = gid)
+    # ...or a miss that the pair rule moved into the stint of its rebound
+    with_rebound <- function(play, key) any(ev$rebound_of %in% play & ev$stint_key %in% key)
+    expect_true(all(mapply(sub_at, ev$t[at_start], ev$play[at_start]) |
+                      mapply(with_rebound, ev$play[at_start], ev$stint_key[at_start])), info = gid)
     # an event sharing a boundary clock is in the stint play order puts it in
     expect_true(all(!ev$boundary_moved | ev$t %in% c(m$start_clock, m$end_clock)))
   }

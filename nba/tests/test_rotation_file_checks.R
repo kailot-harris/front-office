@@ -3,8 +3,9 @@
 # validate_rotation_files() (rotation_file_checks.R) and the publish gate's
 # rotation checks in tools/publish_web.R (NBA_analytics#305, R6):
 #   1-3. the validator passes on good files and catches a schema break, a
-#        Style stat in cards, the card caps, broken invariants, a test-fixture
-#        marker and a betting term;
+#        Style stat in cards, the card caps, broken invariants (including the
+#        per-stint rebound-chance invariants of rotationInvariants.ts), a
+#        test-fixture marker and a betting term;
 #   4.   assertion R passes with no directory, passes on good files, fails on
 #        bad ones, and never requires freshness;
 #   5.   assertion D lists ">>> [ROTATION-FAILED]" lines but never fails on
@@ -93,8 +94,50 @@ p <- V(with_change("nyk_stints_2026-27.json", function(o) { o$season <- "2025-26
 ok("season does not match the file name", has(p, "season 2025-26 does not match the file name"))
 p <- V(with_change("nyk_stints_2026-27.json", function(o) { o$stints[[1]]$minutes <- o$stints[[1]]$minutes + 1; o }))
 ok("stint minutes that do not add up to the game length", has(p, "!= game length"))
+# Per-stint invariants mirrored from stintViolations() (rotationInvariants.ts).
+sid1 <- rotation_fixture_obj(REPO_ROOT, "stints")$stints[[1]]$stint_id
+p <- V(with_change("nyk_stints_2026-27.json", function(o) {
+  s <- o$stints[[1]]
+  s$player_counts[[1]]$dreb <- s$dreb_chances + 1L
+  o$stints[[1]] <- s; o }))
+ok("a stint with dreb > dreb_chances", has(p, paste0(sid1, ": dreb/dreb_chances inconsistent")))
+p <- V(with_change("nyk_stints_2026-27.json", function(o) {
+  s <- o$stints[[1]]
+  s$dreb_chances <- s$opponent_shooting$fga - s$opponent_shooting$fgm + 1L
+  s$player_counts[[1]]$dreb <- 0L
+  o$stints[[1]] <- s; o }))
+ok("a stint with dreb_chances > opponent misses", has(p, paste0(sid1, ": dreb/dreb_chances inconsistent")))
+p <- V(with_change("nyk_stints_2026-27.json", function(o) {
+  s <- o$stints[[1]]
+  s$player_counts[[1]]$oreb <- s$oreb_chances + 1L
+  o$stints[[1]] <- s; o }))
+ok("a stint with oreb > oreb_chances", has(p, paste0(sid1, ": oreb/oreb_chances inconsistent")))
+p <- V(with_change("nyk_stints_2026-27.json", function(o) {
+  o$stints[[1]]$player_counts[[1]]$ast <- 99L; o }))
+ok("a stint with more assists than made shots", has(p, paste0(sid1, ": assists exceed made shots")))
+p <- V(with_change("nyk_stints_2026-27.json", function(o) {
+  o$stints[[1]]$team_points <- o$stints[[1]]$team_points + 1L
+  o$stints[[1]]$team_margin <- o$stints[[1]]$team_margin + 1L; o }))
+ok("team_points that are not the counted points", has(p, paste0(sid1, ": team_points")) && has(p, "!= final"))
+p <- V(with_change("nyk_stints_2026-27.json", function(o) {
+  o$stints[[1]]$lineup[[2]] <- o$stints[[1]]$lineup[[1]]; o }))
+ok("a lineup without five distinct players", has(p, paste0(sid1, ": lineup not 5 distinct players")))
+p <- V(with_change("nyk_stints_2026-27.json", function(o) {
+  o$stints[[2]]$stint_id <- o$stints[[1]]$stint_id; o }))
+ok("a duplicate stint_id", has(p, paste0(sid1, ": duplicate stint_id")))
+p <- V(with_change("nyk_stints_2026-27.json", function(o) {
+  pc <- o$stints[[1]]$player_counts[[1]]
+  o$stints[[1]]$player_counts[[1]]$fgm_rim <- pc$fga_rim + 1L; o }))
+ok("a player with makes above attempts", has(p, "makes exceed attempts"))
+ok("index: the fixture's two active teams pass, a subset of the 30 live teams",
+   length(ROTATION_PILOT_TEAMS) == 30L && identical(V(good), character(0)))
+p <- V(with_change("index.json", function(o) { for (i in seq_along(o$teams)) o$teams[[i]]$pilot_active <- TRUE; o }))
+ok("index: all 30 teams active passes", identical(p, character(0)))
+saved_live <- ROTATION_PILOT_TEAMS
+ROTATION_PILOT_TEAMS <- c("NYK", "LAL")   # a shorter live list, to exercise the check
 p <- V(with_change("index.json", function(o) { o$teams[[1]]$pilot_active <- TRUE; o }))
-ok("index: pilot_active on a non-pilot team", has(p, "pilot_active must be true exactly for"))
+ROTATION_PILOT_TEAMS <- saved_live
+ok("index: pilot_active on a team without live pages", has(p, "pilot_active is true for team(s) without live rotation pages: ATL"))
 p <- V(with_change("index.json", function(o) { o$teams <- o$teams[-1]; o }))
 ok("index: 29 teams", has(p, "30 distinct team codes"))
 d <- rotation_fixture_dir(REPO_ROOT); writeLines("{}", file.path(d, "notes.json"))
@@ -163,11 +206,41 @@ ok("a [FAILED] line for the rotation script itself is still a stage warning",
 
 # ------------------------------------------------------------------------------
 cat("6. A and F never see rotation files\n")
-ok("WEB_DATA_FILES holds no rotations/ path", !any(grepl("rotations", WEB_DATA_FILES, fixed = TRUE)))
+# Relative to WEB_DATA_DIR, so a checkout path that contains "rotations" (a
+# worktree named after the feature, say) does not trip it.
+ok("WEB_DATA_FILES holds no rotations/ path",
+   !any(grepl("rotations", substring(WEB_DATA_FILES, nchar(WEB_DATA_DIR) + 1L), fixed = TRUE)))
 a <- .assert_mtime_freshness(Sys.time())
 ok("A's detail names no rotation file", !any(grepl("rotations|_stints_|_cards[.]json|_map[.]json", a$detail)))
 f <- .assert_payload_provenance(Sys.time())
 ok("F's file list holds no rotation file", !any(grepl("_stints_|_cards[.]json|_map[.]json", c(f$stale, f$unstamped))))
+
+# ------------------------------------------------------------------------------
+cat("7. One team list: config.R, and the fallbacks that mirror it\n")
+cfg <- new.env()
+sys.source(file.path(REPO_ROOT, "config.R"), envir = cfg)
+ok("config.R: ROTATION_ALL_TEAMS is 30 distinct codes",
+   length(cfg$ROTATION_ALL_TEAMS) == 30L && !anyDuplicated(cfg$ROTATION_ALL_TEAMS))
+ok("config.R: ROTATION_PILOT_TEAMS is all 30 teams, in the same order",
+   identical(cfg$ROTATION_PILOT_TEAMS, cfg$ROTATION_ALL_TEAMS))
+# The `if (!exists("ROTATION_ALL_TEAMS")) ...` fallback of a file, evaluated on its own.
+fallback_teams <- function(file) {
+  for (e in as.list(parse(file.path(REPO_ROOT, file), keep.source = FALSE))) {
+    if (is.call(e) && identical(e[[1]], as.name("if")) &&
+        identical(deparse(e[[2]]), "!exists(\"ROTATION_ALL_TEAMS\")")) {
+      env <- new.env()
+      eval(e[[3]], env)
+      return(env$ROTATION_ALL_TEAMS)
+    }
+  }
+  NULL
+}
+for (f in c("build_rotation_cards.R", "rotation_file_checks.R")) {
+  ok(sprintf("%s: its ROTATION_ALL_TEAMS fallback matches config.R", f),
+     identical(fallback_teams(f), cfg$ROTATION_ALL_TEAMS))
+}
+ok("rotation_file_checks.R: the index check uses the same 30 codes",
+   identical(ROTATION_CHECK_TEAMS, cfg$ROTATION_ALL_TEAMS))
 
 cat(sprintf("\n%d checks, %d failures\n", checks, failures))
 quit(status = if (failures == 0L) 0L else 1L)
