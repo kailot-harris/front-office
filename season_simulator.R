@@ -766,11 +766,18 @@ cat(sprintf(paste0(
   max(rating_disagreement_sd),
   NBA_TEAMS$team[which.max(rating_disagreement_sd)]))
 
-# Mixture, not average: each simulated season is taken whole from one variant,
-# chosen with the blend weights. Averaging the four win matrices season-by-season
-# cancelled most of the game-to-game randomness and left the win-total spread
-# about half its real size (SD under 2 wins with 60+ games left). The mixture keeps
-# the same expected wins and an honest spread.
+# Mixture for the width, exact blend for the mean. Each simulated season is taken
+# whole from one variant, chosen with the blend weights. Averaging the four win
+# matrices season-by-season cancelled most of the game-to-game randomness and left
+# the win-total SD about half its real size (under 2 wins with 60+ games left), so
+# the median, SD and percentiles below describe this mixture.
+# The mean does not (issue #322): the draw is seeded, so the realised share of
+# seasons per variant is the same on every run and is not the blend weights (for
+# example 0.337 / 0.270 / 0.205 / 0.188 against 0.35 / 0.25 / 0.20 / 0.20). For a
+# team the variants disagree on, that fixed tilt plus subsample noise moved the
+# mixture's row mean about half a win off the blend. ensemble_mean_wins is
+# therefore the exact weighted blend of the variant means, the same way
+# ensemble_playoff_prob and ensemble_title_prob are computed.
 # The league-wide draw uses the weights of the variants this run has; a team
 # missing one of those variants maps the same seeded uniforms through its own
 # renormalised weights.
@@ -786,7 +793,21 @@ for (k in seq_along(VARIANT_KEYS)) {
   if (length(idx)) ensemble_wins_matrix[idx] <- variant_sims[[VARIANT_KEYS[k]]]$wins_matrix[idx]
 }
 
-ensemble_mean_wins   <- round(rowMeans(ensemble_wins_matrix), 1)
+# Exact weighted blend of the variant mean wins (#322). `weights` is teams x
+# variants (0 = the team does not have that variant); `sims` is a named list of
+# variant simulations, each with a teams x sims `wins_matrix`, or NULL for a
+# variant that did not run. Only variants with weight > 0 contribute.
+weighted_variant_mean_wins <- function(weights, sims, keys = colnames(weights)) {
+  acc <- numeric(nrow(weights))
+  for (k in keys) {
+    s <- sims[[k]]
+    if (is.null(s)) next
+    has_k <- weights[, k] > 0
+    if (any(has_k)) acc[has_k] <- acc[has_k] + weights[has_k, k] * rowMeans(s$wins_matrix)[has_k]
+  }
+  round(acc, 1)
+}
+ensemble_mean_wins   <- weighted_variant_mean_wins(ens_weights, variant_sims, VARIANT_KEYS)
 ensemble_median_wins <- round(apply(ensemble_wins_matrix, 1, median), 1)
 ensemble_sd_wins     <- round(apply(ensemble_wins_matrix, 1, sd), 2)
 ensemble_p10         <- round(apply(ensemble_wins_matrix, 1, quantile, 0.10), 1)
