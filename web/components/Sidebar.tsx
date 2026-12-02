@@ -156,7 +156,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
     {
       href: '/rotations',
       label: 'Rotations',
-      badge: 'Pilot',
       icon: Repeat,
       desc: 'Lineups & pairings that work',
     },
@@ -314,13 +313,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center justify-between">
                               <span className="font-semibold">{item.label}</span>
-                              <span
-                                className={`text-[11px] sm:text-[10px] px-1.5 py-0.2 rounded font-mono font-medium ${
-                                  isActive ? 'bg-black/25 text-white' : 'bg-slate-800 text-slate-400'
-                                }`}
-                              >
-                                {item.badge}
-                              </span>
+                              {item.badge && (
+                                <span
+                                  className={`text-[11px] sm:text-[10px] px-1.5 py-0.2 rounded font-mono font-medium ${
+                                    isActive ? 'bg-black/25 text-white' : 'bg-slate-800 text-slate-400'
+                                  }`}
+                                >
+                                  {item.badge}
+                                </span>
+                              )}
                             </div>
                             <p
                               className={`text-[11px] truncate ${

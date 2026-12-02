@@ -619,7 +619,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
             <Link href="/rotations" className="font-semibold text-indigo-400 hover:underline">
               Rotation analysis by team
             </Link>
-            {' '}(pilot teams first)
+            {' '}for all 30 teams
           </p>
           {/* Filter and Control Bar */}
           <div className="bg-surface-raised/80 border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">

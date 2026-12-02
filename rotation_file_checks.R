@@ -28,16 +28,27 @@
 #     every card and also-passed entry has passed_fdr true, an interval that
 #     excludes zero with the estimate inside it, and minutes at or above its
 #     floor; unavailable_reason null exactly when there is a card;
-#   * stints: per-game minutes add up to the game length and team_margin is
-#     team_points - opponent_points;
+#   * stints: every per-stint and per-game invariant of stintViolations() in
+#     rotationInvariants.ts: the stint's game is in games[] with the same date
+#     and opponent, unique stint ids, period within the game, clock inside the
+#     period with minutes equal to the clock span, five distinct rostered
+#     players with player_counts in lineup order, makes <= attempts (players
+#     and opponent), team and opponent points equal the counted points,
+#     team_margin = team_points - opponent_points, assists <= made shots,
+#     oreb <= oreb_chances <= missed field goals, dreb <= dreb_chances <=
+#     opponent missed field goals; per game, stint minutes add up to the game
+#     length and stint points to the final score;
 #   * map: 48 share values per player, one margin entry per game minute;
-#   * index: the 30 teams, pilot_active exactly for ROTATION_PILOT_TEAMS,
-#     seasons[0] == current_season.
+#   * index: the 30 teams, pilot_active only for teams in ROTATION_PILOT_TEAMS
+#     (the teams with live rotation pages), seasons[0] == current_season. A
+#     subset, not an exact match: an index written before a team was added
+#     (or kept when the index unit fails) lists fewer active teams, and that
+#     must not block the publish while the stage catches up.
 # Where the two differ: the cards file carries no adjusted p-value, so "the
 # adjusted p is at most fdr_q" is checked as passed_fdr == true (the exporter
 # sets it only when the adjusted p is at most fdr_q and the interval excludes
 # zero). The zod side checks more per-field detail (digit-string ids, nested
-# strict objects, every stint invariant of the contract); this side adds the
+# strict objects); this side adds the
 # two content guards below, which zod does not have.
 #
 # Content guards, on every string value in every file:
@@ -54,7 +65,14 @@
 if (!exists("ROTATION_MAX_CARDS") && file.exists("config.R")) source("config.R")
 if (!exists("ROTATION_MAX_CARDS"))          ROTATION_MAX_CARDS <- 9
 if (!exists("ROTATION_MAX_CARDS_PER_PAIR")) ROTATION_MAX_CARDS_PER_PAIR <- 3
-if (!exists("ROTATION_PILOT_TEAMS"))        ROTATION_PILOT_TEAMS <- c("NYK", "LAL")
+# The 30 team codes and the teams with live rotation pages (all of them); the
+# canonical list is ROTATION_ALL_TEAMS in config.R.
+if (!exists("ROTATION_ALL_TEAMS")) {
+  ROTATION_ALL_TEAMS <- c("ATL", "BOS", "BKN", "CHA", "CHI", "CLE", "DAL", "DEN", "DET", "GSW",
+                          "HOU", "IND", "LAC", "LAL", "MEM", "MIA", "MIL", "MIN", "NOP", "NYK",
+                          "OKC", "ORL", "PHI", "PHX", "POR", "SAC", "SAS", "TOR", "UTA", "WAS")
+}
+if (!exists("ROTATION_PILOT_TEAMS"))        ROTATION_PILOT_TEAMS <- ROTATION_ALL_TEAMS
 
 # The guard's own term list (the only place these words belong in this file).
 ROTATION_BETTING_TERMS <- c("odds", "spread", "spreads", "lines", "picks", "wager", "wagers",
@@ -68,9 +86,7 @@ ROTATION_FIXTURE_ID_RE <- "^(9[01]000[0-9]{2}|9000000[0-9]{2})$"
 ROTATION_CHECK_STATS <- c("net_rating", "off_rating", "def_rating", "ast_rate", "ts_pct",
                           "shot_mix", "tov_rate", "oreb_rate", "dreb_rate", "usage",
                           "opp_efg_pct")
-ROTATION_CHECK_TEAMS <- c("ATL", "BOS", "BKN", "CHA", "CHI", "CLE", "DAL", "DEN", "DET", "GSW",
-                          "HOU", "IND", "LAC", "LAL", "MEM", "MIA", "MIL", "MIN", "NOP", "NYK",
-                          "OKC", "ORL", "PHI", "PHX", "POR", "SAC", "SAS", "TOR", "UTA", "WAS")
+ROTATION_CHECK_TEAMS <- ROTATION_ALL_TEAMS
 
 .rfc_keys <- list(
   stints = c("team", "season", "generated_at", "players", "games", "stints"),
@@ -134,6 +150,83 @@ rotation_content_problems <- function(obj, file, fixture_guard = TRUE) {
   out
 }
 
+# Per-stint and per-game invariants of a stints file, the same rules as
+# stintViolations() in web/tests/contracts/rotationInvariants.ts (messages use
+# its wording). Returns problems without the file name.
+`%or%` <- function(a, b) if (is.null(a)) b else a
+.rfc_n0 <- function(x) if (.rfc_num1(x)) x else NA_real_
+.rfc_stint_invariant_problems <- function(j) {
+  v <- character(0)
+  roster <- vapply(j$players, function(pl) as.character(pl$player_id %or% NA_character_), character(1))
+  games <- list()
+  for (g in j$games) games[[as.character(g$game_id)]] <- g
+  mins <- list(); pts <- list(); ids <- character(0)
+  for (s in j$stints) {
+    id <- format(s$stint_id)
+    gid <- as.character(s$game_id %or% "")
+    g <- games[[gid]]
+    if (is.null(g)) { v <- c(v, sprintf("%s: game %s not in games[]", id, gid)); next }
+    if (id %in% ids) v <- c(v, sprintf("%s: duplicate stint_id", id))
+    ids <- c(ids, id)
+    if (!identical(s$game_date, g$game_date) || !identical(s$opponent, g$opponent))
+      v <- c(v, sprintf("%s: date/opponent differ from games[]", id))
+    per <- .rfc_n0(s$period); st <- .rfc_n0(s$start_clock); en <- .rfc_n0(s$end_clock); mn <- .rfc_n0(s$minutes)
+    if (anyNA(c(per, st, en, mn))) { v <- c(v, sprintf("%s: period, clock and minutes must be numbers", id)); next }
+    if (per > g$periods) v <- c(v, sprintf("%s: period %s > game periods %s", id, per, g$periods))
+    p_start <- if (per <= 4) (per - 1) * 720 else 2880 + (per - 5) * 300
+    p_end <- p_start + if (per <= 4) 720 else 300
+    if (!(st >= p_start && en <= p_end && en > st))
+      v <- c(v, sprintf("%s: clock %s-%s outside period %s", id, st, en, per))
+    if (abs(mn - (en - st) / 60) > 0.001) v <- c(v, sprintf("%s: minutes != clock span", id))
+    lu <- vapply(s$lineup, function(x) as.character(x %or% NA_character_), character(1))
+    if (length(unique(lu)) != 5L || anyNA(lu)) v <- c(v, sprintf("%s: lineup not 5 distinct players", id))
+    for (i in seq_along(lu)) {
+      if (!(lu[i] %in% roster)) v <- c(v, sprintf("%s: %s not in players[]", id, lu[i]))
+      pc_id <- if (i <= length(s$player_counts)) s$player_counts[[i]]$player_id else NULL
+      if (!identical(as.character(pc_id %or% NA_character_), lu[i]))
+        v <- c(v, sprintf("%s: player_counts[%d] is not lineup[%d]", id, i - 1L, i - 1L))
+    }
+    tot <- function(k) sum(vapply(s$player_counts, function(pc) .rfc_n0(pc[[k]]), numeric(1)))
+    for (pcn in s$player_counts) {
+      n <- function(k) .rfc_n0(pcn[[k]])
+      if (isTRUE(n("fgm_rim") > n("fga_rim") || n("fgm_mid") > n("fga_mid") ||
+                 n("fgm_three") > n("fga_three") || n("ftm") > n("fta")))
+        v <- c(v, sprintf("%s: %s makes exceed attempts", id, format(pcn$player_id)))
+    }
+    fgm <- tot("fgm_rim") + tot("fgm_mid") + tot("fgm_three")
+    misses <- tot("fga_rim") + tot("fga_mid") + tot("fga_three") - fgm
+    team_pts <- 2 * (tot("fgm_rim") + tot("fgm_mid")) + 3 * tot("fgm_three") + tot("ftm")
+    o <- lapply(s$opponent_shooting, .rfc_n0)
+    on <- function(k) if (is.null(o[[k]])) NA_real_ else o[[k]]
+    if (isTRUE(on("fgm") > on("fga") || on("fg3m") > on("fg3a") || on("fg3a") > on("fga") ||
+               on("fg3m") > on("fgm") || on("ftm") > on("fta")))
+      v <- c(v, sprintf("%s: opponent makes exceed attempts", id))
+    opp_pts <- 2 * (on("fgm") - on("fg3m")) + 3 * on("fg3m") + on("ftm")
+    tp <- .rfc_n0(s$team_points); op <- .rfc_n0(s$opponent_points); tm <- .rfc_n0(s$team_margin)
+    if (!isTRUE(team_pts == tp)) v <- c(v, sprintf("%s: team_points %s != counted %s", id, format(tp), format(team_pts)))
+    if (!isTRUE(opp_pts == op)) v <- c(v, sprintf("%s: opponent_points %s != counted %s", id, format(op), format(opp_pts)))
+    if (!isTRUE(tm == tp - op)) v <- c(v, sprintf("%s: team_margin is not this team's side", id))
+    if (!isTRUE(tot("ast") <= fgm)) v <- c(v, sprintf("%s: assists exceed made shots", id))
+    oc <- .rfc_n0(s$oreb_chances); dc <- .rfc_n0(s$dreb_chances)
+    if (!isTRUE(tot("oreb") <= oc && oc <= misses)) v <- c(v, sprintf("%s: oreb/oreb_chances inconsistent", id))
+    if (!isTRUE(tot("dreb") <= dc && dc <= on("fga") - on("fgm"))) v <- c(v, sprintf("%s: dreb/dreb_chances inconsistent", id))
+    mins[[gid]] <- (mins[[gid]] %or% 0) + mn
+    pts[[gid]] <- (pts[[gid]] %or% numeric(2)) + c(if (is.na(tp)) 0 else tp, if (is.na(op)) 0 else op)
+  }
+  for (g in j$games) {
+    gid <- as.character(g$game_id)
+    want <- .rfc_game_minutes(g$periods)
+    got <- mins[[gid]] %or% 0
+    if (abs(got - want) > 0.01)
+      v <- c(v, sprintf("game %s: stint minutes %s != game length %s", gid, format(round(got, 3)), format(want)))
+    gp <- pts[[gid]] %or% numeric(2)
+    if (!isTRUE(gp[1] == g$team_points && gp[2] == g$opponent_points))
+      v <- c(v, sprintf("game %s: stint points %s-%s != final %s-%s", gid, gp[1], gp[2],
+                        format(g$team_points), format(g$opponent_points)))
+  }
+  v
+}
+
 .rfc_check_stints <- function(j, file, team, season) {
   p <- .rfc_key_problems(j, .rfc_keys$stints, file)
   if (length(p)) return(p)
@@ -148,25 +241,11 @@ rotation_content_problems <- function(obj, file, fixture_guard = TRUE) {
   bad_player <- vapply(j$players, function(pl) !.rfc_str1(pl$player_id) || !.rfc_str1(pl$player_name) ||
                          nchar(pl$player_name) < 2L, logical(1))
   if (any(bad_player)) p <- c(p, sprintf("%s: %d player row(s) without a player_id and name", file, sum(bad_player)))
-  mins <- list()
-  for (s in j$stints) {
-    if (length(s$lineup) != 5L) { p <- c(p, sprintf("%s: stint %s has %d players in its lineup", file, format(s$stint_id), length(s$lineup))); break }
-    if (!.rfc_num1(s$minutes) || s$minutes <= 0) { p <- c(p, sprintf("%s: stint %s has non-positive minutes", file, format(s$stint_id))); break }
-    if (!.rfc_num1(s$team_margin) || !.rfc_num1(s$team_points) || !.rfc_num1(s$opponent_points) ||
-        abs(s$team_margin - (s$team_points - s$opponent_points)) > 1e-9) {
-      p <- c(p, sprintf("%s: stint %s team_margin != team_points - opponent_points", file, format(s$stint_id))); break
-    }
-    g <- as.character(s$game_id)
-    mins[[g]] <- (if (is.null(mins[[g]])) 0 else mins[[g]]) + s$minutes
-  }
-  for (g in j$games) {
-    want <- .rfc_game_minutes(g$periods)
-    got <- mins[[as.character(g$game_id)]]
-    if (is.null(got) || abs(got - want) > 0.01) {
-      p <- c(p, sprintf("%s: game %s stint minutes %s != game length %s", file, format(g$game_id),
-                        if (is.null(got)) "0" else format(round(got, 2)), format(want)))
-      break
-    }
+  sp <- .rfc_stint_invariant_problems(j)
+  if (length(sp)) {
+    shown <- head(sp, 10L)
+    p <- c(p, sprintf("%s: %s", file, shown),
+           if (length(sp) > length(shown)) sprintf("%s: ... and %d more stint problem(s)", file, length(sp) - length(shown)))
   }
   p
 }
@@ -268,9 +347,9 @@ rotation_content_problems <- function(obj, file, fixture_guard = TRUE) {
       sprintf("%s: seasons must be season labels with the current season first", file),
     if (length(teams) != 30L || anyNA(teams) || anyDuplicated(teams) || !setequal(teams, ROTATION_CHECK_TEAMS))
       sprintf("%s: teams must be the 30 distinct team codes (found %d)", file, length(teams)),
-    if (!setequal(teams[active], ROTATION_PILOT_TEAMS))
-      sprintf("%s: pilot_active must be true exactly for %s (found %s)", file,
-              paste(ROTATION_PILOT_TEAMS, collapse = ", "), paste(teams[active], collapse = ", ")))
+    if (!all(teams[active] %in% ROTATION_PILOT_TEAMS))
+      sprintf("%s: pilot_active is true for team(s) without live rotation pages: %s", file,
+              paste(setdiff(teams[active], ROTATION_PILOT_TEAMS), collapse = ", ")))
 }
 
 # Checks every rotation file in `dir`. Returns a character vector of problems

@@ -1,5 +1,5 @@
 /**
- * Rotation analysis routes (NBA_analytics#298): /rotations and a pilot team page
+ * Rotation analysis routes (NBA_analytics#298): /rotations and a team page
  * render under the site's basePath and have no serious or critical axe
  * violations in light and dark mode (same gate as axe.spec.ts).
  * The map and cards slots are read from the committed files at build time, so

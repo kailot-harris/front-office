@@ -17,8 +17,13 @@ import type {
   RotationStintsFile,
 } from '@/lib/types';
 
-// Mirrors the ROTATION_* block in config.R.
-export const ROTATION_PILOT_TEAMS = ['NYK', 'LAL'];
+// Mirrors the ROTATION_* block in config.R. ROTATION_PILOT_TEAMS: the teams
+// with live rotation pages, all 30 (ROTATION_ALL_TEAMS order).
+export const ROTATION_PILOT_TEAMS = [
+  'ATL', 'BOS', 'BKN', 'CHA', 'CHI', 'CLE', 'DAL', 'DEN', 'DET', 'GSW',
+  'HOU', 'IND', 'LAC', 'LAL', 'MEM', 'MIA', 'MIL', 'MIN', 'NOP', 'NYK',
+  'OKC', 'ORL', 'PHI', 'PHX', 'POR', 'SAC', 'SAS', 'TOR', 'UTA', 'WAS',
+];
 export const ROTATION_FLOOR_MINUTES_MIN = 100;
 export const ROTATION_FDR_Q = 0.1;
 export const ROTATION_BOOTSTRAP_N = 1000;
@@ -193,8 +198,10 @@ export function mapViolations(f: RotationMapFile): string[] {
 export function indexViolations(f: RotationIndex): string[] {
   const v: string[] = [];
   if (new Set(f.teams.map((t) => t.team)).size !== f.teams.length) v.push('duplicate teams');
-  const active = f.teams.filter((t) => t.pilot_active).map((t) => t.team).sort();
-  if (active.join(',') !== [...ROTATION_PILOT_TEAMS].sort().join(',')) v.push(`pilot_active teams ${active} != ${ROTATION_PILOT_TEAMS}`);
+  // A subset of ROTATION_PILOT_TEAMS, not an exact match: an index written
+  // before a team was added lists fewer active teams (rotation_file_checks.R).
+  const stray = f.teams.filter((t) => t.pilot_active && !ROTATION_PILOT_TEAMS.includes(t.team)).map((t) => t.team);
+  if (stray.length > 0) v.push(`pilot_active true for team(s) without live rotation pages: ${stray}`);
   if (f.seasons[0] !== f.current_season) v.push('seasons[0] is not current_season');
   return v;
 }

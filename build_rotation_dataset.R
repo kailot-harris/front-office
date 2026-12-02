@@ -4,14 +4,14 @@
 #
 #   run_rotation_dataset()   the daily rotation stage (run_full_pipeline.R)
 #
-# Writes the pilot teams' rotation files (docs/rotations_contract.md) under
+# Writes every team's rotation files (docs/rotations_contract.md) under
 # web/public/data/rotations/:
 #   * current season (CURRENT_SEASON) only, every run, per team: stints (R2,
 #     export_rotation_stints), cards (R3 models + R5 selection,
 #     export_rotation_cards, ROTATION_BOOTSTRAP_N refits) and map
 #     (export_rotation_map);
 #   * index.json, every run.
-# Teams are ROTATION_PILOT_TEAMS only. No other season's stints are built.
+# Teams are ROTATION_PILOT_TEAMS: all 30 teams, the ones with live rotation pages.
 #
 # STALE SEASONS
 # -------------

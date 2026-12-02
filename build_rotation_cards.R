@@ -78,17 +78,18 @@ if (!exists("rotation_fdr_pass")) {
 if (!exists("ROTATION_FLOOR_MINUTES_MIN"))  ROTATION_FLOOR_MINUTES_MIN <- 100
 if (!exists("ROTATION_MAX_CARDS"))          ROTATION_MAX_CARDS <- 9
 if (!exists("ROTATION_MAX_CARDS_PER_PAIR")) ROTATION_MAX_CARDS_PER_PAIR <- 3
-if (!exists("ROTATION_PILOT_TEAMS"))        ROTATION_PILOT_TEAMS <- c("NYK", "LAL")
+# The 30 team codes and the teams with live rotation pages (all of them); the
+# canonical list is ROTATION_ALL_TEAMS in config.R.
+if (!exists("ROTATION_ALL_TEAMS")) {
+  ROTATION_ALL_TEAMS <- c("ATL", "BOS", "BKN", "CHA", "CHI", "CLE", "DAL", "DEN", "DET", "GSW",
+                          "HOU", "IND", "LAC", "LAL", "MEM", "MIA", "MIL", "MIN", "NOP", "NYK",
+                          "OKC", "ORL", "PHI", "PHX", "POR", "SAC", "SAS", "TOR", "UTA", "WAS")
+}
+if (!exists("ROTATION_PILOT_TEAMS"))        ROTATION_PILOT_TEAMS <- ROTATION_ALL_TEAMS
 
 # Width of the near-qualifying window below each stat's floor, in shared minutes
 # (issue #303: "pairs within 100 minutes of a stat's floor").
 ROTATION_NEAR_QUALIFYING_MINUTES <- 100
-
-# The 30 team codes used across the site (web/lib/teams.ts, teamEnum in
-# web/tests/contracts/schemas.ts).
-ROTATION_ALL_TEAMS <- c("ATL", "BOS", "BKN", "CHA", "CHI", "CLE", "DAL", "DEN", "DET", "GSW",
-                        "HOU", "IND", "LAC", "LAL", "MEM", "MIA", "MIL", "MIN", "NOP", "NYK",
-                        "OKC", "ORL", "PHI", "PHX", "POR", "SAC", "SAS", "TOR", "UTA", "WAS")
 
 .rc_label <- function(season) sprintf("%d-%02d", as.integer(season) - 1L, as.integer(season) %% 100L)
 .rc_time <- function(t = Sys.time()) format(as.POSIXct(t), tz = "UTC", "%Y-%m-%dT%H:%M:%SZ")
@@ -406,9 +407,10 @@ export_rotation_map <- function(team, season, out_dir, stints_path = NULL, pbp =
 # ------------------------------------------------------------------------------
 # Index
 # ------------------------------------------------------------------------------
-# Writes <out_dir>/index.json: all 30 teams, pilot_active exactly for
-# ROTATION_PILOT_TEAMS, and the seasons that have stint files in out_dir (the
-# current season always first), newest first.
+# Writes <out_dir>/index.json: all 30 teams (ROTATION_ALL_TEAMS), pilot_active
+# exactly for ROTATION_PILOT_TEAMS (the teams with live rotation pages), and
+# the seasons that have stint files in out_dir (the current season always
+# first), newest first.
 export_rotation_index <- function(out_dir, current_season = CURRENT_SEASON,
                                   generated_at = Sys.time()) {
   cur <- .rc_label(current_season)
