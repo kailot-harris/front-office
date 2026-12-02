@@ -14,6 +14,11 @@
  * normally. Floors come from the cards file, else 300 for every stat. Colour is
  * never the only cue: every tier and direction also has a text label.
  *
+ * Categories (NBA_analytics#317): rows are grouped under "Impact" and "Style"
+ * headings. Only Impact rows get colour and a "(better)" / "(worse)" label;
+ * Style rows (usage, shot mix, assist rate) show the difference plainly, since
+ * neither direction is better or worse.
+ *
  * URL: ?season=&on=&off= (rotationExplorerHref / parseRotationExplorerParams)
  * pre-sets the split, and the URL is kept in sync with history.replaceState as
  * the reader changes it.
@@ -23,6 +28,8 @@ import { useSearchParams } from 'next/navigation';
 import type { RotationFloors, RotationStatKey, RotationStintsFile } from '@/lib/types';
 import { BASE_PATH } from '@/lib/basePath';
 import {
+  ROTATION_CATEGORY_LABEL,
+  ROTATION_CATEGORY_ORDER,
   ROTATION_DATA_MISSING_MESSAGE,
   ROTATION_STAT_META,
   parseRotationExplorerParams,
@@ -104,10 +111,11 @@ const TIER_LABEL: Record<SampleTier, string> = {
   normal: 'enough minutes',
 };
 
-function directionWord(stat: RotationStatKey, diff: number): string | null {
-  const better = ROTATION_STAT_META[stat].better;
+/** "better" / "worse" for an Impact stat; always null for a Style stat. */
+export function directionWord(stat: RotationStatKey, diff: number): string | null {
+  const { better, category } = ROTATION_STAT_META[stat];
   const r = Math.round(diff * 10) / 10;
-  if (!better || r === 0) return null;
+  if (category !== 'impact' || !better || r === 0) return null;
   const up = r > 0;
   return (better === 'higher') === up ? 'better' : 'worse';
 }
@@ -393,22 +401,39 @@ function SplitTable({
               <th scope="col" className="py-1 font-medium">Sample</th>
             </tr>
           </thead>
-          <tbody>
-            {ROTATION_STAT_ORDER.map((stat) => (
-              <StatRow
-                key={stat}
-                stat={stat}
-                s={result.stats[stat]}
-                tier={sampleTier(result.splitMinutes, floors[stat])}
-                floor={floors[stat]}
-              />
-            ))}
-          </tbody>
+          {ROTATION_CATEGORY_ORDER.map((category) => (
+            <tbody key={category} data-testid={`rotation-explorer-group-${category}`}>
+              <tr className="border-b border-slate-800">
+                <th
+                  scope="rowgroup"
+                  colSpan={6}
+                  className="pt-3 pb-1 text-left text-xs font-semibold uppercase tracking-wide text-slate-300"
+                  data-testid="rotation-explorer-group-heading"
+                >
+                  {ROTATION_CATEGORY_LABEL[category]}
+                  {category === 'style' && (
+                    <span className="ml-2 font-normal normal-case tracking-normal text-slate-400">
+                      Neither direction is better or worse.
+                    </span>
+                  )}
+                </th>
+              </tr>
+              {ROTATION_STAT_ORDER.filter((stat) => ROTATION_STAT_META[stat].category === category).map((stat) => (
+                <StatRow
+                  key={stat}
+                  stat={stat}
+                  s={result.stats[stat]}
+                  tier={sampleTier(result.splitMinutes, floors[stat])}
+                  floor={floors[stat]}
+                />
+              ))}
+            </tbody>
+          ))}
         </table>
       </div>
       <p className="text-xs text-slate-400">
         Ratings are points per 100 possessions; the other stats are percentages, and their differences are percentage
-        points. Usage is the combined share of the team&apos;s plays used by the players set on (not shown when no
+        points. Only Impact rows are marked better or worse; Style rows describe how the team plays. Usage is the combined share of the team&apos;s plays used by the players set on (not shown when no
         player is on). The interval is an approximate 95% interval, unadjusted: the difference plus or minus 1.96
         game-clustered standard errors. It is not shown when a side has fewer than 2 games.
       </p>
@@ -435,7 +460,13 @@ function StatRow({
   const diffColour =
     !word ? '' : word === 'better' ? 'text-emerald-400' : 'text-rose-400';
   return (
-    <tr className={rowClass} data-testid="rotation-explorer-row" data-stat={stat} data-tier={tier}>
+    <tr
+      className={rowClass}
+      data-testid="rotation-explorer-row"
+      data-stat={stat}
+      data-tier={tier}
+      data-category={meta.category}
+    >
       <th scope="row" className="py-1 pr-3 text-left font-normal">
         {name}
       </th>

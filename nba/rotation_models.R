@@ -96,7 +96,7 @@
 # The count-based p cannot go below 2 / (B + 1), about 0.002 at B = 1000. R5
 # corrects across a team's pair x stat tests (about 495 on a season-sized file),
 # and a single discovery needs the smallest p at or below 0.10 / m, about
-# 0.0002, or lower still under the BY method used here. So the count-based p could
+# 0.0002, or lower under a stricter method. So the count-based p could
 # never let a lone real effect through: on the synthetic season fixture a
 # built-in +10 pp oreb_rate pair effect got p = 0.002, adjusted 0.165. The
 # SE-based p has no such floor, so a strong effect can pass, while the
@@ -109,14 +109,20 @@
 # MULTIPLE-TEST CORRECTION
 # ------------------------
 # The correction is p.adjust(p, ROTATION_FDR_METHOD) at ROTATION_FDR_Q across
-# all of a team's qualified pair x stat tests, and a test passes when the
-# adjusted p is <= ROTATION_FDR_Q and the interval excludes zero. The method is
-# Benjamini-Yekutieli ("BY"), not Benjamini-Hochberg: the 11 stats for one pair
-# are correlated (one null pair fired on net, defensive rating and opponent eFG%
-# together), and with Benjamini-Hochberg 9 of 20 no-effect seeds had a false
-# card. BY controls the FDR under arbitrary dependence; it is stricter (about
-# q / 6.8 at ~495 tests), so fewer real cards pass. rotation_fdr_pass() below
-# holds the rule so R5 (#303) uses the same method; card selection is R5's.
+# a team's qualified pair x Impact-stat tests only (the stats with a better
+# direction, ROTATION_STAT_CATEGORY_<STAT> == "impact"; #317), and a test
+# passes when the adjusted p is <= ROTATION_FDR_Q and the interval excludes
+# zero. Style tests are not corrected and never become cards. The method is
+# Benjamini-Hochberg ("BH"), an owner decision (#317) that replaced
+# Benjamini-Yekutieli over all 11 stats (#297). On 20 no-effect seeds
+# (tests/test_rotation_models.R section 4) the share of seeds with any false
+# card is about 0.20 for BH on Impact, against 0.05 for BY on all stats and
+# 0.45 for BH on all stats: the stats for one pair are correlated, and Style
+# stats such as usage are less well calibrated under no effect. So real Impact
+# findings can pass, and about 1 team in 5 with no real effects would show a
+# false card. The caller chooses the family: rotation_fdr_pass() below adjusts
+# whatever vector it is given, and R5 (#303) passes it the Impact tests; card
+# selection is R5's.
 #
 # OUTPUT
 # ------
@@ -137,7 +143,7 @@ if (!exists("ROTATION_BOOTSTRAP_N") && file.exists("config.R")) source("config.R
 if (!exists("ROTATION_BOOTSTRAP_N"))           ROTATION_BOOTSTRAP_N <- 1000
 if (!exists("ROTATION_FLOOR_MINUTES_DEFAULT")) ROTATION_FLOOR_MINUTES_DEFAULT <- 300
 if (!exists("ROTATION_FDR_Q"))                 ROTATION_FDR_Q <- 0.10
-if (!exists("ROTATION_FDR_METHOD"))            ROTATION_FDR_METHOD <- "BY"
+if (!exists("ROTATION_FDR_METHOD"))            ROTATION_FDR_METHOD <- "BH"
 
 # Prior strength of every ridge term, in minutes of play. See PENALTY above.
 ROTATION_RIDGE_PRIOR_MINUTES <- 100

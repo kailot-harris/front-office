@@ -107,7 +107,7 @@ ok("pair (P1, P2) shared minutes = 6 and possessions = 20",
      isTRUE(all.equal(rh$possessions[rh$player_a_id == hp[1] & rh$player_b_id == hp[2]][1], 20)))
 
 # ------------------------------------------------------------------------------
-cat("3. Known pair effect is recovered and passes the FDR rule (BY)\n")
+cat("3. Known pair effect is recovered and passes the FDR rule (BH)\n")
 # Pair (player 1, player 2) adds 0.10 to the offensive rebound probability:
 # a true oreb_rate pair effect of +10 percentage points.
 known <- make_synthetic_rotation_file(seed = 11, pair_effect = list(a = 1, b = 2, size = 0.10))
@@ -127,7 +127,7 @@ ok("p_value is the normal approximation from the bootstrap SE",
    isTRUE(all.equal(qk$p_value, 2 * pnorm(-abs(qk$adjusted / qk$se)))))
 ok("interval covers the true +10 effect", isTRUE(row$interval_low <= 10 && 10 <= row$interval_high))
 ok("interval excludes zero for the built-in effect", isTRUE(row$interval_low > 0))
-ok(sprintf("FDR method is BY (got %s)", ROTATION_FDR_METHOD), identical(ROTATION_FDR_METHOD, "BY"))
+ok(sprintf("FDR method is BH (got %s)", ROTATION_FDR_METHOD), identical(ROTATION_FDR_METHOD, "BH"))
 ok(sprintf("built-in effect passes %s at q = %.2f (%s-adjusted p %.2g)", ROTATION_FDR_METHOD,
            ROTATION_FDR_Q, ROTATION_FDR_METHOD, row$p_fdr),
    isTRUE(row$p_fdr <= ROTATION_FDR_Q) && isTRUE(row$passed_fdr))
@@ -135,21 +135,31 @@ ok("interval contains the point estimate",
    all(with(rk[rk$qualified, ], interval_low <= adjusted + 1e-9 & adjusted <= interval_high + 1e-9)))
 
 # ------------------------------------------------------------------------------
-cat("4. No pair effects: share of seeds with any false card\n")
-# For each no-effect seed, a "false card" is any pair x stat that passes
-# rotation_fdr_pass(): adjusted p (ROTATION_FDR_METHOD, BY) <= ROTATION_FDR_Q and
-# an interval excluding zero. Under a complete null the FDR equals the chance of
-# any discovery, so q = 0.10 allows one in up to about 10% of runs; the check
-# allows 0.20 to leave room for noise over NULL_SEEDS seeds.
+cat("4. No pair effects: share of seeds with any false card (BH, Impact family)\n")
+# For each no-effect seed, a "false card" is any pair x Impact-stat test that
+# passes rotation_fdr_pass() when the correction family is the seed's qualified
+# pair x Impact-stat tests only, as card selection does (#317): adjusted p
+# (ROTATION_FDR_METHOD, BH) <= ROTATION_FDR_Q and an interval excluding zero.
+# Style tests are not in the family and never become cards. Under a complete
+# null the FDR equals the chance of any discovery, so q = 0.10 allows one in up
+# to about 10% of runs; the check allows 0.20 to leave room for noise over
+# NULL_SEEDS seeds and for the correlation between a pair's stats.
+# Measured at N_BOOT = 200 (#317): 4 of 20 seeds, share 0.20, for BH on Impact
+# (seeds 106, 108, 111, 119), against 0.05 for BY on all stats and 0.45 for BH
+# on all stats. The share sits at NULL_MAX_SHARE; do not loosen it.
 NULL_SEEDS <- 20L
 NULL_MAX_SHARE <- 0.20
+IMPACT_STATS <- ROTATION_STATS[vapply(ROTATION_STATS, function(s)
+  identical(get0(paste0("ROTATION_STAT_CATEGORY_", toupper(s)), ifnotfound = NA_character_), "impact"),
+  logical(1))]
+ok(sprintf("the Impact family has 8 stats (got %d)", length(IMPACT_STATS)), length(IMPACT_STATS) == 8L)
 seed_any <- logical(NULL_SEEDS)
 by_stat <- setNames(integer(length(ROTATION_STATS)), ROTATION_STATS)
 for (i in seq_len(NULL_SEEDS)) {
   s <- 100L + i
   nul <- make_synthetic_rotation_file(seed = s, pair_effect = NULL)
   rn <- fit_rotation_models(nul, n_boot = N_BOOT, seed = s)
-  q <- rn[rn$qualified & is.finite(rn$p_value), ]
+  q <- rn[rn$qualified & is.finite(rn$p_value) & rn$stat %in% IMPACT_STATS, ]
   q$p_fdr <- rotation_fdr_adjust(q$p_value)
   passed <- rotation_fdr_pass(q$p_value, q$interval_low, q$interval_high)
   seed_any[i] <- nrow(q) > 0 && any(passed)

@@ -12,6 +12,7 @@ import type {
   RotationCardsFile,
   RotationIndex,
   RotationMapFile,
+  RotationStatCategory,
   RotationStatKey,
   RotationStintsFile,
 } from '@/lib/types';
@@ -21,8 +22,23 @@ export const ROTATION_PILOT_TEAMS = ['NYK', 'LAL'];
 export const ROTATION_FLOOR_MINUTES_MIN = 100;
 export const ROTATION_FDR_Q = 0.1;
 export const ROTATION_BOOTSTRAP_N = 1000;
-export const ROTATION_MAX_CARDS = 9;
+export const ROTATION_MAX_CARDS = 9; // every card is an Impact finding (#317)
 export const ROTATION_MAX_CARDS_PER_PAIR = 3;
+// ROTATION_STAT_CATEGORY_<STAT> in config.R (#317). Only Impact stats are
+// tested and carded; Style stats stay in the explorer.
+export const ROTATION_STAT_CATEGORY: Record<RotationStatKey, RotationStatCategory> = {
+  net_rating: 'impact',
+  off_rating: 'impact',
+  def_rating: 'impact',
+  ast_rate: 'style',
+  ts_pct: 'impact',
+  shot_mix: 'style',
+  tov_rate: 'impact',
+  oreb_rate: 'impact',
+  dreb_rate: 'impact',
+  usage: 'style',
+  opp_efg_pct: 'impact',
+};
 export const REGULATION_MINUTES = 48;
 export const OT_MINUTES = 5;
 export const MINUTE_TOL = 0.01;
@@ -115,6 +131,7 @@ export function cardViolations(f: RotationCardsFile): string[] {
   for (const [where, list] of [['cards', f.cards], ['also_passed', f.also_passed]] as const) {
     list.forEach((c, i) => {
       const tag = `${where}[${i}]`;
+      if (ROTATION_STAT_CATEGORY[c.stat] !== 'impact') v.push(`${tag}: ${c.stat} is a Style stat; only Impact stats are carded`);
       // Both adjusted and raw must be present numbers (the schema also requires them).
       if (typeof c.adjusted !== 'number' || typeof c.raw !== 'number') v.push(`${tag}: adjusted and raw must both be present`);
       if (c.minutes < floorOf(c.stat)) v.push(`${tag}: minutes ${c.minutes} < ${c.stat} floor ${floorOf(c.stat)}`);
@@ -132,6 +149,7 @@ export function cardViolations(f: RotationCardsFile): string[] {
   }
   f.near_qualifying.forEach((n, i) => {
     const floor = floorOf(n.stat);
+    if (ROTATION_STAT_CATEGORY[n.stat] !== 'impact') v.push(`near_qualifying[${i}]: ${n.stat} is a Style stat; only Impact stats are listed`);
     if (n.minutes >= floor) v.push(`near_qualifying[${i}]: minutes ${n.minutes} already meet the floor`);
     if (Math.abs(n.minutes + n.minutes_needed - floor) > MINUTE_TOL) v.push(`near_qualifying[${i}]: minutes_needed != floor - minutes`);
   });

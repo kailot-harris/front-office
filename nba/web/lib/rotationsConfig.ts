@@ -4,7 +4,7 @@
  * Sidebar (a client component) can import it. File loaders live in
  * lib/rotationsData.ts.
  */
-import type { RotationStatKey } from '@/lib/types';
+import type { RotationStatCategory, RotationStatKey } from '@/lib/types';
 
 /**
  * Launch flag. While false, the "Rotations" sidebar entry and the link from the
@@ -23,7 +23,10 @@ export const ROTATIONS_NAV_ENABLED = false;
  */
 export const ROTATION_PILOT_TEAM_SLUGS_FALLBACK: readonly string[] = ['nyk', 'lal'];
 
-/** Mirrors ROTATION_MAX_CARDS in config.R: cards shown per team; fewer than this is the partial state. */
+/**
+ * Mirrors ROTATION_MAX_CARDS in config.R: cards shown per team, all Impact
+ * findings (#317); fewer than this is the partial state.
+ */
 export const ROTATION_MAX_CARDS = 9;
 
 /** Shown wherever a rotation file the page needs does not exist yet. */
@@ -43,21 +46,34 @@ export interface RotationStatMeta {
    * are lower-is-better.
    */
   better: 'higher' | 'lower' | null;
+  /**
+   * Category (#317), mirroring ROTATION_STAT_CATEGORY_<STAT> in config.R:
+   * 'impact' exactly when `better` is set, 'style' when it is null. Only
+   * Impact stats are tested and carded; the explorer groups rows by category.
+   */
+  category: RotationStatCategory;
 }
 
-/** Display names, units and direction for the 11 rotation stats. */
+/** Display names, units, direction and category for the 11 rotation stats. */
 export const ROTATION_STAT_META: Record<RotationStatKey, RotationStatMeta> = {
-  net_rating: { name: 'net rating', unit: 'points per 100 possessions', better: 'higher' },
-  off_rating: { name: 'offensive rating', unit: 'points per 100 possessions', better: 'higher' },
-  def_rating: { name: 'defensive rating', unit: 'points per 100 possessions', better: 'lower' },
-  ast_rate: { name: 'assist rate', unit: 'percentage points', better: null },
-  ts_pct: { name: 'true shooting %', unit: 'percentage points', better: 'higher' },
-  shot_mix: { name: 'rim-or-three shot share', unit: 'percentage points', better: null },
-  tov_rate: { name: 'turnover rate', unit: 'percentage points', better: 'lower' },
-  oreb_rate: { name: 'offensive rebound rate', unit: 'percentage points', better: 'higher' },
-  dreb_rate: { name: 'defensive rebound rate', unit: 'percentage points', better: 'higher' },
-  usage: { name: 'usage', unit: 'percentage points', better: null },
-  opp_efg_pct: { name: 'opponent eFG%', unit: 'percentage points', better: 'lower' },
+  net_rating: { name: 'net rating', unit: 'points per 100 possessions', better: 'higher', category: 'impact' },
+  off_rating: { name: 'offensive rating', unit: 'points per 100 possessions', better: 'higher', category: 'impact' },
+  def_rating: { name: 'defensive rating', unit: 'points per 100 possessions', better: 'lower', category: 'impact' },
+  ast_rate: { name: 'assist rate', unit: 'percentage points', better: null, category: 'style' },
+  ts_pct: { name: 'true shooting %', unit: 'percentage points', better: 'higher', category: 'impact' },
+  shot_mix: { name: 'rim-or-three shot share', unit: 'percentage points', better: null, category: 'style' },
+  tov_rate: { name: 'turnover rate', unit: 'percentage points', better: 'lower', category: 'impact' },
+  oreb_rate: { name: 'offensive rebound rate', unit: 'percentage points', better: 'higher', category: 'impact' },
+  dreb_rate: { name: 'defensive rebound rate', unit: 'percentage points', better: 'higher', category: 'impact' },
+  usage: { name: 'usage', unit: 'percentage points', better: null, category: 'style' },
+  opp_efg_pct: { name: 'opponent eFG%', unit: 'percentage points', better: 'lower', category: 'impact' },
+};
+
+/** Categories in display order, with their headings (explorer row groups, #317). */
+export const ROTATION_CATEGORY_ORDER: readonly RotationStatCategory[] = ['impact', 'style'];
+export const ROTATION_CATEGORY_LABEL: Record<RotationStatCategory, string> = {
+  impact: 'Impact',
+  style: 'Style',
 };
 
 /**

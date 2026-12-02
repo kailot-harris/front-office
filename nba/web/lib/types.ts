@@ -380,8 +380,16 @@ export interface RotationExplorerLink {
   off: string[];
 }
 
-/** A pair x stat finding that passed both bars (cards[] and also_passed[]). */
+/**
+ * Category of a stat (NBA_analytics#317). Impact stats have a better direction
+ * and are the only stats tested and carded; Style stats only describe how the
+ * team plays and stay in the explorer.
+ */
+export type RotationStatCategory = 'impact' | 'style';
+
+/** A pair x Impact-stat finding that passed both bars (cards[] and also_passed[]). */
 export interface RotationCard {
+  /** 1..n over the cards; also_passed ranks continue after the last card. */
   rank: number;
   player_a_id: string;
   player_a_name: string;

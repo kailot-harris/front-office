@@ -1,8 +1,8 @@
 # ==============================================================================
 # tests/test_rotation_cards.R
 # Tests for build_rotation_cards.R (NBA_analytics#303, R5): the FDR step, card
-# ranking and caps, the near-qualifying window, per-stat floors, and the
-# rotation map and index files.
+# ranking and caps, the Impact-only test family (#317), the near-qualifying
+# window, per-stat floors, and the rotation map and index files.
 #
 # Runs without cache/ on CI. Inputs are test-only: model output built in
 # tests/fixtures/rotation_cards_fixture.R and the contract fixture
@@ -46,47 +46,103 @@ saved_floors <- mget(floor_names, envir = globalenv(), ifnotfound = list(NULL))
 suppressWarnings(rm(list = floor_names, envir = globalenv()))
 
 # ------------------------------------------------------------------------------
-cat("1. The FDR step is p.adjust(method = \"BY\")\n")
+cat("1. The FDR step is p.adjust(method = \"BH\") over the Impact tests\n")
 p_fixed <- (seq_len(24) / 25)^5
-ok("ROTATION_FDR_METHOD is BY", identical(ROTATION_FDR_METHOD, "BY"))
-ok("rotation_fdr_adjust equals p.adjust(BY) exactly on a fixed vector",
-   identical(rotation_fdr_adjust(p_fixed), p.adjust(p_fixed, method = "BY")))
+ok("ROTATION_FDR_METHOD is BH", identical(ROTATION_FDR_METHOD, "BH"))
+ok("rotation_fdr_adjust equals p.adjust(BH) exactly on a fixed vector",
+   identical(rotation_fdr_adjust(p_fixed), p.adjust(p_fixed, method = "BH")))
 fit_p <- make_card_fit(n_pairs = 3L, p_value = rep_len(p_fixed, 33L))
+imp_p <- rotation_stat_category(fit_p$stat) == "impact"
 sel_p <- select_rotation_cards(fit_p, rotation_floors())
-ok("select_rotation_cards corrects every qualified test together", sel_p$tests == 33L)
-by_ref <- p.adjust(fit_p$p_value, method = "BY")
-pass_ref <- by_ref <= ROTATION_FDR_Q & (fit_p$interval_low > 0 | fit_p$interval_high < 0)
-ok("the number passing matches p.adjust(BY) <= q with an interval excluding zero",
-   sel_p$passed == sum(pass_ref))
+ok("select_rotation_cards corrects every qualified Impact test together, and only those",
+   sel_p$tests == 24L && sum(imp_p) == 24L)
+bh_ref <- rep(NA_real_, nrow(fit_p))
+bh_ref[imp_p] <- p.adjust(fit_p$p_value[imp_p], method = "BH")
+pass_ref <- imp_p & bh_ref <= ROTATION_FDR_Q & (fit_p$interval_low > 0 | fit_p$interval_high < 0)
+ok("the number passing matches p.adjust(BH) over the Impact tests <= q with an interval excluding zero",
+   sel_p$passed == sum(pass_ref, na.rm = TRUE))
 got <- rbind(sel_p$cards, sel_p$also_passed)
 key <- function(d) paste(d$player_a_id, d$player_b_id, d$stat)
-ok("the adjusted p of each shown finding is its p.adjust(BY) value",
-   nrow(got) > 0 && identical(got$p_adjusted, by_ref[match(key(got), key(fit_p))]))
+ok("the adjusted p of each shown finding is its p.adjust(BH) value within the Impact family",
+   nrow(got) > 0 && identical(got$p_adjusted, bh_ref[match(key(got), key(fit_p))]))
+all_ref <- p.adjust(fit_p$p_value, method = "BH")
+ok("the family matters: adjusting over all 33 tests would give other values",
+   !identical(got$p_adjusted, all_ref[match(key(got), key(fit_p))]))
 fit_na <- fit_p
 fit_na$p_value[1:5] <- NA
 sel_na <- select_rotation_cards(fit_na, rotation_floors())
-ok("tests without a p-value are not counted in the correction", sel_na$tests == 28L)
+ok("tests without a p-value are not counted in the correction (4 of the 5 are Impact)",
+   sel_na$tests == 20L)
 
 # ------------------------------------------------------------------------------
-cat("2. Ranking and both caps\n")
+cat("2. Stat categories and the Impact-only family (#317)\n")
+impact_stats <- c("net_rating", "off_rating", "def_rating", "ts_pct", "tov_rate", "oreb_rate",
+                  "dreb_rate", "opp_efg_pct")
+style_stats <- c("usage", "shot_mix", "ast_rate")
+cat_names <- paste0("ROTATION_STAT_CATEGORY_", toupper(ROTATION_STATS))
+ok("config.R defines one category constant per stat",
+   all(vapply(cat_names, exists, logical(1))))
+ok("every category constant is impact or style",
+   all(vapply(cat_names, function(n) get(n) %in% ROTATION_CATEGORIES, logical(1))))
+ok("the Impact stats are exactly the eight with a better direction",
+   setequal(ROTATION_STATS[rotation_stat_category(ROTATION_STATS) == "impact"], impact_stats))
+ok("the Style stats are exactly usage, shot_mix and ast_rate",
+   setequal(ROTATION_STATS[rotation_stat_category(ROTATION_STATS) == "style"], style_stats))
+ok("rotation_stat_category is vectorised and keeps order",
+   identical(rotation_stat_category(c("usage", "net_rating", "usage")), c("style", "impact", "style")))
+ok("ROTATION_MAX_CARDS is 9, ROTATION_MAX_CARDS_PER_PAIR is 3 and ROTATION_MAX_STYLE_CARDS is gone",
+   ROTATION_MAX_CARDS == 9 && ROTATION_MAX_CARDS_PER_PAIR == 3 && !exists("ROTATION_MAX_STYLE_CARDS"))
+saved_cat <- ROTATION_STAT_CATEGORY_USAGE
+rm("ROTATION_STAT_CATEGORY_USAGE", envir = globalenv())
+ok("a missing category constant is an error, not a default", is_error(rotation_stat_category("usage")))
+ok("a missing category constant stops card selection",
+   is_error(select_rotation_cards(make_card_fit(n_pairs = 1L), rotation_floors())))
+assign("ROTATION_STAT_CATEGORY_USAGE", "other", envir = globalenv())
+ok("an unknown category value is an error", is_error(rotation_stat_category("usage")))
+assign("ROTATION_STAT_CATEGORY_USAGE", saved_cat, envir = globalenv())
+ok("an unknown stat is an error", is_error(rotation_stat_category("not_a_stat")))
+
+# Style findings far stronger than every Impact finding are still never tested or carded.
+fit_s <- make_card_fit(n_pairs = 5L)
+st_rows <- rotation_stat_category(fit_s$stat) == "style"
+fit_s$se[st_rows] <- fit_s$se[st_rows] / 100
+fit_s$interval_low <- fit_s$adjusted - 1.96 * fit_s$se
+fit_s$interval_high <- fit_s$adjusted + 1.96 * fit_s$se
+fit_s$p_value <- 2 * stats::pnorm(-fit_s$adjusted / fit_s$se)
+sel_s <- select_rotation_cards(fit_s, rotation_floors())
+shown_s <- rbind(sel_s$cards, sel_s$also_passed)
+ok("a Style finding is never carded: no Style stat in cards or also_passed",
+   nrow(sel_s$cards) == ROTATION_MAX_CARDS && !any(shown_s$stat %in% style_stats))
+ok("Style tests are not counted in the correction", sel_s$tests == 40L && sel_s$passed == 40L)
+fl_style <- rotation_floors()
+fl_style[rotation_stat_category(names(fl_style)) == "impact"] <- 10000
+sel_only <- select_rotation_cards(make_card_fit(n_pairs = 3L), fl_style)
+ok("only Style stats qualify: no test, no card, nothing also passed",
+   sel_only$tests == 0L && nrow(sel_only$cards) == 0L && nrow(sel_only$also_passed) == 0L)
+
+# ------------------------------------------------------------------------------
+cat("3. Ranking and both caps\n")
 fit_c <- make_card_fit(n_pairs = 5L)
+fit_ci <- fit_c[rotation_stat_category(fit_c$stat) == "impact", ]
 sel <- select_rotation_cards(fit_c, rotation_floors())
 pk <- function(d) paste(d$player_a_id, d$player_b_id, sep = "|")
-ok("all 55 tests pass", sel$passed == 55L && sel$tests == 55L)
+score <- function(d) abs(d$adjusted) / d$se
+ok("all 40 Impact tests pass", sel$passed == 40L && sel$tests == 40L)
 ok(sprintf("at most ROTATION_MAX_CARDS (%d) cards", ROTATION_MAX_CARDS),
    nrow(sel$cards) == ROTATION_MAX_CARDS)
 ok(sprintf("at most ROTATION_MAX_CARDS_PER_PAIR (%d) cards per pair", ROTATION_MAX_CARDS_PER_PAIR),
    max(table(pk(sel$cards))) == ROTATION_MAX_CARDS_PER_PAIR)
 ok("every passing test not shown goes to also_passed",
-   nrow(sel$also_passed) == 55L - ROTATION_MAX_CARDS)
-score <- function(d) abs(d$adjusted) / d$se
-ok("cards are ranked by |adjusted| / se, largest first",
+   nrow(sel$also_passed) == 40L - ROTATION_MAX_CARDS)
+ok("cards are ranked by |adjusted| / se, largest first, ranks 1..n",
    !is.unsorted(rev(score(sel$cards))) && identical(sel$cards$rank, seq_len(nrow(sel$cards))))
 ok("also_passed ranks continue after the cards",
    identical(sel$also_passed$rank, nrow(sel$cards) + seq_len(nrow(sel$also_passed))))
-# The fixture's best five findings are all pair 1, so the pair cap bites first.
-top5 <- fit_c[order(-score(fit_c)), ][1:5, ]
-ok("fixture: the top five findings belong to one pair", length(unique(pk(top5))) == 1L)
+ok("no card or also-passed entry carries a category column",
+   !("category" %in% names(sel$cards)) && !("category" %in% names(sel$also_passed)))
+# The fixture's best five Impact findings are all pair 1, so the pair cap bites first.
+top5 <- fit_ci[order(-score(fit_ci)), ][1:5, ]
+ok("fixture: the top five Impact findings belong to one pair", length(unique(pk(top5))) == 1L)
 ok("the 4th and 5th of that pair are cut by the pair cap (ranks 10 and 11)",
    all(key(top5[4:5, ]) %in% key(sel$also_passed)) &&
      all(sel$also_passed$rank[match(key(top5[4:5, ]), key(sel$also_passed))] %in% c(10L, 11L)))
@@ -95,10 +151,13 @@ cut_ok <- vapply(seq_len(nrow(sel$also_passed)), function(i) {
     sum(pk(sel$cards) == pk(sel$also_passed[i, ])) >= ROTATION_MAX_CARDS_PER_PAIR
 }, logical(1))
 ok("every also_passed entry was cut by a cap", all(cut_ok))
+ok("a written card has no category field",
+   !("category" %in% names(.rc_card(sel$cards[1, , drop = FALSE], "2026-27"))))
+
 fit_small <- make_card_fit(n_pairs = 2L)
 sel_small <- select_rotation_cards(fit_small, rotation_floors())
-ok("with 22 passing tests over 2 pairs: 6 cards (3 per pair), 16 also passed",
-   nrow(sel_small$cards) == 2L * ROTATION_MAX_CARDS_PER_PAIR && nrow(sel_small$also_passed) == 16L)
+ok("with 16 passing Impact tests over 2 pairs: 6 cards (3 per pair), 10 also passed",
+   nrow(sel_small$cards) == 2L * ROTATION_MAX_CARDS_PER_PAIR && nrow(sel_small$also_passed) == 10L)
 fit_bad <- fit_small
 fit_bad$interval_low[1] <- fit_bad$adjusted[1] + 1
 fit_bad$interval_high[1] <- fit_bad$adjusted[1] + 2
@@ -106,7 +165,7 @@ fit_bad$raw[2] <- NA
 sel_bad <- select_rotation_cards(fit_bad, rotation_floors())
 ok("a passing test with no raw figure or an estimate outside its interval is dropped",
    nrow(sel_bad$dropped) == 2L &&
-     nrow(sel_bad$cards) + nrow(sel_bad$also_passed) == 20L)
+     nrow(sel_bad$cards) + nrow(sel_bad$also_passed) == 14L)
 fit_none <- fit_small
 fit_none$interval_low <- -abs(fit_none$adjusted)
 sel_none <- select_rotation_cards(fit_none, rotation_floors())
@@ -115,7 +174,7 @@ ok("intervals including zero: nothing passes and the reason is set",
 ok("with a card the reason is null", is.null(rotation_unavailable_reason(sel_small, rotation_floors())))
 
 # ------------------------------------------------------------------------------
-cat("3. Near-qualifying window\n")
+cat("4. Near-qualifying window\n")
 fl <- rotation_floors()
 mins <- fl[["net_rating"]] - seq(from = 0.5, to = 120, length.out = 9)
 fit_n <- make_card_fit(n_pairs = 9L, minutes = mins)
@@ -123,24 +182,31 @@ sel_n <- select_rotation_cards(fit_n, fl)
 in_window <- mins >= fl[["net_rating"]] - ROTATION_NEAR_QUALIFYING_MINUTES
 ok("ROTATION_NEAR_QUALIFYING_MINUTES is 100", ROTATION_NEAR_QUALIFYING_MINUTES == 100)
 ok("no pair under the floor is tested", sel_n$tests == 0L)
-ok("near_qualifying holds exactly the pair x stat rows within 100 minutes under the floor",
-   nrow(sel_n$near_qualifying) == sum(in_window) * length(ROTATION_STATS))
+ok("near_qualifying holds exactly the pair x Impact-stat rows within 100 minutes under the floor",
+   nrow(sel_n$near_qualifying) == sum(in_window) * length(impact_stats))
+ok("near_qualifying covers Impact stats only",
+   nrow(sel_n$near_qualifying) > 0 && all(sel_n$near_qualifying$stat %in% impact_stats))
 nq <- sel_n$near_qualifying
 ok("minutes_needed = floor - minutes, always positive and at most 100",
    all(abs(nq$minutes_needed - (nq$floor - nq$minutes)) < 1e-9) && all(nq$minutes_needed > 0) &&
      all(nq$minutes_needed <= ROTATION_NEAR_QUALIFYING_MINUTES))
 ok("near_qualifying is ordered by minutes needed", !is.unsorted(nq$minutes_needed))
 edge <- make_card_fit(n_pairs = 1L, minutes = fl[["net_rating"]] - ROTATION_NEAR_QUALIFYING_MINUTES)
-ok("a pair exactly 100 minutes short is included",
-   nrow(select_rotation_cards(edge, fl)$near_qualifying) == length(ROTATION_STATS))
+ok("a pair exactly 100 minutes short is included (its 8 Impact stats)",
+   nrow(select_rotation_cards(edge, fl)$near_qualifying) == length(impact_stats))
 edge2 <- make_card_fit(n_pairs = 1L, minutes = fl[["net_rating"]] - ROTATION_NEAR_QUALIFYING_MINUTES - 0.01)
 ok("a pair 100.01 minutes short is not",
    nrow(select_rotation_cards(edge2, fl)$near_qualifying) == 0L)
 ok("rotation_unavailable_reason explains that no pair reached the floor",
    grepl("minimum", rotation_unavailable_reason(sel_n, fl), fixed = TRUE))
+fl_mixed <- fl
+fl_mixed[["shot_mix"]] <- ROTATION_FLOOR_MINUTES_MIN
+fl_mixed[["ts_pct"]] <- 800
+ok("the reason quotes the Impact floors only, not a lower Style floor",
+   grepl("300 to 800 shared minutes", rotation_unavailable_reason(sel_n, fl_mixed), fixed = TRUE))
 
 # ------------------------------------------------------------------------------
-cat("4. rotation_floors()\n")
+cat("5. rotation_floors()\n")
 f0 <- rotation_floors()
 ok("all 11 stats, in contract order", identical(names(f0), ROTATION_STATS))
 ok("no per-stat constant: every floor is ROTATION_FLOOR_MINUTES_DEFAULT",
@@ -160,7 +226,7 @@ ok("removing the constant falls back to the default again",
    rotation_floors()[["ts_pct"]] == ROTATION_FLOOR_MINUTES_DEFAULT)
 
 # ------------------------------------------------------------------------------
-cat("5. Map on the contract stints fixture\n")
+cat("6. Map on the contract stints fixture\n")
 fx_path <- file.path(REPO_ROOT, "web", "tests", "fixtures", "rotations", "nyk_stints_2026-27.json")
 fx <- fromJSON(fx_path, simplifyVector = FALSE)
 margins <- fixture_minute_margins(fx)
@@ -211,7 +277,7 @@ tl <- rotation_minute_margins(t = 60 * seq_len(53) - 30, home_score = 2 * seq_le
 ok("away margins are from this team's side", tl[53] == -53 && tl[1] == -1)
 
 # ------------------------------------------------------------------------------
-cat("6. Files written by the exporters\n")
+cat("7. Files written by the exporters\n")
 out_dir <- file.path(tempdir(), "rotation_cards_test")
 unlink(out_dir, recursive = TRUE)
 dir.create(out_dir, recursive = TRUE)
