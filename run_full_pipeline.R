@@ -116,6 +116,15 @@ run_stage("shot_quality_engine.R", "Calculate 15-Game Spatial Shot Quality (xeFG
 # nothing downstream of it runs today, so a failure here no longer breaks RAPM.
 run_stage("build_stint_dataset.R", "Extract Stint-Level Lineups from Play-by-Play",
           output = file.path(CACHE_DIR, "stint_lineups.rds"))
+# 3.1. Rotation analysis (NBA_analytics#305): per-team stints, cards and map for
+# ROTATION_PILOT_TEAMS, plus rotations/index.json, under web/public/data/rotations/.
+# ISOLATED: run_rotation_dataset() never throws. Each team is built and checked in a
+# temporary directory and replaces its published files only as a whole; a team that
+# fails keeps its last good files and logs ">>> [ROTATION-FAILED] <unit>: <reason>",
+# which publish_web.R assertion D reports but never treats as fatal. No `output =`
+# on purpose: kept files and the unchanged previous-season stints would read as stale.
+run_stage("build_rotation_dataset.R", "Build Rotation Stints, Cards & Map (pilot teams, isolated)",
+          call_fn = "run_rotation_dataset")
 run_stage("rapm_engine.R", "Estimate Possession-Level ORAPM/DRAPM (L2 Ridge Regression)",
           output = file.path(CACHE_DIR, "rapm_ratings.rds"))
 run_stage("roster_bottom_up_engine.R", "Generate 30-Team Bottom-Up Standings & Fair Spreads")

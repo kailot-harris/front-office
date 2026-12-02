@@ -1,0 +1,302 @@
+# ==============================================================================
+# rotation_file_checks.R
+# NBA_analytics#305 (R6), part of the rotation analysis epic #294.
+#
+#   validate_rotation_files(dir) -> character vector of problems (empty = valid)
+#
+# The R-side check of the rotation files under web/public/data/rotations/
+# (docs/rotations_contract.md). Two callers use it:
+#   * build_rotation_dataset.R validates every team's freshly built files in
+#     a temporary directory BEFORE they replace the published ones, so a bad
+#     build never reaches the published directory;
+#   * tools/publish_web.R assertion R validates whatever is published.
+#
+# The zod schemas (web/tests/contracts/schemas.ts) and rotationInvariants.ts
+# stay the authority in the web tests (rotation-files.test.ts also checks the
+# published directory). This helper mirrors the parts the gate needs:
+#   * top-level keys of every file kind (exact set, as `.strict()` does) and
+#     their types; the keys of every card / also-passed / near-qualifying
+#     entry; per-stint lineup size and positive minutes;
+#   * team and season agree with the file name; cards, map and index carry
+#     the current season;
+#   * cards: at most ROTATION_MAX_CARDS, at most ROTATION_MAX_CARDS_PER_PAIR
+#     per pair, only Impact stats in cards / also_passed / near_qualifying,
+#     every card and also-passed entry has passed_fdr true, an interval that
+#     excludes zero with the estimate inside it, and minutes at or above its
+#     floor; unavailable_reason null exactly when there is a card;
+#   * stints: per-game minutes add up to the game length and team_margin is
+#     team_points - opponent_points;
+#   * map: 48 share values per player, one margin entry per game minute;
+#   * index: the 30 teams, pilot_active exactly for ROTATION_PILOT_TEAMS,
+#     seasons[0] == current_season.
+# Where the two differ: the cards file carries no adjusted p-value, so "the
+# adjusted p is at most fdr_q" is checked as passed_fdr == true (the exporter
+# sets it only when the adjusted p is at most fdr_q and the interval excludes
+# zero). The zod side checks more per-field detail (digit-string ids, nested
+# strict objects, every stint invariant of the contract); this side adds the
+# two content guards below, which zod does not have.
+#
+# Content guards, on every string value in every file:
+#   * synthetic-data guard: no test-fixture markers. The contract fixtures in
+#     web/tests/fixtures/rotations/ name players "Test Guard One" and so on
+#     and use reserved ids (players 9000001.. and 9100001.., games
+#     900000001..). A string that starts with "test " (any case) or is one of
+#     those reserved ids is a problem. fixture_guard = FALSE turns this guard
+#     off; only the R tests do that, to run the structural checks on those
+#     same fixtures. The pipeline stage and the publish gate always run it.
+#   * betting terms: none of ROTATION_BETTING_TERMS as a whole word.
+# ==============================================================================
+
+if (!exists("ROTATION_MAX_CARDS") && file.exists("config.R")) source("config.R")
+if (!exists("ROTATION_MAX_CARDS"))          ROTATION_MAX_CARDS <- 9
+if (!exists("ROTATION_MAX_CARDS_PER_PAIR")) ROTATION_MAX_CARDS_PER_PAIR <- 3
+if (!exists("ROTATION_PILOT_TEAMS"))        ROTATION_PILOT_TEAMS <- c("NYK", "LAL")
+
+# The guard's own term list (the only place these words belong in this file).
+ROTATION_BETTING_TERMS <- c("odds", "spread", "spreads", "lines", "picks", "wager", "wagers",
+                            "bet", "bets", "betting")
+ROTATION_BETTING_RE <- sprintf("\\b(%s)\\b", paste(ROTATION_BETTING_TERMS, collapse = "|"))
+
+# Reserved ids of the contract fixtures (docs/rotations_contract.md, "Test-only
+# fixtures"); real ESPN athlete and game ids never fall in these ranges.
+ROTATION_FIXTURE_ID_RE <- "^(9[01]000[0-9]{2}|9000000[0-9]{2})$"
+
+ROTATION_CHECK_STATS <- c("net_rating", "off_rating", "def_rating", "ast_rate", "ts_pct",
+                          "shot_mix", "tov_rate", "oreb_rate", "dreb_rate", "usage",
+                          "opp_efg_pct")
+ROTATION_CHECK_TEAMS <- c("ATL", "BOS", "BKN", "CHA", "CHI", "CLE", "DAL", "DEN", "DET", "GSW",
+                          "HOU", "IND", "LAC", "LAL", "MEM", "MIA", "MIL", "MIN", "NOP", "NYK",
+                          "OKC", "ORL", "PHI", "PHX", "POR", "SAC", "SAS", "TOR", "UTA", "WAS")
+
+.rfc_keys <- list(
+  stints = c("team", "season", "generated_at", "players", "games", "stints"),
+  cards  = c("team", "season", "generated_at", "fdr_q", "bootstrap_n", "floors", "cards",
+             "also_passed", "near_qualifying", "unavailable_reason"),
+  map    = c("team", "season", "generated_at", "players", "games"),
+  index  = c("generated_at", "current_season", "seasons", "teams"),
+  card   = c("rank", "player_a_id", "player_a_name", "player_b_id", "player_b_name", "stat",
+             "adjusted", "raw", "interval_low", "interval_high", "minutes", "possessions",
+             "passed_fdr", "explorer"),
+  near   = c("player_a_id", "player_a_name", "player_b_id", "player_b_name", "stat", "minutes",
+             "minutes_needed")
+)
+
+.rfc_label <- function(season) sprintf("%d-%02d", as.integer(season) - 1L, as.integer(season) %% 100L)
+.rfc_current <- function() .rfc_label(if (exists("CURRENT_SEASON")) CURRENT_SEASON else 2027L)
+
+# Impact stats: those whose ROTATION_STAT_CATEGORY_<STAT> is "impact".
+.rfc_impact_stats <- function() {
+  cat_of <- vapply(ROTATION_CHECK_STATS, function(s)
+    as.character(get0(paste0("ROTATION_STAT_CATEGORY_", toupper(s)), ifnotfound = NA_character_)),
+    character(1))
+  if (anyNA(cat_of)) stop("rotation_file_checks: a ROTATION_STAT_CATEGORY_<STAT> constant is missing (config.R)")
+  ROTATION_CHECK_STATS[cat_of == "impact"]
+}
+
+.rfc_str1 <- function(x) is.character(x) && length(x) == 1L && !is.na(x)
+.rfc_num1 <- function(x) is.numeric(x) && length(x) == 1L && is.finite(x)
+.rfc_utc <- function(x) .rfc_str1(x) && grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$", x)
+.rfc_season <- function(x) .rfc_str1(x) && grepl("^[0-9]{4}-[0-9]{2}$", x)
+.rfc_game_minutes <- function(periods) 48 + 5 * max(0, periods - 4)
+
+# Key-set problems for one object (exact set, like zod's .strict()).
+.rfc_key_problems <- function(obj, want, where) {
+  if (!is.list(obj) || (length(obj) && is.null(names(obj)))) return(sprintf("%s is not an object", where))
+  have <- names(obj)
+  c(if (length(setdiff(want, have))) sprintf("%s lacks %s", where, paste(setdiff(want, have), collapse = ", ")),
+    if (length(setdiff(have, want))) sprintf("%s has unexpected key(s) %s", where, paste(setdiff(have, want), collapse = ", ")))
+}
+
+# Every string value in a parsed JSON tree (names are keys, not values).
+.rfc_strings <- function(x) {
+  if (is.character(x)) return(x[!is.na(x)])
+  if (is.list(x)) return(unlist(lapply(x, .rfc_strings), use.names = FALSE))
+  character(0)
+}
+
+# Content guards on one parsed file. Returns problems.
+rotation_content_problems <- function(obj, file, fixture_guard = TRUE) {
+  s <- unique(.rfc_strings(obj))
+  low <- tolower(s)
+  out <- character(0)
+  flagged <- s[grepl(ROTATION_BETTING_RE, low, perl = TRUE)]
+  if (length(flagged)) out <- c(out, sprintf("%s: betting term in %d string value(s), e.g. \"%s\"",
+                                         file, length(flagged), substr(flagged[1], 1L, 80L)))
+  if (isTRUE(fixture_guard)) {
+    fx <- s[startsWith(low, "test ") | grepl(ROTATION_FIXTURE_ID_RE, s)]
+    if (length(fx)) out <- c(out, sprintf("%s: test-fixture marker in %d string value(s), e.g. \"%s\"",
+                                          file, length(fx), substr(fx[1], 1L, 80L)))
+  }
+  out
+}
+
+.rfc_check_stints <- function(j, file, team, season) {
+  p <- .rfc_key_problems(j, .rfc_keys$stints, file)
+  if (length(p)) return(p)
+  p <- c(
+    if (!identical(j$team, team)) sprintf("%s: team %s does not match the file name", file, format(j$team)),
+    if (!identical(j$season, season)) sprintf("%s: season %s does not match the file name", file, format(j$season)),
+    if (!.rfc_utc(j$generated_at)) sprintf("%s: generated_at is not a UTC ISO-8601 time", file),
+    if (!is.list(j$players) || length(j$players) < 5L) sprintf("%s: players must list at least 5 players", file),
+    if (!is.list(j$games) || !length(j$games)) sprintf("%s: games is empty", file),
+    if (!is.list(j$stints)) sprintf("%s: stints is not an array", file))
+  if (length(p)) return(p)
+  bad_player <- vapply(j$players, function(pl) !.rfc_str1(pl$player_id) || !.rfc_str1(pl$player_name) ||
+                         nchar(pl$player_name) < 2L, logical(1))
+  if (any(bad_player)) p <- c(p, sprintf("%s: %d player row(s) without a player_id and name", file, sum(bad_player)))
+  mins <- list()
+  for (s in j$stints) {
+    if (length(s$lineup) != 5L) { p <- c(p, sprintf("%s: stint %s has %d players in its lineup", file, format(s$stint_id), length(s$lineup))); break }
+    if (!.rfc_num1(s$minutes) || s$minutes <= 0) { p <- c(p, sprintf("%s: stint %s has non-positive minutes", file, format(s$stint_id))); break }
+    if (!.rfc_num1(s$team_margin) || !.rfc_num1(s$team_points) || !.rfc_num1(s$opponent_points) ||
+        abs(s$team_margin - (s$team_points - s$opponent_points)) > 1e-9) {
+      p <- c(p, sprintf("%s: stint %s team_margin != team_points - opponent_points", file, format(s$stint_id))); break
+    }
+    g <- as.character(s$game_id)
+    mins[[g]] <- (if (is.null(mins[[g]])) 0 else mins[[g]]) + s$minutes
+  }
+  for (g in j$games) {
+    want <- .rfc_game_minutes(g$periods)
+    got <- mins[[as.character(g$game_id)]]
+    if (is.null(got) || abs(got - want) > 0.01) {
+      p <- c(p, sprintf("%s: game %s stint minutes %s != game length %s", file, format(g$game_id),
+                        if (is.null(got)) "0" else format(round(got, 2)), format(want)))
+      break
+    }
+  }
+  p
+}
+
+.rfc_check_card_rows <- function(rows, what, file, floors, impact) {
+  p <- character(0)
+  for (i in seq_along(rows)) {
+    r <- rows[[i]]
+    where <- sprintf("%s: %s[%d]", file, what, i)
+    kp <- .rfc_key_problems(r, .rfc_keys$card, where)
+    if (length(kp)) { p <- c(p, kp); next }
+    if (!(.rfc_str1(r$stat) && r$stat %in% impact)) { p <- c(p, sprintf("%s: stat %s is not an Impact stat", where, format(r$stat))); next }
+    if (!all(vapply(list(r$adjusted, r$raw, r$interval_low, r$interval_high, r$minutes), .rfc_num1, logical(1)))) {
+      p <- c(p, sprintf("%s: adjusted, raw, interval and minutes must be finite numbers", where)); next
+    }
+    if (!isTRUE(r$passed_fdr)) p <- c(p, sprintf("%s: passed_fdr is not true", where))
+    if (!(r$interval_low > 0 || r$interval_high < 0)) p <- c(p, sprintf("%s: interval [%s, %s] does not exclude zero", where, r$interval_low, r$interval_high))
+    if (r$adjusted < r$interval_low || r$adjusted > r$interval_high) p <- c(p, sprintf("%s: adjusted is outside its interval", where))
+    fl <- floors[[r$stat]]
+    if (.rfc_num1(fl) && r$minutes < fl) p <- c(p, sprintf("%s: %s minutes under the %s floor of %s", where, r$minutes, r$stat, fl))
+  }
+  p
+}
+
+.rfc_check_cards <- function(j, file, team, impact) {
+  p <- .rfc_key_problems(j, .rfc_keys$cards, file)
+  if (length(p)) return(p)
+  cur <- .rfc_current()
+  p <- c(
+    if (!identical(j$team, team)) sprintf("%s: team %s does not match the file name", file, format(j$team)),
+    if (!identical(j$season, cur)) sprintf("%s: season %s is not the current season %s", file, format(j$season), cur),
+    if (!.rfc_utc(j$generated_at)) sprintf("%s: generated_at is not a UTC ISO-8601 time", file),
+    if (!(.rfc_num1(j$fdr_q) && j$fdr_q > 0 && j$fdr_q <= 1)) sprintf("%s: fdr_q is not a probability", file),
+    if (!(.rfc_num1(j$bootstrap_n) && j$bootstrap_n >= 1 && j$bootstrap_n == round(j$bootstrap_n))) sprintf("%s: bootstrap_n is not a positive integer", file),
+    .rfc_key_problems(j$floors, ROTATION_CHECK_STATS, paste0(file, ": floors")),
+    if (!is.list(j$cards) || !is.list(j$also_passed) || !is.list(j$near_qualifying)) sprintf("%s: cards, also_passed and near_qualifying must be arrays", file))
+  if (length(p)) return(p)
+  if (!all(vapply(j$floors, .rfc_num1, logical(1)))) return(sprintf("%s: every floor must be a number", file))
+
+  if (length(j$cards) > ROTATION_MAX_CARDS) {
+    p <- c(p, sprintf("%s: %d cards, more than ROTATION_MAX_CARDS (%d)", file, length(j$cards), ROTATION_MAX_CARDS))
+  }
+  p <- c(p, .rfc_check_card_rows(j$cards, "cards", file, j$floors, impact),
+         .rfc_check_card_rows(j$also_passed, "also_passed", file, j$floors, impact))
+  pair <- vapply(j$cards, function(r) paste(sort(c(as.character(r$player_a_id), as.character(r$player_b_id))), collapse = "|"),
+                 character(1))
+  per_pair <- table(pair)
+  if (any(per_pair > ROTATION_MAX_CARDS_PER_PAIR)) {
+    p <- c(p, sprintf("%s: pair %s has %d cards, more than ROTATION_MAX_CARDS_PER_PAIR (%d)", file,
+                      names(per_pair)[which.max(per_pair)], max(per_pair), ROTATION_MAX_CARDS_PER_PAIR))
+  }
+  for (i in seq_along(j$near_qualifying)) {
+    r <- j$near_qualifying[[i]]
+    where <- sprintf("%s: near_qualifying[%d]", file, i)
+    kp <- .rfc_key_problems(r, .rfc_keys$near, where)
+    if (length(kp)) { p <- c(p, kp); next }
+    if (!(.rfc_str1(r$stat) && r$stat %in% impact)) p <- c(p, sprintf("%s: stat %s is not an Impact stat", where, format(r$stat)))
+    if (!(.rfc_num1(r$minutes_needed) && r$minutes_needed > 0)) p <- c(p, sprintf("%s: minutes_needed must be positive", where))
+  }
+  has_reason <- .rfc_str1(j$unavailable_reason) && nchar(j$unavailable_reason) >= 5L
+  if (length(j$cards) && !is.null(j$unavailable_reason)) p <- c(p, sprintf("%s: unavailable_reason must be null when there are cards", file))
+  if (!length(j$cards) && !has_reason) p <- c(p, sprintf("%s: no cards and no unavailable_reason", file))
+  p
+}
+
+.rfc_check_map <- function(j, file, team) {
+  p <- .rfc_key_problems(j, .rfc_keys$map, file)
+  if (length(p)) return(p)
+  cur <- .rfc_current()
+  p <- c(
+    if (!identical(j$team, team)) sprintf("%s: team %s does not match the file name", file, format(j$team)),
+    if (!identical(j$season, cur)) sprintf("%s: season %s is not the current season %s", file, format(j$season), cur),
+    if (!.rfc_utc(j$generated_at)) sprintf("%s: generated_at is not a UTC ISO-8601 time", file),
+    if (!is.list(j$players) || !is.list(j$games) || !length(j$games)) sprintf("%s: players and a non-empty games array are required", file))
+  if (length(p)) return(p)
+  bad_share <- vapply(j$players, function(pl) length(pl$share) != 48L, logical(1))
+  if (any(bad_share)) p <- c(p, sprintf("%s: %d player(s) without 48 share values", file, sum(bad_share)))
+  for (g in j$games) {
+    want <- .rfc_game_minutes(g$periods)
+    if (length(g$margin) != want) {
+      p <- c(p, sprintf("%s: game %s has %d margin entries, want %s", file, format(g$game_id), length(g$margin), want))
+      break
+    }
+  }
+  p
+}
+
+.rfc_check_index <- function(j, file) {
+  p <- .rfc_key_problems(j, .rfc_keys$index, file)
+  if (length(p)) return(p)
+  cur <- .rfc_current()
+  teams <- vapply(j$teams, function(t) if (.rfc_str1(t$team)) t$team else NA_character_, character(1))
+  active <- vapply(j$teams, function(t) isTRUE(t$pilot_active), logical(1))
+  seasons <- unlist(j$seasons)
+  c(
+    if (!.rfc_utc(j$generated_at)) sprintf("%s: generated_at is not a UTC ISO-8601 time", file),
+    if (!identical(j$current_season, cur)) sprintf("%s: current_season %s is not %s", file, format(j$current_season), cur),
+    if (!length(seasons) || !all(vapply(seasons, .rfc_season, logical(1))) || !identical(seasons[1], j$current_season))
+      sprintf("%s: seasons must be season labels with the current season first", file),
+    if (length(teams) != 30L || anyNA(teams) || anyDuplicated(teams) || !setequal(teams, ROTATION_CHECK_TEAMS))
+      sprintf("%s: teams must be the 30 distinct team codes (found %d)", file, length(teams)),
+    if (!setequal(teams[active], ROTATION_PILOT_TEAMS))
+      sprintf("%s: pilot_active must be true exactly for %s (found %s)", file,
+              paste(ROTATION_PILOT_TEAMS, collapse = ", "), paste(teams[active], collapse = ", ")))
+}
+
+# Checks every rotation file in `dir`. Returns a character vector of problems
+# (empty when every file is valid). Files that match no rotation file name are
+# problems too: nothing else belongs in the published directory. A missing or
+# empty directory has nothing to check and returns no problems.
+validate_rotation_files <- function(dir, fixture_guard = TRUE) {
+  if (!dir.exists(dir)) return(character(0))
+  files <- sort(list.files(dir))
+  impact <- .rfc_impact_stats()
+  problems <- character(0)
+  for (f in files) {
+    path <- file.path(dir, f)
+    if (dir.exists(path)) { problems <- c(problems, sprintf("%s: unexpected subdirectory", f)); next }
+    kind <- if (grepl("^[a-z]{3}_stints_[0-9]{4}-[0-9]{2}[.]json$", f)) "stints"
+            else if (grepl("^[a-z]{3}_cards[.]json$", f)) "cards"
+            else if (grepl("^[a-z]{3}_map[.]json$", f)) "map"
+            else if (identical(f, "index.json")) "index"
+            else NA_character_
+    if (is.na(kind)) { problems <- c(problems, sprintf("%s: not a rotation file name", f)); next }
+    j <- tryCatch(jsonlite::fromJSON(path, simplifyVector = FALSE), error = function(e) e)
+    if (inherits(j, "error")) { problems <- c(problems, sprintf("%s: does not parse as JSON (%s)", f, conditionMessage(j))); next }
+    team <- toupper(substr(f, 1L, 3L))
+    p <- switch(kind,
+      stints = .rfc_check_stints(j, f, team, sub("^[a-z]{3}_stints_([0-9]{4}-[0-9]{2})[.]json$", "\\1", f)),
+      cards  = .rfc_check_cards(j, f, team, impact),
+      map    = .rfc_check_map(j, f, team),
+      index  = .rfc_check_index(j, f))
+    if (kind != "index" && !(team %in% ROTATION_CHECK_TEAMS)) p <- c(p, sprintf("%s: %s is not a team code", f, team))
+    problems <- c(problems, p, rotation_content_problems(j, f, fixture_guard = fixture_guard))
+  }
+  problems
+}

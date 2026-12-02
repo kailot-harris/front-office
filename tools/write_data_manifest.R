@@ -9,6 +9,10 @@
 # blocks, and its `lifecycle` (NBA_analytics#235: "live" for every file in
 # season; verified by publish_web.R assertion L).
 #
+# Subdirectory datasets (DM_SUBDIR_SPEC, NBA_analytics#305): the rotation files
+# under web/public/data/rotations/ are listed as "rotations/<file>" with builder
+# build_rotation_dataset.R and max_lag_days null (never lag-checked).
+#
 # Usage:
 #   Rscript tools/write_data_manifest.R            # writes the manifest
 #   source("tools/write_data_manifest.R")          # defines functions only
@@ -91,6 +95,29 @@ DM_SPEC <- list(
     static_reason = "2026 off-season team-moves snapshot (labeled in the UI per NBA#193): the move set is frozen; only its baseline wins are re-derived per run, so it carries no game-date coverage."),
   "offseason_transactions.json"      = list(builder = "build_offseason_dataset.R",  max_lag_days = 0L,
     static_reason = "Hand-curated 2026 off-season transaction catalog; an input to build_offseason_dataset.R, not a per-run output.")
+)
+
+# Subdirectory datasets (NBA_analytics#305). Each subdirectory of the data dir
+# listed here is scanned for files matching `pattern`; each match gets an entry
+# keyed "<subdir>/<file>" (e.g. "rotations/nyk_cards.json"). Rotation files are
+# never lag-checked: the rotation stage keeps a team's last good files when it
+# fails, and the publish gate must not block on that, so max_lag_days is NULL
+# (lag_checked = FALSE). Assertion H checks top-level payloads only; the gate's
+# assertion R validates the rotation files. through_date is the latest
+# games[].game_date for stints and map files; cards and index carry no game
+# date (not_game_dated).
+.dm_games_date <- function(j) {
+  d <- vapply(j$games %||% list(), function(g)
+    if (is.null(g$game_date)) NA_character_ else as.character(g$game_date), character(1))
+  d <- d[!is.na(d)]
+  list(date = if (length(d)) as.character(max(as.Date(d))) else NA_character_, source = "payload:games[].game_date")
+}
+DM_SUBDIR_SPEC <- list(
+  "rotations" = list(
+    pattern = "^([a-z]{3}_(stints_[0-9]{4}-[0-9]{2}|cards|map)|index)[.]json$",
+    builder = "build_rotation_dataset.R", lag_checked = FALSE,
+    coverage = function(f) if (grepl("_(stints_[0-9]{4}-[0-9]{2}|map)[.]json$", f)) .dm_games_date else NULL,
+    coverage_note = "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.")
 )
 
 # Coverage extractors: filename -> function(parsed payload) -> list(date, source).
@@ -214,7 +241,7 @@ dm_latest_completed_schedule_date <- function(schedule_path) {
   static <- !is.null(spec$static_reason)
   through <- NA_character_; through_source <- "not_game_dated"
   note <- spec$coverage_note %||% NULL
-  ext <- DM_COVERAGE[[f]]
+  ext <- if (is.function(spec$coverage)) spec$coverage(f) else DM_COVERAGE[[f]]
   if (static) {
     through_source <- "static"; note <- NULL
   } else if (!is.null(ext) && !is.null(j)) {
@@ -237,7 +264,7 @@ dm_latest_completed_schedule_date <- function(schedule_path) {
     coverage_note       = note,
     source_season       = DM_SOURCE_SEASON,
     builder             = spec$builder %||% "<unregistered>",
-    max_lag_days        = as.integer(spec$max_lag_days %||% 0L),
+    max_lag_days        = if (isFALSE(spec$lag_checked)) NULL else as.integer(spec$max_lag_days %||% 0L),
     static              = static,
     static_reason       = spec$static_reason %||% NULL
   )
@@ -267,6 +294,18 @@ build_data_manifest <- function(data_dir = file.path("web", "public", "data"),
     datasets[[f]] <- .dm_entry(file.path(data_dir, f), DM_SPEC[[f]] %||% list(),
                                prev_manifest$datasets[[f]], now,
                                lc = lifecycles[[f]])
+  }
+  for (sub in names(DM_SUBDIR_SPEC)) {
+    sd <- file.path(data_dir, sub)
+    if (!dir.exists(sd)) next
+    spec <- DM_SUBDIR_SPEC[[sub]]
+    sfiles <- sort(list.files(sd, pattern = spec$pattern))
+    slc <- if (is.function(lifecycle_fn) && length(sfiles)) lifecycle_fn(sfiles) else list()
+    for (f in sfiles) {
+      key <- paste0(sub, "/", f)
+      datasets[[key]] <- .dm_entry(file.path(sd, f), spec, prev_manifest$datasets[[key]], now,
+                                   lc = slc[[f]])
+    }
   }
   sched <- dm_latest_completed_schedule_date(schedule_path)
   if (is.na(sched) && !is.null(datasets[["matchups_slates.json"]]$through_date)) {

@@ -61,6 +61,9 @@
 #      --strict-warnings. NBA's equivalent of the sibling repos' exporter-log
 #      scan; because this repo logs through message() rather than a structured
 #      logger, the matcher keys off .check_stage_output()'s own output format.
+#      The isolated rotation stage's ">>> [ROTATION-FAILED] <unit>: ..." lines
+#      (NBA#305) are listed separately and are NEVER fatal, even under
+#      --strict-warnings; every other stage is scanned as before.
 #   E  publish branch  - HEAD must be on the branch the aggregator's
 #      sync-sports.yml actually subtree-pulls (main). The commit+push below
 #      pushes `origin HEAD`, so from a feature branch the data would be
@@ -101,6 +104,13 @@
 #      frozen_sha256 and frozen_at, and its bytes must still match
 #      frozen_sha256. In season, every file is `live`; A-H are unchanged.
 #
+#   R  rotation files (NBA_analytics#305) - when web/public/data/rotations/
+#      exists, validate_rotation_files() (rotation_file_checks.R) must report
+#      no problem: schema keys and types, key contract invariants, the
+#      synthetic-data (test-fixture) guard and the betting-term guard. Fatal.
+#      Passes when the directory is absent and never requires the files to be
+#      fresh (they are not in WEB_DATA_FILES, so A and F never see them).
+#
 #      KNOWN GAP, reported rather than silently tolerated: only 2 of NBA's 12
 #      published payloads carry a `generated_at` at all. F names the other ten
 #      in its detail lines rather than implying it has checked them. Stamping
@@ -132,6 +142,13 @@
 #
 # D's matcher, on synthetic text, with no setup:
 #     Rscript -e "source('tools/publish_web.R'); print(.scan_stage_warnings(c('>>> NBA QUANTITATIVE ENGINE v5.0 STARTED: 2026-10-25 08:00:02', '>>> [WARN] build_x.R: declared output ... was NOT rewritten')))"
+#
+# D with an isolated rotation failure, on synthetic text (passes even when strict):
+#     Rscript -e "source('tools/publish_web.R'); r <- .assert_log_scan(c('>>> NBA QUANTITATIVE ENGINE v5.0 STARTED: 2026-10-25 08:00:02', '>>> [ROTATION-FAILED] NYK 2026-27: export failed'), TRUE); print(c(r\$pass, r\$summary))"
+#
+# R FAILS (no mutation): point it at the contract fixtures, which the
+#   synthetic-data guard rejects:
+#     Rscript -e "source('tools/publish_web.R'); print(.assert_rotation_files('web/tests/fixtures/rotations')\$summary)"
 #
 # F's parser, on one real file:
 #     Rscript -e "source('tools/publish_web.R'); print(.pw_payload_generated_at(WEB_JSON_MATCHUPS_SLATES))"
@@ -464,24 +481,49 @@ if (!dir.exists(WEB_MEDIA_DIR)) dir.create(WEB_MEDIA_DIR, recursive = TRUE)
 # The log carries no per-line timestamps, so the run window is taken as
 # "everything after the last run-start banner" rather than by parsing times --
 # which is exactly as precise here, since the banner is printed once per run.
+#
+# ISOLATED ROTATION FAILURES (NBA_analytics#305). The rotation stage
+# (build_rotation_dataset.R) never throws; it reports each failed unit as
+#     >>> [ROTATION-FAILED] <unit>: <reason>
+# and keeps that unit's last good files. That tag is NOT one of the three
+# shapes above (.scan_stage_warnings()'s pattern needs WARN/FAIL/FAILED right
+# after the bracket), so it never counts as a stage warning. D lists those
+# lines separately (.scan_rotation_failures()) in its detail and summary and
+# never fails on them, even with fail_on_warnings (--strict-warnings). Every
+# other stage is scanned exactly as before. Today D is reporting-only in the
+# scheduled run anyway (schedule_daily.bat's default mode passes --publish
+# without --strict-warnings), so this matters only in the strict modes.
 # ------------------------------------------------------------------------------
-.scan_stage_warnings <- function(log_lines) {
+.pw_run_window <- function(log_lines) {
   starts <- grep("NBA QUANTITATIVE ENGINE.*STARTED", log_lines)
-  window <- if (length(starts)) log_lines[tail(starts, 1):length(log_lines)] else log_lines
+  if (length(starts)) log_lines[tail(starts, 1):length(log_lines)] else log_lines
+}
+
+.scan_stage_warnings <- function(log_lines) {
+  window <- .pw_run_window(log_lines)
   hits <- grep(">>> \\[(WARN|FAIL|FAILED)\\]", window, value = TRUE)
   as.character(hits)
 }
 
+.scan_rotation_failures <- function(log_lines) {
+  window <- .pw_run_window(log_lines)
+  as.character(grep(">>> \\[ROTATION-FAILED\\]", window, value = TRUE))
+}
+
 .assert_log_scan <- function(log_lines, fail_on_warnings) {
   warns <- .scan_stage_warnings(log_lines)
+  rot <- .scan_rotation_failures(log_lines)
   list(id = "D", name = "stage [WARN]/[FAIL] scan of the pipeline log",
        pass = !(fail_on_warnings && length(warns) > 0),
        fatal = fail_on_warnings,
        warnings = warns,
-       detail = if (length(warns)) paste0("    ", warns)
-                else "    no stage [WARN]/[FAIL] lines since the last run-start banner",
-       summary = sprintf("%d stage warning(s) surfaced%s", length(warns),
-                         if (fail_on_warnings) " (fatal)" else " (reported, non-fatal)"))
+       rotation_failures = rot,
+       detail = c(if (length(warns)) paste0("    ", warns)
+                  else "    no stage [WARN]/[FAIL] lines since the last run-start banner",
+                  if (length(rot)) paste0("    [ISOLATED, never fatal] ", rot)),
+       summary = sprintf("%d stage warning(s) surfaced%s%s", length(warns),
+                         if (fail_on_warnings) " (fatal)" else " (reported, non-fatal)",
+                         if (length(rot)) sprintf("; %d isolated rotation failure(s) (never fatal)", length(rot)) else ""))
 }
 
 # ------------------------------------------------------------------------------
@@ -820,7 +862,9 @@ if (!dir.exists(WEB_MEDIA_DIR)) dir.create(WEB_MEDIA_DIR, recursive = TRUE)
     rows <- c(rows, sprintf("    %-10s %-36s through=%s lag=%dd max=%dd", if (ok) "[OK]" else "[LAGGING]",
                             f, td, max(lag, 0L), lag_max))
   }
-  phantom <- setdiff(names(m$datasets), on_disk)
+  # Subdirectory entries (e.g. "rotations/nyk_cards.json", NBA#305) are listed
+  # for the record only: H checks top-level payloads, assertion R the rotations.
+  phantom <- setdiff(names(m$datasets)[!grepl("/", names(m$datasets), fixed = TRUE)], on_disk)
   if (length(phantom)) rows <- c(rows, sprintf("    [NOTE]     manifest lists %s with no file on disk", phantom))
 
   summary <- if (!sched_known) {
@@ -1002,6 +1046,61 @@ if (!dir.exists(WEB_MEDIA_DIR)) dir.create(WEB_MEDIA_DIR, recursive = TRUE)
     sprintf("%d problem(s): %s", length(problems), paste(problems, collapse = "; "))
   }
   .pw_l_result(pass, summary, lines, list(problems = problems, failing = failing, counts = counts))
+}
+
+# ------------------------------------------------------------------------------
+# ASSERTION R - published rotation files (NBA_analytics#305).
+#
+# Runs validate_rotation_files() (rotation_file_checks.R, the same check the
+# rotation stage runs before it swaps a team's files in) over
+# web/public/data/rotations/ when that directory exists: schema keys and
+# types, the contract's key invariants (team and season match the file name,
+# card caps, Impact stats only, intervals that exclude zero, the 30-team
+# index), the synthetic-data guard (no test-fixture names or reserved fixture
+# ids) and the betting-term guard. FATAL on any problem.
+#
+# It passes when the directory is absent (nothing published yet) and it NEVER
+# asks whether the files are fresh: the rotation stage keeps a team's last good
+# files when it fails, and that must not block the NBA publish. For the same
+# reason the rotation files are not in WEB_DATA_FILES, so A (mtime) and F
+# (generated_at) never see them, and H/L check only top-level payloads.
+# Lettered R because G, H, I and L are taken.
+#
+# fixture_guard = FALSE exists for the R tests only (they run the structural
+# checks on the contract fixtures, which the guard rejects by design);
+# publish_web() always runs the guard.
+# ------------------------------------------------------------------------------
+.pw_r_result <- function(pass, summary, detail, problems = character(0)) {
+  list(id = "R", name = "published rotation files (schema, invariants, fixture + betting guards; NBA#305)",
+       pass = pass, fatal = TRUE, summary = summary, detail = detail, problems = problems)
+}
+
+.assert_rotation_files <- function(rot_dir = file.path(WEB_DATA_DIR, "rotations"),
+                                   fixture_guard = TRUE) {
+  if (!dir.exists(rot_dir)) {
+    return(.pw_r_result(TRUE, "no rotation files published (directory absent)",
+                        sprintf("    [ABSENT]  %s does not exist; nothing to check", basename(rot_dir))))
+  }
+  files <- sort(list.files(rot_dir))
+  checker <- file.path(PROJECT_DIR, "rotation_file_checks.R")
+  if (!file.exists(checker)) {
+    return(.pw_r_result(FALSE, "rotation files present but rotation_file_checks.R is absent - cannot verify",
+                        "    [BLOCK]   expected rotation_file_checks.R at the repo root"))
+  }
+  env <- new.env()
+  problems <- tryCatch({
+    sys.source(checker, envir = env)
+    env$validate_rotation_files(rot_dir, fixture_guard = fixture_guard)
+  }, error = function(e) sprintf("validator error: %s", conditionMessage(e)))
+  pass <- length(problems) == 0L
+  detail <- c(sprintf("    %-9s %s", if (pass) "[OK]" else "[CHECKED]", if (length(files)) files else "<empty directory>"),
+              if (!pass) paste0("    [PROBLEM] ", utils::head(problems, 20)),
+              if (length(problems) > 20) sprintf("    +%d more problem(s)", length(problems) - 20),
+              "    freshness is never required for rotation files (a failed stage keeps the last good files)")
+  .pw_r_result(pass,
+               if (pass) sprintf("%d rotation file(s) valid (freshness not required)", length(files))
+               else sprintf("%d problem(s) in %d rotation file(s)", length(problems), length(files)),
+               detail, problems)
 }
 
 # ------------------------------------------------------------------------------
@@ -1673,7 +1772,8 @@ publish_web <- function(dry_run = TRUE,
     .assert_web_contracts(skip_contracts),
     .assert_manifest_and_coverage(WEB_DATA_DIR, schedule_path = CACHE_MATCHUPS_SCHEDULE(season)),
     .assert_lifecycle(WEB_DATA_DIR),
-    .assert_shap_coverage(WEB_DATA_DIR)
+    .assert_shap_coverage(WEB_DATA_DIR),
+    .assert_rotation_files(file.path(WEB_DATA_DIR, "rotations"))
   )
 
   passed  <- vapply(checks, function(ch) isTRUE(ch$pass), logical(1))
@@ -1738,6 +1838,8 @@ publish_web <- function(dry_run = TRUE,
     contracts_pass = isTRUE(checks[[7]]$pass),
     manifest_pass = isTRUE(checks[[8]]$pass),
     lifecycle_pass = isTRUE(checks[[9]]$pass),
+    rotation_failures = checks[[5]]$rotation_failures,
+    rotations_pass = isTRUE(checks[[11]]$pass),
     checks = checks, published = FALSE, steps = list()
   )
 

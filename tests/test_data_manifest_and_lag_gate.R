@@ -153,6 +153,38 @@ code <- sub("#.*$", "", readLines(file.path(REPO_ROOT, "tools", "write_data_mani
 check(!any(grepl("file\\.info|file\\.mtime|mtime|system2|\\bgit\\b", code, perl = TRUE)),
       "writer code never calls file.info()/file.mtime() or git")
 
+cat("\n(j) NBA#305: rotation files in the rotations/ subdirectory\n")
+# Test-only rotation fixtures (tests/fixtures/rotation_stage_fixture.R) next to
+# one top-level payload; nothing here reads or writes web/public/data/.
+source(file.path(REPO_ROOT, "tests", "fixtures", "rotation_stage_fixture.R"))
+rd <- tempfile("dm_rot_"); dir.create(rd)
+writeLines(jsonlite::toJSON(list(season = "2026-27", throughDate = "2026-11-19",
+                                 generatedAt = "2026-11-20T14:00:00Z", profiles = list()), auto_unbox = TRUE),
+           file.path(rd, "defensive_metrics.json"))
+invisible(rotation_fixture_dir(REPO_ROOT, dest = file.path(rd, "rotations")))
+writeLines("{}", file.path(rd, "rotations", "notes.json"))
+rot_files <- sort(list.files(file.path(rd, "rotations"), pattern = "^([a-z]{3}_|index)"))
+write_data_manifest(data_dir = rd, schedule_path = NULL)
+rm_ <- jsonlite::fromJSON(file.path(rd, "data_manifest.json"), simplifyVector = FALSE)
+rot_keys <- grep("^rotations/", names(rm_$datasets), value = TRUE)
+check(setequal(rot_keys, paste0("rotations/", rot_files)),
+      sprintf("writer lists all %d rotation files as rotations/<file>", length(rot_files)))
+check(!("rotations/notes.json" %in% names(rm_$datasets)), "a non-rotation file in rotations/ is not listed")
+check(all(vapply(rm_$datasets[rot_keys], function(e) identical(e$builder, "build_rotation_dataset.R") &&
+                   is.null(e$max_lag_days) && identical(e$lifecycle, "live") &&
+                   identical(e$stamp_source, "payload:generated_at"), logical(1))),
+      "rotation entries: builder build_rotation_dataset.R, max_lag_days null, lifecycle live, embedded stamp")
+check(identical(rm_$datasets[["rotations/nyk_stints_2026-27.json"]]$through_date_source, "payload:games[].game_date") &&
+        !is.null(rm_$datasets[["rotations/nyk_map.json"]]$through_date),
+      "stints and map entries carry through_date from games[].game_date")
+check(identical(rm_$datasets[["rotations/nyk_cards.json"]]$through_date_source, "not_game_dated") &&
+        identical(rm_$datasets[["rotations/index.json"]]$through_date_source, "not_game_dated"),
+      "cards and index entries are not_game_dated")
+rh <- H(rd, "2026-11-20")
+check(rh$pass && !any(grepl("rotations/", rh$detail, fixed = TRUE)),
+      "H passes and neither lag-checks nor notes the rotation entries (no freshness required)")
+check(isTRUE(.assert_lifecycle(rd)$pass), "L passes with rotation entries in the manifest")
+
 cat("\n(g) dry runs never write the manifest\n")
 before <- tools::md5sum(file.path(md, "data_manifest.json"))
 .pw_refresh_manifest(dry_run = TRUE, web_data_dir = md)
