@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910477",
-  "generated_at": "2026-12-01T14:03:12Z",
+  "generated_at": "2026-12-02T16:11:06Z",
   "data": {
     "projection_basis": "primary_ensemble",
     "predicted_margin": 11.64,
     "predicted_home_win_prob": 0.8348,
-    "sigma_game": 11.9606,
+    "sigma_game": 11.959,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -24,7 +24,7 @@
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": 2.4,
-        "detail": "20% Shot/Fatigue blend (BOS +9.07 vs LAL -2.95)"
+        "detail": "20% Shot/Fatigue blend (BOS +9.12 vs LAL -2.90)"
       },
       {
         "key": "embeddings",
@@ -68,8 +68,8 @@
         {
           "feature": "diff_roll_ts",
           "label": "18-Game True Shooting Diff",
-          "feature_value": -0.0282,
-          "z_score": -0.8526,
+          "feature_value": -0.0279,
+          "z_score": -0.8413,
           "shap_log_odds": -0.41956,
           "shap_prob_approx": -0.1045
         },
@@ -84,8 +84,8 @@
         {
           "feature": "diff_roll_tovp",
           "label": "18-Game Turnover Rate Diff",
-          "feature_value": -0.0124,
-          "z_score": -0.6993,
+          "feature_value": -0.0123,
+          "z_score": -0.6951,
           "shap_log_odds": 0.14589,
           "shap_prob_approx": 0.0356
         },
@@ -100,16 +100,16 @@
         {
           "feature": "diff_roll_efg",
           "label": "18-Game eFG% Diff",
-          "feature_value": -0.0159,
-          "z_score": -0.4465,
+          "feature_value": -0.0155,
+          "z_score": -0.4342,
           "shap_log_odds": -0.04933,
           "shap_prob_approx": -0.0122
         },
         {
           "feature": "diff_roll_oreb",
           "label": "18-Game Offensive Rebound Diff",
-          "feature_value": 0.6667,
-          "z_score": 0.2943,
+          "feature_value": 0.5556,
+          "z_score": 0.2458,
           "shap_log_odds": 0.0295,
           "shap_prob_approx": 0.0073
         },

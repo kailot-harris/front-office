@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910937",
-  "generated_at": "2026-12-01T14:03:12Z",
+  "generated_at": "2026-12-02T16:11:06Z",
   "data": {
     "projection_basis": "primary_ensemble",
     "predicted_margin": 15.67,
     "predicted_home_win_prob": 0.9056,
-    "sigma_game": 11.9255,
+    "sigma_game": 11.9261,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -24,7 +24,7 @@
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": 2.69,
-        "detail": "20% Shot/Fatigue blend (BOS +9.07 vs MIL -4.38)"
+        "detail": "20% Shot/Fatigue blend (BOS +9.12 vs MIL -4.33)"
       },
       {
         "key": "embeddings",
@@ -62,24 +62,24 @@
         {
           "feature": "diff_roll_ts",
           "label": "18-Game True Shooting Diff",
-          "feature_value": 0.0059,
-          "z_score": 0.1971,
+          "feature_value": 0.0063,
+          "z_score": 0.2084,
           "shap_log_odds": 0.21716,
           "shap_prob_approx": 0.0527
         },
         {
           "feature": "diff_roll_tovp",
           "label": "18-Game Turnover Rate Diff",
-          "feature_value": -0.0086,
-          "z_score": -0.4902,
+          "feature_value": -0.0085,
+          "z_score": -0.486,
           "shap_log_odds": 0.10807,
           "shap_prob_approx": 0.0265
         },
         {
           "feature": "diff_roll_dreb",
           "label": "18-Game Defensive Rebound Diff",
-          "feature_value": 0.4444,
-          "z_score": 0.1455,
+          "feature_value": 0.3889,
+          "z_score": 0.1273,
           "shap_log_odds": 0.06825,
           "shap_prob_approx": 0.0168
         },
@@ -94,8 +94,8 @@
         {
           "feature": "diff_roll_oreb",
           "label": "18-Game Offensive Rebound Diff",
-          "feature_value": 0.6111,
-          "z_score": 0.27,
+          "feature_value": 0.5,
+          "z_score": 0.2215,
           "shap_log_odds": 0.0387,
           "shap_prob_approx": 0.0095
         },
@@ -142,8 +142,8 @@
         {
           "feature": "diff_roll_efg",
           "label": "18-Game eFG% Diff",
-          "feature_value": 0.0069,
-          "z_score": 0.2142,
+          "feature_value": 0.0073,
+          "z_score": 0.2266,
           "shap_log_odds": -0.00519,
           "shap_prob_approx": -0.0013
         },
