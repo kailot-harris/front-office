@@ -1,12 +1,14 @@
 /**
  * Insight cards slot (NBA_analytics#301, W4): full (9 cards), partial (fewer
  * cards plus near-qualifying pairs), empty (unavailable_reason) and missing-file
- * states, and the per-stat sentence wording in both directions. The test-only
- * fixtures are fed to the component directly; app code never reads them.
+ * states, the one-line note that only Impact stats get cards (NBA_analytics#317),
+ * and the per-stat sentence wording in both directions. The test-only fixtures
+ * are fed to the component directly; app code never reads them.
  */
 import { describe, expect, it } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import {
+  ROTATION_CARDS_SCOPE_LINE,
   RotationCards,
   adjustedRawText,
   formatSigned,
@@ -25,16 +27,17 @@ import lalEmpty from '../fixtures/rotations/lal_cards_empty.json';
 const nyk = nykCards as RotationCardsFile;
 const lal = lalEmpty as RotationCardsFile;
 
+// Nine Impact cards, three per pair (every card is an Impact finding, #317).
 const STATS: RotationStatKey[] = [
   'net_rating',
   'off_rating',
   'def_rating',
-  'ast_rate',
   'ts_pct',
-  'shot_mix',
   'tov_rate',
   'oreb_rate',
   'dreb_rate',
+  'opp_efg_pct',
+  'net_rating',
 ];
 
 /** Nine cards built from the fixture's first card, three per pair, ranks 1..9. */
@@ -76,6 +79,7 @@ describe('RotationCards: full state (9 cards)', () => {
     const items = screen.getAllByTestId('rotation-card');
     expect(items).toHaveLength(9);
     expect(items.map((el) => el.getAttribute('data-rank'))).toEqual(['1', '2', '3', '4', '5', '6', '7', '8', '9']);
+    expect(screen.getByRole('list', { name: 'Insight cards' })).toBeInTheDocument();
 
     file.cards.forEach((card, i) => {
       const el = within(items[i]);
@@ -91,13 +95,33 @@ describe('RotationCards: full state (9 cards)', () => {
         `${formatSigned(card.interval_low)} to ${formatSigned(card.interval_high)}`,
       );
       expect(el.getByTestId('rotation-card-check')).toHaveTextContent(
-        'Passed the multiple-test check (Benjamini-Yekutieli, 10%).',
+        'Passed the multiple-test check (Benjamini-Hochberg, 10%).',
       );
       const link = el.getByRole('link', { name: /Open this split in the explorer/ });
       expect(link).toHaveAttribute('href', rotationExplorerHref('NYK', card.explorer));
       const parsed = parseRotationExplorerParams(link.getAttribute('href')!.split('?')[1].split('#')[0]);
       expect(parsed).toEqual({ season: '2026-27', on: card.explorer.on, off: [] });
     });
+  });
+
+  it('says in one plain line that only stats with a better direction get cards', () => {
+    render(<RotationCards team="NYK" cards={file} />);
+    expect(screen.getByTestId('rotation-cards-scope')).toHaveTextContent(
+      'Cards cover stats where higher or lower is clearly better. Style stats (usage, shot mix, assist rate) are in the explorer.',
+    );
+    expect(ROTATION_CARDS_SCOPE_LINE).toBe(screen.getByTestId('rotation-cards-scope').textContent);
+  });
+
+  it('has no Impact or Style section headings and no category on the cards', () => {
+    render(<RotationCards team="NYK" cards={file} />);
+    expect(screen.queryByRole('heading', { name: 'Impact' })).toBeNull();
+    expect(screen.queryByRole('heading', { name: 'Style' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'Style' })).toBeNull();
+    expect(screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual(['Also passed']);
+    for (const el of screen.getAllByTestId('rotation-card')) {
+      expect(el.hasAttribute('data-category')).toBe(false);
+      expect(ROTATION_STAT_META[el.getAttribute('data-stat') as RotationStatKey].category).toBe('impact');
+    }
   });
 
   it('uses the stat unit in the figures line', () => {
@@ -118,7 +142,7 @@ describe('RotationCards: full state (9 cards)', () => {
     const links = within(list).getAllByRole('link');
     expect(links).toHaveLength(1);
     expect(links[0]).toHaveTextContent(
-      'Test Guard One and Test Guard Two: assist rate, adjusted +2.4 (raw +3.0) percentage points, 641 minutes',
+      'Test Guard One and Test Guard Two: offensive rating, adjusted +2.4 (raw +3.0) points per 100 possessions, 641 minutes',
     );
     expect(links[0]).toHaveAttribute('href', '/rotations/nyk?season=2026-27&on=9000001,9000002#explorer');
     expect(screen.queryByTestId('rotation-cards-bar')).toBeNull();
@@ -142,7 +166,7 @@ describe('RotationCards: partial state', () => {
     const bar = screen.getByTestId('rotation-cards-bar');
     expect(within(bar).getByRole('heading', { name: 'About the bar' })).toBeInTheDocument();
     expect(within(bar).getByTestId('rotation-bar-text')).toHaveTextContent(
-      "A finding becomes a card only with at least 200 to 400 shared minutes (depending on the stat) for the pair, a bootstrap interval that excludes zero, and a pass on the multiple-test check (Benjamini-Yekutieli) at 10% across all of NYK's pair and stat tests.",
+      "A finding becomes a card only with at least 200 to 400 shared minutes (depending on the stat) for the pair, a bootstrap interval that excludes zero, and a pass on the multiple-test check (Benjamini-Hochberg) at 10% across all of NYK's pair and Impact-stat tests. Up to 9 cards are shown.",
     );
     expect(within(bar).queryByTestId('rotation-unavailable-reason')).toBeNull();
     const near = within(screen.getByTestId('rotation-near-qualifying')).getAllByRole('listitem');
@@ -150,6 +174,13 @@ describe('RotationCards: partial state', () => {
       'Test Bench Six and Test Bench Seven, net rating: 251 shared minutes, within 49 minutes of qualifying',
       'Test Wing Three and Test Center Five, offensive rebound rate: 310 shared minutes, within 90 minutes of qualifying',
     ]);
+  });
+
+  it('quotes the floors of the Impact stats only in the bar', () => {
+    // A Style floor under every Impact floor (as with shot mix at 100) is not a card floor.
+    const file: RotationCardsFile = { ...nyk, floors: { ...nyk.floors, shot_mix: 100, usage: 150 } };
+    render(<RotationCards team="NYK" cards={file} />);
+    expect(screen.getByTestId('rotation-bar-text')).toHaveTextContent('at least 200 to 400 shared minutes');
   });
 });
 
@@ -159,6 +190,7 @@ describe('RotationCards: empty state', () => {
     expect(screen.queryAllByTestId('rotation-card')).toHaveLength(0);
     expect(screen.queryByTestId('rotation-also-passed')).toBeNull();
     expect(screen.queryByRole('list', { name: 'Insight cards' })).toBeNull();
+    expect(screen.getByTestId('rotation-cards-scope')).toHaveTextContent(ROTATION_CARDS_SCOPE_LINE);
     expect(screen.getByRole('heading', { name: 'No findings have passed the bar yet' })).toBeInTheDocument();
     expect(screen.getByTestId('rotation-unavailable-reason')).toHaveTextContent(lal.unavailable_reason!);
     expect(screen.getByTestId('rotation-bar-text')).toHaveTextContent('at least 300 shared minutes for the pair');

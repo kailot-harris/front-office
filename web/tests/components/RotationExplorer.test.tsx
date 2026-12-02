@@ -1,7 +1,7 @@
 /**
  * Rotation explorer (NBA_analytics#304): loading, missing and error states,
- * the season selector, URL parameter pre-selection and sync, the sample tiers
- * and the floors fallback. The filled explorer is fed the real NYK 2025-26
+ * the season selector, URL parameter pre-selection and sync, the sample tiers,
+ * the floors fallback, and the Impact / Style row groups (NBA_analytics#317). The filled explorer is fed the real NYK 2025-26
  * parity subset through a stubbed fetch; app code never reads test fixtures.
  */
 import React from 'react';
@@ -10,6 +10,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import {
   RotationExplorer,
   RotationExplorerFallback,
+  directionWord,
   rotationStintsUrl,
 } from '@/components/rotations/RotationExplorer';
 import { BASE_PATH } from '@/lib/basePath';
@@ -244,6 +245,60 @@ describe('RotationExplorer sample tiers', () => {
     render(<RotationExplorer team="NYK" seasons={SEASONS} floors={floorsAll(350)} />);
     await screen.findByTestId('rotation-explorer-table');
     expect(rows().every((r) => r.getAttribute('data-tier') === 'small')).toBe(true);
+  });
+});
+
+describe('RotationExplorer Impact and Style rows (#317)', () => {
+  const STYLE = ['ast_rate', 'shot_mix', 'usage'];
+
+  it('groups the rows under an Impact heading and then a Style heading', async () => {
+    stubFetch(serve2025);
+    withParams(`season=2025-26&on=${A},${B}`);
+    render(<RotationExplorer team="NYK" seasons={SEASONS} floors={floorsAll(300)} />);
+    await screen.findByTestId('rotation-explorer-table');
+    const headings = screen.getAllByTestId('rotation-explorer-group-heading');
+    expect(headings.map((h) => h.textContent)).toEqual(['Impact', 'StyleNeither direction is better or worse.']);
+    expect(headings.every((h) => h.getAttribute('scope') === 'rowgroup')).toBe(true);
+    const impactRows = within(screen.getByTestId('rotation-explorer-group-impact')).getAllByTestId('rotation-explorer-row');
+    const styleRows = within(screen.getByTestId('rotation-explorer-group-style')).getAllByTestId('rotation-explorer-row');
+    expect(impactRows.map((r) => r.getAttribute('data-stat'))).toEqual(
+      ROTATION_STAT_ORDER.filter((k) => !STYLE.includes(k)),
+    );
+    expect(styleRows.map((r) => r.getAttribute('data-stat'))).toEqual(['ast_rate', 'shot_mix', 'usage']);
+    expect(rows()).toHaveLength(11);
+  });
+
+  it('shows Style rows with no colour and no verdict, and Impact rows with both', async () => {
+    stubFetch(serve2025);
+    withParams(`season=2025-26&on=${A},${B}`);
+    render(<RotationExplorer team="NYK" seasons={SEASONS} floors={floorsAll(300)} />);
+    await screen.findByTestId('rotation-explorer-table');
+    const want = computeSplit(file, { on: [A, B], off: [] });
+    for (const stat of STYLE) {
+      const r = row(stat);
+      expect(r).toHaveAttribute('data-category', 'style');
+      expect(r).toHaveAttribute('data-tier', 'normal');
+      const diff = within(r).getByTestId('rotation-explorer-diff');
+      // A real, non-zero difference, shown plainly.
+      expect(Math.abs(want.stats[stat as keyof typeof want.stats]!.difference!)).toBeGreaterThan(0.05);
+      expect(diff.className).not.toMatch(/text-(emerald|rose)-/);
+      expect(diff.textContent).not.toMatch(/better|worse/);
+      expect(diff.textContent).toMatch(/^[+-]\d+\.\d$/);
+    }
+    const impactRows = rows().filter((r) => r.getAttribute('data-category') === 'impact');
+    expect(impactRows).toHaveLength(8);
+    const marked = impactRows.filter((r) => /\((better|worse)\)/.test(r.textContent ?? ''));
+    expect(marked.length).toBeGreaterThan(0);
+    for (const r of marked) expect(within(r).getByTestId('rotation-explorer-diff').className).toMatch(/text-(emerald|rose)-/);
+  });
+
+  it('directionWord gives a verdict only for Impact stats', () => {
+    expect(directionWord('net_rating', 2)).toBe('better');
+    expect(directionWord('def_rating', 2)).toBe('worse');
+    for (const stat of ['ast_rate', 'shot_mix', 'usage'] as const) {
+      expect(directionWord(stat, 5)).toBeNull();
+      expect(directionWord(stat, -5)).toBeNull();
+    }
   });
 });
 

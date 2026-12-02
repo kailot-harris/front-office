@@ -5,6 +5,12 @@
  * cards, the bar a finding has to clear plus the pairs that are close to the
  * minutes floor. A missing file shows ROTATION_DATA_MISSING_MESSAGE.
  *
+ * Every card is an Impact finding (NBA_analytics#317): only stats with a better
+ * direction are tested and carded. One plain line says so and points to the
+ * explorer for the Style stats (usage, shot mix, assist rate). There is no
+ * section heading: with a single kind of card, a lone "Impact" heading would
+ * only add a level.
+ *
  * Every card and list line links to the explorer (W3) on the card's exact
  * split via rotationExplorerHref; next/link adds the basePath.
  */
@@ -56,6 +62,10 @@ const pairLabel = (p: { player_a_name: string; player_b_name: string }): string 
  */
 type StatClause = (team: string, x: string, up: boolean) => string;
 
+/** The one line that says which stats get cards (#317). */
+export const ROTATION_CARDS_SCOPE_LINE =
+  'Cards cover stats where higher or lower is clearly better. Style stats (usage, shot mix, assist rate) are in the explorer.';
+
 const PP = 'percentage points';
 const PER100 = 'points per 100 possessions';
 
@@ -94,8 +104,11 @@ export function adjustedRawText(card: RotationCard): string {
   return `adjusted ${formatSigned(card.adjusted)} (raw ${formatSigned(card.raw)}) ${ROTATION_STAT_META[card.stat].unit}`;
 }
 
+/** The floors of the stats that can become cards (Impact only, #317). */
 function floorText(floors: RotationCardsFile['floors']): string {
-  const values = Object.values(floors);
+  const values = (Object.keys(floors) as RotationStatKey[])
+    .filter((stat) => ROTATION_STAT_META[stat].category === 'impact')
+    .map((stat) => floors[stat]);
   const min = Math.min(...values);
   const max = Math.max(...values);
   return min === max
@@ -136,7 +149,7 @@ function InsightCard({ team, card, fdrQ }: { team: string; card: RotationCard; f
       </dl>
       {card.passed_fdr && (
         <p className="text-xs text-slate-300" data-testid="rotation-card-check">
-          Passed the multiple-test check (Benjamini-Yekutieli, {formatPercent(fdrQ)}).
+          Passed the multiple-test check (Benjamini-Hochberg, {formatPercent(fdrQ)}).
         </p>
       )}
       <p className="text-sm">
@@ -184,6 +197,9 @@ export function RotationCards({ team, cards }: RotationCardsProps) {
           How these findings are checked
         </Link>
       </p>
+      <p className="text-sm text-slate-300" data-testid="rotation-cards-scope">
+        {ROTATION_CARDS_SCOPE_LINE}
+      </p>
 
       {cards.cards.length > 0 && (
         <ol aria-label="Insight cards" className="grid grid-cols-1 gap-3 lg:grid-cols-3">
@@ -219,7 +235,7 @@ export function RotationCards({ team, cards }: RotationCardsProps) {
             </p>
           )}
           <p className="text-sm text-slate-300" data-testid="rotation-bar-text">
-            {`A finding becomes a card only with at least ${floorText(cards.floors)} for the pair, a bootstrap interval that excludes zero, and a pass on the multiple-test check (Benjamini-Yekutieli) at ${formatPercent(cards.fdr_q)} across all of ${code}'s pair and stat tests. Up to ${ROTATION_MAX_CARDS} cards are shown.`}
+            {`A finding becomes a card only with at least ${floorText(cards.floors)} for the pair, a bootstrap interval that excludes zero, and a pass on the multiple-test check (Benjamini-Hochberg) at ${formatPercent(cards.fdr_q)} across all of ${code}'s pair and Impact-stat tests. Up to ${ROTATION_MAX_CARDS} cards are shown.`}
           </p>
           <h4 className="text-sm font-semibold text-slate-100">Close to qualifying</h4>
           <NearQualifyingList items={cards.near_qualifying} />

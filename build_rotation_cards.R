@@ -24,26 +24,30 @@
 #    stat uses ROTATION_FLOOR_MINUTES_<STAT> when config.R defines it (the
 #    per-stat reliability study, R4 #302) and ROTATION_FLOOR_MINUTES_DEFAULT
 #    otherwise. No floor may be under ROTATION_FLOOR_MINUTES_MIN.
-# 2. Tests: every qualified pair x stat (shared minutes at or above that stat's
-#    floor) with a p-value is one test. All of a team's tests are corrected
-#    together with rotation_fdr_pass() / rotation_fdr_adjust() from
-#    rotation_models.R: ROTATION_FDR_METHOD (Benjamini-Yekutieli) at
+# 2. Family (#317): every stat is "impact" (it has a better direction) or
+#    "style" (it does not), from ROTATION_STAT_CATEGORY_<STAT> in config.R via
+#    rotation_stat_category(). Only Impact stats are tested and carded. Style
+#    stats are not tested, never become cards and stay in the explorer.
+# 3. Tests: every qualified pair x Impact stat (shared minutes at or above that
+#    stat's floor) with a p-value is one test. All of a team's Impact tests are
+#    corrected together with rotation_fdr_pass() / rotation_fdr_adjust() from
+#    rotation_models.R: ROTATION_FDR_METHOD (Benjamini-Hochberg) at
 #    ROTATION_FDR_Q. A test passes when its adjusted p is <= q and its bootstrap
 #    interval excludes zero.
-# 3. Shape checks: a passing test also needs a raw figure and a point estimate
+# 4. Shape checks: a passing test also needs a raw figure and a point estimate
 #    inside its own percentile interval (contract invariants 11 and 12). A
 #    passing test that misses either is counted in `dropped` and left out.
-# 4. Ranking: by |adjusted| / se, the size of the adjusted effect in units of
+# 5. Ranking: by |adjusted| / se, the size of the adjusted effect in units of
 #    its bootstrap standard error (the z behind the p-value), largest first.
 #    Ties go to the smaller adjusted p, then contract stat order, then pair ids.
-# 5. Caps: walking down the ranking, a finding becomes a card unless the cards
+# 6. Caps: walking down the ranking, a finding becomes a card unless the cards
 #    are full (ROTATION_MAX_CARDS) or its pair already has
 #    ROTATION_MAX_CARDS_PER_PAIR cards; then it goes to `also_passed`. Ranks run
 #    1..n over the cards and continue over also_passed.
-# 6. near_qualifying: pair x stat combinations whose shared minutes are under
-#    that stat's floor by at most ROTATION_NEAR_QUALIFYING_MINUTES (100), with
-#    minutes_needed = floor - minutes, fewest minutes needed first.
-# 7. unavailable_reason: null with at least one card, otherwise a neutral
+# 7. near_qualifying: pair x Impact-stat combinations whose shared minutes are
+#    under that stat's floor by at most ROTATION_NEAR_QUALIFYING_MINUTES (100),
+#    with minutes_needed = floor - minutes, fewest minutes needed first.
+# 8. unavailable_reason: null with at least one card, otherwise a neutral
 #    sentence saying which part of the bar nothing has cleared yet.
 #
 # ------------------------------------------------------------------------------
@@ -114,12 +118,34 @@ rotation_floors <- function(stats = ROTATION_STATS) {
 }
 
 # ------------------------------------------------------------------------------
+# Categories (#317)
+# ------------------------------------------------------------------------------
+# The category of each stat: "impact" or "style", read from
+# ROTATION_STAT_CATEGORY_<STAT>. It sets the test family: only Impact stats are
+# tested and carded. A missing or unknown value is an error; there is no
+# default.
+ROTATION_CATEGORIES <- c("impact", "style")
+rotation_stat_category <- function(stat) {
+  vapply(as.character(stat), function(s) {
+    nm <- paste0("ROTATION_STAT_CATEGORY_", toupper(s))
+    v <- get0(nm, ifnotfound = NULL)
+    if (is.null(v)) stop(sprintf("rotation_stat_category: %s is not defined (config.R)", nm))
+    if (!(length(v) == 1L && v %in% ROTATION_CATEGORIES)) {
+      stop(sprintf("rotation_stat_category: %s must be \"impact\" or \"style\", not %s",
+                   nm, paste(format(v), collapse = ", ")))
+    }
+    v
+  }, character(1), USE.NAMES = FALSE)
+}
+
+# ------------------------------------------------------------------------------
 # Selection
 # ------------------------------------------------------------------------------
 # fit: fit_rotation_models() output for one team (all pair x stat rows).
 # Returns list(cards, also_passed, near_qualifying) as data frames, plus
-# `tests` (number of tests corrected together), `passed` (tests that passed the
-# FDR rule) and `dropped` (passing tests left out by the shape checks).
+# `tests` (number of Impact tests corrected together), `passed` (tests that
+# passed the FDR rule) and `dropped` (passing tests left out by the shape
+# checks). Style rows are never tested, carded or listed as near-qualifying.
 select_rotation_cards <- function(fit, floors = rotation_floors(),
                                   q = ROTATION_FDR_Q, method = ROTATION_FDR_METHOD,
                                   max_cards = ROTATION_MAX_CARDS,
@@ -127,6 +153,8 @@ select_rotation_cards <- function(fit, floors = rotation_floors(),
                                   near_window = ROTATION_NEAR_QUALIFYING_MINUTES) {
   fit$floor <- unname(floors[fit$stat])
   fit$qualified <- fit$minutes >= fit$floor
+  # The family (#317): Impact stats only.
+  fit <- fit[rotation_stat_category(fit$stat) == "impact", , drop = FALSE]
 
   tested <- fit[fit$qualified & is.finite(fit$p_value), , drop = FALSE]
   tested$p_adjusted <- rotation_fdr_adjust(tested$p_value, method = method)
@@ -174,9 +202,10 @@ select_rotation_cards <- function(fit, floors = rotation_floors(),
 }
 
 # Plain-language reason for an empty card area (null when there is a card).
+# The floors quoted are those of the Impact stats, the only ones carded (#317).
 rotation_unavailable_reason <- function(sel, floors) {
   if (nrow(sel$cards) > 0) return(NULL)
-  fl <- unique(floors)
+  fl <- unique(unname(floors[rotation_stat_category(names(floors)) == "impact"]))
   floor_txt <- if (length(fl) == 1L) sprintf("%s shared minutes", format(fl)) else
     sprintf("%s to %s shared minutes, depending on the stat", format(min(fl)), format(max(fl)))
   if (sel$tests == 0L) {

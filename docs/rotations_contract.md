@@ -129,6 +129,21 @@ stored. With team totals summed over the five players of the stints in a split
 Card values (`adjusted`, `raw`, interval) use these units: differences in
 points per 100 possessions for the ratings, percentage points for the rest.
 
+### Stat categories (#317)
+
+Each stat belongs to one category, set in `config.R` as
+`ROTATION_STAT_CATEGORY_<STAT>` and mirrored in `ROTATION_STAT_META[stat].category`
+(`web/lib/rotationsConfig.ts`). **Only Impact stats are tested and carded.**
+Style stats are not tested, never appear in a cards file and stay in the
+explorer, where rows are grouped by category.
+
+| Category | Question it answers | Stats | Tested and carded |
+|---|---|---|---|
+| `impact` | Is the team better or worse with the pair on the floor together? Each stat has a better direction. | `net_rating`, `off_rating`, `def_rating`, `ts_pct`, `tov_rate`, `oreb_rate`, `dreb_rate`, `opp_efg_pct` | Yes |
+| `style` | How does the team play with the pair together? Neither direction is better or worse. | `usage`, `shot_mix`, `ast_rate` | No (explorer only) |
+
+The Style stats are exactly those whose `better` is null in `ROTATION_STAT_META`.
+
 ## 2. `rotations/<team>_cards.json`
 
 Checked findings about pairs of teammates, from the ridge model with player and
@@ -137,27 +152,44 @@ pair terms on current-season stints.
 | Field | Type | Meaning |
 |---|---|---|
 | `team`, `season`, `generated_at` | | `season` is always the current season. |
-| `fdr_q` | number | `ROTATION_FDR_Q` (0.10), the false discovery rate controlled with the Benjamini-Yekutieli (BY) method. |
+| `fdr_q` | number | `ROTATION_FDR_Q` (0.10), the false discovery rate controlled with the Benjamini-Hochberg (BH) method across the team's pair x Impact-stat tests. |
 | `bootstrap_n` | integer | `ROTATION_BOOTSTRAP_N` (1000) game-level bootstrap refits behind each interval. |
 | `floors` | object | Minimum shared minutes per stat. All 11 stat keys are required. Each is at least `ROTATION_FLOOR_MINUTES_MIN` (100); until the reliability study (#302) sets per-stat values they are all `ROTATION_FLOOR_MINUTES_DEFAULT` (300). |
-| `cards` | array | Up to 9 findings shown as cards, best first. |
+| `cards` | array | Up to 9 findings shown as cards (`ROTATION_MAX_CARDS`), best first. Every card is an Impact stat. |
 | `also_passed` | array | Findings that passed the same bar but were cut by a cap. Same shape as `cards`. |
-| `near_qualifying` | array | Pair x stat combinations that are short of the floor in shared minutes. |
+| `near_qualifying` | array | Pair x Impact-stat combinations that are short of the floor in shared minutes. |
 | `unavailable_reason` | string or null | Plain-language reason when `cards` is empty; null whenever there is at least one card. |
 
 `cards[]` and `also_passed[]`:
 
 | Field | Meaning |
 |---|---|
-| `rank` | 1, 2, ... in order of how clearly the finding passed. `also_passed` ranks continue after the last card. |
+| `rank` | 1, 2, ... in order of how clearly the finding passed (absolute `adjusted` over its bootstrap standard error). `also_passed` ranks continue after the last card. |
 | `player_a_id`, `player_a_name`, `player_b_id`, `player_b_name` | The pair (two different players; order carries no meaning). |
-| `stat` | One of the 11 stat keys. |
+| `stat` | One of the 8 Impact stat keys (see "Stat categories"). There is no `category` field: every entry is Impact. |
 | `adjusted` | Model-adjusted effect of the pair playing together, in the stat's unit. Required. |
 | `raw` | Unadjusted difference for the same split: the stat with both players on the floor minus the stat with the pair not on the floor together. Required. The page shows "adjusted +x (raw +y)". |
 | `interval_low`, `interval_high` | Bootstrap interval for `adjusted`. |
 | `minutes`, `possessions` | Shared minutes and possessions of the pair this season. |
-| `passed_fdr` | True: the test survived false discovery rate control at `fdr_q` across all pair x stat tests for the team, using the Benjamini-Yekutieli (BY) method (`ROTATION_FDR_METHOD`), which holds under the correlation between a pair's 11 stats. |
+| `passed_fdr` | True: the test survived false discovery rate control at `fdr_q` across all of the team's qualified pair x Impact-stat tests, using the Benjamini-Hochberg (BH) method (`ROTATION_FDR_METHOD`). |
 | `explorer` | `{season, on, off}`: the explorer split the card opens. `on` is the pair's two ids, `off` is empty, `season` equals the file's season. Opening this split in the explorer reproduces `raw`. |
+
+Selection (`build_rotation_cards.R`): the correction family is the team's
+qualified pair x Impact-stat tests only; Style tests are not corrected and
+never become cards. The Benjamini-Hochberg correction runs once over that
+family. Passing findings are ranked by absolute `adjusted` over its bootstrap
+standard error. Walking down the ranking, a finding becomes a card unless the
+cards are full (`ROTATION_MAX_CARDS`, 9) or its pair already has
+`ROTATION_MAX_CARDS_PER_PAIR` (3) cards. Everything cut goes to `also_passed`.
+
+**False-card rate (owner decision, #317).** Benjamini-Hochberg on the Impact
+family replaced Benjamini-Yekutieli over all 11 stats. On 20 no-effect
+synthetic seasons (no pair effects, 200 bootstrap refits;
+`tests/test_rotation_models.R` section 4), the share of seasons with at least
+one false card is about **0.20 for BH on the Impact family** (4 of 20), against
+0.05 for BY on all stats and 0.45 for BH on all stats. So real Impact findings
+can pass, and **about 1 team in 5 with no real effects would show a false
+card**. The methodology page can cite this rate.
 
 `near_qualifying[]`: `player_a_id`, `player_a_name`, `player_b_id`,
 `player_b_name`, `stat`, `minutes` (shared minutes so far),
@@ -208,7 +240,9 @@ Stint files:
 
 Cards files:
 
-8. At most `ROTATION_MAX_CARDS` (9) cards.
+8. At most `ROTATION_MAX_CARDS` (9) cards. Every card, also-passed and
+   near-qualifying entry is an Impact stat (no Style stat appears in a cards
+   file).
 9. At most `ROTATION_MAX_CARDS_PER_PAIR` (3) cards for any one pair.
 10. Every card and also-passed entry has `minutes >= floors[stat]` from the
     same file.
@@ -253,7 +287,7 @@ on (ids 9000001 to 9000007 and 9100001 onwards), games use ids 900000001 and
 | Fixture | What it covers |
 |---|---|
 | `nyk_stints_2026-27.json` | 10 stints over a regulation game (home, 48 minutes) and an overtime game (away, 53 minutes); away margins already flipped. |
-| `nyk_cards.json` | 4 cards (one pair at the 3-card cap, a per-stat floor of 200 for `ts_pct`), one also-passed entry cut by the pair cap, two near-qualifying entries. |
+| `nyk_cards.json` | 4 cards (one pair at the 3-card cap, a per-stat floor of 200 for `ts_pct`), one also-passed entry (`off_rating`) cut by the pair cap, two near-qualifying entries. Impact stats only: no Style card. |
 | `lal_cards_empty.json` | No cards: `unavailable_reason` and one near-qualifying entry. |
 | `nyk_map.json` | Map for the same two games as the stint fixture. |
 | `index.json` | All 30 teams with NYK and LAL active. |

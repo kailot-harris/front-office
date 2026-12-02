@@ -331,24 +331,47 @@ ROTATION_FLOOR_MINUTES_OREB_RATE   <- 450 # rel 0.53 at 450-600, 0.58 at 800+ (d
 ROTATION_FLOOR_MINUTES_DREB_RATE   <- 450 # rel 0.29 at 450-600; never 0.50 (doc table)
 ROTATION_FLOOR_MINUTES_USAGE       <- 200 # rel 0.60 at 200-300, 0.83 at 800+ (doc table)
 ROTATION_FLOOR_MINUTES_OPP_EFG_PCT <- 450 # rel 0.27 at 450-600; never 0.50 (doc table)
-# ROTATION_FDR_Q: false discovery rate across all pair x stat tests for one
-#   team, controlled with ROTATION_FDR_METHOD. A card needs an adjusted p <= this
-#   AND an interval excluding zero.
+# ROTATION_FDR_Q: false discovery rate across one team's Impact tests (qualified
+#   pair x Impact-stat tests, #317), controlled with ROTATION_FDR_METHOD. A card
+#   needs an adjusted p <= this AND an interval excluding zero.
 ROTATION_FDR_Q <- 0.10
-# ROTATION_FDR_METHOD: p.adjust() method for that correction. Benjamini-Yekutieli
-#   ("BY") rather than Benjamini-Hochberg, because the 11 stats for one pair are
-#   correlated (net, defensive rating and opponent eFG% can fire together) and BY
-#   controls the FDR under arbitrary dependence. Owner decision (#297). It is
-#   stricter (about q / 6.8 at ~495 tests), so expect fewer cards.
-ROTATION_FDR_METHOD <- "BY"
+# ROTATION_FDR_METHOD: p.adjust() method for that correction. Benjamini-Hochberg
+#   ("BH") over the team's Impact tests only; Style tests are not corrected and
+#   never become cards (#317). Owner decision (#317), replacing
+#   Benjamini-Yekutieli ("BY") over all 11 stats (#297). Reason: BY is strict
+#   (about q / 6.8 at ~495 tests), so real findings rarely pass, and Style
+#   stats are poorly calibrated under no effect (share of p < 0.01 is 0.039 for
+#   usage against 0.011-0.020 for Impact stats). Measured on 20 no-effect
+#   synthetic seeds (200 refits; tests/test_rotation_models.R section 4), the
+#   share of seeds with any false card is about 0.20 for BH on Impact, against
+#   0.05 for BY on all stats. The trade-off: real Impact findings can pass, and
+#   about 1 team in 5 with no real effects would show a false card.
+ROTATION_FDR_METHOD <- "BH"
 # ROTATION_BOOTSTRAP_N: game-level bootstrap refits of the ridge model used for
 #   each card's interval.
 ROTATION_BOOTSTRAP_N <- 1000
-# ROTATION_MAX_CARDS: cards shown per team; the rest that passed go to the
-#   "Also passed" list.
+# ROTATION_STAT_CATEGORY_<STAT>: the category of each stat (#317).
+#   "impact": the stat has a better direction, so a card says whether the team
+#   is better or worse with the pair together. Only Impact stats are tested and
+#   carded. "style": no better direction; Style stats are not tested, get no
+#   cards and stay in the explorer. Read through rotation_stat_category() in
+#   build_rotation_cards.R, which sets the test family; every stat needs one.
+ROTATION_STAT_CATEGORY_NET_RATING  <- "impact" # higher is better
+ROTATION_STAT_CATEGORY_OFF_RATING  <- "impact" # higher is better
+ROTATION_STAT_CATEGORY_DEF_RATING  <- "impact" # lower is better
+ROTATION_STAT_CATEGORY_AST_RATE    <- "style"  # how shots are created; neither direction is better
+ROTATION_STAT_CATEGORY_TS_PCT      <- "impact" # higher is better
+ROTATION_STAT_CATEGORY_SHOT_MIX    <- "style"  # where shots come from; neither direction is better
+ROTATION_STAT_CATEGORY_TOV_RATE    <- "impact" # lower is better
+ROTATION_STAT_CATEGORY_OREB_RATE   <- "impact" # higher is better
+ROTATION_STAT_CATEGORY_DREB_RATE   <- "impact" # higher is better
+ROTATION_STAT_CATEGORY_USAGE       <- "style"  # who uses the plays; neither direction is better
+ROTATION_STAT_CATEGORY_OPP_EFG_PCT <- "impact" # lower is better
+# ROTATION_MAX_CARDS: cards shown per team; every card is an Impact finding
+#   (#317). The rest that passed go to the "Also passed" list.
 ROTATION_MAX_CARDS <- 9
-# ROTATION_MAX_CARDS_PER_PAIR: cards any one pair can take, so one duo cannot
-#   fill the page.
+# ROTATION_MAX_CARDS_PER_PAIR: (Impact) cards any one pair can take, so one duo
+#   cannot fill the page.
 ROTATION_MAX_CARDS_PER_PAIR <- 3
 # ROTATION_SMALL_SAMPLE_MINUTES: explorer sample tiers. Under this many minutes a
 #   split is greyed as "mostly noise"; from here up to the stat's floor it is

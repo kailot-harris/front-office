@@ -34,12 +34,14 @@ import {
   ROTATION_FLOOR_MINUTES_MIN,
   ROTATION_MAX_CARDS,
   ROTATION_MAX_CARDS_PER_PAIR,
+  ROTATION_STAT_CATEGORY,
   cardViolations,
   gameMinutes,
   indexViolations,
   mapViolations,
   stintViolations,
 } from './rotationInvariants';
+import { ROTATION_MAX_CARDS as CONFIG_MAX_CARDS, ROTATION_STAT_META } from '@/lib/rotationsConfig';
 
 const FIXTURE_DIR = path.resolve(__dirname, '../fixtures/rotations');
 const load = (name: string): unknown => JSON.parse(fs.readFileSync(path.join(FIXTURE_DIR, name), 'utf-8'));
@@ -150,6 +152,52 @@ describe('rotation contract: cards file invariants', () => {
   it('the cards fixture and the empty fixture pass every card invariant', () => {
     expect(cardViolations(cardsFixture)).toEqual([]);
     expect(cardViolations(emptyCardsFixture)).toEqual([]);
+  });
+
+  it('categories mirror config.R and lib/rotationsConfig.ts: Style exactly where better is null', () => {
+    for (const k of Object.keys(ROTATION_STAT_META) as (keyof typeof ROTATION_STAT_META)[]) {
+      expect(ROTATION_STAT_META[k].category).toBe(ROTATION_STAT_CATEGORY[k]);
+      expect(ROTATION_STAT_META[k].category === 'style').toBe(ROTATION_STAT_META[k].better === null);
+    }
+    expect(Object.entries(ROTATION_STAT_CATEGORY).filter(([, c]) => c === 'style').map(([k]) => k).sort()).toEqual(
+      ['ast_rate', 'shot_mix', 'usage'],
+    );
+    expect([CONFIG_MAX_CARDS, ROTATION_MAX_CARDS, ROTATION_MAX_CARDS_PER_PAIR]).toEqual([9, 9, 3]);
+  });
+
+  it('the fixtures hold Impact stats only: no Style card, also-passed or near-qualifying entry', () => {
+    for (const f of [cardsFixture, emptyCardsFixture]) {
+      for (const c of [...f.cards, ...f.also_passed, ...f.near_qualifying]) expect(ROTATION_STAT_CATEGORY[c.stat]).toBe('impact');
+    }
+  });
+
+  it('negative: a Style card, also-passed or near-qualifying entry fails', () => {
+    const a = clone(cardsFixture);
+    a.cards[2].stat = 'usage';
+    expect(cardViolations(a).some((m) => m.includes('cards[2]: usage is a Style stat'))).toBe(true);
+    const b = clone(cardsFixture);
+    b.also_passed[0].stat = 'ast_rate';
+    expect(cardViolations(b).some((m) => m.includes('also_passed[0]: ast_rate is a Style stat'))).toBe(true);
+    const c = clone(cardsFixture);
+    c.near_qualifying[0].stat = 'shot_mix';
+    expect(cardViolations(c).some((m) => m.includes('near_qualifying[0]: shot_mix is a Style stat'))).toBe(true);
+  });
+
+  it('negative: a category field on a card or also-passed entry fails the schema', () => {
+    const a = clone(cardsFixture) as unknown as { cards: Record<string, unknown>[] };
+    a.cards[0].category = 'impact';
+    expect(RotationCardsFileSchema.safeParse(a).success).toBe(false);
+    const b = clone(cardsFixture) as unknown as { also_passed: Record<string, unknown>[] };
+    b.also_passed[0].category = 'impact';
+    expect(RotationCardsFileSchema.safeParse(b).success).toBe(false);
+  });
+
+  it('ranks run 1..n over the cards and continue over also_passed', () => {
+    expect(cardsFixture.cards.map((c) => c.rank)).toEqual([1, 2, 3, 4]);
+    expect(cardsFixture.also_passed.map((c) => c.rank)).toEqual([5]);
+    const bad = clone(cardsFixture);
+    bad.also_passed[0].rank = 1; // a restart, as in the withdrawn per-category ranks
+    expect(cardViolations(bad).some((m) => m.includes('does not continue after cards'))).toBe(true);
   });
 
   it('fixture constants match config.R', () => {

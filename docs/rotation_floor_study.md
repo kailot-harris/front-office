@@ -93,8 +93,8 @@ the floor when larger samples do worse.
 
 The floor is a sample-size gate only. False positives are controlled
 separately by the card bar: a bootstrap interval that excludes zero and a
-Benjamini-Yekutieli correction at 10% across all of a team's pair x stat
-tests (`ROTATION_FDR_METHOD`, `ROTATION_FDR_Q`).
+Benjamini-Hochberg correction at 10% across a team's pair x Impact-stat
+tests (`ROTATION_FDR_METHOD`, `ROTATION_FDR_Q`; Impact family since #317).
 
 ## Floors
 
