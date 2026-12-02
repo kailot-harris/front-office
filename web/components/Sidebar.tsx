@@ -27,9 +27,11 @@ import {
   Film,
   ArrowLeft,
   ChevronDown,
+  Repeat,
 } from 'lucide-react';
 import { BASE_PATH } from '@/lib/basePath';
 import { groupNavItems } from '@/lib/navOrder';
+import { ROTATIONS_NAV_ENABLED } from '@/lib/rotationsConfig';
 import { SportSwitcher } from '@/components/SportSwitcher';
 
 /**
@@ -48,6 +50,25 @@ const isItemActive = (href: string, pathname: string | null | undefined): boolea
 
 const SIDEBAR_GROUPS_STORAGE_KEY = 'fo-nba-sidebar-groups';
 
+/**
+ * Rotation analysis entry (NBA_analytics#298), rendered only while
+ * ROTATIONS_NAV_ENABLED (lib/rotationsConfig.ts) is true. Kept out of NAV_ITEMS,
+ * and written label-first, until launch: 'Rotations' is not yet in NAV_GROUPS
+ * (lib/navOrder.ts must stay byte-identical across the four sport repos) and the
+ * front-office landing accordion's nav-sync check reads NAV_ITEMS-style
+ * href/label pairs from this file. It is placed in the Player group straight
+ * after True Clutch Index. At launch, move it into NAV_ITEMS and add the label
+ * to NAV_GROUPS in all four repos and to the accordion.
+ */
+const ROTATIONS_NAV_ITEM = {
+  label: 'Rotations',
+  href: '/rotations',
+  badge: 'Pilot',
+  icon: Repeat,
+  desc: 'Lineups & pairings that work',
+};
+const ROTATIONS_NAV_AFTER_LABEL = 'True Clutch Index';
+
 export interface SidebarProps {
   generatedAt?: string;
   /**
@@ -62,9 +83,16 @@ export interface SidebarProps {
    * is 'offseason', offseason pages lead the sidebar (see lib/navOrder.ts).
    */
   seasonState?: string;
+  /** Show the Rotations entry. Defaults to ROTATIONS_NAV_ENABLED; tests override it. */
+  rotationsNavEnabled?: boolean;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, brierScore, seasonState }) => {
+export const Sidebar: React.FC<SidebarProps> = ({
+  generatedAt,
+  brierScore,
+  seasonState,
+  rotationsNavEnabled = ROTATIONS_NAV_ENABLED,
+}) => {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const drawerRef = useRef<HTMLDivElement>(null);
@@ -203,6 +231,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, brierScore, seaso
   ];
 
   const navGroups = groupNavItems(NAV_ITEMS, seasonState);
+  if (rotationsNavEnabled) {
+    for (const group of navGroups) {
+      const at = group.items.findIndex((item) => item.label === ROTATIONS_NAV_AFTER_LABEL);
+      if (at !== -1) {
+        group.items.splice(at + 1, 0, ROTATIONS_NAV_ITEM);
+        break;
+      }
+    }
+  }
   const activeGroupId = navGroups.find((group) =>
     group.items.some((item) => isItemActive(item.href, pathname)),
   )?.id;

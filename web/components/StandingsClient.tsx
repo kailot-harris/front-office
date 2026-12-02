@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
+import Link from 'next/link';
 import { TeamProjection, ModelMetadata, ActualTeamRecord } from '@/lib/types';
 import {
   Trophy,
@@ -25,12 +26,15 @@ import { TeamLogo } from '@/components/TeamLogo';
 import { PlayoffContendersBoxWhisker } from '@/components/PlayoffContendersBoxWhisker';
 import { AnimatedMediaCard } from '@/components/AnimatedMediaCard';
 import { exportToCsv } from '@/lib/exportToCsv';
+import { ROTATIONS_NAV_ENABLED } from '@/lib/rotationsConfig';
 
 interface StandingsClientProps {
   teams: TeamProjection[];
   metadata?: ModelMetadata;
   actualRecords?: Record<string, ActualTeamRecord>;
   initialTab?: 'visualizer' | 'table' | 'divisions';
+  /** Show the link to /rotations above the table. Defaults to ROTATIONS_NAV_ENABLED; tests override it. */
+  rotationsLinkEnabled?: boolean;
 }
 
 export type StandingsSortField =
@@ -62,6 +66,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
   teams,
   actualRecords = {},
   initialTab = 'visualizer',
+  rotationsLinkEnabled = ROTATIONS_NAV_ENABLED,
 }) => {
   const [activeTab, setActiveTab] = useState<'visualizer' | 'table' | 'divisions'>(initialTab);
   const [selectedConference, setSelectedConference] = useState<'All' | 'East' | 'West'>('All');
@@ -614,6 +619,14 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
       ) : activeTab === 'table' ? (
         /* Tab 2: Full Standings Table */
         <div className="space-y-4">
+          {rotationsLinkEnabled && (
+            <p className="text-xs text-slate-400">
+              <Link href="/rotations" className="font-semibold text-indigo-400 hover:underline">
+                Rotation analysis by team
+              </Link>
+              {' '}(pilot teams first)
+            </p>
+          )}
           {/* Filter and Control Bar */}
           <div className="bg-surface-raised/80 border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-3">

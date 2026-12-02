@@ -1,0 +1,52 @@
+/**
+ * Rotation analysis routes (NBA_analytics#298): /rotations and a pilot team page
+ * render under the site's basePath and have no serious or critical axe
+ * violations in light and dark mode (same gate as axe.spec.ts).
+ */
+import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+const ROUTES = ['/rotations', '/rotations/nyk'] as const;
+const BLOCKING = new Set(['serious', 'critical']);
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test.describe(`rotations axe (${colorScheme})`, () => {
+    test.use({ colorScheme });
+
+    for (const route of ROUTES) {
+      test(`${route} has no serious or critical violations in ${colorScheme} mode`, async ({ page }) => {
+        test.setTimeout(120_000);
+        await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+        await page.goto(route, { waitUntil: 'load' });
+        await expect(page.locator('main')).toBeVisible();
+        await expect(page.locator('h1')).toBeVisible();
+
+        const results = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        const blocking = results.violations
+          .filter((v) => BLOCKING.has(v.impact ?? ''))
+          .map((v) => ({
+            id: v.id,
+            impact: v.impact,
+            nodes: v.nodes.map((n) => `${n.target.join(' ')} :: ${n.failureSummary?.split('\n')[1] ?? ''}`),
+          }));
+        expect(blocking, JSON.stringify(blocking, null, 2)).toEqual([]);
+      });
+    }
+  });
+}
+
+test('the landing page links the pilot team and the methodology page', async ({ page }) => {
+  await page.goto('/rotations', { waitUntil: 'load' });
+  await expect(page.getByTestId('rotation-team-tile')).toHaveCount(30);
+  await page.getByRole('link', { name: /New York Knicks/ }).click();
+  await expect(page).toHaveURL(/\/rotations\/nyk\/?$/);
+  await expect(page.locator('h1')).toContainText('New York Knicks');
+  await expect(page.getByRole('region', { name: 'Rotation map' })).toBeVisible();
+
+  await page.goto('/rotations', { waitUntil: 'load' });
+  await page.getByRole('link', { name: 'How the rotation analysis works' }).click();
+  await expect(page).toHaveURL(/\/rotations\/methodology\/?$/);
+  await expect(page.locator('h1')).toContainText('methodology');
+});
