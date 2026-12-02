@@ -1,7 +1,7 @@
 import React from 'react';
 import { notFound } from 'next/navigation';
 import { RotationTeamShell } from '@/components/rotations/RotationTeamShell';
-import { getRotationPilotSlugs, readRotationCards } from '@/lib/rotationsData';
+import { getRotationPilotSlugs, readRotationCards, readRotationMap } from '@/lib/rotationsData';
 import { NBA_TEAMS_METADATA } from '@/lib/teams';
 
 // Static export: only the pilot teams are prerendered.
@@ -25,9 +25,10 @@ export default async function RotationTeamPage({ params }: { params: { team: str
   if (!NBA_TEAMS_METADATA[team]) notFound();
   // Only this team's files are read.
   const cards = await readRotationCards(params.team.toLowerCase());
+  const map = await readRotationMap(params.team.toLowerCase());
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <RotationTeamShell team={team} cards={cards} />
+      <RotationTeamShell team={team} cards={cards} map={map} />
     </div>
   );
 }

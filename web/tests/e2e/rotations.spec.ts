@@ -2,6 +2,9 @@
  * Rotation analysis routes (NBA_analytics#298): /rotations and a pilot team page
  * render under the site's basePath and have no serious or critical axe
  * violations in light and dark mode (same gate as axe.spec.ts).
+ * The built site has no map file yet (NBA_analytics#300), so the team page's
+ * rotation map slot shows the empty state; it gets its own scoped axe check.
+ * The filled map is covered by tests/components/RotationMap.test.tsx.
  */
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -34,6 +37,23 @@ for (const colorScheme of ['light', 'dark'] as const) {
         expect(blocking, JSON.stringify(blocking, null, 2)).toEqual([]);
       });
     }
+
+    test(`/rotations/nyk map slot shows the empty state with no violations in ${colorScheme} mode`, async ({ page }) => {
+      test.setTimeout(120_000);
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+      await page.goto('/rotations/nyk', { waitUntil: 'load' });
+      const slot = page.getByRole('region', { name: 'Rotation map' });
+      await expect(slot).toBeVisible();
+      await expect(slot.getByTestId('rotation-map-missing')).toHaveText('Rotation data has not been published yet.');
+      await expect(slot.getByRole('table')).toHaveCount(0);
+
+      const results = await new AxeBuilder({ page })
+        .include('[data-testid="slot-rotation-map"]')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      const blocking = results.violations.filter((v) => BLOCKING.has(v.impact ?? '')).map((v) => v.id);
+      expect(blocking).toEqual([]);
+    });
   });
 }
 

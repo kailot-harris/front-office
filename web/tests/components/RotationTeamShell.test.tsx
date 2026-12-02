@@ -6,14 +6,16 @@ import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { RotationTeamShell } from '@/components/rotations/RotationTeamShell';
 import { ROTATION_DATA_MISSING_MESSAGE } from '@/lib/rotationsConfig';
-import type { RotationCardsFile } from '@/lib/types';
+import type { RotationCardsFile, RotationMapFile } from '@/lib/types';
 import nykCards from '../fixtures/rotations/nyk_cards.json';
+import nykMap from '../fixtures/rotations/nyk_map.json';
 
 const cards = nykCards as RotationCardsFile;
+const map = nykMap as RotationMapFile;
 
 describe('RotationTeamShell', () => {
   it('shows the team name, the "as of" date from generated_at and the three slots in order', () => {
-    const { container } = render(<RotationTeamShell team="NYK" cards={cards} />);
+    const { container } = render(<RotationTeamShell team="NYK" cards={cards} map={map} />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('New York Knicks');
     const asOf = screen.getByTestId('rotation-as-of');
     expect(asOf).toHaveTextContent(`Rotation data as of ${cards.generated_at.slice(0, 10)}`);
@@ -32,7 +34,8 @@ describe('RotationTeamShell', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Los Angeles Lakers');
     expect(screen.queryByTestId('rotation-as-of')).toBeNull();
     expect(screen.queryByText(/Rotation data as of/)).toBeNull();
-    expect(screen.getByText(ROTATION_DATA_MISSING_MESSAGE)).toBeInTheDocument();
+    // Once under the header, once in the rotation map slot.
+    expect(screen.getAllByText(ROTATION_DATA_MISSING_MESSAGE)).toHaveLength(2);
     expect(container.querySelectorAll('section h2')).toHaveLength(3);
   });
 
