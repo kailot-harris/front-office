@@ -156,7 +156,7 @@ export function cardViolations(f: RotationCardsFile): string[] {
       // Both adjusted and raw must be present numbers (the schema also requires them).
       if (typeof c.adjusted !== 'number' || typeof c.raw !== 'number') v.push(`${tag}: adjusted and raw must both be present`);
       if (c.minutes < floorOf(c.stat)) v.push(`${tag}: minutes ${c.minutes} < ${c.stat} floor ${floorOf(c.stat)}`);
-      if (!c.passed_bh) v.push(`${tag}: passed_bh is false`);
+      if (!c.passed_fdr) v.push(`${tag}: passed_fdr is false`);
       if (!(c.interval_low <= c.adjusted && c.adjusted <= c.interval_high)) v.push(`${tag}: adjusted outside its interval`);
       if (c.interval_low <= 0 && c.interval_high >= 0) v.push(`${tag}: interval includes zero`);
       if (c.player_a_id === c.player_b_id) v.push(`${tag}: pair is one player`);
@@ -365,13 +365,13 @@ describe('rotation contract: cards file invariants', () => {
     expect(cardViolations(bad as unknown as RotationCardsFile).some((m) => m.includes('adjusted and raw'))).toBe(true);
   });
 
-  it('negative: an interval that includes zero, or passed_bh false, fails', () => {
+  it('negative: an interval that includes zero, or passed_fdr false, fails', () => {
     const a = clone(cardsFixture);
     a.cards[0].interval_low = -0.5;
     expect(cardViolations(a).some((m) => m.includes('includes zero'))).toBe(true);
     const b = clone(cardsFixture);
-    b.cards[0].passed_bh = false;
-    expect(cardViolations(b).some((m) => m.includes('passed_bh'))).toBe(true);
+    b.cards[0].passed_fdr = false;
+    expect(cardViolations(b).some((m) => m.includes('passed_fdr'))).toBe(true);
   });
 
   it('negative: no cards without an unavailable_reason fails', () => {

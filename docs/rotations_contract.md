@@ -137,7 +137,7 @@ pair terms on current-season stints.
 | Field | Type | Meaning |
 |---|---|---|
 | `team`, `season`, `generated_at` | | `season` is always the current season. |
-| `fdr_q` | number | `ROTATION_FDR_Q` (0.10). |
+| `fdr_q` | number | `ROTATION_FDR_Q` (0.10), the false discovery rate controlled with the Benjamini-Yekutieli (BY) method. |
 | `bootstrap_n` | integer | `ROTATION_BOOTSTRAP_N` (1000) game-level bootstrap refits behind each interval. |
 | `floors` | object | Minimum shared minutes per stat. All 11 stat keys are required. Each is at least `ROTATION_FLOOR_MINUTES_MIN` (100); until the reliability study (#302) sets per-stat values they are all `ROTATION_FLOOR_MINUTES_DEFAULT` (300). |
 | `cards` | array | Up to 9 findings shown as cards, best first. |
@@ -156,7 +156,7 @@ pair terms on current-season stints.
 | `raw` | Unadjusted difference for the same split: the stat with both players on the floor minus the stat with the pair not on the floor together. Required. The page shows "adjusted +x (raw +y)". |
 | `interval_low`, `interval_high` | Bootstrap interval for `adjusted`. |
 | `minutes`, `possessions` | Shared minutes and possessions of the pair this season. |
-| `passed_bh` | True: the test survived Benjamini-Hochberg control at `fdr_q` across all pair x stat tests for the team. |
+| `passed_fdr` | True: the test survived false discovery rate control at `fdr_q` across all pair x stat tests for the team, using the Benjamini-Yekutieli (BY) method (`ROTATION_FDR_METHOD`), which holds under the correlation between a pair's 11 stats. |
 | `explorer` | `{season, on, off}`: the explorer split the card opens. `on` is the pair's two ids, `off` is empty, `season` equals the file's season. Opening this split in the explorer reproduces `raw`. |
 
 `near_qualifying[]`: `player_a_id`, `player_a_name`, `player_b_id`,
@@ -213,7 +213,7 @@ Cards files:
 10. Every card and also-passed entry has `minutes >= floors[stat]` from the
     same file.
 11. Every card and also-passed entry has both `adjusted` and `raw`.
-12. Every card and also-passed entry has `passed_bh` true, an interval that
+12. Every card and also-passed entry has `passed_fdr` true, an interval that
     excludes zero, and `interval_low <= adjusted <= interval_high`.
 13. Card ranks run 1..n; also-passed ranks continue from n + 1; every
     also-passed entry was cut by a cap (cards full, or its pair already has 3).

@@ -394,7 +394,7 @@ export interface RotationCard {
   interval_high: number;
   minutes: number;
   possessions: number;
-  passed_bh: boolean;
+  passed_fdr: boolean;
   explorer: RotationExplorerLink;
 }
 

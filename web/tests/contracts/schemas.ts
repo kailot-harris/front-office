@@ -1859,7 +1859,7 @@ export const RotationCardSchema = z
     interval_high: num,
     minutes: num.min(0),
     possessions: num.min(0),
-    passed_bh: z.boolean(),
+    passed_fdr: z.boolean(),
     explorer: RotationExplorerLinkSchema,
   })
   .strict();

@@ -313,9 +313,16 @@ ROTATION_FLOOR_MINUTES_DEFAULT <- 300
 # ROTATION_FLOOR_MINUTES_MIN: no per-stat floor may be set below this, whatever
 #   the reliability study finds.
 ROTATION_FLOOR_MINUTES_MIN <- 100
-# ROTATION_FDR_Q: Benjamini-Hochberg false discovery rate across all pair x stat
-#   tests for one team. A card needs q <= this AND an interval excluding zero.
+# ROTATION_FDR_Q: false discovery rate across all pair x stat tests for one
+#   team, controlled with ROTATION_FDR_METHOD. A card needs an adjusted p <= this
+#   AND an interval excluding zero.
 ROTATION_FDR_Q <- 0.10
+# ROTATION_FDR_METHOD: p.adjust() method for that correction. Benjamini-Yekutieli
+#   ("BY") rather than Benjamini-Hochberg, because the 11 stats for one pair are
+#   correlated (net, defensive rating and opponent eFG% can fire together) and BY
+#   controls the FDR under arbitrary dependence. Owner decision (#297). It is
+#   stricter (about q / 6.8 at ~495 tests), so expect fewer cards.
+ROTATION_FDR_METHOD <- "BY"
 # ROTATION_BOOTSTRAP_N: game-level bootstrap refits of the ridge model used for
 #   each card's interval.
 ROTATION_BOOTSTRAP_N <- 1000
