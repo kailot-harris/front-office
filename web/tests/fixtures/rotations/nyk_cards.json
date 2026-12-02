@@ -1,0 +1,160 @@
+{
+  "team": "NYK",
+  "season": "2026-27",
+  "generated_at": "2026-12-01T12:00:00Z",
+  "fdr_q": 0.1,
+  "bootstrap_n": 1000,
+  "floors": {
+    "net_rating": 300,
+    "off_rating": 300,
+    "def_rating": 300,
+    "ast_rate": 300,
+    "ts_pct": 200,
+    "shot_mix": 300,
+    "tov_rate": 300,
+    "oreb_rate": 400,
+    "dreb_rate": 300,
+    "usage": 300,
+    "opp_efg_pct": 300
+  },
+  "cards": [
+    {
+      "rank": 1,
+      "player_a_id": "9000001",
+      "player_a_name": "Test Guard One",
+      "player_b_id": "9000002",
+      "player_b_name": "Test Guard Two",
+      "stat": "net_rating",
+      "adjusted": 6.2,
+      "raw": 8.9,
+      "interval_low": 1.4,
+      "interval_high": 11,
+      "minutes": 640.5,
+      "possessions": 1302,
+      "passed_bh": true,
+      "explorer": {
+        "season": "2026-27",
+        "on": [
+          "9000001",
+          "9000002"
+        ],
+        "off": []
+      }
+    },
+    {
+      "rank": 2,
+      "player_a_id": "9000001",
+      "player_a_name": "Test Guard One",
+      "player_b_id": "9000002",
+      "player_b_name": "Test Guard Two",
+      "stat": "ts_pct",
+      "adjusted": 3.1,
+      "raw": 4,
+      "interval_low": 0.6,
+      "interval_high": 5.7,
+      "minutes": 640.5,
+      "possessions": 1302,
+      "passed_bh": true,
+      "explorer": {
+        "season": "2026-27",
+        "on": [
+          "9000001",
+          "9000002"
+        ],
+        "off": []
+      }
+    },
+    {
+      "rank": 3,
+      "player_a_id": "9000003",
+      "player_a_name": "Test Wing Three",
+      "player_b_id": "9000004",
+      "player_b_name": "Test Forward Four",
+      "stat": "def_rating",
+      "adjusted": -4.5,
+      "raw": -6.1,
+      "interval_low": -8.2,
+      "interval_high": -0.9,
+      "minutes": 455,
+      "possessions": 921,
+      "passed_bh": true,
+      "explorer": {
+        "season": "2026-27",
+        "on": [
+          "9000003",
+          "9000004"
+        ],
+        "off": []
+      }
+    },
+    {
+      "rank": 4,
+      "player_a_id": "9000001",
+      "player_a_name": "Test Guard One",
+      "player_b_id": "9000002",
+      "player_b_name": "Test Guard Two",
+      "stat": "tov_rate",
+      "adjusted": -1.8,
+      "raw": -2.2,
+      "interval_low": -3.3,
+      "interval_high": -0.4,
+      "minutes": 640.5,
+      "possessions": 1302,
+      "passed_bh": true,
+      "explorer": {
+        "season": "2026-27",
+        "on": [
+          "9000001",
+          "9000002"
+        ],
+        "off": []
+      }
+    }
+  ],
+  "also_passed": [
+    {
+      "rank": 5,
+      "player_a_id": "9000001",
+      "player_a_name": "Test Guard One",
+      "player_b_id": "9000002",
+      "player_b_name": "Test Guard Two",
+      "stat": "ast_rate",
+      "adjusted": 2.4,
+      "raw": 3,
+      "interval_low": 0.3,
+      "interval_high": 4.6,
+      "minutes": 640.5,
+      "possessions": 1302,
+      "passed_bh": true,
+      "explorer": {
+        "season": "2026-27",
+        "on": [
+          "9000001",
+          "9000002"
+        ],
+        "off": []
+      }
+    }
+  ],
+  "near_qualifying": [
+    {
+      "player_a_id": "9000006",
+      "player_a_name": "Test Bench Six",
+      "player_b_id": "9000007",
+      "player_b_name": "Test Bench Seven",
+      "stat": "net_rating",
+      "minutes": 251.25,
+      "minutes_needed": 48.75
+    },
+    {
+      "player_a_id": "9000003",
+      "player_a_name": "Test Wing Three",
+      "player_b_id": "9000005",
+      "player_b_name": "Test Center Five",
+      "stat": "oreb_rate",
+      "minutes": 310,
+      "minutes_needed": 90
+    }
+  ],
+  "unavailable_reason": null
+}

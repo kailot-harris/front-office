@@ -295,6 +295,41 @@ LEADERS_MIN_POSS_PER_SIDE_RAPM <- 2000L
 # rapm_engine.R, RAPM_SEASON) is separate and unchanged.
 LEADERS_RAPM_CACHE_FILE <- "rapm_ratings_leaders.rds"
 
+# ---------------------------------------------------------------------------
+# Rotation analysis (NBA_analytics#294 epic; constants added by #295)
+# ---------------------------------------------------------------------------
+# Owner decisions from the rotation design interview. The JSON contract these
+# feed is docs/rotations_contract.md; the web tests mirror these values in
+# web/tests/contracts/rotations.contract.test.ts, so change both together.
+#
+# ROTATION_PILOT_TEAMS: teams whose rotation pages are live (pilot_active in
+#   rotations/index.json). Expanding past the pilot needs the owner's sign-off.
+ROTATION_PILOT_TEAMS <- c("NYK", "LAL")
+# ROTATION_FLOOR_MINUTES_DEFAULT: minimum shared minutes for a pair before any
+#   card can be shown, used for every stat until the per-stat reliability study
+#   (#302) sets its own floors. A quick study on net rating found it near noise
+#   under 300 minutes.
+ROTATION_FLOOR_MINUTES_DEFAULT <- 300
+# ROTATION_FLOOR_MINUTES_MIN: no per-stat floor may be set below this, whatever
+#   the reliability study finds.
+ROTATION_FLOOR_MINUTES_MIN <- 100
+# ROTATION_FDR_Q: Benjamini-Hochberg false discovery rate across all pair x stat
+#   tests for one team. A card needs q <= this AND an interval excluding zero.
+ROTATION_FDR_Q <- 0.10
+# ROTATION_BOOTSTRAP_N: game-level bootstrap refits of the ridge model used for
+#   each card's interval.
+ROTATION_BOOTSTRAP_N <- 1000
+# ROTATION_MAX_CARDS: cards shown per team; the rest that passed go to the
+#   "Also passed" list.
+ROTATION_MAX_CARDS <- 9
+# ROTATION_MAX_CARDS_PER_PAIR: cards any one pair can take, so one duo cannot
+#   fill the page.
+ROTATION_MAX_CARDS_PER_PAIR <- 3
+# ROTATION_SMALL_SAMPLE_MINUTES: explorer sample tiers. Under this many minutes a
+#   split is greyed as "mostly noise"; from here up to the stat's floor it is
+#   labelled "small sample"; at or above the floor it is shown normally.
+ROTATION_SMALL_SAMPLE_MINUTES <- 100
+
 # CACHE_COACHING_JSON, CACHE_CBA_JSON, CACHE_MATCHUPS_JSON and
 # CACHE_PLAYOFF_MATCHUPS are the ORIGINAL names for four of the paths listed
 # here, kept as aliases so existing call sites keep working. They are

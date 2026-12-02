@@ -1,0 +1,34 @@
+{
+  "team": "LAL",
+  "season": "2026-27",
+  "generated_at": "2026-12-01T12:00:00Z",
+  "fdr_q": 0.1,
+  "bootstrap_n": 1000,
+  "floors": {
+    "net_rating": 300,
+    "off_rating": 300,
+    "def_rating": 300,
+    "ast_rate": 300,
+    "ts_pct": 300,
+    "shot_mix": 300,
+    "tov_rate": 300,
+    "oreb_rate": 300,
+    "dreb_rate": 300,
+    "usage": 300,
+    "opp_efg_pct": 300
+  },
+  "cards": [],
+  "also_passed": [],
+  "near_qualifying": [
+    {
+      "player_a_id": "9100001",
+      "player_a_name": "Test Player Alpha",
+      "player_b_id": "9100002",
+      "player_b_name": "Test Player Beta",
+      "stat": "net_rating",
+      "minutes": 212,
+      "minutes_needed": 88
+    }
+  ],
+  "unavailable_reason": "No pair cleared both bars this season: the interval must exclude zero and the finding must survive FDR control at q = 0.10 with at least the stat floor in shared minutes."
+}

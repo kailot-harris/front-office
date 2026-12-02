@@ -1,0 +1,259 @@
+# Rotation analysis: JSON contract
+
+Issue: NBA_analytics#295 (C0), part of the rotation analysis epic #294.
+
+This is the contract between the R pipeline (writes the files) and the web app
+(reads them). The R track (R1 to R6) and the web track (W1 to W5) build against
+it in parallel. Changing a field means changing all four of these together:
+
+- zod schemas: `web/tests/contracts/schemas.ts` (`Rotation*Schema`, `ROTATION_STAT_KEYS`)
+- TypeScript types: `web/lib/types.ts` (`Rotation*`)
+- invariant tests: `web/tests/contracts/rotations.contract.test.ts`
+- constants: the `ROTATION_*` block in `config.R`
+
+Every schema is `.strict()`: an unexpected key fails validation.
+
+## Files
+
+All files live under `web/public/data/rotations/`. Team codes in file names are
+lower case (`nyk`, `lal`); inside files they are the upper-case codes used
+everywhere else on the site. Season labels look like `2026-27`. The current
+season is `season_label(CURRENT_SEASON)` in `config.R`; the prior season is
+`2025-26`.
+
+| File | One per | Seasons |
+|---|---|---|
+| `rotations/<team>_stints_<season>.json` | team and season | 2026-27 and 2025-26 |
+| `rotations/<team>_cards.json` | team | current season only |
+| `rotations/<team>_map.json` | team | current season only |
+| `rotations/index.json` | site | - |
+
+Pilot teams are `ROTATION_PILOT_TEAMS` (NYK, LAL). No rotation files are
+published by #295; the test-only fixtures are described at the end.
+
+## Common field types
+
+| Type | Format |
+|---|---|
+| player id | ESPN athlete id as a digit string, e.g. `"3934672"` |
+| game id | ESPN game id as a digit string |
+| stint id | `"<game_id>-<period>-<n>"`, `n` counting stints within the period from 1. Stable across runs (the cache's integer `stint_id` is a factor index and is not). |
+| date | `YYYY-MM-DD` |
+| `generated_at` | ISO 8601 date-time, UTC |
+| season | `YYYY-YY` |
+
+## 1. `rotations/<team>_stints_<season>.json`
+
+The raw material for the explorer (browser-side unadjusted splits) and the input
+the models are fitted on. Top level:
+
+| Field | Type | Meaning |
+|---|---|---|
+| `team` | team code | The team this file is about. Every count below is from this team's side. |
+| `season` | season | |
+| `generated_at` | date-time | |
+| `players` | array | The season roster: everyone who appears in a `lineup`. |
+| `games` | array | Every game the team played in the season so far. |
+| `stints` | array | Every stint in those games, in game then clock order. |
+
+`players[]`: `player_id`, `player_name`, `position` (granular form such as `PG`,
+`SF`, `PF/C`; null when unknown, never a guessed value).
+
+`games[]`:
+
+| Field | Meaning |
+|---|---|
+| `game_id`, `game_date` | |
+| `opponent` | Opponent team code. |
+| `is_home` | True when this team was at home. |
+| `periods` | 4 plus the number of overtimes. Game length in minutes is `48 + 5 * (periods - 4)`. |
+| `team_points`, `opponent_points` | Final score from this team's side. |
+
+`stints[]`: a span with both five-man units unchanged, cut at every substitution
+and every period boundary.
+
+| Field | Meaning |
+|---|---|
+| `stint_id`, `game_id`, `game_date` | |
+| `period` | 1 to 4, then 5, 6, ... for overtimes. |
+| `start_clock`, `end_clock` | Elapsed game seconds since the opening tip: 0 at tip, 720 per regulation period, 300 per overtime (2880 = end of regulation). `start_clock < end_clock`, both inside the stint's period. |
+| `minutes` | `(end_clock - start_clock) / 60`. |
+| `possessions` | This team's offensive possessions in the stint (may be fractional if the estimate is). |
+| `team_points`, `opponent_points` | Points scored during the stint. |
+| `team_margin` | `team_points - opponent_points`, **already corrected to this team's side** (see below). |
+| `opponent` | Opponent team code. |
+| `lineup` | This team's five player ids. |
+| `player_counts` | Five objects, one per player, **in the same order as `lineup`**. |
+| `oreb_chances` | This team's missed shots available to rebound (the OREB rate denominator). |
+| `dreb_chances` | The opponent's missed shots available to rebound (the DREB rate denominator). |
+| `opponent_shooting` | `fga`, `fgm`, `fg3a`, `fg3m`, `fta`, `ftm` for the opponent during the stint. |
+
+`player_counts[]`: that player's own events during the stint. Shots are split
+into three zones that add up to all field goals: `rim` (restricted area), `mid`
+(every other two), `three`.
+
+`player_id`, `fga_rim`, `fgm_rim`, `fga_mid`, `fgm_mid`, `fga_three`,
+`fgm_three`, `fta`, `ftm`, `ast`, `tov`, `oreb`, `dreb`.
+
+### The `team_margin` flip
+
+In `cache/stint_lineups.rds`, `net_points` is the **home team's** margin for the
+stint, by design: every row of a stint carries the same value whichever side the
+player is on. The stint exporter (R2, #299) must write `team_margin` from the
+file's team's side: `team_margin = net_points` when `is_home` is true, and
+`team_margin = -net_points` for away games. A publish that leaves an away
+stint's margin unflipped makes every away split read backwards. The contract
+test catches this because `team_margin` must equal
+`team_points - opponent_points`, and those two are counted from the events.
+
+### How the 11 stats come from the counts
+
+The explorer and the models compute every stat from these counts; no rate is
+stored. With team totals summed over the five players of the stints in a split
+(`FGA = fga_rim + fga_mid + fga_three`, likewise `FGM`, `3PM = fgm_three`):
+
+| Stat key | Name | Formula | Unit |
+|---|---|---|---|
+| `net_rating` | Net rating | `100 * (team_points - opponent_points) / possessions` | points per 100 possessions |
+| `off_rating` | Offensive rating | `100 * team_points / possessions` | points per 100 possessions |
+| `def_rating` | Defensive rating | `100 * opponent_points / possessions` (lower is better) | points per 100 possessions |
+| `ast_rate` | Assist rate | `100 * AST / FGM` | percent |
+| `ts_pct` | True shooting % | `100 * PTS / (2 * (FGA + 0.44 * FTA))` | percent |
+| `shot_mix` | Shot mix | `100 * (fga_rim + fga_three) / FGA` (rim-or-three share) | percent |
+| `tov_rate` | Turnover rate | `100 * TOV / (FGA + 0.44 * FTA + TOV)` | percent |
+| `oreb_rate` | Offensive rebound rate | `100 * OREB / oreb_chances` | percent |
+| `dreb_rate` | Defensive rebound rate | `100 * DREB / dreb_chances` | percent |
+| `usage` | Usage | for one player: `100 * (fga + 0.44 * fta + tov) / (team FGA + 0.44 * team FTA + team TOV)` over the same stints | percent |
+| `opp_efg_pct` | Opponent eFG% while on the floor | `100 * (opp fgm + 0.5 * opp fg3m) / opp fga` (lower is better) | percent |
+
+Card values (`adjusted`, `raw`, interval) use these units: differences in
+points per 100 possessions for the ratings, percentage points for the rest.
+
+## 2. `rotations/<team>_cards.json`
+
+Checked findings about pairs of teammates, from the ridge model with player and
+pair terms on current-season stints.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `team`, `season`, `generated_at` | | `season` is always the current season. |
+| `fdr_q` | number | `ROTATION_FDR_Q` (0.10). |
+| `bootstrap_n` | integer | `ROTATION_BOOTSTRAP_N` (1000) game-level bootstrap refits behind each interval. |
+| `floors` | object | Minimum shared minutes per stat. All 11 stat keys are required. Each is at least `ROTATION_FLOOR_MINUTES_MIN` (100); until the reliability study (#302) sets per-stat values they are all `ROTATION_FLOOR_MINUTES_DEFAULT` (300). |
+| `cards` | array | Up to 9 findings shown as cards, best first. |
+| `also_passed` | array | Findings that passed the same bar but were cut by a cap. Same shape as `cards`. |
+| `near_qualifying` | array | Pair x stat combinations that are short of the floor in shared minutes. |
+| `unavailable_reason` | string or null | Plain-language reason when `cards` is empty; null whenever there is at least one card. |
+
+`cards[]` and `also_passed[]`:
+
+| Field | Meaning |
+|---|---|
+| `rank` | 1, 2, ... in order of how clearly the finding passed. `also_passed` ranks continue after the last card. |
+| `player_a_id`, `player_a_name`, `player_b_id`, `player_b_name` | The pair (two different players; order carries no meaning). |
+| `stat` | One of the 11 stat keys. |
+| `adjusted` | Model-adjusted effect of the pair playing together, in the stat's unit. Required. |
+| `raw` | Unadjusted difference for the same split: the stat with both players on the floor minus the stat with the pair not on the floor together. Required. The page shows "adjusted +x (raw +y)". |
+| `interval_low`, `interval_high` | Bootstrap interval for `adjusted`. |
+| `minutes`, `possessions` | Shared minutes and possessions of the pair this season. |
+| `passed_bh` | True: the test survived Benjamini-Hochberg control at `fdr_q` across all pair x stat tests for the team. |
+| `explorer` | `{season, on, off}`: the explorer split the card opens. `on` is the pair's two ids, `off` is empty, `season` equals the file's season. Opening this split in the explorer reproduces `raw`. |
+
+`near_qualifying[]`: `player_a_id`, `player_a_name`, `player_b_id`,
+`player_b_name`, `stat`, `minutes` (shared minutes so far),
+`minutes_needed` (`floor - minutes` for that stat; always positive).
+
+## 3. `rotations/<team>_map.json`
+
+The rotation map: who plays which minutes.
+
+| Field | Meaning |
+|---|---|
+| `team`, `season`, `generated_at` | Current season. |
+| `players[]` | `player_id`, `player_name`, `share` (48 numbers: the season share of games in which the player was on court at each game minute, index 0 = minute 1, computed as the mean of the per-game `on_court` values), `ot_share` (share of all the team's overtime minutes the player was on court; null when the team has played no overtime). |
+| `games[]` | `game_id`, `game_date`, `opponent`, `is_home`, `periods`, `margin`, `players`. |
+| `games[].margin` | This team's score margin at the end of each game minute; one entry per game minute (`48 + 5 * (periods - 4)` entries). The last entry is the final margin. |
+| `games[].players[]` | `player_id` and `on_court`: for each game minute, the fraction of that minute (0 to 1) the player was on court. A player who never left is 1; a mid-minute substitution splits the minute. |
+
+## 4. `rotations/index.json`
+
+| Field | Meaning |
+|---|---|
+| `generated_at` | |
+| `current_season` | Season label of `CURRENT_SEASON`. |
+| `seasons` | Seasons with stint files, newest first (`seasons[0] == current_season`). |
+| `teams[]` | All 30 teams: `team`, `pilot_active` (true exactly for `ROTATION_PILOT_TEAMS`). |
+
+## Invariants
+
+Enforced by `web/tests/contracts/rotations.contract.test.ts` (each with a
+negative case that must fail). The publish gate (R6, #305) should apply the same
+checks to the published files.
+
+Stint files:
+
+1. A team's stint minutes in each game add up to the game length,
+   `48 + 5 * (periods - 4)` (tolerance 0.01 minutes).
+2. `minutes == (end_clock - start_clock) / 60`, and the clock span sits inside
+   the stint's period.
+3. `lineup` is five distinct players from `players[]`; `player_counts[i]` is
+   `lineup[i]`.
+4. Makes never exceed attempts (per zone, free throws, and for the opponent).
+5. `team_points` equals the points counted from `player_counts`;
+   `opponent_points` equals the points counted from `opponent_shooting`;
+   `team_margin == team_points - opponent_points` (this team's side).
+6. Stint points summed per game equal the final score in `games[]`.
+7. Assists never exceed made shots; rebounds never exceed their chances, and
+   chances never exceed the misses they come from.
+
+Cards files:
+
+8. At most `ROTATION_MAX_CARDS` (9) cards.
+9. At most `ROTATION_MAX_CARDS_PER_PAIR` (3) cards for any one pair.
+10. Every card and also-passed entry has `minutes >= floors[stat]` from the
+    same file.
+11. Every card and also-passed entry has both `adjusted` and `raw`.
+12. Every card and also-passed entry has `passed_bh` true, an interval that
+    excludes zero, and `interval_low <= adjusted <= interval_high`.
+13. Card ranks run 1..n; also-passed ranks continue from n + 1; every
+    also-passed entry was cut by a cap (cards full, or its pair already has 3).
+14. No pair x stat appears twice; each explorer link opens its own pair.
+15. Every floor is at least `ROTATION_FLOOR_MINUTES_MIN` (100).
+16. `near_qualifying` entries are under their floor and
+    `minutes_needed == floor - minutes`.
+17. No cards means a non-empty `unavailable_reason`; any card means it is null.
+
+Map files:
+
+18. Each game's `margin` and every `on_court` have one entry per game minute.
+19. On-court fractions add up to 5 in every minute of every game.
+20. Season `share` is the mean of the per-game values and adds up to 5 per
+    minute; `ot_share` is null exactly when the team has played no overtime.
+
+Index:
+
+21. 30 distinct teams; `pilot_active` true exactly for the pilot teams;
+    `seasons[0] == current_season`.
+
+## Sample tiers (explorer)
+
+Not stored in any file; the explorer applies them to any split it computes:
+under `ROTATION_SMALL_SAMPLE_MINUTES` (100) minutes is grey, "mostly noise";
+from 100 up to the stat's floor is "small sample"; at or above the floor is
+shown normally. Explorer splits are always labelled "unadjusted".
+
+## Test-only fixtures
+
+`web/tests/fixtures/rotations/` holds small, hand-checked fixtures used only by
+the contract test. They are made up: players are named "Test Guard One" and so
+on (ids 9000001 to 9000007 and 9100001 onwards), games use ids 900000001 and
+900000002, and the numbers are toy values. They must never be copied into
+`web/public/data/`.
+
+| Fixture | What it covers |
+|---|---|
+| `nyk_stints_2026-27.json` | 10 stints over a regulation game (home, 48 minutes) and an overtime game (away, 53 minutes); away margins already flipped. |
+| `nyk_cards.json` | 4 cards (one pair at the 3-card cap, a per-stat floor of 200 for `ts_pct`), one also-passed entry cut by the pair cap, two near-qualifying entries. |
+| `lal_cards_empty.json` | No cards: `unavailable_reason` and one near-qualifying entry. |
+| `nyk_map.json` | Map for the same two games as the stint fixture. |
+| `index.json` | All 30 teams with NYK and LAL active. |
