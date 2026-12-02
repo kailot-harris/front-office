@@ -101,9 +101,14 @@ cat("\n(f) writer covers the committed tree and H passes on it\n")
 dd <- file.path(REPO_ROOT, "web", "public", "data")
 m <- build_data_manifest(data_dir = dd, schedule_path = NULL)
 on_disk <- setdiff(list.files(dd, pattern = "\\.json$"), "data_manifest.json")
-check(setequal(names(m$datasets), on_disk), sprintf("writer lists all %d top-level payloads", length(on_disk)))
+# Subdirectory keys ("rotations/<file>", DM_SUBDIR_SPEC) are covered by section (g).
+top_keys <- names(m$datasets)[!grepl("/", names(m$datasets), fixed = TRUE)]
+sub_keys <- setdiff(names(m$datasets), top_keys)
+check(setequal(top_keys, on_disk), sprintf("writer lists all %d top-level payloads", length(on_disk)))
 check(all(vapply(m$datasets, function(e) .pw_is_utc_iso(e$generated_at), logical(1))), "every generated_at is UTC ISO-8601")
-check(all(names(m$datasets) %in% names(DM_SPEC)), "every payload has a registered spec row")
+check(all(top_keys %in% names(DM_SPEC)) &&
+        all(sub("/.*$", "", sub_keys) %in% names(DM_SUBDIR_SPEC)),
+      "every payload has a registered spec row (top level) or subdirectory spec")
 md <- tempfile("dm_real_"); dir.create(md)
 file.copy(file.path(dd, on_disk), md)
 writeLines(jsonlite::toJSON(m, auto_unbox = TRUE, null = "null", pretty = TRUE), file.path(md, "data_manifest.json"))

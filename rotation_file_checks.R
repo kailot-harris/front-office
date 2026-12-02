@@ -18,7 +18,11 @@
 #     their types; the keys of every card / also-passed / near-qualifying
 #     entry; per-stint lineup size and positive minutes;
 #   * team and season agree with the file name; cards, map and index carry
-#     the current season;
+#     the current season. Stints are published for the current season only
+#     (build_rotation_dataset.R deletes a team's other-season stints after
+#     its current-season publish), but a stints file of another season is
+#     not a problem here: a team whose stage run failed keeps its old files,
+#     and that must not block the publish;
 #   * cards: at most ROTATION_MAX_CARDS, at most ROTATION_MAX_CARDS_PER_PAIR
 #     per pair, only Impact stats in cards / also_passed / near_qualifying,
 #     every card and also-passed entry has passed_fdr true, an interval that

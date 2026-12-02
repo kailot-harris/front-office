@@ -113,7 +113,9 @@ check(all(vapply(sm$datasets, function(e) identical(e$lifecycle, "live"), logica
 dd <- file.path(REPO_ROOT, "web", "public", "data")
 real_m <- build_data_manifest(data_dir = dd, schedule_path = NULL)
 on_disk <- setdiff(sort(list.files(dd, pattern = "\\.json$")), "data_manifest.json")
-check(setequal(names(real_m$datasets), on_disk) &&
+# Subdirectory keys ("rotations/<file>", DM_SUBDIR_SPEC) sit alongside the top-level ones.
+real_top <- names(real_m$datasets)[!grepl("/", names(real_m$datasets), fixed = TRUE)]
+check(setequal(real_top, on_disk) &&
         all(vapply(real_m$datasets, function(e) identical(e$lifecycle, "live"), logical(1))),
       sprintf("build_data_manifest() emits lifecycle = 'live' across all %d committed payloads", length(on_disk)))
 

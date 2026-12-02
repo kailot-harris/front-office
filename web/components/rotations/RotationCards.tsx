@@ -3,7 +3,8 @@
  * team's cards file (loaded at build time by lib/rotationsData.ts): up to 9
  * cards in rank order, an "Also passed" list, and, when there are fewer than 9
  * cards, the bar a finding has to clear plus the pairs that are close to the
- * minutes floor. A missing file shows ROTATION_DATA_MISSING_MESSAGE.
+ * minutes floor (in a drawer that starts closed). A missing file shows
+ * ROTATION_DATA_MISSING_MESSAGE.
  *
  * Every card is an Impact finding (NBA_analytics#317): only stats with a better
  * direction are tested and carded. One plain line says so and points to the
@@ -16,6 +17,7 @@
  */
 import React from 'react';
 import Link from 'next/link';
+import { ChevronDown } from 'lucide-react';
 import type {
   RotationCard,
   RotationCardsFile,
@@ -162,10 +164,12 @@ function InsightCard({ team, card, fdrQ }: { team: string; card: RotationCard; f
   );
 }
 
+/** "47 pairings" / "1 pairing": the count in the drawer's summary. */
+export function nearQualifyingCountText(n: number): string {
+  return `${n.toLocaleString('en-US')} ${n === 1 ? 'pairing' : 'pairings'}`;
+}
+
 function NearQualifyingList({ items }: { items: RotationNearQualifying[] }) {
-  if (items.length === 0) {
-    return <p className="text-sm text-slate-400">No pair is close to the minutes floor yet.</p>;
-  }
   return (
     <ul className="list-disc pl-5 space-y-1 text-sm text-slate-300" data-testid="rotation-near-qualifying">
       {items.map((n) => (
@@ -174,6 +178,39 @@ function NearQualifyingList({ items }: { items: RotationNearQualifying[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * "Close to qualifying" as a native drawer, closed by default: a team can
+ * have dozens of near-qualifying pairs and no cards, and an open list would
+ * fill the page. With no pairs there is nothing to open, so the plain heading
+ * and a one-line message are shown instead of an empty drawer.
+ */
+function NearQualifyingDrawer({ items }: { items: RotationNearQualifying[] }) {
+  if (items.length === 0) {
+    return (
+      <>
+        <h4 className="text-sm font-semibold text-slate-100">Close to qualifying</h4>
+        <p className="text-sm text-slate-400" data-testid="rotation-near-qualifying-none">
+          No pair is close to the minutes floor yet.
+        </p>
+      </>
+    );
+  }
+  return (
+    <details
+      className="group rounded-xl border border-slate-800 bg-surface/60 overflow-hidden"
+      data-testid="rotation-near-qualifying-drawer"
+    >
+      <summary className="flex items-center justify-between px-3.5 py-2.5 cursor-pointer select-none text-sm font-semibold text-slate-100 hover:text-slate-200 focus:outline-none focus:ring-2 focus:ring-accent-400">
+        <span>{`Close to qualifying (${nearQualifyingCountText(items.length)})`}</span>
+        <ChevronDown className="w-4 h-4 text-slate-400 transition-transform group-open:rotate-180" aria-hidden="true" />
+      </summary>
+      <div className="px-3.5 pb-3 pt-2 border-t border-slate-800/60">
+        <NearQualifyingList items={items} />
+      </div>
+    </details>
   );
 }
 
@@ -237,8 +274,7 @@ export function RotationCards({ team, cards }: RotationCardsProps) {
           <p className="text-sm text-slate-300" data-testid="rotation-bar-text">
             {`A finding becomes a card only with at least ${floorText(cards.floors)} for the pair, a bootstrap interval that excludes zero, and a pass on the multiple-test check (Benjamini-Hochberg) at ${formatPercent(cards.fdr_q)} across all of ${code}'s pair and Impact-stat tests. Up to ${ROTATION_MAX_CARDS} cards are shown.`}
           </p>
-          <h4 className="text-sm font-semibold text-slate-100">Close to qualifying</h4>
-          <NearQualifyingList items={cards.near_qualifying} />
+          <NearQualifyingDrawer items={cards.near_qualifying} />
         </div>
       )}
     </div>

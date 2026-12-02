@@ -6,14 +6,22 @@
 #
 # Writes the pilot teams' rotation files (docs/rotations_contract.md) under
 # web/public/data/rotations/:
-#   * current season (CURRENT_SEASON), every run, per team: stints (R2,
+#   * current season (CURRENT_SEASON) only, every run, per team: stints (R2,
 #     export_rotation_stints), cards (R3 models + R5 selection,
 #     export_rotation_cards, ROTATION_BOOTSTRAP_N refits) and map
 #     (export_rotation_map);
-#   * previous season (CURRENT_SEASON - 1): stints only, and only when the
-#     published file is missing, since a finished season does not change;
 #   * index.json, every run.
-# Teams are ROTATION_PILOT_TEAMS only.
+# Teams are ROTATION_PILOT_TEAMS only. No other season's stints are built.
+#
+# STALE SEASONS
+# -------------
+# After a team's current-season files are swapped in, any published
+# <team>_stints_<YYYY-YY>.json of that team whose season is not the current
+# one is deleted (exactly that file-name pattern, that team only), and each
+# deletion is logged as ">>> [ROTATION] <TEAM>: deleted <file>". A team whose
+# current-season publish failed keeps every old file, stale seasons included.
+# The index is built afterwards, so its `seasons` lists only the seasons that
+# still have stint files.
 #
 # ATOMIC, PER TEAM
 # ----------------
@@ -46,8 +54,7 @@
 # entry function, under the same catch.
 #
 # No `output =` is declared for this stage in run_full_pipeline.R on purpose:
-# a team that fails keeps its previous files, and the previous season's
-# stints are not rewritten, so a declared output would trip
+# a team that fails keeps its previous files, so a declared output would trip
 # .check_stage_output()'s staleness WARN on exactly the days the isolation is
 # working.
 # ==============================================================================
@@ -136,25 +143,6 @@ rotation_swap_in <- function(src_dir, publish_dir) {
   dir <- file.path(stage_root, tolower(team))
   dir.create(dir, recursive = TRUE, showWarnings = FALSE)
   cur <- .rds_label(season)
-  prev_season <- as.integer(season) - 1L
-  prev_file <- sprintf("%s_stints_%s.json", tolower(team), .rds_label(prev_season))
-
-  # Previous season: its own unit, built only when the published file is missing.
-  prev_note <- NULL
-  if (!file.exists(file.path(publish_dir, prev_file))) {
-    pdir <- file.path(stage_root, paste0(tolower(team), "_prev"))
-    dir.create(pdir, recursive = TRUE, showWarnings = FALSE)
-    prev_ok <- tryCatch({
-      exporters$stints(team, prev_season, pdir)
-      probs <- validator(pdir)
-      if (length(probs)) stop(paste(head(probs, 5), collapse = "; "))
-      rotation_swap_in(pdir, publish_dir)
-    }, error = function(e) {
-      .rds_note_failure(sprintf("%s %s stints", team, .rds_label(prev_season)), conditionMessage(e))
-      FALSE
-    })
-    prev_note <- if (isTRUE(prev_ok)) sprintf("wrote %s", prev_file) else sprintf("%s not written", prev_file)
-  }
 
   t0 <- proc.time()[["elapsed"]]
   res <- tryCatch({
@@ -176,12 +164,42 @@ rotation_swap_in <- function(src_dir, publish_dir) {
     list(ok = FALSE, files = character(0))
   })
   res$runtime_s <- proc.time()[["elapsed"]] - t0
-  res$prev <- prev_note
+  res$deleted <- character(0)
   if (isTRUE(res$ok)) {
-    message(sprintf(">>> [ROTATION] %s: published %s in %.1f s%s", team, paste(res$files, collapse = ", "),
-                    res$runtime_s, if (is.null(prev_note)) "" else paste0("; ", prev_note)))
+    message(sprintf(">>> [ROTATION] %s: published %s in %.1f s", team, paste(res$files, collapse = ", "),
+                    res$runtime_s))
+    # Only after this team's current-season files are in place.
+    res$deleted <- rotation_remove_stale_stints(team, season, publish_dir)
   }
   res
+}
+
+# Delete the published <team>_stints_<YYYY-YY>.json files of `team` whose
+# season is not `season`. Only that exact file-name pattern, only that team.
+# Logs each deletion; a file that cannot be deleted is reported through
+# .rds_note_failure() and left in place. Returns the names deleted. Never throws.
+rotation_remove_stale_stints <- function(team, season, publish_dir) {
+  tryCatch({
+    slug <- tolower(team)
+    if (!grepl("^[a-z]{3}$", slug)) stop(sprintf("unexpected team code %s", team))
+    keep <- sprintf("%s_stints_%s.json", slug, .rds_label(season))
+    found <- list.files(publish_dir, pattern = sprintf("^%s_stints_[0-9]{4}-[0-9]{2}[.]json$", slug))
+    stale <- setdiff(found, keep)
+    deleted <- character(0)
+    for (f in stale) {
+      unlink(file.path(publish_dir, f))
+      if (file.exists(file.path(publish_dir, f))) {
+        .rds_note_failure(sprintf("%s stale stints", toupper(team)), sprintf("could not delete %s", f))
+      } else {
+        message(sprintf(">>> [ROTATION] %s: deleted %s (not the current season)", toupper(team), f))
+        deleted <- c(deleted, f)
+      }
+    }
+    deleted
+  }, error = function(e) {
+    .rds_note_failure(sprintf("%s stale stints", toupper(team)), conditionMessage(e))
+    character(0)
+  })
 }
 
 # Build index.json against what is published now (the seasons listed are the

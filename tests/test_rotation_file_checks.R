@@ -163,7 +163,10 @@ ok("a [FAILED] line for the rotation script itself is still a stage warning",
 
 # ------------------------------------------------------------------------------
 cat("6. A and F never see rotation files\n")
-ok("WEB_DATA_FILES holds no rotations/ path", !any(grepl("rotations", WEB_DATA_FILES, fixed = TRUE)))
+# Relative to WEB_DATA_DIR, so a checkout path that contains "rotations" (a
+# worktree named after the feature, say) does not trip it.
+ok("WEB_DATA_FILES holds no rotations/ path",
+   !any(grepl("rotations", substring(WEB_DATA_FILES, nchar(WEB_DATA_DIR) + 1L), fixed = TRUE)))
 a <- .assert_mtime_freshness(Sys.time())
 ok("A's detail names no rotation file", !any(grepl("rotations|_stints_|_cards[.]json|_map[.]json", a$detail)))
 f <- .assert_payload_provenance(Sys.time())

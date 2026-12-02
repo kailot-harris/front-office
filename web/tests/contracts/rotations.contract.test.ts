@@ -327,6 +327,10 @@ describe('rotation contract: index file invariants', () => {
     expect(indexViolations(indexFixture)).toEqual([]);
   });
 
+  it('the index fixture lists the current season only (stints are published for it alone)', () => {
+    expect(indexFixture.seasons).toEqual([indexFixture.current_season]);
+  });
+
   it('negative: a third active team fails', () => {
     const bad = clone(indexFixture);
     bad.teams.find((t) => t.team === 'BOS')!.pilot_active = true;

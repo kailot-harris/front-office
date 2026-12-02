@@ -18,12 +18,16 @@ Every schema is `.strict()`: an unexpected key fails validation.
 All files live under `web/public/data/rotations/`. Team codes in file names are
 lower case (`nyk`, `lal`); inside files they are the upper-case codes used
 everywhere else on the site. Season labels look like `2026-27`. The current
-season is `season_label(CURRENT_SEASON)` in `config.R`; the prior season is
-`2025-26`.
+season is `season_label(CURRENT_SEASON)` in `config.R`. Every file is published
+for the current season only: the rotation stage (`build_rotation_dataset.R`)
+builds no other season, and after a team's current-season files are published
+it deletes that team's `<team>_stints_<season>.json` files of any other season.
+A team whose stage run failed keeps all of its old files until its next
+successful run.
 
 | File | One per | Seasons |
 |---|---|---|
-| `rotations/<team>_stints_<season>.json` | team and season | 2026-27 and 2025-26 |
+| `rotations/<team>_stints_<season>.json` | team | current season only |
 | `rotations/<team>_cards.json` | team | current season only |
 | `rotations/<team>_map.json` | team | current season only |
 | `rotations/index.json` | site | - |
@@ -213,7 +217,7 @@ The rotation map: who plays which minutes.
 |---|---|
 | `generated_at` | |
 | `current_season` | Season label of `CURRENT_SEASON`. |
-| `seasons` | Seasons with stint files, newest first (`seasons[0] == current_season`). |
+| `seasons` | Seasons with stint files, newest first (`seasons[0] == current_season`). With stints published for the current season only, this is `[current_season]`; an older season is listed only while a failed team still holds its stale stints file. |
 | `teams[]` | All 30 teams: `team`, `pilot_active` (true exactly for `ROTATION_PILOT_TEAMS`). |
 
 ## Invariants

@@ -135,12 +135,40 @@ describe('RotationExplorer season selector', () => {
     expect(String(replaceSpy.mock.calls.at(-1)?.[2])).toContain('season=2025-26');
   });
 
-  it('falls back to 2026-27 then 2025-26 without index.json seasons', async () => {
+  it('falls back to the current season only, shown as a label, without index.json seasons', async () => {
     stubFetch(() => ({ ok: false, status: 404 }));
     render(<RotationExplorer team="NYK" />);
-    const select = screen.getByTestId('rotation-explorer-season') as HTMLSelectElement;
-    expect(Array.from(select.options).map((o) => o.value)).toEqual(['2026-27', '2025-26']);
+    expect(screen.queryByRole('combobox')).toBeNull();
+    expect(screen.getByTestId('rotation-explorer-season')).toHaveTextContent('2026-27');
     await screen.findByTestId('rotation-explorer-missing');
+    expect(fetchMock).toHaveBeenCalledWith(`${BASE_PATH}/data/rotations/nyk_stints_2026-27.json`);
+  });
+});
+
+describe('RotationExplorer with one published season', () => {
+  it('shows the season as a plain label with no season choice', async () => {
+    stubFetch(() => ({ ok: false, status: 404 }));
+    render(<RotationExplorer team="NYK" seasons={['2026-27']} publishedSeasons={['2026-27']} />);
+    const label = screen.getByTestId('rotation-explorer-season');
+    expect(label.tagName).toBe('P');
+    expect(label).toHaveTextContent('2026-27');
+    expect(screen.queryByRole('combobox')).toBeNull();
+    expect(screen.queryByLabelText('Season')).toBeNull();
+    await screen.findByTestId('rotation-explorer-missing');
+  });
+
+  it('an old ?season=2025-26 link falls back to the current season without an error', async () => {
+    stubFetch(() => ({ ok: false, status: 404 }));
+    withParams(`season=2025-26&on=${A},${B}`);
+    render(<RotationExplorer team="NYK" seasons={['2026-27']} publishedSeasons={['2026-27']} />);
+    expect(screen.getByTestId('rotation-explorer-season')).toHaveTextContent('2026-27');
+    expect(screen.getByTestId('rotation-explorer-loading')).toHaveTextContent('Loading 2026-27');
+    await screen.findByTestId('rotation-explorer-missing');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledWith(`${BASE_PATH}/data/rotations/nyk_stints_2026-27.json`);
+    expect(fetchMock).not.toHaveBeenCalledWith(`${BASE_PATH}/data/rotations/nyk_stints_2025-26.json`);
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(screen.queryByTestId('rotation-explorer-error')).toBeNull();
   });
 });
 
