@@ -22,6 +22,11 @@
 #   minutes      (end_clock - start_clock) / 60
 #   game_periods periods played in the game (4 + overtimes); the game lasts
 #                48 + 5 * (game_periods - 4) minutes
+#   first_play, last_play  the stint's span of game_play_number: the play-by-play
+#                rows whose events belong to it (build_rotation_events.R, #299);
+#                NA for a stint with floor time but no rows
+#   attr "unresolved"  data.frame(game_id, period, reason) of periods dropped
+#                because their lineups could not be pinned to five a side
 #
 # Each period's stints are back to back from the period's start to its end, so a
 # team's stint minutes add up to the game length; games where a period or stint
@@ -114,11 +119,13 @@ build_stint_dataset <- function() {
 
   split_games <- split(pbp, pbp$game_id)
   results <- vector("list", length(split_games))
+  unresolved <- list()
   done <- 0L
   for (k in seq_along(split_games)) {
     gid <- names(split_games)[k]
     results[[k]] <- tryCatch(extract_game_stints(split_games[[k]], roster_by_game[[gid]]),
                              error = function(e) NULL)
+    if (!is.null(attr(results[[k]], "unresolved"))) unresolved[[length(unresolved) + 1]] <- attr(results[[k]], "unresolved")
     done <- done + 1L
     if (done %% 250 == 0) message(sprintf("    ... %d / %d games", done, length(split_games)))
   }
@@ -132,7 +139,8 @@ build_stint_dataset <- function() {
     mutate(stint_id = as.integer(factor(stint_key))) %>%
     select(stint_id, player_id, player_name, team, is_home, possessions, net_points,
            game_id, game_date, season, period,
-           stint_key, start_clock, end_clock, minutes, game_periods)
+           stint_key, start_clock, end_clock, minutes, game_periods,
+           first_play, last_play)
 
   n_stints <- length(unique(parsed$stint_id))
   n_games <- length(unique(parsed$game_id))
@@ -154,6 +162,14 @@ build_stint_dataset <- function() {
   starter_rate <- if (nrow(opening) > 0) nrow(agree) / nrow(opening) else NA_real_
   message(sprintf(">>> [STINTS] Opening-lineup check: %.1f%% of inferred period-1 starters match the box score starter flag.",
                   starter_rate * 100))
+
+  # Periods whose lineups could not be pinned to five a side (and so carry no
+  # stints) travel with the file, so the minutes check can say why a game is short.
+  attr(parsed, "unresolved") <- if (length(unresolved)) do.call(rbind, unresolved) else NULL
+  if (length(unresolved)) {
+    message(sprintf(">>> [STINTS] %d period(s) in %d game(s) dropped: lineups could not be pinned to five a side.",
+                    nrow(attr(parsed, "unresolved")), length(unique(attr(parsed, "unresolved")$game_id))))
+  }
 
   out_path <- file.path(.cache_dir, "stint_lineups.rds")
   saveRDS(parsed, out_path)

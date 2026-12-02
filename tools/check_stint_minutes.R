@@ -38,3 +38,11 @@ if (nrow(fail) == 0) {
   print(fail[, c("season", "game_id", "team", "minutes", "expected", "game_periods", "overlap")],
         row.names = FALSE)
 }
+
+# Periods build_stint_dataset.R dropped because their lineups could not be pinned
+# to five a side (#299), with the reason for each.
+unres <- attr(x, "unresolved")
+if (!is.null(unres) && nrow(unres) > 0) {
+  cat("\nUnresolved periods (dropped, so their games fall short):\n")
+  print(unres[order(unres$game_id, unres$period), c("game_id", "period", "reason")], row.names = FALSE)
+}

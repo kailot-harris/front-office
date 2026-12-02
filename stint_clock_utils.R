@@ -107,11 +107,120 @@ span_possessions <- function(type_text, shooting_play) {
 }
 
 # ------------------------------------------------------------------------------
+# Per-period starting lineups (#299)
+# ------------------------------------------------------------------------------
+# A player who records an event, or is substituted OUT, before having been
+# substituted IN during the period must have started the period on court. That
+# evidence alone pins most periods to five a side. When it does not:
+#
+#   * four or fewer: a starter played without recording anything before his
+#     first substitution (typically a whole 5-minute overtime with no event).
+#     The missing players are carried over from `carry`, the side's lineup at the
+#     end of the previous period (for period 1, the box-score starters), when
+#     exactly as many carry-over candidates remain as are missing. A candidate is
+#     dropped if his first appearance in this period is being substituted IN
+#     (he cannot have started).
+#   * six or more: a substitution is missing or names the wrong player, so
+#     someone who was not on the floor at the start looks like a starter. The
+#     extras are the evidence players not in `carry`, used when they number
+#     exactly the excess; failing that, the players whose only evidence before
+#     their first substitution in is being named as substituted OUT (the
+#     misattributed-sub signature), again only when they number the excess.
+#
+# Anything still not five is left unresolved (NULL) with a reason; the caller
+# drops that period rather than guess, and the minutes check lists the game.
+#
+# Rows that are not evidence of being on the floor: technical fouls, ejections
+# and delay technicals can name a bench player or a coach.
+NOT_ON_FLOOR_EVIDENCE <- c("Technical Foul", "Double Technical Foul", "Hanging Technical Foul",
+                           "Ejection", "Delay Technical", "Delay of Game")
+
+period_start_evidence <- function(idx, type_text, is_sub, a1, a2, side_of) {
+  entered <- character(0)
+  ev <- character(0)       # starters in order of first evidence
+  kind <- character(0)     # "event" or "sub_out" (first evidence kind, by player)
+  first_in <- character(0) # players whose first appearance is being subbed in
+  seen <- character(0)
+  on_side <- function(p) !is.na(p) && !is.na(side_of[p])
+  note <- function(p, k) {
+    if (!(p %in% ev)) { ev <<- c(ev, p); kind[[p]] <<- k }
+    else if (k == "event") kind[[p]] <<- "event"
+  }
+  for (i in idx) {
+    if (is_sub[i]) {
+      out_p <- a2[i]; in_p <- a1[i]
+      if (on_side(out_p) && !(out_p %in% entered)) note(out_p, "sub_out")
+      if (on_side(out_p)) seen <- union(seen, out_p)
+      if (on_side(in_p)) {
+        if (!(in_p %in% seen)) first_in <- union(first_in, in_p)
+        seen <- union(seen, in_p)
+        entered <- union(entered, in_p)
+      }
+    } else if (!(type_text[i] %in% NOT_ON_FLOOR_EVIDENCE)) {
+      act <- a1[i]
+      if (on_side(act)) {
+        seen <- union(seen, act)
+        if (!(act %in% entered)) note(act, "event")
+      }
+    }
+  }
+  list(ev = ev, kind = kind, first_in = first_in)
+}
+
+resolve_side_starters <- function(start, kind, first_in, carry) {
+  n <- length(start)
+  if (n == 5) return(list(five = start, how = "evidence"))
+  if (n < 5) {
+    if (is.null(carry) || length(carry) == 0)
+      return(list(five = NULL, how = sprintf("%d starters from evidence, no lineup to carry over", n)))
+    cand <- setdiff(carry, c(start, first_in))
+    if (length(cand) == 5 - n) return(list(five = c(start, cand), how = "carried"))
+    return(list(five = NULL, how = sprintf("%d starters from evidence, %d carry-over candidates for %d slot(s)",
+                                           n, length(cand), 5 - n)))
+  }
+  extra <- if (!is.null(carry) && length(carry)) setdiff(start, carry) else character(0)
+  if (length(extra) == n - 5) return(list(five = setdiff(start, extra), how = "dropped"))
+  so <- start[unname(kind[start]) == "sub_out"]
+  so_new <- if (length(extra)) intersect(so, extra) else so
+  if (length(so_new) == n - 5) return(list(five = setdiff(start, so_new), how = "dropped"))
+  if (length(so) == n - 5) return(list(five = setdiff(start, so), how = "dropped"))
+  list(five = NULL, how = sprintf("%d starters from evidence, %d not in the carried lineup", n, length(extra)))
+}
+
+# player_id -> TRUE if on the home side. The box score states each athlete's
+# team per game; a player missing from that game's box score (it happens: a
+# rookie absent from one box but present in the feed) takes the side of the
+# players he is substituted for or by, which are always teammates.
+game_side_map <- function(g, roster) {
+  side_of <- setNames(as.logical(roster$is_home), as.character(roster$player_id))
+  sub <- g$type_text == "Substitution"
+  a1 <- as.character(g$athlete_id_1[sub]); a2 <- as.character(g$athlete_id_2[sub])
+  ok <- !is.na(a1) & !is.na(a2)
+  a1 <- a1[ok]; a2 <- a2[ok]
+  repeat {
+    added <- FALSE
+    for (k in seq_along(a1)) {
+      s1 <- side_of[a1[k]]; s2 <- side_of[a2[k]]
+      if (is.na(s1) && !is.na(s2)) { side_of[[a1[k]]] <- s2; added <- TRUE }
+      else if (!is.na(s1) && is.na(s2)) { side_of[[a2[k]]] <- s1; added <- TRUE }
+    }
+    if (!added) break
+  }
+  side_of
+}
+
+# ------------------------------------------------------------------------------
 # Per-game stint extraction
 # ------------------------------------------------------------------------------
 # g:      one game's play-by-play rows (hoopR columns).
-# roster: data.frame with player_id and is_home for that game (box score).
-# Returns one row per (stint x player on the floor), or NULL.
+# roster: data.frame with player_id and is_home for that game (box score), and
+#         optionally `starter` (box-score starter flag, used for period 1).
+# Returns one row per (stint x player on the floor), or NULL. Columns
+# first_play / last_play give the stint's span of game_play_number (the rows
+# whose events belong to it: see build_rotation_events.R). The attribute
+# "unresolved" lists periods dropped because their lineups could not be pinned;
+# "resolution" says how each side's starting five was found per period
+# ("evidence", "carried" or "dropped", see resolve_side_starters()).
 extract_game_stints <- function(g, roster) {
   g <- g[order(g$game_play_number), ]
   n <- nrow(g)
@@ -122,13 +231,36 @@ extract_game_stints <- function(g, roster) {
   if (home_ab %in% NON_TEAM_ABBRS || away_ab %in% NON_TEAM_ABBRS) return(NULL)
   if (is.null(roster) || nrow(roster) == 0) return(NULL)
 
-  # player_id -> TRUE if on the home side, straight from the box score
-  side_of <- setNames(roster$is_home, as.character(roster$player_id))
+  side_of <- game_side_map(g, roster)
+  box_starters <- if ("starter" %in% names(roster)) {
+    st <- as.character(roster$player_id[as.logical(roster$starter) %in% TRUE])
+    list(home = st[side_of[st]], away = st[!side_of[st]])
+  } else NULL
+
+  elapsed <- event_elapsed_seconds(g)
+  # ESPN sometimes logs the substitutions made between periods right AFTER the
+  # new period's opening jump ball (typically before an overtime). They took
+  # effect before the tip, so that run of substitutions is moved ahead of the
+  # jump ball. Nothing else is reordered.
+  ord <- seq_len(n)
+  for (jb in which(g$type_text %in% c("Jumpball", "Jump Ball"))) {
+    pstart <- period_start_seconds(as.integer(g$period_number[jb]))
+    if (elapsed[jb] > pstart) next
+    k <- jb + 1L
+    while (k <= n && g$type_text[k] == "Substitution" && elapsed[k] <= pstart &&
+           g$period_number[k] == g$period_number[jb]) k <- k + 1L
+    if (k > jb + 1L) {
+      pos <- match(jb, ord)
+      ord[pos:(pos + (k - jb) - 1L)] <- c((jb + 1L):(k - 1L), jb)
+    }
+  }
+  g <- g[ord, ]
+  elapsed <- elapsed[ord]
 
   is_sub <- g$type_text == "Substitution"
   a1 <- as.character(g$athlete_id_1)
   a2 <- as.character(g$athlete_id_2)
-  elapsed <- event_elapsed_seconds(g)
+  play_no <- g$game_play_number
   game_periods <- max(as.integer(g$period_number), na.rm = TRUE)
 
   # Running score is post-event, so the score entering row i is the score at i-1.
@@ -141,40 +273,37 @@ extract_game_stints <- function(g, roster) {
   name_map <- name_map[!is.na(names(name_map))]
 
   stints <- list()
+  unresolved <- list()
+  resolution <- list()
+  carry <- list(home = if (!is.null(box_starters)) box_starters$home else NULL,
+                away = if (!is.null(box_starters)) box_starters$away else NULL)
 
   for (p in sort(unique(g$period_number))) {
     idx <- which(g$period_number == p)
     if (length(idx) < 3) next
 
-    # --- Infer who was on the floor when the period began ---------------------
-    # A player who records an event, or is substituted OUT, before having been
-    # substituted IN during this period must have started the period on court.
-    entered <- character(0)
-    start_home <- character(0)
-    start_away <- character(0)
+    # --- Who was on the floor when the period began ---------------------------
+    evid <- period_start_evidence(idx, g$type_text, is_sub, a1, a2, side_of)
+    st_home <- evid$ev[side_of[evid$ev]]
+    st_away <- evid$ev[!side_of[evid$ev]]
+    rh <- resolve_side_starters(st_home, evid$kind, evid$first_in, carry$home)
+    ra <- resolve_side_starters(st_away, evid$kind, evid$first_in, carry$away)
 
-    for (i in idx) {
-      if (is_sub[i]) {
-        out_p <- a2[i]
-        if (!is.na(out_p) && !(out_p %in% entered) && !is.na(side_of[out_p])) {
-          if (side_of[[out_p]]) start_home <- union(start_home, out_p)
-          else start_away <- union(start_away, out_p)
-        }
-        if (!is.na(a1[i])) entered <- union(entered, a1[i])
-      } else {
-        act <- a1[i]
-        if (!is.na(act) && !(act %in% entered) && !is.na(side_of[act])) {
-          if (side_of[[act]]) start_home <- union(start_home, act)
-          else start_away <- union(start_away, act)
-        }
-      }
+    if (is.null(rh$five) || is.null(ra$five)) {
+      why <- c(if (is.null(rh$five)) paste0(home_ab, ": ", rh$how),
+               if (is.null(ra$five)) paste0(away_ab, ": ", ra$how))
+      unresolved[[length(unresolved) + 1]] <- data.frame(
+        game_id = as.character(g$game_id[1]), period = as.integer(p),
+        reason = paste(why, collapse = "; "), stringsAsFactors = FALSE)
+      carry <- list(home = NULL, away = NULL)
+      next
     }
 
-    # Lineups we cannot pin to exactly five are dropped rather than guessed.
-    if (length(start_home) != 5 || length(start_away) != 5) next
-
-    home5 <- start_home
-    away5 <- start_away
+    home5 <- rh$five
+    away5 <- ra$five
+    resolution[[length(resolution) + 1]] <- data.frame(
+      game_id = as.character(g$game_id[1]), period = as.integer(p),
+      team = c(home_ab, away_ab), how = c(rh$how, ra$how), stringsAsFactors = FALSE)
 
     # A stint covers rows from..to and the clock span [t0, t1]. The clock span is
     # what gives it minutes; the rows give possessions and points. A stint with
@@ -183,10 +312,18 @@ extract_game_stints <- function(g, roster) {
     emit <- function(from, to, t0, t1) {
       rows <- if (to >= from) from:to else integer(0)
       poss <- span_possessions(g$type_text[rows], g$shooting_play[rows])
-      if (poss <= 0 && t1 <= t0) return(NULL)
+      # A zero-length stint is kept when its rows hold a shot, free throw,
+      # rebound or turnover (build_rotation_events.R merges it into a neighbour);
+      # with neither clock time nor events it carries nothing.
+      has_events <- length(rows) > 0 && any(
+        (as.logical(g$shooting_play[rows]) %in% TRUE) |
+          grepl("Free Throw|Rebound|Turnover|Traveling", g$type_text[rows]))
+      if (poss <= 0 && t1 <= t0 && !has_events) return(NULL)
       net <- if (length(rows)) (g$home_score[to] - pre_home[from]) - (g$away_score[to] - pre_away[from]) else 0
       list(poss = poss, net = net, home5 = home5, away5 = away5, period = p,
-           start_clock = t0, end_clock = t1)
+           start_clock = t0, end_clock = t1,
+           first_play = if (length(rows)) play_no[from] else NA_real_,
+           last_play = if (length(rows)) play_no[to] else NA_real_)
     }
 
     i <- idx[1]
@@ -198,21 +335,41 @@ extract_game_stints <- function(g, roster) {
         t_cut <- max(t_start, elapsed[i])
         st <- emit(stint_start, i - 1, t_start, t_cut)
         if (!is.null(st)) stints[[length(stints) + 1]] <- st
-        # Apply every substitution in this dead-ball run before reopening
+        # Apply every substitution in this dead-ball run before reopening.
         j <- i
-        while (j <= last && is_sub[j]) {
-          p_in <- a1[j]; p_out <- a2[j]
-          # Guard against a feed glitch substituting in a player already on the
-          # floor, which would place the same column twice in one stint's design row.
+        while (j <= last && is_sub[j]) j <- j + 1
+        run <- i:(j - 1)
+        # First as a set: each player's last move in the run decides whether he
+        # ends it on or off the floor. This absorbs a feed that names the wrong
+        # player going out in one row of a multi-substitution run, as long as
+        # the run as a whole leaves five a side.
+        status <- character(0)
+        for (r in run) {
+          if (!is.na(a2[r])) status[[a2[r]]] <- "out"
+          if (!is.na(a1[r])) status[[a1[r]]] <- "in"
+        }
+        set_apply <- function(five, home) {
+          mine <- names(status)[!is.na(side_of[names(status)]) & side_of[names(status)] == home]
+          new5 <- union(setdiff(five, mine[status[mine] == "out"]), mine[status[mine] == "in"])
+          if (length(new5) == 5) new5 else NULL
+        }
+        h_set <- set_apply(home5, TRUE)
+        a_set <- set_apply(away5, FALSE)
+        # Otherwise one by one, skipping a row that would bring in a player
+        # already on the floor or take out one who is not (which would place the
+        # same column twice in one stint's design row).
+        for (r in run) {
+          p_in <- a1[r]; p_out <- a2[r]
           if (!is.na(p_in) && !is.na(p_out) && !is.na(side_of[p_in])) {
             if (side_of[[p_in]]) {
-              if (p_out %in% home5 && !(p_in %in% home5)) home5 <- c(setdiff(home5, p_out), p_in)
+              if (is.null(h_set) && p_out %in% home5 && !(p_in %in% home5)) home5 <- c(setdiff(home5, p_out), p_in)
             } else {
-              if (p_out %in% away5 && !(p_in %in% away5)) away5 <- c(setdiff(away5, p_out), p_in)
+              if (is.null(a_set) && p_out %in% away5 && !(p_in %in% away5)) away5 <- c(setdiff(away5, p_out), p_in)
             }
           }
-          j <- j + 1
         }
+        if (!is.null(h_set)) home5 <- c(intersect(home5, h_set), setdiff(h_set, home5))
+        if (!is.null(a_set)) away5 <- c(intersect(away5, a_set), setdiff(a_set, away5))
         stint_start <- j
         t_start <- t_cut
         i <- j
@@ -222,8 +379,11 @@ extract_game_stints <- function(g, roster) {
     }
     st <- emit(stint_start, last, t_start, period_end_seconds(p))
     if (!is.null(st)) stints[[length(stints) + 1]] <- st
+    # the lineups on the floor at the period's end carry into the next period
+    carry <- list(home = home5, away = away5)
   }
 
+  unresolved <- if (length(unresolved)) do.call(rbind, unresolved) else NULL
   if (length(stints) == 0) return(NULL)
 
   # Only stints with two complete, non-overlapping five-man lineups are usable by
@@ -238,7 +398,7 @@ extract_game_stints <- function(g, roster) {
   periods <- vapply(stints, function(s) as.integer(s$period), integer(1))
   local_n <- ave(seq_along(periods), periods, FUN = seq_along)
 
-  do.call(rbind, lapply(seq_along(stints), function(k) {
+  out <- do.call(rbind, lapply(seq_along(stints), function(k) {
     s <- stints[[k]]
     players <- c(s$home5, s$away5)
     data.frame(
@@ -257,9 +417,14 @@ extract_game_stints <- function(g, roster) {
       end_clock = s$end_clock,
       minutes = (s$end_clock - s$start_clock) / 60,
       game_periods = game_periods,
+      first_play = s$first_play,
+      last_play = s$last_play,
       stringsAsFactors = FALSE
     )
   }))
+  attr(out, "unresolved") <- unresolved
+  attr(out, "resolution") <- do.call(rbind, resolution)
+  out
 }
 
 # ------------------------------------------------------------------------------
