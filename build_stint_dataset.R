@@ -1,14 +1,32 @@
 # ==============================================================================
 # build_stint_dataset.R
-# Extracts stint-level lineup data from ESPN play-by-play for rapm_engine.R.
+# Extracts stint-level lineup data from ESPN play-by-play.
 #
 # A "stint" is a span of play during which both five-man lineups are unchanged.
 # Stints are cut at every substitution and at every period boundary.
 #
-# Output: cache/stint_lineups.rds, one row per (stint x player on floor), matching
-# the schema rapm_engine.R documents in STINT_REQUIRED_COLS:
-#   stint_id, player_id, team, is_home, possessions, net_points
-# plus player_name, game_id, game_date, period and season for traceability.
+# Output: cache/stint_lineups.rds, one row per (stint x player on floor):
+#   stint_id     integer index of stint_key (a factor index: NOT stable across runs)
+#   player_id, player_name, team, is_home
+#   possessions  estimated possessions in the stint (both teams, halved); 0 for a
+#                stint that has floor time but no possession-ending events
+#   net_points   the HOME team's margin over the stint (home points minus away
+#                points). By design every row of a stint, home or away player,
+#                carries this same home-side value; consumers flip it for away
+#                rows (docs/rotations_contract.md, "The team_margin flip").
+#   game_id, game_date, season, period
+#   stint_key    stable id "<game_id>-<period>-<n>", n counting stints within the
+#                period from 1 (contract stint id)
+#   start_clock, end_clock  elapsed game seconds since the opening tip: 720 per
+#                regulation period, 300 per overtime (2880 = end of regulation)
+#   minutes      (end_clock - start_clock) / 60
+#   game_periods periods played in the game (4 + overtimes); the game lasts
+#                48 + 5 * (game_periods - 4) minutes
+#
+# Each period's stints are back to back from the period's start to its end, so a
+# team's stint minutes add up to the game length; games where a period or stint
+# could not be pinned to two clean fives fall short and are listed by
+# tools/check_stint_minutes.R (#296).
 # ==============================================================================
 
 suppressPackageStartupMessages({
@@ -28,21 +46,13 @@ message(">>> [STINTS] Building stint-level lineup dataset from play-by-play...")
 STINT_SEASONS <- as.integer(Sys.getenv("STINT_SEASONS", paste(c(.current_season, .current_season - 1), collapse = ",")) |>
                               strsplit(",") |> unlist())
 
-ESPN_ABBR_FIXUPS <- c(GS = "GSW", SA = "SAS", NY = "NYK", UTAH = "UTA",
-                      NO = "NOP", WSH = "WAS")
-NON_TEAM_ABBRS <- c("EAST", "WEST", "USA", "WORLD", "STARS", "STRIPES")
-
-fix_abbr <- function(x) {
-  x <- as.character(x)
-  ifelse(x %in% names(ESPN_ABBR_FIXUPS), ESPN_ABBR_FIXUPS[x], x)
-}
-
 # ------------------------------------------------------------------------------
 # Play-by-play ingestion (cached per season)
 # ------------------------------------------------------------------------------
 # The current season is refreshed when its cache is behind, and the seasons are
 # bound after their column types are made to agree (pbp_cache_utils.R, #143).
 source("pbp_cache_utils.R")
+source("stint_clock_utils.R")
 
 load_pbp <- function(seasons) {
   frames <- lapply(seasons, function(sn)
@@ -81,159 +91,8 @@ load_player_teams <- function(seasons, pbp = NULL) {
     distinct(game_id, player_id, .keep_all = TRUE)
 }
 
-# ------------------------------------------------------------------------------
-# Possession estimation
-# ------------------------------------------------------------------------------
-# Standard estimator over a span of play, summed across both teams and halved:
-#   poss = FGA + 0.44*FTA + TOV - OREB
-# Free throws are weighted 0.44 because only some FT trips end a possession.
-IS_FT <- function(tt) grepl("Free Throw", tt, fixed = FALSE)
-
-span_possessions <- function(type_text, shooting_play) {
-  ft <- IS_FT(type_text)
-  fga <- sum(shooting_play & !ft, na.rm = TRUE)
-  fta <- sum(ft, na.rm = TRUE)
-  tov <- sum(grepl("Turnover", type_text), na.rm = TRUE)
-  oreb <- sum(type_text == "Offensive Rebound", na.rm = TRUE)
-  max(0, (fga + 0.44 * fta + tov - oreb) / 2)
-}
-
-# ------------------------------------------------------------------------------
-# Per-game stint extraction
-# ------------------------------------------------------------------------------
-extract_game_stints <- function(g, roster) {
-  g <- g[order(g$game_play_number), ]
-  n <- nrow(g)
-  if (n < 10) return(NULL)
-
-  home_ab <- fix_abbr(g$home_team_abbrev[1])
-  away_ab <- fix_abbr(g$away_team_abbrev[1])
-  if (home_ab %in% NON_TEAM_ABBRS || away_ab %in% NON_TEAM_ABBRS) return(NULL)
-  if (is.null(roster) || nrow(roster) == 0) return(NULL)
-
-  # player_id -> TRUE if on the home side, straight from the box score
-  side_of <- setNames(roster$is_home, roster$player_id)
-
-  is_sub <- g$type_text == "Substitution"
-  a1 <- as.character(g$athlete_id_1)
-  a2 <- as.character(g$athlete_id_2)
-
-  # Running score is post-event, so the score entering row i is the score at i-1.
-  pre_home <- c(0, g$home_score[-n])
-  pre_away <- c(0, g$away_score[-n])
-
-  name_map <- c(
-    setNames(as.character(g$athlete_name_1), a1),
-    setNames(as.character(g$athlete_name_2), a2)
-  )
-  name_map <- name_map[!is.na(names(name_map))]
-
-  stints <- list()
-
-  for (p in unique(g$period_number)) {
-    idx <- which(g$period_number == p)
-    if (length(idx) < 3) next
-
-    # --- Infer who was on the floor when the period began ---------------------
-    # A player who records an event, or is substituted OUT, before having been
-    # substituted IN during this period must have started the period on court.
-    entered <- character(0)
-    start_home <- character(0)
-    start_away <- character(0)
-
-    for (i in idx) {
-      if (is_sub[i]) {
-        out_p <- a2[i]
-        if (!is.na(out_p) && !(out_p %in% entered) && !is.na(side_of[out_p])) {
-          if (side_of[[out_p]]) start_home <- union(start_home, out_p)
-          else start_away <- union(start_away, out_p)
-        }
-        if (!is.na(a1[i])) entered <- union(entered, a1[i])
-      } else {
-        act <- a1[i]
-        if (!is.na(act) && !(act %in% entered) && !is.na(side_of[act])) {
-          if (side_of[[act]]) start_home <- union(start_home, act)
-          else start_away <- union(start_away, act)
-        }
-      }
-    }
-
-    # Lineups we cannot pin to exactly five are dropped rather than guessed.
-    if (length(start_home) != 5 || length(start_away) != 5) next
-
-    home5 <- start_home
-    away5 <- start_away
-
-    emit <- function(from, to) {
-      if (to < from) return(NULL)
-      rows <- from:to
-      poss <- span_possessions(g$type_text[rows], g$shooting_play[rows])
-      if (poss <= 0) return(NULL)
-      net <- (g$home_score[to] - pre_home[from]) - (g$away_score[to] - pre_away[from])
-      list(poss = poss, net = net, home5 = home5, away5 = away5, period = p)
-    }
-
-    i <- idx[1]
-    last <- idx[length(idx)]
-    stint_start <- i
-    while (i <= last) {
-      if (is_sub[i]) {
-        st <- emit(stint_start, i - 1)
-        if (!is.null(st)) stints[[length(stints) + 1]] <- st
-        # Apply every substitution in this dead-ball run before reopening
-        j <- i
-        while (j <= last && is_sub[j]) {
-          p_in <- a1[j]; p_out <- a2[j]
-          # Guard against a feed glitch substituting in a player already on the
-          # floor, which would place the same column twice in one stint's design row.
-          if (!is.na(p_in) && !is.na(p_out) && !is.na(side_of[p_in])) {
-            if (side_of[[p_in]]) {
-              if (p_out %in% home5 && !(p_in %in% home5)) home5 <- c(setdiff(home5, p_out), p_in)
-            } else {
-              if (p_out %in% away5 && !(p_in %in% away5)) away5 <- c(setdiff(away5, p_out), p_in)
-            }
-          }
-          j <- j + 1
-        }
-        stint_start <- j
-        i <- j
-      } else {
-        i <- i + 1
-      }
-    }
-    st <- emit(stint_start, last)
-    if (!is.null(st)) stints[[length(stints) + 1]] <- st
-  }
-
-  if (length(stints) == 0) return(NULL)
-
-  # Only stints with two complete, non-overlapping five-man lineups are usable by
-  # the ridge design: a repeated player would mean one column counted twice.
-  stints <- Filter(function(s) {
-    length(s$home5) == 5 && length(s$away5) == 5 &&
-      !anyDuplicated(c(s$home5, s$away5))
-  }, stints)
-  if (length(stints) == 0) return(NULL)
-
-  do.call(rbind, lapply(seq_along(stints), function(k) {
-    s <- stints[[k]]
-    players <- c(s$home5, s$away5)
-    data.frame(
-      game_id = g$game_id[1],
-      game_date = g$game_date[1],
-      season = g$season[1],
-      period = s$period,
-      local_stint = k,
-      player_id = players,
-      player_name = unname(name_map[players]),
-      team = c(rep(home_ab, 5), rep(away_ab, 5)),
-      is_home = c(rep(TRUE, 5), rep(FALSE, 5)),
-      possessions = s$poss,
-      net_points = s$net,
-      stringsAsFactors = FALSE
-    )
-  }))
-}
+# Possession estimation, the game clock and per-game stint extraction live in
+# stint_clock_utils.R (sourced above) so the minutes test can run them on a fixture.
 
 # ------------------------------------------------------------------------------
 # Driver
@@ -272,7 +131,8 @@ build_stint_dataset <- function() {
     mutate(stint_key = paste(game_id, period, local_stint, sep = "-")) %>%
     mutate(stint_id = as.integer(factor(stint_key))) %>%
     select(stint_id, player_id, player_name, team, is_home, possessions, net_points,
-           game_id, game_date, season, period)
+           game_id, game_date, season, period,
+           stint_key, start_clock, end_clock, minutes, game_periods)
 
   n_stints <- length(unique(parsed$stint_id))
   n_games <- length(unique(parsed$game_id))
