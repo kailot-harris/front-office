@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-02T09:29:47Z",
+  "generated_at": "2026-12-02T22:23:41Z",
   "season": "2026",
   "season_type": "REG",
   "through_date": "2026-11-30",
@@ -1418,7 +1418,7 @@
       "unit_label": "designed carries",
       "minimum_full_season": 100,
       "minimum_constant": "LEADERS_MIN_DESIGNED_CARRIES_RUSHING_RATES",
-      "through_date": "2026-11-27",
+      "through_date": "2026-11-29",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -1428,8 +1428,8 @@
       "source": "nflreadr::load_pfr_advstats(stat_type = \"rush\") + load_pbp()",
       "refresh": "pipeline_and_evening",
       "formula": "sum(PFR rushing_yards_after_contact) / sum(PFR carries); qualifying sample = designed carries (play-by-play) in the games PFR covers",
-      "candidates": 290,
-      "qualified_count": 45,
+      "candidates": 299,
+      "qualified_count": 47,
       "excluded_no_value": 0,
       "notes": "1 PFR rushers could not be linked to a gsis id and cannot be ranked.",
       "leaders": [
@@ -1446,6 +1446,17 @@
         },
         {
           "rank": 2,
+          "player_id": "00-0038542",
+          "player": "Bijan Robinson",
+          "team": "ATL",
+          "position": "RB",
+          "value": 2.5189,
+          "sample": 212,
+          "required": 64.7,
+          "team_games_played": 11
+        },
+        {
+          "rank": 3,
           "player_id": "00-0038134",
           "player": "Kenneth Walker III",
           "team": "KC",
@@ -1456,57 +1467,46 @@
           "team_games_played": 11
         },
         {
-          "rank": 3,
-          "player_id": "00-0038611",
-          "player": "Chris Rodriguez Jr.",
-          "team": "JAX",
-          "position": "RB",
-          "value": 2.4762,
-          "sample": 63,
-          "required": 58.8,
-          "team_games_played": 10
-        },
-        {
           "rank": 4,
-          "player_id": "00-0038542",
-          "player": "Bijan Robinson",
-          "team": "ATL",
-          "position": "RB",
-          "value": 2.4541,
-          "sample": 185,
-          "required": 58.8,
-          "team_games_played": 10
-        },
-        {
-          "rank": 5,
           "player_id": "00-0040719",
           "player": "Bhayshul Tuten",
           "team": "JAX",
           "position": "RB",
           "value": 2.3797,
           "sample": 158,
-          "required": 58.8,
-          "team_games_played": 10
+          "required": 64.7,
+          "team_games_played": 11
+        },
+        {
+          "rank": 5,
+          "player_id": "00-0038611",
+          "player": "Chris Rodriguez Jr.",
+          "team": "JAX",
+          "position": "RB",
+          "value": 2.36,
+          "sample": 75,
+          "required": 64.7,
+          "team_games_played": 11
         },
         {
           "rank": 6,
+          "player_id": "00-0039794",
+          "player": "Braelon Allen",
+          "team": "NYJ",
+          "position": "RB",
+          "value": 2.3312,
+          "sample": 157,
+          "required": 70.6,
+          "team_games_played": 12
+        },
+        {
+          "rank": 7,
           "player_id": "00-0037228",
           "player": "Jaylen Warren",
           "team": "PIT",
           "position": "RB",
           "value": 2.271,
           "sample": 155,
-          "required": 64.7,
-          "team_games_played": 11
-        },
-        {
-          "rank": 7,
-          "player_id": "00-0039794",
-          "player": "Braelon Allen",
-          "team": "NYJ",
-          "position": "RB",
-          "value": 2.2708,
-          "sample": 144,
           "required": 64.7,
           "team_games_played": 11
         },
@@ -1527,10 +1527,10 @@
           "player": "Derrick Henry",
           "team": "BAL",
           "position": "RB",
-          "value": 2.1111,
-          "sample": 198,
-          "required": 64.7,
-          "team_games_played": 11
+          "value": 2.1193,
+          "sample": 218,
+          "required": 70.6,
+          "team_games_played": 12
         },
         {
           "rank": 10,
@@ -2522,7 +2522,7 @@
       "unit_label": "season total",
       "minimum_full_season": null,
       "minimum_constant": null,
-      "through_date": "2026-11-27",
+      "through_date": "2026-11-29",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -2532,8 +2532,8 @@
       "source": "nflreadr::load_pfr_advstats(stat_type = \"def\")",
       "refresh": "pipeline_and_evening",
       "formula": "sum(PFR def_pressures)",
-      "candidates": 832,
-      "qualified_count": 544,
+      "candidates": 844,
+      "qualified_count": 552,
       "excluded_no_value": 0,
       "notes": null,
       "leaders": [
@@ -2554,10 +2554,10 @@
           "player": "Maxx Crosby",
           "team": "LV",
           "position": "DE",
-          "value": 38,
+          "value": 39,
           "sample": null,
           "required": null,
-          "team_games_played": 11
+          "team_games_played": 12
         },
         {
           "rank": 3,
@@ -2568,7 +2568,7 @@
           "value": 31,
           "sample": null,
           "required": null,
-          "team_games_played": 10
+          "team_games_played": 11
         },
         {
           "rank": 3,
@@ -2594,6 +2594,17 @@
         },
         {
           "rank": 5,
+          "player_id": "00-0039911",
+          "player": "Chop Robinson",
+          "team": "MIA",
+          "position": "LB",
+          "value": 27,
+          "sample": null,
+          "required": null,
+          "team_games_played": 11
+        },
+        {
+          "rank": 5,
           "player_id": "00-0039108",
           "player": "Will Anderson",
           "team": "HOU",
@@ -2601,10 +2612,10 @@
           "value": 27,
           "sample": null,
           "required": null,
-          "team_games_played": 10
+          "team_games_played": 11
         },
         {
-          "rank": 7,
+          "rank": 8,
           "player_id": "00-0035248",
           "player": "Zach Allen",
           "team": "DEN",
@@ -2615,23 +2626,12 @@
           "team_games_played": 11
         },
         {
-          "rank": 8,
-          "player_id": "00-0039911",
-          "player": "Chop Robinson",
-          "team": "MIA",
-          "position": "LB",
-          "value": 25,
-          "sample": null,
-          "required": null,
-          "team_games_played": 10
-        },
-        {
           "rank": 9,
-          "player_id": "00-0039137",
-          "player": "Byron Young",
-          "team": "LA",
-          "position": "LB",
-          "value": 23,
+          "player_id": "00-0035272",
+          "player": "Andrew Van Ginkel",
+          "team": "MIN",
+          "position": "OLB",
+          "value": 25,
           "sample": null,
           "required": null,
           "team_games_played": 11
@@ -2642,10 +2642,10 @@
           "player": "Jacob Martin",
           "team": "TEN",
           "position": "DE",
-          "value": 23,
+          "value": 25,
           "sample": null,
           "required": null,
-          "team_games_played": 10
+          "team_games_played": 11
         }
       ]
     },
