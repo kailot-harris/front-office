@@ -120,3 +120,62 @@ test('the landing page links the pilot team and the methodology page', async ({ 
   await expect(page).toHaveURL(/\/rotations\/methodology\/?$/);
   await expect(page.locator('h1')).toContainText('methodology');
 });
+
+// Methodology page (NBA_analytics#306). Full-page axe in both colour schemes,
+// and the main headings render on the built page.
+const METHODOLOGY_SECTIONS = [
+  'What this is',
+  'The stats and their two groups',
+  'What "adjusted" means',
+  'Intervals',
+  'The bar a card must clear',
+  'Minute floors',
+  'Raw vs adjusted, and why the explorer is raw',
+  'Sample tiers in the explorer',
+  'Data and refresh',
+];
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`/rotations/methodology has no serious or critical violations in ${colorScheme} mode`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    await page.goto('/rotations/methodology', { waitUntil: 'load' });
+    await expect(page.locator('main')).toBeVisible();
+    await expect(page.locator('h1')).toContainText('methodology');
+
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    const blocking = results.violations
+      .filter((v) => BLOCKING.has(v.impact ?? ''))
+      .map((v) => ({
+        id: v.id,
+        impact: v.impact,
+        nodes: v.nodes.map((n) => `${n.target.join(' ')} :: ${n.failureSummary?.split('\n')[1] ?? ''}`),
+      }));
+    expect(blocking, JSON.stringify(blocking, null, 2)).toEqual([]);
+  });
+}
+
+test('/rotations/methodology renders its main headings and the "as of" line', async ({ page }) => {
+  await page.goto('/rotations/methodology', { waitUntil: 'load' });
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Rotation analysis: methodology');
+  await expect(page.locator('main h2')).toHaveText(METHODOLOGY_SECTIONS);
+  await expect(page.getByTestId('rotation-methodology-as-of')).toContainText('Rotation data as of:');
+  await expect(page.getByRole('table', { name: /Minimum shared minutes/ })).toBeVisible();
+  await page.getByRole('link', { name: /Rotation analysis/ }).first().click();
+  await expect(page).toHaveURL(/\/rotations\/?$/);
+});
+
+// Launch (NBA_analytics#323): the desktop sidebar's Rotations entry, in the
+// Player group straight after True Clutch Index, navigates to /rotations.
+test('the sidebar Rotations link navigates to /rotations', async ({ page }) => {
+  await page.goto('/clutch', { waitUntil: 'load' });
+  const sidebar = page.locator('aside');
+  const link = sidebar.getByRole('link', { name: /Rotations/ });
+  await expect(link).toBeVisible();
+  await link.click();
+  await expect(page).toHaveURL(/\/rotations\/?$/);
+  await expect(page.locator('h1')).toBeVisible();
+  await expect(sidebar.getByRole('link', { name: /Rotations/ })).toHaveAttribute('aria-current', 'page');
+});

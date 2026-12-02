@@ -46,6 +46,7 @@ export const NAV_GROUPS: readonly NavGroupDef[] = [
       'Player Ratings & Projections',
       'Player DNA & Peer Comps',
       'True Clutch Index',
+      'Rotations',
       'Defense',
     ],
   },

@@ -3,15 +3,19 @@
  * (NBA_analytics#299 stints, #303 cards / map / index; schemas in schemas.ts,
  * invariants in rotationInvariants.ts, contract docs/rotations_contract.md).
  *
- * Skipped unless ROTATION_FILES_DIR is set, so the normal suite never depends on
- * real data. Point it at an export directory, e.g.
+ * Which directory: ROTATION_FILES_DIR when set; otherwise public/data/rotations
+ * (the published files, NBA_analytics#305) when it exists, so CI and the
+ * publish gate's contracts stage (assertion G) validate whatever is published
+ * with zod. With neither, the suite is skipped and never depends on real data.
+ * Point it at an export directory, e.g.
  *
  *   ROTATION_FILES_DIR=/tmp/r2out npx vitest run tests/contracts/rotation-files.test.ts
  *
  * Every `*_stints_*.json`, `*_cards.json` and `*_map.json` file there, and
  * `index.json` when present, must parse with its schema and pass its
- * invariants; the directory must hold at least one stint file. The publish gate
- * (R6, #305) can point this at public/data/rotations.
+ * invariants; the directory must hold at least one stint file. The publish
+ * gate's R-side check of the same files is rotation_file_checks.R (assertion R);
+ * zod here stays the authority.
  */
 import fs from 'fs';
 import path from 'path';
@@ -25,14 +29,17 @@ import {
 import { cardViolations, indexViolations, mapViolations, stintViolations } from './rotationInvariants';
 import type { RotationCardsFile, RotationIndex, RotationMapFile, RotationStintsFile } from '@/lib/types';
 
-const DIR = process.env.ROTATION_FILES_DIR;
+const PUBLISHED_DIR = path.resolve(__dirname, '../../public/data/rotations');
+const FROM_ENV = process.env.ROTATION_FILES_DIR;
+const DIR = FROM_ENV || (fs.existsSync(PUBLISHED_DIR) ? PUBLISHED_DIR : undefined);
+const LABEL = FROM_ENV ? 'ROTATION_FILES_DIR' : 'public/data/rotations';
 const all = DIR && fs.existsSync(DIR) ? fs.readdirSync(DIR).sort() : [];
 const files = all.filter((f) => /^[a-z]{3}_stints_\d{4}-\d{2}\.json$/.test(f));
 const cardFiles = all.filter((f) => /^[a-z]{3}_cards\.json$/.test(f));
 const mapFiles = all.filter((f) => /^[a-z]{3}_map\.json$/.test(f));
 const read = (name: string): unknown => JSON.parse(fs.readFileSync(path.join(DIR!, name), 'utf-8'));
 
-describe.skipIf(!DIR)('rotation files in ROTATION_FILES_DIR', () => {
+describe.skipIf(!DIR)(`rotation files in ${LABEL}`, () => {
   it('the directory holds at least one stint file', () => {
     expect(fs.existsSync(DIR!)).toBe(true);
     expect(files.length).toBeGreaterThan(0);

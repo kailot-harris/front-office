@@ -1,20 +1,11 @@
 /**
  * Rotation analysis (NBA_analytics#294): client-safe constants shared by the
- * /rotations routes, the sidebar and the standings table. No fs here, so the
- * Sidebar (a client component) can import it. File loaders live in
- * lib/rotationsData.ts.
+ * /rotations routes and their client components. No fs here, so client
+ * components can import it. File loaders live in lib/rotationsData.ts. The
+ * sidebar entry and the /teams standings-table link to /rotations are plain
+ * markup in Sidebar.tsx and StandingsClient.tsx (launched in #323).
  */
 import type { RotationStatCategory, RotationStatKey } from '@/lib/types';
-
-/**
- * Launch flag. While false, the "Rotations" sidebar entry and the link from the
- * /teams standings table are not rendered; /rotations, /rotations/<team> and
- * /rotations/methodology still build and work by direct URL. Flip to true when
- * the pilot launches. At that point also add 'Rotations' to NAV_GROUPS in
- * lib/navOrder.ts (byte-identical in all four sport repos) and to the
- * front-office landing accordion, then move the entry into Sidebar's NAV_ITEMS.
- */
-export const ROTATIONS_NAV_ENABLED = false;
 
 /**
  * Pilot team slugs used by generateStaticParams when

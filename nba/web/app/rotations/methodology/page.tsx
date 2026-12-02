@@ -1,26 +1,30 @@
 import React from 'react';
-import Link from 'next/link';
+import { promises as fs } from 'fs';
+import path from 'path';
+import { RotationMethodology } from '@/components/rotations/RotationMethodology';
 
 export const metadata = {
   title: 'Rotation Analysis Methodology | NBA Analytics',
-  description: 'How the team rotation analysis is built. This page is being written.',
+  description:
+    'How the team rotation analysis is built: the stats, the adjusted model, intervals, the bar a card must clear, minute floors and the explorer.',
 };
 
-// Placeholder: NBA_analytics#306 (W5) replaces this with the full methodology.
-export default function RotationsMethodologyPage() {
+/** generated_at of rotations/index.json at build time, or null when it has not been published. */
+async function getRotationsGeneratedAt(): Promise<string | null> {
+  try {
+    const filePath = path.join(process.cwd(), 'public', 'data', 'rotations', 'index.json');
+    const index = JSON.parse(await fs.readFile(filePath, 'utf8')) as { generated_at?: unknown };
+    return typeof index.generated_at === 'string' ? index.generated_at : null;
+  } catch {
+    return null;
+  }
+}
+
+export default async function RotationsMethodologyPage() {
+  const generatedAt = await getRotationsGeneratedAt();
   return (
-    <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-4">
-      <p className="text-sm">
-        <Link href="/rotations" className="font-medium text-indigo-400 hover:underline">
-          Rotation analysis
-        </Link>
-      </p>
-      <h1 className="text-2xl font-bold text-slate-100">Rotation analysis: methodology</h1>
-      <p className="text-sm text-slate-300 leading-relaxed">
-        The methodology for the rotation analysis is being written. It will explain how stints are
-        built, how pairings are checked before they appear as cards, and how the explorer computes
-        its unadjusted splits.
-      </p>
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <RotationMethodology generatedAt={generatedAt} />
     </div>
   );
 }
