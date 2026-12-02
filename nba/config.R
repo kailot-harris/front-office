@@ -313,6 +313,24 @@ ROTATION_FLOOR_MINUTES_DEFAULT <- 300
 # ROTATION_FLOOR_MINUTES_MIN: no per-stat floor may be set below this, whatever
 #   the reliability study finds.
 ROTATION_FLOOR_MINUTES_MIN <- 100
+# ROTATION_FLOOR_MINUTES_<STAT>: per-stat minimum shared minutes, set by the
+#   split-half reliability study (#302) on 2025-26 stints for all 30 teams;
+#   method, tables and rule in docs/rotation_floor_study.md, reproduced with
+#   tools/rotation_floor_study.R. Rule: the lowest band edge from which
+#   full-season (Spearman-Brown) reliability stays >= 0.50; if a stat never
+#   gets there, >= 0.25 but not below ROTATION_FLOOR_MINUTES_DEFAULT; if not
+#   even that, the top band edge (800). "rel" below is that band's reliability.
+ROTATION_FLOOR_MINUTES_NET_RATING  <- 450 # rel 0.34 at 450-600; never 0.50 (doc table)
+ROTATION_FLOOR_MINUTES_OFF_RATING  <- 450 # rel 0.36 at 450-600; never 0.50 (doc table)
+ROTATION_FLOOR_MINUTES_DEF_RATING  <- 450 # rel 0.25 at 450-600; never 0.50 (doc table)
+ROTATION_FLOOR_MINUTES_AST_RATE    <- 450 # rel 0.57 at 450-600, 0.61 at 800+ (doc table)
+ROTATION_FLOOR_MINUTES_TS_PCT      <- 800 # rel 0.247 at 800+, its best band; never 0.25 (doc table)
+ROTATION_FLOOR_MINUTES_SHOT_MIX    <- 100 # rel 0.55 at 100-200, 0.77 at 800+ (doc table)
+ROTATION_FLOOR_MINUTES_TOV_RATE    <- 300 # rel 0.33 at 300-450; never 0.50 in every band above (doc table)
+ROTATION_FLOOR_MINUTES_OREB_RATE   <- 450 # rel 0.53 at 450-600, 0.58 at 800+ (doc table)
+ROTATION_FLOOR_MINUTES_DREB_RATE   <- 450 # rel 0.29 at 450-600; never 0.50 (doc table)
+ROTATION_FLOOR_MINUTES_USAGE       <- 200 # rel 0.60 at 200-300, 0.83 at 800+ (doc table)
+ROTATION_FLOOR_MINUTES_OPP_EFG_PCT <- 450 # rel 0.27 at 450-600; never 0.50 (doc table)
 # ROTATION_FDR_Q: false discovery rate across all pair x stat tests for one
 #   team, controlled with ROTATION_FDR_METHOD. A card needs an adjusted p <= this
 #   AND an interval excluding zero.

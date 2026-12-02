@@ -1,7 +1,16 @@
 import React from 'react';
+import { existsSync } from 'fs';
+import path from 'path';
 import { notFound } from 'next/navigation';
 import { RotationTeamShell } from '@/components/rotations/RotationTeamShell';
-import { getRotationPilotSlugs, readRotationCards, readRotationMap } from '@/lib/rotationsData';
+import {
+  getRotationPilotSlugs,
+  readRotationCards,
+  readRotationIndex,
+  readRotationMap,
+  rotationsDataDir,
+} from '@/lib/rotationsData';
+import { ROTATION_EXPLORER_SEASONS_FALLBACK } from '@/lib/rotationSplits';
 import { NBA_TEAMS_METADATA } from '@/lib/teams';
 
 // Static export: only the pilot teams are prerendered.
@@ -26,9 +35,24 @@ export default async function RotationTeamPage({ params }: { params: { team: str
   // Only this team's files are read.
   const cards = await readRotationCards(params.team.toLowerCase());
   const map = await readRotationMap(params.team.toLowerCase());
+  const index = await readRotationIndex();
+  // The explorer fetches stints files at runtime; it is told at build time
+  // which of them were published with this build so a missing season shows
+  // the not-published message without a request.
+  const seasons = index?.seasons ?? [...ROTATION_EXPLORER_SEASONS_FALLBACK];
+  const slug = params.team.toLowerCase();
+  const publishedSeasons = seasons.filter((s) =>
+    existsSync(path.join(rotationsDataDir(), `${slug}_stints_${s}.json`)),
+  );
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <RotationTeamShell team={team} cards={cards} map={map} />
+      <RotationTeamShell
+        team={team}
+        cards={cards}
+        map={map}
+        seasons={seasons}
+        publishedSeasons={publishedSeasons}
+      />
     </div>
   );
 }
