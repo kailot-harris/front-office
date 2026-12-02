@@ -81,6 +81,32 @@ for (const colorScheme of ['light', 'dark'] as const) {
   });
 }
 
+// Explorer slot (NBA_analytics#304). The built site has no stints files, so the
+// explorer fetches data/rotations/nyk_stints_<season>.json under the basePath,
+// gets a 404 and shows the not-published state. That state is checked here,
+// scoped to the slot, in both colour schemes; the filled explorer is covered by
+// tests/components/RotationExplorer.test.tsx with the real parity fixture.
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`/rotations/nyk explorer slot (no stints file) has no serious or critical violations in ${colorScheme} mode`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    await page.goto('/rotations/nyk?season=2025-26&on=1,2#explorer', { waitUntil: 'load' });
+    const slot = page.locator('section#explorer');
+    await expect(slot.getByRole('heading', { name: 'Explorer' })).toBeVisible();
+    await expect(slot.getByTestId('rotation-explorer-missing')).toHaveText(ROTATION_DATA_MISSING_MESSAGE);
+    await expect(slot.getByTestId('rotation-explorer-season')).toHaveValue('2025-26');
+
+    const results = await new AxeBuilder({ page })
+      .include('[data-testid="slot-explorer"]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    const blocking = results.violations
+      .filter((v) => BLOCKING.has(v.impact ?? ''))
+      .map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.map((n) => n.target.join(' ')) }));
+    expect(blocking, JSON.stringify(blocking, null, 2)).toEqual([]);
+  });
+}
+
 test('the landing page links the pilot team and the methodology page', async ({ page }) => {
   await page.goto('/rotations', { waitUntil: 'load' });
   await expect(page.getByTestId('rotation-team-tile')).toHaveCount(30);
