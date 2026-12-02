@@ -142,6 +142,45 @@ export function listTopLevelDataFiles(): string[] {
     .sort();
 }
 
+/**
+ * Subdirectory datasets the manifest writer also stamps (NBA_analytics#305).
+ * Mirrors DM_SUBDIR_SPEC in tools/write_data_manifest.R: each listed
+ * subdirectory is scanned for files matching `pattern`, keyed
+ * "<subdir>/<file>". These entries are not lag-checked (the R writer sets
+ * lag_checked = FALSE, so max_lag_days is null): a failed rotation stage keeps
+ * the last good files and the publish gate must not block on that.
+ */
+export const MANIFEST_SUBDIR_SPEC: Readonly<Record<string, RegExp>> = {
+  rotations: /^([a-z]{3}_(stints_[0-9]{4}-[0-9]{2}|cards|map)|index)\.json$/,
+};
+
+/** True when a manifest key is a non-lag-checked subdirectory dataset. */
+export function isSubdirManifestKey(key: string): boolean {
+  const slash = key.indexOf('/');
+  if (slash < 0) return false;
+  const pattern = MANIFEST_SUBDIR_SPEC[key.slice(0, slash)];
+  return pattern !== undefined && pattern.test(key.slice(slash + 1));
+}
+
+/**
+ * Every file the manifest writer covers: top-level public/data/*.json (minus
+ * the manifest) plus "<subdir>/<file>" for MANIFEST_SUBDIR_SPEC matches.
+ */
+export function listManifestDataFiles(dataDir: string = DATA_DIR): string[] {
+  const top = fs
+    .readdirSync(dataDir)
+    .filter((f) => f.endsWith('.json') && f !== DATA_MANIFEST_FILE);
+  const sub: string[] = [];
+  for (const [dir, pattern] of Object.entries(MANIFEST_SUBDIR_SPEC)) {
+    const full = path.join(dataDir, dir);
+    if (!fs.existsSync(full) || !fs.statSync(full).isDirectory()) continue;
+    for (const f of fs.readdirSync(full)) {
+      if (pattern.test(f)) sub.push(`${dir}/${f}`);
+    }
+  }
+  return [...top, ...sub].sort();
+}
+
 export function readDataManifest(): unknown {
   return JSON.parse(fs.readFileSync(path.join(DATA_DIR, DATA_MANIFEST_FILE), 'utf-8'));
 }
