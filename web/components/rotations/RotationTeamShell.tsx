@@ -9,6 +9,7 @@ import type { RotationCardsFile, RotationMapFile } from '@/lib/types';
 import { NBA_TEAMS_METADATA } from '@/lib/teams';
 import { TeamLogo } from '@/components/TeamLogo';
 import { ROTATION_DATA_MISSING_MESSAGE } from '@/lib/rotationsConfig';
+import { RotationCards } from '@/components/rotations/RotationCards';
 import { RotationMap } from '@/components/rotations/RotationMap';
 
 export interface RotationTeamShellProps {
@@ -59,7 +60,13 @@ export function RotationTeamShell({ team, cards, map = null }: RotationTeamShell
           <h2 id={`${s.id}-heading`} className="text-lg font-semibold text-slate-100">
             {s.title}
           </h2>
-          {s.id === 'rotation-map' ? <RotationMap map={map} /> : <p className="text-sm text-slate-400">Coming soon.</p>}
+          {s.id === 'rotation-map' ? (
+            <RotationMap map={map} />
+          ) : s.id === 'insight-cards' ? (
+            <RotationCards team={team} cards={cards} />
+          ) : (
+            <p className="text-sm text-slate-400">Coming soon.</p>
+          )}
         </section>
       ))}
     </div>

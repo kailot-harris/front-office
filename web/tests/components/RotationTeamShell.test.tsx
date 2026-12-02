@@ -3,7 +3,7 @@
  * Fixtures are fed to the component directly; app code never reads them.
  */
 import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { RotationTeamShell } from '@/components/rotations/RotationTeamShell';
 import { ROTATION_DATA_MISSING_MESSAGE } from '@/lib/rotationsConfig';
 import type { RotationCardsFile, RotationMapFile } from '@/lib/types';
@@ -34,8 +34,9 @@ describe('RotationTeamShell', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Los Angeles Lakers');
     expect(screen.queryByTestId('rotation-as-of')).toBeNull();
     expect(screen.queryByText(/Rotation data as of/)).toBeNull();
-    // Once under the header, once in the rotation map slot.
-    expect(screen.getAllByText(ROTATION_DATA_MISSING_MESSAGE)).toHaveLength(2);
+    // Once under the header, once in the rotation map slot, once in the insight cards slot.
+    expect(screen.getAllByText(ROTATION_DATA_MISSING_MESSAGE)).toHaveLength(3);
+    expect(within(screen.getByTestId('slot-insight-cards')).getByText(ROTATION_DATA_MISSING_MESSAGE)).toBeInTheDocument();
     expect(container.querySelectorAll('section h2')).toHaveLength(3);
   });
 
