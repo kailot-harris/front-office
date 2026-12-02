@@ -1704,3 +1704,264 @@ export const LeaderMethodologySchema = z
       .strict(),
   })
   .strict();
+
+// ----------------------------------------------------------------------------
+// Rotation analysis (NBA_analytics#295, epic #294) -> lib/types.ts Rotation*
+// ----------------------------------------------------------------------------
+// Four file kinds under public/data/rotations/. The full contract, field units
+// and invariants are in docs/rotations_contract.md; the invariants a schema
+// cannot express (caps, floors, game length, sums) are enforced in
+// tests/contracts/rotations.contract.test.ts. Constants mirror the ROTATION_*
+// block in config.R.
+
+/** The 11 stats a card can be about, in display order. */
+export const ROTATION_STAT_KEYS = [
+  'net_rating',
+  'off_rating',
+  'def_rating',
+  'ast_rate',
+  'ts_pct',
+  'shot_mix',
+  'tov_rate',
+  'oreb_rate',
+  'dreb_rate',
+  'usage',
+  'opp_efg_pct',
+] as const;
+export const rotationStatEnum = z.enum(ROTATION_STAT_KEYS);
+
+/** ESPN athlete id, as a digit string (same as PlayerProjection.player_id). */
+const rotationPlayerId = z.string().regex(/^\d+$/, 'expected a digit-string player id');
+/** ESPN game id, as a digit string. */
+const rotationGameId = z.string().regex(/^\d+$/, 'expected a digit-string game id');
+/** "<game_id>-<period>-<n>": stable across runs, unlike a factor index. */
+const rotationStintId = z.string().regex(/^\d+-\d+-\d+$/, 'expected "<game_id>-<period>-<n>"');
+const rotationDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'expected YYYY-MM-DD');
+const rotationCount = z.number().int().min(0);
+/** 4 regulation periods plus any 5-minute overtimes. */
+const rotationPeriods = z.number().int().min(4).max(10);
+
+/** One row of a stint file's roster table. */
+export const RotationPlayerSchema = z
+  .object({
+    player_id: rotationPlayerId,
+    player_name: z.string().min(2),
+    position: granularPosition.nullable(),
+  })
+  .strict();
+
+/** One game in a stint file. Points are final, from this team's side. */
+export const RotationGameSchema = z
+  .object({
+    game_id: rotationGameId,
+    game_date: rotationDate,
+    opponent: teamEnum,
+    is_home: z.boolean(),
+    periods: rotationPeriods,
+    team_points: rotationCount,
+    opponent_points: rotationCount,
+  })
+  .strict();
+
+/** One player's own event counts during one stint. */
+export const RotationStintPlayerCountsSchema = z
+  .object({
+    player_id: rotationPlayerId,
+    fga_rim: rotationCount,
+    fgm_rim: rotationCount,
+    fga_mid: rotationCount,
+    fgm_mid: rotationCount,
+    fga_three: rotationCount,
+    fgm_three: rotationCount,
+    fta: rotationCount,
+    ftm: rotationCount,
+    ast: rotationCount,
+    tov: rotationCount,
+    oreb: rotationCount,
+    dreb: rotationCount,
+  })
+  .strict();
+
+/** The opponent's shooting while this stint's five were on the floor. */
+export const RotationOpponentShootingSchema = z
+  .object({
+    fga: rotationCount,
+    fgm: rotationCount,
+    fg3a: rotationCount,
+    fg3m: rotationCount,
+    fta: rotationCount,
+    ftm: rotationCount,
+  })
+  .strict();
+
+export const RotationStintSchema = z
+  .object({
+    stint_id: rotationStintId,
+    game_id: rotationGameId,
+    game_date: rotationDate,
+    period: z.number().int().min(1).max(10),
+    // Elapsed game seconds since the opening tip (2880 = end of regulation).
+    start_clock: num.min(0),
+    end_clock: num.min(0),
+    minutes: num.positive().max(12),
+    possessions: num.min(0),
+    team_points: rotationCount,
+    opponent_points: rotationCount,
+    // team_points - opponent_points from THIS team's side. The cache's
+    // net_points is the home margin; the exporter flips it for away games.
+    team_margin: num,
+    opponent: teamEnum,
+    lineup: z.array(rotationPlayerId).length(5),
+    player_counts: z.array(RotationStintPlayerCountsSchema).length(5),
+    oreb_chances: rotationCount,
+    dreb_chances: rotationCount,
+    opponent_shooting: RotationOpponentShootingSchema,
+  })
+  .strict();
+
+/** rotations/<team>_stints_<season>.json */
+export const RotationStintsFileSchema = z
+  .object({
+    team: teamEnum,
+    season: seasonLabel,
+    generated_at: z.string().datetime(),
+    players: z.array(RotationPlayerSchema).min(5),
+    games: z.array(RotationGameSchema),
+    stints: z.array(RotationStintSchema),
+  })
+  .strict();
+
+/** Explorer link parameters: the split a card opens, which reproduces `raw`. */
+export const RotationExplorerLinkSchema = z
+  .object({
+    season: seasonLabel,
+    on: z.array(rotationPlayerId).min(1).max(5),
+    off: z.array(rotationPlayerId).max(5),
+  })
+  .strict();
+
+const rotationPairFields = {
+  player_a_id: rotationPlayerId,
+  player_a_name: z.string().min(2),
+  player_b_id: rotationPlayerId,
+  player_b_name: z.string().min(2),
+};
+
+/** A finding that passed both bars. Used for cards[] and also_passed[]. */
+export const RotationCardSchema = z
+  .object({
+    rank: z.number().int().min(1),
+    ...rotationPairFields,
+    stat: rotationStatEnum,
+    adjusted: num,
+    raw: num,
+    interval_low: num,
+    interval_high: num,
+    minutes: num.min(0),
+    possessions: num.min(0),
+    passed_fdr: z.boolean(),
+    explorer: RotationExplorerLinkSchema,
+  })
+  .strict();
+
+export const RotationNearQualifyingSchema = z
+  .object({
+    ...rotationPairFields,
+    stat: rotationStatEnum,
+    minutes: num.min(0),
+    minutes_needed: num.positive(),
+  })
+  .strict();
+
+/** Minimum shared minutes per stat; all 11 keys required. */
+export const RotationFloorsSchema = z
+  .object({
+    net_rating: num.min(0),
+    off_rating: num.min(0),
+    def_rating: num.min(0),
+    ast_rate: num.min(0),
+    ts_pct: num.min(0),
+    shot_mix: num.min(0),
+    tov_rate: num.min(0),
+    oreb_rate: num.min(0),
+    dreb_rate: num.min(0),
+    usage: num.min(0),
+    opp_efg_pct: num.min(0),
+  })
+  .strict();
+
+/** rotations/<team>_cards.json */
+export const RotationCardsFileSchema = z
+  .object({
+    team: teamEnum,
+    season: seasonLabel,
+    generated_at: z.string().datetime(),
+    fdr_q: prob,
+    bootstrap_n: z.number().int().positive(),
+    floors: RotationFloorsSchema,
+    cards: z.array(RotationCardSchema),
+    also_passed: z.array(RotationCardSchema),
+    near_qualifying: z.array(RotationNearQualifyingSchema),
+    unavailable_reason: z.string().min(5).nullable(),
+  })
+  .strict();
+
+export const RotationMapPlayerSchema = z
+  .object({
+    player_id: rotationPlayerId,
+    player_name: z.string().min(2),
+    // Season on-court share for game minutes 1..48 (index 0 = minute 1).
+    share: z.array(prob).length(48),
+    // Share of all of the team's overtime minutes on court; null with no overtime.
+    ot_share: prob.nullable(),
+  })
+  .strict();
+
+export const RotationMapGamePlayerSchema = z
+  .object({
+    player_id: rotationPlayerId,
+    // Fraction of each game minute on court, one entry per game minute.
+    on_court: z.array(prob),
+  })
+  .strict();
+
+export const RotationMapGameSchema = z
+  .object({
+    game_id: rotationGameId,
+    game_date: rotationDate,
+    opponent: teamEnum,
+    is_home: z.boolean(),
+    periods: rotationPeriods,
+    // This team's score margin at the end of each game minute.
+    margin: z.array(num),
+    players: z.array(RotationMapGamePlayerSchema).min(5),
+  })
+  .strict();
+
+/** rotations/<team>_map.json */
+export const RotationMapFileSchema = z
+  .object({
+    team: teamEnum,
+    season: seasonLabel,
+    generated_at: z.string().datetime(),
+    players: z.array(RotationMapPlayerSchema),
+    games: z.array(RotationMapGameSchema),
+  })
+  .strict();
+
+export const RotationIndexTeamSchema = z
+  .object({
+    team: teamEnum,
+    pilot_active: z.boolean(),
+  })
+  .strict();
+
+/** rotations/index.json */
+export const RotationIndexSchema = z
+  .object({
+    generated_at: z.string().datetime(),
+    current_season: seasonLabel,
+    seasons: z.array(seasonLabel).min(1),
+    teams: z.array(RotationIndexTeamSchema).length(30),
+  })
+  .strict();

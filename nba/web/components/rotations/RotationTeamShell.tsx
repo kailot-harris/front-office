@@ -1,0 +1,74 @@
+/**
+ * /rotations/<team> page shell (NBA_analytics#298). Header plus three labelled
+ * slots, in order: rotation map (W2, #300), insight cards (W4, #301) and the
+ * explorer (W3, #304). The slots stay empty until those issues land.
+ */
+import React from 'react';
+import Link from 'next/link';
+import type { RotationCardsFile, RotationMapFile } from '@/lib/types';
+import { NBA_TEAMS_METADATA } from '@/lib/teams';
+import { TeamLogo } from '@/components/TeamLogo';
+import { ROTATION_DATA_MISSING_MESSAGE } from '@/lib/rotationsConfig';
+import { RotationCards } from '@/components/rotations/RotationCards';
+import { RotationMap } from '@/components/rotations/RotationMap';
+
+export interface RotationTeamShellProps {
+  /** Upper-case team code, e.g. "NYK". */
+  team: string;
+  /** This team's cards file, or null when it has not been published. */
+  cards: RotationCardsFile | null;
+  /** This team's map file, or null/omitted when it has not been published. */
+  map?: RotationMapFile | null;
+}
+
+const slot = 'rounded-xl border border-slate-800 bg-surface-raised/60 p-4 space-y-2';
+
+const SLOTS = [
+  { id: 'rotation-map', title: 'Rotation map' },
+  { id: 'insight-cards', title: 'Insight cards' },
+  { id: 'explorer', title: 'Explorer' },
+] as const;
+
+export function RotationTeamShell({ team, cards, map = null }: RotationTeamShellProps) {
+  const meta = NBA_TEAMS_METADATA[team.toUpperCase()];
+  const teamName = meta?.fullName ?? team.toUpperCase();
+  const asOf = cards?.generated_at ? cards.generated_at.slice(0, 10) : null;
+
+  return (
+    <div className="space-y-6">
+      <p className="text-sm">
+        <Link href="/rotations" className="font-medium text-indigo-400 hover:underline">
+          All teams
+        </Link>
+      </p>
+      <header className="flex items-center gap-3">
+        <TeamLogo team={team} size="lg" />
+        <div>
+          <h1 className="text-2xl font-bold text-slate-100">{teamName}: rotations</h1>
+          {asOf && (
+            <p className="text-sm text-slate-400" data-testid="rotation-as-of">
+              Rotation data as of <time dateTime={cards!.generated_at}>{asOf}</time>
+            </p>
+          )}
+        </div>
+      </header>
+
+      {!cards && <p className="text-sm text-slate-300">{ROTATION_DATA_MISSING_MESSAGE}</p>}
+
+      {SLOTS.map((s) => (
+        <section key={s.id} aria-labelledby={`${s.id}-heading`} className={slot} data-testid={`slot-${s.id}`}>
+          <h2 id={`${s.id}-heading`} className="text-lg font-semibold text-slate-100">
+            {s.title}
+          </h2>
+          {s.id === 'rotation-map' ? (
+            <RotationMap map={map} />
+          ) : s.id === 'insight-cards' ? (
+            <RotationCards team={team} cards={cards} />
+          ) : (
+            <p className="text-sm text-slate-400">Coming soon.</p>
+          )}
+        </section>
+      ))}
+    </div>
+  );
+}

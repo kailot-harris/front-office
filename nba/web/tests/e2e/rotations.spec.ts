@@ -1,0 +1,96 @@
+/**
+ * Rotation analysis routes (NBA_analytics#298): /rotations and a pilot team page
+ * render under the site's basePath and have no serious or critical axe
+ * violations in light and dark mode (same gate as axe.spec.ts).
+ * The built site has no map file yet (NBA_analytics#300), so the team page's
+ * rotation map slot shows the empty state; it gets its own scoped axe check.
+ * The filled map is covered by tests/components/RotationMap.test.tsx.
+ */
+import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+import { ROTATION_DATA_MISSING_MESSAGE } from '../../lib/rotationsConfig';
+
+const ROUTES = ['/rotations', '/rotations/nyk'] as const;
+const BLOCKING = new Set(['serious', 'critical']);
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test.describe(`rotations axe (${colorScheme})`, () => {
+    test.use({ colorScheme });
+
+    for (const route of ROUTES) {
+      test(`${route} has no serious or critical violations in ${colorScheme} mode`, async ({ page }) => {
+        test.setTimeout(120_000);
+        await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+        await page.goto(route, { waitUntil: 'load' });
+        await expect(page.locator('main')).toBeVisible();
+        await expect(page.locator('h1')).toBeVisible();
+
+        const results = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        const blocking = results.violations
+          .filter((v) => BLOCKING.has(v.impact ?? ''))
+          .map((v) => ({
+            id: v.id,
+            impact: v.impact,
+            nodes: v.nodes.map((n) => `${n.target.join(' ')} :: ${n.failureSummary?.split('\n')[1] ?? ''}`),
+          }));
+        expect(blocking, JSON.stringify(blocking, null, 2)).toEqual([]);
+      });
+    }
+
+    test(`/rotations/nyk map slot shows the empty state with no violations in ${colorScheme} mode`, async ({ page }) => {
+      test.setTimeout(120_000);
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+      await page.goto('/rotations/nyk', { waitUntil: 'load' });
+      const slot = page.getByRole('region', { name: 'Rotation map' });
+      await expect(slot).toBeVisible();
+      await expect(slot.getByTestId('rotation-map-missing')).toHaveText('Rotation data has not been published yet.');
+      await expect(slot.getByRole('table')).toHaveCount(0);
+
+      const results = await new AxeBuilder({ page })
+        .include('[data-testid="slot-rotation-map"]')
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      const blocking = results.violations.filter((v) => BLOCKING.has(v.impact ?? '')).map((v) => v.id);
+      expect(blocking).toEqual([]);
+    });
+  });
+}
+
+// Insight cards slot (NBA_analytics#301). Until the pipeline publishes
+// <team>_cards.json the built site shows the slot's not-published state, so
+// that is what is checked here, scoped to the slot, in both colour schemes.
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`/rotations/nyk insight cards slot (no cards file) has no serious or critical violations in ${colorScheme} mode`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    await page.goto('/rotations/nyk', { waitUntil: 'load' });
+    const slot = page.getByTestId('slot-insight-cards');
+    await expect(slot.getByRole('heading', { name: 'Insight cards' })).toBeVisible();
+    await expect(slot.getByTestId('rotation-cards-missing')).toHaveText(ROTATION_DATA_MISSING_MESSAGE);
+
+    const results = await new AxeBuilder({ page })
+      .include('[data-testid="slot-insight-cards"]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    const blocking = results.violations
+      .filter((v) => BLOCKING.has(v.impact ?? ''))
+      .map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.map((n) => n.target.join(' ')) }));
+    expect(blocking, JSON.stringify(blocking, null, 2)).toEqual([]);
+  });
+}
+
+test('the landing page links the pilot team and the methodology page', async ({ page }) => {
+  await page.goto('/rotations', { waitUntil: 'load' });
+  await expect(page.getByTestId('rotation-team-tile')).toHaveCount(30);
+  await page.getByRole('link', { name: /New York Knicks/ }).click();
+  await expect(page).toHaveURL(/\/rotations\/nyk\/?$/);
+  await expect(page.locator('h1')).toContainText('New York Knicks');
+  await expect(page.getByRole('region', { name: 'Rotation map' })).toBeVisible();
+
+  await page.goto('/rotations', { waitUntil: 'load' });
+  await page.getByRole('link', { name: 'How the rotation analysis works' }).click();
+  await expect(page).toHaveURL(/\/rotations\/methodology\/?$/);
+  await expect(page.locator('h1')).toContainText('methodology');
+});

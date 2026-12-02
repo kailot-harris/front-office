@@ -276,3 +276,199 @@ export interface ActualTeamRecord {
   pointsFor: number;
   pointsAgainst: number;
 }
+
+// ----------------------------------------------------------------------------
+// Rotation analysis (NBA_analytics#295). Files under public/data/rotations/;
+// zod schemas in tests/contracts/schemas.ts, contract in docs/rotations_contract.md.
+// ----------------------------------------------------------------------------
+
+/** The 11 stats a rotation card can be about. */
+export type RotationStatKey =
+  | 'net_rating'
+  | 'off_rating'
+  | 'def_rating'
+  | 'ast_rate'
+  | 'ts_pct'
+  | 'shot_mix'
+  | 'tov_rate'
+  | 'oreb_rate'
+  | 'dreb_rate'
+  | 'usage'
+  | 'opp_efg_pct';
+
+export interface RotationPlayer {
+  player_id: string;
+  player_name: string;
+  position: string | null;
+}
+
+/** One game in a stint file; points are final, from this team's side. */
+export interface RotationGame {
+  game_id: string;
+  game_date: string;
+  opponent: string;
+  is_home: boolean;
+  /** 4 plus the number of overtimes. Game length in minutes = 48 + 5 * (periods - 4). */
+  periods: number;
+  team_points: number;
+  opponent_points: number;
+}
+
+/** One player's own event counts during one stint. Zones: rim, mid (other twos), three. */
+export interface RotationStintPlayerCounts {
+  player_id: string;
+  fga_rim: number;
+  fgm_rim: number;
+  fga_mid: number;
+  fgm_mid: number;
+  fga_three: number;
+  fgm_three: number;
+  fta: number;
+  ftm: number;
+  ast: number;
+  tov: number;
+  oreb: number;
+  dreb: number;
+}
+
+export interface RotationOpponentShooting {
+  fga: number;
+  fgm: number;
+  fg3a: number;
+  fg3m: number;
+  fta: number;
+  ftm: number;
+}
+
+export interface RotationStint {
+  stint_id: string;
+  game_id: string;
+  game_date: string;
+  period: number;
+  /** Elapsed game seconds since the opening tip. */
+  start_clock: number;
+  end_clock: number;
+  minutes: number;
+  possessions: number;
+  team_points: number;
+  opponent_points: number;
+  /** team_points - opponent_points from this team's side (home margin flipped for away games). */
+  team_margin: number;
+  opponent: string;
+  /** The team's five player ids, in the same order as player_counts. */
+  lineup: string[];
+  player_counts: RotationStintPlayerCounts[];
+  oreb_chances: number;
+  dreb_chances: number;
+  opponent_shooting: RotationOpponentShooting;
+}
+
+/** rotations/<team>_stints_<season>.json */
+export interface RotationStintsFile {
+  team: string;
+  season: string;
+  generated_at: string;
+  players: RotationPlayer[];
+  games: RotationGame[];
+  stints: RotationStint[];
+}
+
+/** The explorer split a card opens; it reproduces the card's `raw` value. */
+export interface RotationExplorerLink {
+  season: string;
+  on: string[];
+  off: string[];
+}
+
+/** A pair x stat finding that passed both bars (cards[] and also_passed[]). */
+export interface RotationCard {
+  rank: number;
+  player_a_id: string;
+  player_a_name: string;
+  player_b_id: string;
+  player_b_name: string;
+  stat: RotationStatKey;
+  adjusted: number;
+  raw: number;
+  interval_low: number;
+  interval_high: number;
+  minutes: number;
+  possessions: number;
+  passed_fdr: boolean;
+  explorer: RotationExplorerLink;
+}
+
+export interface RotationNearQualifying {
+  player_a_id: string;
+  player_a_name: string;
+  player_b_id: string;
+  player_b_name: string;
+  stat: RotationStatKey;
+  minutes: number;
+  minutes_needed: number;
+}
+
+export type RotationFloors = Record<RotationStatKey, number>;
+
+/** rotations/<team>_cards.json */
+export interface RotationCardsFile {
+  team: string;
+  season: string;
+  generated_at: string;
+  fdr_q: number;
+  bootstrap_n: number;
+  floors: RotationFloors;
+  cards: RotationCard[];
+  also_passed: RotationCard[];
+  near_qualifying: RotationNearQualifying[];
+  /** Why there are no cards; null whenever cards is non-empty. */
+  unavailable_reason: string | null;
+}
+
+export interface RotationMapPlayer {
+  player_id: string;
+  player_name: string;
+  /** Season on-court share for game minutes 1..48 (index 0 = minute 1). */
+  share: number[];
+  /** Share of the team's overtime minutes on court; null when the team played no overtime. */
+  ot_share: number | null;
+}
+
+export interface RotationMapGamePlayer {
+  player_id: string;
+  /** Fraction of each game minute on court, one entry per game minute. */
+  on_court: number[];
+}
+
+export interface RotationMapGame {
+  game_id: string;
+  game_date: string;
+  opponent: string;
+  is_home: boolean;
+  periods: number;
+  /** This team's score margin at the end of each game minute. */
+  margin: number[];
+  players: RotationMapGamePlayer[];
+}
+
+/** rotations/<team>_map.json */
+export interface RotationMapFile {
+  team: string;
+  season: string;
+  generated_at: string;
+  players: RotationMapPlayer[];
+  games: RotationMapGame[];
+}
+
+export interface RotationIndexTeam {
+  team: string;
+  pilot_active: boolean;
+}
+
+/** rotations/index.json */
+export interface RotationIndex {
+  generated_at: string;
+  current_season: string;
+  seasons: string[];
+  teams: RotationIndexTeam[];
+}

@@ -1,0 +1,62 @@
+/**
+ * Build-time rotation loaders (NBA_analytics#298): missing files are null, only
+ * the requested team's file is read, and pilot slugs come from index.json.
+ * Uses a temp directory; the fixtures are copied there for the test only.
+ */
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { getRotationPilotSlugs, readRotationCards, readRotationIndex, readRotationMap } from '@/lib/rotationsData';
+
+const FIXTURES = path.join(process.cwd(), 'tests', 'fixtures', 'rotations');
+let dir: string;
+let empty: string;
+
+beforeAll(() => {
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rotations-'));
+  empty = fs.mkdtempSync(path.join(os.tmpdir(), 'rotations-empty-'));
+  fs.copyFileSync(path.join(FIXTURES, 'index.json'), path.join(dir, 'index.json'));
+  fs.copyFileSync(path.join(FIXTURES, 'nyk_cards.json'), path.join(dir, 'nyk_cards.json'));
+  fs.copyFileSync(path.join(FIXTURES, 'nyk_map.json'), path.join(dir, 'nyk_map.json'));
+});
+
+afterAll(() => {
+  fs.rmSync(dir, { recursive: true, force: true });
+  fs.rmSync(empty, { recursive: true, force: true });
+});
+
+describe('rotation loaders', () => {
+  it('return null when files are missing and fall back to the pilot constant', async () => {
+    expect(await readRotationIndex(empty)).toBeNull();
+    expect(await readRotationCards('nyk', empty)).toBeNull();
+    expect(await getRotationPilotSlugs(empty)).toEqual(['nyk', 'lal']);
+  });
+
+  it('read pilot slugs from index.json when present', async () => {
+    expect((await getRotationPilotSlugs(dir)).sort()).toEqual(['lal', 'nyk']);
+  });
+
+  it('read only the requested team cards file', async () => {
+    expect((await readRotationCards('nyk', dir))?.team).toBe('NYK');
+    expect(await readRotationCards('lal', dir)).toBeNull();
+    expect(await readRotationCards('../index', dir)).toBeNull();
+  });
+
+  it('read only the requested team map file and return null when it is missing', async () => {
+    expect(await readRotationMap('nyk', empty)).toBeNull();
+    const map = await readRotationMap('nyk', dir);
+    expect(map?.team).toBe('NYK');
+    expect(map?.players).toHaveLength(7);
+    expect(await readRotationMap('lal', dir)).toBeNull();
+    expect(await readRotationMap('../index', dir)).toBeNull();
+  });
+
+  it('no published rotation file carries the test-only fixture players', () => {
+    const published = path.join(process.cwd(), 'public', 'data', 'rotations');
+    const files = fs.existsSync(published) ? fs.readdirSync(published) : [];
+    for (const f of files) {
+      expect(fs.readFileSync(path.join(published, f), 'utf8')).not.toMatch(/Test Guard/);
+    }
+  });
+});

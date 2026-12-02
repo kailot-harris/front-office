@@ -1,0 +1,230 @@
+/**
+ * Insight cards slot of /rotations/<team> (NBA_analytics#301, W4). Reads the
+ * team's cards file (loaded at build time by lib/rotationsData.ts): up to 9
+ * cards in rank order, an "Also passed" list, and, when there are fewer than 9
+ * cards, the bar a finding has to clear plus the pairs that are close to the
+ * minutes floor. A missing file shows ROTATION_DATA_MISSING_MESSAGE.
+ *
+ * Every card and list line links to the explorer (W3) on the card's exact
+ * split via rotationExplorerHref; next/link adds the basePath.
+ */
+import React from 'react';
+import Link from 'next/link';
+import type {
+  RotationCard,
+  RotationCardsFile,
+  RotationNearQualifying,
+  RotationStatKey,
+} from '@/lib/types';
+import {
+  ROTATION_DATA_MISSING_MESSAGE,
+  ROTATION_MAX_CARDS,
+  ROTATION_STAT_META,
+  rotationExplorerHref,
+} from '@/lib/rotationsConfig';
+
+export interface RotationCardsProps {
+  /** Upper-case team code, e.g. "NYK". */
+  team: string;
+  /** This team's cards file, or null when it has not been published. */
+  cards: RotationCardsFile | null;
+}
+
+const linkClass = 'font-medium text-indigo-400 hover:underline';
+
+const round1 = (value: number): number => Math.round(value * 10) / 10;
+
+/** One decimal with an explicit sign: +4.1, -0.9, 0.0. */
+export function formatSigned(value: number): string {
+  const rounded = round1(value);
+  if (rounded === 0) return '0.0';
+  return `${rounded > 0 ? '+' : '-'}${Math.abs(rounded).toFixed(1)}`;
+}
+
+const formatCount = (value: number): string => Math.round(value).toLocaleString('en-US');
+
+const formatPercent = (q: number): string => `${Math.round(q * 1000) / 10}%`;
+
+const pairLabel = (p: { player_a_name: string; player_b_name: string }): string =>
+  `${p.player_a_name} and ${p.player_b_name}`;
+
+/**
+ * One plain-language clause per stat, written by hand so each reads naturally.
+ * `x` is the absolute adjusted value to one decimal; `up` is true when the
+ * adjusted value is positive. Every clause compares the pair together with the
+ * minutes when they are not on the floor together (the contract's split).
+ */
+type StatClause = (team: string, x: string, up: boolean) => string;
+
+const PP = 'percentage points';
+const PER100 = 'points per 100 possessions';
+
+export const ROTATION_STAT_CLAUSES: Record<RotationStatKey, StatClause> = {
+  net_rating: (t, x, up) => `${t}'s scoring margin is ${x} ${PER100} ${up ? 'better' : 'worse'}`,
+  off_rating: (t, x, up) => `${t} scores ${x} ${up ? 'more' : 'fewer'} ${PER100}`,
+  def_rating: (t, x, up) => `${t} allows ${x} ${up ? 'more' : 'fewer'} ${PER100}`,
+  ast_rate: (t, x, up) => `${t} assists on ${x} ${PP} ${up ? 'more' : 'fewer'} of its made field goals`,
+  ts_pct: (t, x, up) => `${t}'s true shooting % is ${x} ${PP} ${up ? 'higher' : 'lower'}`,
+  shot_mix: (t, x, up) => `${t} takes ${x} ${PP} ${up ? 'more' : 'fewer'} of its shots at the rim or from three`,
+  tov_rate: (t, x, up) => `${t} turns the ball over on ${x} ${PP} ${up ? 'more' : 'fewer'} of its plays`,
+  oreb_rate: (t, x, up) => `${t} grabs ${x} ${PP} ${up ? 'more' : 'fewer'} of its own misses`,
+  dreb_rate: (t, x, up) => `${t} grabs ${x} ${PP} ${up ? 'more' : 'fewer'} of its opponents' misses`,
+  usage: (t, x, up) => `the two players' combined share of ${t}'s plays is ${x} ${PP} ${up ? 'higher' : 'lower'}`,
+  opp_efg_pct: (t, x, up) =>
+    `${t}'s opponents' effective field goal % is ${x} ${PP} ${up ? 'higher' : 'lower'}`,
+};
+
+/**
+ * The card's plain-language sentence, from the per-stat clause above:
+ * "With A and B on the floor together, <clause> than when they aren't (adjusted)."
+ * A value that rounds to zero reads "about the same".
+ */
+export function rotationCardSentence(team: string, card: RotationCard): string {
+  const lead = `With ${pairLabel(card)} on the floor together,`;
+  const rounded = round1(card.adjusted);
+  if (rounded === 0) {
+    return `${lead} ${team}'s ${ROTATION_STAT_META[card.stat].name} is about the same as when they aren't (adjusted).`;
+  }
+  const clause = ROTATION_STAT_CLAUSES[card.stat](team, Math.abs(rounded).toFixed(1), rounded > 0);
+  return `${lead} ${clause} than when they aren't (adjusted).`;
+}
+
+/** "adjusted +x (raw +y) <unit>" */
+export function adjustedRawText(card: RotationCard): string {
+  return `adjusted ${formatSigned(card.adjusted)} (raw ${formatSigned(card.raw)}) ${ROTATION_STAT_META[card.stat].unit}`;
+}
+
+function floorText(floors: RotationCardsFile['floors']): string {
+  const values = Object.values(floors);
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  return min === max
+    ? `${formatCount(min)} shared minutes`
+    : `${formatCount(min)} to ${formatCount(max)} shared minutes (depending on the stat)`;
+}
+
+function InsightCard({ team, card, fdrQ }: { team: string; card: RotationCard; fdrQ: number }) {
+  const meta = ROTATION_STAT_META[card.stat];
+  return (
+    <li
+      className="rounded-lg border border-slate-800 bg-surface-raised/60 p-3 space-y-2"
+      data-testid="rotation-card"
+      data-rank={card.rank}
+      data-stat={card.stat}
+    >
+      <p className="text-sm text-slate-100" data-testid="rotation-card-sentence">
+        {rotationCardSentence(team, card)}
+      </p>
+      <p className="text-base font-semibold text-slate-100" data-testid="rotation-card-figures">
+        {adjustedRawText(card)}
+      </p>
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-slate-300">
+        <div>
+          <dt className="text-slate-400">Shared minutes</dt>
+          <dd data-testid="rotation-card-minutes">{formatCount(card.minutes)}</dd>
+        </div>
+        <div>
+          <dt className="text-slate-400">Possessions</dt>
+          <dd data-testid="rotation-card-possessions">{formatCount(card.possessions)}</dd>
+        </div>
+        <div className="col-span-2">
+          <dt className="text-slate-400">Bootstrap interval (adjusted)</dt>
+          <dd data-testid="rotation-card-interval">
+            {formatSigned(card.interval_low)} to {formatSigned(card.interval_high)}
+          </dd>
+        </div>
+      </dl>
+      {card.passed_fdr && (
+        <p className="text-xs text-slate-300" data-testid="rotation-card-check">
+          Passed the multiple-test check (Benjamini-Yekutieli, {formatPercent(fdrQ)}).
+        </p>
+      )}
+      <p className="text-sm">
+        <Link href={rotationExplorerHref(team, card.explorer)} className={linkClass}>
+          Open this split in the explorer
+          <span className="sr-only">{`: ${pairLabel(card)}, ${meta.name}`}</span>
+        </Link>
+      </p>
+    </li>
+  );
+}
+
+function NearQualifyingList({ items }: { items: RotationNearQualifying[] }) {
+  if (items.length === 0) {
+    return <p className="text-sm text-slate-400">No pair is close to the minutes floor yet.</p>;
+  }
+  return (
+    <ul className="list-disc pl-5 space-y-1 text-sm text-slate-300" data-testid="rotation-near-qualifying">
+      {items.map((n) => (
+        <li key={`${n.player_a_id}-${n.player_b_id}-${n.stat}`}>
+          {`${pairLabel(n)}, ${ROTATION_STAT_META[n.stat].name}: ${formatCount(n.minutes)} shared minutes, within ${formatCount(Math.ceil(n.minutes_needed))} minutes of qualifying`}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function RotationCards({ team, cards }: RotationCardsProps) {
+  if (!cards) {
+    return (
+      <p className="text-sm text-slate-400" data-testid="rotation-cards-missing">
+        {ROTATION_DATA_MISSING_MESSAGE}
+      </p>
+    );
+  }
+
+  const code = team.toUpperCase();
+  const partial = cards.cards.length < ROTATION_MAX_CARDS;
+
+  return (
+    <div className="space-y-4" data-testid="rotation-cards">
+      <p className="text-sm text-slate-300">
+        {`Pairings whose effect held up after adjusting for the other players on the floor, ${cards.season} season. Adjusted figures come from a ridge model; raw figures are the plain on/off difference. `}
+        <Link href="/rotations/methodology" className={linkClass}>
+          How these findings are checked
+        </Link>
+      </p>
+
+      {cards.cards.length > 0 && (
+        <ol aria-label="Insight cards" className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+          {cards.cards.map((card) => (
+            <InsightCard key={`${card.rank}-${card.stat}`} team={code} card={card} fdrQ={cards.fdr_q} />
+          ))}
+        </ol>
+      )}
+
+      {cards.also_passed.length > 0 && (
+        <div className="space-y-2">
+          <h3 className="text-base font-semibold text-slate-100">Also passed</h3>
+          <ul className="space-y-1 text-sm" data-testid="rotation-also-passed">
+            {cards.also_passed.map((card) => (
+              <li key={`${card.rank}-${card.stat}`}>
+                <Link href={rotationExplorerHref(code, card.explorer)} className={linkClass}>
+                  {`${pairLabel(card)}: ${ROTATION_STAT_META[card.stat].name}, ${adjustedRawText(card)}, ${formatCount(card.minutes)} minutes`}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {partial && (
+        <div className="space-y-2" data-testid="rotation-cards-bar">
+          <h3 className="text-base font-semibold text-slate-100">
+            {cards.cards.length === 0 ? 'No findings have passed the bar yet' : 'About the bar'}
+          </h3>
+          {cards.unavailable_reason && (
+            <p className="text-sm text-slate-300" data-testid="rotation-unavailable-reason">
+              {cards.unavailable_reason}
+            </p>
+          )}
+          <p className="text-sm text-slate-300" data-testid="rotation-bar-text">
+            {`A finding becomes a card only with at least ${floorText(cards.floors)} for the pair, a bootstrap interval that excludes zero, and a pass on the multiple-test check (Benjamini-Yekutieli) at ${formatPercent(cards.fdr_q)} across all of ${code}'s pair and stat tests. Up to ${ROTATION_MAX_CARDS} cards are shown.`}
+          </p>
+          <h4 className="text-sm font-semibold text-slate-100">Close to qualifying</h4>
+          <NearQualifyingList items={cards.near_qualifying} />
+        </div>
+      )}
+    </div>
+  );
+}
