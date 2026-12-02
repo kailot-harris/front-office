@@ -2,13 +2,23 @@
  * data_manifest.json contract (front-office#102 / #191).
  *
  * The sidecar written by tools/write_data_manifest.R must stamp every
- * top-level public/data/*.json payload and list nothing that is not on disk.
+ * top-level public/data/*.json payload, plus the subdirectory files it covers
+ * (rotations/*.json, NBA_analytics#305), and list nothing that is not on disk.
+ * Subdirectory entries are not lag-checked, so their max_lag_days is null;
+ * top-level entries must carry a numeric max_lag_days (#326).
  * The publish gate (tools/publish_web.R assertion H) enforces schedule lag;
  * this suite enforces shape and completeness on the committed tree.
  */
+import fs from 'fs';
+import os from 'os';
+import path from 'path';
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
-import { listTopLevelDataFiles, readDataManifest } from '../helpers/datasets';
+import {
+  isSubdirManifestKey,
+  listManifestDataFiles,
+  readDataManifest,
+} from '../helpers/datasets';
 
 const UTC_ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -34,7 +44,9 @@ export const DataManifestEntrySchema = z
     coverage_note: z.string().min(1).nullable(),
     source_season: z.string().regex(/^\d{4}-\d{2}$/),
     builder: z.string().regex(/^[A-Za-z0-9_]+\.R$/),
-    max_lag_days: z.number().int().nonnegative(),
+    // null only for non-lag-checked subdirectory keys; enforced per key in
+    // DataManifestSchema because the entry alone does not know its key.
+    max_lag_days: z.number().int().nonnegative().nullable(),
     static: z.boolean(),
     static_reason: z.string().min(1).nullable(),
     lifecycle: z.enum(['live', 'season_final', 'archived']).optional(),
@@ -84,7 +96,39 @@ export const DataManifestSchema = z
     schedule_through_date: isoDate.nullable(),
     datasets: z.record(DataManifestEntrySchema),
   })
-  .strict();
+  .strict()
+  .superRefine((m, ctx) => {
+    // Mirrors write_data_manifest.R: DM_SUBDIR_SPEC entries are written with
+    // lag_checked = FALSE (max_lag_days null); every top-level entry is
+    // lag-checked by publish gate assertion H and needs a number.
+    for (const [key, e] of Object.entries(m.datasets)) {
+      const subdir = isSubdirManifestKey(key);
+      if (!subdir && e.max_lag_days === null) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['datasets', key, 'max_lag_days'],
+          message: 'top-level dataset needs a numeric max_lag_days (null is only for non-lag-checked subdirectory files)',
+        });
+      }
+      if (subdir && e.max_lag_days !== null) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ['datasets', key, 'max_lag_days'],
+          message: 'subdirectory dataset is not lag-checked; max_lag_days must be null',
+        });
+      }
+    }
+  });
+
+/** Files on disk missing from the manifest, and manifest keys not on disk. */
+function manifestCoverageGaps(datasetKeys: string[], onDisk: string[]) {
+  const keys = new Set(datasetKeys);
+  const disk = new Set(onDisk);
+  return {
+    missing: onDisk.filter((f) => !keys.has(f)),
+    phantom: datasetKeys.filter((f) => !disk.has(f)),
+  };
+}
 
 describe('data_manifest.json', () => {
   const raw = readDataManifest();
@@ -97,9 +141,9 @@ describe('data_manifest.json', () => {
     expect(r.success, msg).toBe(true);
   });
 
-  it('every top-level public/data/*.json is listed with a valid UTC ISO-8601 generated_at', () => {
+  it('every top-level public/data/*.json and rotations/*.json is listed with a valid UTC ISO-8601 generated_at', () => {
     const m = DataManifestSchema.parse(raw);
-    const missing = listTopLevelDataFiles().filter(
+    const missing = listManifestDataFiles().filter(
       (f) => !m.datasets[f] || !UTC_ISO.test(m.datasets[f].generated_at),
     );
     expect(missing, `Unlisted or unstamped: ${missing.join(', ')}`).toEqual([]);
@@ -107,8 +151,7 @@ describe('data_manifest.json', () => {
 
   it('lists no phantom datasets', () => {
     const m = DataManifestSchema.parse(raw);
-    const onDisk = new Set(listTopLevelDataFiles());
-    const phantom = Object.keys(m.datasets).filter((f) => !onDisk.has(f));
+    const { phantom } = manifestCoverageGaps(Object.keys(m.datasets), listManifestDataFiles());
     expect(phantom, `Phantom entries: ${phantom.join(', ')}`).toEqual([]);
   });
 });
@@ -162,6 +205,91 @@ describe('DataManifestEntrySchema lifecycle contract', () => {
       const partial = { ...fullFrozen };
       delete partial[field];
       expect(DataManifestEntrySchema.safeParse(partial).success).toBe(false);
+    }
+  });
+});
+
+describe('data manifest subdirectory (rotation) entries', () => {
+  const topLevelEntry = {
+    generated_at: '2026-12-02T15:46:10Z',
+    through_date: '2026-12-01',
+    through_date_source: 'payload:through_date',
+    stamp_source: 'payload:generated_at',
+    content_sha256: 'c'.repeat(64),
+    coverage_note: null,
+    source_season: '2026-27',
+    builder: 'build_player_leaders.R',
+    max_lag_days: 2,
+    static: false,
+    static_reason: null,
+    lifecycle: 'live' as const,
+  };
+  const rotationEntry = {
+    generated_at: '2026-12-02T15:46:10Z',
+    through_date: null,
+    through_date_source: 'not_game_dated',
+    stamp_source: 'payload:generated_at',
+    content_sha256: 'd'.repeat(64),
+    coverage_note: 'Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.',
+    source_season: '2026-27',
+    builder: 'build_rotation_dataset.R',
+    max_lag_days: null,
+    static: false,
+    static_reason: null,
+    lifecycle: 'live' as const,
+  };
+  const manifest = (datasets: Record<string, unknown>) => ({
+    schema_version: 1,
+    sport: 'nba',
+    generated_at: '2026-12-02T15:46:11Z',
+    schedule_through_date: '2026-12-01',
+    datasets,
+  });
+
+  it('accepts a rotation entry with null max_lag_days', () => {
+    const r = DataManifestSchema.safeParse(
+      manifest({ 'player_leaders.json': topLevelEntry, 'rotations/index.json': rotationEntry }),
+    );
+    expect(r.success).toBe(true);
+  });
+
+  it('rejects a top-level entry with null max_lag_days', () => {
+    const r = DataManifestSchema.safeParse(
+      manifest({ 'player_leaders.json': { ...topLevelEntry, max_lag_days: null } }),
+    );
+    expect(r.success).toBe(false);
+  });
+
+  it('rejects a null max_lag_days under a key that does not match the rotation pattern', () => {
+    const r = DataManifestSchema.safeParse(
+      manifest({ 'rotations/notes.json': rotationEntry, 'shots/1.json': rotationEntry }),
+    );
+    expect(r.success).toBe(false);
+  });
+
+  it('rejects a numeric max_lag_days on a rotation entry', () => {
+    const r = DataManifestSchema.safeParse(
+      manifest({ 'rotations/nyk_cards.json': { ...rotationEntry, max_lag_days: 2 } }),
+    );
+    expect(r.success).toBe(false);
+  });
+
+  it('flags a rotation file on disk that the manifest does not list', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nba-manifest-'));
+    try {
+      fs.mkdirSync(path.join(dir, 'rotations'));
+      fs.writeFileSync(path.join(dir, 'player_leaders.json'), '{}');
+      fs.writeFileSync(path.join(dir, 'data_manifest.json'), '{}');
+      fs.writeFileSync(path.join(dir, 'rotations', 'index.json'), '{}');
+      fs.writeFileSync(path.join(dir, 'rotations', 'nyk_cards.json'), '{}');
+      fs.writeFileSync(path.join(dir, 'rotations', 'README.json'), '{}');
+      const onDisk = listManifestDataFiles(dir);
+      expect(onDisk).toEqual(['player_leaders.json', 'rotations/index.json', 'rotations/nyk_cards.json']);
+      const gaps = manifestCoverageGaps(['player_leaders.json', 'rotations/index.json'], onDisk);
+      expect(gaps.missing).toEqual(['rotations/nyk_cards.json']);
+      expect(gaps.phantom).toEqual([]);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
     }
   });
 });
