@@ -18,6 +18,19 @@ import { ROTATION_DATA_MISSING_MESSAGE } from '@/lib/rotationsConfig';
 export interface RotationMapProps {
   /** This team's map file, or null when it has not been published. */
   map: RotationMapFile | null;
+  /**
+   * Selected view (ESPN game id or SEASON_VIEW). When given, the picker is
+   * controlled by the caller (the page keeps it in ?game=); otherwise the map
+   * keeps its own state.
+   */
+  view?: string;
+  onViewChange?: (view: string) => void;
+  /** Game minute (1-based) marked across the player rows, from the game flow chart. */
+  markerMinute?: number | null;
+  /** Hover or tap on a game-view minute column (null on leave). Omitted = no link. */
+  onMinuteHover?: (minute: number | null) => void;
+  /** ESPN player id whose row is highlighted (box-score hover). */
+  highlightPlayerId?: string | null;
 }
 
 export const SEASON_VIEW = 'season';
@@ -57,9 +70,21 @@ interface Row {
 const cellBase = 'h-6 min-w-[0.85rem] border border-slate-800 p-0';
 const headBase = 'px-0 pb-1 text-center align-bottom text-[10px] font-normal text-slate-400';
 
-export function RotationMap({ map }: RotationMapProps) {
+export function RotationMap({
+  map,
+  view: controlledView,
+  onViewChange,
+  markerMinute = null,
+  onMinuteHover,
+  highlightPlayerId = null,
+}: RotationMapProps) {
   const selectId = useId();
-  const [view, setView] = useState<string>(SEASON_VIEW);
+  const [ownView, setOwnView] = useState<string>(SEASON_VIEW);
+  const view = controlledView ?? ownView;
+  const setView = (v: string) => {
+    if (controlledView === undefined) setOwnView(v);
+    onViewChange?.(v);
+  };
 
   const names = useMemo(
     () => new Map((map?.players ?? []).map((p) => [p.player_id, p.player_name])),
@@ -92,6 +117,8 @@ export function RotationMap({ map }: RotationMapProps) {
   const minuteNumbers = Array.from({ length: minutes }, (_, i) => i + 1);
   const valueWord = game ? 'on court for' : 'on court in';
   const valueTail = game ? 'of the minute' : 'of games';
+  const marked = game ? markerMinute : null;
+  const hover = game && onMinuteHover ? onMinuteHover : null;
 
   const caption = game
     ? `${map.team} rotation, ${gameOptionLabel(game)}: share of each minute on court, with the score margin (${map.team} minus opponent) at the end of each minute.`
@@ -141,7 +168,12 @@ export function RotationMap({ map }: RotationMapProps) {
         role="region"
         aria-label={`${map.team} rotation map grid`}
       >
-        <table className="border-collapse text-xs" data-testid="rotation-map-table" data-view={game ? 'game' : 'season'}>
+        <table
+          className="border-collapse text-xs"
+          data-testid="rotation-map-table"
+          data-view={game ? 'game' : 'season'}
+          onMouseLeave={hover ? () => hover(null) : undefined}
+        >
           <caption className="sr-only">{caption}</caption>
           <thead>
             <tr>
@@ -152,7 +184,12 @@ export function RotationMap({ map }: RotationMapProps) {
                 const visible = LABELLED_MINUTES.has(m) || (m > REGULATION_MINUTES && (m - REGULATION_MINUTES - 1) % 5 === 0);
                 const text = m > REGULATION_MINUTES ? `OT${Math.floor((m - REGULATION_MINUTES - 1) / 5) + 1}` : `${m}`;
                 return (
-                  <th key={m} scope="col" className={headBase}>
+                  <th key={m} scope="col" className={headBase} data-marker={marked === m ? 'true' : undefined}>
+                    {marked === m && (
+                      <span aria-hidden="true" className="block leading-none text-amber-300" data-testid="rotation-map-marker-head">
+                        ▼
+                      </span>
+                    )}
                     {visible ? (
                       <>
                         <span aria-hidden="true">{text}</span>
@@ -176,14 +213,36 @@ export function RotationMap({ map }: RotationMapProps) {
             {rows.map((r) => {
               const otShare = map.players.find((p) => p.player_id === r.id)?.ot_share ?? null;
               return (
-                <tr key={r.id} data-testid="rotation-map-row">
+                <tr
+                  key={r.id}
+                  data-testid="rotation-map-row"
+                  data-player-id={r.id}
+                  data-highlighted={highlightPlayerId === r.id ? 'true' : undefined}
+                  className={highlightPlayerId === r.id ? 'outline outline-2 outline-amber-300' : undefined}
+                >
                   <th scope="row" className="sticky left-0 whitespace-nowrap bg-surface-raised pr-2 text-left font-medium text-slate-200">
+                    {highlightPlayerId === r.id && (
+                      <span aria-hidden="true" className="mr-1 text-amber-300">
+                        ▶
+                      </span>
+                    )}
                     {r.name}
+                    {highlightPlayerId === r.id && <span className="sr-only"> (highlighted from the box score)</span>}
                   </th>
                   {minuteNumbers.map((m) => {
                     const v = r.values[m - 1] ?? 0;
+                    const isMarked = marked === m;
                     return (
-                      <td key={m} className={cellBase} style={fill(v)} title={`${r.name}, ${minuteLabel(m)}: ${pct(v)}`}>
+                      <td
+                        key={m}
+                        className={isMarked ? `${cellBase} border-x-2 border-x-amber-300` : cellBase}
+                        style={isMarked ? { ...fill(v), boxShadow: 'inset 0 0 0 1px rgb(255 255 255 / 0.7)' } : fill(v)}
+                        title={`${r.name}, ${minuteLabel(m)}: ${pct(v)}`}
+                        data-minute={m}
+                        data-marker={isMarked ? 'true' : undefined}
+                        onMouseEnter={hover ? () => hover(m) : undefined}
+                        onClick={hover ? () => hover(m) : undefined}
+                      >
                         <span className="sr-only">{`${r.name}, ${minuteLabel(m)}, ${valueWord} ${pct(v)} ${valueTail}`}</span>
                       </td>
                     );

@@ -366,15 +366,8 @@ if (nrow(active_unmatched) > 0) {
 #     prediction_accuracy_logger.R:142-172, not a new model.
 # ------------------------------------------------------------------------------
 
-# Home-court advantage in points.
-# SOURCE OF TRUTH: prediction_accuracy_logger.R:169 (`hca <- 2.40`), where it is
-# a bare literal inside a function this stage must not modify (that logger is
-# out of scope). The value is therefore DELIBERATELY DUPLICATED here as a named
-# constant - so that the duplication is visible and attributed rather than
-# pasted as an unexplained magic number - instead of being hoisted into a
-# competing config.R constant. If the logger's literal ever changes, change this
-# line with it.
-HCA_POINTS <- 2.40
+# Home-court advantage in points (`HCA_POINTS` in config.R; matches
+# prediction_accuracy_logger.R:169 `hca <- 2.40`).
 
 # RATINGS SOURCE - the primary 4-model ensemble blend, and nothing else.
 # season_simulator.R writes cache/ensemble_team_ratings.rds as a pipeline stage,

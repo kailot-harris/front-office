@@ -1,7 +1,8 @@
 /**
  * /rotations/<team> page shell (NBA_analytics#298). Header plus four labelled
  * slots, in order: rotation map (W2, #300), insight cards (W4, #301), ranked
- * pairings (#294 step 3) and the explorer (W3, #304). The explorer section has id="explorer" so the cards'
+ * pairings (#294 step 3) and the explorer (W3, #304). The map slot also holds
+ * the game panel (#294 Part 2). The explorer section has id="explorer" so the cards'
  * #explorer links land on it.
  */
 import React, { Suspense } from 'react';
@@ -13,6 +14,7 @@ import { ROTATION_DATA_MISSING_MESSAGE } from '@/lib/rotationsConfig';
 import { RotationCards } from '@/components/rotations/RotationCards';
 import { RotationEstimatesFallback, RotationEstimatesList } from '@/components/rotations/RotationEstimatesList';
 import { RotationMap } from '@/components/rotations/RotationMap';
+import { RotationGameArea } from '@/components/rotations/RotationGameArea';
 import { RotationExplorer, RotationExplorerFallback } from '@/components/rotations/RotationExplorer';
 
 export interface RotationTeamShellProps {
@@ -77,7 +79,9 @@ export function RotationTeamShell({ team, cards, map = null, estimates = null, s
             {s.title}
           </h2>
           {s.id === 'rotation-map' ? (
-            <RotationMap map={map} />
+            <Suspense fallback={<RotationMap map={map} />}>
+              <RotationGameArea map={map} />
+            </Suspense>
           ) : s.id === 'insight-cards' ? (
             <RotationCards team={team} cards={cards} />
           ) : s.id === 'ranked-pairings' ? (

@@ -106,6 +106,16 @@ N_SIMULATIONS       <- 10000
 # Wayne Winston, Hal Stern, and FiveThirtyEight CARMELO/RAPTOR literature).
 # Used across models for margin -> win probability conversion via pnorm(margin / MARGIN_SIGMA).
 MARGIN_SIGMA        <- 11.8
+HCA_POINTS          <- 2.40  # Home-court advantage in points (matches prediction_accuracy_logger.R / matchups / momentum)
+
+# Clutch Defensive WPA (c-dWPA) Hyperparameters (R/clutch_dwpa.R)
+CLUTCH_DEF_MIN_GAMES_FLOOR <- 5L
+CLUTCH_DEF_SEASON_SHARE    <- 0.15
+CLUTCH_DWPA_EB_PRIOR_GAMES <- 8L
+CLUTCH_WP_POSS_PTS         <- 0.55      # +/- 0.55 pts = 1.10-pt possession swing
+CLUTCH_HYBRID_EVENT_WEIGHT <- 0.50
+CLUTCH_BLOCK_STOP_SHARE    <- 0.50
+CLUTCH_CI_Z_95             <- 1.959964
 
 # Cache Filepaths
 CACHE_TEAM_BOX     <- file.path(PROJECT_DIR, "box_scores_cache.rds")

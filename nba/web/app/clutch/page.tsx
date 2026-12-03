@@ -5,14 +5,23 @@ import { ClutchProfile } from '@/lib/clutchTypes';
 import { ClutchClient } from '@/components/ClutchClient';
 import { SeasonWindow, splitSeasonPayload } from '@/lib/seasonWindow';
 
-async function getClutchProfiles(): Promise<{ profiles: ClutchProfile[]; seasonWindow: SeasonWindow | null }> {
+async function getClutchProfiles(): Promise<{
+  profiles: ClutchProfile[];
+  seasonWindow: SeasonWindow | null;
+  minDefGames: number;
+}> {
   try {
     const filePath = path.join(process.cwd(), 'public', 'data', 'clutch_leverage_metrics.json');
-    const fileContents = await fs.readFile(filePath, 'utf8');
-    return splitSeasonPayload<ClutchProfile>(JSON.parse(fileContents));
+    const raw = JSON.parse(await fs.readFile(filePath, 'utf8'));
+    const { profiles, seasonWindow } = splitSeasonPayload<ClutchProfile>(raw);
+    return {
+      profiles,
+      seasonWindow,
+      minDefGames: typeof raw.minDefGames === 'number' ? raw.minDefGames : 5,
+    };
   } catch (error) {
     console.error('Error reading clutch_leverage_metrics.json:', error);
-    return { profiles: [], seasonWindow: null };
+    return { profiles: [], seasonWindow: null, minDefGames: 5 };
   }
 }
 
@@ -22,11 +31,15 @@ export const metadata = {
 };
 
 export default async function ClutchPage() {
-  const { profiles, seasonWindow } = await getClutchProfiles();
+  const { profiles, seasonWindow, minDefGames } = await getClutchProfiles();
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-7xl">
-      <ClutchClient initialProfiles={profiles} seasonWindow={seasonWindow} />
+      <ClutchClient
+        initialProfiles={profiles}
+        seasonWindow={seasonWindow}
+        minDefGames={minDefGames}
+      />
     </div>
   );
 }
