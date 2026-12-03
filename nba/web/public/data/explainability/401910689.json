@@ -1,36 +1,36 @@
 {
   "schema_version": "1.0",
   "game_id": "401910689",
-  "generated_at": "2026-12-02T16:11:06Z",
+  "generated_at": "2026-12-03T16:22:39Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 8.67,
-    "predicted_home_win_prob": 0.7633,
-    "sigma_game": 12.09,
+    "predicted_margin": 8.55,
+    "predicted_home_win_prob": 0.7593,
+    "sigma_game": 12.1433,
     "margin_waterfall": [
       {
         "key": "bottom_up",
         "label": "Bottom-up BPM",
-        "points": 1.94,
-        "detail": "35% BPM blend (ORL +1.24 vs PHX -4.31)"
+        "points": 1.95,
+        "detail": "35% BPM blend (ORL +1.24 vs PHX -4.33)"
       },
       {
         "key": "rapm",
         "label": "Regularized APM",
-        "points": -0.1,
-        "detail": "25% RAPM blend (ORL +0.34 vs PHX +0.75)"
+        "points": -0.24,
+        "detail": "25% RAPM blend (ORL +0.35 vs PHX +1.31)"
       },
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": 1.33,
-        "detail": "20% Shot/Fatigue blend (ORL +0.24 vs PHX -6.42)"
+        "points": 1.34,
+        "detail": "20% Shot/Fatigue blend (ORL +0.24 vs PHX -6.44)"
       },
       {
         "key": "embeddings",
         "label": "Player embeddings",
-        "points": 1.17,
-        "detail": "20% Embeddings blend (ORL +1.22 vs PHX -4.64)"
+        "points": 1.18,
+        "detail": "20% Embeddings blend (ORL +1.22 vs PHX -4.66)"
       },
       {
         "key": "home_court",
@@ -43,6 +43,12 @@
         "label": "Schedule & travel",
         "points": 1.93,
         "detail": "PHX fatigue 1.93 minus ORL fatigue 0.00"
+      },
+      {
+        "key": "rounding",
+        "label": "Component rounding",
+        "points": -0.01,
+        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,

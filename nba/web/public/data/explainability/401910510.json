@@ -1,36 +1,36 @@
 {
   "schema_version": "1.0",
   "game_id": "401910510",
-  "generated_at": "2026-12-02T16:11:06Z",
+  "generated_at": "2026-12-03T16:22:39Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 5.16,
-    "predicted_home_win_prob": 0.6646,
-    "sigma_game": 12.1376,
+    "predicted_margin": 5.41,
+    "predicted_home_win_prob": 0.6727,
+    "sigma_game": 12.0928,
     "margin_waterfall": [
       {
         "key": "bottom_up",
         "label": "Bottom-up BPM",
-        "points": 1.41,
-        "detail": "35% BPM blend (CHI -4.91 vs NOP -8.95)"
+        "points": 1.42,
+        "detail": "35% BPM blend (CHI -4.91 vs NOP -8.98)"
       },
       {
         "key": "rapm",
         "label": "Regularized APM",
-        "points": 0.19,
-        "detail": "25% RAPM blend (CHI -2.77 vs NOP -3.53)"
+        "points": 0.41,
+        "detail": "25% RAPM blend (CHI -2.75 vs NOP -4.38)"
       },
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": -0.02,
-        "detail": "20% Shot/Fatigue blend (CHI -3.61 vs NOP -3.49)"
+        "detail": "20% Shot/Fatigue blend (CHI -3.61 vs NOP -3.52)"
       },
       {
         "key": "embeddings",
         "label": "Player embeddings",
         "points": 0.8,
-        "detail": "20% Embeddings blend (CHI -4.87 vs NOP -8.86)"
+        "detail": "20% Embeddings blend (CHI -4.87 vs NOP -8.89)"
       },
       {
         "key": "home_court",
@@ -47,7 +47,7 @@
       {
         "key": "rounding",
         "label": "Component rounding",
-        "points": -0.01,
+        "points": 0.01,
         "detail": "2-decimal component rounding residual"
       }
     ],

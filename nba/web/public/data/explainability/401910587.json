@@ -1,36 +1,36 @@
 {
   "schema_version": "1.0",
   "game_id": "401910587",
-  "generated_at": "2026-12-02T16:11:06Z",
+  "generated_at": "2026-12-03T16:22:39Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 6.74,
-    "predicted_home_win_prob": 0.7099,
-    "sigma_game": 12.1838,
+    "predicted_margin": 6.62,
+    "predicted_home_win_prob": 0.7057,
+    "sigma_game": 12.237,
     "margin_waterfall": [
       {
         "key": "bottom_up",
         "label": "Bottom-up BPM",
-        "points": 2.35,
-        "detail": "35% BPM blend (PHI +2.41 vs PHX -4.31)"
+        "points": 2.36,
+        "detail": "35% BPM blend (PHI +2.41 vs PHX -4.33)"
       },
       {
         "key": "rapm",
         "label": "Regularized APM",
-        "points": -0.46,
-        "detail": "25% RAPM blend (PHI -1.10 vs PHX +0.75)"
+        "points": -0.6,
+        "detail": "25% RAPM blend (PHI -1.09 vs PHX +1.31)"
       },
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": 1.85,
-        "detail": "20% Shot/Fatigue blend (PHI +2.85 vs PHX -6.42)"
+        "points": 1.86,
+        "detail": "20% Shot/Fatigue blend (PHI +2.86 vs PHX -6.44)"
       },
       {
         "key": "embeddings",
         "label": "Player embeddings",
         "points": 1.42,
-        "detail": "20% Embeddings blend (PHI +2.45 vs PHX -4.64)"
+        "detail": "20% Embeddings blend (PHI +2.45 vs PHX -4.66)"
       },
       {
         "key": "home_court",

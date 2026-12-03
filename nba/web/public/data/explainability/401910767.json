@@ -1,36 +1,36 @@
 {
   "schema_version": "1.0",
   "game_id": "401910767",
-  "generated_at": "2026-12-02T16:11:06Z",
+  "generated_at": "2026-12-03T16:22:39Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": -10.52,
-    "predicted_home_win_prob": 0.1946,
-    "sigma_game": 12.2188,
+    "predicted_margin": -10.76,
+    "predicted_home_win_prob": 0.1884,
+    "sigma_game": 12.1743,
     "margin_waterfall": [
       {
         "key": "bottom_up",
         "label": "Bottom-up BPM",
-        "points": -5.26,
-        "detail": "35% BPM blend (NOP -8.95 vs HOU +6.07)"
+        "points": -5.27,
+        "detail": "35% BPM blend (NOP -8.98 vs HOU +6.07)"
       },
       {
         "key": "rapm",
         "label": "Regularized APM",
-        "points": -1.86,
-        "detail": "25% RAPM blend (NOP -3.53 vs HOU +3.90)"
+        "points": -2.07,
+        "detail": "25% RAPM blend (NOP -4.38 vs HOU +3.91)"
       },
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": -1.08,
-        "detail": "20% Shot/Fatigue blend (NOP -3.49 vs HOU +1.90)"
+        "detail": "20% Shot/Fatigue blend (NOP -3.52 vs HOU +1.90)"
       },
       {
         "key": "embeddings",
         "label": "Player embeddings",
-        "points": -3.01,
-        "detail": "20% Embeddings blend (NOP -8.86 vs HOU +6.19)"
+        "points": -3.02,
+        "detail": "20% Embeddings blend (NOP -8.89 vs HOU +6.19)"
       },
       {
         "key": "home_court",
@@ -43,12 +43,6 @@
         "label": "Schedule & travel",
         "points": -1.72,
         "detail": "HOU fatigue 0.13 minus NOP fatigue 1.85"
-      },
-      {
-        "key": "rounding",
-        "label": "Component rounding",
-        "points": 0.01,
-        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,

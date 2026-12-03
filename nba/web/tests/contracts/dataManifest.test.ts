@@ -15,6 +15,7 @@ import path from 'path';
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import {
+  MANIFEST_SUBDIR_SPEC,
   isSubdirManifestKey,
   listManifestDataFiles,
   readDataManifest,
@@ -205,6 +206,23 @@ describe('DataManifestEntrySchema lifecycle contract', () => {
       const partial = { ...fullFrozen };
       delete partial[field];
       expect(DataManifestEntrySchema.safeParse(partial).success).toBe(false);
+    }
+  });
+});
+
+describe('MANIFEST_SUBDIR_SPEC mirrors DM_SUBDIR_SPEC in tools/write_data_manifest.R', () => {
+  it('uses the same rotations file pattern as the R manifest writer', () => {
+    const r = fs.readFileSync(path.join(process.cwd(), '..', 'tools', 'write_data_manifest.R'), 'utf-8');
+    const m = r.match(/"rotations"\s*=\s*list\(\s*pattern\s*=\s*"([^"]+)"/);
+    expect(m, 'rotations pattern not found in write_data_manifest.R').not.toBeNull();
+    // R writes a literal dot as [.]; the web regex writes it as \.
+    const fromR = m![1].replace(/\[\.\]/g, '\\.');
+    expect(MANIFEST_SUBDIR_SPEC.rotations.source).toBe(fromR);
+  });
+
+  it('accepts every rotation file kind the stage writes', () => {
+    for (const f of ['nyk_stints_2026-27.json', 'nyk_cards.json', 'nyk_estimates.json', 'nyk_map.json', 'index.json']) {
+      expect(isSubdirManifestKey(`rotations/${f}`), f).toBe(true);
     }
   });
 });
