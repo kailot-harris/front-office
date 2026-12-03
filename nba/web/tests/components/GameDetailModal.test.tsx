@@ -8,6 +8,7 @@ import type {
   GameDetailEnvelope,
   GameExplainabilityEnvelope,
   GameExplainabilityPayload,
+  GameFlowPayload,
   PlayerBoxRow,
   XgboostShapPayload,
 } from '@/lib/gameDetailTypes';
@@ -1606,5 +1607,23 @@ describe('GameDetailModal empirical Phase 1 views & box score sorting', () => {
       expect(screen.getByRole('alert')).toHaveTextContent('Attribution file is malformed.');
     });
     expect(screen.queryByRole('tab', { name: /Attribution & SHAP/i })).not.toBeInTheDocument();
+  });
+});
+
+describe('GameDetailModal with a filled game_flow', () => {
+  it('renders the detail (all tabs) without errors when game_flow carries real play-by-play output', async () => {
+    // Real build_game_flow() output for game 401909299 (one overtime).
+    const gameFlow = (await import('../fixtures/game_flow_401909299.json')).default as GameFlowPayload;
+    const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    stubFetchJson(makeDetailEnvelope({ game_flow: gameFlow }));
+    render(<GameDetailModal matchup={makeMatchup()} onClose={vi.fn()} />);
+    await screen.findByText('Player Box Score');
+    const dialog = screen.getByRole('dialog');
+    for (const tab of within(dialog).getAllByRole('tab')) {
+      fireEvent.click(tab);
+      expect(dialog.textContent ?? '').not.toMatch(/NaN|undefined|\[object Object\]/);
+    }
+    expect(errSpy).not.toHaveBeenCalled();
+    errSpy.mockRestore();
   });
 });

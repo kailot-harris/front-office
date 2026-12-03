@@ -13,6 +13,7 @@ import type {
   EfficiencyFactorItem,
   EnteringBaseline,
   GameDetailEnvelope,
+  GameFlowPayload,
   GameExplainabilityEnvelope,
   GameExplainabilityPayload,
   PlayerBoxRow,
@@ -31,7 +32,62 @@ import {
   GameDetailEnvelopeSchema,
   GameExplainabilityEnvelopeSchema,
   GameExplainabilityPayloadSchema,
+  GameFlowPayloadSchema,
 } from './schemas';
+
+// Semantic invariants of a filled game_flow (play-by-play score timeline) against the
+// game's final score. Returns failure messages; empty when the payload is consistent.
+export function gameFlowInvariantFailures(
+  gf: GameFlowPayload,
+  finalHome: number | null,
+  finalAway: number | null,
+): string[] {
+  const out: string[] = [];
+  const ls = gf.linescore;
+  if (ls.periods.length < 4) out.push(`linescore has ${ls.periods.length} periods (< 4)`);
+  if (ls.away_period_pts.length !== ls.periods.length || ls.home_period_pts.length !== ls.periods.length) {
+    out.push('linescore arrays differ in length from periods');
+  }
+  ls.periods.forEach((label, i) => {
+    const want = i < 4 ? String(i + 1) : `OT${i - 3}`;
+    if (label !== want) out.push(`period label ${i} is ${label}, expected ${want}`);
+  });
+  const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
+  if (sum(ls.home_period_pts) !== finalHome) out.push(`home linescore sums to ${sum(ls.home_period_pts)}, final ${finalHome}`);
+  if (sum(ls.away_period_pts) !== finalAway) out.push(`away linescore sums to ${sum(ls.away_period_pts)}, final ${finalAway}`);
+  const tl = gf.timeline;
+  if (tl.length === 0) return [...out, 'empty timeline'];
+  const first = tl[0];
+  if (first.elapsed_sec !== 0 || first.period !== 1 || first.home_score !== 0 || first.away_score !== 0) {
+    out.push('timeline does not start with a 0-0 tip-off point');
+  }
+  const last = tl[tl.length - 1];
+  if (last.home_score !== finalHome || last.away_score !== finalAway) {
+    out.push(`timeline final ${last.home_score}-${last.away_score} vs box score ${finalHome}-${finalAway}`);
+  }
+  let maxHome = 0;
+  let maxAway = 0;
+  tl.forEach((p, i) => {
+    if (p.margin !== p.home_score - p.away_score) out.push(`point ${i}: margin ${p.margin} != home - away`);
+    if (p.model_home_win_prob !== null) out.push(`point ${i}: model_home_win_prob must be null`);
+    if (p.period > ls.periods.length) out.push(`point ${i}: period ${p.period} beyond linescore`);
+    const pStart = p.period <= 4 ? (p.period - 1) * 720 : 2880 + (p.period - 5) * 300;
+    const pLen = p.period <= 4 ? 720 : 300;
+    if (i > 0 && (p.elapsed_sec < pStart || p.elapsed_sec > pStart + pLen)) {
+      out.push(`point ${i}: elapsed_sec ${p.elapsed_sec} outside period ${p.period}`);
+    }
+    if (i > 0) {
+      const prev = tl[i - 1];
+      if (p.elapsed_sec < prev.elapsed_sec) out.push(`point ${i}: elapsed_sec goes backwards`);
+      if (p.home_score < prev.home_score || p.away_score < prev.away_score) out.push(`point ${i}: score decreases`);
+    }
+    maxHome = Math.max(maxHome, p.margin);
+    maxAway = Math.max(maxAway, -p.margin);
+  });
+  if (gf.largest_lead_home !== maxHome) out.push(`largest_lead_home ${gf.largest_lead_home} vs ${maxHome}`);
+  if (gf.largest_lead_away !== maxAway) out.push(`largest_lead_away ${gf.largest_lead_away} vs ${maxAway}`);
+  return out;
+}
 
 // Per-game attribution files for games WITHOUT a detail file (issue #147).
 const EXPLAINABILITY_DIR = path.join(DATA_DIR, 'explainability');
@@ -529,7 +585,12 @@ describe('Game detail dataset contracts (v3 §6 item 6)', () => {
         metadataFailures.push(`${gameId}: season_label=${envelope.season_label} vs ${matchups.season_label}`);
       }
       if (!envelope.generated_at) metadataFailures.push(`${gameId}: empty generated_at`);
-      if (d.game_flow !== null) metadataFailures.push(`${gameId}: game_flow must be null in Phase 1`);
+      if (d.game_flow !== null) {
+        if (!d.has_box_score) metadataFailures.push(`${gameId}: game_flow present without a box score`);
+        for (const f of gameFlowInvariantFailures(d.game_flow, d.home_team.score, d.away_team.score)) {
+          metadataFailures.push(`${gameId}: game_flow ${f}`);
+        }
+      }
       if ('predictedWinProb' in d.away_team || 'predictedWinProb' in d.home_team) {
         metadataFailures.push(`${gameId}: GameTeamSummary must not carry predictedWinProb`);
       }
@@ -1096,5 +1157,27 @@ describe('Game detail dataset contracts (v3 §6 item 6)', () => {
 
     expect(failures, `${failures.length} failure(s):\n${failures.join('\n')}`).toEqual([]);
     expect(diskIds.size).toBe(flaggedIds.size);
+  });
+});
+
+describe('game_flow shape (play-by-play score timeline)', () => {
+  // Real output of build_game_flow() for game 401909299 (ATL 117 at CHI 125, one OT).
+  const fixture = JSON.parse(
+    fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'game_flow_401909299.json'), 'utf-8'),
+  ) as GameFlowPayload;
+
+  it('accepts null and a filled game_flow', () => {
+    expect(GameFlowPayloadSchema.nullable().safeParse(null).success).toBe(true);
+    const parsed = GameFlowPayloadSchema.safeParse(fixture);
+    expect(parsed.success, parsed.success ? '' : formatIssues(parsed.error.issues)).toBe(true);
+    expect(gameFlowInvariantFailures(fixture, 125, 117)).toEqual([]);
+  });
+
+  it('rejects malformed game_flow payloads', () => {
+    expect(GameFlowPayloadSchema.safeParse({ ...fixture, timeline: [{ ...fixture.timeline[0], extra: 1 }] }).success).toBe(false);
+    expect(GameFlowPayloadSchema.safeParse({ ...fixture, lead_changes: -1 }).success).toBe(false);
+    expect(gameFlowInvariantFailures(fixture, 127, 117).length).toBeGreaterThan(0);
+    const badMargin = { ...fixture, timeline: fixture.timeline.map((p, i) => (i === 3 ? { ...p, margin: p.margin + 1 } : p)) };
+    expect(gameFlowInvariantFailures(badMargin, 125, 117).length).toBeGreaterThan(0);
   });
 });
