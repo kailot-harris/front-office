@@ -384,6 +384,19 @@ ROTATION_MAX_CARDS <- 9
 # ROTATION_MAX_CARDS_PER_PAIR: (Impact) cards any one pair can take, so one duo
 #   cannot fill the page.
 ROTATION_MAX_CARDS_PER_PAIR <- 3
+# ROTATION_ESTIMATE_MINUTES_OPTIONS: the "minutes together" choices of the
+#   ranked estimates list (#294 ranked-estimates spec). For each option the
+#   stage fits the models once more with that many shared minutes as the floor
+#   of every stat (never under ROTATION_FLOOR_MINUTES_MIN) and writes every
+#   tested pairing to <team>_estimates.json. ROTATION_ESTIMATE_MINUTES_DEFAULT
+#   is the option a page opens on; it must be one of the options. Mirrored in
+#   web/lib/rotationsConfig.ts (checked by web/tests/unit/rotationEstimatesConfig.test.ts).
+ROTATION_ESTIMATE_MINUTES_LOW  <- 100
+ROTATION_ESTIMATE_MINUTES_MID  <- 250
+ROTATION_ESTIMATE_MINUTES_HIGH <- 450
+ROTATION_ESTIMATE_MINUTES_OPTIONS <- c(ROTATION_ESTIMATE_MINUTES_LOW, ROTATION_ESTIMATE_MINUTES_MID,
+                                       ROTATION_ESTIMATE_MINUTES_HIGH)
+ROTATION_ESTIMATE_MINUTES_DEFAULT <- ROTATION_ESTIMATE_MINUTES_MID
 # ROTATION_SMALL_SAMPLE_MINUTES: explorer sample tiers. Under this many minutes a
 #   split is greyed as "mostly noise"; from here up to the stat's floor it is
 #   labelled "small sample"; at or above the floor it is shown normally.

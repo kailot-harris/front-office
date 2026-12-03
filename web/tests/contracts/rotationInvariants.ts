@@ -10,6 +10,7 @@
 import { ROTATION_STAT_KEYS } from './schemas';
 import type {
   RotationCardsFile,
+  RotationEstimatesFile,
   RotationIndex,
   RotationMapFile,
   RotationStatCategory,
@@ -29,6 +30,9 @@ export const ROTATION_FDR_Q = 0.1;
 export const ROTATION_BOOTSTRAP_N = 1000;
 export const ROTATION_MAX_CARDS = 9; // every card is an Impact finding (#317)
 export const ROTATION_MAX_CARDS_PER_PAIR = 3;
+// ROTATION_ESTIMATE_MINUTES_OPTIONS / _DEFAULT in config.R (ranked estimates).
+export const ROTATION_ESTIMATE_MINUTES_OPTIONS = [100, 250, 450];
+export const ROTATION_ESTIMATE_MINUTES_DEFAULT = 250;
 // ROTATION_STAT_CATEGORY_<STAT> in config.R (#317). Only Impact stats are
 // tested and carded; Style stats stay in the explorer.
 export const ROTATION_STAT_CATEGORY: Record<RotationStatKey, RotationStatCategory> = {
@@ -203,5 +207,73 @@ export function indexViolations(f: RotationIndex): string[] {
   const stray = f.teams.filter((t) => t.pilot_active && !ROTATION_PILOT_TEAMS.includes(t.team)).map((t) => t.team);
   if (stray.length > 0) v.push(`pilot_active true for team(s) without live rotation pages: ${stray}`);
   if (f.seasons[0] !== f.current_season) v.push('seasons[0] is not current_season');
+  return v;
+}
+
+/**
+ * rotations/<team>_estimates.json (ranked-estimates spec, #294). Mirrors
+ * .rfc_check_estimates() in rotation_file_checks.R.
+ */
+export function estimateViolations(f: RotationEstimatesFile): string[] {
+  const v: string[] = [];
+  if (JSON.stringify(f.minutes_options) !== JSON.stringify(ROTATION_ESTIMATE_MINUTES_OPTIONS))
+    v.push(`minutes_options ${f.minutes_options.join(',')} != config`);
+  if (f.minutes_default !== ROTATION_ESTIMATE_MINUTES_DEFAULT) v.push(`minutes_default ${f.minutes_default} != config`);
+  if (!f.minutes_options.includes(f.minutes_default)) v.push('minutes_default is not an option');
+  if (f.options.length !== f.minutes_options.length) v.push('options: one entry per minutes option');
+  f.options.forEach((o, oi) => {
+    const w = `options[${oi}]`;
+    if (o.min_minutes !== f.minutes_options[oi]) v.push(`${w}: min_minutes ${o.min_minutes} != minutes_options[${oi}]`);
+    const seen = new Set<string>();
+    let imp = 0;
+    let clear = 0;
+    let strong = 0;
+    o.estimates.forEach((e, k) => {
+      const r = `${w}.estimates[${k}]`;
+      const key = `${pairKey(e.player_a_id, e.player_b_id)} ${e.stat}`;
+      if (seen.has(key)) v.push(`${r}: duplicate pair and stat`);
+      seen.add(key);
+      if (e.stat_category !== ROTATION_STAT_CATEGORY[e.stat]) v.push(`${r}: stat_category ${e.stat_category} != ${ROTATION_STAT_CATEGORY[e.stat]}`);
+      if (e.minutes < o.min_minutes) v.push(`${r}: ${e.minutes} minutes under ${o.min_minutes}`);
+      if (e.adjusted < e.interval_low || e.adjusted > e.interval_high) v.push(`${r}: adjusted outside its interval`);
+      const c = e.interval_low > 0 || e.interval_high < 0;
+      if (e.clear_of_zero !== c) v.push(`${r}: clear_of_zero disagrees with the interval`);
+      if (e.strong && !e.clear_of_zero) v.push(`${r}: strong without clear_of_zero`);
+      if (e.stat_category === 'impact') {
+        imp += 1;
+        if (e.p_adjusted === null || e.p_adjusted < e.p_value - 1e-12) v.push(`${r}: p_adjusted must be >= p_value for an Impact row`);
+        else if (e.strong !== (c && e.p_adjusted <= f.fdr_q)) v.push(`${r}: strong disagrees with the card rule`);
+      } else {
+        if (e.p_adjusted !== null) v.push(`${r}: p_adjusted must be null for a Style row`);
+        if (e.strong) v.push(`${r}: a Style row cannot be strong`);
+      }
+      if (e.clear_of_zero) clear += 1;
+      if (e.strong) strong += 1;
+    });
+    if (o.clear_of_zero !== clear) v.push(`${w}: clear_of_zero count ${o.clear_of_zero} != ${clear} rows`);
+    if (o.strong !== strong) v.push(`${w}: strong count ${o.strong} != ${strong} rows`);
+    if (o.tests < imp || o.tests > imp + o.dropped) v.push(`${w}: tests ${o.tests} inconsistent with ${imp} Impact rows`);
+  });
+  return v;
+}
+
+/**
+ * One team's estimates against its cards: every card and also-passed entry
+ * appears, with the same minutes, in each option whose minutes it clears.
+ */
+export function estimatesVsCardsViolations(e: RotationEstimatesFile, c: RotationCardsFile): string[] {
+  const v: string[] = [];
+  const mins = new Map<string, number>();
+  for (const o of e.options) for (const r of o.estimates) mins.set(pairKey(r.player_a_id, r.player_b_id), r.minutes);
+  for (const card of [...c.cards, ...c.also_passed]) {
+    const pk = pairKey(card.player_a_id, card.player_b_id);
+    const m = mins.get(pk);
+    if (m !== undefined && Math.abs(m - card.minutes) >= 0.011) v.push(`pair ${pk}: ${m} minutes, cards file ${card.minutes}`);
+    for (const o of e.options) {
+      if (card.minutes < o.min_minutes) continue;
+      if (!o.estimates.some((r) => pairKey(r.player_a_id, r.player_b_id) === pk && r.stat === card.stat))
+        v.push(`card ${pk} ${card.stat} missing from the ${o.min_minutes}-minute option`);
+    }
+  }
   return v;
 }

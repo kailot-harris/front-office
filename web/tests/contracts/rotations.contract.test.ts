@@ -18,12 +18,14 @@ import { describe, it, expect } from 'vitest';
 import type { z } from 'zod';
 import {
   RotationCardsFileSchema,
+  RotationEstimatesFileSchema,
   RotationIndexSchema,
   RotationMapFileSchema,
   RotationStintsFileSchema,
 } from './schemas';
 import type {
   RotationCardsFile,
+  RotationEstimatesFile,
   RotationIndex,
   RotationMapFile,
   RotationStintsFile,
@@ -36,12 +38,19 @@ import {
   ROTATION_MAX_CARDS_PER_PAIR,
   ROTATION_STAT_CATEGORY,
   cardViolations,
+  estimateViolations,
+  estimatesVsCardsViolations,
   gameMinutes,
   indexViolations,
   mapViolations,
   stintViolations,
 } from './rotationInvariants';
-import { ROTATION_MAX_CARDS as CONFIG_MAX_CARDS, ROTATION_STAT_META } from '@/lib/rotationsConfig';
+import {
+  ROTATION_ESTIMATE_MINUTES_DEFAULT as CONFIG_EST_DEFAULT,
+  ROTATION_ESTIMATE_MINUTES_OPTIONS as CONFIG_EST_OPTIONS,
+  ROTATION_MAX_CARDS as CONFIG_MAX_CARDS,
+  ROTATION_STAT_META,
+} from '@/lib/rotationsConfig';
 
 const FIXTURE_DIR = path.resolve(__dirname, '../fixtures/rotations');
 const load = (name: string): unknown => JSON.parse(fs.readFileSync(path.join(FIXTURE_DIR, name), 'utf-8'));
@@ -348,5 +357,65 @@ describe('rotation contract: index file invariants', () => {
     const bad = clone(indexFixture);
     bad.teams.pop();
     expect(RotationIndexSchema.safeParse(bad).success).toBe(false);
+  });
+});
+
+// ----------------------------------------------------------------------------
+// Estimates file (ranked-estimates spec, #294): rotations/<team>_estimates.json
+// ----------------------------------------------------------------------------
+describe('rotation contract: estimates file', () => {
+  const est = (): RotationEstimatesFile =>
+    RotationEstimatesFileSchema.parse(load('nyk_estimates.json')) as RotationEstimatesFile;
+  type EP = [Fits<z.infer<typeof RotationEstimatesFileSchema>, RotationEstimatesFile>,
+    Fits<z.infer<typeof RotationEstimatesFileSchema>['options'][number]['estimates'][number], RotationEstimatesFile['options'][number]['estimates'][number]>];
+  const estParity: EP = [true, true];
+
+  it('lib/types.ts matches the schema and the fixture passes every invariant', () => {
+    expect(estParity).toEqual([true, true]);
+    expect(estimateViolations(est())).toEqual([]);
+    expect(estimatesVsCardsViolations(est(), cardsFixture)).toEqual([]);
+    expect(est().minutes_options).toEqual([...CONFIG_EST_OPTIONS]);
+    expect(est().minutes_default).toBe(CONFIG_EST_DEFAULT);
+  });
+
+  it('negative: an unknown key or a non-boolean flag fails the schema', () => {
+    const a = clone(est()) as unknown as { options: { estimates: Record<string, unknown>[] }[] };
+    a.options[0].estimates[0].rank = 1;
+    expect(RotationEstimatesFileSchema.safeParse(a).success).toBe(false);
+    const b = clone(est()) as unknown as { options: { estimates: Record<string, unknown>[] }[] };
+    b.options[0].estimates[0].strong = 'yes';
+    expect(RotationEstimatesFileSchema.safeParse(b).success).toBe(false);
+  });
+
+  it('negative: estimate outside its interval, wrong clear_of_zero, strong without clear_of_zero', () => {
+    const a = est(); a.options[0].estimates[0].adjusted = 99;
+    expect(estimateViolations(a).some((m) => m.includes('outside its interval'))).toBe(true);
+    const b = est(); b.options[0].estimates[0].clear_of_zero = false;
+    expect(estimateViolations(b).some((m) => m.includes('clear_of_zero disagrees'))).toBe(true);
+    const c = est();
+    const row = c.options[0].estimates.find((e) => !e.clear_of_zero && e.stat_category === 'impact')!;
+    row.strong = true;
+    expect(estimateViolations(c).some((m) => m.includes('strong without clear_of_zero'))).toBe(true);
+  });
+
+  it('negative: a Style row with p_adjusted or strong, counts that disagree, wrong options', () => {
+    const a = est();
+    a.options[0].estimates.find((e) => e.stat_category === 'style')!.p_adjusted = 0.5;
+    expect(estimateViolations(a).some((m) => m.includes('null for a Style row'))).toBe(true);
+    const b = est(); b.options[1].strong += 1;
+    expect(estimateViolations(b).some((m) => m.includes('strong count'))).toBe(true);
+    const c = est(); c.minutes_options = [100, 300, 450];
+    expect(estimateViolations(c).some((m) => m.includes('minutes_options'))).toBe(true);
+    const d = est(); d.options[2].estimates[0].minutes = 400;
+    expect(estimateViolations(d).some((m) => m.includes('under 450'))).toBe(true);
+  });
+
+  it('negative: a card missing from an option it clears, or minutes that disagree', () => {
+    const a = est();
+    a.options[1].estimates = a.options[1].estimates.filter((e) => e.stat !== 'def_rating');
+    expect(estimatesVsCardsViolations(a, cardsFixture).some((m) => m.includes('missing from the 250-minute option'))).toBe(true);
+    const b = est();
+    for (const o of b.options) for (const e of o.estimates) if (e.player_b_id === '9000004') e.minutes = 470;
+    expect(estimatesVsCardsViolations(b, cardsFixture).some((m) => m.includes('cards file 455'))).toBe(true);
   });
 });

@@ -38,6 +38,18 @@
 #     oreb <= oreb_chances <= missed field goals, dreb <= dreb_chances <=
 #     opponent missed field goals; per game, stint minutes add up to the game
 #     length and stint points to the final score;
+#   * estimates (<team>_estimates.json, ranked-estimates spec of #294):
+#     minutes_options / minutes_default equal ROTATION_ESTIMATE_MINUTES_*;
+#     one options[] entry per option in that order; per row the key set,
+#     finite numbers, minutes at or above the option, the estimate inside its
+#     interval, clear_of_zero == the interval excludes zero, stat_category
+#     from config, p_adjusted null exactly for Style rows and in
+#     [p_value, 1] otherwise, strong == Impact and p_adjusted <= fdr_q and
+#     clear_of_zero (so strong implies clear_of_zero), no duplicate pair x
+#     stat; tests / clear_of_zero / strong counts agree with the rows. With
+#     the team's cards file in the same directory: every card and
+#     also-passed entry appears, with the same minutes, in every option it
+#     clears, and a pair's minutes agree between the two files;
 #   * map: 48 share values per player, one margin entry per game minute;
 #   * index: the 30 teams, pilot_active only for teams in ROTATION_PILOT_TEAMS
 #     (the teams with live rotation pages), seasons[0] == current_season. A
@@ -73,6 +85,10 @@ if (!exists("ROTATION_ALL_TEAMS")) {
                           "OKC", "ORL", "PHI", "PHX", "POR", "SAC", "SAS", "TOR", "UTA", "WAS")
 }
 if (!exists("ROTATION_PILOT_TEAMS"))        ROTATION_PILOT_TEAMS <- ROTATION_ALL_TEAMS
+if (!exists("ROTATION_ESTIMATE_MINUTES_OPTIONS")) {
+  ROTATION_ESTIMATE_MINUTES_OPTIONS <- local({ low <- 100; mid <- 250; high <- 450; c(low, mid, high) })
+}
+if (!exists("ROTATION_ESTIMATE_MINUTES_DEFAULT")) ROTATION_ESTIMATE_MINUTES_DEFAULT <- 250
 
 # The guard's own term list (the only place these words belong in this file).
 ROTATION_BETTING_TERMS <- c("odds", "spread", "spreads", "lines", "picks", "wager", "wagers",
@@ -97,6 +113,12 @@ ROTATION_CHECK_TEAMS <- ROTATION_ALL_TEAMS
   card   = c("rank", "player_a_id", "player_a_name", "player_b_id", "player_b_name", "stat",
              "adjusted", "raw", "interval_low", "interval_high", "minutes", "possessions",
              "passed_fdr", "explorer"),
+  estimates = c("team", "season", "generated_at", "fdr_q", "fdr_method", "bootstrap_n",
+                "minutes_options", "minutes_default", "options"),
+  option = c("min_minutes", "tests", "dropped", "clear_of_zero", "strong", "estimates"),
+  estimate = c("player_a_id", "player_a_name", "player_b_id", "player_b_name", "stat", "stat_category",
+               "raw", "adjusted", "interval_low", "interval_high", "se", "p_value", "p_adjusted",
+               "minutes", "possessions", "clear_of_zero", "strong"),
   near   = c("player_a_id", "player_a_name", "player_b_id", "player_b_name", "stat", "minutes",
              "minutes_needed")
 )
@@ -311,6 +333,106 @@ rotation_content_problems <- function(obj, file, fixture_guard = TRUE) {
   p
 }
 
+.rfc_cat_of <- function(stat) as.character(get0(paste0("ROTATION_STAT_CATEGORY_", toupper(stat)), ifnotfound = NA_character_))
+.rfc_bool1 <- function(x) is.logical(x) && length(x) == 1L && !is.na(x)
+.rfc_pair <- function(r) paste(sort(c(as.character(r$player_a_id), as.character(r$player_b_id))), collapse = "|")
+
+.rfc_check_estimates <- function(j, file, team) {
+  p <- .rfc_key_problems(j, .rfc_keys$estimates, file)
+  if (length(p)) return(p)
+  cur <- .rfc_current()
+  opts <- suppressWarnings(as.numeric(unlist(j$minutes_options)))
+  p <- c(
+    if (!identical(j$team, team)) sprintf("%s: team %s does not match the file name", file, format(j$team)),
+    if (!identical(j$season, cur)) sprintf("%s: season %s is not the current season %s", file, format(j$season), cur),
+    if (!.rfc_utc(j$generated_at)) sprintf("%s: generated_at is not a UTC ISO-8601 time", file),
+    if (!(.rfc_num1(j$fdr_q) && j$fdr_q > 0 && j$fdr_q <= 1)) sprintf("%s: fdr_q is not a probability", file),
+    if (!.rfc_str1(j$fdr_method)) sprintf("%s: fdr_method is not a string", file),
+    if (!(.rfc_num1(j$bootstrap_n) && j$bootstrap_n >= 1 && j$bootstrap_n == round(j$bootstrap_n))) sprintf("%s: bootstrap_n is not a positive integer", file),
+    if (!identical(opts, as.numeric(ROTATION_ESTIMATE_MINUTES_OPTIONS)))
+      sprintf("%s: minutes_options %s is not ROTATION_ESTIMATE_MINUTES_OPTIONS", file, paste(format(opts), collapse = ",")),
+    if (!(.rfc_num1(j$minutes_default) && j$minutes_default == ROTATION_ESTIMATE_MINUTES_DEFAULT))
+      sprintf("%s: minutes_default is not ROTATION_ESTIMATE_MINUTES_DEFAULT", file),
+    if (!is.list(j$options) || length(j$options) != length(ROTATION_ESTIMATE_MINUTES_OPTIONS))
+      sprintf("%s: options must have one entry per minutes option", file))
+  if (length(p)) return(p)
+  for (oi in seq_along(j$options)) {
+    o <- j$options[[oi]]
+    ow <- sprintf("%s: options[%d]", file, oi)
+    kp <- .rfc_key_problems(o, .rfc_keys$option, ow)
+    if (length(kp)) { p <- c(p, kp); next }
+    if (!(.rfc_num1(o$min_minutes) && o$min_minutes == ROTATION_ESTIMATE_MINUTES_OPTIONS[oi])) {
+      p <- c(p, sprintf("%s: min_minutes is not minutes_options[%d]", ow, oi)); next
+    }
+    if (!all(vapply(list(o$tests, o$dropped, o$clear_of_zero, o$strong), function(x) .rfc_num1(x) && x >= 0 && x == round(x), logical(1))) ||
+        !is.list(o$estimates)) {
+      p <- c(p, sprintf("%s: tests, dropped, clear_of_zero and strong must be counts and estimates an array", ow)); next
+    }
+    n_imp <- 0L; n_clear <- 0L; n_strong <- 0L; seen <- character(0)
+    for (k in seq_along(o$estimates)) {
+      r <- o$estimates[[k]]
+      w <- sprintf("%s.estimates[%d]", ow, k)
+      kp <- .rfc_key_problems(r, .rfc_keys$estimate, w)
+      if (length(kp)) { p <- c(p, kp); next }
+      if (!(.rfc_str1(r$stat) && r$stat %in% ROTATION_CHECK_STATS)) { p <- c(p, sprintf("%s: unknown stat %s", w, format(r$stat))); next }
+      if (!all(vapply(list(r$raw, r$adjusted, r$interval_low, r$interval_high, r$se, r$p_value, r$minutes, r$possessions), .rfc_num1, logical(1))) ||
+          !.rfc_bool1(r$clear_of_zero) || !.rfc_bool1(r$strong) ||
+          !all(vapply(list(r$player_a_id, r$player_a_name, r$player_b_id, r$player_b_name), .rfc_str1, logical(1)))) {
+        p <- c(p, sprintf("%s: field types are wrong", w)); next
+      }
+      key <- paste(.rfc_pair(r), r$stat)
+      if (key %in% seen) p <- c(p, sprintf("%s: duplicate pair and stat", w))
+      seen <- c(seen, key)
+      cat_ <- .rfc_cat_of(r$stat)
+      if (!identical(r$stat_category, cat_)) p <- c(p, sprintf("%s: stat_category %s is not %s", w, format(r$stat_category), cat_))
+      if (r$minutes < o$min_minutes) p <- c(p, sprintf("%s: %s minutes under the option's %s", w, r$minutes, o$min_minutes))
+      if (r$adjusted < r$interval_low || r$adjusted > r$interval_high) p <- c(p, sprintf("%s: adjusted is outside its interval", w))
+      if (!(r$se > 0)) p <- c(p, sprintf("%s: se must be positive", w))
+      if (!(r$p_value >= 0 && r$p_value <= 1)) p <- c(p, sprintf("%s: p_value is not a probability", w))
+      clear <- r$interval_low > 0 || r$interval_high < 0
+      if (!identical(r$clear_of_zero, clear)) p <- c(p, sprintf("%s: clear_of_zero disagrees with the interval", w))
+      if (identical(cat_, "impact")) {
+        n_imp <- n_imp + 1L
+        if (!(.rfc_num1(r$p_adjusted) && r$p_adjusted >= r$p_value - 1e-12 && r$p_adjusted <= 1)) {
+          p <- c(p, sprintf("%s: p_adjusted must be in [p_value, 1] for an Impact row", w))
+        } else if (!identical(r$strong, clear && r$p_adjusted <= j$fdr_q)) {
+          p <- c(p, sprintf("%s: strong disagrees with the card rule (p_adjusted <= fdr_q and clear of zero)", w))
+        }
+      } else {
+        if (!is.null(r$p_adjusted)) p <- c(p, sprintf("%s: p_adjusted must be null for a Style row", w))
+        if (isTRUE(r$strong)) p <- c(p, sprintf("%s: a Style row cannot be strong", w))
+      }
+      if (isTRUE(r$strong) && !isTRUE(r$clear_of_zero)) p <- c(p, sprintf("%s: strong without clear_of_zero", w))
+      n_clear <- n_clear + isTRUE(r$clear_of_zero); n_strong <- n_strong + isTRUE(r$strong)
+    }
+    if (o$clear_of_zero != n_clear) p <- c(p, sprintf("%s: clear_of_zero count %s != %d rows", ow, o$clear_of_zero, n_clear))
+    if (o$strong != n_strong) p <- c(p, sprintf("%s: strong count %s != %d rows", ow, o$strong, n_strong))
+    # tests counts every Impact test; dropped rows (any category) are left out.
+    if (o$tests < n_imp || o$tests > n_imp + o$dropped)
+      p <- c(p, sprintf("%s: tests %s inconsistent with %d Impact rows and %s dropped", ow, o$tests, n_imp, o$dropped))
+  }
+  p
+}
+
+# Cross-file check of one team's estimates against its cards (both parsed).
+rotation_estimates_vs_cards <- function(est, cards, file) {
+  p <- character(0)
+  if (!is.list(est$options) || !is.list(cards$cards)) return(p)
+  mins <- list()
+  for (o in est$options) for (r in o$estimates) mins[[.rfc_pair(r)]] <- r$minutes
+  for (r in c(cards$cards, cards$also_passed)) {
+    pk <- .rfc_pair(r)
+    if (!is.null(mins[[pk]]) && !isTRUE(abs(mins[[pk]] - r$minutes) < 0.011))
+      p <- c(p, sprintf("%s: pair %s has %s minutes, the cards file %s", file, pk, mins[[pk]], r$minutes))
+    for (o in est$options) {
+      if (!(.rfc_num1(o$min_minutes) && .rfc_num1(r$minutes)) || r$minutes < o$min_minutes) next
+      hit <- Filter(function(e) identical(.rfc_pair(e), pk) && identical(e$stat, r$stat), o$estimates)
+      if (!length(hit)) p <- c(p, sprintf("%s: card %s %s is missing from the %s-minute option", file, pk, format(r$stat), o$min_minutes))
+    }
+  }
+  p
+}
+
 .rfc_check_map <- function(j, file, team) {
   p <- .rfc_key_problems(j, .rfc_keys$map, file)
   if (length(p)) return(p)
@@ -366,6 +488,7 @@ validate_rotation_files <- function(dir, fixture_guard = TRUE) {
     if (dir.exists(path)) { problems <- c(problems, sprintf("%s: unexpected subdirectory", f)); next }
     kind <- if (grepl("^[a-z]{3}_stints_[0-9]{4}-[0-9]{2}[.]json$", f)) "stints"
             else if (grepl("^[a-z]{3}_cards[.]json$", f)) "cards"
+            else if (grepl("^[a-z]{3}_estimates[.]json$", f)) "estimates"
             else if (grepl("^[a-z]{3}_map[.]json$", f)) "map"
             else if (identical(f, "index.json")) "index"
             else NA_character_
@@ -376,10 +499,16 @@ validate_rotation_files <- function(dir, fixture_guard = TRUE) {
     p <- switch(kind,
       stints = .rfc_check_stints(j, f, team, sub("^[a-z]{3}_stints_([0-9]{4}-[0-9]{2})[.]json$", "\\1", f)),
       cards  = .rfc_check_cards(j, f, team, impact),
+      estimates = .rfc_check_estimates(j, f, team),
       map    = .rfc_check_map(j, f, team),
       index  = .rfc_check_index(j, f))
     if (kind != "index" && !(team %in% ROTATION_CHECK_TEAMS)) p <- c(p, sprintf("%s: %s is not a team code", f, team))
     problems <- c(problems, p, rotation_content_problems(j, f, fixture_guard = fixture_guard))
+    if (kind == "estimates") {
+      cf <- file.path(dir, sub("_estimates[.]json$", "_cards.json", f))
+      cj <- if (file.exists(cf)) tryCatch(jsonlite::fromJSON(cf, simplifyVector = FALSE), error = function(e) NULL) else NULL
+      if (!is.null(cj) && !length(p)) problems <- c(problems, rotation_estimates_vs_cards(j, cj, f))
+    }
   }
   problems
 }

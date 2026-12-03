@@ -1906,6 +1906,52 @@ export const RotationCardsFileSchema = z
   })
   .strict();
 
+/** One tested pairing in rotations/<team>_estimates.json. */
+export const RotationEstimateSchema = z
+  .object({
+    ...rotationPairFields,
+    stat: rotationStatEnum,
+    stat_category: z.enum(['impact', 'style']),
+    raw: num,
+    adjusted: num,
+    interval_low: num,
+    interval_high: num,
+    se: num.positive(),
+    p_value: prob,
+    p_adjusted: prob.nullable(),
+    minutes: num.min(0),
+    possessions: num.min(0),
+    clear_of_zero: z.boolean(),
+    strong: z.boolean(),
+  })
+  .strict();
+
+export const RotationEstimatesOptionSchema = z
+  .object({
+    min_minutes: num.positive(),
+    tests: z.number().int().min(0),
+    dropped: z.number().int().min(0),
+    clear_of_zero: z.number().int().min(0),
+    strong: z.number().int().min(0),
+    estimates: z.array(RotationEstimateSchema),
+  })
+  .strict();
+
+/** rotations/<team>_estimates.json */
+export const RotationEstimatesFileSchema = z
+  .object({
+    team: teamEnum,
+    season: seasonLabel,
+    generated_at: z.string().datetime(),
+    fdr_q: prob,
+    fdr_method: z.string().min(1),
+    bootstrap_n: z.number().int().positive(),
+    minutes_options: z.array(num.positive()).min(1),
+    minutes_default: num.positive(),
+    options: z.array(RotationEstimatesOptionSchema).min(1),
+  })
+  .strict();
+
 export const RotationMapPlayerSchema = z
   .object({
     player_id: rotationPlayerId,

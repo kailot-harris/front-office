@@ -433,6 +433,59 @@ export interface RotationCardsFile {
   unavailable_reason: string | null;
 }
 
+/**
+ * One tested pairing in rotations/<team>_estimates.json (ranked-estimates
+ * spec, #294): every pair x stat at or above the option's minutes.
+ */
+export interface RotationEstimate {
+  player_a_id: string;
+  player_a_name: string;
+  player_b_id: string;
+  player_b_name: string;
+  stat: RotationStatKey;
+  stat_category: RotationStatCategory;
+  raw: number;
+  /** Shrunk (ridge) pair effect; the ranking key. */
+  adjusted: number;
+  /** Bootstrap 2.5% / 97.5% percentiles. */
+  interval_low: number;
+  interval_high: number;
+  se: number;
+  p_value: number;
+  /** BH-adjusted p across the option's Impact rows; null for Style rows. */
+  p_adjusted: number | null;
+  minutes: number;
+  possessions: number;
+  /** The interval excludes zero. */
+  clear_of_zero: boolean;
+  /** Passes today's card rule: p_adjusted <= fdr_q and clear_of_zero. */
+  strong: boolean;
+}
+
+export interface RotationEstimatesOption {
+  min_minutes: number;
+  /** Impact tests corrected together for this option. */
+  tests: number;
+  /** Tested rows left out (estimate outside its interval or no raw figure). */
+  dropped: number;
+  clear_of_zero: number;
+  strong: number;
+  estimates: RotationEstimate[];
+}
+
+/** rotations/<team>_estimates.json */
+export interface RotationEstimatesFile {
+  team: string;
+  season: string;
+  generated_at: string;
+  fdr_q: number;
+  fdr_method: string;
+  bootstrap_n: number;
+  minutes_options: number[];
+  minutes_default: number;
+  options: RotationEstimatesOption[];
+}
+
 export interface RotationMapPlayer {
   player_id: string;
   player_name: string;

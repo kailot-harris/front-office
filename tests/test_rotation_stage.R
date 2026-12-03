@@ -232,6 +232,33 @@ ok("broken exporters are caught and tagged, never thrown",
      any(grepl("[ROTATION-FAILED] NYK 2026-27", r6$messages, fixed = TRUE)))
 
 # ------------------------------------------------------------------------------
+cat("4b. Estimates files (ranked-estimates spec, #294)\n")
+with_estimates <- function(fail_estimates = character(0)) {
+  s <- make_stubs()
+  s$exporters$estimates <- function(team, season, out_dir, stints_path) {
+    if (team %in% fail_estimates) stop(sprintf("forced estimates failure for %s", team))
+    write_rotation_fixture(rotation_fixture_obj(REPO_ROOT, "estimates", team, generated_at = NEW_STAMP),
+                           file.path(out_dir, sprintf("%s_estimates.json", tolower(team))))
+  }
+  s
+}
+pub7 <- rotation_fixture_dir(REPO_ROOT)
+r7 <- capture(run_rotation_dataset(teams = c("NYK", "LAL"), season = 2027L, publish_dir = pub7,
+                                   exporters = with_estimates()$exporters, validator = guard_off))
+ok("with an estimates exporter, each team publishes its estimates file next to its cards",
+   setequal(r7$value$ok, c("NYK", "LAL")) &&
+     all(file.exists(file.path(pub7, c("nyk_estimates.json", "lal_estimates.json")))) &&
+     identical(stamp_of(file.path(pub7, "nyk_estimates.json")), NEW_STAMP))
+ok("the published dir with estimates is structurally valid", length(guard_off(pub7)) == 0L)
+nyk7 <- md5_of(pub7, c(nyk_cur, "nyk_estimates.json"))
+r7b <- capture(run_rotation_dataset(teams = c("NYK", "LAL"), season = 2027L, publish_dir = pub7,
+                                    exporters = with_estimates(fail_estimates = "NYK")$exporters, validator = guard_off))
+ok("an estimates failure keeps all of that team's old files (cards included) and LAL still updates",
+   identical(r7b$value$failed, "NYK") && identical(md5_of(pub7, c(nyk_cur, "nyk_estimates.json")), nyk7) &&
+     identical(r7b$value$ok, "LAL"))
+ok("rotation_default_exporters() includes the estimates exporter",
+   is.function(rotation_default_exporters()$estimates))
+# ------------------------------------------------------------------------------
 cat("5. The real published directory was not touched\n")
 real_publish_after <- if (dir.exists(real_publish_dir)) tools::md5sum(list.files(real_publish_dir, full.names = TRUE)) else NULL
 ok("web/public/data/rotations is unchanged by this test", identical(real_publish_before, real_publish_after))

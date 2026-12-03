@@ -8,8 +8,9 @@
 # web/public/data/rotations/:
 #   * current season (CURRENT_SEASON) only, every run, per team: stints (R2,
 #     export_rotation_stints), cards (R3 models + R5 selection,
-#     export_rotation_cards, ROTATION_BOOTSTRAP_N refits) and map
-#     (export_rotation_map);
+#     export_rotation_cards, ROTATION_BOOTSTRAP_N refits), estimates (every
+#     tested pairing per minutes option, export_rotation_estimates in
+#     build_rotation_estimates.R) and map (export_rotation_map);
 #   * index.json, every run.
 # Teams are ROTATION_PILOT_TEAMS: all 30 teams, the ones with live rotation pages.
 #
@@ -71,13 +72,16 @@ ROTATION_FAILED_TAG <- ">>> [ROTATION-FAILED]"
 .rds_load_modules <- function() {
   if (!exists("export_rotation_stints", mode = "function")) source("build_rotation_events.R")
   if (!exists("export_rotation_cards", mode = "function")) source("build_rotation_cards.R")
+  if (!exists("export_rotation_estimates", mode = "function")) source("build_rotation_estimates.R")
   if (!exists("validate_rotation_files", mode = "function")) source("rotation_file_checks.R")
   invisible(TRUE)
 }
 
-# The four exporters the stage calls. Tests replace any of them.
+# The exporters the stage calls. Tests replace any of them; a list without
+# `estimates` (older test stubs) skips that file.
 #   stints(team, season, out_dir)                 -> writes <team>_stints_<label>.json
 #   cards(team, season, out_dir, stints_path)     -> writes <team>_cards.json
+#   estimates(team, season, out_dir, stints_path) -> writes <team>_estimates.json
 #   map(team, season, out_dir, stints_path)       -> writes <team>_map.json
 #   index(out_dir, current_season)                -> writes index.json
 rotation_default_exporters <- function(n_boot = ROTATION_BOOTSTRAP_N) {
@@ -93,6 +97,8 @@ rotation_default_exporters <- function(n_boot = ROTATION_BOOTSTRAP_N) {
       export_rotation_stints(team, season, out_dir, inputs = load_inputs(season)),
     cards = function(team, season, out_dir, stints_path)
       export_rotation_cards(team, season, out_dir, stints_path = stints_path, n_boot = n_boot),
+    estimates = function(team, season, out_dir, stints_path)
+      export_rotation_estimates(team, season, out_dir, stints_path = stints_path, n_boot = n_boot),
     map = function(team, season, out_dir, stints_path)
       export_rotation_map(team, season, out_dir, stints_path = stints_path, pbp = pbp_of(season)),
     index = function(out_dir, current_season)
@@ -150,8 +156,10 @@ rotation_swap_in <- function(src_dir, publish_dir) {
     sp <- file.path(dir, sprintf("%s_stints_%s.json", tolower(team), cur))
     if (!file.exists(sp)) stop(sprintf("the stints export wrote no %s", basename(sp)))
     exporters$cards(team, season, dir, sp)
+    if (!is.null(exporters$estimates)) exporters$estimates(team, season, dir, sp)
     exporters$map(team, season, dir, sp)
-    want <- c(basename(sp), sprintf("%s_cards.json", tolower(team)), sprintf("%s_map.json", tolower(team)))
+    want <- c(basename(sp), sprintf("%s_cards.json", tolower(team)), sprintf("%s_map.json", tolower(team)),
+              if (!is.null(exporters$estimates)) sprintf("%s_estimates.json", tolower(team)))
     missing <- want[!file.exists(file.path(dir, want))]
     if (length(missing)) stop(sprintf("missing after export: %s", paste(missing, collapse = ", ")))
     probs <- validator(dir)
