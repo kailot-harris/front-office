@@ -1,12 +1,19 @@
 /**
  * /rotations/methodology: how the rotation analysis works, in plain language.
  * Every figure comes from lib/rotationMethodology.ts (checked against config.R,
- * the floor study doc and the model tests) or from ROTATION_STAT_META; nothing
+ * the floor study doc and the model tests), from ROTATION_STAT_META or from the
+ * ranked list's minutes options in lib/rotationsConfig.ts (checked against
+ * config.R by rotationEstimatesConfig.test.ts); nothing
  * numeric is typed here.
  */
 import React from 'react';
 import Link from 'next/link';
-import { ROTATION_CATEGORY_LABEL, ROTATION_STAT_META } from '@/lib/rotationsConfig';
+import {
+  ROTATION_CATEGORY_LABEL,
+  ROTATION_ESTIMATE_MINUTES_DEFAULT,
+  ROTATION_ESTIMATE_MINUTES_OPTIONS,
+  ROTATION_STAT_META,
+} from '@/lib/rotationsConfig';
 import { ROTATION_STAT_ORDER } from '@/lib/rotationSplits';
 import {
   ROTATION_FLOOR_ROWS,
@@ -56,6 +63,7 @@ export function RotationMethodology({ generatedAt }: RotationMethodologyProps) {
   const stats = ROTATION_STAT_ORDER;
   const impact = stats.filter((s) => ROTATION_STAT_META[s].category === 'impact');
   const style = stats.filter((s) => ROTATION_STAT_META[s].category === 'style');
+  const lowerBetter = stats.filter((s) => ROTATION_STAT_META[s].better === 'lower');
   const asOf = generatedAt ? generatedAt.slice(0, 10) : null;
   const s = M.study;
 
@@ -69,8 +77,8 @@ export function RotationMethodology({ generatedAt }: RotationMethodologyProps) {
         </p>
         <h1 className="text-2xl sm:text-3xl font-bold text-slate-100">Rotation analysis: methodology</h1>
         <p className="max-w-3xl">
-          How the rotation pages are built: which numbers are shown, how a pairing earns a card, and how much
-          weight a card can bear.
+          How the rotation pages are built: which numbers are shown, how a pairing earns a card, how much
+          weight a card can bear, and how to read the ranked list of pairings.
         </p>
         <p className="text-xs text-slate-400" data-testid="rotation-methodology-as-of">
           Rotation data as of: {asOf ?? 'not yet published'}
@@ -85,7 +93,8 @@ export function RotationMethodology({ generatedAt }: RotationMethodologyProps) {
             {M.pilotTeams.length} teams.
           </p>
           <p>
-            Each team page has insight cards (checked findings), a rotation map (who plays which minutes) and an
+            Each team page has insight cards (checked findings), a ranked list of every tested pairing with
+            its uncertainty, a rotation map (who plays which minutes) and an
             explorer where you can look at any on/off split yourself.
           </p>
           <p>
@@ -230,7 +239,85 @@ export function RotationMethodology({ generatedAt }: RotationMethodologyProps) {
           <p>
             Most teams will have few or no cards. Real pair effects are small next to game-to-game noise, and
             the bar is set to keep chance findings out. When a team has no cards, its page explains which part
-            of the bar nothing has cleared yet and lists pairs that are close to the minutes floor.
+            of the bar nothing has cleared yet, and the ranked list below the cards still shows every tested
+            pairing.
+          </p>
+        </div>
+      </Section>
+
+      <Section id="ranked" title="The ranked pairings list">
+        <div className={card}>
+          <p>
+            Below the cards, each team page lists every pairing that was tested for the chosen stat, with its
+            adjusted figure. The list is ranked by estimated effect, best for the team first: largest first,
+            or smallest first for stats where lower is better ({listJoin(lowerBetter.map((k) => ROTATION_STAT_META[k].name))}).
+            {' '}{ROTATION_CATEGORY_LABEL.style} stats have no better direction and are listed largest first.
+            You can also sort by minutes together, or show only the pairings whose bar is clear of zero.
+          </p>
+          <p className="text-slate-100">
+            The order is not a statement of certainty. A pair near the top may still be noise; how sure we are
+            is shown by its bar, not by its place in the list.
+          </p>
+        </div>
+        <div className={card}>
+          <h3 className="font-semibold text-slate-100">Shrinkage toward zero</h3>
+          <p>
+            Every figure in the list is the adjusted figure, which the ridge regression pulls toward zero (see
+            above): each pair term starts with the weight of {fmt(M.ridgePriorMinutes)} minutes of play at
+            zero. A pair with only a few minutes together therefore cannot produce a wild estimate from a
+            handful of lucky or unlucky stints; its figure stays near zero until the minutes add up.
+          </p>
+        </div>
+        <div className={card}>
+          <h3 className="font-semibold text-slate-100">The bar, &ldquo;clear of zero&rdquo; and &ldquo;too early to tell&rdquo;</h3>
+          <p>
+            Each row has a bar: the {M.intervalPercent}% bootstrap interval described above, running from the{' '}
+            {M.bootstrapLowerPercentile}th to the {M.bootstrapUpperPercentile}th percentile of the refitted pair
+            term, drawn on a shared axis with zero marked.
+          </p>
+          <ul className="list-disc pl-5 space-y-1.5">
+            <li>
+              <strong className="text-slate-100">Clear of zero:</strong> the whole bar sits on one side of zero,
+              so the data point one way for this pair.
+            </li>
+            <li>
+              <strong className="text-slate-100">Too early to tell:</strong> the bar crosses zero, so the data
+              are consistent with no effect at all. This is not a finding either way.
+            </li>
+          </ul>
+        </div>
+        <div className={card}>
+          <h3 className="font-semibold text-slate-100">Minutes together</h3>
+          <p>
+            The list offers {ROTATION_ESTIMATE_MINUTES_OPTIONS.length} minutes-together options:{' '}
+            {listJoin(ROTATION_ESTIMATE_MINUTES_OPTIONS.map((m) => fmt(m)))} minutes (pages open on{' '}
+            {fmt(ROTATION_ESTIMATE_MINUTES_DEFAULT)}). An option lists only pairs with at least that many
+            minutes together, and each option is its own model fit, using that option as the minutes floor
+            of every stat (never below {fmt(M.floorMin)} minutes). The floor decides which pair terms enter the
+            model, so the same pair can have a slightly different figure and bar at each option.
+          </p>
+        </div>
+        <div className={card}>
+          <h3 className="font-semibold text-slate-100">What &ldquo;Strong&rdquo; means</h3>
+          <p>
+            A <strong className="text-slate-100">Strong</strong> badge marks a pairing that passes the card
+            rule among the pairings at that minutes option: the {M.fdrMethodName} correction at{' '}
+            {asPercent(M.fdrQ)} across that option&apos;s {ROTATION_CATEGORY_LABEL.impact}-stat tests, plus a bar
+            clear of zero. Only {ROTATION_CATEGORY_LABEL.impact} stats can be Strong.
+          </p>
+          <p>
+            The cards apply the same rule with each stat&apos;s own minute floor (below) instead of the chosen
+            option, so the set of tests differs. That is why a badge in the list and the cards above it can
+            disagree.
+          </p>
+        </div>
+        <div className={card}>
+          <h3 className="font-semibold text-slate-100">Why most early-season bars cross zero</h3>
+          <p>
+            The signal from a single pair is thin: real pair effects are small next to game-to-game noise, and
+            early in a season even the busiest pairs have shared only a few hundred minutes. Most bars are
+            wide and cross zero, and the list says &ldquo;too early to tell&rdquo; for them. Bars narrow as
+            minutes build over the season, and more of them can come clear of zero.
           </p>
         </div>
       </Section>

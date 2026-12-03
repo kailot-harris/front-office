@@ -6,7 +6,7 @@ import { RotationMethodology } from '@/components/rotations/RotationMethodology'
 export const metadata = {
   title: 'Rotation Analysis Methodology | NBA Analytics',
   description:
-    'How the team rotation analysis is built: the stats, the adjusted model, intervals, the bar a card must clear, minute floors and the explorer.',
+    'How the team rotation analysis is built: the stats, the adjusted model, intervals, the bar a card must clear, the ranked pairings list, minute floors and the explorer.',
 };
 
 /** generated_at of rotations/index.json at build time, or null when it has not been published. */
