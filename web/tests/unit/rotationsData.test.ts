@@ -7,7 +7,13 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { getRotationPilotSlugs, readRotationCards, readRotationIndex, readRotationMap } from '@/lib/rotationsData';
+import {
+  getRotationPilotSlugs,
+  readRotationCards,
+  readRotationIndex,
+  readRotationLeagueEstimates,
+  readRotationMap,
+} from '@/lib/rotationsData';
 import { ROTATION_PILOT_TEAM_SLUGS_FALLBACK } from '@/lib/rotationsConfig';
 
 const FIXTURES = path.join(process.cwd(), 'tests', 'fixtures', 'rotations');
@@ -53,6 +59,48 @@ describe('rotation loaders', () => {
     expect(map?.players).toHaveLength(7);
     expect(await readRotationMap('lal', dir)).toBeNull();
     expect(await readRotationMap('../index', dir)).toBeNull();
+  });
+
+  it('read league_estimates.json when present and return null when missing or invalid', async () => {
+    expect(await readRotationLeagueEstimates(empty)).toBeNull();
+
+    const est = JSON.parse(fs.readFileSync(path.join(FIXTURES, 'nyk_estimates.json'), 'utf8'));
+    const leaguePayload = {
+      generated_at: est.generated_at,
+      season: est.season,
+      top_n: 8,
+      minutes_options: est.minutes_options,
+      minutes_default: est.minutes_default,
+      missing_teams: ['ATL'],
+      options: est.options.map((o: { min_minutes: number; estimates: Array<{ stat: string; clear_of_zero: boolean }> }) => ({
+        min_minutes: o.min_minutes,
+        stats: Object.fromEntries(
+          [
+            'net_rating', 'off_rating', 'def_rating', 'ast_rate', 'ts_pct',
+            'shot_mix', 'tov_rate', 'oreb_rate', 'dreb_rate', 'usage', 'opp_efg_pct',
+          ].map((stat) => {
+            const rows = o.estimates
+              .filter((r) => r.stat === stat && r.clear_of_zero)
+              .map((r) => ({ team: 'NYK', ...r }));
+            return [stat, { total_clear: rows.length, rows: rows.slice(0, 8) }];
+          }),
+        ),
+      })),
+    };
+    fs.writeFileSync(path.join(dir, 'league_estimates.json'), JSON.stringify(leaguePayload));
+    const loaded = await readRotationLeagueEstimates(dir);
+    expect(loaded).not.toBeNull();
+    expect(loaded?.season).toBe(est.season);
+    expect(loaded?.missing_teams).toEqual(['ATL']);
+    expect(loaded?.options[0].stats.net_rating.rows[0].team).toBe('NYK');
+
+    const badDir = fs.mkdtempSync(path.join(os.tmpdir(), 'rotations-bad-'));
+    try {
+      fs.writeFileSync(path.join(badDir, 'league_estimates.json'), '{bad json');
+      expect(await readRotationLeagueEstimates(badDir)).toBeNull();
+    } finally {
+      fs.rmSync(badDir, { recursive: true, force: true });
+    }
   });
 
   it('no published rotation file carries the test-only fixture players', () => {
