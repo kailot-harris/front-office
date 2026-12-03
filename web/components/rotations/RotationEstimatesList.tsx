@@ -17,7 +17,7 @@
  */
 import React, { useEffect, useId, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import type { RotationEstimatesFile, RotationStatKey } from '@/lib/types';
 import { ROTATION_CATEGORY_LABEL, ROTATION_CATEGORY_ORDER, ROTATION_STAT_META } from '@/lib/rotationsConfig';
 import {
@@ -62,7 +62,6 @@ export function RotationEstimatesFallback() {
 
 function EstimatesBody({ file }: { file: RotationEstimatesFile }) {
   const searchParams = useSearchParams();
-  const pathname = usePathname();
   const paramsKey = searchParams?.toString() ?? '';
   const [s, setS] = useState<EstimatesSettings>(() => parseEstimatesSettings(searchParams, file));
   const ids = useId();
@@ -80,7 +79,9 @@ function EstimatesBody({ file }: { file: RotationEstimatesFile }) {
     setS(next);
     if (typeof window !== 'undefined') {
       const q = estimatesQuery(window.location.search, next, file);
-      const path = pathname ?? window.location.pathname;
+      // window.location.pathname keeps the deployed basePath (/front-office/nba);
+      // Next's usePathname() leaves it out, which would rewrite the URL to a 404.
+      const path = window.location.pathname;
       window.history.replaceState(window.history.state, '', `${path}${q ? `?${q}` : ''}${window.location.hash}`);
     }
   };
