@@ -13,7 +13,7 @@ import {
 import { ROTATION_EXPLORER_SEASONS_FALLBACK } from '@/lib/rotationSplits';
 import { NBA_TEAMS_METADATA } from '@/lib/teams';
 
-// Static export: only the pilot teams are prerendered.
+// Static export: the teams marked active in index.json (all 30) are prerendered.
 export const dynamicParams = false;
 
 export async function generateStaticParams(): Promise<{ team: string }[]> {
