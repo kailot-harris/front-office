@@ -67,6 +67,7 @@ describe('RotationEstimatesList', () => {
   });
 
   it('ranks lower-is-better stats best first and filters to clear of zero', async () => {
+    window.history.replaceState(null, '', '/rotations/nyk');
     const user = userEvent.setup();
     render(<RotationEstimatesList estimates={file} />);
     await user.selectOptions(screen.getByLabelText('Show'), 'clear');
@@ -90,6 +91,15 @@ describe('RotationEstimatesList', () => {
     );
     await user.selectOptions(screen.getByLabelText('Minutes together'), '250');
     expect(String(replace.mock.calls.at(-1)?.[2])).toBe('/rotations/nyk?season=2026-27&on=1,2&sort=minutes#explorer');
+  });
+
+  it('keeps the deployed basePath when writing the URL', async () => {
+    // usePathname() is mocked without the basePath, as Next returns it in production.
+    window.history.replaceState(null, '', '/front-office/nba/rotations/nyk?season=2026-27');
+    const user = userEvent.setup();
+    render(<RotationEstimatesList estimates={file} />);
+    await user.selectOptions(screen.getByLabelText('Sort by'), 'minutes');
+    expect(String(replace.mock.calls.at(-1)?.[2])).toBe('/front-office/nba/rotations/nyk?season=2026-27&sort=minutes');
   });
 
   it('restores settings from the URL', () => {
