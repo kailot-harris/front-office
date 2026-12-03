@@ -349,12 +349,14 @@ ROTATION_FDR_Q <- 0.10
 #   never become cards (#317). Owner decision (#317), replacing
 #   Benjamini-Yekutieli ("BY") over all 11 stats (#297). Reason: BY is strict
 #   (about q / 6.8 at ~495 tests), so real findings rarely pass, and Style
-#   stats are poorly calibrated under no effect (share of p < 0.01 is 0.039 for
-#   usage against 0.011-0.020 for Impact stats). Measured on 20 no-effect
-#   synthetic seeds (200 refits; tests/test_rotation_models.R section 4), the
-#   share of seeds with any false card is about 0.20 for BH on Impact, against
-#   0.05 for BY on all stats. The trade-off: real Impact findings can pass, and
-#   about 1 team in 5 with no real effects would show a false card.
+#   stats need no card. Since #318 the p-values are calibrated (jackknife SE,
+#   t reference with G - 1 df, weak player priors): under no effect the share
+#   of p < 0.01 is 0.008-0.011 for every stat (usage was 0.038). Measured on
+#   300 no-effect synthetic seeds (200 refits;
+#   tools/study_rotation_pvalue_calibration.R), the share of seeds with any
+#   false card is 0.077 [0.049, 0.113] for BH on Impact (0.260 before #318),
+#   within the nominal 0.10: about 1 team in 13 with no real effects would show
+#   a false card.
 ROTATION_FDR_METHOD <- "BH"
 # ROTATION_BOOTSTRAP_N: game-level bootstrap refits of the ridge model used for
 #   each card's interval.

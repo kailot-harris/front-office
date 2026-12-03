@@ -59,8 +59,9 @@ describe('RotationMethodology', () => {
     const text = container.textContent ?? '';
     expect(text).toContain('Benjamini-Hochberg correction at 10%');
     expect(text).toContain('limit flukes to about 1 in 10 of the findings that pass');
-    expect(text).toContain(`${M.noEffectSeeds} synthetic seasons`);
-    expect(text).toContain('about 1 team in 5 still showed one false card');
+    expect(text).toContain(`${M.calibration.seeds} synthetic seasons`);
+    expect(text).toContain('about 8% of teams, or 1 in 13, still showed a false card');
+    expect(text).not.toMatch(/somewhat small|1 team in 5/);
     expect(text).toContain('treat a single card as a lead to look into, not proof');
     expect(text).toContain(`refitted ${M.bootstrapN.toLocaleString('en-US')} times`);
     expect(text).toContain(`at most ${M.maxCards} cards, and at most ${M.maxCardsPerPair} for any one pair`);

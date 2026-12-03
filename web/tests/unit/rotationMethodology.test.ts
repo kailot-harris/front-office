@@ -25,6 +25,7 @@ const configR = read('config.R');
 const studyDoc = read('docs/rotation_floor_study.md');
 const modelsR = read('rotation_models.R');
 const modelTests = read('tests/test_rotation_models.R');
+const studyR = read('tools/study_rotation_pvalue_calibration.R');
 
 /** Parse simple `NAME <- value` lines (numbers, strings, c("A", "B")) from an R file. */
 function rAssignments(src: string): Map<string, string> {
@@ -161,23 +162,39 @@ describe('rotation methodology numbers match docs/rotation_floor_study.md', () =
 describe('rotation methodology numbers match the model code and tests', () => {
   it('ridge prior minutes and bootstrap percentiles (rotation_models.R)', () => {
     check(M.ridgePriorMinutes, rNum(models, 'ROTATION_RIDGE_PRIOR_MINUTES'), 'ROTATION_RIDGE_PRIOR_MINUTES');
+    check(M.playerPriorMinutes, rNum(models, 'ROTATION_RIDGE_PLAYER_PRIOR_MINUTES'), 'ROTATION_RIDGE_PLAYER_PRIOR_MINUTES');
     const pct = /interval: ([0-9.]+)% and ([0-9.]+)% percentiles/.exec(modelsR);
     check(M.bootstrapLowerPercentile, Number(pct?.[1]), 'lower percentile');
     check(M.bootstrapUpperPercentile, Number(pct?.[2]), 'upper percentile');
     check(M.intervalPercent, M.bootstrapUpperPercentile - M.bootstrapLowerPercentile, 'interval width');
   });
 
-  it('no-effect share and seed count (tests/test_rotation_models.R section 4)', () => {
-    // Both the threshold constant and the measured figure in the section 4 comment state 0.20.
+  it('no-effect guard (tests/test_rotation_models.R section 4)', () => {
     check(M.noEffectSeeds, rNum(tests, 'NULL_SEEDS'), 'NULL_SEEDS');
-    check(M.noEffectShare, rNum(tests, 'NULL_MAX_SHARE'), 'NULL_MAX_SHARE');
+    check(M.noEffectMaxShare, rNum(tests, 'NULL_MAX_SHARE'), 'NULL_MAX_SHARE');
     const measured = /Measured at N_BOOT = \d+ \(#\d+\): (\d+) of (\d+) seeds, share ([0-9.]+), for BH on Impact/.exec(
       modelTests,
     );
     check(Number(measured?.[2]), M.noEffectSeeds, 'measured seeds');
-    check(Number(measured?.[3]), M.noEffectShare, 'measured share');
-    check(Number(measured?.[1]) / Number(measured?.[2]), M.noEffectShare, 'measured count / seeds');
-    check(oneIn(M.noEffectShare), 5, '"1 team in 5"');
+    check(Number(measured?.[1]) / Number(measured?.[2]), Number(measured?.[3]), 'measured count / seeds');
+    expect(Number(measured?.[3])).toBeLessThanOrEqual(M.noEffectMaxShare);
+  });
+
+  it('calibration figures (tools/study_rotation_pvalue_calibration.R header)', () => {
+    const c = M.calibration;
+    const m =
+      /Measured with the shipped model \((\d+) seeds, \d+ refits\): share with p < 0\.01\s*#\s*from ([0-9.]+) to ([0-9.]+) for every stat[\s\S]*?any BH false card ([0-9.]+) \[([0-9.]+), ([0-9.]+)\]/.exec(
+        studyR,
+      );
+    expect(m).not.toBeNull();
+    check(c.seeds, Number(m?.[1]), 'study seeds');
+    check(c.p01Low, Number(m?.[2]), 'p < 0.01 low');
+    check(c.p01High, Number(m?.[3]), 'p < 0.01 high');
+    check(c.falseCardShare, Number(m?.[4]), 'false-card share');
+    check(c.falseCardLow, Number(m?.[5]), 'false-card low');
+    check(c.falseCardHigh, Number(m?.[6]), 'false-card high');
+    expect(c.falseCardShare).toBeLessThanOrEqual(M.fdrQ);
+    check(oneIn(c.falseCardShare), 13, '"1 in 13"');
     check(oneIn(M.fdrQ), 10, '"1 in 10"');
   });
 

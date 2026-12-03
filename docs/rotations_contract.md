@@ -217,7 +217,7 @@ pair terms on current-season stints.
 
 | Field | Meaning |
 |---|---|
-| `rank` | 1, 2, ... in order of how clearly the finding passed (absolute `adjusted` over its bootstrap standard error). `also_passed` ranks continue after the last card. |
+| `rank` | 1, 2, ... in order of how clearly the finding passed (absolute `adjusted` over its jackknife standard error, `se`). `also_passed` ranks continue after the last card. |
 | `player_a_id`, `player_a_name`, `player_b_id`, `player_b_name` | The pair (two different players; order carries no meaning). |
 | `stat` | One of the 8 Impact stat keys (see "Stat categories"). There is no `category` field: every entry is Impact. |
 | `adjusted` | Model-adjusted effect of the pair playing together, in the stat's unit. Required. |
@@ -230,19 +230,33 @@ pair terms on current-season stints.
 Selection (`build_rotation_cards.R`): the correction family is the team's
 qualified pair x Impact-stat tests only; Style tests are not corrected and
 never become cards. The Benjamini-Hochberg correction runs once over that
-family. Passing findings are ranked by absolute `adjusted` over its bootstrap
+family. Passing findings are ranked by absolute `adjusted` over its jackknife
 standard error. Walking down the ranking, a finding becomes a card unless the
 cards are full (`ROTATION_MAX_CARDS`, 9) or its pair already has
 `ROTATION_MAX_CARDS_PER_PAIR` (3) cards. Everything cut goes to `also_passed`.
 
-**False-card rate (owner decision, #317).** Benjamini-Hochberg on the Impact
-family replaced Benjamini-Yekutieli over all 11 stats. On 20 no-effect
-synthetic seasons (no pair effects, 200 bootstrap refits;
-`tests/test_rotation_models.R` section 4), the share of seasons with at least
-one false card is about **0.20 for BH on the Impact family** (4 of 20), against
-0.05 for BY on all stats and 0.45 for BH on all stats. So real Impact findings
-can pass, and **about 1 team in 5 with no real effects would show a false
-card**. The methodology page can cite this rate.
+**p-values (#318).** Each test's `se` is the delete-one-game jackknife
+standard error of `adjusted` (G refits, each leaving one of the G games with
+rows for the stat out), and `p_value = 2 * pt(-|adjusted / se|, G - 1)`, a t
+reference with G - 1 degrees of freedom. Player terms (and usage's teammate
+terms) get a weak ridge prior of `ROTATION_RIDGE_PLAYER_PRIOR_MINUTES` (1
+minute); pair terms keep `ROTATION_RIDGE_PRIOR_MINUTES` (100). The interval is
+still the bootstrap percentile interval. Before #318 the p came from the
+bootstrap SD with a normal reference and every term had the 100-minute prior;
+under no effect those p-values ran small (share with p < 0.01 up to 0.038 for
+usage).
+
+**False-card rate (owner decisions, #317 and #318).** Benjamini-Hochberg on the
+Impact family replaced Benjamini-Yekutieli over all 11 stats (#317). On 300
+no-effect synthetic seasons (no pair effects, 200 bootstrap refits;
+`tools/study_rotation_pvalue_calibration.R`), every stat's share of tests with
+p < 0.01 is 0.008-0.011 (nominal 0.01), and the share of seasons with at least
+one false card is **0.077 (95% interval 0.049-0.113) for BH on the Impact
+family**, within the nominal 0.10; it was 0.260 with the pre-#318 p-values.
+So **about 1 team in 13 with no real effects would show a false card**. The
+cost, accepted by the owner: early in a season few or no teams have cards.
+`tests/test_rotation_models.R` section 4 guards this on 20 seeds. The
+methodology page can cite these figures.
 
 `near_qualifying[]`: `player_a_id`, `player_a_name`, `player_b_id`,
 `player_b_name`, `stat`, `minutes` (shared minutes so far),
