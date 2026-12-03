@@ -1,16 +1,17 @@
 /**
- * /rotations/<team> page shell (NBA_analytics#298). Header plus three labelled
- * slots, in order: rotation map (W2, #300), insight cards (W4, #301) and the
- * explorer (W3, #304). The explorer section has id="explorer" so the cards'
+ * /rotations/<team> page shell (NBA_analytics#298). Header plus four labelled
+ * slots, in order: rotation map (W2, #300), insight cards (W4, #301), ranked
+ * pairings (#294 step 3) and the explorer (W3, #304). The explorer section has id="explorer" so the cards'
  * #explorer links land on it.
  */
 import React, { Suspense } from 'react';
 import Link from 'next/link';
-import type { RotationCardsFile, RotationMapFile } from '@/lib/types';
+import type { RotationCardsFile, RotationEstimatesFile, RotationMapFile } from '@/lib/types';
 import { NBA_TEAMS_METADATA } from '@/lib/teams';
 import { TeamLogo } from '@/components/TeamLogo';
 import { ROTATION_DATA_MISSING_MESSAGE } from '@/lib/rotationsConfig';
 import { RotationCards } from '@/components/rotations/RotationCards';
+import { RotationEstimatesFallback, RotationEstimatesList } from '@/components/rotations/RotationEstimatesList';
 import { RotationMap } from '@/components/rotations/RotationMap';
 import { RotationExplorer, RotationExplorerFallback } from '@/components/rotations/RotationExplorer';
 
@@ -21,6 +22,8 @@ export interface RotationTeamShellProps {
   cards: RotationCardsFile | null;
   /** This team's map file, or null/omitted when it has not been published. */
   map?: RotationMapFile | null;
+  /** This team's estimates file (ranked list), or null/omitted when it has not been published. */
+  estimates?: RotationEstimatesFile | null;
   /** Seasons with stint files, newest first (index.json `seasons`), for the explorer. */
   seasons?: readonly string[];
   /** Seasons whose stints file was published with this build; omitted = unknown (the explorer fetches). */
@@ -32,10 +35,11 @@ const slot = 'rounded-xl border border-slate-800 bg-surface-raised/60 p-4 space-
 const SLOTS = [
   { id: 'rotation-map', title: 'Rotation map' },
   { id: 'insight-cards', title: 'Insight cards' },
+  { id: 'ranked-pairings', title: 'Ranked pairings' },
   { id: 'explorer', title: 'Explorer' },
 ] as const;
 
-export function RotationTeamShell({ team, cards, map = null, seasons, publishedSeasons }: RotationTeamShellProps) {
+export function RotationTeamShell({ team, cards, map = null, estimates = null, seasons, publishedSeasons }: RotationTeamShellProps) {
   const meta = NBA_TEAMS_METADATA[team.toUpperCase()];
   const teamName = meta?.fullName ?? team.toUpperCase();
   const asOf = cards?.generated_at ? cards.generated_at.slice(0, 10) : null;
@@ -76,6 +80,10 @@ export function RotationTeamShell({ team, cards, map = null, seasons, publishedS
             <RotationMap map={map} />
           ) : s.id === 'insight-cards' ? (
             <RotationCards team={team} cards={cards} />
+          ) : s.id === 'ranked-pairings' ? (
+            <Suspense fallback={<RotationEstimatesFallback />}>
+              <RotationEstimatesList estimates={estimates} />
+            </Suspense>
           ) : (
             <Suspense fallback={<RotationExplorerFallback published={publishedSeasons} />}>
               <RotationExplorer

@@ -68,7 +68,15 @@
 # i.e. each term starts with a prior worth that many minutes at zero. With the
 # default of 100 minutes, a pair at the 300-minute floor keeps about 3/4 of its
 # raw signal (shrinkage n / (n + lambda)); a pair at 1,000 minutes about 9/10.
-# The same lambda applies to player and pair terms.
+# The player terms (and usage's teammate terms) get a much weaker prior,
+# ROTATION_RIDGE_PLAYER_PRIOR_MINUTES (1 minute), only enough to resolve their
+# collinearity with the intercept. Before #318 they shared the pair prior, and
+# that biased the pair terms under no effect: a shrunk player term leaves part
+# of the player's own level in the residual, and pairs of players who share the
+# floor a lot soak it up. Usage, where player levels differ most (each player's
+# own share), was hit hardest: its z = adjusted / se had a standard deviation of about 1.24
+# instead of 1 under no effect, and its adjustment often flipped the raw
+# figure's sign. With weak player priors it is about 1.0 (#318 study).
 #
 # UNCERTAINTY
 # -----------
@@ -80,31 +88,34 @@
 # X'WX and X'Wy are built once per game, so a refit is a weighted sum of 82
 # small matrices and one p x p solve.
 #   interval: 2.5% and 97.5% percentiles of the refitted pair coefficient.
-#   se: standard deviation of the B refitted pair coefficients (the bootstrap
-#       standard error of `adjusted`).
-#   p_value: two-sided normal approximation from that SE,
-#            z = adjusted / se,  p_value = 2 * pnorm(-|z|).
-#            NA when there are fewer than 2 refits or se is 0.
+#   se: delete-one-game jackknife standard error of `adjusted`: refit with
+#       each game left out in turn (G refits over the G games with rows for
+#       the stat), se = sqrt((G - 1) / G * sum((theta_(g) - mean)^2)). It does
+#       not depend on the bootstrap draws or the seed.
+#   p_value: two-sided t approximation from that SE with G - 1 degrees of
+#            freedom, t = adjusted / se,  p_value = 2 * pt(-|t|, G - 1).
+#            NA when se is 0 or not finite.
 #   p_value_bootstrap: the count-based bootstrap p kept for reference,
 #            (1 + #{b* on the far side of 0}) / (B + 1), doubled and capped at
 #            1, where the far side is the smaller tail.
 # The bootstrap is seedable (`seed`) and `n_boot` is an argument so tests can
 # run fewer refits.
 #
-# WHY THE P-VALUE COMES FROM THE SE
-# ---------------------------------
-# The count-based p cannot go below 2 / (B + 1), about 0.002 at B = 1000. R5
-# corrects across a team's pair x stat tests (about 495 on a season-sized file),
-# and a single discovery needs the smallest p at or below 0.10 / m, about
-# 0.0002, or lower under a stricter method. So the count-based p could
-# never let a lone real effect through: on the synthetic season fixture a
-# built-in +10 pp oreb_rate pair effect got p = 0.002, adjusted 0.165. The
-# SE-based p has no such floor, so a strong effect can pass, while the
-# percentile interval is still reported as the interval. The earlier
-# uncorrected count p (the same without the +1, which can be exactly 0) is
-# dropped: it is what let null pairs through on that fixture. The test file
-# measures the false-card share of the SE-based p over 20 no-effect seeds
-# (tests/test_rotation_models.R).
+# WHY A JACKKNIFE SE AND A t REFERENCE (#318)
+# -------------------------------------------
+# Until #318 the p came from the standard deviation of the bootstrap refits
+# with a normal reference. Under no effect that p ran small: on the no-effect
+# study (tools/study_rotation_pvalue_calibration.R) the share with p < 0.01
+# was about 0.015-0.020 for most stats and 0.04 for usage, against 0.01. Two
+# causes: the ridge bias above (usage), and a bootstrap SE about 5% too small
+# for the other stats, as is usual for a cluster bootstrap with ~80 clusters
+# and pair terms that only use the games the pair played. The jackknife SE is
+# the standard conservative cluster SE (equivalent to the CR3 sandwich for a
+# linear fit), and the t reference with G - 1 degrees of freedom accounts for
+# estimating it from G games. Together they bring every stat's share with
+# p < 0.01 to about 0.01 (see that script's output). Neither has a floor like
+# the count-based p, which cannot go below 2 / (B + 1): R5 corrects across a
+# team's pair x Impact tests, and a lone real effect needs a p far below that.
 #
 # MULTIPLE-TEST CORRECTION
 # ------------------------
@@ -114,13 +125,10 @@
 # passes when the adjusted p is <= ROTATION_FDR_Q and the interval excludes
 # zero. Style tests are not corrected and never become cards. The method is
 # Benjamini-Hochberg ("BH"), an owner decision (#317) that replaced
-# Benjamini-Yekutieli over all 11 stats (#297). On 20 no-effect seeds
-# (tests/test_rotation_models.R section 4) the share of seeds with any false
-# card is about 0.20 for BH on Impact, against 0.05 for BY on all stats and
-# 0.45 for BH on all stats: the stats for one pair are correlated, and Style
-# stats such as usage are less well calibrated under no effect. So real Impact
-# findings can pass, and about 1 team in 5 with no real effects would show a
-# false card. The caller chooses the family: rotation_fdr_pass() below adjusts
+# Benjamini-Yekutieli over all 11 stats (#297). With the pre-#318 p the share
+# of no-effect seeds with any false card was about 0.20 for BH on Impact; with
+# the calibrated p it is at or below the nominal 0.10 (the #318 study's
+# output gives the share and its interval). The caller chooses the family: rotation_fdr_pass() below adjusts
 # whatever vector it is given, and R5 (#303) passes it the Impact tests; card
 # selection is R5's.
 #
@@ -145,8 +153,11 @@ if (!exists("ROTATION_FLOOR_MINUTES_DEFAULT")) ROTATION_FLOOR_MINUTES_DEFAULT <-
 if (!exists("ROTATION_FDR_Q"))                 ROTATION_FDR_Q <- 0.10
 if (!exists("ROTATION_FDR_METHOD"))            ROTATION_FDR_METHOD <- "BH"
 
-# Prior strength of every ridge term, in minutes of play. See PENALTY above.
+# Prior strength of every pair term, in minutes of play. See PENALTY above.
 ROTATION_RIDGE_PRIOR_MINUTES <- 100
+# Prior strength of the player (and usage teammate) terms, in minutes of play:
+# only enough to resolve their collinearity with the intercept (#318).
+ROTATION_RIDGE_PLAYER_PRIOR_MINUTES <- 1
 
 # Contract order (web/tests/contracts/schemas.ts ROTATION_STAT_KEYS).
 ROTATION_STATS <- c("net_rating", "off_rating", "def_rating", "ast_rate", "ts_pct",
@@ -332,10 +343,14 @@ build_rotation_design <- function(d, stat, pairs) {
 # so each refit is a weighted sum plus one solve.
 # ------------------------------------------------------------------------------
 fit_rotation_ridge <- function(des, game_levels, boot_counts,
-                               prior_minutes = ROTATION_RIDGE_PRIOR_MINUTES) {
+                               prior_minutes = ROTATION_RIDGE_PRIOR_MINUTES,
+                               player_prior_minutes = ROTATION_RIDGE_PLAYER_PRIOR_MINUTES) {
   X <- des$X; p <- ncol(X)
-  lambda <- prior_minutes * sum(des$w) / sum(des$minutes)
-  pen <- diag(c(0, rep(lambda, p - 1L)), p)
+  w_per_min <- sum(des$w) / sum(des$minutes)
+  lambda <- prior_minutes * w_per_min
+  pen_v <- c(0, rep(player_prior_minutes * w_per_min, p - 1L))
+  pen_v[des$pair_cols] <- lambda
+  pen <- diag(pen_v, p)
 
   g <- match(des$game, game_levels)
   G <- length(game_levels)
@@ -364,19 +379,30 @@ fit_rotation_ridge <- function(des, game_levels, boot_counts,
     }, numeric(length(pc))) * des$pair_scale
   }
   if (is.null(dim(boot))) boot <- matrix(boot, nrow = length(pc))
-  list(estimate = est, boot = boot, lambda = lambda)
+  # Delete-one-game jackknife over the games that have rows for this stat.
+  used <- sort(unique(g))
+  n_g <- length(used)
+  jk_se <- rep(NA_real_, length(pc))
+  if (n_g >= 2L) {
+    a_all <- as.vector(A %*% rep(1, G)); b_all <- as.vector(B %*% rep(1, G))
+    jk <- vapply(used, function(gi) {
+      solve(matrix(a_all - A[, gi], p, p) + pen, b_all - B[, gi])[pc]
+    }, numeric(length(pc))) * des$pair_scale
+    if (is.null(dim(jk))) jk <- matrix(jk, nrow = length(pc))
+    jk_se <- sqrt((n_g - 1) / n_g * rowSums((jk - rowMeans(jk))^2))
+  }
+  list(estimate = est, boot = boot, lambda = lambda, jk_se = jk_se, df = n_g - 1L)
 }
 
-# Interval, bootstrap SE, SE-based p (normal approximation) and the
-# count-based bootstrap p for one pair term. See UNCERTAINTY in the header.
-.boot_summary <- function(est, b) {
+# Percentile interval and count-based bootstrap p from the refits, and the
+# jackknife SE with its t-based p, for one pair term. See UNCERTAINTY above.
+.boot_summary <- function(est, b, se, df) {
+  p_t <- if (is.finite(se) && se > 0 && df >= 1L) 2 * stats::pt(-abs(est / se), df) else NA_real_
   B <- length(b)
-  if (!B) return(c(low = NA, high = NA, se = NA, p = NA, p_boot = NA))
+  if (!B) return(c(low = NA, high = NA, se = se, p = p_t, p_boot = NA))
   lo <- sum(b <= 0); hi <- sum(b >= 0)
   q <- stats::quantile(b, c(0.025, 0.975), names = FALSE, type = 7)
-  se <- if (B >= 2L) stats::sd(b) else NA_real_
-  p_se <- if (is.finite(se) && se > 0) 2 * stats::pnorm(-abs(est / se)) else NA_real_
-  c(low = q[1], high = q[2], se = se, p = p_se,
+  c(low = q[1], high = q[2], se = se, p = p_t,
     p_boot = min(1, 2 * (1 + min(lo, hi)) / (B + 1)))
 }
 
@@ -387,12 +413,14 @@ fit_rotation_ridge <- function(des, game_levels, boot_counts,
 #                 number for every stat, or a named vector overriding some stats
 #   n_boot        bootstrap refits (ROTATION_BOOTSTRAP_N)
 #   seed          optional integer; set before the game draws
-#   prior_minutes ridge prior strength in minutes (see PENALTY)
+#   prior_minutes ridge prior strength of the pair terms in minutes (PENALTY)
+#   player_prior_minutes  the same for player and teammate terms
 #   stats         subset of ROTATION_STATS to fit (default all 11)
 # ------------------------------------------------------------------------------
 fit_rotation_models <- function(x, floors = NULL, n_boot = ROTATION_BOOTSTRAP_N,
                                 seed = NULL, prior_minutes = ROTATION_RIDGE_PRIOR_MINUTES,
-                                stats = ROTATION_STATS) {
+                                stats = ROTATION_STATS,
+                                player_prior_minutes = ROTATION_RIDGE_PLAYER_PRIOR_MINUTES) {
   d <- if (is.list(x) && !is.null(x$lineup) && !is.null(x$stints) && is.data.frame(x$stints) &&
            !is.null(x$player_ids)) x else load_rotation_stints(x)
 
@@ -449,10 +477,11 @@ fit_rotation_models <- function(x, floors = NULL, n_boot = ROTATION_BOOTSTRAP_N,
     if (length(q_idx)) {
       des <- build_rotation_design(d, st, pairs[q_idx, c("a", "b"), drop = FALSE])
       if (nrow(des$X) > 0) {
-        fit <- fit_rotation_ridge(des, game_levels, boot_counts, prior_minutes)
+        fit <- fit_rotation_ridge(des, game_levels, boot_counts, prior_minutes,
+                                  player_prior_minutes)
         res$adjusted[q_idx] <- fit$estimate
-        sm <- vapply(seq_along(q_idx), function(k) .boot_summary(fit$estimate[k], fit$boot[k, ]),
-                     numeric(5))
+        sm <- vapply(seq_along(q_idx), function(k)
+          .boot_summary(fit$estimate[k], fit$boot[k, ], fit$jk_se[k], fit$df), numeric(5))
         res$interval_low[q_idx]      <- sm["low", ]
         res$interval_high[q_idx]     <- sm["high", ]
         res$se[q_idx]                <- sm["se", ]

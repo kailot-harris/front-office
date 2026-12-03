@@ -167,7 +167,7 @@ select_rotation_cards <- function(fit, floors = rotation_floors(),
   dropped <- pass[!shape_ok, , drop = FALSE]
   pass <- pass[shape_ok, , drop = FALSE]
 
-  # Rank by |adjusted| / se: how many bootstrap standard errors the adjusted
+  # Rank by |adjusted| / se: how many standard errors the adjusted
   # effect sits from zero. Ties: smaller adjusted p, contract stat order, ids.
   pass$score <- abs(pass$adjusted) / pass$se
   pass <- pass[order(-pass$score, pass$p_adjusted, match(pass$stat, ROTATION_STATS),

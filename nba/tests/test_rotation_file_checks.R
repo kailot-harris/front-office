@@ -242,5 +242,42 @@ for (f in c("build_rotation_cards.R", "rotation_file_checks.R")) {
 ok("rotation_file_checks.R: the index check uses the same 30 codes",
    identical(ROTATION_CHECK_TEAMS, cfg$ROTATION_ALL_TEAMS))
 
+# ------------------------------------------------------------------------------
+cat("E. Estimates files (ranked-estimates spec, #294)\n")
+with_est <- function(file, change) {
+  d <- rotation_fixture_dir(REPO_ROOT, estimates = TRUE)
+  obj <- jsonlite::fromJSON(file.path(d, file), simplifyVector = FALSE)
+  write_rotation_fixture(change(obj), file.path(d, file))
+  d
+}
+ok("fixture dir with estimates passes (including the cross-check with cards)",
+   identical(V(rotation_fixture_dir(REPO_ROOT, estimates = TRUE)), character(0)))
+p <- V(with_est("nyk_estimates.json", function(o) { o$options[[1]]$estimates[[1]]$adjusted <- 99; o }))
+ok("estimate outside its interval", has(p, "adjusted is outside its interval"))
+p <- V(with_est("nyk_estimates.json", function(o) { o$options[[1]]$estimates[[1]]$clear_of_zero <- FALSE; o }))
+ok("clear_of_zero disagreeing with the interval", has(p, "clear_of_zero disagrees with the interval"))
+p <- V(with_est("nyk_estimates.json", function(o) {
+  k <- which(vapply(o$options[[1]]$estimates, function(e) !isTRUE(e$clear_of_zero) && e$stat_category == "impact", logical(1)))[1]
+  o$options[[1]]$estimates[[k]]$strong <- TRUE; o }))
+ok("strong without clear_of_zero", has(p, "strong without clear_of_zero"))
+p <- V(with_est("nyk_estimates.json", function(o) { o$options[[2]]$strong <- 0L; o }))
+ok("a strong count that disagrees with the rows", has(p, "strong count"))
+p <- V(with_est("nyk_estimates.json", function(o) { o$minutes_options <- list(100, 300, 450); o }))
+ok("minutes_options not from config.R", has(p, "is not ROTATION_ESTIMATE_MINUTES_OPTIONS"))
+p <- V(with_est("nyk_estimates.json", function(o) { o$options[[1]]$estimates[[1]]$p_value <- "0.1"; o }))
+ok("a field of the wrong type", has(p, "field types are wrong"))
+p <- V(with_est("nyk_estimates.json", function(o) {
+  k <- which(vapply(o$options[[1]]$estimates, function(e) e$stat_category == "style", logical(1)))[1]
+  o$options[[1]]$estimates[[k]]$p_adjusted <- 0.5; o }))
+ok("a Style row with p_adjusted", has(p, "must be null for a Style row"))
+p <- V(with_est("nyk_estimates.json", function(o) {
+  o$options[[2]]$estimates <- Filter(function(e) e$stat != "def_rating", o$options[[2]]$estimates)
+  o$options[[2]]$tests <- o$options[[2]]$tests - 1L
+  o$options[[2]]$clear_of_zero <- o$options[[2]]$clear_of_zero - 1L
+  o$options[[2]]$strong <- o$options[[2]]$strong - 1L; o }))
+ok("a card missing from an option it clears", has(p, "is missing from the 250-minute option"))
+p <- V(with_est("nyk_estimates.json", function(o) { o$extra <- 1; o }))
+ok("an unexpected top-level key", has(p, "nyk_estimates.json has unexpected key(s) extra"))
+
 cat(sprintf("\n%d checks, %d failures\n", checks, failures))
 quit(status = if (failures == 0L) 0L else 1L)

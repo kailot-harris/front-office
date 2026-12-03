@@ -8,7 +8,8 @@
  *   - docs/rotation_floor_study.md (study data counts, the rule's thresholds,
  *     the floor table: floor, tier and reliability per stat);
  *   - rotation_models.R (ridge prior minutes, bootstrap percentiles);
- *   - tests/test_rotation_models.R section 4 (the no-effect share and seed count);
+ *   - tests/test_rotation_models.R section 4 (the no-effect guard's seed count);
+ *   - tools/study_rotation_pvalue_calibration.R header (the calibration figures);
  *   - lib/rotationSplits.ts (explorer interval quantile, small-sample minutes).
  *
  * No server-only imports, so components and tests can use it.
@@ -56,8 +57,10 @@ export const ROTATION_METHODOLOGY = {
   /** ROTATION_INTERVAL_Z in lib/rotationSplits.ts. */
   explorerIntervalZ: 1.96,
 
-  /** ROTATION_RIDGE_PRIOR_MINUTES in rotation_models.R: each term's prior is worth this many minutes at zero. */
+  /** ROTATION_RIDGE_PRIOR_MINUTES in rotation_models.R: each pair term's prior is worth this many minutes at zero. */
   ridgePriorMinutes: 100,
+  /** ROTATION_RIDGE_PLAYER_PRIOR_MINUTES: the much weaker prior on player (and teammate) terms. */
+  playerPriorMinutes: 1,
 
   /** ROTATION_MAX_CARDS and ROTATION_MAX_CARDS_PER_PAIR. */
   maxCards: 9,
@@ -75,9 +78,19 @@ export const ROTATION_METHODOLOGY = {
   ruleTierBReliability: 0.25,
   ruleTierCMinutes: 800,
 
-  /** No-effect simulation (tests/test_rotation_models.R section 4). */
+  /** No-effect guard in tests/test_rotation_models.R section 4: seeds and allowed share. */
   noEffectSeeds: 20,
-  noEffectShare: 0.2,
+  noEffectMaxShare: 0.15,
+
+  /** Calibration study (tools/study_rotation_pvalue_calibration.R header, "Measured with the shipped model"). */
+  calibration: {
+    seeds: 300,
+    p01Low: 0.008,
+    p01High: 0.011,
+    falseCardShare: 0.077,
+    falseCardLow: 0.049,
+    falseCardHigh: 0.113,
+  },
 
   /** Data behind the floor study (docs/rotation_floor_study.md, "Data"). */
   study: {

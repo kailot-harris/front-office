@@ -32,7 +32,8 @@ write_rotation_fixture <- function(obj, path) {
   obj
 }
 
-# One fixture object. kind: "stints", "cards", "map" or "index".
+# One fixture object. kind: "stints", "cards", "estimates", "map" or "index".
+# Estimates: nyk_estimates.json (matches nyk_cards.json), relabelled for other teams.
 rotation_fixture_obj <- function(repo_root, kind, team = "NYK", season_label = "2026-27",
                                  generated_at = "2026-12-01T12:00:00Z") {
   obj <- switch(kind,
@@ -40,6 +41,7 @@ rotation_fixture_obj <- function(repo_root, kind, team = "NYK", season_label = "
     cards  = if (identical(team, "NYK")) .rsf_read(repo_root, "nyk_cards.json")
              else .rsf_relabel(.rsf_read(repo_root, "lal_cards_empty.json"), team),
     map    = .rsf_relabel(.rsf_read(repo_root, "nyk_map.json"), team),
+    estimates = .rsf_relabel(.rsf_read(repo_root, "nyk_estimates.json"), team),
     index  = .rsf_read(repo_root, "index.json"))
   if (kind %in% c("stints")) obj$season <- season_label
   obj$generated_at <- generated_at
@@ -47,8 +49,9 @@ rotation_fixture_obj <- function(repo_root, kind, team = "NYK", season_label = "
 }
 
 # A published-shape directory with NYK and LAL current-season files and index.json.
+# estimates = TRUE adds each team's <team>_estimates.json.
 rotation_fixture_dir <- function(repo_root, dest = tempfile("rot_pub_"), teams = c("NYK", "LAL"),
-                                 generated_at = "2026-12-01T12:00:00Z") {
+                                 generated_at = "2026-12-01T12:00:00Z", estimates = FALSE) {
   dir.create(dest, recursive = TRUE, showWarnings = FALSE)
   for (tm in teams) {
     lt <- tolower(tm)
@@ -58,6 +61,9 @@ rotation_fixture_dir <- function(repo_root, dest = tempfile("rot_pub_"), teams =
                            file.path(dest, sprintf("%s_cards.json", lt)))
     write_rotation_fixture(rotation_fixture_obj(repo_root, "map", tm, generated_at = generated_at),
                            file.path(dest, sprintf("%s_map.json", lt)))
+    if (isTRUE(estimates))
+      write_rotation_fixture(rotation_fixture_obj(repo_root, "estimates", tm, generated_at = generated_at),
+                             file.path(dest, sprintf("%s_estimates.json", lt)))
   }
   write_rotation_fixture(rotation_fixture_obj(repo_root, "index", generated_at = generated_at),
                          file.path(dest, "index.json"))

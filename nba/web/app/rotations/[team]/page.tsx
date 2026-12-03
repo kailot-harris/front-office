@@ -6,10 +6,12 @@ import { RotationTeamShell } from '@/components/rotations/RotationTeamShell';
 import {
   getRotationPilotSlugs,
   readRotationCards,
+  readRotationEstimates,
   readRotationIndex,
   readRotationMap,
   rotationsDataDir,
 } from '@/lib/rotationsData';
+import { slimEstimatesFile } from '@/lib/rotationEstimates';
 import { ROTATION_EXPLORER_SEASONS_FALLBACK } from '@/lib/rotationSplits';
 import { NBA_TEAMS_METADATA } from '@/lib/teams';
 
@@ -25,7 +27,7 @@ export function generateMetadata({ params }: { params: { team: string } }) {
   const name = NBA_TEAMS_METADATA[params.team.toUpperCase()]?.fullName ?? params.team.toUpperCase();
   return {
     title: `${name} Rotations | NBA Analytics`,
-    description: `Rotation analysis for the ${name}: rotation map, checked pairing findings and an explorer.`,
+    description: `Rotation analysis for the ${name}: rotation map, checked pairing findings, ranked pairing estimates and an explorer.`,
   };
 }
 
@@ -35,6 +37,10 @@ export default async function RotationTeamPage({ params }: { params: { team: str
   // Only this team's files are read.
   const cards = await readRotationCards(params.team.toLowerCase());
   const map = await readRotationMap(params.team.toLowerCase());
+  // Estimates are read at build time and passed down (static export): the list
+  // switches stat and minutes option in the browser without a request.
+  const estimatesFile = await readRotationEstimates(params.team.toLowerCase());
+  const estimates = estimatesFile ? slimEstimatesFile(estimatesFile) : null;
   const index = await readRotationIndex();
   // The explorer fetches stints files at runtime; it is told at build time
   // which of them were published with this build so a missing season shows
@@ -50,6 +56,7 @@ export default async function RotationTeamPage({ params }: { params: { team: str
         team={team}
         cards={cards}
         map={map}
+        estimates={estimates}
         seasons={seasons}
         publishedSeasons={publishedSeasons}
       />

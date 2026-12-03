@@ -160,9 +160,10 @@ export function RotationMethodology({ generatedAt }: RotationMethodologyProps) {
             stat&apos;s own base (possessions for the ratings, shots for shooting, and so on).
           </p>
           <p>
-            Ridge regression pulls every term toward zero unless the data push it away. Here each term starts
-            with the weight of {fmt(M.ridgePriorMinutes)} minutes of play at zero, so a pair with few minutes
-            together is pulled in more than a pair with many. That is why the adjusted figure is usually
+            Ridge regression pulls every term toward zero unless the data push it away. Here each pair term
+            starts with the weight of {fmt(M.ridgePriorMinutes)} minutes of play at zero, so a pair with few
+            minutes together is pulled in more than a pair with many. Each player&apos;s own term gets only{' '}
+            {fmt(M.playerPriorMinutes)} minute, so a player&apos;s own level is not mistaken for a pair effect. That is why the adjusted figure is usually
             smaller than the raw one.
           </p>
           <p>
@@ -182,8 +183,10 @@ export function RotationMethodology({ generatedAt }: RotationMethodologyProps) {
             {M.bootstrapUpperPercentile}th percentile of the refitted pair terms.
           </p>
           <p>
-            How much those refits vary also gives a standard error, and from it a p-value: roughly, how often a
-            figure this far from zero would turn up if the pair had no effect at all.
+            The standard error comes from leaving out one game at a time and refitting, and from it a p-value:
+            roughly, how often a figure this far from zero would turn up if the pair had no effect at all. The
+            p-value allows for the season having only so many games. In a check with no real pair effects,
+            about 1 in 100 p-values fell below 1%, as they should.
           </p>
         </div>
       </Section>
@@ -215,9 +218,11 @@ export function RotationMethodology({ generatedAt }: RotationMethodologyProps) {
             {oneIn(M.fdrQ)} of the findings that pass.
           </p>
           <p>
-            In the project&apos;s no-effect simulation ({M.noEffectSeeds} synthetic seasons built with no real
-            pair effects), about 1 team in {oneIn(M.noEffectShare)} still showed one false card. The p-values
-            behind the check run somewhat small, and this is being reviewed.
+            In the project&apos;s no-effect simulation ({fmt(M.calibration.seeds)} synthetic seasons built with
+            no real pair effects), about {asPercent(M.calibration.falseCardShare)} of teams, or 1 in{' '}
+            {oneIn(M.calibration.falseCardShare)}, still showed a false card, within the{' '}
+            {asPercent(M.fdrQ)} the check aims for. The price is that early in a season few teams have any
+            cards.
           </p>
           <p className="text-slate-100">
             So treat a single card as a lead to look into, not proof.

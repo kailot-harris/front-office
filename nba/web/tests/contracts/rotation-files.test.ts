@@ -11,7 +11,7 @@
  *
  *   ROTATION_FILES_DIR=/tmp/r2out npx vitest run tests/contracts/rotation-files.test.ts
  *
- * Every `*_stints_*.json`, `*_cards.json` and `*_map.json` file there, and
+ * Every `*_stints_*.json`, `*_cards.json`, `*_estimates.json` and `*_map.json` file there, and
  * `index.json` when present, must parse with its schema and pass its
  * invariants; the directory must hold at least one stint file, and the
  * index's `seasons` must be the seasons that have stint files there (stints
@@ -24,12 +24,20 @@ import path from 'path';
 import { describe, it, expect } from 'vitest';
 import {
   RotationCardsFileSchema,
+  RotationEstimatesFileSchema,
   RotationIndexSchema,
   RotationMapFileSchema,
   RotationStintsFileSchema,
 } from './schemas';
-import { cardViolations, indexViolations, mapViolations, stintViolations } from './rotationInvariants';
-import type { RotationCardsFile, RotationIndex, RotationMapFile, RotationStintsFile } from '@/lib/types';
+import {
+  cardViolations,
+  estimateViolations,
+  estimatesVsCardsViolations,
+  indexViolations,
+  mapViolations,
+  stintViolations,
+} from './rotationInvariants';
+import type { RotationCardsFile, RotationEstimatesFile, RotationIndex, RotationMapFile, RotationStintsFile } from '@/lib/types';
 
 const PUBLISHED_DIR = path.resolve(__dirname, '../../public/data/rotations');
 const FROM_ENV = process.env.ROTATION_FILES_DIR;
@@ -38,6 +46,7 @@ const LABEL = FROM_ENV ? 'ROTATION_FILES_DIR' : 'public/data/rotations';
 const all = DIR && fs.existsSync(DIR) ? fs.readdirSync(DIR).sort() : [];
 const files = all.filter((f) => /^[a-z]{3}_stints_\d{4}-\d{2}\.json$/.test(f));
 const cardFiles = all.filter((f) => /^[a-z]{3}_cards\.json$/.test(f));
+const estimateFiles = all.filter((f) => /^[a-z]{3}_estimates\.json$/.test(f));
 const mapFiles = all.filter((f) => /^[a-z]{3}_map\.json$/.test(f));
 const read = (name: string): unknown => JSON.parse(fs.readFileSync(path.join(DIR!, name), 'utf-8'));
 
@@ -68,6 +77,21 @@ describe.skipIf(!DIR)(`rotation files in ${LABEL}`, () => {
       const f = parsed.data as RotationCardsFile;
       expect(name).toBe(`${f.team.toLowerCase()}_cards.json`);
       expect(cardViolations(f).slice(0, 20)).toEqual([]);
+    });
+  }
+
+  for (const name of estimateFiles) {
+    it(`${name}: schema, estimate invariants and agreement with the cards file`, () => {
+      const parsed = RotationEstimatesFileSchema.safeParse(read(name));
+      expect(parsed.success ? [] : parsed.error.issues.slice(0, 10)).toEqual([]);
+      if (!parsed.success) return;
+      const f = parsed.data as RotationEstimatesFile;
+      expect(name).toBe(`${f.team.toLowerCase()}_estimates.json`);
+      expect(estimateViolations(f).slice(0, 20)).toEqual([]);
+      const cardsName = name.replace('_estimates.json', '_cards.json');
+      if (all.includes(cardsName)) {
+        expect(estimatesVsCardsViolations(f, read(cardsName) as RotationCardsFile).slice(0, 20)).toEqual([]);
+      }
     });
   }
 

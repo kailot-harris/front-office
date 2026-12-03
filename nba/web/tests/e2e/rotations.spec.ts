@@ -14,6 +14,7 @@ import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { ROTATION_DATA_MISSING_MESSAGE } from '../../lib/rotationsConfig';
 import { ROTATION_EXPLORER_SEASONS_FALLBACK } from '../../lib/rotationSplits';
+import { ROTATION_ESTIMATES_MISSING_MESSAGE } from '../../lib/rotationEstimates';
 
 const ROUTES = ['/rotations', '/rotations/nyk'] as const;
 const BLOCKING = new Set(['serious', 'critical']);
@@ -21,6 +22,7 @@ const ROTATIONS_DIR = path.join(process.cwd(), 'public', 'data', 'rotations');
 const isPublished = (file: string): boolean => fs.existsSync(path.join(ROTATIONS_DIR, file));
 const NYK_MAP_PUBLISHED = isPublished('nyk_map.json');
 const NYK_CARDS_PUBLISHED = isPublished('nyk_cards.json');
+const NYK_ESTIMATES_PUBLISHED = isPublished('nyk_estimates.json');
 // Seasons the explorer offers: the committed index's `seasons`, else the fallback.
 const EXPLORER_SEASONS: readonly string[] = (() => {
   if (!isPublished('index.json')) return ROTATION_EXPLORER_SEASONS_FALLBACK;
@@ -98,6 +100,39 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
     const results = await new AxeBuilder({ page })
       .include('[data-testid="slot-insight-cards"]')
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    const blocking = results.violations
+      .filter((v) => BLOCKING.has(v.impact ?? ''))
+      .map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.map((n) => n.target.join(' ')) }));
+    expect(blocking, JSON.stringify(blocking, null, 2)).toEqual([]);
+  });
+}
+
+// Ranked pairings slot (NBA_analytics#294 step 3): the list when
+// nyk_estimates.json is committed (its controls write to the URL and a bad
+// query value falls back), else the not-published message, scoped to the
+// slot, in both colour schemes.
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`/rotations/nyk ranked pairings slot has no serious or critical violations in ${colorScheme} mode`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+    await page.goto('/rotations/nyk?stat=bogus', { waitUntil: 'load' });
+    const slot = page.getByTestId('slot-ranked-pairings');
+    await expect(slot.getByRole('heading', { name: 'Ranked pairings' })).toBeVisible();
+    if (NYK_ESTIMATES_PUBLISHED) {
+      await expect(slot.getByTestId('rotation-estimates')).toBeVisible();
+      await expect(slot.getByLabel('Stat')).toHaveValue('net_rating');
+      await slot.getByLabel('Sort by').selectOption('minutes');
+      await expect(page).toHaveURL(/[?&]sort=minutes/);
+      await page.reload({ waitUntil: 'load' });
+      await expect(page.getByTestId('slot-ranked-pairings').getByLabel('Sort by')).toHaveValue('minutes');
+    } else {
+      await expect(slot.getByTestId('rotation-estimates-missing')).toHaveText(ROTATION_ESTIMATES_MISSING_MESSAGE);
+    }
+
+    const results = await new AxeBuilder({ page })
+      .include('[data-testid="slot-ranked-pairings"]')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
       .analyze();
     const blocking = results.violations

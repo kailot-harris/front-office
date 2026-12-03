@@ -123,8 +123,12 @@ cat(sprintf(paste0("     %d stints; %d tests; pair minutes %.0f; adjusted %.2f, 
 ok("built-in pair qualifies at the 300-minute floor", nrow(row) == 1L && isTRUE(row$qualified))
 ok("se, p_value and p_value_bootstrap columns present; p_value_uncorrected dropped",
    all(c("se", "p_value", "p_value_bootstrap") %in% names(rk)) && !("p_value_uncorrected" %in% names(rk)))
-ok("p_value is the normal approximation from the bootstrap SE",
-   isTRUE(all.equal(qk$p_value, 2 * pnorm(-abs(qk$adjusted / qk$se)))))
+n_games_k <- length(unique(vapply(known$stints, function(s) s$game_id, character(1))))
+ok("p_value is the t approximation (games - 1 df) from the jackknife SE",
+   isTRUE(all.equal(qk$p_value, 2 * pt(-abs(qk$adjusted / qk$se), n_games_k - 1L))))
+ok("se and p_value do not depend on the bootstrap draws",
+   isTRUE(all.equal(fit_rotation_models(known, n_boot = 0, stats = "oreb_rate")$p_value,
+                    rk$p_value[rk$stat == "oreb_rate"])))
 ok("interval covers the true +10 effect", isTRUE(row$interval_low <= 10 && 10 <= row$interval_high))
 ok("interval excludes zero for the built-in effect", isTRUE(row$interval_low > 0))
 ok(sprintf("FDR method is BH (got %s)", ROTATION_FDR_METHOD), identical(ROTATION_FDR_METHOD, "BH"))
@@ -135,20 +139,28 @@ ok("interval contains the point estimate",
    all(with(rk[rk$qualified, ], interval_low <= adjusted + 1e-9 & adjusted <= interval_high + 1e-9)))
 
 # ------------------------------------------------------------------------------
-cat("4. No pair effects: share of seeds with any false card (BH, Impact family)\n")
+cat("4. No pair effects: p-value calibration and false-card share (BH, Impact family)\n")
 # For each no-effect seed, a "false card" is any pair x Impact-stat test that
 # passes rotation_fdr_pass() when the correction family is the seed's qualified
 # pair x Impact-stat tests only, as card selection does (#317): adjusted p
 # (ROTATION_FDR_METHOD, BH) <= ROTATION_FDR_Q and an interval excluding zero.
 # Style tests are not in the family and never become cards. Under a complete
 # null the FDR equals the chance of any discovery, so q = 0.10 allows one in up
-# to about 10% of runs; the check allows 0.20 to leave room for noise over
+# to about 10% of runs; the check allows 0.15 to leave room for noise over
 # NULL_SEEDS seeds and for the correlation between a pair's stats.
-# Measured at N_BOOT = 200 (#317): 4 of 20 seeds, share 0.20, for BH on Impact
-# (seeds 106, 108, 111, 119), against 0.05 for BY on all stats and 0.45 for BH
-# on all stats. The share sits at NULL_MAX_SHARE; do not loosen it.
+# Before #318 (bootstrap-SE normal p, every ridge term at 100 minutes) this was
+# 4 of 20 seeds, share 0.20; with the jackknife-SE t p and weak player priors
+# it is 0 of 20.
+# Measured at N_BOOT = 200 (#318): 0 of 20 seeds, share 0.00, for BH on Impact.
+# The calibration guard also pools every stat's tests: the share
+# with p < 0.01 must stay near 0.01, and the standard deviation of usage's z = adjusted / se
+# near 1 (about 1.24 before #318). The full study, with intervals, is
+# tools/study_rotation_pvalue_calibration.R. Do not loosen these limits.
 NULL_SEEDS <- 20L
-NULL_MAX_SHARE <- 0.20
+NULL_MAX_SHARE <- 0.15
+NULL_MAX_P01 <- 0.016
+NULL_MAX_USAGE_SD_Z <- 1.12
+all_p <- numeric(0); usage_z <- numeric(0)
 IMPACT_STATS <- ROTATION_STATS[vapply(ROTATION_STATS, function(s)
   identical(get0(paste0("ROTATION_STAT_CATEGORY_", toupper(s)), ifnotfound = NA_character_), "impact"),
   logical(1))]
@@ -159,6 +171,9 @@ for (i in seq_len(NULL_SEEDS)) {
   s <- 100L + i
   nul <- make_synthetic_rotation_file(seed = s, pair_effect = NULL)
   rn <- fit_rotation_models(nul, n_boot = N_BOOT, seed = s)
+  qa <- rn[rn$qualified & is.finite(rn$p_value), ]
+  all_p <- c(all_p, qa$p_value)
+  usage_z <- c(usage_z, (qa$adjusted / qa$se)[qa$stat == "usage"])
   q <- rn[rn$qualified & is.finite(rn$p_value) & rn$stat %in% IMPACT_STATS, ]
   q$p_fdr <- rotation_fdr_adjust(q$p_value)
   passed <- rotation_fdr_pass(q$p_value, q$interval_low, q$interval_high)
@@ -178,6 +193,11 @@ cat(sprintf("     seeds with any pass: %d of %d (share %.2f)\n", sum(seed_any), 
 cat(sprintf("     passes by stat: %s\n",
             if (any(by_stat > 0)) paste(sprintf("%s %d", names(by_stat)[by_stat > 0], by_stat[by_stat > 0]),
                                         collapse = ", ") else "none"))
+p01 <- mean(all_p < 0.01); sdz <- stats::sd(usage_z)
+cat(sprintf("     all stats: %d tests, share with p < 0.01 %.4f; usage: %d tests, sd of z %.3f\n",
+            length(all_p), p01, length(usage_z), sdz))
+ok(sprintf("share of null tests with p < 0.01 %.4f <= %.3f", p01, NULL_MAX_P01), p01 <= NULL_MAX_P01)
+ok(sprintf("sd of usage z under no effect %.3f <= %.2f", sdz, NULL_MAX_USAGE_SD_Z), sdz <= NULL_MAX_USAGE_SD_Z)
 ok(sprintf("share of null seeds with any pass %.2f <= %.2f over %d seeds", share, NULL_MAX_SHARE, NULL_SEEDS),
    share <= NULL_MAX_SHARE)
 

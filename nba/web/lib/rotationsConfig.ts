@@ -26,6 +26,14 @@ export const ROTATION_PILOT_TEAM_SLUGS_FALLBACK: readonly string[] = [
  */
 export const ROTATION_MAX_CARDS = 9;
 
+/**
+ * Mirror ROTATION_ESTIMATE_MINUTES_OPTIONS / ROTATION_ESTIMATE_MINUTES_DEFAULT
+ * in config.R: the "minutes together" choices of the ranked estimates list and
+ * the one a page opens on (checked by tests/unit/rotationEstimatesConfig.test.ts).
+ */
+export const ROTATION_ESTIMATE_MINUTES_OPTIONS: readonly number[] = [100, 250, 450];
+export const ROTATION_ESTIMATE_MINUTES_DEFAULT = 250;
+
 /** Shown wherever a rotation file the page needs does not exist yet. */
 export const ROTATION_DATA_MISSING_MESSAGE = 'Rotation data has not been published yet.';
 
