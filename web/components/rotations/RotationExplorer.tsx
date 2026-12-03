@@ -154,7 +154,16 @@ export function RotationExplorer({
   const seasons = seasonsProp && seasonsProp.length > 0 ? seasonsProp : ROTATION_EXPLORER_SEASONS_FALLBACK;
   const floors = useMemo(() => resolveFloors(floorsProp), [floorsProp]);
   const searchParams = useSearchParams();
-  const paramsKey = searchParams?.toString() ?? '';
+  // Only the explorer's own params: the ranked list writes stat/min/sort/show
+  // to the same query, and a change there must not reset the selection.
+  const paramsKey = (() => {
+    const q = new URLSearchParams();
+    for (const k of ['season', 'on', 'off']) {
+      const v = searchParams?.get(k);
+      if (v !== null && v !== undefined) q.set(k, v);
+    }
+    return q.toString();
+  })();
   const [sel, setSel] = useState<Selection>(() => selectionFromParams(searchParams, seasons));
   const [load, setLoad] = useState<LoadState>(() =>
     publishedSeasons && !publishedSeasons.includes(sel0(searchParams, seasons))

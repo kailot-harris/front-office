@@ -6,7 +6,7 @@
  */
 import { promises as fs } from 'fs';
 import path from 'path';
-import type { RotationCardsFile, RotationIndex, RotationMapFile } from '@/lib/types';
+import type { RotationCardsFile, RotationEstimatesFile, RotationIndex, RotationMapFile } from '@/lib/types';
 import { ROTATION_PILOT_TEAM_SLUGS_FALLBACK, rotationTeamSlug } from '@/lib/rotationsConfig';
 
 export const rotationsDataDir = (): string =>
@@ -40,6 +40,15 @@ export function readRotationCards(
 ): Promise<RotationCardsFile | null> {
   if (!/^[a-z]{2,4}$/.test(slug)) return Promise.resolve(null);
   return readJsonOrNull<RotationCardsFile>(path.join(dataDir, `${slug}_cards.json`));
+}
+
+/** rotations/<slug>_estimates.json for one team only, or null when it has not been published. */
+export function readRotationEstimates(
+  slug: string,
+  dataDir: string = rotationsDataDir(),
+): Promise<RotationEstimatesFile | null> {
+  if (!/^[a-z]{2,4}$/.test(slug)) return Promise.resolve(null);
+  return readJsonOrNull<RotationEstimatesFile>(path.join(dataDir, `${slug}_estimates.json`));
 }
 
 /** rotations/<slug>_map.json for one team only, or null when it has not been published. */
