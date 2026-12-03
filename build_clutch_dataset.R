@@ -60,6 +60,7 @@ suppressPackageStartupMessages({
 })
 
 source(file.path(.THIS_DIR, "config.R"), local = TRUE)
+source(file.path(.THIS_DIR, "R", "clutch_dwpa.R"), local = TRUE)
 
 # Minimum sample threshold (NBA#90). Below this many clutch field-goal attempts a
 # player is published unranked, with no clutch rates and no archetype. 20 is the
@@ -206,7 +207,8 @@ build_clutch_dataset <- function(proj_players_file = WEB_JSON_PROJECTIONS_SEASON
                                  pbp_file = current_season_cache("pbp"),
                                  box_file = current_season_cache("player_box"),
                                  output_json = WEB_JSON_CLUTCH_LEVERAGE_METRICS,
-                                 cache_dir = CACHE_DIR) {
+                                 cache_dir = CACHE_DIR,
+                                 stints_file = file.path(CACHE_DIR, "stint_lineups.rds")) {
   cat(">>> [CLUTCH ENGINE] Initializing True Clutch & Leverage Creation Engine...\n")
 
   # Load existing player projections
@@ -228,6 +230,22 @@ build_clutch_dataset <- function(proj_players_file = WEB_JSON_PROJECTIONS_SEASON
   clutch <- filter_clutch_pbp(pbp)
   cat(sprintf(">>> Filtered %d clutch event records across %d close games.\n",
               nrow(clutch), length(unique(clutch$game_id))))
+
+  stints_df <- NULL
+  if (!is.null(stints_file) && file.exists(stints_file)) {
+    st_raw <- readRDS(stints_file)
+    if ("season" %in% names(st_raw)) {
+      stints_df <- st_raw[st_raw$season == CURRENT_SEASON, , drop = FALSE]
+    } else {
+      stints_df <- st_raw
+    }
+    cat(sprintf(">>> Loaded %d stint rows for %s from '%s'.\n", nrow(stints_df), season_label(), stints_file))
+  } else {
+    cat(">>> [NOTE] No stint_lineups.rds found; computing event-credited c-dWPA only.\n")
+  }
+  def_wpa <- compute_clutch_defensive_wpa(pbp, box_df, stints_df = stints_df)
+  cat(sprintf(">>> Defensive qualification floor: %d clutch games (median team games = %d).\n",
+              def_wpa$min_def_games, def_wpa$median_team_games))
 
   # Ingest regular season player box scores for baseline TS% and TOV%
   cat(sprintf(">>> Ingested %d regular-season player box scores for baseline calibration.\n", nrow(box_df)))
@@ -419,16 +437,22 @@ build_clutch_dataset <- function(proj_players_file = WEB_JSON_PROJECTIONS_SEASON
     mid_pct <- if (mid_fga > 0) round((mid_fgm / mid_fga) * 100, 1) else 0.0
     three_pct <- if (three_fga > 0) round((three_fgm / three_fga) * 100, 1) else 0.0
 
+    # Three-lens Clutch Defensive WPA (independent of offensive MIN_CLUTCH_FGA)
+    dw <- def_wpa$by_player[[p_id]]
+    c_games <- if (!is.null(dw)) dw$clutchGames else if (nrow(tm) > 0) as.integer(tm$clutch_games) else 0L
+    qualified_def <- if (!is.null(dw)) isTRUE(dw$qualifiedDef) else FALSE
+    empty_ci <- list(est = NA_real_, se = NA_real_, ciLow = NA_real_, ciHigh = NA_real_)
+    dw_event <- if (!is.null(dw)) dw$cDwpaEvent else empty_ci
+    dw_oncourt <- if (!is.null(dw)) dw$cDwpaOnCourt else empty_ci
+    dw_hybrid <- if (!is.null(dw)) dw$cDwpaHybrid else empty_ci
+    c_dwpa_scalar <- if (!is.null(dw_hybrid$est) && !is.na(dw_hybrid$est)) dw_hybrid$est else if (!is.null(dw_event$est) && !is.na(dw_event$est)) dw_event$est else NA_real_
+
     if (has_sufficient_sample) {
       c_fgm <- sh$clutch_fgm
       c_fta <- if (nrow(ft) > 0) ft$clutch_fta else 0L
       c_ftm <- if (nrow(ft) > 0) ft$clutch_ftm else 0L
       c_pts <- sh$clutch_fg_pts + c_ftm
       c_tov <- if (nrow(tv) > 0) tv$clutch_tov else 0L
-      c_dreb <- if (nrow(dr) > 0) dr$clutch_dreb else 0L
-      c_blk <- if (nrow(bk) > 0) bk$clutch_blk else 0L
-      c_stl <- if (nrow(st) > 0) st$clutch_stl else 0L
-      c_gp <- if (nrow(tm) > 0) tm$clutch_games else 0L  # 0 clutch games; the "+ 8" prior below keeps c-dWPA finite
 
       # Empirical Clutch MPG
       clutch_min_pg <- if (nrow(tm) > 0) round(pmin(5.0, pmax(0.5, tm$avg_clutch_mpg)), 1) else NA_real_
@@ -450,13 +474,10 @@ build_clutch_dataset <- function(proj_players_file = WEB_JSON_PROJECTIONS_SEASON
       base_tov_rate <- if (nrow(bx) > 0) bx$base_tov_rate else NA_real_
       tov_fragility <- round(clutch_tov_rate - base_tov_rate, 1)  # NA when baseline unobserved
 
-      # Clutch Defensive Win Probability Added (c-dWPA) in percentage points
-      c_dwpa <- round((c_dreb * 0.12 + c_stl * 0.35 + c_blk * 0.40 + 2.0) / (c_gp + 8) * 6, 2)
-
       # Archetype based on empirical metrics
       clutch_archetype <- if (usci_score >= 65.0) "Elite Late-Game Closer & Iso Engine" else
                           if (isTRUE(ts_delta >= 2.0)) "High-Pressure True Shooting Riser" else
-                          if (c_dwpa >= 1.5) "Late-Game Defensive Anchor & Lock" else
+                          if (!is.na(c_dwpa_scalar) && c_dwpa_scalar >= 1.5) "Late-Game Defensive Anchor & Lock" else
                           if (unassisted_fgm_pct <= 35.0 && clutch_ts_pct >= 58.0) "Dead-Eye Spot-Up Release Valve" else
                           "Situational Rotation Finisher"
     } else {
@@ -468,7 +489,6 @@ build_clutch_dataset <- function(proj_players_file = WEB_JSON_PROJECTIONS_SEASON
       unassisted_fgm_pct <- NA_real_
       clutch_ppp <- NA_real_
       tov_fragility <- NA_real_
-      c_dwpa <- NA_real_
       clutch_archetype <- NA_character_
     }
 
@@ -478,7 +498,9 @@ build_clutch_dataset <- function(proj_players_file = WEB_JSON_PROJECTIONS_SEASON
       team = team,
       position = pos,
       clutchFga = as.integer(c_fga),
+      clutchGames = c_games,
       qualified = has_sufficient_sample,
+      qualifiedDef = qualified_def,
       clutchRank = NA_integer_,
       clutchArchetype = clutch_archetype,
       clutchMpg = clutch_min_pg,
@@ -490,7 +512,10 @@ build_clutch_dataset <- function(proj_players_file = WEB_JSON_PROJECTIONS_SEASON
       unassistedFgmPct = unassisted_fgm_pct,
       clutchPpp = clutch_ppp,
       tovFragility = tov_fragility,
-      cDwpa = c_dwpa,
+      cDwpa = c_dwpa_scalar,
+      cDwpaEvent = dw_event,
+      cDwpaOnCourt = dw_oncourt,
+      cDwpaHybrid = dw_hybrid,
       shotBreakdown = list(
         totalClutchFga = as.integer(rim_fga + mid_fga + three_fga),
         rim = list(fga = rim_fga, fgm = rim_fgm, pct = rim_pct),
@@ -522,6 +547,8 @@ build_clutch_dataset <- function(proj_players_file = WEB_JSON_PROJECTIONS_SEASON
     season = season_label(),
     throughDate = through_date,
     generatedAt = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
+    minDefGames = def_wpa$min_def_games,
+    medianTeamGames = def_wpa$median_team_games,
     profiles = clutch_profiles
   )
   jsonlite::write_json(clutch_payload, output_json, pretty = TRUE, auto_unbox = TRUE, na = "null")

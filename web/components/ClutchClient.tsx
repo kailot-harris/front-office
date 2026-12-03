@@ -1,9 +1,16 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ClutchProfile, CLUTCH_MIN_FGA } from '@/lib/clutchTypes';
+import Link from 'next/link';
+import {
+  ClutchProfile,
+  CLUTCH_MIN_FGA,
+  ConfidenceLevel,
+  computeClutchCiBounds,
+} from '@/lib/clutchTypes';
 import { ClutchShotBreakdownCard } from './ClutchShotBreakdownCard';
 import { PressureResiliencePlot } from './PressureResiliencePlot';
+import { ClutchDefensePanel, formatSignedPct } from './ClutchDefensePanel';
 import { Flame, Search, ChevronRight, Activity, Crosshair, ArrowUpDown, Shield } from 'lucide-react';
 import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import type { SeasonWindow } from '@/lib/seasonWindow';
@@ -14,6 +21,8 @@ interface ClutchClientProps {
   initialProfiles: ClutchProfile[];
   /** Season label and last-game date read from the published JSON; null when the file is unreadable. */
   seasonWindow: SeasonWindow | null;
+  /** Minimum clutch games for defensive c-dWPA qualification (defaults to 5). */
+  minDefGames?: number;
 }
 
 /**
@@ -39,11 +48,16 @@ export function qualifiedUsciRange(
   };
 }
 
-export const ClutchClient: React.FC<ClutchClientProps> = ({ initialProfiles, seasonWindow }) => {
+export const ClutchClient: React.FC<ClutchClientProps> = ({
+  initialProfiles,
+  seasonWindow,
+  minDefGames = 5,
+}) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [sortKey, setSortKey] = useState<'usciScore' | 'clutchTsPct' | 'cDwpa' | 'clutchUsgPct'>('usciScore');
   const [sampleView, setSampleView] = useState<'QUALIFIED' | 'ALL'>('QUALIFIED');
   const [selectedArchetypeFilter, setSelectedArchetypeFilter] = useState<string>('ALL');
+  const [confidenceLevel, setConfidenceLevel] = useState<ConfidenceLevel>(95);
 
   const qualifiedCount = initialProfiles.filter(isQualified).length;
   const usciRange = qualifiedUsciRange(initialProfiles);
@@ -113,6 +127,11 @@ export const ClutchClient: React.FC<ClutchClientProps> = ({ initialProfiles, sea
           <p className="text-sm text-zinc-400 max-w-2xl mt-1">
             Filtering non-competitive garbage time to evaluate unassisted isolation scoring (USCI), pressure True Shooting % deltas,
             turnover fragility under late-game blitzes, and clutch defensive stops (c-dWPA).
+          </p>
+          <p className="text-sm mt-2">
+            <Link href="/clutch/methodology" className="font-medium text-indigo-400 hover:underline">
+              How the clutch metrics work
+            </Link>
           </p>
         </div>
       </div>
@@ -272,7 +291,7 @@ export const ClutchClient: React.FC<ClutchClientProps> = ({ initialProfiles, sea
                           ? (profile.usciScore != null ? `${profile.usciScore}` : 'N/A')
                           : sortKey === 'clutchTsPct'
                           ? (profile.clutchTsPct != null ? `${profile.clutchTsPct}%` : 'N/A')
-                          : (profile.cDwpa != null ? `+${profile.cDwpa}%` : 'N/A')}
+                          : formatSignedPct(profile.cDwpa)}
                       </div>
                       <div className="text-[11px] sm:text-[9px] text-zinc-500 uppercase">
                         {sortKey === 'usciScore' ? 'USCI' : sortKey === 'clutchTsPct' ? 'TS%' : 'c-dWPA'}
@@ -336,7 +355,7 @@ export const ClutchClient: React.FC<ClutchClientProps> = ({ initialProfiles, sea
                 </div>
                 <div className="px-3 py-2 rounded-xl bg-rose-950/60 border border-rose-800/80 text-center">
                   <div className="text-[11px] text-rose-400 font-medium">c-dWPA</div>
-                  <div className="text-base font-bold text-rose-200">{selectedProfile.cDwpa != null ? `+${selectedProfile.cDwpa}%` : 'N/A'}</div>
+                  <div className="text-base font-bold text-rose-200">{formatSignedPct(selectedProfile.cDwpa)}</div>
                 </div>
               </div>
             </div>
@@ -352,6 +371,14 @@ export const ClutchClient: React.FC<ClutchClientProps> = ({ initialProfiles, sea
             profiles={initialProfiles}
             selectedProfile={selectedProfile}
             onSelectProfile={(p) => setSelectedProfile(p)}
+          />
+
+          {/* Three-Lens Clutch Defensive WPA with Confidence Intervals */}
+          <ClutchDefensePanel
+            profile={selectedProfile}
+            confidenceLevel={confidenceLevel}
+            onConfidenceLevelChange={setConfidenceLevel}
+            minDefGames={minDefGames}
           />
 
           {/* Explanatory Metric Callout Cards */}
@@ -377,10 +404,14 @@ export const ClutchClient: React.FC<ClutchClientProps> = ({ initialProfiles, sea
             <div className="p-3.5 rounded-xl bg-zinc-950/60 border border-zinc-800/80">
               <div className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5 mb-1">
                 <Shield className="w-3.5 h-3.5 text-emerald-400" />
-                Clutch dWPA: {selectedProfile.cDwpa != null ? `+${selectedProfile.cDwpa}%` : 'N/A'}
+                Clutch dWPA: {(() => {
+                  const b = computeClutchCiBounds(selectedProfile.cDwpaHybrid, confidenceLevel);
+                  if (b) return `${formatSignedPct(b.est)} (±${b.moe.toFixed(2)}%)`;
+                  return formatSignedPct(selectedProfile.cDwpa);
+                })()}
               </div>
               <p className="text-[11px] text-zinc-400 leading-relaxed">
-                Net team win probability added exclusively through late-game defensive stops, contests, deflections, and rebounds.
+                Hybrid Empirical Bayes defensive &Delta;WP per clutch game (50% credited steals/blocks/DREBs/fouls + 50% 5-man on-court stops) with {confidenceLevel}% CI.
               </p>
             </div>
           </div>
