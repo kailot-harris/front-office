@@ -1399,6 +1399,86 @@ ok("explainability/<id>.json envelope writes once, skips a generated_at-only rew
 unlink(rlr_p2_dir, recursive = TRUE)
 
 # ------------------------------------------------------------------------------
+section("9. game_flow from real play-by-play (fixture: game 401909299, ATL at CHI, 1 OT)")
+# ------------------------------------------------------------------------------
+# tests/fixtures/game_flow_pbp_ot_game.csv is a slice of cache/nba_pbp_2027.rds for
+# game 401909299: every row where the score changed plus the first row of each period.
+# Box-score final from cache/matchups_team_box_2027.rds: CHI (home) 125, ATL (away) 117.
+gf_pbp <- read.csv(file.path(REPO_ROOT, "tests", "fixtures", "game_flow_pbp_ot_game.csv"),
+                   stringsAsFactors = FALSE)
+gf_log <- character(0)
+gf_res <- mod_env$build_game_flow(gf_pbp, final_home = 125L, final_away = 117L,
+                                  game_id = "401909299",
+                                  log_fn = function(m) gf_log <<- c(gf_log, m))
+gf <- gf_res$flow
+tl <- gf$timeline
+sc_rows <- gf_pbp[c(TRUE, diff(gf_pbp$home_score) != 0 | diff(gf_pbp$away_score) != 0) &
+                    (gf_pbp$home_score + gf_pbp$away_score) > 0, ]
+ok("game_flow filled and nothing logged for a reconciling game",
+   identical(gf_res$reason, "filled") && length(gf_log) == 0L)
+ok("timeline starts with a 0-0 tip-off point at elapsed 0, period 1",
+   identical(tl[[1]]$home_score, 0L) && identical(tl[[1]]$away_score, 0L) &&
+     tl[[1]]$elapsed_sec == 0 && identical(tl[[1]]$period, 1L) && is.null(tl[[1]]$model_home_win_prob))
+ok("one timeline point per scoring play, in order, with margin = home - away",
+   length(tl) == nrow(sc_rows) + 1L &&
+     all(vapply(seq_len(nrow(sc_rows)), function(i)
+       tl[[i + 1L]]$home_score == sc_rows$home_score[i] && tl[[i + 1L]]$away_score == sc_rows$away_score[i] &&
+         tl[[i + 1L]]$margin == sc_rows$home_score[i] - sc_rows$away_score[i], logical(1))) &&
+     all(diff(vapply(tl, function(p) p$elapsed_sec, numeric(1))) >= 0))
+ot_pts <- Filter(function(p) p$period == 5L, tl)
+last_row <- sc_rows[nrow(sc_rows), ]
+ok("elapsed_sec runs past regulation in OT (2880 + 300 - clock) and every model_home_win_prob is null",
+   length(ot_pts) > 0L && all(vapply(ot_pts, function(p) p$elapsed_sec > 2880 && p$elapsed_sec <= 3180, logical(1))) &&
+     near_eq(tl[[length(tl)]]$elapsed_sec, 2880 + 300 - (last_row$clock_minutes * 60 + last_row$clock_seconds), 0.051) &&
+     all(vapply(tl, function(p) is.null(p$model_home_win_prob), logical(1))))
+ok("elapsed_sec helper: Q2 at 6:00 = 1080, OT1 at 5:00 = 2880, OT2 at 0:00 = 3480",
+   identical(mod_env$game_flow_elapsed_sec(c(2L, 5L, 6L), c(360, 300, 0)), c(1080, 2880, 3480)))
+end_by_p <- function(col) vapply(1:5, function(p) max(gf_pbp[[col]][gf_pbp$period_number <= p]), numeric(1))
+ok("linescore labels 1-4 then OT1, and per-period points sum to the final",
+   identical(unlist(gf$linescore$periods), c("1", "2", "3", "4", "OT1")) &&
+     identical(as.numeric(unlist(gf$linescore$home_period_pts)), diff(c(0, end_by_p("home_score")))) &&
+     identical(as.numeric(unlist(gf$linescore$away_period_pts)), diff(c(0, end_by_p("away_score")))) &&
+     sum(unlist(gf$linescore$home_period_pts)) == 125 && sum(unlist(gf$linescore$away_period_pts)) == 117)
+mg <- c(0, sc_rows$home_score - sc_rows$away_score)
+exp_changes <- 0L; cur <- 0
+for (m in mg) { s <- sign(m); if (s != 0) { if (cur != 0 && s != cur) exp_changes <- exp_changes + 1L; cur <- s } }
+exp_ties <- sum(vapply(2:length(mg), function(i) mg[i] == 0 && mg[i - 1L] != 0, logical(1)))
+ok("largest leads are the largest positive margin per side",
+   gf$largest_lead_home == max(0, mg) && gf$largest_lead_away == max(0, -mg))
+ok("lead_changes counts switches of leader (ties alone are not a change)",
+   gf$lead_changes == exp_changes && exp_changes > 0L)
+ok("times_tied counts the score becoming tied after tip-off",
+   gf$times_tied == exp_ties && exp_ties > 0L)
+gf_log <- character(0)
+bad <- mod_env$build_game_flow(gf_pbp, final_home = 127L, final_away = 117L, game_id = "401909299",
+                               log_fn = function(m) gf_log <<- c(gf_log, m))
+ok("final score disagreeing with the box score gives NULL game_flow and logs the game",
+   is.null(bad$flow) && identical(bad$reason, "reconcile") &&
+     length(gf_log) == 1L && grepl("401909299", gf_log[1], fixed = TRUE))
+gf_log <- character(0)
+miss <- mod_env$build_game_flow(gf_pbp[0, ], final_home = 125L, final_away = 117L, game_id = "401909299",
+                                log_fn = function(m) gf_log <<- c(gf_log, m))
+ok("missing play-by-play gives NULL game_flow and logs the game",
+   is.null(miss$flow) && identical(miss$reason, "missing_pbp") && grepl("401909299", gf_log[1], fixed = TRUE))
+
+# export_game_details wiring: filled / missing / reconcile statuses, and serialized JSON shape.
+gf_tb <- data.frame(game_id = "401909299", game_date = "2026-11-12", season = 2027L, season_type = 2L,
+                    team_home_away = c("away", "home"), team_abbreviation = c("ATL", "CHI"),
+                    team_score = c(117, 125), team_winner = c(FALSE, TRUE), stringsAsFactors = FALSE)
+gf_dir <- file.path(tempdir(), "gbd_game_flow"); unlink(gf_dir, recursive = TRUE); dir.create(gf_dir)
+gf_payload <- mod_env$build_game_detail_payload(
+  game_id = "401909299", team_box_game = gf_tb,
+  player_box_game = data.frame(game_id = "401909299", stringsAsFactors = FALSE)[0, , drop = FALSE],
+  pbp_game = gf_pbp, log_fn = function(m) NULL)
+ok("payload without a box score keeps game_flow NULL (incomplete games stay null)",
+   is.null(gf_payload$data$game_flow))
+js <- jsonlite::fromJSON(mod_env$serialize_game_detail_json(list(game_flow = gf)), simplifyVector = FALSE)$game_flow
+ok("serialized game_flow keeps arrays and null model_home_win_prob",
+   is.list(js$linescore$periods) && length(js$linescore$periods) == 5L &&
+     "model_home_win_prob" %in% names(js$timeline[[1]]) && is.null(js$timeline[[1]]$model_home_win_prob))
+unlink(gf_dir, recursive = TRUE)
+
+# ------------------------------------------------------------------------------
 cat(sprintf("\n%d checks, %d failure(s).\n", checks, failures))
 if (failures > 0L) quit(status = 1L)
 cat("ALL CHECKS PASSED\n")

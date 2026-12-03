@@ -1291,6 +1291,131 @@ build_game_explainability <- function(game_row, ensemble_ratings = NULL, log_row
   )
 }
 
+# ------------------------------------------------------------------------------
+# Game flow from play-by-play (score timeline, linescore, leads)
+# ------------------------------------------------------------------------------
+# Source: the hoopR/ESPN play-by-play cache cache/nba_pbp_<season>.rds, the same
+# file the rotation pages read. Game ids are ESPN ids, shared with the detail files.
+GAME_FLOW_REG_PERIOD_SEC <- 720
+GAME_FLOW_OT_PERIOD_SEC  <- 300
+
+# Period label: "1".."4" for regulation, "OT1", "OT2", ... for overtime (the
+# overtime convention the rotation map uses).
+game_flow_period_label <- function(p) {
+  p <- as.integer(p)
+  ifelse(p <= 4L, as.character(p), paste0("OT", p - 4L))
+}
+
+# Game seconds elapsed since tip-off at a clock reading (seconds left in period).
+game_flow_elapsed_sec <- function(period, clock_left_sec) {
+  p <- as.integer(period)
+  start <- ifelse(p <= 4L, (p - 1L) * GAME_FLOW_REG_PERIOD_SEC,
+                  4L * GAME_FLOW_REG_PERIOD_SEC + (p - 5L) * GAME_FLOW_OT_PERIOD_SEC)
+  len <- ifelse(p <= 4L, GAME_FLOW_REG_PERIOD_SEC, GAME_FLOW_OT_PERIOD_SEC)
+  round(start + len - pmin(pmax(clock_left_sec, 0), len), 1)
+}
+
+# Loads the season's play-by-play cache for export_game_details(). Returns NULL
+# (game_flow stays null) when CACHE_DIR is not defined, e.g. when this file is
+# sourced alone by tests; logs when CACHE_DIR is set but the file is missing.
+.load_game_flow_pbp <- function(season, log_fn = function(msg) cat(msg, "\n", sep = "")) {
+  if (!exists("CACHE_DIR", inherits = TRUE)) return(NULL)
+  path <- file.path(get("CACHE_DIR", inherits = TRUE), sprintf("nba_pbp_%d.rds", as.integer(season)))
+  if (!file.exists(path)) {
+    log_fn(sprintf(">>> Game flow: play-by-play cache %s not found; game_flow left null for every game.", path))
+    return(NULL)
+  }
+  as.data.frame(readRDS(path))
+}
+
+# Builds the GameFlowPayload for one game from its play-by-play rows.
+# Returns list(flow = <payload or NULL>, reason = "filled" | "missing_pbp" | "reconcile").
+# Never returns a partial timeline: if the play-by-play final score differs from
+# the box-score final, or a team's linescore does not sum to its final, flow is NULL.
+build_game_flow <- function(pbp_game, final_home, final_away, game_id = NA_character_,
+                            log_fn = function(msg) cat(msg, "\n", sep = "")) {
+  gid <- as.character(game_id)
+  fail <- function(reason, detail) {
+    log_fn(sprintf(">>> Game flow %s: %s; game_flow left null.", gid, detail))
+    list(flow = NULL, reason = reason)
+  }
+  need <- c("period_number", "clock_minutes", "clock_seconds", "home_score", "away_score")
+  if (is.null(pbp_game) || nrow(pbp_game) == 0L) {
+    return(fail("missing_pbp", "no play-by-play rows for this game"))
+  }
+  if (!all(need %in% names(pbp_game))) {
+    return(fail("missing_pbp", sprintf("play-by-play lacks column(s) %s",
+                                       paste(setdiff(need, names(pbp_game)), collapse = ", "))))
+  }
+  g <- as.data.frame(pbp_game)
+  ord_col <- intersect(c("game_play_number", "sequence_number"), names(g))
+  if (length(ord_col) > 0L) g <- g[order(suppressWarnings(as.numeric(g[[ord_col[1]]]))), , drop = FALSE]
+  per <- suppressWarnings(as.integer(g$period_number))
+  clk <- suppressWarnings(as.numeric(g$clock_minutes) * 60 + as.numeric(g$clock_seconds))
+  hs  <- suppressWarnings(as.integer(g$home_score))
+  as_ <- suppressWarnings(as.integer(g$away_score))
+  keep <- !is.na(per) & per >= 1L & !is.na(clk) & !is.na(hs) & !is.na(as_)
+  per <- per[keep]; clk <- clk[keep]; hs <- hs[keep]; as_ <- as_[keep]
+  if (length(per) == 0L) return(fail("missing_pbp", "no usable play-by-play rows"))
+  if (is.na(final_home) || is.na(final_away)) return(fail("reconcile", "box-score final is missing"))
+  final_home <- as.integer(final_home); final_away <- as.integer(final_away)
+
+  # One point per scoring play: each row where the running score changes.
+  prev_h <- c(0L, hs[-length(hs)]); prev_a <- c(0L, as_[-length(as_)])
+  sc <- which(hs != prev_h | as_ != prev_a)
+  if (any(hs[sc] < prev_h[sc] | as_[sc] < prev_a[sc])) {
+    return(fail("reconcile", "play-by-play running score decreases"))
+  }
+  t_home <- c(0L, hs[sc]); t_away <- c(0L, as_[sc])
+  t_per  <- c(1L, per[sc])
+  t_sec  <- c(0, game_flow_elapsed_sec(per[sc], clk[sc]))
+  pbp_fh <- t_home[length(t_home)]; pbp_fa <- t_away[length(t_away)]
+  if (pbp_fh != final_home || pbp_fa != final_away) {
+    return(fail("reconcile", sprintf("play-by-play final %d-%d (home-away) differs from box score %d-%d",
+                                     pbp_fh, pbp_fa, final_home, final_away)))
+  }
+
+  n_per <- max(4L, max(per))
+  end_h <- end_a <- integer(n_per)
+  last_h <- 0L; last_a <- 0L
+  for (p in seq_len(n_per)) {
+    idx <- which(t_per == p)
+    if (length(idx) > 0L) { last_h <- t_home[max(idx)]; last_a <- t_away[max(idx)] }
+    end_h[p] <- last_h; end_a[p] <- last_a
+  }
+  home_pp <- diff(c(0L, end_h)); away_pp <- diff(c(0L, end_a))
+  if (sum(home_pp) != final_home || sum(away_pp) != final_away) {
+    return(fail("reconcile", "linescore does not sum to the box-score final"))
+  }
+
+  margin <- t_home - t_away
+  leader <- sign(margin)
+  nz <- leader[leader != 0]
+  lead_changes <- if (length(nz) > 1L) sum(nz[-1] != nz[-length(nz)]) else 0L
+  times_tied <- sum(margin[-1] == 0 & margin[-length(margin)] != 0)
+
+  timeline <- lapply(seq_along(t_home), function(i) list(
+    elapsed_sec = t_sec[i], period = as.integer(t_per[i]),
+    home_score = as.integer(t_home[i]), away_score = as.integer(t_away[i]),
+    margin = as.integer(margin[i]), model_home_win_prob = NULL
+  ))
+  list(
+    flow = list(
+      linescore = list(
+        periods = as.list(game_flow_period_label(seq_len(n_per))),
+        away_period_pts = as.list(as.integer(away_pp)),
+        home_period_pts = as.list(as.integer(home_pp))
+      ),
+      largest_lead_home = as.integer(max(0L, margin)),
+      largest_lead_away = as.integer(max(0L, -margin)),
+      lead_changes = as.integer(lead_changes),
+      times_tied = as.integer(times_tied),
+      timeline = timeline
+    ),
+    reason = "filled"
+  )
+}
+
 #' Build a GameDetailEnvelope payload for one game.
 #'
 #' Maintains the Phase 1 contract invariant: `box_score`, `efficiency_factors`,
@@ -1310,8 +1435,12 @@ build_game_detail_payload <- function(
   generated_at = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
   schema_ver = GAME_DETAIL_SCHEMA_VERSION,
   explainability = NULL,
-  log_fn = function(msg) cat(msg, "\n", sep = "")
+  log_fn = function(msg) cat(msg, "\n", sep = ""),
+  pbp_game = NULL
 ) {
+  # pbp_game: this game's play-by-play rows. NULL means no play-by-play was loaded
+  # (game_flow stays null silently); a zero-row frame means the game is missing
+  # from the cache (game_flow stays null and the game is logged).
   gid <- as.character(game_id)
 
   tb_g <- if (!is.null(team_box_game) && nrow(team_box_game) > 0L) {
@@ -1414,6 +1543,10 @@ build_game_detail_payload <- function(
     home_score > away_score
   }
 
+  game_flow <- if (is.null(pbp_game)) NULL else
+    build_game_flow(pbp_game, final_home = home_score, final_away = away_score,
+                    game_id = gid, log_fn = log_fn)$flow
+
   sides <- .split_player_box_sides(pb_g, away_tb, home_tb, away_info$abbr, home_info$abbr)
   away_players_res <- classify_game_players(sides$away, team_abbr = away_info$abbr)
   home_players_res <- classify_game_players(sides$home, team_abbr = home_info$abbr)
@@ -1500,7 +1633,7 @@ build_game_detail_payload <- function(
         top_performers = top_performers
       ),
       explainability = explainability,
-      game_flow      = NULL
+      game_flow      = game_flow
     )
   )
 }
@@ -1694,8 +1827,10 @@ export_game_details <- function(
   schema_ver = GAME_DETAIL_SCHEMA_VERSION,
   generated_at = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
   explainability_by_game = NULL,
-  log_fn = function(msg) cat(msg, "\n", sep = "")
+  log_fn = function(msg) cat(msg, "\n", sep = ""),
+  pbp = .load_game_flow_pbp(season, log_fn = log_fn)
 ) {
+  # pbp: season play-by-play for game_flow. NULL leaves game_flow null for every game.
   if (is.null(games)) {
     games <- .derive_games_from_team_box(team_box)
   }
@@ -1720,7 +1855,7 @@ export_game_details <- function(
       updates              = empty_updates,
       game_status          = data.frame(
         game_id = character(0), has_box_score = logical(0),
-        has_game_detail = logical(0), action = character(0),
+        has_game_detail = logical(0), action = character(0), game_flow = character(0),
         stringsAsFactors = FALSE
       )
     ))
@@ -1746,6 +1881,9 @@ export_game_details <- function(
   pb_gids <- if (!is.null(player_box) && nrow(player_box) > 0L) as.character(player_box$game_id) else character(0)
   tb_idx <- if (length(tb_gids) > 0L) split(seq_along(tb_gids), tb_gids) else list()
   pb_idx <- if (length(pb_gids) > 0L) split(seq_along(pb_gids), pb_gids) else list()
+  pbp_gids <- if (!is.null(pbp) && nrow(pbp) > 0L) as.character(pbp$game_id) else character(0)
+  pbp_idx <- if (length(pbp_gids) > 0L) split(seq_along(pbp_gids), pbp_gids) else list()
+  flow_vec <- rep(NA_character_, n_games)
 
   has_box_vec    <- logical(n_games)
   has_detail_vec <- logical(n_games)
@@ -1814,8 +1952,13 @@ export_game_details <- function(
       generated_at    = generated_at,
       schema_ver      = schema_ver,
       explainability  = exp_i,
-      log_fn          = log_fn
+      log_fn          = log_fn,
+      pbp_game        = if (is.null(pbp)) NULL else pbp[pbp_idx[[gid]] %||% integer(0), , drop = FALSE]
     )
+    flow_vec[i] <- if (is.null(pbp)) "not_loaded"
+      else if (!is.null(payload$data$game_flow)) "filled"
+      else if (is.null(pbp_idx[[gid]])) "missing_pbp"
+      else "reconcile"
 
     existed <- file.exists(out_path)
     old_txt <- if (existed) tryCatch(.read_utf8_text(out_path), error = function(e) NULL) else NULL
@@ -1863,6 +2006,7 @@ export_game_details <- function(
       has_box_score   = has_box_vec,
       has_game_detail = has_detail_vec,
       action          = action_vec,
+      game_flow       = flow_vec,
       stringsAsFactors = FALSE
     )
   )
