@@ -202,6 +202,7 @@ const METHODOLOGY_SECTIONS = [
   'What "adjusted" means',
   'Intervals',
   'The bar a card must clear',
+  'The ranked pairings list',
   'Minute floors',
   'Raw vs adjusted, and why the explorer is raw',
   'Sample tiers in the explorer',
