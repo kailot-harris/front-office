@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-11-30T22:05:41Z",
+  "generated_at": "2026-12-03T22:21:21Z",
   "sport": "nfl",
   "endpoint": "game_detail",
   "season": 2026,
@@ -78,7 +78,7 @@
         "key": "cpoe",
         "label": "CPOE",
         "away_value": -3.16,
-        "home_value": -12.44,
+        "home_value": -11.62,
         "unit": "pct",
         "higher_is_better": true,
         "description": "Completion Percentage Over Expected on pass attempts"
@@ -454,7 +454,7 @@
           "def_tackle_assists": 2,
           "def_tackles_for_loss": 1,
           "def_sacks": 1,
-          "def_qb_hits": 2,
+          "def_qb_hits": 3,
           "def_interceptions": 0,
           "def_pass_defended": 0,
           "def_fumbles_forced": 0
@@ -1225,7 +1225,7 @@
           "sacks_suffered": 1,
           "sack_yards_lost": 0,
           "passing_epa": 0.35,
-          "passing_cpoe": 7.1,
+          "passing_cpoe": 9.12,
           "carries": 1,
           "rushing_yards": 9,
           "rushing_tds": 0,
@@ -1524,7 +1524,7 @@
           {
             "feature": "diff_cpoe",
             "label": "Completion % Over Expected Differential",
-            "value": -7.701,
+            "value": -7.495,
             "shap_value": -0.6999
           },
           {
@@ -1668,13 +1668,13 @@
           "metric_label": "CPOE",
           "team_abbr": "ARI",
           "entering_baseline": -1.118,
-          "realized_value": -12.443,
-          "delta": -11.325,
+          "realized_value": -11.621,
+          "delta": -10.502,
           "prior_games_n": 11,
           "is_low_sample": false
         }
       ],
-      "divergence_note": "ARI CPOE (-12.443) showed the largest divergence from entering baseline (-1.118).",
+      "divergence_note": "ARI CPOE (-11.621) showed the largest divergence from entering baseline (-1.118).",
       "margin_waterfall": [
         {
           "key": "step_current_epa",
