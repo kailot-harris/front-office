@@ -244,6 +244,17 @@ set PIPELINE_EXIT=%ERRORLEVEL%
 echo ================================================================== >> "%LOG_FILE%"
 if "%PIPELINE_EXIT%"=="0" (
     echo PIPELINE RUN COMPLETED SUCCESSFULLY: %DATE% %TIME% >> "%LOG_FILE%"
+    REM Re-apply finished-game results before building and publishing. The full
+    REM run rebuilds matchups from the morning caches, which can lag the slot B/C
+    REM refreshes; without this step a daytime run republishes older scores than
+    REM the slots already pushed: on 2026-12-03 eleven Dec 2 finals were overwritten.
+    REM Same script the slots and the "Refresh live results" workflow use. It is
+    REM fail-safe and never changes PIPELINE_EXIT or blocks the publish gate.
+    echo Re-applying finished-game results with tools/refresh_live_results.R... >> "%LOG_FILE%"
+    %RSCRIPT% "tools\refresh_live_results.R" 3 >> "%LOG_FILE%" 2>&1
+    if errorlevel 1 (
+        echo [WARN] Re-applying live results failed; publishing the pipeline output as built. >> "%LOG_FILE%"
+    )
     echo Rebuilding static export in web/out... >> "%LOG_FILE%"
     call npm --prefix web run build >> "%LOG_FILE%" 2>&1
     if errorlevel 1 (
