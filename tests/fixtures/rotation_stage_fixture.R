@@ -50,8 +50,10 @@ rotation_fixture_obj <- function(repo_root, kind, team = "NYK", season_label = "
 
 # A published-shape directory with NYK and LAL current-season files and index.json.
 # estimates = TRUE adds each team's <team>_estimates.json.
+# league_estimates = TRUE adds league_estimates.json built from the directory.
 rotation_fixture_dir <- function(repo_root, dest = tempfile("rot_pub_"), teams = c("NYK", "LAL"),
-                                 generated_at = "2026-12-01T12:00:00Z", estimates = FALSE) {
+                                 generated_at = "2026-12-01T12:00:00Z", estimates = FALSE,
+                                 league_estimates = FALSE) {
   dir.create(dest, recursive = TRUE, showWarnings = FALSE)
   for (tm in teams) {
     lt <- tolower(tm)
@@ -67,5 +69,14 @@ rotation_fixture_dir <- function(repo_root, dest = tempfile("rot_pub_"), teams =
   }
   write_rotation_fixture(rotation_fixture_obj(repo_root, "index", generated_at = generated_at),
                          file.path(dest, "index.json"))
+  if (isTRUE(league_estimates)) {
+    if (!exists("export_rotation_league_estimates", mode = "function")) {
+      source(file.path(repo_root, "build_rotation_league_estimates.R"))
+    }
+    export_rotation_league_estimates(
+      dest, out_dir = dest, season = "2026-27",
+      generated_at = as.POSIXct(generated_at, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+    )
+  }
   dest
 }

@@ -20,13 +20,18 @@ import {
   RotationCardsFileSchema,
   RotationEstimatesFileSchema,
   RotationIndexSchema,
+  RotationLeagueEstimateRowSchema,
+  RotationLeagueEstimatesFileSchema,
   RotationMapFileSchema,
   RotationStintsFileSchema,
+  ROTATION_STAT_KEYS,
 } from './schemas';
 import type {
   RotationCardsFile,
   RotationEstimatesFile,
   RotationIndex,
+  RotationLeagueEstimateRow,
+  RotationLeagueEstimatesFile,
   RotationMapFile,
   RotationStintsFile,
 } from '@/lib/types';
@@ -34,6 +39,7 @@ import {
   ROTATION_BOOTSTRAP_N,
   ROTATION_FDR_Q,
   ROTATION_FLOOR_MINUTES_MIN,
+  ROTATION_LEAGUE_TOP_N,
   ROTATION_MAX_CARDS,
   ROTATION_MAX_CARDS_PER_PAIR,
   ROTATION_STAT_CATEGORY,
@@ -42,6 +48,7 @@ import {
   estimatesVsCardsViolations,
   gameMinutes,
   indexViolations,
+  leagueEstimatesViolations,
   mapViolations,
   stintViolations,
 } from './rotationInvariants';
@@ -417,5 +424,71 @@ describe('rotation contract: estimates file', () => {
     const b = est();
     for (const o of b.options) for (const e of o.estimates) if (e.player_b_id === '9000004') e.minutes = 470;
     expect(estimatesVsCardsViolations(b, cardsFixture).some((m) => m.includes('cards file 455'))).toBe(true);
+  });
+});
+
+// ----------------------------------------------------------------------------
+// League estimates file (League summary grid, #294): rotations/league_estimates.json
+// ----------------------------------------------------------------------------
+describe('rotation contract: league_estimates.json', () => {
+  type LEP = [
+    Fits<z.infer<typeof RotationLeagueEstimatesFileSchema>, RotationLeagueEstimatesFile>,
+    Fits<z.infer<typeof RotationLeagueEstimateRowSchema>, RotationLeagueEstimateRow>,
+  ];
+  const leParity: LEP = [true, true];
+
+  const makeLeague = (): RotationLeagueEstimatesFile => {
+    const est = RotationEstimatesFileSchema.parse(load('nyk_estimates.json')) as RotationEstimatesFile;
+    return {
+      generated_at: est.generated_at,
+      season: est.season,
+      top_n: ROTATION_LEAGUE_TOP_N,
+      minutes_options: [...est.minutes_options],
+      minutes_default: est.minutes_default,
+      missing_teams: ['ATL', 'BOS'],
+      options: est.options.map((o) => {
+        const stats = {} as RotationLeagueEstimatesFile['options'][number]['stats'];
+        for (const st of ROTATION_STAT_KEYS) {
+          const rows = o.estimates
+            .filter((r) => r.stat === st && r.clear_of_zero)
+            .map((r) => ({ team: 'NYK', ...r }))
+            .sort((a, b) => Math.abs(b.adjusted) - Math.abs(a.adjusted));
+          stats[st] = { total_clear: rows.length, rows: rows.slice(0, ROTATION_LEAGUE_TOP_N) };
+        }
+        return { min_minutes: o.min_minutes, stats };
+      }),
+    };
+  };
+
+  it('lib/types.ts matches the schema and valid league_estimates passes every invariant', () => {
+    expect(leParity).toEqual([true, true]);
+    const le = makeLeague();
+    expect(RotationLeagueEstimatesFileSchema.safeParse(le).success).toBe(true);
+    expect(leagueEstimatesViolations(le)).toEqual([]);
+  });
+
+  it('negative: unexpected key or non-clear_of_zero row or wrong ordering fails', () => {
+    const a = clone(makeLeague()) as unknown as Record<string, unknown>;
+    a.extra = 1;
+    expect(RotationLeagueEstimatesFileSchema.safeParse(a).success).toBe(false);
+
+    const b = makeLeague();
+    b.options[0].stats.net_rating.rows[0].clear_of_zero = false;
+    expect(leagueEstimatesViolations(b).some((m) => m.includes('clear_of_zero must be true'))).toBe(true);
+
+    const c = makeLeague();
+    c.options[0].stats.net_rating.total_clear = 0;
+    expect(leagueEstimatesViolations(c).some((m) => m.includes('total_clear'))).toBe(true);
+
+    const d = makeLeague();
+    d.options[0].stats.net_rating.rows.push({
+      ...d.options[0].stats.net_rating.rows[0],
+      team: 'LAL',
+      adjusted: 99,
+      interval_low: 90,
+      interval_high: 105,
+    });
+    d.options[0].stats.net_rating.total_clear += 1;
+    expect(leagueEstimatesViolations(d).some((m) => m.includes('abs(adjusted) descending'))).toBe(true);
   });
 });

@@ -2011,3 +2011,65 @@ export const RotationIndexSchema = z
     teams: z.array(RotationIndexTeamSchema).length(30),
   })
   .strict();
+
+/** One qualifying (clear_of_zero) pairing in rotations/league_estimates.json. */
+export const RotationLeagueEstimateRowSchema = z
+  .object({
+    team: teamEnum,
+    ...rotationPairFields,
+    stat: rotationStatEnum,
+    stat_category: z.enum(['impact', 'style']),
+    raw: num,
+    adjusted: num,
+    interval_low: num,
+    interval_high: num,
+    se: num.positive(),
+    p_value: prob,
+    p_adjusted: prob.nullable(),
+    clear_of_zero: z.boolean(),
+    strong: z.boolean(),
+    minutes: num.min(0),
+    possessions: num.min(0),
+  })
+  .strict();
+
+export const RotationLeagueStatBucketSchema = z
+  .object({
+    total_clear: z.number().int().min(0),
+    rows: z.array(RotationLeagueEstimateRowSchema),
+  })
+  .strict();
+
+export const RotationLeagueEstimatesOptionSchema = z
+  .object({
+    min_minutes: num.positive(),
+    stats: z
+      .object({
+        net_rating: RotationLeagueStatBucketSchema,
+        off_rating: RotationLeagueStatBucketSchema,
+        def_rating: RotationLeagueStatBucketSchema,
+        ast_rate: RotationLeagueStatBucketSchema,
+        ts_pct: RotationLeagueStatBucketSchema,
+        shot_mix: RotationLeagueStatBucketSchema,
+        tov_rate: RotationLeagueStatBucketSchema,
+        oreb_rate: RotationLeagueStatBucketSchema,
+        dreb_rate: RotationLeagueStatBucketSchema,
+        usage: RotationLeagueStatBucketSchema,
+        opp_efg_pct: RotationLeagueStatBucketSchema,
+      })
+      .strict(),
+  })
+  .strict();
+
+/** rotations/league_estimates.json */
+export const RotationLeagueEstimatesFileSchema = z
+  .object({
+    generated_at: z.string().datetime(),
+    season: seasonLabel,
+    top_n: z.number().int().positive(),
+    minutes_options: z.array(num.positive()).min(1),
+    minutes_default: num.positive(),
+    missing_teams: z.array(teamEnum),
+    options: z.array(RotationLeagueEstimatesOptionSchema).min(1),
+  })
+  .strict();

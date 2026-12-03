@@ -258,6 +258,54 @@ ok("an estimates failure keeps all of that team's old files (cards included) and
      identical(r7b$value$ok, "LAL"))
 ok("rotation_default_exporters() includes the estimates exporter",
    is.function(rotation_default_exporters()$estimates))
+
+# ------------------------------------------------------------------------------
+cat("4c. League estimates stage (league_estimates.json, #294)\n")
+with_league <- function(fail_league = FALSE, invalid_league = FALSE) {
+  s <- with_estimates()
+  s$exporters$league_estimates <- function(publish_dir, out_dir, current_season) {
+    if (isTRUE(fail_league)) stop("forced league_estimates failure")
+    if (isTRUE(invalid_league)) {
+      writeLines('{"bad": true}', file.path(out_dir, "league_estimates.json"))
+      return(invisible(NULL))
+    }
+    export_rotation_league_estimates(
+      publish_dir, out_dir = out_dir, season = current_season,
+      generated_at = as.POSIXct(NEW_STAMP, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+    )
+  }
+  s
+}
+pub8 <- rotation_fixture_dir(REPO_ROOT, estimates = TRUE)
+r8 <- capture(run_rotation_dataset(teams = c("NYK", "LAL"), season = 2027L, publish_dir = pub8,
+                                   exporters = with_league()$exporters, validator = guard_off))
+ok("run_rotation_dataset publishes league_estimates.json after the team loop",
+   isTRUE(r8$value$league_estimates) && file.exists(file.path(pub8, "league_estimates.json")) &&
+     identical(stamp_of(file.path(pub8, "league_estimates.json")), NEW_STAMP))
+le8 <- jsonlite::fromJSON(file.path(pub8, "league_estimates.json"), simplifyVector = FALSE)
+ok("published league_estimates.json includes NYK and LAL and lists the other 28 teams in missing_teams",
+   length(le8$missing_teams) == 28L && !any(c("NYK", "LAL") %in% unlist(le8$missing_teams)))
+ok("published dir with league_estimates.json is structurally valid", length(guard_off(pub8)) == 0L)
+
+le_before <- md5_of(pub8, "league_estimates.json")
+r8b <- capture(run_rotation_dataset(teams = c("NYK", "LAL"), season = 2027L, publish_dir = pub8,
+                                    exporters = with_league(fail_league = TRUE)$exporters, validator = guard_off))
+ok("a league_estimates error keeps the previous league_estimates.json and logs [ROTATION-FAILED]",
+   is.null(r8b$error) && isFALSE(r8b$value$league_estimates) &&
+     identical(md5_of(pub8, "league_estimates.json"), le_before) &&
+     any(grepl(">>> \\[ROTATION-FAILED\\] league_estimates\\.json: forced league_estimates failure", r8b$messages)) &&
+     setequal(r8b$value$ok, c("NYK", "LAL")))
+
+r8c <- capture(run_rotation_dataset(teams = c("NYK", "LAL"), season = 2027L, publish_dir = pub8,
+                                    exporters = with_league(invalid_league = TRUE)$exporters, validator = guard_off))
+ok("an invalid league_estimates build fails validation, keeps the old file, and logs [ROTATION-FAILED]",
+   is.null(r8c$error) && isFALSE(r8c$value$league_estimates) &&
+     identical(md5_of(pub8, "league_estimates.json"), le_before) &&
+     any(grepl(">>> \\[ROTATION-FAILED\\] league_estimates\\.json:", r8c$messages)))
+
+ok("rotation_default_exporters() includes the league_estimates exporter",
+   is.function(rotation_default_exporters()$league_estimates))
+
 # ------------------------------------------------------------------------------
 cat("5. The real published directory was not touched\n")
 real_publish_after <- if (dir.exists(real_publish_dir)) tools::md5sum(list.files(real_publish_dir, full.names = TRUE)) else NULL

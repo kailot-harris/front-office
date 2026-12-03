@@ -89,6 +89,7 @@ if (!exists("ROTATION_ESTIMATE_MINUTES_OPTIONS")) {
   ROTATION_ESTIMATE_MINUTES_OPTIONS <- local({ low <- 100; mid <- 250; high <- 450; c(low, mid, high) })
 }
 if (!exists("ROTATION_ESTIMATE_MINUTES_DEFAULT")) ROTATION_ESTIMATE_MINUTES_DEFAULT <- 250
+if (!exists("ROTATION_LEAGUE_TOP_N"))             ROTATION_LEAGUE_TOP_N <- 8L
 
 # The guard's own term list (the only place these words belong in this file).
 ROTATION_BETTING_TERMS <- c("odds", "spread", "spreads", "lines", "picks", "wager", "wagers",
@@ -119,6 +120,13 @@ ROTATION_CHECK_TEAMS <- ROTATION_ALL_TEAMS
   estimate = c("player_a_id", "player_a_name", "player_b_id", "player_b_name", "stat", "stat_category",
                "raw", "adjusted", "interval_low", "interval_high", "se", "p_value", "p_adjusted",
                "minutes", "possessions", "clear_of_zero", "strong"),
+  league_estimates = c("generated_at", "season", "top_n", "minutes_options", "minutes_default",
+                       "missing_teams", "options"),
+  league_option    = c("min_minutes", "stats"),
+  league_bucket    = c("total_clear", "rows"),
+  league_row       = c("team", "player_a_id", "player_a_name", "player_b_id", "player_b_name",
+                       "stat", "stat_category", "raw", "adjusted", "interval_low", "interval_high",
+                       "se", "p_value", "p_adjusted", "clear_of_zero", "strong", "minutes", "possessions"),
   near   = c("player_a_id", "player_a_name", "player_b_id", "player_b_name", "stat", "minutes",
              "minutes_needed")
 )
@@ -474,6 +482,126 @@ rotation_estimates_vs_cards <- function(est, cards, file) {
               paste(setdiff(teams[active], ROTATION_PILOT_TEAMS), collapse = ", ")))
 }
 
+.rfc_check_league_estimates <- function(j, file) {
+  p <- .rfc_key_problems(j, .rfc_keys$league_estimates, file)
+  if (length(p)) return(p)
+  cur <- .rfc_current()
+  opts <- suppressWarnings(as.numeric(unlist(j$minutes_options)))
+  mt_raw <- j$missing_teams
+  mt_ok <- is.list(mt_raw) && all(vapply(mt_raw, .rfc_str1, logical(1)))
+  mt <- if (mt_ok) vapply(mt_raw, as.character, character(1)) else character(0)
+  p <- c(
+    if (!.rfc_utc(j$generated_at)) sprintf("%s: generated_at is not a UTC ISO-8601 time", file),
+    if (!identical(j$season, cur)) sprintf("%s: season %s is not the current season %s", file, format(j$season), cur),
+    if (!(.rfc_num1(j$top_n) && j$top_n == ROTATION_LEAGUE_TOP_N && j$top_n == round(j$top_n)))
+      sprintf("%s: top_n must be %d", file, ROTATION_LEAGUE_TOP_N),
+    if (!is.list(j$minutes_options) || !identical(opts, as.numeric(ROTATION_ESTIMATE_MINUTES_OPTIONS)))
+      sprintf("%s: minutes_options %s is not ROTATION_ESTIMATE_MINUTES_OPTIONS", file, paste(format(opts), collapse = ",")),
+    if (!(.rfc_num1(j$minutes_default) && j$minutes_default == ROTATION_ESTIMATE_MINUTES_DEFAULT))
+      sprintf("%s: minutes_default is not ROTATION_ESTIMATE_MINUTES_DEFAULT", file),
+    if (!mt_ok) {
+      sprintf("%s: missing_teams must be an array of team codes", file)
+    } else {
+      c(
+        if (any(!(mt %in% ROTATION_CHECK_TEAMS)))
+          sprintf("%s: missing_teams contains invalid team code(s): %s", file, paste(setdiff(mt, ROTATION_CHECK_TEAMS), collapse = ", ")),
+        if (anyDuplicated(mt))
+          sprintf("%s: missing_teams contains duplicate team codes", file),
+        if (!identical(mt, sort(mt)))
+          sprintf("%s: missing_teams must be sorted", file)
+      )
+    },
+    if (!is.list(j$options) || length(j$options) != length(ROTATION_ESTIMATE_MINUTES_OPTIONS))
+      sprintf("%s: options must have one entry per minutes option", file)
+  )
+  if (length(p)) return(p)
+
+  for (oi in seq_along(j$options)) {
+    o <- j$options[[oi]]
+    ow <- sprintf("%s: options[%d]", file, oi)
+    kp <- .rfc_key_problems(o, .rfc_keys$league_option, ow)
+    if (length(kp)) { p <- c(p, kp); next }
+    if (!(.rfc_num1(o$min_minutes) && o$min_minutes == ROTATION_ESTIMATE_MINUTES_OPTIONS[oi])) {
+      p <- c(p, sprintf("%s: min_minutes is not minutes_options[%d]", ow, oi)); next
+    }
+    sp <- .rfc_key_problems(o$stats, ROTATION_CHECK_STATS, paste0(ow, ".stats"))
+    if (length(sp)) { p <- c(p, sp); next }
+    if (!identical(names(o$stats), ROTATION_CHECK_STATS)) {
+      p <- c(p, sprintf("%s.stats: keys are not in contract stat order", ow))
+    }
+    for (st in ROTATION_CHECK_STATS) {
+      b <- o$stats[[st]]
+      bw <- sprintf("%s.stats.%s", ow, st)
+      bp <- .rfc_key_problems(b, .rfc_keys$league_bucket, bw)
+      if (length(bp)) { p <- c(p, bp); next }
+      if (!(.rfc_num1(b$total_clear) && b$total_clear >= 0 && b$total_clear == round(b$total_clear)) ||
+          !is.list(b$rows)) {
+        p <- c(p, sprintf("%s: total_clear must be a non-negative integer and rows an array", bw)); next
+      }
+      n_rows <- length(b$rows)
+      if (n_rows > j$top_n) p <- c(p, sprintf("%s: %d rows exceeds top_n (%s)", bw, n_rows, j$top_n))
+      if (b$total_clear < n_rows) p <- c(p, sprintf("%s: total_clear (%s) < length(rows) (%d)", bw, b$total_clear, n_rows))
+      if (n_rows != min(j$top_n, b$total_clear)) {
+        p <- c(p, sprintf("%s: length(rows) (%d) != min(top_n, total_clear) (%d)", bw, n_rows, min(j$top_n, b$total_clear)))
+      }
+
+      seen <- character(0)
+      can_order <- TRUE
+      adj_vals <- numeric(n_rows); tm_vals <- character(n_rows)
+      pa_vals <- character(n_rows); pb_vals <- character(n_rows)
+      cat_ <- .rfc_cat_of(st)
+
+      for (k in seq_len(n_rows)) {
+        r <- b$rows[[k]]
+        rw <- sprintf("%s.rows[%d]", bw, k)
+        rp <- .rfc_key_problems(r, .rfc_keys$league_row, rw)
+        if (length(rp)) { p <- c(p, rp); can_order <- FALSE; next }
+        if (!(.rfc_str1(r$team) && r$team %in% ROTATION_CHECK_TEAMS)) {
+          p <- c(p, sprintf("%s: invalid team %s", rw, format(r$team))); can_order <- FALSE; next
+        }
+        if (r$team %in% mt) {
+          p <- c(p, sprintf("%s: team %s is listed in missing_teams", rw, r$team))
+        }
+        if (!all(vapply(list(r$player_a_id, r$player_a_name, r$player_b_id, r$player_b_name), .rfc_str1, logical(1))) ||
+            !all(vapply(list(r$raw, r$adjusted, r$interval_low, r$interval_high, r$se, r$p_value, r$minutes, r$possessions), .rfc_num1, logical(1))) ||
+            !.rfc_bool1(r$clear_of_zero) || !.rfc_bool1(r$strong)) {
+          p <- c(p, sprintf("%s: field types are wrong", rw)); can_order <- FALSE; next
+        }
+        if (identical(r$player_a_id, r$player_b_id)) p <- c(p, sprintf("%s: pair is one player", rw))
+        if (!identical(r$stat, st)) p <- c(p, sprintf("%s: stat %s != %s", rw, format(r$stat), st))
+        if (!identical(r$stat_category, cat_)) p <- c(p, sprintf("%s: stat_category %s is not %s", rw, format(r$stat_category), cat_))
+        if (r$minutes < o$min_minutes) p <- c(p, sprintf("%s: %s minutes under the option's %s", rw, r$minutes, o$min_minutes))
+        if (r$possessions < 0) p <- c(p, sprintf("%s: possessions must be non-negative", rw))
+        if (r$adjusted < r$interval_low || r$adjusted > r$interval_high) p <- c(p, sprintf("%s: adjusted is outside its interval", rw))
+        if (!(r$se > 0)) p <- c(p, sprintf("%s: se must be positive", rw))
+        if (!(r$p_value >= 0 && r$p_value <= 1)) p <- c(p, sprintf("%s: p_value is not a probability", rw))
+        if (!isTRUE(r$clear_of_zero)) p <- c(p, sprintf("%s: clear_of_zero must be true", rw))
+        if (!(r$interval_low > 0 || r$interval_high < 0)) p <- c(p, sprintf("%s: interval does not exclude zero", rw))
+        if (identical(cat_, "impact")) {
+          if (!(.rfc_num1(r$p_adjusted) && r$p_adjusted >= r$p_value - 1e-12 && r$p_adjusted <= 1)) {
+            p <- c(p, sprintf("%s: p_adjusted must be in [p_value, 1] for an Impact row", rw))
+          }
+        } else {
+          if (!is.null(r$p_adjusted)) p <- c(p, sprintf("%s: p_adjusted must be null for a Style row", rw))
+          if (isTRUE(r$strong)) p <- c(p, sprintf("%s: a Style row cannot be strong", rw))
+        }
+        key <- paste(r$team, .rfc_pair(r), r$stat)
+        if (key %in% seen) p <- c(p, sprintf("%s: duplicate team, pair and stat", rw))
+        seen <- c(seen, key)
+        adj_vals[k] <- r$adjusted; tm_vals[k] <- r$team
+        pa_vals[k] <- r$player_a_id; pb_vals[k] <- r$player_b_id
+      }
+      if (can_order && n_rows > 1L) {
+        ord <- order(-abs(adj_vals), -adj_vals, tm_vals, pa_vals, pb_vals, method = "radix")
+        if (!identical(ord, seq_len(n_rows))) {
+          p <- c(p, sprintf("%s: rows are not ordered by abs(adjusted) descending", bw))
+        }
+      }
+    }
+  }
+  p
+}
+
 # Checks every rotation file in `dir`. Returns a character vector of problems
 # (empty when every file is valid). Files that match no rotation file name are
 # problems too: nothing else belongs in the published directory. A missing or
@@ -490,6 +618,7 @@ validate_rotation_files <- function(dir, fixture_guard = TRUE) {
             else if (grepl("^[a-z]{3}_cards[.]json$", f)) "cards"
             else if (grepl("^[a-z]{3}_estimates[.]json$", f)) "estimates"
             else if (grepl("^[a-z]{3}_map[.]json$", f)) "map"
+            else if (identical(f, "league_estimates.json")) "league_estimates"
             else if (identical(f, "index.json")) "index"
             else NA_character_
     if (is.na(kind)) { problems <- c(problems, sprintf("%s: not a rotation file name", f)); next }
@@ -501,8 +630,11 @@ validate_rotation_files <- function(dir, fixture_guard = TRUE) {
       cards  = .rfc_check_cards(j, f, team, impact),
       estimates = .rfc_check_estimates(j, f, team),
       map    = .rfc_check_map(j, f, team),
+      league_estimates = .rfc_check_league_estimates(j, f),
       index  = .rfc_check_index(j, f))
-    if (kind != "index" && !(team %in% ROTATION_CHECK_TEAMS)) p <- c(p, sprintf("%s: %s is not a team code", f, team))
+    if (!(kind %in% c("index", "league_estimates")) && !(team %in% ROTATION_CHECK_TEAMS)) {
+      p <- c(p, sprintf("%s: %s is not a team code", f, team))
+    }
     problems <- c(problems, p, rotation_content_problems(j, f, fixture_guard = fixture_guard))
     if (kind == "estimates") {
       cf <- file.path(dir, sub("_estimates[.]json$", "_cards.json", f))

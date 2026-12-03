@@ -533,3 +533,49 @@ export interface RotationIndex {
   seasons: string[];
   teams: RotationIndexTeam[];
 }
+
+/**
+ * One qualifying (clear_of_zero) pairing in rotations/league_estimates.json
+ * (League summary grid, NBA_analytics#294).
+ */
+export interface RotationLeagueEstimateRow {
+  team: string;
+  player_a_id: string;
+  player_a_name: string;
+  player_b_id: string;
+  player_b_name: string;
+  stat: RotationStatKey;
+  stat_category: RotationStatCategory;
+  raw: number;
+  adjusted: number;
+  interval_low: number;
+  interval_high: number;
+  se: number;
+  p_value: number;
+  p_adjusted: number | null;
+  clear_of_zero: boolean;
+  strong: boolean;
+  minutes: number;
+  possessions: number;
+}
+
+export interface RotationLeagueStatBucket {
+  total_clear: number;
+  rows: RotationLeagueEstimateRow[];
+}
+
+export interface RotationLeagueEstimatesOption {
+  min_minutes: number;
+  stats: Record<RotationStatKey, RotationLeagueStatBucket>;
+}
+
+/** rotations/league_estimates.json */
+export interface RotationLeagueEstimatesFile {
+  generated_at: string;
+  season: string;
+  top_n: number;
+  minutes_options: number[];
+  minutes_default: number;
+  missing_teams: string[];
+  options: RotationLeagueEstimatesOption[];
+}
