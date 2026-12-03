@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "game_id": "401937112",
-  "generated_at": "2026-12-02T16:11:06Z",
+  "generated_at": "2026-12-03T16:22:39Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": -6.13,
-    "predicted_home_win_prob": 0.3019,
+    "predicted_margin": -6.14,
+    "predicted_home_win_prob": 0.3016,
     "sigma_game": 11.8122,
     "margin_waterfall": [
       {
@@ -17,20 +17,20 @@
       {
         "key": "rapm",
         "label": "Regularized APM",
-        "points": -1.98,
-        "detail": "25% RAPM blend (MIL -4.74 vs TOR +3.16)"
+        "points": -1.97,
+        "detail": "25% RAPM blend (MIL -4.72 vs TOR +3.17)"
       },
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": -1.62,
-        "detail": "20% Shot/Fatigue blend (MIL -4.33 vs TOR +3.79)"
+        "detail": "20% Shot/Fatigue blend (MIL -4.32 vs TOR +3.79)"
       },
       {
         "key": "embeddings",
         "label": "Player embeddings",
         "points": -1.61,
-        "detail": "20% Embeddings blend (MIL -5.28 vs TOR +2.75)"
+        "detail": "20% Embeddings blend (MIL -5.28 vs TOR +2.76)"
       },
       {
         "key": "home_court",
@@ -47,7 +47,7 @@
       {
         "key": "rounding",
         "label": "Component rounding",
-        "points": 0.01,
+        "points": -0.01,
         "detail": "2-decimal component rounding residual"
       }
     ],

@@ -1,36 +1,36 @@
 {
   "schema_version": "1.0",
   "game_id": "401910307",
-  "generated_at": "2026-12-02T16:11:06Z",
+  "generated_at": "2026-12-03T16:22:39Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 11.98,
-    "predicted_home_win_prob": 0.8388,
-    "sigma_game": 12.1053,
+    "predicted_margin": 12.22,
+    "predicted_home_win_prob": 0.8445,
+    "sigma_game": 12.0604,
     "margin_waterfall": [
       {
         "key": "bottom_up",
         "label": "Bottom-up BPM",
-        "points": 4.12,
-        "detail": "35% BPM blend (MIA +2.83 vs NOP -8.95)"
+        "points": 4.13,
+        "detail": "35% BPM blend (MIA +2.83 vs NOP -8.98)"
       },
       {
         "key": "rapm",
         "label": "Regularized APM",
-        "points": 1.57,
-        "detail": "25% RAPM blend (MIA +2.74 vs NOP -3.53)"
+        "points": 1.78,
+        "detail": "25% RAPM blend (MIA +2.75 vs NOP -4.38)"
       },
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": 1.38,
-        "detail": "20% Shot/Fatigue blend (MIA +3.39 vs NOP -3.49)"
+        "detail": "20% Shot/Fatigue blend (MIA +3.39 vs NOP -3.52)"
       },
       {
         "key": "embeddings",
         "label": "Player embeddings",
-        "points": 2.31,
-        "detail": "20% Embeddings blend (MIA +2.69 vs NOP -8.86)"
+        "points": 2.32,
+        "detail": "20% Embeddings blend (MIA +2.69 vs NOP -8.89)"
       },
       {
         "key": "home_court",
@@ -43,12 +43,6 @@
         "label": "Schedule & travel",
         "points": 0.21,
         "detail": "NOP fatigue 0.62 minus MIA fatigue 0.41"
-      },
-      {
-        "key": "rounding",
-        "label": "Component rounding",
-        "points": -0.01,
-        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,

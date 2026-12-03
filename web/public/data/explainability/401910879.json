@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910879",
-  "generated_at": "2026-12-02T16:11:06Z",
+  "generated_at": "2026-12-03T16:22:39Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": -10.63,
-    "predicted_home_win_prob": 0.1848,
-    "sigma_game": 11.846,
+    "predicted_margin": -10.64,
+    "predicted_home_win_prob": 0.1846,
+    "sigma_game": 11.8472,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -18,7 +18,7 @@
         "key": "rapm",
         "label": "Regularized APM",
         "points": -3.08,
-        "detail": "25% RAPM blend (LAC -4.31 vs SAS +7.99)"
+        "detail": "25% RAPM blend (LAC -4.30 vs SAS +8.01)"
       },
       {
         "key": "shot_fatigue",
@@ -43,12 +43,6 @@
         "label": "Schedule & travel",
         "points": -0.44,
         "detail": "SAS fatigue 0.78 minus LAC fatigue 1.22"
-      },
-      {
-        "key": "rounding",
-        "label": "Component rounding",
-        "points": 0.01,
-        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,

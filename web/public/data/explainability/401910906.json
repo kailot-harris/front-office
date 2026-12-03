@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "game_id": "401910906",
-  "generated_at": "2026-12-02T16:11:06Z",
+  "generated_at": "2026-12-03T16:22:39Z",
   "data": {
     "projection_basis": "primary_ensemble",
     "predicted_margin": 5.29,
@@ -18,7 +18,7 @@
         "key": "rapm",
         "label": "Regularized APM",
         "points": 0.81,
-        "detail": "25% RAPM blend (LAL -1.21 vs DAL -4.44)"
+        "detail": "25% RAPM blend (LAL -1.19 vs DAL -4.43)"
       },
       {
         "key": "shot_fatigue",
@@ -29,8 +29,8 @@
       {
         "key": "embeddings",
         "label": "Player embeddings",
-        "points": 0.43,
-        "detail": "20% Embeddings blend (LAL -0.48 vs DAL -2.61)"
+        "points": 0.42,
+        "detail": "20% Embeddings blend (LAL -0.48 vs DAL -2.60)"
       },
       {
         "key": "home_court",
@@ -43,12 +43,6 @@
         "label": "Schedule & travel",
         "points": 0.8,
         "detail": "DAL fatigue 0.80 minus LAL fatigue 0.00"
-      },
-      {
-        "key": "rounding",
-        "label": "Component rounding",
-        "points": -0.01,
-        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,

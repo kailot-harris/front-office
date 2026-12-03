@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "game_id": "401910845",
-  "generated_at": "2026-12-02T16:11:06Z",
+  "generated_at": "2026-12-03T16:22:39Z",
   "data": {
     "projection_basis": "primary_ensemble",
     "predicted_margin": 1.52,
@@ -18,19 +18,19 @@
         "key": "rapm",
         "label": "Regularized APM",
         "points": -0.07,
-        "detail": "25% RAPM blend (MIL -4.74 vs DAL -4.44)"
+        "detail": "25% RAPM blend (MIL -4.72 vs DAL -4.43)"
       },
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": -0.22,
-        "detail": "20% Shot/Fatigue blend (MIL -4.33 vs DAL -3.24)"
+        "detail": "20% Shot/Fatigue blend (MIL -4.32 vs DAL -3.24)"
       },
       {
         "key": "embeddings",
         "label": "Player embeddings",
-        "points": -0.53,
-        "detail": "20% Embeddings blend (MIL -5.28 vs DAL -2.61)"
+        "points": -0.54,
+        "detail": "20% Embeddings blend (MIL -5.28 vs DAL -2.60)"
       },
       {
         "key": "home_court",
@@ -43,12 +43,6 @@
         "label": "Schedule & travel",
         "points": 0.86,
         "detail": "DAL fatigue 2.25 minus MIL fatigue 1.39"
-      },
-      {
-        "key": "rounding",
-        "label": "Component rounding",
-        "points": -0.01,
-        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,

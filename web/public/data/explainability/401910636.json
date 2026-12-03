@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "game_id": "401910636",
-  "generated_at": "2026-12-02T16:11:06Z",
+  "generated_at": "2026-12-03T16:22:39Z",
   "data": {
     "projection_basis": "primary_ensemble",
     "predicted_margin": 10.41,
@@ -18,7 +18,7 @@
         "key": "rapm",
         "label": "Regularized APM",
         "points": 2.13,
-        "detail": "25% RAPM blend (DEN +2.95 vs BKN -5.56)"
+        "detail": "25% RAPM blend (DEN +2.96 vs BKN -5.55)"
       },
       {
         "key": "shot_fatigue",
@@ -29,8 +29,8 @@
       {
         "key": "embeddings",
         "label": "Player embeddings",
-        "points": 2.32,
-        "detail": "20% Embeddings blend (DEN +4.62 vs BKN -7.00)"
+        "points": 2.33,
+        "detail": "20% Embeddings blend (DEN +4.63 vs BKN -7.00)"
       },
       {
         "key": "home_court",
@@ -43,6 +43,12 @@
         "label": "Schedule & travel",
         "points": -2.7,
         "detail": "BKN fatigue 1.72 minus DEN fatigue 4.42"
+      },
+      {
+        "key": "rounding",
+        "label": "Component rounding",
+        "points": -0.01,
+        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,

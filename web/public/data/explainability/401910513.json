@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910513",
-  "generated_at": "2026-12-02T16:11:06Z",
+  "generated_at": "2026-12-03T16:22:39Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": -0.23,
-    "predicted_home_win_prob": 0.4923,
-    "sigma_game": 11.8741,
+    "predicted_margin": -0.22,
+    "predicted_home_win_prob": 0.4926,
+    "sigma_game": 11.8749,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -18,19 +18,19 @@
         "key": "rapm",
         "label": "Regularized APM",
         "points": -0.6,
-        "detail": "25% RAPM blend (ATL +0.54 vs DEN +2.95)"
+        "detail": "25% RAPM blend (ATL +0.55 vs DEN +2.96)"
       },
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": -0.22,
-        "detail": "20% Shot/Fatigue blend (ATL +1.71 vs DEN +2.81)"
+        "detail": "20% Shot/Fatigue blend (ATL +1.72 vs DEN +2.81)"
       },
       {
         "key": "embeddings",
         "label": "Player embeddings",
         "points": -1.07,
-        "detail": "20% Embeddings blend (ATL -0.74 vs DEN +4.62)"
+        "detail": "20% Embeddings blend (ATL -0.74 vs DEN +4.63)"
       },
       {
         "key": "home_court",
@@ -43,12 +43,6 @@
         "label": "Schedule & travel",
         "points": 1.18,
         "detail": "DEN fatigue 1.18 minus ATL fatigue 0.00"
-      },
-      {
-        "key": "rounding",
-        "label": "Component rounding",
-        "points": -0.01,
-        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,

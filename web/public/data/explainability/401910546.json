@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910546",
-  "generated_at": "2026-12-02T16:11:06Z",
+  "generated_at": "2026-12-03T16:22:39Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 8.92,
-    "predicted_home_win_prob": 0.7579,
-    "sigma_game": 12.7503,
+    "predicted_margin": 8.93,
+    "predicted_home_win_prob": 0.7581,
+    "sigma_game": 12.7533,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -18,13 +18,13 @@
         "key": "rapm",
         "label": "Regularized APM",
         "points": -1.12,
-        "detail": "25% RAPM blend (IND -4.68 vs UTA -0.19)"
+        "detail": "25% RAPM blend (IND -4.67 vs UTA -0.18)"
       },
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": 2.51,
-        "detail": "20% Shot/Fatigue blend (IND +2.69 vs UTA -9.88)"
+        "detail": "20% Shot/Fatigue blend (IND +2.70 vs UTA -9.87)"
       },
       {
         "key": "embeddings",
@@ -43,6 +43,12 @@
         "label": "Schedule & travel",
         "points": -0.61,
         "detail": "UTA fatigue 1.24 minus IND fatigue 1.85"
+      },
+      {
+        "key": "rounding",
+        "label": "Component rounding",
+        "points": 0.01,
+        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,

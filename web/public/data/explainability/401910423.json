@@ -1,36 +1,36 @@
 {
   "schema_version": "1.0",
   "game_id": "401910423",
-  "generated_at": "2026-12-02T16:11:06Z",
+  "generated_at": "2026-12-03T16:22:39Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 11.41,
-    "predicted_home_win_prob": 0.827,
-    "sigma_game": 12.1094,
+    "predicted_margin": 11.29,
+    "predicted_home_win_prob": 0.8234,
+    "sigma_game": 12.1623,
     "margin_waterfall": [
       {
         "key": "bottom_up",
         "label": "Bottom-up BPM",
-        "points": 3.03,
-        "detail": "35% BPM blend (NYK +4.36 vs PHX -4.31)"
+        "points": 3.04,
+        "detail": "35% BPM blend (NYK +4.36 vs PHX -4.33)"
       },
       {
         "key": "rapm",
         "label": "Regularized APM",
-        "points": 0.44,
-        "detail": "25% RAPM blend (NYK +2.49 vs PHX +0.75)"
+        "points": 0.3,
+        "detail": "25% RAPM blend (NYK +2.50 vs PHX +1.31)"
       },
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": 2.18,
-        "detail": "20% Shot/Fatigue blend (NYK +4.49 vs PHX -6.42)"
+        "points": 2.19,
+        "detail": "20% Shot/Fatigue blend (NYK +4.49 vs PHX -6.44)"
       },
       {
         "key": "embeddings",
         "label": "Player embeddings",
-        "points": 1.8,
-        "detail": "20% Embeddings blend (NYK +4.38 vs PHX -4.64)"
+        "points": 1.81,
+        "detail": "20% Embeddings blend (NYK +4.38 vs PHX -4.66)"
       },
       {
         "key": "home_court",
@@ -43,6 +43,12 @@
         "label": "Schedule & travel",
         "points": 1.56,
         "detail": "PHX fatigue 1.56 minus NYK fatigue 0.00"
+      },
+      {
+        "key": "rounding",
+        "label": "Component rounding",
+        "points": -0.01,
+        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,

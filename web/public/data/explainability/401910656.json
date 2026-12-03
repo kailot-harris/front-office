@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "game_id": "401910656",
-  "generated_at": "2026-12-02T16:11:06Z",
+  "generated_at": "2026-12-03T16:22:39Z",
   "data": {
     "projection_basis": "primary_ensemble",
     "predicted_margin": 3.62,
@@ -17,14 +17,14 @@
       {
         "key": "rapm",
         "label": "Regularized APM",
-        "points": 0.03,
-        "detail": "25% RAPM blend (PHI -1.10 vs LAL -1.21)"
+        "points": 0.02,
+        "detail": "25% RAPM blend (PHI -1.09 vs LAL -1.19)"
       },
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": 1.15,
-        "detail": "20% Shot/Fatigue blend (PHI +2.85 vs LAL -2.90)"
+        "detail": "20% Shot/Fatigue blend (PHI +2.86 vs LAL -2.90)"
       },
       {
         "key": "embeddings",
@@ -43,12 +43,6 @@
         "label": "Schedule & travel",
         "points": -1.51,
         "detail": "LAL fatigue 0.34 minus PHI fatigue 1.85"
-      },
-      {
-        "key": "rounding",
-        "label": "Component rounding",
-        "points": -0.01,
-        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,

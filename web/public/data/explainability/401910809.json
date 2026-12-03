@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910809",
-  "generated_at": "2026-12-02T16:11:06Z",
+  "generated_at": "2026-12-03T16:22:39Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": -5.66,
-    "predicted_home_win_prob": 0.3164,
-    "sigma_game": 11.8439,
+    "predicted_margin": -5.67,
+    "predicted_home_win_prob": 0.3161,
+    "sigma_game": 11.8445,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -17,14 +17,14 @@
       {
         "key": "rapm",
         "label": "Regularized APM",
-        "points": -2,
-        "detail": "25% RAPM blend (SAC -7.44 vs ATL +0.54)"
+        "points": -1.99,
+        "detail": "25% RAPM blend (SAC -7.43 vs ATL +0.55)"
       },
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": -1.73,
-        "detail": "20% Shot/Fatigue blend (SAC -6.94 vs ATL +1.71)"
+        "detail": "20% Shot/Fatigue blend (SAC -6.94 vs ATL +1.72)"
       },
       {
         "key": "embeddings",
@@ -47,7 +47,7 @@
       {
         "key": "rounding",
         "label": "Component rounding",
-        "points": 0.01,
+        "points": -0.01,
         "detail": "2-decimal component rounding residual"
       }
     ],
