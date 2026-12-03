@@ -1,6 +1,6 @@
 # Design: model strengths and weaknesses diagnostics (MLB, NBA, NFL, WNBA)
 
-Date: 2026-12-03. Status: revised after review, awaiting owner approval.
+Date: 2026-12-03. Status: approved by owner; implementation plans in `docs/superpowers/plans/`.
 
 ## Intent
 Accuracy alone does not show how a model fails. The owner and site visitors should be able to see strengths, weaknesses and failure modes.
