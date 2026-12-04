@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "sport": "nba",
-  "generated_at": "2026-12-03T16:23:55Z",
+  "generated_at": "2026-12-04T06:29:16Z",
   "schedule_through_date": "2026-12-01",
   "datasets": {
     "cba_cap_sheet.json": {
@@ -61,12 +61,12 @@
       "lifecycle": "live"
     },
     "landing_digest.json": {
-      "generated_at": "2026-12-03T16:23:11Z",
-      "through_date": null,
-      "through_date_source": "not_game_dated",
+      "generated_at": "2026-12-04T05:34:20Z",
+      "through_date": "2026-12-03",
+      "through_date_source": "payload:yesterday[final].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "269ed18adf0c4ccc718fa9ab86692323d23e4ca3f9d87ba0a8b00195163eae74",
-      "coverage_note": "extractor payload:yesterday[final].game_date found no game date in the payload",
+      "content_sha256": "00757a4cae3d35955e083a67670dbe6b5e08ca007c112501c65433a2c02bd231",
+      "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_landing_digest.R",
       "max_lag_days": 2,
@@ -88,12 +88,26 @@
       "static_reason": "Frozen leader reliability study results plus config.R owner minimums (study run date and source commit inside the file); built by tools/build_leader_methodology.R when the study or minimums change, never by the daily pipeline.",
       "lifecycle": "live"
     },
+    "live_params.json": {
+      "generated_at": "2026-12-04T06:28:52Z",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "b68b2aa22846b2c9f28428bfa14d4edba0eae24e16c4b17acf5d9c31d5d3ae03",
+      "coverage_note": "Model constants from config.R / R/elo.R (NBA_analytics#350); content carries no game date.",
+      "source_season": "2026-27",
+      "builder": "export_live_params.R",
+      "max_lag_days": 2,
+      "static": false,
+      "static_reason": null,
+      "lifecycle": "live"
+    },
     "matchups_slates.json": {
-      "generated_at": "2026-12-03T16:22:52Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-04T05:34:20Z",
+      "through_date": "2026-12-03",
       "through_date_source": "payload:matchups[is_completed].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "159cfd08689acc4ef70fcb9ebe715e95bcafc5b5fa4b1dda5267a9d66db59de2",
+      "content_sha256": "acde50b4ecf4a07a6735ea7c422d5e7cb0fd8b4bd0213ec659d37ae14c6587d7",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_matchups_dataset.R",
@@ -187,11 +201,11 @@
       "lifecycle": "live"
     },
     "player_leaders.json": {
-      "generated_at": "2026-12-03T16:23:10Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-04T05:34:22Z",
+      "through_date": "2026-12-03",
       "through_date_source": "payload:through_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "d76c8f480d5aa6e9e11c0c0524759c3ce5987e2275e97363c5c941f3ab9287b5",
+      "content_sha256": "a74c89a12c16f97318ec90d62afc3303076ba5ab1344a77ebc6ca3051be0138a",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_player_leaders.R",
@@ -293,6 +307,20 @@
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_shot_chart_dataset.R",
+      "max_lag_days": 2,
+      "static": false,
+      "static_reason": null,
+      "lifecycle": "live"
+    },
+    "team_crosswalk.json": {
+      "generated_at": "2026-12-04T06:28:52Z",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "035633b481af4850eb890cb7da9264378ebd3ec877aa7c1e4bc29ec44dede984",
+      "coverage_note": "ESPN <-> pipeline team crosswalk (NBA_analytics#350); content carries no game date.",
+      "source_season": "2026-27",
+      "builder": "export_live_params.R",
       "max_lag_days": 2,
       "static": false,
       "static_reason": null,

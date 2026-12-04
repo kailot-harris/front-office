@@ -42,20 +42,31 @@ ELO_CARRY    <- 0.75
 # Rating points per point of scoring margin (FiveThirtyEight NBA convention),
 # used only to express an Elo gap in margin points.
 ELO_POINTS_PER_MARGIN_POINT <- 28
+# Logistic scale of the expected-result formula (10^(-diff / ELO_LOGISTIC_SCALE)).
+ELO_LOGISTIC_SCALE <- 400
+# Margin-of-victory multiplier constants (FiveThirtyEight NBA form), named so
+# tools/export_live_params.R publishes the same numbers this file uses
+# (NBA_analytics#350): M = (|margin| + ELO_MOV_OFFSET)^ELO_MOV_EXPONENT /
+#                          (ELO_MOV_BASE + ELO_MOV_ELO_DIFF_COEF * D_w).
+ELO_MOV_OFFSET        <- 3
+ELO_MOV_EXPONENT      <- 0.8
+ELO_MOV_BASE          <- 7.5
+ELO_MOV_ELO_DIFF_COEF <- 0.006
 
 elo_expected_home <- function(r_home, r_away, neutral = FALSE) {
   hca <- ifelse(neutral %in% TRUE, 0, ELO_HOME_ADV)
-  1 / (1 + 10^(-(r_home + hca - r_away) / 400))
+  1 / (1 + 10^(-(r_home + hca - r_away) / ELO_LOGISTIC_SCALE))
 }
 
 elo_mov_multiplier <- function(margin, winner_elo_diff) {
-  ((abs(margin) + 3)^0.8) / (7.5 + 0.006 * winner_elo_diff)
+  ((abs(margin) + ELO_MOV_OFFSET)^ELO_MOV_EXPONENT) /
+    (ELO_MOV_BASE + ELO_MOV_ELO_DIFF_COEF * winner_elo_diff)
 }
 
 # Apply one game. Returns c(home_new, away_new, shift).
 elo_update_game <- function(r_home, r_away, home_pts, away_pts, neutral = FALSE, k = ELO_K) {
   hca <- if (isTRUE(neutral)) 0 else ELO_HOME_ADV
-  e_home <- 1 / (1 + 10^(-(r_home + hca - r_away) / 400))
+  e_home <- 1 / (1 + 10^(-(r_home + hca - r_away) / ELO_LOGISTIC_SCALE))
   margin <- home_pts - away_pts
   if (margin == 0) stop("elo_update_game: NBA games cannot end tied")
   s_home <- as.numeric(margin > 0)
