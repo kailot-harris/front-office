@@ -1,0 +1,42 @@
+{
+  "generated_at": "2026-12-04T06:28:47Z",
+  "schema_version": 1,
+  "sport": "nfl",
+  "season": 2026,
+  "model_version": "ensemble_ridge_elo@ea45f8c78b95",
+  "model": {
+    "id": "ensemble_ridge_elo",
+    "code_commit": "ea45f8c78b95aec5b918de5668b0e32eb670ae19"
+  },
+  "win_probability": {
+    "margin_sigma": 12.6,
+    "home_field_advantage_pts": 1.93,
+    "formula": "home_win_prob = pnorm(projected_margin / margin_sigma); projected_margin includes home_field_advantage_pts"
+  },
+  "elo": {
+    "k_factor": 28,
+    "home_field_advantage_elo": 48,
+    "mov_multiplier_c": 2.2,
+    "elo_points_per_margin_pt": 25,
+    "initial_rating": 1500,
+    "season_carryover": 0.666666666666667,
+    "mov_multiplier_formula": "log(max(abs(margin), 1) + 1) * mov_multiplier_c / (0.001 * winner_elo_diff + mov_multiplier_c)",
+    "update_formula": "rating_shift = k_factor * mov_multiplier * (actual - expected)"
+  },
+  "qb_injury_rating_penalty_pts": 1.6,
+  "game_minutes": 60,
+  "sources": {
+    "margin_sigma": "config.R NFL_MARGIN_SIGMA",
+    "home_field_advantage_pts": "config.R NFL_HCA",
+    "k_factor": "config.R ELO_K_FACTOR",
+    "home_field_advantage_elo": "tools/elo_model.R ELO_HCA_POINTS",
+    "mov_multiplier_c": "tools/elo_model.R ELO_MOV_C",
+    "elo_points_per_margin_pt": "tools/elo_model.R ELO_POINTS_PER_MARGIN_PT",
+    "initial_rating": "tools/elo_model.R ELO_INITIAL_RATING",
+    "season_carryover": "tools/elo_model.R ELO_SEASON_CARRYOVER",
+    "qb_injury_rating_penalty_pts": "config.R QB_INJURY_RATING_PENALTY_PTS",
+    "game_minutes": "config.R NFL_GAME_MINUTES",
+    "model_id": "config.R NFL_PREGAME_MODEL_ID",
+    "code_commit": "git rev-parse HEAD at export time"
+  }
+}

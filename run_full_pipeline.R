@@ -372,7 +372,17 @@ run_stage("render_weekly_gifs.R", "Re-render Weekly GIFs (tools/gif_*.R, in seas
 
 run_stage("export_web_datasets.R", "Export Web Application JSON Datasets (web/public/data)",
           call_fn = "run_export_web_datasets",
-          output = setdiff(WEB_DATA_FILES, WEB_JSON_COACHING_PROFILES))
+          output = setdiff(WEB_DATA_FILES, c(WEB_JSON_COACHING_PROFILES, WEB_LIVE_LAYER_FILES)))
+
+# Stage 14.0b: In-game companion live parameters + ESPN <-> nflverse team crosswalk
+# (export_live_params.R, NFL_analytics#268). Must run after daily_ingest.R (CACHE_SCHEDULES).
+# Writes live_params.json (model constants read from config.R / tools/elo_model.R objects)
+# and nfl_team_crosswalk.json; stop()s without writing if any CURRENT_SEASON game has an
+# unmapped team. Both are WEB_DATA_FILES members (WEB_LIVE_LAYER_FILES), so the publish
+# gate's Assertions A and F block a stale copy.
+run_stage("export_live_params.R", "Export Live Parameters & ESPN Team Crosswalk (live_params.json, nfl_team_crosswalk.json)",
+          call_fn = "run_export_live_params",
+          output = WEB_LIVE_LAYER_FILES)
 
 # ------------------------------------------------------------------------------
 # Stages 14.1–14.4: Specialty Web Dataset Builders
