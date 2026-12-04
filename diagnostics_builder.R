@@ -6,6 +6,16 @@
 # the exporter) and empty arrays.
 # ==============================================================================
 
+if (!exists("compute_classification_report", mode = "function")) {
+  .cls_candidates <- c(
+    "classification_metrics.R",
+    file.path("..", "classification_metrics.R"),
+    file.path("..", "..", "classification_metrics.R")
+  )
+  .cls_hit <- .cls_candidates[file.exists(.cls_candidates)][1]
+  if (!is.na(.cls_hit)) source(.cls_hit, local = FALSE)
+}
+
 unavailable_wnba_diagnostics <- function() {
   list(
     totalResolvedGames   = 0L,
@@ -15,7 +25,10 @@ unavailable_wnba_diagnostics <- function() {
     homeWinRate          = NA_real_,
     calibration          = list(),
     accuracyDrift        = list(),
-    residualDistribution = list()
+    residualDistribution = list(),
+    classification       = compute_classification_report(
+      numeric(), integer(), character(), character(), character()
+    )
   )
 }
 
@@ -97,6 +110,23 @@ build_wnba_diagnostics <- function(calib_df) {
     list(bucket = "> 0.4",        count = sum(residuals > 0.4),                      label = "Large Over-forecast")
   )
 
+  # Classification report on the calibration set (period = season, chronological)
+  cls_df <- calib_df
+  if ("season" %in% names(cls_df)) {
+    ord <- if ("game_date" %in% names(cls_df)) {
+      order(cls_df$season, cls_df$game_date, na.last = TRUE)
+    } else {
+      order(cls_df$season, na.last = TRUE)
+    }
+    cls_df <- cls_df[ord, , drop = FALSE]
+  }
+  cls_p  <- cls_df$.pred_Win
+  cls_y  <- as.integer(cls_df$target_home_win == "Win")
+  cls_ht <- if ("home_team" %in% names(cls_df)) as.character(cls_df$home_team) else rep("", nrow(cls_df))
+  cls_at <- if ("away_team" %in% names(cls_df)) as.character(cls_df$away_team) else rep("", nrow(cls_df))
+  cls_pd <- if ("season" %in% names(cls_df)) as.character(cls_df$season) else rep("", nrow(cls_df))
+  cls_report <- compute_classification_report(cls_p, cls_y, cls_ht, cls_at, cls_pd)
+
   list(
     totalResolvedGames   = as.integer(total_resolved),
     overallAccuracy      = overall_acc,
@@ -105,6 +135,65 @@ build_wnba_diagnostics <- function(calib_df) {
     homeWinRate          = home_win_rate,
     calibration          = bins_list,
     accuracyDrift        = drift_list,
-    residualDistribution = residual_dist
+    residualDistribution = residual_dist,
+    classification       = cls_report
+  )
+}
+
+#' Build separate live-forecast classification block from prediction_accuracy_log.rds.
+#' Never pooled with the historical calibration set above.
+build_live_forecast_diagnostics <- function(log_df) {
+  empty_cls <- compute_classification_report(
+    numeric(), integer(), character(), character(), character()
+  )
+  if (is.null(log_df) || !is.data.frame(log_df) || nrow(log_df) == 0L ||
+      !("status" %in% names(log_df))) {
+    return(list(
+      totalResolvedGames = 0L,
+      overallAccuracy    = NA_real_,
+      classification     = empty_cls
+    ))
+  }
+
+  keep <- !is.na(log_df$status) & as.character(log_df$status) == "RESOLVED"
+  if ("is_synthetic" %in% names(log_df)) {
+    syn <- log_df$is_synthetic
+    keep <- keep & (is.na(syn) | !as.logical(syn))
+  }
+
+  res_df <- log_df[keep, , drop = FALSE]
+  if (nrow(res_df) == 0L) {
+    return(list(
+      totalResolvedGames = 0L,
+      overallAccuracy    = NA_real_,
+      classification     = empty_cls
+    ))
+  }
+
+  if ("game_date" %in% names(res_df)) {
+    gd <- suppressWarnings(as.Date(as.character(res_df$game_date)))
+    ord <- order(gd, na.last = TRUE)
+    res_df <- res_df[ord, , drop = FALSE]
+    gd <- gd[ord]
+    pd <- ifelse(is.na(gd), "", format(gd, "%b %Y"))
+  } else {
+    pd <- rep("", nrow(res_df))
+  }
+
+  p_home <- if ("predicted_home_win_prob" %in% names(res_df)) {
+    suppressWarnings(as.numeric(res_df$predicted_home_win_prob))
+  } else {
+    rep(NA_real_, nrow(res_df))
+  }
+  ht <- if ("home_team" %in% names(res_df)) as.character(res_df$home_team) else rep("", nrow(res_df))
+  at <- if ("away_team" %in% names(res_df)) as.character(res_df$away_team) else rep("", nrow(res_df))
+  aw <- if ("actual_winner" %in% names(res_df)) as.character(res_df$actual_winner) else rep(NA_character_, nrow(res_df))
+  home_won <- ifelse(!is.na(aw) & !is.na(ht) & nzchar(aw) & nzchar(ht), as.integer(aw == ht), NA_integer_)
+
+  cls <- compute_classification_report(p_home, home_won, ht, at, pd)
+  list(
+    totalResolvedGames = cls$games,
+    overallAccuracy    = cls$metrics$accuracy,
+    classification     = cls
   )
 }

@@ -194,6 +194,92 @@ export const ResidualBucketSchema = z
   })
   .strict();
 
+export const ClassificationRowSchema = z
+  .object({
+    label: z.string().min(1),
+    games: z.number().int().min(0),
+    correct: z.number().int().min(0),
+    accuracy: prob.nullable(),
+    smallSample: z.boolean(),
+  })
+  .strict()
+  .refine((r) => r.correct <= r.games, {
+    message: 'correct cannot exceed games',
+  })
+  .refine((r) => (r.games === 0 ? r.accuracy === null : r.accuracy !== null), {
+    message: 'accuracy must be present if and only if games > 0',
+  });
+
+export const ClassificationSchema = z
+  .object({
+    games: z.number().int().min(0),
+    excluded: z.number().int().min(0),
+    matrix: z
+      .object({
+        tp: z.number().int().min(0),
+        fp: z.number().int().min(0),
+        fn: z.number().int().min(0),
+        tn: z.number().int().min(0),
+      })
+      .strict(),
+    metrics: z
+      .object({
+        accuracy: prob.nullable(),
+        precision: prob.nullable(),
+        recall: prob.nullable(),
+        specificity: prob.nullable(),
+        f1: prob.nullable(),
+        precisionAwayForecast: prob.nullable(),
+      })
+      .strict(),
+    breakdowns: z
+      .object({
+        confidence: z.array(ClassificationRowSchema).length(4),
+        side: z.array(ClassificationRowSchema).length(2),
+        team: z.array(ClassificationRowSchema),
+        period: z.array(ClassificationRowSchema),
+      })
+      .strict(),
+  })
+  .strict()
+  .refine((c) => c.matrix.tp + c.matrix.fp + c.matrix.fn + c.matrix.tn === c.games, {
+    message: 'matrix cells must sum to games',
+  })
+  .refine(
+    (c) =>
+      c.games === 0
+        ? c.metrics.accuracy === null &&
+          c.metrics.precision === null &&
+          c.metrics.recall === null &&
+          c.metrics.specificity === null &&
+          c.metrics.f1 === null &&
+          c.metrics.precisionAwayForecast === null
+        : c.metrics.accuracy !== null,
+    {
+      message: 'classification metrics must be null when games === 0 and accuracy present when games > 0',
+    }
+  );
+
+export const LiveForecastDiagnosticsSchema = z
+  .object({
+    totalResolvedGames: z.number().int().min(0),
+    overallAccuracy: prob.nullable(),
+    classification: ClassificationSchema,
+  })
+  .strict()
+  .refine((lf) => lf.totalResolvedGames === lf.classification.games, {
+    message: 'liveForecast.totalResolvedGames must equal liveForecast.classification.games',
+  })
+  .refine(
+    (lf) =>
+      lf.totalResolvedGames === 0
+        ? lf.overallAccuracy === null
+        : lf.overallAccuracy !== null && lf.overallAccuracy === lf.classification.metrics.accuracy,
+    {
+      message: 'liveForecast.overallAccuracy must match liveForecast.classification.metrics.accuracy',
+    }
+  );
+
 // ----------------------------------------------------------------------------
 // `generated_at` on the schemas below
 //
@@ -219,6 +305,8 @@ export const ModelDiagnosticsSchema = z
     calibration: z.array(CalibrationBinSchema),
     accuracyDrift: z.array(AccuracyDriftEntrySchema),
     residualDistribution: z.array(ResidualBucketSchema),
+    classification: ClassificationSchema.optional(),
+    liveForecast: LiveForecastDiagnosticsSchema.optional(),
   })
   .strict()
   .superRefine((d, ctx) => {
@@ -240,6 +328,20 @@ export const ModelDiagnosticsSchema = z
         code: 'custom',
         message: 'diagnostics figures must match totalResolvedGames (all measured, or all null/empty)',
       });
+    }
+    if (d.classification) {
+      if (d.classification.games !== d.totalResolvedGames) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'classification.games must equal totalResolvedGames',
+        });
+      }
+      if (d.totalResolvedGames > 0 && d.classification.metrics.accuracy !== d.overallAccuracy) {
+        ctx.addIssue({
+          code: 'custom',
+          message: 'classification.metrics.accuracy must equal overallAccuracy',
+        });
+      }
     }
   });
 
@@ -1110,6 +1212,7 @@ export const MatchupWeekSchema = z
     graded_games: z.number().int().min(0),
     correct_games: z.number().int().min(0).nullable(),
     accuracy_pct: pct.nullable(),
+    classification: ClassificationSchema.optional(),
   })
   .strict()
   .refine(
@@ -1130,6 +1233,13 @@ export const MatchupWeekSchema = z
   .refine(
     (w) => w.correct_games === null || w.correct_games <= w.graded_games,
     'correct_games cannot exceed graded_games'
+  )
+  .refine(
+    (w) =>
+      !w.classification ||
+      (w.classification.games === w.graded_games &&
+        w.classification.matrix.tp + w.classification.matrix.tn === (w.correct_games ?? 0)),
+    'week classification games and tp+tn must match graded_games and correct_games'
   )
   .refine((w) => w.start_date <= w.end_date, 'start_date must not follow end_date');
 
@@ -1152,6 +1262,7 @@ export const MatchupsPayloadSchema = z
         graded_games_available: z.boolean(),
         grading_state: z.enum(['no_games_graded_yet', 'partial', 'complete']),
         played_without_logged_prediction: z.number().int().min(0),
+        classification: ClassificationSchema.optional(),
       })
       .strict()
       .refine(
@@ -1178,6 +1289,13 @@ export const MatchupsPayloadSchema = z
               ? 'complete'
               : 'partial'),
         'grading_state must follow from graded_games vs completed_games'
+      )
+      .refine(
+        (s) =>
+          !s.classification ||
+          (s.classification.games === s.graded_games &&
+            s.classification.matrix.tp + s.classification.matrix.tn === (s.correct_games ?? 0)),
+        'summary classification games and tp+tn must match graded_games and correct_games'
       ),
     provenance: z
       .object({

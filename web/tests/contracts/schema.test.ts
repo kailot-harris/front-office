@@ -27,6 +27,7 @@ import {
   PlayoffBracketSeasonSchema,
   FinalsGamePredictionSetSchema,
   FinalsSeriesBacktestSetSchema,
+  MatchupWeekSchema,
   MatchupsPayloadSchema,
   PlayerCatalogEntrySchema,
   ShotsMetadataSchema,
@@ -251,5 +252,102 @@ describe('FinalsSeriesBacktestSetSchema infoSets count vs series state', () => {
     const minus = clone();
     minus.infoSets = minus.infoSets.slice(0, minus.games.length - 1);
     expect(countIssue(minus)).toBe(true);
+  });
+});
+
+describe('Classification & liveForecast contract invariants', () => {
+  const sampleReport = {
+    games: 6,
+    excluded: 1,
+    matrix: { tp: 3, fp: 1, fn: 1, tn: 1 },
+    metrics: {
+      accuracy: 0.6667,
+      precision: 0.75,
+      recall: 0.75,
+      specificity: 0.5,
+      f1: 0.75,
+      precisionAwayForecast: 0.5,
+    },
+    breakdowns: {
+      confidence: [
+        { label: '50-60%', games: 2, correct: 1, accuracy: 0.5, smallSample: true },
+        { label: '60-70%', games: 0, correct: 0, accuracy: null, smallSample: true },
+        { label: '70-80%', games: 2, correct: 1, accuracy: 0.5, smallSample: true },
+        { label: '80%+', games: 2, correct: 2, accuracy: 1, smallSample: true },
+      ],
+      side: [
+        { label: 'Home team forecast to win', games: 4, correct: 3, accuracy: 0.75, smallSample: true },
+        { label: 'Away team forecast to win', games: 2, correct: 1, accuracy: 0.5, smallSample: true },
+      ],
+      team: [
+        { label: 'C', games: 2, correct: 0, accuracy: 0, smallSample: true },
+        { label: 'A', games: 4, correct: 3, accuracy: 0.75, smallSample: true },
+      ],
+      period: [{ label: '2026', games: 6, correct: 4, accuracy: 0.6667, smallSample: true }],
+    },
+  };
+
+  it('ModelDiagnosticsSchema validates separate classification and liveForecast blocks and rejects mismatches', () => {
+    const baseDiag = JSON.parse(JSON.stringify(loadAllDatasets().diagnostics));
+    const withCls = {
+      ...baseDiag,
+      classification: {
+        ...sampleReport,
+        games: baseDiag.totalResolvedGames,
+        excluded: 0,
+        matrix: {
+          tp: Math.round(baseDiag.totalResolvedGames * baseDiag.overallAccuracy),
+          fp: 0,
+          fn: baseDiag.totalResolvedGames - Math.round(baseDiag.totalResolvedGames * baseDiag.overallAccuracy),
+          tn: 0,
+        },
+        metrics: { ...sampleReport.metrics, accuracy: baseDiag.overallAccuracy },
+      },
+      liveForecast: {
+        totalResolvedGames: 6,
+        overallAccuracy: 0.6667,
+        classification: sampleReport,
+      },
+    };
+    expect(ModelDiagnosticsSchema.safeParse(withCls).success).toBe(true);
+
+    const mismatched = {
+      ...withCls,
+      liveForecast: { ...withCls.liveForecast, totalResolvedGames: 99 },
+    };
+    expect(ModelDiagnosticsSchema.safeParse(mismatched).success).toBe(false);
+  });
+
+  it('MatchupWeekSchema and MatchupsPayloadSchema enforce classification counts against graded_games and correct_games', () => {
+    const baseMatchups = JSON.parse(JSON.stringify(loadAllDatasets().matchups));
+    const gradedWeekIdx = baseMatchups.weeks.findIndex((w: { graded_games: number }) => w.graded_games > 0);
+    expect(gradedWeekIdx).toBeGreaterThanOrEqual(0);
+
+    const wk = baseMatchups.weeks[gradedWeekIdx];
+    const tp = wk.correct_games as number;
+    const fp = wk.graded_games - tp;
+    wk.classification = {
+      ...sampleReport,
+      games: wk.graded_games,
+      excluded: 0,
+      matrix: { tp, fp, fn: 0, tn: 0 },
+    };
+    expect(MatchupWeekSchema.safeParse(wk).success).toBe(true);
+
+    const badWk = { ...wk, classification: { ...wk.classification, games: wk.graded_games + 1 } };
+    expect(MatchupWeekSchema.safeParse(badWk).success).toBe(false);
+
+    baseMatchups.summary.classification = {
+      ...sampleReport,
+      games: baseMatchups.summary.graded_games,
+      excluded: 0,
+      matrix: {
+        tp: baseMatchups.summary.correct_games,
+        fp: baseMatchups.summary.graded_games - baseMatchups.summary.correct_games,
+        fn: 0,
+        tn: 0,
+      },
+    };
+    expect(MatchupsPayloadSchema.safeParse(baseMatchups).success).toBe(true);
   });
 });

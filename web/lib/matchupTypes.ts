@@ -6,6 +6,8 @@
 // which explain why several of these fields are nullable and why two of the
 // booleans look redundant but are not.
 
+import type { ClassificationReport } from './types';
+
 /**
  * Which model produced a game's projection. NEVER present two different bases
  * as one number, and never rank or aggregate across them:
@@ -93,6 +95,7 @@ export interface MatchupWeek {
   /** Null when the week graded nothing -- render "not graded", never 0 or 0%. */
   correct_games: number | null;
   accuracy_pct: number | null;
+  classification?: ClassificationReport;
 }
 
 /** Why a season-level accuracy figure may be absent. */
@@ -110,6 +113,7 @@ export interface MatchupSummary {
   grading_state: GradingState;
   /** Played games with no logged model prediction. Publish this honestly. */
   played_without_logged_prediction: number;
+  classification?: ClassificationReport;
 }
 
 /** Measured join/provenance figures, recorded by the builder rather than assumed. */
