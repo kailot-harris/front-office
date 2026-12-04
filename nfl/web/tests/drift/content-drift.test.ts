@@ -234,33 +234,12 @@ describe('no component re-derives a constant the data already carries', () => {
     expect(read('components', 'VariantsClient.tsx')).toContain('data.ensemble_weights');
   });
 
-  it('the VariantsClient ensemble formula caption matches the live weights', () => {
-    // The weight bars above the caption are driven by data.ensemble_weights,
-    // but the caption restates the same two numbers as a literal string:
-    //   "Formula: P(final) = 0.50 · P(Ridge) + 0.50 · P(Elo) (100% Ridge when live Elo is unavailable)"
-    // Change the weights upstream and the bars move while the caption lies.
+  it('VariantsClient types no ensemble weight of its own', () => {
+    // The weight bars, the formula caption and the benchmark table all read
+    // data.ensemble_weights; a literal fallback or caption would drift from it.
     const src = read('components', 'VariantsClient.tsx');
-    const caption = src.match(/Formula:\s*P\(final\)\s*=\s*([\s\S]{0,160}?)<\/span>/);
-    expect(caption, 'could not find the ensemble formula caption in VariantsClient').not.toBeNull();
-    const printed = (caption![1].match(/\d+\.\d+/g) ?? []).map(Number);
-    const w = diagnostics().ensemble_weights;
-    expect(
-      printed,
-      `the formula caption prints ${JSON.stringify(printed)} but model_diagnostics.json reports ` +
-        `${JSON.stringify([w.ridge_massey, w.elo_dynamic])}. Interpolate the weights ` +
-        `instead of re-typing them.`,
-    ).toEqual([w.ridge_massey, w.elo_dynamic]);
-  });
-
-  it('the VariantsClient fallback weights still sum to 1', () => {
-    // `data.ensemble_weights || { ...literals }` means the literals are live
-    // code whenever the field is missing; they must at least be a valid mix.
-    const src = read('components', 'VariantsClient.tsx');
-    const fallback = src.match(/ensemble_weights\s*\|\|\s*\{([\s\S]{0,200}?)\}/);
-    expect(fallback, 'VariantsClient no longer declares a fallback weight object').not.toBeNull();
-    const nums = (fallback![1].match(/\d+\.\d+/g) ?? []).map(Number);
-    expect(nums, 'expected two fallback weights').toHaveLength(2);
-    expect(nums.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 6);
+    expect(src).not.toMatch(/ensemble_weights\s*(\|\||\?\?)\s*\{/);
+    expect(src).not.toMatch(/\d\.\d+\s*·\s*P\(|(Ridge|Elo) \(50%\)/);
   });
 
   it('DiagnosticsClient does not re-type the Brier baseline', () => {

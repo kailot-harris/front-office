@@ -7,6 +7,12 @@ import { exportToCsv } from '@/lib/exportToCsv';
 import { GlossaryTerm } from './Glossary';
 import { HowToRead } from './HowToRead';
 
+const NOT_AVAILABLE = 'not available';
+
+/** A metric formatted for display, or `not available` (with no unit) when the payload has none. */
+const metric = (value: number | null | undefined, digits: number, prefix = '', suffix = '') =>
+  typeof value === 'number' ? `${prefix}${value.toFixed(digits)}${suffix}` : NOT_AVAILABLE;
+
 interface DiagnosticsClientProps {
   data: DiagnosticsDataset;
 }
@@ -34,7 +40,7 @@ export default function DiagnosticsClient({ data }: DiagnosticsClientProps) {
 
   const handleExportCalibrationCsv = () => {
     exportToCsv(
-      data.calibration_curve as unknown as Record<string, unknown>[],
+      data.calibration_curve.filter((b) => b.count > 0) as unknown as Record<string, unknown>[],
       [
         { key: 'bin', label: 'Bin' },
         { key: 'predicted_mid', label: 'Predicted Mid' },
@@ -49,9 +55,9 @@ export default function DiagnosticsClient({ data }: DiagnosticsClientProps) {
     const rows = historyGames.map((games, idx) => ({
       checkpoint: idx + 1,
       cumulative_graded: games,
-      su_accuracy: historyAccuracy[idx],
-      brier_score: historyBrier[idx],
-      log_loss: historyLogLoss[idx],
+      su_accuracy: historyAccuracy[idx] ?? NOT_AVAILABLE,
+      brier_score: historyBrier[idx] ?? NOT_AVAILABLE,
+      log_loss: historyLogLoss[idx] ?? NOT_AVAILABLE,
     }));
     exportToCsv(
       rows,
@@ -111,7 +117,7 @@ export default function DiagnosticsClient({ data }: DiagnosticsClientProps) {
             <Target className="w-4 h-4 text-emerald-400" />
           </div>
           <div className="text-2xl font-bold font-mono text-white">
-            {Number(latestAccuracy).toFixed(1)}%
+            {metric(latestAccuracy, 1, '', '%')}
           </div>
           <p className="text-[11px] text-slate-400 mt-1">
             Over {latestGames} graded regular-season games
@@ -125,10 +131,10 @@ export default function DiagnosticsClient({ data }: DiagnosticsClientProps) {
             <ShieldCheck className="w-4 h-4 text-cyan-400" />
           </div>
           <div className="text-2xl font-bold font-mono text-cyan-400">
-            {Number(latestBrier).toFixed(4)}
+            {metric(latestBrier, 4)}
           </div>
           <p className="text-[11px] text-emerald-400 font-mono mt-1">
-            +{Number(latestImprovement).toFixed(2)}% vs uninformative ({data.brier_baseline.toFixed(3)})
+            {metric(latestImprovement, 2, '+', '%')} vs uninformative ({data.brier_baseline.toFixed(3)})
           </p>
         </div>
 
@@ -139,7 +145,7 @@ export default function DiagnosticsClient({ data }: DiagnosticsClientProps) {
             <Activity className="w-4 h-4 text-indigo-400" />
           </div>
           <div className="text-2xl font-bold font-mono text-indigo-400">
-            {Number(latestLogLoss).toFixed(4)}
+            {metric(latestLogLoss, 4)}
           </div>
           <p className="text-[11px] text-slate-400 mt-1">
             Penalizes overconfident misclassifications
@@ -206,7 +212,9 @@ export default function DiagnosticsClient({ data }: DiagnosticsClientProps) {
                     </tr>
                   ) : (
                     data.calibration_curve.map((bin) => {
-                      const diff = bin.actual_win_rate !== null ? bin.actual_win_rate - bin.predicted_mid : null;
+                      // An empty bin has no realized win rate, whatever the payload carries for it.
+                      const actual = bin.count > 0 ? bin.actual_win_rate : null;
+                      const diff = actual !== null ? actual - bin.predicted_mid : null;
                       return (
                         <tr key={bin.bin} className="hover:bg-slate-800/40">
                           <td className="px-2 py-1.5 text-slate-300">{bin.bin}</td>
@@ -214,7 +222,7 @@ export default function DiagnosticsClient({ data }: DiagnosticsClientProps) {
                             {(bin.predicted_mid * 100).toFixed(0)}%
                           </td>
                           <td className="px-2 py-1.5 text-right font-semibold">
-                            {bin.actual_win_rate !== null && diff !== null ? (
+                            {actual !== null && diff !== null ? (
                               <span
                                 className={
                                   Math.abs(diff) < 0.05
@@ -224,7 +232,7 @@ export default function DiagnosticsClient({ data }: DiagnosticsClientProps) {
                                     : 'text-rose-400'
                                 }
                               >
-                                {(bin.actual_win_rate * 100).toFixed(1)}%
+                                {(actual * 100).toFixed(1)}%
                               </span>
                             ) : (
                               <span className="text-slate-500 font-normal">not available</span>
@@ -308,6 +316,9 @@ export default function DiagnosticsClient({ data }: DiagnosticsClientProps) {
                   'Week 5 Monday Night Football (+1)',
                 ];
                 const slateLabel = slateNames[idx] || `Cycle #${idx + 1} Run`;
+                const brier = historyBrier[idx];
+                const edge =
+                  typeof brier === 'number' ? ((data.brier_baseline - brier) / data.brier_baseline) * 100 : null;
 
                 return (
                   <tr key={idx} className="hover:bg-slate-800/40">
@@ -319,16 +330,16 @@ export default function DiagnosticsClient({ data }: DiagnosticsClientProps) {
                     </td>
                     <td className="px-3 py-2 text-right text-slate-200 font-semibold">{games}</td>
                     <td className="px-3 py-2 text-right text-emerald-400 font-semibold">
-                      {historyAccuracy[idx]?.toFixed(1)}%
+                      {metric(historyAccuracy[idx], 1, '', '%')}
                     </td>
                     <td className="px-3 py-2 text-right text-cyan-400 font-semibold">
-                      {historyBrier[idx]?.toFixed(4)}
+                      {metric(brier, 4)}
                     </td>
                     <td className="px-3 py-2 text-right text-emerald-400">
-                      +{(((data.brier_baseline - (historyBrier[idx] ?? data.brier_baseline)) / data.brier_baseline) * 100).toFixed(2)}%
+                      {metric(edge, 2, '+', '%')}
                     </td>
                     <td className="px-3 py-2 text-right text-indigo-400">
-                      {historyLogLoss[idx]?.toFixed(4)}
+                      {metric(historyLogLoss[idx], 4)}
                     </td>
                   </tr>
                 );

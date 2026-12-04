@@ -1,40 +1,40 @@
 {
   "schema_version": 1,
   "sport": "nfl",
-  "generated_at": "2026-12-03T22:23:30Z",
-  "slate_date": "2026-12-03",
+  "generated_at": "2026-12-04T05:14:21Z",
+  "slate_date": "2026-12-04",
   "season_state": "regular",
   "next_milestone": {
     "label": "Final regular-season games",
     "date": "2027-01-10"
   },
-  "today": [
+  "today": [],
+  "yesterday": [
     {
       "game_id": "2026_13_KC_LA",
       "start_time_utc": "2026-12-04T01:15:00Z",
       "home": "LA",
       "away": "KC",
-      "status": "scheduled",
+      "status": "final",
       "home_win_prob": 0.631,
       "away_win_prob": 0.369,
       "prediction_status": "available",
-      "home_score": null,
-      "away_score": null,
-      "final": false,
+      "home_score": 10,
+      "away_score": 17,
+      "final": true,
       "predicted_winner": "LA",
-      "hit": null
+      "hit": false
     }
   ],
-  "yesterday": [],
   "record": {
     "season": {
       "hits": 110,
-      "games": 176,
+      "games": 177,
       "excluded": 3
     },
     "last_7": {
-      "hits": 9,
-      "games": 15,
+      "hits": 8,
+      "games": 13,
       "excluded": 0
     }
   },
@@ -50,8 +50,8 @@
       "lo": 0.6,
       "hi": 0.7,
       "predicted_mean": 0.641,
-      "actual_rate": 0.571,
-      "games": 70
+      "actual_rate": 0.563,
+      "games": 71
     },
     {
       "lo": 0.7,

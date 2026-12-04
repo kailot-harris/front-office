@@ -360,7 +360,7 @@ recompute_calibration_curve <- function(home_win, p) {
     in_bin <- bin_idx == b
     cnt <- sum(in_bin)
     mid <- round((low + high) / 2, 2)
-    win_rate <- if (cnt > 0) round(mean(home_win[in_bin]), 2) else round(mid, 2)
+    win_rate <- if (cnt > 0) round(mean(home_win[in_bin]), 2) else NA_real_
     data.frame(
       bin = sprintf("%.1f - %.1f", low, high),
       predicted_mid = mid,

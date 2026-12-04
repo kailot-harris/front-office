@@ -31,9 +31,11 @@ export default function CalibrationCurve({ bins, unavailableReason }: Calibratio
   const getX = (val: number) => padding + val * innerWidth;
   const getY = (val: number) => height - padding - val * innerHeight;
 
-  // Calculate points (skip empty bins where actual_win_rate is null)
+  // Calculate points (skip empty bins and bins with no realized win rate)
   const points = bins
-    .filter((bin): bin is CalibrationBin & { actual_win_rate: number } => bin.actual_win_rate !== null)
+    .filter(
+      (bin): bin is CalibrationBin & { actual_win_rate: number } => bin.count > 0 && bin.actual_win_rate !== null,
+    )
     .map((bin) => ({
       x: getX(bin.predicted_mid),
       y: getY(bin.actual_win_rate),
@@ -213,9 +215,6 @@ export default function CalibrationCurve({ bins, unavailableReason }: Calibratio
 
       <div className="pt-3 border-t border-slate-800 text-xs text-slate-400 flex items-center justify-between">
         <span>Evaluated over 10 deciles of predicted win probabilities</span>
-        <span className="text-emerald-400 font-mono font-semibold">
-          High Reliability Deciles 40%–70%
-        </span>
       </div>
     </div>
   );

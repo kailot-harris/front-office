@@ -895,7 +895,10 @@ describe('salary cap', () => {
 
 describe('model diagnostics', () => {
   const d = diagnostics();
-  const asArray = (v: number | number[]): number[] => (Array.isArray(v) ? v : [v]);
+  const asArray = <T,>(v: T | T[]): T[] => (Array.isArray(v) ? v : [v]);
+  // An unavailable metric is null; range checks apply to the published values.
+  const published = (v: number | null | (number | null)[]): number[] =>
+    asArray(v).filter((x): x is number => x !== null);
 
   it('ensemble weights sum to 1', () => {
     const w = d.ensemble_weights;
@@ -927,15 +930,15 @@ describe('model diagnostics', () => {
     // overall_brier / overall_logloss are proportions. DiagnosticsClient
     // relies on exactly that split (`accuracy.toFixed(1)}%`, no *100), so the
     // mixed units are load-bearing rather than a bug.
-    for (const a of asArray(d.overall_accuracy)) {
+    for (const a of published(d.overall_accuracy)) {
       expect(a, 'accuracy should be percentage points, not a proportion').toBeGreaterThan(1);
       expect(a).toBeLessThanOrEqual(100);
     }
-    for (const b of asArray(d.overall_brier)) {
+    for (const b of published(d.overall_brier)) {
       expect(b).toBeGreaterThan(0);
       expect(b).toBeLessThanOrEqual(0.25);
     }
-    for (const l of asArray(d.overall_logloss)) {
+    for (const l of published(d.overall_logloss)) {
       expect(l).toBeGreaterThan(0);
       expect(l).toBeLessThan(1);
     }
@@ -945,18 +948,24 @@ describe('model diagnostics', () => {
     const brier = asArray(d.overall_brier);
     const improvement = asArray(d.brier_improvement);
     for (let i = 0; i < brier.length; i++) {
+      const score = brier[i];
+      const gain = improvement[i];
+      if (score === null || gain === null) {
+        expect([score, gain], `index ${i}: brier and brier_improvement must be unavailable together`).toEqual([null, null]);
+        continue;
+      }
       // brier_improvement is the RELATIVE gain over the baseline, expressed in
       // percentage points: (baseline - brier) / baseline * 100.
-      const expected = ((d.brier_baseline - brier[i]) / d.brier_baseline) * 100;
+      const expected = ((d.brier_baseline - score) / d.brier_baseline) * 100;
       expect(
-        Math.abs(improvement[i] - expected) < 0.05,
-        `index ${i}: brier_improvement=${improvement[i]} but (0.25-${brier[i]})/0.25*100 = ${expected.toFixed(2)}`,
+        Math.abs(gain - expected) < 0.05,
+        `index ${i}: brier_improvement=${gain} but (0.25-${score})/0.25*100 = ${expected.toFixed(2)}`,
       ).toBe(true);
     }
   });
 
   it('the model beats the 0.25 coin-flip Brier baseline', () => {
-    for (const b of asArray(d.overall_brier)) expect(b).toBeLessThan(0.25);
+    for (const b of published(d.overall_brier)) expect(b).toBeLessThan(0.25);
   });
 
   it('calibration bins are ordered, non-overlapping and cover the counts', () => {

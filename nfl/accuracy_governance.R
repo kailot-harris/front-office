@@ -96,12 +96,11 @@ compute_forecast_governance <- function(p_pred, y_obs, n_bins = 10L, rolling_win
     high <- cuts[b + 1L]
     mask <- if (b == n_bins) (p >= low & p <= high) else (p >= low & p < high)
     cnt <- sum(mask)
-    mean_p <- if (cnt > 0L) mean(p[mask]) else (low + high) / 2
-    obs_rate <- if (cnt > 0L) mean(y[mask]) else 0.0
-    err <- abs(mean_p - obs_rate)
+    mean_p <- if (cnt > 0L) mean(p[mask]) else NA_real_
+    obs_rate <- if (cnt > 0L) mean(y[mask]) else NA_real_
 
     if (cnt > 0L) {
-      weighted_calib_error <- weighted_calib_error + (cnt / n) * err
+      weighted_calib_error <- weighted_calib_error + (cnt / n) * abs(mean_p - obs_rate)
     }
 
     calib_bins[[b]] <- list(
@@ -115,7 +114,7 @@ compute_forecast_governance <- function(p_pred, y_obs, n_bins = 10L, rolling_win
   }
 
   list(
-    status                   = "OPTIMAL",
+    status                   = "COMPUTED",
     total_games              = as.integer(n),
     su_accuracy              = round(su_accuracy, 4),
     rolling_su_accuracy      = round(rolling_su_accuracy, 4),
