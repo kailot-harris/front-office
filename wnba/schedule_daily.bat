@@ -11,7 +11,7 @@ REM NBA's (~6-7 months with zero live signal vs the NBA's ~3-month gap): the 202
 REM season runs 2026-05-08 to 2026-09-24, with the playoffs tipping off 2026-09-27 (verified via
 REM web search 2026-09-12: wnba.com "2026 Regular Season Key Dates" / "2026 Schedule Release").
 REM Running the full pipeline daily during the ~7 dead months (Nov-Apr) would just churn stale
-REM cache files against a league that isn't playing, burn ESPN/Odds-API rate-limit budget for
+REM cache files against a league that isn't playing, burn ESPN rate-limit budget for
 REM nothing, and risk the exact "silently serving stale data as if live" failure mode the plan
 REM explicitly calls out. Unlike a bare comment-only warning, this file adds a REAL date-check
 REM guard below that skips the pipeline run (and logs why) outside the season window, rather
@@ -61,7 +61,7 @@ REM publish that pushed a new commit (publish_web.R exit 0 and HEAD moved), this
 REM now runs
 REM   gh workflow run "Sync sport subtrees and deploy" -f sports="mlb nfl nba wnba" -f deploy=true
 REM so the run goes live within minutes. A failed dispatch is a [WARN] line and never
-REM changes the exit code; see the block after the publish gate (step 4).
+REM changes the exit code; see the block after the publish gate (step 2).
 REM ------------------------------------------------------------------------------
 REM
 REM IMPORTANT: the season window below (05-01 through 10-31, a small buffer around the exact
@@ -270,42 +270,24 @@ REM visibility, it does not abort the pipeline.
 REM ------------------------------------------------------------------------------
 set PIPELINE_FAILED=0
 
-REM 1. Run the full 13-stage pipeline (rosters/injuries -> fatigue/shot-quality -> standings ->
-REM    market odds -> props -> playoffs -> risk -> notify -> bet grading; see run_full_pipeline.R)
-echo [Step 1/3] Running Full WNBA Pipeline... >> "%LOG_FILE%"
+REM 1. Run the full pipeline (rosters/injuries -> fatigue/shot-quality -> standings ->
+REM    playoffs -> web export -> ops notify; see run_full_pipeline.R). The old steps 2 and 3
+REM    (bet grading and the market slate engine) were removed with the odds wiring (WNBA#291);
+REM    neither script exists any more.
+echo [Step 1/2] Running Full WNBA Pipeline... >> "%LOG_FILE%"
 %RSCRIPT% "run_full_pipeline.R" >> "%LOG_FILE%" 2>&1
 set STEP1_RC=%ERRORLEVEL%
 if not "%STEP1_RC%"=="0" (
     set PIPELINE_FAILED=1
-    echo [ERROR] Step 1/3 - run_full_pipeline.R - FAILED with exit code %STEP1_RC% >> "%LOG_FILE%"
-)
-
-REM 2. Grade yesterday's bets and compute rolling accuracy (also called inside
-REM    run_full_pipeline.R itself - same known overlap/non-dedup as the NBA original, per
-REM    REPO_MAP.md section 3.1's note; not fixed here since agent6.md doesn't ask for that cleanup)
-echo [Step 2/3] Grading Yesterday's WNBA Bets ^& Rolling ROI... >> "%LOG_FILE%"
-%RSCRIPT% "bet_tracker.r" >> "%LOG_FILE%" 2>&1
-set STEP2_RC=%ERRORLEVEL%
-if not "%STEP2_RC%"=="0" (
-    set PIPELINE_FAILED=1
-    echo [ERROR] Step 2/3 - bet_tracker.r - FAILED with exit code %STEP2_RC% >> "%LOG_FILE%"
-)
-
-REM 3. Generate today's new +EV picks
-echo [Step 3/3] Updating Today's WNBA Betting Slate (+EV Engine)... >> "%LOG_FILE%"
-%RSCRIPT% "market_odds_engine.R" >> "%LOG_FILE%" 2>&1
-set STEP3_RC=%ERRORLEVEL%
-if not "%STEP3_RC%"=="0" (
-    set PIPELINE_FAILED=1
-    echo [ERROR] Step 3/3 - market_odds_engine.R - FAILED with exit code %STEP3_RC% >> "%LOG_FILE%"
+    echo [ERROR] Step 1/2 - run_full_pipeline.R - FAILED with exit code %STEP1_RC% >> "%LOG_FILE%"
 )
 
 REM ------------------------------------------------------------------------------
-REM 4. Publish gate (2026-10-26). Commits and pushes web/public/{data,media} to
+REM 2. Publish gate (2026-10-26). Commits and pushes web/public/{data,media} to
 REM    WNBA_analytics -- but only when tools/publish_web.R's six assertions all
 REM    pass.
 REM
-REM    WHY THIS STEP DID NOT EXIST BEFORE: it simply did not. Steps 1-3 produced
+REM    WHY THIS STEP DID NOT EXIST BEFORE: it simply did not. The pipeline steps produced
 REM    eighteen JSON payloads and a trajectory GIF and then stopped; every byte
 REM    of this repo's output reached the live site only when a human ran a sync
 REM    by hand. This is the step that closes that, and the gate is why it is safe
@@ -316,13 +298,13 @@ REM    about the artifacts. Per CLAUDE.md every script here is deliberately
 REM    fail-safe -- "check file.exists(), fall back to a clearly labeled
 REM    synthetic value, never hard-crash the pipeline" -- which is right for an
 REM    unattended run and means a run that substituted synthetic data for
-REM    everything still exits 0. The 2026-10-25 run did exactly that for the odds
-REM    slate (two SYNTHETIC_FALLBACK lines, surfaced by the gate's assertion D).
+REM    everything still exits 0. The 2026-10-25 run did exactly that for a
+REM    since-removed slate (two SYNTHETIC_FALLBACK lines, surfaced by the gate's assertion D).
 REM    The artifact looks structurally perfect either way.
 REM
-REM    It runs even when PIPELINE_FAILED=1, and that is deliberate: steps 2 and 3
-REM    are bet grading and the +EV slate, and a failure in either says nothing
-REM    about whether step 1's web payloads are publishable. The gate decides that
+REM    It runs even when PIPELINE_FAILED=1, and that is deliberate: a pipeline
+REM    exit code says nothing on its own about whether step 1's web payloads
+REM    are publishable. The gate decides that
 REM    on the artifacts themselves. What a step failure DOES do is show up in
 REM    assertion A or D, which is where it belongs.
 REM
@@ -367,12 +349,12 @@ set PUBLISH_RC=0
 if "%MODE_LABEL%"=="" (
     echo [ERROR] schedule_daily.bat: unknown publish mode "%MODE%". >> "%LOG_FILE%"
     echo [ERROR] Valid modes: dryrun ^(default^), strict, publish, publish-strict. >> "%LOG_FILE%"
-    echo [ERROR] Steps 1-3 already ran; only the publish step is being skipped. >> "%LOG_FILE%"
+    echo [ERROR] Step 1 already ran; only the publish step is being skipped. >> "%LOG_FILE%"
     set PUBLISH_RC=2
 )
 
 if "%PUBLISH_RC%"=="0" (
-    echo [Step 4/4] WNBA Web Publish Gate ^(%MODE_LABEL%^)... >> "%LOG_FILE%"
+    echo [Step 2/2] WNBA Web Publish Gate ^(%MODE_LABEL%^)... >> "%LOG_FILE%"
 )
 REM PUB_HEAD_BEFORE/AFTER feed the aggregator sync dispatch below.
 set PUB_HEAD_BEFORE=
@@ -383,7 +365,7 @@ set PUB_HEAD_AFTER=
 for /f "delims=" %%S in ('git rev-parse HEAD 2^>nul') do set PUB_HEAD_AFTER=%%S
 
 if not "%PUBLISH_RC%"=="0" (
-    echo [ERROR] Step 4/4 - publish gate - exit code %PUBLISH_RC% in mode %MODE_LABEL% >> "%LOG_FILE%"
+    echo [ERROR] Step 2/2 - publish gate - exit code %PUBLISH_RC% in mode %MODE_LABEL% >> "%LOG_FILE%"
     echo [ERROR] NOTHING WAS PUSHED to origin. Yesterday's correct site stays up rather >> "%LOG_FILE%"
     echo [ERROR] than a half-updated one. If an assertion failed, nothing was committed: >> "%LOG_FILE%"
     echo [ERROR] read the "-- Assertions --" block above; every failing assertion is on >> "%LOG_FILE%"
@@ -393,7 +375,7 @@ if not "%PUBLISH_RC%"=="0" (
     echo [ERROR] left behind; the regenerated files are still in the working tree. Its >> "%LOG_FILE%"
     echo [ERROR] "the publish commit was NOT pushed" line above names the failed step. >> "%LOG_FILE%"
 ) else (
-    echo [OK] Step 4/4 - publish gate passed in mode %MODE_LABEL%. >> "%LOG_FILE%"
+    echo [OK] Step 2/2 - publish gate passed in mode %MODE_LABEL%. >> "%LOG_FILE%"
 )
 
 REM ------------------------------------------------------------------------------

@@ -2,10 +2,77 @@
 
 import React, { useState, useMemo } from 'react';
 import { MatchupsPayload, Matchup, MatchupWeek } from '@/lib/matchupTypes';
+import type { ClassificationReport } from '@/lib/types';
 import { MatchupCard } from '@/components/MatchupCard';
 import { TeamLogo } from '@/components/TeamLogo';
 import { HowToRead } from '@/components/HowToRead';
+import { GlossaryTerm } from '@/components/GlossaryTerm';
 import { LayoutGrid, Table2, Calendar, Check, X, CircleDashed } from 'lucide-react';
+
+const formatClassificationRate = (value: number | null): string =>
+  value === null || !Number.isFinite(value) ? 'not available' : `${(value * 100).toFixed(1)}%`;
+
+const ClassificationStrip: React.FC<{
+  heading: string;
+  report?: ClassificationReport;
+  testId?: string;
+}> = ({ heading, report, testId }) => {
+  if (!report || (report.games === 0 && report.excluded === 0)) {
+    return null;
+  }
+
+  return (
+    <div
+      className="bg-slate-800/40 border border-slate-700 rounded-lg px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-x-6 gap-y-2"
+      data-testid={testId}
+    >
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <span className="font-mono uppercase text-[11px] font-semibold text-slate-300">
+          {heading}
+        </span>
+        <span className="font-mono text-slate-400">
+          {report.games} games
+          {report.excluded > 0 ? ` · ${report.excluded} excluded` : ''}
+        </span>
+        {report.games < 20 && (
+          <span className="px-1.5 py-0.5 rounded bg-slate-800/80 text-slate-400 text-[10px]">
+            small sample
+          </span>
+        )}
+      </div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-slate-300">
+        <span>
+          TP {report.matrix.tp} · FP {report.matrix.fp} · FN {report.matrix.fn} · TN{' '}
+          {report.matrix.tn}
+        </span>
+        <span>
+          <GlossaryTerm term="precision" label="Precision" />:{' '}
+          <strong className="text-white">
+            {formatClassificationRate(report.metrics.precision)}
+          </strong>
+        </span>
+        <span>
+          <GlossaryTerm term="recall" label="Recall" />:{' '}
+          <strong className="text-white">
+            {formatClassificationRate(report.metrics.recall)}
+          </strong>
+        </span>
+        <span>
+          <GlossaryTerm term="specificity" label="Specificity" />:{' '}
+          <strong className="text-white">
+            {formatClassificationRate(report.metrics.specificity)}
+          </strong>
+        </span>
+        <span>
+          <GlossaryTerm term="F1" label="F1" />:{' '}
+          <strong className="text-white">
+            {formatClassificationRate(report.metrics.f1)}
+          </strong>
+        </span>
+      </div>
+    </div>
+  );
+};
 
 interface MatchupsClientProps {
   data: MatchupsPayload;
@@ -121,6 +188,14 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ data }) => {
         </div>
       </div>
 
+      {week && (
+        <ClassificationStrip
+          heading={`Week ${week.week} classification (home wins)`}
+          report={week.classification}
+          testId="week-classification-summary"
+        />
+      )}
+
       {games.length === 0 ? (
         <p className="text-slate-400">No games in this week.</p>
       ) : viewMode === 'cards' ? (
@@ -180,6 +255,12 @@ const Header: React.FC<{ data: MatchupsPayload }> = ({ data }) => {
           }
         />
       </div>
+
+      <ClassificationStrip
+        heading="Season classification (home wins)"
+        report={s.classification}
+        testId="season-classification-summary"
+      />
 
       {/* COVERAGE DISCLOSURE. Not decoration: for 2026, 308 of 352 played games
           have no logged prediction, because prediction_accuracy_logger.R only

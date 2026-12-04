@@ -1110,9 +1110,16 @@ source("config.R")
   forbidden_commercial <- c(
     "draftkings", "fanduel", "betmgm", "caesars", "pointsbet", "bet365", "sportsbook"
   )
+  # Term list per the front-office "Betting-term policy" (aggregator CLAUDE.md, owner
+  # 2026-12-04): bet-price forms of odds and actual bet words. Bare "odds", log_odds,
+  # favorite(s), upset(s) and juice (a player's name) are allowed and not listed.
   forbidden_wagering <- c(
-    "\\bspread\\b", "\\bmoneyline\\b", "\\bover/under\\b", "\\bparlay\\b",
-    "\\bvig\\b", "\\bjuice\\b", "\\bstake\\b"
+    "\\bbetting odds\\b", "\\bodds-on\\b",
+    "\\b(american|decimal|fractional|market)[_ -]?odds\\b", "\\bimplied[_ -]?probability\\b",
+    "\\bwager(s|ed|ing)?\\b", "\\bstake(s|d)?\\b", "\\bmoneylines?\\b", "\\bparlays?\\b",
+    "\\bbookmakers?\\b", "\\bvig\\b", "\\bvigorish\\b", "\\bspreads?\\b",
+    "\\bover/under\\b", "\\bover_?under\\b", "\\bbets?\\b", "\\bbettors?\\b", "\\bbetting\\b",
+    "\\bgambl(e|er|ers|ing)\\b"
   )
   
   # Terms specifically whitelisted for Draft Lottery

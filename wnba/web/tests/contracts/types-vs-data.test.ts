@@ -152,6 +152,7 @@ describe('TypeScript interface vs JSON payload key parity', () => {
       file: 'projections_diagnostics.json',
       tsFile: 'lib/types.ts',
       interfaceName: 'ModelDiagnostics',
+      optionalFields: ['classification', 'liveForecast'],
     },
     {
       file: 'cba_cap_sheet.json',
@@ -427,11 +428,11 @@ describe('TypeScript interface vs JSON payload key parity: matchups_slates.json'
   });
 
   it('MatchupWeek matches the keys of every week row', () => {
-    assertParity('MatchupWeek', payload.weeks as Record<string, unknown>[]);
+    assertParity('MatchupWeek', payload.weeks as Record<string, unknown>[], ['classification']);
   });
 
   it('MatchupSummary matches the keys of the summary block', () => {
-    assertParity('MatchupSummary', [payload.summary as Record<string, unknown>]);
+    assertParity('MatchupSummary', [payload.summary as Record<string, unknown>], ['classification']);
   });
 
   it('MatchupProvenance matches the keys of the provenance block', () => {

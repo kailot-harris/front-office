@@ -168,6 +168,8 @@ suppressPackageStartupMessages({
 # ------------------------------------------------------------------------------
 config_path <- if (file.exists("config.R")) "config.R" else "../config.R"
 source(config_path)
+cls_path <- if (file.exists("classification_metrics.R")) "classification_metrics.R" else "../classification_metrics.R"
+source(cls_path)
 
 stopifnot(exists("CURRENT_SEASON"), exists("WNBA_HCA"), exists("WNBA_MARGIN_SIGMA"),
           exists("CACHE_WNBA_SCHEDULE"), exists("CACHE_TEAM_BOX"),
@@ -607,6 +609,18 @@ weeks <- lapply(week_ids, function(w) {
   wg <- games[games$week == w, ]
   gr <- sum(wg$is_graded)
   co <- sum(wg$prediction_correct, na.rm = TRUE)
+  wg_graded <- wg[wg$is_graded, , drop = FALSE]
+  wk_cls <- if (nrow(wg_graded) > 0L) {
+    compute_classification_report(
+      p_home    = wg_graded$home_win_prob,
+      home_won  = as.integer(wg_graded$actual_winner == wg_graded$home_team),
+      home_team = wg_graded$home_team,
+      away_team = wg_graded$away_team,
+      period    = rep(sprintf("Week %d", as.integer(w)), nrow(wg_graded))
+    )
+  } else {
+    compute_classification_report(numeric(), integer(), character(), character(), character())
+  }
   list(
     week = as.integer(w),
     start_date = format(min(wg$game_date)),
@@ -626,9 +640,23 @@ weeks <- lapply(week_ids, function(w) {
     graded_games    = gr,
     # Typed NA, not NULL - see the note in the matchups block above.
     correct_games   = if (gr > 0) as.integer(co) else NA_integer_,
-    accuracy_pct    = if (gr > 0) round(100 * co / gr, 1) else NA_real_
+    accuracy_pct    = if (gr > 0) round(100 * co / gr, 1) else NA_real_,
+    classification  = wk_cls
   )
 })
+
+games_graded <- games[games$is_graded, , drop = FALSE]
+summary_cls <- if (nrow(games_graded) > 0L) {
+  compute_classification_report(
+    p_home    = games_graded$home_win_prob,
+    home_won  = as.integer(games_graded$actual_winner == games_graded$home_team),
+    home_team = games_graded$home_team,
+    away_team = games_graded$away_team,
+    period    = sprintf("Week %d", as.integer(games_graded$week))
+  )
+} else {
+  compute_classification_report(numeric(), integer(), character(), character(), character())
+}
 
 payload <- list(
   season = as.integer(CURRENT_SEASON),
@@ -653,7 +681,8 @@ payload <- list(
     # Games that were played but carry no logged model prediction. Published so
     # the page can state the coverage honestly instead of implying the model
     # forecast every game. See GRADING above.
-    played_without_logged_prediction = sum(games$is_completed & !games$has_logged_prediction)
+    played_without_logged_prediction = sum(games$is_completed & !games$has_logged_prediction),
+    classification  = summary_cls
   ),
   # The measured join rate, recorded rather than assumed (see JOIN KEYS).
   provenance = list(
@@ -705,6 +734,6 @@ cat(sprintf(paste0(
 # with `entry_fn` and a NULL `call_fn`: entry_fn only verifies the symbol
 # exists, so the stage is not invoked a second time after the source() already
 # ran it (the double-execution trap documented in run_stage()).
-if (!interactive()) {
+if (!interactive() && !nzchar(Sys.getenv("WNBA_SKIP_STAGE_AUTORUN"))) {
   build_matchups_dataset()
 }

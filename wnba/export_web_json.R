@@ -18,6 +18,7 @@ suppressPackageStartupMessages({
 
 source("config.R")
 if (file.exists("logging_utils.R")) source("logging_utils.R")
+source("classification_metrics.R")
 source("diagnostics_builder.R")
 # ISSUE #157: Source PLAYOFF_FORMATS from playoff_simulator.R (without auto-running
 # its 30,000-series demo) so marquee-matchup simulations use the single canonical
@@ -570,6 +571,10 @@ export_web_json <- function(output_dir = file.path("web", "public", "data"), syn
   calib_path <- file.path(CACHE_DIR, "model_calibration_input.rds")
   calib_df <- if (file.exists(calib_path)) readRDS(calib_path) else NULL
   diagnostics_obj <- build_wnba_diagnostics(calib_df)
+
+  pred_log_path <- file.path(CACHE_DIR, "prediction_accuracy_log.rds")
+  pred_log_df <- if (file.exists(pred_log_path)) readRDS(pred_log_path) else NULL
+  diagnostics_obj$liveForecast <- build_live_forecast_diagnostics(pred_log_df)
 
   # ----------------------------------------------------------------------------
   # 5. Playoff Series Matchups Catalog & Historical Brackets (playoff_series_matchups.json)
@@ -1394,6 +1399,6 @@ export_web_json <- function(output_dir = file.path("web", "public", "data"), syn
   invisible(TRUE)
 }
 
-if (!interactive()) {
+if (!interactive() && !nzchar(Sys.getenv("WNBA_SKIP_STAGE_AUTORUN"))) {
   export_web_json()
 }

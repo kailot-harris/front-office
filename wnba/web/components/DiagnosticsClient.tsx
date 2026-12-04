@@ -5,6 +5,7 @@ import { CalibrationBin, ModelDiagnostics, ModelMetadata } from '@/lib/types';
 import { Target, CheckCircle2, TrendingUp, BarChart2, ShieldCheck, Download } from 'lucide-react';
 import { exportSvgAsPng } from '@/lib/exportSvgAsPng';
 import { exportToCsv } from '@/lib/exportToCsv';
+import { ClassificationPanel } from '@/components/ClassificationPanel';
 
 const NOT_AVAILABLE = 'not available';
 
@@ -406,6 +407,16 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Classification Matrix, Metrics, and Breakdowns (Calibration set vs Live forecast log — never pooled) */}
+      <ClassificationPanel
+        report={diagnostics.classification}
+        title="Calibration set"
+      />
+      <ClassificationPanel
+        report={diagnostics.liveForecast?.classification}
+        title="Live forecast log"
+      />
     </div>
   );
 };

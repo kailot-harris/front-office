@@ -4,7 +4,7 @@
 ## Pre-Merge Governance Checklist
 
 ### 1. Zero-Betting Policy Guard
-- [ ] No betting/gambling terminology introduced (odds, spreads, moneyline, books, staking, Kelly, sportsbook).
+- [ ] No betting terminology introduced (bet-price odds, spreads, moneyline, wagers, stakes, parlays, sportsbook, Kelly); see CLAUDE.md "Betting-term policy".
 - [ ] Win probabilities and simulation analytics conform strictly to open-data front-office principles.
 
 ### 2. Clean Git Status & Working Tree Hygiene

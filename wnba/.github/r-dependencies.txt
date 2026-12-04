@@ -25,10 +25,12 @@
 #   slider      player_metrics.R
 #   duckdb      logging_utils.R   (sourced by all four, transitively)
 #   DBI         the duckdb call sites
-#   httr2       test_phase4_engine.R, market_odds_engine.R
-#   httr        market_odds_engine.R
-#   jsonlite    market_odds_engine.R
-#   ranger      market_odds_engine.R
+#   httr2       sync_rosters.R, injury_scraper.R
+#   httr        notify_pipeline_ops.R, tools/espn_game7_fallback.R
+#   jsonlite    the build_*/export scripts and the tests/ scripts
+#   ranger      originally pulled in by the retired odds engine (removed,
+#               WNBA#291); no current user found, left in place so this
+#               change does not churn the CI library cache
 #   processx    render_weekly_gifs.R (runs each GIF script, kills its process tree on timeout)
 #
 # bcrypt, RSQLite and sys were removed with the control panel login (now in

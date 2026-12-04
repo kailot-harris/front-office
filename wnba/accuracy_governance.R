@@ -37,6 +37,10 @@ if (file.exists(file.path(.THIS_DIR, "config.R"))) {
   source(file.path(.THIS_DIR, "config.R"), local = TRUE)
 }
 
+if (file.exists(file.path(.THIS_DIR, "classification_metrics.R"))) {
+  source(file.path(.THIS_DIR, "classification_metrics.R"), local = TRUE)
+}
+
 if (!exists(".LOG_SCRIPT", inherits = FALSE)) {
   .LOG_SCRIPT <- "accuracy_governance.R"
 }
@@ -142,19 +146,47 @@ run_wnba_accuracy_governance <- function() {
 
   p_win <- numeric(0)
   y_obs <- numeric(0)
+  ht <- character(0)
+  at <- character(0)
+  pd <- character(0)
 
   if (file.exists(calib_path)) {
     calib_df <- readRDS(calib_path)
     if (nrow(calib_df) > 0 && ".pred_Win" %in% names(calib_df)) {
+      if ("season" %in% names(calib_df)) {
+        ord <- if ("game_date" %in% names(calib_df)) {
+          order(calib_df$season, calib_df$game_date, na.last = TRUE)
+        } else {
+          order(calib_df$season, na.last = TRUE)
+        }
+        calib_df <- calib_df[ord, , drop = FALSE]
+      }
       p_win <- calib_df$.pred_Win
       y_obs <- as.integer(calib_df$target_home_win == "Win")
+      ht <- if ("home_team" %in% names(calib_df)) as.character(calib_df$home_team) else rep("", nrow(calib_df))
+      at <- if ("away_team" %in% names(calib_df)) as.character(calib_df$away_team) else rep("", nrow(calib_df))
+      pd <- if ("season" %in% names(calib_df)) as.character(calib_df$season) else rep("", nrow(calib_df))
     }
   } else if (file.exists(log_path)) {
     log_df <- readRDS(log_path)
     resolved <- log_df |> filter(status == "RESOLVED" & !is.na(predicted_home_win_prob))
+    if ("is_synthetic" %in% names(resolved)) {
+      resolved <- resolved |> filter(is.na(is_synthetic) | !is_synthetic)
+    }
     if (nrow(resolved) > 0) {
+      if ("game_date" %in% names(resolved)) {
+        gd <- suppressWarnings(as.Date(as.character(resolved$game_date)))
+        ord <- order(gd, na.last = TRUE)
+        resolved <- resolved[ord, , drop = FALSE]
+        gd <- gd[ord]
+        pd <- ifelse(is.na(gd), "", format(gd, "%b %Y"))
+      } else {
+        pd <- rep("", nrow(resolved))
+      }
       p_win <- resolved$predicted_home_win_prob
       y_obs <- as.integer(resolved$actual_winner == resolved$home_team)
+      ht <- if ("home_team" %in% names(resolved)) as.character(resolved$home_team) else rep("", nrow(resolved))
+      at <- if ("away_team" %in% names(resolved)) as.character(resolved$away_team) else rep("", nrow(resolved))
     }
   }
 
@@ -164,6 +196,9 @@ run_wnba_accuracy_governance <- function() {
   }
 
   gov <- compute_forecast_governance(p_win, y_obs)
+  if (exists("compute_classification_report", mode = "function")) {
+    gov$classification <- compute_classification_report(p_win, y_obs, ht, at, pd)
+  }
 
   out_rds <- file.path(CACHE_DIR, "accuracy_governance.rds")
   saveRDS(gov, out_rds)
@@ -171,12 +206,16 @@ run_wnba_accuracy_governance <- function() {
   cat(sprintf("[ACCURACY GOVERNANCE] Saved metrics to %s\n", out_rds))
   cat(sprintf("  -> Total Evaluated: %d | SU Acc: %.1f%% | Rolling 30 SU: %.1f%%\n",
               gov$total_games, gov$su_accuracy * 100, gov$rolling_su_accuracy * 100))
+  if (!is.null(gov$classification) && exists("format_classification_line", mode = "function")) {
+    cls_line <- format_classification_line(gov$classification)
+    if (!is.null(cls_line)) cat(sprintf("  -> %s\n", cls_line))
+  }
   cat(sprintf("  -> Brier Score: %.4f | BSS(50/50): +%.2f%% | Log-Loss: %.4f | ECE: %.4f\n",
               gov$brier_score, gov$brier_skill_score_tossup * 100, gov$log_loss, gov$ece))
 
   invisible(gov)
 }
 
-if (!interactive()) {
+if (!interactive() && !nzchar(Sys.getenv("WNBA_SKIP_STAGE_AUTORUN"))) {
   run_wnba_accuracy_governance()
 }

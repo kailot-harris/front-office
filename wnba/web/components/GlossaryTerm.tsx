@@ -75,19 +75,52 @@ export const GLOSSARY: Record<string, GlossaryDefinition> = {
     definition:
       'Cross-entropy loss between predicted win probabilities and actual outcomes. Unlike Brier Score it penalizes confident-and-wrong predictions much more heavily — lower is better.',
   },
+  precision: {
+    term: 'Precision',
+    definition:
+      'Among games where the home team was forecast to win, the share the home team actually won. Higher precision means fewer false alarms when forecasting the home side.',
+  },
+  recall: {
+    term: 'Recall',
+    definition:
+      'Also called sensitivity: among games the home team actually won, the share the model forecast the home team to win.',
+  },
+  specificity: {
+    term: 'Specificity',
+    definition:
+      'Also called selectivity: among games the away team actually won, the share the model forecast the away team to win.',
+  },
+  F1: {
+    term: 'F1',
+    definition:
+      'The harmonic mean of precision and recall for home-win forecasts, balancing false home-win forecasts against missed home wins on a 0 to 100% scale.',
+  },
+  'confusion matrix': {
+    term: 'Confusion Matrix',
+    definition:
+      'A 2x2 table comparing what the model forecast (home team vs. away team) against what actually happened on the court, separating outcomes into true positives, false positives, false negatives, and true negatives.',
+  },
 };
 
 export type GlossaryKey = keyof typeof GLOSSARY;
 
 interface GlossaryTermProps {
-  termKey: GlossaryKey;
+  termKey?: GlossaryKey;
+  term?: GlossaryKey | string;
+  label?: string;
   className?: string;
 }
 
-export const GlossaryTerm: React.FC<GlossaryTermProps> = ({ termKey, className = '' }) => {
+export const GlossaryTerm: React.FC<GlossaryTermProps> = ({
+  termKey,
+  term,
+  label,
+  className = '',
+}) => {
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLSpanElement>(null);
-  const entry = GLOSSARY[termKey];
+  const lookup = termKey ?? term ?? '';
+  const entry = GLOSSARY[lookup] ?? GLOSSARY[lookup.toLowerCase()];
 
   useEffect(() => {
     if (!isOpen) return;
@@ -109,7 +142,14 @@ export const GlossaryTerm: React.FC<GlossaryTermProps> = ({ termKey, className =
     };
   }, [isOpen]);
 
-  if (!entry) return null;
+  if (!entry) {
+    if (label || term) {
+      return <span className={className}>{label ?? term}</span>;
+    }
+    return null;
+  }
+
+  const displayLabel = label ?? entry.term;
 
   return (
     <span ref={containerRef} className={`relative inline-flex items-center ${className}`}>
@@ -120,10 +160,10 @@ export const GlossaryTerm: React.FC<GlossaryTermProps> = ({ termKey, className =
           setIsOpen((v) => !v);
         }}
         aria-expanded={isOpen}
-        aria-label={`What does "${entry.term}" mean?`}
+        aria-label={`What does ${displayLabel} mean?`}
         className="touch-manipulation cursor-pointer inline-flex items-center gap-0.5 border-b border-dotted border-slate-500 hover:border-indigo-400 hover:text-indigo-300 transition-colors"
       >
-        <span>{entry.term}</span>
+        <span>{displayLabel}</span>
         <HelpCircle className="w-3 h-3 text-slate-400" />
       </button>
 
@@ -133,7 +173,7 @@ export const GlossaryTerm: React.FC<GlossaryTermProps> = ({ termKey, className =
           className="absolute left-0 top-full mt-1.5 z-50 w-64 max-w-[85vw] bg-surface-raised border border-slate-700 rounded-lg p-3 shadow-2xl text-left"
         >
           <p className="text-[11px] sm:text-[10px] font-bold text-indigo-400 uppercase tracking-wider mb-1">
-            {entry.term}
+            {displayLabel}
           </p>
           <p className="text-xs text-slate-300 leading-relaxed">{entry.definition}</p>
         </div>

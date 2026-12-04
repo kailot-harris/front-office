@@ -438,15 +438,8 @@ run_registered_stage("pbp_engine")
 # Output: cache/projected_wnba_standings.rds
 run_registered_stage("roster_bottom_up_engine")
 
-# 4. Market Arbitrage & Limits
-# depends on roster_bottom_up_engine.R, shot_quality_engine.R, fatigue_travel_engine.R
-# Output: cache/latest_value_bets.rds, cache/odds_history.rds
-
 # 4.5. Prediction-Accuracy Logging — Log Today's Predictions
 run_registered_stage("prediction_accuracy_logger_log")
-
-# 5. Advanced Proposition Distributions - Parallel Group 2
-# depends on market_odds_engine.R
 
 # 6. Postseason Simulation
 # Output: cache/playoff_series_wnba_demo.rds
@@ -471,16 +464,6 @@ run_stage(
   call_fn = "run_finals_series_backtest",
   output = CACHE_FINALS_SERIES_BACKTEST
 )
-
-# 7. Portfolio Risk Management & Capital Preservation
-# Output: cache/risk_state.rds
-
-# 8. Notification & Settlement
-# Discord: reads Sys.getenv("DISCORD_WEBHOOK", "") only
-# Output: cache/rolling_bet_metrics.rds (every run) and cache/betting_ledger.rds (CONDITIONAL —
-# only rewritten when at least one pending bet actually grades; on a slate where every bet is
-# still unresolved the ledger is legitimately untouched). Only the unconditional output is
-# declared for the freshness assertion, so a quiet night does not produce a false staleness WARN.
 
 # 9. Next.js Static Web JSON Export (Phase 1)
 # Output: web/public/data/projections_season_teams.json (+ players, metadata, diagnostics, playoffs)

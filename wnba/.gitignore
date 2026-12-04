@@ -26,8 +26,8 @@
 # R session state — the L-5 finding proper.
 # ------------------------------------------------------------------------------
 # .Rhistory is a verbatim transcript of past interactive sessions. Today's copy
-# holds no secret (it captured fetch_market_odds() including the
-# Sys.getenv("ODDS_API_KEY", "") block, which is the safe pattern), but any
+# holds no secret (the keyed API call it captured read its key through
+# Sys.getenv(..., ""), which is the safe pattern), but any
 # future session in which a human pastes a live key would record it here. This
 # repo's standing rule is that no secret is ever committed; keeping session
 # transcripts out of version control is the cheap structural enforcement of it.

@@ -10,6 +10,22 @@
   owner.
 - There is no Shiny app in this repo any more. `app.R` was retired earlier (issue #142).
 
+## Betting-term policy
+Owner decisions 2026-12-03 and 2026-12-04 (WNBA#290-#292, front-office#247). The canonical list
+lives in the front-office aggregator's CLAUDE.md ("Betting-term policy"); keep this copy in step.
+- This repo shows no betting data. The old live game listener, the odds API, the
+  odds/market engines and the market-alert Discord wiring are all removed. Do not add them back.
+- **Banned** (only words for actual bets): bet-price forms of odds ("betting odds", "odds-on",
+  `american_odds`, `decimal_odds`, `fractional_odds`, `market_odds`, `implied_probability`),
+  wager(s), stake(s) as bets, moneyline, parlay, sportsbook, bookmaker, vig/vigorish, spread(s),
+  over/under, bet/bets/betting, gambling.
+- **Allowed:** bare "odds", log_odds, "playoff odds", favorite(s), upset(s), juice (a player is
+  named Juice Scruggs). In new UI text still avoid "playoff odds" phrasing; say "playoff chances"
+  or "probability".
+- The guards that enforce it: `tools/publish_web.R` `.assert_zero_betting_guard()` (publish
+  gate), `tests/test_player_leaders.R`, `tests/unit/test_landing_digest.R` and
+  `web/tests/contracts/player_leaders.contract.test.ts`. Change all of them together.
+
 ## Shared-checkout safety (issue #105)
 - **This primary checkout is shared.** `schedule_daily.bat` ("WNBA Analytics Schedule Daily")
   and `schedule_weekly_offseason.bat` ("WNBA Analytics Schedule Weekly Offseason") run here via
@@ -176,8 +192,7 @@ elsewhere (including older revisions of this file), since these get re-benchmark
 ## Process / conventions
 - No secrets are ever hardcoded in this repo. All keys/webhooks are read via
   `Sys.getenv(..., "")` with an empty default. If a live credential is genuinely needed to
-  complete a task, document what a human must set up (see `docs/ODDS_API_SETUP.md` as the
-  pattern) — never fabricate a working call or embed a real secret in a file.
+  complete a task, document what a human must set up — never fabricate a working call or embed a real secret in a file.
 - Every script preserves a fail-safe design: check `file.exists()`/response validity, fall back
   to a clearly labeled synthetic value, never hard-crash the pipeline. When fixing a bug or
   adding a live path, keep the existing fallback intact — just stop it being the *only* path.

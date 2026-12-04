@@ -102,9 +102,8 @@ ok("CHECK 2c (H-2) output carries a numeric total_rapm with no NAs",
    "total_rapm" %in% names(joined) && is.numeric(joined$total_rapm) && !any(is.na(joined$total_rapm)),
    sprintf("range %.2f .. %.2f", min(joined$total_rapm), max(joined$total_rapm)))
 
-# 2d. REGRESSION GUARD for agent_engine (Wave 2): the per-team max total_rapm that
-#     market_odds_engine.R::calculate_matchup_delta() uses must be unchanged vs. the
-#     legacy inline fan-out join it is replacing under fallback mode (use_crosswalk = FALSE).
+# 2d. REGRESSION GUARD: in fallback mode (use_crosswalk = FALSE) the helper's per-team max
+#     total_rapm must equal the legacy inline (team, last_name) fan-out join it replaced.
 legacy <- rost |>
   mutate(last_name = tolower(trimws(gsub("[^a-zA-Z ]", "", word(player_name, -1))))) |>
   inner_join(rapm |> mutate(last_name = tolower(trimws(gsub("[^a-zA-Z ]", "", player_name)))),
@@ -113,7 +112,7 @@ legacy <- rost |>
 joined_legacy <- join_rapm_to_roster(rost, rapm, use_crosswalk = FALSE)
 newtop <- joined_legacy |> group_by(team_abbreviation) |> summarise(top = max(total_rapm), .groups = "drop")
 cmp <- full_join(legacy, newtop, by = "team_abbreviation", suffix = c("_legacy", "_helper"))
-ok("CHECK 2d (H-2) per-team top total_rapm identical to legacy market_odds_engine join (fallback mode)",
+ok("CHECK 2d (H-2) per-team top total_rapm identical to legacy inline join (fallback mode)",
    nrow(cmp) == length(WNBA_TEAMS) && isTRUE(all.equal(cmp$top_legacy, cmp$top_helper)),
    sprintf("max abs diff = %g across %d teams",
            max(abs(cmp$top_legacy - cmp$top_helper)), nrow(cmp)))
@@ -134,11 +133,13 @@ ok("CHECK 2e (H-2) fail-safe on NULL input (warn + 0 rows, no error)",
 # CHECK 3 (H-1): secrets are redacted before reaching any log sink
 # ------------------------------------------------------------------------------
 SECRET  <- "SUPERSECRET123"
-fake_url <- paste0("https://api.the-odds-api.com/v4/sports/basketball_wnba/odds/?",
-                   "apiKey=", SECRET, "&regions=us,us2,eu&markets=h2h&oddsFormat=american")
+# A generic keyed data-API URL: the redaction under test is about the apiKey
+# parameter, not any particular provider.
+fake_url <- paste0("https://api.example.com/v1/wnba/scoreboard?",
+                   "apiKey=", SECRET, "&season=2026&format=json")
 fake_hook <- paste0("https://discord.com/api/webhooks/1234567890/", SECRET, "-more")
 
-rendered <- .log_format_extra(list(call = "fetch_market_odds()", url = fake_url,
+rendered <- .log_format_extra(list(call = "fetch_scoreboard()", url = fake_url,
                                    condition_message = paste("GET failed for", fake_url)))
 cat("\n  .log_format_extra() rendered ->", rendered, "\n")
 ok("CHECK 3a (H-1) apiKey scrubbed from .log_format_extra() output",
@@ -168,7 +169,7 @@ before_n <- tryCatch(DBI::dbGetQuery(c_init, "SELECT COUNT(*) n FROM logs")$n, e
 cat("  -- log_error() end-to-end (line below is the real logger output) --\n")
 line <- log_error("PHASE4 FOUNDATION TEST (H-1 redaction probe).",
                   script = "test_phase4_foundation.R",
-                  call = "fetch_market_odds()", url = fake_url, webhook = fake_hook)
+                  call = "fetch_scoreboard()", url = fake_url, webhook = fake_hook)
 after_n <- tryCatch(DBI::dbGetQuery(.log_get_con(), "SELECT COUNT(*) n FROM logs")$n, error = function(e) NA)
 db_row <- tryCatch(
   DBI::dbGetQuery(.log_get_con(),

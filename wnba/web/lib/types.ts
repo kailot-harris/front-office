@@ -162,6 +162,45 @@ export interface ResidualBucket {
   label: string;
 }
 
+export interface ClassificationRow {
+  label: string;
+  games: number;
+  correct: number;
+  accuracy: number | null;
+  smallSample: boolean;
+}
+
+export interface ClassificationReport {
+  games: number;
+  excluded: number;
+  matrix: {
+    tp: number;
+    fp: number;
+    fn: number;
+    tn: number;
+  };
+  metrics: {
+    accuracy: number | null;
+    precision: number | null;
+    recall: number | null;
+    specificity: number | null;
+    f1: number | null;
+    precisionAwayForecast: number | null;
+  };
+  breakdowns: {
+    confidence: ClassificationRow[];
+    side: ClassificationRow[];
+    team: ClassificationRow[];
+    period: ClassificationRow[];
+  };
+}
+
+export interface LiveForecastDiagnostics {
+  totalResolvedGames: number;
+  overallAccuracy: number | null;
+  classification: ClassificationReport;
+}
+
 export interface ModelDiagnostics {
   /**
    * UTC ISO-8601 stamp written by the R exporter for publish_web.R's assertion
@@ -183,6 +222,9 @@ export interface ModelDiagnostics {
   calibration: CalibrationBin[];
   accuracyDrift: AccuracyDrift[];
   residualDistribution: ResidualBucket[];
+  classification?: ClassificationReport;
+  /** Separate live prediction accuracy log population (never pooled with calibration). */
+  liveForecast?: LiveForecastDiagnostics;
 }
 
 export interface ActualTeamRecord {

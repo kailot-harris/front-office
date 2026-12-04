@@ -229,5 +229,7 @@ test_that("committed digest has the full contract and no betting terms", {
   skip_if_not(file.exists(p))
   expect_length(.pw_landing_digest_problems(p), 0)
   txt <- tolower(paste(readLines(p, warn = FALSE), collapse = " "))
-  expect_false(grepl("odds|spread|moneyline|over/under", txt))
+  # Betting-term policy (front-office aggregator CLAUDE.md): bare "odds" is allowed,
+  # bet-price forms of odds and actual bet words are not.
+  expect_false(grepl("\\b(betting odds|odds-on|american[_ -]?odds|decimal[_ -]?odds|fractional[_ -]?odds|market[_ -]?odds|implied[_ -]?probability|wagers?|wagered|wagering|stakes?|staked|moneylines?|parlays?|sportsbooks?|bookmakers?|vig|vigorish|spreads?|over/under|over_under|overunder|bets?|bettors?|betting|gambl(e|er|ers|ing))\\b", txt, perl = TRUE))
 })
