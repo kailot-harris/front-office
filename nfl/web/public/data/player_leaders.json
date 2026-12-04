@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-04T09:30:55Z",
+  "generated_at": "2026-12-04T22:07:45Z",
   "season": "2026",
   "season_type": "REG",
-  "through_date": "2026-11-30",
+  "through_date": "2026-12-03",
   "groups": [
     {
       "key": "passing",
@@ -38,7 +38,7 @@
       "unit_label": "games played",
       "minimum_full_season": 8,
       "minimum_constant": "LEADERS_MIN_GAMES_YARDS_PER_GAME",
-      "through_date": "2026-11-30",
+      "through_date": "2026-12-03",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -121,23 +121,23 @@
         },
         {
           "rank": 7,
+          "player_id": "00-0033873",
+          "player": "Patrick Mahomes",
+          "team": "KC",
+          "position": "QB",
+          "value": 266.5,
+          "sample": 12,
+          "required": 5.6,
+          "team_games_played": 12
+        },
+        {
+          "rank": 8,
           "player_id": "00-0037834",
           "player": "Brock Purdy",
           "team": "SF",
           "position": "QB",
           "value": 262.4,
           "sample": 10,
-          "required": 5.2,
-          "team_games_played": 11
-        },
-        {
-          "rank": 8,
-          "player_id": "00-0033873",
-          "player": "Patrick Mahomes",
-          "team": "KC",
-          "position": "QB",
-          "value": 262.0909,
-          "sample": 11,
           "required": 5.2,
           "team_games_played": 11
         },
@@ -176,7 +176,7 @@
       "unit_label": "season total",
       "minimum_full_season": null,
       "minimum_constant": null,
-      "through_date": "2026-11-30",
+      "through_date": "2026-12-03",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -186,7 +186,7 @@
       "source": "nflreadr::load_player_stats(summary_level = \"week\")",
       "refresh": "pipeline_and_evening",
       "formula": "sum(passing TDs)",
-      "candidates": 1875,
+      "candidates": 1877,
       "qualified_count": 55,
       "excluded_no_value": 0,
       "notes": null,
@@ -255,7 +255,7 @@
           "value": 22,
           "sample": null,
           "required": null,
-          "team_games_played": 11
+          "team_games_played": 12
         },
         {
           "rank": 6,
@@ -314,7 +314,7 @@
       "unit_label": "dropbacks",
       "minimum_full_season": 250,
       "minimum_constant": "LEADERS_MIN_DROPBACKS_PASSING_RATES",
-      "through_date": "2026-11-30",
+      "through_date": "2026-12-03",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -390,10 +390,10 @@
           "player": "Patrick Mahomes",
           "team": "KC",
           "position": "QB",
-          "value": 0.1829,
-          "sample": 397,
-          "required": 161.8,
-          "team_games_played": 11
+          "value": 0.1845,
+          "sample": 441,
+          "required": 176.5,
+          "team_games_played": 12
         },
         {
           "rank": 7,
@@ -452,7 +452,7 @@
       "unit_label": "dropbacks",
       "minimum_full_season": 250,
       "minimum_constant": "LEADERS_MIN_DROPBACKS_PASSING_RATES",
-      "through_date": "2026-11-30",
+      "through_date": "2026-12-03",
       "through_date_null_reason": null,
       "noise_note": true,
       "noise_note_text": "Mostly noise at season sample sizes: treat the order as rough.",
@@ -568,14 +568,14 @@
         },
         {
           "rank": 10,
-          "player_id": "00-0033873",
-          "player": "Patrick Mahomes",
-          "team": "KC",
+          "player_id": "00-0033077",
+          "player": "Dak Prescott",
+          "team": "DAL",
           "position": "QB",
-          "value": 1.7206,
-          "sample": 397,
-          "required": 161.8,
-          "team_games_played": 11
+          "value": 1.5652,
+          "sample": 491,
+          "required": 176.5,
+          "team_games_played": 12
         }
       ]
     },
@@ -590,7 +590,7 @@
       "unit_label": "dropbacks",
       "minimum_full_season": 250,
       "minimum_constant": "LEADERS_MIN_DROPBACKS_PASSING_RATES",
-      "through_date": "2026-11-30",
+      "through_date": "2026-12-03",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -639,7 +639,18 @@
           "team_games_played": 11
         },
         {
-          "rank": 4,
+          "rank": 3,
+          "player_id": "00-0033873",
+          "player": "Patrick Mahomes",
+          "team": "KC",
+          "position": "QB",
+          "value": 0.5125,
+          "sample": 441,
+          "required": 176.5,
+          "team_games_played": 12
+        },
+        {
+          "rank": 5,
           "player_id": "00-0036971",
           "player": "Trevor Lawrence",
           "team": "JAX",
@@ -650,7 +661,7 @@
           "team_games_played": 11
         },
         {
-          "rank": 5,
+          "rank": 6,
           "player_id": "00-0033077",
           "player": "Dak Prescott",
           "team": "DAL",
@@ -659,17 +670,6 @@
           "sample": 491,
           "required": 176.5,
           "team_games_played": 12
-        },
-        {
-          "rank": 6,
-          "player_id": "00-0033873",
-          "player": "Patrick Mahomes",
-          "team": "KC",
-          "position": "QB",
-          "value": 0.5063,
-          "sample": 397,
-          "required": 161.8,
-          "team_games_played": 11
         },
         {
           "rank": 7,
@@ -699,10 +699,10 @@
           "player": "Matthew Stafford",
           "team": "LA",
           "position": "QB",
-          "value": 0.4903,
-          "sample": 412,
-          "required": 161.8,
-          "team_games_played": 11
+          "value": 0.4852,
+          "sample": 439,
+          "required": 176.5,
+          "team_games_played": 12
         },
         {
           "rank": 10,
@@ -728,7 +728,7 @@
       "unit_label": "dropbacks",
       "minimum_full_season": 250,
       "minimum_constant": "LEADERS_MIN_DROPBACKS_PASSING_RATES",
-      "through_date": "2026-11-30",
+      "through_date": "2026-12-03",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -749,10 +749,10 @@
           "player": "Patrick Mahomes",
           "team": "KC",
           "position": "QB",
-          "value": 0.0353,
-          "sample": 397,
-          "required": 161.8,
-          "team_games_played": 11
+          "value": 0.0317,
+          "sample": 441,
+          "required": 176.5,
+          "team_games_played": 12
         },
         {
           "rank": 2,
@@ -788,18 +788,7 @@
           "team_games_played": 11
         },
         {
-          "rank": 4,
-          "player_id": "00-0026498",
-          "player": "Matthew Stafford",
-          "team": "LA",
-          "position": "QB",
-          "value": 0.0388,
-          "sample": 412,
-          "required": 161.8,
-          "team_games_played": 11
-        },
-        {
-          "rank": 6,
+          "rank": 5,
           "player_id": "00-0037834",
           "player": "Brock Purdy",
           "team": "SF",
@@ -808,6 +797,17 @@
           "sample": 323,
           "required": 161.8,
           "team_games_played": 11
+        },
+        {
+          "rank": 5,
+          "player_id": "00-0026498",
+          "player": "Matthew Stafford",
+          "team": "LA",
+          "position": "QB",
+          "value": 0.0433,
+          "sample": 439,
+          "required": 176.5,
+          "team_games_played": 12
         },
         {
           "rank": 7,
@@ -866,7 +866,7 @@
       "unit_label": "dropbacks",
       "minimum_full_season": 250,
       "minimum_constant": "LEADERS_MIN_DROPBACKS_PASSING_RATES",
-      "through_date": "2026-11-30",
+      "through_date": "2026-12-03",
       "through_date_null_reason": null,
       "noise_note": true,
       "noise_note_text": "Mostly noise at season sample sizes: treat the order as rough.",
@@ -915,18 +915,7 @@
           "team_games_played": 11
         },
         {
-          "rank": 3,
-          "player_id": "00-0033873",
-          "player": "Patrick Mahomes",
-          "team": "KC",
-          "position": "QB",
-          "value": 0.011,
-          "sample": 397,
-          "required": 161.8,
-          "team_games_played": 11
-        },
-        {
-          "rank": 5,
+          "rank": 4,
           "player_id": "00-0033537",
           "player": "Deshaun Watson",
           "team": "CLE",
@@ -937,7 +926,7 @@
           "team_games_played": 11
         },
         {
-          "rank": 6,
+          "rank": 5,
           "player_id": "00-0033106",
           "player": "Jared Goff",
           "team": "DET",
@@ -946,6 +935,17 @@
           "sample": 400,
           "required": 161.8,
           "team_games_played": 11
+        },
+        {
+          "rank": 6,
+          "player_id": "00-0033873",
+          "player": "Patrick Mahomes",
+          "team": "KC",
+          "position": "QB",
+          "value": 0.0147,
+          "sample": 441,
+          "required": 176.5,
+          "team_games_played": 12
         },
         {
           "rank": 7,
@@ -1004,7 +1004,7 @@
       "unit_label": "games played",
       "minimum_full_season": 8,
       "minimum_constant": "LEADERS_MIN_GAMES_YARDS_PER_GAME",
-      "through_date": "2026-11-30",
+      "through_date": "2026-12-03",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -1015,7 +1015,7 @@
       "refresh": "pipeline_and_evening",
       "formula": "sum(rushing yards) / games played",
       "candidates": 279,
-      "qualified_count": 203,
+      "qualified_count": 204,
       "excluded_no_value": 0,
       "notes": "4 of 283 pool players have no linked snap-count rows and cannot be ranked.",
       "leaders": [
@@ -1032,17 +1032,6 @@
         },
         {
           "rank": 2,
-          "player_id": "00-0038134",
-          "player": "Kenneth Walker III",
-          "team": "KC",
-          "position": "RB",
-          "value": 109,
-          "sample": 8,
-          "required": 5.2,
-          "team_games_played": 11
-        },
-        {
-          "rank": 3,
           "player_id": "00-0037248",
           "player": "James Cook",
           "team": "BUF",
@@ -1051,6 +1040,17 @@
           "sample": 11,
           "required": 5.2,
           "team_games_played": 11
+        },
+        {
+          "rank": 3,
+          "player_id": "00-0038134",
+          "player": "Kenneth Walker III",
+          "team": "KC",
+          "position": "RB",
+          "value": 103.5556,
+          "sample": 9,
+          "required": 5.6,
+          "team_games_played": 12
         },
         {
           "rank": 4,
@@ -1142,7 +1142,7 @@
       "unit_label": "designed carries",
       "minimum_full_season": 100,
       "minimum_constant": "LEADERS_MIN_DESIGNED_CARRIES_RUSHING_RATES",
-      "through_date": "2026-11-30",
+      "through_date": "2026-12-03",
       "through_date_null_reason": null,
       "noise_note": true,
       "noise_note_text": "Mostly noise at season sample sizes: treat the order as rough.",
@@ -1163,10 +1163,10 @@
           "player": "Blake Corum",
           "team": "LA",
           "position": "RB",
-          "value": 0.1563,
-          "sample": 135,
-          "required": 64.7,
-          "team_games_played": 11
+          "value": 0.1374,
+          "sample": 154,
+          "required": 70.6,
+          "team_games_played": 12
         },
         {
           "rank": 2,
@@ -1192,17 +1192,6 @@
         },
         {
           "rank": 4,
-          "player_id": "00-0038134",
-          "player": "Kenneth Walker III",
-          "team": "KC",
-          "position": "RB",
-          "value": 0.0881,
-          "sample": 159,
-          "required": 64.7,
-          "team_games_played": 11
-        },
-        {
-          "rank": 5,
           "player_id": "00-0038611",
           "player": "Chris Rodriguez Jr.",
           "team": "JAX",
@@ -1213,7 +1202,7 @@
           "team_games_played": 11
         },
         {
-          "rank": 6,
+          "rank": 5,
           "player_id": "00-0037248",
           "player": "James Cook",
           "team": "BUF",
@@ -1224,7 +1213,7 @@
           "team_games_played": 11
         },
         {
-          "rank": 7,
+          "rank": 6,
           "player_id": "00-0033280",
           "player": "Christian McCaffrey",
           "team": "SF",
@@ -1235,7 +1224,7 @@
           "team_games_played": 11
         },
         {
-          "rank": 8,
+          "rank": 7,
           "player_id": "00-0040236",
           "player": "Kyle Monangai",
           "team": "CHI",
@@ -1244,6 +1233,17 @@
           "sample": 76,
           "required": 64.7,
           "team_games_played": 11
+        },
+        {
+          "rank": 8,
+          "player_id": "00-0038134",
+          "player": "Kenneth Walker III",
+          "team": "KC",
+          "position": "RB",
+          "value": 0.0637,
+          "sample": 179,
+          "required": 70.6,
+          "team_games_played": 12
         },
         {
           "rank": 9,
@@ -1258,12 +1258,12 @@
         },
         {
           "rank": 10,
-          "player_id": "00-0041013",
-          "player": "Emmett Johnson",
-          "team": "KC",
+          "player_id": "00-0036875",
+          "player": "Rhamondre Stevenson",
+          "team": "NE",
           "position": "RB",
-          "value": 0.0294,
-          "sample": 88,
+          "value": 0.0246,
+          "sample": 126,
           "required": 64.7,
           "team_games_played": 11
         }
@@ -1280,7 +1280,7 @@
       "unit_label": "designed carries",
       "minimum_full_season": 100,
       "minimum_constant": "LEADERS_MIN_DESIGNED_CARRIES_RUSHING_RATES",
-      "through_date": "2026-11-30",
+      "through_date": "2026-12-03",
       "through_date_null_reason": null,
       "noise_note": true,
       "noise_note_text": "Mostly noise at season sample sizes: treat the order as rough.",
@@ -1301,10 +1301,10 @@
           "player": "Blake Corum",
           "team": "LA",
           "position": "RB",
-          "value": 0.563,
-          "sample": 135,
-          "required": 64.7,
-          "team_games_played": 11
+          "value": 0.539,
+          "sample": 154,
+          "required": 70.6,
+          "team_games_played": 12
         },
         {
           "rank": 2,
@@ -1341,28 +1341,6 @@
         },
         {
           "rank": 5,
-          "player_id": "00-0038134",
-          "player": "Kenneth Walker III",
-          "team": "KC",
-          "position": "RB",
-          "value": 0.4906,
-          "sample": 159,
-          "required": 64.7,
-          "team_games_played": 11
-        },
-        {
-          "rank": 6,
-          "player_id": "00-0041013",
-          "player": "Emmett Johnson",
-          "team": "KC",
-          "position": "RB",
-          "value": 0.4886,
-          "sample": 88,
-          "required": 64.7,
-          "team_games_played": 11
-        },
-        {
-          "rank": 7,
           "player_id": "00-0037248",
           "player": "James Cook",
           "team": "BUF",
@@ -1373,7 +1351,18 @@
           "team_games_played": 11
         },
         {
-          "rank": 8,
+          "rank": 6,
+          "player_id": "00-0041013",
+          "player": "Emmett Johnson",
+          "team": "KC",
+          "position": "RB",
+          "value": 0.4831,
+          "sample": 89,
+          "required": 70.6,
+          "team_games_played": 12
+        },
+        {
+          "rank": 7,
           "player_id": "00-0033280",
           "player": "Christian McCaffrey",
           "team": "SF",
@@ -1384,7 +1373,7 @@
           "team_games_played": 11
         },
         {
-          "rank": 9,
+          "rank": 8,
           "player_id": "00-0038611",
           "player": "Chris Rodriguez Jr.",
           "team": "JAX",
@@ -1393,6 +1382,17 @@
           "sample": 75,
           "required": 64.7,
           "team_games_played": 11
+        },
+        {
+          "rank": 9,
+          "player_id": "00-0038134",
+          "player": "Kenneth Walker III",
+          "team": "KC",
+          "position": "RB",
+          "value": 0.4637,
+          "sample": 179,
+          "required": 70.6,
+          "team_games_played": 12
         },
         {
           "rank": 10,
@@ -1556,7 +1556,7 @@
       "unit_label": "games played",
       "minimum_full_season": 8,
       "minimum_constant": "LEADERS_MIN_GAMES_YARDS_PER_GAME",
-      "through_date": "2026-11-30",
+      "through_date": "2026-12-03",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -1566,10 +1566,10 @@
       "source": "nflreadr::load_player_stats(summary_level = \"week\") + load_snap_counts()",
       "refresh": "pipeline_and_evening",
       "formula": "sum(receiving yards) / games played",
-      "candidates": 473,
-      "qualified_count": 355,
+      "candidates": 474,
+      "qualified_count": 357,
       "excluded_no_value": 0,
-      "notes": "1 of 474 pool players have no linked snap-count rows and cannot be ranked.",
+      "notes": "1 of 475 pool players have no linked snap-count rows and cannot be ranked.",
       "leaders": [
         {
           "rank": 1,
@@ -1601,8 +1601,8 @@
           "position": "WR",
           "value": 102.1429,
           "sample": 7,
-          "required": 5.2,
-          "team_games_played": 11
+          "required": 5.6,
+          "team_games_played": 12
         },
         {
           "rank": 4,
@@ -1694,7 +1694,7 @@
       "unit_label": "season total",
       "minimum_full_season": null,
       "minimum_constant": null,
-      "through_date": "2026-11-30",
+      "through_date": "2026-12-03",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -1704,8 +1704,8 @@
       "source": "nflreadr::load_player_stats(summary_level = \"week\")",
       "refresh": "pipeline_and_evening",
       "formula": "sum(receptions)",
-      "candidates": 1875,
-      "qualified_count": 450,
+      "candidates": 1877,
+      "qualified_count": 451,
       "excluded_no_value": 0,
       "notes": null,
       "leaders": [
@@ -1784,7 +1784,7 @@
           "value": 70,
           "sample": null,
           "required": null,
-          "team_games_played": 11
+          "team_games_played": 12
         },
         {
           "rank": 8,
@@ -1832,7 +1832,7 @@
       "unit_label": "targets",
       "minimum_full_season": 80,
       "minimum_constant": "LEADERS_MIN_TARGETS_RECEIVING_RATES",
-      "through_date": "2026-11-30",
+      "through_date": "2026-12-03",
       "through_date_null_reason": null,
       "noise_note": true,
       "noise_note_text": "Mostly noise at season sample sizes: treat the order as rough.",
@@ -1842,7 +1842,7 @@
       "source": "nflreadr::load_pbp()",
       "refresh": "pipeline_and_evening",
       "formula": "sum(epa) / targets",
-      "candidates": 474,
+      "candidates": 475,
       "qualified_count": 69,
       "excluded_no_value": 0,
       "notes": null,
@@ -1893,17 +1893,6 @@
         },
         {
           "rank": 5,
-          "player_id": "00-0030506",
-          "player": "Travis Kelce",
-          "team": "KC",
-          "position": "TE",
-          "value": 0.5001,
-          "sample": 64,
-          "required": 51.8,
-          "team_games_played": 11
-        },
-        {
-          "rank": 6,
           "player_id": "00-0039919",
           "player": "Rome Odunze",
           "team": "CHI",
@@ -1914,7 +1903,7 @@
           "team_games_played": 11
         },
         {
-          "rank": 7,
+          "rank": 6,
           "player_id": "00-0036554",
           "player": "Nico Collins",
           "team": "HOU",
@@ -1925,7 +1914,7 @@
           "team_games_played": 11
         },
         {
-          "rank": 8,
+          "rank": 7,
           "player_id": "00-0039338",
           "player": "Brock Bowers",
           "team": "LV",
@@ -1936,7 +1925,7 @@
           "team_games_played": 12
         },
         {
-          "rank": 9,
+          "rank": 8,
           "player_id": "00-0039065",
           "player": "Sam LaPorta",
           "team": "DET",
@@ -1947,13 +1936,24 @@
           "team_games_played": 11
         },
         {
-          "rank": 10,
+          "rank": 9,
           "player_id": "00-0036900",
           "player": "Ja'Marr Chase",
           "team": "CIN",
           "position": "WR",
           "value": 0.4434,
           "sample": 101,
+          "required": 51.8,
+          "team_games_played": 11
+        },
+        {
+          "rank": 10,
+          "player_id": "00-0035229",
+          "player": "T.J. Hockenson",
+          "team": "MIN",
+          "position": "TE",
+          "value": 0.4158,
+          "sample": 57,
           "required": 51.8,
           "team_games_played": 11
         }
@@ -1970,7 +1970,7 @@
       "unit_label": "targets",
       "minimum_full_season": 80,
       "minimum_constant": "LEADERS_MIN_TARGETS_RECEIVING_RATES",
-      "through_date": "2026-11-30",
+      "through_date": "2026-12-03",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -1980,7 +1980,7 @@
       "source": "nflreadr::load_pbp()",
       "refresh": "pipeline_and_evening",
       "formula": "receptions / targets",
-      "candidates": 474,
+      "candidates": 475,
       "qualified_count": 69,
       "excluded_no_value": 0,
       "notes": null,
@@ -2081,8 +2081,8 @@
           "position": "WR",
           "value": 0.7527,
           "sample": 93,
-          "required": 51.8,
-          "team_games_played": 11
+          "required": 56.5,
+          "team_games_played": 12
         },
         {
           "rank": 10,
@@ -2090,10 +2090,10 @@
           "player": "Kyren Williams",
           "team": "LA",
           "position": "RB",
-          "value": 0.75,
-          "sample": 56,
-          "required": 51.8,
-          "team_games_played": 11
+          "value": 0.7414,
+          "sample": 58,
+          "required": 56.5,
+          "team_games_played": 12
         }
       ]
     },
@@ -2108,7 +2108,7 @@
       "unit_label": "season total",
       "minimum_full_season": null,
       "minimum_constant": null,
-      "through_date": "2026-11-30",
+      "through_date": "2026-12-03",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -2118,7 +2118,7 @@
       "source": "nflreadr::load_player_stats(summary_level = \"week\")",
       "refresh": "pipeline_and_evening",
       "formula": "sum(def_sacks)",
-      "candidates": 1875,
+      "candidates": 1877,
       "qualified_count": 379,
       "excluded_no_value": 0,
       "notes": null,
@@ -2202,6 +2202,17 @@
         },
         {
           "rank": 7,
+          "player_id": "00-0037192",
+          "player": "George Karlaftis",
+          "team": "KC",
+          "position": "DE",
+          "value": 9,
+          "sample": null,
+          "required": null,
+          "team_games_played": 12
+        },
+        {
+          "rank": 7,
           "player_id": "00-0035643",
           "player": "Jeffery Simmons",
           "team": "CHI",
@@ -2221,17 +2232,6 @@
           "sample": null,
           "required": null,
           "team_games_played": 12
-        },
-        {
-          "rank": 10,
-          "player_id": "00-0035402",
-          "player": "Carl Granderson",
-          "team": "NO",
-          "position": "DE",
-          "value": 8.5,
-          "sample": null,
-          "required": null,
-          "team_games_played": 11
         }
       ]
     },
@@ -2246,7 +2246,7 @@
       "unit_label": "season total",
       "minimum_full_season": null,
       "minimum_constant": null,
-      "through_date": "2026-11-30",
+      "through_date": "2026-12-03",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -2256,7 +2256,7 @@
       "source": "nflreadr::load_player_stats(summary_level = \"week\")",
       "refresh": "pipeline_and_evening",
       "formula": "sum(def_interceptions)",
-      "candidates": 1875,
+      "candidates": 1877,
       "qualified_count": 172,
       "excluded_no_value": 0,
       "notes": null,
@@ -2318,6 +2318,17 @@
         },
         {
           "rank": 5,
+          "player_id": "00-0037841",
+          "player": "Quentin Lake",
+          "team": "LA",
+          "position": "SAF",
+          "value": 4,
+          "sample": null,
+          "required": null,
+          "team_games_played": 12
+        },
+        {
+          "rank": 5,
           "player_id": "00-0033551",
           "player": "Rasul Douglas",
           "team": "WAS",
@@ -2350,21 +2361,10 @@
           "team_games_played": 11
         },
         {
-          "rank": 9,
+          "rank": 10,
           "player_id": "00-0039369",
           "player": "Cam Hart",
           "team": "LAC",
-          "position": "CB",
-          "value": 3,
-          "sample": null,
-          "required": null,
-          "team_games_played": 11
-        },
-        {
-          "rank": 9,
-          "player_id": "00-0034856",
-          "player": "Denzel Ward",
-          "team": "CLE",
           "position": "CB",
           "value": 3,
           "sample": null,
@@ -2384,7 +2384,7 @@
       "unit_label": "season total",
       "minimum_full_season": null,
       "minimum_constant": null,
-      "through_date": "2026-11-30",
+      "through_date": "2026-12-03",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -2394,8 +2394,8 @@
       "source": "nflreadr::load_player_stats(summary_level = \"week\")",
       "refresh": "pipeline_and_evening",
       "formula": "sum(def_tackles_for_loss)",
-      "candidates": 1875,
-      "qualified_count": 528,
+      "candidates": 1877,
+      "qualified_count": 529,
       "excluded_no_value": 0,
       "notes": null,
       "leaders": [
@@ -2433,7 +2433,18 @@
           "team_games_played": 12
         },
         {
-          "rank": 4,
+          "rank": 3,
+          "player_id": "00-0037192",
+          "player": "George Karlaftis",
+          "team": "KC",
+          "position": "DE",
+          "value": 14,
+          "sample": null,
+          "required": null,
+          "team_games_played": 12
+        },
+        {
+          "rank": 5,
           "player_id": "00-0038133",
           "player": "Boye Mafe",
           "team": "CIN",
@@ -2444,7 +2455,7 @@
           "team_games_played": 11
         },
         {
-          "rank": 4,
+          "rank": 5,
           "player_id": "00-0036914",
           "player": "Greg Rousseau",
           "team": "BUF",
@@ -2455,7 +2466,7 @@
           "team_games_played": 11
         },
         {
-          "rank": 4,
+          "rank": 5,
           "player_id": "00-0035643",
           "player": "Jeffery Simmons",
           "team": "CHI",
@@ -2466,18 +2477,7 @@
           "team_games_played": 11
         },
         {
-          "rank": 7,
-          "player_id": "00-0037192",
-          "player": "George Karlaftis",
-          "team": "KC",
-          "position": "DE",
-          "value": 12,
-          "sample": null,
-          "required": null,
-          "team_games_played": 11
-        },
-        {
-          "rank": 7,
+          "rank": 8,
           "player_id": "00-0033886",
           "player": "T.J. Watt",
           "team": "PIT",
@@ -2489,22 +2489,22 @@
         },
         {
           "rank": 9,
+          "player_id": "00-0039137",
+          "player": "Byron Young",
+          "team": "LA",
+          "position": "LB",
+          "value": 11,
+          "sample": null,
+          "required": null,
+          "team_games_played": 12
+        },
+        {
+          "rank": 9,
           "player_id": "00-0040685",
           "player": "Mason Graham",
           "team": "CLE",
           "position": "DT",
           "value": 11,
-          "sample": null,
-          "required": null,
-          "team_games_played": 11
-        },
-        {
-          "rank": 10,
-          "player_id": "00-0035272",
-          "player": "Andrew Van Ginkel",
-          "team": "MIN",
-          "position": "OLB",
-          "value": 10,
           "sample": null,
           "required": null,
           "team_games_played": 11
@@ -2660,7 +2660,7 @@
       "unit_label": "season total",
       "minimum_full_season": null,
       "minimum_constant": null,
-      "through_date": "2026-11-30",
+      "through_date": "2026-12-03",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -2670,8 +2670,8 @@
       "source": "nflreadr::load_pbp()",
       "refresh": "pipeline_only",
       "formula": "sum(qb_epa on his dropbacks as passer) + sum(epa on his designed carries) + sum(epa on his targets)",
-      "candidates": 566,
-      "qualified_count": 566,
+      "candidates": 567,
+      "qualified_count": 567,
       "excluded_no_value": 0,
       "notes": null,
       "leaders": [
@@ -2721,22 +2721,22 @@
         },
         {
           "rank": 5,
+          "player_id": "00-0033873",
+          "player": "Patrick Mahomes",
+          "team": "KC",
+          "position": "QB",
+          "value": 81.8271,
+          "sample": null,
+          "required": null,
+          "team_games_played": 12
+        },
+        {
+          "rank": 6,
           "player_id": "00-0033106",
           "player": "Jared Goff",
           "team": "DET",
           "position": "QB",
           "value": 74.3529,
-          "sample": null,
-          "required": null,
-          "team_games_played": 11
-        },
-        {
-          "rank": 6,
-          "player_id": "00-0033873",
-          "player": "Patrick Mahomes",
-          "team": "KC",
-          "position": "QB",
-          "value": 72.5836,
           "sample": null,
           "required": null,
           "team_games_played": 11
