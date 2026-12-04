@@ -41,6 +41,14 @@
  *      unreviewed RNG, player-name literal overrides, affine box-score clamps,
  *      and unreviewed hard-coded metric vectors/tribbles.
  *
+ *   4. Betting terms (#250): parses every published JSON file under each
+ *      sport's `web/public/data/` (mlb, nba, nfl, wnba; recursive, so it
+ *      covers per-game `wp_curves/` too) and blocks if any object key or
+ *      string value contains a banned bet word. Keys and strings are split
+ *      on snake_case, camelCase, hyphens, slashes and other punctuation and
+ *      matched as whole words. The term list and its allow-list are recorded
+ *      in CLAUDE.md ("Betting-term policy"); keep the two in sync.
+ *
  * Warn-only (never fails the build):
  *   - Accessibility findings are explicitly out of scope here per #98's
  *     acceptance criteria ("should not block on accessibility findings from
@@ -55,6 +63,7 @@
 import { execFileSync, execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const ROOT_DIR = process.cwd();
 const SPORT_DIRS = ['mlb', 'nba', 'nfl', 'wnba'];
@@ -169,9 +178,136 @@ function checkFabricationIdioms() {
   }
 }
 
+// --- Gate 4 helpers: betting terms (#250) ------------------------------
+// Policy (owner, 2026-12-03/04): ban only words for actual bets. Keep this
+// list in sync with CLAUDE.md "Betting-term policy".
+//
+// Single banned words (whole-word match on split tokens).
+export const BANNED_BET_WORDS = new Set([
+  'wager', 'wagers', 'wagered', 'wagering',
+  'stake', 'stakes', 'staked',
+  'moneyline', 'moneylines',
+  'parlay', 'parlays',
+  'sportsbook', 'sportsbooks',
+  'bookmaker', 'bookmakers',
+  'vig', 'vigorish',
+  'spread', 'spreads',
+  'bet', 'bets', 'betting', 'bettor', 'bettors',
+  'gambling', 'gamble', 'gambler', 'gamblers',
+]);
+// Banned multi-word phrases: consecutive tokens anywhere in one key or one
+// string value (covers snake_case, camelCase and spaced text).
+export const BANNED_BET_PHRASES = [
+  ['american', 'odds'],
+  ['decimal', 'odds'],
+  ['fractional', 'odds'],
+  ['market', 'odds'],
+  ['implied', 'probability'],
+];
+// Banned compounds: consecutive tokens inside ONE whitespace-free chunk
+// (over_under, overUnder, over/under, odds-on). Matching these only within
+// a chunk keeps ordinary prose like "playoff odds on Monday" allowed.
+export const BANNED_BET_COMPOUNDS = [
+  ['over', 'under'],
+  ['odds', 'on'],
+];
+// Explicitly allowed (documented; none of these are in the lists above):
+// odds, log_odds/log-odds, playoff odds, postseason odds, favorite(s),
+// upset(s), juice.
+
+function splitChunk(chunk) {
+  return chunk
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/([A-Z]+)([A-Z][a-z])/g, '$1 $2')
+    .split(/[^A-Za-z0-9]+/)
+    .filter(Boolean)
+    .map((t) => t.toLowerCase());
+}
+
+function hasSequence(tokens, seq) {
+  for (let i = 0; i + seq.length <= tokens.length; i++) {
+    if (seq.every((w, j) => tokens[i + j] === w)) return true;
+  }
+  return false;
+}
+
+/** Return the banned terms found in one key or string value. */
+export function findBetTermsInText(text) {
+  const hits = new Set();
+  const chunks = String(text).split(/\s+/).filter(Boolean);
+  const allTokens = [];
+  for (const chunk of chunks) {
+    const tokens = splitChunk(chunk);
+    for (const seq of BANNED_BET_COMPOUNDS) {
+      if (hasSequence(tokens, seq)) hits.add(seq.join('_'));
+    }
+    allTokens.push(...tokens);
+  }
+  for (const t of allTokens) {
+    if (BANNED_BET_WORDS.has(t)) hits.add(t);
+  }
+  for (const seq of BANNED_BET_PHRASES) {
+    if (hasSequence(allTokens, seq)) hits.add(seq.join('_'));
+  }
+  return [...hits];
+}
+
+/** Walk a parsed JSON value; return [{ jsonPath, where, text, terms }]. */
+export function findBetTermsInJson(value, jsonPath = '$') {
+  const out = [];
+  const visit = (v, p) => {
+    if (typeof v === 'string') {
+      const terms = findBetTermsInText(v);
+      if (terms.length) out.push({ jsonPath: p, where: 'value', text: v, terms });
+    } else if (Array.isArray(v)) {
+      v.forEach((item, i) => visit(item, `${p}[${i}]`));
+    } else if (v && typeof v === 'object') {
+      for (const [k, child] of Object.entries(v)) {
+        const terms = findBetTermsInText(k);
+        if (terms.length) out.push({ jsonPath: `${p}.${k}`, where: 'key', text: k, terms });
+        visit(child, `${p}.${k}`);
+      }
+    }
+  };
+  visit(value, jsonPath);
+  return out;
+}
+
+/** Scan one JSON file. Unparseable files are scanned as one raw string. */
+export function scanJsonFileForBetTerms(filePath) {
+  let raw = fs.readFileSync(filePath, 'utf-8');
+  if (raw.charCodeAt(0) === 0xfeff) raw = raw.slice(1);
+  let parsed;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    const terms = findBetTermsInText(raw);
+    return terms.length ? [{ jsonPath: '(unparseable)', where: 'raw', text: '', terms }] : [];
+  }
+  return findBetTermsInJson(parsed);
+}
+
+/** Scan every *.json under each sport's web/public/data/ (recursive). */
+export function checkBettingTerms(rootDir = ROOT_DIR) {
+  const hits = [];
+  let filesScanned = 0;
+  for (const sport of SPORT_DIRS) {
+    const dataDir = path.join(rootDir, sport, 'web', 'public', 'data');
+    if (!fs.existsSync(dataDir)) continue;
+    walk(dataDir, (filePath) => {
+      if (path.extname(filePath).toLowerCase() !== '.json') return;
+      filesScanned++;
+      for (const h of scanJsonFileForBetTerms(filePath)) {
+        hits.push({ file: path.relative(rootDir, filePath), ...h });
+      }
+    });
+  }
+  return { filesScanned, hits };
+}
+
 function main() {
-  console.log('=== Pre-publish gate (#98, #108) ===');
-  console.log('Hard gates: uncommitted drift, synthetic-data flags, fabrication idioms.');
+  console.log('=== Pre-publish gate (#98, #108, #250) ===');
+  console.log('Hard gates: uncommitted drift, synthetic-data flags, fabrication idioms, betting terms.');
   console.log('Warn-only: accessibility (not run by this script; see #96).');
   console.log('');
 
@@ -225,6 +361,22 @@ function main() {
     console.log(`OK: ${summary[summary.length - 1] || 'no unreviewed fabrication idioms found.'}`);
   }
 
+  // --- Gate 4: betting terms in published JSON (#250) -----------------
+  const betGate = checkBettingTerms(ROOT_DIR);
+  if (betGate.hits.length > 0) {
+    blocked = true;
+    console.log(`BLOCKED: betting term(s) found in published JSON (${betGate.hits.length} hit(s)):`);
+    for (const h of betGate.hits.slice(0, 40)) {
+      const snippet = h.text.length > 80 ? `${h.text.slice(0, 77)}...` : h.text;
+      console.log(`  ${h.file} ${h.jsonPath} [${h.where}] terms=${h.terms.join(',')} "${snippet}"`);
+    }
+    if (betGate.hits.length > 40) {
+      console.log(`  ... and ${betGate.hits.length - 40} more`);
+    }
+  } else {
+    console.log(`OK: no betting terms in ${betGate.filesScanned} published JSON file(s).`);
+  }
+
   console.log('');
   if (blocked) {
     console.log('Result: BLOCKED — deploy will not proceed.');
@@ -235,4 +387,8 @@ function main() {
   }
 }
 
-main();
+// Run only when invoked directly, so tests can import the gate-4 helpers.
+const invokedPath = process.argv[1] ? path.resolve(process.argv[1]) : '';
+if (invokedPath && invokedPath.toLowerCase() === fileURLToPath(import.meta.url).toLowerCase()) {
+  main();
+}
