@@ -1,44 +1,44 @@
 {
-  "generated_at": "2026-12-03T16:21:48Z",
+  "generated_at": "2026-12-04T14:11:04Z",
   "season": "2026-2027",
-  "cbaThresholdSources": "Cap/tax/apron/minimum thresholds (salaryCap/luxuryTaxThreshold/firstApron/secondApron): manually-updated constants, sourced from the NBA's own official release (pr.nba.com), July 2026 -- no Basketball-Reference page carries these figures (see cap_data_phase3_findings.md), and they change only once per season. Team payroll totals (payroll_2026): automated, from Basketball-Reference's /contracts/players.html active-roster current-season salaries, aggregated per team by tools/derive_team_payroll_from_bbref.R. ACTIVE-ROSTER SALARY ONLY -- excludes dead cap, cap holds, and non-guaranteed partial-season proration, so it is NOT the same quantity as a 'Total Cap Allocations' figure (e.g. Spotrac's) and will not match one team-for-team; see cap_data_phase3_findings.md for the quantified gap. payroll_2027/payroll_2028 are not BBRef figures -- they are this season's BBRef total projected forward using the league-wide cap growth rate (CAP_PROJ_2027/2028 vs. SALARY_CAP), an explicit modeling assumption. Per-player contract rows shown for the teams listed in verified_contracts: automated, read directly from Basketball-Reference's /contracts/players.html (tools/fetch_bbref_player_contracts.R); playerName/salary figures are sourced from BBRef, current-season salary only. playerId is a synthetic 'bbref-<team>-<rank>' string (BBRef has no player id on this page); position is looked up from the projections player catalog where possible, else defaulted to 'F'; contractType defaults to 'Guaranteed' -- BBRef's table carries no option/guaranteed flag. All three are disclosed per-row in each contract's own `notes` field. Any team absent from the BBRef contracts cache has an empty contracts array (no proportional-fill estimate).",
+  "cbaThresholdSources": "Cap/tax/apron/minimum thresholds (salaryCap/luxuryTaxThreshold/firstApron/secondApron): manually-updated constants, sourced from the NBA's own official release (pr.nba.com), July 2026 -- no Basketball-Reference page carries these figures (see cap_data_phase3_findings.md), and they change only once per season. Team payroll totals (payroll_2026): automated, from Basketball-Reference's /contracts/players.html active-roster current-season salaries, aggregated per team by tools/derive_team_payroll_from_bbref.R. plus dead cap for players BBRef lists under a former and a current team (see each team's deadCap lines). Other dead cap, cap holds and non-guaranteed partial-season proration are not identified, so this is NOT the same quantity as a 'Total Cap Allocations' figure (e.g. Spotrac's) and will not match one team-for-team; see cap_data_phase3_findings.md for the quantified gap. payroll_2027/payroll_2028 are not BBRef figures -- they are this season's BBRef active salary projected forward using the league-wide cap growth rate (CAP_PROJ_2027/2028 vs. SALARY_CAP), an explicit modeling assumption, plus listed dead cap. Per-player contract rows shown for the teams listed in verified_contracts: automated, read directly from Basketball-Reference's /contracts/players.html (tools/fetch_bbref_player_contracts.R); playerName/salary figures are sourced from BBRef, current-season salary only. playerId is a synthetic 'bbref-<team>-<rank>' string (BBRef has no player id on this page); position is looked up from the projections player catalog where possible, else defaulted to 'F'; contractType defaults to 'Guaranteed' -- BBRef's table carries no option/guaranteed flag. All three are disclosed per-row in each contract's own `notes` field. Any team absent from the BBRef contracts cache has an empty contracts array (no proportional-fill estimate).",
   "salaryCap": 165,
   "luxuryTaxThreshold": 200.4,
   "firstApron": 209,
   "secondApron": 221.7,
-  "averagePayroll": 201.4,
-  "totalLeagueTaxRevenue": 707.3,
-  "secondApronTeamCount": 2,
-  "firstApronTeamCount": 8,
-  "taxTeamCount": 16,
+  "averagePayroll": 197.5,
+  "totalLeagueTaxRevenue": 426.1,
+  "secondApronTeamCount": 0,
+  "firstApronTeamCount": 7,
+  "taxTeamCount": 13,
   "capRoomTeamCount": 3,
   "teams": [
     {
       "teamAbbr": "ORL",
       "teamName": "Magic",
       "conference": "East",
-      "totalPayroll2026": 236.4,
-      "totalPayroll2027": 260,
-      "totalPayroll2028": 286,
+      "totalPayroll2026": 220.6,
+      "totalPayroll2027": 242.7,
+      "totalPayroll2028": 266.9,
       "salaryCap": 165,
       "luxuryTaxThreshold": 200.4,
       "firstApron": 209,
       "secondApron": 221.7,
       "capSpace2026": 0,
-      "taxSpace2026": -36,
-      "firstApronSpace2026": -27.4,
-      "secondApronSpace2026": -14.7,
-      "cbaTier": "Second Apron Restricted",
+      "taxSpace2026": -20.2,
+      "firstApronSpace2026": -11.6,
+      "secondApronSpace2026": 1.1,
+      "cbaTier": "First Apron Team",
       "isRepeaterTax": false,
-      "luxuryTaxBill": 136.5,
-      "totalFinancialCommitment": 372.9,
+      "luxuryTaxBill": 53.5,
+      "totalFinancialCommitment": 274.1,
       "projectedCapSpace2027": 0,
       "projectedCapSpace2028": 0,
       "handcuffs": {
-        "frozenPick7Years": true,
-        "noSalaryAggregation": true,
-        "noCashInTrades": true,
-        "noTpmle": true,
+        "frozenPick7Years": false,
+        "noSalaryAggregation": false,
+        "noCashInTrades": false,
+        "noTpmle": false,
         "tradeSalaryMatchingPct": 100,
         "signAndTradeHardCapped": true
       },
@@ -105,16 +105,6 @@
         },
         {
           "playerId": "bbref-ORL-007",
-          "playerName": "Jonathan Isaac",
-          "position": "F",
-          "salary2026": 10.4,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-ORL-008",
           "playerName": "Anthony Black",
           "position": "G",
           "salary2026": 10.1,
@@ -124,17 +114,7 @@
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         },
         {
-          "playerId": "bbref-ORL-009",
-          "playerName": "Kevin Porter Jr.",
-          "position": "G",
-          "salary2026": 7.8,
-          "salary2027": 3.5,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-ORL-010",
+          "playerId": "bbref-ORL-008",
           "playerName": "Goga Bitadze",
           "position": "C",
           "salary2026": 7.6,
@@ -144,7 +124,7 @@
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         },
         {
-          "playerId": "bbref-ORL-011",
+          "playerId": "bbref-ORL-009",
           "playerName": "Tristan Da Silva",
           "position": "F",
           "salary2026": 4,
@@ -154,7 +134,7 @@
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         },
         {
-          "playerId": "bbref-ORL-012",
+          "playerId": "bbref-ORL-010",
           "playerName": "Jase Richardson",
           "position": "F",
           "salary2026": 3.1,
@@ -164,7 +144,7 @@
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         },
         {
-          "playerId": "bbref-ORL-013",
+          "playerId": "bbref-ORL-011",
           "playerName": "Jamal Cain",
           "position": "F",
           "salary2026": 2.6,
@@ -174,7 +154,7 @@
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         },
         {
-          "playerId": "bbref-ORL-014",
+          "playerId": "bbref-ORL-012",
           "playerName": "Jevon Carter",
           "position": "F",
           "salary2026": 2.4,
@@ -184,7 +164,7 @@
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         },
         {
-          "playerId": "bbref-ORL-015",
+          "playerId": "bbref-ORL-013",
           "playerName": "Nikola Vučević",
           "position": "F",
           "salary2026": 2.4,
@@ -194,7 +174,17 @@
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         },
         {
-          "playerId": "bbref-ORL-016",
+          "playerId": "bbref-ORL-014",
+          "playerName": "Kevin Porter Jr.",
+          "position": "G",
+          "salary2026": 2.4,
+          "salary2027": 3.5,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-ORL-015",
           "playerName": "Noah Penda",
           "position": "F",
           "salary2026": 2.2,
@@ -203,179 +193,8 @@
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         }
-      ]
-    },
-    {
-      "teamAbbr": "PHI",
-      "teamName": "76ers",
-      "conference": "East",
-      "totalPayroll2026": 224.4,
-      "totalPayroll2027": 246.8,
-      "totalPayroll2028": 271.5,
-      "salaryCap": 165,
-      "luxuryTaxThreshold": 200.4,
-      "firstApron": 209,
-      "secondApron": 221.7,
-      "capSpace2026": 0,
-      "taxSpace2026": -24,
-      "firstApronSpace2026": -15.4,
-      "secondApronSpace2026": -2.7,
-      "cbaTier": "Second Apron Restricted",
-      "isRepeaterTax": false,
-      "luxuryTaxBill": 73.5,
-      "totalFinancialCommitment": 297.9,
-      "projectedCapSpace2027": 0,
-      "projectedCapSpace2028": 0,
-      "handcuffs": {
-        "frozenPick7Years": true,
-        "noSalaryAggregation": true,
-        "noCashInTrades": true,
-        "noTpmle": true,
-        "tradeSalaryMatchingPct": 100,
-        "signAndTradeHardCapped": true
-      },
-      "contracts": [
-        {
-          "playerId": "bbref-PHI-001",
-          "playerName": "Joel Embiid",
-          "position": "C",
-          "salary2026": 58.1,
-          "salary2027": 62.7,
-          "salary2028": 67.4,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-PHI-002",
-          "playerName": "Jaylen Brown",
-          "position": "G",
-          "salary2026": 57.1,
-          "salary2027": 61,
-          "salary2028": 65,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-PHI-003",
-          "playerName": "Tyrese Maxey",
-          "position": "G",
-          "salary2026": 40.8,
-          "salary2027": 43.6,
-          "salary2028": 46.4,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-PHI-004",
-          "playerName": "Kentavious Caldwell-Pope",
-          "position": "G",
-          "salary2026": 20.2,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-PHI-005",
-          "playerName": "VJ Edgecombe",
-          "position": "G",
-          "salary2026": 11.7,
-          "salary2027": 12.2,
-          "salary2028": 15.4,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-PHI-006",
-          "playerName": "Dean Wade",
-          "position": "F",
-          "salary2026": 9,
-          "salary2027": 9.4,
-          "salary2028": 9.9,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-PHI-007",
-          "playerName": "Anfernee Simons",
-          "position": "G",
-          "salary2026": 6,
-          "salary2027": 6.3,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-PHI-008",
-          "playerName": "LeBron James",
-          "position": "F",
-          "salary2026": 3.9,
-          "salary2027": 4.1,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-PHI-009",
-          "playerName": "Labaron Philon Jr.",
-          "position": "F",
-          "salary2026": 3.6,
-          "salary2027": 3.8,
-          "salary2028": 4,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-PHI-010",
-          "playerName": "Dominick Barlow",
-          "position": "F",
-          "salary2026": 3.4,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-PHI-011",
-          "playerName": "Ariel Hukporti",
-          "position": "F",
-          "salary2026": 3.4,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-PHI-012",
-          "playerName": "Jabari Walker",
-          "position": "F",
-          "salary2026": 2.6,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-PHI-013",
-          "playerName": "Justin Edwards",
-          "position": "F",
-          "salary2026": 2.4,
-          "salary2027": 2.6,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-PHI-014",
-          "playerName": "Adem Bona",
-          "position": "F",
-          "salary2026": 2.3,
-          "salary2027": 2.5,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        }
-      ]
+      ],
+      "deadCap": []
     },
     {
       "teamAbbr": "NYK",
@@ -499,16 +318,6 @@
         },
         {
           "playerId": "bbref-NYK-010",
-          "playerName": "Jordan Clarkson",
-          "position": "G",
-          "salary2026": 2.4,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-NYK-011",
           "playerName": "Andre Drummond",
           "position": "C",
           "salary2026": 2.4,
@@ -518,9 +327,19 @@
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         },
         {
-          "playerId": "bbref-NYK-012",
+          "playerId": "bbref-NYK-011",
           "playerName": "James Wiseman",
           "position": "C",
+          "salary2026": 2.4,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-NYK-012",
+          "playerName": "Jordan Clarkson",
+          "position": "G",
           "salary2026": 2.4,
           "salary2027": 0,
           "salary2028": 0,
@@ -547,219 +366,8 @@
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         }
-      ]
-    },
-    {
-      "teamAbbr": "PHX",
-      "teamName": "Suns",
-      "conference": "West",
-      "totalPayroll2026": 220.2,
-      "totalPayroll2027": 242.2,
-      "totalPayroll2028": 266.4,
-      "salaryCap": 165,
-      "luxuryTaxThreshold": 200.4,
-      "firstApron": 209,
-      "secondApron": 221.7,
-      "capSpace2026": 0,
-      "taxSpace2026": -19.8,
-      "firstApronSpace2026": -11.2,
-      "secondApronSpace2026": 1.5,
-      "cbaTier": "First Apron Team",
-      "isRepeaterTax": true,
-      "luxuryTaxBill": 91.1,
-      "totalFinancialCommitment": 311.3,
-      "projectedCapSpace2027": 0,
-      "projectedCapSpace2028": 0,
-      "handcuffs": {
-        "frozenPick7Years": false,
-        "noSalaryAggregation": false,
-        "noCashInTrades": false,
-        "noTpmle": false,
-        "tradeSalaryMatchingPct": 100,
-        "signAndTradeHardCapped": true
-      },
-      "contracts": [
-        {
-          "playerId": "bbref-PHX-001",
-          "playerName": "Devin Booker",
-          "position": "G",
-          "salary2026": 57.1,
-          "salary2027": 61,
-          "salary2028": 64.1,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-PHX-002",
-          "playerName": "Jalen Green",
-          "position": "F",
-          "salary2026": 36.3,
-          "salary2027": 36,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-PHX-003",
-          "playerName": "Bradley Beal",
-          "position": "F",
-          "salary2026": 25.8,
-          "salary2027": 26.1,
-          "salary2028": 19.4,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-PHX-004",
-          "playerName": "Miles Bridges",
-          "position": "F",
-          "salary2026": 22.8,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-PHX-005",
-          "playerName": "Dillon Brooks",
-          "position": "F",
-          "salary2026": 20,
-          "salary2027": 22.5,
-          "salary2028": 24.3,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-PHX-006",
-          "playerName": "Mark Williams",
-          "position": "C",
-          "salary2026": 11.7,
-          "salary2027": 12.7,
-          "salary2028": 13.6,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-PHX-007",
-          "playerName": "Collin Gillespie",
-          "position": "G",
-          "salary2026": 10.7,
-          "salary2027": 11.6,
-          "salary2028": 12.4,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-PHX-008",
-          "playerName": "Khaman Maluach",
-          "position": "F",
-          "salary2026": 6.3,
-          "salary2027": 6.6,
-          "salary2028": 8.4,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-PHX-009",
-          "playerName": "Luke Kennard",
-          "position": "G",
-          "salary2026": 6.1,
-          "salary2027": 6.4,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-PHX-010",
-          "playerName": "Jordan Goodwin",
-          "position": "G",
-          "salary2026": 5.9,
-          "salary2027": 6.3,
-          "salary2028": 6.8,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-PHX-011",
-          "playerName": "Nassir Little",
-          "position": "F",
-          "salary2026": 3.1,
-          "salary2027": 3.1,
-          "salary2028": 3.1,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-PHX-012",
-          "playerName": "Koa Peat",
-          "position": "F",
-          "salary2026": 2.9,
-          "salary2027": 3.1,
-          "salary2028": 3.2,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-PHX-013",
-          "playerName": "Ryan Dunn",
-          "position": "F",
-          "salary2026": 2.8,
-          "salary2027": 5,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-PHX-014",
-          "playerName": "Jamaree Bouyea",
-          "position": "F",
-          "salary2026": 2.6,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-PHX-015",
-          "playerName": "Oso Ighodaro",
-          "position": "F",
-          "salary2026": 2.3,
-          "salary2027": 2.5,
-          "salary2028": 9,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-PHX-016",
-          "playerName": "Rasheer Fleming",
-          "position": "F",
-          "salary2026": 2.2,
-          "salary2027": 2.5,
-          "salary2028": 2.7,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-PHX-017",
-          "playerName": "Haywood Highsmith",
-          "position": "F",
-          "salary2026": 1,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-PHX-018",
-          "playerName": "E.J. Liddell",
-          "position": "F",
-          "salary2026": 0.7,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        }
-      ]
+      ],
+      "deadCap": []
     },
     {
       "teamAbbr": "GSW",
@@ -893,13 +501,13 @@
         },
         {
           "playerId": "bbref-GSW-011",
-          "playerName": "Gary Payton II",
-          "position": "F",
+          "playerName": "Brandon Williams",
+          "position": "G",
           "salary2026": 2.4,
           "salary2027": 0,
           "salary2028": 0,
           "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         },
         {
           "playerId": "bbref-GSW-012",
@@ -913,18 +521,18 @@
         },
         {
           "playerId": "bbref-GSW-013",
-          "playerName": "Georges Niang",
+          "playerName": "Gary Payton II",
           "position": "F",
           "salary2026": 2.4,
           "salary2027": 0,
           "salary2028": 0,
           "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         },
         {
           "playerId": "bbref-GSW-014",
-          "playerName": "Brandon Williams",
-          "position": "G",
+          "playerName": "Georges Niang",
+          "position": "F",
           "salary2026": 2.4,
           "salary2027": 0,
           "salary2028": 0,
@@ -941,7 +549,8 @@
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         }
-      ]
+      ],
+      "deadCap": []
     },
     {
       "teamAbbr": "DEN",
@@ -1095,7 +704,7 @@
         },
         {
           "playerId": "bbref-DEN-013",
-          "playerName": "Trevon Brazile",
+          "playerName": "Alpha Diallo",
           "position": "F",
           "salary2026": 1.4,
           "salary2027": 0,
@@ -1105,7 +714,7 @@
         },
         {
           "playerId": "bbref-DEN-014",
-          "playerName": "Alpha Diallo",
+          "playerName": "Trevon Brazile",
           "position": "F",
           "salary2026": 1.4,
           "salary2027": 0,
@@ -1113,7 +722,8 @@
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         }
-      ]
+      ],
+      "deadCap": []
     },
     {
       "teamAbbr": "OKC",
@@ -1147,8 +757,8 @@
       "contracts": [
         {
           "playerId": "bbref-OKC-001",
-          "playerName": "Jalen Williams",
-          "position": "G",
+          "playerName": "Chet Holmgren",
+          "position": "C",
           "salary2026": 41.5,
           "salary2027": 44.8,
           "salary2028": 48.1,
@@ -1157,8 +767,8 @@
         },
         {
           "playerId": "bbref-OKC-002",
-          "playerName": "Chet Holmgren",
-          "position": "C",
+          "playerName": "Jalen Williams",
+          "position": "G",
           "salary2026": 41.5,
           "salary2027": 44.8,
           "salary2028": 48.1,
@@ -1295,7 +905,8 @@
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         }
-      ]
+      ],
+      "deadCap": []
     },
     {
       "teamAbbr": "MIN",
@@ -1477,361 +1088,8 @@
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         }
-      ]
-    },
-    {
-      "teamAbbr": "MIA",
-      "teamName": "Heat",
-      "conference": "East",
-      "totalPayroll2026": 214.6,
-      "totalPayroll2027": 236.1,
-      "totalPayroll2028": 259.6,
-      "salaryCap": 165,
-      "luxuryTaxThreshold": 200.4,
-      "firstApron": 209,
-      "secondApron": 221.7,
-      "capSpace2026": 0,
-      "taxSpace2026": -14.2,
-      "firstApronSpace2026": -5.6,
-      "secondApronSpace2026": 7.1,
-      "cbaTier": "First Apron Team",
-      "isRepeaterTax": false,
-      "luxuryTaxBill": 25.9,
-      "totalFinancialCommitment": 240.5,
-      "projectedCapSpace2027": 0,
-      "projectedCapSpace2028": 0,
-      "handcuffs": {
-        "frozenPick7Years": false,
-        "noSalaryAggregation": false,
-        "noCashInTrades": false,
-        "noTpmle": false,
-        "tradeSalaryMatchingPct": 100,
-        "signAndTradeHardCapped": true
-      },
-      "contracts": [
-        {
-          "playerId": "bbref-MIA-001",
-          "playerName": "Giannis Antetokounmpo",
-          "position": "F",
-          "salary2026": 58.5,
-          "salary2027": 62.8,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MIA-002",
-          "playerName": "Bam Adebayo",
-          "position": "C",
-          "salary2026": 49.8,
-          "salary2027": 53.8,
-          "salary2028": 57.8,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MIA-003",
-          "playerName": "Andrew Wiggins",
-          "position": "F",
-          "salary2026": 30.2,
-          "salary2027": 16.3,
-          "salary2028": 17.7,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MIA-004",
-          "playerName": "Nikola Jović",
-          "position": "F",
-          "salary2026": 16.2,
-          "salary2027": 14.9,
-          "salary2028": 15.1,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MIA-005",
-          "playerName": "Bobby Portis",
-          "position": "F",
-          "salary2026": 14.5,
-          "salary2027": 15.6,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MIA-006",
-          "playerName": "Klay Thompson",
-          "position": "G",
-          "salary2026": 13.3,
-          "salary2027": 5.9,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MIA-007",
-          "playerName": "Davion Mitchell",
-          "position": "G",
-          "salary2026": 12.4,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MIA-008",
-          "playerName": "Tim Hardaway Jr.",
-          "position": "G",
-          "salary2026": 6.5,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MIA-009",
-          "playerName": "Dru Smith",
-          "position": "F",
-          "salary2026": 2.6,
-          "salary2027": 2.9,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MIA-010",
-          "playerName": "Nick Richards",
-          "position": "C",
-          "salary2026": 2.4,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MIA-011",
-          "playerName": "Simone Fontecchio",
-          "position": "F",
-          "salary2026": 2.4,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MIA-012",
-          "playerName": "Pelle Larsson",
-          "position": "G",
-          "salary2026": 2.3,
-          "salary2027": 13.4,
-          "salary2028": 14.5,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MIA-013",
-          "playerName": "Myron Gardner",
-          "position": "F",
-          "salary2026": 2.2,
-          "salary2027": 2.5,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MIA-014",
-          "playerName": "Ryan Conwell",
-          "position": "F",
-          "salary2026": 1.4,
-          "salary2027": 2.3,
-          "salary2028": 2.7,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        }
-      ]
-    },
-    {
-      "teamAbbr": "POR",
-      "teamName": "Trail Blazers",
-      "conference": "West",
-      "totalPayroll2026": 214.6,
-      "totalPayroll2027": 236.1,
-      "totalPayroll2028": 259.6,
-      "salaryCap": 165,
-      "luxuryTaxThreshold": 200.4,
-      "firstApron": 209,
-      "secondApron": 221.7,
-      "capSpace2026": 0,
-      "taxSpace2026": -14.2,
-      "firstApronSpace2026": -5.6,
-      "secondApronSpace2026": 7.1,
-      "cbaTier": "First Apron Team",
-      "isRepeaterTax": false,
-      "luxuryTaxBill": 25.9,
-      "totalFinancialCommitment": 240.5,
-      "projectedCapSpace2027": 0,
-      "projectedCapSpace2028": 0,
-      "handcuffs": {
-        "frozenPick7Years": false,
-        "noSalaryAggregation": false,
-        "noCashInTrades": false,
-        "noTpmle": false,
-        "tradeSalaryMatchingPct": 100,
-        "signAndTradeHardCapped": true
-      },
-      "contracts": [
-        {
-          "playerId": "bbref-POR-001",
-          "playerName": "Ja Morant",
-          "position": "G",
-          "salary2026": 42.2,
-          "salary2027": 44.9,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-POR-002",
-          "playerName": "Damian Lillard",
-          "position": "G",
-          "salary2026": 35.9,
-          "salary2027": 36.6,
-          "salary2028": 22.5,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-POR-003",
-          "playerName": "Jrue Holiday",
-          "position": "G",
-          "salary2026": 34.8,
-          "salary2027": 37.2,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-POR-004",
-          "playerName": "Shaedon Sharpe",
-          "position": "G",
-          "salary2026": 20.1,
-          "salary2027": 21.7,
-          "salary2028": 23.3,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-POR-005",
-          "playerName": "Toumani Camara",
-          "position": "F",
-          "salary2026": 18.1,
-          "salary2027": 19.5,
-          "salary2028": 21,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-POR-006",
-          "playerName": "Robert Williams",
-          "position": "F",
-          "salary2026": 14,
-          "salary2027": 14.7,
-          "salary2028": 15.4,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-POR-007",
-          "playerName": "Scoot Henderson",
-          "position": "G",
-          "salary2026": 13.6,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-POR-008",
-          "playerName": "Deni Avdija",
-          "position": "F",
-          "salary2026": 13.1,
-          "salary2027": 11.9,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-POR-009",
-          "playerName": "Donovan Clingan",
-          "position": "C",
-          "salary2026": 7.5,
-          "salary2027": 9.6,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-POR-010",
-          "playerName": "Yang Hansen",
-          "position": "F",
-          "salary2026": 4.6,
-          "salary2027": 4.9,
-          "salary2028": 7.5,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-POR-011",
-          "playerName": "Micah Potter",
-          "position": "C",
-          "salary2026": 2.8,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-POR-012",
-          "playerName": "Vít Krejčí",
-          "position": "F",
-          "salary2026": 2.7,
-          "salary2027": 3,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-POR-013",
-          "playerName": "Sidy Cissoko",
-          "position": "F",
-          "salary2026": 2.5,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-POR-014",
-          "playerName": "Branden Carlson",
-          "position": "F",
-          "salary2026": 2.4,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-POR-015",
-          "playerName": "Didi Louzada",
-          "position": "F",
-          "salary2026": 0.3,
-          "salary2027": 0.3,
-          "salary2028": 0.3,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        }
-      ]
+      ],
+      "deadCap": []
     },
     {
       "teamAbbr": "CLE",
@@ -1995,7 +1253,7 @@
         },
         {
           "playerId": "bbref-CLE-014",
-          "playerName": "Meleek Thomas",
+          "playerName": "Khalifa Diop",
           "position": "F",
           "salary2026": 1.4,
           "salary2027": 2.3,
@@ -2005,7 +1263,7 @@
         },
         {
           "playerId": "bbref-CLE-015",
-          "playerName": "Khalifa Diop",
+          "playerName": "Meleek Thomas",
           "position": "F",
           "salary2026": 1.4,
           "salary2027": 2.3,
@@ -2023,27 +1281,28 @@
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         }
-      ]
+      ],
+      "deadCap": []
     },
     {
-      "teamAbbr": "LAC",
-      "teamName": "Clippers",
-      "conference": "West",
-      "totalPayroll2026": 208.3,
-      "totalPayroll2027": 229.1,
-      "totalPayroll2028": 252,
+      "teamAbbr": "MIA",
+      "teamName": "Heat",
+      "conference": "East",
+      "totalPayroll2026": 206.9,
+      "totalPayroll2027": 227.6,
+      "totalPayroll2028": 250.3,
       "salaryCap": 165,
       "luxuryTaxThreshold": 200.4,
       "firstApron": 209,
       "secondApron": 221.7,
       "capSpace2026": 0,
-      "taxSpace2026": -7.9,
-      "firstApronSpace2026": 0.7,
-      "secondApronSpace2026": 13.4,
+      "taxSpace2026": -6.5,
+      "firstApronSpace2026": 2.1,
+      "secondApronSpace2026": 14.8,
       "cbaTier": "Taxpayer (Below Apron 1)",
-      "isRepeaterTax": true,
-      "luxuryTaxBill": 24.4,
-      "totalFinancialCommitment": 232.7,
+      "isRepeaterTax": false,
+      "luxuryTaxBill": 6.9,
+      "totalFinancialCommitment": 213.8,
       "projectedCapSpace2027": 0,
       "projectedCapSpace2028": 0,
       "handcuffs": {
@@ -2056,398 +1315,320 @@
       },
       "contracts": [
         {
-          "playerId": "bbref-LAC-001",
-          "playerName": "Darius Garland",
-          "position": "G",
-          "salary2026": 42.2,
-          "salary2027": 44.9,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-LAC-002",
-          "playerName": "Brandon Ingram",
+          "playerId": "bbref-MIA-001",
+          "playerName": "Giannis Antetokounmpo",
           "position": "F",
-          "salary2026": 40,
-          "salary2027": 41.9,
+          "salary2026": 58.5,
+          "salary2027": 62.8,
           "salary2028": 0,
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         },
         {
-          "playerId": "bbref-LAC-003",
-          "playerName": "Bradley Beal",
-          "position": "G",
-          "salary2026": 25.8,
-          "salary2027": 26.1,
-          "salary2028": 19.4,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-LAC-004",
-          "playerName": "Max Strus",
-          "position": "G",
-          "salary2026": 16.7,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-LAC-005",
-          "playerName": "Rui Hachimura",
-          "position": "F",
-          "salary2026": 14,
-          "salary2027": 14,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-LAC-006",
-          "playerName": "Derrick Jones Jr.",
-          "position": "F",
-          "salary2026": 10.5,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-LAC-007",
-          "playerName": "Keaton Wagler",
-          "position": "F",
-          "salary2026": 9.7,
-          "salary2027": 10.2,
-          "salary2028": 10.6,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-LAC-008",
-          "playerName": "Brook Lopez",
+          "playerId": "bbref-MIA-002",
+          "playerName": "Bam Adebayo",
           "position": "C",
-          "salary2026": 9.2,
-          "salary2027": 0,
-          "salary2028": 0,
+          "salary2026": 49.8,
+          "salary2027": 53.8,
+          "salary2028": 57.8,
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         },
         {
-          "playerId": "bbref-LAC-009",
-          "playerName": "Gradey Dick",
-          "position": "G",
-          "salary2026": 7.1,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-LAC-010",
-          "playerName": "Isaiah Jackson",
+          "playerId": "bbref-MIA-003",
+          "playerName": "Andrew Wiggins",
           "position": "F",
-          "salary2026": 7,
-          "salary2027": 6.4,
-          "salary2028": 0,
+          "salary2026": 30.2,
+          "salary2027": 16.3,
+          "salary2028": 17.7,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MIA-004",
+          "playerName": "Nikola Jović",
+          "position": "F",
+          "salary2026": 16.2,
+          "salary2027": 14.9,
+          "salary2028": 15.1,
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         },
         {
-          "playerId": "bbref-LAC-011",
-          "playerName": "Nicolas Batum",
+          "playerId": "bbref-MIA-005",
+          "playerName": "Bobby Portis",
           "position": "F",
-          "salary2026": 5.9,
-          "salary2027": 0,
+          "salary2026": 14.5,
+          "salary2027": 15.6,
           "salary2028": 0,
           "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         },
         {
-          "playerId": "bbref-LAC-012",
-          "playerName": "Kris Dunn",
+          "playerId": "bbref-MIA-006",
+          "playerName": "Davion Mitchell",
           "position": "G",
-          "salary2026": 5.7,
+          "salary2026": 12.4,
           "salary2027": 0,
           "salary2028": 0,
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         },
         {
-          "playerId": "bbref-LAC-013",
-          "playerName": "Jordan Miller",
+          "playerId": "bbref-MIA-007",
+          "playerName": "Tim Hardaway Jr.",
           "position": "G",
-          "salary2026": 5.3,
-          "salary2027": 5,
-          "salary2028": 5,
+          "salary2026": 6.5,
+          "salary2027": 0,
+          "salary2028": 0,
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         },
         {
-          "playerId": "bbref-LAC-014",
-          "playerName": "Yanic Konan Niederhäuser",
-          "position": "F",
-          "salary2026": 2.9,
-          "salary2027": 3,
-          "salary2028": 5.4,
+          "playerId": "bbref-MIA-008",
+          "playerName": "Klay Thompson",
+          "position": "G",
+          "salary2026": 5.6,
+          "salary2027": 5.9,
+          "salary2028": 0,
           "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         },
         {
-          "playerId": "bbref-LAC-015",
-          "playerName": "Kobe Sanders",
-          "position": "G",
+          "playerId": "bbref-MIA-009",
+          "playerName": "Dru Smith",
+          "position": "F",
           "salary2026": 2.6,
-          "salary2027": 2.8,
-          "salary2028": 2.9,
+          "salary2027": 2.9,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MIA-010",
+          "playerName": "Nick Richards",
+          "position": "C",
+          "salary2026": 2.4,
+          "salary2027": 0,
+          "salary2028": 0,
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         },
         {
-          "playerId": "bbref-LAC-016",
-          "playerName": "Johni Broome",
+          "playerId": "bbref-MIA-011",
+          "playerName": "Simone Fontecchio",
+          "position": "F",
+          "salary2026": 2.4,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MIA-012",
+          "playerName": "Pelle Larsson",
+          "position": "G",
+          "salary2026": 2.3,
+          "salary2027": 13.4,
+          "salary2028": 14.5,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MIA-013",
+          "playerName": "Myron Gardner",
           "position": "F",
           "salary2026": 2.2,
-          "salary2027": 0,
+          "salary2027": 2.5,
           "salary2028": 0,
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         },
         {
-          "playerId": "bbref-LAC-017",
-          "playerName": "Baba Miller",
-          "position": "F",
-          "salary2026": 1.7,
-          "salary2027": 2.3,
-          "salary2028": 2.7,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        }
-      ]
-    },
-    {
-      "teamAbbr": "MIL",
-      "teamName": "Bucks",
-      "conference": "East",
-      "totalPayroll2026": 207.2,
-      "totalPayroll2027": 227.9,
-      "totalPayroll2028": 250.6,
-      "salaryCap": 165,
-      "luxuryTaxThreshold": 200.4,
-      "firstApron": 209,
-      "secondApron": 221.7,
-      "capSpace2026": 0,
-      "taxSpace2026": -6.8,
-      "firstApronSpace2026": 1.8,
-      "secondApronSpace2026": 14.5,
-      "cbaTier": "Taxpayer (Below Apron 1)",
-      "isRepeaterTax": true,
-      "luxuryTaxBill": 20.8,
-      "totalFinancialCommitment": 228,
-      "projectedCapSpace2027": 0,
-      "projectedCapSpace2028": 0,
-      "handcuffs": {
-        "frozenPick7Years": false,
-        "noSalaryAggregation": false,
-        "noCashInTrades": false,
-        "noTpmle": false,
-        "tradeSalaryMatchingPct": 125,
-        "signAndTradeHardCapped": false
-      },
-      "contracts": [
-        {
-          "playerId": "bbref-MIL-001",
-          "playerName": "Damian Lillard",
-          "position": "F",
-          "salary2026": 35.9,
-          "salary2027": 36.6,
-          "salary2028": 22.5,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MIL-002",
-          "playerName": "Tyler Herro",
-          "position": "G",
-          "salary2026": 33,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MIL-003",
-          "playerName": "Myles Turner",
-          "position": "C",
-          "salary2026": 26.6,
-          "salary2027": 27.9,
-          "salary2028": 29.1,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MIL-004",
-          "playerName": "Kyle Kuzma",
-          "position": "F",
-          "salary2026": 20.3,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MIL-005",
-          "playerName": "Gary Trent Jr.",
-          "position": "G",
-          "salary2026": 15.2,
-          "salary2027": 16.4,
-          "salary2028": 16.4,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MIL-006",
-          "playerName": "Caris LeVert",
-          "position": "G",
-          "salary2026": 14.8,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MIL-007",
-          "playerName": "A.J. Green",
-          "position": "F",
-          "salary2026": 10,
-          "salary2027": 10.8,
-          "salary2028": 11.7,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MIL-008",
-          "playerName": "Kevin Porter Jr.",
-          "position": "F",
-          "salary2026": 7.8,
-          "salary2027": 3.5,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MIL-009",
-          "playerName": "Brayden Burries",
-          "position": "F",
-          "salary2026": 6.4,
-          "salary2027": 6.7,
-          "salary2028": 7.1,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MIL-010",
-          "playerName": "Jaime Jaquez Jr.",
-          "position": "F",
-          "salary2026": 5.9,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MIL-011",
-          "playerName": "Ousmane Dieng",
-          "position": "F",
-          "salary2026": 5.8,
-          "salary2027": 5.8,
-          "salary2028": 5.8,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MIL-012",
-          "playerName": "Nate Ament",
-          "position": "F",
-          "salary2026": 5.5,
-          "salary2027": 5.8,
-          "salary2028": 6.1,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MIL-013",
-          "playerName": "Kel'el Ware",
-          "position": "C",
-          "salary2026": 4.7,
-          "salary2027": 7.1,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MIL-014",
-          "playerName": "Ryan Rollins",
-          "position": "G",
-          "salary2026": 4,
-          "salary2027": 4,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MIL-015",
-          "playerName": "Kasparas Jakučionis",
-          "position": "F",
-          "salary2026": 3.8,
-          "salary2027": 4,
-          "salary2028": 6.2,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MIL-016",
-          "playerName": "Jericho Sims",
-          "position": "F",
-          "salary2026": 2.8,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MIL-017",
-          "playerName": "Pete Nance",
-          "position": "F",
-          "salary2026": 2.5,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MIL-018",
-          "playerName": "Bogoljub Markovic",
+          "playerId": "bbref-MIA-014",
+          "playerName": "Ryan Conwell",
           "position": "F",
           "salary2026": 1.4,
           "salary2027": 2.3,
           "salary2028": 2.7,
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        }
+      ],
+      "deadCap": []
+    },
+    {
+      "teamAbbr": "PHI",
+      "teamName": "76ers",
+      "conference": "East",
+      "totalPayroll2026": 206.6,
+      "totalPayroll2027": 227.3,
+      "totalPayroll2028": 249.9,
+      "salaryCap": 165,
+      "luxuryTaxThreshold": 200.4,
+      "firstApron": 209,
+      "secondApron": 221.7,
+      "capSpace2026": 0,
+      "taxSpace2026": -6.2,
+      "firstApronSpace2026": 2.4,
+      "secondApronSpace2026": 15.1,
+      "cbaTier": "Taxpayer (Below Apron 1)",
+      "isRepeaterTax": false,
+      "luxuryTaxBill": 6.5,
+      "totalFinancialCommitment": 213.1,
+      "projectedCapSpace2027": 0,
+      "projectedCapSpace2028": 0,
+      "handcuffs": {
+        "frozenPick7Years": false,
+        "noSalaryAggregation": false,
+        "noCashInTrades": false,
+        "noTpmle": false,
+        "tradeSalaryMatchingPct": 125,
+        "signAndTradeHardCapped": false
+      },
+      "contracts": [
+        {
+          "playerId": "bbref-PHI-001",
+          "playerName": "Joel Embiid",
+          "position": "C",
+          "salary2026": 58.1,
+          "salary2027": 62.7,
+          "salary2028": 67.4,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         },
         {
-          "playerId": "bbref-MIL-019",
-          "playerName": "Vasilije Micić",
+          "playerId": "bbref-PHI-002",
+          "playerName": "Jaylen Brown",
+          "position": "G",
+          "salary2026": 57.1,
+          "salary2027": 61,
+          "salary2028": 65,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-PHI-003",
+          "playerName": "Tyrese Maxey",
+          "position": "G",
+          "salary2026": 40.8,
+          "salary2027": 43.6,
+          "salary2028": 46.4,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-PHI-004",
+          "playerName": "VJ Edgecombe",
+          "position": "G",
+          "salary2026": 11.7,
+          "salary2027": 12.2,
+          "salary2028": 15.4,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-PHI-005",
+          "playerName": "Dean Wade",
           "position": "F",
-          "salary2026": 0.7,
-          "salary2027": 0.7,
+          "salary2026": 9,
+          "salary2027": 9.4,
+          "salary2028": 9.9,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-PHI-006",
+          "playerName": "Anfernee Simons",
+          "position": "G",
+          "salary2026": 6,
+          "salary2027": 6.3,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-PHI-007",
+          "playerName": "LeBron James",
+          "position": "F",
+          "salary2026": 3.9,
+          "salary2027": 4.1,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-PHI-008",
+          "playerName": "Labaron Philon Jr.",
+          "position": "F",
+          "salary2026": 3.6,
+          "salary2027": 3.8,
+          "salary2028": 4,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-PHI-009",
+          "playerName": "Dominick Barlow",
+          "position": "F",
+          "salary2026": 3.4,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-PHI-010",
+          "playerName": "Ariel Hukporti",
+          "position": "F",
+          "salary2026": 3.4,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-PHI-011",
+          "playerName": "Jabari Walker",
+          "position": "F",
+          "salary2026": 2.6,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-PHI-012",
+          "playerName": "Kentavious Caldwell-Pope",
+          "position": "G",
+          "salary2026": 2.4,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-PHI-013",
+          "playerName": "Justin Edwards",
+          "position": "F",
+          "salary2026": 2.4,
+          "salary2027": 2.6,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-PHI-014",
+          "playerName": "Adem Bona",
+          "position": "F",
+          "salary2026": 2.3,
+          "salary2027": 2.5,
           "salary2028": 0,
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         }
-      ]
+      ],
+      "deadCap": []
     },
     {
       "teamAbbr": "IND",
@@ -2481,21 +1662,21 @@
       "contracts": [
         {
           "playerId": "bbref-IND-001",
-          "playerName": "Tyrese Haliburton",
-          "position": "G",
-          "salary2026": 48.9,
-          "salary2027": 52.3,
-          "salary2028": 55.7,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-IND-002",
           "playerName": "Pascal Siakam",
           "position": "F",
           "salary2026": 48.9,
           "salary2027": 52.3,
           "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-IND-002",
+          "playerName": "Tyrese Haliburton",
+          "position": "G",
+          "salary2026": 48.9,
+          "salary2027": 52.3,
+          "salary2028": 55.7,
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         },
@@ -2609,7 +1790,8 @@
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         }
-      ]
+      ],
+      "deadCap": []
     },
     {
       "teamAbbr": "LAL",
@@ -2713,16 +1895,6 @@
         },
         {
           "playerId": "bbref-LAL-008",
-          "playerName": "Jake LaRavia",
-          "position": "F",
-          "salary2026": 6,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-LAL-009",
           "playerName": "Jaden Hardy",
           "position": "F",
           "salary2026": 6,
@@ -2730,6 +1902,16 @@
           "salary2028": 0,
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-LAL-009",
+          "playerName": "Jake LaRavia",
+          "position": "F",
+          "salary2026": 6,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         },
         {
           "playerId": "bbref-LAL-010",
@@ -2753,6 +1935,16 @@
         },
         {
           "playerId": "bbref-LAL-012",
+          "playerName": "Kevon Looney",
+          "position": "F",
+          "salary2026": 2.4,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-LAL-013",
           "playerName": "Matisse Thybulle",
           "position": "G",
           "salary2026": 2.4,
@@ -2762,18 +1954,8 @@
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         },
         {
-          "playerId": "bbref-LAL-013",
-          "playerName": "Ziaire Williams",
-          "position": "F",
-          "salary2026": 2.4,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
           "playerId": "bbref-LAL-014",
-          "playerName": "Kevon Looney",
+          "playerName": "Ziaire Williams",
           "position": "F",
           "salary2026": 2.4,
           "salary2027": 0,
@@ -2801,7 +1983,8 @@
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         }
-      ]
+      ],
+      "deadCap": []
     },
     {
       "teamAbbr": "TOR",
@@ -2973,7 +2156,8 @@
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         }
-      ]
+      ],
+      "deadCap": []
     },
     {
       "teamAbbr": "HOU",
@@ -3107,6 +2291,16 @@
         },
         {
           "playerId": "bbref-HOU-011",
+          "playerName": "Bogdan Bogdanović",
+          "position": "F",
+          "salary2026": 2.4,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-HOU-012",
           "playerName": "Isaiah Crawford",
           "position": "F",
           "salary2026": 2.4,
@@ -3116,18 +2310,8 @@
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         },
         {
-          "playerId": "bbref-HOU-012",
-          "playerName": "Jae'Sean Tate",
-          "position": "F",
-          "salary2026": 2.4,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
           "playerId": "bbref-HOU-013",
-          "playerName": "Bogdan Bogdanović",
+          "playerName": "Jae'Sean Tate",
           "position": "F",
           "salary2026": 2.4,
           "salary2027": 0,
@@ -3145,7 +2329,8 @@
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         }
-      ]
+      ],
+      "deadCap": []
     },
     {
       "teamAbbr": "BOS",
@@ -3317,7 +2502,8 @@
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         }
-      ]
+      ],
+      "deadCap": []
     },
     {
       "teamAbbr": "ATL",
@@ -3509,7 +2695,8 @@
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         }
-      ]
+      ],
+      "deadCap": []
     },
     {
       "teamAbbr": "NOP",
@@ -3701,229 +2888,8 @@
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         }
-      ]
-    },
-    {
-      "teamAbbr": "DAL",
-      "teamName": "Mavericks",
-      "conference": "West",
-      "totalPayroll2026": 196.2,
-      "totalPayroll2027": 215.8,
-      "totalPayroll2028": 237.3,
-      "salaryCap": 165,
-      "luxuryTaxThreshold": 200.4,
-      "firstApron": 209,
-      "secondApron": 221.7,
-      "capSpace2026": 0,
-      "taxSpace2026": 4.2,
-      "firstApronSpace2026": 12.8,
-      "secondApronSpace2026": 25.5,
-      "cbaTier": "Over Cap (Non-Taxpayer)",
-      "isRepeaterTax": false,
-      "luxuryTaxBill": 0,
-      "totalFinancialCommitment": 196.2,
-      "projectedCapSpace2027": 0,
-      "projectedCapSpace2028": 0,
-      "handcuffs": {
-        "frozenPick7Years": false,
-        "noSalaryAggregation": false,
-        "noCashInTrades": false,
-        "noTpmle": false,
-        "tradeSalaryMatchingPct": 125,
-        "signAndTradeHardCapped": false
-      },
-      "contracts": [
-        {
-          "playerId": "bbref-DAL-001",
-          "playerName": "Kyrie Irving",
-          "position": "G",
-          "salary2026": 39.5,
-          "salary2027": 42.4,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-DAL-002",
-          "playerName": "P.J. Washington",
-          "position": "F",
-          "salary2026": 19.8,
-          "salary2027": 21.4,
-          "salary2028": 23,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-DAL-003",
-          "playerName": "Daniel Gafford",
-          "position": "F",
-          "salary2026": 17.3,
-          "salary2027": 18.1,
-          "salary2028": 19,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-DAL-004",
-          "playerName": "Santi Aldama",
-          "position": "F",
-          "salary2026": 17,
-          "salary2027": 17,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-DAL-005",
-          "playerName": "Cooper Flagg",
-          "position": "F",
-          "salary2026": 14.5,
-          "salary2027": 15.2,
-          "salary2028": 19.2,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-DAL-006",
-          "playerName": "Zaccharie Risacher",
-          "position": "F",
-          "salary2026": 13.8,
-          "salary2027": 17.4,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-DAL-007",
-          "playerName": "Klay Thompson",
-          "position": "F",
-          "salary2026": 13.3,
-          "salary2027": 5.9,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-DAL-008",
-          "playerName": "Caleb Martin",
-          "position": "F",
-          "salary2026": 10,
-          "salary2027": 9.4,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-DAL-009",
-          "playerName": "Naji Marshall",
-          "position": "F",
-          "salary2026": 9.4,
-          "salary2027": 18.2,
-          "salary2028": 17.3,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-DAL-010",
-          "playerName": "Max Christie",
-          "position": "G",
-          "salary2026": 8.3,
-          "salary2027": 8.9,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-DAL-011",
-          "playerName": "Dereck Lively II",
-          "position": "C",
-          "salary2026": 7.2,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-DAL-012",
-          "playerName": "Morez Johnson Jr.",
-          "position": "F",
-          "salary2026": 6.8,
-          "salary2027": 7.1,
-          "salary2028": 7.4,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-DAL-013",
-          "playerName": "Marcus Sasser",
-          "position": "F",
-          "salary2026": 5.2,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-DAL-014",
-          "playerName": "Olivier-Maxence Prosper",
-          "position": "F",
-          "salary2026": 3.5,
-          "salary2027": 1,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-DAL-015",
-          "playerName": "Sergio de Larrea",
-          "position": "F",
-          "salary2026": 3.2,
-          "salary2027": 3.3,
-          "salary2028": 3.5,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-DAL-016",
-          "playerName": "Tarik Biberovic",
-          "position": "F",
-          "salary2026": 3,
-          "salary2027": 3,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-DAL-017",
-          "playerName": "JaVale McGee",
-          "position": "F",
-          "salary2026": 2.2,
-          "salary2027": 2.2,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-DAL-018",
-          "playerName": "Moussa Cissé",
-          "position": "F",
-          "salary2026": 2.2,
-          "salary2027": 2.6,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-DAL-019",
-          "playerName": "Dwight Powell",
-          "position": "F",
-          "salary2026": 0,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        }
-      ]
+      ],
+      "deadCap": []
     },
     {
       "teamAbbr": "SAS",
@@ -4094,6 +3060,218 @@
           "salary2028": 0,
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        }
+      ],
+      "deadCap": []
+    },
+    {
+      "teamAbbr": "PHX",
+      "teamName": "Suns",
+      "conference": "West",
+      "totalPayroll2026": 213.8,
+      "totalPayroll2027": 233.2,
+      "totalPayroll2028": 254.6,
+      "salaryCap": 165,
+      "luxuryTaxThreshold": 200.4,
+      "firstApron": 209,
+      "secondApron": 221.7,
+      "capSpace2026": 0,
+      "taxSpace2026": -13.4,
+      "firstApronSpace2026": -4.8,
+      "secondApronSpace2026": 7.9,
+      "cbaTier": "First Apron Team",
+      "isRepeaterTax": true,
+      "luxuryTaxBill": 50,
+      "totalFinancialCommitment": 263.8,
+      "projectedCapSpace2027": 0,
+      "projectedCapSpace2028": 0,
+      "handcuffs": {
+        "frozenPick7Years": false,
+        "noSalaryAggregation": false,
+        "noCashInTrades": false,
+        "noTpmle": false,
+        "tradeSalaryMatchingPct": 100,
+        "signAndTradeHardCapped": true
+      },
+      "contracts": [
+        {
+          "playerId": "bbref-PHX-001",
+          "playerName": "Devin Booker",
+          "position": "G",
+          "salary2026": 57.1,
+          "salary2027": 61,
+          "salary2028": 64.1,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-PHX-002",
+          "playerName": "Jalen Green",
+          "position": "F",
+          "salary2026": 36.3,
+          "salary2027": 36,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-PHX-003",
+          "playerName": "Miles Bridges",
+          "position": "F",
+          "salary2026": 22.8,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-PHX-004",
+          "playerName": "Dillon Brooks",
+          "position": "F",
+          "salary2026": 20,
+          "salary2027": 22.5,
+          "salary2028": 24.3,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-PHX-005",
+          "playerName": "Mark Williams",
+          "position": "C",
+          "salary2026": 11.7,
+          "salary2027": 12.7,
+          "salary2028": 13.6,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-PHX-006",
+          "playerName": "Collin Gillespie",
+          "position": "G",
+          "salary2026": 10.7,
+          "salary2027": 11.6,
+          "salary2028": 12.4,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-PHX-007",
+          "playerName": "Khaman Maluach",
+          "position": "F",
+          "salary2026": 6.3,
+          "salary2027": 6.6,
+          "salary2028": 8.4,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-PHX-008",
+          "playerName": "Luke Kennard",
+          "position": "G",
+          "salary2026": 6.1,
+          "salary2027": 6.4,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-PHX-009",
+          "playerName": "Jordan Goodwin",
+          "position": "G",
+          "salary2026": 5.9,
+          "salary2027": 6.3,
+          "salary2028": 6.8,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-PHX-010",
+          "playerName": "Nassir Little",
+          "position": "F",
+          "salary2026": 3.1,
+          "salary2027": 3.1,
+          "salary2028": 3.1,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-PHX-011",
+          "playerName": "Koa Peat",
+          "position": "F",
+          "salary2026": 2.9,
+          "salary2027": 3.1,
+          "salary2028": 3.2,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-PHX-012",
+          "playerName": "Ryan Dunn",
+          "position": "F",
+          "salary2026": 2.8,
+          "salary2027": 5,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-PHX-013",
+          "playerName": "Jamaree Bouyea",
+          "position": "F",
+          "salary2026": 2.6,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-PHX-014",
+          "playerName": "Oso Ighodaro",
+          "position": "F",
+          "salary2026": 2.3,
+          "salary2027": 2.5,
+          "salary2028": 9,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-PHX-015",
+          "playerName": "Rasheer Fleming",
+          "position": "F",
+          "salary2026": 2.2,
+          "salary2027": 2.5,
+          "salary2028": 2.7,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-PHX-016",
+          "playerName": "Haywood Highsmith",
+          "position": "F",
+          "salary2026": 1,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-PHX-017",
+          "playerName": "E.J. Liddell",
+          "position": "F",
+          "salary2026": 0.7,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        }
+      ],
+      "deadCap": [
+        {
+          "playerName": "Bradley Beal",
+          "label": "Dead cap: Bradley Beal",
+          "salary2026": 19.4,
+          "salary2027": 19.4,
+          "salary2028": 19.4
         }
       ]
     },
@@ -4287,7 +3465,8 @@
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         }
-      ]
+      ],
+      "deadCap": []
     },
     {
       "teamAbbr": "SAC",
@@ -4401,20 +3580,20 @@
         },
         {
           "playerId": "bbref-SAC-009",
-          "playerName": "Daeqwon Plowden",
+          "playerName": "Ben Simmons",
           "position": "G",
           "salary2026": 2.4,
-          "salary2027": 2.7,
+          "salary2027": 0,
           "salary2028": 0,
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         },
         {
           "playerId": "bbref-SAC-010",
-          "playerName": "Ben Simmons",
+          "playerName": "Daeqwon Plowden",
           "position": "G",
           "salary2026": 2.4,
-          "salary2027": 0,
+          "salary2027": 2.7,
           "salary2028": 0,
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
@@ -4459,7 +3638,191 @@
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         }
-      ]
+      ],
+      "deadCap": []
+    },
+    {
+      "teamAbbr": "POR",
+      "teamName": "Trail Blazers",
+      "conference": "West",
+      "totalPayroll2026": 192.1,
+      "totalPayroll2027": 211.3,
+      "totalPayroll2028": 232.4,
+      "salaryCap": 165,
+      "luxuryTaxThreshold": 200.4,
+      "firstApron": 209,
+      "secondApron": 221.7,
+      "capSpace2026": 0,
+      "taxSpace2026": 8.3,
+      "firstApronSpace2026": 16.9,
+      "secondApronSpace2026": 29.6,
+      "cbaTier": "Over Cap (Non-Taxpayer)",
+      "isRepeaterTax": false,
+      "luxuryTaxBill": 0,
+      "totalFinancialCommitment": 192.1,
+      "projectedCapSpace2027": 0,
+      "projectedCapSpace2028": 0,
+      "handcuffs": {
+        "frozenPick7Years": false,
+        "noSalaryAggregation": false,
+        "noCashInTrades": false,
+        "noTpmle": false,
+        "tradeSalaryMatchingPct": 125,
+        "signAndTradeHardCapped": false
+      },
+      "contracts": [
+        {
+          "playerId": "bbref-POR-001",
+          "playerName": "Ja Morant",
+          "position": "G",
+          "salary2026": 42.2,
+          "salary2027": 44.9,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-POR-002",
+          "playerName": "Jrue Holiday",
+          "position": "G",
+          "salary2026": 34.8,
+          "salary2027": 37.2,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-POR-003",
+          "playerName": "Shaedon Sharpe",
+          "position": "G",
+          "salary2026": 20.1,
+          "salary2027": 21.7,
+          "salary2028": 23.3,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-POR-004",
+          "playerName": "Toumani Camara",
+          "position": "F",
+          "salary2026": 18.1,
+          "salary2027": 19.5,
+          "salary2028": 21,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-POR-005",
+          "playerName": "Robert Williams",
+          "position": "F",
+          "salary2026": 14,
+          "salary2027": 14.7,
+          "salary2028": 15.4,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-POR-006",
+          "playerName": "Scoot Henderson",
+          "position": "G",
+          "salary2026": 13.6,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-POR-007",
+          "playerName": "Damian Lillard",
+          "position": "G",
+          "salary2026": 13.4,
+          "salary2027": 14.1,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-POR-008",
+          "playerName": "Deni Avdija",
+          "position": "F",
+          "salary2026": 13.1,
+          "salary2027": 11.9,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-POR-009",
+          "playerName": "Donovan Clingan",
+          "position": "C",
+          "salary2026": 7.5,
+          "salary2027": 9.6,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-POR-010",
+          "playerName": "Yang Hansen",
+          "position": "F",
+          "salary2026": 4.6,
+          "salary2027": 4.9,
+          "salary2028": 7.5,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-POR-011",
+          "playerName": "Micah Potter",
+          "position": "C",
+          "salary2026": 2.8,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-POR-012",
+          "playerName": "Vít Krejčí",
+          "position": "F",
+          "salary2026": 2.7,
+          "salary2027": 3,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-POR-013",
+          "playerName": "Sidy Cissoko",
+          "position": "F",
+          "salary2026": 2.5,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-POR-014",
+          "playerName": "Branden Carlson",
+          "position": "F",
+          "salary2026": 2.4,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-POR-015",
+          "playerName": "Didi Louzada",
+          "position": "F",
+          "salary2026": 0.3,
+          "salary2027": 0.3,
+          "salary2028": 0.3,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        }
+      ],
+      "deadCap": []
     },
     {
       "teamAbbr": "WAS",
@@ -4631,7 +3994,211 @@
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         }
-      ]
+      ],
+      "deadCap": []
+    },
+    {
+      "teamAbbr": "LAC",
+      "teamName": "Clippers",
+      "conference": "West",
+      "totalPayroll2026": 188.9,
+      "totalPayroll2027": 207.8,
+      "totalPayroll2028": 228.5,
+      "salaryCap": 165,
+      "luxuryTaxThreshold": 200.4,
+      "firstApron": 209,
+      "secondApron": 221.7,
+      "capSpace2026": 0,
+      "taxSpace2026": 11.5,
+      "firstApronSpace2026": 20.1,
+      "secondApronSpace2026": 32.8,
+      "cbaTier": "Over Cap (Non-Taxpayer)",
+      "isRepeaterTax": true,
+      "luxuryTaxBill": 0,
+      "totalFinancialCommitment": 188.9,
+      "projectedCapSpace2027": 0,
+      "projectedCapSpace2028": 0,
+      "handcuffs": {
+        "frozenPick7Years": false,
+        "noSalaryAggregation": false,
+        "noCashInTrades": false,
+        "noTpmle": false,
+        "tradeSalaryMatchingPct": 125,
+        "signAndTradeHardCapped": false
+      },
+      "contracts": [
+        {
+          "playerId": "bbref-LAC-001",
+          "playerName": "Darius Garland",
+          "position": "G",
+          "salary2026": 42.2,
+          "salary2027": 44.9,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-LAC-002",
+          "playerName": "Brandon Ingram",
+          "position": "F",
+          "salary2026": 40,
+          "salary2027": 41.9,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-LAC-003",
+          "playerName": "Max Strus",
+          "position": "G",
+          "salary2026": 16.7,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-LAC-004",
+          "playerName": "Rui Hachimura",
+          "position": "F",
+          "salary2026": 14,
+          "salary2027": 14,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-LAC-005",
+          "playerName": "Derrick Jones Jr.",
+          "position": "F",
+          "salary2026": 10.5,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-LAC-006",
+          "playerName": "Keaton Wagler",
+          "position": "F",
+          "salary2026": 9.7,
+          "salary2027": 10.2,
+          "salary2028": 10.6,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-LAC-007",
+          "playerName": "Brook Lopez",
+          "position": "C",
+          "salary2026": 9.2,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-LAC-008",
+          "playerName": "Gradey Dick",
+          "position": "G",
+          "salary2026": 7.1,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-LAC-009",
+          "playerName": "Isaiah Jackson",
+          "position": "F",
+          "salary2026": 7,
+          "salary2027": 6.4,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-LAC-010",
+          "playerName": "Bradley Beal",
+          "position": "G",
+          "salary2026": 6.4,
+          "salary2027": 6.7,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-LAC-011",
+          "playerName": "Nicolas Batum",
+          "position": "F",
+          "salary2026": 5.9,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-LAC-012",
+          "playerName": "Kris Dunn",
+          "position": "G",
+          "salary2026": 5.7,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-LAC-013",
+          "playerName": "Jordan Miller",
+          "position": "G",
+          "salary2026": 5.3,
+          "salary2027": 5,
+          "salary2028": 5,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-LAC-014",
+          "playerName": "Yanic Konan Niederhäuser",
+          "position": "F",
+          "salary2026": 2.9,
+          "salary2027": 3,
+          "salary2028": 5.4,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-LAC-015",
+          "playerName": "Kobe Sanders",
+          "position": "G",
+          "salary2026": 2.6,
+          "salary2027": 2.8,
+          "salary2028": 2.9,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-LAC-016",
+          "playerName": "Johni Broome",
+          "position": "F",
+          "salary2026": 2.2,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-LAC-017",
+          "playerName": "Baba Miller",
+          "position": "F",
+          "salary2026": 1.7,
+          "salary2027": 2.3,
+          "salary2028": 2.7,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        }
+      ],
+      "deadCap": []
     },
     {
       "teamAbbr": "UTA",
@@ -4823,6 +4390,225 @@
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         }
+      ],
+      "deadCap": []
+    },
+    {
+      "teamAbbr": "DAL",
+      "teamName": "Mavericks",
+      "conference": "West",
+      "totalPayroll2026": 188.1,
+      "totalPayroll2027": 198.3,
+      "totalPayroll2028": 217,
+      "salaryCap": 165,
+      "luxuryTaxThreshold": 200.4,
+      "firstApron": 209,
+      "secondApron": 221.7,
+      "capSpace2026": 0,
+      "taxSpace2026": 12.3,
+      "firstApronSpace2026": 20.9,
+      "secondApronSpace2026": 33.6,
+      "cbaTier": "Over Cap (Non-Taxpayer)",
+      "isRepeaterTax": false,
+      "luxuryTaxBill": 0,
+      "totalFinancialCommitment": 188.1,
+      "projectedCapSpace2027": 0,
+      "projectedCapSpace2028": 0,
+      "handcuffs": {
+        "frozenPick7Years": false,
+        "noSalaryAggregation": false,
+        "noCashInTrades": false,
+        "noTpmle": false,
+        "tradeSalaryMatchingPct": 125,
+        "signAndTradeHardCapped": false
+      },
+      "contracts": [
+        {
+          "playerId": "bbref-DAL-001",
+          "playerName": "Kyrie Irving",
+          "position": "G",
+          "salary2026": 39.5,
+          "salary2027": 42.4,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-DAL-002",
+          "playerName": "P.J. Washington",
+          "position": "F",
+          "salary2026": 19.8,
+          "salary2027": 21.4,
+          "salary2028": 23,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-DAL-003",
+          "playerName": "Daniel Gafford",
+          "position": "F",
+          "salary2026": 17.3,
+          "salary2027": 18.1,
+          "salary2028": 19,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-DAL-004",
+          "playerName": "Santi Aldama",
+          "position": "F",
+          "salary2026": 17,
+          "salary2027": 17,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-DAL-005",
+          "playerName": "Cooper Flagg",
+          "position": "F",
+          "salary2026": 14.5,
+          "salary2027": 15.2,
+          "salary2028": 19.2,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-DAL-006",
+          "playerName": "Zaccharie Risacher",
+          "position": "F",
+          "salary2026": 13.8,
+          "salary2027": 17.4,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-DAL-007",
+          "playerName": "Caleb Martin",
+          "position": "F",
+          "salary2026": 10,
+          "salary2027": 9.4,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-DAL-008",
+          "playerName": "Naji Marshall",
+          "position": "F",
+          "salary2026": 9.4,
+          "salary2027": 18.2,
+          "salary2028": 17.3,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-DAL-009",
+          "playerName": "Max Christie",
+          "position": "G",
+          "salary2026": 8.3,
+          "salary2027": 8.9,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-DAL-010",
+          "playerName": "Dereck Lively II",
+          "position": "C",
+          "salary2026": 7.2,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-DAL-011",
+          "playerName": "Morez Johnson Jr.",
+          "position": "F",
+          "salary2026": 6.8,
+          "salary2027": 7.1,
+          "salary2028": 7.4,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-DAL-012",
+          "playerName": "Marcus Sasser",
+          "position": "F",
+          "salary2026": 5.2,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-DAL-013",
+          "playerName": "Sergio de Larrea",
+          "position": "F",
+          "salary2026": 3.2,
+          "salary2027": 3.3,
+          "salary2028": 3.5,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-DAL-014",
+          "playerName": "Tarik Biberovic",
+          "position": "F",
+          "salary2026": 3,
+          "salary2027": 3,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-DAL-015",
+          "playerName": "JaVale McGee",
+          "position": "F",
+          "salary2026": 2.2,
+          "salary2027": 2.2,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-DAL-016",
+          "playerName": "Moussa Cissé",
+          "position": "F",
+          "salary2026": 2.2,
+          "salary2027": 2.6,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-DAL-017",
+          "playerName": "Dwight Powell",
+          "position": "F",
+          "salary2026": 0,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        }
+      ],
+      "deadCap": [
+        {
+          "playerName": "Klay Thompson",
+          "label": "Dead cap: Klay Thompson",
+          "salary2026": 7.7,
+          "salary2027": 0,
+          "salary2028": 0
+        },
+        {
+          "playerName": "Olivier-Maxence Prosper",
+          "label": "Dead cap: Olivier-Maxence Prosper",
+          "salary2026": 1,
+          "salary2027": 1,
+          "salary2028": 0
+        }
       ]
     },
     {
@@ -5007,8 +4793,8 @@
         },
         {
           "playerId": "bbref-CHA-016",
-          "playerName": "Sion James",
-          "position": "G",
+          "playerName": "Ryan Kalkbrenner",
+          "position": "C",
           "salary2026": 2.4,
           "salary2027": 2.5,
           "salary2028": 2.7,
@@ -5017,8 +4803,8 @@
         },
         {
           "playerId": "bbref-CHA-017",
-          "playerName": "Ryan Kalkbrenner",
-          "position": "C",
+          "playerName": "Sion James",
+          "position": "G",
           "salary2026": 2.4,
           "salary2027": 2.5,
           "salary2028": 2.7,
@@ -5035,269 +4821,8 @@
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
         }
-      ]
-    },
-    {
-      "teamAbbr": "MEM",
-      "teamName": "Grizzlies",
-      "conference": "West",
-      "totalPayroll2026": 164.7,
-      "totalPayroll2027": 181.2,
-      "totalPayroll2028": 199.2,
-      "salaryCap": 165,
-      "luxuryTaxThreshold": 200.4,
-      "firstApron": 209,
-      "secondApron": 221.7,
-      "capSpace2026": 0.3,
-      "taxSpace2026": 35.7,
-      "firstApronSpace2026": 44.3,
-      "secondApronSpace2026": 57,
-      "cbaTier": "Under Cap Room",
-      "isRepeaterTax": false,
-      "luxuryTaxBill": 0,
-      "totalFinancialCommitment": 164.7,
-      "projectedCapSpace2027": 0.3,
-      "projectedCapSpace2028": 0.4,
-      "handcuffs": {
-        "frozenPick7Years": false,
-        "noSalaryAggregation": false,
-        "noCashInTrades": false,
-        "noTpmle": false,
-        "tradeSalaryMatchingPct": 200,
-        "signAndTradeHardCapped": false
-      },
-      "contracts": [
-        {
-          "playerId": "bbref-MEM-001",
-          "playerName": "Jerami Grant",
-          "position": "F",
-          "salary2026": 34.2,
-          "salary2027": 36.4,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MEM-002",
-          "playerName": "Kentavious Caldwell-Pope",
-          "position": "F",
-          "salary2026": 20.2,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MEM-003",
-          "playerName": "Isaiah Stewart",
-          "position": "C",
-          "salary2026": 15,
-          "salary2027": 15,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MEM-004",
-          "playerName": "Cameron Boozer",
-          "position": "F",
-          "salary2026": 11.8,
-          "salary2027": 12.4,
-          "salary2028": 13,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MEM-005",
-          "playerName": "Ty Jerome",
-          "position": "F",
-          "salary2026": 9.2,
-          "salary2027": 9.7,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MEM-006",
-          "playerName": "Quinten Post",
-          "position": "F",
-          "salary2026": 8.3,
-          "salary2027": 8.7,
-          "salary2028": 9.1,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MEM-007",
-          "playerName": "Taylor Hendricks",
-          "position": "F",
-          "salary2026": 7.8,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MEM-008",
-          "playerName": "Jordan Hawkins",
-          "position": "F",
-          "salary2026": 7,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MEM-009",
-          "playerName": "Zach Edey",
-          "position": "C",
-          "salary2026": 6.3,
-          "salary2027": 8.1,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MEM-010",
-          "playerName": "Cedric Coward",
-          "position": "F",
-          "salary2026": 6,
-          "salary2027": 6.3,
-          "salary2028": 8.3,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MEM-011",
-          "playerName": "D'Angelo Russell",
-          "position": "F",
-          "salary2026": 6,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MEM-012",
-          "playerName": "Kris Murray",
-          "position": "F",
-          "salary2026": 5.3,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MEM-013",
-          "playerName": "Walter Clayton",
-          "position": "F",
-          "salary2026": 4.2,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MEM-014",
-          "playerName": "Karim López",
-          "position": "F",
-          "salary2026": 3.7,
-          "salary2027": 3.9,
-          "salary2028": 4.1,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MEM-015",
-          "playerName": "Cole Anthony",
-          "position": "F",
-          "salary2026": 3.7,
-          "salary2027": 3.7,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MEM-016",
-          "playerName": "Olivier-Maxence Prosper",
-          "position": "F",
-          "salary2026": 3.5,
-          "salary2027": 1,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MEM-017",
-          "playerName": "Scotty Pippen Jr.",
-          "position": "G",
-          "salary2026": 2.5,
-          "salary2027": 2.8,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MEM-018",
-          "playerName": "Cam Spencer",
-          "position": "G",
-          "salary2026": 2.4,
-          "salary2027": 2.6,
-          "salary2028": 2.8,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MEM-019",
-          "playerName": "GG Jackson II",
-          "position": "F",
-          "salary2026": 2.4,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MEM-020",
-          "playerName": "Jaylen Wells",
-          "position": "F",
-          "salary2026": 2.3,
-          "salary2027": 2.5,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MEM-021",
-          "playerName": "Micah Peavy",
-          "position": "F",
-          "salary2026": 2.2,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MEM-022",
-          "playerName": "Mamadi Diakite",
-          "position": "F",
-          "salary2026": 0.5,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        },
-        {
-          "playerId": "bbref-MEM-023",
-          "playerName": "Lawson Lovering",
-          "position": "C",
-          "salary2026": 0.1,
-          "salary2027": 0,
-          "salary2028": 0,
-          "contractType": "Guaranteed",
-          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
-        }
-      ]
+      ],
+      "deadCap": []
     },
     {
       "teamAbbr": "CHI",
@@ -5468,6 +4993,225 @@
           "salary2028": 0,
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        }
+      ],
+      "deadCap": []
+    },
+    {
+      "teamAbbr": "MIL",
+      "teamName": "Bucks",
+      "conference": "East",
+      "totalPayroll2026": 191.4,
+      "totalPayroll2027": 202.4,
+      "totalPayroll2028": 220.3,
+      "salaryCap": 165,
+      "luxuryTaxThreshold": 200.4,
+      "firstApron": 209,
+      "secondApron": 221.7,
+      "capSpace2026": 0,
+      "taxSpace2026": 9,
+      "firstApronSpace2026": 17.6,
+      "secondApronSpace2026": 30.3,
+      "cbaTier": "Over Cap (Non-Taxpayer)",
+      "isRepeaterTax": true,
+      "luxuryTaxBill": 0,
+      "totalFinancialCommitment": 191.4,
+      "projectedCapSpace2027": 0,
+      "projectedCapSpace2028": 0,
+      "handcuffs": {
+        "frozenPick7Years": false,
+        "noSalaryAggregation": false,
+        "noCashInTrades": false,
+        "noTpmle": false,
+        "tradeSalaryMatchingPct": 125,
+        "signAndTradeHardCapped": false
+      },
+      "contracts": [
+        {
+          "playerId": "bbref-MIL-001",
+          "playerName": "Tyler Herro",
+          "position": "G",
+          "salary2026": 33,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MIL-002",
+          "playerName": "Myles Turner",
+          "position": "C",
+          "salary2026": 26.6,
+          "salary2027": 27.9,
+          "salary2028": 29.1,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MIL-003",
+          "playerName": "Kyle Kuzma",
+          "position": "F",
+          "salary2026": 20.3,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MIL-004",
+          "playerName": "Gary Trent Jr.",
+          "position": "G",
+          "salary2026": 15.2,
+          "salary2027": 16.4,
+          "salary2028": 16.4,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MIL-005",
+          "playerName": "Caris LeVert",
+          "position": "G",
+          "salary2026": 14.8,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MIL-006",
+          "playerName": "A.J. Green",
+          "position": "F",
+          "salary2026": 10,
+          "salary2027": 10.8,
+          "salary2028": 11.7,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MIL-007",
+          "playerName": "Brayden Burries",
+          "position": "F",
+          "salary2026": 6.4,
+          "salary2027": 6.7,
+          "salary2028": 7.1,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MIL-008",
+          "playerName": "Jaime Jaquez Jr.",
+          "position": "F",
+          "salary2026": 5.9,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MIL-009",
+          "playerName": "Ousmane Dieng",
+          "position": "F",
+          "salary2026": 5.8,
+          "salary2027": 5.8,
+          "salary2028": 5.8,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MIL-010",
+          "playerName": "Nate Ament",
+          "position": "F",
+          "salary2026": 5.5,
+          "salary2027": 5.8,
+          "salary2028": 6.1,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MIL-011",
+          "playerName": "Kel'el Ware",
+          "position": "C",
+          "salary2026": 4.7,
+          "salary2027": 7.1,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MIL-012",
+          "playerName": "Ryan Rollins",
+          "position": "G",
+          "salary2026": 4,
+          "salary2027": 4,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MIL-013",
+          "playerName": "Kasparas Jakučionis",
+          "position": "F",
+          "salary2026": 3.8,
+          "salary2027": 4,
+          "salary2028": 6.2,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MIL-014",
+          "playerName": "Jericho Sims",
+          "position": "F",
+          "salary2026": 2.8,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MIL-015",
+          "playerName": "Pete Nance",
+          "position": "F",
+          "salary2026": 2.5,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MIL-016",
+          "playerName": "Bogoljub Markovic",
+          "position": "F",
+          "salary2026": 1.4,
+          "salary2027": 2.3,
+          "salary2028": 2.7,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MIL-017",
+          "playerName": "Vasilije Micić",
+          "position": "F",
+          "salary2026": 0.7,
+          "salary2027": 0.7,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        }
+      ],
+      "deadCap": [
+        {
+          "playerName": "Damian Lillard",
+          "label": "Dead cap: Damian Lillard",
+          "salary2026": 22.5,
+          "salary2027": 22.5,
+          "salary2028": 22.5
+        },
+        {
+          "playerName": "Kevin Porter Jr.",
+          "label": "Dead cap: Kevin Porter Jr.",
+          "salary2026": 5.4,
+          "salary2027": 0,
+          "salary2028": 0
         }
       ]
     },
@@ -5650,6 +5394,268 @@
           "salary2028": 5.6,
           "contractType": "Guaranteed",
           "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        }
+      ],
+      "deadCap": []
+    },
+    {
+      "teamAbbr": "MEM",
+      "teamName": "Grizzlies",
+      "conference": "West",
+      "totalPayroll2026": 161.2,
+      "totalPayroll2027": 157.9,
+      "totalPayroll2028": 173.6,
+      "salaryCap": 165,
+      "luxuryTaxThreshold": 200.4,
+      "firstApron": 209,
+      "secondApron": 221.7,
+      "capSpace2026": 3.8,
+      "taxSpace2026": 39.2,
+      "firstApronSpace2026": 47.8,
+      "secondApronSpace2026": 60.5,
+      "cbaTier": "Under Cap Room",
+      "isRepeaterTax": false,
+      "luxuryTaxBill": 0,
+      "totalFinancialCommitment": 161.2,
+      "projectedCapSpace2027": 23.6,
+      "projectedCapSpace2028": 26,
+      "handcuffs": {
+        "frozenPick7Years": false,
+        "noSalaryAggregation": false,
+        "noCashInTrades": false,
+        "noTpmle": false,
+        "tradeSalaryMatchingPct": 200,
+        "signAndTradeHardCapped": false
+      },
+      "contracts": [
+        {
+          "playerId": "bbref-MEM-001",
+          "playerName": "Jerami Grant",
+          "position": "F",
+          "salary2026": 34.2,
+          "salary2027": 36.4,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MEM-002",
+          "playerName": "Isaiah Stewart",
+          "position": "C",
+          "salary2026": 15,
+          "salary2027": 15,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MEM-003",
+          "playerName": "Cameron Boozer",
+          "position": "F",
+          "salary2026": 11.8,
+          "salary2027": 12.4,
+          "salary2028": 13,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MEM-004",
+          "playerName": "Ty Jerome",
+          "position": "F",
+          "salary2026": 9.2,
+          "salary2027": 9.7,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MEM-005",
+          "playerName": "Quinten Post",
+          "position": "F",
+          "salary2026": 8.3,
+          "salary2027": 8.7,
+          "salary2028": 9.1,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MEM-006",
+          "playerName": "Taylor Hendricks",
+          "position": "F",
+          "salary2026": 7.8,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MEM-007",
+          "playerName": "Jordan Hawkins",
+          "position": "F",
+          "salary2026": 7,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MEM-008",
+          "playerName": "Zach Edey",
+          "position": "C",
+          "salary2026": 6.3,
+          "salary2027": 8.1,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MEM-009",
+          "playerName": "Cedric Coward",
+          "position": "F",
+          "salary2026": 6,
+          "salary2027": 6.3,
+          "salary2028": 8.3,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MEM-010",
+          "playerName": "D'Angelo Russell",
+          "position": "F",
+          "salary2026": 6,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MEM-011",
+          "playerName": "Kris Murray",
+          "position": "F",
+          "salary2026": 5.3,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MEM-012",
+          "playerName": "Walter Clayton",
+          "position": "F",
+          "salary2026": 4.2,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MEM-013",
+          "playerName": "Karim López",
+          "position": "F",
+          "salary2026": 3.7,
+          "salary2027": 3.9,
+          "salary2028": 4.1,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MEM-014",
+          "playerName": "Cole Anthony",
+          "position": "F",
+          "salary2026": 3.7,
+          "salary2027": 3.7,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MEM-015",
+          "playerName": "Olivier-Maxence Prosper",
+          "position": "F",
+          "salary2026": 2.5,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MEM-016",
+          "playerName": "Scotty Pippen Jr.",
+          "position": "G",
+          "salary2026": 2.5,
+          "salary2027": 2.8,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MEM-017",
+          "playerName": "Cam Spencer",
+          "position": "G",
+          "salary2026": 2.4,
+          "salary2027": 2.6,
+          "salary2028": 2.8,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MEM-018",
+          "playerName": "GG Jackson II",
+          "position": "F",
+          "salary2026": 2.4,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MEM-019",
+          "playerName": "Jaylen Wells",
+          "position": "F",
+          "salary2026": 2.3,
+          "salary2027": 2.5,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MEM-020",
+          "playerName": "Micah Peavy",
+          "position": "F",
+          "salary2026": 2.2,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MEM-021",
+          "playerName": "Mamadi Diakite",
+          "position": "F",
+          "salary2026": 0.5,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position not found in the projections player catalog; defaulted to 'F', not sourced. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        },
+        {
+          "playerId": "bbref-MEM-022",
+          "playerName": "Lawson Lovering",
+          "position": "C",
+          "salary2026": 0.1,
+          "salary2027": 0,
+          "salary2028": 0,
+          "contractType": "Guaranteed",
+          "notes": "Basketball-Reference /contracts/players.html (active roster; current-season salary_y1). Position from the projections player catalog. contractType is not available from BBRef and defaults to 'Guaranteed'; not individually verified."
+        }
+      ],
+      "deadCap": [
+        {
+          "playerName": "Kentavious Caldwell-Pope",
+          "label": "Dead cap: Kentavious Caldwell-Pope",
+          "salary2026": 17.7,
+          "salary2027": 0,
+          "salary2028": 0
         }
       ]
     }

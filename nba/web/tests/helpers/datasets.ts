@@ -124,6 +124,10 @@ export const EXPECTED_DATA_FILES = [
   // Leader reliability study + config.R minimums behind /players/leaders/methodology
   // (NBA_analytics#258; tools/build_leader_methodology.R; static in data_manifest.json).
   'leader_methodology.json',
+  // In-game companion inputs (NBA_analytics#350; tools/export_live_params.R):
+  // model constants and the ESPN <-> pipeline team crosswalk, read in the browser.
+  'live_params.json',
+  'team_crosswalk.json',
 ] as const;
 export type DataFileName = (typeof EXPECTED_DATA_FILES)[number];
 

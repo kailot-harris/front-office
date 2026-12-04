@@ -4,11 +4,11 @@
 # ==============================================================================
 
 pipeline_start_time <- Sys.time()
-message("==================================================================")
-message(sprintf(">>> NBA QUANTITATIVE ENGINE v5.0 STARTED: %s", format(pipeline_start_time, "%Y-%m-%d %H:%M:%S")))
-message("==================================================================")
-
+# config.R first: the banner's version is config.R's MODEL_VERSION (NBA_analytics#350).
 source("config.R")
+message("==================================================================")
+message(sprintf(">>> NBA QUANTITATIVE ENGINE v%s STARTED: %s", MODEL_VERSION, format(pipeline_start_time, "%Y-%m-%d %H:%M:%S")))
+message("==================================================================")
 
 # .check_stage_output() — output-staleness assertion (Finding C-2, ported from NFL/WNBA sibling
 # repos). After each stage completes, checks that every declared output file's mtime is at or
@@ -327,6 +327,15 @@ if (!run_stage("export_visual_media_index.R", "Publish Visual Media Index (Galle
                call_fn = "run_export_visual_media_index",
                output = file.path("web", "public", "data", "visual_media_index.json"),
                strict_output = TRUE)) strict_failures <- c(strict_failures, "export_visual_media_index.R")
+
+# 9.7. Live parameters + ESPN team crosswalk (NBA_analytics#350). Reads only config.R and
+# R/elo.R objects and writes web/public/data/live_params.json and team_crosswalk.json, the
+# browser's in-game inputs. No cache inputs, so it cannot go stale; strict_output reports
+# a failed or no-op export as ">>> [FAIL]" at the bottom (exit code unchanged).
+if (!run_stage("tools/export_live_params.R", "Export Live Parameters & ESPN Team Crosswalk",
+               call_fn = "run_export_live_params",
+               output = c(WEB_JSON_LIVE_PARAMS, WEB_JSON_TEAM_CROSSWALK),
+               strict_output = TRUE)) strict_failures <- c(strict_failures, "tools/export_live_params.R")
 
 # 10. Front-Office Operations Alert Dispatcher (Issue #18)
 run_stage("notify_pipeline_ops.R", "Dispatch Front-Office Operations & Calibration Telemetry",

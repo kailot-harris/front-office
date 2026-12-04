@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-04T06:28:52Z",
+  "sport": "nba",
+  "season_label": "2026-27",
+  "model_version": "5.0",
+  "win_probability": {
+    "margin_sigma": 11.8,
+    "home_court_points": 2.4,
+    "formula": "P(home win) = pnorm((expected home margin) / margin_sigma); home_court_points is added to the home side's expected margin."
+  },
+  "elo": {
+    "k": 20,
+    "home_advantage": 100,
+    "mean": 1500,
+    "season_carry": 0.75,
+    "logistic_scale": 400,
+    "points_per_margin_point": 28,
+    "mov_multiplier": {
+      "offset": 3,
+      "exponent": 0.8,
+      "base": 7.5,
+      "elo_diff_coef": 0.006,
+      "formula": "M = (|margin| + offset)^exponent / (base + elo_diff_coef * winner_elo_diff)"
+    }
+  },
+  "source_objects": {
+    "model_version": "config.R MODEL_VERSION",
+    "win_probability.margin_sigma": "config.R MARGIN_SIGMA",
+    "win_probability.home_court_points": "config.R HCA_POINTS",
+    "elo.k": "R/elo.R ELO_K",
+    "elo.home_advantage": "R/elo.R ELO_HOME_ADV",
+    "elo.mean": "R/elo.R ELO_MEAN",
+    "elo.season_carry": "R/elo.R ELO_CARRY",
+    "elo.logistic_scale": "R/elo.R ELO_LOGISTIC_SCALE",
+    "elo.points_per_margin_point": "R/elo.R ELO_POINTS_PER_MARGIN_POINT",
+    "elo.mov_multiplier.offset": "R/elo.R ELO_MOV_OFFSET",
+    "elo.mov_multiplier.exponent": "R/elo.R ELO_MOV_EXPONENT",
+    "elo.mov_multiplier.base": "R/elo.R ELO_MOV_BASE",
+    "elo.mov_multiplier.elo_diff_coef": "R/elo.R ELO_MOV_ELO_DIFF_COEF"
+  }
+}

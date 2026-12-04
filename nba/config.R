@@ -107,6 +107,9 @@ N_SIMULATIONS       <- 10000
 # Used across models for margin -> win probability conversion via pnorm(margin / MARGIN_SIGMA).
 MARGIN_SIGMA        <- 11.8
 HCA_POINTS          <- 2.40  # Home-court advantage in points (matches prediction_accuracy_logger.R / matchups / momentum)
+# Engine/model version. The one copy: run_full_pipeline.R's ">>> NBA QUANTITATIVE ENGINE
+# v<MODEL_VERSION> STARTED" banner and live_params.json (NBA_analytics#350) both read it.
+MODEL_VERSION       <- "5.0"
 
 # Clutch Defensive WPA (c-dWPA) Hyperparameters (R/clutch_dwpa.R)
 CLUTCH_DEF_MIN_GAMES_FLOOR <- 5L
@@ -230,6 +233,11 @@ WEB_JSON_MOMENTUM_BOARD              <- file.path(WEB_DATA_DIR, "momentum_board.
 # League leaders panel on /players (NBA_analytics#254), written by build_player_leaders.R
 # and patched with new box scores by tools/refresh_live_results.R.
 WEB_JSON_PLAYER_LEADERS              <- file.path(WEB_DATA_DIR, "player_leaders.json")
+# In-game companion inputs (NBA_analytics#350), written every run by
+# tools/export_live_params.R: model constants for the browser's live win
+# probability, and the ESPN <-> pipeline team crosswalk (NBA_TEAM_CROSSWALK below).
+WEB_JSON_LIVE_PARAMS                 <- file.path(WEB_DATA_DIR, "live_params.json")
+WEB_JSON_TEAM_CROSSWALK              <- file.path(WEB_DATA_DIR, "team_crosswalk.json")
 # Weekly momentum rank snapshots (NBA_analytics#237), tracked in git like
 # data/history/ratings_history.csv; written by build_momentum_dataset.R.
 MOMENTUM_RANK_HISTORY <- file.path(PROJECT_DIR, "data", "history", "momentum_rank_history.csv")
@@ -259,7 +267,9 @@ WEB_DATA_FILES <- c(
   WEB_JSON_PLAYOFF_SERIES_MATCHUPS,
   WEB_JSON_LANDING_DIGEST,
   WEB_JSON_MOMENTUM_BOARD,
-  WEB_JSON_PLAYER_LEADERS
+  WEB_JSON_PLAYER_LEADERS,
+  WEB_JSON_LIVE_PARAMS,
+  WEB_JSON_TEAM_CROSSWALK
 )
 
 # ---------------------------------------------------------------------------
@@ -320,6 +330,32 @@ LEADERS_RAPM_CACHE_FILE <- "rapm_ratings_leaders.rds"
 ROTATION_ALL_TEAMS <- c("ATL", "BOS", "BKN", "CHA", "CHI", "CLE", "DAL", "DEN", "DET", "GSW",
                         "HOU", "IND", "LAC", "LAL", "MEM", "MIA", "MIL", "MIN", "NOP", "NYK",
                         "OKC", "ORL", "PHI", "PHX", "POR", "SAC", "SAS", "TOR", "UTA", "WAS")
+# NBA_TEAM_CROSSWALK (NBA_analytics#350): ESPN team id and ESPN abbreviation for
+#   every pipeline team code (ROTATION_ALL_TEAMS) and the short franchise nickname
+#   the prediction log and schedule spine key on (team_name_resolver.R,
+#   `team_short_display_name`). ESPN ids/abbreviations are those of
+#   site.api.espn.com/apis/site/v2/sports/basketball/nba/teams (checked
+#   2026-12-04; same ids as load_embeddings.R's fallback table); the six
+#   abbreviations ESPN spells differently are build_game_details.R's
+#   ESPN_ABBR_FIXUPS. Checked by tests/test_team_crosswalk.R.
+NBA_TEAM_CROSSWALK <- data.frame(
+  team = c("ATL", "BOS", "BKN", "CHA", "CHI", "CLE", "DAL", "DEN", "DET", "GSW",
+           "HOU", "IND", "LAC", "LAL", "MEM", "MIA", "MIL", "MIN", "NOP", "NYK",
+           "OKC", "ORL", "PHI", "PHX", "POR", "SAC", "SAS", "TOR", "UTA", "WAS"),
+  espn_id = c("1", "2", "17", "30", "4", "5", "6", "7", "8", "9",
+              "10", "11", "12", "13", "29", "14", "15", "16", "3", "18",
+              "25", "19", "20", "21", "22", "23", "24", "28", "26", "27"),
+  espn_abbr = c("ATL", "BOS", "BKN", "CHA", "CHI", "CLE", "DAL", "DEN", "DET", "GS",
+                "HOU", "IND", "LAC", "LAL", "MEM", "MIA", "MIL", "MIN", "NO", "NY",
+                "OKC", "ORL", "PHI", "PHX", "POR", "SAC", "SA", "TOR", "UTAH", "WSH"),
+  short_display_name = c("Hawks", "Celtics", "Nets", "Hornets", "Bulls", "Cavaliers",
+                         "Mavericks", "Nuggets", "Pistons", "Warriors", "Rockets",
+                         "Pacers", "Clippers", "Lakers", "Grizzlies", "Heat", "Bucks",
+                         "Timberwolves", "Pelicans", "Knicks", "Thunder", "Magic",
+                         "76ers", "Suns", "Trail Blazers", "Kings", "Spurs", "Raptors",
+                         "Jazz", "Wizards"),
+  stringsAsFactors = FALSE
+)
 # ROTATION_PILOT_TEAMS: teams with live rotation pages (pilot_active in
 #   rotations/index.json). The name is kept from the two-team pilot so the JSON
 #   contract does not change; the owner signed off on all 30 teams.
