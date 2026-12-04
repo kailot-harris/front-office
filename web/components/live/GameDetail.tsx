@@ -41,9 +41,12 @@ const fix1 = (x: number | null) => (x == null ? '–' : x.toFixed(1));
 const signedInt = (x: number) => (x > 0 ? `+${x}` : String(x));
 const playClock = (p: { period: number; clockSec: number }) => `${periodLabel(p.period)} ${formatClock(p.clockSec)}`;
 
-const th = 'px-1.5 py-1 font-semibold text-slate-400 text-right whitespace-nowrap';
-const td = 'px-1.5 py-0.5 text-right tabular-nums whitespace-nowrap';
-const tdName = 'px-1.5 py-0.5 text-left whitespace-nowrap';
+const th = 'px-1 py-1 font-semibold text-slate-400 text-right whitespace-nowrap';
+const td = 'px-1 py-0.5 text-right tabular-nums whitespace-nowrap';
+// The name column stays put while the stats scroll sideways on a narrow screen.
+const sticky = 'sticky left-0 z-10 bg-surface-raised';
+const tdName = `px-1.5 py-0.5 text-left whitespace-nowrap ${sticky}`;
+const thName = `${th} text-left ${sticky}`;
 
 /** The game clock now, in game seconds. */
 function nowGameSec(live: LiveGame): number {
@@ -128,13 +131,13 @@ function BoxTable({ team, onCourt }: { team: BoxTeam; onCourt: Set<string> }) {
     </tr>
   );
   return (
-    <div className="space-y-1">
+    <div className="space-y-1 min-w-0">
       <div className="text-sm font-bold text-white">{team.abbr}</div>
       <div className="overflow-x-auto">
         <table className="w-full text-xs font-mono text-slate-300" data-testid={`box-${team.abbr}`}>
           <thead>
             <tr>
-              <th className={`${th} text-left`}>Player</th>
+              <th className={thName}>Player</th>
               {['MIN', 'PTS', 'FG', '3P', 'FT', 'OREB', 'REB', 'AST', 'STL', 'BLK', 'TO', 'PF', '+/-'].map((h) => (
                 <th key={h} className={th}>
                   {h}
@@ -182,7 +185,7 @@ function AdvancedTab({ teams, gameSec }: { teams: BoxTeam[]; gameSec: number }) 
         <table className="w-full text-xs font-mono text-slate-300" data-testid="advanced-teams">
           <thead>
             <tr>
-              <th className={`${th} text-left`}>Team</th>
+              <th className={thName}>Team</th>
               {['Pace', 'ORtg', 'DRtg', 'Net', 'eFG%', 'TS%', 'TOV%', 'ORB%', 'FT rate'].map((h) => (
                 <th key={h} className={th}>
                   {h}
@@ -210,13 +213,13 @@ function AdvancedTab({ teams, gameSec }: { teams: BoxTeam[]; gameSec: number }) 
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
         {teams.map((team) => (
-          <div key={team.teamId} className="space-y-1">
+          <div key={team.teamId} className="space-y-1 min-w-0">
             <div className="text-sm font-bold text-white">{team.abbr}</div>
             <div className="overflow-x-auto">
               <table className="w-full text-xs font-mono text-slate-300" data-testid={`advanced-${team.abbr}`}>
                 <thead>
                   <tr>
-                    <th className={`${th} text-left`}>Player</th>
+                    <th className={thName}>Player</th>
                     {['MIN', 'TS%', 'eFG%', 'USG%', 'AST/TO', 'GmSc'].map((h) => (
                       <th key={h} className={th}>
                         {h}
@@ -364,13 +367,13 @@ function HotColdTab({ teams, season }: { teams: BoxTeam[]; season: Readonly<Reco
     <div className="space-y-4">
       <div className="grid gap-4 lg:grid-cols-2">
         {teams.map((team) => (
-          <div key={team.teamId} className="space-y-1">
+          <div key={team.teamId} className="space-y-1 min-w-0">
             <div className="text-sm font-bold text-white">{team.abbr}</div>
             <div className="overflow-x-auto">
               <table className="w-full text-xs font-mono text-slate-300" data-testid={`hotcold-${team.abbr}`}>
                 <thead>
                   <tr>
-                    <th className={`${th} text-left`}>Player</th>
+                    <th className={thName}>Player</th>
                     {['MIN', 'PTS', 'Exp.', 'Diff', 'TS%', 'Season', '3P%', 'Season'].map((h, i) => (
                       <th key={i} className={th}>
                         {h}
