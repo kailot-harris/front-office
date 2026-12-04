@@ -222,6 +222,39 @@ export interface ResidualBucket {
   label: string;
 }
 
+export interface ClassificationRow {
+  label: string;
+  games: number;
+  correct: number;
+  accuracy: number | null;
+  smallSample: boolean;
+}
+
+export interface ClassificationReport {
+  games: number;
+  excluded: number;
+  matrix: {
+    tp: number;
+    fp: number;
+    fn: number;
+    tn: number;
+  };
+  metrics: {
+    accuracy: number | null;
+    precision: number | null;
+    recall: number | null;
+    specificity: number | null;
+    f1: number | null;
+    precisionAwayForecast: number | null;
+  };
+  breakdowns: {
+    confidence: ClassificationRow[];
+    side: ClassificationRow[];
+    team: ClassificationRow[];
+    period: ClassificationRow[];
+  };
+}
+
 /**
  * One population's worth of calibration/accuracy figures - either the
  * genuine pre-game forecasts or the hindsight-seeded historical backtest.
@@ -238,6 +271,7 @@ export interface DiagnosticsBlock {
   calibration: CalibrationBin[];
   accuracyDrift: AccuracyDrift[];
   residualDistribution: ResidualBucket[];
+  classification?: ClassificationReport;
 }
 
 export interface DiagnosticsRowCounts {
@@ -263,6 +297,7 @@ export interface ModelDiagnostics {
   calibration: CalibrationBin[];
   accuracyDrift: AccuracyDrift[];
   residualDistribution: ResidualBucket[];
+  classification?: ClassificationReport;
   /** Explicit duplicate of the flat headline fields above, named for clarity. */
   genuineForecast?: DiagnosticsBlock;
   /** Hindsight-seeded rows (seed_prediction_log()), reported separately and never pooled into the figures above. */

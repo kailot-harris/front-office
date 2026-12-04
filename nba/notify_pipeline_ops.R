@@ -36,6 +36,10 @@ if (file.exists(file.path(.THIS_DIR, "config.R"))) {
   source(file.path(.THIS_DIR, "config.R"))
 }
 
+if (file.exists(file.path(.THIS_DIR, "classification_metrics.R"))) {
+  source(file.path(.THIS_DIR, "classification_metrics.R"), local = TRUE)
+}
+
 if (!exists(".LOG_SCRIPT", inherits = FALSE)) {
   .LOG_SCRIPT <- "notify_pipeline_ops.R"
 }
@@ -69,6 +73,24 @@ build_availability_embed <- function(inj, sport = "NBA") {
   )
 }
 
+build_health_description <- function(gov) {
+  if (is.null(gov)) {
+    return("**Pipeline Status:** :white_check_mark: Ingestion & Model Projections Healthy\n**Anomalies:** Zero detected")
+  }
+  cls_line <- if (!is.null(gov$classification) && exists("format_classification_line", mode = "function")) {
+    format_classification_line(gov$classification)
+  } else {
+    NULL
+  }
+  cls_suffix <- if (!is.null(cls_line) && nzchar(cls_line)) paste0("\n", cls_line) else ""
+  sprintf(
+    "**Pipeline Status:** :white_check_mark: Completed Successfully\n**Evaluated Games:** %d\n**Straight-Up Accuracy:** %.1f%% (Rolling 30: %.1f%%)%s\n**Brier Score:** %.4f (BSS: +%.2f%% vs 50/50)\n**Log-Loss:** %.4f | **ECE:** %.4f",
+    gov$total_games, gov$su_accuracy * 100, gov$rolling_su_accuracy * 100,
+    cls_suffix,
+    gov$brier_score, gov$brier_skill_score_tossup * 100, gov$log_loss, gov$ece
+  )
+}
+
 run_notify_pipeline_ops <- function(sport = "NBA") {
   cat("\n==================================================================\n")
   cat(sprintf("     FRONT-OFFICE OPERATIONS ALERT DISPATCHER (%s)         \n", sport))
@@ -85,15 +107,7 @@ run_notify_pipeline_ops <- function(sport = "NBA") {
   gov_file <- file.path(CACHE_DIR, "accuracy_governance.rds")
   gov <- if (file.exists(gov_file)) readRDS(gov_file) else NULL
 
-  health_desc <- if (!is.null(gov)) {
-    sprintf(
-      "**Pipeline Status:** :white_check_mark: Completed Successfully\n**Evaluated Games:** %d\n**Straight-Up Accuracy:** %.1f%% (Rolling 30: %.1f%%)\n**Brier Score:** %.4f (BSS: +%.2f%% vs 50/50)\n**Log-Loss:** %.4f | **ECE:** %.4f",
-      gov$total_games, gov$su_accuracy * 100, gov$rolling_su_accuracy * 100,
-      gov$brier_score, gov$brier_skill_score_tossup * 100, gov$log_loss, gov$ece
-    )
-  } else {
-    "**Pipeline Status:** :white_check_mark: Ingestion & Model Projections Healthy\n**Anomalies:** Zero detected"
-  }
+  health_desc <- build_health_description(gov)
 
   embeds[[length(embeds) + 1]] <- list(
     title       = sprintf(":satellite: %s Pipeline Health & Telemetry", sport),

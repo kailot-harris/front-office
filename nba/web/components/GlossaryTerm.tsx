@@ -47,6 +47,16 @@ export const GLOSSARY: Record<string, string> = {
     'Home Court Advantage — the point bonus added to a team\'s projected margin when it hosts a game, reflecting the historical edge of playing at home.',
   'coaching tree':
     'A grouping of head coaches who share a common coaching lineage — typically having worked together as a head coach and an assistant, or under the same mentor — used to compare tactical lineages across the league.',
+  precision:
+    'Among games where the home team was forecast to win, the share the home team actually won. Higher precision means fewer false alarms when forecasting the home side.',
+  recall:
+    'Also called sensitivity: among games the home team actually won, the share the model forecast the home team to win.',
+  specificity:
+    'Also called selectivity: among games the away team actually won, the share the model forecast the away team to win.',
+  F1:
+    'The harmonic mean of precision and recall for home-win forecasts, balancing false home-win forecasts against missed home wins on a 0 to 100% scale.',
+  'confusion matrix':
+    'A 2x2 table comparing what the model forecast (home team vs. away team) against what actually happened on the court, separating outcomes into true positives, false positives, false negatives, and true negatives.',
 };
 
 interface GlossaryTermProps {

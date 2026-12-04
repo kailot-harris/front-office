@@ -238,6 +238,59 @@ const DiagnosticsResidualsSchema = z
   )
   .min(3);
 
+export const ClassificationRowSchema = z
+  .object({
+    label: z.string().min(1),
+    games: z.number().int().min(0),
+    correct: z.number().int().min(0),
+    accuracy: prob.nullable(),
+    smallSample: z.boolean(),
+  })
+  .strict()
+  .refine((r) => r.correct <= r.games, {
+    message: 'correct cannot exceed games',
+  })
+  .refine((r) => r.games === 0 || r.accuracy !== null, {
+    message: 'a row with games must carry accuracy',
+  });
+
+export const ClassificationSchema = z
+  .object({
+    games: z.number().int().min(0),
+    excluded: z.number().int().min(0),
+    matrix: z
+      .object({
+        tp: z.number().int().min(0),
+        fp: z.number().int().min(0),
+        fn: z.number().int().min(0),
+        tn: z.number().int().min(0),
+      })
+      .strict(),
+    metrics: z
+      .object({
+        accuracy: prob.nullable(),
+        precision: prob.nullable(),
+        recall: prob.nullable(),
+        specificity: prob.nullable(),
+        f1: prob.nullable(),
+        precisionAwayForecast: prob.nullable(),
+      })
+      .strict(),
+    breakdowns: z
+      .object({
+        confidence: z.array(ClassificationRowSchema).length(4),
+        side: z.array(ClassificationRowSchema).length(2),
+        team: z.array(ClassificationRowSchema),
+        period: z.array(ClassificationRowSchema),
+      })
+      .strict(),
+  })
+  .strict()
+  .refine(
+    (c) => c.matrix.tp + c.matrix.fp + c.matrix.fn + c.matrix.tn === c.games,
+    { message: 'matrix cells must sum to games' },
+  );
+
 // No longer written by accuracy_governance.R and not read by any page; accepted
 // so payloads published earlier still validate.
 const legacyCalibrationStatus = z.string().optional();
@@ -258,6 +311,7 @@ const DiagnosticsBlockSchema = z
     calibration: DiagnosticsCalibrationSchema,
     accuracyDrift: DiagnosticsAccuracyDriftSchema,
     residualDistribution: DiagnosticsResidualsSchema,
+    classification: ClassificationSchema.optional(),
   })
   .strict();
 
@@ -275,6 +329,7 @@ export const ModelDiagnosticsSchema = z
     calibration: DiagnosticsCalibrationSchema,
     accuracyDrift: DiagnosticsAccuracyDriftSchema,
     residualDistribution: DiagnosticsResidualsSchema,
+    classification: ClassificationSchema.optional(),
     genuineForecast: DiagnosticsBlockSchema.optional(),
     historicalBacktest: DiagnosticsBlockSchema.nullable().optional(),
     rowCounts: z
@@ -404,12 +459,26 @@ export const SeasonWindowSchema = z
   .strict();
 /** Defense and Player DNA publish ridge RAPM fit on another season, so rapmSeason is required there. */
 export const RapmSeasonWindowSchema = SeasonWindowSchema.extend({ rapmSeason: seasonLabel });
+/**
+ * Clutch adds the defensive-qualification context written by build_clutch_dataset.R (#340):
+ * minDefGames = games floor for qualifiedDef, medianTeamGames = league median team games.
+ * .optional() is transitional: payloads written before #340 lack both keys.
+ */
+export const ClutchSeasonWindowSchema = SeasonWindowSchema.extend({
+  minDefGames: z.number().int().min(1).optional(),
+  medianTeamGames: z.number().int().min(0).optional(),
+});
 
 // ----------------------------------------------------------------------------
 // 6. clutch_leverage_metrics.json -> ClutchProfile[] (lib/clutchTypes.ts)
 // ----------------------------------------------------------------------------
 const ShotZoneStatsSchema = z
   .object({ fga: z.number().int().min(0), fgm: z.number().int().min(0), pct })
+  .strict();
+
+/** One c-dWPA lens (lib/clutchTypes.ts ClutchDwpaLens); all four fields are null when the sample is too thin. */
+const ClutchDwpaLensSchema = z
+  .object({ est: num.nullable(), se: nonNeg.nullable(), ciLow: num.nullable(), ciHigh: num.nullable() })
   .strict();
 
 export const ClutchProfileSchema = z
@@ -420,6 +489,9 @@ export const ClutchProfileSchema = z
     position: positionEnum,
     clutchFga: z.number().int().min(0),
     qualified: z.boolean(),
+    // #340 defensive qualification; optional until every published payload carries them.
+    clutchGames: z.number().int().min(0).optional(),
+    qualifiedDef: z.boolean().optional(),
     clutchRank: z.number().int().min(1).nullable(),
     clutchArchetype: z.string().min(2).nullable(),
     clutchMpg: num.min(0).max(5).nullable(),
@@ -437,6 +509,9 @@ export const ClutchProfileSchema = z
     clutchPpp: nonNeg.nullable(),
     tovFragility: num.nullable(),
     cDwpa: num.nullable(),
+    cDwpaEvent: ClutchDwpaLensSchema.optional(),
+    cDwpaOnCourt: ClutchDwpaLensSchema.optional(),
+    cDwpaHybrid: ClutchDwpaLensSchema.optional(),
     shotBreakdown: z
       .object({
         totalClutchFga: z.number().int().min(0),

@@ -24,7 +24,8 @@ const readSrc = (rel: string) => fs.readFileSync(path.join(WEB_ROOT, rel), 'utf-
 /** Top-level field names of `export interface Name { ... }`. */
 function extractInterfaceFields(relFile: string, name: string): { all: Set<string>; optional: Set<string> } {
   const src = readSrc(relFile);
-  const m = new RegExp(`export interface ${name}\\s*\\{`).exec(src);
+  // `extends Parent` (same file, no generics) contributes the parent's fields too.
+  const m = new RegExp(`export interface ${name}(?:\\s+extends\\s+([A-Za-z0-9_]+))?\\s*\\{`).exec(src);
   if (!m) throw new Error(`Interface ${name} not found in ${relFile}`);
   let depth = 1;
   let i = m.index + m[0].length;
@@ -38,13 +39,20 @@ function extractInterfaceFields(relFile: string, name: string): { all: Set<strin
   }
   const all = new Set<string>();
   const optional = new Set<string>();
+  if (m[1]) {
+    const parent = extractInterfaceFields(relFile, m[1]);
+    for (const k of parent.all) all.add(k);
+    for (const k of parent.optional) optional.add(k);
+  }
   for (const line of top.split('\n')) {
     const t = line.trim();
     if (!t || t.startsWith('//') || t.startsWith('/*') || t.startsWith('*')) continue;
     const f = t.match(/^([A-Za-z0-9_]+)(\?)?\s*:/);
     if (f) {
       all.add(f[1]);
+      // A child redeclaring a parent field decides whether it is optional.
       if (f[2]) optional.add(f[1]);
+      else optional.delete(f[1]);
     }
   }
   return { all, optional };
@@ -100,7 +108,7 @@ const parityCases: ParityCase[] = [
   {
     file: 'clutch_leverage_metrics.json',
     tsFile: 'lib/seasonWindow.ts',
-    iface: 'SeasonWindow',
+    iface: 'ClutchSeasonWindow',
     pick: (j) => {
       const { profiles: _profiles, ...window } = j as Record<string, unknown>;
       return [window];

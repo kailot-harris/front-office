@@ -38,6 +38,10 @@ if (file.exists(file.path(.THIS_DIR, "config.R"))) {
   source(file.path(.THIS_DIR, "config.R"), local = TRUE)
 }
 
+if (file.exists(file.path(.THIS_DIR, "classification_metrics.R"))) {
+  source(file.path(.THIS_DIR, "classification_metrics.R"), local = TRUE)
+}
+
 if (!exists(".LOG_SCRIPT", inherits = FALSE)) {
   .LOG_SCRIPT <- "accuracy_governance.R"
 }
@@ -219,6 +223,56 @@ run_nba_accuracy_governance <- function(log_df = NULL,
   }
   gov$historical_backtest <- gov_backtest
 
+  .norm_seasons <- function(d) {
+    fb_season <- if ("season" %in% names(d)) suppressWarnings(as.integer(d$season)) else rep(NA_integer_, nrow(d))
+    if ("game_date" %in% names(d)) {
+      if (exists("nba_season_end_year", mode = "function")) {
+        nba_season_end_year(d$game_date, fallback_season = fb_season)
+      } else {
+        gd <- suppressWarnings(as.Date(d$game_date))
+        yr <- suppressWarnings(as.integer(format(gd, "%Y")))
+        mo <- suppressWarnings(as.integer(format(gd, "%m")))
+        derived <- yr + ifelse(mo >= 7L, 1L, 0L)
+        as.integer(ifelse(is.na(derived), fb_season, derived))
+      }
+    } else {
+      fb_season
+    }
+  }
+
+  .build_classification_block <- function(d, period_mode = "month") {
+    if (nrow(d) == 0L) {
+      return(compute_classification_report(
+        numeric(), integer(), character(), character(), character()
+      ))
+    }
+    gd <- if ("game_date" %in% names(d)) suppressWarnings(as.Date(d$game_date)) else rep(as.Date(NA), nrow(d))
+    ns <- .norm_seasons(d)
+    ord <- if (identical(period_mode, "season")) {
+      order(is.na(ns), ns, is.na(gd), gd)
+    } else {
+      order(is.na(gd), gd, is.na(ns), ns)
+    }
+    d_ord <- d[ord, , drop = FALSE]
+    gd_ord <- gd[ord]
+    ns_ord <- ns[ord]
+    period_vec <- if (identical(period_mode, "season")) {
+      ifelse(!is.na(ns_ord), as.character(ns_ord), "")
+    } else {
+      ifelse(!is.na(gd_ord), format(gd_ord, "%b %Y"), ifelse(!is.na(ns_ord), as.character(ns_ord), ""))
+    }
+    compute_classification_report(
+      p_home    = d_ord$predicted_home_win_prob,
+      home_won  = as.integer(d_ord$actual_winner == d_ord$home_team),
+      home_team = d_ord$home_team,
+      away_team = d_ord$away_team,
+      period    = period_vec
+    )
+  }
+
+  headline_period_mode <- if (nrow(genuine) > 0) "month" else "season"
+  gov$classification <- .build_classification_block(headline_pop, period_mode = headline_period_mode)
+
   # Cache output
   if (isTRUE(persist)) {
     if (is.null(out_rds)) out_rds <- file.path(CACHE_DIR, "accuracy_governance.rds")
@@ -244,7 +298,7 @@ run_nba_accuracy_governance <- function(log_df = NULL,
     # ONE population (either the genuine forecasts or the hindsight backtest)
     # so the two never get averaged together downstream. `d` is already
     # filtered to one log_source and to RESOLVED rows with a known outcome.
-    .diag_block <- function(d, g) {
+    .diag_block <- function(d, g, period_mode = "month") {
       calib_formatted <- lapply(g$calibration_bins, function(b) {
         list(
           bin               = b$bin,
@@ -257,20 +311,7 @@ run_nba_accuracy_governance <- function(log_df = NULL,
 
       drift_list <- list()
       if (("season" %in% names(d) || "game_date" %in% names(d)) && nrow(d) > 0) {
-        fb_season <- if ("season" %in% names(d)) suppressWarnings(as.integer(d$season)) else rep(NA_integer_, nrow(d))
-        norm_season <- if ("game_date" %in% names(d)) {
-          if (exists("nba_season_end_year", mode = "function")) {
-            nba_season_end_year(d$game_date, fallback_season = fb_season)
-          } else {
-            gd <- suppressWarnings(as.Date(d$game_date))
-            yr <- suppressWarnings(as.integer(format(gd, "%Y")))
-            mo <- suppressWarnings(as.integer(format(gd, "%m")))
-            derived <- yr + ifelse(mo >= 7L, 1L, 0L)
-            as.integer(ifelse(is.na(derived), fb_season, derived))
-          }
-        } else {
-          fb_season
-        }
+        norm_season <- .norm_seasons(d)
         seasons <- sort(unique(norm_season[!is.na(norm_season)]))
         for (s in seasons) {
           s_df <- d[!is.na(norm_season) & norm_season == s, , drop = FALSE]
@@ -309,7 +350,8 @@ run_nba_accuracy_governance <- function(log_df = NULL,
         weightedCalibError   = g$ece,
         calibration          = calib_formatted,
         accuracyDrift        = drift_list,
-        residualDistribution = residual_dist
+        residualDistribution = residual_dist,
+        classification       = .build_classification_block(d, period_mode = period_mode)
       )
     }
 
@@ -323,7 +365,7 @@ run_nba_accuracy_governance <- function(log_df = NULL,
       non_preweek <- resolved |> filter(log_source != "BACKTEST_PREWEEK")
       if (nrow(non_preweek) > 0) non_preweek else resolved
     }
-    headline_blk <- .diag_block(headline_pop, gov)
+    headline_blk <- .diag_block(headline_pop, gov, period_mode = headline_period_mode)
 
     diag_payload <- list(
       generated_at         = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
@@ -344,6 +386,7 @@ run_nba_accuracy_governance <- function(log_df = NULL,
       calibration          = headline_blk$calibration,
       accuracyDrift        = headline_blk$accuracyDrift,
       residualDistribution = headline_blk$residualDistribution,
+      classification       = headline_blk$classification,
 
       # Explicit duplicate of the headline block, named for what it is -
       # for any consumer that wants to be unambiguous rather than relying on
@@ -355,7 +398,7 @@ run_nba_accuracy_governance <- function(log_df = NULL,
       # for transparency about model fit over history, never pooled into the
       # figures above (and never merged with BACKTEST_PREWEEK).
       historicalBacktest   = if (!is.null(gov_backtest)) {
-        .diag_block(hindsight, gov_backtest)
+        .diag_block(hindsight, gov_backtest, period_mode = "season")
       } else {
         NULL
       },
