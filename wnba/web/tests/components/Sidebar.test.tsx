@@ -200,3 +200,12 @@ describe('Sidebar grouped collapsible sections (#230)', () => {
     }
   });
 });
+
+describe('Sidebar footer badge', () => {
+  it('shows no "verified" badge in the desktop sidebar or the mobile drawer', () => {
+    const { container } = render(<Sidebar />);
+    fireEvent.click(screen.getByLabelText('Toggle navigation menu'));
+    expect(screen.getAllByText('Live Analytics System')).toHaveLength(2);
+    expect(container.textContent).not.toContain('DAG Verified');
+  });
+});

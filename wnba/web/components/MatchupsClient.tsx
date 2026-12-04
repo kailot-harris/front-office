@@ -153,7 +153,7 @@ const Header: React.FC<{ data: MatchupsPayload }> = ({ data }) => {
           <HowToRead pageKey="matchups">
             Every game of the season is bucketed into a week, including completed games with a
             final score and upcoming games that only show a prediction. &quot;Graded&quot; games
-            are completed games where the model&apos;s pick has been checked against the actual
+            are completed games where the model&apos;s forecast has been checked against the actual
             result, so the accuracy stat only updates as weeks are actually played — it is not a
             running guess about weeks that haven&apos;t happened yet.
           </HowToRead>

@@ -144,8 +144,9 @@ export interface CalibrationBin {
   bin: string;
   midpoint: number;
   count: number;
-  meanPredictedProb: number;
-  empiricalWinRate: number;
+  /** null when the bin holds no games. */
+  meanPredictedProb: number | null;
+  empiricalWinRate: number | null;
 }
 
 export interface AccuracyDrift {
@@ -174,10 +175,11 @@ export interface ModelDiagnostics {
    */
   generated_at: string;
   totalResolvedGames: number;
-  overallAccuracy: number;
-  brierScore: number;
-  logLoss: number;
-  homeWinRate: number;
+  /** The four metrics are null when there is no calibration set. */
+  overallAccuracy: number | null;
+  brierScore: number | null;
+  logLoss: number | null;
+  homeWinRate: number | null;
   calibration: CalibrationBin[];
   accuracyDrift: AccuracyDrift[];
   residualDistribution: ResidualBucket[];

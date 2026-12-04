@@ -84,7 +84,7 @@ export const MatchupCard: React.FC<MatchupCardProps> = ({ game }) => {
             title={
               game.has_logged_prediction
                 ? 'The accuracy log has not resolved this game yet, so it is not graded.'
-                : 'No prediction was recorded for this game, so there is nothing to grade. This is not a missed pick.'
+                : 'No prediction was recorded for this game, so there is nothing to grade. This is not a missed forecast.'
             }
           >
             <CircleDashed className="w-3.5 h-3.5" aria-hidden="true" />

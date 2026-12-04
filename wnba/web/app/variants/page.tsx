@@ -7,7 +7,7 @@ import { HowToRead } from '@/components/HowToRead';
 export const metadata: Metadata = {
   title: 'Model Variants Breakout',
   description:
-    'Compare the 4 underlying WNBA projection model variants and the ensemble blend across projected wins and playoff/title probabilities.',
+    'Compare the 4 underlying WNBA projection model variants and the ensemble blend by projected wins and range.',
 };
 
 export default function VariantsPage() {
@@ -34,11 +34,9 @@ export default function VariantsPage() {
               <HowToRead pageKey="variants">
                 The Ensemble is not a fifth independent model — it is a fixed-weight blend of the
                 other four (35% Bottom-Up BPM, 25% Bayesian{' '}
-                <GlossaryTerm termKey="rapm" />, 20% Shot Quality/Fatigue, 20% Embeddings), so it
-                will usually track closer to the historical outcome than any single variant.
-                Compare variants by <GlossaryTerm termKey="brierScore" /> to see which one&apos;s
-                probabilities were best calibrated historically, not just which picked the most
-                winners.
+                <GlossaryTerm termKey="rapm" />, 20% Shot Quality/Fatigue, 20% Embeddings). Compare
+                variants by their projected wins and range in the divergence matrix; a larger range
+                means they disagree more.
               </HowToRead>
             </div>
           </div>

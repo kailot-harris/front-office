@@ -4,7 +4,6 @@ import React, { useState, useMemo } from 'react';
 import { TeamProjection, ModelMetadata } from '@/lib/types';
 import { GitCompare, Download } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
-import { BrierScoreComparison } from '@/components/BrierScoreComparison';
 import { exportToCsv } from '@/lib/exportToCsv';
 
 interface VariantsClientProps {
@@ -39,11 +38,10 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams }) => {
       name: 'Multi-Model Ensemble Blend',
       weightBadge: 'Combined 100%',
       description:
-        'Optimal weighted blend aggregating Production Bottom-Up (35%), Bayesian RAPM (25%), Shot-Quality Fatigue (20%), and Latent Style Embeddings (20%).',
+        'Fixed weighted blend of Production Bottom-Up (35%), Bayesian RAPM (25%), Shot-Quality Fatigue (20%), and Latent Style Embeddings (20%).',
       strengths: [
-        'Minimizes overall predictive variance and overfitting to single stat engines',
+        'Combines four variant models rather than relying on a single stat engine',
         'Balanced shrinkage against noise in early-season rotation adjustments',
-        'Consistently lowest Brier score in historical cross-validation (0.2210 vs 0.226-0.231 for single variants)',
       ],
       methodology:
         'Game-by-game Pythagorean margin expectation computed from linear blend of variant ratings, simulated over 1,000 independent seasons.',
@@ -85,7 +83,6 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams }) => {
       strengths: [
         'Penalizes teams on compressed schedules and back-to-backs crossing multiple time zones',
         'Accounts for expected eFG% based on shot location and defender proximity',
-        'Superior accuracy in second halves of road back-to-backs',
       ],
       methodology:
         'Applies fatigue discount factor and expected shot quality differential to adjust baseline team point spreads.',
@@ -140,20 +137,6 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams }) => {
           variant_rapm: rapm,
           variant_shot_fatigue: sf,
           variant_embeddings: emb,
-        },
-        variantPlayoffs: {
-          ensemble: t.ensemble_playoff_prob,
-          variant_bottom_up: t.variant_bottom_up_playoff_prob,
-          variant_rapm: t.variant_rapm_playoff_prob,
-          variant_shot_fatigue: t.variant_shot_fatigue_playoff_prob,
-          variant_embeddings: t.variant_embeddings_playoff_prob,
-        },
-        variantTitle: {
-          ensemble: t.ensemble_title_prob,
-          variant_bottom_up: t.variant_bottom_up_title_prob,
-          variant_rapm: t.variant_rapm_title_prob,
-          variant_shot_fatigue: t.variant_shot_fatigue_title_prob,
-          variant_embeddings: t.variant_embeddings_title_prob,
         },
       };
     });
@@ -260,9 +243,6 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams }) => {
           </div>
         </div>
       </div>
-
-      {/* Historical Cross-Validation: Brier Score Calibration Visualization */}
-      <BrierScoreComparison />
 
       {/* Model Divergence & Disagreement Matrix */}
       <div className="space-y-4">
