@@ -183,7 +183,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
 test('the landing page links a team page and the methodology page', async ({ page }) => {
   await page.goto('/rotations', { waitUntil: 'load' });
   await expect(page.getByTestId('rotation-team-tile')).toHaveCount(30);
-  await page.getByRole('link', { name: /New York Knicks/ }).click();
+  await page.getByTestId('rotation-team-tile').getByRole('link', { name: /New York Knicks/ }).click();
   await expect(page).toHaveURL(/\/rotations\/nyk\/?$/);
   await expect(page.locator('h1')).toContainText('New York Knicks');
   await expect(page.getByRole('region', { name: 'Rotation map', exact: true })).toBeVisible();
