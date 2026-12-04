@@ -379,23 +379,39 @@ If a runner shows **Offline** after an update:
 If the host is off or broken, clear the `CI_RUNNER` repository variable in the
 affected sport repo (Settings → Secrets and variables → Actions → Variables).
 CI goes back to GitHub-hosted runners on the next run, which bills Actions
-minutes. Set it back to `self-hosted` when the host is healthy.
+minutes (blocked while the private-repo billing limit is active; see
+`kailot-harris/NFL_analytics#95`). Set `CI_RUNNER` back to `self-hosted` when
+the host is healthy.
 
-Jobs queued while the host is off wait up to about 24 hours, then fail. Re-run
-them after the host is back, or after clearing the variable.
+Jobs queued while the host is off wait up to about 24 hours, then fail. Once
+the host is back (or after clearing `CI_RUNNER`), re-run failed or cancelled
+jobs with:
+
+```sh
+gh run rerun <run-id> -R kailot-harris/<SportRepo> --failed
+```
+
+### Host VPN note
+
+A VPN running on the Windows host disconnects all four WSL2 self-hosted
+runners from GitHub Actions at once (observed on 2026-11-30, ~18:25Z–18:41Z).
+If all four runners go **Offline** together while the host is powered on, check
+for an active VPN on the host, disconnect it, restart the four runner services
+if needed, and re-run interrupted jobs with `gh run rerun <run-id> --failed`.
 
 ## Measurements
 
-To be filled in during cutover (#154): wall-clock time per job and peak memory
-inside Ubuntu, per sport repo; results of the overlap test, the fallback drill
-and the host-off test.
+Measured from green `main` CI runs on `self-hosted` (and the 2026-11-15
+NBA/NFL overlap run below). `web` / `r` times are wall-clock job durations from
+GitHub Actions; MLB and WNBA peak memory still require sampling on the runner
+host.
 
 | Repo | `web` time | `r` time | Peak memory, `web` / `r` |
 | --- | --- | --- | --- |
-| MLB | | | |
-| WNBA | | | |
-| NBA | about 3m 12s | about 45s | 2.8 GiB / 2.0 GiB |
-| NFL | about 5m 17s | about 15s | 3.4 GiB / 1.9 GiB |
+| MLB | 4m 13s | 2m 36s | pending host measurement |
+| WNBA | 11m 53s | 8m 05s | pending host measurement |
+| NBA | 12m 43s (3m 12s lock-held) | 3m 19s (45s lock-held) | 2.8 GiB / 2.0 GiB |
+| NFL | 14m 39s (5m 17s lock-held) | 2m 42s (15s lock-held) | 3.4 GiB / 1.9 GiB |
 
 How the NBA and NFL rows were measured (2026-11-15, manual CI runs on `main`,
 both repos started at the same moment):
