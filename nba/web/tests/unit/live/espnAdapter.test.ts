@@ -1,0 +1,161 @@
+import { describe, expect, it } from 'vitest';
+import {
+  adaptBox,
+  adaptEvent,
+  adaptScoreboard,
+  adaptSummary,
+  parseClock,
+  scoreboardDates,
+  scoreboardPollMs,
+  scoreboardUrl,
+  summaryUrl,
+} from '@/lib/live/espnAdapter';
+
+function espnEvent(over: Record<string, unknown> = {}, status: Record<string, unknown> = {}) {
+  return {
+    id: '401909450',
+    date: '2026-12-05T00:00Z',
+    name: 'Philadelphia 76ers at Atlanta Hawks',
+    status: {
+      clock: 332,
+      displayClock: '5:32',
+      period: 2,
+      type: { name: 'STATUS_IN_PROGRESS', state: 'in', completed: false, detail: '5:32 - 2nd Quarter', shortDetail: '5:32 - 2nd' },
+      ...status,
+    },
+    competitions: [
+      {
+        odds: [{ details: 'ATL -1.5', provider: { name: 'x' } }],
+        competitors: [
+          { homeAway: 'home', score: '48', team: { id: '1', abbreviation: 'ATL', displayName: 'Atlanta Hawks' }, records: [] },
+          { homeAway: 'away', score: '51', team: { id: '20', abbreviation: 'PHI', displayName: 'Philadelphia 76ers' } },
+        ],
+      },
+    ],
+    ...over,
+  };
+}
+
+describe('scoreboard adapter', () => {
+  it('normalizes a live event and keeps only whitelisted fields', () => {
+    const r = adaptEvent(espnEvent());
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.game).toEqual({
+      eventId: '401909450',
+      startTime: '2026-12-05T00:00Z',
+      state: 'in',
+      statusName: 'STATUS_IN_PROGRESS',
+      detail: '5:32 - 2nd',
+      period: 2,
+      clockSec: 332,
+      displayClock: '5:32',
+      inBreak: false,
+      home: { espnId: '1', abbr: 'ATL', score: 48 },
+      away: { espnId: '20', abbr: 'PHI', score: 51 },
+    });
+    expect(JSON.stringify(r.game)).not.toMatch(/odds|details|provider|displayName/);
+  });
+  it('marks halftime as a break', () => {
+    const r = adaptEvent(espnEvent({}, { clock: 0, displayClock: '0.0', type: { name: 'STATUS_HALFTIME', state: 'in', completed: false } }));
+    expect(r.ok && r.game.inBreak).toBe(true);
+  });
+  it('treats a missing score before tip as 0 but fails a live game with a bad score', () => {
+    const pre = espnEvent({}, { period: 0, clock: 0, type: { name: 'STATUS_SCHEDULED', state: 'pre', completed: false } });
+    (pre.competitions[0].competitors[0] as Record<string, unknown>).score = undefined;
+    expect(adaptEvent(pre).ok).toBe(true);
+    const bad = espnEvent();
+    (bad.competitions[0].competitors[0] as Record<string, unknown>).score = 'abc';
+    expect(adaptEvent(bad)).toMatchObject({ ok: false, eventId: '401909450' });
+  });
+  it('fails a schema change rather than guessing', () => {
+    const r = adaptEvent(espnEvent({}, { period: 'two' }));
+    expect(r).toMatchObject({ ok: false, eventId: '401909450' });
+    expect(adaptScoreboard({ leagues: [] })).toMatchObject({ ok: false });
+    const sb = adaptScoreboard({ events: [espnEvent(), { id: 'x' }] });
+    expect(sb.ok && sb.events.map((e) => e.ok)).toEqual([true, false]);
+  });
+});
+
+describe('summary adapter', () => {
+  const play = (seq: number, clock: string, h: number, a: number) => ({
+    id: `p${seq}`,
+    sequenceNumber: String(seq),
+    text: `play ${seq}`,
+    homeScore: h,
+    awayScore: a,
+    period: { number: 1 },
+    clock: { displayValue: clock },
+    scoringPlay: h + a > 0,
+  });
+  it('keeps plays in sequence order and drops extra keys', () => {
+    const s = adaptSummary({ plays: [play(3, '10:01', 2, 0), play(1, '12:00', 0, 0)], winprobability: [{ homeWinPercentage: 0.5 }], pickcenter: [] });
+    expect(s.ok).toBe(true);
+    if (!s.ok) return;
+    expect(s.plays.map((p) => p.seq)).toEqual([1, 3]);
+    expect(s.plays[1]).toEqual({ seq: 3, period: 1, clockSec: 601, homeScore: 2, awayScore: 0, text: 'play 3', scoring: true, points: 0, type: '', teamId: null, athletes: [] });
+    expect(s.box).toBeNull();
+  });
+  it('reads play type, team, points and participants', () => {
+    const s = adaptSummary({
+      plays: [{ ...play(5, '9:00', 3, 0), scoreValue: 3, type: { text: 'Jump Shot' }, team: { id: '1' }, participants: [{ athlete: { id: 'a1' } }, { athlete: { id: 'a2' } }] }],
+    });
+    expect(s.ok && s.plays[0]).toMatchObject({ points: 3, type: 'Jump Shot', teamId: '1', athletes: ['a1', 'a2'] });
+  });
+  describe('box score', () => {
+    const keys = ['minutes', 'points', 'fieldGoalsMade-fieldGoalsAttempted', 'threePointFieldGoalsMade-threePointFieldGoalsAttempted', 'freeThrowsMade-freeThrowsAttempted', 'rebounds', 'assists', 'turnovers', 'steals', 'blocks', 'offensiveRebounds', 'defensiveRebounds', 'fouls', 'plusMinus'];
+    const athlete = (id: string, stats: string[], extra: Record<string, unknown> = {}) => ({ athlete: { id, displayName: `P ${id}`, position: { abbreviation: 'G' } }, starter: true, stats, ...extra });
+    const team = (id: string, abbr: string, athletes: unknown[], k = keys) => ({ team: { id, abbreviation: abbr }, statistics: [{ keys: k, athletes }] });
+    const line = ['30', '21', '8-15', '3-6', '2-2', '7', '5', '2', '1', '0', '1', '6', '3', '+4'];
+    it('parses players by column key, marks DNP and ignores extra keys', () => {
+      const box = adaptBox({
+        players: [team('1', 'ATL', [athlete('a', line), athlete('b', [], { didNotPlay: true, starter: false })]), team('20', 'PHI', [athlete('c', line)])],
+        odds: [{ details: 'x' }],
+      });
+      expect(box?.teams.map((t) => t.abbr)).toEqual(['ATL', 'PHI']);
+      expect(box?.teams[0].players[0]).toEqual({ id: 'a', name: 'P a', position: 'G', starter: true, dnp: false, min: 30, pts: 21, fgm: 8, fga: 15, tpm: 3, tpa: 6, ftm: 2, fta: 2, oreb: 1, dreb: 6, reb: 7, ast: 5, tov: 2, stl: 1, blk: 0, pf: 3, pm: 4 });
+      expect(box?.teams[0].players[1]).toMatchObject({ id: 'b', dnp: true, min: 0, pts: 0 });
+      expect(JSON.stringify(box)).not.toContain('details');
+    });
+    it('reads a reordered column by key', () => {
+      const rev = [...keys].reverse();
+      const box = adaptBox({ players: [team('1', 'ATL', [athlete('a', [...line].reverse())], rev), team('20', 'PHI', [athlete('c', line)])] });
+      expect(box?.teams[0].players[0]).toMatchObject({ min: 30, pts: 21, pm: 4 });
+    });
+    it('is null when a key is missing, a stat is garbled, or there are not two teams', () => {
+      expect(adaptBox({ players: [team('1', 'ATL', [athlete('a', line)], keys.slice(1)), team('20', 'PHI', [])] })).toBeNull();
+      expect(adaptBox({ players: [team('1', 'ATL', [athlete('a', ['x', ...line.slice(1)])]), team('20', 'PHI', [])] })).toBeNull();
+      expect(adaptBox({ players: [team('1', 'ATL', [])] })).toBeNull();
+      expect(adaptBox(undefined)).toBeNull();
+    });
+  });
+  it('is unavailable when most plays fail the schema', () => {
+    expect(adaptSummary({ plays: [play(1, '12:00', 0, 0), { bad: 1 }, { bad: 2 }] })).toMatchObject({ ok: false });
+    expect(adaptSummary({})).toMatchObject({ ok: false });
+  });
+  it('parses clocks', () => {
+    expect(parseClock('5:32')).toBe(332);
+    expect(parseClock('0.4')).toBeCloseTo(0.4);
+    expect(parseClock('12:00')).toBe(720);
+    expect(parseClock('soon')).toBeNull();
+  });
+});
+
+describe('polling plan', () => {
+  it('asks for the ET date, and last night too before 6 AM ET', () => {
+    expect(scoreboardDates(new Date('2026-12-05T01:30:00Z'))).toEqual(['20261204']); // 8:30 PM ET Dec 4
+    expect(scoreboardDates(new Date('2026-12-05T06:30:00Z'))).toEqual(['20261204', '20261205']); // 1:30 AM ET Dec 5
+  });
+  it('15 s live, 60 s at a break or before tip, stops when all final', () => {
+    expect(scoreboardPollMs([{ state: 'in', inBreak: false }, { state: 'pre', inBreak: false }])).toBe(15_000);
+    expect(scoreboardPollMs([{ state: 'in', inBreak: true }])).toBe(60_000);
+    expect(scoreboardPollMs([{ state: 'pre', inBreak: false }])).toBe(60_000);
+    expect(scoreboardPollMs([{ state: 'post', inBreak: false }])).toBeNull();
+  });
+  it('builds feed URLs', () => {
+    expect(scoreboardUrl('https://site.api.espn.com', '20261204')).toBe(
+      'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261204',
+    );
+    expect(summaryUrl('http://localhost:5179', '401909450')).toBe('http://localhost:5179/apis/site/v2/sports/basketball/nba/summary?event=401909450');
+  });
+});

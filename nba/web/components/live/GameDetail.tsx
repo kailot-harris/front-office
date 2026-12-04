@@ -1,0 +1,470 @@
+'use client';
+
+/**
+ * Full-width detail panel for the one live game the reader is following, with
+ * six tabs: game flow, box score, advanced box score, key moments, rotation
+ * timeline, and hot & cold vs. season. Everything is computed in the browser
+ * from the ESPN summary (play-by-play + box score); nothing is stored.
+ */
+import React, { useMemo, useState } from 'react';
+import type { BoxPlayer, BoxTeam, LiveGame, LivePlay } from '@/lib/live/espnAdapter';
+import { liveHomeWp } from '@/lib/live/liveWp';
+import { formatClock, gameSecondsAt, periodEndGameSec, periodLabel, periodStartGameSec, REGULATION_GAME_SEC } from '@/lib/live/liveClock';
+import { advancedPlayers, advancedTeams, teamTotals } from '@/lib/live/boxStats';
+import { keyMoments, type Run } from '@/lib/live/keyMoments';
+import { buildRotation, onCourtNow, type TeamRotation } from '@/lib/live/rotation';
+import { hotCold, type SeasonLine } from '@/lib/live/hotCold';
+import { useLiveSummary } from './useLiveFeed';
+
+export const DETAIL_TABS = [
+  { id: 'flow', label: 'Game flow' },
+  { id: 'box', label: 'Box score' },
+  { id: 'advanced', label: 'Advanced' },
+  { id: 'moments', label: 'Key moments' },
+  { id: 'rotation', label: 'Rotation' },
+  { id: 'hotcold', label: 'Hot & cold' },
+] as const;
+export type DetailTab = (typeof DETAIL_TABS)[number]['id'];
+
+export interface GameDetailProps {
+  gameId: string;
+  live: LiveGame;
+  homeAbbr: string;
+  awayAbbr: string;
+  margin: number;
+  sigma: number;
+  season: Readonly<Record<string, SeasonLine>>;
+}
+
+const pct1 = (x: number | null) => (x == null ? '–' : `${(x * 100).toFixed(1)}`);
+const fix1 = (x: number | null) => (x == null ? '–' : x.toFixed(1));
+const signedInt = (x: number) => (x > 0 ? `+${x}` : String(x));
+const playClock = (p: { period: number; clockSec: number }) => `${periodLabel(p.period)} ${formatClock(p.clockSec)}`;
+
+const th = 'px-1.5 py-1 font-semibold text-slate-400 text-right whitespace-nowrap';
+const td = 'px-1.5 py-0.5 text-right tabular-nums whitespace-nowrap';
+const tdName = 'px-1.5 py-0.5 text-left whitespace-nowrap';
+
+/** The game clock now, in game seconds. */
+function nowGameSec(live: LiveGame): number {
+  if (live.state === 'post') return periodEndGameSec(Math.max(4, live.period));
+  return gameSecondsAt(Math.max(1, live.period), live.clockSec);
+}
+
+function WholeGameCurve({ plays, margin, sigma, label }: { plays: LivePlay[]; margin: number; sigma: number; label: string }) {
+  const pts = plays.map((p) => ({
+    x: gameSecondsAt(p.period, p.clockSec),
+    y: liveHomeWp({ state: 'in', lead: p.homeScore - p.awayScore, period: p.period, clockSec: p.clockSec, margin, sigma }),
+  }));
+  if (pts.length < 2) return null;
+  const maxX = Math.max(REGULATION_GAME_SEC, ...pts.map((p) => p.x));
+  const W = 600;
+  const H = 120;
+  const d = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${((p.x / maxX) * W).toFixed(1)},${((1 - p.y) * H).toFixed(1)}`).join(' ');
+  return (
+    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-32" role="img" aria-label={label}>
+      {[1, 2, 3].map((q) => (
+        <line key={q} x1={(q * 720 * W) / maxX} x2={(q * 720 * W) / maxX} y1={0} y2={H} stroke="currentColor" className="text-slate-800" />
+      ))}
+      <line x1={0} x2={W} y1={H / 2} y2={H / 2} stroke="currentColor" className="text-slate-700" strokeDasharray="3 3" />
+      <path d={d} fill="none" stroke="currentColor" className="text-orange-400" strokeWidth={1.5} />
+    </svg>
+  );
+}
+
+function FlowTab({ plays, margin, sigma, homeAbbr }: { plays: LivePlay[]; margin: number; sigma: number; homeAbbr: string }) {
+  const recent = plays.filter((p) => p.type !== 'Substitution').slice(-12).reverse();
+  return (
+    <div className="space-y-2">
+      <div className="text-[11px] text-slate-500 font-mono">{homeAbbr} win probability, whole game (above the line favors {homeAbbr})</div>
+      <WholeGameCurve plays={plays} margin={margin} sigma={sigma} label={`${homeAbbr} win probability over the whole game`} />
+      <ul className="text-xs text-slate-300 space-y-0.5">
+        {recent.map((p) => (
+          <li key={p.seq} className="font-mono">
+            <span className="text-slate-500">{playClock(p)}</span> {p.text}{' '}
+            <span className="text-slate-500">
+              ({p.awayScore}-{p.homeScore})
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function BoxTable({ team, onCourt }: { team: BoxTeam; onCourt: Set<string> }) {
+  const played = team.players.filter((p) => !p.dnp);
+  const dnp = team.players.filter((p) => p.dnp);
+  const t = teamTotals(team);
+  const row = (p: BoxPlayer) => (
+    <tr key={p.id} className="border-t border-slate-800/60">
+      <td className={tdName}>
+        <span
+          className={`inline-block w-1.5 h-1.5 rounded-full mr-1.5 ${onCourt.has(p.id) ? 'bg-emerald-400' : 'bg-transparent'}`}
+          aria-label={onCourt.has(p.id) ? 'on the floor' : undefined}
+        />
+        <span className={p.starter ? 'text-white' : 'text-slate-300'}>{p.name}</span>
+        <span className="text-slate-500 ml-1">{p.position}</span>
+      </td>
+      <td className={td}>{p.min}</td>
+      <td className={`${td} text-white font-semibold`}>{p.pts}</td>
+      <td className={td}>
+        {p.fgm}-{p.fga}
+      </td>
+      <td className={td}>
+        {p.tpm}-{p.tpa}
+      </td>
+      <td className={td}>
+        {p.ftm}-{p.fta}
+      </td>
+      <td className={td}>{p.oreb}</td>
+      <td className={td}>{p.reb}</td>
+      <td className={td}>{p.ast}</td>
+      <td className={td}>{p.stl}</td>
+      <td className={td}>{p.blk}</td>
+      <td className={td}>{p.tov}</td>
+      <td className={td}>{p.pf}</td>
+      <td className={td}>{signedInt(p.pm)}</td>
+    </tr>
+  );
+  return (
+    <div className="space-y-1">
+      <div className="text-sm font-bold text-white">{team.abbr}</div>
+      <div className="overflow-x-auto">
+        <table className="w-full text-xs font-mono text-slate-300" data-testid={`box-${team.abbr}`}>
+          <thead>
+            <tr>
+              <th className={`${th} text-left`}>Player</th>
+              {['MIN', 'PTS', 'FG', '3P', 'FT', 'OREB', 'REB', 'AST', 'STL', 'BLK', 'TO', 'PF', '+/-'].map((h) => (
+                <th key={h} className={th}>
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {played.map(row)}
+            <tr className="border-t border-slate-600 text-white">
+              <td className={tdName}>Team</td>
+              <td className={td}>{t.min}</td>
+              <td className={`${td} font-semibold`}>{t.pts}</td>
+              <td className={td}>
+                {t.fgm}-{t.fga}
+              </td>
+              <td className={td}>
+                {t.tpm}-{t.tpa}
+              </td>
+              <td className={td}>
+                {t.ftm}-{t.fta}
+              </td>
+              <td className={td}>{t.oreb}</td>
+              <td className={td}>{t.reb}</td>
+              <td className={td}>{t.ast}</td>
+              <td className={td}>{t.stl}</td>
+              <td className={td}>{t.blk}</td>
+              <td className={td}>{t.tov}</td>
+              <td className={td}>{t.pf}</td>
+              <td className={td} />
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      {dnp.length > 0 && <div className="text-[11px] text-slate-500">Did not play: {dnp.map((p) => p.name).join(', ')}</div>}
+    </div>
+  );
+}
+
+function AdvancedTab({ teams, gameSec }: { teams: BoxTeam[]; gameSec: number }) {
+  const ratings = advancedTeams({ teams }, gameSec);
+  return (
+    <div className="space-y-4">
+      <div className="overflow-x-auto">
+        <table className="w-full text-xs font-mono text-slate-300" data-testid="advanced-teams">
+          <thead>
+            <tr>
+              <th className={`${th} text-left`}>Team</th>
+              {['Pace', 'ORtg', 'DRtg', 'Net', 'eFG%', 'TS%', 'TOV%', 'ORB%', 'FT rate'].map((h) => (
+                <th key={h} className={th}>
+                  {h}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {ratings.map((r) => (
+              <tr key={r.teamId} className="border-t border-slate-800/60">
+                <td className={`${tdName} text-white font-bold`}>{r.abbr}</td>
+                <td className={td}>{fix1(r.pace)}</td>
+                <td className={td}>{fix1(r.ortg)}</td>
+                <td className={td}>{fix1(r.drtg)}</td>
+                <td className={td}>{r.ortg != null && r.drtg != null ? fix1(r.ortg - r.drtg) : '–'}</td>
+                <td className={td}>{pct1(r.efg)}</td>
+                <td className={td}>{pct1(r.ts)}</td>
+                <td className={td}>{pct1(r.tovPct)}</td>
+                <td className={td}>{pct1(r.orbPct)}</td>
+                <td className={td}>{r.ftRate == null ? '–' : r.ftRate.toFixed(3)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        {teams.map((team) => (
+          <div key={team.teamId} className="space-y-1">
+            <div className="text-sm font-bold text-white">{team.abbr}</div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs font-mono text-slate-300" data-testid={`advanced-${team.abbr}`}>
+                <thead>
+                  <tr>
+                    <th className={`${th} text-left`}>Player</th>
+                    {['MIN', 'TS%', 'eFG%', 'USG%', 'AST/TO', 'GmSc'].map((h) => (
+                      <th key={h} className={th}>
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {advancedPlayers(team).map((p) => (
+                    <tr key={p.id} className="border-t border-slate-800/60">
+                      <td className={tdName}>{p.name}</td>
+                      <td className={td}>{p.min}</td>
+                      <td className={td}>{pct1(p.ts)}</td>
+                      <td className={td}>{pct1(p.efg)}</td>
+                      <td className={td}>{pct1(p.usg)}</td>
+                      <td className={td}>{fix1(p.astTo)}</td>
+                      <td className={`${td} text-white`}>{p.gmsc.toFixed(1)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ))}
+      </div>
+      <p className="text-[11px] text-slate-500 max-w-3xl">
+        Possessions are estimated as FGA − OREB + TOV + 0.44 × FTA (average of both teams). Ratings are points per 100 possessions; pace is
+        possessions per 48 minutes. USG% is the share of team possessions a player used while on the floor. GmSc is Hollinger&apos;s Game Score.
+      </p>
+    </div>
+  );
+}
+
+function MomentsTab({ plays, margin, sigma, homeAbbr, awayAbbr }: { plays: LivePlay[]; margin: number; sigma: number; homeAbbr: string; awayAbbr: string }) {
+  const km = useMemo(() => keyMoments(plays, margin, sigma), [plays, margin, sigma]);
+  const abbr = (s: 'home' | 'away') => (s === 'home' ? homeAbbr : awayAbbr);
+  const runText = (r: Run) => `${abbr(r.side)} ${r.points}-0 (${playClock({ period: r.fromPeriod, clockSec: r.fromClockSec })} to ${playClock({ period: r.toPeriod, clockSec: r.toClockSec })})`;
+  const chip = 'px-2 py-0.5 rounded-full bg-slate-500/10 text-slate-300 border border-slate-700';
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap gap-1.5 text-[11px] font-mono">
+        <span className={chip}>Lead changes: {km.leadChanges}</span>
+        <span className={chip}>Times tied: {km.ties}</span>
+        {(['away', 'home'] as const).map((s) => (
+          <span key={s} className={chip}>
+            {abbr(s)} largest lead: {km.largestLead[s] ? `${km.largestLead[s]!.lead} (${playClock(km.largestLead[s]!)})` : 'none'}
+          </span>
+        ))}
+        {km.currentRun && <span className="px-2 py-0.5 rounded-full bg-orange-500/10 text-orange-300 border border-orange-500/30">Current run: {runText(km.currentRun)}</span>}
+        {km.biggestRun && <span className={chip}>Biggest run: {runText(km.biggestRun)}</span>}
+        {(['away', 'home'] as const).map((s) =>
+          km.drought[s] != null ? (
+            <span key={`d-${s}`} className="px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-300 border border-sky-500/30">
+              {abbr(s)}: no field goal for {formatClock(km.drought[s]!)}
+            </span>
+          ) : null,
+        )}
+      </div>
+      <div>
+        <div className="text-[11px] text-slate-500 font-mono mb-1">Biggest win probability swings</div>
+        {km.swings.length === 0 ? (
+          <div className="text-xs text-slate-400">No scoring yet.</div>
+        ) : (
+          <ol className="text-xs text-slate-300 space-y-1" data-testid="key-swings">
+            {km.swings.map((s) => {
+              const toward = s.delta >= 0 ? homeAbbr : awayAbbr;
+              return (
+                <li key={s.seq} className="font-mono">
+                  <span className={s.delta >= 0 ? 'text-orange-300' : 'text-slate-200'}>
+                    {toward} +{Math.abs(s.delta * 100).toFixed(1)}% win probability
+                  </span>{' '}
+                  <span className="text-slate-500">{playClock(s)}</span> {s.text}{' '}
+                  <span className="text-slate-500">
+                    ({s.awayScore}-{s.homeScore}, {homeAbbr} {Math.round(s.wpAfter * 100)}%)
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function RotationTab({ rotation, nowSec, period }: { rotation: TeamRotation[]; nowSec: number; period: number }) {
+  const lastPeriod = Math.max(4, period);
+  const maxX = periodEndGameSec(lastPeriod);
+  const W = 600;
+  const ROW = 14;
+  const LABEL = 120;
+  return (
+    <div className="space-y-4">
+      {rotation.map((team) => (
+        <div key={team.teamId}>
+          <div className="text-sm font-bold text-white mb-1">{team.abbr}</div>
+          <svg viewBox={`0 0 ${LABEL + W} ${team.players.length * ROW + 14}`} className="w-full" role="img" aria-label={`${team.abbr} rotation`} data-testid={`rotation-${team.abbr}`}>
+            {Array.from({ length: lastPeriod }, (_, i) => i + 1).map((p) => {
+              const x = LABEL + (periodStartGameSec(p) / maxX) * W;
+              return (
+                <g key={p}>
+                  <line x1={x} x2={x} y1={0} y2={team.players.length * ROW} stroke="currentColor" className="text-slate-800" />
+                  <text x={x + 3} y={team.players.length * ROW + 11} className="fill-slate-500" fontSize={9} fontFamily="monospace">
+                    {periodLabel(p)}
+                  </text>
+                </g>
+              );
+            })}
+            {team.players.map((p, i) => (
+              <g key={p.id}>
+                <text x={0} y={i * ROW + 10} fontSize={10} fontFamily="monospace" className={p.onCourt ? 'fill-emerald-300' : 'fill-slate-300'}>
+                  {p.name.length > 18 ? `${p.name.slice(0, 17)}…` : p.name}
+                </text>
+                {p.stints.map((s, j) => (
+                  <rect
+                    key={j}
+                    x={LABEL + (s.start / maxX) * W}
+                    y={i * ROW + 2}
+                    width={Math.max(1, ((s.end - s.start) / maxX) * W)}
+                    height={ROW - 4}
+                    rx={2}
+                    className={p.starter ? 'fill-orange-400/80' : 'fill-slate-400/70'}
+                  >
+                    <title>{`${p.name}: ${formatClock(s.start)}–${formatClock(s.end)} game time`}</title>
+                  </rect>
+                ))}
+              </g>
+            ))}
+            <line x1={LABEL + (nowSec / maxX) * W} x2={LABEL + (nowSec / maxX) * W} y1={0} y2={team.players.length * ROW} stroke="currentColor" className="text-rose-400" strokeDasharray="2 2" />
+          </svg>
+        </div>
+      ))}
+      <p className="text-[11px] text-slate-500 max-w-3xl">
+        Built from substitution plays. The play-by-play does not list who starts each quarter, so those lineups are inferred from who
+        appears first in the quarter; a quarter-start change can show up a few plays late. Green names are on the floor now.
+      </p>
+    </div>
+  );
+}
+
+function HotColdTab({ teams, season }: { teams: BoxTeam[]; season: Readonly<Record<string, SeasonLine>> }) {
+  const pill = { hot: 'bg-rose-500/10 text-rose-300 border-rose-500/30', cold: 'bg-sky-500/10 text-sky-300 border-sky-500/30', normal: '', no_data: '' };
+  const label = { hot: 'Hot', cold: 'Cold', normal: '', no_data: 'no season data' };
+  return (
+    <div className="space-y-4">
+      <div className="grid gap-4 lg:grid-cols-2">
+        {teams.map((team) => (
+          <div key={team.teamId} className="space-y-1">
+            <div className="text-sm font-bold text-white">{team.abbr}</div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs font-mono text-slate-300" data-testid={`hotcold-${team.abbr}`}>
+                <thead>
+                  <tr>
+                    <th className={`${th} text-left`}>Player</th>
+                    {['MIN', 'PTS', 'Exp.', 'Diff', 'TS%', 'Season', '3P%', 'Season'].map((h, i) => (
+                      <th key={i} className={th}>
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {hotCold(team.players, season).map((r) => (
+                    <tr key={r.id} className="border-t border-slate-800/60">
+                      <td className={tdName}>
+                        {r.name}
+                        {label[r.status] && (
+                          <span className={`ml-1.5 px-1.5 rounded-full border text-[10px] ${pill[r.status] || 'border-slate-700 text-slate-500'}`}>{label[r.status]}</span>
+                        )}
+                      </td>
+                      <td className={td}>{r.min}</td>
+                      <td className={`${td} text-white`}>{r.pts}</td>
+                      <td className={td}>{fix1(r.expected)}</td>
+                      <td className={td}>{r.delta == null ? '–' : r.delta > 0 ? `+${r.delta.toFixed(1)}` : r.delta.toFixed(1)}</td>
+                      <td className={td}>{pct1(r.tsTonight)}</td>
+                      <td className={`${td} text-slate-500`}>{pct1(r.tsSeason)}</td>
+                      <td className={td}>{r.tpa > 0 ? pct1(r.tpTonight) : '–'}</td>
+                      <td className={`${td} text-slate-500`}>{pct1(r.tpSeason)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ))}
+      </div>
+      <p className="text-[11px] text-slate-500 max-w-3xl">
+        Expected points are the player&apos;s season points per minute times tonight&apos;s minutes. Hot: 8+ minutes and at least max(4, 35%)
+        above expected. Cold: 12+ minutes and that far below. Season numbers come from this site&apos;s player data as of the last refresh.
+      </p>
+    </div>
+  );
+}
+
+export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, season }: GameDetailProps) {
+  const [tab, setTab] = useState<DetailTab>('flow');
+  const summary = useLiveSummary(live.eventId, live.state);
+  const nowSec = nowGameSec(live);
+  // Away team first, matching the "AWAY @ HOME" order used on the cards.
+  const teams = useMemo(() => {
+    const t = summary.box?.teams ?? [];
+    return [...t].sort((a, b) => Number(a.teamId === live.home.espnId) - Number(b.teamId === live.home.espnId));
+  }, [summary.box, live.home.espnId]);
+  const rotation = useMemo(() => (summary.box ? buildRotation(summary.plays, { teams }, nowSec) : []), [summary.box, summary.plays, teams, nowSec]);
+  const onCourt = useMemo(() => onCourtNow(rotation), [rotation]);
+  const needsBox = tab === 'box' || tab === 'advanced' || tab === 'rotation' || tab === 'hotcold';
+
+  return (
+    <section className="bg-surface-raised border border-slate-800 rounded-xl p-4 space-y-3" data-testid={`live-detail-${gameId}`} aria-label={`${awayAbbr} at ${homeAbbr} game detail`}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="font-mono text-white text-sm">
+          <span className="font-bold">{awayAbbr}</span> {live.away.score} <span className="text-slate-500">@</span> <span className="font-bold">{homeAbbr}</span> {live.home.score}{' '}
+          <span className="text-xs text-slate-400">{live.detail}</span>
+        </div>
+      </div>
+      <div role="tablist" aria-label="Game detail views" className="flex flex-wrap gap-1 border-b border-slate-800">
+        {DETAIL_TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            id={`tab-${gameId}-${t.id}`}
+            aria-selected={tab === t.id}
+            aria-controls={`panel-${gameId}`}
+            onClick={() => setTab(t.id)}
+            className={`px-3 py-1.5 text-xs font-mono -mb-px border-b-2 ${tab === t.id ? 'border-orange-400 text-white' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" id={`panel-${gameId}`} aria-labelledby={`tab-${gameId}-${tab}`}>
+        {summary.status === 'unavailable' && <div className="text-xs text-slate-400 mb-2">Play-by-play unavailable right now; retrying.</div>}
+        {summary.status === 'loading' && <div className="text-xs text-slate-400">Loading play-by-play…</div>}
+        {summary.status !== 'loading' && needsBox && teams.length !== 2 && <div className="text-xs text-slate-400">Box score not available yet.</div>}
+        {tab === 'flow' && <FlowTab plays={summary.plays} margin={margin} sigma={sigma} homeAbbr={homeAbbr} />}
+        {tab === 'box' && teams.length === 2 && (
+          <div className="grid gap-4 xl:grid-cols-2">
+            {teams.map((t) => (
+              <BoxTable key={t.teamId} team={t} onCourt={onCourt[t.teamId] ?? new Set()} />
+            ))}
+          </div>
+        )}
+        {tab === 'advanced' && teams.length === 2 && <AdvancedTab teams={teams} gameSec={nowSec} />}
+        {tab === 'moments' && <MomentsTab plays={summary.plays} margin={margin} sigma={sigma} homeAbbr={homeAbbr} awayAbbr={awayAbbr} />}
+        {tab === 'rotation' && teams.length === 2 && <RotationTab rotation={rotation} nowSec={nowSec} period={live.period} />}
+        {tab === 'hotcold' && teams.length === 2 && <HotColdTab teams={teams} season={season} />}
+      </div>
+    </section>
+  );
+}

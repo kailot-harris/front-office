@@ -49,6 +49,12 @@ for (const route of ROUTES) {
       // The sport switcher table (front-office#212) is served by the aggregator,
       // not this app; stand in for it the way production serves it.
       await page.route('**/nav/switcher.json', (r) => r.fulfill({ json: switcherTable }));
+      // The live companion polls ESPN from the browser. ESPN's CDN answers 403 (with no CORS
+      // header) to the HeadlessChrome user agent, so a real call here would fail for reasons
+      // that say nothing about this app. Stand in for it with an empty scoreboard.
+      await page.route('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/**', (r) =>
+        r.fulfill({ json: { events: [], plays: [] }, headers: { 'access-control-allow-origin': '*' } }),
+      );
       await page.goto(route.path, { waitUntil: 'networkidle' });
 
       expect(consoleErrors, `${route.path} logged console errors`).toEqual([]);

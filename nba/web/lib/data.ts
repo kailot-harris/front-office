@@ -97,3 +97,42 @@ export function getActualTeamRecords(): Record<string, ActualTeamRecord> {
   const { matchups } = getMatchupsData();
   return deriveActualTeamRecords(matchups);
 }
+
+/** Live-model constants exported by R (export_live_params.R). The in-game companion reads sigma here, never a literal. */
+export function getLiveParams(): { sigma: number; modelVersion: string } {
+  const filePath = path.join(process.cwd(), 'public', 'data', 'live_params.json');
+  const raw = JSON.parse(fs.readFileSync(filePath, 'utf-8')) as {
+    model_version?: unknown;
+    win_probability?: { margin_sigma?: unknown };
+  };
+  const sigma = raw.win_probability?.margin_sigma;
+  if (typeof sigma !== 'number' || !Number.isFinite(sigma) || sigma <= 0) {
+    throw new Error('live_params.json: win_probability.margin_sigma must be a positive number');
+  }
+  return { sigma, modelVersion: String(raw.model_version ?? '') };
+}
+
+/**
+ * Season totals for the live companion's "Hot & cold" tab, keyed by ESPN athlete id
+ * (player_leaders.json season_totals is columnar). Only the listed teams (our codes) are kept.
+ */
+export function getSeasonPlayerLines(teams: readonly string[]): Record<string, import('./live/hotCold').SeasonLine> {
+  const filePath = path.join(process.cwd(), 'public', 'data', 'player_leaders.json');
+  const raw = JSON.parse(fs.readFileSync(filePath, 'utf-8')) as {
+    season_totals?: { players?: Record<string, unknown[]> };
+  };
+  const cols = raw.season_totals?.players;
+  const need = ['player_id', 'team', 'games', 'min', 'pts', 'fga', 'fta', 'fg3m', 'fg3a'] as const;
+  if (!cols || need.some((k) => !Array.isArray(cols[k]))) return {};
+  const keep = new Set(teams);
+  const num = (k: (typeof need)[number], i: number) => {
+    const v = Number(cols[k][i]);
+    return Number.isFinite(v) ? v : 0;
+  };
+  const out: Record<string, import('./live/hotCold').SeasonLine> = {};
+  cols.player_id.forEach((id, i) => {
+    if (!keep.has(String(cols.team[i]))) return;
+    out[String(id)] = { games: num('games', i), min: num('min', i), pts: num('pts', i), fga: num('fga', i), fta: num('fta', i), fg3m: num('fg3m', i), fg3a: num('fg3a', i) };
+  });
+  return out;
+}
