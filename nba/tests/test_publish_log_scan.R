@@ -59,5 +59,22 @@ check(grepl("^3 stage warning", d$summary), "summary reports the [FAILED] line i
 d_fatal <- .assert_log_scan(log_lines[c(3, 5)], fail_on_warnings = TRUE)
 check(isFALSE(d_fatal$pass), "a lone [FAILED] line fails the gate when fail_on_warnings is set")
 
+cat("\n[3] an isolated cap-sheet failure keeps the last good file without blocking\n")
+cap_log <- c(log_lines[3], ">>> [CAP-SHEET-FAILED] keeping the last good cba_cap_sheet.json: x")
+check(identical(.pw_kept_files(cap_log), "cba_cap_sheet.json"), "the marker exempts only the cap sheet")
+check(length(.pw_kept_files(log_lines)) == 0L, "nothing is exempt without the marker")
+check(length(.pw_kept_files(c(cap_log[2], log_lines))) == 0L, "a marker from an earlier run exempts nothing")
+d_cap <- .assert_log_scan(cap_log, fail_on_warnings = TRUE)
+check(isTRUE(d_cap$pass) && grepl("cap sheet FAILED", d_cap$summary), "D reports it and never fails on it")
+later <- Sys.time() + 3600
+setwd(REPO_ROOT)
+for (a in list(.assert_mtime_freshness, .assert_payload_provenance)) {
+  blocked <- basename(a(later)$stale)
+  kept <- basename(a(later, "cba_cap_sheet.json")$stale)
+  check("cba_cap_sheet.json" %in% blocked && identical(setdiff(blocked, kept), "cba_cap_sheet.json"),
+        "a kept cap sheet is not counted stale; every other file still is")
+}
+setwd(old_wd)
+
 cat(sprintf("\n%d passed, %d failed\n", n_pass, n_fail))
 if (n_fail > 0L) quit(status = 1L)

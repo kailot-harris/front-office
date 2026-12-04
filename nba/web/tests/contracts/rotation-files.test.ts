@@ -26,6 +26,7 @@ import {
   RotationCardsFileSchema,
   RotationEstimatesFileSchema,
   RotationIndexSchema,
+  RotationLeagueEstimatesFileSchema,
   RotationMapFileSchema,
   RotationStintsFileSchema,
 } from './schemas';
@@ -34,10 +35,18 @@ import {
   estimateViolations,
   estimatesVsCardsViolations,
   indexViolations,
+  leagueEstimatesViolations,
   mapViolations,
   stintViolations,
 } from './rotationInvariants';
-import type { RotationCardsFile, RotationEstimatesFile, RotationIndex, RotationMapFile, RotationStintsFile } from '@/lib/types';
+import type {
+  RotationCardsFile,
+  RotationEstimatesFile,
+  RotationIndex,
+  RotationLeagueEstimatesFile,
+  RotationMapFile,
+  RotationStintsFile,
+} from '@/lib/types';
 
 const PUBLISHED_DIR = path.resolve(__dirname, '../../public/data/rotations');
 const FROM_ENV = process.env.ROTATION_FILES_DIR;
@@ -120,6 +129,15 @@ describe.skipIf(!DIR)(`rotation files in ${LABEL}`, () => {
       const withFiles = new Set(files.map((f) => f.replace(/^[a-z]{3}_stints_(\d{4}-\d{2})\.json$/, '$1')));
       withFiles.add(ix.current_season);
       expect([...ix.seasons].sort()).toEqual([...withFiles].sort());
+    });
+  }
+
+  if (all.includes('league_estimates.json')) {
+    it('league_estimates.json: schema and league estimates invariants', () => {
+      const parsed = RotationLeagueEstimatesFileSchema.safeParse(read('league_estimates.json'));
+      expect(parsed.success ? [] : parsed.error.issues.slice(0, 10)).toEqual([]);
+      if (!parsed.success) return;
+      expect(leagueEstimatesViolations(parsed.data as RotationLeagueEstimatesFile).slice(0, 20)).toEqual([]);
     });
   }
 });

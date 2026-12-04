@@ -115,3 +115,12 @@ describe('Sidebar grouped navigation (#230)', () => {
     expect(within(drawer).getByRole('link', { name: /Shot Charts/i })).toBeInTheDocument();
   });
 });
+
+describe('Sidebar footer badge', () => {
+  it('shows no "verified" badge in the desktop sidebar or the mobile drawer', () => {
+    const { container } = render(<Sidebar />);
+    fireEvent.click(screen.getByLabelText('Toggle navigation menu'));
+    expect(screen.getAllByText('Pipeline Active')).toHaveLength(2);
+    expect(container.textContent).not.toContain('ADR-I Frozen Reference Compliant');
+  });
+});

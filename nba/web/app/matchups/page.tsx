@@ -43,7 +43,7 @@ export default function MatchupsPage() {
             <p className="text-slate-400 text-sm mt-1 max-w-3xl">
               Every game of the {seasonLabel} season — and only that season — bucketed into
               weekly slates. Past weeks show the real final score next to the model&apos;s pre-game
-              pick and whether it graded out correct; the active week shows live projections; upcoming
+              forecast and whether it graded out correct; the active week shows live projections; upcoming
               weeks show the pending projection with no score or result.
             </p>
             {/*
@@ -89,7 +89,7 @@ export default function MatchupsPage() {
       </div>
 
       <HowToReadDisclosure pageKey="matchups">
-        Past weeks show the real final score next to the model&rsquo;s pre-game pick, graded as
+        Past weeks show the real final score next to the model&rsquo;s pre-game forecast, graded as
         correct or not. The active week&rsquo;s projections are generated right before tip-off and
         are the only numbers on this page scored for accuracy; upcoming weeks show a pending
         projection with no result yet. The projection basis note above tells you whether a given

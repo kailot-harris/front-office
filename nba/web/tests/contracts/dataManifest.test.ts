@@ -221,7 +221,14 @@ describe('MANIFEST_SUBDIR_SPEC mirrors DM_SUBDIR_SPEC in tools/write_data_manife
   });
 
   it('accepts every rotation file kind the stage writes', () => {
-    for (const f of ['nyk_stints_2026-27.json', 'nyk_cards.json', 'nyk_estimates.json', 'nyk_map.json', 'index.json']) {
+    for (const f of [
+      'nyk_stints_2026-27.json',
+      'nyk_cards.json',
+      'nyk_estimates.json',
+      'nyk_map.json',
+      'index.json',
+      'league_estimates.json',
+    ]) {
       expect(isSubdirManifestKey(`rotations/${f}`), f).toBe(true);
     }
   });

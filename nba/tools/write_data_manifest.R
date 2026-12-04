@@ -104,8 +104,8 @@ DM_SPEC <- list(
 # fails, and the publish gate must not block on that, so max_lag_days is NULL
 # (lag_checked = FALSE). Assertion H checks top-level payloads only; the gate's
 # assertion R validates the rotation files. through_date is the latest
-# games[].game_date for stints and map files; cards and index carry no game
-# date (not_game_dated).
+# games[].game_date for stints and map files; cards, estimates, index and
+# league_estimates carry no game date (not_game_dated).
 .dm_games_date <- function(j) {
   d <- vapply(j$games %||% list(), function(g)
     if (is.null(g$game_date)) NA_character_ else as.character(g$game_date), character(1))
@@ -114,7 +114,7 @@ DM_SPEC <- list(
 }
 DM_SUBDIR_SPEC <- list(
   "rotations" = list(
-    pattern = "^([a-z]{3}_(stints_[0-9]{4}-[0-9]{2}|cards|estimates|map)|index)[.]json$",
+    pattern = "^([a-z]{3}_(stints_[0-9]{4}-[0-9]{2}|cards|estimates|map)|index|league_estimates)[.]json$",
     builder = "build_rotation_dataset.R", lag_checked = FALSE,
     coverage = function(f) if (grepl("_(stints_[0-9]{4}-[0-9]{2}|map)[.]json$", f)) .dm_games_date else NULL,
     coverage_note = "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.")

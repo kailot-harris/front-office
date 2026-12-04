@@ -142,6 +142,48 @@ source("tools/build_landing_digest.R")
                                     n_games = 0L, file = NULL))
 }
 
+# Game detail patcher (NBA_analytics#338). tools/refresh_game_details.R is
+# jsonlite and base R only; loading is fail-safe so a missing/broken helper
+# never blocks score or leaders patching.
+.rlr_game_details_env <- local({
+  env <- new.env(parent = globalenv())
+  ok <- tryCatch({ sys.source("tools/refresh_game_details.R", envir = env); TRUE },
+                 error = function(e) {
+                   message(sprintf("refresh_live_results: game detail patcher unavailable (%s); skipping game details.",
+                                   conditionMessage(e)))
+                   FALSE
+                 })
+  if (ok) env else NULL
+})
+
+#' Rebuild completed game detail files that still lack box scores
+#'
+#' Runs after leaders patching and can never undo score/leader updates: errors
+#' are caught per game inside refresh_game_details() and at the wrapper level.
+#' @return list(status, n_targets, n_updated, n_failed, updated_ids, failed_ids, files)
+.rlr_refresh_game_details <- function(games_dir, matchups, summary_fetcher = NULL,
+                                      now = Sys.time()) {
+  if (is.null(.rlr_game_details_env)) {
+    return(list(status = "patcher_unavailable", n_targets = 0L, n_updated = 0L,
+                n_failed = 0L, updated_ids = character(0), failed_ids = character(0),
+                files = character(0)))
+  }
+  fetch <- summary_fetcher %||% .rlr_game_details_env$rgd_espn_fetch_summary
+  tryCatch(
+    .rlr_game_details_env$refresh_game_details(
+      matchups = matchups,
+      games_dir = games_dir,
+      fetch_summary = fetch,
+      now = now
+    ),
+    error = function(e) list(
+      status = sprintf("error: %s", conditionMessage(e)),
+      n_targets = 0L, n_updated = 0L, n_failed = 0L,
+      updated_ids = character(0), failed_ids = character(0), files = character(0)
+    )
+  )
+}
+
 # Default lookback for the date sweep. ESPN's scoreboard is keyed by a single
 # date, so an unbounded sweep over every pending date in a 1,200-game season is
 # ~170 HTTP requests for the sake of one night's results. Three days covers the
@@ -321,6 +363,7 @@ refresh_live_results <- function(dates = NULL,
                                  today = Sys.Date(),
                                  digest_path = file.path(dirname(payload_path), LD_FILE_NAME),
                                  leaders_path = file.path(dirname(payload_path), basename(WEB_JSON_PLAYER_LEADERS)),
+                                 games_dir = file.path(dirname(payload_path), "games"),
                                  summary_fetcher = NULL,
                                  now = Sys.time()) {
   if (!file.exists(payload_path)) {
@@ -331,6 +374,26 @@ refresh_live_results <- function(dates = NULL,
   payload <- jsonlite::fromJSON(payload_path, simplifyVector = TRUE)
   payload$matchups$game_id <- as.character(payload$matchups$game_id)
 
+  # Memoize ESPN summary fetches per refresh_live_results() call so each game_id
+  # is fetched at most once across leaders + game-detail refresh.
+  base_summary_fetcher <- summary_fetcher %||%
+    (if (!is.null(.rlr_leaders_env)) .rlr_leaders_env$pl_espn_fetch_summary else NULL) %||%
+    (if (!is.null(.rlr_game_details_env)) .rlr_game_details_env$rgd_espn_fetch_summary else NULL)
+  memo_summary_fetcher <- if (is.null(base_summary_fetcher)) {
+    NULL
+  } else {
+    summary_cache <- new.env(parent = emptyenv())
+    function(game_id) {
+      key <- as.character(game_id)
+      if (exists(key, envir = summary_cache, inherits = FALSE)) {
+        return(get(key, envir = summary_cache, inherits = FALSE))
+      }
+      val <- base_summary_fetcher(game_id)
+      assign(key, val, envir = summary_cache)
+      val
+    }
+  }
+
   # Leaders run on the rows as they stand after any score patching, including
   # games an earlier run already marked final (NBA_analytics#254).
   # The landing digest is re-derived on every run, not only when scores
@@ -340,7 +403,8 @@ refresh_live_results <- function(dates = NULL,
   with_leaders <- function(res, rows) {
     digest_written <- ld_patch_digest_file(digest_path, rows, now)
     res$digest <- if (isTRUE(digest_written)) digest_path else NULL
-    res$leaders <- .rlr_refresh_leaders(leaders_path, rows, summary_fetcher)
+    res$leaders <- .rlr_refresh_leaders(leaders_path, rows, memo_summary_fetcher)
+    res$game_details <- .rlr_refresh_game_details(games_dir, rows, memo_summary_fetcher, now = now)
     res
   }
 
@@ -400,5 +464,11 @@ local({
   if (!is.null(res$leaders)) {
     cat(sprintf("League leaders: %s (%d game(s) added)%s\n", res$leaders$status, res$leaders$n_games,
                 if (is.null(res$leaders$file)) "" else sprintf(", rewrote %s", basename(res$leaders$file))))
+  }
+  if (!is.null(res$game_details)) {
+    cat(sprintf("Game details: %s (%d updated, %d failed)\n",
+                res$game_details$status,
+                res$game_details$n_updated %||% 0L,
+                res$game_details$n_failed %||% 0L))
   }
 })

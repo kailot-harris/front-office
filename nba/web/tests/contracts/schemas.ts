@@ -205,10 +205,15 @@ const DiagnosticsCalibrationSchema = z
         bin: z.string().min(1),
         midpoint: prob,
         count: z.number().int().min(0),
-        meanPredictedProb: prob,
-        empiricalWinRate: prob,
+        meanPredictedProb: prob.nullable(),
+        empiricalWinRate: prob.nullable(),
       })
-      .strict(),
+      .strict()
+      // Only an empty bin may be without figures. Payloads published earlier
+      // carry numbers in empty bins; pages ignore them.
+      .refine((b) => b.count === 0 || (b.meanPredictedProb !== null && b.empiricalWinRate !== null), {
+        message: 'a bin with games must carry meanPredictedProb and empiricalWinRate',
+      }),
   )
   .min(5);
 
@@ -233,6 +238,10 @@ const DiagnosticsResidualsSchema = z
   )
   .min(3);
 
+// No longer written by accuracy_governance.R and not read by any page; accepted
+// so payloads published earlier still validate.
+const legacyCalibrationStatus = z.string().optional();
+
 // One population of resolved predictions. Genuine pre-game forecasts and
 // hindsight-seeded rows are each reported in a block of this shape and are
 // never pooled.
@@ -245,7 +254,7 @@ const DiagnosticsBlockSchema = z
     logLoss: num.positive(),
     homeWinRate: prob,
     weightedCalibError: z.number().optional(),
-    calibrationStatus: z.string().optional(),
+    calibrationStatus: legacyCalibrationStatus,
     calibration: DiagnosticsCalibrationSchema,
     accuracyDrift: DiagnosticsAccuracyDriftSchema,
     residualDistribution: DiagnosticsResidualsSchema,
@@ -257,7 +266,7 @@ export const ModelDiagnosticsSchema = z
     generated_at: z.string().optional(),
     brierSkillScore: z.number().optional(),
     weightedCalibError: z.number().optional(),
-    calibrationStatus: z.string().optional(),
+    calibrationStatus: legacyCalibrationStatus,
     totalResolvedGames: z.number().int().positive(),
     overallAccuracy: prob,
     brierScore: num.min(0).max(1),
@@ -292,6 +301,16 @@ export const PlayerContractSchema = z
     salary2028: nonNeg,
     contractType: z.enum(['Guaranteed', 'Player Option', 'Team Option', 'Qualifying Offer', 'Two-Way']),
     notes: z.string().optional(),
+  })
+  .strict();
+
+export const DeadCapLineSchema = z
+  .object({
+    playerName: z.string().min(2),
+    label: z.string().min(2),
+    salary2026: nonNeg,
+    salary2027: nonNeg,
+    salary2028: nonNeg,
   })
   .strict();
 
@@ -336,6 +355,8 @@ export const FranchiseCbaProfileSchema = z
       })
       .strict(),
     contracts: z.array(PlayerContractSchema),
+    // optional until a pipeline run has written a payload that carries it
+    deadCap: z.array(DeadCapLineSchema).optional(),
   })
   .strict();
 
@@ -2009,5 +2030,67 @@ export const RotationIndexSchema = z
     current_season: seasonLabel,
     seasons: z.array(seasonLabel).min(1),
     teams: z.array(RotationIndexTeamSchema).length(30),
+  })
+  .strict();
+
+/** One qualifying (clear_of_zero) pairing in rotations/league_estimates.json. */
+export const RotationLeagueEstimateRowSchema = z
+  .object({
+    team: teamEnum,
+    ...rotationPairFields,
+    stat: rotationStatEnum,
+    stat_category: z.enum(['impact', 'style']),
+    raw: num,
+    adjusted: num,
+    interval_low: num,
+    interval_high: num,
+    se: num.positive(),
+    p_value: prob,
+    p_adjusted: prob.nullable(),
+    clear_of_zero: z.boolean(),
+    strong: z.boolean(),
+    minutes: num.min(0),
+    possessions: num.min(0),
+  })
+  .strict();
+
+export const RotationLeagueStatBucketSchema = z
+  .object({
+    total_clear: z.number().int().min(0),
+    rows: z.array(RotationLeagueEstimateRowSchema),
+  })
+  .strict();
+
+export const RotationLeagueEstimatesOptionSchema = z
+  .object({
+    min_minutes: num.positive(),
+    stats: z
+      .object({
+        net_rating: RotationLeagueStatBucketSchema,
+        off_rating: RotationLeagueStatBucketSchema,
+        def_rating: RotationLeagueStatBucketSchema,
+        ast_rate: RotationLeagueStatBucketSchema,
+        ts_pct: RotationLeagueStatBucketSchema,
+        shot_mix: RotationLeagueStatBucketSchema,
+        tov_rate: RotationLeagueStatBucketSchema,
+        oreb_rate: RotationLeagueStatBucketSchema,
+        dreb_rate: RotationLeagueStatBucketSchema,
+        usage: RotationLeagueStatBucketSchema,
+        opp_efg_pct: RotationLeagueStatBucketSchema,
+      })
+      .strict(),
+  })
+  .strict();
+
+/** rotations/league_estimates.json */
+export const RotationLeagueEstimatesFileSchema = z
+  .object({
+    generated_at: z.string().datetime(),
+    season: seasonLabel,
+    top_n: z.number().int().positive(),
+    minutes_options: z.array(num.positive()).min(1),
+    minutes_default: num.positive(),
+    missing_teams: z.array(teamEnum),
+    options: z.array(RotationLeagueEstimatesOptionSchema).min(1),
   })
   .strict();

@@ -4,7 +4,6 @@ import React, { useState, useMemo } from 'react';
 import { TeamProjection, ModelMetadata } from '@/lib/types';
 import { GitCompare, Download } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
-import { BrierScoreComparison } from '@/components/BrierScoreComparison';
 import { AnimatedMediaCard } from '@/components/AnimatedMediaCard';
 import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import { exportToCsv } from '@/lib/exportToCsv';
@@ -90,11 +89,10 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams, metadata 
       name: 'Multi-Model Ensemble Blend',
       weightBadge: 'Combined 100%',
       description:
-        'Optimal weighted blend aggregating Production Bottom-Up (35%), Possession-Level RAPM (25%), Shot-Quality Fatigue (20%), and Latent Style Embeddings (20%).',
+        'Fixed weighted blend of Production Bottom-Up (35%), Possession-Level RAPM (25%), Shot-Quality Fatigue (20%), and Latent Style Embeddings (20%).',
       strengths: [
-        'Minimizes overall predictive variance and overfitting to single stat engines',
+        'Combines four variant models rather than relying on a single stat engine',
         'Balanced shrinkage against noise in early-season rotation adjustments',
-        'Consistently lowest Brier score in historical cross-validation (0.2284 vs 0.237-0.244 for single variants)',
       ],
       methodology:
         'Game-by-game Pythagorean margin expectation computed from linear blend of variant offensive and defensive ratings, simulated over 1,000 independent seasons.',
@@ -136,7 +134,6 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams, metadata 
       strengths: [
         'Penalizes teams on 3-in-4 nights and back-to-backs crossing multiple time zones',
         'Accounts for expected eFG% based on shot location and defender proximity',
-        'Superior accuracy in second halves of road back-to-backs',
       ],
       methodology:
         'Applies fatigue discount factor and expected shot quality differential to adjust baseline team projected margins.',
@@ -345,9 +342,6 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams, metadata 
           </div>
         </div>
       </div>
-
-      {/* Historical Cross-Validation: Brier Score Calibration Visualization */}
-      <BrierScoreComparison />
 
       {/* Offensive vs Defensive Efficiency Net Rating Quadrant Scatter Animation */}
       <div className="pt-2">

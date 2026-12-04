@@ -30,6 +30,15 @@ export interface CbaHandcuffs {
   signAndTradeHardCapped: boolean | null; // Triggered if acquiring S&T player
 }
 
+/** Salary still charged to a team for a player now elsewhere. */
+export interface DeadCapLine {
+  playerName: string;
+  label: string;                          // "Dead cap: <player>"
+  salary2026: number;                     // in millions
+  salary2027: number;
+  salary2028: number;
+}
+
 export interface FranchiseCbaProfile {
   teamAbbr: string;
   teamName: string;
@@ -53,6 +62,7 @@ export interface FranchiseCbaProfile {
   projectedCapSpace2028: number | null;   // cap room in 2028 offseason
   handcuffs: CbaHandcuffs;
   contracts: PlayerContract[];
+  deadCap?: DeadCapLine[];
 }
 
 export interface CbaLeagueOverview {

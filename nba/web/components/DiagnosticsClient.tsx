@@ -1,11 +1,17 @@
 'use client';
 
 import React, { useRef } from 'react';
-import { ModelDiagnostics, ModelMetadata } from '@/lib/types';
+import { CalibrationBin, ModelDiagnostics, ModelMetadata } from '@/lib/types';
 import { Target, CheckCircle2, TrendingUp, BarChart2, ShieldCheck, Download } from 'lucide-react';
 import { seasonEndYearLabel } from '@/lib/season';
 import { exportSvgAsPng } from '@/lib/exportSvgAsPng';
 import { exportToCsv } from '@/lib/exportToCsv';
+
+type FilledBin = CalibrationBin & { meanPredictedProb: number; empiricalWinRate: number };
+
+/** A bin with no games has no figures to draw or export. */
+const isFilledBin = (bin: CalibrationBin): bin is FilledBin =>
+  bin.count > 0 && bin.meanPredictedProb !== null && bin.empiricalWinRate !== null;
 
 interface DiagnosticsClientProps {
   diagnostics: ModelDiagnostics;
@@ -18,6 +24,7 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({
 }) => {
   const maxResidualCount = Math.max(...diagnostics.residualDistribution.map((d) => d.count));
   const calibrationCardRef = useRef<HTMLDivElement | null>(null);
+  const filledBins = diagnostics.calibration.filter(isFilledBin);
 
   const handleExportCalibrationPng = () => {
     if (calibrationCardRef.current) {
@@ -27,7 +34,7 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({
 
   const handleExportCalibrationCsv = () => {
     exportToCsv(
-      diagnostics.calibration as unknown as Record<string, unknown>[],
+      filledBins as unknown as Record<string, unknown>[],
       [
         { key: 'bin', label: 'Probability Bin' },
         { key: 'count', label: 'Sample N' },
@@ -221,7 +228,7 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({
                   fill="none"
                   stroke="#6366f1"
                   strokeWidth="3.5"
-                  points={diagnostics.calibration
+                  points={filledBins
                     .map((bin) => {
                       const x = 40 + bin.meanPredictedProb * 320;
                       const y = 360 - bin.empiricalWinRate * 320;
@@ -231,11 +238,11 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({
                 />
 
                 {/* Data Points */}
-                {diagnostics.calibration.map((bin, i) => {
+                {filledBins.map((bin) => {
                   const x = 40 + bin.meanPredictedProb * 320;
                   const y = 360 - bin.empiricalWinRate * 320;
                   return (
-                    <g key={i}>
+                    <g key={bin.bin}>
                       <circle
                         cx={x}
                         cy={y}
@@ -293,6 +300,18 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({
               </thead>
               <tbody className="divide-y divide-slate-900 font-mono">
                 {diagnostics.calibration.map((bin) => {
+                  if (!isFilledBin(bin)) {
+                    return (
+                      <tr key={bin.bin} className="hover:bg-surface-raised/60">
+                        <td className="py-2 px-2 font-semibold text-slate-200">{bin.bin}</td>
+                        <td className="py-2 px-2 text-right text-slate-400">{bin.count}</td>
+                        <td className="py-2 px-2 text-right text-slate-500">not available</td>
+                        <td className="py-2 px-2 text-right text-slate-500">not available</td>
+                        <td className="py-2 px-2 text-right text-slate-500">not available</td>
+                      </tr>
+                    );
+                  }
+
                   const error = bin.empiricalWinRate - bin.meanPredictedProb;
                   const isClose = Math.abs(error) < 0.05;
 

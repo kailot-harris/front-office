@@ -195,9 +195,18 @@ run_stage("tools/fetch_bbref_player_contracts.R", "Fetch Basketball-Reference Pl
           output = file.path(CACHE_DIR, "bbref_player_contracts.rds"))
 run_stage("tools/fetch_bbref_salary_cap_history.R", "Fetch Basketball-Reference Salary Cap History",
           output = file.path(CACHE_DIR, "bbref_salary_cap_history.rds"))
-run_stage("tools/derive_team_payroll_from_bbref.R", "Derive Per-Team Active-Roster Payroll from BBRef Contracts",
-          output = file.path(CACHE_DIR, "bbref_team_payroll_active_roster.rds"))
-run_stage("build_cba_cap_dataset.R", "Calculate 30-Team CBA Cap Sheets, Aprons & Luxury Tax Penalties")
+# ISOLATED, like rotations: a bad contracts row fails only the cap sheet. The
+# last good cba_cap_sheet.json stays in place, and publish_web.R does not block
+# the other pages when it sees ">>> [CAP-SHEET-FAILED]".
+tryCatch({
+  message("\n>>> [STAGE] BBRef team payrolls and CBA cap sheets...")
+  source("tools/derive_team_payroll_from_bbref.R", local = FALSE)
+  source("build_cba_cap_dataset.R", local = FALSE)
+  message(">>> [COMPLETED] CBA cap sheet.")
+}, error = function(e) {
+  message(sprintf(">>> [CAP-SHEET-FAILED] keeping the last good cba_cap_sheet.json: %s",
+                  gsub("[\r\n]+", " ", conditionMessage(e))))
+})
 # These three stages are strict (a missing current-season cache or a stale output is a
 # hard stage failure) but must not stop the rest of the pipeline: a failure is recorded in
 # strict_failures, every later stage still runs, and the failures are re-reported as [FAIL] lines at the bottom (exit code unchanged).

@@ -151,7 +151,7 @@ export function listTopLevelDataFiles(): string[] {
  * the last good files and the publish gate must not block on that.
  */
 export const MANIFEST_SUBDIR_SPEC: Readonly<Record<string, RegExp>> = {
-  rotations: /^([a-z]{3}_(stints_[0-9]{4}-[0-9]{2}|cards|estimates|map)|index)\.json$/,
+  rotations: /^([a-z]{3}_(stints_[0-9]{4}-[0-9]{2}|cards|estimates|map)|index|league_estimates)\.json$/,
 };
 
 /** True when a manifest key is a non-lag-checked subdirectory dataset. */

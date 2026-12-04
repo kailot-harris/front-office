@@ -12,6 +12,7 @@ import type {
   RotationCardsFile,
   RotationEstimatesFile,
   RotationIndex,
+  RotationLeagueEstimatesFile,
   RotationMapFile,
   RotationStatCategory,
   RotationStatKey,
@@ -33,6 +34,7 @@ export const ROTATION_MAX_CARDS_PER_PAIR = 3;
 // ROTATION_ESTIMATE_MINUTES_OPTIONS / _DEFAULT in config.R (ranked estimates).
 export const ROTATION_ESTIMATE_MINUTES_OPTIONS = [100, 250, 450];
 export const ROTATION_ESTIMATE_MINUTES_DEFAULT = 250;
+export const ROTATION_LEAGUE_TOP_N = 8;
 // ROTATION_STAT_CATEGORY_<STAT> in config.R (#317). Only Impact stats are
 // tested and carded; Style stats stay in the explorer.
 export const ROTATION_STAT_CATEGORY: Record<RotationStatKey, RotationStatCategory> = {
@@ -275,5 +277,89 @@ export function estimatesVsCardsViolations(e: RotationEstimatesFile, c: Rotation
         v.push(`card ${pk} ${card.stat} missing from the ${o.min_minutes}-minute option`);
     }
   }
+  return v;
+}
+
+/**
+ * rotations/league_estimates.json (League summary grid, #294). Mirrors
+ * .rfc_check_league_estimates() in rotation_file_checks.R.
+ */
+export function leagueEstimatesViolations(f: RotationLeagueEstimatesFile): string[] {
+  const v: string[] = [];
+  if (f.top_n !== ROTATION_LEAGUE_TOP_N) v.push(`top_n ${f.top_n} != ${ROTATION_LEAGUE_TOP_N}`);
+  if (JSON.stringify(f.minutes_options) !== JSON.stringify(ROTATION_ESTIMATE_MINUTES_OPTIONS))
+    v.push(`minutes_options ${f.minutes_options.join(',')} != config`);
+  if (f.minutes_default !== ROTATION_ESTIMATE_MINUTES_DEFAULT)
+    v.push(`minutes_default ${f.minutes_default} != config`);
+  if (!f.minutes_options.includes(f.minutes_default)) v.push('minutes_default is not an option');
+  if (f.options.length !== f.minutes_options.length) v.push('options: one entry per minutes option');
+
+  const missingSet = new Set(f.missing_teams);
+  if (missingSet.size !== f.missing_teams.length) v.push('missing_teams has duplicate team codes');
+  if (JSON.stringify([...f.missing_teams].sort()) !== JSON.stringify(f.missing_teams)) {
+    v.push('missing_teams must be sorted');
+  }
+
+  f.options.forEach((o, oi) => {
+    const ow = `options[${oi}]`;
+    if (o.min_minutes !== f.minutes_options[oi]) v.push(`${ow}: min_minutes ${o.min_minutes} != minutes_options[${oi}]`);
+    const statKeys = Object.keys(o.stats);
+    if (JSON.stringify(statKeys) !== JSON.stringify([...ROTATION_STAT_KEYS])) {
+      v.push(`${ow}.stats: keys are not in contract stat order`);
+    }
+    for (const stat of ROTATION_STAT_KEYS) {
+      const bucket = o.stats[stat];
+      if (!bucket) continue;
+      const bw = `${ow}.stats.${stat}`;
+      if (bucket.rows.length > f.top_n) v.push(`${bw}: ${bucket.rows.length} rows > top_n (${f.top_n})`);
+      if (bucket.total_clear < bucket.rows.length) {
+        v.push(`${bw}: total_clear ${bucket.total_clear} < rows.length ${bucket.rows.length}`);
+      }
+      const wantLen = Math.min(f.top_n, bucket.total_clear);
+      if (bucket.rows.length !== wantLen) {
+        v.push(`${bw}: rows.length ${bucket.rows.length} != min(top_n, total_clear) ${wantLen}`);
+      }
+      const seen = new Set<string>();
+      const cat = ROTATION_STAT_CATEGORY[stat];
+      bucket.rows.forEach((r, k) => {
+        const rw = `${bw}.rows[${k}]`;
+        if (missingSet.has(r.team)) v.push(`${rw}: team ${r.team} is in missing_teams`);
+        if (r.player_a_id === r.player_b_id) v.push(`${rw}: pair is one player`);
+        if (r.stat !== stat) v.push(`${rw}: stat ${r.stat} != ${stat}`);
+        if (r.stat_category !== cat) v.push(`${rw}: stat_category ${r.stat_category} != ${cat}`);
+        if (r.minutes < o.min_minutes) v.push(`${rw}: ${r.minutes} minutes under ${o.min_minutes}`);
+        if (r.adjusted < r.interval_low || r.adjusted > r.interval_high) v.push(`${rw}: adjusted outside its interval`);
+        if (!r.clear_of_zero) v.push(`${rw}: clear_of_zero must be true`);
+        if (!(r.interval_low > 0 || r.interval_high < 0)) v.push(`${rw}: interval does not exclude zero`);
+        if (cat === 'impact') {
+          if (r.p_adjusted === null || r.p_adjusted < r.p_value - 1e-12) {
+            v.push(`${rw}: p_adjusted must be >= p_value for an Impact row`);
+          }
+        } else {
+          if (r.p_adjusted !== null) v.push(`${rw}: p_adjusted must be null for a Style row`);
+          if (r.strong) v.push(`${rw}: a Style row cannot be strong`);
+        }
+        const key = `${r.team}|${pairKey(r.player_a_id, r.player_b_id)}|${r.stat}`;
+        if (seen.has(key)) v.push(`${rw}: duplicate team, pair and stat`);
+        seen.add(key);
+
+        if (k > 0) {
+          const prev = bucket.rows[k - 1];
+          const absDiff = Math.abs(prev.adjusted) - Math.abs(r.adjusted);
+          const adjDiff = -prev.adjusted - -r.adjusted;
+          const outOfOrder =
+            absDiff < 0 ||
+            (absDiff === 0 &&
+              (adjDiff > 0 ||
+                (adjDiff === 0 &&
+                  (prev.team > r.team ||
+                    (prev.team === r.team &&
+                      (prev.player_a_id > r.player_a_id ||
+                        (prev.player_a_id === r.player_a_id && prev.player_b_id > r.player_b_id)))))));
+          if (outOfOrder) v.push(`${bw}: rows[${k}] out of abs(adjusted) descending order`);
+        }
+      });
+    }
+  });
   return v;
 }

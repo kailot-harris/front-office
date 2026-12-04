@@ -180,8 +180,9 @@ r <- .assert_rotation_files(good)
 ok("R with its default guard fails on the test fixtures", !isTRUE(r$pass) &&
      any(grepl("test-fixture marker", r$problems, fixed = TRUE)))
 ok("publish_web() runs R with the default guard",
-   any(grepl(".assert_rotation_files(file.path(WEB_DATA_DIR, \"rotations\"))",
-             deparse(body(publish_web)), fixed = TRUE)))
+   grepl(".assert_rotation_files(file.path(WEB_DATA_DIR, \"rotations\"))",
+         paste(trimws(deparse(body(publish_web), width.cutoff = 500L)), collapse = " "),
+         fixed = TRUE))
 
 # ------------------------------------------------------------------------------
 cat("5. Assertion D and the isolated rotation tag\n")
@@ -278,6 +279,56 @@ p <- V(with_est("nyk_estimates.json", function(o) {
 ok("a card missing from an option it clears", has(p, "is missing from the 250-minute option"))
 p <- V(with_est("nyk_estimates.json", function(o) { o$extra <- 1; o }))
 ok("an unexpected top-level key", has(p, "nyk_estimates.json has unexpected key(s) extra"))
+
+# ------------------------------------------------------------------------------
+cat("L. League estimates file (league_estimates.json, #294)\n")
+with_le <- function(change) {
+  d <- rotation_fixture_dir(REPO_ROOT, estimates = TRUE, league_estimates = TRUE)
+  obj <- jsonlite::fromJSON(file.path(d, "league_estimates.json"), simplifyVector = FALSE)
+  write_rotation_fixture(change(obj), file.path(d, "league_estimates.json"))
+  d
+}
+le_dir <- rotation_fixture_dir(REPO_ROOT, estimates = TRUE, league_estimates = TRUE)
+ok("fixture dir with league_estimates.json passes structural checks", identical(V(le_dir), character(0)))
+ok("with fixture guard on, league_estimates.json triggers test-fixture marker guard",
+   any(grepl("league_estimates.json: test-fixture marker", validate_rotation_files(le_dir), fixed = TRUE)))
+p <- V(with_le(function(o) { o$top_n <- NULL; o }))
+ok("league_estimates: missing top-level key caught", has(p, "league_estimates.json lacks top_n"))
+p <- V(with_le(function(o) { o$extra <- 1L; o }))
+ok("league_estimates: unexpected top-level key caught", has(p, "unexpected key(s) extra"))
+p <- V(with_le(function(o) { o$top_n <- 5L; o }))
+ok("league_estimates: wrong top_n caught", has(p, "top_n must be 8"))
+p <- V(with_le(function(o) { o$minutes_options <- list(100, 300, 450); o }))
+ok("league_estimates: wrong minutes_options caught", has(p, "is not ROTATION_ESTIMATE_MINUTES_OPTIONS"))
+p <- V(with_le(function(o) { o$minutes_default <- 100; o }))
+ok("league_estimates: wrong minutes_default caught", has(p, "is not ROTATION_ESTIMATE_MINUTES_DEFAULT"))
+p <- V(with_le(function(o) { o$missing_teams <- rev(o$missing_teams); o }))
+ok("league_estimates: unsorted missing_teams caught", has(p, "missing_teams must be sorted"))
+p <- V(with_le(function(o) {
+  o$options[[1]]$stats <- o$options[[1]]$stats[rev(names(o$options[[1]]$stats))]; o }))
+ok("league_estimates: stats not in contract order caught", has(p, "not in contract stat order"))
+p <- V(with_le(function(o) { o$options[[1]]$stats$net_rating$total_clear <- 0L; o }))
+ok("league_estimates: total_clear < length(rows) caught", has(p, "total_clear (0) < length(rows)"))
+p <- V(with_le(function(o) {
+  r <- o$options[[1]]$stats$net_rating$rows[[1]]
+  rows9 <- lapply(seq_len(9L), function(k) {
+    rr <- r; rr$player_a_id <- as.character(9100100 + k); rr
+  })
+  o$options[[1]]$stats$net_rating$rows <- rows9
+  o$options[[1]]$stats$net_rating$total_clear <- 9L; o }))
+ok("league_estimates: length(rows) > top_n caught", has(p, "exceeds top_n"))
+p <- V(with_le(function(o) { o$options[[1]]$stats$net_rating$rows[[1]]$clear_of_zero <- FALSE; o }))
+ok("league_estimates: clear_of_zero FALSE row caught", has(p, "clear_of_zero must be true"))
+p <- V(with_le(function(o) {
+  rows <- o$options[[1]]$stats$net_rating$rows
+  o$options[[1]]$stats$net_rating$rows <- rev(rows); o }))
+ok("league_estimates: rows out of abs(adjusted) order caught", has(p, "not ordered by abs(adjusted) descending"))
+p <- V(with_le(function(o) {
+  o$options[[1]]$stats$net_rating$rows[[1]]$team <- "ATL"; o }))
+ok("league_estimates: row team in missing_teams caught", has(p, "listed in missing_teams"))
+p <- V(with_le(function(o) {
+  o$options[[1]]$stats$net_rating$rows[[1]]$player_a_name <- paste("Test", ROTATION_BETTING_TERMS[[1]], "Guard"); o }))
+ok("league_estimates: betting term caught by content guard", has(p, "league_estimates.json: betting term"))
 
 cat(sprintf("\n%d checks, %d failures\n", checks, failures))
 quit(status = if (failures == 0L) 0L else 1L)

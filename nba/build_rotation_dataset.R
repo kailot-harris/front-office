@@ -11,7 +11,8 @@
 #     export_rotation_cards, ROTATION_BOOTSTRAP_N refits), estimates (every
 #     tested pairing per minutes option, export_rotation_estimates in
 #     build_rotation_estimates.R) and map (export_rotation_map);
-#   * index.json, every run.
+#   * league_estimates.json (export_rotation_league_estimates in
+#     build_rotation_league_estimates.R) and index.json, every run.
 # Teams are ROTATION_PILOT_TEAMS: all 30 teams, the ones with live rotation pages.
 #
 # STALE SEASONS
@@ -73,17 +74,19 @@ ROTATION_FAILED_TAG <- ">>> [ROTATION-FAILED]"
   if (!exists("export_rotation_stints", mode = "function")) source("build_rotation_events.R")
   if (!exists("export_rotation_cards", mode = "function")) source("build_rotation_cards.R")
   if (!exists("export_rotation_estimates", mode = "function")) source("build_rotation_estimates.R")
+  if (!exists("export_rotation_league_estimates", mode = "function")) source("build_rotation_league_estimates.R")
   if (!exists("validate_rotation_files", mode = "function")) source("rotation_file_checks.R")
   invisible(TRUE)
 }
 
 # The exporters the stage calls. Tests replace any of them; a list without
-# `estimates` (older test stubs) skips that file.
-#   stints(team, season, out_dir)                 -> writes <team>_stints_<label>.json
-#   cards(team, season, out_dir, stints_path)     -> writes <team>_cards.json
-#   estimates(team, season, out_dir, stints_path) -> writes <team>_estimates.json
-#   map(team, season, out_dir, stints_path)       -> writes <team>_map.json
-#   index(out_dir, current_season)                -> writes index.json
+# `estimates` or `league_estimates` (older test stubs) skips that file.
+#   stints(team, season, out_dir)                       -> writes <team>_stints_<label>.json
+#   cards(team, season, out_dir, stints_path)           -> writes <team>_cards.json
+#   estimates(team, season, out_dir, stints_path)       -> writes <team>_estimates.json
+#   map(team, season, out_dir, stints_path)             -> writes <team>_map.json
+#   league_estimates(publish_dir, out_dir, season)      -> writes league_estimates.json
+#   index(out_dir, current_season)                      -> writes index.json
 rotation_default_exporters <- function(n_boot = ROTATION_BOOTSTRAP_N) {
   inputs <- new.env()
   load_inputs <- function(season) {
@@ -101,6 +104,8 @@ rotation_default_exporters <- function(n_boot = ROTATION_BOOTSTRAP_N) {
       export_rotation_estimates(team, season, out_dir, stints_path = stints_path, n_boot = n_boot),
     map = function(team, season, out_dir, stints_path)
       export_rotation_map(team, season, out_dir, stints_path = stints_path, pbp = pbp_of(season)),
+    league_estimates = function(publish_dir, out_dir, current_season)
+      export_rotation_league_estimates(publish_dir, out_dir = out_dir, season = current_season),
     index = function(out_dir, current_season)
       export_rotation_index(out_dir, current_season = current_season)
   )
@@ -210,6 +215,27 @@ rotation_remove_stale_stints <- function(team, season, publish_dir) {
   })
 }
 
+# Build league_estimates.json from the published <team>_estimates.json files in
+# publish_dir, check it, and swap it in. Never throws; keeps the old file on failure.
+.rds_league_estimates <- function(season, publish_dir, stage_root, exporters, validator) {
+  tryCatch({
+    out <- file.path(stage_root, "league_estimates")
+    dir.create(out, recursive = TRUE, showWarnings = FALSE)
+    exporters$league_estimates(publish_dir, out, season)
+    if (!file.exists(file.path(out, "league_estimates.json")))
+      stop("the league_estimates export wrote no league_estimates.json")
+    probs <- validator(out)
+    if (length(probs)) stop(paste(head(probs, 5), collapse = "; "))
+    rotation_swap_in(out, publish_dir)
+    message(">>> [ROTATION] league_estimates.json published")
+    TRUE
+  }, error = function(e) {
+    .rds_note_failure("league_estimates.json",
+                      paste0(conditionMessage(e), " - the previously published league_estimates.json is kept"))
+    FALSE
+  })
+}
+
 # Build index.json against what is published now (the seasons listed are the
 # seasons that have stint files in publish_dir), check it, and swap it in.
 .rds_index <- function(season, publish_dir, stage_root, exporters, validator) {
@@ -238,7 +264,7 @@ rotation_remove_stale_stints <- function(team, season, publish_dir) {
 
 # The stage entry point. Never throws; returns, invisibly,
 # list(ok = <teams published>, failed = <teams that kept old files>,
-#      index = TRUE/FALSE, runtime_s = <seconds>).
+#      league_estimates = TRUE/FALSE/NA, index = TRUE/FALSE, runtime_s = <seconds>).
 run_rotation_dataset <- function(teams = ROTATION_PILOT_TEAMS,
                                  season = CURRENT_SEASON,
                                  publish_dir = file.path(WEB_DATA_DIR, "rotations"),
@@ -246,7 +272,8 @@ run_rotation_dataset <- function(teams = ROTATION_PILOT_TEAMS,
                                  validator = NULL,
                                  stage_root = tempfile("rotation_stage_")) {
   t0 <- proc.time()[["elapsed"]]
-  result <- list(ok = character(0), failed = character(0), index = FALSE, runtime_s = NA_real_)
+  result <- list(ok = character(0), failed = character(0), league_estimates = NA,
+                 index = FALSE, runtime_s = NA_real_)
   result <- tryCatch({
     .rds_load_modules()
     if (is.null(exporters)) exporters <- rotation_default_exporters()
@@ -255,6 +282,9 @@ run_rotation_dataset <- function(teams = ROTATION_PILOT_TEAMS,
     for (tm in teams) {
       r <- .rds_team(tm, season, publish_dir, stage_root, exporters, validator)
       if (isTRUE(r$ok)) result$ok <- c(result$ok, toupper(tm)) else result$failed <- c(result$failed, toupper(tm))
+    }
+    if (!is.null(exporters$league_estimates)) {
+      result$league_estimates <- .rds_league_estimates(season, publish_dir, stage_root, exporters, validator)
     }
     result$index <- .rds_index(season, publish_dir, stage_root, exporters, validator)
     result

@@ -40,6 +40,7 @@
 })
 
 source(file.path(.THIS_DIR, "..", "config.R"), local = TRUE)
+source(file.path(.THIS_DIR, "bbref_contracts_dedupe.R"), local = TRUE)
 
 CACHE_BBREF_PLAYER_CONTRACTS <- file.path(CACHE_DIR, "bbref_player_contracts.rds")
 CACHE_TEAM_PAYROLL_ACTIVE_ROSTER <- file.path(CACHE_DIR, "bbref_team_payroll_active_roster.rds")
@@ -118,6 +119,7 @@ derive_team_payroll_from_bbref <- function(contracts = NULL) {
 run_derive_team_payroll_from_bbref <- function() {
   cat("[BBREF_TEAM_PAYROLL] Loading", CACHE_BBREF_PLAYER_CONTRACTS, "...\n")
   contracts <- readRDS(CACHE_BBREF_PLAYER_CONTRACTS)
+  contracts <- dedupe_bbref_contracts(contracts, load_bbref_rosters(CACHE_DIR))
 
   cat("[BBREF_TEAM_PAYROLL] Aggregating by team (active-roster salary only; see file header caveat)...\n")
   team_payroll <- derive_team_payroll_from_bbref(contracts)
