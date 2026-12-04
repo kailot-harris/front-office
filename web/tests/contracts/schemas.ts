@@ -169,10 +169,13 @@ export const CalibrationBinSchema = z
     bin: z.string().min(1),
     midpoint: prob,
     count: z.number().int().min(0),
-    meanPredictedProb: prob,
-    empiricalWinRate: prob,
+    meanPredictedProb: prob.nullable(),
+    empiricalWinRate: prob.nullable(),
   })
-  .strict();
+  .strict()
+  .refine((b) => b.count === 0 || (b.meanPredictedProb !== null && b.empiricalWinRate !== null), {
+    message: 'a bin that holds games must carry its mean forecast and observed rate',
+  });
 
 export const AccuracyDriftEntrySchema = z
   .object({
@@ -208,16 +211,37 @@ export const ResidualBucketSchema = z
 export const ModelDiagnosticsSchema = z
   .object({
     generated_at: z.string().datetime(),
-    totalResolvedGames: z.number().int().positive(),
-    overallAccuracy: prob,
-    brierScore: finiteNumber.min(0).max(1),
-    logLoss: finiteNumber.positive(),
-    homeWinRate: prob,
-    calibration: z.array(CalibrationBinSchema).min(5),
-    accuracyDrift: z.array(AccuracyDriftEntrySchema).min(1),
-    residualDistribution: z.array(ResidualBucketSchema).min(3),
+    totalResolvedGames: z.number().int().min(0),
+    overallAccuracy: prob.nullable(),
+    brierScore: finiteNumber.min(0).max(1).nullable(),
+    logLoss: finiteNumber.positive().nullable(),
+    homeWinRate: prob.nullable(),
+    calibration: z.array(CalibrationBinSchema),
+    accuracyDrift: z.array(AccuracyDriftEntrySchema),
+    residualDistribution: z.array(ResidualBucketSchema),
   })
-  .strict();
+  .strict()
+  .superRefine((d, ctx) => {
+    // Either every figure is measured, or none is: a payload with no resolved
+    // games carries null metrics and empty arrays.
+    const metrics = [d.overallAccuracy, d.brierScore, d.logLoss, d.homeWinRate];
+    const ok =
+      d.totalResolvedGames > 0
+        ? metrics.every((m) => m !== null) &&
+          d.calibration.length >= 5 &&
+          d.accuracyDrift.length >= 1 &&
+          d.residualDistribution.length >= 3
+        : metrics.every((m) => m === null) &&
+          d.calibration.length === 0 &&
+          d.accuracyDrift.length === 0 &&
+          d.residualDistribution.length === 0;
+    if (!ok) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'diagnostics figures must match totalResolvedGames (all measured, or all null/empty)',
+      });
+    }
+  });
 
 // 5. cba_cap_sheet.json -> WnbaCbaLeagueOverview (lib/cbaTypes.ts)
 //

@@ -18,6 +18,7 @@ suppressPackageStartupMessages({
 
 source("config.R")
 if (file.exists("logging_utils.R")) source("logging_utils.R")
+source("diagnostics_builder.R")
 # ISSUE #157: Source PLAYOFF_FORMATS from playoff_simulator.R (without auto-running
 # its 30,000-series demo) so marquee-matchup simulations use the single canonical
 # format table rather than hardcoding bo7 flags and thresholds.
@@ -568,93 +569,7 @@ export_web_json <- function(output_dir = file.path("web", "public", "data"), syn
   # ----------------------------------------------------------------------------
   calib_path <- file.path(CACHE_DIR, "model_calibration_input.rds")
   calib_df <- if (file.exists(calib_path)) readRDS(calib_path) else NULL
-
-  if (!is.null(calib_df) && nrow(calib_df) > 0) {
-    p_win <- calib_df$.pred_Win
-    y_true <- as.integer(calib_df$target_home_win == "Win")
-
-    total_resolved <- nrow(calib_df)
-    overall_acc <- round(mean((p_win >= 0.5) == y_true), 4)
-    brier <- round(mean((p_win - y_true)^2), 4)
-    eps <- 1e-15
-    p_clamped <- pmax(eps, pmin(1 - eps, p_win))
-    log_loss <- round(-mean(y_true * log(p_clamped) + (1 - y_true) * log(1 - p_clamped)), 4)
-    home_win_rate <- round(mean(y_true), 4)
-
-    # Calibration Bins (10 bins: 0-10%, 10-20%, ..., 90-100%)
-    bins_list <- list()
-    cuts <- seq(0, 1, by = 0.1)
-    for (b in 1:10) {
-      low <- cuts[b]
-      high <- cuts[b + 1]
-      mask <- if (b == 10) (p_win >= low & p_win <= high) else (p_win >= low & p_win < high)
-      cnt <- sum(mask)
-      mean_p <- if (cnt > 0) round(mean(p_win[mask]), 3) else round((low + high) / 2, 3)
-      emp_rate <- if (cnt > 0) round(mean(y_true[mask]), 3) else 0.0
-
-      bins_list[[b]] <- list(
-        bin               = sprintf("%d-%d%%", as.integer(low * 100), as.integer(high * 100)),
-        midpoint          = round((low + high) / 2, 2),
-        count             = as.integer(cnt),
-        meanPredictedProb = mean_p,
-        empiricalWinRate  = emp_rate
-      )
-    }
-
-    # Accuracy Drift by season
-    drift_list <- list()
-    if ("season" %in% names(calib_df)) {
-      seasons <- sort(unique(calib_df$season))
-      for (s in seasons) {
-        s_mask <- calib_df$season == s
-        s_cnt <- sum(s_mask)
-        if (s_cnt > 0) {
-          s_p <- p_win[s_mask]
-          s_y <- y_true[s_mask]
-          s_acc <- round(mean((s_p >= 0.5) == s_y), 3)
-          s_brier <- round(mean((s_p - s_y)^2), 4)
-          drift_list[[length(drift_list) + 1]] <- list(
-            season     = as.character(s),
-            games      = as.integer(s_cnt),
-            accuracy   = s_acc,
-            brierScore = s_brier
-          )
-        }
-      }
-    }
-
-    # Residual distribution (residual = p_win - y_true)
-    residuals <- p_win - y_true
-    residual_dist <- list(
-      list(bucket = "< -0.4",       count = sum(residuals < -0.4),                label = "Large Under-forecast"),
-      list(bucket = "-0.4 to -0.2", count = sum(residuals >= -0.4 & residuals < -0.2), label = "Moderate Under-forecast"),
-      list(bucket = "-0.2 to 0.2",  count = sum(residuals >= -0.2 & residuals <= 0.2),  label = "Well Calibrated"),
-      list(bucket = "0.2 to 0.4",   count = sum(residuals > 0.2 & residuals <= 0.4),   label = "Moderate Over-forecast"),
-      list(bucket = "> 0.4",        count = sum(residuals > 0.4),                 label = "Large Over-forecast")
-    )
-
-    diagnostics_obj <- list(
-      totalResolvedGames   = as.integer(total_resolved),
-      overallAccuracy      = overall_acc,
-      brierScore           = brier,
-      logLoss              = log_loss,
-      homeWinRate          = home_win_rate,
-      calibration          = bins_list,
-      accuracyDrift        = drift_list,
-      residualDistribution = residual_dist
-    )
-  } else {
-    diagnostics_obj <- list(
-      totalResolvedGames   = 0L,
-      overallAccuracy      = 0.645,
-      brierScore           = 0.225,
-      logLoss              = 0.582,
-      homeWinRate          = 0.550,
-      calibration          = list(),
-      accuracyDrift        = list(),
-      residualDistribution = list()
-    )
-  }
+  diagnostics_obj <- build_wnba_diagnostics(calib_df)
 
   # ----------------------------------------------------------------------------
   # 5. Playoff Series Matchups Catalog & Historical Brackets (playoff_series_matchups.json)
@@ -1413,10 +1328,8 @@ export_web_json <- function(output_dir = file.path("web", "public", "data"), syn
   out_finals_json   <- .out(WEB_JSON_FINALS_GAME_PREDICTIONS)
   out_backtest_json <- .out(WEB_JSON_FINALS_SERIES_BACKTEST)
 
-  # diagnostics_obj is built in one of two branches above (measured, and the
-  # fallback when no resolved games are cached). The assertion-F stamp is
-  # prepended here rather than added to both literals so the branches cannot
-  # drift, and PREpended because F only scans the first 4096 bytes.
+  # The assertion-F stamp is prepended here, outside build_wnba_diagnostics(),
+  # and PREpended because F only scans the first 4096 bytes.
   diagnostics_obj <- c(
     list(generated_at = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")),
     diagnostics_obj
@@ -1425,7 +1338,7 @@ export_web_json <- function(output_dir = file.path("web", "public", "data"), syn
   write_json(teams_df, out_teams_json, pretty = TRUE, auto_unbox = TRUE)
   write_json(player_projections, out_players_json, pretty = TRUE, auto_unbox = TRUE)
   write_json(metadata_obj, out_meta_json, pretty = TRUE, auto_unbox = TRUE)
-  write_json(diagnostics_obj, out_diag_json, pretty = TRUE, auto_unbox = TRUE)
+  write_json(diagnostics_obj, out_diag_json, pretty = TRUE, auto_unbox = TRUE, na = "null")
   write_json(playoff_catalog, out_playoffs_json, pretty = TRUE, auto_unbox = TRUE)
   # Three non-default jsonlite options here, each load-bearing:
   #   null = "null"  -- an unavailable prediction's `forecast` ships as an explicit
@@ -1471,7 +1384,7 @@ export_web_json <- function(output_dir = file.path("web", "public", "data"), syn
     write_json(teams_df, file.path(CACHE_DIR, "projections_season_teams.json"), pretty = TRUE, auto_unbox = TRUE)
     write_json(player_projections, file.path(CACHE_DIR, "projections_season_players.json"), pretty = TRUE, auto_unbox = TRUE)
     write_json(metadata_obj, file.path(CACHE_DIR, "projections_models_metadata.json"), pretty = TRUE, auto_unbox = TRUE)
-    write_json(diagnostics_obj, file.path(CACHE_DIR, "projections_diagnostics.json"), pretty = TRUE, auto_unbox = TRUE)
+    write_json(diagnostics_obj, file.path(CACHE_DIR, "projections_diagnostics.json"), pretty = TRUE, auto_unbox = TRUE, na = "null")
     write_json(playoff_catalog, file.path(CACHE_DIR, "playoff_series_matchups.json"), pretty = TRUE, auto_unbox = TRUE)
     message(sprintf(">>> [EXPORT_WEB_JSON] Synced copies to %s/", CACHE_DIR))
   }
