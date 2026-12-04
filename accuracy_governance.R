@@ -36,6 +36,10 @@ if (file.exists(file.path(.THIS_DIR, "config.R"))) {
   source(file.path(.THIS_DIR, "config.R"))
 }
 
+if (file.exists(file.path(.THIS_DIR, "classification_metrics.R"))) {
+  source(file.path(.THIS_DIR, "classification_metrics.R"), local = TRUE)
+}
+
 if (!exists(".LOG_SCRIPT", inherits = FALSE)) {
   .LOG_SCRIPT <- "accuracy_governance.R"
 }
@@ -130,7 +134,35 @@ compute_forecast_governance <- function(p_pred, y_obs, n_bins = 10L, rolling_win
   )
 }
 
-run_nfl_accuracy_governance <- function() {
+compute_genuine_classification <- function(log_df) {
+  if (is.null(log_df) || !is.data.frame(log_df) || nrow(log_df) == 0L ||
+      !exists("compute_classification_report", mode = "function")) {
+    return(NULL)
+  }
+  g_rows <- log_df[log_df$log_source == "LOGGED_PREGAME" &
+                   !is.na(log_df$home_score) &
+                   !is.na(log_df$away_score), , drop = FALSE]
+  if (nrow(g_rows) == 0L) {
+    return(NULL)
+  }
+  wk_num <- suppressWarnings(as.integer(g_rows$week))
+  ord <- order(is.na(wk_num), wk_num, as.character(g_rows$week))
+  g_ord <- g_rows[ord, , drop = FALSE]
+  hw <- ifelse(
+    g_ord$home_score == g_ord$away_score,
+    NA_integer_,
+    as.integer(g_ord$home_score > g_ord$away_score)
+  )
+  compute_classification_report(
+    p_home    = g_ord$home_win_prob,
+    home_won  = hw,
+    home_team = g_ord$home_team,
+    away_team = g_ord$away_team,
+    period    = sprintf("Week %s", as.character(g_ord$week))
+  )
+}
+
+run_nfl_accuracy_governance <- function(log_df = NULL) {
   cat("\n==================================================================\n")
   cat("     FORECAST ACCURACY GOVERNANCE & CALIBRATION ENGINE (NFL)       \n")
   cat("==================================================================\n\n")
@@ -162,6 +194,19 @@ run_nfl_accuracy_governance <- function() {
 
   gov <- compute_forecast_governance(all_games$predicted_win_prob, all_games$home_win)
 
+  pred_log_df <- log_df
+  if (is.null(pred_log_df)) {
+    pred_log_path <- if (exists("CACHE_PREDICTION_ACCURACY_LOG")) {
+      CACHE_PREDICTION_ACCURACY_LOG
+    } else {
+      file.path(CACHE_DIR, "prediction_accuracy_log.rds")
+    }
+    if (file.exists(pred_log_path)) {
+      pred_log_df <- tryCatch(readRDS(pred_log_path), error = function(e) NULL)
+    }
+  }
+  gov$classification <- compute_genuine_classification(pred_log_df)
+
   out_rds <- file.path(CACHE_DIR, "accuracy_governance.rds")
   saveRDS(gov, out_rds)
 
@@ -174,6 +219,6 @@ run_nfl_accuracy_governance <- function() {
   invisible(gov)
 }
 
-if (!interactive()) {
+if (!interactive() && !nzchar(Sys.getenv("NFL_SKIP_STAGE_AUTORUN", ""))) {
   run_nfl_accuracy_governance()
 }

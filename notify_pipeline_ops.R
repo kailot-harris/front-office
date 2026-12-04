@@ -36,12 +36,63 @@ if (file.exists(file.path(.THIS_DIR, "config.R"))) {
   source(file.path(.THIS_DIR, "config.R"))
 }
 
+if (file.exists(file.path(.THIS_DIR, "classification_metrics.R"))) {
+  source(file.path(.THIS_DIR, "classification_metrics.R"), local = TRUE)
+}
+
 if (!exists(".LOG_SCRIPT", inherits = FALSE)) {
   .LOG_SCRIPT <- "notify_pipeline_ops.R"
 }
 
 if (!exists("CACHE_DIR", inherits = FALSE)) {
   CACHE_DIR <- if (exists("PROJECT_DIR", inherits = FALSE)) file.path(PROJECT_DIR, "cache") else "cache"
+}
+
+.genuine_classification_from_log <- function(log_df) {
+  if (is.null(log_df) || !is.data.frame(log_df) || nrow(log_df) == 0L ||
+      !exists("compute_classification_report", mode = "function")) {
+    return(NULL)
+  }
+  g_rows <- log_df[log_df$log_source == "LOGGED_PREGAME" &
+                   !is.na(log_df$home_score) &
+                   !is.na(log_df$away_score), , drop = FALSE]
+  if (nrow(g_rows) == 0L) {
+    return(NULL)
+  }
+  wk_num <- suppressWarnings(as.integer(g_rows$week))
+  ord <- order(is.na(wk_num), wk_num, as.character(g_rows$week))
+  g_ord <- g_rows[ord, , drop = FALSE]
+  hw <- ifelse(
+    g_ord$home_score == g_ord$away_score,
+    NA_integer_,
+    as.integer(g_ord$home_score > g_ord$away_score)
+  )
+  compute_classification_report(
+    p_home    = g_ord$home_win_prob,
+    home_won  = hw,
+    home_team = g_ord$home_team,
+    away_team = g_ord$away_team,
+    period    = sprintf("Week %s", as.character(g_ord$week))
+  )
+}
+
+build_health_description <- function(gov, genuine_classification = NULL) {
+  if (is.null(gov)) {
+    return("**Pipeline Status:** :white_check_mark: Ingestion & Model Projections Healthy\n**Anomalies:** Zero detected")
+  }
+  cls_report <- if (!is.null(genuine_classification)) genuine_classification else gov$classification
+  cls_line <- if (!is.null(cls_report) && exists("format_classification_line", mode = "function")) {
+    format_classification_line(cls_report)
+  } else {
+    NULL
+  }
+  cls_suffix <- if (!is.null(cls_line) && nzchar(cls_line)) paste0("\n", cls_line) else ""
+  sprintf(
+    "**Pipeline Status:** :white_check_mark: Completed Successfully\n**Evaluated Games:** %d\n**Straight-Up Accuracy:** %.1f%% (Rolling 30: %.1f%%)%s\n**Brier Score:** %.4f (BSS: +%.2f%% vs 50/50)\n**Log-Loss:** %.4f | **ECE:** %.4f",
+    gov$total_games, gov$su_accuracy * 100, gov$rolling_su_accuracy * 100,
+    cls_suffix,
+    gov$brier_score, gov$brier_skill_score_tossup * 100, gov$log_loss, gov$ece
+  )
 }
 
 run_notify_pipeline_ops <- function(sport = "NFL") {
@@ -60,15 +111,23 @@ run_notify_pipeline_ops <- function(sport = "NFL") {
   gov_file <- file.path(CACHE_DIR, "accuracy_governance.rds")
   gov <- if (file.exists(gov_file)) readRDS(gov_file) else NULL
 
-  health_desc <- if (!is.null(gov)) {
-    sprintf(
-      "**Pipeline Status:** :white_check_mark: Completed Successfully\n**Evaluated Games:** %d\n**Straight-Up Accuracy:** %.1f%% (Rolling 30: %.1f%%)\n**Brier Score:** %.4f (BSS: +%.2f%% vs 50/50)\n**Log-Loss:** %.4f | **ECE:** %.4f",
-      gov$total_games, gov$su_accuracy * 100, gov$rolling_su_accuracy * 100,
-      gov$brier_score, gov$brier_skill_score_tossup * 100, gov$log_loss, gov$ece
-    )
+  genuine_cls <- if (!is.null(gov) && !is.null(gov$classification)) {
+    gov$classification
   } else {
-    "**Pipeline Status:** :white_check_mark: Ingestion & Model Projections Healthy\n**Anomalies:** Zero detected"
+    pred_log_file <- if (exists("CACHE_PREDICTION_ACCURACY_LOG")) {
+      CACHE_PREDICTION_ACCURACY_LOG
+    } else {
+      file.path(CACHE_DIR, "prediction_accuracy_log.rds")
+    }
+    if (file.exists(pred_log_file)) {
+      pred_log <- tryCatch(readRDS(pred_log_file), error = function(e) NULL)
+      .genuine_classification_from_log(pred_log)
+    } else {
+      NULL
+    }
   }
+
+  health_desc <- build_health_description(gov, genuine_classification = genuine_cls)
 
   embeds[[length(embeds) + 1]] <- list(
     title       = sprintf(":satellite: %s Pipeline Health & Telemetry", sport),
@@ -154,6 +213,7 @@ run_notify_pipeline_ops <- function(sport = "NFL") {
   invisible(TRUE)
 }
 
-if (!interactive()) {
+# Tests set NOTIFY_OPS_LIBRARY_ONLY <- TRUE to load the helpers without dispatching.
+if (!interactive() && !isTRUE(get0("NOTIFY_OPS_LIBRARY_ONLY", inherits = TRUE))) {
   run_notify_pipeline_ops("NFL")
 }

@@ -6,6 +6,7 @@ import { ShieldCheck, Target, Activity, BarChart2, Download } from 'lucide-react
 import { exportToCsv } from '@/lib/exportToCsv';
 import { GlossaryTerm } from './Glossary';
 import { HowToRead } from './HowToRead';
+import { ClassificationPanel } from './ClassificationPanel';
 
 const NOT_AVAILABLE = 'not available';
 
@@ -348,6 +349,16 @@ export default function DiagnosticsClient({ data }: DiagnosticsClientProps) {
           </table>
         </div>
       </div>
+
+      {/* Classification Matrix, Metrics, and Breakdowns per Population */}
+      <ClassificationPanel
+        report={data.genuine_pregame?.classification}
+        title="Genuine pre-game forecasts"
+      />
+      <ClassificationPanel
+        report={data.historical_backtest?.classification}
+        title="Historical backtest"
+      />
     </div>
   );
 }

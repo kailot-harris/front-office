@@ -72,6 +72,31 @@ export const GLOSSARY_TERMS: GlossaryEntry[] = [
     definition:
       'Pass Rate Over Expected: how much more (or less) often a team actually passes compared to what down, distance, score, and time situation would predict for a league-average team.',
   },
+  {
+    term: 'precision',
+    definition:
+      'Among games where the home team was forecast to win, the share the home team actually won. Higher precision means fewer false alarms when forecasting the home side.',
+  },
+  {
+    term: 'recall',
+    definition:
+      'Also called sensitivity: among games the home team actually won, the share the model forecast the home team to win.',
+  },
+  {
+    term: 'specificity',
+    definition:
+      'Also called selectivity: among games the away team actually won, the share the model forecast the away team to win.',
+  },
+  {
+    term: 'F1',
+    definition:
+      'The harmonic mean of precision and recall for home-win forecasts, balancing false home-win forecasts against missed home wins on a 0 to 100% scale.',
+  },
+  {
+    term: 'confusion matrix',
+    definition:
+      'A 2x2 table comparing what the model forecast (home team vs. away team) against what actually happened on the field, separating outcomes into true positives, false positives, false negatives, and true negatives.',
+  },
 ];
 
 /** Looks up a glossary entry by term (case-insensitive, ignoring parenthetical text). */

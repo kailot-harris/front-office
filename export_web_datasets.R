@@ -34,6 +34,7 @@ source("R/gif_duration.R")
 source("R/media_generated_at.R")
 source("web_media_index.R")
 source("backtest_summary.R")
+source("classification_metrics.R")
 
 # log_warn()/log_info() live in logging_utils.R. run_full_pipeline.R already source()s it
 # before any stage runs, so this guard only fires when the exporter is invoked directly
@@ -41,6 +42,104 @@ source("backtest_summary.R")
 # logging_utils.R only defines functions - it writes nothing until a log_*() call.
 if (!exists("log_warn", mode = "function")) source("logging_utils.R")
 if (!exists("build_game_details", mode = "function")) source("tools/game_details_builder.R")
+
+.build_pred_block_classification <- function(rows) {
+  if (is.null(rows) || nrow(rows) == 0L) {
+    return(compute_classification_report(
+      numeric(), integer(), character(), character(), character()
+    ))
+  }
+  wk_num <- suppressWarnings(as.integer(rows$week))
+  ord <- order(is.na(wk_num), wk_num, as.character(rows$week))
+  rows_ord <- rows[ord, , drop = FALSE]
+  hw <- ifelse(
+    rows_ord$home_score == rows_ord$away_score,
+    NA_integer_,
+    as.integer(rows_ord$home_score > rows_ord$away_score)
+  )
+  compute_classification_report(
+    p_home    = rows_ord$home_win_prob,
+    home_won  = hw,
+    home_team = rows_ord$home_team,
+    away_team = rows_ord$away_team,
+    period    = sprintf("Week %s", as.character(rows_ord$week))
+  )
+}
+
+build_prediction_track_record_blocks <- function(pred_log_df) {
+  genuine_block <- if (!is.null(pred_log_df) && nrow(pred_log_df) > 0) {
+    g_rows <- pred_log_df[pred_log_df$log_source == "LOGGED_PREGAME" &
+                          !is.na(pred_log_df$home_score) &
+                          !is.na(pred_log_df$away_score), , drop = FALSE]
+    if (nrow(g_rows) > 0) {
+      h_win <- as.integer(g_rows$home_score > g_rows$away_score)
+      p <- pmin(pmax(as.numeric(g_rows$home_win_prob), 1e-6), 1 - 1e-6)
+      list(
+        n_games        = as.integer(nrow(g_rows)),
+        accuracy       = round(mean(as.integer(g_rows$prediction_correct)) * 100, 1),
+        brier          = round(mean(as.numeric(g_rows$brier_score)), 4),
+        logloss        = round(-mean(h_win * log(p) + (1 - h_win) * log(1 - p)), 4),
+        classification = .build_pred_block_classification(g_rows)
+      )
+    } else {
+      list(
+        n_games        = 0L,
+        accuracy       = NULL,
+        brier          = NULL,
+        logloss        = NULL,
+        classification = .build_pred_block_classification(NULL)
+      )
+    }
+  } else {
+    list(
+      n_games        = 0L,
+      accuracy       = NULL,
+      brier          = NULL,
+      logloss        = NULL,
+      classification = .build_pred_block_classification(NULL)
+    )
+  }
+
+  backtest_block <- if (!is.null(pred_log_df) && nrow(pred_log_df) > 0) {
+    b_rows <- pred_log_df[pred_log_df$log_source == "BACKTEST_PREWEEK" &
+                          !is.na(pred_log_df$home_score) &
+                          !is.na(pred_log_df$away_score), , drop = FALSE]
+    if (nrow(b_rows) > 0) {
+      h_win <- as.integer(b_rows$home_score > b_rows$away_score)
+      p <- pmin(pmax(as.numeric(b_rows$home_win_prob), 1e-6), 1 - 1e-6)
+      list(
+        n_games        = as.integer(nrow(b_rows)),
+        accuracy       = round(mean(as.integer(b_rows$prediction_correct)) * 100, 1),
+        brier          = round(mean(as.numeric(b_rows$brier_score)), 4),
+        logloss        = round(-mean(h_win * log(p) + (1 - h_win) * log(1 - p)), 4),
+        classification = .build_pred_block_classification(b_rows)
+      )
+    } else {
+      list(
+        n_games            = 0L,
+        accuracy           = NA_real_,
+        brier              = NA_real_,
+        logloss            = NA_real_,
+        unavailable_reason = "No backtest-graded games in prediction accuracy log",
+        classification     = .build_pred_block_classification(NULL)
+      )
+    }
+  } else {
+    list(
+      n_games            = 0L,
+      accuracy           = NA_real_,
+      brier              = NA_real_,
+      logloss            = NA_real_,
+      unavailable_reason = "Prediction accuracy log cache not found",
+      classification     = .build_pred_block_classification(NULL)
+    )
+  }
+
+  list(
+    genuine_pregame     = genuine_block,
+    historical_backtest = backtest_block
+  )
+}
 
 run_export_web_datasets <- function() {
 
@@ -992,71 +1091,9 @@ run_export_web_datasets <- function() {
   # Owner Decision D1: Strict separation between genuine pregame headline forecasts
   # (log_source == "LOGGED_PREGAME") and historical backtest records
   # (log_source == "BACKTEST_PREWEEK").
-  genuine_block <- local({
-    if (!is.null(pred_log_df) && nrow(pred_log_df) > 0) {
-      g_rows <- pred_log_df[pred_log_df$log_source == "LOGGED_PREGAME" &
-                            !is.na(pred_log_df$home_score) &
-                            !is.na(pred_log_df$away_score), ]
-      if (nrow(g_rows) > 0) {
-        h_win <- as.integer(g_rows$home_score > g_rows$away_score)
-        p <- pmin(pmax(as.numeric(g_rows$home_win_prob), 1e-6), 1 - 1e-6)
-        list(
-          n_games  = as.integer(nrow(g_rows)),
-          accuracy = round(mean(as.integer(g_rows$prediction_correct)) * 100, 1),
-          brier    = round(mean(as.numeric(g_rows$brier_score)), 4),
-          logloss  = round(-mean(h_win * log(p) + (1 - h_win) * log(1 - p)), 4)
-        )
-      } else {
-        list(
-          n_games  = 0L,
-          accuracy = NULL,
-          brier    = NULL,
-          logloss  = NULL
-        )
-      }
-    } else {
-      list(
-        n_games  = 0L,
-        accuracy = NULL,
-        brier    = NULL,
-        logloss  = NULL
-      )
-    }
-  })
-
-  backtest_block <- local({
-    if (!is.null(pred_log_df) && nrow(pred_log_df) > 0) {
-      b_rows <- pred_log_df[pred_log_df$log_source == "BACKTEST_PREWEEK" &
-                            !is.na(pred_log_df$home_score) &
-                            !is.na(pred_log_df$away_score), ]
-      if (nrow(b_rows) > 0) {
-        h_win <- as.integer(b_rows$home_score > b_rows$away_score)
-        p <- pmin(pmax(as.numeric(b_rows$home_win_prob), 1e-6), 1 - 1e-6)
-        list(
-          n_games  = as.integer(nrow(b_rows)),
-          accuracy = round(mean(as.integer(b_rows$prediction_correct)) * 100, 1),
-          brier    = round(mean(as.numeric(b_rows$brier_score)), 4),
-          logloss  = round(-mean(h_win * log(p) + (1 - h_win) * log(1 - p)), 4)
-        )
-      } else {
-        list(
-          n_games            = 0L,
-          accuracy           = NA_real_,
-          brier              = NA_real_,
-          logloss            = NA_real_,
-          unavailable_reason = "No backtest-graded games in prediction accuracy log"
-        )
-      }
-    } else {
-      list(
-        n_games            = 0L,
-        accuracy           = NA_real_,
-        brier              = NA_real_,
-        logloss            = NA_real_,
-        unavailable_reason = "Prediction accuracy log cache not found"
-      )
-    }
-  })
+  track_blocks <- build_prediction_track_record_blocks(pred_log_df)
+  genuine_block <- track_blocks$genuine_pregame
+  backtest_block <- track_blocks$historical_backtest
 
   diagnostics_data <- list(
     generated_at        = generated_at_utc,

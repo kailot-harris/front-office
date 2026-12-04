@@ -280,6 +280,15 @@ describe('MatchupsClient derived statistics', () => {
     const games = weekGames(completed!);
     const correct = games.filter((g) => g.prediction_correct).length;
     expect(container.textContent).toContain(`${correct} / ${games.length} Correct`);
+
+    const summary = screen.getByTestId('slate-classification-summary');
+    expect(summary.textContent).toContain('Slate classification (home wins)');
+    expect(summary.textContent).toContain('small sample');
+    expect(summary.textContent).toMatch(/TP \d+ · FP \d+ · FN \d+ · TN \d+/);
+    expect(summary.textContent).toContain('Precision:');
+    expect(summary.textContent).toContain('Recall:');
+    expect(summary.textContent).toContain('Specificity:');
+    expect(summary.textContent).toContain('F1:');
   });
 
   it('identifies the largest projected favourite in the active week', () => {
