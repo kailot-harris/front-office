@@ -1,0 +1,38 @@
+name: Check predeploy gate
+
+# front-office#250 added gate 4 (betting terms) to scripts/predeploy_gate.mjs
+# and its tests in tools/test_predeploy_betting_terms.mjs, but nothing ran the
+# tests: deploy.yml runs the gate itself on the assembled site, so a broken
+# term matcher would surface only as a failed (or wrongly passing) deploy.
+# This runs the tests on any PR or push that touches the gate, its tests or
+# their fixtures.
+#
+# No dependencies: the gate and its tests are plain Node 22 ESM.
+on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/predeploy_gate.mjs
+      - tools/test_predeploy_betting_terms.mjs
+      - tools/fixtures/wp_curves/**
+      - .github/workflows/check-predeploy-gate.yml
+  pull_request:
+    branches: [main]
+    paths:
+      - scripts/predeploy_gate.mjs
+      - tools/test_predeploy_betting_terms.mjs
+      - tools/fixtures/wp_curves/**
+      - .github/workflows/check-predeploy-gate.yml
+
+jobs:
+  test-betting-terms-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Test gate 4 (betting terms)
+        run: node tools/test_predeploy_betting_terms.mjs

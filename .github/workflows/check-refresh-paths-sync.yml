@@ -14,8 +14,17 @@ name: Check refresh paths sync
 # guard for the same failure (deploy.yml runs it on the assembled site), so a
 # change to it is tested on its PR rather than first exercised by a deploy.
 #
+# Also runs daily and on demand: the subtree-sync job pushes to main as
+# github-actions[bot], and those pushes do not trigger workflows, so a sport
+# adding a path to its refresh-results.yml never ran this check. NBA's
+# web/public/data/games and WNBA's player_leaders.json drifted that way
+# (found 2026-12-04).
+#
 # No dependencies: both scripts are plain Node.
 on:
+  schedule:
+    - cron: '0 14 * * *'
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
