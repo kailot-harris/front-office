@@ -10,7 +10,6 @@ import {
   Activity,
   Menu,
   X,
-  ShieldCheck,
   Layers,
   HelpCircle,
   Calculator,
@@ -144,7 +143,7 @@ export const NAV_ITEMS: NavItem[] = [
   {
     href: '/diagnostics',
     label: 'Diagnostics',
-    badge: 'Brier 0.2449',
+    badge: 'Calibration',
     icon: Activity,
     desc: 'Reliability curve & walk-forward drift',
   },
@@ -439,7 +438,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, seasonState }) =>
 
                     <div className="space-y-1 font-mono text-[10.5px]">
                       <div className="flex justify-between text-slate-300">
-                        <span>Neutral Pick&apos;em (0 Elo):</span>
+                        <span>Even matchup (0 Elo):</span>
                         <span className="font-bold text-white">50.0%</span>
                       </div>
                       <div className="flex justify-between text-slate-300">
@@ -476,10 +475,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, seasonState }) =>
             <span>18-Stage DAG Active</span>
           </span>
           <span className="font-mono text-[11px] text-slate-400">v1.8.0</span>
-        </div>
-        <div className="flex items-center gap-1.5 text-[11px] text-slate-400 px-1">
-          <ShieldCheck className="w-3.5 h-3.5 text-indigo-400 flex-shrink-0" />
-          <span className="truncate">Empirical Bayes & Walk-Forward Verified</span>
         </div>
         {generatedAt && (
           <div className="flex items-center justify-between text-[11px] sm:text-[10px] text-slate-400 font-mono px-1">

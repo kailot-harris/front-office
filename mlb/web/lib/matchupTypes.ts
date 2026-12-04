@@ -53,7 +53,7 @@ export interface Matchup {
   home_score: number | null;
   away_score: number | null;
   /**
-   * Whether the pre-game pick was right: (home_win_prob > 0.5) === home_won.
+   * Whether the pre-game forecast was right: (home_win_prob > 0.5) === home_won.
    * Null when the game is ungraded — either unplayed, or played without a
    * walk-forward probability (the Elo history covers the regular season only).
    */
@@ -87,7 +87,7 @@ export interface MatchupsIndex {
   completed_games: number;
   graded_games: number;
   correct_picks: number;
-  /** Season-to-date correct-pick rate in [0, 1]; null when nothing is graded. */
+  /** Season-to-date correct-forecast rate in [0, 1]; null when nothing is graded. */
   overall_accuracy: number | null;
   available_weeks: MatchupSlate[];
 }

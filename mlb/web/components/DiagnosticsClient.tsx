@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef } from 'react';
-import { ModelDiagnostics, ModelMetadata } from '@/lib/types';
+import { CalibrationBin, ModelDiagnostics, ModelMetadata } from '@/lib/types';
 import { Target, CheckCircle2, TrendingUp, BarChart2, ShieldCheck, Download } from 'lucide-react';
 import { exportSvgAsPng } from '@/lib/exportSvgAsPng';
 import { exportToCsv } from '@/lib/exportToCsv';
@@ -11,6 +11,13 @@ interface DiagnosticsClientProps {
   metadata: ModelMetadata;
 }
 
+const NOT_AVAILABLE = 'not available';
+
+const formatPct = (v: number | null, digits = 1) =>
+  v == null ? NOT_AVAILABLE : `${(v * 100).toFixed(digits)}%`;
+
+const formatScore = (v: number | null) => (v == null ? NOT_AVAILABLE : v.toFixed(4));
+
 export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({
   diagnostics,
   metadata,
@@ -18,6 +25,12 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({
   const maxResidualCount = Math.max(
     1,
     ...diagnostics.residualDistribution.map((d) => d.count)
+  );
+
+  // Bins without games have no values, so they are neither plotted nor exported.
+  const filledBins = diagnostics.calibration.filter(
+    (bin): bin is CalibrationBin & { meanPredictedProb: number; empiricalWinRate: number } =>
+      bin.count > 0 && bin.meanPredictedProb != null && bin.empiricalWinRate != null
   );
 
   const calibrationChartRef = useRef<HTMLDivElement | null>(null);
@@ -30,7 +43,7 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({
 
   const handleExportCalibrationCsv = () => {
     exportToCsv(
-      diagnostics.calibration as unknown as Record<string, unknown>[],
+      filledBins as unknown as Record<string, unknown>[],
       [
         { key: 'bin', label: 'Forecast Bin' },
         { key: 'count', label: 'Games (N)' },
@@ -51,7 +64,7 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({
             <CheckCircle2 className="w-4 h-4 text-emerald-400" />
           </div>
           <div className="text-3xl font-extrabold text-white">
-            {(diagnostics.overallAccuracy * 100).toFixed(1)}%
+            {formatPct(diagnostics.overallAccuracy)}
           </div>
           <p className="text-xs text-slate-400 mt-1">
             Over {diagnostics.totalResolvedGames.toLocaleString()} resolved MLB regular-season games
@@ -64,7 +77,7 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({
             <Target className="w-4 h-4 text-indigo-400" />
           </div>
           <div className="text-3xl font-extrabold text-indigo-400">
-            {diagnostics.brierScore.toFixed(4)}
+            {formatScore(diagnostics.brierScore)}
           </div>
           <p className="text-xs text-slate-400 mt-1">
             Mean squared error vs outcome (Benchmark 0.2500 = coin flip)
@@ -77,11 +90,11 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({
             <TrendingUp className="w-4 h-4 text-amber-400" />
           </div>
           <div className="text-3xl font-extrabold text-amber-400">
-            {diagnostics.logLoss.toFixed(4)}
+            {formatScore(diagnostics.logLoss)}
           </div>
           <p className="text-xs text-slate-400 mt-1">
             Cross-entropy loss (Weighted Calib Error:{' '}
-            {((diagnostics.weightedCalibError ?? 0.0182) * 100).toFixed(2)}%)
+            {formatPct(diagnostics.weightedCalibError, 2)})
           </p>
         </div>
 
@@ -91,11 +104,10 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({
             <ShieldCheck className="w-4 h-4 text-sky-400" />
           </div>
           <div className="text-3xl font-extrabold text-sky-400">
-            {(diagnostics.homeWinRate * 100).toFixed(1)}%
+            {formatPct(diagnostics.homeWinRate)}
           </div>
           <p className="text-xs text-slate-400 mt-1">
-            Derived HFA: +{metadata.home_court_advantage} Elo pts • Status:{' '}
-            {diagnostics.calibrationStatus ?? 'OPTIMAL'}
+            Derived HFA: +{metadata.home_court_advantage} Elo pts
           </p>
         </div>
       </div>
@@ -131,7 +143,7 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({
                 viewBox="0 0 400 400"
                 className="w-full h-full overflow-visible"
                 role="img"
-                aria-label={`MLB win probability calibration curve across ${diagnostics.calibration.length} forecast bins covering ${diagnostics.totalResolvedGames.toLocaleString()} resolved games`}
+                aria-label={`MLB win probability calibration curve across ${filledBins.length} forecast bins covering ${diagnostics.totalResolvedGames.toLocaleString()} resolved games`}
               >
                 {/* Grid lines */}
                 {[0.2, 0.4, 0.6, 0.8].map((step) => {
@@ -180,7 +192,7 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({
                   fill="none"
                   stroke="#6366f1"
                   strokeWidth="3.5"
-                  points={diagnostics.calibration
+                  points={filledBins
                     .map((bin) => {
                       const x = 40 + bin.meanPredictedProb * 320;
                       const y = 360 - bin.empiricalWinRate * 320;
@@ -190,7 +202,7 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({
                 />
 
                 {/* Data Points */}
-                {diagnostics.calibration.map((bin, i) => {
+                {filledBins.map((bin, i) => {
                   const x = 40 + bin.meanPredictedProb * 320;
                   const y = 360 - bin.empiricalWinRate * 320;
                   return (
@@ -272,23 +284,27 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({
               </thead>
               <tbody className="divide-y divide-slate-800/60 text-xs font-mono">
                 {diagnostics.calibration.map((bin) => {
-                  const err = bin.meanPredictedProb - bin.empiricalWinRate;
+                  const err =
+                    bin.meanPredictedProb == null || bin.empiricalWinRate == null
+                      ? null
+                      : bin.meanPredictedProb - bin.empiricalWinRate;
                   return (
                     <tr key={bin.bin} className="hover:bg-slate-800/40">
                       <td className="py-2.5 px-3 font-bold text-white">{bin.bin}</td>
                       <td className="py-2.5 px-3 text-right text-slate-300">{bin.count}</td>
                       <td className="py-2.5 px-3 text-right text-indigo-300">
-                        {(bin.meanPredictedProb * 100).toFixed(1)}%
+                        {formatPct(bin.meanPredictedProb)}
                       </td>
                       <td className="py-2.5 px-3 text-right text-emerald-300">
-                        {(bin.empiricalWinRate * 100).toFixed(1)}%
+                        {formatPct(bin.empiricalWinRate)}
                       </td>
                       <td
                         className={`py-2.5 px-3 text-right font-semibold ${
-                          Math.abs(err) <= 0.035 ? 'text-slate-400' : 'text-amber-400'
+                          err == null || Math.abs(err) <= 0.035 ? 'text-slate-400' : 'text-amber-400'
                         }`}
                       >
-                        {err > 0 ? `+${(err * 100).toFixed(1)}%` : `${(err * 100).toFixed(1)}%`}
+                        {err != null && err > 0 ? '+' : ''}
+                        {formatPct(err)}
                       </td>
                     </tr>
                   );
@@ -315,6 +331,9 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({
           </div>
 
           <div className="space-y-3">
+            {diagnostics.accuracyDrift.length === 0 && (
+              <p className="text-sm text-slate-400">not available</p>
+            )}
             {diagnostics.accuracyDrift.map((split) => (
               <div
                 key={split.season}
@@ -358,6 +377,9 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({
           </div>
 
           <div className="space-y-3 pt-1">
+            {diagnostics.residualDistribution.length === 0 && (
+              <p className="text-sm text-slate-400">not available</p>
+            )}
             {diagnostics.residualDistribution.map((res) => {
               const pct = Math.max(4, (res.count / maxResidualCount) * 100);
               return (

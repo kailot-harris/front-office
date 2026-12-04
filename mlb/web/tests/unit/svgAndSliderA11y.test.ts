@@ -49,8 +49,8 @@ const sampleDiagnostics: ModelDiagnostics = {
   brierScore: 0.2391,
   logLoss: 0.6712,
   homeWinRate: 0.538,
+  brierSkillScore: 0.044,
   weightedCalibError: 0.018,
-  calibrationStatus: 'OPTIMAL',
   calibration: [
     { bin: '30-40%', midpoint: 0.35, count: 210, meanPredictedProb: 0.35, empiricalWinRate: 0.34 },
     { bin: '40-50%', midpoint: 0.45, count: 520, meanPredictedProb: 0.45, empiricalWinRate: 0.46 },
@@ -202,6 +202,30 @@ describe('MLB SVG and range-slider SSR accessibility', () => {
     expect(label).toContain('4');
     expect(label).toContain('2,430');
     expect(label!.toLowerCase()).toContain('calibration');
+  });
+
+  it('DiagnosticsClient says "not available" in empty panels and labels only bins with games', () => {
+    const html = renderToStaticMarkup(
+      React.createElement(DiagnosticsClient, {
+        diagnostics: {
+          ...sampleDiagnostics,
+          calibration: [
+            ...sampleDiagnostics.calibration,
+            { bin: '70%+', midpoint: 0.75, count: 0, meanPredictedProb: null, empiricalWinRate: null },
+          ],
+          accuracyDrift: [],
+          residualDistribution: [],
+        },
+        metadata: sampleMetadata,
+      })
+    );
+    const label = extractAttr(findSvgTags(html, '0 0 400 400')[0], 'aria-label');
+    expect(label).toContain('across 4 forecast bins');
+    const [drift, residuals] = html
+      .split('Chronological Season Progression')[1]
+      .split('Prediction Residual Distribution');
+    expect(drift).toContain('not available');
+    expect(residuals).toContain('not available');
   });
 
   it('DnaManifoldScatter renders scatter <svg> with role="img", dynamic aria-label, and no aria-hidden', () => {

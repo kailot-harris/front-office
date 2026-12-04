@@ -32,6 +32,19 @@ interface RetrospectiveClientProps {
   };
 }
 
+const NOT_AVAILABLE = 'not available';
+
+/** Formats a payload value, or reads "not available" when the payload has none. */
+const show = (v: number | null | undefined, format: (n: number) => string) =>
+  v == null ? NOT_AVAILABLE : format(v);
+
+const signed = (n: number, text: string) => (n > 0 ? `+${text}` : text);
+
+const showPayroll = (v: number | null | undefined) => show(v, (n) => `$${n}M`);
+
+const showCostPerWin = (payroll: number | null | undefined, wins: number | null | undefined) =>
+  payroll == null || !wins ? NOT_AVAILABLE : `$${(payroll / wins).toFixed(2)}M`;
+
 export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
   teams,
   /* metadata */
@@ -50,52 +63,44 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
   const milPayroll = useMemo(() => cbtSheet?.teams?.find((t) => t.teamAbbr === 'MIL'), [cbtSheet]);
   const tbPayroll = useMemo(() => cbtSheet?.teams?.find((t) => t.teamAbbr === 'TB'), [cbtSheet]);
 
-  // Model calibration & variant performance
+  const wsCombinedPayroll =
+    milPayroll?.payroll2026 != null && tbPayroll?.payroll2026 != null
+      ? Number((milPayroll.payroll2026 + tbPayroll.payroll2026).toFixed(2))
+      : null;
+  const payrollFor = (abbr: string) =>
+    showPayroll(cbtSheet?.teams?.find((t) => t.teamAbbr === abbr)?.payroll2026);
+
+  // Model variants that fed the ensemble, with their blend weights
   const modelVariants = [
     {
       id: 'ensemble',
       name: 'Ensemble Multi-Model Blend',
       weight: '100%',
-      topTeam: 'MIL (97.4 W)',
-      description: 'Optimal blend (35% Pitcher Elo, 25% Bayes, 20% Pythagenpat, 20% Marcel/Bullpen). Accurately identified Milwaukee as the #1 title contender (17.1% title prob).',
-      calibration: 'Optimal (Brier 0.2449)',
-      accuracy: '56.63% (1,376 / 2,430 games)',
+      description: 'Weighted blend of the Pitcher Elo, Empirical Bayes, Pythagenpat and Marcel/Bullpen engines.',
     },
     {
       id: 'bottom_up',
       name: '4-Factor Starting-Pitcher Elo',
       weight: '35%',
-      topTeam: 'MIL (99.2 W)',
-      description: 'Heavily rewarded Milwaukee\'s rotation depth and home field factor (+14.9 Elo), projecting 99.2 wins and 97.3% playoff odds.',
-      calibration: 'High Variance in Bullpen Games',
-      accuracy: '55.80% Game-by-Game',
+      description: 'Team Elo adjusted for starting-pitcher rotation quality and home field advantage.',
     },
     {
       id: 'rapm',
       name: 'Hierarchical Empirical Bayes Talent',
       weight: '25%',
-      topTeam: 'MIL (99.6 W)',
-      description: 'Park-adjusted wOBA/xFIP partial pooling rated Milwaukee\'s run-prevention core as the highest true-talent roster in the NL (2.903 net talent score).',
-      calibration: 'Strong Prior Shrinkage',
-      accuracy: '56.12% Game-by-Game',
+      description: 'Park-adjusted wOBA/xFIP partial pooling of true roster talent.',
     },
     {
       id: 'shot_fatigue',
       name: 'Pythagenpat Run-Expectation',
       weight: '20%',
-      topTeam: 'LAD (98.4 W)',
-      description: 'Variable-exponent run differential model (exponent 1.79). Rated Milwaukee at 92.6 wins with a +136 run differential.',
-      calibration: 'Extreme Regular Season Regression',
-      accuracy: '54.95% Game-by-Game',
+      description: 'Variable-exponent run differential model of underlying run quality.',
     },
     {
       id: 'embeddings',
       name: 'Marcel 3-Year & Bullpen Fatigue',
       weight: '20%',
-      topTeam: 'MIL (95.1 W)',
-      description: 'Flagged late-season relief workload vulnerability while capturing Milwaukee\'s young position core maturation curve.',
-      calibration: 'Reliable Playoff Predictor',
-      accuracy: '55.30% Game-by-Game',
+      description: 'Multi-year player projections combined with relief workload diagnostics.',
     },
   ];
 
@@ -106,8 +111,8 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
       .flatMap((t) => {
         const cbt = cbtSheet.teams.find((c) => c.teamAbbr === t.team);
         const payroll = cbt?.payroll2026 ?? null;
-        if (payroll === null) return [];
-        const wins = t.proj_wins || 81;
+        const wins = t.proj_wins;
+        if (payroll === null || !wins) return [];
         const costPerWin = payroll / wins; // Millions per win
         return [{
           team: t.team,
@@ -115,9 +120,9 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
           league: t.league,
           wins,
           payroll,
-          cbtTier: cbt?.cbtTier || 'Unknown',
+          cbtTier: cbt?.cbtTier || NOT_AVAILABLE,
           costPerWin,
-          titleProb: t.ensemble_title_prob || 0,
+          titleProb: t.ensemble_title_prob,
         }];
       })
       .sort((a, b) => a.costPerWin - b.costPerWin);
@@ -140,20 +145,20 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
                 2026 Season Debrief
               </span>
               <span className="text-xs text-slate-400 font-mono">
-                October 29, 2026 • 2,430 Games Evaluated
+                {diagnostics.totalResolvedGames.toLocaleString()} Games Evaluated
               </span>
             </div>
             <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
               2026 MLB Sabermetric Retrospective
             </h1>
             <p className="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
-              Full postmortem and calibration audit of the 2026 Major League Baseball season. Analysis of the Milwaukee Brewers&apos; championship run, model variant reliability, and roster payroll efficiency.
+              Full postmortem and calibration audit of the 2026 Major League Baseball season. Analysis of the Milwaukee Brewers&apos; championship run, the model variants, and roster payroll efficiency.
             </p>
             <div className="max-w-xl mt-2">
               <HowToRead pageKey="retrospective">
-                This is a season-end report card. The Calibration tab grades each of the four
-                projection models against what actually happened, using <GlossaryTerm term="Brier Score" /> (lower is
-                better). The Payroll tab ranks teams by cost per projected win under the{' '}
+                This is a season-end report card. The Model Variants tab shows the walk-forward{' '}
+                <GlossaryTerm term="Brier Score" /> (lower is better) and the engines behind the
+                ensemble. The Payroll tab ranks teams by cost per projected win under the{' '}
                 <GlossaryTerm term="CBT" /> framework, and the Outliers tab surfaces the teams
                 whose actual record diverged most from their run-differential expectation.
               </HowToRead>
@@ -174,14 +179,9 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
               <span className="text-[11px] font-mono text-slate-400 uppercase tracking-wider block">
                 Walk-Forward Brier Score
               </span>
-              <div className="flex items-center justify-between mt-1">
-                <span className="font-mono font-bold text-base text-emerald-400">
-                  {diagnostics.brierScore.toFixed(4)}
-                </span>
-                <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                  Optimal
-                </span>
-              </div>
+              <span className="font-mono font-bold text-base text-emerald-400 block mt-1">
+                {show(diagnostics.brierScore, (n) => n.toFixed(4))}
+              </span>
             </div>
           </div>
         </div>
@@ -191,7 +191,7 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
       <div className="flex border-b border-slate-800 gap-2 overflow-x-auto pb-px">
         {[
           { id: 'champions', label: 'Championship Run Audit', icon: Trophy },
-          { id: 'calibration', label: 'Model Variants & Brier Accuracy', icon: Activity },
+          { id: 'calibration', label: 'Model Variants', icon: Activity },
           { id: 'payroll', label: 'CBT Payroll ROI & Surplus', icon: DollarSign },
           { id: 'outliers', label: 'Pythagorean Outliers & Luck', icon: TrendingUp },
         ].map((tab) => {
@@ -229,41 +229,37 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
                   </div>
                 </div>
                 <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30 font-semibold">
-                  #1 Seed NL
+                  {milPost ? `#${milPost.seed} Seed NL` : `NL seed ${NOT_AVAILABLE}`}
                 </span>
               </div>
-
-              <p className="text-sm text-slate-300 leading-relaxed">
-                The Brewers validated the pre-season sabermetric model consensus, which installed them as the number one overall simulation favorite with an ensemble projection of <strong>97.4 wins</strong> and a <strong>17.1% title probability</strong>.
-              </p>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
                 <div className="p-3 rounded-lg bg-surface border border-slate-800">
                   <span className="text-[11px] text-slate-400 font-mono block">Pre-Season Elo</span>
-                  <span className="text-base font-mono font-bold text-white">{mil?.elo_rating.toFixed(1)}</span>
+                  <span className="text-base font-mono font-bold text-white">{show(mil?.elo_rating, (n) => n.toFixed(1))}</span>
                 </div>
                 <div className="p-3 rounded-lg bg-surface border border-slate-800">
                   <span className="text-[11px] text-slate-400 font-mono block">Net Talent Score</span>
-                  <span className="text-base font-mono font-bold text-emerald-400">+{mil?.net_talent_score.toFixed(2)}</span>
+                  <span className="text-base font-mono font-bold text-emerald-400">{show(mil?.net_talent_score, (n) => signed(n, n.toFixed(2)))}</span>
                 </div>
                 <div className="p-3 rounded-lg bg-surface border border-slate-800">
                   <span className="text-[11px] text-slate-400 font-mono block">Run Differential</span>
-                  <span className="text-base font-mono font-bold text-white">+{mil?.run_differential}</span>
+                  <span className="text-base font-mono font-bold text-white">{show(mil?.run_differential, (n) => signed(n, String(n)))}</span>
                 </div>
                 <div className="p-3 rounded-lg bg-surface border border-slate-800">
                   <span className="text-[11px] text-slate-400 font-mono block">2026 CBT Payroll</span>
-                  <span className="text-base font-mono font-bold text-amber-400">${milPayroll?.payroll2026 ?? 148}M</span>
+                  <span className="text-base font-mono font-bold text-amber-400">{showPayroll(milPayroll?.payroll2026)}</span>
                 </div>
                 <div className="p-3 rounded-lg bg-surface border border-slate-800">
                   <span className="text-[11px] text-slate-400 font-mono block">Cost / Win</span>
                   <span className="text-base font-mono font-bold text-emerald-400">
-                    ${((milPayroll?.payroll2026 ?? 148) / (mil?.proj_wins ?? 97.4)).toFixed(2)}M
+                    {showCostPerWin(milPayroll?.payroll2026, mil?.proj_wins)}
                   </span>
                 </div>
                 <div className="p-3 rounded-lg bg-surface border border-slate-800">
                   <span className="text-[11px] text-slate-400 font-mono block">Sim WS Odds</span>
                   <span className="text-base font-mono font-bold text-amber-300">
-                    {((milPost?.pct_ws ?? 24.11)).toFixed(1)}%
+                    {show(milPost?.pct_ws, (n) => `${n.toFixed(1)}%`)}
                   </span>
                 </div>
               </div>
@@ -276,7 +272,7 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
                   <TeamLogo team="TB" size="lg" />
                   <div>
                     <h2 className="text-xl font-bold text-white">Tampa Bay Rays</h2>
-                    <span className="text-xs font-mono text-sky-400">AL Champions • AL Wild Card (Seed 4)</span>
+                    <span className="text-xs font-mono text-sky-400">AL Champions • AL Seed {tbPost?.seed ?? NOT_AVAILABLE}</span>
                   </div>
                 </div>
                 <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-sky-500/10 text-sky-300 border border-sky-500/30 font-semibold">
@@ -285,36 +281,36 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
               </div>
 
               <p className="text-sm text-slate-300 leading-relaxed">
-                Tampa Bay represented the American League after navigating through the 12-team postseason bracket from the #4 seed. Their run showcased the highest payroll efficiency in baseball at only <strong>$95M total CBT payroll</strong>.
+                Tampa Bay represented the American League after navigating through the postseason bracket.
               </p>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
                 <div className="p-3 rounded-lg bg-surface border border-slate-800">
                   <span className="text-[11px] text-slate-400 font-mono block">Pre-Season Elo</span>
-                  <span className="text-base font-mono font-bold text-white">{tb?.elo_rating.toFixed(1)}</span>
+                  <span className="text-base font-mono font-bold text-white">{show(tb?.elo_rating, (n) => n.toFixed(1))}</span>
                 </div>
                 <div className="p-3 rounded-lg bg-surface border border-slate-800">
                   <span className="text-[11px] text-slate-400 font-mono block">Rotation GameScore</span>
-                  <span className="text-base font-mono font-bold text-sky-400">{tb?.team_rgs.toFixed(1)}</span>
+                  <span className="text-base font-mono font-bold text-sky-400">{show(tb?.team_rgs, (n) => n.toFixed(1))}</span>
                 </div>
                 <div className="p-3 rounded-lg bg-surface border border-slate-800">
                   <span className="text-[11px] text-slate-400 font-mono block">Team xFIP (Bayes)</span>
-                  <span className="text-base font-mono font-bold text-white">{tb?.team_xfip_pooled.toFixed(2)}</span>
+                  <span className="text-base font-mono font-bold text-white">{show(tb?.team_xfip_pooled, (n) => n.toFixed(2))}</span>
                 </div>
                 <div className="p-3 rounded-lg bg-surface border border-slate-800">
                   <span className="text-[11px] text-slate-400 font-mono block">2026 CBT Payroll</span>
-                  <span className="text-base font-mono font-bold text-sky-400">${tbPayroll?.payroll2026 ?? 95}M</span>
+                  <span className="text-base font-mono font-bold text-sky-400">{showPayroll(tbPayroll?.payroll2026)}</span>
                 </div>
                 <div className="p-3 rounded-lg bg-surface border border-slate-800">
                   <span className="text-[11px] text-slate-400 font-mono block">Cost / Win</span>
                   <span className="text-base font-mono font-bold text-emerald-400">
-                    ${((tbPayroll?.payroll2026 ?? 95) / (tb?.proj_wins ?? 88.5)).toFixed(2)}M
+                    {showCostPerWin(tbPayroll?.payroll2026, tb?.proj_wins)}
                   </span>
                 </div>
                 <div className="p-3 rounded-lg bg-surface border border-slate-800">
                   <span className="text-[11px] text-slate-400 font-mono block">Pennant Prob</span>
                   <span className="text-base font-mono font-bold text-sky-300">
-                    {((tbPost?.pct_pennant ?? 18.45)).toFixed(1)}%
+                    {show(tbPost?.pct_pennant, (n) => `${n.toFixed(1)}%`)}
                   </span>
                 </div>
               </div>
@@ -327,23 +323,11 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
               <Sparkles className="w-4 h-4 text-amber-400" />
               Tactical Postseason Takeaways
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm text-slate-300">
+            <div className="grid grid-cols-1 gap-4 text-xs sm:text-sm text-slate-300">
               <div className="p-4 rounded-lg bg-surface border border-slate-800/80 space-y-2">
-                <span className="font-semibold text-amber-300 block">1. Bullpen Leverage Resilience</span>
+                <span className="font-semibold text-emerald-300 block">Surplus Value Over Mega Payrolls</span>
                 <p className="text-slate-400 leading-relaxed">
-                  Despite both clubs entering October with elevated bullpen fatigue indexes (MIL 97.7, TB 100.0), aggressive manager leverage deployments and day-of-rest optimization insulated late-inning high-leverage frames.
-                </p>
-              </div>
-              <div className="p-4 rounded-lg bg-surface border border-slate-800/80 space-y-2">
-                <span className="font-semibold text-sky-300 block">2. Starting Pitcher GameScore Primacy</span>
-                <p className="text-slate-400 leading-relaxed">
-                  Starting pitching depth proved decisive. The 4-Factor Pitcher Elo model accurately forecasted starter longevity as the primary differentiator in the multi-game series simulator.
-                </p>
-              </div>
-              <div className="p-4 rounded-lg bg-surface border border-slate-800/80 space-y-2">
-                <span className="font-semibold text-emerald-300 block">3. Surplus Value Over Mega Payrolls</span>
-                <p className="text-slate-400 leading-relaxed">
-                  The combined 2026 payroll of the World Series participants was $243M — less than the individual payrolls of the Mets ($318M), Dodgers ($338M), or Yankees ($308M).
+                  Combined 2026 CBT payroll of the World Series participants: {showPayroll(wsCombinedPayroll)}. Individual payrolls for comparison: Mets {payrollFor('NYM')}, Dodgers {payrollFor('LAD')}, Yankees {payrollFor('NYY')}.
                 </p>
               </div>
             </div>
@@ -358,30 +342,32 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
             <div className="rounded-xl bg-surface-raised border border-slate-800 p-5 space-y-1">
               <span className="text-xs text-slate-400 font-mono uppercase">Full Slate Brier Score</span>
               <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-mono font-black text-white">{diagnostics.brierScore.toFixed(4)}</span>
-                <span className="text-xs text-emerald-400 font-semibold font-mono">BSS: +{((diagnostics.brierSkillScore ?? 0.0204) * 100).toFixed(2)}%</span>
+                <span className="text-3xl font-mono font-black text-white">{show(diagnostics.brierScore, (n) => n.toFixed(4))}</span>
+                <span className="text-xs text-emerald-400 font-semibold font-mono">BSS: {show(diagnostics.brierSkillScore, (n) => signed(n, `${(n * 100).toFixed(2)}%`))}</span>
               </div>
               <p className="text-xs text-slate-400 pt-1">
-                Outperformed naive 50/50 baseline (0.2500) across 2,430 regular season games.
+                Naive 50/50 baseline is 0.2500. Sample: {diagnostics.totalResolvedGames.toLocaleString()} regular season games.
               </p>
             </div>
             <div className="rounded-xl bg-surface-raised border border-slate-800 p-5 space-y-1">
               <span className="text-xs text-slate-400 font-mono uppercase">Log Loss (Cross-Entropy)</span>
               <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-mono font-black text-white">{(diagnostics.logLoss ?? 0.6828).toFixed(4)}</span>
-                <span className="text-xs text-slate-400 font-mono">2,430 Games</span>
+                <span className="text-3xl font-mono font-black text-white">{show(diagnostics.logLoss, (n) => n.toFixed(4))}</span>
+                <span className="text-xs text-slate-400 font-mono">{diagnostics.totalResolvedGames.toLocaleString()} Games</span>
               </div>
               <p className="text-xs text-slate-400 pt-1">
-                Weighted Calibration Error held to a tight {(((diagnostics.weightedCalibError ?? 0.0182)) * 100).toFixed(2)}%.
+                Weighted Calibration Error: {show(diagnostics.weightedCalibError, (n) => `${(n * 100).toFixed(2)}%`)}.
               </p>
             </div>
             <div className="rounded-xl bg-surface-raised border border-slate-800 p-5 space-y-1">
-              <span className="text-xs text-slate-400 font-mono uppercase">Calibration Status</span>
+              <span className="text-xs text-slate-400 font-mono uppercase">Home Win Rate</span>
               <div className="flex items-baseline gap-2">
-                <span className="text-3xl font-mono font-black text-emerald-400">{diagnostics.calibrationStatus}</span>
+                <span className="text-3xl font-mono font-black text-emerald-400">
+                  {show(diagnostics.homeWinRate, (n) => `${(n * 100).toFixed(2)}%`)}
+                </span>
               </div>
               <p className="text-xs text-slate-400 pt-1">
-                Home win rate converged at {(((diagnostics.homeWinRate ?? 0.5284)) * 100).toFixed(2)}% (+14.9 Elo Home Court).
+                Share of resolved games won by the home team (+14.9 Elo Home Court).
               </p>
             </div>
           </div>
@@ -389,14 +375,14 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
           {/* Model Variants Breakdown */}
           <div className="rounded-xl border border-slate-800 bg-surface-raised/40 overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-800">
-              <h3 className="font-bold text-white text-base">Model Variants Calibration Comparison</h3>
+              <h3 className="font-bold text-white text-base">Model Variants</h3>
               <p className="text-xs text-slate-400 mt-0.5">
-                Comparative analysis of each distinct sabermetric engine that fed into the 2026 final ensemble.
+                Each distinct sabermetric engine that fed into the 2026 final ensemble.
               </p>
             </div>
             <div className="divide-y divide-slate-800">
               {modelVariants.map((m) => (
-                <div key={m.id} className="p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div key={m.id} className="p-5">
                   <div className="space-y-1 max-w-xl">
                     <div className="flex items-center gap-2.5">
                       <span className="font-bold text-white text-sm">{m.name}</span>
@@ -405,16 +391,6 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
                       </span>
                     </div>
                     <p className="text-xs text-slate-300/90 leading-relaxed">{m.description}</p>
-                  </div>
-                  <div className="flex items-center gap-4 text-xs font-mono">
-                    <div className="text-right">
-                      <span className="text-slate-400 block text-[11px] sm:text-[10px]">Pinnacle Team</span>
-                      <span className="text-amber-300 font-semibold">{m.topTeam}</span>
-                    </div>
-                    <div className="text-right">
-                      <span className="text-slate-400 block text-[11px] sm:text-[10px]">Game Accuracy</span>
-                      <span className="text-white font-semibold">{m.accuracy}</span>
-                    </div>
                   </div>
                 </div>
               ))}
@@ -484,7 +460,7 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
                       </td>
                       <td className="py-3 px-4 font-sans text-[11px] text-slate-400">{row.cbtTier}</td>
                       <td className="py-3 px-4 text-right font-bold text-amber-400">
-                        {(row.titleProb * 100).toFixed(1)}%
+                        {show(row.titleProb, (n) => `${(n * 100).toFixed(1)}%`)}
                       </td>
                     </tr>
                   ))}

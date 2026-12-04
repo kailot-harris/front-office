@@ -201,27 +201,27 @@ export const ModelMetadataSchema = z
 export const ModelDiagnosticsSchema = z
   .object({
     generated_at: z.string().datetime(),
-    totalResolvedGames: z.number().int().positive(),
-    overallAccuracy: prob,
-    brierScore: num.min(0).max(1),
-    brierSkillScore: num.optional(),
-    logLoss: num.positive(),
-    homeWinRate: prob,
-    weightedCalibError: nonNeg.optional(),
-    calibrationStatus: z.string().min(1).optional(),
-    calibration: z
-      .array(
-        z
-          .object({
-            bin: z.string().min(1),
-            midpoint: prob,
-            count: z.number().int().min(0),
-            meanPredictedProb: prob,
-            empiricalWinRate: prob,
-          })
-          .strict(),
-      )
-      .min(5),
+    totalResolvedGames: z.number().int().min(0),
+    overallAccuracy: prob.nullable(),
+    brierScore: num.min(0).max(1).nullable(),
+    brierSkillScore: num.nullable(),
+    logLoss: num.positive().nullable(),
+    homeWinRate: prob.nullable(),
+    weightedCalibError: nonNeg.nullable(),
+    calibration: z.array(
+      z
+        .object({
+          bin: z.string().min(1),
+          midpoint: prob,
+          count: z.number().int().min(0),
+          meanPredictedProb: prob.nullable(),
+          empiricalWinRate: prob.nullable(),
+        })
+        .strict()
+        .refine((b) => [b.meanPredictedProb, b.empiricalWinRate].every((v) => (v === null) === (b.count === 0)), {
+          message: 'a bin has values exactly when it holds games',
+        }),
+    ),
     accuracyDrift: z
       .array(
         z
@@ -232,8 +232,7 @@ export const ModelDiagnosticsSchema = z
             brierScore: num.min(0).max(1),
           })
           .strict(),
-      )
-      .min(1),
+      ),
     residualDistribution: z
       .array(
         z
@@ -243,10 +242,33 @@ export const ModelDiagnosticsSchema = z
             label: z.string().min(1),
           })
           .strict(),
-      )
-      .min(3),
+      ),
   })
-  .strict();
+  .strict()
+  .superRefine((d, ctx) => {
+    const metrics = [
+      d.overallAccuracy,
+      d.brierScore,
+      d.brierSkillScore,
+      d.logLoss,
+      d.homeWinRate,
+      d.weightedCalibError,
+    ];
+    const empty = d.totalResolvedGames === 0;
+    if (metrics.some((v) => (v === null) !== empty)) {
+      ctx.addIssue({ code: 'custom', message: 'metrics are null exactly when no games are resolved' });
+    }
+    const sizes: [string, number, number][] = [
+      ['calibration', d.calibration.length, 5],
+      ['accuracyDrift', d.accuracyDrift.length, 1],
+      ['residualDistribution', d.residualDistribution.length, 3],
+    ];
+    for (const [key, length, min] of sizes) {
+      if (empty ? length !== 0 : length < min) {
+        ctx.addIssue({ code: 'custom', path: [key], message: `unexpected row count ${length}` });
+      }
+    }
+  });
 
 // ----------------------------------------------------------------------------
 // 5. projections_postseason_ops.json -> PostseasonOpsData (lib/types.ts)

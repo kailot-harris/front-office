@@ -11,7 +11,7 @@ function readWebSource(relPath: string): string {
 }
 
 describe('UI copy & fallback constants vs live JSON data drift', () => {
-  const { metadata, diagnostics, cbtSheet, teams, players } = loadAllDatasets();
+  const { metadata, cbtSheet, teams, players } = loadAllDatasets();
 
   it('Sidebar.tsx and page.tsx simulation copy match projections_models_metadata.json (1,000 sims, 2,430,000 games, 30 clubs, 1,279 players)', () => {
     const sidebarSrc = readWebSource('components/Sidebar.tsx');
@@ -46,9 +46,10 @@ describe('UI copy & fallback constants vs live JSON data drift', () => {
     expect(variantsSrc).toContain(`Weight ${wEmb}%`);
   });
 
-  it('Sidebar.tsx Brier score badge matches projections_diagnostics.json', () => {
+  it('Sidebar.tsx Diagnostics badge carries no typed Brier score', () => {
     const sidebarSrc = readWebSource('components/Sidebar.tsx');
-    expect(sidebarSrc).toContain(`Brier ${diagnostics.brierScore.toFixed(4)}`);
+    expect(sidebarSrc).toContain("badge: 'Calibration'");
+    expect(sidebarSrc).not.toMatch(/Brier \d/);
   });
 
   it('Sidebar.tsx CBT threshold badge matches cbt_payroll_sheet.json baseThreshold', () => {

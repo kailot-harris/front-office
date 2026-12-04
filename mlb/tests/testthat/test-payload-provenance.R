@@ -122,8 +122,8 @@ test_that("a stamp written first is found and parsed in every payload shape", {
          obj = list(generated_at = make_stamp(), season = 2026L,
                     n_sims = 10000L, bracket = bulk_rows()),
          how = "write_json"),
-    # tools/export_web_data.R - stamp PREPENDED with c() to an object built in
-    # one of two branches upstream
+    # tools/export_web_data.R - stamp PREPENDED with c() to an object built
+    # upstream
     list(label = "projections_diagnostics",
          obj = c(list(generated_at = make_stamp()),
                  list(totalResolvedGames = 2430L, overallAccuracy = 0.566,
@@ -153,11 +153,11 @@ test_that("a stamp written first is found and parsed in every payload shape", {
 })
 
 test_that("c() prepend preserves the object it is prepended to", {
-  # The diagnostics payload is built in two separate branches upstream, so the
-  # stamp is prepended at the write site rather than added to both literals.
-  # This asserts that does not reorder or drop anything.
+  # The diagnostics payload is built upstream without a stamp, so the stamp is
+  # prepended at the write site. This asserts that does not reorder or drop
+  # anything.
   built <- list(totalResolvedGames = 2430L, overallAccuracy = 0.566,
-                calibrationStatus = "OPTIMAL")
+                weightedCalibError = NA_real_)
   stamped <- c(list(generated_at = make_stamp()), built)
 
   expect_equal(names(stamped), c("generated_at", names(built)))
