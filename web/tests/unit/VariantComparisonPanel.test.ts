@@ -10,6 +10,7 @@ import {
   buildComparisonRows,
   buildSummaryLine,
   comparisonColumns,
+  groupRowsByFamily,
   resolveVariantId,
 } from '@/components/VariantComparisonPanel';
 
@@ -81,6 +82,19 @@ const FIXTURE: VariantComparison = {
   ],
   generatedAt: '2026-12-04T00:00:00Z',
   sources: ['fixture'],
+};
+
+// Same games as FIXTURE, with the non-production rows split into two families.
+const FAMILY_FIXTURE: VariantComparison = {
+  ...FIXTURE,
+  populations: [
+    {
+      ...FIXTURE.populations[0],
+      variants: FIXTURE.populations[0].variants.map((v) =>
+        v.id === 'variant_a' ? { ...v, family: 'Family one' } : v.id === 'variant_missing' ? { ...v, family: 'Family two' } : v,
+      ),
+    },
+  ],
 };
 
 function csvText(rows: Record<string, unknown>[], showAll: boolean): string[][] {
@@ -172,5 +186,33 @@ describe('VariantComparisonPanel', () => {
     for (const term of ['production', 'research backtest', 'component signal', 'Wilson interval', 'same games']) {
       expect(GLOSSARY_TERMS[term]?.length ?? 0).toBeGreaterThan(10);
     }
+  });
+
+  it('does not group when the variants share one family', () => {
+    const pop = FIXTURE.populations[0];
+    const grouped = groupRowsByFamily(pop, buildComparisonRows(pop));
+    expect(grouped.groups).toBeNull();
+    expect(grouped.production.map((r) => r.id)).toEqual(['prod']);
+    expect(grouped.others.map((r) => r.id)).toEqual(['variant_a', 'variant_missing']);
+    const html = renderToStaticMarkup(createElement(VariantComparisonPanel, { comparison: FIXTURE }));
+    expect(html).not.toContain('data-family-toggle');
+  });
+
+  it('groups by family with production pinned outside the groups, every family expanded at first', () => {
+    const pop = FAMILY_FIXTURE.populations[0];
+    const grouped = groupRowsByFamily(pop, buildComparisonRows(pop));
+    expect(grouped.production.map((r) => r.id)).toEqual(['prod']);
+    expect(grouped.groups?.map((g) => [g.label, g.rows.map((r) => r.id)])).toEqual([
+      ['Family one', ['variant_a']],
+      ['Family two', ['variant_missing']],
+    ]);
+
+    const html = renderToStaticMarkup(createElement(VariantComparisonPanel, { comparison: FAMILY_FIXTURE }));
+    // One toggle per family in the table and again on the mobile cards.
+    expect(html.match(/data-family-toggle="Family one"/g)).toHaveLength(2);
+    expect(html.match(/aria-expanded="true"[^>]*data-family-toggle/g)).toHaveLength(4);
+    expect(html).toContain('Family one (1)');
+    expect(html).toContain('data-variant-row="variant_missing"');
+    expect(html).toContain('data-variant-card="variant_missing"');
   });
 });

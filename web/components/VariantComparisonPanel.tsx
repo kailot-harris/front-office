@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Download } from 'lucide-react';
+import { ChevronDown, ChevronRight, Download } from 'lucide-react';
 import type {
   VariantComparison,
   VariantComparisonEntry,
@@ -199,6 +199,63 @@ export function buildSummaryLine(population: VariantPopulation): string {
   return `On the same ${games} games, ${prodText}; the closest variant, ${closest.name}, called ${correct(closest)} correctly (${formatPct(closest.classification?.metrics.accuracy)}).`;
 }
 
+export interface FamilyGroup {
+  /** Grouping key; '' when the payload's family is null. */
+  family: string;
+  label: string;
+  rows: ComparisonRow[];
+}
+
+/**
+ * Splits rows into the pinned production rows and, when the non-production
+ * variants span more than one family, one group per family (first-seen
+ * order in the payload). `groups` is null when there is nothing to group.
+ */
+export function groupRowsByFamily(
+  population: VariantPopulation,
+  rows: ComparisonRow[],
+): { production: ComparisonRow[]; others: ComparisonRow[]; groups: FamilyGroup[] | null } {
+  const byId = new Map(population.variants.map((v) => [v.id, v]));
+  const production = rows.filter((r) => byId.get(r.id)?.provenance === 'production');
+  const others = rows.filter((r) => byId.get(r.id)?.provenance !== 'production');
+  const families = Array.from(
+    new Set(population.variants.filter((v) => v.provenance !== 'production').map((v) => v.family ?? '')),
+  );
+  if (families.length <= 1) return { production, others, groups: null };
+  const groups = families.map((family) => ({
+    family,
+    label: family || 'Other',
+    rows: others.filter((r) => (byId.get(r.id)?.family ?? '') === family),
+  }));
+  return { production, others, groups };
+}
+
+function FamilyToggle({
+  group,
+  collapsed,
+  onToggle,
+  className = '',
+}: {
+  group: FamilyGroup;
+  collapsed: boolean;
+  onToggle: () => void;
+  className?: string;
+}) {
+  const Icon = collapsed ? ChevronRight : ChevronDown;
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-expanded={!collapsed}
+      data-family-toggle={group.family || 'none'}
+      className={`inline-flex items-center gap-1 min-h-[24px] text-[11px] uppercase tracking-wide text-slate-400 hover:text-white ${className}`}
+    >
+      <Icon className="w-3.5 h-3.5" aria-hidden="true" />
+      {group.label} ({group.rows.length})
+    </button>
+  );
+}
+
 function ProvenanceBadge({ provenance }: { provenance: VariantProvenance }) {
   const label = PROVENANCE_LABEL[provenance] ?? provenance;
   return (
@@ -225,10 +282,16 @@ function PopulationTable({
   const rows = buildComparisonRows(population, sortKey);
   const byId = new Map(population.variants.map((v) => [v.id, v]));
   const metricColumns = showAll ? ALL_METRIC_COLUMNS : [];
-  const families = Array.from(
-    new Set(population.variants.filter((v) => v.provenance !== 'production').map((v) => v.family ?? '')),
-  );
-  const grouped = families.length > 1;
+  const { production: prodRows, others: otherRows, groups } = groupRowsByFamily(population, rows);
+  // Every family starts expanded; the set holds the collapsed ones.
+  const [collapsed, setCollapsed] = useState<Set<string>>(() => new Set());
+  const toggleFamily = (family: string) =>
+    setCollapsed((prev) => {
+      const next = new Set(prev);
+      if (next.has(family)) next.delete(family);
+      else next.add(family);
+      return next;
+    });
 
   const sortHeader = (key: SortKey, label: string, align: 'left' | 'right') => (
     <button
@@ -278,8 +341,51 @@ function PopulationTable({
     );
   };
 
-  const prodRows = rows.filter((r) => byId.get(r.id)?.provenance === 'production');
-  const otherRows = rows.filter((r) => byId.get(r.id)?.provenance !== 'production');
+  const renderCard = (row: ComparisonRow) => {
+    const entry = byId.get(row.id)!;
+    const selected = row.id === selectedId;
+    return (
+      <div
+        key={row.id}
+        data-variant-card={row.id}
+        className={`w-full text-left rounded-lg border p-3 space-y-1 ${selected ? 'border-sky-500/60 bg-sky-500/10' : 'border-slate-800 bg-surface'} ${row.smallSample ? 'text-slate-400' : 'text-slate-200'}`}
+      >
+        <div className="flex items-start justify-between gap-2">
+          <div>
+            <div className="text-sm font-medium">{row.variant}</div>
+            <div className="text-[10px] font-mono text-slate-400">{row.id}</div>
+          </div>
+          <ProvenanceBadge provenance={entry.provenance} />
+        </div>
+        <div className="grid grid-cols-3 gap-2 text-xs font-mono">
+          <div><div className="text-[10px] text-slate-400 font-sans">Games</div>{row.games}</div>
+          <div><div className="text-[10px] text-slate-400 font-sans">Accuracy</div>{row.accuracy}</div>
+          <div><div className="text-[10px] text-slate-400 font-sans">Gap (pp)</div>{row.gap}</div>
+        </div>
+        <div className="text-[10px] text-slate-400">95% interval: {row.interval}</div>
+        {showAll && (
+          <div className="grid grid-cols-3 gap-2 text-[11px] font-mono pt-1">
+            {ALL_METRIC_COLUMNS.map((col) => (
+              <div key={col.key}>
+                <div className="text-[10px] text-slate-400 font-sans">{col.label}</div>
+                {String(row[col.key as keyof ComparisonRow])}
+              </div>
+            ))}
+          </div>
+        )}
+        {row.smallSample && <div className="text-[10px]">small sample</div>}
+        <button
+          type="button"
+          onClick={() => onSelect(row.id)}
+          aria-pressed={selected}
+          className="mt-1 text-xs font-semibold text-sky-400 hover:text-sky-300"
+        >
+          {selected ? 'Breakdown shown below' : 'Show breakdown'}
+        </button>
+      </div>
+    );
+  };
+
   const colCount = 5 + metricColumns.length;
 
   return (
@@ -306,17 +412,21 @@ function PopulationTable({
           </thead>
           <tbody className="divide-y divide-slate-900">
             {prodRows.map(renderRow)}
-            {grouped
-              ? families.map((fam) => {
-                  const famRows = otherRows.filter((r) => (byId.get(r.id)?.family ?? '') === fam);
+            {groups
+              ? groups.map((group) => {
+                  const isCollapsed = collapsed.has(group.family);
                   return (
-                    <React.Fragment key={fam || 'none'}>
+                    <React.Fragment key={group.family || 'none'}>
                       <tr>
-                        <td colSpan={colCount} className="pt-3 pb-1 text-[11px] uppercase tracking-wide text-slate-400">
-                          {fam || 'Other'}
+                        <td colSpan={colCount} className="pt-3 pb-1">
+                          <FamilyToggle
+                            group={group}
+                            collapsed={isCollapsed}
+                            onToggle={() => toggleFamily(group.family)}
+                          />
                         </td>
                       </tr>
-                      {famRows.map(renderRow)}
+                      {!isCollapsed && group.rows.map(renderRow)}
                     </React.Fragment>
                   );
                 })
@@ -327,50 +437,23 @@ function PopulationTable({
 
       {/* Mobile cards */}
       <div className="md:hidden space-y-2">
-        {rows.map((row) => {
-          const entry = byId.get(row.id)!;
-          const selected = row.id === selectedId;
-          return (
-            <div
-              key={row.id}
-              data-variant-card={row.id}
-              className={`w-full text-left rounded-lg border p-3 space-y-1 ${selected ? 'border-sky-500/60 bg-sky-500/10' : 'border-slate-800 bg-surface'} ${row.smallSample ? 'text-slate-400' : 'text-slate-200'}`}
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <div className="text-sm font-medium">{row.variant}</div>
-                  <div className="text-[10px] font-mono text-slate-400">{row.id}</div>
+        {prodRows.map((row) => renderCard(row))}
+        {groups
+          ? groups.map((group) => {
+              const isCollapsed = collapsed.has(group.family);
+              return (
+                <div key={group.family || 'none'} className="space-y-2">
+                  <FamilyToggle
+                    group={group}
+                    collapsed={isCollapsed}
+                    onToggle={() => toggleFamily(group.family)}
+                    className="pt-2"
+                  />
+                  {!isCollapsed && group.rows.map((row) => renderCard(row))}
                 </div>
-                <ProvenanceBadge provenance={entry.provenance} />
-              </div>
-              <div className="grid grid-cols-3 gap-2 text-xs font-mono">
-                <div><div className="text-[10px] text-slate-400 font-sans">Games</div>{row.games}</div>
-                <div><div className="text-[10px] text-slate-400 font-sans">Accuracy</div>{row.accuracy}</div>
-                <div><div className="text-[10px] text-slate-400 font-sans">Gap (pp)</div>{row.gap}</div>
-              </div>
-              <div className="text-[10px] text-slate-400">95% interval: {row.interval}</div>
-              {showAll && (
-                <div className="grid grid-cols-3 gap-2 text-[11px] font-mono pt-1">
-                  {ALL_METRIC_COLUMNS.map((col) => (
-                    <div key={col.key}>
-                      <div className="text-[10px] text-slate-400 font-sans">{col.label}</div>
-                      {String(row[col.key as keyof ComparisonRow])}
-                    </div>
-                  ))}
-                </div>
-              )}
-              {row.smallSample && <div className="text-[10px]">small sample</div>}
-              <button
-                type="button"
-                onClick={() => onSelect(row.id)}
-                aria-pressed={selected}
-                className="mt-1 text-xs font-semibold text-sky-400 hover:text-sky-300"
-              >
-                {selected ? 'Breakdown shown below' : 'Show breakdown'}
-              </button>
-            </div>
-          );
-        })}
+              );
+            })
+          : otherRows.map((row) => renderCard(row))}
       </div>
     </>
   );
