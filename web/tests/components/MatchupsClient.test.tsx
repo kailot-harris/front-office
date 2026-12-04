@@ -459,4 +459,17 @@ describe('MatchupsClient ?game= URL deep-linking', () => {
       );
     }
   });
+
+  it('renders slate classification summary with matrix counts, four metrics, and small sample tag', () => {
+    const dataset = makeDataset();
+    render(<MatchupsClient dataset={dataset} />);
+
+    const summary = screen.getByTestId('slate-classification-summary');
+    expect(summary).toHaveTextContent('TP 0 · FP 0 · FN 0 · TN 1');
+    expect(summary).toHaveTextContent('small sample');
+    expect(summary).toHaveTextContent('Precision: not available');
+    expect(summary).toHaveTextContent('Recall: not available');
+    expect(summary).toHaveTextContent('Specificity: 100.0%');
+    expect(summary).toHaveTextContent('F1: not available');
+  });
 });

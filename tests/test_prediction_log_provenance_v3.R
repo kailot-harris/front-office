@@ -261,7 +261,7 @@ ok("governance historical_backtest counts BACKTEST_SEEDED (+legacy) only (16, ne
 expected_diag_keys <- c(
   "generated_at", "totalResolvedGames", "overallAccuracy", "brierScore",
   "brierSkillScore", "logLoss", "homeWinRate", "weightedCalibError",
-  "calibration", "accuracyDrift", "residualDistribution",
+  "calibration", "accuracyDrift", "residualDistribution", "classification",
   "genuineForecast", "historicalBacktest", "rowCounts"
 )
 ok("diagnostics JSON preserves exact strict top-level and rowCounts keys",

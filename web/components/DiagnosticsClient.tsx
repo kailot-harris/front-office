@@ -6,6 +6,7 @@ import { Target, CheckCircle2, TrendingUp, BarChart2, ShieldCheck, Download } fr
 import { seasonEndYearLabel } from '@/lib/season';
 import { exportSvgAsPng } from '@/lib/exportSvgAsPng';
 import { exportToCsv } from '@/lib/exportToCsv';
+import { ClassificationPanel } from '@/components/ClassificationPanel';
 
 type FilledBin = CalibrationBin & { meanPredictedProb: number; empiricalWinRate: number };
 
@@ -419,6 +420,18 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Classification Matrix, Metrics, and Breakdowns per Population */}
+      <ClassificationPanel
+        report={diagnostics.genuineForecast?.classification ?? diagnostics.classification}
+        title="Genuine pre-game forecasts"
+      />
+      {backtest && (
+        <ClassificationPanel
+          report={backtest.classification}
+          title="Historical backtest"
+        />
+      )}
     </div>
   );
 };

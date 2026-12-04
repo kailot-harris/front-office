@@ -238,6 +238,59 @@ const DiagnosticsResidualsSchema = z
   )
   .min(3);
 
+export const ClassificationRowSchema = z
+  .object({
+    label: z.string().min(1),
+    games: z.number().int().min(0),
+    correct: z.number().int().min(0),
+    accuracy: prob.nullable(),
+    smallSample: z.boolean(),
+  })
+  .strict()
+  .refine((r) => r.correct <= r.games, {
+    message: 'correct cannot exceed games',
+  })
+  .refine((r) => r.games === 0 || r.accuracy !== null, {
+    message: 'a row with games must carry accuracy',
+  });
+
+export const ClassificationSchema = z
+  .object({
+    games: z.number().int().min(0),
+    excluded: z.number().int().min(0),
+    matrix: z
+      .object({
+        tp: z.number().int().min(0),
+        fp: z.number().int().min(0),
+        fn: z.number().int().min(0),
+        tn: z.number().int().min(0),
+      })
+      .strict(),
+    metrics: z
+      .object({
+        accuracy: prob.nullable(),
+        precision: prob.nullable(),
+        recall: prob.nullable(),
+        specificity: prob.nullable(),
+        f1: prob.nullable(),
+        precisionAwayForecast: prob.nullable(),
+      })
+      .strict(),
+    breakdowns: z
+      .object({
+        confidence: z.array(ClassificationRowSchema).length(4),
+        side: z.array(ClassificationRowSchema).length(2),
+        team: z.array(ClassificationRowSchema),
+        period: z.array(ClassificationRowSchema),
+      })
+      .strict(),
+  })
+  .strict()
+  .refine(
+    (c) => c.matrix.tp + c.matrix.fp + c.matrix.fn + c.matrix.tn === c.games,
+    { message: 'matrix cells must sum to games' },
+  );
+
 // No longer written by accuracy_governance.R and not read by any page; accepted
 // so payloads published earlier still validate.
 const legacyCalibrationStatus = z.string().optional();
@@ -258,6 +311,7 @@ const DiagnosticsBlockSchema = z
     calibration: DiagnosticsCalibrationSchema,
     accuracyDrift: DiagnosticsAccuracyDriftSchema,
     residualDistribution: DiagnosticsResidualsSchema,
+    classification: ClassificationSchema.optional(),
   })
   .strict();
 
@@ -275,6 +329,7 @@ export const ModelDiagnosticsSchema = z
     calibration: DiagnosticsCalibrationSchema,
     accuracyDrift: DiagnosticsAccuracyDriftSchema,
     residualDistribution: DiagnosticsResidualsSchema,
+    classification: ClassificationSchema.optional(),
     genuineForecast: DiagnosticsBlockSchema.optional(),
     historicalBacktest: DiagnosticsBlockSchema.nullable().optional(),
     rowCounts: z
