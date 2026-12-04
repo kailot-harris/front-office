@@ -213,7 +213,7 @@ ok("PL-8d PFR cards carry their own through date (game 2 for rushing, game 1 for
    identical(C$rush_yac$through_date, "2026-09-17") && identical(C$pressures$through_date, "2026-09-10"))
 txt <- ldr_json_text(ldr_build_payload(C, built$diag, list(), as.POSIXct("2026-11-25 12:00:00", tz = "UTC"), SEASON))
 ok("PL-8e payload carries no betting vocabulary",
-   !grepl("\\b(odds|lines?|spreads?|picks?|props?|wagers?|edges?|betting|sportsbook|moneyline)\\b", tolower(txt), perl = TRUE))
+   !grepl("\\b(betting odds|odds-on|american_odds|decimal_odds|fractional_odds|market_odds|implied_probability|spreads?|wagers?|betting|sportsbook|moneyline)\\b", tolower(txt), perl = TRUE))
 ok("PL-8f methods state the scaling rule and traded-player rule",
    grepl("team games played / 17", txt, fixed = TRUE) && grepl("traded player", txt, fixed = TRUE))
 

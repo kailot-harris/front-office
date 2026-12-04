@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 import { DATASET_SCHEMAS, PassingChartSchema } from './schemas';
-import { DATA_DIR, DATA_MANIFEST_FILE, DATASET_FILES, LANDING_DIGEST_FILE, PASSING_DIR, loadRaw, passingIndex, readQbPassingFile } from '../helpers/datasets';
+import { DATA_DIR, DATA_MANIFEST_FILE, DATASET_FILES, LANDING_DIGEST_FILE, LIVE_PARAMS_FILE, PASSING_DIR, TEAM_CROSSWALK_FILE, loadRaw, passingIndex, readQbPassingFile } from '../helpers/datasets';
 
 describe('dataset files exist and are well-formed JSON', () => {
   it.each(Object.entries(DATASET_FILES))(
@@ -27,7 +27,11 @@ describe('dataset files exist and are well-formed JSON', () => {
     // digest in landingDigest.test.ts; neither is read by this app. The momentum
     // board and its methodology are read by /momentum (NFL_analytics#226), so they
     // are in DATASET_FILES.
-    const referenced = new Set<string>([...Object.values(DATASET_FILES), DATA_MANIFEST_FILE, LANDING_DIGEST_FILE]);
+    // live_params.json and nfl_team_crosswalk.json (NFL_analytics#268) are for the
+    // in-game live layer and are validated in live_params.contract.test.ts.
+    const referenced = new Set<string>([
+      ...Object.values(DATASET_FILES), DATA_MANIFEST_FILE, LANDING_DIGEST_FILE, LIVE_PARAMS_FILE, TEAM_CROSSWALK_FILE,
+    ]);
     const orphans = onDisk.filter((f) => !referenced.has(f));
     expect(orphans, `orphaned dataset files in public/data/: ${orphans.join(', ')}`).toEqual([]);
   });

@@ -81,8 +81,8 @@ ok("CFG-4 Empirically derived NFL_HCA and NFL_MARGIN_SIGMA sit in sane NFL range
    sprintf("NFL_HCA=%.2f, NFL_MARGIN_SIGMA=%.2f -> neutral home win prob=%.3f",
            NFL_HCA, NFL_MARGIN_SIGMA, pnorm(NFL_HCA / NFL_MARGIN_SIGMA)))
 
-ok("CFG-5 WEB_DATA_FILES declares the 11 derived JSON datasets, including coaching_profiles.json (NFL_analytics#171), player_leaders.json (NFL_analytics#230) and momentum_board.json (NFL_analytics#226)",
-   length(WEB_DATA_FILES) == 11L && WEB_JSON_PLAYER_LEADERS %in% WEB_DATA_FILES && WEB_JSON_MOMENTUM_BOARD %in% WEB_DATA_FILES &&
+ok("CFG-5 WEB_DATA_FILES declares the 13 derived JSON datasets, including coaching_profiles.json (NFL_analytics#171), player_leaders.json (NFL_analytics#230), momentum_board.json (NFL_analytics#226), live_params.json and nfl_team_crosswalk.json (NFL_analytics#268)",
+   length(WEB_DATA_FILES) == 13L && all(WEB_LIVE_LAYER_FILES %in% WEB_DATA_FILES) && WEB_JSON_PLAYER_LEADERS %in% WEB_DATA_FILES && WEB_JSON_MOMENTUM_BOARD %in% WEB_DATA_FILES &&
      all(grepl("^web/public/data/.*\\.json$", gsub("\\\\", "/", WEB_DATA_FILES))) &&
      WEB_JSON_COACHING_PROFILES %in% WEB_DATA_FILES,
    sprintf("%d files in WEB_DATA_FILES", length(WEB_DATA_FILES)))
@@ -94,7 +94,7 @@ exporter_src <- paste(readLines("export_web_datasets.R", warn = FALSE), collapse
 ok("CFG-6 build_coaching_dataset.R is a pipeline stage and the exporter no longer republishes coaching_profiles.json",
    grepl('run_stage("build_coaching_dataset.R"', pipeline_src, fixed = TRUE) &&
      grepl("output = WEB_JSON_COACHING_PROFILES", pipeline_src, fixed = TRUE) &&
-     grepl("setdiff(WEB_DATA_FILES, WEB_JSON_COACHING_PROFILES)", pipeline_src, fixed = TRUE) &&
+     grepl("setdiff(WEB_DATA_FILES, c(WEB_JSON_COACHING_PROFILES, WEB_LIVE_LAYER_FILES))", pipeline_src, fixed = TRUE) &&
      !grepl('republish_json_verbatim("coaching_profiles.json"', exporter_src, fixed = TRUE),
    "stage wired; verbatim republish removed")
 

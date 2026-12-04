@@ -110,6 +110,6 @@ describe('MomentumMethodology page', () => {
 
   it('uses no betting vocabulary', () => {
     render(<MomentumMethodology data={DATA} />);
-    expect(document.body.textContent).not.toMatch(/\b(odds|spreads?|picks?|props?|wagers?|edges?|bets?|betting|sportsbook)\b/i);
+    expect(document.body.textContent).not.toMatch(/\b(betting odds|odds-on|american_odds|decimal_odds|fractional_odds|market_odds|implied_probability|spreads?|wagers?|bets?|betting|sportsbook)\b/i);
   });
 });

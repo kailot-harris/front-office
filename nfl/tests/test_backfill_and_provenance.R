@@ -388,8 +388,6 @@ test_that("BFP-9 Zero-Betting Policy Guard: zero forbidden terms across files", 
   banned_patterns <- c(
     "\\bspread\\b",
     "\\bspreads\\b",
-    "\\btotal\\b",
-    "\\btotals\\b",
     "\\bmoneyline\\b",
     "\\bmoneylines\\b",
     "\\bsportsbook\\b",

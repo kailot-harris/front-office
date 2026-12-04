@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "sport": "nfl",
-  "generated_at": "2026-12-04T13:00:08Z",
+  "generated_at": "2026-12-04T13:47:57Z",
   "schedule_through_date": "2026-12-03",
   "datasets": {
     "clutch_leverage_metrics.json": {
@@ -39,6 +39,18 @@
       "max_lag_days": 8,
       "lifecycle": "live",
       "coverage_note": null
+    },
+    "live_params.json": {
+      "builder": "export_live_params.R",
+      "generated_at": "2026-12-04T06:28:47Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "dd59936f50f273befd713ac699f0624cb2cdb4ffd9ad7d8c5dc90c1ebf9b65d1",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "coverage_note": "Model constants for the in-game live layer (config.R); carries no game date",
+      "static": false,
+      "max_lag_days": 8,
+      "lifecycle": "live"
     },
     "matchups_current_week.json": {
       "builder": "export_web_datasets.R",
@@ -86,6 +98,18 @@
       "coverage_note": "Research study results; carries no game date",
       "static": true,
       "static_reason": "Static Momentum Board methodology: extracts of the rolling-window (#227) and momentum measures (#221) study results at their study commits (recorded inside the file); rewritten by tools/publish_momentum_methodology.R only when a study is re-run, never by the daily pipeline",
+      "lifecycle": "live"
+    },
+    "nfl_team_crosswalk.json": {
+      "builder": "export_live_params.R",
+      "generated_at": "2026-12-04T06:28:47Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "20ab19ff0ce8aca256a37cf5360d0dd1cd0aecc8c8cb11582b320b3c9323afc2",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "coverage_note": "ESPN <-> nflverse team and game id crosswalk for the season schedule; carries no game date",
+      "static": false,
+      "max_lag_days": 8,
       "lifecycle": "live"
     },
     "passing_index.json": {

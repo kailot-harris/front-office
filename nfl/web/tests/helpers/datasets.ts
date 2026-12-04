@@ -66,6 +66,14 @@ export const DATA_MANIFEST_FILE = 'data_manifest.json';
 export const LANDING_DIGEST_FILE = 'landing_digest.json';
 
 /**
+ * In-game companion inputs (NFL_analytics#268) written by export_live_params.R
+ * (Stage 14.0b). Not read by this app yet; the browser live layer will read them.
+ * Their contract is live_params.contract.test.ts.
+ */
+export const LIVE_PARAMS_FILE = 'live_params.json';
+export const TEAM_CROSSWALK_FILE = 'nfl_team_crosswalk.json';
+
+/**
  * Momentum Board (NFL_analytics#226) written by build_momentum_board.R and read
  * by /momentum (getMomentumBoard). Its contract is momentum_board.contract.test.ts.
  */

@@ -101,6 +101,22 @@ that touches a modeling/structural constant.
   documented WNBA-repo failure mode (see `docs/NFL_REPLICATION_PLAN.md` §1) to avoid from the
   start here, not fix after the fact.
 
+## Betting-term policy (owner, 2026-12-03/04; issue #269)
+The canonical list lives in the front-office aggregator `CLAUDE.md` "Betting-term policy"
+("price forms only"); this is the NFL copy. If they differ, the aggregator wins.
+- Banned (words for actual bets and bet prices): bet-price forms of odds (`betting odds`,
+  `odds-on`, `american_odds`, `decimal_odds`, `fractional_odds`, `market_odds`,
+  `implied_probability`), wager, stake (as a bet), moneyline, parlay, sportsbook, bookmaker,
+  vig/vigorish, spread(s), over/under, bet/bets/betting, gambling.
+- Allowed: bare "odds", `log_odds`, "playoff odds", "favorite"/"favorites", "upset"/"upsets",
+  "juice", and other ordinary sports words that overlap ("total", "line", "covered", "picks",
+  "edge", "props"). "Playoff odds"-style phrasing is still avoided in new UI text; prefer
+  "playoff probability".
+- Term guards live in `web/tests/**` (component and contract tests) and `tests/test_*.R`. Ban
+  only the forms above (plus identifiers of the removed betting schema such as `sharp_book`,
+  `key_number_flag`, `over_under`, `point_spread`, `kelly`, `closing line`). Never add
+  ordinary sports words to a guard.
+
 ## Shared-checkout safety (front-office issue #105)
 The repo root (`<workspace>\front-office\NFL Analytics`) is the **primary
 checkout** — the same directory Windows Task Scheduler's `NFL_analytics_task_01` (05:15

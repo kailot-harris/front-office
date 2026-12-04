@@ -15,11 +15,16 @@ const jsx = { jsx: { runtime: 'automatic' as const, importSource: 'react' } };
  * Playwright end-to-end specs live in `tests/e2e/` and are deliberately
  * excluded here — they are driven by `playwright.config.ts` instead.
  */
+// Set on every project as well as the root (front-office#252): vitest 4 did not
+// pass root test options down to inline projects, so a stale vitest 4 install ran
+// the suite at the 5 s default and failed slow component tests at random.
+const TEST_TIMEOUT_MS = 15000;
+
 export default defineConfig({
   resolve: { alias },
   oxc: jsx,
   test: {
-    testTimeout: 15000,
+    testTimeout: TEST_TIMEOUT_MS,
     // Reporters are chosen per-stage by scripts/run-test-suite.mjs (it needs a
     // separate JSON file per project to reconcile against the baseline), so no
     // json reporter is pinned here.
@@ -30,6 +35,7 @@ export default defineConfig({
         oxc: jsx,
         test: {
           name: 'node',
+          testTimeout: TEST_TIMEOUT_MS,
           environment: 'node',
           include: [
             'tests/contracts/**/*.test.ts',
@@ -43,6 +49,7 @@ export default defineConfig({
         oxc: jsx,
         test: {
           name: 'components',
+          testTimeout: TEST_TIMEOUT_MS,
           environment: 'jsdom',
           globals: true,
           setupFiles: ['tests/setup/vitest.setup.ts'],

@@ -871,6 +871,45 @@ WEB_JSON_MOMENTUM_BOARD           <- file.path(WEB_DATA_DIR, "momentum_board.jso
 WEB_JSON_MOMENTUM_METHODOLOGY     <- file.path(WEB_DATA_DIR, "momentum_methodology.json")
 
 # ------------------------------------------------------------------------------------------
+# In-game companion: live parameters and ESPN <-> nflverse team crosswalk (NFL_analytics#268)
+# ------------------------------------------------------------------------------------------
+# Both files are written by export_live_params.R (Stage 14.0b) on every run and carry a
+# top-level generated_at, so both are WEB_DATA_FILES members: the publish gate (Assertions A
+# and F) blocks a copy the pipeline did not rewrite. The browser live layer reads its model
+# constants from live_params.json (no literals in TypeScript) and joins ESPN's scoreboard to
+# the pipeline's game_id through nfl_team_crosswalk.json.
+WEB_JSON_LIVE_PARAMS     <- file.path(WEB_DATA_DIR, "live_params.json")
+WEB_JSON_TEAM_CROSSWALK  <- file.path(WEB_DATA_DIR, "nfl_team_crosswalk.json")
+WEB_LIVE_LAYER_FILES     <- c(WEB_JSON_LIVE_PARAMS, WEB_JSON_TEAM_CROSSWALK)
+LIVE_PARAMS_SCHEMA_VERSION   <- 1L
+TEAM_CROSSWALK_SCHEMA_VERSION <- 1L
+# Identifier of the production pre-game model whose constants live_params.json exports: the
+# ensemble of the Ridge-Massey margin and the Elo margin built in team_ratings_engine.R (the
+# name the backtests in this file already use for it). live_params.json pairs it with the git
+# commit the export ran from, so a code change to the model shows as a new model_version.
+NFL_PREGAME_MODEL_ID <- "ensemble_ridge_elo"
+# ESPN team ids and abbreviations for every nflverse team (names(NFL_TEAMS)). Verified
+# 2026-12-04 by a read-only GET of
+#   https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams
+# (32 teams), and spot-checked against an event summary (event 401872657 = nflverse
+# 2026_01_SF_LA: home id 14 "LAR", away id 25 "SF"). Only two abbreviations differ:
+# nflverse LA = ESPN LAR (Rams) and nflverse WAS = ESPN WSH (Commanders). ESPN ids are kept as
+# strings because ESPN's JSON carries them as strings. Re-verify with NFL_TEAMS each season;
+# tests/test_live_params_export.R fails on a missing, extra or duplicated team.
+NFL_ESPN_TEAM_CROSSWALK <- data.frame(
+  nflverse_abbr = c("ARI", "ATL", "BAL", "BUF", "CAR", "CHI", "CIN", "CLE", "DAL", "DEN", "DET",
+                    "GB",  "HOU", "IND", "JAX", "KC",  "LA",  "LAC", "LV",  "MIA", "MIN", "NE",
+                    "NO",  "NYG", "NYJ", "PHI", "PIT", "SEA", "SF",  "TB",  "TEN", "WAS"),
+  espn_abbr     = c("ARI", "ATL", "BAL", "BUF", "CAR", "CHI", "CIN", "CLE", "DAL", "DEN", "DET",
+                    "GB",  "HOU", "IND", "JAX", "KC",  "LAR", "LAC", "LV",  "MIA", "MIN", "NE",
+                    "NO",  "NYG", "NYJ", "PHI", "PIT", "SEA", "SF",  "TB",  "TEN", "WSH"),
+  espn_team_id  = c("22",  "1",   "33",  "2",   "29",  "3",   "4",   "5",   "6",   "7",   "8",
+                    "9",   "34",  "11",  "30",  "12",  "14",  "24",  "13",  "15",  "16",  "17",
+                    "18",  "19",  "20",  "21",  "23",  "26",  "25",  "27",  "10",  "28"),
+  stringsAsFactors = FALSE
+)
+
+# ------------------------------------------------------------------------------------------
 # Momentum Board settings (NFL_analytics#226)
 # ------------------------------------------------------------------------------------------
 # The owner set every value below on 2026-11-25 (issue #226 comment "Board settings: owner
@@ -967,7 +1006,9 @@ WEB_DATA_FILES <- c(
   WEB_JSON_SALARY_CAP_PROFILES,
   WEB_JSON_COACHING_PROFILES,
   WEB_JSON_PLAYER_LEADERS,
-  WEB_JSON_MOMENTUM_BOARD
+  WEB_JSON_MOMENTUM_BOARD,
+  WEB_JSON_LIVE_PARAMS,
+  WEB_JSON_TEAM_CROSSWALK
 )
 
 # ------------------------------------------------------------------------------------------
