@@ -373,8 +373,8 @@ daily_box_ingest <- function() {
 #     sys.nframe() == 0 and ingests, as before.
 #
 # Net: under call_fn the guard is inert by design, and that inertness is required
-# for correctness rather than merely tolerated. Verified in tools/test_phase4_props.R
-# (CHECK L-4a/L-4b).
+# for correctness rather than merely tolerated. (Was verified by CHECK L-4a/L-4b of
+# tools/test_phase4_props.R, removed with the odds-era tests in WNBA#292.)
 # ==============================================================================
 if (sys.nframe() == 0) {
   daily_box_ingest()

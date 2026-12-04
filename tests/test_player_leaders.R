@@ -248,10 +248,12 @@ ok("re-run: up to date, nothing fetched", r_again$leaders$status == "up_to_date"
 ok("no leaders file -> nothing to patch", refresh_live_results(dates = character(0), payload_path = mp,
    digest_path = dp, leaders_path = file.path(d, "absent.json"), today = as.Date("2026-05-16"))$leaders$status == "no_file")
 
-# Payload text carries no betting vocabulary.
+# Payload text carries no betting vocabulary. Term list per the front-office
+# "Betting-term policy" (aggregator CLAUDE.md, owner 2026-12-04): bet-price forms
+# of odds are banned; bare "odds", favorite(s), upset(s) and juice are allowed.
 txt <- ple$pl_json_text(out)
 ok("no betting terms in the payload",
-   !grepl("\\b(odds|lines?|spreads?|picks?|props?|wagers?|edges?|bets?|betting|sportsbook|moneyline|parlay)\\b", txt, ignore.case = TRUE))
+   !grepl("\\b(betting odds|odds-on|american[_ -]?odds|decimal[_ -]?odds|fractional[_ -]?odds|market[_ -]?odds|implied[_ -]?probability|wagers?|wagered|wagering|stakes?|staked|moneylines?|parlays?|sportsbooks?|bookmakers?|vig|vigorish|spreads?|over/under|over_under|overunder|bets?|bettors?|betting|gambl(e|er|ers|ing))\\b", txt, ignore.case = TRUE, perl = TRUE))
 
 cat(sprintf("\n%d passed, %d failed\n", passes, failures))
 if (failures > 0L) quit(status = 1L)

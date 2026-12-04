@@ -528,8 +528,8 @@ log_todays_predictions <- function() {
 # score is merely slow to land still has a full week to reconcile normally.
 # ------------------------------------------------------------------------------
 #
-# `persist = FALSE` returns the swept frame without writing it, so callers (and
-# tools/test_phase4_props.R) can exercise the sweep on an in-memory probe without
+# `persist = FALSE` returns the swept frame without writing it, so callers (tests
+# included) can exercise the sweep on an in-memory probe without
 # overwriting the production log.
 .sweep_unresolvable <- function(df, persist = TRUE) {
   if (is.null(df) || !is.data.frame(df) || nrow(df) == 0) return(df)

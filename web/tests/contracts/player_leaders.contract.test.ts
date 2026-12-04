@@ -21,8 +21,11 @@ const RAW = fs.readFileSync(FILE, 'utf-8');
 const DATA = JSON.parse(RAW);
 const CONFIG_R = fs.readFileSync(path.join(process.cwd(), '..', 'config.R'), 'utf-8');
 
+// Betting-term policy (front-office aggregator CLAUDE.md, owner 2026-12-04): bet-price
+// forms of odds and actual bet words are banned; bare "odds", log_odds, favorite(s),
+// upset(s) and juice (a player's name) are allowed.
 const FORBIDDEN_BETTING_RE =
-  /\b(odds|lines?|spreads?|picks?|props?|wagers?|edges?|bets?|betting|sportsbook|moneyline|parlay|vig|juice|handicap)\b/i;
+  /\b(betting odds|odds-on|american[_ -]?odds|decimal[_ -]?odds|fractional[_ -]?odds|market[_ -]?odds|implied[_ -]?probability|wagers?|wagered|wagering|stakes?|staked|moneylines?|parlays?|sportsbooks?|bookmakers?|vig|vigorish|spreads?|over\/under|over_under|overunder|bets?|bettors?|betting|gambl(?:e|er|ers|ing))\b/i;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const POSITIONS = ['all', 'G', 'F', 'C'] as const;
 const EXPECTED_CARDS: Record<string, string> = {

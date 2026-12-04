@@ -38,7 +38,7 @@ permanently.
 
 This generalizes beyond `prediction_accuracy_logger.R`: any script in this repo that
 `source()`s `config.R` inherits its cache-path constants as globals, and many of this
-repo's engines (`market_odds_engine.R`, `rapm_engine.R`, `player_props_engine.R`, etc.)
+repo's engines (`rapm_engine.R`, `roster_bottom_up_engine.R`, etc.)
 have their own `saveRDS()`/cache-write calls gated only on those globals, not on
 injectable parameters. Apply the same explicit-parameter pattern when adding tests for
 them, rather than assuming a global override will hold.

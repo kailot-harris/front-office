@@ -3,7 +3,7 @@
 Analyzing WNBA games, lineups, and players to deliver pure statistical game projections, Bayesian player evaluations, tactical matchup hubs, and a Monte Carlo season simulation pipeline that projects full-season win totals, playoff seeding, and series outcomes.
 
 > [!NOTE]
-> **Betting-Free Platform Declaration:** This platform is 100% free of commercial betting, gambling apparatuses, odds devigging, Kelly staking, bankroll units, and `ODDS_API_KEY`. All pipelines and models operate with pure endogenous statistical mechanics, open-data schedule providers, forecast calibration governance (`accuracy_governance.R`), and operational telemetry (`notify_pipeline_ops.R`).
+> **Betting-Free Platform Declaration:** This platform is 100% free of commercial betting, gambling apparatuses, odds devigging, Kelly staking, bankroll units, and odds-feed API keys. All pipelines and models operate with pure endogenous statistical mechanics, open-data schedule providers, forecast calibration governance (`accuracy_governance.R`), and operational telemetry (`notify_pipeline_ops.R`).
 
 ## Pipeline & Architecture
 

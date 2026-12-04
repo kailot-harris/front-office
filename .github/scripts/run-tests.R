@@ -5,11 +5,11 @@
 # file verbatim, for two reasons:
 #
 #   1. There is no testthat suite here. `tests/testthat/` does not exist and
-#      there is not one `test_that()` call in the repo. The tests are 14
+#      there is not one `test_that()` call in the repo. The tests are 7
 #      standalone scripts under tools/, each printing its own [PASS]/[FAIL]
 #      lines and exiting non-zero on failure. They are run by path.
 #
-#   2. Ten of those 14 cannot run as a gate on a hosted runner. Running them anyway
+#   2. Three of those 7 cannot run as a gate on a hosted runner. Running them anyway
 #      would produce a permanently red gate, which is a gate everybody learns
 #      to ignore. They are listed below with a reason each, and the list is
 #      enforced: an unclassified tools/test_*.R fails this script rather than
@@ -51,15 +51,10 @@ RUN_TESTS_DIR <- c(
 )
 
 # Deliberately not run, and why. Every entry here is a measured reason, not a
-# guess: each was read, and the first four were also observed doing the thing
-# described.
+# guess: each was read. Three odds/props-era scripts (test_phase4_pipeline.R,
+# test_phase4_props.R, test_phase4_wave4_verification.R) were deleted with the
+# odds and market wiring (WNBA#290-#292); they tested engines that no longer exist.
 SKIP <- c(
-  "tools/test_phase4_pipeline.R" =
-    "spawns the REAL pipeline (system2(Rscript, 'run_full_pipeline.R')) -- live APIs, hours",
-  "tools/test_phase4_props.R" =
-    "spawns the real player_props_engine.R",
-  "tools/test_phase4_wave4_verification.R" =
-    "spawns player_props_engine.R, and hardcodes C:/Program Files/R/.../Rscript.exe",
   "tools/test_phase4_cleanup.R" =
     "spawns tools/ml_cv_benchmark.R, a full cross-validation run",
   "tools/test_db_embeddings.R" =

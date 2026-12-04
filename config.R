@@ -39,7 +39,7 @@ WNBA_SEASON_GAMES <- 44
 # scatters its 30-team list across multiple files via ad hoc `case_when` blocks; that is a
 # known risk-mitigation item this repo must NOT repeat, especially given the WNBA's active
 # expansion). This is the single source of truth for team abbreviations/names — every other
-# script (sync_rosters.R, market_odds_engine.R, ARENA_DB, synthetic roster generators, etc.)
+# script (sync_rosters.R, ARENA_DB, synthetic roster generators, etc.)
 # must reference WNBA_TEAMS rather than hardcoding its own copy.
 #
 # Verified via (a) web search on 2026-09-12 (15 teams for the 2026 season, including the
@@ -867,18 +867,3 @@ WNBA_PARALLEL_STREAM_SEED <- 42L
 # ------------------------------------------------------------------------------------------
 RATE_LIMIT_SLEEP_SEC <- 1.5
 MAX_RETRIES          <- 3
-
-# ------------------------------------------------------------------------------------------
-# Secrets / Webhooks
-# ------------------------------------------------------------------------------------------
-# The NBA repo hardcodes a LIVE Discord webhook URL directly in config.R via Sys.setenv() -
-# this is a known, flagged issue (see REPO_MAP.md §2/§10: "treat as a real credential checked
-# into a plaintext file"). Ground Rules for Every Agent (task_assignments.md, rule 4)
-# explicitly forbid reusing that webhook. DO NOT hardcode a URL here.
-#
-# ACTION REQUIRED (human/future agent): create a NEW Discord server/channel webhook for the
-# WNBA project, then set it as a real environment variable (e.g. in a `.Renviron` file or the
-# Windows user environment - NOT committed to this repo in plaintext) named DISCORD_WEBHOOK.
-# Sys.getenv() below returns "" until that is done, which notify_bets.R / live_game_listener.R
-# already handle as a "webhook not configured" no-op state.
-DISCORD_WEBHOOK <- Sys.getenv("DISCORD_WEBHOOK", "")
