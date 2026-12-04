@@ -179,8 +179,8 @@
     {
       "file": "mlb/config.R",
       "rule": "hardcoded_metric_vector",
-      "pattern": "c\\((?:5, 4, 3|3, 2, 1)\\)",
-      "justification": "Standard 3-year Marcel batter (5/4/3) and pitcher (3/2/1) recency projection weights in MLB_MARCEL_WEIGHTS."
+      "pattern": "c\\((?:5, 4, 3|3, 2, 1|1, 0\\.8, 0\\.7)\\)",
+      "justification": "Marcel recency weights in MLB_MARCEL_WEIGHTS: batters use the standard 5/4/3; pitchers move from the standard 3/2/1 to 1/0.8/0.7, fit on 2024 ERA and held out on 2025 by tools/study_mlb_constants.R (docs/MLB_CONSTANTS_STUDY.md section 5). 3/2/1 stays listed until that change reaches every copy of mlb/config.R."
     },
     {
       "file": "mlb/mlb_marcel_baseline.R",
