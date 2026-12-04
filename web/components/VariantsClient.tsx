@@ -4,7 +4,6 @@ import React, { useState, useMemo } from 'react';
 import { TeamProjection, ModelMetadata } from '@/lib/types';
 import { GitCompare, CheckCircle2, Layers, Download } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
-import { BrierScoreComparison } from '@/components/BrierScoreComparison';
 import { exportToCsv } from '@/lib/exportToCsv';
 
 interface VariantsClientProps {
@@ -41,11 +40,10 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams }) => {
       name: 'Multi-Model Sabermetric Blend',
       weightBadge: 'Combined 100%',
       description:
-        'Optimal linear blend aggregating 4-Factor Starting-Pitcher Elo (35%), Hierarchical Empirical Bayes Talent (25%), Pythagenpat Run-Expectation (20%), and Marcel + Bullpen Fatigue (20%).',
+        'Linear blend aggregating 4-Factor Starting-Pitcher Elo (35%), Hierarchical Empirical Bayes Talent (25%), Pythagenpat Run-Expectation (20%), and Marcel + Bullpen Fatigue (20%).',
       strengths: [
         'Balances game-level starting pitcher quality with park-neutralized true roster talent',
         'Strips out one-run sequencing luck while accounting for multi-year Marcel aging curves',
-        'Lowest walk-forward Brier score (0.2438) and log-loss across 2,430 MLB regular-season games',
       ],
       methodology:
         'Synthesizes all four sabermetric engines into true-talent team win probabilities, simulated across 1,000 independent 162-game schedules and 10,000 postseason brackets.',
@@ -258,9 +256,6 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams }) => {
           </div>
         </div>
       </div>
-
-      {/* Walk-Forward Brier Score Comparison */}
-      <BrierScoreComparison />
 
       {/* 30-Team Model Divergence Matrix */}
       <div className="bg-surface-raised/80 border border-slate-800 rounded-xl overflow-hidden shadow-xl">

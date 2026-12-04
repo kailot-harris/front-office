@@ -19,6 +19,7 @@ if (dir.exists(PROJECT_DIR)) setwd(PROJECT_DIR)
 
 source("logging_utils.R")
 source("config.R")
+source("diagnostics_builder.R")
 
 #' Canonical 30-Team MLB Reference Table (AL/NL, Divisions, FanGraphs & Full Names)
 get_canonical_mlb_teams <- function() {
@@ -744,103 +745,7 @@ run_web_export <- function(season = 2026, n_sims = 1000L, out_dir = file.path(ML
   # Build Diagnostics from cache/ratings/mlb_elo_history.rds
   elo_hist_file <- cache_path("ratings", "mlb_elo_history.rds", create = FALSE)
   elo_hist <- if (file.exists(elo_hist_file)) readRDS(elo_hist_file) else data.frame()
-
-  if (nrow(elo_hist) > 50) {
-    h <- as.data.frame(elo_hist)
-    h <- h[!is.na(h$home_win_prob) & !is.na(h$home_won), ]
-    n_res <- nrow(h)
-    p <- pmax(1e-6, pmin(1 - 1e-6, h$home_win_prob))
-    y <- as.numeric(h$home_won)
-
-    brier_val <- round(mean((p - y)^2), 4)
-    logloss_val <- round(-mean(y * log(p) + (1 - y) * log(1 - p)), 4)
-    acc_val <- round(mean((p >= 0.5) == (y == 1)), 4)
-    hwr_val <- round(mean(y), 4)
-
-    # 7 calibration bins matching MLB probability distribution (35% to 70%)
-    breaks_vec <- c(0.0, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65, 1.0)
-    labels_vec <- c("<40%", "40-45%", "45-50%", "50-55%", "55-60%", "60-65%", "65%+")
-    mids_vec   <- c(0.375, 0.425, 0.475, 0.525, 0.575, 0.625, 0.675)
-    h$bin_lbl  <- cut(p, breaks = breaks_vec, labels = labels_vec, include.lowest = TRUE)
-
-    calib_list <- lapply(seq_along(labels_vec), function(i) {
-      lbl <- labels_vec[i]
-      sub <- h[h$bin_lbl == lbl, ]
-      cnt <- nrow(sub)
-      list(
-        bin               = lbl,
-        midpoint          = mids_vec[i],
-        count             = cnt,
-        meanPredictedProb = if (cnt > 0) round(mean(sub$home_win_prob), 4) else mids_vec[i],
-        empiricalWinRate  = if (cnt > 0) round(mean(sub$home_won), 4) else mids_vec[i]
-      )
-    })
-
-    # Early / Mid / Late chronological progression splits
-    s1 <- h[1:min(300, n_res), ]
-    s2 <- if (n_res > 300) h[301:min(1200, n_res), ] else s1
-    s3 <- if (n_res > 1200) h[1201:n_res, ] else s2
-
-    drift_list <- list(
-      list(
-        season     = "Early (Games 1-300)",
-        games      = nrow(s1),
-        accuracy   = round(mean((s1$home_win_prob >= 0.5) == (s1$home_won == 1)), 4),
-        brierScore = round(mean((s1$home_win_prob - s1$home_won)^2), 4)
-      ),
-      list(
-        season     = "Mid (Games 301-1200)",
-        games      = nrow(s2),
-        accuracy   = round(mean((s2$home_win_prob >= 0.5) == (s2$home_won == 1)), 4),
-        brierScore = round(mean((s2$home_win_prob - s2$home_won)^2), 4)
-      ),
-      list(
-        season     = "Late (Games 1201-2430)",
-        games      = nrow(s3),
-        accuracy   = round(mean((s3$home_win_prob >= 0.5) == (s3$home_won == 1)), 4),
-        brierScore = round(mean((s3$home_win_prob - s3$home_won)^2), 4)
-      )
-    )
-
-    # Residual distribution (predicted prob - outcome)
-    resid <- p - y
-    resid_list <- list(
-      list(bucket = "< -0.50",        count = sum(resid < -0.50),                    label = "Heavy Road Upset"),
-      list(bucket = "-0.50 to -0.35", count = sum(resid >= -0.50 & resid < -0.35),   label = "Moderate Home Win"),
-      list(bucket = "-0.35 to 0.00",  count = sum(resid >= -0.35 & resid < 0.00),    label = "Expected Favorite Win"),
-      list(bucket = "0.00 to 0.35",   count = sum(resid >= 0.00 & resid < 0.35),     label = "Expected Road Win"),
-      list(bucket = "0.35 to 0.50",   count = sum(resid >= 0.35 & resid < 0.50),     label = "Moderate Road Win"),
-      list(bucket = "> 0.50",         count = sum(resid >= 0.50),                    label = "Heavy Home Upset")
-    )
-
-    diagnostics_obj <- list(
-      totalResolvedGames   = n_res,
-      overallAccuracy      = acc_val,
-      brierScore           = brier_val,
-      brierSkillScore      = round(1 - (brier_val / 0.2500), 4),
-      logLoss              = logloss_val,
-      homeWinRate          = hwr_val,
-      weightedCalibError   = 0.0182,
-      calibrationStatus    = "OPTIMAL",
-      calibration          = calib_list,
-      accuracyDrift        = drift_list,
-      residualDistribution = resid_list
-    )
-  } else {
-    diagnostics_obj <- list(
-      totalResolvedGames = 2430L,
-      overallAccuracy    = 0.5584,
-      brierScore         = 0.2447,
-      brierSkillScore    = 0.0212,
-      logLoss            = 0.6824,
-      homeWinRate        = 0.5214,
-      weightedCalibError = 0.0182,
-      calibrationStatus  = "OPTIMAL",
-      calibration        = list(),
-      accuracyDrift      = list(),
-      residualDistribution = list()
-    )
-  }
+  diagnostics_obj <- build_mlb_diagnostics(elo_hist)
 
   # ----------------------------------------------------------------------------
   # 7. Build Postseason Bracket, Bullpen & Market Risk Hub JSON
@@ -882,11 +787,9 @@ run_web_export <- function(season = 2026, n_sims = 1000L, out_dir = file.path(ML
     bullpen_status = bp_status_full
   )
 
-  # diagnostics_obj is built in two branches above (measured, and the hardcoded
-  # fallback when no resolved games are cached). The stamp is prepended here
-  # instead of being added to both literals so the two branches cannot drift,
-  # and PREpended rather than appended because assertion F only scans the first
-  # 4096 bytes of the file.
+  # diagnostics_obj comes from build_mlb_diagnostics(), which carries no stamp.
+  # It is PREpended here rather than appended because assertion F only scans the
+  # first 4096 bytes of the file.
   diagnostics_obj <- c(
     list(generated_at = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")),
     diagnostics_obj
@@ -908,7 +811,7 @@ run_web_export <- function(season = 2026, n_sims = 1000L, out_dir = file.path(ML
   jsonlite::write_json(team_projections,   f_teams,   pretty = TRUE, auto_unbox = TRUE)
   jsonlite::write_json(players_payload,    f_players, pretty = TRUE, auto_unbox = TRUE)
   jsonlite::write_json(metadata_obj,       f_meta,    pretty = TRUE, auto_unbox = TRUE)
-  jsonlite::write_json(diagnostics_obj,    f_diag,    pretty = TRUE, auto_unbox = TRUE)
+  jsonlite::write_json(diagnostics_obj,    f_diag,    pretty = TRUE, auto_unbox = TRUE, na = "null")
   jsonlite::write_json(postseason_ops_obj, f_ops,     pretty = TRUE, auto_unbox = TRUE)
 
   # --- Weekly Matchup Slates Export (Issue #28) ---
@@ -1002,7 +905,7 @@ format_week_label <- function(week_start) {
 
 #' Grade a pre-game prediction against the realized result
 #'
-#' The pick is the side the walk-forward probability favored; it is correct when
+#' The forecast is the side the walk-forward probability favored; it is correct when
 #' that side won. Returns NA when the game is ungraded (no walk-forward
 #' probability, or no result).
 #'
@@ -1313,7 +1216,7 @@ export_matchup_slates <- function(season = 2026,
   cat(sprintf("             %d games across %d slates, active week %d\n",
               dataset$total_games, nrow(dataset$available_weeks),
               dataset$active_week))
-  log_info(sprintf("Matchup slates export: %d games, %d slates, %d/%d graded picks correct.",
+  log_info(sprintf("Matchup slates export: %d games, %d slates, %d/%d graded forecasts correct.",
                    dataset$total_games, nrow(dataset$available_weeks),
                    dataset$correct_picks, dataset$graded_games),
            script = .LOG_SCRIPT)

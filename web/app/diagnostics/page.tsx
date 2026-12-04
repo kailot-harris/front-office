@@ -21,12 +21,9 @@ export default function DiagnosticsPage() {
           <div>
             <h1 className="text-3xl font-black tracking-tight text-white flex items-center gap-3">
               <span><span className="text-sky-400">MLB</span> Walk-Forward Calibration & Diagnostics</span>
-              <span className="text-sm font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                {diagnostics.calibrationStatus ?? 'OPTIMAL'}
-              </span>
             </h1>
             <p className="text-slate-400 text-sm mt-1">
-              Empirical reliability curves, walk-forward <GlossaryTerm term="Brier Score" /> score, Early/Mid/Late season progression drift, and residual distributions from tools/evaluate_season_calibration.R.
+              Empirical reliability curves, walk-forward <GlossaryTerm term="Brier Score" /> score, Early/Mid/Late season progression drift, and residual distributions from diagnostics_builder.R.
             </p>
           </div>
         </div>

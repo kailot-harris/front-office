@@ -102,7 +102,7 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ index, initialMa
     );
   }, [weekMatchups, searchQuery]);
 
-  // Per-slate model record, over the games carrying a gradeable pre-game pick.
+  // Per-slate model record, over the games carrying a gradeable pre-game forecast.
   // Taken from the index rather than counted off the rows, so it is right
   // before the slate arrives and doesn't flicker while one is loading.
   const gradedStats = useMemo(() => {
@@ -220,7 +220,7 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ index, initialMa
                   {gradedStats.correct} / {gradedStats.total} correct ({gradedStats.accuracy}%)
                 </span>
                 <span className="text-[11px] font-mono text-slate-400">
-                  Walk-forward pre-game picks
+                  Walk-forward pre-game forecasts
                 </span>
               </div>
             </div>

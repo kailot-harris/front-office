@@ -5,7 +5,7 @@ import { RetrospectiveClient } from '@/components/RetrospectiveClient';
 export const metadata: Metadata = {
   title: { absolute: '2026 Season Retrospective & Calibration Audit | MLB Analytics' },
   description:
-    'Full 2026 MLB season debrief evaluating Milwaukee Brewers championship metrics, walk-forward Brier scores, model variant accuracy, and payroll efficiency.',
+    'Full 2026 MLB season debrief evaluating Milwaukee Brewers championship metrics, walk-forward Brier scores, and payroll efficiency.',
 };
 
 export default function RetrospectivePage() {

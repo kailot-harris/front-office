@@ -169,8 +169,8 @@ export interface CalibrationBin {
   bin: string;
   midpoint: number;
   count: number;
-  meanPredictedProb: number;
-  empiricalWinRate: number;
+  meanPredictedProb: number | null;
+  empiricalWinRate: number | null;
 }
 
 export interface AccuracyDrift {
@@ -189,13 +189,12 @@ export interface ResidualBucket {
 export interface ModelDiagnostics {
   generated_at: string;
   totalResolvedGames: number;
-  overallAccuracy: number;
-  brierScore: number;
-  brierSkillScore?: number;
-  logLoss: number;
-  homeWinRate: number;
-  weightedCalibError?: number;
-  calibrationStatus?: string;
+  overallAccuracy: number | null;
+  brierScore: number | null;
+  brierSkillScore: number | null;
+  logLoss: number | null;
+  homeWinRate: number | null;
+  weightedCalibError: number | null;
   calibration: CalibrationBin[];
   accuracyDrift: AccuracyDrift[];
   residualDistribution: ResidualBucket[];
