@@ -14,6 +14,7 @@ import {
 import { TeamLogo } from '@/components/TeamLogo';
 import { HowToRead } from '@/components/HowToRead';
 import { GlossaryTerm } from '@/components/Glossary';
+import { ClassificationPanel } from '@/components/ClassificationPanel';
 import { TeamProjection, ModelDiagnostics, PostseasonOpsData } from '@/lib/types';
 
 interface RetrospectiveClientProps {
@@ -396,6 +397,8 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
               ))}
             </div>
           </div>
+
+          <ClassificationPanel report={diagnostics.classification} title="Walk-forward backtest" />
         </div>
       )}
 

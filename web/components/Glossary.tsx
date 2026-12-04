@@ -31,6 +31,15 @@ export const GLOSSARY_TERMS: Record<string, string> = {
   IVB: 'Induced Vertical Break — how much a pitch’s vertical movement deviates (due to spin, via the Magnus effect) from a theoretical spin-free trajectory.',
   HB: 'Horizontal Break — how much a pitch moves side-to-side in flight due to spin, relative to a spin-free trajectory.',
   HCA: 'Home-Field/Court Advantage — the statistical edge given to the team playing at home, applied as a rating or win-probability bonus.',
+  precision:
+    'Among games where the home team was forecast to win, the share the home team actually won. Higher precision means fewer false alarms when forecasting the home side.',
+  recall:
+    'Also called sensitivity: among games the home team actually won, the share the model forecast the home team to win.',
+  specificity:
+    'Also called selectivity: among games the away team actually won, the share the model forecast the away team to win.',
+  F1: 'The harmonic mean of precision and recall for home-win forecasts, balancing false home-win forecasts against missed home wins on a 0 to 100% scale.',
+  'confusion matrix':
+    'A 2x2 table comparing what the model forecast (home team vs. away team) against what actually happened on the field, separating outcomes into true positives, false positives, false negatives, and true negatives.',
 };
 
 interface GlossaryTermProps {

@@ -26,6 +26,20 @@ if (!exists("CACHE_DIR", inherits = FALSE)) {
   CACHE_DIR <- if (exists("PROJECT_DIR", inherits = FALSE)) file.path(PROJECT_DIR, "cache") else "cache"
 }
 
+if (!exists("compute_classification_report", mode = "function", inherits = TRUE)) {
+  .cls_path <- if (file.exists("classification_metrics.R")) {
+    "classification_metrics.R"
+  } else if (exists("PROJECT_DIR", inherits = TRUE) &&
+             file.exists(file.path(PROJECT_DIR, "classification_metrics.R"))) {
+    file.path(PROJECT_DIR, "classification_metrics.R")
+  } else {
+    NULL
+  }
+  if (!is.null(.cls_path)) {
+    source(.cls_path, local = TRUE)
+  }
+}
+
 #' Compute Forecast Governance Metrics
 #'
 #' @param p_pred Numeric vector of predicted home win probabilities [0, 1].
@@ -120,11 +134,19 @@ compute_forecast_governance <- function(p_pred, y_obs, n_bins = 10L, rolling_win
 }
 
 #' Run Accuracy Governance Stage for MLB
-run_mlb_accuracy_governance <- function() {
+#'
+#' @param history_file Optional path to mlb_elo_history.rds (defaults to pipeline cache).
+#' @param out_rds Optional output path for accuracy_governance.rds.
+run_mlb_accuracy_governance <- function(history_file = NULL, out_rds = NULL) {
   if (exists("log_info")) log_info("Running MLB forecast governance engine...", script = "accuracy_governance.R")
   
-  history_file <- if (exists("cache_path")) cache_path("ratings", "mlb_elo_history.rds", create = FALSE)
-                  else file.path(CACHE_DIR, "ratings", "mlb_elo_history.rds")
+  if (is.null(history_file)) {
+    history_file <- if (exists("cache_path")) cache_path("ratings", "mlb_elo_history.rds", create = FALSE)
+                    else file.path(CACHE_DIR, "ratings", "mlb_elo_history.rds")
+  }
+  if (is.null(out_rds)) {
+    out_rds <- file.path(CACHE_DIR, "accuracy_governance.rds")
+  }
   
   if (!file.exists(history_file)) {
     if (exists("log_warn")) log_warn(sprintf("MLB history cache not found: %s", history_file), script = "accuracy_governance.R")
@@ -136,7 +158,33 @@ run_mlb_accuracy_governance <- function() {
   h <- h[valid, ]
   
   gov <- compute_forecast_governance(h$home_win_prob, h$home_won)
-  out_rds <- file.path(CACHE_DIR, "accuracy_governance.rds")
+  if (exists("compute_classification_report", mode = "function", inherits = TRUE)) {
+    n_h <- nrow(h)
+    date_col <- if ("game_date" %in% names(h)) h$game_date else if ("date" %in% names(h)) h$date else NULL
+    h_ord <- h
+    if (!is.null(date_col)) {
+      d <- suppressWarnings(as.Date(substr(as.character(date_col), 1, 10)))
+      if (any(!is.na(d))) {
+        ord <- order(d, na.last = TRUE)
+        h_ord <- h[ord, , drop = FALSE]
+        d_ord <- d[ord]
+        pd <- ifelse(is.na(d_ord), "All", format(d_ord, "%b %Y"))
+      } else {
+        pd <- rep("All", n_h)
+      }
+    } else {
+      pd <- rep("All", n_h)
+    }
+    ht <- if ("home_team_name" %in% names(h_ord)) as.character(h_ord$home_team_name) else rep("", n_h)
+    at <- if ("away_team_name" %in% names(h_ord)) as.character(h_ord$away_team_name) else rep("", n_h)
+    gov$classification <- compute_classification_report(
+      p_home    = h_ord$home_win_prob,
+      home_won  = as.integer(h_ord$home_won),
+      home_team = ht,
+      away_team = at,
+      period    = pd
+    )
+  }
   saveRDS(gov, out_rds)
   
   if (exists("log_info")) {
@@ -148,7 +196,7 @@ run_mlb_accuracy_governance <- function() {
   invisible(gov)
 }
 
-if (!interactive()) {
+if (!interactive() && !nzchar(Sys.getenv("MLB_SKIP_STAGE_AUTORUN", ""))) {
   # Auto-run if executed standalone
   run_mlb_accuracy_governance()
 }

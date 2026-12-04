@@ -5,6 +5,7 @@ import { CalibrationBin, ModelDiagnostics, ModelMetadata } from '@/lib/types';
 import { Target, CheckCircle2, TrendingUp, BarChart2, ShieldCheck, Download } from 'lucide-react';
 import { exportSvgAsPng } from '@/lib/exportSvgAsPng';
 import { exportToCsv } from '@/lib/exportToCsv';
+import { ClassificationPanel } from '@/components/ClassificationPanel';
 
 interface DiagnosticsClientProps {
   diagnostics: ModelDiagnostics;
@@ -403,6 +404,9 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Classification Diagnostics */}
+      <ClassificationPanel report={diagnostics.classification} title="Walk-forward backtest" />
     </div>
   );
 };
