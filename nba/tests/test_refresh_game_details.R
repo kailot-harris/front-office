@@ -479,7 +479,7 @@ ok("Mismatched PBP (9004) leaves game_flow = NULL while box_score and efficiency
 # Verify zero betting vocabulary in the generated game detail JSON.
 raw_9001 <- paste(readLines(p_9001, warn = FALSE), collapse = "\n")
 ok("Refreshed detail JSON contains zero betting terms",
-   !grepl("\\b(spread|moneyline|odds|parlay|wager|betting|sportsbook|covered|favorite|upset|over_under|sharp_book|implied_probability|market_odds|value_bets)\\b",
+   !grepl("\\b(betting[ _-]odds|odds[ _-]on|american_odds|decimal_odds|fractional_odds|market_odds|implied_probability|wagers?|stakes?|moneyline|parlay|sportsbook|bookmaker|vig|vigorish|spreads?|over_under|over/under|overUnder|bets?|betting|gambling|sharp_book|value_bets)\\b",
           raw_9001, ignore.case = TRUE, perl = TRUE))
 
 unlink(tmp_dir, recursive = TRUE)

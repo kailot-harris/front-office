@@ -237,7 +237,7 @@ ok("no leaders file -> nothing to patch", refresh_live_results(dates = character
 # Payload text carries no betting vocabulary.
 txt <- ple$pl_json_text(out)
 ok("no betting terms in the payload",
-   !grepl("\\b(odds|lines?|spreads?|picks?|props?|wagers?|edges?|bets?|betting|sportsbook|moneyline|parlay)\\b", txt, ignore.case = TRUE))
+   !grepl("\\b(lines?|spreads?|picks?|props?|wagers?|edges?|bets?|betting|sportsbook|moneyline|parlay)\\b", txt, ignore.case = TRUE))
 
 cat(sprintf("\n%d passed, %d failed\n", passes, failures))
 if (failures > 0L) quit(status = 1L)

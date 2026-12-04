@@ -47,7 +47,7 @@
 #   season_state, next_milestone, movers and excluded_game_ids are carried
 #   unchanged; slot A refreshes them at 09:00 ET.
 #
-# No odds, spreads or lines: ld_assert_no_betting() refuses to write a payload
+# No betting odds, spreads or lines: ld_assert_no_betting() refuses to write a payload
 # carrying any such term.
 #
 # Usage:
@@ -68,7 +68,7 @@ LD_WINDOWS        <- as.integer(c("1", "7", "21"))  # the movers.windows keys in
 LD_TOP_N          <- 5L
 LD_BUCKETS        <- list(c(0.5, 0.6), c(0.6, 0.7), c(0.7, 0.8), c(0.8, 0.9), c(0.9, 1.0))
 LD_EXCLUDED_STATUS <- c("postponed", "cancelled")
-LD_BETTING_RE     <- "odds|spread|moneyline|over/under|over_under|sportsbook|betting|wager"
+LD_BETTING_RE     <- "spread|moneyline|over/under|over_under|sportsbook|betting|wager"
 
 .ld_utc <- function(x) format(as.POSIXct(x), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
 ld_eastern_date <- function(now = Sys.time()) as.Date(format(as.POSIXct(now), "%Y-%m-%d", tz = "America/New_York"))

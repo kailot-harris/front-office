@@ -543,7 +543,7 @@ ok("Only teamAbbr, teamName, playerId, playerName use camelCase",
    setequal(camel_keys, c("teamAbbr", "teamName", "playerId", "playerName")))
 
 # Zero-betting term guard on serialized JSON:
-betting_re <- "\\b(bet|bets|betting|wager|wagers|odds|sportsbook|bookmaker|moneyline|parlay|vig|juice|bankroll|payout|handicap)\\b"
+betting_re <- "\\b(bet|bets|betting|wager|wagers|sportsbook|bookmaker|moneyline|parlay|vig|vigorish|bankroll|payout|handicap)\\b"
 json_9001 <- mod_env$serialize_game_detail_json(payload_9001)
 ok("Serialized payload contains zero betting terms",
    !grepl(betting_re, json_9001, ignore.case = TRUE, perl = TRUE))

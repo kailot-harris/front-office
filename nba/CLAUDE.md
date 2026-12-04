@@ -97,3 +97,22 @@ both jobs then failed and that repo's main stayed red until a follow-up fix.
   main (or the check) in its own PR first, then update this PR from main.
 - Pass the full 40-character head SHA you reviewed. If the head moves, review
   the new commits before merging.
+
+## Betting-term policy (owner, 2026-12-03 and 2026-12-04; NBA_analytics#351)
+
+The canonical list is the front-office aggregator CLAUDE.md "Betting-term
+policy" ("price forms only"); keep this repo's term guards in sync with it.
+Only words for actual bets are banned.
+
+- Banned: bet-price forms of odds ("betting odds", "odds-on", `american_odds`,
+  `decimal_odds`, `fractional_odds`, `market_odds`, `implied_probability`),
+  wager(s), stake(s) (as bets), moneyline, parlay, sportsbook, bookmaker,
+  vig/vigorish, spread(s), over/under, bet/bets/betting, gambling.
+- Allowed (do not ban): bare "odds", log_odds, "playoff odds",
+  favorite(s), upset(s), juice (a player name). Term-guard regexes (e.g.
+  `FORBIDDEN_BETTING_RE` in `web/tests/contracts/game_detail.contract.test.ts`)
+  must not ban them.
+- Still avoid "playoff odds" style phrasing in new UI text; say "playoff
+  chances" or "probability" instead.
+- No odds API keys, odds endpoints, or market-alert webhooks. The old
+  `live_game_listener.R` was removed for this reason.
