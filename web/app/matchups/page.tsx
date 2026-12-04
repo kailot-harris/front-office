@@ -1,6 +1,7 @@
 import React, { Suspense } from 'react';
 import { Swords } from 'lucide-react';
-import { getMatchupsData } from '@/lib/data';
+import { getLiveParams, getMatchupsData, getSeasonPlayerLines } from '@/lib/data';
+import { LiveTonight, type LiveTrackedGame } from '@/components/live/LiveTonight';
 import { MatchupsClient } from '@/components/MatchupsClient';
 import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import { formatSeasonLabel, SEASON_SOURCES } from '@/lib/season';
@@ -12,11 +13,32 @@ export const metadata = {
     'Per-game NBA matchup slates for the whole season: live model projections for the current week, final scores with graded prediction results for past weeks, and pending projections for upcoming weeks.',
 };
 
+const SEASON_LINES_WINDOW_DAYS = 3;
+
 export default function MatchupsPage() {
   const dataset = getMatchupsData();
   const activeSlate = dataset.slates.find((s) => s.slate === dataset.active_slate) ?? null;
   const seasonLabel =
     formatSeasonLabel(dataset.season_label) ?? dataset.season_label;
+  const liveParams = getLiveParams();
+  // Only games not yet graded are candidates for the live panel; the client keeps those dated today (ET).
+  const liveGames: LiveTrackedGame[] = dataset.matchups
+    .filter((g) => !g.is_completed && g.has_projection)
+    .map((g) => ({
+      game_id: g.game_id,
+      game_date: g.game_date,
+      home_team: g.home_team,
+      away_team: g.away_team,
+      predicted_margin: g.predicted_margin,
+      predicted_home_win_prob: g.predicted_home_win_prob,
+    }));
+  // Season lines for the "Hot & cold" tab: only teams playing within a few days of this build, so the
+  // page does not carry every roster. A stale build shows "no season data" rather than wrong numbers.
+  const buildDay = Date.now();
+  const nearBuild = (d: string) => Math.abs(Date.parse(`${d}T12:00:00Z`) - buildDay) <= SEASON_LINES_WINDOW_DAYS * 86_400_000;
+  const liveSeason = getSeasonPlayerLines([
+    ...new Set(liveGames.filter((g) => nearBuild(g.game_date)).flatMap((g) => [g.home_team, g.away_team])),
+  ]);
 
   return (
     <div className="container mx-auto px-4 py-8 max-w-7xl space-y-6">
@@ -96,6 +118,8 @@ export default function MatchupsPage() {
         game&rsquo;s number came from the logged slate model or the separate 4-model ensemble —
         the two are never averaged together.
       </HowToReadDisclosure>
+
+      <LiveTonight games={liveGames} sigma={liveParams.sigma} season={liveSeason} />
 
       <Suspense fallback={null}>
         <MatchupsClient dataset={dataset} />

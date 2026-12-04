@@ -1,0 +1,114 @@
+/**
+ * Rotation timeline: who was on the floor when, rebuilt from substitution plays.
+ *
+ * ESPN logs a "Substitution" play for every in-game change (athletes = [entering,
+ * leaving]) but logs nothing at the start of a period, when coaches often change
+ * the five. So each period's opening lineup is inferred:
+ *   - Period 1 opens with the box score starters.
+ *   - Any player whose first appearance in the period is on a non-substitution
+ *     play, or as the player leaving, was on the floor at the start.
+ *   - The rest of the five is filled from the lineup that ended the previous
+ *     period, skipping anyone whose first appearance in the period is entering.
+ * Plays that can name a player who is not on the floor (technicals, ejections,
+ * injury notes, timeouts) are ignored for that inference.
+ * Players are assigned to teams by box score roster, never by play team id.
+ */
+import type { LiveBox, LivePlay } from '@/lib/live/espnAdapter';
+import { gameSecondsAt, periodEndGameSec, periodStartGameSec } from '@/lib/live/liveClock';
+
+export const LINEUP_SIZE = 5;
+export const SUB_TYPE = 'Substitution';
+/** Play types that can name a bench player, so they say nothing about who is on the floor. */
+export const OFF_FLOOR_TYPE_RE = /technical|ejection|injury|official|timeout|delay|coach|replay|period|game/i;
+
+export interface Stint {
+  start: number;
+  end: number;
+}
+
+export interface RotationPlayer {
+  id: string;
+  name: string;
+  starter: boolean;
+  stints: Stint[];
+  onCourt: boolean;
+}
+
+export interface TeamRotation {
+  teamId: string;
+  abbr: string;
+  players: RotationPlayer[];
+}
+
+/**
+ * @param nowSec game seconds played now (the end of the last stint for anyone still on the floor).
+ */
+export function buildRotation(plays: readonly LivePlay[], box: LiveBox, nowSec: number): TeamRotation[] {
+  const sorted = [...plays].sort((a, b) => a.seq - b.seq);
+  const lastPeriod = Math.max(1, ...sorted.map((p) => p.period));
+
+  return box.teams.map((team) => {
+    const roster = new Map(team.players.map((p) => [p.id, p]));
+    const stints = new Map<string, Stint[]>();
+    const open = new Map<string, number>(); // id -> stint start
+    const close = (id: string, at: number) => {
+      const s = open.get(id);
+      if (s === undefined) return;
+      open.delete(id);
+      if (at > s) (stints.get(id) ?? stints.set(id, []).get(id)!).push({ start: s, end: at });
+    };
+
+    let prevLineup: string[] = team.players.filter((p) => p.starter).map((p) => p.id);
+
+    for (let period = 1; period <= lastPeriod; period++) {
+      const inPeriod = sorted.filter((p) => p.period === period);
+      const firstSeen = new Map<string, 'on' | 'entering'>();
+      for (const p of inPeriod) {
+        const isSub = p.type === SUB_TYPE;
+        if (!isSub && OFF_FLOOR_TYPE_RE.test(p.type)) continue;
+        p.athletes.forEach((id, i) => {
+          if (!roster.has(id) || firstSeen.has(id)) return;
+          firstSeen.set(id, isSub && i === 0 ? 'entering' : 'on');
+        });
+      }
+      const lineup: string[] = [];
+      const add = (id: string) => {
+        if (lineup.length < LINEUP_SIZE && !lineup.includes(id)) lineup.push(id);
+      };
+      if (period === 1) prevLineup.forEach(add);
+      for (const [id, how] of firstSeen) if (how === 'on') add(id);
+      for (const id of prevLineup) if (firstSeen.get(id) !== 'entering') add(id);
+
+      const start = periodStartGameSec(period);
+      for (const id of lineup) open.set(id, start);
+
+      for (const p of inPeriod) {
+        if (p.type !== SUB_TYPE || p.athletes.length < 2) continue;
+        const [entering, leaving] = p.athletes;
+        if (!roster.has(entering) && !roster.has(leaving)) continue;
+        const at = gameSecondsAt(p.period, p.clockSec);
+        if (roster.has(leaving)) close(leaving, at);
+        if (roster.has(entering) && !open.has(entering)) open.set(entering, at);
+      }
+
+      const end = period === lastPeriod ? Math.min(nowSec, periodEndGameSec(period)) : periodEndGameSec(period);
+      prevLineup = [...open.keys()];
+      if (period < lastPeriod) for (const id of prevLineup) close(id, end);
+      else for (const [id, s] of open) if (end > s) (stints.get(id) ?? stints.set(id, []).get(id)!).push({ start: s, end });
+    }
+
+    const onCourt = new Set(prevLineup);
+    const players: RotationPlayer[] = team.players
+      .filter((p) => stints.has(p.id) || onCourt.has(p.id))
+      .map((p) => ({ id: p.id, name: p.name, starter: p.starter, stints: stints.get(p.id) ?? [], onCourt: onCourt.has(p.id) }))
+      .sort((a, b) => Number(b.starter) - Number(a.starter) || total(b.stints) - total(a.stints));
+    return { teamId: team.teamId, abbr: team.abbr, players };
+  });
+}
+
+const total = (s: Stint[]) => s.reduce((n, x) => n + (x.end - x.start), 0);
+
+/** Ids on the floor now, per team id. */
+export function onCourtNow(rotation: readonly TeamRotation[]): Record<string, Set<string>> {
+  return Object.fromEntries(rotation.map((t) => [t.teamId, new Set(t.players.filter((p) => p.onCourt).map((p) => p.id))]));
+}
