@@ -459,12 +459,26 @@ export const SeasonWindowSchema = z
   .strict();
 /** Defense and Player DNA publish ridge RAPM fit on another season, so rapmSeason is required there. */
 export const RapmSeasonWindowSchema = SeasonWindowSchema.extend({ rapmSeason: seasonLabel });
+/**
+ * Clutch adds the defensive-qualification context written by build_clutch_dataset.R (#340):
+ * minDefGames = games floor for qualifiedDef, medianTeamGames = league median team games.
+ * .optional() is transitional: payloads written before #340 lack both keys.
+ */
+export const ClutchSeasonWindowSchema = SeasonWindowSchema.extend({
+  minDefGames: z.number().int().min(1).optional(),
+  medianTeamGames: z.number().int().min(0).optional(),
+});
 
 // ----------------------------------------------------------------------------
 // 6. clutch_leverage_metrics.json -> ClutchProfile[] (lib/clutchTypes.ts)
 // ----------------------------------------------------------------------------
 const ShotZoneStatsSchema = z
   .object({ fga: z.number().int().min(0), fgm: z.number().int().min(0), pct })
+  .strict();
+
+/** One c-dWPA lens (lib/clutchTypes.ts ClutchDwpaLens); all four fields are null when the sample is too thin. */
+const ClutchDwpaLensSchema = z
+  .object({ est: num.nullable(), se: nonNeg.nullable(), ciLow: num.nullable(), ciHigh: num.nullable() })
   .strict();
 
 export const ClutchProfileSchema = z
@@ -475,6 +489,9 @@ export const ClutchProfileSchema = z
     position: positionEnum,
     clutchFga: z.number().int().min(0),
     qualified: z.boolean(),
+    // #340 defensive qualification; optional until every published payload carries them.
+    clutchGames: z.number().int().min(0).optional(),
+    qualifiedDef: z.boolean().optional(),
     clutchRank: z.number().int().min(1).nullable(),
     clutchArchetype: z.string().min(2).nullable(),
     clutchMpg: num.min(0).max(5).nullable(),
@@ -492,6 +509,9 @@ export const ClutchProfileSchema = z
     clutchPpp: nonNeg.nullable(),
     tovFragility: num.nullable(),
     cDwpa: num.nullable(),
+    cDwpaEvent: ClutchDwpaLensSchema.optional(),
+    cDwpaOnCourt: ClutchDwpaLensSchema.optional(),
+    cDwpaHybrid: ClutchDwpaLensSchema.optional(),
     shotBreakdown: z
       .object({
         totalClutchFga: z.number().int().min(0),

@@ -19,6 +19,14 @@ export interface RapmSeasonWindow extends SeasonWindow {
   rapmSeason: string;
 }
 
+/** Window of clutch_leverage_metrics.json: adds the defensive-qualification context from #340. */
+export interface ClutchSeasonWindow extends SeasonWindow {
+  /** Minimum clutch games for qualifiedDef (max of 5 and 15% of medianTeamGames). */
+  minDefGames?: number;
+  /** League median of team games played through throughDate. */
+  medianTeamGames?: number;
+}
+
 /** Top-level envelope of clutch_leverage_metrics.json, defensive_metrics.json and player_dna_profiles.json. */
 export interface SeasonWindowPayload<T> extends SeasonWindow {
   profiles: T[];

@@ -23,6 +23,7 @@ import {
   CbaLeagueOverviewSchema,
   ClutchProfileSchema,
   SeasonWindowSchema,
+  ClutchSeasonWindowSchema,
   RapmSeasonWindowSchema,
   CoachingStaffMetricSchema,
   DefensiveProfileSchema,
@@ -111,7 +112,7 @@ describe('Strict Zod schema contracts against public/data/*.json', () => {
   });
 
   it('clutch, defense and Player DNA envelopes carry a valid season window', () => {
-    assertValid(SeasonWindowSchema, d.clutchWindow, 'clutch_leverage_metrics.json window');
+    assertValid(ClutchSeasonWindowSchema, d.clutchWindow, 'clutch_leverage_metrics.json window');
     assertValid(RapmSeasonWindowSchema, d.defenseWindow, 'defensive_metrics.json window');
     assertValid(RapmSeasonWindowSchema, d.playerDnaWindow, 'player_dna_profiles.json window');
   });
