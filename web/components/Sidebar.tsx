@@ -6,6 +6,15 @@ import { usePathname } from 'next/navigation';
 import modelDiagnostics from '@/public/data/model_diagnostics.json';
 import { normalCdf } from '@/lib/math';
 
+function blendWeightsLabel(): string {
+  const weights = (
+    modelDiagnostics as { ensemble_weights?: { ridge_massey?: number; elo_dynamic?: number } }
+  ).ensemble_weights;
+  const values = [weights?.ridge_massey, weights?.elo_dynamic];
+  if (!values.every((v): v is number => typeof v === 'number')) return 'not available';
+  return values.map((v) => `${(v * 100).toFixed(0)}%`).join('/');
+}
+
 function normalWinPct(margin: number, sigma: number): string {
   return `${(normalCdf(margin / sigma) * 100).toFixed(1)}%`;
 }
@@ -330,7 +339,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, seasonState }) =>
             </div>
             <div className="bg-surface-raised/80 p-2 rounded-lg border border-slate-800/50">
               <span className="text-[11px] sm:text-[10px] text-slate-400 block">Blend Weights</span>
-              <span className="font-mono font-bold text-slate-200">40/35/25</span>
+              <span className="font-mono font-bold text-slate-200">{blendWeightsLabel()}</span>
             </div>
 
             {/* Margin Sigma with ? Explainer Bubble & Compact Popover */}
@@ -380,7 +389,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, seasonState }) =>
 
                     <div className="space-y-1 font-mono text-[10.5px]">
                       <div className="flex justify-between text-slate-300">
-                        <span>Pick&apos;em (0.0 pt):</span>
+                        <span>Even matchup (0.0 pt):</span>
                         <span className="font-bold text-white">50.0%</span>
                       </div>
                       <div className="flex justify-between text-slate-300">
@@ -417,10 +426,6 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, seasonState }) =>
             <span>Live Pipeline</span>
           </span>
           <span className="font-mono text-[11px] text-slate-400">NFL Season 2026</span>
-        </div>
-        <div className="flex items-center gap-1.5 text-[11px] text-slate-400 px-1">
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
-          <span className="truncate">Ridge + Elo Walk-Forward Verified</span>
         </div>
         {generatedAt && (
           <div className="flex items-center justify-between text-[11px] sm:text-[10px] text-slate-500 font-mono px-1">

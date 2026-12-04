@@ -453,11 +453,11 @@ export const SecondaryShapCard: React.FC<SecondaryShapCardProps> = ({
             >
               {agrees ? (
                 <>
-                  <CheckCircle2 className="w-3 h-3" /> Agrees with Primary Pick
+                  <CheckCircle2 className="w-3 h-3" /> Agrees with Primary Forecast
                 </>
               ) : (
                 <>
-                  <AlertCircle className="w-3 h-3" /> Differs from Primary Pick
+                  <AlertCircle className="w-3 h-3" /> Differs from Primary Forecast
                 </>
               )}
             </span>

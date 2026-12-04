@@ -878,7 +878,7 @@ describe('GameDetailModal Component Tests', () => {
 
     // Agreement badge
     const badge = screen.getByTestId('secondary-agreement-badge');
-    expect(badge).toHaveTextContent(/agrees with primary pick/i);
+    expect(badge).toHaveTextContent(/agrees with primary forecast/i);
 
     // Published out-of-sample track record
     const trackRecord = screen.getByTestId('secondary-track-record');

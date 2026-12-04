@@ -10,17 +10,25 @@ interface VariantsClientProps {
   data: DiagnosticsDataset;
 }
 
+const NOT_AVAILABLE = 'not available';
+
+const fixed4 = (value: number | null | undefined) =>
+  typeof value === 'number' ? value.toFixed(4) : NOT_AVAILABLE;
+
+const percent = (value: number | undefined) =>
+  typeof value === 'number' ? `${(value * 100).toFixed(0)}%` : NOT_AVAILABLE;
+
 export default function VariantsClient({ data }: VariantsClientProps) {
-  const weights = data.ensemble_weights || {
-    ridge_massey: 0.5,
-    elo_dynamic: 0.5,
-  };
+  const weights = data.ensemble_weights as DiagnosticsDataset['ensemble_weights'] | undefined;
+  const ridge = weights?.ridge_massey;
+  const elo = weights?.elo_dynamic;
+  const mix = typeof ridge === 'number' && typeof elo === 'number' ? { ridge, elo } : null;
 
   const variants = [
     {
       id: 'ridge_massey',
       name: 'Ridge Massey Ratings',
-      weight: weights.ridge_massey,
+      weight: ridge,
       color: 'emerald',
       description:
         'L2-regularized point differential regression with opponent strength adjustments, home field advantage isolation, and rolling exponential time-decay weighting.',
@@ -36,14 +44,14 @@ export default function VariantsClient({ data }: VariantsClientProps) {
     {
       id: 'elo_dynamic',
       name: 'Dynamic K-Factor Elo',
-      weight: weights.elo_dynamic,
+      weight: elo,
       color: 'cyan',
       description:
-        'Sequential match-by-match rating engine with dynamic K-factors scaling on margin of victory and situational rest advantage. Anchored to a 1500 mean.',
+        'Sequential match-by-match rating engine scaling updates by margin of victory and Elo difference. Anchored to a 1500 mean.',
       features: [
-        'Dynamic K-factor: K = 20 * (MOV + 3)^0.8 / (7.5 + 0.006 * ΔElo)',
+        'MOV multiplier: ln(max(MOV, 1) + 1) * (2.2 / (0.001 * ΔElo_winner + 2.2))',
         'Mean reversion to 1500 between seasons (1/3 regression)',
-        'Custom rest differential home field adjustment',
+        '48-Elo-point home-field advantage',
         'Weekly rapid convergence',
       ],
       pros: 'Rapidly catches momentum shifts, coaching upgrades, and breakout team streaks.',
@@ -56,47 +64,64 @@ export default function VariantsClient({ data }: VariantsClientProps) {
       id: 'epa_differential',
       number: 'Candidate Model #4',
       name: 'Net EPA / Early-Down Success Rate Regression',
-      evaluatedWeight: 'Unverified',
-      brierImpact: 'Unverified',
-      liftStatus: 'Pending re-evaluation',
+      evaluatedWeight: NOT_AVAILABLE,
+      liftStatus: NOT_AVAILABLE,
       finding:
-        'An earlier one-off study (not saved as a reusable backtest candidate) reported this architecture degraded Brier score; those exact figures traced to a different, now-retired 3-model ensemble (Ridge 40% / Elo 35% / external baseline 25%) and cannot honestly be attributed to the current 2-model production ensemble. tools/model_backtest_harness.R has no saved predict_fn reconstructing this exact "EPA differential as an independent linear estimator" architecture against today’s Ridge+Elo base, so no number is shown here pending a real re-run (tools/ridge_situational_model.R’s situational-EPA ridge candidate is the closest existing building block, but it blends EPA features INTO the ridge fit rather than testing EPA as a separate estimator, so it is not a faithful substitute).',
-      recommendation: 'Do not cite a Brier/log-loss number for this row until a dedicated walk-forward candidate is built and run against the current production base.',
+        'Would add net EPA and early-down success rate as a separate estimator alongside Ridge-Massey and Elo. Not yet evaluated.',
+      recommendation: 'Not part of the production ensemble.',
     },
     {
       id: 'situational_fatigue',
       number: 'Candidate Model #5',
       name: 'Standalone Rest & Travel Circadian Model',
-      evaluatedWeight: 'Unverified',
-      brierImpact: 'Unverified',
-      liftStatus: 'Pending re-evaluation',
+      evaluatedWeight: NOT_AVAILABLE,
+      liftStatus: NOT_AVAILABLE,
       finding:
-        'An earlier one-off study (not saved as a reusable backtest candidate) reported this architecture degraded log loss; those exact figures traced to the same now-retired 3-model (Ridge/Elo/external-baseline) ensemble, not the current 2-model production ensemble. fatigue_engine.R’s fatigue_drag_pts is already used as an additive term inside the Elo candidate (tools/elo_model.R), but no STANDALONE rest/travel/circadian win-probability model has been built or backtested on its own against today’s base, so no number is shown here pending a real re-run.',
-      recommendation: 'Do not cite a Brier/log-loss number for this row until a dedicated standalone walk-forward candidate is built and run against the current production base.',
+        'Would model rest, travel and circadian effects as a standalone win-probability estimator. Not yet evaluated.',
+      recommendation: 'Not part of the production ensemble.',
     },
   ];
+
+  // Production figures come from the backtest harness row in the payload; the
+  // candidate architectures have no harness row, so they carry none.
+  const backtest = data.production_backtest;
+  const backtestBrier = fixed4(backtest?.brier);
+  const backtestLogLoss = fixed4(backtest?.logloss);
+  const backtestGames =
+    typeof backtest?.n_games === 'number' ? backtest.n_games.toLocaleString('en-US') : NOT_AVAILABLE;
+  const backtestRunDate = backtest?.run_at ? backtest.run_at.slice(0, 10) : NOT_AVAILABLE;
+
+  const unavailableFigures = {
+    brier_score: NOT_AVAILABLE,
+    log_loss: NOT_AVAILABLE,
+    n_games: NOT_AVAILABLE,
+    run_date: NOT_AVAILABLE,
+  };
 
   const ablationBenchmarks = [
     {
       architecture: '2-Model Baseline (Production)',
-      weight_distribution: 'Ridge (50%) + Elo (50%)',
-      brier_score: 0.2228,
-      log_loss: 0.6363,
+      weight_distribution: mix ? `Ridge (${percent(mix.ridge)}) + Elo (${percent(mix.elo)})` : NOT_AVAILABLE,
+      brier_score: backtestBrier,
+      log_loss: backtestLogLoss,
+      n_games: typeof backtest?.n_games === 'number' ? String(backtest.n_games) : NOT_AVAILABLE,
+      run_date: backtestRunDate,
       status: 'Active Production',
+      isProduction: true,
     },
     {
       architecture: '3-Model Variant (+ Net EPA)',
       weight_distribution: 'Ridge (45%) + Elo (45%) + EPA (10%)',
-      brier_score: null,
-      log_loss: null,
-      status: 'Unverified (pending re-run)',
+      ...unavailableFigures,
+      status: NOT_AVAILABLE,
+      isProduction: false,
     },
     {
       architecture: '3-Model Variant (+ Rest / Fatigue)',
       weight_distribution: 'Ridge (45%) + Elo (45%) + Rest (10%)',
-      brier_score: null,
-      log_loss: null,
-      status: 'Unverified (pending re-run)',
+      ...unavailableFigures,
+      status: NOT_AVAILABLE,
+      isProduction: false,
     },
   ];
 
@@ -108,6 +133,8 @@ export default function VariantsClient({ data }: VariantsClientProps) {
         { key: 'weight_distribution', label: 'Weight Distribution' },
         { key: 'brier_score', label: 'Brier Score' },
         { key: 'log_loss', label: 'Log Loss' },
+        { key: 'n_games', label: 'Backtest Games' },
+        { key: 'run_date', label: 'Backtest Run Date' },
         { key: 'status', label: 'Ensemble Status' },
       ],
       'nfl-ablation-benchmarks'
@@ -132,7 +159,7 @@ export default function VariantsClient({ data }: VariantsClientProps) {
           </h1>
           <p className="text-slate-400 text-sm mt-1 max-w-3xl">
             The NFL Analytics platform merges two distinct, purely endogenous modeling philosophies into a
-            single, robust meta-predictor to maximize out-of-sample log-likelihood and minimize <GlossaryTerm term="Brier Score" className="text-slate-300" />
+            single, robust meta-predictor to maximize out-of-sample log-likelihood and minimize <GlossaryTerm term="Brier Score" className="text-slate-300" />{' '}
             error. Every published prediction is built only from on-field game results.
           </p>
         </div>
@@ -142,9 +169,8 @@ export default function VariantsClient({ data }: VariantsClientProps) {
       <HowToRead pageKey="variants">
         <p>
           The published model is an <strong>ensemble</strong> &mdash; a weighted blend of two independently-built
-          rating systems, not a single algorithm. Weights are tuned to minimize out-of-sample{' '}
-          <GlossaryTerm term="Brier Score" className="text-slate-300" />, so a component only gets more influence
-          if it actually improves prediction accuracy on games the model has not seen.
+          rating systems, not a single algorithm. Each component&apos;s weight is fixed in the model
+          configuration and shown below.
         </p>
       </HowToRead>
 
@@ -159,24 +185,30 @@ export default function VariantsClient({ data }: VariantsClientProps) {
         </div>
 
         {/* Visual Bar */}
-        <div className="h-6 w-full rounded-lg overflow-hidden flex shadow-inner bg-surface p-0.5 border border-slate-800">
-          <div
-            style={{ width: `${weights.ridge_massey * 100}%` }}
-            className="h-full bg-gradient-to-r from-emerald-600 to-emerald-500 flex items-center justify-center text-[11px] font-mono font-bold text-white shadow-sm"
-          >
-            Ridge {(weights.ridge_massey * 100).toFixed(0)}%
+        {mix && (
+          <div className="h-6 w-full rounded-lg overflow-hidden flex shadow-inner bg-surface p-0.5 border border-slate-800">
+            <div
+              style={{ width: `${mix.ridge * 100}%` }}
+              className="h-full bg-gradient-to-r from-emerald-600 to-emerald-500 flex items-center justify-center text-[11px] font-mono font-bold text-white shadow-sm"
+            >
+              Ridge {percent(mix.ridge)}
+            </div>
+            <div
+              style={{ width: `${mix.elo * 100}%` }}
+              className="h-full bg-gradient-to-r from-cyan-600 to-cyan-500 flex items-center justify-center text-[11px] font-mono font-bold text-white shadow-sm"
+            >
+              Elo {percent(mix.elo)}
+            </div>
           </div>
-          <div
-            style={{ width: `${weights.elo_dynamic * 100}%` }}
-            className="h-full bg-gradient-to-r from-cyan-600 to-cyan-500 flex items-center justify-center text-[11px] font-mono font-bold text-white shadow-sm"
-          >
-            Elo {(weights.elo_dynamic * 100).toFixed(0)}%
-          </div>
-        </div>
+        )}
 
         <div className="flex justify-between items-center text-xs font-mono text-slate-400 mt-3 pt-2 border-t border-slate-800/60">
-          <span>Formula: P(final) = 0.50 · P(Ridge) + 0.50 · P(Elo) (100% Ridge when live Elo is unavailable)</span>
-          <span className="text-emerald-400">Optimal via Walk-Forward Validation</span>
+          <span>
+            {mix
+              ? `Formula: P(final) = ${mix.ridge.toFixed(2)} · P(Ridge) + ${mix.elo.toFixed(2)} · P(Elo)`
+              : `Ensemble weights: ${NOT_AVAILABLE}`}{' '}
+            (100% Ridge when live Elo is unavailable)
+          </span>
         </div>
       </div>
 
@@ -198,7 +230,7 @@ export default function VariantsClient({ data }: VariantsClientProps) {
                   <h2 className="text-base font-bold text-white">{v.name}</h2>
                 </div>
                 <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-surface border border-slate-800 text-white">
-                  {(v.weight * 100).toFixed(0)}% Weight
+                  {typeof v.weight === 'number' ? `${percent(v.weight)} Weight` : `Weight: ${NOT_AVAILABLE}`}
                 </span>
               </div>
 
@@ -237,22 +269,22 @@ export default function VariantsClient({ data }: VariantsClientProps) {
         ))}
       </div>
 
-      {/* Candidate Models #4 & #5 Ablation Study Section */}
+      {/* Candidate Models #4 & #5 Section */}
       <div className="bg-surface-raised/90 border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
         <div className="flex items-center justify-between pb-3 border-b border-slate-800">
           <div className="flex items-center gap-2">
             <Layers className="w-5 h-5 text-amber-400" />
             <div>
               <h2 className="text-base font-bold text-white">
-                Candidate Models Evaluation & Ablation Analysis (Models #4 & #5)
+                Candidate Models (Models #4 & #5)
               </h2>
               <p className="text-xs text-slate-400">
-                Evaluation of potential 4th and 5th ensemble components tested against 2026 walk-forward out-of-sample data.
+                Possible 4th and 5th ensemble components. This section is not yet evaluated.
               </p>
             </div>
           </div>
           <span className="text-xs font-mono px-2.5 py-1 rounded bg-surface border border-slate-800 text-amber-400 font-semibold">
-            Empirical Ablation Study
+            Not yet evaluated
           </span>
         </div>
 
@@ -316,27 +348,29 @@ export default function VariantsClient({ data }: VariantsClientProps) {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60">
-              <tr className="bg-accent-950/20 hover:bg-accent-950/30">
-                <td className="px-3 py-2 text-white font-bold">2-Model Baseline (Production)</td>
-                <td className="px-3 py-2 text-slate-300">Ridge (50%) + Elo (50%)</td>
-                <td className="px-3 py-2 text-right text-emerald-400 font-bold">0.2228</td>
-                <td className="px-3 py-2 text-right text-emerald-400 font-bold">0.6363</td>
-                <td className="px-3 py-2 text-center text-accent-400 font-bold">Active Production</td>
-              </tr>
-              <tr className="hover:bg-slate-800/40">
-                <td className="px-3 py-2 text-slate-400">3-Model Variant (+ Net EPA)</td>
-                <td className="px-3 py-2 text-slate-400">Ridge (45%) + Elo (45%) + EPA (10%)</td>
-                <td className="px-3 py-2 text-right text-slate-500 font-semibold">&mdash;</td>
-                <td className="px-3 py-2 text-right text-slate-500 font-semibold">&mdash;</td>
-                <td className="px-3 py-2 text-center text-slate-500 font-semibold">Unverified (pending re-run)</td>
-              </tr>
-              <tr className="hover:bg-slate-800/40">
-                <td className="px-3 py-2 text-slate-400">3-Model Variant (+ Rest / Fatigue)</td>
-                <td className="px-3 py-2 text-slate-400">Ridge (45%) + Elo (45%) + Rest (10%)</td>
-                <td className="px-3 py-2 text-right text-slate-500 font-semibold">&mdash;</td>
-                <td className="px-3 py-2 text-right text-slate-500 font-semibold">&mdash;</td>
-                <td className="px-3 py-2 text-center text-slate-500 font-semibold">Unverified (pending re-run)</td>
-              </tr>
+              {ablationBenchmarks.map((row) => {
+                const muted = 'text-slate-500 font-semibold';
+                const figure = (value: string) =>
+                  row.isProduction && value !== NOT_AVAILABLE ? 'text-emerald-400 font-bold' : muted;
+                return (
+                  <tr
+                    key={row.architecture}
+                    className={row.isProduction ? 'bg-accent-950/20 hover:bg-accent-950/30' : 'hover:bg-slate-800/40'}
+                  >
+                    <td className={`px-3 py-2 ${row.isProduction ? 'text-white font-bold' : 'text-slate-400'}`}>
+                      {row.architecture}
+                    </td>
+                    <td className={`px-3 py-2 ${row.isProduction ? 'text-slate-300' : 'text-slate-400'}`}>
+                      {row.weight_distribution}
+                    </td>
+                    <td className={`px-3 py-2 text-right ${figure(row.brier_score)}`}>{row.brier_score}</td>
+                    <td className={`px-3 py-2 text-right ${figure(row.log_loss)}`}>{row.log_loss}</td>
+                    <td className={`px-3 py-2 text-center ${row.isProduction ? 'text-accent-400 font-bold' : muted}`}>
+                      {row.status}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -351,12 +385,12 @@ export default function VariantsClient({ data }: VariantsClientProps) {
         <p className="text-xs text-slate-300 leading-relaxed max-w-4xl">
           By ensembling an econometric regularized matrix regression (Ridge Massey) with a time-series Markovian
           rating updater (Elo), the meta-predictor suppresses individual model variance without inflating
-          prediction bias. Empirically, the 50/50 blend achieves a ~9.6% Brier score improvement over an
-          uninformative baseline (the home-win base rate&apos;s own Brier score, p(1&minus;p) &asymp; 0.2464,
-          n=5,548 walk-forward games, seasons 2003&ndash;2025 &mdash; re-run this session via tools/model_
-          backtest_harness.R&apos;s &quot;prod_ridge_elo_2model&quot; candidate, Brier 0.2228), yielding sharper
-          margin estimates and protecting projections from statistical noise. When live Elo is unavailable for
-          a matchup, the ensemble falls back to 100% Ridge-Massey.
+          prediction bias. When live Elo is unavailable for a matchup, the ensemble falls back to 100%
+          Ridge-Massey.
+        </p>
+        <p className="text-xs text-slate-300 leading-relaxed max-w-4xl mt-2">
+          Production walk-forward backtest: Brier score {backtestBrier}, log loss {backtestLogLoss}, games
+          evaluated {backtestGames}, harness run date {backtestRunDate}.
         </p>
       </div>
     </div>

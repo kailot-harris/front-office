@@ -195,7 +195,10 @@ export const calibrationBinSchema = z.object({
   predicted_mid: prob,
   actual_win_rate: prob.nullable(),
   count: z.number().int().min(0),
-}).strict();
+}).strict().refine((b) => b.count > 0 || b.actual_win_rate === null, {
+  message: 'an empty calibration bin has no actual_win_rate',
+  path: ['actual_win_rate'],
+});
 
 /**
  * `model_diagnostics.json` ships several fields as ARRAYS (one entry per
@@ -205,6 +208,15 @@ export const calibrationBinSchema = z.object({
  */
 const numberOrArray = z.union([z.number(), z.array(z.number()).nonempty()]);
 const stringOrArray = z.union([z.string(), z.array(z.string()).nonempty()]);
+const nullableNumberOrArray = z.union([z.number(), z.null(), z.array(z.number().nullable()).nonempty()]);
+
+export const productionBacktestSchema = z.object({
+  candidate: z.string().min(1),
+  brier: z.number().min(0).max(1).nullable(),
+  logloss: z.number().min(0).max(5).nullable(),
+  n_games: z.number().int().min(0).nullable(),
+  run_at: isoUtcStamp.nullable(),
+}).strict();
 
 export const modelTrackRecordSchema = z.object({
   n_games: z.number().int().min(0),
@@ -219,11 +231,11 @@ export const diagnosticsDatasetSchema = z.object({
   season: z.union([z.number().int(), z.array(z.number().int()).nonempty()]),
   last_evaluated: stringOrArray,
   n_games_graded: numberOrArray,
-  overall_accuracy: numberOrArray,
-  overall_brier: numberOrArray,
-  overall_logloss: numberOrArray,
+  overall_accuracy: nullableNumberOrArray,
+  overall_brier: nullableNumberOrArray,
+  overall_logloss: nullableNumberOrArray,
   brier_baseline: z.number().min(0).max(1),
-  brier_improvement: numberOrArray,
+  brier_improvement: nullableNumberOrArray,
   margin_sigma: z.number().min(5).max(25),
   home_field_adv: z.number().min(0).max(6),
   ensemble_weights: z.object({
@@ -235,6 +247,7 @@ export const diagnosticsDatasetSchema = z.object({
   calibration_unavailable_reason: z.string().nullable().optional(),
   genuine_pregame: modelTrackRecordSchema,
   historical_backtest: modelTrackRecordSchema,
+  production_backtest: productionBacktestSchema.nullable().optional(),
 }).strict();
 
 export const visualMediaItemSchema = z.object({

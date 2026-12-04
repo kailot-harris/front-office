@@ -33,6 +33,7 @@ source("web_media_filter.R")
 source("R/gif_duration.R")
 source("R/media_generated_at.R")
 source("web_media_index.R")
+source("backtest_summary.R")
 
 # log_warn()/log_info() live in logging_utils.R. run_full_pipeline.R already source()s it
 # before any stage runs, so this guard only fires when the exporter is invoked directly
@@ -1084,6 +1085,9 @@ run_export_web_datasets <- function() {
   if (!is.null(calib_unavailable_reason)) {
     diagnostics_data$calibration_unavailable_reason <- calib_unavailable_reason
   }
+  # Assigning NULL adds no key: the pages read an absent block as not available.
+  diagnostics_data$production_backtest <- production_backtest_block(
+    read_production_backtest(file.path(CACHE_DIR, "model_comparison_backtest.rds")))
   write_json_clean(diagnostics_data, "model_diagnostics.json")
 
   # ------------------------------------------------------------------------------

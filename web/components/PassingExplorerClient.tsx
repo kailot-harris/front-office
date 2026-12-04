@@ -63,6 +63,25 @@ const ZONE_RECTS: Record<string, { x: number; y: number; width: number; height: 
   'Behind LOS Right': { x: 400, y: 480, width: 180, height: 100, depthLabel: 'Behind LOS (< 0 yds)', sector: 'Right' },
 };
 
+// League baseline rows: each pools the published `league_averages` zones of one depth.
+const BASELINE_GROUPS = [
+  { prefix: 'Deep ', label: 'Deep (20+) Comp %:' },
+  { prefix: 'Intermediate ', label: 'Intermediate Comp %:' },
+  { prefix: 'Short ', label: 'Short (0-10) Comp %:' },
+  { prefix: 'Behind LOS ', label: 'Behind LOS Comp %:' },
+] as const;
+
+function pooledCompletionPct(zones: PassingZoneMetric[], prefix: string): string {
+  let attempts = 0;
+  let completions = 0;
+  for (const z of zones) {
+    if (!z.zone.startsWith(prefix)) continue;
+    attempts += z.attempts;
+    completions += z.completions;
+  }
+  return attempts > 0 ? `${((completions / attempts) * 100).toFixed(1)}%` : 'not available';
+}
+
 function getZoneHeatColor(cpoe: number, attempts: number): { fill: string; stroke: string; label: string } {
   if (attempts === 0) {
     return { fill: 'rgba(30, 41, 59, 0.3)', stroke: '#334155', label: 'NO SAMPLE' };
@@ -793,22 +812,14 @@ export const PassingExplorerClient: React.FC<PassingExplorerClientProps> = ({
                   League Baselines (Season Sample: {metadata.total_passes_sampled} passes)
                 </div>
                 <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div className="bg-slate-950/60 p-2.5 rounded border border-slate-800">
-                    <span className="text-slate-400">Deep (20+) Comp %:</span>
-                    <span className="font-mono font-bold text-white ml-1.5">36.7%</span>
-                  </div>
-                  <div className="bg-slate-950/60 p-2.5 rounded border border-slate-800">
-                    <span className="text-slate-400">Intermediate Comp %:</span>
-                    <span className="font-mono font-bold text-white ml-1.5">55.8%</span>
-                  </div>
-                  <div className="bg-slate-950/60 p-2.5 rounded border border-slate-800">
-                    <span className="text-slate-400">Short (0-10) Comp %:</span>
-                    <span className="font-mono font-bold text-white ml-1.5">71.2%</span>
-                  </div>
-                  <div className="bg-slate-950/60 p-2.5 rounded border border-slate-800">
-                    <span className="text-slate-400">Behind LOS Comp %:</span>
-                    <span className="font-mono font-bold text-white ml-1.5">75.1%</span>
-                  </div>
+                  {BASELINE_GROUPS.map((group) => (
+                    <div key={group.prefix} className="bg-slate-950/60 p-2.5 rounded border border-slate-800">
+                      <span className="text-slate-400">{group.label}</span>
+                      <span className="font-mono font-bold text-white ml-1.5">
+                        {pooledCompletionPct(metadata.league_averages, group.prefix)}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               </div>
             )}

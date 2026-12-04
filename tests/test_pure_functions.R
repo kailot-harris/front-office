@@ -267,6 +267,13 @@ ok("RLR-5 `reconcile_diagnostics()` updates tail row when game count changes and
      !isTRUE(rec2$changed),
    sprintf("first call changed=%s, second call changed=%s", rec1$changed, rec2$changed))
 
+curve <- RLR_ENV$recompute_calibration_curve(c(1L, 0L), c(0.55, 0.62))
+ok("RLR-5b `recompute_calibration_curve()` leaves actual_win_rate missing in an empty bin",
+   nrow(curve) == 10L &&
+     all(is.na(curve$actual_win_rate[curve$count == 0L])) &&
+     identical(curve$actual_win_rate[curve$count > 0L], c(1, 0)),
+   paste(curve$actual_win_rate, collapse = ", "))
+
 mock_csv <- function(url) {
   data.frame(
     game_id = c("2025_01_A_B", "2026_01_A_B", "2026_01_C_D"),

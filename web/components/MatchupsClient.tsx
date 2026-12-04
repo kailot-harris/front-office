@@ -319,7 +319,7 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ dataset }) => {
             </div>
           </div>
 
-          {/* Closest Matchup / Pick'em */}
+          {/* Closest Matchup */}
           <div className="bg-surface-raised/70 border border-slate-800 rounded-xl p-3.5 flex items-center gap-3">
             <div className="w-10 h-10 rounded-lg bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center flex-shrink-0">
               <Swords className="w-5 h-5 text-cyan-400" />

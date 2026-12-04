@@ -184,16 +184,25 @@ export interface ModelTrackRecord {
   unavailable_reason?: string | null;
 }
 
+/** The production ensemble's row from the walk-forward backtest harness output. */
+export interface ProductionBacktest {
+  candidate: string;
+  brier: number | null;
+  logloss: number | null;
+  n_games: number | null;
+  run_at: string | null;
+}
+
 export interface DiagnosticsDataset {
   generated_at: string;
   season: number | number[];
   last_evaluated: string | string[];
   n_games_graded: number | number[];
-  overall_accuracy: number | number[];
-  overall_brier: number | number[];
-  overall_logloss: number | number[];
+  overall_accuracy: number | null | (number | null)[];
+  overall_brier: number | null | (number | null)[];
+  overall_logloss: number | null | (number | null)[];
   brier_baseline: number;
-  brier_improvement: number | number[];
+  brier_improvement: number | null | (number | null)[];
   margin_sigma: number;
   home_field_adv: number;
   ensemble_weights: {
@@ -205,6 +214,8 @@ export interface DiagnosticsDataset {
   calibration_unavailable_reason?: string | null;
   genuine_pregame: ModelTrackRecord;
   historical_backtest: ModelTrackRecord;
+  /** Absent when the harness output has no row for the production ensemble. */
+  production_backtest?: ProductionBacktest | null;
 }
 
 export interface VisualMediaItem {

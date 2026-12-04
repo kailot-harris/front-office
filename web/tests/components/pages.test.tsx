@@ -456,6 +456,28 @@ describe('DiagnosticsClient', () => {
     expect(container.textContent).not.toMatch(/NaN|undefined/);
   });
 
+  it('renders null metrics as "not available" with no unit', () => {
+    const unavailable = {
+      ...data,
+      overall_accuracy: null,
+      overall_brier: null,
+      overall_logloss: null,
+      brier_improvement: null,
+    };
+    const { container } = render(<DiagnosticsClient data={unavailable} />);
+    expect(container.textContent).toContain('not available vs uninformative');
+    expect(container.textContent).not.toMatch(/not available%|\+not available|NaN|undefined/);
+  });
+
+  it('shows no realized win rate for an empty bin', () => {
+    const empty = { ...data, calibration_curve: [{ bin: '0.9 - 1.0', predicted_mid: 0.95, actual_win_rate: 0.95, count: 0 }] };
+    const { container } = render(<DiagnosticsClient data={empty} />);
+    const chart = container.querySelector('svg[aria-label^="Reliability calibration curve"]');
+    expect(chart).not.toBeNull();
+    expect(chart?.querySelectorAll('circle')).toHaveLength(0);
+    expect(container.textContent).not.toContain('95.0%');
+  });
+
   it('renders when the trajectory fields are scalars rather than arrays', () => {
     // lib/types.ts declares `number | number[]`; the export currently ships
     // arrays. A single-snapshot export would send scalars.
@@ -489,9 +511,55 @@ describe('VariantsClient', () => {
     expect(container.textContent).not.toMatch(/NaN|undefined/);
   });
 
-  it('survives a dataset with no ensemble weights by using its fallback', () => {
+  it('reads the production backtest figures from the payload', () => {
+    const production_backtest = {
+      candidate: 'prod_ridge_elo_2model',
+      brier: 0.1234,
+      logloss: 0.5678,
+      n_games: 4321,
+      run_at: '2026-01-02T03:04:05Z',
+    };
+    const { container } = render(<VariantsClient data={{ ...data, production_backtest }} />);
+    const text = container.textContent ?? '';
+    for (const figure of ['0.1234', '0.5678', '4,321', '2026-01-02']) expect(text).toContain(figure);
+  });
+
+  it('shows "not available" when the payload has no production backtest', () => {
+    const { production_backtest: _omitted, ...rest } = data;
+    const { container } = render(<VariantsClient data={rest as typeof data} />);
+    const rows = Array.from(container.querySelectorAll('tbody tr'));
+    expect(rows).toHaveLength(3);
+    for (const row of rows) {
+      const cells = Array.from(row.querySelectorAll('td'), (td) => td.textContent);
+      expect(cells.slice(2, 4)).toEqual(['not available', 'not available']);
+    }
+    expect(container.textContent).toContain('Brier score not available');
+    expect(container.textContent).not.toMatch(/unverified|pending re-/i);
+  });
+
+  const productionWeightCell = (container: HTMLElement) =>
+    container.querySelectorAll('tbody tr td')[1]?.textContent;
+
+  it('reads the weight distribution and formula from the payload weights', () => {
+    const ensemble_weights = { ridge_massey: 0.7, elo_dynamic: 0.3 };
+    const { container } = render(<VariantsClient data={{ ...data, ensemble_weights }} />);
+    expect(productionWeightCell(container)).toBe('Ridge (70%) + Elo (30%)');
+    expect(container.textContent).toContain('P(final) = 0.70 · P(Ridge) + 0.30 · P(Elo)');
+  });
+
+  it('shows "not available" and no typed weights when the payload has none', () => {
     const { ensemble_weights: _omitted, ...rest } = data;
     const { container } = render(<VariantsClient data={rest as typeof data} />);
-    expect(container.textContent).not.toMatch(/NaN|undefined/);
+    expect(productionWeightCell(container)).toBe('not available');
+    expect(container.textContent).toContain('Ensemble weights: not available');
+    expect(container.textContent).not.toMatch(/\b50%|0\.50|NaN|undefined/);
+  });
+
+  it('claims no tuning or evaluation that no output measures', () => {
+    const { container } = render(<VariantsClient data={data} />);
+    const text = container.textContent ?? '';
+    expect(text).not.toMatch(/tuned to minimize|tested against|Empirical Ablation|degraded/i);
+    expect(text).toContain('Not yet evaluated');
+    expect(text).not.toContain('Scoreerror');
   });
 });
