@@ -1,5 +1,6 @@
 import React, { Suspense } from 'react';
-import { getMatchupsData } from '@/lib/data';
+import { getLiveEventIds, getLiveParams, getMatchupsData } from '@/lib/data';
+import { LiveToday, type LiveTrackedGame } from '@/components/live/LiveToday';
 import { MatchupsClient } from '@/components/MatchupsClient';
 import { Swords } from 'lucide-react';
 import { GlossaryTerm } from '@/components/Glossary';
@@ -13,6 +14,25 @@ export const metadata = {
 
 export default function MatchupsPage() {
   const dataset = getMatchupsData();
+  const { sigma } = getLiveParams();
+  const eventIds = getLiveEventIds();
+  // This week's and next week's games with an ESPN event id; the panel keeps only today's (ET) in the browser.
+  // Finished games stay in: a same-day score refresh marks them completed while they are still on today's slate.
+  const liveGames: LiveTrackedGame[] = dataset.matchups
+    .filter((m) => (m.week === dataset.active_week || m.week === dataset.active_week + 1) && eventIds[m.game_id])
+    .map((m) => ({
+      game_id: m.game_id,
+      event_id: eventIds[m.game_id],
+      game_date: m.gameday,
+      home_team: m.home_team,
+      away_team: m.away_team,
+      predicted_margin: m.projected_margin,
+      predicted_home_win_prob: m.home_win_prob,
+    }));
+
+  // Local simulator only: pretend "today" is this ET date (YYYY-MM-DD). Never set in a deployed build.
+  const simDate = process.env.NEXT_PUBLIC_NFL_LIVE_SIM_TODAY;
+  const simToday = simDate && /^\d{4}-\d{2}-\d{2}$/.test(simDate) ? new Date(`${simDate}T17:00:00Z`) : undefined;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -59,6 +79,8 @@ export default function MatchupsPage() {
           is not nearly as safe as a 14-point favorite even though both are favorites.
         </p>
       </HowToRead>
+
+      <LiveToday games={liveGames} sigma={sigma} now={simToday} />
 
       {/* Main Interactive Client */}
       <Suspense fallback={<div className="p-8 text-center text-slate-500 font-mono">Loading matchups...</div>}>

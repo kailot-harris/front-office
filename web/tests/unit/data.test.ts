@@ -14,6 +14,8 @@ afterEach(() => vi.restoreAllMocks());
 describe('every getter reads its file and returns parsed data', () => {
   const getters = Object.keys(DATASET_FILES) as Array<keyof typeof DATASET_FILES>;
   const parameterizedGetters = ['getGameDetail'];
+  // Live companion: read sidecar files (live_params.json, nfl_team_crosswalk.json), checked below.
+  const liveGetters = ['getLiveEventIds', 'getLiveParams'];
 
   it.each(getters)('%s() does not throw', (name) => {
     const fn = data[name] as () => unknown;
@@ -24,7 +26,7 @@ describe('every getter reads its file and returns parsed data', () => {
 
   it('exports exactly the getters the pages import, and no more', () => {
     const exported = Object.keys(data).filter((k) => typeof (data as Record<string, unknown>)[k] === 'function').sort();
-    expect(exported).toEqual([...getters, ...parameterizedGetters].sort());
+    expect(exported).toEqual([...getters, ...parameterizedGetters, ...liveGetters].sort());
   });
 
   it('getGameDetail returns envelope or null', () => {
@@ -62,5 +64,20 @@ describe('error handling when a dataset is absent', () => {
     vi.spyOn(fs, 'existsSync').mockReturnValue(true);
     vi.spyOn(fs, 'readFileSync').mockReturnValue('{ "teams": [' as never);
     expect(() => data.getStandingsData()).toThrow();
+  });
+});
+
+describe('live companion getters', () => {
+  it('reads the live win-probability spread and the ESPN event ids', () => {
+    const p = data.getLiveParams();
+    expect(p.sigma).toBeGreaterThan(0);
+    expect(typeof p.modelVersion).toBe('string');
+    const ids = data.getLiveEventIds();
+    const entries = Object.entries(ids);
+    expect(entries.length).toBeGreaterThan(0);
+    for (const [gameId, ev] of entries) {
+      expect(gameId).toMatch(/^\d{4}_\d{2}_[A-Z]+_[A-Z]+$/);
+      expect(ev).toMatch(/^\d+$/);
+    }
   });
 });

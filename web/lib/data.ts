@@ -122,3 +122,25 @@ export function getGameDetail(gameId: string): GameDetailEnvelope | null {
   return JSON.parse(content) as GameDetailEnvelope;
 }
 
+
+/** In-game companion parameters; sigma is the margin sigma the pre-game model uses. */
+export function getLiveParams(): { sigma: number; modelVersion: string } {
+  const raw = readJsonFile<{ model_version?: unknown; win_probability?: { margin_sigma?: unknown } }>('live_params.json');
+  const sigma = raw.win_probability?.margin_sigma;
+  if (typeof sigma !== 'number' || !Number.isFinite(sigma) || sigma <= 0) {
+    throw new Error('live_params.json: win_probability.margin_sigma must be a positive number');
+  }
+  return { sigma, modelVersion: String(raw.model_version ?? '') };
+}
+
+/** game_id -> ESPN event id, from the team/schedule crosswalk. Games without an ESPN id are left out. */
+export function getLiveEventIds(): Record<string, string> {
+  const raw = readJsonFile<{ games?: { game_id?: unknown; espn_event_id?: unknown }[] }>('nfl_team_crosswalk.json');
+  const out: Record<string, string> = {};
+  for (const g of raw.games ?? []) {
+    if (typeof g.game_id !== 'string') continue;
+    const ev = g.espn_event_id;
+    if ((typeof ev === 'string' && ev.length > 0) || typeof ev === 'number') out[g.game_id] = String(ev);
+  }
+  return out;
+}
