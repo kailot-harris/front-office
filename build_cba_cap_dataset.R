@@ -57,6 +57,7 @@ suppressPackageStartupMessages({
 # Source global config
 config_path <- if (file.exists("config.R")) "config.R" else "../config.R"
 source(config_path)
+source(file.path(dirname(config_path), "tools", "bbref_contracts_dedupe.R"))
 
 if (!dir.exists(CACHE_DIR)) dir.create(CACHE_DIR, recursive = TRUE)
 
@@ -297,6 +298,8 @@ build_verified_contracts_from_bbref <- function() {
     reason <- bbref_cba_unavailable(sprintf("%s was unreadable, empty, or missing expected column(s).", CACHE_BBREF_PLAYER_CONTRACTS))
     return(list(data = NULL, reason = reason))
   }
+  contracts <- dedupe_bbref_contracts(contracts, load_bbref_rosters(CACHE_DIR))
+  dead_cap <- attr(contracts, "dead_cap")
 
   contracts$team <- remap_bbref_team_abbr(contracts$team)
   contracts <- contracts[!is.na(contracts$team) & trimws(contracts$team) != "", , drop = FALSE]
@@ -348,7 +351,7 @@ build_verified_contracts_from_bbref <- function() {
       )
     })
   }
-  list(data = out, reason = NULL)
+  list(data = out, reason = NULL, dead_cap = dead_cap)
 }
 
 payroll_res <- build_team_payrolls_from_bbref()
@@ -369,6 +372,35 @@ contracts_res <- build_verified_contracts_from_bbref()
 verified_contracts <- contracts_res$data
 verified_contracts_sourced_from_bbref <- !is.null(verified_contracts)
 verified_contracts_unavailable_reason <- contracts_res$reason
+
+# Dead cap (waived/stretched salary) counts against the former team. 2027/2028
+# project only the active salary forward; dead money is added at its own
+# listed amount.
+dead_cap <- contracts_res$dead_cap
+if (!is.null(dead_cap)) dead_cap$team <- remap_bbref_team_abbr(dead_cap$team)
+dead_millions <- function(x) ifelse(is.na(x), 0, round(x / 1e6, 1))
+team_dead_cap <- function(code) {
+  rows <- dead_cap[dead_cap$team == code, , drop = FALSE]
+  lapply(seq_len(NROW(rows)), function(i) {
+    list(
+      playerName = rows$player[i],
+      label = paste("Dead cap:", rows$player[i]),
+      salary2026 = dead_millions(rows$salary_y1[i]),
+      salary2027 = dead_millions(rows$salary_y2[i]),
+      salary2028 = dead_millions(rows$salary_y3[i])
+    )
+  })
+}
+if (team_payrolls_sourced_from_bbref && !is.null(dead_cap)) {
+  for (i in seq_len(nrow(team_payrolls))) {
+    lines <- team_dead_cap(team_payrolls$team_abbr[i])
+    for (yr in c("2026", "2027", "2028")) {
+      col <- paste0("payroll_", yr)
+      team_payrolls[[col]][i] <- round(
+        team_payrolls[[col]][i] + sum(vapply(lines, `[[`, numeric(1), paste0("salary", yr))), 1)
+    }
+  }
+}
 
 # Build franchise CBA profiles
 franchise_profiles <- list()
@@ -464,7 +496,8 @@ for (i in 1:nrow(team_payrolls)) {
     projectedCapSpace2027 = cap_sp_27,
     projectedCapSpace2028 = cap_sp_28,
     handcuffs = handcuffs,
-    contracts = tm_contracts
+    contracts = tm_contracts,
+    deadCap = team_dead_cap(code)
   )
 }
 
@@ -507,13 +540,15 @@ cap_sheet_export <- list(
         "Team payroll totals (payroll_2026): automated, from Basketball-Reference's",
         "/contracts/players.html active-roster current-season salaries, aggregated",
         "per team by tools/derive_team_payroll_from_bbref.R.",
-        "ACTIVE-ROSTER SALARY ONLY -- excludes dead cap, cap holds, and",
-        "non-guaranteed partial-season proration, so it is NOT the same quantity as",
+        "plus dead cap for players BBRef lists under a former and a current team",
+        "(see each team's deadCap lines). Other dead cap, cap holds and",
+        "non-guaranteed partial-season proration are not identified, so this is NOT the same quantity as",
         "a 'Total Cap Allocations' figure (e.g. Spotrac's) and will not match one",
         "team-for-team; see cap_data_phase3_findings.md for the quantified gap.",
         "payroll_2027/payroll_2028 are not BBRef figures -- they are this season's",
-        "BBRef total projected forward using the league-wide cap growth rate",
-        "(CAP_PROJ_2027/2028 vs. SALARY_CAP), an explicit modeling assumption."
+        "BBRef active salary projected forward using the league-wide cap growth rate",
+        "(CAP_PROJ_2027/2028 vs. SALARY_CAP), an explicit modeling assumption,",
+        "plus listed dead cap."
       )
     } else {
       sprintf(

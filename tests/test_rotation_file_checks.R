@@ -180,8 +180,9 @@ r <- .assert_rotation_files(good)
 ok("R with its default guard fails on the test fixtures", !isTRUE(r$pass) &&
      any(grepl("test-fixture marker", r$problems, fixed = TRUE)))
 ok("publish_web() runs R with the default guard",
-   any(grepl(".assert_rotation_files(file.path(WEB_DATA_DIR, \"rotations\"))",
-             deparse(body(publish_web)), fixed = TRUE)))
+   grepl(".assert_rotation_files(file.path(WEB_DATA_DIR, \"rotations\"))",
+         paste(trimws(deparse(body(publish_web), width.cutoff = 500L)), collapse = " "),
+         fixed = TRUE))
 
 # ------------------------------------------------------------------------------
 cat("5. Assertion D and the isolated rotation tag\n")

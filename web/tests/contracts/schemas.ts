@@ -304,6 +304,16 @@ export const PlayerContractSchema = z
   })
   .strict();
 
+export const DeadCapLineSchema = z
+  .object({
+    playerName: z.string().min(2),
+    label: z.string().min(2),
+    salary2026: nonNeg,
+    salary2027: nonNeg,
+    salary2028: nonNeg,
+  })
+  .strict();
+
 export const FranchiseCbaProfileSchema = z
   .object({
     teamAbbr: teamEnum,
@@ -345,6 +355,8 @@ export const FranchiseCbaProfileSchema = z
       })
       .strict(),
     contracts: z.array(PlayerContractSchema),
+    // optional until a pipeline run has written a payload that carries it
+    deadCap: z.array(DeadCapLineSchema).optional(),
   })
   .strict();
 

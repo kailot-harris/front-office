@@ -13,9 +13,14 @@ interface FranchiseCapTableProps {
 export const FranchiseCapTable: React.FC<FranchiseCapTableProps> = ({ profile }) => {
   const { contracts, totalPayroll2026, totalPayroll2027, totalPayroll2028, projectedCapSpace2027, projectedCapSpace2028 } = profile;
 
+  const deadCap = profile.deadCap ?? [];
+
   const handleExportCsv = () => {
     exportToCsv(
-      contracts as unknown as Record<string, unknown>[],
+      [
+        ...contracts,
+        ...deadCap.map((d) => ({ ...d, playerName: d.label, position: '', contractType: 'Dead Cap' })),
+      ] as unknown as Record<string, unknown>[],
       [
         { key: 'playerName', label: 'Player' },
         { key: 'position', label: 'Pos' },
@@ -36,7 +41,7 @@ export const FranchiseCapTable: React.FC<FranchiseCapTableProps> = ({ profile })
             3-Year Salary Cap Book & Option Sheet
           </h4>
           <span className="text-[11px] sm:text-[10px] text-slate-400">
-            Player salary commitments from Basketball-Reference 2026-2027 active-roster contract filings.
+            Player salary commitments from Basketball-Reference 2026-2027 contract filings. Dead cap is listed separately.
           </span>
         </div>
         <div className="flex items-center gap-3 text-xs font-mono">
@@ -118,10 +123,24 @@ export const FranchiseCapTable: React.FC<FranchiseCapTableProps> = ({ profile })
                 </tr>
               ))
             )}
+            {deadCap.map((d) => (
+              <tr key={d.label} className="text-slate-400">
+                <td className="py-2 font-sans italic">{d.label}</td>
+                <td className="py-2 text-center">—</td>
+                {[d.salary2026, d.salary2027, d.salary2028].map((v, i) => (
+                  <td key={i} className="py-2 text-right">{v > 0 ? money(v) : '—'}</td>
+                ))}
+                <td className="py-2 text-center">
+                  <span className="text-[11px] sm:text-[9px] px-1.5 py-0.5 rounded font-sans font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20">
+                    Dead Cap
+                  </span>
+                </td>
+              </tr>
+            ))}
           </tbody>
           <tfoot>
             <tr className="border-t-2 border-slate-800 font-mono font-bold text-xs bg-surface-raised/80">
-              <td className="py-2.5 font-sans text-white">Total Guaranteed Payroll</td>
+              <td className="py-2.5 font-sans text-white">Total Payroll (incl. dead cap)</td>
               <td className="py-2.5 text-center text-slate-500">—</td>
               <td className="py-2.5 text-right text-amber-400">{money(totalPayroll2026)}</td>
               <td className="py-2.5 text-right text-slate-200">{money(totalPayroll2027)}</td>

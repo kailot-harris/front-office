@@ -292,8 +292,9 @@ if (!dir.exists(WEB_MEDIA_DIR)) dir.create(WEB_MEDIA_DIR, recursive = TRUE)
 # ------------------------------------------------------------------------------
 # ASSERTION A - mtime freshness
 # ------------------------------------------------------------------------------
-.assert_mtime_freshness <- function(run_start) {
+.assert_mtime_freshness <- function(run_start, kept = character(0)) {
   files <- WEB_DATA_FILES          # <- the twelve names come from config.R ONLY
+  files <- files[!(basename(files) %in% kept & file.exists(files))]
   info  <- file.info(files)
   stale <- character(0)
   rows  <- vector("list", length(files))
@@ -510,9 +511,21 @@ if (!dir.exists(WEB_MEDIA_DIR)) dir.create(WEB_MEDIA_DIR, recursive = TRUE)
   as.character(grep(">>> \\[ROTATION-FAILED\\]", window, value = TRUE))
 }
 
+# ISOLATED CAP-SHEET FAILURE: the pipeline logs ">>> [CAP-SHEET-FAILED]" and
+# leaves the last good cba_cap_sheet.json. A, F and H then skip that one file's
+# freshness so it cannot block the other pages; G still validates its contents.
+.pw_scan_cap_sheet_failures <- function(log_lines) {
+  as.character(grep(">>> \\[CAP-SHEET-FAILED\\]", .pw_run_window(log_lines), value = TRUE))
+}
+
+.pw_kept_files <- function(log_lines) {
+  if (length(.pw_scan_cap_sheet_failures(log_lines))) "cba_cap_sheet.json" else character(0)
+}
+
 .assert_log_scan <- function(log_lines, fail_on_warnings) {
   warns <- .scan_stage_warnings(log_lines)
   rot <- .scan_rotation_failures(log_lines)
+  cap <- .pw_scan_cap_sheet_failures(log_lines)
   list(id = "D", name = "stage [WARN]/[FAIL] scan of the pipeline log",
        pass = !(fail_on_warnings && length(warns) > 0),
        fatal = fail_on_warnings,
@@ -520,10 +533,11 @@ if (!dir.exists(WEB_MEDIA_DIR)) dir.create(WEB_MEDIA_DIR, recursive = TRUE)
        rotation_failures = rot,
        detail = c(if (length(warns)) paste0("    ", warns)
                   else "    no stage [WARN]/[FAIL] lines since the last run-start banner",
-                  if (length(rot)) paste0("    [ISOLATED, never fatal] ", rot)),
-       summary = sprintf("%d stage warning(s) surfaced%s%s", length(warns),
+                  if (length(c(rot, cap))) paste0("    [ISOLATED, never fatal] ", c(rot, cap))),
+       summary = sprintf("%d stage warning(s) surfaced%s%s%s", length(warns),
                          if (fail_on_warnings) " (fatal)" else " (reported, non-fatal)",
-                         if (length(rot)) sprintf("; %d isolated rotation failure(s) (never fatal)", length(rot)) else ""))
+                         if (length(rot)) sprintf("; %d isolated rotation failure(s) (never fatal)", length(rot)) else "",
+                         if (length(cap)) "; cap sheet FAILED, last good file kept (never fatal)" else ""))
 }
 
 # ------------------------------------------------------------------------------
@@ -589,8 +603,9 @@ if (!dir.exists(WEB_MEDIA_DIR)) dir.create(WEB_MEDIA_DIR, recursive = TRUE)
   }
 }
 
-.assert_payload_provenance <- function(run_start) {
+.assert_payload_provenance <- function(run_start, kept = character(0)) {
   files <- WEB_DATA_FILES
+  files <- files[!(basename(files) %in% kept & file.exists(files))]
   rows <- character(0)
   stale <- character(0)
   unstamped <- character(0)
@@ -780,7 +795,8 @@ if (!dir.exists(WEB_MEDIA_DIR)) dir.create(WEB_MEDIA_DIR, recursive = TRUE)
 
 .assert_manifest_and_coverage <- function(web_data_dir = WEB_DATA_DIR,
                                           schedule_through_date = NULL,
-                                          schedule_path = CACHE_MATCHUPS_SCHEDULE(MATCHUPS_HOOPR_SEASON)) {
+                                          schedule_path = CACHE_MATCHUPS_SCHEDULE(MATCHUPS_HOOPR_SEASON),
+                                          kept = character(0)) {
   mpath <- file.path(web_data_dir, .PW_MANIFEST_FILE)
   if (!file.exists(mpath)) {
     return(.pw_h_result(FALSE, sprintf("%s is absent", .PW_MANIFEST_FILE),
@@ -817,6 +833,10 @@ if (!dir.exists(WEB_MEDIA_DIR)) dir.create(WEB_MEDIA_DIR, recursive = TRUE)
     if (length(problems)) {
       bad <- c(bad, f)
       rows <- c(rows, sprintf("    %-10s %-36s %s", "[UNSTAMPED]", f, paste(problems, collapse = "; ")))
+      next
+    }
+    if (f %in% kept) {
+      rows <- c(rows, sprintf("    %-10s %-36s last good file kept after an isolated failure; lag not checked", "[KEPT]", f))
       next
     }
     td <- if (is.null(e$through_date)) NA_character_ else as.character(e$through_date)
@@ -1763,14 +1783,15 @@ publish_web <- function(dry_run = TRUE,
   .pw_refresh_manifest(dry_run, schedule_path = CACHE_MATCHUPS_SCHEDULE(season))
 
   checks <- list(
-    .assert_mtime_freshness(run_start),
+    .assert_mtime_freshness(run_start, .pw_kept_files(log_lines)),
     .assert_slate_agreement(season),
     .assert_nonempty_diff(repo_root),
     .assert_publish_branch(repo_root, publish_branch),
     .assert_log_scan(log_lines, fail_on_exporter_warnings),
-    .assert_payload_provenance(run_start),
+    .assert_payload_provenance(run_start, .pw_kept_files(log_lines)),
     .assert_web_contracts(skip_contracts),
-    .assert_manifest_and_coverage(WEB_DATA_DIR, schedule_path = CACHE_MATCHUPS_SCHEDULE(season)),
+    .assert_manifest_and_coverage(WEB_DATA_DIR, schedule_path = CACHE_MATCHUPS_SCHEDULE(season),
+                                  kept = .pw_kept_files(log_lines)),
     .assert_lifecycle(WEB_DATA_DIR),
     .assert_shap_coverage(WEB_DATA_DIR),
     .assert_rotation_files(file.path(WEB_DATA_DIR, "rotations"))
