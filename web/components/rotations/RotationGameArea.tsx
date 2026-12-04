@@ -74,6 +74,7 @@ export function RotationGameArea({ map }: RotationGameAreaProps) {
             key={game.game_id}
             team={map.team}
             game={game}
+            mapGeneratedAt={map.generated_at}
             tab={state.tab}
             onTabChange={onTabChange}
             markerSec={linked ? markerSec : null}

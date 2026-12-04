@@ -48,6 +48,8 @@ export function unwrapExplainabilityEnvelope(raw: unknown, gameId: string): Game
 
 export interface GameDetailFetchState {
   detail: GameDetailPayload | null;
+  /** Envelope generated_at timestamp from the fetched file, if present. */
+  generatedAt: string | null;
   /** Keyed by game so a previous game's payload never renders under the next game. */
   explFile: { gameId: string; data: GameExplainabilityPayload } | null;
   loading: boolean;
@@ -69,6 +71,7 @@ export function useGameDetailFetch(
   { reportMissing = true }: GameDetailFetchOptions = {},
 ): GameDetailFetchState {
   const [detail, setDetail] = useState<GameDetailPayload | null>(null);
+  const [generatedAt, setGeneratedAt] = useState<string | null>(null);
   const [explFile, setExplFile] = useState<GameDetailFetchState['explFile']>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -81,6 +84,7 @@ export function useGameDetailFetch(
   // Reset fetched data when switching games or closing.
   useEffect(() => {
     setDetail(null);
+    setGeneratedAt(null);
     setExplFile(null);
     setError(null);
   }, [gameId, fetchKind]);
@@ -110,8 +114,13 @@ export function useGameDetailFetch(
 
           const raw: unknown = await res.json();
           const payload = unwrapEnvelope(raw);
+          const genAt =
+            raw && typeof raw === 'object' && 'generated_at' in raw && typeof (raw as { generated_at?: unknown }).generated_at === 'string'
+              ? (raw as { generated_at: string }).generated_at
+              : null;
           if (!cancelled) {
             setDetail(payload);
+            setGeneratedAt(genAt);
             setLoading(false);
           }
         } else {
@@ -149,5 +158,5 @@ export function useGameDetailFetch(
     };
   }, [gameId, fetchKind, retryToken, reportMissing]);
 
-  return { detail, explFile, loading, error, retry };
+  return { detail, generatedAt, explFile, loading, error, retry };
 }

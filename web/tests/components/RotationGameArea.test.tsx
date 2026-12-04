@@ -294,4 +294,39 @@ describe('RotationGameArea', () => {
     await user.selectOptions(picker(), 'season');
     await waitFor(() => expect(screen.getByTestId('rotation-map-table')).toHaveAttribute('data-view', 'season'));
   });
+
+  it('shows the 09:00 rotation map trail note only when detail.generated_at is newer than map.generated_at', async () => {
+    const newerDetail = {
+      ...withFlow(FLOW),
+      generated_at: '2026-12-03T18:00:00Z',
+    };
+    const fetchMock = mockFetch(newerDetail);
+    const user = userEvent.setup();
+    render(<RotationGameArea map={chiMap} />);
+    await user.selectOptions(picker(), GAME);
+    const note = await screen.findByTestId('rotation-map-trail-note');
+    expect(note).toHaveTextContent('The rotation map updates in the 09:00 run.');
+
+    // Equal timestamp -> hidden.
+    fetchMock.mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ ...withFlow(FLOW), generated_at: chiMap.generated_at }),
+    } as Response);
+    await user.selectOptions(picker(), 'season');
+    await user.selectOptions(picker(), GAME);
+    await screen.findByTestId('game-flow-chart');
+    expect(screen.queryByTestId('rotation-map-trail-note')).toBeNull();
+
+    // Older timestamp (fixture default) -> hidden.
+    fetchMock.mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => withFlow(FLOW),
+    } as Response);
+    await user.selectOptions(picker(), 'season');
+    await user.selectOptions(picker(), GAME);
+    await screen.findByTestId('game-flow-chart');
+    expect(screen.queryByTestId('rotation-map-trail-note')).toBeNull();
+  });
 });

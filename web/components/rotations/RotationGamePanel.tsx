@@ -36,6 +36,8 @@ export interface RotationGamePanelProps {
   /** Page team code, e.g. "CHI". */
   team: string;
   game: RotationMapGame;
+  /** ISO-8601 timestamp when the rotation map was generated. */
+  mapGeneratedAt?: string;
   tab: GamePanelTab;
   onTabChange: (tab: GamePanelTab) => void;
   /** Shared clock marker in seconds from tip-off. */
@@ -51,6 +53,7 @@ const note = 'rounded-lg border border-slate-800 bg-surface/50 px-3 py-4 text-sm
 export function RotationGamePanel({
   team,
   game,
+  mapGeneratedAt,
   tab,
   onTabChange,
   markerSec,
@@ -60,7 +63,7 @@ export function RotationGamePanel({
 }: RotationGamePanelProps) {
   const ids = useId();
   const prefix = `rgp${ids.replace(/[^a-zA-Z0-9]/g, '')}-`;
-  const { detail, loading, error, retry } = useGameDetailFetch(game.game_id, 'detail', { reportMissing: false });
+  const { detail, generatedAt: detailGeneratedAt, loading, error, retry } = useGameDetailFetch(game.game_id, 'detail', { reportMissing: false });
   const boxControls = useBoxScoreControls(game.is_home ? 'home' : 'away');
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
@@ -95,6 +98,14 @@ export function RotationGamePanel({
   const oppScore = game.is_home ? away?.score : home?.score;
   const isCompleted = detail?.is_completed ?? true;
   const missingBoxMessage = missingBoxMessageFor(isCompleted);
+  const resolvedDetailGeneratedAt =
+    detailGeneratedAt ??
+    (detail && 'generated_at' in detail && typeof (detail as { generated_at?: unknown }).generated_at === 'string'
+      ? (detail as { generated_at: string }).generated_at
+      : null);
+  const detailTs = resolvedDetailGeneratedAt ? Date.parse(resolvedDetailGeneratedAt) : NaN;
+  const mapTs = mapGeneratedAt ? Date.parse(mapGeneratedAt) : NaN;
+  const showMapTrailNote = Number.isFinite(detailTs) && Number.isFinite(mapTs) && detailTs > mapTs;
 
   const renderBody = () => {
     if (!detail) return null;
@@ -183,6 +194,12 @@ export function RotationGamePanel({
           </p>
         )}
       </header>
+
+      {showMapTrailNote && (
+        <p className="text-xs text-slate-400" data-testid="rotation-map-trail-note">
+          The rotation map updates in the 09:00 run.
+        </p>
+      )}
 
       <div role="tablist" aria-label="Game panel sections" className="flex flex-wrap gap-1 border-b border-slate-800">
         {GAME_PANEL_TABS.map((t) => (
