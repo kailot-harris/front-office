@@ -21,6 +21,7 @@ import {
   PlayersSnapshotSchema,
   ModelMetadataSchema,
   ModelDiagnosticsSchema,
+  VariantComparisonSchema,
   PostseasonOpsDataSchema,
   CbtLeagueOverviewSchema,
   ClutchCatalogSchema,
@@ -96,6 +97,30 @@ describe('Strict Zod schema contracts against public/data/*.json', () => {
 
   it('projections_diagnostics.json matches ModelDiagnosticsSchema', () => {
     assertValid(ModelDiagnosticsSchema, d.diagnostics, 'projections_diagnostics.json');
+  });
+
+  it('variant_comparison.json matches VariantComparisonSchema', () => {
+    assertValid(VariantComparisonSchema, d.variantComparison, 'variant_comparison.json');
+  });
+
+  it('variant_comparison.json rows are internally consistent and agree with the headline', () => {
+    for (const pop of d.variantComparison.populations) {
+      const ids = pop.variants.map((v) => v.id);
+      expect(new Set(ids).size, `${pop.id}: duplicate variant ids`).toBe(ids.length);
+      for (const v of pop.variants) {
+        const c = v.classification;
+        if (!c || c.games === 0) continue;
+        const acc = (c.matrix.tp + c.matrix.tn) / c.games;
+        expect(c.metrics.accuracy, `${v.id} accuracy`).toBeCloseTo(acc, 4);
+        expect(v.accuracyInterval!.low, `${v.id} interval low`).toBeLessThanOrEqual(c.metrics.accuracy!);
+        expect(v.accuracyInterval!.high, `${v.id} interval high`).toBeGreaterThanOrEqual(c.metrics.accuracy!);
+      }
+      const prod = pop.variants[0].classification;
+      if (prod && pop.games === d.diagnostics.totalResolvedGames && pop.note === null) {
+        // Same games as the headline: production must grade exactly as published.
+        expect(prod.metrics.accuracy).toBe(d.diagnostics.overallAccuracy);
+      }
+    }
   });
 
   it('projections_postseason_ops.json matches PostseasonOpsDataSchema', () => {

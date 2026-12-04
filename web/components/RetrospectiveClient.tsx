@@ -71,40 +71,6 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
   const payrollFor = (abbr: string) =>
     showPayroll(cbtSheet?.teams?.find((t) => t.teamAbbr === abbr)?.payroll2026);
 
-  // Model variants that fed the ensemble, with their blend weights
-  const modelVariants = [
-    {
-      id: 'ensemble',
-      name: 'Ensemble Multi-Model Blend',
-      weight: '100%',
-      description: 'Weighted blend of the Pitcher Elo, Empirical Bayes, Pythagenpat and Marcel/Bullpen engines.',
-    },
-    {
-      id: 'bottom_up',
-      name: '4-Factor Starting-Pitcher Elo',
-      weight: '35%',
-      description: 'Team Elo adjusted for starting-pitcher rotation quality and home field advantage.',
-    },
-    {
-      id: 'rapm',
-      name: 'Hierarchical Empirical Bayes Talent',
-      weight: '25%',
-      description: 'Park-adjusted wOBA/xFIP partial pooling of true roster talent.',
-    },
-    {
-      id: 'shot_fatigue',
-      name: 'Pythagenpat Run-Expectation',
-      weight: '20%',
-      description: 'Variable-exponent run differential model of underlying run quality.',
-    },
-    {
-      id: 'embeddings',
-      name: 'Marcel 3-Year & Bullpen Fatigue',
-      weight: '20%',
-      description: 'Multi-year player projections combined with relief workload diagnostics.',
-    },
-  ];
-
   // Roster Efficiency: Payroll per Win Calculation
   const efficiencyList = useMemo(() => {
     if (!cbtSheet?.teams) return [];
@@ -158,8 +124,8 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
             <div className="max-w-xl mt-2">
               <HowToRead pageKey="retrospective">
                 This is a season-end report card. The Model Variants tab shows the walk-forward{' '}
-                <GlossaryTerm term="Brier Score" /> (lower is better) and the engines behind the
-                ensemble. The Payroll tab ranks teams by cost per projected win under the{' '}
+                <GlossaryTerm term="Brier Score" /> (lower is better) and links to the graded
+                variant comparison. The Payroll tab ranks teams by cost per projected win under the{' '}
                 <GlossaryTerm term="CBT" /> framework, and the Outliers tab surfaces the teams
                 whose actual record diverged most from their run-differential expectation.
               </HowToRead>
@@ -373,29 +339,20 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
             </div>
           </div>
 
-          {/* Model Variants Breakdown */}
-          <div className="rounded-xl border border-slate-800 bg-surface-raised/40 overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-800">
+          {/* Model variants: graded per game on /variants (Plan C) */}
+          <div className="rounded-xl border border-slate-800 bg-surface-raised/40 px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
               <h3 className="font-bold text-white text-base">Model Variants</h3>
               <p className="text-xs text-slate-400 mt-0.5">
-                Each distinct sabermetric engine that fed into the 2026 final ensemble.
+                Each variant graded on the same games as the production forecast.
               </p>
             </div>
-            <div className="divide-y divide-slate-800">
-              {modelVariants.map((m) => (
-                <div key={m.id} className="p-5">
-                  <div className="space-y-1 max-w-xl">
-                    <div className="flex items-center gap-2.5">
-                      <span className="font-bold text-white text-sm">{m.name}</span>
-                      <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
-                        Weight: {m.weight}
-                      </span>
-                    </div>
-                    <p className="text-xs text-slate-300/90 leading-relaxed">{m.description}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <Link
+              href="/variants"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-sky-400 hover:text-sky-300"
+            >
+              Compare variants <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
           </div>
 
           <ClassificationPanel report={diagnostics.classification} title="Walk-forward backtest" />

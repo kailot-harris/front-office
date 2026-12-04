@@ -14,6 +14,7 @@ import type {
   PlayerProjection,
   ModelMetadata,
   ModelDiagnostics,
+  VariantComparison,
   PostseasonOpsData,
   WorldSeriesData,
 } from '@/lib/types';
@@ -77,6 +78,8 @@ export const EXPECTED_DATA_FILES = [
   'landing_digest.json',
   // Read by the Gallery pages at build time and the landing slideshow (front-office#210).
   'visual_media_index.json',
+  // Per-variant grading for /variants (Plan C, MLB-Analytics#186).
+  'variant_comparison.json',
 ] as const;
 
 /** Optional Statcast spatial artifacts written when Statcast caches are present, and offseason monitor. */
@@ -130,5 +133,6 @@ export function loadAllDatasets() {
     cbtSheet: readJsonFile<CbtLeagueOverview>('cbt_payroll_sheet.json'),
     matchupsIndex: readJsonFile<MatchupsIndex>('matchups_index.json'),
     worldSeries: readJsonFile<WorldSeriesData>('world_series.json'),
+    variantComparison: readJsonFile<VariantComparison>('variant_comparison.json'),
   };
 }

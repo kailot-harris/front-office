@@ -60,6 +60,19 @@ const parityCases: ParityCase[] = [
   { file: 'projections_models_metadata.json', tsFile: 'lib/types.ts', iface: 'ModelMetadata', pick: (j) => [j as Record<string, unknown>] },
   { file: 'projections_diagnostics.json', tsFile: 'lib/types.ts', iface: 'ModelDiagnostics', pick: (j) => [j as Record<string, unknown>] },
   { file: 'projections_postseason_ops.json', tsFile: 'lib/types.ts', iface: 'PostseasonOpsData', pick: (j) => [j as Record<string, unknown>] },
+  { file: 'variant_comparison.json', tsFile: 'lib/types.ts', iface: 'VariantComparison', pick: (j) => [j as Record<string, unknown>] },
+  {
+    file: 'variant_comparison.json',
+    tsFile: 'lib/types.ts',
+    iface: 'VariantPopulation',
+    pick: (j) => (j as { populations: Record<string, unknown>[] }).populations,
+  },
+  {
+    file: 'variant_comparison.json',
+    tsFile: 'lib/types.ts',
+    iface: 'VariantComparisonEntry',
+    pick: (j) => (j as { populations: { variants: Record<string, unknown>[] }[] }).populations.flatMap((p) => p.variants),
+  },
   {
     file: 'projections_postseason_ops.json',
     tsFile: 'lib/types.ts',

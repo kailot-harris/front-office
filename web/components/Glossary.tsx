@@ -40,6 +40,16 @@ export const GLOSSARY_TERMS: Record<string, string> = {
   F1: 'The harmonic mean of precision and recall for home-win forecasts, balancing false home-win forecasts against missed home wins on a 0 to 100% scale.',
   'confusion matrix':
     'A 2x2 table comparing what the model forecast (home team vs. away team) against what actually happened on the field, separating outcomes into true positives, false positives, false negatives, and true negatives.',
+  production:
+    'The forecast the site actually publishes. It is the reference row in every variant comparison.',
+  'research backtest':
+    'A model tested after the fact on past games, never published before those games were played. Useful for comparison, but it is not a live track record.',
+  'component signal':
+    'One piece of the production forecast graded on its own, such as the rating without one of its adjustments. It ran on the same pre-game information as production.',
+  'Wilson interval':
+    'A 95% range for the true accuracy given the number of games graded. Wide ranges mean few games; two models whose ranges overlap may not truly differ.',
+  'same games':
+    'Every row in a variant comparison is graded on exactly the games the production row is graded on, so the accuracies can be compared directly.',
 };
 
 interface GlossaryTermProps {

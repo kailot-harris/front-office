@@ -21,6 +21,7 @@ source("logging_utils.R")
 source("config.R")
 source("classification_metrics.R")
 source("diagnostics_builder.R")
+source("variant_comparison.R")
 
 #' Canonical 30-Team MLB Reference Table (AL/NL, Divisions, FanGraphs & Full Names)
 get_canonical_mlb_teams <- function() {
@@ -747,6 +748,13 @@ run_web_export <- function(season = 2026, n_sims = 1000L, out_dir = file.path(ML
   elo_hist_file <- cache_path("ratings", "mlb_elo_history.rds", create = FALSE)
   elo_hist <- if (file.exists(elo_hist_file)) readRDS(elo_hist_file) else data.frame()
   diagnostics_obj <- build_mlb_diagnostics(elo_hist)
+  # Per-variant grading for /variants (Plan C, MLB-Analytics#186): production
+  # and base Elo graded on the same games. Stamp first for assertion F.
+  variant_stamp <- format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+  variant_comparison_obj <- c(
+    list(generated_at = variant_stamp),
+    build_mlb_variant_comparison(elo_hist, variant_stamp)
+  )
 
   # ----------------------------------------------------------------------------
   # 7. Build Postseason Bracket, Bullpen & Market Risk Hub JSON
@@ -802,6 +810,7 @@ run_web_export <- function(season = 2026, n_sims = 1000L, out_dir = file.path(ML
   f_meta    <- file.path(out_dir, "projections_models_metadata.json")
   f_diag    <- file.path(out_dir, "projections_diagnostics.json")
   f_ops     <- file.path(out_dir, "projections_postseason_ops.json")
+  f_variant <- file.path(out_dir, "variant_comparison.json")
 
   players_payload <- list(
     generated_at = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
@@ -814,6 +823,8 @@ run_web_export <- function(season = 2026, n_sims = 1000L, out_dir = file.path(ML
   jsonlite::write_json(metadata_obj,       f_meta,    pretty = TRUE, auto_unbox = TRUE)
   jsonlite::write_json(diagnostics_obj,    f_diag,    pretty = TRUE, auto_unbox = TRUE, na = "null")
   jsonlite::write_json(postseason_ops_obj, f_ops,     pretty = TRUE, auto_unbox = TRUE)
+  jsonlite::write_json(variant_comparison_obj, f_variant, pretty = TRUE, auto_unbox = TRUE,
+                       na = "null", digits = NA)
 
   # --- Weekly Matchup Slates Export (Issue #28) ---
   matchups_file <- NULL
