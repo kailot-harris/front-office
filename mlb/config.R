@@ -359,6 +359,8 @@ WEB_JSON_CLUTCH_LEVERAGE_METRICS     <- file.path(WEB_DATA_DIR, "clutch_leverage
 WEB_JSON_CBT_PAYROLL_SHEET           <- file.path(WEB_DATA_DIR, "cbt_payroll_sheet.json")
 WEB_JSON_MATCHUPS_INDEX              <- file.path(WEB_DATA_DIR, "matchups_index.json")
 WEB_JSON_PLAYER_LEADERS              <- file.path(WEB_DATA_DIR, "player_leaders.json")
+# Per-variant grading for /variants (Plan C, MLB-Analytics#186), written by tools/export_web_data.R
+WEB_JSON_VARIANT_COMPARISON          <- file.path(WEB_DATA_DIR, "variant_comparison.json")
 # Non-members of WEB_DATA_FILES (see above), named here so no caller re-types them.
 WEB_JSON_STATCAST_SPATIAL_ANALYTICS  <- file.path(WEB_DATA_DIR, "statcast_spatial_analytics.json")
 WEB_JSON_PLAYER_SPATIAL_MAPS         <- file.path(WEB_DATA_DIR, "player_spatial_maps.json")
@@ -386,7 +388,8 @@ WEB_DATA_FILES <- c(
   WEB_JSON_CBT_PAYROLL_SHEET,
   WEB_JSON_MATCHUPS_INDEX,
   WEB_JSON_PLAYER_LEADERS,
-  WEB_JSON_LANDING_DIGEST
+  WEB_JSON_LANDING_DIGEST,
+  WEB_JSON_VARIANT_COMPARISON
 )
 
 # ---------------------------------------------------------------------------

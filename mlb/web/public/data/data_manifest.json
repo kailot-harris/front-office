@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "sport": "mlb",
-  "generated_at": "2026-12-04T12:01:01Z",
+  "generated_at": "2026-12-04T13:10:10Z",
   "schedule_through_date": "2026-10-24",
   "datasets": [
     {
@@ -254,6 +254,23 @@
       "final_through_date": "2026-10-24",
       "frozen_sha256": "cc7e8f50e827e8878874466944cdf208bfd837e162d375118b130757d4961e46",
       "frozen_at": "2026-11-24T14:03:01Z"
+    },
+    {
+      "file": "variant_comparison.json",
+      "generated_at": "2026-12-04T13:08:57Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "dedc3e1227c86e825241679553f7eb3035546aa8cf9116f238ae135e8b53a3ac",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "coverage_note": "per-variant grading of the season's games; month labels only, no game dates in content",
+      "static": false,
+      "static_reason": null,
+      "builder": "tools/write_data_manifest.R",
+      "lifecycle": "season_final",
+      "season": 2026,
+      "final_through_date": "2026-10-24",
+      "frozen_sha256": "6f46db0264e1166a9649b7d7b546be7410bff0170203837091a2a2f14a64ede4",
+      "frozen_at": "2026-12-04T13:09:18Z"
     },
     {
       "file": "visual_media_index.json",

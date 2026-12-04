@@ -120,7 +120,7 @@ export const ClassificationPanel: React.FC<ClassificationPanelProps> = ({
     {
       key: 'f1',
       term: 'F1',
-      label: 'F1 score (home wins)',
+      label: 'F1 (home wins)',
       value: metrics.f1,
       gamesCount: games,
       meaning: 'Harmonic mean of precision and recall for home-win forecasts.',

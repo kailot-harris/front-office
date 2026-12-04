@@ -5,6 +5,7 @@ import {
   PlayerProjection,
   ModelMetadata,
   ModelDiagnostics,
+  VariantComparison,
   PostseasonOpsData,
   StatcastSpatialData,
   PlayerSpatialDictionary,
@@ -40,6 +41,14 @@ export function getDiagnostics(): ModelDiagnostics {
   const filePath = path.join(process.cwd(), 'public', 'data', 'projections_diagnostics.json');
   const fileContent = fs.readFileSync(filePath, 'utf-8');
   return JSON.parse(fileContent) as ModelDiagnostics;
+}
+
+/** variant_comparison.json (Plan C). Null when the file has not been built yet. */
+export function getVariantComparison(): VariantComparison | null {
+  const filePath = path.join(process.cwd(), 'public', 'data', 'variant_comparison.json');
+  if (!fs.existsSync(filePath)) return null;
+  const fileContent = fs.readFileSync(filePath, 'utf-8');
+  return JSON.parse(fileContent) as VariantComparison;
 }
 
 export function getPostseasonOpsData(): PostseasonOpsData {
