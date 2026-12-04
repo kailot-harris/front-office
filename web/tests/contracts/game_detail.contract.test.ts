@@ -118,10 +118,11 @@ const EXACT_COUNTING_STATS = [
 
 const REBOUND_STATS = ['oreb', 'dreb', 'reb'] as const;
 
+// Betting-term policy (CLAUDE.md, "price forms only"): only words for actual
+// bets are banned. Bare "odds", log_odds, favorite(s), upset(s) and juice are
+// allowed. sharp_book and value_bets are retired NBA betting field names.
 const FORBIDDEN_BETTING_RE =
-  /\b(spread|moneyline|odds|parlay|wager|betting|sportsbook|covered|favorite|upset|over_under|sharp_book|implied_probability|market_odds|value_bets)\b/i;
-
-const FORBIDDEN_VERDICT_RE = /\b(favorites?|upsets?)\b/i;
+  /\b(betting[ _-]odds|odds[ _-]on|american_odds|decimal_odds|fractional_odds|market_odds|implied_probability|wagers?|stakes?|moneyline|parlay|sportsbook|bookmaker|vig|vigorish|spreads?|over_under|over\/under|overUnder|bets?|betting|gambling|sharp_book|value_bets)\b/i;
 
 const ALLOWED_LOG_SOURCES = new Set([
   'LOGGED_PREGAME',
@@ -861,16 +862,12 @@ describe('Game detail dataset contracts (v3 §6 item 6)', () => {
     expect(failures, failures.slice(0, 10).join('\n')).toEqual([]);
   });
 
-  it('8. zero-betting & neutral-verdict compliance: no forbidden betting or verdict terms appear in games/*.json, explainability/*.json or matchups_slates.json', () => {
+  it('8. zero-betting compliance: no forbidden betting terms appear in games/*.json, explainability/*.json or matchups_slates.json', () => {
     const hits: string[] = [];
     for (const { gameId, raw } of loadedGames) {
       const betMatch = raw.match(FORBIDDEN_BETTING_RE);
       if (betMatch) {
         hits.push(`${gameId}: matched forbidden betting term "${betMatch[0]}"`);
-      }
-      const verdictMatch = raw.match(FORBIDDEN_VERDICT_RE);
-      if (verdictMatch) {
-        hits.push(`${gameId}: matched forbidden verdict term "${verdictMatch[0]}"`);
       }
     }
     for (const { gameId, raw } of loadedExpl) {
@@ -878,18 +875,10 @@ describe('Game detail dataset contracts (v3 §6 item 6)', () => {
       if (betMatch) {
         hits.push(`explainability/${gameId}.json: matched forbidden betting term "${betMatch[0]}"`);
       }
-      const verdictMatch = raw.match(FORBIDDEN_VERDICT_RE);
-      if (verdictMatch) {
-        hits.push(`explainability/${gameId}.json: matched forbidden verdict term "${verdictMatch[0]}"`);
-      }
     }
     const slatesBetMatch = rawSlates.match(FORBIDDEN_BETTING_RE);
     if (slatesBetMatch) {
       hits.push(`matchups_slates.json: matched forbidden betting term "${slatesBetMatch[0]}"`);
-    }
-    const slatesVerdictMatch = rawSlates.match(FORBIDDEN_VERDICT_RE);
-    if (slatesVerdictMatch) {
-      hits.push(`matchups_slates.json: matched forbidden verdict term "${slatesVerdictMatch[0]}"`);
     }
     expect(hits, hits.slice(0, 10).join('\n')).toEqual([]);
   });

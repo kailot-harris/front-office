@@ -3,7 +3,7 @@
 A production quantitative sports analytics platform for the National Basketball Association, providing game-level statistical modeling, tactical matchup hubs, Monte Carlo playoff simulations, and front-office decision support.
 
 > [!NOTE]
-> **Betting-Free Platform Declaration:** This platform is 100% free of commercial betting, gambling apparatuses, odds devigging, Kelly staking, bankroll units, and `ODDS_API_KEY`. All pipelines and models operate with pure endogenous statistical mechanics, open-data schedule providers, forecast calibration governance (`accuracy_governance.R`), and operational telemetry (`notify_pipeline_ops.R`).
+> **Betting-Free Platform Declaration:** This platform is 100% free of commercial betting, gambling apparatuses, odds devigging, Kelly staking, bankroll units, and odds API keys. All pipelines and models operate with pure endogenous statistical mechanics, open-data schedule providers, forecast calibration governance (`accuracy_governance.R`), and operational telemetry (`notify_pipeline_ops.R`).
 
 ## Pipeline & Architecture
 

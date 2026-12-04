@@ -4,12 +4,12 @@
 # cache automatically.
 #
 # Derived from the library() calls in the stage entrypoints the R tests source:
-#   tidyverse   config/logger/bet_tracker/roster/sync/injury
-#   httr2       injury_scraper, market_odds_engine, sync_rosters
-#   httr        market_odds_engine
-#   jsonlite    injury_scraper, market_odds_engine, sync_rosters
-#   ranger      market_odds_engine
-#   knitr       injury_scraper, market_odds_engine, roster_bottom_up_engine
+#   tidyverse   config/logger/roster/sync/injury
+#   httr2       injury_scraper, sync_rosters
+#   httr        notify_pipeline_ops, tools/publish_web (ops Discord posts)
+#   jsonlite    injury_scraper, sync_rosters
+#   ranger      enhanced_model.R (was also listed for the retired odds engine)
+#   knitr       injury_scraper, roster_bottom_up_engine
 #
 #   gifski      tools/viz_common.R's render_animated_artifact(), which every
 #               tools/gif_*.R script the viz tests execute goes through

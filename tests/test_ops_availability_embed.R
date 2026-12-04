@@ -12,7 +12,7 @@ e <- build_availability_embed(data.frame(team_name="Boston Celtics", player_name
 chk("one Out row -> embed", is.list(e))
 chk("real team name shown", grepl("Boston Celtics", e$description, fixed = TRUE))
 chk("no placeholder 'Team'", !grepl("(Team)", e$description, fixed = TRUE))
-chk("no betting terms", !grepl("bet|odds|wager|spread|parlay|sportsbook", paste(e$title, e$description), ignore.case = TRUE))
+chk("no betting terms", !grepl("bet|wager|spread|parlay|sportsbook", paste(e$title, e$description), ignore.case = TRUE))
 e2 <- build_availability_embed(data.frame(team_name=NA_character_, player_name="X Y", status="Doubtful", stringsAsFactors=FALSE))
 chk("NA team does not print NA", !grepl("NA", e2$description, fixed = TRUE))
 if (fails > 0L) quit(status = 1L)

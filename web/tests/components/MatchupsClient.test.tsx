@@ -455,7 +455,7 @@ describe('MatchupsClient ?game= URL deep-linking', () => {
     for (const el of triggers) {
       const label = el.getAttribute('aria-label') ?? '';
       expect(label).not.toMatch(
-        /\b(odds|spread|moneyline|over_under|kelly|sportsbook|sharp_book|implied_probability|market_odds|value_bets|covered|upset)\b/i,
+        /\b(betting[ _-]odds|odds[ _-]on|american_odds|decimal_odds|fractional_odds|market_odds|implied_probability|wagers?|stakes?|moneyline|parlay|sportsbook|bookmaker|vig|vigorish|spreads?|over_under|over\/under|overUnder|bets?|betting|gambling|sharp_book|value_bets)\b/i,
       );
     }
   });

@@ -915,13 +915,13 @@ describe('GameDetailModal empirical Phase 1 views & box score sorting', () => {
     expect(screen.queryByRole('heading', { name: /Efficiency & Four Factors/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: /Play-Style & Context Splits/i })).not.toBeInTheDocument();
 
-    // Model ahead + actual winner copy + Top Performers inside Box Score tab (without forbidden verdict words)
+    // Model ahead + actual winner copy + Top Performers inside Box Score tab (without forbidden betting words)
     expect(screen.getByText(/Model had/i)).toBeInTheDocument();
     expect(screen.getByText(/Top Performers/i)).toBeInTheDocument();
     expect(screen.getAllByText('26.2').length).toBeGreaterThanOrEqual(2);
     expect(container.textContent).not.toMatch(/NaN|undefined/);
     expect(container.textContent).not.toMatch(
-      /\b(odds|spread|moneyline|over_under|kelly|sportsbook|sharp_book|implied_probability|market_odds|value_bets|favorite|upset|covered)\b/i,
+      /\b(betting[ _-]odds|odds[ _-]on|american_odds|decimal_odds|fractional_odds|market_odds|implied_probability|wagers?|stakes?|moneyline|parlay|sportsbook|bookmaker|vig|vigorish|spreads?|over_under|over\/under|overUnder|bets?|betting|gambling|sharp_book|value_bets)\b/i,
     );
 
     // Player box score rows: Starters, Bench, <1 minutes, null percentages as "—"
@@ -1346,7 +1346,7 @@ describe('GameDetailModal empirical Phase 1 views & box score sorting', () => {
     expect(screen.getByText('Prior games: 15')).toBeInTheDocument();
 
     expect(container.textContent).not.toMatch(
-      /\b(odds|spread|moneyline|over_under|kelly|sportsbook|sharp_book|implied_probability|market_odds|value_bets|favorite|upset|covered)\b/i,
+      /\b(betting[ _-]odds|odds[ _-]on|american_odds|decimal_odds|fractional_odds|market_odds|implied_probability|wagers?|stakes?|moneyline|parlay|sportsbook|bookmaker|vig|vigorish|spreads?|over_under|over\/under|overUnder|bets?|betting|gambling|sharp_book|value_bets)\b/i,
     );
     expect(container.textContent).not.toContain('NaN');
     expect(container.textContent).not.toContain('undefined');

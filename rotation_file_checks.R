@@ -92,7 +92,7 @@ if (!exists("ROTATION_ESTIMATE_MINUTES_DEFAULT")) ROTATION_ESTIMATE_MINUTES_DEFA
 if (!exists("ROTATION_LEAGUE_TOP_N"))             ROTATION_LEAGUE_TOP_N <- 8L
 
 # The guard's own term list (the only place these words belong in this file).
-ROTATION_BETTING_TERMS <- c("odds", "spread", "spreads", "lines", "picks", "wager", "wagers",
+ROTATION_BETTING_TERMS <- c("spread", "spreads", "lines", "picks", "wager", "wagers",
                             "bet", "bets", "betting")
 ROTATION_BETTING_RE <- sprintf("\\b(%s)\\b", paste(ROTATION_BETTING_TERMS, collapse = "|"))
 
