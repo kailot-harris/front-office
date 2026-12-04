@@ -494,6 +494,45 @@ describe('DiagnosticsClient', () => {
     const { container } = render(<DiagnosticsClient data={scalar} />);
     expect(container.textContent).not.toMatch(/NaN|undefined/);
   });
+
+  it('renders Genuine pre-game forecasts and Historical backtest classification panels', () => {
+    const sampleReport = {
+      games: 6,
+      excluded: 1,
+      matrix: { tp: 3, fp: 1, fn: 1, tn: 1 },
+      metrics: {
+        accuracy: 0.6667,
+        precision: 0.75,
+        recall: 0.75,
+        specificity: 0.5,
+        f1: 0.75,
+        precisionAwayForecast: 0.5,
+      },
+      breakdowns: {
+        confidence: [
+          { label: '50-60%', games: 2, correct: 1, accuracy: 0.5, smallSample: true },
+          { label: '60-70%', games: 0, correct: 0, accuracy: null, smallSample: true },
+          { label: '70-80%', games: 2, correct: 1, accuracy: 0.5, smallSample: true },
+          { label: '80%+', games: 2, correct: 2, accuracy: 1, smallSample: true },
+        ],
+        side: [
+          { label: 'Home team forecast to win', games: 4, correct: 3, accuracy: 0.75, smallSample: true },
+          { label: 'Away team forecast to win', games: 2, correct: 1, accuracy: 0.5, smallSample: true },
+        ],
+        team: [{ label: 'KC', games: 6, correct: 4, accuracy: 0.6667, smallSample: true }],
+        period: [{ label: 'Week 10', games: 6, correct: 4, accuracy: 0.6667, smallSample: true }],
+      },
+    };
+    const withCls = {
+      ...data,
+      genuine_pregame: { ...data.genuine_pregame, classification: sampleReport },
+      historical_backtest: { ...data.historical_backtest, classification: sampleReport },
+    };
+    render(<DiagnosticsClient data={withCls} />);
+    expect(screen.getByText('Genuine pre-game forecasts')).toBeInTheDocument();
+    expect(screen.getByText('Historical backtest')).toBeInTheDocument();
+    expect(screen.getAllByText(/1 excluded/).length).toBe(2);
+  });
 });
 
 describe('VariantsClient', () => {

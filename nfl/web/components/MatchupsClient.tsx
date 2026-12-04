@@ -18,6 +18,8 @@ import {
   Download,
 } from 'lucide-react';
 import { exportToCsv } from '@/lib/exportToCsv';
+import { classifySlate } from '@/lib/classifySlate';
+import { GlossaryTerm } from './Glossary';
 import { tablistKeys } from '@/lib/a11y';
 
 interface MatchupsClientProps {
@@ -169,6 +171,11 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ dataset }) => {
       accuracy,
     };
   }, [weekMatchups]);
+
+  const slateClassification = useMemo(() => classifySlate(weekMatchups), [weekMatchups]);
+
+  const fmtSlateMetric = (value: number | null) =>
+    value === null ? 'not available' : `${(value * 100).toFixed(1)}%`;
 
   // Key stats highlights
   const largestFavorite = useMemo(() => {
@@ -335,6 +342,51 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ dataset }) => {
                 Margin: {Math.abs(closestGame.projected_margin!).toFixed(1)} pts
               </span>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Slate classification summary (graded non-tie games) */}
+      {(slateClassification.games > 0 || slateClassification.excluded > 0) && (
+        <div
+          className="bg-surface-raised/60 border border-slate-800 rounded-xl px-4 py-3 text-xs flex flex-wrap items-center justify-between gap-x-6 gap-y-2"
+          data-testid="slate-classification-summary"
+        >
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="font-mono uppercase text-[11px] font-semibold text-slate-300">
+              Slate classification (home wins)
+            </span>
+            <span className="font-mono text-slate-400">
+              {slateClassification.games} games
+              {slateClassification.excluded > 0 ? ` · ${slateClassification.excluded} excluded` : ''}
+            </span>
+            {slateClassification.games < 20 && (
+              <span className="px-1.5 py-0.5 rounded bg-slate-800/80 text-slate-400 text-[10px]">
+                small sample
+              </span>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-slate-300">
+            <span>
+              TP {slateClassification.matrix.tp} · FP {slateClassification.matrix.fp} · FN{' '}
+              {slateClassification.matrix.fn} · TN {slateClassification.matrix.tn}
+            </span>
+            <span>
+              <GlossaryTerm term="Precision" />:{' '}
+              <strong className="text-white">{fmtSlateMetric(slateClassification.metrics.precision)}</strong>
+            </span>
+            <span>
+              <GlossaryTerm term="Recall" />:{' '}
+              <strong className="text-white">{fmtSlateMetric(slateClassification.metrics.recall)}</strong>
+            </span>
+            <span>
+              <GlossaryTerm term="Specificity" />:{' '}
+              <strong className="text-white">{fmtSlateMetric(slateClassification.metrics.specificity)}</strong>
+            </span>
+            <span>
+              <GlossaryTerm term="F1" />:{' '}
+              <strong className="text-white">{fmtSlateMetric(slateClassification.metrics.f1)}</strong>
+            </span>
           </div>
         </div>
       )}

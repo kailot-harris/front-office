@@ -176,12 +176,46 @@ export interface CalibrationBin {
   count: number;
 }
 
+export interface ClassificationRow {
+  label: string;
+  games: number;
+  correct: number;
+  accuracy: number | null;
+  smallSample: boolean;
+}
+
+export interface ClassificationReport {
+  games: number;
+  excluded: number;
+  matrix: {
+    tp: number;
+    fp: number;
+    fn: number;
+    tn: number;
+  };
+  metrics: {
+    accuracy: number | null;
+    precision: number | null;
+    recall: number | null;
+    specificity: number | null;
+    f1: number | null;
+    precisionAwayForecast: number | null;
+  };
+  breakdowns: {
+    confidence: ClassificationRow[];
+    side: ClassificationRow[];
+    team: ClassificationRow[];
+    period: ClassificationRow[];
+  };
+}
+
 export interface ModelTrackRecord {
   n_games: number;
   accuracy: number | null;
   brier: number | null;
   logloss: number | null;
   unavailable_reason?: string | null;
+  classification?: ClassificationReport;
 }
 
 /** The production ensemble's row from the walk-forward backtest harness output. */
