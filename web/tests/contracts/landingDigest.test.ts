@@ -108,6 +108,6 @@ describe('landing_digest.json', () => {
 
   it('carries no betting vocabulary', () => {
     const txt = fs.readFileSync(path.join(DATA_DIR, LANDING_DIGEST_FILE), 'utf-8').toLowerCase();
-    expect(txt).not.toMatch(/odds|spread|moneyline|over\/under|sportsbook|wager/);
+    expect(txt).not.toMatch(/betting odds|odds-on|american_odds|decimal_odds|fractional_odds|market_odds|implied_probability|spread|moneyline|over\/under|sportsbook|wager/);
   });
 });

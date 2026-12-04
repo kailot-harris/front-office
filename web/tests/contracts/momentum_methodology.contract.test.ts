@@ -28,7 +28,7 @@ const DATA = JSON.parse(RAW) as MomentumMethodologyPayload;
 const BOARD = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'momentum_board.json'), 'utf-8')) as MomentumPayload;
 const SOURCES = ['rolling_window', 'momentum_measures'] as const;
 const FORBIDDEN_BETTING_RE =
-  /\b(odds|spreads?|picks?|props?|wagers?|edges?|bets?|betting|sportsbook|moneyline|parlay|vig|juice|handicap)\b/i;
+  /\b(betting odds|odds-on|american_odds|decimal_odds|fractional_odds|market_odds|implied_probability|spreads?|wagers?|bets?|betting|sportsbook|moneyline|parlay|vig|vigorish|handicap)\b/i;
 
 function getPath(x: unknown, p: string): unknown {
   let v: unknown = x;

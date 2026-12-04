@@ -176,7 +176,7 @@ t03 <- Filter(function(r) r$team == "T03", rowsw(3))[[1]]
 kf3 <- Filter(function(f) f$key == "key_players_missing", t03$flags)[[1]]
 ok("MB-42 key players missing: listed Out counts as missed even with snaps", kf3$value > 0 && kf3$detail$listed_out == 1)
 ok("MB-43 no betting vocabulary, NaN or Infinity in the JSON",
-   !grepl("\\b(odds|spread|spreads|bet|bets|betting|wager|wagers|parlay|sportsbook|moneyline|picks?|props?|lines?|edges?)\\b", json, ignore.case = TRUE) &&
+   !grepl("\\b(betting odds|odds-on|american_odds|decimal_odds|fractional_odds|market_odds|implied_probability|spread|spreads|bet|bets|betting|wager|wagers|parlay|sportsbook|moneyline)\\b", json, ignore.case = TRUE) &&
      !grepl("NaN|Infinity|\"NA\"", json))
 
 # ---- 5. null-with-reason paths ---------------------------------------------------

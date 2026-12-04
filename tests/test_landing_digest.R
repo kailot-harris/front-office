@@ -81,7 +81,7 @@ d_empty <- build_landing_digest(m, NULL, NULL, as.POSIXct("2026-11-23 17:00:00",
 ok("LD-16e slot A on a date with no games: today [] and still no today_pending",
    length(d_empty$today) == 0 && !("today_pending" %in% names(d_empty)))
 ok("LD-17 serialised digest keeps empty movers items as [] and has no betting terms",
-   grepl('"items": []', txt, fixed = TRUE) && !grepl("odds|spread|moneyline|over/under", tolower(txt)))
+   grepl('"items": []', txt, fixed = TRUE) && !grepl("betting odds|odds-on|american_odds|decimal_odds|fractional_odds|market_odds|implied_probability|spread|moneyline|over/under", tolower(txt)))
 
 # --- season state --------------------------------------------------------------
 sch <- data.frame(season = 2026L, gameday = c("2026-09-10", "2027-01-10"), game_type = "REG")

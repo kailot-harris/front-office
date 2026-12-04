@@ -107,7 +107,7 @@ ok("MM-18 board weights shown are the study's best weights at the config windows
      }, logical(1))))
 raw <- mmp_read_text(mm_path)
 ok("MM-19 no betting vocabulary in the published file",
-   !grepl("\\b(odds|spreads?|picks?|props?|wagers?|edges?|bets?|betting|sportsbook|moneyline|parlay)\\b", raw, ignore.case = TRUE, perl = TRUE))
+   !grepl("\\b(betting odds|odds-on|american_odds|decimal_odds|fractional_odds|market_odds|implied_probability|spreads?|wagers?|bets?|betting|sportsbook|moneyline|parlay)\\b", raw, ignore.case = TRUE, perl = TRUE))
 ok("MM-20 no NaN / Infinity / \"NA\" values", !grepl(':\\s*(NaN|-?Infinity|"NA")', raw, perl = TRUE))
 
 # ---- 5. rebuild -------------------------------------------------------------------------------

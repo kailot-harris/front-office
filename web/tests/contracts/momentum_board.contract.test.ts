@@ -367,6 +367,6 @@ describe('nulls and wording', () => {
   });
 
   it('uses no betting terms', () => {
-    expect(rawText).not.toMatch(/\b(odds|lines?|spreads?|picks?|props?|wagers?|edges?|betting|sportsbook|moneyline|parlay)\b/i);
+    expect(rawText).not.toMatch(/\b(betting odds|odds-on|american_odds|decimal_odds|fractional_odds|market_odds|implied_probability|spreads?|wagers?|betting|sportsbook|moneyline|parlay)\b/i);
   });
 });

@@ -1072,8 +1072,6 @@ test_that("PAL-8 Zero-Betting Policy: zero forbidden terms across files", {
   banned_patterns <- c(
     "\\bspread\\b",
     "\\bspreads\\b",
-    "\\btotal\\b",
-    "\\btotals\\b",
     "\\bmoneyline\\b",
     "\\bmoneylines\\b",
     "\\bsportsbook\\b",

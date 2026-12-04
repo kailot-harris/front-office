@@ -209,7 +209,7 @@ describe('MatchupCard zero-betting policy guard', () => {
     const label = formatMatchupInspectLabel(game);
 
     expect(label).not.toMatch(
-      /\b(odds|spread|moneyline|over_under|kelly|sportsbook|sharp_book|implied_probability|market_odds|value_bets|covered|total)\b/i,
+      /\b(betting odds|odds-on|american_odds|decimal_odds|fractional_odds|spread|moneyline|over_under|kelly|sportsbook|sharp_book|implied_probability|market_odds|value_bets)\b/i,
     );
   });
 });

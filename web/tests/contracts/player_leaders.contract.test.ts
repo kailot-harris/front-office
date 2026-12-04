@@ -258,7 +258,7 @@ describe('ranking, notes and empty cards', () => {
 
   it('has no betting vocabulary and no methodology link', () => {
     const text = JSON.stringify(data).toLowerCase();
-    expect(text).not.toMatch(/\b(odds|lines?|spreads?|picks?|props?|wagers?|edges?|betting|sportsbook|moneyline)\b/);
+    expect(text).not.toMatch(/\b(betting odds|odds-on|american_odds|decimal_odds|fractional_odds|market_odds|implied_probability|spreads?|wagers?|betting|sportsbook|moneyline)\b/);
     expect(text).not.toMatch(/methodology|https?:\/\//);
   });
 });

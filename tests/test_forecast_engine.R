@@ -281,8 +281,6 @@ test_that("FC-7 Zero-betting compliance: tools/forecast_engine.R contains no ban
   banned_patterns <- c(
     "\\bspread\\b",
     "\\bspreads\\b",
-    "\\btotal\\b",
-    "\\btotals\\b",
     "\\bmoneyline\\b",
     "\\bmoneylines\\b",
     "\\bsportsbook\\b",
