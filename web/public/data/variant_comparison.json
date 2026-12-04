@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-04T13:08:57Z",
+  "generated_at": "2026-12-04T21:20:22Z",
   "populations": [
     {
       "id": "walk_forward",
       "label": "2026 season, walk-forward",
-      "games": 2430,
+      "games": 2429,
       "note": null,
       "variants": [
         {
@@ -13,43 +13,43 @@
           "family": null,
           "provenance": "production",
           "classification": {
-            "games": 2430,
+            "games": 2429,
             "excluded": 0,
             "matrix": {
-              "tp": 934,
-              "fp": 704,
-              "fn": 350,
-              "tn": 442
+              "tp": 940,
+              "fp": 714,
+              "fn": 344,
+              "tn": 431
             },
             "metrics": {
-              "accuracy": 0.5663,
-              "precision": 0.5702,
-              "recall": 0.7274,
-              "specificity": 0.3857,
-              "f1": 0.6393,
-              "precisionAwayForecast": 0.5581
+              "accuracy": 0.5644,
+              "precision": 0.5683,
+              "recall": 0.7321,
+              "specificity": 0.3764,
+              "f1": 0.6399,
+              "precisionAwayForecast": 0.5561
             },
             "breakdowns": {
               "confidence": [
                 {
                   "label": "50-60%",
-                  "games": 2131,
-                  "correct": 1176,
+                  "games": 2129,
+                  "correct": 1175,
                   "accuracy": 0.5519,
                   "smallSample": false
                 },
                 {
                   "label": "60-70%",
                   "games": 286,
-                  "correct": 190,
-                  "accuracy": 0.6643,
+                  "correct": 186,
+                  "accuracy": 0.6503,
                   "smallSample": false
                 },
                 {
                   "label": "70-80%",
-                  "games": 13,
+                  "games": 14,
                   "correct": 10,
-                  "accuracy": 0.7692,
+                  "accuracy": 0.7143,
                   "smallSample": true
                 },
                 {
@@ -63,141 +63,127 @@
               "side": [
                 {
                   "label": "Home team forecast to win",
-                  "games": 1638,
-                  "correct": 934,
-                  "accuracy": 0.5702,
+                  "games": 1654,
+                  "correct": 940,
+                  "accuracy": 0.5683,
                   "smallSample": false
                 },
                 {
                   "label": "Away team forecast to win",
-                  "games": 792,
-                  "correct": 442,
-                  "accuracy": 0.5581,
+                  "games": 775,
+                  "correct": 431,
+                  "accuracy": 0.5561,
                   "smallSample": false
                 }
               ],
               "team": [
                 {
-                  "label": "Chicago Cubs",
+                  "label": "Minnesota Twins",
                   "games": 162,
-                  "correct": 84,
-                  "accuracy": 0.5185,
-                  "smallSample": false
-                },
-                {
-                  "label": "Cleveland Guardians",
-                  "games": 162,
-                  "correct": 84,
-                  "accuracy": 0.5185,
+                  "correct": 82,
+                  "accuracy": 0.5062,
                   "smallSample": false
                 },
                 {
                   "label": "New York Mets",
                   "games": 162,
+                  "correct": 82,
+                  "accuracy": 0.5062,
+                  "smallSample": false
+                },
+                {
+                  "label": "Cleveland Guardians",
+                  "games": 162,
+                  "correct": 83,
+                  "accuracy": 0.5123,
+                  "smallSample": false
+                },
+                {
+                  "label": "St. Louis Cardinals",
+                  "games": 162,
+                  "correct": 83,
+                  "accuracy": 0.5123,
+                  "smallSample": false
+                },
+                {
+                  "label": "Texas Rangers",
+                  "games": 162,
                   "correct": 84,
                   "accuracy": 0.5185,
                   "smallSample": false
                 },
                 {
-                  "label": "Arizona Diamondbacks",
+                  "label": "Atlanta Braves",
                   "games": 162,
                   "correct": 85,
                   "accuracy": 0.5247,
                   "smallSample": false
                 },
                 {
-                  "label": "San Francisco Giants",
-                  "games": 163,
+                  "label": "Chicago White Sox",
+                  "games": 162,
                   "correct": 86,
-                  "accuracy": 0.5276,
+                  "accuracy": 0.5309,
+                  "smallSample": false
+                },
+                {
+                  "label": "San Francisco Giants",
+                  "games": 162,
+                  "correct": 86,
+                  "accuracy": 0.5309,
                   "smallSample": false
                 },
                 {
                   "label": "New York Yankees",
                   "games": 161,
-                  "correct": 85,
-                  "accuracy": 0.528,
+                  "correct": 86,
+                  "accuracy": 0.5342,
                   "smallSample": false
                 },
                 {
-                  "label": "Washington Nationals",
+                  "label": "Arizona Diamondbacks",
                   "games": 162,
                   "correct": 87,
                   "accuracy": 0.537,
                   "smallSample": false
                 },
                 {
-                  "label": "Atlanta Braves",
-                  "games": 163,
-                  "correct": 88,
-                  "accuracy": 0.5399,
-                  "smallSample": false
-                },
-                {
                   "label": "Boston Red Sox",
                   "games": 162,
-                  "correct": 88,
-                  "accuracy": 0.5432,
+                  "correct": 87,
+                  "accuracy": 0.537,
                   "smallSample": false
                 },
                 {
-                  "label": "St. Louis Cardinals",
-                  "games": 162,
-                  "correct": 88,
-                  "accuracy": 0.5432,
-                  "smallSample": false
-                },
-                {
-                  "label": "Texas Rangers",
-                  "games": 162,
-                  "correct": 88,
-                  "accuracy": 0.5432,
-                  "smallSample": false
-                },
-                {
-                  "label": "Chicago White Sox",
+                  "label": "Chicago Cubs",
                   "games": 162,
                   "correct": 89,
                   "accuracy": 0.5494,
                   "smallSample": false
                 },
                 {
-                  "label": "Minnesota Twins",
+                  "label": "Washington Nationals",
                   "games": 162,
                   "correct": 89,
                   "accuracy": 0.5494,
                   "smallSample": false
                 },
                 {
-                  "label": "Toronto Blue Jays",
+                  "label": "Pittsburgh Pirates",
                   "games": 162,
-                  "correct": 89,
-                  "accuracy": 0.5494,
+                  "correct": 91,
+                  "accuracy": 0.5617,
                   "smallSample": false
                 },
                 {
                   "label": "Houston Astros",
                   "games": 162,
-                  "correct": 90,
-                  "accuracy": 0.5556,
-                  "smallSample": false
-                },
-                {
-                  "label": "San Diego Padres",
-                  "games": 162,
-                  "correct": 90,
-                  "accuracy": 0.5556,
-                  "smallSample": false
-                },
-                {
-                  "label": "Baltimore Orioles",
-                  "games": 161,
                   "correct": 92,
-                  "accuracy": 0.5714,
+                  "accuracy": 0.5679,
                   "smallSample": false
                 },
                 {
-                  "label": "Pittsburgh Pirates",
+                  "label": "Cincinnati Reds",
                   "games": 162,
                   "correct": 93,
                   "accuracy": 0.5741,
@@ -206,19 +192,40 @@
                 {
                   "label": "Detroit Tigers",
                   "games": 162,
-                  "correct": 95,
-                  "accuracy": 0.5864,
+                  "correct": 94,
+                  "accuracy": 0.5802,
+                  "smallSample": false
+                },
+                {
+                  "label": "Kansas City Royals",
+                  "games": 162,
+                  "correct": 94,
+                  "accuracy": 0.5802,
+                  "smallSample": false
+                },
+                {
+                  "label": "San Diego Padres",
+                  "games": 162,
+                  "correct": 94,
+                  "accuracy": 0.5802,
+                  "smallSample": false
+                },
+                {
+                  "label": "Toronto Blue Jays",
+                  "games": 162,
+                  "correct": 94,
+                  "accuracy": 0.5802,
+                  "smallSample": false
+                },
+                {
+                  "label": "Baltimore Orioles",
+                  "games": 161,
+                  "correct": 94,
+                  "accuracy": 0.5839,
                   "smallSample": false
                 },
                 {
                   "label": "Los Angeles Angels",
-                  "games": 162,
-                  "correct": 95,
-                  "accuracy": 0.5864,
-                  "smallSample": false
-                },
-                {
-                  "label": "Seattle Mariners",
                   "games": 162,
                   "correct": 95,
                   "accuracy": 0.5864,
@@ -239,31 +246,17 @@
                   "smallSample": false
                 },
                 {
-                  "label": "Milwaukee Brewers",
+                  "label": "Seattle Mariners",
                   "games": 162,
                   "correct": 96,
                   "accuracy": 0.5926,
                   "smallSample": false
                 },
                 {
-                  "label": "Cincinnati Reds",
+                  "label": "Milwaukee Brewers",
                   "games": 162,
                   "correct": 97,
                   "accuracy": 0.5988,
-                  "smallSample": false
-                },
-                {
-                  "label": "Colorado Rockies",
-                  "games": 162,
-                  "correct": 98,
-                  "accuracy": 0.6049,
-                  "smallSample": false
-                },
-                {
-                  "label": "Kansas City Royals",
-                  "games": 162,
-                  "correct": 98,
-                  "accuracy": 0.6049,
                   "smallSample": false
                 },
                 {
@@ -275,6 +268,13 @@
                 },
                 {
                   "label": "Philadelphia Phillies",
+                  "games": 162,
+                  "correct": 100,
+                  "accuracy": 0.6173,
+                  "smallSample": false
+                },
+                {
+                  "label": "Colorado Rockies",
                   "games": 162,
                   "correct": 103,
                   "accuracy": 0.6358,
@@ -292,36 +292,36 @@
                 {
                   "label": "Mar 2026",
                   "games": 71,
-                  "correct": 42,
-                  "accuracy": 0.5915,
+                  "correct": 41,
+                  "accuracy": 0.5775,
                   "smallSample": false
                 },
                 {
                   "label": "Apr 2026",
                   "games": 397,
-                  "correct": 223,
-                  "accuracy": 0.5617,
+                  "correct": 215,
+                  "accuracy": 0.5416,
                   "smallSample": false
                 },
                 {
                   "label": "May 2026",
                   "games": 419,
-                  "correct": 234,
-                  "accuracy": 0.5585,
+                  "correct": 229,
+                  "accuracy": 0.5465,
                   "smallSample": false
                 },
                 {
                   "label": "Jun 2026",
-                  "games": 389,
-                  "correct": 208,
-                  "accuracy": 0.5347,
+                  "games": 388,
+                  "correct": 210,
+                  "accuracy": 0.5412,
                   "smallSample": false
                 },
                 {
                   "label": "Jul 2026",
                   "games": 370,
-                  "correct": 209,
-                  "accuracy": 0.5649,
+                  "correct": 210,
+                  "accuracy": 0.5676,
                   "smallSample": false
                 },
                 {
@@ -334,16 +334,16 @@
                 {
                   "label": "Sep 2026",
                   "games": 365,
-                  "correct": 216,
-                  "accuracy": 0.5918,
+                  "correct": 222,
+                  "accuracy": 0.6082,
                   "smallSample": false
                 }
               ]
             }
           },
           "accuracyInterval": {
-            "low": 0.5465,
-            "high": 0.5858
+            "low": 0.5446,
+            "high": 0.584
           }
         },
         {
@@ -352,36 +352,36 @@
           "family": null,
           "provenance": "component_signal",
           "classification": {
-            "games": 2430,
+            "games": 2429,
             "excluded": 0,
             "matrix": {
-              "tp": 674,
-              "fp": 549,
-              "fn": 610,
-              "tn": 597
+              "tp": 680,
+              "fp": 545,
+              "fn": 604,
+              "tn": 600
             },
             "metrics": {
-              "accuracy": 0.523,
-              "precision": 0.5511,
-              "recall": 0.5249,
-              "specificity": 0.5209,
-              "f1": 0.5377,
-              "precisionAwayForecast": 0.4946
+              "accuracy": 0.527,
+              "precision": 0.5551,
+              "recall": 0.5296,
+              "specificity": 0.524,
+              "f1": 0.542,
+              "precisionAwayForecast": 0.4983
             },
             "breakdowns": {
               "confidence": [
                 {
                   "label": "50-60%",
-                  "games": 2228,
-                  "correct": 1135,
-                  "accuracy": 0.5094,
+                  "games": 2219,
+                  "correct": 1138,
+                  "accuracy": 0.5128,
                   "smallSample": false
                 },
                 {
                   "label": "60-70%",
-                  "games": 202,
-                  "correct": 136,
-                  "accuracy": 0.6733,
+                  "games": 210,
+                  "correct": 142,
+                  "accuracy": 0.6762,
                   "smallSample": false
                 },
                 {
@@ -402,16 +402,16 @@
               "side": [
                 {
                   "label": "Home team forecast to win",
-                  "games": 1223,
-                  "correct": 674,
-                  "accuracy": 0.5511,
+                  "games": 1225,
+                  "correct": 680,
+                  "accuracy": 0.5551,
                   "smallSample": false
                 },
                 {
                   "label": "Away team forecast to win",
-                  "games": 1207,
-                  "correct": 597,
-                  "accuracy": 0.4946,
+                  "games": 1204,
+                  "correct": 600,
+                  "accuracy": 0.4983,
                   "smallSample": false
                 }
               ],
@@ -419,8 +419,8 @@
                 {
                   "label": "Detroit Tigers",
                   "games": 162,
-                  "correct": 68,
-                  "accuracy": 0.4198,
+                  "correct": 70,
+                  "accuracy": 0.4321,
                   "smallSample": false
                 },
                 {
@@ -433,8 +433,15 @@
                 {
                   "label": "Minnesota Twins",
                   "games": 162,
-                  "correct": 76,
-                  "accuracy": 0.4691,
+                  "correct": 74,
+                  "accuracy": 0.4568,
+                  "smallSample": false
+                },
+                {
+                  "label": "St. Louis Cardinals",
+                  "games": 162,
+                  "correct": 75,
+                  "accuracy": 0.463,
                   "smallSample": false
                 },
                 {
@@ -445,10 +452,17 @@
                   "smallSample": false
                 },
                 {
-                  "label": "Chicago White Sox",
+                  "label": "Miami Marlins",
                   "games": 162,
                   "correct": 78,
                   "accuracy": 0.4815,
+                  "smallSample": false
+                },
+                {
+                  "label": "Chicago White Sox",
+                  "games": 162,
+                  "correct": 79,
+                  "accuracy": 0.4877,
                   "smallSample": false
                 },
                 {
@@ -459,49 +473,28 @@
                   "smallSample": false
                 },
                 {
-                  "label": "St. Louis Cardinals",
+                  "label": "Pittsburgh Pirates",
                   "games": 162,
-                  "correct": 79,
-                  "accuracy": 0.4877,
-                  "smallSample": false
-                },
-                {
-                  "label": "Washington Nationals",
-                  "games": 162,
-                  "correct": 80,
-                  "accuracy": 0.4938,
-                  "smallSample": false
-                },
-                {
-                  "label": "Cleveland Guardians",
-                  "games": 162,
-                  "correct": 81,
-                  "accuracy": 0.5,
-                  "smallSample": false
-                },
-                {
-                  "label": "Miami Marlins",
-                  "games": 162,
-                  "correct": 81,
-                  "accuracy": 0.5,
+                  "correct": 82,
+                  "accuracy": 0.5062,
                   "smallSample": false
                 },
                 {
                   "label": "Seattle Mariners",
                   "games": 162,
-                  "correct": 81,
-                  "accuracy": 0.5,
+                  "correct": 82,
+                  "accuracy": 0.5062,
                   "smallSample": false
                 },
                 {
                   "label": "Toronto Blue Jays",
                   "games": 162,
-                  "correct": 81,
-                  "accuracy": 0.5,
+                  "correct": 82,
+                  "accuracy": 0.5062,
                   "smallSample": false
                 },
                 {
-                  "label": "Pittsburgh Pirates",
+                  "label": "Washington Nationals",
                   "games": 162,
                   "correct": 82,
                   "accuracy": 0.5062,
@@ -510,43 +503,29 @@
                 {
                   "label": "Boston Red Sox",
                   "games": 162,
-                  "correct": 83,
-                  "accuracy": 0.5123,
+                  "correct": 84,
+                  "accuracy": 0.5185,
                   "smallSample": false
                 },
                 {
-                  "label": "Philadelphia Phillies",
-                  "games": 162,
-                  "correct": 83,
-                  "accuracy": 0.5123,
-                  "smallSample": false
-                },
-                {
-                  "label": "Los Angeles Angels",
+                  "label": "Cleveland Guardians",
                   "games": 162,
                   "correct": 84,
                   "accuracy": 0.5185,
                   "smallSample": false
                 },
                 {
-                  "label": "Chicago Cubs",
+                  "label": "Philadelphia Phillies",
                   "games": 162,
-                  "correct": 85,
-                  "accuracy": 0.5247,
+                  "correct": 84,
+                  "accuracy": 0.5185,
                   "smallSample": false
                 },
                 {
-                  "label": "San Diego Padres",
+                  "label": "Los Angeles Angels",
                   "games": 162,
                   "correct": 85,
                   "accuracy": 0.5247,
-                  "smallSample": false
-                },
-                {
-                  "label": "Baltimore Orioles",
-                  "games": 161,
-                  "correct": 85,
-                  "accuracy": 0.528,
                   "smallSample": false
                 },
                 {
@@ -557,52 +536,66 @@
                   "smallSample": false
                 },
                 {
-                  "label": "Cincinnati Reds",
+                  "label": "San Diego Padres",
                   "games": 162,
                   "correct": 86,
                   "accuracy": 0.5309,
                   "smallSample": false
                 },
                 {
-                  "label": "San Francisco Giants",
-                  "games": 163,
-                  "correct": 88,
-                  "accuracy": 0.5399,
+                  "label": "Baltimore Orioles",
+                  "games": 161,
+                  "correct": 86,
+                  "accuracy": 0.5342,
+                  "smallSample": false
+                },
+                {
+                  "label": "Cincinnati Reds",
+                  "games": 162,
+                  "correct": 87,
+                  "accuracy": 0.537,
                   "smallSample": false
                 },
                 {
                   "label": "New York Yankees",
                   "games": 161,
-                  "correct": 87,
-                  "accuracy": 0.5404,
+                  "correct": 88,
+                  "accuracy": 0.5466,
+                  "smallSample": false
+                },
+                {
+                  "label": "San Francisco Giants",
+                  "games": 162,
+                  "correct": 89,
+                  "accuracy": 0.5494,
                   "smallSample": false
                 },
                 {
                   "label": "Atlanta Braves",
-                  "games": 163,
-                  "correct": 90,
-                  "accuracy": 0.5521,
-                  "smallSample": false
-                },
-                {
-                  "label": "Kansas City Royals",
                   "games": 162,
                   "correct": 90,
                   "accuracy": 0.5556,
                   "smallSample": false
                 },
                 {
-                  "label": "Athletics",
+                  "label": "Chicago Cubs",
                   "games": 162,
-                  "correct": 97,
-                  "accuracy": 0.5988,
+                  "correct": 91,
+                  "accuracy": 0.5617,
                   "smallSample": false
                 },
                 {
-                  "label": "Los Angeles Dodgers",
+                  "label": "Kansas City Royals",
                   "games": 162,
-                  "correct": 99,
-                  "accuracy": 0.6111,
+                  "correct": 92,
+                  "accuracy": 0.5679,
+                  "smallSample": false
+                },
+                {
+                  "label": "Athletics",
+                  "games": 162,
+                  "correct": 96,
+                  "accuracy": 0.5926,
                   "smallSample": false
                 },
                 {
@@ -613,7 +606,7 @@
                   "smallSample": false
                 },
                 {
-                  "label": "Milwaukee Brewers",
+                  "label": "Los Angeles Dodgers",
                   "games": 162,
                   "correct": 100,
                   "accuracy": 0.6173,
@@ -625,73 +618,1787 @@
                   "correct": 100,
                   "accuracy": 0.6173,
                   "smallSample": false
+                },
+                {
+                  "label": "Milwaukee Brewers",
+                  "games": 162,
+                  "correct": 101,
+                  "accuracy": 0.6235,
+                  "smallSample": false
                 }
               ],
               "period": [
                 {
                   "label": "Mar 2026",
                   "games": 71,
-                  "correct": 32,
-                  "accuracy": 0.4507,
+                  "correct": 33,
+                  "accuracy": 0.4648,
                   "smallSample": false
                 },
                 {
                   "label": "Apr 2026",
                   "games": 397,
-                  "correct": 195,
-                  "accuracy": 0.4912,
+                  "correct": 202,
+                  "accuracy": 0.5088,
                   "smallSample": false
                 },
                 {
                   "label": "May 2026",
                   "games": 419,
-                  "correct": 221,
-                  "accuracy": 0.5274,
+                  "correct": 222,
+                  "accuracy": 0.5298,
                   "smallSample": false
                 },
                 {
                   "label": "Jun 2026",
-                  "games": 389,
-                  "correct": 191,
-                  "accuracy": 0.491,
+                  "games": 388,
+                  "correct": 188,
+                  "accuracy": 0.4845,
                   "smallSample": false
                 },
                 {
                   "label": "Jul 2026",
                   "games": 370,
-                  "correct": 204,
-                  "accuracy": 0.5514,
+                  "correct": 205,
+                  "accuracy": 0.5541,
                   "smallSample": false
                 },
                 {
                   "label": "Aug 2026",
                   "games": 419,
-                  "correct": 227,
-                  "accuracy": 0.5418,
+                  "correct": 228,
+                  "accuracy": 0.5442,
                   "smallSample": false
                 },
                 {
                   "label": "Sep 2026",
                   "games": 365,
-                  "correct": 201,
-                  "accuracy": 0.5507,
+                  "correct": 202,
+                  "accuracy": 0.5534,
                   "smallSample": false
                 }
               ]
             }
           },
           "accuracyInterval": {
-            "low": 0.5032,
-            "high": 0.5429
+            "low": 0.5071,
+            "high": 0.5468
+          }
+        }
+      ]
+    },
+    {
+      "id": "walk_forward_run_history",
+      "label": "2026 season, walk-forward - games where both teams had already played",
+      "games": 2414,
+      "note": "The Pythagenpat row is a research backtest: each game uses only runs from earlier dates, with the league home win rate to date as home field. The 15 games where either team had not yet played are left out of this table. Its exponent follows each team's run environment, ((RS + RA) / G)^z, with z fitted on 2024 games. The preseason rows rate each club from its Opening Day roster using only earlier seasons: Marcel projects on-base and ERA from the three prior years; Empirical Bayes pools the prior year's wOBA and xFIP. A logistic fit on earlier days' games turns the rating gaps into a home win probability. Ratings stay frozen at Opening Day, so trades and injuries are not seen.",
+      "variants": [
+        {
+          "id": "starting_pitcher_elo_run_history",
+          "name": "Starting-pitcher Elo (production)",
+          "family": null,
+          "provenance": "production",
+          "classification": {
+            "games": 2414,
+            "excluded": 0,
+            "matrix": {
+              "tp": 932,
+              "fp": 709,
+              "fn": 343,
+              "tn": 430
+            },
+            "metrics": {
+              "accuracy": 0.5642,
+              "precision": 0.5679,
+              "recall": 0.731,
+              "specificity": 0.3775,
+              "f1": 0.6392,
+              "precisionAwayForecast": 0.5563
+            },
+            "breakdowns": {
+              "confidence": [
+                {
+                  "label": "50-60%",
+                  "games": 2114,
+                  "correct": 1166,
+                  "accuracy": 0.5516,
+                  "smallSample": false
+                },
+                {
+                  "label": "60-70%",
+                  "games": 286,
+                  "correct": 186,
+                  "accuracy": 0.6503,
+                  "smallSample": false
+                },
+                {
+                  "label": "70-80%",
+                  "games": 14,
+                  "correct": 10,
+                  "accuracy": 0.7143,
+                  "smallSample": true
+                },
+                {
+                  "label": "80%+",
+                  "games": 0,
+                  "correct": 0,
+                  "accuracy": null,
+                  "smallSample": true
+                }
+              ],
+              "side": [
+                {
+                  "label": "Home team forecast to win",
+                  "games": 1641,
+                  "correct": 932,
+                  "accuracy": 0.5679,
+                  "smallSample": false
+                },
+                {
+                  "label": "Away team forecast to win",
+                  "games": 773,
+                  "correct": 430,
+                  "accuracy": 0.5563,
+                  "smallSample": false
+                }
+              ],
+              "team": [
+                {
+                  "label": "Minnesota Twins",
+                  "games": 161,
+                  "correct": 81,
+                  "accuracy": 0.5031,
+                  "smallSample": false
+                },
+                {
+                  "label": "New York Mets",
+                  "games": 161,
+                  "correct": 82,
+                  "accuracy": 0.5093,
+                  "smallSample": false
+                },
+                {
+                  "label": "St. Louis Cardinals",
+                  "games": 161,
+                  "correct": 82,
+                  "accuracy": 0.5093,
+                  "smallSample": false
+                },
+                {
+                  "label": "Cleveland Guardians",
+                  "games": 161,
+                  "correct": 83,
+                  "accuracy": 0.5155,
+                  "smallSample": false
+                },
+                {
+                  "label": "Texas Rangers",
+                  "games": 161,
+                  "correct": 83,
+                  "accuracy": 0.5155,
+                  "smallSample": false
+                },
+                {
+                  "label": "Atlanta Braves",
+                  "games": 161,
+                  "correct": 84,
+                  "accuracy": 0.5217,
+                  "smallSample": false
+                },
+                {
+                  "label": "Chicago White Sox",
+                  "games": 161,
+                  "correct": 85,
+                  "accuracy": 0.528,
+                  "smallSample": false
+                },
+                {
+                  "label": "Arizona Diamondbacks",
+                  "games": 161,
+                  "correct": 86,
+                  "accuracy": 0.5342,
+                  "smallSample": false
+                },
+                {
+                  "label": "San Francisco Giants",
+                  "games": 161,
+                  "correct": 86,
+                  "accuracy": 0.5342,
+                  "smallSample": false
+                },
+                {
+                  "label": "New York Yankees",
+                  "games": 160,
+                  "correct": 86,
+                  "accuracy": 0.5375,
+                  "smallSample": false
+                },
+                {
+                  "label": "Boston Red Sox",
+                  "games": 161,
+                  "correct": 87,
+                  "accuracy": 0.5404,
+                  "smallSample": false
+                },
+                {
+                  "label": "Chicago Cubs",
+                  "games": 161,
+                  "correct": 89,
+                  "accuracy": 0.5528,
+                  "smallSample": false
+                },
+                {
+                  "label": "Washington Nationals",
+                  "games": 161,
+                  "correct": 89,
+                  "accuracy": 0.5528,
+                  "smallSample": false
+                },
+                {
+                  "label": "Pittsburgh Pirates",
+                  "games": 161,
+                  "correct": 91,
+                  "accuracy": 0.5652,
+                  "smallSample": false
+                },
+                {
+                  "label": "Houston Astros",
+                  "games": 161,
+                  "correct": 92,
+                  "accuracy": 0.5714,
+                  "smallSample": false
+                },
+                {
+                  "label": "Cincinnati Reds",
+                  "games": 161,
+                  "correct": 93,
+                  "accuracy": 0.5776,
+                  "smallSample": false
+                },
+                {
+                  "label": "Detroit Tigers",
+                  "games": 161,
+                  "correct": 93,
+                  "accuracy": 0.5776,
+                  "smallSample": false
+                },
+                {
+                  "label": "Kansas City Royals",
+                  "games": 161,
+                  "correct": 93,
+                  "accuracy": 0.5776,
+                  "smallSample": false
+                },
+                {
+                  "label": "San Diego Padres",
+                  "games": 161,
+                  "correct": 93,
+                  "accuracy": 0.5776,
+                  "smallSample": false
+                },
+                {
+                  "label": "Toronto Blue Jays",
+                  "games": 161,
+                  "correct": 93,
+                  "accuracy": 0.5776,
+                  "smallSample": false
+                },
+                {
+                  "label": "Baltimore Orioles",
+                  "games": 160,
+                  "correct": 93,
+                  "accuracy": 0.5812,
+                  "smallSample": false
+                },
+                {
+                  "label": "Athletics",
+                  "games": 161,
+                  "correct": 95,
+                  "accuracy": 0.5901,
+                  "smallSample": false
+                },
+                {
+                  "label": "Los Angeles Angels",
+                  "games": 161,
+                  "correct": 95,
+                  "accuracy": 0.5901,
+                  "smallSample": false
+                },
+                {
+                  "label": "Los Angeles Dodgers",
+                  "games": 161,
+                  "correct": 95,
+                  "accuracy": 0.5901,
+                  "smallSample": false
+                },
+                {
+                  "label": "Milwaukee Brewers",
+                  "games": 161,
+                  "correct": 96,
+                  "accuracy": 0.5963,
+                  "smallSample": false
+                },
+                {
+                  "label": "Seattle Mariners",
+                  "games": 161,
+                  "correct": 96,
+                  "accuracy": 0.5963,
+                  "smallSample": false
+                },
+                {
+                  "label": "Miami Marlins",
+                  "games": 161,
+                  "correct": 99,
+                  "accuracy": 0.6149,
+                  "smallSample": false
+                },
+                {
+                  "label": "Philadelphia Phillies",
+                  "games": 161,
+                  "correct": 99,
+                  "accuracy": 0.6149,
+                  "smallSample": false
+                },
+                {
+                  "label": "Colorado Rockies",
+                  "games": 161,
+                  "correct": 102,
+                  "accuracy": 0.6335,
+                  "smallSample": false
+                },
+                {
+                  "label": "Tampa Bay Rays",
+                  "games": 161,
+                  "correct": 103,
+                  "accuracy": 0.6398,
+                  "smallSample": false
+                }
+              ],
+              "period": [
+                {
+                  "label": "Mar 2026",
+                  "games": 56,
+                  "correct": 32,
+                  "accuracy": 0.5714,
+                  "smallSample": false
+                },
+                {
+                  "label": "Apr 2026",
+                  "games": 397,
+                  "correct": 215,
+                  "accuracy": 0.5416,
+                  "smallSample": false
+                },
+                {
+                  "label": "May 2026",
+                  "games": 419,
+                  "correct": 229,
+                  "accuracy": 0.5465,
+                  "smallSample": false
+                },
+                {
+                  "label": "Jun 2026",
+                  "games": 388,
+                  "correct": 210,
+                  "accuracy": 0.5412,
+                  "smallSample": false
+                },
+                {
+                  "label": "Jul 2026",
+                  "games": 370,
+                  "correct": 210,
+                  "accuracy": 0.5676,
+                  "smallSample": false
+                },
+                {
+                  "label": "Aug 2026",
+                  "games": 419,
+                  "correct": 244,
+                  "accuracy": 0.5823,
+                  "smallSample": false
+                },
+                {
+                  "label": "Sep 2026",
+                  "games": 365,
+                  "correct": 222,
+                  "accuracy": 0.6082,
+                  "smallSample": false
+                }
+              ]
+            }
+          },
+          "accuracyInterval": {
+            "low": 0.5443,
+            "high": 0.5839
+          }
+        },
+        {
+          "id": "base_elo_run_history",
+          "name": "Elo without the starting-pitcher adjustment",
+          "family": null,
+          "provenance": "component_signal",
+          "classification": {
+            "games": 2414,
+            "excluded": 0,
+            "matrix": {
+              "tp": 671,
+              "fp": 539,
+              "fn": 604,
+              "tn": 600
+            },
+            "metrics": {
+              "accuracy": 0.5265,
+              "precision": 0.5545,
+              "recall": 0.5263,
+              "specificity": 0.5268,
+              "f1": 0.54,
+              "precisionAwayForecast": 0.4983
+            },
+            "breakdowns": {
+              "confidence": [
+                {
+                  "label": "50-60%",
+                  "games": 2204,
+                  "correct": 1129,
+                  "accuracy": 0.5123,
+                  "smallSample": false
+                },
+                {
+                  "label": "60-70%",
+                  "games": 210,
+                  "correct": 142,
+                  "accuracy": 0.6762,
+                  "smallSample": false
+                },
+                {
+                  "label": "70-80%",
+                  "games": 0,
+                  "correct": 0,
+                  "accuracy": null,
+                  "smallSample": true
+                },
+                {
+                  "label": "80%+",
+                  "games": 0,
+                  "correct": 0,
+                  "accuracy": null,
+                  "smallSample": true
+                }
+              ],
+              "side": [
+                {
+                  "label": "Home team forecast to win",
+                  "games": 1210,
+                  "correct": 671,
+                  "accuracy": 0.5545,
+                  "smallSample": false
+                },
+                {
+                  "label": "Away team forecast to win",
+                  "games": 1204,
+                  "correct": 600,
+                  "accuracy": 0.4983,
+                  "smallSample": false
+                }
+              ],
+              "team": [
+                {
+                  "label": "Detroit Tigers",
+                  "games": 161,
+                  "correct": 70,
+                  "accuracy": 0.4348,
+                  "smallSample": false
+                },
+                {
+                  "label": "Texas Rangers",
+                  "games": 161,
+                  "correct": 71,
+                  "accuracy": 0.441,
+                  "smallSample": false
+                },
+                {
+                  "label": "Minnesota Twins",
+                  "games": 161,
+                  "correct": 73,
+                  "accuracy": 0.4534,
+                  "smallSample": false
+                },
+                {
+                  "label": "St. Louis Cardinals",
+                  "games": 161,
+                  "correct": 74,
+                  "accuracy": 0.4596,
+                  "smallSample": false
+                },
+                {
+                  "label": "New York Mets",
+                  "games": 161,
+                  "correct": 75,
+                  "accuracy": 0.4658,
+                  "smallSample": false
+                },
+                {
+                  "label": "Miami Marlins",
+                  "games": 161,
+                  "correct": 77,
+                  "accuracy": 0.4783,
+                  "smallSample": false
+                },
+                {
+                  "label": "Chicago White Sox",
+                  "games": 161,
+                  "correct": 78,
+                  "accuracy": 0.4845,
+                  "smallSample": false
+                },
+                {
+                  "label": "Houston Astros",
+                  "games": 161,
+                  "correct": 79,
+                  "accuracy": 0.4907,
+                  "smallSample": false
+                },
+                {
+                  "label": "Pittsburgh Pirates",
+                  "games": 161,
+                  "correct": 81,
+                  "accuracy": 0.5031,
+                  "smallSample": false
+                },
+                {
+                  "label": "Toronto Blue Jays",
+                  "games": 161,
+                  "correct": 81,
+                  "accuracy": 0.5031,
+                  "smallSample": false
+                },
+                {
+                  "label": "Seattle Mariners",
+                  "games": 161,
+                  "correct": 82,
+                  "accuracy": 0.5093,
+                  "smallSample": false
+                },
+                {
+                  "label": "Washington Nationals",
+                  "games": 161,
+                  "correct": 82,
+                  "accuracy": 0.5093,
+                  "smallSample": false
+                },
+                {
+                  "label": "Philadelphia Phillies",
+                  "games": 161,
+                  "correct": 83,
+                  "accuracy": 0.5155,
+                  "smallSample": false
+                },
+                {
+                  "label": "Boston Red Sox",
+                  "games": 161,
+                  "correct": 84,
+                  "accuracy": 0.5217,
+                  "smallSample": false
+                },
+                {
+                  "label": "Cleveland Guardians",
+                  "games": 161,
+                  "correct": 84,
+                  "accuracy": 0.5217,
+                  "smallSample": false
+                },
+                {
+                  "label": "Arizona Diamondbacks",
+                  "games": 161,
+                  "correct": 85,
+                  "accuracy": 0.528,
+                  "smallSample": false
+                },
+                {
+                  "label": "Los Angeles Angels",
+                  "games": 161,
+                  "correct": 85,
+                  "accuracy": 0.528,
+                  "smallSample": false
+                },
+                {
+                  "label": "Baltimore Orioles",
+                  "games": 160,
+                  "correct": 85,
+                  "accuracy": 0.5312,
+                  "smallSample": false
+                },
+                {
+                  "label": "San Diego Padres",
+                  "games": 161,
+                  "correct": 86,
+                  "accuracy": 0.5342,
+                  "smallSample": false
+                },
+                {
+                  "label": "Cincinnati Reds",
+                  "games": 161,
+                  "correct": 87,
+                  "accuracy": 0.5404,
+                  "smallSample": false
+                },
+                {
+                  "label": "New York Yankees",
+                  "games": 160,
+                  "correct": 88,
+                  "accuracy": 0.55,
+                  "smallSample": false
+                },
+                {
+                  "label": "Atlanta Braves",
+                  "games": 161,
+                  "correct": 89,
+                  "accuracy": 0.5528,
+                  "smallSample": false
+                },
+                {
+                  "label": "San Francisco Giants",
+                  "games": 161,
+                  "correct": 89,
+                  "accuracy": 0.5528,
+                  "smallSample": false
+                },
+                {
+                  "label": "Chicago Cubs",
+                  "games": 161,
+                  "correct": 91,
+                  "accuracy": 0.5652,
+                  "smallSample": false
+                },
+                {
+                  "label": "Kansas City Royals",
+                  "games": 161,
+                  "correct": 91,
+                  "accuracy": 0.5652,
+                  "smallSample": false
+                },
+                {
+                  "label": "Athletics",
+                  "games": 161,
+                  "correct": 95,
+                  "accuracy": 0.5901,
+                  "smallSample": false
+                },
+                {
+                  "label": "Colorado Rockies",
+                  "games": 161,
+                  "correct": 99,
+                  "accuracy": 0.6149,
+                  "smallSample": false
+                },
+                {
+                  "label": "Los Angeles Dodgers",
+                  "games": 161,
+                  "correct": 99,
+                  "accuracy": 0.6149,
+                  "smallSample": false
+                },
+                {
+                  "label": "Tampa Bay Rays",
+                  "games": 161,
+                  "correct": 99,
+                  "accuracy": 0.6149,
+                  "smallSample": false
+                },
+                {
+                  "label": "Milwaukee Brewers",
+                  "games": 161,
+                  "correct": 100,
+                  "accuracy": 0.6211,
+                  "smallSample": false
+                }
+              ],
+              "period": [
+                {
+                  "label": "Mar 2026",
+                  "games": 56,
+                  "correct": 24,
+                  "accuracy": 0.4286,
+                  "smallSample": false
+                },
+                {
+                  "label": "Apr 2026",
+                  "games": 397,
+                  "correct": 202,
+                  "accuracy": 0.5088,
+                  "smallSample": false
+                },
+                {
+                  "label": "May 2026",
+                  "games": 419,
+                  "correct": 222,
+                  "accuracy": 0.5298,
+                  "smallSample": false
+                },
+                {
+                  "label": "Jun 2026",
+                  "games": 388,
+                  "correct": 188,
+                  "accuracy": 0.4845,
+                  "smallSample": false
+                },
+                {
+                  "label": "Jul 2026",
+                  "games": 370,
+                  "correct": 205,
+                  "accuracy": 0.5541,
+                  "smallSample": false
+                },
+                {
+                  "label": "Aug 2026",
+                  "games": 419,
+                  "correct": 228,
+                  "accuracy": 0.5442,
+                  "smallSample": false
+                },
+                {
+                  "label": "Sep 2026",
+                  "games": 365,
+                  "correct": 202,
+                  "accuracy": 0.5534,
+                  "smallSample": false
+                }
+              ]
+            }
+          },
+          "accuracyInterval": {
+            "low": 0.5066,
+            "high": 0.5464
+          }
+        },
+        {
+          "id": "run_expectation_backtest",
+          "name": "Pythagenpat run expectation, walk-forward",
+          "family": null,
+          "provenance": "research_backtest",
+          "classification": {
+            "games": 2414,
+            "excluded": 0,
+            "matrix": {
+              "tp": 814,
+              "fp": 656,
+              "fn": 461,
+              "tn": 483
+            },
+            "metrics": {
+              "accuracy": 0.5373,
+              "precision": 0.5537,
+              "recall": 0.6384,
+              "specificity": 0.4241,
+              "f1": 0.5931,
+              "precisionAwayForecast": 0.5117
+            },
+            "breakdowns": {
+              "confidence": [
+                {
+                  "label": "50-60%",
+                  "games": 1537,
+                  "correct": 816,
+                  "accuracy": 0.5309,
+                  "smallSample": false
+                },
+                {
+                  "label": "60-70%",
+                  "games": 617,
+                  "correct": 336,
+                  "accuracy": 0.5446,
+                  "smallSample": false
+                },
+                {
+                  "label": "70-80%",
+                  "games": 179,
+                  "correct": 102,
+                  "accuracy": 0.5698,
+                  "smallSample": false
+                },
+                {
+                  "label": "80%+",
+                  "games": 81,
+                  "correct": 43,
+                  "accuracy": 0.5309,
+                  "smallSample": false
+                }
+              ],
+              "side": [
+                {
+                  "label": "Home team forecast to win",
+                  "games": 1470,
+                  "correct": 814,
+                  "accuracy": 0.5537,
+                  "smallSample": false
+                },
+                {
+                  "label": "Away team forecast to win",
+                  "games": 944,
+                  "correct": 483,
+                  "accuracy": 0.5117,
+                  "smallSample": false
+                }
+              ],
+              "team": [
+                {
+                  "label": "St. Louis Cardinals",
+                  "games": 161,
+                  "correct": 75,
+                  "accuracy": 0.4658,
+                  "smallSample": false
+                },
+                {
+                  "label": "Detroit Tigers",
+                  "games": 161,
+                  "correct": 76,
+                  "accuracy": 0.472,
+                  "smallSample": false
+                },
+                {
+                  "label": "Texas Rangers",
+                  "games": 161,
+                  "correct": 78,
+                  "accuracy": 0.4845,
+                  "smallSample": false
+                },
+                {
+                  "label": "Houston Astros",
+                  "games": 161,
+                  "correct": 79,
+                  "accuracy": 0.4907,
+                  "smallSample": false
+                },
+                {
+                  "label": "New York Mets",
+                  "games": 161,
+                  "correct": 79,
+                  "accuracy": 0.4907,
+                  "smallSample": false
+                },
+                {
+                  "label": "Boston Red Sox",
+                  "games": 161,
+                  "correct": 80,
+                  "accuracy": 0.4969,
+                  "smallSample": false
+                },
+                {
+                  "label": "Cleveland Guardians",
+                  "games": 161,
+                  "correct": 80,
+                  "accuracy": 0.4969,
+                  "smallSample": false
+                },
+                {
+                  "label": "Philadelphia Phillies",
+                  "games": 161,
+                  "correct": 80,
+                  "accuracy": 0.4969,
+                  "smallSample": false
+                },
+                {
+                  "label": "Pittsburgh Pirates",
+                  "games": 161,
+                  "correct": 80,
+                  "accuracy": 0.4969,
+                  "smallSample": false
+                },
+                {
+                  "label": "Minnesota Twins",
+                  "games": 161,
+                  "correct": 81,
+                  "accuracy": 0.5031,
+                  "smallSample": false
+                },
+                {
+                  "label": "Chicago White Sox",
+                  "games": 161,
+                  "correct": 82,
+                  "accuracy": 0.5093,
+                  "smallSample": false
+                },
+                {
+                  "label": "Toronto Blue Jays",
+                  "games": 161,
+                  "correct": 82,
+                  "accuracy": 0.5093,
+                  "smallSample": false
+                },
+                {
+                  "label": "San Diego Padres",
+                  "games": 161,
+                  "correct": 83,
+                  "accuracy": 0.5155,
+                  "smallSample": false
+                },
+                {
+                  "label": "Arizona Diamondbacks",
+                  "games": 161,
+                  "correct": 84,
+                  "accuracy": 0.5217,
+                  "smallSample": false
+                },
+                {
+                  "label": "Cincinnati Reds",
+                  "games": 161,
+                  "correct": 84,
+                  "accuracy": 0.5217,
+                  "smallSample": false
+                },
+                {
+                  "label": "Washington Nationals",
+                  "games": 161,
+                  "correct": 87,
+                  "accuracy": 0.5404,
+                  "smallSample": false
+                },
+                {
+                  "label": "Chicago Cubs",
+                  "games": 161,
+                  "correct": 88,
+                  "accuracy": 0.5466,
+                  "smallSample": false
+                },
+                {
+                  "label": "Kansas City Royals",
+                  "games": 161,
+                  "correct": 88,
+                  "accuracy": 0.5466,
+                  "smallSample": false
+                },
+                {
+                  "label": "Los Angeles Angels",
+                  "games": 161,
+                  "correct": 88,
+                  "accuracy": 0.5466,
+                  "smallSample": false
+                },
+                {
+                  "label": "San Francisco Giants",
+                  "games": 161,
+                  "correct": 88,
+                  "accuracy": 0.5466,
+                  "smallSample": false
+                },
+                {
+                  "label": "Seattle Mariners",
+                  "games": 161,
+                  "correct": 90,
+                  "accuracy": 0.559,
+                  "smallSample": false
+                },
+                {
+                  "label": "New York Yankees",
+                  "games": 160,
+                  "correct": 91,
+                  "accuracy": 0.5688,
+                  "smallSample": false
+                },
+                {
+                  "label": "Atlanta Braves",
+                  "games": 161,
+                  "correct": 92,
+                  "accuracy": 0.5714,
+                  "smallSample": false
+                },
+                {
+                  "label": "Athletics",
+                  "games": 161,
+                  "correct": 93,
+                  "accuracy": 0.5776,
+                  "smallSample": false
+                },
+                {
+                  "label": "Miami Marlins",
+                  "games": 161,
+                  "correct": 95,
+                  "accuracy": 0.5901,
+                  "smallSample": false
+                },
+                {
+                  "label": "Milwaukee Brewers",
+                  "games": 161,
+                  "correct": 95,
+                  "accuracy": 0.5901,
+                  "smallSample": false
+                },
+                {
+                  "label": "Baltimore Orioles",
+                  "games": 160,
+                  "correct": 97,
+                  "accuracy": 0.6062,
+                  "smallSample": false
+                },
+                {
+                  "label": "Los Angeles Dodgers",
+                  "games": 161,
+                  "correct": 98,
+                  "accuracy": 0.6087,
+                  "smallSample": false
+                },
+                {
+                  "label": "Tampa Bay Rays",
+                  "games": 161,
+                  "correct": 98,
+                  "accuracy": 0.6087,
+                  "smallSample": false
+                },
+                {
+                  "label": "Colorado Rockies",
+                  "games": 161,
+                  "correct": 103,
+                  "accuracy": 0.6398,
+                  "smallSample": false
+                }
+              ],
+              "period": [
+                {
+                  "label": "Mar 2026",
+                  "games": 56,
+                  "correct": 26,
+                  "accuracy": 0.4643,
+                  "smallSample": false
+                },
+                {
+                  "label": "Apr 2026",
+                  "games": 397,
+                  "correct": 191,
+                  "accuracy": 0.4811,
+                  "smallSample": false
+                },
+                {
+                  "label": "May 2026",
+                  "games": 419,
+                  "correct": 229,
+                  "accuracy": 0.5465,
+                  "smallSample": false
+                },
+                {
+                  "label": "Jun 2026",
+                  "games": 388,
+                  "correct": 197,
+                  "accuracy": 0.5077,
+                  "smallSample": false
+                },
+                {
+                  "label": "Jul 2026",
+                  "games": 370,
+                  "correct": 207,
+                  "accuracy": 0.5595,
+                  "smallSample": false
+                },
+                {
+                  "label": "Aug 2026",
+                  "games": 419,
+                  "correct": 240,
+                  "accuracy": 0.5728,
+                  "smallSample": false
+                },
+                {
+                  "label": "Sep 2026",
+                  "games": 365,
+                  "correct": 207,
+                  "accuracy": 0.5671,
+                  "smallSample": false
+                }
+              ]
+            }
+          },
+          "accuracyInterval": {
+            "low": 0.5173,
+            "high": 0.5571
+          }
+        },
+        {
+          "id": "marcel_preseason_backtest",
+          "name": "Marcel 3-year projections, preseason",
+          "family": null,
+          "provenance": "research_backtest",
+          "classification": {
+            "games": 2414,
+            "excluded": 0,
+            "matrix": {
+              "tp": 1082,
+              "fp": 945,
+              "fn": 193,
+              "tn": 194
+            },
+            "metrics": {
+              "accuracy": 0.5286,
+              "precision": 0.5338,
+              "recall": 0.8486,
+              "specificity": 0.1703,
+              "f1": 0.6554,
+              "precisionAwayForecast": 0.5013
+            },
+            "breakdowns": {
+              "confidence": [
+                {
+                  "label": "50-60%",
+                  "games": 2324,
+                  "correct": 1224,
+                  "accuracy": 0.5267,
+                  "smallSample": false
+                },
+                {
+                  "label": "60-70%",
+                  "games": 90,
+                  "correct": 52,
+                  "accuracy": 0.5778,
+                  "smallSample": false
+                },
+                {
+                  "label": "70-80%",
+                  "games": 0,
+                  "correct": 0,
+                  "accuracy": null,
+                  "smallSample": true
+                },
+                {
+                  "label": "80%+",
+                  "games": 0,
+                  "correct": 0,
+                  "accuracy": null,
+                  "smallSample": true
+                }
+              ],
+              "side": [
+                {
+                  "label": "Home team forecast to win",
+                  "games": 2027,
+                  "correct": 1082,
+                  "accuracy": 0.5338,
+                  "smallSample": false
+                },
+                {
+                  "label": "Away team forecast to win",
+                  "games": 387,
+                  "correct": 194,
+                  "accuracy": 0.5013,
+                  "smallSample": false
+                }
+              ],
+              "team": [
+                {
+                  "label": "Athletics",
+                  "games": 161,
+                  "correct": 74,
+                  "accuracy": 0.4596,
+                  "smallSample": false
+                },
+                {
+                  "label": "Baltimore Orioles",
+                  "games": 160,
+                  "correct": 76,
+                  "accuracy": 0.475,
+                  "smallSample": false
+                },
+                {
+                  "label": "Seattle Mariners",
+                  "games": 161,
+                  "correct": 77,
+                  "accuracy": 0.4783,
+                  "smallSample": false
+                },
+                {
+                  "label": "New York Mets",
+                  "games": 161,
+                  "correct": 78,
+                  "accuracy": 0.4845,
+                  "smallSample": false
+                },
+                {
+                  "label": "Washington Nationals",
+                  "games": 161,
+                  "correct": 79,
+                  "accuracy": 0.4907,
+                  "smallSample": false
+                },
+                {
+                  "label": "Boston Red Sox",
+                  "games": 161,
+                  "correct": 81,
+                  "accuracy": 0.5031,
+                  "smallSample": false
+                },
+                {
+                  "label": "Cleveland Guardians",
+                  "games": 161,
+                  "correct": 81,
+                  "accuracy": 0.5031,
+                  "smallSample": false
+                },
+                {
+                  "label": "Philadelphia Phillies",
+                  "games": 161,
+                  "correct": 81,
+                  "accuracy": 0.5031,
+                  "smallSample": false
+                },
+                {
+                  "label": "Chicago Cubs",
+                  "games": 161,
+                  "correct": 82,
+                  "accuracy": 0.5093,
+                  "smallSample": false
+                },
+                {
+                  "label": "Houston Astros",
+                  "games": 161,
+                  "correct": 82,
+                  "accuracy": 0.5093,
+                  "smallSample": false
+                },
+                {
+                  "label": "Atlanta Braves",
+                  "games": 161,
+                  "correct": 83,
+                  "accuracy": 0.5155,
+                  "smallSample": false
+                },
+                {
+                  "label": "Cincinnati Reds",
+                  "games": 161,
+                  "correct": 83,
+                  "accuracy": 0.5155,
+                  "smallSample": false
+                },
+                {
+                  "label": "Texas Rangers",
+                  "games": 161,
+                  "correct": 83,
+                  "accuracy": 0.5155,
+                  "smallSample": false
+                },
+                {
+                  "label": "Arizona Diamondbacks",
+                  "games": 161,
+                  "correct": 84,
+                  "accuracy": 0.5217,
+                  "smallSample": false
+                },
+                {
+                  "label": "Chicago White Sox",
+                  "games": 161,
+                  "correct": 84,
+                  "accuracy": 0.5217,
+                  "smallSample": false
+                },
+                {
+                  "label": "Detroit Tigers",
+                  "games": 161,
+                  "correct": 84,
+                  "accuracy": 0.5217,
+                  "smallSample": false
+                },
+                {
+                  "label": "Toronto Blue Jays",
+                  "games": 161,
+                  "correct": 84,
+                  "accuracy": 0.5217,
+                  "smallSample": false
+                },
+                {
+                  "label": "New York Yankees",
+                  "games": 160,
+                  "correct": 85,
+                  "accuracy": 0.5312,
+                  "smallSample": false
+                },
+                {
+                  "label": "Pittsburgh Pirates",
+                  "games": 161,
+                  "correct": 87,
+                  "accuracy": 0.5404,
+                  "smallSample": false
+                },
+                {
+                  "label": "Colorado Rockies",
+                  "games": 161,
+                  "correct": 88,
+                  "accuracy": 0.5466,
+                  "smallSample": false
+                },
+                {
+                  "label": "Miami Marlins",
+                  "games": 161,
+                  "correct": 88,
+                  "accuracy": 0.5466,
+                  "smallSample": false
+                },
+                {
+                  "label": "Minnesota Twins",
+                  "games": 161,
+                  "correct": 88,
+                  "accuracy": 0.5466,
+                  "smallSample": false
+                },
+                {
+                  "label": "St. Louis Cardinals",
+                  "games": 161,
+                  "correct": 88,
+                  "accuracy": 0.5466,
+                  "smallSample": false
+                },
+                {
+                  "label": "Kansas City Royals",
+                  "games": 161,
+                  "correct": 90,
+                  "accuracy": 0.559,
+                  "smallSample": false
+                },
+                {
+                  "label": "San Francisco Giants",
+                  "games": 161,
+                  "correct": 90,
+                  "accuracy": 0.559,
+                  "smallSample": false
+                },
+                {
+                  "label": "Los Angeles Angels",
+                  "games": 161,
+                  "correct": 91,
+                  "accuracy": 0.5652,
+                  "smallSample": false
+                },
+                {
+                  "label": "Tampa Bay Rays",
+                  "games": 161,
+                  "correct": 93,
+                  "accuracy": 0.5776,
+                  "smallSample": false
+                },
+                {
+                  "label": "Milwaukee Brewers",
+                  "games": 161,
+                  "correct": 94,
+                  "accuracy": 0.5839,
+                  "smallSample": false
+                },
+                {
+                  "label": "Los Angeles Dodgers",
+                  "games": 161,
+                  "correct": 97,
+                  "accuracy": 0.6025,
+                  "smallSample": false
+                },
+                {
+                  "label": "San Diego Padres",
+                  "games": 161,
+                  "correct": 97,
+                  "accuracy": 0.6025,
+                  "smallSample": false
+                }
+              ],
+              "period": [
+                {
+                  "label": "Mar 2026",
+                  "games": 56,
+                  "correct": 30,
+                  "accuracy": 0.5357,
+                  "smallSample": false
+                },
+                {
+                  "label": "Apr 2026",
+                  "games": 397,
+                  "correct": 208,
+                  "accuracy": 0.5239,
+                  "smallSample": false
+                },
+                {
+                  "label": "May 2026",
+                  "games": 419,
+                  "correct": 217,
+                  "accuracy": 0.5179,
+                  "smallSample": false
+                },
+                {
+                  "label": "Jun 2026",
+                  "games": 388,
+                  "correct": 195,
+                  "accuracy": 0.5026,
+                  "smallSample": false
+                },
+                {
+                  "label": "Jul 2026",
+                  "games": 370,
+                  "correct": 200,
+                  "accuracy": 0.5405,
+                  "smallSample": false
+                },
+                {
+                  "label": "Aug 2026",
+                  "games": 419,
+                  "correct": 223,
+                  "accuracy": 0.5322,
+                  "smallSample": false
+                },
+                {
+                  "label": "Sep 2026",
+                  "games": 365,
+                  "correct": 203,
+                  "accuracy": 0.5562,
+                  "smallSample": false
+                }
+              ]
+            }
+          },
+          "accuracyInterval": {
+            "low": 0.5086,
+            "high": 0.5484
+          }
+        },
+        {
+          "id": "bayes_preseason_backtest",
+          "name": "Empirical Bayes player pooling, preseason",
+          "family": null,
+          "provenance": "research_backtest",
+          "classification": {
+            "games": 2414,
+            "excluded": 0,
+            "matrix": {
+              "tp": 1054,
+              "fp": 906,
+              "fn": 221,
+              "tn": 233
+            },
+            "metrics": {
+              "accuracy": 0.5331,
+              "precision": 0.5378,
+              "recall": 0.8267,
+              "specificity": 0.2046,
+              "f1": 0.6516,
+              "precisionAwayForecast": 0.5132
+            },
+            "breakdowns": {
+              "confidence": [
+                {
+                  "label": "50-60%",
+                  "games": 2318,
+                  "correct": 1237,
+                  "accuracy": 0.5336,
+                  "smallSample": false
+                },
+                {
+                  "label": "60-70%",
+                  "games": 75,
+                  "correct": 39,
+                  "accuracy": 0.52,
+                  "smallSample": false
+                },
+                {
+                  "label": "70-80%",
+                  "games": 14,
+                  "correct": 7,
+                  "accuracy": 0.5,
+                  "smallSample": true
+                },
+                {
+                  "label": "80%+",
+                  "games": 7,
+                  "correct": 4,
+                  "accuracy": 0.5714,
+                  "smallSample": true
+                }
+              ],
+              "side": [
+                {
+                  "label": "Home team forecast to win",
+                  "games": 1960,
+                  "correct": 1054,
+                  "accuracy": 0.5378,
+                  "smallSample": false
+                },
+                {
+                  "label": "Away team forecast to win",
+                  "games": 454,
+                  "correct": 233,
+                  "accuracy": 0.5132,
+                  "smallSample": false
+                }
+              ],
+              "team": [
+                {
+                  "label": "New York Mets",
+                  "games": 161,
+                  "correct": 77,
+                  "accuracy": 0.4783,
+                  "smallSample": false
+                },
+                {
+                  "label": "Arizona Diamondbacks",
+                  "games": 161,
+                  "correct": 78,
+                  "accuracy": 0.4845,
+                  "smallSample": false
+                },
+                {
+                  "label": "Miami Marlins",
+                  "games": 161,
+                  "correct": 80,
+                  "accuracy": 0.4969,
+                  "smallSample": false
+                },
+                {
+                  "label": "Philadelphia Phillies",
+                  "games": 161,
+                  "correct": 80,
+                  "accuracy": 0.4969,
+                  "smallSample": false
+                },
+                {
+                  "label": "Boston Red Sox",
+                  "games": 161,
+                  "correct": 81,
+                  "accuracy": 0.5031,
+                  "smallSample": false
+                },
+                {
+                  "label": "Chicago Cubs",
+                  "games": 161,
+                  "correct": 81,
+                  "accuracy": 0.5031,
+                  "smallSample": false
+                },
+                {
+                  "label": "Cincinnati Reds",
+                  "games": 161,
+                  "correct": 81,
+                  "accuracy": 0.5031,
+                  "smallSample": false
+                },
+                {
+                  "label": "Cleveland Guardians",
+                  "games": 161,
+                  "correct": 81,
+                  "accuracy": 0.5031,
+                  "smallSample": false
+                },
+                {
+                  "label": "Houston Astros",
+                  "games": 161,
+                  "correct": 82,
+                  "accuracy": 0.5093,
+                  "smallSample": false
+                },
+                {
+                  "label": "Toronto Blue Jays",
+                  "games": 161,
+                  "correct": 82,
+                  "accuracy": 0.5093,
+                  "smallSample": false
+                },
+                {
+                  "label": "Detroit Tigers",
+                  "games": 161,
+                  "correct": 83,
+                  "accuracy": 0.5155,
+                  "smallSample": false
+                },
+                {
+                  "label": "Washington Nationals",
+                  "games": 161,
+                  "correct": 83,
+                  "accuracy": 0.5155,
+                  "smallSample": false
+                },
+                {
+                  "label": "San Diego Padres",
+                  "games": 161,
+                  "correct": 84,
+                  "accuracy": 0.5217,
+                  "smallSample": false
+                },
+                {
+                  "label": "Seattle Mariners",
+                  "games": 161,
+                  "correct": 84,
+                  "accuracy": 0.5217,
+                  "smallSample": false
+                },
+                {
+                  "label": "St. Louis Cardinals",
+                  "games": 161,
+                  "correct": 84,
+                  "accuracy": 0.5217,
+                  "smallSample": false
+                },
+                {
+                  "label": "Baltimore Orioles",
+                  "games": 160,
+                  "correct": 84,
+                  "accuracy": 0.525,
+                  "smallSample": false
+                },
+                {
+                  "label": "Athletics",
+                  "games": 161,
+                  "correct": 86,
+                  "accuracy": 0.5342,
+                  "smallSample": false
+                },
+                {
+                  "label": "Milwaukee Brewers",
+                  "games": 161,
+                  "correct": 86,
+                  "accuracy": 0.5342,
+                  "smallSample": false
+                },
+                {
+                  "label": "Texas Rangers",
+                  "games": 161,
+                  "correct": 86,
+                  "accuracy": 0.5342,
+                  "smallSample": false
+                },
+                {
+                  "label": "Atlanta Braves",
+                  "games": 161,
+                  "correct": 87,
+                  "accuracy": 0.5404,
+                  "smallSample": false
+                },
+                {
+                  "label": "San Francisco Giants",
+                  "games": 161,
+                  "correct": 89,
+                  "accuracy": 0.5528,
+                  "smallSample": false
+                },
+                {
+                  "label": "New York Yankees",
+                  "games": 160,
+                  "correct": 89,
+                  "accuracy": 0.5562,
+                  "smallSample": false
+                },
+                {
+                  "label": "Chicago White Sox",
+                  "games": 161,
+                  "correct": 91,
+                  "accuracy": 0.5652,
+                  "smallSample": false
+                },
+                {
+                  "label": "Kansas City Royals",
+                  "games": 161,
+                  "correct": 91,
+                  "accuracy": 0.5652,
+                  "smallSample": false
+                },
+                {
+                  "label": "Los Angeles Dodgers",
+                  "games": 161,
+                  "correct": 91,
+                  "accuracy": 0.5652,
+                  "smallSample": false
+                },
+                {
+                  "label": "Pittsburgh Pirates",
+                  "games": 161,
+                  "correct": 91,
+                  "accuracy": 0.5652,
+                  "smallSample": false
+                },
+                {
+                  "label": "Minnesota Twins",
+                  "games": 161,
+                  "correct": 93,
+                  "accuracy": 0.5776,
+                  "smallSample": false
+                },
+                {
+                  "label": "Colorado Rockies",
+                  "games": 161,
+                  "correct": 96,
+                  "accuracy": 0.5963,
+                  "smallSample": false
+                },
+                {
+                  "label": "Los Angeles Angels",
+                  "games": 161,
+                  "correct": 96,
+                  "accuracy": 0.5963,
+                  "smallSample": false
+                },
+                {
+                  "label": "Tampa Bay Rays",
+                  "games": 161,
+                  "correct": 97,
+                  "accuracy": 0.6025,
+                  "smallSample": false
+                }
+              ],
+              "period": [
+                {
+                  "label": "Mar 2026",
+                  "games": 56,
+                  "correct": 30,
+                  "accuracy": 0.5357,
+                  "smallSample": false
+                },
+                {
+                  "label": "Apr 2026",
+                  "games": 397,
+                  "correct": 214,
+                  "accuracy": 0.539,
+                  "smallSample": false
+                },
+                {
+                  "label": "May 2026",
+                  "games": 419,
+                  "correct": 222,
+                  "accuracy": 0.5298,
+                  "smallSample": false
+                },
+                {
+                  "label": "Jun 2026",
+                  "games": 388,
+                  "correct": 187,
+                  "accuracy": 0.482,
+                  "smallSample": false
+                },
+                {
+                  "label": "Jul 2026",
+                  "games": 370,
+                  "correct": 201,
+                  "accuracy": 0.5432,
+                  "smallSample": false
+                },
+                {
+                  "label": "Aug 2026",
+                  "games": 419,
+                  "correct": 229,
+                  "accuracy": 0.5465,
+                  "smallSample": false
+                },
+                {
+                  "label": "Sep 2026",
+                  "games": 365,
+                  "correct": 204,
+                  "accuracy": 0.5589,
+                  "smallSample": false
+                }
+              ]
+            }
+          },
+          "accuracyInterval": {
+            "low": 0.5132,
+            "high": 0.553
           }
         }
       ]
     }
   ],
-  "generatedAt": "2026-12-04T13:08:57Z",
+  "generatedAt": "2026-12-04T21:20:22Z",
   "sources": [
     "cache/ratings/mlb_elo_history.rds",
     "mlb_elo_engine.R",
-    "variant_comparison.R"
+    "variant_comparison.R",
+    "mlb_pythag_baseline.R",
+    "mlb_preseason_backtest.R",
+    "mlb_marcel_baseline.R",
+    "mlb_bayes_pooling.R"
   ]
 }

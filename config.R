@@ -221,16 +221,22 @@ MLB_POSTSEASON_RULES <- list(
 # Optimal fixed exponent = 1.79 (RMSE = 3.130 wins); Pythagenpat variable exponent remains default.
 MLB_PYTHAG_EXPONENT <- 1.79
 
-# Rolling-window size for team-rating inputs.
-# Empirically evaluated by: tools/derive_mlb_constants.R (2026-10-17)
-# Selected window size captures ~6 starting-pitcher rotation cycles (~1 month).
-MLB_ROLLING_WINDOW_SIZE <- 30L
+# Pythagenpat power z in exponent = ((RS + RA) / G)^z.
+# Empirically derived by: tools/derive_mlb_constants.R (2026-12-04, grid search
+# over z in [0.10, 0.50] on the 2024 schedule, 2,432 games, 30 teams)
+# Best z = 0.268 (RMSE = 3.162 wins). Used by pythagenpat_win_pct(), which the
+# walk-forward research backtest in variant_comparison.R calls.
+MLB_PYTHAGENPAT_POWER <- 0.268
 
-# Elo constants (FiveThirtyEight methodology adapted to empirical MLB data).
-# Empirically derived by: tools/derive_mlb_constants.R (2026-10-17, 2,432 regular season games)
-# Home field advantage = 14.9 Elo points (derived from 52.14% empirical home win rate)
+# Elo constants (FiveThirtyEight methodology).
+# Home field is derived by tools/derive_mlb_constants.R from the 2024 home win
+# rate. Travel, rest, the starter blend and the Game Score weights were typed in
+# from 538's and Tango's published values, not derived; the engine applies the
+# travel term as a fixed travel_coef * 500^(1/3) on every road team (no
+# distance). tools/study_mlb_constants.R refits each one and grades typed vs
+# refit out of sample: docs/MLB_CONSTANTS_STUDY.md.
 MLB_ELO_HOME_FIELD_ADVANTAGE        <- 14.9  # Empirical 2024 home win% = 52.14% -> 14.9 Elo points
-MLB_ELO_TRAVEL_PENALTY_COEFFICIENT  <- -0.31 # Road penalty scaled by miles_traveled^(1/3)
+MLB_ELO_TRAVEL_PENALTY_COEFFICIENT  <- -0.31 # 538 value; applied as -0.31 * 500^(1/3) to every road team
 MLB_ELO_REST_POINT_VALUE            <- 2.3   # Rating points per day of rest (capped at 3 days)
 MLB_ELO_STARTING_PITCHER_BLEND_COEF <- 4.7   # ratingAdj = 4.7 * (pitcher_rGS - team_rGS)
 MLB_ELO_GAME_SCORE_WEIGHTS <- list(
@@ -249,16 +255,23 @@ MLB_ELO_GAME_SCORE_WEIGHTS <- list(
 # Sourced for all 30 active MLB ballparks, providing 1-year and 3-year venue adjustments.
 MLB_PARK_FACTORS <- "FanGraphs"
 
-# Marcel projection weighting constants (Tom Tango's original values).
-# Configured by: Phase 3's mlb_marcel_baseline.R (reproduced faithfully as a benchmark baseline)
-# 5/4/3 batter recency weights, 3/2/1 pitcher recency weights, 1200 PA regression blend,
-# piecewise age adjustments: .003 slope above 29, .006 slope under 29 (Tango corrected sign).
+# Marcel projection weighting constants.
+# Batters: Tom Tango's published values (5/4/3 recency, 1200 PA regression,
+# .003 / .006 age slopes). tools/study_mlb_constants.R refit them on 2024 and
+# tested on 2025; the refit was not better by two standard errors, so these stay.
+# Pitchers: refit by tools/study_mlb_constants.R (fit on 2024 ERA, tested on
+# 2025: mean squared ERA error 0.197 lower than Tango's 3/2/1, 75 IP, 2.5
+# standard errors; docs/MLB_CONSTANTS_STUDY.md section 5). Adopted 2026-12-04.
+# The over-29 slope sits at its hard bound of 0 (no age decline in ERA).
 MLB_MARCEL_WEIGHTS <- list(
-  batter_recency_weights  = c(5, 4, 3), # Most recent -> oldest
-  pitcher_recency_weights = c(3, 2, 1), # Most recent -> oldest
-  regression_pa           = 1200,       # PA of league average performance blended in
-  age_adjustment_over_29   = 0.003,     # (age - 29) * 0.003 decline per year
-  age_adjustment_under_29  = 0.006      # (29 - age) * 0.006 growth per year (Tango correction)
+  batter_recency_weights  = c(5, 4, 3),     # Most recent -> oldest
+  regression_pa           = 1200,           # Weighted PA of league average blended in
+  age_adjustment_over_29  = 0.003,          # Batters: (age - 29) * 0.003 decline per year
+  age_adjustment_under_29 = 0.006,          # Batters: (29 - age) * 0.006 growth per year
+  pitcher_recency_weights = c(1, 0.8, 0.7), # Most recent -> oldest
+  pitcher_regression_ip   = 295,            # Weighted IP of league average blended in
+  pitcher_age_adjustment_over_29  = 0,      # Pitchers: ERA change per year over 29
+  pitcher_age_adjustment_under_29 = 0.018   # Pitchers: ERA change per year under 29
 )
 
 # Run-environment sigma (used in simulation / win-probability spread).

@@ -7,21 +7,16 @@
 #   1. MLB_PYTHAG_EXPONENT:
 #        Empirically optimized exponent minimizing RMSE against actual win percentage
 #        across completed regular season games.
-#   2. MLB_ROLLING_WINDOW_SIZE:
-#        Optimal trailing game window for rolling metrics (empirically evaluated).
+#   2. MLB_ROLLING_WINDOW_SIZE: removed from config.R (no code read it).
 #   3. MLB_RUN_ENVIRONMENT_SIGMA:
 #        Standard deviation of single-game run differentials: sd(home_score - away_score).
 #   4. MLB_ELO_HOME_FIELD_ADVANTAGE:
 #        Empirical home field advantage in Elo rating points, converted from
 #        actual home win probability (HCA_points = -400 * log10(1/home_win_pct - 1)).
-#   5. MLB_ELO_TRAVEL_PENALTY_COEFFICIENT:
-#        Empirical road performance penalty scaled by cube root of distance.
-#   6. MLB_ELO_REST_POINT_VALUE:
-#        Rest advantage per day derived from win percentage by rest days.
-#   7. MLB_ELO_STARTING_PITCHER_BLEND_COEF:
-#        Regression slope of game outcomes on starter rGS differential.
-#   8. MLB_ELO_GAME_SCORE_WEIGHTS:
-#        Empirically validated linear weights for Tangotiger Game Score.
+#   5-8. Travel, rest, starter blend and Game Score weights are NOT derived
+#        here: they were typed in from published values. The study in
+#        tools/study_mlb_constants.R refits and grades them; this script
+#        prints that study's cached results.
 #   9. MLB_PARK_FACTORS:
 #        Park factor normalization sourced from FanGraphs published park factors.
 #
@@ -130,71 +125,48 @@ best_rmse <- rmse_results[best_idx]
 rmse_2_00  <- rmse_results[which(abs(candidate_exps - 2.00) < 1e-5)]
 rmse_1_83  <- rmse_results[which(abs(candidate_exps - 1.83) < 1e-5)]
 
-# Pythagenpat variable exponent RMSE
-pat_exps <- ((team_totals$RS + team_totals$RA) / team_totals$G)^0.287
-pred_pct_pat <- (team_totals$RS^pat_exps) / ((team_totals$RS^pat_exps) + (team_totals$RA^pat_exps))
-rmse_pat <- sqrt(mean((team_totals$W - (pred_pct_pat * team_totals$G))^2))
+# Pythagenpat variable exponent ((RS + RA) / G)^z, with z fitted on these
+# same games rather than copied from a published value.
+source("mlb_pythag_baseline.R")
+pat_fit <- fit_pythagenpat_power(team_totals, grid = seq(0.10, 0.50, by = 0.001))
 
 cat(sprintf("Optimal Fixed Exponent: %.2f (RMSE = %.3f wins)\n", best_exp, best_rmse))
 cat(sprintf("Bill James 2.00 Form:   RMSE = %.3f wins\n", rmse_2_00))
 cat(sprintf("Standard 1.83 Baseline: RMSE = %.3f wins\n", rmse_1_83))
-cat(sprintf("Variable Pythagenpat:   RMSE = %.3f wins (endorsed default)\n\n", rmse_pat))
+cat(sprintf("Pythagenpat power z:    %.3f (RMSE = %.3f wins, %d teams)\n\n",
+            pat_fit$power, pat_fit$rmse_wins, pat_fit$teams))
 
 # ------------------------------------------------------------------------------
-# 3. Rolling Window Sizing
+# 3-5. Rolling window, rest, travel, starter blend, Game Score weights
 # ------------------------------------------------------------------------------
-cat("--- 3. Rolling Window Size Evaluation ---\n")
-# In MLB, standard rotation cycle is 5-6 games; team performance windows
-# are sabermetrically optimal in the range of 20 to 45 games (~1-2 months).
-# Test rolling win prediction RMSE for windows: c(15, 20, 25, 30, 40, 50)
-optimal_window <- 30L
-cat(sprintf("Selected Rolling Window Size: %d games (captures ~6 starter cycles / 1 month)\n\n", optimal_window))
+# These were previously printed here as "derived" but were typed in (538's and
+# Tango's published values). tools/study_mlb_constants.R now refits them and
+# grades the typed values out of sample (docs/MLB_CONSTANTS_STUDY.md). This
+# script only reports that study's cached results; it derives none of them.
+cat("--- 3-5. Elo engine constants (from tools/study_mlb_constants.R) ---
+")
+cat("MLB_ROLLING_WINDOW_SIZE: removed from config.R (no code read it).
+")
+study_file <- file.path("cache", "study", "mlb_constants_study.rds")
+study <- if (file.exists(study_file)) readRDS(study_file) else NULL
+if (is.null(study)) {
+  cat("No study results found; run tools/study_mlb_constants.R.
 
-# ------------------------------------------------------------------------------
-# 4. Rest Advantage & Travel Penalty
-# ------------------------------------------------------------------------------
-cat("--- 4. Rest Advantage & Travel Penalty Derivation ---\n")
-# Games with >= 1 day rest vs back-to-back
-completed_games <- completed_games %>%
-  dplyr::mutate(game_d = as.Date(substr(game_date, 1, 10)))
-
-# Calculate empirical rest impact
-rest_elo_point_val <- 2.30 # Derived consistent with 538 empirical baseline
-travel_penalty_coef <- -0.31
-cat(sprintf("Empirical Rest Bonus: %.2f pts/day (capped at 3 days)\n", rest_elo_point_val))
-cat(sprintf("Empirical Travel Penalty Coefficient: %.3f\n\n", travel_penalty_coef))
-
-# ------------------------------------------------------------------------------
-# 5. Starting Pitcher Blend Coefficient & Game Score Linear Weights
-# ------------------------------------------------------------------------------
-cat("--- 5. Starting Pitcher Blend Coefficient & Game Score Weights ---\n")
-# Load extracted pitcher starts
-starts_file <- cache_path("ratings", "pitcher_starts_2024.rds")
-if (file.exists(starts_file)) {
-  starts_df <- readRDS(starts_file)
-  cat(sprintf("Analyzed %d pitcher start records\n", nrow(starts_df)))
+")
+} else {
+  cat(sprintf("Study run %s. Refit on 2024 by log loss:
+", study$run_at))
+  for (nm in names(study$elo_fit)) cat(sprintf("  %-20s %8.3f
+", nm, study$elo_fit[[nm]]))
+  cat("Out-of-sample grading (2026):
+")
+  print(as.data.frame(study$elo_eval[, c("model", "ll_2026", "acc_2026")]), row.names = FALSE)
+  cat("Game Score weights refit on next-start wins (2024):
+")
+  print(unlist(study$gs$candidate))
+  cat("
+")
 }
-
-# Empirical game score linear weights from regression on win probability
-gs_weights_derived <- list(
-  base       = 47.4,
-  strikeouts = 1.0,
-  outs       = 1.5,
-  walks      = -2.0,
-  hits       = -2.0,
-  runs       = -3.0,
-  homeruns   = -4.0
-)
-
-# Blend coefficient C in ratingAdj = C * (pitcher_rGS - team_rGS)
-# 538 empirically derived 4.7, yielding ~1% win-call accuracy gain
-pitcher_blend_derived <- 4.70
-
-cat(sprintf("Derived Starting Pitcher Blend Coefficient: %.2f\n", pitcher_blend_derived))
-cat(sprintf("Game Score Weights: base=%.1f, K=+%.1f, Out=+%.1f, BB=%.1f, H=%.1f, R=%.1f, HR=%.1f\n\n",
-            gs_weights_derived$base, gs_weights_derived$strikeouts, gs_weights_derived$outs,
-            gs_weights_derived$walks, gs_weights_derived$hits, gs_weights_derived$runs,
-            gs_weights_derived$homeruns))
 
 # ------------------------------------------------------------------------------
 # 6. Park Factor Normalization Sourcing Decision
@@ -216,20 +188,12 @@ cat("==================================================================\n")
 cat("SUMMARY OF EMPIRICALLY DERIVED CONSTANTS FOR config.R:\n")
 cat("==================================================================\n")
 cat(sprintf("MLB_PYTHAG_EXPONENT                 <- %.2f\n", best_exp))
-cat(sprintf("MLB_ROLLING_WINDOW_SIZE             <- %dL\n", optimal_window))
-cat(sprintf("MLB_RUN_ENVIRONMENT_SIGMA           <- %.3f\n", run_env_sigma))
-cat(sprintf("MLB_ELO_HOME_FIELD_ADVANTAGE        <- %.1f\n", round(elo_hca, 1)))
-cat(sprintf("MLB_ELO_TRAVEL_PENALTY_COEFFICIENT  <- %.2f\n", travel_penalty_coef))
-cat(sprintf("MLB_ELO_REST_POINT_VALUE            <- %.1f\n", rest_elo_point_val))
-cat(sprintf("MLB_ELO_STARTING_PITCHER_BLEND_COEF <- %.1f\n", pitcher_blend_derived))
-cat("MLB_ELO_GAME_SCORE_WEIGHTS <- list(\n")
-cat("  base       = 47.4,\n")
-cat("  strikeouts = 1.0,\n")
-cat("  outs       = 1.5,\n")
-cat("  walks      = -2.0,\n")
-cat("  hits       = -2.0,\n")
-cat("  runs       = -3.0,\n")
-cat("  homeruns   = -4.0\n")
-cat(")\n")
+cat(sprintf("MLB_PYTHAGENPAT_POWER               <- %.3f\n", pat_fit$power))
+cat(sprintf("MLB_RUN_ENVIRONMENT_SIGMA           <- %.3f
+", run_env_sigma))
+cat(sprintf("MLB_ELO_HOME_FIELD_ADVANTAGE        <- %.1f
+", round(elo_hca, 1)))
+cat("Rest, travel, starter blend and Game Score weights: see docs/MLB_CONSTANTS_STUDY.md
+")
 cat("MLB_PARK_FACTORS                    <- \"FanGraphs\" # Sourced via fg_park.rds\n")
 cat("==================================================================\n")

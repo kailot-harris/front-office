@@ -101,6 +101,10 @@ get_elo_params <- function() {
   k_factor <- 4.0        # 538 MLB Elo standard K-factor
   initial_elo <- 1500.0  # League average Elo
   initial_rgs <- 50.0    # League average game score benchmark
+  # Exponential smoothing weight of each new start on a pitcher's and on a
+  # team's rolling game score (tools/study_mlb_constants.R checks both).
+  pitcher_rgs_weight <- 0.10
+  team_rgs_weight    <- 0.05
 
   list(
     hfa                = hfa,
@@ -110,7 +114,9 @@ get_elo_params <- function() {
     gs_weights         = gs_weights,
     k_factor           = k_factor,
     initial_elo        = initial_elo,
-    initial_rgs        = initial_rgs
+    initial_rgs        = initial_rgs,
+    pitcher_rgs_weight = pitcher_rgs_weight,
+    team_rgs_weight    = team_rgs_weight
   )
 }
 
@@ -264,21 +270,43 @@ extract_game_starters <- function(sched, season = 2024, batch_size = 80) {
 # ------------------------------------------------------------------------------
 # 4. Preseason Pitcher rGS Seeding from FanGraphs Depth Charts / Stats
 # ------------------------------------------------------------------------------
-#' Seed Initial Pitcher rGS from FanGraphs Projections and Prior Stats
+#' FanGraphs pitcher lines for the season before `season`, or NULL.
 #'
-#' @param season Season year
+#' A pitcher's starting rating must use only what was known before Opening
+#' Day. fg_pitchers.rds holds the latest season synced, which during a season
+#' is that season itself, so it is used only when it holds season - 1.
+#' Otherwise the prior-season lines from tools/fetch_backtest_inputs.R are
+#' used (fg_pitchers_prior_<season>.rds).
+prior_season_pitcher_lines <- function(season) {
+  season <- as.integer(season)
+  of_prior <- function(df) {
+    if (is.null(df) || nrow(df) == 0) return(NULL)
+    yr <- as.integer(if ("season" %in% names(df)) df$season else df$Season)
+    df <- df[!is.na(yr) & yr == season - 1L, , drop = FALSE]
+    if (nrow(df) == 0) NULL else df
+  }
+  read_or_null <- function(f) if (file.exists(f)) tryCatch(readRDS(f), error = function(e) NULL) else NULL
+  out <- of_prior(read_or_null(cache_path("stats_sync", "fg_pitchers.rds", create = FALSE)))
+  if (is.null(out)) {
+    out <- of_prior(read_or_null(cache_path("stats_sync", sprintf("fg_pitchers_prior_%d.rds", season), create = FALSE)))
+  }
+  out
+}
+
+#' Seed initial pitcher rGS from the previous season's FanGraphs WAR
+#'
+#' @param season Season being simulated; lines from season - 1 are used.
 #' @param default_rgs Default baseline rGS (50.0)
-#' @return Named numeric vector of pitcher rGS keyed by MLBAM ID
+#' @return Named numeric vector of pitcher rGS keyed by MLBAM ID; empty (every
+#'   pitcher starts at default_rgs) when no prior-season lines are cached.
 seed_pitcher_rgs <- function(season = 2024, default_rgs = 50.0) {
-  fg_pitchers_file <- cache_path("stats_sync", "fg_pitchers.rds")
-  if (!file.exists(fg_pitchers_file)) {
-    log_info("FanGraphs pitcher cache not found for seeding; using default 50.0",
+  fg_pit <- prior_season_pitcher_lines(season)
+  if (is.null(fg_pit)) {
+    log_warn(sprintf("No FanGraphs pitcher lines for %d cached; every starter begins at %.1f. Run tools/fetch_backtest_inputs.R --season %d.",
+                     as.integer(season) - 1L, default_rgs, as.integer(season)),
              script = .LOG_SCRIPT)
     return(numeric())
   }
-
-  fg_pit <- tryCatch(readRDS(fg_pitchers_file), error = function(e) NULL)
-  if (is.null(fg_pit) || nrow(fg_pit) == 0) return(numeric())
 
   starters <- fg_pit %>%
     dplyr::filter(!is.na(xMLBAMID) & nzchar(as.character(xMLBAMID))) %>%
@@ -294,9 +322,32 @@ seed_pitcher_rgs <- function(season = 2024, default_rgs = 50.0) {
     starters$mlbam_id
   )
 
-  log_info(sprintf("Seeded %d pitcher rGS values from FanGraphs metrics", length(rgs_map)),
+  log_info(sprintf("Seeded %d pitcher rGS values from %d FanGraphs WAR", length(rgs_map), as.integer(season) - 1L),
            script = .LOG_SCRIPT)
   rgs_map
+}
+
+#' Completed regular-season games, one row per game, in date order.
+#'
+#' The schedule lists a suspended game once per date it was played on (e.g.
+#' game 824912: suspended 2026-06-16, finished 2026-06-17, both rows "Final"
+#' with the final score). Each game must update ratings and be graded once,
+#' so only the first row per game_pk is kept: the original start, which is
+#' when the pre-game forecast was made.
+#'
+#' @param sched Schedule tibble from cache/ingest/mlb_schedule_<season>.rds
+#' @return Filtered tibble sorted by game_date then game_pk
+completed_regular_season_games <- function(sched) {
+  sched %>%
+    dplyr::filter(
+      game_type == "R",
+      !is.na(away_score),
+      !is.na(home_score),
+      !is.na(away_team_id),
+      !is.na(home_team_id)
+    ) %>%
+    dplyr::arrange(game_date, game_pk) %>%
+    dplyr::distinct(game_pk, .keep_all = TRUE)
 }
 
 # ------------------------------------------------------------------------------
@@ -312,16 +363,7 @@ seed_pitcher_rgs <- function(season = 2024, default_rgs = 50.0) {
 simulate_elo_walkforward <- function(sched, starters_df, park_factors_df, params) {
   log_info("Simulating chronological Elo walk-forward updates", script = .LOG_SCRIPT)
 
-  # Filter to regular season completed games sorted by date
-  games <- sched %>%
-    dplyr::filter(
-      game_type == "R",
-      !is.na(away_score),
-      !is.na(home_score),
-      !is.na(away_team_id),
-      !is.na(home_team_id)
-    ) %>%
-    dplyr::arrange(game_date, game_pk)
+  games <- completed_regular_season_games(sched)
 
   unique_teams <- unique(c(games$away_team_id, games$home_team_id))
   team_elo <- setNames(rep(params$initial_elo, length(unique_teams)), as.character(unique_teams))
@@ -329,7 +371,7 @@ simulate_elo_walkforward <- function(sched, starters_df, park_factors_df, params
   team_rgs <- setNames(rep(params$initial_rgs, length(unique_teams)), as.character(unique_teams))
   team_starts_count <- setNames(rep(0L, length(unique_teams)), as.character(unique_teams))
 
-  pitcher_rgs <- seed_pitcher_rgs(season = games$season[1] %||% 2024, default_rgs = params$initial_rgs)
+  pitcher_rgs <- seed_pitcher_rgs(season = as.integer(games$season[1] %||% 2024), default_rgs = params$initial_rgs)
   pitcher_starts_count <- setNames(rep(0L, length(pitcher_rgs)), names(pitcher_rgs))
   pitcher_history <- list()
 
@@ -444,7 +486,7 @@ simulate_elo_walkforward <- function(sched, starters_df, park_factors_df, params
       if (is.na(pid) || !nzchar(pid)) return(gs)
 
       curr_rgs <- if (pid %in% names(pitcher_rgs)) pitcher_rgs[[pid]] else params$initial_rgs
-      new_rgs  <- (curr_rgs * 0.90) + (gs * 0.10)
+      new_rgs  <- (curr_rgs * (1 - params$pitcher_rgs_weight)) + (gs * params$pitcher_rgs_weight)
       pitcher_rgs[[pid]] <<- new_rgs
 
       curr_starts <- if (pid %in% names(pitcher_starts_count)) pitcher_starts_count[[pid]] else 0L
@@ -454,7 +496,7 @@ simulate_elo_walkforward <- function(sched, starters_df, park_factors_df, params
       pitcher_history[[pid]] <<- if (is.null(pitcher_history[[pid]])) new_hist else dplyr::bind_rows(pitcher_history[[pid]], new_hist)
 
       curr_team_rgs <- team_rgs[[t_id]] %||% params$initial_rgs
-      team_rgs[[t_id]] <<- (curr_team_rgs * 0.95) + (gs * 0.05)
+      team_rgs[[t_id]] <<- (curr_team_rgs * (1 - params$team_rgs_weight)) + (gs * params$team_rgs_weight)
       team_starts_count[[t_id]] <<- (team_starts_count[[t_id]] %||% 0L) + 1L
 
       gs

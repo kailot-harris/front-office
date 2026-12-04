@@ -5,8 +5,9 @@
 # Implements the foundational sabermetric win-expectation baselines
 # (docs/MLB_REPLICATION_PLAN.md §3):
 #
-# 1. Pythagenpat (David Smyth) — DEFAULT:
-#      exponent = ((RS + RA) / G)^0.287
+# 1. Pythagenpat (David Smyth):
+#      exponent = ((RS + RA) / G)^z, z = MLB_PYTHAGENPAT_POWER (config.R, fitted
+#      by tools/derive_mlb_constants.R; Smyth's published z is 0.287)
 #      Win% = RS^exponent / (RS^exponent + RA^exponent)
 #      Clay Davenport endorsed this as simpler, more elegant, and better across
 #      a wide range of run environments than fixed exponents.
@@ -16,13 +17,15 @@
 #      Win% = RS^exponent / (RS^exponent + RA^exponent)
 #
 # 3. Fixed Exponent 1.83 (Baseball-Reference standard modern constant)
+#    and "fixed_config" (DEFAULT for pythag_win_pct): the fitted fixed
+#    exponent MLB_PYTHAG_EXPONENT. Every run also stores all the other forms.
 #
 # 4. Bill James Original Exponent 2:
 #      Win% = RS^2 / (RS^2 + RA^2)
 #
 # Success criteria (Issue #16):
 #   - Exposes one callable top-level runner: run_pythag_baseline(...)
-#   - Variable-exponent Pythagenpat is default; comparison forms available.
+#   - Fitted fixed exponent is the default; comparison forms available.
 #   - Numeric constants sourced via config.R placeholders (e.g. MLB_PYTHAG_EXPONENT).
 #   - Outputs cached under cache_path("pythag", ...).
 # ==============================================================================
@@ -40,10 +43,14 @@ source("logging_utils.R")
 #' @param rs Runs scored
 #' @param ra Runs allowed
 #' @param games Total games played (required for Pythagenpat and Pythagenport)
-#' @param method One of "pythagenpat" (default), "pythagenport", "fixed_1.83", "fixed_2"
+#' @param method One of "fixed_config" (default; exponent MLB_PYTHAG_EXPONENT),
+#'   "pythagenpat" (power MLB_PYTHAGENPAT_POWER), "pythagenport", "fixed_1.83",
+#'   "fixed_2". Each method computes what its name says; no config value
+#'   overrides an explicit method. The default keeps the published standings on
+#'   the fitted fixed exponent, which is what they used before this split.
 #' @param custom_exponent Optional custom numeric exponent (overrides method)
 #' @return Numeric expected win percentage between 0 and 1
-calc_pythagorean_win_pct <- function(rs, ra, games = NULL, method = "pythagenpat", custom_exponent = NULL) {
+calc_pythagorean_win_pct <- function(rs, ra, games = NULL, method = "fixed_config", custom_exponent = NULL) {
   # Input sanitation
   rs <- pmax(as.numeric(rs), 0)
   ra <- pmax(as.numeric(ra), 0)
@@ -54,17 +61,17 @@ calc_pythagorean_win_pct <- function(rs, ra, games = NULL, method = "pythagenpat
   # Determine exponent
   exp_val <- if (!is.null(custom_exponent)) {
     custom_exponent
-  } else if (!is.null(MLB_PYTHAG_EXPONENT)) {
-    # If config.R has derived an empirical exponent, honor it
-    MLB_PYTHAG_EXPONENT
   } else {
     switch(
       method,
       "pythagenpat" = {
-        # Pythagenpat formula: ((RS + RA) / G)^0.287
+        # Pythagenpat formula: ((RS + RA) / G)^z with the fitted z
+        if (is.null(MLB_PYTHAGENPAT_POWER)) {
+          stop("Pythagenpat needs MLB_PYTHAGENPAT_POWER: run tools/derive_mlb_constants.R.", call. = FALSE)
+        }
         rpg <- (rs + ra) / games
         rpg <- pmax(rpg, 0.1) # prevent 0 or negative
-        rpg^0.287
+        rpg^MLB_PYTHAGENPAT_POWER
       },
       "pythagenport" = {
         # Pythagenport formula: 1.50 * log10((RS + RA) / G) + 0.45
@@ -80,12 +87,13 @@ calc_pythagorean_win_pct <- function(rs, ra, games = NULL, method = "pythagenpat
       },
       "fixed_1.83" = 1.83,
       "fixed_2"    = 2.00,
-      {
-        # Default fallback to Pythagenpat
-        rpg <- (rs + ra) / games
-        rpg <- pmax(rpg, 0.1)
-        rpg^0.287
-      }
+      "fixed_config" = {
+        if (is.null(MLB_PYTHAG_EXPONENT)) {
+          stop("fixed_config needs MLB_PYTHAG_EXPONENT: run tools/derive_mlb_constants.R.", call. = FALSE)
+        }
+        MLB_PYTHAG_EXPONENT
+      },
+      stop(sprintf("Unknown Pythagorean method '%s'.", method), call. = FALSE)
     )
   }
   
@@ -98,12 +106,52 @@ calc_pythagorean_win_pct <- function(rs, ra, games = NULL, method = "pythagenpat
   pmin(pmax(win_pct, 0.0), 1.0)
 }
 
+#' Pythagenpat win expectation with a fitted power
+#'
+#' The exponent varies with the run environment: ((RS + RA) / G)^z. The power
+#' z is not typed in; it comes from fit_pythagenpat_power() on earlier games
+#' and is recorded in config.R as MLB_PYTHAGENPAT_POWER. Same as
+#' calc_pythagorean_win_pct(method = "pythagenpat") but with z as an argument.
+#'
+#' @param z Power on runs per game; defaults to config's MLB_PYTHAGENPAT_POWER.
+pythagenpat_win_pct <- function(rs, ra, games, z = MLB_PYTHAGENPAT_POWER) {
+  if (is.null(z) || length(z) != 1L || !is.finite(z)) {
+    stop("pythagenpat_win_pct needs a fitted power: run tools/derive_mlb_constants.R.", call. = FALSE)
+  }
+  rs <- pmax(as.numeric(rs), 0)
+  ra <- pmax(as.numeric(ra), 0)
+  rpg <- pmax((rs + ra) / pmax(as.numeric(games), 1), 0.1)
+  calc_pythagorean_win_pct(rs, ra, games, custom_exponent = rpg^z)
+}
+
+#' Fit the Pythagenpat power z by grid search
+#'
+#' Picks the z in `grid` that minimises the RMSE between actual wins and
+#' Pythagenpat expected wins across the given team-season totals.
+#'
+#' @param team_totals Data frame with RS, RA, G and W per team.
+#' @param grid Candidate powers to search.
+#' @return list(power, rmse_wins, teams)
+fit_pythagenpat_power <- function(team_totals, grid) {
+  needed <- c("RS", "RA", "G", "W")
+  if (!all(needed %in% names(team_totals)) || nrow(team_totals) == 0L) {
+    stop("fit_pythagenpat_power needs RS, RA, G and W per team.", call. = FALSE)
+  }
+  rmse <- vapply(grid, function(z) {
+    p <- pythagenpat_win_pct(team_totals$RS, team_totals$RA, team_totals$G, z = z)
+    sqrt(mean((team_totals$W - p * team_totals$G)^2))
+  }, numeric(1))
+  best <- which.min(rmse)
+  list(power = grid[best], rmse_wins = rmse[best], teams = nrow(team_totals))
+}
+
 #' Build Team-Level Pythagorean Standings and Residuals from Schedule & Boxscore Cache
 #'
 #' @param season Year of the season (e.g. 2024)
-#' @param method Formulation to use: "pythagenpat" (default), "pythagenport", "fixed_1.83", "fixed_2"
+#' @param method Formulation for pythag_win_pct: "fixed_config" (default),
+#'   "pythagenpat", "pythagenport", "fixed_1.83", "fixed_2"
 #' @return A tibble with team records, runs scored/allowed, Pythagorean expectation, and luck residual
-compute_team_pythagorean_standings <- function(season = 2024, method = "pythagenpat") {
+compute_team_pythagorean_standings <- function(season = 2024, method = "fixed_config") {
   sched_file <- cache_path("ingest", sprintf("mlb_schedule_%d.rds", season), create = FALSE)
   
   if (!file.exists(sched_file)) {
@@ -193,10 +241,11 @@ compute_team_pythagorean_standings <- function(season = 2024, method = "pythagen
 #' Master Stage Runner for Pythagorean Baseline (Issue #16)
 #'
 #' @param season Year of the season (default 2024)
-#' @param method Formulation: "pythagenpat" (default), "pythagenport", "fixed_1.83", "fixed_2"
+#' @param method Formulation for pythag_win_pct: "fixed_config" (default),
+#'   "pythagenpat", "pythagenport", "fixed_1.83", "fixed_2"
 #' @param force_refresh If TRUE, re-computes baseline even if cached
 #' @return A tibble of Pythagorean team standings and residuals
-run_pythag_baseline <- function(season = 2024, method = "pythagenpat", force_refresh = FALSE) {
+run_pythag_baseline <- function(season = 2024, method = "fixed_config", force_refresh = FALSE) {
   cache_file <- cache_path("pythag", sprintf("pythag_baseline_%d.rds", season))
   
   if (!force_refresh && file.exists(cache_file)) {

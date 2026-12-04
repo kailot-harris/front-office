@@ -61,3 +61,38 @@ test_that("Elo win probability formula behaves symmetrically and monotonically",
   expect_equal(prob_fav + prob_dog, 1.0, tolerance = 1e-4)
   expect_true(prob_fav > 0.60 && prob_fav < 0.70)
 })
+
+test_that("a suspended game listed on two dates is counted once, at its original start", {
+  # Game 2 is suspended on 06-16 and finished on 06-17 (two "Final" rows);
+  # game 3 is unplayed and game 4 is spring training.
+  sched <- tibble::tribble(
+    ~game_pk, ~game_date,   ~game_type, ~away_team_id, ~home_team_id, ~away_score, ~home_score,
+    1L,       "2026-06-16", "R",        10L,           20L,           3L,          2L,
+    2L,       "2026-06-16", "R",        11L,           21L,           7L,          2L,
+    2L,       "2026-06-17", "R",        11L,           21L,           7L,          2L,
+    3L,       "2026-06-17", "R",        12L,           22L,           NA,          NA,
+    4L,       "2026-06-17", "S",        13L,           23L,           1L,          0L
+  )
+  sched$game_date <- as.Date(sched$game_date)
+  games <- completed_regular_season_games(sched)
+  expect_equal(games$game_pk, 1:2)
+  expect_true(all(games$game_date == as.Date("2026-06-16")))
+})
+
+test_that("pitcher seeds come only from the season before the one simulated", {
+  old_root <- MLB_CACHE_ROOT
+  MLB_CACHE_ROOT <<- file.path(tempfile("elo_seed_"), "cache")
+  on.exit(MLB_CACHE_ROOT <<- old_root, add = TRUE)
+  lines <- function(yr, ids, war) data.frame(Season = yr, season = yr, xMLBAMID = ids,
+                                             WAR = war, IP = 100, GS = 20)
+  # The current-season file holds the target season only: it must be skipped.
+  saveRDS(lines(2026L, c("1", "2"), c(9, 9)), cache_path("stats_sync", "fg_pitchers.rds"))
+  saveRDS(rbind(lines(2024L, "1", 1), lines(2025L, c("1", "3"), c(2, 4))),
+          cache_path("stats_sync", "fg_pitchers_prior_2026.rds"))
+  seeds <- seed_pitcher_rgs(season = 2026L, default_rgs = 50)
+  expect_equal(seeds, c(`1` = 53, `3` = 56))
+  # The current-season file is used when it holds the season before.
+  expect_equal(seed_pitcher_rgs(season = 2027L, default_rgs = 50), c(`1` = 63.5, `2` = 63.5))
+  # Nothing cached for the season before: every starter begins at the default.
+  expect_length(seed_pitcher_rgs(season = 2030L, default_rgs = 50), 0)
+})

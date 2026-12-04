@@ -9,24 +9,26 @@
 # competence expected from any forecaster (docs/MLB_REPLICATION_PLAN.md §5).
 #
 # Methodology & Formulas:
-#   1. 3-Year Recency Weighting:
-#        Batters : 5 (t-1) / 4 (t-2) / 3 (t-3)
-#        Pitchers: 3 (t-1) / 2 (t-2) / 1 (t-3)
+#   All constants are in config.R (MLB_MARCEL_WEIGHTS). Batters use Tango's
+#   published values; pitchers use values refit by tools/study_mlb_constants.R
+#   (docs/MLB_CONSTANTS_STUDY.md section 5).
+#   1. 3-Year Recency Weighting (t-1 / t-2 / t-3):
+#        Batters : 5 / 4 / 3          Pitchers: 1 / 0.8 / 0.7
 #   2. Regression to League Mean:
-#        Blends weighted player performance with 1,200 PA (batters) or
-#        450 BF / 100 IP (pitchers) of league-average performance:
+#        Blends weighted player performance with weighted league-average
+#        playing time (1,200 PA for batters, 295 IP for pitchers):
 #        Rate_proj = (W_player * Rate_player + W_reg * Rate_lg) / (W_player + W_reg)
-#   3. Age Adjustment:
-#        Piecewise formula:
-#        - Over 29 : AgeAdj = (age - 29) * 0.003  (decline)
-#        - Under 29: AgeAdj = (29 - age) * 0.006  (growth, Tango corrected sign)
+#        FanGraphs innings (6.2 = 6 2/3) are converted to true thirds first.
+#   3. Age Adjustment, piecewise around age 29:
+#        Batters : -0.003 / yr over 29, +0.006 / yr under 29
+#        Pitchers: ERA +0 / yr over 29, -0.018 / yr under 29
 #        Metric_proj = Metric_regressed * (1 - AgeAdj) or (1 + AgeAdj)
 #   4. Playing Time Projection:
 #        PA_proj = 0.5 * PA_(t-1) + 0.1 * PA_(t-2) + 200
 #
 # Role in Architecture:
 #   Maintained as a benchmark baseline to compare other projection and
-#   valuation models against, exactly per Tom Tango's original design intent.
+#   valuation models against, following Tango's design.
 #
 # Interface Contract:
 #   - Exposes top-level callable: run_marcel_baseline(target_season = 2025, force_refresh = FALSE)
@@ -72,35 +74,32 @@ calc_marcel_age_factor <- function(age, weights = MLB_MARCEL_WEIGHTS, higher_is_
   1.0 + pct_change
 }
 
-#' Generate Marcel Batter Projections for a Target Season
+#' Innings in true thirds from FanGraphs' baseball notation.
 #'
-#' @param target_season Integer target projection season (e.g. 2025)
-#' @param force_refresh If TRUE, forces recalculation
-#' @return Tibble of projected batter stats
-project_marcel_batters <- function(target_season = 2025, force_refresh = FALSE) {
-  cache_file <- cache_path("specialty", sprintf("marcel_batters_%d.rds", target_season))
-  if (!force_refresh && file.exists(cache_file)) {
-    log_info(sprintf("Loading cached Marcel batter projections for %d", target_season),
-             script = .LOG_SCRIPT, cache_file = cache_file)
-    return(readRDS(cache_file))
-  }
+#' FanGraphs writes 6 2/3 innings as 6.2, so 6.2 must be read as 6.667, not
+#' 6.2. Applied before innings are summed or used as a rate denominator.
+#'
+#' @param ip Numeric innings as FanGraphs reports them.
+#' @return Numeric innings.
+fg_true_innings <- function(ip) {
+  ip <- as.numeric(ip)
+  whole <- floor(ip + 1e-9)
+  whole + round((ip - whole) * 10) / 3
+}
 
-  log_info(sprintf("Generating Marcel batter projections for season %d", target_season),
-           script = .LOG_SCRIPT)
-
-  fg_bat_file <- cache_path("stats_sync", "fg_batters.rds")
-  if (!file.exists(fg_bat_file)) {
-    log_warn("FanGraphs batter cache not found; running stats_sync first", script = .LOG_SCRIPT)
-    source("mlb_stats_sync.R")
-    sync_fg_batters()
-  }
-
-  if (!file.exists(fg_bat_file)) {
-    log_error("Cannot build Marcel projections: fg_batters.rds unavailable", script = .LOG_SCRIPT)
-    return(tibble::tibble())
-  }
-
-  bat_df <- readRDS(fg_bat_file)
+#' Marcel batter projections from a given set of FanGraphs batter lines
+#'
+#' Pure function: reads nothing and writes nothing. Uses only rows from the
+#' three seasons before target_season.
+#'
+#' @param bat_df FanGraphs batter leaders with a season (or Season) column.
+#' @param target_season Integer season being projected.
+#' @param allow_unpartitioned If TRUE and no prior-season rows exist, all rows
+#'   are used as one season (the cached engine's long-standing fallback).
+#'   FALSE stops instead, which a backtest needs so that no target-season
+#'   line can leak in.
+#' @return Tibble of projected batter stats.
+marcel_batters_from <- function(bat_df, target_season, allow_unpartitioned = FALSE) {
   recency_w <- MLB_MARCEL_WEIGHTS$batter_recency_weights %||% c(5, 4, 3)
   reg_pa    <- MLB_MARCEL_WEIGHTS$regression_pa %||% 1200
 
@@ -116,6 +115,9 @@ project_marcel_batters <- function(target_season = 2025, force_refresh = FALSE) 
 
   history_df <- dplyr::bind_rows(df_s1, df_s2, df_s3)
   if (nrow(history_df) == 0) {
+    if (!allow_unpartitioned) {
+      stop(sprintf("No batter rows for %d-%d; Marcel needs the three prior seasons.", s3, s1), call. = FALSE)
+    }
     # If prior multi-year data isn't partitioned, use available rows
     history_df <- bat_df %>% dplyr::mutate(weight = recency_w[1])
   }
@@ -173,9 +175,119 @@ project_marcel_batters <- function(target_season = 2025, force_refresh = FALSE) 
     dplyr::ungroup() %>%
     dplyr::arrange(desc(proj_hr), desc(proj_obp))
 
+  projections
+}
+
+#' Generate Marcel Batter Projections for a Target Season
+#'
+#' @param target_season Integer target projection season (e.g. 2025)
+#' @param force_refresh If TRUE, forces recalculation
+#' @return Tibble of projected batter stats
+project_marcel_batters <- function(target_season = 2025, force_refresh = FALSE) {
+  cache_file <- cache_path("specialty", sprintf("marcel_batters_%d.rds", target_season))
+  if (!force_refresh && file.exists(cache_file)) {
+    log_info(sprintf("Loading cached Marcel batter projections for %d", target_season),
+             script = .LOG_SCRIPT, cache_file = cache_file)
+    return(readRDS(cache_file))
+  }
+
+  log_info(sprintf("Generating Marcel batter projections for season %d", target_season),
+           script = .LOG_SCRIPT)
+
+  fg_bat_file <- cache_path("stats_sync", "fg_batters.rds")
+  if (!file.exists(fg_bat_file)) {
+    log_warn("FanGraphs batter cache not found; running stats_sync first", script = .LOG_SCRIPT)
+    source("mlb_stats_sync.R")
+    sync_fg_batters()
+  }
+
+  if (!file.exists(fg_bat_file)) {
+    log_error("Cannot build Marcel projections: fg_batters.rds unavailable", script = .LOG_SCRIPT)
+    return(tibble::tibble())
+  }
+
+  bat_df <- readRDS(fg_bat_file)
+  projections <- marcel_batters_from(bat_df, target_season, allow_unpartitioned = TRUE)
+
   saveRDS(projections, cache_file)
   log_info(sprintf("Saved Marcel projections for %d batters to %s", nrow(projections), cache_file),
            script = .LOG_SCRIPT)
+
+  projections
+}
+
+#' Marcel pitcher projections from a given set of FanGraphs pitcher lines
+#'
+#' Pure function counterpart of project_marcel_pitchers(); see
+#' marcel_batters_from() for the arguments.
+marcel_pitchers_from <- function(pit_df, target_season, allow_unpartitioned = FALSE) {
+  recency_w <- MLB_MARCEL_WEIGHTS$pitcher_recency_weights
+  reg_ip    <- MLB_MARCEL_WEIGHTS$pitcher_regression_ip
+  if (is.null(recency_w) || is.null(reg_ip)) {
+    stop("MLB_MARCEL_WEIGHTS needs pitcher_recency_weights and pitcher_regression_ip.", call. = FALSE)
+  }
+  pit_age_w <- list(age_adjustment_over_29  = MLB_MARCEL_WEIGHTS$pitcher_age_adjustment_over_29,
+                    age_adjustment_under_29 = MLB_MARCEL_WEIGHTS$pitcher_age_adjustment_under_29)
+  pit_df <- as.data.frame(pit_df)
+  pit_df$IP <- fg_true_innings(pit_df$IP)
+
+  s1 <- target_season - 1
+  s2 <- target_season - 2
+  s3 <- target_season - 3
+
+  df_s1 <- pit_df %>% dplyr::filter(season == s1 | Season == s1) %>% dplyr::mutate(weight = recency_w[1])
+  df_s2 <- pit_df %>% dplyr::filter(season == s2 | Season == s2) %>% dplyr::mutate(weight = recency_w[2])
+  df_s3 <- pit_df %>% dplyr::filter(season == s3 | Season == s3) %>% dplyr::mutate(weight = recency_w[3])
+
+  history_df <- dplyr::bind_rows(df_s1, df_s2, df_s3)
+  if (nrow(history_df) == 0) {
+    if (!allow_unpartitioned) {
+      stop(sprintf("No pitcher rows for %d-%d; Marcel needs the three prior seasons.", s3, s1), call. = FALSE)
+    }
+    history_df <- pit_df %>% dplyr::mutate(weight = recency_w[1])
+  }
+
+  lg_ip  <- sum(history_df$IP, na.rm = TRUE)
+  lg_era <- sum(history_df$ER %||% (history_df$R * 0.92), na.rm = TRUE) * 9 / max(1, lg_ip)
+  lg_k9  <- sum(history_df$SO, na.rm = TRUE) * 9 / max(1, lg_ip)
+  lg_bb9 <- sum(history_df$BB, na.rm = TRUE) * 9 / max(1, lg_ip)
+  lg_hr9 <- sum(history_df$HR, na.rm = TRUE) * 9 / max(1, lg_ip)
+
+  projections <- history_df %>%
+    dplyr::group_by(playerid, PlayerName) %>%
+    dplyr::summarise(
+      xMLBAMID   = dplyr::first(xMLBAMID %||% NA_character_),
+      team_name  = dplyr::last(team_name %||% ""),
+      last_age   = dplyr::last(Age %||% 27),
+      total_ip   = sum(IP, na.rm = TRUE),
+      is_starter = dplyr::last(GS %||% 0) >= 5,
+      w_ip       = sum(IP * weight, na.rm = TRUE),
+      w_er       = sum((ER %||% (R * 0.92)) * weight, na.rm = TRUE),
+      w_k        = sum(SO * weight, na.rm = TRUE),
+      w_bb       = sum(BB * weight, na.rm = TRUE),
+      w_hr       = sum(HR * weight, na.rm = TRUE),
+      .groups    = "drop"
+    ) %>%
+    dplyr::rowwise() %>%
+    dplyr::mutate(
+      target_age  = as.numeric(last_age) + (target_season - s1),
+      age_factor  = calc_marcel_age_factor(target_age, pit_age_w, higher_is_better = FALSE),
+
+      proj_ip     = round(if (is_starter) min(200, max(60, 0.5 * (w_ip / recency_w[1]) + 60)) else min(75, max(25, 0.5 * (w_ip / recency_w[1]) + 20))),
+
+      reg_denom   = w_ip + reg_ip,
+      raw_era     = ((w_er + (reg_ip * (lg_era / 9))) * 9) / reg_denom,
+      raw_k9      = ((w_k  + (reg_ip * (lg_k9 / 9))) * 9)  / reg_denom,
+      raw_bb9     = ((w_bb + (reg_ip * (lg_bb9 / 9))) * 9) / reg_denom,
+      raw_hr9     = ((w_hr + (reg_ip * (lg_hr9 / 9))) * 9) / reg_denom,
+
+      proj_era    = round(pmax(1.80, pmin(7.50, raw_era * age_factor)), 2),
+      proj_k9     = round(pmax(3.5,  raw_k9 / age_factor), 2),
+      proj_bb9    = round(pmax(1.5,  raw_bb9 * age_factor), 2),
+      proj_hr9    = round(pmax(0.4,  raw_hr9 * age_factor), 2)
+    ) %>%
+    dplyr::ungroup() %>%
+    dplyr::arrange(desc(proj_ip), proj_era)
 
   projections
 }
@@ -208,63 +320,7 @@ project_marcel_pitchers <- function(target_season = 2025, force_refresh = FALSE)
   }
 
   pit_df <- readRDS(fg_pit_file)
-  recency_w <- MLB_MARCEL_WEIGHTS$pitcher_recency_weights %||% c(3, 2, 1)
-  reg_ip    <- 75.0 # League regression blend innings (~300 BF)
-
-  s1 <- target_season - 1
-  s2 <- target_season - 2
-  s3 <- target_season - 3
-
-  df_s1 <- pit_df %>% dplyr::filter(season == s1 | Season == s1) %>% dplyr::mutate(weight = recency_w[1])
-  df_s2 <- pit_df %>% dplyr::filter(season == s2 | Season == s2) %>% dplyr::mutate(weight = recency_w[2])
-  df_s3 <- pit_df %>% dplyr::filter(season == s3 | Season == s3) %>% dplyr::mutate(weight = recency_w[3])
-
-  history_df <- dplyr::bind_rows(df_s1, df_s2, df_s3)
-  if (nrow(history_df) == 0) {
-    history_df <- pit_df %>% dplyr::mutate(weight = recency_w[1])
-  }
-
-  lg_ip  <- sum(history_df$IP, na.rm = TRUE)
-  lg_era <- sum(history_df$ER %||% (history_df$R * 0.92), na.rm = TRUE) * 9 / max(1, lg_ip)
-  lg_k9  <- sum(history_df$SO, na.rm = TRUE) * 9 / max(1, lg_ip)
-  lg_bb9 <- sum(history_df$BB, na.rm = TRUE) * 9 / max(1, lg_ip)
-  lg_hr9 <- sum(history_df$HR, na.rm = TRUE) * 9 / max(1, lg_ip)
-
-  projections <- history_df %>%
-    dplyr::group_by(playerid, PlayerName) %>%
-    dplyr::summarise(
-      xMLBAMID   = dplyr::first(xMLBAMID %||% NA_character_),
-      team_name  = dplyr::last(team_name %||% ""),
-      last_age   = dplyr::last(Age %||% 27),
-      total_ip   = sum(IP, na.rm = TRUE),
-      is_starter = dplyr::last(GS %||% 0) >= 5,
-      w_ip       = sum(IP * weight, na.rm = TRUE),
-      w_er       = sum((ER %||% (R * 0.92)) * weight, na.rm = TRUE),
-      w_k        = sum(SO * weight, na.rm = TRUE),
-      w_bb       = sum(BB * weight, na.rm = TRUE),
-      w_hr       = sum(HR * weight, na.rm = TRUE),
-      .groups    = "drop"
-    ) %>%
-    dplyr::rowwise() %>%
-    dplyr::mutate(
-      target_age  = as.numeric(last_age) + (target_season - s1),
-      age_factor  = calc_marcel_age_factor(target_age, MLB_MARCEL_WEIGHTS, higher_is_better = FALSE),
-
-      proj_ip     = round(if (is_starter) min(200, max(60, 0.5 * (w_ip / recency_w[1]) + 60)) else min(75, max(25, 0.5 * (w_ip / recency_w[1]) + 20))),
-
-      reg_denom   = w_ip + reg_ip,
-      raw_era     = ((w_er + (reg_ip * (lg_era / 9))) * 9) / reg_denom,
-      raw_k9      = ((w_k  + (reg_ip * (lg_k9 / 9))) * 9)  / reg_denom,
-      raw_bb9     = ((w_bb + (reg_ip * (lg_bb9 / 9))) * 9) / reg_denom,
-      raw_hr9     = ((w_hr + (reg_ip * (lg_hr9 / 9))) * 9) / reg_denom,
-
-      proj_era    = round(pmax(1.80, pmin(7.50, raw_era * age_factor)), 2),
-      proj_k9     = round(pmax(3.5,  raw_k9 / age_factor), 2),
-      proj_bb9    = round(pmax(1.5,  raw_bb9 * age_factor), 2),
-      proj_hr9    = round(pmax(0.4,  raw_hr9 * age_factor), 2)
-    ) %>%
-    dplyr::ungroup() %>%
-    dplyr::arrange(desc(proj_ip), proj_era)
+  projections <- marcel_pitchers_from(pit_df, target_season, allow_unpartitioned = TRUE)
 
   saveRDS(projections, cache_file)
   log_info(sprintf("Saved Marcel projections for %d pitchers to %s", nrow(projections), cache_file),
