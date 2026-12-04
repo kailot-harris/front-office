@@ -19,6 +19,7 @@ if (dir.exists(PROJECT_DIR)) setwd(PROJECT_DIR)
 
 source("logging_utils.R")
 source("config.R")
+source("classification_metrics.R")
 source("diagnostics_builder.R")
 
 #' Canonical 30-Team MLB Reference Table (AL/NL, Divisions, FanGraphs & Full Names)

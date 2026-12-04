@@ -6,6 +6,63 @@
 # are empty. Used by tools/export_web_data.R.
 # ==============================================================================
 
+if (!exists("compute_classification_report", mode = "function", inherits = TRUE)) {
+  .cls_path <- if (file.exists("classification_metrics.R")) {
+    "classification_metrics.R"
+  } else if (exists("MLB_ROOT_DIR", inherits = TRUE) &&
+             file.exists(file.path(MLB_ROOT_DIR, "classification_metrics.R"))) {
+    file.path(MLB_ROOT_DIR, "classification_metrics.R")
+  } else {
+    NULL
+  }
+  if (!is.null(.cls_path)) {
+    source(.cls_path, local = TRUE)
+  }
+}
+
+.build_mlb_classification <- function(h) {
+  n <- nrow(h)
+  if (n == 0L) {
+    return(compute_classification_report(
+      numeric(), integer(), character(), character(), character()
+    ))
+  }
+
+  date_col <- if ("game_date" %in% names(h)) {
+    h$game_date
+  } else if ("date" %in% names(h)) {
+    h$date
+  } else {
+    NULL
+  }
+
+  h_ord <- h
+  if (!is.null(date_col)) {
+    d <- suppressWarnings(as.Date(substr(as.character(date_col), 1, 10)))
+    if (any(!is.na(d))) {
+      ord <- order(d, na.last = TRUE)
+      h_ord <- h[ord, , drop = FALSE]
+      d_ord <- d[ord]
+      pd <- ifelse(is.na(d_ord), "All", format(d_ord, "%b %Y"))
+    } else {
+      pd <- rep("All", n)
+    }
+  } else {
+    pd <- rep("All", n)
+  }
+
+  ht <- if ("home_team_name" %in% names(h_ord)) as.character(h_ord$home_team_name) else rep("", n)
+  at <- if ("away_team_name" %in% names(h_ord)) as.character(h_ord$away_team_name) else rep("", n)
+
+  compute_classification_report(
+    p_home    = h_ord$home_win_prob,
+    home_won  = as.integer(h_ord$home_won),
+    home_team = ht,
+    away_team = at,
+    period    = pd
+  )
+}
+
 #' Build projections_diagnostics.json content (without generated_at)
 #'
 #' @param elo_hist Data frame with home_win_prob and home_won, in
@@ -30,7 +87,10 @@ build_mlb_diagnostics <- function(elo_hist) {
       weightedCalibError   = NA_real_,
       calibration          = list(),
       accuracyDrift        = list(),
-      residualDistribution = list()
+      residualDistribution = list(),
+      classification       = compute_classification_report(
+        numeric(), integer(), character(), character(), character()
+      )
     ))
   }
 
@@ -111,6 +171,7 @@ build_mlb_diagnostics <- function(elo_hist) {
     weightedCalibError   = round(calib_error, 4),
     calibration          = calib_list,
     accuracyDrift        = drift_list,
-    residualDistribution = resid_list
+    residualDistribution = resid_list,
+    classification       = .build_mlb_classification(h)
   )
 }
