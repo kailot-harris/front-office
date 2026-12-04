@@ -203,8 +203,10 @@ export interface CalibrationBin {
   bin: string;
   midpoint: number;
   count: number;
-  meanPredictedProb: number;
-  empiricalWinRate: number;
+  /** null when the bin has no games. */
+  meanPredictedProb: number | null;
+  /** null when the bin has no games. */
+  empiricalWinRate: number | null;
 }
 
 export interface AccuracyDrift {
@@ -233,7 +235,6 @@ export interface DiagnosticsBlock {
   logLoss: number;
   homeWinRate: number;
   weightedCalibError?: number;
-  calibrationStatus?: string;
   calibration: CalibrationBin[];
   accuracyDrift: AccuracyDrift[];
   residualDistribution: ResidualBucket[];
@@ -249,7 +250,6 @@ export interface ModelDiagnostics {
   generated_at?: string;
   brierSkillScore?: number;
   weightedCalibError?: number;
-  calibrationStatus?: string;
   // NOTE: these flat fields reflect GENUINE pre-game forecasts only
   // (log_source == "LOGGED_PREGAME" in prediction_accuracy_logger.R), not
   // every RESOLVED row in the log. See accuracy_governance.R - before this

@@ -205,6 +205,12 @@ const parityCases: ParityCase[] = [
   { file: 'leader_methodology.json', tsFile: 'lib/leaderMethodologyTypes.ts', iface: 'LeaderScalingExample', pick: (j) => [(j as { scaling_example: Record<string, unknown> }).scaling_example] },
 ];
 
+/**
+ * Keys that payloads published earlier still carry but the pipeline no longer
+ * writes. Deliberately not declared on the interface, so no page can read them.
+ */
+const RETIRED_KEYS: Record<string, string[]> = { ModelDiagnostics: ['calibrationStatus'] };
+
 describe('TypeScript interface vs JSON payload key parity', () => {
   it.each(parityCases)('$iface ($tsFile) matches keys in $file', ({ file, tsFile, iface, pick }) => {
     const { all, optional } = extractInterfaceFields(tsFile, iface);
@@ -213,7 +219,7 @@ describe('TypeScript interface vs JSON payload key parity', () => {
     const jsonKeys = keysOf(rows);
 
     const missingInJson = [...all].filter((f) => !optional.has(f) && !jsonKeys.has(f));
-    const undocumented = [...jsonKeys].filter((k) => !all.has(k));
+    const undocumented = [...jsonKeys].filter((k) => !all.has(k) && !RETIRED_KEYS[iface]?.includes(k));
 
     expect(missingInJson, `${iface} declares required fields absent from ${file}: ${missingInJson.join(', ')}`).toEqual([]);
     expect(undocumented, `${file} ships keys not declared on ${iface} in ${tsFile}: ${undocumented.join(', ')}`).toEqual([]);

@@ -205,10 +205,15 @@ const DiagnosticsCalibrationSchema = z
         bin: z.string().min(1),
         midpoint: prob,
         count: z.number().int().min(0),
-        meanPredictedProb: prob,
-        empiricalWinRate: prob,
+        meanPredictedProb: prob.nullable(),
+        empiricalWinRate: prob.nullable(),
       })
-      .strict(),
+      .strict()
+      // Only an empty bin may be without figures. Payloads published earlier
+      // carry numbers in empty bins; pages ignore them.
+      .refine((b) => b.count === 0 || (b.meanPredictedProb !== null && b.empiricalWinRate !== null), {
+        message: 'a bin with games must carry meanPredictedProb and empiricalWinRate',
+      }),
   )
   .min(5);
 
@@ -233,6 +238,10 @@ const DiagnosticsResidualsSchema = z
   )
   .min(3);
 
+// No longer written by accuracy_governance.R and not read by any page; accepted
+// so payloads published earlier still validate.
+const legacyCalibrationStatus = z.string().optional();
+
 // One population of resolved predictions. Genuine pre-game forecasts and
 // hindsight-seeded rows are each reported in a block of this shape and are
 // never pooled.
@@ -245,7 +254,7 @@ const DiagnosticsBlockSchema = z
     logLoss: num.positive(),
     homeWinRate: prob,
     weightedCalibError: z.number().optional(),
-    calibrationStatus: z.string().optional(),
+    calibrationStatus: legacyCalibrationStatus,
     calibration: DiagnosticsCalibrationSchema,
     accuracyDrift: DiagnosticsAccuracyDriftSchema,
     residualDistribution: DiagnosticsResidualsSchema,
@@ -257,7 +266,7 @@ export const ModelDiagnosticsSchema = z
     generated_at: z.string().optional(),
     brierSkillScore: z.number().optional(),
     weightedCalibError: z.number().optional(),
-    calibrationStatus: z.string().optional(),
+    calibrationStatus: legacyCalibrationStatus,
     totalResolvedGames: z.number().int().positive(),
     overallAccuracy: prob,
     brierScore: num.min(0).max(1),

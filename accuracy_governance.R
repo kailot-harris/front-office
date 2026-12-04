@@ -98,12 +98,12 @@ compute_forecast_governance <- function(p_pred, y_obs, n_bins = 10L, rolling_win
     high <- cuts[b + 1L]
     mask <- if (b == n_bins) (p >= low & p <= high) else (p >= low & p < high)
     cnt <- sum(mask)
-    mean_p <- if (cnt > 0L) mean(p[mask]) else (low + high) / 2
-    obs_rate <- if (cnt > 0L) mean(y[mask]) else 0.0
-    err <- abs(mean_p - obs_rate)
+    # An empty bin has no figures: NA here, JSON null in the web payload.
+    mean_p <- if (cnt > 0L) mean(p[mask]) else NA_real_
+    obs_rate <- if (cnt > 0L) mean(y[mask]) else NA_real_
 
     if (cnt > 0L) {
-      weighted_calib_error <- weighted_calib_error + (cnt / n) * err
+      weighted_calib_error <- weighted_calib_error + (cnt / n) * abs(mean_p - obs_rate)
     }
 
     calib_bins[[b]] <- list(
@@ -117,7 +117,7 @@ compute_forecast_governance <- function(p_pred, y_obs, n_bins = 10L, rolling_win
   }
 
   list(
-    status                   = "OPTIMAL",
+    status                   = "COMPUTED",
     total_games              = as.integer(n),
     su_accuracy              = round(su_accuracy, 4),
     rolling_su_accuracy      = round(rolling_su_accuracy, 4),
@@ -307,7 +307,6 @@ run_nba_accuracy_governance <- function(log_df = NULL,
         logLoss              = g$log_loss,
         homeWinRate          = g$home_win_rate,
         weightedCalibError   = g$ece,
-        calibrationStatus    = g$status,
         calibration          = calib_formatted,
         accuracyDrift        = drift_list,
         residualDistribution = residual_dist
@@ -342,7 +341,6 @@ run_nba_accuracy_governance <- function(log_df = NULL,
       logLoss              = headline_blk$logLoss,
       homeWinRate          = headline_blk$homeWinRate,
       weightedCalibError   = headline_blk$weightedCalibError,
-      calibrationStatus    = headline_blk$calibrationStatus,
       calibration          = headline_blk$calibration,
       accuracyDrift        = headline_blk$accuracyDrift,
       residualDistribution = headline_blk$residualDistribution,
@@ -370,7 +368,8 @@ run_nba_accuracy_governance <- function(log_df = NULL,
     )
 
     out_json <- file.path(web_data_dir, "projections_diagnostics.json")
-    write_json(diag_payload, out_json, pretty = TRUE, auto_unbox = TRUE)
+    write_json(diag_payload, out_json, pretty = TRUE, auto_unbox = TRUE,
+               na = "null", null = "null")
     cat(sprintf("[ACCURACY GOVERNANCE] Synced %s\n", out_json))
   }
 

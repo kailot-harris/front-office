@@ -404,7 +404,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
                     <div className="space-y-1 font-mono text-[10.5px]">
                       <div className="flex justify-between text-slate-300">
-                        <span>Pick&apos;em (0.0 pt):</span>
+                        <span>Even matchup (0.0 pt):</span>
                         <span className="font-bold text-white">50.0%</span>
                       </div>
                       <div className="flex justify-between text-slate-300">
@@ -441,10 +441,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <span>Pipeline Active</span>
           </span>
           <span className="font-mono text-[11px] text-slate-400">v1.2.0</span>
-        </div>
-        <div className="flex items-center gap-1.5 text-[11px] text-slate-400 px-1">
-          <ShieldCheck className="w-3.5 h-3.5 text-indigo-400 flex-shrink-0" />
-          <span className="truncate">ADR-I Frozen Reference Compliant</span>
         </div>
         {generatedAt && (
           <div className="flex items-center justify-between text-[11px] sm:text-[10px] text-slate-500 font-mono px-1">
