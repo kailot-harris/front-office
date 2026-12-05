@@ -104,7 +104,7 @@ describe('summary adapter', () => {
     expect(s.plays.map((p) => p.order)).toEqual([0, 1, 2, 3]);
     const clocks = s.plays.map((p) => p.clockSec);
     expect(clocks.every((c, i) => i === 0 || c <= clocks[i - 1])).toBe(true);
-    expect(s.plays[3]).toEqual({ seq: 3, order: 3, period: 1, clockSec: 601, homeScore: 4, awayScore: 0, text: 'play 3', scoring: true, shooting: false, points: 0, type: '', teamId: null, athletes: [] });
+    expect(s.plays[3]).toEqual({ seq: 3, order: 3, period: 1, clockSec: 601, homeScore: 4, awayScore: 0, text: 'play 3', scoring: true, shooting: false, points: 0, type: '', teamId: null, athletes: [], wallclock: null });
     expect(s.box).toBeNull();
   });
   it('reads play type, team, points and participants', () => {

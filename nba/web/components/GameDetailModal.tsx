@@ -24,6 +24,7 @@ import {
   type DetailSectionTab,
 } from '@/components/gameDetail/GameDetailSections';
 import { useGameDetailFetch } from '@/components/gameDetail/useGameDetailFetch';
+import { GameFlowTab } from '@/components/flow/GameFlowTab';
 
 export interface GameDetailModalProps {
   matchup: MatchupGame | null;
@@ -276,7 +277,12 @@ export const GameDetailModal: React.FC<GameDetailModalProps> = ({
     fetchKind === 'detail' ? detail !== null : fetchKind === 'explainability' ? hasExplainability : true;
   const isLoading = needsFetch && !error && (loading || !fetchedReady);
   const hasBoxScoreData = Boolean(hasGameDetail && !isLoading && !error && detail && detail.box_score);
-  const showSectionTabs = Boolean(hasBoxScoreData || (!isLoading && !error && hasExplainability));
+  const showDetailTabs = Boolean(hasBoxScoreData || (!isLoading && !error && hasExplainability));
+  // Every finished game gets the Game flow tab (NBA_analytics#371); its file is fetched
+  // only when the tab is opened, and a game without one says so in the tab.
+  const showFlowTab = Boolean(isCompleted && gameId && !isLoading);
+  const showSectionTabs = showDetailTabs || showFlowTab;
+  const flowOpen = showFlowTab && activeSection === 'game_flow';
   const hasEfficiencyFactors = Boolean(
     hasBoxScoreData && detail?.efficiency_factors && detail.efficiency_factors.length > 0,
   );
@@ -470,6 +476,7 @@ export const GameDetailModal: React.FC<GameDetailModalProps> = ({
               aria-label="Game detail sections"
               className="flex items-center gap-1 pt-1 -mb-px overflow-x-auto"
             >
+              {showDetailTabs && (
               <button
                 type="button"
                 role="tab"
@@ -485,6 +492,7 @@ export const GameDetailModal: React.FC<GameDetailModalProps> = ({
               >
                 Box Score
               </button>
+              )}
               {hasEfficiencyFactors && (
                 <button
                   type="button"
@@ -536,6 +544,23 @@ export const GameDetailModal: React.FC<GameDetailModalProps> = ({
                   Attribution &amp; SHAP
                 </button>
               )}
+              {showFlowTab && (
+                <button
+                  type="button"
+                  role="tab"
+                  id="section-tab-game-flow"
+                  aria-selected={activeSection === 'game_flow'}
+                  aria-controls="section-panel-game-flow"
+                  onClick={() => setActiveSection('game_flow')}
+                  className={`px-3.5 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-accent-400 ${
+                    activeSection === 'game_flow'
+                      ? 'border-accent-400 text-accent-400 bg-accent-500/10 rounded-t-lg'
+                      : 'border-transparent text-slate-400 hover:text-slate-200 hover:border-slate-700'
+                  }`}
+                >
+                  Game flow
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -543,7 +568,7 @@ export const GameDetailModal: React.FC<GameDetailModalProps> = ({
         {/* Modal Body */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
           {/* Missing-data state: no detail file and no attribution file, so no fetch is issued */}
-          {!needsFetch && (
+          {!needsFetch && !flowOpen && (
             <div className="py-12 px-4 flex flex-col items-center justify-center text-center gap-3 bg-surface/50 border border-slate-800 rounded-xl">
               <Info className="w-9 h-9 text-accent-400" aria-hidden="true" />
               <p className="text-sm font-semibold text-white max-w-md">{missingBoxMessage}</p>
@@ -566,7 +591,7 @@ export const GameDetailModal: React.FC<GameDetailModalProps> = ({
           )}
 
           {/* Fetch Error / 404 Retry state (game detail or attribution file) */}
-          {needsFetch && !isLoading && error && (
+          {needsFetch && !isLoading && error && !flowOpen && (
             <div
               role="alert"
               className="py-12 px-4 flex flex-col items-center justify-center text-center gap-4 bg-surface/50 border border-rose-500/30 rounded-xl"
@@ -591,7 +616,7 @@ export const GameDetailModal: React.FC<GameDetailModalProps> = ({
           )}
 
           {/* Defensive fallback when detail file loaded without box_score or explainability */}
-          {hasGameDetail && !isLoading && !error && detail && !detail.box_score && !hasExplainability && (
+          {hasGameDetail && !isLoading && !error && detail && !detail.box_score && !hasExplainability && !flowOpen && (
             <div className="py-12 px-4 flex flex-col items-center justify-center text-center gap-3 bg-surface/50 border border-slate-800 rounded-xl">
               <Info className="w-9 h-9 text-accent-400" aria-hidden="true" />
               <p className="text-sm font-semibold text-white max-w-md">{missingBoxMessage}</p>
@@ -680,6 +705,17 @@ export const GameDetailModal: React.FC<GameDetailModalProps> = ({
                 missingBoxMessage={missingBoxMessage}
               />
             )}
+
+          {/* Game flow replay (NBA_analytics#371), fetched only while this tab is open */}
+          {flowOpen && gameId && (
+            <section
+              id="section-panel-game-flow"
+              role="tabpanel"
+              aria-labelledby="section-tab-game-flow"
+            >
+              <GameFlowTab key={gameId} gameId={gameId} />
+            </section>
+          )}
         </div>
       </div>
     </div>

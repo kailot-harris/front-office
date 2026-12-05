@@ -44,8 +44,14 @@ describe('MomentumClient: board and window toggle', () => {
     const d = DATA.default_window;
     expect(screen.getByRole('button', { name: `Last ${d}` })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('combobox', { name: 'Sort by' })).toHaveValue('combined_score');
-    const ranked = DATA.boards[String(d)].rows.filter((r) => r.ranked).sort((a, b) => a.rank! - b.rank!);
+    // Teams with a rank lead in rank order. A team can have enough games for the
+    // window but no rank yet (a component still blank, e.g. too few games before
+    // the window); those follow, so compare only the teams that have a rank here.
+    const ranked = DATA.boards[String(d)].rows
+      .filter((r) => r.ranked && r.rank !== null)
+      .sort((a, b) => a.rank! - b.rank!);
     expect(teamOrder().slice(0, ranked.length)).toEqual(ranked.map((r) => r.team));
+    expect(teamOrder()).toEqual(expectedOrder('combined_score', d));
   });
 
   it('shows 30 teams for each window after toggling', async () => {

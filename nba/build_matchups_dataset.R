@@ -150,6 +150,8 @@ suppressPackageStartupMessages({
 config_path <- if (file.exists("config.R")) "config.R" else "../config.R"
 source(config_path)
 source(file.path(dirname(config_path), "build_game_details.R"))
+source(file.path(dirname(config_path), "pbp_cache_utils.R"))
+source(file.path(dirname(config_path), "pbp_espn_fallback.R"))
 
 # The one season switch (hoopR end-year numbering; see SEASON SCOPE above).
 # MATCHUPS_HOOPR_SEASON and MATCHUPS_SEASON_LABEL moved to config.R on
@@ -538,11 +540,19 @@ ratings_source_desc <- sprintf(paste0(
 # ------------------------------------------------------------------------------
 # 3. REAL SCORES: the target season's team box scores, joined on ESPN game_id
 # ------------------------------------------------------------------------------
+tb_cache_path <- CACHE_MATCHUPS_TEAM_BOX(MATCHUPS_HOOPR_SEASON)
+# As for the player box below: keep games the per-game ESPN fallback added.
+tb_prior <- if (file.exists(tb_cache_path)) tryCatch(readRDS(tb_cache_path), error = function(e) NULL) else NULL
 team_box <- fetch_or_cache(
   sprintf("team box scores (season %d)", MATCHUPS_HOOPR_SEASON),
-  CACHE_MATCHUPS_TEAM_BOX(MATCHUPS_HOOPR_SEASON),
+  tb_cache_path,
   function() hoopR::load_nba_team_box(seasons = MATCHUPS_HOOPR_SEASON)
 )
+tb_fallback <- espn_fallback_config("team_box")
+if (!is.null(tb_fallback) && MATCHUPS_HOOPR_SEASON == CURRENT_SEASON && nrow(team_box) > 0) {
+  team_box <- espn_fallback_apply(team_box, tb_prior, tb_fallback, tag = "MATCHUPS")
+  saveRDS(team_box, tb_cache_path)
+}
 
 if (nrow(team_box) > 0) {
   team_box$espn_game_id <- as.character(team_box$game_id)
@@ -573,11 +583,22 @@ cat(sprintf(">>> Real final scores available for %d of %d games\n", n_with_box, 
 # ------------------------------------------------------------------------------
 # 3b. PLAYER BOX SCORES: per-player stats for Game Detail JSON payloads
 # ------------------------------------------------------------------------------
+pb_cache_path <- CACHE_MATCHUPS_PLAYER_BOX(MATCHUPS_HOOPR_SEASON)
+# The cache may hold games added by the per-game ESPN fallback (pbp_espn_fallback.R);
+# read it before the release pull overwrites it so those games are not lost.
+pb_prior <- if (file.exists(pb_cache_path)) tryCatch(readRDS(pb_cache_path), error = function(e) NULL) else NULL
 player_box <- fetch_or_cache(
   sprintf("player box scores (season %d)", MATCHUPS_HOOPR_SEASON),
-  CACHE_MATCHUPS_PLAYER_BOX(MATCHUPS_HOOPR_SEASON),
+  pb_cache_path,
   function() hoopR::load_nba_player_box(seasons = MATCHUPS_HOOPR_SEASON)
 )
+pb_fallback <- espn_fallback_config("player_box")
+if (!is.null(pb_fallback) && MATCHUPS_HOOPR_SEASON == CURRENT_SEASON && nrow(player_box) > 0) {
+  # Release rows win; fallback games the release still lacks are kept, and completed
+  # games after the release's last date are fetched per game.
+  player_box <- espn_fallback_apply(player_box, pb_prior, pb_fallback, tag = "MATCHUPS")
+  saveRDS(player_box, pb_cache_path)
+}
 
 if (nrow(team_box) > 0) {
   tb_completed_ids <- games$espn_game_id[

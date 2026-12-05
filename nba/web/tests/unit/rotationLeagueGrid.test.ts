@@ -2,8 +2,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   LEAGUE_GRID_CELLS,
+  LEAGUE_GRID_DEFAULT_VISIBLE,
   LEAGUE_IMPACT_STATS,
   LEAGUE_STYLE_STATS,
+  buildLeaguePlayerShortNames,
+  buildUniquePlayerShortNames,
+  formatShortPlayerName,
   impactDirection,
   leagueBucketRows,
   leagueClearCountMessage,
@@ -172,5 +176,66 @@ describe('rotationLeagueGrid helpers', () => {
 
     expect(leagueTeamColor('NYK')).toBe(NBA_TEAMS_METADATA.NYK.colors.onDark);
     expect(leagueTeamColor('bos')).toBe(NBA_TEAMS_METADATA.BOS.colors.onDark);
+  });
+
+  it('formats unique player short names with minimum first-name letters for disambiguation', () => {
+    expect(LEAGUE_GRID_DEFAULT_VISIBLE).toBe(4);
+    expect(formatShortPlayerName('Shai Gilgeous-Alexander')).toBe('S. Gilgeous-Alexander');
+    expect(formatShortPlayerName('Darius Acuff Jr.')).toBe('D. Acuff Jr.');
+    expect(formatShortPlayerName('Nene')).toBe('Nene');
+
+    const map = buildUniquePlayerShortNames([
+      { id: '1', name: 'Shai Gilgeous-Alexander' },
+      { id: '1', name: 'Shai Gilgeous-Alexander' }, // duplicate ID must not self-collide
+      { id: '2', name: 'Donovan Mitchell' },
+      { id: '3', name: 'Davion Mitchell' },
+      { id: '4', name: 'Miles Bridges' },
+      { id: '5', name: 'Mikal Bridges' },
+      { id: '6', name: 'Ty Jerome' },
+      { id: '7', name: 'Tyler Jerome' },
+      { id: '8', name: 'Jaden Williams' },
+      { id: '9', name: 'Jalen Williams' },
+      { id: '10', name: 'Jaylin Williams' },
+      { id: '11', name: 'Darius Acuff Jr.' },
+      { id: '12', name: 'Nene' },
+    ]);
+
+    expect(map.get('1')).toBe('S. Gilgeous-Alexander');
+    expect(map.get('2')).toBe('Do. Mitchell');
+    expect(map.get('3')).toBe('Da. Mitchell');
+    expect(map.get('4')).toBe('Mil. Bridges');
+    expect(map.get('5')).toBe('Mik. Bridges');
+    expect(map.get('6')).toBe('Ty Jerome');
+    expect(map.get('7')).toBe('Tyl. Jerome');
+    expect(map.get('8')).toBe('Jad. Williams');
+    expect(map.get('9')).toBe('Jal. Williams');
+    expect(map.get('10')).toBe('Jay. Williams');
+    expect(map.get('11')).toBe('D. Acuff Jr.');
+    expect(map.get('12')).toBe('Nene');
+
+    // buildLeaguePlayerShortNames collects across options & stats
+    const file: Pick<RotationLeagueEstimatesFile, 'options'> = {
+      options: [
+        {
+          min_minutes: 250,
+          stats: {
+            net_rating: {
+              total_clear: 1,
+              rows: [
+                makeRow({
+                  player_a_id: '2',
+                  player_a_name: 'Donovan Mitchell',
+                  player_b_id: '3',
+                  player_b_name: 'Davion Mitchell',
+                }),
+              ],
+            },
+          } as RotationLeagueEstimatesFile['options'][number]['stats'],
+        },
+      ],
+    };
+    const leagueMap = buildLeaguePlayerShortNames(file);
+    expect(leagueMap.get('2')).toBe('Do. Mitchell');
+    expect(leagueMap.get('3')).toBe('Da. Mitchell');
   });
 });

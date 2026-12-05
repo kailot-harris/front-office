@@ -134,6 +134,7 @@ const PlaySchema = z.object({
   scoreValue: z.number().int().nonnegative().optional(),
   team: z.object({ id: z.string() }).optional(),
   participants: z.array(z.object({ athlete: z.object({ id: z.string() }) })).optional(),
+  wallclock: z.string().optional(),
 });
 const SummarySchema = z.object({ plays: z.array(z.unknown()) });
 
@@ -159,6 +160,8 @@ export interface LivePlay {
   teamId: string | null;
   /** Athlete ids in ESPN order. For a substitution: [entering, leaving]. */
   athletes: string[];
+  /** ESPN wallclock (real time the play was logged, ISO-8601), when given. Used by the game-flow archive. */
+  wallclock?: string | null;
 }
 
 /** One player's line in the live box score (counting stats only, as ESPN reports them). */
@@ -332,6 +335,7 @@ export function adaptSummary(raw: unknown): ParsedSummary {
       type: r.data.type?.text ?? '',
       teamId: r.data.team?.id ?? null,
       athletes: (r.data.participants ?? []).map((x) => x.athlete.id),
+      wallclock: r.data.wallclock ?? null,
     });
   }
   const total = plays.length + skipped;

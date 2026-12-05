@@ -17,6 +17,9 @@ import { NBA_TEAMS_METADATA } from '@/lib/teams';
 export const ROTATION_LEAGUE_ESTIMATES_MISSING_MESSAGE =
   'League-wide pairing estimates have not been published yet.';
 
+/** Number of ranked pairings shown per cell before the collapsible drawer. */
+export const LEAGUE_GRID_DEFAULT_VISIBLE = 4;
+
 export const LEAGUE_IMPACT_STATS: readonly RotationStatKey[] = [
   'net_rating',
   'off_rating',
@@ -160,4 +163,104 @@ export function leagueTeamColor(team: string): string {
 export function capitaliseStatName(stat: RotationStatKey): string {
   const name = ROTATION_STAT_META[stat].name;
   return name.charAt(0).toUpperCase() + name.slice(1);
+}
+
+/**
+ * Fallback formatter for a single player name when no collision table is
+ * available: first initial + last name (keeping suffixes like "Jr.").
+ */
+export function formatShortPlayerName(fullName: string): string {
+  const trimmed = fullName.trim();
+  if (!trimmed) return '';
+  const parts = trimmed.split(/\s+/);
+  if (parts.length < 2) return trimmed;
+  const first = parts[0];
+  const last = parts.slice(1).join(' ');
+  if (first.length <= 1) return `${first} ${last}`;
+  const prefix = first.slice(0, 1);
+  return prefix.endsWith('.') ? `${prefix} ${last}` : `${prefix}. ${last}`;
+}
+
+/**
+ * Build a map from player ID to the shortest uniquely identifiable name:
+ * `F. Last` by default, extending the first-name prefix one letter at a time
+ * whenever multiple distinct players share the same `(first initial, last name)`
+ * combination (e.g., `Do. Mitchell` / `Da. Mitchell`, `Mil. Bridges` / `Mik. Bridges`).
+ * If the full first name is needed (e.g., `Ty` vs `Tyler`), omits the period.
+ */
+export function buildUniquePlayerShortNames(
+  players: Iterable<{ id: string; name: string }>,
+): Map<string, string> {
+  const unique = new Map<string, { id: string; first: string; last: string; raw: string }>();
+  for (const p of players) {
+    if (unique.has(p.id)) continue;
+    const trimmed = p.name.trim();
+    if (!trimmed) continue;
+    const parts = trimmed.split(/\s+/);
+    if (parts.length < 2) {
+      unique.set(p.id, { id: p.id, first: trimmed, last: '', raw: trimmed });
+    } else {
+      unique.set(p.id, {
+        id: p.id,
+        first: parts[0],
+        last: parts.slice(1).join(' '),
+        raw: trimmed,
+      });
+    }
+  }
+
+  const groups = new Map<string, Array<{ id: string; first: string; last: string; raw: string }>>();
+  const result = new Map<string, string>();
+
+  for (const entry of unique.values()) {
+    if (!entry.last) {
+      result.set(entry.id, entry.raw);
+      continue;
+    }
+    const key = `${entry.first.slice(0, 1).toLowerCase()}|${entry.last.toLowerCase()}`;
+    const list = groups.get(key);
+    if (list) list.push(entry);
+    else groups.set(key, [entry]);
+  }
+
+  for (const group of groups.values()) {
+    for (const p of group) {
+      let len = 1;
+      if (group.length > 1) {
+        while (len < p.first.length) {
+          const pPrefix = p.first.slice(0, len).toLowerCase();
+          const collides = group.some(
+            (q) => q.id !== p.id && q.first.slice(0, len).toLowerCase() === pPrefix,
+          );
+          if (!collides) break;
+          len += 1;
+        }
+      }
+      if (len >= p.first.length) {
+        result.set(p.id, `${p.first} ${p.last}`);
+      } else {
+        const prefix = p.first.slice(0, len);
+        result.set(p.id, prefix.endsWith('.') ? `${prefix} ${p.last}` : `${prefix}. ${p.last}`);
+      }
+    }
+  }
+
+  return result;
+}
+
+/** Collect every player across all options & stats in `league_estimates.json` for stable short names. */
+export function buildLeaguePlayerShortNames(
+  file: Pick<RotationLeagueEstimatesFile, 'options'>,
+): Map<string, string> {
+  const players: Array<{ id: string; name: string }> = [];
+  for (const opt of file.options) {
+    for (const bucket of Object.values(opt.stats)) {
+      if (!bucket) continue;
+      for (const row of bucket.rows) {
+        players.push({ id: row.player_a_id, name: row.player_a_name });
+        players.push({ id: row.player_b_id, name: row.player_b_name });
+      }
+    }
+  }
+  return buildUniquePlayerShortNames(players);
 }
