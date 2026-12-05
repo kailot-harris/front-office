@@ -148,7 +148,7 @@ describe('Sidebar footer badge', () => {
   it('shows no "verified" badge in the desktop sidebar or the mobile drawer', () => {
     const html = renderSidebar('/', 'regular', true);
     expect(html).toContain('role="dialog"');
-    expect(html).toContain('18-Stage DAG Active');
+    expect(html).not.toContain('18-Stage DAG Active');
     expect(html).not.toContain('Walk-Forward Verified');
   });
 });

@@ -250,3 +250,20 @@ test_that("the committed web/public/data manifest covers every top-level json", 
   srcs <- vapply(m$datasets, function(e) e$stamp_source, character(1))
   expect_true(all(grepl("^(payload:.+|manifest:content_hash)$", srcs)))
 })
+
+test_that("every published dataset has a plain-language description (front-office llms.txt)", {
+  on_disk <- setdiff(list.files(WEB_DATA_DIR, pattern = "[.]json$"), "data_manifest.json")
+  ok <- vapply(on_disk, function(f) is.character(dm$DM_DESCRIPTIONS[[f]]) && nzchar(dm$DM_DESCRIPTIONS[[f]]), logical(1))
+  expect_true(all(ok), info = paste("missing DM_DESCRIPTIONS:", paste(on_disk[!ok], collapse = ", ")))
+})
+
+test_that("manifest entries carry the dataset's description, or null when none", {
+  old <- dm$DM_DESCRIPTIONS
+  on.exit(assign("DM_DESCRIPTIONS", old, envir = dm), add = TRUE)
+  dm$DM_DESCRIPTIONS <- list("g.json" = "Game file for the test.")
+  d <- make_data_dir()
+  on.exit(unlink(d, recursive = TRUE), add = TRUE)
+  m <- build(d, schedule_through_date = NA_character_)
+  expect_equal(entry(m, "g.json")$description, "Game file for the test.")
+  expect_null(entry(m, "u.json")$description)
+})

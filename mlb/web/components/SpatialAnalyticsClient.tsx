@@ -103,7 +103,7 @@ export const SpatialAnalyticsClient: React.FC<SpatialAnalyticsClientProps> = ({
       case 'Single':
         return '#38bdf8'; // sky-400
       default:
-        return 'var(--tw-c-slate-500)'; // slate-500
+        return 'rgb(var(--c-slate-500))'; // slate-500
     }
   };
 
@@ -131,7 +131,7 @@ export const SpatialAnalyticsClient: React.FC<SpatialAnalyticsClientProps> = ({
       case 'KC':
         return '#e11d48'; // rose-600 (knuckle curve)
       default:
-        return 'var(--tw-c-slate-400)'; // slate-400
+        return 'rgb(var(--c-slate-400))'; // slate-400
     }
   };
 
@@ -490,8 +490,8 @@ export const SpatialAnalyticsClient: React.FC<SpatialAnalyticsClientProps> = ({
                 >
                   <defs>
                     <radialGradient id="fieldGrad" cx="50%" cy="90%" r="90%">
-                      <stop offset="0%" stopColor="var(--tw-c-slate-900)" />
-                      <stop offset="100%" stopColor="var(--tw-c-slate-950)" />
+                      <stop offset="0%" stopColor="rgb(var(--c-slate-900))" />
+                      <stop offset="100%" stopColor="rgb(var(--c-slate-950))" />
                     </radialGradient>
                     <radialGradient id="ballparkGrassTier1" cx="50%" cy="90%" r="90%">
                       <stop offset="0%" stopColor="#064e3b" stopOpacity="0.45" />
@@ -525,8 +525,8 @@ export const SpatialAnalyticsClient: React.FC<SpatialAnalyticsClientProps> = ({
                   {/* Foul Ground & Backstop Geometry */}
                   <path
                     d={parkSvgData.backstopPolygon}
-                    fill="var(--tw-c-slate-900)"
-                    stroke="var(--tw-c-slate-800)"
+                    fill="rgb(var(--c-slate-900))"
+                    stroke="rgb(var(--c-slate-800))"
                     strokeWidth="1.2"
                   />
 
@@ -534,7 +534,7 @@ export const SpatialAnalyticsClient: React.FC<SpatialAnalyticsClientProps> = ({
                   <path
                     d={parkSvgData.fairTerritoryPolygon}
                     fill="url(#ballparkGrassTier1)"
-                    stroke="var(--tw-c-slate-800)"
+                    stroke="rgb(var(--c-slate-800))"
                     strokeWidth="1"
                   />
 
@@ -555,7 +555,7 @@ export const SpatialAnalyticsClient: React.FC<SpatialAnalyticsClientProps> = ({
                         y1={homeY}
                         x2={parkSvgData.wallPoints[0].x}
                         y2={parkSvgData.wallPoints[0].y}
-                        stroke="var(--tw-c-slate-200)"
+                        stroke="rgb(var(--c-slate-200))"
                         strokeWidth="1.5"
                       />
                       <line
@@ -563,7 +563,7 @@ export const SpatialAnalyticsClient: React.FC<SpatialAnalyticsClientProps> = ({
                         y1={homeY}
                         x2={parkSvgData.wallPoints[parkSvgData.wallPoints.length - 1].x}
                         y2={parkSvgData.wallPoints[parkSvgData.wallPoints.length - 1].y}
-                        stroke="var(--tw-c-slate-200)"
+                        stroke="rgb(var(--c-slate-200))"
                         strokeWidth="1.5"
                       />
                       {/* Yellow Foul Poles */}
@@ -594,14 +594,14 @@ export const SpatialAnalyticsClient: React.FC<SpatialAnalyticsClientProps> = ({
                         <path
                           d={`M ${homeX - r * Math.sin(Math.PI / 4)} ${homeY - r * Math.cos(Math.PI / 4)} A ${r} ${r} 0 0 1 ${homeX + r * Math.sin(Math.PI / 4)} ${homeY - r * Math.cos(Math.PI / 4)}`}
                           fill="none"
-                          stroke="var(--tw-c-slate-800)"
+                          stroke="rgb(var(--c-slate-800))"
                           strokeWidth="1"
                           strokeDasharray="2 4"
                         />
                         <text
                           x={homeX + 5}
                           y={homeY - r + 12}
-                          fill="var(--tw-c-slate-600)"
+                          fill="rgb(var(--c-slate-600))"
                           fontSize="9"
                           fontFamily="monospace"
                         >
@@ -615,7 +615,7 @@ export const SpatialAnalyticsClient: React.FC<SpatialAnalyticsClientProps> = ({
                   <path
                     d={`M ${homeX - 110} ${homeY - 110} A 155 155 0 0 1 ${homeX + 110} ${homeY - 110} L ${homeX} ${homeY} Z`}
                     fill="url(#ballparkDirtTier1)"
-                    stroke="var(--tw-c-slate-700)"
+                    stroke="rgb(var(--c-slate-700))"
                     strokeWidth="1"
                   />
 
@@ -633,9 +633,9 @@ export const SpatialAnalyticsClient: React.FC<SpatialAnalyticsClientProps> = ({
                   {/* Infield Diamond (90-ft basepaths scaled: ~80 px) */}
                   <polygon
                     points={`${homeX},${homeY} ${homeX + 55},${homeY - 55} ${homeX},${homeY - 110} ${homeX - 55},${homeY - 55}`}
-                    fill="var(--tw-c-slate-950)"
+                    fill="rgb(var(--c-slate-950))"
                     fillOpacity="0.6"
-                    stroke="var(--tw-c-slate-500)"
+                    stroke="rgb(var(--c-slate-500))"
                     strokeWidth="1.2"
                   />
 
@@ -653,7 +653,7 @@ export const SpatialAnalyticsClient: React.FC<SpatialAnalyticsClientProps> = ({
                     y={homeY - 56.6}
                     width="4.4"
                     height="1.5"
-                    fill="var(--tw-c-slate-50)"
+                    fill="rgb(var(--c-slate-50))"
                   />
 
                   {/* Bases (1B, 2B, 3B diamonds) */}
@@ -662,7 +662,7 @@ export const SpatialAnalyticsClient: React.FC<SpatialAnalyticsClientProps> = ({
                     y={homeY - 57.5}
                     width="5.5"
                     height="5.5"
-                    fill="var(--tw-c-slate-50)"
+                    fill="rgb(var(--c-slate-50))"
                     transform={`rotate(45 ${homeX + 55} ${homeY - 55})`}
                   />
                   <rect
@@ -670,7 +670,7 @@ export const SpatialAnalyticsClient: React.FC<SpatialAnalyticsClientProps> = ({
                     y={homeY - 112.75}
                     width="5.5"
                     height="5.5"
-                    fill="var(--tw-c-slate-50)"
+                    fill="rgb(var(--c-slate-50))"
                     transform={`rotate(45 ${homeX} ${homeY - 110})`}
                   />
                   <rect
@@ -678,14 +678,14 @@ export const SpatialAnalyticsClient: React.FC<SpatialAnalyticsClientProps> = ({
                     y={homeY - 57.5}
                     width="5.5"
                     height="5.5"
-                    fill="var(--tw-c-slate-50)"
+                    fill="rgb(var(--c-slate-50))"
                     transform={`rotate(45 ${homeX - 55} ${homeY - 55})`}
                   />
 
                   {/* Home Plate Icon */}
                   <polygon
                     points={`${homeX},${homeY} ${homeX - 5},${homeY + 4} ${homeX - 5},${homeY + 8} ${homeX + 5},${homeY + 8} ${homeX + 5},${homeY + 4}`}
-                    fill="var(--tw-c-slate-50)"
+                    fill="rgb(var(--c-slate-50))"
                   />
 
                   {/* Multi-Segment Outfield Wall Base Path */}
@@ -1006,14 +1006,14 @@ export const SpatialAnalyticsClient: React.FC<SpatialAnalyticsClientProps> = ({
                   {/* Home Plate Indicator at Bottom */}
                   <polygon
                     points="200,380 180,365 180,355 220,355 220,365"
-                    fill="var(--tw-c-slate-700)"
-                    stroke="var(--tw-c-slate-600)"
+                    fill="rgb(var(--c-slate-700))"
+                    stroke="rgb(var(--c-slate-600))"
                     strokeWidth="1"
                   />
                   <text
                     x="200"
                     y="395"
-                    fill="var(--tw-c-slate-500)"
+                    fill="rgb(var(--c-slate-500))"
                     fontSize="9"
                     textAnchor="middle"
                     fontFamily="monospace"
@@ -1027,8 +1027,8 @@ export const SpatialAnalyticsClient: React.FC<SpatialAnalyticsClientProps> = ({
                     y="40"
                     width="320"
                     height="300"
-                    fill="var(--tw-c-slate-900)"
-                    stroke="var(--tw-c-slate-700)"
+                    fill="rgb(var(--c-slate-900))"
+                    stroke="rgb(var(--c-slate-700))"
                     strokeWidth="2"
                     strokeDasharray="4 4"
                     rx="8"
@@ -1036,7 +1036,7 @@ export const SpatialAnalyticsClient: React.FC<SpatialAnalyticsClientProps> = ({
                   <text
                     x="200"
                     y="30"
-                    fill="var(--tw-c-slate-500)"
+                    fill="rgb(var(--c-slate-500))"
                     fontSize="10"
                     fontWeight="bold"
                     textAnchor="middle"
@@ -1075,7 +1075,7 @@ export const SpatialAnalyticsClient: React.FC<SpatialAnalyticsClientProps> = ({
                     }
 
                     // Dynamic heat color
-                    let heatColor = 'var(--tw-c-slate-800)';
+                    let heatColor = 'rgb(var(--c-slate-800))';
                     if (zoneMetric === 'whiff') {
                       // High whiff = rose/purple
                       const alpha = Math.min(Math.max((val - 10) / 25, 0.15), 0.85);
@@ -1108,7 +1108,7 @@ export const SpatialAnalyticsClient: React.FC<SpatialAnalyticsClientProps> = ({
                           width={cellW}
                           height={cellH}
                           fill={heatColor}
-                          stroke={isSelected ? '#38bdf8' : 'var(--tw-c-slate-700)'}
+                          stroke={isSelected ? '#38bdf8' : 'rgb(var(--c-slate-700))'}
                           strokeWidth={isSelected ? 2.5 : 1}
                           rx="6"
                         />
@@ -1126,7 +1126,7 @@ export const SpatialAnalyticsClient: React.FC<SpatialAnalyticsClientProps> = ({
                         <text
                           x={x + cellW / 2}
                           y={y + 50}
-                          fill="var(--tw-c-slate-400)"
+                          fill="rgb(var(--c-slate-400))"
                           fontSize="10"
                           textAnchor="middle"
                         >
@@ -1135,7 +1135,7 @@ export const SpatialAnalyticsClient: React.FC<SpatialAnalyticsClientProps> = ({
                         <text
                           x={x + cellW / 2}
                           y={y + 68}
-                          fill="var(--tw-c-slate-500)"
+                          fill="rgb(var(--c-slate-500))"
                           fontSize="9"
                           textAnchor="middle"
                           fontFamily="monospace"
@@ -1338,12 +1338,12 @@ export const SpatialAnalyticsClient: React.FC<SpatialAnalyticsClientProps> = ({
                     const y = 220 - val * 9;
                     return (
                       <g key={val}>
-                        <line x1={x} y1="20" x2={x} y2="420" stroke="var(--tw-c-slate-800)" strokeWidth="0.8" />
-                        <line x1="20" y1={y} x2="420" y2={y} stroke="var(--tw-c-slate-800)" strokeWidth="0.8" />
-                        <text x={x} y="432" fill="var(--tw-c-slate-600)" fontSize="8" textAnchor="middle" fontFamily="monospace">
+                        <line x1={x} y1="20" x2={x} y2="420" stroke="rgb(var(--c-slate-800))" strokeWidth="0.8" />
+                        <line x1="20" y1={y} x2="420" y2={y} stroke="rgb(var(--c-slate-800))" strokeWidth="0.8" />
+                        <text x={x} y="432" fill="rgb(var(--c-slate-600))" fontSize="8" textAnchor="middle" fontFamily="monospace">
                           {val}&quot;
                         </text>
-                        <text x="12" y={y + 3} fill="var(--tw-c-slate-600)" fontSize="8" textAnchor="middle" fontFamily="monospace">
+                        <text x="12" y={y + 3} fill="rgb(var(--c-slate-600))" fontSize="8" textAnchor="middle" fontFamily="monospace">
                           {val}&quot;
                         </text>
                       </g>
@@ -1351,20 +1351,20 @@ export const SpatialAnalyticsClient: React.FC<SpatialAnalyticsClientProps> = ({
                   })}
 
                   {/* Zero Axes (Gravity Baseline) */}
-                  <line x1="20" y1="220" x2="420" y2="220" stroke="var(--tw-c-slate-600)" strokeWidth="1.5" />
-                  <line x1="220" y1="20" x2="220" y2="420" stroke="var(--tw-c-slate-600)" strokeWidth="1.5" />
+                  <line x1="20" y1="220" x2="420" y2="220" stroke="rgb(var(--c-slate-600))" strokeWidth="1.5" />
+                  <line x1="220" y1="20" x2="220" y2="420" stroke="rgb(var(--c-slate-600))" strokeWidth="1.5" />
 
                   {/* Axis Quadrant Labels */}
-                  <text x="410" y="215" fill="var(--tw-c-slate-500)" fontSize="9" textAnchor="end">
+                  <text x="410" y="215" fill="rgb(var(--c-slate-500))" fontSize="9" textAnchor="end">
                     +Glove Break →
                   </text>
-                  <text x="30" y="215" fill="var(--tw-c-slate-500)" fontSize="9">
+                  <text x="30" y="215" fill="rgb(var(--c-slate-500))" fontSize="9">
                     ← +Arm Run
                   </text>
-                  <text x="225" y="32" fill="var(--tw-c-slate-500)" fontSize="9">
+                  <text x="225" y="32" fill="rgb(var(--c-slate-500))" fontSize="9">
                     ↑ Hop / Rising (IVB)
                   </text>
-                  <text x="225" y="415" fill="var(--tw-c-slate-500)" fontSize="9">
+                  <text x="225" y="415" fill="rgb(var(--c-slate-500))" fontSize="9">
                     ↓ Heavy Drop (Sink/Curve)
                   </text>
 

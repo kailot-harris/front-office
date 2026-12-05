@@ -1,17 +1,37 @@
+/* Shared tokens first, then the Front Office themes over them (both copied from the
+   aggregator: design-tokens.css by hand, fo-themes.css by scripts/sync-fo-theme.mjs). */
 @import './design-tokens.css';
+@import './fo-themes.css';
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 /*
- * Shell colours come from the shared tokens (design-tokens.css, data-site="mlb").
- * Light and dark follow prefers-color-scheme (kailot-harris/MLB-Analytics#129).
+ * Shell colours come from the Front Office theme (fo-themes.css over design-tokens.css,
+ * both imported by layout.tsx). Light and dark follow prefers-color-scheme until the
+ * visitor picks one in the footer.
  */
 body {
   color: var(--fo-text);
   background: var(--fo-surface);
   font-family: var(--fo-font-sans);
+  line-height: var(--fo-leading, 1.5);
+  /* MLB league accent. Set on <body> so it wins over the theme blocks on <html>,
+     including the [data-mode] ones, as fo-themes.css asks site rules to do. */
+  --fo-accent: var(--fo-mlb-accent);
+  --fo-accent-text: var(--fo-mlb-accent-text);
+}
+
+/* Sidebar module icons from the Front Office icon sets (components/FoModuleIcon).
+   Each svg carries its own stroke width, slant and accent marks. */
+.fo-nav-ic.tab-ic {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* Numbers and tables use Geist Mono (kailot-harris/MLB-Analytics#128). */
@@ -24,4 +44,16 @@ table {
   .text-balance {
     text-wrap: balance;
   }
+}
+
+/* Solid accent fills carry on-accent text, whatever text colour their children ask
+   for (text-white, text-accent-100 and the like keep their page roles elsewhere). */
+.bg-accent-600,
+.bg-accent-700,
+.hover\:bg-accent-600:hover,
+.hover\:bg-accent-700:hover {
+  color: var(--fo-on-accent);
+}
+:is(.bg-accent-600, .bg-accent-700, .hover\:bg-accent-600:hover, .hover\:bg-accent-700:hover) * {
+  color: inherit;
 }
