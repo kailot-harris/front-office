@@ -9,6 +9,23 @@
   <meta name="theme-color" content="#041313" media="(prefers-color-scheme: dark)" />
   <link rel="stylesheet" href="assets/fonts/fonts.css" />
   <link rel="stylesheet" href="assets/design-tokens.css" />
+  <link rel="stylesheet" href="assets/fo-themes.css" />
+  <link rel="stylesheet" href="assets/fo-site.css" />
+  <script>
+    /* Front Office themes: apply the visitor's saved choices before first paint so the
+       default theme never flashes. assets/fo-switcher.js keeps them in step afterwards. */
+    (function () {
+      var r = document.documentElement;
+      try {
+        var t = localStorage.getItem('fo-theme'), m = localStorage.getItem('fo-mode'),
+            i = localStorage.getItem('fo-icons'), v = localStorage.getItem('fo-motion');
+        if (t) r.dataset.theme = t;
+        if (m) r.dataset.mode = m;
+        if (i) r.dataset.icons = i;
+        if (v === 'off') r.dataset.motion = 'off';
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="assets/site-header.css" />
   <link rel="stylesheet" href="assets/landing/digest.css" />
   <link rel="stylesheet" href="assets/landing/gifs.css" />
@@ -38,30 +55,23 @@
   <meta name="twitter:image" content="https://kailot-harris.github.io/front-office/assets/social/og-card.png" />
   <style>
     :root {
-      /* Teal Current — this landing page's own colorway, per
-         docs-internal/COLORWAY_IMPLEMENTATION_PLAN.md §1/§4 */
+      /* Colours come from the visitor's theme (assets/fo-themes.css). Nothing here
+         may hard-code a colour, or it would ignore the theme and the light/dark toggle. */
       --surface: var(--fo-surface);
       --surface-raised: var(--fo-surface-raised);
       --accent: var(--fo-accent);
+      --accent-text: var(--fo-accent-text, var(--fo-accent));
       /* Each sport's own accent, sampled here so a card previews the site it links to */
       --nfl-accent: var(--fo-nfl-accent);
       --nba-accent: var(--fo-nba-accent);
       --wnba-accent: var(--fo-wnba-accent);
       --mlb-accent: var(--fo-mlb-accent);
-      /* Each sport's status pip. Pips double as text color (tabs, badges), so light mode
-         uses the AA-safe token accents; dark mode keeps the Hybrid B luminous pips. */
-      --nfl-pip: var(--fo-nfl-accent);
-      --nba-pip: var(--fo-nba-accent);
-      --wnba-pip: var(--fo-wnba-accent);
-      --mlb-pip: var(--fo-mlb-accent);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --nfl-pip: #34d399;
-        --nba-pip: #fb923c;
-        --wnba-pip: #a78bfa;
-        --mlb-pip: #38bdf8;
-      }
+      /* Each sport's status pip. Pips double as text color (tabs, badges), so they use the
+         text-safe league accents, which every theme floors to 7:1 on all three surfaces. */
+      --nfl-pip: var(--fo-nfl-accent-text, var(--fo-nfl-accent));
+      --nba-pip: var(--fo-nba-accent-text, var(--fo-nba-accent));
+      --wnba-pip: var(--fo-wnba-accent-text, var(--fo-wnba-accent));
+      --mlb-pip: var(--fo-mlb-accent-text, var(--fo-mlb-accent));
     }
     body {
       margin: 0;
@@ -95,7 +105,7 @@
       height: 6px;
       border-radius: 50%;
       background: var(--accent);
-      box-shadow: 0 0 8px rgba(45, 212, 191, 0.7);
+      box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 70%, transparent);
       flex-shrink: 0;
     }
     h1 {
@@ -104,7 +114,7 @@
       letter-spacing: 0.04em;
       margin: 0;
       color: var(--fo-text);
-      text-shadow: 0 0 24px rgba(45, 212, 191, 0.25);
+      text-shadow: 0 0 24px color-mix(in srgb, var(--accent) 25%, transparent);
     }
     .hero-rail {
       width: 100%;
@@ -341,7 +351,7 @@
       text-decoration: none;
       font-size: 0.9rem;
       font-weight: 500;
-      opacity: 0.9;
+      /* No opacity: the theme's muted text token already sits at its contrast floor. */
     }
     .tab-list a:focus-visible {
       outline: 2px solid var(--sport-pip);
@@ -349,7 +359,7 @@
     }
     .tab-list a:hover {
       background: color-mix(in srgb, var(--sport-accent) 15%, transparent);
-      color: var(--sport-accent);
+      color: var(--sport-pip);
       opacity: 1;
     }
 
@@ -416,8 +426,8 @@
       gap: 0.35rem;
       background: transparent;
       border: 1px solid transparent;
-      color: var(--fo-text);
-      opacity: 0.65;
+      color: var(--fo-text-muted);
+      /* Dimmed with the muted token, not opacity, so the theme's contrast floor holds. */
       font-family: var(--fo-font-mono);
       font-size: 0.75rem;
       font-weight: 700;
@@ -570,7 +580,7 @@
       gap: 0.35rem 1.15rem;
     }
     .footer-links a {
-      color: var(--accent);
+      color: var(--accent-text);
       text-decoration: none;
       font-weight: 500;
       padding: 0.15rem 0.25rem;
@@ -610,7 +620,7 @@
   <header class="hero-header">
     <div class="hero-title-row">
       <span class="hero-pip" aria-hidden="true"></span>
-      <h1><span style="color: var(--accent)">FRONT</span> OFFICE</h1>
+      <h1><span style="color: var(--accent-text)">FRONT</span> OFFICE</h1>
     </div>
     <div class="hero-rail" aria-hidden="true"></div>
     <p class="hero-subheader">Multi-Sport Probabilistic Engine • 2026 Slate</p>
@@ -834,6 +844,23 @@
   </section>
   </main>
   <footer class="site-footer" aria-label="About this site">
+    <div class="fo-themes" role="group" aria-label="Colour theme">
+      <button type="button" data-theme="marquee" title="Marquee"><span class="fo-aa" aria-hidden="true">Aa</span><span class="sr-only">Marquee</span></button>
+      <button type="button" data-theme="vermilion" title="Vermilion"><span class="fo-aa" aria-hidden="true">Aa</span><span class="sr-only">Vermilion</span></button>
+      <button type="button" data-theme="terracotta" title="Terracotta"><span class="fo-aa" aria-hidden="true">Aa</span><span class="sr-only">Terracotta</span></button>
+      <button type="button" data-theme="amberpress" title="Amber Press"><span class="fo-aa" aria-hidden="true">Aa</span><span class="sr-only">Amber Press</span></button>
+      <button type="button" data-theme="verdant" title="Verdant"><span class="fo-aa" aria-hidden="true">Aa</span><span class="sr-only">Verdant</span></button>
+      <button type="button" data-theme="lantern" title="Lantern"><span class="fo-aa" aria-hidden="true">Aa</span><span class="sr-only">Lantern</span></button>
+      <button type="button" data-theme="current" title="Teal Current"><span class="fo-aa" aria-hidden="true">Aa</span><span class="sr-only">Teal Current</span></button>
+      <button type="button" class="fo-mode" title="Light or dark"><svg class="fo-ic fo-ic-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><svg class="fo-ic fo-ic-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg><span class="sr-only">Light or dark</span></button>
+      <button type="button" class="fo-motion" title="Pause or play motion"><svg class="fo-ic fo-ic-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6v12M15 6v12"/></svg><svg class="fo-ic fo-ic-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l9 6-9 6z"/></svg><span class="sr-only">Pause motion</span></button>
+      <button type="button" class="fo-icons" title="Show or hide icons"><svg class="fo-ic fo-ic-icons" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.2"/></svg><svg class="fo-ic fo-ic-iconsoff" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.2"/><path d="M4 20L20 4"/></svg><span class="sr-only">Icons</span></button>
+      <span class="fo-temp">
+        <label class="sr-only" for="fo-temp">Colour temperature</label>
+        <input id="fo-temp" type="range" min="1000" max="10000" step="50" value="6500">
+        <button type="button" class="fo-temp-reset" title="Reset colour temperature">6500K</button>
+      </span>
+    </div>
     <p class="footer-context">Front Office &middot; Data and forecasts for the NFL, NBA, WNBA and MLB</p>
     <div class="footer-links">
       <a href="guide/">Start here</a>
@@ -843,6 +870,7 @@
     <p class="footer-cadence">Built from public sports data. In-season leagues update daily; offseason leagues update weekly.</p>
   </footer>
   <script src="assets/site-header.js" defer></script>
+  <script src="assets/fo-switcher.js" defer></script>
   <script src="assets/landing/staleness.js" defer></script>
   <script src="assets/landing/digest.js" defer></script>
   <script src="assets/landing/gifs.js" defer></script>
@@ -870,8 +898,10 @@
       var motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
       var inView = false;
 
+      // Still poster only when the system asks for reduced motion, or the visitor pressed
+      // the footer's pause button (data-motion="off" on <html>, set by assets/fo-switcher.js).
       function stillOnly() {
-        return motionQuery.matches;
+        return motionQuery.matches || document.documentElement.dataset.motion === 'off';
       }
 
       function clipFor(sport) {
@@ -963,9 +993,12 @@
       // Lets the league cards drive the showcase (see initLeagueCards below).
       window.selectTrophySport = function (sport) { selectSport(sport, false); };
 
-      // Respond if the viewer flips the reduced-motion setting mid-visit.
-      motionQuery.addEventListener('change', function () {
-        if (stillOnly()) {
+      // Respond if the viewer flips the reduced-motion setting or the pause button mid-visit.
+      var wasStill = stillOnly();
+      function onMotionChange() {
+        if (stillOnly() === wasStill) return;
+        wasStill = stillOnly();
+        if (wasStill) {
           video.pause();
           source.removeAttribute('src');
           video.load();
@@ -974,7 +1007,9 @@
           video.load();
           if (inView) video.play().catch(function () {});
         }
-      });
+      }
+      motionQuery.addEventListener('change', onMotionChange);
+      new MutationObserver(onMotionChange).observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion'] });
     })();
 
     (function initLeagueCards() {

@@ -9,6 +9,23 @@
   <link rel="icon" href="../nfl/icon.png" type="image/png" />
   <link rel="stylesheet" href="../assets/fonts/fonts.css" />
   <link rel="stylesheet" href="../assets/design-tokens.css" />
+  <link rel="stylesheet" href="../assets/fo-themes.css" />
+  <link rel="stylesheet" href="../assets/fo-site.css" />
+  <script>
+    /* Front Office themes: apply the visitor's saved choices before first paint so the
+       default theme never flashes. assets/fo-switcher.js keeps them in step afterwards. */
+    (function () {
+      var r = document.documentElement;
+      try {
+        var t = localStorage.getItem('fo-theme'), m = localStorage.getItem('fo-mode'),
+            i = localStorage.getItem('fo-icons'), v = localStorage.getItem('fo-motion');
+        if (t) r.dataset.theme = t;
+        if (m) r.dataset.mode = m;
+        if (i) r.dataset.icons = i;
+        if (v === 'off') r.dataset.motion = 'off';
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="../assets/site-header.css" />
   <link rel="stylesheet" href="../assets/katex/katex.min.css" />
   <link rel="stylesheet" href="../assets/guide/examples.css" />
@@ -122,8 +139,28 @@
 <p class="math">$$\text{Brier score} = \frac{1}{N}\sum_{i=1}^{N} (\hat{p}_i - y_i)^2 \qquad \text{Log loss} = -\frac{1}{N}\sum_{i=1}^{N} \big[y_i \ln \hat{p}_i + (1 - y_i)\ln(1 - \hat{p}_i)\big]$$</p>
 <p>Lower is better for both. Always forecasting 50% gives a Brier score of 0.25.</p>
   </main>
-  <footer>Front Office &middot; Data and forecasts for the NFL, NBA, WNBA and MLB</footer>
+  <footer>
+    <div class="fo-themes" role="group" aria-label="Colour theme">
+      <button type="button" data-theme="marquee" title="Marquee"><span class="fo-aa" aria-hidden="true">Aa</span><span class="sr-only">Marquee</span></button>
+      <button type="button" data-theme="vermilion" title="Vermilion"><span class="fo-aa" aria-hidden="true">Aa</span><span class="sr-only">Vermilion</span></button>
+      <button type="button" data-theme="terracotta" title="Terracotta"><span class="fo-aa" aria-hidden="true">Aa</span><span class="sr-only">Terracotta</span></button>
+      <button type="button" data-theme="amberpress" title="Amber Press"><span class="fo-aa" aria-hidden="true">Aa</span><span class="sr-only">Amber Press</span></button>
+      <button type="button" data-theme="verdant" title="Verdant"><span class="fo-aa" aria-hidden="true">Aa</span><span class="sr-only">Verdant</span></button>
+      <button type="button" data-theme="lantern" title="Lantern"><span class="fo-aa" aria-hidden="true">Aa</span><span class="sr-only">Lantern</span></button>
+      <button type="button" data-theme="current" title="Teal Current"><span class="fo-aa" aria-hidden="true">Aa</span><span class="sr-only">Teal Current</span></button>
+      <button type="button" class="fo-mode" title="Light or dark"><svg class="fo-ic fo-ic-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg><svg class="fo-ic fo-ic-sun" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></svg><span class="sr-only">Light or dark</span></button>
+      <button type="button" class="fo-motion" title="Pause or play motion"><svg class="fo-ic fo-ic-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6v12M15 6v12"/></svg><svg class="fo-ic fo-ic-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l9 6-9 6z"/></svg><span class="sr-only">Pause motion</span></button>
+      <button type="button" class="fo-icons" title="Show or hide icons"><svg class="fo-ic fo-ic-icons" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.2"/></svg><svg class="fo-ic fo-ic-iconsoff" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.2"/><path d="M4 20L20 4"/></svg><span class="sr-only">Icons</span></button>
+      <span class="fo-temp">
+        <label class="sr-only" for="fo-temp">Colour temperature</label>
+        <input id="fo-temp" type="range" min="1000" max="10000" step="50" value="6500">
+        <button type="button" class="fo-temp-reset" title="Reset colour temperature">6500K</button>
+      </span>
+    </div>
+    <div>Front Office &middot; Data and forecasts for the NFL, NBA, WNBA and MLB</div>
+  </footer>
   <script src="../assets/site-header.js" defer></script>
+  <script src="../assets/fo-switcher.js" defer></script>
   <!-- KaTeX 0.16.11, self-hosted under assets/katex/ (see assets/katex/README.md). -->
   <script defer src="../assets/katex/katex.min.js"></script>
   <script defer src="../assets/katex/contrib/auto-render.min.js"
