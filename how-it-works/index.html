@@ -6,6 +6,7 @@
   <title>How the Models Work · Front Office</title>
   <meta name="description" content="How Front Office turns public sports data into ratings, forecasts and player comparisons, and where the data runs out." />
   <link rel="canonical" href="https://kailot-harris.github.io/front-office/how-it-works/" />
+  <link rel="alternate" type="text/markdown" title="Guide for AI agents (llms.txt)" href="https://kailot-harris.github.io/front-office/llms.txt" />
   <link rel="icon" href="../nfl/icon.png" type="image/png" />
   <link rel="stylesheet" href="../assets/fonts/fonts.css" />
   <link rel="stylesheet" href="../assets/design-tokens.css" />
@@ -30,6 +31,7 @@
     .math { overflow-x: auto; }
     .muted, footer { color: var(--fo-text-muted); }
     footer { border-top: 1px solid var(--fo-border); padding-top: 1rem; padding-bottom: 2rem; font-size: var(--fo-text-sm); }
+    footer a { color: inherit; text-underline-offset: 2px; }
   </style>
 </head>
 <body>
@@ -122,7 +124,7 @@
 <p class="math">$$\text{Brier score} = \frac{1}{N}\sum_{i=1}^{N} (\hat{p}_i - y_i)^2 \qquad \text{Log loss} = -\frac{1}{N}\sum_{i=1}^{N} \big[y_i \ln \hat{p}_i + (1 - y_i)\ln(1 - \hat{p}_i)\big]$$</p>
 <p>Lower is better for both. Always forecasting 50% gives a Brier score of 0.25.</p>
   </main>
-  <footer>Front Office &middot; Data and forecasts for the NFL, NBA, WNBA and MLB</footer>
+  <footer>Front Office &middot; Data and forecasts for the NFL, NBA, WNBA and MLB &middot; <a href="../llms.txt" type="text/markdown">For AI agents</a></footer>
   <script src="../assets/site-header.js" defer></script>
   <!-- KaTeX 0.16.11, self-hosted under assets/katex/ (see assets/katex/README.md). -->
   <script defer src="../assets/katex/katex.min.js"></script>

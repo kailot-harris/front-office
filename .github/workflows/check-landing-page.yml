@@ -22,6 +22,8 @@ jobs:
       # front-office#218: live-example contract, shared staleness module, header drift.
       - name: Guide examples, staleness and header tests
         run: node --test tools/test_guide_examples.mjs
+      - name: llms.txt generator tests
+        run: node --test tools/test_build_llms_txt.mjs
       - name: Site header drift
         run: node tools/check_site_header_drift.mjs
       - name: Install axe tooling
