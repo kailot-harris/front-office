@@ -575,7 +575,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset }) => {
                     }}
                     className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap ${
                       isSelected
-                        ? 'bg-violet-600 text-white shadow-md shadow-violet-600/30'
+                        ? 'bg-accent-600 shadow-md shadow-accent-600/30'
                         : 'text-slate-400 hover:text-white hover:bg-slate-800'
                     }`}
                   >
@@ -1890,7 +1890,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset }) => {
             </div>
             <Link
               href="/cap-sheet"
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-semibold text-xs transition-colors shadow-lg shadow-violet-600/30 self-start md:self-center"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-accent-600 hover:bg-accent-700 font-semibold text-xs transition-colors shadow-lg shadow-accent-600/30 self-start md:self-center"
             >
               <span>Explore Interactive Cap Sheet</span>
               <ArrowRight className="w-4 h-4" />

@@ -75,7 +75,7 @@ describe('Next edition slot in the edition selector', () => {
     expect(latest.compareDocumentPosition(pill) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
     fireEvent.click(pill);
-    expect(latest.className).toContain('bg-violet-600');
+    expect(latest.className).toContain('bg-accent-600');
   });
 
   it('is absent from the page when the dataset has no nextEdition', () => {

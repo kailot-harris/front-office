@@ -2,12 +2,28 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Colors come from the shared tokens in ./design-tokens.css (imported by
-   layout.tsx) and follow prefers-color-scheme; see tailwind.config.ts. */
+/* Colors come from the Front Office theme (app/fo-themes.css over
+   ./design-tokens.css, imported by layout.tsx); see tailwind.config.ts. */
 body {
   color: var(--fo-text);
   background: var(--fo-surface);
   font-family: var(--fo-font-sans);
+  line-height: var(--fo-leading, 1.5);
+  /* WNBA league accent. Set on <body> so it wins over the theme blocks on <html>,
+     including the [data-mode] ones, as fo-themes.css asks site rules to do. */
+  --fo-accent: var(--fo-wnba-accent);
+  --fo-accent-text: var(--fo-wnba-accent-text);
+}
+
+/* Sidebar module icons from the Front Office icon sets (components/FoModuleIcon).
+   Each svg carries its own stroke width, slant and accent marks. */
+.fo-nav-ic.tab-ic {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* Numbers and tables use Geist Mono's tabular figures. */
@@ -21,7 +37,7 @@ table,
 /* Charts (WNBA#229): SVG neutrals were hard-coded for the dark theme. These
    attribute selectors route them through the same palette variables as the
    Tailwind classes (tailwind.config.ts), so axes, grids and labels flip with
-   prefers-color-scheme. Chromatic series colors read on both surfaces. */
+   the visitor's theme and mode. Chromatic series colors read on both surfaces. */
 svg [fill="#0f172a"] { fill: rgb(var(--c-slate-900)); }
 svg [stroke="#0f172a"] { stroke: rgb(var(--c-slate-900)); }
 svg [fill="#1e293b"] { fill: rgb(var(--c-slate-800)); }
@@ -41,4 +57,16 @@ svg [stroke="#ffffff"] { stroke: rgb(var(--c-white)); }
   .text-balance {
     text-wrap: balance;
   }
+}
+
+/* Solid accent fills carry on-accent text, whatever text colour their children ask
+   for (text-white, text-accent-100 and the like keep their page roles elsewhere). */
+.bg-accent-600,
+.bg-accent-700,
+.hover\:bg-accent-600:hover,
+.hover\:bg-accent-700:hover {
+  color: var(--fo-on-accent);
+}
+:is(.bg-accent-600, .bg-accent-700, .hover\:bg-accent-600:hover, .hover\:bg-accent-700:hover) * {
+  color: inherit;
 }

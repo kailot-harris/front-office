@@ -205,7 +205,7 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({
               <span>{detail.name}</span>
               <span
                 className={`text-[11px] px-2 py-0.5 rounded-full ${
-                  isActive ? 'bg-surface/30 text-white' : 'bg-slate-800 text-slate-400'
+                  isActive ? 'border border-on-accent/50 text-on-accent' : 'bg-slate-800 text-slate-400'
                 }`}
               >
                 {detail.weightBadge}
