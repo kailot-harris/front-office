@@ -27,7 +27,8 @@ check() { # check "description" command...
   if "$@"; then pass "$desc"; else fail "$desc"; fi
 }
 owner_of_lock() { sed -n 's/^owner=//p' "$LOCK/owner" 2>/dev/null; }
-reset_lock() { rm -rf "$LOCK" "$LOCK".stale.* "$QUEUE"; }
+reset_lock() { rm -rf "$LOCK" "$LOCK".stale.* "$LOCK".slot* "$QUEUE"; }
+owner_of_slot() { local d="$LOCK"; [ "$1" -eq 1 ] || d="$LOCK.slot$1"; sed -n 's/^owner=//p' "$d/owner" 2>/dev/null; }
 
 ticket_count() {
   local dir="${1:-$QUEUE}" count=0 f
@@ -333,6 +334,155 @@ check "post-rename owner mismatch (unlabelled) exits 0" test $? -eq 0
 check "post-rename unlabelled mismatch logs abort warning" grep -q "stale-lock takeover aborted" "$WORK/double-unlabelled.log"
 check "newly written holder lock is preserved in place" test "$(owner_of_lock)" = "fast-holder|example/repo|3|1|web"
 check "no stale grave directory remains after restore (unlabelled)" test "$(stale_count)" -eq 0
+
+# ---------------------------------------------------------------------------
+# Multi-slot admission. Fake /proc files so the tests control memory and load.
+MEMINFO="$WORK/meminfo"
+LOADAVG="$WORK/loadavg"
+set_mem_mb() { printf 'MemTotal:       16000000 kB\nMemFree:         1000000 kB\nMemAvailable:   %s kB\n' "$(( $1 * 1024 ))" > "$MEMINFO"; }
+set_load() { printf '%s 0.50 0.40 1/200 12345\n' "$1" > "$LOADAVG"; }
+slots_env() {
+  export FRONT_OFFICE_CI_LOCK_MAX_SLOTS=3 FRONT_OFFICE_CI_LOCK_JOB_PEAK_MB=2048 \
+    FRONT_OFFICE_CI_LOCK_RESERVE_MB=512 FRONT_OFFICE_CI_LOCK_RAMP_SECONDS=600 \
+    FRONT_OFFICE_CI_LOCK_MAX_LOAD_PCT=85 FRONT_OFFICE_CI_LOCK_CPUS=4 \
+    FRONT_OFFICE_CI_LOCK_MEMINFO_FILE="$MEMINFO" FRONT_OFFICE_CI_LOCK_LOADAVG_FILE="$LOADAVG"
+}
+wait_exit() { # wait_exit <pid> <seconds>: 0 if it exited 0 in time
+  local tries=0
+  while kill -0 "$1" 2>/dev/null && [ "$tries" -lt "$(( $2 * 10 ))" ]; do
+    sleep 0.1 2>/dev/null || sleep 1; tries=$((tries + 1))
+  done
+  kill -0 "$1" 2>/dev/null && return 1
+  wait "$1"
+}
+
+echo "# test 10: plenty of memory fills every slot, then the next job waits for a free slot"
+reset_lock
+slots_env
+set_mem_mb 16000
+set_load 0.50
+as_job runner-a web "$STARTED" > "$WORK/s-a.log" 2>&1
+check "job A takes slot 1 with exit 0" test $? -eq 0
+as_job runner-b web "$STARTED" > "$WORK/s-b.log" 2>&1
+check "job B takes slot 2 at once with exit 0" test $? -eq 0
+as_job runner-c web "$STARTED" > "$WORK/s-c.log" 2>&1
+check "job C takes slot 3 at once with exit 0" test $? -eq 0
+check "slot 1 belongs to A" test "$(owner_of_slot 1)" = "$(id_of runner-a web)"
+check "slot 2 belongs to B" test "$(owner_of_slot 2)" = "$(id_of runner-b web)"
+check "slot 3 belongs to C" test "$(owner_of_slot 3)" = "$(id_of runner-c web)"
+check "B's log names its slot and the memory it saw" grep -q "in slot 2/3; 1 other job(s) running, 16000 MB available" "$WORK/s-b.log"
+check "owner file records the slot number" grep -q '^slot=3$' "$LOCK.slot3/owner"
+as_job_bg runner-d web "$STARTED" "$WORK/s-d.log"
+D_PID=$BG_PID
+sleep 2
+check "job D waits while all 3 slots are busy" kill -0 "$D_PID"
+check "D logs that all slots are busy" grep -q "All 3 host CI slots are busy" "$WORK/s-d.log"
+as_job runner-b web "$COMPLETED" > "$WORK/s-b-done.log" 2>&1
+check "B's completed hook releases slot 2 only" sh -c "test ! -d '$LOCK.slot2' && test -d '$LOCK' && test -d '$LOCK.slot3'"
+check "B's release names the slot" grep -q "Released host CI lock slot 2" "$WORK/s-b-done.log"
+wait_exit "$D_PID" 10
+check "job D takes the freed slot with exit 0" test $? -eq 0
+check "slot 2 now belongs to D" test "$(owner_of_slot 2)" = "$(id_of runner-d web)"
+for j in a c d; do as_job "runner-$j" web "$COMPLETED" > /dev/null 2>&1; done
+check "every slot is released after all jobs complete" sh -c "! ls -d '$LOCK' '$LOCK'.slot* >/dev/null 2>&1"
+
+echo "# test 11: memory check holds a job back until memory frees up"
+reset_lock
+slots_env
+set_mem_mb 4000
+as_job runner-a web "$STARTED" > /dev/null 2>&1
+as_job_bg runner-b web "$STARTED" "$WORK/m-b.log"
+B_PID=$BG_PID
+sleep 2
+check "B waits: 4000 MB < peak 2048 + reserve 512 + 1 ramping job x 2048" kill -0 "$B_PID"
+check "B logs the memory reason" grep -q "holding back (memory: 4000 MB available, need 4608 MB" "$WORK/m-b.log"
+set_mem_mb 5000
+wait_exit "$B_PID" 10
+check "B starts in slot 2 once 5000 MB is available" test $? -eq 0
+check "slot 2 belongs to B" test "$(owner_of_slot 2)" = "$(id_of runner-b web)"
+as_job runner-a web "$COMPLETED" > /dev/null 2>&1
+as_job runner-b web "$COMPLETED" > /dev/null 2>&1
+
+echo "# test 12: a job past the ramp-up time is not counted at its full peak again"
+reset_lock
+slots_env
+set_mem_mb 3000
+mkdir "$LOCK"
+printf 'owner=%s\nstarted_epoch=%s\n' "old-runner|example/repo|5|1|web" "$(( $(date -u +%s) - 700 ))" > "$LOCK/owner"
+as_job runner-b web "$STARTED" > "$WORK/r-b.log" 2>&1
+check "B starts next to a 700s-old job with 3000 MB free (needs 2560)" test $? -eq 0
+check "slot 2 belongs to B" test "$(owner_of_slot 2)" = "$(id_of runner-b web)"
+as_job_bg runner-c web "$STARTED" "$WORK/r-c.log"
+C_PID=$BG_PID
+sleep 2
+check "C waits because B is still ramping up (needs 4608)" kill -0 "$C_PID"
+stop_job "$C_PID"
+check "old job's slot 1 is left alone" test "$(owner_of_slot 1)" = "old-runner|example/repo|5|1|web"
+as_job runner-b web "$COMPLETED" > /dev/null 2>&1
+
+echo "# test 13: CPU check holds a job back while load is high"
+reset_lock
+slots_env
+set_mem_mb 16000
+set_load 3.90
+as_job runner-a web "$STARTED" > /dev/null 2>&1
+as_job_bg runner-b web "$STARTED" "$WORK/c-b.log"
+B_PID=$BG_PID
+sleep 2
+check "B waits while load is 97% of 4 CPUs" kill -0 "$B_PID"
+check "B logs the CPU reason" grep -q "holding back (CPU: load average is 97% of 4 CPUs, limit 85%)" "$WORK/c-b.log"
+set_load 1.00
+wait_exit "$B_PID" 10
+check "B starts once load drops to 25%" test $? -eq 0
+as_job runner-a web "$COMPLETED" > /dev/null 2>&1
+as_job runner-b web "$COMPLETED" > /dev/null 2>&1
+set_load 0.50
+
+echo "# test 14: unreadable meminfo allows only the first job"
+reset_lock
+slots_env
+export FRONT_OFFICE_CI_LOCK_MEMINFO_FILE="$WORK/no-such-meminfo"
+as_job runner-a web "$STARTED" > /dev/null 2>&1
+check "the first job still starts without meminfo" test $? -eq 0
+as_job_bg runner-b web "$STARTED" "$WORK/u-b.log"
+B_PID=$BG_PID
+sleep 2
+check "a second job waits when memory cannot be read" kill -0 "$B_PID"
+check "it logs that meminfo is unreadable" grep -q "cannot read MemAvailable" "$WORK/u-b.log"
+as_job runner-a web "$COMPLETED" > /dev/null 2>&1
+wait_exit "$B_PID" 10
+check "it takes slot 1 once that frees up" test "$(owner_of_slot 1)" = "$(id_of runner-b web)"
+as_job runner-b web "$COMPLETED" > /dev/null 2>&1
+
+echo "# test 15: stale slot 2 is taken over; completed hook ignores graves and others' slots"
+reset_lock
+slots_env
+set_mem_mb 16000
+as_job runner-a web "$STARTED" > /dev/null 2>&1
+mkdir "$LOCK.slot2" "$LOCK.slot3"
+printf 'owner=%s\nstarted_epoch=%s\n' "crashed-runner|example/repo|1|1|web" "$(( $(date -u +%s) - 7200 ))" > "$LOCK.slot2/owner"
+printf 'owner=%s\nstarted_epoch=%s\n' "busy-runner|example/repo|3|1|web" "$(date -u +%s)" > "$LOCK.slot3/owner"
+as_job runner-b web "$STARTED" > "$WORK/st-b.log" 2>&1
+check "B exits 0 after taking over stale slot 2" test $? -eq 0
+check "takeover of slot 2 is logged" grep -q "Removed stale lock held by 'crashed-runner|example/repo|1|1|web'" "$WORK/st-b.log"
+check "slot 2 belongs to B" test "$(owner_of_slot 2)" = "$(id_of runner-b web)"
+mkdir "$LOCK.slot2.stale.999.1"
+as_job runner-z web "$COMPLETED" > "$WORK/st-z.log" 2>&1
+check "a job holding no slot leaves every slot in place" sh -c "test -d '$LOCK' && test -d '$LOCK.slot2' && test -d '$LOCK.slot3'"
+check "it logs that it is leaving them" grep -q "leaving it in place" "$WORK/st-z.log"
+as_job runner-b web "$COMPLETED" > /dev/null 2>&1
+check "B releases only slot 2" sh -c "test ! -d '$LOCK.slot2' && test -d '$LOCK.slot3' && test -d '$LOCK.slot2.stale.999.1'"
+rm -rf "$LOCK.slot2.stale.999.1"
+
+echo "# test 16: invalid slot settings fail fast"
+reset_lock
+FRONT_OFFICE_CI_LOCK_MAX_SLOTS=0 as_job runner-a web "$STARTED" > /dev/null 2>&1
+check "MAX_SLOTS=0 exits non-zero" test $? -ne 0
+FRONT_OFFICE_CI_LOCK_JOB_PEAK_MB=4g as_job runner-a web "$STARTED" > /dev/null 2>&1
+check "a non-numeric JOB_PEAK_MB exits non-zero" test $? -ne 0
+unset FRONT_OFFICE_CI_LOCK_MAX_SLOTS FRONT_OFFICE_CI_LOCK_JOB_PEAK_MB FRONT_OFFICE_CI_LOCK_RESERVE_MB \
+  FRONT_OFFICE_CI_LOCK_RAMP_SECONDS FRONT_OFFICE_CI_LOCK_MAX_LOAD_PCT FRONT_OFFICE_CI_LOCK_CPUS \
+  FRONT_OFFICE_CI_LOCK_MEMINFO_FILE FRONT_OFFICE_CI_LOCK_LOADAVG_FILE
 
 # ---------------------------------------------------------------------------
 echo
