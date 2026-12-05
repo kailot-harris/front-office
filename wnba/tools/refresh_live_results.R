@@ -91,12 +91,38 @@ RLR_DEFAULT_LOOKBACK_DAYS <- 3L
   if (ok) env else NULL
 })
 
+#' TRUE when the lifecycle registry lists `path` as season_final (frozen at
+#' season end). An unreadable registry counts as frozen so a frozen payload is
+#' never rewritten on a guess; NULL / absent registry = not frozen.
+.rlr_file_frozen <- function(path, registry_path = NULL) {
+  if (is.null(path) || is.null(registry_path) || !file.exists(registry_path)) return(FALSE)
+  f <- basename(path)
+  lc <- tryCatch({
+    if (exists("wnba_data_lifecycle", mode = "function") &&
+        exists("wnba_read_lifecycle_registry", mode = "function")) {
+      wnba_data_lifecycle(f, registry = wnba_read_lifecycle_registry(registry_path))[[f]]
+    } else {
+      jsonlite::fromJSON(registry_path, simplifyVector = FALSE)$files[[f]]
+    }
+  }, error = function(e) {
+    message(sprintf("refresh_live_results: lifecycle registry unreadable, leaving %s untouched: %s",
+                    f, conditionMessage(e)))
+    list(lifecycle = "season_final")
+  })
+  identical(as.character(lc$lifecycle %||% ""), "season_final")
+}
+
 #' Add newly finished games' player box scores to player_leaders.json
 #'
 #' Fail-safe wrapper around pl_refresh_leaders(): any error is caught and
 #' reported, and the leaders file is left unchanged (pl_refresh_leaders is all
 #' or nothing across the night's games). Absent leaders file -> nothing to patch.
-.rlr_refresh_leaders <- function(leaders_path, matchups, summary_fetcher = NULL) {
+#' Left untouched while player_leaders.json is season_final in the registry.
+.rlr_refresh_leaders <- function(leaders_path, matchups, summary_fetcher = NULL,
+                                 registry_path = NULL) {
+  if (.rlr_file_frozen(leaders_path, registry_path)) {
+    return(list(status = "frozen", n_games = 0L, file = NULL))
+  }
   if (is.null(.rlr_leaders_env)) return(list(status = "patcher_unavailable", n_games = 0L, file = NULL))
   fetch <- summary_fetcher %||% .rlr_leaders_env$pl_espn_fetch_summary
   tryCatch(.rlr_leaders_env$pl_refresh_leaders(leaders_path, matchups, fetch_summary = fetch),
@@ -300,7 +326,8 @@ refresh_live_results <- function(dates = NULL,
   rows <- jsonlite::fromJSON(payload_path, simplifyVector = TRUE)$matchups
   res$digest_file <- if (isTRUE(ld_patch_digest(rows, digest_path, now = now,
                                                   registry_path = lifecycle_registry))) digest_path else NULL
-  res$leaders <- .rlr_refresh_leaders(leaders_path, rows, summary_fetcher)
+  res$leaders <- .rlr_refresh_leaders(leaders_path, rows, summary_fetcher,
+                                      registry_path = lifecycle_registry)
   res
 }
 
