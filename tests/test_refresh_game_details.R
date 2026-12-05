@@ -625,8 +625,8 @@ ok("E2E detail file populated box_score, efficiency_factors, context_splits, gam
      identical(d_after$data$slate, 5L) &&
      identical(d_after$data$slate_label, "Week 5") &&
      identical(d_after$data$explainability$predicted_margin, expl_sample$predicted_margin))
-ok("E2E matchups_slates.json preserves has_box_score/has_game_detail flags untouched",
-   identical(m1$has_box_score, FALSE) && identical(m1$has_game_detail, TRUE))
+ok("E2E matchups_slates.json reconciles has_box_score=TRUE and has_game_detail=TRUE after box score refresh",
+   identical(m1$has_box_score, TRUE) && identical(m1$has_game_detail, TRUE))
 
 # Re-run must be a no-op with 0 summary fetches.
 fetch_counts <- list()
@@ -679,6 +679,179 @@ ok("Summary fetch error still patches scores in matchups_slates.json and leaves 
      identical(readBin(d_fail_path, "raw", file.info(d_fail_path)$size), bytes_8888_before))
 
 unlink(e2e_dir, recursive = TRUE)
+
+# ------------------------------------------------------------------------------
+section("5. Nightly close-out (#372): parity, two-writer rule, morning clear, grading immutability")
+# ------------------------------------------------------------------------------
+nc_dir <- tempfile("rgd_nightly_372_")
+nc_games <- file.path(nc_dir, "games")
+dir.create(nc_games, recursive = TRUE)
+
+# (a) Fixture parity: nightly preliminary file equals 09:00 file field for field
+# except explainability (NULL) and source ("nightly_preliminary").
+nc_matchups <- data.frame(
+  game_id        = "9001",
+  slate          = 4L,
+  slate_label    = "Week 4",
+  game_date      = "2026-11-12",
+  away_team      = "GSW",
+  away_team_name = "Warriors",
+  home_team      = "NOP",
+  home_team_name = "Pelicans",
+  is_completed   = TRUE,
+  stringsAsFactors = FALSE
+)
+nc_now <- as.POSIXct("2026-11-13 04:00:00", tz = "UTC")
+nc_gen_at <- format(nc_now, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+
+res_nc <- rgd_env$refresh_game_details(
+  matchups       = nc_matchups,
+  games_dir      = nc_games,
+  fetch_summary  = function(gid) summary_9001,
+  now            = nc_now,
+  create_missing = TRUE,
+  source         = "nightly_preliminary",
+  season         = 2027L,
+  season_label   = "2026-2027"
+)
+
+p_nc_9001 <- file.path(nc_games, "9001.json")
+ok("Nightly close-out creates missing games/9001.json with source='nightly_preliminary'",
+   identical(res_nc$status, "updated") &&
+     identical(res_nc$updated_ids, "9001") &&
+     file.exists(p_nc_9001))
+
+nightly_obj <- jsonlite::fromJSON(p_nc_9001, simplifyVector = FALSE)
+morning_obj <- gbd_env$build_game_detail_payload(
+  game_id         = "9001",
+  team_box_game   = tb_direct,
+  player_box_game = pb_direct,
+  slate           = 4L,
+  slate_label     = "Week 4",
+  game_date       = "2026-11-12",
+  is_completed    = TRUE,
+  season          = 2027L,
+  season_label    = "2026-2027",
+  away_team_meta  = list(teamAbbr = "GSW", teamName = "Warriors"),
+  home_team_meta  = list(teamAbbr = "NOP", teamName = "Pelicans"),
+  generated_at    = nc_gen_at,
+  explainability  = expl_sample,
+  pbp_game        = pbp_direct
+)
+# Round-trip morning_obj through JSON so list/scalar representation matches disk.
+p_morning_ref <- file.path(nc_dir, "morning_ref.json")
+gbd_env$write_game_json_if_changed(morning_obj, p_morning_ref)
+morning_disk <- jsonlite::fromJSON(p_morning_ref, simplifyVector = FALSE)
+
+nightly_cmp <- nightly_obj
+nightly_cmp$source <- NULL
+morning_cmp <- morning_disk
+morning_cmp$data$explainability <- NULL
+
+ok("Nightly preliminary file equals 09:00 file field for field except explainability and source",
+   identical(nightly_obj$source, "nightly_preliminary") &&
+     is.null(nightly_obj$data$explainability) &&
+     is.null(morning_disk$source) &&
+     identical(nightly_cmp, morning_cmp))
+
+# (b) Morning run always overwrites preliminary file and clears `source`.
+exp_res <- gbd_env$export_game_details(
+  team_box               = tb_direct,
+  player_box             = pb_direct,
+  games                  = nc_matchups,
+  out_dir                = nc_games,
+  season                 = 2027L,
+  season_label           = "2026-2027",
+  generated_at           = "2026-11-13T14:00:00Z",
+  explainability_by_game = list("9001" = expl_sample),
+  pbp                    = pbp_direct,
+  log_fn                 = function(m) invisible(NULL)
+)
+after_morning <- jsonlite::fromJSON(p_nc_9001, simplifyVector = FALSE)
+ok("Morning export_game_details() overwrites nightly_preliminary file, clears source, restores explainability",
+   exp_res$written == 1L &&
+     is.null(after_morning$source) &&
+     !is.null(after_morning$data$explainability))
+
+# (c) Two-writer rule: night job never overwrites a morning-finalized file.
+morning_bytes <- readBin(p_nc_9001, "raw", file.info(p_nc_9001)$size)
+res_nc_rerun <- rgd_env$refresh_game_details(
+  matchups       = nc_matchups,
+  games_dir      = nc_games,
+  fetch_summary  = function(gid) stop("must not fetch morning-finalized game"),
+  now            = as.POSIXct("2026-11-13 23:00:00", tz = "UTC"),
+  create_missing = TRUE,
+  source         = "nightly_preliminary"
+)
+ok("Two-writer rule: night job never overwrites a morning-finalized file (no source field)",
+   identical(res_nc_rerun$status, "up_to_date") &&
+     res_nc_rerun$n_updated == 0L &&
+     identical(readBin(p_nc_9001, "raw", file.info(p_nc_9001)$size), morning_bytes))
+
+# (d) End-to-end grading immutability + missing games/<id>.json creation via refresh_live_results().
+nc_mp_path <- file.path(nc_dir, "matchups_slates.json")
+nc_games2 <- file.path(nc_dir, "games_e2e")
+dir.create(nc_games2, recursive = TRUE)
+nc_mp_before <- list(
+  generated_at = "2026-11-23T12:00:00Z",
+  season = 2027L,
+  season_label = "2026-2027",
+  total_games = 1L,
+  completed_games = 0L,
+  pending_games = 1L,
+  games_with_projection = 1L,
+  slates = list(list(
+    slate = 5L, slate_label = "Week 5: Nov 21 - Nov 27",
+    games_total = 1L, graded_total = 0L, correct_total = 0L, accuracy_pct = NULL
+  )),
+  matchups = list(list(
+    game_id = "401910036", slate = 5L, game_date = "2026-11-23", weekday = "Mon",
+    away_team = "MEM", away_team_name = "Grizzlies",
+    home_team = "CHA", home_team_name = "Hornets",
+    is_completed = FALSE, has_box_score = FALSE, has_game_detail = FALSE,
+    has_projection = TRUE, projection_basis = "logged_model_margin",
+    predicted_winner = "MEM", predicted_margin = -3.4,
+    predicted_home_win_prob = 0.391, predicted_away_win_prob = 0.609,
+    away_score = NULL, home_score = NULL, actual_winner = NULL, prediction_correct = NULL
+  ))
+)
+writeLines(jsonlite::toJSON(nc_mp_before, auto_unbox = TRUE, null = "null", pretty = TRUE), nc_mp_path)
+
+nc_e2e <- rlr_env$refresh_live_results(
+  dates = "2026-11-23",
+  payload_path = nc_mp_path,
+  games_dir = nc_games2,
+  fetcher = function(dates) data.frame(
+    game_id = "401910036", is_final = TRUE,
+    home_score = 111L, away_score = 117L, stringsAsFactors = FALSE
+  ),
+  today = as.Date("2026-11-24"),
+  summary_fetcher = function(gid) fx_401910036,
+  now = as.POSIXct("2026-11-24 03:35:00", tz = "UTC")
+)
+nc_mp_after <- jsonlite::fromJSON(nc_mp_path, simplifyVector = FALSE)
+row_after <- nc_mp_after$matchups[[1L]]
+p_new_game <- file.path(nc_games2, "401910036.json")
+new_game_obj <- jsonlite::fromJSON(p_new_game, simplifyVector = FALSE)
+
+ok("End-to-end nightly close-out grades pick, creates preliminary games/<id>.json, sets flags, and never alters predictions",
+   nc_e2e$n_changed == 1L &&
+     file.exists(p_new_game) &&
+     identical(new_game_obj$source, "nightly_preliminary") &&
+     identical(new_game_obj$data$slate_label, "Week 5: Nov 21 - Nov 27") &&
+     isTRUE(row_after$is_completed) &&
+     isTRUE(row_after$has_box_score) &&
+     isTRUE(row_after$has_game_detail) &&
+     identical(row_after$actual_winner, "MEM") &&
+     isTRUE(row_after$prediction_correct) &&
+     identical(row_after$predicted_winner, "MEM") &&
+     identical(row_after$predicted_margin, -3.4) &&
+     identical(row_after$predicted_home_win_prob, 0.391) &&
+     identical(row_after$predicted_away_win_prob, 0.609) &&
+     isTRUE(row_after$has_projection) &&
+     identical(row_after$projection_basis, "logged_model_margin"))
+
+unlink(nc_dir, recursive = TRUE)
 
 cat(sprintf("\n%d checks, %d failure(s).\n", checks, failures))
 if (failures > 0L) quit(status = 1L)

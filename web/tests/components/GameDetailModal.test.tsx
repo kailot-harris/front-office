@@ -1646,3 +1646,29 @@ describe('GameDetailModal with a filled game_flow', () => {
     errSpy.mockRestore();
   });
 });
+
+describe('GameDetailModal nightly preliminary box score note (#372)', () => {
+  it('shows "Preliminary box score, finalized overnight" when source ends in _preliminary', async () => {
+    const preliminaryEnvelope: GameDetailEnvelope = {
+      ...makeDetailEnvelope({ explainability: null }),
+      source: 'nightly_preliminary',
+    };
+    stubFetchJson(preliminaryEnvelope);
+
+    render(<GameDetailModal matchup={makeMatchup()} onClose={vi.fn()} />);
+    await screen.findByText('Player Box Score');
+
+    expect(screen.getByTestId('preliminary-box-note')).toHaveTextContent(
+      'Preliminary box score, finalized overnight',
+    );
+  });
+
+  it('hides the preliminary note once the morning run clears source', async () => {
+    stubFetchJson(makeDetailEnvelope());
+
+    render(<GameDetailModal matchup={makeMatchup()} onClose={vi.fn()} />);
+    await screen.findByText('Player Box Score');
+
+    expect(screen.queryByTestId('preliminary-box-note')).not.toBeInTheDocument();
+  });
+});

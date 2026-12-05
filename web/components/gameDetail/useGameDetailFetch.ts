@@ -50,6 +50,8 @@ export interface GameDetailFetchState {
   detail: GameDetailPayload | null;
   /** Envelope generated_at timestamp from the fetched file, if present. */
   generatedAt: string | null;
+  /** Optional envelope provenance tag (e.g. "nightly_preliminary"), null when morning-finalized. */
+  source: string | null;
   /** Keyed by game so a previous game's payload never renders under the next game. */
   explFile: { gameId: string; data: GameExplainabilityPayload } | null;
   loading: boolean;
@@ -72,6 +74,7 @@ export function useGameDetailFetch(
 ): GameDetailFetchState {
   const [detail, setDetail] = useState<GameDetailPayload | null>(null);
   const [generatedAt, setGeneratedAt] = useState<string | null>(null);
+  const [source, setSource] = useState<string | null>(null);
   const [explFile, setExplFile] = useState<GameDetailFetchState['explFile']>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -85,6 +88,7 @@ export function useGameDetailFetch(
   useEffect(() => {
     setDetail(null);
     setGeneratedAt(null);
+    setSource(null);
     setExplFile(null);
     setError(null);
   }, [gameId, fetchKind]);
@@ -118,9 +122,14 @@ export function useGameDetailFetch(
             raw && typeof raw === 'object' && 'generated_at' in raw && typeof (raw as { generated_at?: unknown }).generated_at === 'string'
               ? (raw as { generated_at: string }).generated_at
               : null;
+          const src =
+            raw && typeof raw === 'object' && 'source' in raw && typeof (raw as { source?: unknown }).source === 'string'
+              ? (raw as { source: string }).source
+              : null;
           if (!cancelled) {
             setDetail(payload);
             setGeneratedAt(genAt);
+            setSource(src);
             setLoading(false);
           }
         } else {
@@ -158,5 +167,5 @@ export function useGameDetailFetch(
     };
   }, [gameId, fetchKind, retryToken, reportMissing]);
 
-  return { detail, generatedAt, explFile, loading, error, retry };
+  return { detail, generatedAt, source, explFile, loading, error, retry };
 }

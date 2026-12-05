@@ -887,13 +887,21 @@ describe('Game detail dataset contracts (v3 §6 item 6)', () => {
     // Issue #147: attribution is no longer inline in matchups_slates.json. Each game's
     // attribution lives in exactly one file, so the old "inline deep-equals file" parity
     // check is replaced by "one source per game, never both, never neither".
+    const isPreliminary = (env: GameDetailEnvelope | undefined): boolean =>
+      typeof env?.source === 'string' && env.source.endsWith('_preliminary');
+
     const failures: string[] = [];
     let detailExplCount = 0;
+    let preliminaryCount = 0;
     let projectedSourceCount = 0;
 
     for (const { gameId, envelope } of loadedGames) {
       const ex = envelope.data.explainability;
       if (ex === null) {
+        if (isPreliminary(envelope)) {
+          preliminaryCount++;
+          continue;
+        }
         failures.push(`games/${gameId}.json: expected non-null explainability`);
         continue;
       }
@@ -906,23 +914,30 @@ describe('Game detail dataset contracts (v3 §6 item 6)', () => {
       }
       if (!g.has_projection) continue;
 
-      const inDetail = g.has_game_detail === true && detailById.has(g.game_id);
+      const detailEnv = detailById.get(g.game_id);
+      const inDetail = g.has_game_detail === true && detailEnv !== undefined;
+      const inDetailWithExpl = inDetail && detailEnv.data.explainability !== null;
       const inExpl = explById.has(g.game_id);
-      if (inDetail && inExpl) {
+      if (inDetailWithExpl && inExpl) {
         failures.push(
           `matchups[${g.game_id}]: attribution in both games/${g.game_id}.json and explainability/${g.game_id}.json`,
         );
         continue;
       }
-      if (!inDetail && !inExpl) {
+      if (!inDetailWithExpl && !inExpl) {
+        if (inDetail && isPreliminary(detailEnv)) {
+          // Nightly close-out (#372) may skip attribution when pregame inputs are not committed.
+          projectedSourceCount++;
+          continue;
+        }
         failures.push(
           `matchups[${g.game_id}]: projected game has no attribution source (has_game_detail=${String(g.has_game_detail)}, has_explainability=${String(g.has_explainability)})`,
         );
         continue;
       }
 
-      const label = inDetail ? `games/${g.game_id}.json` : `explainability/${g.game_id}.json`;
-      const ex = inDetail ? detailById.get(g.game_id)!.data.explainability : explById.get(g.game_id)!.data;
+      const label = inDetailWithExpl ? `games/${g.game_id}.json` : `explainability/${g.game_id}.json`;
+      const ex = inDetailWithExpl ? detailEnv!.data.explainability : explById.get(g.game_id)!.data;
       if (ex === null || ex === undefined) {
         failures.push(`${label}: projected game has null explainability`);
         continue;
@@ -950,11 +965,13 @@ describe('Game detail dataset contracts (v3 §6 item 6)', () => {
     // Every mismatch is reported, not only the first (2026-11-16: five games disagreed
     // and the log named one).
     expect(failures, `${failures.length} failure(s):\n${failures.join('\n')}`).toEqual([]);
-    expect(detailExplCount).toBe(loadedGames.length);
+    expect(detailExplCount + preliminaryCount).toBe(loadedGames.length);
     expect(projectedSourceCount).toBe(matchups.games_with_projection);
   });
 
   it('10. waterfall veracity & Normal CDF invariants across games/*.json and each row\'s attribution source', () => {
+    const isPreliminary = (env: GameDetailEnvelope | undefined): boolean =>
+      typeof env?.source === 'string' && env.source.endsWith('_preliminary');
     const failures: string[] = [];
     let primaryEnsembleCount = 0;
     let waterfallCount = 0;
@@ -963,6 +980,7 @@ describe('Game detail dataset contracts (v3 §6 item 6)', () => {
     for (const { gameId, envelope } of loadedGames) {
       const d = envelope.data;
       if (!d.explainability) {
+        if (isPreliminary(envelope)) continue;
         failures.push(`games/${gameId}.json: null explainability`);
         continue;
       }
@@ -971,14 +989,16 @@ describe('Game detail dataset contracts (v3 §6 item 6)', () => {
         `games/${gameId}.json`,
         d.explainability,
         slateGame?.log_source ?? null,
-        d.is_completed,
+        d.is_completed && !isPreliminary(envelope),
         failures,
       );
     }
 
     for (const g of matchups.matchups) {
+      const detailEnv = detailById.get(g.game_id);
       const src = attributionFor(g);
       if (!src || !src.ex) {
+        if (isPreliminary(detailEnv)) continue;
         failures.push(`matchups[${g.game_id}]: no attribution source with non-null explainability`);
         continue;
       }
@@ -986,9 +1006,10 @@ describe('Game detail dataset contracts (v3 §6 item 6)', () => {
         `matchups[${g.game_id}] via ${src.label}`,
         src.ex,
         g.log_source ?? null,
-        // Graded = completed AND box score in. A row the live-results refresh
-        // has completed (has_box_score=false) is not graded yet.
-        g.is_completed && g.has_box_score === true,
+        // Graded = completed AND morning-finalized box score in. A row the
+        // live-results refresh completed (no box score yet, or nightly preliminary)
+        // is graded by prediction_accuracy_logger.R in the morning run.
+        g.is_completed && g.has_box_score === true && !isPreliminary(detailEnv),
         failures,
       );
       if (stats.isPrimaryEnsemble) primaryEnsembleCount++;
