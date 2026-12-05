@@ -1157,6 +1157,41 @@ describe('GameDetailModal empirical Phase 1 views & box score sorting', () => {
     expect(screen.getByText('Entering Baselines vs Realized Four Factors')).toBeInTheDocument();
   });
 
+  it('opens a completed game on the Game flow tab for ?section=flow and drops the param', async () => {
+    stubFetchJson(makeDetailEnvelope());
+    window.history.replaceState(null, '', '/matchups/?game=401909299&section=flow');
+    try {
+      render(
+        <GameDetailModal
+          matchup={makeMatchup({ has_game_detail: true, is_completed: true })}
+          onClose={vi.fn()}
+        />,
+      );
+      const flowTab = await screen.findByRole('tab', { name: 'Game flow' });
+      expect(flowTab).toHaveAttribute('aria-selected', 'true');
+      expect(screen.getByRole('tab', { name: /Box Score/i })).toHaveAttribute('aria-selected', 'false');
+      expect(window.location.search).toBe('?game=401909299');
+    } finally {
+      window.history.replaceState(null, '', '/');
+    }
+  });
+
+  it('ignores ?section=flow for an unplayed game and keeps the param', () => {
+    window.history.replaceState(null, '', '/matchups/?section=flow');
+    try {
+      render(
+        <GameDetailModal
+          matchup={makeMatchup({ is_completed: false, has_game_detail: false })}
+          onClose={vi.fn()}
+        />,
+      );
+      expect(screen.queryByRole('tab', { name: 'Game flow' })).not.toBeInTheDocument();
+      expect(window.location.search).toBe('?section=flow');
+    } finally {
+      window.history.replaceState(null, '', '/');
+    }
+  });
+
   it('shows "Travel data unavailable" instead of a number for the schedule step when travel context is missing', async () => {
     const user = userEvent.setup();
     const base = makeExplainability();

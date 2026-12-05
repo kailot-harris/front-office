@@ -74,6 +74,19 @@ function getFocusableElements(container: HTMLElement): HTMLElement[] {
 
 
 /**
+ * True when the URL asks for the Game flow tab (?section=flow). Removes the param so it
+ * applies only to the game the link opened.
+ */
+function consumeFlowSectionParam(): boolean {
+  if (typeof window === 'undefined') return false;
+  const url = new URL(window.location.href);
+  if (url.searchParams.get('section') !== 'flow') return false;
+  url.searchParams.delete('section');
+  window.history.replaceState(window.history.state, '', url.toString());
+  return true;
+}
+
+/**
  * Accessible modal displaying empirical game box score, efficiency & Four
  * Factors, play-style context splits, and top performers per MatchupGame.
  */
@@ -129,11 +142,15 @@ export const GameDetailModal: React.FC<GameDetailModalProps> = ({
     retry();
   }, [retry]);
 
-  // Reset per-game UI state when switching games or closing.
+  // Reset per-game UI state when switching games or closing. A deep link with
+  // ?section=flow (the landing page's Replay link) opens a completed game on its
+  // Game flow tab; the param is read once and removed so a later game opens as usual.
+  const matchupCompleted = matchup?.is_completed === true;
   useEffect(() => {
-    setActiveSection(hasExplainabilityFile ? 'attribution' : 'box_score');
+    const wantsFlow = gameId !== null && matchupCompleted && consumeFlowSectionParam();
+    setActiveSection(wantsFlow ? 'game_flow' : hasExplainabilityFile ? 'attribution' : 'box_score');
     resetBox('away');
-  }, [gameId, hasExplainabilityFile, resetBox]);
+  }, [gameId, matchupCompleted, hasExplainabilityFile, resetBox]);
 
   // If a detail file arrives without box_score while explainability is present,
   // default cleanly into Attribution & SHAP instead of leaving an empty box view.
