@@ -3,7 +3,7 @@ import fixture from '../../fixtures/live/sim_summary_q3.json';
 import { adaptSummary, type BoxPlayer, type BoxTeam, type LivePlay } from '@/lib/live/espnAdapter';
 import { advancedPlayers, advancedTeams, effectiveFg, gameScore, possessions, teamTotals, trueShooting, usage } from '@/lib/live/boxStats';
 import { keyMoments, RUN_MIN } from '@/lib/live/keyMoments';
-import { buildRotation, onCourtNow } from '@/lib/live/rotation';
+import { buildRotation, LINEUP_SIZE, maxAbsPlusMinus, onCourtNow, type TeamRotation } from '@/lib/live/rotation';
 import { gameSecondsAt, periodLabel, periodStartGameSec, formatClock } from '@/lib/live/liveClock';
 import { hotCold, hotColdStatus } from '@/lib/live/hotCold';
 
@@ -114,7 +114,8 @@ describe('rotation (sim game paused at Q3 5:00)', () => {
   if (!s.ok || !s.box) throw new Error('fixture did not parse');
   const { plays, box } = s;
   const nowSec = gameSecondsAt(3, 300);
-  const rot = buildRotation(plays, box, nowSec);
+  const homeId = (fixture as { header: { competitions: { competitors: { id: string; homeAway: string }[] }[] } }).header.competitions[0].competitors.find((c) => c.homeAway === 'home')!.id;
+  const rot = buildRotation(plays, box, nowSec, homeId);
   const raw = (fixture as { boxscore: { players: { team: { id: string }; statistics: { athletes: { active: boolean; athlete: { id: string } }[] }[] }[] } }).boxscore.players;
 
   it('puts exactly the five players the feed marks active on the floor for each team', () => {
@@ -143,11 +144,62 @@ describe('rotation (sim game paused at Q3 5:00)', () => {
       pl(2, 650, 'Substitution', ['e', 'b']), // e back in for b
       pl(2, 640, 'Injury Update', ['b']), // an injury note does not put b on the floor
     ];
-    const r = buildRotation(plays2, { teams: [t] }, gameSecondsAt(2, 600));
+    const r = buildRotation(plays2, { teams: [t] }, gameSecondsAt(2, 600), 'T');
     const on = [...onCourtNow(r).T].sort();
     expect(on).toEqual(['a', 'c', 'd', 'e', 'f']);
     const e = r[0].players.find((p) => p.id === 'e')!;
-    expect(e.stints).toEqual([{ start: 0, end: 720 }, { start: 790, end: 840 }]);
+    expect(e.stints).toEqual([{ start: 0, end: 720, plusMinus: 0 }, { start: 790, end: 840, plusMinus: 0 }]);
+  });
+});
+
+describe('rotation plus-minus', () => {
+  const s = adaptSummary(fixture);
+  if (!s.ok || !s.box) throw new Error('fixture did not parse');
+  const { plays, box } = s;
+  const nowSec = gameSecondsAt(3, 300);
+  const homeId = (fixture as { header: { competitions: { competitors: { id: string; homeAway: string }[] }[] } }).header.competitions[0].competitors.find((c) => c.homeAway === 'home')!.id;
+  const rot = buildRotation(plays, box, nowSec, homeId);
+  const last = [...plays].sort((a, b) => a.seq - b.seq).at(-1)!;
+
+  it('lineup stretches tile the game so far and add up to the team margin', () => {
+    for (const team of rot) {
+      const sign = team.teamId === homeId ? 1 : -1;
+      expect(team.stretches[0].start).toBe(0);
+      expect(team.stretches.at(-1)!.end).toBe(nowSec);
+      for (let i = 1; i < team.stretches.length; i++) expect(team.stretches[i].start).toBe(team.stretches[i - 1].end);
+      expect(team.stretches.reduce((n, x) => n + x.plusMinus, 0)).toBe(sign * (last.homeScore - last.awayScore));
+      for (const x of team.stretches) expect(x.lineup).toHaveLength(LINEUP_SIZE);
+    }
+  });
+  it('the two teams mirror each other and stints sum to five times the margin', () => {
+    const [a, b] = rot;
+    const total = (t: TeamRotation) => t.stretches.reduce((n, x) => n + x.plusMinus, 0);
+    expect(total(a)).toBe(-total(b));
+    for (const team of rot) {
+      const stintSum = team.players.reduce((n, p) => n + p.stints.reduce((m, x) => m + x.plusMinus, 0), 0);
+      expect(stintSum).toBe(LINEUP_SIZE * total(team));
+    }
+  });
+  it('credits free throws after a substitution to the incoming five, in play order', () => {
+    const t: BoxTeam = { teamId: 'H', abbr: 'H', players: ['a', 'b', 'c', 'd', 'e', 'f'].map((id, i) => bp({ id, starter: i < 5, min: 1 })) };
+    const pl = (clockSec: number, home: number, away: number, type: string, athletes: string[]): LivePlay => ({ ...sp(1, clockSec, home, away), scoring: false, type, athletes });
+    seq = 0;
+    const plays2 = [
+      pl(600, 2, 0, 'Jump Shot', ['a']),
+      pl(500, 3, 0, 'Free Throw 1 of 2', ['b']),
+      pl(500, 3, 0, 'Substitution', ['f', 'b']),
+      pl(500, 4, 0, 'Free Throw 2 of 2', ['f']),
+      pl(400, 4, 3, 'Jump Shot', []),
+    ];
+    const r = buildRotation(plays2, { teams: [t] }, gameSecondsAt(1, 400), 'H')[0];
+    const stint = (id: string) => r.players.find((p) => p.id === id)!.stints;
+    expect(stint('b')).toEqual([{ start: 0, end: 220, plusMinus: 3 }]);
+    expect(stint('f')).toEqual([{ start: 220, end: 320, plusMinus: -2 }]);
+    expect(r.stretches.map((x) => x.plusMinus)).toEqual([3, -2]);
+    expect(maxAbsPlusMinus([r])).toBe(3);
+    // the away side reads the same plays with the sign flipped
+    const away = buildRotation(plays2, { teams: [t] }, gameSecondsAt(1, 400), 'other')[0];
+    expect(away.stretches.map((x) => x.plusMinus)).toEqual([-3, 2]);
   });
 });
 

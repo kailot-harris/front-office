@@ -63,6 +63,15 @@ describe('GameDetail', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Rotation' }));
     expect(screen.getByTestId('rotation-PHI')).toBeInTheDocument();
     expect(screen.getByTestId('rotation-ATL')).toBeInTheDocument();
+    // +/- heat is the default: a lineup strip per team, every stint bar carries its margin, and a legend
+    expect(screen.getByTestId('rotation-heat-legend')).toBeInTheDocument();
+    expect(screen.getByTestId('stretches-PHI').querySelectorAll('rect').length).toBeGreaterThan(0);
+    const bars = screen.getByTestId('rotation-ATL').querySelectorAll('rect[data-pm]:not([data-stretch])');
+    expect(bars.length).toBeGreaterThan(0);
+    expect(bars[0].querySelector('title')!.textContent).toMatch(/ATL [+-]?\d+$/);
+    fireEvent.click(screen.getByRole('button', { name: 'Starter / bench' }));
+    expect(screen.queryByTestId('stretches-PHI')).toBeNull();
+    expect(screen.queryByTestId('rotation-heat-legend')).toBeNull();
 
     fireEvent.click(screen.getByRole('tab', { name: 'Hot & cold' }));
     expect(within(screen.getByTestId('hotcold-ATL')).getAllByText('no season data').length).toBeGreaterThan(0);
