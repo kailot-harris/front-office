@@ -22,7 +22,7 @@ const MARGIN = 2.5;
 const CTX: PlayWpContext = { homeId: '1', awayId: '8', homeAbbr: 'ATL', awayAbbr: 'DET', margin: MARGIN, sigma: SIGMA, model: MODEL };
 
 const play = (seq: number, o: Partial<LivePlay> = {}): LivePlay => ({
-  seq, period: 2, clockSec: 600, homeScore: 7, awayScore: 3, text: '', scoring: false, type: 'Rush', teamId: '1', driveId: 'd',
+  seq, order: o.order ?? seq, period: 2, clockSec: 600, homeScore: 7, awayScore: 3, text: '', scoring: false, type: 'Rush', teamId: '1', driveId: 'd',
   downDistance: '1st & 10', ballOn: 'ATL 25', yards: 4, turnover: false, penalty: false, ...o,
 });
 const scoreClock = (p: LivePlay) => liveHomeWp({ state: 'in', lead: p.homeScore - p.awayScore, period: p.period, clockSec: p.clockSec, margin: MARGIN, sigma: SIGMA });
@@ -63,7 +63,7 @@ describe('playHomeWps', () => {
     expect(w[2]).toBe(scoreClock(c));
   });
 
-  it('returns values aligned to plays sorted by seq, whatever the input order', () => {
+  it('returns values aligned to plays in feed order, whatever the input order', () => {
     const plays = [play(1), play(2, { downDistance: '2nd & 6' }), play(3, { downDistance: '3rd & 2' })];
     expect(playHomeWps([plays[2], plays[0], plays[1]], CTX)).toEqual(playHomeWps(plays, CTX));
   });
@@ -97,5 +97,15 @@ describe('playHomeWps', () => {
     expect(playHomeWps([a], { ...CTX, current: { ...current, lead: 11 } })[0]).toBe(scoreClock(a));
     // Incomplete scoreboard situation: not used.
     expect(playHomeWps([a], { ...CTX, current: { ...current, down: null } })[0]).toBe(scoreClock(a));
+  });
+});
+
+describe('play order', () => {
+  it('follows feed order, not seq: a late-logged play (high seq) keeps its place in the game', () => {
+    const a = play(1, { order: 0, clockSec: 600 });
+    const late = play(99, { order: 1, clockSec: 570, downDistance: '2nd & 6', ballOn: 'ATL 29' });
+    const c = play(2, { order: 2, clockSec: 540, downDistance: '3rd & 2', ballOn: 'ATL 33' });
+    const relabeled = [a, { ...late, seq: 2 }, { ...c, seq: 3 }];
+    expect(playHomeWps([c, late, a], CTX)).toEqual(playHomeWps(relabeled, CTX));
   });
 });

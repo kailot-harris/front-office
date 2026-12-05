@@ -71,11 +71,11 @@ export const kickoffWp = (ctx: Pick<PlayWpContext, 'margin' | 'sigma'>) =>
   liveHomeWp({ state: 'in', lead: 0, period: 1, clockSec: REGULATION_PERIOD_SEC, margin: ctx.margin, sigma: ctx.sigma });
 
 /**
- * Home win probability after each play, aligned to `plays` sorted by seq
- * (the returned array's i-th value belongs to the i-th play in seq order).
+ * Home win probability after each play, aligned to `plays` sorted by feed order (`order`)
+ * (the returned array's i-th value belongs to the i-th play in game order).
  */
 export function playHomeWps(plays: readonly LivePlay[], ctx: PlayWpContext): number[] {
-  const sorted = [...plays].sort((a, b) => a.seq - b.seq);
+  const sorted = [...plays].sort((a, b) => a.order - b.order);
   const model = ctx.model && ctx.model.status === 'shipped' ? ctx.model : null;
   if (!model) return sorted.map((p) => scoreClockWp(p, ctx));
   const fb = { phase: 'in' as const, sigma: ctx.sigma };

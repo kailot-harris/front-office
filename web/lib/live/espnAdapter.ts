@@ -272,7 +272,11 @@ const DrivesSchema = z.object({
 });
 
 export interface LivePlay {
+  /** ESPN sequenceNumber: a stable id for the play, in the order it was logged. A late-logged or corrected play
+   *  can get a higher number than its place in the game, so never sort by it; use `order`. */
   seq: number;
+  /** Position in ESPN's feed (drives in order, plays in order within each drive), which is game order. Sort by this. */
+  order: number;
   period: number;
   clockSec: number;
   homeScore: number;
@@ -521,6 +525,7 @@ export function adaptSummary(raw: unknown): ParsedSummary {
       seenPlays.add(key);
       plays.push({
         seq,
+        order: plays.length,
         period: r.data.period.number,
         clockSec,
         homeScore: r.data.homeScore,
@@ -540,7 +545,7 @@ export function adaptSummary(raw: unknown): ParsedSummary {
   }
   const total = plays.length + skipped;
   if (total > 0 && skipped / total > 0.5) return { ok: false, error: `${skipped} of ${total} plays failed the schema` };
-  plays.sort((a, b) => a.seq - b.seq);
+  plays.sort((a, b) => a.order - b.order);
   return { ok: true, plays, drives, skipped, box, teamStats };
 }
 

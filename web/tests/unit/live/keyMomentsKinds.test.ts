@@ -30,7 +30,7 @@ const parse = (raw: unknown): LiveWpModel => {
 };
 
 const base = (o: Partial<LivePlay> = {}): LivePlay => ({
-  seq: 1, period: 2, clockSec: 600, homeScore: 0, awayScore: 0, text: '', scoring: false, type: 'Rush', teamId: '1', driveId: 'd',
+  seq: 1, order: o.order ?? o.seq ?? 1, period: 2, clockSec: 600, homeScore: 0, awayScore: 0, text: '', scoring: false, type: 'Rush', teamId: '1', driveId: 'd',
   downDistance: '1st & 10', ballOn: 'ATL 25', yards: 4, turnover: false, penalty: false, ...o,
 });
 
@@ -105,7 +105,7 @@ describe('key moments with the situation model', () => {
     }
     for (const n of counts.values()) expect(n).toBeLessThanOrEqual(maxPerKind(SWING_COUNT));
     // Deltas come from playHomeWps.
-    const sorted = [...s.plays].sort((a, b) => a.seq - b.seq);
+    const sorted = [...s.plays].sort((a, b) => a.order - b.order);
     const wps = playHomeWps(sorted, { ...ctx, margin: -4.2, sigma: 12.6 });
     for (const x of k.swings) expect(x.wpAfter).toBe(wps[sorted.findIndex((p) => p.seq === x.seq)]);
   });

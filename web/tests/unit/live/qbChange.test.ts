@@ -37,7 +37,7 @@ let seq = 0;
 function play(text: string, teamId: string | null = KC): LivePlay {
   seq += 1;
   return {
-    seq, period: 1, clockSec: 900 - seq, homeScore: 0, awayScore: 0, text, scoring: false, type: 'Pass',
+    seq, order: seq, period: 1, clockSec: 900 - seq, homeScore: 0, awayScore: 0, text, scoring: false, type: 'Pass',
     teamId, driveId: null, downDistance: null, ballOn: null, yards: null, turnover: false, penalty: false,
   };
 }
@@ -134,7 +134,7 @@ describe('detectQbChange', () => {
     expect(detectQbChange([pass('S.Bennett', null), pass('S.Bennett', null)], KC, kcRoster, MIN).active).toBe(false);
   });
 
-  it('uses play order (seq), not array order, and the file pass count', () => {
+  it('uses play order (feed order), not array order, and the file pass count', () => {
     const a = pass('J.Fields');
     const b = pass('J.Fields');
     const c = pass('P.Mahomes');

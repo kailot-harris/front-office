@@ -90,7 +90,7 @@ function drive(id: string, teamId: string, extra: Partial<LiveDrive> = {}): Live
   return { id, teamId, abbr: teamId === HOME ? 'HOM' : 'AWY', period: 1, startClock: '15:00', startText: 'AWY 25', endText: '', plays: 3, yards: 20, time: '2:00', result: 'Punt', isScore: false, inProgress: false, ...extra };
 }
 function play(seq: number, driveId: string, period: number, clockSec: number): LivePlay {
-  return { seq, period, clockSec, homeScore: 0, awayScore: 0, text: '', scoring: false, type: 'Rush', teamId: null, driveId, downDistance: null, ballOn: null, yards: null, turnover: false, penalty: false };
+  return { seq, order: seq, period, clockSec, homeScore: 0, awayScore: 0, text: '', scoring: false, type: 'Rush', teamId: null, driveId, downDistance: null, ballOn: null, yards: null, turnover: false, penalty: false };
 }
 const drives = [drive('d1', AWAY), drive('d2', HOME, { result: 'Touchdown', isScore: true }), drive('d3', AWAY, { inProgress: true, result: '' }), drive('ghost', HOME)];
 const plays = [play(1, 'd1', 1, 900), play(2, 'd1', 1, 780), play(3, 'd2', 1, 600), play(4, 'd2', 1, 300), play(5, 'd3', 2, 850)];

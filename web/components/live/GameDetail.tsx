@@ -55,8 +55,8 @@ const thName = `${th} text-left ${sticky}`;
 
 function WholeGameCurve({ plays, margin, sigma, label, situation }: { plays: LivePlay[]; margin: number; sigma: number; label: string; situation: MomentsContext | null }) {
   const wps = useMemo(() => (situation ? playHomeWps(plays, { ...situation, margin, sigma }) : null), [plays, margin, sigma, situation]);
-  // playHomeWps is aligned to plays sorted by seq; the summary's plays already are.
-  const sorted = wps ? [...plays].sort((a, b) => a.seq - b.seq) : plays;
+  // playHomeWps is aligned to plays sorted by feed order; the summary's plays already are.
+  const sorted = wps ? [...plays].sort((a, b) => a.order - b.order) : plays;
   const pts = sorted.map((p, i) => ({
     x: gameSecondsAt(p.period, p.clockSec),
     y: wps ? wps[i] : liveHomeWp({ state: 'in', lead: p.homeScore - p.awayScore, period: p.period, clockSec: p.clockSec, margin, sigma }),
@@ -277,7 +277,7 @@ export interface DrivesTabProps {
   plays: LivePlay[];
   homeId: string;
   awayId: string;
-  /** Home win probability after each play (plays sorted by seq). Without it the table shows no heat. */
+  /** Home win probability after each play (plays in game order). Without it the table shows no heat. */
   homeWps?: readonly number[];
   /** Home win probability before the first play (the pregame number at a 0-0 score). */
   kickoffHomeWp: number;
@@ -533,7 +533,7 @@ export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, si
     }
     return out;
   }, [qbRosters, summary.plays, homeAbbr, awayAbbr, live.home.espnId, live.away.espnId]);
-  // Drive heat input: home WP after each play (plays in seq order), the same series the Game flow curve
+  // Drive heat input: home WP after each play (plays in game order), the same series the Game flow curve
   // uses (situation-aware with the shipped model, score-and-clock without), and the pregame number at 0-0.
   const kickoffHomeWp = liveHomeWp({ state: 'pre', lead: 0, period: 1, clockSec: 0, margin, sigma });
   const driveWps = useMemo(
@@ -541,7 +541,7 @@ export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, si
       situation
         ? playHomeWps(summary.plays, { ...situation, margin, sigma })
         : [...summary.plays]
-            .sort((a, b) => a.seq - b.seq)
+            .sort((a, b) => a.order - b.order)
             .map((p) => liveHomeWp({ state: 'in', lead: p.homeScore - p.awayScore, period: p.period, clockSec: p.clockSec, margin, sigma })),
     [summary.plays, margin, sigma, situation],
   );

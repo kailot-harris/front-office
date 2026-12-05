@@ -9,15 +9,15 @@ function drive(id: string, teamId: string | null, extra: Partial<LiveDrive> = {}
   return { id, teamId, abbr: teamId === HOME ? 'HOM' : 'AWY', period: 1, startClock: '', startText: '', endText: '', plays: null, yards: null, time: '', result: 'Punt', isScore: false, inProgress: false, ...extra };
 }
 function play(seq: number, driveId: string | null, period: number, clockSec: number): LivePlay {
-  return { seq, period, clockSec, homeScore: 0, awayScore: 0, text: '', scoring: false, type: 'Rush', teamId: null, driveId, downDistance: null, ballOn: null, yards: null, turnover: false, penalty: false };
+  return { seq, order: seq, period, clockSec, homeScore: 0, awayScore: 0, text: '', scoring: false, type: 'Rush', teamId: null, driveId, downDistance: null, ballOn: null, yards: null, turnover: false, penalty: false };
 }
 
 // Away receives the kickoff (d1, plays 1-2), home answers (d2, plays 3-4), away drive in progress (d3, play 5).
 const drives = [drive('d1', AWAY), drive('d2', HOME), drive('d3', AWAY, { inProgress: true, result: '' })];
-// Deliberately out of seq order: driveHeat sorts by seq before aligning homeWps.
+// Deliberately out of game order: driveHeat sorts by feed order before aligning homeWps.
 const plays = [play(3, 'd2', 1, 600), play(1, 'd1', 1, 900), play(2, 'd1', 1, 780), play(5, 'd3', 2, 850), play(4, 'd2', 1, 300)];
 const KICKOFF = 0.6;
-// Home WP after plays seq 1..5.
+// Home WP after plays 1..5 in game order.
 const wps = [0.58, 0.5, 0.55, 0.7, 0.65];
 
 describe('driveHeat', () => {

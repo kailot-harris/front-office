@@ -9,7 +9,7 @@
  *   swing = (home WP after the drive's last play - home WP before its first play)
  *           signed for the offense (offense gained = positive)
  *
- * "Before the first play" is the home WP after the previous play in seq order;
+ * "Before the first play" is the home WP after the previous play in game order;
  * for the game's first play it is the kickoff home WP the caller passes in.
  * A drive whose plays are not in the play list (or whose offense is unknown)
  * gets a null swing: no value is made up for it. The colour scale is the
@@ -58,8 +58,8 @@ export function driveHeat(
   homeId: string,
   kickoffHomeWp: number,
 ): DriveHeatResult {
-  const sorted = [...plays].sort((a, b) => a.seq - b.seq);
-  // First and last index (in seq order) of each drive's plays.
+  const sorted = [...plays].sort((a, b) => a.order - b.order);
+  // First and last index (in game order) of each drive's plays.
   const span = new Map<string, { first: number; last: number }>();
   sorted.forEach((p, i) => {
     if (p.driveId == null) return;

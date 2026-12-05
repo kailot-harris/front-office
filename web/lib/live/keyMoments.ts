@@ -211,7 +211,7 @@ export function keyMoments(
   swingCount = SWING_COUNT,
   situation: MomentsContext | null = null,
 ): KeyMoments {
-  const sorted = [...plays].sort((a, b) => a.seq - b.seq);
+  const sorted = [...plays].sort((a, b) => a.order - b.order);
   const situational = situation != null && situation.model != null && situation.model.status === 'shipped';
   // Without the shipped model, playHomeWps returns the score-and-clock numbers (the team ids are then unused).
   const wps = situational
