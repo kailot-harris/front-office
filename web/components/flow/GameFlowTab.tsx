@@ -13,6 +13,7 @@ import { nbaBurstEnds, nbaGameSec } from '@/lib/flow/nbaReplay';
 import { formatClock, periodEndGameSec, periodLabel, periodStartGameSec } from '@/lib/live/liveClock';
 import { REGULATION_PERIODS } from '@/lib/gameClock';
 import { GameFlowReplay } from '@/components/flow/GameFlowReplay';
+import { GameAwardsCard } from '@/components/flow/GameAwardsCard';
 import { NbaFlowStats } from '@/components/flow/NbaFlowStats';
 import { useFlowArchive } from '@/components/flow/useFlowArchive';
 
@@ -34,7 +35,12 @@ export function NbaGameFlowReplay({ archive }: { archive: FlowArchive }) {
       totalX={periodEndGameSec(periodCount)}
       periods={periods}
       playLabel={(p) => `${periodLabel(p.period)} ${formatClock(p.clockSec)}`}
-      renderStats={(index) => <NbaFlowStats archive={archive} index={index} />}
+      renderStats={(index) => (
+        <div className="space-y-3">
+          <GameAwardsCard archive={archive} index={index} />
+          <NbaFlowStats archive={archive} index={index} />
+        </div>
+      )}
     />
   );
 }
