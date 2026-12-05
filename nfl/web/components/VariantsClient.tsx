@@ -1,13 +1,15 @@
 'use client';
 
-import { DiagnosticsDataset } from '@/lib/types';
+import { DiagnosticsDataset, VariantComparison } from '@/lib/types';
 import { Layers, Sliders, Cpu, Shuffle, HelpCircle, Download } from 'lucide-react';
 import { exportToCsv } from '@/lib/exportToCsv';
 import { GlossaryTerm } from './Glossary';
 import { HowToRead } from './HowToRead';
+import { VariantComparisonPanel } from './VariantComparisonPanel';
 
 interface VariantsClientProps {
   data: DiagnosticsDataset;
+  variantComparison?: VariantComparison | null;
 }
 
 const NOT_AVAILABLE = 'not available';
@@ -18,7 +20,7 @@ const fixed4 = (value: number | null | undefined) =>
 const percent = (value: number | undefined) =>
   typeof value === 'number' ? `${(value * 100).toFixed(0)}%` : NOT_AVAILABLE;
 
-export default function VariantsClient({ data }: VariantsClientProps) {
+export default function VariantsClient({ data, variantComparison = null }: VariantsClientProps) {
   const weights = data.ensemble_weights as DiagnosticsDataset['ensemble_weights'] | undefined;
   const ridge = weights?.ridge_massey;
   const elo = weights?.elo_dynamic;
@@ -173,6 +175,8 @@ export default function VariantsClient({ data }: VariantsClientProps) {
           configuration and shown below.
         </p>
       </HowToRead>
+
+      <VariantComparisonPanel comparison={variantComparison} />
 
       {/* Ensemble Weight Visualization Bar */}
       <div className="bg-surface-raised/90 border border-slate-800 rounded-xl p-5 shadow-xl">

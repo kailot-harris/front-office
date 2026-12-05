@@ -122,10 +122,12 @@ describe('summary adapter (real KC @ LAR final)', () => {
   const s = adaptSummary(fixture);
   if (!s.ok) throw new Error('fixture did not parse');
 
-  it('reads every drive and play, in sequence order, ending at the final score', () => {
+  it('reads every drive and play, in feed (game) order, ending at the final score', () => {
     expect(s.drives.length).toBe(18);
     expect(s.plays.length).toBe(177);
     expect(s.skipped).toBe(0);
+    for (let i = 0; i < s.plays.length; i++) expect(s.plays[i].order).toBe(i);
+    // In this feed (as in every 2026 week 10-13 final checked) feed order and sequenceNumber order agree.
     for (let i = 1; i < s.plays.length; i++) expect(s.plays[i].seq).toBeGreaterThan(s.plays[i - 1].seq);
     const last = s.plays[s.plays.length - 1];
     expect([last.homeScore, last.awayScore]).toEqual([10, 17]);
@@ -161,7 +163,7 @@ describe('summary adapter (real KC @ LAR final)', () => {
 
 let seq = 0;
 const sp = (period: number, clockSec: number, homeScore: number, awayScore: number, text = ''): LivePlay => ({
-  seq: ++seq, period, clockSec, homeScore, awayScore, text, scoring: true, type: '', teamId: null, driveId: null,
+  seq: ++seq, order: seq, period, clockSec, homeScore, awayScore, text, scoring: true, type: '', teamId: null, driveId: null,
   downDistance: null, ballOn: null, yards: null, turnover: false, penalty: false,
 });
 

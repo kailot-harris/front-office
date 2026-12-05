@@ -24,6 +24,7 @@ import {
   teamEpa,
   clutch,
   dnaDataset,
+  variantComparison,
 } from '../helpers/datasets';
 import { COACHING_FIGURE_KEYS, COACHING_REMOVED_FIELDS } from './schemas';
 
@@ -1187,5 +1188,38 @@ describe('player DNA - window, null and peer-comp invariants', () => {
       if (noData.has(p.playerId)) expect(p.peerComps).toEqual([]);
       for (const c of p.peerComps) expect(noData.has(c.playerId), `${c.compName} leaked as a peer`).toBe(false);
     }
+  });
+});
+
+describe('variant_comparison.json — Plan C invariants', () => {
+  const vc = variantComparison();
+  const d = diagnostics();
+
+  it('grades all 18 candidates on identical 5,548 walk-forward games with production first', () => {
+    expect(vc.populations).toHaveLength(1);
+    const pop = vc.populations[0];
+    expect(pop.games).toBe(5548);
+    expect(pop.variants).toHaveLength(18);
+    expect(pop.variants[0].id).toBe('prod_ridge_elo_2model');
+    expect(pop.variants[0].provenance).toBe('production');
+
+    for (const v of pop.variants) {
+      expect(v.classification).not.toBeNull();
+      expect(v.accuracyInterval).not.toBeNull();
+      expect(v.classification!.games).toBe(pop.games);
+      expect(v.classification!.breakdowns.team).toHaveLength(32);
+      expect(v.classification!.breakdowns.period).toHaveLength(23);
+      const acc = v.classification!.metrics.accuracy!;
+      expect(v.accuracyInterval!.low).toBeLessThanOrEqual(acc);
+      expect(acc).toBeLessThanOrEqual(v.accuracyInterval!.high);
+    }
+  });
+
+  it('preserves model_diagnostics.json production_backtest n_games and calibration metrics', () => {
+    expect(d.production_backtest).toBeTruthy();
+    expect(d.production_backtest!.candidate).toBe('prod_ridge_elo_2model');
+    expect(d.production_backtest!.n_games).toBe(vc.populations[0].games);
+    expect(d.production_backtest!.brier).not.toBeNull();
+    expect(d.production_backtest!.logloss).not.toBeNull();
   });
 });

@@ -129,10 +129,26 @@ describe('Game Detail Contract Suite (All Game Files)', () => {
   });
 });
 
+/** The matchups_current_week.json fields these parity checks read. */
+interface MatchupRow {
+  game_id: string;
+  has_game_detail?: boolean;
+  has_box_score?: boolean;
+  home_score: number;
+  away_score: number;
+  actual_winner?: string | null;
+  home_team_name?: string;
+  away_team_name?: string;
+  projected_margin?: number | null;
+  home_win_prob?: number | null;
+  home_power_rating?: number | null;
+  away_power_rating?: number | null;
+}
+
 describe('Cross-Dataset Parity: games/<id>.json vs matchups_current_week.json', () => {
   it('asserts that has_game_detail and has_box_score match physical file existence for all matchups', () => {
     expect(fs.existsSync(MATCHUPS_FILE), 'matchups_current_week.json must exist').toBe(true);
-    const rawMatchups = JSON.parse(fs.readFileSync(MATCHUPS_FILE, 'utf8')) as { matchups: any[] };
+    const rawMatchups = JSON.parse(fs.readFileSync(MATCHUPS_FILE, 'utf8')) as { matchups: MatchupRow[] };
     const mismatches: string[] = [];
 
     for (const m of rawMatchups.matchups) {
@@ -160,7 +176,7 @@ describe('Cross-Dataset Parity: games/<id>.json vs matchups_current_week.json', 
 
   it('asserts complete parity across all games with has_game_detail=true without stopping at first mismatch', () => {
     expect(fs.existsSync(MATCHUPS_FILE), 'matchups_current_week.json must exist').toBe(true);
-    const rawMatchups = JSON.parse(fs.readFileSync(MATCHUPS_FILE, 'utf8')) as { matchups: any[] };
+    const rawMatchups = JSON.parse(fs.readFileSync(MATCHUPS_FILE, 'utf8')) as { matchups: MatchupRow[] };
     const matchupsWithDetail = rawMatchups.matchups.filter((m) => m.has_game_detail);
 
     expect(matchupsWithDetail.length).toBeGreaterThanOrEqual(100);

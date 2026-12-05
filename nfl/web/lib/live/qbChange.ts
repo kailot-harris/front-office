@@ -224,7 +224,7 @@ export function detectQbChange(
       if (!byName.has(k)) byName.set(k, q.short);
     }
   }
-  const sorted = [...plays].sort((a, b) => a.seq - b.seq);
+  const sorted = [...plays].sort((a, b) => a.order - b.order);
   const passers: (string | null)[] = [];
   const isQb: boolean[] = [];
   const seqs: number[] = [];
