@@ -8,6 +8,8 @@ import { nbaBurstEnds, nbaGameSec } from '@/lib/flow/nbaReplay';
 import { REPLAY_TICK_MS } from '@/lib/flow/replay';
 import { buildNbaArchive } from '@/lib/flow/nbaArchive';
 import { GENERATED_AT, archiveOf, loadSummary } from '../../unit/flow/fixtures';
+import { resetSeasonLinesCache, seasonLinesUrl } from '@/components/flow/useSeasonLines';
+import { adaptBox } from '@/lib/live/espnAdapter';
 
 const archive = archiveOf('summary_401909088.json');
 const ends = nbaBurstEnds(archive);
@@ -121,5 +123,64 @@ describe('Game flow tab', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Pause' }));
     act(() => vi.advanceTimersByTime(REPLAY_TICK_MS * 3));
     expect(screen.getByTestId('flow-position')).toHaveTextContent('step 3 of 24');
+  });
+});
+
+describe('Game flow sub-tabs (whole-game views)', () => {
+  const leaders = (ids: string[]) => ({
+    season_totals: {
+      players: {
+        player_id: ids,
+        team: ids.map(() => 'DET'),
+        games: ids.map(() => 20),
+        min: ids.map(() => 600),
+        pts: ids.map(() => 100),
+        fga: ids.map(() => 90),
+        fta: ids.map(() => 20),
+        fg3m: ids.map(() => 10),
+        fg3a: ids.map(() => 30),
+      },
+    },
+  });
+
+  afterEach(() => resetSeasonLinesCache());
+
+  it('opens on the replay and lists the four extra views', async () => {
+    stubFetch({ status: 200, body: archive });
+    render(<GameFlowTab gameId={archive.gameId} />);
+    expect(await screen.findByTestId('flow-chart')).toBeInTheDocument();
+    const tabs = screen.getAllByRole('tab').map((t) => t.textContent);
+    expect(tabs).toEqual(['Replay', 'Advanced', 'Key moments', 'Rotation', 'Hot & cold']);
+    expect(screen.getByRole('tab', { name: 'Replay' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('shows the whole-game Advanced, Rotation and Key moments views', async () => {
+    stubFetch({ status: 200, body: archive });
+    render(<GameFlowTab gameId={archive.gameId} />);
+    await screen.findByTestId('flow-chart');
+    fireEvent.click(screen.getByRole('tab', { name: 'Advanced' }));
+    expect(screen.queryByTestId('flow-chart')).not.toBeInTheDocument();
+    expect(screen.getByRole('tabpanel')).toHaveTextContent(/DET/);
+    fireEvent.click(screen.getByRole('tab', { name: 'Rotation' }));
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('Green names finished the game on the floor.');
+    fireEvent.click(screen.getByRole('tab', { name: 'Key moments' }));
+    expect(screen.getByRole('tabpanel')).toHaveTextContent('No win probability was stored for this game.');
+  });
+
+  it('loads season lines only when Hot & cold opens', async () => {
+    const box = adaptBox((loadSummary('summary_401909088.json') as { boxscore: unknown }).boxscore)!;
+    const ids = box.teams.flatMap((t) => t.players.map((p) => p.id));
+    const fetchMock = vi.fn(async (url: string) =>
+      url === seasonLinesUrl()
+        ? ({ ok: true, status: 200, json: async () => leaders(ids) } as Response)
+        : ({ ok: true, status: 200, json: async () => archive } as Response),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    render(<GameFlowTab gameId={archive.gameId} />);
+    await screen.findByTestId('flow-chart');
+    expect(fetchMock).not.toHaveBeenCalledWith(seasonLinesUrl());
+    fireEvent.click(screen.getByRole('tab', { name: 'Hot & cold' }));
+    expect(await screen.findByText(/this game\u2019s minutes/)).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith(seasonLinesUrl());
   });
 });

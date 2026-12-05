@@ -4,8 +4,12 @@
  * "Game flow" tab body for the past-game modal (NBA_analytics#371). Loads
  * flow/<espn_game_id>.json only while the tab is open (useFlowArchive) and replays it.
  * A game with no archive file shows a plain message.
+ *
+ * Sub-tabs: the replay, plus the live companion's Advanced, Key moments, Rotation and
+ * Hot & cold views for the whole game, rebuilt from the same archive file
+ * (lib/flow/nbaArchiveViews.ts).
  */
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Info, Loader2 } from 'lucide-react';
 import type { FlowArchive } from '@/lib/flow/archiveSchema';
 import { flowPoints } from '@/lib/flow/replay';
@@ -16,6 +20,9 @@ import { GameFlowReplay } from '@/components/flow/GameFlowReplay';
 import { GameAwardsCard } from '@/components/flow/GameAwardsCard';
 import { NbaFlowStats } from '@/components/flow/NbaFlowStats';
 import { useFlowArchive } from '@/components/flow/useFlowArchive';
+import { useSeasonLines } from '@/components/flow/useSeasonLines';
+import { archiveViews } from '@/lib/flow/nbaArchiveViews';
+import { AdvancedTab, HotColdTab, KeyMomentsView, RotationTab } from '@/components/live/GameDetail';
 
 export const NO_REPLAY_MESSAGE = 'No replay archived for this game.';
 
@@ -45,9 +52,60 @@ export function NbaGameFlowReplay({ archive }: { archive: FlowArchive }) {
   );
 }
 
+export const FLOW_SUB_TABS = [
+  { id: 'replay', label: 'Replay' },
+  { id: 'advanced', label: 'Advanced' },
+  { id: 'moments', label: 'Key moments' },
+  { id: 'rotation', label: 'Rotation' },
+  { id: 'hotcold', label: 'Hot & cold' },
+] as const;
+export type FlowSubTab = (typeof FLOW_SUB_TABS)[number]['id'];
+
+function SeasonHotCold({ archive, teams }: { archive: FlowArchive; teams: ReturnType<typeof archiveViews>['teams'] }) {
+  const season = useSeasonLines(true);
+  if (season.status === 'loading') return <div role="status" className="text-xs text-slate-400">Loading season lines...</div>;
+  if (season.status === 'error') return <div role="alert" className="text-xs text-slate-300">Season lines could not be loaded.</div>;
+  return <HotColdTab key={archive.gameId} teams={teams} season={season.lines} final />;
+}
+
+export function NbaArchiveDetail({ archive }: { archive: FlowArchive }) {
+  const [tab, setTab] = useState<FlowSubTab>('replay');
+  const views = useMemo(() => (tab === 'replay' ? null : archiveViews(archive)), [archive, tab]);
+  const id = `flow-${archive.gameId}`;
+  return (
+    <div className="space-y-3">
+      <div role="tablist" aria-label="Past game views" className="flex flex-wrap gap-1 border-b border-slate-800">
+        {FLOW_SUB_TABS.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            role="tab"
+            id={`${id}-tab-${t.id}`}
+            aria-selected={tab === t.id}
+            aria-controls={`${id}-panel`}
+            onClick={() => setTab(t.id)}
+            className={`px-3 py-1.5 text-xs font-mono -mb-px border-b-2 ${tab === t.id ? 'border-orange-400 text-white' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
+          >
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-tab-${tab}`}>
+        {tab === 'replay' && <NbaGameFlowReplay archive={archive} />}
+        {views && tab === 'advanced' && <AdvancedTab teams={views.teams} gameSec={views.endSec} />}
+        {views && tab === 'moments' && (
+          <KeyMomentsView km={views.moments} possessionAware={views.hasWp} homeAbbr={archive.home.abbr} awayAbbr={archive.away.abbr} final noWp={!views.hasWp} />
+        )}
+        {views && tab === 'rotation' && <RotationTab rotation={views.rotation} nowSec={views.endSec} period={views.lastPeriod} final />}
+        {views && tab === 'hotcold' && <SeasonHotCold archive={archive} teams={views.teams} />}
+      </div>
+    </div>
+  );
+}
+
 export function GameFlowTab({ gameId }: { gameId: string }) {
   const state = useFlowArchive(gameId, true);
-  if (state.status === 'ready') return <NbaGameFlowReplay archive={state.archive} />;
+  if (state.status === 'ready') return <NbaArchiveDetail archive={state.archive} />;
   if (state.status === 'missing') {
     return (
       <div className="py-12 px-4 flex flex-col items-center justify-center text-center gap-3 bg-surface/50 border border-slate-800 rounded-xl" data-testid="flow-missing">
