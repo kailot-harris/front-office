@@ -196,3 +196,24 @@ test_that("committed web/public/data/data_manifest.json covers the live payload 
   r <- quiet(.assert_manifest_and_coverage(file.path("web", "public", "data"), dry_run = TRUE))
   expect_true(r$pass, info = paste(r$problems, collapse = "; "))
 })
+
+test_that("every published payload has a DM_DESCRIPTIONS line", {
+  pub <- list.files(file.path("web", "public", "data"), pattern = "[.]json$")
+  pub <- setdiff(pub, "data_manifest.json")
+  missing <- pub[!vapply(pub, function(f) is.character(DM_DESCRIPTIONS[[f]]) && nzchar(DM_DESCRIPTIONS[[f]]), logical(1))]
+  expect_equal(missing, character(0))
+})
+
+test_that("manifest entries carry their description, null when absent", {
+  old <- DM_DESCRIPTIONS
+  on.exit(DM_DESCRIPTIONS <<- old, add = TRUE)
+  DM_DESCRIPTIONS <<- list("a.json" = "Test file a.")
+  d <- make_data_dir()
+  m <- build_data_manifest(data_dir = d, schedule_path = file.path(d, "none.rds"))
+  a <- Filter(function(e) e$file == "a.json", m$datasets)[[1]]
+  b <- Filter(function(e) e$file == "b.json", m$datasets)[[1]]
+  expect_equal(a$description, "Test file a.")
+  expect_null(b$description)
+  write_data_manifest(data_dir = d, schedule_path = file.path(d, "none.rds"))
+  expect_match(paste(readLines(file.path(d, "data_manifest.json")), collapse = ""), '"description": ?null')
+})
