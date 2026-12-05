@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "sport": "nba",
-  "generated_at": "2026-12-05T05:10:39Z",
+  "generated_at": "2026-12-05T05:25:04Z",
   "slate_date": "2026-12-05",
   "season_state": "regular",
   "next_milestone": {
@@ -12,7 +12,7 @@
     {
       "game_id": "401909452",
       "game_date": "2026-12-05",
-      "start_time_utc": null,
+      "start_time_utc": "2026-12-06T00:30:00Z",
       "home": "DET",
       "away": "BOS",
       "status": "scheduled",
@@ -28,7 +28,7 @@
     {
       "game_id": "401909453",
       "game_date": "2026-12-05",
-      "start_time_utc": null,
+      "start_time_utc": "2026-12-06T03:00:00Z",
       "home": "POR",
       "away": "MEM",
       "status": "scheduled",
@@ -65,26 +65,26 @@
       "start_time_utc": "2026-12-05T02:30:00Z",
       "home": "DAL",
       "away": "SAS",
-      "status": "scheduled",
+      "status": "final",
       "home_win_prob": 0.2472,
       "away_win_prob": 0.7528,
       "prediction_status": "available",
-      "home_score": null,
-      "away_score": null,
-      "final": false,
+      "home_score": 122,
+      "away_score": 129,
+      "final": true,
       "predicted_winner": "SAS",
-      "hit": null
+      "hit": true
     }
   ],
   "record": {
     "season": {
-      "hits": 199,
-      "games": 317,
+      "hits": 200,
+      "games": 318,
       "excluded": 0
     },
     "last_7": {
-      "hits": 28,
-      "games": 45,
+      "hits": 29,
+      "games": 46,
       "excluded": 0
     }
   },
@@ -106,9 +106,9 @@
     {
       "lo": 70,
       "hi": 80,
-      "predicted_mean": 0.7463,
-      "actual_rate": 0.6429,
-      "games": 84
+      "predicted_mean": 0.7464,
+      "actual_rate": 0.6471,
+      "games": 85
     },
     {
       "lo": 80,
@@ -127,10 +127,10 @@
   ],
   "movers": {
     "metric": "ensemble_net_rating",
-    "as_of": "2026-12-04",
+    "as_of": "2026-12-05",
     "windows": {
       "1": {
-        "compared_to": "2026-12-03",
+        "compared_to": "2026-12-04",
         "items": [
           {
             "team": "ATL",
@@ -165,37 +165,37 @@
         ]
       },
       "7": {
-        "compared_to": "2026-11-27",
+        "compared_to": "2026-11-28",
         "items": [
           {
             "team": "POR",
-            "previous": 0.62,
+            "previous": 0.58,
             "current": 0.92,
-            "delta": 0.3
+            "delta": 0.34
           },
           {
             "team": "LAL",
-            "previous": -1.36,
+            "previous": -1.39,
             "current": -1.1,
-            "delta": 0.26
+            "delta": 0.29
           },
           {
-            "team": "CHI",
-            "previous": -3.86,
-            "current": -4.1,
-            "delta": -0.24
+            "team": "MEM",
+            "previous": -2.89,
+            "current": -2.66,
+            "delta": 0.23
           },
           {
             "team": "CHA",
-            "previous": -3.05,
+            "previous": -3.08,
             "current": -3.28,
-            "delta": -0.23
+            "delta": -0.2
           },
           {
-            "team": "DEN",
-            "previous": 3.64,
-            "current": 3.86,
-            "delta": 0.22
+            "team": "CHI",
+            "previous": -3.9,
+            "current": -4.1,
+            "delta": -0.2
           }
         ]
       },
