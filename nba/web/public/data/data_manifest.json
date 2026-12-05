@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
   "sport": "nba",
-  "generated_at": "2026-12-05T01:26:01Z",
-  "schedule_through_date": "2026-12-03",
+  "generated_at": "2026-12-05T16:51:21Z",
+  "schedule_through_date": "2026-12-04",
   "datasets": {
     "cba_cap_sheet.json": {
-      "generated_at": "2026-12-04T14:11:04Z",
+      "generated_at": "2026-12-05T14:07:31Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "3cf21a367650c5f6e68d2b4106ede6de7c4d3899b07e1456135aae3ba5336426",
+      "content_sha256": "6339450daa4fcef4a1c25b50bf757690e94798c7234995b37a15498cd520cedf",
       "coverage_note": "Cap/payroll snapshot; content carries no game date.",
       "source_season": "2026-27",
       "builder": "build_cba_cap_dataset.R",
@@ -19,11 +19,11 @@
       "lifecycle": "live"
     },
     "clutch_leverage_metrics.json": {
-      "generated_at": "2026-12-04T14:11:26Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-05T14:07:44Z",
+      "through_date": "2026-12-04",
       "through_date_source": "payload:throughDate",
       "stamp_source": "payload:generatedAt",
-      "content_sha256": "16d7c7e8ea93065979992a1beb519bb2243916cadc8e2dc13a861780e92ecde5",
+      "content_sha256": "863108e228a98de12d21a63939679a866cd9ed019b6c373781125742bc34a5b2",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_clutch_dataset.R",
@@ -33,11 +33,11 @@
       "lifecycle": "live"
     },
     "coaching_metrics.json": {
-      "generated_at": "2026-12-04T14:10:49Z",
+      "generated_at": "2026-12-05T14:07:21Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:[].provenance.generatedAt",
-      "content_sha256": "9da831fd61fbbd39912641a858a01be421d95d6f90e2d8c7f178d282201b39a9",
+      "content_sha256": "88aa876543fb8f2718376123264f439e69d8f3f438d1ba8a587ec478f93147cd",
       "coverage_note": "Per-staff ratings; content carries no game date.",
       "source_season": "2026-27",
       "builder": "build_coaching_dataset.R",
@@ -47,11 +47,11 @@
       "lifecycle": "live"
     },
     "defensive_metrics.json": {
-      "generated_at": "2026-12-04T14:11:06Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-05T14:07:32Z",
+      "through_date": "2026-12-04",
       "through_date_source": "payload:throughDate",
       "stamp_source": "payload:generatedAt",
-      "content_sha256": "16f7589a6b2742723e4c2a4fea8bb99e9507d17c08e3d006c57aa63dc68f35a4",
+      "content_sha256": "fab888caf2d07009bdcf0be09ccf25145bd4659ee1573947581e6bc9b7e8b6d3",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_defense_dataset.R",
@@ -61,11 +61,11 @@
       "lifecycle": "live"
     },
     "landing_digest.json": {
-      "generated_at": "2026-12-04T14:15:32Z",
-      "through_date": "2026-12-03",
+      "generated_at": "2026-12-05T14:09:15Z",
+      "through_date": "2026-12-04",
       "through_date_source": "payload:yesterday[final].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "821f45067f05518f353661d9d869c706975d5f14543c25bffaa917b349cc17ea",
+      "content_sha256": "2a2bf2f495e8cf3caafaaa2457a530fd813d444a163cee5232557d796100cb43",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_landing_digest.R",
@@ -89,11 +89,11 @@
       "lifecycle": "live"
     },
     "live_params.json": {
-      "generated_at": "2026-12-04T06:28:52Z",
+      "generated_at": "2026-12-05T14:09:26Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "b68b2aa22846b2c9f28428bfa14d4edba0eae24e16c4b17acf5d9c31d5d3ae03",
+      "content_sha256": "17606966b9ac0b72394acf0f8d7f77c260ee145fc3c4692b7282ca7740e97a20",
       "coverage_note": "Model constants from config.R / R/elo.R (NBA_analytics#350); content carries no game date.",
       "source_season": "2026-27",
       "builder": "export_live_params.R",
@@ -103,11 +103,11 @@
       "lifecycle": "live"
     },
     "matchups_slates.json": {
-      "generated_at": "2026-12-04T14:15:32Z",
-      "through_date": "2026-12-03",
+      "generated_at": "2026-12-05T14:09:00Z",
+      "through_date": "2026-12-04",
       "through_date_source": "payload:matchups[is_completed].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "399c1980e671e8f24e07082ded05806d40a12a61eeed23a3ef205b86b517e041",
+      "content_sha256": "a9c2ff837820b580a5880d356ceffa82ec982036eb4a587452c2e6c6331e409b",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_matchups_dataset.R",
@@ -117,11 +117,11 @@
       "lifecycle": "live"
     },
     "momentum_board.json": {
-      "generated_at": "2026-12-04T14:15:07Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-05T14:09:11Z",
+      "through_date": "2026-12-04",
       "through_date_source": "payload:through_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "b315d670f22699a94aa96e1b05f656ab9f1fee06efd61ff1148744ab1c38bf3b",
+      "content_sha256": "9ec8155ee18358b003d82106184bfca6377ed4d32c5f80f4a5fce7c29a7d22b4",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_momentum_dataset.R",
@@ -159,11 +159,11 @@
       "lifecycle": "live"
     },
     "offseason_teams.json": {
-      "generated_at": "2026-12-03T16:23:55Z",
+      "generated_at": "2026-12-05T14:10:12Z",
       "through_date": null,
       "through_date_source": "static",
       "stamp_source": "manifest:content_hash",
-      "content_sha256": "d3c456869b8f595bdbaa4f4271181ccab953032d6b4b0219366332025b45e144",
+      "content_sha256": "891249ea645e04d209eb4f7b867ced9e65832d552ea0fcb1db78353d525b2bee",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_offseason_dataset.R",
@@ -187,11 +187,11 @@
       "lifecycle": "live"
     },
     "player_dna_profiles.json": {
-      "generated_at": "2026-12-04T14:11:09Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-05T14:07:34Z",
+      "through_date": "2026-12-04",
       "through_date_source": "payload:throughDate",
       "stamp_source": "payload:generatedAt",
-      "content_sha256": "44862b77aac55737d836f61ed3b23822e4548620c8e3febbcf44d8b1fc052e0d",
+      "content_sha256": "7b18a837ec33c142208e708e8f821c09fdcc912e325e06bf9e41139063daf372",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_player_dna_dataset.R",
@@ -201,11 +201,11 @@
       "lifecycle": "live"
     },
     "player_leaders.json": {
-      "generated_at": "2026-12-04T14:15:38Z",
-      "through_date": "2026-12-03",
+      "generated_at": "2026-12-05T14:09:15Z",
+      "through_date": "2026-12-04",
       "through_date_source": "payload:through_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "7446746b115739e809cd4198c4aaf9bb336c7c625b270d57e6faf57bbf9f96c2",
+      "content_sha256": "cf03b31afdb42cfb38e0b1064a5b3eda7131f627a9d963a4caef94827d0dd3f5",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_player_leaders.R",
@@ -215,11 +215,11 @@
       "lifecycle": "live"
     },
     "playoff_series_matchups.json": {
-      "generated_at": "2026-12-04T14:11:35Z",
+      "generated_at": "2026-12-05T14:07:50Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "d92645ada1bf0173c64d9628233f52a6f47d747ed2d52cbed44403bc9c2c5ab9",
+      "content_sha256": "d9fc508ce262786cdf0278787ea98b409196107ce9a84a75ec5a547f2d9e7948",
       "coverage_note": "Series simulation catalog; content carries no game date.",
       "source_season": "2026-27",
       "builder": "playoff_simulator.R",
@@ -229,11 +229,11 @@
       "lifecycle": "live"
     },
     "projections_diagnostics.json": {
-      "generated_at": "2026-12-04T14:11:36Z",
+      "generated_at": "2026-12-05T14:07:51Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "dcce44ac2b506768d7d20166b59a6ae2cd0e5b5ea0c922b88218a2b61df40358",
+      "content_sha256": "49f86465742c0a3e42b6ffd4faf055e19cdd46fe45d7755bbef3bfe660ef421f",
       "coverage_note": "Aggregate accuracy metrics (resolved-game counts, no per-game dates); exposing a coverage date needs a builder change.",
       "source_season": "2026-27",
       "builder": "accuracy_governance.R",
@@ -243,11 +243,11 @@
       "lifecycle": "live"
     },
     "projections_models_metadata.json": {
-      "generated_at": "2026-12-04T14:10:48Z",
+      "generated_at": "2026-12-05T14:07:20Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "7648dddfd1444b8ee3b34bc558ddd7378d44d61c70a59772d7bd950b13eba5a1",
+      "content_sha256": "97e73d4825f944770c29a0ccd7cf60f17d4deb9a7c48d01c6736726dc2a2fe4b",
       "coverage_note": "Model metadata catalog; content carries no game date.",
       "source_season": "2026-27",
       "builder": "season_simulator.R",
@@ -257,11 +257,11 @@
       "lifecycle": "live"
     },
     "projections_season_players.json": {
-      "generated_at": "2026-12-04T14:16:43Z",
+      "generated_at": "2026-12-05T14:10:12Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "manifest:content_hash",
-      "content_sha256": "213362e683faa6455f77d21888dfbf0bdcd675f939f65b32b308ef6c7328eb62",
+      "content_sha256": "806d534aecd9f317467a59d16a7dafcedfd36ba342259f0b373c7598b1668012",
       "coverage_note": "Season-long player projections; content carries no game date or stamp.",
       "source_season": "2026-27",
       "builder": "season_simulator.R",
@@ -271,11 +271,11 @@
       "lifecycle": "live"
     },
     "projections_season_teams.json": {
-      "generated_at": "2026-12-03T16:23:55Z",
+      "generated_at": "2026-12-05T14:10:12Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "manifest:content_hash",
-      "content_sha256": "1c110d32166e377fe223b6edb1a68bf15795caf8cbc4cd1eb8d8d1d0aa82a043",
+      "content_sha256": "0214a9f475424746968b28930345625589140863aba787da6e952cd3ec2b9e0c",
       "coverage_note": "Season-long team projections; content carries no game date or stamp.",
       "source_season": "2026-27",
       "builder": "season_simulator.R",
@@ -285,11 +285,11 @@
       "lifecycle": "live"
     },
     "shots_index.json": {
-      "generated_at": "2026-12-03T16:23:55Z",
+      "generated_at": "2026-12-05T14:10:12Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "manifest:content_hash",
-      "content_sha256": "5d912c13d761cdb0d117b08a22d9e713bd5cabf0273f3381bde62305c23ebce0",
+      "content_sha256": "ee2da0528d54d3099c438b927c13110aba4a778ada2d3955292e18e6e6c4d35e",
       "coverage_note": "Player shot index (counts only); content carries no game date. Coverage lives in shots_metadata.json.",
       "source_season": "2026-27",
       "builder": "build_shot_chart_dataset.R",
@@ -299,11 +299,11 @@
       "lifecycle": "live"
     },
     "shots_metadata.json": {
-      "generated_at": "2026-12-04T14:11:29Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-05T14:07:46Z",
+      "through_date": "2026-12-04",
       "through_date_source": "payload:through_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "c0c801779c5ea3ee2fcf7d55b8a21554f3cf21dfa3ceefc6135039b6d49397a0",
+      "content_sha256": "7b9b6ff23cc6bf96fd4bf52defa70635fb140351d40a1baaada4ca703d4fc1e5",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_shot_chart_dataset.R",
@@ -313,11 +313,11 @@
       "lifecycle": "live"
     },
     "team_crosswalk.json": {
-      "generated_at": "2026-12-04T06:28:52Z",
+      "generated_at": "2026-12-05T14:09:26Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "035633b481af4850eb890cb7da9264378ebd3ec877aa7c1e4bc29ec44dede984",
+      "content_sha256": "19b4b63f11fe82fc12e14a7f2d4bf74aa01ed87c359cae872cd2c933504829b6",
       "coverage_note": "ESPN <-> pipeline team crosswalk (NBA_analytics#350); content carries no game date.",
       "source_season": "2026-27",
       "builder": "export_live_params.R",
@@ -327,11 +327,11 @@
       "lifecycle": "live"
     },
     "variant_comparison.json": {
-      "generated_at": "2026-12-05T01:25:56Z",
+      "generated_at": "2026-12-05T14:07:51Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "d841fa792c6c32ebb5853092a1ba0cf0dc3748c57d96c72a3f7bf34a1b3d801f",
+      "content_sha256": "8fc264bfd592a29317721c8961bcbb8b40007dcebec4f7b0676f3ffc1e7bd453",
       "coverage_note": "Per-variant component-signal grading on resolved pre-game games; calendar month labels only, no per-game dates.",
       "source_season": "2026-27",
       "builder": "accuracy_governance.R",
@@ -341,11 +341,11 @@
       "lifecycle": "live"
     },
     "visual_media_index.json": {
-      "generated_at": "2026-12-04T14:15:23Z",
+      "generated_at": "2026-12-05T05:27:44Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:[].generated_at",
-      "content_sha256": "5f2c61adcb304092a819947403a30efae07d7dca408fbdc5ccf855ae6d7986fb",
+      "content_sha256": "cdbfb64a39cf5731e59d2ac4d99c8648079596b6ae7240054208198a38ce619c",
       "coverage_note": "Media inventory (per-item build stamps); content carries no game date.",
       "source_season": "2026-27",
       "builder": "export_visual_media_index.R",
@@ -355,11 +355,11 @@
       "lifecycle": "live"
     },
     "rotations/atl_cards.json": {
-      "generated_at": "2026-12-04T14:03:56Z",
+      "generated_at": "2026-12-05T14:02:11Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "6890ac6f536b378c75f3f36df8bbbffdd646aedd4140781ae660645cb52caefc",
+      "content_sha256": "a98b4f467c35a8473502c6de9bd1a384e3622deab67b5c72a7c95ce8bdcf2cb6",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -369,11 +369,11 @@
       "lifecycle": "live"
     },
     "rotations/atl_estimates.json": {
-      "generated_at": "2026-12-04T14:04:00Z",
+      "generated_at": "2026-12-05T14:02:14Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "4e0dee87a725d210cb65f5b9daa4cceb00dd9b8804ce991d870170c7fb82b92c",
+      "content_sha256": "2b07334af83e3f6865781b9d9cc86d640f65925601136e22a3c5fad679a729f5",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -383,11 +383,11 @@
       "lifecycle": "live"
     },
     "rotations/atl_map.json": {
-      "generated_at": "2026-12-04T14:04:01Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-05T14:02:15Z",
+      "through_date": "2026-12-04",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "10f02f71148ecc1024d693f3324e3d09396473d04c89ed6e61cd01e27831e9f1",
+      "content_sha256": "4ab52b60db4077726c749f9edde67abce426639a4aa3c4ff592e6554631706e6",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -397,11 +397,11 @@
       "lifecycle": "live"
     },
     "rotations/atl_stints_2026-27.json": {
-      "generated_at": "2026-12-04T14:03:51Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-05T14:02:06Z",
+      "through_date": "2026-12-04",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "bab215467d8a8076d23175b0ce9eb1aae0b4cc584dc8573fa63d24ff0759a09f",
+      "content_sha256": "5a501e7b45199d6b6f7e156f4b8691b2bd5bbbd5f03553caee07104b136909ce",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -411,11 +411,11 @@
       "lifecycle": "live"
     },
     "rotations/bkn_cards.json": {
-      "generated_at": "2026-12-04T14:04:24Z",
+      "generated_at": "2026-12-05T14:02:32Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "115ae961b3c2e19edd95f24380e3753d5caebe45cda23f21195bab95795d456c",
+      "content_sha256": "edcf40220ac2a2f4974d50d4d03e0ef8fd56c010f8e42f2ed9895bf5a09a8d48",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -425,11 +425,11 @@
       "lifecycle": "live"
     },
     "rotations/bkn_estimates.json": {
-      "generated_at": "2026-12-04T14:04:28Z",
+      "generated_at": "2026-12-05T14:02:35Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "029f092610020e431bd31508f1cf39024e50dcbe87a497bc18237e835a86281a",
+      "content_sha256": "dd427f0522f0197d21efa286316d898c9c75ae8b64820130143035fb77a47f1f",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -439,11 +439,11 @@
       "lifecycle": "live"
     },
     "rotations/bkn_map.json": {
-      "generated_at": "2026-12-04T14:04:29Z",
-      "through_date": "2026-11-30",
+      "generated_at": "2026-12-05T14:02:35Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "b362e999f1ba9bdfa3ffad9d86a1f871d70cff9f7cef1476aaa33188c47e49e5",
+      "content_sha256": "0fe7b698d2a1d69db1428200e1a26b3b01ad35d9ebb040de86b238cdc38331e0",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -453,11 +453,11 @@
       "lifecycle": "live"
     },
     "rotations/bkn_stints_2026-27.json": {
-      "generated_at": "2026-12-04T14:04:19Z",
-      "through_date": "2026-11-30",
+      "generated_at": "2026-12-05T14:02:28Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "f761149d0967049368ffc393959b8b178c4555effd36a333a12fd7d6d25d008c",
+      "content_sha256": "b89706b28ffb33bafde576093a9f5e072efb25c375956d40efce70148b89b30e",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -467,11 +467,11 @@
       "lifecycle": "live"
     },
     "rotations/bos_cards.json": {
-      "generated_at": "2026-12-04T14:04:10Z",
+      "generated_at": "2026-12-05T14:02:22Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "02c057b81c77dc3f1be2c70719c02418fee47ce205f0ced13c747c49e10ccc0b",
+      "content_sha256": "0b53cd357d19b11180f4838a2f8affd5f1762264a87aec595939bc6198799545",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -481,11 +481,11 @@
       "lifecycle": "live"
     },
     "rotations/bos_estimates.json": {
-      "generated_at": "2026-12-04T14:04:15Z",
+      "generated_at": "2026-12-05T14:02:25Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "5c14a5a9d2b4c79e73a62e89280dcbe630ff1794b129c0751dbde17305b44250",
+      "content_sha256": "cf4cfa5cdf22d1b642b4aa459c1f8ecacf261c64391353448fcf3642ccf95f25",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -495,11 +495,11 @@
       "lifecycle": "live"
     },
     "rotations/bos_map.json": {
-      "generated_at": "2026-12-04T14:04:16Z",
-      "through_date": "2026-11-30",
+      "generated_at": "2026-12-05T14:02:25Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "c9022397101e0e64d893d61594890dfd60e3714afd64628232058af2ccdd1cdf",
+      "content_sha256": "e2135a95bcc588dd13d28bed6f1549f77781fa4f6e7fdaf9b9a61c1b8c6ad23b",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -509,11 +509,11 @@
       "lifecycle": "live"
     },
     "rotations/bos_stints_2026-27.json": {
-      "generated_at": "2026-12-04T14:04:05Z",
-      "through_date": "2026-11-30",
+      "generated_at": "2026-12-05T14:02:18Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "b171edb169a9135aa8be7453e3ea1975d1c801ea2335032d070e016a01612dbd",
+      "content_sha256": "8c8367edb6100a3bd24b6fd3be80b9c8d7f8b24a5576fa573fcb7bfd914a65a0",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -523,11 +523,11 @@
       "lifecycle": "live"
     },
     "rotations/cha_cards.json": {
-      "generated_at": "2026-12-04T14:04:36Z",
+      "generated_at": "2026-12-05T14:02:41Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "b6138b5b3dd2dfcf6fd4f0bef56d396f8b84c1afde5badb58ea493b97d868d76",
+      "content_sha256": "bae2ac73d6edc45bd22cbcbf65586fefa21012e10ec0f460be39cc9731175264",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -537,11 +537,11 @@
       "lifecycle": "live"
     },
     "rotations/cha_estimates.json": {
-      "generated_at": "2026-12-04T14:04:39Z",
+      "generated_at": "2026-12-05T14:02:43Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "aa288d3c415fb124d19560fd718e99876f4e99e14cfae48a04d1580b2f40e33c",
+      "content_sha256": "165bbbb2e7d35fa8fdfaf604f365c6f129b13f9535645eaea6e86a0d8babdb1d",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -551,11 +551,11 @@
       "lifecycle": "live"
     },
     "rotations/cha_map.json": {
-      "generated_at": "2026-12-04T14:04:40Z",
-      "through_date": "2026-11-30",
+      "generated_at": "2026-12-05T14:02:43Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "439caafdf57039ebda7501b9d46a6e56402ce149fde5cdda5b79a9fa66286e47",
+      "content_sha256": "e465f2cef083097c0f6874fe0c4e5e3834d6fed0dde5531823afea392b965b19",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -565,11 +565,11 @@
       "lifecycle": "live"
     },
     "rotations/cha_stints_2026-27.json": {
-      "generated_at": "2026-12-04T14:04:32Z",
-      "through_date": "2026-11-30",
+      "generated_at": "2026-12-05T14:02:37Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "3e88b33c6c1991ddd5811eb60bdd142f7c32a9c251fb25f44a031258a0bae7b5",
+      "content_sha256": "ff42288cc27c6974ac08d76d5ea5cd3fd10376e3f8b3386c9be5591e6650dbf9",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -579,11 +579,11 @@
       "lifecycle": "live"
     },
     "rotations/chi_cards.json": {
-      "generated_at": "2026-12-04T14:04:47Z",
+      "generated_at": "2026-12-05T14:02:49Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "8299883acadd273d09d69b9fedd62695049bd56e274e86675d0d506b70ff149c",
+      "content_sha256": "1c42ff08616d46e74165206dc65282a8a4b195e2872eaa727dd8a9bd576caf69",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -593,11 +593,11 @@
       "lifecycle": "live"
     },
     "rotations/chi_estimates.json": {
-      "generated_at": "2026-12-04T14:04:51Z",
+      "generated_at": "2026-12-05T14:02:52Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "53e08b58dd51c51fca2b7d9e4222a28df1bd943a2010249c382574a5adb9692a",
+      "content_sha256": "a7c8028dd4a0978de9ac9b9906de9c42c8e6babb66ddce835a54e81962acfa6b",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -607,11 +607,11 @@
       "lifecycle": "live"
     },
     "rotations/chi_map.json": {
-      "generated_at": "2026-12-04T14:04:51Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-05T14:02:52Z",
+      "through_date": "2026-12-03",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "bef01c97e4e519e48648450290584521145821fdf3cfaa90e349d373e7e102a9",
+      "content_sha256": "7adc9570e0bde2fb0c5ccae3e1dada0d7349cb0602969bb93dc6b0f94d016c53",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -621,11 +621,11 @@
       "lifecycle": "live"
     },
     "rotations/chi_stints_2026-27.json": {
-      "generated_at": "2026-12-04T14:04:43Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-05T14:02:46Z",
+      "through_date": "2026-12-03",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "2f2555d2f802cd32e930b332ac6fd1f437f7f3a48b4e56216b9242807ab4b7ef",
+      "content_sha256": "b9493d1726e3bff6256054e9f22ee1d79cdcc6c91796845899722cf4d09b5554",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -635,11 +635,11 @@
       "lifecycle": "live"
     },
     "rotations/cle_cards.json": {
-      "generated_at": "2026-12-04T14:04:59Z",
+      "generated_at": "2026-12-05T14:02:58Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "14f6b890f820e72ccc374f30884b876c0b4cf77a9837da7aa8a21c047af42d97",
+      "content_sha256": "86fe76e58ba8c345226c4be3f41b1289273e48e77392f44077438462dc345bdc",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -649,11 +649,11 @@
       "lifecycle": "live"
     },
     "rotations/cle_estimates.json": {
-      "generated_at": "2026-12-04T14:05:03Z",
+      "generated_at": "2026-12-05T14:03:01Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "9091b560f3a3698c0888456ce382d09ae42e9ffa790f49de8f8a14dc6bd0edd5",
+      "content_sha256": "1307aedb96db219c5c6de9a1ce45c3d4386ec4ba9ae8f031816112c3fa1f5ecf",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -663,11 +663,11 @@
       "lifecycle": "live"
     },
     "rotations/cle_map.json": {
-      "generated_at": "2026-12-04T14:05:04Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-05T14:03:01Z",
+      "through_date": "2026-12-03",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "8c1118b6307a2b7f4529d638255bf7a944cb1e95ea58d892d67e00b72883f8fe",
+      "content_sha256": "efd7f4087d11e5639e0528bcc77a56a0aaed48188c65e9bebf0176a1b3bf86e6",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -677,11 +677,11 @@
       "lifecycle": "live"
     },
     "rotations/cle_stints_2026-27.json": {
-      "generated_at": "2026-12-04T14:04:55Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-05T14:02:55Z",
+      "through_date": "2026-12-03",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "a78f597493a6627c4e8f351cc9d899c4b3f3f00a5ce3e370eadd403a47c0f94e",
+      "content_sha256": "ee0c63238da9cd9eea6774c6d7b6f4059a446e55fa9efe45672e93b60eaeccca",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -691,11 +691,11 @@
       "lifecycle": "live"
     },
     "rotations/dal_cards.json": {
-      "generated_at": "2026-12-04T14:05:11Z",
+      "generated_at": "2026-12-05T14:03:07Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "ce0343d1c60fc250a5f8b8e34ad25aacd4f5488e0a0efd206d13bae4348d231c",
+      "content_sha256": "4ed4910520c023e46fecffb31a1245bca8f161aebeda7135f5fae86bb5224baa",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -705,11 +705,11 @@
       "lifecycle": "live"
     },
     "rotations/dal_estimates.json": {
-      "generated_at": "2026-12-04T14:05:15Z",
+      "generated_at": "2026-12-05T14:03:10Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "a3cd705462f2120e4c67ac7b08c9f8113c7ec8e99cf15629a667d877036bc61d",
+      "content_sha256": "2539cd98e57eada59a15228ccffef3937c2733f1099d8a48b4de9f8125fbe25e",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -719,11 +719,11 @@
       "lifecycle": "live"
     },
     "rotations/dal_map.json": {
-      "generated_at": "2026-12-04T14:05:16Z",
-      "through_date": "2026-11-30",
+      "generated_at": "2026-12-05T14:03:11Z",
+      "through_date": "2026-12-04",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "b14a83b0285c5bc3f98f563289c3b00223fece22d9f1c8247b1863c923ef63fa",
+      "content_sha256": "525d0615e20ba2625075aa8410ce8fa4d399f7697d1d8500b92f61ab780d7eb7",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -733,11 +733,11 @@
       "lifecycle": "live"
     },
     "rotations/dal_stints_2026-27.json": {
-      "generated_at": "2026-12-04T14:05:07Z",
-      "through_date": "2026-11-30",
+      "generated_at": "2026-12-05T14:03:04Z",
+      "through_date": "2026-12-04",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "3d7744ee51b3aa5e26dfb0423cc7067709516d3cad674b6c137b18ef87467dc5",
+      "content_sha256": "527694f320f174d62d0bb2dc0922f53d069385a48a46c9b51b754314fadb3f2c",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -747,11 +747,11 @@
       "lifecycle": "live"
     },
     "rotations/den_cards.json": {
-      "generated_at": "2026-12-04T14:05:23Z",
+      "generated_at": "2026-12-05T14:03:16Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "7bad8685a978381dbe7a157544b17370ef29ccd1e4eef2652406a3469148de66",
+      "content_sha256": "c14922926df9a90f5c1245785082bc85fda461a2356bb1edc0ddab9e831d8766",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -761,11 +761,11 @@
       "lifecycle": "live"
     },
     "rotations/den_estimates.json": {
-      "generated_at": "2026-12-04T14:05:26Z",
+      "generated_at": "2026-12-05T14:03:18Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "938a3e94247a83392bb51f30b6c6510b51134418b278954e6077b4bebe8a21f0",
+      "content_sha256": "17b0c20696f6a5667a1ecd7abc5e725ab4a6b5ca8538606ae03d97043b238a82",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -775,11 +775,11 @@
       "lifecycle": "live"
     },
     "rotations/den_map.json": {
-      "generated_at": "2026-12-04T14:05:27Z",
-      "through_date": "2026-11-30",
+      "generated_at": "2026-12-05T14:03:19Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "2d19692b418161136d529b30f60d8afd13a49c5263774e76a3132e20d0b371e5",
+      "content_sha256": "dd364967ab225cb77f98b2b1c186c7ca862d544da7a6c14e2a392680042cc69e",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -789,11 +789,11 @@
       "lifecycle": "live"
     },
     "rotations/den_stints_2026-27.json": {
-      "generated_at": "2026-12-04T14:05:18Z",
-      "through_date": "2026-11-30",
+      "generated_at": "2026-12-05T14:03:13Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "b510eb996be102ba05783daec16cc51f148082069014e5ac2482e5154b1fb2d4",
+      "content_sha256": "e5aac16a8284d4f371e723c3b5a0bee4a9c59b89f67537e1c548af66fef3707c",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -803,11 +803,11 @@
       "lifecycle": "live"
     },
     "rotations/det_cards.json": {
-      "generated_at": "2026-12-04T14:05:35Z",
+      "generated_at": "2026-12-05T14:03:25Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "bb498ed1b44d808465659ee82ae6ac721d0bcec342c0ba93715eab1ce4a16d51",
+      "content_sha256": "fc6a1bf86b84f993c8a794690100f44b0a69886828bc951a447c7ef37b478482",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -817,11 +817,11 @@
       "lifecycle": "live"
     },
     "rotations/det_estimates.json": {
-      "generated_at": "2026-12-04T14:05:38Z",
+      "generated_at": "2026-12-05T14:03:27Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "357191fdd33189585748b871dd6ca88a097360e84b761460e2583b01aaaa9fc1",
+      "content_sha256": "0d998d4522f07573aef7de3d369239be0e98514fa2085be5f00df77c68deb927",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -831,11 +831,11 @@
       "lifecycle": "live"
     },
     "rotations/det_map.json": {
-      "generated_at": "2026-12-04T14:05:39Z",
-      "through_date": "2026-11-30",
+      "generated_at": "2026-12-05T14:03:28Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "d8804a1f9f7499e21b3856cdbbbc4af50fb186e8ddd165ff54e19368373fac8e",
+      "content_sha256": "ae23e53f0d417ed6a4377b4cd871260421599b686e33f333dcd7a66707ba86a6",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -845,11 +845,11 @@
       "lifecycle": "live"
     },
     "rotations/det_stints_2026-27.json": {
-      "generated_at": "2026-12-04T14:05:30Z",
-      "through_date": "2026-11-30",
+      "generated_at": "2026-12-05T14:03:21Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "0721d3a67b04dc031f7d8567f069124e2edb4a83dcf79ddc3c70bfa5cb111d73",
+      "content_sha256": "aeded0a227ce131f089c37167229c9456dcfba9de8b2261e1f740d95e2f9265c",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -859,11 +859,11 @@
       "lifecycle": "live"
     },
     "rotations/gsw_cards.json": {
-      "generated_at": "2026-12-04T14:05:47Z",
+      "generated_at": "2026-12-05T14:03:34Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "fb2cce18f24774525bb62d53fa41a43f9379089e08920d6a7b2c64bc6855f1d5",
+      "content_sha256": "3001b5b05c05700e615d95b3ca502815ba2cc614c4a02f53b5d93bc649c96660",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -873,11 +873,11 @@
       "lifecycle": "live"
     },
     "rotations/gsw_estimates.json": {
-      "generated_at": "2026-12-04T14:05:51Z",
+      "generated_at": "2026-12-05T14:03:37Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "68a3541caffe25077aa6d54a49198eb70d383c29b92ac9183a637aa2553e8c10",
+      "content_sha256": "59337c9a2525ad1edd1ecccbf623cf233f9588b49a5449ca1cb687791816f4c3",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -887,11 +887,11 @@
       "lifecycle": "live"
     },
     "rotations/gsw_map.json": {
-      "generated_at": "2026-12-04T14:05:52Z",
+      "generated_at": "2026-12-05T14:03:38Z",
       "through_date": "2026-12-01",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "80c0127222198c4e3df24edac63cee378e4eaf6bedce7da223d69d9b59a641e4",
+      "content_sha256": "4d2093e32896561f4a33a069f76c291ae0c8170f7837b6482c0a834ce1fb9899",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -901,11 +901,11 @@
       "lifecycle": "live"
     },
     "rotations/gsw_stints_2026-27.json": {
-      "generated_at": "2026-12-04T14:05:42Z",
+      "generated_at": "2026-12-05T14:03:30Z",
       "through_date": "2026-12-01",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "61e9bf95914171fd1cf2685b822ddadbb755de3d95c9bdd8ae3b4ff1d25183dd",
+      "content_sha256": "4945be9fb2e4cf684d67c54d8d2178dc611663b7fc23cf32d26e7b0d833923bf",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -915,11 +915,11 @@
       "lifecycle": "live"
     },
     "rotations/hou_cards.json": {
-      "generated_at": "2026-12-04T14:06:00Z",
+      "generated_at": "2026-12-05T14:03:44Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "630540a0bc138380b1706d83f42cb30b1ea3f7a6a4e103e5c7e550efe67187fc",
+      "content_sha256": "2b953429571033019a81d3e939a1e061a96691d6c9d42448a97c570c5790591f",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -929,11 +929,11 @@
       "lifecycle": "live"
     },
     "rotations/hou_estimates.json": {
-      "generated_at": "2026-12-04T14:06:04Z",
+      "generated_at": "2026-12-05T14:03:46Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "43e5680815d2364c929e9221aa9da80a3ccb6847b8f0f498a2fba86d2b571dcd",
+      "content_sha256": "febd974116b4276247f8ff14e7fcedd9c7e6710e999ebb11be6c2dff82739aa5",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -943,11 +943,11 @@
       "lifecycle": "live"
     },
     "rotations/hou_map.json": {
-      "generated_at": "2026-12-04T14:06:05Z",
+      "generated_at": "2026-12-05T14:03:47Z",
       "through_date": "2026-12-01",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "ecfbe2c50c788c64627a2a68fb8061ca823b96801db3a07c46c846017d607471",
+      "content_sha256": "35da71d7e4291a150592271a01c5acff498a7437660ce2dbedb421afa7cc909c",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -957,11 +957,11 @@
       "lifecycle": "live"
     },
     "rotations/hou_stints_2026-27.json": {
-      "generated_at": "2026-12-04T14:05:55Z",
+      "generated_at": "2026-12-05T14:03:40Z",
       "through_date": "2026-12-01",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "31da326ecd54616d383b93b58fc8519cef502839e93f3a6b460bfa5f59f53149",
+      "content_sha256": "bc7e3ca0eb581f35d294aae2b886f013783487fecfa0a762d7ea277993de70af",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -971,11 +971,11 @@
       "lifecycle": "live"
     },
     "rotations/ind_cards.json": {
-      "generated_at": "2026-12-04T14:06:13Z",
+      "generated_at": "2026-12-05T14:03:53Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "f6c78d3977fe242727936c5617fc40390cbe03a10bde7f1be5b646fc343506c8",
+      "content_sha256": "83063bebb0c283992296af6c00121192cf2873ce7d608b8afdfb4953a26bf8e3",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -985,11 +985,11 @@
       "lifecycle": "live"
     },
     "rotations/ind_estimates.json": {
-      "generated_at": "2026-12-04T14:06:17Z",
+      "generated_at": "2026-12-05T14:03:56Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "52db5ebfecc1c34ef4568e17cc035e4503335f42eaeb3943699dcc001b6f2334",
+      "content_sha256": "755ccc847a97e156168c3ac86de9b759dbfc94864a04856d79007166b868d36b",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -999,11 +999,11 @@
       "lifecycle": "live"
     },
     "rotations/ind_map.json": {
-      "generated_at": "2026-12-04T14:06:18Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-05T14:03:57Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "5d4612cc08ad7432870fe0f29c595dc8782e052fc0bd1b14b7d9b1545e72daa3",
+      "content_sha256": "572baf580de946b2cfd3ff6cb678b2ecda73b664bc303a23b19e994f5eced65f",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1013,11 +1013,11 @@
       "lifecycle": "live"
     },
     "rotations/ind_stints_2026-27.json": {
-      "generated_at": "2026-12-04T14:06:08Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-05T14:03:49Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "80e8dab7543649a5aebf6e069019cf97624aff0be5404706fd9e72fbbcfe9e65",
+      "content_sha256": "d844c0073381f9021ac6f84f3fb3809e959a7665d2709c00ce41d52fdf7f7f55",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1027,11 +1027,11 @@
       "lifecycle": "live"
     },
     "rotations/index.json": {
-      "generated_at": "2026-12-04T14:10:13Z",
+      "generated_at": "2026-12-05T14:06:55Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "9709fb08c5a5961035288084c817de4b752f045bc465190d58740ceb17d6d82f",
+      "content_sha256": "535353578775df0ae1718ed1ef654e93d4462e3a065a37562aca325cb86d04ef",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1041,11 +1041,11 @@
       "lifecycle": "live"
     },
     "rotations/lac_cards.json": {
-      "generated_at": "2026-12-04T14:06:25Z",
+      "generated_at": "2026-12-05T14:04:03Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "80571a373ec2163d9b35ed4dcafee6d3e8799c14ed942867d81980f0330ed1a8",
+      "content_sha256": "74887824358b051690786ea57b56514f4eaad878a44fe31008c30268d57dcdda",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1055,11 +1055,11 @@
       "lifecycle": "live"
     },
     "rotations/lac_estimates.json": {
-      "generated_at": "2026-12-04T14:06:29Z",
+      "generated_at": "2026-12-05T14:04:06Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "c945037c2ba848b53e920ae57b4adcddb3d625628555656e5340465e2200a4e8",
+      "content_sha256": "728550cd20604e8b2157c13d8f7bb7153fb6bbc4d7d16d66e3fbad8263833872",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1069,11 +1069,11 @@
       "lifecycle": "live"
     },
     "rotations/lac_map.json": {
-      "generated_at": "2026-12-04T14:06:30Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-05T14:04:07Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "ca4c6b42ab6488fadfc5d698682c9bb4f7e6886c102482a8bccdd47d460aa951",
+      "content_sha256": "38540a2e5f94fa64d6afe08e68b57e019f1e1afc89b9d92dd26b2faa5bacb534",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1083,11 +1083,11 @@
       "lifecycle": "live"
     },
     "rotations/lac_stints_2026-27.json": {
-      "generated_at": "2026-12-04T14:06:21Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-05T14:03:59Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "a9ced58677c8f4b9ea9a4c850d01ad4a5ac617b27f49d7c5244785b0fb4fd551",
+      "content_sha256": "53c0b44be328284470bbb69d1e6aeab3f5250f1a761968a072fc29c13d7a6051",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1097,11 +1097,11 @@
       "lifecycle": "live"
     },
     "rotations/lal_cards.json": {
-      "generated_at": "2026-12-04T14:06:39Z",
+      "generated_at": "2026-12-05T14:04:13Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "40db8069094573ce2efe7c1f8b544e79ebe1fca5e1c92ea503a3ebd6d3315db7",
+      "content_sha256": "79592892e09b07b421afa32f0200b643e21a28ebd95ddf1a53a60b9a39332b9e",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1111,11 +1111,11 @@
       "lifecycle": "live"
     },
     "rotations/lal_estimates.json": {
-      "generated_at": "2026-12-04T14:06:43Z",
+      "generated_at": "2026-12-05T14:04:17Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "8d48f13485bad1cc3bcf50d4fc0a58db590287cc6f85238970d7117a4252ae18",
+      "content_sha256": "e0632973c435248bf5dff92188c5fa848c45f471105a7919c8652899045477ab",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1125,11 +1125,11 @@
       "lifecycle": "live"
     },
     "rotations/lal_map.json": {
-      "generated_at": "2026-12-04T14:06:44Z",
-      "through_date": "2026-11-30",
+      "generated_at": "2026-12-05T14:04:17Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "7790f5f8ae163fcf74d835ec212a095c445f1d44acbd4b74f8f187e7540c8164",
+      "content_sha256": "8f7fd119b57d91b78e6b581b3f0a58d748066a1f4ed381421a36c3b9d4c68699",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1139,11 +1139,11 @@
       "lifecycle": "live"
     },
     "rotations/lal_stints_2026-27.json": {
-      "generated_at": "2026-12-04T14:06:34Z",
-      "through_date": "2026-11-30",
+      "generated_at": "2026-12-05T14:04:09Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "35480f29285f7fcfe1edeec42bf34531aee12381ba701cbde6ec8f41b4945722",
+      "content_sha256": "a0745ea689a3553946d940a88675229e1e8f5c493840fe695bfa6170fa85333a",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1153,11 +1153,11 @@
       "lifecycle": "live"
     },
     "rotations/league_estimates.json": {
-      "generated_at": "2026-12-04T14:10:13Z",
+      "generated_at": "2026-12-05T14:06:55Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "787886125550512ccc9de5b690b295fe953a2cad19d9b0128f5d45ce63c11bbe",
+      "content_sha256": "e764ffad4a3050c96dfc543936cf067d86a8c56f4e46663f285c323225cc7d40",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1167,11 +1167,11 @@
       "lifecycle": "live"
     },
     "rotations/mem_cards.json": {
-      "generated_at": "2026-12-04T14:06:52Z",
+      "generated_at": "2026-12-05T14:04:24Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "c7c2f4f5713850f86dc92aeab03c29422190f609b36b61e9c017105f892c7d75",
+      "content_sha256": "b322669439fdcbc67b8837ca1f7524f88c99bd55511422d0715c46cee60f977a",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1181,11 +1181,11 @@
       "lifecycle": "live"
     },
     "rotations/mem_estimates.json": {
-      "generated_at": "2026-12-04T14:06:55Z",
+      "generated_at": "2026-12-05T14:04:26Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "584bda075ccb895a222e5386c964fd62b877adcb670b0088f3ee2f86a4391123",
+      "content_sha256": "ceb368acd2d0a64477d6784af3c8e9cdcb339186bef289d07e6b2f86d1ad7353",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1195,11 +1195,11 @@
       "lifecycle": "live"
     },
     "rotations/mem_map.json": {
-      "generated_at": "2026-12-04T14:06:56Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-05T14:04:27Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "04e7183ee815abc7b4647c1b58896b7d07f178174ebccaf30902c3cd9c95914d",
+      "content_sha256": "9fc9606c58a39912c4bff4abff601f10f8b94d8f7e99908c5f80cede234a38b3",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1209,11 +1209,11 @@
       "lifecycle": "live"
     },
     "rotations/mem_stints_2026-27.json": {
-      "generated_at": "2026-12-04T14:06:47Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-05T14:04:20Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "cfc1c8247f7095a842b3717d64c3b5031543ce10f0cce1b13ae7c5a1147a54a2",
+      "content_sha256": "cfafb924231ff33db628b369bf6ea77f322a9e41f90a1bd47fc7e7d1536617dd",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1223,11 +1223,11 @@
       "lifecycle": "live"
     },
     "rotations/mia_cards.json": {
-      "generated_at": "2026-12-04T14:07:04Z",
+      "generated_at": "2026-12-05T14:04:33Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "24c45cdc724e94683f2c60cb6162999715e76e86cd01f4b0ec54020755a35154",
+      "content_sha256": "7475e9f7e53a44c75ea7438071e63d2db3cd5ed5deaf754a85403817d82c53af",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1237,11 +1237,11 @@
       "lifecycle": "live"
     },
     "rotations/mia_estimates.json": {
-      "generated_at": "2026-12-04T14:07:08Z",
+      "generated_at": "2026-12-05T14:04:36Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "fc8c87c5566d7339c9959e18e8fc9443b7dea6aa01205bbdea70dc3fe204ada5",
+      "content_sha256": "3064a930292a0519c26cd93d643deefd180de6bcaad39dd60e6644009474859c",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1251,11 +1251,11 @@
       "lifecycle": "live"
     },
     "rotations/mia_map.json": {
-      "generated_at": "2026-12-04T14:07:08Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-05T14:04:36Z",
+      "through_date": "2026-12-03",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "f8b96ffdda05e0f0c705088d2eac4146be484d1b54bb194f714f8c87acd2c409",
+      "content_sha256": "cce7a5da6f5e04827f71b429bde77766c3670653afa8a8645659eb4beb018346",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1265,11 +1265,11 @@
       "lifecycle": "live"
     },
     "rotations/mia_stints_2026-27.json": {
-      "generated_at": "2026-12-04T14:07:00Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-05T14:04:30Z",
+      "through_date": "2026-12-03",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "79558938575c7603c086cac2ad689b8e90ce3221e24bfb9ebe43e8298185fa11",
+      "content_sha256": "518b63db7cbaca933274b154be2862438c1f29509e8d114d405b571546455cc0",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1279,11 +1279,11 @@
       "lifecycle": "live"
     },
     "rotations/mil_cards.json": {
-      "generated_at": "2026-12-04T14:07:17Z",
+      "generated_at": "2026-12-05T14:04:42Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "1d4d23efb2eaace0d0b14957a0cd909da69e096d89edbb8bd019e78694d41ad4",
+      "content_sha256": "1f68ed0045689dbf5cc7a276eae45e8f6e809f1c0cc8ff84d1348e5d8df4d41c",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1293,11 +1293,11 @@
       "lifecycle": "live"
     },
     "rotations/mil_estimates.json": {
-      "generated_at": "2026-12-04T14:07:20Z",
+      "generated_at": "2026-12-05T14:04:45Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "b432312e73b54db746c46d26a7eac012f66810ff87af8157a554fa4ab9924905",
+      "content_sha256": "1dac7c3276c793894ca1f30bc40bb0a64239bc8e6ea72022ff51926bce99b897",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1307,11 +1307,11 @@
       "lifecycle": "live"
     },
     "rotations/mil_map.json": {
-      "generated_at": "2026-12-04T14:07:21Z",
-      "through_date": "2026-11-30",
+      "generated_at": "2026-12-05T14:04:45Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "c6472914eeb7704c4924b211d49c5f33509c8704777bcb3b8fdad45d899e771e",
+      "content_sha256": "8f1216c7b3c72a382fc9b83a4fef95ad5849c701b3904397feb9134b8bec4fc9",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1321,11 +1321,11 @@
       "lifecycle": "live"
     },
     "rotations/mil_stints_2026-27.json": {
-      "generated_at": "2026-12-04T14:07:12Z",
-      "through_date": "2026-11-30",
+      "generated_at": "2026-12-05T14:04:39Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "c68f6a4614659c09c6d2a1c0d30e5810154676ccfec404af038d62343b4ef6ae",
+      "content_sha256": "f5f6de44781a5a30c1df048f113672c9bf1ac1c5d8cdee04767132954e7d28f8",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1335,11 +1335,11 @@
       "lifecycle": "live"
     },
     "rotations/min_cards.json": {
-      "generated_at": "2026-12-04T14:07:30Z",
+      "generated_at": "2026-12-05T14:04:52Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "1ad4668c5ec0bb7e87acfd6c3e82f8911cad2f329c1bc9ea045467ba281217a1",
+      "content_sha256": "8595f2197ad26fcc7a621b3097895def63521349337f03ca7a8de2f4f6b3791d",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1349,11 +1349,11 @@
       "lifecycle": "live"
     },
     "rotations/min_estimates.json": {
-      "generated_at": "2026-12-04T14:07:34Z",
+      "generated_at": "2026-12-05T14:04:55Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "9687b5bac870b4b1322f43ea8a40a7f90cd386aeab548cb5cdd74f0f9109ca31",
+      "content_sha256": "c9d1e60fc645fd22f886c8867d83c96fe51ca971746cb118664f8133d0640bd1",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1363,11 +1363,11 @@
       "lifecycle": "live"
     },
     "rotations/min_map.json": {
-      "generated_at": "2026-12-04T14:07:35Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-05T14:04:56Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "b4977e0d291ab36778bb128284d9e4e43ce5228fcc62e379417113df43d4166c",
+      "content_sha256": "65ba4a8d5ffc698585bde4e7f4e5b21d44a3b51a2724ff5a4ee1ebaaec6e59a7",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1377,11 +1377,11 @@
       "lifecycle": "live"
     },
     "rotations/min_stints_2026-27.json": {
-      "generated_at": "2026-12-04T14:07:24Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-05T14:04:48Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "e7f08748114d5bb4541caf0a5d6982e825e2d7edf32d9af7902f2e42e8383974",
+      "content_sha256": "0b0a5a7a870383d4092b17ed469d64b41d88dfd1c5a2f0a2687071e330894551",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1391,11 +1391,11 @@
       "lifecycle": "live"
     },
     "rotations/nop_cards.json": {
-      "generated_at": "2026-12-04T14:07:44Z",
+      "generated_at": "2026-12-05T14:05:02Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "23dd7e7ab26ad27e342d90c866e735e308c9256fd56e70812759398b25fefe54",
+      "content_sha256": "c1d615c5721996f4fd968e1e7effd2876afcbe583fc62b68ebffbbe60f6a8288",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1405,11 +1405,11 @@
       "lifecycle": "live"
     },
     "rotations/nop_estimates.json": {
-      "generated_at": "2026-12-04T14:07:49Z",
+      "generated_at": "2026-12-05T14:05:05Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "54a585e333ef024a6d418a679c25d67a591bbae508bd7f1583b852d0439b6969",
+      "content_sha256": "5948e8b2ba91be53b299bebcfe101b4c523fe17c2f179b426a2cdd6709d47ccb",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1419,11 +1419,11 @@
       "lifecycle": "live"
     },
     "rotations/nop_map.json": {
-      "generated_at": "2026-12-04T14:07:49Z",
-      "through_date": "2026-11-30",
+      "generated_at": "2026-12-05T14:05:06Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "7570e79ea2186cf164f895fbeae38557514fddc63b02585de91a775705ec567f",
+      "content_sha256": "69856b554fe07d4ecf360b60771ea64fd441f2b2ee81739adf2ae612cf9b7ea0",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1433,11 +1433,11 @@
       "lifecycle": "live"
     },
     "rotations/nop_stints_2026-27.json": {
-      "generated_at": "2026-12-04T14:07:39Z",
-      "through_date": "2026-11-30",
+      "generated_at": "2026-12-05T14:04:58Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "655129f03a656f59e2553d07bc9deb7201dbe58de36090fa1ac656e0aa6dc7d0",
+      "content_sha256": "0af25ea294c1ea95123796e966e981823db779d50ecbbcf486ec28760354a28a",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1447,11 +1447,11 @@
       "lifecycle": "live"
     },
     "rotations/nyk_cards.json": {
-      "generated_at": "2026-12-04T14:07:57Z",
+      "generated_at": "2026-12-05T14:05:12Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "a618ccb19f2c2709f0f3ce7375c0367b5bb62b002ee65d446b9020f61f36d5e2",
+      "content_sha256": "85d2d4a9139fadaeceb4b93d9c5cfc0005a3fdf1c890a37045167067d4d4ae33",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1461,11 +1461,11 @@
       "lifecycle": "live"
     },
     "rotations/nyk_estimates.json": {
-      "generated_at": "2026-12-04T14:08:01Z",
+      "generated_at": "2026-12-05T14:05:15Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "86f7606d95b80ffea9b0f3d5f1d349a34fd69dfaa301d40ea6585030c9402542",
+      "content_sha256": "905a691cfba2f9e7be772353061f052d7f9587f535c9f852321ce65f785a62de",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1475,11 +1475,11 @@
       "lifecycle": "live"
     },
     "rotations/nyk_map.json": {
-      "generated_at": "2026-12-04T14:08:02Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-05T14:05:16Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "e18984030fba9a190d77b9ef0d2ccb7e8416f1a66867fa597f77aa583b505a3c",
+      "content_sha256": "180c1b5f58a2454b88e4510beddc7811dec590880440a44a343be5126ab15fac",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1489,11 +1489,11 @@
       "lifecycle": "live"
     },
     "rotations/nyk_stints_2026-27.json": {
-      "generated_at": "2026-12-04T14:07:53Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-05T14:05:09Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "77b18cec93e50486fed70a6da15b627272c963de109952b40dfdf043dbd04361",
+      "content_sha256": "fc667f6ad7613ebee0a679dc9513095632b3d2e8795539c80bff83922df59afc",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1503,11 +1503,11 @@
       "lifecycle": "live"
     },
     "rotations/okc_cards.json": {
-      "generated_at": "2026-12-04T14:08:10Z",
+      "generated_at": "2026-12-05T14:05:22Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "2767f69818e7ec55a5e62e75aba1eb72cf775a1303a62ad03e0823b6b05a7af4",
+      "content_sha256": "cc3a0e3a2082c9ea2cc4660bdd2d5212a74efde0bf9cfbd6b1330c0a0b8c9d0a",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1517,11 +1517,11 @@
       "lifecycle": "live"
     },
     "rotations/okc_estimates.json": {
-      "generated_at": "2026-12-04T14:08:14Z",
+      "generated_at": "2026-12-05T14:05:24Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "2b78a966827f52727eba80b79fa2fad3bf013f68ff3fa3c32b14c20f9546e5a6",
+      "content_sha256": "0ddfc662984ad55d1fe24ff8111ca848e41c0c8c40e4b87f480d36d99273bac4",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1531,11 +1531,11 @@
       "lifecycle": "live"
     },
     "rotations/okc_map.json": {
-      "generated_at": "2026-12-04T14:08:14Z",
-      "through_date": "2026-11-30",
+      "generated_at": "2026-12-05T14:05:25Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "fbc8257a10245d1888334e28a954fd91f9e51c15a8f0452bc31603ea418ae45c",
+      "content_sha256": "40e496c6bbaa24b40f5c1b76cb375daf67680773c90c02f62176949911e25dbc",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1545,11 +1545,11 @@
       "lifecycle": "live"
     },
     "rotations/okc_stints_2026-27.json": {
-      "generated_at": "2026-12-04T14:08:05Z",
-      "through_date": "2026-11-30",
+      "generated_at": "2026-12-05T14:05:18Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "79dea2d5fbbee0ea34682fd126675347c0661df265398ff99ef4fdc422532eb9",
+      "content_sha256": "d00e2d79c68ad46646086f65b6e59140569d4e7aac161668b24b1519011589c9",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1559,11 +1559,11 @@
       "lifecycle": "live"
     },
     "rotations/orl_cards.json": {
-      "generated_at": "2026-12-04T14:08:22Z",
+      "generated_at": "2026-12-05T14:05:31Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "8a8f3360541221d7bfee361ba294d424e75597ab211092c0cdb31eb438efeede",
+      "content_sha256": "a0d02df1dd29413f396a0a6390d0967122633319228935adf78172d2d33d6508",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1573,11 +1573,11 @@
       "lifecycle": "live"
     },
     "rotations/orl_estimates.json": {
-      "generated_at": "2026-12-04T14:08:25Z",
+      "generated_at": "2026-12-05T14:05:33Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "d0cc577e80c5be508a86b7613aec62cbd4e48b98221535f1310020fccad6c2a0",
+      "content_sha256": "2d42c89cb223bfdcd5f2f9a798879656bde9c286159642d223a1e774e6dffc9c",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1587,11 +1587,11 @@
       "lifecycle": "live"
     },
     "rotations/orl_map.json": {
-      "generated_at": "2026-12-04T14:08:26Z",
-      "through_date": "2026-11-29",
+      "generated_at": "2026-12-05T14:05:34Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "6da33e99e31dc26b0ae4d4149021210f16f68f28251543288f43c455480b309f",
+      "content_sha256": "d6dff738e2368c0e3c4450a32808838350cc00a599e578320c6441706835c796",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1601,11 +1601,11 @@
       "lifecycle": "live"
     },
     "rotations/orl_stints_2026-27.json": {
-      "generated_at": "2026-12-04T14:08:18Z",
-      "through_date": "2026-11-29",
+      "generated_at": "2026-12-05T14:05:27Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "ca2770d420f4a3e7684ab921c4014435a96bf220ab8df491f5ccec01e610d52c",
+      "content_sha256": "d8ad0bf76cf9a61ba29937bbe6de4532b3693d794066345db40949736ee84d47",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1615,11 +1615,11 @@
       "lifecycle": "live"
     },
     "rotations/phi_cards.json": {
-      "generated_at": "2026-12-04T14:08:34Z",
+      "generated_at": "2026-12-05T14:05:40Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "c9c02cb300bd1ce3420c1118222face11aadeb482eb3cb1fc374806431355672",
+      "content_sha256": "fc0b2aa7553c28c96d1f010c9d272552deab37813c3e16fb1abb6989eef0b278",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1629,11 +1629,11 @@
       "lifecycle": "live"
     },
     "rotations/phi_estimates.json": {
-      "generated_at": "2026-12-04T14:08:38Z",
+      "generated_at": "2026-12-05T14:05:43Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "0da3cef70edd9b2c54949d283b69f8bb70f6c1c82e0d6b7088c7dab22774f883",
+      "content_sha256": "98e50b1c792ebe54617ca1aaf50130bdaa178d187c4d23311c9507d5b27f6b7c",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1643,11 +1643,11 @@
       "lifecycle": "live"
     },
     "rotations/phi_map.json": {
-      "generated_at": "2026-12-04T14:08:39Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-05T14:05:44Z",
+      "through_date": "2026-12-04",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "a762d59ecc99dc85058865c15f783b61918b717d82462b4e37ae1254a5af2ff0",
+      "content_sha256": "495a85c49f3440bff60d9a38833de7d1e59c115f8d653519b54359499ab88964",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1657,11 +1657,11 @@
       "lifecycle": "live"
     },
     "rotations/phi_stints_2026-27.json": {
-      "generated_at": "2026-12-04T14:08:29Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-05T14:05:37Z",
+      "through_date": "2026-12-04",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "8318fd5786621546a765f1c0ddd40812ba81c716a85e07819f050dbd87cd7f8e",
+      "content_sha256": "b5c403570fc3dc9014a4b0e867cfeaa8eb088c7bdfee0e3430b101e7072b842f",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1671,11 +1671,11 @@
       "lifecycle": "live"
     },
     "rotations/phx_cards.json": {
-      "generated_at": "2026-12-04T14:08:47Z",
+      "generated_at": "2026-12-05T14:05:50Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "559326bea03b2a97badaea7e7d9e6d54831d5e6fe7d552cbd4caa12cf06ab885",
+      "content_sha256": "a4a42040280e77d28fb2df3f8b35e51b69074f4862438dced390aeeb9d73bfe3",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1685,11 +1685,11 @@
       "lifecycle": "live"
     },
     "rotations/phx_estimates.json": {
-      "generated_at": "2026-12-04T14:08:51Z",
+      "generated_at": "2026-12-05T14:05:53Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "2b5bf72ecef0a7655acd21fb566076eaedffa701627477eeb65d84e25eafdbf8",
+      "content_sha256": "62b01ed05322f1de2d03aad00880e9f1b963ce12869aafc8d6707567dba190e8",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1699,11 +1699,11 @@
       "lifecycle": "live"
     },
     "rotations/phx_map.json": {
-      "generated_at": "2026-12-04T14:08:51Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-05T14:05:54Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "4bc13a44bbca6a464251aedcc2d2855dc18e0a492b83a423bd40954a518b2fd4",
+      "content_sha256": "611d2356aeee9ce3eb51b09c98441cd7eb7eec483f84705dff4b4f1b1e9ba618",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1713,11 +1713,11 @@
       "lifecycle": "live"
     },
     "rotations/phx_stints_2026-27.json": {
-      "generated_at": "2026-12-04T14:08:42Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-05T14:05:47Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "3e7914a1644e051831fbdefbf3e0621e428bcaa26c17e70717c45f9d038d26a1",
+      "content_sha256": "26ea3f4e89a952015eeb6f05a0b56e512f996d5a3b6da2d959ae6ea23dc8cc1c",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1727,11 +1727,11 @@
       "lifecycle": "live"
     },
     "rotations/por_cards.json": {
-      "generated_at": "2026-12-04T14:09:00Z",
+      "generated_at": "2026-12-05T14:06:00Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "bb1ca6d4cf4446726cf03e5abffa22da13652afd677bfd29eb6842d7c784811b",
+      "content_sha256": "7c7a05e9819b0621528cff9cb3bf4ad1ba8db49bd78fccbbe85b4c5c2436f7a2",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1741,11 +1741,11 @@
       "lifecycle": "live"
     },
     "rotations/por_estimates.json": {
-      "generated_at": "2026-12-04T14:09:03Z",
+      "generated_at": "2026-12-05T14:06:03Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "0cce50abf2861dc79e90e6ec63cb0c6aa1fc814cf39ac58b26b8ce2c06eeefb1",
+      "content_sha256": "99d04083cbb63dff116aede68cfc1da597af608d5b710260a90d62d49246294b",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1755,11 +1755,11 @@
       "lifecycle": "live"
     },
     "rotations/por_map.json": {
-      "generated_at": "2026-12-04T14:09:04Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-05T14:06:04Z",
+      "through_date": "2026-12-03",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "6d62a8d563070caa4fad02bd85ec018a699cf1b4ea709b70d1dc57a6f51c097e",
+      "content_sha256": "0b64076be469d4229f16b837865dce54ee315563715344e6a0c75f527ec24c52",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1769,11 +1769,11 @@
       "lifecycle": "live"
     },
     "rotations/por_stints_2026-27.json": {
-      "generated_at": "2026-12-04T14:08:55Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-05T14:05:56Z",
+      "through_date": "2026-12-03",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "30501819edf69ce04ad9d9a0536c88c87e121b872fd023c8b89f0b0bf73ec84c",
+      "content_sha256": "b4d241cbbd2e639dafdbd6fd01db2eb4916c0fa412773aa23cc3ed8aaf7879db",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1783,11 +1783,11 @@
       "lifecycle": "live"
     },
     "rotations/sac_cards.json": {
-      "generated_at": "2026-12-04T14:09:12Z",
+      "generated_at": "2026-12-05T14:06:10Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "8eb612bca00cfc1b22b4976263069cd5d78049a66c3e5eaa3a812a52e1ca4324",
+      "content_sha256": "aaca07d82e94c6e0252fbae1b8c398f472253d7cd43efcbf0856d6fc8b928010",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1797,11 +1797,11 @@
       "lifecycle": "live"
     },
     "rotations/sac_estimates.json": {
-      "generated_at": "2026-12-04T14:09:16Z",
+      "generated_at": "2026-12-05T14:06:12Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "c2bba080bd33c19aee2d9d0ec7bf781490c9a6fa0b21db6f4daebfa6f871c4a6",
+      "content_sha256": "b8bf8bbee7cf97c624824c86ef08cf1f888fed79ee2904d4957b7312a5a54b59",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1811,11 +1811,11 @@
       "lifecycle": "live"
     },
     "rotations/sac_map.json": {
-      "generated_at": "2026-12-04T14:09:17Z",
-      "through_date": "2026-11-30",
+      "generated_at": "2026-12-05T14:06:13Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "0abf4dd1e5781643e9c676b683f6fb7b13fc53e022558909a49c258da42292f7",
+      "content_sha256": "ef3ae511f949e5e3a1afc7df259249023a2c6b29067e84678e0d1671d235007d",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1825,11 +1825,11 @@
       "lifecycle": "live"
     },
     "rotations/sac_stints_2026-27.json": {
-      "generated_at": "2026-12-04T14:09:07Z",
-      "through_date": "2026-11-30",
+      "generated_at": "2026-12-05T14:06:06Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "fe5707a3af695a686771dca310d1b8725c6e6f37d189fdd9ebd1e76b60e82f3b",
+      "content_sha256": "ca9f54ebc107d41af70d5f8f7145774844e63fe7a18d9eb31b4f709157ce7c0c",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1839,11 +1839,11 @@
       "lifecycle": "live"
     },
     "rotations/sas_cards.json": {
-      "generated_at": "2026-12-04T14:09:25Z",
+      "generated_at": "2026-12-05T14:06:20Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "e6dd1f8b1dc24bcc0835a92aaf6ae9db33f30329f4bd8527d6c0db13119a4dd1",
+      "content_sha256": "eb2b1e0c780545557d7b3bba11214ace61c61f8a403a7c752d44742181c0842e",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1853,11 +1853,11 @@
       "lifecycle": "live"
     },
     "rotations/sas_estimates.json": {
-      "generated_at": "2026-12-04T14:09:30Z",
+      "generated_at": "2026-12-05T14:06:23Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "078dc44e8cbbf0cf665da4e01631e3a3ccf37f0e5a3204c8f0d66fa8224b6ce7",
+      "content_sha256": "dc38f2940f257cc9fa64ac59afda71933b39c47dab4834df64e480e65992183f",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1867,11 +1867,11 @@
       "lifecycle": "live"
     },
     "rotations/sas_map.json": {
-      "generated_at": "2026-12-04T14:09:31Z",
-      "through_date": "2026-11-30",
+      "generated_at": "2026-12-05T14:06:24Z",
+      "through_date": "2026-12-04",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "0f7a0a3cf612b82eff2451b2d3a3bf415910cc67a8b5dacfec3f1c4068b61dd2",
+      "content_sha256": "d8e05e9a5db0a320d8290257b9894ef972fcfd57e3bafb4a24b7569c650ee12e",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1881,11 +1881,11 @@
       "lifecycle": "live"
     },
     "rotations/sas_stints_2026-27.json": {
-      "generated_at": "2026-12-04T14:09:20Z",
-      "through_date": "2026-11-30",
+      "generated_at": "2026-12-05T14:06:16Z",
+      "through_date": "2026-12-04",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "a2af50b9c34481a0746a0c7b9ce7c76af11b9924bc4e8e8f022776fb4648d4c1",
+      "content_sha256": "5c7f53cba7c61b8d6c8e7a7446f5195c210dc68e295f7af88e5ca697d7b1d9ea",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1895,11 +1895,11 @@
       "lifecycle": "live"
     },
     "rotations/tor_cards.json": {
-      "generated_at": "2026-12-04T14:09:39Z",
+      "generated_at": "2026-12-05T14:06:30Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "b2b07319ab289245318b26e0c4d993f58a83244cc754e0e26c00e76b23b904a8",
+      "content_sha256": "5c81f3c8e399befe35bf69f72febee2cfc30811ad5e02259988dda31063f0cff",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1909,11 +1909,11 @@
       "lifecycle": "live"
     },
     "rotations/tor_estimates.json": {
-      "generated_at": "2026-12-04T14:09:42Z",
+      "generated_at": "2026-12-05T14:06:33Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "bfd0833c7ac644632a75ea732f3b74cddb5a6dfaf789fc2a64358a2be76744d9",
+      "content_sha256": "c309f7f62a3d22e08037eee3a4a61b8266a030ed546e5f59e4351255fecbf382",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1923,11 +1923,11 @@
       "lifecycle": "live"
     },
     "rotations/tor_map.json": {
-      "generated_at": "2026-12-04T14:09:43Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-05T14:06:33Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "352b2a9d35dc33abf1e4f9624eb735ed24e7b830de6d11970a71132e6b7f30bb",
+      "content_sha256": "cfaf382c0415cf0abc0f246d5bab2dca80109f170eb3d881b31c46454c85ebaf",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1937,11 +1937,11 @@
       "lifecycle": "live"
     },
     "rotations/tor_stints_2026-27.json": {
-      "generated_at": "2026-12-04T14:09:34Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-05T14:06:26Z",
+      "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "8bc07484ea5acb63aeb5804c86bac23aa10e76fbe6883b570837ed3499612bbb",
+      "content_sha256": "becd91cdd1d5eaa0bfcceb07fad4918b3c46d20676838c64cb8c96b38dce92ba",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1951,11 +1951,11 @@
       "lifecycle": "live"
     },
     "rotations/uta_cards.json": {
-      "generated_at": "2026-12-04T14:09:52Z",
+      "generated_at": "2026-12-05T14:06:40Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "90936c234a5eb5eae0c37897f6a17949b909370b35157ece085b1d6a2acd2471",
+      "content_sha256": "7d6be892dbc97f1651e4b19a4709e9bd851ba2ee6d84eabf47588bc0377710b6",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1965,11 +1965,11 @@
       "lifecycle": "live"
     },
     "rotations/uta_estimates.json": {
-      "generated_at": "2026-12-04T14:09:57Z",
+      "generated_at": "2026-12-05T14:06:43Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "115d59544061ea28852e86d08ffdc6288efdb07da179b50a9c5e2c81910be74c",
+      "content_sha256": "18bff8b0e47b45d16cecc59dc301ead0b7c6e340fac39b549a1a98fee01faace",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1979,11 +1979,11 @@
       "lifecycle": "live"
     },
     "rotations/uta_map.json": {
-      "generated_at": "2026-12-04T14:09:58Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-05T14:06:44Z",
+      "through_date": "2026-12-03",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "e84179848cdb131938a591cbf12560847b22772604d69ba04a68941a6c341dc3",
+      "content_sha256": "30ea0bb2549ea2af016e2b05984f878f26458967159850407c8a75858b99e297",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1993,11 +1993,11 @@
       "lifecycle": "live"
     },
     "rotations/uta_stints_2026-27.json": {
-      "generated_at": "2026-12-04T14:09:47Z",
-      "through_date": "2026-12-01",
+      "generated_at": "2026-12-05T14:06:36Z",
+      "through_date": "2026-12-03",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "0b10a06812ceedab759b0147b1ea0e4ebaec9a04ef0a8744e76e80d930d3de8e",
+      "content_sha256": "de3885a7ab3dbffe49bd7f55fe1b0c08c57b7da9561a24274ab0dbaa7cb46cf2",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -2007,11 +2007,11 @@
       "lifecycle": "live"
     },
     "rotations/was_cards.json": {
-      "generated_at": "2026-12-04T14:10:07Z",
+      "generated_at": "2026-12-05T14:06:51Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "c322e512c519e72c5556ad8d14c7af4f822a9907394371bef1eea723b7f1ba24",
+      "content_sha256": "a011689244702bbd93bdbe74e219431db5326d24b6bf058b919890b371c61dec",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -2021,11 +2021,11 @@
       "lifecycle": "live"
     },
     "rotations/was_estimates.json": {
-      "generated_at": "2026-12-04T14:10:11Z",
+      "generated_at": "2026-12-05T14:06:54Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "508bf4be2f2802355ce63f3a12aa413722ecd06cb111739640828397a03c11ea",
+      "content_sha256": "e971c05f99428445eca8939eed72c5efba91ba204c490753c75c095a8e12378f",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -2035,11 +2035,11 @@
       "lifecycle": "live"
     },
     "rotations/was_map.json": {
-      "generated_at": "2026-12-04T14:10:12Z",
-      "through_date": "2026-11-30",
+      "generated_at": "2026-12-05T14:06:54Z",
+      "through_date": "2026-12-03",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "5a12cb0588c043c836b17afa46d4f670cea9df2910c5d26f22e0b61e62866d72",
+      "content_sha256": "8729bc6f853b8c736f128e1533cb93fd6dd25e5381b693e46a065dfb574714b6",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -2049,11 +2049,11 @@
       "lifecycle": "live"
     },
     "rotations/was_stints_2026-27.json": {
-      "generated_at": "2026-12-04T14:10:01Z",
-      "through_date": "2026-11-30",
+      "generated_at": "2026-12-05T14:06:47Z",
+      "through_date": "2026-12-03",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "be8d430f1b57797e82a082bad837c0add1dda75f64fa2219f582145cacbcaa55",
+      "content_sha256": "1b6dca5116cb41a8b790d240c4dbcd4a38933ef47f4880d281c48a0ded60388e",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",

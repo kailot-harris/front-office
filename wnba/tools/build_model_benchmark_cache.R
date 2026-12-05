@@ -1,19 +1,16 @@
 # build_model_benchmark_cache.R
 # ------------------------------------------------------------------------------------------
-# SA-4 (GitHub issue #58) - one-off cache builder for the summary app's "Model Comparison" tab.
+# SA-4 (GitHub issue #58) & Plan C (GitHub issues #293, #294):
+# Cache builder for the 3-model CURRENT_SEASON holdout benchmark (Logistic Regression, Random
+# Forest, XGBoost). Produces:
+#   - cache/model_benchmark_pergame.rds  (per-game holdout probabilities consumed by
+#     variant_comparison.R / export_web_json.R for the /variants comparison panel, WNBA#294)
+#   - data/model_benchmark_results.csv   (summary table: Accuracy, ROC-AUC, Brier, Log-Loss)
 #
-# ORPHANED PRODUCER (declared 2026-10-23): its only consumer has retired. The summary app that
-# read this script's output now lives in a separate repository
-# (`kailot-harris/DATA-607-Agentic_Coding-WNBA-Summary`), and that app's stale fork in THIS
-# repo has been deleted. So `data/model_benchmark_results.csv` is currently produced here and
-# consumed by nothing in this repo. This is expected, not a bug -- the orphaned-cache-audit
-# skill will
-# flag the artifact and this note is the answer. The producer is kept deliberately: it is the
-# only thing that regenerates the benchmark table, and re-deriving it from
-# WNBA_Analysis_Project.Rmd's chunk would be the duplication issue #58 removed.
-# NOT added to run_full_pipeline.R's DAG (matches tools/ convention: setwd() to the absolute
-# project root, then source() siblings by bare filename, so it runs correctly regardless of
-# invocation directory - see CLAUDE.md's "Folder layout" section).
+# Originally retired from the old Summary app in #58, now revived for Plan C per-variant
+# grading on /variants. Keep the script out of run_full_pipeline.R's daily DAG unless
+# promoted later (matches tools/ convention: setwd() to the project root, then source()
+# siblings by bare filename, so it runs identically from main or a git worktree).
 #
 # Reuses WNBA_Analysis_Project.Rmd's "Model Benchmarking Architecture" chunk
 # (build_feature_df() ~lines 158-314, build_wnba_recipe() ~lines 323-334, eval_model()
@@ -248,26 +245,92 @@ eval_model <- function(fitted_wf, model_name) {
 
   acc <- preds |> accuracy(truth = target_home_win, estimate = .pred_class) |> pull(.estimate)
   auc <- preds |> roc_auc(truth = target_home_win, .pred_Win, event_level = "first") |> pull(.estimate)
-  brier <- mean((if_else(preds$target_home_win == "Win", 1, 0) - preds$.pred_Win)^2)
+  y_bin <- if_else(preds$target_home_win == "Win", 1L, 0L)
+  brier <- mean((y_bin - preds$.pred_Win)^2)
   logloss <- mn_log_loss(preds, truth = target_home_win, .pred_Win, event_level = "first") |> pull(.estimate)
 
-  tibble(
-    Model = model_name,
-    Accuracy = round(acc, 4),
-    `ROC-AUC` = round(auc, 4),
-    `Brier Score` = round(brier, 4),
-    `Log-Loss` = round(logloss, 4)
+  ht_key <- paste(as.character(preds$game_id), as.character(preds$home_team), sep = "|")
+  at_key <- paste(as.character(preds$game_id), as.character(preds$away_team), sep = "|")
+  ht_name <- unname(team_name_lu[ht_key])
+  at_name <- unname(team_name_lu[at_key])
+  ht_name[is.na(ht_name)] <- as.character(preds$home_team[is.na(ht_name)])
+  at_name[is.na(at_name)] <- as.character(preds$away_team[is.na(at_name)])
+
+  pergame <- tibble(
+    model           = as.character(model_name),
+    game_id         = as.character(preds$game_id),
+    season          = as.integer(preds$season),
+    game_date       = as.Date(preds$game_date),
+    home_team       = as.character(ht_name),
+    away_team       = as.character(at_name),
+    target_home_win = as.integer(y_bin),
+    home_win_prob   = as.numeric(preds$.pred_Win)
+  )
+
+  list(
+    summary = tibble(
+      Model = model_name,
+      Accuracy = round(acc, 4),
+      `ROC-AUC` = round(auc, 4),
+      `Brier Score` = round(brier, 4),
+      `Log-Loss` = round(logloss, 4)
+    ),
+    pergame = pergame
   )
 }
 
-benchmark_results <- bind_rows(
+team_name_lu <- setNames(
+  ifelse(!is.na(box_scores$team_short_display_name) & nzchar(box_scores$team_short_display_name),
+         as.character(box_scores$team_short_display_name),
+         as.character(box_scores$team_abbreviation)),
+  paste(as.character(box_scores$game_id), as.character(box_scores$team_id), sep = "|")
+)
+
+eval_outs <- list(
   eval_model(lr_fit, "Logistic Regression"),
   eval_model(rf_fit, "Random Forest"),
   eval_model(xgb_fit, "XGBoost")
 )
 
+benchmark_results <- bind_rows(lapply(eval_outs, `[[`, "summary"))
+benchmark_pergame <- bind_rows(lapply(eval_outs, `[[`, "pergame"))
+
 print(benchmark_results)
 
+pergame_path <- file.path(PROJECT_DIR, "cache", "model_benchmark_pergame.rds")
+dir.create(dirname(pergame_path), recursive = TRUE, showWarnings = FALSE)
+saveRDS(benchmark_pergame, pergame_path)
+cat(sprintf("[done] wrote %s (%d rows across %d models)\n",
+            pergame_path, nrow(benchmark_pergame), length(unique(benchmark_pergame$model))))
+
+for (nm in unique(benchmark_pergame$model)) {
+  sub <- benchmark_pergame[benchmark_pergame$model == nm, , drop = FALSE]
+  cat(sprintf("  %-22s n=%d  p==0.5: %d  acc(>0.5)=%.4f  acc(>=0.5)=%.4f\n",
+              nm, nrow(sub), sum(sub$home_win_prob == 0.5),
+              mean(as.integer(sub$home_win_prob > 0.5) == sub$target_home_win),
+              mean(as.integer(sub$home_win_prob >= 0.5) == sub$target_home_win)))
+}
+
 out_path <- file.path(PROJECT_DIR, "data", "model_benchmark_results.csv")
-write_csv(benchmark_results, out_path)
-cat(sprintf("[done] wrote %s (%d rows)\n", out_path, nrow(benchmark_results)))
+overwrite_csv <- "--overwrite-csv" %in% commandArgs(trailingOnly = TRUE)
+if (file.exists(out_path)) {
+  existing <- readr::read_csv(out_path, show_col_types = FALSE)
+  csv_matches <- identical(nrow(existing), nrow(benchmark_results)) &&
+    identical(as.character(existing$Model), as.character(benchmark_results$Model)) &&
+    max(abs(as.matrix(existing[, -1]) - as.matrix(benchmark_results[, -1]))) <= 1e-4
+  if (csv_matches) {
+    cat(sprintf("[done] %s matches re-run identically\n", out_path))
+  } else {
+    cat("\n[guard] Existing data/model_benchmark_results.csv differs from re-run:\n")
+    print(existing)
+    if (overwrite_csv) {
+      write_csv(benchmark_results, out_path)
+      cat(sprintf("[done] wrote %s (--overwrite-csv)\n", out_path))
+    } else {
+      cat("[guard] Left existing data/model_benchmark_results.csv untouched (pass --overwrite-csv to replace).\n")
+    }
+  }
+} else {
+  write_csv(benchmark_results, out_path)
+  cat(sprintf("[done] wrote %s (%d rows)\n", out_path, nrow(benchmark_results)))
+}

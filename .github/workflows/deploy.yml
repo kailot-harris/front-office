@@ -186,6 +186,17 @@ jobs:
       - name: Check landing digests agree with scores files
         run: node tools/check_landing_freshness.mjs site
 
+      # llms.txt: a Markdown guide for AI agents a visitor points at the site
+      # (llmstxt.org). Generated, never hand-written: pages and sub-pages (with
+      # their own <title>/<meta description>) come from the assembled site/,
+      # dynamic routes from each sport's web/app, data files and their
+      # descriptions from each sport's data/data_manifest.json. Gaps (a page or
+      # data file with no description) are ::warning:: annotations only. Fails
+      # (and keeps the live site) if a manifest is missing or the text trips
+      # the #250 betting-term matcher. See tools/build_llms_txt.mjs.
+      - name: Generate llms.txt
+        run: node tools/build_llms_txt.mjs --write site
+
       - name: Generate sitemap.xml
         run: |
           set -euo pipefail

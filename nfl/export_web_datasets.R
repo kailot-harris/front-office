@@ -35,6 +35,7 @@ source("R/media_generated_at.R")
 source("web_media_index.R")
 source("backtest_summary.R")
 source("classification_metrics.R")
+source("variant_comparison.R")
 
 # log_warn()/log_info() live in logging_utils.R. run_full_pipeline.R already source()s it
 # before any stage runs, so this guard only fires when the exporter is invoked directly
@@ -1126,6 +1127,14 @@ run_export_web_datasets <- function() {
   diagnostics_data$production_backtest <- production_backtest_block(
     read_production_backtest(file.path(CACHE_DIR, "model_comparison_backtest.rds")))
   write_json_clean(diagnostics_data, "model_diagnostics.json")
+
+  write_nfl_variant_comparison(
+    pergame_path = file.path(CACHE_DIR, "model_comparison_pergame.rds"),
+    out_path     = WEB_JSON_VARIANT_COMPARISON,
+    generated_at = generated_at_utc
+  )
+  cat(sprintf("  OK Exported: variant_comparison.json (%.1f KB)\n",
+              file.size(WEB_JSON_VARIANT_COMPARISON) / 1024))
 
   # ------------------------------------------------------------------------------
   # 8. Salary Cap & Contract Data (salary_cap_profiles.json)

@@ -246,6 +246,7 @@ const PlaySchema = z.object({
   homeScore: z.number().int().nonnegative(),
   period: z.object({ number: z.number().int().positive() }),
   clock: z.object({ displayValue: z.string() }),
+  wallclock: z.string().optional(),
   scoringPlay: z.boolean().optional(),
   statYardage: z.number().int().optional(),
   isTurnover: z.boolean().optional(),
@@ -272,7 +273,11 @@ const DrivesSchema = z.object({
 });
 
 export interface LivePlay {
+  /** ESPN sequenceNumber: a stable id for the play, in the order it was logged. A late-logged or corrected play
+   *  can get a higher number than its place in the game, so never sort by it; use `order`. */
   seq: number;
+  /** Position in ESPN's feed (drives in order, plays in order within each drive), which is game order. Sort by this. */
+  order: number;
   period: number;
   clockSec: number;
   homeScore: number;
@@ -291,6 +296,8 @@ export interface LivePlay {
   yards: number | null;
   turnover: boolean;
   penalty: boolean;
+  /** ESPN's wall-clock time of the play (ISO-8601), when given; null otherwise. Used by the game-flow archive. */
+  wallclock?: string | null;
 }
 
 export interface LiveDrive {
@@ -521,6 +528,7 @@ export function adaptSummary(raw: unknown): ParsedSummary {
       seenPlays.add(key);
       plays.push({
         seq,
+        order: plays.length,
         period: r.data.period.number,
         clockSec,
         homeScore: r.data.homeScore,
@@ -535,12 +543,13 @@ export function adaptSummary(raw: unknown): ParsedSummary {
         yards: r.data.statYardage ?? null,
         turnover: r.data.isTurnover === true,
         penalty: r.data.isPenalty === true,
+        wallclock: nonEmpty(r.data.wallclock),
       });
     }
   }
   const total = plays.length + skipped;
   if (total > 0 && skipped / total > 0.5) return { ok: false, error: `${skipped} of ${total} plays failed the schema` };
-  plays.sort((a, b) => a.seq - b.seq);
+  plays.sort((a, b) => a.order - b.order);
   return { ok: true, plays, drives, skipped, box, teamStats };
 }
 

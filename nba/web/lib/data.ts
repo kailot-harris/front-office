@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { TeamProjection, PlayerProjection, ModelMetadata, ModelDiagnostics, VariantComparison, ActualTeamRecord } from './types';
 import { MatchupsDataset, MatchupGame } from './matchupTypes';
+import { seasonLinesFromLeaders } from './live/hotCold';
 import type { VisualMediaIndexEntry } from './visualMedia';
 
 export function getTeamsData(): TeamProjection[] {
@@ -134,21 +135,5 @@ export function getLiveParams(): { sigma: number; modelVersion: string; possessi
  */
 export function getSeasonPlayerLines(teams: readonly string[]): Record<string, import('./live/hotCold').SeasonLine> {
   const filePath = path.join(process.cwd(), 'public', 'data', 'player_leaders.json');
-  const raw = JSON.parse(fs.readFileSync(filePath, 'utf-8')) as {
-    season_totals?: { players?: Record<string, unknown[]> };
-  };
-  const cols = raw.season_totals?.players;
-  const need = ['player_id', 'team', 'games', 'min', 'pts', 'fga', 'fta', 'fg3m', 'fg3a'] as const;
-  if (!cols || need.some((k) => !Array.isArray(cols[k]))) return {};
-  const keep = new Set(teams);
-  const num = (k: (typeof need)[number], i: number) => {
-    const v = Number(cols[k][i]);
-    return Number.isFinite(v) ? v : 0;
-  };
-  const out: Record<string, import('./live/hotCold').SeasonLine> = {};
-  cols.player_id.forEach((id, i) => {
-    if (!keep.has(String(cols.team[i]))) return;
-    out[String(id)] = { games: num('games', i), min: num('min', i), pts: num('pts', i), fga: num('fga', i), fta: num('fta', i), fg3m: num('fg3m', i), fg3a: num('fg3a', i) };
-  });
-  return out;
+  return seasonLinesFromLeaders(JSON.parse(fs.readFileSync(filePath, 'utf-8')), teams);
 }

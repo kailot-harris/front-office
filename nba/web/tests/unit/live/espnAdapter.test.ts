@@ -89,12 +89,22 @@ describe('summary adapter', () => {
     clock: { displayValue: clock },
     scoringPlay: h + a > 0,
   });
-  it('keeps plays in sequence order and drops extra keys', () => {
-    const s = adaptSummary({ plays: [play(3, '10:01', 2, 0), play(1, '12:00', 0, 0)], winprobability: [{ homeWinPercentage: 0.5 }], pickcenter: [] });
+  it('keeps plays in feed (game) order, not sequenceNumber order, and drops extra keys', () => {
+    // ESPN lists plays in game order; a play logged late (here seq 9, at 11:30) keeps its place in the feed even
+    // though its sequenceNumber is higher than the plays after it. Sorting by sequenceNumber would move it to the
+    // end and send the game clock backward (the whole-game curve drew backward lines this way).
+    const s = adaptSummary({
+      plays: [play(1, '12:00', 0, 0), play(9, '11:30', 2, 0), play(2, '11:00', 2, 0), play(3, '10:01', 4, 0)],
+      winprobability: [{ homeWinPercentage: 0.5 }],
+      pickcenter: [],
+    });
     expect(s.ok).toBe(true);
     if (!s.ok) return;
-    expect(s.plays.map((p) => p.seq)).toEqual([1, 3]);
-    expect(s.plays[1]).toEqual({ seq: 3, period: 1, clockSec: 601, homeScore: 2, awayScore: 0, text: 'play 3', scoring: true, shooting: false, points: 0, type: '', teamId: null, athletes: [] });
+    expect(s.plays.map((p) => p.seq)).toEqual([1, 9, 2, 3]);
+    expect(s.plays.map((p) => p.order)).toEqual([0, 1, 2, 3]);
+    const clocks = s.plays.map((p) => p.clockSec);
+    expect(clocks.every((c, i) => i === 0 || c <= clocks[i - 1])).toBe(true);
+    expect(s.plays[3]).toEqual({ seq: 3, order: 3, period: 1, clockSec: 601, homeScore: 4, awayScore: 0, text: 'play 3', scoring: true, shooting: false, points: 0, type: '', teamId: null, athletes: [], wallclock: null });
     expect(s.box).toBeNull();
   });
   it('reads play type, team, points and participants', () => {

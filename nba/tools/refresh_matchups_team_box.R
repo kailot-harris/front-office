@@ -12,24 +12,48 @@
 # self-sufficient when run alone.
 # ==============================================================================
 
-refresh_matchups_team_box <- function(season = NULL, path = NULL, pull = NULL) {
+refresh_matchups_team_box <- function(season = NULL, path = NULL, pull = NULL,
+                                      fallback = NULL, today = Sys.Date()) {
   if (is.null(season)) season <- MATCHUPS_HOOPR_SEASON
   if (is.null(path))   path   <- CACHE_MATCHUPS_TEAM_BOX(season)
   if (is.null(pull))   pull   <- function() hoopR::load_nba_team_box(seasons = season)
+  # fallback (current season only): espn_fallback_config("team_box") from
+  # pbp_espn_fallback.R. Games the release lacks are fetched per game from ESPN.
+  prior <- if (!is.null(fallback) && file.exists(path)) tryCatch(readRDS(path), error = function(e) NULL) else NULL
   got <- tryCatch(as.data.frame(pull()), error = function(e) {
-    cat(sprintf(">>> [WARN] refresh_matchups_team_box: live pull failed: %s\n", conditionMessage(e)))
+    cat(sprintf(">>> [WARN] refresh_matchups_team_box: live pull failed: %s
+", conditionMessage(e)))
     NULL
   })
+  if (!is.null(fallback)) {
+    base <- if (!is.null(got) && nrow(got) > 0) got else prior
+    if (!is.null(base) && nrow(base) > 0) {
+      out <- espn_fallback_apply(base, prior, fallback, today = today, tag = "TEAM_BOX")
+      dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
+      saveRDS(out, path)
+      cat(sprintf(">>> refresh_matchups_team_box: cached %d rows (%d per-game ESPN fallback games) to %s
+",
+                  nrow(out), length(espn_fallback_ids(out)), basename(path)))
+      return(invisible("refreshed"))
+    }
+  }
   if (!is.null(got) && nrow(got) > 0) {
     dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
     saveRDS(got, path)
-    cat(sprintf(">>> refresh_matchups_team_box: cached %d rows to %s\n", nrow(got), basename(path)))
+    cat(sprintf(">>> refresh_matchups_team_box: cached %d rows to %s
+", nrow(got), basename(path)))
     return(invisible("refreshed"))
   }
   if (!is.null(got)) {
-    cat(">>> [WARN] refresh_matchups_team_box: live pull returned 0 rows; keeping existing cache.\n")
+    cat(">>> [WARN] refresh_matchups_team_box: live pull returned 0 rows; keeping existing cache.
+")
   }
   invisible(if (file.exists(path)) "kept" else "missing")
 }
 
-run_refresh_matchups_team_box <- function() refresh_matchups_team_box()
+run_refresh_matchups_team_box <- function() {
+  source("pbp_cache_utils.R")
+  source("pbp_espn_fallback.R")
+  fb <- if (MATCHUPS_HOOPR_SEASON == CURRENT_SEASON) espn_fallback_config("team_box") else NULL
+  refresh_matchups_team_box(fallback = fb)
+}

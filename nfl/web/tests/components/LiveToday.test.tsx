@@ -165,6 +165,17 @@ describe('LiveToday with the situation-aware model (NFL_analytics#281)', () => {
     await screen.findByLabelText('ATL win probability 59%');
   });
 
+  it('passes the model to the followed game, whose curve and key moments then use it', async () => {
+    const kcLa: LiveTrackedGame = { game_id: '2026_13_KC_LA', event_id: '401873096', game_date: '2026-12-06', home_team: 'LA', away_team: 'KC', predicted_margin: 4.2, predicted_home_win_prob: 0.631 };
+    mockFetch({ events: [ev('401873096', ['LAR', '10', '14'], ['KC', '17', '12'], 4, 0, 'post', 'STATUS_FINAL')] }, fixture);
+    render(<LiveToday games={[kcLa]} sigma={12.6} wpModel={load()} now={NOW} />);
+    fireEvent.click(await screen.findByRole('button', { name: /Follow this game/ }));
+    await waitFor(() => expect(screen.getByTestId('recent-plays').querySelectorAll('li').length).toBeGreaterThan(0));
+    expect(screen.getByTestId('flow-curve-note').textContent).toMatch(/down, distance, field position and possession at each snap/);
+    fireEvent.click(screen.getByRole('tab', { name: 'Key moments' }));
+    expect(screen.getByText('Defensive plays')).toBeInTheDocument();
+  });
+
   it('shows a QB-change badge in the followed game only when a backup has taken over', async () => {
     const kcLa: LiveTrackedGame = { game_id: '2026_13_KC_LA', event_id: '401873096', game_date: '2026-12-06', home_team: 'LA', away_team: 'KC', predicted_margin: 4.2, predicted_home_win_prob: 0.631 };
     const real = parseLiveQbRosters(rostersFile)!;

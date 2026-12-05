@@ -788,3 +788,45 @@ describe('Domain & mathematical invariants: matchups_slates.json', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 });
+
+describe('Domain & mathematical invariants: variant_comparison.json', () => {
+  const { variantComparison, diagnostics } = loadAllDatasets();
+
+  it('exposes the 1,902-game LOSO population and 345-game 2026 holdout population separately', () => {
+    expect(variantComparison.populations).toHaveLength(2);
+    const [loso, holdout] = variantComparison.populations;
+
+    expect(loso.id).toBe('loso_2019_2026');
+    expect(loso.games).toBe(1902);
+    expect(loso.variants).toHaveLength(4);
+    expect(loso.variants[0].provenance).toBe('production');
+    expect(loso.variants.slice(1).every((v) => v.provenance === 'research_backtest')).toBe(true);
+    expect(loso.variants[0].classification?.metrics.accuracy).toBe(diagnostics.overallAccuracy);
+
+    expect(holdout.id).toBe('holdout_2026');
+    expect(holdout.games).toBe(345);
+    expect(holdout.variants).toHaveLength(4);
+    expect(holdout.variants[0].provenance).toBe('production');
+    expect(holdout.variants.slice(1).every((v) => v.provenance === 'research_backtest')).toBe(true);
+  });
+
+  it('every graded variant has matching matrix totals and a Wilson interval bracketing accuracy', () => {
+    for (const pop of variantComparison.populations) {
+      for (const v of pop.variants) {
+        expect(v.classification).not.toBeNull();
+        expect(v.accuracyInterval).not.toBeNull();
+        const c = v.classification!;
+        const iv = v.accuracyInterval!;
+        expect(c.games).toBe(pop.games);
+        expect(c.matrix.tp + c.matrix.fp + c.matrix.fn + c.matrix.tn).toBe(c.games);
+        expect(iv.low).toBeLessThanOrEqual(c.metrics.accuracy!);
+        expect(c.metrics.accuracy!).toBeLessThanOrEqual(iv.high);
+      }
+    }
+  });
+
+  it('keeps variant ids unique across both populations so ?variant= resolves deterministically', () => {
+    const ids = variantComparison.populations.flatMap((p) => p.variants.map((v) => v.id));
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+});

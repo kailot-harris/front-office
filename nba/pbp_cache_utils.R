@@ -107,11 +107,17 @@ pbp_cache_decision <- function(season, current_season, cache_rows, cache_max_dat
 
 # Load one season of play-by-play from cache_dir/<prefix>_<season>.rds,
 # applying pbp_cache_decision(). fetch_fn is called as fetch_fn(seasons = season).
+#
+# fallback (optional, current season only): espn_fallback_config() from
+# pbp_espn_fallback.R. After the release refresh, completed games on ESPN's
+# scoreboard after the cache's last date are fetched per game and appended, and
+# fallback games the release now has are replaced by the release rows.
 load_pbp_season_cached <- function(season, cache_dir, current_season, fetch_fn,
                                    tag = "PBP", label = "play-by-play",
                                    prefix = "nba_pbp", today = Sys.Date(),
-                                   reference_date = NULL) {
+                                   reference_date = NULL, fallback = NULL) {
   path <- file.path(cache_dir, sprintf("%s_%d.rds", prefix, season))
+  use_fallback <- !is.null(fallback) && season == current_season
   cached <- NULL
   age_h <- NA_real_
   if (file.exists(path)) {
@@ -124,6 +130,11 @@ load_pbp_season_cached <- function(season, cache_dir, current_season, fetch_fn,
                                  if (is.null(cached)) 0L else nrow(cached),
                                  cache_max, age_h, today = today,
                                  reference_date = reference_date)
+  # A cache holding fallback games is re-checked against the release on the
+  # normal refresh cadence so the release replaces them once it has them.
+  fb_cached <- if (use_fallback && !is.null(cached)) espn_fallback_ids(cached) else character(0)
+  if (decision == "cache" && length(fb_cached) > 0 &&
+      !(!is.na(age_h) && age_h < 6)) decision <- "refetch"
 
   if (decision == "cache") {
     message(sprintf(">>> [%s] Loaded season %d %s from cache (%s rows, through %s).",
@@ -142,25 +153,44 @@ load_pbp_season_cached <- function(season, cache_dir, current_season, fetch_fn,
     NULL
   })
 
+  # Compare the release against the cache's release rows only: fallback games
+  # are not something the release is expected to have yet.
+  cached_release_rows <- if (is.null(cached)) 0L else
+    sum(!as.character(cached$game_id) %in% fb_cached)
   ok <- !is.null(fresh) && nrow(fresh) > 0 &&
-        (is.null(cached) || nrow(fresh) >= nrow(cached))
+        (is.null(cached) || nrow(fresh) >= cached_release_rows)
+  out <- NULL
   if (ok) {
-    saveRDS(fresh, path)
-    message(sprintf(">>> [%s] Saved season %d %s (%s rows, through %s).",
+    out <- if (use_fallback) merge_release_over_fallback(fresh, cached) else as.data.frame(fresh)
+    message(sprintf(">>> [%s] Release season %d %s: %s rows, through %s.",
                     tag, season, label, format(nrow(fresh), big.mark = ","), format(.pbp_max_date(fresh))))
-    return(as.data.frame(fresh))
-  }
-  if (!is.null(cached)) {
+  } else if (!is.null(cached)) {
     if (!is.null(fresh) && nrow(fresh) > 0) {
       message(sprintf(">>> [WARN] hoopR returned fewer %s rows for season %d (%s) than the cache (%s); keeping the cache.",
-                      label, season, format(nrow(fresh), big.mark = ","), format(nrow(cached), big.mark = ",")))
+                      label, season, format(nrow(fresh), big.mark = ","), format(cached_release_rows, big.mark = ",")))
     } else {
       message(sprintf(">>> [WARN] Season %d %s refresh returned nothing; keeping the cache (through %s).",
                       season, label, format(cache_max)))
     }
-    return(as.data.frame(cached))
+    out <- as.data.frame(cached)
+    if (use_fallback) attr(out, ESPN_FALLBACK_ATTR) <- fb_cached
   }
-  NULL
+  if (is.null(out)) return(NULL)
+
+  if (use_fallback) {
+    # From the cache's last date itself: a partially published day is completed too.
+    from <- .pbp_max_date(out)
+    ids <- espn_completed_game_ids(from, as.Date(today) - 1,
+                                   scoreboard_fn = fallback$scoreboard_fn, tag = tag)
+    out <- espn_topup(out, ids, kind = fallback$kind, pbp_fn = fallback$pbp_fn,
+                      box_fn = fallback$box_fn, tag = tag)
+  }
+  if (ok || use_fallback) {
+    saveRDS(out, path)
+    message(sprintf(">>> [%s] Saved season %d %s (%s rows, through %s).",
+                    tag, season, label, format(nrow(out), big.mark = ","), format(.pbp_max_date(out))))
+  }
+  out
 }
 
 # Latest completed game date in the team box cache (box_scores_cache.rds), or NA when the
@@ -181,8 +211,9 @@ box_reference_date <- function(pbp, team_box_path = NULL) {
 
 # One player-box season through the same staleness refetch as play-by-play.
 load_player_box_season_cached <- function(season, cache_dir, current_season, fetch_fn,
-                                          reference_date = NULL, tag = "BOX", today = Sys.Date()) {
+                                          reference_date = NULL, tag = "BOX", today = Sys.Date(),
+                                          fallback = NULL) {
   load_pbp_season_cached(season, cache_dir, current_season, fetch_fn, tag = tag,
                          label = "player box", prefix = "nba_player_box", today = today,
-                         reference_date = reference_date)
+                         reference_date = reference_date, fallback = fallback)
 }

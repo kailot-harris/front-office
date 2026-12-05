@@ -208,5 +208,33 @@ writeLines(toJSON(list(schema_version = 1L, sport = "wnba", files = list(
 check("a live lifecycle entry does not block the patch", !isTRUE(ld_digest_frozen(dp, reg)) &&
         isTRUE(ld_patch_digest(fromJSON(mp)$matchups, dp, now = et("2026-07-20 02:00:00"), registry_path = reg)))
 
+cat("\n-- (g) season_final player_leaders.json is never touched --\n")
+lp <- file.path(d, "player_leaders.json")
+writeLines('{"schema_version":1,"through_date":"2026-09-24"}', lp)
+lp_bytes <- bytes(lp)
+writeLines(toJSON(list(schema_version = 1L, sport = "wnba", files = list(
+  player_leaders.json = list(lifecycle = "season_final", season = 2026L, final_through_date = "2026-09-24",
+                             frozen_sha256 = wnba_lifecycle_sha256(lp), frozen_at = "2026-11-26T21:43:29Z"))),
+  auto_unbox = TRUE, pretty = TRUE), reg)
+fetcher_called <- FALSE
+r_ldr <- .rlr_refresh_leaders(
+  lp,
+  fromJSON(mp, simplifyVector = TRUE)$matchups,
+  summary_fetcher = function(...) { fetcher_called <<- TRUE; list() },
+  registry_path = reg
+)
+check("frozen player_leaders.json returns status=frozen without calling fetcher",
+      identical(r_ldr$status, "frozen") && identical(r_ldr$n_games, 0L) &&
+        is.null(r_ldr$file) && !isTRUE(fetcher_called) && identical(bytes(lp), lp_bytes))
+writeLines("{ not json", reg)
+r_ldr_bad <- suppressMessages(.rlr_refresh_leaders(
+  lp,
+  fromJSON(mp, simplifyVector = TRUE)$matchups,
+  summary_fetcher = function(...) { fetcher_called <<- TRUE; list() },
+  registry_path = reg
+))
+check("unreadable registry counts as frozen for player_leaders.json",
+      identical(r_ldr_bad$status, "frozen") && !isTRUE(fetcher_called) && identical(bytes(lp), lp_bytes))
+
 cat(sprintf("\n%d failure(s)\n", .fail))
 if (.fail > 0L) quit(status = 1L)

@@ -54,7 +54,7 @@ export type SortField =
 
 export type SortDirection = 'asc' | 'desc';
 
-export type DetailSectionTab = 'box_score' | 'four_factors' | 'context_splits' | 'attribution';
+export type DetailSectionTab = 'box_score' | 'four_factors' | 'context_splits' | 'attribution' | 'game_flow';
 
 interface BoxColumnDef {
   key: SortField;

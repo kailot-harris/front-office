@@ -80,3 +80,25 @@ export function hotCold(players: readonly BoxPlayer[], season: Readonly<Record<s
     })
     .sort((a, b) => (b.delta ?? -Infinity) - (a.delta ?? -Infinity));
 }
+
+/**
+ * Season lines from player_leaders.json (season_totals is columnar), keyed by ESPN athlete
+ * id. With `teams` (our team codes) only those teams are kept; without, every player.
+ * Used on the server for the live companion and in the browser for past-game replays.
+ */
+export function seasonLinesFromLeaders(raw: unknown, teams: readonly string[] | null = null): Record<string, SeasonLine> {
+  const cols = (raw as { season_totals?: { players?: Record<string, unknown[]> } } | null)?.season_totals?.players;
+  const need = ['player_id', 'team', 'games', 'min', 'pts', 'fga', 'fta', 'fg3m', 'fg3a'] as const;
+  if (!cols || need.some((k) => !Array.isArray(cols[k]))) return {};
+  const keep = teams ? new Set(teams) : null;
+  const num = (k: (typeof need)[number], i: number) => {
+    const v = Number(cols[k][i]);
+    return Number.isFinite(v) ? v : 0;
+  };
+  const out: Record<string, SeasonLine> = {};
+  cols.player_id.forEach((id, i) => {
+    if (keep && !keep.has(String(cols.team[i]))) return;
+    out[String(id)] = { games: num('games', i), min: num('min', i), pts: num('pts', i), fga: num('fga', i), fta: num('fta', i), fg3m: num('fg3m', i), fg3a: num('fg3a', i) };
+  });
+  return out;
+}

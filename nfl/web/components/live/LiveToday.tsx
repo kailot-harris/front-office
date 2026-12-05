@@ -314,6 +314,7 @@ export function LiveToday({ games, sigma, wpModel, qbRosters = null, now }: Live
           margin={openPm.margin}
           sigma={sigma}
           situationModel={model != null}
+          wpModel={model}
           qbRosters={qbRosters}
           onQbChange={onQbChange}
         />

@@ -130,7 +130,7 @@ export function defensivePlays(
   states: readonly PossessionState[],
   wps: readonly number[],
   wpBefore: readonly number[],
-  ctx: PossessionContext,
+  ctx: Pick<PossessionContext, 'homeId' | 'awayId'>,
 ): DefensivePlay[] {
   const out: DefensivePlay[] = [];
   const other = (s: Side): Side => (s === 'home' ? 'away' : 'home');
@@ -211,8 +211,30 @@ export function keyMoments(
   swingCount = SWING_COUNT,
   ctx: PossessionContext | null = null,
 ): KeyMoments {
-  const sorted = [...plays].sort((a, b) => a.seq - b.seq);
-  const { states, wps, before } = playWps(sorted, margin, sigma, ctx);
+  const sorted = [...plays].sort((a, b) => a.order - b.order);
+  return keyMomentsFromWps(sorted, playWps(sorted, margin, sigma, ctx), swingCount, ctx);
+}
+
+/** Win probability series for keyMomentsFromWps: home WP after each play, before each play, and possession state. */
+export interface WpSeries {
+  states: readonly PossessionState[];
+  wps: readonly number[];
+  before: readonly number[];
+}
+
+/**
+ * keyMoments over a given win-probability series (e.g. the values stored in an archived
+ * game, NBA_analytics#371), so the swings match what was shown when the game was archived.
+ * `sorted` must be in play order. `ids` (the two ESPN team ids) makes possession changes
+ * count as swings and enables the defensive plays, as the possession context does live.
+ */
+export function keyMomentsFromWps(
+  sorted: readonly LivePlay[],
+  { states, wps, before }: WpSeries,
+  swingCount = SWING_COUNT,
+  ids: Pick<PossessionContext, 'homeId' | 'awayId'> | null = null,
+): KeyMoments {
+  const ctx = ids;
   const swings: Swing[] = [];
   let prevHome = 0;
   let prevAway = 0;

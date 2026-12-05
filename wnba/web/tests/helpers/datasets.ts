@@ -5,6 +5,7 @@ import type {
   PlayerProjection,
   ModelMetadata,
   ModelDiagnostics,
+  VariantComparison,
 } from '@/lib/types';
 import type { WnbaCbaLeagueOverview } from '@/lib/cbaTypes';
 import type { ClutchProfile } from '@/lib/clutchTypes';
@@ -103,6 +104,7 @@ export const EXPECTED_DATA_FILES = [
   // Read by the Gallery page at build time and the landing slideshow (front-office#210).
   'visual_media_index.json',
   'player_leaders.json',
+  'variant_comparison.json',
 ] as const;
 
 /** Sidecar freshness manifest (front-office#102); excluded from its own coverage. */
@@ -169,5 +171,6 @@ export function loadAllDatasets() {
     shotsIndex: readJsonFile<PlayerCatalogEntry[]>('shots_index.json'),
     shotsMetadata: readJsonFile<ShotsMetadata>('shots_metadata.json'),
     matchups: readJsonFile<MatchupsPayload>('matchups_slates.json'),
+    variantComparison: readJsonFile<VariantComparison>('variant_comparison.json'),
   };
 }

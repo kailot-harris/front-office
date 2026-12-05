@@ -78,12 +78,26 @@ const emptyStats = (): Record<RotationStatKey, RotationLeagueStatBucket> => ({
 
 function buildLeagueFixture(): RotationLeagueEstimatesFile {
   const stats250 = emptyStats();
-  // 8 rows for net_rating (full state, mix of beneficial + detrimental)
+  // 8 rows for net_rating (full state, mix of beneficial + detrimental, includes name collision)
   stats250.net_rating = {
     total_clear: 12,
     rows: [
-      makeRow('NYK', 'net_rating', 6.2, 1.4, 11.0, { player_a_id: '9000001', player_b_id: '9000002', minutes: 640.5, strong: true }),
-      makeRow('BOS', 'net_rating', -4.8, -8.5, -1.1, { player_a_id: '9000003', player_b_id: '9000004', player_a_name: 'Test Wing Three', player_b_name: 'Test Center Four', minutes: 380, strong: false }),
+      makeRow('NYK', 'net_rating', 6.2, 1.4, 11.0, {
+        player_a_id: '9000101',
+        player_a_name: 'Miles Bridges',
+        player_b_id: '9000102',
+        player_b_name: 'Shai Gilgeous-Alexander',
+        minutes: 640.5,
+        strong: true,
+      }),
+      makeRow('BOS', 'net_rating', -4.8, -8.5, -1.1, {
+        player_a_id: '9000103',
+        player_a_name: 'Mikal Bridges',
+        player_b_id: '9000104',
+        player_b_name: 'Test Center Four',
+        minutes: 380,
+        strong: false,
+      }),
       makeRow('DEN', 'net_rating', 4.5, 0.9, 8.1, { player_a_id: '9000005', player_b_id: '9000006' }),
       makeRow('OKC', 'net_rating', 4.1, 0.7, 7.5, { player_a_id: '9000007', player_b_id: '9000008' }),
       makeRow('CLE', 'net_rating', 3.8, 0.5, 7.1, { player_a_id: '9000009', player_b_id: '9000010' }),
@@ -125,12 +139,16 @@ function buildLeagueFixture(): RotationLeagueEstimatesFile {
     total_clear: 1,
     rows: [makeRow('MIL', 'dreb_rate', 2.6, 0.3, 4.9)],
   };
-  // Style stats (neutral, symmetric axis)
+  // Style stats (neutral, symmetric axis; 6 rows in ast_rate to exercise top-4 drawer)
   stats250.ast_rate = {
-    total_clear: 2,
+    total_clear: 6,
     rows: [
       makeRow('DEN', 'ast_rate', 4.2, 1.0, 7.4, { player_a_id: '9000041', player_b_id: '9000042' }),
       makeRow('LAL', 'ast_rate', -3.1, -5.8, -0.4, { player_a_id: '9000043', player_b_id: '9000044' }),
+      makeRow('OKC', 'ast_rate', 2.9, 0.5, 5.3, { player_a_id: '9000045', player_b_id: '9000046' }),
+      makeRow('MIA', 'ast_rate', -2.6, -4.9, -0.3, { player_a_id: '9000047', player_b_id: '9000048' }),
+      makeRow('BOS', 'ast_rate', 2.3, 0.2, 4.4, { player_a_id: '9000049', player_b_id: '9000050' }),
+      makeRow('PHX', 'ast_rate', -2.1, -4.0, -0.2, { player_a_id: '9000051', player_b_id: '9000052' }),
     ],
   };
   stats250.shot_mix = {
@@ -186,6 +204,7 @@ describe('RotationLeagueGrid', () => {
     const grid = screen.getByTestId('league-grid');
     expect(grid.className).toContain('grid-cols-1');
     expect(grid.className).toContain('lg:grid-cols-3');
+    expect(grid.className).toContain('lg:items-start');
 
     const cells = Array.from(grid.children) as HTMLElement[];
     expect(cells.map((el) => el.dataset.stat)).toEqual([
@@ -212,22 +231,33 @@ describe('RotationLeagueGrid', () => {
     expect(screen.getByTestId('league-cell-opp_efg_pct').className).toContain('order-9');
   });
 
-  it('renders Impact rows with text values, bars, Strong badge, links, and direction cues including flipped stats', () => {
+  it('renders top 4 Impact rows with collapsible drawer, two-line unique names, bars, Strong badge, links, and direction cues', async () => {
     const file = buildLeagueFixture();
+    const user = userEvent.setup();
     render(<RotationLeagueGrid leagueEstimates={file} />);
 
     const netCell = screen.getByTestId('league-cell-net_rating');
-    const netRows = within(netCell).getAllByTestId('league-impact-row');
-    expect(netRows).toHaveLength(8);
+    // Top 4 visible by default; remaining 4 behind collapsible drawer
+    let netRows = within(netCell).getAllByTestId('league-impact-row');
+    expect(netRows).toHaveLength(4);
     expect(screen.queryByTestId('league-cell-status-net_rating')).toBeNull();
 
-    // First net_rating row (+6.2 -> beneficial green ▲)
+    const toggle = within(netCell).getByTestId('league-cell-toggle-net_rating');
+    expect(toggle).toHaveTextContent('Show 4 more');
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+    // First net_rating row (+6.2 -> beneficial green ▲) with disambiguated 2-line player names
     const first = netRows[0];
     expect(first).toHaveAttribute('href', '/rotations/nyk?stat=net_rating&min=250');
     expect(first).toHaveAttribute('data-direction', 'beneficial');
     expect(within(first).getByTestId('league-impact-effect')).toHaveTextContent('+6.2 (+1.4 to +11.0)');
     expect(first).toHaveTextContent('NYK');
-    expect(first).toHaveTextContent('Test Guard One and Test Wing Two');
+    const firstNames = within(first).getByTestId('league-pair-names');
+    expect(Array.from(firstNames.children).map((el) => el.textContent)).toEqual([
+      'Mil. Bridges',
+      'S. Gilgeous-Alexander',
+    ]);
+    expect(firstNames).toHaveAttribute('title', 'Miles Bridges and Shai Gilgeous-Alexander');
     expect(first).toHaveTextContent('641 min');
     expect(within(first).getByTestId('league-row-strong')).toHaveTextContent('Strong');
     const firstCue = within(first).getByTestId('league-direction-cue');
@@ -237,18 +267,35 @@ describe('RotationLeagueGrid', () => {
     expect(within(first).getByTestId('league-impact-bar')).toHaveAttribute('aria-hidden', 'true');
     expect(within(first).getByTestId('league-impact-zero')).toBeInTheDocument();
 
-    // Second net_rating row (-4.8 -> detrimental red ▼, no Strong badge)
+    // Second net_rating row (-4.8 -> detrimental red ▼, no Strong badge, colliding Mikal Bridges -> Mik. Bridges)
     const second = netRows[1];
     expect(second).toHaveAttribute('href', '/rotations/bos?stat=net_rating&min=250');
     expect(second).toHaveAttribute('data-direction', 'detrimental');
     expect(within(second).queryByTestId('league-row-strong')).toBeNull();
+    const secondNames = within(second).getByTestId('league-pair-names');
+    expect(Array.from(secondNames.children).map((el) => el.textContent)).toEqual([
+      'Mik. Bridges',
+      'T. Center Four',
+    ]);
     const secondCue = within(second).getByTestId('league-direction-cue');
     expect(secondCue).toHaveTextContent('▼');
     expect(secondCue).toHaveAttribute('aria-label', 'detrimental');
     expect(secondCue.className).toContain('text-red-400');
 
-    // Lower-is-better flipped stats: def_rating (-4.5 beneficial ▲, +3.9 detrimental ▼)
-    const defRows = within(screen.getByTestId('league-cell-def_rating')).getAllByTestId('league-impact-row');
+    // Expanding the drawer reveals all 8 rows; collapsing returns to 4
+    await user.click(toggle);
+    expect(toggle).toHaveTextContent('Show fewer');
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    netRows = within(netCell).getAllByTestId('league-impact-row');
+    expect(netRows).toHaveLength(8);
+
+    await user.click(toggle);
+    expect(within(netCell).getAllByTestId('league-impact-row')).toHaveLength(4);
+
+    // Lower-is-better flipped stats: def_rating (-4.5 beneficial ▲, +3.9 detrimental ▼); <= 4 rows has no drawer toggle
+    const defCell = screen.getByTestId('league-cell-def_rating');
+    expect(within(defCell).queryByTestId('league-cell-toggle-def_rating')).toBeNull();
+    const defRows = within(defCell).getAllByTestId('league-impact-row');
     expect(defRows[0]).toHaveAttribute('data-direction', 'beneficial');
     expect(defRows[0]).toHaveAttribute('href', '/rotations/orl?stat=def_rating&min=250');
     expect(within(defRows[0]).getByTestId('league-direction-cue')).toHaveTextContent('▲');
@@ -286,8 +333,9 @@ describe('RotationLeagueGrid', () => {
     expect(within(screen.getByTestId('league-cell-oreb_rate')).queryAllByTestId('league-impact-row')).toHaveLength(0);
   });
 
-  it('renders Style shifters with symmetric zero axes, team colors, no direction colors/cues, and links', () => {
+  it('renders tabbed Style shifters with top-4 drawer, symmetric zero axes, team colors, no direction colors/cues, and links', async () => {
     const file = buildLeagueFixture();
+    const user = userEvent.setup();
     render(<RotationLeagueGrid leagueEstimates={file} />);
 
     const styleCell = screen.getByTestId('league-cell-style');
@@ -295,11 +343,24 @@ describe('RotationLeagueGrid', () => {
     // No green/red direction classes or ▲/▼ cues inside Style shifters
     expect(styleCell.innerHTML).not.toMatch(/emerald|text-red|bg-red|▲|▼/);
 
+    // Tabs render with Assist rate active by default
+    const astTab = within(styleCell).getByTestId('league-style-tab-ast_rate');
+    const shotTab = within(styleCell).getByTestId('league-style-tab-shot_mix');
+    const usageTab = within(styleCell).getByTestId('league-style-tab-usage');
+    expect(astTab).toHaveAttribute('aria-selected', 'true');
+    expect(shotTab).toHaveAttribute('aria-selected', 'false');
+    expect(usageTab).toHaveAttribute('aria-selected', 'false');
+
     const astBand = within(styleCell).getByTestId('league-style-stat-ast_rate');
+    expect(within(styleCell).queryByTestId('league-style-stat-shot_mix')).toBeNull();
+    expect(within(styleCell).queryByTestId('league-style-stat-usage')).toBeNull();
+
     const chart = within(astBand).getByTestId('league-style-chart-ast_rate');
     expect(chart).toHaveAttribute('aria-hidden', 'true');
     expect(within(chart).getByTestId('league-style-zero').style.left).toBe('50%');
 
+    // Top 4 visible in both chart and list, with 2 more behind drawer
+    expect(within(chart).getAllByTestId('league-style-dot')).toHaveLength(4);
     const dots = within(chart).getAllByTestId('league-style-dot');
     expect(dots[0]).toHaveAttribute('data-team', 'DEN');
     expect(dots[0]).toHaveAttribute('data-color', NBA_TEAMS_METADATA.DEN.colors.onDark);
@@ -307,19 +368,36 @@ describe('RotationLeagueGrid', () => {
     expect(dots[1]).toHaveAttribute('data-color', NBA_TEAMS_METADATA.LAL.colors.onDark);
 
     const styleLinks = within(astBand).getAllByTestId('league-style-row');
+    expect(styleLinks).toHaveLength(4);
     expect(styleLinks[0]).toHaveAttribute('href', '/rotations/den?stat=ast_rate&min=250');
     expect(styleLinks[0]).toHaveTextContent('+4.2 (+1.0 to +7.4)');
     expect(styleLinks[1]).toHaveAttribute('href', '/rotations/lal?stat=ast_rate&min=250');
+    const firstStyleNames = within(styleLinks[0]).getByTestId('league-pair-names');
+    expect(firstStyleNames.children).toHaveLength(2);
+
+    const styleToggle = within(astBand).getByTestId('league-style-toggle-ast_rate');
+    expect(styleToggle).toHaveTextContent('Show 2 more');
+    await user.click(styleToggle);
+    expect(within(astBand).getAllByTestId('league-style-row')).toHaveLength(6);
+    expect(within(chart).getAllByTestId('league-style-dot')).toHaveLength(6);
 
     expect(within(styleCell).getByTestId('league-style-status-ast_rate')).toHaveTextContent(
-      'Only 2 pairings clear zero at 250 minutes',
+      'Only 6 pairings clear zero at 250 minutes',
     );
+
+    // Switching tabs shows Shot mix and Usage cleanly without direction colors
+    await user.click(shotTab);
+    expect(shotTab).toHaveAttribute('aria-selected', 'true');
     expect(within(styleCell).getByTestId('league-style-status-shot_mix')).toHaveTextContent(
       'Only 1 pairing clears zero at 250 minutes',
     );
+
+    await user.click(usageTab);
+    expect(usageTab).toHaveAttribute('aria-selected', 'true');
     expect(within(styleCell).getByTestId('league-style-status-usage')).toHaveTextContent(
       'No pairings clear zero at 250 minutes',
     );
+    expect(styleCell.innerHTML).not.toMatch(/emerald|text-red|bg-red|▲|▼/);
   });
 
   it('updates ?min= via history.replaceState preserving basePath, other params, and hash', async () => {

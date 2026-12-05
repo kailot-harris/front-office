@@ -62,7 +62,7 @@ describe('box stats', () => {
 
 let seq = 0;
 const sp = (period: number, clockSec: number, homeScore: number, awayScore: number, text = ''): LivePlay => ({
-  seq: ++seq, period, clockSec, homeScore, awayScore, text, scoring: true, shooting: false, points: 0, type: '', teamId: null, athletes: [],
+  seq: ++seq, order: seq, period, clockSec, homeScore, awayScore, text, scoring: true, shooting: false, points: 0, type: '', teamId: null, athletes: [],
 });
 
 describe('key moments', () => {

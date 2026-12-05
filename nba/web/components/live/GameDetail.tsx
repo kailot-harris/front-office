@@ -10,7 +10,7 @@ import React, { useMemo, useState } from 'react';
 import type { BoxPlayer, BoxTeam, LiveGame, LivePlay } from '@/lib/live/espnAdapter';
 import { formatClock, gameSecondsAt, periodEndGameSec, periodLabel, periodStartGameSec, REGULATION_GAME_SEC } from '@/lib/live/liveClock';
 import { advancedPlayers, advancedTeams, teamTotals } from '@/lib/live/boxStats';
-import { keyMoments, playWps, SWING_COUNT, type PlayKind, type Run } from '@/lib/live/keyMoments';
+import { keyMoments, playWps, SWING_COUNT, type KeyMoments, type PlayKind, type Run } from '@/lib/live/keyMoments';
 import type { PossessionContext, PossessionParams } from '@/lib/live/possession';
 import { buildRotation, maxAbsPlusMinus, onCourtNow, type TeamRotation } from '@/lib/live/rotation';
 import { hotCold, type SeasonLine } from '@/lib/live/hotCold';
@@ -58,7 +58,7 @@ function nowGameSec(live: LiveGame): number {
 
 function WholeGameCurve({ plays, margin, sigma, ctx, label }: { plays: LivePlay[]; margin: number; sigma: number; ctx: PossessionContext | null; label: string }) {
   const pts = useMemo(() => {
-    const sorted = [...plays].sort((a, b) => a.seq - b.seq);
+    const sorted = [...plays].sort((a, b) => a.order - b.order);
     const { wps } = playWps(sorted, margin, sigma, ctx);
     return sorted.map((p, i) => ({ x: gameSecondsAt(p.period, p.clockSec), y: wps[i] }));
   }, [plays, margin, sigma, ctx]);
@@ -180,7 +180,7 @@ function BoxTable({ team, onCourt }: { team: BoxTeam; onCourt: Set<string> }) {
   );
 }
 
-function AdvancedTab({ teams, gameSec }: { teams: BoxTeam[]; gameSec: number }) {
+export function AdvancedTab({ teams, gameSec }: { teams: BoxTeam[]; gameSec: number }) {
   const ratings = advancedTeams({ teams }, gameSec);
   return (
     <div className="space-y-4">
@@ -270,6 +270,29 @@ const KIND_LABEL: Record<PlayKind, string> = {
 
 function MomentsTab({ plays, margin, sigma, ctx, homeAbbr, awayAbbr }: { plays: LivePlay[]; margin: number; sigma: number; ctx: PossessionContext | null; homeAbbr: string; awayAbbr: string }) {
   const km = useMemo(() => keyMoments(plays, margin, sigma, SWING_COUNT, ctx), [plays, margin, sigma, ctx]);
+  return <KeyMomentsView km={km} possessionAware={ctx != null} homeAbbr={homeAbbr} awayAbbr={awayAbbr} />;
+}
+
+/**
+ * Key moments display. `final` is a finished game (a past-game replay): no "current" run
+ * or drought. `noWp`: the game has no win probability, so there are no swings to list.
+ */
+export function KeyMomentsView({
+  km,
+  possessionAware,
+  homeAbbr,
+  awayAbbr,
+  final = false,
+  noWp = false,
+}: {
+  km: KeyMoments;
+  possessionAware: boolean;
+  homeAbbr: string;
+  awayAbbr: string;
+  final?: boolean;
+  noWp?: boolean;
+}) {
+  const ctx = possessionAware;
   const abbr = (s: 'home' | 'away') => (s === 'home' ? homeAbbr : awayAbbr);
   const runText = (r: Run) => `${abbr(r.side)} ${r.points}-0 (${playClock({ period: r.fromPeriod, clockSec: r.fromClockSec })} to ${playClock({ period: r.toPeriod, clockSec: r.toClockSec })})`;
   const chip = 'px-2 py-0.5 rounded-full bg-slate-500/10 text-slate-300 border border-slate-700';
@@ -283,10 +306,10 @@ function MomentsTab({ plays, margin, sigma, ctx, homeAbbr, awayAbbr }: { plays: 
             {abbr(s)} largest lead: {km.largestLead[s] ? `${km.largestLead[s]!.lead} (${playClock(km.largestLead[s]!)})` : 'none'}
           </span>
         ))}
-        {km.currentRun && <span className="px-2 py-0.5 rounded-full bg-orange-500/10 text-orange-300 border border-orange-500/30">Current run: {runText(km.currentRun)}</span>}
+        {!final && km.currentRun && <span className="px-2 py-0.5 rounded-full bg-orange-500/10 text-orange-300 border border-orange-500/30">Current run: {runText(km.currentRun)}</span>}
         {km.biggestRun && <span className={chip}>Biggest run: {runText(km.biggestRun)}</span>}
         {(['away', 'home'] as const).map((s) =>
-          km.drought[s] != null ? (
+          !final && km.drought[s] != null ? (
             <span key={`d-${s}`} className="px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-300 border border-sky-500/30">
               {abbr(s)}: no field goal for {formatClock(km.drought[s]!)}
             </span>
@@ -295,7 +318,9 @@ function MomentsTab({ plays, margin, sigma, ctx, homeAbbr, awayAbbr }: { plays: 
       </div>
       <div>
         <div className="text-[11px] text-slate-500 font-mono mb-1">Biggest win probability swings</div>
-        {km.swings.length === 0 ? (
+        {noWp ? (
+          <div className="text-xs text-slate-400">No win probability was stored for this game.</div>
+        ) : km.swings.length === 0 ? (
           <div className="text-xs text-slate-400">No scoring yet.</div>
         ) : (
           <ol className="text-xs text-slate-300 space-y-1" data-testid="key-swings">
@@ -327,7 +352,7 @@ function MomentsTab({ plays, margin, sigma, ctx, homeAbbr, awayAbbr }: { plays: 
         <div>
           <div className="text-[11px] text-slate-500 font-mono mb-1">Defensive plays that led to points</div>
           {km.defensive.length === 0 ? (
-            <div className="text-xs text-slate-400">No steal or block has turned into points yet.</div>
+            <div className="text-xs text-slate-400">{final ? 'No steal or block turned into points.' : 'No steal or block has turned into points yet.'}</div>
           ) : (
             <ol className="text-xs text-slate-300 space-y-1" data-testid="key-defensive">
               {km.defensive.map((d) => (
@@ -365,7 +390,7 @@ function heatStyle(pm: number, scale: number): React.CSSProperties {
   return { fill: pm > 0 ? 'rgb(52 211 153)' : 'rgb(251 113 133)', fillOpacity: 0.3 + 0.7 * depth };
 }
 
-function RotationTab({ rotation, nowSec, period }: { rotation: TeamRotation[]; nowSec: number; period: number }) {
+export function RotationTab({ rotation, nowSec, period, final = false }: { rotation: TeamRotation[]; nowSec: number; period: number; final?: boolean }) {
   const [mode, setMode] = useState<'pm' | 'role'>('pm');
   const lastPeriod = Math.max(4, period);
   const maxX = periodEndGameSec(lastPeriod);
@@ -458,7 +483,8 @@ function RotationTab({ rotation, nowSec, period }: { rotation: TeamRotation[]; n
       })}
       <p className="text-[11px] text-slate-500 max-w-3xl">
         Built from substitution plays. The play-by-play does not list who starts each quarter, so those lineups are inferred from who
-        appears first in the quarter; a quarter-start change can show up a few plays late. Green names are on the floor now. In +/- heat,
+        appears first in the quarter; a quarter-start change can show up a few plays late.{' '}
+        {final ? 'Green names finished the game on the floor.' : 'Green names are on the floor now.'} In +/- heat,
         each bar is the team&apos;s scoring margin while that player (or, on the top strip, that five) was on the floor: green when the
         team outscored the other side, red when outscored, deeper for bigger margins, scaled to the largest stretch in this game. Hover a
         bar for the margin and the five on the floor.
@@ -467,7 +493,7 @@ function RotationTab({ rotation, nowSec, period }: { rotation: TeamRotation[]; n
   );
 }
 
-function HotColdTab({ teams, season }: { teams: BoxTeam[]; season: Readonly<Record<string, SeasonLine>> }) {
+export function HotColdTab({ teams, season, final = false }: { teams: BoxTeam[]; season: Readonly<Record<string, SeasonLine>>; final?: boolean }) {
   const pill = { hot: 'bg-rose-500/10 text-rose-300 border-rose-500/30', cold: 'bg-sky-500/10 text-sky-300 border-sky-500/30', normal: '', no_data: '' };
   const label = { hot: 'Hot', cold: 'Cold', normal: '', no_data: 'no season data' };
   return (
@@ -514,8 +540,9 @@ function HotColdTab({ teams, season }: { teams: BoxTeam[]; season: Readonly<Reco
         ))}
       </div>
       <p className="text-[11px] text-slate-500 max-w-3xl">
-        Expected points are the player&apos;s season points per minute times tonight&apos;s minutes. Hot: 8+ minutes and at least max(4, 35%)
-        above expected. Cold: 12+ minutes and that far below. Season numbers come from this site&apos;s player data as of the last refresh.
+        Expected points are the player&apos;s season points per minute times {final ? 'this game’s' : 'tonight’s'} minutes. Hot: 8+ minutes and
+        at least max(4, 35%) above expected. Cold: 12+ minutes and that far below. Season numbers come from this site&apos;s player data as of the
+        last refresh{final ? ', so they can include this game' : ''}.
       </p>
     </div>
   );

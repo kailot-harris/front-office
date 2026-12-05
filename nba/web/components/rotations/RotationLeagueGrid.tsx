@@ -8,7 +8,7 @@
  * Shares `?min=` URL state via history.replaceState, preserving basePath,
  * other query params, and hash.
  */
-import React, { useEffect, useId, useState } from 'react';
+import React, { useEffect, useId, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import type {
@@ -21,9 +21,12 @@ import { ROTATION_STAT_META } from '@/lib/rotationsConfig';
 import { axisPercent, estimatesAxis } from '@/lib/rotationEstimates';
 import {
   LEAGUE_GRID_CELLS,
+  LEAGUE_GRID_DEFAULT_VISIBLE,
   LEAGUE_STYLE_STATS,
   ROTATION_LEAGUE_ESTIMATES_MISSING_MESSAGE,
+  buildLeaguePlayerShortNames,
   capitaliseStatName,
+  formatShortPlayerName,
   impactDirection,
   leagueBucketRows,
   leagueClearCountMessage,
@@ -45,7 +48,21 @@ export interface RotationLeagueGridProps {
 const selectClass =
   'rounded-md border border-slate-700 bg-surface px-2 py-1 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-accent-400';
 const linkClass = 'font-medium text-indigo-400 hover:underline';
+const drawerToggleClass =
+  'flex w-full min-h-[28px] items-center justify-center rounded-md border border-slate-800 bg-surface/50 px-2 py-1 text-xs font-medium text-slate-300 hover:bg-slate-800/60 hover:text-slate-100 focus:outline-none focus:ring-2 focus:ring-accent-400 transition-colors';
 const formatCount = (v: number): string => Math.round(v).toLocaleString('en-US');
+
+const STYLE_TAB_LABELS: Partial<Record<RotationStatKey, string>> = {
+  ast_rate: 'Assist rate',
+  shot_mix: 'Shot mix',
+  usage: 'Usage',
+};
+
+const resolvePlayerName = (
+  shortNames: ReadonlyMap<string, string>,
+  id: string,
+  fullName: string,
+): string => shortNames.get(id) ?? formatShortPlayerName(fullName);
 
 export function RotationLeagueGridFallback() {
   return <p className="text-sm text-slate-400">Loading league summary.</p>;
@@ -93,6 +110,7 @@ function LeagueGridBody({ file }: { file: RotationLeagueEstimatesFile }) {
   };
 
   const option = leagueOption(file, min);
+  const shortNames = useMemo(() => buildLeaguePlayerShortNames(file), [file]);
 
   return (
     <section aria-labelledby={`${ids}-heading`} className="space-y-4" data-testid="rotation-league-grid">
@@ -130,7 +148,7 @@ function LeagueGridBody({ file }: { file: RotationLeagueEstimatesFile }) {
         </p>
       )}
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3" data-testid="league-grid">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:items-start" data-testid="league-grid">
         {LEAGUE_GRID_CELLS.map((cell) =>
           cell.kind === 'impact' ? (
             <ImpactCell
@@ -140,6 +158,7 @@ function LeagueGridBody({ file }: { file: RotationLeagueEstimatesFile }) {
               topN={file.top_n}
               min={min}
               orderClass={cell.orderClass}
+              shortNames={shortNames}
             />
           ) : (
             <StyleShiftersCell
@@ -148,6 +167,7 @@ function LeagueGridBody({ file }: { file: RotationLeagueEstimatesFile }) {
               topN={file.top_n}
               min={min}
               orderClass={cell.orderClass}
+              shortNames={shortNames}
             />
           ),
         )}
@@ -169,16 +189,27 @@ function ImpactCell({
   topN,
   min,
   orderClass,
+  shortNames,
 }: {
   stat: RotationStatKey;
   bucket: RotationLeagueStatBucket | undefined;
   topN: number;
   min: number;
   orderClass: string;
+  shortNames: ReadonlyMap<string, string>;
 }) {
   const headingId = useId();
+  const listId = useId();
+  const [expanded, setExpanded] = useState(false);
+
+  useEffect(() => {
+    setExpanded(false);
+  }, [min]);
+
   const meta = ROTATION_STAT_META[stat];
   const rows = leagueBucketRows(bucket, topN);
+  const visibleRows = expanded ? rows : rows.slice(0, LEAGUE_GRID_DEFAULT_VISIBLE);
+  const hiddenCount = Math.max(0, rows.length - LEAGUE_GRID_DEFAULT_VISIBLE);
   const totalClear = bucket?.total_clear ?? 0;
   const statusMsg = leagueClearCountMessage(totalClear, topN, min);
   const axis = estimatesAxis(rows);
@@ -206,12 +237,33 @@ function ImpactCell({
         </p>
       )}
 
-      {rows.length > 0 && (
-        <ul className="space-y-2">
-          {rows.map((row) => (
-            <ImpactRow key={`${row.team}-${row.player_a_id}-${row.player_b_id}`} row={row} stat={stat} min={min} axis={axis} zero={zero} />
+      {visibleRows.length > 0 && (
+        <ul id={listId} className="space-y-2">
+          {visibleRows.map((row) => (
+            <ImpactRow
+              key={`${row.team}-${row.player_a_id}-${row.player_b_id}`}
+              row={row}
+              stat={stat}
+              min={min}
+              axis={axis}
+              zero={zero}
+              shortNames={shortNames}
+            />
           ))}
         </ul>
+      )}
+
+      {hiddenCount > 0 && (
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          aria-expanded={expanded}
+          aria-controls={listId}
+          className={drawerToggleClass}
+          data-testid={`league-cell-toggle-${stat}`}
+        >
+          {expanded ? 'Show fewer' : `Show ${hiddenCount} more`}
+        </button>
       )}
     </section>
   );
@@ -223,12 +275,14 @@ function ImpactRow({
   min,
   axis,
   zero,
+  shortNames,
 }: {
   row: RotationLeagueEstimateRow;
   stat: RotationStatKey;
   min: number;
   axis: { lo: number; hi: number };
   zero: number;
+  shortNames: ReadonlyMap<string, string>;
 }) {
   const dir = impactDirection(stat, row.adjusted);
   const beneficial = dir === 'beneficial';
@@ -242,6 +296,9 @@ function ImpactRow({
   const right = axisPercent(row.interval_high, axis);
   const dot = axisPercent(row.adjusted, axis);
 
+  const playerA = resolvePlayerName(shortNames, row.player_a_id, row.player_a_name);
+  const playerB = resolvePlayerName(shortNames, row.player_b_id, row.player_b_name);
+
   return (
     <li>
       <Link
@@ -251,15 +308,22 @@ function ImpactRow({
         data-team={row.team}
         data-direction={dir}
       >
-        <div className="flex items-center justify-between gap-2">
-          <span className="flex items-center gap-2 min-w-0">
-            <TeamLogo team={row.team} size="sm" />
-            <span className="font-mono text-xs font-semibold text-slate-200 shrink-0">{row.team}</span>
-            <span className="text-xs font-medium text-slate-100 truncate">
-              {`${row.player_a_name} and ${row.player_b_name}`}
+        <div className="flex items-start justify-between gap-2">
+          <span className="flex items-start gap-2 min-w-0">
+            <span className="flex items-center gap-1.5 pt-0.5 shrink-0">
+              <TeamLogo team={row.team} size="sm" />
+              <span className="font-mono text-xs font-semibold text-slate-200">{row.team}</span>
+            </span>
+            <span
+              className="flex flex-col text-xs font-medium leading-tight text-slate-100 min-w-0"
+              title={`${row.player_a_name} and ${row.player_b_name}`}
+              data-testid="league-pair-names"
+            >
+              <span className="truncate">{playerA}</span>
+              <span className="truncate">{playerB}</span>
             </span>
           </span>
-          <span className="flex items-center gap-1.5 shrink-0">
+          <span className="flex items-center gap-1.5 pt-0.5 shrink-0">
             <span className={`text-xs font-semibold ${textCue}`} data-testid="league-direction-cue" aria-label={cueLabel}>
               {symbol}
               <span className="sr-only">{` ${cueLabel}`}</span>
@@ -307,13 +371,17 @@ function StyleShiftersCell({
   topN,
   min,
   orderClass,
+  shortNames,
 }: {
   statsMap: Record<RotationStatKey, RotationLeagueStatBucket> | undefined;
   topN: number;
   min: number;
   orderClass: string;
+  shortNames: ReadonlyMap<string, string>;
 }) {
   const headingId = useId();
+  const tabBaseId = useId();
+  const [activeStat, setActiveStat] = useState<RotationStatKey>(LEAGUE_STYLE_STATS[0]);
 
   return (
     <section
@@ -331,16 +399,49 @@ function StyleShiftersCell({
         </p>
       </header>
 
-      <div className="space-y-3">
-        {LEAGUE_STYLE_STATS.map((stat) => (
-          <StyleStatBand
-            key={stat}
-            stat={stat}
-            bucket={statsMap?.[stat]}
-            topN={topN}
-            min={min}
-          />
-        ))}
+      <div
+        role="tablist"
+        aria-label="Style shifter stats"
+        className="grid grid-cols-3 gap-1"
+        data-testid="league-style-tabs"
+      >
+        {LEAGUE_STYLE_STATS.map((stat) => {
+          const selected = activeStat === stat;
+          return (
+            <button
+              key={stat}
+              id={`${tabBaseId}-tab-${stat}`}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              aria-controls={`${tabBaseId}-panel-${stat}`}
+              onClick={() => setActiveStat(stat)}
+              className={`min-h-[28px] rounded-md border px-2 py-1 text-xs font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-accent-400 ${
+                selected
+                  ? 'border-slate-600 bg-slate-800 text-slate-100'
+                  : 'border-slate-800 bg-surface/40 text-slate-400 hover:bg-slate-800/40 hover:text-slate-200'
+              }`}
+              data-testid={`league-style-tab-${stat}`}
+            >
+              {STYLE_TAB_LABELS[stat] ?? capitaliseStatName(stat)}
+            </button>
+          );
+        })}
+      </div>
+
+      <div
+        id={`${tabBaseId}-panel-${activeStat}`}
+        role="tabpanel"
+        aria-labelledby={`${tabBaseId}-tab-${activeStat}`}
+      >
+        <StyleStatBand
+          key={activeStat}
+          stat={activeStat}
+          bucket={statsMap?.[activeStat]}
+          topN={topN}
+          min={min}
+          shortNames={shortNames}
+        />
       </div>
     </section>
   );
@@ -351,20 +452,31 @@ function StyleStatBand({
   bucket,
   topN,
   min,
+  shortNames,
 }: {
   stat: RotationStatKey;
   bucket: RotationLeagueStatBucket | undefined;
   topN: number;
   min: number;
+  shortNames: ReadonlyMap<string, string>;
 }) {
+  const listId = useId();
+  const [expanded, setExpanded] = useState(false);
+
+  useEffect(() => {
+    setExpanded(false);
+  }, [min]);
+
   const rows = leagueBucketRows(bucket, topN);
+  const visibleRows = expanded ? rows : rows.slice(0, LEAGUE_GRID_DEFAULT_VISIBLE);
+  const hiddenCount = Math.max(0, rows.length - LEAGUE_GRID_DEFAULT_VISIBLE);
   const totalClear = bucket?.total_clear ?? 0;
   const statusMsg = leagueClearCountMessage(totalClear, topN, min);
   const axis = symmetricStyleAxis(rows);
   const zero = axisPercent(0, axis);
 
   return (
-    <div className="space-y-1.5 border-t border-slate-800/80 pt-2.5 first:border-t-0 first:pt-0" data-testid={`league-style-stat-${stat}`}>
+    <div className="space-y-2" data-testid={`league-style-stat-${stat}`}>
       <div className="flex items-baseline justify-between gap-2">
         <h4 className="text-xs font-semibold text-slate-200">{capitaliseStatName(stat)}</h4>
         <span className="text-[11px] text-slate-400">{ROTATION_STAT_META[stat].unit}</span>
@@ -376,7 +488,7 @@ function StyleStatBand({
         </p>
       )}
 
-      {rows.length > 0 && (
+      {visibleRows.length > 0 && (
         <>
           <div
             className="relative rounded border border-slate-800/70 bg-surface/40 px-1 py-1.5 space-y-1"
@@ -388,7 +500,7 @@ function StyleStatBand({
               style={{ left: `${zero}%` }}
               data-testid="league-style-zero"
             />
-            {rows.map((row) => {
+            {visibleRows.map((row) => {
               const color = leagueTeamColor(row.team);
               const left = axisPercent(row.interval_low, axis);
               const right = axisPercent(row.interval_high, axis);
@@ -416,37 +528,62 @@ function StyleStatBand({
             })}
           </div>
 
-          <ul className="space-y-1">
-            {rows.map((row) => {
+          <ul id={listId} className="space-y-1.5">
+            {visibleRows.map((row) => {
               const color = leagueTeamColor(row.team);
+              const playerA = resolvePlayerName(shortNames, row.player_a_id, row.player_a_name);
+              const playerB = resolvePlayerName(shortNames, row.player_b_id, row.player_b_name);
               return (
                 <li key={`${row.team}-${row.player_a_id}-${row.player_b_id}`}>
                   <Link
                     href={leagueRowHref(row.team, stat, min)}
-                    className="flex items-center justify-between gap-2 rounded px-1.5 py-1 text-xs text-slate-200 hover:bg-slate-800/60 transition-colors"
+                    className="flex items-start justify-between gap-2 rounded px-1.5 py-1 text-xs text-slate-200 hover:bg-slate-800/60 transition-colors"
                     data-testid="league-style-row"
                     data-team={row.team}
                     data-stat={stat}
                   >
-                    <span className="flex items-center gap-1.5 min-w-0">
+                    <span className="flex items-start gap-1.5 min-w-0">
+                      <span className="flex items-center gap-1.5 pt-0.5 shrink-0">
+                        <span
+                          className="inline-block h-2 w-2 rounded-full shrink-0"
+                          style={{ backgroundColor: color }}
+                          aria-hidden="true"
+                        />
+                        <span className="font-mono font-semibold text-slate-200">{row.team}</span>
+                      </span>
                       <span
-                        className="inline-block h-2 w-2 rounded-full shrink-0"
-                        style={{ backgroundColor: color }}
-                        aria-hidden="true"
-                      />
-                      <span className="font-mono font-semibold text-slate-200 shrink-0">{row.team}</span>
-                      <span className="truncate text-slate-300">
-                        {`${row.player_a_name} and ${row.player_b_name}`}
+                        className="flex flex-col leading-tight text-slate-200 min-w-0"
+                        title={`${row.player_a_name} and ${row.player_b_name}`}
+                        data-testid="league-pair-names"
+                      >
+                        <span className="truncate">{playerA}</span>
+                        <span className="truncate">{playerB}</span>
                       </span>
                     </span>
-                    <span className="font-mono tabular-nums text-slate-300 shrink-0">
-                      {`${formatSigned(row.adjusted)} (${formatSigned(row.interval_low)} to ${formatSigned(row.interval_high)}) · ${formatCount(row.minutes)}m`}
+                    <span className="flex flex-col items-end leading-tight font-mono tabular-nums shrink-0">
+                      <span className="text-slate-200">
+                        {`${formatSigned(row.adjusted)} (${formatSigned(row.interval_low)} to ${formatSigned(row.interval_high)})`}
+                      </span>
+                      <span className="text-[11px] text-slate-400">{`${formatCount(row.minutes)}m`}</span>
                     </span>
                   </Link>
                 </li>
               );
             })}
           </ul>
+
+          {hiddenCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setExpanded((v) => !v)}
+              aria-expanded={expanded}
+              aria-controls={listId}
+              className={drawerToggleClass}
+              data-testid={`league-style-toggle-${stat}`}
+            >
+              {expanded ? 'Show fewer' : `Show ${hiddenCount} more`}
+            </button>
+          )}
         </>
       )}
     </div>

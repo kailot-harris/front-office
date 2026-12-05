@@ -21,6 +21,7 @@ suppressPackageStartupMessages({
 
 if (file.exists("config.R")) source("config.R")
 source("pbp_cache_utils.R")
+source("pbp_espn_fallback.R")   # per-game ESPN top-up when the release stalls
 .cache_dir <- if (exists("CACHE_DIR")) CACHE_DIR else "cache"
 if (!dir.exists(.cache_dir)) dir.create(.cache_dir, recursive = TRUE)
 
@@ -225,7 +226,8 @@ extract_challenges <- function(pbp) {
 build_tactical_dataset <- function() {
   # Current season refreshed when behind; column types aligned before binding (#143).
   frames <- lapply(TACTICAL_SEASONS, function(sn)
-    load_pbp_season_cached(sn, .cache_dir, .current_season, hoopR::load_nba_pbp, tag = "TACTICAL"))
+    load_pbp_season_cached(sn, .cache_dir, .current_season, hoopR::load_nba_pbp, tag = "TACTICAL",
+                           fallback = espn_fallback_config("pbp")))
   keep <- !vapply(frames, is.null, TRUE)
   if (!any(keep)) stop("No play-by-play available; cannot build pbp_timeout_cache.rds.")
   pbp <- pbp_bind_seasons(frames[keep], labels = paste0("season_", TACTICAL_SEASONS[keep]), tag = "TACTICAL")

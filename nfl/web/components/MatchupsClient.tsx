@@ -24,6 +24,8 @@ import { tablistKeys } from '@/lib/a11y';
 
 interface MatchupsClientProps {
   dataset: MatchupsDataset;
+  /** Passed to the game modal's Game flow tab (see GameDetailModalProps). */
+  eventIds?: Record<string, string>;
 }
 
 function syncGameQueryParam(gameId: string | null): void {
@@ -42,7 +44,7 @@ function syncGameQueryParam(gameId: string | null): void {
   }
 }
 
-export const MatchupsClient: React.FC<MatchupsClientProps> = ({ dataset }) => {
+export const MatchupsClient: React.FC<MatchupsClientProps> = ({ dataset, eventIds }) => {
   const [selectedWeek, setSelectedWeek] = useState<number>(dataset.active_week);
   const [selectedDay, setSelectedDay] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -614,6 +616,7 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ dataset }) => {
         matchup={selectedGame}
         onClose={handleCloseModal}
         returnFocusTo={returnFocusEl}
+        eventIds={eventIds}
       />
     </div>
   );

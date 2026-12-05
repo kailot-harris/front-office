@@ -195,18 +195,13 @@ blend_with_market <- function(model_prob, market_prob = NA_real_, weight = 0) {
 }
 
 # ------------------------------------------------------------------------------------------
-# Candidates - Phase A's baseline plus Phase 1's two feature additions, individually AND
-# combined (per the plan's requirement that each sub-component be independently toggleable,
-# since the research flagged that a market-blend alone shows diminishing returns once market
-# info is present - only checking the combination would hide that).
+# Candidates - Phase A's baseline plus Phase 1's QB-injury feature addition (and Phases 2+
+# below). market_blend_only was removed (NFL#275): market inputs are deleted under #137, so it
+# was an identical pass-through duplicate of baseline_k3.6.
 # ------------------------------------------------------------------------------------------
 candidates <- list(
   list(name = "baseline_k3.6", params = list(), predict_fn = function(games, params) {
     pnorm(baseline_margin(games) / NFL_MARGIN_SIGMA)
-  }),
-  list(name = "market_blend_only", params = list(weight = 0), predict_fn = function(games, params) {
-    model_prob <- pnorm(baseline_margin(games) / NFL_MARGIN_SIGMA)
-    blend_with_market(model_prob, games$market_prob, params$weight)
   }),
   list(name = "qb_injury_only", params = list(penalty = QB_INJURY_RATING_PENALTY_PTS), predict_fn = function(games, params) {
     home_adj <- ifelse(is.na(games$home_qb_backup), 0, as.integer(games$home_qb_backup))
@@ -468,24 +463,41 @@ compute_backtest_metrics <- function(games, prob, tau_grid_max = 12) {
 }
 
 # ------------------------------------------------------------------------------------------
-# Run every candidate, print + save the comparison table.
+# Run every candidate, print + save the comparison table and per-game probabilities.
 # ------------------------------------------------------------------------------------------
 results <- list()
 calib_tables <- list()
+pergame_rows <- list()
 
 for (cand in candidates) {
   cat(sprintf("Evaluating candidate: %s...\n", cand$name))
   prob <- cand$predict_fn(games, cand$params)
   m <- compute_backtest_metrics(games, prob)
   calib_tables[[cand$name]] <- m$calibration_table
+  n_exact_half <- sum(is.finite(prob) & prob == 0.5)
+  acc_ge_half <- mean(as.integer(prob >= 0.5) == as.integer(games$home_win))
   results[[cand$name]] <- tibble(
     candidate = cand$name, brier = m$brier, logloss = m$logloss,
     accuracy = m$accuracy, precision = m$precision, recall = m$recall, f1 = m$f1, auc = m$auc,
     n_games = nrow(games)
   )
+  pergame_rows[[cand$name]] <- data.frame(
+    candidate     = rep(cand$name, nrow(games)),
+    game_id       = as.character(games$game_id),
+    season        = as.integer(games$season),
+    week          = as.integer(games$week),
+    home_team     = as.character(games$home_team),
+    away_team     = as.character(games$away_team),
+    home_win      = as.integer(games$home_win),
+    home_win_prob = as.numeric(prob),
+    stringsAsFactors = FALSE
+  )
+  cat(sprintf("  p == 0.5 count: %d (p > 0.5 acc = %.6f, p >= 0.5 acc = %.6f, diff = %+.6f)\n",
+              n_exact_half, m$accuracy, acc_ge_half, acc_ge_half - m$accuracy))
 }
 
 comparison <- bind_rows(results)
+pergame <- bind_rows(pergame_rows)
 
 cat("\n==============================================================\n")
 cat("COMPARISON TABLE (positive class = home win, threshold = 0.5)\n")
@@ -503,3 +515,7 @@ for (nm in names(calib_tables)) {
 saveRDS(list(comparison = comparison, calibration_tables = calib_tables, run_at = Sys.time()),
         file.path(CACHE_DIR, "model_comparison_backtest.rds"))
 cat("\nSaved full comparison output to cache/model_comparison_backtest.rds\n")
+
+saveRDS(pergame, file.path(CACHE_DIR, "model_comparison_pergame.rds"))
+cat(sprintf("Saved %d per-game rows across %d candidates to cache/model_comparison_pergame.rds\n",
+            nrow(pergame), length(unique(pergame$candidate))))
