@@ -6,13 +6,14 @@
  * Everything is read or computed in the browser from the ESPN summary
  * (drives, plays, box score); nothing is stored.
  */
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import type { BoxTeam, LiveDrive, LiveGame, LivePlay, TeamStatLine } from '@/lib/live/espnAdapter';
 import { TEAM_STATS } from '@/lib/live/espnAdapter';
 import { liveHomeWp } from '@/lib/live/liveWp';
 import { formatClock, gameSecondsAt, periodLabel, periodStartGameSec, REGULATION_GAME_SEC, REGULATION_PERIODS } from '@/lib/live/liveClock';
 import { keyMoments, type Run } from '@/lib/live/keyMoments';
 import { useLiveSummary } from './useLiveFeed';
+import { detectQbChange, type LiveQbRosters, type QbChangeState } from '@/lib/live/qbChange';
 
 export const DETAIL_TABS = [
   { id: 'flow', label: 'Game flow' },
@@ -28,8 +29,14 @@ export interface GameDetailProps {
   live: LiveGame;
   homeAbbr: string;
   awayAbbr: string;
+  /** live_qb_rosters.json; when present, a badge shows if a backup quarterback has taken over (NFL_analytics#282). */
+  qbRosters?: LiveQbRosters | null;
   margin: number;
   sigma: number;
+  /** The card's live number comes from the situation-aware model; this panel's curves stay score-and-clock. */
+  situationModel?: boolean;
+  /** Called with which teams have an active QB change, so the card's live number can apply the fitted shift. */
+  onQbChange?: (flags: { home: boolean; away: boolean }) => void;
 }
 
 const playClock = (p: { period: number; clockSec: number }) => `${periodLabel(p.period)} ${formatClock(p.clockSec)}`;
@@ -65,12 +72,17 @@ function WholeGameCurve({ plays, margin, sigma, label }: { plays: LivePlay[]; ma
 
 const NOISE = new Set(['Timeout', 'Official Timeout', 'End Period', 'Two-minute warning']);
 
-function FlowTab({ plays, margin, sigma, homeAbbr }: { plays: LivePlay[]; margin: number; sigma: number; homeAbbr: string }) {
+function FlowTab({ plays, margin, sigma, homeAbbr, situationModel }: { plays: LivePlay[]; margin: number; sigma: number; homeAbbr: string; situationModel: boolean }) {
   const recent = plays.filter((p) => !NOISE.has(p.type)).slice(-12).reverse();
   return (
     <div className="space-y-2">
       <div className="text-[11px] text-slate-500 font-mono">{homeAbbr} win probability, whole game (above the line favors {homeAbbr})</div>
       <WholeGameCurve plays={plays} margin={margin} sigma={sigma} label={`${homeAbbr} win probability over the whole game`} />
+      {situationModel && (
+        <div className="text-[11px] text-slate-500 font-mono" data-testid="flow-curve-note">
+          This curve uses the score and the time left only; the live number on the card also uses down, distance, field position, possession and timeouts.
+        </div>
+      )}
       {recent.length === 0 ? (
         <div className="text-xs text-slate-400">No plays yet.</div>
       ) : (
@@ -260,7 +272,7 @@ function MomentsTab({
   );
 }
 
-export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma }: GameDetailProps) {
+export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, situationModel = false, qbRosters = null, onQbChange }: GameDetailProps) {
   const [tab, setTab] = useState<DetailTab>('flow');
   const summary = useLiveSummary(live.eventId, live.state);
   // Away team first, matching the "AWAY @ HOME" order used on the cards.
@@ -270,6 +282,25 @@ export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma }: 
   }, [summary.box, live.home.espnId]);
   const abbrById = useMemo(() => ({ [live.home.espnId]: homeAbbr, [live.away.espnId]: awayAbbr }), [live.home.espnId, live.away.espnId, homeAbbr, awayAbbr]);
   const ready = summary.status !== 'loading';
+  // In-game QB change, from the plays so far (same rule as the R back-test). The card's live
+  // number applies the fitted shift (contract section 5); this panel's curves are not adjusted.
+  const qbChanges = useMemo(() => {
+    if (!qbRosters) return [] as { abbr: string; state: QbChangeState }[];
+    const min = qbRosters.qb_change.min_consecutive_passes;
+    const out: { abbr: string; state: QbChangeState }[] = [];
+    for (const [abbr, espnId] of [[awayAbbr, live.away.espnId], [homeAbbr, live.home.espnId]] as const) {
+      const roster = qbRosters.teams[abbr];
+      if (!roster) continue;
+      const state = detectQbChange(summary.plays, espnId, roster, min);
+      if (state.active && state.backup) out.push({ abbr, state });
+    }
+    return out;
+  }, [qbRosters, summary.plays, homeAbbr, awayAbbr, live.home.espnId, live.away.espnId]);
+  const homeChange = qbChanges.some((c) => c.abbr === homeAbbr);
+  const awayChange = qbChanges.some((c) => c.abbr === awayAbbr);
+  useEffect(() => {
+    onQbChange?.({ home: homeChange, away: awayChange });
+  }, [onQbChange, homeChange, awayChange]);
 
   return (
     <section className="bg-surface-raised border border-slate-800 rounded-xl p-4 space-y-3" data-testid={`live-detail-${gameId}`} aria-label={`${awayAbbr} at ${homeAbbr} game detail`}>
@@ -277,6 +308,15 @@ export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma }: 
         <div className="font-mono text-white text-sm">
           <span className="font-bold">{awayAbbr}</span> {live.away.score} <span className="text-slate-500">@</span> <span className="font-bold">{homeAbbr}</span> {live.home.score}{' '}
           <span className="text-xs text-slate-400">{live.detail}</span>
+          {qbChanges.map(({ abbr, state }) => (
+            <span
+              key={abbr}
+              data-testid={`qb-change-${abbr}`}
+              className="ml-2 text-[11px] font-mono uppercase px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-300 border border-sky-500/30"
+            >
+              {abbr} QB change: {state.backup} in for {state.starter}
+            </span>
+          ))}
         </div>
         {live.situation && (
           <div className="text-xs font-mono text-slate-400" data-testid="situation">
@@ -306,7 +346,7 @@ export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma }: 
       <div role="tabpanel" id={`panel-${gameId}`} aria-labelledby={`tab-${gameId}-${tab}`}>
         {summary.status === 'unavailable' && <div className="text-xs text-slate-400 mb-2">Play-by-play unavailable right now; retrying.</div>}
         {summary.status === 'loading' && <div className="text-xs text-slate-400">Loading play-by-play…</div>}
-        {tab === 'flow' && ready && <FlowTab plays={summary.plays} margin={margin} sigma={sigma} homeAbbr={homeAbbr} />}
+        {tab === 'flow' && ready && <FlowTab plays={summary.plays} margin={margin} sigma={sigma} homeAbbr={homeAbbr} situationModel={situationModel} />}
         {tab === 'box' && ready && (teams.length === 2 ? (
           <div className="grid gap-4 xl:grid-cols-2">
             {teams.map((t) => (

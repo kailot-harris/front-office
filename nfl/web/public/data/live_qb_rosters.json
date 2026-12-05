@@ -1,0 +1,855 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-04T21:14:15Z",
+  "code_commit": "3b340dc127a18f65debb6a580e031bc8c3964f5f",
+  "season": 2026,
+  "week": 13,
+  "status": "shipped",
+  "qb_change": {
+    "margin_shift_pts": -0.159372639190617,
+    "min_consecutive_passes": 2,
+    "backtest": {
+      "passed": true,
+      "fit_generated_at": "2026-12-04T21:14:11Z",
+      "fit_code_commit": "3b340dc127a18f65debb6a580e031bc8c3964f5f",
+      "train_seasons": [2002, 2025],
+      "n_train_changes": 1417,
+      "shift_ci95": [-1.41518778156285, 1.1086483236586],
+      "test_season": 2026,
+      "n_games": 30,
+      "n_plays": 1606,
+      "shifted_log_loss": 0.495010794924596,
+      "unshifted_log_loss": 0.495774385116995,
+      "diff_ci95": [-0.00300920888587362, 0.00133357705643499],
+      "report": "docs/live_qb_change_backtest.md"
+    }
+  },
+  "teams": {
+    "ARI": {
+      "starter": "C.Beck",
+      "qbs": [
+        {
+          "gsis_id": "00-0041561",
+          "name": "Carson Beck",
+          "short": "C.Beck",
+          "espn_short": ["C.Beck"]
+        },
+        {
+          "gsis_id": "00-0041203",
+          "name": "Joey Aguilar",
+          "short": "J.Aguilar",
+          "espn_short": ["J.Aguilar"]
+        },
+        {
+          "gsis_id": "00-0026300",
+          "name": "Josh Johnson",
+          "short": "J.Johnson",
+          "espn_short": ["J.Johnson"]
+        },
+        {
+          "gsis_id": "00-0035289",
+          "name": "Gardner Minshew",
+          "short": "G.Minshew",
+          "espn_short": ["G.Minshew"]
+        },
+        {
+          "gsis_id": "00-0039577",
+          "name": "Kedon Slovis",
+          "short": "K.Slovis",
+          "espn_short": ["K.Slovis"]
+        }
+      ]
+    },
+    "ATL": {
+      "starter": "M.Penix",
+      "qbs": [
+        {
+          "gsis_id": "00-0039917",
+          "name": "Michael Penix Jr.",
+          "short": "M.Penix",
+          "espn_short": ["M.Penix"]
+        },
+        {
+          "gsis_id": "00-0027973",
+          "name": "Andy Dalton",
+          "short": "A.Dalton",
+          "espn_short": ["A.Dalton"]
+        },
+        {
+          "gsis_id": "00-0035710",
+          "name": "Daniel Jones",
+          "short": "D.Jones",
+          "espn_short": ["D.Jones"]
+        },
+        {
+          "gsis_id": "00-0041194",
+          "name": "Jack Strand",
+          "short": "J.Strand",
+          "espn_short": ["J.Strand"]
+        }
+      ]
+    },
+    "BAL": {
+      "starter": "J.Brissett",
+      "qbs": [
+        {
+          "gsis_id": "00-0033119",
+          "name": "Jacoby Brissett",
+          "short": "J.Brissett",
+          "espn_short": ["J.Brissett"]
+        },
+        {
+          "gsis_id": "00-0040981",
+          "name": "Joe Fagnano",
+          "short": "J.Fagnano",
+          "espn_short": ["J.Fagnano"]
+        },
+        {
+          "gsis_id": "00-0035993",
+          "name": "Tyler Huntley",
+          "short": "T.Huntley",
+          "espn_short": ["T.Huntley"]
+        },
+        {
+          "gsis_id": "00-0034796",
+          "name": "Lamar Jackson",
+          "short": "L.Jackson",
+          "espn_short": ["L.Jackson"]
+        },
+        {
+          "gsis_id": "00-0039464",
+          "name": "Austin Reed",
+          "short": "A.Reed",
+          "espn_short": ["A.Reed"]
+        },
+        {
+          "gsis_id": "00-0037327",
+          "name": "Skylar Thompson",
+          "short": "S.Thompson",
+          "espn_short": ["S.Thompson"]
+        }
+      ]
+    },
+    "BUF": {
+      "starter": "J.Allen",
+      "qbs": [
+        {
+          "gsis_id": "00-0034857",
+          "name": "Josh Allen",
+          "short": "J.Allen",
+          "espn_short": ["J.Allen"]
+        },
+        {
+          "gsis_id": "00-0034577",
+          "name": "Kyle Allen",
+          "short": "K.Allen",
+          "espn_short": ["K.Allen"]
+        },
+        {
+          "gsis_id": "00-0038582",
+          "name": "Clayton Tune",
+          "short": "C.Tune",
+          "espn_short": ["C.Tune"]
+        }
+      ]
+    },
+    "CAR": {
+      "starter": "B.Young",
+      "qbs": [
+        {
+          "gsis_id": "00-0039150",
+          "name": "Bryce Young",
+          "short": "B.Young",
+          "espn_short": ["B.Young"]
+        },
+        {
+          "gsis_id": "00-0041149",
+          "name": "Haynes King",
+          "short": "H.King",
+          "espn_short": ["H.King"]
+        },
+        {
+          "gsis_id": "00-0038102",
+          "name": "Kenny Pickett",
+          "short": "K.Pickett",
+          "espn_short": ["K.Pickett"]
+        }
+      ]
+    },
+    "CHI": {
+      "starter": "C.Williams",
+      "qbs": [
+        {
+          "gsis_id": "00-0039918",
+          "name": "Caleb Williams",
+          "short": "C.Williams",
+          "espn_short": ["C.Williams"]
+        },
+        {
+          "gsis_id": "00-0038416",
+          "name": "Tyson Bagent",
+          "short": "T.Bagent",
+          "espn_short": ["T.Bagent"]
+        },
+        {
+          "gsis_id": "00-0028986",
+          "name": "Case Keenum",
+          "short": "C.Keenum",
+          "espn_short": ["C.Keenum"]
+        }
+      ]
+    },
+    "CIN": {
+      "starter": "J.Burrow",
+      "qbs": [
+        {
+          "gsis_id": "00-0036442",
+          "name": "Joe Burrow",
+          "short": "J.Burrow",
+          "espn_short": ["J.Burrow"]
+        },
+        {
+          "gsis_id": "00-0038391",
+          "name": "Sean Clifford",
+          "short": "S.Clifford",
+          "espn_short": ["S.Clifford"]
+        },
+        {
+          "gsis_id": "00-0026158",
+          "name": "Joe Flacco",
+          "short": "J.Flacco",
+          "espn_short": ["J.Flacco"]
+        }
+      ]
+    },
+    "CLE": {
+      "starter": "S.Sanders",
+      "qbs": [
+        {
+          "gsis_id": "00-0040668",
+          "name": "Shedeur Sanders",
+          "short": "S.Sanders",
+          "espn_short": ["S.Sanders"]
+        },
+        {
+          "gsis_id": "00-0040704",
+          "name": "Dillon Gabriel",
+          "short": "D.Gabriel",
+          "espn_short": ["D.Gabriel"]
+        },
+        {
+          "gsis_id": "00-0041092",
+          "name": "Taylen Green",
+          "short": "T.Green",
+          "espn_short": ["T.Green"]
+        },
+        {
+          "gsis_id": "00-0033537",
+          "name": "Deshaun Watson",
+          "short": "D.Watson",
+          "espn_short": ["D.Watson"]
+        }
+      ]
+    },
+    "DAL": {
+      "starter": "D.Prescott",
+      "qbs": [
+        {
+          "gsis_id": "00-0033077",
+          "name": "Dak Prescott",
+          "short": "D.Prescott",
+          "espn_short": ["D.Prescott"]
+        },
+        {
+          "gsis_id": "00-0037077",
+          "name": "Sam Howell",
+          "short": "S.Howell",
+          "espn_short": ["S.Howell"]
+        },
+        {
+          "gsis_id": "00-0036928",
+          "name": "Kyle Trask",
+          "short": "K.Trask",
+          "espn_short": ["K.Trask"]
+        }
+      ]
+    },
+    "DEN": {
+      "starter": "B.Nix",
+      "qbs": [
+        {
+          "gsis_id": "00-0039732",
+          "name": "Bo Nix",
+          "short": "B.Nix",
+          "espn_short": ["B.Nix"]
+        },
+        {
+          "gsis_id": "00-0036879",
+          "name": "Sam Ehlinger",
+          "short": "S.Ehlinger",
+          "espn_short": ["S.Ehlinger"]
+        },
+        {
+          "gsis_id": "00-0035264",
+          "name": "Jarrett Stidham",
+          "short": "J.Stidham",
+          "espn_short": ["J.Stidham"]
+        }
+      ]
+    },
+    "DET": {
+      "starter": "J.Goff",
+      "qbs": [
+        {
+          "gsis_id": "00-0033106",
+          "name": "Jared Goff",
+          "short": "J.Goff",
+          "espn_short": ["J.Goff"]
+        },
+        {
+          "gsis_id": "00-0041453",
+          "name": "Luke Altmyer",
+          "short": "L.Altmyer",
+          "espn_short": ["L.Altmyer"]
+        },
+        {
+          "gsis_id": "00-0033949",
+          "name": "Joshua Dobbs",
+          "short": "J.Dobbs",
+          "espn_short": ["J.Dobbs"]
+        }
+      ]
+    },
+    "GB": {
+      "starter": "J.Love",
+      "qbs": [
+        {
+          "gsis_id": "00-0036264",
+          "name": "Jordan Love",
+          "short": "J.Love",
+          "espn_short": ["J.Love"]
+        },
+        {
+          "gsis_id": "00-0040222",
+          "name": "Cam Miller",
+          "short": "C.Miller",
+          "espn_short": ["C.Miller"]
+        },
+        {
+          "gsis_id": "00-0028118",
+          "name": "Tyrod Taylor",
+          "short": "T.Taylor",
+          "espn_short": ["T.Taylor"]
+        }
+      ]
+    },
+    "HOU": {
+      "starter": "C.Stroud",
+      "qbs": [
+        {
+          "gsis_id": "00-0039163",
+          "name": "C.J. Stroud",
+          "short": "C.Stroud",
+          "espn_short": ["C.Stroud"]
+        },
+        {
+          "gsis_id": "00-0040211",
+          "name": "Graham Mertz",
+          "short": "G.Mertz",
+          "espn_short": ["G.Mertz"]
+        },
+        {
+          "gsis_id": "00-0036898",
+          "name": "Davis Mills",
+          "short": "D.Mills",
+          "espn_short": ["D.Mills"]
+        }
+      ]
+    },
+    "IND": {
+      "starter": "A.Richardson",
+      "qbs": [
+        {
+          "gsis_id": "00-0039164",
+          "name": "Anthony Richardson",
+          "short": "A.Richardson",
+          "espn_short": ["A.Richardson"]
+        },
+        {
+          "gsis_id": "00-0036679",
+          "name": "Shane Buechele",
+          "short": "S.Buechele",
+          "espn_short": ["S.Buechele"]
+        },
+        {
+          "gsis_id": "00-0040206",
+          "name": "Riley Leonard",
+          "short": "R.Leonard",
+          "espn_short": ["R.Leonard"]
+        }
+      ]
+    },
+    "JAX": {
+      "starter": "T.Lawrence",
+      "qbs": [
+        {
+          "gsis_id": "00-0036971",
+          "name": "Trevor Lawrence",
+          "short": "T.Lawrence",
+          "espn_short": ["T.Lawrence"]
+        },
+        {
+          "gsis_id": "00-0039534",
+          "name": "Carter Bradley",
+          "short": "C.Bradley",
+          "espn_short": ["C.Bradley"]
+        },
+        {
+          "gsis_id": "00-0040234",
+          "name": "Quinn Ewers",
+          "short": "Q.Ewers",
+          "espn_short": ["Q.Ewers"]
+        },
+        {
+          "gsis_id": "00-0033319",
+          "name": "Nick Mullens",
+          "short": "N.Mullens",
+          "espn_short": ["N.Mullens"]
+        }
+      ]
+    },
+    "KC": {
+      "starter": "P.Mahomes",
+      "qbs": [
+        {
+          "gsis_id": "00-0033873",
+          "name": "Patrick Mahomes",
+          "short": "P.Mahomes",
+          "espn_short": ["P.Mahomes"]
+        },
+        {
+          "gsis_id": "00-0036945",
+          "name": "Justin Fields",
+          "short": "J.Fields",
+          "espn_short": ["J.Fields"]
+        },
+        {
+          "gsis_id": "00-0040906",
+          "name": "Garrett Nussmeier",
+          "short": "G.Nussmeier",
+          "espn_short": ["G.Nussmeier"]
+        },
+        {
+          "gsis_id": "00-0037324",
+          "name": "Chris Oladokun",
+          "short": "C.Oladokun",
+          "espn_short": ["C.Oladokun"]
+        }
+      ]
+    },
+    "LA": {
+      "starter": "M.Stafford",
+      "qbs": [
+        {
+          "gsis_id": "00-0026498",
+          "name": "Matthew Stafford",
+          "short": "M.Stafford",
+          "espn_short": ["M.Stafford"]
+        },
+        {
+          "gsis_id": "00-0039107",
+          "name": "Stetson Bennett",
+          "short": "S.Bennett",
+          "espn_short": ["S.Bennett"]
+        },
+        {
+          "gsis_id": "00-0041414",
+          "name": "Matthew Caldwell",
+          "short": "M.Caldwell",
+          "espn_short": ["M.Caldwell"]
+        },
+        {
+          "gsis_id": "00-0041568",
+          "name": "Ty Simpson",
+          "short": "T.Simpson",
+          "espn_short": ["T.Simpson"]
+        }
+      ]
+    },
+    "LAC": {
+      "starter": "J.Herbert",
+      "qbs": [
+        {
+          "gsis_id": "00-0036355",
+          "name": "Justin Herbert",
+          "short": "J.Herbert",
+          "espn_short": ["J.Herbert"]
+        },
+        {
+          "gsis_id": "00-0035100",
+          "name": "Jake Browning",
+          "short": "J.Browning",
+          "espn_short": ["J.Browning"]
+        },
+        {
+          "gsis_id": "00-0037012",
+          "name": "Trey Lance",
+          "short": "T.Lance",
+          "espn_short": ["T.Lance"]
+        },
+        {
+          "gsis_id": "00-0040464",
+          "name": "DJ Uiagalelei",
+          "short": "D.Uiagalelei",
+          "espn_short": ["D.Uiagalelei"]
+        }
+      ]
+    },
+    "LV": {
+      "starter": "F.Mendoza",
+      "qbs": [
+        {
+          "gsis_id": "00-0041562",
+          "name": "Fernando Mendoza",
+          "short": "F.Mendoza",
+          "espn_short": ["F.Mendoza"]
+        },
+        {
+          "gsis_id": "00-0038579",
+          "name": "Aidan O'Connell",
+          "short": "A.O'Connell",
+          "espn_short": ["A.O'Connell"]
+        },
+        {
+          "gsis_id": "00-0034955",
+          "name": "Brett Rypien",
+          "short": "B.Rypien",
+          "espn_short": ["B.Rypien"]
+        }
+      ]
+    },
+    "MIA": {
+      "starter": "K.McCord",
+      "qbs": [
+        {
+          "gsis_id": "00-0040014",
+          "name": "Kyle McCord",
+          "short": "K.McCord",
+          "espn_short": ["K.McCord"]
+        },
+        {
+          "gsis_id": "00-0040398",
+          "name": "Brady Cook",
+          "short": "B.Cook",
+          "espn_short": ["B.Cook"]
+        },
+        {
+          "gsis_id": "00-0038128",
+          "name": "Malik Willis",
+          "short": "M.Willis",
+          "espn_short": ["M.Willis"]
+        }
+      ]
+    },
+    "MIN": {
+      "starter": "K.Cousins",
+      "qbs": [
+        {
+          "gsis_id": "00-0029604",
+          "name": "Kirk Cousins",
+          "short": "K.Cousins",
+          "espn_short": ["K.Cousins"]
+        },
+        {
+          "gsis_id": "00-0040494",
+          "name": "Max Brosmer",
+          "short": "M.Brosmer",
+          "espn_short": ["M.Brosmer"]
+        },
+        {
+          "gsis_id": "00-0035228",
+          "name": "Kyler Murray",
+          "short": "K.Murray",
+          "espn_short": ["K.Murray"]
+        },
+        {
+          "gsis_id": "00-0032950",
+          "name": "Carson Wentz",
+          "short": "C.Wentz",
+          "espn_short": ["C.Wentz"]
+        }
+      ]
+    },
+    "NE": {
+      "starter": "T.DeVito",
+      "qbs": [
+        {
+          "gsis_id": "00-0038476",
+          "name": "Tommy DeVito",
+          "short": "T.DeVito",
+          "espn_short": ["T.DeVito"]
+        },
+        {
+          "gsis_id": "00-0039851",
+          "name": "Drake Maye",
+          "short": "D.Maye",
+          "espn_short": ["D.Maye"]
+        },
+        {
+          "gsis_id": "00-0041123",
+          "name": "Behren Morton",
+          "short": "B.Morton",
+          "espn_short": ["B.Morton"]
+        }
+      ]
+    },
+    "NO": {
+      "starter": "T.Shough",
+      "qbs": [
+        {
+          "gsis_id": "00-0040743",
+          "name": "Tyler Shough",
+          "short": "T.Shough",
+          "espn_short": ["T.Shough"]
+        },
+        {
+          "gsis_id": "00-0039376",
+          "name": "Spencer Rattler",
+          "short": "S.Rattler",
+          "espn_short": ["S.Rattler"]
+        },
+        {
+          "gsis_id": "00-0037013",
+          "name": "Zach Wilson",
+          "short": "Z.Wilson",
+          "espn_short": ["Z.Wilson"]
+        }
+      ]
+    },
+    "NYG": {
+      "starter": "J.McCarthy",
+      "qbs": [
+        {
+          "gsis_id": "00-0039923",
+          "name": "J.J. McCarthy",
+          "short": "J.McCarthy",
+          "espn_short": ["J.McCarthy"]
+        },
+        {
+          "gsis_id": "00-0040691",
+          "name": "Jaxson Dart",
+          "short": "J.Dart",
+          "espn_short": ["J.Dart"]
+        },
+        {
+          "gsis_id": "00-0031503",
+          "name": "Jameis Winston",
+          "short": "J.Winston",
+          "espn_short": ["J.Winston"]
+        }
+      ]
+    },
+    "NYJ": {
+      "starter": "G.Smith",
+      "qbs": [
+        {
+          "gsis_id": "00-0030565",
+          "name": "Geno Smith",
+          "short": "G.Smith",
+          "espn_short": ["G.Smith"]
+        },
+        {
+          "gsis_id": "00-0041056",
+          "name": "Cade Klubnik",
+          "short": "C.Klubnik",
+          "espn_short": ["C.Klubnik"]
+        },
+        {
+          "gsis_id": "00-0039152",
+          "name": "Will Levis",
+          "short": "W.Levis",
+          "espn_short": ["W.Levis"]
+        }
+      ]
+    },
+    "PHI": {
+      "starter": "J.Milton",
+      "qbs": [
+        {
+          "gsis_id": "00-0039398",
+          "name": "Joe Milton III",
+          "short": "J.Milton",
+          "espn_short": ["J.Milton"]
+        },
+        {
+          "gsis_id": "00-0036389",
+          "name": "Jalen Hurts",
+          "short": "J.Hurts",
+          "espn_short": ["J.Hurts"]
+        },
+        {
+          "gsis_id": "00-0038400",
+          "name": "Tanner McKee",
+          "short": "T.McKee",
+          "espn_short": ["T.McKee"]
+        },
+        {
+          "gsis_id": "00-0040891",
+          "name": "Cole Payton",
+          "short": "C.Payton",
+          "espn_short": ["C.Payton"]
+        }
+      ]
+    },
+    "PIT": {
+      "starter": "M.Rudolph",
+      "qbs": [
+        {
+          "gsis_id": "00-0034771",
+          "name": "Mason Rudolph",
+          "short": "M.Rudolph",
+          "espn_short": ["M.Rudolph"]
+        },
+        {
+          "gsis_id": "00-0041565",
+          "name": "Drew Allar",
+          "short": "D.Allar",
+          "espn_short": ["D.Allar"]
+        },
+        {
+          "gsis_id": "00-0040203",
+          "name": "Will Howard",
+          "short": "W.Howard",
+          "espn_short": ["W.Howard"]
+        }
+      ]
+    },
+    "SEA": {
+      "starter": "S.Darnold",
+      "qbs": [
+        {
+          "gsis_id": "00-0034869",
+          "name": "Sam Darnold",
+          "short": "S.Darnold",
+          "espn_short": ["S.Darnold"]
+        },
+        {
+          "gsis_id": "00-0035704",
+          "name": "Drew Lock",
+          "short": "D.Lock",
+          "espn_short": ["D.Lock"]
+        },
+        {
+          "gsis_id": "00-0038658",
+          "name": "Adrian Martinez",
+          "short": "A.Martinez",
+          "espn_short": ["A.Martinez"]
+        },
+        {
+          "gsis_id": "00-0040673",
+          "name": "Jalen Milroe",
+          "short": "J.Milroe",
+          "espn_short": ["J.Milroe"]
+        }
+      ]
+    },
+    "SF": {
+      "starter": "B.Purdy",
+      "qbs": [
+        {
+          "gsis_id": "00-0037834",
+          "name": "Brock Purdy",
+          "short": "B.Purdy",
+          "espn_short": ["B.Purdy"]
+        },
+        {
+          "gsis_id": "00-0036972",
+          "name": "Mac Jones",
+          "short": "M.Jones",
+          "espn_short": ["M.Jones"]
+        },
+        {
+          "gsis_id": "00-0040589",
+          "name": "Kurtis Rourke",
+          "short": "K.Rourke",
+          "espn_short": ["K.Rourke"]
+        }
+      ]
+    },
+    "TB": {
+      "starter": "B.Mayfield",
+      "qbs": [
+        {
+          "gsis_id": "00-0034855",
+          "name": "Baker Mayfield",
+          "short": "B.Mayfield",
+          "espn_short": ["B.Mayfield"]
+        },
+        {
+          "gsis_id": "00-0041251",
+          "name": "Jalon Daniels",
+          "short": "J.Daniels",
+          "espn_short": ["J.Daniels"]
+        },
+        {
+          "gsis_id": "00-0035282",
+          "name": "Easton Stick",
+          "short": "E.Stick",
+          "espn_short": ["E.Stick"]
+        }
+      ]
+    },
+    "TEN": {
+      "starter": "C.Ward",
+      "qbs": [
+        {
+          "gsis_id": "00-0040676",
+          "name": "Cam Ward",
+          "short": "C.Ward",
+          "espn_short": ["C.Ward"]
+        },
+        {
+          "gsis_id": "00-0038550",
+          "name": "Hendon Hooker",
+          "short": "H.Hooker",
+          "espn_short": ["H.Hooker"]
+        },
+        {
+          "gsis_id": "00-0033869",
+          "name": "Mitchell Trubisky",
+          "short": "M.Trubisky",
+          "espn_short": ["M.Trubisky"]
+        }
+      ]
+    },
+    "WAS": {
+      "starter": "J.Daniels",
+      "qbs": [
+        {
+          "gsis_id": "00-0039910",
+          "name": "Jayden Daniels",
+          "short": "J.Daniels",
+          "espn_short": ["J.Daniels"]
+        },
+        {
+          "gsis_id": "00-0039677",
+          "name": "Sam Hartman",
+          "short": "S.Hartman",
+          "espn_short": ["S.Hartman"]
+        },
+        {
+          "gsis_id": "00-0041117",
+          "name": "Athan Kaliakmanis",
+          "short": "A.Kaliakmanis",
+          "espn_short": ["A.Kaliakmanis"]
+        },
+        {
+          "gsis_id": "00-0032268",
+          "name": "Marcus Mariota",
+          "short": "M.Mariota",
+          "espn_short": ["M.Mariota"]
+        }
+      ]
+    }
+  }
+}

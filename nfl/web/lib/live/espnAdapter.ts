@@ -42,13 +42,18 @@ const StatusSchema = z.object({
     shortDetail: z.string().optional(),
   }),
 });
+// Every situation field is read leniently: a missing or malformed value becomes null
+// for that field alone (never a throw, never a dropped situation).
 const SituationSchema = z.object({
-  down: z.number().int().optional(),
-  distance: z.number().int().optional(),
-  possession: z.string().optional(),
-  shortDownDistanceText: z.string().optional(),
-  possessionText: z.string().optional(),
-  isRedZone: z.boolean().optional(),
+  down: z.unknown().optional(),
+  distance: z.unknown().optional(),
+  yardLine: z.unknown().optional(),
+  possession: z.unknown().optional(),
+  shortDownDistanceText: z.unknown().optional(),
+  possessionText: z.unknown().optional(),
+  isRedZone: z.unknown().optional(),
+  homeTimeouts: z.unknown().optional(),
+  awayTimeouts: z.unknown().optional(),
 });
 const EventSchema = z.object({
   id: z.string().min(1),
@@ -65,13 +70,24 @@ export interface LiveSide {
   abbr: string;
   score: number;
 }
-/** Down, distance and ball position while a game is live (display only; not in the win probability). */
+/** Down, distance, ball position and timeouts while a game is live. */
 export interface LiveSituation {
   /** ESPN team id with the ball, when given. */
   possession: string | null;
   downDistance: string | null;
   ballOn: string | null;
   redZone: boolean;
+  /** Which side has the ball: the possession team id matched against the two competitors. */
+  possSide: 'home' | 'away' | null;
+  /** 1-4, or null (kickoffs and extra points carry no down). */
+  down: number | null;
+  /** Yards to go, at least 1, or null. */
+  distance: number | null;
+  /** Yards from the offense to the opponent's end zone (1-99), nflfastR `yardline_100` semantics; see `yardline100From`. */
+  yardline100: number | null;
+  /** Timeouts left, 0-3, or null when absent or out of range. */
+  homeTimeouts: number | null;
+  awayTimeouts: number | null;
 }
 export interface LiveGame {
   eventId: string;
@@ -98,16 +114,73 @@ function parseScore(raw: string | undefined, state: GamePhase): number | null {
   return Number.isInteger(n) && n >= 0 ? n : null;
 }
 
-function adaptSituation(raw: unknown): LiveSituation | null {
+const str = (v: unknown): string | null => (typeof v === 'string' && v.length > 0 ? v : null);
+const intIn = (v: unknown, lo: number, hi: number): number | null =>
+  typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi ? v : null;
+
+/**
+ * yardline_100 (yards from the offense to the opponent's end zone) from ESPN's
+ * situation fields.
+ *
+ * Rule, in order:
+ * 1. `possessionText` "ABBR N" (e.g. "ATL 41"): if ABBR is the team with the
+ *    ball, the ball is in its own half and yardline_100 = 100 - N; if ABBR is
+ *    the other team, yardline_100 = N. N = 50, or the bare text "50", is
+ *    midfield (50) whichever side is named.
+ * 2. Only when `possessionText` is absent: ESPN's `yardLine`, which counts
+ *    yards from the HOME team's goal line (checked against a real summary: LAR
+ *    at home, "LAR 20" -> 20, "KC 48" -> 52, "KC 29" -> 71). Home ball:
+ *    100 - yardLine; away ball: yardLine.
+ * Anything else (unknown side, unknown abbreviation, out of 1-99) is null.
+ */
+export function yardline100From(
+  possessionText: string | null,
+  yardLine: number | null,
+  possSide: 'home' | 'away' | null,
+  homeAbbr: string,
+  awayAbbr: string,
+): number | null {
+  if (possSide == null) return null;
+  const inRange = (n: number) => (Number.isInteger(n) && n >= 1 && n <= 99 ? n : null);
+  if (possessionText != null) {
+    const t = possessionText.trim();
+    if (/^50$/.test(t)) return 50;
+    const m = /^([A-Za-z]{2,4})\s+(\d{1,2})$/.exec(t);
+    if (!m) return null;
+    const n = Number(m[2]);
+    if (n === 50) return 50;
+    const sideAbbr = m[1].toUpperCase();
+    const offense = possSide === 'home' ? homeAbbr : awayAbbr;
+    const defense = possSide === 'home' ? awayAbbr : homeAbbr;
+    if (sideAbbr === offense.toUpperCase()) return inRange(100 - n);
+    if (sideAbbr === defense.toUpperCase()) return inRange(n);
+    return null;
+  }
+  if (yardLine == null) return null;
+  return inRange(possSide === 'home' ? 100 - yardLine : yardLine);
+}
+
+function adaptSituation(raw: unknown, home: LiveSide, away: LiveSide): LiveSituation | null {
   const s = SituationSchema.safeParse(raw);
   if (!s.success) return null;
   const d = s.data;
-  if (d.possession == null && d.shortDownDistanceText == null && d.possessionText == null) return null;
+  const possession = str(d.possession);
+  const downDistance = str(d.shortDownDistanceText);
+  const ballOn = str(d.possessionText);
+  if (possession == null && downDistance == null && ballOn == null) return null;
+  const possSide = possession == null ? null : possession === home.espnId ? 'home' : possession === away.espnId ? 'away' : null;
+  const yardLine = intIn(d.yardLine, 0, 100);
   return {
-    possession: d.possession && d.possession.length > 0 ? d.possession : null,
-    downDistance: d.shortDownDistanceText && d.shortDownDistanceText.length > 0 ? d.shortDownDistanceText : null,
-    ballOn: d.possessionText && d.possessionText.length > 0 ? d.possessionText : null,
+    possession,
+    downDistance,
+    ballOn,
     redZone: d.isRedZone === true,
+    possSide,
+    down: intIn(d.down, 1, 4),
+    distance: intIn(d.distance, 1, 99),
+    yardline100: yardline100From(ballOn, yardLine, possSide, home.abbr, away.abbr),
+    homeTimeouts: intIn(d.homeTimeouts, 0, 3),
+    awayTimeouts: intIn(d.awayTimeouts, 0, 3),
   };
 }
 
@@ -127,6 +200,8 @@ export function adaptEvent(raw: unknown): ParsedEvent {
   const as = parseScore(away.score, state);
   if (hs == null || as == null) return { ok: false, eventId: e.id, error: 'score is not a whole number' };
   if (state === 'in' && e.status.period < 1) return { ok: false, eventId: e.id, error: 'live game without a period' };
+  const homeSide: LiveSide = { espnId: home.team.id, abbr: home.team.abbreviation, score: hs };
+  const awaySide: LiveSide = { espnId: away.team.id, abbr: away.team.abbreviation, score: as };
   return {
     ok: true,
     game: {
@@ -139,9 +214,9 @@ export function adaptEvent(raw: unknown): ParsedEvent {
       clockSec: e.status.clock,
       displayClock: e.status.displayClock,
       inBreak: BREAK_STATUSES.has(e.status.type.name),
-      home: { espnId: home.team.id, abbr: home.team.abbreviation, score: hs },
-      away: { espnId: away.team.id, abbr: away.team.abbreviation, score: as },
-      situation: state === 'in' ? adaptSituation(comp.situation) : null,
+      home: homeSide,
+      away: awaySide,
+      situation: state === 'in' ? adaptSituation(comp.situation, homeSide, awaySide) : null,
     },
   };
 }

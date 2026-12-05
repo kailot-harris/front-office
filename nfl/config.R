@@ -1063,3 +1063,163 @@ MAX_RETRIES          <- 3
 # (a single user-level .Renviron), and a plain DISCORD_WEBHOOK name would silently let one
 # one real Odds API account/key - that collision is intentional, not a bug.
 NFL_DISCORD_WEBHOOK <- Sys.getenv("NFL_DISCORD_WEBHOOK", "")
+
+# ------------------------------------------------------------------------------------------
+# Live QB change (#282)
+# ------------------------------------------------------------------------------------------
+# In-game quarterback-change detection for the live companion (kailot-harris/NFL_analytics#282).
+# One rule, used both in R (tools/live_qb_change/qb_change_rule.R, history) and in the browser
+# (web/lib/live/qbChange.ts, live): a change for a team is ACTIVE once a quarterback on that
+# team's roster who is not the pre-game starter has thrown LIVE_QB_CHANGE_MIN_CONSECUTIVE_PASSES
+# consecutive pass attempts for the team and the starter has not thrown since; it clears when
+# the starter throws again. Only thrown passes count (no sacks, scrambles, spikes, two-point
+# tries or plays wiped out by a penalty); a pass by a non-quarterback (trick play) is ignored
+# and neither extends nor breaks a streak. While active, the client lowers that team's
+# pre-game margin by the fitted margin_shift_pts (tools/live_qb_change/backtest_qb_change.R),
+# which ships only if its own back-test gate passes (docs/live_qb_change_backtest.md).
+# This is separate from the PRE-game QB_INJURY_RATING_PENALTY_PTS above: the live adjustment
+# only fires on an in-game change away from the starter the team-ratings engine assumed, never
+# when the backup started the game, so the two are never applied for the same quarterback.
+#
+# Consecutive pass attempts by one non-starting quarterback that switch the change on. Spec
+# value from issue #282 ("2+ consecutive passes"): one pass is too often a single trick or
+# emergency snap; two in a row is the smallest run that marks a real hand-over.
+LIVE_QB_CHANGE_MIN_CONSECUTIVE_PASSES <- 2L
+# Seasons. History is fitted on MODERN_ERA_START_SEASON onward (the shared nflverse extract
+# starts there); rolling-origin evaluation seasons are 2018-2025 (each fitted on seasons before
+# it only), and the gate season is CURRENT_SEASON to date, fitted on seasons before it only.
+LIVE_QB_CHANGE_FIRST_TRAIN_SEASON <- MODERN_ERA_START_SEASON
+LIVE_QB_CHANGE_CV_SEASONS         <- 2018:2025
+LIVE_QB_CHANGE_TEST_SEASON        <- CURRENT_SEASON
+# Game-clustered bootstrap of the per-play log-loss difference on the gate season: resamples
+# (issue #282 asks for at least 1000) and the fixed seed that makes the interval repeatable.
+LIVE_QB_CHANGE_BOOTSTRAP_N    <- 2000L
+LIVE_QB_CHANGE_BOOTSTRAP_SEED <- 282L
+# Probabilities are clipped to [eps, 1 - eps] before log loss so a settled-looking late state
+# cannot produce an infinite loss. Same for shifted and unshifted, so it does not favour either.
+LIVE_QB_CHANGE_LOGLOSS_EPS <- 1e-9
+# Overtime period length (seconds) used by the live formula's remaining-time fraction. Mirrors
+# web/lib/live/liveClock.ts OT_PERIOD_SEC (regular-season overtime is 10 minutes), so the R
+# back-test evaluates the exact formula the browser runs. Regulation length is NFL_GAME_MINUTES.
+LIVE_QB_CHANGE_OT_PERIOD_SEC <- 600L
+# Roster statuses (nflverse load_rosters() `status`) that mean the player is no longer with
+# the team: cut, retired, traded away. Every other status (ACT, RES, INA, DEV, ...) stays in the
+# exported quarterback list, since an inactive or practice-squad passer can still be elevated.
+LIVE_QB_CHANGE_EXCLUDED_ROSTER_STATUSES <- c("CUT", "RET", "TRD")
+# Environment variable naming the read-only folder with the nflverse play-by-play extract
+# (pbp_<season>.rds, rosters_2002_2026.rds) the back-test reads. Never copied into the repo.
+LIVE_QB_CHANGE_DATA_DIR_ENV <- "NFL_LIVE_WP_DATA_DIR"
+# Back-test output the daily export reads (fitted shift, gate verdict); written only by
+# tools/live_qb_change/backtest_qb_change.R, committed with the report.
+LIVE_QB_CHANGE_FIT_FILE <- file.path("tools", "live_qb_change", "qb_change_fit.json")
+LIVE_QB_CHANGE_REPORT   <- file.path("docs", "live_qb_change_backtest.md")
+# The browser file (contract section 5), written by export_live_qb_rosters.R every pipeline
+# run. It is declared as that stage's own strict output in run_full_pipeline.R.
+WEB_JSON_LIVE_QB_ROSTERS        <- file.path(WEB_DATA_DIR, "live_qb_rosters.json")
+LIVE_QB_ROSTERS_SCHEMA_VERSION  <- 1L
+
+# ------------------------------------------------------------------------------------------
+# Live WP model (#281)
+# ------------------------------------------------------------------------------------------
+# Situation-aware live win probability (score, clock, possession, down, distance, field
+# position, timeouts, our own pre-game margin), researched by tools/live_wp_model/run_bakeoff.R:
+# 4-family bake-off on rolling-origin folds, one scoring of the current season against the
+# score-and-clock model in web/lib/live/liveWp.ts, and a non-inferiority ship gate. The export
+# contract is docs/live_wp_model_contract.md; the results are docs/live_wp_model_bakeoff.md.
+# None of these values is fitted from data: they are research design choices (fold layout,
+# grids, seeds), written down here once so the R code, the tests and the report share them.
+#
+# Shared nflverse play-by-play (pbp_<season>.rds, read-only, outside the repo) is located through
+# this environment variable; the script stops if it is unset or a season file is missing.
+LIVE_WP_DATA_DIR_ENV <- "NFL_LIVE_WP_DATA_DIR"
+# Output payload (contract section 4) and its schema version.
+WEB_JSON_LIVE_WP_MODEL   <- file.path(WEB_DATA_DIR, "live_wp_model.json")
+LIVE_WP_SCHEMA_VERSION   <- 1L
+# Intermediate tables (margins, play table, fold audit); gitignored.
+LIVE_WP_CACHE_DIR        <- file.path(CACHE_DIR, "live_wp")
+# Seasons: training starts at the modern era; 8 rolling-origin folds train on
+# LIVE_WP_TRAIN_FIRST_SEASON..s-1 and score s for each s in LIVE_WP_CV_SEASONS; the final test
+# (scored once) is the current season, which no fold ever touches.
+LIVE_WP_TRAIN_FIRST_SEASON <- MODERN_ERA_START_SEASON
+LIVE_WP_CV_SEASONS         <- 2018:2025
+LIVE_WP_TEST_SEASON        <- CURRENT_SEASON
+LIVE_WP_FAMILIES           <- c("logistic", "gam", "xgboost", "nnet")
+# frac_eps in lead_scaled = lead / sqrt(frac_left + frac_eps): 18 seconds of game time over
+# 3600, so the scaled lead stays finite at 0:00 (|lead_scaled| <= ~14 * |lead|).
+LIVE_WP_FRAC_EPS <- 0.005
+# Expected-points table grid (contract section 3): EP is fitted per down from nflfastR `ep` on
+# training seasons only (an mgcv tensor smooth of ydstogo x yardline_100) and tabulated at
+# these breaks; the client interpolates bilinearly and clamps inputs to the break range.
+# Written as seq() runs: 1..10, 12, 15, 20..30 by 5 (yards to go) and 1..3, 5, 7, 10..95 by 5,
+# 99 (yards to the end zone).
+LIVE_WP_EP_YDSTOGO_BREAKS  <- c(1:10, seq(12, 15, by = 3), seq(20, 30, by = 5))
+LIVE_WP_EP_YARDLINE_BREAKS <- c(1:3, seq(5, 7, by = 2), seq(10, 95, by = 5), 99)
+# Rows per down used to fit the EP smooth (random sample of training plays, LIVE_WP_SEED).
+LIVE_WP_EP_FIT_ROWS <- 150000L
+# GAM export grids: smooth1d over lead_scaled uses this many training-quantile knots; smooth2d
+# grids over frac_left (denser in the last minutes), lead, ep_home and timeouts_diff.
+LIVE_WP_GAM_1D_POINTS    <- 201L
+LIVE_WP_GAM_FRAC_GRID    <- c(seq(0, 0.05, by = 0.0025), seq(0.0625, 1, by = 0.0125))
+LIVE_WP_GAM_LEAD_GRID    <- seq(-35, 35, by = 1)
+LIVE_WP_GAM_EP_GRID      <- seq(-7, 7, by = 0.5)
+LIVE_WP_GAM_TO_GRID      <- seq(-3, 3, by = 1)
+# xgboost: fixed grid tuned inside each fold (inner split: train LIVE_WP_TRAIN_FIRST_SEASON..s-2,
+# validate s-1, early stopping on validation log loss), then refit on ..s-1 at the chosen depth
+# and round count. Round cap keeps the exported tree dump small enough for the browser.
+LIVE_WP_XGB_GRID <- expand.grid(max_depth = c(4L, 6L), min_child_weight = c(50, 200))
+LIVE_WP_XGB_ETA         <- 0.1
+LIVE_WP_XGB_MAX_ROUNDS  <- 250L
+LIVE_WP_XGB_EARLY_STOP  <- 20L
+LIVE_WP_XGB_SUBSAMPLE   <- 0.8
+# nnet (single hidden layer, logistic output, entropy fit): fixed grid tuned with the same inner
+# split. Fitted on a random subsample of training plays (runtime cut, see the report).
+LIVE_WP_NNET_GRID <- expand.grid(size = c(6L, 12L), decay = c(0.001, 0.01))
+LIVE_WP_NNET_MAXIT      <- 250L
+LIVE_WP_NNET_TRAIN_ROWS <- 100000L
+# Ship gate: game-clustered bootstrap of the per-play log-loss difference (new - old),
+# LIVE_WP_BOOTSTRAP_N resamples at LIVE_WP_SEED; calibration error = ECE over
+# LIVE_WP_ECE_BINS equal-count bins of the predicted probability. Probabilities are clipped to
+# [LIVE_WP_PROB_CLIP, 1 - LIVE_WP_PROB_CLIP] before any log loss (both models alike), because
+# the score-and-clock model settles to exactly 0 or 1 at 0:00.
+LIVE_WP_BOOTSTRAP_N <- 2000L
+LIVE_WP_SEED        <- 281L
+LIVE_WP_ECE_BINS    <- 10L
+LIVE_WP_PROB_CLIP   <- 1e-6
+# Number of parity states written to the export for the TypeScript evaluator's parity test.
+LIVE_WP_PARITY_N    <- 200L
+# Game-clock structure used by the canonical features (contract section 2: sec_left =
+# (4 - period) * 900 + clockSec in regulation, frac_left = sec_left / 3600) and by the
+# score-and-clock baseline, which mirrors web/lib/live/liveClock.ts (REGULATION_PERIODS,
+# REGULATION_PERIOD_SEC, OT_PERIOD_SEC: regular-season overtime is one 10-minute period).
+LIVE_WP_REG_PERIODS    <- 4L
+LIVE_WP_PERIOD_SEC     <- 900
+LIVE_WP_GAME_SEC       <- LIVE_WP_REG_PERIODS * LIVE_WP_PERIOD_SEC
+LIVE_WP_OT_PERIOD_SEC  <- 600
+# Relocated-franchise codes in the schedules cache (old-city codes) -> the current codes used by
+# CACHE_EPA_METRICS and pbp posteam. The margin rebuild maps schedule teams through this before
+# the ratings lookup; without it every OAK/SD/STL game finds no ratings row (verified 2026-12-04:
+# ~45 games a season through 2015 fell back to Elo alone). Same map as build_momentum_board.R.
+LIVE_WP_FRANCHISE_MAP  <- c(OAK = "LV", SD = "LAC", STL = "LA")
+# Significant digits for every number written to live_wp_model.json. Each fitted spec is
+# written and read back at this precision before it is scored, so the CV, the final test and
+# the parity sample all describe the rounded model that ships. 10 digits keep xgboost's 32-bit
+# split thresholds exact (they need 9) and keep the file compact.
+LIVE_WP_JSON_DIGITS    <- 10L
+# GAM basis sizes (mgcv k): s(lead_scaled), and the frac_left / lead / ep_home / timeouts_diff
+# margins of the te() surfaces. Chosen small for fit time on ~900k plays; the exported grids
+# are much finer than the bases, so the grid error (reported) stays small.
+LIVE_WP_GAM_K <- list(lead_scaled = 20L, frac = 8L, lead = 8L, ep = 6L, timeouts = 4L)
+# Rows sampled to check an exported spec against its native model (GAM grid error, xgboost
+# and nnet weight extraction); the errors are written to the report.
+LIVE_WP_GRID_CHECK_ROWS <- 20000L
+# xgboost base_score (probability). 0.5 makes the dumped trees' base margin logit(0.5) = 0;
+# the exported base_margin is still measured from the fitted model, not assumed.
+LIVE_WP_XGB_BASE_SCORE <- 0.5
+# nnet weight cap (nnet's MaxNWts); the largest grid point has far fewer weights.
+LIVE_WP_NNET_MAX_WEIGHTS <- 5000L
+# nnet tuning runtime cut (deadline): each grid point is fitted on LIVE_WP_NNET_TUNE_ROWS plays
+# sampled from the inner-training seasons, for at most LIVE_WP_NNET_TUNE_MAXIT iterations; only the
+# refit of the picked point uses LIVE_WP_NNET_TRAIN_ROWS / LIVE_WP_NNET_MAXIT. One full-size fit took
+# ~20 min per variant per fold, which would not fit the deadline over 9 fits x 2 variants.
+LIVE_WP_NNET_TUNE_ROWS  <- 40000L
+LIVE_WP_NNET_TUNE_MAXIT <- 150L

@@ -5,19 +5,20 @@
  * Renders only when one of the page's games is scheduled for today (ET).
  * Cards are keyed by the model's game_id; the ESPN feed is read by event_id.
  */
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Activity, AlertTriangle, Flame, Radio } from 'lucide-react';
 import { scoreboardDates, type LiveGame } from '@/lib/live/espnAdapter';
 import {
   elapsedFraction,
   isClutch,
-  liveHomeWp,
   modelVsReality,
   pregameMargin,
   REGULATION_SEC,
   upsetStatus,
 } from '@/lib/live/liveWp';
 import { gameSecondsAt } from '@/lib/live/liveClock';
+import { situationHomeWp, type LiveWpModel } from '@/lib/live/situationWp';
+import { activeShiftPts, adjustPregameMargin, type LiveQbRosters } from '@/lib/live/qbChange';
 import { useLiveScoreboard } from './useLiveFeed';
 import { GameDetail } from './GameDetail';
 
@@ -35,8 +36,33 @@ export interface LiveTrackedGame {
 export interface LiveTodayProps {
   games: LiveTrackedGame[];
   sigma: number;
+  /** Situation-aware model from live_wp_model.json; used only when its status is "shipped". */
+  wpModel?: LiveWpModel | null;
+  /** live_qb_rosters.json: QB-change badge in the followed game's detail, and the fitted margin shift for that game. */
+  qbRosters?: LiveQbRosters | null;
   /** Test hook: the clock used to decide which games are "today". */
   now?: Date;
+}
+
+/** Live home win probability: the situation model when shipped and the feed has the full situation, else today's formula. */
+function liveWp(live: LiveGame, margin: number, sigma: number, model: LiveWpModel | null): number {
+  const s = live.situation;
+  return situationHomeWp(
+    {
+      lead: live.home.score - live.away.score,
+      period: live.period,
+      clockSec: live.clockSec,
+      pregameMargin: margin,
+      poss: s?.possSide ?? null,
+      down: s?.down ?? null,
+      ydsToGo: s?.distance ?? null,
+      yardline100: s?.yardline100 ?? null,
+      homeTimeouts: s?.homeTimeouts ?? null,
+      awayTimeouts: s?.awayTimeouts ?? null,
+    },
+    model,
+    { phase: live.state, sigma },
+  );
 }
 
 const pct = (p: number) => `${Math.round(p * 100)}%`;
@@ -62,12 +88,26 @@ interface CardProps {
   invalid: boolean;
   feedDown: boolean;
   sigma: number;
+  model: LiveWpModel | null;
   open: boolean;
   onToggle: () => void;
   history: { x: number; y: number }[];
+  /** Active in-game QB change for this game (followed game only) and the shift to apply; null when none. */
+  qbShift: QbShift | null;
 }
 
-function LiveCard({ tracked, live, invalid, feedDown, sigma, open, onToggle, history }: CardProps) {
+interface QbShift {
+  home: boolean;
+  away: boolean;
+  pts: number;
+}
+
+/** Pre-game margin fed to the live number: the projected margin, moved by the fitted QB-change shift when one is active. */
+function liveMargin(margin: number, qb: QbShift | null): number {
+  return qb && (qb.home || qb.away) ? adjustPregameMargin(margin, qb.home, qb.away, qb.pts) : margin;
+}
+
+function LiveCard({ tracked, live, invalid, feedDown, sigma, model, open, onToggle, history, qbShift }: CardProps) {
   const pm = pregameMargin(tracked, sigma);
   const pregameProb = tracked.predicted_home_win_prob;
   if (!live || invalid || !pm) {
@@ -85,7 +125,8 @@ function LiveCard({ tracked, live, invalid, feedDown, sigma, open, onToggle, his
   }
 
   const lead = live.home.score - live.away.score;
-  const wp = liveHomeWp({ state: live.state, lead, period: live.period, clockSec: live.clockSec, margin: pm.margin, sigma });
+  const wp = liveWp(live, liveMargin(pm.margin, qbShift), sigma, model);
+  const qbNote = qbShift && (qbShift.home || qbShift.away) ? [qbShift.away && tracked.away_team, qbShift.home && tracked.home_team].filter(Boolean).join(' and ') : null;
   const upset = upsetStatus(pregameProb, live.state, wp, lead);
   const clutch = isClutch(live.state, live.period, live.clockSec, lead);
   const mvr = live.state === 'in' ? modelVsReality(lead, pm.margin, sigma, elapsedFraction(live.period, live.clockSec)) : null;
@@ -129,6 +170,11 @@ function LiveCard({ tracked, live, invalid, feedDown, sigma, open, onToggle, his
             Pre-game: {tracked.home_team} {pct(pregameProb)} (projected margin {signed(pm.margin)})
           </div>
         )}
+        {qbNote && (
+          <div className="text-[11px] text-sky-300 font-mono mt-1" data-testid={`qb-shift-${tracked.game_id}`}>
+            Live number adjusted for a QB change ({qbNote})
+          </div>
+        )}
       </div>
 
       <div className="flex flex-wrap gap-1.5 text-[11px] font-mono">
@@ -170,7 +216,8 @@ function LiveCard({ tracked, live, invalid, feedDown, sigma, open, onToggle, his
   );
 }
 
-export function LiveToday({ games, sigma, now }: LiveTodayProps) {
+export function LiveToday({ games, sigma, wpModel, qbRosters = null, now }: LiveTodayProps) {
+  const model = wpModel && wpModel.status === 'shipped' ? wpModel : null;
   // "Today" is decided in the browser after mount: the page is prerendered on the build date,
   // so deciding it during render would mismatch on hydration whenever the reader's date differs.
   const [clientNow, setClientNow] = useState<Date | null>(now ?? null);
@@ -185,6 +232,15 @@ export function LiveToday({ games, sigma, now }: LiveTodayProps) {
   const ids = useMemo(() => today.map((g) => g.event_id), [today]);
   const feed = useLiveScoreboard(ids);
   const [openId, setOpenId] = useState<string | null>(null);
+  // QB-change flags reported by the followed game's detail (the only game whose plays are read).
+  const shiftPts = activeShiftPts(qbRosters);
+  const [qbFlags, setQbFlags] = useState<{ gameId: string; home: boolean; away: boolean } | null>(null);
+  const onQbChange = useCallback(
+    (flags: { home: boolean; away: boolean }) => setQbFlags(openId ? { gameId: openId, ...flags } : null),
+    [openId],
+  );
+  const qbShiftFor = (gameId: string): QbShift | null =>
+    shiftPts !== 0 && qbFlags && qbFlags.gameId === gameId && gameId === openId ? { home: qbFlags.home, away: qbFlags.away, pts: shiftPts } : null;
 
   // In-memory WP history per game for the small curve (since the page opened).
   const historyRef = useRef<Record<string, { x: number; y: number }[]>>({});
@@ -193,7 +249,7 @@ export function LiveToday({ games, sigma, now }: LiveTodayProps) {
     const pm = pregameMargin(g, sigma);
     if (!live || !pm || live.state === 'pre') continue;
     const x = gameSecondsAt(live.period, live.clockSec);
-    const y = liveHomeWp({ state: live.state, lead: live.home.score - live.away.score, period: live.period, clockSec: live.clockSec, margin: pm.margin, sigma });
+    const y = liveWp(live, liveMargin(pm.margin, qbShiftFor(g.game_id)), sigma, model);
     const h = (historyRef.current[g.game_id] ??= []);
     const last = h[h.length - 1];
     if (!last || last.x !== x || last.y !== y) h.push({ x, y });
@@ -213,14 +269,24 @@ export function LiveToday({ games, sigma, now }: LiveTodayProps) {
           Live today
         </h2>
         <span className="text-[11px] font-mono uppercase px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30">
-          Beta: in-game injuries not counted
+          {model ? 'Beta: situation-aware; in-game injuries not counted' : 'Beta: in-game injuries not counted'}
         </span>
         {feed.status === 'unavailable' && <span className="text-xs text-slate-400 font-mono">Live data unavailable; retrying</span>}
       </div>
-      <p className="text-xs text-slate-400 max-w-3xl">
-        Live win probability starts from the model&apos;s pre-game projection (which already accounts for a backup quarterback starting) and updates with the score and the time left.
-        It does not yet use down, distance, field position or who has the ball, and it does not account for injuries during the game.
-      </p>
+      {model ? (
+        <p className="text-xs text-slate-400 max-w-3xl" data-testid="live-wp-caption">
+          Live win probability starts from the model&apos;s pre-game projection (which already accounts for a backup quarterback starting) and updates with the score, the time left,
+          down, distance, field position, possession and timeouts. When the feed has no down and distance (between plays or at a break), it uses the score and the time left only.
+          It does not account for injuries during the game.
+          {shiftPts !== 0 && ' In the game you follow, when a backup quarterback takes over, the live number also moves by the shift fitted on past quarterback changes.'}
+        </p>
+      ) : (
+        <p className="text-xs text-slate-400 max-w-3xl" data-testid="live-wp-caption">
+          Live win probability starts from the model&apos;s pre-game projection (which already accounts for a backup quarterback starting) and updates with the score and the time left.
+          It does not yet use down, distance, field position or who has the ball, and it does not account for injuries during the game.
+          {shiftPts !== 0 && ' In the game you follow, when a backup quarterback takes over, the live number also moves by the shift fitted on past quarterback changes.'}
+        </p>
+      )}
       <div className="grid gap-3 md:grid-cols-2">
         {today.map((g) => (
           <LiveCard
@@ -230,9 +296,11 @@ export function LiveToday({ games, sigma, now }: LiveTodayProps) {
             invalid={feed.invalid.includes(g.event_id)}
             feedDown={feed.status === 'unavailable'}
             sigma={sigma}
+            model={model}
             open={openId === g.game_id}
             onToggle={() => setOpenId((o) => (o === g.game_id ? null : g.game_id))}
             history={historyRef.current[g.game_id] ?? []}
+            qbShift={qbShiftFor(g.game_id)}
           />
         ))}
       </div>
@@ -245,6 +313,9 @@ export function LiveToday({ games, sigma, now }: LiveTodayProps) {
           awayAbbr={openGame.away_team}
           margin={openPm.margin}
           sigma={sigma}
+          situationModel={model != null}
+          qbRosters={qbRosters}
+          onQbChange={onQbChange}
         />
       )}
     </section>
