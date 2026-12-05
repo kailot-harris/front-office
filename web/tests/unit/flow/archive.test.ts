@@ -235,10 +235,11 @@ describe('per-play participants (ESPN core API plays feed, joined on play id)', 
     const a = withPlayers();
     const p = a.plays.find((x) => x.text.startsWith('(Shotgun) B.Young pass short right to C.Hubbard pushed ob at TB 36'));
     expect(p).toBeDefined();
+    // Names and sides come from the summary's own box score (#290): CAR is away, TB home.
     expect(p!.nfl?.participants).toEqual([
-      { athleteId: '4685720', role: 'passer' },
-      { athleteId: '4241416', role: 'receiver' },
-      { athleteId: '4428522', role: 'tackler' },
+      { athleteId: '4685720', role: 'passer', name: 'Bryce Young', side: 'away' },
+      { athleteId: '4241416', role: 'receiver', name: 'Chuba Hubbard', side: 'away' },
+      { athleteId: '4428522', role: 'tackler', name: 'Tykee Smith', side: 'home' },
     ]);
     expect(p!.athleteIds).toEqual(['4685720', '4241416', '4428522']);
   });
@@ -249,7 +250,7 @@ describe('per-play participants (ESPN core API plays feed, joined on play id)', 
     let matched = 0;
     for (const p of a.plays) {
       const core = byPlay.get(playIdBySeq.get(p.nfl!.seq)!) ?? [];
-      expect(p.nfl?.participants).toEqual(core);
+      expect(p.nfl?.participants.map((x) => ({ athleteId: x.athleteId, role: x.role }))).toEqual(core);
       expect(p.athleteIds).toEqual([...new Set(core.map((c) => c.athleteId))]);
       if (core.length > 0) {
         matched += 1;
@@ -260,6 +261,33 @@ describe('per-play participants (ESPN core API plays feed, joined on play id)', 
     // Roles are ESPN's participant types verbatim.
     const roles = new Set(a.plays.flatMap((p) => p.nfl!.participants.map((x) => x.role)));
     for (const r of ['passer', 'receiver', 'rusher', 'tackler', 'assistedBy', 'punter', 'returner', 'other']) expect(roles.has(r)).toBe(true);
+  });
+
+  it('resolves every credited participant to a team and a name from the box score (#290)', () => {
+    const all = withPlayers().plays.flatMap((p) => p.nfl!.participants);
+    expect(all.length).toBeGreaterThan(0);
+
+    // A resolved participant has both a side and a name, or neither.
+    for (const x of all) expect(x.side == null).toBe(x.name == null);
+
+    // The box score lists everyone who recorded a statistic. The only
+    // participants it misses in this game are long snappers and players
+    // flagged for a penalty, which the awards do not credit anyway.
+    const unresolved = all.filter((x) => x.side == null);
+    expect(new Set(unresolved.map((x) => x.role))).toEqual(new Set(['snapper', 'penalized']));
+
+    // Both teams are represented, so the map is not collapsing onto one side.
+    const sides = new Set(all.filter((x) => x.side != null).map((x) => x.side));
+    expect(sides).toEqual(new Set(['home', 'away']));
+  });
+
+  it('leaves a participant unresolved rather than guessing when the summary has no box score', () => {
+    const { boxscore: _drop, ...noBox } = regFixture as Record<string, unknown>;
+    const r = summaryToArchive(noBox, NOW, null, byPlay);
+    if (!r.ok) throw new Error(r.error);
+    const all = r.archive.plays.flatMap((p) => p.nfl!.participants);
+    expect(all.length).toBeGreaterThan(0);
+    expect(all.every((x) => x.side === null && x.name === null)).toBe(true);
   });
 
   it('a play with no core match, or no feed at all, keeps empty athleteIds and participants', () => {
@@ -277,15 +305,20 @@ describe('per-play participants (ESPN core API plays feed, joined on play id)', 
     expect(FlowArchiveSchema.safeParse(none).success).toBe(true);
   });
 
-  it('the contract rejects a participant missing athleteId or role, or with extra fields', () => {
+  it('the contract rejects a participant missing a field, or with extra fields', () => {
     const a = withPlayers();
     const i = a.plays.findIndex((p) => (p.nfl?.participants.length ?? 0) > 0);
     const withParts = (parts: unknown[]) => ({ ...a, plays: a.plays.map((p, j) => (j === i ? { ...p, nfl: { ...p.nfl, participants: parts } } : p)) });
-    expect(FlowArchiveSchema.safeParse(withParts([{ athleteId: '1', role: 'passer' }])).success).toBe(true);
-    expect(FlowArchiveSchema.safeParse(withParts([{ role: 'passer' }])).success).toBe(false);
-    expect(FlowArchiveSchema.safeParse(withParts([{ athleteId: '1' }])).success).toBe(false);
-    expect(FlowArchiveSchema.safeParse(withParts([{ athleteId: '', role: 'passer' }])).success).toBe(false);
-    expect(FlowArchiveSchema.safeParse(withParts([{ athleteId: '1', role: 'passer', name: 'x' }])).success).toBe(false);
+    // name and side are required but nullable: a player the box score did not list (#290).
+    expect(FlowArchiveSchema.safeParse(withParts([{ athleteId: '1', role: 'passer', name: 'Bryce Young', side: 'home' }])).success).toBe(true);
+    expect(FlowArchiveSchema.safeParse(withParts([{ athleteId: '1', role: 'snapper', name: null, side: null }])).success).toBe(true);
+    expect(FlowArchiveSchema.safeParse(withParts([{ role: 'passer', name: null, side: null }])).success).toBe(false);
+    expect(FlowArchiveSchema.safeParse(withParts([{ athleteId: '1', name: null, side: null }])).success).toBe(false);
+    expect(FlowArchiveSchema.safeParse(withParts([{ athleteId: '1', role: 'passer' }])).success).toBe(false);
+    expect(FlowArchiveSchema.safeParse(withParts([{ athleteId: '', role: 'passer', name: null, side: null }])).success).toBe(false);
+    expect(FlowArchiveSchema.safeParse(withParts([{ athleteId: '1', role: 'passer', name: '', side: null }])).success).toBe(false);
+    expect(FlowArchiveSchema.safeParse(withParts([{ athleteId: '1', role: 'passer', name: null, side: 'neither' }])).success).toBe(false);
+    expect(FlowArchiveSchema.safeParse(withParts([{ athleteId: '1', role: 'passer', name: null, side: null, extra: 1 }])).success).toBe(false);
     const { participants: _drop, ...noField } = a.plays[i].nfl!;
     expect(FlowArchiveSchema.safeParse({ ...a, plays: a.plays.map((p, j) => (j === i ? { ...p, nfl: noField } : p)) }).success).toBe(false);
   });
