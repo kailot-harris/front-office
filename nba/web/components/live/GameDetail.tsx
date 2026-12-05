@@ -12,7 +12,7 @@ import { formatClock, gameSecondsAt, periodEndGameSec, periodLabel, periodStartG
 import { advancedPlayers, advancedTeams, teamTotals } from '@/lib/live/boxStats';
 import { keyMoments, playWps, SWING_COUNT, type PlayKind, type Run } from '@/lib/live/keyMoments';
 import type { PossessionContext, PossessionParams } from '@/lib/live/possession';
-import { buildRotation, onCourtNow, type TeamRotation } from '@/lib/live/rotation';
+import { buildRotation, maxAbsPlusMinus, onCourtNow, type TeamRotation } from '@/lib/live/rotation';
 import { hotCold, type SeasonLine } from '@/lib/live/hotCold';
 import { useLiveSummary } from './useLiveFeed';
 
@@ -349,56 +349,119 @@ function MomentsTab({ plays, margin, sigma, ctx, homeAbbr, awayAbbr }: { plays: 
   );
 }
 
+/** "Q2 7:30" for a game-seconds mark (a period's end reads as that period at 0:00). */
+function gameTimeLabel(sec: number): string {
+  let p = 1;
+  while (sec > periodEndGameSec(p)) p++;
+  return `${periodLabel(p)} ${formatClock(periodEndGameSec(p) - sec)}`;
+}
+
+const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
+
+/** Heat fill for a plus-minus: green when the team outscored, red when outscored, faint when even; depth scales with |pm| / scale. */
+function heatStyle(pm: number, scale: number): React.CSSProperties {
+  const depth = Math.min(1, Math.abs(pm) / scale);
+  if (pm === 0) return { fill: 'rgb(100 116 139)', fillOpacity: 0.35 };
+  return { fill: pm > 0 ? 'rgb(52 211 153)' : 'rgb(251 113 133)', fillOpacity: 0.3 + 0.7 * depth };
+}
+
 function RotationTab({ rotation, nowSec, period }: { rotation: TeamRotation[]; nowSec: number; period: number }) {
+  const [mode, setMode] = useState<'pm' | 'role'>('pm');
   const lastPeriod = Math.max(4, period);
   const maxX = periodEndGameSec(lastPeriod);
+  const scale = maxAbsPlusMinus(rotation);
   const W = 600;
   const ROW = 14;
   const LABEL = 120;
+  const x = (sec: number) => LABEL + (sec / maxX) * W;
+  const names = new Map(rotation.flatMap((t) => t.players.map((p) => [p.id, p.name] as const)));
+  const lastName = (id: string) => (names.get(id) ?? id).split(' ').slice(-1)[0];
   return (
     <div className="space-y-4">
-      {rotation.map((team) => (
-        <div key={team.teamId}>
-          <div className="text-sm font-bold text-white mb-1">{team.abbr}</div>
-          <svg viewBox={`0 0 ${LABEL + W} ${team.players.length * ROW + 14}`} className="w-full" role="img" aria-label={`${team.abbr} rotation`} data-testid={`rotation-${team.abbr}`}>
-            {Array.from({ length: lastPeriod }, (_, i) => i + 1).map((p) => {
-              const x = LABEL + (periodStartGameSec(p) / maxX) * W;
-              return (
+      <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400">
+        <span>Color:</span>
+        {(['pm', 'role'] as const).map((m) => (
+          <button
+            key={m}
+            type="button"
+            aria-pressed={mode === m}
+            onClick={() => setMode(m)}
+            className={`px-2 py-0.5 rounded border ${mode === m ? 'border-slate-400 text-white' : 'border-slate-700 text-slate-400'}`}
+          >
+            {m === 'pm' ? '+/- heat' : 'Starter / bench'}
+          </button>
+        ))}
+        {mode === 'pm' && (
+          <span className="flex items-center gap-1" data-testid="rotation-heat-legend">
+            <span className="inline-block w-3 h-2 rounded-sm" style={{ background: 'rgb(251 113 133)' }} />
+            {`${signed(-scale)}`}
+            <span className="inline-block w-3 h-2 rounded-sm ml-1" style={{ background: 'rgb(100 116 139)', opacity: 0.35 }} />
+            0
+            <span className="inline-block w-3 h-2 rounded-sm ml-1" style={{ background: 'rgb(52 211 153)' }} />
+            {signed(scale)}
+          </span>
+        )}
+      </div>
+      {rotation.map((team) => {
+        const top = mode === 'pm' ? ROW + 4 : 0; // the lineup strip sits above the player rows
+        const H = top + team.players.length * ROW;
+        return (
+          <div key={team.teamId}>
+            <div className="text-sm font-bold text-white mb-1">{team.abbr}</div>
+            <svg viewBox={`0 0 ${LABEL + W} ${H + 14}`} className="w-full" role="img" aria-label={`${team.abbr} rotation`} data-testid={`rotation-${team.abbr}`}>
+              {Array.from({ length: lastPeriod }, (_, i) => i + 1).map((p) => (
                 <g key={p}>
-                  <line x1={x} x2={x} y1={0} y2={team.players.length * ROW} stroke="currentColor" className="text-slate-800" />
-                  <text x={x + 3} y={team.players.length * ROW + 11} className="fill-slate-500" fontSize={9} fontFamily="monospace">
+                  <line x1={x(periodStartGameSec(p))} x2={x(periodStartGameSec(p))} y1={0} y2={H} stroke="currentColor" className="text-slate-800" />
+                  <text x={x(periodStartGameSec(p)) + 3} y={H + 11} className="fill-slate-500" fontSize={9} fontFamily="monospace">
                     {periodLabel(p)}
                   </text>
                 </g>
-              );
-            })}
-            {team.players.map((p, i) => (
-              <g key={p.id}>
-                <text x={0} y={i * ROW + 10} fontSize={10} fontFamily="monospace" className={p.onCourt ? 'fill-emerald-300' : 'fill-slate-300'}>
-                  {p.name.length > 18 ? `${p.name.slice(0, 17)}…` : p.name}
-                </text>
-                {p.stints.map((s, j) => (
-                  <rect
-                    key={j}
-                    x={LABEL + (s.start / maxX) * W}
-                    y={i * ROW + 2}
-                    width={Math.max(1, ((s.end - s.start) / maxX) * W)}
-                    height={ROW - 4}
-                    rx={2}
-                    className={p.starter ? 'fill-orange-400/80' : 'fill-slate-400/70'}
-                  >
-                    <title>{`${p.name}: ${formatClock(s.start)}–${formatClock(s.end)} game time`}</title>
-                  </rect>
-                ))}
-              </g>
-            ))}
-            <line x1={LABEL + (nowSec / maxX) * W} x2={LABEL + (nowSec / maxX) * W} y1={0} y2={team.players.length * ROW} stroke="currentColor" className="text-rose-400" strokeDasharray="2 2" />
-          </svg>
-        </div>
-      ))}
+              ))}
+              {mode === 'pm' && (
+                <g data-testid={`stretches-${team.abbr}`}>
+                  <text x={0} y={10} fontSize={10} fontFamily="monospace" className="fill-slate-400">
+                    Lineup +/-
+                  </text>
+                  {team.stretches.map((s, j) => (
+                    <rect key={j} x={x(s.start)} y={2} width={Math.max(1, x(s.end) - x(s.start))} height={ROW - 2} style={heatStyle(s.plusMinus, scale)} data-pm={s.plusMinus} data-stretch="">
+                      <title>{`${team.abbr} ${signed(s.plusMinus)}, ${gameTimeLabel(s.start)} to ${gameTimeLabel(s.end)}: ${s.lineup.map(lastName).join(', ')}`}</title>
+                    </rect>
+                  ))}
+                </g>
+              )}
+              {team.players.map((p, i) => (
+                <g key={p.id}>
+                  <text x={0} y={top + i * ROW + 10} fontSize={10} fontFamily="monospace" className={p.onCourt ? 'fill-emerald-300' : 'fill-slate-300'}>
+                    {p.name.length > 18 ? `${p.name.slice(0, 17)}…` : p.name}
+                  </text>
+                  {p.stints.map((s, j) => (
+                    <rect
+                      key={j}
+                      x={x(s.start)}
+                      y={top + i * ROW + 2}
+                      width={Math.max(1, ((s.end - s.start) / maxX) * W)}
+                      height={ROW - 4}
+                      rx={2}
+                      className={mode === 'role' ? (p.starter ? 'fill-orange-400/80' : 'fill-slate-400/70') : undefined}
+                      style={mode === 'pm' ? heatStyle(s.plusMinus, scale) : undefined}
+                      data-pm={s.plusMinus}
+                    >
+                      <title>{`${p.name}: ${gameTimeLabel(s.start)} to ${gameTimeLabel(s.end)}, ${team.abbr} ${signed(s.plusMinus)}`}</title>
+                    </rect>
+                  ))}
+                </g>
+              ))}
+              <line x1={x(nowSec)} x2={x(nowSec)} y1={0} y2={H} stroke="currentColor" className="text-rose-400" strokeDasharray="2 2" />
+            </svg>
+          </div>
+        );
+      })}
       <p className="text-[11px] text-slate-500 max-w-3xl">
         Built from substitution plays. The play-by-play does not list who starts each quarter, so those lineups are inferred from who
-        appears first in the quarter; a quarter-start change can show up a few plays late. Green names are on the floor now.
+        appears first in the quarter; a quarter-start change can show up a few plays late. Green names are on the floor now. In +/- heat,
+        each bar is the team&apos;s scoring margin while that player (or, on the top strip, that five) was on the floor: green when the
+        team outscored the other side, red when outscored, deeper for bigger margins, scaled to the largest stretch in this game. Hover a
+        bar for the margin and the five on the floor.
       </p>
     </div>
   );
@@ -471,7 +534,7 @@ export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, po
     const t = summary.box?.teams ?? [];
     return [...t].sort((a, b) => Number(a.teamId === live.home.espnId) - Number(b.teamId === live.home.espnId));
   }, [summary.box, live.home.espnId]);
-  const rotation = useMemo(() => (summary.box ? buildRotation(summary.plays, { teams }, nowSec) : []), [summary.box, summary.plays, teams, nowSec]);
+  const rotation = useMemo(() => (summary.box ? buildRotation(summary.plays, { teams }, nowSec, live.home.espnId) : []), [summary.box, summary.plays, teams, nowSec, live.home.espnId]);
   const onCourt = useMemo(() => onCourtNow(rotation), [rotation]);
   const needsBox = tab === 'box' || tab === 'advanced' || tab === 'rotation' || tab === 'hotcold';
 

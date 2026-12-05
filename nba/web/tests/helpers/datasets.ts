@@ -14,6 +14,7 @@ import type {
   PlayerProjection,
   ModelMetadata,
   ModelDiagnostics,
+  VariantComparison,
 } from '@/lib/types';
 import type { CbaLeagueOverview } from '@/lib/cbaTypes';
 import type { ClutchProfile } from '@/lib/clutchTypes';
@@ -128,6 +129,7 @@ export const EXPECTED_DATA_FILES = [
   // model constants and the ESPN <-> pipeline team crosswalk, read in the browser.
   'live_params.json',
   'team_crosswalk.json',
+  'variant_comparison.json',
 ] as const;
 export type DataFileName = (typeof EXPECTED_DATA_FILES)[number];
 
@@ -245,6 +247,7 @@ export function loadAllDatasets() {
     players: readJsonFile<PlayerProjection[]>('projections_season_players.json'),
     metadata: readJsonFile<ModelMetadata>('projections_models_metadata.json'),
     diagnostics: readJsonFile<ModelDiagnostics>('projections_diagnostics.json'),
+    variantComparison: readJsonFile<VariantComparison>('variant_comparison.json'),
     cbaCapSheet: readJsonFile<CbaLeagueOverview>('cba_cap_sheet.json'),
     clutch: clutchPayload.profiles,
     coaches: readJsonFile<CoachingStaffMetric[]>('coaching_metrics.json'),

@@ -414,6 +414,16 @@ run_nba_accuracy_governance <- function(log_df = NULL,
     write_json(diag_payload, out_json, pretty = TRUE, auto_unbox = TRUE,
                na = "null", null = "null")
     cat(sprintf("[ACCURACY GOVERNANCE] Synced %s\n", out_json))
+
+    vc_script <- file.path(.THIS_DIR, "variant_comparison.R")
+    if (file.exists(vc_script)) {
+      vc_env <- new.env(parent = environment())
+      source(vc_script, local = vc_env)
+      out_vc <- file.path(web_data_dir, "variant_comparison.json")
+      vc_env$write_nba_variant_comparison(log_df = df, out_path = out_vc,
+                                          weights_path = file.path(.THIS_DIR, "tools", "project_week_predictions.R"))
+      cat(sprintf("[ACCURACY GOVERNANCE] Synced %s\n", out_vc))
+    }
   }
 
   invisible(gov)

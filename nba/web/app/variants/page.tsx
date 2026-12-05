@@ -1,4 +1,4 @@
-import { getTeamsData, getMetadata } from '@/lib/data';
+import { getTeamsData, getMetadata, getVariantComparison } from '@/lib/data';
 import { VariantsClient } from '@/components/VariantsClient';
 import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import { SEASON_SOURCES } from '@/lib/season';
@@ -14,6 +14,7 @@ export const metadata = {
 export default function VariantsPage() {
   const teams = getTeamsData();
   const metadata = getMetadata();
+  const variantComparison = getVariantComparison();
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -49,7 +50,7 @@ export default function VariantsPage() {
         models disagree most.
       </HowToReadDisclosure>
 
-      <VariantsClient teams={teams} metadata={metadata} />
+      <VariantsClient teams={teams} metadata={metadata} variantComparison={variantComparison} />
     </div>
   );
 }

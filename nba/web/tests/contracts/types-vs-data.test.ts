@@ -96,6 +96,19 @@ const parityCases: ParityCase[] = [
   { file: 'projections_season_players.json', tsFile: 'lib/types.ts', iface: 'PlayerProjection' },
   { file: 'projections_models_metadata.json', tsFile: 'lib/types.ts', iface: 'ModelMetadata', pick: (j) => [j as Record<string, unknown>] },
   { file: 'projections_diagnostics.json', tsFile: 'lib/types.ts', iface: 'ModelDiagnostics', pick: (j) => [j as Record<string, unknown>] },
+  { file: 'variant_comparison.json', tsFile: 'lib/types.ts', iface: 'VariantComparison', pick: (j) => [j as Record<string, unknown>] },
+  {
+    file: 'variant_comparison.json',
+    tsFile: 'lib/types.ts',
+    iface: 'VariantPopulation',
+    pick: (j) => (j as { populations: Record<string, unknown>[] }).populations,
+  },
+  {
+    file: 'variant_comparison.json',
+    tsFile: 'lib/types.ts',
+    iface: 'VariantComparisonEntry',
+    pick: (j) => (j as { populations: { variants: Record<string, unknown>[] }[] }).populations.flatMap((p) => p.variants),
+  },
   { file: 'cba_cap_sheet.json', tsFile: 'lib/cbaTypes.ts', iface: 'CbaLeagueOverview', pick: (j) => [j as Record<string, unknown>] },
   { file: 'cba_cap_sheet.json', tsFile: 'lib/cbaTypes.ts', iface: 'FranchiseCbaProfile', pick: (j) => (j as { teams: Record<string, unknown>[] }).teams },
   {

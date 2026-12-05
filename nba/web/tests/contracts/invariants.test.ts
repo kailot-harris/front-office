@@ -212,7 +212,7 @@ describe('Domain & mathematical invariants: projections_season_players.json', ()
 });
 
 describe('Domain & mathematical invariants: projections_diagnostics.json', () => {
-  const { diagnostics } = loadAllDatasets();
+  const { diagnostics, variantComparison } = loadAllDatasets();
 
   it('calibration bins, accuracyDrift seasons, and residualDistribution buckets each sum to totalResolvedGames', () => {
     const total = diagnostics.totalResolvedGames;
@@ -228,6 +228,25 @@ describe('Domain & mathematical invariants: projections_diagnostics.json', () =>
   it('calibration bin midpoints are strictly increasing', () => {
     for (let i = 1; i < diagnostics.calibration.length; i++) {
       expect(diagnostics.calibration[i].midpoint).toBeGreaterThan(diagnostics.calibration[i - 1].midpoint);
+    }
+  });
+
+  it('variant_comparison.json rows agree on game counts, bounds, and genuine-log upper bound', () => {
+    expect(variantComparison.populations.length).toBeGreaterThanOrEqual(1);
+    const genuineCount = diagnostics.rowCounts?.genuinePregame ?? diagnostics.totalResolvedGames;
+    for (const pop of variantComparison.populations) {
+      expect(pop.games).toBeGreaterThan(0);
+      expect(pop.games).toBeLessThanOrEqual(genuineCount);
+      expect(pop.variants[0].provenance).toBe('production');
+      for (const v of pop.variants) {
+        if (!v.classification) continue;
+        expect(v.classification.games).toBe(pop.games);
+        const acc = v.classification.metrics.accuracy;
+        if (acc !== null && v.accuracyInterval) {
+          expect(v.accuracyInterval.low).toBeLessThanOrEqual(acc);
+          expect(acc).toBeLessThanOrEqual(v.accuracyInterval.high);
+        }
+      }
     }
   });
 });
