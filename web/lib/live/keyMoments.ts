@@ -211,7 +211,7 @@ export function keyMoments(
   swingCount = SWING_COUNT,
   ctx: PossessionContext | null = null,
 ): KeyMoments {
-  const sorted = [...plays].sort((a, b) => a.seq - b.seq);
+  const sorted = [...plays].sort((a, b) => a.order - b.order);
   const { states, wps, before } = playWps(sorted, margin, sigma, ctx);
   const swings: Swing[] = [];
   let prevHome = 0;

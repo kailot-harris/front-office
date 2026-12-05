@@ -58,7 +58,7 @@ function nowGameSec(live: LiveGame): number {
 
 function WholeGameCurve({ plays, margin, sigma, ctx, label }: { plays: LivePlay[]; margin: number; sigma: number; ctx: PossessionContext | null; label: string }) {
   const pts = useMemo(() => {
-    const sorted = [...plays].sort((a, b) => a.seq - b.seq);
+    const sorted = [...plays].sort((a, b) => a.order - b.order);
     const { wps } = playWps(sorted, margin, sigma, ctx);
     return sorted.map((p, i) => ({ x: gameSecondsAt(p.period, p.clockSec), y: wps[i] }));
   }, [plays, margin, sigma, ctx]);
