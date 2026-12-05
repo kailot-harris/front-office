@@ -681,6 +681,34 @@ describe('GameDetailModal Component Tests', () => {
     expect(window.location.search).toContain('view=compact');
   });
 
+  it('opens a completed game on the Game flow tab for ?section=flow and drops the param', async () => {
+    stubFetchJson(makeDetailEnvelope());
+    window.history.replaceState(null, '', '/matchups?game=2026_10_BUF_NYJ&section=flow');
+
+    render(<GameDetailModal matchup={makeMatchup({ is_completed: true })} onClose={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('tab', { name: /game flow/i })).toHaveAttribute('aria-selected', 'true');
+    });
+    expect(window.location.search).toContain('game=2026_10_BUF_NYJ');
+    expect(window.location.search).not.toContain('section=');
+  });
+
+  it('ignores ?section=flow for an unplayed game and keeps the param', async () => {
+    stubFetchJson(makeDetailEnvelope());
+    window.history.replaceState(null, '', '/matchups?section=flow');
+
+    render(<GameDetailModal matchup={makeMatchup({ is_completed: false })} onClose={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getByRole('tab', { name: /model attribution/i })).toHaveAttribute(
+        'aria-selected',
+        'true',
+      );
+    });
+    expect(window.location.search).toContain('section=flow');
+  });
+
   it('switches between Tabs 1, 2, and 3 and renders respective content sections', async () => {
     stubFetchJson(makeDetailEnvelope());
     render(<GameDetailModal matchup={makeMatchup()} onClose={vi.fn()} />);
