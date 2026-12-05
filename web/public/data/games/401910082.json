@@ -1,0 +1,2168 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-05T14:08:08Z",
+  "sport": "nba",
+  "endpoint": "game_detail",
+  "season": 2027,
+  "season_label": "2026-2027",
+  "data": {
+    "game_id": "401910082",
+    "slate": 7,
+    "slate_label": "Week 7 · Dec 1 – Dec 7",
+    "game_date": "2026-12-02",
+    "weekday": "Wed",
+    "is_completed": true,
+    "has_box_score": true,
+    "away_team": {
+      "teamAbbr": "BKN",
+      "teamName": "Nets",
+      "score": 119,
+      "is_winner": true
+    },
+    "home_team": {
+      "teamAbbr": "OKC",
+      "teamName": "Thunder",
+      "score": 111,
+      "is_winner": false
+    },
+    "efficiency_factors": [
+      {
+        "key": "efg_pct",
+        "label": "Effective FG%",
+        "away_value": 54.8,
+        "home_value": 48.8,
+        "unit": "pct",
+        "higher_is_better": true,
+        "description": "Field-goal percentage adjusted for 3-point makes: 100 * (FGM + 0.5 * FG3M) / FGA."
+      },
+      {
+        "key": "ts_pct",
+        "label": "True Shooting %",
+        "away_value": 59,
+        "home_value": 54.5,
+        "unit": "pct",
+        "higher_is_better": true,
+        "description": "Scoring efficiency across field goals and free throws: 100 * PTS / (2 * (FGA + 0.44 * FTA))."
+      },
+      {
+        "key": "tov_pct",
+        "label": "Turnover %",
+        "away_value": 9.8,
+        "home_value": 8.1,
+        "unit": "pct",
+        "higher_is_better": false,
+        "description": "Share of possessions ending in a turnover using total turnovers: 100 * TotalTOV / (FGA + 0.44 * FTA + TotalTOV)."
+      },
+      {
+        "key": "oreb_pct",
+        "label": "Offensive Rebound %",
+        "away_value": 20.9,
+        "home_value": 23.4,
+        "unit": "pct",
+        "higher_is_better": true,
+        "description": "Share of available offensive rebounds grabbed against opponent defensive rebounds: 100 * OREB / (OREB + OppDREB)."
+      },
+      {
+        "key": "fta_rate",
+        "label": "Free-throw attempt rate (attempts per 100 field-goal attempts)",
+        "away_value": 19.4,
+        "home_value": 41.9,
+        "unit": "per100fga",
+        "higher_is_better": true,
+        "description": "Free-throw attempt rate (attempts per 100 field-goal attempts): 100 * FTA / FGA."
+      },
+      {
+        "key": "ortg",
+        "label": "Offensive Rating",
+        "away_value": 119.6,
+        "home_value": 111.5,
+        "unit": "per100poss",
+        "higher_is_better": true,
+        "description": "Points scored per 100 estimated Dean Oliver possessions: 100 * PTS / Poss."
+      },
+      {
+        "key": "drtg",
+        "label": "Defensive Rating",
+        "away_value": 111.5,
+        "home_value": 119.6,
+        "unit": "per100poss",
+        "higher_is_better": false,
+        "description": "Points allowed per 100 estimated Dean Oliver possessions (equals opponent Offensive Rating)."
+      },
+      {
+        "key": "pace",
+        "label": "Pace",
+        "away_value": 99.5,
+        "home_value": 99.5,
+        "unit": "poss48",
+        "higher_is_better": null,
+        "description": "Estimated Dean Oliver possessions per 48 minutes: 48 * Poss / game_minutes."
+      }
+    ],
+    "context_splits": [
+      {
+        "key": "points_in_paint",
+        "label": "Points in Paint",
+        "away_value": 46,
+        "home_value": 50
+      },
+      {
+        "key": "fast_break_points",
+        "label": "Fast-Break Points",
+        "away_value": 7,
+        "home_value": 20
+      },
+      {
+        "key": "turnover_points",
+        "label": "Points Off Turnovers",
+        "away_value": 17,
+        "home_value": 9
+      },
+      {
+        "key": "bench_points",
+        "label": "Bench Points",
+        "away_value": 23,
+        "home_value": 47
+      },
+      {
+        "key": "largest_lead",
+        "label": "Largest Lead",
+        "away_value": 12,
+        "home_value": 9
+      },
+      {
+        "key": "assists",
+        "label": "Assists",
+        "away_value": 32,
+        "home_value": 26
+      },
+      {
+        "key": "steals",
+        "label": "Steals",
+        "away_value": 5,
+        "home_value": 8
+      },
+      {
+        "key": "blocks",
+        "label": "Blocks",
+        "away_value": 5,
+        "home_value": 5
+      }
+    ],
+    "box_score": {
+      "away_totals": {
+        "minutes": 240,
+        "points": 119,
+        "fgm": 42,
+        "fga": 93,
+        "fg_pct": 45.2,
+        "fg3m": 18,
+        "fg3a": 51,
+        "fg3_pct": 35.3,
+        "ftm": 17,
+        "fta": 18,
+        "ft_pct": 94.4,
+        "oreb": 9,
+        "dreb": 36,
+        "reb": 45,
+        "ast": 32,
+        "stl": 5,
+        "blk": 5,
+        "tov": 11,
+        "team_tov": 0,
+        "total_tov": 11,
+        "pf": 29,
+        "efg_pct": 54.8,
+        "ts_pct": 59,
+        "possessions_est": 99.5,
+        "ortg": 119.6,
+        "drtg": 111.5,
+        "pace": 99.5
+      },
+      "home_totals": {
+        "minutes": 240,
+        "points": 111,
+        "fgm": 37,
+        "fga": 86,
+        "fg_pct": 43,
+        "fg3m": 10,
+        "fg3a": 31,
+        "fg3_pct": 32.3,
+        "ftm": 27,
+        "fta": 36,
+        "ft_pct": 75,
+        "oreb": 11,
+        "dreb": 34,
+        "reb": 45,
+        "ast": 26,
+        "stl": 8,
+        "blk": 5,
+        "tov": 8,
+        "team_tov": 1,
+        "total_tov": 9,
+        "pf": 18,
+        "efg_pct": 48.8,
+        "ts_pct": 54.5,
+        "possessions_est": 99.5,
+        "ortg": 111.5,
+        "drtg": 119.6,
+        "pace": 99.5
+      },
+      "away_players": [
+        {
+          "playerId": "4278104",
+          "playerName": "Michael Porter Jr.",
+          "short_name": "M. Porter Jr.",
+          "jersey": "17",
+          "position": "F",
+          "starter": true,
+          "minutes": 41,
+          "points": 35,
+          "oreb": 0,
+          "dreb": 6,
+          "reb": 6,
+          "ast": 2,
+          "stl": 0,
+          "blk": 0,
+          "tov": 2,
+          "pf": 3,
+          "plus_minus": 12,
+          "fgm": 12,
+          "fga": 22,
+          "fg_pct": 54.5,
+          "fg3m": 6,
+          "fg3a": 12,
+          "fg3_pct": 50,
+          "ftm": 5,
+          "fta": 6,
+          "ft_pct": 83.3,
+          "efg_pct": 68.2,
+          "ts_pct": 71,
+          "game_score": 24
+        },
+        {
+          "playerId": "3064514",
+          "playerName": "Julius Randle",
+          "short_name": "J. Randle",
+          "jersey": "30",
+          "position": "F",
+          "starter": true,
+          "minutes": 37,
+          "points": 18,
+          "oreb": 1,
+          "dreb": 4,
+          "reb": 5,
+          "ast": 7,
+          "stl": 0,
+          "blk": 0,
+          "tov": 0,
+          "pf": 3,
+          "plus_minus": 12,
+          "fgm": 6,
+          "fga": 14,
+          "fg_pct": 42.9,
+          "fg3m": 0,
+          "fg3a": 5,
+          "fg3_pct": 0,
+          "ftm": 6,
+          "fta": 6,
+          "ft_pct": 100,
+          "efg_pct": 42.9,
+          "ts_pct": 54.1,
+          "game_score": 16.2
+        },
+        {
+          "playerId": "5101761",
+          "playerName": "Mikel Brown Jr.",
+          "short_name": "M. Brown Jr.",
+          "jersey": "0",
+          "position": "G",
+          "starter": true,
+          "minutes": 29,
+          "points": 24,
+          "oreb": 1,
+          "dreb": 5,
+          "reb": 6,
+          "ast": 3,
+          "stl": 0,
+          "blk": 1,
+          "tov": 1,
+          "pf": 5,
+          "plus_minus": 23,
+          "fgm": 8,
+          "fga": 14,
+          "fg_pct": 57.1,
+          "fg3m": 5,
+          "fg3a": 7,
+          "fg3_pct": 71.4,
+          "ftm": 3,
+          "fta": 3,
+          "ft_pct": 100,
+          "efg_pct": 75,
+          "ts_pct": 78.3,
+          "game_score": 19.4
+        },
+        {
+          "playerId": "4432194",
+          "playerName": "Day'Ron Sharpe",
+          "short_name": "D. Sharpe",
+          "jersey": "20",
+          "position": "C",
+          "starter": true,
+          "minutes": 28,
+          "points": 8,
+          "oreb": 2,
+          "dreb": 1,
+          "reb": 3,
+          "ast": 8,
+          "stl": 3,
+          "blk": 0,
+          "tov": 0,
+          "pf": 6,
+          "plus_minus": 18,
+          "fgm": 3,
+          "fga": 6,
+          "fg_pct": 50,
+          "fg3m": 0,
+          "fg3a": 1,
+          "fg3_pct": 0,
+          "ftm": 2,
+          "fta": 2,
+          "ft_pct": 100,
+          "efg_pct": 50,
+          "ts_pct": 58.1,
+          "game_score": 12.9
+        },
+        {
+          "playerId": "5107173",
+          "playerName": "Danny Wolf",
+          "short_name": "D. Wolf",
+          "jersey": "2",
+          "position": "F",
+          "starter": true,
+          "minutes": 27,
+          "points": 11,
+          "oreb": 2,
+          "dreb": 9,
+          "reb": 11,
+          "ast": 1,
+          "stl": 2,
+          "blk": 1,
+          "tov": 2,
+          "pf": 2,
+          "plus_minus": 7,
+          "fgm": 4,
+          "fga": 8,
+          "fg_pct": 50,
+          "fg3m": 2,
+          "fg3a": 6,
+          "fg3_pct": 33.3,
+          "ftm": 1,
+          "fta": 1,
+          "ft_pct": 100,
+          "efg_pct": 62.5,
+          "ts_pct": 65.2,
+          "game_score": 11.7
+        },
+        {
+          "playerId": "4712896",
+          "playerName": "Noah Clowney",
+          "short_name": "N. Clowney",
+          "jersey": "21",
+          "position": "F",
+          "starter": false,
+          "minutes": 27,
+          "points": 12,
+          "oreb": 1,
+          "dreb": 5,
+          "reb": 6,
+          "ast": 2,
+          "stl": 0,
+          "blk": 0,
+          "tov": 1,
+          "pf": 2,
+          "plus_minus": 0,
+          "fgm": 5,
+          "fga": 13,
+          "fg_pct": 38.5,
+          "fg3m": 2,
+          "fg3a": 8,
+          "fg3_pct": 25,
+          "ftm": 0,
+          "fta": 0,
+          "ft_pct": null,
+          "efg_pct": 46.2,
+          "ts_pct": 46.2,
+          "game_score": 6.7
+        },
+        {
+          "playerId": "4702177",
+          "playerName": "Keon Ellis",
+          "short_name": "K. Ellis",
+          "jersey": "1",
+          "position": "G",
+          "starter": false,
+          "minutes": 24,
+          "points": 8,
+          "oreb": 1,
+          "dreb": 3,
+          "reb": 4,
+          "ast": 2,
+          "stl": 0,
+          "blk": 0,
+          "tov": 1,
+          "pf": 2,
+          "plus_minus": -11,
+          "fgm": 3,
+          "fga": 10,
+          "fg_pct": 30,
+          "fg3m": 2,
+          "fg3a": 7,
+          "fg3_pct": 28.6,
+          "ftm": 0,
+          "fta": 0,
+          "ft_pct": null,
+          "efg_pct": 40,
+          "ts_pct": 40,
+          "game_score": 3.4
+        },
+        {
+          "playerId": "5175643",
+          "playerName": "Egor Demin",
+          "short_name": "E. Demin",
+          "jersey": "8",
+          "position": "G",
+          "starter": false,
+          "minutes": 18,
+          "points": 3,
+          "oreb": 0,
+          "dreb": 1,
+          "reb": 1,
+          "ast": 6,
+          "stl": 0,
+          "blk": 2,
+          "tov": 4,
+          "pf": 3,
+          "plus_minus": -5,
+          "fgm": 1,
+          "fga": 6,
+          "fg_pct": 16.7,
+          "fg3m": 1,
+          "fg3a": 5,
+          "fg3_pct": 20,
+          "ftm": 0,
+          "fta": 0,
+          "ft_pct": null,
+          "efg_pct": 25,
+          "ts_pct": 25,
+          "game_score": -0.1
+        },
+        {
+          "playerId": "4702670",
+          "playerName": "Grant Nelson",
+          "short_name": "G. Nelson",
+          "jersey": "16",
+          "position": "F",
+          "starter": false,
+          "minutes": 9,
+          "points": 0,
+          "oreb": 1,
+          "dreb": 2,
+          "reb": 3,
+          "ast": 1,
+          "stl": 0,
+          "blk": 1,
+          "tov": 0,
+          "pf": 3,
+          "plus_minus": -16,
+          "fgm": 0,
+          "fga": 0,
+          "fg_pct": null,
+          "fg3m": 0,
+          "fg3a": 0,
+          "fg3_pct": null,
+          "ftm": 0,
+          "fta": 0,
+          "ft_pct": null,
+          "efg_pct": null,
+          "ts_pct": null,
+          "game_score": 1.5
+        }
+      ],
+      "home_players": [
+        {
+          "playerId": "4278073",
+          "playerName": "Shai Gilgeous-Alexander",
+          "short_name": "S. Gilgeous-Alexander",
+          "jersey": "2",
+          "position": "G",
+          "starter": true,
+          "minutes": 36,
+          "points": 33,
+          "oreb": 0,
+          "dreb": 7,
+          "reb": 7,
+          "ast": 8,
+          "stl": 3,
+          "blk": 0,
+          "tov": 0,
+          "pf": 2,
+          "plus_minus": -6,
+          "fgm": 9,
+          "fga": 25,
+          "fg_pct": 36,
+          "fg3m": 2,
+          "fg3a": 6,
+          "fg3_pct": 33.3,
+          "ftm": 13,
+          "fta": 13,
+          "ft_pct": 100,
+          "efg_pct": 40,
+          "ts_pct": 53.7,
+          "game_score": 29
+        },
+        {
+          "playerId": "4900671",
+          "playerName": "Ajay Mitchell",
+          "short_name": "A. Mitchell",
+          "jersey": "25",
+          "position": "G",
+          "starter": true,
+          "minutes": 31,
+          "points": 13,
+          "oreb": 0,
+          "dreb": 2,
+          "reb": 2,
+          "ast": 4,
+          "stl": 0,
+          "blk": 0,
+          "tov": 2,
+          "pf": 0,
+          "plus_minus": -19,
+          "fgm": 5,
+          "fga": 11,
+          "fg_pct": 45.5,
+          "fg3m": 1,
+          "fg3a": 4,
+          "fg3_pct": 25,
+          "ftm": 2,
+          "fta": 2,
+          "ft_pct": 100,
+          "efg_pct": 50,
+          "ts_pct": 54.7,
+          "game_score": 8.7
+        },
+        {
+          "playerId": "4222252",
+          "playerName": "Isaiah Hartenstein",
+          "short_name": "I. Hartenstein",
+          "jersey": "55",
+          "position": "C",
+          "starter": true,
+          "minutes": 26,
+          "points": 2,
+          "oreb": 2,
+          "dreb": 9,
+          "reb": 11,
+          "ast": 3,
+          "stl": 0,
+          "blk": 0,
+          "tov": 1,
+          "pf": 3,
+          "plus_minus": -5,
+          "fgm": 1,
+          "fga": 3,
+          "fg_pct": 33.3,
+          "fg3m": 0,
+          "fg3a": 0,
+          "fg3_pct": null,
+          "ftm": 0,
+          "fta": 0,
+          "ft_pct": null,
+          "efg_pct": 33.3,
+          "ts_pct": 33.3,
+          "game_score": 4.3
+        },
+        {
+          "playerId": "3133626",
+          "playerName": "Kenrich Williams",
+          "short_name": "K. Williams",
+          "jersey": "34",
+          "position": "G",
+          "starter": true,
+          "minutes": 23,
+          "points": 10,
+          "oreb": 1,
+          "dreb": 0,
+          "reb": 1,
+          "ast": 1,
+          "stl": 1,
+          "blk": 2,
+          "tov": 0,
+          "pf": 3,
+          "plus_minus": -10,
+          "fgm": 3,
+          "fga": 7,
+          "fg_pct": 42.9,
+          "fg3m": 3,
+          "fg3a": 5,
+          "fg3_pct": 60,
+          "ftm": 1,
+          "fta": 4,
+          "ft_pct": 25,
+          "efg_pct": 64.3,
+          "ts_pct": 57.1,
+          "game_score": 7.7
+        },
+        {
+          "playerId": "5241364",
+          "playerName": "Bennett Stirtz",
+          "short_name": "B. Stirtz",
+          "jersey": "14",
+          "position": "G",
+          "starter": true,
+          "minutes": 20,
+          "points": 6,
+          "oreb": 0,
+          "dreb": 2,
+          "reb": 2,
+          "ast": 1,
+          "stl": 1,
+          "blk": 0,
+          "tov": 0,
+          "pf": 1,
+          "plus_minus": 6,
+          "fgm": 2,
+          "fga": 10,
+          "fg_pct": 20,
+          "fg3m": 0,
+          "fg3a": 6,
+          "fg3_pct": 0,
+          "ftm": 2,
+          "fta": 2,
+          "ft_pct": 100,
+          "efg_pct": 20,
+          "ts_pct": 27.6,
+          "game_score": 1.7
+        },
+        {
+          "playerId": "2991350",
+          "playerName": "Alex Caruso",
+          "short_name": "A. Caruso",
+          "jersey": "9",
+          "position": "G",
+          "starter": false,
+          "minutes": 27,
+          "points": 19,
+          "oreb": 2,
+          "dreb": 2,
+          "reb": 4,
+          "ast": 4,
+          "stl": 0,
+          "blk": 0,
+          "tov": 3,
+          "pf": 1,
+          "plus_minus": -9,
+          "fgm": 7,
+          "fga": 9,
+          "fg_pct": 77.8,
+          "fg3m": 2,
+          "fg3a": 4,
+          "fg3_pct": 50,
+          "ftm": 3,
+          "fta": 4,
+          "ft_pct": 75,
+          "efg_pct": 88.9,
+          "ts_pct": 88.3,
+          "game_score": 16.5
+        },
+        {
+          "playerId": "4683778",
+          "playerName": "Jared McCain",
+          "short_name": "J. McCain",
+          "jersey": "3",
+          "position": "G",
+          "starter": false,
+          "minutes": 27,
+          "points": 12,
+          "oreb": 0,
+          "dreb": 0,
+          "reb": 0,
+          "ast": 1,
+          "stl": 1,
+          "blk": 1,
+          "tov": 1,
+          "pf": 1,
+          "plus_minus": -7,
+          "fgm": 4,
+          "fga": 8,
+          "fg_pct": 50,
+          "fg3m": 2,
+          "fg3a": 5,
+          "fg3_pct": 40,
+          "ftm": 2,
+          "fta": 2,
+          "ft_pct": 100,
+          "efg_pct": 62.5,
+          "ts_pct": 67.6,
+          "game_score": 9
+        },
+        {
+          "playerId": "5174983",
+          "playerName": "Aday Mara",
+          "short_name": "A. Mara",
+          "jersey": "15",
+          "position": "C",
+          "starter": false,
+          "minutes": 21,
+          "points": 12,
+          "oreb": 5,
+          "dreb": 3,
+          "reb": 8,
+          "ast": 2,
+          "stl": 1,
+          "blk": 2,
+          "tov": 1,
+          "pf": 3,
+          "plus_minus": -4,
+          "fgm": 4,
+          "fga": 7,
+          "fg_pct": 57.1,
+          "fg3m": 0,
+          "fg3a": 0,
+          "fg3_pct": null,
+          "ftm": 4,
+          "fta": 9,
+          "ft_pct": 44.4,
+          "efg_pct": 57.1,
+          "ts_pct": 54.7,
+          "game_score": 12.7
+        },
+        {
+          "playerId": "4432185",
+          "playerName": "Micah Peavy",
+          "short_name": "M. Peavy",
+          "jersey": "16",
+          "position": "G",
+          "starter": false,
+          "minutes": 17,
+          "points": 0,
+          "oreb": 0,
+          "dreb": 5,
+          "reb": 5,
+          "ast": 1,
+          "stl": 0,
+          "blk": 0,
+          "tov": 0,
+          "pf": 2,
+          "plus_minus": 1,
+          "fgm": 0,
+          "fga": 0,
+          "fg_pct": null,
+          "fg3m": 0,
+          "fg3a": 0,
+          "fg3_pct": null,
+          "ftm": 0,
+          "fta": 0,
+          "ft_pct": null,
+          "efg_pct": null,
+          "ts_pct": null,
+          "game_score": 1.4
+        },
+        {
+          "playerId": "4702384",
+          "playerName": "Nique Clifford",
+          "short_name": "N. Clifford",
+          "jersey": "18",
+          "position": "G",
+          "starter": false,
+          "minutes": 11,
+          "points": 2,
+          "oreb": 1,
+          "dreb": 4,
+          "reb": 5,
+          "ast": 1,
+          "stl": 0,
+          "blk": 0,
+          "tov": 0,
+          "pf": 2,
+          "plus_minus": 9,
+          "fgm": 1,
+          "fga": 4,
+          "fg_pct": 25,
+          "fg3m": 0,
+          "fg3a": 1,
+          "fg3_pct": 0,
+          "ftm": 0,
+          "fta": 0,
+          "ft_pct": null,
+          "efg_pct": 25,
+          "ts_pct": 25,
+          "game_score": 1.4
+        },
+        {
+          "playerId": "4684208",
+          "playerName": "Brooks Barnhizer",
+          "short_name": "B. Barnhizer",
+          "jersey": "23",
+          "position": "F",
+          "starter": false,
+          "minutes": 1,
+          "points": 2,
+          "oreb": 0,
+          "dreb": 0,
+          "reb": 0,
+          "ast": 0,
+          "stl": 1,
+          "blk": 0,
+          "tov": 0,
+          "pf": 0,
+          "plus_minus": 4,
+          "fgm": 1,
+          "fga": 2,
+          "fg_pct": 50,
+          "fg3m": 0,
+          "fg3a": 0,
+          "fg3_pct": null,
+          "ftm": 0,
+          "fta": 0,
+          "ft_pct": null,
+          "efg_pct": 50,
+          "ts_pct": 50,
+          "game_score": 2
+        }
+      ],
+      "away_inactive": [
+        {
+          "playerId": "5174655",
+          "playerName": "Chaney Johnson",
+          "position": "F",
+          "reason": "COACH'S DECISION"
+        },
+        {
+          "playerId": "4687718",
+          "playerName": "Josh Minott",
+          "position": "F",
+          "reason": "COACH'S DECISION"
+        },
+        {
+          "playerId": "3907823",
+          "playerName": "Terance Mann",
+          "position": "G",
+          "reason": "COACH'S DECISION"
+        },
+        {
+          "playerId": "5105626",
+          "playerName": "Tyler Bilodeau",
+          "position": "F",
+          "reason": "COACH'S DECISION"
+        }
+      ],
+      "home_inactive": [
+        {
+          "playerId": "5159925",
+          "playerName": "Nikola Topic",
+          "position": "G",
+          "reason": "COACH'S DECISION"
+        }
+      ],
+      "top_performers": [
+        {
+          "teamAbbr": "OKC",
+          "playerId": "4278073",
+          "playerName": "Shai Gilgeous-Alexander",
+          "points": 33,
+          "reb": 7,
+          "ast": 8,
+          "game_score": 29
+        },
+        {
+          "teamAbbr": "BKN",
+          "playerId": "4278104",
+          "playerName": "Michael Porter Jr.",
+          "points": 35,
+          "reb": 6,
+          "ast": 2,
+          "game_score": 24
+        },
+        {
+          "teamAbbr": "BKN",
+          "playerId": "5101761",
+          "playerName": "Mikel Brown Jr.",
+          "points": 24,
+          "reb": 6,
+          "ast": 3,
+          "game_score": 19.4
+        }
+      ]
+    },
+    "explainability": {
+      "projection_basis": "logged_model_margin",
+      "predicted_margin": 18.99,
+      "predicted_home_win_prob": 0.9453,
+      "sigma_game": 11.8633,
+      "margin_waterfall": [
+        {
+          "key": "bottom_up",
+          "label": "Bottom-up BPM",
+          "points": 5.63,
+          "detail": "Logged pregame 35% BPM blend differential"
+        },
+        {
+          "key": "rapm",
+          "label": "Regularized APM",
+          "points": 4.06,
+          "detail": "Logged pregame 25% RAPM blend differential"
+        },
+        {
+          "key": "shot_fatigue",
+          "label": "Shot quality & fatigue",
+          "points": 3.74,
+          "detail": "Logged pregame 20% Shot/Fatigue blend differential"
+        },
+        {
+          "key": "embeddings",
+          "label": "Player embeddings",
+          "points": 3.17,
+          "detail": "Logged pregame 20% Embeddings blend differential"
+        },
+        {
+          "key": "home_court",
+          "label": "Home court advantage",
+          "points": 2.4,
+          "detail": "Logged pregame home-court constant"
+        },
+        {
+          "key": "schedule",
+          "label": "Schedule & travel",
+          "points": 0,
+          "detail": "Logged pregame schedule & travel drag differential"
+        },
+        {
+          "key": "rounding",
+          "label": "Component rounding",
+          "points": -0.01,
+          "detail": "2-decimal component rounding residual"
+        }
+      ],
+      "schedule_context_available": true,
+      "logged_forecast": {
+        "prediction_timestamp": "2026-12-01T05:12:46Z",
+        "log_source": "LOGGED_PREGAME",
+        "brier_component": 0.893592,
+        "log_loss_component": 2.905892
+      },
+      "entering_baselines": [
+        {
+          "teamAbbr": "BKN",
+          "prior_games_n": 20,
+          "factors": [
+            {
+              "key": "efg_pct",
+              "entering": 54.3,
+              "realized": 54.8,
+              "difference": 0.5
+            },
+            {
+              "key": "tov_pct",
+              "entering": 15.5,
+              "realized": 9.8,
+              "difference": -5.7
+            },
+            {
+              "key": "oreb_pct",
+              "entering": 27.1,
+              "realized": 20.9,
+              "difference": -6.2
+            },
+            {
+              "key": "fta_rate",
+              "entering": 31.7,
+              "realized": 19.4,
+              "difference": -12.3
+            },
+            {
+              "key": "ortg",
+              "entering": 111.1,
+              "realized": 119.6,
+              "difference": 8.5
+            }
+          ]
+        },
+        {
+          "teamAbbr": "OKC",
+          "prior_games_n": 21,
+          "factors": [
+            {
+              "key": "efg_pct",
+              "entering": 52.8,
+              "realized": 48.8,
+              "difference": -4
+            },
+            {
+              "key": "tov_pct",
+              "entering": 11,
+              "realized": 8.1,
+              "difference": -2.9
+            },
+            {
+              "key": "oreb_pct",
+              "entering": 26.5,
+              "realized": 23.4,
+              "difference": -3.1
+            },
+            {
+              "key": "fta_rate",
+              "entering": 22.2,
+              "realized": 41.9,
+              "difference": 19.7
+            },
+            {
+              "key": "ortg",
+              "entering": 113.8,
+              "realized": 111.5,
+              "difference": -2.3
+            }
+          ]
+        }
+      ],
+      "xgboost_shap": {
+        "model_id": "xgboost_feature_fusion_v1",
+        "model_label": "XGBoost Feature Fusion (TreeSHAP)",
+        "train_seasons_label": "2018-19..2025-26",
+        "window_games": 18,
+        "away_prior_games_n": 20,
+        "home_prior_games_n": 21,
+        "base_value_log_odds": 0.23286,
+        "total_log_odds": 1.02844,
+        "predicted_home_win_prob": 0.7366,
+        "factors": [
+          {
+            "feature": "diff_roll_tovp",
+            "label": "18-Game Turnover Rate Diff",
+            "feature_value": -0.0452,
+            "z_score": -2.5282,
+            "shap_log_odds": 0.70891,
+            "shap_prob_approx": 0.1615
+          },
+          {
+            "feature": "diff_roll_dreb",
+            "label": "18-Game Defensive Rebound Diff",
+            "feature_value": 4.2778,
+            "z_score": 1.4014,
+            "shap_log_odds": 0.38409,
+            "shap_prob_approx": 0.0916
+          },
+          {
+            "feature": "diff_roll_ts",
+            "label": "18-Game True Shooting Diff",
+            "feature_value": -0.0185,
+            "z_score": -0.5527,
+            "shap_log_odds": -0.15108,
+            "shap_prob_approx": -0.0375
+          },
+          {
+            "feature": "diff_roll_stl",
+            "label": "18-Game Steals Diff",
+            "feature_value": -0.7778,
+            "z_score": -0.4744,
+            "shap_log_odds": -0.09488,
+            "shap_prob_approx": -0.0235
+          },
+          {
+            "feature": "diff_roll_blk",
+            "label": "18-Game Blocks Diff",
+            "feature_value": -0.1111,
+            "z_score": -0.0752,
+            "shap_log_odds": 0.06568,
+            "shap_prob_approx": 0.0161
+          },
+          {
+            "feature": "diff_roll_efg",
+            "label": "18-Game eFG% Diff",
+            "feature_value": -0.0121,
+            "z_score": -0.336,
+            "shap_log_odds": -0.06113,
+            "shap_prob_approx": -0.0151
+          },
+          {
+            "feature": "diff_roll_pts",
+            "label": "18-Game Scoring Diff (PPG)",
+            "feature_value": 3.8333,
+            "z_score": 0.5563,
+            "shap_log_odds": -0.0606,
+            "shap_prob_approx": -0.015
+          },
+          {
+            "feature": "diff_fatigue_index",
+            "label": "Schedule Fatigue Index Diff",
+            "feature_value": 0,
+            "z_score": 0.061,
+            "shap_log_odds": -0.03998,
+            "shap_prob_approx": -0.0099
+          },
+          {
+            "feature": "diff_roll_oreb",
+            "label": "18-Game Offensive Rebound Diff",
+            "feature_value": 0.6667,
+            "z_score": 0.2943,
+            "shap_log_odds": 0.0334,
+            "shap_prob_approx": 0.0082
+          },
+          {
+            "feature": "style_similarity",
+            "label": "16-D Style Embedding Cosine Sim",
+            "feature_value": -0.2885,
+            "z_score": -1.1657,
+            "shap_log_odds": 0.02046,
+            "shap_prob_approx": 0.005
+          },
+          {
+            "feature": "diff_days_rest",
+            "label": "Days Rest Diff",
+            "feature_value": 0,
+            "z_score": -0.102,
+            "shap_log_odds": -0.01032,
+            "shap_prob_approx": -0.0025
+          },
+          {
+            "feature": "diff_is_b2b",
+            "label": "Back-to-Back Diff",
+            "feature_value": 0,
+            "z_score": 0.0726,
+            "shap_log_odds": 0.00868,
+            "shap_prob_approx": 0.0021
+          },
+          {
+            "feature": "diff_roll_ast",
+            "label": "18-Game Assists Diff",
+            "feature_value": -1.9444,
+            "z_score": -0.5713,
+            "shap_log_odds": -0.00767,
+            "shap_prob_approx": -0.0019
+          }
+        ]
+      }
+    },
+    "game_flow": {
+      "linescore": {
+        "periods": [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "away_period_pts": [
+          25,
+          36,
+          23,
+          35
+        ],
+        "home_period_pts": [
+          30,
+          25,
+          30,
+          26
+        ]
+      },
+      "largest_lead_home": 9,
+      "largest_lead_away": 12,
+      "lead_changes": 6,
+      "times_tied": 6,
+      "timeline": [
+        {
+          "elapsed_sec": 0,
+          "period": 1,
+          "home_score": 0,
+          "away_score": 0,
+          "margin": 0,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 16,
+          "period": 1,
+          "home_score": 0,
+          "away_score": 2,
+          "margin": -2,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 48,
+          "period": 1,
+          "home_score": 0,
+          "away_score": 5,
+          "margin": -5,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 62,
+          "period": 1,
+          "home_score": 3,
+          "away_score": 5,
+          "margin": -2,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 139,
+          "period": 1,
+          "home_score": 3,
+          "away_score": 6,
+          "margin": -3,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 139,
+          "period": 1,
+          "home_score": 3,
+          "away_score": 7,
+          "margin": -4,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 178,
+          "period": 1,
+          "home_score": 5,
+          "away_score": 7,
+          "margin": -2,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 211,
+          "period": 1,
+          "home_score": 5,
+          "away_score": 10,
+          "margin": -5,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 230,
+          "period": 1,
+          "home_score": 7,
+          "away_score": 10,
+          "margin": -3,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 245,
+          "period": 1,
+          "home_score": 7,
+          "away_score": 12,
+          "margin": -5,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 301,
+          "period": 1,
+          "home_score": 9,
+          "away_score": 12,
+          "margin": -3,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 327,
+          "period": 1,
+          "home_score": 11,
+          "away_score": 12,
+          "margin": -1,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 348,
+          "period": 1,
+          "home_score": 11,
+          "away_score": 15,
+          "margin": -4,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 392,
+          "period": 1,
+          "home_score": 13,
+          "away_score": 15,
+          "margin": -2,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 392,
+          "period": 1,
+          "home_score": 14,
+          "away_score": 15,
+          "margin": -1,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 461,
+          "period": 1,
+          "home_score": 15,
+          "away_score": 15,
+          "margin": 0,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 461,
+          "period": 1,
+          "home_score": 16,
+          "away_score": 15,
+          "margin": 1,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 490,
+          "period": 1,
+          "home_score": 17,
+          "away_score": 15,
+          "margin": 2,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 490,
+          "period": 1,
+          "home_score": 18,
+          "away_score": 15,
+          "margin": 3,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 524,
+          "period": 1,
+          "home_score": 18,
+          "away_score": 17,
+          "margin": 1,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 579,
+          "period": 1,
+          "home_score": 20,
+          "away_score": 17,
+          "margin": 3,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 591,
+          "period": 1,
+          "home_score": 20,
+          "away_score": 20,
+          "margin": 0,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 606,
+          "period": 1,
+          "home_score": 22,
+          "away_score": 20,
+          "margin": 2,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 631,
+          "period": 1,
+          "home_score": 25,
+          "away_score": 20,
+          "margin": 5,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 647,
+          "period": 1,
+          "home_score": 27,
+          "away_score": 20,
+          "margin": 7,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 662.4,
+          "period": 1,
+          "home_score": 27,
+          "away_score": 23,
+          "margin": 4,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 694.3,
+          "period": 1,
+          "home_score": 30,
+          "away_score": 23,
+          "margin": 7,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 718.9,
+          "period": 1,
+          "home_score": 30,
+          "away_score": 25,
+          "margin": 5,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 844,
+          "period": 2,
+          "home_score": 32,
+          "away_score": 25,
+          "margin": 7,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 882,
+          "period": 2,
+          "home_score": 32,
+          "away_score": 27,
+          "margin": 5,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 903,
+          "period": 2,
+          "home_score": 34,
+          "away_score": 27,
+          "margin": 7,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 915,
+          "period": 2,
+          "home_score": 34,
+          "away_score": 29,
+          "margin": 5,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 937,
+          "period": 2,
+          "home_score": 37,
+          "away_score": 29,
+          "margin": 8,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1015,
+          "period": 2,
+          "home_score": 38,
+          "away_score": 29,
+          "margin": 9,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1036,
+          "period": 2,
+          "home_score": 38,
+          "away_score": 32,
+          "margin": 6,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1058,
+          "period": 2,
+          "home_score": 38,
+          "away_score": 34,
+          "margin": 4,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1115,
+          "period": 2,
+          "home_score": 41,
+          "away_score": 34,
+          "margin": 7,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1156,
+          "period": 2,
+          "home_score": 41,
+          "away_score": 37,
+          "margin": 4,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1179,
+          "period": 2,
+          "home_score": 41,
+          "away_score": 39,
+          "margin": 2,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1198,
+          "period": 2,
+          "home_score": 41,
+          "away_score": 42,
+          "margin": -1,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1215,
+          "period": 2,
+          "home_score": 42,
+          "away_score": 42,
+          "margin": 0,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1215,
+          "period": 2,
+          "home_score": 43,
+          "away_score": 42,
+          "margin": 1,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1234,
+          "period": 2,
+          "home_score": 43,
+          "away_score": 45,
+          "margin": -2,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1248,
+          "period": 2,
+          "home_score": 45,
+          "away_score": 45,
+          "margin": 0,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1259,
+          "period": 2,
+          "home_score": 45,
+          "away_score": 46,
+          "margin": -1,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1259,
+          "period": 2,
+          "home_score": 45,
+          "away_score": 47,
+          "margin": -2,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1287,
+          "period": 2,
+          "home_score": 46,
+          "away_score": 47,
+          "margin": -1,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1287,
+          "period": 2,
+          "home_score": 47,
+          "away_score": 47,
+          "margin": 0,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1296,
+          "period": 2,
+          "home_score": 47,
+          "away_score": 49,
+          "margin": -2,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1296,
+          "period": 2,
+          "home_score": 47,
+          "away_score": 50,
+          "margin": -3,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1318,
+          "period": 2,
+          "home_score": 47,
+          "away_score": 53,
+          "margin": -6,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1334,
+          "period": 2,
+          "home_score": 49,
+          "away_score": 53,
+          "margin": -4,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1352,
+          "period": 2,
+          "home_score": 49,
+          "away_score": 56,
+          "margin": -7,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1353,
+          "period": 2,
+          "home_score": 50,
+          "away_score": 56,
+          "margin": -6,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1372,
+          "period": 2,
+          "home_score": 52,
+          "away_score": 56,
+          "margin": -4,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1372,
+          "period": 2,
+          "home_score": 53,
+          "away_score": 56,
+          "margin": -3,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1390.1,
+          "period": 2,
+          "home_score": 53,
+          "away_score": 58,
+          "margin": -5,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1390.1,
+          "period": 2,
+          "home_score": 53,
+          "away_score": 59,
+          "margin": -6,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1421.3,
+          "period": 2,
+          "home_score": 53,
+          "away_score": 61,
+          "margin": -8,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1438.5,
+          "period": 2,
+          "home_score": 55,
+          "away_score": 61,
+          "margin": -6,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1548,
+          "period": 3,
+          "home_score": 55,
+          "away_score": 63,
+          "margin": -8,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1561,
+          "period": 3,
+          "home_score": 58,
+          "away_score": 63,
+          "margin": -5,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1570,
+          "period": 3,
+          "home_score": 58,
+          "away_score": 64,
+          "margin": -6,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1570,
+          "period": 3,
+          "home_score": 58,
+          "away_score": 65,
+          "margin": -7,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1583,
+          "period": 3,
+          "home_score": 59,
+          "away_score": 65,
+          "margin": -6,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1596,
+          "period": 3,
+          "home_score": 59,
+          "away_score": 67,
+          "margin": -8,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1643,
+          "period": 3,
+          "home_score": 59,
+          "away_score": 69,
+          "margin": -10,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1681,
+          "period": 3,
+          "home_score": 61,
+          "away_score": 69,
+          "margin": -8,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1709,
+          "period": 3,
+          "home_score": 64,
+          "away_score": 69,
+          "margin": -5,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1725,
+          "period": 3,
+          "home_score": 64,
+          "away_score": 72,
+          "margin": -8,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1743,
+          "period": 3,
+          "home_score": 65,
+          "away_score": 72,
+          "margin": -7,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1743,
+          "period": 3,
+          "home_score": 66,
+          "away_score": 72,
+          "margin": -6,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1789,
+          "period": 3,
+          "home_score": 66,
+          "away_score": 74,
+          "margin": -8,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1861,
+          "period": 3,
+          "home_score": 67,
+          "away_score": 74,
+          "margin": -7,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1861,
+          "period": 3,
+          "home_score": 68,
+          "away_score": 74,
+          "margin": -6,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1895,
+          "period": 3,
+          "home_score": 70,
+          "away_score": 74,
+          "margin": -4,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1909,
+          "period": 3,
+          "home_score": 70,
+          "away_score": 76,
+          "margin": -6,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1953,
+          "period": 3,
+          "home_score": 72,
+          "away_score": 76,
+          "margin": -4,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 1983,
+          "period": 3,
+          "home_score": 74,
+          "away_score": 76,
+          "margin": -2,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2004,
+          "period": 3,
+          "home_score": 74,
+          "away_score": 79,
+          "margin": -5,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2016,
+          "period": 3,
+          "home_score": 75,
+          "away_score": 79,
+          "margin": -4,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2016,
+          "period": 3,
+          "home_score": 76,
+          "away_score": 79,
+          "margin": -3,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2037,
+          "period": 3,
+          "home_score": 77,
+          "away_score": 79,
+          "margin": -2,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2045,
+          "period": 3,
+          "home_score": 77,
+          "away_score": 80,
+          "margin": -3,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2045,
+          "period": 3,
+          "home_score": 77,
+          "away_score": 81,
+          "margin": -4,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2056,
+          "period": 3,
+          "home_score": 79,
+          "away_score": 81,
+          "margin": -2,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2072,
+          "period": 3,
+          "home_score": 79,
+          "away_score": 83,
+          "margin": -4,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2072,
+          "period": 3,
+          "home_score": 79,
+          "away_score": 84,
+          "margin": -5,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2086,
+          "period": 3,
+          "home_score": 80,
+          "away_score": 84,
+          "margin": -4,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2086,
+          "period": 3,
+          "home_score": 81,
+          "away_score": 84,
+          "margin": -3,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2119,
+          "period": 3,
+          "home_score": 82,
+          "away_score": 84,
+          "margin": -2,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2119,
+          "period": 3,
+          "home_score": 83,
+          "away_score": 84,
+          "margin": -1,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2156.9,
+          "period": 3,
+          "home_score": 85,
+          "away_score": 84,
+          "margin": 1,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2218,
+          "period": 4,
+          "home_score": 85,
+          "away_score": 85,
+          "margin": 0,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2218,
+          "period": 4,
+          "home_score": 85,
+          "away_score": 86,
+          "margin": -1,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2249,
+          "period": 4,
+          "home_score": 85,
+          "away_score": 88,
+          "margin": -3,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2306,
+          "period": 4,
+          "home_score": 87,
+          "away_score": 88,
+          "margin": -1,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2329,
+          "period": 4,
+          "home_score": 87,
+          "away_score": 91,
+          "margin": -4,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2359,
+          "period": 4,
+          "home_score": 88,
+          "away_score": 91,
+          "margin": -3,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2359,
+          "period": 4,
+          "home_score": 89,
+          "away_score": 91,
+          "margin": -2,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2376,
+          "period": 4,
+          "home_score": 89,
+          "away_score": 93,
+          "margin": -4,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2400,
+          "period": 4,
+          "home_score": 89,
+          "away_score": 96,
+          "margin": -7,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2448,
+          "period": 4,
+          "home_score": 92,
+          "away_score": 96,
+          "margin": -4,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2462,
+          "period": 4,
+          "home_score": 92,
+          "away_score": 99,
+          "margin": -7,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2507,
+          "period": 4,
+          "home_score": 94,
+          "away_score": 99,
+          "margin": -5,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2560,
+          "period": 4,
+          "home_score": 94,
+          "away_score": 101,
+          "margin": -7,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2571,
+          "period": 4,
+          "home_score": 97,
+          "away_score": 101,
+          "margin": -4,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2594,
+          "period": 4,
+          "home_score": 97,
+          "away_score": 103,
+          "margin": -6,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2594,
+          "period": 4,
+          "home_score": 97,
+          "away_score": 104,
+          "margin": -7,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2605,
+          "period": 4,
+          "home_score": 99,
+          "away_score": 104,
+          "margin": -5,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2630,
+          "period": 4,
+          "home_score": 99,
+          "away_score": 106,
+          "margin": -7,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2653,
+          "period": 4,
+          "home_score": 101,
+          "away_score": 106,
+          "margin": -5,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2668,
+          "period": 4,
+          "home_score": 101,
+          "away_score": 108,
+          "margin": -7,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2704,
+          "period": 4,
+          "home_score": 101,
+          "away_score": 111,
+          "margin": -10,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2772,
+          "period": 4,
+          "home_score": 104,
+          "away_score": 111,
+          "margin": -7,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2781,
+          "period": 4,
+          "home_score": 104,
+          "away_score": 114,
+          "margin": -10,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2786,
+          "period": 4,
+          "home_score": 105,
+          "away_score": 114,
+          "margin": -9,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2799,
+          "period": 4,
+          "home_score": 105,
+          "away_score": 115,
+          "margin": -10,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2799,
+          "period": 4,
+          "home_score": 105,
+          "away_score": 116,
+          "margin": -11,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2815,
+          "period": 4,
+          "home_score": 107,
+          "away_score": 116,
+          "margin": -9,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2824.8,
+          "period": 4,
+          "home_score": 107,
+          "away_score": 118,
+          "margin": -11,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2824.8,
+          "period": 4,
+          "home_score": 107,
+          "away_score": 119,
+          "margin": -12,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2830.2,
+          "period": 4,
+          "home_score": 109,
+          "away_score": 119,
+          "margin": -10,
+          "model_home_win_prob": null
+        },
+        {
+          "elapsed_sec": 2859,
+          "period": 4,
+          "home_score": 111,
+          "away_score": 119,
+          "margin": -8,
+          "model_home_win_prob": null
+        }
+      ]
+    }
+  }
+}
