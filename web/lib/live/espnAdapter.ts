@@ -246,6 +246,7 @@ const PlaySchema = z.object({
   homeScore: z.number().int().nonnegative(),
   period: z.object({ number: z.number().int().positive() }),
   clock: z.object({ displayValue: z.string() }),
+  wallclock: z.string().optional(),
   scoringPlay: z.boolean().optional(),
   statYardage: z.number().int().optional(),
   isTurnover: z.boolean().optional(),
@@ -295,6 +296,8 @@ export interface LivePlay {
   yards: number | null;
   turnover: boolean;
   penalty: boolean;
+  /** ESPN's wall-clock time of the play (ISO-8601), when given; null otherwise. Used by the game-flow archive. */
+  wallclock?: string | null;
 }
 
 export interface LiveDrive {
@@ -540,6 +543,7 @@ export function adaptSummary(raw: unknown): ParsedSummary {
         yards: r.data.statYardage ?? null,
         turnover: r.data.isTurnover === true,
         penalty: r.data.isPenalty === true,
+        wallclock: nonEmpty(r.data.wallclock),
       });
     }
   }

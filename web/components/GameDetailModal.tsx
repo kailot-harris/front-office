@@ -33,14 +33,17 @@ import type {
 import type { MatchupGame } from '@/lib/types';
 import { TeamLogo } from '@/components/TeamLogo';
 import { activateOnKey, ariaSort } from '@/lib/a11y';
+import { NflGameFlowTab } from '@/components/flow/NflGameFlowTab';
 
 export interface GameDetailModalProps {
   matchup: MatchupGame | null;
   onClose: () => void;
   returnFocusTo?: HTMLElement | null;
+  /** nflverse game_id -> ESPN event id (nfl_team_crosswalk.json); the Game flow tab loads flow/<event id>.json. */
+  eventIds?: Record<string, string>;
 }
 
-export type DetailTab = 'overview' | 'comparison' | 'box_score' | 'attribution';
+export type DetailTab = 'overview' | 'comparison' | 'box_score' | 'flow' | 'attribution';
 
 type SortDirection = 'asc' | 'desc';
 
@@ -730,6 +733,7 @@ export const GameDetailModal: React.FC<GameDetailModalProps> = ({
   matchup,
   onClose,
   returnFocusTo,
+  eventIds,
 }) => {
   const [detail, setDetail] = useState<NflGameDetailPayload | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
@@ -987,6 +991,7 @@ export const GameDetailModal: React.FC<GameDetailModalProps> = ({
   // Derived state
   const isCompleted = matchup?.is_completed ?? detail?.is_completed ?? false;
   const hasBoxScore = (matchup?.has_box_score !== false) && (detail?.has_box_score !== false) && !fetchError;
+  const flowEventId = matchup ? eventIds?.[matchup.game_id] ?? null : null;
   const weekLabel = detail?.week_label ?? (matchup?.week ? `Week ${matchup.week}` : 'Matchup');
 
   // Forecast data from detail or matchup
@@ -1293,6 +1298,27 @@ export const GameDetailModal: React.FC<GameDetailModalProps> = ({
             </button>
             <button
               role="tab"
+              id="tab-flow"
+              aria-controls="panel-flow"
+              aria-selected={activeTab === 'flow'}
+              disabled={!isCompleted}
+              aria-disabled={!isCompleted}
+              onClick={() => isCompleted && setActiveTab('flow')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-emerald-500/50 ${
+                !isCompleted
+                  ? 'opacity-40 cursor-not-allowed text-slate-500'
+                  : activeTab === 'flow'
+                  ? 'bg-slate-800 text-white font-semibold border border-slate-700/70 shadow-sm'
+                  : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+              }`}
+            >
+              Game flow{' '}
+              {!isCompleted && (
+                <span className="text-[10px] ml-1 text-slate-500 font-mono">(Post-Game)</span>
+              )}
+            </button>
+            <button
+              role="tab"
               id="tab-attribution"
               aria-controls="panel-attribution"
               aria-selected={activeTab === 'attribution'}
@@ -1310,14 +1336,21 @@ export const GameDetailModal: React.FC<GameDetailModalProps> = ({
 
         {/* Tab Content Panels */}
         <div className="overflow-y-auto p-4 sm:p-6 flex-1 space-y-6" aria-live="polite" aria-busy={loading}>
-          {loading && (
+          {/* Game flow: its own archive file, independent of the game detail payload */}
+          {activeTab === 'flow' && isCompleted && (
+            <div role="tabpanel" id="panel-flow" aria-labelledby="tab-flow">
+              <NflGameFlowTab espnEventId={flowEventId} />
+            </div>
+          )}
+
+          {activeTab !== 'flow' && loading && (
             <div className="py-12 flex flex-col items-center justify-center text-slate-400 gap-3">
               <Loader2 className="w-6 h-6 animate-spin text-emerald-400" />
               <span className="text-xs font-mono">Loading game details...</span>
             </div>
           )}
 
-          {!loading && (!detail || fetchError) && (
+          {activeTab !== 'flow' && !loading && (!detail || fetchError) && (
             <div className="py-12 px-4 rounded-xl bg-slate-950/40 border border-slate-800 text-center space-y-3">
               <AlertCircle className="w-8 h-8 text-amber-400 mx-auto" />
               <div className="space-y-1">
@@ -1335,7 +1368,7 @@ export const GameDetailModal: React.FC<GameDetailModalProps> = ({
             </div>
           )}
 
-          {!loading && detail && !fetchError && (
+          {activeTab !== 'flow' && !loading && detail && !fetchError && (
             <>
               {/* Post-game fallback when viewing Tabs 1-3 without box score */}
               {activeTab !== 'attribution' && (!hasBoxScore || !detail.box_score) && (

@@ -1,0 +1,115 @@
+name: Archive game flow
+
+# Archives the play-by-play of finished NFL games for the past-game replay
+# (NFL_analytics#288): web/scripts/archive-flow.mjs writes
+# web/public/data/flow/<ESPN event id>.json once ESPN marks a game final, and
+# keeps each pending game's back-off in web/public/data/flow/_state.json.
+#
+# Trigger: workflow_dispatch only. A workstation Task Scheduler job dispatches
+# this every 30 minutes through the evening (GitHub schedule runners run hours
+# late). The script does not assume how often it runs: every decision comes
+# from the clock, the committed _state.json and ESPN's scoreboard
+# (web/lib/flow/gate.ts), so a late or skipped dispatch just finds more due.
+#
+# With no inputs it processes today's slate (ET; plus last night's before
+# 06:00 ET) and any game still pending in _state.json. With from/to it
+# backfills those ET dates, sequentially and rate-limited.
+#
+# A run that wrote new files asks the front-office aggregator to sync and
+# deploy (sync-sports.yml). No sport filter is passed on purpose: that
+# workflow's concurrency group keeps only one pending run, so a sport-filtered
+# run could be replaced by another sport's and its sync lost.
+
+on:
+  workflow_dispatch:
+    inputs:
+      from:
+        description: Backfill start date, ET (YYYY-MM-DD). Leave both empty for today's slate.
+        required: false
+        default: ''
+      to:
+        description: Backfill end date, ET (YYYY-MM-DD), inclusive.
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: archive-flow
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      # Node 22.18+ strips TypeScript types without a flag; the script loads
+      # the app's lib/*.ts modules through web/scripts/ts-hooks.mjs.
+      - uses: actions/setup-node@v4
+        timeout-minutes: 10
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install web dependencies
+        working-directory: web
+        run: npm ci
+
+      - name: Archive finished games
+        id: archive
+        working-directory: web
+        env:
+          FROM: ${{ inputs.from }}
+          TO: ${{ inputs.to }}
+        run: |
+          if [ -n "$FROM" ] || [ -n "$TO" ]; then
+            node scripts/archive-flow.mjs --from "$FROM" --to "$TO"
+          else
+            node scripts/archive-flow.mjs
+          fi
+
+      - name: Commit and push archived files
+        run: |
+          # Scoped to the flow folder so no other file can be swept into this commit.
+          if [ -z "$(git status --porcelain -- web/public/data/flow)" ]; then
+            echo "No new archive files and no state change; nothing to commit."
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- web/public/data/flow
+          git commit -m "chore(data): archive game flow (${{ steps.archive.outputs.new_files }} new)
+
+          Written by .github/workflows/archive-flow.yml from ESPN's public
+          play-by-play for games ESPN marks final, plus the archiver's
+          scheduling state (web/public/data/flow/_state.json)."
+          # Another workflow may have pushed meanwhile: rebase onto it and retry.
+          for attempt in 1 2 3 4 5; do
+            if git push; then
+              exit 0
+            fi
+            echo "Push attempt $attempt failed; rebasing on origin and retrying."
+            sleep $((attempt * 5))
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+          done
+          echo "::error::Could not push the archive commit after 5 attempts."
+          exit 1
+
+      - name: Ask the aggregator to sync and deploy
+        if: ${{ steps.archive.outputs.new_files != '' && steps.archive.outputs.new_files != '0' }}
+        env:
+          GH_TOKEN: ${{ secrets.FRONT_OFFICE_DISPATCH_TOKEN }}
+          NEW_FILES: ${{ steps.archive.outputs.new_files }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::FRONT_OFFICE_DISPATCH_TOKEN is not set, so the front-office sync was not dispatched. ${NEW_FILES} new archive file(s) are committed here and will go live on the next sync-sports run."
+            exit 0
+          fi
+          gh workflow run sync-sports.yml -R kailot-harris/front-office -f deploy=true
+          echo "Dispatched kailot-harris/front-office sync-sports.yml (deploy=true) for ${NEW_FILES} new archive file(s)."
