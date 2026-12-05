@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import modelDiagnostics from '@/public/data/model_diagnostics.json';
 import { normalCdf } from '@/lib/math';
+import { FoModuleIcon } from '@/components/FoModuleIcon';
 
 function blendWeightsLabel(): string {
   const weights = (
@@ -81,6 +82,15 @@ function writeStoredGroupState(state: Record<string, boolean>): void {
     // Ignore storage errors (private browsing / disabled storage).
   }
 }
+
+// Front Office icon-set glyph for each route (lib/fo-icon-sets). NAV_ITEMS itself stays
+// unchanged for tools/check_sport_nav_sync.mjs.
+const FO_IC: Record<string, string> = {
+  '/': 'standings', '/matchups': 'matchups', '/momentum': 'momentum', '/teams': 'teams',
+  '/coaches': 'coaches', '/cap-sheet': 'cap', '/playoffs': 'sim', '/players': 'players',
+  '/passing': 'passing', '/player-dna': 'dna', '/clutch': 'clutch', '/variants': 'variants',
+  '/diagnostics': 'diagnostics', '/gallery': 'gallery',
+};
 
 const NAV_ITEMS = [
   {
@@ -293,10 +303,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, seasonState }) =>
                           }`}
                         >
                           <Icon
-                            className={`w-5 h-5 mt-0.5 flex-shrink-0 ${
+                            className={`fo-lucide w-5 h-5 mt-0.5 flex-shrink-0 ${
                               isActive ? 'text-on-accent' : 'text-slate-400 group-hover:text-emerald-400'
                             }`}
                           />
+                          {FO_IC[item.href] && (
+                            <FoModuleIcon
+                              ic={FO_IC[item.href]}
+                              className={`fo-nav-ic w-5 h-5 mt-0.5 flex-shrink-0 ${
+                                isActive ? 'text-on-accent' : 'text-slate-400 group-hover:text-emerald-400'
+                              }`}
+                            />
+                          )}
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center justify-between">
                               <span className="font-semibold">{item.label}</span>
@@ -418,15 +436,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, seasonState }) =>
         </div>
       </div>
 
-      {/* Footer / System Status */}
+      {/* Footer */}
       <div className="pt-4 border-t border-slate-800/80 space-y-2">
-        <div className="flex items-center justify-between text-xs text-slate-400 px-1">
-          <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>Live Pipeline</span>
-          </span>
-          <span className="font-mono text-[11px] text-slate-400">NFL Season 2026</span>
-        </div>
         {generatedAt && (
           <div className="flex items-center justify-between text-[11px] sm:text-[10px] text-slate-500 font-mono px-1">
             <span>Updated</span>
