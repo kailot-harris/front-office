@@ -57,11 +57,13 @@ STINT_SEASONS <- as.integer(Sys.getenv("STINT_SEASONS", paste(c(.current_season,
 # The current season is refreshed when its cache is behind, and the seasons are
 # bound after their column types are made to agree (pbp_cache_utils.R, #143).
 source("pbp_cache_utils.R")
+source("pbp_espn_fallback.R")   # per-game ESPN top-up when the release stalls
 source("stint_clock_utils.R")
 
 load_pbp <- function(seasons) {
   frames <- lapply(seasons, function(sn)
-    load_pbp_season_cached(sn, .cache_dir, .current_season, hoopR::load_nba_pbp, tag = "STINTS"))
+    load_pbp_season_cached(sn, .cache_dir, .current_season, hoopR::load_nba_pbp, tag = "STINTS",
+                           fallback = espn_fallback_config("pbp")))
   keep <- !vapply(frames, is.null, TRUE)
   if (!any(keep)) return(NULL)
   pbp_bind_seasons(frames[keep], labels = paste0("season_", seasons[keep]), tag = "STINTS")
@@ -79,6 +81,7 @@ load_player_teams <- function(seasons, pbp = NULL) {
   for (sn in seasons) {
     got <- load_player_box_season_cached(
       sn, .cache_dir, .current_season, hoopR::load_nba_player_box, tag = "STINTS",
+      fallback = espn_fallback_config("player_box"),
       reference_date = if (sn == .current_season) box_reference_date(pbp, if (exists("CACHE_TEAM_BOX")) CACHE_TEAM_BOX else NULL) else NULL)
     if (!is.null(got) && nrow(got) > 0) frames[[length(frames) + 1]] <- as.data.frame(got)
   }

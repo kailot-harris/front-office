@@ -14,6 +14,30 @@ chk("empty pull keeps cache", identical(r, "kept") && nrow(readRDS(p)) == 2L)
 q <- tempfile(fileext = ".rds")
 chk("failed pull with no cache reports missing, no throw", identical(refresh_matchups_team_box(2027L, q, function() stop("x")), "missing"))
 
+# Per-game ESPN fallback (pbp_espn_fallback.R): a stalled release is topped up,
+# and a failed pull still tops up the existing cache.
+source("pbp_cache_utils.R"); source("pbp_espn_fallback.R")
+tb_row <- function(g, d) data.frame(game_id = g, game_date = as.Date(d), team_id = c("1", "2"), stringsAsFactors = FALSE)
+fb <- list(kind = "team_box",
+           scoreboard_fn = function(season) data.frame(game_id = if (season == "20261203") "9" else character(0),
+                                                       status_name = if (season == "20261203") "STATUS_FINAL" else character(0),
+                                                       stringsAsFactors = FALSE),
+           team_box_fn = function(g) tb_row(g, "2026-12-03"))
+f <- tempfile(fileext = ".rds")
+r <- suppressMessages(refresh_matchups_team_box(2027L, f, function() tb_row("8", "2026-12-01"), fallback = fb,
+                                                today = as.Date("2026-12-05")))
+got <- readRDS(f)
+chk("stalled release is topped up per game", identical(r, "refreshed") && setequal(got$game_id, c("8", "9")) &&
+      identical(espn_fallback_ids(got), "9"))
+r <- suppressMessages(refresh_matchups_team_box(2027L, f, function() stop("403"), fallback = fb,
+                                                today = as.Date("2026-12-05")))
+got <- readRDS(f)
+chk("failed pull keeps the fallback games", nrow(got) == 4L && identical(espn_fallback_ids(got), "9"))
+r <- suppressMessages(refresh_matchups_team_box(2027L, f, function() rbind(tb_row("8", "2026-12-01"), tb_row("9", "2026-12-03")),
+                                                fallback = fb, today = as.Date("2026-12-05")))
+got <- readRDS(f)
+chk("release rows replace fallback rows once published", nrow(got) == 4L && length(espn_fallback_ids(got)) == 0L)
+
 # Wiring: the refresh stage must precede the SHAP stage in the pipeline.
 pl <- readLines("run_full_pipeline.R", warn = FALSE)
 rs <- grep('run_stage("tools/refresh_matchups_team_box.R"', pl, fixed = TRUE)
