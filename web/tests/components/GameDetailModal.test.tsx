@@ -731,9 +731,28 @@ describe('GameDetailModal closed & missing-data states', () => {
         'Final score recorded. The full box score is added on a later data refresh, usually within a day.',
       ),
     ).toBeInTheDocument();
-    expect(
-      screen.queryByRole('tablist', { name: /Game detail sections/i }),
-    ).not.toBeInTheDocument();
+    // The only tab is Game flow (NBA_analytics#371); its file is not fetched until it opens.
+    const tablist = screen.getByRole('tablist', { name: /Game detail sections/i });
+    expect(within(tablist).getAllByRole('tab').map((t) => t.textContent)).toEqual(['Game flow']);
+  });
+
+  it('fetches flow/<game_id>.json only when the Game flow tab opens, and says when none is archived', async () => {
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue({ ok: false, status: 404, json: async () => ({}) } as Response);
+    vi.stubGlobal('fetch', fetchMock);
+    const matchup = makeMatchup({ is_completed: true, has_box_score: false, has_game_detail: false });
+    render(<GameDetailModal matchup={matchup} onClose={vi.fn()} />);
+    expect(fetchMock).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('tab', { name: 'Game flow' }));
+    expect(await screen.findByText('No replay archived for this game.')).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(String(fetchMock.mock.calls[0][0])).toMatch(new RegExp(`/nba/data/flow/${matchup.game_id}\.json$`));
+    expect(screen.getByRole('tab', { name: 'Game flow' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('shows no Game flow tab for a game that has not been played', () => {
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>());
+    render(<GameDetailModal matchup={makeMatchup({ is_completed: false, has_box_score: false, has_game_detail: false })} onClose={vi.fn()} />);
+    expect(screen.queryByRole('tab', { name: 'Game flow' })).not.toBeInTheDocument();
   });
 });
 
