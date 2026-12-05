@@ -1,9 +1,13 @@
 /**
  * Live win probability for the in-game companion (NBA_analytics#352, beta).
  *
- *   P(home win) = Phi((lead + m * f) / (sigma * sqrt(f)))
+ *   P(home win) = Phi((lead + a + m * f) / (sigma * sqrt(f)))
  *
  * lead  = home score - away score now
+ * a     = possession term in home points (lib/live/possession.ts): half a possession's
+ *         value to whoever has the ball, less after a miss while the rebound is pending.
+ *         Only where the play-by-play is read (the game detail panel); the scoreboard
+ *         cards have no plays and use a = 0. Back-test: docs/live_possession_backtest.md.
  * m     = the logged pre-game expected home margin (home court already in it)
  * f     = fraction of regulation time still to play (overtime: the OT time
  *         left over regulation length, so OT is handled as 5-minute periods)
@@ -12,8 +16,7 @@
  * At tip-off (lead 0, f 1) this is Phi(m / sigma), the pre-game probability,
  * which is the tip-off gate (within 1 point of the logged probability).
  *
- * Beta scope: no injury input (late scratches, ruled-out players) and no
- * possession term yet. Both belong to #352 and are not in this version.
+ * Beta scope: no injury input (late scratches, ruled-out players) yet.
  */
 import { OT_PERIOD_SEC, REGULATION_PERIODS, REGULATION_PERIOD_SEC } from '@/lib/gameClock';
 
@@ -110,17 +113,19 @@ export interface WpInput {
   clockSec: number;
   margin: number;
   sigma: number;
+  /** Possession term in home points (0 or omitted: score only). */
+  possessionPoints?: number;
 }
 
 const settled = (lead: number) => (lead > 0 ? 1 : lead < 0 ? 0 : 0.5);
 
 /** Live probability that the home team wins. */
-export function liveHomeWp({ state, lead, period, clockSec, margin, sigma }: WpInput): number {
+export function liveHomeWp({ state, lead, period, clockSec, margin, sigma, possessionPoints = 0 }: WpInput): number {
   if (state === 'pre') return normCdf(margin / sigma);
   if (state === 'post') return settled(lead);
   const f = remainingFraction(period, clockSec);
   if (f <= 0) return settled(lead); // tied at 0.0 goes to overtime: a coin flip until OT starts
-  return normCdf((lead + margin * f) / (sigma * Math.sqrt(f)));
+  return normCdf((lead + possessionPoints + margin * f) / (sigma * Math.sqrt(f)));
 }
 
 export type ScriptStatus = 'on_script' | 'home_ahead' | 'away_ahead';

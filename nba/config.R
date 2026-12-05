@@ -107,6 +107,17 @@ N_SIMULATIONS       <- 10000
 # Used across models for margin -> win probability conversion via pnorm(margin / MARGIN_SIGMA).
 MARGIN_SIGMA        <- 11.8
 HCA_POINTS          <- 2.40  # Home-court advantage in points (matches prediction_accuracy_logger.R / matchups / momentum)
+# Live win probability possession term (in-game companion; R/live_possession.R,
+# web/lib/live/possession.ts). Derived by tools/derive_live_possession.R from the
+# 2025-26 play-by-play (cache/nba_pbp_2026.rds, 1,325 games, run 2026-12-04):
+#   points per possession = all points / possessions read from the plays = 1.117
+#     (200.3 possessions per game, both teams)
+#   offensive rebound rate = offensive / all rebounds after a missed shot = 0.305
+#     (132,042 rebounds, team rebounds included, as ESPN's live feed sends them)
+# Back-tested on 2026-27 games to date against the score-only formula; the report
+# is docs/live_possession_backtest.md. Re-run the script each season.
+LIVE_POINTS_PER_POSSESSION <- 1.117
+LIVE_OFFENSIVE_REBOUND_RATE <- 0.305
 # Engine/model version. The one copy: run_full_pipeline.R's ">>> NBA QUANTITATIVE ENGINE
 # v<MODEL_VERSION> STARTED" banner and live_params.json (NBA_analytics#350) both read it.
 MODEL_VERSION       <- "5.0"

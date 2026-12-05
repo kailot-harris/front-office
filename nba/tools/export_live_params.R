@@ -7,7 +7,8 @@
 #   web/public/data/team_crosswalk.json ESPN team id / abbreviation <-> pipeline team
 #
 # Every number in live_params.json is read from a named R object at export time:
-# config.R (MARGIN_SIGMA, HCA_POINTS, MODEL_VERSION) and R/elo.R (ELO_*, the one
+# config.R (MARGIN_SIGMA, HCA_POINTS, LIVE_POINTS_PER_POSSESSION,
+# LIVE_OFFENSIVE_REBOUND_RATE, MODEL_VERSION) and R/elo.R (ELO_*, the one
 # shared Elo definition). No value is typed in this file; `source_objects` in the
 # payload names the object behind each field. The crosswalk is config.R's
 # NBA_TEAM_CROSSWALK, validated (30 teams, no gap, no duplicate) before writing.
@@ -50,6 +51,8 @@ LIVE_PARAMS_SOURCES <- list(
   model_version                    = "config.R MODEL_VERSION",
   "win_probability.margin_sigma"   = "config.R MARGIN_SIGMA",
   "win_probability.home_court_points" = "config.R HCA_POINTS",
+  "win_probability.points_per_possession" = "config.R LIVE_POINTS_PER_POSSESSION",
+  "win_probability.offensive_rebound_rate" = "config.R LIVE_OFFENSIVE_REBOUND_RATE",
   "elo.k"                          = "R/elo.R ELO_K",
   "elo.home_advantage"             = "R/elo.R ELO_HOME_ADV",
   "elo.mean"                       = "R/elo.R ELO_MEAN",
@@ -73,7 +76,14 @@ build_live_params <- function(env, now = Sys.time()) {
     win_probability = list(
       margin_sigma      = g("win_probability.margin_sigma"),
       home_court_points = g("win_probability.home_court_points"),
-      formula = "P(home win) = pnorm((expected home margin) / margin_sigma); home_court_points is added to the home side's expected margin."
+      points_per_possession  = g("win_probability.points_per_possession"),
+      offensive_rebound_rate = g("win_probability.offensive_rebound_rate"),
+      formula = paste(
+        "P(home win) = pnorm((expected home margin) / margin_sigma); home_court_points is added to the home side's expected margin.",
+        "In game: pnorm((lead + a + m * f) / (margin_sigma * sqrt(f))), f = share of regulation left, m = pre-game margin,",
+        "a = +points_per_possession/2 with the home ball, -points_per_possession/2 with the away ball, and after a miss",
+        "(2 * offensive_rebound_rate - 1) * points_per_possession/2 for the shooter's side (docs/live_possession_backtest.md)."
+      )
     ),
     elo = list(
       k                       = g("elo.k"),

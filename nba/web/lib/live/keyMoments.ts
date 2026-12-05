@@ -3,7 +3,14 @@
  * column (which side scored is read from the score change, so a play with a
  * missing team id is still counted correctly).
  *
- * - Biggest swings: the plays that moved the home win probability most.
+ * - Biggest swings: the plays that moved the home win probability most. With
+ *   the possession context (lib/live/possession.ts) the probability knows who
+ *   has the ball, so steals, blocks, turnovers and rebounds move it too and can
+ *   be swings; at most MAX_THREES_IN_SWINGS of the swings are 3-pointers, so the
+ *   list shows more than the long-range makes.
+ * - Defensive plays: steals and blocks after which the defending side scored
+ *   on the possession it gained, ranked by how far the probability moved toward
+ *   that side from before the steal or block to the score.
  * - Lead changes and ties (0-0 at tip is not a tie).
  * - Largest lead for each side.
  * - Unanswered runs: points by one side while the other scored none. The
@@ -13,16 +20,23 @@
  */
 import type { LivePlay } from '@/lib/live/espnAdapter';
 import { liveHomeWp } from '@/lib/live/liveWp';
+import { isTurnover, livePossessionStates, owner, playSide, possessionPoints, type PossessionContext, type PossessionState } from '@/lib/live/possession';
 import { gameSecondsAt } from '@/lib/live/liveClock';
 
 export const SWING_COUNT = 5;
+/** Display rule, not a model constant: the most 3-pointers among the swings. */
+export const MAX_THREES_IN_SWINGS = 2;
+export const DEFENSIVE_COUNT = 3;
 export const RUN_MIN = 6;
 export const DROUGHT_MIN_SEC = 180;
 
 export type Side = 'home' | 'away';
 
+export type PlayKind = 'three' | 'two' | 'free_throw' | 'steal' | 'block' | 'turnover' | 'offensive_rebound' | 'defensive_rebound' | 'other';
+
 export interface Swing {
   seq: number;
+  kind: PlayKind;
   period: number;
   clockSec: number;
   text: string;
@@ -49,8 +63,24 @@ export interface Run {
   toClockSec: number;
 }
 
+/** A steal or block that led to points on the possession it won. */
+export interface DefensivePlay {
+  seq: number;
+  kind: 'steal' | 'block';
+  side: Side;
+  player: string | null;
+  period: number;
+  clockSec: number;
+  text: string;
+  /** Points the defending side scored on the possession it gained. */
+  points: number;
+  /** Win probability moved toward the defending side, from before the play to after the score (can be negative late in a game). */
+  gain: number;
+}
+
 export interface KeyMoments {
   swings: Swing[];
+  defensive: DefensivePlay[];
   leadChanges: number;
   ties: number;
   largestLead: Record<Side, LeadMark | null>;
@@ -60,10 +90,130 @@ export interface KeyMoments {
   drought: Record<Side, number | null>;
 }
 
-export function keyMoments(plays: readonly LivePlay[], margin: number, sigma: number, swingCount = SWING_COUNT): KeyMoments {
+const STEAL_RE = /\((.+?) steals\)/;
+const BLOCK_RE = /^(.+?) blocks /;
+
+/** What kind of play this was; `points` is the score change on it. */
+export function playKind(p: Pick<LivePlay, 'type' | 'text' | 'shooting' | 'scoring'>, points: number): PlayKind {
+  if (points === 3) return 'three';
+  if (points === 2) return 'two';
+  if (points === 1 || p.type.startsWith('Free Throw')) return 'free_throw';
+  if (isTurnover(p.type)) return STEAL_RE.test(p.text) ? 'steal' : 'turnover';
+  if (p.shooting && !p.scoring && BLOCK_RE.test(p.text)) return 'block';
+  if (p.type === 'Offensive Rebound') return 'offensive_rebound';
+  if (p.type === 'Defensive Rebound') return 'defensive_rebound';
+  return 'other';
+}
+
+/** Largest |delta| first, with at most `maxThrees` 3-pointers. */
+export function pickSwings(candidates: readonly Swing[], count: number, maxThrees = MAX_THREES_IN_SWINGS): Swing[] {
+  const out: Swing[] = [];
+  let threes = 0;
+  for (const s of [...candidates].sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta))) {
+    if (out.length >= count) break;
+    if (s.kind === 'three') {
+      if (threes >= maxThrees) continue;
+      threes += 1;
+    }
+    out.push(s);
+  }
+  return out;
+}
+
+/**
+ * Steals and blocks that the defending side turned into points. The defending side must
+ * gain the ball (a steal gives it at once; after a block it needs the rebound). Its points
+ * are counted until it loses the ball, plus the free throws that finish an and-one.
+ */
+export function defensivePlays(
+  plays: readonly LivePlay[],
+  states: readonly PossessionState[],
+  wps: readonly number[],
+  wpBefore: readonly number[],
+  ctx: PossessionContext,
+): DefensivePlay[] {
+  const out: DefensivePlay[] = [];
+  const other = (s: Side): Side => (s === 'home' ? 'away' : 'home');
+  const scoreOf = (p: LivePlay, s: Side) => (s === 'home' ? p.homeScore : p.awayScore);
+  for (let i = 0; i < plays.length; i++) {
+    const p = plays[i];
+    const kind = playKind(p, 0);
+    if (kind !== 'steal' && kind !== 'block') continue;
+    const actor = playSide(p, ctx.homeId, ctx.awayId);
+    if (!actor) continue;
+    const side = other(actor);
+    const m = (kind === 'steal' ? STEAL_RE : BLOCK_RE).exec(p.text);
+    // The play where the defending side has the ball: the steal itself, or the rebound after a block.
+    let j = i;
+    while (j < plays.length && owner(states[j]) !== side && states[j] !== 'none' && !(j > i && states[j] === actor)) j += 1;
+    if (j >= plays.length || owner(states[j]) !== side) continue;
+    const start = scoreOf(plays[i], side);
+    // Its points until it loses the ball (a made shot hands the ball over on the same play).
+    const scored = (k: number) => k > 0 && scoreOf(plays[k], side) > scoreOf(plays[k - 1], side);
+    let lastScore = -1;
+    let k = j;
+    for (; k < plays.length; k++) {
+      if (scored(k)) lastScore = k;
+      if (owner(states[k]) !== side) break;
+    }
+    // And-one: the defending side's free throws right after its made shot.
+    if (lastScore >= 0) {
+      for (let f = lastScore + 1; f < plays.length; f++) {
+        const q = plays[f];
+        if (q.type.startsWith('Free Throw') && playSide(q, ctx.homeId, ctx.awayId) === side) {
+          if (scored(f)) lastScore = f;
+          continue;
+        }
+        if (states[f] !== states[f - 1]) break;
+      }
+    }
+    if (lastScore < 0) continue;
+    const points = scoreOf(plays[lastScore], side) - start;
+    if (points <= 0) continue;
+    const dHome = wps[lastScore] - wpBefore[i];
+    out.push({
+      seq: p.seq,
+      kind,
+      side,
+      player: m ? m[1].trim() : null,
+      period: p.period,
+      clockSec: p.clockSec,
+      text: p.text,
+      points,
+      gain: side === 'home' ? dHome : -dHome,
+    });
+  }
+  return out;
+}
+
+/** Home win probability after each play (and before the first), possession-aware when ctx is given. */
+export function playWps(sorted: readonly LivePlay[], margin: number, sigma: number, ctx?: PossessionContext | null) {
+  const states: PossessionState[] = ctx ? livePossessionStates(sorted, ctx.homeId, ctx.awayId) : sorted.map(() => 'none');
+  const wps = sorted.map((p, i) =>
+    liveHomeWp({
+      state: 'in',
+      lead: p.homeScore - p.awayScore,
+      period: p.period,
+      clockSec: p.clockSec,
+      margin,
+      sigma,
+      possessionPoints: ctx ? possessionPoints(states[i], ctx.params) : 0,
+    }),
+  );
+  const tip = liveHomeWp({ state: 'in', lead: 0, period: 1, clockSec: 720, margin, sigma });
+  return { states, wps, before: wps.map((_, i) => (i === 0 ? tip : wps[i - 1])) };
+}
+
+export function keyMoments(
+  plays: readonly LivePlay[],
+  margin: number,
+  sigma: number,
+  swingCount = SWING_COUNT,
+  ctx: PossessionContext | null = null,
+): KeyMoments {
   const sorted = [...plays].sort((a, b) => a.seq - b.seq);
+  const { states, wps, before } = playWps(sorted, margin, sigma, ctx);
   const swings: Swing[] = [];
-  let prevWp = liveHomeWp({ state: 'in', lead: 0, period: 1, clockSec: 720, margin, sigma });
   let prevHome = 0;
   let prevAway = 0;
   let leader: Side | null = null;
@@ -76,15 +226,29 @@ export function keyMoments(plays: readonly LivePlay[], margin: number, sigma: nu
   const lastFg: Record<Side, number> = { home: 0, away: 0 };
   let nowSec = 0;
 
-  for (const p of sorted) {
+  for (let i = 0; i < sorted.length; i++) {
+    const p = sorted[i];
     const lead = p.homeScore - p.awayScore;
     nowSec = Math.max(nowSec, gameSecondsAt(p.period, p.clockSec));
-    const wp = liveHomeWp({ state: 'in', lead, period: p.period, clockSec: p.clockSec, margin, sigma });
+    const wp = wps[i];
     const dHome = p.homeScore - prevHome;
     const dAway = p.awayScore - prevAway;
+    const possessionChanged = ctx != null && i > 0 && states[i] !== states[i - 1] && states[i] !== 'none';
+    if (dHome !== 0 || dAway !== 0 || possessionChanged) {
+      swings.push({
+        seq: p.seq,
+        kind: playKind(p, Math.abs(dHome + dAway)),
+        period: p.period,
+        clockSec: p.clockSec,
+        text: p.text,
+        delta: wp - before[i],
+        wpAfter: wp,
+        homeScore: p.homeScore,
+        awayScore: p.awayScore,
+      });
+    }
 
     if (dHome !== 0 || dAway !== 0) {
-      swings.push({ seq: p.seq, period: p.period, clockSec: p.clockSec, text: p.text, delta: wp - prevWp, wpAfter: wp, homeScore: p.homeScore, awayScore: p.awayScore });
 
       // A lead change is the other side going ahead of whoever led last (a tie in between does not reset it).
       const nowLeader: Side | null = lead > 0 ? 'home' : lead < 0 ? 'away' : null;
@@ -112,7 +276,6 @@ export function keyMoments(plays: readonly LivePlay[], margin: number, sigma: nu
       prevHome = p.homeScore;
       prevAway = p.awayScore;
     }
-    prevWp = wp;
   }
 
   const drought: Record<Side, number | null> = { home: null, away: null };
@@ -122,7 +285,12 @@ export function keyMoments(plays: readonly LivePlay[], margin: number, sigma: nu
   }
 
   return {
-    swings: swings.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta)).slice(0, swingCount),
+    swings: pickSwings(swings, swingCount),
+    defensive: ctx
+      ? defensivePlays(sorted, states, wps, before, ctx)
+          .sort((a, b) => b.gain - a.gain)
+          .slice(0, DEFENSIVE_COUNT)
+      : [],
     leadChanges,
     ties,
     largestLead,
