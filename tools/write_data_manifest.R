@@ -100,6 +100,32 @@ DM_COVERAGE_EXTRACTORS <- list(
   )
 )
 
+# One plain sentence per dataset: what the file is for and which page reads
+# it. Published as each entry's `description`; the site's llms.txt (the guide
+# for AI agents, front-office tools/build_llms_txt.mjs) reads it from there.
+# Adding a dataset means adding a line here too (tests check every published
+# file has one). Keep the wording inside the betting-term policy.
+DM_DESCRIPTIONS <- list(
+  "cbt_payroll_sheet.json"           = "Team payrolls and competitive balance (luxury) tax tiers (Payroll & Cap page).",
+  "clutch_leverage_metrics.json"     = "Batter and pitcher performance in high-leverage moments (True Clutch Index page).",
+  "landing_digest.json"              = "League summary for the site's landing page: today's and yesterday's games, the model's record and biggest movers.",
+  "matchups_index.json"              = "Index of game matchup files by week, with the model's pick accuracy so far (Matchups page).",
+  "offseason_monitor.json"           = "Weekly offseason report editions (Offseason Moves page).",
+  "player_dna_profiles.json"         = "Player skill percentiles and most similar players (Player DNA & Peer Comps page).",
+  "player_leaders.json"              = "Season player leaderboards.",
+  "playoff_series_matchups.json"     = "Playoff series matchups and simulated series outcomes (Playoff Simulator page).",
+  "projections_diagnostics.json"     = "Forecast accuracy grading against actual results (Diagnostics page).",
+  "projections_models_metadata.json" = "Descriptions and settings of the forecast models.",
+  "projections_postseason_ops.json"  = "Simulated postseason bracket and bullpen workload status (Postseason & Bullpen page).",
+  "projections_season_players.json"  = "Player season projections (Player Ratings & Projections page).",
+  "projections_season_teams.json"    = "Team season projections from the season simulation: projected wins, playoff and title chances (Season Standings page).",
+  "spatial_index.json"               = "List of players with Statcast spatial data, with sample sizes (Spatial Analytics page).",
+  "statcast_spatial_analytics.json"  = "Statcast spray charts, strike-zone, pitch movement and defensive positioning summaries (Spatial Analytics page).",
+  "variant_comparison.json"          = "Side-by-side results of alternative model versions (Model Variants page).",
+  "visual_media_index.json"          = "Index of charts and animations (Visual Gallery page).",
+  "world_series.json"                = "World Series schedule, games and results (Postseason & Bullpen page)."
+)
+
 DM_NOT_GAME_DATED <- c(
   "cbt_payroll_sheet.json"           = "payroll / luxury-tax sheet; no game dates in content",
   "clutch_leverage_metrics.json"     = "season-aggregate leverage metrics; no per-game dates in content",
@@ -267,6 +293,7 @@ build_data_manifest <- function(data_dir = NULL, schedule_through_date = NULL,
       content_sha256 = sha,
       through_date = if (is.na(through)) NULL else through,
       through_date_source = through_src,
+      description = DM_DESCRIPTIONS[[f]],
       coverage_note = note,
       static = si$static,
       static_reason = si$reason,
