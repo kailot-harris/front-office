@@ -16,7 +16,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.PORT || process.argv[2] || 4173);
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css',
   '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.mp4': 'video/mp4',
-  '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.gif': 'image/gif' };
+  '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.svg': 'image/svg+xml', '.gif': 'image/gif' };
 
 function resolve(urlPath) {
   const p = decodeURIComponent(urlPath.split('?')[0]);
