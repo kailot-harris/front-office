@@ -5,9 +5,10 @@
  * (a custom header triggers a CORS preflight that ESPN answers with 403).
  * Live state lives in memory only; nothing is written anywhere.
  *
- * Scoreboard: every 15 s while a tracked game is live, 60 s at a break or
- * before tip, stops once every tracked game is final. Summary: every 30 s for
- * the one game the reader opened. Both pause while the tab is hidden.
+ * Scoreboard: every 2 s once a tracked game is in progress or past its
+ * scheduled start (breaks included), up to 60 s before that, stops once every
+ * tracked game is final. Summary: every 2 s for the one game the reader opened.
+ * A failed request retries after 10 s. Both pause while the tab is hidden.
  */
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -19,6 +20,8 @@ import {
   scoreboardUrl,
   summaryUrl,
   SUMMARY_POLL_MS,
+  ERROR_POLL_MS,
+  IDLE_POLL_MS,
   type LiveBox,
   type LiveGame,
   type LivePlay,
@@ -106,10 +109,10 @@ export function useLiveScoreboard(trackedIds: readonly string[], enabled = true)
         // A tracked game that failed the schema, or is not on the scoreboard yet, is retried at
         // the slow rate rather than dropped.
         const missing = trackedIds.length - found.length;
-        return scoreboardPollMs(found) ?? (missing > 0 ? 60_000 : null);
+        return scoreboardPollMs(found) ?? (missing > 0 ? IDLE_POLL_MS : null);
       } catch {
         setFeed((f) => ({ ...f, status: 'unavailable', updatedAt: Date.now() }));
-        return 60_000;
+        return ERROR_POLL_MS;
       }
     },
     enabled && trackedIds.length > 0,
@@ -139,6 +142,7 @@ export function useLiveSummary(eventId: string | null, gameState: LiveGame['stat
         setFeed({ status: 'ok', plays: s.plays, box: s.box });
       } catch {
         setFeed((f) => ({ ...f, status: 'unavailable' }));
+        return stateRef.current === 'post' ? null : ERROR_POLL_MS;
       }
       return stateRef.current === 'post' ? null : SUMMARY_POLL_MS;
     },

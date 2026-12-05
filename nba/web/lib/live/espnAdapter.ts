@@ -225,10 +225,16 @@ const BoxTeamSchema = z.object({
 });
 const BoxSchema = z.object({ players: z.array(z.unknown()).length(2) });
 
+/**
+ * Cells ESPN leaves blank for a stat not yet counted. Mid-game it sends "-" for the minutes
+ * of a player who has checked in but has no full minute yet (PHI-ATL 2026-12-04); before
+ * this was accepted, that one cell hid the whole box score.
+ */
+const EMPTY_CELL = new Set(['', '-', '--']);
 const int = (s: string | undefined): number | null => {
   if (s == null) return null;
   const t = s.trim();
-  if (t === '' || t === '--') return 0;
+  if (EMPTY_CELL.has(t)) return 0;
   const n = Number(t.replace(/^\+/, ''));
   return Number.isInteger(n) ? n : null;
 };
@@ -236,7 +242,7 @@ const pair = (s: string | undefined): [number, number] | null => {
   if (s == null) return null;
   const m = /^(\d+)-(\d+)$/.exec(s.trim());
   if (m) return [Number(m[1]), Number(m[2])];
-  return s.trim() === '' || s.trim() === '--' ? [0, 0] : null;
+  return EMPTY_CELL.has(s.trim()) ? [0, 0] : null;
 };
 
 /** The player box score, or null when ESPN has none yet or it fails the schema (the plays still render). */
@@ -335,11 +341,28 @@ export function scoreboardDates(now: Date): string[] {
   return [today];
 }
 
-/** Next poll delay for the scoreboard, from the games being tracked (null = stop). */
-export function scoreboardPollMs(games: readonly Pick<LiveGame, 'state' | 'inBreak'>[]): number | null {
-  if (games.length === 0) return 60_000;
-  if (games.some((g) => g.state === 'in' && !g.inBreak)) return 15_000;
-  if (games.some((g) => g.state === 'in' || g.state === 'pre')) return 60_000;
-  return null;
+/** Refresh rate once a tracked game is in progress or past its scheduled start (owner, 2026-12-04). */
+export const LIVE_POLL_MS = 2_000;
+/** Refresh rate while every tracked game is still before its scheduled start. */
+export const IDLE_POLL_MS = 60_000;
+/** Retry delay after a failed request, so an ESPN error or rate limit is not hit every 2 s. */
+export const ERROR_POLL_MS = 10_000;
+
+/**
+ * Next poll delay for the scoreboard, from the games being tracked (null = stop).
+ * Games often tip several minutes after the scheduled time, so a game still "pre" past its
+ * scheduled start is polled at the live rate to catch the tip within a couple of seconds.
+ * Before that, the idle delay is shortened so the first fast poll lands on the scheduled start.
+ */
+export function scoreboardPollMs(
+  games: readonly Pick<LiveGame, 'state' | 'inBreak' | 'startTime'>[],
+  nowMs: number = Date.now(),
+): number | null {
+  if (games.length === 0) return IDLE_POLL_MS;
+  if (games.some((g) => g.state === 'in')) return LIVE_POLL_MS;
+  const starts = games.filter((g) => g.state === 'pre').map((g) => Date.parse(g.startTime));
+  if (starts.length === 0) return null;
+  if (starts.some((t) => !Number.isFinite(t) || t <= nowMs)) return LIVE_POLL_MS;
+  return Math.max(LIVE_POLL_MS, Math.min(IDLE_POLL_MS, Math.min(...starts) - nowMs));
 }
-export const SUMMARY_POLL_MS = 30_000;
+export const SUMMARY_POLL_MS = LIVE_POLL_MS;
