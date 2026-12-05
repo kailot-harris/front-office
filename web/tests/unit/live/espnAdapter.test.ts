@@ -8,6 +8,7 @@ import {
   scoreboardDates,
   scoreboardPollMs,
   scoreboardUrl,
+  SUMMARY_POLL_MS,
   summaryUrl,
 } from '@/lib/live/espnAdapter';
 
@@ -122,6 +123,12 @@ describe('summary adapter', () => {
       const box = adaptBox({ players: [team('1', 'ATL', [athlete('a', [...line].reverse())], rev), team('20', 'PHI', [athlete('c', line)])] });
       expect(box?.teams[0].players[0]).toMatchObject({ min: 30, pts: 21, pm: 4 });
     });
+    it('reads a single-dash cell as zero (ESPN mid-game minutes, PHI-ATL 2026-12-04)', () => {
+      const early = ['-', '0', '0-1', '0-0', '-', '0', '0', '0', '0', '0', '0', '0', '0', '-1'];
+      const box = adaptBox({ players: [team('1', 'ATL', [athlete('a', line), athlete('w', early, { starter: false })]), team('20', 'PHI', [athlete('c', line)])] });
+      expect(box).not.toBeNull();
+      expect(box?.teams[0].players[1]).toMatchObject({ id: 'w', dnp: false, min: 0, fgm: 0, fga: 1, ftm: 0, fta: 0, pm: -1 });
+    });
     it('is null when a key is missing, a stat is garbled, or there are not two teams', () => {
       expect(adaptBox({ players: [team('1', 'ATL', [athlete('a', line)], keys.slice(1)), team('20', 'PHI', [])] })).toBeNull();
       expect(adaptBox({ players: [team('1', 'ATL', [athlete('a', ['x', ...line.slice(1)])]), team('20', 'PHI', [])] })).toBeNull();
@@ -146,11 +153,23 @@ describe('polling plan', () => {
     expect(scoreboardDates(new Date('2026-12-05T01:30:00Z'))).toEqual(['20261204']); // 8:30 PM ET Dec 4
     expect(scoreboardDates(new Date('2026-12-05T06:30:00Z'))).toEqual(['20261204', '20261205']); // 1:30 AM ET Dec 5
   });
-  it('15 s live, 60 s at a break or before tip, stops when all final', () => {
-    expect(scoreboardPollMs([{ state: 'in', inBreak: false }, { state: 'pre', inBreak: false }])).toBe(15_000);
-    expect(scoreboardPollMs([{ state: 'in', inBreak: true }])).toBe(60_000);
-    expect(scoreboardPollMs([{ state: 'pre', inBreak: false }])).toBe(60_000);
-    expect(scoreboardPollMs([{ state: 'post', inBreak: false }])).toBeNull();
+  it('2 s once live or past the scheduled start, up to 60 s before it, stops when all final', () => {
+    const now = Date.parse('2026-12-05T00:00:00Z');
+    const g = (state: 'pre' | 'in' | 'post', startTime: string, inBreak = false) => ({ state, inBreak, startTime });
+    expect(scoreboardPollMs([g('in', '2026-12-05T00:00Z'), g('pre', '2026-12-05T02:30Z')], now)).toBe(2_000);
+    expect(scoreboardPollMs([g('in', '2026-12-05T00:00Z', true)], now)).toBe(2_000);
+    // Scheduled start passed but ESPN has not flipped the game to live yet: poll fast to catch the tip.
+    expect(scoreboardPollMs([g('pre', '2026-12-04T23:55Z')], now)).toBe(2_000);
+    expect(scoreboardPollMs([g('pre', 'not a date')], now)).toBe(2_000);
+    // Before the scheduled start: 60 s, shortened so the next poll lands on the start.
+    expect(scoreboardPollMs([g('pre', '2026-12-05T02:30Z')], now)).toBe(60_000);
+    expect(scoreboardPollMs([g('pre', '2026-12-05T00:00:25Z')], now)).toBe(25_000);
+    expect(scoreboardPollMs([g('pre', '2026-12-05T00:00:01Z')], now)).toBe(2_000);
+    expect(scoreboardPollMs([g('post', '2026-12-04T23:00Z')], now)).toBeNull();
+    expect(scoreboardPollMs([], now)).toBe(60_000);
+  });
+  it('polls the open game summary every 2 s', () => {
+    expect(SUMMARY_POLL_MS).toBe(2_000);
   });
   it('builds feed URLs', () => {
     expect(scoreboardUrl('https://site.api.espn.com', '20261204')).toBe(
