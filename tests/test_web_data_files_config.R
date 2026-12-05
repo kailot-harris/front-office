@@ -54,6 +54,11 @@ ok("WEB_JSON_PROJECTIONS_DIAGNOSTICS points to projections_diagnostics.json insi
 ok("WEB_JSON_PROJECTIONS_DIAGNOSTICS is registered in WEB_DATA_FILES",
    diag_path %in% cfg_env$WEB_DATA_FILES)
 
+ok("WEB_JSON_VARIANT_COMPARISON is defined and registered in WEB_DATA_FILES",
+   exists("WEB_JSON_VARIANT_COMPARISON", envir = cfg_env, inherits = FALSE) &&
+     identical(basename(cfg_env$WEB_JSON_VARIANT_COMPARISON), "variant_comparison.json") &&
+     (cfg_env$WEB_JSON_VARIANT_COMPARISON %in% cfg_env$WEB_DATA_FILES))
+
 ok("WEB_DATA_FILES has no duplicate entries",
    length(cfg_env$WEB_DATA_FILES) == length(unique(cfg_env$WEB_DATA_FILES)))
 

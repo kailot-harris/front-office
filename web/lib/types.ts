@@ -305,6 +305,38 @@ export interface ModelDiagnostics {
   rowCounts?: DiagnosticsRowCounts;
 }
 
+export interface AccuracyInterval {
+  low: number;
+  high: number;
+}
+
+export type VariantProvenance = 'production' | 'research_backtest' | 'component_signal';
+
+export interface VariantComparisonEntry {
+  id: string;
+  name: string;
+  family: string | null;
+  provenance: VariantProvenance;
+  classification: ClassificationReport | null;
+  accuracyInterval: AccuracyInterval | null;
+}
+
+export interface VariantPopulation {
+  id: string;
+  label: string;
+  games: number;
+  note: string | null;
+  variants: VariantComparisonEntry[];
+}
+
+/** variant_comparison.json (Plan C): every variant graded on the production row's games. */
+export interface VariantComparison {
+  generated_at?: string;
+  populations: VariantPopulation[];
+  generatedAt: string;
+  sources: string[];
+}
+
 export interface ActualTeamRecord {
   wins: number;
   losses: number;

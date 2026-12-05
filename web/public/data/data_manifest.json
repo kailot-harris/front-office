@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "sport": "nba",
-  "generated_at": "2026-12-04T15:11:12Z",
-  "schedule_through_date": "2026-12-01",
+  "generated_at": "2026-12-05T01:26:01Z",
+  "schedule_through_date": "2026-12-03",
   "datasets": {
     "cba_cap_sheet.json": {
       "generated_at": "2026-12-04T14:11:04Z",
@@ -321,6 +321,20 @@
       "coverage_note": "ESPN <-> pipeline team crosswalk (NBA_analytics#350); content carries no game date.",
       "source_season": "2026-27",
       "builder": "export_live_params.R",
+      "max_lag_days": 2,
+      "static": false,
+      "static_reason": null,
+      "lifecycle": "live"
+    },
+    "variant_comparison.json": {
+      "generated_at": "2026-12-05T01:25:56Z",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "d841fa792c6c32ebb5853092a1ba0cf0dc3748c57d96c72a3f7bf34a1b3d801f",
+      "coverage_note": "Per-variant component-signal grading on resolved pre-game games; calendar month labels only, no per-game dates.",
+      "source_season": "2026-27",
+      "builder": "accuracy_governance.R",
       "max_lag_days": 2,
       "static": false,
       "static_reason": null,

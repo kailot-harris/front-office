@@ -84,6 +84,8 @@ DM_SPEC <- list(
     coverage_note = "Series simulation catalog; content carries no game date."),
   "projections_diagnostics.json"     = list(builder = "accuracy_governance.R",      max_lag_days = 2L,
     coverage_note = "Aggregate accuracy metrics (resolved-game counts, no per-game dates); exposing a coverage date needs a builder change."),
+  "variant_comparison.json"          = list(builder = "accuracy_governance.R",      max_lag_days = 2L,
+    coverage_note = "Per-variant component-signal grading on resolved pre-game games; calendar month labels only, no per-game dates."),
   "projections_models_metadata.json" = list(builder = "season_simulator.R",         max_lag_days = 2L,
     coverage_note = "Model metadata catalog; content carries no game date."),
   "projections_season_players.json"  = list(builder = "season_simulator.R",         max_lag_days = 10L,

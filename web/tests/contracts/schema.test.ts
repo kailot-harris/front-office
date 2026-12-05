@@ -20,6 +20,7 @@ import {
   PlayerProjectionSchema,
   ModelMetadataSchema,
   ModelDiagnosticsSchema,
+  VariantComparisonSchema,
   CbaLeagueOverviewSchema,
   ClutchProfileSchema,
   SeasonWindowSchema,
@@ -100,6 +101,10 @@ describe('Strict Zod schema contracts against public/data/*.json', () => {
 
   it('projections_diagnostics.json matches ModelDiagnosticsSchema', () => {
     assertValid(ModelDiagnosticsSchema, d.diagnostics, 'projections_diagnostics.json');
+  });
+
+  it('variant_comparison.json matches VariantComparisonSchema', () => {
+    assertValid(VariantComparisonSchema, d.variantComparison, 'variant_comparison.json');
   });
 
   it('cba_cap_sheet.json matches CbaLeagueOverviewSchema', () => {

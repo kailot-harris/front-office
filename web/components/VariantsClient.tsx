@@ -1,17 +1,19 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { TeamProjection, ModelMetadata } from '@/lib/types';
+import { TeamProjection, ModelMetadata, VariantComparison } from '@/lib/types';
 import { GitCompare, Download } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
 import { AnimatedMediaCard } from '@/components/AnimatedMediaCard';
 import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
+import { VariantComparisonPanel } from '@/components/VariantComparisonPanel';
 import { exportToCsv } from '@/lib/exportToCsv';
 import { formatSeasonLabel } from '@/lib/season';
 
 interface VariantsClientProps {
   teams: TeamProjection[];
   metadata?: ModelMetadata;
+  variantComparison?: VariantComparison | null;
 }
 
 type VariantKey =
@@ -47,7 +49,7 @@ export const VariantWinsCell: React.FC<{ value: number | null; ens: number; reas
   );
 };
 
-export const VariantsClient: React.FC<VariantsClientProps> = ({ teams, metadata }) => {
+export const VariantsClient: React.FC<VariantsClientProps> = ({ teams, metadata, variantComparison = null }) => {
   const [activeVariant, setActiveVariant] = useState<VariantKey>('ensemble');
   const [divergenceSort, setDivergenceSort] = useState<'divergence' | 'alpha' | 'wins'>('divergence');
 
@@ -256,6 +258,8 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams, metadata 
 
   return (
     <div className="space-y-6">
+      <VariantComparisonPanel comparison={variantComparison} />
+
       {/* Variant Selector Tabs */}
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-3">
         {(Object.keys(variantDetails) as VariantKey[]).map((key) => {

@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { TeamProjection, PlayerProjection, ModelMetadata, ModelDiagnostics, ActualTeamRecord } from './types';
+import { TeamProjection, PlayerProjection, ModelMetadata, ModelDiagnostics, VariantComparison, ActualTeamRecord } from './types';
 import { MatchupsDataset, MatchupGame } from './matchupTypes';
 import type { VisualMediaIndexEntry } from './visualMedia';
 
@@ -26,6 +26,13 @@ export function getDiagnostics(): ModelDiagnostics {
   const filePath = path.join(process.cwd(), 'public', 'data', 'projections_diagnostics.json');
   const fileContent = fs.readFileSync(filePath, 'utf-8');
   return JSON.parse(fileContent) as ModelDiagnostics;
+}
+
+/** variant_comparison.json (Plan C). Null when the file has not been built yet. */
+export function getVariantComparison(): VariantComparison | null {
+  const filePath = path.join(process.cwd(), 'public', 'data', 'variant_comparison.json');
+  if (!fs.existsSync(filePath)) return null;
+  return JSON.parse(fs.readFileSync(filePath, 'utf-8')) as VariantComparison;
 }
 
 /** Per-game weekly matchup slates: see build_matchups_dataset.R and lib/matchupTypes.ts. */
