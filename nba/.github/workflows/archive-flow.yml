@@ -1,7 +1,16 @@
 name: Archive game flow
 
-# Archives the play-by-play of finished games as web/public/data/flow/<espn_game_id>.json
-# (NBA_analytics#371), read by the "Game flow" replay tab in the past-game modal.
+# Nightly close-out & game-flow archive (NBA_analytics#371, #372).
+# Runs in one workflow in order:
+#   1. Grade + Box score: tools/refresh_live_results.R patches final scores,
+#      grades predicted_winner (never modifying predictions), refreshes
+#      landing_digest.json / player_leaders.json, and writes preliminary
+#      web/public/data/games/<espn_game_id>.json (source="nightly_preliminary")
+#      without touching any morning-finalized game detail file.
+#   2. Archive: web/scripts/archive-flow.mjs writes web/public/data/flow/<id>.json
+#      and keeps web/public/data/flow/_state.json.
+#   3. Publish: one commit + push, then one sync-sports.yml dispatch (deploy=true)
+#      covering everything finalized in that run.
 #
 # Dispatch only (no schedule): GitHub's scheduled runners start hours late, so this
 # workflow is started explicitly. The producer is trigger-agnostic: which games to
@@ -9,11 +18,6 @@ name: Archive game flow
 # web/public/data/flow/_state.json, so a late, early or repeated run does the right
 # thing. With no inputs it handles yesterday's and today's slate (America/New_York)
 # plus any game still pending in the state file; `from`/`to` backfill a date range.
-#
-# Publishing: pushing here only updates this repo. When new archive files were
-# written, the front-office aggregator's sync-sports.yml is dispatched (all sports,
-# deploy=true) with FRONT_OFFICE_DISPATCH_TOKEN. Without that secret the run warns
-# and still succeeds; the files go live with the next aggregator sync.
 
 on:
   workflow_dispatch:
@@ -42,6 +46,23 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Set up R
+        uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.5.2'
+          use-public-rspm: true
+
+      - name: Install jsonlite
+        run: install.packages("jsonlite")
+        shell: Rscript {0}
+
+      # Step 1 & 2 (NBA_analytics#372): Grade finished games + write preliminary
+      # box score files (games/<id>.json). Skip during historical flow backfills
+      # (`from`/`to`) so backfills only touch flow/.
+      - name: Grade finished games and write preliminary box scores
+        if: inputs.from == '' && inputs.to == ''
+        run: Rscript tools/refresh_live_results.R 3
+
       # Node 22.18+ strips TypeScript types natively; the producer imports the app's
       # ESPN adapter (web/lib/live/espnAdapter.ts) directly.
       - name: Set up Node
@@ -55,6 +76,7 @@ jobs:
         working-directory: web
         run: npm ci
 
+      # Step 3: Archive play-by-play flow for finished games.
       - name: Archive finished games
         id: produce
         working-directory: web
@@ -73,39 +95,57 @@ jobs:
           echo "new_files=$new_files" >> "$GITHUB_OUTPUT"
           echo "New archive files: $new_files"
 
+      # Step 4: One commit + push covering everything finalized in this run.
       - name: Commit and push
+        id: commit
         run: |
-          # Scoped to the flow directory so no unrelated file is swept into this commit.
-          if [ -z "$(git status --porcelain -- web/public/data/flow)" ]; then
-            echo "No archive or state changes; nothing to commit."
+          PATHS=(
+            web/public/data/flow
+            web/public/data/games
+            web/public/data/matchups_slates.json
+            web/public/data/landing_digest.json
+            web/public/data/player_leaders.json
+          )
+          if [ -z "$(git status --porcelain -- "${PATHS[@]}")" ]; then
+            echo "No close-out or archive changes; nothing to commit."
+            echo "pushed=false" >> "$GITHUB_OUTPUT"
             exit 0
+          fi
+          # Only dispatch a live site deploy when user-visible data changed
+          # (not when flow/_state.json alone updated pending timestamps).
+          if [ -n "$(git status --porcelain -- web/public/data/games web/public/data/matchups_slates.json web/public/data/landing_digest.json web/public/data/player_leaders.json)" ] || \
+             { [ -n "${{ steps.produce.outputs.new_files }}" ] && [ "${{ steps.produce.outputs.new_files }}" != "0" ]; }; then
+            echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_deploy=false" >> "$GITHUB_OUTPUT"
           fi
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add web/public/data/flow
-          git commit -m "chore(data): archive game flow for finished games
+          git add "${PATHS[@]}"
+          git commit -m "chore(data): nightly close-out and game flow archive
 
-          Written by .github/workflows/archive-flow.yml from ESPN's public
-          play-by-play (${{ steps.produce.outputs.new_files }} new file(s))."
+          Written by .github/workflows/archive-flow.yml: graded finished games,
+          preliminary box scores, and ESPN play-by-play archive (${{ steps.produce.outputs.new_files }} new flow file(s))."
           # Another job may have pushed meanwhile: rebase onto it and retry.
           for attempt in 1 2 3 4 5; do
             if git push; then
+              echo "pushed=true" >> "$GITHUB_OUTPUT"
               exit 0
             fi
             echo "Push attempt $attempt failed; rebasing on the remote branch and retrying."
             sleep $((attempt * 5))
             git pull --rebase
           done
-          echo "::error::Could not push the archive commit after 5 attempts."
+          echo "::error::Could not push the close-out commit after 5 attempts."
           exit 1
 
       - name: Dispatch front-office sync
-        if: steps.produce.outputs.new_files != '' && steps.produce.outputs.new_files != '0'
+        if: steps.commit.outputs.pushed == 'true' && steps.commit.outputs.should_deploy == 'true'
         env:
           GH_TOKEN: ${{ secrets.FRONT_OFFICE_DISPATCH_TOKEN }}
         run: |
           if [ -z "$GH_TOKEN" ]; then
-            echo "::warning::FRONT_OFFICE_DISPATCH_TOKEN is not set; skipping the front-office sync dispatch. The new archive files go live with the next aggregator sync."
+            echo "::warning::FRONT_OFFICE_DISPATCH_TOKEN is not set; skipping the front-office sync dispatch. The new files go live with the next aggregator sync."
             exit 0
           fi
           gh workflow run sync-sports.yml -R kailot-harris/front-office -f deploy=true

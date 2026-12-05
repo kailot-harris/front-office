@@ -106,7 +106,8 @@ export const GameDetailModal: React.FC<GameDetailModalProps> = ({
       : null;
   // Attribution fetched from explainability/<game_id>.json is keyed by game so a
   // previous game's payload can never render under the next game's header.
-  const { detail, explFile, loading, error, retry } = useGameDetailFetch(gameId, fetchKind);
+  const { detail, source, explFile, loading, error, retry } = useGameDetailFetch(gameId, fetchKind);
+  const isPreliminaryBox = Boolean(source && source.endsWith('_preliminary'));
 
   const restoreOpenerFocus = useCallback(() => {
     if (restoredFocusRef.current) return;
@@ -338,6 +339,14 @@ export const GameDetailModal: React.FC<GameDetailModalProps> = ({
                   className={`px-2 py-0.5 rounded-full border text-xs font-mono ${basisInfo.tone}`}
                 >
                   {basisInfo.short}
+                </span>
+              )}
+              {isPreliminaryBox && (
+                <span
+                  data-testid="preliminary-box-note"
+                  className="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30 text-xs font-sans"
+                >
+                  Preliminary box score, finalized overnight
                 </span>
               )}
             </div>

@@ -456,13 +456,27 @@ espn_summary_to_game_detail_inputs <- function(summary, game_id, game_date = NUL
 #' @param max_games Safe batch cap per run (matches PL_REFRESH_MAX_GAMES = 30L).
 #' @param now Timestamp used for `generated_at`.
 #' @param log_fn Logging callback.
+#' @param create_missing When TRUE, also create `games/<id>.json` for completed
+#'   matchup rows that do not yet have a detail file (NBA_analytics#372).
+#' @param source Optional provenance tag written to top-level `source` on
+#'   nightly-built files (e.g. `"nightly_preliminary"`). Omitted when NULL.
+#' @param game_ids Optional character vector restricting the refresh to those
+#'   specific `game_id`s.
+#' @param season Optional integer season override when creating missing files.
+#' @param season_label Optional character season_label override when creating
+#'   missing files.
 #' @return list(status, n_targets, n_updated, n_failed, updated_ids, failed_ids, files)
 refresh_game_details <- function(matchups,
                                  games_dir = if (exists("WEB_GAMES_DIR", inherits = TRUE)) get("WEB_GAMES_DIR", inherits = TRUE) else file.path(WEB_DATA_DIR, "games"),
                                  fetch_summary = rgd_espn_fetch_summary,
                                  max_games = RGD_DEFAULT_MAX_GAMES,
                                  now = Sys.time(),
-                                 log_fn = message) {
+                                 log_fn = message,
+                                 create_missing = FALSE,
+                                 source = NULL,
+                                 game_ids = NULL,
+                                 season = NULL,
+                                 season_label = NULL) {
   empty_res <- function(status) {
     list(
       status      = status,
@@ -486,6 +500,10 @@ refresh_game_details <- function(matchups,
   cand <- matchups[done, , drop = FALSE]
   cand$game_id <- as.character(cand$game_id)
   cand <- cand[!is.na(cand$game_id) & nzchar(cand$game_id), , drop = FALSE]
+  if (!is.null(game_ids)) {
+    wanted <- unique(as.character(game_ids))
+    cand <- cand[cand$game_id %in% wanted, , drop = FALSE]
+  }
   if (nrow(cand) == 0L) return(empty_res("up_to_date"))
 
   cand_dates <- if ("game_date" %in% names(cand)) substr(as.character(cand$game_date), 1, 10) else rep("", nrow(cand))
@@ -500,34 +518,56 @@ refresh_game_details <- function(matchups,
   for (i in seq_len(nrow(cand))) {
     gid <- cand$game_id[i]
     path <- file.path(games_dir, sprintf("%s.json", gid))
-    if (!file.exists(path)) next
+    file_present <- file.exists(path)
+    if (!file_present && !isTRUE(create_missing)) next
 
-    existing <- tryCatch(jsonlite::fromJSON(path, simplifyVector = FALSE), error = function(e) e)
-    if (inherits(existing, "error")) {
-      log_fn(sprintf("refresh_game_details %s: unreadable existing JSON (%s); leaving unchanged",
-                     gid, conditionMessage(existing)))
-      n_parse_err <- n_parse_err + 1L
-      failed_ids <- c(failed_ids, gid)
-      next
+    existing <- NULL
+    if (file_present) {
+      existing <- tryCatch(jsonlite::fromJSON(path, simplifyVector = FALSE), error = function(e) e)
+      if (inherits(existing, "error")) {
+        log_fn(sprintf("refresh_game_details %s: unreadable existing JSON (%s); leaving unchanged",
+                       gid, conditionMessage(existing)))
+        n_parse_err <- n_parse_err + 1L
+        failed_ids <- c(failed_ids, gid)
+        next
+      }
+
+      ed <- existing$data
+      # Two-writer rule (#372): never overwrite a morning-finalized file (no `source`
+      # field) for a completed game, and skip already-populated nightly files so
+      # reruns and backfills are idempotent.
+      has_full_box <- !is.null(ed) &&
+        isTRUE(ed$is_completed) &&
+        isTRUE(ed$has_box_score) &&
+        !is.null(ed$box_score)
+      if (has_full_box) next
     }
-
-    ed <- existing$data
-    needs_refresh <- is.null(ed) ||
-      !isTRUE(ed$is_completed) ||
-      !isTRUE(ed$has_box_score) ||
-      is.null(ed$box_score)
-    if (!needs_refresh) next
 
     row_date <- if ("game_date" %in% names(cand)) substr(as.character(cand$game_date[i]), 1, 10) else NA_character_
     row_slate <- if ("slate" %in% names(cand)) cand$slate[i] else NULL
     row_slabel <- if ("slate_label" %in% names(cand)) cand$slate_label[i] else NULL
+    row_away_meta <- if ("away_team" %in% names(cand)) {
+      list(
+        teamAbbr = as.character(cand$away_team[i]),
+        teamName = if ("away_team_name" %in% names(cand)) as.character(cand$away_team_name[i]) else NULL
+      )
+    } else NULL
+    row_home_meta <- if ("home_team" %in% names(cand)) {
+      list(
+        teamAbbr = as.character(cand$home_team[i]),
+        teamName = if ("home_team_name" %in% names(cand)) as.character(cand$home_team_name[i]) else NULL
+      )
+    } else NULL
+
     targets[[length(targets) + 1L]] <- list(
-      gid        = gid,
-      path       = path,
-      existing   = existing,
-      row_date   = row_date,
-      row_slate  = row_slate,
-      row_slabel = row_slabel
+      gid           = gid,
+      path          = path,
+      existing      = existing,
+      row_date      = row_date,
+      row_slate     = row_slate,
+      row_slabel    = row_slabel,
+      row_away_meta = row_away_meta,
+      row_home_meta = row_home_meta
     )
   }
 
@@ -573,12 +613,14 @@ refresh_game_details <- function(matchups,
       ex_date <- ed$game_date %||% t$row_date
       inputs <- espn_summary_to_game_detail_inputs(summary, gid, game_date = ex_date)
 
-      ex_season <- ex$season %||%
+      ex_season <- ex$season %||% season %||%
         if (exists("MATCHUPS_HOOPR_SEASON", inherits = TRUE)) as.integer(get("MATCHUPS_HOOPR_SEASON", inherits = TRUE)) else 2027L
-      ex_season_label <- ex$season_label %||%
+      ex_season_label <- ex$season_label %||% season_label %||%
         sprintf("%d-%d", as.integer(ex_season) - 1L, as.integer(ex_season))
       ex_slate <- ed$slate %||% t$row_slate %||% 1L
       ex_slate_label <- ed$slate_label %||% t$row_slabel
+      away_meta <- ed$away_team %||% t$row_away_meta
+      home_meta <- ed$home_team %||% t$row_home_meta
 
       payload <- .rgd_gbd_env$build_game_detail_payload(
         game_id         = gid,
@@ -590,8 +632,8 @@ refresh_game_details <- function(matchups,
         is_completed    = TRUE,
         season          = as.integer(ex_season),
         season_label    = as.character(ex_season_label),
-        away_team_meta  = ed$away_team,
-        home_team_meta  = ed$home_team,
+        away_team_meta  = away_meta,
+        home_team_meta  = home_meta,
         generated_at    = gen_at,
         schema_ver      = ex$schema_version %||% .rgd_gbd_env$GAME_DETAIL_SCHEMA_VERSION,
         explainability  = ed$explainability,
@@ -600,16 +642,29 @@ refresh_game_details <- function(matchups,
       )
 
       # Strictly preserve existing identity, explainability, and schedule metadata.
-      if (!is.null(ed$away_team$teamAbbr)) payload$data$away_team$teamAbbr <- as.character(ed$away_team$teamAbbr)
-      if (!is.null(ed$away_team$teamName)) payload$data$away_team$teamName <- as.character(ed$away_team$teamName)
-      if (!is.null(ed$home_team$teamAbbr)) payload$data$home_team$teamAbbr <- as.character(ed$home_team$teamAbbr)
-      if (!is.null(ed$home_team$teamName)) payload$data$home_team$teamName <- as.character(ed$home_team$teamName)
+      if (!is.null(away_meta$teamAbbr) && nzchar(as.character(away_meta$teamAbbr))) {
+        payload$data$away_team$teamAbbr <- as.character(away_meta$teamAbbr)
+      }
+      if (!is.null(away_meta$teamName) && nzchar(as.character(away_meta$teamName))) {
+        payload$data$away_team$teamName <- as.character(away_meta$teamName)
+      }
+      if (!is.null(home_meta$teamAbbr) && nzchar(as.character(home_meta$teamAbbr))) {
+        payload$data$home_team$teamAbbr <- as.character(home_meta$teamAbbr)
+      }
+      if (!is.null(home_meta$teamName) && nzchar(as.character(home_meta$teamName))) {
+        payload$data$home_team$teamName <- as.character(home_meta$teamName)
+      }
       if (!is.null(ed$game_date)) payload$data$game_date <- as.character(ed$game_date)
       if (!is.null(ed$slate)) payload$data$slate <- as.integer(ed$slate)
       if (!is.null(ed$slate_label)) payload$data$slate_label <- as.character(ed$slate_label)
       if (!is.null(ex$season)) payload$season <- as.integer(ex$season)
       if (!is.null(ex$season_label)) payload$season_label <- as.character(ex$season_label)
       payload$data$explainability <- ed$explainability
+
+      if (!is.null(source) && is.character(source) && length(source) == 1L && nzchar(source) &&
+          is.null(ed$explainability)) {
+        payload$source <- source
+      }
 
       if (!isTRUE(payload$data$has_box_score) ||
           is.null(payload$data$box_score) ||

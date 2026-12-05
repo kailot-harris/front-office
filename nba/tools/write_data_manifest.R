@@ -43,6 +43,39 @@ suppressPackageStartupMessages(library(jsonlite))
 
 `%||%` <- function(a, b) if (is.null(a)) b else a
 
+# One plain sentence per dataset: what the file is for and which page reads
+# it. Published as each entry's `description`; the site's llms.txt (the guide
+# for AI agents, front-office tools/build_llms_txt.mjs) reads it from there.
+# Adding a dataset means adding a line here too (tests check every published
+# file has one). Keep the wording inside the betting-term policy.
+DM_DESCRIPTIONS <- list(
+  "cba_cap_sheet.json"               = "Team payrolls, cap space, and salary cap, tax and apron lines (Payroll & Cap page).",
+  "clutch_leverage_metrics.json"     = "Player performance in high-pressure, late-game moments (True Clutch Index page).",
+  "coaching_metrics.json"            = "Coaching ratings and percentiles by team (Coaching Staffs page).",
+  "defensive_metrics.json"           = "Player and team defensive ratings (Defense page).",
+  "landing_digest.json"              = "League summary for the site's landing page: today's and yesterday's games, the model's record and biggest movers.",
+  "leader_methodology.json"          = "How the player leaderboards are calculated (leaderboard methodology page).",
+  "live_params.json"                 = "Model settings used to compute live in-game win probability.",
+  "matchups_slates.json"             = "Games by date with model win probabilities and graded results (Matchups page).",
+  "momentum_board.json"              = "Team form and momentum ratings (Momentum Board page).",
+  "momentum_methodology.json"        = "How the Momentum Board is calculated.",
+  "offseason_draft.json"             = "Draft picks and prospects (Offseason Moves page).",
+  "offseason_teams.json"             = "Each team's offseason additions, departures and projected change in wins (Offseason Moves page).",
+  "offseason_transactions.json"      = "Offseason trades, signings and releases (Offseason Moves page).",
+  "player_dna_profiles.json"         = "Player skill percentiles and most similar players (Player DNA & Peer Comps page).",
+  "player_leaders.json"              = "Season player leaderboards.",
+  "playoff_series_matchups.json"     = "Playoff series matchups and simulated series outcomes (Playoff Simulator page).",
+  "projections_diagnostics.json"     = "Forecast accuracy grading against actual results (Diagnostics page).",
+  "projections_models_metadata.json" = "Descriptions and settings of the forecast models.",
+  "projections_season_players.json"  = "Player season projections (Player Ratings & Projections page).",
+  "projections_season_teams.json"    = "Team season projections from the season simulation: projected wins, playoff and title chances (Season Standings page).",
+  "shots_index.json"                 = "List of players with shot chart data, with shot counts (Shot Charts page).",
+  "shots_metadata.json"              = "League shooting averages by court zone and the shot sample's dates (Shot Charts page).",
+  "team_crosswalk.json"              = "Team names, abbreviations and IDs used across the data files.",
+  "variant_comparison.json"          = "Side-by-side results of alternative model versions (Model Variants page).",
+  "visual_media_index.json"          = "Index of charts and animations (Visual Gallery page)."
+)
+
 # Per-dataset specification. Every top-level payload must be listed; a payload
 # on disk that is missing here is written with builder "<unregistered>", which
 # assertion H rejects - adding a dataset means adding a row.
@@ -123,7 +156,8 @@ DM_SUBDIR_SPEC <- list(
     pattern = "^([a-z]{3}_(stints_[0-9]{4}-[0-9]{2}|cards|estimates|map)|index|league_estimates)[.]json$",
     builder = "build_rotation_dataset.R", lag_checked = FALSE,
     coverage = function(f) if (grepl("_(stints_[0-9]{4}-[0-9]{2}|map)[.]json$", f)) .dm_games_date else NULL,
-    coverage_note = "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.")
+    coverage_note = "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
+    description = "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.")
 )
 
 # Coverage extractors: filename -> function(parsed payload) -> list(date, source).
@@ -262,6 +296,7 @@ dm_latest_completed_schedule_date <- function(schedule_path) {
   }
 
   entry <- list(
+    description         = spec$description %||% DM_DESCRIPTIONS[[f]],
     generated_at        = gen,
     through_date        = if (is.na(through)) NULL else through,
     through_date_source = through_source,

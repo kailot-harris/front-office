@@ -162,7 +162,11 @@ source("tools/build_landing_digest.R")
 #' are caught per game inside refresh_game_details() and at the wrapper level.
 #' @return list(status, n_targets, n_updated, n_failed, updated_ids, failed_ids, files)
 .rlr_refresh_game_details <- function(games_dir, matchups, summary_fetcher = NULL,
-                                      now = Sys.time()) {
+                                      now = Sys.time(),
+                                      create_missing = TRUE,
+                                      source = "nightly_preliminary",
+                                      season = NULL,
+                                      season_label = NULL) {
   if (is.null(.rlr_game_details_env)) {
     return(list(status = "patcher_unavailable", n_targets = 0L, n_updated = 0L,
                 n_failed = 0L, updated_ids = character(0), failed_ids = character(0),
@@ -171,10 +175,14 @@ source("tools/build_landing_digest.R")
   fetch <- summary_fetcher %||% .rlr_game_details_env$rgd_espn_fetch_summary
   tryCatch(
     .rlr_game_details_env$refresh_game_details(
-      matchups = matchups,
-      games_dir = games_dir,
-      fetch_summary = fetch,
-      now = now
+      matchups       = matchups,
+      games_dir      = games_dir,
+      fetch_summary  = fetch,
+      now            = now,
+      create_missing = create_missing,
+      source         = source,
+      season         = season,
+      season_label   = season_label
     ),
     error = function(e) list(
       status = sprintf("error: %s", conditionMessage(e)),
@@ -365,7 +373,8 @@ refresh_live_results <- function(dates = NULL,
                                  leaders_path = file.path(dirname(payload_path), basename(WEB_JSON_PLAYER_LEADERS)),
                                  games_dir = file.path(dirname(payload_path), "games"),
                                  summary_fetcher = NULL,
-                                 now = Sys.time()) {
+                                 now = Sys.time(),
+                                 create_missing_details = TRUE) {
   if (!file.exists(payload_path)) {
     stop(sprintf("refresh_live_results(): no payload at %s - run the pipeline first.",
                  payload_path))
@@ -394,6 +403,21 @@ refresh_live_results <- function(dates = NULL,
     }
   }
 
+  # Attach slate_label onto a copy of matchups for nightly box-score creation so
+  # games/<id>.json receives the same slate_label as the morning run.
+  rows_with_slate_labels <- function(rows) {
+    out <- rows
+    if (!("slate_label" %in% names(out)) &&
+        "slate" %in% names(out) &&
+        is.data.frame(payload$slates) &&
+        all(c("slate", "slate_label") %in% names(payload$slates))) {
+      lbl_map <- setNames(as.character(payload$slates$slate_label),
+                          as.character(payload$slates$slate))
+      out$slate_label <- unname(lbl_map[as.character(out$slate)])
+    }
+    out
+  }
+
   # Leaders run on the rows as they stand after any score patching, including
   # games an earlier run already marked final (NBA_analytics#254).
   # The landing digest is re-derived on every run, not only when scores
@@ -404,7 +428,40 @@ refresh_live_results <- function(dates = NULL,
     digest_written <- ld_patch_digest_file(digest_path, rows, now)
     res$digest <- if (isTRUE(digest_written)) digest_path else NULL
     res$leaders <- .rlr_refresh_leaders(leaders_path, rows, memo_summary_fetcher)
-    res$game_details <- .rlr_refresh_game_details(games_dir, rows, memo_summary_fetcher, now = now)
+    res$game_details <- .rlr_refresh_game_details(
+      games_dir,
+      rows_with_slate_labels(rows),
+      memo_summary_fetcher,
+      now = now,
+      create_missing = create_missing_details,
+      source = "nightly_preliminary",
+      season = payload$season,
+      season_label = payload$season_label
+    )
+    # Reconcile has_box_score / has_game_detail flags on matchups_slates.json
+    # for any newly written games/<id>.json (contract #2 bijection). Never
+    # touches any prediction or probability column.
+    upd <- res$game_details$updated_ids %||% character(0)
+    if (length(upd) > 0L) {
+      hit <- payload$matchups$game_id %in% upd & .rlr_is_true(payload$matchups$is_completed)
+      changed_flags <- FALSE
+      if (any(hit)) {
+        if ("has_box_score" %in% names(payload$matchups) && any(!.rlr_is_true(payload$matchups$has_box_score[hit]))) {
+          payload$matchups$has_box_score[hit] <<- TRUE
+          changed_flags <- TRUE
+        }
+        if ("has_game_detail" %in% names(payload$matchups) && any(!.rlr_is_true(payload$matchups$has_game_detail[hit]))) {
+          payload$matchups$has_game_detail[hit] <<- TRUE
+          changed_flags <- TRUE
+        }
+      }
+      if (changed_flags) {
+        payload$generated_at <<- format(now, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+        if (write_json_if_changed(payload, payload_path)) {
+          res$file <- payload_path
+        }
+      }
+    }
     res
   }
 

@@ -196,5 +196,18 @@ before <- tools::md5sum(file.path(md, "data_manifest.json"))
 check(identical(unname(tools::md5sum(file.path(md, "data_manifest.json"))), unname(before)),
       "dry-run refresh is a no-op")
 
+cat("\n(z) every dataset carries a plain-language description (front-office llms.txt)\n")
+pub <- setdiff(list.files(file.path(REPO_ROOT, "web", "public", "data"), pattern = "[.]json$"), "data_manifest.json")
+undescribed <- pub[!vapply(pub, function(f) is.character(DM_DESCRIPTIONS[[f]]) && nzchar(DM_DESCRIPTIONS[[f]]), logical(1))]
+check(length(undescribed) == 0L,
+      sprintf("every published payload has a DM_DESCRIPTIONS line%s",
+              if (length(undescribed)) paste0(" (missing: ", paste(undescribed, collapse = ", "), ")") else ""))
+check(all(vapply(DM_SUBDIR_SPEC, function(s) is.character(s$description) && nzchar(s$description), logical(1))),
+      "every DM_SUBDIR_SPEC folder has a description")
+check(identical(sm$datasets[["defensive_metrics.json"]]$description, DM_DESCRIPTIONS[["defensive_metrics.json"]]),
+      "written entries carry the dataset's description")
+check(identical(rm_$datasets[["rotations/index.json"]]$description, DM_SUBDIR_SPEC$rotations$description),
+      "subfolder entries carry the folder's description")
+
 cat(sprintf("\n%d passed, %d failed\n", n_pass, n_fail))
 quit(status = if (n_fail == 0L) 0L else 1L)

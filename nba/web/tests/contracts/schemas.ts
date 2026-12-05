@@ -1347,6 +1347,7 @@ export const GameDetailEnvelopeSchema = z
     endpoint: z.literal('game_detail'),
     season: z.number().int().positive(),
     season_label: seasonSpan,
+    source: z.string().min(1).optional(),
     data: GameDetailPayloadSchema,
   })
   .strict();

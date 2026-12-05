@@ -18,6 +18,8 @@ export interface GameDetailEnvelope {
   season: number;
   /** Human-facing span, e.g. "2026-2027". */
   season_label: string;
+  /** Optional provenance tag (e.g. "nightly_preliminary"); omitted once morning-finalized. */
+  source?: string;
   data: GameDetailPayload;
 }
 
