@@ -117,3 +117,37 @@ test('real sport fixtures parse and summarize', () => {
     assert.ok(D.freshness(fixture(s, 'data_manifest')).through);
   }
 });
+
+test('archivedIds keeps only archived games from flow/_state.json', () => {
+  assert.deepEqual(D.archivedIds({ games: { a: { status: 'archived' }, b: { status: 'pending' }, c: null } }), { a: true });
+  assert.deepEqual(D.archivedIds(null), {});
+  assert.deepEqual(D.archivedIds({ games: {} }), {});
+});
+
+test('eventIdMap maps nflverse game_id to ESPN event id', () => {
+  assert.deepEqual(D.eventIdMap({ games: [
+    { game_id: '2026_13_KC_LA', espn_event_id: '401872999' },
+    { game_id: '2026_13_X_Y', espn_event_id: 401873000 },
+    { game_id: '2026_13_NO_EV', espn_event_id: '' },
+    { espn_event_id: '1' }
+  ] }), { '2026_13_KC_LA': '401872999', '2026_13_X_Y': '401873000' });
+  assert.deepEqual(D.eventIdMap(null), {});
+});
+
+test('replayHref links final games with a published archive to the Game flow tab', () => {
+  const nba = { archived: { '401909450': true }, eventIds: null };
+  const g = { game_id: '401909450', final: true };
+  assert.equal(D.replayHref('nba', g, nba), 'nba/matchups/?game=401909450&section=flow');
+  assert.equal(D.replayHref('nba', { ...g, final: false }, nba), null);
+  assert.equal(D.replayHref('nba', { ...g, game_id: '401909451' }, nba), null);
+  assert.equal(D.replayHref('nba', g, undefined), null);
+  assert.equal(D.replayHref('wnba', g, nba), null);
+  assert.equal(D.replayHref('mlb', g, nba), null);
+
+  const nfl = { archived: { '401872999': true }, eventIds: { '2026_13_KC_LA': '401872999' } };
+  assert.equal(D.replayHref('nfl', { game_id: '2026_13_KC_LA', final: true }, nfl),
+    'nfl/matchups/?game=2026_13_KC_LA&section=flow');
+  assert.equal(D.replayHref('nfl', { game_id: '2026_13_BUF_NYJ', final: true }, nfl), null);
+  // NFL is never matched on the raw game_id.
+  assert.equal(D.replayHref('nfl', { game_id: '401872999', final: true }, nfl), null);
+});
