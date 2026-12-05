@@ -19,6 +19,8 @@ import {
 import type { PlayerLeadersPayload } from './playerLeadersTypes';
 import type { MomentumPayload } from './momentumTypes';
 import type { MomentumMethodologyPayload } from './momentumMethodologyTypes';
+import { parseLiveWpModel, type LiveWpModel } from './live/situationWp';
+import { parseLiveQbRosters, type LiveQbRosters } from './live/qbChange';
 
 function readJsonFile<T>(filename: string): T {
   const filePath = path.join(process.cwd(), 'public', 'data', filename);
@@ -143,4 +145,38 @@ export function getLiveEventIds(): Record<string, string> {
     if ((typeof ev === 'string' && ev.length > 0) || typeof ev === 'number') out[g.game_id] = String(ev);
   }
   return out;
+}
+
+/**
+ * Situation-aware live win-probability model (NFL_analytics#281), exported by the R
+ * research as live_wp_model.json. Null when the file is absent or fails the contract,
+ * so the page keeps today's score-and-clock number; never throws at build.
+ */
+export function getLiveWpModel(): LiveWpModel | null {
+  const filePath = path.join(process.cwd(), 'public', 'data', 'live_wp_model.json');
+  try {
+    if (!fs.existsSync(filePath)) return null;
+    const parsed = parseLiveWpModel(JSON.parse(fs.readFileSync(filePath, 'utf-8')));
+    if (parsed.ok) return parsed.model;
+    console.error(`live_wp_model.json failed the contract (${parsed.error}); using the score-and-clock live number.`);
+    return null;
+  } catch (error) {
+    console.error('Error reading live_wp_model.json:', error);
+    return null;
+  }
+}
+
+/**
+ * Live QB rosters and the QB-change shift (live_qb_rosters.json, NFL_analytics#282).
+ * Optional input: null when the file is absent, unreadable or fails the contract,
+ * so the live layer simply makes no QB-change adjustment.
+ */
+export function getLiveQbRosters(): LiveQbRosters | null {
+  const filePath = path.join(process.cwd(), 'public', 'data', 'live_qb_rosters.json');
+  if (!fs.existsSync(filePath)) return null;
+  try {
+    return parseLiveQbRosters(JSON.parse(fs.readFileSync(filePath, 'utf-8')));
+  } catch {
+    return null;
+  }
 }

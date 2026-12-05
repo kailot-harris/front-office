@@ -8,14 +8,16 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import fs from 'fs';
 import * as data from '../../lib/data';
 import { DATASET_FILES } from '../helpers/datasets';
+import synthetic from '../fixtures/live/wp_model_synthetic.json';
 
 afterEach(() => vi.restoreAllMocks());
 
 describe('every getter reads its file and returns parsed data', () => {
   const getters = Object.keys(DATASET_FILES) as Array<keyof typeof DATASET_FILES>;
   const parameterizedGetters = ['getGameDetail'];
-  // Live companion: read sidecar files (live_params.json, nfl_team_crosswalk.json), checked below.
-  const liveGetters = ['getLiveEventIds', 'getLiveParams'];
+  // Live companion: read sidecar files (live_params.json, nfl_team_crosswalk.json,
+  // optional live_wp_model.json, live_qb_rosters.json), checked below.
+  const liveGetters = ['getLiveEventIds', 'getLiveParams', 'getLiveWpModel', 'getLiveQbRosters'];
 
   it.each(getters)('%s() does not throw', (name) => {
     const fn = data[name] as () => unknown;
@@ -79,5 +81,52 @@ describe('live companion getters', () => {
       expect(gameId).toMatch(/^\d{4}_\d{2}_[A-Z]+_[A-Z]+$/);
       expect(ev).toMatch(/^\d+$/);
     }
+  });
+});
+
+describe('getLiveWpModel (situation-aware live WP, optional file)', () => {
+  it('never throws, and returns null or a validated model for the real public/data', () => {
+    expect(() => data.getLiveWpModel()).not.toThrow();
+    const m = data.getLiveWpModel();
+    if (m !== null) expect(['shipped', 'not_shipped']).toContain(m.status);
+  });
+  it('returns null when the file is absent', () => {
+    vi.spyOn(fs, 'existsSync').mockReturnValue(false);
+    expect(data.getLiveWpModel()).toBeNull();
+  });
+  it('returns the validated model when the file passes the contract', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(fs, 'existsSync').mockReturnValue(true);
+    vi.spyOn(fs, 'readFileSync').mockReturnValue(JSON.stringify(synthetic.model) as never);
+    expect(data.getLiveWpModel()?.selected_family).toBe('logistic');
+  });
+  it('returns null for malformed JSON or a payload that fails the contract', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.spyOn(fs, 'existsSync').mockReturnValue(true);
+    const read = vi.spyOn(fs, 'readFileSync').mockReturnValue('{ "schema_version": ' as never);
+    expect(data.getLiveWpModel()).toBeNull();
+    read.mockReturnValue(JSON.stringify({ ...synthetic.model, status: 'shipped', gate: { passed: false } }) as never);
+    expect(data.getLiveWpModel()).toBeNull();
+  });
+});
+
+describe('getLiveQbRosters', () => {
+  it('reads the live QB rosters when the file is valid', () => {
+    const r = data.getLiveQbRosters();
+    expect(r).not.toBeNull();
+    expect(Object.keys(r!.teams).length).toBe(32);
+  });
+
+  it('returns null when the file is absent', () => {
+    vi.spyOn(fs, 'existsSync').mockReturnValue(false);
+    expect(data.getLiveQbRosters()).toBeNull();
+  });
+
+  it('returns null when the file is malformed or breaks the contract', () => {
+    vi.spyOn(fs, 'existsSync').mockReturnValue(true);
+    const read = vi.spyOn(fs, 'readFileSync').mockReturnValue('{ "teams": [' as never);
+    expect(data.getLiveQbRosters()).toBeNull();
+    read.mockReturnValue('{ "schema_version": 1, "status": "shipped" }' as never);
+    expect(data.getLiveQbRosters()).toBeNull();
   });
 });

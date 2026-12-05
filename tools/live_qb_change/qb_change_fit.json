@@ -1,0 +1,146 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-04T21:14:11Z",
+  "code_commit": "3b340dc127a18f65debb6a580e031bc8c3964f5f",
+  "status": "shipped",
+  "margin_shift_pts": -0.159372639190617,
+  "min_consecutive_passes": 2,
+  "backtest": {
+    "metric": "log_loss",
+    "formula": "today's score-and-clock formula, pnorm((lead + m f) / (sigma sqrt f))",
+    "pregame_margin_source": "production Elo walk-forward (tools/elo_model.R), elo_margin_pts, leak-free",
+    "train_seasons": [2002, 2025],
+    "n_train_changes": 1417,
+    "shift_se_model": 0.617218130982721,
+    "shift_ci95_bootstrap": [-1.41518778156285, 1.1086483236586],
+    "test_season": 2026,
+    "n_games": 30,
+    "n_plays": 1606,
+    "shifted_log_loss": 0.495010794924596,
+    "unshifted_log_loss": 0.495774385116995,
+    "diff_ci95": [-0.00300920888587362, 0.00133357705643499],
+    "bootstrap_n": 2000,
+    "bootstrap_seed": 282,
+    "passed": true,
+    "cv": [
+      {
+        "season": 2018,
+        "train_seasons": [2002, 2017],
+        "n_train_changes": 956,
+        "shift": -0.304622589324466,
+        "n_games": 39,
+        "n_plays": 1672,
+        "shifted_log_loss": 0.520081924387929,
+        "unshifted_log_loss": 0.523075563425581
+      },
+      {
+        "season": 2019,
+        "train_seasons": [2002, 2018],
+        "n_train_changes": 998,
+        "shift": -0.460908863589363,
+        "n_games": 40,
+        "n_plays": 2171,
+        "shifted_log_loss": 0.235685275971979,
+        "unshifted_log_loss": 0.231715486408597
+      },
+      {
+        "season": 2020,
+        "train_seasons": [2002, 2019],
+        "n_train_changes": 1039,
+        "shift": -0.397954225028474,
+        "n_games": 59,
+        "n_plays": 2579,
+        "shifted_log_loss": 0.303990991516745,
+        "unshifted_log_loss": 0.303937265951963
+      },
+      {
+        "season": 2021,
+        "train_seasons": [2002, 2020],
+        "n_train_changes": 1100,
+        "shift": -0.455102008439888,
+        "n_games": 55,
+        "n_plays": 2486,
+        "shifted_log_loss": 0.171314936443586,
+        "unshifted_log_loss": 0.171012049282986
+      },
+      {
+        "season": 2022,
+        "train_seasons": [2002, 2021],
+        "n_train_changes": 1160,
+        "shift": -0.208106214371398,
+        "n_games": 58,
+        "n_plays": 2726,
+        "shifted_log_loss": 0.381979990406956,
+        "unshifted_log_loss": 0.379900769214421
+      },
+      {
+        "season": 2023,
+        "train_seasons": [2002, 2022],
+        "n_train_changes": 1227,
+        "shift": -0.122984775019849,
+        "n_games": 63,
+        "n_plays": 3003,
+        "shifted_log_loss": 0.465521467871307,
+        "unshifted_log_loss": 0.465662476783017
+      },
+      {
+        "season": 2024,
+        "train_seasons": [2002, 2023],
+        "n_train_changes": 1295,
+        "shift": -0.111575630744407,
+        "n_games": 54,
+        "n_plays": 2577,
+        "shifted_log_loss": 0.493668560803666,
+        "unshifted_log_loss": 0.493435442278084
+      },
+      {
+        "season": 2025,
+        "train_seasons": [2002, 2024],
+        "n_train_changes": 1355,
+        "shift": -0.354582799870334,
+        "n_games": 57,
+        "n_plays": 2351,
+        "shifted_log_loss": 0.551057621568541,
+        "unshifted_log_loss": 0.548600626326103
+      }
+    ],
+    "cv_pooled": {
+      "n_plays": 19565,
+      "shifted_log_loss": 0.388351146547294,
+      "unshifted_log_loss": 0.387526907659057,
+      "diff_ci95": [-7.71488992168504e-05, 0.00171545533771114]
+    },
+    "changes_by_season": {
+      "2002": 60,
+      "2003": 77,
+      "2004": 56,
+      "2005": 69,
+      "2006": 54,
+      "2007": 92,
+      "2008": 57,
+      "2009": 76,
+      "2010": 63,
+      "2011": 54,
+      "2012": 46,
+      "2013": 54,
+      "2014": 56,
+      "2015": 49,
+      "2016": 46,
+      "2017": 47,
+      "2018": 42,
+      "2019": 41,
+      "2020": 61,
+      "2021": 60,
+      "2022": 67,
+      "2023": 68,
+      "2024": 60,
+      "2025": 62,
+      "2026": 32
+    },
+    "name_check": {
+      "season": 2026,
+      "passers": 71,
+      "matched": 71
+    }
+  }
+}

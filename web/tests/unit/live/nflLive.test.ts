@@ -55,8 +55,51 @@ describe('ESPN adapter', () => {
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     expect(r.game).toMatchObject({ eventId: '401873098', state: 'in', period: 2, clockSec: 312, home: { abbr: 'ATL', score: 10 }, away: { abbr: 'DET', score: 14 } });
-    expect(r.game.situation).toEqual({ possession: '1', downDistance: '3rd & 4', ballOn: 'DET 38', redZone: false });
+    expect(r.game.situation).toEqual({
+      possession: '1', downDistance: '3rd & 4', ballOn: 'DET 38', redZone: false,
+      possSide: 'home', down: 3, distance: 4, yardline100: 38, homeTimeouts: null, awayTimeouts: null,
+    });
     expect(JSON.stringify(r.game)).not.toContain('must be dropped');
+  });
+  const withSituation = (situation: object) => {
+    const r = adaptEvent({ ...event, competitions: [{ ...event.competitions[0], situation }] });
+    if (!r.ok) throw new Error('event did not parse');
+    return r.game.situation;
+  };
+  it('derives yardline_100 on both halves of the field and at midfield', () => {
+    // ATL (id 1) is home, DET (id 8) is away.
+    expect(withSituation({ possession: '1', possessionText: 'ATL 30' })?.yardline100).toBe(70); // home ball, own half
+    expect(withSituation({ possession: '1', possessionText: 'DET 12' })?.yardline100).toBe(12); // home ball, opponent half
+    expect(withSituation({ possession: '8', possessionText: 'DET 25' })?.yardline100).toBe(75); // away ball, own half
+    expect(withSituation({ possession: '8', possessionText: 'ATL 41' })?.yardline100).toBe(41); // away ball, opponent half
+    expect(withSituation({ possession: '8', possessionText: 'ATL 50' })?.yardline100).toBe(50);
+    expect(withSituation({ possession: '1', possessionText: '50' })?.yardline100).toBe(50);
+    expect(withSituation({ possession: '8', possessionText: 'ATL 1' })?.yardline100).toBe(1);
+    expect(withSituation({ possession: '1', possessionText: 'ATL 1' })?.yardline100).toBe(99);
+  });
+  it('uses ESPN yardLine (yards from the home goal line) only when possessionText is absent', () => {
+    expect(withSituation({ possession: '1', yardLine: 20, down: 1 })?.yardline100).toBe(80);
+    expect(withSituation({ possession: '8', yardLine: 71, down: 1 })?.yardline100).toBe(71);
+    expect(withSituation({ possession: '8', yardLine: 50, down: 1 })?.yardline100).toBe(50);
+    expect(withSituation({ possession: '8', possessionText: 'DET 25', yardLine: 3 })?.yardline100).toBe(75);
+  });
+  it('reads down, distance, possession side and timeouts; nulls for missing or malformed values', () => {
+    const s = withSituation({ down: 2, distance: 7, possession: '8', possessionText: 'ATL 41', homeTimeouts: 3, awayTimeouts: 0 });
+    expect(s).toMatchObject({ possSide: 'away', down: 2, distance: 7, yardline100: 41, homeTimeouts: 3, awayTimeouts: 0 });
+    const m = withSituation({ down: 0, distance: 'x', possession: '99', possessionText: 'XYZ 30', homeTimeouts: 5, awayTimeouts: '2' });
+    expect(m).toMatchObject({ possSide: null, down: null, distance: null, yardline100: null, homeTimeouts: null, awayTimeouts: null });
+    const u = withSituation({ down: -1, possession: '1', possessionText: 'ATL 35', homeTimeouts: 2.5 });
+    expect(u).toMatchObject({ possSide: 'home', down: null, yardline100: 65, homeTimeouts: null, awayTimeouts: null });
+    expect(withSituation({ possession: '1', possessionText: 'XYZ 30' })?.yardline100).toBeNull(); // unknown team
+    expect(withSituation({ possession: '1', possessionText: 'ATL' })?.yardline100).toBeNull();
+    expect(withSituation({ possessionText: 'ATL 30' })).toMatchObject({ possSide: null, yardline100: null });
+    expect(() => withSituation({ down: { nested: true }, possession: 7, isRedZone: 'yes' })).not.toThrow();
+    expect(withSituation({ down: { nested: true }, possession: 7, isRedZone: 'yes' })).toBeNull();
+  });
+  it('still drops odds and every other non-whitelisted field from the situation', () => {
+    const s = withSituation({ down: 1, distance: 10, possession: '1', possessionText: 'ATL 25', odds: { details: 'must be dropped' }, lastPlay: { text: 'x' } });
+    expect(Object.keys(s ?? {}).sort()).toEqual(['awayTimeouts', 'ballOn', 'distance', 'down', 'downDistance', 'homeTimeouts', 'possSide', 'possession', 'redZone', 'yardline100']);
+    expect(JSON.stringify(s)).not.toContain('must be dropped');
   });
   it('tolerates a missing situation and rejects a bad score', () => {
     const noSit = { ...event, competitions: [{ competitors: event.competitions[0].competitors }] };

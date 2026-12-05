@@ -1,0 +1,120 @@
+{
+  "_comment": "Hand-built synthetic model for the evaluator tests (NFL_analytics#281). Not a fitted model; every number is chosen to make the arithmetic easy to check by hand. `model` is a full contract export (logistic); `specs` holds a tiny full/no_timeouts pair for each family.",
+  "model": {
+    "schema_version": 1,
+    "generated_at": "2026-12-04T00:00:00Z",
+    "code_commit": "0000000000000000000000000000000000000000",
+    "status": "shipped",
+    "selected_family": "logistic",
+    "feature_constants": { "frac_eps": 0.01 },
+    "ep_table": {
+      "ydstogo_breaks": [1, 10],
+      "yardline_breaks": [1, 99],
+      "values": [
+        [[6, -2], [5, -3]],
+        [[5, -2], [4, -3]],
+        [[4, -2], [3, -3]],
+        [[3, -2], [2, -3]]
+      ]
+    },
+    "variants": {
+      "full": {
+        "family": "logistic",
+        "intercept": 0.1,
+        "coef": { "lead_scaled": 0.05, "poss_home": 0.2, "ep_home": 0.1, "pregame_x_frac": 0.08, "timeouts_diff": 0.15, "lead*is_ot": 0.3 }
+      },
+      "no_timeouts": {
+        "family": "logistic",
+        "intercept": 0.1,
+        "coef": { "lead_scaled": 0.05, "poss_home": 0.2, "ep_home": 0.1, "pregame_x_frac": 0.08, "lead*is_ot": 0.3 }
+      }
+    },
+    "gate": { "test_season": 2026, "n_games": 1, "n_plays": 1, "metric": "log_loss", "new_log_loss": 1, "old_log_loss": 1, "diff_ci95": [0, 0], "new_calibration_error": 0, "old_calibration_error": 0, "passed": true },
+    "cv": []
+  },
+  "specs": {
+    "logistic": {
+      "full": {
+        "family": "logistic",
+        "intercept": 0.1,
+        "coef": { "lead_scaled": 0.05, "poss_home": 0.2, "ep_home": 0.1, "pregame_x_frac": 0.08, "timeouts_diff": 0.15, "lead*is_ot": 0.3 }
+      },
+      "no_timeouts": {
+        "family": "logistic",
+        "intercept": 0.1,
+        "coef": { "lead_scaled": 0.05, "poss_home": 0.2, "ep_home": 0.1, "pregame_x_frac": 0.08, "lead*is_ot": 0.3 }
+      }
+    },
+    "gam": {
+      "full": {
+        "family": "gam",
+        "intercept": -0.2,
+        "terms": [
+          { "type": "linear", "feature": "lead", "coef": 0.1 },
+          { "type": "smooth1d", "feature": "frac_left", "x": [0, 0.5, 1], "y": [0.4, 0, -0.4] },
+          { "type": "smooth2d", "features": ["yardline_100", "poss_home"], "x": [0, 100], "y": [-1, 1], "z": [[-0.5, 0.6], [0.3, -0.2]] },
+          { "type": "linear", "feature": "home_timeouts", "coef": 0.05 }
+        ]
+      },
+      "no_timeouts": {
+        "family": "gam",
+        "intercept": -0.2,
+        "terms": [
+          { "type": "linear", "feature": "lead", "coef": 0.1 },
+          { "type": "smooth1d", "feature": "frac_left", "x": [0, 0.5, 1], "y": [0.4, 0, -0.4] },
+          { "type": "smooth2d", "features": ["yardline_100", "poss_home"], "x": [0, 100], "y": [-1, 1], "z": [[-0.5, 0.6], [0.3, -0.2]] }
+        ]
+      }
+    },
+    "xgboost": {
+      "full": {
+        "family": "xgboost",
+        "base_margin": 0.3,
+        "features": ["lead", "yardline_100", "home_timeouts"],
+        "trees": [
+          { "nodeid": 0, "split": "lead", "split_condition": 0, "yes": 1, "no": 2, "missing": 1,
+            "children": [{ "nodeid": 1, "leaf": -0.4 }, { "nodeid": 2, "leaf": 0.6 }] },
+          { "nodeid": 0, "split": "yardline_100", "split_condition": 20, "yes": 1, "no": 2, "missing": 2,
+            "children": [
+              { "nodeid": 1, "split": "home_timeouts", "split_condition": 2, "yes": 3, "no": 4, "missing": 4,
+                "children": [{ "nodeid": 3, "leaf": 0.1 }, { "nodeid": 4, "leaf": 0.25 }] },
+              { "nodeid": 2, "leaf": -0.05 }
+            ] }
+        ]
+      },
+      "no_timeouts": {
+        "family": "xgboost",
+        "base_margin": 0.3,
+        "features": ["lead", "yardline_100"],
+        "trees": [
+          { "nodeid": 0, "split": "lead", "split_condition": 0, "yes": 1, "no": 2, "missing": 1,
+            "children": [{ "nodeid": 1, "leaf": -0.4 }, { "nodeid": 2, "leaf": 0.6 }] },
+          { "nodeid": 0, "split": "yardline_100", "split_condition": 20, "yes": 1, "no": 2, "missing": 2,
+            "children": [{ "nodeid": 1, "leaf": 0.2 }, { "nodeid": 2, "leaf": -0.05 }] }
+        ]
+      }
+    },
+    "nnet": {
+      "full": {
+        "family": "nnet",
+        "features": ["lead", "frac_left", "home_timeouts"],
+        "center": [0, 0.5, 1.5],
+        "scale": [7, 0.25, 1],
+        "W1": [[0.5, -0.2, 0.1], [-0.3, 0.4, 0]],
+        "b1": [0.1, -0.1],
+        "W2": [1.2, -0.7],
+        "b2": 0.05
+      },
+      "no_timeouts": {
+        "family": "nnet",
+        "features": ["lead", "frac_left"],
+        "center": [0, 0.5],
+        "scale": [7, 0.25],
+        "W1": [[0.5, -0.2], [-0.3, 0.4]],
+        "b1": [0.1, -0.1],
+        "W2": [1.2, -0.7],
+        "b2": 0.05
+      }
+    }
+  }
+}

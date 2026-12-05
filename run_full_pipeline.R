@@ -384,6 +384,15 @@ run_stage("export_live_params.R", "Export Live Parameters & ESPN Team Crosswalk 
           call_fn = "run_export_live_params",
           output = WEB_LIVE_LAYER_FILES)
 
+# Stage 14.0c: Live QB rosters + QB-change shift (export_live_qb_rosters.R, NFL_analytics#282).
+# Must run after team_ratings_engine.R (the stage that decides each team's pre-game starter from
+# the depth chart; this export reads the same latest pos_rank 1 QB) and daily_ingest.R
+# (CACHE_ROSTERS, CACHE_SCHEDULES). Copies the back-test verdict from LIVE_QB_CHANGE_FIT_FILE.
+# Declared as this stage's own strict output (not a WEB_DATA_FILES member).
+run_stage("export_live_qb_rosters.R", "Export Live QB Rosters & QB-Change Shift (live_qb_rosters.json)",
+          call_fn = "run_export_live_qb_rosters",
+          output = WEB_JSON_LIVE_QB_ROSTERS, strict_output = TRUE)
+
 # ------------------------------------------------------------------------------
 # Stages 14.1–14.4: Specialty Web Dataset Builders
 # ------------------------------------------------------------------------------

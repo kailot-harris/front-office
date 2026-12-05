@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "sport": "nfl",
-  "generated_at": "2026-12-04T22:08:05Z",
-  "schedule_through_date": "2026-12-03",
+  "generated_at": "2026-12-04T23:19:54Z",
+  "schedule_through_date": null,
   "datasets": {
     "clutch_leverage_metrics.json": {
       "builder": "build_clutch_dataset.R",
@@ -50,6 +50,30 @@
       "coverage_note": "Model constants for the in-game live layer (config.R); carries no game date",
       "static": false,
       "max_lag_days": 8,
+      "lifecycle": "live"
+    },
+    "live_qb_rosters.json": {
+      "builder": "export_live_qb_rosters.R",
+      "generated_at": "2026-12-04T21:14:15Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "192ba91391df57845d068db94f0212637a5b0867b77cffbd90030ec4071c9d42",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "coverage_note": "Quarterback lists, pre-game starters and the QB-change shift for the in-game live layer; carries no game date",
+      "static": false,
+      "max_lag_days": 8,
+      "lifecycle": "live"
+    },
+    "live_wp_model.json": {
+      "builder": "tools/live_wp_model/run_bakeoff.R",
+      "generated_at": "2026-12-04T22:41:28Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "59d064c5a6bd5cd71b05f2e21fbc3fb4a1b503aaf5f1a2063737d6dc23e539b0",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "coverage_note": "Model research result; carries no game date",
+      "static": true,
+      "static_reason": "Live win-probability model (#281): fitted coefficients, EP table, bake-off CV and ship-gate result at the code commit recorded inside the file; rewritten by tools/live_wp_model/run_bakeoff.R only when the model is re-fitted, never by the daily pipeline",
       "lifecycle": "live"
     },
     "matchups_current_week.json": {

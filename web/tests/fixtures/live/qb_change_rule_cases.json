@@ -1,0 +1,24 @@
+{
+  "_doc": "Shared cases for the live QB-change rule (NFL_analytics#282). Run by tests/test_live_qb_change.R (qbc_rule_states) and web/tests/unit/live/qbChange.test.ts (ruleStates); both must give `expected`, the change state after each thrown pass.",
+  "cases": [
+    { "name": "two consecutive backup passes trigger", "starter": "S", "min_passes": 2,
+      "passers": ["S", "S", "B", "B"], "is_qb": [true, true, true, true], "expected": [false, false, false, true] },
+    { "name": "one backup pass does not trigger", "starter": "S", "min_passes": 2,
+      "passers": ["S", "B", "S", "S"], "is_qb": [true, true, true, true], "expected": [false, false, false, false] },
+    { "name": "starter returning clears the change", "starter": "S", "min_passes": 2,
+      "passers": ["B", "B", "B", "S", "B"], "is_qb": [true, true, true, true, true], "expected": [false, true, true, false, false] },
+    { "name": "trick-play pass by a non-QB neither counts nor breaks the streak", "starter": "S", "min_passes": 2,
+      "passers": ["S", "B", "RB", "B", "RB", "RB"], "is_qb": [true, true, false, true, false, false], "expected": [false, false, false, true, true, true] },
+    { "name": "trick plays alone never trigger", "starter": "S", "min_passes": 2,
+      "passers": ["S", "WR", "WR", "WR"], "is_qb": [true, false, false, false], "expected": [false, false, false, false] },
+    { "name": "two different backups one pass each do not trigger", "starter": "S", "min_passes": 2,
+      "passers": ["B", "C", "B", "C"], "is_qb": [true, true, true, true], "expected": [false, false, false, false] },
+    { "name": "a second backup takes over while the change is active", "starter": "S", "min_passes": 2,
+      "passers": ["B", "B", "C", "C"], "is_qb": [true, true, true, true], "expected": [false, true, true, true] },
+    { "name": "no known starter: never active", "starter": null, "min_passes": 2,
+      "passers": ["B", "B", "B"], "is_qb": [true, true, true], "expected": [false, false, false] },
+    { "name": "a three-pass rule needs three", "starter": "S", "min_passes": 3,
+      "passers": ["B", "B", "S", "B", "B", "B"], "is_qb": [true, true, true, true, true, true], "expected": [false, false, false, false, false, true] },
+    { "name": "no passes", "starter": "S", "min_passes": 2, "passers": [], "is_qb": [], "expected": [] }
+  ]
+}

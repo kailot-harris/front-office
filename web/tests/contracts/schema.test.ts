@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 import { DATASET_SCHEMAS, PassingChartSchema } from './schemas';
-import { DATA_DIR, DATA_MANIFEST_FILE, DATASET_FILES, LANDING_DIGEST_FILE, LIVE_PARAMS_FILE, PASSING_DIR, TEAM_CROSSWALK_FILE, loadRaw, passingIndex, readQbPassingFile } from '../helpers/datasets';
+import { DATA_DIR, DATA_MANIFEST_FILE, DATASET_FILES, LANDING_DIGEST_FILE, LIVE_PARAMS_FILE, LIVE_QB_ROSTERS_FILE, LIVE_WP_MODEL_FILE, PASSING_DIR, TEAM_CROSSWALK_FILE, loadRaw, passingIndex, readQbPassingFile } from '../helpers/datasets';
 
 describe('dataset files exist and are well-formed JSON', () => {
   it.each(Object.entries(DATASET_FILES))(
@@ -29,8 +29,9 @@ describe('dataset files exist and are well-formed JSON', () => {
     // are in DATASET_FILES.
     // live_params.json and nfl_team_crosswalk.json (NFL_analytics#268) are for the
     // in-game live layer and are validated in live_params.contract.test.ts.
+    // live_wp_model.json (NFL_analytics#281) is read by getLiveWpModel and checked by situationWpParity.test.ts.
     const referenced = new Set<string>([
-      ...Object.values(DATASET_FILES), DATA_MANIFEST_FILE, LANDING_DIGEST_FILE, LIVE_PARAMS_FILE, TEAM_CROSSWALK_FILE,
+      ...Object.values(DATASET_FILES), DATA_MANIFEST_FILE, LANDING_DIGEST_FILE, LIVE_PARAMS_FILE, LIVE_QB_ROSTERS_FILE, LIVE_WP_MODEL_FILE, TEAM_CROSSWALK_FILE,
     ]);
     const orphans = onDisk.filter((f) => !referenced.has(f));
     expect(orphans, `orphaned dataset files in public/data/: ${orphans.join(', ')}`).toEqual([]);

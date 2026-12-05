@@ -1,5 +1,5 @@
 import React, { Suspense } from 'react';
-import { getLiveEventIds, getLiveParams, getMatchupsData } from '@/lib/data';
+import { getLiveEventIds, getLiveParams, getLiveQbRosters, getLiveWpModel, getMatchupsData } from '@/lib/data';
 import { LiveToday, type LiveTrackedGame } from '@/components/live/LiveToday';
 import { MatchupsClient } from '@/components/MatchupsClient';
 import { Swords } from 'lucide-react';
@@ -16,6 +16,8 @@ export default function MatchupsPage() {
   const dataset = getMatchupsData();
   const { sigma } = getLiveParams();
   const eventIds = getLiveEventIds();
+  const wpModel = getLiveWpModel();
+  const qbRosters = getLiveQbRosters();
   // This week's and next week's games with an ESPN event id; the panel keeps only today's (ET) in the browser.
   // Finished games stay in: a same-day score refresh marks them completed while they are still on today's slate.
   const liveGames: LiveTrackedGame[] = dataset.matchups
@@ -80,7 +82,7 @@ export default function MatchupsPage() {
         </p>
       </HowToRead>
 
-      <LiveToday games={liveGames} sigma={sigma} now={simToday} />
+      <LiveToday games={liveGames} sigma={sigma} wpModel={wpModel} qbRosters={qbRosters} now={simToday} />
 
       {/* Main Interactive Client */}
       <Suspense fallback={<div className="p-8 text-center text-slate-500 font-mono">Loading matchups...</div>}>

@@ -3,6 +3,10 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import fixture from '../fixtures/live/espn_summary_kc_la_final.json';
 import { LiveToday, type LiveTrackedGame } from '@/components/live/LiveToday';
 import { DETAIL_TABS } from '@/components/live/GameDetail';
+import rostersFile from '../../public/data/live_qb_rosters.json';
+import { parseLiveQbRosters } from '@/lib/live/qbChange';
+import synthetic from '../fixtures/live/wp_model_synthetic.json';
+import { parseLiveWpModel, type LiveWpModel } from '@/lib/live/situationWp';
 
 const NOW = new Date('2026-12-06T19:30:00Z'); // 2:30 PM ET, Sunday Dec 6
 const games: LiveTrackedGame[] = [
@@ -106,5 +110,118 @@ describe('LiveToday (NFL)', () => {
     await waitFor(() => expect(screen.queryByText(/Loading play-by-play/)).toBeNull());
     fireEvent.click(screen.getByRole('tab', { name: 'Box score' }));
     expect(screen.getByText('Box score not available yet.')).toBeInTheDocument();
+  });
+});
+
+describe('LiveToday with the situation-aware model (NFL_analytics#281)', () => {
+  const load = (patch: object = {}): LiveWpModel => {
+    const r = parseLiveWpModel({ ...synthetic.model, ...patch });
+    if (!r.ok) throw new Error(r.error);
+    return r.model;
+  };
+  const logistic = (z: number) => 1 / (1 + Math.exp(-z));
+  // ATL (home, id 1) 17, DET 14; Q4 14:24 left is 864 s -> frac_left 0.24, lead_scaled 3/0.5 = 6.
+  // ATL ball at DET 40 (yardline_100 40), 1st & 10. EP from the synthetic table, down 1, ydstogo 10
+  // (row [5, -3]), yardline weight 39/98: 5*59/98 - 3*39/98 = 178/98. Pre-game margin -6.8 passes the kickoff gate.
+  const situation = { down: 1, distance: 10, possession: '1', shortDownDistanceText: '1st & 10', possessionText: 'DET 40', isRedZone: false };
+  const zNoTimeouts = 0.1 + 0.05 * 6 + 0.2 * 1 + 0.1 * (178 / 98) + 0.08 * (-6.8 * 0.24);
+  const zFull = zNoTimeouts + 0.15 * (2 - 1);
+  const scoreboard = (sit: object) => ({ events: [ev('401873098', ['ATL', '17', '1'], ['DET', '14', '8'], 4, 864, 'in', 'STATUS_IN_PROGRESS', { situation: sit })] });
+  const pctOf = (p: number) => `${Math.round(p * 100)}%`;
+  const OLD_BADGE = 'Beta: in-game injuries not counted';
+  const NEW_WORDS = /down, distance, field position, possession and timeouts/;
+
+  it('shows the situation-aware number and the new wording with a shipped model', async () => {
+    mockFetch(scoreboard({ ...situation, homeTimeouts: 2, awayTimeouts: 1 }));
+    render(<LiveToday games={[games[0]]} sigma={12.6} wpModel={load()} now={NOW} />);
+    await screen.findByLabelText(`ATL win probability ${pctOf(logistic(zFull))}`);
+    expect(screen.getByText('Beta: situation-aware; in-game injuries not counted')).toBeInTheDocument();
+    expect(screen.getByTestId('live-wp-caption').textContent).toMatch(NEW_WORDS);
+  });
+
+  it('uses the no_timeouts variant when the feed has no timeouts', async () => {
+    expect(pctOf(logistic(zNoTimeouts))).not.toBe(pctOf(logistic(zFull)));
+    mockFetch(scoreboard({ ...situation, homeTimeouts: 2 }));
+    render(<LiveToday games={[games[0]]} sigma={12.6} wpModel={load()} now={NOW} />);
+    await screen.findByLabelText(`ATL win probability ${pctOf(logistic(zNoTimeouts))}`);
+  });
+
+  it("keeps today's number and wording with a not-shipped model or none", async () => {
+    // Today's formula: Phi((3 - 6.8*0.24) / (12.6*sqrt(0.24))) is about 59%, distinct from both model numbers.
+    for (const wpModel of [load({ status: 'not_shipped' }), null, undefined]) {
+      mockFetch(scoreboard({ ...situation, homeTimeouts: 2, awayTimeouts: 1 }));
+      const { unmount } = render(<LiveToday games={[games[0]]} sigma={12.6} wpModel={wpModel} now={NOW} />);
+      await screen.findByLabelText('ATL win probability 59%');
+      expect(screen.getByText(OLD_BADGE)).toBeInTheDocument();
+      expect(screen.getByTestId('live-wp-caption').textContent).toMatch(/It does not yet use down, distance, field position or who has the ball/);
+      expect(screen.getByTestId('live-wp-caption').textContent).not.toMatch(NEW_WORDS);
+      unmount();
+    }
+  });
+
+  it("falls back to today's number for a poll without down and distance", async () => {
+    mockFetch(scoreboard({ possession: '1', possessionText: 'DET 40' }));
+    render(<LiveToday games={[games[0]]} sigma={12.6} wpModel={load()} now={NOW} />);
+    await screen.findByLabelText('ATL win probability 59%');
+  });
+
+  it('shows a QB-change badge in the followed game only when a backup has taken over', async () => {
+    const kcLa: LiveTrackedGame = { game_id: '2026_13_KC_LA', event_id: '401873096', game_date: '2026-12-06', home_team: 'LA', away_team: 'KC', predicted_margin: 4.2, predicted_home_win_prob: 0.631 };
+    const real = parseLiveQbRosters(rostersFile)!;
+    expect(real).not.toBeNull();
+    // Real rosters: Mahomes and Stafford are the starters, so no change.
+    mockFetch({ events: [ev('401873096', ['LAR', '10', '14'], ['KC', '17', '12'], 4, 0, 'post', 'STATUS_FINAL')] }, fixture);
+    const { unmount } = render(<LiveToday games={[kcLa]} sigma={12.6} now={NOW} qbRosters={real} />);
+    fireEvent.click(await screen.findByRole('button', { name: /Follow this game/ }));
+    await waitFor(() => expect(screen.getByTestId('recent-plays').querySelectorAll('li').length).toBeGreaterThan(0));
+    expect(screen.queryByTestId('qb-change-KC')).toBeNull();
+    expect(screen.queryByTestId('qb-change-LA')).toBeNull();
+    unmount();
+
+    // Same plays, but a roster that names another KC quarterback as the starter: Mahomes' passes read as a backup taking over.
+    const swapped = { ...real, teams: { ...real.teams, KC: { ...real.teams.KC, starter: 'J.Fields' } } };
+    mockFetch({ events: [ev('401873096', ['LAR', '10', '14'], ['KC', '17', '12'], 4, 0, 'post', 'STATUS_FINAL')] }, fixture);
+    render(<LiveToday games={[kcLa]} sigma={12.6} now={NOW} qbRosters={swapped} />);
+    fireEvent.click(await screen.findByRole('button', { name: /Follow this game/ }));
+    await waitFor(() => expect(screen.getByTestId('qb-change-KC').textContent).toBe('KC QB change: P.Mahomes in for J.Fields'));
+    expect(screen.queryByTestId('qb-change-LA')).toBeNull();
+  });
+
+  it('applies the fitted QB-change shift to the followed game when the roster file ships one', async () => {
+    const kcLa: LiveTrackedGame = { game_id: '2026_13_KC_LA', event_id: '401873096', game_date: '2026-12-06', home_team: 'LA', away_team: 'KC', predicted_margin: 4.2, predicted_home_win_prob: 0.631 };
+    const real = parseLiveQbRosters(rostersFile)!;
+    const inPlay = () => ({ events: [ev('401873096', ['LAR', '10', '14'], ['KC', '10', '12'], 3, 600, 'in', 'STATUS_IN_PROGRESS')] });
+    const homePct = () => Number(/LA (\d+)%/.exec(screen.getByTestId('live-card-2026_13_KC_LA').textContent ?? '')![1]);
+    const follow = async (rosters: typeof real) => {
+      mockFetch(inPlay(), fixture);
+      const view = render(<LiveToday games={[kcLa]} sigma={12.6} now={NOW} qbRosters={rosters} />);
+      fireEvent.click(await screen.findByRole('button', { name: /Follow this game/ }));
+      await waitFor(() => expect(screen.getByTestId('recent-plays').querySelectorAll('li').length).toBeGreaterThan(0));
+      return view;
+    };
+    // KC's listed starter is someone else, so Mahomes' passes read as a backup taking over (KC is away).
+    const swapped = (pts: number, status: 'shipped' | 'not_shipped') => ({
+      ...real, status, qb_change: { ...real.qb_change, margin_shift_pts: pts }, teams: { ...real.teams, KC: { ...real.teams.KC, starter: 'J.Fields' } },
+    });
+
+    // No change detected: no note, the unshifted number.
+    let view = await follow(real);
+    const base = homePct();
+    expect(screen.queryByTestId('qb-shift-2026_13_KC_LA')).toBeNull();
+    view.unmount();
+
+    // A large synthetic shift makes the move visible: an away change raises the home margin by the shift.
+    view = await follow(swapped(7, 'shipped'));
+    await waitFor(() => expect(screen.getByTestId('qb-shift-2026_13_KC_LA').textContent).toContain('KC'));
+    expect(homePct()).toBeGreaterThan(base);
+    expect(screen.getByTestId('live-wp-caption').textContent).toContain('backup quarterback takes over');
+    view.unmount();
+
+    // Not shipped: the badge still shows, the number does not move.
+    view = await follow(swapped(7, 'not_shipped'));
+    await waitFor(() => expect(screen.getByTestId('qb-change-KC')).toBeTruthy());
+    expect(screen.queryByTestId('qb-shift-2026_13_KC_LA')).toBeNull();
+    expect(homePct()).toBe(base);
+    view.unmount();
   });
 });
