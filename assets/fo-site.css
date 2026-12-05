@@ -118,6 +118,38 @@
 .fo-themes .fo-motion:not([aria-pressed="true"]) .fo-ic-play,
 .fo-themes .fo-icons[aria-pressed="true"] .fo-ic-iconsoff,
 .fo-themes .fo-icons:not([aria-pressed="true"]) .fo-ic-icons { display: none; }
+
+/* Icon sets. The footer icons button cycles set 1, set 2, off; data-icons on
+   <html> is "on" (set 1), "2" or "off", or unset to follow the theme. Every
+   module link carries both sets (tools/icon_sets/build_icon_sets.mjs) and
+   CSS picks one, so nothing redraws and there is no flash on load. */
+:root[data-icons="2"] { --fo-icon-display: inline-block; }
+.fo-icon.fo-set2,
+:root[data-icons="2"] .fo-icon.fo-set1 { display: none; }
+:root[data-icons="2"] .fo-icon.fo-set2 { display: var(--fo-icon-display, inline-block); }
+/* The studio's two-tone fill and accent marks, set per icon by inline vars */
+.tab-ic .f { fill: var(--fo-ic-mark, currentColor); stroke: none; }
+.tab-ic g > rect,
+.tab-ic g > ellipse,
+.tab-ic g > circle:not(.f),
+.tab-ic g > path.z { fill: currentColor; fill-opacity: var(--fo-ic-duo, 0); }
+/* Set number on the footer button; empty (hidden) when icons are off */
+.fo-themes .fo-icons { position: relative; }
+.fo-themes .fo-ic-n {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 7px;
+  background: var(--fo-accent);
+  color: var(--fo-on-accent);
+  font: 700 9px/14px system-ui, sans-serif;
+  text-align: center;
+  pointer-events: none;
+}
+.fo-themes .fo-ic-n:empty { display: none; }
 :root[data-mode="dark"] .fo-themes .fo-ic-sun { display: inline-block; }
 :root[data-mode="dark"] .fo-themes .fo-ic-moon { display: none; }
 @media (prefers-color-scheme: dark) {

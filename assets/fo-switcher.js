@@ -5,7 +5,7 @@
  *     <button data-theme="marquee">…</button> … one per theme
  *     <button class="fo-mode"><span class="sr-only">Light or dark</span></button>
  *     <button class="fo-motion"><span class="sr-only">Pause motion</span></button>
- *     <button class="fo-icons"><span class="sr-only">Icons</span></button>
+ *     <button class="fo-icons"><span class="fo-ic-n"></span><span class="sr-only">Icons</span></button>
  *     <label class="sr-only" for="fo-temp">Colour temperature</label>
  *     <input id="fo-temp" type="range" min="1000" max="10000" step="50" value="6500">
  *     <button class="fo-temp-reset">6500K</button>
@@ -124,8 +124,7 @@
       b.setAttribute('aria-pressed', String(b.dataset.theme === t));
     });
     paint();
-    var ib = document.querySelector('.fo-icons');
-    if (ib) ib.setAttribute('aria-pressed', String(iconsShown()));
+    syncIconsBtn();
   }
   // leave data-mode unset to follow the system setting
   function setMode(m) {
@@ -141,16 +140,29 @@
     if (b) b.textContent = kelvin + 'K';
     paint();
   }
-  // unset follows the theme's default (--fo-icon-display); 'on'/'off' overrides it
-  function iconsShown() {
-    if (root.dataset.icons) return root.dataset.icons === 'on';
-    return getComputedStyle(root).getPropertyValue('--fo-icon-display').trim() !== 'none';
+  // Icon sets: data-icons 'on' is set 1, '2' is set 2, 'off' hides them; unset
+  // follows the theme's default (--fo-icon-display), which shows set 1.
+  function iconState() {
+    var v = root.dataset.icons;
+    if (v === '2' || v === 'off') return v;
+    if (v === 'on') return '1';
+    return getComputedStyle(root).getPropertyValue('--fo-icon-display').trim() === 'none' ? 'off' : '1';
+  }
+  function iconsShown() { return iconState() !== 'off'; }
+  function syncIconsBtn() {
+    var b = document.querySelector('.fo-icons'); if (!b) return;
+    var s = iconState(), next = s === '1' ? 'set 2' : s === '2' ? 'no icons' : 'set 1';
+    var now = s === 'off' ? 'Icons off' : 'Icon set ' + s;
+    b.setAttribute('aria-pressed', String(s !== 'off'));
+    b.dataset.set = s;
+    b.title = now + '. Click for ' + next;
+    var n = b.querySelector('.fo-ic-n'); if (n) n.textContent = s === 'off' ? '' : s;
+    var t = b.querySelector('.sr-only'); if (t) t.textContent = now + ', click for ' + next;
   }
   function setIcons(v) {
     if (v) root.dataset.icons = v; else delete root.dataset.icons;
     save('fo-icons', v || '');
-    var b = document.querySelector('.fo-icons');
-    if (b) b.setAttribute('aria-pressed', String(iconsShown()));
+    syncIconsBtn();
   }
   function setMotion(on) {
     root.dataset.motion = on ? '' : 'off'; save('fo-motion', on ? '' : 'off');
@@ -167,7 +179,7 @@
     setMode(dark ? 'light' : 'dark');
   });
   on('.fo-motion', 'click', function () { setMotion(root.dataset.motion === 'off'); });
-  on('.fo-icons', 'click', function () { setIcons(iconsShown() ? 'off' : 'on'); });
+  on('.fo-icons', 'click', function () { var s = iconState(); setIcons(s === '1' ? '2' : s === '2' ? 'off' : 'on'); });
   on('#fo-temp', 'input', function (e) { setKelvin(e.target.value); });
   on('.fo-temp-reset', 'click', function () { setKelvin(6500); });
   hiContrast.addEventListener('change', paint);
