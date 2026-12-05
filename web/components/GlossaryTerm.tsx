@@ -100,6 +100,31 @@ export const GLOSSARY: Record<string, GlossaryDefinition> = {
     definition:
       'A 2x2 table comparing what the model forecast (home team vs. away team) against what actually happened on the court, separating outcomes into true positives, false positives, false negatives, and true negatives.',
   },
+  production: {
+    term: 'production',
+    definition:
+      'The forecast the site publishes before games start. Other rows in a variant comparison are graded against the exact same games.',
+  },
+  'research backtest': {
+    term: 'research backtest',
+    definition:
+      'A model tested after the fact on past games, never published before those games were played. Useful for comparison, but it is not a live track record.',
+  },
+  'component signal': {
+    term: 'component signal',
+    definition:
+      'One piece of the production forecast graded on its own, such as a single rating component combined with home court and schedule without the rest of the blend. It ran on the same pre-game information as production.',
+  },
+  'Wilson interval': {
+    term: 'Wilson interval',
+    definition:
+      'A 95% range for the true accuracy given the number of games graded. Wide ranges mean few games; two models whose ranges overlap may not truly differ.',
+  },
+  'same games': {
+    term: 'same games',
+    definition:
+      'Every row in a variant comparison is graded on exactly the games the production row is graded on, so the accuracies can be compared directly.',
+  },
 };
 
 export type GlossaryKey = keyof typeof GLOSSARY;
@@ -161,7 +186,7 @@ export const GlossaryTerm: React.FC<GlossaryTermProps> = ({
         }}
         aria-expanded={isOpen}
         aria-label={`What does ${displayLabel} mean?`}
-        className="touch-manipulation cursor-pointer inline-flex items-center gap-0.5 border-b border-dotted border-slate-500 hover:border-indigo-400 hover:text-indigo-300 transition-colors"
+        className="touch-manipulation cursor-pointer inline-flex items-center gap-0.5 min-h-[24px] min-w-[24px] border-b border-dotted border-slate-500 hover:border-indigo-400 hover:text-indigo-300 transition-colors"
       >
         <span>{displayLabel}</span>
         <HelpCircle className="w-3 h-3 text-slate-400" />

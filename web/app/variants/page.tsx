@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import { getTeamsData, getMetadata } from '@/lib/data';
+import { getTeamsData, getMetadata, getVariantComparison } from '@/lib/data';
 import { VariantsClient } from '@/components/VariantsClient';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
 import { HowToRead } from '@/components/HowToRead';
@@ -13,6 +13,7 @@ export const metadata: Metadata = {
 export default function VariantsPage() {
   const teams = getTeamsData();
   const metadata = getMetadata();
+  const variantComparison = getVariantComparison();
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -44,7 +45,7 @@ export default function VariantsPage() {
         <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-violet-400 via-violet-500/40 to-transparent" />
       </div>
 
-      <VariantsClient teams={teams} metadata={metadata} />
+      <VariantsClient teams={teams} metadata={metadata} variantComparison={variantComparison} />
     </div>
   );
 }

@@ -32,6 +32,7 @@ import {
   PlayerCatalogEntrySchema,
   ShotsMetadataSchema,
   PlayerShotDataSchema,
+  VariantComparisonSchema,
 } from './schemas';
 
 function formatIssues(issues: z.ZodIssue[], max = 8): string {
@@ -175,6 +176,12 @@ describe('Strict Zod schema contracts against public/data/*.json', () => {
 
   it('matchups_slates.json matches MatchupsPayloadSchema', () => {
     assertValid(MatchupsPayloadSchema, d.matchups, 'matchups_slates.json');
+  });
+
+  it('variant_comparison.json matches VariantComparisonSchema', () => {
+    assertValid(VariantComparisonSchema, d.variantComparison, 'variant_comparison.json');
+    expect(d.variantComparison.populations).toHaveLength(2);
+    expect(d.variantComparison.populations.map((p) => p.games)).toEqual([1902, 345]);
   });
 
   it('sampled public/data/shots/<player_id>.json files match PlayerShotDataSchema', () => {
