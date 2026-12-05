@@ -86,7 +86,7 @@ export default function MatchupsPage() {
 
       {/* Main Interactive Client */}
       <Suspense fallback={<div className="p-8 text-center text-slate-500 font-mono">Loading matchups...</div>}>
-        <MatchupsClient dataset={dataset} />
+        <MatchupsClient dataset={dataset} eventIds={eventIds} />
       </Suspense>
     </div>
   );
