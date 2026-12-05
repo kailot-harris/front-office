@@ -2,7 +2,7 @@
  * Theme, light/dark and colour temperature. Load after the theme CSS.
  * Expects, inside the footer:
  *   <div class="fo-themes" role="group" aria-label="Colour theme">
- *     <button data-theme="marquee">…</button> … one per theme
+ *     <div class="fo-hive"><button data-theme="marquee">…</button> … one per theme</div>
  *     <button class="fo-mode"><span class="sr-only">Light or dark</span></button>
  *     <button class="fo-motion"><span class="sr-only">Pause motion</span></button>
  *     <button class="fo-icons"><span class="fo-ic-n"></span><span class="sr-only">Icons</span></button>
@@ -140,13 +140,12 @@
     if (b) b.textContent = kelvin + 'K';
     paint();
   }
-  // Icon sets: data-icons 'on' is set 1, '2' is set 2, 'off' hides them; unset
-  // follows the theme's default (--fo-icon-display), which shows set 1.
+  // Icon sets: data-icons 'on' is set 1, '2' is set 2, 'off' hides them (the
+  // button shows 0); unset is set 1 for every theme (assets/fo-site.css).
   function iconState() {
     var v = root.dataset.icons;
     if (v === '2' || v === 'off') return v;
-    if (v === 'on') return '1';
-    return getComputedStyle(root).getPropertyValue('--fo-icon-display').trim() === 'none' ? 'off' : '1';
+    return '1';
   }
   function iconsShown() { return iconState() !== 'off'; }
   function syncIconsBtn() {
@@ -156,7 +155,7 @@
     b.setAttribute('aria-pressed', String(s !== 'off'));
     b.dataset.set = s;
     b.title = now + '. Click for ' + next;
-    var n = b.querySelector('.fo-ic-n'); if (n) n.textContent = s === 'off' ? '' : s;
+    var n = b.querySelector('.fo-ic-n'); if (n) n.textContent = s === 'off' ? '0' : s;
     var t = b.querySelector('.sr-only'); if (t) t.textContent = now + ', click for ' + next;
   }
   function setIcons(v) {

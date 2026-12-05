@@ -6,10 +6,10 @@
  * live switcher looks like the one the owner approved there.
  *
  * Each theme button carries data-theme="<id>", so fo-themes.css gives it that
- * theme's own tokens: the dot paints itself from --fo-surface, --fo-accent,
+ * theme's own tokens: the hex paints itself from --fo-surface, --fo-accent,
  * --fo-text and --fo-font-display without per-button inline styles.
- * --fo-page captures the page's surface before the button overrides it, for
- * the selected ring.
+ * .fo-hive captures the page's accent and focus colours before the button
+ * overrides them, for the selected and focus rings.
  */
 
 .fo-themes {
@@ -34,32 +34,77 @@
   border: 0;
 }
 
-/* Theme dots: split between the theme's surface and accent, "Aa" in its
-   display face on a faint plate so it reads over either half. */
+/* Theme hexes: seven pointy-top hexagons packed as a honeycomb (2-3-2 rows),
+   each split between the theme's surface and accent with "Aa" in its display
+   face. The packing leaves a transparent seam between neighbours, so the page
+   shows through instead of a drawn border. The button is the full cell; its
+   ::after paints the hex, its ::before paints the selected (or focus) ring.
+   --fo-hex is a cell's width; a pointy-top hex is 2/sqrt(3) as tall. */
+.fo-hive {
+  --fo-hex: 30px;
+  --fo-hex-h: calc(var(--fo-hex) * 1.1547);
+  --fo-page-accent: var(--fo-accent);
+  --fo-page-focus: var(--fo-focus, var(--fo-accent));
+  display: grid;
+  grid-template-columns: repeat(6, calc(var(--fo-hex) / 2));
+  grid-auto-rows: calc(var(--fo-hex-h) * 0.75);
+  padding-bottom: calc(var(--fo-hex-h) * 0.25);
+  margin-right: 0.35rem;
+}
+.fo-hive > button[data-theme]:nth-child(1) { grid-area: 1 / 2 / 2 / 4; }
+.fo-hive > button[data-theme]:nth-child(2) { grid-area: 1 / 4 / 2 / 6; }
+.fo-hive > button[data-theme]:nth-child(3) { grid-area: 2 / 1 / 3 / 3; }
+.fo-hive > button[data-theme]:nth-child(4) { grid-area: 2 / 3 / 3 / 5; }
+.fo-hive > button[data-theme]:nth-child(5) { grid-area: 2 / 5 / 3 / 7; }
+.fo-hive > button[data-theme]:nth-child(6) { grid-area: 3 / 2 / 4 / 4; }
+.fo-hive > button[data-theme]:nth-child(7) { grid-area: 3 / 4 / 4 / 6; }
 .fo-themes button[data-theme] {
   position: relative;
-  width: 28px;
-  height: 28px;
+  width: var(--fo-hex, 30px);
+  height: var(--fo-hex-h, 34.64px);
+  align-self: start;
   margin: 0;
   padding: 0;
-  border-radius: 50%;
-  border: 1px solid var(--fo-border);
-  overflow: hidden;
+  border: 0;
+  background: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  background: linear-gradient(135deg, var(--fo-surface) 0 50%, var(--fo-accent) 50% 100%);
-  box-shadow: 0 2px 5px -1px rgba(0, 0, 0, 0.38);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  filter: drop-shadow(0 2px 2.5px rgba(0, 0, 0, 0.32));
+  transition: transform 0.15s ease, filter 0.15s ease;
 }
+.fo-themes button[data-theme]::before,
+.fo-themes button[data-theme]::after {
+  content: "";
+  position: absolute;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+/* The hex itself, scaled to 90% of the cell: that 10% is the seam. */
+.fo-themes button[data-theme]::after {
+  inset: 5%;
+  z-index: 0;
+  background: linear-gradient(135deg, var(--fo-surface) 0 50%, var(--fo-accent) 50% 100%);
+  transition: inset 0.15s ease;
+}
+/* The ring: hidden until selected or focused, then the hex shrinks inside it. */
+.fo-themes button[data-theme]::before {
+  inset: 3%;
+  z-index: 0;
+  background: var(--fo-page-accent, var(--fo-accent));
+  opacity: 0;
+}
+.fo-themes button[data-theme] .fo-aa { position: relative; z-index: 1; }
 .fo-themes button[data-theme]:hover {
   transform: translateY(-2px);
-  box-shadow: 0 5px 10px -2px rgba(0, 0, 0, 0.45);
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.4));
 }
-.fo-themes button[data-theme][aria-pressed="true"] {
-  box-shadow: 0 0 0 2px var(--fo-page), 0 0 0 3.5px var(--fo-accent), 0 3px 7px -1px rgba(0, 0, 0, 0.45);
-}
+.fo-themes button[data-theme][aria-pressed="true"]::before,
+.fo-themes button[data-theme]:focus-visible::before { opacity: 1; }
+.fo-themes button[data-theme][aria-pressed="true"]::after,
+.fo-themes button[data-theme]:focus-visible::after { inset: 14%; }
+.fo-themes button[data-theme]:focus-visible { outline: none; }
+.fo-themes button[data-theme]:focus-visible::before { background: var(--fo-page-focus, var(--fo-accent)); }
 .fo-themes .fo-aa {
   font-family: var(--fo-font-display, var(--fo-font-sans));
   font-size: 9.5px;
@@ -119,10 +164,15 @@
 .fo-themes .fo-icons[aria-pressed="true"] .fo-ic-iconsoff,
 .fo-themes .fo-icons:not([aria-pressed="true"]) .fo-ic-icons { display: none; }
 
-/* Icon sets. The footer icons button cycles set 1, set 2, off; data-icons on
-   <html> is "on" (set 1), "2" or "off", or unset to follow the theme. Every
+/* Icon sets. The footer icons button cycles set 1, set 2, off (shown as 0);
+   data-icons on <html> is "on" (set 1), "2" or "off". Unset is set 1 for
+   every theme, overriding each theme's own --fo-icon-display default. Every
    module link carries both sets (tools/icon_sets/build_icon_sets.mjs) and
-   CSS picks one, so nothing redraws and there is no flash on load. */
+   CSS picks one, so nothing redraws and there is no flash on load. Off shows
+   no icon at all: the sport apps' older Lucide icons (.fo-lucide) never show,
+   and because a hidden icon leaves the flow, the link text takes its space. */
+:root:not([data-icons]) { --fo-icon-display: inline-block; }
+.fo-lucide { display: none; }
 :root[data-icons="2"] { --fo-icon-display: inline-block; }
 .fo-icon.fo-set2,
 :root[data-icons="2"] .fo-icon.fo-set1 { display: none; }
