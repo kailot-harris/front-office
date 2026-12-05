@@ -10,8 +10,11 @@ import React, { useEffect, useMemo, useState } from 'react';
 import type { BoxTeam, LiveDrive, LiveGame, LivePlay, TeamStatLine } from '@/lib/live/espnAdapter';
 import { TEAM_STATS } from '@/lib/live/espnAdapter';
 import { liveHomeWp } from '@/lib/live/liveWp';
-import { formatClock, gameSecondsAt, periodLabel, periodStartGameSec, REGULATION_GAME_SEC, REGULATION_PERIODS } from '@/lib/live/liveClock';
-import { keyMoments, type Run } from '@/lib/live/keyMoments';
+import { formatClock, gameSecondsAt, periodEndGameSec, periodLabel, periodStartGameSec, REGULATION_GAME_SEC, REGULATION_PERIODS } from '@/lib/live/liveClock';
+import { driveHeat, type DriveHeat, type DriveHeatPoint } from '@/lib/live/driveHeat';
+import { keyMoments, type MomentsContext, type PlayKind, type Run } from '@/lib/live/keyMoments';
+import { playHomeWps } from '@/lib/live/playWp';
+import type { LiveWpModel, LiveWpState } from '@/lib/live/situationWp';
 import { useLiveSummary } from './useLiveFeed';
 import { detectQbChange, type LiveQbRosters, type QbChangeState } from '@/lib/live/qbChange';
 
@@ -33,8 +36,10 @@ export interface GameDetailProps {
   qbRosters?: LiveQbRosters | null;
   margin: number;
   sigma: number;
-  /** The card's live number comes from the situation-aware model; this panel's curves stay score-and-clock. */
+  /** The card's live number comes from the situation-aware model. */
   situationModel?: boolean;
+  /** The situation-aware model (live_wp_model.json); when shipped, the whole-game curve and key moments use it per play. */
+  wpModel?: LiveWpModel | null;
   /** Called with which teams have an active QB change, so the card's live number can apply the fitted shift. */
   onQbChange?: (flags: { home: boolean; away: boolean }) => void;
 }
@@ -48,10 +53,13 @@ const sticky = 'sticky left-0 z-10 bg-surface-raised';
 const tdName = `px-1.5 py-0.5 text-left whitespace-nowrap ${sticky}`;
 const thName = `${th} text-left ${sticky}`;
 
-function WholeGameCurve({ plays, margin, sigma, label }: { plays: LivePlay[]; margin: number; sigma: number; label: string }) {
-  const pts = plays.map((p) => ({
+function WholeGameCurve({ plays, margin, sigma, label, situation }: { plays: LivePlay[]; margin: number; sigma: number; label: string; situation: MomentsContext | null }) {
+  const wps = useMemo(() => (situation ? playHomeWps(plays, { ...situation, margin, sigma }) : null), [plays, margin, sigma, situation]);
+  // playHomeWps is aligned to plays sorted by seq; the summary's plays already are.
+  const sorted = wps ? [...plays].sort((a, b) => a.seq - b.seq) : plays;
+  const pts = sorted.map((p, i) => ({
     x: gameSecondsAt(p.period, p.clockSec),
-    y: liveHomeWp({ state: 'in', lead: p.homeScore - p.awayScore, period: p.period, clockSec: p.clockSec, margin, sigma }),
+    y: wps ? wps[i] : liveHomeWp({ state: 'in', lead: p.homeScore - p.awayScore, period: p.period, clockSec: p.clockSec, margin, sigma }),
   }));
   if (pts.length < 2) return null;
   const maxX = Math.max(REGULATION_GAME_SEC, ...pts.map((p) => p.x));
@@ -72,15 +80,22 @@ function WholeGameCurve({ plays, margin, sigma, label }: { plays: LivePlay[]; ma
 
 const NOISE = new Set(['Timeout', 'Official Timeout', 'End Period', 'Two-minute warning']);
 
-function FlowTab({ plays, margin, sigma, homeAbbr, situationModel }: { plays: LivePlay[]; margin: number; sigma: number; homeAbbr: string; situationModel: boolean }) {
+function FlowTab({
+  plays, margin, sigma, homeAbbr, situationModel, situation,
+}: { plays: LivePlay[]; margin: number; sigma: number; homeAbbr: string; situationModel: boolean; situation: MomentsContext | null }) {
   const recent = plays.filter((p) => !NOISE.has(p.type)).slice(-12).reverse();
   return (
     <div className="space-y-2">
       <div className="text-[11px] text-slate-500 font-mono">{homeAbbr} win probability, whole game (above the line favors {homeAbbr})</div>
-      <WholeGameCurve plays={plays} margin={margin} sigma={sigma} label={`${homeAbbr} win probability over the whole game`} />
-      {situationModel && (
+      <WholeGameCurve plays={plays} margin={margin} sigma={sigma} situation={situation} label={`${homeAbbr} win probability over the whole game`} />
+      {situation ? (
         <div className="text-[11px] text-slate-500 font-mono" data-testid="flow-curve-note">
-          This curve uses the score and the time left only; the live number on the card also uses down, distance, field position, possession and timeouts.
+          This curve uses down, distance, field position and possession at each snap as well as the score and the time left. Timeouts are not in the
+          play-by-play, so its last point can differ a little from the live number on the card.
+        </div>
+      ) : situationModel && (
+        <div className="text-[11px] text-slate-500 font-mono" data-testid="flow-curve-note">
+          This curve uses the score and the time left only; the live number on the card also uses down, distance, field position and possession at each snap (the same numbers as the Game flow curve).
         </div>
       )}
       {recent.length === 0 ? (
@@ -172,48 +187,216 @@ function TeamStatsTab({ lines, awayId }: { lines: TeamStatLine[]; awayId: string
   );
 }
 
-function DrivesTab({ drives }: { drives: LiveDrive[] }) {
+const HEAT_GAIN = 'rgb(52 211 153)';
+const HEAT_LOSS = 'rgb(251 113 133)';
+const HEAT_EVEN = 'rgb(100 116 139)';
+const heatDepth = (swing: number, scale: number) => (scale > 0 ? Math.min(1, Math.abs(swing) / scale) : 0);
+const heatColor = (swing: number) => (swing > 0 ? HEAT_GAIN : swing < 0 ? HEAT_LOSS : HEAT_EVEN);
+
+/** Bar fill for a drive's swing: green when the offense gained win probability, red when it lost, depth scaled to the game's largest swing. */
+function driveBarStyle(swing: number | null, scale: number): React.CSSProperties {
+  if (swing == null || swing === 0) return { fill: HEAT_EVEN, fillOpacity: 0.35 };
+  return { fill: heatColor(swing), fillOpacity: 0.3 + 0.7 * heatDepth(swing, scale) };
+}
+
+/** Row tint for the drives table: same colours as the strip, kept light so the text stays readable. */
+function driveRowStyle(swing: number | null, scale: number): React.CSSProperties | undefined {
+  if (swing == null || swing === 0) return undefined;
+  const alpha = 0.06 + 0.24 * heatDepth(swing, scale);
+  return { backgroundColor: heatColor(swing).replace(')', ` / ${alpha.toFixed(3)})`) };
+}
+
+/** "+12%" style win probability change, rounded to a whole point. */
+export const formatSwing = (swing: number) => {
+  const pts = Math.round(swing * 100);
+  return pts > 0 ? `+${pts}%` : `${pts}%`;
+};
+
+const pointLabel = (p: DriveHeatPoint) => `${periodLabel(p.period)} ${formatClock(p.clockSec)}`;
+
+function DriveHeatStrip({
+  drives, heat, scale, teams,
+}: { drives: LiveDrive[]; heat: DriveHeat[]; scale: number; teams: { id: string; abbr: string }[] }) {
+  const placed = heat.map((h, i) => ({ h, d: drives[i] })).filter((x) => x.h.start && x.h.end);
+  if (placed.length === 0) return null;
+  const lastPeriod = Math.max(REGULATION_PERIODS, ...placed.map((x) => x.h.end!.period));
+  const maxX = periodEndGameSec(lastPeriod);
+  const W = 600;
+  const LABEL = 40;
+  const ROW = 16;
+  const H = teams.length * ROW;
+  const x = (sec: number) => LABEL + (sec / maxX) * W;
+  return (
+    <svg viewBox={`0 0 ${LABEL + W} ${H + 14}`} className="w-full" role="img" aria-label="Drive heat by team across game time" data-testid="drive-heat-strip">
+      {Array.from({ length: lastPeriod }, (_, i) => i + 1).map((p) => (
+        <g key={p}>
+          <line x1={x(periodStartGameSec(p))} x2={x(periodStartGameSec(p))} y1={0} y2={H} stroke="currentColor" className="text-slate-800" />
+          <text x={x(periodStartGameSec(p)) + 3} y={H + 11} className="fill-slate-500" fontSize={9} fontFamily="monospace">
+            {periodLabel(p)}
+          </text>
+        </g>
+      ))}
+      {teams.map((t, row) => (
+        <g key={t.id} data-testid={`drive-heat-${t.abbr}`}>
+          <text x={0} y={row * ROW + 11} fontSize={10} fontFamily="monospace" className="fill-slate-300">
+            {t.abbr}
+          </text>
+          {placed
+            .filter((p) => p.h.teamId === t.id)
+            .map(({ h, d }) => {
+              const x0 = x(h.start!.gameSec);
+              const x1 = x(h.end!.gameSec);
+              const what = d.inProgress ? 'In progress' : d.result || 'Drive';
+              const swingText = h.swing == null ? 'WP change not available' : `WP ${formatSwing(h.swing)}`;
+              return (
+                <rect
+                  key={h.driveId}
+                  x={x0}
+                  y={row * ROW + 2}
+                  width={Math.max(2, x1 - x0)}
+                  height={ROW - 4}
+                  style={driveBarStyle(h.swing, scale)}
+                  stroke={d.inProgress ? 'rgb(252 211 77)' : undefined}
+                  strokeDasharray={d.inProgress ? '2 2' : undefined}
+                  data-drive={h.driveId}
+                  data-swing={h.swing ?? ''}
+                  data-in-progress={d.inProgress ? '' : undefined}
+                >
+                  <title>{`${t.abbr} ${what}, ${pointLabel(h.start!)} to ${pointLabel(h.end!)}: ${swingText}`}</title>
+                </rect>
+              );
+            })}
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+export interface DrivesTabProps {
+  drives: LiveDrive[];
+  plays: LivePlay[];
+  homeId: string;
+  awayId: string;
+  /** Home win probability after each play (plays sorted by seq). Without it the table shows no heat. */
+  homeWps?: readonly number[];
+  /** Home win probability before the first play (the pregame number at a 0-0 score). */
+  kickoffHomeWp: number;
+  /** What the series is built from, for the footnote. */
+  wpBasis?: 'score-clock' | 'situation';
+}
+
+export function DrivesTab({ drives, plays, homeId, awayId, homeWps, kickoffHomeWp, wpBasis = 'score-clock' }: DrivesTabProps) {
+  const result = useMemo(
+    () => (homeWps ? driveHeat(drives, plays, homeWps, homeId, kickoffHomeWp) : null),
+    [drives, plays, homeWps, homeId, kickoffHomeWp],
+  );
   if (drives.length === 0) return <div className="text-xs text-slate-400">No drives yet.</div>;
+  const heatById = new Map((result?.drives ?? []).map((h) => [h.driveId, h]));
+  const scale = result?.maxAbsSwing ?? 0;
+  const abbrOf = (id: string) => drives.find((d) => d.teamId === id)?.abbr || id;
+  const teams = [awayId, homeId].map((id) => ({ id, abbr: abbrOf(id) }));
   const latest = [...drives].reverse();
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-xs font-mono text-slate-300" data-testid="drives">
-        <thead>
-          <tr>
-            <th className={thName}>Team</th>
-            {['Qtr', 'Start', 'From', 'Plays', 'Yds', 'Time', 'Result'].map((h) => (
-              <th key={h} className={th}>
-                {h}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {latest.map((d) => (
-            <tr key={d.id} className={`border-t border-slate-800/60 ${d.isScore ? 'text-emerald-300' : ''}`}>
-              <td className={`${tdName} font-bold`}>{d.abbr}</td>
-              <td className={td}>{d.period != null ? periodLabel(d.period) : '–'}</td>
-              <td className={td}>{d.startClock || '–'}</td>
-              <td className={td}>{d.startText || '–'}</td>
-              <td className={td}>{d.plays ?? '–'}</td>
-              <td className={td}>{d.yards ?? '–'}</td>
-              <td className={td}>{d.time || '–'}</td>
-              <td className={`${td} text-left`}>{d.inProgress ? <span className="text-amber-300">In progress</span> : d.result || '–'}</td>
+    <div className="space-y-2">
+      {result && (
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-3 text-[11px] text-slate-400 font-mono">
+            <span>Drive heat: win probability gained or lost by the team with the ball</span>
+            <span className="flex items-center gap-1" data-testid="drive-heat-legend">
+              <span className="inline-block w-3 h-2 rounded-sm" style={{ background: HEAT_LOSS }} />
+              {formatSwing(-scale)}
+              <span className="inline-block w-3 h-2 rounded-sm ml-1" style={{ background: HEAT_EVEN, opacity: 0.35 }} />
+              0
+              <span className="inline-block w-3 h-2 rounded-sm ml-1" style={{ background: HEAT_GAIN }} />
+              {formatSwing(scale)}
+            </span>
+          </div>
+          <DriveHeatStrip drives={drives} heat={result.drives} scale={scale} teams={teams} />
+        </div>
+      )}
+      <div className="overflow-x-auto">
+        <table className="w-full text-xs font-mono text-slate-300" data-testid="drives">
+          <thead>
+            <tr>
+              <th className={thName}>Team</th>
+              {['Qtr', 'Start', 'From', 'Plays', 'Yds', 'Time', 'WP +/-', 'Result'].map((h) => (
+                <th key={h} className={th}>
+                  {h}
+                </th>
+              ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {latest.map((d) => {
+              const h = heatById.get(d.id);
+              const swing = h?.swing ?? null;
+              return (
+                <tr
+                  key={d.id}
+                  className={`border-t border-slate-800/60 ${d.isScore ? 'text-emerald-300' : ''}`}
+                  style={driveRowStyle(swing, scale)}
+                  data-swing={swing ?? ''}
+                >
+                  <td className={`${tdName} font-bold`}>{d.abbr}</td>
+                  <td className={td}>{d.period != null ? periodLabel(d.period) : '–'}</td>
+                  <td className={td}>{d.startClock || '–'}</td>
+                  <td className={td}>{d.startText || '–'}</td>
+                  <td className={td}>{d.plays ?? '–'}</td>
+                  <td className={td}>{d.yards ?? '–'}</td>
+                  <td className={td}>{d.time || '–'}</td>
+                  <td className={`${td} ${swing == null ? '' : swing > 0 ? 'text-emerald-300' : swing < 0 ? 'text-rose-300' : ''}`} data-testid="drive-swing">
+                    {swing == null ? '–' : formatSwing(swing)}
+                  </td>
+                  <td className={`${td} text-left`}>{d.inProgress ? <span className="text-amber-300">In progress</span> : d.result || '–'}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {result && (
+        <p className="text-[11px] text-slate-500 max-w-3xl" data-testid="drive-heat-note">
+          Each drive is colored by how much win probability it moved toward the team with the ball, from just before its first play to just
+          after its last: green gained, red lost, deeper color for bigger moves, scaled to this game&apos;s largest drive swing (
+          {formatSwing(scale).replace('+', '')}). The drive still under way is outlined and its number is so far.{' '}
+          {wpBasis === 'situation'
+            ? 'Win probability here uses the score, the time left, down, distance, field position and possession at each snap (the same numbers as the Game flow curve).'
+            : 'Win probability here uses the score and the time left only, so a drive shows a change mostly when it puts points on the board or runs clock.'}{' '}
+          A drive whose plays are missing from the feed has no number.
+        </p>
+      )}
     </div>
   );
 }
 
+/** Short label for each kind of swing. */
+export const KIND_LABEL: Record<PlayKind, string> = {
+  td_pass: 'TD pass',
+  td_run: 'TD run',
+  return_td: 'Return TD',
+  field_goal: 'Field goal',
+  safety: 'Safety',
+  interception: 'Interception',
+  fumble_lost: 'Fumble lost',
+  sack: 'Sack',
+  fourth_down_stop: '4th-down stop',
+  missed_kick: 'Missed/blocked kick',
+  big_play: 'Big play',
+  other: 'Play',
+};
+
 function MomentsTab({
-  plays, margin, sigma, homeAbbr, awayAbbr, abbrById,
-}: { plays: LivePlay[]; margin: number; sigma: number; homeAbbr: string; awayAbbr: string; abbrById: Record<string, string> }) {
-  const km = useMemo(() => keyMoments(plays, margin, sigma), [plays, margin, sigma]);
+  plays, margin, sigma, homeAbbr, awayAbbr, abbrById, situation,
+}: { plays: LivePlay[]; margin: number; sigma: number; homeAbbr: string; awayAbbr: string; abbrById: Record<string, string>; situation: MomentsContext | null }) {
+  const km = useMemo(() => keyMoments(plays, margin, sigma, undefined, situation), [plays, margin, sigma, situation]);
   const abbr = (s: 'home' | 'away') => (s === 'home' ? homeAbbr : awayAbbr);
   const runText = (r: Run) => `${abbr(r.side)} ${r.points}-0 (${playClock({ period: r.fromPeriod, clockSec: r.fromClockSec })} to ${playClock({ period: r.toPeriod, clockSec: r.toClockSec })})`;
   const chip = 'px-2 py-0.5 rounded-full bg-slate-500/10 text-slate-300 border border-slate-700';
+  const kindTag = (k: PlayKind) => (
+    <span className="inline-block px-1.5 rounded bg-slate-500/10 border border-slate-700 text-[10px] uppercase text-slate-400" data-testid="swing-kind">
+      {KIND_LABEL[k]}
+    </span>
+  );
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-1.5 text-[11px] font-mono">
@@ -231,13 +414,14 @@ function MomentsTab({
       <div>
         <div className="text-[11px] text-slate-500 font-mono mb-1">Biggest win probability swings</div>
         {km.swings.length === 0 ? (
-          <div className="text-xs text-slate-400">No scoring yet.</div>
+          <div className="text-xs text-slate-400">{km.situational ? 'No plays yet.' : 'No scoring yet.'}</div>
         ) : (
           <ol className="text-xs text-slate-300 space-y-1" data-testid="key-swings">
             {km.swings.map((s) => {
               const toward = s.delta >= 0 ? homeAbbr : awayAbbr;
               return (
-                <li key={s.seq} className="font-mono">
+                <li key={s.seq} className="font-mono" data-kind={s.kind}>
+                  {kindTag(s.kind)}{' '}
                   <span className={s.delta >= 0 ? 'text-emerald-300' : 'text-slate-200'}>
                     {toward} +{Math.abs(s.delta * 100).toFixed(1)}% win probability
                   </span>{' '}
@@ -251,6 +435,23 @@ function MomentsTab({
           </ol>
         )}
       </div>
+      {km.situational && (
+        <div>
+          <div className="text-[11px] text-slate-500 font-mono mb-1">Defensive plays</div>
+          {km.defensive.length === 0 ? (
+            <div className="text-xs text-slate-400">No takeaways, sacks or fourth-down stops that moved the win probability yet.</div>
+          ) : (
+            <ol className="text-xs text-slate-300 space-y-1" data-testid="key-defensive">
+              {km.defensive.map((d) => (
+                <li key={d.seq} className="font-mono" data-kind={d.kind}>
+                  {kindTag(d.kind)} <span className="font-bold">{abbr(d.side)}</span>{' '}
+                  <span className="text-emerald-300">+{(d.gain * 100).toFixed(1)}% win probability</span> <span className="text-slate-500">{playClock(d)}</span> {d.text}
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      )}
       {km.turnovers.length > 0 && (
         <div>
           <div className="text-[11px] text-slate-500 font-mono mb-1">Turnovers</div>
@@ -264,15 +465,23 @@ function MomentsTab({
           </ul>
         </div>
       )}
-      <p className="text-[11px] text-slate-500 max-w-3xl">
-        Win probability here uses the score and the time left only; it does not know down, distance, field position or who has the ball, so
-        a swing shows up when points go on the board.
-      </p>
+      {km.situational ? (
+        <p className="text-[11px] text-slate-500 max-w-3xl" data-testid="moments-note">
+          Win probability here uses the score, the time left, and the down, distance, field position and possession at each snap, so a sack, a
+          turnover or a fourth-down stop can be a swing. Each list keeps variety: no single kind of play (all touchdowns count as one kind) takes
+          more than half of the swings while other kinds are available.
+        </p>
+      ) : (
+        <p className="text-[11px] text-slate-500 max-w-3xl" data-testid="moments-note">
+          Win probability here uses the score and the time left only; it does not know down, distance, field position or who has the ball, so
+          a swing shows up when points go on the board.
+        </p>
+      )}
     </div>
   );
 }
 
-export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, situationModel = false, qbRosters = null, onQbChange }: GameDetailProps) {
+export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, situationModel = false, wpModel = null, qbRosters = null, onQbChange }: GameDetailProps) {
   const [tab, setTab] = useState<DetailTab>('flow');
   const summary = useLiveSummary(live.eventId, live.state);
   // Away team first, matching the "AWAY @ HOME" order used on the cards.
@@ -282,6 +491,34 @@ export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, si
   }, [summary.box, live.home.espnId]);
   const abbrById = useMemo(() => ({ [live.home.espnId]: homeAbbr, [live.away.espnId]: awayAbbr }), [live.home.espnId, live.away.espnId, homeAbbr, awayAbbr]);
   const ready = summary.status !== 'loading';
+  // Situation context for the curve and key moments: only with a shipped model. The live scoreboard
+  // situation stands in for the snap after the newest play. Timeouts are left out (playWp.ts).
+  const sit = live.situation;
+  const current: LiveWpState | null = useMemo(
+    () =>
+      live.state === 'in' && sit
+        ? {
+            lead: live.home.score - live.away.score,
+            period: live.period,
+            clockSec: live.clockSec,
+            pregameMargin: margin,
+            poss: sit.possSide,
+            down: sit.down,
+            ydsToGo: sit.distance,
+            yardline100: sit.yardline100,
+            homeTimeouts: null,
+            awayTimeouts: null,
+          }
+        : null,
+    [live.state, live.home.score, live.away.score, live.period, live.clockSec, margin, sit],
+  );
+  const situation: MomentsContext | null = useMemo(
+    () =>
+      wpModel && wpModel.status === 'shipped'
+        ? { homeId: live.home.espnId, awayId: live.away.espnId, homeAbbr: live.home.abbr, awayAbbr: live.away.abbr, model: wpModel, current }
+        : null,
+    [wpModel, live.home.espnId, live.away.espnId, live.home.abbr, live.away.abbr, current],
+  );
   // In-game QB change, from the plays so far (same rule as the R back-test). The card's live
   // number applies the fitted shift (contract section 5); this panel's curves are not adjusted.
   const qbChanges = useMemo(() => {
@@ -296,6 +533,18 @@ export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, si
     }
     return out;
   }, [qbRosters, summary.plays, homeAbbr, awayAbbr, live.home.espnId, live.away.espnId]);
+  // Drive heat input: home WP after each play (plays in seq order), the same series the Game flow curve
+  // uses (situation-aware with the shipped model, score-and-clock without), and the pregame number at 0-0.
+  const kickoffHomeWp = liveHomeWp({ state: 'pre', lead: 0, period: 1, clockSec: 0, margin, sigma });
+  const driveWps = useMemo(
+    () =>
+      situation
+        ? playHomeWps(summary.plays, { ...situation, margin, sigma })
+        : [...summary.plays]
+            .sort((a, b) => a.seq - b.seq)
+            .map((p) => liveHomeWp({ state: 'in', lead: p.homeScore - p.awayScore, period: p.period, clockSec: p.clockSec, margin, sigma })),
+    [summary.plays, margin, sigma, situation],
+  );
   const homeChange = qbChanges.some((c) => c.abbr === homeAbbr);
   const awayChange = qbChanges.some((c) => c.abbr === awayAbbr);
   useEffect(() => {
@@ -346,7 +595,7 @@ export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, si
       <div role="tabpanel" id={`panel-${gameId}`} aria-labelledby={`tab-${gameId}-${tab}`}>
         {summary.status === 'unavailable' && <div className="text-xs text-slate-400 mb-2">Play-by-play unavailable right now; retrying.</div>}
         {summary.status === 'loading' && <div className="text-xs text-slate-400">Loading play-by-play…</div>}
-        {tab === 'flow' && ready && <FlowTab plays={summary.plays} margin={margin} sigma={sigma} homeAbbr={homeAbbr} situationModel={situationModel} />}
+        {tab === 'flow' && ready && <FlowTab plays={summary.plays} margin={margin} sigma={sigma} homeAbbr={homeAbbr} situationModel={situationModel} situation={situation} />}
         {tab === 'box' && ready && (teams.length === 2 ? (
           <div className="grid gap-4 xl:grid-cols-2">
             {teams.map((t) => (
@@ -357,8 +606,18 @@ export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, si
           <div className="text-xs text-slate-400">Box score not available yet.</div>
         ))}
         {tab === 'team' && ready && (summary.teamStats ? <TeamStatsTab lines={summary.teamStats} awayId={live.away.espnId} /> : <div className="text-xs text-slate-400">Team stats not available yet.</div>)}
-        {tab === 'drives' && ready && <DrivesTab drives={summary.drives} />}
-        {tab === 'moments' && ready && <MomentsTab plays={summary.plays} margin={margin} sigma={sigma} homeAbbr={homeAbbr} awayAbbr={awayAbbr} abbrById={abbrById} />}
+        {tab === 'drives' && ready && (
+          <DrivesTab
+            drives={summary.drives}
+            plays={summary.plays}
+            homeId={live.home.espnId}
+            awayId={live.away.espnId}
+            homeWps={driveWps}
+            kickoffHomeWp={kickoffHomeWp}
+            wpBasis={situation ? 'situation' : 'score-clock'}
+          />
+        )}
+        {tab === 'moments' && ready && <MomentsTab plays={summary.plays} margin={margin} sigma={sigma} homeAbbr={homeAbbr} awayAbbr={awayAbbr} abbrById={abbrById} situation={situation} />}
       </div>
     </section>
   );
