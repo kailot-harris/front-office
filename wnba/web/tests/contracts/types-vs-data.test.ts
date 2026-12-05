@@ -185,6 +185,12 @@ describe('TypeScript interface vs JSON payload key parity', () => {
       tsFile: 'lib/shotTypes.ts',
       interfaceName: 'ShotsMetadata',
     },
+    {
+      file: 'variant_comparison.json',
+      tsFile: 'lib/types.ts',
+      interfaceName: 'VariantComparison',
+      optionalFields: ['generated_at'],
+    },
   ];
 
   it.each(objectCases)(
@@ -437,5 +443,26 @@ describe('TypeScript interface vs JSON payload key parity: matchups_slates.json'
 
   it('MatchupProvenance matches the keys of the provenance block', () => {
     assertParity('MatchupProvenance', [payload.provenance as Record<string, unknown>]);
+  });
+});
+
+describe('TypeScript interface vs JSON payload key parity: variant_comparison.json', () => {
+  const payload = readJsonFile<{
+    populations: Array<Record<string, unknown> & { variants: Record<string, unknown>[] }>;
+  }>('variant_comparison.json');
+
+  it('VariantPopulation matches the keys of every population entry', () => {
+    const tsFields = extractInterfaceFields('lib/types.ts', 'VariantPopulation');
+    const jsonKeys = collectJsonKeys(payload.populations);
+    expect([...tsFields].filter((f) => !jsonKeys.has(f))).toEqual([]);
+    expect([...jsonKeys].filter((k) => !tsFields.has(k))).toEqual([]);
+  });
+
+  it('VariantComparisonEntry matches the keys of every variant entry', () => {
+    const tsFields = extractInterfaceFields('lib/types.ts', 'VariantComparisonEntry');
+    const entries = payload.populations.flatMap((p) => p.variants);
+    const jsonKeys = collectJsonKeys(entries);
+    expect([...tsFields].filter((f) => !jsonKeys.has(f))).toEqual([]);
+    expect([...jsonKeys].filter((k) => !tsFields.has(k))).toEqual([]);
   });
 });

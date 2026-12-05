@@ -20,6 +20,7 @@ source("config.R")
 if (file.exists("logging_utils.R")) source("logging_utils.R")
 source("classification_metrics.R")
 source("diagnostics_builder.R")
+source("variant_comparison.R")
 # ISSUE #157: Source PLAYOFF_FORMATS from playoff_simulator.R (without auto-running
 # its 30,000-series demo) so marquee-matchup simulations use the single canonical
 # format table rather than hardcoding bo7 flags and thresholds.
@@ -1332,6 +1333,7 @@ export_web_json <- function(output_dir = file.path("web", "public", "data"), syn
   out_bracket_json  <- .out(WEB_JSON_PLAYOFF_BRACKET_CURRENT)
   out_finals_json   <- .out(WEB_JSON_FINALS_GAME_PREDICTIONS)
   out_backtest_json <- .out(WEB_JSON_FINALS_SERIES_BACKTEST)
+  out_variant_json  <- .out(WEB_JSON_VARIANT_COMPARISON)
 
   # The assertion-F stamp is prepended here, outside build_wnba_diagnostics(),
   # and PREpended because F only scans the first 4096 bytes.
@@ -1371,6 +1373,7 @@ export_web_json <- function(output_dir = file.path("web", "public", "data"), syn
   # check stays meaningful.
   write_json(backtest_payload, out_backtest_json, pretty = TRUE, auto_unbox = TRUE,
              null = "null", na = "null", digits = NA)
+  write_wnba_variant_comparison(out_path = out_variant_json, strict = FALSE)
 
   message(sprintf(">>> [EXPORT_WEB_JSON] Saved %s (%d teams)", out_teams_json, nrow(teams_df)))
   message(sprintf(">>> [EXPORT_WEB_JSON] Saved %s (%d players)", out_players_json, nrow(player_projections)))

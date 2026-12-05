@@ -233,3 +233,34 @@ export interface ActualTeamRecord {
   pointsFor: number;
   pointsAgainst: number;
 }
+
+export type VariantProvenance = 'production' | 'research_backtest' | 'component_signal';
+
+export interface AccuracyInterval {
+  low: number;
+  high: number;
+}
+
+export interface VariantComparisonEntry {
+  id: string;
+  name: string;
+  family: string | null;
+  provenance: VariantProvenance;
+  classification: ClassificationReport | null;
+  accuracyInterval: AccuracyInterval | null;
+}
+
+export interface VariantPopulation {
+  id: string;
+  label: string;
+  games: number;
+  note: string | null;
+  variants: VariantComparisonEntry[];
+}
+
+export interface VariantComparison {
+  generated_at?: string;
+  populations: VariantPopulation[];
+  generatedAt: string;
+  sources: string[];
+}

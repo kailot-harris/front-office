@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Trophy, Activity } from 'lucide-react';
+import { Trophy, Activity, ArrowRight } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
 import { HowToRead } from '@/components/HowToRead';
@@ -13,41 +13,6 @@ interface RetrospectiveClientProps {
   teams: TeamProjection[];
   bracketData?: (PlayoffBracketSeason & { champion?: string }) | null;
 }
-
-const MODEL_VARIANTS = [
-  {
-    id: 'ensemble',
-    name: 'Ensemble Multi-Model Blend',
-    weight: '100%',
-    description:
-      'Blend of 35% Bottom-Up BPM, 25% Bayesian Stint RAPM, 20% Shot Quality/Fatigue and 20% 16-D Style Embeddings.',
-  },
-  {
-    id: 'bottom_up',
-    name: 'Production Bottom-Up Rotation BPM',
-    weight: '35%',
-    description: 'Minute-weighted player BPM aggregated over 200-minute active roster rotations.',
-  },
-  {
-    id: 'rapm',
-    name: 'Bayesian Stint-Level RAPM',
-    weight: '25%',
-    description: 'Ridge-regularized adjusted plus-minus stint ratings centered across league possessions.',
-  },
-  {
-    id: 'shot_fatigue',
-    name: 'Shot Quality & Circadian Travel Fatigue',
-    weight: '20%',
-    description:
-      'Ratings adjusted for spatial shot-quality regression and cross-country travel/rest fatigue drag across the 44-game slate.',
-  },
-  {
-    id: 'embeddings',
-    name: '16-D Style Latent Embeddings',
-    weight: '20%',
-    description: 'Win probabilities modulated by 16-D team stylistic similarity matrix and pace-of-play interactions.',
-  },
-];
 
 /** Seed for a team, only where a bracket prediction carries one. */
 function suppliedSeed(series: BracketSeries[], abbr: string): number | null {
@@ -121,7 +86,7 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
               <HowToRead pageKey="retrospective">
                 The Championship Summary tab shows the Finals result and series score, with each
                 finalist&apos;s seed and projected wins where the published data supplies them. The
-                Model Variants tab describes each model variant and its blend weight. Measured
+                Model Variants tab links to the graded per-game variant comparison. Measured
                 calibration, including <GlossaryTerm termKey="brierScore" />, is on the{' '}
                 <Link href="/diagnostics" className="underline">
                   Diagnostics
@@ -267,18 +232,21 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
 
       {/* Tab: Model Variants */}
       {activeTab === 'variants' && (
-        <div className="grid grid-cols-1 gap-3">
-          {MODEL_VARIANTS.map((m) => (
-            <div key={m.id} className="p-4 rounded-xl border border-slate-800 bg-surface-raised/40 space-y-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-white font-bold text-sm">{m.name}</span>
-                <span className="text-[11px] sm:text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">
-                  Blend Weight: {m.weight}
-                </span>
-              </div>
-              <p className="text-xs text-slate-400">{m.description}</p>
-            </div>
-          ))}
+        <div className="rounded-xl border border-slate-800 bg-surface-raised/40 px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-1 max-w-2xl">
+            <h3 className="font-bold text-white text-base">Model Variants</h3>
+            <p className="text-xs text-slate-400 leading-relaxed">
+              Every model variant is graded on the same games as the production rolling-margin
+              formula across both evaluation sets (the 2019–2026 leave-one-season-out calibration
+              population and the 2026 season holdout).
+            </p>
+          </div>
+          <Link
+            href="/variants"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 transition-colors"
+          >
+            Compare variants <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </Link>
         </div>
       )}
     </div>

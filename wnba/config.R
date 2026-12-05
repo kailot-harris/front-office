@@ -439,6 +439,8 @@ WEB_JSON_MATCHUPS_SLATES             <- file.path(WEB_DATA_DIR, "matchups_slates
 # League leaders panel on /players (WNBA_analytics#268), written by build_player_leaders.R
 # and patched with new box scores by tools/refresh_live_results.R.
 WEB_JSON_PLAYER_LEADERS              <- file.path(WEB_DATA_DIR, "player_leaders.json")
+# Plan C per-variant grading across the LOSO and holdout populations (WNBA_analytics#294).
+WEB_JSON_VARIANT_COMPARISON          <- file.path(WEB_DATA_DIR, "variant_comparison.json")
 
 WEB_DATA_FILES <- c(
   WEB_JSON_PROJECTIONS_SEASON_TEAMS,
@@ -456,7 +458,8 @@ WEB_DATA_FILES <- c(
   WEB_JSON_PLAYER_DNA_PROFILES,
   WEB_JSON_CLUTCH_LEVERAGE_METRICS,
   WEB_JSON_MATCHUPS_SLATES,
-  WEB_JSON_PLAYER_LEADERS
+  WEB_JSON_PLAYER_LEADERS,
+  WEB_JSON_VARIANT_COMPARISON
 )
 
 # ------------------------------------------------------------------------------------------

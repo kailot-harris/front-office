@@ -1,14 +1,16 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { TeamProjection, ModelMetadata } from '@/lib/types';
+import { TeamProjection, ModelMetadata, VariantComparison } from '@/lib/types';
 import { GitCompare, Download } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
+import { VariantComparisonPanel } from '@/components/VariantComparisonPanel';
 import { exportToCsv } from '@/lib/exportToCsv';
 
 interface VariantsClientProps {
   teams: TeamProjection[];
   metadata?: ModelMetadata;
+  variantComparison?: VariantComparison | null;
 }
 
 type VariantKey =
@@ -18,7 +20,10 @@ type VariantKey =
   | 'variant_shot_fatigue'
   | 'variant_embeddings';
 
-export const VariantsClient: React.FC<VariantsClientProps> = ({ teams }) => {
+export const VariantsClient: React.FC<VariantsClientProps> = ({
+  teams,
+  variantComparison = null,
+}) => {
   const [activeVariant, setActiveVariant] = useState<VariantKey>('ensemble');
   const [divergenceSort, setDivergenceSort] = useState<'divergence' | 'alpha' | 'wins'>('divergence');
 
@@ -180,6 +185,8 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams }) => {
 
   return (
     <div className="space-y-6">
+      <VariantComparisonPanel comparison={variantComparison} />
+
       {/* Variant Selector Tabs */}
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-3">
         {(Object.keys(variantDetails) as VariantKey[]).map((key) => {

@@ -1,6 +1,13 @@
 import fs from 'fs';
 import path from 'path';
-import { TeamProjection, PlayerProjection, ModelMetadata, ModelDiagnostics, ActualTeamRecord } from './types';
+import {
+  TeamProjection,
+  PlayerProjection,
+  ModelMetadata,
+  ModelDiagnostics,
+  ActualTeamRecord,
+  VariantComparison,
+} from './types';
 import { Matchup, MatchupsPayload } from './matchupTypes';
 import { PlayoffBracketSeason } from './playoffTypes';
 import { OffseasonMonitorDataset } from './offseasonTypes';
@@ -200,4 +207,12 @@ export function getActualTeamRecords(): Record<string, ActualTeamRecord> {
   const payload = getMatchupsData();
   if (!payload?.matchups) return {};
   return deriveActualTeamRecords(payload.matchups);
+}
+
+/** Per-variant classification comparison across WNBA evaluation populations (Plan C). */
+export function getVariantComparison(): VariantComparison | null {
+  const filePath = path.join(process.cwd(), 'public', 'data', 'variant_comparison.json');
+  if (!fs.existsSync(filePath)) return null;
+  const fileContent = fs.readFileSync(filePath, 'utf-8');
+  return JSON.parse(fileContent) as VariantComparison;
 }

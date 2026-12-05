@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "sport": "wnba",
-  "generated_at": "2026-11-30T14:01:15Z",
+  "generated_at": "2026-12-05T04:16:25Z",
   "schedule_through_date": "2026-10-31",
   "datasets": [
     {
@@ -201,15 +201,15 @@
     },
     {
       "file": "player_leaders.json",
-      "generated_at": "2026-11-26T06:16:46Z",
+      "generated_at": "2026-12-04T22:09:24Z",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "d700a87d587d10e8ac263ecf39afd2302ba5b7d2d47ae1efa2f2d87657c07e22",
-      "through_date": "2026-09-24",
+      "content_sha256": "e77259bbc983d1dd171fab7a5ecb16f089a8b9daefaa69b52a0941ba40fe8e31",
+      "through_date": "2026-10-31",
       "through_date_source": "payload:through_date",
       "coverage_note": null,
       "builder": "run_full_pipeline.R",
       "static": false,
-      "lag_days": 37,
+      "lag_days": 0,
       "lifecycle": "season_final",
       "season": 2026,
       "final_through_date": "2026-09-24",
@@ -344,6 +344,22 @@
       "final_through_date": "2026-10-31",
       "frozen_sha256": "c603e29515cfe9297471c539f04106cc422ad1e878b4aa6541d75164ada24275",
       "frozen_at": "2026-11-24T05:20:02Z"
+    },
+    {
+      "file": "variant_comparison.json",
+      "generated_at": "2026-12-05T04:14:28Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "dbae05da59c4242560872cc19388f636bb5eb56b51a35f1ecc847a09b6ffebaa",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "coverage_note": "Per-variant classification comparison; no per-game dates",
+      "builder": "run_full_pipeline.R",
+      "static": false,
+      "lifecycle": "season_final",
+      "season": 2026,
+      "final_through_date": "2026-10-31",
+      "frozen_sha256": "dbae05da59c4242560872cc19388f636bb5eb56b51a35f1ecc847a09b6ffebaa",
+      "frozen_at": "2026-12-05T04:16:24Z"
     },
     {
       "file": "visual_media_index.json",

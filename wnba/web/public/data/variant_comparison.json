@@ -1,0 +1,1903 @@
+{
+  "generated_at": "2026-12-05T04:14:28Z",
+  "populations": [
+    {
+      "id": "loso_2019_2026",
+      "label": "2019-2026 seasons, leave-one-season-out",
+      "games": 1902,
+      "note": "All four rows are graded on the exact 1,902 games in the 2019-2026 calibration set (through August 30, 2026), matching the calibration accuracy on Diagnostics. Track A converts its out-of-fold predicted margin (actual_margin - oof_residual) to win probability via WNBA_MARGIN_SIGMA (home forecast when margin >= 0).",
+      "variants": [
+        {
+          "id": "production_loso",
+          "name": "Production rolling-margin formula",
+          "family": null,
+          "provenance": "production",
+          "classification": {
+            "games": 1902,
+            "excluded": 0,
+            "matrix": {
+              "tp": 755,
+              "fp": 371,
+              "fn": 293,
+              "tn": 483
+            },
+            "metrics": {
+              "accuracy": 0.6509,
+              "precision": 0.6705,
+              "recall": 0.7204,
+              "specificity": 0.5656,
+              "f1": 0.6946,
+              "precisionAwayForecast": 0.6224
+            },
+            "breakdowns": {
+              "confidence": [
+                {
+                  "label": "50-60%",
+                  "games": 542,
+                  "correct": 285,
+                  "accuracy": 0.5258,
+                  "smallSample": false
+                },
+                {
+                  "label": "60-70%",
+                  "games": 490,
+                  "correct": 298,
+                  "accuracy": 0.6082,
+                  "smallSample": false
+                },
+                {
+                  "label": "70-80%",
+                  "games": 439,
+                  "correct": 323,
+                  "accuracy": 0.7358,
+                  "smallSample": false
+                },
+                {
+                  "label": "80%+",
+                  "games": 431,
+                  "correct": 332,
+                  "accuracy": 0.7703,
+                  "smallSample": false
+                }
+              ],
+              "side": [
+                {
+                  "label": "Home team forecast to win",
+                  "games": 1126,
+                  "correct": 755,
+                  "accuracy": 0.6705,
+                  "smallSample": false
+                },
+                {
+                  "label": "Away team forecast to win",
+                  "games": 776,
+                  "correct": 483,
+                  "accuracy": 0.6224,
+                  "smallSample": false
+                }
+              ],
+              "team": [
+                {
+                  "label": "Valkyries",
+                  "games": 84,
+                  "correct": 49,
+                  "accuracy": 0.5833,
+                  "smallSample": false
+                },
+                {
+                  "label": "Mercury",
+                  "games": 309,
+                  "correct": 192,
+                  "accuracy": 0.6214,
+                  "smallSample": false
+                },
+                {
+                  "label": "Fever",
+                  "games": 291,
+                  "correct": 181,
+                  "accuracy": 0.622,
+                  "smallSample": false
+                },
+                {
+                  "label": "Storm",
+                  "games": 301,
+                  "correct": 189,
+                  "accuracy": 0.6279,
+                  "smallSample": false
+                },
+                {
+                  "label": "Sky",
+                  "games": 304,
+                  "correct": 191,
+                  "accuracy": 0.6283,
+                  "smallSample": false
+                },
+                {
+                  "label": "Sparks",
+                  "games": 285,
+                  "correct": 180,
+                  "accuracy": 0.6316,
+                  "smallSample": false
+                },
+                {
+                  "label": "Fire",
+                  "games": 39,
+                  "correct": 25,
+                  "accuracy": 0.641,
+                  "smallSample": false
+                },
+                {
+                  "label": "Mystics",
+                  "games": 293,
+                  "correct": 188,
+                  "accuracy": 0.6416,
+                  "smallSample": false
+                },
+                {
+                  "label": "Aces",
+                  "games": 337,
+                  "correct": 223,
+                  "accuracy": 0.6617,
+                  "smallSample": false
+                },
+                {
+                  "label": "Dream",
+                  "games": 287,
+                  "correct": 191,
+                  "accuracy": 0.6655,
+                  "smallSample": false
+                },
+                {
+                  "label": "Lynx",
+                  "games": 309,
+                  "correct": 206,
+                  "accuracy": 0.6667,
+                  "smallSample": false
+                },
+                {
+                  "label": "Liberty",
+                  "games": 311,
+                  "correct": 208,
+                  "accuracy": 0.6688,
+                  "smallSample": false
+                },
+                {
+                  "label": "Wings",
+                  "games": 289,
+                  "correct": 198,
+                  "accuracy": 0.6851,
+                  "smallSample": false
+                },
+                {
+                  "label": "Sun",
+                  "games": 326,
+                  "correct": 227,
+                  "accuracy": 0.6963,
+                  "smallSample": false
+                },
+                {
+                  "label": "Tempo",
+                  "games": 39,
+                  "correct": 28,
+                  "accuracy": 0.7179,
+                  "smallSample": false
+                }
+              ],
+              "period": [
+                {
+                  "label": "2019",
+                  "games": 214,
+                  "correct": 131,
+                  "accuracy": 0.6121,
+                  "smallSample": false
+                },
+                {
+                  "label": "2020",
+                  "games": 141,
+                  "correct": 103,
+                  "accuracy": 0.7305,
+                  "smallSample": false
+                },
+                {
+                  "label": "2021",
+                  "games": 204,
+                  "correct": 126,
+                  "accuracy": 0.6176,
+                  "smallSample": false
+                },
+                {
+                  "label": "2022",
+                  "games": 234,
+                  "correct": 154,
+                  "accuracy": 0.6581,
+                  "smallSample": false
+                },
+                {
+                  "label": "2023",
+                  "games": 255,
+                  "correct": 163,
+                  "accuracy": 0.6392,
+                  "smallSample": false
+                },
+                {
+                  "label": "2024",
+                  "games": 257,
+                  "correct": 172,
+                  "accuracy": 0.6693,
+                  "smallSample": false
+                },
+                {
+                  "label": "2025",
+                  "games": 304,
+                  "correct": 192,
+                  "accuracy": 0.6316,
+                  "smallSample": false
+                },
+                {
+                  "label": "2026",
+                  "games": 293,
+                  "correct": 197,
+                  "accuracy": 0.6724,
+                  "smallSample": false
+                }
+              ]
+            }
+          },
+          "accuracyInterval": {
+            "low": 0.6292,
+            "high": 0.672
+          }
+        },
+        {
+          "id": "rf_baseline_loso",
+          "name": "Random Forest baseline",
+          "family": "Random Forest",
+          "provenance": "research_backtest",
+          "classification": {
+            "games": 1902,
+            "excluded": 0,
+            "matrix": {
+              "tp": 754,
+              "fp": 392,
+              "fn": 294,
+              "tn": 462
+            },
+            "metrics": {
+              "accuracy": 0.6393,
+              "precision": 0.6579,
+              "recall": 0.7195,
+              "specificity": 0.541,
+              "f1": 0.6873,
+              "precisionAwayForecast": 0.6111
+            },
+            "breakdowns": {
+              "confidence": [
+                {
+                  "label": "50-60%",
+                  "games": 782,
+                  "correct": 451,
+                  "accuracy": 0.5767,
+                  "smallSample": false
+                },
+                {
+                  "label": "60-70%",
+                  "games": 579,
+                  "correct": 368,
+                  "accuracy": 0.6356,
+                  "smallSample": false
+                },
+                {
+                  "label": "70-80%",
+                  "games": 368,
+                  "correct": 254,
+                  "accuracy": 0.6902,
+                  "smallSample": false
+                },
+                {
+                  "label": "80%+",
+                  "games": 173,
+                  "correct": 143,
+                  "accuracy": 0.8266,
+                  "smallSample": false
+                }
+              ],
+              "side": [
+                {
+                  "label": "Home team forecast to win",
+                  "games": 1146,
+                  "correct": 754,
+                  "accuracy": 0.6579,
+                  "smallSample": false
+                },
+                {
+                  "label": "Away team forecast to win",
+                  "games": 756,
+                  "correct": 462,
+                  "accuracy": 0.6111,
+                  "smallSample": false
+                }
+              ],
+              "team": [
+                {
+                  "label": "Fire",
+                  "games": 39,
+                  "correct": 21,
+                  "accuracy": 0.5385,
+                  "smallSample": false
+                },
+                {
+                  "label": "Valkyries",
+                  "games": 84,
+                  "correct": 47,
+                  "accuracy": 0.5595,
+                  "smallSample": false
+                },
+                {
+                  "label": "Mystics",
+                  "games": 293,
+                  "correct": 174,
+                  "accuracy": 0.5939,
+                  "smallSample": false
+                },
+                {
+                  "label": "Wings",
+                  "games": 289,
+                  "correct": 174,
+                  "accuracy": 0.6021,
+                  "smallSample": false
+                },
+                {
+                  "label": "Mercury",
+                  "games": 309,
+                  "correct": 193,
+                  "accuracy": 0.6246,
+                  "smallSample": false
+                },
+                {
+                  "label": "Sky",
+                  "games": 304,
+                  "correct": 190,
+                  "accuracy": 0.625,
+                  "smallSample": false
+                },
+                {
+                  "label": "Storm",
+                  "games": 301,
+                  "correct": 192,
+                  "accuracy": 0.6379,
+                  "smallSample": false
+                },
+                {
+                  "label": "Sparks",
+                  "games": 285,
+                  "correct": 183,
+                  "accuracy": 0.6421,
+                  "smallSample": false
+                },
+                {
+                  "label": "Fever",
+                  "games": 291,
+                  "correct": 190,
+                  "accuracy": 0.6529,
+                  "smallSample": false
+                },
+                {
+                  "label": "Lynx",
+                  "games": 309,
+                  "correct": 202,
+                  "accuracy": 0.6537,
+                  "smallSample": false
+                },
+                {
+                  "label": "Dream",
+                  "games": 287,
+                  "correct": 189,
+                  "accuracy": 0.6585,
+                  "smallSample": false
+                },
+                {
+                  "label": "Sun",
+                  "games": 326,
+                  "correct": 215,
+                  "accuracy": 0.6595,
+                  "smallSample": false
+                },
+                {
+                  "label": "Tempo",
+                  "games": 39,
+                  "correct": 26,
+                  "accuracy": 0.6667,
+                  "smallSample": false
+                },
+                {
+                  "label": "Aces",
+                  "games": 337,
+                  "correct": 225,
+                  "accuracy": 0.6677,
+                  "smallSample": false
+                },
+                {
+                  "label": "Liberty",
+                  "games": 311,
+                  "correct": 211,
+                  "accuracy": 0.6785,
+                  "smallSample": false
+                }
+              ],
+              "period": [
+                {
+                  "label": "2019",
+                  "games": 214,
+                  "correct": 140,
+                  "accuracy": 0.6542,
+                  "smallSample": false
+                },
+                {
+                  "label": "2020",
+                  "games": 141,
+                  "correct": 98,
+                  "accuracy": 0.695,
+                  "smallSample": false
+                },
+                {
+                  "label": "2021",
+                  "games": 204,
+                  "correct": 116,
+                  "accuracy": 0.5686,
+                  "smallSample": false
+                },
+                {
+                  "label": "2022",
+                  "games": 234,
+                  "correct": 158,
+                  "accuracy": 0.6752,
+                  "smallSample": false
+                },
+                {
+                  "label": "2023",
+                  "games": 255,
+                  "correct": 169,
+                  "accuracy": 0.6627,
+                  "smallSample": false
+                },
+                {
+                  "label": "2024",
+                  "games": 257,
+                  "correct": 174,
+                  "accuracy": 0.677,
+                  "smallSample": false
+                },
+                {
+                  "label": "2025",
+                  "games": 304,
+                  "correct": 182,
+                  "accuracy": 0.5987,
+                  "smallSample": false
+                },
+                {
+                  "label": "2026",
+                  "games": 293,
+                  "correct": 179,
+                  "accuracy": 0.6109,
+                  "smallSample": false
+                }
+              ]
+            }
+          },
+          "accuracyInterval": {
+            "low": 0.6175,
+            "high": 0.6606
+          }
+        },
+        {
+          "id": "rf_embeddings_loso",
+          "name": "Random Forest + embedding similarity",
+          "family": "Random Forest",
+          "provenance": "research_backtest",
+          "classification": {
+            "games": 1902,
+            "excluded": 0,
+            "matrix": {
+              "tp": 754,
+              "fp": 413,
+              "fn": 294,
+              "tn": 441
+            },
+            "metrics": {
+              "accuracy": 0.6283,
+              "precision": 0.6461,
+              "recall": 0.7195,
+              "specificity": 0.5164,
+              "f1": 0.6808,
+              "precisionAwayForecast": 0.6
+            },
+            "breakdowns": {
+              "confidence": [
+                {
+                  "label": "50-60%",
+                  "games": 760,
+                  "correct": 409,
+                  "accuracy": 0.5382,
+                  "smallSample": false
+                },
+                {
+                  "label": "60-70%",
+                  "games": 627,
+                  "correct": 403,
+                  "accuracy": 0.6427,
+                  "smallSample": false
+                },
+                {
+                  "label": "70-80%",
+                  "games": 363,
+                  "correct": 259,
+                  "accuracy": 0.7135,
+                  "smallSample": false
+                },
+                {
+                  "label": "80%+",
+                  "games": 152,
+                  "correct": 124,
+                  "accuracy": 0.8158,
+                  "smallSample": false
+                }
+              ],
+              "side": [
+                {
+                  "label": "Home team forecast to win",
+                  "games": 1167,
+                  "correct": 754,
+                  "accuracy": 0.6461,
+                  "smallSample": false
+                },
+                {
+                  "label": "Away team forecast to win",
+                  "games": 735,
+                  "correct": 441,
+                  "accuracy": 0.6,
+                  "smallSample": false
+                }
+              ],
+              "team": [
+                {
+                  "label": "Valkyries",
+                  "games": 84,
+                  "correct": 48,
+                  "accuracy": 0.5714,
+                  "smallSample": false
+                },
+                {
+                  "label": "Mystics",
+                  "games": 293,
+                  "correct": 172,
+                  "accuracy": 0.587,
+                  "smallSample": false
+                },
+                {
+                  "label": "Mercury",
+                  "games": 309,
+                  "correct": 184,
+                  "accuracy": 0.5955,
+                  "smallSample": false
+                },
+                {
+                  "label": "Sky",
+                  "games": 304,
+                  "correct": 183,
+                  "accuracy": 0.602,
+                  "smallSample": false
+                },
+                {
+                  "label": "Wings",
+                  "games": 289,
+                  "correct": 176,
+                  "accuracy": 0.609,
+                  "smallSample": false
+                },
+                {
+                  "label": "Fire",
+                  "games": 39,
+                  "correct": 24,
+                  "accuracy": 0.6154,
+                  "smallSample": false
+                },
+                {
+                  "label": "Storm",
+                  "games": 301,
+                  "correct": 187,
+                  "accuracy": 0.6213,
+                  "smallSample": false
+                },
+                {
+                  "label": "Sparks",
+                  "games": 285,
+                  "correct": 179,
+                  "accuracy": 0.6281,
+                  "smallSample": false
+                },
+                {
+                  "label": "Lynx",
+                  "games": 309,
+                  "correct": 197,
+                  "accuracy": 0.6375,
+                  "smallSample": false
+                },
+                {
+                  "label": "Sun",
+                  "games": 326,
+                  "correct": 208,
+                  "accuracy": 0.638,
+                  "smallSample": false
+                },
+                {
+                  "label": "Aces",
+                  "games": 337,
+                  "correct": 217,
+                  "accuracy": 0.6439,
+                  "smallSample": false
+                },
+                {
+                  "label": "Dream",
+                  "games": 287,
+                  "correct": 189,
+                  "accuracy": 0.6585,
+                  "smallSample": false
+                },
+                {
+                  "label": "Fever",
+                  "games": 291,
+                  "correct": 192,
+                  "accuracy": 0.6598,
+                  "smallSample": false
+                },
+                {
+                  "label": "Liberty",
+                  "games": 311,
+                  "correct": 207,
+                  "accuracy": 0.6656,
+                  "smallSample": false
+                },
+                {
+                  "label": "Tempo",
+                  "games": 39,
+                  "correct": 27,
+                  "accuracy": 0.6923,
+                  "smallSample": false
+                }
+              ],
+              "period": [
+                {
+                  "label": "2019",
+                  "games": 214,
+                  "correct": 133,
+                  "accuracy": 0.6215,
+                  "smallSample": false
+                },
+                {
+                  "label": "2020",
+                  "games": 141,
+                  "correct": 97,
+                  "accuracy": 0.6879,
+                  "smallSample": false
+                },
+                {
+                  "label": "2021",
+                  "games": 204,
+                  "correct": 116,
+                  "accuracy": 0.5686,
+                  "smallSample": false
+                },
+                {
+                  "label": "2022",
+                  "games": 234,
+                  "correct": 157,
+                  "accuracy": 0.6709,
+                  "smallSample": false
+                },
+                {
+                  "label": "2023",
+                  "games": 255,
+                  "correct": 164,
+                  "accuracy": 0.6431,
+                  "smallSample": false
+                },
+                {
+                  "label": "2024",
+                  "games": 257,
+                  "correct": 162,
+                  "accuracy": 0.6304,
+                  "smallSample": false
+                },
+                {
+                  "label": "2025",
+                  "games": 304,
+                  "correct": 183,
+                  "accuracy": 0.602,
+                  "smallSample": false
+                },
+                {
+                  "label": "2026",
+                  "games": 293,
+                  "correct": 183,
+                  "accuracy": 0.6246,
+                  "smallSample": false
+                }
+              ]
+            }
+          },
+          "accuracyInterval": {
+            "low": 0.6063,
+            "high": 0.6497
+          }
+        },
+        {
+          "id": "track_a_margin_loso",
+          "name": "Track A damped rolling-margin model",
+          "family": "Rolling margin",
+          "provenance": "research_backtest",
+          "classification": {
+            "games": 1902,
+            "excluded": 0,
+            "matrix": {
+              "tp": 1044,
+              "fp": 842,
+              "fn": 4,
+              "tn": 12
+            },
+            "metrics": {
+              "accuracy": 0.5552,
+              "precision": 0.5536,
+              "recall": 0.9962,
+              "specificity": 0.0141,
+              "f1": 0.7117,
+              "precisionAwayForecast": 0.75
+            },
+            "breakdowns": {
+              "confidence": [
+                {
+                  "label": "50-60%",
+                  "games": 220,
+                  "correct": 68,
+                  "accuracy": 0.3091,
+                  "smallSample": false
+                },
+                {
+                  "label": "60-70%",
+                  "games": 271,
+                  "correct": 107,
+                  "accuracy": 0.3948,
+                  "smallSample": false
+                },
+                {
+                  "label": "70-80%",
+                  "games": 522,
+                  "correct": 255,
+                  "accuracy": 0.4885,
+                  "smallSample": false
+                },
+                {
+                  "label": "80%+",
+                  "games": 889,
+                  "correct": 626,
+                  "accuracy": 0.7042,
+                  "smallSample": false
+                }
+              ],
+              "side": [
+                {
+                  "label": "Home team forecast to win",
+                  "games": 1886,
+                  "correct": 1044,
+                  "accuracy": 0.5536,
+                  "smallSample": false
+                },
+                {
+                  "label": "Away team forecast to win",
+                  "games": 16,
+                  "correct": 12,
+                  "accuracy": 0.75,
+                  "smallSample": true
+                }
+              ],
+              "team": [
+                {
+                  "label": "Fire",
+                  "games": 39,
+                  "correct": 19,
+                  "accuracy": 0.4872,
+                  "smallSample": false
+                },
+                {
+                  "label": "Sky",
+                  "games": 304,
+                  "correct": 162,
+                  "accuracy": 0.5329,
+                  "smallSample": false
+                },
+                {
+                  "label": "Dream",
+                  "games": 287,
+                  "correct": 154,
+                  "accuracy": 0.5366,
+                  "smallSample": false
+                },
+                {
+                  "label": "Liberty",
+                  "games": 311,
+                  "correct": 169,
+                  "accuracy": 0.5434,
+                  "smallSample": false
+                },
+                {
+                  "label": "Lynx",
+                  "games": 309,
+                  "correct": 171,
+                  "accuracy": 0.5534,
+                  "smallSample": false
+                },
+                {
+                  "label": "Mercury",
+                  "games": 309,
+                  "correct": 171,
+                  "accuracy": 0.5534,
+                  "smallSample": false
+                },
+                {
+                  "label": "Sun",
+                  "games": 326,
+                  "correct": 181,
+                  "accuracy": 0.5552,
+                  "smallSample": false
+                },
+                {
+                  "label": "Wings",
+                  "games": 289,
+                  "correct": 161,
+                  "accuracy": 0.5571,
+                  "smallSample": false
+                },
+                {
+                  "label": "Storm",
+                  "games": 301,
+                  "correct": 168,
+                  "accuracy": 0.5581,
+                  "smallSample": false
+                },
+                {
+                  "label": "Sparks",
+                  "games": 285,
+                  "correct": 160,
+                  "accuracy": 0.5614,
+                  "smallSample": false
+                },
+                {
+                  "label": "Fever",
+                  "games": 291,
+                  "correct": 164,
+                  "accuracy": 0.5636,
+                  "smallSample": false
+                },
+                {
+                  "label": "Aces",
+                  "games": 337,
+                  "correct": 191,
+                  "accuracy": 0.5668,
+                  "smallSample": false
+                },
+                {
+                  "label": "Mystics",
+                  "games": 293,
+                  "correct": 169,
+                  "accuracy": 0.5768,
+                  "smallSample": false
+                },
+                {
+                  "label": "Valkyries",
+                  "games": 84,
+                  "correct": 49,
+                  "accuracy": 0.5833,
+                  "smallSample": false
+                },
+                {
+                  "label": "Tempo",
+                  "games": 39,
+                  "correct": 23,
+                  "accuracy": 0.5897,
+                  "smallSample": false
+                }
+              ],
+              "period": [
+                {
+                  "label": "2019",
+                  "games": 214,
+                  "correct": 132,
+                  "accuracy": 0.6168,
+                  "smallSample": false
+                },
+                {
+                  "label": "2020",
+                  "games": 141,
+                  "correct": 71,
+                  "accuracy": 0.5035,
+                  "smallSample": false
+                },
+                {
+                  "label": "2021",
+                  "games": 204,
+                  "correct": 112,
+                  "accuracy": 0.549,
+                  "smallSample": false
+                },
+                {
+                  "label": "2022",
+                  "games": 234,
+                  "correct": 129,
+                  "accuracy": 0.5513,
+                  "smallSample": false
+                },
+                {
+                  "label": "2023",
+                  "games": 255,
+                  "correct": 139,
+                  "accuracy": 0.5451,
+                  "smallSample": false
+                },
+                {
+                  "label": "2024",
+                  "games": 257,
+                  "correct": 140,
+                  "accuracy": 0.5447,
+                  "smallSample": false
+                },
+                {
+                  "label": "2025",
+                  "games": 304,
+                  "correct": 172,
+                  "accuracy": 0.5658,
+                  "smallSample": false
+                },
+                {
+                  "label": "2026",
+                  "games": 293,
+                  "correct": 161,
+                  "accuracy": 0.5495,
+                  "smallSample": false
+                }
+              ]
+            }
+          },
+          "accuracyInterval": {
+            "low": 0.5328,
+            "high": 0.5774
+          }
+        }
+      ]
+    },
+    {
+      "id": "holdout_2026",
+      "label": "2026 season holdout",
+      "games": 345,
+      "note": "Graded on the 345 holdout games from May through October 2026 (trained on 2019-2025 with rolling window 12). Production accuracy here differs from the 1,902-game Diagnostics headline because this set covers 2026 only, including September and October postseason games added after the 2019-2026 calibration snapshot.",
+      "variants": [
+        {
+          "id": "production_holdout_2026",
+          "name": "Production rolling-margin formula",
+          "family": null,
+          "provenance": "production",
+          "classification": {
+            "games": 345,
+            "excluded": 0,
+            "matrix": {
+              "tp": 143,
+              "fp": 57,
+              "fn": 51,
+              "tn": 94
+            },
+            "metrics": {
+              "accuracy": 0.687,
+              "precision": 0.715,
+              "recall": 0.7371,
+              "specificity": 0.6225,
+              "f1": 0.7259,
+              "precisionAwayForecast": 0.6483
+            },
+            "breakdowns": {
+              "confidence": [
+                {
+                  "label": "50-60%",
+                  "games": 101,
+                  "correct": 57,
+                  "accuracy": 0.5644,
+                  "smallSample": false
+                },
+                {
+                  "label": "60-70%",
+                  "games": 97,
+                  "correct": 65,
+                  "accuracy": 0.6701,
+                  "smallSample": false
+                },
+                {
+                  "label": "70-80%",
+                  "games": 79,
+                  "correct": 60,
+                  "accuracy": 0.7595,
+                  "smallSample": false
+                },
+                {
+                  "label": "80%+",
+                  "games": 68,
+                  "correct": 55,
+                  "accuracy": 0.8088,
+                  "smallSample": false
+                }
+              ],
+              "side": [
+                {
+                  "label": "Home team forecast to win",
+                  "games": 200,
+                  "correct": 143,
+                  "accuracy": 0.715,
+                  "smallSample": false
+                },
+                {
+                  "label": "Away team forecast to win",
+                  "games": 145,
+                  "correct": 94,
+                  "accuracy": 0.6483,
+                  "smallSample": false
+                }
+              ],
+              "team": [
+                {
+                  "label": "Liberty",
+                  "games": 49,
+                  "correct": 29,
+                  "accuracy": 0.5918,
+                  "smallSample": false
+                },
+                {
+                  "label": "Mercury",
+                  "games": 43,
+                  "correct": 26,
+                  "accuracy": 0.6047,
+                  "smallSample": false
+                },
+                {
+                  "label": "Sparks",
+                  "games": 43,
+                  "correct": 26,
+                  "accuracy": 0.6047,
+                  "smallSample": false
+                },
+                {
+                  "label": "Fire",
+                  "games": 43,
+                  "correct": 27,
+                  "accuracy": 0.6279,
+                  "smallSample": false
+                },
+                {
+                  "label": "Fever",
+                  "games": 46,
+                  "correct": 29,
+                  "accuracy": 0.6304,
+                  "smallSample": false
+                },
+                {
+                  "label": "Valkyries",
+                  "games": 55,
+                  "correct": 35,
+                  "accuracy": 0.6364,
+                  "smallSample": false
+                },
+                {
+                  "label": "Sky",
+                  "games": 43,
+                  "correct": 28,
+                  "accuracy": 0.6512,
+                  "smallSample": false
+                },
+                {
+                  "label": "Mystics",
+                  "games": 45,
+                  "correct": 30,
+                  "accuracy": 0.6667,
+                  "smallSample": false
+                },
+                {
+                  "label": "Lynx",
+                  "games": 45,
+                  "correct": 32,
+                  "accuracy": 0.7111,
+                  "smallSample": false
+                },
+                {
+                  "label": "Wings",
+                  "games": 46,
+                  "correct": 33,
+                  "accuracy": 0.7174,
+                  "smallSample": false
+                },
+                {
+                  "label": "Aces",
+                  "games": 49,
+                  "correct": 36,
+                  "accuracy": 0.7347,
+                  "smallSample": false
+                },
+                {
+                  "label": "Dream",
+                  "games": 54,
+                  "correct": 40,
+                  "accuracy": 0.7407,
+                  "smallSample": false
+                },
+                {
+                  "label": "Tempo",
+                  "games": 43,
+                  "correct": 32,
+                  "accuracy": 0.7442,
+                  "smallSample": false
+                },
+                {
+                  "label": "Storm",
+                  "games": 43,
+                  "correct": 34,
+                  "accuracy": 0.7907,
+                  "smallSample": false
+                },
+                {
+                  "label": "Sun",
+                  "games": 43,
+                  "correct": 37,
+                  "accuracy": 0.8605,
+                  "smallSample": false
+                }
+              ],
+              "period": [
+                {
+                  "label": "May 2026",
+                  "games": 55,
+                  "correct": 28,
+                  "accuracy": 0.5091,
+                  "smallSample": false
+                },
+                {
+                  "label": "Jun 2026",
+                  "games": 82,
+                  "correct": 62,
+                  "accuracy": 0.7561,
+                  "smallSample": false
+                },
+                {
+                  "label": "Jul 2026",
+                  "games": 71,
+                  "correct": 46,
+                  "accuracy": 0.6479,
+                  "smallSample": false
+                },
+                {
+                  "label": "Aug 2026",
+                  "games": 85,
+                  "correct": 62,
+                  "accuracy": 0.7294,
+                  "smallSample": false
+                },
+                {
+                  "label": "Sep 2026",
+                  "games": 38,
+                  "correct": 29,
+                  "accuracy": 0.7632,
+                  "smallSample": false
+                },
+                {
+                  "label": "Oct 2026",
+                  "games": 14,
+                  "correct": 10,
+                  "accuracy": 0.7143,
+                  "smallSample": true
+                }
+              ]
+            }
+          },
+          "accuracyInterval": {
+            "low": 0.6362,
+            "high": 0.7336
+          }
+        },
+        {
+          "id": "logistic_regression_2026",
+          "name": "Logistic regression",
+          "family": null,
+          "provenance": "research_backtest",
+          "classification": {
+            "games": 345,
+            "excluded": 0,
+            "matrix": {
+              "tp": 147,
+              "fp": 77,
+              "fn": 47,
+              "tn": 74
+            },
+            "metrics": {
+              "accuracy": 0.6406,
+              "precision": 0.6562,
+              "recall": 0.7577,
+              "specificity": 0.4901,
+              "f1": 0.7033,
+              "precisionAwayForecast": 0.6116
+            },
+            "breakdowns": {
+              "confidence": [
+                {
+                  "label": "50-60%",
+                  "games": 152,
+                  "correct": 89,
+                  "accuracy": 0.5855,
+                  "smallSample": false
+                },
+                {
+                  "label": "60-70%",
+                  "games": 120,
+                  "correct": 76,
+                  "accuracy": 0.6333,
+                  "smallSample": false
+                },
+                {
+                  "label": "70-80%",
+                  "games": 58,
+                  "correct": 47,
+                  "accuracy": 0.8103,
+                  "smallSample": false
+                },
+                {
+                  "label": "80%+",
+                  "games": 15,
+                  "correct": 9,
+                  "accuracy": 0.6,
+                  "smallSample": true
+                }
+              ],
+              "side": [
+                {
+                  "label": "Home team forecast to win",
+                  "games": 224,
+                  "correct": 147,
+                  "accuracy": 0.6562,
+                  "smallSample": false
+                },
+                {
+                  "label": "Away team forecast to win",
+                  "games": 121,
+                  "correct": 74,
+                  "accuracy": 0.6116,
+                  "smallSample": false
+                }
+              ],
+              "team": [
+                {
+                  "label": "Mercury",
+                  "games": 43,
+                  "correct": 21,
+                  "accuracy": 0.4884,
+                  "smallSample": false
+                },
+                {
+                  "label": "Mystics",
+                  "games": 45,
+                  "correct": 22,
+                  "accuracy": 0.4889,
+                  "smallSample": false
+                },
+                {
+                  "label": "Fever",
+                  "games": 46,
+                  "correct": 27,
+                  "accuracy": 0.587,
+                  "smallSample": false
+                },
+                {
+                  "label": "Liberty",
+                  "games": 49,
+                  "correct": 29,
+                  "accuracy": 0.5918,
+                  "smallSample": false
+                },
+                {
+                  "label": "Valkyries",
+                  "games": 55,
+                  "correct": 33,
+                  "accuracy": 0.6,
+                  "smallSample": false
+                },
+                {
+                  "label": "Sparks",
+                  "games": 43,
+                  "correct": 27,
+                  "accuracy": 0.6279,
+                  "smallSample": false
+                },
+                {
+                  "label": "Dream",
+                  "games": 54,
+                  "correct": 34,
+                  "accuracy": 0.6296,
+                  "smallSample": false
+                },
+                {
+                  "label": "Fire",
+                  "games": 43,
+                  "correct": 28,
+                  "accuracy": 0.6512,
+                  "smallSample": false
+                },
+                {
+                  "label": "Wings",
+                  "games": 46,
+                  "correct": 30,
+                  "accuracy": 0.6522,
+                  "smallSample": false
+                },
+                {
+                  "label": "Tempo",
+                  "games": 43,
+                  "correct": 29,
+                  "accuracy": 0.6744,
+                  "smallSample": false
+                },
+                {
+                  "label": "Aces",
+                  "games": 49,
+                  "correct": 34,
+                  "accuracy": 0.6939,
+                  "smallSample": false
+                },
+                {
+                  "label": "Sky",
+                  "games": 43,
+                  "correct": 31,
+                  "accuracy": 0.7209,
+                  "smallSample": false
+                },
+                {
+                  "label": "Lynx",
+                  "games": 45,
+                  "correct": 33,
+                  "accuracy": 0.7333,
+                  "smallSample": false
+                },
+                {
+                  "label": "Storm",
+                  "games": 43,
+                  "correct": 32,
+                  "accuracy": 0.7442,
+                  "smallSample": false
+                },
+                {
+                  "label": "Sun",
+                  "games": 43,
+                  "correct": 32,
+                  "accuracy": 0.7442,
+                  "smallSample": false
+                }
+              ],
+              "period": [
+                {
+                  "label": "May 2026",
+                  "games": 55,
+                  "correct": 31,
+                  "accuracy": 0.5636,
+                  "smallSample": false
+                },
+                {
+                  "label": "Jun 2026",
+                  "games": 82,
+                  "correct": 60,
+                  "accuracy": 0.7317,
+                  "smallSample": false
+                },
+                {
+                  "label": "Jul 2026",
+                  "games": 71,
+                  "correct": 37,
+                  "accuracy": 0.5211,
+                  "smallSample": false
+                },
+                {
+                  "label": "Aug 2026",
+                  "games": 85,
+                  "correct": 55,
+                  "accuracy": 0.6471,
+                  "smallSample": false
+                },
+                {
+                  "label": "Sep 2026",
+                  "games": 38,
+                  "correct": 28,
+                  "accuracy": 0.7368,
+                  "smallSample": false
+                },
+                {
+                  "label": "Oct 2026",
+                  "games": 14,
+                  "correct": 10,
+                  "accuracy": 0.7143,
+                  "smallSample": true
+                }
+              ]
+            }
+          },
+          "accuracyInterval": {
+            "low": 0.5887,
+            "high": 0.6894
+          }
+        },
+        {
+          "id": "random_forest_2026",
+          "name": "Random Forest",
+          "family": null,
+          "provenance": "research_backtest",
+          "classification": {
+            "games": 345,
+            "excluded": 0,
+            "matrix": {
+              "tp": 136,
+              "fp": 69,
+              "fn": 58,
+              "tn": 82
+            },
+            "metrics": {
+              "accuracy": 0.6319,
+              "precision": 0.6634,
+              "recall": 0.701,
+              "specificity": 0.543,
+              "f1": 0.6817,
+              "precisionAwayForecast": 0.5857
+            },
+            "breakdowns": {
+              "confidence": [
+                {
+                  "label": "50-60%",
+                  "games": 164,
+                  "correct": 86,
+                  "accuracy": 0.5244,
+                  "smallSample": false
+                },
+                {
+                  "label": "60-70%",
+                  "games": 98,
+                  "correct": 66,
+                  "accuracy": 0.6735,
+                  "smallSample": false
+                },
+                {
+                  "label": "70-80%",
+                  "games": 60,
+                  "correct": 49,
+                  "accuracy": 0.8167,
+                  "smallSample": false
+                },
+                {
+                  "label": "80%+",
+                  "games": 23,
+                  "correct": 17,
+                  "accuracy": 0.7391,
+                  "smallSample": false
+                }
+              ],
+              "side": [
+                {
+                  "label": "Home team forecast to win",
+                  "games": 205,
+                  "correct": 136,
+                  "accuracy": 0.6634,
+                  "smallSample": false
+                },
+                {
+                  "label": "Away team forecast to win",
+                  "games": 140,
+                  "correct": 82,
+                  "accuracy": 0.5857,
+                  "smallSample": false
+                }
+              ],
+              "team": [
+                {
+                  "label": "Mystics",
+                  "games": 45,
+                  "correct": 19,
+                  "accuracy": 0.4222,
+                  "smallSample": false
+                },
+                {
+                  "label": "Valkyries",
+                  "games": 55,
+                  "correct": 28,
+                  "accuracy": 0.5091,
+                  "smallSample": false
+                },
+                {
+                  "label": "Mercury",
+                  "games": 43,
+                  "correct": 22,
+                  "accuracy": 0.5116,
+                  "smallSample": false
+                },
+                {
+                  "label": "Sparks",
+                  "games": 43,
+                  "correct": 25,
+                  "accuracy": 0.5814,
+                  "smallSample": false
+                },
+                {
+                  "label": "Wings",
+                  "games": 46,
+                  "correct": 27,
+                  "accuracy": 0.587,
+                  "smallSample": false
+                },
+                {
+                  "label": "Fire",
+                  "games": 43,
+                  "correct": 27,
+                  "accuracy": 0.6279,
+                  "smallSample": false
+                },
+                {
+                  "label": "Dream",
+                  "games": 54,
+                  "correct": 35,
+                  "accuracy": 0.6481,
+                  "smallSample": false
+                },
+                {
+                  "label": "Aces",
+                  "games": 49,
+                  "correct": 32,
+                  "accuracy": 0.6531,
+                  "smallSample": false
+                },
+                {
+                  "label": "Liberty",
+                  "games": 49,
+                  "correct": 32,
+                  "accuracy": 0.6531,
+                  "smallSample": false
+                },
+                {
+                  "label": "Fever",
+                  "games": 46,
+                  "correct": 32,
+                  "accuracy": 0.6957,
+                  "smallSample": false
+                },
+                {
+                  "label": "Sky",
+                  "games": 43,
+                  "correct": 30,
+                  "accuracy": 0.6977,
+                  "smallSample": false
+                },
+                {
+                  "label": "Storm",
+                  "games": 43,
+                  "correct": 30,
+                  "accuracy": 0.6977,
+                  "smallSample": false
+                },
+                {
+                  "label": "Lynx",
+                  "games": 45,
+                  "correct": 32,
+                  "accuracy": 0.7111,
+                  "smallSample": false
+                },
+                {
+                  "label": "Sun",
+                  "games": 43,
+                  "correct": 32,
+                  "accuracy": 0.7442,
+                  "smallSample": false
+                },
+                {
+                  "label": "Tempo",
+                  "games": 43,
+                  "correct": 33,
+                  "accuracy": 0.7674,
+                  "smallSample": false
+                }
+              ],
+              "period": [
+                {
+                  "label": "May 2026",
+                  "games": 55,
+                  "correct": 30,
+                  "accuracy": 0.5455,
+                  "smallSample": false
+                },
+                {
+                  "label": "Jun 2026",
+                  "games": 82,
+                  "correct": 61,
+                  "accuracy": 0.7439,
+                  "smallSample": false
+                },
+                {
+                  "label": "Jul 2026",
+                  "games": 71,
+                  "correct": 40,
+                  "accuracy": 0.5634,
+                  "smallSample": false
+                },
+                {
+                  "label": "Aug 2026",
+                  "games": 85,
+                  "correct": 53,
+                  "accuracy": 0.6235,
+                  "smallSample": false
+                },
+                {
+                  "label": "Sep 2026",
+                  "games": 38,
+                  "correct": 27,
+                  "accuracy": 0.7105,
+                  "smallSample": false
+                },
+                {
+                  "label": "Oct 2026",
+                  "games": 14,
+                  "correct": 7,
+                  "accuracy": 0.5,
+                  "smallSample": true
+                }
+              ]
+            }
+          },
+          "accuracyInterval": {
+            "low": 0.5798,
+            "high": 0.6811
+          }
+        },
+        {
+          "id": "xgboost_2026",
+          "name": "XGBoost",
+          "family": null,
+          "provenance": "research_backtest",
+          "classification": {
+            "games": 345,
+            "excluded": 0,
+            "matrix": {
+              "tp": 135,
+              "fp": 74,
+              "fn": 59,
+              "tn": 77
+            },
+            "metrics": {
+              "accuracy": 0.6145,
+              "precision": 0.6459,
+              "recall": 0.6959,
+              "specificity": 0.5099,
+              "f1": 0.67,
+              "precisionAwayForecast": 0.5662
+            },
+            "breakdowns": {
+              "confidence": [
+                {
+                  "label": "50-60%",
+                  "games": 82,
+                  "correct": 37,
+                  "accuracy": 0.4512,
+                  "smallSample": false
+                },
+                {
+                  "label": "60-70%",
+                  "games": 74,
+                  "correct": 42,
+                  "accuracy": 0.5676,
+                  "smallSample": false
+                },
+                {
+                  "label": "70-80%",
+                  "games": 87,
+                  "correct": 57,
+                  "accuracy": 0.6552,
+                  "smallSample": false
+                },
+                {
+                  "label": "80%+",
+                  "games": 102,
+                  "correct": 76,
+                  "accuracy": 0.7451,
+                  "smallSample": false
+                }
+              ],
+              "side": [
+                {
+                  "label": "Home team forecast to win",
+                  "games": 209,
+                  "correct": 135,
+                  "accuracy": 0.6459,
+                  "smallSample": false
+                },
+                {
+                  "label": "Away team forecast to win",
+                  "games": 136,
+                  "correct": 77,
+                  "accuracy": 0.5662,
+                  "smallSample": false
+                }
+              ],
+              "team": [
+                {
+                  "label": "Valkyries",
+                  "games": 55,
+                  "correct": 28,
+                  "accuracy": 0.5091,
+                  "smallSample": false
+                },
+                {
+                  "label": "Mystics",
+                  "games": 45,
+                  "correct": 23,
+                  "accuracy": 0.5111,
+                  "smallSample": false
+                },
+                {
+                  "label": "Mercury",
+                  "games": 43,
+                  "correct": 22,
+                  "accuracy": 0.5116,
+                  "smallSample": false
+                },
+                {
+                  "label": "Dream",
+                  "games": 54,
+                  "correct": 28,
+                  "accuracy": 0.5185,
+                  "smallSample": false
+                },
+                {
+                  "label": "Aces",
+                  "games": 49,
+                  "correct": 26,
+                  "accuracy": 0.5306,
+                  "smallSample": false
+                },
+                {
+                  "label": "Fever",
+                  "games": 46,
+                  "correct": 26,
+                  "accuracy": 0.5652,
+                  "smallSample": false
+                },
+                {
+                  "label": "Sky",
+                  "games": 43,
+                  "correct": 25,
+                  "accuracy": 0.5814,
+                  "smallSample": false
+                },
+                {
+                  "label": "Storm",
+                  "games": 43,
+                  "correct": 27,
+                  "accuracy": 0.6279,
+                  "smallSample": false
+                },
+                {
+                  "label": "Sparks",
+                  "games": 43,
+                  "correct": 28,
+                  "accuracy": 0.6512,
+                  "smallSample": false
+                },
+                {
+                  "label": "Lynx",
+                  "games": 45,
+                  "correct": 31,
+                  "accuracy": 0.6889,
+                  "smallSample": false
+                },
+                {
+                  "label": "Liberty",
+                  "games": 49,
+                  "correct": 34,
+                  "accuracy": 0.6939,
+                  "smallSample": false
+                },
+                {
+                  "label": "Wings",
+                  "games": 46,
+                  "correct": 32,
+                  "accuracy": 0.6957,
+                  "smallSample": false
+                },
+                {
+                  "label": "Fire",
+                  "games": 43,
+                  "correct": 31,
+                  "accuracy": 0.7209,
+                  "smallSample": false
+                },
+                {
+                  "label": "Sun",
+                  "games": 43,
+                  "correct": 31,
+                  "accuracy": 0.7209,
+                  "smallSample": false
+                },
+                {
+                  "label": "Tempo",
+                  "games": 43,
+                  "correct": 32,
+                  "accuracy": 0.7442,
+                  "smallSample": false
+                }
+              ],
+              "period": [
+                {
+                  "label": "May 2026",
+                  "games": 55,
+                  "correct": 33,
+                  "accuracy": 0.6,
+                  "smallSample": false
+                },
+                {
+                  "label": "Jun 2026",
+                  "games": 82,
+                  "correct": 54,
+                  "accuracy": 0.6585,
+                  "smallSample": false
+                },
+                {
+                  "label": "Jul 2026",
+                  "games": 71,
+                  "correct": 40,
+                  "accuracy": 0.5634,
+                  "smallSample": false
+                },
+                {
+                  "label": "Aug 2026",
+                  "games": 85,
+                  "correct": 53,
+                  "accuracy": 0.6235,
+                  "smallSample": false
+                },
+                {
+                  "label": "Sep 2026",
+                  "games": 38,
+                  "correct": 27,
+                  "accuracy": 0.7105,
+                  "smallSample": false
+                },
+                {
+                  "label": "Oct 2026",
+                  "games": 14,
+                  "correct": 5,
+                  "accuracy": 0.3571,
+                  "smallSample": true
+                }
+              ]
+            }
+          },
+          "accuracyInterval": {
+            "low": 0.5621,
+            "high": 0.6643
+          }
+        }
+      ]
+    }
+  ],
+  "generatedAt": "2026-12-05T04:14:28Z",
+  "sources": [
+    "tools/build_calibration_cache.R",
+    "cache/model_calibration_input.rds",
+    "cache/ml_benchmark_cv_results.rds",
+    "cache/hyperparam_backtest_phase2_results.rds",
+    "tools/build_model_benchmark_cache.R",
+    "cache/model_benchmark_pergame.rds",
+    "data/box_scores_cache.rds"
+  ]
+}
