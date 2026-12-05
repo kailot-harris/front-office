@@ -28,6 +28,7 @@ import {
 import { BASE_PATH } from '@/lib/basePath';
 import { groupNavItems, type NavGroupId } from '@/lib/navOrder';
 import { SportSwitcher } from '@/components/SportSwitcher';
+import { FoModuleIcon } from '@/components/FoModuleIcon';
 
 /**
  * next.config.mjs sets `trailingSlash: true`, so usePathname() returns '/variants/'
@@ -37,6 +38,15 @@ import { SportSwitcher } from '@/components/SportSwitcher';
  */
 const withoutTrailingSlash = (path: string) =>
   path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path;
+
+// Front Office icon-set key for each page (the same keys as the landing page's
+// module icons). The lucide icon shows when the visitor's icon setting is off.
+const FO_IC: Record<string, string> = {
+  '/': 'standings', '/offseason': 'offseason', '/cap-sheet': 'cap', '/gallery': 'gallery',
+  '/retrospective': 'retrospective', '/postseason': 'bracket', '/matchups': 'matchups',
+  '/players': 'players', '/player-dna': 'dna', '/clutch': 'clutch', '/spatial': 'spatial',
+  '/playoffs': 'sim', '/variants': 'variants', '/diagnostics': 'diagnostics',
+};
 
 export interface NavItem {
   href: string;
@@ -272,7 +282,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, seasonState }) =>
         }`}
       >
         <Icon
-          className={`w-5 h-5 mt-0.5 flex-shrink-0 ${
+          className={`fo-lucide w-5 h-5 mt-0.5 flex-shrink-0 ${
             isActive
               ? 'text-white'
               : item.primary
@@ -280,6 +290,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, seasonState }) =>
               : 'text-slate-400 group-hover:text-accent-400'
           }`}
         />
+        {FO_IC[item.href] && (
+          <FoModuleIcon
+            ic={FO_IC[item.href]}
+            className={`fo-nav-ic w-5 h-5 mt-0.5 flex-shrink-0 ${
+              isActive
+                ? 'text-white'
+                : item.primary
+                ? 'text-sky-400 group-hover:text-sky-300'
+                : 'text-slate-400 group-hover:text-accent-400'
+            }`}
+          />
+        )}
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between">
             <span className="font-semibold">{item.label}</span>
@@ -467,15 +489,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, seasonState }) =>
         </div>
       </div>
 
-      {/* Footer / System Status */}
+      {/* Footer */}
       <div className="pt-4 border-t border-slate-800/80 space-y-2">
-        <div className="flex items-center justify-between text-xs text-slate-400 px-1">
-          <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>18-Stage DAG Active</span>
-          </span>
-          <span className="font-mono text-[11px] text-slate-400">v1.8.0</span>
-        </div>
         {generatedAt && (
           <div className="flex items-center justify-between text-[11px] sm:text-[10px] text-slate-400 font-mono px-1">
             <span>Updated</span>

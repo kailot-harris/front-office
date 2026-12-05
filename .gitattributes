@@ -1,3 +1,10 @@
 web/app/design-tokens.css eol=lf
 # bash script: CRLF line endings break it under Git Bash
 tools/merge_when_green.sh text eol=lf
+# Front Office theme files copied from the aggregator by web/scripts/sync-fo-theme.mjs.
+# Byte-for-byte copies (sha256 in web/lib/fo-vendor.json), so git must not touch line endings.
+web/app/fo-themes.css -text
+web/app/fo-site.css -text
+web/lib/fo-ramps.json -text
+web/lib/fo-icon-sets/*.json -text
+web/public/fo/** -text
