@@ -58,7 +58,7 @@ export interface TeamRotation {
  * @param homeId ESPN team id of the home team (plus-minus sign).
  */
 export function buildRotation(plays: readonly LivePlay[], box: LiveBox, nowSec: number, homeId: string): TeamRotation[] {
-  const sorted = [...plays].sort((a, b) => a.seq - b.seq);
+  const sorted = [...plays].sort((a, b) => a.order - b.order);
   const lastPeriod = Math.max(1, ...sorted.map((p) => p.period));
 
   return box.teams.map((team) => {

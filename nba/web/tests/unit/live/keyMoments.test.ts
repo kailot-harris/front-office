@@ -17,6 +17,7 @@ function game(steps: { team: string | null; type: string; text?: string; shootin
     if (s.team === A) away += pts;
     return {
       seq: i + 1,
+      order: i,
       period,
       clockSec: startClock - i * 4,
       homeScore: home,
@@ -107,5 +108,25 @@ describe('possession swings', () => {
   });
   it('without the context only score changes are swings', () => {
     expect(keyMoments(plays, 0, 11.8).swings).toEqual([]);
+  });
+});
+
+describe('play order', () => {
+  /** Drop seq ids so two runs over the same plays compare by content. */
+  const stripSeq = (v: unknown): unknown =>
+    Array.isArray(v) ? v.map(stripSeq) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([k]) => k !== 'seq').map(([k, x]) => [k, stripSeq(x)])) : v;
+
+  it('follows feed order, not seq: a late-logged play (high seq) stays at its place in the game', () => {
+    const plays = game([
+      { team: H, type: 'Layup Shot', shooting: true, pts: 2 },
+      { team: A, type: 'Jump Shot', shooting: true, pts: 3 },
+      { team: H, type: 'Jump Shot', shooting: true, pts: 3 },
+      { team: A, type: 'Layup Shot', shooting: true, pts: 2 },
+      { team: H, type: 'Free Throw - 1 of 1', shooting: true, pts: 1 },
+    ]);
+    // The second play was logged last: its seq is the highest, and the array arrives shuffled.
+    const relabeled = plays.map((p, i) => ({ ...p, seq: i === 1 ? 99 : p.seq }));
+    const shuffled = [relabeled[4], relabeled[1], relabeled[0], relabeled[3], relabeled[2]];
+    expect(stripSeq(keyMoments(shuffled, 0, 12))).toEqual(stripSeq(keyMoments(plays, 0, 12)));
   });
 });

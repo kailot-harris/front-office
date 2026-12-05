@@ -138,7 +138,11 @@ const PlaySchema = z.object({
 const SummarySchema = z.object({ plays: z.array(z.unknown()) });
 
 export interface LivePlay {
+  /** ESPN sequenceNumber: a stable id for the play, in the order it was logged. Late-logged or corrected plays get
+   *  a higher number than their place in the game, so never sort by it; use `order`. */
   seq: number;
+  /** Position in ESPN's plays array, which is game-time order. Sort plays by this. */
+  order: number;
   period: number;
   clockSec: number;
   homeScore: number;
@@ -298,14 +302,14 @@ export function parseClock(display: string): number | null {
 
 export type ParsedSummary = { ok: true; plays: LivePlay[]; skipped: number; box: LiveBox | null } | { ok: false; error: string };
 
-/** Plays in sequence order plus the box score. Individual malformed plays are skipped and counted; a summary
+/** Plays in game order (ESPN's feed order, not sequenceNumber) plus the box score. Individual malformed plays are skipped and counted; a summary
  *  where most plays fail is treated as unavailable rather than drawn from a fraction of the game. */
 export function adaptSummary(raw: unknown): ParsedSummary {
   const parsed = SummarySchema.safeParse(raw);
   if (!parsed.success) return { ok: false, error: 'summary has no plays list' };
   const plays: LivePlay[] = [];
   let skipped = 0;
-  for (const p of parsed.data.plays) {
+  for (const [order, p] of parsed.data.plays.entries()) {
     const r = PlaySchema.safeParse(p);
     const clockSec = r.success ? parseClock(r.data.clock.displayValue) : null;
     const seq = r.success ? Number(r.data.sequenceNumber) : NaN;
@@ -316,6 +320,7 @@ export function adaptSummary(raw: unknown): ParsedSummary {
     const scoring = r.data.scoringPlay === true;
     plays.push({
       seq,
+      order,
       period: r.data.period.number,
       clockSec,
       homeScore: r.data.homeScore,
@@ -331,7 +336,7 @@ export function adaptSummary(raw: unknown): ParsedSummary {
   }
   const total = plays.length + skipped;
   if (total > 0 && skipped / total > 0.5) return { ok: false, error: `${skipped} of ${total} plays failed the schema` };
-  plays.sort((a, b) => a.seq - b.seq);
+  plays.sort((a, b) => a.order - b.order);
   const box = adaptBox((raw as { boxscore?: unknown }).boxscore);
   return { ok: true, plays, skipped, box };
 }
