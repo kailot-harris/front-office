@@ -1,7 +1,8 @@
 <#
 .SYNOPSIS
-    Registers (or updates) the two Windows scheduled tasks that drive score
-    refresh slots B and C via tools/run_refresh_slot.ps1.
+    Registers (or updates) the Windows scheduled tasks that drive score
+    refresh slots B and C via tools/run_refresh_slot.ps1, and the game-flow
+    archive pass via tools/run_archive_flow.ps1.
 
 .DESCRIPTION
     Idempotent: each task is described declaratively by Get-RefreshTaskPlan and
@@ -35,11 +36,11 @@
     NOTHING RUNS AT IMPORT TIME: functions plus one guarded entry point.
 
 .PARAMETER DryRun
-    Print the resulting configuration for both tasks and apply nothing. Use
+    Print the resulting configuration for every task and apply nothing. Use
     this first, always.
 
 .PARAMETER Unregister
-    Remove both tasks. Does not touch the slot A pipeline tasks.
+    Remove all three tasks. Does not touch the slot A pipeline tasks.
 
 .EXAMPLE
     powershell -NoProfile -File tools\register_refresh_tasks.ps1 -DryRun
@@ -61,6 +62,7 @@ $ErrorActionPreference = 'Stop'
 $TOOLS_DIR   = Split-Path -Parent $MyInvocation.MyCommand.Path
 $REPO_DIR    = Split-Path -Parent $TOOLS_DIR
 $SLOT_SCRIPT = Join-Path $TOOLS_DIR 'run_refresh_slot.ps1'
+$ARCHIVE_SCRIPT = Join-Path $TOOLS_DIR 'run_archive_flow.ps1'
 $LOG_DIR     = Join-Path $REPO_DIR 'logs'
 
 function Get-RefreshTaskPlan {
@@ -81,6 +83,21 @@ function Get-RefreshTaskPlan {
             Slot = 'C'
             At   = '01:00'
             Why  = 'overnight; first hour a full night of games is reliably final'
+        },
+        # Game-flow archive (NBA_analytics#371, NFL_analytics#288). Owner
+        # decision 2026-12-05: every 30 minutes through the evening, from this
+        # box rather than a GitHub cron. The window is a coverage choice, not a
+        # game-length estimate (the producer's gate measures those): it opens
+        # at 12:00 so midday kickoffs and early afternoon finals are caught and
+        # runs 15 hours to 03:00, past the latest West Coast finals. Passes
+        # with nothing due cost two scoreboard fetches and push nothing.
+        [pscustomobject]@{
+            Name     = 'Front Office Game Flow Archive'
+            Script   = 'archive'
+            At       = '12:00'
+            RepeatMinutes = 30
+            RepeatHours   = 15
+            Why      = 'archive finished games'' play-by-play and publish them'
         }
     )
 }
@@ -88,12 +105,21 @@ function Get-RefreshTaskPlan {
 function Register-RefreshTask {
     param([pscustomobject] $Plan, [switch] $DryRun)
 
-    $argLine = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -Slot {1} -LogDir "{2}"' -f `
-        $SLOT_SCRIPT, $Plan.Slot, $LOG_DIR
+    $isArchive = ($Plan.PSObject.Properties.Name -contains 'Script') -and $Plan.Script -eq 'archive'
+    if ($isArchive) {
+        $argLine = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -LogDir "{1}"' -f `
+            $ARCHIVE_SCRIPT, $LOG_DIR
+        $triggerText = "daily $($Plan.At) local, every $($Plan.RepeatMinutes) min for $($Plan.RepeatHours) h"
+    }
+    else {
+        $argLine = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -Slot {1} -LogDir "{2}"' -f `
+            $SLOT_SCRIPT, $Plan.Slot, $LOG_DIR
+        $triggerText = "daily $($Plan.At) local"
+    }
 
     if ($DryRun) {
         Write-Output "  $($Plan.Name)"
-        Write-Output "    trigger: daily $($Plan.At) local  ($($Plan.Why))"
+        Write-Output "    trigger: $triggerText  ($($Plan.Why))"
         Write-Output "    action:  powershell.exe $argLine"
         Write-Output "    workdir: $REPO_DIR"
         Write-Output "    principal: $env:USERNAME, Interactive, Limited"
@@ -104,6 +130,14 @@ function Register-RefreshTask {
         -Argument $argLine -WorkingDirectory $REPO_DIR
 
     $trigger = New-ScheduledTaskTrigger -Daily -At $Plan.At
+    if ($isArchive) {
+        # A daily trigger cannot take -RepetitionInterval directly; borrow the
+        # repetition pattern from a one-time trigger and attach it.
+        $rep = New-ScheduledTaskTrigger -Once -At $Plan.At `
+            -RepetitionInterval (New-TimeSpan -Minutes $Plan.RepeatMinutes) `
+            -RepetitionDuration (New-TimeSpan -Hours $Plan.RepeatHours)
+        $trigger.Repetition = $rep.Repetition
+    }
 
     # RunLevel Limited, deliberately NOT Highest. The slot A pipeline tasks use
     # Highest, but copying that here costs an elevation prompt to register
@@ -132,7 +166,7 @@ function Register-RefreshTask {
     else {
         Register-ScheduledTask -TaskName $Plan.Name -Action $action -Trigger $trigger `
             -Principal $principal -Settings $settings `
-            -Description "Score refresh slot $($Plan.Slot): $($Plan.Why). Replaces the GitHub crons, which fired 5-6h late. See tools/run_refresh_slot.ps1." | Out-Null
+            -Description $(if ($isArchive) { "Game flow archive: $($Plan.Why). Replaces a GitHub cron, which fires hours late. See tools/run_archive_flow.ps1." } else { "Score refresh slot $($Plan.Slot): $($Plan.Why). Replaces the GitHub crons, which fired 5-6h late. See tools/run_refresh_slot.ps1." }) | Out-Null
         Write-Output "  registered: $($Plan.Name)"
     }
 }
@@ -142,6 +176,9 @@ function Invoke-Registration {
 
     if (-not (Test-Path $SLOT_SCRIPT)) {
         throw "Cannot find $SLOT_SCRIPT -- run this from the aggregator checkout."
+    }
+    if (-not (Test-Path $ARCHIVE_SCRIPT)) {
+        throw "Cannot find $ARCHIVE_SCRIPT -- run this from the aggregator checkout."
     }
 
     $plans = Get-RefreshTaskPlan
