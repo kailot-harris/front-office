@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "sport": "nba",
-  "generated_at": "2026-12-04T14:15:32Z",
-  "slate_date": "2026-12-04",
+  "generated_at": "2026-12-05T05:10:39Z",
+  "slate_date": "2026-12-05",
   "season_state": "regular",
   "next_milestone": {
     "label": "Regular season ends",
@@ -10,20 +10,54 @@
   },
   "today": [
     {
+      "game_id": "401909452",
+      "game_date": "2026-12-05",
+      "start_time_utc": null,
+      "home": "DET",
+      "away": "BOS",
+      "status": "scheduled",
+      "home_win_prob": 0.4524,
+      "away_win_prob": 0.5476,
+      "prediction_status": "available",
+      "home_score": null,
+      "away_score": null,
+      "final": false,
+      "predicted_winner": "BOS",
+      "hit": null
+    },
+    {
+      "game_id": "401909453",
+      "game_date": "2026-12-05",
+      "start_time_utc": null,
+      "home": "POR",
+      "away": "MEM",
+      "status": "scheduled",
+      "home_win_prob": 0.7225,
+      "away_win_prob": 0.2775,
+      "prediction_status": "available",
+      "home_score": null,
+      "away_score": null,
+      "final": false,
+      "predicted_winner": "POR",
+      "hit": null
+    }
+  ],
+  "yesterday": [
+    {
       "game_id": "401909450",
       "game_date": "2026-12-04",
       "start_time_utc": "2026-12-05T00:00:00Z",
       "home": "ATL",
       "away": "PHI",
-      "status": "scheduled",
+      "status": "final",
       "home_win_prob": 0.5341,
       "away_win_prob": 0.4659,
       "prediction_status": "available",
-      "home_score": null,
-      "away_score": null,
-      "final": false,
+      "home_score": 107,
+      "away_score": 98,
+      "final": true,
       "predicted_winner": "ATL",
-      "hit": null
+      "hit": true
     },
     {
       "game_id": "401909451",
@@ -42,65 +76,15 @@
       "hit": null
     }
   ],
-  "yesterday": [
-    {
-      "game_id": "401910086",
-      "game_date": "2026-12-03",
-      "start_time_utc": "2026-12-04T00:30:00Z",
-      "home": "MIA",
-      "away": "WAS",
-      "status": "final",
-      "home_win_prob": 0.8623,
-      "away_win_prob": 0.1377,
-      "prediction_status": "available",
-      "home_score": 125,
-      "away_score": 121,
-      "final": true,
-      "predicted_winner": "MIA",
-      "hit": true
-    },
-    {
-      "game_id": "401910087",
-      "game_date": "2026-12-03",
-      "start_time_utc": "2026-12-04T01:00:00Z",
-      "home": "CHI",
-      "away": "CLE",
-      "status": "final",
-      "home_win_prob": 0.2558,
-      "away_win_prob": 0.7442,
-      "prediction_status": "available",
-      "home_score": 104,
-      "away_score": 116,
-      "final": true,
-      "predicted_winner": "CLE",
-      "hit": true
-    },
-    {
-      "game_id": "401910089",
-      "game_date": "2026-12-03",
-      "start_time_utc": "2026-12-04T03:00:00Z",
-      "home": "POR",
-      "away": "UTA",
-      "status": "final",
-      "home_win_prob": 0.7913,
-      "away_win_prob": 0.2087,
-      "prediction_status": "available",
-      "home_score": 118,
-      "away_score": 109,
-      "final": true,
-      "predicted_winner": "POR",
-      "hit": true
-    }
-  ],
   "record": {
     "season": {
-      "hits": 198,
-      "games": 316,
+      "hits": 199,
+      "games": 317,
       "excluded": 0
     },
     "last_7": {
-      "hits": 31,
-      "games": 55,
+      "hits": 28,
+      "games": 45,
       "excluded": 0
     }
   },
@@ -108,9 +92,9 @@
     {
       "lo": 50,
       "hi": 60,
-      "predicted_mean": 0.546,
-      "actual_rate": 0.5,
-      "games": 84
+      "predicted_mean": 0.5459,
+      "actual_rate": 0.5059,
+      "games": 85
     },
     {
       "lo": 60,
