@@ -58,8 +58,11 @@ export const CORE_API_BASE = 'https://sports.core.api.espn.com';
 export const corePlaysUrl = (eventId: string, base: string = CORE_API_BASE) =>
   `${base}/v2/sports/football/leagues/nfl/events/${encodeURIComponent(eventId)}/competitions/${encodeURIComponent(eventId)}/plays?limit=1000`;
 
+/** A player on a play as the core API plays feed gives them: an athlete id and a role. */
+export type CoreParticipant = Pick<NflParticipant, 'athleteId' | 'role'>;
+
 /** Players per ESPN play id, from the core API plays feed. */
-export type ParticipantsByPlay = ReadonlyMap<string, NflParticipant[]>;
+export type ParticipantsByPlay = ReadonlyMap<string, CoreParticipant[]>;
 
 const CorePlaysSchema = z.object({
   count: z.number().int().nonnegative(),
@@ -88,10 +91,10 @@ export function parseCorePlays(raw: unknown): { ok: true; byPlay: ParticipantsBy
   const p = CorePlaysSchema.safeParse(raw);
   if (!p.success) return { ok: false, error: `core plays feed failed the schema: ${p.error.issues[0]?.path.join('.')} ${p.error.issues[0]?.message}` };
   if (p.data.items.length < p.data.count) return { ok: false, error: `core plays feed is partial: ${p.data.items.length} of ${p.data.count} items` };
-  const byPlay = new Map<string, NflParticipant[]>();
+  const byPlay = new Map<string, CoreParticipant[]>();
   for (const it of p.data.items) {
     if (byPlay.has(it.id)) continue;
-    const list: NflParticipant[] = [];
+    const list: CoreParticipant[] = [];
     for (const x of it.participants ?? []) {
       const athleteId = x.athlete?.$ref ? athleteIdFromRef(x.athlete.$ref) : null;
       if (athleteId && x.type) list.push({ athleteId, role: x.type });
@@ -116,6 +119,66 @@ export async function loadCoreParticipants(
   } catch (e) {
     return { byPlay: null, error: String((e as Error)?.message ?? e) };
   }
+}
+
+/**
+ * One athlete as the summary's box score lists them: the team they played for
+ * and their display name.
+ */
+export interface AthleteTeam {
+  teamId: string;
+  name: string;
+}
+
+const BoxPlayersSchema = z.object({
+  players: z
+    .array(
+      z.object({
+        team: z.object({ id: z.string().min(1) }),
+        statistics: z
+          .array(
+            z.object({
+              athletes: z
+                .array(z.object({ athlete: z.object({ id: z.string().min(1), displayName: z.string().min(1) }).optional() }).passthrough())
+                .optional(),
+            }).passthrough(),
+          )
+          .optional(),
+      }).passthrough(),
+    )
+    .optional(),
+});
+
+/**
+ * Every athlete the summary's box score lists, with their team and name
+ * (`boxscore.players[].statistics[].athletes[].athlete`). This is the archive's
+ * authority on which team a player plays for: it comes from the same summary
+ * payload as the plays, so no extra feed and no published file is involved.
+ *
+ * It covers every player who recorded a statistic, which in a full game checked
+ * against the core plays feed was every participant credited on a play except
+ * long snappers and players flagged for a penalty. An athlete listed under both
+ * teams (ESPN has shown this for a mid-season signing) is left out rather than
+ * assigned one, as is an athlete with no display name.
+ */
+export function athleteTeams(raw: unknown): Map<string, AthleteTeam> {
+  const parsed = BoxPlayersSchema.safeParse((raw as { boxscore?: unknown } | null)?.boxscore);
+  const out = new Map<string, AthleteTeam>();
+  if (!parsed.success) return out;
+  const conflicted = new Set<string>();
+  for (const team of parsed.data.players ?? []) {
+    for (const cat of team.statistics ?? []) {
+      for (const row of cat.athletes ?? []) {
+        const a = row.athlete;
+        if (!a) continue;
+        const seen = out.get(a.id);
+        if (seen && seen.teamId !== team.team.id) conflicted.add(a.id);
+        if (!seen) out.set(a.id, { teamId: team.team.id, name: a.displayName });
+      }
+    }
+  }
+  for (const id of conflicted) out.delete(id);
+  return out;
 }
 
 /** Raw per-play fields the adapter drops, keyed by sequenceNumber (first occurrence wins, as in the adapter). */
@@ -229,6 +292,7 @@ export function summaryToArchive(
   }
 
   const extras = rawExtras(raw);
+  const byAthlete = athleteTeams(raw);
   const driveIndex = new Map(s.drives.map((d, i) => [d.id, i]));
   const driveById = new Map(s.drives.map((d) => [d.id, d]));
   const sideOf = (teamId: string | null) => (teamId == null ? null : teamId === home.id ? 'home' : teamId === away.id ? 'away' : null);
@@ -274,7 +338,10 @@ export function summaryToArchive(
         driveYards: d.yards,
         driveOffensivePlays: d.plays,
         driveTime: d.time,
-        participants: who.map((w) => ({ athleteId: w.athleteId, role: w.role })),
+        participants: who.map((w) => {
+          const known = byAthlete.get(w.athleteId);
+          return { athleteId: w.athleteId, role: w.role, name: known?.name ?? null, side: sideOf(known?.teamId ?? null) };
+        }),
       },
     });
   }

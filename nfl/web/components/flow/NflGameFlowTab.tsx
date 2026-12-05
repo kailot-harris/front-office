@@ -17,6 +17,7 @@ import { formatClock, gameSecondsAt, periodEndGameSec, periodLabel, periodStartG
 import { liveHomeWp } from '@/lib/live/liveWp';
 import { playHomeWps } from '@/lib/live/playWp';
 import { DrivesTab } from '@/components/live/GameDetail';
+import { GameAwardsCard } from './GameAwardsCard';
 import { FlowChart } from './FlowChart';
 import { ReplayControls } from './ReplayControls';
 import { useReplay } from './useReplay';
@@ -165,6 +166,8 @@ function Replay({ archive: a }: { archive: FlowArchive }) {
       </div>
 
       <StatLines awayAbbr={a.away.abbr} homeAbbr={a.home.abbr} away={lines.away} home={lines.home} />
+
+      <GameAwardsCard archive={a} index={i} />
 
       {burstPlays.length > 0 && (
         <ul className="text-xs text-slate-300 space-y-0.5 font-mono" data-testid="flow-burst-plays">

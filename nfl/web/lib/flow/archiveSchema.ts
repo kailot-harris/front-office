@@ -25,8 +25,27 @@ const isoDateTime = z.string().refine((s) => !Number.isNaN(Date.parse(s)), { mes
  * One player on an NFL play, from ESPN's core API plays feed: the athlete id
  * and ESPN's participant `type` verbatim as the role (e.g. passer, receiver,
  * rusher, tackler, assistedBy, punter, returner, other).
+ *
+ * `name` and `side` are the player's display name and the team they play for,
+ * resolved at archive time from the summary feed's own box score rather than
+ * inferred from the role (NFL_analytics#290). Both are null for a player the
+ * box score does not list, which in practice means a player who recorded no
+ * statistic at all -- a long snapper, or a lineman flagged for a penalty.
+ *
+ * Storing the side is what lets a reader place a player on a kickoff, a punt or
+ * a turnover return, where the role alone is misleading: after a change of
+ * possession the tacklers are the team that just had the ball. Storing the name
+ * is what lets a past game show who an award belongs to, since nothing else
+ * published maps an ESPN athlete id to a person.
  */
-export const NflParticipantSchema = z.object({ athleteId: z.string().min(1), role: z.string().min(1) }).strict();
+export const NflParticipantSchema = z
+  .object({
+    athleteId: z.string().min(1),
+    role: z.string().min(1),
+    name: z.string().min(1).nullable(),
+    side: z.enum(['home', 'away']).nullable(),
+  })
+  .strict();
 export type NflParticipant = z.infer<typeof NflParticipantSchema>;
 
 /** NFL-only fields per play. Everything the replay, the win-probability curve and the drive heat need. */
