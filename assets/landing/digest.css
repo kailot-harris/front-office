@@ -44,6 +44,11 @@
 .dg-game { display: flex; flex-direction: column; min-width: 0; }
 .dg-sub, .dg-note { font-size: var(--fo-text-xs); color: var(--fo-text-muted); }
 .dg-right { font-family: var(--fo-font-mono); white-space: nowrap; }
+.dg-replay {
+  margin-left: auto; font-size: var(--fo-text-xs); white-space: nowrap;
+  color: var(--fo-accent); text-decoration: underline; text-underline-offset: 2px;
+}
+.dg-replay:hover { text-decoration-thickness: 2px; }
 .dg-hit { color: var(--fo-success); }
 .dg-miss { color: var(--fo-danger); }
 .dg-muted { color: var(--fo-text-muted); }

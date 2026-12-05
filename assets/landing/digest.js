@@ -123,6 +123,44 @@
     return parts.join(' · ');
   }
 
+  // Sports whose apps archive finished games for a Game flow replay. NFL archives are keyed
+  // by ESPN event id, so its digest game_id (nflverse) goes through nfl_team_crosswalk.json.
+  var REPLAY_SPORTS = { nba: { crosswalk: false }, nfl: { crosswalk: true } };
+
+  // Archive keys from a sport's flow/_state.json: games whose status is "archived".
+  function archivedIds(state) {
+    var out = {};
+    var games = state && state.games;
+    if (!games || typeof games !== 'object') return out;
+    Object.keys(games).forEach(function (id) {
+      if (games[id] && games[id].status === 'archived') out[id] = true;
+    });
+    return out;
+  }
+
+  // nflverse game_id -> ESPN event id, from nfl_team_crosswalk.json.
+  function eventIdMap(crosswalk) {
+    var out = {};
+    ((crosswalk && crosswalk.games) || []).forEach(function (g) {
+      var ev = g && g.espn_event_id;
+      if (g && typeof g.game_id === 'string' && (typeof ev === 'string' && ev || typeof ev === 'number')) {
+        out[g.game_id] = String(ev);
+      }
+    });
+    return out;
+  }
+
+  // Relative link to a finished game's Game flow replay in its sport app, or null when the
+  // sport has no replays, the game isn't final, or its archive isn't published yet.
+  // replay = { archived: {key: true}, eventIds: {game_id: key} | null }.
+  function replayHref(sport, game, replay) {
+    if (!REPLAY_SPORTS[sport] || !replay || !game || game.final !== true || !game.game_id) return null;
+    var id = String(game.game_id);
+    var key = REPLAY_SPORTS[sport].crosswalk ? (replay.eventIds || {})[id] : id;
+    if (!key || !replay.archived[key]) return null;
+    return sport + '/matchups/?game=' + encodeURIComponent(id) + '&section=flow';
+  }
+
   // First sport (in page order) that is not in the off-season; else the first sport loaded.
   function defaultSport(digests) {
     var loaded = SPORTS.filter(function (s) { return digests[s]; });
@@ -144,7 +182,8 @@
     SPORTS: SPORTS, easternDate: easternDate, isStale: isStale, formatStart: formatStart,
     favorite: favorite, predictionText: predictionText, hitText: hitText, recordText: recordText,
     defaultSport: defaultSport, freshness: freshness, scoreText: scoreText, resultRow: resultRow,
-    todayRow: todayRow, todayEmptyLine: todayEmptyLine
+    todayRow: todayRow, todayEmptyLine: todayEmptyLine, archivedIds: archivedIds,
+    eventIdMap: eventIdMap, replayHref: replayHref
   };
   root.FODigest = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -173,7 +212,7 @@
     });
   }
 
-  var state = { digests: {}, manifests: {}, failed: {}, sport: null, window: '7' };
+  var state = { digests: {}, manifests: {}, failed: {}, replays: {}, sport: null, window: '7' };
 
   function sportHeading(sport, digest, level) {
     var h = el(level, { className: 'dg-sport', 'data-sport': sport }, [
@@ -186,14 +225,23 @@
     return h;
   }
 
-  function gameRow(primary, secondary, right, rightClass) {
+  function gameRow(primary, secondary, right, rightClass, replay) {
     return el('li', { className: 'dg-row' }, [
       el('span', { className: 'dg-game' }, [
         el('span', { text: primary }),
         el('span', { className: 'dg-sub', text: secondary })
       ]),
+      replay ? el('a', {
+        className: 'dg-replay', href: replay,
+        'aria-label': 'Replay ' + primary + ': game flow', text: 'Replay'
+      }) : null,
       el('span', { className: 'dg-right ' + (rightClass || ''), text: right })
     ]);
+  }
+
+  function rowReplay(sport, game) {
+    var href = replayHref(sport, game, state.replays[sport]);
+    return href ? new URL(href, document.baseURI).href : null;
   }
 
   function renderToday() {
@@ -207,7 +255,7 @@
         var ul = el('ul', { className: 'dg-list' });
         d.today.forEach(function (g) {
           var r = todayRow(g);
-          ul.appendChild(gameRow(r.primary, r.secondary, r.right, r.rightClass));
+          ul.appendChild(gameRow(r.primary, r.secondary, r.right, r.rightClass, rowReplay(s, g)));
         });
         group.appendChild(ul);
       } else {
@@ -231,7 +279,7 @@
         var ul = el('ul', { className: 'dg-list' });
         games.forEach(function (g) {
           var r = resultRow(g);
-          ul.appendChild(gameRow(r.primary, r.secondary, r.right, r.rightClass));
+          ul.appendChild(gameRow(r.primary, r.secondary, r.right, r.rightClass, rowReplay(s, g)));
         });
         group.appendChild(ul);
       } else {
@@ -414,6 +462,27 @@
       status.textContent = n
         ? 'Daily digest loaded for ' + n + ' of 4 leagues.'
         : 'The daily digest couldn’t be loaded. Try again later.';
+      loadReplays();
+    });
+  }
+
+  // Replay links are extra: fetched after the digest renders, and only for sports with a
+  // final game listed. A failed fetch just leaves that sport's rows without links.
+  function loadReplays() {
+    var jobs = Object.keys(REPLAY_SPORTS).filter(function (s) {
+      var d = state.digests[s];
+      return d && (d.today || []).concat(d.yesterday || []).some(function (g) { return g && g.final === true; });
+    }).map(function (s) {
+      var parts = [getJson(url(s, 'flow/_state.json'))];
+      if (REPLAY_SPORTS[s].crosswalk) parts.push(getJson(url(s, 'nfl_team_crosswalk.json')));
+      return Promise.all(parts).then(function (r) {
+        state.replays[s] = { archived: archivedIds(r[0]), eventIds: r[1] ? eventIdMap(r[1]) : null };
+      }).catch(function () {});
+    });
+    if (!jobs.length) return;
+    Promise.all(jobs).then(function () {
+      renderToday();
+      renderYesterday();
     });
   }
 
