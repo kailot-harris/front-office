@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "sport": "nfl",
-  "generated_at": "2026-12-04T23:19:54Z",
+  "generated_at": "2026-12-05T02:47:32Z",
   "schedule_through_date": null,
   "datasets": {
     "clutch_leverage_metrics.json": {
@@ -240,6 +240,18 @@
       "through_date": null,
       "through_date_source": "not_game_dated",
       "coverage_note": "Rolling team EPA profiles; carries no game date",
+      "static": false,
+      "max_lag_days": 8,
+      "lifecycle": "live"
+    },
+    "variant_comparison.json": {
+      "builder": "export_web_datasets.R",
+      "generated_at": "2026-12-05T02:47:31Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "cac5dada1d492b45dbb7ac284cd44a9eacee010721c08fd882e20ec6f3994511",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "coverage_note": "Per-variant grading of the 2003-2025 walk-forward harness backtest; season labels only, no per-game dates",
       "static": false,
       "max_lag_days": 8,
       "lifecycle": "live"

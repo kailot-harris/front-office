@@ -271,6 +271,51 @@ export const ClassificationSchema = z
     { message: 'matrix cells must sum to games' },
   );
 
+export const AccuracyIntervalSchema = z
+  .object({ low: prob, high: prob })
+  .strict()
+  .refine((i) => i.low <= i.high, { message: 'interval low must not exceed high' });
+
+export const VariantComparisonEntrySchema = z
+  .object({
+    id: z.string().regex(/^[a-z0-9_]+$/),
+    name: z.string().min(2),
+    family: z.string().min(1).nullable(),
+    provenance: z.enum(['production', 'research_backtest', 'component_signal']),
+    classification: ClassificationSchema.nullable(),
+    accuracyInterval: AccuracyIntervalSchema.nullable(),
+  })
+  .strict()
+  .refine((v) => (v.accuracyInterval === null) === (v.classification === null || v.classification.games === 0), {
+    message: 'an interval is present exactly when the variant has graded games',
+  });
+
+export const VariantPopulationSchema = z
+  .object({
+    id: z.string().regex(/^[a-z0-9_]+$/),
+    label: z.string().min(2),
+    games: z.number().int().min(0),
+    note: z.string().min(1).nullable(),
+    variants: z.array(VariantComparisonEntrySchema).min(1),
+  })
+  .strict()
+  .refine((p) => p.variants[0].provenance === 'production', { message: 'the production row comes first' })
+  .refine((p) => p.variants.filter((v) => v.provenance === 'production').length === 1, {
+    message: 'exactly one production row per population',
+  })
+  .refine((p) => p.variants.every((v) => v.classification === null || v.classification.games === p.games), {
+    message: 'every graded variant covers the population games',
+  });
+
+export const VariantComparisonSchema = z
+  .object({
+    generated_at: z.string().datetime().optional(),
+    populations: z.array(VariantPopulationSchema),
+    generatedAt: z.string().datetime(),
+    sources: z.array(z.string().min(1)).min(1),
+  })
+  .strict();
+
 export const modelTrackRecordSchema = z.object({
   n_games: z.number().int().min(0),
   accuracy: pct100.nullable(),
@@ -851,6 +896,7 @@ export const DATASET_SCHEMAS = {
   'playoff_picture.json': playoffDatasetSchema,
   'player_qb_profiles.json': z.array(qbProfileSchema),
   'model_diagnostics.json': diagnosticsDatasetSchema,
+  'variant_comparison.json': VariantComparisonSchema,
   'visual_media_index.json': z.array(visualMediaItemSchema),
   'coaching_profiles.json': coachingDatasetSchema,
   'salary_cap_profiles.json': salaryCapDatasetSchema,

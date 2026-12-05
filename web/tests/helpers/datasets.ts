@@ -25,6 +25,7 @@ import type {
   PlayerDnaProfile,
   PlayerDnaDataset,
   ClutchProfile,
+  VariantComparison,
 } from '../../lib/types';
 
 export const REPO_WEB_ROOT = path.resolve(__dirname, '..', '..');
@@ -50,6 +51,7 @@ export const DATASET_FILES = {
   getPlayerLeaders: 'player_leaders.json',
   getMomentumBoard: 'momentum_board.json',
   getMomentumMethodology: 'momentum_methodology.json',
+  getVariantComparison: 'variant_comparison.json',
 } as const;
 
 /**
@@ -124,6 +126,7 @@ export const dnaProfiles = (): PlayerDnaProfile[] => dnaDataset().profiles;
 
 
 export const clutch = () => loadRaw(DATASET_FILES.getClutchData) as ClutchProfile[];
+export const variantComparison = () => loadRaw(DATASET_FILES.getVariantComparison) as VariantComparison;
 
 
 /** Sum helper that keeps float noise out of the assertion messages. */

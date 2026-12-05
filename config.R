@@ -851,6 +851,7 @@ WEB_JSON_PASSING_INDEX            <- file.path(WEB_DATA_DIR, "passing_index.json
 WEB_JSON_PASSING_METADATA         <- file.path(WEB_DATA_DIR, "passing_metadata.json")
 WEB_JSON_CLUTCH_LEVERAGE_METRICS  <- file.path(WEB_DATA_DIR, "clutch_leverage_metrics.json")
 WEB_JSON_MODEL_DIAGNOSTICS        <- file.path(WEB_DATA_DIR, "model_diagnostics.json")
+WEB_JSON_VARIANT_COMPARISON       <- file.path(WEB_DATA_DIR, "variant_comparison.json")
 WEB_JSON_SALARY_CAP_PROFILES      <- file.path(WEB_DATA_DIR, "salary_cap_profiles.json")
 WEB_JSON_COACHING_PROFILES        <- file.path(WEB_DATA_DIR, "coaching_profiles.json")
 # League leaders panel on /players (NFL_analytics#230), written by build_player_leaders.R
@@ -1003,6 +1004,7 @@ WEB_DATA_FILES <- c(
   WEB_JSON_PLAYOFF_PICTURE,
   WEB_JSON_PLAYER_QB_PROFILES,
   WEB_JSON_MODEL_DIAGNOSTICS,
+  WEB_JSON_VARIANT_COMPARISON,
   WEB_JSON_SALARY_CAP_PROFILES,
   WEB_JSON_COACHING_PROFILES,
   WEB_JSON_PLAYER_LEADERS,

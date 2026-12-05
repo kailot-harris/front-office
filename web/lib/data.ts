@@ -15,6 +15,7 @@ import {
   PlayerDnaDataset,
   ClutchProfile,
   GameDetailEnvelope,
+  VariantComparison,
 } from './types';
 import type { PlayerLeadersPayload } from './playerLeadersTypes';
 import type { MomentumPayload } from './momentumTypes';
@@ -86,6 +87,14 @@ export function getQbProfiles(): QbProfile[] {
 
 export function getDiagnosticsData(): DiagnosticsDataset {
   return readJsonFile<DiagnosticsDataset>('model_diagnostics.json');
+}
+
+export function getVariantComparison(): VariantComparison | null {
+  const filePath = path.join(process.cwd(), 'public', 'data', 'variant_comparison.json');
+  if (!fs.existsSync(filePath)) {
+    return null;
+  }
+  return JSON.parse(fs.readFileSync(filePath, 'utf-8')) as VariantComparison;
 }
 
 export function getVisualMediaIndex(): VisualMediaItem[] {

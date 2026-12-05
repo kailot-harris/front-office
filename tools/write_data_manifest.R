@@ -100,6 +100,8 @@ DATA_MANIFEST_SPECS <- list(
     note = "Quarterback lists, pre-game starters and the QB-change shift for the in-game live layer; carries no game date"),
   "model_diagnostics.json" = list(builder = "export_web_datasets.R",
     note = "Accuracy history keyed by evaluation run time (last_evaluated), not by game date"),
+  "variant_comparison.json" = list(builder = "export_web_datasets.R",
+    note = "Per-variant grading of the 2003-2025 walk-forward harness backtest; season labels only, no per-game dates"),
   "passing_index.json" = list(builder = "build_passing_dataset.R",
     note = "QB catalog for the passing charts; carries no game date"),
   "passing_metadata.json" = list(builder = "build_passing_dataset.R",
