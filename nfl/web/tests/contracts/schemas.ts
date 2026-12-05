@@ -884,6 +884,7 @@ export const gameDetailEnvelopeSchema = z.object({
   season: z.number().int(),
   season_label: z.string().min(4),
   game_id: z.string().min(4),
+  source: z.string().min(1).optional(),
   data: nflGameDetailPayloadSchema,
 }).strict();
 

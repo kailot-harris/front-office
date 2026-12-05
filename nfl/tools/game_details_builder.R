@@ -989,6 +989,7 @@ build_game_details <- function(force = FALSE,
       existing_env <- tryCatch(fromJSON(out_file, simplifyVector = FALSE), error = function(e) NULL)
     }
 
+    preserve_preliminary_source <- NULL
     if (nrow(g_ts) == 0 && nrow(g_ps) == 0 && !is.null(existing_env$data)) {
       eff_factors  <- existing_env$data$efficiency_factors
       team_comp    <- existing_env$data$team_stats
@@ -998,6 +999,13 @@ build_game_details <- function(force = FALSE,
       injuries     <- existing_env$data$injury_designations
       if (is.null(forecast_data)) {
         forecast_data <- existing_env$data$forecast
+      }
+      # If nflverse caches do not yet contain this game's stats and the existing
+      # file is a nightly preliminary ESPN box score, keep its source marker so
+      # it is not falsely promoted to finalized before authoritative stats arrive.
+      if (!is.null(existing_env$source) && is.character(existing_env$source) &&
+          grepl("_preliminary$", existing_env$source[1L])) {
+        preserve_preliminary_source <- existing_env$source[1L]
       }
     } else {
       # Build components from caches
@@ -1067,6 +1075,9 @@ build_game_details <- function(force = FALSE,
       game_id           = gid,
       data              = payload
     )
+    if (!is.null(preserve_preliminary_source)) {
+      envelope$source <- preserve_preliminary_source
+    }
 
     # Serialize candidate JSON
     candidate_json <- toJSON(envelope, auto_unbox = TRUE, pretty = 2, null = "null")

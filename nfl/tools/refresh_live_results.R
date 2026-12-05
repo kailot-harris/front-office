@@ -139,6 +139,20 @@ source(file.path("tools", "build_landing_digest.R"))
   if (ok) env else NULL
 })
 
+# Preliminary ESPN box score builder (NFL_analytics#289). Base R + jsonlite only,
+# zero local nflverse caches. Fail-safe: if it cannot be sourced, score patching
+# still completes cleanly.
+.rlr_details_env <- local({
+  env <- new.env(parent = globalenv())
+  ok <- tryCatch({ sys.source(file.path("tools", "refresh_game_details.R"), envir = env); TRUE },
+                 error = function(e) {
+                   message(sprintf("refresh_live_results: game details refresh unavailable (%s).",
+                                   conditionMessage(e)))
+                   FALSE
+                 })
+  if (ok) env else NULL
+})
+
 #' Rebuild the non-model league leader cards (never raises)
 #'
 #' Called after score patching. Any failure is caught and reported, and the
@@ -472,14 +486,45 @@ write_json_if_changed <- function(x, path) {
 # Entry point
 # ------------------------------------------------------------------------------
 
+#' Reconcile has_box_score and has_game_detail flags on matchups against disk
+#'
+#' Contract suite (web/tests/contracts/game-detail.test.ts) asserts that
+#' `has_box_score` and `has_game_detail` match physical file existence of
+#' `games/<game_id>.json` for every matchup row. Never touches predictions or
+#' probabilities.
+reconcile_game_detail_flags <- function(rows, games_dir) {
+  if (is.null(rows) || nrow(rows) == 0L || is.null(games_dir) || !dir.exists(games_dir)) {
+    return(list(rows = rows, n_flag_changed = 0L))
+  }
+  if (!("has_box_score" %in% names(rows))) rows$has_box_score <- rep(FALSE, nrow(rows))
+  if (!("has_game_detail" %in% names(rows))) rows$has_game_detail <- rep(FALSE, nrow(rows))
+
+  n_flag_changed <- 0L
+  for (i in seq_len(nrow(rows))) {
+    gid <- as.character(rows$game_id[i])
+    exists_flag <- file.exists(file.path(games_dir, sprintf("%s.json", gid)))
+    cur_box <- isTRUE(rows$has_box_score[i])
+    cur_det <- isTRUE(rows$has_game_detail[i])
+    if (!identical(cur_box, exists_flag) || !identical(cur_det, exists_flag)) {
+      rows$has_box_score[i] <- exists_flag
+      rows$has_game_detail[i] <- exists_flag
+      n_flag_changed <- n_flag_changed + 1L
+    }
+  }
+  list(rows = rows, n_flag_changed = n_flag_changed)
+}
+
 #' Refresh the committed web JSON with any newly finished results
 #'
 #' @param season Season year.
 #' @param matchups_path Path to matchups_current_week.json.
 #' @param diagnostics_path Path to model_diagnostics.json.
 #' @param csv_reader Injectable reader, for tests.
+#' @param games_dir Directory containing per-game games/<game_id>.json files.
+#' @param crosswalk_path Path to nfl_team_crosswalk.json (game_id -> espn_event_id).
+#' @param summary_fetcher Optional injectable function(espn_event_id) -> ESPN summary list.
 #' @param now Run time; its US Eastern date decides a landing digest roll-over.
-#' @return list(n_changed, n_deferred, files, metrics)
+#' @return list(n_changed, n_deferred, files, metrics, leaders, details)
 refresh_live_results <- function(season = CURRENT_SEASON,
                                  matchups_path = WEB_JSON_MATCHUPS_CURRENT_WEEK,
                                  diagnostics_path = WEB_JSON_MODEL_DIAGNOSTICS,
@@ -487,6 +532,9 @@ refresh_live_results <- function(season = CURRENT_SEASON,
                                  digest_path = file.path(dirname(matchups_path), "landing_digest.json"),
                                  leaders_path = file.path(dirname(matchups_path), "player_leaders.json"),
                                  leaders_fetch = NULL,
+                                 games_dir = file.path(dirname(matchups_path), "games"),
+                                 crosswalk_path = file.path(dirname(matchups_path), "nfl_team_crosswalk.json"),
+                                 summary_fetcher = NULL,
                                  now = Sys.time()) {
   if (!file.exists(matchups_path)) {
     stop(sprintf("refresh_live_results(): no payload at %s - run export_web_datasets.R first.",
@@ -505,12 +553,49 @@ refresh_live_results <- function(season = CURRENT_SEASON,
 
   changed_files <- character(0)
   metrics <- NULL
+  matchups_dirty <- patched$n_changed > 0
 
-  if (patched$n_changed > 0) {
+  # Preliminary ESPN box scores (NFL_analytics#289): write games/<id>.json for
+  # completed games lacking a morning-finalized file, then reconcile
+  # has_box_score / has_game_detail flags on matchups_current_week.json.
+  # Guarded like the digest/leaders steps so callers that load only the score
+  # helpers (tests/test_pure_functions.R) still work cleanly.
+  details <- list(written = 0L, skipped_finalized = 0L, skipped_unchanged = 0L,
+                  skipped_no_event_id = 0L, errors = character(0), files = character(0))
+  details_env <- if (exists(".rlr_details_env", inherits = TRUE)) get(".rlr_details_env", inherits = TRUE) else NULL
+  if (!is.null(details_env) && exists("refresh_game_details", envir = details_env, mode = "function")) {
+    details <- tryCatch(
+      details_env$refresh_game_details(
+        matchups       = payload$matchups,
+        games_dir      = games_dir,
+        crosswalk_path = crosswalk_path,
+        fetch_summary  = summary_fetcher
+      ),
+      error = function(e) {
+        list(written = 0L, skipped_finalized = 0L, skipped_unchanged = 0L,
+             skipped_no_event_id = 0L, errors = conditionMessage(e), files = character(0))
+      }
+    )
+    if (length(details$files) > 0L) {
+      changed_files <- c(changed_files, details$files)
+    }
+  }
+
+  if (exists("reconcile_game_detail_flags", mode = "function")) {
+    flag_rec <- reconcile_game_detail_flags(payload$matchups, games_dir)
+    if (flag_rec$n_flag_changed > 0L) {
+      payload$matchups <- flag_rec$rows
+      matchups_dirty <- TRUE
+    }
+  }
+
+  if (matchups_dirty) {
     if (write_json_if_changed(payload, matchups_path)) {
       changed_files <- c(changed_files, matchups_path)
     }
+  }
 
+  if (patched$n_changed > 0) {
     metrics <- recompute_diagnostics(payload$matchups)
     if (file.exists(diagnostics_path)) {
       diag <- jsonlite::fromJSON(diagnostics_path, simplifyVector = TRUE)
@@ -548,7 +633,7 @@ refresh_live_results <- function(season = CURRENT_SEASON,
   if (!is.null(leaders$file)) changed_files <- c(changed_files, leaders$file)
 
   list(n_changed = patched$n_changed, n_deferred = patched$n_deferred,
-       files = changed_files, metrics = metrics, leaders = leaders)
+       files = changed_files, metrics = metrics, leaders = leaders, details = details)
 }
 
 # Entry point for the scheduled workflow: Rscript tools/refresh_live_results.R [season]
@@ -569,6 +654,10 @@ local({
     m <- res$metrics
     cat(sprintf("Diagnostics reconciled: %d graded, accuracy %.1f%%, Brier %.4f, log loss %.4f\n",
                 m$n_games_graded, m$overall_accuracy, m$overall_brier, m$overall_logloss))
+  }
+  if (!is.null(res$details)) {
+    cat(sprintf("Preliminary box scores: %d written, %d finalized skipped, %d unchanged\n",
+                res$details$written, res$details$skipped_finalized, res$details$skipped_unchanged))
   }
   if (!is.null(res$leaders)) cat(sprintf("League leaders: %s
 ", res$leaders$status))

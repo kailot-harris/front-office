@@ -135,7 +135,7 @@ export const SportSwitcher: React.FC<{ current: SportSlug }> = ({ current }) => 
                 }`}
                 style={
                   isCurrent
-                    ? { backgroundColor: `var(--fo-${slug}-accent)`, color: 'var(--fo-on-accent)' }
+                    ? { backgroundColor: `var(--fo-${slug}-accent-text)`, color: 'var(--fo-on-accent)' }
                     : undefined
                 }
               >

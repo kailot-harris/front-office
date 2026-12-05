@@ -1,11 +1,17 @@
 import type { Metadata, Viewport } from 'next';
+import Script from 'next/script';
 import { GeistSans, GeistMono } from 'geist/font';
+// Shared tokens first, then the Front Office themes over them (both copied from the
+// aggregator: design-tokens.css by hand, the fo-* files by scripts/sync-fo-theme.mjs),
+// so globals.css and Tailwind can build on the --fo-* variables.
 import './design-tokens.css';
-import './palette.css';
+import './fo-themes.css';
 import './globals.css';
+import './fo-site.css';
 import { BASE_PATH } from '@/lib/basePath';
 import { Sidebar } from '@/components/Sidebar';
 import { SwitchArrivalNote } from '@/components/SportSwitcher';
+import { FoThemeSwitcher, FO_HEAD_SCRIPT } from '@/components/FoThemeSwitcher';
 import fs from 'fs';
 import path from 'path';
 import { getStandingsData } from '@/lib/data';
@@ -57,15 +63,14 @@ export const metadata: Metadata = {
   },
 };
 
-// #135: no theme-color was set, so mobile browser chrome (address bar, task switcher card)
-// didn't match the app. tailwind.config.ts's `surface` token (#04140f) is this app's actual
-// background color — reuse it rather than picking an arbitrary accent.
+// #135: mobile browser chrome (address bar, task switcher card) matches the page.
+// Light and dark follow prefers-color-scheme until the visitor picks one in the footer.
+// These match the default theme's (Marquee) --fo-surface, like the landing page.
 export const viewport: Viewport = {
-  // Matches --fo-surface for data-site="nfl" in each scheme.
   colorScheme: 'light dark',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f2f9f6' },
-    { media: '(prefers-color-scheme: dark)', color: '#04140f' },
+    { media: '(prefers-color-scheme: light)', color: 'oklch(0.97 0.0039 48)' },
+    { media: '(prefers-color-scheme: dark)', color: 'oklch(0.16 0.0056 48)' },
   ],
 };
 
@@ -77,9 +82,17 @@ export default function RootLayout({
   const { generated_at } = getStandingsData();
   const seasonState = getSeasonState();
   return (
-    <html lang="en" data-site="nfl" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+    // data-theme, data-mode, data-icons and data-motion are set before first paint by
+    // FO_HEAD_SCRIPT, so React must not warn that <html> differs from the server HTML.
+    <html lang="en" data-site="nfl" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: FO_HEAD_SCRIPT }} />
+        {/* Self-hosted theme fonts; a file downloads only when the visitor's theme uses it. */}
+        <link rel="stylesheet" href={`${BASE_PATH}/fo/fonts/fonts.css`} />
+        <link rel="stylesheet" href={`${BASE_PATH}/fo/fonts/themes/themes.css`} />
+      </head>
       <body
-        className={`${GeistSans.className} font-sans bg-surface text-slate-100 min-h-screen flex flex-col md:flex-row antialiased selection:bg-fo-accent selection:text-on-accent`}
+        className={`font-sans bg-surface text-slate-100 min-h-screen flex flex-col md:flex-row antialiased selection:bg-fo-accent selection:text-on-accent`}
       >
         {/*
           #136: skip-to-content link. Visually hidden until focused (keyboard Tab from page
@@ -96,13 +109,16 @@ export default function RootLayout({
         <div className="flex-1 flex flex-col min-w-0 overflow-x-hidden">
           <SwitchArrivalNote current="nfl" />
           <main id="main-content" className="flex-1 pb-10">{children}</main>
-          <footer className="border-t border-slate-800 bg-surface-raised/50 py-5 text-center text-xs text-slate-400 font-sans">
-            <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+          <footer className="border-t border-slate-800 bg-surface-raised/50 py-8 text-center text-xs text-slate-400 font-sans">
+            <div className="max-w-7xl mx-auto px-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-2">
               <span>NFL Season Projections System • 1,000-Season Monte Carlo</span>
               <span>Ensemble Architecture (EPA-based Ridge Massey + Dynamic Elo)</span>
             </div>
+            <FoThemeSwitcher />
           </footer>
         </div>
+        <Script src={`${BASE_PATH}/fo/fo-switcher.js`} strategy="afterInteractive" />
+        <Script src={`${BASE_PATH}/fo/fo-cosmos.js`} strategy="afterInteractive" />
       </body>
     </html>
   );

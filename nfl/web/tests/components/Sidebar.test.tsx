@@ -148,7 +148,7 @@ describe('Sidebar footer badge', () => {
   it('shows no "verified" badge in the desktop sidebar or the mobile drawer', () => {
     const { container } = render(<Sidebar />);
     fireEvent.click(screen.getByLabelText('Toggle navigation menu'));
-    expect(screen.getAllByText('Live Pipeline')).toHaveLength(2);
+    expect(screen.queryByText('Live Pipeline')).toBeNull();
     expect(container.textContent).not.toContain('Walk-Forward Verified');
   });
 });

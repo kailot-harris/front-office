@@ -736,6 +736,7 @@ export const GameDetailModal: React.FC<GameDetailModalProps> = ({
   eventIds,
 }) => {
   const [detail, setDetail] = useState<NflGameDetailPayload | null>(null);
+  const [envelopeSource, setEnvelopeSource] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [fetchError, setFetchError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<DetailTab>(
@@ -880,6 +881,7 @@ export const GameDetailModal: React.FC<GameDetailModalProps> = ({
   useEffect(() => {
     if (!gameId || !matchup) {
       setDetail(null);
+      setEnvelopeSource(null);
       setLoading(false);
       setFetchError(null);
       return;
@@ -888,6 +890,7 @@ export const GameDetailModal: React.FC<GameDetailModalProps> = ({
     let cancelled = false;
     setLoading(true);
     setFetchError(null);
+    setEnvelopeSource(null);
 
     const fetchDetail = async () => {
       try {
@@ -898,8 +901,13 @@ export const GameDetailModal: React.FC<GameDetailModalProps> = ({
           }
           const raw = await res.json();
           const payload = unwrapEnvelope(raw);
+          const rawSource =
+            raw && typeof raw === 'object' && typeof (raw as GameDetailEnvelope).source === 'string'
+              ? (raw as GameDetailEnvelope).source ?? null
+              : null;
           if (!cancelled) {
             setDetail(payload);
+            setEnvelopeSource(rawSource);
             setLoading(false);
           }
         } else {
@@ -967,6 +975,7 @@ export const GameDetailModal: React.FC<GameDetailModalProps> = ({
           const msg = err instanceof Error ? err.message : 'Failed to load';
           setFetchError(msg);
           setDetail(null);
+          setEnvelopeSource(null);
           setLoading(false);
         }
       }
@@ -990,6 +999,7 @@ export const GameDetailModal: React.FC<GameDetailModalProps> = ({
 
   // Derived state
   const isCompleted = matchup?.is_completed ?? detail?.is_completed ?? false;
+  const isPreliminaryBox = Boolean(envelopeSource && envelopeSource.endsWith('_preliminary'));
   const hasBoxScore = (matchup?.has_box_score !== false) && (detail?.has_box_score !== false) && !fetchError;
   const flowEventId = matchup ? eventIds?.[matchup.game_id] ?? null : null;
   const weekLabel = detail?.week_label ?? (matchup?.week ? `Week ${matchup.week}` : 'Matchup');
@@ -1127,6 +1137,14 @@ export const GameDetailModal: React.FC<GameDetailModalProps> = ({
               <span className="flex items-center gap-1 text-slate-300">
                 <Clock className="w-3.5 h-3.5 text-emerald-400" />
                 {matchup.gametime ? `${matchup.gametime} ET` : 'TBD'}
+              </span>
+            )}
+            {isPreliminaryBox && (
+              <span
+                data-testid="preliminary-box-note"
+                className="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30 text-xs font-sans"
+              >
+                Preliminary box score, finalized overnight
               </span>
             )}
           </div>
