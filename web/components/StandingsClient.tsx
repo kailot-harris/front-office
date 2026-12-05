@@ -429,7 +429,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
             <span className="pointer-events-none">Playoff Contenders (Box-Whisker)</span>
             <span
               className={`text-[11px] sm:text-[10px] px-2 py-0.5 rounded font-mono pointer-events-none ${
-                activeTab === 'visualizer' ? 'bg-surface/30 text-white font-bold' : 'bg-slate-800 text-slate-400'
+                activeTab === 'visualizer' ? 'border border-on-accent/50 text-on-accent font-bold' : 'bg-slate-800 text-slate-400'
               }`}
             >
               Visualizer
@@ -454,7 +454,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
             <span className="pointer-events-none">Full Standings Table</span>
             <span
               className={`text-[11px] sm:text-[10px] px-2 py-0.5 rounded font-mono pointer-events-none ${
-                activeTab === 'table' ? 'bg-surface/30 text-white font-bold' : 'bg-slate-800 text-slate-400'
+                activeTab === 'table' ? 'border border-on-accent/50 text-on-accent font-bold' : 'bg-slate-800 text-slate-400'
               }`}
             >
               15 Teams

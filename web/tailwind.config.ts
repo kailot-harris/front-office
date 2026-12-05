@@ -1,65 +1,20 @@
+import fs from "fs";
+import path from "path";
 import type { Config } from "tailwindcss";
-import defaultColors from "tailwindcss/colors";
 import plugin from "tailwindcss/plugin";
+import { themedColors, themedVariables, lucideIconRules } from "./lib/themePalette";
+
+const foThemesCss = fs.readFileSync(path.join(__dirname, "app", "fo-themes.css"), "utf8");
+
+/** A --fo-* token as a Tailwind colour that keeps /opacity modifiers working. */
+const token = (v: string) => `color-mix(in srgb, var(${v}) calc(<alpha-value> * 100%), transparent)`;
 
 /**
- * Colors follow the shared front-office tokens (web/app/design-tokens.css,
- * front-office#201) and the visitor's prefers-color-scheme (WNBA#229).
- *
- * - `surface`, `surface-raised` and `fo-*` read the --fo-* tokens directly, so
- *   the Violet Nebula palette (COLORWAY_IMPLEMENTATION_PLAN.md section 1)
- *   comes from one place and flips with the color scheme.
- * - Every Tailwind palette class (slate, amber, emerald, ...) and `white` read
- *   a CSS variable. Dark mode keeps Tailwind's own values, which is what this
- *   site was designed against. Light mode mirrors each scale (see LIGHT
- *   below) and swaps white for the token text color, so
- *   `text-slate-100` on `bg-surface` stays high-contrast in both modes without
- *   a `dark:` variant on every element.
+ * Colours follow the visitor's Front Office theme and mode (front-office#254, Phase 2).
+ * Every Tailwind palette shade, white and the WNBA accent ramp read a --c-* variable that
+ * lib/themePalette.ts sets per theme and mode from lib/fo-ramps.json (the Design Studio
+ * ramps). The fo-* names read the theme tokens in app/fo-themes.css.
  */
-const MIRRORED = [
-  "slate", "gray", "zinc", "neutral", "stone", "red", "orange", "amber",
-  "yellow", "lime", "green", "emerald", "teal", "cyan", "sky", "blue",
-  "indigo", "violet", "purple", "fuchsia", "pink", "rose",
-] as const;
-const SHADES = ["50", "100", "200", "300", "400", "500", "600", "700", "800", "900", "950"] as const;
-// Light mode mirrors the scale, one step darker at the light end so that text
-// shades (300/400/500) clear WCAG AA on the light surface: 400 -> 700,
-// 300 -> 800, 500 -> 600; the dark end (600+, used for fills) mirrors exactly.
-const LIGHT: Record<string, string> = {
-  "50": "950", "100": "950", "200": "900", "300": "800", "400": "700", "500": "600",
-  "600": "400", "700": "300", "800": "200", "900": "100", "950": "50",
-};
-// Yellow-family hues are light at every step, so their text shades go one
-// step darker again in light mode.
-const WARM = new Set(["yellow", "amber", "orange", "lime"]);
-const WARM_LIGHT: Record<string, string> = { ...LIGHT, "300": "900", "400": "800", "500": "700" };
-const mirror = (name: string, s: string) => (WARM.has(name) ? WARM_LIGHT : LIGHT)[s];
-
-const channels = (hex: string) => {
-  const h = hex.replace("#", "");
-  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)).join(" ");
-};
-const palette = defaultColors as unknown as Record<string, Record<string, string>>;
-
-const lightVars: Record<string, string> = { "--c-white": "15 23 42" };
-const darkVars: Record<string, string> = { "--c-white": "255 255 255" };
-const colors: Record<string, Record<string, string>> = {};
-for (const name of MIRRORED) {
-  colors[name] = {};
-  for (const s of SHADES) {
-    lightVars[`--c-${name}-${s}`] = channels(palette[name][mirror(name, s)]);
-    darkVars[`--c-${name}-${s}`] = channels(palette[name][s]);
-    colors[name][s] = `rgb(var(--c-${name}-${s}) / <alpha-value>)`;
-  }
-}
-
-/** A --fo-* token as a Tailwind color that still honours `/50` opacity modifiers. */
-const token = (v: string): string =>
-  (({ opacityValue }: { opacityValue?: string }) =>
-    opacityValue === undefined || opacityValue === "1"
-      ? `var(${v})`
-      : `color-mix(in srgb, var(${v}) calc(${opacityValue} * 100%), transparent)`) as unknown as string;
-
 const config: Config = {
   content: [
     "./pages/**/*.{js,ts,jsx,tsx,mdx}",
@@ -69,16 +24,25 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["var(--font-geist-sans)", "system-ui", "sans-serif"],
-        mono: ["var(--font-geist-mono)", "ui-monospace", "monospace"],
+        // Each Front Office theme sets its own families (app/fo-themes.css).
+        sans: ["var(--fo-font-sans)"],
+        mono: ["var(--fo-font-mono)"],
+        display: ["var(--fo-font-display, var(--fo-font-sans))"],
+      },
+      // The theme's corner radii. Pills and circles (rounded-full) stay round.
+      borderRadius: {
+        sm: "var(--fo-radius-sm)",
+        DEFAULT: "var(--fo-radius)",
+        md: "var(--fo-radius)",
+        lg: "var(--fo-radius-lg)",
+        xl: "var(--fo-radius-lg)",
+        "2xl": "var(--fo-radius-lg)",
+        "3xl": "var(--fo-radius-lg)",
       },
       colors: {
-        ...colors,
-        white: "rgb(var(--c-white) / <alpha-value>)",
+        ...themedColors(),
         background: token("--fo-surface"),
         foreground: token("--fo-text"),
-        // The site accent is Tailwind's violet scale (identical hex values).
-        accent: { ...colors.violet, DEFAULT: token("--fo-accent") as unknown as string },
         surface: token("--fo-surface"),
         "surface-raised": token("--fo-surface-raised"),
         fo: {
@@ -89,14 +53,28 @@ const config: Config = {
           "on-accent": token("--fo-on-accent"),
         },
       },
+      // The Studio ramps give a shade one role (lib/themePalette.ts): neutral 800 is
+      // the border colour, a mid tone that body text cannot sit on. As a background
+      // that shade is the theme's second raised surface instead, since chips and
+      // table pills put text on it. Accent 600 and 700 fills carry text (active nav,
+      // buttons), so they use the accent-text tone, which on-accent text clears.
+      backgroundColor: {
+        ...Object.fromEntries(
+          ["slate", "gray", "zinc", "neutral", "stone"].map((f) => [f, { 800: token("--fo-surface-raised-2") }]),
+        ),
+        accent: { 600: token("--fo-accent-text"), 700: token("--fo-accent-text") },
+        fo: { accent: token("--fo-accent-text") },
+      },
+      // Accent as text uses the theme's text-safe accent, not the 3:1 fill.
+      textColor: {
+        fo: { accent: token("--fo-accent-text") },
+      },
     },
   },
   plugins: [
     plugin(({ addBase }) => {
-      addBase({
-        ":root": lightVars,
-        "@media (prefers-color-scheme: dark)": { ":root": darkVars },
-      });
+      addBase(themedVariables());
+      addBase(lucideIconRules(foThemesCss));
     }),
   ],
 };
