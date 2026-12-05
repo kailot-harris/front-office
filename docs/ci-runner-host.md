@@ -22,8 +22,9 @@ registration tokens to this file.
   at 8 GB of memory.
 - Inside Ubuntu, four runner services run as `<user>`, one per sport repo,
   because a personal account cannot share one runner between repositories.
-- Job hooks from `tools/ci-runner/` allow only one CI job at a time across
-  all four runners.
+- Job hooks from `tools/ci-runner/` allow one CI job at a time across all
+  four runners, or more when `FRONT_OFFICE_CI_LOCK_MAX_SLOTS` is set and
+  memory and CPU allow (see §7).
 - Each sport repo picks its runner from the repository variable `CI_RUNNER`.
   Set to `self-hosted`, CI runs here; cleared, CI runs on GitHub-hosted
   runners.
@@ -65,6 +66,32 @@ free -h
 ```
 
 `Mem: total` should show about 7.8Gi and `Swap: total` 4.0Gi.
+
+**Raising the cap for more parallel jobs.** WSL2's default is half the
+Windows machine's memory; `memory=` sets it explicitly. Leave Windows at least
+6-8 GB. Check the machine's total first, in PowerShell:
+
+```powershell
+[math]::Round((Get-CimInstance Win32_ComputerSystem).TotalPhysicalMemory/1GB,1)
+```
+
+For example, on a 32 GB machine:
+
+```ini
+[wsl2]
+memory=16GB
+processors=8
+swap=8GB
+```
+
+`processors=` is optional (default: all logical CPUs). `wsl --shutdown`
+stops the four runner services and cancels any running job, so do it only
+when no job is running or queued (`ls /var/lock/front-office-ci.lock*` shows
+nothing). Afterwards check `free -h`, then check that the four services are
+back (§8 starts WSL again at boot; after a manual shutdown, open Ubuntu or run
+the keep-alive task). Then set `FRONT_OFFICE_CI_LOCK_MAX_SLOTS` and
+`FRONT_OFFICE_CI_LOCK_JOB_PEAK_MB` in §7 to match: roughly
+`(memory - 1.4 GB idle - 1 GB reserve) / 2.5 GB` `web` jobs fit at once.
 
 ## 3. systemd
 
@@ -163,6 +190,15 @@ Add these two lines to `.env` in each of the four runner folders:
 ```sh
 ACTIONS_RUNNER_HOOK_JOB_STARTED=/opt/actions-runner/hooks/job-started.sh
 ACTIONS_RUNNER_HOOK_JOB_COMPLETED=/opt/actions-runner/hooks/job-completed.sh
+```
+
+To let more than one job run at once, also add the slot settings from
+`tools/ci-runner/README.md` ("Running more than one job at a time") to the
+same four `.env` files, for example:
+
+```sh
+FRONT_OFFICE_CI_LOCK_MAX_SLOTS=3
+FRONT_OFFICE_CI_LOCK_JOB_PEAK_MB=2560
 ```
 
 Restart the four services (see [Everyday commands](#everyday-commands)). All

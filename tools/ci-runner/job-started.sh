@@ -15,6 +15,21 @@
 #   FRONT_OFFICE_CI_LOCK_TICKET_STALE_SECONDS     queue ticket heartbeat age treated as stale
 #                                                 (default max(60, POLL_SECONDS*6), clamped <= STALE_SECONDS)
 #
+# Multi-slot admission (all optional; the defaults keep one job at a time):
+#   FRONT_OFFICE_CI_LOCK_MAX_SLOTS                most jobs at once (default 1)
+#   FRONT_OFFICE_CI_LOCK_JOB_PEAK_MB              memory one job may grow to (default 4096)
+#   FRONT_OFFICE_CI_LOCK_RESERVE_MB               memory always left free (default 1024)
+#   FRONT_OFFICE_CI_LOCK_RAMP_SECONDS             a job younger than this is counted at
+#                                                 its full peak, since it has not grown yet (default 600)
+#   FRONT_OFFICE_CI_LOCK_MAX_LOAD_PCT             1-minute load average as % of CPUs above
+#                                                 which no extra job starts; 0 = no CPU check (default 85)
+#   FRONT_OFFICE_CI_LOCK_MEMINFO_FILE             default /proc/meminfo (tests override it)
+#   FRONT_OFFICE_CI_LOCK_LOADAVG_FILE             default /proc/loadavg (tests override it)
+#   FRONT_OFFICE_CI_LOCK_CPUS                     CPU count (default: nproc)
+# Slot 1 is the lock directory itself; slot N >= 2 is "<lock>.slotN". The
+# first job always starts when slot 1 is free; each further job starts only
+# when a slot is free and the memory and CPU checks pass.
+#
 # Exit status: 0 once the lock is held. A non-zero exit fails the job, so it is
 # used only when the lock can never be taken (e.g. the parent or queue
 # directory is missing or not writable), never for an ordinary wait.
@@ -22,11 +37,23 @@
 set -u
 
 LOCK_DIR="${FRONT_OFFICE_CI_LOCK_DIR:-/var/lock/front-office-ci.lock}"
+BASE_LOCK_DIR="$LOCK_DIR"
 QUEUE_DIR="${FRONT_OFFICE_CI_LOCK_QUEUE_DIR:-${LOCK_DIR}.queue}"
 POLL_SECONDS="${FRONT_OFFICE_CI_LOCK_POLL_SECONDS:-10}"
 STALE_SECONDS="${FRONT_OFFICE_CI_LOCK_STALE_SECONDS:-3600}"
 UNLABELLED_GRACE_SECONDS="${FRONT_OFFICE_CI_LOCK_UNLABELLED_GRACE_SECONDS:-60}"
 OWNER_FILE="$LOCK_DIR/owner"
+CUR_SLOT=1
+
+MAX_SLOTS="${FRONT_OFFICE_CI_LOCK_MAX_SLOTS:-1}"
+JOB_PEAK_MB="${FRONT_OFFICE_CI_LOCK_JOB_PEAK_MB:-4096}"
+RESERVE_MB="${FRONT_OFFICE_CI_LOCK_RESERVE_MB:-1024}"
+RAMP_SECONDS="${FRONT_OFFICE_CI_LOCK_RAMP_SECONDS:-600}"
+MAX_LOAD_PCT="${FRONT_OFFICE_CI_LOCK_MAX_LOAD_PCT:-85}"
+MEMINFO_FILE="${FRONT_OFFICE_CI_LOCK_MEMINFO_FILE:-/proc/meminfo}"
+LOADAVG_FILE="${FRONT_OFFICE_CI_LOCK_LOADAVG_FILE:-/proc/loadavg}"
+ADMIT_REASON=""
+ADMIT_MEM=""
 
 RUNNER="${RUNNER_NAME:-unknown-runner}"
 RUN_ID="${GITHUB_RUN_ID:-no-run-id}"
@@ -55,6 +82,12 @@ is_uint() {
 
 if ! is_uint "$POLL_SECONDS" || ! is_uint "$STALE_SECONDS" || ! is_uint "$UNLABELLED_GRACE_SECONDS"; then
   log "ERROR: timing overrides must be non-negative integers."
+  exit 1
+fi
+
+if ! is_uint "$MAX_SLOTS" || [ "$MAX_SLOTS" -lt 1 ] || ! is_uint "$JOB_PEAK_MB" \
+  || ! is_uint "$RESERVE_MB" || ! is_uint "$RAMP_SECONDS" || ! is_uint "$MAX_LOAD_PCT"; then
+  log "ERROR: slot overrides must be non-negative integers (MAX_SLOTS at least 1)."
   exit 1
 fi
 
@@ -160,6 +193,7 @@ write_owner() {
     printf 'run_id=%s\n' "$RUN_ID"
     printf 'run_attempt=%s\n' "$RUN_ATTEMPT"
     printf 'job=%s\n' "$JOB"
+    printf 'slot=%s\n' "$CUR_SLOT"
     printf 'started_epoch=%s\n' "$t"
     printf 'started_utc=%s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')"
   } > "$tmp" 2>/dev/null && mv_replace "$tmp" "$OWNER_FILE"; then
@@ -321,6 +355,111 @@ EOF
   QUEUE_LEN="$idx"
 }
 
+# --- slots ------------------------------------------------------------------
+
+slot_dir() {
+  if [ "$1" -eq 1 ]; then printf '%s\n' "$BASE_LOCK_DIR"; else printf '%s.slot%s\n' "$BASE_LOCK_DIR" "$1"; fi
+}
+
+# Point LOCK_DIR / OWNER_FILE (used by every lock helper above) at slot $1.
+use_slot() {
+  CUR_SLOT="$1"
+  LOCK_DIR="$(slot_dir "$1")"
+  OWNER_FILE="$LOCK_DIR/owner"
+}
+
+# Print the slot this job already holds, or nothing.
+find_own_slot() {
+  local k=1
+  while [ "$k" -le "$MAX_SLOTS" ]; do
+    use_slot "$k"
+    if [ -d "$LOCK_DIR" ] && [ "$(owner_field owner)" = "$OWNER_ID" ]; then
+      printf '%s\n' "$k"
+      use_slot 1
+      return 0
+    fi
+    k=$(( k + 1 ))
+  done
+  use_slot 1
+}
+
+# Count slots that exist right now (no takeover); sets BUSY_SLOTS.
+count_busy_slots() {
+  local k=1
+  BUSY_SLOTS=0
+  while [ "$k" -le "$MAX_SLOTS" ]; do
+    [ -d "$(slot_dir "$k")" ] && BUSY_SLOTS=$(( BUSY_SLOTS + 1 ))
+    k=$(( k + 1 ))
+  done
+}
+
+# MemAvailable in MB from MEMINFO_FILE (empty if unreadable).
+mem_available_mb() {
+  local k v rest
+  [ -r "$MEMINFO_FILE" ] || return 0
+  while read -r k v rest; do
+    if [ "$k" = "MemAvailable:" ] && is_uint "$v"; then
+      printf '%s\n' $(( v / 1024 ))
+      return 0
+    fi
+  done < "$MEMINFO_FILE"
+}
+
+cpu_count() {
+  local n="${FRONT_OFFICE_CI_LOCK_CPUS:-}"
+  is_uint "$n" || n="$(nproc 2>/dev/null || getconf _NPROCESSORS_ONLN 2>/dev/null || true)"
+  is_uint "$n" && [ "$n" -gt 0 ] || n=1
+  printf '%s\n' "$n"
+}
+
+# 1-minute load average x 100 from LOADAVG_FILE (empty if unreadable).
+load_x100() {
+  local first whole frac
+  [ -r "$LOADAVG_FILE" ] || return 0
+  read -r first _ < "$LOADAVG_FILE" || [ -n "${first:-}" ] || return 0
+  whole="${first%%.*}"
+  frac="${first#*.}"
+  [ "$frac" = "$first" ] && frac="00"
+  frac="${frac}00"
+  frac="${frac:0:2}"
+  is_uint "$whole" && is_uint "$frac" || return 0
+  printf '%s\n' $(( 10#$whole * 100 + 10#$frac ))
+}
+
+# May one more job start while $1 slots are held, $2 of them still ramping up?
+# The first job always may. Sets ADMIT_REASON when the answer is no.
+admission_check() {
+  local held="$1" young="$2" avail need lx cpus pct
+  ADMIT_REASON=""
+  ADMIT_MEM=""
+  [ "$held" -eq 0 ] && return 0
+
+  avail="$(mem_available_mb)"
+  if ! is_uint "$avail"; then
+    ADMIT_REASON="memory: cannot read MemAvailable from '$MEMINFO_FILE'"
+    return 1
+  fi
+  ADMIT_MEM="$avail"
+  need=$(( JOB_PEAK_MB + RESERVE_MB + young * JOB_PEAK_MB ))
+  if [ "$avail" -lt "$need" ]; then
+    ADMIT_REASON="memory: ${avail} MB available, need ${need} MB (peak ${JOB_PEAK_MB} + reserve ${RESERVE_MB} + ${young} ramping job(s) x ${JOB_PEAK_MB})"
+    return 1
+  fi
+
+  if [ "$MAX_LOAD_PCT" -gt 0 ]; then
+    lx="$(load_x100)"
+    if is_uint "$lx"; then
+      cpus="$(cpu_count)"
+      pct=$(( lx / cpus ))
+      if [ "$pct" -gt "$MAX_LOAD_PCT" ]; then
+        ADMIT_REASON="CPU: load average is ${pct}% of ${cpus} CPUs, limit ${MAX_LOAD_PCT}%"
+        return 1
+      fi
+    fi
+  fi
+  return 0
+}
+
 # Remove a stale lock. The lock is renamed first (atomic) so two waiters that
 # both see it as stale cannot both delete it; only the one whose rename
 # succeeds inspects $grave/owner. If the owner changed between the pre-check
@@ -376,6 +515,7 @@ take_over_stale() {
 main() {
   local parent_dir wait_start announced
   local waited holder t started age threshold status_key
+  local held young free_slot holders holder_ids first_holder first_age k own
 
   parent_dir="$(dirname "$LOCK_DIR")"
   if [ ! -d "$parent_dir" ] || [ ! -w "$parent_dir" ]; then
@@ -395,14 +535,18 @@ main() {
     exit 1
   fi
 
-  if [ -d "$LOCK_DIR" ] && [ "$(owner_field owner)" = "$OWNER_ID" ]; then
+  if [ -n "$(find_own_slot)" ]; then
     log "Host CI lock is already held by this job; continuing."
     exit 0
   fi
 
   wait_start="$(now)"
   announced=""
-  log "Requesting host CI lock '$LOCK_DIR' for $OWNER_ID."
+  if [ "$MAX_SLOTS" -eq 1 ]; then
+    log "Requesting host CI lock '$LOCK_DIR' for $OWNER_ID."
+  else
+    log "Requesting host CI lock '$LOCK_DIR' (up to $MAX_SLOTS slots; per-job peak ${JOB_PEAK_MB} MB, reserve ${RESERVE_MB} MB) for $OWNER_ID."
+  fi
 
   trap 'cleanup_on_exit' EXIT
   trap 'exit 130' INT
@@ -427,65 +571,142 @@ main() {
     scan_queue_and_purge
 
     if [ "$QUEUE_POS" -eq 1 ]; then
+      # Head of the queue: look at every slot, recover stale ones, and pick
+      # the first free slot.
+      t="$(now)"
+      held=0
+      young=0
+      free_slot=0
+      holders=""
+      holder_ids=""
+      first_holder=""
+      first_age=""
+      k=1
+      while [ "$k" -le "$MAX_SLOTS" ]; do
+        use_slot "$k"
+        if [ ! -d "$LOCK_DIR" ]; then
+          [ "$free_slot" -eq 0 ] && free_slot="$k"
+          k=$(( k + 1 ))
+          continue
+        fi
+
+        holder="$(describe_holder)"
+        if [ "$holder" = "$OWNER_ID" ]; then
+          remove_own_ticket
+          log "Host CI lock is already held by this job; continuing."
+          exit 0
+        fi
+
+        age=""
+        threshold="$STALE_SECONDS"
+        if [ ! -f "$OWNER_FILE" ]; then
+          started="$(path_mtime "$LOCK_DIR")"
+          threshold="$UNLABELLED_GRACE_SECONDS"
+          [ "$threshold" -gt "$STALE_SECONDS" ] && threshold="$STALE_SECONDS"
+        else
+          started="$(lock_started_epoch)"
+        fi
+        [ -n "$started" ] && age=$(( t - started ))
+
+        if [ -n "$age" ] && [ "$age" -ge "$threshold" ]; then
+          take_over_stale "$holder" "$age" "$threshold"
+          if [ ! -d "$LOCK_DIR" ]; then
+            [ "$free_slot" -eq 0 ] && free_slot="$k"
+            k=$(( k + 1 ))
+            continue
+          fi
+          # A failed or aborted takeover leaves the slot held; re-read it.
+          holder="$(describe_holder)"
+        fi
+
+        held=$(( held + 1 ))
+        if [ -z "$age" ] || [ "$age" -lt "$RAMP_SECONDS" ]; then
+          young=$(( young + 1 ))
+        fi
+        holders="${holders}${holders:+, }'${holder}' (${age:-?}s)"
+        holder_ids="${holder_ids}|${holder}"
+        if [ -z "$first_holder" ]; then
+          first_holder="$holder"
+          first_age="$age"
+        fi
+        k=$(( k + 1 ))
+      done
+
+      waited=$(( t - wait_start ))
+
+      if [ "$free_slot" -eq 0 ]; then
+        if [ "$MAX_SLOTS" -eq 1 ]; then
+          if [ "$first_holder" != "$announced" ]; then
+            log "Lock held by '$first_holder' (held for ${first_age:-?}s). Waiting, polling every ${POLL_SECONDS}s."
+            announced="$first_holder"
+          else
+            log "Still waiting on '$first_holder' (held for ${first_age:-?}s); this job has waited ${waited}s."
+          fi
+        else
+          status_key="full${holder_ids}"
+          if [ "$status_key" != "$announced" ]; then
+            log "All $MAX_SLOTS host CI slots are busy: $holders. Waiting, polling every ${POLL_SECONDS}s."
+            announced="$status_key"
+          else
+            log "Still waiting; all $MAX_SLOTS slots busy; this job has waited ${waited}s."
+          fi
+        fi
+        interruptible_sleep "$POLL_SECONDS"
+        continue
+      fi
+
+      if ! admission_check "$held" "$young"; then
+        status_key="gate:${ADMIT_REASON%%:*}${holder_ids}"
+        if [ "$status_key" != "$announced" ]; then
+          log "Slot $free_slot/$MAX_SLOTS is free, but holding back ($ADMIT_REASON). Running: $holders. Waiting, polling every ${POLL_SECONDS}s."
+          announced="$status_key"
+        else
+          log "Still holding back ($ADMIT_REASON); this job has waited ${waited}s."
+        fi
+        interruptible_sleep "$POLL_SECONDS"
+        continue
+      fi
+
+      use_slot "$free_slot"
       if mkdir "$LOCK_DIR" 2>/dev/null; then
         if ! write_owner; then
           log "WARNING: could not write owner file '$OWNER_FILE'; lock is held but unlabeled."
         fi
         remove_own_ticket
         waited=$(( $(now) - wait_start ))
-        log "Acquired host CI lock after waiting ${waited}s ($(( waited / 60 ))m $(( waited % 60 ))s)."
+        if [ "$MAX_SLOTS" -eq 1 ]; then
+          log "Acquired host CI lock after waiting ${waited}s ($(( waited / 60 ))m $(( waited % 60 ))s)."
+        else
+          log "Acquired host CI lock after waiting ${waited}s ($(( waited / 60 ))m $(( waited % 60 ))s) in slot $free_slot/$MAX_SLOTS; ${held} other job(s) running${ADMIT_MEM:+, ${ADMIT_MEM} MB available}."
+        fi
         exit 0
       fi
 
-      if [ ! -d "$LOCK_DIR" ]; then
-        # mkdir failed but nothing is there: lost a race with a release, or a
-        # permission problem. Retry quickly; the parent check above covers the
-        # permanent case.
-        interruptible_sleep 1
-        continue
-      fi
-
-      holder="$(describe_holder)"
-      if [ "$holder" = "$OWNER_ID" ]; then
-        remove_own_ticket
-        log "Host CI lock is already held by this job; continuing."
-        exit 0
-      fi
-
-      t="$(now)"
-      age=""
-      threshold="$STALE_SECONDS"
-      if [ ! -f "$OWNER_FILE" ]; then
-        started="$(path_mtime "$LOCK_DIR")"
-        threshold="$UNLABELLED_GRACE_SECONDS"
-        [ "$threshold" -gt "$STALE_SECONDS" ] && threshold="$STALE_SECONDS"
-      else
-        started="$(lock_started_epoch)"
-      fi
-      [ -n "$started" ] && age=$(( t - started ))
-
-      if [ -n "$age" ] && [ "$age" -ge "$threshold" ]; then
-        take_over_stale "$holder" "$age" "$threshold"
-        # A failed or aborted takeover leaves the lock in place; back off instead of spinning.
-        [ -d "$LOCK_DIR" ] && interruptible_sleep "$POLL_SECONDS"
-        continue
-      fi
-
-      waited=$(( t - wait_start ))
-      if [ "$holder" != "$announced" ]; then
-        log "Lock held by '$holder' (held for ${age:-?}s). Waiting, polling every ${POLL_SECONDS}s."
-        announced="$holder"
-      else
-        log "Still waiting on '$holder' (held for ${age:-?}s); this job has waited ${waited}s."
-      fi
-      interruptible_sleep "$POLL_SECONDS"
+      # mkdir failed: lost a race with another process, or a permission
+      # problem. Retry quickly; the parent check above covers the permanent case.
+      [ -d "$LOCK_DIR" ] || interruptible_sleep 1
       continue
     fi
 
     # Not at the head of the FIFO queue yet; wait for earlier waiter(s).
     t="$(now)"
     waited=$(( t - wait_start ))
-    if [ -d "$LOCK_DIR" ]; then
+    own="$(find_own_slot)"
+    if [ -n "$own" ]; then
+      remove_own_ticket
+      log "Host CI lock is already held by this job; continuing."
+      exit 0
+    fi
+    if [ "$MAX_SLOTS" -gt 1 ]; then
+      count_busy_slots
+      status_key="slots:${BUSY_SLOTS}:head:${QUEUE_HEAD_NAME}"
+      if [ "$status_key" != "$announced" ]; then
+        log "${BUSY_SLOTS}/${MAX_SLOTS} host CI slots busy; queued at position ${QUEUE_POS}/${QUEUE_LEN} behind '${QUEUE_HEAD_OWNER:-unknown}'. Waiting, polling every ${POLL_SECONDS}s."
+        announced="$status_key"
+      else
+        log "Still queued at position ${QUEUE_POS}/${QUEUE_LEN} behind '${QUEUE_HEAD_OWNER:-unknown}'; this job has waited ${waited}s."
+      fi
+    elif [ -d "$LOCK_DIR" ]; then
       holder="$(describe_holder)"
       if [ "$holder" = "$OWNER_ID" ]; then
         remove_own_ticket

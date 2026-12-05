@@ -1,11 +1,13 @@
 # CI runner host lock
 
-Two GitHub Actions runner job hooks that let only **one CI job run at a time**
+Two GitHub Actions runner job hooks that control how many CI jobs run at once
 on the self-hosted runner host, across all four sport-repo runner services
-(MLB, NBA, NFL, WNBA). One job can use 3-4 GB of memory at peak, so two
-browser-test jobs at once could exhaust the host. Workflow `concurrency`
-groups cannot help here because they do not span repositories. (Issues #152
-and #157, part of the plan in #151.)
+(MLB, NBA, NFL, WNBA). By default only **one job runs at a time**. Set
+`FRONT_OFFICE_CI_LOCK_MAX_SLOTS` above 1 to let more jobs run side by side
+when the host has the memory and CPU for them (see
+[Running more than one job at a time](#running-more-than-one-job-at-a-time)).
+Workflow `concurrency` groups cannot do this because they do not span
+repositories. (Issues #152 and #157, part of the plan in #151.)
 
 | Script | Runner hook | What it does |
 | --- | --- | --- |
@@ -134,10 +136,68 @@ environment of the tests:
 | `FRONT_OFFICE_CI_LOCK_STALE_SECONDS` | `3600` | Age after which a labelled lock is treated as stale and taken over. |
 | `FRONT_OFFICE_CI_LOCK_UNLABELLED_GRACE_SECONDS` | `60` | Age (by lock directory mtime) after which an unlabelled lock (no `owner` file) is treated as stale. |
 | `FRONT_OFFICE_CI_LOCK_TICKET_STALE_SECONDS` | `max(60, POLL_SECONDS * 6)`, clamped `<= STALE_SECONDS` | Heartbeat age after which an inactive waiter's queue ticket is purged (e.g. after `SIGKILL`). |
+| `FRONT_OFFICE_CI_LOCK_MAX_SLOTS` | `1` | Most jobs at once. `1` behaves exactly like the one-job lock. |
+| `FRONT_OFFICE_CI_LOCK_JOB_PEAK_MB` | `4096` | Memory one job may grow to, in MB. |
+| `FRONT_OFFICE_CI_LOCK_RESERVE_MB` | `1024` | Memory always left free, in MB. |
+| `FRONT_OFFICE_CI_LOCK_RAMP_SECONDS` | `600` | A running job younger than this is counted at its full peak, because it has not grown yet. |
+| `FRONT_OFFICE_CI_LOCK_MAX_LOAD_PCT` | `85` | 1-minute load average, as a % of CPUs, above which no extra job starts. `0` turns the CPU check off. |
+| `FRONT_OFFICE_CI_LOCK_CPUS` | output of `nproc` | CPU count used for the load check. |
+| `FRONT_OFFICE_CI_LOCK_MEMINFO_FILE` / `_LOADAVG_FILE` | `/proc/meminfo` / `/proc/loadavg` | Where memory and load are read. Only the tests change these. |
 
 If any workflow's `timeout-minutes` is raised above 45, raise
 `FRONT_OFFICE_CI_LOCK_STALE_SECONDS` so it stays above the longest timeout
 plus a margin; otherwise a slow but healthy job could have its lock taken.
+
+## Running more than one job at a time
+
+With `FRONT_OFFICE_CI_LOCK_MAX_SLOTS=N` (N > 1) there are N lock directories:
+slot 1 is the lock directory itself and slot k is `<lock>.slotk`. Each has
+the same `owner` file (plus a `slot=` line), the same stale-lock takeover and
+the same release rule as the one-job lock. The FIFO queue is shared, so jobs
+still start in arrival order: only the job at the head of the queue may take
+a slot, and a job held back by the checks below blocks the jobs behind it.
+
+The head of the queue takes a free slot when:
+
+1. **No job is running.** The first job always starts, whatever the memory
+   or load.
+2. Otherwise, **memory:** `MemAvailable` (from `/proc/meminfo`) is at least
+   `JOB_PEAK_MB + RESERVE_MB + JOB_PEAK_MB x (running jobs younger than
+   RAMP_SECONDS)`. A job that has just started has not used its memory yet,
+   so it is counted at its full peak until it is `RAMP_SECONDS` old; after
+   that its real use is already in `MemAvailable`. If `/proc/meminfo` cannot
+   be read, no second job starts.
+3. And **CPU:** the 1-minute load average is no more than `MAX_LOAD_PCT` % of
+   the CPU count (skipped when `MAX_LOAD_PCT=0`).
+
+When a job is held back it logs why, e.g.
+`Slot 2/3 is free, but holding back (memory: 3900 MB available, need 6144 MB ...)`.
+
+**Limits of the memory check.** It cannot see how much more a running job
+will need later. A job older than `RAMP_SECONDS` that still has its biggest
+step ahead (for example Playwright at the end of a long `web` job) can push
+the host past the estimate. Keep `JOB_PEAK_MB` at or above the largest
+measured per-job use, keep a swap file as a safety net, and keep
+`RAMP_SECONDS` at least as long as a typical `web` job.
+
+**Suggested settings** from the measurements in
+`docs/ci-runner-host.md` (a `web` job's own use is 1.4-2.0 GiB, an `r` job
+about 0.6 GiB, with about 1.4 GiB used when idle):
+
+```sh
+FRONT_OFFICE_CI_LOCK_MAX_SLOTS=3
+FRONT_OFFICE_CI_LOCK_JOB_PEAK_MB=2560
+FRONT_OFFICE_CI_LOCK_RESERVE_MB=1024
+```
+
+Add them to `.env` in **all four** runner folders, next to the hook lines,
+and restart the four services while idle. With the 8 GB WSL cap this lets two
+`web` jobs or several `r` jobs run together; a third job waits for memory.
+Raising the WSL cap (see `docs/ci-runner-host.md` §2) lets more run.
+
+Changing `MAX_SLOTS` while jobs are running is safe in both directions only
+when every runner uses the new value: lower it while idle. The completed hook
+releases whichever slot the job owns, whatever `MAX_SLOTS` is.
 
 ## Wait time counts against `timeout-minutes`
 
