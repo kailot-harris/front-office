@@ -41,6 +41,9 @@ lp <- lp_env$build_live_params(src, now)
 ok("margin_sigma is config.R MARGIN_SIGMA (11.8)",
    identical(lp$win_probability$margin_sigma, src$MARGIN_SIGMA) && lp$win_probability$margin_sigma == 11.8)
 ok("home_court_points is config.R HCA_POINTS", identical(lp$win_probability$home_court_points, src$HCA_POINTS))
+ok("possession term inputs are config.R LIVE_POINTS_PER_POSSESSION / LIVE_OFFENSIVE_REBOUND_RATE",
+   identical(lp$win_probability$points_per_possession, src$LIVE_POINTS_PER_POSSESSION) &&
+     identical(lp$win_probability$offensive_rebound_rate, src$LIVE_OFFENSIVE_REBOUND_RATE))
 ok("model_version is config.R MODEL_VERSION", identical(lp$model_version, src$MODEL_VERSION))
 ok("Elo k / home / mean / carry / scale / points-per-margin are R/elo.R objects",
    identical(lp$elo$k, src$ELO_K) && identical(lp$elo$home_advantage, src$ELO_HOME_ADV) &&

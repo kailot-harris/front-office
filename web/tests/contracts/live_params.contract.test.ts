@@ -35,7 +35,13 @@ export const LiveParamsSchema = z
     season_label: z.string().regex(/^\d{4}-\d{2}$/),
     model_version: z.string().min(1),
     win_probability: z
-      .object({ margin_sigma: finite.positive(), home_court_points: finite, formula: z.string().min(1) })
+      .object({
+        margin_sigma: finite.positive(),
+        home_court_points: finite,
+        points_per_possession: finite.positive(),
+        offensive_rebound_rate: finite.min(0).max(1),
+        formula: z.string().min(1),
+      })
       .strict(),
     elo: z
       .object({
@@ -97,6 +103,11 @@ describe('live_params.json', () => {
   it('home court and model version equal config.R', () => {
     expect(lp.win_probability.home_court_points).toBe(rConst(CONFIG_R, 'HCA_POINTS'));
     expect(lp.model_version).toBe(rConst(CONFIG_R, 'MODEL_VERSION'));
+  });
+
+  it('possession term inputs equal config.R (derived in tools/derive_live_possession.R)', () => {
+    expect(lp.win_probability.points_per_possession).toBe(rConst(CONFIG_R, 'LIVE_POINTS_PER_POSSESSION'));
+    expect(lp.win_probability.offensive_rebound_rate).toBe(rConst(CONFIG_R, 'LIVE_OFFENSIVE_REBOUND_RATE'));
   });
 
   it('Elo constants equal R/elo.R', () => {

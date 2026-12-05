@@ -99,17 +99,26 @@ export function getActualTeamRecords(): Record<string, ActualTeamRecord> {
 }
 
 /** Live-model constants exported by R (export_live_params.R). The in-game companion reads sigma here, never a literal. */
-export function getLiveParams(): { sigma: number; modelVersion: string } {
+export function getLiveParams(): { sigma: number; modelVersion: string; possession: import('./live/possession').PossessionParams } {
   const filePath = path.join(process.cwd(), 'public', 'data', 'live_params.json');
   const raw = JSON.parse(fs.readFileSync(filePath, 'utf-8')) as {
     model_version?: unknown;
-    win_probability?: { margin_sigma?: unknown };
+    win_probability?: { margin_sigma?: unknown; points_per_possession?: unknown; offensive_rebound_rate?: unknown };
   };
-  const sigma = raw.win_probability?.margin_sigma;
+  const wp = raw.win_probability;
+  const sigma = wp?.margin_sigma;
   if (typeof sigma !== 'number' || !Number.isFinite(sigma) || sigma <= 0) {
     throw new Error('live_params.json: win_probability.margin_sigma must be a positive number');
   }
-  return { sigma, modelVersion: String(raw.model_version ?? '') };
+  const ppp = wp?.points_per_possession;
+  const oreb = wp?.offensive_rebound_rate;
+  if (typeof ppp !== 'number' || !Number.isFinite(ppp) || ppp <= 0) {
+    throw new Error('live_params.json: win_probability.points_per_possession must be a positive number');
+  }
+  if (typeof oreb !== 'number' || !Number.isFinite(oreb) || oreb < 0 || oreb > 1) {
+    throw new Error('live_params.json: win_probability.offensive_rebound_rate must be in [0, 1]');
+  }
+  return { sigma, modelVersion: String(raw.model_version ?? ''), possession: { pointsPerPossession: ppp, offensiveReboundRate: oreb } };
 }
 
 /**

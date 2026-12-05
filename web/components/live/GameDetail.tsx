@@ -8,10 +8,10 @@
  */
 import React, { useMemo, useState } from 'react';
 import type { BoxPlayer, BoxTeam, LiveGame, LivePlay } from '@/lib/live/espnAdapter';
-import { liveHomeWp } from '@/lib/live/liveWp';
 import { formatClock, gameSecondsAt, periodEndGameSec, periodLabel, periodStartGameSec, REGULATION_GAME_SEC } from '@/lib/live/liveClock';
 import { advancedPlayers, advancedTeams, teamTotals } from '@/lib/live/boxStats';
-import { keyMoments, type Run } from '@/lib/live/keyMoments';
+import { keyMoments, playWps, SWING_COUNT, type PlayKind, type Run } from '@/lib/live/keyMoments';
+import type { PossessionContext, PossessionParams } from '@/lib/live/possession';
 import { buildRotation, onCourtNow, type TeamRotation } from '@/lib/live/rotation';
 import { hotCold, type SeasonLine } from '@/lib/live/hotCold';
 import { useLiveSummary } from './useLiveFeed';
@@ -33,6 +33,8 @@ export interface GameDetailProps {
   awayAbbr: string;
   margin: number;
   sigma: number;
+  /** Possession term inputs; without them the curve and key moments are score-only. */
+  possession?: PossessionParams;
   season: Readonly<Record<string, SeasonLine>>;
 }
 
@@ -54,11 +56,12 @@ function nowGameSec(live: LiveGame): number {
   return gameSecondsAt(Math.max(1, live.period), live.clockSec);
 }
 
-function WholeGameCurve({ plays, margin, sigma, label }: { plays: LivePlay[]; margin: number; sigma: number; label: string }) {
-  const pts = plays.map((p) => ({
-    x: gameSecondsAt(p.period, p.clockSec),
-    y: liveHomeWp({ state: 'in', lead: p.homeScore - p.awayScore, period: p.period, clockSec: p.clockSec, margin, sigma }),
-  }));
+function WholeGameCurve({ plays, margin, sigma, ctx, label }: { plays: LivePlay[]; margin: number; sigma: number; ctx: PossessionContext | null; label: string }) {
+  const pts = useMemo(() => {
+    const sorted = [...plays].sort((a, b) => a.seq - b.seq);
+    const { wps } = playWps(sorted, margin, sigma, ctx);
+    return sorted.map((p, i) => ({ x: gameSecondsAt(p.period, p.clockSec), y: wps[i] }));
+  }, [plays, margin, sigma, ctx]);
   if (pts.length < 2) return null;
   const maxX = Math.max(REGULATION_GAME_SEC, ...pts.map((p) => p.x));
   const W = 600;
@@ -75,12 +78,12 @@ function WholeGameCurve({ plays, margin, sigma, label }: { plays: LivePlay[]; ma
   );
 }
 
-function FlowTab({ plays, margin, sigma, homeAbbr }: { plays: LivePlay[]; margin: number; sigma: number; homeAbbr: string }) {
+function FlowTab({ plays, margin, sigma, ctx, homeAbbr }: { plays: LivePlay[]; margin: number; sigma: number; ctx: PossessionContext | null; homeAbbr: string }) {
   const recent = plays.filter((p) => p.type !== 'Substitution').slice(-12).reverse();
   return (
     <div className="space-y-2">
       <div className="text-[11px] text-slate-500 font-mono">{homeAbbr} win probability, whole game (above the line favors {homeAbbr})</div>
-      <WholeGameCurve plays={plays} margin={margin} sigma={sigma} label={`${homeAbbr} win probability over the whole game`} />
+      <WholeGameCurve plays={plays} margin={margin} sigma={sigma} ctx={ctx} label={`${homeAbbr} win probability over the whole game`} />
       <ul className="text-xs text-slate-300 space-y-0.5">
         {recent.map((p) => (
           <li key={p.seq} className="font-mono">
@@ -253,8 +256,20 @@ function AdvancedTab({ teams, gameSec }: { teams: BoxTeam[]; gameSec: number }) 
   );
 }
 
-function MomentsTab({ plays, margin, sigma, homeAbbr, awayAbbr }: { plays: LivePlay[]; margin: number; sigma: number; homeAbbr: string; awayAbbr: string }) {
-  const km = useMemo(() => keyMoments(plays, margin, sigma), [plays, margin, sigma]);
+const KIND_LABEL: Record<PlayKind, string> = {
+  three: '3PT',
+  two: '2PT',
+  free_throw: 'FT',
+  steal: 'Steal',
+  block: 'Block',
+  turnover: 'Turnover',
+  offensive_rebound: 'Off. reb',
+  defensive_rebound: 'Def. reb',
+  other: 'Play',
+};
+
+function MomentsTab({ plays, margin, sigma, ctx, homeAbbr, awayAbbr }: { plays: LivePlay[]; margin: number; sigma: number; ctx: PossessionContext | null; homeAbbr: string; awayAbbr: string }) {
+  const km = useMemo(() => keyMoments(plays, margin, sigma, SWING_COUNT, ctx), [plays, margin, sigma, ctx]);
   const abbr = (s: 'home' | 'away') => (s === 'home' ? homeAbbr : awayAbbr);
   const runText = (r: Run) => `${abbr(r.side)} ${r.points}-0 (${playClock({ period: r.fromPeriod, clockSec: r.fromClockSec })} to ${playClock({ period: r.toPeriod, clockSec: r.toClockSec })})`;
   const chip = 'px-2 py-0.5 rounded-full bg-slate-500/10 text-slate-300 border border-slate-700';
@@ -288,6 +303,7 @@ function MomentsTab({ plays, margin, sigma, homeAbbr, awayAbbr }: { plays: LiveP
               const toward = s.delta >= 0 ? homeAbbr : awayAbbr;
               return (
                 <li key={s.seq} className="font-mono">
+                  <span className="inline-block min-w-[4.5rem] text-slate-500">[{KIND_LABEL[s.kind]}]</span>{' '}
                   <span className={s.delta >= 0 ? 'text-orange-300' : 'text-slate-200'}>
                     {toward} +{Math.abs(s.delta * 100).toFixed(1)}% win probability
                   </span>{' '}
@@ -300,7 +316,35 @@ function MomentsTab({ plays, margin, sigma, homeAbbr, awayAbbr }: { plays: LiveP
             })}
           </ol>
         )}
+        {ctx && (
+          <p className="text-[11px] text-slate-500 mt-1">
+            The win probability here counts who has the ball, so steals, blocks, turnovers and rebounds move it too. At most two of the swings are
+            3-pointers.
+          </p>
+        )}
       </div>
+      {ctx && (
+        <div>
+          <div className="text-[11px] text-slate-500 font-mono mb-1">Defensive plays that led to points</div>
+          {km.defensive.length === 0 ? (
+            <div className="text-xs text-slate-400">No steal or block has turned into points yet.</div>
+          ) : (
+            <ol className="text-xs text-slate-300 space-y-1" data-testid="key-defensive">
+              {km.defensive.map((d) => (
+                <li key={d.seq} className="font-mono">
+                  <span className="text-emerald-300">
+                    {abbr(d.side)} {d.kind === 'steal' ? 'steal' : 'block'}
+                    {d.player ? ` by ${d.player}` : ''}
+                  </span>{' '}
+                  <span className="text-slate-500">{playClock(d)}</span>, {d.points} point{d.points === 1 ? '' : 's'} on the possession,{' '}
+                  {d.gain >= 0 ? '+' : '−'}
+                  {Math.abs(d.gain * 100).toFixed(1)}% win probability for {abbr(d.side)}
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -414,9 +458,13 @@ function HotColdTab({ teams, season }: { teams: BoxTeam[]; season: Readonly<Reco
   );
 }
 
-export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, season }: GameDetailProps) {
+export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, possession, season }: GameDetailProps) {
   const [tab, setTab] = useState<DetailTab>('flow');
   const summary = useLiveSummary(live.eventId, live.state);
+  const ctx = useMemo<PossessionContext | null>(
+    () => (possession ? { params: possession, homeId: live.home.espnId, awayId: live.away.espnId } : null),
+    [possession, live.home.espnId, live.away.espnId],
+  );
   const nowSec = nowGameSec(live);
   // Away team first, matching the "AWAY @ HOME" order used on the cards.
   const teams = useMemo(() => {
@@ -455,7 +503,7 @@ export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, se
         {summary.status === 'unavailable' && <div className="text-xs text-slate-400 mb-2">Play-by-play unavailable right now; retrying.</div>}
         {summary.status === 'loading' && <div className="text-xs text-slate-400">Loading play-by-play…</div>}
         {summary.status !== 'loading' && needsBox && teams.length !== 2 && <div className="text-xs text-slate-400">Box score not available yet.</div>}
-        {tab === 'flow' && <FlowTab plays={summary.plays} margin={margin} sigma={sigma} homeAbbr={homeAbbr} />}
+        {tab === 'flow' && <FlowTab plays={summary.plays} margin={margin} sigma={sigma} ctx={ctx} homeAbbr={homeAbbr} />}
         {tab === 'box' && teams.length === 2 && (
           <div className="grid gap-4 xl:grid-cols-2">
             {teams.map((t) => (
@@ -464,7 +512,7 @@ export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, se
           </div>
         )}
         {tab === 'advanced' && teams.length === 2 && <AdvancedTab teams={teams} gameSec={nowSec} />}
-        {tab === 'moments' && <MomentsTab plays={summary.plays} margin={margin} sigma={sigma} homeAbbr={homeAbbr} awayAbbr={awayAbbr} />}
+        {tab === 'moments' && <MomentsTab plays={summary.plays} margin={margin} sigma={sigma} ctx={ctx} homeAbbr={homeAbbr} awayAbbr={awayAbbr} />}
         {tab === 'rotation' && teams.length === 2 && <RotationTab rotation={rotation} nowSec={nowSec} period={live.period} />}
         {tab === 'hotcold' && teams.length === 2 && <HotColdTab teams={teams} season={season} />}
       </div>

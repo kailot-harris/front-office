@@ -20,6 +20,7 @@ import { gameSecondsAt } from '@/lib/live/liveClock';
 import type { SeasonLine } from '@/lib/live/hotCold';
 import { useLiveScoreboard } from './useLiveFeed';
 import { GameDetail } from './GameDetail';
+import type { PossessionParams } from '@/lib/live/possession';
 
 export interface LiveTrackedGame {
   game_id: string;
@@ -33,6 +34,8 @@ export interface LiveTrackedGame {
 export interface LiveTonightProps {
   games: LiveTrackedGame[];
   sigma: number;
+  /** Possession term inputs (live_params.json); the game detail panel uses them, the cards stay score-only. */
+  possession?: PossessionParams;
   /** Season totals by ESPN athlete id, for the "Hot & cold" tab. */
   season?: Readonly<Record<string, SeasonLine>>;
   /** Test hook: the clock used to decide which games are "today". */
@@ -164,7 +167,7 @@ function LiveCard({ tracked, live, invalid, feedDown, sigma, open, onToggle, his
 
 const NO_SEASON: Readonly<Record<string, SeasonLine>> = {};
 
-export function LiveTonight({ games, sigma, season = NO_SEASON, now }: LiveTonightProps) {
+export function LiveTonight({ games, sigma, possession, season = NO_SEASON, now }: LiveTonightProps) {
   // "Today" is decided in the browser after mount: the page is prerendered on the build date,
   // so deciding it during render would mismatch on hydration whenever the reader's date differs.
   const [clientNow, setClientNow] = useState<Date | null>(now ?? null);
@@ -239,6 +242,7 @@ export function LiveTonight({ games, sigma, season = NO_SEASON, now }: LiveTonig
           awayAbbr={openGame.away_team}
           margin={openPm.margin}
           sigma={sigma}
+          possession={possession}
           season={season}
         />
       )}

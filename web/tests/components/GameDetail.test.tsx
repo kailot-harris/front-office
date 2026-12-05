@@ -77,4 +77,25 @@ describe('GameDetail', () => {
     fireEvent.click(screen.getByRole('tab', { name: 'Key moments' }));
     expect(screen.getByText(/Lead changes:/)).toBeInTheDocument();
   });
+
+  it('labels each swing and adds the defensive plays row when possession is known', async () => {
+    stubFeed(fixture);
+    render(<GameDetail {...props} possession={{ pointsPerPossession: 1.117, offensiveReboundRate: 0.305 }} />);
+    await waitFor(() => expect(screen.queryByText(/Loading play-by-play/)).toBeNull());
+    fireEvent.click(screen.getByRole('tab', { name: 'Key moments' }));
+    const swings = screen.getByTestId('key-swings').querySelectorAll('li');
+    expect(swings.length).toBeGreaterThan(0);
+    const threes = [...swings].filter((li) => li.textContent?.includes('[3PT]'));
+    expect(threes.length).toBeLessThanOrEqual(2);
+    expect(screen.getByText('Defensive plays that led to points')).toBeInTheDocument();
+    expect(screen.getByText(/counts who has the ball/)).toBeInTheDocument();
+  });
+
+  it('stays score-only without possession inputs', async () => {
+    stubFeed(fixture);
+    render(<GameDetail {...props} />);
+    await waitFor(() => expect(screen.queryByText(/Loading play-by-play/)).toBeNull());
+    fireEvent.click(screen.getByRole('tab', { name: 'Key moments' }));
+    expect(screen.queryByText('Defensive plays that led to points')).toBeNull();
+  });
 });

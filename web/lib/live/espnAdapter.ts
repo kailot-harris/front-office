@@ -130,6 +130,7 @@ const PlaySchema = z.object({
   period: z.object({ number: z.number().int().positive() }),
   clock: z.object({ displayValue: z.string() }),
   scoringPlay: z.boolean().optional(),
+  shootingPlay: z.boolean().optional(),
   scoreValue: z.number().int().nonnegative().optional(),
   team: z.object({ id: z.string() }).optional(),
   participants: z.array(z.object({ athlete: z.object({ id: z.string() }) })).optional(),
@@ -144,6 +145,8 @@ export interface LivePlay {
   awayScore: number;
   text: string;
   scoring: boolean;
+  /** ESPN shootingPlay: a field goal or free throw attempt (a blocked shot included). */
+  shooting: boolean;
   /** Points on the play (0 when not scoring). */
   points: number;
   /** ESPN play type text, e.g. "Substitution", "Jump Shot". */
@@ -319,6 +322,7 @@ export function adaptSummary(raw: unknown): ParsedSummary {
       awayScore: r.data.awayScore,
       text: r.data.text ?? '',
       scoring,
+      shooting: r.data.shootingPlay === true,
       points: scoring ? (r.data.scoreValue ?? 0) : 0,
       type: r.data.type?.text ?? '',
       teamId: r.data.team?.id ?? null,
