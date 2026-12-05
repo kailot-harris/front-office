@@ -135,7 +135,10 @@
 
   function start(section, slides) {
     var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var state = { i: 0, playing: !reduced, timer: null };
+    // The footer pause button sets data-motion="off" on <html> (assets/fo-switcher.js).
+    var docEl = document.documentElement;
+    var motionOff = function () { return !!(docEl.dataset && docEl.dataset.motion === "off"); };
+    var state = { i: 0, playing: !reduced && !motionOff(), timer: null };
 
     var link = section.querySelector('.gf-link');
     var frame = section.querySelector('.gf-frame');
@@ -228,6 +231,13 @@
 
     pauseBtn.addEventListener('click', function () { setPlaying(!state.playing); });
     nextBtn.addEventListener('click', function () { go(1, true); });
+
+    if (typeof MutationObserver !== "undefined") {
+      new MutationObserver(function () {
+        if (motionOff() && state.playing) setPlaying(false);
+        else if (!motionOff() && !state.playing && !reduced) setPlaying(true);
+      }).observe(docEl, { attributes: true, attributeFilter: ["data-motion"] });
+    }
 
     section.hidden = false;
     setPlaying(state.playing);
