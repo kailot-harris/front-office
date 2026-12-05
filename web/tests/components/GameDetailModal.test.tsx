@@ -1026,4 +1026,35 @@ describe('GameDetailModal Component Tests', () => {
       expect(fullText).not.toContain(term);
     }
   });
+
+  it('shows preliminary box score note when envelope source ends in _preliminary', async () => {
+    const prelimEnvelope: GameDetailEnvelope = {
+      ...makeDetailEnvelope({
+        efficiency_factors: null,
+        injury_designations: null,
+        explainability: null,
+      }),
+      source: 'espn_preliminary',
+    };
+    stubFetchJson(prelimEnvelope);
+
+    render(<GameDetailModal matchup={makeMatchup()} onClose={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('preliminary-box-note')).toHaveTextContent(
+        'Preliminary box score, finalized overnight',
+      );
+    });
+  });
+
+  it('hides preliminary box score note when envelope source is absent', async () => {
+    stubFetchJson(makeDetailEnvelope());
+
+    render(<GameDetailModal matchup={makeMatchup()} onClose={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Efficiency Factors')).toBeInTheDocument();
+    });
+    expect(screen.queryByTestId('preliminary-box-note')).not.toBeInTheDocument();
+  });
 });

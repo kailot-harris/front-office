@@ -16,6 +16,8 @@ export interface GameDetailEnvelope {
   season: number;
   season_label: string;
   game_id: string;
+  /** Present on nightly preliminary ESPN box scores (e.g. 'espn_preliminary'); absent on morning-finalized files. */
+  source?: string;
   data: NflGameDetailPayload;
 }
 
