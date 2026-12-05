@@ -346,13 +346,28 @@
       border-top-color: color-mix(in srgb, var(--sport-accent) 25%, transparent);
     }
     .tab-list a {
-      display: block;
+      display: flex;
+      align-items: center;
+      gap: 0.6em;
       padding: 0.6rem 1.25rem;
       color: inherit;
       text-decoration: none;
       font-size: 0.9rem;
       font-weight: 500;
       /* No opacity: the theme's muted text token already sits at its contrast floor. */
+    }
+    /* Module icons: the studio's glyph set (15px, 1.6 stroke). class="fo-icon"
+       lets each theme's default and the footer icons button show or hide them. */
+    .tab-list .tab-ic {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      color: var(--sport-pip);
     }
     .tab-list a:focus-visible {
       outline: 2px solid var(--sport-pip);
@@ -680,20 +695,20 @@
         </button>
         <div class="tab-wrap">
         <ul class="tab-list" id="modules-nfl">
-          <li><a href="nfl/">Season Standings</a></li>
-          <li><a href="nfl/matchups/">Matchups</a></li>
-          <li><a href="nfl/momentum/">Momentum Board</a></li>
-          <li><a href="nfl/playoffs/">Playoff Simulator</a></li>
-          <li><a href="nfl/teams/">Team Ratings &amp; EPA</a></li>
-          <li><a href="nfl/players/">Player Ratings &amp; Projections</a></li>
-          <li><a href="nfl/player-dna/">Player DNA &amp; Peer Comps</a></li>
-          <li><a href="nfl/clutch/">True Clutch Index</a></li>
-          <li><a href="nfl/cap-sheet/">Payroll &amp; Cap</a></li>
-          <li><a href="nfl/coaches/">Coaching Staffs</a></li>
-          <li><a href="nfl/passing/">Passing Charts</a></li>
-          <li><a href="nfl/gallery/">Visual Gallery</a></li>
-          <li><a href="nfl/variants/">Model Variants</a></li>
-          <li><a href="nfl/diagnostics/">Diagnostics</a></li>
+          <li><a href="nfl/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Season Standings</a></li>
+          <li><a href="nfl/matchups/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h12l-3-3M20 15H8l3 3"/></svg>Matchups</a></li>
+          <li><a href="nfl/momentum/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 17l5-6 4 4 7-9"/></svg>Momentum Board</a></li>
+          <li><a href="nfl/playoffs/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h5v12H4M9 12h5M14 4h6v16h-6"/></svg>Playoff Simulator</a></li>
+          <li><a href="nfl/teams/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Team Ratings &amp; EPA</a></li>
+          <li><a href="nfl/players/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h10M4 18h13"/></svg>Player Ratings &amp; Projections</a></li>
+          <li><a href="nfl/player-dna/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="7" cy="9" r="1.9"/><circle cx="13" cy="16" r="1.9"/><circle cx="18" cy="8" r="1.9"/></svg>Player DNA &amp; Peer Comps</a></li>
+          <li><a href="nfl/clutch/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/></svg>True Clutch Index</a></li>
+          <li><a href="nfl/cap-sheet/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.6 10.4h4.8"/></svg>Payroll &amp; Cap</a></li>
+          <li><a href="nfl/coaches/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c1.6-4.2 12.4-4.2 14 0"/></svg>Coaching Staffs</a></li>
+          <li><a href="nfl/passing/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 18l5-11 6 7 5-5"/></svg>Passing Charts</a></li>
+          <li><a href="nfl/gallery/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l9 6-9 6z"/></svg>Visual Gallery</a></li>
+          <li><a href="nfl/variants/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4l8 4-8 4-8-4z"/><path d="M4 14l8 4 8-4"/></svg>Model Variants</a></li>
+          <li><a href="nfl/diagnostics/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/></svg>Diagnostics</a></li>
         </ul>
         </div>
       </div>
@@ -711,22 +726,22 @@
         </button>
         <div class="tab-wrap">
         <ul class="tab-list" id="modules-nba">
-          <li><a href="nba/">Season Standings</a></li>
-          <li><a href="nba/matchups/">Matchups</a></li>
-          <li><a href="nba/momentum/">Momentum Board</a></li>
-          <li><a href="nba/playoffs/">Playoff Simulator</a></li>
-          <li><a href="nba/players/">Player Ratings &amp; Projections</a></li>
-          <li><a href="nba/player-dna/">Player DNA &amp; Peer Comps</a></li>
-          <li><a href="nba/clutch/">True Clutch Index</a></li>
-          <li><a href="nba/rotations/">Rotations</a></li>
-          <li><a href="nba/defense/">Defense</a></li>
-          <li><a href="nba/cap-sheet/">Payroll &amp; Cap</a></li>
-          <li><a href="nba/coaches/">Coaching Staffs</a></li>
-          <li><a href="nba/offseason/">Offseason Moves</a></li>
-          <li><a href="nba/shots/">Shot Charts</a></li>
-          <li><a href="nba/gallery/">Visual Gallery</a></li>
-          <li><a href="nba/variants/">Model Variants</a></li>
-          <li><a href="nba/diagnostics/">Diagnostics</a></li>
+          <li><a href="nba/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Season Standings</a></li>
+          <li><a href="nba/matchups/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h12l-3-3M20 15H8l3 3"/></svg>Matchups</a></li>
+          <li><a href="nba/momentum/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 17l5-6 4 4 7-9"/></svg>Momentum Board</a></li>
+          <li><a href="nba/playoffs/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h5v12H4M9 12h5M14 4h6v16h-6"/></svg>Playoff Simulator</a></li>
+          <li><a href="nba/players/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h10M4 18h13"/></svg>Player Ratings &amp; Projections</a></li>
+          <li><a href="nba/player-dna/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="7" cy="9" r="1.9"/><circle cx="13" cy="16" r="1.9"/><circle cx="18" cy="8" r="1.9"/></svg>Player DNA &amp; Peer Comps</a></li>
+          <li><a href="nba/clutch/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/></svg>True Clutch Index</a></li>
+          <li><a href="nba/rotations/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-3-6"/><path d="M20 4v5h-5"/></svg>Rotations</a></li>
+          <li><a href="nba/defense/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg>Defense</a></li>
+          <li><a href="nba/cap-sheet/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.6 10.4h4.8"/></svg>Payroll &amp; Cap</a></li>
+          <li><a href="nba/coaches/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c1.6-4.2 12.4-4.2 14 0"/></svg>Coaching Staffs</a></li>
+          <li><a href="nba/offseason/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>Offseason Moves</a></li>
+          <li><a href="nba/shots/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 18l5-11 6 7 5-5"/></svg>Shot Charts</a></li>
+          <li><a href="nba/gallery/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l9 6-9 6z"/></svg>Visual Gallery</a></li>
+          <li><a href="nba/variants/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4l8 4-8 4-8-4z"/><path d="M4 14l8 4 8-4"/></svg>Model Variants</a></li>
+          <li><a href="nba/diagnostics/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/></svg>Diagnostics</a></li>
         </ul>
         </div>
       </div>
@@ -744,21 +759,21 @@
         </button>
         <div class="tab-wrap">
         <ul class="tab-list" id="modules-wnba">
-          <li><a href="wnba/">Season Standings</a></li>
-          <li><a href="wnba/matchups/">Matchups</a></li>
-          <li><a href="wnba/playoffs/">Playoff Simulator</a></li>
-          <li><a href="wnba/bracket-2026/">2026 Bracket</a></li>
-          <li><a href="wnba/players/">Player Ratings &amp; Projections</a></li>
-          <li><a href="wnba/player-dna/">Player DNA &amp; Peer Comps</a></li>
-          <li><a href="wnba/clutch/">True Clutch Index</a></li>
-          <li><a href="wnba/defense/">Defense</a></li>
-          <li><a href="wnba/coaches/">Coaching Staffs</a></li>
-          <li><a href="wnba/offseason/">Offseason Moves</a></li>
-          <li><a href="wnba/shots/">Shot Charts</a></li>
-          <li><a href="wnba/gallery/">Visual Gallery</a></li>
-          <li><a href="wnba/variants/">Model Variants</a></li>
-          <li><a href="wnba/diagnostics/">Diagnostics</a></li>
-          <li><a href="wnba/retrospective/">Retrospective</a></li>
+          <li><a href="wnba/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Season Standings</a></li>
+          <li><a href="wnba/matchups/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h12l-3-3M20 15H8l3 3"/></svg>Matchups</a></li>
+          <li><a href="wnba/playoffs/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h5v12H4M9 12h5M14 4h6v16h-6"/></svg>Playoff Simulator</a></li>
+          <li><a href="wnba/bracket-2026/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h5v12H4M9 12h5M14 4h6v16h-6"/></svg>2026 Bracket</a></li>
+          <li><a href="wnba/players/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h10M4 18h13"/></svg>Player Ratings &amp; Projections</a></li>
+          <li><a href="wnba/player-dna/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="7" cy="9" r="1.9"/><circle cx="13" cy="16" r="1.9"/><circle cx="18" cy="8" r="1.9"/></svg>Player DNA &amp; Peer Comps</a></li>
+          <li><a href="wnba/clutch/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/></svg>True Clutch Index</a></li>
+          <li><a href="wnba/defense/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/></svg>Defense</a></li>
+          <li><a href="wnba/coaches/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.2"/><path d="M5 20c1.6-4.2 12.4-4.2 14 0"/></svg>Coaching Staffs</a></li>
+          <li><a href="wnba/offseason/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>Offseason Moves</a></li>
+          <li><a href="wnba/shots/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 18l5-11 6 7 5-5"/></svg>Shot Charts</a></li>
+          <li><a href="wnba/gallery/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l9 6-9 6z"/></svg>Visual Gallery</a></li>
+          <li><a href="wnba/variants/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4l8 4-8 4-8-4z"/><path d="M4 14l8 4 8-4"/></svg>Model Variants</a></li>
+          <li><a href="wnba/diagnostics/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/></svg>Diagnostics</a></li>
+          <li><a href="wnba/retrospective/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>Retrospective</a></li>
         </ul>
         </div>
       </div>
@@ -776,20 +791,20 @@
         </button>
         <div class="tab-wrap">
         <ul class="tab-list" id="modules-mlb">
-          <li><a href="mlb/">Season Standings</a></li>
-          <li><a href="mlb/matchups/">Matchups</a></li>
-          <li><a href="mlb/playoffs/">Playoff Simulator</a></li>
-          <li><a href="mlb/postseason/">Postseason &amp; Bullpen</a></li>
-          <li><a href="mlb/players/">Player Ratings &amp; Projections</a></li>
-          <li><a href="mlb/player-dna/">Player DNA &amp; Peer Comps</a></li>
-          <li><a href="mlb/clutch/">True Clutch Index</a></li>
-          <li><a href="mlb/cap-sheet/">Payroll &amp; Cap</a></li>
-          <li><a href="mlb/offseason/">Offseason Moves</a></li>
-          <li><a href="mlb/spatial/">Spatial Analytics</a></li>
-          <li><a href="mlb/gallery/">Visual Gallery</a></li>
-          <li><a href="mlb/variants/">Model Variants</a></li>
-          <li><a href="mlb/diagnostics/">Diagnostics</a></li>
-          <li><a href="mlb/retrospective/">Retrospective</a></li>
+          <li><a href="mlb/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Season Standings</a></li>
+          <li><a href="mlb/matchups/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9h12l-3-3M20 15H8l3 3"/></svg>Matchups</a></li>
+          <li><a href="mlb/playoffs/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h5v12H4M9 12h5M14 4h6v16h-6"/></svg>Playoff Simulator</a></li>
+          <li><a href="mlb/postseason/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h5v12H4M9 12h5M14 4h6v16h-6"/></svg>Postseason &amp; Bullpen</a></li>
+          <li><a href="mlb/players/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h10M4 18h13"/></svg>Player Ratings &amp; Projections</a></li>
+          <li><a href="mlb/player-dna/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="7" cy="9" r="1.9"/><circle cx="13" cy="16" r="1.9"/><circle cx="18" cy="8" r="1.9"/></svg>Player DNA &amp; Peer Comps</a></li>
+          <li><a href="mlb/clutch/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2"/></svg>True Clutch Index</a></li>
+          <li><a href="mlb/cap-sheet/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.6 10.4h4.8"/></svg>Payroll &amp; Cap</a></li>
+          <li><a href="mlb/offseason/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>Offseason Moves</a></li>
+          <li><a href="mlb/spatial/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 18l5-11 6 7 5-5"/></svg>Spatial Analytics</a></li>
+          <li><a href="mlb/gallery/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l9 6-9 6z"/></svg>Visual Gallery</a></li>
+          <li><a href="mlb/variants/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4l8 4-8 4-8-4z"/><path d="M4 14l8 4 8-4"/></svg>Model Variants</a></li>
+          <li><a href="mlb/diagnostics/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/></svg>Diagnostics</a></li>
+          <li><a href="mlb/retrospective/"><svg class="fo-icon tab-ic" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></svg>Retrospective</a></li>
         </ul>
         </div>
       </div>
@@ -872,6 +887,7 @@
   </footer>
   <script src="assets/site-header.js" defer></script>
   <script src="assets/fo-switcher.js" defer></script>
+  <script src="assets/fo-cosmos.js" defer></script>
   <script src="assets/landing/staleness.js" defer></script>
   <script src="assets/landing/digest.js" defer></script>
   <script src="assets/landing/gifs.js" defer></script>

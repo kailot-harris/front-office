@@ -95,7 +95,8 @@ function extractAccordionNavItems(html, sport) {
   if (!ulMatch) return null;
   const block = ulMatch[1];
   const items = [];
-  const liRegex = /<a\s+href="([^"]*)"[^>]*>([^<]*)<\/a>/g;
+  // Links may lead with a decorative <svg> icon; the label is the text left once tags are removed.
+  const liRegex = /<a\s+href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g;
   let m;
   while ((m = liRegex.exec(block)) !== null) {
     const rawHref = m[1];
@@ -103,7 +104,7 @@ function extractAccordionNavItems(html, sport) {
     // to the Sidebar's own "/" or "/<slug>" form.
     const stripped = rawHref.replace(new RegExp(`^${sport}/`), '').replace(/\/$/, '');
     const normalizedHref = stripped === '' ? '/' : `/${stripped}`;
-    items.push({ href: normalizedHref, label: decodeHtmlEntities(m[2]).trim() });
+    items.push({ href: normalizedHref, label: decodeHtmlEntities(m[2].replace(/<[^>]*>/g, '')).trim() });
   }
   return items;
 }

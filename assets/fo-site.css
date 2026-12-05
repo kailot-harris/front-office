@@ -213,3 +213,51 @@ h1, h2 {
   font-family: var(--fo-font-display, var(--fo-font-sans));
   font-weight: var(--fo-display-weight, 700);
 }
+
+/* Cosmos shimmer (assets/fo-cosmos.js), ported from the studio's Flair > Cosmos at 70%.
+   Fixed to the window's bottom-left corner, behind the content (z-index -1 keeps it under
+   every card and panel), and never takes pointer events. */
+.fo-cosmos {
+  --fo-cosmos-i: 0.7;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: min(64vw, 560px);
+  height: min(62vh, 440px);
+  z-index: -1;
+  pointer-events: none;
+}
+.fo-cosmos__in { position: absolute; inset: 0; overflow: hidden; }
+.fo-cosmos__bloom {
+  position: absolute;
+  bottom: -28%;
+  left: -18%;
+  width: 118%;
+  height: 118%;
+  background: radial-gradient(60% 55% at 30% 78%,
+    color-mix(in oklch, var(--fo-accent) calc(var(--fo-cosmos-i) * 26%), transparent) 0%,
+    color-mix(in oklch, var(--fo-accent) calc(var(--fo-cosmos-i) * 9%), transparent) 42%,
+    transparent 72%);
+  filter: blur(14px);
+  animation: fo-cosmos-drift 34s ease-in-out infinite alternate;
+}
+.fo-cosmos svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  opacity: var(--fo-cosmos-i);
+}
+.fo-cosmos circle { fill: var(--fo-text); animation: fo-cosmos-twinkle 5.5s ease-in-out infinite; }
+.fo-cosmos circle.fo-cosmos__accent { fill: var(--fo-accent); }
+@keyframes fo-cosmos-twinkle { 0%, 100% { opacity: 0.12; } 50% { opacity: 0.95; } }
+@keyframes fo-cosmos-drift {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(5%, -4%) scale(1.1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fo-cosmos__bloom, .fo-cosmos circle { animation: none; }
+  .fo-cosmos circle { opacity: 0.5; }
+}
+@media print { .fo-cosmos { display: none; } }
