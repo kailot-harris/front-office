@@ -729,6 +729,19 @@ export const EnteringBaselinesCard: React.FC<EnteringBaselinesCardProps> = ({
   );
 };
 
+/**
+ * True when the URL asks for the Game flow tab (?section=flow). Removes the param so it
+ * applies only to the game the link opened.
+ */
+function consumeFlowSectionParam(): boolean {
+  if (typeof window === 'undefined') return false;
+  const url = new URL(window.location.href);
+  if (url.searchParams.get('section') !== 'flow') return false;
+  url.searchParams.delete('section');
+  window.history.replaceState(window.history.state, '', url.toString());
+  return true;
+}
+
 export const GameDetailModal: React.FC<GameDetailModalProps> = ({
   matchup,
   onClose,
@@ -988,9 +1001,14 @@ export const GameDetailModal: React.FC<GameDetailModalProps> = ({
     };
   }, [gameId, matchup]);
 
-  // Reset tab selection on game change
+  // Reset tab selection on game change. A deep link with ?section=flow (the landing
+  // page's Replay link) opens a completed game on its Game flow tab. The param is
+  // read once and removed so a later game opens on its usual tab.
   useEffect(() => {
-    setActiveTab(matchup && !matchup.is_completed ? 'attribution' : 'overview');
+    const wantsFlow = matchup?.is_completed === true && consumeFlowSectionParam();
+    setActiveTab(
+      matchup && !matchup.is_completed ? 'attribution' : wantsFlow ? 'flow' : 'overview',
+    );
     setBoxCategory('passing');
     setBoxTeamFilter('both');
     setSortKey(null);

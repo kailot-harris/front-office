@@ -70,6 +70,36 @@ DATA_MANIFEST_SCHEDULE_FILE  <- "matchups_current_week.json"
   .dm_date(g$gameday[g$week <= as.integer(week)])
 }
 
+# One plain sentence per dataset: what the file is for and which page reads
+# it. Published as each entry's `description`; the site's llms.txt (the guide
+# for AI agents, front-office tools/build_llms_txt.mjs) reads it from there.
+# Adding a dataset means adding a line here too (tests check every published
+# file has one). Keep the wording inside the betting-term policy.
+DM_DESCRIPTIONS <- list(
+  "clutch_leverage_metrics.json" = "Player performance in high-pressure, late-game plays (True Clutch Index page).",
+  "coaching_profiles.json"       = "Coaching staff tendencies and results by team (Coaching Staffs page).",
+  "landing_digest.json"          = "League summary for the site's landing page: today's and yesterday's games, the model's record and biggest movers.",
+  "live_params.json"             = "Model settings used to compute live in-game win probability.",
+  "live_qb_rosters.json"         = "Current starting quarterbacks and quarterback changes, used by live win probability.",
+  "live_wp_model.json"           = "Live win probability model: chosen model, constants and validation results.",
+  "matchups_current_week.json"   = "This week's games with model win probabilities and graded results (Matchups page).",
+  "model_diagnostics.json"       = "Forecast accuracy grading against actual results: accuracy, Brier score and calibration (Diagnostics page).",
+  "momentum_board.json"          = "Team form and momentum ratings (Momentum Board page).",
+  "momentum_methodology.json"    = "How the Momentum Board is calculated.",
+  "nfl_team_crosswalk.json"      = "Team names, abbreviations and IDs used across the data files.",
+  "passing_index.json"           = "List of quarterbacks with passing chart data and summary passing stats (Passing Charts page).",
+  "passing_metadata.json"        = "League passing averages by pass depth and direction (Passing Charts page).",
+  "player_dna_profiles.json"     = "Player skill percentiles and most similar players (Player DNA & Peer Comps page).",
+  "player_leaders.json"          = "Season player leaderboards.",
+  "player_qb_profiles.json"      = "Quarterback profiles: depth chart role, status and rolling efficiency (Player Ratings & Projections page).",
+  "playoff_picture.json"         = "Simulated playoff seeds and bubble teams for each conference (Playoff Simulator page).",
+  "salary_cap_profiles.json"     = "Team salary cap space and top contracts (Payroll & Cap page).",
+  "standings_projections.json"   = "Projected standings from the season simulation (Season Standings page).",
+  "team_epa_profiles.json"       = "Team expected points added (EPA) and success rates on offense and defense (Team Ratings & EPA page).",
+  "variant_comparison.json"      = "Side-by-side results of alternative model versions (Model Variants page).",
+  "visual_media_index.json"      = "Index of charts and animations (Visual Gallery page)."
+)
+
 # filename -> list(extract = function(parsed, data_dir) -> "YYYY-MM-DD"|NA, path = label)
 # or list(note = "...") for not-game-dated content.
 DATA_MANIFEST_SPECS <- list(
@@ -255,7 +285,7 @@ build_data_manifest <- function(data_dir = if (exists("WEB_DATA_DIR")) WEB_DATA_
     }
     td <- NA_character_
     if (!is.null(spec$extract) && !is.null(parsed)) td <- tryCatch(spec$extract(parsed, data_dir), error = function(e) NA_character_)
-    entry <- list(builder = spec$builder, generated_at = gen, stamp_source = src, content_sha256 = sha)
+    entry <- list(builder = spec$builder, description = DM_DESCRIPTIONS[[f]], generated_at = gen, stamp_source = src, content_sha256 = sha)
     if (!is.na(td)) {
       entry$through_date <- td
       entry$through_date_source <- paste0("payload:", spec$path)
