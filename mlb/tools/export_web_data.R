@@ -751,9 +751,23 @@ run_web_export <- function(season = 2026, n_sims = 1000L, out_dir = file.path(ML
   # Per-variant grading for /variants (Plan C, MLB-Analytics#186): production
   # and base Elo graded on the same games. Stamp first for assertion F.
   variant_stamp <- format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+  # The run-expectation backtest uses the engine's own win% function. Load it
+  # into its own environment so the module's .LOG_SCRIPT does not replace ours.
+  pythag_env <- new.env(parent = globalenv())
+  sys.source(file.path(PROJECT_DIR, "mlb_pythag_baseline.R"), envir = pythag_env)
+  # Preseason Marcel / Bayes backtests: engine functions on prior-season lines
+  # and Opening Day rosters (tools/fetch_backtest_inputs.R), same isolation.
+  preseason_env <- new.env(parent = globalenv())
+  for (f in c("mlb_marcel_baseline.R", "mlb_bayes_pooling.R", "mlb_preseason_backtest.R")) {
+    sys.source(file.path(PROJECT_DIR, f), envir = preseason_env)
+  }
+  elo_season <- suppressWarnings(max(as.integer(substr(as.character(elo_hist$game_date), 1, 4)), na.rm = TRUE))
+  preseason <- if (is.finite(elo_season)) preseason_env$load_preseason_ratings(elo_season) else NULL
   variant_comparison_obj <- c(
     list(generated_at = variant_stamp),
-    build_mlb_variant_comparison(elo_hist, variant_stamp)
+    build_mlb_variant_comparison(elo_hist, variant_stamp,
+                                 win_pct_fn = pythag_env$pythagenpat_win_pct,
+                                 preseason = preseason)
   )
 
   # ----------------------------------------------------------------------------

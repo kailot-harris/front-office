@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import type { ClassificationReport, ClassificationRow } from '@/lib/types';
 import { GlossaryTerm } from '@/components/Glossary';
 
@@ -14,15 +14,40 @@ function formatRate(value: number | null): string {
   return `${(value * 100).toFixed(1)}%`;
 }
 
+/** Teams shown before "Show all teams" in the by-team breakdown. */
+export const TEAM_ROWS_SHOWN = 10;
+
+/**
+ * Highest accuracy first; ties by more games, then by name. Rows with no
+ * accuracy go last. Returns a new array.
+ */
+export function sortByAccuracyDesc(rows: ClassificationRow[]): ClassificationRow[] {
+  return [...rows].sort((a, b) => {
+    const aa = a.accuracy ?? -1;
+    const ba = b.accuracy ?? -1;
+    if (aa !== ba) return ba - aa;
+    if (a.games !== b.games) return b.games - a.games;
+    return a.label.localeCompare(b.label);
+  });
+}
+
 function BreakdownTable({
   heading,
   rows,
   note,
+  limit,
+  itemNoun = 'rows',
 }: {
   heading: string;
   rows: ClassificationRow[];
   note?: string;
+  /** When set and exceeded, only this many rows show until expanded. */
+  limit?: number;
+  itemNoun?: string;
 }) {
+  const [expanded, setExpanded] = useState(false);
+  const collapsible = limit !== undefined && rows.length > limit;
+  const visibleRows = collapsible && !expanded ? rows.slice(0, limit) : rows;
   return (
     <div className="bg-surface p-4 rounded-xl border border-slate-800 space-y-2">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -43,7 +68,7 @@ function BreakdownTable({
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-900">
-              {rows.map((row) => (
+              {visibleRows.map((row) => (
                 <tr
                   key={row.label}
                   className={row.smallSample ? 'text-slate-400' : 'text-slate-200'}
@@ -65,6 +90,17 @@ function BreakdownTable({
               ))}
             </tbody>
           </table>
+          {collapsible && (
+            <button
+              type="button"
+              onClick={() => setExpanded((v) => !v)}
+              aria-expanded={expanded}
+              data-breakdown-toggle={heading}
+              className="mt-2 inline-flex items-center min-h-[24px] text-xs font-semibold text-sky-400 hover:text-sky-300"
+            >
+              {expanded ? `Show top ${limit} only` : `Show all ${rows.length} ${itemNoun}`}
+            </button>
+          )}
         </div>
       )}
     </div>
@@ -234,8 +270,10 @@ export const ClassificationPanel: React.FC<ClassificationPanelProps> = ({
         <BreakdownTable heading="By forecast side" rows={breakdowns.side} />
         <BreakdownTable
           heading="By team"
-          rows={breakdowns.team}
-          note="Each game counts for both teams."
+          rows={sortByAccuracyDesc(breakdowns.team)}
+          note={`Each game counts for both teams. Highest accuracy first; top ${TEAM_ROWS_SHOWN} shown.`}
+          limit={TEAM_ROWS_SHOWN}
+          itemNoun="teams"
         />
         <BreakdownTable heading="By time period" rows={breakdowns.period} />
       </div>

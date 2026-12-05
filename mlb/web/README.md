@@ -10,7 +10,7 @@ Quantitative sabermetric web platform for Major League Baseball, powered by the 
 | `/variants` | `VariantsClient.tsx` | Interactive comparison across the **Multi-Model Sabermetric Blend** and 4 distinct MLB engines: **4-Factor Pitcher Elo** (35%), **Hierarchical Empirical Bayes Talent** (25%), **Pythagenpat Run-Expectation** (20%), and **Marcel 3-Yr + Bullpen Fatigue** (20%), plus 30-team divergence matrix ($\Delta W$). |
 | `/players` | `PlayersClient.tsx` | Top-level **Batters (630)** / **Pitchers (649)** toggle with **Empirical Bayes Pooled Rates** (`wOBA`, `ISO`, `xFIP`, `K%`, `BB%`, `Park Factor`, `Shrinkage %`) and **Marcel Counting Projections** (`PA/IP`, `HR/SO`, `BB`, `OBP/ERA/rGS`), role filters (`SP`/`RP`), and outlier badges ($\|z\| \ge 2.0$). |
 | `/postseason` | `PostseasonOpsClient.tsx` | 3-tab operational hub: **12-Team Postseason Bracket** (10,000 sims across WC/DS/LCS/WS), **30-Club Bullpen Workload & Fatigue Monitor**, and **Tactical Matchup & Upset Vulnerability Hub**. |
-| `/diagnostics` | `DiagnosticsClient.tsx` | Walk-forward calibration over 2,430 resolved MLB games: Brier score vs. 0.2500 coin-flip benchmark, Log-Loss, +14.9 Elo Home Field Advantage, custom SVG **Probability Calibration Curve (Reliability Diagram)**, Early/Mid/Late season drift, and residual distribution. |
+| `/diagnostics` | `DiagnosticsClient.tsx` | Walk-forward calibration over every resolved MLB regular-season game (2,429 in 2026): Brier score vs. 0.2500 coin-flip benchmark, Log-Loss, +14.9 Elo Home Field Advantage, custom SVG **Probability Calibration Curve (Reliability Diagram)**, Early/Mid/Late season drift, and residual distribution. |
 
 ## Quickstart
 
