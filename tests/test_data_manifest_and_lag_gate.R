@@ -179,4 +179,19 @@ ok("a lone CR is kept, not stripped", !identical(dm_sha256(crlf), dm_sha256(lf))
      identical(dm_sha256(crlf), unname(tools::sha256sum(crlf))))
 unlink(c(lf, crlf))
 
+# --- descriptions (front-office llms.txt) --------------------------------------
+pub <- setdiff(list.files(file.path("web", "public", "data"), pattern = "[.]json$"), "data_manifest.json")
+undescribed <- pub[!vapply(pub, function(f) is.character(DM_DESCRIPTIONS[[f]]) && nzchar(DM_DESCRIPTIONS[[f]]), logical(1))]
+ok(sprintf("every published payload has a DM_DESCRIPTIONS line%s",
+           if (length(undescribed)) paste0(" (missing: ", paste(undescribed, collapse = ", "), ")") else ""),
+   length(undescribed) == 0L)
+dd <- mk(); write_data_manifest(dd, schedule_through_date = "2026-11-15", now = now); md <- rd(dd)
+ok("manifest entries carry the dataset's description",
+   identical(md$datasets[["passing_index.json"]]$description, DM_DESCRIPTIONS[["passing_index.json"]]))
+writeLines('{"x": 1}', file.path(dd, "not_registered.json"))
+write_data_manifest(dd, schedule_through_date = "2026-11-15", now = now); md <- rd(dd)
+ok("an undescribed dataset is written with description null",
+   "description" %in% names(md$datasets[["not_registered.json"]]) && is.null(md$datasets[["not_registered.json"]]$description))
+unlink(dd, recursive = TRUE)
+
 quit(status = if (failures) 1L else 0L)
