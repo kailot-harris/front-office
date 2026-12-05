@@ -123,7 +123,7 @@ export const ClutchDefensePanel: React.FC<ClutchDefensePanelProps> = ({
               aria-pressed={confidenceLevel === lvl}
               className={`px-2 py-1 text-xs font-semibold rounded-md transition-colors ${
                 confidenceLevel === lvl
-                  ? 'bg-emerald-800 text-white'
+                  ? 'bg-accent-600'
                   : 'bg-zinc-800/80 text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800'
               }`}
             >

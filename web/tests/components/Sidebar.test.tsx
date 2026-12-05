@@ -120,7 +120,8 @@ describe('Sidebar footer badge', () => {
   it('shows no "verified" badge in the desktop sidebar or the mobile drawer', () => {
     const { container } = render(<Sidebar />);
     fireEvent.click(screen.getByLabelText('Toggle navigation menu'));
-    expect(screen.getAllByText('Pipeline Active')).toHaveLength(2);
+    expect(screen.queryByText('Pipeline Active')).toBeNull();
+    expect(screen.queryByText('v1.2.0')).toBeNull();
     expect(container.textContent).not.toContain('ADR-I Frozen Reference Compliant');
   });
 });

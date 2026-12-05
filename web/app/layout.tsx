@@ -1,13 +1,19 @@
 import fs from 'fs';
 import path from 'path';
 import type { Metadata, Viewport } from 'next';
+import Script from 'next/script';
 import { GeistSans, GeistMono } from 'geist/font';
-// Shared tokens first, so globals.css and Tailwind can build on the --fo-* variables.
+// Shared tokens first, then the Front Office themes over them (both copied from the
+// aggregator: design-tokens.css by hand, the fo-* files by scripts/sync-fo-theme.mjs),
+// so globals.css and Tailwind can build on the --fo-* variables.
 import './design-tokens.css';
+import './fo-themes.css';
 import './globals.css';
+import './fo-site.css';
 import { BASE_PATH } from '@/lib/basePath';
 import { Sidebar } from '@/components/Sidebar';
 import { SwitchArrivalNote } from '@/components/SportSwitcher';
+import { FoThemeSwitcher, FO_HEAD_SCRIPT } from '@/components/FoThemeSwitcher';
 import { getDiagnostics, getMetadata } from '@/lib/data';
 
 // Link previews (Discord, X, iMessage) need absolute URLs. metadataBase supplies
@@ -42,11 +48,12 @@ export const metadata: Metadata = {
   },
 };
 
-// Light and dark follow prefers-color-scheme (no manual switch); these match --fo-surface.
+// Light and dark follow prefers-color-scheme until the visitor picks one in the footer.
+// These match the default theme's (Marquee) --fo-surface, like the landing page.
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#f5f5fc' },
-    { media: '(prefers-color-scheme: dark)', color: '#0a0920' },
+    { media: '(prefers-color-scheme: light)', color: 'oklch(0.97 0.0039 48)' },
+    { media: '(prefers-color-scheme: dark)', color: 'oklch(0.16 0.0056 48)' },
   ],
 };
 
@@ -74,9 +81,17 @@ export default function RootLayout({
   const { brierScore } = getDiagnostics();
   const seasonState = getSeasonState();
   return (
-    <html lang="en" data-site="nba" className={`${GeistSans.variable} ${GeistMono.variable}`}>
+    // data-theme, data-mode, data-icons and data-motion are set before first paint by
+    // FO_HEAD_SCRIPT, so React must not warn that <html> differs from the server HTML.
+    <html lang="en" data-site="nba" className={`${GeistSans.variable} ${GeistMono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: FO_HEAD_SCRIPT }} />
+        {/* Self-hosted theme fonts; a file downloads only when the visitor's theme uses it. */}
+        <link rel="stylesheet" href={`${BASE_PATH}/fo/fonts/fonts.css`} />
+        <link rel="stylesheet" href={`${BASE_PATH}/fo/fonts/themes/themes.css`} />
+      </head>
       <body
-        className={`${GeistSans.className} font-sans bg-surface text-slate-100 min-h-screen flex flex-col md:flex-row antialiased selection:bg-accent-600 selection:text-white`}
+        className={`font-sans bg-surface text-slate-100 min-h-screen flex flex-col md:flex-row antialiased selection:bg-accent-600 selection:text-white`}
       >
         <a
           href="#main-content"
@@ -88,13 +103,16 @@ export default function RootLayout({
         <div className="flex-1 flex flex-col min-w-0 overflow-x-hidden">
           <SwitchArrivalNote current="nba" />
           <main id="main-content" className="flex-1 pb-10">{children}</main>
-          <footer className="border-t border-slate-800 bg-surface-raised/50 py-5 text-center text-xs text-slate-500 font-sans">
-            <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
+          <footer className="border-t border-slate-800 bg-surface-raised/50 py-8 text-center text-xs text-slate-500 font-sans">
+            <div className="max-w-7xl mx-auto px-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-2">
               <span>NBA Season-Long Projections System • 1,000 Monte Carlo Simulations</span>
               <span>4 Model Variants (Bottom-Up, RAPM, Fatigue, Embeddings) + Ensemble</span>
             </div>
+            <FoThemeSwitcher />
           </footer>
         </div>
+        <Script src={`${BASE_PATH}/fo/fo-switcher.js`} strategy="afterInteractive" />
+        <Script src={`${BASE_PATH}/fo/fo-cosmos.js`} strategy="afterInteractive" />
       </body>
     </html>
   );
