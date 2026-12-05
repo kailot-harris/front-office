@@ -144,6 +144,38 @@ DM_COVERAGE_EXTRACTORS <- list(
     fn = function(j) .dm_max_date(j$through_date))
 )
 
+# One plain sentence per dataset: what the file is for and which page reads
+# it. Published as each entry's `description`; the site's llms.txt (the guide
+# for AI agents, front-office tools/build_llms_txt.mjs) reads it from there.
+# Adding a dataset means adding a line here too (tests check every published
+# file has one). Keep the wording inside the betting-term policy.
+DM_DESCRIPTIONS <- list(
+  "cba_cap_sheet.json"               = "Team payrolls and the league's hard cap, floor and max and min salaries (Payroll & Cap page).",
+  "clutch_leverage_metrics.json"     = "Player scoring in high-pressure, late-game moments (True Clutch Index page).",
+  "coaching_metrics.json"            = "Head coach ratings and percentiles by team (Coaching Staffs page).",
+  "defensive_metrics.json"           = "Player defensive roles and ratings (Defense page).",
+  "finals_game_predictions_2026.json" = "2026 Finals game-by-game win probabilities and series length chances (2026 Bracket page).",
+  "finals_series_backtest_2026.json" = "2026 Finals series forecasts replayed game by game from the data available at each point (2026 Bracket page).",
+  "landing_digest.json"              = "League summary for the site's landing page: today's and yesterday's games, the model's record and biggest movers.",
+  "matchups_slates.json"             = "Games by date with model win probabilities and graded results (Matchups page).",
+  "offseason_draft.json"             = "Draft order with each team's projected record.",
+  "offseason_monitor.json"           = "Weekly offseason report editions (Offseason Moves page).",
+  "offseason_teams.json"             = "Each team's offseason additions, departures and projected change in wins.",
+  "offseason_transactions.json"      = "Offseason trades, signings and releases, with sources.",
+  "player_dna_profiles.json"         = "Player skill percentiles and most similar players (Player DNA & Peer Comps page).",
+  "player_leaders.json"              = "Season player leaderboards.",
+  "playoff_bracket_2026.json"        = "2026 playoff bracket: series, results and forecasts (2026 Bracket page).",
+  "playoff_series_matchups.json"     = "Playoff series matchups, simulated series outcomes and past brackets (Playoff Simulator page).",
+  "projections_diagnostics.json"     = "Forecast accuracy grading against actual results (Diagnostics page).",
+  "projections_models_metadata.json" = "Descriptions and settings of the forecast models.",
+  "projections_season_players.json"  = "Player season projections (Player Ratings & Projections page).",
+  "projections_season_teams.json"    = "Team season projections from the season simulation: projected wins, playoff and title chances (Season Standings page).",
+  "shots_index.json"                 = "List of players with shot chart data, with shot counts (Shot Charts page).",
+  "shots_metadata.json"              = "League shooting averages by court zone and the shot sample's dates (Shot Charts page).",
+  "variant_comparison.json"          = "Side-by-side results of alternative model versions (Model Variants page).",
+  "visual_media_index.json"          = "Index of charts and animations (Visual Gallery page)."
+)
+
 DM_UNDATED_NOTES <- c(
   "playoff_series_matchups.json" = "Current-season team ratings plus historical 2022-2025 brackets; no current-season game dates",
   "offseason_monitor.json" = "Off-season edition calendar; not game-dated",
@@ -237,6 +269,7 @@ build_data_manifest <- function(data_dir = file.path("web", "public", "data"),
       content_sha256 = sha,
       through_date = if (is.na(through)) NULL else through,
       through_date_source = through_src,
+      description = DM_DESCRIPTIONS[[f]],
       coverage_note = note,
       builder = if (is_static) "archived" else "run_full_pipeline.R",
       static = is_static
