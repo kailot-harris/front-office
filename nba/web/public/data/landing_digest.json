@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "sport": "nba",
-  "generated_at": "2026-12-06T05:31:03Z",
+  "generated_at": "2026-12-06T23:03:28Z",
   "slate_date": "2026-12-06",
   "season_state": "regular",
   "next_milestone": {
@@ -12,23 +12,23 @@
     {
       "game_id": "401937096",
       "game_date": "2026-12-06",
-      "start_time_utc": null,
+      "start_time_utc": "2026-12-06T20:30:00Z",
       "home": "HOU",
       "away": "PHX",
-      "status": "scheduled",
+      "status": "final",
       "home_win_prob": 0.8239,
       "away_win_prob": 0.1761,
       "prediction_status": "available",
-      "home_score": null,
-      "away_score": null,
-      "final": false,
+      "home_score": 121,
+      "away_score": 110,
+      "final": true,
       "predicted_winner": "HOU",
-      "hit": null
+      "hit": true
     },
     {
       "game_id": "401937097",
       "game_date": "2026-12-06",
-      "start_time_utc": null,
+      "start_time_utc": "2026-12-06T22:00:00Z",
       "home": "UTA",
       "away": "MIL",
       "status": "scheduled",
@@ -44,7 +44,7 @@
     {
       "game_id": "401937098",
       "game_date": "2026-12-06",
-      "start_time_utc": null,
+      "start_time_utc": "2026-12-06T23:00:00Z",
       "home": "CLE",
       "away": "ORL",
       "status": "scheduled",
@@ -60,7 +60,7 @@
     {
       "game_id": "401937099",
       "game_date": "2026-12-06",
-      "start_time_utc": null,
+      "start_time_utc": "2026-12-06T23:00:00Z",
       "home": "NYK",
       "away": "WAS",
       "status": "scheduled",
@@ -76,7 +76,7 @@
     {
       "game_id": "401937100",
       "game_date": "2026-12-06",
-      "start_time_utc": null,
+      "start_time_utc": "2026-12-07T00:00:00Z",
       "home": "MIN",
       "away": "LAC",
       "status": "scheduled",
@@ -92,7 +92,7 @@
     {
       "game_id": "401937101",
       "game_date": "2026-12-06",
-      "start_time_utc": null,
+      "start_time_utc": "2026-12-07T00:00:00Z",
       "home": "OKC",
       "away": "LAL",
       "status": "scheduled",
@@ -108,7 +108,7 @@
     {
       "game_id": "401937102",
       "game_date": "2026-12-06",
-      "start_time_utc": null,
+      "start_time_utc": "2026-12-07T02:00:00Z",
       "home": "DEN",
       "away": "SAC",
       "status": "scheduled",
@@ -207,45 +207,45 @@
   ],
   "movers": {
     "metric": "ensemble_net_rating",
-    "as_of": "2026-12-05",
+    "as_of": "2026-12-06",
     "windows": {
       "1": {
-        "compared_to": "2026-12-04",
+        "compared_to": "2026-12-05",
         "items": [
           {
-            "team": "DET",
-            "previous": 4.07,
-            "current": 4.32,
-            "delta": 0.25
+            "team": "BKN",
+            "previous": -6.95,
+            "current": -6.96,
+            "delta": -0.01
           },
           {
-            "team": "MIA",
-            "previous": 2.89,
-            "current": 2.67,
-            "delta": -0.22
-          },
-          {
-            "team": "DAL",
-            "previous": -3.19,
-            "current": -3,
-            "delta": 0.19
-          },
-          {
-            "team": "NYK",
-            "previous": 3.92,
-            "current": 3.75,
-            "delta": -0.17
+            "team": "CLE",
+            "previous": 6.95,
+            "current": 6.96,
+            "delta": 0.01
           },
           {
             "team": "MIL",
-            "previous": -4.93,
-            "current": -5.09,
-            "delta": -0.16
+            "previous": -5.09,
+            "current": -5.1,
+            "delta": -0.01
+          },
+          {
+            "team": "ATL",
+            "previous": -0.01,
+            "current": -0.01,
+            "delta": 0
+          },
+          {
+            "team": "BOS",
+            "previous": 8.06,
+            "current": 8.06,
+            "delta": 0
           }
         ]
       },
       "7": {
-        "compared_to": "2026-11-28",
+        "compared_to": "2026-11-29",
         "items": [
           {
             "team": "POR",
@@ -255,27 +255,27 @@
           },
           {
             "team": "LAL",
-            "previous": -1.39,
+            "previous": -1.4,
             "current": -1,
-            "delta": 0.39
+            "delta": 0.4
           },
           {
             "team": "DAL",
-            "previous": -3.34,
+            "previous": -3.35,
             "current": -3,
-            "delta": 0.34
+            "delta": 0.35
           },
           {
-            "team": "MIA",
-            "previous": 2.97,
-            "current": 2.67,
-            "delta": -0.3
+            "team": "MIL",
+            "previous": -4.75,
+            "current": -5.1,
+            "delta": -0.35
           },
           {
             "team": "MEM",
-            "previous": -2.89,
+            "previous": -2.9,
             "current": -2.6,
-            "delta": 0.29
+            "delta": 0.3
           }
         ]
       },

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "game_id": "401910197",
-  "generated_at": "2026-12-05T14:08:41Z",
+  "generated_at": "2026-12-06T23:02:24Z",
   "data": {
     "projection_basis": "primary_ensemble",
     "predicted_margin": 9.84,
@@ -23,8 +23,8 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": 1.08,
-        "detail": "20% Shot/Fatigue blend (MIA +2.26 vs CHA -3.16)"
+        "points": 1.09,
+        "detail": "20% Shot/Fatigue blend (MIA +2.27 vs CHA -3.16)"
       },
       {
         "key": "embeddings",
@@ -43,6 +43,12 @@
         "label": "Schedule & travel",
         "points": 1.59,
         "detail": "CHA fatigue 2.09 minus MIA fatigue 0.50"
+      },
+      {
+        "key": "rounding",
+        "label": "Component rounding",
+        "points": -0.01,
+        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,

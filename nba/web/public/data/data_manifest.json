@@ -1,15 +1,16 @@
 {
   "schema_version": 1,
   "sport": "nba",
-  "generated_at": "2026-12-05T16:51:21Z",
-  "schedule_through_date": "2026-12-04",
+  "generated_at": "2026-12-06T23:05:02Z",
+  "schedule_through_date": "2026-12-05",
   "datasets": {
     "cba_cap_sheet.json": {
-      "generated_at": "2026-12-05T14:07:31Z",
+      "description": "Team payrolls, cap space, and salary cap, tax and apron lines (Payroll & Cap page).",
+      "generated_at": "2026-12-06T22:59:44Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "6339450daa4fcef4a1c25b50bf757690e94798c7234995b37a15498cd520cedf",
+      "content_sha256": "1ae2a41473160b8f6bf0a2bf79df82ffbc470ab5add3fb61e83b8c9b25779f9d",
       "coverage_note": "Cap/payroll snapshot; content carries no game date.",
       "source_season": "2026-27",
       "builder": "build_cba_cap_dataset.R",
@@ -19,11 +20,12 @@
       "lifecycle": "live"
     },
     "clutch_leverage_metrics.json": {
-      "generated_at": "2026-12-05T14:07:44Z",
-      "through_date": "2026-12-04",
+      "description": "Player performance in high-pressure, late-game moments (True Clutch Index page).",
+      "generated_at": "2026-12-06T23:00:37Z",
+      "through_date": "2026-12-05",
       "through_date_source": "payload:throughDate",
       "stamp_source": "payload:generatedAt",
-      "content_sha256": "863108e228a98de12d21a63939679a866cd9ed019b6c373781125742bc34a5b2",
+      "content_sha256": "42828a322af7f74caeb5185fe1640b14ec39583075fa3ae681563ebb0c76f1ea",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_clutch_dataset.R",
@@ -33,11 +35,12 @@
       "lifecycle": "live"
     },
     "coaching_metrics.json": {
-      "generated_at": "2026-12-05T14:07:21Z",
+      "description": "Coaching ratings and percentiles by team (Coaching Staffs page).",
+      "generated_at": "2026-12-06T22:59:20Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:[].provenance.generatedAt",
-      "content_sha256": "88aa876543fb8f2718376123264f439e69d8f3f438d1ba8a587ec478f93147cd",
+      "content_sha256": "cf31634a22bbdaea0a689cd0ce0016eee88dcbf4c8722a83181c83694e02d7cc",
       "coverage_note": "Per-staff ratings; content carries no game date.",
       "source_season": "2026-27",
       "builder": "build_coaching_dataset.R",
@@ -47,11 +50,12 @@
       "lifecycle": "live"
     },
     "defensive_metrics.json": {
-      "generated_at": "2026-12-05T14:07:32Z",
-      "through_date": "2026-12-04",
+      "description": "Player and team defensive ratings (Defense page).",
+      "generated_at": "2026-12-06T22:59:48Z",
+      "through_date": "2026-12-05",
       "through_date_source": "payload:throughDate",
       "stamp_source": "payload:generatedAt",
-      "content_sha256": "fab888caf2d07009bdcf0be09ccf25145bd4659ee1573947581e6bc9b7e8b6d3",
+      "content_sha256": "fbbe266d9d24c0c9c57419994f435b87cca88d6951556f0d5dfd4aca2494d40c",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_defense_dataset.R",
@@ -61,11 +65,12 @@
       "lifecycle": "live"
     },
     "landing_digest.json": {
-      "generated_at": "2026-12-05T14:09:15Z",
-      "through_date": "2026-12-04",
+      "description": "League summary for the site's landing page: today's and yesterday's games, the model's record and biggest movers.",
+      "generated_at": "2026-12-06T23:03:28Z",
+      "through_date": "2026-12-05",
       "through_date_source": "payload:yesterday[final].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "2a2bf2f495e8cf3caafaaa2457a530fd813d444a163cee5232557d796100cb43",
+      "content_sha256": "4933d6d82f38ff1596f2eb2dfbb5a3f1934d89b860a81a475086c6df611f30f3",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_landing_digest.R",
@@ -75,6 +80,7 @@
       "lifecycle": "live"
     },
     "leader_methodology.json": {
+      "description": "How the player leaderboards are calculated (leaderboard methodology page).",
       "generated_at": "2026-11-26T14:05:48Z",
       "through_date": null,
       "through_date_source": "static",
@@ -89,11 +95,12 @@
       "lifecycle": "live"
     },
     "live_params.json": {
-      "generated_at": "2026-12-05T14:09:26Z",
+      "description": "Model settings used to compute live in-game win probability.",
+      "generated_at": "2026-12-06T23:03:26Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "17606966b9ac0b72394acf0f8d7f77c260ee145fc3c4692b7282ca7740e97a20",
+      "content_sha256": "74e328b83db88d98d60f411689ab11d6cc35ee8f81109df2cf7f6f8517403e53",
       "coverage_note": "Model constants from config.R / R/elo.R (NBA_analytics#350); content carries no game date.",
       "source_season": "2026-27",
       "builder": "export_live_params.R",
@@ -103,11 +110,12 @@
       "lifecycle": "live"
     },
     "matchups_slates.json": {
-      "generated_at": "2026-12-05T14:09:00Z",
-      "through_date": "2026-12-04",
+      "description": "Games by date with model win probabilities and graded results (Matchups page).",
+      "generated_at": "2026-12-06T23:03:28Z",
+      "through_date": "2026-12-06",
       "through_date_source": "payload:matchups[is_completed].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "a9c2ff837820b580a5880d356ceffa82ec982036eb4a587452c2e6c6331e409b",
+      "content_sha256": "df82d589a4eeaabd54135ff8a1371f5300cb4712c01965796bb924b69a171f67",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_matchups_dataset.R",
@@ -117,11 +125,12 @@
       "lifecycle": "live"
     },
     "momentum_board.json": {
-      "generated_at": "2026-12-05T14:09:11Z",
-      "through_date": "2026-12-04",
+      "description": "Team form and momentum ratings (Momentum Board page).",
+      "generated_at": "2026-12-06T23:03:02Z",
+      "through_date": "2026-12-05",
       "through_date_source": "payload:through_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "9ec8155ee18358b003d82106184bfca6377ed4d32c5f80f4a5fce7c29a7d22b4",
+      "content_sha256": "57418b1b5e37295c1415c2b4a92d6703f82152e933ecd470a1504e842dc850c5",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_momentum_dataset.R",
@@ -131,6 +140,7 @@
       "lifecycle": "live"
     },
     "momentum_methodology.json": {
+      "description": "How the Momentum Board is calculated.",
       "generated_at": "2026-11-24T20:38:17Z",
       "through_date": null,
       "through_date_source": "static",
@@ -145,6 +155,7 @@
       "lifecycle": "live"
     },
     "offseason_draft.json": {
+      "description": "Draft picks and prospects (Offseason Moves page).",
       "generated_at": "2026-11-20T15:43:45Z",
       "through_date": null,
       "through_date_source": "static",
@@ -159,11 +170,12 @@
       "lifecycle": "live"
     },
     "offseason_teams.json": {
-      "generated_at": "2026-12-05T14:10:12Z",
+      "description": "Each team's offseason additions, departures and projected change in wins (Offseason Moves page).",
+      "generated_at": "2026-12-06T23:05:02Z",
       "through_date": null,
       "through_date_source": "static",
       "stamp_source": "manifest:content_hash",
-      "content_sha256": "891249ea645e04d209eb4f7b867ced9e65832d552ea0fcb1db78353d525b2bee",
+      "content_sha256": "230639dee2c8e5a853effad70dd58b2d341d6fc2833f70035c4324e07f74cd93",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_offseason_dataset.R",
@@ -173,6 +185,7 @@
       "lifecycle": "live"
     },
     "offseason_transactions.json": {
+      "description": "Offseason trades, signings and releases (Offseason Moves page).",
       "generated_at": "2026-11-20T15:43:45Z",
       "through_date": null,
       "through_date_source": "static",
@@ -187,11 +200,12 @@
       "lifecycle": "live"
     },
     "player_dna_profiles.json": {
-      "generated_at": "2026-12-05T14:07:34Z",
-      "through_date": "2026-12-04",
+      "description": "Player skill percentiles and most similar players (Player DNA & Peer Comps page).",
+      "generated_at": "2026-12-06T22:59:53Z",
+      "through_date": "2026-12-05",
       "through_date_source": "payload:throughDate",
       "stamp_source": "payload:generatedAt",
-      "content_sha256": "7b18a837ec33c142208e708e8f821c09fdcc912e325e06bf9e41139063daf372",
+      "content_sha256": "f3cc3be25e1cbd4191283cf10026aebe565c2ebeb560cce8f99643b8ebc754ed",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_player_dna_dataset.R",
@@ -201,11 +215,12 @@
       "lifecycle": "live"
     },
     "player_leaders.json": {
-      "generated_at": "2026-12-05T14:09:15Z",
-      "through_date": "2026-12-04",
+      "description": "Season player leaderboards.",
+      "generated_at": "2026-12-06T23:03:29Z",
+      "through_date": "2026-12-06",
       "through_date_source": "payload:through_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "cf03b31afdb42cfb38e0b1064a5b3eda7131f627a9d963a4caef94827d0dd3f5",
+      "content_sha256": "b1f6f9c6c2ebd1f2b65c69e740e893c6f2e29bdd4a6e5ad74c942ef3f134a780",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_player_leaders.R",
@@ -215,11 +230,12 @@
       "lifecycle": "live"
     },
     "playoff_series_matchups.json": {
-      "generated_at": "2026-12-05T14:07:50Z",
+      "description": "Playoff series matchups and simulated series outcomes (Playoff Simulator page).",
+      "generated_at": "2026-12-06T23:00:56Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "d9fc508ce262786cdf0278787ea98b409196107ce9a84a75ec5a547f2d9e7948",
+      "content_sha256": "d373f74563bc4b07f33a6182932cb511aea14a75d1b96518f6793973de3b2b79",
       "coverage_note": "Series simulation catalog; content carries no game date.",
       "source_season": "2026-27",
       "builder": "playoff_simulator.R",
@@ -229,11 +245,12 @@
       "lifecycle": "live"
     },
     "projections_diagnostics.json": {
-      "generated_at": "2026-12-05T14:07:51Z",
+      "description": "Forecast accuracy grading against actual results (Diagnostics page).",
+      "generated_at": "2026-12-06T23:00:58Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "49f86465742c0a3e42b6ffd4faf055e19cdd46fe45d7755bbef3bfe660ef421f",
+      "content_sha256": "25f61604d90b97f481051b62314a2f368dc5e94c297319f059edf9d4c730fe8f",
       "coverage_note": "Aggregate accuracy metrics (resolved-game counts, no per-game dates); exposing a coverage date needs a builder change.",
       "source_season": "2026-27",
       "builder": "accuracy_governance.R",
@@ -243,11 +260,12 @@
       "lifecycle": "live"
     },
     "projections_models_metadata.json": {
-      "generated_at": "2026-12-05T14:07:20Z",
+      "description": "Descriptions and settings of the forecast models.",
+      "generated_at": "2026-12-06T22:59:18Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "97e73d4825f944770c29a0ccd7cf60f17d4deb9a7c48d01c6736726dc2a2fe4b",
+      "content_sha256": "2ca9f0769917b5b76ced1f7552468b5cd523420b885496fe0dae61e05464025b",
       "coverage_note": "Model metadata catalog; content carries no game date.",
       "source_season": "2026-27",
       "builder": "season_simulator.R",
@@ -257,11 +275,12 @@
       "lifecycle": "live"
     },
     "projections_season_players.json": {
-      "generated_at": "2026-12-05T14:10:12Z",
+      "description": "Player season projections (Player Ratings & Projections page).",
+      "generated_at": "2026-12-06T23:05:02Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "manifest:content_hash",
-      "content_sha256": "806d534aecd9f317467a59d16a7dafcedfd36ba342259f0b373c7598b1668012",
+      "content_sha256": "d2981cd8be92ef85e05905172cbd0786b22c554df122a3c3305a05639aeb4337",
       "coverage_note": "Season-long player projections; content carries no game date or stamp.",
       "source_season": "2026-27",
       "builder": "season_simulator.R",
@@ -271,11 +290,12 @@
       "lifecycle": "live"
     },
     "projections_season_teams.json": {
-      "generated_at": "2026-12-05T14:10:12Z",
+      "description": "Team season projections from the season simulation: projected wins, playoff and title chances (Season Standings page).",
+      "generated_at": "2026-12-06T23:05:02Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "manifest:content_hash",
-      "content_sha256": "0214a9f475424746968b28930345625589140863aba787da6e952cd3ec2b9e0c",
+      "content_sha256": "19df447ed5d493d1969fc0b8acc60308fd4ffa74c81ac64be6ccb4732ced6b13",
       "coverage_note": "Season-long team projections; content carries no game date or stamp.",
       "source_season": "2026-27",
       "builder": "season_simulator.R",
@@ -285,11 +305,12 @@
       "lifecycle": "live"
     },
     "shots_index.json": {
-      "generated_at": "2026-12-05T14:10:12Z",
+      "description": "List of players with shot chart data, with shot counts (Shot Charts page).",
+      "generated_at": "2026-12-06T23:05:02Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "manifest:content_hash",
-      "content_sha256": "ee2da0528d54d3099c438b927c13110aba4a778ada2d3955292e18e6e6c4d35e",
+      "content_sha256": "142f119aa0a6e28071fa97a495c2ca9d19414e93f033b9cb5004c88575d2b72c",
       "coverage_note": "Player shot index (counts only); content carries no game date. Coverage lives in shots_metadata.json.",
       "source_season": "2026-27",
       "builder": "build_shot_chart_dataset.R",
@@ -299,11 +320,12 @@
       "lifecycle": "live"
     },
     "shots_metadata.json": {
-      "generated_at": "2026-12-05T14:07:46Z",
-      "through_date": "2026-12-04",
+      "description": "League shooting averages by court zone and the shot sample's dates (Shot Charts page).",
+      "generated_at": "2026-12-06T23:00:47Z",
+      "through_date": "2026-12-05",
       "through_date_source": "payload:through_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "7b9b6ff23cc6bf96fd4bf52defa70635fb140351d40a1baaada4ca703d4fc1e5",
+      "content_sha256": "d4e81d48c200a6ea20231d4b80b52b602023e1612a57d25cc45a9b1945163946",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_shot_chart_dataset.R",
@@ -313,11 +335,12 @@
       "lifecycle": "live"
     },
     "team_crosswalk.json": {
-      "generated_at": "2026-12-05T14:09:26Z",
+      "description": "Team names, abbreviations and IDs used across the data files.",
+      "generated_at": "2026-12-06T23:03:26Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "19b4b63f11fe82fc12e14a7f2d4bf74aa01ed87c359cae872cd2c933504829b6",
+      "content_sha256": "7c299a2080449ba0caaaaad61e2e1e8a4e2eb005e40690dac58086e18f986367",
       "coverage_note": "ESPN <-> pipeline team crosswalk (NBA_analytics#350); content carries no game date.",
       "source_season": "2026-27",
       "builder": "export_live_params.R",
@@ -327,11 +350,12 @@
       "lifecycle": "live"
     },
     "variant_comparison.json": {
-      "generated_at": "2026-12-05T14:07:51Z",
+      "description": "Side-by-side results of alternative model versions (Model Variants page).",
+      "generated_at": "2026-12-06T23:00:58Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "8fc264bfd592a29317721c8961bcbb8b40007dcebec4f7b0676f3ffc1e7bd453",
+      "content_sha256": "c895626580098151b8126d98493bc37e8159b6bd1e7af8dbef3814602d0ce39a",
       "coverage_note": "Per-variant component-signal grading on resolved pre-game games; calendar month labels only, no per-game dates.",
       "source_season": "2026-27",
       "builder": "accuracy_governance.R",
@@ -341,11 +365,12 @@
       "lifecycle": "live"
     },
     "visual_media_index.json": {
-      "generated_at": "2026-12-05T05:27:44Z",
+      "description": "Index of charts and animations (Visual Gallery page).",
+      "generated_at": "2026-12-06T23:03:20Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:[].generated_at",
-      "content_sha256": "cdbfb64a39cf5731e59d2ac4d99c8648079596b6ae7240054208198a38ce619c",
+      "content_sha256": "30afb67d9dda9a42effbb50c488910ef3dd5b24c99cace2a77fa9847b458862d",
       "coverage_note": "Media inventory (per-item build stamps); content carries no game date.",
       "source_season": "2026-27",
       "builder": "export_visual_media_index.R",
@@ -355,11 +380,12 @@
       "lifecycle": "live"
     },
     "rotations/atl_cards.json": {
-      "generated_at": "2026-12-05T14:02:11Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:48:59Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "a98b4f467c35a8473502c6de9bd1a384e3622deab67b5c72a7c95ce8bdcf2cb6",
+      "content_sha256": "d0fcc94efc9b4190094d260331bdf5dce26fcc114f020fd4546d7f18e57bad13",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -369,11 +395,12 @@
       "lifecycle": "live"
     },
     "rotations/atl_estimates.json": {
-      "generated_at": "2026-12-05T14:02:14Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:49:05Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "2b07334af83e3f6865781b9d9cc86d640f65925601136e22a3c5fad679a729f5",
+      "content_sha256": "ff0513d95dffb108830c6d047ad28487f950f2677b339bc90435f60def53960b",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -383,11 +410,12 @@
       "lifecycle": "live"
     },
     "rotations/atl_map.json": {
-      "generated_at": "2026-12-05T14:02:15Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:49:06Z",
       "through_date": "2026-12-04",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "4ab52b60db4077726c749f9edde67abce426639a4aa3c4ff592e6554631706e6",
+      "content_sha256": "e16bfeea799ce464976c8b1562430ae2de37a1fa640d8e4dcf1e50fd9589b89b",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -397,11 +425,12 @@
       "lifecycle": "live"
     },
     "rotations/atl_stints_2026-27.json": {
-      "generated_at": "2026-12-05T14:02:06Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:48:52Z",
       "through_date": "2026-12-04",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "5a501e7b45199d6b6f7e156f4b8691b2bd5bbbd5f03553caee07104b136909ce",
+      "content_sha256": "3088116f5aebc46c52afd58ea26b2c8588a3aef719a04c1967c0fa3bfa25c60e",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -411,11 +440,12 @@
       "lifecycle": "live"
     },
     "rotations/bkn_cards.json": {
-      "generated_at": "2026-12-05T14:02:32Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:49:43Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "edcf40220ac2a2f4974d50d4d03e0ef8fd56c010f8e42f2ed9895bf5a09a8d48",
+      "content_sha256": "8d8b6b0ce23f3fdecbbd0724dbd1ff0526135a86f1bca6f0e57f38fc1d72e351",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -425,11 +455,12 @@
       "lifecycle": "live"
     },
     "rotations/bkn_estimates.json": {
-      "generated_at": "2026-12-05T14:02:35Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:49:50Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "dd427f0522f0197d21efa286316d898c9c75ae8b64820130143035fb77a47f1f",
+      "content_sha256": "0892b0c81af5064083c83f5286366b9b0eb3c42f8f0c69066f7e49f50154844c",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -439,11 +470,12 @@
       "lifecycle": "live"
     },
     "rotations/bkn_map.json": {
-      "generated_at": "2026-12-05T14:02:35Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:49:52Z",
       "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "0fe7b698d2a1d69db1428200e1a26b3b01ad35d9ebb040de86b238cdc38331e0",
+      "content_sha256": "9b5fbab0af0678d4418cb25a2a3bbf7baf8987a33d5e01ffa7c60def55556e8d",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -453,11 +485,12 @@
       "lifecycle": "live"
     },
     "rotations/bkn_stints_2026-27.json": {
-      "generated_at": "2026-12-05T14:02:28Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:49:35Z",
       "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "b89706b28ffb33bafde576093a9f5e072efb25c375956d40efce70148b89b30e",
+      "content_sha256": "b2ffeff80bfb2a6a974daaf3041f0ca329b8d7a7d18a5badbd29d352dd14a7cd",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -467,11 +500,12 @@
       "lifecycle": "live"
     },
     "rotations/bos_cards.json": {
-      "generated_at": "2026-12-05T14:02:22Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:49:21Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "0b53cd357d19b11180f4838a2f8affd5f1762264a87aec595939bc6198799545",
+      "content_sha256": "f7a39532b56c44fc9c3dbda19b762a3626bb6a1e31d88222c54572e20e3336bd",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -481,11 +515,12 @@
       "lifecycle": "live"
     },
     "rotations/bos_estimates.json": {
-      "generated_at": "2026-12-05T14:02:25Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:49:28Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "cf4cfa5cdf22d1b642b4aa459c1f8ecacf261c64391353448fcf3642ccf95f25",
+      "content_sha256": "edc27a3ad0429ce0af70b0a549365817ebc0301c752e17e8022ebfe915885585",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -495,11 +530,12 @@
       "lifecycle": "live"
     },
     "rotations/bos_map.json": {
-      "generated_at": "2026-12-05T14:02:25Z",
-      "through_date": "2026-12-02",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:49:30Z",
+      "through_date": "2026-12-05",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "e2135a95bcc588dd13d28bed6f1549f77781fa4f6e7fdaf9b9a61c1b8c6ad23b",
+      "content_sha256": "fccd32baf868302949fbe5fe4ab39c285805eafda223da195c262ac3f4ba4745",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -509,11 +545,12 @@
       "lifecycle": "live"
     },
     "rotations/bos_stints_2026-27.json": {
-      "generated_at": "2026-12-05T14:02:18Z",
-      "through_date": "2026-12-02",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:49:12Z",
+      "through_date": "2026-12-05",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "8c8367edb6100a3bd24b6fd3be80b9c8d7f8b24a5576fa573fcb7bfd914a65a0",
+      "content_sha256": "405e1b5f8f796dba85379e67793c0f4abe5a6a387262dcb8ed26e206a3955d1e",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -523,11 +560,12 @@
       "lifecycle": "live"
     },
     "rotations/cha_cards.json": {
-      "generated_at": "2026-12-05T14:02:41Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:50:04Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "bae2ac73d6edc45bd22cbcbf65586fefa21012e10ec0f460be39cc9731175264",
+      "content_sha256": "1e2f1b56f32ce712ae9c36e44ebc136be692b62a748dc9a301b83d815301ac7b",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -537,11 +575,12 @@
       "lifecycle": "live"
     },
     "rotations/cha_estimates.json": {
-      "generated_at": "2026-12-05T14:02:43Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:50:09Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "165bbbb2e7d35fa8fdfaf604f365c6f129b13f9535645eaea6e86a0d8babdb1d",
+      "content_sha256": "7ffbaec737e3494bed897a705c44fe819d762d6090a24b067e0b97d5ce74d493",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -551,11 +590,12 @@
       "lifecycle": "live"
     },
     "rotations/cha_map.json": {
-      "generated_at": "2026-12-05T14:02:43Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:50:10Z",
       "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "e465f2cef083097c0f6874fe0c4e5e3834d6fed0dde5531823afea392b965b19",
+      "content_sha256": "63d39d09ff67934e6461177b5d7f8ab8b093580906f681bc0fc6c8e47a1c00e1",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -565,11 +605,12 @@
       "lifecycle": "live"
     },
     "rotations/cha_stints_2026-27.json": {
-      "generated_at": "2026-12-05T14:02:37Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:49:57Z",
       "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "ff42288cc27c6974ac08d76d5ea5cd3fd10376e3f8b3386c9be5591e6650dbf9",
+      "content_sha256": "000080fffd1684e3df4b9a7667042d68ae82cb1eefa96755104bbd93e5dbf71c",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -579,11 +620,12 @@
       "lifecycle": "live"
     },
     "rotations/chi_cards.json": {
-      "generated_at": "2026-12-05T14:02:49Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:50:20Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "1c42ff08616d46e74165206dc65282a8a4b195e2872eaa727dd8a9bd576caf69",
+      "content_sha256": "a79f1edb6756981e529cff00b5d27ae422c21fbb6958201d32db78e5b6332e1d",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -593,11 +635,12 @@
       "lifecycle": "live"
     },
     "rotations/chi_estimates.json": {
-      "generated_at": "2026-12-05T14:02:52Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:50:24Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "a7c8028dd4a0978de9ac9b9906de9c42c8e6babb66ddce835a54e81962acfa6b",
+      "content_sha256": "a3345f67c423393b531bfd41dacfbf764abebf6a7cc732692b8d1949045e1a6c",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -607,11 +650,12 @@
       "lifecycle": "live"
     },
     "rotations/chi_map.json": {
-      "generated_at": "2026-12-05T14:02:52Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:50:25Z",
       "through_date": "2026-12-03",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "7adc9570e0bde2fb0c5ccae3e1dada0d7349cb0602969bb93dc6b0f94d016c53",
+      "content_sha256": "2c04fb0ed6acbdbedb0d43563cf192642001185e56d5041da6984772d74673c6",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -621,11 +665,12 @@
       "lifecycle": "live"
     },
     "rotations/chi_stints_2026-27.json": {
-      "generated_at": "2026-12-05T14:02:46Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:50:14Z",
       "through_date": "2026-12-03",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "b9493d1726e3bff6256054e9f22ee1d79cdcc6c91796845899722cf4d09b5554",
+      "content_sha256": "f0cf7bbe354426c1c51d9dc6d7e44ac54231354e4e69785605e4092aca531b41",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -635,11 +680,12 @@
       "lifecycle": "live"
     },
     "rotations/cle_cards.json": {
-      "generated_at": "2026-12-05T14:02:58Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:50:35Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "86fe76e58ba8c345226c4be3f41b1289273e48e77392f44077438462dc345bdc",
+      "content_sha256": "34380c8dede190869cee6a91eb8935784127fdff315e692aa9094310040629a3",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -649,11 +695,12 @@
       "lifecycle": "live"
     },
     "rotations/cle_estimates.json": {
-      "generated_at": "2026-12-05T14:03:01Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:50:40Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "1307aedb96db219c5c6de9a1ce45c3d4386ec4ba9ae8f031816112c3fa1f5ecf",
+      "content_sha256": "e2c17ef48b8978e9e9c3e12a0c331b63bcd4bfaa54dfe2372075856061f00563",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -663,11 +710,12 @@
       "lifecycle": "live"
     },
     "rotations/cle_map.json": {
-      "generated_at": "2026-12-05T14:03:01Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:50:41Z",
       "through_date": "2026-12-03",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "efd7f4087d11e5639e0528bcc77a56a0aaed48188c65e9bebf0176a1b3bf86e6",
+      "content_sha256": "3e717918979857b63acc40da9c546e38bf379ad41014f61738fd577ac140fd85",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -677,11 +725,12 @@
       "lifecycle": "live"
     },
     "rotations/cle_stints_2026-27.json": {
-      "generated_at": "2026-12-05T14:02:55Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:50:29Z",
       "through_date": "2026-12-03",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "ee0c63238da9cd9eea6774c6d7b6f4059a446e55fa9efe45672e93b60eaeccca",
+      "content_sha256": "1bd9be50a1c5ceee8deb392f7aa6045c08ebf94b61c3f83bafbb4f137f001f96",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -691,11 +740,12 @@
       "lifecycle": "live"
     },
     "rotations/dal_cards.json": {
-      "generated_at": "2026-12-05T14:03:07Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:50:51Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "4ed4910520c023e46fecffb31a1245bca8f161aebeda7135f5fae86bb5224baa",
+      "content_sha256": "ba9a5c3bba7afec704fcf376060d8e5b0710b5e19aff513adc1dd5b58ed6519f",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -705,11 +755,12 @@
       "lifecycle": "live"
     },
     "rotations/dal_estimates.json": {
-      "generated_at": "2026-12-05T14:03:10Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:50:56Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "2539cd98e57eada59a15228ccffef3937c2733f1099d8a48b4de9f8125fbe25e",
+      "content_sha256": "f521e2226fb176f01384e81a7dc46e13ce38be7f7f39ea56d355c34bad80af31",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -719,11 +770,12 @@
       "lifecycle": "live"
     },
     "rotations/dal_map.json": {
-      "generated_at": "2026-12-05T14:03:11Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:50:57Z",
       "through_date": "2026-12-04",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "525d0615e20ba2625075aa8410ce8fa4d399f7697d1d8500b92f61ab780d7eb7",
+      "content_sha256": "290f39997f5422fb63b7988726c07c3eb492d00c265f0a635772043554d3a720",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -733,11 +785,12 @@
       "lifecycle": "live"
     },
     "rotations/dal_stints_2026-27.json": {
-      "generated_at": "2026-12-05T14:03:04Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:50:46Z",
       "through_date": "2026-12-04",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "527694f320f174d62d0bb2dc0922f53d069385a48a46c9b51b754314fadb3f2c",
+      "content_sha256": "4e73b0f4d37c10f47895e24b94ae9c6754865d5aada9e20e467dc85c5b860d59",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -747,11 +800,12 @@
       "lifecycle": "live"
     },
     "rotations/den_cards.json": {
-      "generated_at": "2026-12-05T14:03:16Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:51:06Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "c14922926df9a90f5c1245785082bc85fda461a2356bb1edc0ddab9e831d8766",
+      "content_sha256": "1330ed408b4de0ad6066913e500708ffd6def886d2391b9d5f5f2c6584657941",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -761,11 +815,12 @@
       "lifecycle": "live"
     },
     "rotations/den_estimates.json": {
-      "generated_at": "2026-12-05T14:03:18Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:51:11Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "17b0c20696f6a5667a1ecd7abc5e725ab4a6b5ca8538606ae03d97043b238a82",
+      "content_sha256": "0d18e0db14169c51df061cc66229d7a1c1d7a3a7df5bd46c71232391bc99f3a5",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -775,11 +830,12 @@
       "lifecycle": "live"
     },
     "rotations/den_map.json": {
-      "generated_at": "2026-12-05T14:03:19Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:51:12Z",
       "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "dd364967ab225cb77f98b2b1c186c7ca862d544da7a6c14e2a392680042cc69e",
+      "content_sha256": "aa9ab950f382621f3422df197f3a60e157b6354a3eefd0c0bee2c8df850ef1c9",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -789,11 +845,12 @@
       "lifecycle": "live"
     },
     "rotations/den_stints_2026-27.json": {
-      "generated_at": "2026-12-05T14:03:13Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:51:01Z",
       "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "e5aac16a8284d4f371e723c3b5a0bee4a9c59b89f67537e1c548af66fef3707c",
+      "content_sha256": "0aff8d0215bdb89c4b69c8dade74087c3a03e058da2a9db25483465b53807849",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -803,11 +860,12 @@
       "lifecycle": "live"
     },
     "rotations/det_cards.json": {
-      "generated_at": "2026-12-05T14:03:25Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:51:22Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "fc6a1bf86b84f993c8a794690100f44b0a69886828bc951a447c7ef37b478482",
+      "content_sha256": "b3f85ccc8d14268b7fdfdc5780eef8923b960be218f06ff7a8e10e172f3a0f5e",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -817,11 +875,12 @@
       "lifecycle": "live"
     },
     "rotations/det_estimates.json": {
-      "generated_at": "2026-12-05T14:03:27Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:51:27Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "0d998d4522f07573aef7de3d369239be0e98514fa2085be5f00df77c68deb927",
+      "content_sha256": "c29ae91338a2822c2819c18ecb52642c76c37128b692f58b736b9ac2eb917757",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -831,11 +890,12 @@
       "lifecycle": "live"
     },
     "rotations/det_map.json": {
-      "generated_at": "2026-12-05T14:03:28Z",
-      "through_date": "2026-12-02",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:51:28Z",
+      "through_date": "2026-12-05",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "ae23e53f0d417ed6a4377b4cd871260421599b686e33f333dcd7a66707ba86a6",
+      "content_sha256": "0c46b17717b7731f8cb5ccdf461132cd3e0b882edd75c4a5347daaba26a0447c",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -845,11 +905,12 @@
       "lifecycle": "live"
     },
     "rotations/det_stints_2026-27.json": {
-      "generated_at": "2026-12-05T14:03:21Z",
-      "through_date": "2026-12-02",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:51:16Z",
+      "through_date": "2026-12-05",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "aeded0a227ce131f089c37167229c9456dcfba9de8b2261e1f740d95e2f9265c",
+      "content_sha256": "7f0d4a59fad98c4f43a1a2791170f6d63ba8f62290cd3377e594109b60029d24",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -859,11 +920,12 @@
       "lifecycle": "live"
     },
     "rotations/gsw_cards.json": {
-      "generated_at": "2026-12-05T14:03:34Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:51:39Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "3001b5b05c05700e615d95b3ca502815ba2cc614c4a02f53b5d93bc649c96660",
+      "content_sha256": "bb5c595edbcc160a58d0882edd364fe64868dfe1b9a19072549ecd5a18457729",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -873,11 +935,12 @@
       "lifecycle": "live"
     },
     "rotations/gsw_estimates.json": {
-      "generated_at": "2026-12-05T14:03:37Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:51:44Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "59337c9a2525ad1edd1ecccbf623cf233f9588b49a5449ca1cb687791816f4c3",
+      "content_sha256": "85c60088b0f4c9c6c185f258cb16ec21d893c56cec4464f6d159cbb65888fcd8",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -887,11 +950,12 @@
       "lifecycle": "live"
     },
     "rotations/gsw_map.json": {
-      "generated_at": "2026-12-05T14:03:38Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:51:46Z",
       "through_date": "2026-12-01",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "4d2093e32896561f4a33a069f76c291ae0c8170f7837b6482c0a834ce1fb9899",
+      "content_sha256": "4043f693f286cefcbd1a5ce0c29cc6ccdc05927ed351fd550fb7695ce67679bc",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -901,11 +965,12 @@
       "lifecycle": "live"
     },
     "rotations/gsw_stints_2026-27.json": {
-      "generated_at": "2026-12-05T14:03:30Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:51:33Z",
       "through_date": "2026-12-01",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "4945be9fb2e4cf684d67c54d8d2178dc611663b7fc23cf32d26e7b0d833923bf",
+      "content_sha256": "b13ecddc3f8dac3805f44636d6a07d0735fa07a00606863b5593d85120a81c82",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -915,11 +980,12 @@
       "lifecycle": "live"
     },
     "rotations/hou_cards.json": {
-      "generated_at": "2026-12-05T14:03:44Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:51:57Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "2b953429571033019a81d3e939a1e061a96691d6c9d42448a97c570c5790591f",
+      "content_sha256": "62628ab6e317eafbdb086bdcd28f74bf792ec68688d6c9f37ce1b7e97203f417",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -929,11 +995,12 @@
       "lifecycle": "live"
     },
     "rotations/hou_estimates.json": {
-      "generated_at": "2026-12-05T14:03:46Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:52:01Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "febd974116b4276247f8ff14e7fcedd9c7e6710e999ebb11be6c2dff82739aa5",
+      "content_sha256": "7cd04701ed93b351ebbafbf0d3d09b9ea4c8e7befd91e46ad100d7dbb9911bcf",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -943,11 +1010,12 @@
       "lifecycle": "live"
     },
     "rotations/hou_map.json": {
-      "generated_at": "2026-12-05T14:03:47Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:52:02Z",
       "through_date": "2026-12-01",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "35da71d7e4291a150592271a01c5acff498a7437660ce2dbedb421afa7cc909c",
+      "content_sha256": "d5c3e8eceea58e7713b5b6b86f6431ce07b41ebfaf06e1d17eb2eb6c884600b8",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -957,11 +1025,12 @@
       "lifecycle": "live"
     },
     "rotations/hou_stints_2026-27.json": {
-      "generated_at": "2026-12-05T14:03:40Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:51:51Z",
       "through_date": "2026-12-01",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "bc7e3ca0eb581f35d294aae2b886f013783487fecfa0a762d7ea277993de70af",
+      "content_sha256": "507da8d7df179dbee7521050c8a0720eed96137c1b878e81d6468ea194dd28bd",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -971,11 +1040,12 @@
       "lifecycle": "live"
     },
     "rotations/ind_cards.json": {
-      "generated_at": "2026-12-05T14:03:53Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:52:13Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "83063bebb0c283992296af6c00121192cf2873ce7d608b8afdfb4953a26bf8e3",
+      "content_sha256": "4d3538a5ffbd8f07a324c52b605e2e29251b54f4b2fabb6fe89b255bc372052a",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -985,11 +1055,12 @@
       "lifecycle": "live"
     },
     "rotations/ind_estimates.json": {
-      "generated_at": "2026-12-05T14:03:56Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:52:18Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "755ccc847a97e156168c3ac86de9b759dbfc94864a04856d79007166b868d36b",
+      "content_sha256": "9c623fbbf06c0091bd1a432894eba2153d69b34ac2c7d4b34ca6a30ba9465fd2",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -999,11 +1070,12 @@
       "lifecycle": "live"
     },
     "rotations/ind_map.json": {
-      "generated_at": "2026-12-05T14:03:57Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:52:19Z",
       "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "572baf580de946b2cfd3ff6cb678b2ecda73b664bc303a23b19e994f5eced65f",
+      "content_sha256": "bf802b060aad66fbe4eda75d2986b971dc700bc72a5c719088ea0d92ac908859",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1013,11 +1085,12 @@
       "lifecycle": "live"
     },
     "rotations/ind_stints_2026-27.json": {
-      "generated_at": "2026-12-05T14:03:49Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:52:07Z",
       "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "d844c0073381f9021ac6f84f3fb3809e959a7665d2709c00ce41d52fdf7f7f55",
+      "content_sha256": "eb1b800a5eee3dabc18fd98c74986e2261efbb1cfb79131dad9e9ed07dba36b6",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1027,11 +1100,12 @@
       "lifecycle": "live"
     },
     "rotations/index.json": {
-      "generated_at": "2026-12-05T14:06:55Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:58:20Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "535353578775df0ae1718ed1ef654e93d4462e3a065a37562aca325cb86d04ef",
+      "content_sha256": "48b49dfb8fabce2aa56e0ff35d0c5528ef4478d67eeb1a34c1135604549a3f7a",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1041,11 +1115,12 @@
       "lifecycle": "live"
     },
     "rotations/lac_cards.json": {
-      "generated_at": "2026-12-05T14:04:03Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:52:29Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "74887824358b051690786ea57b56514f4eaad878a44fe31008c30268d57dcdda",
+      "content_sha256": "e6578b13dcc318b9ad92dc1e097819edede6df1b0492194e57cd9c0b432e27d7",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1055,11 +1130,12 @@
       "lifecycle": "live"
     },
     "rotations/lac_estimates.json": {
-      "generated_at": "2026-12-05T14:04:06Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:52:34Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "728550cd20604e8b2157c13d8f7bb7153fb6bbc4d7d16d66e3fbad8263833872",
+      "content_sha256": "b1c9d3718bc94e8b003875dc622253b5beb39f1ca0e1b621712e8824865f3cd2",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1069,11 +1145,12 @@
       "lifecycle": "live"
     },
     "rotations/lac_map.json": {
-      "generated_at": "2026-12-05T14:04:07Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:52:36Z",
       "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "38540a2e5f94fa64d6afe08e68b57e019f1e1afc89b9d92dd26b2faa5bacb534",
+      "content_sha256": "6f26e3e3c146500d6ff2eccf33f1e9ee460c3b892a8ed4ced3b16b585abfb946",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1083,11 +1160,12 @@
       "lifecycle": "live"
     },
     "rotations/lac_stints_2026-27.json": {
-      "generated_at": "2026-12-05T14:03:59Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:52:23Z",
       "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "53c0b44be328284470bbb69d1e6aeab3f5250f1a761968a072fc29c13d7a6051",
+      "content_sha256": "6f13a951c44659f1ccff1208176cdf415544a28bf49c4b6290e6a6498985d9a9",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1097,11 +1175,12 @@
       "lifecycle": "live"
     },
     "rotations/lal_cards.json": {
-      "generated_at": "2026-12-05T14:04:13Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:52:47Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "79592892e09b07b421afa32f0200b643e21a28ebd95ddf1a53a60b9a39332b9e",
+      "content_sha256": "cc58a5429140cc17376f957bf5bb622a9f9a942707da216f0338f07fa8777286",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1111,11 +1190,12 @@
       "lifecycle": "live"
     },
     "rotations/lal_estimates.json": {
-      "generated_at": "2026-12-05T14:04:17Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:52:52Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "e0632973c435248bf5dff92188c5fa848c45f471105a7919c8652899045477ab",
+      "content_sha256": "68ac9d5ab16e48bb9c67de03b0a0426ee4672c23df5d5aeeb4e52c98ea487022",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1125,11 +1205,12 @@
       "lifecycle": "live"
     },
     "rotations/lal_map.json": {
-      "generated_at": "2026-12-05T14:04:17Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:52:53Z",
       "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "8f7fd119b57d91b78e6b581b3f0a58d748066a1f4ed381421a36c3b9d4c68699",
+      "content_sha256": "e15732a8863e6f64814abcd269480efe3696981a68d0c83b7168595b6f62df19",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1139,11 +1220,12 @@
       "lifecycle": "live"
     },
     "rotations/lal_stints_2026-27.json": {
-      "generated_at": "2026-12-05T14:04:09Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:52:40Z",
       "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "a0745ea689a3553946d940a88675229e1e8f5c493840fe695bfa6170fa85333a",
+      "content_sha256": "ee70c1ce78be643acf868e8254171c3029690be4db4b906f7fb0466167530203",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1153,11 +1235,12 @@
       "lifecycle": "live"
     },
     "rotations/league_estimates.json": {
-      "generated_at": "2026-12-05T14:06:55Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:58:20Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "e764ffad4a3050c96dfc543936cf067d86a8c56f4e46663f285c323225cc7d40",
+      "content_sha256": "30b9f2bb57ee3fd03eb59bb9c73865d1d4880cc39bb320ae79e1e197819b2d5a",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1167,11 +1250,12 @@
       "lifecycle": "live"
     },
     "rotations/mem_cards.json": {
-      "generated_at": "2026-12-05T14:04:24Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:53:04Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "b322669439fdcbc67b8837ca1f7524f88c99bd55511422d0715c46cee60f977a",
+      "content_sha256": "a0ff0bd6efd7c770b86aebc6d708c25030a6912e116d2c302795bf3f004ac7f8",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1181,11 +1265,12 @@
       "lifecycle": "live"
     },
     "rotations/mem_estimates.json": {
-      "generated_at": "2026-12-05T14:04:26Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:53:09Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "ceb368acd2d0a64477d6784af3c8e9cdcb339186bef289d07e6b2f86d1ad7353",
+      "content_sha256": "e15c6a55c9abed0b12220e516b99d4fbc4927218c304e6d79674d4ac52eac791",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1195,11 +1280,12 @@
       "lifecycle": "live"
     },
     "rotations/mem_map.json": {
-      "generated_at": "2026-12-05T14:04:27Z",
-      "through_date": "2026-12-02",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:53:10Z",
+      "through_date": "2026-12-05",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "9fc9606c58a39912c4bff4abff601f10f8b94d8f7e99908c5f80cede234a38b3",
+      "content_sha256": "1246201dc1ed2210ba0d3eedf345cfd184a980c294624f7bd8c7fd80c67174f9",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1209,11 +1295,12 @@
       "lifecycle": "live"
     },
     "rotations/mem_stints_2026-27.json": {
-      "generated_at": "2026-12-05T14:04:20Z",
-      "through_date": "2026-12-02",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:52:58Z",
+      "through_date": "2026-12-05",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "cfafb924231ff33db628b369bf6ea77f322a9e41f90a1bd47fc7e7d1536617dd",
+      "content_sha256": "c7394239efdd63553181d6c9286297b80e349b15b1a556cee46aef05881f6847",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1223,11 +1310,12 @@
       "lifecycle": "live"
     },
     "rotations/mia_cards.json": {
-      "generated_at": "2026-12-05T14:04:33Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:53:21Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "7475e9f7e53a44c75ea7438071e63d2db3cd5ed5deaf754a85403817d82c53af",
+      "content_sha256": "efba12c001fd04c921df540afeb1abe4fc828c8c1e9edb2fc8936eeb853b367e",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1237,11 +1325,12 @@
       "lifecycle": "live"
     },
     "rotations/mia_estimates.json": {
-      "generated_at": "2026-12-05T14:04:36Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:53:25Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "3064a930292a0519c26cd93d643deefd180de6bcaad39dd60e6644009474859c",
+      "content_sha256": "ffda4f7b9d2ff6418cbc8d9d1b6b36d54a44cdf8aea0345bfdc7b5f782423468",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1251,11 +1340,12 @@
       "lifecycle": "live"
     },
     "rotations/mia_map.json": {
-      "generated_at": "2026-12-05T14:04:36Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:53:26Z",
       "through_date": "2026-12-03",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "cce7a5da6f5e04827f71b429bde77766c3670653afa8a8645659eb4beb018346",
+      "content_sha256": "a3dbd2deeea8df27675fae2c80eafde023d332019bb492ec4277f11e1a152816",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1265,11 +1355,12 @@
       "lifecycle": "live"
     },
     "rotations/mia_stints_2026-27.json": {
-      "generated_at": "2026-12-05T14:04:30Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:53:15Z",
       "through_date": "2026-12-03",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "518b63db7cbaca933274b154be2862438c1f29509e8d114d405b571546455cc0",
+      "content_sha256": "232ae58fbeb619a467b58e8af582fce1197a1b4ec6247c2e630e5cf77756c7d3",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1279,11 +1370,12 @@
       "lifecycle": "live"
     },
     "rotations/mil_cards.json": {
-      "generated_at": "2026-12-05T14:04:42Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:53:37Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "1f68ed0045689dbf5cc7a276eae45e8f6e809f1c0cc8ff84d1348e5d8df4d41c",
+      "content_sha256": "77528c0a7af9d895601d449fd10db981d720b741025c760dd6e2d4147be04f52",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1293,11 +1385,12 @@
       "lifecycle": "live"
     },
     "rotations/mil_estimates.json": {
-      "generated_at": "2026-12-05T14:04:45Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:53:41Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "1dac7c3276c793894ca1f30bc40bb0a64239bc8e6ea72022ff51926bce99b897",
+      "content_sha256": "dd570fa3db6db50d3a343b9d99612dea7fb9b5ee06dfde93897b809f96de9b95",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1307,11 +1400,12 @@
       "lifecycle": "live"
     },
     "rotations/mil_map.json": {
-      "generated_at": "2026-12-05T14:04:45Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:53:42Z",
       "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "8f1216c7b3c72a382fc9b83a4fef95ad5849c701b3904397feb9134b8bec4fc9",
+      "content_sha256": "72bc5ee51cc2af5f5eae97546a8db2265b825c51171fc8bb0538a68b3405bc76",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1321,11 +1415,12 @@
       "lifecycle": "live"
     },
     "rotations/mil_stints_2026-27.json": {
-      "generated_at": "2026-12-05T14:04:39Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:53:31Z",
       "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "f5f6de44781a5a30c1df048f113672c9bf1ac1c5d8cdee04767132954e7d28f8",
+      "content_sha256": "684fd9983a3e016e84ddc1652498838e83d43965f7bb0a1e1f234ab98e0af26d",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1335,11 +1430,12 @@
       "lifecycle": "live"
     },
     "rotations/min_cards.json": {
-      "generated_at": "2026-12-05T14:04:52Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:53:53Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "8595f2197ad26fcc7a621b3097895def63521349337f03ca7a8de2f4f6b3791d",
+      "content_sha256": "6c5b62725e9843e8a56cf7116386b425d0357268947e6d057a8df4b811a8164e",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1349,11 +1445,12 @@
       "lifecycle": "live"
     },
     "rotations/min_estimates.json": {
-      "generated_at": "2026-12-05T14:04:55Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:53:59Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "c9d1e60fc645fd22f886c8867d83c96fe51ca971746cb118664f8133d0640bd1",
+      "content_sha256": "cda3b495a580d528c7b4f2c596cc809a332c628d779bb8389bfc4eea7eeb53ec",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1363,11 +1460,12 @@
       "lifecycle": "live"
     },
     "rotations/min_map.json": {
-      "generated_at": "2026-12-05T14:04:56Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:54:00Z",
       "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "65ba4a8d5ffc698585bde4e7f4e5b21d44a3b51a2724ff5a4ee1ebaaec6e59a7",
+      "content_sha256": "bf2876f29f09e5477f2d2b8fb48fb79e2b1d1c263c46b744ccc71334b273b679",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1377,11 +1475,12 @@
       "lifecycle": "live"
     },
     "rotations/min_stints_2026-27.json": {
-      "generated_at": "2026-12-05T14:04:48Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:53:47Z",
       "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "0b0a5a7a870383d4092b17ed469d64b41d88dfd1c5a2f0a2687071e330894551",
+      "content_sha256": "a75bac5ee445f6acff63c941232ac5052918ce653c51830bd63a39f15f82883e",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1391,11 +1490,12 @@
       "lifecycle": "live"
     },
     "rotations/nop_cards.json": {
-      "generated_at": "2026-12-05T14:05:02Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:54:11Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "c1d615c5721996f4fd968e1e7effd2876afcbe583fc62b68ebffbbe60f6a8288",
+      "content_sha256": "edc5230131023d4573c7a169ef30fd4cf57ab44c7021aca9669ff17ed407d090",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1405,11 +1505,12 @@
       "lifecycle": "live"
     },
     "rotations/nop_estimates.json": {
-      "generated_at": "2026-12-05T14:05:05Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:54:17Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "5948e8b2ba91be53b299bebcfe101b4c523fe17c2f179b426a2cdd6709d47ccb",
+      "content_sha256": "1eb5ef36d3109d539db922ac98fab0763d61b87e4e9e1d23cb7c18f9a2a8735b",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1419,11 +1520,12 @@
       "lifecycle": "live"
     },
     "rotations/nop_map.json": {
-      "generated_at": "2026-12-05T14:05:06Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:54:18Z",
       "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "69856b554fe07d4ecf360b60771ea64fd441f2b2ee81739adf2ae612cf9b7ea0",
+      "content_sha256": "640f1d42fc8cc84a5e0a88f8b1d10f0a370935393d00af19ecb9c1cafbe7570c",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1433,11 +1535,12 @@
       "lifecycle": "live"
     },
     "rotations/nop_stints_2026-27.json": {
-      "generated_at": "2026-12-05T14:04:58Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:54:04Z",
       "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "0af25ea294c1ea95123796e966e981823db779d50ecbbcf486ec28760354a28a",
+      "content_sha256": "dcaa952ee4acc79ba44cfe67c58914381dcb76b22710157cbb896a4a198502fa",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1447,11 +1550,12 @@
       "lifecycle": "live"
     },
     "rotations/nyk_cards.json": {
-      "generated_at": "2026-12-05T14:05:12Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:54:30Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "85d2d4a9139fadaeceb4b93d9c5cfc0005a3fdf1c890a37045167067d4d4ae33",
+      "content_sha256": "009c30d25aff59a4ac86833a8bd337158beb09188c6f1c440e3f845dd3c1ef47",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1461,11 +1565,12 @@
       "lifecycle": "live"
     },
     "rotations/nyk_estimates.json": {
-      "generated_at": "2026-12-05T14:05:15Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:54:35Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "905a691cfba2f9e7be772353061f052d7f9587f535c9f852321ce65f785a62de",
+      "content_sha256": "d3ead1834da4825844c9141d570bc45f54fe66db62da2b0f77bab2c6b595e7fd",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1475,11 +1580,12 @@
       "lifecycle": "live"
     },
     "rotations/nyk_map.json": {
-      "generated_at": "2026-12-05T14:05:16Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:54:37Z",
       "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "180c1b5f58a2454b88e4510beddc7811dec590880440a44a343be5126ab15fac",
+      "content_sha256": "86f08f165b15dc2c1ad54cbcf16c3f6b64666e7ed6c594ca4c8f59d08d727697",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1489,11 +1595,12 @@
       "lifecycle": "live"
     },
     "rotations/nyk_stints_2026-27.json": {
-      "generated_at": "2026-12-05T14:05:09Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:54:23Z",
       "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "fc667f6ad7613ebee0a679dc9513095632b3d2e8795539c80bff83922df59afc",
+      "content_sha256": "1e34954fd6a399294dc3344a410b9dfb42428fe712ada654ac91dc3174fe1802",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1503,11 +1610,12 @@
       "lifecycle": "live"
     },
     "rotations/okc_cards.json": {
-      "generated_at": "2026-12-05T14:05:22Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:54:48Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "cc3a0e3a2082c9ea2cc4660bdd2d5212a74efde0bf9cfbd6b1330c0a0b8c9d0a",
+      "content_sha256": "f9811cb045d612e861d13ce22e24f3cc9e30f336f9fdac2455e54022b69e0b81",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1517,11 +1625,12 @@
       "lifecycle": "live"
     },
     "rotations/okc_estimates.json": {
-      "generated_at": "2026-12-05T14:05:24Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:54:53Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "0ddfc662984ad55d1fe24ff8111ca848e41c0c8c40e4b87f480d36d99273bac4",
+      "content_sha256": "a85bd67586a0c6cd66afbc631edb3c8968d6937443eb71c47117e89ff755ea80",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1531,11 +1640,12 @@
       "lifecycle": "live"
     },
     "rotations/okc_map.json": {
-      "generated_at": "2026-12-05T14:05:25Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:54:54Z",
       "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "40e496c6bbaa24b40f5c1b76cb375daf67680773c90c02f62176949911e25dbc",
+      "content_sha256": "6b5508556b47b03e497fa7895094f8321425324f3ce0fbe50a57e50eff2e9fde",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1545,11 +1655,12 @@
       "lifecycle": "live"
     },
     "rotations/okc_stints_2026-27.json": {
-      "generated_at": "2026-12-05T14:05:18Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:54:41Z",
       "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "d00e2d79c68ad46646086f65b6e59140569d4e7aac161668b24b1519011589c9",
+      "content_sha256": "8d3e3a9923507c426d38951170f068ead3298fd5df1cdb71feeb8b856b303859",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1559,11 +1670,12 @@
       "lifecycle": "live"
     },
     "rotations/orl_cards.json": {
-      "generated_at": "2026-12-05T14:05:31Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:55:04Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "a0d02df1dd29413f396a0a6390d0967122633319228935adf78172d2d33d6508",
+      "content_sha256": "de61c339620f1fb559dd90f1e377d2b9a44ba58cf3632cdac4a378aec7d90465",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1573,11 +1685,12 @@
       "lifecycle": "live"
     },
     "rotations/orl_estimates.json": {
-      "generated_at": "2026-12-05T14:05:33Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:55:08Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "2d42c89cb223bfdcd5f2f9a798879656bde9c286159642d223a1e774e6dffc9c",
+      "content_sha256": "44c455deee6c460ac7eed565e18281ec7c4f60e81735afe962d1181fc2c51bb0",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1587,11 +1700,12 @@
       "lifecycle": "live"
     },
     "rotations/orl_map.json": {
-      "generated_at": "2026-12-05T14:05:34Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:55:10Z",
       "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "d6dff738e2368c0e3c4450a32808838350cc00a599e578320c6441706835c796",
+      "content_sha256": "b5220eb46cfc6c78ddc618e033272b4303ff481d2078617dd2b7b732680c70f8",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1601,11 +1715,12 @@
       "lifecycle": "live"
     },
     "rotations/orl_stints_2026-27.json": {
-      "generated_at": "2026-12-05T14:05:27Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:54:58Z",
       "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "d8ad0bf76cf9a61ba29937bbe6de4532b3693d794066345db40949736ee84d47",
+      "content_sha256": "fa5018afd3d6813d978d4cca4a45458f4d117e604c501429e99fc06fa6c92182",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1615,11 +1730,12 @@
       "lifecycle": "live"
     },
     "rotations/phi_cards.json": {
-      "generated_at": "2026-12-05T14:05:40Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:55:29Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "fc0b2aa7553c28c96d1f010c9d272552deab37813c3e16fb1abb6989eef0b278",
+      "content_sha256": "da5a2f4f72370f7ed781dfb7ee64fcede5443773db3e76eedd32cccbb199c745",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1629,11 +1745,12 @@
       "lifecycle": "live"
     },
     "rotations/phi_estimates.json": {
-      "generated_at": "2026-12-05T14:05:43Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:55:36Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "98e50b1c792ebe54617ca1aaf50130bdaa178d187c4d23311c9507d5b27f6b7c",
+      "content_sha256": "70f5df60b33964f74daf31978fec3689d7568bd76a49558f39493213908b2452",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1643,11 +1760,12 @@
       "lifecycle": "live"
     },
     "rotations/phi_map.json": {
-      "generated_at": "2026-12-05T14:05:44Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:55:38Z",
       "through_date": "2026-12-04",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "495a85c49f3440bff60d9a38833de7d1e59c115f8d653519b54359499ab88964",
+      "content_sha256": "ac2d1136a9856acaf66651c4274dab0cdf048222b9f073f8df9631e9a2d57d85",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1657,11 +1775,12 @@
       "lifecycle": "live"
     },
     "rotations/phi_stints_2026-27.json": {
-      "generated_at": "2026-12-05T14:05:37Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:55:14Z",
       "through_date": "2026-12-04",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "b5c403570fc3dc9014a4b0e867cfeaa8eb088c7bdfee0e3430b101e7072b842f",
+      "content_sha256": "a4786280fb17734eee7d8821a1b11c5b0f54528deb2cb9637cbdbe153d67119e",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1671,11 +1790,12 @@
       "lifecycle": "live"
     },
     "rotations/phx_cards.json": {
-      "generated_at": "2026-12-05T14:05:50Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:55:51Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "a4a42040280e77d28fb2df3f8b35e51b69074f4862438dced390aeeb9d73bfe3",
+      "content_sha256": "c9c4aca7dbf7ea0eb4f2f51afe026e7c32ddfd81d2f7345de527fa51fd94fb53",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1685,11 +1805,12 @@
       "lifecycle": "live"
     },
     "rotations/phx_estimates.json": {
-      "generated_at": "2026-12-05T14:05:53Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:55:58Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "62b01ed05322f1de2d03aad00880e9f1b963ce12869aafc8d6707567dba190e8",
+      "content_sha256": "d120f1f1411bdc89c477c363296853bd43db0e2c1b3fcfb2d294cd8262bcfca3",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1699,11 +1820,12 @@
       "lifecycle": "live"
     },
     "rotations/phx_map.json": {
-      "generated_at": "2026-12-05T14:05:54Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:55:59Z",
       "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "611d2356aeee9ce3eb51b09c98441cd7eb7eec483f84705dff4b4f1b1e9ba618",
+      "content_sha256": "812708c37d061c96ac17cec72aa9aba8e59dcca8767aa33427755e1ecf146882",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1713,11 +1835,12 @@
       "lifecycle": "live"
     },
     "rotations/phx_stints_2026-27.json": {
-      "generated_at": "2026-12-05T14:05:47Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:55:43Z",
       "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "26ea3f4e89a952015eeb6f05a0b56e512f996d5a3b6da2d959ae6ea23dc8cc1c",
+      "content_sha256": "fc76c27cecf04bb156b839367b746db66dd882e5ee9201e528c445091ff13d6c",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1727,11 +1850,12 @@
       "lifecycle": "live"
     },
     "rotations/por_cards.json": {
-      "generated_at": "2026-12-05T14:06:00Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:56:15Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "7c7a05e9819b0621528cff9cb3bf4ad1ba8db49bd78fccbbe85b4c5c2436f7a2",
+      "content_sha256": "8436a0b140dd98aec0810a322efa16e01d922b90a1288918a0e084c2cbcc2c30",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1741,11 +1865,12 @@
       "lifecycle": "live"
     },
     "rotations/por_estimates.json": {
-      "generated_at": "2026-12-05T14:06:03Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:56:22Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "99d04083cbb63dff116aede68cfc1da597af608d5b710260a90d62d49246294b",
+      "content_sha256": "e2762898a5a219e2cb1cac9340a7d5ee16a2da6128f57dd5773cb3d13c54e5df",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1755,11 +1880,12 @@
       "lifecycle": "live"
     },
     "rotations/por_map.json": {
-      "generated_at": "2026-12-05T14:06:04Z",
-      "through_date": "2026-12-03",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:56:24Z",
+      "through_date": "2026-12-05",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "0b64076be469d4229f16b837865dce54ee315563715344e6a0c75f527ec24c52",
+      "content_sha256": "ed652bba37f933e61067d8aed627cddcd30849acf1c1e9ec7ea1875b6ad7b250",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1769,11 +1895,12 @@
       "lifecycle": "live"
     },
     "rotations/por_stints_2026-27.json": {
-      "generated_at": "2026-12-05T14:05:56Z",
-      "through_date": "2026-12-03",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:56:05Z",
+      "through_date": "2026-12-05",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "b4d241cbbd2e639dafdbd6fd01db2eb4916c0fa412773aa23cc3ed8aaf7879db",
+      "content_sha256": "7fef025898daa38fb32f4e7d12d7d9e16bc5926e9a6892a1cb27ccc678752e0b",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1783,11 +1910,12 @@
       "lifecycle": "live"
     },
     "rotations/sac_cards.json": {
-      "generated_at": "2026-12-05T14:06:10Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:56:38Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "aaca07d82e94c6e0252fbae1b8c398f472253d7cd43efcbf0856d6fc8b928010",
+      "content_sha256": "7cf536777d7ae3b5feab41ea45d043a421a650c7cee32c02e268a089955e05fb",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1797,11 +1925,12 @@
       "lifecycle": "live"
     },
     "rotations/sac_estimates.json": {
-      "generated_at": "2026-12-05T14:06:12Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:56:44Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "b8bf8bbee7cf97c624824c86ef08cf1f888fed79ee2904d4957b7312a5a54b59",
+      "content_sha256": "6e97069e6a19bec4841674483d9d24470bee8b540e74a187d50676d22c0c9177",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1811,11 +1940,12 @@
       "lifecycle": "live"
     },
     "rotations/sac_map.json": {
-      "generated_at": "2026-12-05T14:06:13Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:56:46Z",
       "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "ef3ae511f949e5e3a1afc7df259249023a2c6b29067e84678e0d1671d235007d",
+      "content_sha256": "354a9f11b13c9be94dad1f76c9c5d0775161cb789687ea2dd6879296d7eeea18",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1825,11 +1955,12 @@
       "lifecycle": "live"
     },
     "rotations/sac_stints_2026-27.json": {
-      "generated_at": "2026-12-05T14:06:06Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:56:29Z",
       "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "ca9f54ebc107d41af70d5f8f7145774844e63fe7a18d9eb31b4f709157ce7c0c",
+      "content_sha256": "30ce1db5ddd78ac97c46eeb25ee4d7248da038fac04f408f8742d6f99fd440ed",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1839,11 +1970,12 @@
       "lifecycle": "live"
     },
     "rotations/sas_cards.json": {
-      "generated_at": "2026-12-05T14:06:20Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:57:01Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "eb2b1e0c780545557d7b3bba11214ace61c61f8a403a7c752d44742181c0842e",
+      "content_sha256": "5b41b7e06798a130690da66890cb68321ef6c3354238def2d792b7a7bcfe5a19",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1853,11 +1985,12 @@
       "lifecycle": "live"
     },
     "rotations/sas_estimates.json": {
-      "generated_at": "2026-12-05T14:06:23Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:57:09Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "dc38f2940f257cc9fa64ac59afda71933b39c47dab4834df64e480e65992183f",
+      "content_sha256": "3fe58e5204a95ca69fc5681e3b82bf0b3058f99c91abac1cdaa235d75d52e746",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1867,11 +2000,12 @@
       "lifecycle": "live"
     },
     "rotations/sas_map.json": {
-      "generated_at": "2026-12-05T14:06:24Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:57:11Z",
       "through_date": "2026-12-04",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "d8e05e9a5db0a320d8290257b9894ef972fcfd57e3bafb4a24b7569c650ee12e",
+      "content_sha256": "cec97a64c51299f8f527039576e2283e396c07b533ff3c7ac77e2a37daecccb0",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1881,11 +2015,12 @@
       "lifecycle": "live"
     },
     "rotations/sas_stints_2026-27.json": {
-      "generated_at": "2026-12-05T14:06:16Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:56:52Z",
       "through_date": "2026-12-04",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "5c7f53cba7c61b8d6c8e7a7446f5195c210dc68e295f7af88e5ca697d7b1d9ea",
+      "content_sha256": "3d24e28b817fcda8a67b0c90abf6abb95086ba8cf11991f29f69842c2d544754",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1895,11 +2030,12 @@
       "lifecycle": "live"
     },
     "rotations/tor_cards.json": {
-      "generated_at": "2026-12-05T14:06:30Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:57:26Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "5c81f3c8e399befe35bf69f72febee2cfc30811ad5e02259988dda31063f0cff",
+      "content_sha256": "cfa15ca3cbb7d7e7d1ba0d19bd0abc4aec1e890485691c616679d642693c2f9a",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1909,11 +2045,12 @@
       "lifecycle": "live"
     },
     "rotations/tor_estimates.json": {
-      "generated_at": "2026-12-05T14:06:33Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:57:32Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "c309f7f62a3d22e08037eee3a4a61b8266a030ed546e5f59e4351255fecbf382",
+      "content_sha256": "a3fb037f2d4c33d6505a211380f39a3730c9476eab4e71ee6165983640a68a9b",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1923,11 +2060,12 @@
       "lifecycle": "live"
     },
     "rotations/tor_map.json": {
-      "generated_at": "2026-12-05T14:06:33Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:57:34Z",
       "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "cfaf382c0415cf0abc0f246d5bab2dca80109f170eb3d881b31c46454c85ebaf",
+      "content_sha256": "d11140798aaed1d1f7b0de08e99fd26d8e10ee25928589b66ca81a4cdf73f960",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1937,11 +2075,12 @@
       "lifecycle": "live"
     },
     "rotations/tor_stints_2026-27.json": {
-      "generated_at": "2026-12-05T14:06:26Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:57:17Z",
       "through_date": "2026-12-02",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "becd91cdd1d5eaa0bfcceb07fad4918b3c46d20676838c64cb8c96b38dce92ba",
+      "content_sha256": "34b9f00c1fbdd5ebd8b0d96404cf8dd1be669ad4be6d56d272f3a008117c7fce",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1951,11 +2090,12 @@
       "lifecycle": "live"
     },
     "rotations/uta_cards.json": {
-      "generated_at": "2026-12-05T14:06:40Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:57:48Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "7d6be892dbc97f1651e4b19a4709e9bd851ba2ee6d84eabf47588bc0377710b6",
+      "content_sha256": "8d10e29656815fc7430937d12f938487412b3aa1c6f8a84a1e19737a20e9b7dd",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1965,11 +2105,12 @@
       "lifecycle": "live"
     },
     "rotations/uta_estimates.json": {
-      "generated_at": "2026-12-05T14:06:43Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:57:55Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "18bff8b0e47b45d16cecc59dc301ead0b7c6e340fac39b549a1a98fee01faace",
+      "content_sha256": "d48dcd8f32e68547359bd2a84e7cbd95a32b10ca2e0527fe384cef2a22edc645",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1979,11 +2120,12 @@
       "lifecycle": "live"
     },
     "rotations/uta_map.json": {
-      "generated_at": "2026-12-05T14:06:44Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:57:57Z",
       "through_date": "2026-12-03",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "30ea0bb2549ea2af016e2b05984f878f26458967159850407c8a75858b99e297",
+      "content_sha256": "8773f30d130ef17c29d4dd4a35f2b3d5053a0733237ece59c1aa8d94e97ebd3f",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -1993,11 +2135,12 @@
       "lifecycle": "live"
     },
     "rotations/uta_stints_2026-27.json": {
-      "generated_at": "2026-12-05T14:06:36Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:57:40Z",
       "through_date": "2026-12-03",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "de3885a7ab3dbffe49bd7f55fe1b0c08c57b7da9561a24274ab0dbaa7cb46cf2",
+      "content_sha256": "1eeff7232a47ffda2a2ded8b28573140fb8bbe92096bd0aae7f2d4950a96bb76",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -2007,11 +2150,12 @@
       "lifecycle": "live"
     },
     "rotations/was_cards.json": {
-      "generated_at": "2026-12-05T14:06:51Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:58:10Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "a011689244702bbd93bdbe74e219431db5326d24b6bf058b919890b371c61dec",
+      "content_sha256": "f44451c2dd645d3c09328640f4d2fef133251df92f19fab07dc1e7c7156242c4",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -2021,11 +2165,12 @@
       "lifecycle": "live"
     },
     "rotations/was_estimates.json": {
-      "generated_at": "2026-12-05T14:06:54Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:58:17Z",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "e971c05f99428445eca8939eed72c5efba91ba204c490753c75c095a8e12378f",
+      "content_sha256": "ad7b0f505d2444f03c63737418dd4f15635ba01d694216d901b7b64fa54526bd",
       "coverage_note": "Rotation file (NBA#305): not lag-checked; a failed rotation stage keeps the last good files.",
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -2035,11 +2180,12 @@
       "lifecycle": "live"
     },
     "rotations/was_map.json": {
-      "generated_at": "2026-12-05T14:06:54Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:58:18Z",
       "through_date": "2026-12-03",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "8729bc6f853b8c736f128e1533cb93fd6dd25e5381b693e46a065dfb574714b6",
+      "content_sha256": "c90a0e2386c1858b0183e91198da54f7b0b592ae357bb7510e468be0c21602be",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
@@ -2049,11 +2195,12 @@
       "lifecycle": "live"
     },
     "rotations/was_stints_2026-27.json": {
-      "generated_at": "2026-12-05T14:06:47Z",
+      "description": "Per-team rotation files: player minutes, lineups and stints (Rotations pages). Start from index.json.",
+      "generated_at": "2026-12-06T22:58:02Z",
       "through_date": "2026-12-03",
       "through_date_source": "payload:games[].game_date",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "1b6dca5116cb41a8b790d240c4dbcd4a38933ef47f4880d281c48a0ded60388e",
+      "content_sha256": "922bf4bbe8e6fb583aa3e229d0bf77ea3ebc82adab9999582f816720f8e845ab",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_rotation_dataset.R",
