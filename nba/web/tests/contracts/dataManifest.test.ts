@@ -45,6 +45,10 @@ export const DataManifestEntrySchema = z
     coverage_note: z.string().min(1).nullable(),
     source_season: z.string().regex(/^\d{4}-\d{2}$/),
     builder: z.string().regex(/^[A-Za-z0-9_]+\.R$/),
+    // One plain sentence per dataset (NBA_analytics#382, tools/write_data_manifest.R
+    // DM_DESCRIPTIONS); null when a file has none. Optional until every committed
+    // manifest carries it.
+    description: z.string().min(1).nullable().optional(),
     // null only for non-lag-checked subdirectory keys; enforced per key in
     // DataManifestSchema because the entry alone does not know its key.
     max_lag_days: z.number().int().nonnegative().nullable(),
@@ -175,6 +179,13 @@ describe('DataManifestEntrySchema lifecycle contract', () => {
   it('accepts live and archived lifecycle values', () => {
     expect(DataManifestEntrySchema.safeParse({ ...baseEntry, lifecycle: 'live' }).success).toBe(true);
     expect(DataManifestEntrySchema.safeParse({ ...baseEntry, lifecycle: 'archived' }).success).toBe(true);
+  });
+
+  it('accepts a description sentence or null on an entry, and rejects an empty one', () => {
+    expect(DataManifestEntrySchema.safeParse({ ...baseEntry, description: 'Clutch leverage per player.' }).success).toBe(true);
+    expect(DataManifestEntrySchema.safeParse({ ...baseEntry, description: null }).success).toBe(true);
+    expect(DataManifestEntrySchema.safeParse(baseEntry).success).toBe(true);
+    expect(DataManifestEntrySchema.safeParse({ ...baseEntry, description: '' }).success).toBe(false);
   });
 
   it('rejects unknown lifecycle values', () => {

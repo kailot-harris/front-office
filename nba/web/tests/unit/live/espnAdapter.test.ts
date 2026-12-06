@@ -4,6 +4,7 @@ import {
   adaptEvent,
   adaptScoreboard,
   adaptSummary,
+  lastPlayText,
   parseClock,
   scoreboardDates,
   scoreboardPollMs,
@@ -54,6 +55,7 @@ describe('scoreboard adapter', () => {
       inBreak: false,
       home: { espnId: '1', abbr: 'ATL', score: 48 },
       away: { espnId: '20', abbr: 'PHI', score: 51 },
+      lastPlay: null,
     });
     expect(JSON.stringify(r.game)).not.toMatch(/odds|details|provider|displayName/);
   });
@@ -186,5 +188,79 @@ describe('polling plan', () => {
       'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261204',
     );
     expect(summaryUrl('http://localhost:5179', '401909450')).toBe('http://localhost:5179/apis/site/v2/sports/basketball/nba/summary?event=401909450');
+  });
+});
+
+/**
+ * Scoreboard `situation.lastPlay.text` (#395): the only play-level signal the wall's tiles
+ * have, since they never call the per-game summary endpoint.
+ */
+describe('scoreboard lastPlay', () => {
+  const withSituation = (situation: unknown) =>
+    espnEvent({
+      competitions: [
+        {
+          situation,
+          competitors: [
+            { homeAway: 'home', score: '48', team: { id: '1', abbreviation: 'ATL' } },
+            { homeAway: 'away', score: '51', team: { id: '20', abbreviation: 'PHI' } },
+          ],
+        },
+      ],
+    });
+
+  it('reads situation.lastPlay.text onto the game', () => {
+    const r = adaptEvent(withSituation({ lastPlay: { text: 'Trae Young makes 26-foot three point jumper' } }));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.game.lastPlay).toBe('Trae Young makes 26-foot three point jumper');
+  });
+
+  it('trims the text and treats a blank string as no play', () => {
+    expect(lastPlayText({ lastPlay: { text: '  Jump ball  ' } })).toBe('Jump ball');
+    expect(lastPlayText({ lastPlay: { text: '   ' } })).toBeNull();
+    expect(lastPlayText({ lastPlay: { text: '' } })).toBeNull();
+  });
+
+  it('is null for every shape ESPN might send instead', () => {
+    expect(lastPlayText(undefined)).toBeNull();
+    expect(lastPlayText(null)).toBeNull();
+    expect(lastPlayText({})).toBeNull();
+    expect(lastPlayText({ lastPlay: null })).toBeNull();
+    expect(lastPlayText({ lastPlay: {} })).toBeNull();
+    expect(lastPlayText({ lastPlay: { text: 42 } })).toBeNull();
+    expect(lastPlayText('Jump ball')).toBeNull();
+  });
+
+  it('never fails the event: a malformed situation leaves the score intact', () => {
+    const r = adaptEvent(withSituation({ lastPlay: { text: { nested: 'wrong' } }, extra: 1 }));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.game.lastPlay).toBeNull();
+    expect(r.game.home.score).toBe(48);
+    expect(r.game.away.score).toBe(51);
+  });
+
+  it('keeps only the text, dropping the rest of situation', () => {
+    const r = adaptEvent(
+      withSituation({
+        lastPlay: { text: 'PHI defensive rebound', id: '401909450123', probability: { homeWinPercentage: 0.61 } },
+        downDistanceText: 'should never appear',
+      }),
+    );
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.game.lastPlay).toBe('PHI defensive rebound');
+    expect(JSON.stringify(r.game)).not.toMatch(/homeWinPercentage|downDistanceText/);
+  });
+
+  it('is null when the whole scoreboard has no situation at all', () => {
+    const sb = adaptScoreboard({ events: [espnEvent()] });
+    expect(sb.ok).toBe(true);
+    if (!sb.ok) return;
+    const first = sb.events[0];
+    expect(first.ok).toBe(true);
+    if (!first.ok) return;
+    expect(first.game.lastPlay).toBeNull();
   });
 });
