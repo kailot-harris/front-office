@@ -228,20 +228,30 @@ export interface WpSources {
   crosswalk: readonly { game_id?: unknown; espn_event_id?: unknown }[];
   /** matchups_current_week.json matchups: the logged pre-game prediction per game_id. */
   matchups: readonly { game_id?: unknown; projected_margin?: unknown; home_win_prob?: unknown }[];
+  /**
+   * flow/_predictions.json predictions (tools/export_flow_predictions.R): the prediction log's
+   * pre-game margin per ESPN event id. Fallback only, for a game the current slate gives no margin.
+   */
+  loggedPredictions?: readonly { espn_event_id?: unknown; predicted_home_margin?: unknown }[];
 }
 
 const finiteOrNull = (v: unknown): number | null => (typeof v === 'number' && Number.isFinite(v) ? v : null);
 
-/** Pre-game inputs for one ESPN event, the way the live companion derives them, or null when any is missing. */
+/**
+ * Pre-game inputs for one ESPN event, the way the live companion derives them, or null when any is missing.
+ * The current slate (matchups_current_week.json via the crosswalk) wins; flow/_predictions.json is the fallback.
+ */
 export function wpInputsForEvent(eventId: string, src: WpSources): ArchiveWpInputs | null {
   if (src.sigma == null || !(src.sigma > 0)) return null;
   const xw = src.crosswalk.find((g) => g.espn_event_id != null && String(g.espn_event_id) === eventId);
-  if (!xw || typeof xw.game_id !== 'string') return null;
-  const m = src.matchups.find((g) => g.game_id === xw.game_id);
-  if (!m) return null;
-  const pm = pregameMargin({ predicted_margin: finiteOrNull(m.projected_margin), predicted_home_win_prob: finiteOrNull(m.home_win_prob) }, src.sigma);
-  if (!pm) return null;
-  return { margin: pm.margin, sigma: src.sigma, model: src.model };
+  const m = xw && typeof xw.game_id === 'string' ? src.matchups.find((g) => g.game_id === xw.game_id) : undefined;
+  const pm = m ? pregameMargin({ predicted_margin: finiteOrNull(m.projected_margin), predicted_home_win_prob: finiteOrNull(m.home_win_prob) }, src.sigma) : null;
+  if (pm) return { margin: pm.margin, sigma: src.sigma, model: src.model };
+  // Fallback (NFL_analytics#297): the current slate gives this game no margin, so use the
+  // prediction log's pre-game margin for it, exported by event id.
+  const logged = src.loggedPredictions?.find((p) => p.espn_event_id != null && String(p.espn_event_id) === eventId);
+  const margin = finiteOrNull(logged?.predicted_home_margin);
+  return margin == null ? null : { margin, sigma: src.sigma, model: src.model };
 }
 
 export type ArchiveResult = { ok: true; archive: FlowArchive } | { ok: false; error: string; final: boolean };

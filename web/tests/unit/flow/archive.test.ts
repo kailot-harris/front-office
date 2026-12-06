@@ -21,6 +21,7 @@ import { adaptSummary } from '@/lib/live/espnAdapter';
 import { playHomeWps } from '@/lib/live/playWp';
 import { parseLiveWpModel } from '@/lib/live/situationWp';
 import stateFile from '@/public/data/flow/_state.json';
+import predictionsFile from '@/public/data/flow/_predictions.json';
 import liveParams from '@/public/data/live_params.json';
 import liveWpModel from '@/public/data/live_wp_model.json';
 import syntheticModel from '../../fixtures/live/wp_model_synthetic.json';
@@ -202,11 +203,56 @@ describe('wpInputsForEvent', () => {
     expect(wpInputsForEvent('401873094', src({ sigma: null }))).toBeNull();
     expect(wpInputsForEvent('401873094', src({ matchups: [] }))).toBeNull();
   });
+
+  describe('fallback to the prediction log export (flow/_predictions.json, #297)', () => {
+    const logged = [
+      { espn_event_id: '401873094', predicted_home_margin: -3.25, logged_at: '2026-11-16T07:59:29Z' },
+      { espn_event_id: '401873095', predicted_home_margin: 4.5, logged_at: '2026-11-16T07:59:29Z' },
+      { espn_event_id: '401873096', predicted_home_margin: 1.75, logged_at: '2026-11-16T07:59:29Z' },
+    ];
+
+    it('uses the logged margin when the current slate has no entry for the game', () => {
+      expect(wpInputsForEvent('401873094', src({ matchups: [], loggedPredictions: logged }))).toEqual({ margin: -3.25, sigma: 12.6, model: null });
+      // Not in the crosswalk at all: the export is keyed by event id, so it still applies.
+      expect(wpInputsForEvent('401873096', src({ loggedPredictions: logged }))).toEqual({ margin: 1.75, sigma: 12.6, model: null });
+      // In the slate but without a projection.
+      expect(wpInputsForEvent('401873095', src({ loggedPredictions: logged }))?.margin).toBe(4.5);
+    });
+
+    it('is null when the export has no entry for the game either, or sigma is missing', () => {
+      expect(wpInputsForEvent('400000000', src({ loggedPredictions: logged }))).toBeNull();
+      expect(wpInputsForEvent('401873094', src({ matchups: [], loggedPredictions: [] }))).toBeNull();
+      expect(wpInputsForEvent('401873094', src({ matchups: [], loggedPredictions: [{ espn_event_id: '401873094', predicted_home_margin: null }] }))).toBeNull();
+      expect(wpInputsForEvent('401873094', src({ matchups: [], sigma: null, loggedPredictions: logged }))).toBeNull();
+    });
+
+    it('lets the current slate win when it has the game', () => {
+      const fromSlate = wpInputsForEvent('401873094', src());
+      expect(wpInputsForEvent('401873094', src({ loggedPredictions: logged }))).toEqual(fromSlate);
+      expect(fromSlate?.margin).not.toBe(-3.25);
+    });
+  });
+});
+
+describe('committed flow/_predictions.json', () => {
+  it('carries one prediction per ESPN event id and nothing else', () => {
+    expect(typeof predictionsFile.generated_at).toBe('string');
+    const ids = predictionsFile.predictions.map((p) => p.espn_event_id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const p of predictionsFile.predictions) {
+      expect(Object.keys(p).sort()).toEqual(['espn_event_id', 'logged_at', 'predicted_home_margin']);
+      expect(p.espn_event_id).toMatch(/^\d+$/);
+      expect(Number.isFinite(p.predicted_home_margin)).toBe(true);
+      expect(Number.isNaN(Date.parse(p.logged_at))).toBe(false);
+    }
+  });
 });
 
 describe('committed _state.json', () => {
-  it('is the empty initial state and passes the state contract', () => {
-    expect(FlowStateSchema.parse(stateFile)).toEqual(emptyFlowState());
+  it('passes the state contract', () => {
+    // Was the empty initial state until the season backfill (#297) archived games.
+    expect(() => FlowStateSchema.parse(stateFile)).not.toThrow();
+    expect(Object.keys(emptyFlowState()).sort()).toEqual(Object.keys(FlowStateSchema.parse(stateFile)).sort());
   });
 });
 

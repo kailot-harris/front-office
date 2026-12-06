@@ -18,7 +18,8 @@
  * Each play's home win probability (homeWp) is computed here, once, with the
  * live companion's function and pre-game inputs (live_params.json sigma, the
  * game's logged prediction from matchups_current_week.json via
- * nfl_team_crosswalk.json, live_wp_model.json). A game without those inputs is
+ * nfl_team_crosswalk.json, else from flow/_predictions.json, the prediction
+ * log's export by tools/export_flow_predictions.R; live_wp_model.json). A game without those inputs is
  * archived with null homeWp and null wpInputs (listed as `withoutWp`).
  *
  * Each play's players and roles (athleteIds, nfl.participants) come from
@@ -133,11 +134,14 @@ function readWpSources(dataDir) {
   const parsed = rawModel == null ? null : parseLiveWpModel(rawModel);
   const crosswalk = readJsonOrNull(path.join(dataDir, 'nfl_team_crosswalk.json'))?.games;
   const matchups = readJsonOrNull(path.join(dataDir, 'matchups_current_week.json'))?.matchups;
+  // Fallback for a game the current slate has no margin for: the prediction log's export (#297).
+  const logged = readJsonOrNull(path.join(dataDir, 'flow', '_predictions.json'))?.predictions;
   return {
     sigma: typeof sigma === 'number' && Number.isFinite(sigma) && sigma > 0 ? sigma : null,
     model: parsed?.ok ? parsed.model : null,
     crosswalk: Array.isArray(crosswalk) ? crosswalk : [],
     matchups: Array.isArray(matchups) ? matchups : [],
+    loggedPredictions: Array.isArray(logged) ? logged : [],
   };
 }
 
