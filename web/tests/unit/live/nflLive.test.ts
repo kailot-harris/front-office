@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import fixture from '../../fixtures/live/espn_summary_kc_la_final.json';
-import { adaptEvent, adaptScoreboard, adaptSummary, parseClock, scoreboardPollMs, type LivePlay } from '@/lib/live/espnAdapter';
+import { adaptEvent, adaptScoreboard, adaptSummary, lastPlayFrom, parseClock, scoreboardPollMs, type LivePlay } from '@/lib/live/espnAdapter';
 import { formatClock, gameSecondsAt, periodLabel, periodStartGameSec } from '@/lib/live/liveClock';
 import { isClutch, liveHomeWp, ONE_SCORE } from '@/lib/live/liveWp';
 import { keyMoments, RUN_MIN } from '@/lib/live/keyMoments';
@@ -101,6 +101,50 @@ describe('ESPN adapter', () => {
     expect(Object.keys(s ?? {}).sort()).toEqual(['awayTimeouts', 'ballOn', 'distance', 'down', 'downDistance', 'homeTimeouts', 'possSide', 'possession', 'redZone', 'yardline100']);
     expect(JSON.stringify(s)).not.toContain('must be dropped');
   });
+  // #305: the Live wall's only "what just happened" signal, and it rides along on
+  // the scoreboard poll the feed already makes — no extra request, no summary call.
+  it('reads the scoreboard last-play text onto the game, not onto the situation', () => {
+    const withLastPlay = {
+      ...event,
+      competitions: [
+        {
+          ...event.competitions[0],
+          situation: { ...event.competitions[0].situation, lastPlay: { text: '  D.Montgomery left guard for 4 yards  ', odds: 'must be dropped' } },
+        },
+      ],
+    };
+    const r = adaptEvent(withLastPlay);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.game.lastPlay).toBe('D.Montgomery left guard for 4 yards');
+    expect(Object.keys(r.game.situation ?? {})).not.toContain('lastPlay');
+    expect(JSON.stringify(r.game)).not.toContain('must be dropped');
+  });
+
+  it('leaves lastPlay null when it is absent, blank, not a string, or the game is not live', () => {
+    expect(lastPlayFrom(undefined)).toBeNull();
+    expect(lastPlayFrom(null)).toBeNull();
+    expect(lastPlayFrom('nope')).toBeNull();
+    expect(lastPlayFrom({})).toBeNull();
+    expect(lastPlayFrom({ lastPlay: {} })).toBeNull();
+    expect(lastPlayFrom({ lastPlay: { text: '   ' } })).toBeNull();
+    expect(lastPlayFrom({ lastPlay: { text: 42 } })).toBeNull();
+    expect(lastPlayFrom({ lastPlay: 'kick' })).toBeNull();
+    expect(lastPlayFrom({ lastPlay: { text: 'End of quarter' } })).toBe('End of quarter');
+
+    const sit = { lastPlay: { text: 'T.Kelce caught for 9 yards' } };
+    const live = adaptEvent({ ...event, competitions: [{ ...event.competitions[0], situation: sit }] });
+    expect(live.ok && live.game.lastPlay).toBe('T.Kelce caught for 9 yards');
+    const pre = adaptEvent({
+      ...event,
+      status: { ...event.status, type: { ...event.status.type, name: 'STATUS_SCHEDULED', state: 'pre' } },
+      competitions: [{ ...event.competitions[0], situation: sit }],
+    });
+    expect(pre.ok && pre.game.lastPlay).toBeNull();
+    const noSituation = adaptEvent({ ...event, competitions: [{ competitors: event.competitions[0].competitors }] });
+    expect(noSituation.ok && noSituation.game.lastPlay).toBeNull();
+  });
+
   it('tolerates a missing situation and rejects a bad score', () => {
     const noSit = { ...event, competitions: [{ competitors: event.competitions[0].competitors }] };
     const r = adaptEvent(noSit);

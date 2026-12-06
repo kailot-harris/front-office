@@ -23,6 +23,7 @@ import { activeShiftPts, adjustPregameMargin, type LiveQbRosters } from '@/lib/l
 import { useLiveScoreboard } from './useLiveFeed';
 import { GameDetail } from './GameDetail';
 import { consumeLiveParam } from '@/lib/live/liveDeepLink';
+import { LiveWallBanner } from './LiveWallPromo';
 
 export interface LiveTrackedGame {
   game_id: string;
@@ -272,7 +273,8 @@ export function LiveToday({ games, sigma, wpModel, qbRosters = null, now }: Live
   }
 
   if (today.length === 0) return null;
-  const anyLive = Object.values(feed.games).some((g) => g.state === 'in');
+  const liveNow = Object.values(feed.games).filter((g) => g.state === 'in');
+  const anyLive = liveNow.length > 0;
   const openGame = today.find((g) => g.game_id === openId) ?? null;
   const openLive = openGame ? feed.games[openGame.event_id] : undefined;
   const openPm = openGame ? pregameMargin(openGame, sigma) : null;
@@ -296,6 +298,8 @@ export function LiveToday({ games, sigma, wpModel, qbRosters = null, now }: Live
         {shiftPts !== 0 && ' In the game you follow, when a backup quarterback takes over, the live number also moves by the shift fitted on past quarterback changes.'}{' '}
         <MethodologyLink href="/matchups/methodology/#live" />
       </p>
+      {/* #305: promotion for the Live wall, which ranks every game in progress in one grid. */}
+      <LiveWallBanner liveCount={liveNow.length} />
       <div className="grid gap-3 md:grid-cols-2">
         {today.map((g) => (
           <LiveCard
