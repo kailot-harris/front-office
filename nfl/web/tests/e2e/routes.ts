@@ -47,6 +47,15 @@ export const ROUTES: RouteSpec[] = [
     expectsSearch: true,
   },
   {
+    // #305: statically exported and always built, so it renders out of season too;
+    // the markers below are the page's static copy, not live data.
+    path: '/live-wall',
+    title: 'Live wall',
+    heading: 'Live wall',
+    dataMarkers: ['Ranked best game first', 'Tiles read the live scoreboard only'],
+    expectsSearch: false,
+  },
+  {
     path: '/momentum',
     title: 'Momentum Board',
     heading: 'Momentum Board',
