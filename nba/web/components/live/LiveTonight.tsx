@@ -5,7 +5,8 @@
  * Renders only when one of the page's games is scheduled for today (ET).
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Activity, AlertTriangle, Flame, Radio } from 'lucide-react';
+import Link from 'next/link';
+import { Activity, AlertTriangle, Flame, LayoutGrid, Radio } from 'lucide-react';
 import { scoreboardDates, type LiveGame } from '@/lib/live/espnAdapter';
 import {
   elapsedFraction,
@@ -22,6 +23,7 @@ import { computeAccountability, type AccountabilityGameInput } from '@/lib/live/
 import { gameSecondsAt } from '@/lib/live/liveClock';
 import type { SeasonLine } from '@/lib/live/hotCold';
 import { useLiveScoreboard } from './useLiveFeed';
+import { WALL_PROMOTION_MIN } from '@/lib/live/wallRank';
 import { GameDetail } from './GameDetail';
 import { consumeLiveParam } from '@/lib/live/liveDeepLink';
 import type { PossessionParams } from '@/lib/live/possession';
@@ -246,6 +248,9 @@ export function LiveTonight({
 
   if (today.length === 0) return null;
   const anyLive = Object.values(feed.games).some((g) => g.state === 'in');
+  // Promotion only (#395): on a heavy slate, point the reader at the ranked wall. This panel
+  // is otherwise unchanged, and nothing here is ever hidden because the wall exists.
+  const liveCount = Object.values(feed.games).filter((g) => g.state === 'in').length;
   const openGame = today.find((g) => g.game_id === openId) ?? null;
   const openLive = openGame ? feed.games[openGame.game_id] : undefined;
   const openPm = openGame ? pregameMargin(openGame, sigma) : null;
@@ -272,6 +277,18 @@ export function LiveTonight({
       <p className="text-xs text-slate-400 max-w-3xl">
         Live chances update with the score, possession and clock.
       </p>
+      {liveCount >= WALL_PROMOTION_MIN && (
+        <Link
+          href="/live-wall"
+          data-testid="live-wall-promotion"
+          className="flex items-center gap-2 rounded-xl border border-accent-500/30 bg-accent-500/10 px-3.5 py-2 text-xs font-mono text-accent-300 hover:border-accent-400 hover:text-accent-200 transition-colors"
+        >
+          <LayoutGrid className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span>
+            {liveCount} games in progress — see them all ranked on the Live wall →
+          </span>
+        </Link>
+      )}
       {accountability.graded > 0 && (
         <div
           data-testid="live-accountability-bar"

@@ -14,7 +14,8 @@ import { BASE_PATH } from '@/lib/basePath';
 import { Sidebar } from '@/components/Sidebar';
 import { SwitchArrivalNote } from '@/components/SportSwitcher';
 import { FoThemeSwitcher, FO_HEAD_SCRIPT } from '@/components/FoThemeSwitcher';
-import { getDiagnostics, getMetadata } from '@/lib/data';
+import { getDiagnostics, getMatchupsData, getMetadata } from '@/lib/data';
+import type { LiveWallCountGame } from '@/components/live/useLiveWallCount';
 
 // Link previews (Discord, X, iMessage) need absolute URLs. metadataBase supplies
 // the origin; BASE_PATH supplies /front-office/nba, because Next's basePath does
@@ -72,6 +73,30 @@ function getSeasonState(): string | undefined {
   }
 }
 
+/**
+ * Tracked games within a couple of days of this build, for the sidebar's Live wall count
+ * badge (#395). Narrow on purpose: the nav ships on every page, so it carries a handful of
+ * ids rather than the whole season. The badge needs only the id and the date; the client
+ * keeps the ones dated today (ET) and asks the scoreboard about those.
+ */
+const LIVE_NAV_WINDOW_DAYS = 2;
+
+function getLiveWallGames(): LiveWallCountGame[] {
+  try {
+    const now = Date.now();
+    return getMatchupsData()
+      .matchups.filter(
+        (g) =>
+          !g.is_completed &&
+          g.has_projection &&
+          Math.abs(Date.parse(`${g.game_date}T12:00:00Z`) - now) <= LIVE_NAV_WINDOW_DAYS * 86_400_000,
+      )
+      .map((g) => ({ game_id: g.game_id, game_date: g.game_date }));
+  } catch {
+    return [];
+  }
+}
+
 export default function RootLayout({
   children,
 }: {
@@ -99,7 +124,12 @@ export default function RootLayout({
         >
           Skip to content
         </a>
-        <Sidebar generatedAt={generated_at} brierScore={brierScore} seasonState={seasonState} />
+        <Sidebar
+          generatedAt={generated_at}
+          brierScore={brierScore}
+          seasonState={seasonState}
+          liveWallGames={getLiveWallGames()}
+        />
         <div className="flex-1 flex flex-col min-w-0 overflow-x-hidden">
           <SwitchArrivalNote current="nba" />
           <main id="main-content" className="flex-1 pb-10">{children}</main>

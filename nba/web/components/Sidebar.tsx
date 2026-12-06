@@ -29,10 +29,13 @@ import {
   ArrowLeft,
   ChevronDown,
   Repeat,
+  LayoutGrid,
 } from 'lucide-react';
 import { BASE_PATH } from '@/lib/basePath';
 import { groupNavItems } from '@/lib/navOrder';
 import { SportSwitcher } from '@/components/SportSwitcher';
+import { useLiveWallCount, type LiveWallCountGame } from '@/components/live/useLiveWallCount';
+import { WALL_PROMOTION_MIN } from '@/lib/live/wallRank';
 
 /**
  * next.config.mjs sets `trailingSlash: true`, so usePathname() returns '/offseason/'
@@ -64,14 +67,22 @@ export interface SidebarProps {
    * is 'offseason', offseason pages lead the sidebar (see lib/navOrder.ts).
    */
   seasonState?: string;
+  /**
+   * Tracked games near the build date, from the server layout, for the Live wall count
+   * badge (#395). The nav entry itself is permanent; the badge only appears once at least
+   * WALL_PROMOTION_MIN games are in progress. Omitted (or empty) means no live polling.
+   */
+  liveWallGames?: readonly LiveWallCountGame[];
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
   generatedAt,
   brierScore,
   seasonState,
+  liveWallGames,
 }) => {
   const pathname = usePathname();
+  const liveWallCount = useLiveWallCount(liveWallGames);
   const [isOpen, setIsOpen] = useState(false);
   const drawerRef = useRef<HTMLDivElement>(null);
   useDialogFocus(drawerRef, isOpen, () => setIsOpen(false));
@@ -189,6 +200,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
       badge: 'Weekly Grid',
       icon: CalendarDays,
       desc: 'Per-game projections, scores & grades',
+    },
+    {
+      href: '/live-wall',
+      label: 'Live wall',
+      // Promotion only (#395): the entry is permanent, the badge appears on a heavy slate.
+      badge: liveWallCount >= WALL_PROMOTION_MIN ? `${liveWallCount} Live` : undefined,
+      icon: LayoutGrid,
+      desc: 'Every game in progress, ranked',
     },
     {
       href: '/momentum',

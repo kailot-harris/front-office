@@ -60,6 +60,7 @@ describe('Sidebar navigation', () => {
     '/player-dna',
     '/defense',
     '/clutch',
+    '/live-wall',
     '/momentum',
     '/shots',
     '/coaches',

@@ -41,11 +41,28 @@ const StatusSchema = z.object({
     shortDetail: z.string().optional(),
   }),
 });
+/**
+ * ESPN's scoreboard `situation.lastPlay.text`: the one "what just happened" string the
+ * scoreboard carries. Parsed on its own rather than inside EventSchema so a shape ESPN
+ * changes here can never fail a whole event and blank out the score (#395).
+ */
+const SituationSchema = z.object({ lastPlay: z.object({ text: z.string() }) });
+
+/** `situation.lastPlay.text` as a trimmed non-empty string, or null when ESPN has none. */
+export function lastPlayText(situation: unknown): string | null {
+  const parsed = SituationSchema.safeParse(situation);
+  if (!parsed.success) return null;
+  const text = parsed.data.lastPlay.text.trim();
+  return text.length > 0 ? text : null;
+}
+
 const EventSchema = z.object({
   id: z.string().min(1),
   date: z.string().min(1),
   status: StatusSchema,
-  competitions: z.array(z.object({ competitors: z.array(CompetitorSchema).length(2) })).min(1),
+  competitions: z
+    .array(z.object({ competitors: z.array(CompetitorSchema).length(2), situation: z.unknown().optional() }))
+    .min(1),
 });
 const ScoreboardSchema = z.object({ events: z.array(z.unknown()) });
 
@@ -67,6 +84,9 @@ export interface LiveGame {
   inBreak: boolean;
   home: LiveSide;
   away: LiveSide;
+  /** ESPN scoreboard `situation.lastPlay.text`, or null when absent. The only play-level
+   *  signal the scoreboard carries; full play-by-play needs the summary endpoint. */
+  lastPlay: string | null;
 }
 export type ParsedEvent = { ok: true; game: LiveGame } | { ok: false; eventId: string | null; error: string };
 
@@ -108,6 +128,7 @@ export function adaptEvent(raw: unknown): ParsedEvent {
       inBreak: BREAK_STATUSES.has(e.status.type.name),
       home: { espnId: home.team.id, abbr: home.team.abbreviation, score: hs },
       away: { espnId: away.team.id, abbr: away.team.abbreviation, score: as },
+      lastPlay: lastPlayText(e.competitions[0].situation),
     },
   };
 }

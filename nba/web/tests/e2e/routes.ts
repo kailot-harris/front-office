@@ -99,6 +99,16 @@ export const ROUTES: RouteSpec[] = [
     expectsSearch: false,
   },
   {
+    path: '/live-wall',
+    title: 'Live wall: every game in progress',
+    heading: 'Live wall',
+    // The wall holds only games in progress, so on a static export (and out of season)
+    // there is no dataset row to look for. These two markers come from the page's own
+    // lede, which states the ranking rule and the re-sort cadence the wall is built on.
+    dataMarkers: ['Every game in progress, best game first', 're-sorts every 30 seconds'],
+    expectsSearch: false,
+  },
+  {
     path: '/momentum',
     title: 'Momentum Board',
     heading: 'Momentum Board',
