@@ -193,10 +193,18 @@
   }
 
   // YYYYMMDD keys for the dates of the listed games (their own game_date, not the reader's clock).
+  // The NFL digest has no game_date, so fall back to the Eastern date of start_time_utc,
+  // which is the date ESPN files the game under.
+  function gameDate(g) {
+    if (!g) return '';
+    if (typeof g.game_date === 'string') return g.game_date;
+    var t = typeof g.start_time_utc === 'string' ? new Date(g.start_time_utc) : null;
+    return t && !isNaN(t.getTime()) ? easternDate(t) : '';
+  }
   function scoreboardDates(games) {
     var out = [];
     (games || []).forEach(function (g) {
-      var d = g && typeof g.game_date === 'string' ? g.game_date.replace(/-/g, '') : '';
+      var d = gameDate(g).replace(/-/g, '');
       if (/^\d{8}$/.test(d) && out.indexOf(d) === -1) out.push(d);
     });
     return out;

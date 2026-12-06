@@ -174,6 +174,11 @@ test('scoreboardUrl and scoreboardDates', () => {
     'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261205');
   assert.deepEqual(D.scoreboardDates([g({}), g({}), g({ game_date: '2026-12-06' }), { game_date: null }]),
     ['20261205', '20261206']);
+  // The NFL digest carries no game_date: fall back to the Eastern date of the kickoff.
+  // A 8:20 PM EST kickoff is 01:20Z the next day and must still map to the Eastern date.
+  const nfl = (t) => ({ game_id: '2026_13_CIN_CLE', start_time_utc: t });
+  assert.deepEqual(D.scoreboardDates([nfl('2026-12-06T18:00:00Z'), nfl('2026-12-07T01:20:00Z'),
+    nfl('not a time'), {}]), ['20261206']);
 });
 
 test('parseScoreboard reads state, clock text and scores', () => {
