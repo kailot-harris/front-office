@@ -3,7 +3,7 @@
 import { DiagnosticsDataset, VariantComparison } from '@/lib/types';
 import { Layers, Sliders, Cpu, Shuffle, HelpCircle, Download } from 'lucide-react';
 import { exportToCsv } from '@/lib/exportToCsv';
-import { GlossaryTerm } from './Glossary';
+import { MethodologyLink } from './MethodologyNotes';
 import { HowToRead } from './HowToRead';
 import { VariantComparisonPanel } from './VariantComparisonPanel';
 
@@ -160,9 +160,9 @@ export default function VariantsClient({ data, variantComparison = null }: Varia
             <span className="text-emerald-400">NFL</span> Multi-Model Architecture & Ensemble Weights
           </h1>
           <p className="text-slate-400 text-sm mt-1 max-w-3xl">
-            The NFL Analytics platform merges two distinct, purely endogenous modeling philosophies into a
-            single, robust meta-predictor to maximize out-of-sample log-likelihood and minimize <GlossaryTerm term="Brier Score" className="text-slate-300" />{' '}
-            error. Every published prediction is built only from on-field game results.
+            The forecast combines two models built only from game results: a margin-based team rating
+            (Ridge-Massey) and Elo. Combining them is steadier than either alone.{' '}
+            <MethodologyLink href="/variants/methodology/" />
           </p>
         </div>
         <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-emerald-400 via-emerald-500/40 to-transparent" />

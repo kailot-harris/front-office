@@ -63,6 +63,14 @@ for (const route of ROUTES) {
       // The sport switcher table (front-office#212) is served by the aggregator,
       // not this app; stand in for it the way production serves it.
       await page.route('**/nav/switcher.json', (r) => r.fulfill({ json: switcherTable }));
+      // On game days the live companion polls ESPN's public feed from the
+      // browser. Keep this test off the live network: an ESPN outage or a
+      // blocked CI runner would otherwise fail a route that rendered fine.
+      // An empty slate is a valid scoreboard; the live panels have their own
+      // fixture-driven tests.
+      await page.route('https://site.api.espn.com/**', (r) =>
+        r.fulfill({ json: { events: [] }, headers: { 'access-control-allow-origin': '*' } }),
+      );
       await page.goto(route.path, { waitUntil: 'networkidle' });
 
       expect(consoleErrors, `${route.path} logged console errors`).toEqual([]);

@@ -25,6 +25,10 @@ const seasonFinalFields = ['season', 'final_through_date', 'frozen_sha256', 'fro
 
 const baseEntry = {
   builder: z.string().min(1),
+  // One plain sentence per dataset (NFL_analytics#295, tools/write_data_manifest.R
+  // DM_DESCRIPTIONS); null when a file has none. Optional until every committed
+  // manifest carries it.
+  description: z.string().min(1).nullable().optional(),
   generated_at: isoUtc,
   stamp_source: stampSource,
   content_sha256: sha256.nullable(),
@@ -164,6 +168,22 @@ describe('data_manifest.json', () => {
       },
     };
     expect(DataManifestSchema.safeParse(sample).success).toBe(true);
+  });
+
+  it('accepts a description sentence or null on an entry, and rejects an empty one', () => {
+    const entry = {
+      builder: 'export_web_datasets.R', generated_at: '2026-11-24T05:00:00Z', stamp_source: 'payload:generated_at',
+      content_sha256: 'c'.repeat(64), through_date: null, through_date_source: 'not_game_dated',
+      coverage_note: 'Carries no game date', static: false, max_lag_days: 8,
+    };
+    const wrap = (e: Record<string, unknown>) => ({
+      schema_version: 1, sport: 'nfl', generated_at: '2026-11-24T05:00:00Z', schedule_through_date: null,
+      datasets: { 'x.json': e },
+    });
+    expect(DataManifestSchema.safeParse(wrap({ ...entry, description: 'What the file is for.' })).success).toBe(true);
+    expect(DataManifestSchema.safeParse(wrap({ ...entry, description: null })).success).toBe(true);
+    expect(DataManifestSchema.safeParse(wrap(entry)).success).toBe(true);
+    expect(DataManifestSchema.safeParse(wrap({ ...entry, description: '' })).success).toBe(false);
   });
 
   it('rejects unknown lifecycle and incomplete season_final metadata', () => {

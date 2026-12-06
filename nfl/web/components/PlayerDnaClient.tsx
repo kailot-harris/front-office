@@ -5,6 +5,7 @@ import { PlayerDnaProfile, PlayerDnaDataset } from '@/lib/types';
 import { TeamLogo } from './TeamLogo';
 import { BASE_PATH } from '@/lib/basePath';
 import { HowToRead } from './HowToRead';
+import { MethodologyLink } from './MethodologyNotes';
 import {
   Search,
   Dna,
@@ -333,8 +334,8 @@ export default function PlayerDnaClient({ initialProfiles, totalCount, season, t
               Player DNA & Peer Comps
             </h1>
             <p className="text-sm text-slate-300 max-w-3xl mt-1.5 leading-relaxed">
-              Empirical skill vectors quantifying deep accuracy, pressure resilience, quick game execution, and YAC over expected.
-              Each player is matched by cosine similarity to the other {season} players at the same position (regular season, Weeks 1&ndash;{throughWeek}).
+              Player DNA: skill profiles and the most similar players this season.{' '}
+              <MethodologyLink href="/methodology/#player-dna" />
             </p>
           </div>
 

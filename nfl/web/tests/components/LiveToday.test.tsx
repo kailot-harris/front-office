@@ -129,7 +129,7 @@ describe('LiveToday with the situation-aware model (NFL_analytics#281)', () => {
   const scoreboard = (sit: object) => ({ events: [ev('401873098', ['ATL', '17', '1'], ['DET', '14', '8'], 4, 864, 'in', 'STATUS_IN_PROGRESS', { situation: sit })] });
   const pctOf = (p: number) => `${Math.round(p * 100)}%`;
   const OLD_BADGE = 'Beta: in-game injuries not counted';
-  const NEW_WORDS = /down, distance, field position, possession and timeouts/;
+  const NEW_WORDS = /score, possession and clock/;
 
   it('shows the situation-aware number and the new wording with a shipped model', async () => {
     mockFetch(scoreboard({ ...situation, homeTimeouts: 2, awayTimeouts: 1 }));
@@ -153,7 +153,7 @@ describe('LiveToday with the situation-aware model (NFL_analytics#281)', () => {
       const { unmount } = render(<LiveToday games={[games[0]]} sigma={12.6} wpModel={wpModel} now={NOW} />);
       await screen.findByLabelText('ATL win probability 59%');
       expect(screen.getByText(OLD_BADGE)).toBeInTheDocument();
-      expect(screen.getByTestId('live-wp-caption').textContent).toMatch(/It does not yet use down, distance, field position or who has the ball/);
+      expect(screen.getByTestId('live-wp-caption').textContent).toMatch(/update with the score and clock/);
       expect(screen.getByTestId('live-wp-caption').textContent).not.toMatch(NEW_WORDS);
       unmount();
     }

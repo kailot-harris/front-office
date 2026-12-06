@@ -8,6 +8,7 @@ import { exportToCsv } from '@/lib/exportToCsv';
 import { money } from '@/lib/format';
 import { GlossaryTerm } from './Glossary';
 import { HowToRead } from './HowToRead';
+import { MethodologyLink } from './MethodologyNotes';
 import { activateOnKey, ariaSort, tablistKeys } from '@/lib/a11y';
 
 interface SalaryCapClientProps {
@@ -101,8 +102,8 @@ export default function SalaryCapClient({ data }: SalaryCapClientProps) {
             <span className="text-emerald-400">NFL</span> Positional Cap Allocation & Contract Valuation
           </h1>
           <p className="text-slate-400 text-sm mt-1 max-w-3xl">
-            Comprehensive salary cap analytics across all 32 NFL franchises: active cash <GlossaryTerm term="APY" className="text-slate-300" />, positional spending distributions,
-            dead money burdens, and league-wide top contract guarantees.
+            Cap sheet: cap spending, dead money and top contracts.{' '}
+            <MethodologyLink href="/methodology/#cap-sheet" />
           </p>
         </div>
         <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-emerald-400 via-emerald-500/40 to-transparent" />

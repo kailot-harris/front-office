@@ -5,6 +5,7 @@
  * Renders only when one of the page's games is scheduled for today (ET).
  * Cards are keyed by the model's game_id; the ESPN feed is read by event_id.
  */
+import { MethodologyLink } from '@/components/MethodologyNotes';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Activity, AlertTriangle, Flame, Radio } from 'lucide-react';
 import { scoreboardDates, type LiveGame } from '@/lib/live/espnAdapter';
@@ -288,20 +289,13 @@ export function LiveToday({ games, sigma, wpModel, qbRosters = null, now }: Live
         </span>
         {feed.status === 'unavailable' && <span className="text-xs text-slate-400 font-mono">Live data unavailable; retrying</span>}
       </div>
-      {model ? (
-        <p className="text-xs text-slate-400 max-w-3xl" data-testid="live-wp-caption">
-          Live win probability starts from the model&apos;s pre-game projection (which already accounts for a backup quarterback starting) and updates with the score, the time left,
-          down, distance, field position, possession and timeouts. When the feed has no down and distance (between plays or at a break), it uses the score and the time left only.
-          It does not account for injuries during the game.
-          {shiftPts !== 0 && ' In the game you follow, when a backup quarterback takes over, the live number also moves by the shift fitted on past quarterback changes.'}
-        </p>
-      ) : (
-        <p className="text-xs text-slate-400 max-w-3xl" data-testid="live-wp-caption">
-          Live win probability starts from the model&apos;s pre-game projection (which already accounts for a backup quarterback starting) and updates with the score and the time left.
-          It does not yet use down, distance, field position or who has the ball, and it does not account for injuries during the game.
-          {shiftPts !== 0 && ' In the game you follow, when a backup quarterback takes over, the live number also moves by the shift fitted on past quarterback changes.'}
-        </p>
-      )}
+      <p className="text-xs text-slate-400 max-w-3xl" data-testid="live-wp-caption">
+        {model
+          ? 'Live chances update with the score, possession and clock.'
+          : 'Live chances update with the score and clock.'}
+        {shiftPts !== 0 && ' In the game you follow, when a backup quarterback takes over, the live number also moves by the shift fitted on past quarterback changes.'}{' '}
+        <MethodologyLink href="/matchups/methodology/#live" />
+      </p>
       <div className="grid gap-3 md:grid-cols-2">
         {today.map((g) => (
           <LiveCard

@@ -5,6 +5,7 @@ import { MatchupsClient } from '@/components/MatchupsClient';
 import { Swords } from 'lucide-react';
 import { GlossaryTerm } from '@/components/Glossary';
 import { HowToRead } from '@/components/HowToRead';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 
 export const metadata = {
   title: 'Weekly NFL Matchups & Projections',
@@ -53,7 +54,8 @@ export default function MatchupsPage() {
               <span><span className="text-emerald-400">NFL</span> Weekly Matchup Projections</span>
             </h1>
             <p className="text-slate-400 text-sm mt-1 max-w-3xl">
-              Model-projected victory margins and win probabilities powered by Ridge regression, <GlossaryTerm term="Elo" className="text-slate-300" /> ratings, and situational fatigue adjustments (rest days, short weeks, and travel mileage).
+              This season&rsquo;s games by week: forecast before, result after.{' '}
+              <MethodologyLink href="/matchups/methodology/" />
             </p>
           </div>
 
