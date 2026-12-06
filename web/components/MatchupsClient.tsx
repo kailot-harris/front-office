@@ -413,7 +413,7 @@ const MatchupTable: React.FC<{ games: Matchup[] }> = ({ games }) => (
                     aria-label="Correct"
                   />
                 ) : (
-                  <X className="w-4 h-4 text-rose-400 inline" aria-label="Miss" />
+                  <X className="w-4 h-4 text-amber-400 inline" aria-label="Upset" />
                 )
               ) : (
                 <CircleDashed
