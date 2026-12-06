@@ -1339,6 +1339,9 @@ if (!dir.exists(WEB_MEDIA_DIR)) dir.create(WEB_MEDIA_DIR, recursive = TRUE)
 #      commit onto it (publish commits only touch generated data, so a rebase
 #      is right; never a merge commit, never an autostash);
 #   3. pushes; if the push is rejected, repeats 1-2 once and pushes once more.
+# A rebase that conflicts ONLY on web/public/data/data_manifest.json is resolved
+# by rebuilding the manifest from the rebased tree and continuing
+# (.pw_resolve_manifest_only_conflict, NBA_analytics#362).
 # Any failure after the commit (fetch error, rebase conflict, second push
 # rejection) aborts the rebase if one is in progress and moves the branch back
 # to origin/<publish_branch> with `git reset --mixed`, which touches no
@@ -1350,6 +1353,93 @@ if (!dir.exists(WEB_MEDIA_DIR)) dir.create(WEB_MEDIA_DIR, recursive = TRUE)
 .pw_short_sha <- function(repo_root, ref) {
   r <- .pw_git(repo_root, c("rev-parse", "--short=12", ref))
   if (r$ok && length(r$out)) r$out[[1]] else "<unknown>"
+}
+
+# ------------------------------------------------------------------------------
+# Manifest-only rebase conflicts (NBA_analytics#362).
+#
+# web/public/data/data_manifest.json is generated, and both publish commits and
+# code PRs change it. On 2026-12-04 PR #360 merged between the publish commit and
+# the push, the rebase conflicted on the manifest alone, and the publish was
+# abandoned. Picking either side is wrong: the right resolution is to rebuild the
+# manifest from the rebased tree. So when a rebase stops with the manifest as its
+# ONLY conflicted path, this:
+#   1. reads both sides' manifests from the index (stage 2 = the remote tip,
+#      stage 3 = the publish commit) and merges their dataset entries, the
+#      publish commit's winning, so unchanged files keep their stamps;
+#   2. rebuilds the manifest with the rebased tree's tools/write_data_manifest.R
+#      (so dataset specs added by the remote change are honoured);
+#   3. stages it and runs `git rebase --continue` (no editor), repeating if the
+#      next replayed commit stops the same way.
+# Any other conflicted path, an error while rebuilding, or a failed continue
+# returns ok = FALSE and the caller abandons as before.
+# ------------------------------------------------------------------------------
+PW_MANIFEST_REL <- "web/public/data/data_manifest.json"
+
+.pw_conflicted_paths <- function(repo_root) {
+  r <- .pw_git(repo_root, c("diff", "--name-only", "--diff-filter=U"))
+  if (!r$ok) return(NA_character_)
+  out <- trimws(r$out)
+  out[nzchar(out)]
+}
+
+.pw_index_manifest <- function(repo_root, stage) {
+  r <- .pw_git(repo_root, c("show", sprintf(":%d:%s", stage, PW_MANIFEST_REL)))
+  if (!r$ok) return(NULL)
+  tryCatch(jsonlite::fromJSON(paste(r$out, collapse = "\n"), simplifyVector = FALSE),
+           error = function(e) NULL)
+}
+
+.pw_rebuild_conflicted_manifest <- function(repo_root) {
+  ours <- .pw_index_manifest(repo_root, 2L)
+  theirs <- .pw_index_manifest(repo_root, 3L)
+  prev <- if (!is.null(theirs)) theirs else ours
+  if (!is.null(prev)) {
+    ds <- if (!is.null(ours$datasets)) ours$datasets else list()
+    for (k in names(theirs$datasets)) ds[[k]] <- theirs$datasets[[k]]
+    prev$datasets <- ds
+    # Force a fresh top-level generated_at: the merged tree is new content.
+    prev$generated_at <- NULL
+  }
+  script <- file.path(repo_root, "tools", "write_data_manifest.R")
+  if (!file.exists(script)) script <- .pw_dm_script()
+  if (!file.exists(script)) stop("tools/write_data_manifest.R not found")
+  sched <- tryCatch(CACHE_MATCHUPS_SCHEDULE(MATCHUPS_HOOPR_SEASON), error = function(e) NULL)
+  env <- new.env()
+  sys.source(script, envir = env)
+  env$write_data_manifest(data_dir = file.path(repo_root, "web", "public", "data"),
+                          schedule_path = sched, prev_manifest = prev)
+  invisible(TRUE)
+}
+
+.pw_resolve_manifest_only_conflict <- function(repo_root, note, max_rounds = 5L) {
+  for (round in seq_len(max_rounds)) {
+    paths <- .pw_conflicted_paths(repo_root)
+    if (length(paths) == 0L || anyNA(paths)) {
+      return(list(ok = FALSE, why = "", res = NULL))
+    }
+    if (!identical(paths, PW_MANIFEST_REL)) {
+      return(list(ok = FALSE, why = sprintf("conflicted paths: %s", paste(paths, collapse = ", ")),
+                  res = NULL))
+    }
+    built <- tryCatch({ .pw_rebuild_conflicted_manifest(repo_root); "" },
+                      error = function(e) conditionMessage(e))
+    if (nzchar(built)) {
+      return(list(ok = FALSE, why = sprintf("manifest rebuild failed: %s", built), res = NULL))
+    }
+    added <- .pw_git(repo_root, c("add", "--", PW_MANIFEST_REL))
+    note(sprintf("regenerate %s after a manifest-only rebase conflict (NBA_analytics)", PW_MANIFEST_REL),
+         added)
+    if (!added$ok) return(list(ok = FALSE, why = "git add of the rebuilt manifest failed", res = NULL))
+    message(sprintf(">>> publish_web: rebase conflicted only on %s; rebuilt it from the rebased tree.",
+                    PW_MANIFEST_REL))
+    old_editor <- Sys.getenv("GIT_EDITOR", NA)
+    Sys.setenv(GIT_EDITOR = "true")
+    cont <- .pw_git(repo_root, c("rebase", "--continue"))
+    if (is.na(old_editor)) Sys.unsetenv("GIT_EDITOR") else Sys.setenv(GIT_EDITOR = old_editor)
+    if (cont$ok) return(list(ok = TRUE, why = "", res = cont))
+  }
+  list(ok = FALSE, why = "rebase --continue did not finish", res = NULL)
 }
 
 .pw_do_publish <- function(repo_root, rel_paths, commit_message, publish_branch = "main") {
@@ -1407,7 +1497,17 @@ if (!dir.exists(WEB_MEDIA_DIR)) dir.create(WEB_MEDIA_DIR, recursive = TRUE)
     }
     rebase_label <- sprintf("git rebase %s (NBA_analytics)", remote_ref)
     rebased <- .pw_git(repo_root, c("rebase", "--no-autostash", remote_ref))
-    if (!rebased$ok) abandon(sprintf("%s - conflict or error, rebase aborted", rebase_label), rebased)
+    if (!rebased$ok) {
+      # A conflict only in the generated manifest is resolved by regenerating
+      # it against the rebased tree (NBA_analytics#362); anything else aborts.
+      resolved <- .pw_resolve_manifest_only_conflict(repo_root, note)
+      if (!isTRUE(resolved$ok)) {
+        abandon(sprintf("%s - conflict or error, rebase aborted%s", rebase_label,
+                        if (nzchar(resolved$why)) paste0(" (", resolved$why, ")") else ""),
+                rebased)
+      }
+      rebased <- resolved$res
+    }
     note(rebase_label, rebased)
     message(sprintf(">>> publish_web: rebased the publish commit onto the remote tip %s %s (HEAD now %s).",
                     remote_ref, tip, .pw_short_sha(repo_root, "HEAD")))
