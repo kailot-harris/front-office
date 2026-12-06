@@ -8,6 +8,7 @@ import { TeamLogo } from '@/components/TeamLogo';
 import { BASE_PATH } from '@/lib/basePath';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
 import { HowToRead } from '@/components/HowToRead';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 import { Search, Dna, BarChart3, ChevronRight, Users, Loader2 } from 'lucide-react';
 
 interface PlayerDnaClientProps {
@@ -106,9 +107,8 @@ export const PlayerDnaClient: React.FC<PlayerDnaClientProps> = ({ initialProfile
             Player DNA & Skill Fingerprints
           </h1>
           <p className="text-sm text-slate-300 max-w-2xl mt-1">
-            Multivariate stylistic fingerprinting across 12 empirical PBP, box-score, defensive tracking,
-            and ridge <GlossaryTerm termKey="rapm" className="text-sm text-slate-300" /> skill percentiles
-            with current-roster cosine similarity matching.
+            Player DNA: skill profiles and the most similar current players.{' '}
+            <MethodologyLink href="/methodology/#player-dna" />
           </p>
           <div className="mt-2">
             <HowToRead pageKey="player-dna">

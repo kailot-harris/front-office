@@ -25,6 +25,7 @@ import { PlayoffContendersBoxWhisker } from '@/components/PlayoffContendersBoxWh
 import { exportToCsv } from '@/lib/exportToCsv';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
 import { HowToRead } from '@/components/HowToRead';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 import { sortableTh } from '@/lib/a11y';
 
 export const WNBA_SEASON_GAMES = 44;
@@ -317,10 +318,8 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
   return (
     <div className="space-y-6">
       <HowToRead pageKey="standings">
-        Each team shows its <GlossaryTerm termKey="ensembleWins" /> (mean projected wins across 4
-        model variants), <GlossaryTerm termKey="playoffProb" />, and <GlossaryTerm termKey="titleProb" />
-        {' '}— all derived from 1,000 simulated seasons. Switch to the table view for every franchise,
-        or sort any column by clicking its header.
+        Each team&rsquo;s season is simulated 1,000 times with a blend of four models.{' '}
+        <MethodologyLink href="/methodology/#simulation" />
       </HowToRead>
 
       {/* Top Stat Highlights */}

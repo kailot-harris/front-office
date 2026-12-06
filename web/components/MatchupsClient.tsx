@@ -7,6 +7,7 @@ import { MatchupCard } from '@/components/MatchupCard';
 import { TeamLogo } from '@/components/TeamLogo';
 import { HowToRead } from '@/components/HowToRead';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
+import { InlineDrawer, MethodologyLink } from '@/components/MethodologyNotes';
 import { LayoutGrid, Table2, Calendar, Check, X, CircleDashed } from 'lucide-react';
 
 const formatClassificationRate = (value: number | null): string =>
@@ -268,22 +269,14 @@ const Header: React.FC<{ data: MatchupsPayload }> = ({ data }) => {
           reads as a season-long record when it covers ~6 weeks. */}
       {s.played_without_logged_prediction > 0 && (
         <div className="rounded-lg border border-slate-700 bg-slate-800/40 px-4 py-3 text-sm text-slate-300">
-          <p>
-            <span className="font-semibold text-slate-200">
-              Prediction coverage:
-            </span>{' '}
-            {s.graded_games} of {s.completed_games} played games carry a model
-            prediction that was logged before tip-off. The other{' '}
-            {s.played_without_logged_prediction} show their final score only —
-            no prediction was recorded for them, so they are not counted as
-            misses and the accuracy figure above does not cover them.
+          <p data-testid="prediction-coverage">
+            Accuracy is based on the {s.graded_games} games with a pre-game forecast on record.
           </p>
-          <p className="text-slate-400 text-xs mt-1.5">
-            Games without a logged prediction display a rating-differential
-            estimate instead, labelled as such on each card. It is a season-long
-            net-rating difference plus a flat home-court constant, not the
-            per-game model, and it is never graded.
-          </p>
+          <InlineDrawer className="mt-1.5">
+            The other {s.played_without_logged_prediction} show a season-rating estimate, labelled on
+            each card and never graded.{' '}
+            <MethodologyLink href="/matchups/methodology/" />
+          </InlineDrawer>
         </div>
       )}
       <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-violet-400 via-violet-500/40 to-transparent" />

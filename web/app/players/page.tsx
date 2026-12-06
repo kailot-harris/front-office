@@ -4,6 +4,7 @@ import path from 'path';
 import { getPlayersData } from '@/lib/data';
 import { PlayersClient } from '@/components/PlayersClient';
 import { HowToRead } from '@/components/HowToRead';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 import { LeagueLeadersPanel } from '@/components/LeagueLeadersPanel';
 import type { PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
 
@@ -43,7 +44,8 @@ export default function PlayersPage() {
               </span>
             </h1>
             <p className="text-slate-400 text-sm mt-1">
-              Projected Games, MPG, Points, Rebounds, Assists, and Statistical Outlier Badges (|z| &gt; 2.0).
+              Players: projected games, minutes, points, rebounds and assists.{' '}
+              <MethodologyLink href="/methodology/#players" />
             </p>
             <div className="mt-2">
               <HowToRead pageKey="players">

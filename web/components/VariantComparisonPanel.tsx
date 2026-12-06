@@ -10,6 +10,7 @@ import type {
 } from '@/lib/types';
 import { ClassificationPanel } from '@/components/ClassificationPanel';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
+import { InlineDrawer, MethodologyLink } from '@/components/MethodologyNotes';
 import { exportToCsv, type CsvColumn } from '@/lib/exportToCsv';
 
 /**
@@ -204,13 +205,26 @@ export function buildSummaryLine(population: VariantPopulation): string {
     v?.classification ? String(v.classification.matrix.tp + v.classification.matrix.tn) : NOT_AVAILABLE;
   const games = production?.classification ? String(production.classification.games) : NOT_AVAILABLE;
   const prodText = production
-    ? `production called ${correct(production)} of ${games} correctly (${formatPct(production.classification?.metrics.accuracy)})`
-    : `production is ${NOT_AVAILABLE}`;
+    ? `the blend called ${correct(production)} right (${formatPct(production.classification?.metrics.accuracy)})`
+    : `the blend is ${NOT_AVAILABLE}`;
   const closest = others[0];
   if (!closest) {
-    return `On these ${games} games, ${prodText}; no other variant is graded yet.`;
+    return `On these ${games} games, ${prodText}; no other model is graded yet.`;
   }
-  return `On the same ${games} games, ${prodText}; the closest variant, ${closest.name}, called ${correct(closest)} correctly (${formatPct(closest.classification?.metrics.accuracy)}).`;
+  return `On the same ${games} games, ${prodText}; ${closest.name} called ${correct(closest)} (${formatPct(closest.classification?.metrics.accuracy)}).`;
+}
+
+/**
+ * Short drawer line for a population's grading window. The full grading note
+ * (written by the R pipeline) is shown on /variants/methodology instead of on
+ * the main page.
+ */
+export function gradingWindowLine(population: Pick<VariantPopulation, 'label' | 'note'>): string {
+  const since = population.note?.match(/logged from (\d{4}-\d{2}-\d{2})/)?.[1];
+  if (since) return `Graded on games since ${since} that have a logged breakdown by model.`;
+  const firstSentence = population.note?.match(/^.*?\.(?=\s|$)/)?.[0];
+  if (firstSentence && firstSentence.length <= 140) return firstSentence;
+  return population.label ? `Graded on: ${population.label}.` : 'Graded on the same games for every model.';
 }
 
 export interface FamilyGroup {
@@ -567,9 +581,8 @@ export const VariantComparisonPanel: React.FC<VariantComparisonPanelProps> = ({
         <div className="space-y-1">
           <h2 className="text-lg font-bold text-white">Variant comparison</h2>
           <p className="text-xs text-slate-400 max-w-2xl">
-            Each variant is graded on the <GlossaryTerm term="same games" /> as
-            the <GlossaryTerm term="production" /> forecast. Home team is the
-            forecast winner when its probability is 50% or more.
+            Each model in the blend, graded on the same games.{' '}
+            <MethodologyLink href="/variants/methodology/#grading">How grading works →</MethodologyLink>
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -626,7 +639,7 @@ export const VariantComparisonPanel: React.FC<VariantComparisonPanelProps> = ({
           <p className="text-sm text-slate-300" data-testid="variant-summary">
             {buildSummaryLine(activePop)}
           </p>
-          {activePop.note && <p className="text-xs text-amber-300/90">{activePop.note}</p>}
+          <InlineDrawer>{gradingWindowLine(activePop)}</InlineDrawer>
         </div>
         <PopulationTable
           key={activePop.id}

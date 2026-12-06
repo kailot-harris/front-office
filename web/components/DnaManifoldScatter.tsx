@@ -46,9 +46,7 @@ export const DnaManifoldScatter: React.FC<DnaManifoldScatterProps> = ({
             2D Stylistic Manifold Projection (t-SNE / PCA)
           </h4>
           <p className="text-[11px] text-slate-400">
-            Horizontal: Shot Creation & Playmaking Hub ⟵ Spot-Up / Finisher
-            <br />
-            Vertical: Paint Anchor & Rebound Engine ⟵ Perimeter Guard
+            X: style axis 1 (shot creation vs. spot-up) · Y: style axis 2 (paint vs. perimeter)
           </p>
         </div>
         <div className="flex items-center gap-2">

@@ -47,13 +47,11 @@ export default function CapSheetPage() {
               Archived Static Snapshot
             </p>
             <p className="text-slate-200 leading-relaxed">
-              The underlying <code className="font-mono text-amber-300">cba_cap_sheet.json</code>{' '}
-              dataset is a frozen historical snapshot archived on{' '}
+              Archived{' '}
               <time dateTime={snapshotDate} className="font-mono font-semibold text-white">
                 {snapshotDate}
               </time>
-              . No scheduled pipeline stage updates this payload (archived under issues #128, #140,
-              #141, and #209).
+              .
             </p>
           </div>
         </div>

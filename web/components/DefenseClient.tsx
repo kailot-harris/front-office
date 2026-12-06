@@ -2,12 +2,13 @@
 
 import React, { useState } from 'react';
 import { DefensiveProfile } from '@/lib/defenseTypes';
-import { DRAPM_POOLED_SEASON_LABEL, dRapmMeta, dRapmColorClass } from '@/lib/defenseTypes';
+import { dRapmMeta, dRapmColorClass } from '@/lib/defenseTypes';
 import { MatchupHeatmap } from './MatchupHeatmap';
 import { VersatilityScatter } from './VersatilityScatter';
 import { TeamLogo } from '@/components/TeamLogo';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
 import { HowToRead } from '@/components/HowToRead';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 import { Shield, Search, ChevronRight, Activity, Crosshair } from 'lucide-react';
 
 interface DefenseClientProps {
@@ -64,16 +65,8 @@ export const DefenseClient: React.FC<DefenseClientProps> = ({ initialProfiles })
             Defensive Versatility & Rim Protection Architecture
           </h1>
           <p className="text-sm text-slate-300 max-w-2xl mt-1">
-            Quantifying 1-through-5 switch entropy across all 15 WNBA rosters, rim contest field goal suppression,
-            rim deterrence, and ridge-fitted defensive RAPM.
-          </p>
-          <p className="text-xs text-slate-400 max-w-2xl mt-2">
-            Defensive RAPM comes from the ridge fit over {DRAPM_POOLED_SEASON_LABEL} seasons — a
-            multi-season career-to-date rating, not a 2026-only one — where 0 is league average and
-            higher is better defence. The {' '}
-            <span className="text-amber-400 font-semibold">amber &ldquo;est.&rdquo;</span> players had
-            no matching RAPM row, so they show a heuristic estimate from rebounds and assists instead;
-            that estimate is not RAPM and is not comparable to the fitted values.
+            Defense: switching, rim protection and defensive rating.{' '}
+            <MethodologyLink href="/defense/methodology/" />
           </p>
           <div className="mt-2">
             <HowToRead pageKey="defense">
@@ -286,7 +279,10 @@ export const DefenseClient: React.FC<DefenseClientProps> = ({ initialProfiles })
                     ? `+${selectedProfile.dRapm.toFixed(2)}`
                     : selectedProfile.dRapm.toFixed(2)}
                   {!dRapmMeta(selectedProfile).isReal && (
-                    <span className="ml-1.5 text-[11px] sm:text-[10px] font-semibold uppercase tracking-wide text-amber-400">
+                    <span
+                      className="ml-1.5 text-[11px] sm:text-[10px] font-semibold uppercase tracking-wide text-amber-400 cursor-help"
+                      title="Estimated from rebounds and assists; not comparable to fitted RAPM."
+                    >
                       est.
                     </span>
                   )}
