@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { getTeamsData, getMetadata, getActualTeamRecords } from '@/lib/data';
 import { StandingsClient } from '@/components/StandingsClient';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 
 export const metadata: Metadata = {
   title: 'Standings & Projections vs. Actual',
@@ -27,7 +28,8 @@ export default function StandingsPage() {
               </span>
             </h1>
             <p className="text-slate-400 text-sm mt-1">
-              Regular-season records, point differentials, and 44-game win pace compared against preseason ensemble projections.
+              Standings: records, point differential and win pace vs. projection.{' '}
+              <MethodologyLink href="/methodology/#standings" />
             </p>
           </div>
           <div className="flex items-center gap-3 text-xs text-slate-400">

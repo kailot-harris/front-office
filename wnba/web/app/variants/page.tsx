@@ -3,6 +3,7 @@ import { getTeamsData, getMetadata, getVariantComparison } from '@/lib/data';
 import { VariantsClient } from '@/components/VariantsClient';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
 import { HowToRead } from '@/components/HowToRead';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 
 export const metadata: Metadata = {
   title: 'Model Variants Breakout',
@@ -29,7 +30,8 @@ export default function VariantsPage() {
               </span>
             </h1>
             <p className="text-slate-400 text-sm mt-1">
-              Compare 1,000-season predictions across Production Bottom-Up BPM, Bayesian RAPM, Shot Quality & Fatigue, and 16-D Embeddings.
+              Each model in the blend, graded on the same games.{' '}
+              <MethodologyLink href="/variants/methodology/" />
             </p>
             <div className="mt-2">
               <HowToRead pageKey="variants">

@@ -2,8 +2,9 @@
 
 import React, { useState, useRef } from 'react';
 import { ClutchProfile } from '@/lib/clutchTypes';
-import { AlertCircle, Download } from 'lucide-react';
+import { Download } from 'lucide-react';
 import { exportSvgAsPng } from '@/lib/exportSvgAsPng';
+import { InlineDrawer } from '@/components/MethodologyNotes';
 
 interface PressureResiliencePlotProps {
   profiles: ClutchProfile[];
@@ -324,12 +325,9 @@ export const PressureResiliencePlot: React.FC<PressureResiliencePlotProps> = ({
         )}
       </div>
 
-      <div className="flex items-center gap-2 text-[11px] text-slate-400 pt-1 border-t border-slate-900">
-        <AlertCircle className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-        <span>
-          <strong>Real Play-by-Play Tracking</strong>: Clutch situations defined as 4th quarter or overtime, &le; 5:00 remaining, score margin &le; 5 points. Sourced from <code>cache/player_pbp_features.rds</code>. Players with &lt; 5 clutch FGA emit typed NA to prevent small-sample distortion.
-        </span>
-      </div>
+      <InlineDrawer className="pt-1 border-t border-slate-900">
+        Clutch = 4Q/OT, &le; 5:00, within 5. Under 5 shots: no rate shown.
+      </InlineDrawer>
     </div>
   );
 };

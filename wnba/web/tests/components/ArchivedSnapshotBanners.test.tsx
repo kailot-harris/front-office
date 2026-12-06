@@ -28,15 +28,14 @@ const capOverviewFixture: WnbaCbaLeagueOverview = {
 };
 
 describe('Archived static snapshot disclosures (#212)', () => {
-  it('/cap-sheet renders an explicit Archived Static Snapshot banner with snapshot date and pipeline disclosure', () => {
+  it('/cap-sheet renders an explicit Archived Static Snapshot banner with its snapshot date', () => {
     render(<CapSheetPage />);
 
     const banner = screen.getByTestId('archived-static-snapshot-banner');
     expect(banner.getAttribute('role')).toBe('note');
     expect(banner.textContent).toContain('Archived Static Snapshot');
-    expect(banner.textContent).toContain('2026-11-07');
-    expect(banner.textContent).toContain('cba_cap_sheet.json');
-    expect(banner.textContent).toMatch(/No scheduled pipeline stage updates/i);
+    expect(banner.textContent).toContain('Archived 2026-11-07.');
+    expect(banner.textContent).not.toMatch(/#128/);
     expect(screen.getByRole('heading', { name: /CBA Cap Sheet Archived/i })).toBeDefined();
   });
 
@@ -45,8 +44,7 @@ describe('Archived static snapshot disclosures (#212)', () => {
 
     const banner = screen.getByTestId('archived-static-snapshot-banner');
     expect(banner.textContent).toContain('Archived Static Snapshot');
-    expect(banner.textContent).toContain('2026-11-07');
-    expect(banner.textContent).toContain('cba_cap_sheet.json');
-    expect(banner.textContent).toMatch(/No scheduled pipeline stage updates/i);
+    expect(banner.textContent).toContain('Archived 2026-11-07.');
+    expect(banner.textContent).not.toMatch(/#128/);
   });
 });
