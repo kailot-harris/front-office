@@ -10,6 +10,9 @@
 #
 # Never touches models, projections, ratings, rotation files, or existing
 # data$explainability; preserves existing metadata and team display fields.
+# When it creates a detail file for a game that only had
+# explainability/<id>.json, it folds that attribution into data$explainability
+# and removes the standalone file, as the morning build does (#147).
 # ==============================================================================
 
 suppressPackageStartupMessages({
@@ -465,7 +468,8 @@ espn_summary_to_game_detail_inputs <- function(summary, game_id, game_date = NUL
 #' @param season Optional integer season override when creating missing files.
 #' @param season_label Optional character season_label override when creating
 #'   missing files.
-#' @return list(status, n_targets, n_updated, n_failed, updated_ids, failed_ids, files)
+#' @return list(status, n_targets, n_updated, n_failed, updated_ids, failed_ids, files,
+#'   explainability_removed_ids)
 refresh_game_details <- function(matchups,
                                  games_dir = if (exists("WEB_GAMES_DIR", inherits = TRUE)) get("WEB_GAMES_DIR", inherits = TRUE) else file.path(WEB_DATA_DIR, "games"),
                                  fetch_summary = rgd_espn_fetch_summary,
@@ -595,6 +599,7 @@ refresh_game_details <- function(matchups,
   n_updated <- 0L
   n_failed <- n_parse_err
   updated_ids <- character(0)
+  explainability_removed_ids <- character(0)
   files <- character(0)
   gen_at <- format(now, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
 
@@ -609,6 +614,17 @@ refresh_game_details <- function(matchups,
       if (is.null(summary)) {
         stop("ESPN summary fetch returned NULL", call. = FALSE)
       }
+
+      # Attribution lives in exactly one file (#147). A game that only had
+      # explainability/<id>.json gets it folded into data.explainability here;
+      # the standalone file is removed after a successful write below.
+      expl_path <- file.path(dirname(games_dir), "explainability", sprintf("%s.json", gid))
+      folded_expl <- NULL
+      if (is.null(ed$explainability) && file.exists(expl_path)) {
+        ef <- tryCatch(jsonlite::fromJSON(expl_path, simplifyVector = FALSE), error = function(e) NULL)
+        if (is.list(ef) && !is.null(ef$data)) folded_expl <- ef$data
+      }
+      detail_expl <- ed$explainability %||% folded_expl
 
       ex_date <- ed$game_date %||% t$row_date
       inputs <- espn_summary_to_game_detail_inputs(summary, gid, game_date = ex_date)
@@ -636,7 +652,7 @@ refresh_game_details <- function(matchups,
         home_team_meta  = home_meta,
         generated_at    = gen_at,
         schema_ver      = ex$schema_version %||% .rgd_gbd_env$GAME_DETAIL_SCHEMA_VERSION,
-        explainability  = ed$explainability,
+        explainability  = detail_expl,
         log_fn          = log_fn,
         pbp_game        = inputs$pbp
       )
@@ -659,7 +675,7 @@ refresh_game_details <- function(matchups,
       if (!is.null(ed$slate_label)) payload$data$slate_label <- as.character(ed$slate_label)
       if (!is.null(ex$season)) payload$season <- as.integer(ex$season)
       if (!is.null(ex$season_label)) payload$season_label <- as.character(ex$season_label)
-      payload$data$explainability <- ed$explainability
+      payload$data$explainability <- detail_expl
 
       if (!is.null(source) && is.character(source) && length(source) == 1L && nzchar(source) &&
           is.null(ed$explainability)) {
@@ -673,14 +689,22 @@ refresh_game_details <- function(matchups,
       }
 
       wrote <- .rgd_gbd_env$write_game_json_if_changed(payload, path)
-      list(ok = TRUE, wrote = isTRUE(wrote))
+      removed_expl <- FALSE
+      if (!is.null(payload$data$explainability) && file.exists(expl_path)) {
+        removed_expl <- isTRUE(file.remove(expl_path))
+      }
+      list(ok = TRUE, wrote = isTRUE(wrote), removed_expl = removed_expl)
     }, error = function(e) {
       log_fn(sprintf("refresh_game_details %s: failed (%s); existing file left unchanged",
                      gid, conditionMessage(e)))
-      list(ok = FALSE, wrote = FALSE)
+      list(ok = FALSE, wrote = FALSE, removed_expl = FALSE)
     })
 
     if (isTRUE(ok$ok)) {
+      if (isTRUE(ok$removed_expl)) {
+        explainability_removed_ids <- c(explainability_removed_ids, gid)
+        files <- c(files, file.path(dirname(games_dir), "explainability", sprintf("%s.json", gid)))
+      }
       if (isTRUE(ok$wrote)) {
         n_updated <- n_updated + 1L
         updated_ids <- c(updated_ids, gid)
@@ -709,6 +733,7 @@ refresh_game_details <- function(matchups,
     n_failed    = n_failed,
     updated_ids = updated_ids,
     failed_ids  = failed_ids,
-    files       = files
+    files       = files,
+    explainability_removed_ids = explainability_removed_ids
   )
 }

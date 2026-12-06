@@ -454,6 +454,12 @@ refresh_live_results <- function(dates = NULL,
           payload$matchups$has_game_detail[hit] <<- TRUE
           changed_flags <- TRUE
         }
+        # Attribution now lives inside games/<id>.json (#147); the standalone
+        # explainability/<id>.json was folded in and removed.
+        if ("has_explainability" %in% names(payload$matchups) && any(.rlr_is_true(payload$matchups$has_explainability[hit]))) {
+          payload$matchups$has_explainability[hit] <<- FALSE
+          changed_flags <- TRUE
+        }
       }
       if (changed_flags) {
         payload$generated_at <<- format(now, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
