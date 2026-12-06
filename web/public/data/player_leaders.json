@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-06T09:35:44Z",
+  "generated_at": "2026-12-06T22:01:07Z",
   "season": "2026",
   "season_type": "REG",
   "through_date": "2026-12-03",
@@ -1418,7 +1418,7 @@
       "unit_label": "designed carries",
       "minimum_full_season": 100,
       "minimum_constant": "LEADERS_MIN_DESIGNED_CARRIES_RUSHING_RATES",
-      "through_date": "2026-11-30",
+      "through_date": "2026-12-03",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -1457,17 +1457,6 @@
         },
         {
           "rank": 3,
-          "player_id": "00-0038134",
-          "player": "Kenneth Walker III",
-          "team": "KC",
-          "position": "RB",
-          "value": 2.5094,
-          "sample": 159,
-          "required": 64.7,
-          "team_games_played": 11
-        },
-        {
-          "rank": 4,
           "player_id": "00-0040719",
           "player": "Bhayshul Tuten",
           "team": "JAX",
@@ -1478,7 +1467,7 @@
           "team_games_played": 11
         },
         {
-          "rank": 5,
+          "rank": 4,
           "player_id": "00-0038611",
           "player": "Chris Rodriguez Jr.",
           "team": "JAX",
@@ -1487,6 +1476,17 @@
           "sample": 75,
           "required": 64.7,
           "team_games_played": 11
+        },
+        {
+          "rank": 5,
+          "player_id": "00-0038134",
+          "player": "Kenneth Walker III",
+          "team": "KC",
+          "position": "RB",
+          "value": 2.3575,
+          "sample": 179,
+          "required": 70.6,
+          "team_games_played": 12
         },
         {
           "rank": 6,
@@ -2522,7 +2522,7 @@
       "unit_label": "season total",
       "minimum_full_season": null,
       "minimum_constant": null,
-      "through_date": "2026-11-30",
+      "through_date": "2026-12-03",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -2532,8 +2532,8 @@
       "source": "nflreadr::load_pfr_advstats(stat_type = \"def\")",
       "refresh": "pipeline_and_evening",
       "formula": "sum(PFR def_pressures)",
-      "candidates": 845,
-      "qualified_count": 553,
+      "candidates": 846,
+      "qualified_count": 554,
       "excluded_no_value": 0,
       "notes": null,
       "leaders": [
@@ -2561,21 +2561,21 @@
         },
         {
           "rank": 3,
-          "player_id": "00-0039924",
-          "player": "Dallas Turner",
-          "team": "MIN",
-          "position": "LB",
-          "value": 31,
-          "sample": null,
-          "required": null,
-          "team_games_played": 11
-        },
-        {
-          "rank": 3,
           "player_id": "00-0037192",
           "player": "George Karlaftis III",
           "team": "KC",
           "position": "DE",
+          "value": 34,
+          "sample": null,
+          "required": null,
+          "team_games_played": 12
+        },
+        {
+          "rank": 4,
+          "player_id": "00-0039924",
+          "player": "Dallas Turner",
+          "team": "MIN",
+          "position": "LB",
           "value": 31,
           "sample": null,
           "required": null,
@@ -2616,6 +2616,17 @@
         },
         {
           "rank": 8,
+          "player_id": "00-0039137",
+          "player": "Byron Young",
+          "team": "LA",
+          "position": "LB",
+          "value": 26,
+          "sample": null,
+          "required": null,
+          "team_games_played": 12
+        },
+        {
+          "rank": 8,
           "player_id": "00-0035248",
           "player": "Zach Allen",
           "team": "DEN",
@@ -2626,22 +2637,11 @@
           "team_games_played": 11
         },
         {
-          "rank": 9,
+          "rank": 10,
           "player_id": "00-0035272",
           "player": "Andrew Van Ginkel",
           "team": "MIN",
           "position": "OLB",
-          "value": 25,
-          "sample": null,
-          "required": null,
-          "team_games_played": 11
-        },
-        {
-          "rank": 9,
-          "player_id": "00-0034163",
-          "player": "Jacob Martin",
-          "team": "TEN",
-          "position": "DE",
           "value": 25,
           "sample": null,
           "required": null,
@@ -3035,6 +3035,7 @@
     "players": "nflreadr::load_players() for the pfr -> gsis link (09:00 pipeline)",
     "pfr_rush": "nflreadr::load_pfr_advstats(stat_type = \"rush\") (09:00 pipeline)",
     "pfr_def": "nflreadr::load_pfr_advstats(stat_type = \"def\") (09:00 pipeline)",
-    "study": "tools/leader_reliability_study.R at 75998e2d55f705d76f4ee4530829d01f81122894"
+    "study": "tools/leader_reliability_study.R at 75998e2d55f705d76f4ee4530829d01f81122894",
+    "evening_refresh": "Non-model cards rebuilt by tools/refresh_live_results.R from the nflverse release files at 2026-12-06T22:01:07Z; total EPA copied from the 09:00 run"
   }
 }
