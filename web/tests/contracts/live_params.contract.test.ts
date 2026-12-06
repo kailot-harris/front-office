@@ -34,13 +34,33 @@ export const LiveParamsSchema = z
     sport: z.literal('nba'),
     season_label: z.string().regex(/^\d{4}-\d{2}$/),
     model_version: z.string().min(1),
+    accountability_start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     win_probability: z
       .object({
         margin_sigma: finite.positive(),
         home_court_points: finite,
         points_per_possession: finite.positive(),
         offensive_rebound_rate: finite.min(0).max(1),
+        injury_attenuation: finite.min(0).max(1),
         formula: z.string().min(1),
+      })
+      .strict(),
+    player_values: z
+      .object({
+        replacement_rapm: finite,
+        attenuation: finite.min(0).max(1),
+        n_players: z.number().int().nonnegative(),
+        source: z.string().min(1),
+        by_athlete_id: z.record(
+          z
+            .object({
+              name: z.string().min(1),
+              team: z.string().min(1),
+              mpg: finite.nonnegative(),
+              impact_pts: finite.nonnegative(),
+            })
+            .strict(),
+        ),
       })
       .strict(),
     elo: z

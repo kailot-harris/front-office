@@ -119,7 +119,15 @@ export default function MatchupsPage() {
         the two are never averaged together.
       </HowToReadDisclosure>
 
-      <LiveTonight games={liveGames} sigma={liveParams.sigma} possession={liveParams.possession} season={liveSeason} />
+      <LiveTonight
+        games={liveGames}
+        sigma={liveParams.sigma}
+        possession={liveParams.possession}
+        playerValues={liveParams.playerValues}
+        accountabilityGames={dataset.matchups}
+        accountabilityStartDate={liveParams.accountabilityStartDate}
+        season={liveSeason}
+      />
 
       <Suspense fallback={null}>
         <MatchupsClient dataset={dataset} />

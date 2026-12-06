@@ -115,17 +115,123 @@ export interface WpInput {
   sigma: number;
   /** Possession term in home points (0 or omitted: score only). */
   possessionPoints?: number;
+  /** Net home margin shift (points per 48 min) from late scratches & official ruled-out injuries. */
+  injuryAdj?: number;
 }
 
 const settled = (lead: number) => (lead > 0 ? 1 : lead < 0 ? 0 : 0.5);
 
-/** Live probability that the home team wins. */
-export function liveHomeWp({ state, lead, period, clockSec, margin, sigma, possessionPoints = 0 }: WpInput): number {
-  if (state === 'pre') return normCdf(margin / sigma);
+/** Live probability that the home team wins. Mirrors R/live_wp.R live_home_wp(). */
+export function liveHomeWp({
+  state,
+  lead,
+  period,
+  clockSec,
+  margin,
+  sigma,
+  possessionPoints = 0,
+  injuryAdj = 0,
+}: WpInput): number {
+  const adjMargin = margin + injuryAdj;
+  if (state === 'pre') return normCdf(adjMargin / sigma);
   if (state === 'post') return settled(lead);
   const f = remainingFraction(period, clockSec);
   if (f <= 0) return settled(lead); // tied at 0.0 goes to overtime: a coin flip until OT starts
-  return normCdf((lead + possessionPoints + margin * f) / (sigma * Math.sqrt(f)));
+  return normCdf((lead + possessionPoints + adjMargin * f) / (sigma * Math.sqrt(f)));
+}
+
+/** End-of-quarter heave detector: Q1-Q3, <= 3s left, long heave / >= 35-foot shot. Mirrors R/live_wp.R. */
+export function isEoqHeave(period: number, clockSec: number, playText = ''): boolean {
+  if (!Number.isFinite(period) || !Number.isFinite(clockSec) || period < 1 || period >= REGULATION_PERIODS || clockSec > 3) {
+    return false;
+  }
+  return /heave|half[- ]?court|[3-9]\d-foot/i.test(playText);
+}
+
+/** Intentional foul detector: Q4/OT, <= 60s left, margin 1..8 pts, personal/take foul. Mirrors R/live_wp.R. */
+export function isIntentionalFoul(
+  period: number,
+  clockSec: number,
+  lead: number,
+  playText = '',
+  playType = '',
+): boolean {
+  const absLead = Math.abs(lead);
+  if (!Number.isFinite(period) || !Number.isFinite(clockSec) || period < REGULATION_PERIODS || clockSec > 60 || absLead < 1 || absLead > 8) {
+    return false;
+  }
+  return /personal take foul|intentional foul|personal foul/i.test(`${playType} ${playText}`);
+}
+
+export interface PlayerValueEntry {
+  name: string;
+  team: string;
+  mpg: number;
+  impact_pts: number;
+}
+
+export interface LivePlayerValues {
+  replacement_rapm: number;
+  attenuation: number;
+  n_players: number;
+  source?: string;
+  by_athlete_id: Readonly<Record<string, PlayerValueEntry>>;
+}
+
+export interface LiveInjuryItem {
+  athleteId: string;
+  name: string;
+  teamId: string;
+  status: string;
+}
+
+export interface InjuryAdjustment {
+  homeDeltaPts: number;
+  awayDeltaPts: number;
+  /** Net shift to home expected margin (awayDeltaPts - homeDeltaPts). */
+  netHomeAdj: number;
+  playersOut: { athleteId: string; name: string; side: 'home' | 'away'; impactPts: number }[];
+}
+
+const RULED_OUT_RE = /\b(out|ruled out|inactive|doubtful - out)\b/i;
+
+/**
+ * Compute net home margin shift from official ruled-out / late-scratch injuries
+ * using R-exported player_values from live_params.json. Mirrors R/live_wp.R.
+ */
+export function computeInjuryAdjustment(
+  injuries: readonly LiveInjuryItem[],
+  playerValues: LivePlayerValues | null | undefined,
+  homeTeamId: string,
+  awayTeamId: string,
+): InjuryAdjustment {
+  if (!playerValues || !injuries.length) {
+    return { homeDeltaPts: 0, awayDeltaPts: 0, netHomeAdj: 0, playersOut: [] };
+  }
+  const seen = new Set<string>();
+  let homeDelta = 0;
+  let awayDelta = 0;
+  const playersOut: InjuryAdjustment['playersOut'] = [];
+
+  for (const inj of injuries) {
+    if (!RULED_OUT_RE.test(inj.status)) continue;
+    if (seen.has(inj.athleteId)) continue;
+    const entry = playerValues.by_athlete_id[inj.athleteId];
+    if (!entry || !Number.isFinite(entry.impact_pts) || entry.impact_pts <= 0) continue;
+    const side = inj.teamId === homeTeamId ? 'home' : inj.teamId === awayTeamId ? 'away' : null;
+    if (!side) continue;
+    seen.add(inj.athleteId);
+    if (side === 'home') homeDelta += entry.impact_pts;
+    else awayDelta += entry.impact_pts;
+    playersOut.push({ athleteId: inj.athleteId, name: entry.name || inj.name, side, impactPts: entry.impact_pts });
+  }
+
+  return {
+    homeDeltaPts: Math.round(homeDelta * 100) / 100,
+    awayDeltaPts: Math.round(awayDelta * 100) / 100,
+    netHomeAdj: Math.round((awayDelta - homeDelta) * 100) / 100,
+    playersOut,
+  };
 }
 
 export type ScriptStatus = 'on_script' | 'home_ahead' | 'away_ahead';

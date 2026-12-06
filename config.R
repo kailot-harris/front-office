@@ -118,6 +118,12 @@ HCA_POINTS          <- 2.40  # Home-court advantage in points (matches predictio
 # is docs/live_possession_backtest.md. Re-run the script each season.
 LIVE_POINTS_PER_POSSESSION <- 1.117
 LIVE_OFFENSIVE_REBOUND_RATE <- 0.305
+# Live injury adjustment attenuation (NBA_analytics#352): fraction of a missing
+# player's RAPM-above-replacement impact retained after minutes redistribute to
+# teammates. Exported via tools/export_live_params.R into live_params.json.
+LIVE_INJURY_ATTENUATION <- 0.75
+# Start date for public live model accountability (NBA_analytics#350 / #353).
+LIVE_ACCOUNTABILITY_START_DATE <- "2026-12-04"
 # Engine/model version. The one copy: run_full_pipeline.R's ">>> NBA QUANTITATIVE ENGINE
 # v<MODEL_VERSION> STARTED" banner and live_params.json (NBA_analytics#350) both read it.
 MODEL_VERSION       <- "5.0"

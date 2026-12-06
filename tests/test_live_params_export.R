@@ -122,9 +122,20 @@ ok("pipeline banner reads MODEL_VERSION", any(grepl("ENGINE v%s STARTED", pipe, 
 
 lp_file <- jsonlite::fromJSON(src$WEB_JSON_LIVE_PARAMS, simplifyVector = FALSE)
 cw_file <- jsonlite::fromJSON(src$WEB_JSON_TEAM_CROSSWALK, simplifyVector = FALSE)
-strip <- function(x) { x$generated_at <- NULL; x }
+have_pv_caches <- file.exists(file.path("cache", "rapm_ratings.rds")) &&
+  file.exists(file.path("cache", "nba_player_box_2027.rds"))
+strip <- function(x) {
+  x$generated_at <- NULL
+  if (!have_pv_caches) x$player_values <- NULL
+  x
+}
 norm <- function(x) jsonlite::fromJSON(lp_env$.lp_json_text(x), simplifyVector = FALSE)
 ok("committed live_params.json matches a fresh build", identical(strip(lp_file), strip(norm(lp))))
+ok("committed live_params.json carries valid player_values block",
+   is.list(lp_file$player_values) &&
+     is.numeric(lp_file$player_values$n_players) &&
+     lp_file$player_values$n_players > 0L &&
+     identical(lp_file$player_values$attenuation, src$LIVE_INJURY_ATTENUATION))
 ok("committed team_crosswalk.json matches a fresh build",
    identical(strip(cw_file), strip(norm(lp_env$build_team_crosswalk(src, now)))))
 ok("committed crosswalk lists 30 distinct teams",

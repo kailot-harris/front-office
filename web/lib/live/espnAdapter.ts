@@ -9,7 +9,7 @@
  * the UI shows "live data unavailable" rather than a wrong number.
  */
 import { z } from 'zod';
-import type { GamePhase } from '@/lib/live/liveWp';
+import type { GamePhase, LiveInjuryItem } from '@/lib/live/liveWp';
 
 export const ESPN_DEFAULT_BASE = 'https://site.api.espn.com';
 const NBA_PATH = '/apis/site/v2/sports/basketball/nba';
@@ -303,9 +303,46 @@ export function parseClock(display: string): number | null {
   return null;
 }
 
-export type ParsedSummary = { ok: true; plays: LivePlay[]; skipped: number; box: LiveBox | null } | { ok: false; error: string };
+const InjuryTeamBlockSchema = z.object({
+  team: z.object({ id: z.string().min(1) }),
+  injuries: z
+    .array(
+      z.object({
+        status: z.string().min(1),
+        athlete: z.object({
+          id: z.string().min(1),
+          displayName: z.string().min(1),
+        }),
+      }),
+    )
+    .optional(),
+});
 
-/** Plays in game order (ESPN's feed order, not sequenceNumber) plus the box score. Individual malformed plays are skipped and counted; a summary
+/** Whitelist ESPN summary injuries[] into LiveInjuryItem[] (drops all non-whitelisted fields). */
+export function adaptInjuries(raw: unknown): LiveInjuryItem[] {
+  if (!Array.isArray(raw)) return [];
+  const out: LiveInjuryItem[] = [];
+  for (const block of raw) {
+    const parsed = InjuryTeamBlockSchema.safeParse(block);
+    if (!parsed.success) continue;
+    const teamId = parsed.data.team.id;
+    for (const item of parsed.data.injuries ?? []) {
+      out.push({
+        athleteId: item.athlete.id,
+        name: item.athlete.displayName,
+        teamId,
+        status: item.status,
+      });
+    }
+  }
+  return out;
+}
+
+export type ParsedSummary =
+  | { ok: true; plays: LivePlay[]; skipped: number; box: LiveBox | null; injuries: LiveInjuryItem[] }
+  | { ok: false; error: string };
+
+/** Plays in game order (ESPN's feed order, not sequenceNumber) plus the box score and whitelisted injury statuses. Individual malformed plays are skipped and counted; a summary
  *  where most plays fail is treated as unavailable rather than drawn from a fraction of the game. */
 export function adaptSummary(raw: unknown): ParsedSummary {
   const parsed = SummarySchema.safeParse(raw);
@@ -342,7 +379,8 @@ export function adaptSummary(raw: unknown): ParsedSummary {
   if (total > 0 && skipped / total > 0.5) return { ok: false, error: `${skipped} of ${total} plays failed the schema` };
   plays.sort((a, b) => a.order - b.order);
   const box = adaptBox((raw as { boxscore?: unknown }).boxscore);
-  return { ok: true, plays, skipped, box };
+  const injuries = adaptInjuries((raw as { injuries?: unknown }).injuries);
+  return { ok: true, plays, skipped, box, injuries };
 }
 
 /** ET calendar date(s) to ask the scoreboard for. Before 06:00 ET last night's games may still be on. */

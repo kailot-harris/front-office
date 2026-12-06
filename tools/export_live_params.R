@@ -34,6 +34,9 @@ lp_load_sources <- function(root = ".") {
   env <- new.env(parent = globalenv())
   sys.source(file.path(root, "config.R"), envir = env)
   sys.source(file.path(root, "R", "elo.R"), envir = env)
+  if (file.exists(file.path(root, "R", "live_wp.R"))) {
+    sys.source(file.path(root, "R", "live_wp.R"), envir = env)
+  }
   env
 }
 
@@ -53,6 +56,8 @@ LIVE_PARAMS_SOURCES <- list(
   "win_probability.home_court_points" = "config.R HCA_POINTS",
   "win_probability.points_per_possession" = "config.R LIVE_POINTS_PER_POSSESSION",
   "win_probability.offensive_rebound_rate" = "config.R LIVE_OFFENSIVE_REBOUND_RATE",
+  "win_probability.injury_attenuation" = "config.R LIVE_INJURY_ATTENUATION",
+  "accountability_start_date"      = "config.R LIVE_ACCOUNTABILITY_START_DATE",
   "elo.k"                          = "R/elo.R ELO_K",
   "elo.home_advantage"             = "R/elo.R ELO_HOME_ADV",
   "elo.mean"                       = "R/elo.R ELO_MEAN",
@@ -65,7 +70,28 @@ LIVE_PARAMS_SOURCES <- list(
   "elo.mov_multiplier.elo_diff_coef" = "R/elo.R ELO_MOV_ELO_DIFF_COEF"
 )
 
-build_live_params <- function(env, now = Sys.time()) {
+.lp_build_player_values <- function(env, root = ".") {
+  att <- .lp_get(env, "LIVE_INJURY_ATTENUATION")
+  rapm_path <- file.path(root, "cache", "rapm_ratings.rds")
+  pb_path   <- file.path(root, "cache", "nba_player_box_2027.rds")
+  if (!exists("build_live_player_values", envir = env, inherits = FALSE) ||
+      !file.exists(rapm_path) || !file.exists(pb_path)) {
+    return(list(
+      replacement_rapm = 0,
+      attenuation      = att,
+      n_players        = 0L,
+      source           = "cache/rapm_ratings.rds + cache/nba_player_box_2027.rds (absent in this clone)",
+      by_athlete_id    = stats::setNames(list(), character(0))
+    ))
+  }
+  rapm_df <- as.data.frame(readRDS(rapm_path))
+  pb_df   <- as.data.frame(readRDS(pb_path))
+  pv <- env$build_live_player_values(rapm_df, pb_df, attenuation = att)
+  pv$source <- "cache/rapm_ratings.rds + cache/nba_player_box_2027.rds (R/live_wp.R build_live_player_values)"
+  pv
+}
+
+build_live_params <- function(env, now = Sys.time(), root = ".") {
   g <- function(field) .lp_get(env, sub("^.* ", "", LIVE_PARAMS_SOURCES[[field]]))
   list(
     schema_version = LIVE_PARAMS_SCHEMA_VERSION,
@@ -73,18 +99,22 @@ build_live_params <- function(env, now = Sys.time()) {
     sport          = "nba",
     season_label   = .lp_get(env, "season_label")(),
     model_version  = g("model_version"),
+    accountability_start_date = g("accountability_start_date"),
     win_probability = list(
       margin_sigma      = g("win_probability.margin_sigma"),
       home_court_points = g("win_probability.home_court_points"),
       points_per_possession  = g("win_probability.points_per_possession"),
       offensive_rebound_rate = g("win_probability.offensive_rebound_rate"),
+      injury_attenuation     = g("win_probability.injury_attenuation"),
       formula = paste(
         "P(home win) = pnorm((expected home margin) / margin_sigma); home_court_points is added to the home side's expected margin.",
-        "In game: pnorm((lead + a + m * f) / (margin_sigma * sqrt(f))), f = share of regulation left, m = pre-game margin,",
+        "In game: pnorm((lead + a + (m + injury_adj) * f) / (margin_sigma * sqrt(f))), f = share of regulation left, m = pre-game margin,",
+        "injury_adj = net home margin shift from late scratches & official ruled-out players (player_values),",
         "a = +points_per_possession/2 with the home ball, -points_per_possession/2 with the away ball, and after a miss",
-        "(2 * offensive_rebound_rate - 1) * points_per_possession/2 for the shooter's side (docs/live_possession_backtest.md)."
+        "(2 * offensive_rebound_rate - 1) * points_per_possession/2 for the shooter's side (docs/live_possession_backtest.md, docs/live_wp_calibration.md)."
       )
     ),
+    player_values = .lp_build_player_values(env, root = root),
     elo = list(
       k                       = g("elo.k"),
       home_advantage          = g("elo.home_advantage"),
@@ -145,7 +175,7 @@ build_team_crosswalk <- function(env, now = Sys.time()) {
 
 run_export_live_params <- function(root = ".", now = Sys.time()) {
   env <- lp_load_sources(root)
-  lp <- build_live_params(env, now)
+  lp <- build_live_params(env, now, root = root)
   cw <- build_team_crosswalk(env, now)
   lp_path <- .lp_get(env, "WEB_JSON_LIVE_PARAMS")
   cw_path <- .lp_get(env, "WEB_JSON_TEAM_CROSSWALK")

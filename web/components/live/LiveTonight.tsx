@@ -15,7 +15,10 @@ import {
   pregameMargin,
   REGULATION_SEC,
   upsetStatus,
+  type LivePlayerValues,
 } from '@/lib/live/liveWp';
+import { computeExcitementIndex } from '@/lib/live/excitement';
+import { computeAccountability, type AccountabilityGameInput } from '@/lib/live/accountability';
 import { gameSecondsAt } from '@/lib/live/liveClock';
 import type { SeasonLine } from '@/lib/live/hotCold';
 import { useLiveScoreboard } from './useLiveFeed';
@@ -36,6 +39,12 @@ export interface LiveTonightProps {
   sigma: number;
   /** Possession term inputs (live_params.json); the game detail panel uses them, the cards stay score-only. */
   possession?: PossessionParams;
+  /** R-exported player value model for late scratches & official ruled-out injuries (#352). */
+  playerValues?: LivePlayerValues | null;
+  /** Logged completed games for the public model accountability bar (#353). */
+  accountabilityGames?: readonly AccountabilityGameInput[];
+  /** Start date for logged accountability (config.R LIVE_ACCOUNTABILITY_START_DATE via live_params.json). */
+  accountabilityStartDate?: string;
   /** Season totals by ESPN athlete id, for the "Hot & cold" tab. */
   season?: Readonly<Record<string, SeasonLine>>;
   /** Test hook: the clock used to decide which games are "today". */
@@ -92,6 +101,7 @@ function LiveCard({ tracked, live, invalid, feedDown, sigma, open, onToggle, his
   const upset = upsetStatus(pregameProb, live.state, wp, lead);
   const clutch = isClutch(live.state, live.period, live.clockSec, lead);
   const mvr = live.state === 'in' ? modelVsReality(lead, pm.margin, sigma, elapsedFraction(live.period, live.clockSec)) : null;
+  const excitement = computeExcitementIndex(history);
   const underdogAbbr = upset.underdog === 'home' ? tracked.home_team : upset.underdog === 'away' ? tracked.away_team : null;
 
 
@@ -152,6 +162,14 @@ function LiveCard({ tracked, live, invalid, feedDown, sigma, open, onToggle, his
               : `Model vs. reality: ${mvr.status === 'home_ahead' ? tracked.home_team : tracked.away_team} ahead of the projection`}
           </span>
         )}
+        {excitement && (
+          <span
+            data-testid={`live-card-excitement-${tracked.game_id}`}
+            className="px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/30"
+          >
+            Excitement {excitement.score.toFixed(1)}/10 · {excitement.tier}
+          </span>
+        )}
       </div>
 
       <WpCurve points={history} label={`${tracked.home_team} win probability since this page opened`} />
@@ -166,8 +184,18 @@ function LiveCard({ tracked, live, invalid, feedDown, sigma, open, onToggle, his
 }
 
 const NO_SEASON: Readonly<Record<string, SeasonLine>> = {};
+const NO_ACCOUNTABILITY: readonly AccountabilityGameInput[] = [];
 
-export function LiveTonight({ games, sigma, possession, season = NO_SEASON, now }: LiveTonightProps) {
+export function LiveTonight({
+  games,
+  sigma,
+  possession,
+  playerValues = null,
+  accountabilityGames = NO_ACCOUNTABILITY,
+  accountabilityStartDate = '2026-12-04',
+  season = NO_SEASON,
+  now,
+}: LiveTonightProps) {
   // "Today" is decided in the browser after mount: the page is prerendered on the build date,
   // so deciding it during render would mismatch on hydration whenever the reader's date differs.
   const [clientNow, setClientNow] = useState<Date | null>(now ?? null);
@@ -182,6 +210,11 @@ export function LiveTonight({ games, sigma, possession, season = NO_SEASON, now 
   const ids = useMemo(() => today.map((g) => g.game_id), [today]);
   const feed = useLiveScoreboard(ids);
   const [openId, setOpenId] = useState<string | null>(null);
+
+  const accountability = useMemo(
+    () => computeAccountability(accountabilityGames, accountabilityStartDate),
+    [accountabilityGames, accountabilityStartDate],
+  );
 
   // In-memory WP history per game for the small curve (since the page opened).
   const historyRef = useRef<Record<string, { x: number; y: number }[]>>({});
@@ -209,15 +242,53 @@ export function LiveTonight({ games, sigma, possession, season = NO_SEASON, now 
           {anyLive ? <Radio className="w-4 h-4 text-rose-400" /> : <Activity className="w-4 h-4 text-orange-400" />}
           Live tonight
         </h2>
-        <span className="text-[11px] font-mono uppercase px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30">
-          Beta: no injury adjustment yet
-        </span>
-        {feed.status === 'unavailable' && <span className="text-xs text-slate-400 font-mono">Live data unavailable; retrying</span>}
+        {feed.stalled && (
+          <span
+            data-testid="live-feed-stalled"
+            className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30"
+          >
+            Live feed stalled — retrying
+          </span>
+        )}
+        {!feed.stalled && feed.status === 'unavailable' && (
+          <span className="text-xs text-slate-400 font-mono">Live data unavailable; retrying</span>
+        )}
       </div>
       <p className="text-xs text-slate-400 max-w-3xl">
-        Live win probability starts from the model&apos;s logged pre-game projection and updates with the score and the time left.
-        It does not yet account for injuries or players ruled out during the game.
+        Live win probability starts from the model&apos;s logged pre-game projection, updates with the score, possession, and time left,
+        and applies R-fitted player-value adjustments for late scratches and official ruled-out injuries.
       </p>
+      {accountability.graded > 0 && (
+        <div
+          data-testid="live-accountability-bar"
+          className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-slate-800 bg-surface-raised/60 px-3.5 py-2 text-xs font-mono text-slate-300"
+        >
+          <span className="text-slate-400 uppercase tracking-wide text-[11px]">
+            Model accountability (logged since {accountability.sinceDate})
+          </span>
+          <span>
+            <strong className="text-white">
+              {accountability.correct}/{accountability.graded}
+            </strong>{' '}
+            ({accountability.accuracyPct?.toFixed(1)}%)
+          </span>
+          {accountability.brierScore != null && (
+            <span>
+              Brier <strong className="text-white">{accountability.brierScore.toFixed(3)}</strong>
+            </span>
+          )}
+          <span>
+            Upsets <strong className="text-white">{accountability.upsetCount}</strong>
+            {accountability.biggestUpset && (
+              <span className="text-slate-400">
+                {' '}
+                (biggest: {accountability.biggestUpset.winner} over {accountability.biggestUpset.loser} at{' '}
+                {pct(accountability.biggestUpset.winnerPregameProb)})
+              </span>
+            )}
+          </span>
+        </div>
+      )}
       <div className="grid gap-3 md:grid-cols-2">
         {today.map((g) => (
           <LiveCard
@@ -243,6 +314,7 @@ export function LiveTonight({ games, sigma, possession, season = NO_SEASON, now 
           margin={openPm.margin}
           sigma={sigma}
           possession={possession}
+          playerValues={playerValues}
           season={season}
         />
       )}
