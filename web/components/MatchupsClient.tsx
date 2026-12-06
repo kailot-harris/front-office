@@ -476,7 +476,7 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ index, initialMa
                           </span>
                         ) : m.prediction_correct === false ? (
                           <span className="text-amber-400 font-bold px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/20 text-[11px] sm:text-[10px] inline-flex items-center gap-1">
-                            <XCircle className="w-2.5 h-2.5" /> Miss
+                            <XCircle className="w-2.5 h-2.5" /> Upset
                           </span>
                         ) : (
                           <span className="text-slate-600">—</span>
