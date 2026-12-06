@@ -23,6 +23,7 @@ import { gameSecondsAt } from '@/lib/live/liveClock';
 import type { SeasonLine } from '@/lib/live/hotCold';
 import { useLiveScoreboard } from './useLiveFeed';
 import { GameDetail } from './GameDetail';
+import { consumeLiveParam } from '@/lib/live/liveDeepLink';
 import type { PossessionParams } from '@/lib/live/possession';
 
 export interface LiveTrackedGame {
@@ -210,6 +211,20 @@ export function LiveTonight({
   const ids = useMemo(() => today.map((g) => g.game_id), [today]);
   const feed = useLiveScoreboard(ids);
   const [openId, setOpenId] = useState<string | null>(null);
+
+  // ?live=<game_id> (the landing page's "Game flow" link for a game in progress) opens that
+  // game's detail once it is on today's list, then scrolls to its card. Read once at mount.
+  const pendingLiveRef = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (pendingLiveRef.current === undefined) pendingLiveRef.current = consumeLiveParam();
+    const want = pendingLiveRef.current;
+    if (!want || !today.some((g) => g.game_id === want)) return;
+    pendingLiveRef.current = null;
+    setOpenId(want);
+    requestAnimationFrame(() =>
+      document.querySelector(`[data-testid="live-card-${want}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }),
+    );
+  }, [today]);
 
   const accountability = useMemo(
     () => computeAccountability(accountabilityGames, accountabilityStartDate),
