@@ -739,19 +739,19 @@ describe('GameDetailModal Component Tests', () => {
 
     const rushingCategoryBtn = screen.getByRole('button', { name: 'rushing' });
     fireEvent.click(rushingCategoryBtn);
-    expect(screen.getByText('James Cook')).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: 'James Cook' })).toBeInTheDocument();
 
     const receivingCategoryBtn = screen.getByRole('button', { name: 'receiving' });
     fireEvent.click(receivingCategoryBtn);
-    expect(screen.getByText('DJ Moore')).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: 'DJ Moore' })).toBeInTheDocument();
 
     const defenseCategoryBtn = screen.getByRole('button', { name: 'defense' });
     fireEvent.click(defenseCategoryBtn);
-    expect(screen.getByText('TJ Parker')).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: 'TJ Parker' })).toBeInTheDocument();
 
     const kickingCategoryBtn = screen.getByRole('button', { name: 'kicking' });
     fireEvent.click(kickingCategoryBtn);
-    expect(screen.getByText('Tyler Bass')).toBeInTheDocument();
+    expect(screen.getByRole('cell', { name: 'Tyler Bass' })).toBeInTheDocument();
   });
 
   it('renders missing-data fallback copy when data is absent or 404', async () => {
@@ -1084,5 +1084,24 @@ describe('GameDetailModal Component Tests', () => {
       expect(screen.getByText('Efficiency Factors')).toBeInTheDocument();
     });
     expect(screen.queryByTestId('preliminary-box-note')).not.toBeInTheDocument();
+  });
+
+  it('renders the Top Performers strip at the top of the Player Box Score tab', async () => {
+    stubFetchJson(makeDetailEnvelope());
+
+    render(<GameDetailModal matchup={makeMatchup()} onClose={vi.fn()} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Efficiency Factors')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByRole('tab', { name: /player box score/i }));
+
+    const strip = screen.getByTestId('nfl-top-performers');
+    expect(strip).toHaveTextContent('Top Performers · Game Leaders');
+    expect(screen.getByTestId('nfl-top-performer-passing')).toHaveTextContent('Josh Allen');
+    expect(screen.getByTestId('nfl-top-performer-rushing')).toHaveTextContent('James Cook');
+    expect(screen.getByTestId('nfl-top-performer-receiving')).toHaveTextContent('DJ Moore');
+    expect(screen.getByTestId('nfl-top-performer-defense')).toHaveTextContent('TJ Parker');
   });
 });
