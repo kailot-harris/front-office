@@ -447,10 +447,10 @@ export const GameDetailModal: React.FC<GameDetailModalProps> = ({
                       className={`px-1.5 py-0.5 rounded border text-xs font-semibold ${
                         matchup.prediction_correct
                           ? 'bg-accent-500/10 text-accent-400 border-accent-500/30'
-                          : 'bg-rose-500/10 text-rose-400 border-rose-500/30'
+                          : 'bg-amber-500/10 text-amber-400 border-amber-500/30'
                       }`}
                     >
-                      {matchup.prediction_correct ? 'Correct' : 'Miss'}
+                      {matchup.prediction_correct ? 'Correct' : 'Upset'}
                     </span>
                   )}
                 </div>
