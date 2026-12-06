@@ -5,6 +5,7 @@ import { MatchupsClient } from '@/components/MatchupsClient';
 import { Swords } from 'lucide-react';
 import { HowToRead } from '@/components/HowToRead';
 import { GlossaryTerm } from '@/components/Glossary';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 
 export const metadata: Metadata = {
   title: { absolute: 'Matchups & Elo Projections | MLB Analytics' },
@@ -38,10 +39,8 @@ export default function MatchupsPage() {
               <span><span className="text-sky-400">MLB</span> Matchups</span>
             </h1>
             <p className="text-slate-400 text-sm mt-1 max-w-3xl">
-              Every {dataset.season} game grouped into Monday-anchored weekly slates. Completed games
-              are graded against the <GlossaryTerm term="Elo" /> engine&apos;s walk-forward pre-game win probability — the
-              number the model produced before the game, never a hindsight recomputation. Games
-              without a result carry a forward projection from current team <GlossaryTerm term="Elo" />.
+              This season&rsquo;s games by week: forecast before, result after.{' '}
+              <MethodologyLink href="/matchups/methodology/" />
             </p>
             <div className="max-w-xl mt-4">
               <HowToRead pageKey="matchups">

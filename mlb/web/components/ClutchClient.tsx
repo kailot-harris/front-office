@@ -7,6 +7,7 @@ import { LeverageDistributionBar } from './LeverageDistributionBar';
 import { FiremanLeaderboardCard } from './FiremanLeaderboardCard';
 import { TeamLogo } from '@/components/TeamLogo';
 import { HowToRead } from '@/components/HowToRead';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 import { GlossaryTerm } from '@/components/Glossary';
 import {
   Flame,
@@ -97,8 +98,8 @@ export const ClutchClient: React.FC<ClutchClientProps> = ({ catalog }) => {
               Late-Game Shot Creation, Pressure Resilience & Firemen
             </h1>
             <p className="text-sm text-slate-300 max-w-2xl mt-1">
-              Filtering blowout garbage time to evaluate batter pressure <GlossaryTerm term="wOBA" /> resilience, 2-out RISP conversion,
-              Win Probability Added (<GlossaryTerm term="WPA" />), and reliever inherited runner stranding (IRS%).
+              Clutch: hitting under pressure, win probability added and stranded runners.{' '}
+              <MethodologyLink href="/methodology/#clutch" />
             </p>
             <div className="max-w-xl mt-2">
               <HowToRead pageKey="clutch">

@@ -24,6 +24,7 @@ import {
   OffseasonEditionSummary,
 } from '@/lib/offseasonTypes';
 import { HowToRead } from '@/components/HowToRead';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 import { GlossaryTerm } from '@/components/Glossary';
 import { onTabListKeyDown } from '@/lib/tabKeys';
 
@@ -254,8 +255,8 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset }) => {
             </h1>
 
             <p className="text-slate-400 text-sm mt-1 max-w-3xl">
-              Deterministic weekly state diff tracking 40-man roster transactions, <GlossaryTerm term="CBT" /> payroll commitments,
-              reported rumors with 28-day TTL decay, and 2027 <GlossaryTerm term="Marcel Projection">Marcel</GlossaryTerm> baseline priors.
+              Official roster moves, reported rumors and cap room, updated weekly.{' '}
+              <MethodologyLink href="/offseason/methodology/" />
             </p>
             <div className="max-w-xl mt-2">
               <HowToRead pageKey="offseason-monitor">

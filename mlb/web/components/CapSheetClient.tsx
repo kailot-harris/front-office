@@ -11,6 +11,7 @@ import { FranchisePayrollTable } from '@/components/FranchisePayrollTable';
 import { SurplusValueCalculator } from '@/components/SurplusValueCalculator';
 import { money } from '@/lib/format';
 import { HowToRead } from '@/components/HowToRead';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 import { GlossaryTerm } from '@/components/Glossary';
 
 interface CapSheetClientProps {
@@ -63,7 +64,8 @@ export const CapSheetClient: React.FC<CapSheetClientProps> = ({ overview }) => {
               <span className="text-sky-400">MLB</span> Franchise Payrolls & Luxury Tax Surcharges
             </h1>
             <p className="text-slate-400 text-sm max-w-3xl leading-relaxed">
-              Explore 2026–2028 multi-year payroll obligations across all 30 MLB clubs. Assess luxury tax liabilities, repeater surcharges, draft pick drop penalties, and contract surplus ROI under the 2022–2026 CBA thresholds ($244M base).
+              Cap sheet: payroll commitments, tax exposure and contract value by club.{' '}
+              <MethodologyLink href="/methodology/#cap-sheet" />
             </p>
             <div className="max-w-xl">
               <HowToRead pageKey="cap-sheet">

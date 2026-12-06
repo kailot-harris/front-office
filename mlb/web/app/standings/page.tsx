@@ -8,7 +8,7 @@ import {
 import { toVisualMediaItems } from '@/lib/visualMedia';
 import { StandingsClient } from '@/components/StandingsClient';
 import { HowToRead } from '@/components/HowToRead';
-import { GlossaryTerm } from '@/components/Glossary';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 
 export const metadata: Metadata = {
   title: 'Standings & Projections vs. Actual',
@@ -36,9 +36,8 @@ export default function StandingsPage() {
               </span>
             </h1>
             <p className="text-slate-400 text-sm mt-1">
-              Regular-season records, run differentials, and 162-game win pace benchmarked against preseason{' '}
-              <GlossaryTerm term="Elo" />, <GlossaryTerm term="Empirical Bayes" />,{' '}
-              <GlossaryTerm term="Pythagenpat" />, and <GlossaryTerm term="Marcel Projection">Marcel</GlossaryTerm> ensemble projections.
+              Standings: records, run differential and win pace vs. projection.{' '}
+              <MethodologyLink href="/methodology/#standings" />
             </p>
             <div className="max-w-xl mt-4">
               <HowToRead pageKey="standings">
