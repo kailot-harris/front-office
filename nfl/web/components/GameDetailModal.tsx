@@ -6,6 +6,7 @@ import {
   ArrowDown,
   ArrowUp,
   ArrowUpDown,
+  Award,
   Calendar,
   CheckCircle2,
   Clock,
@@ -15,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { BASE_PATH } from '@/lib/basePath';
+import { computeNflTopPerformers } from '@/lib/nflTopPerformers';
 import modelDiagnostics from '@/public/data/model_diagnostics.json';
 import type {
   EfficiencyBaselineComparison,
@@ -1040,6 +1042,10 @@ export const GameDetailModal: React.FC<GameDetailModalProps> = ({
   // Box score players
   const awayPlayers = useMemo(() => detail?.box_score?.away_players ?? [], [detail]);
   const homePlayers = useMemo(() => detail?.box_score?.home_players ?? [], [detail]);
+  const topPerformers = useMemo(
+    () => computeNflTopPerformers(awayPlayers, homePlayers),
+    [awayPlayers, homePlayers],
+  );
 
   const displayedPlayers = useMemo(() => {
     let pool: NflPlayerBoxRow[] = [];
@@ -1536,6 +1542,48 @@ export const GameDetailModal: React.FC<GameDetailModalProps> = ({
               {/* Tab 3: Player Box Score */}
               {activeTab === 'box_score' && hasBoxScore && (
                 <div role="tabpanel" id="panel-box-score" aria-labelledby="tab-box-score" className="space-y-6">
+                  {/* Top Performers Strip (mirrors NBA Box Score top strip) */}
+                  {topPerformers.length > 0 && (
+                    <div className="space-y-2" data-testid="nfl-top-performers">
+                      <div className="flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-slate-400">
+                        <Award className="w-3.5 h-3.5 text-amber-400" aria-hidden="true" />
+                        <span>Top Performers · Game Leaders</span>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                        {topPerformers.map((tp) => (
+                          <div
+                            key={`${tp.category}-${tp.teamAbbr}-${tp.playerId}`}
+                            data-testid={`nfl-top-performer-${tp.category}`}
+                            className="bg-surface/60 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between gap-2"
+                          >
+                            <div className="min-w-0">
+                              <div className="text-[10px] font-mono uppercase tracking-wider text-slate-400">
+                                {tp.label}
+                              </div>
+                              <div className="flex items-center gap-1.5 mt-0.5">
+                                <span className="text-xs font-mono font-bold text-accent-400 shrink-0">
+                                  {tp.teamAbbr}
+                                </span>
+                                <span className="text-xs font-semibold text-white truncate">
+                                  {tp.playerName}
+                                </span>
+                              </div>
+                              <div className="text-xs font-mono text-slate-400 tabular-nums mt-0.5 truncate">
+                                {tp.statLine}
+                              </div>
+                            </div>
+                            <div className="text-right shrink-0">
+                              <div className="text-[11px] font-mono text-slate-400">{tp.metricLabel}</div>
+                              <div className="text-sm font-bold font-mono text-amber-400 tabular-nums">
+                                {tp.metricValue}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {/* Category & Team Filters */}
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     {/* Category tabs */}
