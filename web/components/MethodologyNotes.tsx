@@ -23,13 +23,13 @@ export function MethodologyPage({
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
       <div className="space-y-2">
         <p className="text-xs">
-          <Link href={backHref} className="text-violet-400 hover:underline">
+          <Link href={backHref} className="text-violet-400 underline decoration-violet-400/50 underline-offset-2 hover:decoration-violet-400">
             ← {backLabel}
           </Link>
           {backHref !== '/' && (
             <>
               {' · '}
-              <Link href="/methodology/" className="text-violet-400 hover:underline">
+              <Link href="/methodology/" className="text-violet-400 underline decoration-violet-400/50 underline-offset-2 hover:decoration-violet-400">
                 All methodology
               </Link>
             </>
@@ -63,7 +63,7 @@ export function MethodologySection({
 /** Small "Methodology →" link used in page headers and drawers. */
 export function MethodologyLink({ href, children }: { href: string; children?: React.ReactNode }) {
   return (
-    <Link href={href} className="text-violet-400 hover:underline whitespace-nowrap">
+    <Link href={href} className="text-violet-400 underline decoration-violet-400/50 underline-offset-2 hover:decoration-violet-400 whitespace-nowrap">
       {children ?? 'Methodology →'}
     </Link>
   );
