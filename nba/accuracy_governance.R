@@ -331,13 +331,44 @@ run_nba_accuracy_governance <- function(log_df = NULL,
       } else {
         numeric(0)
       }
+      # The games behind one residual bucket, largest miss first, capped at
+      # RESIDUAL_TOP_GAMES. The Diagnostics page expands these under the bar so
+      # a bucket's count can be read back to the games that produced it.
+      #
+      # `gameId` is the ESPN event id, which is what the site addresses a game
+      # by (/matchups?game=<id>). Early-season rows predate that id and carry a
+      # content hash instead, so anything non-numeric is published as null
+      # rather than as a link that would resolve to nothing.
+      .bucket_games <- function(keep) {
+        if (nrow(d) == 0 || !any(keep)) return(list())
+        rows <- d[keep, , drop = FALSE]
+        res <- residuals[keep]
+        ord <- order(abs(res), decreasing = TRUE)[seq_len(min(RESIDUAL_TOP_GAMES, sum(keep)))]
+        lapply(ord, function(i) {
+          gid <- as.character(rows$game_id[i])
+          list(
+            gameId               = if (grepl("^[0-9]+$", gid)) gid else NULL,
+            date                 = as.character(rows$game_date[i]),
+            homeTeam             = as.character(rows$home_team[i]),
+            awayTeam             = as.character(rows$away_team[i]),
+            predictedHomeWinProb = round(as.numeric(rows$predicted_home_win_prob[i]), 4),
+            actualWinner         = as.character(rows$actual_winner[i]),
+            residual             = round(as.numeric(res[i]), 4)
+          )
+        })
+      }
+
+      .bucket <- function(bucket, keep, label) {
+        list(bucket = bucket, count = sum(keep), label = label, topGames = .bucket_games(keep))
+      }
+
       residual_dist <- list(
-        list(bucket = "< -0.4",       count = sum(residuals < -0.4),                      label = "Large Under-forecast"),
-        list(bucket = "-0.4 to -0.2", count = sum(residuals >= -0.4 & residuals < -0.2), label = "Moderate Under-forecast"),
-        list(bucket = "-0.2 to 0.0",  count = sum(residuals >= -0.2 & residuals < 0.0),  label = "Slight Under-forecast"),
-        list(bucket = "0.0 to 0.2",   count = sum(residuals >= 0.0 & residuals <= 0.2),  label = "Slight Over-forecast"),
-        list(bucket = "0.2 to 0.4",   count = sum(residuals > 0.2 & residuals <= 0.4),   label = "Moderate Over-forecast"),
-        list(bucket = "> 0.4",        count = sum(residuals > 0.4),                       label = "Large Over-forecast")
+        .bucket("< -0.4",       residuals < -0.4,                      "Large Under-forecast"),
+        .bucket("-0.4 to -0.2", residuals >= -0.4 & residuals < -0.2, "Moderate Under-forecast"),
+        .bucket("-0.2 to 0.0",  residuals >= -0.2 & residuals < 0.0,  "Slight Under-forecast"),
+        .bucket("0.0 to 0.2",   residuals >= 0.0 & residuals <= 0.2,  "Slight Over-forecast"),
+        .bucket("0.2 to 0.4",   residuals > 0.2 & residuals <= 0.4,   "Moderate Over-forecast"),
+        .bucket("> 0.4",        residuals > 0.4,                       "Large Over-forecast")
       )
 
       list(

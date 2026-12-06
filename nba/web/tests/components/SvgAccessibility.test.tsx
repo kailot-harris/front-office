@@ -8,7 +8,7 @@ import { PressureResiliencePlot } from '@/components/PressureResiliencePlot';
 import { VersatilityScatter } from '@/components/VersatilityScatter';
 import { loadAllDatasets } from '../helpers/datasets';
 
-const { coaches, diagnostics, metadata, playerDna, clutch, defense } = loadAllDatasets();
+const { coaches, diagnostics, playerDna, clutch, defense } = loadAllDatasets();
 
 function assertAccessibleSvg(container: HTMLElement, expectedPattern: RegExp) {
   const svgs = Array.from(container.querySelectorAll('svg[viewBox]')).filter(
@@ -63,7 +63,7 @@ describe('SVG accessibility across NBA visualization components', () => {
 
   it('DiagnosticsClient calibration chart SVG exposes role="img" and descriptive aria-label', () => {
     const { container } = render(
-      <DiagnosticsClient diagnostics={diagnostics} metadata={metadata} />,
+      <DiagnosticsClient diagnostics={diagnostics} />,
     );
 
     const svg = assertAccessibleSvg(

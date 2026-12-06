@@ -34,6 +34,7 @@ import {
 } from 'lucide-react';
 import { exportToCsv } from '@/lib/exportToCsv';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
 
 /**
@@ -335,8 +336,8 @@ export const OffseasonClient: React.FC<OffseasonClientProps> = ({
             />
           </div>
           <p className="text-slate-400 text-sm max-w-3xl">
-            Quantitative transaction space analyzing roster turnover, returning minute continuity, bottom-up net rating swings,
-            and 82-game win trajectories across all 30 NBA franchises.
+            Offseason: roster moves and what they mean for next season.{' '}
+            <MethodologyLink href="/methodology/#offseason" />
           </p>
         </div>
 

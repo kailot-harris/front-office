@@ -1,14 +1,134 @@
 'use client';
 
-import React, { useRef } from 'react';
-import { CalibrationBin, ModelDiagnostics, ModelMetadata } from '@/lib/types';
-import { Target, CheckCircle2, TrendingUp, BarChart2, ShieldCheck, Download } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { CalibrationBin, ModelDiagnostics, ResidualBucket } from '@/lib/types';
+import Link from 'next/link';
+import { Target, CheckCircle2, TrendingUp, BarChart2, ChevronDown, Grid2x2, Download } from 'lucide-react';
 import { seasonEndYearLabel } from '@/lib/season';
 import { exportSvgAsPng } from '@/lib/exportSvgAsPng';
 import { exportToCsv } from '@/lib/exportToCsv';
 import { ClassificationPanel } from '@/components/ClassificationPanel';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 
 type FilledBin = CalibrationBin & { meanPredictedProb: number; empiricalWinRate: number };
+
+/**
+ * Calibration plot geometry. The axes run 0-100% over a 320-unit square whose
+ * origin is (40, 360) in a 400x400 viewBox, and every mark on the chart --
+ * grid line, tick label, diagonal, bin point -- is placed through these two
+ * functions so nothing can drift out of register with the data.
+ */
+const CALIB_TICKS = [0, 0.2, 0.4, 0.6, 0.8, 1] as const;
+const calibX = (v: number) => 40 + v * 320;
+const calibY = (v: number) => 360 - v * 320;
+const tickLabel = (v: number) => `${Math.round(v * 100)}%`;
+
+/**
+ * Where a game's replay lives: the past-game modal on the matchups page, opened
+ * on its Game flow tab (MatchupsClient reads ?game=, GameDetailModal reads
+ * ?section=flow). A game the model logged before ESPN event ids were recorded
+ * has no id and so is listed without a link rather than linked nowhere.
+ */
+export const residualGameHref = (gameId: string): string =>
+  `/matchups?game=${encodeURIComponent(gameId)}&section=flow`;
+
+const bucketPanelId = (bucket: string) => `residual-games-${bucket.replace(/[^a-z0-9]+/gi, '-')}`;
+
+const signedResidual = (value: number) => `${value > 0 ? '+' : ''}${value.toFixed(2)}`;
+
+/**
+ * One bar of the residual distribution. The bar is a disclosure: opening it
+ * lists the games behind the bucket, largest miss first, each linking through
+ * to its replay. A bucket with no games published (an older diagnostics file,
+ * or simply an empty bucket) stays a plain bar rather than an empty dropdown.
+ */
+const ResidualBar: React.FC<{ item: ResidualBucket; maxCount: number }> = ({ item, maxCount }) => {
+  const [open, setOpen] = useState(false);
+  const games = item.topGames ?? [];
+  const widthPct = Math.max(5, (item.count / Math.max(1, maxCount)) * 100);
+  const panelId = bucketPanelId(item.bucket);
+
+  const summary = (
+    <>
+      <div className="flex items-center justify-between text-xs">
+        <span className="flex items-center gap-1 font-semibold text-slate-300">
+          {games.length > 0 && (
+            <ChevronDown
+              className={`w-3.5 h-3.5 text-slate-500 transition-transform ${open ? 'rotate-180' : ''}`}
+              aria-hidden="true"
+            />
+          )}
+          {item.bucket}
+        </span>
+        <span className="text-slate-400 font-mono">
+          {item.count} games ({item.label})
+        </span>
+      </div>
+      <div className="w-full h-3 bg-surface rounded-full overflow-hidden border border-slate-800">
+        <div
+          className="h-full bg-gradient-to-r from-indigo-500 to-amber-500 rounded-full"
+          style={{ width: `${widthPct}%` }}
+        />
+      </div>
+    </>
+  );
+
+  if (games.length === 0) {
+    return <div className="space-y-1">{summary}</div>;
+  }
+
+  return (
+    <div className="space-y-1">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls={panelId}
+        className="w-full space-y-1 text-left rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+      >
+        {summary}
+      </button>
+      {open && (
+        <div id={panelId} className="bg-surface border border-slate-800 rounded-lg p-2 space-y-1">
+          <p className="text-[10px] uppercase tracking-wide text-slate-500 px-1">
+            {`Largest ${games.length} of ${item.count} misses in this bucket`}
+          </p>
+          {games.map((game) => {
+            const line = (
+              <>
+                <span className="text-slate-200 font-semibold">
+                  {game.awayTeam} @ {game.homeTeam}
+                </span>
+                <span className="text-slate-500">{game.date}</span>
+                <span className="ml-auto text-slate-400 font-mono">
+                  {`${Math.round(game.predictedHomeWinProb * 100)}% ${game.homeTeam} · ${game.actualWinner} won · ${signedResidual(game.residual)}`}
+                </span>
+              </>
+            );
+            const key = `${game.gameId ?? game.date}-${game.homeTeam}`;
+            return game.gameId ? (
+              <Link
+                key={key}
+                href={residualGameHref(game.gameId)}
+                className="flex flex-wrap items-center gap-x-2 rounded-md px-1 py-1 text-xs hover:bg-surface-raised focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400"
+              >
+                {line}
+              </Link>
+            ) : (
+              <div
+                key={key}
+                className="flex flex-wrap items-center gap-x-2 px-1 py-1 text-xs"
+                title="Logged before this game had an event id, so it has no replay to open"
+              >
+                {line}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};
 
 /** A bin with no games has no figures to draw or export. */
 const isFilledBin = (bin: CalibrationBin): bin is FilledBin =>
@@ -16,13 +136,9 @@ const isFilledBin = (bin: CalibrationBin): bin is FilledBin =>
 
 interface DiagnosticsClientProps {
   diagnostics: ModelDiagnostics;
-  metadata: ModelMetadata;
 }
 
-export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({
-  diagnostics,
-  metadata,
-}) => {
+export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({ diagnostics }) => {
   const maxResidualCount = Math.max(...diagnostics.residualDistribution.map((d) => d.count));
   const calibrationCardRef = useRef<HTMLDivElement | null>(null);
   const filledBins = diagnostics.calibration.filter(isFilledBin);
@@ -48,6 +164,11 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({
 
   const backtest = diagnostics.historicalBacktest;
   const rowCounts = diagnostics.rowCounts;
+  // Same report the ClassificationPanel at the foot of the page renders, so the
+  // card and the panel can never disagree about the same four counts.
+  const classification = diagnostics.genuineForecast?.classification ?? diagnostics.classification;
+  const matrix = classification?.matrix ?? null;
+  const matrixGames = classification?.games ?? 0;
 
   return (
     <div className="space-y-8">
@@ -60,15 +181,7 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({
             <span className="text-slate-200 font-semibold">{rowCounts.genuinePregame.toLocaleString()}</span>{' '}
             genuine pre-game forecasts drive the figures below.
           </span>
-          {backtest && (
-            <span>
-              Separately, a {rowCounts.seededHindsight.toLocaleString()}-game historical backtest
-              (hindsight-seeded from box scores) scored{' '}
-              <span className="text-slate-200 font-semibold">{(backtest.overallAccuracy * 100).toFixed(1)}%</span>{' '}
-              accuracy / <span className="text-slate-200 font-semibold">{backtest.brierScore.toFixed(4)}</span>{' '}
-              Brier - shown for context only, never pooled into the headline numbers.
-            </span>
-          )}
+          <MethodologyLink href="/diagnostics/methodology/" />
         </div>
       )}
 
@@ -113,17 +226,48 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({
           </p>
         </div>
 
+        {/* Fourth card: the same confusion matrix the panel at the foot of the
+            page breaks down, reduced to its four counts. Sized to the siblings
+            -- one header row, a body the height of their 3xl figure, one
+            caption line -- so the row of cards still reads as one block. */}
         <div className="bg-surface-raised/60 border border-slate-800 rounded-xl p-5">
           <div className="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase tracking-wider mb-2">
-            <span>Home Court Advantage Rate</span>
-            <ShieldCheck className="w-4 h-4 text-blue-400" />
+            <span>Forecast Confusion Matrix</span>
+            <Grid2x2 className="w-4 h-4 text-blue-400" />
           </div>
-          <div className="text-3xl font-extrabold text-blue-400">
-            {(diagnostics.homeWinRate * 100).toFixed(1)}%
-          </div>
-          <p className="text-xs text-slate-400 mt-1">
-            Baseline home court win rate (+{metadata.home_court_advantage} pts)
-          </p>
+          {matrix ? (
+            <>
+              <div
+                className="grid grid-cols-[auto_1fr_1fr] items-center gap-x-2 text-center"
+                role="img"
+                aria-label={`Confusion matrix over ${matrixGames.toLocaleString()} graded games: ${matrix.tp} home-team forecasts the home team won, ${matrix.fp} home-team forecasts the away team won, ${matrix.fn} away-team forecasts the home team won, ${matrix.tn} away-team forecasts the away team won`}
+              >
+                <span aria-hidden="true" />
+                <span className="text-[9px] uppercase tracking-wide text-slate-500">Home won</span>
+                <span className="text-[9px] uppercase tracking-wide text-slate-500">Away won</span>
+
+                <span className="text-[9px] uppercase tracking-wide text-slate-500 text-right leading-tight">
+                  Called
+                  <br />
+                  home
+                </span>
+                <span className="text-2xl font-extrabold tabular-nums text-emerald-400">{matrix.tp}</span>
+                <span className="text-2xl font-extrabold tabular-nums text-slate-500">{matrix.fp}</span>
+
+                <span className="text-[9px] uppercase tracking-wide text-slate-500 text-right leading-tight">
+                  Called
+                  <br />
+                  away
+                </span>
+                <span className="text-2xl font-extrabold tabular-nums text-slate-500">{matrix.fn}</span>
+                <span className="text-2xl font-extrabold tabular-nums text-emerald-400">{matrix.tn}</span>
+              </div>
+            </>
+          ) : (
+            <p className="text-sm text-slate-400">
+              No graded forecasts yet, so there is nothing to classify.
+            </p>
+          )}
         </div>
       </div>
 
@@ -183,32 +327,43 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({
                 role="img"
                 aria-label={`Probability calibration curve comparing predicted win probability against empirical win rate across ${diagnostics.calibration.length} probability bins (${diagnostics.totalResolvedGames.toLocaleString()} resolved games)`}
               >
-                {/* Grid lines */}
-                {[0.2, 0.4, 0.6, 0.8].map((step) => {
-                  const pos = 40 + step * 320;
-                  return (
-                    <React.Fragment key={step}>
-                      {/* Horizontal grid line */}
-                      <line className="stroke-slate-700"
-                        x1="40"
-                        y1={400 - pos + 40}
-                        x2="360"
-                        y2={400 - pos + 40}
-                        strokeDasharray="4 4"
-                        strokeWidth="1"
-                      />
-                      {/* Vertical grid line */}
-                      <line className="stroke-slate-700"
-                        x1={pos}
-                        y1="40"
-                        x2={pos}
-                        y2="360"
-                        strokeDasharray="4 4"
-                        strokeWidth="1"
-                      />
-                    </React.Fragment>
-                  );
-                })}
+                {/* Grid lines, at the same values as the tick labels below */}
+                {CALIB_TICKS.filter((v) => v > 0 && v < 1).map((v) => (
+                  <React.Fragment key={v}>
+                    <line className="stroke-slate-700"
+                      x1="40"
+                      y1={calibY(v)}
+                      x2="360"
+                      y2={calibY(v)}
+                      strokeDasharray="4 4"
+                      strokeWidth="1"
+                    />
+                    <line className="stroke-slate-700"
+                      x1={calibX(v)}
+                      y1="40"
+                      x2={calibX(v)}
+                      y2="360"
+                      strokeDasharray="4 4"
+                      strokeWidth="1"
+                    />
+                  </React.Fragment>
+                ))}
+
+                {/* Tick labels. Every 20 points on both axes, so a bin can be
+                    read off the chart (the 70-80% band sits between the 60%
+                    and 80% marks) without going to the table below. */}
+                {CALIB_TICKS.map((v) => (
+                  <React.Fragment key={`tick-${v}`}>
+                    <line className="stroke-slate-500" x1={calibX(v)} y1="360" x2={calibX(v)} y2="365" strokeWidth="1.5" />
+                    <text className="fill-slate-400" x={calibX(v)} y="378" textAnchor="middle" fontSize="11" fontWeight="600">
+                      {tickLabel(v)}
+                    </text>
+                    <line className="stroke-slate-500" x1="35" y1={calibY(v)} x2="40" y2={calibY(v)} strokeWidth="1.5" />
+                    <text className="fill-slate-400" x="31" y={calibY(v) + 4} textAnchor="end" fontSize="11" fontWeight="600">
+                      {tickLabel(v)}
+                    </text>
+                  </React.Fragment>
+                ))}
 
                 {/* Axes */}
                 <line className="stroke-slate-500" x1="40" y1="360" x2="360" y2="360" strokeWidth="2" />
@@ -230,18 +385,14 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({
                   stroke="#6366f1"
                   strokeWidth="3.5"
                   points={filledBins
-                    .map((bin) => {
-                      const x = 40 + bin.meanPredictedProb * 320;
-                      const y = 360 - bin.empiricalWinRate * 320;
-                      return `${x},${y}`;
-                    })
+                    .map((bin) => `${calibX(bin.meanPredictedProb)},${calibY(bin.empiricalWinRate)}`)
                     .join(' ')}
                 />
 
                 {/* Data Points */}
                 {filledBins.map((bin) => {
-                  const x = 40 + bin.meanPredictedProb * 320;
-                  const y = 360 - bin.empiricalWinRate * 320;
+                  const x = calibX(bin.meanPredictedProb);
+                  const y = calibY(bin.empiricalWinRate);
                   return (
                     <g key={bin.bin}>
                       <circle
@@ -258,12 +409,12 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({
                 })}
 
                 {/* Axis Labels */}
-                <text className="fill-slate-400" x="200" y="395" textAnchor="middle" fontSize="12" fontWeight="600">
+                <text className="fill-slate-400" x="200" y="397" textAnchor="middle" fontSize="12" fontWeight="600">
                   Predicted Win Probability →
                 </text>
                 <text className="fill-slate-400"
                   x="-200"
-                  y="16"
+                  y="8"
                   transform="rotate(-90)"
                   textAnchor="middle"
                   fontSize="12"
@@ -394,29 +545,14 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({
             </h3>
             <p className="text-xs text-slate-400 mt-1">
               Residual errors (Predicted Win Prob − Actual Outcome) across all resolved games.
+              Open a bar for the games behind it; each one opens its replay.
             </p>
           </div>
 
           <div className="space-y-3">
-            {diagnostics.residualDistribution.map((item) => {
-              const widthPct = Math.max(5, (item.count / maxResidualCount) * 100);
-              return (
-                <div key={item.bucket} className="space-y-1">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="font-semibold text-slate-300">{item.bucket}</span>
-                    <span className="text-slate-400 font-mono">
-                      {item.count} games ({item.label})
-                    </span>
-                  </div>
-                  <div className="w-full h-3 bg-surface rounded-full overflow-hidden border border-slate-800">
-                    <div
-                      className="h-full bg-gradient-to-r from-indigo-500 to-amber-500 rounded-full"
-                      style={{ width: `${widthPct}%` }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
+            {diagnostics.residualDistribution.map((item) => (
+              <ResidualBar key={item.bucket} item={item} maxCount={maxResidualCount} />
+            ))}
           </div>
         </div>
       </div>

@@ -10,6 +10,7 @@ import { TeamLogo } from '@/components/TeamLogo';
 import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import { SEASON_SOURCES } from '@/lib/season';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
 import { SeriesProbRing } from '@/components/SeriesProbRing';
 import { TacticalMismatchRadar } from '@/components/TacticalMismatchRadar';
@@ -362,7 +363,8 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                   />
                 </div>
                 <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
-                  10,000-sim Monte Carlo engine with 8-man playoff rotation contractions, tactical mismatch exploitation, and 2-2-1-1-1 home court advantage.
+                  Series: simulated best-of-seven playoff matchups.{' '}
+            <MethodologyLink href="/methodology/#series" />
                 </p>
               </div>
             </div>

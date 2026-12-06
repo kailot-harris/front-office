@@ -4,6 +4,7 @@ import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import { SEASON_SOURCES } from '@/lib/season';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 
 export const metadata = {
   title: 'Model Variants Breakout',
@@ -34,8 +35,8 @@ export default function VariantsPage() {
               />
             </h1>
             <p className="text-slate-400 text-sm mt-1">
-              Compare 1,000-season predictions across Production Bottom-Up <GlossaryTerm term="BPM" />,
-              Possession-Level <GlossaryTerm term="RAPM" />, Shot Quality & Fatigue, and 16-D <GlossaryTerm term="embeddings" />.
+              Each model in the blend, graded on the same games.{' '}
+              <MethodologyLink href="/variants/methodology/" />
             </p>
           </div>
         </div>

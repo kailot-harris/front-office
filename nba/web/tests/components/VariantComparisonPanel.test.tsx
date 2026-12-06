@@ -169,7 +169,7 @@ describe('VariantComparisonPanel', () => {
 
   it('builds the summary line from payload figures only', () => {
     expect(buildSummaryLine(FIXTURE.populations[0])).toBe(
-      'On the same 6 games, production called 4 of 6 correctly (66.7%); the closest variant, Variant A, called 3 correctly (50.0%).',
+      'On the same 6 games, the blend called 4 right (66.7%); Variant A called 3 (50.0%).',
     );
   });
 

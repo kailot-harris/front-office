@@ -8,6 +8,7 @@ import { AtoEfficiencyScatter } from '@/components/AtoEfficiencyScatter';
 import { CoachImpactProfile } from '@/components/CoachImpactProfile';
 import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 import {
   Briefcase,
   Crosshair,
@@ -103,7 +104,8 @@ export const CoachesClient: React.FC<CoachesClientProps> = ({ initialData }) => 
                   />
                 </div>
                 <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
-                  Comparing ensemble and roster-talent win projections alongside independent tactical indicators. The gap between the two projections is a model residual, not a measured coaching effect.
+                  Coaching tendencies, team by team.{' '}
+                  <MethodologyLink href="/coaches/methodology/" />
                 </p>
               </div>
             </div>

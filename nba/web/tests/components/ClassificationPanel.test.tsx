@@ -130,3 +130,54 @@ describe('Classification glossary entries', () => {
     },
   );
 });
+
+describe('By team breakdown collapsing', () => {
+  const withTeams = (count: number): ClassificationReport => ({
+    ...FIXTURE_REPORT,
+    breakdowns: {
+      ...FIXTURE_REPORT.breakdowns,
+      team: Array.from({ length: count }, (_, i) => ({
+        label: `Team${i + 1}`,
+        games: 20,
+        correct: 10,
+        accuracy: 0.5,
+        smallSample: false,
+      })),
+    },
+  });
+
+  it('shows only the first five teams, then reveals the rest on click', () => {
+    render(<ClassificationPanel report={withTeams(30)} title="Genuine pre-game forecasts" />);
+
+    expect(screen.getByText('Team5')).toBeInTheDocument();
+    expect(screen.queryByText('Team6')).not.toBeInTheDocument();
+    expect(screen.queryByText('Team30')).not.toBeInTheDocument();
+
+    const toggle = screen.getByRole('button', { name: /Show all 30 teams/ });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+    fireEvent.click(toggle);
+
+    expect(screen.getByText('Team6')).toBeInTheDocument();
+    expect(screen.getByText('Team30')).toBeInTheDocument();
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+
+    fireEvent.click(screen.getByRole('button', { name: /Show fewer/ }));
+    expect(screen.queryByText('Team6')).not.toBeInTheDocument();
+  });
+
+  it('does not offer a toggle when a breakdown fits within the cap', () => {
+    render(<ClassificationPanel report={withTeams(5)} title="Genuine pre-game forecasts" />);
+    expect(screen.getByText('Team5')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Show all/ })).not.toBeInTheDocument();
+  });
+
+  it('leaves the short breakdowns uncollapsed', () => {
+    render(<ClassificationPanel report={withTeams(30)} title="Genuine pre-game forecasts" />);
+    // confidence has 4 rows and side has 2; only the team table should collapse
+    expect(screen.getAllByRole('button', { name: /Show all/ })).toHaveLength(1);
+    expect(screen.getByText('80%+')).toBeInTheDocument();
+    // appears twice: once as a confusion-matrix row header, once as a side-breakdown row
+    expect(screen.getAllByText('Away team forecast to win')).toHaveLength(2);
+  });
+});

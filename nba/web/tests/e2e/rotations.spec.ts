@@ -207,6 +207,7 @@ const METHODOLOGY_SECTIONS = [
   'Raw vs adjusted, and why the explorer is raw',
   'Sample tiers in the explorer',
   'Data and refresh',
+  'League grid listing rule',
 ];
 
 for (const colorScheme of ['light', 'dark'] as const) {

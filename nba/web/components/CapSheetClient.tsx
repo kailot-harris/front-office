@@ -10,6 +10,7 @@ import { TradeCbaValidator } from '@/components/TradeCbaValidator';
 import { FranchiseCapTable } from '@/components/FranchiseCapTable';
 import { MISSING_VALUE, isFiniteNumber, money } from '@/lib/format';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
 import {
   Coins,
@@ -99,7 +100,8 @@ export const CapSheetClient: React.FC<CapSheetClientProps> = ({ initialData }) =
                   />
                 </div>
                 <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
-                  Regulatory modeling of the {initialData.season} NBA salary cap (${initialData.salaryCap}M), luxury tax brackets, repeater surcharges, and second apron trade handcuffs.
+                  Cap sheet: payroll against the cap, tax line and aprons.{' '}
+            <MethodologyLink href="/methodology/#cap-sheet" />
                 </p>
               </div>
             </div>

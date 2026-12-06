@@ -851,6 +851,66 @@ ok("End-to-end nightly close-out grades pick, creates preliminary games/<id>.jso
      isTRUE(row_after$has_projection) &&
      identical(row_after$projection_basis, "logged_model_margin"))
 
+# (e) #147 single home for attribution: creating a missing detail file folds
+# explainability/<id>.json into data.explainability and removes the standalone file.
+fe_root <- file.path(nc_dir, "fold")
+fe_games <- file.path(fe_root, "games")
+fe_expl <- file.path(fe_root, "explainability")
+dir.create(fe_games, recursive = TRUE)
+dir.create(fe_expl, recursive = TRUE)
+fe_write_expl <- function(path, gid) {
+  writeLines(jsonlite::toJSON(list(schema_version = "1.0", game_id = gid,
+                                   generated_at = "2026-11-12T14:00:00Z", data = expl_sample),
+                              auto_unbox = TRUE, null = "null", pretty = TRUE, digits = NA), path)
+}
+fe_expl_path <- file.path(fe_expl, "9001.json")
+fe_write_expl(fe_expl_path, "9001")
+expl_on_disk <- jsonlite::fromJSON(fe_expl_path, simplifyVector = FALSE)$data
+res_fe <- rgd_env$refresh_game_details(
+  matchups       = nc_matchups,
+  games_dir      = fe_games,
+  fetch_summary  = function(gid) summary_9001,
+  now            = nc_now,
+  create_missing = TRUE,
+  source         = "nightly_preliminary",
+  season         = 2027L,
+  season_label   = "2026-2027"
+)
+fe_obj <- jsonlite::fromJSON(file.path(fe_games, "9001.json"), simplifyVector = FALSE)
+ok("Creating a missing detail folds explainability/<id>.json into data.explainability and removes the file (#147)",
+   identical(res_fe$updated_ids, "9001") &&
+     identical(res_fe$explainability_removed_ids, "9001") &&
+     !file.exists(fe_expl_path) &&
+     identical(fe_obj$data$explainability, expl_on_disk) &&
+     identical(fe_obj$source, "nightly_preliminary"))
+
+# (f) End to end: refresh_live_results() clears has_explainability for the game.
+fe_mp_path <- file.path(fe_root, "matchups_slates.json")
+fe_mp <- nc_mp_before
+fe_mp$matchups[[1L]]$has_explainability <- TRUE
+writeLines(jsonlite::toJSON(fe_mp, auto_unbox = TRUE, null = "null", pretty = TRUE), fe_mp_path)
+fe_expl_path2 <- file.path(fe_expl, "401910036.json")
+fe_write_expl(fe_expl_path2, "401910036")
+fe_e2e <- rlr_env$refresh_live_results(
+  dates = "2026-11-23",
+  payload_path = fe_mp_path,
+  games_dir = fe_games,
+  fetcher = function(dates) data.frame(
+    game_id = "401910036", is_final = TRUE,
+    home_score = 111L, away_score = 117L, stringsAsFactors = FALSE
+  ),
+  today = as.Date("2026-11-24"),
+  summary_fetcher = function(gid) fx_401910036,
+  now = as.POSIXct("2026-11-24 03:35:00", tz = "UTC")
+)
+fe_row <- jsonlite::fromJSON(fe_mp_path, simplifyVector = FALSE)$matchups[[1L]]
+fe_game <- jsonlite::fromJSON(file.path(fe_games, "401910036.json"), simplifyVector = FALSE)
+ok("End-to-end nightly close-out moves attribution into games/<id>.json and clears has_explainability (#147)",
+   isTRUE(fe_row$has_game_detail) &&
+     identical(fe_row$has_explainability, FALSE) &&
+     !file.exists(fe_expl_path2) &&
+     !is.null(fe_game$data$explainability))
+
 unlink(nc_dir, recursive = TRUE)
 
 cat(sprintf("\n%d checks, %d failure(s).\n", checks, failures))
