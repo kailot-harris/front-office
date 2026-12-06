@@ -187,6 +187,40 @@ write_json_if_changed <- function(x, path, pretty) {
   TRUE
 }
 
+#' Basenames the manifest has frozen for a finished season
+#'
+#' A dataset marked lifecycle = "season_final" with a frozen_sha256 has its
+#' bytes pinned: publish_web.R's assertion M refuses to publish anything at all
+#' once one of them drifts (MLB-Analytics#147). This script runs unattended and
+#' recomputes record and calibration from the prediction log on every pass, so
+#' a re-grade landing in that log months after a season ended rewrites a final
+#' record that no new game result justifies — which is how landing_digest.json
+#' drifted on 2026-12-05 and blocked every MLB publish for the days after.
+#' Reading the manifest rather than hard-coding names means a dataset frozen
+#' later is covered without touching this file.
+#'
+#' @return Character vector of frozen file basenames (empty if no manifest)
+frozen_dataset_files <- function(data_dir) {
+  f <- file.path(data_dir, "data_manifest.json")
+  if (!file.exists(f)) return(character(0))
+  m <- jsonlite::fromJSON(f, simplifyVector = FALSE)
+  keep <- vapply(m$datasets, function(d) {
+    identical(d$lifecycle, "season_final") &&
+      !is.null(d$frozen_sha256) && nzchar(as.character(d$frozen_sha256))
+  }, logical(1))
+  if (!length(keep) || !any(keep)) return(character(0))
+  vapply(m$datasets[keep], function(d) as.character(d$file), character(1))
+}
+
+#' TRUE when `path` is frozen and the refresher must leave it alone
+.rlr_skip_frozen <- function(path, frozen) {
+  if (!(basename(path) %in% frozen)) return(FALSE)
+  message(sprintf(
+    "refresh_live_results(): %s is frozen for a finished season - leaving it alone.",
+    basename(path)))
+  TRUE
+}
+
 #' Patch landing_digest.json (slots B/C; MLB-Analytics#125)
 #'
 #' Updates yesterday[] scores / status / final / hit from the API results and
@@ -260,8 +294,10 @@ refresh_live_results <- function(season = 2026,
   index <- jsonlite::read_json(index_file, simplifyVector = FALSE)
   week_numbers <- vapply(index$available_weeks, function(w) as.integer(w$week), integer(1))
 
+  frozen <- frozen_dataset_files(data_dir)
   all_rows <- list()
   changed_files <- character(0)
+  frozen_skipped <- character(0)
   n_changed <- 0L
 
   for (wk in week_numbers) {
@@ -272,16 +308,22 @@ refresh_live_results <- function(season = 2026,
     all_rows[[as.character(wk)]] <- patched$rows
 
     if (patched$n_changed > 0) {
-      jsonlite::write_json(patched$rows, f, pretty = FALSE, auto_unbox = TRUE, na = "null")
-      changed_files <- c(changed_files, f)
-      n_changed <- n_changed + patched$n_changed
+      if (.rlr_skip_frozen(f, frozen)) {
+        frozen_skipped <- c(frozen_skipped, f)
+      } else {
+        jsonlite::write_json(patched$rows, f, pretty = FALSE, auto_unbox = TRUE, na = "null")
+        changed_files <- c(changed_files, f)
+        n_changed <- n_changed + patched$n_changed
+      }
     }
   }
 
   combined <- do.call(rbind, unname(all_rows))
   ws <- build_world_series_summary(combined, season = season)
   f_ws <- file.path(data_dir, "world_series.json")
-  if (!is.null(ws) && write_json_if_changed(ws, f_ws, pretty = TRUE)) {
+  if (.rlr_skip_frozen(f_ws, frozen)) {
+    frozen_skipped <- c(frozen_skipped, f_ws)
+  } else if (!is.null(ws) && write_json_if_changed(ws, f_ws, pretty = TRUE)) {
     changed_files <- c(changed_files, f_ws)
   }
 
@@ -290,7 +332,9 @@ refresh_live_results <- function(season = 2026,
   # in the index really moved.
   candidate <- recompute_index(index, all_rows, today = today,
                                generated_at = index$generated_at)
-  if (write_json_if_changed(candidate, index_file, pretty = TRUE)) {
+  if (.rlr_skip_frozen(index_file, frozen)) {
+    frozen_skipped <- c(frozen_skipped, index_file)
+  } else if (write_json_if_changed(candidate, index_file, pretty = TRUE)) {
     # Something real moved, so the stamp is now meaningful. Write once more
     # with the current time.
     candidate$generated_at <- format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
@@ -300,8 +344,11 @@ refresh_live_results <- function(season = 2026,
 
   log <- combined[, intersect(LD_LOG_COLS, names(combined)), drop = FALSE]
   for (c in setdiff(LD_LOG_COLS, names(log))) log[[c]] <- NA
-  if (refresh_landing_digest(data_dir, results, log)) {
-    changed_files <- c(changed_files, file.path(data_dir, LD_FILE))
+  f_ld <- file.path(data_dir, LD_FILE)
+  if (.rlr_skip_frozen(f_ld, frozen)) {
+    frozen_skipped <- c(frozen_skipped, f_ld)
+  } else if (refresh_landing_digest(data_dir, results, log)) {
+    changed_files <- c(changed_files, f_ld)
   }
 
   leader_games <- data.frame(
@@ -311,12 +358,20 @@ refresh_live_results <- function(season = 2026,
     is_completed = combined$is_completed,
     stringsAsFactors = FALSE
   )
-  lr <- .rlr_refresh_leaders(leaders_path, leader_games, boxscore_fetcher = boxscore_fetcher)
-  if (identical(lr$status, "updated") && !is.null(lr$file)) {
-    changed_files <- c(changed_files, lr$file)
+  # Guarded before the call, not after: .rlr_refresh_leaders() writes the file
+  # itself, so checking its return value would be too late.
+  if (.rlr_skip_frozen(leaders_path, frozen)) {
+    frozen_skipped <- c(frozen_skipped, leaders_path)
+    lr <- list(status = "frozen", file = NULL)
+  } else {
+    lr <- .rlr_refresh_leaders(leaders_path, leader_games, boxscore_fetcher = boxscore_fetcher)
+    if (identical(lr$status, "updated") && !is.null(lr$file)) {
+      changed_files <- c(changed_files, lr$file)
+    }
   }
 
-  list(n_changed = n_changed, files = changed_files, world_series = ws, leaders = lr)
+  list(n_changed = n_changed, files = changed_files, world_series = ws, leaders = lr,
+       frozen_skipped = frozen_skipped)
 }
 
 # Entry point for the scheduled workflow: Rscript tools/refresh_live_results.R [season]
@@ -326,6 +381,10 @@ if (sys.nframe() == 0) {
   res <- refresh_live_results(season = season)
 
   cat(sprintf("Newly completed games written: %d\n", res$n_changed))
+  if (length(res$frozen_skipped)) {
+    cat(sprintf("Frozen, left alone: %s\n",
+                paste(basename(res$frozen_skipped), collapse = ", ")))
+  }
   if (!is.null(res$world_series)) {
     ws <- res$world_series
     cat(sprintf("World Series: %s %d-%d after %d of %d games%s\n",

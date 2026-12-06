@@ -296,3 +296,83 @@ test_that("refresh_live_results() patches yesterday, record and calibration in t
                                 today = as.Date("2026-10-25"))
   expect_false(f %in% again$files)
 })
+
+# ------------------------------------------------------------------------------
+# Frozen-season guard (MLB-Analytics#147 assertion M)
+#
+# On 2026-12-05 a scheduled run rewrote landing_digest.json, a dataset the
+# manifest had pinned as season_final since 2026-11-24. Nothing about the games
+# had changed — yesterday[] was empty — but record and calibration are
+# recomputed from the prediction log on every pass, and a re-grade had landed in
+# that log. The frozen hash stopped matching and publish_web.R refused to
+# publish anything for the days that followed. These tests hold that line.
+# ------------------------------------------------------------------------------
+
+write_frozen_manifest <- function(dir, files) {
+  write_json(list(datasets = lapply(files, function(f) {
+    list(file = f, lifecycle = "season_final", frozen_sha256 = strrep("a", 64))
+  })), file.path(dir, "data_manifest.json"), pretty = TRUE, auto_unbox = TRUE)
+}
+
+test_that("frozen_dataset_files() reads season_final pins out of the manifest", {
+  dir <- file.path(tempdir(), paste0("frozen-", as.integer(runif(1, 1, 1e6))))
+  dir.create(dir, recursive = TRUE, showWarnings = FALSE)
+
+  # No manifest at all: empty, and no error.
+  expect_length(frozen_dataset_files(dir), 0L)
+
+  write_json(list(datasets = list(
+    list(file = "live.json", lifecycle = "live"),
+    # season_final but never actually frozen — not pinned, so not protected.
+    list(file = "unpinned.json", lifecycle = "season_final"),
+    list(file = "pinned.json", lifecycle = "season_final",
+         frozen_sha256 = strrep("a", 64))
+  )), file.path(dir, "data_manifest.json"), pretty = TRUE, auto_unbox = TRUE)
+
+  expect_identical(frozen_dataset_files(dir), "pinned.json")
+})
+
+test_that("refresh_live_results() will not rewrite a frozen dataset", {
+  dir <- write_fixture_data_dir()
+  write_frozen_manifest(dir, c("world_series.json", "matchups_index.json"))
+
+  before_ws  <- if (file.exists(file.path(dir, "world_series.json"))) {
+    readLines(file.path(dir, "world_series.json"), warn = FALSE)
+  } else NULL
+  before_idx <- readLines(file.path(dir, "matchups_index.json"), warn = FALSE)
+
+  res <- refresh_live_results(season = 2026, data_dir = dir,
+                              url_reader = stub_reader(),
+                              today = as.Date("2026-10-25"))
+
+  # Reported, not silently swallowed.
+  expect_true("world_series.json" %in% basename(res$frozen_skipped))
+  expect_true("matchups_index.json" %in% basename(res$frozen_skipped))
+  expect_false(file.path(dir, "matchups_index.json") %in% res$files)
+
+  # Bytes untouched, which is the whole point.
+  expect_identical(readLines(file.path(dir, "matchups_index.json"), warn = FALSE),
+                   before_idx)
+  if (!is.null(before_ws)) {
+    expect_identical(readLines(file.path(dir, "world_series.json"), warn = FALSE),
+                     before_ws)
+  }
+
+  # The unfrozen week files still get their scores.
+  wk31 <- fromJSON(file.path(dir, "matchups", "week-31.json"), simplifyDataFrame = TRUE)
+  expect_equal(wk31$home_score[2], 5L)
+})
+
+test_that("refresh_live_results() still writes everything when nothing is frozen", {
+  dir <- write_fixture_data_dir()
+  write_json(list(datasets = list(
+    list(file = "matchups_index.json", lifecycle = "live")
+  )), file.path(dir, "data_manifest.json"), pretty = TRUE, auto_unbox = TRUE)
+
+  res <- refresh_live_results(season = 2026, data_dir = dir,
+                              url_reader = stub_reader(),
+                              today = as.Date("2026-10-25"))
+
+  expect_length(res$frozen_skipped, 0L)
+  expect_true(file.path(dir, "matchups_index.json") %in% res$files)
+})
