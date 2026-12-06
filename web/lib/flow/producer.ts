@@ -61,6 +61,8 @@ export interface ProducerSummary {
   errors: string[];
   /** Archived games written without win-probability inputs (homeWp null). */
   noWpInputs: string[];
+  /** Archived games whose inputs came from the logged-prediction fallback (flow/_predictions.json), not the slate. */
+  wpFromPredictionLog: string[];
   medians: FlowState['medians'];
 }
 
@@ -102,7 +104,7 @@ export async function runProducer(o: ProducerOptions): Promise<ProducerSummary> 
   state.medians = computeMedians(loadArchives(o.flowDir), REGULATION_PERIODS);
   const s: ProducerSummary = {
     mode: o.dates ? 'backfill' : 'gated', dryRun: o.dryRun, now: o.now.toISOString(), dates: [],
-    scoreboardsFetched: 0, summariesFetched: 0, newFiles: 0, written: [], skippedExisting: 0, pending: 0, due: [], errors: [], noWpInputs: [], medians: state.medians,
+    scoreboardsFetched: 0, summariesFetched: 0, newFiles: 0, written: [], skippedExisting: 0, pending: 0, due: [], errors: [], noWpInputs: [], wpFromPredictionLog: [], medians: state.medians,
   };
 
   let dates: string[];
@@ -180,6 +182,7 @@ export async function runProducer(o: ProducerOptions): Promise<ProducerSummary> 
         s.newFiles += 1;
         s.written.push(id);
         if (!wp) s.noWpInputs.push(id);
+        else if (wp.source === 'prediction_log') s.wpFromPredictionLog.push(id);
         state.games[id] = afterArchived(entry);
       } catch (e) {
         s.errors.push(`summary ${id}: ${(e as Error).message}`);

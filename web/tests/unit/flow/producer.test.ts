@@ -103,6 +103,16 @@ describe('archive producer', () => {
     const a2 = FlowArchiveSchema.parse(JSON.parse(readFileSync(path.join(noRow.flowDir, `${FINAL_ID}.json`), 'utf8')));
     expect(a2.wpInputs).toEqual({ margin: null, sigma: null });
     expect(a2.plays.every((p) => p.homeWp === null)).toBe(true);
+
+    // No slate row, but a logged pre-game prediction (flow/_predictions.json, #386): the fallback is used and reported.
+    const logged = { predictions: [{ game_id: FINAL_ID, predicted_margin: 1.5, predicted_home_win_prob: null, logged_at: '2026-10-18T02:38:27Z' }] };
+    const fromLog = opts({ fetchJson: mockFeed().fetchJson, wpContext: parseWpContext(lp, { matchups: [] }, logged) });
+    const s3 = await runProducer(fromLog);
+    expect(s3.noWpInputs).toEqual([]);
+    expect(s3.wpFromPredictionLog).toEqual([FINAL_ID]);
+    const a3 = FlowArchiveSchema.parse(JSON.parse(readFileSync(path.join(fromLog.flowDir, `${FINAL_ID}.json`), 'utf8')));
+    expect(a3.wpInputs).toEqual({ margin: 1.5, sigma: 12 });
+    expect(s1.wpFromPredictionLog).toEqual([]);
   });
 
   it('dry run fetches and builds but writes nothing', async () => {
