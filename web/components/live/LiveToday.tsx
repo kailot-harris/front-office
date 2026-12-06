@@ -21,6 +21,7 @@ import { situationHomeWp, type LiveWpModel } from '@/lib/live/situationWp';
 import { activeShiftPts, adjustPregameMargin, type LiveQbRosters } from '@/lib/live/qbChange';
 import { useLiveScoreboard } from './useLiveFeed';
 import { GameDetail } from './GameDetail';
+import { consumeLiveParam } from '@/lib/live/liveDeepLink';
 
 export interface LiveTrackedGame {
   game_id: string;
@@ -232,6 +233,20 @@ export function LiveToday({ games, sigma, wpModel, qbRosters = null, now }: Live
   const ids = useMemo(() => today.map((g) => g.event_id), [today]);
   const feed = useLiveScoreboard(ids);
   const [openId, setOpenId] = useState<string | null>(null);
+
+  // ?live=<game_id> (the landing page's "Game flow" link for a game in progress) opens that
+  // game's detail once it is on today's list, then scrolls to its card. Read once at mount.
+  const pendingLiveRef = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (pendingLiveRef.current === undefined) pendingLiveRef.current = consumeLiveParam();
+    const want = pendingLiveRef.current;
+    if (!want || !today.some((g) => g.game_id === want)) return;
+    pendingLiveRef.current = null;
+    setOpenId(want);
+    requestAnimationFrame(() =>
+      document.querySelector(`[data-testid="live-card-${want}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }),
+    );
+  }, [today]);
   // QB-change flags reported by the followed game's detail (the only game whose plays are read).
   const shiftPts = activeShiftPts(qbRosters);
   const [qbFlags, setQbFlags] = useState<{ gameId: string; home: boolean; away: boolean } | null>(null);
