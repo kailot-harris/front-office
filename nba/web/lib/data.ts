@@ -107,11 +107,19 @@ export function getActualTeamRecords(): Record<string, ActualTeamRecord> {
 }
 
 /** Live-model constants exported by R (export_live_params.R). The in-game companion reads sigma here, never a literal. */
-export function getLiveParams(): { sigma: number; modelVersion: string; possession: import('./live/possession').PossessionParams } {
+export function getLiveParams(): {
+  sigma: number;
+  modelVersion: string;
+  accountabilityStartDate: string;
+  possession: import('./live/possession').PossessionParams;
+  playerValues: import('./live/liveWp').LivePlayerValues | null;
+} {
   const filePath = path.join(process.cwd(), 'public', 'data', 'live_params.json');
   const raw = JSON.parse(fs.readFileSync(filePath, 'utf-8')) as {
     model_version?: unknown;
+    accountability_start_date?: unknown;
     win_probability?: { margin_sigma?: unknown; points_per_possession?: unknown; offensive_rebound_rate?: unknown };
+    player_values?: import('./live/liveWp').LivePlayerValues;
   };
   const wp = raw.win_probability;
   const sigma = wp?.margin_sigma;
@@ -126,7 +134,15 @@ export function getLiveParams(): { sigma: number; modelVersion: string; possessi
   if (typeof oreb !== 'number' || !Number.isFinite(oreb) || oreb < 0 || oreb > 1) {
     throw new Error('live_params.json: win_probability.offensive_rebound_rate must be in [0, 1]');
   }
-  return { sigma, modelVersion: String(raw.model_version ?? ''), possession: { pointsPerPossession: ppp, offensiveReboundRate: oreb } };
+  const accountabilityStartDate =
+    typeof raw.accountability_start_date === 'string' ? raw.accountability_start_date : '2026-12-04';
+  return {
+    sigma,
+    modelVersion: String(raw.model_version ?? ''),
+    accountabilityStartDate,
+    possession: { pointsPerPossession: ppp, offensiveReboundRate: oreb },
+    playerValues: raw.player_values ?? null,
+  };
 }
 
 /**

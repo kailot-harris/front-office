@@ -27,7 +27,12 @@ import {
   type LivePlay,
 } from '@/lib/live/espnAdapter';
 
+import type { LiveInjuryItem } from '@/lib/live/liveWp';
+
 export type FeedStatus = 'loading' | 'ok' | 'unavailable';
+
+/** If a live scoreboard has not received a fresh response for this long, flag a stall. */
+export const FEED_STALL_MS = 30_000;
 
 export interface ScoreboardFeed {
   status: FeedStatus;
@@ -36,6 +41,8 @@ export interface ScoreboardFeed {
   /** Tracked event ids whose payload failed the schema. */
   invalid: string[];
   updatedAt: number | null;
+  /** True when at least one game is live and the feed has not refreshed within FEED_STALL_MS. */
+  stalled: boolean;
 }
 
 const isHidden = () => typeof document !== 'undefined' && document.visibilityState === 'hidden';
@@ -86,7 +93,7 @@ async function getJson(url: string): Promise<unknown> {
 }
 
 export function useLiveScoreboard(trackedIds: readonly string[], enabled = true): ScoreboardFeed {
-  const [feed, setFeed] = useState<ScoreboardFeed>({ status: 'loading', games: {}, invalid: [], updatedAt: null });
+  const [feed, setFeed] = useState<ScoreboardFeed>({ status: 'loading', games: {}, invalid: [], updatedAt: null, stalled: false });
   const key = trackedIds.join(',');
   usePoller(
     async () => {
@@ -104,14 +111,18 @@ export function useLiveScoreboard(trackedIds: readonly string[], enabled = true)
             else if (!ev.ok && ev.eventId && tracked.has(ev.eventId)) invalid.push(ev.eventId);
           }
         }
-        setFeed({ status: 'ok', games, invalid, updatedAt: Date.now() });
+        setFeed({ status: 'ok', games, invalid, updatedAt: Date.now(), stalled: false });
         const found = Object.values(games);
         // A tracked game that failed the schema, or is not on the scoreboard yet, is retried at
         // the slow rate rather than dropped.
         const missing = trackedIds.length - found.length;
         return scoreboardPollMs(found) ?? (missing > 0 ? IDLE_POLL_MS : null);
       } catch {
-        setFeed((f) => ({ ...f, status: 'unavailable', updatedAt: Date.now() }));
+        setFeed((f) => {
+          const anyLive = Object.values(f.games).some((g) => g.state === 'in');
+          const stalled = anyLive && f.updatedAt != null && Date.now() - f.updatedAt >= FEED_STALL_MS;
+          return { ...f, status: 'unavailable', stalled };
+        });
         return ERROR_POLL_MS;
       }
     },
@@ -126,20 +137,22 @@ export interface SummaryFeed {
   plays: LivePlay[];
   /** Live box score, or null when the summary has none yet (or it failed the schema). */
   box: LiveBox | null;
+  /** Whitelisted ESPN injury statuses for late scratches & in-game ruled-out players. */
+  injuries: LiveInjuryItem[];
 }
 
 export function useLiveSummary(eventId: string | null, gameState: LiveGame['state'] | null): SummaryFeed {
-  const [feed, setFeed] = useState<SummaryFeed>({ status: 'loading', plays: [], box: null });
+  const [feed, setFeed] = useState<SummaryFeed>({ status: 'loading', plays: [], box: null, injuries: [] });
   const stateRef = useRef(gameState);
   stateRef.current = gameState;
-  useEffect(() => setFeed({ status: 'loading', plays: [], box: null }), [eventId]);
+  useEffect(() => setFeed({ status: 'loading', plays: [], box: null, injuries: [] }), [eventId]);
   usePoller(
     async () => {
       if (!eventId) return null;
       try {
         const s = adaptSummary(await getJson(summaryUrl(feedBase(), eventId)));
         if (!s.ok) throw new Error(s.error);
-        setFeed({ status: 'ok', plays: s.plays, box: s.box });
+        setFeed({ status: 'ok', plays: s.plays, box: s.box, injuries: s.injuries });
       } catch {
         setFeed((f) => ({ ...f, status: 'unavailable' }));
         return stateRef.current === 'post' ? null : ERROR_POLL_MS;

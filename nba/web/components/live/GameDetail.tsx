@@ -14,6 +14,8 @@ import { keyMoments, playWps, SWING_COUNT, type KeyMoments, type PlayKind, type 
 import type { PossessionContext, PossessionParams } from '@/lib/live/possession';
 import { buildRotation, maxAbsPlusMinus, onCourtNow, type TeamRotation } from '@/lib/live/rotation';
 import { hotCold, type SeasonLine } from '@/lib/live/hotCold';
+import { computeInjuryAdjustment, type LivePlayerValues } from '@/lib/live/liveWp';
+import { computeExcitementIndex } from '@/lib/live/excitement';
 import { useLiveSummary } from './useLiveFeed';
 
 export const DETAIL_TABS = [
@@ -35,6 +37,8 @@ export interface GameDetailProps {
   sigma: number;
   /** Possession term inputs; without them the curve and key moments are score-only. */
   possession?: PossessionParams;
+  /** R-exported player values for late scratch & official ruled-out adjustments (#352). */
+  playerValues?: LivePlayerValues | null;
   season: Readonly<Record<string, SeasonLine>>;
 }
 
@@ -548,13 +552,24 @@ export function HotColdTab({ teams, season, final = false }: { teams: BoxTeam[];
   );
 }
 
-export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, possession, season }: GameDetailProps) {
+export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, possession, playerValues, season }: GameDetailProps) {
   const [tab, setTab] = useState<DetailTab>('flow');
   const summary = useLiveSummary(live.eventId, live.state);
   const ctx = useMemo<PossessionContext | null>(
     () => (possession ? { params: possession, homeId: live.home.espnId, awayId: live.away.espnId } : null),
     [possession, live.home.espnId, live.away.espnId],
   );
+  const injuryAdj = useMemo(
+    () => computeInjuryAdjustment(summary.injuries, playerValues, live.home.espnId, live.away.espnId),
+    [summary.injuries, playerValues, live.home.espnId, live.away.espnId],
+  );
+  const effectiveMargin = margin + injuryAdj.netHomeAdj;
+  const excitement = useMemo(() => {
+    if (summary.plays.length < 2) return null;
+    const sorted = [...summary.plays].sort((a, b) => a.order - b.order);
+    const { wps } = playWps(sorted, effectiveMargin, sigma, ctx);
+    return computeExcitementIndex(wps.map((y) => ({ y })));
+  }, [summary.plays, effectiveMargin, sigma, ctx]);
   const nowSec = nowGameSec(live);
   // Away team first, matching the "AWAY @ HOME" order used on the cards.
   const teams = useMemo(() => {
@@ -571,6 +586,26 @@ export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, po
         <div className="font-mono text-white text-sm">
           <span className="font-bold">{awayAbbr}</span> {live.away.score} <span className="text-slate-500">@</span> <span className="font-bold">{homeAbbr}</span> {live.home.score}{' '}
           <span className="text-xs text-slate-400">{live.detail}</span>
+        </div>
+        <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
+          {excitement && (
+            <span
+              data-testid="live-detail-excitement"
+              className="px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/30"
+            >
+              Excitement {excitement.score.toFixed(1)}/10 · {excitement.tier}
+            </span>
+          )}
+          {injuryAdj.playersOut.length > 0 && (
+            <span
+              data-testid="live-detail-injury-adj"
+              className="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30"
+              title={injuryAdj.playersOut.map((p) => `${p.name} (-${p.impactPts.toFixed(1)} pts)`).join(', ')}
+            >
+              Injury adj: {injuryAdj.netHomeAdj >= 0 ? '+' : ''}
+              {injuryAdj.netHomeAdj.toFixed(1)} {homeAbbr} ({injuryAdj.playersOut.length} out)
+            </span>
+          )}
         </div>
       </div>
       <div role="tablist" aria-label="Game detail views" className="flex flex-wrap gap-1 border-b border-slate-800">
@@ -593,7 +628,7 @@ export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, po
         {summary.status === 'unavailable' && <div className="text-xs text-slate-400 mb-2">Play-by-play unavailable right now; retrying.</div>}
         {summary.status === 'loading' && <div className="text-xs text-slate-400">Loading play-by-play…</div>}
         {summary.status !== 'loading' && needsBox && teams.length !== 2 && <div className="text-xs text-slate-400">Box score not available yet.</div>}
-        {tab === 'flow' && <FlowTab plays={summary.plays} margin={margin} sigma={sigma} ctx={ctx} homeAbbr={homeAbbr} />}
+        {tab === 'flow' && <FlowTab plays={summary.plays} margin={effectiveMargin} sigma={sigma} ctx={ctx} homeAbbr={homeAbbr} />}
         {tab === 'box' && teams.length === 2 && (
           <div className="grid gap-4 xl:grid-cols-2">
             {teams.map((t) => (
@@ -602,7 +637,7 @@ export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, po
           </div>
         )}
         {tab === 'advanced' && teams.length === 2 && <AdvancedTab teams={teams} gameSec={nowSec} />}
-        {tab === 'moments' && <MomentsTab plays={summary.plays} margin={margin} sigma={sigma} ctx={ctx} homeAbbr={homeAbbr} awayAbbr={awayAbbr} />}
+        {tab === 'moments' && <MomentsTab plays={summary.plays} margin={effectiveMargin} sigma={sigma} ctx={ctx} homeAbbr={homeAbbr} awayAbbr={awayAbbr} />}
         {tab === 'rotation' && teams.length === 2 && <RotationTab rotation={rotation} nowSec={nowSec} period={live.period} />}
         {tab === 'hotcold' && teams.length === 2 && <HotColdTab teams={teams} season={season} />}
       </div>
