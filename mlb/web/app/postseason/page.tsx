@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import { getPostseasonOpsData, getWorldSeriesData } from '@/lib/data';
 import { PostseasonOpsClient } from '@/components/PostseasonOpsClient';
 import { HowToRead } from '@/components/HowToRead';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 import { GlossaryTerm } from '@/components/Glossary';
 
 export const metadata: Metadata = {
@@ -26,7 +27,8 @@ export default function PostseasonPage() {
               </span>
             </h1>
             <p className="text-slate-400 text-sm mt-1">
-              12-team MLB Postseason Monte Carlo advancement probabilities (WC/DS/LCS/WS), 30-club bullpen workload diagnostics, and tactical matchup advantage metrics.
+              Postseason: advancement chances by round, bullpen workload and matchups.{' '}
+              <MethodologyLink href="/methodology/#postseason" />
             </p>
             <div className="max-w-xl mt-4">
               <HowToRead pageKey="postseason">

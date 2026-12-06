@@ -62,10 +62,6 @@ export const GalleryClient: React.FC<GalleryClientProps> = ({ mediaItems }) => {
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
           Automated Visualizations & Dynamic Race Gallery
         </h1>
-        <p className="text-slate-400 text-sm mt-1 max-w-3xl">
-          High-resolution animated races, weekly Elo trajectory plots, division standing progressions,
-          and opponent-adjusted heatmaps generated directly by the R analytical pipeline.
-        </p>
       </div>
 
       <HowToReadDisclosure pageKey="gallery">

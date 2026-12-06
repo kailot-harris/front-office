@@ -1,4 +1,4 @@
-import { getDiagnostics, getMetadata } from '@/lib/data';
+import { getDiagnostics } from '@/lib/data';
 import { DiagnosticsClient } from '@/components/DiagnosticsClient';
 import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import { SEASON_SOURCES } from '@/lib/season';
@@ -13,7 +13,6 @@ export const metadata = {
 
 export default function DiagnosticsPage() {
   const diagnostics = getDiagnostics();
-  const metadata = getMetadata();
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -47,7 +46,7 @@ export default function DiagnosticsPage() {
         well-calibrated.
       </HowToReadDisclosure>
 
-      <DiagnosticsClient diagnostics={diagnostics} metadata={metadata} />
+      <DiagnosticsClient diagnostics={diagnostics} />
     </div>
   );
 }

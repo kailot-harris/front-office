@@ -441,10 +441,7 @@ describe('RotationLeagueGrid', () => {
 
     expect(screen.getByTestId('league-grid-missing-teams')).toHaveTextContent('CHA, WAS');
     const footer = screen.getByTestId('league-grid-footer');
-    expect(footer).toHaveTextContent('clear of zero');
-    expect(footer).toHaveTextContent('250 minutes together');
-    expect(footer).toHaveTextContent('effect size');
-    expect(footer).toHaveTextContent('Strong');
+    expect(footer).toHaveTextContent('Pairings with 250+ minutes and a clear effect.');
     expect(within(footer).getByRole('link', { name: 'How the ranked list works' })).toHaveAttribute(
       'href',
       '/rotations/methodology#ranked',

@@ -5,7 +5,7 @@ import { toVisualMediaItems } from '@/lib/visualMedia';
 import { StandingsClient } from '@/components/StandingsClient';
 import { TeamLogo } from '@/components/TeamLogo';
 import { HowToRead } from '@/components/HowToRead';
-import { GlossaryTerm } from '@/components/Glossary';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 
 export const metadata: Metadata = {
   title: 'Standings & Visualizer',
@@ -42,11 +42,17 @@ export default function HomePage() {
                 Milwaukee Brewers capture the 2026 Commissioner&apos;s Trophy
               </h2>
               <p className="text-xs sm:text-sm text-slate-300/90 mt-0.5">
-                The fall classic concludes in Milwaukee. Postseason simulation brackets, leverage paths, and championship run metrics are now locked.
+                Final — 2026 season complete.
               </p>
             </div>
           </div>
           <div className="flex items-center gap-2.5 sm:self-center self-start pl-1 sm:pl-0">
+            <Link
+              href="/retrospective"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-200 border border-amber-500/30 transition-colors"
+            >
+              See the season retrospective &rarr;
+            </Link>
             <Link
               href="/postseason"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-200 border border-amber-500/30 transition-colors"
@@ -73,15 +79,12 @@ export default function HomePage() {
               </span>
             </h1>
             <p className="text-slate-400 text-sm mt-1">
-              Probabilistic Monte Carlo simulation results across all 30 MLB franchises combining 4-Factor Pitcher <GlossaryTerm term="Elo" />, <GlossaryTerm term="Empirical Bayes" />, <GlossaryTerm term="Pythagenpat" />, and <GlossaryTerm term="Marcel Projection">Marcel</GlossaryTerm>/Bullpen models.
+              Projected wins and playoff chances for every team.
             </p>
             <div className="max-w-xl mt-4">
               <HowToRead pageKey="home">
-                Every team&apos;s win total and playoff odds come from running the season 2.43
-                million times, not a single forecast. Each simulation blends four independent
-                models — <GlossaryTerm term="Elo" />, <GlossaryTerm term="Empirical Bayes" />,{' '}
-                <GlossaryTerm term="Pythagenpat" />, and <GlossaryTerm term="Marcel Projection">Marcel</GlossaryTerm>/Bullpen —
-                so the percentages below reflect how often a team won across all those simulated seasons.
+                Each team&rsquo;s season is simulated 1,000 times with a blend of four models.{' '}
+                <MethodologyLink href="/methodology/#simulation" />
               </HowToRead>
             </div>
           </div>

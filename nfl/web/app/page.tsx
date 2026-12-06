@@ -5,7 +5,8 @@ import { deriveActualTeamRecords } from '@/lib/standingsRecords';
 import { StandingsClient } from '@/components/StandingsClient';
 import { Swords, Activity, Award } from 'lucide-react';
 import Link from 'next/link';
-import { GlossaryButton, GlossaryTerm } from '@/components/Glossary';
+import { GlossaryButton } from '@/components/Glossary';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 import { HowToRead } from '@/components/HowToRead';
 import modelDiagnostics from '@/public/data/model_diagnostics.json';
 
@@ -35,7 +36,7 @@ export default function HomePage() {
               <span><span className="text-emerald-400">NFL</span> Season Projections</span>
             </h1>
             <p className="text-slate-400 text-sm mt-1 max-w-2xl">
-              Probabilistic simulation engine across all 32 NFL franchises, synthesizing Ridge regression, <GlossaryTerm term="Elo" className="text-slate-300" /> ratings, <GlossaryTerm term="EPA" className="text-slate-300" />/play efficiency, situational fatigue, and projected margins.
+              Projected wins and playoff chances for every team.
             </p>
           </div>
 
@@ -61,11 +62,8 @@ export default function HomePage() {
 
       <HowToRead pageKey="home">
         <p>
-          Each team&apos;s row shows a <strong>projected win total</strong> built from 1,000 simulated seasons, not
-          just this week&apos;s record. <strong>Playoff odds</strong> and <strong>Super Bowl odds</strong> are the
-          share of those simulations in which a team makes the postseason or wins it all. Switch to the Table or
-          Division tabs for the full 32-team breakdown, or use Model Projections vs. Reality to compare the
-          model&apos;s view against what has actually happened this season.
+          Each team&rsquo;s season is simulated 1,000 times with a blend of two models (Ridge-Massey and Elo).{' '}
+          <MethodologyLink href="/methodology/#simulation" />
         </p>
       </HowToRead>
 

@@ -47,8 +47,7 @@ test.describe('league leaders panel', () => {
     }
   });
 
-  test('no link to a methodology page', async ({ page }) => {
+  test('no link to a methodology page (or any link) inside the panel', async ({ page }) => {
     await expect(page.getByTestId('league-leaders').locator('a')).toHaveCount(0);
-    await expect(page.locator('a[href*="methodology"]')).toHaveCount(0);
   });
 });

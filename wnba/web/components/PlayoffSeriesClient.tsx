@@ -26,6 +26,7 @@ import {
 import { exportToCsv } from '@/lib/exportToCsv';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
 import { HowToRead } from '@/components/HowToRead';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 
 interface PlayoffSeriesClientProps {
   catalog: PlayoffMatchupsCatalog;
@@ -401,9 +402,8 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
             Playoff Series Simulator
           </h1>
           <p className="text-sm text-slate-400 mt-1 max-w-3xl leading-relaxed">
-            10,000-sim Monte Carlo playoff series simulator with 8-man rotation shortening
-            (200 team-minute WNBA regulation scale), pairwise tactical mismatch adjustments,
-            and complete historical bracket game logs.
+            Series: simulate any matchup, and browse past bracket games.{' '}
+            <MethodologyLink href="/methodology/#series" />
           </p>
           <div className="mt-2">
             <HowToRead pageKey="playoff-series">

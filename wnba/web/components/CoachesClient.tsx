@@ -7,6 +7,7 @@ import { CoachRadarProfile } from '@/components/CoachRadarProfile';
 import { AtoEfficiencyScatter } from '@/components/AtoEfficiencyScatter';
 import { CoachImpactWaterfall } from '@/components/CoachImpactWaterfall';
 import { HowToRead } from '@/components/HowToRead';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 import {
   Briefcase,
   Crosshair,
@@ -73,8 +74,8 @@ export const CoachesClient: React.FC<CoachesClientProps> = ({ initialData }) => 
               Head Coaches & Tactical Impact
             </h1>
             <p className="text-sm sm:text-base text-slate-300">
-              Evaluate all 15 WNBA head coaches across After-Timeout (ATO) play-by-play
-              efficiency, coach&apos;s challenge overturn rates, and marginal system win lift.
+              Coaching tendencies, team by team.{' '}
+              <MethodologyLink href="/coaches/methodology/" />
             </p>
             <div className="mt-2">
               <HowToRead pageKey="coaches">

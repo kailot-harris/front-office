@@ -48,7 +48,7 @@ export default function HomePage() {
               </h2>
               <p className="text-xs sm:text-sm text-slate-300/90 mt-0.5">
                 {isSeriesDecided
-                  ? 'The 2026 WNBA season concludes. Postseason simulation brackets, leverage paths, and championship run metrics are now frozen.'
+                  ? 'Final — 2026 season complete.'
                   : 'Deadlocked 3-3, the Finals reach the ultimate decider at Chase Center tonight. Series outcomes and the S0 league state baseline freeze upon conclusion.'}
               </p>
             </div>
@@ -58,7 +58,7 @@ export default function HomePage() {
               href="/retrospective"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-200 border border-amber-500/30 transition-colors"
             >
-              Season Retrospective &rarr;
+              See the season retrospective &rarr;
             </Link>
             <Link
               href="/bracket-2026"
@@ -82,7 +82,7 @@ export default function HomePage() {
               </span>
             </h1>
             <p className="text-slate-400 text-sm mt-1">
-              Probabilistic 1,000-season Monte Carlo simulation results across all 15 teams and multi-model blend.
+              Projected wins and playoff chances for every team.
             </p>
           </div>
           <div className="flex items-center gap-3 text-xs text-slate-400">

@@ -635,10 +635,10 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ dataset }) => {
                         {m.is_completed && m.prediction_correct !== null ? (
                           <span
                             className={
-                              m.prediction_correct ? 'text-accent-400' : 'text-rose-400'
+                              m.prediction_correct ? 'text-accent-400' : 'text-amber-400'
                             }
                           >
-                            {m.prediction_correct ? 'Correct' : 'Miss'}
+                            {m.prediction_correct ? 'Correct' : 'Upset'}
                           </span>
                         ) : (
                           <span className="text-slate-500">Pending</span>

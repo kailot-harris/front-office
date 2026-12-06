@@ -98,7 +98,7 @@ describe('Page Clients mount on real data', () => {
   });
 
   it('DiagnosticsClient mounts without error', () => {
-    expect(() => render(<DiagnosticsClient diagnostics={diagnostics} metadata={metadata} />)).not.toThrow();
+    expect(() => render(<DiagnosticsClient diagnostics={diagnostics} />)).not.toThrow();
   });
 
   it('CapSheetClient mounts without error', () => {

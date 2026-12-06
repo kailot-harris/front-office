@@ -2,8 +2,9 @@ import React from 'react';
 import { getTeamEpaProfiles } from '@/lib/data';
 import { TeamsClient } from '@/components/TeamsClient';
 import { ShieldCheck } from 'lucide-react';
-import { GlossaryButton, GlossaryTerm } from '@/components/Glossary';
+import { GlossaryButton } from '@/components/Glossary';
 import { HowToRead } from '@/components/HowToRead';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 
 export const metadata = {
   title: 'Team Power Ratings & EPA Profiles',
@@ -32,8 +33,8 @@ export default function TeamsPage() {
               <span><span className="text-emerald-400">NFL</span> Team Ratings & EPA Profiles</span>
             </h1>
             <p className="text-slate-400 text-sm mt-1 max-w-3xl">
-              Granular down-by-down and situational efficiency: <GlossaryTerm term="EPA" className="text-slate-300" /> per play,
-              Success Rate, <GlossaryTerm term="CPOE" className="text-slate-300" />, and 4-quadrant efficiency mapping.
+              Teams: efficiency by down and situation.{' '}
+              <MethodologyLink href="/methodology/#teams" />
             </p>
           </div>
 

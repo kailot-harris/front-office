@@ -3,7 +3,7 @@ import { StandingsClient } from '@/components/StandingsClient';
 import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import { SEASON_SOURCES } from '@/lib/season';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
-import { GlossaryTerm } from '@/components/GlossaryTerm';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 
 export const metadata = {
   title: 'Season Projections & Standings',
@@ -31,8 +31,7 @@ export default function HomePage() {
               />
             </h1>
             <p className="text-slate-400 text-sm mt-1">
-              Probabilistic 1,000-season Monte Carlo simulation results across all 30 teams and multi-model blend.
-              Inputs include 2025-2026 observed RAPM and shot quality.
+              Projected wins and playoff chances for every team.
             </p>
           </div>
           <div className="flex items-center gap-3 text-xs text-slate-400">
@@ -50,12 +49,8 @@ export default function HomePage() {
       </div>
 
       <HowToReadDisclosure pageKey="home">
-        Each team&rsquo;s projected wins, playoff probabilities, and title probabilities come from a{' '}
-        <GlossaryTerm term="Monte Carlo" /> simulation that replays the rest of the season 1,000
-        times across four independent model variants (see the Variants page for a breakout) and
-        averages the results. The <GlossaryTerm term="Elo" /> bump chart and other visuals track
-        how that strength estimate has moved week to week; switch to the Table tab for the full
-        sortable standings.
+        Each team&rsquo;s season is simulated 1,000 times with a blend of four models.{' '}
+        <MethodologyLink href="/methodology/" />
       </HowToReadDisclosure>
 
       <StandingsClient

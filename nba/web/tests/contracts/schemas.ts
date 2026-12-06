@@ -230,11 +230,39 @@ const DiagnosticsAccuracyDriftSchema = z
   )
   .min(1);
 
+/**
+ * The games behind one residual bucket. Optional: a diagnostics file published
+ * before the field existed is still valid, and the page degrades to a plain bar.
+ */
+const DiagnosticsResidualGamesSchema = z
+  .array(
+    z
+      .object({
+        gameId: z.string().min(1).nullable(),
+        date: z.string().min(1),
+        homeTeam: z.string().min(1),
+        awayTeam: z.string().min(1),
+        predictedHomeWinProb: z.number().min(0).max(1),
+        actualWinner: z.string().min(1),
+        residual: z.number().min(-1).max(1),
+      })
+      .strict(),
+  )
+  .max(5);
+
 const DiagnosticsResidualsSchema = z
   .array(
     z
-      .object({ bucket: z.string().min(1), count: z.number().int().min(0), label: z.string().min(1) })
-      .strict(),
+      .object({
+        bucket: z.string().min(1),
+        count: z.number().int().min(0),
+        label: z.string().min(1),
+        topGames: DiagnosticsResidualGamesSchema.optional(),
+      })
+      .strict()
+      .refine((b) => (b.topGames?.length ?? 0) <= b.count, {
+        message: 'topGames lists more games than the bucket counts',
+      }),
   )
   .min(3);
 

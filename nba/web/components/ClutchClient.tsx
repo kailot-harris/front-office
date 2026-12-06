@@ -15,7 +15,6 @@ import { Flame, Search, ChevronRight, Activity, Crosshair, ArrowUpDown, Shield }
 import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import type { SeasonWindow } from '@/lib/seasonWindow';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
-import { GlossaryTerm } from '@/components/GlossaryTerm';
 
 interface ClutchClientProps {
   initialProfiles: ClutchProfile[];
@@ -125,8 +124,7 @@ export const ClutchClient: React.FC<ClutchClientProps> = ({
             Late-Game Shot Creation, Efficiency & Defensive Stops
           </h1>
           <p className="text-sm text-zinc-400 max-w-2xl mt-1">
-            Filtering non-competitive garbage time to evaluate unassisted isolation scoring (USCI), pressure True Shooting % deltas,
-            turnover fragility under late-game blitzes, and clutch defensive stops (c-dWPA).
+            Late-game performance in close games (last 5 minutes, within 5 points).
           </p>
           <p className="text-sm mt-2">
             <Link href="/clutch/methodology" className="font-medium text-indigo-400 hover:underline">
@@ -137,35 +135,11 @@ export const ClutchClient: React.FC<ClutchClientProps> = ({
       </div>
 
       <HowToReadDisclosure pageKey="clutch">
-        Only possessions in the final 5 minutes of the 4th quarter (or overtime) with the score
-        within 5 points count as clutch. <GlossaryTerm term="USCI" /> credits a player for shots
-        they created themselves rather than ones a teammate set up, <GlossaryTerm term="c-dWPA" />{' '}
-        does the same on the defensive end, and clutch <GlossaryTerm term="TS%" /> shows whether scoring
-        efficiency holds up or falls off once the game tightens.
+        <span data-testid="clutch-methodology">
+          {qualifiedCount} of {initialProfiles.length} players have {CLUTCH_MIN_FGA}+ clutch shots and are
+          ranked. USCI is not a 0–100 scale.
+        </span>
       </HowToReadDisclosure>
-
-      {/* Methodology note (NBA#90): sample minimum, season and USCI range */}
-      <div
-        data-testid="clutch-methodology"
-        className="p-4 rounded-xl bg-zinc-900/50 border border-zinc-800 text-xs text-zinc-400 leading-relaxed space-y-1"
-      >
-        <div className="font-semibold text-zinc-300">Methodology</div>
-        <p>
-          Season:{' '}
-          {seasonWindow
-            ? `Observed ${seasonWindow.season} play-by-play through ${seasonWindow.throughDate}.`
-            : 'Season window unavailable.'}{' '}
-          Clutch means the 4th quarter or overtime, 5:00 or less on the
-          clock, with the score within 5 points.
-        </p>
-        <p>
-          Sample minimum: a player needs at least {CLUTCH_MIN_FGA} clutch field-goal attempts to get clutch
-          rates, a rank and an archetype. {qualifiedCount} of {initialProfiles.length} players qualify.
-          Players under the minimum are listed only in the &quot;All players&quot; view, unranked, with their
-          attempt count.
-        </p>
-        <p>{usciRangeText}</p>
-      </div>
 
       {/* Main Grid: Left Roster / Right Focus View */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -384,25 +358,19 @@ export const ClutchClient: React.FC<ClutchClientProps> = ({
           {/* Explanatory Metric Callout Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div className="p-3.5 rounded-xl bg-zinc-950/60 border border-zinc-800/80">
-              <div className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5 mb-1">
+              <div className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
                 <Crosshair className="w-3.5 h-3.5 text-rose-400" />
                 Unassisted FGM%: {selectedProfile.unassistedFgmPct != null ? `${selectedProfile.unassistedFgmPct}%` : 'N/A'}
               </div>
-              <p className="text-[11px] text-zinc-400 leading-relaxed">
-                Percentage of clutch baskets scored without a teammate assist, measuring pure late-game isolation engine capacity.
-              </p>
             </div>
             <div className="p-3.5 rounded-xl bg-zinc-950/60 border border-zinc-800/80">
-              <div className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5 mb-1">
+              <div className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
                 <Activity className="w-3.5 h-3.5 text-sky-400" />
                 Turnover Fragility: {selectedProfile.tovFragility != null ? (selectedProfile.tovFragility > 0 ? `+${selectedProfile.tovFragility}%` : `${selectedProfile.tovFragility}%`) : 'N/A'}
               </div>
-              <p className="text-[11px] text-zinc-400 leading-relaxed">
-                Shift in turnover rate in 4th-quarter clutch moments. Negative values indicate elite, ice-cold ball security.
-              </p>
             </div>
             <div className="p-3.5 rounded-xl bg-zinc-950/60 border border-zinc-800/80">
-              <div className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5 mb-1">
+              <div className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
                 <Shield className="w-3.5 h-3.5 text-emerald-400" />
                 Clutch dWPA: {(() => {
                   const b = computeClutchCiBounds(selectedProfile.cDwpaHybrid, confidenceLevel);
@@ -410,9 +378,6 @@ export const ClutchClient: React.FC<ClutchClientProps> = ({
                   return formatSignedPct(selectedProfile.cDwpa);
                 })()}
               </div>
-              <p className="text-[11px] text-zinc-400 leading-relaxed">
-                Hybrid Empirical Bayes defensive &Delta;WP per clutch game (50% credited steals/blocks/DREBs/fouls + 50% 5-man on-court stops) with {confidenceLevel}% CI.
-              </p>
             </div>
           </div>
         </div>

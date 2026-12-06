@@ -11,6 +11,7 @@ import Link from 'next/link';
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
 import { InfoTip } from '@/components/InfoTip';
+import { InlineDrawer } from '@/components/MethodologyNotes';
 import { DivergingBars, RankHistoryLine, Sparkline, signed } from '@/components/MomentumCharts';
 import type {
   MomentumFlag,
@@ -882,25 +883,20 @@ export const MomentumClient: React.FC<{ data: MomentumPayload | null }> = ({ dat
       <header className="space-y-2">
         <h1 className="text-2xl font-bold text-slate-100">Momentum Board</h1>
         <p className="text-sm text-slate-400 max-w-3xl">
-          How each team has played recently: form against the opponents faced, its trend, results against the Elo
-          expectation and Elo change. {data.season} regular season, through week {data.through_week} ({data.through_date}).
+          Which teams are trending up or down. {data.season} regular season, through week {data.through_week} ({data.through_date}).
         </p>
-        <p className="text-xs">
+        <InlineDrawer className="max-w-3xl">
+          <span data-testid="momentum-not-forecast">
+            Recent form doesn&rsquo;t predict results beyond Elo, so treat this as a description, not a forecast.
+          </span>{' '}
           <Link
             href="/momentum/methodology"
             className={`inline-flex min-h-6 items-center text-accent-400 underline underline-offset-2 hover:text-accent-500 ${focusRing}`}
           >
             Methodology and everything we tested
           </Link>
-        </p>
+        </InlineDrawer>
       </header>
-
-      <p
-        data-testid="momentum-not-forecast"
-        className="max-w-3xl rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-sm text-amber-100"
-      >
-        <span className="font-semibold">Recent play, not a forecast.</span> {methods.summary}
-      </p>
 
       <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
         <div>

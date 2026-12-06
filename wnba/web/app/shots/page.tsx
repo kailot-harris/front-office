@@ -3,6 +3,7 @@ import path from 'path';
 import { PlayerCatalogEntry, ShotsMetadata } from '@/lib/shotTypes';
 import { ShotsExplorerClient } from '@/components/ShotsExplorerClient';
 import { HowToRead } from '@/components/HowToRead';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 
 export const metadata = {
   title: 'Player Shot Charts & Hot Zones',
@@ -63,8 +64,8 @@ export default function ShotsPage() {
               </span>
             </h1>
             <p className="text-slate-400 text-sm mt-1 max-w-3xl leading-relaxed">
-              Dynamic half-court spatial analytics: Empirical Bayes shrinkage, Binomial z-scores,
-              and thermal hot/cold classification across 260,000+ tracked WNBA shot attempts.
+              Shots: shooting by court zone, hot and cold.{' '}
+              <MethodologyLink href="/methodology/#shots" />
             </p>
             <div className="mt-2">
               <HowToRead pageKey="shots">

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { exportToCsv } from '@/lib/exportToCsv';
 import { HowToRead } from '@/components/HowToRead';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 import { sortableTh } from '@/lib/a11y';
 
 interface ClutchClientProps {
@@ -129,7 +130,8 @@ export const ClutchClient: React.FC<ClutchClientProps> = ({ initialProfiles }) =
               High-Leverage Execution & Pressure Resilience
             </h1>
             <p className="text-sm text-slate-300 max-w-2xl">
-              Real play-by-play scoring volume, efficiency (Clutch FG%), points per attempt, and scoring plays during the final 5:00 of tight contests (&le; 5 pt margin). Low-sample players (&lt; 5 FGA) emit typed NA to maintain statistical integrity.
+              Clutch: scoring and efficiency in close, late games.{' '}
+              <MethodologyLink href="/clutch/methodology/" />
             </p>
             <div className="mt-2">
               <HowToRead pageKey="clutch">

@@ -3,6 +3,7 @@ import { getTeamsData, getMetadata, getVisualMediaIndex } from '@/lib/data';
 import { toVisualMediaItems } from '@/lib/visualMedia';
 import { StandingsClient } from '@/components/StandingsClient';
 import { HowToRead } from '@/components/HowToRead';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 import { GlossaryTerm } from '@/components/Glossary';
 
 export const metadata: Metadata = {
@@ -28,7 +29,8 @@ export default function TeamsPage() {
               </span>
             </h1>
             <p className="text-slate-400 text-sm mt-1">
-              Expected 162-game win distributions, 4-Factor Pitcher <GlossaryTerm term="Elo" /> ratings, <GlossaryTerm term="Pythagenpat" /> luck differentials, and World Series equity.
+              Teams: projected wins, ratings, luck and title chances.{' '}
+              <MethodologyLink href="/methodology/#teams" />
             </p>
             <div className="max-w-xl mt-4">
               <HowToRead pageKey="teams">

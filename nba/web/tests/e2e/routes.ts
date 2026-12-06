@@ -11,7 +11,7 @@ export const ROUTES: RouteSpec[] = [
     path: '/',
     title: 'Season Projections & Standings',
     heading: 'NBA Season Projections',
-    dataMarkers: ['1,000-season Monte Carlo simulation', 'Total Simulated Games'],
+    dataMarkers: ['Projected wins and playoff chances', 'Total Simulated Games'],
     expectsSearch: false,
   },
   {
@@ -32,7 +32,7 @@ export const ROUTES: RouteSpec[] = [
     path: '/variants',
     title: 'Model Variants Breakout',
     heading: 'Model Variants Breakout',
-    dataMarkers: ['Production Bottom-Up BPM', 'Possession-Level RAPM'],
+    dataMarkers: ['Each model in the blend', 'Possession-Level RAPM'],
     expectsSearch: false,
   },
   {
@@ -67,7 +67,7 @@ export const ROUTES: RouteSpec[] = [
     path: '/shots',
     title: 'Player Shot Charts',
     heading: 'Player Shot Charts & Hot Zones',
-    dataMarkers: ['Empirical Bayes shrinkage', 'Select Player Telemetry'],
+    dataMarkers: ['where each player scores', 'Select Player Telemetry'],
     expectsSearch: true,
   },
   {
@@ -85,8 +85,18 @@ export const ROUTES: RouteSpec[] = [
     // page's label on every page, so "Matchups" alone would pass from any
     // route and prove nothing; the ribbon's ratings_source string comes from
     // matchups_slates.json itself, so it only appears once the dataset renders.
-    dataMarkers: ['Projection basis:', 'Primary 4-Model Ensemble Blend'],
+    // The full projection-basis note (with the ratings_source string) moved to
+    // /matchups/methodology in the 2026-12 copy audit; that route checks it below.
+    dataMarkers: ['games by week.', 'Two kinds of forecast appear here'],
     expectsSearch: true,
+  },
+  {
+    path: '/matchups/methodology',
+    title: 'Matchups Methodology',
+    heading: 'Matchups: methodology',
+    // ratings_source comes from matchups_slates.json, so this proves the dataset rendered.
+    dataMarkers: ['Projection basis:', 'Primary 4-Model Ensemble Blend'],
+    expectsSearch: false,
   },
   {
     path: '/momentum',
@@ -107,7 +117,7 @@ export const ROUTES: RouteSpec[] = [
     path: '/playoffs',
     title: '7-Game Playoff Series',
     heading: '7-Game Playoff Series Matchup Simulator',
-    dataMarkers: ['10,000-sim Monte Carlo engine', '8-man playoff rotation'],
+    dataMarkers: ['simulated best-of-seven', '10,000 Sims / Run'],
     expectsSearch: false,
   },
   {
@@ -115,6 +125,41 @@ export const ROUTES: RouteSpec[] = [
     title: 'Modeling Diagnostics & Calibration',
     heading: 'Modeling Diagnostics',
     dataMarkers: ['Empirical reliability curves', 'Brier score'],
+    expectsSearch: false,
+  },
+  {
+    path: '/methodology',
+    title: 'Methodology',
+    heading: 'Methodology',
+    dataMarkers: ['Season simulation', '1,000-season Monte Carlo win distributions'],
+    expectsSearch: false,
+  },
+  {
+    path: '/diagnostics/methodology',
+    title: 'Diagnostics Methodology',
+    heading: 'Diagnostics: methodology',
+    dataMarkers: ['Historical backtest', 'Back to Diagnostics'],
+    expectsSearch: false,
+  },
+  {
+    path: '/variants/methodology',
+    title: 'Model Variants Methodology',
+    heading: 'Model Variants: methodology',
+    dataMarkers: ['Production Bottom-Up BPM', 'How variants are graded'],
+    expectsSearch: false,
+  },
+  {
+    path: '/defense/methodology',
+    title: 'Defense Methodology',
+    heading: 'Defense: methodology',
+    dataMarkers: ['Rim Deterrence Index', 'Screen Navigation'],
+    expectsSearch: false,
+  },
+  {
+    path: '/coaches/methodology',
+    title: 'Coaches Methodology',
+    heading: 'Coaches: methodology',
+    dataMarkers: ['not a measured coaching effect', 'roster-talent win projections'],
     expectsSearch: false,
   },
 ];

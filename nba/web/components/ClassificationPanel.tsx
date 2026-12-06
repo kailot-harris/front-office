@@ -1,6 +1,7 @@
 'use client';
 
-import React from 'react';
+import React, { useId, useMemo, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import type { ClassificationReport, ClassificationRow } from '@/lib/types';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
 
@@ -18,11 +19,26 @@ function BreakdownTable({
   heading,
   rows,
   note,
+  // Long breakdowns (the 30-team table) collapse to this many rows until the
+  // reader opens them, so one group cannot push the rest off the screen.
+  collapseAfter,
+  rowNoun = 'rows',
 }: {
   heading: string;
   rows: ClassificationRow[];
   note?: string;
+  collapseAfter?: number;
+  rowNoun?: string;
 }) {
+  const [expanded, setExpanded] = useState(false);
+  const bodyId = useId();
+  const collapsible = collapseAfter !== undefined && rows.length > collapseAfter;
+  const visibleRows = useMemo(
+    () => (collapsible && !expanded ? rows.slice(0, collapseAfter) : rows),
+    [collapsible, expanded, rows, collapseAfter],
+  );
+  const hiddenCount = rows.length - visibleRows.length;
+
   return (
     <div className="bg-surface p-4 rounded-xl border border-slate-800 space-y-2">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -42,8 +58,8 @@ function BreakdownTable({
                 <th className="py-2 pl-2 text-right font-medium">Accuracy</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-900">
-              {rows.map((row) => (
+            <tbody className="divide-y divide-slate-900" id={bodyId}>
+              {visibleRows.map((row) => (
                 <tr
                   key={row.label}
                   className={row.smallSample ? 'text-slate-400' : 'text-slate-200'}
@@ -66,6 +82,24 @@ function BreakdownTable({
             </tbody>
           </table>
         </div>
+      )}
+      {collapsible && (
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          aria-expanded={expanded}
+          aria-controls={bodyId}
+          className="w-full flex items-center justify-center gap-1.5 text-xs font-medium text-slate-300 hover:text-white rounded-lg border border-slate-800 hover:border-slate-700 py-1.5 transition-colors"
+        >
+          {expanded ? 'Show fewer' : `Show all ${rows.length} ${rowNoun}`}
+          <ChevronDown
+            className={`w-3.5 h-3.5 transition-transform ${expanded ? 'rotate-180' : ''}`}
+            aria-hidden="true"
+          />
+        </button>
+      )}
+      {collapsible && !expanded && (
+        <p className="sr-only">{hiddenCount} more hidden.</p>
       )}
     </div>
   );
@@ -236,6 +270,8 @@ export const ClassificationPanel: React.FC<ClassificationPanelProps> = ({
           heading="By team"
           rows={breakdowns.team}
           note="Each game counts for both teams."
+          collapseAfter={5}
+          rowNoun="teams"
         />
         <BreakdownTable heading="By time period" rows={breakdowns.period} />
       </div>

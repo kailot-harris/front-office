@@ -6,6 +6,7 @@ import { MatchupsClient } from '@/components/MatchupsClient';
 import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import { formatSeasonLabel, SEASON_SOURCES } from '@/lib/season';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 
 export const metadata = {
   title: 'Matchups: Weekly Slates, Projections & Graded Results | NBA Quantitative Analytics',
@@ -62,24 +63,15 @@ export default function MatchupsPage() {
               />
             </div>
             <h1 className="text-3xl font-black tracking-tight text-white"><span className="text-orange-400">NBA</span> Matchups</h1>
-            <p className="text-slate-400 text-sm mt-1 max-w-3xl">
-              Every game of the {seasonLabel} season — and only that season — bucketed into
-              weekly slates. Past weeks show the real final score next to the model&apos;s pre-game
-              forecast and whether it graded out correct; the active week shows live projections; upcoming
-              weeks show the pending projection with no score or result.
-            </p>
+            <p className="text-slate-400 text-sm mt-1 max-w-3xl">{seasonLabel} games by week.</p>
             {/*
-              Two different models produce the projections on this page. Saying so
-              here, and labelling every card and table row with its basis, is what
-              keeps the page from implying the two numbers are comparable.
+              Two different models produce the projections on this page; every card and
+              table row is labelled with its basis. The full basis note lives on the
+              methodology page.
             */}
-            <p className="text-slate-400 text-xs mt-2 max-w-3xl font-mono">
-              Projection basis: {dataset.games_logged_basis} game
-              {dataset.games_logged_basis === 1 ? '' : 's'} carry the logged slate model&apos;s own
-              pre-game projection — the only basis that is graded for accuracy —
-              and {dataset.games_ensemble_basis ?? dataset.games_ratings_basis} are projected from
-              the primary 4-model ensemble ({dataset.ratings_source}). The two come from unrelated
-              inputs, are never averaged, and every game is labelled with the one that produced it.
+            <p className="text-slate-400 text-xs mt-2 max-w-3xl">
+              Two kinds of forecast appear here — game-day (graded) and season ensemble (not graded).{' '}
+              <MethodologyLink href="/matchups/methodology/#projection-basis">How they differ →</MethodologyLink>
             </p>
           </div>
 
@@ -111,12 +103,8 @@ export default function MatchupsPage() {
       </div>
 
       <HowToReadDisclosure pageKey="matchups">
-        Past weeks show the real final score next to the model&rsquo;s pre-game forecast, graded as
-        correct or not. The active week&rsquo;s projections are generated right before tip-off and
-        are the only numbers on this page scored for accuracy; upcoming weeks show a pending
-        projection with no result yet. The projection basis note above tells you whether a given
-        game&rsquo;s number came from the logged slate model or the separate 4-model ensemble —
-        the two are never averaged together.
+        Past weeks: final score beside the pre-game forecast, marked hit or miss. This week: live win
+        probability. Later weeks: forecast only.
       </HowToReadDisclosure>
 
       <LiveTonight

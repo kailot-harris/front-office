@@ -174,7 +174,7 @@ function LeagueGridBody({ file }: { file: RotationLeagueEstimatesFile }) {
       </div>
 
       <p className="text-xs text-slate-400" data-testid="league-grid-footer">
-        {`Only pairings whose bootstrap interval is clear of zero at ${formatCount(min)} minutes together are listed; ranking is by estimated effect size rather than certainty, and Strong marks findings that also clear the multiple-test bar. `}
+        {`Pairings with ${formatCount(min)}+ minutes and a clear effect. `}
         <Link href="/rotations/methodology#ranked" className={linkClass}>
           How the ranked list works
         </Link>

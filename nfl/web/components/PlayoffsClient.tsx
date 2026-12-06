@@ -11,6 +11,7 @@ import {
   HelpCircle,
 } from 'lucide-react';
 import { num, percent } from '@/lib/format';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 
 interface PlayoffsClientProps {
   dataset: PlayoffDataset;
@@ -189,42 +190,14 @@ export const PlayoffsClient: React.FC<PlayoffsClientProps> = ({ dataset }) => {
         </div>
       </div>
 
-      {/* Official NFL Tiebreaker Mechanics Reference */}
-      <div className="bg-surface-raised/60 border border-slate-800 rounded-xl p-4 space-y-2.5">
-        <div className="flex items-center gap-2 text-xs font-mono font-bold text-slate-300 uppercase tracking-wide">
-          <HelpCircle className="w-4 h-4 text-emerald-400" />
-          <span>Official Tiebreaker Engine Mechanics (nfl_tiebreakers.R)</span>
-        </div>
-        <p className="text-xs text-slate-400 leading-relaxed font-sans">
-          {dataset.seeding_method}
-        </p>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 pt-1 text-[11px] font-mono">
-          <div className="bg-surface p-2 rounded-lg border border-slate-800/80">
-            <span className="text-emerald-400 font-bold block">1. Head-to-Head</span>
-            <span className="text-slate-500 text-[11px] sm:text-[10px]">Direct game sweeps</span>
-          </div>
-          <div className="bg-surface p-2 rounded-lg border border-slate-800/80">
-            <span className="text-emerald-400 font-bold block">2. Division Record</span>
-            <span className="text-slate-500 text-[11px] sm:text-[10px]">Within division</span>
-          </div>
-          <div className="bg-surface p-2 rounded-lg border border-slate-800/80">
-            <span className="text-emerald-400 font-bold block">3. Common Games</span>
-            <span className="text-slate-500 text-[11px] sm:text-[10px]">Min 4 common opponents</span>
-          </div>
-          <div className="bg-surface p-2 rounded-lg border border-slate-800/80">
-            <span className="text-emerald-400 font-bold block">4. Conf Record</span>
-            <span className="text-slate-500 text-[11px] sm:text-[10px]">Intra-conference</span>
-          </div>
-          <div className="bg-surface p-2 rounded-lg border border-slate-800/80">
-            <span className="text-emerald-400 font-bold block">5. SOV</span>
-            <span className="text-slate-500 text-[11px] sm:text-[10px]">Strength of victory</span>
-          </div>
-          <div className="bg-surface p-2 rounded-lg border border-slate-800/80">
-            <span className="text-emerald-400 font-bold block">6. SOS</span>
-            <span className="text-slate-500 text-[11px] sm:text-[10px]">Strength of schedule</span>
-          </div>
-        </div>
-      </div>
+      {/* Official NFL Tiebreaker reference: full order lives on /playoffs/methodology */}
+      <p className="flex items-center gap-2 text-xs text-slate-400">
+        <HelpCircle className="w-4 h-4 text-emerald-400" />
+        <span>
+          Official NFL tiebreakers.{' '}
+          <MethodologyLink href="/playoffs/methodology/" />
+        </span>
+      </p>
     </div>
   );
 };

@@ -7,6 +7,7 @@ import { Search, Zap, Clock, SlidersHorizontal, ChevronRight, Download } from 'l
 import { exportToCsv } from '@/lib/exportToCsv';
 import { GlossaryTerm } from './Glossary';
 import { HowToRead } from './HowToRead';
+import { MethodologyLink } from './MethodologyNotes';
 import { activateOnKey, ariaSort } from '@/lib/a11y';
 
 interface CoachingClientProps {
@@ -271,9 +272,8 @@ export default function CoachingClient({ data }: CoachingClientProps) {
             <span className="text-emerald-400">NFL</span> Head Coach Decision Profiles
           </h1>
           <p className="text-slate-400 text-sm mt-1 max-w-3xl">
-            Measured {data.season} decision tendencies for each team&rsquo;s current head coach: 4th-down go rate,
-            Pass Rate Over Expected (<GlossaryTerm term="PROE" className="text-slate-300" />), play-action rate, pace,
-            challenges and timeouts. Every figure is computed from nflverse data on each daily build.
+            Coaching tendencies, team by team.{' '}
+            <MethodologyLink href="/coaches/methodology/" />
           </p>
         </div>
         <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-emerald-400 via-emerald-500/40 to-transparent" />

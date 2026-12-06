@@ -270,8 +270,7 @@ export function LiveTonight({
         )}
       </div>
       <p className="text-xs text-slate-400 max-w-3xl">
-        Live win probability starts from the model&apos;s logged pre-game projection, updates with the score, possession, and time left,
-        and applies R-fitted player-value adjustments for late scratches and official ruled-out injuries.
+        Live chances update with the score, possession and clock.
       </p>
       {accountability.graded > 0 && (
         <div

@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { MediaSentimentPulseCard } from './MediaSentimentPulseCard';
 import { HowToRead } from '@/components/HowToRead';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 import {
   OffseasonMonitorDataset,
   OffseasonEdition,
@@ -543,7 +544,8 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset }) => {
               <Radio className="w-5 h-5 text-violet-400 animate-pulse" />
             </h1>
             <p className="text-sm text-slate-400 max-w-2xl">
-              Deterministic state-diff intelligence engine tracking official roster mutations, reported beat linkage, CBA hard cap pressure, and baseline Bayesian priors.
+              Official roster moves, reported rumors and cap room, updated weekly.{' '}
+              <MethodologyLink href="/offseason/methodology/" />
             </p>
             <div className="mt-2">
               <HowToRead pageKey="offseason-monitor">

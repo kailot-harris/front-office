@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { CalendarClock, CheckCircle2, ChevronDown, Info, Trophy, XCircle } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
 import { HowToRead } from '@/components/HowToRead';
+import { InlineDrawer, MethodologyLink } from '@/components/MethodologyNotes';
 import type {
   BracketSeries,
   BracketForecast,
@@ -404,13 +405,12 @@ export function PlayoffBracket2026Client({
           <span>{bracket.season} Playoff Bracket — Prediction vs Result</span>
         </h1>
         <p className="text-xs text-slate-400 max-w-3xl leading-relaxed">
-          Every {bracket.season} postseason series, with the model&apos;s prediction beside the
-          outcome, newest round first. The rounds are predicted on different bases and each card
-          states its own: the Finals bracket row has no recorded forecast, and the Finals
-          material below it is a walk-forward reconstruction; the Semifinals show the forecast as
-          it stood on the day it was made and are not recomputed; Round 1 is reconstructed after
-          the fact, because no Round 1 forecast was ever recorded.
+          {bracket.season} playoffs: prediction vs. result, by round.
         </p>
+        <InlineDrawer>
+          Semifinals: forecast saved before play. Round 1 and Finals: rebuilt afterwards using only
+          earlier games. <MethodologyLink href="/bracket-2026/methodology/" />
+        </InlineDrawer>
         <HowToRead pageKey="bracket-2026">
           Each card pairs a result with a prediction, but the prediction is not made the same
           way for every round: some are an archived forecast recorded before the series was

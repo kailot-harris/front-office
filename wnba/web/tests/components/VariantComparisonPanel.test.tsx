@@ -209,7 +209,7 @@ describe('VariantComparisonPanel', () => {
     const grouped = groupRowsByFamily(pop, buildComparisonRows(pop));
     expect(grouped.groups?.map((g) => g.label)).toEqual(['Random Forest', 'Rolling margin']);
     expect(buildSummaryLine(pop)).toBe(
-      'On the same 6 games, production called 4 of 6 correctly (66.7%); the closest variant, Random Forest baseline, called 3 correctly (50.0%).',
+      'On the same 6 games, the blend called 4 right (66.7%); Random Forest baseline called 3 (50.0%).',
     );
   });
 

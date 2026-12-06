@@ -6,6 +6,7 @@ import { ShieldCheck, Target, Activity, BarChart2, Download } from 'lucide-react
 import { exportToCsv } from '@/lib/exportToCsv';
 import { GlossaryTerm } from './Glossary';
 import { HowToRead } from './HowToRead';
+import { MethodologyLink } from './MethodologyNotes';
 import { ClassificationPanel } from './ClassificationPanel';
 
 const NOT_AVAILABLE = 'not available';
@@ -283,13 +284,9 @@ export default function DiagnosticsClient({ data }: DiagnosticsClientProps) {
           </div>
         </div>
 
-        {/* Informative Pipeline Note */}
-        <div className="mb-4 p-3 rounded-lg bg-surface/80 border border-slate-800/80 text-xs text-slate-400 flex items-start gap-2.5">
-          <Activity className="w-4 h-4 text-emerald-400 flex-shrink-0 mt-0.5" />
-          <p className="leading-relaxed">
-            <strong className="text-slate-200">Evaluation Cycle Cadence:</strong> Checkpoints trigger sequentially as game slates conclude. Multi-game jumps (+13 to +14 games) capture the bulk Sunday afternoon windows, while single-game increments (+1) record standalone primetime games (Thursday Night Football, Sunday Night Football, and Monday Night Football).
-          </p>
-        </div>
+        <p className="mb-4 text-xs text-slate-400">
+          <MethodologyLink href="/diagnostics/methodology/">How checkpoints are counted →</MethodologyLink>
+        </p>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs font-mono">

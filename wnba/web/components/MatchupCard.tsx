@@ -71,11 +71,11 @@ export const MatchupCard: React.FC<MatchupCardProps> = ({ game }) => {
         )}
         {gradeState === 'incorrect' && (
           <span
-            className="flex items-center gap-1 text-xs font-semibold text-rose-300"
+            className="flex items-center gap-1 text-xs font-semibold text-amber-300"
             title="The logged prediction picked the losing side."
           >
             <X className="w-3.5 h-3.5" aria-hidden="true" />
-            Miss
+            Upset
           </span>
         )}
         {gradeState === 'ungraded' && game.is_completed && (

@@ -271,6 +271,59 @@ ok("diagnostics JSON preserves exact strict top-level and rowCounts keys",
      identical(as.integer(diag_json$rowCounts$genuinePregame), 10L) &&
      identical(as.integer(diag_json$rowCounts$seededHindsight), 16L))
 
+# Each residual bucket carries the games behind it (RESIDUAL_TOP_GAMES at most,
+# largest miss first) so the Diagnostics page can expand a bar back to its games.
+resid_fixture <- tibble(
+  game_id = c("8f2c1a", "401900002", "401900003", "401900004", "401900005", "401900006", "401900007"),
+  game_date = as.Date("2026-11-01") + seq_len(7L),
+  season = 2026L,
+  home_team = rep("Celtics", 7L),
+  away_team = rep("Heat", 7L),
+  prediction_timestamp = as.POSIXct("2026-10-31 08:00:00"),
+  predicted_home_win_prob = c(0.95, 0.90, 0.85, 0.80, 0.75, 0.70, 0.10),
+  actual_winner = c(rep("Heat", 6L), "Heat"),
+  status = rep("RESOLVED", 7L),
+  log_source = rep("LOGGED_PREGAME", 7L)
+)
+resid_tmp_dir <- tempfile("gov_resid_")
+dir.create(resid_tmp_dir, recursive = TRUE)
+invisible(gov_env$run_nba_accuracy_governance(
+  log_df = resid_fixture,
+  out_rds = file.path(resid_tmp_dir, "accuracy_governance.rds"),
+  web_data_dir = resid_tmp_dir,
+  persist = TRUE
+))
+resid_json <- jsonlite::fromJSON(file.path(resid_tmp_dir, "projections_diagnostics.json"), simplifyVector = FALSE)
+resid_buckets <- resid_json$residualDistribution
+names(resid_buckets) <- vapply(resid_buckets, function(b) b$bucket, character(1))
+big_miss <- resid_buckets[["> 0.4"]]
+empty_bucket <- resid_buckets[["< -0.4"]]
+
+ok("every residual bucket carries a topGames list",
+   all(vapply(resid_buckets, function(b) "topGames" %in% names(b) && is.list(b$topGames), logical(1))))
+ok("a bucket's topGames is capped at RESIDUAL_TOP_GAMES while its count stays the full population",
+   identical(as.integer(big_miss$count), 6L) &&
+     identical(length(big_miss$topGames), as.integer(gov_env$RESIDUAL_TOP_GAMES)) &&
+     identical(as.integer(gov_env$RESIDUAL_TOP_GAMES), 5L))
+ok("topGames is ordered by largest miss first and carries the game's identity",
+   identical(vapply(big_miss$topGames, function(g) g$residual, numeric(1)),
+             c(0.95, 0.90, 0.85, 0.80, 0.75)) &&
+     identical(big_miss$topGames[[2]]$homeTeam, "Celtics") &&
+     identical(big_miss$topGames[[2]]$awayTeam, "Heat") &&
+     identical(big_miss$topGames[[2]]$actualWinner, "Heat") &&
+     identical(big_miss$topGames[[2]]$date, "2026-11-03") &&
+     near_eq(big_miss$topGames[[2]]$predictedHomeWinProb, 0.90))
+ok("a numeric ESPN event id is published as gameId and a hashed id as null",
+   identical(big_miss$topGames[[2]]$gameId, "401900002") &&
+     is.null(big_miss$topGames[[1]]$gameId) &&
+     "gameId" %in% names(big_miss$topGames[[2]]))
+ok("an empty residual bucket publishes an empty topGames list, never a missing key",
+   identical(as.integer(empty_bucket$count), 0L) &&
+     "topGames" %in% names(empty_bucket) &&
+     identical(length(empty_bucket$topGames), 0L))
+ok("every bucket's topGames is a subset of its own count",
+   all(vapply(resid_buckets, function(b) length(b$topGames) <= as.integer(b$count), logical(1))))
+
 # Degenerate test: zero genuine rows must still never pull BACKTEST_PREWEEK into headline
 no_gen_fixture <- filter(gov_fixture, log_source != "LOGGED_PREGAME")
 gov_no_gen <- gov_env$run_nba_accuracy_governance(log_df = no_gen_fixture, persist = FALSE)

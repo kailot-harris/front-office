@@ -177,7 +177,7 @@ export const MatchupCard: React.FC<MatchupCardProps> = ({ matchup: m, onSelect }
             className={`flex items-center gap-1.5 text-xs font-mono font-bold px-2 py-1 rounded-lg border ${
               m.prediction_correct
                 ? 'bg-accent-500/10 text-accent-400 border-accent-500/30'
-                : 'bg-rose-500/10 text-rose-400 border-rose-500/30'
+                : 'bg-amber-500/10 text-amber-400 border-amber-500/30'
             }`}
           >
             {m.prediction_correct ? (
@@ -185,7 +185,7 @@ export const MatchupCard: React.FC<MatchupCardProps> = ({ matchup: m, onSelect }
             ) : (
               <XCircle className="w-3.5 h-3.5" />
             )}
-            <span>{m.prediction_correct ? 'Correct' : 'Miss'}</span>
+            <span>{m.prediction_correct ? 'Correct' : 'Upset'}</span>
           </span>
         ) : (
           <span className="text-xs font-mono text-slate-500">Pending</span>
