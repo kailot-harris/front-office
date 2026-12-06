@@ -91,6 +91,7 @@
   // Yesterday does; anything else (including digests without the `final` field) shows
   // the start time and the prediction.
   function todayRow(game) {
+    if (game.live_state === 'in') return liveRow(game);
     if (game.final === true && typeof game.home_score === 'number' && typeof game.away_score === 'number') {
       return resultRow(game);
     }
@@ -178,12 +179,131 @@
     return Staleness.freshness(manifest);
   }
 
+
+  // ---- live scores (Today list) --------------------------------------------
+  // The Today list updates in the browser from ESPN's public scoreboard (CORS-open), so
+  // scores and finals show without waiting for the next site deploy.
+  var ESPN_SCOREBOARD = 'https://site.api.espn.com/apis/site/v2/sports/';
+  var ESPN_PATH = { nfl: 'football/nfl', nba: 'basketball/nba', wnba: 'basketball/wnba', mlb: 'baseball/mlb' };
+  // Sports whose matchups page has the live companion and opens a game from ?live=<game_id>.
+  var LIVE_FLOW_SPORTS = { nba: true, nfl: true };
+
+  function scoreboardUrl(sport, ymd) {
+    return ESPN_SCOREBOARD + ESPN_PATH[sport] + '/scoreboard?dates=' + ymd;
+  }
+
+  // YYYYMMDD keys for the dates of the listed games (their own game_date, not the reader's clock).
+  function scoreboardDates(games) {
+    var out = [];
+    (games || []).forEach(function (g) {
+      var d = g && typeof g.game_date === 'string' ? g.game_date.replace(/-/g, '') : '';
+      if (/^\d{8}$/.test(d) && out.indexOf(d) === -1) out.push(d);
+    });
+    return out;
+  }
+
+  // One scoreboard payload -> { eventId: {state, detail, completed, home, away} }.
+  // state is ESPN's 'pre' | 'in' | 'post'; home/away = {abbr, score|null}.
+  function parseScoreboard(json) {
+    var out = {};
+    ((json && json.events) || []).forEach(function (ev) {
+      var comp = ev && ev.competitions && ev.competitions[0];
+      if (!comp || !ev.id) return;
+      var st = (comp.status || ev.status || {}).type || {};
+      var side = {};
+      (comp.competitors || []).forEach(function (c) {
+        var n = Number(c.score);
+        side[c.homeAway] = {
+          abbr: c.team && c.team.abbreviation || '',
+          score: c.score === undefined || c.score === '' || isNaN(n) ? null : n
+        };
+      });
+      if (!side.home || !side.away) return;
+      out[String(ev.id)] = {
+        state: st.state || 'pre', detail: st.shortDetail || st.detail || '',
+        completed: st.completed === true, home: side.home, away: side.away
+      };
+    });
+    return out;
+  }
+
+  // The ESPN event for a digest game: its own id when numeric (NBA), the crosswalk for NFL,
+  // else the matching home/away abbreviations.
+  function findEvent(game, events, eventIds) {
+    if (!game || !events) return null;
+    var id = String(game.game_id || '');
+    if (/^\d+$/.test(id) && events[id]) return events[id];
+    if (eventIds && eventIds[id] && events[eventIds[id]]) return events[eventIds[id]];
+    var keys = Object.keys(events);
+    for (var i = 0; i < keys.length; i++) {
+      var e = events[keys[i]];
+      if (e.home.abbr === game.home && e.away.abbr === game.away) return e;
+    }
+    return null;
+  }
+
+  // The digest game with live scores applied. A completed game becomes final and is graded
+  // against the model's favorite (ties stay ungraded).
+  function applyLive(game, ev) {
+    if (!ev || ev.state === 'pre') return game;
+    var g = {};
+    Object.keys(game).forEach(function (k) { g[k] = game[k]; });
+    if (typeof ev.home.score === 'number' && typeof ev.away.score === 'number') {
+      g.home_score = ev.home.score;
+      g.away_score = ev.away.score;
+    }
+    g.live_state = ev.state;
+    g.live_detail = ev.detail;
+    if (ev.state === 'post' && ev.completed && typeof g.home_score === 'number') {
+      g.final = true;
+      var fav = favorite(game);
+      if (fav && g.home_score !== g.away_score && typeof game.hit !== 'boolean') {
+        g.hit = (g.home_score > g.away_score) === (fav.team === game.home);
+      }
+    }
+    return g;
+  }
+
+  // Row for a game in progress: live score, ESPN's clock text, and the pre-game prediction.
+  function liveRow(game) {
+    return {
+      primary: scoreText(game),
+      secondary: 'Live · ' + (game.live_detail || 'In progress'),
+      right: predictionText(game),
+      rightClass: favorite(game) ? '' : 'dg-muted'
+    };
+  }
+
+  // Relative link to the sport's live companion for a game in progress or finished today.
+  function liveFlowHref(sport, game) {
+    if (!LIVE_FLOW_SPORTS[sport] || !game || !game.game_id) return null;
+    if (game.live_state !== 'in' && game.live_state !== 'post') return null;
+    return sport + '/matchups/?live=' + encodeURIComponent(String(game.game_id));
+  }
+
+  // Poll delay: 30 s while any game is live or starts within 15 min, 5 min otherwise,
+  // null when every listed game is over.
+  function pollDelay(games, now) {
+    var t = (now || new Date()).getTime(), open = false, soon = false;
+    (games || []).forEach(function (g) {
+      if (g.final === true || g.live_state === 'post') return;
+      open = true;
+      if (g.live_state === 'in') soon = true;
+      var s = Date.parse(g.start_time_utc);
+      if (!isNaN(s) && s - t < 15 * 60 * 1000) soon = true;
+    });
+    if (!open) return null;
+    return soon ? 30000 : 300000;
+  }
+
   var api = {
     SPORTS: SPORTS, easternDate: easternDate, isStale: isStale, formatStart: formatStart,
     favorite: favorite, predictionText: predictionText, hitText: hitText, recordText: recordText,
     defaultSport: defaultSport, freshness: freshness, scoreText: scoreText, resultRow: resultRow,
     todayRow: todayRow, todayEmptyLine: todayEmptyLine, archivedIds: archivedIds,
-    eventIdMap: eventIdMap, replayHref: replayHref
+    eventIdMap: eventIdMap, replayHref: replayHref, scoreboardUrl: scoreboardUrl,
+    scoreboardDates: scoreboardDates, parseScoreboard: parseScoreboard, findEvent: findEvent,
+    applyLive: applyLive, liveRow: liveRow, liveFlowHref: liveFlowHref, pollDelay: pollDelay
   };
   root.FODigest = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -212,7 +332,7 @@
     });
   }
 
-  var state = { digests: {}, manifests: {}, failed: {}, replays: {}, sport: null, window: '7' };
+  var state = { digests: {}, manifests: {}, failed: {}, replays: {}, live: {}, eventIds: {}, sport: null, window: '7' };
 
   function sportHeading(sport, digest, level) {
     var h = el(level, { className: 'dg-sport', 'data-sport': sport }, [
@@ -232,8 +352,9 @@
         el('span', { className: 'dg-sub', text: secondary })
       ]),
       replay ? el('a', {
-        className: 'dg-replay', href: replay,
-        'aria-label': 'Replay ' + primary + ': game flow', text: 'Replay'
+        className: 'dg-replay' + (replay.live ? ' dg-live-link' : ''), href: replay.href,
+        'aria-label': (replay.live ? 'Follow ' : 'Replay ') + primary + ': game flow',
+        text: replay.live ? 'Game flow' : 'Replay'
       }) : null,
       el('span', { className: 'dg-right ' + (rightClass || ''), text: right })
     ]);
@@ -241,7 +362,17 @@
 
   function rowReplay(sport, game) {
     var href = replayHref(sport, game, state.replays[sport]);
-    return href ? new URL(href, document.baseURI).href : null;
+    if (href) return { href: new URL(href, document.baseURI).href, live: false };
+    var live = liveFlowHref(sport, game);
+    return live ? { href: new URL(live, document.baseURI).href, live: true } : null;
+  }
+
+  // Today's digest games with any live scores applied.
+  function todayGames(sport) {
+    var d = state.digests[sport];
+    return ((d && d.today) || []).map(function (g) {
+      return applyLive(g, findEvent(g, state.live[sport], state.eventIds[sport]));
+    });
   }
 
   function renderToday() {
@@ -253,7 +384,7 @@
       var group = el('div', { className: 'dg-group' }, [sportHeading(s, d, 'h4')]);
       if (d.today && d.today.length) {
         var ul = el('ul', { className: 'dg-list' });
-        d.today.forEach(function (g) {
+        todayGames(s).forEach(function (g) {
           var r = todayRow(g);
           ul.appendChild(gameRow(r.primary, r.secondary, r.right, r.rightClass, rowReplay(s, g)));
         });
@@ -463,7 +594,67 @@
         ? 'Daily digest loaded for ' + n + ' of 4 leagues.'
         : 'The daily digest couldn’t be loaded. Try again later.';
       loadReplays();
+      startLive();
     });
+  }
+
+  // Live scores: poll ESPN's scoreboard for each sport with games listed today, faster while
+  // a game is on, and stop once all are over. Paused while the tab is hidden. A failed fetch
+  // keeps the last good scores (or the digest's own rows).
+  var liveTimer = null;
+  function liveSports() {
+    return SPORTS.filter(function (s) {
+      var d = state.digests[s];
+      return d && d.today && d.today.length && !isStale(d) && ESPN_PATH[s];
+    });
+  }
+  function nextDelay() {
+    var all = [];
+    liveSports().forEach(function (s) { all = all.concat(todayGames(s)); });
+    return pollDelay(all, new Date());
+  }
+  function refreshLive() {
+    liveTimer = null;
+    var sports = liveSports();
+    if (!sports.length) return;
+    var jobs = sports.map(function (s) {
+      var crosswalk = s === 'nfl' && !state.eventIds.nfl
+        ? getJson(url('nfl', 'nfl_team_crosswalk.json')).then(function (j) { state.eventIds.nfl = eventIdMap(j); })
+          .catch(function () { state.eventIds.nfl = {}; })
+        : Promise.resolve();
+      return crosswalk.then(function () {
+        return Promise.all(scoreboardDates(state.digests[s].today).map(function (ymd) {
+          return fetch(scoreboardUrl(s, ymd), { cache: 'no-store' }).then(function (r) {
+            if (!r.ok) throw new Error(r.status);
+            return r.json();
+          });
+        }));
+      }).then(function (boards) {
+        var events = {};
+        boards.forEach(function (b) {
+          var p = parseScoreboard(b);
+          Object.keys(p).forEach(function (k) { events[k] = p[k]; });
+        });
+        state.live[s] = events;
+      }).catch(function () {});
+    });
+    Promise.all(jobs).then(function () {
+      renderToday();
+      scheduleLive();
+    });
+  }
+  function scheduleLive() {
+    if (liveTimer || document.hidden) return;
+    var delay = nextDelay();
+    if (delay !== null) liveTimer = setTimeout(refreshLive, delay);
+  }
+  function startLive() {
+    if (!liveSports().length) return;
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { if (liveTimer) { clearTimeout(liveTimer); liveTimer = null; } }
+      else if (!liveTimer) refreshLive();
+    });
+    refreshLive();
   }
 
   // Replay links are extra: fetched after the digest renders, and only for sports with a
