@@ -32,6 +32,7 @@ export const NAV_GROUPS: readonly NavGroupDef[] = [
     labels: [
       'Season Standings',
       'Matchups',
+      'Live wall',
       'Momentum Board',
       'Playoff Simulator',
       '2026 Bracket',
