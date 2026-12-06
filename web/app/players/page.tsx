@@ -4,6 +4,7 @@ import path from 'path';
 import { getPlayersData } from '@/lib/data';
 import { PlayersClient } from '@/components/PlayersClient';
 import { HowToRead } from '@/components/HowToRead';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 import { GlossaryTerm } from '@/components/Glossary';
 import { LeagueLeadersPanel } from '@/components/LeagueLeadersPanel';
 import type { PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
@@ -46,7 +47,8 @@ export default function PlayersPage() {
               </span>
             </h1>
             <p className="text-slate-400 text-sm mt-1">
-              Toggle between 630 Batters and 649 Pitchers (SP/RP) with Hierarchical <GlossaryTerm term="Empirical Bayes" /> Pooled Rates, Tom Tango&apos;s <GlossaryTerm term="Marcel Projection">Marcel</GlossaryTerm> Counting Projections, Statistical Outlier Flags, and Interactive Spatial Spray & Strike Zone Maps for every player.
+              Players: batters and pitchers, with adjusted rates, projections and spray charts.{' '}
+              <MethodologyLink href="/methodology/#players" />
             </p>
             <div className="max-w-xl mt-4">
               <HowToRead pageKey="players">

@@ -24,9 +24,6 @@ export default function GalleryPage() {
                 {mediaItems.length} Animated Suites
               </span>
             </h1>
-            <p className="text-slate-400 text-sm mt-1">
-              High-performance animated GIF visualizers powered by <code className="text-sky-300">mlbplotR</code>, official team crests, and quantitative sabermetric tracking engines.
-            </p>
             <div className="max-w-xl mt-4">
               <HowToRead pageKey="gallery">
                 This page is a visual library, not an interactive dataset. Browse the animated

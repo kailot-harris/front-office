@@ -22,6 +22,7 @@ import { getBallparkGeometry, generateBallparkSvgData } from '@/lib/ballparks';
 import { exportSvgAsPng } from '@/lib/exportSvgAsPng';
 import { exportToCsv } from '@/lib/exportToCsv';
 import { HowToRead } from '@/components/HowToRead';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 import { GlossaryTerm } from '@/components/Glossary';
 import { onTabListKeyDown } from '@/lib/tabKeys';
 
@@ -207,8 +208,8 @@ export const SpatialAnalyticsClient: React.FC<SpatialAnalyticsClientProps> = ({
               Spatial Baseball Analytics
             </h1>
             <p className="text-slate-400 text-sm mt-1 max-w-2xl">
-              Trajectory modeling across batted ball spray coordinates, 3D strike zone heatmaps,
-              aerodynamic pitch movement (<GlossaryTerm term="IVB" /> vs. <GlossaryTerm term="HB" />), and defensive shift alignment penalties.
+              Spatial: spray charts, strike-zone heatmaps and pitch movement.{' '}
+              <MethodologyLink href="/methodology/#spatial" />
             </p>
             <div className="max-w-xl mt-2">
               <HowToRead pageKey="spatial">

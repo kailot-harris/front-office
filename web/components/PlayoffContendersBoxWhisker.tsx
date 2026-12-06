@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from 'react';
 import { TeamProjection } from '@/lib/types';
 import { TeamLogo } from '@/components/TeamLogo';
+import { InlineDrawer } from '@/components/MethodologyNotes';
 import { ChevronDown, ChevronUp, Layers, Info } from 'lucide-react';
 
 interface PlayoffContendersBoxWhiskerProps {
@@ -49,9 +50,10 @@ export const PlayoffContendersBoxWhisker: React.FC<PlayoffContendersBoxWhiskerPr
                 {contenders.length} Clubs
               </span>
             </div>
-            <p className="text-xs text-slate-400 mt-0.5">
-              1,000-season 162-game Monte Carlo win distributions: Whiskers (p10–p90), Box (IQR p25–p75), Marker (p50 / Median).
-            </p>
+            <p className="text-xs text-slate-400 mt-0.5">Wider bars mean a less certain win total.</p>
+            <InlineDrawer className="mt-0.5">
+              Box = middle 50% of 1,000 simulated seasons; whiskers = 10th–90th percentile; marker = median.
+            </InlineDrawer>
           </div>
         </div>
 

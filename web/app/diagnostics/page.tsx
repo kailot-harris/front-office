@@ -23,7 +23,7 @@ export default function DiagnosticsPage() {
               <span><span className="text-sky-400">MLB</span> Walk-Forward Calibration & Diagnostics</span>
             </h1>
             <p className="text-slate-400 text-sm mt-1">
-              Empirical reliability curves, walk-forward <GlossaryTerm term="Brier Score" /> score, Early/Mid/Late season progression drift, and residual distributions from diagnostics_builder.R.
+              Empirical reliability curves, walk-forward <GlossaryTerm term="Brier Score" /> score, Early/Mid/Late season progression drift, and residual distributions.
             </p>
           </div>
         </div>

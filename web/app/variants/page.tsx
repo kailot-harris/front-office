@@ -3,6 +3,7 @@ import { getTeamsData, getMetadata, getVariantComparison } from '@/lib/data';
 import { VariantsClient } from '@/components/VariantsClient';
 import { VariantComparisonPanel } from '@/components/VariantComparisonPanel';
 import { HowToRead } from '@/components/HowToRead';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 import { GlossaryTerm } from '@/components/Glossary';
 
 export const metadata: Metadata = {
@@ -28,7 +29,8 @@ export default function VariantsPage() {
               </span>
             </h1>
             <p className="text-slate-400 text-sm mt-1">
-              Compare 162-game Monte Carlo projections across 4-Factor Starting-Pitcher <GlossaryTerm term="Elo" />, Hierarchical <GlossaryTerm term="Empirical Bayes" /> Talent, <GlossaryTerm term="Pythagenpat" /> Run-Expectation, and <GlossaryTerm term="Marcel Projection">Marcel</GlossaryTerm>/Bullpen Fatigue.
+              Each model in the blend, graded on the same games.{' '}
+              <MethodologyLink href="/variants/methodology/" />
             </p>
             <div className="max-w-xl mt-4">
               <HowToRead pageKey="variants">
