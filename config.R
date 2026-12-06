@@ -98,6 +98,11 @@ OFFSEASON_METHOD    <- "reset"  # "reset", "mean_regress", or "decay"
 # without enough residual data still get a combined score.
 MOMENTUM_COMBINED_WEIGHTS <- c(form = 7 / 9, trend = 1 / 9, residual = 0, elo = 1 / 9)
 REST_DAYS_CAP       <- 7
+# Games listed under one bar of the Diagnostics page's residual distribution
+# (accuracy_governance.R writes them into projections_diagnostics.json). A
+# display cap, not a modeling figure: the bucket's own count is still the full
+# population, and the list shows the largest misses in it.
+RESIDUAL_TOP_GAMES  <- 5L
 N_SIMULATIONS       <- 10000
 
 # Margin-to-Win-Probability Scale Factor (Conditional Standard Deviation)

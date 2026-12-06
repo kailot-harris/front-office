@@ -27,7 +27,16 @@ export interface FlowChartProps {
 }
 
 const W = 600;
-const H = 200;
+/**
+ * The chart scales to the width of whatever holds it, so its height is set by
+ * this aspect ratio alone. 600x150 keeps the play text that follows the chart
+ * inside the past-game modal's first screen at the widths the modal actually
+ * takes (it is capped at 78vh / 640px): at 200 the chart alone was ~280px on a
+ * wide modal and pushed the play description below the fold. A ratio cannot
+ * guarantee that on every viewport, but it costs the curve little -- win
+ * probability is read along time, not height -- and buys ~70px back everywhere.
+ */
+const H = 150;
 const PAD_L = 40;
 const PAD_R = 8;
 const PAD_T = 12;

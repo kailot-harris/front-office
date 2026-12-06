@@ -216,10 +216,30 @@ export interface AccuracyDrift {
   brierScore: number;
 }
 
+/**
+ * One game behind a residual bucket, as published by accuracy_governance.R.
+ * `gameId` is the ESPN event id the site addresses a game by, and is null for
+ * an early-season row logged before that id was recorded.
+ */
+export interface ResidualGame {
+  gameId: string | null;
+  date: string;
+  homeTeam: string;
+  awayTeam: string;
+  predictedHomeWinProb: number;
+  actualWinner: string;
+  residual: number;
+}
+
 export interface ResidualBucket {
   bucket: string;
   count: number;
   label: string;
+  /**
+   * The largest misses in this bucket, at most RESIDUAL_TOP_GAMES of `count`.
+   * Absent in a diagnostics file published before the field existed.
+   */
+  topGames?: ResidualGame[];
 }
 
 export interface ClassificationRow {
