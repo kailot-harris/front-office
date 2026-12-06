@@ -49,7 +49,7 @@ describe('LiveTonight', () => {
     });
     render(<LiveTonight games={games} sigma={11.8} now={NOW} />);
     expect(screen.queryByText(/Beta: no injury adjustment yet/)).toBeNull();
-    expect(screen.getByText(/late scratches and official ruled-out injuries/i)).toBeInTheDocument();
+    expect(screen.getByText(/Live chances update with the score, possession and clock/i)).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText(/Clutch time/)).toBeInTheDocument());
     expect(screen.getByText(/Upset: DAL won at 25% pre-game/)).toBeInTheDocument();
     expect(screen.queryByTestId('live-card-401909452')).toBeNull();

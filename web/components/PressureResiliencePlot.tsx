@@ -63,9 +63,7 @@ export const PressureResiliencePlot: React.FC<PressureResiliencePlotProps> = ({
             Pressure Resilience: Clutch TS% vs. Turnover Fragility
           </h4>
           <p className="text-[11px] text-zinc-500">
-            X: ΔTOV% (Left = Ice-Cold Ball Security ⟵ Right = Turnover Fragile)
-            <br />
-            Y: Clutch True Shooting % (Top = Lethal Scoring Efficiency)
+            X: change in turnover rate (left = fewer) · Y: clutch true shooting %
           </p>
         </div>
         <div className="text-right flex items-center gap-2">

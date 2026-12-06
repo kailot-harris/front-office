@@ -97,8 +97,8 @@ describe('UI copy & fallback constants vs live JSON data drift', () => {
     expect(sidebarSrc).not.toMatch(/Brier\s+\d/);
   });
 
-  it('app/shots/page.tsx copy matches shots_metadata.json zone count', () => {
-    const shotsPageSrc = readWebSource('app/shots/page.tsx');
+  it('shots methodology copy matches shots_metadata.json zone count', () => {
+    const shotsPageSrc = readWebSource('app/methodology/page.tsx');
     expect(shotsMetadata.zones).toHaveLength(14);
     expect(shotsPageSrc).toContain('Dynamic half-court spatial analytics');
   });

@@ -2,6 +2,8 @@ import React from 'react';
 import { promises as fs } from 'fs';
 import path from 'path';
 import { RotationMethodology } from '@/components/rotations/RotationMethodology';
+import { MethodologySection } from '@/components/MethodologyNotes';
+import { ROTATION_ESTIMATE_MINUTES_DEFAULT } from '@/lib/rotationsConfig';
 
 export const metadata = {
   title: 'Rotation Analysis Methodology | NBA Analytics',
@@ -25,6 +27,15 @@ export default async function RotationsMethodologyPage() {
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <RotationMethodology generatedAt={generatedAt} />
+      <div className="mt-8">
+        <MethodologySection id="league-grid-note" title="League grid listing rule">
+          <p>
+            Only pairings whose bootstrap interval is clear of zero at {ROTATION_ESTIMATE_MINUTES_DEFAULT} minutes
+            together (or the minimum selected on the page) are listed; ranking is by estimated effect size rather
+            than certainty, and Strong marks findings that also clear the multiple-test bar.
+          </p>
+        </MethodologySection>
+      </div>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { PlayerCatalogEntry, ShotsMetadata } from '@/lib/shotTypes';
 import { ShotsExplorerClient } from '@/components/ShotsExplorerClient';
 import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
 
 export const metadata = {
@@ -55,8 +56,8 @@ export default function ShotsPage() {
               />
             </h1>
             <p className="text-slate-400 text-sm mt-1">
-              Dynamic half-court spatial analytics: <GlossaryTerm term="Empirical Bayes" /> shrinkage, Binomial <GlossaryTerm term="z-score" />s, and thermal hot/cold classification.
-              Showing the completed 2025-2026 season while the 2026-2027 sample accumulates.
+              Shots: where each player scores, zone by zone.{' '}
+            <MethodologyLink href="/methodology/#shots" />
             </p>
           </div>
         </div>

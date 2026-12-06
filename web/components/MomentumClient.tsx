@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
 import { InfoTip } from '@/components/InfoTip';
+import { InlineDrawer, MethodologyLink } from '@/components/MethodologyNotes';
 import { DriverBars, RankHistoryLine, Sparkline, signed } from '@/components/MomentumCharts';
 import type {
   MomentumFlag,
@@ -753,10 +754,12 @@ export const MomentumClient: React.FC<{ data: MomentumPayload | null }> = ({ dat
       <header className="space-y-2">
         <h1 className="text-2xl font-bold text-slate-100">Momentum Board</h1>
         <p className="text-sm text-slate-400 max-w-3xl">
-          Which teams are trending up or down. The momentum score blends recent form against the opponents faced,
-          the net rating trend, how a team did against the model&apos;s expectation, and its Elo change. {data.season}{' '}
-          season, through {data.through_date}.
+          Which teams are trending up or down. {data.season} season, through {data.through_date}.
         </p>
+        <InlineDrawer>
+          Recent form doesn&rsquo;t predict results beyond Elo, so treat this as a description, not a forecast.{' '}
+          <MethodologyLink href="/momentum/methodology/" />
+        </InlineDrawer>
       </header>
 
       <div className="flex flex-wrap items-end gap-x-6 gap-y-3">

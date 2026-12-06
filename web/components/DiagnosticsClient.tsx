@@ -7,6 +7,7 @@ import { seasonEndYearLabel } from '@/lib/season';
 import { exportSvgAsPng } from '@/lib/exportSvgAsPng';
 import { exportToCsv } from '@/lib/exportToCsv';
 import { ClassificationPanel } from '@/components/ClassificationPanel';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 
 type FilledBin = CalibrationBin & { meanPredictedProb: number; empiricalWinRate: number };
 
@@ -60,15 +61,7 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({
             <span className="text-slate-200 font-semibold">{rowCounts.genuinePregame.toLocaleString()}</span>{' '}
             genuine pre-game forecasts drive the figures below.
           </span>
-          {backtest && (
-            <span>
-              Separately, a {rowCounts.seededHindsight.toLocaleString()}-game historical backtest
-              (hindsight-seeded from box scores) scored{' '}
-              <span className="text-slate-200 font-semibold">{(backtest.overallAccuracy * 100).toFixed(1)}%</span>{' '}
-              accuracy / <span className="text-slate-200 font-semibold">{backtest.brierScore.toFixed(4)}</span>{' '}
-              Brier - shown for context only, never pooled into the headline numbers.
-            </span>
-          )}
+          <MethodologyLink href="/diagnostics/methodology/" />
         </div>
       )}
 

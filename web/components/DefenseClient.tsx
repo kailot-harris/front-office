@@ -8,6 +8,7 @@ import { Shield, Search, ChevronRight, Activity, Crosshair, ArrowUpDown } from '
 import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import type { RapmSeasonWindow } from '@/lib/seasonWindow';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
 
 interface DefenseClientProps {
@@ -78,8 +79,8 @@ export const DefenseClient: React.FC<DefenseClientProps> = ({ initialProfiles, s
             Defensive Versatility & Rim Protection Architecture
           </h1>
           <p className="text-sm text-zinc-400 max-w-2xl mt-1">
-            Quantifying defensive assignment difficulty, 1-through-5 switch entropy, point-of-attack screen navigation,
-            and expected field goal suppression at the rim.
+            Defense: matchups, switching and rim protection.{' '}
+            <MethodologyLink href="/defense/methodology/" />
           </p>
         </div>
       </div>
@@ -278,31 +279,22 @@ export const DefenseClient: React.FC<DefenseClientProps> = ({ initialProfiles, s
           {/* Defensive Impact Explanatory Callouts */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             <div className="p-3.5 rounded-xl bg-zinc-950/60 border border-zinc-800/80">
-              <div className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5 mb-1">
+              <div className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
                 <Crosshair className="w-3.5 h-3.5 text-emerald-400" />
                 Rim Deterrence Index: {plain(selectedProfile.rimDeterrenceIndex)}
               </div>
-              <p className="text-[11px] text-zinc-400 leading-relaxed">
-                Measures how drastically opponents abandon paint attacks when this defender is active on court vs on bench.
-              </p>
             </div>
             <div className="p-3.5 rounded-xl bg-zinc-950/60 border border-zinc-800/80">
-              <div className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5 mb-1">
+              <div className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
                 <Activity className="w-3.5 h-3.5 text-sky-400" />
                 Screen Navigation: {selectedProfile.poaNavigation == null ? 'N/A' : `${selectedProfile.poaNavigation} / 100`}
               </div>
-              <p className="text-[11px] text-zinc-400 leading-relaxed">
-                Rates avoidance of screen-contact stalls, direct drive recovery, and blow-by prevention on initial ball containment.
-              </p>
             </div>
             <div className="p-3.5 rounded-xl bg-zinc-950/60 border border-zinc-800/80">
-              <div className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5 mb-1">
+              <div className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
                 <Shield className="w-3.5 h-3.5 text-indigo-400" />
                 Shannon Entropy (H<sub>v</sub>): {plain(selectedProfile.versatilityScore)}
               </div>
-              <p className="text-[11px] text-zinc-400 leading-relaxed">
-                A score of 100 indicates perfect 20% parity defending all 5 positions without team defensive rotation compromises.
-              </p>
             </div>
           </div>
         </div>

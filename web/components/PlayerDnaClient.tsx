@@ -9,6 +9,7 @@ import { Search, Dna, Activity, Crosshair, BarChart3, ChevronRight } from 'lucid
 import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import type { RapmSeasonWindow } from '@/lib/seasonWindow';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
+import { MethodologyLink } from '@/components/MethodologyNotes';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
 
 interface PlayerDnaClientProps {
@@ -58,8 +59,8 @@ export const PlayerDnaClient: React.FC<PlayerDnaClientProps> = ({ initialProfile
             Player DNA & Nearest Current-Season Comparables
           </h1>
           <p className="text-sm text-zinc-400 max-w-2xl mt-1">
-            Multivariate stylistic fingerprinting quantifying finishing, perimeter gravity, playmaking leverage,
-            switchability, and rim deterrence with cosine-similarity matching against every other player in the {seasonWindow?.season ?? 'current'} season.
+            Player DNA: playing style and the most similar players this season.{' '}
+            <MethodologyLink href="/methodology/#player-dna" />
           </p>
         </div>
       </div>
