@@ -38,6 +38,7 @@ import {
   Target,
   Dna,
   Flame,
+  LayoutGrid,
   ArrowLeft,
   ChevronDown,
   TrendingUp,
@@ -45,6 +46,7 @@ import {
 import { BASE_PATH } from '@/lib/basePath';
 import { groupNavItems } from '@/lib/navOrder';
 import { SportSwitcher } from '@/components/SportSwitcher';
+import { LiveWallNavBadge } from '@/components/live/LiveWallPromo';
 
 /**
  * next.config.mjs sets `trailingSlash: true`, so usePathname() returns '/teams/'
@@ -106,6 +108,13 @@ const NAV_ITEMS = [
     badge: 'Projections',
     icon: Swords,
     desc: 'Projected margins, totals & fatigue',
+  },
+  {
+    href: '/live-wall',
+    label: 'Live wall',
+    badge: 'In progress',
+    icon: LayoutGrid,
+    desc: 'Every live game at once, best first',
   },
   {
     href: '/momentum',
@@ -317,7 +326,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, seasonState }) =>
                           )}
                           <div className="min-w-0 flex-1">
                             <div className="flex items-center justify-between">
-                              <span className="font-semibold">{item.label}</span>
+                              <span className="font-semibold">
+                                {item.label}
+                                {/* #305: live-game count, published by whichever live panel is mounted. */}
+                                {item.href === '/live-wall' && <LiveWallNavBadge />}
+                              </span>
                               <span
                                 className={`text-[11px] sm:text-[10px] px-1.5 py-0.2 rounded font-mono font-medium ${
                                   isActive ? 'border border-on-accent/50 text-on-accent' : 'bg-slate-800 text-slate-400'

@@ -55,6 +55,10 @@ const SituationSchema = z.object({
   homeTimeouts: z.unknown().optional(),
   awayTimeouts: z.unknown().optional(),
 });
+// `situation.lastPlay.text` is read by its own schema rather than added to
+// SituationSchema: the last play belongs to the game, not to the down-and-distance
+// block, and the whitelist above must keep producing exactly the LiveSituation keys.
+const LastPlaySchema = z.object({ lastPlay: z.object({ text: z.unknown().optional() }).optional() });
 const EventSchema = z.object({
   id: z.string().min(1),
   date: z.string().min(1),
@@ -103,6 +107,9 @@ export interface LiveGame {
   home: LiveSide;
   away: LiveSide;
   situation: LiveSituation | null;
+  /** ESPN's scoreboard one-line description of the most recent play, or null.
+   *  The only "what just happened" signal available without the per-game summary. */
+  lastPlay: string | null;
 }
 export type ParsedEvent = { ok: true; game: LiveGame } | { ok: false; eventId: string | null; error: string };
 
@@ -158,6 +165,19 @@ export function yardline100From(
   }
   if (yardLine == null) return null;
   return inRange(possSide === 'home' ? 100 - yardLine : yardLine);
+}
+
+/**
+ * ESPN's scoreboard last-play text, trimmed, or null when absent, blank or not a
+ * string. No request of its own: it rides along on the scoreboard poll.
+ */
+export function lastPlayFrom(rawSituation: unknown): string | null {
+  const p = LastPlaySchema.safeParse(rawSituation);
+  if (!p.success) return null;
+  const t = p.data.lastPlay?.text;
+  if (typeof t !== 'string') return null;
+  const trimmed = t.trim();
+  return trimmed.length > 0 ? trimmed : null;
 }
 
 function adaptSituation(raw: unknown, home: LiveSide, away: LiveSide): LiveSituation | null {
@@ -217,6 +237,7 @@ export function adaptEvent(raw: unknown): ParsedEvent {
       home: homeSide,
       away: awaySide,
       situation: state === 'in' ? adaptSituation(comp.situation, homeSide, awaySide) : null,
+      lastPlay: state === 'in' ? lastPlayFrom(comp.situation) : null,
     },
   };
 }

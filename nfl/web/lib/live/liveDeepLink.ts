@@ -29,3 +29,12 @@ export function consumeLiveParam(): string | null {
   if (id) window.history.replaceState(window.history.state, '', withoutLiveParam(window.location.href));
   return id;
 }
+
+/**
+ * The in-app href that opens a game's live detail on /matchups. `trailingSlash`
+ * is on in next.config.mjs, so the slash before the query is deliberate; Next's
+ * Link adds the sport basePath.
+ */
+export function liveHref(gameId: string): string {
+  return `/matchups/?${LIVE_PARAM}=${encodeURIComponent(gameId)}`;
+}

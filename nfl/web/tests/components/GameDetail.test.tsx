@@ -22,7 +22,7 @@ const MODEL: LiveWpModel = parsed.model;
 
 const live: LiveGame = {
   eventId: '401873096', startTime: '2026-12-06T18:00Z', state: 'post', statusName: 'STATUS_FINAL', detail: 'Final', period: 4, clockSec: 0,
-  displayClock: '0:00', inBreak: false, home: { espnId: '14', abbr: 'LAR', score: 10 }, away: { espnId: '12', abbr: 'KC', score: 17 }, situation: null,
+  displayClock: '0:00', inBreak: false, home: { espnId: '14', abbr: 'LAR', score: 10 }, away: { espnId: '12', abbr: 'KC', score: 17 }, situation: null, lastPlay: null,
 };
 
 afterEach(() => vi.unstubAllGlobals());
@@ -163,7 +163,7 @@ describe('GameDetail Drives tab: drive heat', () => {
       if (!s.ok) throw new Error('fixture failed');
       const live: LiveGame = {
         eventId: '401873096', startTime: '2026-12-06T18:00Z', state: 'post', statusName: 'STATUS_FINAL', detail: 'Final', period: 4, clockSec: 0, displayClock: '0:00', inBreak: false,
-        home: { espnId: '14', abbr: 'LAR', score: 10 }, away: { espnId: '12', abbr: 'KC', score: 17 }, situation: null,
+        home: { espnId: '14', abbr: 'LAR', score: 10 }, away: { espnId: '12', abbr: 'KC', score: 17 }, situation: null, lastPlay: null,
       };
       render(<GameDetail gameId="g" live={live} homeAbbr="LA" awayAbbr="KC" margin={4.2} sigma={12.6} />);
       fireEvent.click(screen.getByRole('tab', { name: 'Drives' }));
