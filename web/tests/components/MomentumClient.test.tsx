@@ -29,12 +29,13 @@ const expand = async (user: ReturnType<typeof userEvent.setup>, team: string) =>
 };
 
 describe('MomentumClient: header and not-a-forecast', () => {
-  it('says the board is recent play, not a forecast, using the JSON summary', () => {
+  it('says the board is a description, not a forecast', () => {
     render(<MomentumClient data={DATA} />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Momentum Board');
+    expect(screen.getByText('Which teams are trending up or down.', { exact: false })).toBeInTheDocument();
     const note = screen.getByTestId('momentum-not-forecast');
     expect(note).toHaveTextContent('not a forecast');
-    expect(note).toHaveTextContent(DATA.methods.summary);
+    expect(note).toHaveTextContent('beyond Elo');
   });
 
   it('links to the full methodology page', () => {

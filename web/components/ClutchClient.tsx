@@ -19,6 +19,7 @@ import {
 import { exportToCsv } from '@/lib/exportToCsv';
 import { GlossaryTerm } from './Glossary';
 import { HowToRead } from './HowToRead';
+import { MethodologyLink } from './MethodologyNotes';
 import { activateOnKey, ariaSort, tablistKeys } from '@/lib/a11y';
 
 interface ClutchClientProps {
@@ -267,7 +268,8 @@ export default function ClutchClient({ initialProfiles }: ClutchClientProps) {
               True Clutch Index & Pressure Resilience
             </h1>
             <p className="text-sm text-slate-400 leading-relaxed">
-              Empirical play-by-play execution in high-leverage late-game scenarios: one-score margins (≤ 8 points) in 4Q/OT or 10–90% win probability in the final 5 minutes.
+              Clutch: quarterback passing in close, late games.{' '}
+              <MethodologyLink href="/methodology/#clutch" />
             </p>
             <p className="text-xs font-mono text-slate-400" data-testid="clutch-data-window">
               {dataSeason !== null ? `${dataSeason} season` : 'Season unknown'}

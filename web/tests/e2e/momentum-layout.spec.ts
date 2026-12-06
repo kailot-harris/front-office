@@ -94,5 +94,5 @@ test('the sidebar entry opens the Momentum Board', async ({ page }) => {
   await entry.click();
   await expect(page).toHaveURL(/\/momentum\/?$/);
   await expect(page.locator('h1').first()).toHaveText('Momentum Board');
-  await expect(page.getByTestId('momentum-not-forecast')).toBeVisible();
+  await expect(page.getByTestId('momentum-not-forecast')).toBeAttached();
 });

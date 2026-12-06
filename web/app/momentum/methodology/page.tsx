@@ -1,6 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import { getMomentumMethodology } from '@/lib/data';
+import { getMomentumBoard, getMomentumMethodology } from '@/lib/data';
 import { MomentumMethodology } from '@/components/MomentumMethodology';
 
 export const metadata = {
@@ -11,10 +11,11 @@ export const metadata = {
 
 export default function MomentumMethodologyPage() {
   const data = getMomentumMethodology();
+  const board = getMomentumBoard();
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {data ? (
-        <MomentumMethodology data={data} />
+        <MomentumMethodology data={data} boardSummary={board?.methods.summary ?? null} />
       ) : (
         <div className="space-y-4">
           <h1 className="text-2xl font-bold text-slate-100">Momentum Board methodology</h1>

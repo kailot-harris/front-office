@@ -128,7 +128,11 @@ const IntervalCell: React.FC<{ lo: number; hi: number; point: number; domain: [n
   </div>
 );
 
-export const MomentumMethodology: React.FC<{ data: MomentumMethodologyPayload }> = ({ data }) => {
+export const MomentumMethodology: React.FC<{
+  data: MomentumMethodologyPayload;
+  /** The board's own summary and column list, moved here from the board page header (copy audit 2026-12). */
+  boardSummary?: string | null;
+}> = ({ data, boardSummary }) => {
   const rw = data.rolling_window;
   const mm = data.momentum_measures;
   const board = data.board;
@@ -211,6 +215,11 @@ export const MomentumMethodology: React.FC<{ data: MomentumMethodologyPayload }>
 
       <Section id="not-a-forecast" title="Recent play, not a forecast">
         <div className={`${card} space-y-2 text-sm text-slate-300`} data-testid="methodology-headline">
+          {boardSummary && <p data-testid="methodology-board-summary">{boardSummary}</p>}
+          <p>
+            The board shows how each team has played recently: form against the opponents faced, its trend, results
+            against the Elo expectation and Elo change.
+          </p>
           <p>
             The board describes how teams have played lately. It does not predict the next game. Once a team&apos;s Elo rating
             is known, recent form added nothing that could be measured:

@@ -7,8 +7,9 @@ import QbEfficiencyScatter from './QbEfficiencyScatter';
 import { Search, Award, TrendingUp, Download } from 'lucide-react';
 import { exportToCsv } from '@/lib/exportToCsv';
 import { headshotSrc } from '@/lib/format';
-import { GlossaryButton, GlossaryTerm } from './Glossary';
+import { GlossaryButton } from './Glossary';
 import { HowToRead } from './HowToRead';
+import { MethodologyLink } from './MethodologyNotes';
 import { activateOnKey, ariaSort } from '@/lib/a11y';
 
 interface PlayersClientProps {
@@ -114,9 +115,8 @@ export default function PlayersClient({ initialQbs }: PlayersClientProps) {
             <span className="text-emerald-400">NFL</span> Quarterback Composite Ratings & Depth Chart
           </h1>
           <p className="text-slate-400 text-sm mt-1 max-w-3xl">
-            Rolling per-dropback <GlossaryTerm term="EPA" className="text-slate-300" /> and{' '}
-            <GlossaryTerm term="CPOE" className="text-slate-300" /> derived from play-by-play tracking. Integrated
-            with backup quarterback injury penalties and rookie usage ramps.
+            Quarterbacks: efficiency ratings and depth charts.{' '}
+            <MethodologyLink href="/methodology/#quarterbacks" />
           </p>
           <div className="mt-2">
             <GlossaryButton />
