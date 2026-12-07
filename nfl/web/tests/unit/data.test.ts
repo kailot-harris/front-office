@@ -16,8 +16,12 @@ describe('every getter reads its file and returns parsed data', () => {
   const getters = Object.keys(DATASET_FILES) as Array<keyof typeof DATASET_FILES>;
   const parameterizedGetters = ['getGameDetail'];
   // Live companion: read sidecar files (live_params.json, nfl_team_crosswalk.json,
-  // optional live_wp_model.json, live_qb_rosters.json, live_accountability.json), checked below.
-  const liveGetters = ['getLiveEventIds', 'getLiveParams', 'getLiveWpModel', 'getLiveQbRosters', 'getLiveAccountability'];
+  // optional live_wp_model.json, live_qb_rosters.json, live_accountability.json,
+  // live_season_lines.json), checked below.
+  const liveGetters = [
+    'getLiveEventIds', 'getLiveParams', 'getLiveWpModel', 'getLiveQbRosters',
+    'getLiveAccountability', 'getLiveSeasonLines',
+  ];
 
   it.each(getters)('%s() does not throw', (name) => {
     const fn = data[name] as () => unknown;
@@ -107,6 +111,29 @@ describe('getLiveWpModel (situation-aware live WP, optional file)', () => {
     expect(data.getLiveWpModel()).toBeNull();
     read.mockReturnValue(JSON.stringify({ ...synthetic.model, status: 'shipped', gate: { passed: false } }) as never);
     expect(data.getLiveWpModel()).toBeNull();
+  });
+});
+
+describe('getLiveSeasonLines', () => {
+  it('reads the season lines, keyed by ESPN athlete id', () => {
+    const lines = data.getLiveSeasonLines();
+    expect(lines).not.toBeNull();
+    expect(Object.keys(lines!).length).toBeGreaterThan(100);
+    for (const id of Object.keys(lines!).slice(0, 20)) expect(id).toMatch(/^\d+$/);
+  });
+
+  it('returns null when the file is absent', () => {
+    vi.spyOn(fs, 'existsSync').mockReturnValue(false);
+    expect(data.getLiveSeasonLines()).toBeNull();
+  });
+
+  it('returns null on a malformed or wrong-shaped file, so the tab says so', () => {
+    vi.spyOn(fs, 'existsSync').mockReturnValue(true);
+    const read = vi.spyOn(fs, 'readFileSync').mockReturnValue('{ "players": [' as never);
+    expect(data.getLiveSeasonLines()).toBeNull();
+    // Valid JSON, but not the columnar block the exporter writes.
+    read.mockReturnValue('{ "schema_version": 1, "players": { "espn_athlete_id": ["1"] } }' as never);
+    expect(data.getLiveSeasonLines()).toBeNull();
   });
 });
 

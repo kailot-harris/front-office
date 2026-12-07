@@ -4,6 +4,7 @@ import {
   getLiveEventIds,
   getLiveParams,
   getLiveQbRosters,
+  getLiveSeasonLines,
   getLiveWpModel,
   getMatchupsData,
 } from '@/lib/data';
@@ -27,6 +28,7 @@ export default function MatchupsPage() {
   const wpModel = getLiveWpModel();
   const qbRosters = getLiveQbRosters();
   const accountabilityGames = getLiveAccountability();
+  const seasonLines = getLiveSeasonLines();
   // This week's and next week's games with an ESPN event id; the panel keeps only today's (ET) in the browser.
   // Finished games stay in: a same-day score refresh marks them completed while they are still on today's slate.
   const liveGames: LiveTrackedGame[] = dataset.matchups
@@ -97,6 +99,7 @@ export default function MatchupsPage() {
         sigma={sigma}
         wpModel={wpModel}
         qbRosters={qbRosters}
+        seasonLines={seasonLines}
         accountabilityGames={accountabilityGames}
         accountabilityStartDate={accountabilityStartDate}
         now={simToday}

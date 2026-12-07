@@ -2,7 +2,7 @@
 
 /**
  * Full-width detail panel for the one live game the reader is following, with
- * five tabs: game flow, box score, team stats, drives, and key moments.
+ * six tabs: game flow, box score, team stats, drives, key moments, and hot & cold.
  * Everything is read or computed in the browser from the ESPN summary
  * (drives, plays, box score); nothing is stored.
  */
@@ -17,6 +17,7 @@ import { playHomeWps } from '@/lib/live/playWp';
 import type { LiveWpModel, LiveWpState } from '@/lib/live/situationWp';
 import { useLiveSummary } from './useLiveFeed';
 import { detectQbChange, type LiveQbRosters, type QbChangeState } from '@/lib/live/qbChange';
+import { COLD_MIN_TOUCHES, GAME_SHARE_FLOOR, gameLinesFromBox, gameShare, HOT_MIN_TOUCHES, hotCold, MARGIN_SHARE, MARGIN_YARDS, type SeasonLine } from '@/lib/live/hotCold';
 
 export const DETAIL_TABS = [
   { id: 'flow', label: 'Game flow' },
@@ -24,6 +25,7 @@ export const DETAIL_TABS = [
   { id: 'team', label: 'Team stats' },
   { id: 'drives', label: 'Drives' },
   { id: 'moments', label: 'Key moments' },
+  { id: 'hotcold', label: 'Hot & cold' },
 ] as const;
 export type DetailTab = (typeof DETAIL_TABS)[number]['id'];
 
@@ -40,6 +42,8 @@ export interface GameDetailProps {
   situationModel?: boolean;
   /** The situation-aware model (live_wp_model.json); when shipped, the whole-game curve and key moments use it per play. */
   wpModel?: LiveWpModel | null;
+  /** live_season_lines.json, keyed by ESPN athlete id; without it the Hot & cold tab says so (NFL_analytics#307). */
+  seasonLines?: Readonly<Record<string, SeasonLine>> | null;
   /** Called with which teams have an active QB change, so the card's live number can apply the fitted shift. */
   onQbChange?: (flags: { home: boolean; away: boolean }) => void;
 }
@@ -481,7 +485,91 @@ function MomentsTab({
   );
 }
 
-export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, situationModel = false, wpModel = null, qbRosters = null, onQbChange }: GameDetailProps) {
+/**
+ * Hot & cold vs. season (NFL_analytics#307): each ball carrier's scrimmage yards in this
+ * game against what their season average predicts for the share of the game played so
+ * far. The share, not the player's playing time, is the denominator — NFL box scores
+ * report no snaps or minutes per player (see lib/live/hotCold.ts).
+ */
+export function HotColdTab({
+  teams,
+  abbrById,
+  season,
+  share,
+  final = false,
+}: {
+  teams: BoxTeam[];
+  abbrById: Record<string, string>;
+  season: Readonly<Record<string, SeasonLine>>;
+  share: number;
+  final?: boolean;
+}) {
+  const pill: Record<string, string> = {
+    hot: 'bg-rose-500/10 text-rose-300 border-rose-500/30',
+    cold: 'bg-sky-500/10 text-sky-300 border-sky-500/30',
+  };
+  const label: Record<string, string> = { hot: 'Hot', cold: 'Cold', no_data: 'no season line' };
+  const one = (v: number | null) => (v == null ? '–' : v.toFixed(1));
+  const signed = (v: number | null) => (v == null ? '–' : v > 0 ? `+${v.toFixed(1)}` : v.toFixed(1));
+  return (
+    <div className="space-y-4">
+      <div className="grid gap-4 xl:grid-cols-2">
+        {teams.map((team) => (
+          <div key={team.teamId} className="space-y-1 min-w-0">
+            <div className="text-sm font-bold text-white">{abbrById[team.teamId] ?? team.abbr}</div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs font-mono text-slate-300" data-testid={`hotcold-${abbrById[team.teamId] ?? team.abbr}`}>
+                <thead>
+                  <tr>
+                    <th className={thName}>Player</th>
+                    {['Tch', 'Yds', 'TD', 'Exp.', 'Diff', 'Y/Tch', 'Season', 'Yds/G'].map((h) => (
+                      <th key={h} className={th}>
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {hotCold(gameLinesFromBox(team), season, share).map((r) => (
+                    <tr key={r.id} className="border-t border-slate-800/60">
+                      <td className={tdName}>
+                        {r.name}
+                        {r.position && <span className="ml-1 text-[10px] text-slate-500">{r.position}</span>}
+                        {label[r.status] && (
+                          <span className={`ml-1.5 px-1.5 rounded-full border text-[10px] ${pill[r.status] ?? 'border-slate-700 text-slate-500'}`}>{label[r.status]}</span>
+                        )}
+                      </td>
+                      <td className={td}>{r.touches}</td>
+                      <td className={`${td} text-white`}>{r.yards}</td>
+                      <td className={td}>{r.tds}</td>
+                      <td className={td}>{one(r.expected)}</td>
+                      <td className={td}>{signed(r.delta)}</td>
+                      <td className={td}>{one(r.perTouch)}</td>
+                      <td className={`${td} text-slate-500`}>{one(r.perTouchSeason)}</td>
+                      <td className={`${td} text-slate-500`}>{one(r.seasonPerGame)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ))}
+      </div>
+      <p className="text-[11px] text-slate-500 max-w-3xl">
+        Yards are scrimmage yards: passing plus rushing plus receiving, so a quarterback who runs gets credit for both.
+        Expected yards are the player&apos;s season yards per game times the share of a full game played so far
+        ({Math.round(share * 100)}% {final ? 'complete' : 'elapsed'}), because an NFL box score reports no snaps or minutes
+        per player to prorate by. Hot: {HOT_MIN_TOUCHES}+ touches and at least max({MARGIN_YARDS} yards, {Math.round(MARGIN_SHARE * 100)}%)
+        above expected. Cold: {COLD_MIN_TOUCHES}+ touches and that far below. Nothing is labelled before{' '}
+        {Math.round(GAME_SHARE_FLOOR * 100)}% of the game has gone, since a few snaps cannot tell a quiet night from a
+        changed role. Season lines come from this site&apos;s player data as of the last refresh
+        {final ? ', so they can include this game' : ''}.
+      </p>
+    </div>
+  );
+}
+
+export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, situationModel = false, wpModel = null, qbRosters = null, seasonLines = null, onQbChange }: GameDetailProps) {
   const [tab, setTab] = useState<DetailTab>('flow');
   const summary = useLiveSummary(live.eventId, live.state);
   // Away team first, matching the "AWAY @ HOME" order used on the cards.
@@ -618,6 +706,13 @@ export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, si
           />
         )}
         {tab === 'moments' && ready && <MomentsTab plays={summary.plays} margin={margin} sigma={sigma} homeAbbr={homeAbbr} awayAbbr={awayAbbr} abbrById={abbrById} situation={situation} />}
+        {tab === 'hotcold' && ready && (teams.length !== 2 ? (
+          <div className="text-xs text-slate-400">Box score not available yet.</div>
+        ) : !seasonLines ? (
+          <div className="text-xs text-slate-400">Season lines not available right now, so there is nothing to compare this game with.</div>
+        ) : (
+          <HotColdTab teams={teams} abbrById={abbrById} season={seasonLines} share={gameShare(live.period, live.clockSec, live.state === 'post')} final={live.state === 'post'} />
+        ))}
       </div>
     </section>
   );
