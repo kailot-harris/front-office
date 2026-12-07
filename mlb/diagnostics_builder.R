@@ -153,12 +153,16 @@ build_mlb_diagnostics <- function(elo_hist) {
   # Residual distribution (predicted prob - outcome)
   resid <- p - y
   resid_list <- list(
-    list(bucket = "< -0.50",        count = sum(resid < -0.50),                    label = "Heavy Road Upset"),
-    list(bucket = "-0.50 to -0.35", count = sum(resid >= -0.50 & resid < -0.35),   label = "Moderate Home Win"),
-    list(bucket = "-0.35 to 0.00",  count = sum(resid >= -0.35 & resid < 0.00),    label = "Expected Favorite Win"),
-    list(bucket = "0.00 to 0.35",   count = sum(resid >= 0.00 & resid < 0.35),     label = "Expected Road Win"),
-    list(bucket = "0.35 to 0.50",   count = sum(resid >= 0.35 & resid < 0.50),     label = "Moderate Road Win"),
-    list(bucket = "> 0.50",         count = sum(resid >= 0.50),                    label = "Heavy Home Upset")
+    list(bucket = "< -0.8",       count = sum(resid < -0.8),                       label = "Extreme Under-forecast"),
+    list(bucket = "-0.8 to -0.6", count = sum(resid >= -0.8 & resid < -0.6),       label = "Severe Under-forecast"),
+    list(bucket = "-0.6 to -0.4", count = sum(resid >= -0.6 & resid < -0.4),       label = "Large Under-forecast"),
+    list(bucket = "-0.4 to -0.2", count = sum(resid >= -0.4 & resid < -0.2),       label = "Moderate Under-forecast"),
+    list(bucket = "-0.2 to 0.0",  count = sum(resid >= -0.2 & resid < 0.0),        label = "Slight Under-forecast"),
+    list(bucket = "0.0 to 0.2",   count = sum(resid >= 0.0 & resid <= 0.2),        label = "Slight Over-forecast"),
+    list(bucket = "0.2 to 0.4",   count = sum(resid > 0.2 & resid <= 0.4),         label = "Moderate Over-forecast"),
+    list(bucket = "0.4 to 0.6",   count = sum(resid > 0.4 & resid <= 0.6),         label = "Large Over-forecast"),
+    list(bucket = "0.6 to 0.8",   count = sum(resid > 0.6 & resid <= 0.8),         label = "Severe Over-forecast"),
+    list(bucket = "> 0.8",        count = sum(resid > 0.8),                        label = "Extreme Over-forecast")
   )
 
   list(

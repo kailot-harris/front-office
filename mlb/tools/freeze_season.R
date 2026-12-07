@@ -27,6 +27,13 @@
 #        mlb_lifecycle_sha256 equals frozen_sha256, so freezing a newly added
 #        file does not rewrite the others. If the hash differs, the file is
 #        refused: changed content is never silently re-frozen.
+#     3a. Deliberate replacement (--replace <file> ... --reason "<why>"). A file
+#        named with --replace that is season_final for this season and whose
+#        content changed is re-frozen with its new hash and frozen_at, after the
+#        same step-2 coverage checks. --reason is required; the old hash,
+#        frozen_at, replaced_at and reason are appended to the entry's
+#        `replacements` history. Unchanged, not-yet-frozen and non-season files
+#        named with --replace are refused.
 #     4. All or nothing. If ANY file is refused, nothing is written and the exit
 #        status is 1. Otherwise each file not kept by step 3 is recorded as
 #        season_final with season, final_through_date (its end date from
@@ -43,6 +50,7 @@
 #   Rscript tools/freeze_season.R --season 2026 --dry-run   # report, write nothing
 #   Rscript tools/freeze_season.R --season 2026             # freeze
 #   Rscript tools/freeze_season.R --thaw --season 2027      # new season starts
+#   Rscript tools/freeze_season.R --season 2026 --replace projections_diagnostics.json #     --reason "finer residual bins (#201)"                  # re-freeze a changed file
 # After a freeze or thaw, the next live publish rewrites data_manifest.json from
 # the registry. source()ing this file defines the functions and runs nothing.
 # ==============================================================================
@@ -127,8 +135,20 @@ freeze_season <- function(season,
                           today = Sys.Date(),
                           now = Sys.time(),
                           manifest = NULL,
-                          write = TRUE) {
+                          write = TRUE,
+                          replace = character(0),
+                          replace_reason = NULL) {
   season <- as.integer(season)
+  replace <- as.character(replace)
+  if (length(replace)) {
+    if (is.null(replace_reason) || !nzchar(trimws(paste(replace_reason, collapse = " ")))) {
+      stop("--replace needs --reason \"<why>\"")
+    }
+    outside <- setdiff(replace, season_files)
+    if (length(outside)) {
+      stop(sprintf("--replace names a file outside the season files: %s", paste(outside, collapse = ", ")))
+    }
+  }
   last_game <- fs_season_last_game(schedule, season, today)
   regular_last <- if (any(season_files %in% regular_season_files)) {
     fs_season_last_game(schedule, season, today, types = "R")
@@ -158,14 +178,23 @@ freeze_season <- function(season,
     e <- entries[[f]]
     if (!file.exists(p) || is.null(e)) { refuse(f, "file absent"); next }
     prior <- reg$files[[f]]
-    if (identical(prior$lifecycle, "season_final") && !is.null(prior$season) &&
-        as.integer(prior$season) == season) {
+    replacing <- f %in% replace
+    is_frozen <- identical(prior$lifecycle, "season_final") && !is.null(prior$season) &&
+      as.integer(prior$season) == season
+    if (replacing && !is_frozen) {
+      refuse(f, sprintf("--replace: not season_final for %d; nothing to replace", season)); next
+    }
+    if (is_frozen) {
       if (identical(as.character(.fs_or(prior$frozen_sha256, "")), mlb_lifecycle_sha256(p))) {
+        if (replacing) { refuse(f, "--replace: content unchanged since it was frozen; nothing to replace"); next }
         kept <- c(kept, f); next   # already frozen, content unchanged: leave the entry as recorded
       }
-      refuse(f, sprintf("already season_final for %d, but its content changed since it was frozen at %s (frozen_sha256 no longer matches)",
-                        season, .fs_or(prior$frozen_at, "?")))
-      next
+      if (!replacing) {
+        refuse(f, sprintf("already season_final for %d, but its content changed since it was frozen at %s (frozen_sha256 no longer matches; to replace it deliberately: --replace %s --reason \"...\")",
+                          season, .fs_or(prior$frozen_at, "?"), f))
+        next
+      }
+      # replacing: fall through to the step-2 coverage checks
     }
     regular <- f %in% regular_season_files
     end <- if (regular) regular_last else last_game
@@ -190,6 +219,14 @@ freeze_season <- function(season,
       frozen_sha256 = mlb_lifecycle_sha256(p),
       frozen_at = .fs_utc(now)
     )
+    if (replacing) {
+      frozen[[f]]$replacements <- c(.fs_or(prior$replacements, list()), list(list(
+        frozen_sha256 = as.character(.fs_or(prior$frozen_sha256, "")),
+        frozen_at = as.character(.fs_or(prior$frozen_at, "")),
+        replaced_at = .fs_utc(now),
+        reason = paste(replace_reason, collapse = " ")
+      )))
+    }
   }
   ok <- nrow(refused) == 0
   if (ok && isTRUE(write) && length(frozen)) {
@@ -241,7 +278,7 @@ local({
   opts <- commandArgs(trailingOnly = TRUE)
   si <- match("--season", opts)
   season <- if (!is.na(si) && si < length(opts)) suppressWarnings(as.integer(opts[si + 1L])) else NA_integer_
-  if (is.na(season)) stop("usage: Rscript tools/freeze_season.R --season <yyyy> [--dry-run] | --thaw --season <new yyyy>")
+  if (is.na(season)) stop("usage: Rscript tools/freeze_season.R --season <yyyy> [--dry-run] [--replace <file> ... --reason \"<why>\"] | --thaw --season <new yyyy>")
   write <- !("--dry-run" %in% opts)
   if ("--thaw" %in% opts) {
     r <- thaw_season(season, write = write)
@@ -251,7 +288,12 @@ local({
     for (x in r$to_archived) cat("  archived  ", x, "\n")
     quit(status = 0L)
   }
-  r <- tryCatch(freeze_season(season, write = write), error = function(e) {
+  ri <- which(opts == "--replace")
+  ri <- ri[ri < length(opts)]
+  replace <- opts[ri + 1L]
+  rsi <- match("--reason", opts)
+  replace_reason <- if (!is.na(rsi) && rsi < length(opts)) opts[rsi + 1L] else NULL
+  r <- tryCatch(freeze_season(season, write = write, replace = replace, replace_reason = replace_reason), error = function(e) {
     cat("REFUSED: ", conditionMessage(e), "\n", sep = ""); quit(status = 1L)
   })
   cat(sprintf("Season %d last completed game: %s\n", season, format(r$last_game)))

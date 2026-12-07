@@ -269,3 +269,97 @@ test_that("freeze_season refuses an already-frozen file whose content changed", 
   expect_length(r$frozen, 0L)
   expect_identical(readLines(reg), before)   # all or nothing: the new file is not frozen either
 })
+
+# -- deliberate replacement (--replace) -----------------------------------------
+
+lc_frozen_fixture <- function() {
+  d <- lc_data_dir(digest_through = "2026-10-28")
+  reg <- tempfile("fs_reg_", fileext = ".json")
+  expect_true(freeze_season(2026L, data_dir = d, registry_path = reg, schedule = lc_schedule(),
+                            season_files = LC_SEASON_FILES, today = TODAY, now = NOW)$ok)
+  list(d = d, reg = reg)
+}
+lc_change_teams <- function(d) lc_write(d, "projections_season_teams.json",
+  list(generated_at = "2026-11-25T08:00:00Z", teams = list(list(team = "changed"))))
+TEAMS <- "projections_season_teams.json"
+
+test_that("the changed-hash refusal points at --replace", {
+  fx <- lc_frozen_fixture(); on.exit(unlink(c(fx$d, fx$reg), recursive = TRUE), add = TRUE)
+  lc_change_teams(fx$d)
+  r <- freeze_season(2026L, data_dir = fx$d, registry_path = fx$reg, schedule = lc_schedule(),
+                     season_files = LC_SEASON_FILES, today = TODAY, now = NOW + 86400)
+  expect_false(r$ok)
+  expect_match(r$refused$reason, "--replace projections_season_teams.json --reason", fixed = TRUE)
+})
+
+test_that("--replace without --reason errors and writes nothing", {
+  fx <- lc_frozen_fixture(); on.exit(unlink(c(fx$d, fx$reg), recursive = TRUE), add = TRUE)
+  before <- readLines(fx$reg); lc_change_teams(fx$d)
+  expect_error(freeze_season(2026L, data_dir = fx$d, registry_path = fx$reg, schedule = lc_schedule(),
+                             season_files = LC_SEASON_FILES, today = TODAY, now = NOW + 86400,
+                             replace = TEAMS), "--reason", fixed = TRUE)
+  expect_error(freeze_season(2026L, data_dir = fx$d, registry_path = fx$reg, schedule = lc_schedule(),
+                             season_files = LC_SEASON_FILES, today = TODAY, now = NOW + 86400,
+                             replace = TEAMS, replace_reason = "  "), "--reason", fixed = TRUE)
+  expect_identical(readLines(fx$reg), before)
+})
+
+test_that("--replace refuses unchanged, non-season and not-yet-frozen files", {
+  fx <- lc_frozen_fixture(); on.exit(unlink(c(fx$d, fx$reg), recursive = TRUE), add = TRUE)
+  before <- readLines(fx$reg)
+  r <- freeze_season(2026L, data_dir = fx$d, registry_path = fx$reg, schedule = lc_schedule(),
+                     season_files = LC_SEASON_FILES, today = TODAY, now = NOW + 86400,
+                     replace = TEAMS, replace_reason = "why")
+  expect_false(r$ok)
+  expect_match(r$refused$reason, "content unchanged since it was frozen", fixed = TRUE)
+  expect_error(freeze_season(2026L, data_dir = fx$d, registry_path = fx$reg, schedule = lc_schedule(),
+                             season_files = LC_SEASON_FILES, today = TODAY, now = NOW + 86400,
+                             replace = "offseason_monitor.json", replace_reason = "why"),
+               "outside the season files", fixed = TRUE)
+  lc_write(fx$d, LC_REG_FILE, lc_leaders("2026-09-27"))
+  r2 <- freeze_season(2026L, data_dir = fx$d, registry_path = fx$reg, schedule = lc_schedule(),
+                      season_files = c(LC_SEASON_FILES, LC_REG_FILE), regular_season_files = LC_REG_FILE,
+                      today = TODAY, now = NOW + 86400, replace = LC_REG_FILE, replace_reason = "why")
+  expect_false(r2$ok)
+  expect_identical(r2$refused$file, LC_REG_FILE)
+  expect_match(r2$refused$reason, "not season_final for 2026", fixed = TRUE)
+  expect_identical(readLines(fx$reg), before)
+})
+
+test_that("--replace re-freezes a changed file and records the replacement", {
+  fx <- lc_frozen_fixture(); on.exit(unlink(c(fx$d, fx$reg), recursive = TRUE), add = TRUE)
+  old <- mlb_read_lifecycle_registry(fx$reg)$files
+  lc_change_teams(fx$d)
+  later <- as.POSIXct("2026-12-07 18:00:00", tz = "UTC")
+  r <- freeze_season(2026L, data_dir = fx$d, registry_path = fx$reg, schedule = lc_schedule(),
+                     season_files = LC_SEASON_FILES, today = TODAY, now = later,
+                     replace = TEAMS, replace_reason = "finer residual bins")
+  expect_true(r$ok)
+  expect_identical(names(r$frozen), TEAMS)
+  expect_setequal(r$kept, setdiff(LC_SEASON_FILES, TEAMS))
+  e <- mlb_read_lifecycle_registry(fx$reg)$files[[TEAMS]]
+  expect_identical(e$frozen_sha256, mlb_lifecycle_sha256(file.path(fx$d, TEAMS)))
+  expect_false(identical(e$frozen_sha256, old[[TEAMS]]$frozen_sha256))
+  expect_identical(e$frozen_at, "2026-12-07T18:00:00Z")
+  expect_identical(e$final_through_date, "2026-10-28")
+  expect_length(e$replacements, 1L)
+  expect_identical(e$replacements[[1]]$frozen_sha256, old[[TEAMS]]$frozen_sha256)
+  expect_identical(e$replacements[[1]]$frozen_at, old[[TEAMS]]$frozen_at)
+  expect_identical(e$replacements[[1]]$replaced_at, "2026-12-07T18:00:00Z")
+  expect_identical(e$replacements[[1]]$reason, "finer residual bins")
+  for (f in setdiff(LC_SEASON_FILES, TEAMS)) {
+    expect_identical(mlb_read_lifecycle_registry(fx$reg)$files[[f]], old[[f]])
+  }
+})
+
+test_that("--replace still applies the coverage checks", {
+  fx <- lc_frozen_fixture(); on.exit(unlink(c(fx$d, fx$reg), recursive = TRUE), add = TRUE)
+  before <- readLines(fx$reg)
+  lc_write(fx$d, TEAMS, list(generated_at = "2026-10-01T08:00:00Z", teams = list(list(team = "early"))))
+  r <- freeze_season(2026L, data_dir = fx$d, registry_path = fx$reg, schedule = lc_schedule(),
+                     season_files = LC_SEASON_FILES, today = TODAY, now = NOW + 86400,
+                     replace = TEAMS, replace_reason = "why")
+  expect_false(r$ok)
+  expect_match(r$refused$reason, "before the season's last game", fixed = TRUE)
+  expect_identical(readLines(fx$reg), before)
+})
