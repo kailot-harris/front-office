@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T14:08:36Z",
+  "generated_at": "2026-12-07T17:12:26Z",
   "totalResolvedGames": 327,
   "overallAccuracy": 0.6269,
   "brierScore": 0.2285,
@@ -89,9 +89,9 @@
   ],
   "residualDistribution": [
     {
-      "bucket": "< -0.4",
-      "count": 68,
-      "label": "Large Under-forecast",
+      "bucket": "< -0.8",
+      "count": 3,
+      "label": "Extreme Under-forecast",
       "topGames": [
         {
           "gameId": "401910028",
@@ -119,7 +119,14 @@
           "predictedHomeWinProb": 0.148,
           "actualWinner": "Clippers",
           "residual": -0.852
-        },
+        }
+      ]
+    },
+    {
+      "bucket": "-0.8 to -0.6",
+      "count": 23,
+      "label": "Severe Under-forecast",
+      "topGames": [
         {
           "gameId": "401910041",
           "date": "2026-11-23",
@@ -137,6 +144,85 @@
           "predictedHomeWinProb": 0.2207,
           "actualWinner": "Mavericks",
           "residual": -0.7793
+        },
+        {
+          "gameId": "401910000",
+          "date": "2026-11-16",
+          "homeTeam": "Pelicans",
+          "awayTeam": "Warriors",
+          "predictedHomeWinProb": 0.2348,
+          "actualWinner": "Pelicans",
+          "residual": -0.7652
+        },
+        {
+          "gameId": null,
+          "date": "2026-10-24",
+          "homeTeam": "Suns",
+          "awayTeam": "Warriors",
+          "predictedHomeWinProb": 0.24,
+          "actualWinner": "Suns",
+          "residual": -0.76
+        },
+        {
+          "gameId": "401909953",
+          "date": "2026-11-09",
+          "homeTeam": "Hornets",
+          "awayTeam": "Cavaliers",
+          "predictedHomeWinProb": 0.2685,
+          "actualWinner": "Hornets",
+          "residual": -0.7315
+        }
+      ]
+    },
+    {
+      "bucket": "-0.6 to -0.4",
+      "count": 42,
+      "label": "Large Under-forecast",
+      "topGames": [
+        {
+          "gameId": null,
+          "date": "2026-11-25",
+          "homeTeam": "Trail Blazers",
+          "awayTeam": "Spurs",
+          "predictedHomeWinProb": 0.408,
+          "actualWinner": "Trail Blazers",
+          "residual": -0.592
+        },
+        {
+          "gameId": null,
+          "date": "2026-10-20",
+          "homeTeam": "Pistons",
+          "awayTeam": "Celtics",
+          "predictedHomeWinProb": 0.416,
+          "actualWinner": "Pistons",
+          "residual": -0.584
+        },
+        {
+          "gameId": null,
+          "date": "2026-10-21",
+          "homeTeam": "Wizards",
+          "awayTeam": "Bucks",
+          "predictedHomeWinProb": 0.419,
+          "actualWinner": "Wizards",
+          "residual": -0.581
+        },
+        {
+          "gameId": "401910029",
+          "date": "2026-11-22",
+          "homeTeam": "Hawks",
+          "awayTeam": "Pistons",
+          "predictedHomeWinProb": 0.4249,
+          "actualWinner": "Hawks",
+          "residual": -0.5751
+        },
+        {
+          "gameId": "401909299",
+          "date": "2026-11-13",
+          "homeTeam": "Bulls",
+          "awayTeam": "Hawks",
+          "predictedHomeWinProb": 0.4375,
+          "actualWinner": "Bulls",
+          "residual": -0.5625
         }
       ]
     },
@@ -349,9 +435,113 @@
       ]
     },
     {
-      "bucket": "> 0.4",
-      "count": 99,
+      "bucket": "0.4 to 0.6",
+      "count": 45,
       "label": "Large Over-forecast",
+      "topGames": [
+        {
+          "gameId": "401910037",
+          "date": "2026-11-23",
+          "homeTeam": "76ers",
+          "awayTeam": "Trail Blazers",
+          "predictedHomeWinProb": 0.5993,
+          "actualWinner": "Trail Blazers",
+          "residual": 0.5993
+        },
+        {
+          "gameId": "401909952",
+          "date": "2026-11-09",
+          "homeTeam": "Hawks",
+          "awayTeam": "Lakers",
+          "predictedHomeWinProb": 0.5985,
+          "actualWinner": "Lakers",
+          "residual": 0.5985
+        },
+        {
+          "gameId": "401909909",
+          "date": "2026-11-02",
+          "homeTeam": "Pacers",
+          "awayTeam": "Hawks",
+          "predictedHomeWinProb": 0.5824,
+          "actualWinner": "Hawks",
+          "residual": 0.5824
+        },
+        {
+          "gameId": "401910033",
+          "date": "2026-11-22",
+          "homeTeam": "Jazz",
+          "awayTeam": "Mavericks",
+          "predictedHomeWinProb": 0.5818,
+          "actualWinner": "Mavericks",
+          "residual": 0.5818
+        },
+        {
+          "gameId": "401910067",
+          "date": "2026-11-30",
+          "homeTeam": "Kings",
+          "awayTeam": "Pelicans",
+          "predictedHomeWinProb": 0.5738,
+          "actualWinner": "Pelicans",
+          "residual": 0.5738
+        }
+      ]
+    },
+    {
+      "bucket": "0.6 to 0.8",
+      "count": 43,
+      "label": "Severe Over-forecast",
+      "topGames": [
+        {
+          "gameId": null,
+          "date": "2026-11-24",
+          "homeTeam": "Nuggets",
+          "awayTeam": "Mavericks",
+          "predictedHomeWinProb": 0.794,
+          "actualWinner": "Mavericks",
+          "residual": 0.794
+        },
+        {
+          "gameId": "401910001",
+          "date": "2026-11-16",
+          "homeTeam": "Nuggets",
+          "awayTeam": "Suns",
+          "predictedHomeWinProb": 0.7799,
+          "actualWinner": "Suns",
+          "residual": 0.7799
+        },
+        {
+          "gameId": "401909994",
+          "date": "2026-11-16",
+          "homeTeam": "Celtics",
+          "awayTeam": "Magic",
+          "predictedHomeWinProb": 0.7774,
+          "actualWinner": "Magic",
+          "residual": 0.7774
+        },
+        {
+          "gameId": "401910068",
+          "date": "2026-12-01",
+          "homeTeam": "Cavaliers",
+          "awayTeam": "Pacers",
+          "predictedHomeWinProb": 0.7695,
+          "actualWinner": "Pacers",
+          "residual": 0.7695
+        },
+        {
+          "gameId": "401910055",
+          "date": "2026-11-29",
+          "homeTeam": "Pistons",
+          "awayTeam": "Magic",
+          "predictedHomeWinProb": 0.7685,
+          "actualWinner": "Magic",
+          "residual": 0.7685
+        }
+      ]
+    },
+    {
+      "bucket": "> 0.8",
+      "count": 11,
+      "label": "Extreme Over-forecast",
       "topGames": [
         {
           "gameId": "401910082",
@@ -792,9 +982,9 @@
     ],
     "residualDistribution": [
       {
-        "bucket": "< -0.4",
-        "count": 68,
-        "label": "Large Under-forecast",
+        "bucket": "< -0.8",
+        "count": 3,
+        "label": "Extreme Under-forecast",
         "topGames": [
           {
             "gameId": "401910028",
@@ -822,7 +1012,14 @@
             "predictedHomeWinProb": 0.148,
             "actualWinner": "Clippers",
             "residual": -0.852
-          },
+          }
+        ]
+      },
+      {
+        "bucket": "-0.8 to -0.6",
+        "count": 23,
+        "label": "Severe Under-forecast",
+        "topGames": [
           {
             "gameId": "401910041",
             "date": "2026-11-23",
@@ -840,6 +1037,85 @@
             "predictedHomeWinProb": 0.2207,
             "actualWinner": "Mavericks",
             "residual": -0.7793
+          },
+          {
+            "gameId": "401910000",
+            "date": "2026-11-16",
+            "homeTeam": "Pelicans",
+            "awayTeam": "Warriors",
+            "predictedHomeWinProb": 0.2348,
+            "actualWinner": "Pelicans",
+            "residual": -0.7652
+          },
+          {
+            "gameId": null,
+            "date": "2026-10-24",
+            "homeTeam": "Suns",
+            "awayTeam": "Warriors",
+            "predictedHomeWinProb": 0.24,
+            "actualWinner": "Suns",
+            "residual": -0.76
+          },
+          {
+            "gameId": "401909953",
+            "date": "2026-11-09",
+            "homeTeam": "Hornets",
+            "awayTeam": "Cavaliers",
+            "predictedHomeWinProb": 0.2685,
+            "actualWinner": "Hornets",
+            "residual": -0.7315
+          }
+        ]
+      },
+      {
+        "bucket": "-0.6 to -0.4",
+        "count": 42,
+        "label": "Large Under-forecast",
+        "topGames": [
+          {
+            "gameId": null,
+            "date": "2026-11-25",
+            "homeTeam": "Trail Blazers",
+            "awayTeam": "Spurs",
+            "predictedHomeWinProb": 0.408,
+            "actualWinner": "Trail Blazers",
+            "residual": -0.592
+          },
+          {
+            "gameId": null,
+            "date": "2026-10-20",
+            "homeTeam": "Pistons",
+            "awayTeam": "Celtics",
+            "predictedHomeWinProb": 0.416,
+            "actualWinner": "Pistons",
+            "residual": -0.584
+          },
+          {
+            "gameId": null,
+            "date": "2026-10-21",
+            "homeTeam": "Wizards",
+            "awayTeam": "Bucks",
+            "predictedHomeWinProb": 0.419,
+            "actualWinner": "Wizards",
+            "residual": -0.581
+          },
+          {
+            "gameId": "401910029",
+            "date": "2026-11-22",
+            "homeTeam": "Hawks",
+            "awayTeam": "Pistons",
+            "predictedHomeWinProb": 0.4249,
+            "actualWinner": "Hawks",
+            "residual": -0.5751
+          },
+          {
+            "gameId": "401909299",
+            "date": "2026-11-13",
+            "homeTeam": "Bulls",
+            "awayTeam": "Hawks",
+            "predictedHomeWinProb": 0.4375,
+            "actualWinner": "Bulls",
+            "residual": -0.5625
           }
         ]
       },
@@ -1052,9 +1328,113 @@
         ]
       },
       {
-        "bucket": "> 0.4",
-        "count": 99,
+        "bucket": "0.4 to 0.6",
+        "count": 45,
         "label": "Large Over-forecast",
+        "topGames": [
+          {
+            "gameId": "401910037",
+            "date": "2026-11-23",
+            "homeTeam": "76ers",
+            "awayTeam": "Trail Blazers",
+            "predictedHomeWinProb": 0.5993,
+            "actualWinner": "Trail Blazers",
+            "residual": 0.5993
+          },
+          {
+            "gameId": "401909952",
+            "date": "2026-11-09",
+            "homeTeam": "Hawks",
+            "awayTeam": "Lakers",
+            "predictedHomeWinProb": 0.5985,
+            "actualWinner": "Lakers",
+            "residual": 0.5985
+          },
+          {
+            "gameId": "401909909",
+            "date": "2026-11-02",
+            "homeTeam": "Pacers",
+            "awayTeam": "Hawks",
+            "predictedHomeWinProb": 0.5824,
+            "actualWinner": "Hawks",
+            "residual": 0.5824
+          },
+          {
+            "gameId": "401910033",
+            "date": "2026-11-22",
+            "homeTeam": "Jazz",
+            "awayTeam": "Mavericks",
+            "predictedHomeWinProb": 0.5818,
+            "actualWinner": "Mavericks",
+            "residual": 0.5818
+          },
+          {
+            "gameId": "401910067",
+            "date": "2026-11-30",
+            "homeTeam": "Kings",
+            "awayTeam": "Pelicans",
+            "predictedHomeWinProb": 0.5738,
+            "actualWinner": "Pelicans",
+            "residual": 0.5738
+          }
+        ]
+      },
+      {
+        "bucket": "0.6 to 0.8",
+        "count": 43,
+        "label": "Severe Over-forecast",
+        "topGames": [
+          {
+            "gameId": null,
+            "date": "2026-11-24",
+            "homeTeam": "Nuggets",
+            "awayTeam": "Mavericks",
+            "predictedHomeWinProb": 0.794,
+            "actualWinner": "Mavericks",
+            "residual": 0.794
+          },
+          {
+            "gameId": "401910001",
+            "date": "2026-11-16",
+            "homeTeam": "Nuggets",
+            "awayTeam": "Suns",
+            "predictedHomeWinProb": 0.7799,
+            "actualWinner": "Suns",
+            "residual": 0.7799
+          },
+          {
+            "gameId": "401909994",
+            "date": "2026-11-16",
+            "homeTeam": "Celtics",
+            "awayTeam": "Magic",
+            "predictedHomeWinProb": 0.7774,
+            "actualWinner": "Magic",
+            "residual": 0.7774
+          },
+          {
+            "gameId": "401910068",
+            "date": "2026-12-01",
+            "homeTeam": "Cavaliers",
+            "awayTeam": "Pacers",
+            "predictedHomeWinProb": 0.7695,
+            "actualWinner": "Pacers",
+            "residual": 0.7695
+          },
+          {
+            "gameId": "401910055",
+            "date": "2026-11-29",
+            "homeTeam": "Pistons",
+            "awayTeam": "Magic",
+            "predictedHomeWinProb": 0.7685,
+            "actualWinner": "Magic",
+            "residual": 0.7685
+          }
+        ]
+      },
+      {
+        "bucket": "> 0.8",
+        "count": 11,
+        "label": "Extreme Over-forecast",
         "topGames": [
           {
             "gameId": "401910082",
@@ -1502,9 +1882,9 @@
     ],
     "residualDistribution": [
       {
-        "bucket": "< -0.4",
-        "count": 577,
-        "label": "Large Under-forecast",
+        "bucket": "< -0.8",
+        "count": 28,
+        "label": "Extreme Under-forecast",
         "topGames": [
           {
             "gameId": "401705575",
@@ -1550,6 +1930,110 @@
             "predictedHomeWinProb": 0.1371,
             "actualWinner": "Bulls",
             "residual": -0.8629
+          }
+        ]
+      },
+      {
+        "bucket": "-0.8 to -0.6",
+        "count": 211,
+        "label": "Severe Under-forecast",
+        "topGames": [
+          {
+            "gameId": "401705300",
+            "date": "2025-02-07",
+            "homeTeam": "Hornets",
+            "awayTeam": "Spurs",
+            "predictedHomeWinProb": 0.2019,
+            "actualWinner": "Hornets",
+            "residual": -0.7981
+          },
+          {
+            "gameId": "401810552",
+            "date": "2026-01-31",
+            "homeTeam": "Hornets",
+            "awayTeam": "Spurs",
+            "predictedHomeWinProb": 0.2019,
+            "actualWinner": "Hornets",
+            "residual": -0.7981
+          },
+          {
+            "gameId": "401836747",
+            "date": "2025-12-11",
+            "homeTeam": "Bucks",
+            "awayTeam": "Celtics",
+            "predictedHomeWinProb": 0.2034,
+            "actualWinner": "Bucks",
+            "residual": -0.7966
+          },
+          {
+            "gameId": "401810431",
+            "date": "2026-01-14",
+            "homeTeam": "Kings",
+            "awayTeam": "Knicks",
+            "predictedHomeWinProb": 0.2053,
+            "actualWinner": "Kings",
+            "residual": -0.7947
+          },
+          {
+            "gameId": "401704734",
+            "date": "2024-11-04",
+            "homeTeam": "Clippers",
+            "awayTeam": "Spurs",
+            "predictedHomeWinProb": 0.2067,
+            "actualWinner": "Clippers",
+            "residual": -0.7933
+          }
+        ]
+      },
+      {
+        "bucket": "-0.6 to -0.4",
+        "count": 338,
+        "label": "Large Under-forecast",
+        "topGames": [
+          {
+            "gameId": "401810452",
+            "date": "2026-01-17",
+            "homeTeam": "Heat",
+            "awayTeam": "Thunder",
+            "predictedHomeWinProb": 0.4039,
+            "actualWinner": "Heat",
+            "residual": -0.5961
+          },
+          {
+            "gameId": "401704825",
+            "date": "2024-11-20",
+            "homeTeam": "Clippers",
+            "awayTeam": "Magic",
+            "predictedHomeWinProb": 0.4049,
+            "actualWinner": "Clippers",
+            "residual": -0.5951
+          },
+          {
+            "gameId": "401704737",
+            "date": "2024-11-06",
+            "homeTeam": "Hawks",
+            "awayTeam": "Knicks",
+            "predictedHomeWinProb": 0.4079,
+            "actualWinner": "Hawks",
+            "residual": -0.5921
+          },
+          {
+            "gameId": "401705705",
+            "date": "2025-04-06",
+            "homeTeam": "Trail Blazers",
+            "awayTeam": "Spurs",
+            "predictedHomeWinProb": 0.4079,
+            "actualWinner": "Trail Blazers",
+            "residual": -0.5921
+          },
+          {
+            "gameId": "401869389",
+            "date": "2026-04-23",
+            "homeTeam": "Hawks",
+            "awayTeam": "Knicks",
+            "predictedHomeWinProb": 0.4079,
+            "actualWinner": "Hawks",
+            "residual": -0.5921
           }
         ]
       },
@@ -1762,9 +2246,113 @@
         ]
       },
       {
-        "bucket": "> 0.4",
-        "count": 737,
+        "bucket": "0.4 to 0.6",
+        "count": 340,
         "label": "Large Over-forecast",
+        "topGames": [
+          {
+            "gameId": "401704681",
+            "date": "2024-10-29",
+            "homeTeam": "Jazz",
+            "awayTeam": "Kings",
+            "predictedHomeWinProb": 0.5935,
+            "actualWinner": "Kings",
+            "residual": 0.5935
+          },
+          {
+            "gameId": "401705409",
+            "date": "2025-02-26",
+            "homeTeam": "Jazz",
+            "awayTeam": "Kings",
+            "predictedHomeWinProb": 0.5935,
+            "actualWinner": "Kings",
+            "residual": 0.5935
+          },
+          {
+            "gameId": "401810415",
+            "date": "2026-01-12",
+            "homeTeam": "Raptors",
+            "awayTeam": "76ers",
+            "predictedHomeWinProb": 0.5931,
+            "actualWinner": "76ers",
+            "residual": 0.5931
+          },
+          {
+            "gameId": "401810327",
+            "date": "2026-01-01",
+            "homeTeam": "Pistons",
+            "awayTeam": "Heat",
+            "predictedHomeWinProb": 0.5925,
+            "actualWinner": "Heat",
+            "residual": 0.5925
+          },
+          {
+            "gameId": "401810770",
+            "date": "2026-03-07",
+            "homeTeam": "Timberwolves",
+            "awayTeam": "Magic",
+            "predictedHomeWinProb": 0.5921,
+            "actualWinner": "Magic",
+            "residual": 0.5921
+          }
+        ]
+      },
+      {
+        "bucket": "0.6 to 0.8",
+        "count": 294,
+        "label": "Severe Over-forecast",
+        "topGames": [
+          {
+            "gameId": "401810294",
+            "date": "2025-12-27",
+            "homeTeam": "Timberwolves",
+            "awayTeam": "Nets",
+            "predictedHomeWinProb": 0.7978,
+            "actualWinner": "Nets",
+            "residual": 0.7978
+          },
+          {
+            "gameId": "401705056",
+            "date": "2025-01-05",
+            "homeTeam": "Magic",
+            "awayTeam": "Jazz",
+            "predictedHomeWinProb": 0.7945,
+            "actualWinner": "Jazz",
+            "residual": 0.7945
+          },
+          {
+            "gameId": "401703402",
+            "date": "2024-11-22",
+            "homeTeam": "Nuggets",
+            "awayTeam": "Mavericks",
+            "predictedHomeWinProb": 0.794,
+            "actualWinner": "Mavericks",
+            "residual": 0.794
+          },
+          {
+            "gameId": "401703421",
+            "date": "2024-12-03",
+            "homeTeam": "Pistons",
+            "awayTeam": "Bucks",
+            "predictedHomeWinProb": 0.794,
+            "actualWinner": "Bucks",
+            "residual": 0.794
+          },
+          {
+            "gameId": "401705737",
+            "date": "2025-04-11",
+            "homeTeam": "Pistons",
+            "awayTeam": "Bucks",
+            "predictedHomeWinProb": 0.794,
+            "actualWinner": "Bucks",
+            "residual": 0.794
+          }
+        ]
+      },
+      {
+        "bucket": "> 0.8",
+        "count": 103,
+        "label": "Extreme Over-forecast",
         "topGames": [
           {
             "gameId": "401705094",
