@@ -22,6 +22,7 @@ import { situationHomeWp, type LiveWpModel } from '@/lib/live/situationWp';
 import { activeShiftPts, adjustPregameMargin, type LiveQbRosters } from '@/lib/live/qbChange';
 import { useLiveScoreboard } from './useLiveFeed';
 import { GameDetail } from './GameDetail';
+import type { SeasonLine } from '@/lib/live/hotCold';
 import { consumeLiveParam } from '@/lib/live/liveDeepLink';
 import { computeAccountability, type AccountabilityGameInput } from '@/lib/live/accountability';
 import { LiveWallBanner } from './LiveWallPromo';
@@ -48,6 +49,8 @@ export interface LiveTodayProps {
   accountabilityGames?: readonly AccountabilityGameInput[];
   /** Start date for logged accountability (config.R LIVE_ACCOUNTABILITY_START_DATE, via live_params.json). */
   accountabilityStartDate?: string;
+  /** live_season_lines.json keyed by ESPN athlete id: the season norm the Hot & cold tab compares with (#307). */
+  seasonLines?: Readonly<Record<string, SeasonLine>> | null;
   /** Test hook: the clock used to decide which games are "today". */
   now?: Date;
 }
@@ -229,6 +232,7 @@ export function LiveToday({
   sigma,
   wpModel,
   qbRosters = null,
+  seasonLines = null,
   accountabilityGames = [],
   accountabilityStartDate = '',
   now,
@@ -379,6 +383,7 @@ export function LiveToday({
           situationModel={model != null}
           wpModel={model}
           qbRosters={qbRosters}
+          seasonLines={seasonLines}
           onQbChange={onQbChange}
         />
       )}

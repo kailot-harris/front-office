@@ -23,6 +23,7 @@ import type { MomentumMethodologyPayload } from './momentumMethodologyTypes';
 import { parseLiveWpModel, type LiveWpModel } from './live/situationWp';
 import { parseLiveQbRosters, type LiveQbRosters } from './live/qbChange';
 import type { AccountabilityGameInput } from './live/accountability';
+import { seasonLinesFromExport, type SeasonLine } from './live/hotCold';
 
 function readJsonFile<T>(filename: string): T {
   const filePath = path.join(process.cwd(), 'public', 'data', filename);
@@ -243,6 +244,23 @@ export function getLiveQbRosters(): LiveQbRosters | null {
   if (!fs.existsSync(filePath)) return null;
   try {
     return parseLiveQbRosters(JSON.parse(fs.readFileSync(filePath, 'utf-8')));
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Season totals per offensive player for the live Hot & cold tab (live_season_lines.json,
+ * NFL_analytics#307), keyed by ESPN athlete id. Optional input: null when the file is
+ * absent, unreadable or wrong-shaped, in which case the tab says so rather than grading
+ * every player against nothing.
+ */
+export function getLiveSeasonLines(): Record<string, SeasonLine> | null {
+  const filePath = path.join(process.cwd(), 'public', 'data', 'live_season_lines.json');
+  if (!fs.existsSync(filePath)) return null;
+  try {
+    const lines = seasonLinesFromExport(JSON.parse(fs.readFileSync(filePath, 'utf-8')));
+    return Object.keys(lines).length > 0 ? lines : null;
   } catch {
     return null;
   }

@@ -80,7 +80,7 @@ describe('LiveToday (NFL)', () => {
     fireEvent.click(await screen.findByRole('button', { name: /Follow this game/ }));
     const tabs = screen.getAllByRole('tab');
     expect(tabs.map((t) => t.textContent)).toEqual(DETAIL_TABS.map((t) => t.label));
-    expect(tabs.map((t) => t.textContent)).toEqual(['Game flow', 'Box score', 'Team stats', 'Drives', 'Key moments']);
+    expect(tabs.map((t) => t.textContent)).toEqual(['Game flow', 'Box score', 'Team stats', 'Drives', 'Key moments', 'Hot & cold']);
     expect(tabs[0]).toHaveAttribute('aria-selected', 'true');
     await waitFor(() => expect(screen.getByTestId('recent-plays').querySelectorAll('li').length).toBeGreaterThan(0));
 
