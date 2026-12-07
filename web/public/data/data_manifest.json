@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "sport": "nfl",
-  "generated_at": "2026-12-07T02:32:03Z",
+  "generated_at": "2026-12-07T02:49:36Z",
   "schedule_through_date": "2026-12-06",
   "datasets": {
     "clutch_leverage_metrics.json": {
@@ -81,6 +81,19 @@
       "static": false,
       "max_lag_days": 8,
       "lifecycle": "live"
+    },
+    "live_season_lines.json": {
+      "builder": "export_live_season_lines.R",
+      "description": "Each offensive player's season totals, the norm the live companion compares tonight's box score with.",
+      "generated_at": "2026-12-07T02:48:28Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "e3e353f511ce7a65a4529aaa8f11747d1a96b9bf0a6e7f0df76e1777797e5495",
+      "through_date": "2026-12-06",
+      "through_date_source": "payload:through_date (latest game date the season totals include)",
+      "static": false,
+      "max_lag_days": 8,
+      "lifecycle": "live",
+      "coverage_note": null
     },
     "live_wp_model.json": {
       "builder": "tools/live_wp_model/run_bakeoff.R",

@@ -458,6 +458,18 @@ run_stage("build_momentum_board.R", "Build Momentum Board (windows 3/6/9, combin
           call_fn = "run_build_momentum_board",
           output = WEB_JSON_MOMENTUM_BOARD)
 
+# Stage 14.4d: Live season lines (export_live_season_lines.R, NFL_analytics#307 phase 1).
+# Must run after Stage 14.4b (build_player_leaders.R refreshes CACHE_DNA_PLAYER_STATS and
+# CACHE_LEADERS_PLAYERS, this export's two inputs) and daily_ingest.R (CACHE_SCHEDULES, which
+# dates the latest included game). Writes live_season_lines.json: one season total line per
+# offensive player, keyed by ESPN athlete id, the season norm the companion's Hot & cold tab
+# compares tonight's box score with. stop()s without writing if the gsis_id -> espn_id match
+# rate falls below config.R LIVE_SEASON_LINES_MIN_MATCH_RATE. Declared as this stage's own
+# strict output (not a WEB_DATA_FILES member), the same way live_qb_rosters.json is.
+run_stage("export_live_season_lines.R", "Export Live Season Lines (live_season_lines.json)",
+          call_fn = "run_export_live_season_lines",
+          output = WEB_JSON_LIVE_SEASON_LINES, strict_output = TRUE)
+
 # Stage 14.5: Landing digest (tools/build_landing_digest.R, NFL_analytics#182-#185)
 # Must run after Stage 14 (reads matchups_current_week.json). Also appends today's
 # power_rating rows to the tracked data/history/ratings_history.csv for movers.
