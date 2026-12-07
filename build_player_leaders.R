@@ -21,9 +21,13 @@
 #                                         No fallback to a past season, and no
 #                                         synthetic RAPM path.
 #
-# QUALIFYING (config.R, LEADERS_*): every minimum is the owner's full-season
-# (82-game) bar from #253 and scales with the player's CURRENT team's games
-# played: required = minimum * team_games_played / LEADERS_FULL_SEASON_GAMES.
+# QUALIFYING (config.R, LEADERS_*): the per-game cards (points, rebounds,
+# assists, turnovers, 3-pointers made, offensive rebounds, steals, blocks) use the
+# NBA 70% rule: the player must have played in at least 70% of his CURRENT team's
+# games (LEADERS_MIN_GAMES_SHARE_PCT; 58 of 82 over a full season). Every other
+# minimum is the owner's full-season (82-game) bar from #253 and scales with the
+# player's current team's games played:
+# required = minimum * team_games_played / LEADERS_FULL_SEASON_GAMES.
 # A traded player's sample counts every game he played this season, for any
 # team, and is held to the bar of the team he played for most recently.
 #
@@ -124,8 +128,8 @@ PL_ID_FIELDS <- c("player_id", "player", "team_id", "team", "position",
 }
 .ones <- function(t) t$games
 PL_STATS <- list(
-  .pl_stat("pts",  "Points per game",             "scoring",    "per_game", "games",   "LEADERS_MIN_GAMES_PTS",  num = function(t) t$pts,  den = .ones),
-  .pl_stat("fg3m", "3-pointers made per game",    "scoring",    "per_game", "games",   "LEADERS_MIN_GAMES_FG3M", num = function(t) t$fg3m, den = .ones),
+  .pl_stat("pts",  "Points per game",             "scoring",    "per_game", "games",   "LEADERS_MIN_GAMES_SHARE_PCT",  num = function(t) t$pts,  den = .ones),
+  .pl_stat("fg3m", "3-pointers made per game",    "scoring",    "per_game", "games",   "LEADERS_MIN_GAMES_SHARE_PCT",  num = function(t) t$fg3m, den = .ones),
   # USG% = 100 * ((FGA + 0.44 * FTA + TOV) * (TmMP / 5)) / (MP * (TmFGA + 0.44 * TmFTA + TmTOV))
   .pl_stat("usg_pct", "Usage rate",               "scoring",    "rate",     "minutes", "LEADERS_MIN_MINUTES_USG_PCT",
            num = function(t) 100 * (t$fga + 0.44 * t$fta + t$tov), den = function(t) t$s_tm_poss_used),
@@ -139,26 +143,26 @@ PL_STATS <- list(
   # TS% = PTS / (2 * (FGA + 0.44 * FTA))
   .pl_stat("ts_pct",  "True shooting %",          "shooting",   "rate",     "minutes", "LEADERS_MIN_MINUTES_TS_PCT", noise = TRUE,
            num = function(t) t$pts, den = function(t) 2 * (t$fga + 0.44 * t$fta)),
-  .pl_stat("ast",  "Assists per game",            "playmaking", "per_game", "games",   "LEADERS_MIN_GAMES_AST",  num = function(t) t$ast,  den = .ones),
+  .pl_stat("ast",  "Assists per game",            "playmaking", "per_game", "games",   "LEADERS_MIN_GAMES_SHARE_PCT",  num = function(t) t$ast,  den = .ones),
   # AST% = 100 * AST / (((MP / (TmMP / 5)) * TmFG) - FG)
   .pl_stat("ast_pct", "Assist rate",              "playmaking", "rate",     "minutes", "LEADERS_MIN_MINUTES_AST_PCT",
            num = function(t) 100 * t$ast, den = function(t) t$s_tm_fgm - t$fgm),
-  .pl_stat("tov",  "Turnovers per game",          "playmaking", "per_game", "games",   "LEADERS_MIN_GAMES_TOV",  lower = TRUE,
+  .pl_stat("tov",  "Turnovers per game",          "playmaking", "per_game", "games",   "LEADERS_MIN_GAMES_SHARE_PCT",  lower = TRUE,
            floor_min = "LEADERS_MIN_MINUTES_TOV_PER_GAME",
            num = function(t) t$tov,  den = .ones),
   # TOV% = 100 * TOV / (FGA + 0.44 * FTA + TOV)
   .pl_stat("tov_pct", "Turnover rate",            "playmaking", "rate",     "minutes", "LEADERS_MIN_MINUTES_TOV_PCT", lower = TRUE,
            num = function(t) 100 * t$tov, den = function(t) t$fga + 0.44 * t$fta + t$tov),
-  .pl_stat("reb",  "Rebounds per game",           "rebounding", "per_game", "games",   "LEADERS_MIN_GAMES_REB",  num = function(t) t$reb,  den = .ones),
-  .pl_stat("oreb", "Offensive rebounds per game", "rebounding", "per_game", "games",   "LEADERS_MIN_GAMES_OREB", num = function(t) t$oreb, den = .ones),
+  .pl_stat("reb",  "Rebounds per game",           "rebounding", "per_game", "games",   "LEADERS_MIN_GAMES_SHARE_PCT",  num = function(t) t$reb,  den = .ones),
+  .pl_stat("oreb", "Offensive rebounds per game", "rebounding", "per_game", "games",   "LEADERS_MIN_GAMES_SHARE_PCT",  num = function(t) t$oreb, den = .ones),
   # ORB% = 100 * ORB * (TmMP / 5) / (MP * (TmORB + OppDRB))
   .pl_stat("orb_pct", "Offensive rebound rate",   "rebounding", "rate",     "minutes", "LEADERS_MIN_MINUTES_ORB_PCT",
            num = function(t) 100 * t$oreb, den = function(t) t$s_orb_chances),
   # DRB% = 100 * DRB * (TmMP / 5) / (MP * (TmDRB + OppORB))
   .pl_stat("drb_pct", "Defensive rebound rate",   "rebounding", "rate",     "minutes", "LEADERS_MIN_MINUTES_DRB_PCT",
            num = function(t) 100 * t$dreb, den = function(t) t$s_drb_chances),
-  .pl_stat("stl",  "Steals per game",             "defense",    "per_game", "games",   "LEADERS_MIN_GAMES_STL",  num = function(t) t$stl,  den = .ones),
-  .pl_stat("blk",  "Blocks per game",             "defense",    "per_game", "games",   "LEADERS_MIN_GAMES_BLK",  num = function(t) t$blk,  den = .ones),
+  .pl_stat("stl",  "Steals per game",             "defense",    "per_game", "games",   "LEADERS_MIN_GAMES_SHARE_PCT",  num = function(t) t$stl,  den = .ones),
+  .pl_stat("blk",  "Blocks per game",             "defense",    "per_game", "games",   "LEADERS_MIN_GAMES_SHARE_PCT",  num = function(t) t$blk,  den = .ones),
   .pl_stat("orapm",      "Offensive RAPM", "impact", "rapm", "possessions_per_side", "LEADERS_MIN_POSS_PER_SIDE_RAPM", noise = TRUE, rapm_col = "orapm"),
   .pl_stat("drapm",      "Defensive RAPM", "impact", "rapm", "possessions_per_side", "LEADERS_MIN_POSS_PER_SIDE_RAPM", noise = TRUE, rapm_col = "drapm"),
   .pl_stat("total_rapm", "Total RAPM",     "impact", "rapm", "possessions_per_side", "LEADERS_MIN_POSS_PER_SIDE_RAPM", noise = TRUE, rapm_col = "total_rapm"))
@@ -173,14 +177,30 @@ PL_FORMAT <- c(per_game = "per_game", shooting = "pct", rate = "pct", rapm = "ra
   if (st$kind == "rate" && !(st$key %in% c("efg_pct", "ts_pct"))) "rate" else PL_FORMAT[[st$kind]]
 }
 
+# Per-game cards use the NBA 70% rule (share of team games); every other card
+# uses a full-season bar scaled by team games played.
+pl_is_share_rule <- function(st) identical(st$unit, "games")
+pl_games_share <- function() as.numeric(LEADERS_MIN_GAMES_SHARE_PCT) / 100
 # Full-season minimum for a stat, read from config.R by name (never retyped here).
-pl_minimum <- function(st) as.numeric(get(st$min))
+# For the 70% rule it is the games needed over a full season: ceiling(0.70 x 82) = 58.
+pl_minimum <- function(st) {
+  if (pl_is_share_rule(st)) return(ceiling(round(pl_games_share() * LEADERS_FULL_SEASON_GAMES, 6)))
+  as.numeric(get(st$min))
+}
 # Optional second bar in minutes (turnovers per game only); NA when the card has none.
 pl_minutes_floor <- function(st) if (is.null(st$floor_min)) NA_real_ else as.numeric(get(st$floor_min))
 
 # required = minimum * team_games_played / 82
 pl_required <- function(minimum, team_games_played, base = LEADERS_FULL_SEASON_GAMES) {
   minimum * team_games_played / base
+}
+# NBA 70% rule: required = 0.70 * team_games_played (games, not rounded; a player
+# qualifies when games >= 70% of team games, i.e. games >= ceiling(0.70 x team games)).
+pl_required_share <- function(team_games_played, share = pl_games_share()) {
+  share * team_games_played
+}
+pl_card_required <- function(st, minimum, team_games_played) {
+  if (pl_is_share_rule(st)) pl_required_share(team_games_played) else pl_required(minimum, team_games_played)
 }
 
 # ------------------------------------------------------------------------------
@@ -353,10 +373,12 @@ pl_card <- function(st, cand, through_date, through_date_null_reason = NULL,
   if (is.null(cand) || !nrow(cand)) cand <- data.frame(player_id = character(0), player = character(0),
     team = character(0), position = character(0), value = numeric(0), sample = numeric(0),
     team_games_played = numeric(0), stringsAsFactors = FALSE)
-  cand$required <- pl_required(minimum, cand$team_games_played)
+  cand$required <- pl_card_required(st, minimum, cand$team_games_played)
   cand$position_group <- pl_position_group(cand$position)
   floor_min <- pl_minutes_floor(st)
-  keep <- is.finite(cand$value) & is.finite(cand$required) & cand$sample >= cand$required
+  share_rule <- pl_is_share_rule(st)
+  # Small tolerance so 0.70 x team games (floating point) never drops a player at exactly 70%.
+  keep <- is.finite(cand$value) & is.finite(cand$required) & cand$sample + 1e-9 >= cand$required
   if (!is.na(floor_min)) {
     mins <- if ("minutes" %in% names(cand)) as.numeric(cand$minutes) else rep(NA_real_, nrow(cand))
     keep <- keep & !is.na(mins) & mins >= pl_required(floor_min, cand$team_games_played)
@@ -376,6 +398,8 @@ pl_card <- function(st, cand, through_date, through_date_null_reason = NULL,
     key = st$key, label = st$label, group = st$group, kind = st$kind, format = .pl_format(st),
     lower_is_better = st$lower_is_better, unit = st$unit, unit_label = PL_UNIT_LABELS[[st$unit]],
     minimum_full_season = minimum, minimum_constant = st$min,
+    minimum_rule = if (share_rule) "share_of_team_games" else "scaled_full_season",
+    minimum_share_pct = if (share_rule) as.integer(LEADERS_MIN_GAMES_SHARE_PCT) else NULL,
     minimum_minutes_full_season = if (is.na(floor_min)) NULL else floor_min,
     minimum_minutes_constant = st$floor_min,
     through_date = through_date, through_date_null_reason = through_date_null_reason,
@@ -383,7 +407,10 @@ pl_card <- function(st, cand, through_date, through_date_null_reason = NULL,
     status = if (empty) "not_enough_games" else "ok",
     status_text = if (empty) PL_NOT_ENOUGH else NULL,
     null_reason = if (!empty) NULL else (unavailable_reason %||%
-      sprintf("No player has reached the scaled minimum yet (%s %s%s over a full season, scaled by team games played).",
+      if (share_rule) sprintf("No player has played in %d%% of his team's games yet%s.",
+              as.integer(LEADERS_MIN_GAMES_SHARE_PCT),
+              if (is.na(floor_min)) "" else sprintf(" and reached the minutes bar (%s minutes over a full season, scaled)", format(floor_min, big.mark = ",")))
+      else sprintf("No player has reached the scaled minimum yet (%s %s%s over a full season, scaled by team games played).",
               format(minimum, big.mark = ","), PL_UNIT_LABELS[[st$unit]],
               if (is.na(floor_min)) "" else sprintf(" and %s minutes", format(floor_min, big.mark = ",")))),
     candidates = nrow(cand), qualified_count = counts, leaders = leaders)
@@ -452,15 +479,22 @@ pl_methods <- function() {
   mins <- lapply(PL_STATS, function(st) list(
     key = st$key, label = st$label, unit = st$unit, unit_label = PL_UNIT_LABELS[[st$unit]],
     minimum_full_season = pl_minimum(st), constant = st$min,
+    rule = if (pl_is_share_rule(st)) "share_of_team_games" else "scaled_full_season",
     minimum_minutes_full_season = if (is.na(pl_minutes_floor(st))) NULL else pl_minutes_floor(st),
     minimum_minutes_constant = st$floor_min))
   list(
-    scaling_rule = sprintf("required = minimum x team games played / %d", LEADERS_FULL_SEASON_GAMES),
+    scaling_rule = sprintf("per-game cards: games >= %d%% of team games played; other cards: required = minimum x team games played / %d",
+      as.integer(LEADERS_MIN_GAMES_SHARE_PCT), LEADERS_FULL_SEASON_GAMES),
     scaling_text = sprintf(paste0(
-      "Each minimum is a full-season (%d-game) bar set by the owner after reviewing the reliability study's curves; ",
-      "the study did not choose them. The bar scales with the team games played by the player's current team: ",
+      "Per-game cards (points, rebounds, assists, turnovers, 3-pointers made, offensive rebounds, steals and blocks) ",
+      "use the NBA rule: a player must have played in at least %d%% of his current team's games (%d of %d over a full season; ",
+      "after 24 team games, 17 games). Turnovers per game also needs the scaled minutes bar. ",
+      "Every other minimum is a full-season (%d-game) bar set by the owner after reviewing the reliability study's curves; ",
+      "the study did not choose them. That bar scales with the team games played by the player's current team: ",
       "required = minimum x team games played / %d. For example, after 41 team games the free throw %% bar is 125 attempts."),
-      LEADERS_FULL_SEASON_GAMES, LEADERS_FULL_SEASON_GAMES),
+      as.integer(LEADERS_MIN_GAMES_SHARE_PCT), as.integer(ceiling(round(pl_games_share() * LEADERS_FULL_SEASON_GAMES, 6))),
+      LEADERS_FULL_SEASON_GAMES, LEADERS_FULL_SEASON_GAMES, LEADERS_FULL_SEASON_GAMES),
+    games_share_pct = as.integer(LEADERS_MIN_GAMES_SHARE_PCT),
     traded_players = paste0(
       "A traded player's sample counts every game he played this season, for any team, and is held to the bar ",
       "of the team he played for most recently."),

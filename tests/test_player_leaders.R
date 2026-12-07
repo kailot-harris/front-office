@@ -3,7 +3,8 @@
 #
 # Offline (no cache, no network):
 #   1. config.R minimums match the owner's #253 decisions exactly
-#   2. scaling: required = minimum x team games played / 82
+#   2. scaling: required = minimum x team games played / 82 (non-games cards);
+#      per-game cards use the NBA 70% rule: games >= 0.70 x team games played
 #   3. ranking: highest leads, lowest leads for turnovers / turnover rate, ties
 #   4. qualifying uses the scaled bar of the player's CURRENT team (traded player)
 #   5. rate formulas (Basketball Reference, as in the study) on a hand fixture
@@ -46,7 +47,7 @@ expect <- c(LEADERS_MIN_GAMES_PTS = 10, LEADERS_MIN_GAMES_REB = 10, LEADERS_MIN_
             LEADERS_MIN_MINUTES_ORB_PCT = 400, LEADERS_MIN_MINUTES_DRB_PCT = 400,
             LEADERS_MIN_MINUTES_TOV_PCT = 1000, LEADERS_MIN_MINUTES_EFG_PCT = 1000,
             LEADERS_MIN_MINUTES_TS_PCT = 1000, LEADERS_MIN_POSS_PER_SIDE_RAPM = 2000,
-            LEADERS_FULL_SEASON_GAMES = 82)
+            LEADERS_FULL_SEASON_GAMES = 82, LEADERS_MIN_GAMES_SHARE_PCT = 70)
 for (k in names(expect)) ok(sprintf("%s = %s", k, expect[[k]]), identical(as.numeric(get(k, envir = ple)), expect[[k]]))
 ok("study source commit", identical(ple$LEADERS_STUDY_SOURCE_COMMIT, "d340cfdf247cb4876228d7a5f917cac0cba60de9"))
 ok("21 cards, every stat names an existing config constant",
@@ -62,26 +63,43 @@ cat("2. scaling\n")
 ok("FT% bar after 41 team games is 125 attempts", near(ple$pl_required(250, 41), 125))
 ok("17 team games: 10-game bar is 10*17/82", near(ple$pl_required(10, 17), 10 * 17 / 82))
 ok("82 team games: full bar", near(ple$pl_required(1000, 82), 1000))
+ok("70% rule: 24 team games -> 16.8 games required", near(ple$pl_required_share(24), 16.8))
+ok("70% rule: full-season minimum is 58 of 82", identical(ple$pl_minimum(ple$PL_STATS$pts), 58))
+games_cards <- Filter(function(s) s$unit == "games", ple$PL_STATS)
+ok("70% rule covers the 8 per-game cards",
+   setequal(vapply(games_cards, `[[`, "", "key"), c("pts", "fg3m", "ast", "tov", "reb", "oreb", "stl", "blk")) &&
+     all(vapply(games_cards, function(s) identical(s$min, "LEADERS_MIN_GAMES_SHARE_PCT"), logical(1))))
+ok("non-games cards keep the scaled bar", identical(ple$pl_minimum(ple$PL_STATS$ft_pct), 250) &&
+   near(ple$pl_card_required(ple$PL_STATS$ft_pct, 250, 41), 125))
+c70 <- data.frame(player_id = c("x", "y", "z"), player = c("X", "Y", "Z"), team = "BOS", position = "G",
+                  value = c(30, 20, 10), sample = c(16, 17, 24), team_games_played = 24, stringsAsFactors = FALSE)
+card70 <- ple$pl_card(ple$PL_STATS$pts, c70, "2026-12-06")
+ok("70% rule at 24 team games: 16 games out, 17 and 24 in",
+   identical(vapply(card70$leaders$all, `[[`, "", "player"), c("Y", "Z")) &&
+     identical(card70$minimum_rule, "share_of_team_games") && identical(card70$minimum_share_pct, 70L) &&
+     identical(card70$minimum_full_season, 58))
+ok("exactly 70% qualifies (7 of 10 team games)",
+   length(ple$pl_card(ple$PL_STATS$pts, transform(c70[1, ], sample = 7, team_games_played = 10), "x")$leaders$all) == 1L)
 
 # ---------------------------------------------------------------------------
 cat("3-4. ranking and qualifying\n")
 st_pts <- ple$PL_STATS$pts
 cand <- data.frame(player_id = c("a", "b", "c", "d", "e"), player = c("A", "B", "C", "D", "E"),
                    team = "BOS", position = c("G", "F", "C", "PG", "G-F"),
-                   value = c(20, 25, 25, 30, 18), sample = c(5, 5, 5, 2, 5),
+                   value = c(20, 25, 25, 30, 18), sample = c(30, 30, 30, 28, 30),
                    team_games_played = 41, stringsAsFactors = FALSE)
-# bar = 10 * 41 / 82 = 5 games: d (2 games) does not qualify.
+# 70% rule: bar = 0.70 * 41 = 28.7 games: d (28 games) does not qualify.
 cd <- ple$pl_card(st_pts, cand, "2026-11-23")
 ranks <- vapply(cd$leaders$all, `[[`, 0L, "rank"); who <- vapply(cd$leaders$all, `[[`, "", "player")
-ok("non-qualifier excluded at scaled bar", !("D" %in% who) && cd$qualified_count$all == 4L)
+ok("non-qualifier excluded below 70% of team games", !("D" %in% who) && cd$qualified_count$all == 4L)
 ok("highest leads, ties share rank and list by name", identical(who, c("B", "C", "A", "E")) && identical(ranks, c(1L, 1L, 3L, 4L)))
 ok("position filter lists: G gets A and E (G-F -> G), F gets B, C gets C",
    identical(vapply(cd$leaders$G, `[[`, "", "player"), c("A", "E")) &&
      identical(vapply(cd$leaders$F, `[[`, "", "player"), "B") && cd$leaders$C[[1]]$rank == 1L)
 ok("card carries through date, required and status ok",
-   cd$through_date == "2026-11-23" && cd$status == "ok" && near(cd$leaders$all[[1]]$required, 5))
+   cd$through_date == "2026-11-23" && cd$status == "ok" && near(cd$leaders$all[[1]]$required, 28.7))
 st_tov <- ple$PL_STATS$tov
-cd2 <- ple$pl_card(st_tov, transform(cand, value = c(3, 1, 2, 0.5, 4), sample = c(12, 12, 12, 2, 12), minutes = 1000), "2026-11-23")
+cd2 <- ple$pl_card(st_tov, transform(cand, value = c(3, 1, 2, 0.5, 4), sample = c(30, 30, 30, 2, 30), minutes = 1000), "2026-11-23")
 ok("turnovers: lowest leads", identical(vapply(cd2$leaders$all, `[[`, "", "player"), c("B", "C", "A", "E")))
 cd3 <- ple$pl_card(st_pts, transform(cand, sample = 1), "2026-11-23")
 ok("no qualifiers -> not_enough_games with the panel text and a reason",
@@ -143,16 +161,17 @@ cat("6b. turnovers per game: 1,000-minute floor (owner decision, 2026-11-25)\n")
 ok("config: LEADERS_MIN_MINUTES_TOV_PER_GAME is 1000", identical(as.integer(ple$LEADERS_MIN_MINUTES_TOV_PER_GAME), 1000L))
 st_tov <- ple$PL_STATS[["tov"]]
 cand_tov <- data.frame(player_id = c("a", "b", "c"), player = c("Low minutes", "Enough minutes", "Few games"),
-                       team = "BOS", position = "G", value = c(0, 1.2, 0.5), sample = c(20, 20, 9),
+                       team = "BOS", position = "G", value = c(0, 1.2, 0.5), sample = c(30, 30, 20),
                        minutes = c(100, 600, 900), team_games_played = 41, stringsAsFactors = FALSE)
-# At 41 team games: 10 games and 500 minutes. "Low minutes" fails minutes, "Few games" fails games.
+# At 41 team games: 28.7 games (70%) and 500 minutes. "Low minutes" fails minutes, "Few games" fails games.
 card_tov <- ple$pl_card(st_tov, cand_tov, "2026-11-23")
-ok("tov: only the player past both scaled bars qualifies",
+ok("tov: only the player past both bars qualifies",
    identical(vapply(card_tov$leaders$all, `[[`, "", "player"), "Enough minutes"))
 ok("tov card carries the minutes bar", identical(card_tov$minimum_minutes_full_season, 1000) &&
    identical(card_tov$minimum_minutes_constant, "LEADERS_MIN_MINUTES_TOV_PER_GAME"))
 card_pts <- ple$pl_card(ple$PL_STATS[["pts"]], cand_tov, "2026-11-23")
-ok("other cards have no minutes bar", is.null(card_pts$minimum_minutes_full_season) && length(card_pts$leaders$all) == 3L)
+ok("other cards have no minutes bar", is.null(card_pts$minimum_minutes_full_season) &&
+   identical(sort(vapply(card_pts$leaders$all, `[[`, "", "player")), c("Enough minutes", "Low minutes")))
 card_none <- ple$pl_card(st_tov, cand_tov[1, ], "2026-11-23")
 ok("empty tov card names both bars", grepl("1,000 minutes", card_none$null_reason))
 

@@ -5,7 +5,8 @@
  * tools/refresh_live_results.R (evening refreshes). Checks the shape the panel
  * relies on and the rules from the issue: every stat present and grouped, each
  * full-season minimum equal to its config.R constant, every listed player at or
- * above the scaled minimum (minimum x team games played / 82), ranking order
+ * above the scaled minimum (minimum x team games played / 82; per-game cards use
+ * the NBA 70% rule, games >= 0.70 x team games played), ranking order
  * (lowest leads for turnovers and turnover rate), top 10 per position filter,
  * a through date per card, the noise-note flags, "Not enough games yet" for empty
  * cards with a reason, and no betting vocabulary anywhere in the file.
@@ -42,6 +43,8 @@ function configConstant(name: string): number {
   return Number(m[1]);
 }
 const BASE = configConstant('LEADERS_FULL_SEASON_GAMES');
+const SHARE_PCT = configConstant('LEADERS_MIN_GAMES_SHARE_PCT');
+const PER_GAME_CARDS = new Set(['pts', 'fg3m', 'ast', 'tov', 'reb', 'oreb', 'stl', 'blk']);
 
 const RowSchema = z
   .object({
@@ -70,6 +73,8 @@ const CardSchema = z
     unit_label: z.string().min(1),
     minimum_full_season: z.number().positive(),
     minimum_constant: z.string().regex(/^LEADERS_MIN_/),
+    minimum_rule: z.enum(['share_of_team_games', 'scaled_full_season']),
+    minimum_share_pct: z.number().int().positive().nullable().optional(),
     // Second bar in minutes; only turnovers per game has one (owner decision, 2026-11-25).
     minimum_minutes_full_season: z.number().positive().nullable().optional(),
     minimum_minutes_constant: z.string().regex(/^LEADERS_MIN_MINUTES_/).nullable().optional(),
@@ -138,8 +143,18 @@ describe('player_leaders.json', () => {
     expect(DATA.methods.study_source_commit).toBe(
       CONFIG_R.match(/^LEADERS_STUDY_SOURCE_COMMIT\s*<-\s*"([0-9a-f]{40})"/m)![1],
     );
+    expect(SHARE_PCT).toBe(70);
     for (const c of DATA.cards) {
-      expect(c.minimum_full_season, c.key).toBe(configConstant(c.minimum_constant));
+      if (PER_GAME_CARDS.has(c.key)) {
+        // NBA 70% rule: share of team games; 58 of 82 over a full season.
+        expect(c.minimum_rule, c.key).toBe('share_of_team_games');
+        expect(c.minimum_constant, c.key).toBe('LEADERS_MIN_GAMES_SHARE_PCT');
+        expect(c.minimum_share_pct, c.key).toBe(SHARE_PCT);
+        expect(c.minimum_full_season, c.key).toBe(Math.ceil((SHARE_PCT * BASE) / 100));
+      } else {
+        expect(c.minimum_rule, c.key).toBe('scaled_full_season');
+        expect(c.minimum_full_season, c.key).toBe(configConstant(c.minimum_constant));
+      }
       if (c.key === 'tov') {
         expect(c.minimum_minutes_constant).toBe('LEADERS_MIN_MINUTES_TOV_PER_GAME');
         expect(c.minimum_minutes_full_season).toBe(configConstant(c.minimum_minutes_constant));
@@ -157,7 +172,10 @@ describe('player_leaders.json', () => {
         expect(rows.length, `${c.key}/${p}`).toBe(Math.min(10, c.qualified_count[p]));
         for (let i = 0; i < rows.length; i++) {
           const r = rows[i];
-          const scaled = (c.minimum_full_season * r.team_games_played) / BASE;
+          const scaled =
+            c.minimum_rule === 'share_of_team_games'
+              ? (SHARE_PCT * r.team_games_played) / 100
+              : (c.minimum_full_season * r.team_games_played) / BASE;
           expect(Math.abs(r.required - scaled), `${c.key} ${r.player} required`).toBeLessThanOrEqual(0.051);
           expect(r.sample + 0.05, `${c.key} ${r.player} sample`).toBeGreaterThanOrEqual(r.required);
           if (p !== 'all') expect(r.position_group, `${c.key}/${p}`).toBe(p);

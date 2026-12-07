@@ -66,10 +66,24 @@ describe('LeagueLeadersPanel', () => {
     expect(within(card('empty_test')).getByTestId('leader-empty')).toHaveTextContent('scaled minimum');
   });
 
+  it('per-game cards state the NBA 70% rule; other cards the scaled full-season bar', () => {
+    render(<LeagueLeadersPanel data={DATA} />);
+    expect(within(card('pts')).getByTestId('leader-minimum')).toHaveTextContent('Minimum: played in 70% of team games');
+    expect(within(card('pts')).getByTestId('leader-minimum')).not.toHaveTextContent('full season');
+    expect(within(card('tov')).getByTestId('leader-minimum')).toHaveTextContent(
+      'played in 70% of team games and 1,000 minutes over a full season, scaled',
+    );
+    expect(within(card('ft_pct')).getByTestId('leader-minimum')).toHaveTextContent(
+      'Minimum: 250 free throw attempts over a full season, scaled',
+    );
+  });
+
   it('methods note states the scaling and traded-player rule and links to the methodology page', () => {
     render(<LeagueLeadersPanel data={DATA} />);
     const methods = screen.getByTestId('leader-methods');
     expect(methods).toHaveTextContent('team games played / 82');
+    expect(methods).toHaveTextContent('70% of team games');
+    expect(methods).toHaveTextContent('70% of team games (58 of 82)');
     expect(methods).toHaveTextContent('traded player');
     const link = within(methods).getByRole('link', { name: /Full methodology/ });
     expect(link).toHaveAttribute('href', '/players/leaders/methodology');

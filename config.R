@@ -301,20 +301,31 @@ WEB_DATA_FILES <- c(
 # ---------------------------------------------------------------------------
 # The owner set every number below after reviewing the reliability curves of the
 # leader reliability study (NBA_analytics#253, draft PR #256); the study measured
-# reliability only and did not choose them. Each is the FULL-SEASON (82-game) bar
-# and scales linearly with the player's current team's games played:
+# reliability only and did not choose them. Except for the per-game cards (70%
+# rule, below), each is the FULL-SEASON (82-game) bar and scales linearly with the
+# player's current team's games played:
 #   required = minimum * team_games_played / LEADERS_FULL_SEASON_GAMES
 # Do not edit a minimum without a new owner decision. The RAPM leaderboard rule in
 # rapm_engine.R (RAPM_LEADERBOARD_MIN_POSS_PER_SIDE) is separate and unchanged.
 LEADERS_STUDY_SOURCE_COMMIT <- "d340cfdf247cb4876228d7a5f917cac0cba60de9"
 LEADERS_FULL_SEASON_GAMES   <- 82L
-# Counting stats, by games played.
+# Counting stats (per-game cards), by games played: the NBA 70% rule (owner
+# decision, 2026-12-07). A player qualifies once he has played in at least 70% of
+# his current team's games: required = LEADERS_MIN_GAMES_SHARE_PCT / 100 *
+# team_games_played (58 of 82 over a full season). This replaces the scaled
+# per-stat game bars below for the leaders panel.
+LEADERS_MIN_GAMES_SHARE_PCT <- 70L
+# The per-stat game bars the owner set from the reliability study (#253). They no
+# longer qualify leaders (the 70% rule above does); they stay because the frozen
+# methodology page (tools/build_leader_methodology.R) reports the study's
+# reliability at these sample sizes.
 LEADERS_MIN_GAMES_PTS  <- 10L
 LEADERS_MIN_GAMES_REB  <- 10L
 LEADERS_MIN_GAMES_AST  <- 10L
 LEADERS_MIN_GAMES_TOV  <- 20L
 # Turnovers per game also need minutes, so low-minute players with 0 turnovers
-# don't lead the card (owner decision, 2026-11-25): 1,000 minutes, scaled.
+# don't lead the card (owner decision, 2026-11-25): 1,000 minutes, scaled. This
+# floor still applies on top of the 70% games rule.
 LEADERS_MIN_MINUTES_TOV_PER_GAME <- 1000L
 LEADERS_MIN_GAMES_FG3M <- 20L
 LEADERS_MIN_GAMES_OREB <- 20L
