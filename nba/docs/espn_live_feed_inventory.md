@@ -15,9 +15,10 @@ This is the NBA half of front-office#249; the NFL half lives in the NFL repo.
   `web/lib/live/possession.ts` already does).
 - Timeouts remaining and team fouls are only in the summary header and the
   core `situation` resource, never in the scoreboard.
-- Injury signals: **late scratch before tip-off: Unclear. In-game ruled-out
-  status: Unclear.** See "Injury signals" below. Both go back to the owner
-  before Phase 1 model work assumes either one.
+- Injury signals (re-checked with a capture of 7 games on 2026-12-06):
+  **late scratch before tip-off: Yes**, in the summary injury list within
+  minutes. **In-game ruled-out status: No explicit status**; the one in-game
+  case seen showed only as Day-To-Day. See "Injury signals" below.
 
 ## How the data was captured
 
@@ -200,12 +201,23 @@ app and was polled less often, so no rate is given.
 
 | Signal the model wants | Answer | Evidence |
 |---|---|---|
-| (a) Late scratch visible before tip-off | **Unclear** | The field exists: `injuries[].injuries[]` with `status`, `date` (time of the last update) and `type.name` (`INJURY_STATUS_OUT`). It is current on game day: a Portland entry in the 401909453 pre-game summary is dated 21:00Z, 6 h before that tip-off. But no entry changed in any of the 187 summaries captured (178 for 401909452, 9 for 401909453), and every entry in both games was already "Out", so no game-time-decision player was seen to flip to Out. There is also no pre-game lineup: the pre-game `boxscore` has no `players`, and starters (`athletes[].starter`) only appear at the tip-off poll. Whether a scratch shortly before tip-off reaches this list in time is not shown by these captures. |
-| (b) In-game ruled-out status visible live | **Unclear** | No in-game injury exit was identified in the captured window (Q1 to early Q3), so this could not be observed. No field seen carries it: `injuries[]` was identical on every live poll; `boxscore...athletes[]` has only `active` (on the floor now), `starter`, `didNotPlay`, `ejected` and `reason`, and `reason` read "COACH'S DECISION" (and `ejected` `false`) for every player on every poll, including players who were playing, so it carries no injury meaning. Players listed Out pre-game are simply absent from `boxscore.players`. The plays carry no injury play type in the captured window. |
+| (a) Late scratch visible before tip-off | **Yes** | `injuries[].injuries[]` in the summary. On 2026-12-06, four game-time decisions flipped to Out before tip-off and each showed within one or two 3-minute polls of the update: J. McDaniels (MIN, Day-To-Day/GTD to Out, seen T-92 min), O. Anunoby (NY, seen T-87, dated 21:30Z, seen about 3 min later), D. Murray (PHX, fantasy GTD to OUT at T-67) and M. Thomas (CLE, fantasy OUT at T-48, `status` Out at T-42). `details.fantasyStatus.abbreviation` can change a few minutes before `status`. Players cleared to play are simply dropped from the list (HOU T-23, MIL T-47, CLE T-42); there is no "available" status. The `date` is not always updated with the change (Murray kept a date from the day before). No pre-game lineup: `boxscore.players` appears only at tip-off. |
+| (b) In-game ruled-out status visible live | **No explicit status** (only one in-game case seen) | The only in-game case in 7 games: L. Doncic (LAL) was added at T+110 as `status` Day-To-Day, fantasy GTD, `type` "Undisclosed", dated 01:46Z and seen about 4 min later, then dropped at T+141; he finished the game (37 min). No entry went to Out during play in any game. `boxscore...athletes[].reason` read "COACH'S DECISION" for all 105 players with a reason (first shown T+11 to T+13), so it carries no injury meaning; `active` only means on the floor now. No play text mentioned an injury. A player ruled out mid-game was not seen, so whether ESPN marks one as Out live is still unknown. |
 
-Both are "Unclear", not "Yes". Phase 1 model work should not assume either
-signal until the owner decides; a capture of a game with a known
-game-time decision or an in-game injury exit would settle them.
+The earlier captures (2026-12-05/06, two games, no status changes) had left
+both questions "Unclear".
+
+### Sunday 2026-12-06 injury capture
+
+A local poller saved the summary of all 7 NBA games of 2026-12-06 every 3 min
+from T-120 min to tip-off and every 2 min in play (to about T+210), and the
+league injuries feed every 10 min. The raw files (about 1 GB, NFL included)
+were not committed; the findings come from diffing consecutive snapshots of
+`injuries[].injuries[]` keyed by team and athlete. Per-team summary lists held
+0 to 5 entries, so the summary list may be capped at 5 as the NFL one is.
+`injury_scraper.R` reads the league feed's top-level `status` only, so a
+player moved from Day-To-Day to Out appears there as Out, but the fantasy
+status that sometimes moves first is not read.
 
 ## Fixtures
 
