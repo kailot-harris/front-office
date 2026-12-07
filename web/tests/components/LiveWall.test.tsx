@@ -3,7 +3,7 @@
  * cadence under fake timers, the empty and one/two-game states, the tile href, and the
  * promotion banner on /matchups appearing at three games and not at two.
  */
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import { LiveWall } from '@/components/live/LiveWall';
 import { LiveTonight, type LiveTrackedGame } from '@/components/live/LiveTonight';
@@ -68,6 +68,21 @@ const tileOrder = () =>
   Array.from(document.querySelectorAll('[data-testid^="wall-tile-"]'))
     .filter((el) => el.getAttribute('data-wall-rank') !== null)
     .map((el) => el.getAttribute('data-testid'));
+
+// useLiveScoreboard picks the scoreboard dates from the real clock, and before 06:00 ET it
+// asks for yesterday's board too. Unpinned, these tests made two requests per poll when CI
+// ran after midnight ET, and mockFetch handed the second board to the first poll (PR #400's
+// Web suite, 2026-12-07 00:25 ET). Pin the clock to NOW, an evening slate with one date.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(NOW);
+});
+
+/** Full fake timers for the poll and re-sort tests, still pinned to NOW. */
+function fakeClockAtNow() {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  vi.setSystemTime(NOW);
+}
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -139,7 +154,7 @@ describe('LiveWall', () => {
   });
 
   it('holds the DOM order until the 30 second re-sort, then slides the new best game up', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
+    fakeClockAtNow();
     const before = {
       events: [
         ev({ id: 'g1', home: ['ATL', 101], away: ['PHI', 101], period: 4, clock: 60 }),
@@ -260,7 +275,7 @@ describe('LiveWall', () => {
   });
 
   it('drops a tile as soon as its game goes final', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
+    fakeClockAtNow();
     mockFetch([
       {
         events: [
