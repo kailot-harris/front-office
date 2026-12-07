@@ -1,14 +1,31 @@
 {
   "schema_version": 1,
   "sport": "nfl",
-  "generated_at": "2026-12-06T22:23:14Z",
-  "slate_date": "2026-12-06",
+  "generated_at": "2026-12-07T05:00:22Z",
+  "slate_date": "2026-12-07",
   "season_state": "regular",
   "next_milestone": {
     "label": "Final regular-season games",
     "date": "2027-01-10"
   },
   "today": [
+    {
+      "game_id": "2026_13_DAL_SEA",
+      "start_time_utc": "2026-12-08T01:15:00Z",
+      "home": "SEA",
+      "away": "DAL",
+      "status": "scheduled",
+      "home_win_prob": 0.731,
+      "away_win_prob": 0.269,
+      "prediction_status": "available",
+      "home_score": null,
+      "away_score": null,
+      "final": false,
+      "predicted_winner": "SEA",
+      "hit": null
+    }
+  ],
+  "yesterday": [
     {
       "game_id": "2026_13_CIN_CLE",
       "start_time_utc": "2026-12-06T18:00:00Z",
@@ -119,87 +136,86 @@
       "start_time_utc": "2026-12-06T21:05:00Z",
       "home": "DEN",
       "away": "MIA",
-      "status": "scheduled",
+      "status": "final",
       "home_win_prob": 0.854,
       "away_win_prob": 0.146,
       "prediction_status": "available",
-      "home_score": null,
-      "away_score": null,
-      "final": false,
+      "home_score": 41,
+      "away_score": 10,
+      "final": true,
       "predicted_winner": "DEN",
-      "hit": null
+      "hit": true
     },
     {
       "game_id": "2026_13_PHI_ARI",
       "start_time_utc": "2026-12-06T21:05:00Z",
       "home": "ARI",
       "away": "PHI",
-      "status": "scheduled",
+      "status": "final",
       "home_win_prob": 0.41,
       "away_win_prob": 0.59,
       "prediction_status": "available",
-      "home_score": null,
-      "away_score": null,
-      "final": false,
+      "home_score": 39,
+      "away_score": 38,
+      "final": true,
       "predicted_winner": "PHI",
-      "hit": null
+      "hit": false
     },
     {
       "game_id": "2026_13_BUF_NE",
       "start_time_utc": "2026-12-06T21:25:00Z",
       "home": "NE",
       "away": "BUF",
-      "status": "scheduled",
+      "status": "final",
       "home_win_prob": 0.296,
       "away_win_prob": 0.704,
       "prediction_status": "available",
-      "home_score": null,
-      "away_score": null,
-      "final": false,
+      "home_score": 26,
+      "away_score": 24,
+      "final": true,
       "predicted_winner": "BUF",
-      "hit": null
+      "hit": false
     },
     {
       "game_id": "2026_13_CAR_MIN",
       "start_time_utc": "2026-12-06T21:25:00Z",
       "home": "MIN",
       "away": "CAR",
-      "status": "scheduled",
+      "status": "final",
       "home_win_prob": 0.587,
       "away_win_prob": 0.413,
       "prediction_status": "available",
-      "home_score": null,
-      "away_score": null,
-      "final": false,
+      "home_score": 30,
+      "away_score": 17,
+      "final": true,
       "predicted_winner": "MIN",
-      "hit": null
+      "hit": true
     },
     {
       "game_id": "2026_13_HOU_PIT",
       "start_time_utc": "2026-12-07T01:20:00Z",
       "home": "PIT",
       "away": "HOU",
-      "status": "scheduled",
+      "status": "final",
       "home_win_prob": 0.48,
       "away_win_prob": 0.52,
       "prediction_status": "available",
-      "home_score": null,
-      "away_score": null,
-      "final": false,
+      "home_score": 13,
+      "away_score": 10,
+      "final": true,
       "predicted_winner": "HOU",
-      "hit": null
+      "hit": false
     }
   ],
-  "yesterday": [],
   "record": {
     "season": {
-      "hits": 110,
-      "games": 177,
+      "hits": 117,
+      "games": 189,
       "excluded": 3
     },
     "last_7": {
-      "hits": 8,
-      "games": 12,
+      "hits": 7,
+      "games": 14,
       "excluded": 0
     }
   },
@@ -208,29 +224,29 @@
       "lo": 0.5,
       "hi": 0.6,
       "predicted_mean": 0.555,
-      "actual_rate": 0.528,
-      "games": 72
+      "actual_rate": 0.532,
+      "games": 77
     },
     {
       "lo": 0.6,
       "hi": 0.7,
-      "predicted_mean": 0.641,
-      "actual_rate": 0.563,
-      "games": 71
+      "predicted_mean": 0.642,
+      "actual_rate": 0.56,
+      "games": 75
     },
     {
       "lo": 0.7,
       "hi": 0.8,
-      "predicted_mean": 0.738,
-      "actual_rate": 0.929,
-      "games": 28
+      "predicted_mean": 0.735,
+      "actual_rate": 0.9,
+      "games": 30
     },
     {
       "lo": 0.8,
       "hi": 0.9,
-      "predicted_mean": 0.828,
+      "predicted_mean": 0.832,
       "actual_rate": 1,
-      "games": 6
+      "games": 7
     },
     {
       "lo": 0.9,

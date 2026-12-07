@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-06T22:27:23Z",
+  "generated_at": "2026-12-07T05:00:27Z",
   "season": "2026",
   "season_type": "REG",
   "through_date": "2026-12-06",
@@ -51,7 +51,7 @@
       "candidates": 84,
       "qualified_count": 42,
       "excluded_no_value": 0,
-      "notes": "6 of 90 pool players have no linked snap-count rows and cannot be ranked.",
+      "notes": "7 of 91 pool players have no linked snap-count rows and cannot be ranked.",
       "leaders": [
         {
           "rank": 1,
@@ -186,7 +186,7 @@
       "source": "nflreadr::load_player_stats(summary_level = \"week\")",
       "refresh": "pipeline_and_evening",
       "formula": "sum(passing TDs)",
-      "candidates": 1887,
+      "candidates": 1891,
       "qualified_count": 57,
       "excluded_no_value": 0,
       "notes": null,
@@ -226,6 +226,17 @@
         },
         {
           "rank": 4,
+          "player_id": "00-0029604",
+          "player": "Kirk Cousins",
+          "team": "MIN",
+          "position": "QB",
+          "value": 25,
+          "sample": null,
+          "required": null,
+          "team_games_played": 12
+        },
+        {
+          "rank": 5,
           "player_id": "00-0039163",
           "player": "C.J. Stroud",
           "team": "HOU",
@@ -236,7 +247,7 @@
           "team_games_played": 11
         },
         {
-          "rank": 4,
+          "rank": 5,
           "player_id": "00-0036264",
           "player": "Jordan Love",
           "team": "GB",
@@ -247,15 +258,15 @@
           "team_games_played": 12
         },
         {
-          "rank": 6,
-          "player_id": "00-0029604",
-          "player": "Kirk Cousins",
-          "team": "MIN",
+          "rank": 7,
+          "player_id": "00-0039150",
+          "player": "Bryce Young",
+          "team": "CAR",
           "position": "QB",
-          "value": 23,
+          "value": 22,
           "sample": null,
           "required": null,
-          "team_games_played": 11
+          "team_games_played": 12
         },
         {
           "rank": 7,
@@ -289,17 +300,6 @@
           "sample": null,
           "required": null,
           "team_games_played": 12
-        },
-        {
-          "rank": 10,
-          "player_id": "00-0039150",
-          "player": "Bryce Young",
-          "team": "CAR",
-          "position": "QB",
-          "value": 20,
-          "sample": null,
-          "required": null,
-          "team_games_played": 11
         }
       ]
     },
@@ -324,7 +324,7 @@
       "source": "nflreadr::load_pbp()",
       "refresh": "pipeline_and_evening",
       "formula": "sum(qb_epa) / dropbacks",
-      "candidates": 90,
+      "candidates": 91,
       "qualified_count": 32,
       "excluded_no_value": 0,
       "notes": null,
@@ -392,8 +392,8 @@
           "position": "QB",
           "value": 0.1736,
           "sample": 323,
-          "required": 161.8,
-          "team_games_played": 11
+          "required": 176.5,
+          "team_games_played": 12
         },
         {
           "rank": 7,
@@ -401,10 +401,10 @@
           "player": "Josh Allen",
           "team": "BUF",
           "position": "QB",
-          "value": 0.1664,
-          "sample": 369,
-          "required": 161.8,
-          "team_games_played": 11
+          "value": 0.17,
+          "sample": 405,
+          "required": 176.5,
+          "team_games_played": 12
         },
         {
           "rank": 8,
@@ -462,7 +462,7 @@
       "source": "nflreadr::load_pbp()",
       "refresh": "pipeline_and_evening",
       "formula": "mean(cpoe) over dropbacks that are pass attempts with a cpoe value (percentage points)",
-      "candidates": 90,
+      "candidates": 91,
       "qualified_count": 32,
       "excluded_no_value": 4,
       "notes": null,
@@ -497,8 +497,8 @@
           "position": "QB",
           "value": 6.9622,
           "sample": 323,
-          "required": 161.8,
-          "team_games_played": 11
+          "required": 176.5,
+          "team_games_played": 12
         },
         {
           "rank": 4,
@@ -546,34 +546,34 @@
         },
         {
           "rank": 8,
-          "player_id": "00-0039150",
-          "player": "Bryce Young",
-          "team": "CAR",
-          "position": "QB",
-          "value": 2.1137,
-          "sample": 437,
-          "required": 161.8,
-          "team_games_played": 11
-        },
-        {
-          "rank": 9,
           "player_id": "00-0035228",
           "player": "Kyler Murray",
           "team": "MIN",
           "position": "QB",
           "value": 1.9547,
           "sample": 184,
-          "required": 161.8,
-          "team_games_played": 11
+          "required": 176.5,
+          "team_games_played": 12
         },
         {
-          "rank": 10,
+          "rank": 9,
           "player_id": "00-0040676",
           "player": "Cam Ward",
           "team": "TEN",
           "position": "QB",
           "value": 1.7,
           "sample": 426,
+          "required": 176.5,
+          "team_games_played": 12
+        },
+        {
+          "rank": 10,
+          "player_id": "00-0033077",
+          "player": "Dak Prescott",
+          "team": "DAL",
+          "position": "QB",
+          "value": 1.5652,
+          "sample": 491,
           "required": 176.5,
           "team_games_played": 12
         }
@@ -600,7 +600,7 @@
       "source": "nflreadr::load_pbp()",
       "refresh": "pipeline_and_evening",
       "formula": "sum(success) / dropbacks (success = EPA > 0)",
-      "candidates": 90,
+      "candidates": 91,
       "qualified_count": 32,
       "excluded_no_value": 0,
       "notes": null,
@@ -668,8 +668,8 @@
           "position": "QB",
           "value": 0.5046,
           "sample": 323,
-          "required": 161.8,
-          "team_games_played": 11
+          "required": 176.5,
+          "team_games_played": 12
         },
         {
           "rank": 7,
@@ -684,12 +684,12 @@
         },
         {
           "rank": 8,
-          "player_id": "00-0026498",
-          "player": "Matthew Stafford",
-          "team": "LA",
+          "player_id": "00-0034857",
+          "player": "Josh Allen",
+          "team": "BUF",
           "position": "QB",
-          "value": 0.4852,
-          "sample": 439,
+          "value": 0.4914,
+          "sample": 405,
           "required": 176.5,
           "team_games_played": 12
         },
@@ -699,21 +699,21 @@
           "player": "Kirk Cousins",
           "team": "MIN",
           "position": "QB",
-          "value": 0.485,
-          "sample": 433,
-          "required": 161.8,
-          "team_games_played": 11
+          "value": 0.4864,
+          "sample": 477,
+          "required": 176.5,
+          "team_games_played": 12
         },
         {
           "rank": 10,
-          "player_id": "00-0034857",
-          "player": "Josh Allen",
-          "team": "BUF",
+          "player_id": "00-0026498",
+          "player": "Matthew Stafford",
+          "team": "LA",
           "position": "QB",
-          "value": 0.4824,
-          "sample": 369,
-          "required": 161.8,
-          "team_games_played": 11
+          "value": 0.4852,
+          "sample": 439,
+          "required": 176.5,
+          "team_games_played": 12
         }
       ]
     },
@@ -738,7 +738,7 @@
       "source": "nflreadr::load_pbp()",
       "refresh": "pipeline_and_evening",
       "formula": "sacks / dropbacks",
-      "candidates": 90,
+      "candidates": 91,
       "qualified_count": 32,
       "excluded_no_value": 0,
       "notes": null,
@@ -771,10 +771,10 @@
           "player": "Kirk Cousins",
           "team": "MIN",
           "position": "QB",
-          "value": 0.037,
-          "sample": 433,
-          "required": 161.8,
-          "team_games_played": 11
+          "value": 0.0377,
+          "sample": 477,
+          "required": 176.5,
+          "team_games_played": 12
         },
         {
           "rank": 4,
@@ -782,10 +782,10 @@
           "player": "Bo Nix",
           "team": "DEN",
           "position": "QB",
-          "value": 0.0388,
-          "sample": 387,
-          "required": 161.8,
-          "team_games_played": 11
+          "value": 0.0386,
+          "sample": 415,
+          "required": 176.5,
+          "team_games_played": 12
         },
         {
           "rank": 5,
@@ -876,7 +876,7 @@
       "source": "nflreadr::load_pbp()",
       "refresh": "pipeline_and_evening",
       "formula": "interceptions / pass attempts (sacks and scrambles excluded)",
-      "candidates": 90,
+      "candidates": 91,
       "qualified_count": 32,
       "excluded_no_value": 2,
       "notes": null,
@@ -1014,10 +1014,10 @@
       "source": "nflreadr::load_player_stats(summary_level = \"week\") + load_snap_counts()",
       "refresh": "pipeline_and_evening",
       "formula": "sum(rushing yards) / games played",
-      "candidates": 282,
-      "qualified_count": 205,
+      "candidates": 285,
+      "qualified_count": 207,
       "excluded_no_value": 0,
-      "notes": "5 of 287 pool players have no linked snap-count rows and cannot be ranked.",
+      "notes": "6 of 291 pool players have no linked snap-count rows and cannot be ranked.",
       "leaders": [
         {
           "rank": 1,
@@ -1152,8 +1152,8 @@
       "source": "nflreadr::load_pbp()",
       "refresh": "pipeline_and_evening",
       "formula": "sum(epa) / designed carries",
-      "candidates": 287,
-      "qualified_count": 45,
+      "candidates": 291,
+      "qualified_count": 44,
       "excluded_no_value": 0,
       "notes": null,
       "leaders": [
@@ -1174,10 +1174,10 @@
           "player": "Chuba Hubbard",
           "team": "CAR",
           "position": "RB",
-          "value": 0.1118,
-          "sample": 213,
-          "required": 64.7,
-          "team_games_played": 11
+          "value": 0.116,
+          "sample": 224,
+          "required": 70.6,
+          "team_games_played": 12
         },
         {
           "rank": 3,
@@ -1207,10 +1207,10 @@
           "player": "James Cook",
           "team": "BUF",
           "position": "RB",
-          "value": 0.0797,
-          "sample": 241,
-          "required": 64.7,
-          "team_games_played": 11
+          "value": 0.0722,
+          "sample": 256,
+          "required": 70.6,
+          "team_games_played": 12
         },
         {
           "rank": 6,
@@ -1258,14 +1258,14 @@
         },
         {
           "rank": 10,
-          "player_id": "00-0036875",
-          "player": "Rhamondre Stevenson",
-          "team": "NE",
+          "player_id": "00-0041496",
+          "player": "Jonah Coleman",
+          "team": "DEN",
           "position": "RB",
-          "value": 0.0246,
-          "sample": 126,
-          "required": 64.7,
-          "team_games_played": 11
+          "value": 0.0331,
+          "sample": 104,
+          "required": 70.6,
+          "team_games_played": 12
         }
       ]
     },
@@ -1290,8 +1290,8 @@
       "source": "nflreadr::load_pbp()",
       "refresh": "pipeline_and_evening",
       "formula": "sum(success) / designed carries",
-      "candidates": 287,
-      "qualified_count": 45,
+      "candidates": 291,
+      "qualified_count": 44,
       "excluded_no_value": 0,
       "notes": null,
       "leaders": [
@@ -1330,23 +1330,23 @@
         },
         {
           "rank": 4,
-          "player_id": "00-0037248",
-          "player": "James Cook",
-          "team": "BUF",
-          "position": "RB",
-          "value": 0.4855,
-          "sample": 241,
-          "required": 64.7,
-          "team_games_played": 11
-        },
-        {
-          "rank": 5,
           "player_id": "00-0041013",
           "player": "Emmett Johnson",
           "team": "KC",
           "position": "RB",
           "value": 0.4831,
           "sample": 89,
+          "required": 70.6,
+          "team_games_played": 12
+        },
+        {
+          "rank": 5,
+          "player_id": "00-0037248",
+          "player": "James Cook",
+          "team": "BUF",
+          "position": "RB",
+          "value": 0.4766,
+          "sample": 256,
           "required": 70.6,
           "team_games_played": 12
         },
@@ -1374,6 +1374,17 @@
         },
         {
           "rank": 8,
+          "player_id": "00-0036555",
+          "player": "Chuba Hubbard",
+          "team": "CAR",
+          "position": "RB",
+          "value": 0.4643,
+          "sample": 224,
+          "required": 70.6,
+          "team_games_played": 12
+        },
+        {
+          "rank": 9,
           "player_id": "00-0038134",
           "player": "Kenneth Walker III",
           "team": "KC",
@@ -1384,26 +1395,15 @@
           "team_games_played": 12
         },
         {
-          "rank": 9,
-          "player_id": "00-0036555",
-          "player": "Chuba Hubbard",
-          "team": "CAR",
-          "position": "RB",
-          "value": 0.4554,
-          "sample": 213,
-          "required": 64.7,
-          "team_games_played": 11
-        },
-        {
           "rank": 10,
           "player_id": "00-0041496",
           "player": "Jonah Coleman",
           "team": "DEN",
           "position": "RB",
-          "value": 0.4535,
-          "sample": 86,
-          "required": 64.7,
-          "team_games_played": 11
+          "value": 0.4615,
+          "sample": 104,
+          "required": 70.6,
+          "team_games_played": 12
         }
       ]
     },
@@ -1566,10 +1566,10 @@
       "source": "nflreadr::load_player_stats(summary_level = \"week\") + load_snap_counts()",
       "refresh": "pipeline_and_evening",
       "formula": "sum(receiving yards) / games played",
-      "candidates": 476,
+      "candidates": 477,
       "qualified_count": 357,
       "excluded_no_value": 0,
-      "notes": "2 of 478 pool players have no linked snap-count rows and cannot be ranked.",
+      "notes": "2 of 479 pool players have no linked snap-count rows and cannot be ranked.",
       "leaders": [
         {
           "rank": 1,
@@ -1704,29 +1704,29 @@
       "source": "nflreadr::load_player_stats(summary_level = \"week\")",
       "refresh": "pipeline_and_evening",
       "formula": "sum(receptions)",
-      "candidates": 1887,
-      "qualified_count": 453,
+      "candidates": 1891,
+      "qualified_count": 455,
       "excluded_no_value": 0,
       "notes": null,
       "leaders": [
         {
           "rank": 1,
+          "player_id": "00-0037744",
+          "player": "Trey McBride",
+          "team": "ARI",
+          "position": "TE",
+          "value": 96,
+          "sample": null,
+          "required": null,
+          "team_games_played": 13
+        },
+        {
+          "rank": 2,
           "player_id": "00-0036358",
           "player": "CeeDee Lamb",
           "team": "DAL",
           "position": "WR",
           "value": 95,
-          "sample": null,
-          "required": null,
-          "team_games_played": 12
-        },
-        {
-          "rank": 2,
-          "player_id": "00-0037744",
-          "player": "Trey McBride",
-          "team": "ARI",
-          "position": "TE",
-          "value": 93,
           "sample": null,
           "required": null,
           "team_games_played": 12
@@ -1799,22 +1799,22 @@
         },
         {
           "rank": 9,
-          "player_id": "00-0040667",
-          "player": "Matthew Golden",
-          "team": "GB",
+          "player_id": "00-0036322",
+          "player": "Justin Jefferson",
+          "team": "MIN",
           "position": "WR",
-          "value": 65,
+          "value": 68,
           "sample": null,
           "required": null,
           "team_games_played": 12
         },
         {
           "rank": 10,
-          "player_id": "00-0037238",
-          "player": "Drake London",
-          "team": "ATL",
+          "player_id": "00-0040124",
+          "player": "Tetairoa McMillan",
+          "team": "CAR",
           "position": "WR",
-          "value": 64,
+          "value": 66,
           "sample": null,
           "required": null,
           "team_games_played": 12
@@ -1842,8 +1842,8 @@
       "source": "nflreadr::load_pbp()",
       "refresh": "pipeline_and_evening",
       "formula": "sum(epa) / targets",
-      "candidates": 478,
-      "qualified_count": 69,
+      "candidates": 479,
+      "qualified_count": 68,
       "excluded_no_value": 0,
       "notes": null,
       "leaders": [
@@ -1930,10 +1930,10 @@
           "player": "T.J. Hockenson",
           "team": "MIN",
           "position": "TE",
-          "value": 0.4158,
-          "sample": 57,
-          "required": 51.8,
-          "team_games_played": 11
+          "value": 0.4364,
+          "sample": 61,
+          "required": 56.5,
+          "team_games_played": 12
         },
         {
           "rank": 9,
@@ -1980,8 +1980,8 @@
       "source": "nflreadr::load_pbp()",
       "refresh": "pipeline_and_evening",
       "formula": "receptions / targets",
-      "candidates": 478,
-      "qualified_count": 69,
+      "candidates": 479,
+      "qualified_count": 68,
       "excluded_no_value": 0,
       "notes": null,
       "leaders": [
@@ -1998,6 +1998,17 @@
         },
         {
           "rank": 2,
+          "player_id": "00-0035229",
+          "player": "T.J. Hockenson",
+          "team": "MIN",
+          "position": "TE",
+          "value": 0.8197,
+          "sample": 61,
+          "required": 56.5,
+          "team_games_played": 12
+        },
+        {
+          "rank": 3,
           "player_id": "00-0039066",
           "player": "Michael Mayer",
           "team": "LV",
@@ -2008,7 +2019,7 @@
           "team_games_played": 12
         },
         {
-          "rank": 3,
+          "rank": 4,
           "player_id": "00-0039139",
           "player": "Jahmyr Gibbs",
           "team": "DET",
@@ -2017,17 +2028,6 @@
           "sample": 68,
           "required": 56.5,
           "team_games_played": 12
-        },
-        {
-          "rank": 4,
-          "player_id": "00-0035229",
-          "player": "T.J. Hockenson",
-          "team": "MIN",
-          "position": "TE",
-          "value": 0.807,
-          "sample": 57,
-          "required": 51.8,
-          "team_games_played": 11
         },
         {
           "rank": 5,
@@ -2057,10 +2057,10 @@
           "player": "Trey McBride",
           "team": "ARI",
           "position": "TE",
-          "value": 0.7623,
-          "sample": 122,
-          "required": 56.5,
-          "team_games_played": 12
+          "value": 0.7619,
+          "sample": 126,
+          "required": 61.2,
+          "team_games_played": 13
         },
         {
           "rank": 8,
@@ -2118,8 +2118,8 @@
       "source": "nflreadr::load_player_stats(summary_level = \"week\")",
       "refresh": "pipeline_and_evening",
       "formula": "sum(def_sacks)",
-      "candidates": 1887,
-      "qualified_count": 383,
+      "candidates": 1891,
+      "qualified_count": 384,
       "excluded_no_value": 0,
       "notes": null,
       "leaders": [
@@ -2136,6 +2136,17 @@
         },
         {
           "rank": 2,
+          "player_id": "00-0036914",
+          "player": "Greg Rousseau",
+          "team": "BUF",
+          "position": "LB",
+          "value": 12,
+          "sample": null,
+          "required": null,
+          "team_games_played": 12
+        },
+        {
+          "rank": 3,
           "player_id": "00-0041026",
           "player": "David Bailey",
           "team": "NYJ",
@@ -2146,23 +2157,12 @@
           "team_games_played": 12
         },
         {
-          "rank": 2,
+          "rank": 3,
           "player_id": "00-0039108",
           "player": "Will Anderson Jr.",
           "team": "HOU",
           "position": "DE",
           "value": 11.5,
-          "sample": null,
-          "required": null,
-          "team_games_played": 11
-        },
-        {
-          "rank": 4,
-          "player_id": "00-0036914",
-          "player": "Greg Rousseau",
-          "team": "BUF",
-          "position": "LB",
-          "value": 11,
           "sample": null,
           "required": null,
           "team_games_played": 11
@@ -2187,7 +2187,7 @@
           "value": 10,
           "sample": null,
           "required": null,
-          "team_games_played": 11
+          "team_games_played": 12
         },
         {
           "rank": 6,
@@ -2256,8 +2256,8 @@
       "source": "nflreadr::load_player_stats(summary_level = \"week\")",
       "refresh": "pipeline_and_evening",
       "formula": "sum(def_interceptions)",
-      "candidates": 1887,
-      "qualified_count": 177,
+      "candidates": 1891,
+      "qualified_count": 179,
       "excluded_no_value": 0,
       "notes": null,
       "leaders": [
@@ -2292,7 +2292,7 @@
           "value": 5,
           "sample": null,
           "required": null,
-          "team_games_played": 11
+          "team_games_played": 12
         },
         {
           "rank": 2,
@@ -2303,7 +2303,7 @@
           "value": 5,
           "sample": null,
           "required": null,
-          "team_games_played": 11
+          "team_games_played": 12
         },
         {
           "rank": 2,
@@ -2394,8 +2394,8 @@
       "source": "nflreadr::load_player_stats(summary_level = \"week\")",
       "refresh": "pipeline_and_evening",
       "formula": "sum(def_tackles_for_loss)",
-      "candidates": 1887,
-      "qualified_count": 534,
+      "candidates": 1891,
+      "qualified_count": 537,
       "excluded_no_value": 0,
       "notes": null,
       "leaders": [
@@ -2474,7 +2474,7 @@
           "value": 13,
           "sample": null,
           "required": null,
-          "team_games_played": 11
+          "team_games_played": 12
         },
         {
           "rank": 8,
@@ -2500,10 +2500,10 @@
         },
         {
           "rank": 9,
-          "player_id": "00-0040685",
-          "player": "Mason Graham",
-          "team": "CLE",
-          "position": "DT",
+          "player_id": "00-0033336",
+          "player": "Eric Wilson",
+          "team": "MIN",
+          "position": "LB",
           "value": 11,
           "sample": null,
           "required": null,
@@ -3036,6 +3036,6 @@
     "pfr_rush": "nflreadr::load_pfr_advstats(stat_type = \"rush\") (09:00 pipeline)",
     "pfr_def": "nflreadr::load_pfr_advstats(stat_type = \"def\") (09:00 pipeline)",
     "study": "tools/leader_reliability_study.R at 75998e2d55f705d76f4ee4530829d01f81122894",
-    "evening_refresh": "Non-model cards rebuilt by tools/refresh_live_results.R from the nflverse release files at 2026-12-06T22:27:23Z; total EPA copied from the 09:00 run"
+    "evening_refresh": "Non-model cards rebuilt by tools/refresh_live_results.R from the nflverse release files at 2026-12-07T05:00:27Z; total EPA copied from the 09:00 run"
   }
 }
