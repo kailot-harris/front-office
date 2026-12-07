@@ -7,6 +7,7 @@ import rostersFile from '../../public/data/live_qb_rosters.json';
 import { parseLiveQbRosters } from '@/lib/live/qbChange';
 import synthetic from '../fixtures/live/wp_model_synthetic.json';
 import { parseLiveWpModel, type LiveWpModel } from '@/lib/live/situationWp';
+import type { AccountabilityGameInput } from '@/lib/live/accountability';
 
 const NOW = new Date('2026-12-06T19:30:00Z'); // 2:30 PM ET, Sunday Dec 6
 const games: LiveTrackedGame[] = [
@@ -234,5 +235,35 @@ describe('LiveToday with the situation-aware model (NFL_analytics#281)', () => {
     expect(screen.queryByTestId('qb-shift-2026_13_KC_LA')).toBeNull();
     expect(homePct()).toBe(base);
     view.unmount();
+  });
+
+  // #306: the accountability bar. It is fed by live_accountability.json, which only ever
+  // holds logged pre-game forecasts, and renders above the cards whenever anything is graded.
+  it('shows the model record, Brier score and biggest upset, and hides the bar with nothing graded', async () => {
+    mockFetch({ events: [ev('401873098', ['ATL', '17', '1'], ['DET', '14', '8'], 4, 120, 'in', 'STATUS_IN_PROGRESS')] });
+    const graded = (over: Partial<AccountabilityGameInput>): AccountabilityGameInput => ({
+      game_id: '2026_11_KC_BUF', game_date: '2026-11-23', home_team: 'BUF', away_team: 'KC', is_completed: true,
+      projection_basis: 'logged_pregame', predicted_winner: 'BUF', home_win_prob: 0.6,
+      actual_winner: 'BUF', correct: true, ...over,
+    });
+    const rows = [
+      graded({ game_id: '2026_11_KC_BUF' }),
+      graded({ game_id: '2026_11_NYJ_MIA', home_team: 'MIA', away_team: 'NYJ', home_win_prob: 0.8, predicted_winner: 'MIA', actual_winner: 'NYJ', correct: false }),
+      // A back-test row must never be counted, even if one reaches the browser.
+      graded({ game_id: '2026_11_LV_DEN', projection_basis: 'backtest_preweek' }),
+    ];
+    const view = render(<LiveToday games={[games[0]]} sigma={12.6} accountabilityGames={rows} accountabilityStartDate="2026-11-16" now={NOW} />);
+    const bar = await screen.findByTestId('live-accountability-bar');
+    expect(bar.textContent).toContain('logged since 2026-11-16');
+    expect(bar.textContent).toContain('1/2');     // the back-test row is not graded
+    expect(bar.textContent).toContain('(50.0%)');
+    expect(bar.textContent).toContain('Brier 0.400');
+    expect(bar.textContent).toContain('Upsets 1');
+    expect(bar.textContent).toContain('NYJ over MIA at 20%');
+    view.unmount();
+
+    render(<LiveToday games={[games[0]]} sigma={12.6} now={NOW} />);
+    await waitFor(() => expect(screen.getByTestId('live-card-2026_13_DET_ATL')).toBeTruthy());
+    expect(screen.queryByTestId('live-accountability-bar')).toBeNull();
   });
 });

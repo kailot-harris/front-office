@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "sport": "nfl",
-  "generated_at": "2026-12-06T23:55:08Z",
+  "generated_at": "2026-12-07T02:49:36Z",
   "schedule_through_date": "2026-12-06",
   "datasets": {
     "clutch_leverage_metrics.json": {
@@ -43,12 +43,25 @@
       "max_lag_days": 8,
       "lifecycle": "live"
     },
+    "live_accountability.json": {
+      "builder": "export_live_accountability.R",
+      "description": "Completed games the live companion grades the model on, with each pre-game pick and the result.",
+      "generated_at": "2026-12-07T02:29:28Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "2ad581b719ec28191dcedd6e4a79cf61f4a53f08f0c17d351fd2dd6f5abb09bd",
+      "through_date": "2026-12-06",
+      "through_date_source": "payload:games[].game_date (latest graded game)",
+      "static": false,
+      "max_lag_days": 8,
+      "lifecycle": "live",
+      "coverage_note": null
+    },
     "live_params.json": {
       "builder": "export_live_params.R",
       "description": "Model settings used to compute live in-game win probability.",
-      "generated_at": "2026-12-06T22:20:37Z",
+      "generated_at": "2026-12-07T02:31:34Z",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "083bf02ecd5e215a53305fdb1b8c6172f0f01e8a5eea3d50d95726327e11be27",
+      "content_sha256": "ecfa2a95c3f883e1f94b1743c0d3237e296e060032f4de85ac3ed4555ed03598",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "coverage_note": "Model constants for the in-game live layer (config.R); carries no game date",
@@ -68,6 +81,19 @@
       "static": false,
       "max_lag_days": 8,
       "lifecycle": "live"
+    },
+    "live_season_lines.json": {
+      "builder": "export_live_season_lines.R",
+      "description": "Each offensive player's season totals, the norm the live companion compares tonight's box score with.",
+      "generated_at": "2026-12-07T02:48:28Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "e3e353f511ce7a65a4529aaa8f11747d1a96b9bf0a6e7f0df76e1777797e5495",
+      "through_date": "2026-12-06",
+      "through_date_source": "payload:through_date (latest game date the season totals include)",
+      "static": false,
+      "max_lag_days": 8,
+      "lifecycle": "live",
+      "coverage_note": null
     },
     "live_wp_model.json": {
       "builder": "tools/live_wp_model/run_bakeoff.R",

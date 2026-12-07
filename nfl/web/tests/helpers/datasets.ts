@@ -75,6 +75,14 @@ export const LANDING_DIGEST_FILE = 'landing_digest.json';
 export const LIVE_PARAMS_FILE = 'live_params.json';
 export const TEAM_CROSSWALK_FILE = 'nfl_team_crosswalk.json';
 export const LIVE_QB_ROSTERS_FILE = 'live_qb_rosters.json';
+export const LIVE_ACCOUNTABILITY_FILE = 'live_accountability.json';
+/**
+ * Season totals per offensive player, keyed by ESPN athlete id (NFL_analytics#307 phase 1),
+ * written by export_live_season_lines.R (Stage 14.4d). The season norm the companion's
+ * Hot & cold tab compares tonight's box score with; contract is
+ * live_season_lines.contract.test.ts.
+ */
+export const LIVE_SEASON_LINES_FILE = 'live_season_lines.json';
 /** Situation-aware live WP model (NFL_analytics#281), read by getLiveWpModel and checked by situationWpParity.test.ts. */
 export const LIVE_WP_MODEL_FILE = 'live_wp_model.json';
 

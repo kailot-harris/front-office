@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-06T22:20:37Z",
+  "generated_at": "2026-12-07T02:31:34Z",
   "schema_version": 1,
   "sport": "nfl",
   "season": 2026,
-  "model_version": "ensemble_ridge_elo@6bb7b47a9e34",
+  "model_version": "ensemble_ridge_elo@0df126e2b4f2",
   "model": {
     "id": "ensemble_ridge_elo",
-    "code_commit": "6bb7b47a9e34f4b52546c6d527eb6fdb4caa421f"
+    "code_commit": "0df126e2b4f211eb06089dfab6a171f050acc744"
   },
   "win_probability": {
     "margin_sigma": 12.6,
@@ -25,6 +25,7 @@
   },
   "qb_injury_rating_penalty_pts": 1.6,
   "game_minutes": 60,
+  "accountability_start_date": "2026-11-16",
   "sources": {
     "margin_sigma": "config.R NFL_MARGIN_SIGMA",
     "home_field_advantage_pts": "config.R NFL_HCA",
@@ -36,6 +37,7 @@
     "season_carryover": "tools/elo_model.R ELO_SEASON_CARRYOVER",
     "qb_injury_rating_penalty_pts": "config.R QB_INJURY_RATING_PENALTY_PTS",
     "game_minutes": "config.R NFL_GAME_MINUTES",
+    "accountability_start_date": "config.R LIVE_ACCOUNTABILITY_START_DATE",
     "model_id": "config.R NFL_PREGAME_MODEL_ID",
     "code_commit": "git rev-parse HEAD at export time"
   }

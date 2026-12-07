@@ -884,6 +884,16 @@ WEB_JSON_TEAM_CROSSWALK  <- file.path(WEB_DATA_DIR, "nfl_team_crosswalk.json")
 WEB_LIVE_LAYER_FILES     <- c(WEB_JSON_LIVE_PARAMS, WEB_JSON_TEAM_CROSSWALK)
 LIVE_PARAMS_SCHEMA_VERSION   <- 1L
 TEAM_CROSSWALK_SCHEMA_VERSION <- 1L
+# Public model accountability (NFL_analytics#306), mirroring NBA's
+# LIVE_ACCOUNTABILITY_START_DATE. The live companion grades the model only from this
+# date onward, and only on rows the prediction log wrote as LOGGED_PREGAME, so a bad
+# stretch is shown publicly and a backfill can never be mixed into live accuracy.
+#
+# 2026-11-16 is the first LOGGED_PREGAME gameday in cache/prediction_accuracy_log.rds;
+# everything earlier in that log is BACKTEST_PREWEEK, which is not a live forecast.
+LIVE_ACCOUNTABILITY_START_DATE <- "2026-11-16"
+WEB_JSON_LIVE_ACCOUNTABILITY <- file.path(WEB_DATA_DIR, "live_accountability.json")
+LIVE_ACCOUNTABILITY_SCHEMA_VERSION <- 1L
 # Identifier of the production pre-game model whose constants live_params.json exports: the
 # ensemble of the Ridge-Massey margin and the Elo margin built in team_ratings_engine.R (the
 # name the backtests in this file already use for it). live_params.json pairs it with the git
@@ -1119,6 +1129,31 @@ LIVE_QB_CHANGE_REPORT   <- file.path("docs", "live_qb_change_backtest.md")
 # run. It is declared as that stage's own strict output in run_full_pipeline.R.
 WEB_JSON_LIVE_QB_ROSTERS        <- file.path(WEB_DATA_DIR, "live_qb_rosters.json")
 LIVE_QB_ROSTERS_SCHEMA_VERSION  <- 1L
+
+# ------------------------------------------------------------------------------------------
+# Live season lines (#307) — the season norm the companion's Hot & cold tab compares to
+# ------------------------------------------------------------------------------------------
+# web/public/data/live_season_lines.json, written by export_live_season_lines.R every pipeline
+# run (Stage 14.4d). One season total line per offensive player, keyed by ESPN athlete id,
+# because that is the only player id ESPN's live box score returns. Declared as that stage's
+# own strict output (not a WEB_DATA_FILES member), the same way live_qb_rosters.json is.
+WEB_JSON_LIVE_SEASON_LINES         <- file.path(WEB_DATA_DIR, "live_season_lines.json")
+LIVE_SEASON_LINES_SCHEMA_VERSION   <- 1L
+# Season type the lines cover. The live companion compares tonight's box score with a
+# regular-season norm; mixing postseason games into the same average would change the
+# denominator mid-January without the UI saying so.
+LIVE_SEASON_LINES_SEASON_TYPE      <- "REG"
+# A player is exported only with at least one of passing attempts, carries or targets on the
+# season: those are the three categories the tab compares, and a line of all zeros would make
+# every snap look like a career night. Kickers, punters and pure defenders are therefore absent.
+LIVE_SEASON_LINES_MIN_TOUCHES      <- 1L
+# gsis_id -> espn_id comes from nflreadr::load_players() (CACHE_LEADERS_PLAYERS), with
+# nflreadr::load_ff_playerids() (player_id_crosswalk.R) as the fallback for the few rows it
+# misses. Measured 2026-12-06 on the 2026 regular season: 1884/1887 players (99.8%) matched
+# through load_players() alone, 83.7% through the ff crosswalk alone. The export stop()s below
+# this rate rather than publishing a mostly-unjoinable file, since the UI fails silently (a
+# player with no line is simply not graded) and would otherwise hide the breakage.
+LIVE_SEASON_LINES_MIN_MATCH_RATE   <- 0.95
 
 # ------------------------------------------------------------------------------------------
 # Live WP model (#281)

@@ -99,6 +99,7 @@ build_live_params <- function(now = Sys.time(), commit = .lp_git_commit()) {
     ),
     qb_injury_rating_penalty_pts = QB_INJURY_RATING_PENALTY_PTS,
     game_minutes = NFL_GAME_MINUTES,
+    accountability_start_date = LIVE_ACCOUNTABILITY_START_DATE,
     sources = list(
       margin_sigma = "config.R NFL_MARGIN_SIGMA",
       home_field_advantage_pts = "config.R NFL_HCA",
@@ -110,6 +111,7 @@ build_live_params <- function(now = Sys.time(), commit = .lp_git_commit()) {
       season_carryover = "tools/elo_model.R ELO_SEASON_CARRYOVER",
       qb_injury_rating_penalty_pts = "config.R QB_INJURY_RATING_PENALTY_PTS",
       game_minutes = "config.R NFL_GAME_MINUTES",
+      accountability_start_date = "config.R LIVE_ACCOUNTABILITY_START_DATE",
       model_id = "config.R NFL_PREGAME_MODEL_ID",
       code_commit = "git rev-parse HEAD at export time"
     )

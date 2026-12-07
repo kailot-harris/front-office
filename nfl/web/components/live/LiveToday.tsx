@@ -23,6 +23,7 @@ import { activeShiftPts, adjustPregameMargin, type LiveQbRosters } from '@/lib/l
 import { useLiveScoreboard } from './useLiveFeed';
 import { GameDetail } from './GameDetail';
 import { consumeLiveParam } from '@/lib/live/liveDeepLink';
+import { computeAccountability, type AccountabilityGameInput } from '@/lib/live/accountability';
 import { LiveWallBanner } from './LiveWallPromo';
 
 export interface LiveTrackedGame {
@@ -43,6 +44,10 @@ export interface LiveTodayProps {
   wpModel?: LiveWpModel | null;
   /** live_qb_rosters.json: QB-change badge in the followed game's detail, and the fitted margin shift for that game. */
   qbRosters?: LiveQbRosters | null;
+  /** live_accountability.json: logged, completed games for the public accountability bar (#306). */
+  accountabilityGames?: readonly AccountabilityGameInput[];
+  /** Start date for logged accountability (config.R LIVE_ACCOUNTABILITY_START_DATE, via live_params.json). */
+  accountabilityStartDate?: string;
   /** Test hook: the clock used to decide which games are "today". */
   now?: Date;
 }
@@ -219,7 +224,15 @@ function LiveCard({ tracked, live, invalid, feedDown, sigma, model, open, onTogg
   );
 }
 
-export function LiveToday({ games, sigma, wpModel, qbRosters = null, now }: LiveTodayProps) {
+export function LiveToday({
+  games,
+  sigma,
+  wpModel,
+  qbRosters = null,
+  accountabilityGames = [],
+  accountabilityStartDate = '',
+  now,
+}: LiveTodayProps) {
   const model = wpModel && wpModel.status === 'shipped' ? wpModel : null;
   // "Today" is decided in the browser after mount: the page is prerendered on the build date,
   // so deciding it during render would mismatch on hydration whenever the reader's date differs.
@@ -233,6 +246,12 @@ export function LiveToday({ games, sigma, wpModel, qbRosters = null, now }: Live
     return games.filter((g) => dates.has(g.game_date));
   }, [games, clientNow]);
   const ids = useMemo(() => today.map((g) => g.event_id), [today]);
+  // The model's own record since the start date, computed from the logged rows only. It does not
+  // depend on the live feed, so it is stable while scores move.
+  const accountability = useMemo(
+    () => computeAccountability(accountabilityGames, accountabilityStartDate),
+    [accountabilityGames, accountabilityStartDate],
+  );
   const feed = useLiveScoreboard(ids);
   const [openId, setOpenId] = useState<string | null>(null);
 
@@ -300,6 +319,37 @@ export function LiveToday({ games, sigma, wpModel, qbRosters = null, now }: Live
       </p>
       {/* #305: promotion for the Live wall, which ranks every game in progress in one grid. */}
       <LiveWallBanner liveCount={liveNow.length} />
+      {accountability.graded > 0 && (
+        <div
+          data-testid="live-accountability-bar"
+          className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-slate-800 bg-surface-raised/60 px-3.5 py-2 text-xs font-mono text-slate-300"
+        >
+          <span className="text-slate-400 uppercase tracking-wide text-[11px]">
+            Model accountability (logged since {accountability.sinceDate})
+          </span>
+          <span>
+            <strong className="text-white">
+              {accountability.correct}/{accountability.graded}
+            </strong>{' '}
+            ({accountability.accuracyPct?.toFixed(1)}%)
+          </span>
+          {accountability.brierScore != null && (
+            <span>
+              Brier <strong className="text-white">{accountability.brierScore.toFixed(3)}</strong>
+            </span>
+          )}
+          <span>
+            Upsets <strong className="text-white">{accountability.upsetCount}</strong>
+            {accountability.biggestUpset && (
+              <span className="text-slate-400">
+                {' '}
+                (biggest: {accountability.biggestUpset.winner} over {accountability.biggestUpset.loser} at{' '}
+                {pct(accountability.biggestUpset.winnerPregameProb)})
+              </span>
+            )}
+          </span>
+        </div>
+      )}
       <div className="grid gap-3 md:grid-cols-2">
         {today.map((g) => (
           <LiveCard

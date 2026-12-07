@@ -19,12 +19,25 @@
          Delete each link on its own first, never recursively, for example
          `cmd /c rmdir "<link>"` or `[System.IO.Directory]::Delete("<link>", $false)`,
          then run this script again.
-      4. Only then runs `git worktree remove` (never --force: git still refuses a
+      4. Looks for live processes running out of the worktree (a hung `vitest run`,
+         a `next` build, an editor). Windows will not let git delete a file another
+         process holds open, and git's own failure path is not atomic: on 2026-12-07
+         it deregistered `.nfl-worktrees/livewall-resort-flake` and deleted most of
+         its files, then failed on `web/` with "Invalid argument" because a
+         `vitest run` started four hours earlier still held `web/node_modules`. The
+         result was a half-deleted tree that `git worktree list` no longer mentioned.
+         Refusing up front is the only way to keep that from happening again.
+      5. Only then runs `git worktree remove` (never --force: git still refuses a
          worktree with uncommitted changes).
+      6. If the removal fails anyway, re-reads the actual state (still registered?
+         directory still there? `.git` file still there?) and says which of the three
+         it found, because "the command failed" and "nothing happened" are not the
+         same thing.
 
     Two modes:
-      -WhatIf   read-only check: runs steps 1-3 and changes nothing.
-                Exit 0 = no links; exit 1 = links found (each listed).
+      -WhatIf   read-only check: runs steps 1-4 and changes nothing.
+                Exit 0 = nothing blocking; exit 1 = links found (each listed);
+                exit 7 = a process is running out of the worktree.
       (no flag) guarded removal: steps 1-4.
 
     "This repository" is the one this script lives in (its parent folder's repo).
@@ -38,8 +51,10 @@
 .NOTES
     Exit codes: 0 removed (or -WhatIf found nothing blocking), 1 links found,
     2 path is the primary checkout, 3 path is not a registered worktree,
-    4 the scan could not read part of the worktree, 5 git worktree remove failed,
-    6 this script's folder is not inside a git repository.
+    4 the scan could not read part of the worktree, 5 git worktree remove failed
+    and the worktree is intact, 6 this script's folder is not inside a git
+    repository, 7 a live process is running out of the worktree, 8 the removal
+    failed partway and the worktree is now in a half-removed state.
 #>
 [CmdletBinding(SupportsShouldProcess = $true)]
 param(
@@ -134,12 +149,77 @@ if ($unreadable.Count -gt 0) {
     exit 4
 }
 
-Write-Host "[OK] '$target' is a registered worktree with no links."
+# Live processes running out of the worktree. Windows refuses to delete a file another
+# process holds open, and git's removal is not atomic: it deregisters the worktree and
+# deletes what it can, so one held file leaves a half-removed tree that no longer shows
+# up in `git worktree list`. Checking first is what keeps that from happening.
+$holders = New-Object System.Collections.Generic.List[object]
+$targetPrefix = $target + [System.IO.Path]::DirectorySeparatorChar
+# Load the CIM cmdlets with -WhatIf suppressed: under -WhatIf, auto-loading the module
+# narrates every alias it sets ("What if: ... Set Alias"), burying the real output.
+# Import-Module takes no -WhatIf of its own, so the preference is what has to be set.
+$savedWhatIf = $WhatIfPreference
+$WhatIfPreference = $false
+Import-Module CimCmdlets -ErrorAction SilentlyContinue
+$WhatIfPreference = $savedWhatIf
+try {
+    foreach ($proc in Get-CimInstance Win32_Process -ErrorAction Stop) {
+        $cmd = $proc.CommandLine
+        $exe = $proc.ExecutablePath
+        $hit = $false
+        foreach ($field in @($cmd, $exe)) {
+            if ($field -and ($field.IndexOf($targetPrefix, [System.StringComparison]::OrdinalIgnoreCase) -ge 0)) { $hit = $true }
+        }
+        if ($hit -and $proc.ProcessId -ne $PID) { $holders.Add($proc) }
+    }
+} catch {
+    # No process inventory (no WMI, or no permission): say so rather than implying a clean check.
+    Write-Host "[WARN] Could not list running processes, so this script cannot tell whether one is"
+    Write-Host "       running out of '$target'. If the removal fails on a held file, close whatever"
+    Write-Host "       is using the worktree and run this script again."
+}
+if ($holders.Count -gt 0) {
+    Write-Host "[REFUSED] $($holders.Count) running process(es) are using '$target'. git worktree remove"
+    Write-Host "          would deregister the worktree, delete what it can, and then fail on the files"
+    Write-Host "          they hold open, leaving a half-removed tree:"
+    foreach ($h in $holders) {
+        $line = $h.CommandLine
+        if (-not $line) { $line = $h.ExecutablePath }
+        if (-not $line) { $line = '(no command line reported)' }
+        if ($line.Length -gt 160) { $line = $line.Substring(0, 160) + '...' }
+        Write-Host "  - pid $($h.ProcessId) $($h.Name): $line"
+    }
+    Write-Host "Stop each one (it is finished work in a worktree you are deleting), then run this script again."
+    exit 7
+}
+
+Write-Host "[OK] '$target' is a registered worktree with no links and no process using it."
 if ($PSCmdlet.ShouldProcess($target, 'git worktree remove')) {
     & git -C $repoDir worktree remove $target
     if ($LASTEXITCODE -ne 0) {
-        Write-Host "[ERROR] git worktree remove failed (exit $LASTEXITCODE). Nothing else was done."
-        exit 5
+        $failed = $LASTEXITCODE
+        # git's removal is not atomic, so do not claim nothing happened: go and look.
+        $after = & git -C $repoDir worktree list --porcelain 2>$null
+        $stillRegistered = $false
+        foreach ($line in $after) {
+            if ($line -like 'worktree *' -and ((Get-NormalPath $line.Substring(9)) -ieq $target)) { $stillRegistered = $true }
+        }
+        $dirThere = Test-Path -LiteralPath $target
+        $gitFileThere = Test-Path -LiteralPath (Join-Path $target '.git')
+        if ($stillRegistered -and $dirThere -and $gitFileThere) {
+            Write-Host "[ERROR] git worktree remove failed (exit $failed). The worktree is intact: still"
+            Write-Host "        registered, directory and .git still present. Nothing was changed."
+            exit 5
+        }
+        Write-Host "[PARTIAL] git worktree remove failed (exit $failed) AFTER changing things. Current state:"
+        Write-Host "          registered in git worktree list : $stillRegistered"
+        Write-Host "          directory still on disk          : $dirThere"
+        Write-Host "          .git file still present          : $gitFileThere"
+        Write-Host "          path                             : $target"
+        Write-Host "        This is a half-removed worktree, not an untouched one. Do not repair and"
+        Write-Host "        continue: record the incident, audit every worktree, and report the leftover"
+        Write-Host "        path to the user before deleting anything (see CLAUDE.md, worktree links)."
+        exit 8
     }
     Write-Host "[REMOVED] $target"
 } else {
