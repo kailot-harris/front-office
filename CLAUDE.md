@@ -185,7 +185,14 @@ Rules that follow from this, in order of how often they matter:
 - In this repo, `powershell -NoProfile -ExecutionPolicy Bypass -File tools/remove_worktree.ps1 -Path <worktree> [-WhatIf]`
   enforces this (#151): it refuses the primary checkout, unregistered paths and any worktree that still holds a link
   (listing each, with its target), and only then runs `git worktree remove`. `-WhatIf` is the read-only check
-  (exit 1 = links found).
+  (exit 1 = links found, exit 7 = a live process is running out of the worktree).
+- A worktree with a live process in it is the other way a removal half-succeeds: on 2026-12-07 a `vitest run`
+  started four hours earlier still held `.nfl-worktrees/livewall-resort-flake/web/node_modules`, so
+  `git worktree remove` deregistered the worktree and deleted most of its files before failing with
+  "Invalid argument" — a half-deleted tree that `git worktree list` no longer mentioned. `remove_worktree.ps1`
+  now refuses up front when a process is running out of the target (exit 7, listing each pid and command line),
+  and if a removal fails anyway it re-reads the actual state and reports a half-removed tree as such (exit 8)
+  rather than saying nothing happened. Stop the processes; never kill a process you did not start without asking.
 - The append-only files (`cache/prediction_accuracy_log.rds`, `cache/accuracy_history.rds`, `logs/logs.duckdb`)
   are copied after each scheduled pipeline run to `%USERPROFILE%\front-office-backups\nfl\YYYY-MM-DD\` by
   `tools/backup_accumulated_cache.ps1` (#152; 30 daily folders kept). Restore from there, never from a worktree.
