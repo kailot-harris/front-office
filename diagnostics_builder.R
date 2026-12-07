@@ -103,11 +103,16 @@ build_wnba_diagnostics <- function(calib_df) {
   # Residual distribution (residual = p_win - y_true)
   residuals <- p_win - y_true
   residual_dist <- list(
-    list(bucket = "< -0.4",       count = sum(residuals < -0.4),                     label = "Large Under-forecast"),
-    list(bucket = "-0.4 to -0.2", count = sum(residuals >= -0.4 & residuals < -0.2), label = "Moderate Under-forecast"),
-    list(bucket = "-0.2 to 0.2",  count = sum(residuals >= -0.2 & residuals <= 0.2), label = "Well Calibrated"),
-    list(bucket = "0.2 to 0.4",   count = sum(residuals > 0.2 & residuals <= 0.4),   label = "Moderate Over-forecast"),
-    list(bucket = "> 0.4",        count = sum(residuals > 0.4),                      label = "Large Over-forecast")
+    list(bucket = "< -0.8",       count = sum(residuals < -0.8),                           label = "Extreme Under-forecast"),
+    list(bucket = "-0.8 to -0.6", count = sum(residuals >= -0.8 & residuals < -0.6),       label = "Severe Under-forecast"),
+    list(bucket = "-0.6 to -0.4", count = sum(residuals >= -0.6 & residuals < -0.4),       label = "Large Under-forecast"),
+    list(bucket = "-0.4 to -0.2", count = sum(residuals >= -0.4 & residuals < -0.2),       label = "Moderate Under-forecast"),
+    list(bucket = "-0.2 to 0.0",  count = sum(residuals >= -0.2 & residuals < 0.0),        label = "Slight Under-forecast"),
+    list(bucket = "0.0 to 0.2",   count = sum(residuals >= 0.0 & residuals <= 0.2),        label = "Slight Over-forecast"),
+    list(bucket = "0.2 to 0.4",   count = sum(residuals > 0.2 & residuals <= 0.4),         label = "Moderate Over-forecast"),
+    list(bucket = "0.4 to 0.6",   count = sum(residuals > 0.4 & residuals <= 0.6),         label = "Large Over-forecast"),
+    list(bucket = "0.6 to 0.8",   count = sum(residuals > 0.6 & residuals <= 0.8),         label = "Severe Over-forecast"),
+    list(bucket = "> 0.8",        count = sum(residuals > 0.8),                            label = "Extreme Over-forecast")
   )
 
   # Classification report on the calibration set (period = season, chronological)
