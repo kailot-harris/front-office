@@ -113,6 +113,11 @@ jobs:
     name: Web suite
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 180
+    # The NBA and NFL self-hosted runners share one machine, so each repo's
+    # Playwright server needs its own port; two suites on the default 3100
+    # collide and the second fails with "port already used" (NBA 3101, NFL 3102).
+    env:
+      E2E_PORT: '3102'
     defaults:
       run:
         working-directory: web
