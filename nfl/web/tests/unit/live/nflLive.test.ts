@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import fixture from '../../fixtures/live/espn_summary_kc_la_final.json';
 import { adaptEvent, adaptScoreboard, adaptSummary, lastPlayFrom, parseClock, scoreboardPollMs, type LivePlay } from '@/lib/live/espnAdapter';
 import { formatClock, gameSecondsAt, periodLabel, periodStartGameSec } from '@/lib/live/liveClock';
-import { isClutch, liveHomeWp, ONE_SCORE } from '@/lib/live/liveWp';
+import { isClutch, liveHomeWp, marginNote, ONE_SCORE } from '@/lib/live/liveWp';
 import { keyMoments, RUN_MIN } from '@/lib/live/keyMoments';
 
 describe('NFL live clock', () => {
@@ -31,6 +31,19 @@ describe('NFL live win probability', () => {
     expect(isClutch('in', 4, 400, 3)).toBe(false);
     expect(isClutch('in', 5, 500, 0)).toBe(true);
     expect(isClutch('post', 4, 0, 0)).toBe(false);
+  });
+
+  it('margin note states the scoreboard, not the model', () => {
+    // The case that prompted this: tied on the scoreboard while the model sits far
+    // off a coin flip, so every win-probability signal reads "not close".
+    expect(marginNote('in', 0)).toBe('Tied');
+    expect(marginNote('in', ONE_SCORE)).toBe('One score');
+    expect(marginNote('in', -ONE_SCORE)).toBe('One score');
+    expect(marginNote('in', ONE_SCORE + 1)).toBeNull();
+    // Only while the game is actually in progress.
+    expect(marginNote('post', 0)).toBeNull();
+    expect(marginNote('pre', 0)).toBeNull();
+    expect(marginNote('in', Number.NaN)).toBeNull();
   });
 });
 

@@ -179,3 +179,24 @@ export function isClutch(state: GamePhase, period: number, clockSec: number, lea
   if (state !== 'in' || Math.abs(lead) > ONE_SCORE) return false;
   return period > REGULATION_PERIODS || (period === REGULATION_PERIODS && clockSec <= 300);
 }
+
+/**
+ * How close the scoreboard is right now, independent of the model.
+ *
+ * The wall's other signals are all functions of win probability: the bar, the rank
+ * (wallRank's closeness) and the excitement index. When the model holds a strong
+ * pregame prior, a tied game can sit well off a coin flip and every one of those
+ * signals correctly reads "not close" while the scoreboard a reader is looking at
+ * says otherwise. This is the scoreboard's own view, so the tile can state the plain
+ * fact alongside the forecast rather than appearing to contradict it.
+ *
+ * Shares ONE_SCORE with isClutch; clutch is that margin *and* late, this is that
+ * margin at any point in the game.
+ */
+export type MarginNote = 'Tied' | 'One score';
+
+export function marginNote(state: GamePhase, lead: number): MarginNote | null {
+  if (state !== 'in' || !Number.isFinite(lead)) return null;
+  if (lead === 0) return 'Tied';
+  return Math.abs(lead) <= ONE_SCORE ? 'One score' : null;
+}

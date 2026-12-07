@@ -351,3 +351,27 @@ describe('Live wall promotion on /matchups (#305)', () => {
     expect(screen.queryByTestId('live-wall-banner')).toBeNull();
   });
 });
+
+describe('scoreboard margin note', () => {
+  it('labels a tied game "Tied" and a one-score game, but yields to clutch', async () => {
+    mockFetch({
+      events: [
+        // Tied in the 2nd: no win-probability signal calls this close, the scoreboard does.
+        ev('401873098', ['ATL', '14', '1'], ['DET', '14', '8'], { period: 2, clock: 524 }),
+        // 8 apart is one score; 9 would not be.
+        ev('401873099', ['NO', '20', '18'], ['GB', '12', '9'], { period: 2, clock: 400 }),
+        // Clutch time: Q4 inside 5:00 within one score, so the note yields to it.
+        ev('401873100', ['SEA', '24', '26'], ['DAL', '21', '6'], { period: 4, clock: 120 }),
+        // 21 apart: neither.
+        ev('401873101', ['LA', '35', '14'], ['KC', '14', '12'], { period: 3, clock: 300 }),
+      ],
+    });
+    render(<LiveWall games={GAMES} sigma={SIGMA} now={NOW} animate={false} />);
+    await waitFor(() => expect(tileOrder().length).toBe(4));
+
+    expect(screen.getByTestId('wall-margin-2026_13_DET_ATL').textContent).toBe('Tied');
+    expect(screen.getByTestId('wall-margin-2026_13_GB_NO').textContent).toBe('One score');
+    expect(screen.queryByTestId('wall-margin-2026_13_DAL_SEA')).toBeNull();
+    expect(screen.queryByTestId('wall-margin-2026_13_KC_LA')).toBeNull();
+  });
+});
