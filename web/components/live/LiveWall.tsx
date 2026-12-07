@@ -23,7 +23,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Flame, LayoutGrid, Radio, Sparkles, Target } from 'lucide-react';
 import { scoreboardDates, type LiveGame } from '@/lib/live/espnAdapter';
 import { gameSecondsAt } from '@/lib/live/liveClock';
-import { isClutch, pregameMargin, REGULATION_SEC, upsetStatus } from '@/lib/live/liveWp';
+import { isClutch, marginNote, pregameMargin, REGULATION_SEC, upsetStatus } from '@/lib/live/liveWp';
 import { situationHomeWp, type LiveWpModel } from '@/lib/live/situationWp';
 import { computeExcitementIndex, type ExcitementSummary } from '@/lib/live/excitement';
 import { liveHref } from '@/lib/live/liveDeepLink';
@@ -118,6 +118,9 @@ function WallTile({ data }: { data: WallTileData }) {
   const underdogAbbr =
     upset?.underdog === 'home' ? tracked.home_team : upset?.underdog === 'away' ? tracked.away_team : null;
   const clutch = isClutch(live.state, live.period, live.clockSec, lead);
+  // Clutch time already says "close, and it matters now"; the margin note would only
+  // repeat it in a weaker form, so it yields.
+  const margin = clutch ? null : marginNote(live.state, lead);
   const ball = possSide === 'home' ? tracked.home_team : possSide === 'away' ? tracked.away_team : null;
 
   const side = (abbr: string, score: number, which: 'home' | 'away') => (
@@ -211,9 +214,20 @@ function WallTile({ data }: { data: WallTileData }) {
             <Target className="h-3 w-3" aria-hidden="true" /> Scoring threat
           </span>
         )}
+        {margin && (
+          <span
+            className={`${BADGE} border-sky-500/30 bg-sky-500/10 text-sky-300`}
+            data-testid={`wall-margin-${tracked.game_id}`}
+          >
+            {margin}
+          </span>
+        )}
         {excitement && (
-          <span className={`${BADGE} flex items-center gap-1 border-slate-600 bg-slate-500/10 text-slate-300`}>
-            <Sparkles className="h-3 w-3" aria-hidden="true" /> {excitement.tier}
+          <span
+            className={`${BADGE} flex items-center gap-1 border-slate-600 bg-slate-500/10 text-slate-300`}
+            title={`${excitement.tier} — win probability movement since this page opened`}
+          >
+            <Sparkles className="h-3 w-3" aria-hidden="true" /> Swing {excitement.score.toFixed(1)}/10
           </span>
         )}
       </div>
