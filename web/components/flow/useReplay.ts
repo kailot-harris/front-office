@@ -26,10 +26,15 @@ export function useReplay(bursts: readonly Burst[], playCount: number): Replay {
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState<ReplaySpeed>(1);
 
-  useEffect(() => {
+  // A different game opens on its last play. This is adjusted during render, not
+  // in an effect: a mount effect could run after the reader's first click (on a
+  // slow machine, between the commit and the passive-effect flush) and undo it.
+  const [shown, setShown] = useState({ last, bursts });
+  if (shown.last !== last || shown.bursts !== bursts) {
+    setShown({ last, bursts });
     setIndex(last);
     setPlaying(false);
-  }, [last, bursts]);
+  }
 
   useEffect(() => {
     if (!playing) return;
