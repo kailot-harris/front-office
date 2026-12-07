@@ -22,6 +22,7 @@ import type { MomentumPayload } from './momentumTypes';
 import type { MomentumMethodologyPayload } from './momentumMethodologyTypes';
 import { parseLiveWpModel, type LiveWpModel } from './live/situationWp';
 import { parseLiveQbRosters, type LiveQbRosters } from './live/qbChange';
+import type { AccountabilityGameInput } from './live/accountability';
 
 function readJsonFile<T>(filename: string): T {
   const filePath = path.join(process.cwd(), 'public', 'data', filename);
@@ -135,13 +136,24 @@ export function getGameDetail(gameId: string): GameDetailEnvelope | null {
 
 
 /** In-game companion parameters; sigma is the margin sigma the pre-game model uses. */
-export function getLiveParams(): { sigma: number; modelVersion: string } {
-  const raw = readJsonFile<{ model_version?: unknown; win_probability?: { margin_sigma?: unknown } }>('live_params.json');
+export function getLiveParams(): { sigma: number; modelVersion: string; accountabilityStartDate: string } {
+  const raw = readJsonFile<{
+    model_version?: unknown;
+    win_probability?: { margin_sigma?: unknown };
+    accountability_start_date?: unknown;
+  }>('live_params.json');
   const sigma = raw.win_probability?.margin_sigma;
   if (typeof sigma !== 'number' || !Number.isFinite(sigma) || sigma <= 0) {
     throw new Error('live_params.json: win_probability.margin_sigma must be a positive number');
   }
-  return { sigma, modelVersion: String(raw.model_version ?? '') };
+  // Absent in a file written before #306; an empty date simply grades every exported row,
+  // which is already the window export_live_accountability.R applied.
+  const since = raw.accountability_start_date;
+  return {
+    sigma,
+    modelVersion: String(raw.model_version ?? ''),
+    accountabilityStartDate: typeof since === 'string' ? since : '',
+  };
 }
 
 /** game_id -> ESPN event id, from the team/schedule crosswalk. Games without an ESPN id are left out. */
@@ -180,6 +192,52 @@ export function getLiveWpModel(): LiveWpModel | null {
  * Optional input: null when the file is absent, unreadable or fails the contract,
  * so the live layer simply makes no QB-change adjustment.
  */
+/**
+ * Logged, completed games for the public accountability bar (live_accountability.json,
+ * NFL_analytics#306), written by export_live_accountability.R.
+ *
+ * Optional input: an empty list when the file is absent or unreadable, so the bar simply
+ * does not render. Rows missing a field the summary needs are dropped rather than coerced --
+ * a half-read row would quietly change a published accuracy number.
+ */
+export function getLiveAccountability(): AccountabilityGameInput[] {
+  const filePath = path.join(process.cwd(), 'public', 'data', 'live_accountability.json');
+  if (!fs.existsSync(filePath)) return [];
+  try {
+    const raw = JSON.parse(fs.readFileSync(filePath, 'utf-8')) as { games?: unknown };
+    if (!Array.isArray(raw.games)) return [];
+    const out: AccountabilityGameInput[] = [];
+    for (const g of raw.games as Record<string, unknown>[]) {
+      if (
+        typeof g?.game_id !== 'string' ||
+        typeof g.game_date !== 'string' ||
+        typeof g.home_team !== 'string' ||
+        typeof g.away_team !== 'string' ||
+        typeof g.projection_basis !== 'string' ||
+        typeof g.predicted_winner !== 'string' ||
+        typeof g.actual_winner !== 'string'
+      ) {
+        continue;
+      }
+      out.push({
+        game_id: g.game_id,
+        game_date: g.game_date,
+        home_team: g.home_team,
+        away_team: g.away_team,
+        is_completed: g.is_completed === true,
+        projection_basis: g.projection_basis,
+        predicted_winner: g.predicted_winner,
+        home_win_prob: typeof g.home_win_prob === 'number' && Number.isFinite(g.home_win_prob) ? g.home_win_prob : null,
+        actual_winner: g.actual_winner,
+        correct: typeof g.correct === 'boolean' ? g.correct : null,
+      });
+    }
+    return out;
+  } catch {
+    return [];
+  }
+}
+
 export function getLiveQbRosters(): LiveQbRosters | null {
   const filePath = path.join(process.cwd(), 'public', 'data', 'live_qb_rosters.json');
   if (!fs.existsSync(filePath)) return null;

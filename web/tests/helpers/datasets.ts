@@ -75,6 +75,7 @@ export const LANDING_DIGEST_FILE = 'landing_digest.json';
 export const LIVE_PARAMS_FILE = 'live_params.json';
 export const TEAM_CROSSWALK_FILE = 'nfl_team_crosswalk.json';
 export const LIVE_QB_ROSTERS_FILE = 'live_qb_rosters.json';
+export const LIVE_ACCOUNTABILITY_FILE = 'live_accountability.json';
 /** Situation-aware live WP model (NFL_analytics#281), read by getLiveWpModel and checked by situationWpParity.test.ts. */
 export const LIVE_WP_MODEL_FILE = 'live_wp_model.json';
 

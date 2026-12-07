@@ -16,8 +16,8 @@ describe('every getter reads its file and returns parsed data', () => {
   const getters = Object.keys(DATASET_FILES) as Array<keyof typeof DATASET_FILES>;
   const parameterizedGetters = ['getGameDetail'];
   // Live companion: read sidecar files (live_params.json, nfl_team_crosswalk.json,
-  // optional live_wp_model.json, live_qb_rosters.json), checked below.
-  const liveGetters = ['getLiveEventIds', 'getLiveParams', 'getLiveWpModel', 'getLiveQbRosters'];
+  // optional live_wp_model.json, live_qb_rosters.json, live_accountability.json), checked below.
+  const liveGetters = ['getLiveEventIds', 'getLiveParams', 'getLiveWpModel', 'getLiveQbRosters', 'getLiveAccountability'];
 
   it.each(getters)('%s() does not throw', (name) => {
     const fn = data[name] as () => unknown;

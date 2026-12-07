@@ -43,6 +43,8 @@ export const LiveParamsSchema = z
       .strict(),
     qb_injury_rating_penalty_pts: num,
     game_minutes: num.positive(),
+    // #306: the date the public accountability bar starts grading from.
+    accountability_start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     sources: z.record(z.string().min(1)),
   })
   .strict();

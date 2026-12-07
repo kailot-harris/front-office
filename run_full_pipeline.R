@@ -393,6 +393,16 @@ run_stage("export_live_qb_rosters.R", "Export Live QB Rosters & QB-Change Shift 
           call_fn = "run_export_live_qb_rosters",
           output = WEB_JSON_LIVE_QB_ROSTERS, strict_output = TRUE)
 
+# Stage 14.0d: Public model accountability (export_live_accountability.R, NFL_analytics#306).
+# Must run after the stage that appends to CACHE_PREDICTION_ACCURACY_LOG, so a game graded on
+# this run is in the file the live companion reads. Exports only LOGGED_PREGAME rows from
+# LIVE_ACCOUNTABILITY_START_DATE onward: a back-test row is not a forecast and must never be
+# counted in a public accuracy number. Declared as this stage's own strict output (not a
+# WEB_DATA_FILES member, like live_qb_rosters.json above).
+run_stage("export_live_accountability.R", "Export Model Accountability (live_accountability.json)",
+          call_fn = "run_export_live_accountability",
+          output = WEB_JSON_LIVE_ACCOUNTABILITY, strict_output = TRUE)
+
 # ------------------------------------------------------------------------------
 # Stages 14.1–14.4: Specialty Web Dataset Builders
 # ------------------------------------------------------------------------------

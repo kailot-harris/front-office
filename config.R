@@ -884,6 +884,16 @@ WEB_JSON_TEAM_CROSSWALK  <- file.path(WEB_DATA_DIR, "nfl_team_crosswalk.json")
 WEB_LIVE_LAYER_FILES     <- c(WEB_JSON_LIVE_PARAMS, WEB_JSON_TEAM_CROSSWALK)
 LIVE_PARAMS_SCHEMA_VERSION   <- 1L
 TEAM_CROSSWALK_SCHEMA_VERSION <- 1L
+# Public model accountability (NFL_analytics#306), mirroring NBA's
+# LIVE_ACCOUNTABILITY_START_DATE. The live companion grades the model only from this
+# date onward, and only on rows the prediction log wrote as LOGGED_PREGAME, so a bad
+# stretch is shown publicly and a backfill can never be mixed into live accuracy.
+#
+# 2026-11-16 is the first LOGGED_PREGAME gameday in cache/prediction_accuracy_log.rds;
+# everything earlier in that log is BACKTEST_PREWEEK, which is not a live forecast.
+LIVE_ACCOUNTABILITY_START_DATE <- "2026-11-16"
+WEB_JSON_LIVE_ACCOUNTABILITY <- file.path(WEB_DATA_DIR, "live_accountability.json")
+LIVE_ACCOUNTABILITY_SCHEMA_VERSION <- 1L
 # Identifier of the production pre-game model whose constants live_params.json exports: the
 # ensemble of the Ridge-Massey margin and the Elo margin built in team_ratings_engine.R (the
 # name the backtests in this file already use for it). live_params.json pairs it with the git
