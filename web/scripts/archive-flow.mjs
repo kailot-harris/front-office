@@ -27,7 +27,10 @@
  * --dry-run) and joined on play id. If that fetch or its join fails, the game
  * is still written with empty participants and listed in `withoutParticipants`
  * (event ids; the reason per game is in `participantErrors`); the run does
- * not fail for it.
+ * not fail for it. Later runs re-fetch an archived game whose plays have no
+ * players at all and copy the players onto the file (lib/flow/gate.ts
+ * playersRetry: at most hourly, up to PLAYERS_RETRY_MAX times), listing it in
+ * `playersFilled`, `playersStillMissing` or `playersGaveUp`.
  *
  * Prints one JSON summary line (including `newFiles`) and, under GitHub
  * Actions, writes `new_files=<n>` to $GITHUB_OUTPUT.
@@ -44,7 +47,8 @@ const WEB_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'
 const { adaptScoreboard, feedBase, scoreboardDates, scoreboardUrl, summaryUrl } = await import('@/lib/live/espnAdapter');
 const { REGULATION_PERIODS } = await import('@/lib/live/liveClock');
 const { FlowArchiveSchema, FlowStateSchema, emptyFlowState } = await import('@/lib/flow/archiveSchema');
-const { afterArchived, afterNotFinal, computeMedians, decide } = await import('@/lib/flow/gate');
+const { afterArchived, afterNotFinal, afterPlayersFilled, afterPlayersMissing, computeMedians, decide, hasNoPlayers, playersRetry, withPlayersFrom } =
+  await import('@/lib/flow/gate');
 const { etDate, loadCoreParticipants, summaryToArchive, wpInputsForEvent } = await import('@/lib/flow/nflArchive');
 const { parseLiveWpModel } = await import('@/lib/live/situationWp');
 
@@ -184,6 +188,10 @@ async function main() {
     withoutWp: [],
     withoutParticipants: [],
     participantErrors: [],
+    playersFilled: [],
+    playersStillMissing: [],
+    playersGaveUp: [],
+    wouldRetryPlayers: [],
     wpModel: wpSources.model ? wpSources.model.status : null,
     medians,
   };
@@ -260,12 +268,66 @@ async function main() {
           summary.written.push(g.eventId);
           summary.newFiles += 1;
         }
-        state.games[g.eventId] = afterArchived(d.entry, now);
+        const archivedEntry = afterArchived(d.entry, now);
+        // Written without players: the retry pass below picks it up from the next run on.
+        state.games[g.eventId] = summary.withoutParticipants.includes(g.eventId) && !args.dryRun
+          ? afterPlayersMissing(archivedEntry, now, false)
+          : archivedEntry;
       } else {
         if (res.final) summary.errors.push({ date, gameId: g.eventId, error: res.error });
         else summary.notFinal.push(g.eventId);
         state.games[g.eventId] = afterNotFinal(d.entry, now);
       }
+    }
+  }
+
+  // Archived games with no players on any play (the core plays feed failed when
+  // they were written): re-fetch and copy the players onto the file.
+  const writtenNow = new Set(summary.written);
+  for (const a of readArchives(args.outDir)) {
+    if (writtenNow.has(a.gameId) || !hasNoPlayers(a)) continue;
+    const entry = state.games[a.gameId] ?? {
+      start: a.plays[0]?.wallclock ?? `${a.date}T00:00:00Z`,
+      expectedEnd: null,
+      nextCheck: now.toISOString(),
+      step: 0,
+      status: 'archived',
+    };
+    const r = playersRetry(state.games[a.gameId], now);
+    if (r.reason === 'gave-up') summary.playersGaveUp.push(a.gameId);
+    if (!r.due) continue;
+    if (args.dryRun) {
+      summary.wouldRetryPlayers.push(a.gameId);
+      continue;
+    }
+    await pace();
+    let error = null;
+    try {
+      const raw = await getJson(summaryUrl(base, a.gameId));
+      await pace();
+      const core = await loadCoreParticipants(a.gameId, getJson);
+      if (!core.byPlay) error = core.error;
+      else {
+        const fresh = summaryToArchive(raw, now, wpInputsForEvent(a.gameId, wpSources), core.byPlay);
+        if (!fresh.ok) error = fresh.error;
+        else if (hasNoPlayers(fresh.archive)) error = 'the plays feed still lists no players';
+        else {
+          const merged = withPlayersFrom(a, fresh.archive);
+          if (!merged.ok) error = merged.error;
+          else {
+            const file = path.join(args.outDir, `${a.gameId}.json`);
+            writeFileSync(file, json(FlowArchiveSchema.parse(merged.archive)));
+            summary.playersFilled.push(a.gameId);
+            state.games[a.gameId] = afterPlayersFilled(entry, now);
+          }
+        }
+      }
+    } catch (e) {
+      error = String(e?.message ?? e);
+    }
+    if (error != null) {
+      summary.playersStillMissing.push({ gameId: a.gameId, error });
+      state.games[a.gameId] = afterPlayersMissing(entry, now);
     }
   }
 

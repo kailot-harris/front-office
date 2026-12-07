@@ -144,3 +144,82 @@ export function afterNotFinal(entry: FlowStateGame, now: Date): FlowStateGame {
 
 /** The entry once the archive file is written. */
 export const afterArchived = (entry: FlowStateGame, now: Date): FlowStateGame => ({ ...entry, nextCheck: now.toISOString(), status: 'archived' });
+
+/**
+ * Re-fetching players for an archived game that has none.
+ *
+ * A game is written even when ESPN's core plays feed fails (an HTTP 503 during
+ * the 2026-12-06 backfill left 401873032 with no players on any play), and an
+ * archived game is never fetched again by `decide`. So the archiver also looks
+ * at archived files: one whose plays all have empty `athleteIds` is re-fetched,
+ * at most once per PLAYERS_RETRY_MINUTES and PLAYERS_RETRY_MAX times in all,
+ * counted in the state entry's `playersRetries`.
+ */
+export const PLAYERS_RETRY_MINUTES = 60;
+export const PLAYERS_RETRY_MAX = 8;
+
+/** True when the archive has plays but no play lists a player. */
+export const hasNoPlayers = (a: Pick<FlowArchive, 'plays'>): boolean =>
+  a.plays.length > 0 && a.plays.every((p) => p.athleteIds.length === 0);
+
+export interface PlayersRetryDecision {
+  due: boolean;
+  reason: 'due' | 'waiting' | 'gave-up';
+}
+
+/**
+ * Should an archived game with no players be re-fetched now? `entry` is its
+ * state entry; a game with no entry or no `playersRetries` has never been
+ * retried and is due.
+ */
+export function playersRetry(entry: FlowStateGame | undefined, now: Date): PlayersRetryDecision {
+  const tries = entry?.playersRetries;
+  if (tries == null) return { due: true, reason: 'due' };
+  if (tries >= PLAYERS_RETRY_MAX) return { due: false, reason: 'gave-up' };
+  const next = ms(entry!.nextCheck);
+  if (next != null && now.getTime() < next) return { due: false, reason: 'waiting' };
+  return { due: true, reason: 'due' };
+}
+
+/**
+ * The entry after a write or re-fetch that still has no players: one more
+ * failure counted (`counted` false for the first write, which is not a retry)
+ * and the next try PLAYERS_RETRY_MINUTES out.
+ */
+export const afterPlayersMissing = (entry: FlowStateGame, now: Date, counted = true): FlowStateGame => ({
+  ...entry,
+  status: 'archived',
+  playersRetries: (entry.playersRetries ?? 0) + (counted ? 1 : 0),
+  nextCheck: new Date(now.getTime() + PLAYERS_RETRY_MINUTES * MIN_MS).toISOString(),
+});
+
+/** The entry once players are filled in: the retry count is dropped. */
+export function afterPlayersFilled(entry: FlowStateGame, now: Date): FlowStateGame {
+  const { playersRetries: _done, ...rest } = entry;
+  return { ...rest, nextCheck: now.toISOString(), status: 'archived' };
+}
+
+/**
+ * Copy the players from a fresh build of a game onto its archived file, leaving
+ * everything else in the file as it was (win probabilities included: a later
+ * build may no longer have the same pre-game inputs). Refuses when the fresh
+ * build's plays are not the archived plays (count or text differ).
+ */
+export function withPlayersFrom(
+  archived: FlowArchive,
+  fresh: FlowArchive,
+): { ok: true; archive: FlowArchive } | { ok: false; error: string } {
+  if (fresh.plays.length !== archived.plays.length) {
+    return { ok: false, error: `play count changed (${archived.plays.length} archived, ${fresh.plays.length} now)` };
+  }
+  const plays = archived.plays.map((p, i) => {
+    const f = fresh.plays[i];
+    if (f.text !== p.text) return null;
+    const out = { ...p, athleteIds: [...f.athleteIds] };
+    if (p.nfl && f.nfl) out.nfl = { ...p.nfl, participants: f.nfl.participants.map((x) => ({ ...x })) };
+    return out;
+  });
+  const bad = plays.findIndex((p) => p == null);
+  if (bad >= 0) return { ok: false, error: `play ${bad} text changed since it was archived` };
+  return { ok: true, archive: { ...archived, plays: plays as FlowArchive['plays'] } };
+}
