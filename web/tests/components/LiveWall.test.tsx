@@ -309,3 +309,47 @@ describe('Live wall promotion banner on /matchups', () => {
     expect(screen.queryByTestId('live-wall-promotion')).toBeNull();
   });
 });
+
+describe('scoreboard margin note', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  it('labels a tied game "Tied" even when the model is lopsided', async () => {
+    // g2 is DAL/SAS, a 0.2472 pregame home prob, so a tied scoreboard still leaves the
+    // win probability well off a coin flip. Before this, the only badge such a tile
+    // carried was the excitement tier, which read "Routine" on a tied game.
+    mockFetch([
+      {
+        events: [
+          ev({ id: 'g1', home: ['ATL', 60], away: ['PHI', 44], period: 3, clock: 300 }),
+          ev({ id: 'g2', home: ['DAL', 30], away: ['SAS', 30], period: 2, clock: 524 }),
+          ev({ id: 'g3', home: ['DET', 45], away: ['BOS', 47], period: 2, clock: 284 }),
+        ],
+      },
+    ]);
+    render(<LiveWall games={games} sigma={SIGMA} now={NOW} />);
+    expect((await screen.findByTestId('wall-tile-margin-g2')).textContent).toBe('Tied');
+    // 2 apart is one possession.
+    expect(screen.getByTestId('wall-tile-margin-g3').textContent).toBe('One possession');
+    // 16 apart is neither.
+    expect(screen.queryByTestId('wall-tile-margin-g1')).toBeNull();
+  });
+
+  it('yields to the clutch badge rather than repeating it', async () => {
+    mockFetch([
+      {
+        events: [
+          ev({ id: 'g1', home: ['ATL', 99], away: ['PHI', 97], period: 4, clock: 120 }),
+          ev({ id: 'g2', home: ['DAL', 70], away: ['SAS', 55], period: 3, clock: 400 }),
+          ev({ id: 'g3', home: ['DET', 44], away: ['BOS', 43], period: 2, clock: 100 }),
+        ],
+      },
+    ]);
+    render(<LiveWall games={games} sigma={SIGMA} now={NOW} />);
+    await screen.findByTestId('wall-tile-g1');
+    expect(screen.queryByTestId('wall-tile-margin-g1')).toBeNull();
+    expect(screen.getByTestId('wall-tile-margin-g3').textContent).toBe('One possession');
+  });
+});

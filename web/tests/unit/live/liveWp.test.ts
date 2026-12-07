@@ -4,6 +4,7 @@ import path from 'node:path';
 import {
   elapsedFraction,
   isClutch,
+  marginNote,
   liveHomeWp,
   modelVsReality,
   normCdf,
@@ -100,6 +101,18 @@ describe('model vs. reality, upsets, clutch', () => {
     expect(upsetStatus(0.7, 'post', 1, 3).final).toBe(false);
     expect(upsetStatus(0.7, 'in', 0.4, -5).inProgress).toBe(true);
     expect(upsetStatus(0.5, 'in', 0.4, -5).underdog).toBeNull();
+  });
+  it('margin note states the scoreboard, not the model', () => {
+    // The case that prompted this: tied on the scoreboard while the model sits at
+    // 29/71, so every win-probability signal reads "not close".
+    expect(marginNote('in', 0)).toBe('Tied');
+    expect(marginNote('in', 3)).toBe('One possession');
+    expect(marginNote('in', -3)).toBe('One possession');
+    expect(marginNote('in', 4)).toBeNull();
+    // Only while the game is actually in progress.
+    expect(marginNote('post', 0)).toBeNull();
+    expect(marginNote('pre', 0)).toBeNull();
+    expect(marginNote('in', Number.NaN)).toBeNull();
   });
   it('clutch: last 5 minutes of the 4th or OT within 5', () => {
     expect(isClutch('in', 4, 299, -5)).toBe(true);

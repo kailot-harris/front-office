@@ -284,3 +284,25 @@ export function upsetStatus(pregameHomeProb: number | null, state: GamePhase, ho
 export function isClutch(state: GamePhase, period: number, clockSec: number, lead: number): boolean {
   return state === 'in' && period >= REGULATION_PERIODS && clockSec <= 300 && Math.abs(lead) <= 5;
 }
+
+/**
+ * How close the scoreboard is right now, independent of the model.
+ *
+ * The wall's other signals are all functions of win probability: the bar, the rank
+ * (wallRank's closeness is 1 - 2*|homeWp - 0.5|) and the excitement index. When the
+ * model holds a strong pregame prior, a tied game can sit at 29/71 and every one of
+ * those signals correctly reads "not close" while the scoreboard a reader is looking
+ * at says otherwise. This is the scoreboard's own view, so the tile can state the
+ * plain fact alongside the forecast rather than appearing to contradict it.
+ *
+ * One possession is 3 in the NBA (a tying three), matching isClutch's 5-point window
+ * being deliberately wider — clutch is about the last 5 minutes, this is about any
+ * point in the game.
+ */
+export type MarginNote = 'Tied' | 'One possession';
+
+export function marginNote(state: GamePhase, lead: number): MarginNote | null {
+  if (state !== 'in' || !Number.isFinite(lead)) return null;
+  if (lead === 0) return 'Tied';
+  return Math.abs(lead) <= 3 ? 'One possession' : null;
+}
