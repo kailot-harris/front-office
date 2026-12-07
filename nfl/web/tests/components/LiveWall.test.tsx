@@ -195,13 +195,23 @@ describe('LiveWall ranked order and the 30s re-sort', () => {
   });
 
   it('holds the DOM order until the 30s cadence, then re-sorts', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
+    // No shouldAdvanceTime, and no vi.waitFor before the cadence assertions
+    // below: both let real elapsed time move the mock clock, so on a loaded
+    // machine the 30s re-sort interval had already fired by the time the
+    // "well short of the cadence" assertion ran and the wall had re-sorted
+    // early, blocking the 2026-12-06 17:01 NFL publish on assertion G. Here
+    // the clock moves only when this test advances it, so the total is exact.
+    vi.useFakeTimers();
     const payload = { events: [...firstPaint.events] };
     const fetchFn = vi.fn(async () => ({ ok: true, status: 200, json: async () => payload }));
     vi.stubGlobal('fetch', fetchFn);
 
     render(<LiveWall games={GAMES} sigma={SIGMA} now={NOW} animate={false} />);
-    await vi.waitFor(() => expect(tileOrder().length).toBe(3));
+    // Flush the mount fetch without letting the clock run.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(tileOrder().length).toBe(3);
     expect(tileOrder()[0]).toBe('2026_13_DET_ATL');
 
     // GB @ NO draws level in the fourth and DET @ ATL is no longer tied: the
@@ -244,14 +254,20 @@ describe('LiveWall ranked order and the 30s re-sort', () => {
   });
 
   it('appends a game that kicks off between re-sorts rather than promoting it early', async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true });
+    // Plain fake timers, and an explicit flush instead of vi.waitFor: see the
+    // cadence test above. Both let real elapsed time move the mock clock, which
+    // can carry it past the 30s re-sort before the sub-cadence assertion below.
+    vi.useFakeTimers();
     // One dull game, settled into the DOM order by a completed re-sort.
     const payload: { events: unknown[] } = {
       events: [ev('401873100', ['SEA', '31', '26'], ['DAL', '3', '6'], { period: 3, clock: 400 })],
     };
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200, json: async () => payload })));
     render(<LiveWall games={GAMES} sigma={SIGMA} now={NOW} animate={false} />);
-    await vi.waitFor(() => expect(tileOrder()).toEqual(['2026_13_DAL_SEA']));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(tileOrder()).toEqual(['2026_13_DAL_SEA']);
     await act(async () => {
       await vi.advanceTimersByTimeAsync(WALL_RESORT_MS);
     });
