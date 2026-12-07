@@ -113,7 +113,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     '/': 'standings', '/offseason': 'offseason', '/cap-sheet': 'cap', '/variants': 'variants',
     '/players': 'players', '/player-dna': 'dna', '/defense': 'defense', '/clutch': 'clutch',
     '/rotations': 'rotations', '/shots': 'shots', '/coaches': 'coaches', '/matchups': 'matchups',
-    '/momentum': 'momentum', '/playoffs': 'sim', '/diagnostics': 'diagnostics', '/gallery': 'gallery',
+    '/live-wall': 'livewall', '/momentum': 'momentum', '/playoffs': 'sim', '/diagnostics': 'diagnostics', '/gallery': 'gallery',
   };
 
   // Flat NAV_ITEMS array kept intact for tools/check_sport_nav_sync.mjs.
