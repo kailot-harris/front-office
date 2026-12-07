@@ -280,7 +280,7 @@ resid_fixture <- tibble(
   home_team = rep("Celtics", 7L),
   away_team = rep("Heat", 7L),
   prediction_timestamp = as.POSIXct("2026-10-31 08:00:00"),
-  predicted_home_win_prob = c(0.95, 0.90, 0.85, 0.80, 0.75, 0.70, 0.10),
+  predicted_home_win_prob = c(0.98, 0.96, 0.94, 0.92, 0.90, 0.88, 0.10),
   actual_winner = c(rep("Heat", 6L), "Heat"),
   status = rep("RESOLVED", 7L),
   log_source = rep("LOGGED_PREGAME", 7L)
@@ -296,8 +296,8 @@ invisible(gov_env$run_nba_accuracy_governance(
 resid_json <- jsonlite::fromJSON(file.path(resid_tmp_dir, "projections_diagnostics.json"), simplifyVector = FALSE)
 resid_buckets <- resid_json$residualDistribution
 names(resid_buckets) <- vapply(resid_buckets, function(b) b$bucket, character(1))
-big_miss <- resid_buckets[["> 0.4"]]
-empty_bucket <- resid_buckets[["< -0.4"]]
+big_miss <- resid_buckets[["> 0.8"]]
+empty_bucket <- resid_buckets[["< -0.8"]]
 
 ok("every residual bucket carries a topGames list",
    all(vapply(resid_buckets, function(b) "topGames" %in% names(b) && is.list(b$topGames), logical(1))))
@@ -307,12 +307,12 @@ ok("a bucket's topGames is capped at RESIDUAL_TOP_GAMES while its count stays th
      identical(as.integer(gov_env$RESIDUAL_TOP_GAMES), 5L))
 ok("topGames is ordered by largest miss first and carries the game's identity",
    identical(vapply(big_miss$topGames, function(g) g$residual, numeric(1)),
-             c(0.95, 0.90, 0.85, 0.80, 0.75)) &&
+             c(0.98, 0.96, 0.94, 0.92, 0.90)) &&
      identical(big_miss$topGames[[2]]$homeTeam, "Celtics") &&
      identical(big_miss$topGames[[2]]$awayTeam, "Heat") &&
      identical(big_miss$topGames[[2]]$actualWinner, "Heat") &&
      identical(big_miss$topGames[[2]]$date, "2026-11-03") &&
-     near_eq(big_miss$topGames[[2]]$predictedHomeWinProb, 0.90))
+     near_eq(big_miss$topGames[[2]]$predictedHomeWinProb, 0.96))
 ok("a numeric ESPN event id is published as gameId and a hashed id as null",
    identical(big_miss$topGames[[2]]$gameId, "401900002") &&
      is.null(big_miss$topGames[[1]]$gameId) &&
