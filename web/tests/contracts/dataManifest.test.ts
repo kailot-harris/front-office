@@ -35,6 +35,10 @@ const DatasetEntrySchema = z
     final_through_date: z.string().regex(YMD).optional(),
     frozen_sha256: z.string().regex(/^[0-9a-f]{64}$/).optional(),
     frozen_at: z.string().regex(UTC_ISO).optional(),
+    // MLB-Analytics#192: one plain sentence per dataset (tools/write_data_manifest.R
+    // DM_DESCRIPTIONS); null when a file has none. Optional until every committed
+    // manifest carries it.
+    description: z.string().min(1).nullable().optional(),
   })
   .strict()
   .refine((e) => !e.static || (e.static_reason ?? '').trim().length > 0, {
@@ -89,6 +93,14 @@ describe('data_manifest.json sidecar', () => {
   });
 
   const manifest = JSON.parse(fs.readFileSync(fullPath, 'utf-8')) as unknown;
+
+  it('accepts a description sentence or null on an entry, and rejects an empty one', () => {
+    const m = manifest as { datasets: Record<string, unknown>[] };
+    const withDesc = (d: unknown) => ({ ...m, datasets: [{ ...m.datasets[0], description: d }] });
+    expect(DataManifestSchema.safeParse(withDesc('Team ratings for the standings page.')).success).toBe(true);
+    expect(DataManifestSchema.safeParse(withDesc(null)).success).toBe(true);
+    expect(DataManifestSchema.safeParse(withDesc('')).success).toBe(false);
+  });
 
   it('matches DataManifestSchema', () => {
     const r = DataManifestSchema.safeParse(manifest);
