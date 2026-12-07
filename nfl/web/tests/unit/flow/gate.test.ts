@@ -1,10 +1,28 @@
 /** Scheduling gate (lib/flow/gate.ts): expected end, back-off, cap, overtime, bootstrap, medians. */
 import { describe, expect, it } from 'vitest';
 import regFixture from '../../fixtures/flow/espn_summary_car_tb_final.json';
+import regCoreFixture from '../../fixtures/flow/espn_core_plays_car_tb_final.json';
 import otFixture from '../../fixtures/flow/espn_summary_ot_final.json';
 import type { FlowMedians, FlowStateGame } from '@/lib/flow/archiveSchema';
-import { BACKOFF_CAP_MINUTES, BACKOFF_MINUTES, afterArchived, afterNotFinal, backoffMinutes, computeMedians, decide, expectedEnd, gameSpans } from '@/lib/flow/gate';
-import { summaryToArchive } from '@/lib/flow/nflArchive';
+import {
+  BACKOFF_CAP_MINUTES,
+  BACKOFF_MINUTES,
+  PLAYERS_RETRY_MAX,
+  PLAYERS_RETRY_MINUTES,
+  afterArchived,
+  afterNotFinal,
+  afterPlayersFilled,
+  afterPlayersMissing,
+  backoffMinutes,
+  computeMedians,
+  decide,
+  expectedEnd,
+  gameSpans,
+  hasNoPlayers,
+  playersRetry,
+  withPlayersFrom,
+} from '@/lib/flow/gate';
+import { parseCorePlays, summaryToArchive } from '@/lib/flow/nflArchive';
 import { REGULATION_PERIODS } from '@/lib/live/liveClock';
 
 const archiveOf = (raw: unknown) => {
@@ -123,5 +141,75 @@ describe('decide', () => {
   it('afterArchived marks the entry archived', () => {
     const d = decide(game({ state: 'post' }), undefined, M, at(START, 300), P);
     expect(afterArchived(d.entry!, at(START, 300))).toMatchObject({ status: 'archived' });
+  });
+});
+
+describe('archived files with no players (core plays feed failed when written)', () => {
+  const core = parseCorePlays(regCoreFixture);
+  if (!core.ok) throw new Error(core.error);
+  const withPlayers = (() => {
+    const r = summaryToArchive(regFixture, new Date('2026-12-07T00:00:00Z'), null, core.byPlay);
+    if (!r.ok) throw new Error(r.error);
+    return r.archive;
+  })();
+  const NOW = at(START, 24 * 60);
+  const entry = (over: Partial<FlowStateGame> = {}): FlowStateGame => ({
+    start: START,
+    expectedEnd: null,
+    nextCheck: START,
+    step: 0,
+    status: 'archived',
+    ...over,
+  });
+
+  it('hasNoPlayers is true only when no play lists a player', () => {
+    expect(hasNoPlayers(REG)).toBe(true);
+    expect(hasNoPlayers(withPlayers)).toBe(false);
+    expect(hasNoPlayers({ plays: [] })).toBe(false);
+  });
+
+  it('playersRetry: due without a count, waits for nextCheck, gives up at the cap', () => {
+    expect(playersRetry(undefined, NOW)).toEqual({ due: true, reason: 'due' });
+    expect(playersRetry(entry(), NOW)).toEqual({ due: true, reason: 'due' });
+    expect(playersRetry(entry({ playersRetries: 1, nextCheck: at(NOW.toISOString(), 10).toISOString() }), NOW).reason).toBe('waiting');
+    expect(playersRetry(entry({ playersRetries: 1, nextCheck: at(NOW.toISOString(), -1).toISOString() }), NOW).due).toBe(true);
+    expect(playersRetry(entry({ playersRetries: PLAYERS_RETRY_MAX, nextCheck: START }), NOW)).toEqual({ due: false, reason: 'gave-up' });
+  });
+
+  it('afterPlayersMissing counts the try and waits an hour; the first write does not count', () => {
+    const once = afterPlayersMissing(entry(), NOW);
+    expect(once.playersRetries).toBe(1);
+    expect(once.nextCheck).toBe(at(NOW.toISOString(), PLAYERS_RETRY_MINUTES).toISOString());
+    expect(once.status).toBe('archived');
+    expect(afterPlayersMissing(once, NOW).playersRetries).toBe(2);
+    expect(afterPlayersMissing(entry(), NOW, false).playersRetries).toBe(0);
+  });
+
+  it('afterPlayersFilled drops the counter', () => {
+    const filled = afterPlayersFilled(entry({ playersRetries: 3 }), NOW);
+    expect('playersRetries' in filled).toBe(false);
+    expect(filled.status).toBe('archived');
+  });
+
+  it('withPlayersFrom copies players and keeps everything else', () => {
+    const r = withPlayersFrom(REG, withPlayers);
+    if (!r.ok) throw new Error(r.error);
+    expect(hasNoPlayers(r.archive)).toBe(false);
+    expect(r.archive.generatedAt).toBe(REG.generatedAt);
+    expect(r.archive.wpInputs).toEqual(REG.wpInputs);
+    r.archive.plays.forEach((p, i) => {
+      expect(p.athleteIds).toEqual(withPlayers.plays[i].athleteIds);
+      expect(p.nfl?.participants).toEqual(withPlayers.plays[i].nfl?.participants);
+      expect(p.text).toBe(REG.plays[i].text);
+      expect(p.homeWp).toBe(REG.plays[i].homeWp);
+    });
+  });
+
+  it('withPlayersFrom refuses when the plays changed', () => {
+    expect(withPlayersFrom(REG, { ...withPlayers, plays: withPlayers.plays.slice(1) }).ok).toBe(false);
+    const edited = withPlayers.plays.map((p, i) => (i === 5 ? { ...p, text: `${p.text} (edited)` } : p));
+    const r = withPlayersFrom(REG, { ...withPlayers, plays: edited });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toMatch(/play 5/);
   });
 });

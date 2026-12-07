@@ -162,6 +162,10 @@ export const FlowStateGameSchema = z
     nextCheck: isoDateTime,
     step: z.number().int().nonnegative(),
     status: z.enum(['pending', 'archived']),
+    // Set while an archived file has no players on any play (the core plays feed
+    // failed when it was written): how many re-fetches have also failed. Removed
+    // once a re-fetch fills the players in. See lib/flow/gate.ts playersRetry.
+    playersRetries: z.number().int().nonnegative().optional(),
   })
   .strict();
 export type FlowStateGame = z.infer<typeof FlowStateGameSchema>;
