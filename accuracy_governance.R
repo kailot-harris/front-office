@@ -363,12 +363,16 @@ run_nba_accuracy_governance <- function(log_df = NULL,
       }
 
       residual_dist <- list(
-        .bucket("< -0.4",       residuals < -0.4,                      "Large Under-forecast"),
+        .bucket("< -0.8",       residuals < -0.8,                      "Extreme Under-forecast"),
+        .bucket("-0.8 to -0.6", residuals >= -0.8 & residuals < -0.6, "Severe Under-forecast"),
+        .bucket("-0.6 to -0.4", residuals >= -0.6 & residuals < -0.4, "Large Under-forecast"),
         .bucket("-0.4 to -0.2", residuals >= -0.4 & residuals < -0.2, "Moderate Under-forecast"),
         .bucket("-0.2 to 0.0",  residuals >= -0.2 & residuals < 0.0,  "Slight Under-forecast"),
         .bucket("0.0 to 0.2",   residuals >= 0.0 & residuals <= 0.2,  "Slight Over-forecast"),
         .bucket("0.2 to 0.4",   residuals > 0.2 & residuals <= 0.4,   "Moderate Over-forecast"),
-        .bucket("> 0.4",        residuals > 0.4,                       "Large Over-forecast")
+        .bucket("0.4 to 0.6",   residuals > 0.4 & residuals <= 0.6,   "Large Over-forecast"),
+        .bucket("0.6 to 0.8",   residuals > 0.6 & residuals <= 0.8,   "Severe Over-forecast"),
+        .bucket("> 0.8",        residuals > 0.8,                       "Extreme Over-forecast")
       )
 
       list(
