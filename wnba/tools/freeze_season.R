@@ -29,6 +29,17 @@
 #        kept exactly as it is (same frozen_at), so freezing a newly added file
 #        does not rewrite the existing entries. If the hash differs, the file is
 #        refused: changed frozen content is never silently re-frozen.
+#     3a. Deliberate replacement (--replace <file> --reason "<why>", repeatable):
+#        a file named with --replace that is season_final for this season and
+#        whose content changed is NOT refused by step 3. It goes through the
+#        step-2 coverage checks like a new file and, if they pass, gets a new
+#        entry (new frozen_sha256, frozen_at, final_through_date). The old hash
+#        and frozen_at are appended to the entry's `replacements` list together
+#        with replaced_at and the reason, so the record of what was frozen
+#        before is kept. --replace refuses a file that is not frozen for this
+#        season or whose content has not changed (nothing to replace), and a
+#        name outside the season files. A reason is required. Other entries
+#        are untouched; steps 3 and 4 still apply to every other file.
 #     4. All or nothing. If ANY file is refused, nothing is written and the exit
 #        status is 1. Otherwise each newly frozen file is recorded as season_final
 #        with season, final_through_date (its target game from step 2),
@@ -45,6 +56,7 @@
 #   Rscript tools/freeze_season.R --season 2026 --dry-run   # report, write nothing
 #   Rscript tools/freeze_season.R --season 2026             # freeze
 #   Rscript tools/freeze_season.R --thaw --season 2027      # new season starts
+#   Rscript tools/freeze_season.R --season 2026 --replace projections_diagnostics.json #     --reason "finer residual bins"                           # re-freeze one changed file
 # After a freeze or thaw, the next live publish rewrites data_manifest.json from
 # the registry. source()ing this file defines the functions and runs nothing.
 # ==============================================================================
@@ -108,8 +120,14 @@ freeze_season <- function(season,
                           today = Sys.Date(),
                           now = Sys.time(),
                           manifest = NULL,
-                          write = TRUE) {
+                          write = TRUE,
+                          replace = character(0),
+                          replace_reason = NULL) {
   season <- as.integer(season)
+  replace <- unique(as.character(replace))
+  if (length(replace) && (is.null(replace_reason) || !nzchar(trimws(paste(replace_reason, collapse = ""))))) {
+    stop("--replace needs --reason \"<why the frozen content changed>\"")
+  }
   last_game <- fs_season_last_game(schedule, season, today)
   # Regular-season-only files reach the last completed regular-season game instead.
   regular_files <- intersect(regular_season_files, season_files)
@@ -135,19 +153,29 @@ freeze_season <- function(season,
   refuse <- function(f, why) refused[nrow(refused) + 1L, ] <<- list(f, why)
   frozen <- list()
   kept <- character(0)
+  for (f in setdiff(replace, season_files)) refuse(f, "--replace names a file outside the season files")
   for (f in season_files) {
     p <- file.path(data_dir, f)
     e <- entries[[f]]
     if (!file.exists(p) || is.null(e)) { refuse(f, "file absent"); next }
     prev <- reg$files[[f]]
-    if (!is.null(prev) && identical(prev$lifecycle, "season_final") &&
-        !is.null(prev$season) && as.integer(prev$season) == season) {
+    replacing <- f %in% replace
+    is_frozen <- !is.null(prev) && identical(prev$lifecycle, "season_final") &&
+      !is.null(prev$season) && as.integer(prev$season) == season
+    if (replacing && !is_frozen) {
+      refuse(f, sprintf("--replace: not frozen for season %d; nothing to replace", season)); next
+    }
+    if (is_frozen) {
       if (identical(as.character(prev$frozen_sha256), wnba_lifecycle_sha256(p))) {
+        if (replacing) { refuse(f, "--replace: content unchanged since it was frozen; nothing to replace"); next }
         kept <- c(kept, f); next        # already frozen, same content: entry left as it is
       }
-      refuse(f, sprintf("already frozen for season %d (frozen_at %s) but its content hash changed; not re-frozen",
-                        season, as.character(prev$frozen_at %||% "unknown")))
-      next
+      if (!replacing) {
+        refuse(f, sprintf("already frozen for season %d (frozen_at %s) but its content hash changed; not re-frozen (to replace it deliberately: --replace %s --reason \"...\")",
+                          season, as.character(prev$frozen_at %||% "unknown"), f))
+        next
+      }
+      # replacing: fall through to the step-2 coverage checks below
     }
     is_regular <- f %in% regular_files
     target <- if (is_regular) last_regular else last_game
@@ -169,6 +197,13 @@ freeze_season <- function(season,
                         final_through_date = format(target),
                         frozen_sha256 = wnba_lifecycle_sha256(p),
                         frozen_at = .fs_utc(now))
+    if (replacing) {
+      frozen[[f]]$replacements <- c(prev$replacements %||% list(), list(list(
+        frozen_sha256 = as.character(prev$frozen_sha256),
+        frozen_at = as.character(prev$frozen_at %||% ""),
+        replaced_at = .fs_utc(now),
+        reason = paste(replace_reason, collapse = " "))))
+    }
   }
   ok <- nrow(refused) == 0
   if (ok && isTRUE(write) && length(frozen)) {
@@ -220,7 +255,13 @@ local({
   opts <- commandArgs(trailingOnly = TRUE)
   si <- match("--season", opts)
   season <- if (!is.na(si) && si < length(opts)) suppressWarnings(as.integer(opts[si + 1L])) else NA_integer_
-  if (is.na(season)) stop("usage: Rscript tools/freeze_season.R --season <yyyy> [--dry-run] | --thaw --season <new yyyy>")
+  usage <- "usage: Rscript tools/freeze_season.R --season <yyyy> [--dry-run] [--replace <file> ... --reason \"<why>\"] | --thaw --season <new yyyy>"
+  if (is.na(season)) stop(usage)
+  ri <- which(opts == "--replace")
+  if (any(ri >= length(opts))) stop(usage)
+  replace <- opts[ri + 1L]
+  rsi <- match("--reason", opts)
+  replace_reason <- if (!is.na(rsi) && rsi < length(opts)) opts[rsi + 1L] else NULL
   write <- !("--dry-run" %in% opts)
   if ("--thaw" %in% opts) {
     r <- thaw_season(season, write = write)
@@ -230,7 +271,8 @@ local({
     for (x in r$to_archived) cat("  archived  ", x, "\n")
     quit(status = 0L)
   }
-  r <- tryCatch(freeze_season(season, write = write), error = function(e) {
+  r <- tryCatch(freeze_season(season, write = write, replace = replace,
+                                replace_reason = replace_reason), error = function(e) {
     cat("REFUSED: ", conditionMessage(e), "\n", sep = ""); quit(status = 1L)
   })
   cat(sprintf("Season %d last completed game: %s\n", season, format(r$last_game)))
@@ -244,8 +286,9 @@ local({
   }
   cat(sprintf("%s %d file(s) as season_final%s\n", if (write) "Froze" else "Would freeze", length(r$frozen),
               if (write) paste0(" in ", WEB_DATA_LIFECYCLE_REGISTRY) else " (dry run, nothing written)"))
-  for (x in names(r$frozen)) cat(sprintf("  %-40s %s  final_through_date %s\n", x,
-                                         substr(r$frozen[[x]]$frozen_sha256, 1, 16), r$frozen[[x]]$final_through_date))
+  for (x in names(r$frozen)) cat(sprintf("  %-40s %s  final_through_date %s%s\n", x,
+                                         substr(r$frozen[[x]]$frozen_sha256, 1, 16), r$frozen[[x]]$final_through_date,
+                                         if (x %in% replace) "  (replaced a changed frozen file)" else ""))
   cat(sprintf("Kept %d already-frozen file(s) unchanged (content hash matches)\n", length(r$kept)))
   quit(status = 0L)
 })

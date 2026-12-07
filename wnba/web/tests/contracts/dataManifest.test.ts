@@ -26,6 +26,9 @@ const DatasetEntrySchema = z
     final_through_date: IsoDate.optional(),
     frozen_sha256: z.string().regex(/^[0-9a-f]{64}$/).optional(),
     frozen_at: UtcIso.optional(),
+    // One plain sentence per dataset (tools/write_data_manifest.R DM_DESCRIPTIONS);
+    // null when a file has none. Optional until every committed manifest carries it.
+    description: z.string().min(1).nullable().optional(),
   })
   .strict()
   .refine(
@@ -61,6 +64,14 @@ export const DataManifestSchema = z
 const manifest = JSON.parse(fs.readFileSync(path.join(DATA_DIR, MANIFEST_FILE), 'utf-8'));
 
 describe('data_manifest.json contract', () => {
+  it('accepts a description sentence or null on an entry, and rejects an empty one', () => {
+    const base = manifest.datasets[0];
+    const withDesc = (d: unknown) => ({ ...manifest, datasets: [{ ...base, description: d }] });
+    expect(DataManifestSchema.safeParse(withDesc('Team ratings for the standings page.')).success).toBe(true);
+    expect(DataManifestSchema.safeParse(withDesc(null)).success).toBe(true);
+    expect(DataManifestSchema.safeParse(withDesc('')).success).toBe(false);
+  });
+
   it('matches DataManifestSchema', () => {
     const r = DataManifestSchema.safeParse(manifest);
     expect(r.success, r.success ? '' : JSON.stringify(r.error.issues.slice(0, 5))).toBe(true);
