@@ -21,7 +21,14 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import Link from 'next/link';
 import { Activity, Flame, Radio } from 'lucide-react';
 import { scoreboardDates, type LiveGame } from '@/lib/live/espnAdapter';
-import { isClutch, liveHomeWp, pregameMargin, REGULATION_SEC, upsetStatus } from '@/lib/live/liveWp';
+import {
+  isClutch,
+  liveHomeWp,
+  marginNote,
+  pregameMargin,
+  REGULATION_SEC,
+  upsetStatus,
+} from '@/lib/live/liveWp';
 import { computeExcitementIndex } from '@/lib/live/excitement';
 import { gameSecondsAt } from '@/lib/live/liveClock';
 import { LIVE_PARAM } from '@/lib/live/liveDeepLink';
@@ -149,6 +156,9 @@ function LiveWallTile({ tracked, live, wp, lead, history, rank }: TileProps) {
   const clutch = isClutch(live.state, live.period, live.clockSec, lead);
   const upset = upsetStatus(tracked.predicted_home_win_prob, live.state, wp, lead);
   const excitement = computeExcitementIndex(history);
+  // Clutch time already says "close, and it matters now"; the margin note would only
+  // repeat it in a weaker form, so it yields.
+  const margin = clutch ? null : marginNote(live.state, lead);
   const underdogAbbr =
     upset.underdog === 'home' ? tracked.home_team : upset.underdog === 'away' ? tracked.away_team : null;
 
@@ -216,12 +226,21 @@ function LiveWallTile({ tracked, live, wp, lead, history, rank }: TileProps) {
             Upset watch: {underdogAbbr} now favored
           </span>
         )}
+        {margin && (
+          <span
+            data-testid={`wall-tile-margin-${tracked.game_id}`}
+            className="px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-300 border border-sky-500/30"
+          >
+            {margin}
+          </span>
+        )}
         {excitement && (
           <span
             data-testid={`wall-tile-excitement-${tracked.game_id}`}
             className="px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/30"
+            title={`${excitement.tier} — win probability movement since this page opened`}
           >
-            {excitement.tier}
+            Swing {excitement.score.toFixed(1)}/10
           </span>
         )}
       </div>
