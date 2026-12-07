@@ -129,8 +129,18 @@
   ],
   "residualDistribution": [
     {
-      "bucket": "< -0.4",
-      "count": 443,
+      "bucket": "< -0.8",
+      "count": 35,
+      "label": "Extreme Under-forecast"
+    },
+    {
+      "bucket": "-0.8 to -0.6",
+      "count": 131,
+      "label": "Severe Under-forecast"
+    },
+    {
+      "bucket": "-0.6 to -0.4",
+      "count": 277,
       "label": "Large Under-forecast"
     },
     {
@@ -139,9 +149,14 @@
       "label": "Moderate Under-forecast"
     },
     {
-      "bucket": "-0.2 to 0.2",
-      "count": 332,
-      "label": "Well Calibrated"
+      "bucket": "-0.2 to 0.0",
+      "count": 235,
+      "label": "Slight Under-forecast"
+    },
+    {
+      "bucket": "0.0 to 0.2",
+      "count": 97,
+      "label": "Slight Over-forecast"
     },
     {
       "bucket": "0.2 to 0.4",
@@ -149,9 +164,19 @@
       "label": "Moderate Over-forecast"
     },
     {
-      "bucket": "> 0.4",
-      "count": 506,
+      "bucket": "0.4 to 0.6",
+      "count": 265,
       "label": "Large Over-forecast"
+    },
+    {
+      "bucket": "0.6 to 0.8",
+      "count": 177,
+      "label": "Severe Over-forecast"
+    },
+    {
+      "bucket": "> 0.8",
+      "count": 64,
+      "label": "Extreme Over-forecast"
     }
   ]
 }
