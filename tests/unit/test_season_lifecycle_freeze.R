@@ -176,5 +176,73 @@ check("an already-frozen file with a changed hash is refused and nothing is writ
         grepl("content hash changed", r_k3$refused$reason, fixed = TRUE) &&
         identical(readBin(reg_k, "raw", n = file.info(reg_k)$size), reg_k_bytes),
       r_k3$refused$reason)
+check("the changed-hash refusal names the --replace option",
+      grepl("--replace matchups_slates.json", r_k3$refused$reason, fixed = TRUE), r_k3$refused$reason)
+
+cat("\n-- deliberate replacement (--replace) --\n")
+err_rr <- tryCatch({ freeze_season(2026L, data_dir = d_k, registry_path = reg_k, schedule = lc_schedule(),
+                                   season_files = LC_REG_FILES, regular_season_files = "player_leaders.json",
+                                   today = TODAY, now = NOW2, replace = "matchups_slates.json"); NULL },
+                   error = function(e) conditionMessage(e))
+check("--replace without a reason is an error and writes nothing",
+      !is.null(err_rr) && grepl("--reason", err_rr, fixed = TRUE) &&
+        identical(readBin(reg_k, "raw", n = file.info(reg_k)$size), reg_k_bytes), err_rr)
+r_u1 <- freeze_season(2026L, data_dir = d_k, registry_path = reg_k, schedule = lc_schedule(),
+                      season_files = LC_REG_FILES, regular_season_files = "player_leaders.json",
+                      today = TODAY, now = NOW2, replace = "playoff_bracket_2026.json", replace_reason = "x")
+check("--replace refuses a frozen file whose content is unchanged (but still checks the changed one)",
+      !r_u1$ok && setequal(r_u1$refused$file, c("playoff_bracket_2026.json", "matchups_slates.json")) &&
+        any(grepl("content unchanged", r_u1$refused$reason, fixed = TRUE)) &&
+        identical(readBin(reg_k, "raw", n = file.info(reg_k)$size), reg_k_bytes), r_u1$refused$reason)
+r_u2 <- freeze_season(2026L, data_dir = d_k, registry_path = reg_k, schedule = lc_schedule(),
+                      season_files = LC_REG_FILES, regular_season_files = "player_leaders.json",
+                      today = TODAY, now = NOW2, replace = c("matchups_slates.json", "not_a_season_file.json"),
+                      replace_reason = "x")
+check("--replace refuses a name outside the season files",
+      !r_u2$ok && "not_a_season_file.json" %in% r_u2$refused$file &&
+        identical(readBin(reg_k, "raw", n = file.info(reg_k)$size), reg_k_bytes), r_u2$refused$reason)
+d_n <- lc_data_dir(bracket_through = "2026-10-29")
+reg_n <- tempfile("fs_reg_", fileext = ".json")
+r_u3 <- freeze_season(2026L, data_dir = d_n, registry_path = reg_n, schedule = lc_schedule(),
+                      season_files = LC_SEASON_FILES, regular_season_files = character(0),
+                      today = TODAY, now = NOW, replace = "matchups_slates.json", replace_reason = "x")
+check("--replace refuses a file that is not frozen yet (nothing to replace)",
+      !r_u3$ok && identical(r_u3$refused$file, "matchups_slates.json") &&
+        grepl("nothing to replace", r_u3$refused$reason, fixed = TRUE) && !file.exists(reg_n), r_u3$refused$reason)
+old_k <- wnba_read_lifecycle_registry(reg_k)$files
+NOW3 <- as.POSIXct("2026-12-07 18:00:00", tz = "UTC")
+r_r <- freeze_season(2026L, data_dir = d_k, registry_path = reg_k, schedule = lc_schedule(),
+                     season_files = LC_REG_FILES, regular_season_files = "player_leaders.json",
+                     today = TODAY, now = NOW3, replace = "matchups_slates.json",
+                     replace_reason = "WNBA#312: finer residual bins")
+new_k <- wnba_read_lifecycle_registry(reg_k)$files
+e_r <- new_k[["matchups_slates.json"]]
+check("--replace re-freezes the changed file with its new hash and frozen_at",
+      r_r$ok && identical(names(r_r$frozen), "matchups_slates.json") &&
+        identical(e_r$lifecycle, "season_final") && identical(e_r$frozen_at, "2026-12-07T18:00:00Z") &&
+        identical(e_r$frozen_sha256, wnba_lifecycle_sha256(file.path(d_k, "matchups_slates.json"))) &&
+        identical(e_r$final_through_date, "2026-10-29"), r_r$refused$reason)
+check("--replace keeps the old hash, frozen_at and the reason in replacements",
+      length(e_r$replacements) == 1 &&
+        identical(e_r$replacements[[1]]$frozen_sha256, old_k[["matchups_slates.json"]]$frozen_sha256) &&
+        identical(e_r$replacements[[1]]$frozen_at, old_k[["matchups_slates.json"]]$frozen_at) &&
+        identical(e_r$replacements[[1]]$replaced_at, "2026-12-07T18:00:00Z") &&
+        identical(e_r$replacements[[1]]$reason, "WNBA#312: finer residual bins"))
+others <- setdiff(names(old_k), "matchups_slates.json")
+check("--replace leaves every other entry byte-for-byte as it was",
+      identical(new_k[others], old_k[others]) && setequal(r_r$kept, others))
+d_cov <- lc_data_dir(bracket_through = "2026-10-29")
+reg_cov <- tempfile("fs_reg_", fileext = ".json")
+invisible(freeze_season(2026L, data_dir = d_cov, registry_path = reg_cov, schedule = lc_schedule(),
+                        season_files = LC_SEASON_FILES, regular_season_files = character(0), today = TODAY, now = NOW))
+cov_bytes <- readBin(reg_cov, "raw", n = file.info(reg_cov)$size)
+lc_write(d_cov, "playoff_bracket_2026.json", list(generated_at = "2026-12-07T00:00:00Z",
+  series = list(list(games = list(list(gameDate = "2026-10-20"), list(gameDate = "2026-10-24"))))))
+r_cov <- freeze_season(2026L, data_dir = d_cov, registry_path = reg_cov, schedule = lc_schedule(),
+                       season_files = LC_SEASON_FILES, regular_season_files = character(0), today = TODAY, now = NOW3,
+                       replace = "playoff_bracket_2026.json", replace_reason = "x")
+check("--replace still applies the coverage check: a replacement that stops short is refused",
+      !r_cov$ok && identical(r_cov$refused$file, "playoff_bracket_2026.json") &&
+        identical(readBin(reg_cov, "raw", n = file.info(reg_cov)$size), cov_bytes), r_cov$refused$reason)
 
 lc_finish()
