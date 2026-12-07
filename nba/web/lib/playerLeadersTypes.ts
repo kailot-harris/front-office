@@ -37,6 +37,10 @@ export interface LeaderCard {
   unit_label: string;
   minimum_full_season: number;
   minimum_constant: string;
+  /** Per-game cards use the NBA 70% rule (share of team games); others a scaled full-season bar. */
+  minimum_rule?: 'share_of_team_games' | 'scaled_full_season';
+  /** Share of team games required (70) when minimum_rule is share_of_team_games. */
+  minimum_share_pct?: number | null;
   /** A second bar in minutes (turnovers per game only). */
   minimum_minutes_full_season?: number | null;
   minimum_minutes_constant?: string | null;
@@ -59,6 +63,7 @@ export interface LeaderMinimum {
   unit_label: string;
   minimum_full_season: number;
   constant: string;
+  rule?: 'share_of_team_games' | 'scaled_full_season';
   minimum_minutes_full_season?: number | null;
   minimum_minutes_constant?: string | null;
 }
@@ -75,6 +80,7 @@ export interface LeaderMethods {
   sample: string;
   study_source_commit: string;
   base_games: number;
+  games_share_pct?: number;
   minimums: LeaderMinimum[];
   nulls: string;
 }

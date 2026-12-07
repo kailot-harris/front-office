@@ -223,6 +223,13 @@ export function LeaderMethodology({ data }: { data: LeaderMethodologyPayload }) 
             </tbody>
           </table>
         </div>
+        <p data-testid="games-rule-note" className="text-xs text-slate-400">
+          Since 2026-12-07 the per-game leader cards (points, rebounds, assists, turnovers, 3-pointers made, offensive
+          rebounds, steals, blocks) qualify players by the NBA&rsquo;s rule instead of the game minimums above: a player
+          must have played in at least 70% of his team&rsquo;s games (58 of 82). The game minimums and their
+          reliability figures are kept here as the study&rsquo;s record. The attempt, minute and possession minimums
+          still apply as shown.
+        </p>
         <p className="text-xs text-slate-400">
           Note: 3-point % Spearman-Brown at its minimum is omitted because the study grid does not evaluate half of
           that attempt count; its exact split-half and rest-of-season correlations at the full minimum are shown.
@@ -237,17 +244,21 @@ export function LeaderMethodology({ data }: { data: LeaderMethodologyPayload }) 
         </h2>
         <div className={`${card} space-y-3`}>
           <p>
-            Every full-season minimum scales linearly with the player&rsquo;s current team&rsquo;s games played over an{' '}
-            {ex.base_games}-game season:
+            Every attempt, minute and possession minimum scales linearly with the player&rsquo;s current team&rsquo;s
+            games played over an {ex.base_games}-game season:
           </p>
           <p className="rounded bg-slate-900/80 px-3 py-2 font-mono text-xs text-orange-300">
             required = minimum &times; team_games_played / {ex.base_games}
           </p>
           <p className="text-xs text-slate-400">
+            Per-game cards do not scale a games minimum: they need 70% of team games played (17 games after 24 team
+            games, 58 of 82).
+          </p>
+          <p className="text-xs text-slate-400">
             Worked example at {ex.team_games_played} team games played ({ex.team_games_played} / {ex.base_games}):
           </p>
           <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-xs">
-            {ex.examples.map((item) => (
+            {ex.examples.filter((item) => item.unit_label !== 'games').map((item) => (
               <li key={item.key} className="rounded border border-slate-800 bg-slate-900/50 px-3 py-2">
                 <span className="font-semibold text-slate-100">{item.label}:</span>{' '}
                 <span className={mono}>

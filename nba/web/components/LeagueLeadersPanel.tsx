@@ -113,12 +113,23 @@ function LeaderCardView({ card, position }: { card: LeaderCard; position: Leader
           )}
         </>
       )}
-      <p className="text-[11px] text-slate-500 mt-auto">
-        Minimum: {card.minimum_full_season.toLocaleString('en-US')} {card.unit_label}
-        {card.minimum_minutes_full_season
-          ? ` and ${card.minimum_minutes_full_season.toLocaleString('en-US')} minutes`
-          : ''}{' '}
-        over a full season, scaled
+      <p data-testid="leader-minimum" className="text-[11px] text-slate-500 mt-auto">
+        {card.minimum_rule === 'share_of_team_games' ? (
+          <>
+            Minimum: played in {card.minimum_share_pct ?? 70}% of team games
+            {card.minimum_minutes_full_season
+              ? ` and ${card.minimum_minutes_full_season.toLocaleString('en-US')} minutes over a full season, scaled`
+              : ''}
+          </>
+        ) : (
+          <>
+            Minimum: {card.minimum_full_season.toLocaleString('en-US')} {card.unit_label}
+            {card.minimum_minutes_full_season
+              ? ` and ${card.minimum_minutes_full_season.toLocaleString('en-US')} minutes`
+              : ''}{' '}
+            over a full season, scaled
+          </>
+        )}
       </p>
     </section>
   );
@@ -208,7 +219,9 @@ export function LeagueLeadersPanel({ data }: { data: PlayerLeadersPayload | null
                 <tr key={row.key} className="border-t border-slate-800/70">
                   <td className="py-1 pr-3">{row.label}</td>
                   <td className="py-1 tabular-nums">
-                    {row.minimum_full_season.toLocaleString('en-US')} {row.unit_label}
+                    {row.rule === 'share_of_team_games'
+                      ? `${m.games_share_pct ?? 70}% of team games (${row.minimum_full_season.toLocaleString('en-US')} of ${m.base_games})`
+                      : `${row.minimum_full_season.toLocaleString('en-US')} ${row.unit_label}`}
                     {row.minimum_minutes_full_season
                       ? ` and ${row.minimum_minutes_full_season.toLocaleString('en-US')} minutes`
                       : ''}
@@ -219,7 +232,8 @@ export function LeagueLeadersPanel({ data }: { data: PlayerLeadersPayload | null
           </table>
           <p>{m.nulls}</p>
           <p className="text-slate-500">
-            Minimums from the leader reliability study, source commit <code>{m.study_source_commit.slice(0, 12)}</code>.{' '}
+            Per-game cards use the NBA&rsquo;s 70% rule. Attempt, minute and possession minimums are from the leader
+            reliability study, source commit <code>{m.study_source_commit.slice(0, 12)}</code>.{' '}
             <Link
               href="/players/leaders/methodology"
               className="text-orange-400 hover:text-orange-300 underline underline-offset-2"
