@@ -88,7 +88,7 @@ function writeStoredGroupState(state: Record<string, boolean>): void {
 // Front Office icon-set glyph for each route (lib/fo-icon-sets). NAV_ITEMS itself stays
 // unchanged for tools/check_sport_nav_sync.mjs.
 const FO_IC: Record<string, string> = {
-  '/': 'standings', '/matchups': 'matchups', '/momentum': 'momentum', '/teams': 'teams',
+  '/': 'standings', '/matchups': 'matchups', '/live-wall': 'livewall', '/momentum': 'momentum', '/teams': 'teams',
   '/coaches': 'coaches', '/cap-sheet': 'cap', '/playoffs': 'sim', '/players': 'players',
   '/passing': 'passing', '/player-dna': 'dna', '/clutch': 'clutch', '/variants': 'variants',
   '/diagnostics': 'diagnostics', '/gallery': 'gallery',
