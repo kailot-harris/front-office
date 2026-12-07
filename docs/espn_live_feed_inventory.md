@@ -6,6 +6,9 @@ every field below was observed in two game states only: **pre** (Sunday 2026-12-
 listed under [Not observed](#not-observed). Statements about live behaviour that come from reading final payloads are
 marked **inferred from final payloads, not observed live**.
 
+The injury questions were re-checked with a live capture on Sunday 2026-12-06; see
+[Injury signals](#injury-signals) and [Sunday 2026-12-06 injury capture](#sunday-2026-12-06-injury-capture).
+
 Requests: one GET per endpoint at a time, at least 5.5 s apart, plain public endpoints, no keys.
 
 ## Endpoints
@@ -119,7 +122,8 @@ KC@LAR. Pre-game behaviour of this endpoint and whether it updates during play w
 | Signal | Answer | Evidence |
 | --- | --- | --- |
 | (a) Passer named reliably in play-by-play | **Yes** (in final payloads; live timeliness not observed) | See below |
-| (b) Inactives readable before kickoff | **Unclear** (not observed; nothing found so far that carries the official list) | See below |
+| (b) Inactives readable before kickoff | **Yes, partly** (from about T-80 min in the summary, but capped at 5 entries per team, so incomplete) | See below |
+| (c) In-game injury status | **Yes** (Questionable, then Out, about 9 min after the team's update; median) | See below |
 
 ### (a) Passer in play-by-play
 
@@ -172,9 +176,37 @@ This is text only; there is no structured field for it.
 - The core competition roster returned **404** for a Sunday game before kickoff (401873105, BUF). After a game
   (401873096, KC) it lists 56 players with `didNotPlay` true for 9, including two backup quarterbacks; it does not
   separate "inactive" from "active but did not play", and `active` was `false` for every entry.
-- The official inactives list is released about 90 minutes before kickoff. **Inactives at T-90 min: not observed**
-  (next chance: Sunday 2026-12-06 from about 16:30Z). Until someone captures a summary and the competition roster
-  inside that window, treat this signal as unavailable from ESPN.
+- The official inactives list is released about 90 minutes before kickoff. The 2026-12-06 capture (below) settled
+  what ESPN shows in that window:
+  - **Summary `injuries[]`**: inactives appear between about **T-83 and T-71 min** for every team captured, as
+    `status` "Out" (briefly "Questionable" for a few) with `details.fantasyStatus.abbreviation` **"INACTIVE"**.
+    Healthy scratches carry `details.type` "Coach's Decision"; injured ones keep their injury. Entry `date` is about
+    T-85 min (the team's release). The list is still **capped at 5 per team**: inactives push out IR and
+    Questionable entries, and later in-game injury entries push inactives out again, so the full list of 7 is
+    never visible at once. A few inactives were dated later than the release (up to T-59 min).
+  - **League injuries feed** (`/football/nfl/injuries`): carries the same `INACTIVE` fantasy status (158 entries at
+    the peak, e.g. ARI 7, ATL 6, DET 4), capped at 25 per team, so it holds a team's full inactives list more
+    often than the summary does. It updates on the same ~T-85 release.
+  - **Core competition roster** inside the window: not captured, still untested.
+- So: inactives are readable from about T-80, but no single field marks "inactive" apart from the fantasy status,
+  and `status` "Out" is the same value an injured player gets. `injury_scraper.R` reads the league feed's top-level
+  `status` only, so it would record a Coach's Decision inactive as "Out" and cannot tell inactive from injured.
+
+### (c) In-game injury status
+
+From the 2026-12-06 capture: **34** injury entries were added during play across the 1 PM games. Lag from the
+entry's `date` to the first poll that showed it: median **9 min**, p90 14, max 17 (poll every 5 min, so up to
+5 min of that is the poll). Entries arrive as `status` "Questionable"; **7** later flipped to Out. Example:
+M. Penix Jr. (ATL) added Questionable at T+29, `fantasyStatus` OUT at T+60, `status` Out at T+65. Two players
+were later moved back from Out to Questionable (Penix at T+195, J. Daniels at T+206), so Out is not final.
+The play-by-play still names injuries only in text ("was injured during the play").
+
+## Sunday 2026-12-06 injury capture
+
+A local poller saved raw ESPN responses for the 1 PM ET games of 2026-12-06 (kickoff 18:00Z): each game's summary
+every 5 min from T-150 to T+240 min, and the league injuries feed every 30 min (47 snapshots). 1,959 responses
+in total across NFL and NBA, no fetch errors. The raw files were not committed (about 1 GB); the findings above
+come from diffing consecutive snapshots of `injuries[].injuries[]` keyed by team and athlete.
 
 ## Live-only behaviour inferred from final payloads
 
@@ -205,5 +237,6 @@ Live game states were not available on the capture date. Each of these needs a c
 6. End-of-quarter breaks: status and `situation`.
 7. `drives.current` in the summary during a drive.
 8. Whether the core plays feed updates during play, and how soon the `passer` participant appears.
-9. Inactives at T-90 min (summary and core competition roster inside the 90-minute window).
+9. ~~Inactives at T-90 min~~: answered by the 2026-12-06 capture (summary and league injuries feed); the core
+   competition roster inside the window is still untested.
 10. The scoreboard `situation` block as a whole (absent in pre and final).
