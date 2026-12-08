@@ -304,6 +304,46 @@
     return soon ? 30000 : 300000;
   }
 
+  // A failed ESPN fetch (front-office#268). ESPN's endpoint is unofficial and, under load, can
+  // answer with an error that carries no CORS header, which the browser reports as a network
+  // failure. Each request is retried once after a short backoff; if that fails too the Today
+  // list keeps the published rows with LIVE_UNAVAILABLE as a muted note, and nothing is logged.
+  var LIVE_UNAVAILABLE = 'Live scores unavailable; showing last published results';
+  var RETRY_BACKOFF_MS = 1000;
+  // A settled response is shared with other callers for this long (shorter than any poll).
+  var SHARE_MS = 1500;
+
+  // Shared JSON fetcher keyed by URL (the scoreboard URL carries the date): one request per
+  // date while it is in flight or within SHARE_MS of settling, retried once on failure.
+  // opts: fetch (required), backoffMs, shareMs, now() -> ms, sleep(ms) -> Promise.
+  function createLiveFetcher(opts) {
+    var doFetch = opts.fetch;
+    var backoff = opts.backoffMs == null ? RETRY_BACKOFF_MS : opts.backoffMs;
+    var share = opts.shareMs == null ? SHARE_MS : opts.shareMs;
+    var now = opts.now || function () { return Date.now(); };
+    var sleep = opts.sleep || function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+    var entries = {};
+    function once(u) {
+      return doFetch(u, { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.json();
+      });
+    }
+    function getJson(u) {
+      var hit = entries[u];
+      if (hit && (hit.settledAt === null || now() - hit.settledAt < share)) return hit.promise;
+      var entry = { settledAt: null, promise: null };
+      entry.promise = once(u).catch(function () {
+        return sleep(backoff).then(function () { return once(u); });
+      });
+      var settle = function () { entry.settledAt = now(); };
+      entry.promise.then(settle, settle);
+      entries[u] = entry;
+      return entry.promise;
+    }
+    return { getJson: getJson, clear: function () { entries = {}; } };
+  }
+
   var api = {
     SPORTS: SPORTS, easternDate: easternDate, isStale: isStale, formatStart: formatStart,
     favorite: favorite, predictionText: predictionText, hitText: hitText, recordText: recordText,
@@ -311,7 +351,8 @@
     todayRow: todayRow, todayEmptyLine: todayEmptyLine, archivedIds: archivedIds,
     eventIdMap: eventIdMap, replayHref: replayHref, scoreboardUrl: scoreboardUrl,
     scoreboardDates: scoreboardDates, parseScoreboard: parseScoreboard, findEvent: findEvent,
-    applyLive: applyLive, liveRow: liveRow, liveFlowHref: liveFlowHref, pollDelay: pollDelay
+    applyLive: applyLive, liveRow: liveRow, liveFlowHref: liveFlowHref, pollDelay: pollDelay,
+    LIVE_UNAVAILABLE: LIVE_UNAVAILABLE, createLiveFetcher: createLiveFetcher
   };
   root.FODigest = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -340,7 +381,8 @@
     });
   }
 
-  var state = { digests: {}, manifests: {}, failed: {}, replays: {}, live: {}, eventIds: {}, sport: null, window: '7' };
+  var state = { digests: {}, manifests: {}, failed: {}, replays: {}, live: {}, liveFailed: {}, eventIds: {}, sport: null, window: '7' };
+  var liveFetcher = createLiveFetcher({ fetch: function (u, init) { return fetch(u, init); } });
 
   function sportHeading(sport, digest, level) {
     var h = el(level, { className: 'dg-sport', 'data-sport': sport }, [
@@ -397,6 +439,7 @@
           ul.appendChild(gameRow(r.primary, r.secondary, r.right, r.rightClass, rowReplay(s, g)));
         });
         group.appendChild(ul);
+        if (state.liveFailed[s]) group.appendChild(el('p', { className: 'dg-note dg-live-unavailable', text: LIVE_UNAVAILABLE }));
       } else {
         group.appendChild(el('p', { className: 'dg-muted dg-line', text: todayEmptyLine(d) }));
       }
@@ -607,8 +650,8 @@
   }
 
   // Live scores: poll ESPN's scoreboard for each sport with games listed today, faster while
-  // a game is on, and stop once all are over. Paused while the tab is hidden. A failed fetch
-  // keeps the last good scores (or the digest's own rows).
+  // a game is on, and stop once all are over. Paused while the tab is hidden. A failed fetch is
+  // retried once, then keeps the last good scores (or the digest's own rows) with a muted note.
   var liveTimer = null;
   function liveSports() {
     return SPORTS.filter(function (s) {
@@ -632,10 +675,7 @@
         : Promise.resolve();
       return crosswalk.then(function () {
         return Promise.all(scoreboardDates(state.digests[s].today).map(function (ymd) {
-          return fetch(scoreboardUrl(s, ymd), { cache: 'no-store' }).then(function (r) {
-            if (!r.ok) throw new Error(r.status);
-            return r.json();
-          });
+          return liveFetcher.getJson(scoreboardUrl(s, ymd));
         }));
       }).then(function (boards) {
         var events = {};
@@ -644,7 +684,11 @@
           Object.keys(p).forEach(function (k) { events[k] = p[k]; });
         });
         state.live[s] = events;
-      }).catch(function () {});
+        state.liveFailed[s] = false;
+      }).catch(function () {
+        // Already retried once: keep the last good scores (or the digest's rows) and say so.
+        state.liveFailed[s] = true;
+      });
     });
     Promise.all(jobs).then(function () {
       renderToday();
