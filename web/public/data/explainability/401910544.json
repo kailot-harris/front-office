@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910544",
-  "generated_at": "2026-12-08T05:41:53Z",
+  "generated_at": "2026-12-08T14:10:32Z",
   "data": {
     "projection_basis": "primary_ensemble",
     "predicted_margin": 8.42,
     "predicted_home_win_prob": 0.7614,
-    "sigma_game": 11.8475,
+    "sigma_game": 11.8438,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -24,7 +24,7 @@
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": 1.02,
-        "detail": "20% Shot/Fatigue blend (LAL -1.83 vs LAC -6.91)"
+        "detail": "20% Shot/Fatigue blend (LAL -1.74 vs LAC -6.82)"
       },
       {
         "key": "embeddings",
@@ -68,8 +68,8 @@
         {
           "feature": "diff_roll_stl",
           "label": "18-Game Steals Diff",
-          "feature_value": 2.0556,
-          "z_score": 1.2703,
+          "feature_value": 2,
+          "z_score": 1.2361,
           "shap_log_odds": 0.2122,
           "shap_prob_approx": 0.0515
         },
@@ -78,8 +78,8 @@
           "label": "18-Game True Shooting Diff",
           "feature_value": 0.0115,
           "z_score": 0.3694,
-          "shap_log_odds": 0.20033,
-          "shap_prob_approx": 0.0487
+          "shap_log_odds": 0.20079,
+          "shap_prob_approx": 0.0488
         },
         {
           "feature": "diff_fatigue_index",
@@ -92,10 +92,10 @@
         {
           "feature": "diff_roll_dreb",
           "label": "18-Game Defensive Rebound Diff",
-          "feature_value": 0,
-          "z_score": -0.0001,
-          "shap_log_odds": -0.08987,
-          "shap_prob_approx": -0.0223
+          "feature_value": 0.0556,
+          "z_score": 0.0181,
+          "shap_log_odds": -0.08851,
+          "shap_prob_approx": -0.0219
         },
         {
           "feature": "diff_roll_pts",
@@ -118,8 +118,8 @@
           "label": "18-Game Turnover Rate Diff",
           "feature_value": 0.0025,
           "z_score": 0.1268,
-          "shap_log_odds": -0.05205,
-          "shap_prob_approx": -0.0129
+          "shap_log_odds": -0.05386,
+          "shap_prob_approx": -0.0133
         },
         {
           "feature": "diff_is_b2b",

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-07T14:08:53Z",
+  "generated_at": "2026-12-08T14:09:51Z",
   "sport": "nba",
   "endpoint": "game_detail",
   "season": 2027,
@@ -48,7 +48,7 @@
         "key": "tov_pct",
         "label": "Turnover %",
         "away_value": 22.2,
-        "home_value": 16.7,
+        "home_value": 17.4,
         "unit": "pct",
         "higher_is_better": false,
         "description": "Share of possessions ending in a turnover using total turnovers: 100 * TotalTOV / (FGA + 0.44 * FTA + TotalTOV)."
@@ -57,7 +57,7 @@
         "key": "oreb_pct",
         "label": "Offensive Rebound %",
         "away_value": 21.9,
-        "home_value": 34.1,
+        "home_value": 36.4,
         "unit": "pct",
         "higher_is_better": true,
         "description": "Share of available offensive rebounds grabbed against opponent defensive rebounds: 100 * OREB / (OREB + OppDREB)."
@@ -74,8 +74,8 @@
       {
         "key": "ortg",
         "label": "Offensive Rating",
-        "away_value": 105.5,
-        "home_value": 106.5,
+        "away_value": 105.6,
+        "home_value": 106.6,
         "unit": "per100poss",
         "higher_is_better": true,
         "description": "Points scored per 100 estimated Dean Oliver possessions: 100 * PTS / Poss."
@@ -83,8 +83,8 @@
       {
         "key": "drtg",
         "label": "Defensive Rating",
-        "away_value": 106.5,
-        "home_value": 105.5,
+        "away_value": 106.6,
+        "home_value": 105.6,
         "unit": "per100poss",
         "higher_is_better": false,
         "description": "Points allowed per 100 estimated Dean Oliver possessions (equals opponent Offensive Rating)."
@@ -92,8 +92,8 @@
       {
         "key": "pace",
         "label": "Pace",
-        "away_value": 98.6,
-        "home_value": 98.6,
+        "away_value": 98.5,
+        "home_value": 98.5,
         "unit": "poss48",
         "higher_is_better": null,
         "description": "Estimated Dean Oliver possessions per 48 minutes: 48 * Poss / game_minutes."
@@ -109,7 +109,7 @@
       {
         "key": "fast_break_points",
         "label": "Fast-Break Points",
-        "away_value": 10,
+        "away_value": 12,
         "home_value": 18
       },
       {
@@ -139,7 +139,7 @@
       {
         "key": "steals",
         "label": "Steals",
-        "away_value": 9,
+        "away_value": 10,
         "home_value": 7
       },
       {
@@ -163,10 +163,10 @@
         "fta": 27,
         "ft_pct": 88.9,
         "oreb": 7,
-        "dreb": 29,
-        "reb": 36,
+        "dreb": 28,
+        "reb": 35,
         "ast": 22,
-        "stl": 9,
+        "stl": 10,
         "blk": 5,
         "tov": 24,
         "team_tov": 0,
@@ -174,10 +174,10 @@
         "pf": 25,
         "efg_pct": 55.6,
         "ts_pct": 62,
-        "possessions_est": 98.6,
-        "ortg": 105.5,
-        "drtg": 106.5,
-        "pace": 98.6
+        "possessions_est": 98.5,
+        "ortg": 105.6,
+        "drtg": 106.6,
+        "pace": 98.5
       },
       "home_totals": {
         "minutes": 239,
@@ -191,22 +191,22 @@
         "ftm": 18,
         "fta": 27,
         "ft_pct": 66.7,
-        "oreb": 15,
+        "oreb": 16,
         "dreb": 25,
-        "reb": 40,
+        "reb": 41,
         "ast": 19,
         "stl": 7,
         "blk": 2,
-        "tov": 18,
+        "tov": 19,
         "team_tov": 1,
-        "total_tov": 19,
+        "total_tov": 20,
         "pf": 22,
         "efg_pct": 52.4,
         "ts_pct": 55.3,
-        "possessions_est": 98.6,
-        "ortg": 106.5,
-        "drtg": 105.5,
-        "pace": 98.6
+        "possessions_est": 98.5,
+        "ortg": 106.6,
+        "drtg": 105.6,
+        "pace": 98.5
       },
       "away_players": [
         {
@@ -250,8 +250,8 @@
           "minutes": 32,
           "points": 16,
           "oreb": 0,
-          "dreb": 2,
-          "reb": 2,
+          "dreb": 1,
+          "reb": 1,
           "ast": 7,
           "stl": 1,
           "blk": 0,
@@ -269,7 +269,7 @@
           "ft_pct": 100,
           "efg_pct": 54.2,
           "ts_pct": 60.1,
-          "game_score": 7.3
+          "game_score": 7
         },
         {
           "playerId": "3936099",
@@ -315,7 +315,7 @@
           "dreb": 5,
           "reb": 7,
           "ast": 1,
-          "stl": 0,
+          "stl": 1,
           "blk": 2,
           "tov": 1,
           "pf": 3,
@@ -331,7 +331,7 @@
           "ft_pct": 50,
           "efg_pct": 0,
           "ts_pct": 8.5,
-          "game_score": -0.1
+          "game_score": 0.9
         },
         {
           "playerId": "4066648",
@@ -716,13 +716,13 @@
           "starter": false,
           "minutes": 16,
           "points": 8,
-          "oreb": 5,
+          "oreb": 6,
           "dreb": 3,
-          "reb": 8,
+          "reb": 9,
           "ast": 1,
           "stl": 0,
           "blk": 1,
-          "tov": 1,
+          "tov": 2,
           "pf": 0,
           "plus_minus": 4,
           "fgm": 3,
@@ -736,7 +736,7 @@
           "ft_pct": 100,
           "efg_pct": 75,
           "ts_pct": 82,
-          "game_score": 11.2
+          "game_score": 10.9
         },
         {
           "playerId": "4895758",
@@ -959,8 +959,8 @@
             {
               "key": "ortg",
               "entering": 110.1,
-              "realized": 105.5,
-              "difference": -4.6
+              "realized": 105.6,
+              "difference": -4.5
             }
           ]
         },
@@ -977,14 +977,14 @@
             {
               "key": "tov_pct",
               "entering": 13.7,
-              "realized": 16.7,
-              "difference": 3
+              "realized": 17.4,
+              "difference": 3.7
             },
             {
               "key": "oreb_pct",
               "entering": 28.5,
-              "realized": 34.1,
-              "difference": 5.6
+              "realized": 36.4,
+              "difference": 7.9
             },
             {
               "key": "fta_rate",
@@ -995,8 +995,8 @@
             {
               "key": "ortg",
               "entering": 114.7,
-              "realized": 106.5,
-              "difference": -8.2
+              "realized": 106.6,
+              "difference": -8.1
             }
           ]
         }
