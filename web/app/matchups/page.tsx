@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { MatchupsPayload } from '@/lib/matchupTypes';
 import { MatchupsClient } from '@/components/MatchupsClient';
+import { DataStamp } from '@/components/DataStamp';
 
 export const metadata: Metadata = {
   title: 'Matchups',
@@ -58,7 +59,10 @@ export default async function MatchupsPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <MatchupsClient data={data} />
+      <MatchupsClient
+        data={data}
+        dataStamp={<DataStamp generatedAt={data.generated_at} source="ESPN schedules and box scores via wehoop" />}
+      />
     </div>
   );
 }

@@ -42,9 +42,9 @@ import { FoModuleIcon } from '@/components/FoModuleIcon';
 // Front Office icon-set key for each page (the same keys as the landing page's
 // module icons). The lucide icon shows when the visitor's icon setting is off.
 const FO_IC: Record<string, string> = {
-  '/': 'standings', '/offseason': 'offseason', '/retrospective': 'retrospective', '/matchups': 'matchups',
+  '/': 'standings', '/teams': 'teams', '/offseason': 'offseason', '/retrospective': 'retrospective', '/matchups': 'matchups',
   '/variants': 'variants', '/players': 'players', '/player-dna': 'dna', '/clutch': 'clutch', '/shots': 'shots',
-  '/defense': 'defense', '/coaches': 'coaches', '/bracket-2026': 'bracket', '/playoffs': 'sim',
+  '/defense': 'defense', '/cap-sheet': 'cap', '/coaches': 'coaches', '/bracket-2026': 'bracket', '/playoffs': 'sim',
   '/diagnostics': 'diagnostics', '/gallery': 'gallery',
 };
 
@@ -151,6 +151,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, seasonState }) =>
       desc: 'Win distributions & franchise table',
     },
     {
+      href: '/teams',
+      label: 'Standings Table',
+      badge: 'Table',
+      icon: Layers,
+      desc: 'Sortable table of all 15 franchises',
+    },
+    {
       href: '/matchups',
       label: 'Matchups',
       badge: 'By Week',
@@ -187,7 +194,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, seasonState }) =>
     },
     {
       href: '/shots',
-      label: 'Shot Charts',
+      label: 'Spatial Charts',
       badge: '14 Zones',
       icon: Crosshair,
       desc: 'Half-court spatial heatmaps',
@@ -198,6 +205,13 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, seasonState }) =>
       badge: 'Versatility',
       icon: Shield,
       desc: 'Entropy & rim suppression',
+    },
+    {
+      href: '/cap-sheet',
+      label: 'Payroll & Cap',
+      badge: 'CBA',
+      icon: Calculator,
+      desc: 'Hard cap, salary limits & roster facts',
     },
     {
       href: '/coaches',

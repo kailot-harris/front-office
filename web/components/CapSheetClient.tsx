@@ -84,7 +84,7 @@ export const CapSheetClient: React.FC<CapSheetClientProps> = ({ initialData }) =
           <div className="space-y-1.5">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold">
               <Coins className="w-3.5 h-3.5 text-amber-400" />
-              WNBA CBA & Hard Salary Cap Sheet
+              WNBA CBA &amp; Hard Salary Cap
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
               CBA Structural Cap Reference

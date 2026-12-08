@@ -148,6 +148,21 @@ describe('Sidebar grouped collapsible sections (#230)', () => {
     expect(within(drawer).getByRole('button', { name: 'Models' }).getAttribute('aria-expanded')).toBe('true');
   });
 
+  it('links Payroll & Cap and Standings Table, and names /shots Spatial Charts (front-office#267)', () => {
+    mockPathname = '/cap-sheet/';
+    const { container } = render(<Sidebar />);
+    const aside = container.querySelector('aside')!;
+    const cap = within(aside).getByRole('link', { name: /Payroll & Cap/i });
+    expect(cap.getAttribute('href')).toMatch(/\/cap-sheet\/?$/);
+    expect(cap.getAttribute('aria-current')).toBe('page');
+    fireEvent.click(within(aside).getByRole('button', { name: 'Season & Games' }));
+    expect(within(aside).getByRole('link', { name: /Standings Table/i }).getAttribute('href')).toMatch(/\/teams\/?$/);
+    fireEvent.click(within(aside).getByRole('button', { name: 'Visualizations' }));
+    expect(within(aside).getByRole('link', { name: /Spatial Charts/i }).getAttribute('href')).toMatch(/\/shots\/?$/);
+    expect(within(aside).queryByRole('link', { name: /Shot Charts/i })).toBeNull();
+    expect(within(aside).queryByRole('link', { name: /Cap Sheet/i })).toBeNull();
+  });
+
   it('keeps the active group open even if clicked', () => {
     mockPathname = '/shots/';
     const { container } = render(<Sidebar />);
@@ -156,7 +171,7 @@ describe('Sidebar grouped collapsible sections (#230)', () => {
     expect(vizBtn.getAttribute('aria-expanded')).toBe('true');
     fireEvent.click(vizBtn);
     expect(vizBtn.getAttribute('aria-expanded')).toBe('true');
-    expect(within(aside).getByRole('link', { name: /Shot Charts/i })).toBeDefined();
+    expect(within(aside).getByRole('link', { name: /Spatial Charts/i })).toBeDefined();
   });
 
   it('toggles non-active groups and persists open state in localStorage across mounts', () => {
@@ -224,7 +239,7 @@ describe('Sidebar collapse to an icon rail (desktop)', () => {
     const rail = screen.getByTestId('sidebar-rail');
     expect(container.querySelectorAll('aside')).toHaveLength(1);
     const links = Array.from(rail.querySelectorAll('nav a')) as HTMLAnchorElement[];
-    expect(links.length).toBe(15);
+    expect(links.length).toBe(17);
     for (const a of links) expect(a.getAttribute('aria-label')).toBeTruthy();
     const active = links.filter((a) => a.getAttribute('aria-current') === 'page');
     expect(active.map((a) => a.getAttribute('aria-label'))).toEqual(['Matchups']);

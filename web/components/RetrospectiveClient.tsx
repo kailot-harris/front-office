@@ -12,6 +12,8 @@ import { PlayoffBracketSeason, BracketSeries } from '@/lib/playoffTypes';
 interface RetrospectiveClientProps {
   teams: TeamProjection[];
   bracketData?: (PlayoffBracketSeason & { champion?: string }) | null;
+  /** Freshness/source line rendered under the h1 (front-office#267). */
+  dataStamp?: React.ReactNode;
 }
 
 /** Seed for a team, only where a bracket prediction carries one. */
@@ -36,6 +38,7 @@ function suppliedSeed(series: BracketSeries[], abbr: string): number | null {
 export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
   teams,
   bracketData,
+  dataStamp,
 }) => {
   const [activeTab, setActiveTab] = useState<'champions' | 'variants'>('champions');
 
@@ -79,6 +82,7 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
             <h1 className="text-3xl font-black tracking-tight text-white mt-1">
               2026 WNBA Analytics Season Retrospective
             </h1>
+            {dataStamp}
             <p className="text-slate-400 text-sm mt-1">
               Championship result and model variant descriptions for the 2026 season.
             </p>

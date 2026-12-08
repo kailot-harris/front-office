@@ -5,6 +5,8 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import { Coins, ArrowLeft, ShieldAlert } from 'lucide-react';
 import { HowToRead } from '@/components/HowToRead';
+import { DataStamp } from '@/components/DataStamp';
+import { getPayloadGeneratedAt } from '@/lib/data';
 
 const ARCHIVED_SNAPSHOT_FALLBACK_DATE = '2026-11-07';
 
@@ -24,9 +26,9 @@ function getCapSheetSnapshotDate(): string {
 }
 
 export const metadata: Metadata = {
-  title: 'CBA Salary Cap Reference (Archived)',
+  title: 'Payroll & Cap (Archived)',
   description:
-    'The 2026 WNBA CBA salary cap sheet is an archived static snapshot (2026-11-07) pending integration with verified contract feeds.',
+    'The 2026 WNBA Payroll & Cap page (CBA salary cap rules) is an archived static snapshot (2026-11-07) pending integration with verified contract feeds.',
 };
 
 export default function CapSheetPage() {
@@ -65,7 +67,8 @@ export default function CapSheetPage() {
           <ShieldAlert className="w-3.5 h-3.5" />
           Page Archived Pending Live Data
         </div>
-        <h1 className="text-3xl font-bold text-white tracking-tight">CBA Cap Sheet Archived</h1>
+        <h1 className="text-3xl font-bold text-white tracking-tight">Payroll &amp; Cap</h1>
+        <DataStamp generatedAt={getPayloadGeneratedAt('cba_cap_sheet.json')} source="WNBA CBA cap rules; rosters from ESPN via wehoop" />
         <p className="text-slate-400 max-w-xl mx-auto text-sm leading-relaxed">
           This feature has been archived pending integration with official WNBA contract feeds and verified payroll databases. Previously published player salary draws have been retired (GitHub issues #128, #140, #141).
         </p>

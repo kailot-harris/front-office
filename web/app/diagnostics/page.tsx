@@ -1,8 +1,9 @@
 import { Metadata } from 'next';
-import { getDiagnostics, getMetadata } from '@/lib/data';
+import { getDiagnostics, getMetadata, getPayloadGeneratedAt } from '@/lib/data';
 import { DiagnosticsClient } from '@/components/DiagnosticsClient';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
 import { HowToRead } from '@/components/HowToRead';
+import { DataStamp } from '@/components/DataStamp';
 
 export const metadata: Metadata = {
   title: 'Modeling Analysis & Diagnostics',
@@ -27,6 +28,7 @@ export default function DiagnosticsPage() {
                 Calibration & Accuracy
               </span>
             </h1>
+            <DataStamp generatedAt={getPayloadGeneratedAt('projections_diagnostics.json')} source="ESPN game results via wehoop" />
             <p className="text-slate-400 text-sm mt-1">
               Empirical reliability curves, Brier score, accuracy drift over time, and residual distributions from historical evaluations.
             </p>

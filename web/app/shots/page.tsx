@@ -4,6 +4,8 @@ import { PlayerCatalogEntry, ShotsMetadata } from '@/lib/shotTypes';
 import { ShotsExplorerClient } from '@/components/ShotsExplorerClient';
 import { HowToRead } from '@/components/HowToRead';
 import { MethodologyLink } from '@/components/MethodologyNotes';
+import { DataStamp } from '@/components/DataStamp';
+import { getPayloadGeneratedAt } from '@/lib/data';
 
 export const metadata = {
   title: 'Player Shot Charts & Hot Zones',
@@ -63,6 +65,7 @@ export default function ShotsPage() {
                 14 Discrete Spatial Zones
               </span>
             </h1>
+            <DataStamp generatedAt={getPayloadGeneratedAt('shots_metadata.json')} source="WNBA Stats shot locations via wehoop" />
             <p className="text-slate-400 text-sm mt-1 max-w-3xl leading-relaxed">
               Shots: shooting by court zone, hot and cold.{' '}
               <MethodologyLink href="/methodology/#shots" />

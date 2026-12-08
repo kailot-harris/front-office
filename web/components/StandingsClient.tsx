@@ -532,7 +532,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <div className="bg-surface-raised/60 border border-emerald-500/20 rounded-xl p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                  <h3 className="text-sm font-bold text-emerald-400 flex items-center gap-1.5">
                     <Flame className="w-4 h-4" />
                     Beating Preseason Projection (44G Pace)
                   </h3>
@@ -567,7 +567,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
 
               <div className="bg-surface-raised/60 border border-rose-500/20 rounded-xl p-4 space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-xs font-bold uppercase tracking-wider text-rose-400 flex items-center gap-1.5">
+                  <h3 className="text-sm font-bold text-rose-400 flex items-center gap-1.5">
                     <Snowflake className="w-4 h-4" />
                     Falling Short of Projection (44G Pace)
                   </h3>

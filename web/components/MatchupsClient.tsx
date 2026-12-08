@@ -77,9 +77,11 @@ const ClassificationStrip: React.FC<{
 
 interface MatchupsClientProps {
   data: MatchupsPayload;
+  /** Freshness/source line rendered under the h1 (front-office#267). */
+  dataStamp?: React.ReactNode;
 }
 
-export const MatchupsClient: React.FC<MatchupsClientProps> = ({ data }) => {
+export const MatchupsClient: React.FC<MatchupsClientProps> = ({ data, dataStamp }) => {
   const [selectedWeek, setSelectedWeek] = useState<number>(data.active_week);
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
 
@@ -104,7 +106,7 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ data }) => {
 
   return (
     <div className="flex flex-col gap-6">
-      <Header data={data} />
+      <Header data={data} dataStamp={dataStamp} />
 
       {/* WEEK RIBBON.
           Iterates available_weeks, NOT 1..max(): the week index is a label and
@@ -212,7 +214,7 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ data }) => {
   );
 };
 
-const Header: React.FC<{ data: MatchupsPayload }> = ({ data }) => {
+const Header: React.FC<{ data: MatchupsPayload; dataStamp?: React.ReactNode }> = ({ data, dataStamp }) => {
   const s = data.summary;
 
   return (
@@ -221,6 +223,7 @@ const Header: React.FC<{ data: MatchupsPayload }> = ({ data }) => {
         <h1 className="text-3xl font-bold text-white">
           <span className="text-accent-400">WNBA</span> Matchups
         </h1>
+        {dataStamp}
         <p className="text-slate-400 text-sm mt-1">
           {data.season} season · {s.total_games} games · {data.season_start} to{' '}
           {data.season_end}

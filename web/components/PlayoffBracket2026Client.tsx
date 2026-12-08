@@ -341,8 +341,11 @@ function SeriesCard({ series }: { series: BracketSeries }) {
 export function PlayoffBracket2026Client({
   bracket,
   roundExtras,
+  dataStamp,
 }: {
   bracket: PlayoffBracketSeason;
+  /** Freshness/source line rendered under the h1 (front-office#267). */
+  dataStamp?: React.ReactNode;
   /**
    * Extra, round-specific content rendered immediately after that round's
    * series cards — used by the page to keep the Finals tables and animation
@@ -365,6 +368,7 @@ export function PlayoffBracket2026Client({
             <Trophy className="w-5 h-5 text-amber-400" />
             <span>{bracket.season} Playoff Bracket</span>
           </h1>
+          {dataStamp}
         </header>
         <div className="bg-surface-raised/90 border border-slate-800 rounded-xl p-8 text-center space-y-2">
           <p className="text-sm font-bold text-slate-300">No bracket data available yet.</p>
@@ -404,6 +408,7 @@ export function PlayoffBracket2026Client({
           <Trophy className="w-5 h-5 text-amber-400" />
           <span>{bracket.season} Playoff Bracket — Prediction vs Result</span>
         </h1>
+        {dataStamp}
         <p className="text-xs text-slate-400 max-w-3xl leading-relaxed">
           {bracket.season} playoffs: prediction vs. result, by round.
         </p>
