@@ -11,12 +11,16 @@ import { GlossaryButton } from './Glossary';
 import { HowToRead } from './HowToRead';
 import { MethodologyLink } from './MethodologyNotes';
 import { activateOnKey, ariaSort } from '@/lib/a11y';
+import { DataStamp } from '@/components/DataStamp';
+import { DATA_SOURCES, generatedAtOf } from '@/lib/dataStamp';
 
 interface PlayersClientProps {
   initialQbs: QbProfile[];
+  /** Latest generated_at across the page's payloads; defaults to the QB profiles' own stamp. */
+  dataGeneratedAt?: string | null;
 }
 
-export default function PlayersClient({ initialQbs }: PlayersClientProps) {
+export default function PlayersClient({ initialQbs, dataGeneratedAt }: PlayersClientProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTeam, setSelectedTeam] = useState('ALL');
   const [sortField, setSortField] = useState<'off_epa_roll' | 'off_cpoe_roll' | 'years_exp'>('off_epa_roll');
@@ -114,6 +118,7 @@ export default function PlayersClient({ initialQbs }: PlayersClientProps) {
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
             <span className="text-emerald-400">NFL</span> Quarterback Composite Ratings & Depth Chart
           </h1>
+          <DataStamp generatedAt={dataGeneratedAt ?? generatedAtOf(initialQbs)} source={DATA_SOURCES.nflverse} />
           <p className="text-slate-400 text-sm mt-1 max-w-3xl">
             Quarterbacks: efficiency ratings and depth charts.{' '}
             <MethodologyLink href="/methodology/#quarterbacks" />

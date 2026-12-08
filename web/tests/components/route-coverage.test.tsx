@@ -7,10 +7,20 @@
  * from disk and fail when the table and the pages disagree.
  */
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
-import { MOVED_ROUTES, ROUTE_PATHS } from '../e2e/routes';
+import { RETIRED_ROUTES, ROUTE_PATHS } from '../e2e/routes';
 import { appRoutes, servedRoutes } from '../helpers/app-routes';
+
+const WEB_DIR = path.resolve(import.meta.dirname, '..', '..');
+
+function sourceFiles(dir: string): string[] {
+  return readdirSync(dir).flatMap((name) => {
+    const p = path.join(dir, name);
+    if (statSync(p).isDirectory()) return sourceFiles(p);
+    return /\.(tsx?|mjs|json)$/.test(name) ? [p] : [];
+  });
+}
 
 describe('e2e route coverage (#82)', () => {
   it('finds the app routes on disk', () => {
@@ -18,28 +28,32 @@ describe('e2e route coverage (#82)', () => {
     expect(appRoutes().length).toBeGreaterThan(5);
   });
 
-  it('every page under app/ is in the e2e route table or is a forwarding stub', () => {
+  it('every page under app/ is in the e2e route table', () => {
     const missing = servedRoutes().filter((r) => !ROUTE_PATHS.includes(r));
     expect(missing, 'add these to ROUTES in tests/e2e/routes.ts').toEqual([]);
   });
 
-  it('every e2e route and stub has a page under app/', () => {
+  it('every e2e route has a page under app/', () => {
     const onDisk = appRoutes();
-    const listed = [...ROUTE_PATHS, ...MOVED_ROUTES.flatMap(([from, to]) => [from, to])];
-    expect(listed.filter((r) => !onDisk.includes(r)), 'listed but no app/<route>/page.tsx').toEqual([]);
+    expect(ROUTE_PATHS.filter((r) => !onDisk.includes(r)), 'listed but no app/<route>/page.tsx').toEqual([]);
+  });
+});
+
+describe('retired stub routes (front-office#267)', () => {
+  it('have no page under app/', () => {
+    expect(appRoutes().filter((r) => RETIRED_ROUTES.includes(r))).toEqual([]);
   });
 
-  it('every forwarding stub is a RedirectStub page', () => {
-    for (const [from] of MOVED_ROUTES) {
-      const src = readFileSync(path.resolve(import.meta.dirname, '..', '..', 'app', from.slice(1), 'page.tsx'), 'utf8');
-      expect(src, `${from} is listed as moved but renders a real page`).toContain('RedirectStub');
+  it('are not linked from app/, components/ or lib/', () => {
+    const hits: string[] = [];
+    for (const dir of ['app', 'components', 'lib']) {
+      for (const file of sourceFiles(path.join(WEB_DIR, dir))) {
+        const src = readFileSync(file, 'utf8');
+        for (const r of RETIRED_ROUTES) {
+          if (new RegExp(`['"\`]${r}/?['"\`?#]`).test(src)) hits.push(`${path.relative(WEB_DIR, file)}: ${r}`);
+        }
+      }
     }
-  });
-
-  it('no real page is a RedirectStub missing from MOVED_ROUTES', () => {
-    for (const r of servedRoutes()) {
-      const file = path.resolve(import.meta.dirname, '..', '..', 'app', r === '/' ? '' : r.slice(1), 'page.tsx');
-      expect(readFileSync(file, 'utf8'), `${r} is a forwarding stub; add it to MOVED_ROUTES`).not.toContain('RedirectStub');
-    }
+    expect(hits).toEqual([]);
   });
 });

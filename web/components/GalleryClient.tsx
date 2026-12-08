@@ -7,6 +7,8 @@ import Image from 'next/image';
 import { BASE_PATH } from '@/lib/basePath';
 import { HowToRead } from './HowToRead';
 import { tablistKeys } from '@/lib/a11y';
+import { DataStamp } from '@/components/DataStamp';
+import { DATA_SOURCES, generatedAtOf } from '@/lib/dataStamp';
 
 interface GalleryClientProps {
   mediaItems: VisualMediaItem[];
@@ -128,6 +130,7 @@ export default function GalleryClient({ mediaItems }: GalleryClientProps) {
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
             <span className="text-emerald-400">NFL</span> Automated Visualizations & Dynamic Race Gallery
           </h1>
+          <DataStamp generatedAt={generatedAtOf(mediaItems)} source={DATA_SOURCES.nflverse} />
         </div>
         <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-emerald-400 via-emerald-500/40 to-transparent" />
       </div>

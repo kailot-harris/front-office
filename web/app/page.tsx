@@ -9,6 +9,8 @@ import { GlossaryButton } from '@/components/Glossary';
 import { MethodologyLink } from '@/components/MethodologyNotes';
 import { HowToRead } from '@/components/HowToRead';
 import modelDiagnostics from '@/public/data/model_diagnostics.json';
+import { DataStamp } from '@/components/DataStamp';
+import { DATA_SOURCES, generatedAtOf } from '@/lib/dataStamp';
 
 export const metadata: Metadata = {
   title: 'Season Projections & Standings | NFL Front Office',
@@ -35,6 +37,7 @@ export default function HomePage() {
             <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white flex items-center gap-3">
               <span><span className="text-emerald-400">NFL</span> Season Projections</span>
             </h1>
+            <DataStamp generatedAt={generatedAtOf(dataset)} source={DATA_SOURCES.nflverse} />
             <p className="text-slate-400 text-sm mt-1 max-w-2xl">
               Projected wins and playoff chances for every team.
             </p>

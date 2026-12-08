@@ -12,6 +12,8 @@ import { ArrowDown, ArrowUp, ChevronDown, ChevronRight } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
 import { InfoTip } from '@/components/InfoTip';
 import { InlineDrawer } from '@/components/MethodologyNotes';
+import { DataStamp } from '@/components/DataStamp';
+import { DATA_SOURCES, generatedAtOf } from '@/lib/dataStamp';
 import { DivergingBars, RankHistoryLine, Sparkline, signed } from '@/components/MomentumCharts';
 import type {
   MomentumFlag,
@@ -882,6 +884,7 @@ export const MomentumClient: React.FC<{ data: MomentumPayload | null }> = ({ dat
     <div className="space-y-6">
       <header className="space-y-2">
         <h1 className="text-2xl font-bold text-slate-100">Momentum Board</h1>
+        <DataStamp generatedAt={generatedAtOf(data)} source={DATA_SOURCES.nflverse} />
         <p className="text-sm text-slate-400 max-w-3xl">
           Which teams are trending up or down. {data.season} regular season, through week {data.through_week} ({data.through_date}).
         </p>
