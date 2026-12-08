@@ -10,6 +10,8 @@ import { GlossaryTerm } from './Glossary';
 import { HowToRead } from './HowToRead';
 import { MethodologyLink } from './MethodologyNotes';
 import { activateOnKey, ariaSort, tablistKeys } from '@/lib/a11y';
+import { DataStamp } from '@/components/DataStamp';
+import { generatedAtOf } from '@/lib/dataStamp';
 
 interface SalaryCapClientProps {
   data: SalaryCapDataset;
@@ -101,6 +103,7 @@ export default function SalaryCapClient({ data }: SalaryCapClientProps) {
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
             <span className="text-emerald-400">NFL</span> Positional Cap Allocation & Contract Valuation
           </h1>
+          <DataStamp generatedAt={generatedAtOf(data)} source={data.source || 'OverTheCap via nflreadr'} />
           <p className="text-slate-400 text-sm mt-1 max-w-3xl">
             Cap sheet: cap spending, dead money and top contracts.{' '}
             <MethodologyLink href="/methodology/#cap-sheet" />

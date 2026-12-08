@@ -5,6 +5,8 @@ import { ShieldCheck } from 'lucide-react';
 import { GlossaryButton } from '@/components/Glossary';
 import { HowToRead } from '@/components/HowToRead';
 import { MethodologyLink } from '@/components/MethodologyNotes';
+import { DataStamp } from '@/components/DataStamp';
+import { DATA_SOURCES, generatedAtOf } from '@/lib/dataStamp';
 
 export const metadata = {
   title: 'Team Power Ratings & EPA Profiles',
@@ -32,6 +34,7 @@ export default function TeamsPage() {
             <h1 className="text-3xl font-black tracking-tight text-white flex items-center gap-3">
               <span><span className="text-emerald-400">NFL</span> Team Ratings & EPA Profiles</span>
             </h1>
+            <DataStamp generatedAt={generatedAtOf(teams)} source={DATA_SOURCES.nflverse} />
             <p className="text-slate-400 text-sm mt-1 max-w-3xl">
               Teams: efficiency by down and situation.{' '}
               <MethodologyLink href="/methodology/#teams" />

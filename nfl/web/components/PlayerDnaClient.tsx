@@ -15,6 +15,8 @@ import {
   Crosshair,
 } from 'lucide-react';
 import { tablistKeys } from '@/lib/a11y';
+import { DataStamp } from '@/components/DataStamp';
+import { DATA_SOURCES } from '@/lib/dataStamp';
 
 interface PlayerDnaClientProps {
   initialProfiles: PlayerDnaProfile[];
@@ -333,6 +335,7 @@ export default function PlayerDnaClient({ initialProfiles, totalCount, season, t
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white font-space">
               Player DNA & Peer Comps
             </h1>
+            <DataStamp generatedAt={generatedAt} source={DATA_SOURCES.nflverseNgs} />
             <p className="text-sm text-slate-300 max-w-3xl mt-1.5 leading-relaxed">
               Player DNA: skill profiles and the most similar players this season.{' '}
               <MethodologyLink href="/methodology/#player-dna" />

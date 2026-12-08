@@ -170,7 +170,8 @@ describe('LiveWall tiles come from the feed', () => {
   it('says live data is unavailable instead of inventing tiles', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 503, json: async () => ({}) })));
     render(<LiveWall games={GAMES} sigma={SIGMA} now={NOW} animate={false} />);
-    await waitFor(() => expect(screen.getByText(/Live data unavailable/)).toBeInTheDocument());
+    // One retry after a short backoff, then the fallback line (front-office#268).
+    await waitFor(() => expect(screen.getByText('Live scores unavailable; showing last published results')).toBeInTheDocument(), { timeout: 5_000 });
     expect(tileOrder()).toEqual([]);
     expect(screen.getByTestId('wall-empty')).toBeInTheDocument();
   });

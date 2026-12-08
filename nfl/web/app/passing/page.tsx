@@ -5,7 +5,7 @@ import { HowToRead } from '@/components/HowToRead';
 import { MethodologyLink } from '@/components/MethodologyNotes';
 
 export const metadata = {
-  title: 'QB Passing Charts & Throw Maps',
+  title: 'Spatial Charts: QB Throw Maps',
   description:
     'Interactive NextGenStats-style QB passing charts, depth sectors, CPOE, and EPA/pass throw distribution grounded in empirical play-by-play tracking.',
 };
@@ -21,7 +21,7 @@ export default function PassingPage() {
           <div>
             <h1 className="text-3xl font-black tracking-tight text-white flex flex-wrap items-center gap-3 font-space">
               <span>
-                <span className="text-emerald-400">NFL</span> NextGenStats QB Passing Charts & Throw Maps
+                <span className="text-emerald-400">NFL</span> Spatial Charts
               </span>
               <span className="text-sm font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-sans">
                 Empirical PBP Tracking

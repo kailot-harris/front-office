@@ -2,6 +2,7 @@ import React from 'react';
 import { getVariantComparison } from '@/lib/data';
 import { GlossaryTerm } from '@/components/Glossary';
 import { MethodologyPage, MethodologySection } from '@/components/MethodologyNotes';
+import { DATA_SOURCES, generatedAtOf } from '@/lib/dataStamp';
 
 export const metadata = {
   title: 'Model Variants Methodology | NFL Front Office',
@@ -14,7 +15,10 @@ export default function VariantsMethodologyPage() {
   const populations = comparison?.populations ?? [];
 
   return (
-    <MethodologyPage title="Model Variants: methodology" backHref="/variants/" backLabel="Back to Model Variants">
+    <MethodologyPage title="Model Variants: methodology" backHref="/variants/" backLabel="Back to Model Variants"
+      generatedAt={generatedAtOf(comparison)}
+      source={DATA_SOURCES.nflverse}
+    >
       <MethodologySection id="models" title="The models">
         <p>
           The NFL Analytics platform merges two distinct, purely endogenous modeling philosophies into a single,

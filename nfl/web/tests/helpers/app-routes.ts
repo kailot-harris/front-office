@@ -5,7 +5,7 @@
  */
 import { readdirSync, existsSync } from 'node:fs';
 import path from 'node:path';
-import { LINKED_ROUTES, MOVED_ROUTES } from '../e2e/routes';
+import { LINKED_ROUTES } from '../e2e/routes';
 
 const APP_DIR = path.resolve(import.meta.dirname, '..', '..', 'app');
 
@@ -21,10 +21,9 @@ export function appRoutes(dir = APP_DIR, prefix = ''): string[] {
   return out.sort();
 }
 
-/** Routes that render a real page: app routes minus the forwarding stubs. */
+/** Routes that render a real page (front-office#267 retired the last forwarding stubs). */
 export function servedRoutes(): string[] {
-  const moved = new Set(MOVED_ROUTES.map(([from]) => from));
-  return appRoutes().filter((r) => !moved.has(r));
+  return appRoutes();
 }
 
 /** Served routes the sidebar links to: served routes minus sub-pages linked from their parent page. */

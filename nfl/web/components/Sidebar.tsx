@@ -183,7 +183,7 @@ const NAV_ITEMS = [
   },
   {
     href: '/passing',
-    label: 'Passing Charts',
+    label: 'Spatial Charts',
     badge: 'Throw Map',
     icon: Target,
     desc: 'NextGenStats throw charts & depth zones',

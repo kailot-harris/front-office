@@ -1,6 +1,7 @@
 import React from 'react';
 import { getPlayoffPicture } from '@/lib/data';
 import { MethodologyPage, MethodologySection } from '@/components/MethodologyNotes';
+import { DATA_SOURCES, generatedAtOf } from '@/lib/dataStamp';
 
 export const metadata = {
   title: 'Playoffs Methodology | NFL Front Office',
@@ -20,7 +21,10 @@ export default function PlayoffsMethodologyPage() {
   const dataset = getPlayoffPicture();
 
   return (
-    <MethodologyPage title="Playoffs: methodology" backHref="/playoffs/" backLabel="Back to Playoffs">
+    <MethodologyPage title="Playoffs: methodology" backHref="/playoffs/" backLabel="Back to Playoffs"
+      generatedAt={generatedAtOf(dataset)}
+      source={DATA_SOURCES.nflverse}
+    >
       <MethodologySection id="tiebreakers" title="Official tiebreaker engine mechanics (nfl_tiebreakers.R)">
         <p>{dataset.seeding_method}</p>
         <ol className="list-decimal pl-5 space-y-0.5">

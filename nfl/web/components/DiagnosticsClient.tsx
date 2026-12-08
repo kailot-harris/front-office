@@ -8,6 +8,8 @@ import { GlossaryTerm } from './Glossary';
 import { HowToRead } from './HowToRead';
 import { MethodologyLink } from './MethodologyNotes';
 import { ClassificationPanel } from './ClassificationPanel';
+import { DataStamp } from '@/components/DataStamp';
+import { DATA_SOURCES, generatedAtOf } from '@/lib/dataStamp';
 
 const NOT_AVAILABLE = 'not available';
 
@@ -90,6 +92,7 @@ export default function DiagnosticsClient({ data }: DiagnosticsClientProps) {
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
             <span className="text-emerald-400">NFL</span> Model Calibration, Brier Trajectory & Diagnostics
           </h1>
+          <DataStamp generatedAt={generatedAtOf(data)} source={DATA_SOURCES.nflverse} />
           <p className="text-slate-400 text-sm mt-1 max-w-3xl">
             Multi-decile probability reliability curves, out-of-sample <GlossaryTerm term="Brier Score" className="text-slate-300" /> trajectories,
             and statistical loss metrics evaluated continuously against a naive coin-flip baseline.

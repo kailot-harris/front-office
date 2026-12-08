@@ -151,7 +151,7 @@ export function LeagueLeadersPanel({ data }: { data: PlayerLeadersPayload | null
         if (!cards.length) return null;
         return (
           <div key={g.key} data-testid={`leader-group-${g.key}`} role="group" aria-label={g.label} className="space-y-2">
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-400">{g.label}</p>
+            <p className="text-sm font-semibold text-slate-300">{g.label}</p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
               {cards.map((c) => (
                 <LeaderCardView key={c.key} card={c} />

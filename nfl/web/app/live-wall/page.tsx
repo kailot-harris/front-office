@@ -5,6 +5,8 @@ import { getLiveEventIds, getLiveParams, getLiveWpModel, getMatchupsData } from 
 import { LiveWall } from '@/components/live/LiveWall';
 import type { LiveTrackedGame } from '@/components/live/LiveToday';
 import { MethodologyLink } from '@/components/MethodologyNotes';
+import { DataStamp } from '@/components/DataStamp';
+import { DATA_SOURCES, generatedAtOf } from '@/lib/dataStamp';
 
 export const metadata = {
   title: 'Live wall',
@@ -62,6 +64,7 @@ export default function LiveWallPage() {
         <h1 className="text-3xl font-black tracking-tight text-white">
           <span className="text-emerald-400">NFL</span> Live wall
         </h1>
+        <DataStamp generatedAt={generatedAtOf(dataset)} source={DATA_SOURCES.liveWall} />
         <p className="mt-1 max-w-3xl text-sm text-slate-400">
           Every game in progress at once, ordered by how close and how late it is. Each tile opens that game&rsquo;s full
           detail &mdash; play-by-play, box score, Drives and Team stats &mdash; on{' '}
