@@ -292,19 +292,31 @@ export const Sidebar: React.FC<SidebarProps> = ({
     }
   };
 
-  const navContent = (
+  const renderNavContent = (idPrefix: 'desktop' | 'mobile') => (
     <div className="flex flex-col h-full justify-between p-4">
       <div className="space-y-6 flex-1 overflow-y-auto min-h-0">
         {/* Front Office home (#220). A plain anchor, not next/link, so the sport
             basePath is not prepended; kept out of navItems for the nav sync check. */}
-        <div className="px-2 pb-3 border-b border-slate-800/80">
+        <div className="pb-3 border-b border-slate-800/80 flex items-center justify-between gap-2">
           <a
             href="/front-office/"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-fo-accent hover:underline"
+            className="flex items-center gap-2 px-2 py-1 rounded-lg text-sm font-semibold text-accent-400 hover:text-accent-500 hover:underline transition-colors"
           >
-            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            <ArrowLeft className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
             <span>Front Office home</span>
           </a>
+          {idPrefix === 'desktop' && (
+            <button
+              type="button"
+              onClick={() => setDesktopCollapsed(true)}
+              aria-label="Collapse sidebar"
+              title="Collapse sidebar"
+              data-testid="sidebar-collapse"
+              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors flex-shrink-0"
+            >
+              <PanelLeftClose className="w-4 h-4" aria-hidden="true" />
+            </button>
+          )}
         </div>
 
         {/* Sport switcher (#212), shared component; desktop sidebar and phone drawer. */}
@@ -564,7 +576,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 <X className="w-4 h-4" />
               </button>
             </div>
-            {navContent}
+            {renderNavContent('mobile')}
           </div>
         </div>
       )}
@@ -613,18 +625,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </nav>
         </aside>
       ) : (
-        <aside className="hidden md:flex w-64 lg:w-72 flex-col flex-shrink-0 h-screen sticky top-0 bg-surface-raised/90 backdrop-blur-md border-r border-slate-800 z-30">
-          <button
-            type="button"
-            onClick={() => setDesktopCollapsed(true)}
-            aria-label="Collapse sidebar"
-            title="Collapse sidebar"
-            data-testid="sidebar-collapse"
-            className="absolute top-3 right-3 z-10 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
-          >
-            <PanelLeftClose className="w-4 h-4" aria-hidden="true" />
-          </button>
-          {navContent}
+        <aside className="hidden md:flex w-72 flex-col flex-shrink-0 h-screen sticky top-0 bg-surface-raised/90 backdrop-blur-md border-r border-slate-800 z-30">
+          {renderNavContent('desktop')}
         </aside>
       )}
     </>
