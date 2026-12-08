@@ -45,8 +45,8 @@ on:
   workflow_dispatch:
   # Nightly full run of main (front-office#306). A pull request runs the
   # browser smoke and axe specs on core routes only (E2E_SCOPE below); this run
-  # covers every route, and it saves main's node_modules and Playwright caches,
-  # which pull requests can restore (a PR cannot restore another PR's cache).
+  # covers every route, and it is the only run that saves the node_modules
+  # cache, which pull requests restore (a PR cannot restore another PR's cache).
   schedule:
     - cron: '23 9 * * *'
   # The one push that does run CI: a change to the R dependency list on main.
@@ -187,19 +187,22 @@ jobs:
       - uses: actions/checkout@v4
         timeout-minutes: 10
 
+      # No `cache: npm` (front-office#306): with no cache on main to hit, its
+      # post step re-saved ~/.npm on every pull request, for minutes each time.
+      # node_modules is cached below instead, saved only outside pull requests.
       - uses: actions/setup-node@v4
         timeout-minutes: 10
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: web/package-lock.json
 
       # Keyed on the lockfile and Node major, so any dependency change misses
-      # and reinstalls from scratch (front-office#306).
-      - name: Cache node_modules
+      # and reinstalls from scratch (front-office#306). Restored on every run;
+      # saved only by the nightly and dispatch runs on main, because a cache a
+      # pull request saves is visible to that pull request alone.
+      - name: Restore node_modules
         id: node-modules
         timeout-minutes: 10
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: web/node_modules
           key: node-modules-${{ runner.os }}-node22-${{ hashFiles('web/package-lock.json') }}
@@ -209,15 +212,19 @@ jobs:
         timeout-minutes: 15
         run: npm ci
 
-      # Keyed on the lockfile: @playwright/test pins the browser build, so a
-      # lockfile change is exactly when the cached browser goes stale.
-      - name: Cache Playwright browsers
-        timeout-minutes: 10
-        uses: actions/cache@v4
+      - name: Save node_modules
+        if: github.event_name != 'pull_request' && steps.node-modules.outputs.cache-hit != 'true'
+        timeout-minutes: 15
+        # A failed save only costs the next run its cache hit.
+        continue-on-error: true
+        uses: actions/cache/save@v4
         with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('web/package-lock.json') }}
+          path: web/node_modules
+          key: ${{ steps.node-modules.outputs.cache-primary-key }}
 
+      # No Playwright browser cache (front-office#306): the browser persists in
+      # the self-hosted runner's ~/.cache/ms-playwright, so the install below is
+      # a quick no-op, and saving the cache cost minutes per pull request.
       - name: Install Playwright Chromium
         timeout-minutes: 15
         run: npx playwright install --with-deps chromium
