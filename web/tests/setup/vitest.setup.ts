@@ -2,8 +2,11 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
 import React from 'react';
+import { liveFetcher } from '@/lib/live/scoreboardFetch';
 
 afterEach(() => cleanup());
+// The live feed shares responses page-wide (front-office#268); each test is a fresh page.
+afterEach(() => liveFetcher.clear());
 
 /**
  * `next/image` needs the Next build pipeline to resolve its loader, which does

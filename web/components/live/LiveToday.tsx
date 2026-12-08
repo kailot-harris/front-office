@@ -21,6 +21,7 @@ import { gameSecondsAt } from '@/lib/live/liveClock';
 import { situationHomeWp, type LiveWpModel } from '@/lib/live/situationWp';
 import { activeShiftPts, adjustPregameMargin, type LiveQbRosters } from '@/lib/live/qbChange';
 import { useLiveScoreboard } from './useLiveFeed';
+import { LIVE_SCORES_UNAVAILABLE } from '@/lib/live/scoreboardFetch';
 import { GameDetail } from './GameDetail';
 import type { SeasonLine } from '@/lib/live/hotCold';
 import { consumeLiveParam } from '@/lib/live/liveDeepLink';
@@ -312,7 +313,7 @@ export function LiveToday({
         <span className="text-[11px] font-mono uppercase px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30">
           {model ? 'Beta: situation-aware; in-game injuries not counted' : 'Beta: in-game injuries not counted'}
         </span>
-        {feed.status === 'unavailable' && <span className="text-xs text-slate-400 font-mono">Live data unavailable; retrying</span>}
+        {feed.status === 'unavailable' && <span data-testid="live-scores-unavailable" className="text-xs text-slate-400 font-mono">{LIVE_SCORES_UNAVAILABLE}</span>}
       </div>
       <p className="text-xs text-slate-400 max-w-3xl" data-testid="live-wp-caption">
         {model

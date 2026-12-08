@@ -29,6 +29,7 @@ import { computeExcitementIndex, type ExcitementSummary } from '@/lib/live/excit
 import { liveHref } from '@/lib/live/liveDeepLink';
 import { WALL_RESORT_MS, wallOrder, wallRank, type RankedEntry, type WallRankScore } from '@/lib/live/wallRank';
 import { useLiveScoreboard } from './useLiveFeed';
+import { LIVE_SCORES_UNAVAILABLE } from '@/lib/live/scoreboardFetch';
 import { PublishLiveGameCount } from './LiveWallPromo';
 import type { LiveTrackedGame } from './LiveToday';
 
@@ -379,7 +380,7 @@ export function LiveWall({ games, sigma, wpModel, now, animate = true }: LiveWal
           {ordered.length}
         </span>
         {feed.status === 'unavailable' && (
-          <span className="font-mono text-xs text-slate-400">Live data unavailable; retrying</span>
+          <span data-testid="live-scores-unavailable" className="font-mono text-xs text-slate-400">{LIVE_SCORES_UNAVAILABLE}</span>
         )}
       </div>
 
