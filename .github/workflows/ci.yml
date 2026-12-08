@@ -40,6 +40,51 @@ permissions:
 # and each step carries its own limit, which is what bounds the actual run.
 # Keep a healthy job's run under the hook's 60-minute stale-lock age.
 jobs:
+  # Works out which side of the repo a pull request touched, so `web` and `r`
+  # run only when they can be affected (front-office#302). The rules are in
+  # .github/scripts/ci-changes.sh; when in doubt a path runs both jobs.
+  #
+  # The filter is job-level on purpose. A workflow-level `paths:` filter makes a
+  # PR report zero checks, and tools/merge_when_green.sh refuses those; a job
+  # skipped by `if:` reports as skipped, which it accepts. Push and dispatch
+  # runs skip the diff and run everything.
+  #
+  # On a pull_request event the checkout is GitHub's merge commit, so with
+  # fetch-depth 2 its first parent is the base branch tip and the diff between
+  # them is exactly what the PR changes.
+  changes:
+    name: Detect changed areas
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 180
+    outputs:
+      web: ${{ steps.classify.outputs.web }}
+      r: ${{ steps.classify.outputs.r }}
+    steps:
+      - uses: actions/checkout@v4
+        timeout-minutes: 10
+        with:
+          fetch-depth: 2
+
+      - name: Test the classifier
+        timeout-minutes: 5
+        run: bash .github/scripts/test-ci-changes.sh
+
+      - name: Classify the changed paths
+        id: classify
+        timeout-minutes: 5
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            printf 'web=true\nr=true\n' | tee -a "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # An empty list (diff failed) makes the classifier run both jobs.
+          changed="$(git diff --name-only HEAD^1 HEAD || true)"
+          echo "Changed paths:"
+          printf '%s\n' "$changed" | sed 's/^/  /'
+          printf '%s\n' "$changed" | bash .github/scripts/ci-changes.sh | tee -a "$GITHUB_OUTPUT"
+
   # The front-office site runs tools/check_fabrication_idioms.mjs on every
   # sport's R code before it deploys, so code that trips it blocks the whole
   # site's deploy after it reaches main here. This job runs the same guard, with
@@ -79,6 +124,10 @@ jobs:
 
   web:
     name: Web suite
+    needs: changes
+    # Runs unless `changes` succeeded and said web is untouched. If `changes`
+    # itself fails, this still runs: a false skip is worse than a slow run.
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.web == 'true') }}
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 180
     defaults:
@@ -128,6 +177,9 @@ jobs:
 
   a11y:
     name: Accessibility (axe, light and dark)
+    needs: changes
+    # Same rule as `web`: this job tests the web app too.
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.web == 'true') }}
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 180
     defaults:
@@ -177,6 +229,9 @@ jobs:
 
   r:
     name: R pipeline tests
+    needs: changes
+    # Same rule as `web`, for the R side.
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.r == 'true') }}
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 180
     env:
