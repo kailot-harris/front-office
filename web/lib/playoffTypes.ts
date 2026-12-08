@@ -1,6 +1,6 @@
 // ==============================================================================
 // web/lib/playoffTypes.ts
-// Type definitions for Interactive MLB Playoff Series Matchup Simulator (/series)
+// Type definitions for Interactive MLB Playoff Series Matchup Simulator (/playoffs)
 // ==============================================================================
 
 export interface PlayoffStarter {

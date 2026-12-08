@@ -5,7 +5,7 @@ import { deriveActualTeamRecords, enrichTeamsWithActuals } from '@/lib/standings
 import { getTeamsData, getActualTeamRecords, getVisualMediaIndex } from '@/lib/data';
 import { toVisualMediaItems } from '@/lib/visualMedia';
 import { StandingsClient } from '@/components/StandingsClient';
-import StandingsPage from '@/app/standings/page';
+import HomePage from '@/app/page';
 import type { Matchup } from '@/lib/matchupTypes';
 
 const makeMatchup = (overrides: Partial<Matchup>): Matchup => ({
@@ -76,7 +76,7 @@ describe('lib/standings.ts', () => {
   });
 });
 
-describe('StandingsClient Projections vs. Actual UI & /standings route', () => {
+describe('StandingsClient Projections vs. Actual UI on the home page', () => {
   it('renders Projections vs. Actual toggle, columns, sort controls, filters, and green/red delta badges', () => {
     const teams = getTeamsData();
     const mediaItems = toVisualMediaItems(getVisualMediaIndex());
@@ -104,10 +104,12 @@ describe('StandingsClient Projections vs. Actual UI & /standings route', () => {
     expect(html).toContain('bg-rose-500/20');
   });
 
-  it('renders /standings page with real 2026 MLB data', () => {
-    const html = renderToStaticMarkup(createElement(StandingsPage));
+  // /standings was retired (front-office#267): the home page renders the same
+  // StandingsClient on the same payloads, and /?view=table&mode=reality opens it
+  // on the Projections vs. Actual table.
+  it('renders the home page standings with real 2026 MLB data', () => {
+    const html = renderToStaticMarkup(createElement(HomePage));
     expect(html).toContain('Standings');
-    expect(html).toContain('Projections vs. Actual');
     expect(html).toContain('Milwaukee Brewers');
   });
 });

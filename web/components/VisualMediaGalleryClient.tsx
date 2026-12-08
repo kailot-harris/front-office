@@ -108,7 +108,7 @@ export const VisualMediaGalleryClient: React.FC<VisualMediaGalleryClientProps> =
 
           {/* Quick-Pick Sidebar in Showcase */}
           <div className="lg:col-span-4 flex flex-col space-y-3 bg-slate-950/60 p-4 rounded-xl border border-slate-800/80">
-            <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
+            <h3 className="text-xs font-mono font-bold tracking-wide text-slate-400 flex items-center justify-between">
               <span>Suite Playlist</span>
               <span className="text-sky-400">{filteredItems.length} Available</span>
             </h3>

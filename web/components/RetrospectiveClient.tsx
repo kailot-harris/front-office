@@ -16,6 +16,8 @@ import { HowToRead } from '@/components/HowToRead';
 import { GlossaryTerm } from '@/components/Glossary';
 import { ClassificationPanel } from '@/components/ClassificationPanel';
 import { TeamProjection, ModelDiagnostics, PostseasonOpsData } from '@/lib/types';
+import { DataFreshness, payloadGeneratedAt } from '@/components/DataFreshness';
+import { DATA_SOURCES } from '@/lib/dataSources';
 
 interface RetrospectiveClientProps {
   teams: TeamProjection[];
@@ -118,6 +120,7 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
             <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
               2026 MLB Sabermetric Retrospective
             </h1>
+            <DataFreshness generatedAt={payloadGeneratedAt(diagnostics)} source={DATA_SOURCES.retrospective} />
             <p className="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
               Full postmortem and calibration audit of the 2026 Major League Baseball season. Analysis of the Milwaukee Brewers&apos; championship run, the model variants, and roster payroll efficiency.
             </p>

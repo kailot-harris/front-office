@@ -66,6 +66,10 @@ export function resolveSwitch(
   if (path in toPages) return { path };
   const fromLabel = fromPages[path];
   if (!fromLabel) return { path: '/' };
+  // Same page under another address (front-office#267: "Spatial Charts" is /passing in
+  // the NFL, /shots in the NBA and WNBA, /spatial in MLB): go there, no note needed.
+  const same = Object.entries(toPages).find(([, label]) => label === fromLabel);
+  if (same) return { path: same[0] };
   const wantLabel = table.related[fromLabel]?.[to] ?? 'Season Standings';
   const hit = Object.entries(toPages).find(([, label]) => label === wantLabel);
   const [toPath, toLabel] = hit ?? ['/', 'Season Standings'];

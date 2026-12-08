@@ -23,6 +23,8 @@ import {
   Filter,
   Loader2,
 } from 'lucide-react';
+import { DataFreshness, payloadGeneratedAt } from '@/components/DataFreshness';
+import { DATA_SOURCES } from '@/lib/dataSources';
 
 interface PlayerDnaClientProps {
   // The static HTML embeds only the first screen of profiles; the envelope fields
@@ -159,6 +161,7 @@ export const PlayerDnaClient: React.FC<PlayerDnaClientProps> = ({ initialCatalog
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
               Player DNA & Nearest Peer Comps
             </h1>
+            <DataFreshness generatedAt={payloadGeneratedAt(initialCatalog)} source={DATA_SOURCES.playerDna} />
             <p className="text-sm text-slate-300 max-w-2xl mt-1">
               Skill fingerprints for qualified MLB batters ({batterDims} skill percentiles each) and pitchers
               ({pitcherDims} each), built from FanGraphs leaderboard data for the {seasonLabel}. Each player is
@@ -384,7 +387,7 @@ export const PlayerDnaClient: React.FC<PlayerDnaClientProps> = ({ initialCatalog
           <div className="p-5 rounded-2xl bg-surface-raised/90 border border-slate-800 shadow-xl space-y-3.5">
             <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
               <div>
-                <h3 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
+                <h3 className="text-sm font-bold text-white tracking-wide font-mono">
                   Top 5 Peer Comps
                 </h3>
                 <p className="text-xs text-slate-400">Same-type players, {seasonLabel}</p>

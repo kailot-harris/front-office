@@ -25,6 +25,8 @@ import { HowToRead } from '@/components/HowToRead';
 import { MethodologyLink } from '@/components/MethodologyNotes';
 import { GlossaryTerm } from '@/components/Glossary';
 import { onTabListKeyDown } from '@/lib/tabKeys';
+import { DataFreshness, payloadGeneratedAt } from '@/components/DataFreshness';
+import { DATA_SOURCES } from '@/lib/dataSources';
 
 interface SpatialAnalyticsClientProps {
   data: StatcastSpatialData;
@@ -207,6 +209,7 @@ export const SpatialAnalyticsClient: React.FC<SpatialAnalyticsClientProps> = ({
             <h1 className="text-3xl font-extrabold text-white tracking-tight">
               Spatial Baseball Analytics
             </h1>
+            <DataFreshness generatedAt={payloadGeneratedAt(data)} source={DATA_SOURCES.spatial} />
             <p className="text-slate-400 text-sm mt-1 max-w-2xl">
               Spatial: spray charts, strike-zone heatmaps and pitch movement.{' '}
               <MethodologyLink href="/methodology/#spatial" />

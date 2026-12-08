@@ -234,7 +234,7 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams }) => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-1">
           <div className="space-y-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-amber-400">
+            <h3 className="text-xs font-bold tracking-wide text-amber-400">
               Key Modeling Strengths
             </h3>
             <ul className="space-y-1.5">
@@ -247,7 +247,7 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams }) => {
             </ul>
           </div>
           <div className="space-y-2">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-sky-400">
+            <h3 className="text-xs font-bold tracking-wide text-sky-400">
               Mathematical Specification
             </h3>
             <p className="text-xs text-slate-300 leading-relaxed bg-surface/70 p-3.5 rounded-lg border border-slate-800 font-mono">

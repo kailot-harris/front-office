@@ -3,6 +3,8 @@ import { getDiagnostics, getMetadata } from '@/lib/data';
 import { DiagnosticsClient } from '@/components/DiagnosticsClient';
 import { HowToRead } from '@/components/HowToRead';
 import { GlossaryTerm } from '@/components/Glossary';
+import { DataFreshness, payloadGeneratedAt } from '@/components/DataFreshness';
+import { DATA_SOURCES } from '@/lib/dataSources';
 
 export const metadata: Metadata = {
   title: 'Walk-Forward Calibration & Diagnostics',
@@ -22,6 +24,7 @@ export default function DiagnosticsPage() {
             <h1 className="text-3xl font-black tracking-tight text-white flex items-center gap-3">
               <span><span className="text-sky-400">MLB</span> Walk-Forward Calibration & Diagnostics</span>
             </h1>
+            <DataFreshness generatedAt={payloadGeneratedAt(diagnostics)} source={DATA_SOURCES.diagnostics} />
             <p className="text-slate-400 text-sm mt-1">
               Empirical reliability curves, walk-forward <GlossaryTerm term="Brier Score" /> score, Early/Mid/Late season progression drift, and residual distributions.
             </p>

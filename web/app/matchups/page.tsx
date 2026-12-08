@@ -6,6 +6,8 @@ import { Swords } from 'lucide-react';
 import { HowToRead } from '@/components/HowToRead';
 import { GlossaryTerm } from '@/components/Glossary';
 import { MethodologyLink } from '@/components/MethodologyNotes';
+import { DataFreshness, payloadGeneratedAt } from '@/components/DataFreshness';
+import { DATA_SOURCES } from '@/lib/dataSources';
 
 export const metadata: Metadata = {
   title: { absolute: 'Matchups & Elo Projections | MLB Analytics' },
@@ -38,6 +40,7 @@ export default function MatchupsPage() {
             <h1 className="text-3xl font-black tracking-tight text-white flex items-center gap-3">
               <span><span className="text-sky-400">MLB</span> Matchups</span>
             </h1>
+            <DataFreshness generatedAt={payloadGeneratedAt(dataset)} source={DATA_SOURCES.matchups} />
             <p className="text-slate-400 text-sm mt-1 max-w-3xl">
               This season&rsquo;s games by week: forecast before, result after.{' '}
               <MethodologyLink href="/matchups/methodology/" />
