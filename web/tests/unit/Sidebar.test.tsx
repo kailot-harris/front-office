@@ -5,11 +5,17 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 let mockPathname = '/';
 vi.mock('next/navigation', () => ({ usePathname: () => mockPathname }));
 
+// Forces the first useState(false) in a render (the phone drawer's isOpen) to
+// true, so the drawer renders. Only the first one: later boolean state such as
+// the desktop collapse flag keeps its real default.
 let forceOpen = false;
+let falseInits = 0;
 vi.mock('react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react')>();
   const useState = ((init: unknown) =>
-    forceOpen && init === false ? [true, () => {}] : actual.useState(init)) as typeof actual.useState;
+    forceOpen && init === false && falseInits++ === 0
+      ? [true, () => {}]
+      : actual.useState(init)) as typeof actual.useState;
   return { ...actual, default: { ...actual, useState }, useState };
 });
 
@@ -23,6 +29,7 @@ const {
 const renderSidebar = (pathname: string, seasonState?: string, openMobile = false) => {
   mockPathname = pathname;
   forceOpen = openMobile;
+  falseInits = 0;
   try {
     return renderToStaticMarkup(createElement(Sidebar, { seasonState }));
   } finally {
