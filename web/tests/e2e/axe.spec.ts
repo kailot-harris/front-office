@@ -1,14 +1,18 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { ROUTE_PATHS } from './routes';
+import { ROUTE_PATHS, routesInScope } from './routes';
 
 /**
  * WCAG 2.2 AA gate (NBA_analytics#216): every top-level route of the built
  * static export, in both prefers-color-scheme modes, must have no serious or
  * critical axe violations.
+ *
+ * On a pull request (E2E_SCOPE=core) only the core routes plus the ones the PR
+ * changed are checked, still in both modes; everywhere else every route
+ * (front-office#306, see routes.ts).
  */
-const TOP_LEVEL_ROUTES = [...ROUTE_PATHS, '/teams', '/gallery'];
+const TOP_LEVEL_ROUTES = routesInScope([...ROUTE_PATHS, '/teams', '/gallery']);
 const BLOCKING = new Set(['serious', 'critical']);
 
 for (const colorScheme of ['light', 'dark'] as const) {

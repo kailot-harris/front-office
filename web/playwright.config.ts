@@ -24,7 +24,10 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: 1,
-  workers: process.env.CI ? 2 : undefined,
+  // 3 in CI since the self-hosted host moved to 10 GB of WSL memory and three
+  // lock slots (front-office#306). Tests share no state, so more workers only
+  // change the order they run in.
+  workers: process.env.CI ? 3 : undefined,
   reporter: [
     ['list'],
     ['json', { outputFile: 'test-results/playwright-results.json' }],

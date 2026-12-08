@@ -1,12 +1,18 @@
 /**
  * Route smoke tests — every page loads, renders its own data, and logs nothing.
+ *
+ * On a pull request (E2E_SCOPE=core) this visits the core routes plus the ones
+ * the PR changed; everywhere else every route (front-office#306, see routes.ts).
+ * routes-200.spec.ts requests every page in both scopes.
  */
 import { expect, test } from '@playwright/test';
 import switcherTable from './switcher-table.fixture.json';
 import matchupsData from '../../public/data/matchups_slates.json';
-import { ROUTES, ROUTE_PATHS, isRealConsoleError, isSpeculativePrefetchAbort } from './routes';
+import { ROUTES, isRealConsoleError, isSpeculativePrefetchAbort, routesInScope } from './routes';
 
-for (const route of ROUTES) {
+const IN_SCOPE = new Set(routesInScope(ROUTES.map((r) => r.path)));
+
+for (const route of ROUTES.filter((r) => IN_SCOPE.has(r.path))) {
   test.describe(`${route.path}`, () => {
     test('responds 200 and renders its heading, title and data', async ({ page }) => {
       const response = await page.goto(route.path, { waitUntil: 'domcontentloaded' });

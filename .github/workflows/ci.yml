@@ -43,6 +43,12 @@ name: CI
 on:
   pull_request:
   workflow_dispatch:
+  # Nightly full run of main (front-office#306). A pull request runs the
+  # browser smoke and axe specs on core routes only (E2E_SCOPE below); this run
+  # covers every route, and it saves main's node_modules and Playwright caches,
+  # which pull requests can restore (a PR cannot restore another PR's cache).
+  schedule:
+    - cron: '23 9 * * *'
   # The one push that does run CI: a change to the R dependency list on main.
   # A pull request can restore caches saved on main but not ones saved by
   # another pull request, so the R library cache has to be saved from main for
@@ -88,6 +94,7 @@ jobs:
     outputs:
       web: ${{ steps.classify.outputs.web }}
       r: ${{ steps.classify.outputs.r }}
+      app_paths: ${{ steps.classify.outputs.app_paths }}
     steps:
       - uses: actions/checkout@v4
         timeout-minutes: 10
@@ -113,6 +120,9 @@ jobs:
           echo "Changed paths:"
           printf '%s\n' "$changed" | sed 's/^/  /'
           printf '%s\n' "$changed" | bash .github/scripts/ci-changes.sh | tee -a "$GITHUB_OUTPUT"
+          # Changed files under web/app, space-separated, for the web job's
+          # route tiering (web/tests/e2e/routes.ts, front-office#306).
+          echo "app_paths=$(printf '%s\n' "$changed" | grep '^web/app/' | tr '\n' ' ')" | tee -a "$GITHUB_OUTPUT"
 
   # The front-office site runs tools/check_fabrication_idioms.mjs on every
   # sport's R code before it deploys, so code that trips it blocks the whole
@@ -164,6 +174,12 @@ jobs:
     # collide and the second fails with "port already used" (NBA 3101, NFL 3102).
     env:
       E2E_PORT: '3101'
+      # front-office#306: a pull request runs the browser smoke and axe specs on
+      # the core routes plus the routes it changed; dispatch and nightly runs
+      # cover every route. If `changes` failed there is no list of changed
+      # files, so the run falls back to every route.
+      E2E_SCOPE: ${{ github.event_name == 'pull_request' && needs.changes.result == 'success' && 'core' || 'full' }}
+      E2E_CHANGED_APP_PATHS: ${{ needs.changes.outputs.app_paths }}
     defaults:
       run:
         working-directory: web
@@ -178,7 +194,18 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
 
+      # Keyed on the lockfile and Node major, so any dependency change misses
+      # and reinstalls from scratch (front-office#306).
+      - name: Cache node_modules
+        id: node-modules
+        timeout-minutes: 10
+        uses: actions/cache@v4
+        with:
+          path: web/node_modules
+          key: node-modules-${{ runner.os }}-node22-${{ hashFiles('web/package-lock.json') }}
+
       - name: Install dependencies
+        if: steps.node-modules.outputs.cache-hit != 'true'
         timeout-minutes: 15
         run: npm ci
 
