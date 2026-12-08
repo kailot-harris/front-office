@@ -70,3 +70,22 @@ svg [stroke="#ffffff"] { stroke: rgb(var(--c-white)); }
 :is(.bg-accent-600, .bg-accent-700, .hover\:bg-accent-600:hover, .hover\:bg-accent-700:hover) * {
   color: inherit;
 }
+
+/* Custom scrollbars (same as NFL, so the sidebar's content width matches across sports) */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgb(var(--c-slate-900));
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--c-slate-700));
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--c-slate-600));
+}

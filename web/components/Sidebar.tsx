@@ -328,13 +328,27 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, seasonState }) =>
         {/* #220: back to the Front Office landing. A plain anchor (not Next Link,
             not BASE_PATH) so the sport base path is not prepended; kept outside
             navItems so the aggregator's nav sync check ignores it. */}
-        <a
-          href="/front-office/"
-          className={`flex items-center gap-2 px-2 pb-3 ${idPrefix === 'desktop' ? 'pr-10 ' : ''}border-b border-slate-800/80 text-sm font-medium text-accent-400 hover:text-accent-300 hover:underline`}
-        >
-          <ArrowLeft className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
-          <span>Front Office home</span>
-        </a>
+        <div className="pb-3 border-b border-slate-800/80 flex items-center justify-between gap-2">
+          <a
+            href="/front-office/"
+            className="flex items-center gap-2 px-2 py-1 rounded-lg text-sm font-semibold text-accent-400 hover:text-accent-500 hover:underline transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
+            <span>Front Office home</span>
+          </a>
+          {idPrefix === 'desktop' && (
+            <button
+              type="button"
+              onClick={() => setDesktopCollapsed(true)}
+              aria-label="Collapse sidebar"
+              title="Collapse sidebar"
+              data-testid="sidebar-collapse"
+              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors flex-shrink-0"
+            >
+              <PanelLeftClose className="w-4 h-4" aria-hidden="true" />
+            </button>
+          )}
+        </div>
 
         {/* Sport switcher (#212), shared component; desktop sidebar and phone drawer. */}
         <SportSwitcher current="wnba" />
@@ -346,12 +360,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, seasonState }) =>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-violet-400 shadow-[0_0_8px_#a78bfa]" />
-              <span className="font-bold text-base text-white tracking-wide">
+              <span className="font-space font-bold text-base text-white tracking-wide">
                 <span className="text-violet-400">WNBA</span> ANALYTICS
               </span>
             </div>
-            <div className="w-full h-[2px] bg-gradient-to-r from-violet-400 via-violet-500/40 to-transparent rounded-full mt-1" />
-            <p className="text-[11px] text-slate-400 font-mono mt-0.5">2026-2027 Off-Season</p>
+            <div className="w-full h-[2px] bg-gradient-to-r from-violet-400 via-violet-500/40 to-transparent rounded-full mt-1 mb-1" />
+            <p className="text-[11px] sm:text-[10px] text-slate-400 font-mono tracking-tight">2026-2027 Off-Season</p>
           </div>
         </div>
 
@@ -589,17 +603,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, seasonState }) =>
           </nav>
         </aside>
       ) : (
-        <aside className="hidden md:flex w-64 lg:w-72 flex-col flex-shrink-0 h-screen sticky top-0 bg-surface-raised/90 backdrop-blur-md border-r border-slate-800 z-30">
-          <button
-            type="button"
-            onClick={() => setDesktopCollapsed(true)}
-            aria-label="Collapse sidebar"
-            title="Collapse sidebar"
-            data-testid="sidebar-collapse"
-            className="absolute top-3 right-3 z-10 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
-          >
-            <PanelLeftClose className="w-4 h-4" aria-hidden="true" />
-          </button>
+        <aside className="hidden md:flex w-72 flex-col flex-shrink-0 h-screen sticky top-0 bg-surface-raised/90 backdrop-blur-md border-r border-slate-800 z-30">
           {renderNavContent('desktop')}
         </aside>
       )}
