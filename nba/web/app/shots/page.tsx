@@ -2,6 +2,8 @@ import fs from 'fs';
 import path from 'path';
 import { PlayerCatalogEntry, ShotsMetadata } from '@/lib/shotTypes';
 import { ShotsExplorerClient } from '@/components/ShotsExplorerClient';
+import { DataFreshness } from '@/components/DataFreshness';
+import { DATA_SOURCES, payloadGeneratedAt } from '@/lib/dataSources';
 import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
 import { MethodologyLink } from '@/components/MethodologyNotes';
@@ -55,6 +57,7 @@ export default function ShotsPage() {
                 title={`Every shot on this page was taken in the ${metadata.source_season_label} season. The 2026-2027 shot sample is not yet large enough, so the page falls back to the last completed season.`}
               />
             </h1>
+            <DataFreshness generatedAt={payloadGeneratedAt(metadata)} source={DATA_SOURCES.shots} className="mt-1" />
             <p className="text-slate-400 text-sm mt-1">
               Shots: where each player scores, zone by zone.{' '}
             <MethodologyLink href="/methodology/#shots" />

@@ -11,6 +11,8 @@ import type { RapmSeasonWindow } from '@/lib/seasonWindow';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
 import { MethodologyLink } from '@/components/MethodologyNotes';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
+import { DataFreshness } from '@/components/DataFreshness';
+import { DATA_SOURCES } from '@/lib/dataSources';
 
 interface PlayerDnaClientProps {
   initialProfiles: PlayerDnaProfile[];
@@ -58,6 +60,7 @@ export const PlayerDnaClient: React.FC<PlayerDnaClientProps> = ({ initialProfile
           <h1 className="text-2xl font-bold tracking-tight text-zinc-100">
             Player DNA & Nearest Current-Season Comparables
           </h1>
+          <DataFreshness generatedAt={seasonWindow?.generatedAt} source={DATA_SOURCES.playerDna} className="mt-1" />
           <p className="text-sm text-zinc-400 max-w-2xl mt-1">
             Player DNA: playing style and the most similar players this season.{' '}
             <MethodologyLink href="/methodology/#player-dna" />
@@ -205,7 +208,7 @@ export const PlayerDnaClient: React.FC<PlayerDnaClientProps> = ({ initialProfile
             {/* Peer Comps List (7 cols) */}
             <div className="md:col-span-7 flex flex-col justify-between space-y-2">
               <div className="flex items-center justify-between mb-1">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-zinc-400 flex items-center gap-1.5">
+                <h3 className="text-xs font-semibold text-zinc-400 flex items-center gap-1.5">
                   <Activity className="w-3.5 h-3.5 text-sky-400" />
                   Top Current-Season Stylistic Peers (Cosine Metric)
                 </h3>

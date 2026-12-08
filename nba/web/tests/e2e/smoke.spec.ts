@@ -3,6 +3,7 @@
  */
 import { expect, test } from '@playwright/test';
 import switcherTable from './switcher-table.fixture.json';
+import matchupsData from '../../public/data/matchups_slates.json';
 import { ROUTES, ROUTE_PATHS, isRealConsoleError, isSpeculativePrefetchAbort } from './routes';
 
 for (const route of ROUTES) {
@@ -103,5 +104,90 @@ test.describe('Redirects and navigation', () => {
     await page.goto('/teams');
     await page.waitForURL('**/?tab=table');
     expect(page.url()).toContain('/?tab=table');
+  });
+});
+
+/**
+ * ESPN live-score failure (front-office#268). The live panel and the nav's live count both read
+ * ESPN's scoreboard from the browser. When ESPN fails (a network error, or an error response with
+ * no CORS header), the page retries once, then keeps the published results with a muted note and
+ * logs nothing. The clock is pinned to an evening that has tracked games, so the feed runs.
+ */
+test.describe('Live scores: ESPN failure fallback (front-office#268)', () => {
+  const ESPN_SCOREBOARD = 'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard**';
+  const trackedDate = (matchupsData as { matchups: { game_date: string; is_completed: boolean; has_projection: boolean }[] }).matchups
+    .filter((g) => !g.is_completed && g.has_projection)
+    .map((g) => g.game_date)
+    .sort()[0];
+
+  test.beforeEach(async ({ page }) => {
+    test.skip(!trackedDate, 'no upcoming game in the published data');
+    // 19:00 ET: after 06:00, so the page asks for exactly one scoreboard date.
+    await page.clock.setFixedTime(new Date(`${trackedDate}T19:00:00-05:00`));
+    await page.route('**/nav/switcher.json', (r) => r.fulfill({ json: switcherTable }));
+  });
+
+  /**
+   * Console errors and warnings from the page. Chrome itself prints one "Failed to load resource"
+   * network line for every failed request; no page code can suppress it (it is not a console call
+   * and not an uncaught error), so those lines, and only those for the ESPN scoreboard URL, are
+   * counted separately in `browserNetworkLines` instead of failing the test.
+   */
+  const watchConsole = (page: import('@playwright/test').Page) => {
+    const messages: string[] = [];
+    const browserNetworkLines: string[] = [];
+    page.on('console', (msg) => {
+      if (msg.type() !== 'error' && msg.type() !== 'warning') return;
+      if (!isRealConsoleError(msg.text())) return;
+      const fromUrl = msg.location().url ?? '';
+      if (/^Failed to load resource: net::/.test(msg.text()) && fromUrl.startsWith(ESPN_SCOREBOARD.replace(/\*+$/, ''))) {
+        browserNetworkLines.push(fromUrl);
+        return;
+      }
+      messages.push(`${msg.type()}: ${msg.text()}`);
+    });
+    page.on('pageerror', (err) => messages.push(`pageerror: ${err.message}`));
+    return Object.assign(messages, { browserNetworkLines });
+  };
+
+  test('a failed ESPN fetch is retried once, then shows the fallback line with no console errors', async ({ page }) => {
+    const messages = watchConsole(page);
+    const requests: string[] = [];
+    await page.route(ESPN_SCOREBOARD, (r) => {
+      requests.push(r.request().url());
+      return r.abort('failed');
+    });
+
+    await page.goto('/matchups', { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('live-scores-unavailable')).toHaveText(
+      'Live scores unavailable; showing last published results',
+    );
+    // The published results stay on the page.
+    await expect(page.locator('h1').first()).toBeVisible();
+
+    // One request plus one retry, shared by the nav badge and the live panel (not two each).
+    const ymd = trackedDate.replace(/-/g, '');
+    expect(requests.every((u) => u.includes(`dates=${ymd}`)), requests.join('\n')).toBe(true);
+    expect(requests).toHaveLength(2);
+    expect([...messages], 'console errors or warnings from the page').toEqual([]);
+    // At most Chrome's own network line per failed request, nothing more.
+    expect(messages.browserNetworkLines.length).toBeLessThanOrEqual(requests.length);
+  });
+
+  test('each scoreboard date is fetched once per page load', async ({ page }) => {
+    const messages = watchConsole(page);
+    const requests: string[] = [];
+    await page.route(ESPN_SCOREBOARD, (r) => {
+      requests.push(r.request().url());
+      return r.fulfill({ json: { events: [] }, headers: { 'access-control-allow-origin': '*' } });
+    });
+
+    await page.goto('/matchups', { waitUntil: 'networkidle' });
+    await expect(page.getByRole('heading', { name: 'Live tonight' })).toBeVisible();
+    expect(new Set(requests).size).toBe(requests.length);
+    expect(requests).toHaveLength(1);
+    await expect(page.getByTestId('live-scores-unavailable')).toHaveCount(0);
+    expect([...messages]).toEqual([]);
+    expect(messages.browserNetworkLines).toEqual([]);
   });
 });

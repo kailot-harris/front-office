@@ -4,6 +4,8 @@ import { PostseasonOpsClient } from '@/components/PostseasonOpsClient';
 import { HowToRead } from '@/components/HowToRead';
 import { MethodologyLink } from '@/components/MethodologyNotes';
 import { GlossaryTerm } from '@/components/Glossary';
+import { DataFreshness, payloadGeneratedAt } from '@/components/DataFreshness';
+import { DATA_SOURCES } from '@/lib/dataSources';
 
 export const metadata: Metadata = {
   title: 'Postseason Bracket, Bullpen & Tactical Hub',
@@ -26,6 +28,7 @@ export default function PostseasonPage() {
                 10,000 Bracket Sims
               </span>
             </h1>
+            <DataFreshness generatedAt={payloadGeneratedAt(data)} source={DATA_SOURCES.postseason} />
             <p className="text-slate-400 text-sm mt-1">
               Postseason: advancement chances by round, bullpen workload and matchups.{' '}
               <MethodologyLink href="/methodology/#postseason" />

@@ -1,12 +1,13 @@
 import { Metadata } from 'next';
 import fs from 'fs';
 import path from 'path';
-import { getPlayersData } from '@/lib/data';
+import { getPlayersData, getPayloadGeneratedAt } from '@/lib/data';
 import { PlayersClient } from '@/components/PlayersClient';
 import { HowToRead } from '@/components/HowToRead';
 import { MethodologyLink } from '@/components/MethodologyNotes';
 import { LeagueLeadersPanel } from '@/components/LeagueLeadersPanel';
 import type { PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
+import { DataStamp } from '@/components/DataStamp';
 
 // League leaders panel (WNBA_analytics#268): read at build time; a missing or
 // unreadable file shows an "unavailable" note instead of failing the page.
@@ -43,6 +44,7 @@ export default function PlayersPage() {
                 {players.length} Active Roster Players
               </span>
             </h1>
+            <DataStamp generatedAt={getPayloadGeneratedAt('player_leaders.json')} source="ESPN box scores via wehoop" />
             <p className="text-slate-400 text-sm mt-1">
               Players: projected games, minutes, points, rebounds and assists.{' '}
               <MethodologyLink href="/methodology/#players" />

@@ -53,7 +53,15 @@ test.describe('Sport switcher (#212)', () => {
       const sport = await currentSport(page);
       const list = cases(sport, kind);
       test.skip(list.length === 0, `no ${kind} case for ${sport}`);
-      const { path, to } = list[0];
+      // A page that only redirects (NBA /teams) never shows its own switcher,
+      // so test the first case whose page is a real page.
+      let pick: { path: string; to: SportSlug } | undefined;
+      for (const c of list) {
+        const html = await (await page.request.get(`${prefix}${slash(c.path)}`)).text();
+        if (!html.includes('NEXT_REDIRECT')) { pick = c; break; }
+      }
+      test.skip(!pick, `every ${kind} case for ${sport} is a redirect`);
+      const { path, to } = pick!;
       await open(page, slash(path));
       const label = SPORTS.find((s) => s.slug === to)!.label;
       const href = switchHref(to, resolveSwitch(T, sport, to, path));

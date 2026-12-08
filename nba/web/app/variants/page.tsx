@@ -1,5 +1,7 @@
 import { getTeamsData, getMetadata, getVariantComparison } from '@/lib/data';
 import { VariantsClient } from '@/components/VariantsClient';
+import { DataFreshness } from '@/components/DataFreshness';
+import { DATA_SOURCES, payloadGeneratedAt } from '@/lib/dataSources';
 import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import { SEASON_SOURCES } from '@/lib/season';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
@@ -34,6 +36,11 @@ export default function VariantsPage() {
                 title={SEASON_SOURCES.variants.note}
               />
             </h1>
+            <DataFreshness
+              generatedAt={payloadGeneratedAt(variantComparison) ?? payloadGeneratedAt(metadata)}
+              source={DATA_SOURCES.variants}
+              className="mt-1"
+            />
             <p className="text-slate-400 text-sm mt-1">
               Each model in the blend, graded on the same games.{' '}
               <MethodologyLink href="/variants/methodology/" />

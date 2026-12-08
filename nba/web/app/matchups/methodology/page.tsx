@@ -2,6 +2,7 @@ import React from 'react';
 import { getMatchupsData } from '@/lib/data';
 import { formatSeasonLabel } from '@/lib/season';
 import { MethodologyPage, MethodologySection } from '@/components/MethodologyNotes';
+import { DATA_SOURCES, payloadGeneratedAt } from '@/lib/dataSources';
 
 export const metadata = {
   title: 'Matchups Methodology | NBA Quantitative Analytics',
@@ -14,7 +15,11 @@ export default function MatchupsMethodologyPage() {
   const seasonLabel = formatSeasonLabel(dataset.season_label) ?? dataset.season_label;
 
   return (
-    <MethodologyPage title="Matchups: methodology" backHref="/matchups/" backLabel="Back to Matchups">
+    <MethodologyPage
+      title="Matchups: methodology"
+      generatedAt={payloadGeneratedAt(dataset)}
+      source={DATA_SOURCES.matchups}
+      backHref="/matchups/" backLabel="Back to Matchups">
       <MethodologySection id="coverage" title="Which games appear">
         <p>
           Every game of the {seasonLabel} season — and only that season — bucketed into

@@ -14,6 +14,8 @@ import { Swords } from 'lucide-react';
 import { GlossaryTerm } from '@/components/Glossary';
 import { HowToRead } from '@/components/HowToRead';
 import { MethodologyLink } from '@/components/MethodologyNotes';
+import { DataStamp } from '@/components/DataStamp';
+import { DATA_SOURCES, generatedAtOf } from '@/lib/dataStamp';
 
 export const metadata = {
   title: 'Weekly NFL Matchups & Projections',
@@ -63,6 +65,7 @@ export default function MatchupsPage() {
             <h1 className="text-3xl font-black tracking-tight text-white flex items-center gap-3">
               <span><span className="text-emerald-400">NFL</span> Weekly Matchup Projections</span>
             </h1>
+            <DataStamp generatedAt={generatedAtOf(dataset)} source={DATA_SOURCES.nflverse} />
             <p className="text-slate-400 text-sm mt-1 max-w-3xl">
               This season&rsquo;s games by week: forecast before, result after.{' '}
               <MethodologyLink href="/matchups/methodology/" />

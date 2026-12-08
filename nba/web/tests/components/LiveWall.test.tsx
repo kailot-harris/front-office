@@ -8,6 +8,7 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import { LiveWall } from '@/components/live/LiveWall';
 import { LiveTonight, type LiveTrackedGame } from '@/components/live/LiveTonight';
 import { WALL_RESORT_MS } from '@/lib/live/wallRank';
+import { liveFetcher } from '@/lib/live/scoreboardFetch';
 
 const NOW = new Date('2026-12-05T01:30:00Z'); // 8:30 PM ET, Dec 4
 const SIGMA = 11.8;
@@ -243,6 +244,8 @@ describe('LiveWall', () => {
     expect(tileOrder()).toEqual(['wall-tile-g1']);
     one.unmount();
     vi.unstubAllGlobals();
+    // A second page load: drop the page-wide shared scoreboard response (front-office#268).
+    liveFetcher.clear();
 
     mockFetch([
       {

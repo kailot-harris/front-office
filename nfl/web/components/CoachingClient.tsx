@@ -9,6 +9,8 @@ import { GlossaryTerm } from './Glossary';
 import { HowToRead } from './HowToRead';
 import { MethodologyLink } from './MethodologyNotes';
 import { activateOnKey, ariaSort } from '@/lib/a11y';
+import { DataStamp } from '@/components/DataStamp';
+import { DATA_SOURCES, generatedAtOf } from '@/lib/dataStamp';
 
 interface CoachingClientProps {
   data: CoachingDataset;
@@ -271,6 +273,7 @@ export default function CoachingClient({ data }: CoachingClientProps) {
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
             <span className="text-emerald-400">NFL</span> Head Coach Decision Profiles
           </h1>
+          <DataStamp generatedAt={generatedAtOf(data)} source={DATA_SOURCES.nflverseFtn} />
           <p className="text-slate-400 text-sm mt-1 max-w-3xl">
             Coaching tendencies, team by team.{' '}
             <MethodologyLink href="/coaches/methodology/" />

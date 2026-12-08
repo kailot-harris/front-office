@@ -216,3 +216,19 @@ export function getVariantComparison(): VariantComparison | null {
   const fileContent = fs.readFileSync(filePath, 'utf-8');
   return JSON.parse(fileContent) as VariantComparison;
 }
+
+/**
+ * The `generated_at` of a published payload in public/data, or null when the file is
+ * missing, unreadable, not an object, or has no string `generated_at` (front-office#267).
+ * Never falls back to the current time.
+ */
+export function getPayloadGeneratedAt(fileName: string): string | null {
+  try {
+    const filePath = path.join(process.cwd(), 'public', 'data', fileName);
+    const parsed = JSON.parse(fs.readFileSync(filePath, 'utf-8'));
+    const value = parsed && !Array.isArray(parsed) ? parsed.generated_at : undefined;
+    return typeof value === 'string' && value.length > 0 ? value : null;
+  } catch {
+    return null;
+  }
+}

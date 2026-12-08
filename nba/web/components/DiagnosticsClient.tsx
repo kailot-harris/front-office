@@ -313,7 +313,7 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({ diagnostic
           <div className="bg-surface p-6 rounded-xl border border-slate-800">
             <div ref={calibrationCardRef}>
             <div className="mb-3">
-              <h3 className="text-xs font-bold text-white uppercase tracking-wider">
+              <h3 className="text-xs font-bold text-white">
                 Probability Calibration Curve (Reliability Diagram)
               </h3>
               <p className="text-[11px] text-slate-400 mt-1">

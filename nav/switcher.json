@@ -14,7 +14,7 @@
         "/cap-sheet": "Payroll & Cap",
         "/playoffs": "Playoff Simulator",
         "/players": "Player Ratings & Projections",
-        "/passing": "Passing Charts",
+        "/passing": "Spatial Charts",
         "/player-dna": "Player DNA & Peer Comps",
         "/clutch": "True Clutch Index",
         "/variants": "Model Variants",
@@ -26,6 +26,7 @@
       "label": "NBA",
       "pages": {
         "/": "Season Standings",
+        "/teams": "Standings Table",
         "/offseason": "Offseason Moves",
         "/cap-sheet": "Payroll & Cap",
         "/variants": "Model Variants",
@@ -34,7 +35,7 @@
         "/defense": "Defense",
         "/clutch": "True Clutch Index",
         "/rotations": "Rotations",
-        "/shots": "Shot Charts",
+        "/shots": "Spatial Charts",
         "/coaches": "Coaching Staffs",
         "/matchups": "Matchups",
         "/live-wall": "Live wall",
@@ -49,19 +50,21 @@
       "pages": {
         "/": "Season Standings",
         "/offseason": "Offseason Moves",
+        "/cap-sheet": "Payroll & Cap",
         "/retrospective": "Retrospective",
         "/matchups": "Matchups",
         "/variants": "Model Variants",
         "/players": "Player Ratings & Projections",
         "/player-dna": "Player DNA & Peer Comps",
         "/clutch": "True Clutch Index",
-        "/shots": "Shot Charts",
+        "/shots": "Spatial Charts",
         "/defense": "Defense",
         "/coaches": "Coaching Staffs",
         "/bracket-2026": "2026 Bracket",
         "/playoffs": "Playoff Simulator",
         "/diagnostics": "Diagnostics",
-        "/gallery": "Visual Gallery"
+        "/gallery": "Visual Gallery",
+        "/teams": "Standings Table"
       }
     },
     "mlb": {
@@ -72,12 +75,12 @@
         "/cap-sheet": "Payroll & Cap",
         "/gallery": "Visual Gallery",
         "/retrospective": "Retrospective",
-        "/postseason": "Postseason & Bullpen",
+        "/postseason": "Postseason",
         "/matchups": "Matchups",
         "/players": "Player Ratings & Projections",
         "/player-dna": "Player DNA & Peer Comps",
         "/clutch": "True Clutch Index",
-        "/spatial": "Spatial Analytics",
+        "/spatial": "Spatial Charts",
         "/playoffs": "Playoff Simulator",
         "/variants": "Model Variants",
         "/diagnostics": "Diagnostics"
@@ -85,14 +88,10 @@
     }
   },
   "related": {
-    "Shot Charts": { "nfl": "Passing Charts", "mlb": "Spatial Analytics" },
-    "Passing Charts": { "nba": "Shot Charts", "wnba": "Shot Charts", "mlb": "Spatial Analytics" },
-    "Spatial Analytics": { "nba": "Shot Charts", "nfl": "Passing Charts", "wnba": "Shot Charts" },
     "Defense": { "nfl": "Team Ratings & EPA", "mlb": "Season Standings" },
     "Team Ratings & EPA": { "nba": "Defense", "wnba": "Defense", "mlb": "Season Standings" },
-    "Postseason & Bullpen": { "nba": "Playoff Simulator", "nfl": "Playoff Simulator", "wnba": "Playoff Simulator" },
+    "Postseason": { "nba": "Playoff Simulator", "nfl": "Playoff Simulator", "wnba": "Playoff Simulator" },
     "2026 Bracket": { "nba": "Playoff Simulator", "nfl": "Playoff Simulator", "mlb": "Playoff Simulator" },
-    "Payroll & Cap": { "wnba": "Offseason Moves" },
     "Offseason Moves": { "nfl": "Payroll & Cap" },
     "Coaching Staffs": { "mlb": "Season Standings" },
     "Retrospective": { "nba": "Season Standings", "nfl": "Season Standings" }

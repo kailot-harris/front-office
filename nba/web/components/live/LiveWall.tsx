@@ -34,6 +34,7 @@ import { gameSecondsAt } from '@/lib/live/liveClock';
 import { LIVE_PARAM } from '@/lib/live/liveDeepLink';
 import { rankWallGames, WALL_RESORT_MS, type WallRankInput } from '@/lib/live/wallRank';
 import { useLiveScoreboard } from './useLiveFeed';
+import { LIVE_SCORES_UNAVAILABLE } from '@/lib/live/scoreboardFetch';
 import type { LiveTrackedGame } from './LiveTonight';
 
 /** How long a tile takes to slide to its new place after a re-sort. */
@@ -368,7 +369,7 @@ export function LiveWall({ games, sigma, now }: LiveWallProps) {
             </span>
           )}
           {!feed.stalled && feed.status === 'unavailable' && (
-            <span className="text-xs text-slate-400 font-mono">Live data unavailable; retrying</span>
+            <span data-testid="live-scores-unavailable" className="text-xs text-slate-400 font-mono">{LIVE_SCORES_UNAVAILABLE}</span>
           )}
         </div>
         <h1 id="live-wall-heading" className="text-3xl font-black tracking-tight text-white">

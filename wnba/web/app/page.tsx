@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
-import { getTeamsData, getMetadata, getPlayoffBracketData, getActualTeamRecords } from '@/lib/data';
+import { getTeamsData, getMetadata, getPlayoffBracketData, getActualTeamRecords, getPayloadGeneratedAt } from '@/lib/data';
 import { StandingsClient } from '@/components/StandingsClient';
 import { TeamLogo } from '@/components/TeamLogo';
 import { BracketSeries } from '@/lib/playoffTypes';
+import { DataStamp } from '@/components/DataStamp';
 
 export const metadata: Metadata = {
   title: 'Standings & Playoff Contenders',
@@ -81,6 +82,7 @@ export default function HomePage() {
                 Season 2026
               </span>
             </h1>
+            <DataStamp generatedAt={getPayloadGeneratedAt('projections_models_metadata.json')} source="ESPN box scores and schedules via wehoop" />
             <p className="text-slate-400 text-sm mt-1">
               Projected wins and playoff chances for every team.
             </p>

@@ -17,6 +17,8 @@ import {
   Filter,
   ArrowUpDown,
 } from 'lucide-react';
+import { DataFreshness, payloadGeneratedAt } from '@/components/DataFreshness';
+import { DATA_SOURCES } from '@/lib/dataSources';
 
 interface ClutchClientProps {
   catalog: ClutchCatalog;
@@ -97,6 +99,7 @@ export const ClutchClient: React.FC<ClutchClientProps> = ({ catalog }) => {
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
               Late-Game Shot Creation, Pressure Resilience & Firemen
             </h1>
+            <DataFreshness generatedAt={payloadGeneratedAt(catalog)} source={DATA_SOURCES.clutch} />
             <p className="text-sm text-slate-300 max-w-2xl mt-1">
               Clutch: hitting under pressure, win probability added and stranded runners.{' '}
               <MethodologyLink href="/methodology/#clutch" />

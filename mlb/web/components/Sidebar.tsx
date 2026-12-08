@@ -98,7 +98,7 @@ export const NAV_ITEMS: NavItem[] = [
   },
   {
     href: '/postseason',
-    label: 'Postseason & Bullpen',
+    label: 'Postseason',
     badge: '12-Team Ops',
     icon: Award,
     desc: '12-team bracket & bullpen leverage',
@@ -133,7 +133,7 @@ export const NAV_ITEMS: NavItem[] = [
   },
   {
     href: '/spatial',
-    label: 'Spatial Analytics',
+    label: 'Spatial Charts',
     badge: 'Statcast',
     icon: Compass,
     desc: 'Spray, Strike Zone, IVB & Shift',

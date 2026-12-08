@@ -3,7 +3,7 @@
  *
  * Kept in one place so adding a page to `app/` means adding one row here and
  * the smoke, accessibility and asset specs all pick it up. A page under `app/`
- * with no row here (or in MOVED_ROUTES) fails route-coverage.test.tsx (#82).
+ * with no row here fails route-coverage.test.tsx (#82).
  *
  * `title` and `heading` were read off a real `next start` build rather than
  * copied from the source, so they double as a record of the live page copy.
@@ -158,8 +158,8 @@ export const ROUTES: RouteSpec[] = [
   },
   {
     path: '/passing',
-    title: 'QB Passing Charts & Throw Maps',
-    heading: 'QB Passing Charts & Throw Maps',
+    title: 'Spatial Charts: QB Throw Maps',
+    heading: 'Spatial Charts',
     dataMarkers: ['NextGenStats Throw Canvas', 'EPA / Pass'],
     expectsSearch: true,
     resultRows: 'select[aria-label="Select quarterback"] option',
@@ -205,15 +205,12 @@ export const ROUTES: RouteSpec[] = [
 export const ROUTE_PATHS = ROUTES.map((r) => r.path);
 
 /**
- * #211: renamed pages that keep their old address as a forwarding stub
- * (redirects.spec.ts). Every app/<route>/page.tsx must be in ROUTES or here; the
- * coverage test in tests/components/route-coverage.test.tsx fails otherwise (#82).
+ * #211 kept renamed pages at their old address as forwarding stubs. front-office#267
+ * retired the last three (/dna, /coaching, /salary-cap): the audit counted them as
+ * dead ends. Every app/<route>/page.tsx must be in ROUTES; route-coverage.test.tsx
+ * fails otherwise (#82), and also fails if a retired route comes back.
  */
-export const MOVED_ROUTES: ReadonlyArray<readonly [from: string, to: string]> = [
-  ['/dna', '/player-dna'],
-  ['/coaching', '/coaches'],
-  ['/salary-cap', '/cap-sheet'],
-];
+export const RETIRED_ROUTES: readonly string[] = ['/dna', '/coaching', '/salary-cap'];
 
 /** Console messages that are environmental noise rather than app defects. */
 export const IGNORED_CONSOLE_PATTERNS: RegExp[] = [

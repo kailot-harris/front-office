@@ -15,6 +15,8 @@ import { Flame, Search, ChevronRight, Activity, Crosshair, ArrowUpDown, Shield }
 import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import type { SeasonWindow } from '@/lib/seasonWindow';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
+import { DataFreshness } from '@/components/DataFreshness';
+import { DATA_SOURCES } from '@/lib/dataSources';
 
 interface ClutchClientProps {
   initialProfiles: ClutchProfile[];
@@ -123,6 +125,7 @@ export const ClutchClient: React.FC<ClutchClientProps> = ({
           <h1 className="text-2xl font-bold tracking-tight text-zinc-100">
             Late-Game Shot Creation, Efficiency & Defensive Stops
           </h1>
+          <DataFreshness generatedAt={seasonWindow?.generatedAt} source={DATA_SOURCES.clutch} className="mt-1" />
           <p className="text-sm text-zinc-400 max-w-2xl mt-1">
             Late-game performance in close games (last 5 minutes, within 5 points).
           </p>

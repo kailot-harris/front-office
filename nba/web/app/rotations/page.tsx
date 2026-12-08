@@ -9,6 +9,7 @@ import {
   readRotationIndex,
   readRotationLeagueEstimates,
 } from '@/lib/rotationsData';
+import { payloadGeneratedAt } from '@/lib/dataSources';
 
 export const metadata = {
   title: 'Rotation Analysis | NBA Analytics',
@@ -22,7 +23,11 @@ export default async function RotationsPage() {
   ]);
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
-      <RotationsLanding pilotSlugs={pilotSlugsFromIndex(index)} dataPublished={index !== null} />
+      <RotationsLanding
+        pilotSlugs={pilotSlugsFromIndex(index)}
+        dataPublished={index !== null}
+        generatedAt={payloadGeneratedAt(index)}
+      />
       <Suspense fallback={<RotationLeagueGridFallback />}>
         <RotationLeagueGrid leagueEstimates={leagueEstimates} />
       </Suspense>

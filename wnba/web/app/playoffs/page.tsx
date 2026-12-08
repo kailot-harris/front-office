@@ -2,6 +2,8 @@ import fs from 'fs';
 import path from 'path';
 import { PlayoffMatchupsCatalog } from '@/lib/playoffTypes';
 import { PlayoffSeriesClient } from '@/components/PlayoffSeriesClient';
+import { DataStamp } from '@/components/DataStamp';
+import { getPayloadGeneratedAt } from '@/lib/data';
 
 export const metadata = {
   title: 'Playoff Series Simulator',
@@ -37,7 +39,10 @@ export default function SeriesPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <PlayoffSeriesClient catalog={catalog} />
+      <PlayoffSeriesClient
+        catalog={catalog}
+        dataStamp={<DataStamp generatedAt={getPayloadGeneratedAt('playoff_series_matchups.json')} source="ESPN box scores via wehoop" />}
+      />
     </div>
   );
 }

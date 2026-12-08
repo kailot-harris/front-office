@@ -1,4 +1,6 @@
 import { getTeamsData, getMetadata, getActualTeamRecords } from '@/lib/data';
+import { DataFreshness } from '@/components/DataFreshness';
+import { DATA_SOURCES, payloadGeneratedAt } from '@/lib/dataSources';
 import { StandingsClient } from '@/components/StandingsClient';
 import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import { SEASON_SOURCES } from '@/lib/season';
@@ -30,6 +32,7 @@ export default function HomePage() {
                 title={SEASON_SOURCES.teamProjections.note}
               />
             </h1>
+            <DataFreshness generatedAt={payloadGeneratedAt(metadata)} source={DATA_SOURCES.standings} className="mt-1" />
             <p className="text-slate-400 text-sm mt-1">
               Projected wins and playoff chances for every team.
             </p>

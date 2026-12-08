@@ -28,7 +28,8 @@ describe('RotationTeamShell', () => {
     const { container } = render(<RotationTeamShell team="NYK" cards={cards} map={map} />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('New York Knicks');
     const asOf = screen.getByTestId('rotation-as-of');
-    expect(asOf).toHaveTextContent(`Rotation data as of ${cards.generated_at.slice(0, 10)}`);
+    expect(asOf).toHaveTextContent(`Updated ${cards.generated_at.slice(0, 10)}`);
+    expect(asOf).toHaveTextContent('Source: ESPN play-by-play via hoopR');
     expect(asOf.querySelector('time')).toHaveAttribute('dateTime', cards.generated_at);
     expect(screen.queryByText(ROTATION_DATA_MISSING_MESSAGE)).toBeNull();
 
@@ -44,7 +45,7 @@ describe('RotationTeamShell', () => {
     const { container } = render(<RotationTeamShell team="LAL" cards={null} />);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Los Angeles Lakers');
     expect(screen.queryByTestId('rotation-as-of')).toBeNull();
-    expect(screen.queryByText(/Rotation data as of/)).toBeNull();
+    expect(screen.queryByText(/Source:/)).toBeNull();
     // Once under the header, once each in the rotation map, insight cards and explorer slots.
     const explorer = screen.getByTestId('slot-explorer');
     expect(explorer).toHaveAttribute('id', 'explorer');

@@ -112,7 +112,7 @@ describe('Sidebar grouped navigation (#230)', () => {
 
     fireEvent.click(within(drawer).getByRole('button', { name: /Visualizations/i }));
     expect(within(drawer).getByRole('button', { name: /Visualizations/i })).toHaveAttribute('aria-expanded', 'true');
-    expect(within(drawer).getByRole('link', { name: /Shot Charts/i })).toBeInTheDocument();
+    expect(within(drawer).getByRole('link', { name: /Spatial Charts/i })).toBeInTheDocument();
   });
 });
 
@@ -140,7 +140,7 @@ describe('Sidebar collapse to an icon rail (desktop)', () => {
     const rail = screen.getByTestId('sidebar-rail');
     expect(container.querySelectorAll('aside')).toHaveLength(1);
     const links = Array.from(rail.querySelectorAll('nav a')) as HTMLAnchorElement[];
-    expect(links.length).toBe(17);
+    expect(links.length).toBe(18);
     for (const a of links) expect(a.getAttribute('aria-label')).toBeTruthy();
     const active = links.filter((a) => a.getAttribute('aria-current') === 'page');
     expect(active.map((a) => a.getAttribute('aria-label'))).toEqual(['Matchups']);

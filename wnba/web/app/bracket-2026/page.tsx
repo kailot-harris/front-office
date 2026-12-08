@@ -9,6 +9,8 @@ import { PlayoffBracket2026Client } from '@/components/PlayoffBracket2026Client'
 import { FinalsGamePredictions } from '@/components/FinalsGamePredictions';
 import { FinalsSeriesBacktest } from '@/components/FinalsSeriesBacktest';
 import { NetRatingTrajectory } from '@/components/NetRatingTrajectory';
+import { DataStamp } from '@/components/DataStamp';
+import { getPayloadGeneratedAt } from '@/lib/data';
 
 export const metadata = {
   title: '2026 Playoff Bracket: Prediction vs Result',
@@ -193,7 +195,11 @@ export default function Bracket2026Page() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
-      <PlayoffBracket2026Client bracket={bracket} roundExtras={roundExtras} />
+      <PlayoffBracket2026Client
+        bracket={bracket}
+        roundExtras={roundExtras}
+        dataStamp={<DataStamp generatedAt={getPayloadGeneratedAt('playoff_bracket_2026.json')} source="ESPN playoff box scores via wehoop" />}
+      />
     </div>
   );
 }

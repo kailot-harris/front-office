@@ -32,12 +32,14 @@ describe('RotationMethodology', () => {
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(SECTIONS);
   });
 
-  it('shows "not yet published" without an index file, and the date with one', () => {
+  it('shows no freshness line without an index file, and the updated line with one (#267)', () => {
     const { unmount } = render(<RotationMethodology generatedAt={null} />);
-    expect(screen.getByTestId('rotation-methodology-as-of')).toHaveTextContent('Rotation data as of: not yet published');
+    expect(screen.queryByTestId('rotation-methodology-as-of')).toBeNull();
     unmount();
     render(<RotationMethodology generatedAt="2026-12-01T12:34:56Z" />);
-    expect(screen.getByTestId('rotation-methodology-as-of')).toHaveTextContent('Rotation data as of: 2026-12-01');
+    expect(screen.getByTestId('rotation-methodology-as-of')).toHaveTextContent(
+      'Updated 2026-12-01 12:34 UTC · Source: ESPN play-by-play via hoopR',
+    );
   });
 
   it('lists every stat with its group, and every floor with its reliability', () => {

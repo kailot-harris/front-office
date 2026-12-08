@@ -22,6 +22,8 @@ import {
   ChevronRight,
   Flame,
 } from 'lucide-react';
+import { DataFreshness } from '@/components/DataFreshness';
+import { DATA_SOURCES, payloadGeneratedAt } from '@/lib/dataSources';
 
 interface CapSheetClientProps {
   initialData: CbaLeagueOverview;
@@ -99,6 +101,7 @@ export const CapSheetClient: React.FC<CapSheetClientProps> = ({ initialData }) =
                     title={SEASON_SOURCES.capSheet.note}
                   />
                 </div>
+                <DataFreshness generatedAt={payloadGeneratedAt(initialData)} source={DATA_SOURCES.capSheet} className="mt-0.5" />
                 <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
                   Cap sheet: payroll against the cap, tax line and aprons.{' '}
             <MethodologyLink href="/methodology/#cap-sheet" />

@@ -2,6 +2,7 @@ import React from 'react';
 import { getPlayerDnaProfiles } from '@/lib/data';
 import { GlossaryTerm } from '@/components/Glossary';
 import { MethodologyPage, MethodologySection, MethodologyLink } from '@/components/MethodologyNotes';
+import { DATA_SOURCES, generatedAtOf } from '@/lib/dataStamp';
 
 export const metadata = {
   title: 'Methodology | NFL Front Office',
@@ -27,6 +28,8 @@ export default function MethodologyHubPage() {
       intro="How the numbers on this site are made. Each section holds the detail that used to sit on the page it describes."
       backHref="/"
       backLabel="Back to home"
+      generatedAt={generatedAtOf(dna)}
+      source={DATA_SOURCES.nflverseNgs}
     >
       <MethodologySection id="pages" title="Methodology by page">
         <ul className="flex flex-wrap gap-x-4 gap-y-1">

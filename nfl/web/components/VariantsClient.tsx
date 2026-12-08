@@ -6,6 +6,8 @@ import { exportToCsv } from '@/lib/exportToCsv';
 import { MethodologyLink } from './MethodologyNotes';
 import { HowToRead } from './HowToRead';
 import { VariantComparisonPanel } from './VariantComparisonPanel';
+import { DataStamp } from '@/components/DataStamp';
+import { DATA_SOURCES, generatedAtOf } from '@/lib/dataStamp';
 
 interface VariantsClientProps {
   data: DiagnosticsDataset;
@@ -159,6 +161,7 @@ export default function VariantsClient({ data, variantComparison = null }: Varia
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
             <span className="text-emerald-400">NFL</span> Multi-Model Architecture & Ensemble Weights
           </h1>
+          <DataStamp generatedAt={generatedAtOf(data, variantComparison)} source={DATA_SOURCES.nflverse} />
           <p className="text-slate-400 text-sm mt-1 max-w-3xl">
             The forecast combines two models built only from game results: a margin-based team rating
             (Ridge-Massey) and Elo. Combining them is steadier than either alone.{' '}

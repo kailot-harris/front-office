@@ -6,6 +6,8 @@ import { StandingsClient } from '@/components/StandingsClient';
 import { TeamLogo } from '@/components/TeamLogo';
 import { HowToRead } from '@/components/HowToRead';
 import { MethodologyLink } from '@/components/MethodologyNotes';
+import { DataFreshness, payloadGeneratedAt } from '@/components/DataFreshness';
+import { DATA_SOURCES } from '@/lib/dataSources';
 
 export const metadata: Metadata = {
   title: 'Standings & Visualizer',
@@ -60,10 +62,10 @@ export default function HomePage() {
               Postseason Audit &rarr;
             </Link>
             <Link
-              href="/teams?team=MIL"
+              href="/teams"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors"
             >
-              Brewers Profile
+              Full standings table
             </Link>
           </div>
         </div>
@@ -78,6 +80,7 @@ export default function HomePage() {
                 162-Game Slate
               </span>
             </h1>
+            <DataFreshness generatedAt={payloadGeneratedAt(metadata)} source={DATA_SOURCES.standings} />
             <p className="text-slate-400 text-sm mt-1">
               Projected wins and playoff chances for every team.
             </p>
