@@ -656,6 +656,27 @@ espn_summary_to_game_detail_envelope <- function(summary,
   )
 }
 
+#' Fields this script cannot build from ESPN but the pipeline may already have
+#' written into a preliminary file. They are all pregame (frozen attribution,
+#' entering efficiency, injury report), so a later box-score refresh must keep them.
+.RGD_PIPELINE_FIELDS <- c("explainability", "efficiency_factors", "injury_designations")
+
+#' Keep non-null pipeline fields from the existing preliminary file
+.rgd_carry_forward_pipeline_fields <- function(envelope, out_file) {
+  if (!file.exists(out_file)) return(envelope)
+  existing <- tryCatch(
+    jsonlite::fromJSON(out_file, simplifyVector = FALSE),
+    error = function(e) NULL
+  )
+  if (is.null(existing) || is.null(existing$data)) return(envelope)
+  for (f in .RGD_PIPELINE_FIELDS) {
+    if (is.null(envelope$data[[f]]) && !is.null(existing$data[[f]])) {
+      envelope$data[f] <- list(existing$data[[f]])
+    }
+  }
+  envelope
+}
+
 #' Write preliminary game detail JSON only if non-timestamp content changed
 .rgd_write_envelope_if_changed <- function(envelope, out_file) {
   cand_json <- as.character(jsonlite::toJSON(envelope, auto_unbox = TRUE, pretty = 2, null = "null"))
@@ -751,6 +772,8 @@ refresh_game_details <- function(matchups,
       }
     )
     if (is.null(env)) next
+
+    env <- .rgd_carry_forward_pipeline_fields(env, out_file)
 
     if (.rgd_write_envelope_if_changed(env, out_file)) {
       written <- written + 1L
