@@ -26,6 +26,8 @@ import {
   Film,
   ArrowLeft,
   ChevronDown,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import { groupNavItems } from '@/lib/navOrder';
 import { SportSwitcher } from '@/components/SportSwitcher';
@@ -48,6 +50,27 @@ const FO_IC: Record<string, string> = {
 
 const withoutTrailingSlash = (path: string) =>
   path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path;
+
+/** Desktop sidebar collapsed to its icon rail ('1') or open (anything else). */
+const SIDEBAR_COLLAPSED_STORAGE_KEY = 'wnba:sidebar:collapsed';
+
+function readStoredCollapsed(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.localStorage.getItem(SIDEBAR_COLLAPSED_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function writeStoredCollapsed(collapsed: boolean): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(SIDEBAR_COLLAPSED_STORAGE_KEY, collapsed ? '1' : '0');
+  } catch {
+    // Ignore storage errors (private browsing / disabled storage).
+  }
+}
 
 const SIDEBAR_GROUPS_STORAGE_KEY = 'wnba:sidebar:open-groups';
 
@@ -92,6 +115,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, seasonState }) =>
   const closeDrawer = useCallback(() => setIsOpen(false), []);
   useFocusTrap(drawerRef, isOpen, closeDrawer);
   const [showSigmaExplainer, setShowSigmaExplainer] = useState(false);
+
+  const [collapsed, setCollapsed] = useState(false);
+  useEffect(() => {
+    setCollapsed(readStoredCollapsed());
+  }, []);
+  const setDesktopCollapsed = (next: boolean) => {
+    setCollapsed(next);
+    writeStoredCollapsed(next);
+  };
 
   // Every nav item; the display order comes from orderNavItems (#221), never
   // from the position in this array.
@@ -298,7 +330,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, seasonState }) =>
             navItems so the aggregator's nav sync check ignores it. */}
         <a
           href="/front-office/"
-          className="flex items-center gap-2 px-2 pb-3 border-b border-slate-800/80 text-sm font-medium text-accent-400 hover:text-accent-300 hover:underline"
+          className={`flex items-center gap-2 px-2 pb-3 ${idPrefix === 'desktop' ? 'pr-10 ' : ''}border-b border-slate-800/80 text-sm font-medium text-accent-400 hover:text-accent-300 hover:underline`}
         >
           <ArrowLeft className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
           <span>Front Office home</span>
@@ -513,9 +545,64 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, seasonState }) =>
         </div>
       )}
 
-      <aside className="hidden md:flex w-64 lg:w-72 flex-col flex-shrink-0 h-screen sticky top-0 bg-surface-raised/90 backdrop-blur-md border-r border-slate-800 z-30">
-        {renderNavContent('desktop')}
-      </aside>
+      {/* Desktop sidebar: full panel, or an icon rail once the user collapses it (kept per browser). */}
+      {collapsed ? (
+        <aside
+          data-testid="sidebar-rail"
+          className="hidden md:flex w-16 flex-col items-center gap-3 flex-shrink-0 h-screen sticky top-0 py-4 bg-surface-raised/90 backdrop-blur-md border-r border-slate-800 z-30"
+        >
+          <button
+            type="button"
+            onClick={() => setDesktopCollapsed(false)}
+            aria-label="Expand sidebar"
+            title="Expand sidebar"
+            data-testid="sidebar-expand"
+            className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+          >
+            <PanelLeftOpen className="w-5 h-5" aria-hidden="true" />
+          </button>
+          <a href="/front-office/" aria-label="Front Office home" title="Front Office home" className="block w-9 h-9 rounded-lg overflow-hidden border border-indigo-500/30 flex-shrink-0">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`${BASE_PATH}/sport-icons/wnba.png`} alt="" width={36} height={36} className="w-full h-full object-cover" />
+          </a>
+          <nav aria-label="Main navigation" className="flex-1 min-h-0 overflow-y-auto flex flex-col items-center gap-1 border-t border-slate-800/80 pt-3">
+            {groupedNavItems.flatMap((group) => group.items).map((item) => {
+              const Icon = item.icon;
+              const isActive = isPathActive(item.href);
+              const tone = isActive ? 'text-white' : 'text-slate-400 group-hover:text-accent-400';
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-label={item.label}
+                  title={item.label}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`group p-2.5 rounded-xl transition-all ${
+                    isActive ? 'bg-accent-600 shadow-lg shadow-accent-600/30' : 'hover:bg-slate-800/60'
+                  }`}
+                >
+                  <Icon className={`fo-lucide w-5 h-5 ${tone}`} aria-hidden="true" />
+                  {FO_IC[item.href] && <FoModuleIcon ic={FO_IC[item.href]} className={`fo-nav-ic w-5 h-5 ${tone}`} />}
+                </Link>
+              );
+            })}
+          </nav>
+        </aside>
+      ) : (
+        <aside className="hidden md:flex w-64 lg:w-72 flex-col flex-shrink-0 h-screen sticky top-0 bg-surface-raised/90 backdrop-blur-md border-r border-slate-800 z-30">
+          <button
+            type="button"
+            onClick={() => setDesktopCollapsed(true)}
+            aria-label="Collapse sidebar"
+            title="Collapse sidebar"
+            data-testid="sidebar-collapse"
+            className="absolute top-3 right-3 z-10 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
+          >
+            <PanelLeftClose className="w-4 h-4" aria-hidden="true" />
+          </button>
+          {renderNavContent('desktop')}
+        </aside>
+      )}
     </>
   );
 };
