@@ -547,7 +547,7 @@ export const PlayerShotChart: React.FC<PlayerShotChartProps> = ({
           <div className="bg-surface-raised/80 border border-slate-800 rounded-2xl p-4 shadow-xl">
             <div className="flex flex-col gap-2 mb-3">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+                <h3 className="text-sm font-bold text-white flex items-center gap-2">
                   <Crosshair className="w-4 h-4 text-indigo-400" />
                   <span>Zone Efficiency Breakdown</span>
                 </h3>

@@ -1,4 +1,6 @@
 import { getDiagnostics } from '@/lib/data';
+import { DataFreshness } from '@/components/DataFreshness';
+import { DATA_SOURCES, payloadGeneratedAt } from '@/lib/dataSources';
 import { DiagnosticsClient } from '@/components/DiagnosticsClient';
 import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import { SEASON_SOURCES } from '@/lib/season';
@@ -31,6 +33,7 @@ export default function DiagnosticsPage() {
                 title={SEASON_SOURCES.diagnostics.note}
               />
             </h1>
+            <DataFreshness generatedAt={payloadGeneratedAt(diagnostics)} source={DATA_SOURCES.diagnostics} className="mt-1" />
             <p className="text-slate-400 text-sm mt-1">
               Empirical reliability curves, <GlossaryTerm term="Brier score" />, accuracy drift over time, and residual distributions from historical evaluations.
             </p>

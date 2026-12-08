@@ -394,7 +394,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
               <div className="p-1.5 rounded-lg bg-emerald-500/20 text-emerald-400">
                 <Flame className="w-4 h-4" />
               </div>
-              <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-emerald-300">
+              <h3 className="text-xs font-bold font-mono text-emerald-300">
                 League Overperformers (vs Preseason Projections)
               </h3>
             </div>
@@ -438,7 +438,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
               <div className="p-1.5 rounded-lg bg-rose-500/20 text-rose-400">
                 <Snowflake className="w-4 h-4" />
               </div>
-              <h3 className="text-xs font-bold font-mono uppercase tracking-wider text-rose-300">
+              <h3 className="text-xs font-bold font-mono text-rose-300">
                 League Underperformers (vs Preseason Projections)
               </h3>
             </div>

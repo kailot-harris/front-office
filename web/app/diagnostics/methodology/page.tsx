@@ -1,6 +1,7 @@
 import React from 'react';
 import { getDiagnostics } from '@/lib/data';
 import { MethodologyPage, MethodologySection } from '@/components/MethodologyNotes';
+import { DATA_SOURCES, payloadGeneratedAt } from '@/lib/dataSources';
 
 export const metadata = {
   title: 'Diagnostics Methodology | NBA Quantitative Analytics',
@@ -14,7 +15,11 @@ export default function DiagnosticsMethodologyPage() {
   const rowCounts = diagnostics.rowCounts;
 
   return (
-    <MethodologyPage title="Diagnostics: methodology" backHref="/diagnostics/" backLabel="Back to Diagnostics">
+    <MethodologyPage
+      title="Diagnostics: methodology"
+      generatedAt={payloadGeneratedAt(diagnostics)}
+      source={DATA_SOURCES.diagnostics}
+      backHref="/diagnostics/" backLabel="Back to Diagnostics">
       <MethodologySection id="backtest" title="Historical backtest">
         {rowCounts && backtest ? (
           <p>

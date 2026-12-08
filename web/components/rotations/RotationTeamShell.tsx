@@ -9,6 +9,8 @@ import React, { Suspense } from 'react';
 import Link from 'next/link';
 import type { RotationCardsFile, RotationEstimatesFile, RotationMapFile } from '@/lib/types';
 import { NBA_TEAMS_METADATA } from '@/lib/teams';
+import { DataFreshness } from '@/components/DataFreshness';
+import { DATA_SOURCES } from '@/lib/dataSources';
 import { TeamLogo } from '@/components/TeamLogo';
 import { ROTATION_DATA_MISSING_MESSAGE } from '@/lib/rotationsConfig';
 import { RotationCards } from '@/components/rotations/RotationCards';
@@ -44,7 +46,6 @@ const SLOTS = [
 export function RotationTeamShell({ team, cards, map = null, estimates = null, seasons, publishedSeasons }: RotationTeamShellProps) {
   const meta = NBA_TEAMS_METADATA[team.toUpperCase()];
   const teamName = meta?.fullName ?? team.toUpperCase();
-  const asOf = cards?.generated_at ? cards.generated_at.slice(0, 10) : null;
 
   return (
     <div className="space-y-6">
@@ -57,11 +58,7 @@ export function RotationTeamShell({ team, cards, map = null, estimates = null, s
         <TeamLogo team={team} size="lg" />
         <div>
           <h1 className="text-2xl font-bold text-slate-100">{teamName}: rotations</h1>
-          {asOf && (
-            <p className="text-sm text-slate-400" data-testid="rotation-as-of">
-              Rotation data as of <time dateTime={cards!.generated_at}>{asOf}</time>
-            </p>
-          )}
+          <DataFreshness generatedAt={cards?.generated_at} source={DATA_SOURCES.rotations} testId="rotation-as-of" />
         </div>
       </header>
 

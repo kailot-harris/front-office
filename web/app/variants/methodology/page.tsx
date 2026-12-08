@@ -2,6 +2,7 @@ import React from 'react';
 import { getVariantComparison } from '@/lib/data';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
 import { MethodologyPage, MethodologySection } from '@/components/MethodologyNotes';
+import { DATA_SOURCES, payloadGeneratedAt } from '@/lib/dataSources';
 
 export const metadata = {
   title: 'Model Variants Methodology | NBA Quantitative Analytics',
@@ -14,7 +15,11 @@ export default function VariantsMethodologyPage() {
   const populations = comparison?.populations ?? [];
 
   return (
-    <MethodologyPage title="Model Variants: methodology" backHref="/variants/" backLabel="Back to Model Variants">
+    <MethodologyPage
+      title="Model Variants: methodology"
+      generatedAt={payloadGeneratedAt(comparison)}
+      source={DATA_SOURCES.variants}
+      backHref="/variants/" backLabel="Back to Model Variants">
       <MethodologySection id="models" title="The models">
         <p>
           Compare 1,000-season predictions across Production Bottom-Up <GlossaryTerm term="BPM" />,

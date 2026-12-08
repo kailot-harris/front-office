@@ -4,6 +4,8 @@
  */
 import React from 'react';
 import Link from 'next/link';
+import { DataFreshness } from '@/components/DataFreshness';
+import { DATA_SOURCES } from '@/lib/dataSources';
 import { CLUTCH_METHODOLOGY } from '@/lib/clutchMethodology';
 import type { SeasonWindow } from '@/lib/seasonWindow';
 
@@ -39,6 +41,7 @@ export function ClutchMethodology({
           </Link>
         </p>
         <h1 className="text-2xl font-bold text-zinc-100">How the clutch metrics work</h1>
+        <DataFreshness generatedAt={seasonWindow?.generatedAt} source={DATA_SOURCES.clutch} />
         <p className="text-sm text-zinc-300">
           Plain-language guide to the clutch window, offensive creation metrics, the three
           defensive win-probability lenses, and how uncertainty intervals are estimated.

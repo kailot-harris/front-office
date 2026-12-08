@@ -3,6 +3,8 @@ import { Swords } from 'lucide-react';
 import { getLiveParams, getMatchupsData, getSeasonPlayerLines } from '@/lib/data';
 import { LiveTonight, type LiveTrackedGame } from '@/components/live/LiveTonight';
 import { MatchupsClient } from '@/components/MatchupsClient';
+import { DataFreshness } from '@/components/DataFreshness';
+import { DATA_SOURCES, payloadGeneratedAt } from '@/lib/dataSources';
 import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import { formatSeasonLabel, SEASON_SOURCES } from '@/lib/season';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
@@ -63,6 +65,7 @@ export default function MatchupsPage() {
               />
             </div>
             <h1 className="text-3xl font-black tracking-tight text-white"><span className="text-orange-400">NBA</span> Matchups</h1>
+            <DataFreshness generatedAt={payloadGeneratedAt(dataset)} source={DATA_SOURCES.matchups} className="mt-1" />
             <p className="text-slate-400 text-sm mt-1 max-w-3xl">{seasonLabel} games by week.</p>
             {/*
               Two different models produce the projections on this page; every card and

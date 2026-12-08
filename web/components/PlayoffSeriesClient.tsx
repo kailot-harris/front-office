@@ -23,6 +23,8 @@ import {
   ShieldCheck,
   Shuffle,
 } from 'lucide-react';
+import { DataFreshness } from '@/components/DataFreshness';
+import { DATA_SOURCES, payloadGeneratedAt } from '@/lib/dataSources';
 
 interface PlayoffSeriesClientProps {
   catalog: PlayoffMatchupsCatalog;
@@ -362,6 +364,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                     title={SEASON_SOURCES.playoffSeries.note}
                   />
                 </div>
+                <DataFreshness generatedAt={payloadGeneratedAt(catalog)} source={DATA_SOURCES.playoffs} className="mt-0.5" />
                 <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
                   Series: simulated best-of-seven playoff matchups.{' '}
             <MethodologyLink href="/methodology/#series" />

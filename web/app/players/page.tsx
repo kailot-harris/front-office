@@ -1,5 +1,7 @@
 import { getPlayersData } from '@/lib/data';
 import { PlayersClient } from '@/components/PlayersClient';
+import { DataFreshness } from '@/components/DataFreshness';
+import { DATA_SOURCES, payloadGeneratedAt } from '@/lib/dataSources';
 import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import { SEASON_SOURCES } from '@/lib/season';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
@@ -48,6 +50,7 @@ export default function PlayersPage() {
                 title={SEASON_SOURCES.playerProjections.note}
               />
             </h1>
+            <DataFreshness generatedAt={payloadGeneratedAt(leaders)} source={DATA_SOURCES.players} className="mt-1" />
             <p className="text-slate-400 text-sm mt-1">
               Projected 2026-2027 Games, MPG, Points, Rebounds, Assists, and Statistical Outlier Badges (|z| &gt; 2.0).
             </p>
