@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "sport": "nba",
-  "generated_at": "2026-12-08T05:19:49Z",
+  "generated_at": "2026-12-08T05:43:32Z",
   "slate_date": "2026-12-08",
   "season_state": "regular",
   "next_milestone": {
@@ -12,33 +12,33 @@
     {
       "game_id": "401937079",
       "game_date": "2026-12-08",
-      "start_time_utc": null,
+      "start_time_utc": "2026-12-09T00:00:00Z",
       "home": "ATL",
       "away": "BOS",
       "status": "scheduled",
-      "home_win_prob": null,
-      "away_win_prob": null,
-      "prediction_status": "not_yet_run",
+      "home_win_prob": 0.3246,
+      "away_win_prob": 0.6754,
+      "prediction_status": "available",
       "home_score": null,
       "away_score": null,
       "final": false,
-      "predicted_winner": null,
+      "predicted_winner": "BOS",
       "hit": null
     },
     {
       "game_id": "401937080",
       "game_date": "2026-12-08",
-      "start_time_utc": null,
+      "start_time_utc": "2026-12-09T02:30:00Z",
       "home": "MEM",
       "away": "SAS",
       "status": "scheduled",
-      "home_win_prob": null,
-      "away_win_prob": null,
-      "prediction_status": "not_yet_run",
+      "home_win_prob": 0.233,
+      "away_win_prob": 0.767,
+      "prediction_status": "available",
       "home_score": null,
       "away_score": null,
       "final": false,
-      "predicted_winner": null,
+      "predicted_winner": "SAS",
       "hit": null
     }
   ],
@@ -159,75 +159,75 @@
   ],
   "movers": {
     "metric": "ensemble_net_rating",
-    "as_of": "2026-12-07",
+    "as_of": "2026-12-08",
     "windows": {
       "1": {
-        "compared_to": "2026-12-06",
+        "compared_to": "2026-12-07",
         "items": [
           {
-            "team": "UTA",
-            "previous": -6.83,
-            "current": -6.95,
-            "delta": -0.12
+            "team": "SAC",
+            "previous": -6.99,
+            "current": -7.6,
+            "delta": -0.61
           },
           {
-            "team": "ORL",
-            "previous": 0.83,
-            "current": 0.71,
-            "delta": -0.12
+            "team": "DET",
+            "previous": 4.33,
+            "current": 4.36,
+            "delta": 0.03
           },
           {
-            "team": "LAL",
-            "previous": -1,
-            "current": -0.89,
-            "delta": 0.11
+            "team": "HOU",
+            "previous": 4.66,
+            "current": 4.69,
+            "delta": 0.03
           },
           {
-            "team": "NYK",
-            "previous": 3.75,
-            "current": 3.64,
-            "delta": -0.11
+            "team": "TOR",
+            "previous": 3.03,
+            "current": 3.06,
+            "delta": 0.03
           },
           {
-            "team": "OKC",
-            "previous": 9.62,
-            "current": 9.72,
-            "delta": 0.1
+            "team": "WAS",
+            "previous": -7.66,
+            "current": -7.63,
+            "delta": 0.03
           }
         ]
       },
       "7": {
-        "compared_to": "2026-11-30",
+        "compared_to": "2026-12-01",
         "items": [
           {
-            "team": "LAL",
-            "previous": -1.32,
-            "current": -0.89,
-            "delta": 0.43
+            "team": "SAC",
+            "previous": -7.03,
+            "current": -7.6,
+            "delta": -0.57
           },
           {
             "team": "NYK",
-            "previous": 4.04,
-            "current": 3.64,
-            "delta": -0.4
-          },
-          {
-            "team": "DAL",
-            "previous": -3.36,
-            "current": -2.97,
-            "delta": 0.39
-          },
-          {
-            "team": "MIL",
-            "previous": -4.76,
-            "current": -5.13,
-            "delta": -0.37
+            "previous": 4.05,
+            "current": 3.66,
+            "delta": -0.39
           },
           {
             "team": "POR",
-            "previous": 0.72,
-            "current": 1.06,
-            "delta": 0.34
+            "previous": 0.75,
+            "current": 1.08,
+            "delta": 0.33
+          },
+          {
+            "team": "DET",
+            "previous": 4.05,
+            "current": 4.36,
+            "delta": 0.31
+          },
+          {
+            "team": "DAL",
+            "previous": -3.21,
+            "current": -2.95,
+            "delta": 0.26
           }
         ]
       },
