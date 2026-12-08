@@ -360,7 +360,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset }) => {
                       Freeze
                     </span>
                   ) : ed.isQuietWeek ? (
-                    <span className="text-[11px] sm:text-[9px] px-1 py-0.2 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                    <span className="text-[11px] sm:text-[9px] px-1 py-0.2 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-500/30">
                       Quiet
                     </span>
                   ) : (
