@@ -23,6 +23,7 @@ import { computeAccountability, type AccountabilityGameInput } from '@/lib/live/
 import { gameSecondsAt } from '@/lib/live/liveClock';
 import type { SeasonLine } from '@/lib/live/hotCold';
 import { useLiveScoreboard } from './useLiveFeed';
+import { LIVE_SCORES_UNAVAILABLE } from '@/lib/live/scoreboardFetch';
 import { WALL_PROMOTION_MIN } from '@/lib/live/wallRank';
 import { GameDetail } from './GameDetail';
 import { consumeLiveParam } from '@/lib/live/liveDeepLink';
@@ -271,7 +272,7 @@ export function LiveTonight({
           </span>
         )}
         {!feed.stalled && feed.status === 'unavailable' && (
-          <span className="text-xs text-slate-400 font-mono">Live data unavailable; retrying</span>
+          <span data-testid="live-scores-unavailable" className="text-xs text-slate-400 font-mono">{LIVE_SCORES_UNAVAILABLE}</span>
         )}
       </div>
       <p className="text-xs text-slate-400 max-w-3xl">
