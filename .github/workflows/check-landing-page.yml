@@ -32,3 +32,6 @@ jobs:
           npx playwright install --with-deps chromium
       - name: axe (light and dark)
         run: node tools/axe_landing.mjs
+      # front-office#268: ESPN scoreboard failure falls back quietly; one fetch per date.
+      - name: Live-score fallback (browser)
+        run: node --test tools/test_landing_live_fallback.mjs
