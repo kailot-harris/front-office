@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Contract test for nav/switcher.json (front-office#212).
 // - Every sport's 'pages' must equal the href/label pairs in that sport's
-//   Sidebar.tsx subtree mirror (excluding the /front-office/ home link).
+//   Sidebar.tsx subtree mirror (excluding the /front-office/ home link), or,
+//   once the mirror has hub navigation (front-office#270), the tab hrefs in
+//   its web/lib/foSportConfig.ts.
 // - Every 'related' source label must be a page in some sport, and every
 //   target label must be a page in that target sport.
 // - A related entry is pointless (and an error) when the target sport
@@ -23,13 +25,31 @@ function sidebarPairs(sport) {
   return out;
 }
 
+// Since hub navigation (front-office#270) the Sidebar links only hubs; every page
+// is a tab in web/lib/foSportConfig.ts instead. Returns the tab hrefs, or null
+// when the mirror predates hubs (no foSportConfig.ts or an empty hub list).
+function hubTabHrefs(sport) {
+  let src;
+  try { src = readFileSync(join(root, sport, 'web', 'lib', 'foSportConfig.ts'), 'utf8'); } catch { return null; }
+  const hrefs = [...src.matchAll(/\{\s*label:\s*'[^']*'\s*,\s*href:\s*'([^']+)'/g)].map((m) => m[1]);
+  return hrefs.length ? hrefs : null;
+}
+
 for (const s of SPORTS) {
   const entry = table.sports?.[s];
   if (!entry) { errors.push(`${s}: missing from sports`); continue; }
-  const mirror = sidebarPairs(s);
-  const want = JSON.stringify(Object.entries(mirror).sort());
-  const got = JSON.stringify(Object.entries(entry.pages).sort());
-  if (want !== got) errors.push(`${s}: pages differ from ${s}/web/components/Sidebar.tsx\n  sidebar: ${want}\n  table:   ${got}`);
+  const tabs = hubTabHrefs(s);
+  if (tabs) {
+    // Hub mirror: the switcher keeps its own labels; its page set must equal the tabs.
+    const want = JSON.stringify([...tabs].sort());
+    const got = JSON.stringify(Object.keys(entry.pages).sort());
+    if (want !== got) errors.push(`${s}: pages differ from the tabs in ${s}/web/lib/foSportConfig.ts\n  tabs:  ${want}\n  table: ${got}`);
+  } else {
+    const mirror = sidebarPairs(s);
+    const want = JSON.stringify(Object.entries(mirror).sort());
+    const got = JSON.stringify(Object.entries(entry.pages).sort());
+    if (want !== got) errors.push(`${s}: pages differ from ${s}/web/components/Sidebar.tsx\n  sidebar: ${want}\n  table:   ${got}`);
+  }
   if (entry.pages['/'] !== 'Season Standings') errors.push(`${s}: '/' must be Season Standings`);
 }
 
