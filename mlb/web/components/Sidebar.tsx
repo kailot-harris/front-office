@@ -366,7 +366,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, seasonState }) =>
         <div className="pb-3 border-b border-slate-800/80 flex items-center justify-between gap-2">
           <a
             href="/front-office/"
-            className="flex items-center gap-2 px-2 py-1 text-sm font-semibold text-accent-400 hover:text-accent-300 transition-colors"
+            className="flex items-center gap-2 px-2 py-1 rounded-lg text-sm font-semibold text-accent-400 hover:text-accent-500 hover:underline transition-colors"
           >
             <ArrowLeft className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
             <span>Front Office home</span>
@@ -643,7 +643,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, seasonState }) =>
           </nav>
         </aside>
       ) : (
-        <aside className="hidden md:flex w-64 lg:w-72 flex-col flex-shrink-0 h-screen sticky top-0 bg-surface-raised/90 backdrop-blur-md border-r border-slate-800 z-30">
+        <aside className="hidden md:flex w-72 flex-col flex-shrink-0 h-screen sticky top-0 bg-surface-raised/90 backdrop-blur-md border-r border-slate-800 z-30">
           {renderNavContent('desktop')}
         </aside>
       )}
