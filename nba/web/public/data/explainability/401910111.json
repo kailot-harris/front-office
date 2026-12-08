@@ -1,52 +1,63 @@
 {
   "schema_version": "1.0",
   "game_id": "401910111",
-  "generated_at": "2026-12-07T14:09:26Z",
+  "generated_at": "2026-12-08T05:41:53Z",
   "data": {
-    "projection_basis": "primary_ensemble",
-    "predicted_margin": 1.73,
-    "predicted_home_win_prob": 0.5575,
-    "sigma_game": 11.9623,
+    "projection_basis": "logged_model_margin",
+    "predicted_margin": 1.74,
+    "predicted_home_win_prob": 0.5578,
+    "sigma_game": 11.963,
     "margin_waterfall": [
       {
         "key": "bottom_up",
         "label": "Bottom-up BPM",
         "points": 0.6,
-        "detail": "35% BPM blend (HOU +6.07 vs NYK +4.36)"
+        "detail": "Logged pregame 35% BPM blend differential"
       },
       {
         "key": "rapm",
         "label": "Regularized APM",
         "points": 0.35,
-        "detail": "25% RAPM blend (HOU +3.91 vs NYK +2.50)"
+        "detail": "Logged pregame 25% RAPM blend differential"
       },
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": -0.29,
-        "detail": "20% Shot/Fatigue blend (HOU +1.62 vs NYK +3.06)"
+        "detail": "Logged pregame 20% Shot/Fatigue blend differential"
       },
       {
         "key": "embeddings",
         "label": "Player embeddings",
         "points": 0.36,
-        "detail": "20% Embeddings blend (HOU +6.19 vs NYK +4.38)"
+        "detail": "Logged pregame 20% Embeddings blend differential"
       },
       {
         "key": "home_court",
         "label": "Home court advantage",
         "points": 2.4,
-        "detail": "HOU home-court constant (+2.40 pts)"
+        "detail": "Logged pregame home-court constant"
       },
       {
         "key": "schedule",
         "label": "Schedule & travel",
         "points": -1.69,
-        "detail": "NYK fatigue 0.54 minus HOU fatigue 2.23"
+        "detail": "Logged pregame schedule & travel drag differential"
+      },
+      {
+        "key": "rounding",
+        "label": "Component rounding",
+        "points": 0.01,
+        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,
-    "logged_forecast": null,
+    "logged_forecast": {
+      "prediction_timestamp": "2026-12-08T05:39:44Z",
+      "log_source": "LOGGED_PREGAME",
+      "brier_component": null,
+      "log_loss_component": null
+    },
     "entering_baselines": null,
     "xgboost_shap": {
       "model_id": "xgboost_feature_fusion_v1",
