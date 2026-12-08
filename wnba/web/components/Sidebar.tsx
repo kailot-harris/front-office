@@ -51,8 +51,9 @@ const FO_IC: Record<string, string> = {
 const withoutTrailingSlash = (path: string) =>
   path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path;
 
-/** Desktop sidebar collapsed to its icon rail ('1') or open (anything else). */
-const SIDEBAR_COLLAPSED_STORAGE_KEY = 'wnba:sidebar:collapsed';
+/** Desktop sidebar collapsed to its icon rail ('1') or open (anything else). One key
+ * shared by all four sports, so switching sport keeps the panel the way it was. */
+const SIDEBAR_COLLAPSED_STORAGE_KEY = 'fo-sidebar-collapsed';
 
 function readStoredCollapsed(): boolean {
   if (typeof window === 'undefined') return false;

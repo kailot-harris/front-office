@@ -228,16 +228,16 @@ describe('Sidebar collapse to an icon rail (desktop)', () => {
     for (const a of links) expect(a.getAttribute('aria-label')).toBeTruthy();
     const active = links.filter((a) => a.getAttribute('aria-current') === 'page');
     expect(active.map((a) => a.getAttribute('aria-label'))).toEqual(['Matchups']);
-    expect(window.localStorage.getItem('wnba:sidebar:collapsed')).toBe('1');
+    expect(window.localStorage.getItem('fo-sidebar-collapsed')).toBe('1');
 
     fireEvent.click(screen.getByTestId('sidebar-expand'));
     expect(screen.queryByTestId('sidebar-rail')).toBeNull();
     expect(screen.getByTestId('sidebar-collapse')).toBeInTheDocument();
-    expect(window.localStorage.getItem('wnba:sidebar:collapsed')).toBe('0');
+    expect(window.localStorage.getItem('fo-sidebar-collapsed')).toBe('0');
   });
 
   it('remembers the collapsed state across reloads', () => {
-    window.localStorage.setItem('wnba:sidebar:collapsed', '1');
+    window.localStorage.setItem('fo-sidebar-collapsed', '1');
     render(<Sidebar seasonState="regular" />);
     expect(screen.getByTestId('sidebar-rail')).toBeInTheDocument();
   });
