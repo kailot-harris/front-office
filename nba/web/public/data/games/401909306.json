@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-04T14:12:03Z",
+  "generated_at": "2026-12-08T14:09:51Z",
   "sport": "nba",
   "endpoint": "game_detail",
   "season": 2027,
@@ -1015,32 +1015,32 @@
         "away_prior_games_n": 14,
         "home_prior_games_n": 14,
         "base_value_log_odds": 0.23286,
-        "total_log_odds": -0.04004,
-        "predicted_home_win_prob": 0.49,
+        "total_log_odds": 0.01215,
+        "predicted_home_win_prob": 0.503,
         "factors": [
           {
             "feature": "diff_roll_dreb",
             "label": "18-Game Defensive Rebound Diff",
             "feature_value": -2,
             "z_score": -0.6554,
-            "shap_log_odds": -0.2028,
-            "shap_prob_approx": -0.0504
-          },
-          {
-            "feature": "diff_roll_tovp",
-            "label": "18-Game Turnover Rate Diff",
-            "feature_value": 0.0088,
-            "z_score": 0.4797,
-            "shap_log_odds": -0.1186,
-            "shap_prob_approx": -0.0294
+            "shap_log_odds": -0.19144,
+            "shap_prob_approx": -0.0476
           },
           {
             "feature": "diff_roll_ts",
             "label": "18-Game True Shooting Diff",
             "feature_value": -0.001,
             "z_score": -0.0163,
-            "shap_log_odds": 0.09528,
-            "shap_prob_approx": 0.0234
+            "shap_log_odds": 0.10825,
+            "shap_prob_approx": 0.0265
+          },
+          {
+            "feature": "diff_roll_tovp",
+            "label": "18-Game Turnover Rate Diff",
+            "feature_value": 0.0083,
+            "z_score": 0.4498,
+            "shap_log_odds": -0.09074,
+            "shap_prob_approx": -0.0225
           },
           {
             "feature": "diff_roll_efg",

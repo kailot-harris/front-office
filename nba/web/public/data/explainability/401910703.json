@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910703",
-  "generated_at": "2026-12-08T05:41:53Z",
+  "generated_at": "2026-12-08T14:10:32Z",
   "data": {
     "projection_basis": "primary_ensemble",
     "predicted_margin": -5.81,
     "predicted_home_win_prob": 0.3121,
-    "sigma_game": 11.8625,
+    "sigma_game": 11.8597,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -24,7 +24,7 @@
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": -2,
-        "detail": "20% Shot/Fatigue blend (LAC -6.91 vs NYK +3.09)"
+        "detail": "20% Shot/Fatigue blend (LAC -6.82 vs NYK +3.18)"
       },
       {
         "key": "embeddings",
@@ -62,8 +62,8 @@
         {
           "feature": "diff_roll_dreb",
           "label": "18-Game Defensive Rebound Diff",
-          "feature_value": -3,
-          "z_score": -0.983,
+          "feature_value": -3.0556,
+          "z_score": -1.0012,
           "shap_log_odds": -0.39007,
           "shap_prob_approx": -0.0972
         },
@@ -78,8 +78,8 @@
         {
           "feature": "diff_roll_stl",
           "label": "18-Game Steals Diff",
-          "feature_value": 0.9444,
-          "z_score": 0.5861,
+          "feature_value": 1,
+          "z_score": 0.6203,
           "shap_log_odds": 0.10371,
           "shap_prob_approx": 0.0254
         },
