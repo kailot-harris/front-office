@@ -14,7 +14,7 @@ name: CI
 # clear its value (repo Settings > Secrets and variables > Actions > Variables).
 on:
   pull_request:
-    branches: [ main ]
+    branches: [ main, 'integrate/**' ]
   workflow_dispatch:
   # The one push that does run CI: a change to the R dependency list on main.
   # A pull request can restore caches saved on main but not ones saved by

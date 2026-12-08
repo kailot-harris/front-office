@@ -18,6 +18,8 @@ import {
   Sparkles,
   RefreshCw,
 } from 'lucide-react';
+import { DataFreshness, payloadGeneratedAt } from '@/components/DataFreshness';
+import { DATA_SOURCES } from '@/lib/dataSources';
 
 interface PlayoffSeriesClientProps {
   catalog: PlayoffMatchupsCatalog;
@@ -376,6 +378,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
               Interactive Playoff Series Simulator
             </h1>
+            <DataFreshness generatedAt={payloadGeneratedAt(catalog)} source={DATA_SOURCES.playoffs} />
             <p className="text-sm text-slate-300 max-w-2xl mt-1">
               Pair any two MLB clubs across 3-game (Wild Card), 5-game (Division Series), or 7-game (LCS/World Series) formats.
               Models scheduled starting pitcher <GlossaryTerm term="rGS" />, bullpen fatigue leverage, and tactical mismatch levers.
@@ -543,7 +546,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
           <div className="bg-surface-raised/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
             <div className="flex items-center gap-2 border-b border-slate-800/80 pb-2">
               <Sparkles className="w-4 h-4 text-amber-400" />
-              <h3 className="text-xs font-bold text-white uppercase tracking-wider font-mono">
+              <h3 className="text-xs font-bold text-white tracking-wide font-mono">
                 Key Sabermetric Tactical Edges
               </h3>
             </div>
@@ -602,7 +605,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
 
           {/* Tale of the Tape Summary Table */}
           <div className="bg-surface-raised/90 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3 font-mono">
-            <h3 className="text-xs font-bold text-white uppercase tracking-wider border-b border-slate-800/80 pb-2">
+            <h3 className="text-xs font-bold text-white tracking-wide border-b border-slate-800/80 pb-2">
               Postseason Tale of the Tape
             </h3>
 

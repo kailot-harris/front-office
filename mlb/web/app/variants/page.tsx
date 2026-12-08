@@ -5,6 +5,8 @@ import { VariantComparisonPanel } from '@/components/VariantComparisonPanel';
 import { HowToRead } from '@/components/HowToRead';
 import { MethodologyLink } from '@/components/MethodologyNotes';
 import { GlossaryTerm } from '@/components/Glossary';
+import { DataFreshness, payloadGeneratedAt } from '@/components/DataFreshness';
+import { DATA_SOURCES } from '@/lib/dataSources';
 
 export const metadata: Metadata = {
   title: 'Sabermetric Model Variants Breakout',
@@ -28,6 +30,7 @@ export default function VariantsPage() {
                 4 Engines + Ensemble
               </span>
             </h1>
+            <DataFreshness generatedAt={payloadGeneratedAt(variantComparison)} source={DATA_SOURCES.variants} />
             <p className="text-slate-400 text-sm mt-1">
               Each model in the blend, graded on the same games.{' '}
               <MethodologyLink href="/variants/methodology/" />

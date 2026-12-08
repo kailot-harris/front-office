@@ -13,6 +13,7 @@ import { money } from '@/lib/format';
 import { HowToRead } from '@/components/HowToRead';
 import { MethodologyLink } from '@/components/MethodologyNotes';
 import { GlossaryTerm } from '@/components/Glossary';
+import { DataFreshness, payloadGeneratedAt } from '@/components/DataFreshness';
 
 interface CapSheetClientProps {
   overview: CbtLeagueOverview;
@@ -63,6 +64,7 @@ export const CapSheetClient: React.FC<CapSheetClientProps> = ({ overview }) => {
             <h1 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight">
               <span className="text-sky-400">MLB</span> Franchise Payrolls & Luxury Tax Surcharges
             </h1>
+            <DataFreshness generatedAt={payloadGeneratedAt(overview)} />
             <p className="text-slate-400 text-sm max-w-3xl leading-relaxed">
               Cap sheet: payroll commitments, tax exposure and contract value by club.{' '}
               <MethodologyLink href="/methodology/#cap-sheet" />

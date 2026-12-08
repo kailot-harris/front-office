@@ -5,6 +5,8 @@ import { StandingsClient } from '@/components/StandingsClient';
 import { HowToRead } from '@/components/HowToRead';
 import { MethodologyLink } from '@/components/MethodologyNotes';
 import { GlossaryTerm } from '@/components/Glossary';
+import { DataFreshness, payloadGeneratedAt } from '@/components/DataFreshness';
+import { DATA_SOURCES } from '@/lib/dataSources';
 
 export const metadata: Metadata = {
   title: 'Full Standings Table',
@@ -28,6 +30,7 @@ export default function TeamsPage() {
                 30 MLB Franchises
               </span>
             </h1>
+            <DataFreshness generatedAt={payloadGeneratedAt(metadata)} source={DATA_SOURCES.standings} />
             <p className="text-slate-400 text-sm mt-1">
               Teams: projected wins, ratings, luck and title chances.{' '}
               <MethodologyLink href="/methodology/#teams" />

@@ -53,7 +53,7 @@ export const SeriesProbRing: React.FC<SeriesProbRingProps> = ({
     <div ref={containerRef} className="bg-surface-raised/90 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col justify-between">
       <div className="flex items-center justify-between border-b border-slate-800/80 pb-3 mb-4">
         <div>
-          <h3 className="text-sm font-bold text-white uppercase tracking-wider font-mono">
+          <h3 className="text-sm font-bold text-white tracking-wide font-mono">
             Series Win Probability Ring
           </h3>
           <p className="text-xs text-slate-400">10,000 Monte Carlo Series Iterations</p>

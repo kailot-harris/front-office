@@ -8,6 +8,8 @@ import { MethodologyLink } from '@/components/MethodologyNotes';
 import { GlossaryTerm } from '@/components/Glossary';
 import { LeagueLeadersPanel } from '@/components/LeagueLeadersPanel';
 import type { PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
+import { DataFreshness, payloadGeneratedAt } from '@/components/DataFreshness';
+import { DATA_SOURCES } from '@/lib/dataSources';
 
 function getPlayerLeaders(): PlayerLeadersPayload | null {
   try {
@@ -46,6 +48,7 @@ export default function PlayersPage() {
                 1,279 Active MLB Players
               </span>
             </h1>
+            <DataFreshness generatedAt={payloadGeneratedAt(leaders)} source={DATA_SOURCES.players} />
             <p className="text-slate-400 text-sm mt-1">
               Players: batters and pitchers, with adjusted rates, projections and spray charts.{' '}
               <MethodologyLink href="/methodology/#players" />
