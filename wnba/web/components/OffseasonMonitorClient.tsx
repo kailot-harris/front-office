@@ -42,6 +42,8 @@ import { bucketMilestones, MILESTONE_HORIZON_DAYS, MILESTONE_RECENT_DAYS } from 
 
 interface Props {
   initialDataset: OffseasonMonitorDataset | null;
+  /** Freshness/source line rendered under the h1 (front-office#267). */
+  dataStamp?: React.ReactNode;
 }
 
 const WNBA_TEAM_CODES = [
@@ -338,7 +340,7 @@ export const MilestoneCalendar: React.FC<MilestoneCalendarProps> = ({ milestones
   );
 };
 
-export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset }) => {
+export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataStamp }) => {
   const editions = useMemo(() => initialDataset?.editions || [], [initialDataset]);
   const latestEdition = editions.length > 0 ? editions[editions.length - 1] : null;
 
@@ -543,6 +545,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset }) => {
               <span>2026-2027 Off-Season Dynamics Monitor</span>
               <Radio className="w-5 h-5 text-violet-400 animate-pulse" />
             </h1>
+            {dataStamp}
             <p className="text-sm text-slate-400 max-w-2xl">
               Official roster moves, reported rumors and cap room, updated weekly.{' '}
               <MethodologyLink href="/offseason/methodology/" />

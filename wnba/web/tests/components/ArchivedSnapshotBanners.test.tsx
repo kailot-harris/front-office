@@ -36,7 +36,7 @@ describe('Archived static snapshot disclosures (#212)', () => {
     expect(banner.textContent).toContain('Archived Static Snapshot');
     expect(banner.textContent).toContain('Archived 2026-11-07.');
     expect(banner.textContent).not.toMatch(/#128/);
-    expect(screen.getByRole('heading', { name: /CBA Cap Sheet Archived/i })).toBeDefined();
+    expect(screen.getByRole('heading', { name: 'Payroll & Cap', level: 1 })).toBeDefined();
   });
 
   it('CapSheetClient renders the Archived Static Snapshot banner derived from initialData.generated_at', () => {

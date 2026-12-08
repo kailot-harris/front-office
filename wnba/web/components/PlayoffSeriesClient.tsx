@@ -30,6 +30,8 @@ import { MethodologyLink } from '@/components/MethodologyNotes';
 
 interface PlayoffSeriesClientProps {
   catalog: PlayoffMatchupsCatalog;
+  /** Freshness/source line rendered under the h1 (front-office#267). */
+  dataStamp?: React.ReactNode;
 }
 
 type SeriesFormat = 'bo3' | 'bo5' | 'bo7';
@@ -303,7 +305,7 @@ export function simulateClientSeries(
   };
 }
 
-export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalog }) => {
+export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalog, dataStamp }) => {
   const teamKeys = useMemo(() => Object.keys(catalog.teams || {}), [catalog.teams]);
 
   // Tab State: 'simulator' | 'historical'
@@ -401,6 +403,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
           <h1 className="text-3xl font-black text-white tracking-tight">
             Playoff Series Simulator
           </h1>
+          {dataStamp}
           <p className="text-sm text-slate-400 mt-1 max-w-3xl leading-relaxed">
             Series: simulate any matchup, and browse past bracket games.{' '}
             <MethodologyLink href="/methodology/#series" />

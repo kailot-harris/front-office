@@ -1,9 +1,10 @@
 import { Metadata } from 'next';
-import { getTeamsData, getMetadata, getVariantComparison } from '@/lib/data';
+import { getTeamsData, getMetadata, getVariantComparison, getPayloadGeneratedAt } from '@/lib/data';
 import { VariantsClient } from '@/components/VariantsClient';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
 import { HowToRead } from '@/components/HowToRead';
 import { MethodologyLink } from '@/components/MethodologyNotes';
+import { DataStamp } from '@/components/DataStamp';
 
 export const metadata: Metadata = {
   title: 'Model Variants Breakout',
@@ -29,6 +30,7 @@ export default function VariantsPage() {
                 4 Variants + Ensemble
               </span>
             </h1>
+            <DataStamp generatedAt={getPayloadGeneratedAt('variant_comparison.json')} source="ESPN game results via wehoop" />
             <p className="text-slate-400 text-sm mt-1">
               Each model in the blend, graded on the same games.{' '}
               <MethodologyLink href="/variants/methodology/" />
