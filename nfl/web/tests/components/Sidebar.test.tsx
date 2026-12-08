@@ -152,3 +152,42 @@ describe('Sidebar footer badge', () => {
     expect(container.textContent).not.toContain('Walk-Forward Verified');
   });
 });
+
+describe('Sidebar collapse to an icon rail (desktop)', () => {
+  beforeEach(() => {
+    mockPathname.mockReturnValue('/teams/');
+    window.localStorage.clear();
+  });
+
+  it('collapses on click, keeps every page reachable, and expands again', () => {
+    const { container } = render(<Sidebar />);
+    expect(screen.queryByTestId('sidebar-rail')).toBeNull();
+    fireEvent.click(screen.getByTestId('sidebar-collapse'));
+
+    const rail = screen.getByTestId('sidebar-rail');
+    expect(container.querySelectorAll('aside')).toHaveLength(1);
+    const links = Array.from(rail.querySelectorAll('nav a')) as HTMLAnchorElement[];
+    expect(links.length).toBe(15);
+    for (const a of links) expect(a.getAttribute('aria-label')).toBeTruthy();
+    const active = links.filter((a) => a.getAttribute('aria-current') === 'page');
+    expect(active.map((a) => a.getAttribute('aria-label'))).toEqual(['Team Ratings & EPA']);
+    expect(window.localStorage.getItem('fo-nfl-sidebar-collapsed')).toBe('1');
+
+    fireEvent.click(screen.getByTestId('sidebar-expand'));
+    expect(screen.queryByTestId('sidebar-rail')).toBeNull();
+    expect(screen.getByTestId('sidebar-collapse')).toBeInTheDocument();
+    expect(window.localStorage.getItem('fo-nfl-sidebar-collapsed')).toBe('0');
+  });
+
+  it('remembers the collapsed state across reloads', () => {
+    window.localStorage.setItem('fo-nfl-sidebar-collapsed', '1');
+    render(<Sidebar />);
+    expect(screen.getByTestId('sidebar-rail')).toBeInTheDocument();
+  });
+
+  it('does not put a collapse button in the phone drawer', () => {
+    render(<Sidebar />);
+    fireEvent.click(screen.getByLabelText('Toggle navigation menu'));
+    expect(screen.getAllByTestId('sidebar-collapse')).toHaveLength(1);
+  });
+});
