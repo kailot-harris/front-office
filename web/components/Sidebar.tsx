@@ -53,8 +53,9 @@ const isItemActive = (href: string, pathname: string | null | undefined): boolea
   return current === withoutTrailingSlash(href) || (href === '/' && current === '/teams');
 };
 
-/** Desktop sidebar collapsed to its icon rail ('1') or open (anything else). */
-const SIDEBAR_COLLAPSED_STORAGE_KEY = 'fo-nba-sidebar-collapsed';
+/** Desktop sidebar collapsed to its icon rail ('1') or open (anything else). One key
+ * shared by all four sports, so switching sport keeps the panel the way it was. */
+const SIDEBAR_COLLAPSED_STORAGE_KEY = 'fo-sidebar-collapsed';
 
 function readStoredCollapsed(): boolean {
   if (typeof window === 'undefined') return false;
