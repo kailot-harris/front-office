@@ -232,11 +232,11 @@ for (const colorScheme of ['light', 'dark'] as const) {
   });
 }
 
-test('/rotations/methodology renders its main headings and the "as of" line', async ({ page }) => {
+test('/rotations/methodology renders its main headings and the freshness line', async ({ page }) => {
   await page.goto('/rotations/methodology', { waitUntil: 'load' });
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Rotation analysis: methodology');
   await expect(page.locator('main h2')).toHaveText(METHODOLOGY_SECTIONS);
-  await expect(page.getByTestId('rotation-methodology-as-of')).toContainText('Rotation data as of:');
+  await expect(page.getByTestId('rotation-methodology-as-of')).toContainText(/Updated \d{4}-\d{2}-\d{2} .*Source:/);
   await expect(page.getByRole('table', { name: /Minimum shared minutes/ })).toBeVisible();
   await page.getByRole('link', { name: /Rotation analysis/ }).first().click();
   await expect(page).toHaveURL(/\/rotations\/?$/);

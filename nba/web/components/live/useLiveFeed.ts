@@ -8,7 +8,8 @@
  * Scoreboard: every 2 s once a tracked game is in progress or past its
  * scheduled start (breaks included), up to 60 s before that, stops once every
  * tracked game is final. Summary: every 2 s for the one game the reader opened.
- * A failed request retries after 10 s. Both pause while the tab is hidden.
+ * A failed request is retried once after a short backoff (lib/live/scoreboardFetch.ts), then
+ * the next poll comes after 10 s. Both pause while the tab is hidden.
  */
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -28,6 +29,7 @@ import {
 } from '@/lib/live/espnAdapter';
 
 import type { LiveInjuryItem } from '@/lib/live/liveWp';
+import { liveFetcher } from '@/lib/live/scoreboardFetch';
 
 export type FeedStatus = 'loading' | 'ok' | 'unavailable';
 
@@ -86,11 +88,8 @@ function usePoller(tick: () => Promise<number | null>, enabled: boolean, key: st
   }, [enabled, key]);
 }
 
-async function getJson(url: string): Promise<unknown> {
-  const res = await fetch(url, { cache: 'no-store' });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json();
-}
+/** Shared across every live hook on the page: one request per URL (date), retried once (front-office#268). */
+const getJson = (url: string): Promise<unknown> => liveFetcher.getJson(url);
 
 export function useLiveScoreboard(trackedIds: readonly string[], enabled = true): ScoreboardFeed {
   const [feed, setFeed] = useState<ScoreboardFeed>({ status: 'loading', games: {}, invalid: [], updatedAt: null, stalled: false });

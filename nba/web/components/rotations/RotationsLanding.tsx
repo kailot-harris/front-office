@@ -7,6 +7,8 @@ import React from 'react';
 import Link from 'next/link';
 import { NBA_TEAMS_METADATA } from '@/lib/teams';
 import { TeamLogo } from '@/components/TeamLogo';
+import { DataFreshness } from '@/components/DataFreshness';
+import { DATA_SOURCES } from '@/lib/dataSources';
 import { ROTATION_DATA_MISSING_MESSAGE, rotationTeamSlug } from '@/lib/rotationsConfig';
 
 export interface RotationsLandingProps {
@@ -14,12 +16,14 @@ export interface RotationsLandingProps {
   pilotSlugs: readonly string[];
   /** False when rotations/index.json has not been published yet. */
   dataPublished: boolean;
+  /** generated_at of rotations/index.json; no freshness line when absent. */
+  generatedAt?: string | null;
 }
 
 const tileBase =
   'flex items-center gap-3 rounded-xl border border-slate-800 bg-surface-raised/60 p-3 border-l-4';
 
-export function RotationsLanding({ pilotSlugs, dataPublished }: RotationsLandingProps) {
+export function RotationsLanding({ pilotSlugs, dataPublished, generatedAt = null }: RotationsLandingProps) {
   const active = new Set(pilotSlugs);
   const teams = Object.values(NBA_TEAMS_METADATA).sort((a, b) => a.fullName.localeCompare(b.fullName));
 
@@ -27,6 +31,7 @@ export function RotationsLanding({ pilotSlugs, dataPublished }: RotationsLanding
     <div className="space-y-6">
       <header className="space-y-2">
         <h1 className="text-2xl font-bold text-slate-100">Rotation analysis</h1>
+        <DataFreshness generatedAt={generatedAt} source={DATA_SOURCES.rotations} />
         <p className="text-sm text-slate-300 max-w-3xl">
           How each team&apos;s lineups and pairings perform together, for all 30 teams. Pick a team
           to see its rotation map, checked pairing findings and an explorer.

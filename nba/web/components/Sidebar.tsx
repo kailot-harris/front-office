@@ -143,7 +143,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   // Front Office icon-set key for each page (the same keys as the landing page's
   // module icons). The lucide icon shows when the visitor's icon setting is off.
   const FO_IC: Record<string, string> = {
-    '/': 'standings', '/offseason': 'offseason', '/cap-sheet': 'cap', '/variants': 'variants',
+    '/': 'standings', '/teams': 'teams', '/offseason': 'offseason', '/cap-sheet': 'cap', '/variants': 'variants',
     '/players': 'players', '/player-dna': 'dna', '/defense': 'defense', '/clutch': 'clutch',
     '/rotations': 'rotations', '/shots': 'shots', '/coaches': 'coaches', '/matchups': 'matchups',
     '/live-wall': 'livewall', '/momentum': 'momentum', '/playoffs': 'sim', '/diagnostics': 'diagnostics', '/gallery': 'gallery',
@@ -157,6 +157,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       badge: '30 Teams',
       icon: Trophy,
       desc: 'Win distributions & franchise table',
+    },
+    {
+      href: '/teams',
+      label: 'Standings Table',
+      icon: Layers,
+      desc: 'Sortable table of all 30 teams',
     },
     {
       href: '/offseason',
@@ -215,7 +221,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       href: '/shots',
-      label: 'Shot Charts',
+      label: 'Spatial Charts',
       badge: 'Hot Zones',
       icon: Crosshair,
       desc: 'Empirical Bayes & binomial z',

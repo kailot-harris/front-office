@@ -4,8 +4,11 @@ import { afterEach, vi } from 'vitest';
 import React from 'react';
 import fs from 'fs';
 import path from 'path';
+import { liveFetcher } from '@/lib/live/scoreboardFetch';
 
 afterEach(() => cleanup());
+// The live feed shares responses page-wide (front-office#268); each test is a fresh page.
+afterEach(() => liveFetcher.clear());
 
 vi.mock('next/image', () => ({
   default: ({ src, alt, ...rest }: Record<string, unknown>) =>

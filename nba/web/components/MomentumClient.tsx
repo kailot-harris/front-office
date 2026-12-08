@@ -14,6 +14,8 @@ import type {
   MomentumRow,
   MomentumSortOption,
 } from '@/lib/momentumTypes';
+import { DataFreshness } from '@/components/DataFreshness';
+import { DATA_SOURCES, payloadGeneratedAt } from '@/lib/dataSources';
 
 /* ------------------------------------------------------------------ copy ---- */
 
@@ -753,6 +755,7 @@ export const MomentumClient: React.FC<{ data: MomentumPayload | null }> = ({ dat
     <div className="space-y-6">
       <header className="space-y-2">
         <h1 className="text-2xl font-bold text-slate-100">Momentum Board</h1>
+        <DataFreshness generatedAt={payloadGeneratedAt(data)} source={DATA_SOURCES.momentum} />
         <p className="text-sm text-slate-400 max-w-3xl">
           Which teams are trending up or down. {data.season} season, through {data.through_date}.
         </p>

@@ -10,6 +10,8 @@ import type { RapmSeasonWindow } from '@/lib/seasonWindow';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
 import { MethodologyLink } from '@/components/MethodologyNotes';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
+import { DataFreshness } from '@/components/DataFreshness';
+import { DATA_SOURCES } from '@/lib/dataSources';
 
 interface DefenseClientProps {
   initialProfiles: DefensiveProfile[];
@@ -78,6 +80,7 @@ export const DefenseClient: React.FC<DefenseClientProps> = ({ initialProfiles, s
           <h1 className="text-2xl font-bold tracking-tight text-zinc-100">
             Defensive Versatility & Rim Protection Architecture
           </h1>
+          <DataFreshness generatedAt={seasonWindow?.generatedAt} source={DATA_SOURCES.defense} className="mt-1" />
           <p className="text-sm text-zinc-400 max-w-2xl mt-1">
             Defense: matchups, switching and rim protection.{' '}
             <MethodologyLink href="/defense/methodology/" />

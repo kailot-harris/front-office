@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { DataFreshness } from '@/components/DataFreshness';
 
 /**
  * Shared shell for the methodology sub-pages added by the 2026-12 copy audit.
@@ -11,12 +12,17 @@ export function MethodologyPage({
   intro,
   backHref,
   backLabel,
+  generatedAt,
+  source,
   children,
 }: {
   title: string;
   intro?: React.ReactNode;
   backHref: string;
   backLabel: string;
+  /** generated_at of the payload the page quotes; with `source`, shows the shared freshness line. */
+  generatedAt?: string | null;
+  source?: string;
   children: React.ReactNode;
 }) {
   return (
@@ -26,6 +32,7 @@ export function MethodologyPage({
           ← {backLabel}
         </Link>
         <h1 className="text-2xl font-bold text-white tracking-tight">{title}</h1>
+        {source && <DataFreshness generatedAt={generatedAt} source={source} />}
         {intro && <p className="text-sm text-slate-400 leading-relaxed">{intro}</p>}
       </div>
       {children}

@@ -8,6 +8,8 @@
  */
 import React from 'react';
 import Link from 'next/link';
+import { DataFreshness } from '@/components/DataFreshness';
+import { DATA_SOURCES } from '@/lib/dataSources';
 import {
   ROTATION_CATEGORY_LABEL,
   ROTATION_ESTIMATE_MINUTES_DEFAULT,
@@ -60,11 +62,11 @@ export interface RotationMethodologyProps {
 }
 
 export function RotationMethodology({ generatedAt }: RotationMethodologyProps) {
+  const asOf = generatedAt ? generatedAt.slice(0, 10) : null;
   const stats = ROTATION_STAT_ORDER;
   const impact = stats.filter((s) => ROTATION_STAT_META[s].category === 'impact');
   const style = stats.filter((s) => ROTATION_STAT_META[s].category === 'style');
   const lowerBetter = stats.filter((s) => ROTATION_STAT_META[s].better === 'lower');
-  const asOf = generatedAt ? generatedAt.slice(0, 10) : null;
   const s = M.study;
 
   return (
@@ -76,12 +78,10 @@ export function RotationMethodology({ generatedAt }: RotationMethodologyProps) {
           </Link>
         </p>
         <h1 className="text-2xl sm:text-3xl font-bold text-slate-100">Rotation analysis: methodology</h1>
+        <DataFreshness generatedAt={generatedAt} source={DATA_SOURCES.rotations} testId="rotation-methodology-as-of" />
         <p className="max-w-3xl">
           How the rotation pages are built: which numbers are shown, how a pairing earns a card, how much
           weight a card can bear, and how to read the ranked list of pairings.
-        </p>
-        <p className="text-xs text-slate-400" data-testid="rotation-methodology-as-of">
-          Rotation data as of: {asOf ?? 'not yet published'}
         </p>
       </header>
 
