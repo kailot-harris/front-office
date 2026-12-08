@@ -1,7 +1,13 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { routesInScope } from './routes';
 
-/** Every top-level route in app/. Keep in step with the app directory. */
+/**
+ * Every top-level route in app/. Keep in step with the app directory.
+ *
+ * On a pull request only the core routes plus the ones the PR changed are
+ * audited; the nightly schedule audits all of them (front-office#306).
+ */
 export const ROUTES = [
   '/',
   '/cap-sheet/',
@@ -20,7 +26,7 @@ export const ROUTES = [
   '/variants/',
 ];
 
-for (const route of ROUTES) {
+for (const route of routesInScope(ROUTES)) {
   test(`axe: ${route} has no serious or critical violations`, async ({ page }) => {
     const res = await page.goto(route, { waitUntil: 'networkidle' });
     expect(res?.status()).toBe(200);
