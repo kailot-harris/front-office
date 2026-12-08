@@ -7,7 +7,7 @@ vi.mock('next/navigation', () => ({ usePathname: () => '/matchups/' }));
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-const KEY = 'fo-mlb-sidebar-collapsed';
+const KEY = 'fo-sidebar-collapsed';
 let host: HTMLDivElement;
 let root: Root;
 
