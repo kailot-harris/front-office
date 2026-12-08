@@ -480,5 +480,52 @@ if (has_dplyr) {
   cat("[SKIP] Section 3 skipped: dplyr not installed\n")
 }
 
+# ------------------------------------------------------------------------------
+# Section 4: A box-score refresh keeps pipeline-written pregame fields
+# ------------------------------------------------------------------------------
+cat("\n--- Section 4: refresh keeps explainability already in a preliminary file ---\n")
+
+keep_dir <- file.path(tmp_dir, "keep_fields")
+dir.create(keep_dir, recursive = TRUE, showWarnings = FALSE)
+keep_path <- file.path(keep_dir, "2026_10_KC_LA.json")
+
+seed_env <- espn_summary_to_game_detail_envelope(
+  summary      = espn_fixture,
+  matchup_row  = matchup_row,
+  generated_at = "2026-11-16T01:15:00Z"
+)
+seed_env$data["explainability"] <- list(list(
+  method = "frozen_pregame",
+  entering_baselines = list(list(team = "KC", value = 1.5))
+))
+seed_env$data["injury_designations"] <- list(list(
+  list(team = "LA", player = "Test Player", status = "Out")
+))
+writeLines(as.character(jsonlite::toJSON(seed_env, auto_unbox = TRUE, pretty = 2, null = "null")),
+           keep_path, useBytes = TRUE)
+
+keep_res <- refresh_game_details(
+  matchups       = matchup_row,
+  games_dir      = keep_dir,
+  crosswalk_path = NULL,
+  crosswalk      = list(games = list(list(
+    game_id = "2026_10_KC_LA", espn_event_id = "401872999",
+    home_team = "LA", away_team = "KC", home_espn_abbr = "LAR", away_espn_abbr = "KC"
+  ))),
+  fetch_summary  = function(espn_id) espn_fixture
+)
+keep_after <- jsonlite::fromJSON(keep_path, simplifyVector = FALSE)
+
+ok("KEEP-1 Refresh ran without errors", length(keep_res$errors) == 0L,
+   paste(keep_res$errors, collapse = "; "))
+ok("KEEP-2 Explainability already in the file survives the refresh",
+   identical(keep_after$data$explainability$method, "frozen_pregame") &&
+     identical(keep_after$data$explainability$entering_baselines[[1]]$value, 1.5))
+ok("KEEP-3 Injury designations already in the file survive the refresh",
+   identical(keep_after$data$injury_designations[[1]]$player, "Test Player"))
+ok("KEEP-4 Fields the file never had stay null",
+   is.null(keep_after$data$efficiency_factors))
+ok("KEEP-5 File is still preliminary", identical(keep_after$source, "espn_preliminary"))
+
 cat(sprintf("\n=== Summary: %d failure(s) ===\n", failures))
 if (failures > 0L) quit(status = 1L)
