@@ -124,3 +124,36 @@ test('season status: pending games or a recent last game mean in season', () => 
   assert.deepEqual(S.ledgerSeasonStatus(at([], '2027-03-01T00:00:00Z')),
     { season: '2026-27', inSeason: true, pending: 0, firstGameDate: null, lastGameDate: null });
 });
+
+test('wins above expected is actual minus expected, signed', () => {
+  const won = Array.from({ length: 10 }, (_, i) => row(200 + i, 0.6, true));
+  const m = S.modelVsReality(ledger(won), 'AAA');
+  assert.equal(m.expectedWins, 6);
+  assert.equal(S.winsAboveExpected(m), 4);
+  const lost = Array.from({ length: 10 }, (_, i) => row(300 + i, 0.6, true));
+  assert.equal(S.winsAboveExpected(S.modelVsReality(ledger(lost), 'BBB')), -4);
+});
+
+test('pickWasWrong agrees with wonAsUnderdog and lostAsFavourite', () => {
+  const rows = [
+    ...Array.from({ length: 4 }, (_, i) => row(400 + i, 0.7, true)), // pick won
+    row(410, 0.7, false), // AAA the pick, lost
+    row(411, 0.5, false), // AAA the pick at exactly 0.5, lost
+    row(412, 0.3, true), // AAA not the pick, won
+    ...Array.from({ length: 3 }, (_, i) => row(420 + i, 0.2, false)), // pick (BBB) won
+  ];
+  const m = S.modelVsReality(ledger(rows), 'AAA', 20);
+  const wrong = m.biggestMisses.filter(S.pickWasWrong);
+  assert.equal(wrong.length, m.wonAsUnderdog + m.lostAsFavourite);
+  assert.deepEqual(wrong.map((g) => g.gameId).sort(), ['410', '411', '412']);
+});
+
+test('at exactly 0.5 the home team is the pick, from either side', () => {
+  const rows = Array.from({ length: 10 }, (_, i) => row(500 + i, 0.5, true));
+  const home = S.modelVsReality(ledger(rows), 'AAA');
+  const away = S.modelVsReality(ledger(rows), 'BBB');
+  assert.equal(home.biggestMisses.every((g) => g.pick), true);
+  assert.equal(away.biggestMisses.every((g) => !g.pick), true);
+  assert.equal(away.lostAsFavourite, 0);
+  assert.equal(home.wonAsUnderdog, 0);
+});

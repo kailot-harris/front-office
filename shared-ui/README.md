@@ -38,7 +38,18 @@ Shared UI for the C1 hub navigation, the E2 detail pattern
   tab in its `model` hub in `lib/foSportConfig.ts`. `ledgerSeasonStatus()` decides the out-of-season state.
   Component test: `_test/TrackRecord.test.tsx`, synced to `web/tests/components/` (jsdom); it also checks the
   sport's own ledger against its `projections_diagnostics.json` genuine block.
+- `ModelVsReality.tsx` (SB-7, #300): the team page section. The page calls
+  `modelVsReality(ledger, team)` and passes the section only when that is not null; the
+  component formats the figures and links each miss to the sport's game page (`gameHref`).
 - Tests: `node --test tools/test_ledger_stats.mjs` (not yet in CI: adding it means a workflow
   change, which needs the owner).
+
+## Team page sections
+
+`TeamPageLayout.tsx` places the fixed sections in order (standing, schedule, roster, cap,
+coach, rotations, model-vs-reality). Any other id is a sport's own section: it renders
+after the fixed ones, in the order given, in the same frame with
+`data-testid="team-section-<id>"` (for example NBA's Shot defence could pass
+`{ id: 'shot-defence', ... }` instead of rendering after the layout).
 
 Never edit a copy in a sport repo; change the source and re-run the sync.

@@ -203,6 +203,8 @@ export interface TeamGame {
   home: boolean;
   /** The model's win probability for this team. */
   teamWinProbability: number;
+  /** The model picked this team: the home team at 0.5 or more, the away team below it. */
+  pick: boolean;
   won: boolean;
   /** |result - probability|: 1 is the largest possible miss. */
   miss: number;
@@ -236,6 +238,7 @@ function teamGames(rows: LedgerRow[], team: string): TeamGame[] {
       opponent: home ? r.away_team : r.home_team,
       home,
       teamWinProbability: round4(p),
+      pick: home ? r.home_win_probability >= 0.5 : r.home_win_probability < 0.5,
       won,
       miss: round4(Math.abs((won ? 1 : 0) - p)),
     });
@@ -261,8 +264,8 @@ export function modelVsReality(ledger: ForecastLedger, team: string, missesShown
       games: games.length,
       expectedWins: round4(games.reduce((s, g) => s + g.teamWinProbability, 0)),
       actualWins: games.filter((g) => g.won).length,
-      wonAsUnderdog: games.filter((g) => g.won && g.teamWinProbability < 0.5).length,
-      lostAsFavourite: games.filter((g) => !g.won && g.teamWinProbability >= 0.5).length,
+      wonAsUnderdog: games.filter((g) => g.won && !g.pick).length,
+      lostAsFavourite: games.filter((g) => !g.won && g.pick).length,
       biggestMisses,
     };
   }
@@ -303,4 +306,21 @@ export function ledgerSeasonStatus(ledger: ForecastLedger): LedgerSeasonStatus {
     inSeason = !(gapDays > OFF_SEASON_GAP_DAYS);
   }
   return { season: ledger.season, inSeason, pending, firstGameDate, lastGameDate };
+}
+
+/**
+ * Actual wins minus expected wins (SB-7 reading). Positive: the team won more games than
+ * the model's probabilities added up to. Rounded to 4 places like the other figures.
+ */
+export function winsAboveExpected(m: ModelVsReality): number {
+  return round4(m.actualWins - m.expectedWins);
+}
+
+/**
+ * True when the game went against the model's pick for this team, by the same rule as
+ * `wonAsUnderdog` and `lostAsFavourite` (the ledger's pick: the home team at 0.5 or more). The
+ * biggest-misses list shows only these, so it never calls a right pick a miss.
+ */
+export function pickWasWrong(g: TeamGame): boolean {
+  return g.won !== g.pick;
 }
