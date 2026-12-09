@@ -309,7 +309,7 @@ export function FinalsSeriesBacktest({ data }: { data: FinalsSeriesBacktestSet }
           The model re-rates both teams after every game, so a Finals result is not
           only scoreboard news &mdash; it is fresh evidence about how good each side
           actually is. Golden State opened at a +8.63 adjusted net rating against
-          Atlanta&rsquo;s +8.76: level on merit, with the Valkyries favoured purely on
+          Atlanta&rsquo;s +8.76: level on merit, with the Valkyries favored purely on
           home court. Atlanta&rsquo;s 97&ndash;71 Game 3 win was the hinge. It dragged
           Golden State&rsquo;s season-long scoring margin down by more than a point and
           lifted Atlanta&rsquo;s, flipping the rating edge outright. Conditioning on the

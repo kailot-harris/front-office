@@ -104,7 +104,7 @@ ld_game_status <- function(g, slate_date) {
   raw <- tolower(ifelse(is.na(g$status_raw), "", g$status_raw))
   out <- ifelse(g$is_completed, "final",
          ifelse(grepl("postpon", raw), "postponed",
-         ifelse(grepl("cancel", raw), "cancelled",
+         ifelse(grepl("cancel", raw), "canceled",
          ifelse(!is.na(g$game_date) & g$game_date < slate_date, "not_played", "scheduled"))))
   out
 }
@@ -120,7 +120,7 @@ ld_grade <- function(home_win_prob, home, away, home_score, away_score, status) 
   p <- .ld_num(home_win_prob)
   if (is.na(p)) return(list(predicted_winner = NA_character_, hit = NA, outcome = "no_prediction"))
   pw <- if (p > 0.5) home else if (p < 0.5) away else NA_character_
-  if (status %in% c("postponed", "cancelled", "not_played")) {
+  if (status %in% c("postponed", "canceled", "not_played")) {
     return(list(predicted_winner = pw, hit = NA, outcome = "excluded"))
   }
   if (!identical(status, "final")) return(list(predicted_winner = pw, hit = NA, outcome = "pending"))
