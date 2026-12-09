@@ -28,7 +28,7 @@ const INDEX = read<TeamShotDefenceIndex>('index.json');
 const TEAMS: Record<string, TeamShotDefenceFile> = Object.fromEntries(
   INDEX.teams.map((t) => [t.team, read<TeamShotDefenceFile>(t.file)]),
 );
-const CAUSAL = /\b(caused|causes|forced|forces|because of (the|this) defence)\b/i;
+const CAUSAL = /\b(caused|causes|forced|forces|because of (the|this) defense)\b/i;
 
 const zone = (over: Partial<TsdZone['share']>, z: Partial<TsdZone> = {}): TsdZone => {
   const m = {
@@ -42,10 +42,10 @@ const zone = (over: Partial<TsdZone['share']>, z: Partial<TsdZone> = {}): TsdZon
 describe('sentence and helpers', () => {
   it('builds the issue’s example sentence from the numbers', () => {
     expect(tsdSentence(zone({}), 'share')).toBe(
-      'Against this defence, opponents took 4.1 points fewer of their shots at the rim than the league.',
+      'Against this defense, opponents took 4.1 points fewer of their shots at the rim than the league.',
     );
     expect(tsdSentence(zone({ value: 0.023 }), 'contest')).toBe(
-      'Against this defence, opponents shot 2.3 points better at the rim than the league.',
+      'Against this defense, opponents shot 2.3 points better at the rim than the league.',
     );
   });
   it('says "not enough" with the count when hidden', () => {
@@ -104,7 +104,7 @@ describe('Defense tab panel and team-page section', () => {
     expect(dots.filter((d) => d.getAttribute('data-tier') === 'ranked').length).toBe(ranked);
     expect(screen.getByTestId('tsd-idea-rim').textContent).toMatch(/Idea 1/);
     expect(screen.getByTestId('tsd-idea-mid').textContent).toMatch(/Idea 2/);
-    expect(container.textContent).toMatch(/against this defence/);
+    expect(container.textContent).toMatch(/against this defense/);
     expect(container.textContent).toMatch(/opponents’ own shooting tendencies are not accounted for/);
     expect(container.textContent).not.toMatch(CAUSAL);
   });

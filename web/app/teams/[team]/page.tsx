@@ -354,7 +354,7 @@ export default async function TeamPage({ params }: { params: { team: string } })
           aria-labelledby="team-section-shot-defence"
           data-testid="team-section-shot-defence"
         >
-          <h2 id="team-section-shot-defence">Shot defence</h2>
+          <h2 id="team-section-shot-defence">Shot defense</h2>
           <TeamShotDefencePanel index={shotIndex} teams={{ [team]: shotTeam }} fixedTeam={team} />
         </section>
       ) : null}

@@ -105,9 +105,9 @@ export const wpaGameHref = (gameId: string) => `/matchups?game=${encodeURICompon
 
 /** Labels used on every WPA view (the shared part is never shown as an individual number). */
 export const WPA_PART_LABELS = {
-  offense: 'Offence',
-  defense_events: 'Defence (named events)',
-  defense_shared: 'Defence (on-floor, shared)',
+  offense: 'Offense',
+  defense_events: 'Defense (named events)',
+  defense_shared: 'Defense (on-floor, shared)',
   neutral: 'Neutral total',
   gap: 'Actual minus neutral',
 } as const;

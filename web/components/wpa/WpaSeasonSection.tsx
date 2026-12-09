@@ -148,7 +148,7 @@ export function WpaSeasonSection({ data, methodology }: WpaSeasonSectionProps) {
           : `Ranked from ${minimums.ranked.toLocaleString('en-US')} ${unit}. `}
         {minimums.early_read === null
           ? `No sample size reaches ${methodology.bars.early_read} either, so every value is withheld for now.`
-          : `Players with ${minimums.early_read.toLocaleString('en-US')} or more ${unit} are shown greyed as an early read, in name order.`}{' '}
+          : `Players with ${minimums.early_read.toLocaleString('en-US')} or more ${unit} are shown grayed as an early read, in name order.`}{' '}
         {rows.hidden > 0 && `${rows.hidden} player rows below that minimum are not shown.`} Minimums are proposed,
         from this season&rsquo;s split-half curve.
       </p>

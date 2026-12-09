@@ -134,7 +134,7 @@ describe('TeamShotQualityView', () => {
     const order = () => Array.from(document.querySelectorAll<HTMLElement>('tbody tr[data-team]')).map((r) => r.dataset.team);
     const rows = SQ.by_window[SQ.default_window].rows;
     expect(order()).toEqual(sortShotQualityRows(rows, 'defence').map((r) => r.team));
-    await user.click(screen.getByRole('button', { name: 'Offence' }));
+    await user.click(screen.getByRole('button', { name: 'Offense' }));
     expect(order()).toEqual(sortShotQualityRows(rows, 'offence').map((r) => r.team));
   });
 

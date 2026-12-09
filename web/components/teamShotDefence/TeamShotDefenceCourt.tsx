@@ -103,7 +103,7 @@ export function TeamShotDefenceCourt({ data, testIdPrefix = 'tsd' }: TeamShotDef
             viewBox="0 0 500 470"
             className="w-full h-auto rounded-lg border border-slate-800 bg-surface"
             role="img"
-            aria-label={`${data.team} defence, ${kind === 'share' ? 'opponent shot share' : 'opponent accuracy'} against this defence minus the league, in percentage points. ${ariaSummary}`}
+            aria-label={`${data.team} defense, ${kind === 'share' ? 'opponent shot share' : 'opponent accuracy'} against this defense minus the league, in percentage points. ${ariaSummary}`}
           >
             <defs>
               <pattern id={`${uid}-more`} width="10" height="10" patternUnits="userSpaceOnUse">
@@ -167,7 +167,7 @@ export function TeamShotDefenceCourt({ data, testIdPrefix = 'tsd' }: TeamShotDef
             </g>
           </svg>
           <p className="mt-2 text-xs text-slate-300">
-            Labels are percentage points against this defence minus the league. Dots and + mean more than the league;
+            Labels are percentage points against this defense minus the league. Dots and + mean more than the league;
             hatching and − mean fewer (or, for contest, worse). Paler zones with a dashed edge are early reads.
           </p>
         </div>
@@ -196,8 +196,8 @@ export function TeamShotDefenceCourt({ data, testIdPrefix = 'tsd' }: TeamShotDef
       <div className="overflow-x-auto">
         <table className="w-full text-xs" data-testid={`${testIdPrefix}-table`}>
           <caption className="text-left text-xs text-slate-300 pb-1">
-            {data.team} defence, {data.season} through {data.through_date}: {data.opponent_shots.toLocaleString('en-US')}{' '}
-            {data.sample_unit} in {data.games} games. Percentage points against this defence minus the league.
+            {data.team} defense, {data.season} through {data.through_date}: {data.opponent_shots.toLocaleString('en-US')}{' '}
+            {data.sample_unit} in {data.games} games. Percentage points against this defense minus the league.
           </caption>
           <thead>
             <tr className="text-left text-slate-300 border-b border-slate-800">
@@ -259,7 +259,7 @@ function ZoneDetail({
       </dd>
       {m.value !== null ? (
         <>
-          <dt className="text-slate-400">{kind === 'share' ? 'Share against this defence' : 'Accuracy against this defence'}</dt>
+          <dt className="text-slate-400">{kind === 'share' ? 'Share against this defense' : 'Accuracy against this defense'}</dt>
           <dd className="font-mono text-slate-200">{pct(m.team_rate)}</dd>
           <dt className="text-slate-400">League</dt>
           <dd className="font-mono text-slate-200">{pct(m.league_rate)}</dd>
@@ -270,7 +270,7 @@ function ZoneDetail({
           {m.tier === 'ranked' && m.percentile !== null ? (
             <>
               <dt className="text-slate-400">Percentile</dt>
-              <dd className="font-mono text-slate-200" title={`z-score ${m.z_league?.toFixed(2) ?? 'N/A'} among ranked defences`}>
+              <dd className="font-mono text-slate-200" title={`z-score ${m.z_league?.toFixed(2) ?? 'N/A'} among ranked defenses`}>
                 {Math.round(m.percentile)}th (z {m.z_league?.toFixed(2) ?? 'N/A'})
               </dd>
             </>

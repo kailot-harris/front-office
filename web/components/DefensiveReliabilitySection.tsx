@@ -42,9 +42,9 @@ export function DefensiveReliabilitySection({ study, bars }: { study: DefensiveR
       <div className={`${card} space-y-2`}>
         <p>
           The same study extended to what opponents do while a player is on the floor, or against a team&rsquo;s
-          defence: where they shoot (<strong className="text-slate-100">deterrence</strong>, the shift in the share of
+          defense: where they shoot (<strong className="text-slate-100">deterrence</strong>, the shift in the share of
           their shots in a zone) and how well (<strong className="text-slate-100">contest</strong>, the shift in their
-          accuracy there). These are on/off and against-this-defence descriptions, not causes: teammates and opponents
+          accuracy there). These are on/off and against-this-defense descriptions, not causes: teammates and opponents
           are not accounted for in the raw measures.
         </p>
         <p data-testid="defensive-run">

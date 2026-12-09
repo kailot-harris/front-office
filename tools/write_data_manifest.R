@@ -65,7 +65,7 @@ DM_DESCRIPTIONS <- list(
   "offseason_transactions.json"      = "Offseason trades, signings and releases (Offseason Moves page).",
   "player_dna_profiles.json"         = "Player skill percentiles and most similar players (Player DNA & Peer Comps page).",
   "player_leaders.json"              = "Season player leaderboards.",
-  "player_wpa.json"                  = "Season win probability added per player: offence, defence and on-floor shared parts with neutral values (Players page and player panel).",
+  "player_wpa.json"                  = "Season win probability added per player: offense, defense and on-floor shared parts with neutral values (Players page and player panel).",
   "playoff_series_matchups.json"     = "Playoff series matchups and simulated series outcomes (Playoff Simulator page).",
   "projections_diagnostics.json"     = "Forecast accuracy grading against actual results (Diagnostics page).",
   "projections_models_metadata.json" = "Descriptions and settings of the forecast models.",
