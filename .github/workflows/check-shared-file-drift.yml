@@ -30,3 +30,12 @@ jobs:
 
       - name: Check shared file drift (issue #130)
         run: node tools/check_shared_file_drift.mjs
+
+      # Shared UI (hub nav + detail panel) lives in shared-ui/ and is copied
+      # byte for byte into each sport's web/components/fo-shared/. Fail if any
+      # sport's mirror has drifted from the source.
+      - name: Check sport copies match shared-ui/
+        run: node tools/sync-fo-shared-ui.mjs --check mlb/web nba/web nfl/web wnba/web
+
+      - name: Test the shared-ui sync script
+        run: node --test tools/test_sync_fo_shared_ui.mjs
