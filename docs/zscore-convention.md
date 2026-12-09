@@ -1,0 +1,499 @@
+# Percentile and z-score convention (ZS-1)
+
+> **Draft — awaiting owner sign-off (#344)**
+>
+> Part of #334 (phase 1, groundwork). Related: #95, #342 (Win Probability
+> Added contract), #335 (reliability study). No z-score phase starts until the
+> owner signs this off. Every judgement call is marked **Proposed** and is
+> listed again in [Owner decisions needed](#8-owner-decisions-needed).
+
+This document fixes how the site ranks a stat against its peers: which
+number readers see (a percentile), which number sits behind it (a z-score,
+plain or transformed), which stats are left alone, who the peers are, what
+the new keys are called and when a value is marked as an outlier. It also
+gives the shared display spec and a proposed phase order.
+
+The per-sport inventories that this convention is applied to are in
+[`docs/zscore-inventory/`](zscore-inventory/): [NBA](zscore-inventory/nba.md),
+[WNBA](zscore-inventory/wnba.md), [NFL](zscore-inventory/nfl.md),
+[MLB](zscore-inventory/mlb.md).
+
+Everything here was read from the aggregator's read-only subtree mirrors
+(`mlb/ nba/ nfl/ wnba/`, which mirror each sport's `main`) on 2026-12-09.
+File references are relative to the aggregator root.
+
+## 1. Decisions already made (owner, 2026-12-09)
+
+Copied from #344 so this document can be read on its own. These are not
+open.
+
+- **Claims:** "while on the floor", "against this defence". No causal wording.
+- **Reliability rule:** a stat is ranked and can be flagged only when its
+  split-half agreement is 0.7 or higher. From 0.5 to 0.7 it is shown greyed,
+  unranked, labelled "early read", with its sample count. Below 0.5 it is
+  hidden. Minimums come from the existing study method (NBA_analytics#253,
+  `leader_methodology.json`) in shots, attempts, minutes or possessions, not
+  picked by hand.
+- **Seasons:** every displayed number is for the current or most recently
+  completed season. Earlier seasons may only be a starting estimate inside a
+  calculation, explained on the methodology page.
+- **Scale:** show the percentile; keep the z-score in the tooltip and detail
+  panel.
+- **Scope:** NBA first; data shapes must let WNBA, NFL and MLB follow.
+- **Not part of the 2026-12-16 presentation.** Do not change pages or
+  numbers the presentation uses.
+
+## 2. Current rules, per sport (as found)
+
+### 2.1 Player outlier flags (`is_outlier`) and player z-scores
+
+| Sport | Where | Pool (peer group today) | z-scores | `is_outlier` rule |
+| --- | --- | --- | --- | --- |
+| NBA | `nba/season_simulator.R:1101-1110` (means and SDs), `:1112-1119` (z and flag) | All 330 projected rotation players in `player_projections`, one league pool, **no position split**. | Plain z of the projected per-game value: `pts_zscore`, `reb_zscore`, `ast_zscore`, `pra_zscore` (PRA = points + rebounds + assists), sample SD, rounded to 2 dp. | `abs(pts_zscore) >= 2.0 \| abs(reb_zscore) >= 2.0 \| abs(ast_zscore) >= 2.0` (`:1118`). `pra_zscore` does not set the flag. |
+| WNBA | `wnba/export_web_json.R:484-493` (means and SDs), `:495-504` (z and flag) | All players in `players_joined` (221 today), one league pool, no position split. | Same four keys and formula as NBA. | Same rule as NBA (`:503`). |
+| MLB | `mlb/tools/export_web_data.R:511-516` and `:568-577` (batters); `:621-626` and `:678-687` (pitchers) | Batters (`batters_joined`, 630) and pitchers (`pitchers_joined`, SP and RP together, 649) are two pools. No finer position split. | `primary_zscore` (batters: pooled wOBA; pitchers: pooled xFIP with the sign flipped so positive is better), `secondary_zscore` (ISO; K%), `counting_zscore` (projected HR; projected SO), `composite_zscore` = 0.5 primary + 0.3 secondary + 0.2 counting. | `abs(primary_zscore) >= 2.0 \| abs(secondary_zscore) >= 2.0 \| abs(counting_zscore) >= 2.0` (`:577`, `:687`). `composite_zscore` does not set the flag. |
+| NFL | none | n/a | **No player z-scores.** | **No `is_outlier`.** |
+
+Details that matter for "match today's behaviour":
+
+- In all three sports the flag is computed **after** the z-scores are rounded
+  to 2 dp (the `mutate()` uses the rounded columns), so the rule in effect
+  is `|round(z, 2)| >= 2.00`, i.e. an unrounded `|z| >= 1.995`.
+- The test is two-sided (very low values are flagged too) and inclusive
+  (`>=`).
+- The NBA and WNBA Players tables label the badge "|z| > 2.0"
+  (`nba/web/components/PlayersClient.tsx:380-386` and `:437-441`), which
+  says "greater than" while the code uses "greater than or equal". The
+  badge is a rose-coloured pill with the word "OUTLIER" and, in the second
+  column, a warning icon; the `pra_zscore` cell is tinted by colour alone
+  (`:422-433`: above 2.0, above 1.0, below -1.0).
+- The pools are projections (model output), not observed season stats, and
+  they mix positions: a centre's rebounds are compared with guards'.
+
+Counts on 2026-12-09: NBA 43 of 330 flagged, WNBA 30 of 221, MLB 124 of
+1,279.
+
+### 2.2 Team momentum z-scores (`form_z` and others)
+
+| Sport | Where | Pool | Keys | Threshold |
+| --- | --- | --- | --- | --- |
+| NBA | `nba/build_momentum_dataset.R:557-575` (`score_states()`), exported at `:1226` | Ranked teams that have the component, per window (5, 10, 18 games). Mean and SD need at least 3 such teams (`:562-563`); a component with SD below 1e-9 gets z = 0. | `combined_score.components.form_z`, `trend_z`, `residual_z`, `elo_z`; `combined_score.value` is their weighted sum. | No outlier flag on these. |
+| NFL | `nfl/build_momentum_board.R:298-306` (`mb_zscore()`), exported at `:683` | All teams within the season-week, per window (3, 6, 9 games); null when fewer than `MOMENTUM_BOARD_MIN_Z_TEAMS` = 10 teams have a value (`nfl/config.R:957`). | `combined_score.components.form_z`, `trend_z`, `residual_z`, `elo_change_z`. | No outlier flag on these. |
+
+### 2.3 Other z-like numbers already published (not peer outliers)
+
+These are tests or model internals. The convention does not replace them
+and does not reuse their thresholds.
+
+- **Momentum flags (NBA):** each flag carries a test `statistic` (a z) and
+  is `significant` when `|z| >= 1.96` (`Z_CRITICAL`,
+  `nba/build_momentum_dataset.R:89`; `is_significant()` at `:146-149`).
+  This is a significance test on one team's window, not a peer comparison.
+- **Momentum flags (NFL):** raw values only; `significant` is always
+  `FALSE` (owner decision 4, `nfl/build_momentum_board.R:360` and `:400`).
+- **Game explainability (NBA):** `explainability/<game_id>.json` carries
+  `factors[].z_score`, the standardised model feature
+  (`nba/xgboost_shap_engine.R:720`). It is not displayed
+  (`components/gameDetail/GameDetailSections.tsx` shows `feature_value` and
+  `shap_prob_approx`).
+- **Percentile-scaled scores already published:** DNA skill axes are ecdf
+  percentiles rescaled to 15-98 across the whole league in NBA
+  (`nba/build_player_dna_dataset.R:42`), within position in NFL (15-99,
+  `nfl/build_player_dna_dataset.R:43-44`), across the roster in WNBA
+  (`wnba/build_player_dna_dataset.R:281-288`) and within batters or
+  pitchers in MLB (mid-rank percentile, `mlb/mlb_player_dna_engine.R:36-37`,
+  `:217-218`). Coaching radar values are `percent_rank` scaled to 1-99
+  (`nba/build_coaching_dataset.R:290`, `:299-305`).
+- **MLB clutch score:** `clutchScore` is the outside provider's "Clutch"
+  column copied in (`mlb/mlb_clutch_leverage_engine.R:133`, `:227`), not
+  the site's own method.
+
+## 3. The convention
+
+### 3.1 Percentile: every ranked stat
+
+**Proposed.** Every stat in class *plain z* or *transformed z* (section
+3.2) gets a percentile in each of its peer groups.
+
+- **Method:** mid-rank empirical percentile within the peer group,
+  `100 * (count(peers below x) + 0.5 * count(peers equal to x)) / n`, where
+  `n` counts the player or team itself. This is the method the MLB DNA
+  engine already uses (`mlb/mlb_player_dna_engine.R:217-218`); it never
+  gives exactly 0 or 100 and treats ties fairly.
+- **Orientation:** the percentile follows the raw value (a high percentile
+  means a high value), never flipped. The display says whether high is good
+  using the stat's existing `lower_is_better` flag ("more turnovers than 91%
+  of guards"). Existing keys that already flip the sign (MLB pitcher
+  `primary_zscore`) keep doing so.
+- **Precision:** published to 1 dp, shown as a whole-number ordinal
+  ("72nd").
+- Computed from unrounded values. Players or teams outside the peer group
+  (below the sample minimum) get `null`, not a percentile against a pool
+  they are not in.
+
+### 3.2 Three classes
+
+| Class | When | What is published |
+| --- | --- | --- |
+| **Plain z** | Bell-shaped stats that can take either sign or sit well inside their bounds: differentials, per-100 ratings, EPA per play, RAPM, CPOE, residuals, WPA. | Percentile and `z = (x - mean) / sd` within the peer group. |
+| **Transformed z** | Skewed stats: money, counting totals and per-game counts, bounded rates near a bound, constructed indices with long tails. The transform is named per stat (section 3.3). | Percentile (on the raw value; a monotone transform does not change it) and `z = (t(x) - mean(t)) / sd(t)`. |
+| **Leave alone** | Already on a common scale, or not a peer comparison at all (codes below). | Nothing new; shown as today. |
+
+Leave-alone codes used in the inventories:
+
+| Code | Meaning | Examples |
+| --- | --- | --- |
+| `LA-prob` | A probability or a share of simulations. | Win probability, playoff and title chances, series length distribution. |
+| `LA-rating` | A rating system on its own common scale. | Elo, NFL power rating, coach impact rating, 0-100 tactical ratings. |
+| `LA-pctl` | Already a percentile or built from percentiles. | DNA skill axes, category scores, `overallRating`, coaching radar. |
+| `LA-z` | Already a z-score, a weighted sum of z-scores, or a test statistic. | `pts_zscore`, momentum `form_z`, `combined_score`, flag `statistic`. |
+| `LA-model` | Model output, input or evaluation, or a projection range. | Projected team wins, `*_p10`/`*_p90`, coefficients, accuracy, Brier. |
+| `LA-context` | Sample sizes, minimums, ranks, records, ages, constants, map coordinates, shares of a whole. | `sample`, `required`, `games`, cap thresholds, `matchupDist`. |
+| `LA-outside` | A value from an outside provider, not the site's own method. | MLB `clutchScore`, MLB `wpaTotal` (see #342 doc). |
+| `LA-estimate` | An estimate that already carries its own interval and false-discovery test; ranking it against peers would rank noise. | NBA rotation pair effects (`adjusted`, `interval_low/high`, `passed_fdr`). |
+
+**Proposed:** *leave alone* means no new percentile and no new z-score.
+(#344 says "every stat gets a percentile"; read literally that would add a
+percentile of a win probability or of a percentile. This draft does not;
+it is listed as an owner decision.)
+
+**Check before a stat is published as plain.** In the phase that adds a
+stat, the publisher computes the sample skewness of the stat over its
+current-season peer group. **Proposed:** if `|skewness| > 1` the stat moves
+to *transformed z* with the transform from section 3.3 and the change is
+noted on the methodology page. The inventories give the expected class; the
+check decides.
+
+### 3.3 Named transforms
+
+| Name (`z_type`) | Formula | Used for | Notes |
+| --- | --- | --- | --- |
+| `plain` | `x` | See 3.2. | |
+| `log` | `ln(x)`, `x > 0` | Money: salaries, payroll, contract APY, guarantees. | Zero or missing salaries are not in the peer group (not on a payroll). |
+| `sqrt` | `sqrt(x)`, `x >= 0` | Counting totals and per-game counts: points, rebounds, assists, home runs, sacks, touchdowns, receptions, yards per game. | Variance-stabilising for count data. If any peer value is negative (rushing yards can be), use `normal_score` for that stat. |
+| `logit` | `ln((p*n + 0.5) / ((1 - p)*n + 0.5))` with `p` the rate as a fraction and `n` the player's attempts in the stat's sample unit | Bounded rates: FG%, 3P%, FT%, usage rate, rebound rates, K%, BB%, success rate, catch rate, zone shares. | The empirical logit: the `0.5` terms keep 0% and 100% finite without picking a clip. Needs the attempts; every such stat already publishes or can publish its sample. |
+| `normal_score` | `qnorm(percentile / 100)` using the mid-rank percentile from 3.1 | Skewed constructed indices with no natural transform: rim deterrence index, USCI, versatility (entropy), bullpen vulnerability. | Rank-based; the z then carries no more than the percentile, so the display shows its type so readers are not misled. |
+
+### 3.4 Peer group, season and sample
+
+**Peer group: same league, same position.** Each ranked player stat is
+published in two peer groups, as fixed by the #342 contract:
+
+- `league`: all qualified players in the league this season;
+- `position`: qualified players in the league this season at the same
+  position group.
+
+| League | Position groups (from the files today) |
+| --- | --- |
+| NBA | `G`, `F`, `C` (the `position` field in `projections_season_players.json`; the leader cards' `qualified_count` and `leaders` use the same three). |
+| WNBA | `G`, `F`, `C` (same fields). |
+| NFL | `QB`, `RB`, `WR`, `TE` for offence (DNA and clutch files). Defensive leader cards carry only a `position` string per row; **proposed** groups `DL`, `LB`, `DB`, with the mapping published, pending owner. |
+| MLB | Batters `IF`, `OF`, `C_DH` (the leader cards' groups); pitchers `SP`, `RP`. The projection file's `player_type` (`B`, `SP`, `RP`) is coarser; **proposed:** use the leader-card groups everywhere. |
+
+- **Team stats** have one peer group, `league` (all teams this season).
+  Coaches: all head coaches this season. No position.
+- **Season:** the peer group is the current or most recently completed
+  season only. Earlier seasons never enter a peer group (they may enter
+  the stat's own calculation as a starting estimate, per the owner's rule).
+- **Sample unit:** each stat names the unit its minimum is counted in:
+  games, minutes, FGA, 3PA, FTA, possessions, possessions per side,
+  dropbacks, designed carries, targets, PA, BF, appearances, relief
+  appearances. Where a leader card exists, its `unit` is used unchanged
+  (NBA, WNBA, NFL, MLB `player_leaders.json`, from the study method of
+  NBA_analytics#253, `leader_methodology.json`).
+- **Sample minimum:** **pending #335** for every stat. Not picked here. The
+  existing leader-card minimums (`minimum_full_season`) are the owner's
+  leader-board choices and are not reused as peer-group minimums unless
+  #335 says so.
+- **Reliability rule:** ranked (percentile, z and outlier marker) only when
+  the stat's split-half agreement is 0.7 or higher and the player's sample
+  is at or above the minimum. From 0.5 to 0.7: percentile and z are `null`,
+  the page shows the raw value greyed, labelled "early read", with the
+  sample count. Below 0.5: hidden.
+- **Peer-group size:** **Proposed:** a peer group with fewer than 10
+  qualified members publishes `null` for that group (reusing the NFL
+  momentum board's existing `MOMENTUM_BOARD_MIN_Z_TEAMS = 10`,
+  `nfl/config.R:957`), rather than merging positions. Owner decision.
+- **Traded players:** one row per player per team, as in #342; the peer
+  group uses the player's season total (all teams) when the stat is a
+  player stat, the team row when it is a team-context stat. Owner decision.
+
+### 3.5 One outlier threshold
+
+**Proposed: a value is an outlier when `|z| >= 2.00`, where `z` is the
+published z-score rounded to 2 dp, in the stat's position peer group, and
+the stat is ranked under the reliability rule.**
+
+- This is exactly today's `is_outlier` test in NBA, WNBA and MLB (inclusive,
+  two-sided, applied to the 2 dp rounded z; section 2.1), so readers can
+  recheck every marker from the file.
+- It applies per stat. The existing `is_outlier` (any of three stats) stays
+  as it is and keeps its meaning; new code does not write to it.
+- It is not the momentum flags' 1.96 (a significance test, section 2.3)
+  and does not change them.
+- The UI text becomes "|z| ≥ 2" (today's "|z| > 2.0" label is off by the
+  equals case).
+- **Proposed:** the marker uses the `position` group z for players (the
+  fairer comparison) and the `league` z for teams. Owner decision.
+
+### 3.6 Key naming for new fields
+
+**Never rename an existing key.** New fields go beside the value they
+describe. The pattern is the one #342 already fixed for WPA:
+
+| File style | Value key | New keys |
+| --- | --- | --- |
+| snake_case, flat row | `proj_pts` | `proj_pts_percentile_league`, `proj_pts_z_league`, `proj_pts_percentile_position`, `proj_pts_z_position` |
+| camelCase, flat row | `clutchTsPct` | `clutchTsPctPercentileLeague`, `clutchTsPctZLeague`, `clutchTsPctPercentilePosition`, `clutchTsPctZPosition` |
+| nested object with a `value` | `ratings.ortg.value` | `ratings.ortg.percentile_league`, `ratings.ortg.z_league` (siblings of `value`) |
+| leader card row | `cards[].leaders.G[].value` | `percentile_position`, `z_position` on the row, and in the player-level file for the full pool |
+
+Rules:
+
+- `percentile` and `z` are spelled out; never `pct` (already used for rates
+  such as `fg_pct`), never `_p` + number (already used for projection
+  quantiles such as `pts_p10`, `ensemble_p90`), never `zscore` (kept for the
+  existing keys only, so old and new cannot be confused).
+- Peer suffix is `league` or `position`, nothing else.
+- Where a derived value has no key of its own today (NBA/WNBA projected PRA
+  is computed in R but not published), add the value first beside the
+  others (`proj_pra`), then its fields.
+- Each file that publishes new fields carries one metadata block,
+  `standard_scores`, so the gate and the display can read the type, peer
+  group and sample rule without guessing:
+
+```json
+"standard_scores": {
+  "convention_version": 1,
+  "season": "2026-27",
+  "outlier_abs_z": 2.0,
+  "stats": {
+    "proj_pts": {
+      "z_type": "sqrt",
+      "lower_is_better": false,
+      "peer_groups": { "league": 312, "position": { "G": 151, "F": 109, "C": 52 } },
+      "sample_unit": "games",
+      "sample_minimum": null,
+      "split_half_agreement": null,
+      "status": "pending_335"
+    }
+  }
+}
+```
+
+  `status` is one of `ranked`, `early_read`, `hidden`, `pending_335`.
+  Counts in `peer_groups` are the qualified members actually used. The
+  numbers above are an illustration of the shape, not values.
+- All new key names pass the banned-word gate (gate 4 of
+  `scripts/predeploy_gate.mjs`); none of the words above is on the list.
+
+### 3.7 The #342 WPA fields
+
+PR #347 (`docs/win-probability-added.md` on `feat/342-wpa-contract`) leaves
+four keys "pending #344". This convention fills them:
+
+| Key | Class | Peer group | Sample unit | Minimum |
+| --- | --- | --- | --- | --- |
+| `players[].wpa_total_percentile_league` | percentile (3.1) | league, this season | `reliability.sample_unit` (NBA: possessions) | `reliability.sample_minimum`, pending #335 |
+| `players[].wpa_total_z_league` | **plain z** (signed total; can be negative) | same | same | same |
+| `players[].wpa_total_percentile_position` | percentile | league and position (section 3.4 groups) | same | same |
+| `players[].wpa_total_z_position` | plain z | same | same | same |
+
+- `wpa_total` is a season total, so it grows with games played. **Proposed:**
+  rank the total as the contract names it, and run the skewness check of
+  3.2 on the first full NBA file; if it fails, switch to `normal_score` and
+  say so on the methodology page. Ranking `season_share` or `wpa_per_game`
+  instead would need new keys (owner decision).
+- The neutral values (`wpa_neutral_*`), the parts and the per-game file get
+  no percentile or z (no keys exist for them in the contract).
+- The reliability gate in #342 already nulls these four keys when the rule
+  says unranked; that matches section 3.4.
+- The outlier marker (3.5) uses `wpa_total_z_position`.
+
+## 4. Shared display spec
+
+The Shared UI lane builds one component from this spec, in the shared UI
+folder (synced to `web/components/fo-shared/` in each sport). This document
+describes it; it does not build it. Names are **proposed**.
+
+### 4.1 In the table or card (always visible)
+
+- The raw value stays where it is today. The **percentile** sits beside it
+  (or on a second line in narrow cells) as a whole-number ordinal:
+  `27.4  92nd`. It is never shown alone without the raw value.
+- A short peer label is reachable from the column header, not repeated in
+  every cell: "Percentile among guards, 2026-27".
+- For stats where lower is better, the ordinal is followed by the word
+  "fewest" or "lowest" in the tooltip, not a flipped number.
+
+### 4.2 Tooltip and detail panel
+
+Opened by hover, keyboard focus and tap (a real button; never hover only).
+Content, in this order:
+
+1. Value and unit: "27.4 points per game".
+2. Percentile and peer group: "Higher than 92% of guards (151 qualified,
+   2026-27)".
+3. z-score with its type in words: "z = +1.84 (square-root scale)". Types:
+   plain → "standard", `log` → "log scale", `sqrt` → "square-root scale",
+   `logit` → "log-odds scale", `normal_score` → "rank-based".
+4. Sample: "Sample: 1,611 minutes; minimum 1,000 (from the reliability
+   study)".
+5. The league-wide line when the position line is the headline: "League:
+   88th, z = +1.21".
+6. If an outlier: "Outlier: more than 2 standard deviations above other
+   guards."
+
+The detail panel (player and team panels already on the site) shows the
+same lines in a small table under the stat. Wording follows the claims rule:
+"while on the floor", "against this defence"; never "caused", never "best".
+
+### 4.3 Outlier marker
+
+One marker, used everywhere a ranked stat is an outlier:
+
+- **Shape and text, not colour:** a small diamond outline glyph with a
+  direction arrow and the visible word "Outlier", e.g. `◇↑ Outlier` /
+  `◇↓ Outlier`. In tight cells the glyph and arrow alone, with the word in
+  the accessible name.
+- **Accessible name:** "Outlier: 2.3 standard deviations above other guards"
+  (`aria-label` on the button that opens the tooltip).
+- **Colour** comes only from design tokens and is a secondary cue; the
+  marker reads the same in greyscale, in print, and in forced-colours mode
+  (outline glyph, text, no background fill needed).
+- It replaces, in the phase work, the rose "OUTLIER" pill and the
+  colour-only `pra_zscore` tint on the NBA and WNBA Players tables, and the
+  MLB outlier badge, without renaming `is_outlier`.
+- Not shown for early reads, hidden stats, or `null` z.
+
+### 4.4 Early read and hidden
+
+- **Early read** (split-half 0.5 to 0.7): raw value in the muted text token,
+  the label "early read" in text, the sample count, no percentile, no z,
+  no marker. The tooltip says why: "Not ranked yet: this stat needs more
+  minutes to be stable."
+- **Hidden** (below 0.5): not rendered; the methodology page lists the stat
+  and why.
+
+### 4.5 Rules carried over
+
+Static export only; fonts self-hosted; colours from design tokens; never
+colour alone; no new sidebar items or top-level pages (percentiles live in
+existing tabs and detail panels); no betting language in text, keys or data.
+
+## 5. Proposed phase order
+
+Inventory totals: rows to rank (plain + transformed) out of all rows, per
+hub and sport. Each row is one stat or one family of stats with the same
+class, key pattern and sample unit; exact splits are in each inventory's
+summary table.
+
+| Hub | NBA | WNBA | NFL | MLB | z today |
+| --- | --- | --- | --- | --- | --- |
+| Players | 40 / 56 | 33 / 44 | 32 / 40 | 38 / 55 | NBA, WNBA, MLB player z-scores and `is_outlier` |
+| Standings & Playoffs | 1 / 12 | 1 / 12 | 8 / 15 | 5 / 16 | none |
+| Today | 6 / 20 | 0 / 4 | 5 / 18 | 0 / 2 | NBA and NFL momentum `form_z` and others |
+| Roster & Payroll | 5 / 15 | 4 / 10 | 13 / 15 | 3 / 6 | none |
+| Model | 0 / 3 | 0 / 4 | 0 / 3 | 0 / 4 | none |
+| **All hubs** | **52 / 106** | **38 / 74** | **58 / 91** | **46 / 83** | |
+
+**Proposed order** (the default holds, with two changes the inventory
+argues for):
+
+1. **Players hub, NBA first.** It holds almost all rankable stats, every
+   existing player z-score and `is_outlier`, and the only stats with a
+   published reliability study (NBA leader cards, `leader_methodology.json`).
+   Within it: Ratings (leader cards and projections) → Clutch and Defense →
+   Spatial Charts. DNA is left alone (already percentiles). Then the same for
+   WNBA (same shapes as NBA), MLB, NFL (no player z today, so it starts
+   from zero).
+2. **Standings & Playoffs and Today.** Small except for NFL: most values
+   are probabilities or model output (leave alone). The work is the team
+   efficiency rows (NBA/NFL momentum ratings, the NFL Teams tab's EPA
+   profile, MLB team rGS/wOBA/xFIP and bullpen) and bringing the existing
+   momentum z-scores under the display spec.
+3. **Roster & Payroll.** Salaries and payroll (`log`), coaching rates. NFL
+   has the most here (positional spending, contracts, coaching decision
+   rates with their own `n` and `min_n`); it could move ahead of NFL's
+   Standings work if the owner prefers.
+4. **Model: no phase.** Every row in the Model hub is model evaluation or
+   media; the inventory proposes leave alone for all of it, so it needs
+   no z-score work. (Change from the default.)
+
+Also: no page or number used in the 2026-12-16 presentation changes before
+that date. Every phase waits for the stat's #335 minimum; a stat whose
+reliability is below 0.7 ships as "early read" with no percentile.
+
+## 6. What each sport can fill today
+
+- **NBA:** all player stats have their inputs in the published files;
+  sample counts exist for leader cards (`sample`) and for clutch, ATO and
+  rotation stats. Positions G/F/C everywhere. Reliability study inputs
+  exist (`leader_methodology.json`); minimums pending #335.
+- **WNBA:** same shapes as NBA; leader cards with units; no momentum board,
+  no rotations tab. The clutch file is thinner (5 numbers) and has no
+  position field, so the position must be joined from the projection file.
+  The cap sheet has no contract amounts to rank.
+- **NFL:** leader cards with units; DNA axes already percentiles within
+  position; no player z today; defensive positions need a published
+  mapping.
+- **MLB:** leader cards with units and IF/OF/C_DH/SP/RP groups; projection
+  z-scores exist on a coarser pool (all batters; all pitchers); several
+  clutch values come from an outside provider (leave alone).
+
+## 7. Out of scope here
+
+No code, schema, gate, data file or component is changed by this PR. The
+Shared UI lane builds the marker; the sport lanes add the fields; the gate
+check for `standard_scores` comes with the first phase.
+
+## 8. Owner decisions needed
+
+1. **Leave alone means no percentile either.** #344 says every stat gets a
+   percentile; this draft gives none to probabilities, ratings, existing
+   percentiles and context values (3.2).
+2. **Percentile orientation:** follow the raw value and explain direction in
+   words, rather than flipping lower-is-better stats (3.1).
+3. **Percentile method and precision:** mid-rank, published to 1 dp (3.1).
+4. **Skewness check:** `|skewness| > 1` moves a stat from plain to
+   transformed (3.2). The 1 is a convention choice, not a sample minimum.
+5. **Transforms:** `log` for money, `sqrt` for counts, empirical `logit` for
+   bounded rates, `normal_score` for constructed indices (3.3); and the
+   per-stat assignments in the inventories (for example eFG% and TS% as
+   plain, per-game counts as `sqrt`).
+6. **Position groups:** NBA/WNBA G/F/C; NFL QB/RB/WR/TE plus proposed DL/LB/DB
+   with a published mapping; MLB IF/OF/C_DH/SP/RP from the leader cards
+   instead of the projection file's B/SP/RP (3.4).
+7. **Minimum peer-group size of 10**, reusing the NFL momentum constant, with
+   `null` rather than merged positions below it (3.4).
+8. **Traded players:** season total across teams for player stats (3.4).
+9. **Outlier threshold `|z| >= 2.00` on the 2 dp z, per stat, in the position
+   group for players and league for teams** (3.5).
+10. **Keep `is_outlier` and the existing `*_zscore` keys unchanged** (league
+    pool, projections, plain) beside the new per-peer fields, and decide
+    which the Players table shows once the new fields exist.
+11. **Key pattern** `<key>_percentile_<peer>` / `<key>_z_<peer>` (camelCase
+    in camelCase files) and the `standard_scores` metadata block (3.6);
+    adding `proj_pra` as a published key.
+12. **WPA:** rank `wpa_total` (not per game or season share), plain z, with
+    the skewness check (3.7).
+13. **Marker design:** diamond outline glyph + arrow + the word "Outlier";
+    type names in words in the tooltip (4.3, 4.2).
+14. **Phase order:** default kept, Model hub dropped as a phase (5).
+15. **Season totals in the player panel** (NBA/WNBA `season_totals`, NFL
+    live season lines) left alone, with the rate stats carrying the
+    percentile (see the inventories).
+16. **Offseason pages** (previous-season lines and model deltas) left alone
+    (see the inventories).
+17. **MLB clutch fireman values** (`shutdowns`, `meltdowns`, `firemanIndex`)
+    left alone because the engine computes them from `composite_zscore`
+    (`mlb/mlb_clutch_leverage_engine.R:285-287`); and `strandRatePct` ranked
+    only where it comes from inherited runners (MLB inventory M-064, M-065).
+18. **Outside-provider values** (MLB `clutchScore`, `wpaTotal`) left alone
+    (LA-outside).
+19. **NFL Roster & Payroll:** positional spending and contract amounts ranked
+    (`log`/`logit`), and coaching rates ranked against the 32 head coaches
+    using the file's own `n` (NFL inventory F-074 to F-087).
+20. **MLB projection columns:** new fields named per meaning (wOBA, xFIP and
+    so on), not per generic column (`stat1_*`), since meaning depends on
+    `player_type` (MLB inventory). Existing keys are not renamed.
