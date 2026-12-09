@@ -1,9 +1,9 @@
 {
   "version": "2026-2027.1.0",
-  "lastPublished": "2026-12-08T00:38:54Z",
+  "lastPublished": "2026-12-09T18:02:23Z",
   "currentWeekNumber": 6,
-  "baselineAsOfDate": "2026-12-04T12:00:40Z",
-  "elapsedDaysSinceLastPublish": 4,
+  "baselineAsOfDate": "2026-12-08T00:38:54Z",
+  "elapsedDaysSinceLastPublish": 2,
   "leagueOperatingStatus": "NORMAL",
   "freezeDayCount": null,
   "activePhase": "Winter Meetings & Rule 5 Draft",
@@ -12,8 +12,8 @@
       "weekNumber": 6,
       "weekStartDate": "2026-12-05",
       "weekEndDate": "2026-12-11",
-      "publishDate": "2026-12-07",
-      "isQuietWeek": true,
+      "publishDate": "2026-12-09",
+      "isQuietWeek": false,
       "isFrozenWeek": false,
       "isArchived": false
     },
@@ -68,14 +68,26 @@
       "weekNumber": 6,
       "weekStartDate": "2026-12-05",
       "weekEndDate": "2026-12-11",
-      "publishDate": "2026-12-07",
-      "isQuietWeek": true,
+      "publishDate": "2026-12-09",
+      "isQuietWeek": false,
       "isFrozenWeek": false,
       "freezeDayCount": null,
       "freezeStartDate": null,
-      "stateOfPlay": "Quiet week: 0 confirmed state transitions recorded.",
-      "totalConfirmedCount": 0,
-      "confirmedChanges": [],
+      "stateOfPlay": "1 confirmed state transitions recorded across 1 club(s) (1 40-man roster moves, 0 minor-league moves). By transaction type: 1 Trade. Notable moves: Luis Urías (677, Trade).",
+      "totalConfirmedCount": 1,
+      "confirmedChanges": [
+        {
+          "date": "2026-12-08",
+          "team": "677",
+          "playerName": "Luis Urías",
+          "playerId": "B_16622",
+          "rosterTier": "MAJOR_40_MAN",
+          "transactionType": "TRADE",
+          "priorValue": "TOR",
+          "newValue": "677",
+          "sourceUrl": "https://statsapi.mlb.com/api/v1/transactions?teamId=677&transactionIds=952192"
+        }
+      ],
       "reportedClaims": [],
       "expiredClaims": [],
       "laborEvents": [],
@@ -2748,8 +2760,8 @@
     }
   ],
   "currentStateSummary": {
-    "totalConfirmedTransactions": 0,
-    "totalConfirmedCount": 0,
+    "totalConfirmedTransactions": 1,
+    "totalConfirmedCount": 1,
     "pendingReportedRumors": 0,
     "expiredRumorCount": 0,
     "cbtPayrollLeader": "NYM"
