@@ -4,6 +4,12 @@
  * "Live today" panel: the NFL in-game companion (beta).
  * Renders only when one of the page's games is scheduled for today (ET).
  * Cards are keyed by the model's game_id; the ESPN feed is read by event_id.
+ *
+ * A game's live detail (Game flow, Box score, Team stats, Drives, Key moments, Hot & cold)
+ * opens in the shared detail panel, never inline (front-office#283, decision 6). On
+ * /matchups the page's MatchupsDetailProvider owns the panel: this component opens games
+ * through it and publishes the open game's live view, which MatchupsClient shows in the
+ * panel. Rendered on its own (no provider) it opens its own panel with the live view.
  */
 import { MethodologyLink } from '@/components/MethodologyNotes';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -22,9 +28,11 @@ import { situationHomeWp, type LiveWpModel } from '@/lib/live/situationWp';
 import { activeShiftPts, adjustPregameMargin, type LiveQbRosters } from '@/lib/live/qbChange';
 import { useLiveScoreboard } from './useLiveFeed';
 import { LIVE_SCORES_UNAVAILABLE } from '@/lib/live/scoreboardFetch';
-import { GameDetail } from './GameDetail';
+import { GameDetail, type GameDetailProps } from './GameDetail';
+import { DetailPanel, useDetailQuery } from '@/components/fo-shared/DetailPanel';
+import { TeamLink } from '@/components/teamPage/TeamLink';
+import { useMatchupsDetail, useNormaliseLiveParam } from './LivePanelContext';
 import type { SeasonLine } from '@/lib/live/hotCold';
-import { consumeLiveParam } from '@/lib/live/liveDeepLink';
 import { computeAccountability, type AccountabilityGameInput } from '@/lib/live/accountability';
 import { LiveWallBanner } from './LiveWallPromo';
 
@@ -126,7 +134,7 @@ function LiveCard({ tracked, live, invalid, feedDown, sigma, model, open, onTogg
     return (
       <div className="bg-surface-raised border border-slate-800 rounded-xl p-4 text-sm" data-testid={`live-card-${tracked.game_id}`}>
         <div className="font-bold text-white">
-          {tracked.away_team} @ {tracked.home_team}
+          <TeamLink team={tracked.away_team}>{tracked.away_team}</TeamLink> @ <TeamLink team={tracked.home_team}>{tracked.home_team}</TeamLink>
         </div>
         <div className="text-slate-400 text-xs mt-1 flex items-center gap-1.5">
           <AlertTriangle className="w-3.5 h-3.5" />
@@ -149,8 +157,14 @@ function LiveCard({ tracked, live, invalid, feedDown, sigma, model, open, onTogg
     <div className="bg-surface-raised border border-slate-800 rounded-xl p-4 text-sm space-y-2" data-testid={`live-card-${tracked.game_id}`}>
       <div className="flex items-center justify-between">
         <div className="font-mono text-white">
-          <span className="font-bold">{tracked.away_team}</span> {live.away.score} <span className="text-slate-500">@</span>{' '}
-          <span className="font-bold">{tracked.home_team}</span> {live.home.score}
+          <TeamLink team={tracked.away_team} className="font-bold">
+            {tracked.away_team}
+          </TeamLink>{' '}
+          {live.away.score} <span className="text-slate-500">@</span>{' '}
+          <TeamLink team={tracked.home_team} className="font-bold">
+            {tracked.home_team}
+          </TeamLink>{' '}
+          {live.home.score}
         </div>
         <span className="text-xs text-slate-400 font-mono">{live.detail}</span>
       </div>
@@ -220,7 +234,14 @@ function LiveCard({ tracked, live, invalid, feedDown, sigma, model, open, onTogg
       <WpCurve points={history} label={`${tracked.home_team} win probability since this page opened`} />
 
       {live.state !== 'pre' && (
-        <button type="button" onClick={onToggle} className="text-xs text-accent-400 hover:underline font-mono" aria-expanded={open}>
+        <button
+          type="button"
+          onClick={onToggle}
+          className="text-xs text-accent-400 hover:underline font-mono"
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          data-testid={`live-follow-${tracked.game_id}`}
+        >
           {open ? 'Hide game detail' : 'Follow this game'}
         </button>
       )}
@@ -258,21 +279,16 @@ export function LiveToday({
     [accountabilityGames, accountabilityStartDate],
   );
   const feed = useLiveScoreboard(ids);
-  const [openId, setOpenId] = useState<string | null>(null);
 
-  // ?live=<game_id> (the landing page's "Game flow" link for a game in progress) opens that
-  // game's detail once it is on today's list, then scrolls to its card. Read once at mount.
-  const pendingLiveRef = useRef<string | null | undefined>(undefined);
-  useEffect(() => {
-    if (pendingLiveRef.current === undefined) pendingLiveRef.current = consumeLiveParam();
-    const want = pendingLiveRef.current;
-    if (!want || !today.some((g) => g.game_id === want)) return;
-    pendingLiveRef.current = null;
-    setOpenId(want);
-    requestAnimationFrame(() =>
-      document.querySelector(`[data-testid="live-card-${want}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }),
-    );
-  }, [today]);
+  // The open game is the panel's (?game=<id>). ?live=<id> deep links (the landing page's
+  // "Game flow" link, the live wall's tiles) are rewritten to ?game=<id> before the query
+  // is read, so they open the same panel. On /matchups the provider does both; on its own
+  // this component keeps its own query (the rewrite must be declared before it).
+  const shared = useMatchupsDetail();
+  useNormaliseLiveParam();
+  const ownDetail = useDetailQuery();
+  const detail = shared?.detail ?? ownDetail;
+  const openId = detail.target?.kind === 'game' ? detail.target.id : null;
   // QB-change flags reported by the followed game's detail (the only game whose plays are read).
   const shiftPts = activeShiftPts(qbRosters);
   const [qbFlags, setQbFlags] = useState<{ gameId: string; home: boolean; away: boolean } | null>(null);
@@ -296,12 +312,64 @@ export function LiveToday({
     if (!last || last.x !== x || last.y !== y) h.push({ x, y });
   }
 
+  // The live view of the open game. Rule: the game is on today's slate, the ESPN scoreboard
+  // feed has it, it has a pre-game projection, and it has kicked off (in progress, or
+  // finished today). Then the panel shows the live tabs; otherwise the archived ones.
+  const openGame = today.find((g) => g.game_id === openId) ?? null;
+  const openLive = openGame ? feed.games[openGame.event_id] : undefined;
+  const openMargin = openGame ? pregameMargin(openGame, sigma)?.margin ?? null : null;
+  const liveDetail: GameDetailProps | null = useMemo(
+    () =>
+      openGame && openLive && openMargin != null && openLive.state !== 'pre'
+        ? {
+            gameId: openGame.game_id,
+            live: openLive,
+            homeAbbr: openGame.home_team,
+            awayAbbr: openGame.away_team,
+            margin: openMargin,
+            sigma,
+            situationModel: model != null,
+            wpModel: model,
+            qbRosters,
+            seasonLines,
+            onQbChange,
+          }
+        : null,
+    [openGame, openLive, openMargin, sigma, model, qbRosters, seasonLines, onQbChange],
+  );
+  const setSharedLive = shared?.setLiveDetail;
+  useEffect(() => {
+    if (!setSharedLive) return undefined;
+    setSharedLive(liveDetail);
+    return () => setSharedLive(null);
+  }, [setSharedLive, liveDetail]);
+
+  const openFromTile = (gameId: string) => {
+    if (openId === gameId) detail.close();
+    else detail.open({ kind: 'game', id: gameId });
+  };
+
+  // Without the page's provider there is no MatchupsClient panel, so this component shows
+  // the live view in a panel of its own.
+  const ownPanel = shared ? null : (
+    <div className="contents">
+      <DetailPanel
+        target={liveDetail ? { kind: 'game', id: liveDetail.gameId } : null}
+        title={liveDetail ? `${liveDetail.awayAbbr} @ ${liveDetail.homeAbbr}` : ''}
+        onClose={detail.close}
+      >
+        {liveDetail && (
+          <div className="fo-game-panel" data-testid="game-panel" data-live="">
+            <GameDetail key={liveDetail.gameId} {...liveDetail} variant="panel" />
+          </div>
+        )}
+      </DetailPanel>
+    </div>
+  );
+
   if (today.length === 0) return null;
   const liveNow = Object.values(feed.games).filter((g) => g.state === 'in');
   const anyLive = liveNow.length > 0;
-  const openGame = today.find((g) => g.game_id === openId) ?? null;
-  const openLive = openGame ? feed.games[openGame.event_id] : undefined;
-  const openPm = openGame ? pregameMargin(openGame, sigma) : null;
 
   return (
     <section className="space-y-3" aria-labelledby="live-today-heading">
@@ -366,28 +434,13 @@ export function LiveToday({
             sigma={sigma}
             model={model}
             open={openId === g.game_id}
-            onToggle={() => setOpenId((o) => (o === g.game_id ? null : g.game_id))}
+            onToggle={() => openFromTile(g.game_id)}
             history={historyRef.current[g.game_id] ?? []}
             qbShift={qbShiftFor(g.game_id)}
           />
         ))}
       </div>
-      {openGame && openLive && openPm && openLive.state !== 'pre' && (
-        <GameDetail
-          key={openGame.game_id}
-          gameId={openGame.game_id}
-          live={openLive}
-          homeAbbr={openGame.home_team}
-          awayAbbr={openGame.away_team}
-          margin={openPm.margin}
-          sigma={sigma}
-          situationModel={model != null}
-          wpModel={model}
-          qbRosters={qbRosters}
-          seasonLines={seasonLines}
-          onQbChange={onQbChange}
-        />
-      )}
+      {ownPanel}
     </section>
   );
 }

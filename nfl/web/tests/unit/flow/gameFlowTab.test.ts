@@ -14,7 +14,7 @@ import { summaryToArchive } from '@/lib/flow/nflArchive';
 import { NflGameFlowTab, NO_REPLAY_MESSAGE } from '@/components/flow/NflGameFlowTab';
 import { REPLAY_BURST_MS } from '@/lib/flow/replay';
 import { gameSecondsAt, REGULATION_GAME_SEC } from '@/lib/live/liveClock';
-import { GameDetailModal } from '@/components/GameDetailModal';
+import { GameDetailPanel } from '@/components/gameDetail/GamePanel';
 import type { MatchupGame } from '@/lib/types';
 
 // Archived with pre-game inputs (any positive sigma; the test checks structure, not the model's numbers),
@@ -141,7 +141,7 @@ describe('NflGameFlowTab', () => {
   });
 });
 
-describe('GameDetailModal Game flow tab', () => {
+describe('Game detail panel Game flow tab', () => {
   const matchup = {
     game_id: '2026_13_CAR_TB', season: 2026, week: 13, gameday: '2026-11-30', weekday: 'Monday', gametime: '20:15',
     home_team: 'TB', home_team_name: 'Tampa Bay Buccaneers', away_team: 'CAR', away_team_name: 'Carolina Panthers',
@@ -157,7 +157,7 @@ describe('GameDetailModal Game flow tab', () => {
         : { ok: false, status: 404, json: async () => null }) as unknown as Response,
     );
     vi.stubGlobal('fetch', fetchFn);
-    render(React.createElement(GameDetailModal, { matchup, onClose: () => {}, eventIds: { '2026_13_CAR_TB': '401873094' } }));
+    render(React.createElement(GameDetailPanel, { matchup, onClose: () => {}, eventIds: { '2026_13_CAR_TB': '401873094' } }));
     fireEvent.click(screen.getByRole('tab', { name: /Game flow/ }));
     await waitFor(() => expect(screen.getByTestId('flow-chart')).toBeInTheDocument());
     expect(screen.getByRole('tabpanel')).toHaveAttribute('id', 'panel-flow');
@@ -165,7 +165,7 @@ describe('GameDetailModal Game flow tab', () => {
 
   it('says no replay is archived when the game has no ESPN event id', () => {
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 404, json: async () => null }) as unknown as Response));
-    render(React.createElement(GameDetailModal, { matchup, onClose: () => {} }));
+    render(React.createElement(GameDetailPanel, { matchup, onClose: () => {} }));
     fireEvent.click(screen.getByRole('tab', { name: /Game flow/ }));
     expect(screen.getByText(NO_REPLAY_MESSAGE)).toBeInTheDocument();
   });

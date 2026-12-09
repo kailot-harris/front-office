@@ -8,6 +8,7 @@
  * number comes from player_leaders.json; nothing is computed or filled in here.
  */
 import React, { useState } from 'react';
+import { PlayerName } from '@/components/playerDetail/PlayerName';
 import type { LeaderCard, LeaderFormat, LeaderRow, PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
 
 const COLLAPSED = 3;
@@ -91,7 +92,7 @@ function LeaderCardView({ card }: { card: LeaderCard }) {
               >
                 <span className="w-6 text-right tabular-nums text-slate-400">{r.rank}</span>
                 <span className="flex-1 truncate text-slate-100">
-                  {r.player}
+                  <PlayerName id={r.player_id} name={r.player} />
                   <span className="ml-1 text-[11px] text-slate-400">
                     {r.team}
                     {r.position ? ` · ${r.position}` : ''}

@@ -4,6 +4,7 @@ import React, { useState, useMemo, useRef, useCallback } from 'react';
 import { TeamEpaProfile } from '@/lib/types';
 import { EpaQuadrantScatter } from '@/components/EpaQuadrantScatter';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import {
   ShieldCheck,
   Search,
@@ -160,7 +161,7 @@ export const TeamsClient: React.FC<TeamsClientProps> = ({ teams, generatedAt }) 
           <div className="min-w-0">
             <div className="text-[11px] text-slate-400 uppercase font-semibold font-mono">#1 Offensive EPA</div>
             <div className="text-base font-bold text-white flex items-baseline gap-2 truncate">
-              <span className="truncate">{topOffense?.team_name}</span>
+              <span className="truncate"><TeamLink team={topOffense?.team}>{topOffense?.team_name}</TeamLink></span>
               <span className="text-xs font-semibold text-emerald-400 flex-shrink-0 font-mono">
                 +{topOffense?.off_epa_per_play.toFixed(3)}
               </span>
@@ -182,7 +183,7 @@ export const TeamsClient: React.FC<TeamsClientProps> = ({ teams, generatedAt }) 
           <div className="min-w-0">
             <div className="text-[11px] text-slate-400 uppercase font-semibold font-mono">#1 Defensive EPA</div>
             <div className="text-base font-bold text-white flex items-baseline gap-2 truncate">
-              <span className="truncate">{topDefense?.team_name}</span>
+              <span className="truncate"><TeamLink team={topDefense?.team}>{topDefense?.team_name}</TeamLink></span>
               <span className="text-xs font-semibold text-cyan-400 flex-shrink-0 font-mono">
                 {topDefense?.def_epa_per_play.toFixed(3)}
               </span>
@@ -204,7 +205,7 @@ export const TeamsClient: React.FC<TeamsClientProps> = ({ teams, generatedAt }) 
           <div className="min-w-0">
             <div className="text-[11px] text-slate-400 uppercase font-semibold font-mono">#1 Success Rate</div>
             <div className="text-base font-bold text-white flex items-baseline gap-2 truncate">
-              <span className="truncate">{topSuccessRate?.team_name}</span>
+              <span className="truncate"><TeamLink team={topSuccessRate?.team}>{topSuccessRate?.team_name}</TeamLink></span>
               <span className="text-xs font-semibold text-purple-400 flex-shrink-0 font-mono">
                 {topSuccessRate?.off_success_rate.toFixed(1)}%
               </span>
@@ -228,7 +229,7 @@ export const TeamsClient: React.FC<TeamsClientProps> = ({ teams, generatedAt }) 
           <div className="min-w-0">
             <div className="text-[11px] text-slate-400 uppercase font-semibold font-mono">#1 Explosive Rate</div>
             <div className="text-base font-bold text-white flex items-baseline gap-2 truncate">
-              <span className="truncate">{topExplosive?.team_name}</span>
+              <span className="truncate"><TeamLink team={topExplosive?.team}>{topExplosive?.team_name}</TeamLink></span>
               <span className="text-xs font-semibold text-amber-400 flex-shrink-0 font-mono">
                 {topExplosive?.off_explosive_rate != null ? `${topExplosive.off_explosive_rate.toFixed(1)}%` : 'not available'}
               </span>
@@ -478,7 +479,7 @@ export const TeamsClient: React.FC<TeamsClientProps> = ({ teams, generatedAt }) 
                         <TeamLogo team={t.team} size="sm" />
                         <div>
                           <span className="font-bold text-white group-hover:text-emerald-400 transition-colors block">
-                            {t.team_name}
+                            <TeamLink team={t.team}>{t.team_name}</TeamLink>
                           </span>
                           <span className="text-[11px] sm:text-[10px] font-mono text-slate-500">
                             {t.team}

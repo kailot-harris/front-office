@@ -4,6 +4,7 @@ import React, { useState, useMemo } from 'react';
 import { InlineDrawer } from '@/components/MethodologyNotes';
 import { TeamStanding } from '@/lib/types';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import { ChevronDown, ChevronUp, Layers, Award } from 'lucide-react';
 import { tablistKeys } from '@/lib/a11y';
 
@@ -183,7 +184,7 @@ export const WinDistributionBoxWhisker: React.FC<WinDistributionBoxWhiskerProps>
                     <TeamLogo team={team.team} size="sm" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
-                        <span className="font-bold text-xs text-slate-100 truncate">{team.team_name}</span>
+                        <span className="font-bold text-xs text-slate-100 truncate"><TeamLink team={team.team}>{team.team_name}</TeamLink></span>
                         <span className="text-[11px] sm:text-[10px] font-mono text-slate-400 font-semibold hidden md:inline">
                           {team.team}
                         </span>

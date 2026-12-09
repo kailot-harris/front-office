@@ -198,7 +198,7 @@ export default function DiagnosticsClient({ data }: DiagnosticsClientProps) {
               Sample count and realized win rate per 10% probability bucket.
             </p>
 
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Decile probability breakdown">
               <table className="w-full text-left text-xs font-mono">
                 <thead className="bg-surface/80 text-slate-400 uppercase text-[11px] sm:text-[10px] tracking-wider border-b border-slate-800">
                   <tr>
@@ -291,7 +291,7 @@ export default function DiagnosticsClient({ data }: DiagnosticsClientProps) {
           <MethodologyLink href="/diagnostics/methodology/">How checkpoints are counted →</MethodologyLink>
         </p>
 
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Weekly accuracy and loss">
           <table className="w-full text-left text-xs font-mono">
             <thead className="bg-surface/80 text-slate-400 uppercase text-[11px] sm:text-[10px] tracking-wider border-b border-slate-800">
               <tr>

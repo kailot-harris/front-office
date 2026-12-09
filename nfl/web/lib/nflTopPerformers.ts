@@ -1,7 +1,7 @@
 /**
  * Empirical Top Performers strip for the NFL Player Box Score tab.
  *
- * Mirrors NBA's Top Performers strip in GameDetailModal using only empirical
+ * Mirrors NBA's Top Performers strip in its game detail panel, using only empirical
  * box-score fields already present in games/<id>.json (no synthetic figures,
  * works identically on morning nflverse files and nightly espn_preliminary files).
  */

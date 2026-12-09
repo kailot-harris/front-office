@@ -83,14 +83,14 @@ for (const size of SIZES) {
   });
 }
 
-test('the sidebar entry opens the Momentum Board', async ({ page }) => {
+test('the Today hub tab opens the Momentum Board', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/', { waitUntil: 'networkidle' });
-  // Sidebar groups are collapsible and a collapsed group renders no links: open them first.
-  const collapsed = page.locator('aside nav button[aria-expanded="false"]');
-  while ((await collapsed.count()) > 0) await collapsed.first().click();
-  const entry = page.locator(`aside a[href="${linkHref('/momentum')}"]`).first();
-  await expect(entry).toContainText('Momentum Board');
+  // front-office#278: the sidebar links the Today hub; Momentum is a tab of that hub.
+  await page.locator('aside nav[aria-label="Main navigation"] a[data-hub="today"]').click();
+  await expect(page).toHaveURL(/\/matchups\/?$/);
+  const entry = page.getByTestId('hub-tabs').locator(`a[href="${linkHref('/momentum')}"]`);
+  await expect(entry).toContainText('Momentum');
   await entry.click();
   await expect(page).toHaveURL(/\/momentum\/?$/);
   await expect(page.locator('h1').first()).toHaveText('Momentum Board');

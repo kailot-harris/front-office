@@ -3,6 +3,7 @@
 import { useState, useMemo } from 'react';
 import { CoachingDataset, CoachingFigure, CoachProfile } from '@/lib/types';
 import { TeamLogo } from './TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import { Search, Zap, Clock, SlidersHorizontal, ChevronRight, Download } from 'lucide-react';
 import { exportToCsv } from '@/lib/exportToCsv';
 import { GlossaryTerm } from './Glossary';
@@ -360,7 +361,7 @@ export default function CoachingClient({ data }: CoachingClientProps) {
               >
                 <div className="flex items-center gap-2.5">
                   <span className="text-xs font-mono font-bold text-slate-500 w-4">#{i + 1}</span>
-                  <TeamLogo team={c.team} size="sm" />
+                  <TeamLink team={c.team}><TeamLogo team={c.team} size="sm" /></TeamLink>
                   <div>
                     <div className="text-xs font-medium text-white">{c.head_coach}</div>
                     <div className="text-[11px] sm:text-[10px] text-slate-400 font-mono">
@@ -395,7 +396,7 @@ export default function CoachingClient({ data }: CoachingClientProps) {
               >
                 <div className="flex items-center gap-2.5">
                   <span className="text-xs font-mono font-bold text-slate-500 w-4">#{i + 1}</span>
-                  <TeamLogo team={c.team} size="sm" />
+                  <TeamLink team={c.team}><TeamLogo team={c.team} size="sm" /></TeamLink>
                   <div>
                     <div className="text-xs font-medium text-white">{c.head_coach}</div>
                     <div className="text-[11px] sm:text-[10px] text-slate-400 font-mono">
@@ -428,7 +429,7 @@ export default function CoachingClient({ data }: CoachingClientProps) {
               >
                 <div className="flex items-center gap-2.5">
                   <span className="text-xs font-mono font-bold text-slate-500 w-4">#{i + 1}</span>
-                  <TeamLogo team={c.team} size="sm" />
+                  <TeamLink team={c.team}><TeamLogo team={c.team} size="sm" /></TeamLink>
                   <div>
                     <div className="text-xs font-medium text-white">{c.head_coach}</div>
                     <div className="text-[11px] sm:text-[10px] text-slate-400 font-mono">
@@ -526,7 +527,7 @@ export default function CoachingClient({ data }: CoachingClientProps) {
                   >
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
-                        <TeamLogo team={c.team} size="xs" />
+                        <TeamLink team={c.team}><TeamLogo team={c.team} size="xs" /></TeamLink>
                         <span className="font-bold text-white">{c.team}</span>
                       </div>
                     </td>
@@ -562,7 +563,7 @@ export default function CoachingClient({ data }: CoachingClientProps) {
         <div className="bg-surface-raised/90 border border-emerald-500/50 rounded-xl p-5 shadow-2xl relative">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-4 border-b border-slate-800 gap-4">
             <div className="flex items-center gap-4">
-              <TeamLogo team={selectedCoach.team} size="xl" />
+              <TeamLink team={selectedCoach.team}><TeamLogo team={selectedCoach.team} size="xl" /></TeamLink>
               <div>
                 <h2 className="text-xl font-bold text-white flex items-center gap-2">
                   {selectedCoach.head_coach}

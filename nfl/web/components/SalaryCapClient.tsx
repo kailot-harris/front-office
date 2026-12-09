@@ -3,6 +3,7 @@
 import { useState, useMemo } from 'react';
 import { SalaryCapDataset, TeamCapProfile } from '@/lib/types';
 import { TeamLogo } from './TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import { Search, DollarSign, PieChart, Layers, Award, Download } from 'lucide-react';
 import { exportToCsv } from '@/lib/exportToCsv';
 import { money } from '@/lib/format';
@@ -281,7 +282,7 @@ export default function SalaryCapClient({ data }: SalaryCapClientProps) {
                         >
                           <td className="px-4 py-2.5">
                             <div className="flex items-center gap-2">
-                              <TeamLogo team={t.team} size="xs" />
+                              <TeamLink team={t.team}><TeamLogo team={t.team} size="xs" /></TeamLink>
                               <span className="font-bold text-white">{t.team}</span>
                               <span className="text-[11px] sm:text-[10px] text-slate-500 font-sans">
                                 ({t.total_active_contracts} deals)
@@ -308,7 +309,7 @@ export default function SalaryCapClient({ data }: SalaryCapClientProps) {
                 <div>
                   <div className="flex items-center justify-between pb-3 border-b border-slate-800 mb-4">
                     <div className="flex items-center gap-3">
-                      <TeamLogo team={selectedTeam.team} size="md" />
+                      <TeamLink team={selectedTeam.team}><TeamLogo team={selectedTeam.team} size="md" /></TeamLink>
                       <div>
                         <h2 className="text-base font-bold text-white">
                           {selectedTeam.team} Cap Allocation
@@ -417,7 +418,7 @@ export default function SalaryCapClient({ data }: SalaryCapClientProps) {
                     <td className="px-3 py-2.5 text-cyan-400">{c.position}</td>
                     <td className="px-3 py-2.5">
                       <div className="flex items-center gap-1.5">
-                        <TeamLogo team={c.team} size="xs" />
+                        <TeamLink team={c.team}><TeamLogo team={c.team} size="xs" /></TeamLink>
                         <span className="text-slate-300 font-semibold">{c.team}</span>
                       </div>
                     </td>

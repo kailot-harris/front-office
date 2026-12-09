@@ -19,6 +19,7 @@ import { PlayoffsClient } from '../../components/PlayoffsClient';
 import { PlayoffBracketSimulator } from '../../components/PlayoffBracketSimulator';
 import { TeamLogo } from '../../components/TeamLogo';
 import { Sidebar } from '../../components/Sidebar';
+import { SPORT_CONFIG } from '../../lib/foSportConfig';
 import { NFL_TEAMS_METADATA } from '../../lib/teams';
 import { coachingDataset, diagnostics, media, playoffs, salaryCap } from '../helpers/datasets';
 import { COACHING_FIGURE_KEYS } from '../contracts/schemas';
@@ -83,23 +84,26 @@ describe('Sidebar', () => {
   // #82: every real page under app/ (forwarding stubs excluded), read from disk.
   const ROUTES = servedRoutes();
 
-  it('links to every route the app actually serves', () => {
+  it('reaches every route the app actually serves through a hub (sidebar link or hub tab)', () => {
     const { container } = render(<Sidebar />);
-    for (const btn of Array.from(container.querySelectorAll('aside nav button[aria-expanded="false"]'))) {
-      fireEvent.click(btn);
-    }
     const hrefs = Array.from(container.querySelectorAll('a')).map((a) => a.getAttribute('href'));
-    // #226: sub-pages linked from their parent page (RouteSpec.linkedFrom) are not in the sidebar.
+    // front-office#278: the sidebar links each hub's first tab; the hub tab bar reaches the rest.
+    for (const h of SPORT_CONFIG.hubs) expect(hrefs, `no sidebar link to the ${h.label} hub`).toContain(h.tabs[0].href);
+    const tabs = SPORT_CONFIG.hubs.flatMap((h) => h.tabs.map((t) => t.href));
+    // #226: sub-pages linked from their parent page (RouteSpec.linkedFrom) are not tabs.
     for (const route of sidebarRoutes()) {
-      expect(hrefs, `no sidebar link to ${route}`).toContain(route);
+      expect(tabs, `no hub tab for ${route}`).toContain(route);
+    }
+  });
+
+  it('gives every hub tab a route the app serves', () => {
+    for (const tab of SPORT_CONFIG.hubs.flatMap((h) => h.tabs)) {
+      expect(ROUTES, `hub tab ${tab.label} points at ${tab.href}, which has no page`).toContain(tab.href);
     }
   });
 
   it('links nowhere that the app does not serve', () => {
     const { container } = render(<Sidebar />);
-    for (const btn of Array.from(container.querySelectorAll('aside nav button[aria-expanded="false"]'))) {
-      fireEvent.click(btn);
-    }
     const internal = Array.from(container.querySelectorAll('a'))
       // #212: sport switcher links point at the other sport apps on purpose.
       .filter((a) => !a.closest('nav[aria-label="Switch sport"]'))

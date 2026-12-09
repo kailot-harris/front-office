@@ -6,24 +6,29 @@
  * (every page is a data table plus logo images plus unlabelled icon buttons).
  */
 import { expect, test } from '@playwright/test';
-import { ROUTES } from './routes';
+import { ROUTES, SCOPED_ROUTES } from './routes';
 
 test.describe('accessibility baseline', () => {
-  for (const route of ROUTES) {
-    test.describe(route.path, () => {
-      test('declares a language and a unique page title', async ({ page }) => {
-        await page.goto(route.path, { waitUntil: 'domcontentloaded' });
-        expect(await page.locator('html').getAttribute('lang')).toBe('en');
-        expect((await page.title()).length, 'page title is too short to be useful').toBeGreaterThan(10);
+  // One page load per route, with each check as its own step (front-office#306).
+  // These were nine tests per route plus the broken-image test, each loading the
+  // page again: about 180s of test time on a pull request. `expect.soft` keeps
+  // every check reporting on its own, so one failure does not hide the others.
+  // The page is checked after networkidle, as the slowest of the old tests did;
+  // the Tab check runs after the read-only checks and before the scrolling one.
+  for (const route of SCOPED_ROUTES) {
+    test(`${route.path} meets the accessibility baseline and loads every image`, async ({ page }) => {
+      await page.goto(route.path, { waitUntil: 'networkidle' });
+
+      await test.step('declares a language and a unique page title', async () => {
+        expect.soft(await page.locator('html').getAttribute('lang')).toBe('en');
+        expect.soft((await page.title()).length, 'page title is too short to be useful').toBeGreaterThan(10);
       });
 
-      test('has exactly one <h1>', async ({ page }) => {
-        await page.goto(route.path, { waitUntil: 'domcontentloaded' });
-        expect(await page.locator('h1').count(), `${route.path} should have exactly one <h1>`).toBe(1);
+      await test.step('has exactly one <h1>', async () => {
+        expect.soft(await page.locator('h1').count(), `${route.path} should have exactly one <h1>`).toBe(1);
       });
 
-      test('does not skip a heading level', async ({ page }) => {
-        await page.goto(route.path, { waitUntil: 'networkidle' });
+      await test.step('does not skip a heading level', async () => {
         const levels = await page.locator('h1,h2,h3,h4,h5,h6').evaluateAll((els) =>
           els.map((el) => Number(el.tagName.slice(1))),
         );
@@ -31,16 +36,14 @@ test.describe('accessibility baseline', () => {
         for (let i = 1; i < levels.length; i++) {
           if (levels[i] - levels[i - 1] > 1) skips.push(`h${levels[i - 1]} -> h${levels[i]} at index ${i}`);
         }
-        expect(skips, `${route.path} skips heading levels`).toEqual([]);
+        expect.soft(skips, `${route.path} skips heading levels`).toEqual([]);
       });
 
-      test('exposes a main landmark', async ({ page }) => {
-        await page.goto(route.path, { waitUntil: 'domcontentloaded' });
-        expect(await page.locator('main').count()).toBeGreaterThan(0);
+      await test.step('exposes a main landmark', async () => {
+        expect.soft(await page.locator('main').count()).toBeGreaterThan(0);
       });
 
-      test('every image declares alt text', async ({ page }) => {
-        await page.goto(route.path, { waitUntil: 'networkidle' });
+      await test.step('every image declares alt text', async () => {
         // The defect is a MISSING alt attribute, which makes a screen reader
         // announce the filename. An explicit `alt=""` is the correct markup for
         // a decorative image and must pass: the sport icons in the sidebar sit
@@ -53,11 +56,10 @@ test.describe('accessibility baseline', () => {
             .map((img) => (img as HTMLImageElement).currentSrc || (img as HTMLImageElement).src)
             .slice(0, 5),
         );
-        expect(missing, `${route.path} has images with no alt attribute`).toEqual([]);
+        expect.soft(missing, `${route.path} has images with no alt attribute`).toEqual([]);
       });
 
-      test('every form control has an accessible name', async ({ page }) => {
-        await page.goto(route.path, { waitUntil: 'networkidle' });
+      await test.step('every form control has an accessible name', async () => {
         const unlabelled = await page.locator('input, select, textarea').evaluateAll((els) =>
           els
             .filter((el) => {
@@ -75,11 +77,10 @@ test.describe('accessibility baseline', () => {
             .map((el) => `${el.tagName.toLowerCase()}[type=${(el as HTMLInputElement).type ?? '?'}]`)
             .slice(0, 5),
         );
-        expect(unlabelled, `${route.path} has form controls with no accessible name`).toEqual([]);
+        expect.soft(unlabelled, `${route.path} has form controls with no accessible name`).toEqual([]);
       });
 
-      test('every button has an accessible name', async ({ page }) => {
-        await page.goto(route.path, { waitUntil: 'networkidle' });
+      await test.step('every button has an accessible name', async () => {
         const unnamed = await page.locator('button').evaluateAll((els) =>
           els
             .filter((el) => {
@@ -94,54 +95,49 @@ test.describe('accessibility baseline', () => {
             .map((el) => (el.outerHTML.slice(0, 90)))
             .slice(0, 5),
         );
-        expect(
+        expect.soft(
           unnamed,
           `${route.path} has icon-only buttons with no aria-label — a screen reader announces them as "button"`,
         ).toEqual([]);
       });
 
-      test('is keyboard reachable: tabbing moves focus into the page', async ({ page }) => {
-        await page.goto(route.path, { waitUntil: 'networkidle' });
-        await page.keyboard.press('Tab');
-        const tag = await page.evaluate(() => document.activeElement?.tagName.toLowerCase() ?? 'body');
-        expect(tag, `${route.path}: the first Tab did not reach a focusable element`).not.toBe('body');
-      });
-
-      test('data tables have header cells', async ({ page }) => {
-        await page.goto(route.path, { waitUntil: 'networkidle' });
+      await test.step('data tables have header cells', async () => {
         const tablesWithoutHeaders = await page.locator('table').evaluateAll((tables) =>
           tables.filter((t) => t.querySelectorAll('th').length === 0).length,
         );
-        expect(tablesWithoutHeaders, `${route.path} has a <table> with no <th>`).toBe(0);
+        expect.soft(tablesWithoutHeaders, `${route.path} has a <table> with no <th>`).toBe(0);
+      });
+
+      await test.step('is keyboard reachable: tabbing moves focus into the page', async () => {
+        await page.keyboard.press('Tab');
+        const tag = await page.evaluate(() => document.activeElement?.tagName.toLowerCase() ?? 'body');
+        expect.soft(tag, `${route.path}: the first Tab did not reach a focusable element`).not.toBe('body');
+      });
+
+      await test.step('loads every image it renders', async () => {
+        // Give lazy-loaded logos a chance to resolve.
+        await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+        await page.waitForTimeout(1200);
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.waitForTimeout(300);
+
+        const broken = await page.locator('img').evaluateAll((imgs) =>
+          imgs
+            .filter((el) => {
+              const img = el as HTMLImageElement;
+              // naturalWidth === 0 after completion means the fetch failed.
+              return img.complete && img.naturalWidth === 0;
+            })
+            .map((el) => (el as HTMLImageElement).src)
+            .slice(0, 8),
+        );
+        expect.soft(broken, `${route.path} renders broken images`).toEqual([]);
       });
     });
   }
 });
 
 test.describe('asset integrity in the browser', () => {
-  for (const route of ROUTES) {
-    test(`${route.path} loads every image it renders`, async ({ page }) => {
-      await page.goto(route.path, { waitUntil: 'networkidle' });
-      // Give lazy-loaded logos a chance to resolve.
-      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-      await page.waitForTimeout(1200);
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await page.waitForTimeout(300);
-
-      const broken = await page.locator('img').evaluateAll((imgs) =>
-        imgs
-          .filter((el) => {
-            const img = el as HTMLImageElement;
-            // naturalWidth === 0 after completion means the fetch failed.
-            return img.complete && img.naturalWidth === 0;
-          })
-          .map((el) => (el as HTMLImageElement).src)
-          .slice(0, 8),
-      );
-      expect(broken, `${route.path} renders broken images`).toEqual([]);
-    });
-  }
-
   test('gallery media files all resolve over HTTP', async ({ page, request }) => {
     await page.goto('/gallery', { waitUntil: 'networkidle' });
     const srcs = [

@@ -14,7 +14,7 @@
  *     and not a question about its x offset alone.
  */
 import { devices, expect, test, type Page } from '@playwright/test';
-import { ROUTES, linkHref } from './routes';
+import { ROUTES, SCOPED_ROUTES, linkHref } from './routes';
 
 test.use({ ...devices['Pixel 7'] });
 
@@ -45,8 +45,9 @@ async function drawerLinkX(page: Page, path: string): Promise<number | null> {
   );
 }
 
+// /matchups is the Today hub's link, so the drawer always carries it (front-office#278).
 const isDrawerOpen = async (page: Page) => {
-  const x = await drawerLinkX(page, '/teams');
+  const x = await drawerLinkX(page, '/matchups');
   return x !== null && x >= 0;
 };
 
@@ -54,7 +55,7 @@ test.describe('mobile navigation drawer', () => {
   test('is not rendered until the hamburger is tapped', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
     expect(
-      await drawerLinkX(page, '/teams'),
+      await drawerLinkX(page, '/matchups'),
       'a drawer nav panel is in the DOM before the hamburger was tapped',
     ).toBeNull();
   });
@@ -67,24 +68,51 @@ test.describe('mobile navigation drawer', () => {
     expect(name, 'the mobile menu button is icon-only with no accessible name').not.toBe('');
   });
 
-  test('the hamburger opens the drawer and reveals every route', async ({ page }) => {
+  test('the hamburger opens the drawer and reveals every hub', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
     await toggle(page).click();
     await page.waitForTimeout(400);
 
     expect(await isDrawerOpen(page), 'the drawer did not open').toBe(true);
 
-    // The drawer's groups are collapsible (#230/#231) and a collapsed group does not
-    // render its links, so open every group before looking for each route.
-    const collapsed = page.locator(`${PANEL} nav button[aria-expanded="false"]`);
-    while ((await collapsed.count()) > 0) await collapsed.first().click();
-
-    // #226: sub-pages linked from their parent page (RouteSpec.linkedFrom) are not in the drawer.
-    for (const route of ROUTES.filter((r) => r.linkedFrom === undefined)) {
-      const x = await drawerLinkX(page, route.path);
-      expect(x, `${route.path} is not present in the mobile drawer`).not.toBeNull();
-      expect(x!, `${route.path} is in the drawer but off-screen at x=${x}`).toBeGreaterThanOrEqual(0);
+    // front-office#278: the drawer lists the sport home link and the 5 hubs (each hub's
+    // first page); every other page is a tab in its hub's tab bar (hubs.spec.ts).
+    const labels = await page.locator(`${PANEL} nav[aria-label="Main navigation"] a[data-hub]`).allTextContents();
+    expect(labels.map((l) => l.trim())).toEqual(['Today', 'Standings & Playoffs', 'Players', 'Roster & Payroll', 'Model']);
+    for (const path of ['/', '/matchups', '/players', '/cap-sheet', '/diagnostics']) {
+      const x = await drawerLinkX(page, path);
+      expect(x, `${path} is not present in the mobile drawer`).not.toBeNull();
+      expect(x!, `${path} is in the drawer but off-screen at x=${x}`).toBeGreaterThanOrEqual(0);
     }
+  });
+
+  test('a hub tab reaches a page that is not in the drawer', async ({ page }) => {
+    await page.goto('/', { waitUntil: 'networkidle' });
+    await toggle(page).click();
+    await page.waitForTimeout(400);
+    await page.locator(`${PANEL} a[data-hub="players"]`).click();
+    await expect(page).toHaveURL(/\/players\/?$/);
+    const tabs = page.getByTestId('hub-tabs');
+    const passing = tabs.getByRole('link', { name: /spatial charts/i });
+    await passing.scrollIntoViewIfNeeded();
+    await passing.click();
+    await expect(page).toHaveURL(/\/passing\/?$/);
+    await expect(tabs.getByRole('link', { name: /spatial charts/i })).toHaveAttribute('aria-current', 'page');
+  });
+
+  test('the hub tab bar is one sideways-scrolling row with the active tab in view', async ({ page }) => {
+    await page.goto('/passing', { waitUntil: 'load' });
+    const row = page.getByTestId('hub-tabs').locator('div').first();
+    const box = await row.evaluate((el) => {
+      const tabs = Array.from(el.querySelectorAll('a'));
+      const tops = new Set(tabs.map((a) => Math.round(a.getBoundingClientRect().top)));
+      const active = el.querySelector('a[aria-current="page"]')!.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      return { rows: tops.size, overflow: getComputedStyle(el).overflowX, inView: active.left >= r.left - 1 && active.right <= r.right + 1 };
+    });
+    expect(box.rows).toBe(1);
+    expect(box.overflow).toBe('auto');
+    expect(box.inView).toBe(true);
   });
 
   test('tapping a drawer link navigates and closes the drawer', async ({ page }) => {
@@ -142,7 +170,7 @@ test.describe('mobile navigation drawer', () => {
 });
 
 test.describe('every route is usable on a phone', () => {
-  for (const route of ROUTES) {
+  for (const route of SCOPED_ROUTES) {
     test(`${route.path} renders its data and does not scroll sideways`, async ({ page }) => {
       await page.goto(route.path, { waitUntil: 'networkidle' });
 

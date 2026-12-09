@@ -276,13 +276,13 @@ describe('Contract Suite: Waterfall Sum, Additivity & Entering Baselines (Issue 
       }
     });
 
-    it('asserts zero banned betting terminology in GameDetailModal component source', () => {
-      const modalSourcePath = path.join(REPO_WEB_ROOT, 'components', 'GameDetailModal.tsx');
-      const rawText = fs.readFileSync(modalSourcePath, 'utf8');
+    it('asserts zero banned betting terminology in the game panel component source', () => {
+      const panelSourcePath = path.join(REPO_WEB_ROOT, 'components', 'gameDetail', 'GamePanel.tsx');
+      const rawText = fs.readFileSync(panelSourcePath, 'utf8');
       const match = rawText.match(BANNED_BETTING_REGEX);
       expect(
         match,
-        `Forbidden betting term '${match?.[0]}' found in GameDetailModal.tsx`,
+        `Forbidden betting term '${match?.[0]}' found in gameDetail/GamePanel.tsx`,
       ).toBeNull();
     });
   });

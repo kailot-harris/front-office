@@ -231,6 +231,16 @@ describe('seasonLinesFromExport', () => {
     expect(codes.size).toBeGreaterThan(20);
     expect(codes.has('LAR') && codes.has('WSH')).toBe(false);
   });
+
+  it('carries the GSIS id, so a live box-score name can open the player panel (front-office#285)', () => {
+    const lines = seasonLinesFromExport(raw);
+    const firstId = String(raw.players.espn_athlete_id[0]);
+    expect(lines[firstId].gsisId).toBe(String(raw.players.gsis_id[0]));
+    // Without the column the field is simply absent.
+    const { gsis_id: _drop, ...noGsis } = raw.players;
+    const plain = seasonLinesFromExport({ players: noGsis });
+    expect(plain[firstId].gsisId).toBeUndefined();
+  });
 });
 
 describe('the thresholds', () => {

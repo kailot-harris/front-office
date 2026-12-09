@@ -22,6 +22,7 @@ import {
   Activity,
 } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import { WinDistributionBoxWhisker } from '@/components/WinDistributionBoxWhisker';
 import { exportToCsv } from '@/lib/exportToCsv';
 import { activateOnKey, ariaSort, tablistKeys } from '@/lib/a11y';
@@ -316,7 +317,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
           <div className="min-w-0">
             <div className="text-[11px] text-slate-400 uppercase font-semibold font-mono">Super Bowl Favorite</div>
             <div className="text-base font-bold text-white flex items-baseline gap-2 truncate">
-              <span className="truncate">{topSbFavorite?.team_name ?? '—'}</span>
+              <span className="truncate"><TeamLink team={topSbFavorite?.team}>{topSbFavorite?.team_name ?? '—'}</TeamLink></span>
               <span className="text-xs font-semibold text-amber-400 flex-shrink-0 font-mono">
                 {topSbFavorite ? `${(topSbFavorite.super_bowl_prob * 100).toFixed(1)}%` : '—'}
               </span>
@@ -340,7 +341,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
           <div className="min-w-0">
             <div className="text-[11px] text-slate-400 uppercase font-semibold font-mono">#1 Power Rating</div>
             <div className="text-base font-bold text-white flex items-baseline gap-2 truncate">
-              <span className="truncate">{topPowerTeam?.team_name ?? '—'}</span>
+              <span className="truncate"><TeamLink team={topPowerTeam?.team}>{topPowerTeam?.team_name ?? '—'}</TeamLink></span>
               <span className="text-xs font-semibold text-emerald-400 flex-shrink-0 font-mono">
                 {topPowerTeam ? `+${topPowerTeam.power_rating.toFixed(2)} pts` : '—'}
               </span>
@@ -364,7 +365,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
           <div className="min-w-0">
             <div className="text-[11px] text-slate-400 uppercase font-semibold font-mono">Top Point Differential</div>
             <div className="text-base font-bold text-white flex items-baseline gap-2 truncate">
-              <span className="truncate">{topPointDiffTeam?.team_name ?? '—'}</span>
+              <span className="truncate"><TeamLink team={topPointDiffTeam?.team}>{topPointDiffTeam?.team_name ?? '—'}</TeamLink></span>
               <span className="text-xs font-semibold text-cyan-400 flex-shrink-0 font-mono">
                 {topPointDiffTeam ? `+${topPointDiffTeam.point_diff} pts` : '—'}
               </span>
@@ -388,7 +389,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
           <div className="min-w-0">
             <div className="text-[11px] text-slate-400 uppercase font-semibold font-mono">Playoff Equity Leader</div>
             <div className="text-base font-bold text-white flex items-baseline gap-2 truncate">
-              <span className="truncate">{topPlayoffLock?.team_name ?? '—'}</span>
+              <span className="truncate"><TeamLink team={topPlayoffLock?.team}>{topPlayoffLock?.team_name ?? '—'}</TeamLink></span>
               <span className="text-xs font-semibold text-purple-400 flex-shrink-0 font-mono">
                 {topPlayoffLock && topPlayoffLock.playoff_prob !== null ? `${(topPlayoffLock.playoff_prob * 100).toFixed(1)}%` : '—'}
               </span>
@@ -428,7 +429,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                   <span className="text-[11px] sm:text-[10px] font-mono font-bold text-slate-500 w-3">#{idx + 1}</span>
                   <TeamLogo team={t.team} size="sm" />
                   <div className="min-w-0">
-                    <span className="font-bold text-xs text-white block truncate">{t.team_name}</span>
+                    <span className="font-bold text-xs text-white block truncate"><TeamLink team={t.team}>{t.team_name}</TeamLink></span>
                     <span className="text-[11px] sm:text-[10px] font-mono text-slate-400">
                       {t.actual.wins}-{t.actual.losses}{t.actual.ties > 0 ? `-${t.actual.ties}` : ''} ({(t.actual_win_pct * 100).toFixed(0)}%)
                     </span>
@@ -472,7 +473,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                   <span className="text-[11px] sm:text-[10px] font-mono font-bold text-slate-500 w-3">#{idx + 1}</span>
                   <TeamLogo team={t.team} size="sm" />
                   <div className="min-w-0">
-                    <span className="font-bold text-xs text-white block truncate">{t.team_name}</span>
+                    <span className="font-bold text-xs text-white block truncate"><TeamLink team={t.team}>{t.team_name}</TeamLink></span>
                     <span className="text-[11px] sm:text-[10px] font-mono text-slate-400">
                       {t.actual.wins}-{t.actual.losses}{t.actual.ties > 0 ? `-${t.actual.ties}` : ''} ({(t.actual_win_pct * 100).toFixed(0)}%)
                     </span>
@@ -652,7 +653,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                     <div className="flex items-center gap-2.5 min-w-0">
                       <TeamLogo team={team.team} size="md" />
                       <div className="min-w-0">
-                        <span className="font-bold text-sm text-white block truncate">{team.team_name}</span>
+                        <span className="font-bold text-sm text-white block truncate"><TeamLink team={team.team}>{team.team_name}</TeamLink></span>
                         <span className="text-[11px] sm:text-[10px] text-slate-400 font-mono">
                           {team.division} • Rank #{team.rank}
                         </span>
@@ -1049,7 +1050,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                         <TeamLogo team={team.team} size="sm" />
                         <div>
                           <span className="font-bold text-white group-hover:text-emerald-400 transition-colors block">
-                            {team.team_name}
+                            <TeamLink team={team.team}>{team.team_name}</TeamLink>
                           </span>
                           <span className="text-[11px] sm:text-[10px] font-mono text-slate-500">
                             {team.team}
@@ -1225,7 +1226,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                           <TeamLogo team={team.team} size="sm" />
                           <div className="min-w-0">
                             <span className="font-semibold text-xs text-white block truncate">
-                              {team.team_name}
+                              <TeamLink team={team.team}>{team.team_name}</TeamLink>
                             </span>
                             {tableMode === 'reality' ? (
                               <span className="text-[11px] sm:text-[10px] font-mono text-slate-400">

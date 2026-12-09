@@ -1,8 +1,10 @@
 'use client';
 
 /**
- * Full-width detail panel for the one live game the reader is following, with
- * six tabs: game flow, box score, team stats, drives, key moments, and hot & cold.
+ * Live view of one game, with six tabs: game flow, box score, team stats, drives,
+ * key moments, and hot & cold. On /matchups it renders inside the shared detail panel
+ * (variant "panel", front-office#283): one column, the tab row and wide tables scroll
+ * sideways. Team names link to the team pages (front-office#286).
  * Everything is read or computed in the browser from the ESPN summary
  * (drives, plays, box score); nothing is stored.
  */
@@ -16,6 +18,8 @@ import { keyMoments, type MomentsContext, type PlayKind, type Run } from '@/lib/
 import { playHomeWps } from '@/lib/live/playWp';
 import type { LiveWpModel, LiveWpState } from '@/lib/live/situationWp';
 import { useLiveSummary } from './useLiveFeed';
+import { TeamLink } from '@/components/teamPage/TeamLink';
+import { PlayerName } from '@/components/playerDetail/PlayerName';
 import { detectQbChange, type LiveQbRosters, type QbChangeState } from '@/lib/live/qbChange';
 import { COLD_MIN_TOUCHES, GAME_SHARE_FLOOR, gameLinesFromBox, gameShare, HOT_MIN_TOUCHES, hotCold, MARGIN_SHARE, MARGIN_YARDS, type SeasonLine } from '@/lib/live/hotCold';
 
@@ -46,6 +50,8 @@ export interface GameDetailProps {
   seasonLines?: Readonly<Record<string, SeasonLine>> | null;
   /** Called with which teams have an active QB change, so the card's live number can apply the fitted shift. */
   onQbChange?: (flags: { home: boolean; away: boolean }) => void;
+  /** "panel": inside the shared detail panel (no card chrome, tab row scrolls sideways). Default "card". */
+  variant?: 'card' | 'panel';
 }
 
 const playClock = (p: { period: number; clockSec: number }) => `${periodLabel(p.period)} ${formatClock(p.clockSec)}`;
@@ -121,14 +127,16 @@ function FlowTab({
   );
 }
 
-function BoxTeamTables({ team }: { team: BoxTeam }) {
+function BoxTeamTables({ team, season }: { team: BoxTeam; season?: Readonly<Record<string, SeasonLine>> | null }) {
   const cats = team.categories.filter((c) => c.rows.length > 0);
   return (
     <div className="space-y-3 min-w-0" data-testid={`box-${team.abbr}`}>
-      <div className="text-sm font-bold text-white">{team.abbr}</div>
+      <div className="text-sm font-bold text-white">
+        <TeamLink team={team.abbr}>{team.abbr}</TeamLink>
+      </div>
       {cats.length === 0 && <div className="text-xs text-slate-400">No stats yet.</div>}
       {cats.map((c) => (
-        <div key={c.name} className="overflow-x-auto">
+        <div key={c.name} className="overflow-x-auto" tabIndex={0} role="region" aria-label={`${team.abbr} ${c.label}`}>
           <table className="w-full text-xs font-mono text-slate-300" data-testid={`box-${team.abbr}-${c.name}`}>
             <thead>
               <tr>
@@ -143,7 +151,10 @@ function BoxTeamTables({ team }: { team: BoxTeam }) {
             <tbody>
               {c.rows.map((r) => (
                 <tr key={r.id} className="border-t border-slate-800/60">
-                  <td className={tdName}>{r.name}</td>
+                  <td className={tdName}>
+                    {/* Box rows carry ESPN ids; the season export maps them to the panel's GSIS id. */}
+                    <PlayerName id={season?.[r.id]?.gsisId} name={r.name} className="inline-flex items-center min-h-6" />
+                  </td>
                   {r.stats.map((v, i) => (
                     <td key={i} className={td}>
                       {v}
@@ -162,14 +173,14 @@ function BoxTeamTables({ team }: { team: BoxTeam }) {
 function TeamStatsTab({ lines, awayId }: { lines: TeamStatLine[]; awayId: string }) {
   const ordered = [...lines].sort((a, b) => Number(b.teamId === awayId) - Number(a.teamId === awayId));
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Team stats">
       <table className="w-full max-w-xl text-xs font-mono text-slate-300" data-testid="team-stats">
         <thead>
           <tr>
             <th className={thName}>Stat</th>
             {ordered.map((l) => (
               <th key={l.teamId} className={th}>
-                {l.abbr}
+                <TeamLink team={l.abbr}>{l.abbr}</TeamLink>
               </th>
             ))}
           </tr>
@@ -318,7 +329,7 @@ export function DrivesTab({ drives, plays, homeId, awayId, homeWps, kickoffHomeW
           <DriveHeatStrip drives={drives} heat={result.drives} scale={scale} teams={teams} />
         </div>
       )}
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Drives">
         <table className="w-full text-xs font-mono text-slate-300" data-testid="drives">
           <thead>
             <tr>
@@ -341,7 +352,12 @@ export function DrivesTab({ drives, plays, homeId, awayId, homeWps, kickoffHomeW
                   style={driveRowStyle(swing, scale)}
                   data-swing={swing ?? ''}
                 >
-                  <td className={`${tdName} font-bold`}>{d.abbr}</td>
+                  <td className={`${tdName} font-bold`}>
+                    {/* A 24px target: drive rows are dense, and axe's target-size rule (WCAG 2.5.8) needs the room. */}
+                    <TeamLink team={d.abbr} className="inline-flex min-h-[24px] min-w-[24px] items-center">
+                      {d.abbr}
+                    </TeamLink>
+                  </td>
                   <td className={td}>{d.period != null ? periodLabel(d.period) : '–'}</td>
                   <td className={td}>{d.startClock || '–'}</td>
                   <td className={td}>{d.startText || '–'}</td>
@@ -448,7 +464,10 @@ function MomentsTab({
             <ol className="text-xs text-slate-300 space-y-1" data-testid="key-defensive">
               {km.defensive.map((d) => (
                 <li key={d.seq} className="font-mono" data-kind={d.kind}>
-                  {kindTag(d.kind)} <span className="font-bold">{abbr(d.side)}</span>{' '}
+                  {kindTag(d.kind)}{' '}
+                  <TeamLink team={abbr(d.side)} className="font-bold">
+                    {abbr(d.side)}
+                  </TeamLink>{' '}
                   <span className="text-emerald-300">+{(d.gain * 100).toFixed(1)}% win probability</span> <span className="text-slate-500">{playClock(d)}</span> {d.text}
                 </li>
               ))}
@@ -462,7 +481,14 @@ function MomentsTab({
           <ul className="text-xs text-slate-300 space-y-1" data-testid="key-turnovers">
             {km.turnovers.map((t) => (
               <li key={t.seq} className="font-mono">
-                <span className="text-slate-500">{playClock(t)}</span> {t.teamId && abbrById[t.teamId] ? <span className="font-bold">{abbrById[t.teamId]}: </span> : null}
+                <span className="text-slate-500">{playClock(t)}</span> {t.teamId && abbrById[t.teamId] ? (
+                  <>
+                    <TeamLink team={abbrById[t.teamId]} className="font-bold">
+                      {abbrById[t.teamId]}
+                    </TeamLink>
+                    <span className="font-bold">: </span>
+                  </>
+                ) : null}
                 {t.text}
               </li>
             ))}
@@ -516,8 +542,10 @@ export function HotColdTab({
       <div className="grid gap-4 xl:grid-cols-2">
         {teams.map((team) => (
           <div key={team.teamId} className="space-y-1 min-w-0">
-            <div className="text-sm font-bold text-white">{abbrById[team.teamId] ?? team.abbr}</div>
-            <div className="overflow-x-auto">
+            <div className="text-sm font-bold text-white">
+              <TeamLink team={abbrById[team.teamId] ?? team.abbr}>{abbrById[team.teamId] ?? team.abbr}</TeamLink>
+            </div>
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={`${abbrById[team.teamId] ?? team.abbr} hot and cold`}>
               <table className="w-full text-xs font-mono text-slate-300" data-testid={`hotcold-${abbrById[team.teamId] ?? team.abbr}`}>
                 <thead>
                   <tr>
@@ -533,7 +561,7 @@ export function HotColdTab({
                   {hotCold(gameLinesFromBox(team), season, share).map((r) => (
                     <tr key={r.id} className="border-t border-slate-800/60">
                       <td className={tdName}>
-                        {r.name}
+                        <PlayerName id={season[r.id]?.gsisId} name={r.name} className="inline-flex items-center min-h-6" />
                         {r.position && <span className="ml-1 text-[10px] text-slate-500">{r.position}</span>}
                         {label[r.status] && (
                           <span className={`ml-1.5 px-1.5 rounded-full border text-[10px] ${pill[r.status] ?? 'border-slate-700 text-slate-500'}`}>{label[r.status]}</span>
@@ -569,7 +597,8 @@ export function HotColdTab({
   );
 }
 
-export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, situationModel = false, wpModel = null, qbRosters = null, seasonLines = null, onQbChange }: GameDetailProps) {
+export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, situationModel = false, wpModel = null, qbRosters = null, seasonLines = null, onQbChange, variant = 'card' }: GameDetailProps) {
+  const inPanel = variant === 'panel';
   const [tab, setTab] = useState<DetailTab>('flow');
   const summary = useLiveSummary(live.eventId, live.state);
   // Away team first, matching the "AWAY @ HOME" order used on the cards.
@@ -640,10 +669,20 @@ export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, si
   }, [onQbChange, homeChange, awayChange]);
 
   return (
-    <section className="bg-surface-raised border border-slate-800 rounded-xl p-4 space-y-3" data-testid={`live-detail-${gameId}`} aria-label={`${awayAbbr} at ${homeAbbr} game detail`}>
+    <section
+      className={inPanel ? 'space-y-3 min-w-0' : 'bg-surface-raised border border-slate-800 rounded-xl p-4 space-y-3'}
+      data-testid={`live-detail-${gameId}`}
+      data-variant={variant} aria-label={`${awayAbbr} at ${homeAbbr} game detail`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="font-mono text-white text-sm">
-          <span className="font-bold">{awayAbbr}</span> {live.away.score} <span className="text-slate-500">@</span> <span className="font-bold">{homeAbbr}</span> {live.home.score}{' '}
+          <TeamLink team={awayAbbr} className="font-bold">
+            {awayAbbr}
+          </TeamLink>{' '}
+          {live.away.score} <span className="text-slate-500">@</span>{' '}
+          <TeamLink team={homeAbbr} className="font-bold">
+            {homeAbbr}
+          </TeamLink>{' '}
+          {live.home.score}{' '}
           <span className="text-xs text-slate-400">{live.detail}</span>
           {qbChanges.map(({ abbr, state }) => (
             <span
@@ -664,7 +703,12 @@ export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, si
           </div>
         )}
       </div>
-      <div role="tablist" aria-label="Game detail views" className="flex flex-wrap gap-1 border-b border-slate-800">
+      <div
+        role="tablist"
+        aria-label="Game detail views"
+        className={`flex gap-1 border-b border-slate-800 ${inPanel ? 'overflow-x-auto overflow-y-hidden' : 'flex-wrap'}`}
+        data-testid="live-tabs"
+      >
         {DETAIL_TABS.map((t) => (
           <button
             key={t.id}
@@ -674,7 +718,7 @@ export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, si
             aria-selected={tab === t.id}
             aria-controls={`panel-${gameId}`}
             onClick={() => setTab(t.id)}
-            className={`px-3 py-1.5 text-xs font-mono -mb-px border-b-2 ${tab === t.id ? 'border-emerald-400 text-white' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
+            className={`px-3 py-1.5 text-xs font-mono -mb-px border-b-2 whitespace-nowrap ${tab === t.id ? 'border-emerald-400 text-white' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
           >
             {t.label}
           </button>
@@ -687,7 +731,7 @@ export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, si
         {tab === 'box' && ready && (teams.length === 2 ? (
           <div className="grid gap-4 xl:grid-cols-2">
             {teams.map((t) => (
-              <BoxTeamTables key={t.teamId} team={t} />
+              <BoxTeamTables key={t.teamId} team={t} season={seasonLines} />
             ))}
           </div>
         ) : (

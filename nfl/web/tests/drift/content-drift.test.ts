@@ -56,7 +56,7 @@ describe('margin sigma is not duplicated in the UI', () => {
       ['app/page.tsx', read('app', 'page.tsx')],
       ['components/Sidebar.tsx', read('components', 'Sidebar.tsx')],
       ['components/PlayoffBracketSimulator.tsx', read('components', 'PlayoffBracketSimulator.tsx')],
-      ['components/GameDetailModal.tsx', read('components', 'GameDetailModal.tsx')],
+      ['components/gameDetail/GamePanel.tsx', read('components', 'gameDetail', 'GamePanel.tsx')],
     ];
     const found: string[] = [];
     for (const [label, src] of sources) {
@@ -153,15 +153,10 @@ describe('schedule copy matches the schedule', () => {
 describe('salary cap copy matches the cap data', () => {
   const d = salaryCap();
 
-  it('the sidebar cap badge matches cap_ceiling', () => {
+  it('the sidebar carries no cap badge (hub nav, front-office#278)', () => {
+    // Hub links show names only; the cap figure lives on /cap-sheet, read from the dataset.
     const src = read('components', 'Sidebar.tsx');
-    const badge = src.match(/\$([\d.]+)M Cap/);
-    expect(badge, 'could not find the cap badge in Sidebar.tsx').not.toBeNull();
-    expect(
-      Number(badge![1]),
-      `Sidebar.tsx hardcodes a $${badge![1]}M cap badge while salary_cap_profiles.json reports ` +
-        `cap_ceiling=${d.cap_ceiling}. Read it from the dataset.`,
-    ).toBeCloseTo(d.cap_ceiling, 1);
+    expect(src).not.toMatch(/\$[\d.]+M Cap/);
   });
 
   it('SalaryCapClient renders the cap ceiling from props', () => {

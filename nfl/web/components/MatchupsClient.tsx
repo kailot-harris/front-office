@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
-import { useSearchParams } from 'next/navigation';
+import React, { useState, useMemo, useCallback, useEffect } from 'react';
 import { MatchupsDataset, MatchupGame } from '@/lib/types';
 import { MatchupCard, formatMatchupInspectLabel } from '@/components/MatchupCard';
-import { GameDetailModal } from '@/components/GameDetailModal';
+import { GameDetailPanel } from '@/components/gameDetail/GamePanel';
+import { useDetailQuery } from '@/components/fo-shared/DetailPanel';
+import { useMatchupsDetail } from '@/components/live/LivePanelContext';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import {
   Calendar,
   Swords,
@@ -24,24 +26,8 @@ import { tablistKeys } from '@/lib/a11y';
 
 interface MatchupsClientProps {
   dataset: MatchupsDataset;
-  /** Passed to the game modal's Game flow tab (see GameDetailModalProps). */
+  /** Passed to the game panel's Game flow tab (see GameDetailPanelProps). */
   eventIds?: Record<string, string>;
-}
-
-function syncGameQueryParam(gameId: string | null): void {
-  if (typeof window === 'undefined') return;
-  const url = new URL(window.location.href);
-  if (gameId) {
-    url.searchParams.set('game', gameId);
-  } else {
-    url.searchParams.delete('game');
-  }
-  const search = url.searchParams.toString();
-  const nextUrl = `${url.pathname}${search ? `?${search}` : ''}${url.hash}`;
-  const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-  if (nextUrl !== currentUrl) {
-    window.history.replaceState(window.history.state, '', nextUrl);
-  }
 }
 
 export const MatchupsClient: React.FC<MatchupsClientProps> = ({ dataset, eventIds }) => {
@@ -50,92 +36,43 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ dataset, eventId
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
 
-  const [selectedGame, setSelectedGame] = useState<MatchupGame | null>(null);
   const [returnFocusEl, setReturnFocusEl] = useState<HTMLElement | null>(null);
-  const selectedGameIdRef = useRef<string | null>(null);
-  selectedGameIdRef.current = selectedGame?.game_id ?? null;
 
-  const searchParams = useSearchParams();
-  const searchParamsGameId = searchParams?.get('game') || null;
-  const prevSearchParamsGameIdRef = useRef<string | null | undefined>(undefined);
-
-  const openGameFromQuery = useCallback(
-    (targetGameId: string | null) => {
-      if (!targetGameId) {
-        if (selectedGameIdRef.current !== null) {
-          selectedGameIdRef.current = null;
-          setReturnFocusEl(null);
-          setSelectedGame(null);
-        }
-        return;
-      }
-
-      if (selectedGameIdRef.current === targetGameId) {
-        return;
-      }
-
-      const matched = dataset.matchups.find((m) => m.game_id === targetGameId) ?? null;
-      if (matched) {
-        selectedGameIdRef.current = matched.game_id;
-        setSelectedWeek(matched.week);
-        setReturnFocusEl(null);
-        setSelectedGame(matched);
-      }
-    },
-    [dataset.matchups],
+  // The open game lives in ?game=<id> (shared detail panel, front-office#283): a card or
+  // row pushes it, Esc / close / Back remove it, and a deep link opens it on load.
+  // On /matchups the page-level provider owns the query, so the Live today tiles and the
+  // cards drive one panel; without it (tests, other pages) this component keeps its own.
+  const ownDetail = useDetailQuery();
+  const shared = useMatchupsDetail();
+  const { target: detailTarget, open: openDetail, close: closeDetail } = shared?.detail ?? ownDetail;
+  const liveDetail = shared?.liveDetail ?? null;
+  const selectedGame = useMemo(
+    () =>
+      detailTarget?.kind === 'game'
+        ? (dataset.matchups.find((m) => m.game_id === detailTarget.id) ?? null)
+        : null,
+    [dataset.matchups, detailTarget],
   );
 
+  // A game opened from the URL jumps the week ribbon to that game's week.
+  const selectedGameId = selectedGame?.game_id ?? null;
+  const selectedGameWeek = selectedGame?.week ?? null;
   useEffect(() => {
-    const isInitialMount = prevSearchParamsGameIdRef.current === undefined;
-    const searchParamChanged = prevSearchParamsGameIdRef.current !== searchParamsGameId;
-    prevSearchParamsGameIdRef.current = searchParamsGameId;
+    if (selectedGameId !== null && selectedGameWeek !== null) setSelectedWeek(selectedGameWeek);
+  }, [selectedGameId, selectedGameWeek]);
 
-    if (!isInitialMount && !searchParamChanged) {
-      return;
-    }
-
-    const windowGameId =
-      typeof window !== 'undefined'
-        ? new URLSearchParams(window.location.search).get('game') || null
-        : null;
-
-    if (isInitialMount) {
-      const initialGameId = searchParamsGameId ?? windowGameId;
-      if (initialGameId) {
-        openGameFromQuery(initialGameId);
-      }
-      return;
-    }
-
-    const nextGameId = searchParamsGameId ?? windowGameId;
-    openGameFromQuery(nextGameId);
-  }, [searchParamsGameId, openGameFromQuery]);
-
+  // Closing (by any route) forgets the opener so a later deep link does not refocus it.
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const handlePopState = () => {
-      const popGameId = new URLSearchParams(window.location.search).get('game') || null;
-      openGameFromQuery(popGameId);
-    };
-    window.addEventListener('popstate', handlePopState);
-    return () => {
-      window.removeEventListener('popstate', handlePopState);
-    };
-  }, [openGameFromQuery]);
+    if (selectedGameId === null) setReturnFocusEl(null);
+  }, [selectedGameId]);
 
-  const handleSelectGame = useCallback((game: MatchupGame, triggerEl: HTMLElement | null) => {
-    selectedGameIdRef.current = game.game_id;
-    setReturnFocusEl(triggerEl);
-    setSelectedGame(game);
-    syncGameQueryParam(game.game_id);
-  }, []);
-
-  const handleCloseModal = useCallback(() => {
-    selectedGameIdRef.current = null;
-    setSelectedGame(null);
-    setReturnFocusEl(null);
-    syncGameQueryParam(null);
-  }, []);
+  const handleSelectGame = useCallback(
+    (game: MatchupGame, triggerEl: HTMLElement | null) => {
+      setReturnFocusEl(triggerEl);
+      openDetail({ kind: 'game', id: game.game_id });
+    },
+    [openDetail],
+  );
 
   // Filter matchups by selected week, day, and search query
   const weekMatchups = useMemo(() => {
@@ -511,6 +448,8 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ dataset, eventId
                       aria-label={isInteractive ? formatMatchupInspectLabel(m) : undefined}
                       onClick={isInteractive ? (e) => handleSelectGame(m, e.currentTarget) : undefined}
                       onKeyDown={isInteractive ? (e) => {
+                        // Keys on a team link inside the row follow the link.
+                        if (e.target !== e.currentTarget) return;
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault();
                           handleSelectGame(m, e.currentTarget);
@@ -527,8 +466,12 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ dataset, eventId
                       </td>
                       <td className="py-2.5 px-3">
                         <div className="flex items-center gap-2">
-                          <TeamLogo team={m.away_team} size="xs" />
-                          <span className="font-bold text-white">{m.away_team}</span>
+                          <TeamLink team={m.away_team} title={m.away_team_name}>
+                            <TeamLogo team={m.away_team} size="xs" />
+                          </TeamLink>
+                          <TeamLink team={m.away_team} title={m.away_team_name} className="font-bold text-white">
+                            {m.away_team}
+                          </TeamLink>
                           <span className="text-[11px] sm:text-[10px] font-mono text-slate-500">
                             {m.away_power_rating != null ? (m.away_power_rating > 0 ? `+${m.away_power_rating.toFixed(1)}` : m.away_power_rating.toFixed(1)) : '—'}
                           </span>
@@ -537,8 +480,12 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ dataset, eventId
                       <td className="py-2.5 px-3 text-center font-mono text-slate-500">@</td>
                       <td className="py-2.5 px-3">
                         <div className="flex items-center gap-2">
-                          <TeamLogo team={m.home_team} size="xs" />
-                          <span className="font-bold text-white">{m.home_team}</span>
+                          <TeamLink team={m.home_team} title={m.home_team_name}>
+                            <TeamLogo team={m.home_team} size="xs" />
+                          </TeamLink>
+                          <TeamLink team={m.home_team} title={m.home_team_name} className="font-bold text-white">
+                            {m.home_team}
+                          </TeamLink>
                           <span className="text-[11px] sm:text-[10px] font-mono text-slate-500">
                             {m.home_power_rating != null ? (m.home_power_rating > 0 ? `+${m.home_power_rating.toFixed(1)}` : m.home_power_rating.toFixed(1)) : '—'}
                           </span>
@@ -611,13 +558,17 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ dataset, eventId
         </div>
       )}
 
-      {/* Game Detail Modal */}
-      <GameDetailModal
-        matchup={selectedGame}
-        onClose={handleCloseModal}
-        returnFocusTo={returnFocusEl}
-        eventIds={eventIds}
-      />
+      {/* Game detail panel. display:contents keeps the fixed panel out of space-y-6,
+          whose sibling margin would otherwise push it down from the top of the viewport. */}
+      <div className="contents">
+        <GameDetailPanel
+          matchup={selectedGame}
+          onClose={closeDetail}
+          returnFocusTo={returnFocusEl}
+          eventIds={eventIds}
+          live={liveDetail}
+        />
+      </div>
     </div>
   );
 };

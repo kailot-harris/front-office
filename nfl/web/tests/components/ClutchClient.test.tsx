@@ -5,7 +5,21 @@
 import { describe, expect, it } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import ClutchClient from '../../components/ClutchClient';
+import { PlayerPanelBody } from '../../components/playerDetail/PlayerPanel';
+import { buildPlayerDetail, type PlayerPayloads } from '../../components/playerDetail/playerDetailData';
+import type { ClutchProfile } from '../../lib/types';
 import { clutch } from '../helpers/datasets';
+
+/**
+ * The Clutch page's inspector card moved into the player panel's Clutch section
+ * (front-office#285); its content is checked there.
+ */
+function renderClutchPanel(rows: ClutchProfile[], id: string) {
+  const payloads: PlayerPayloads = { dna: null, clutch: rows, qbProfiles: null, passing: null, leaders: null, seasonLines: null, qbRosters: null };
+  const detail = buildPlayerDetail(id, payloads);
+  if (!detail) throw new Error(`no detail for ${id}`);
+  return render(<PlayerPanelBody detail={detail} />);
+}
 
 describe('ClutchClient', () => {
   const profiles = clutch();
@@ -18,7 +32,8 @@ describe('ClutchClient', () => {
     expect(headers).toContain('Clutch dropbacks');
     expect(headers).not.toContain('Att');
     expect(container.textContent).not.toContain('Total Drops');
-    expect(container.textContent).toContain('Baseline dropbacks');
+    const panel = renderClutchPanel(profiles, profiles.find((p) => p.clutchAttempts > 0)!.playerId);
+    expect(panel.getByTestId('player-section-clutch').textContent).toContain('Baseline dropbacks');
   });
 
   it('states the season, week and threshold from the data', () => {
@@ -46,8 +61,13 @@ describe('ClutchClient', () => {
 
   it('labels the metric "4th Down Conversion %" and never "4th Down Aggressiveness"', () => {
     const { container } = render(<ClutchClient initialProfiles={profiles} />);
-    expect(container.textContent).toContain('4th Down Conversion %');
+    expect(container.textContent).toContain('4th Conv %');
     expect(container.textContent).not.toContain('4th Down Aggressiveness');
+    const qualified = profiles.find((p) => p.provenance === 'REAL_CURRENT_SEASON')!;
+    const panel = renderClutchPanel(profiles, qualified.playerId);
+    const section = panel.getByTestId('player-section-clutch');
+    expect(section.textContent).toContain('4th Down Conversion %');
+    expect(section.textContent).not.toContain('4th Down Aggressiveness');
   });
 
   it('reads fourthDownConversionRate (including null as "—") and stays backward-compatible with fourthDownAggressiveness', () => {
@@ -85,8 +105,6 @@ describe('ClutchClient', () => {
     ];
 
     const { container } = render(<ClutchClient initialProfiles={fixtures} />);
-    // Default selected is QB-NEW-HIGH (highest clutchEpaDelta), showing 62.5% in inspector.
-    expect(container.textContent).toContain('62.5%');
 
     const rows = Array.from(container.querySelectorAll('tbody tr'));
     expect(rows.map((r) => r.querySelector('td:last-child')?.textContent)).toEqual([
@@ -96,10 +114,14 @@ describe('ClutchClient', () => {
       '75.0%',
     ]);
 
-    // Click New Format No4th row and verify inspector renders "—" instead of "0.0%" or "50.0%".
-    fireEvent.click(rows[2]);
-    const inspectorLabel = within(container).getByText('4th Down Conversion %');
-    expect(inspectorLabel.nextElementSibling?.textContent).toBe('—');
+    // The player panel's Clutch section shows the same values: "—" for null, never "0.0%" or "50.0%".
+    const expected: Record<string, string> = { 'QB-NEW-HIGH': '62.5%', 'QB-NEW-ZERO': '0.0%', 'QB-NEW-NULL': '—', 'QB-LEGACY': '75.0%' };
+    for (const [id, value] of Object.entries(expected)) {
+      const panel = renderClutchPanel(fixtures, id);
+      const label = within(panel.getByTestId('player-section-clutch')).getByText('4th Down Conversion %');
+      expect(label.nextElementSibling?.textContent).toBe(value);
+      panel.unmount();
+    }
 
     // Sorting by 4th Conv % puts Legacy Format QB (75.0%) first descending, 0.0% first ascending,
     // and keeps null at bottom in both directions.

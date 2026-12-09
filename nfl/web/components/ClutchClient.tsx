@@ -1,15 +1,15 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { ClutchProfile } from '@/lib/types';
 import { TeamLogo } from './TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import {
   Flame,
   Search,
   Award,
   Download,
   Zap,
-  ShieldAlert,
   ArrowUpDown,
   ArrowUpRight,
   ArrowDownRight,
@@ -21,6 +21,9 @@ import { GlossaryTerm } from './Glossary';
 import { HowToRead } from './HowToRead';
 import { MethodologyLink } from './MethodologyNotes';
 import { activateOnKey, ariaSort, tablistKeys } from '@/lib/a11y';
+import { getArchetypeBadgeClass, getFourthDownConversionRate, isClutchQualified } from '@/components/playerDetail/clutchFormat';
+import { PlayerDetailProvider, usePlayerDetail } from '@/components/playerDetail/PlayerDetailContext';
+import { PlayerName } from '@/components/playerDetail/PlayerName';
 
 interface ClutchClientProps {
   initialProfiles: ClutchProfile[];
@@ -38,13 +41,19 @@ type SortField =
   | 'fourthDownConversionRate';
 
 /** Below the builder's MIN_CLUTCH_PASS_ATTEMPTS a QB has no metrics, rank or archetype (NFL#80). */
-const isQualified = (p: ClutchProfile) => p.provenance === 'REAL_CURRENT_SEASON';
+const isQualified = (p: ClutchProfile) => isClutchQualified(p);
 
-/** Reads the honest #168 field name while remaining compatible with pre-rebuild JSON. */
-const getFourthDownConversionRate = (p: ClutchProfile): number | null =>
-  p.fourthDownConversionRate ?? p.fourthDownAggressiveness ?? null;
+/** The page's one player panel (front-office#285): the player's Situational Profile lives there. */
+export default function ClutchClient(props: ClutchClientProps) {
+  return (
+    <PlayerDetailProvider>
+      <ClutchContent {...props} />
+    </PlayerDetailProvider>
+  );
+}
 
-export default function ClutchClient({ initialProfiles }: ClutchClientProps) {
+function ClutchContent({ initialProfiles }: ClutchClientProps) {
+  const panel = usePlayerDetail();
   // Build-wide facts, exported on every profile by build_clutch_dataset.R.
   const minClutchAttempts = initialProfiles[0]?.minClutchAttempts ?? null;
   const dataSeason = initialProfiles[0]?.season ?? null;
@@ -63,6 +72,16 @@ export default function ClutchClient({ initialProfiles }: ClutchClientProps) {
   });
 
   const [hoveredQbId, setHoveredQbId] = useState<string | null>(null);
+
+  // The open player (?player=) is the highlighted QB on the scatter and in the table.
+  const activeId = panel?.activeId ?? null;
+  useEffect(() => {
+    if (activeId && initialProfiles.some((p) => p.playerId === activeId)) setSelectedPlayerId(activeId);
+  }, [activeId, initialProfiles]);
+  const openQb = (id: string) => {
+    setSelectedPlayerId(id);
+    panel?.openPlayer(id);
+  };
 
   // Teams list
   const teams = useMemo(() => {
@@ -131,10 +150,6 @@ export default function ClutchClient({ initialProfiles }: ClutchClientProps) {
     );
   }, [initialProfiles, filteredProfiles, selectedPlayerId]);
 
-  const selectedFourthDownConvRate = selectedProfile
-    ? getFourthDownConversionRate(selectedProfile)
-    : null;
-
   // Top performers KPI calculations
   const kpiHighlights = useMemo(() => {
     const qualified = initialProfiles.filter(
@@ -185,25 +200,6 @@ export default function ClutchClient({ initialProfiles }: ClutchClientProps) {
       ],
       'nfl_clutch_leverage_metrics'
     );
-  };
-
-  const getArchetypeBadgeClass = (archetype: string) => {
-    switch (archetype) {
-      case 'Elite Ice-in-Veins Finisher':
-        return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30';
-      case 'High-Leverage Shotmaker':
-        return 'bg-cyan-500/10 text-cyan-400 border-cyan-500/30';
-      case 'Poised Late-Game Closer':
-        return 'bg-amber-500/10 text-amber-400 border-amber-500/30';
-      case 'Fragile Under Pressure':
-        return 'bg-rose-500/10 text-rose-400 border-rose-500/30';
-      case 'Efficient Situational Closer':
-        return 'bg-teal-500/10 text-teal-400 border-teal-500/30';
-      case 'Game Manager Under Pressure':
-        return 'bg-blue-500/10 text-blue-400 border-blue-500/30';
-      default:
-        return 'bg-slate-800/80 text-slate-400 border-slate-700';
-    }
   };
 
   // Scatter plot parameters
@@ -309,10 +305,10 @@ export default function ClutchClient({ initialProfiles }: ClutchClientProps) {
               <Award className="w-4 h-4 text-emerald-400" />
             </div>
             <div className="flex items-center gap-3">
-              <TeamLogo team={kpiHighlights.topDelta.team} size="md" />
+              <TeamLink team={kpiHighlights.topDelta.team}><TeamLogo team={kpiHighlights.topDelta.team} size="md" /></TeamLink>
               <div>
                 <div className="font-bold text-white text-base">
-                  {kpiHighlights.topDelta.playerName}
+                  <PlayerName id={kpiHighlights.topDelta.playerId} name={kpiHighlights.topDelta.playerName} />
                 </div>
                 <div className="text-xs text-emerald-400 font-mono font-semibold flex items-center gap-1">
                   <ArrowUpRight className="w-3.5 h-3.5" />
@@ -328,10 +324,10 @@ export default function ClutchClient({ initialProfiles }: ClutchClientProps) {
               <Zap className="w-4 h-4 text-cyan-400" />
             </div>
             <div className="flex items-center gap-3">
-              <TeamLogo team={kpiHighlights.topCpoe.team} size="md" />
+              <TeamLink team={kpiHighlights.topCpoe.team}><TeamLogo team={kpiHighlights.topCpoe.team} size="md" /></TeamLink>
               <div>
                 <div className="font-bold text-white text-base">
-                  {kpiHighlights.topCpoe.playerName}
+                  <PlayerName id={kpiHighlights.topCpoe.playerId} name={kpiHighlights.topCpoe.playerName} />
                 </div>
                 <div className="text-xs text-cyan-400 font-mono font-semibold flex items-center gap-1">
                   +{(kpiHighlights.topCpoe.clutchCpoe ?? 0).toFixed(1)}% over expected
@@ -346,10 +342,10 @@ export default function ClutchClient({ initialProfiles }: ClutchClientProps) {
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
             </div>
             <div className="flex items-center gap-3">
-              <TeamLogo team={kpiHighlights.bestBallSecurity.team} size="md" />
+              <TeamLink team={kpiHighlights.bestBallSecurity.team}><TeamLogo team={kpiHighlights.bestBallSecurity.team} size="md" /></TeamLink>
               <div>
                 <div className="font-bold text-white text-base">
-                  {kpiHighlights.bestBallSecurity.playerName}
+                  <PlayerName id={kpiHighlights.bestBallSecurity.playerId} name={kpiHighlights.bestBallSecurity.playerName} />
                 </div>
                 <div className="text-xs text-emerald-400 font-mono font-semibold flex items-center gap-1">
                   {(kpiHighlights.bestBallSecurity.turnoverFragility ?? 0).toFixed(1)}% TO fragility
@@ -375,10 +371,10 @@ export default function ClutchClient({ initialProfiles }: ClutchClientProps) {
         </div>
       )}
 
-      {/* Main Grid: Scatter Matrix + Detail Inspector */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      {/* Main Grid: Scatter Matrix (the selected QB opens in the player panel) */}
+      <div className="grid grid-cols-1 gap-6">
         {/* Scatter Matrix (2 cols on large) */}
-        <div className="lg:col-span-2 bg-surface-raised/90 border border-slate-800 rounded-xl p-5 shadow-xl flex flex-col">
+        <div className="bg-surface-raised/90 border border-slate-800 rounded-xl p-5 shadow-xl flex flex-col">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-800 gap-2 mb-4">
             <div>
               <h2 className="text-base font-semibold text-white flex items-center gap-2">
@@ -438,7 +434,7 @@ export default function ClutchClient({ initialProfiles }: ClutchClientProps) {
                   <g
                     key={qb.playerId}
                     className="cursor-pointer transition-transform duration-150"
-                    onClick={() => setSelectedPlayerId(qb.playerId)}
+                    onClick={() => openQb(qb.playerId)}
                     onMouseEnter={() => setHoveredQbId(qb.playerId)}
                     onMouseLeave={() => setHoveredQbId(null)}
                   >
@@ -483,139 +479,6 @@ export default function ClutchClient({ initialProfiles }: ClutchClientProps) {
           </div>
         </div>
 
-        {/* Selected QB Inspector Card */}
-        <div className="bg-surface-raised/90 border border-slate-800 rounded-xl p-5 shadow-xl flex flex-col justify-between">
-          <div>
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800 mb-4">
-              <span className="text-xs font-mono uppercase text-slate-400 font-semibold tracking-wider">
-                Situational Profile
-              </span>
-              <span
-                className={`text-[11px] font-mono px-2.5 py-0.5 rounded-full border font-semibold ${
-                  selectedProfile.provenance === 'REAL_CURRENT_SEASON'
-                    ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
-                    : 'bg-slate-800 text-slate-400 border-slate-700'
-                }`}
-              >
-                {selectedProfile.provenance === 'REAL_CURRENT_SEASON' ? 'Qualified Sample' : 'Low Sample'}
-              </span>
-            </div>
-
-            <div className="flex items-center gap-4 mb-5">
-              <div className="w-16 h-16 rounded-2xl bg-surface border border-slate-700 overflow-hidden flex items-center justify-center relative shadow-lg">
-                {selectedProfile.headshotUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={selectedProfile.headshotUrl}
-                    alt={selectedProfile.playerName}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <TeamLogo team={selectedProfile.team} size="xl" />
-                )}
-              </div>
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <TeamLogo team={selectedProfile.team} size="sm" />
-                  <span className="font-mono text-xs text-slate-400">
-                    {selectedProfile.team} • QB
-                  </span>
-                  {selectedProfile.isStarter && (
-                    <span className="text-[11px] sm:text-[10px] font-mono bg-accent-600/30 text-emerald-300 border border-emerald-500/30 px-1.5 py-0.2 rounded">
-                      Starter
-                    </span>
-                  )}
-                </div>
-                <h3 className="text-xl font-bold text-white tracking-tight truncate">
-                  {selectedProfile.playerName}
-                </h3>
-                <span
-                  className={`inline-block mt-1 text-[11px] font-mono font-semibold px-2 py-0.5 rounded border ${getArchetypeBadgeClass(
-                    selectedProfile.clutchArchetype
-                  )}`}
-                >
-                  {selectedProfile.clutchArchetype}
-                </span>
-              </div>
-            </div>
-
-            {/* Metrics Breakdown Grid */}
-            {selectedProfile.provenance === 'REAL_CURRENT_SEASON' ? (
-              <div className="space-y-3.5 text-xs">
-                <div className="bg-surface/80 rounded-lg p-3 border border-slate-800/80 space-y-1.5">
-                  <div className="flex justify-between items-center text-slate-400">
-                    <span>Clutch EPA vs Baseline</span>
-                    <span
-                      className={`font-mono font-bold ${
-                        (selectedProfile.clutchEpaDelta ?? 0) >= 0 ? 'text-emerald-400' : 'text-rose-400'
-                      }`}
-                    >
-                      {(selectedProfile.clutchEpaDelta ?? 0) >= 0 ? '+' : ''}
-                      {(selectedProfile.clutchEpaDelta ?? 0).toFixed(3)}
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-2 gap-2 text-[11px] font-mono pt-1 border-t border-slate-800/50">
-                    <div>Clutch: {(selectedProfile.clutchEpa ?? 0).toFixed(3)}</div>
-                    <div>Base: {(selectedProfile.baselineEpa ?? 0).toFixed(3)}</div>
-                  </div>
-                </div>
-
-                <div className="bg-surface/80 rounded-lg p-3 border border-slate-800/80 space-y-1.5">
-                  <div className="flex justify-between items-center text-slate-400">
-                    <span>Success Rate (Clutch vs Base)</span>
-                    <span className="font-mono font-bold text-white">
-                      {(selectedProfile.clutchSuccessRate ?? 0).toFixed(1)}%
-                    </span>
-                  </div>
-                  <div className="text-[11px] font-mono text-slate-400">
-                    Baseline: {(selectedProfile.baselineSuccessRate ?? 0).toFixed(1)}%
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="bg-surface/80 rounded-lg p-3 border border-slate-800/80">
-                    <div className="text-slate-400 text-[11px] mb-1">Clutch CPOE</div>
-                    <div className="font-mono font-bold text-white text-base">
-                      {(selectedProfile.clutchCpoe ?? 0) > 0 ? '+' : ''}
-                      {(selectedProfile.clutchCpoe ?? 0).toFixed(1)}%
-                    </div>
-                  </div>
-
-                  <div className="bg-surface/80 rounded-lg p-3 border border-slate-800/80">
-                    <div className="text-slate-400 text-[11px] mb-1">TO Fragility</div>
-                    <div
-                      className={`font-mono font-bold text-base ${
-                        (selectedProfile.turnoverFragility ?? 0) > 0 ? 'text-rose-400' : 'text-emerald-400'
-                      }`}
-                    >
-                      {(selectedProfile.turnoverFragility ?? 0) > 0 ? '+' : ''}
-                      {(selectedProfile.turnoverFragility ?? 0).toFixed(1)}%
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-surface/80 rounded-lg p-3 border border-slate-800/80 flex items-center justify-between">
-                  <span className="text-slate-400">4th Down Conversion %</span>
-                  <span className="font-mono font-bold text-white">
-                    {selectedFourthDownConvRate !== null ? `${selectedFourthDownConvRate.toFixed(1)}%` : '—'}
-                  </span>
-                </div>
-              </div>
-            ) : (
-              <div className="p-6 text-center text-slate-500 bg-surface/40 rounded-xl border border-slate-800/80 space-y-2">
-                <ShieldAlert className="w-8 h-8 text-slate-600 mx-auto" />
-                <p className="text-xs">
-                  Fewer than {minClutchAttempts ?? '?'} clutch pass attempts in current sample ({selectedProfile.clutchAttempts} attempt{selectedProfile.clutchAttempts === 1 ? '' : 's'}). Not ranked and no archetype; typed null emitted for rate metrics.
-                </p>
-              </div>
-            )}
-          </div>
-
-          <div className="pt-4 border-t border-slate-800/80 text-[11px] font-mono text-slate-500 flex justify-between items-center">
-            <span>Clutch Att: {selectedProfile.clutchAttempts}</span>
-            <span>Baseline dropbacks: {selectedProfile.baselinePlays}</span>
-          </div>
-        </div>
       </div>
 
       {/* Leaderboard Table Card */}
@@ -830,18 +693,17 @@ export default function ClutchClient({ initialProfiles }: ClutchClientProps) {
                 return (
                   <tr
                     key={p.playerId}
-                    onClick={() => setSelectedPlayerId(p.playerId)}
-                    className={`cursor-pointer transition-colors ${
+                    className={`transition-colors ${
                       isSelected ? 'bg-emerald-950/20' : 'hover:bg-slate-800/40'
                     }`}
                   >
                     <td className="py-2.5 px-3 text-slate-500 font-mono">{isQualified(p) ? idx + 1 : '—'}</td>
                     <td className="py-2.5 px-3 font-sans">
                       <div className="flex items-center gap-2.5">
-                        <TeamLogo team={p.team} size="sm" />
+                        <TeamLink team={p.team}><TeamLogo team={p.team} size="sm" /></TeamLink>
                         <div>
                           <div className="font-bold text-white flex items-center gap-1.5">
-                            {p.playerName}
+                            <PlayerName id={p.playerId} name={p.playerName} />
                             {p.isStarter && (
                               <span className="text-[11px] sm:text-[9px] font-mono bg-emerald-950 text-emerald-400 border border-emerald-800 px-1 rounded">
                                 QB1

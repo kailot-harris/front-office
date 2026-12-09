@@ -8,7 +8,7 @@ const REPO_WEB_ROOT = path.resolve(__dirname, '..', '..');
 const GAMES_DIR = path.join(REPO_WEB_ROOT, 'public', 'data', 'games');
 const MATCHUPS_FILE = path.join(REPO_WEB_ROOT, 'public', 'data', 'matchups_current_week.json');
 const TYPES_FILE = path.join(REPO_WEB_ROOT, 'lib', 'gameDetailTypes.ts');
-const MODAL_FILE = path.join(REPO_WEB_ROOT, 'components', 'GameDetailModal.tsx');
+const PANEL_FILE = path.join(REPO_WEB_ROOT, 'components', 'gameDetail', 'GamePanel.tsx');
 
 const gameFiles = fs.existsSync(GAMES_DIR)
   ? fs.readdirSync(GAMES_DIR).filter((f) => f.endsWith('.json')).sort()
@@ -286,10 +286,9 @@ describe('In-Repo Zero-Betting Vocabulary Term Guard', () => {
     expect(match, `gameDetailTypes.ts contains forbidden term: ${match?.[0]}`).toBeNull();
   });
 
-  it('asserts zero banned betting terminology in GameDetailModal.tsx', () => {
-    if (!fs.existsSync(MODAL_FILE)) return;
-    const rawText = fs.readFileSync(MODAL_FILE, 'utf8');
+  it('asserts zero banned betting terminology in gameDetail/GamePanel.tsx', () => {
+    const rawText = fs.readFileSync(PANEL_FILE, 'utf8');
     const match = rawText.match(FORBIDDEN_BETTING_RE);
-    expect(match, `GameDetailModal.tsx contains forbidden term: ${match?.[0]}`).toBeNull();
+    expect(match, `GamePanel.tsx contains forbidden term: ${match?.[0]}`).toBeNull();
   });
 });

@@ -4,9 +4,12 @@
  * Every top-level route is checked in both color schemes, because light and dark
  * follow prefers-color-scheme and each has its own contrast pairs. The run fails
  * on any serious or critical violation (front-office a11y standard, NFL issue 7).
+ * On a pull request only the core routes plus the ones the PR changed are
+ * audited; the nightly schedule audits all of them (front-office#306).
  */
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { routesInScope } from './routes';
 
 /** Every app/<route>/page.tsx, plus home. Kept explicit so a new route is a visible diff. */
 export const AXE_ROUTES = [
@@ -33,7 +36,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
   test.describe(`axe (${colorScheme})`, () => {
     test.use({ colorScheme });
 
-    for (const route of AXE_ROUTES) {
+    for (const route of routesInScope(AXE_ROUTES)) {
       test(`${route} has no serious or critical violations`, async ({ page }) => {
         // The methodology page renders every study table (hundreds of rows); axe needs longer there.
         if (route === '/momentum/methodology') test.slow();

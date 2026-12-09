@@ -192,7 +192,8 @@ describe('ClutchClient SVG scatter accessibility (NFL#84)', () => {
     const otherRow = Array.from(container.querySelectorAll('tbody tr')).find((tr) =>
       tr.textContent?.includes(otherQb.playerName)
     )!;
-    fireEvent.click(otherRow);
+    // The row's player name opens the player panel and selects the QB (front-office#285).
+    fireEvent.click(otherRow.querySelector('[data-player-open]')!);
 
     expect(svg.getAttribute('aria-label')).toContain(`Selected QB: ${otherQb.playerName}`);
     expect(svg.getAttribute('aria-label')).toContain(otherQb.team);
@@ -253,7 +254,8 @@ describe('ClutchClient SVG scatter accessibility (NFL#84)', () => {
       const lowRow = Array.from(container.querySelectorAll('tbody tr')).find((tr) =>
         tr.textContent?.includes(lowSampleQb.playerName)
       )!;
-      fireEvent.click(lowRow);
+      // The row's player name opens the player panel and selects the QB (front-office#285).
+      fireEvent.click(lowRow.querySelector('[data-player-open]')!);
       expect(svg.getAttribute('aria-label')).toContain(lowSampleQb.playerName);
       expect(svg.getAttribute('aria-label')).toContain('below qualification threshold');
     }

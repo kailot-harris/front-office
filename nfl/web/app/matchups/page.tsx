@@ -10,6 +10,8 @@ import {
 } from '@/lib/data';
 import { LiveToday, type LiveTrackedGame } from '@/components/live/LiveToday';
 import { MatchupsClient } from '@/components/MatchupsClient';
+import { MatchupsDetailProvider } from '@/components/live/LivePanelContext';
+import { MatchupsPlayerHost } from '@/components/playerDetail/MatchupsPlayerHost';
 import { Swords } from 'lucide-react';
 import { GlossaryTerm } from '@/components/Glossary';
 import { HowToRead } from '@/components/HowToRead';
@@ -97,21 +99,29 @@ export default function MatchupsPage() {
         </p>
       </HowToRead>
 
-      <LiveToday
-        games={liveGames}
-        sigma={sigma}
-        wpModel={wpModel}
-        qbRosters={qbRosters}
-        seasonLines={seasonLines}
-        accountabilityGames={accountabilityGames}
-        accountabilityStartDate={accountabilityStartDate}
-        now={simToday}
-      />
+      {/* One detail panel for the page: the Live today tiles and the matchup cards both open it,
+          and a live game shows its live tabs there (front-office#283). The provider adds no
+          DOM, so the space-y-6 spacing is unchanged. */}
+      <MatchupsDetailProvider>
+        {/* The player panel shares the provider's useDetailQuery() (front-office#285). */}
+        <MatchupsPlayerHost>
+          <LiveToday
+            games={liveGames}
+            sigma={sigma}
+            wpModel={wpModel}
+            qbRosters={qbRosters}
+            seasonLines={seasonLines}
+            accountabilityGames={accountabilityGames}
+            accountabilityStartDate={accountabilityStartDate}
+            now={simToday}
+          />
 
-      {/* Main Interactive Client */}
-      <Suspense fallback={<div className="p-8 text-center text-slate-500 font-mono">Loading matchups...</div>}>
-        <MatchupsClient dataset={dataset} eventIds={eventIds} />
-      </Suspense>
+          {/* Main Interactive Client */}
+          <Suspense fallback={<div className="p-8 text-center text-slate-500 font-mono">Loading matchups...</div>}>
+            <MatchupsClient dataset={dataset} eventIds={eventIds} />
+          </Suspense>
+        </MatchupsPlayerHost>
+      </MatchupsDetailProvider>
     </div>
   );
 }

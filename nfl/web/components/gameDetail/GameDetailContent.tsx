@@ -1,0 +1,253 @@
+'use client';
+
+/**
+ * NFL game detail content: header, tab list and tab bodies. No dialog, backdrop
+ * or focus code: it renders inside the shared DetailPanel (GamePanel.tsx), which owns
+ * the chrome, Esc, focus and the ?game= history. Fetches its own data
+ * (useNflGameDetail) and owns the tab and box score state. The panel is 480px wide,
+ * so the layout is one column; the tab row and wide tables scroll sideways.
+ */
+import React, { useEffect, useState } from 'react';
+import { AlertCircle, Loader2 } from 'lucide-react';
+import type { MatchupGame } from '@/lib/types';
+import { AttributionTab } from './AttributionTab';
+import { BoxScoreTab, useBoxScoreState } from './BoxScoreTab';
+import { ComparisonTab } from './ComparisonTab';
+import { FlowTab } from './FlowTab';
+import { GameHeader } from './GameHeader';
+import { OverviewTab } from './OverviewTab';
+import { useNflGameDetail } from './useNflGameDetail';
+import { consumeFlowSectionParam, type DetailTab } from './utils';
+
+export interface GameDetailContentProps {
+  matchup: MatchupGame;
+  /** nflverse game_id -> ESPN event id (nfl_team_crosswalk.json); the Game flow tab loads flow/<event id>.json. */
+  eventIds?: Record<string, string>;
+}
+
+export const GameDetailContent: React.FC<GameDetailContentProps> = ({ matchup, eventIds }) => {
+  const { detail, envelopeSource, loading, fetchError } = useNflGameDetail(matchup);
+  const [activeTab, setActiveTab] = useState<DetailTab>(
+    matchup && !matchup.is_completed ? 'attribution' : 'overview',
+  );
+  const boxState = useBoxScoreState();
+  const resetBox = boxState.reset;
+  const gameId = matchup.game_id;
+
+  // Reset tab selection on game change. A deep link with ?section=flow (the landing
+  // page's Replay link) opens a completed game on its Game flow tab. The param is
+  // read once and removed so a later game opens on its usual tab.
+  useEffect(() => {
+    const wantsFlow = matchup?.is_completed === true && consumeFlowSectionParam();
+    setActiveTab(
+      matchup && !matchup.is_completed ? 'attribution' : wantsFlow ? 'flow' : 'overview',
+    );
+    resetBox();
+  }, [gameId, matchup, resetBox]);
+
+  // Derived state
+  const isCompleted = matchup?.is_completed ?? detail?.is_completed ?? false;
+  const isPreliminaryBox = Boolean(envelopeSource && envelopeSource.endsWith('_preliminary'));
+  const hasBoxScore = (matchup?.has_box_score !== false) && (detail?.has_box_score !== false) && !fetchError;
+  const flowEventId = matchup ? eventIds?.[matchup.game_id] ?? null : null;
+  const weekLabel = detail?.week_label ?? (matchup?.week ? `Week ${matchup.week}` : 'Matchup');
+
+  // Forecast data from detail or matchup
+  const forecast = detail?.forecast ?? null;
+  const hasProjection =
+    (matchup?.has_projection && matchup?.projected_margin != null) ||
+    (forecast?.projected_margin != null);
+
+  const homePowerRating = forecast?.home_power_rating ?? matchup?.home_power_rating ?? null;
+  const awayPowerRating = forecast?.away_power_rating ?? matchup?.away_power_rating ?? null;
+  const projMargin = forecast?.projected_margin ?? matchup?.projected_margin ?? null;
+
+  // Efficiency factors
+  const efficiencyFactors = detail?.efficiency_factors ?? null;
+  const teamStats = detail?.team_stats ?? null;
+  const leaders = detail?.leaders ?? null;
+
+  return (
+    <>
+      <GameHeader
+        matchup={matchup}
+        weekLabel={weekLabel}
+        isCompleted={isCompleted}
+        isPreliminaryBox={isPreliminaryBox}
+        awayPowerRating={awayPowerRating}
+        homePowerRating={homePowerRating}
+        hasProjection={Boolean(hasProjection)}
+        projMargin={projMargin}
+      />
+
+      {/* Tab Navigation */}
+      <div className="mt-3 border-b border-slate-800 flex items-center gap-2 overflow-x-auto" data-testid="game-panel-tabs">
+        <div role="tablist" aria-label="Game Detail Sections" className="flex gap-1 py-2">
+          <button
+            role="tab"
+            id="tab-overview"
+            aria-controls="panel-overview"
+            aria-selected={activeTab === 'overview'}
+            disabled={!isCompleted}
+            aria-disabled={!isCompleted}
+            onClick={() => isCompleted && setActiveTab('overview')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-emerald-500/50 ${
+              !isCompleted
+                ? 'opacity-40 cursor-not-allowed text-slate-500'
+                : activeTab === 'overview'
+                ? 'bg-slate-800 text-white font-semibold border border-slate-700/70 shadow-sm'
+                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+            }`}
+          >
+            Overview & Efficiency{' '}
+            {!isCompleted && (
+              <span className="text-[10px] ml-1 text-slate-500 font-mono">(Post-Game)</span>
+            )}
+          </button>
+          <button
+            role="tab"
+            id="tab-comparison"
+            aria-controls="panel-comparison"
+            aria-selected={activeTab === 'comparison'}
+            disabled={!isCompleted}
+            aria-disabled={!isCompleted}
+            onClick={() => isCompleted && setActiveTab('comparison')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-emerald-500/50 ${
+              !isCompleted
+                ? 'opacity-40 cursor-not-allowed text-slate-500'
+                : activeTab === 'comparison'
+                ? 'bg-slate-800 text-white font-semibold border border-slate-700/70 shadow-sm'
+                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+            }`}
+          >
+            Team Comparison{' '}
+            {!isCompleted && (
+              <span className="text-[10px] ml-1 text-slate-500 font-mono">(Post-Game)</span>
+            )}
+          </button>
+          <button
+            role="tab"
+            id="tab-box-score"
+            aria-controls="panel-box-score"
+            aria-selected={activeTab === 'box_score'}
+            disabled={!isCompleted}
+            aria-disabled={!isCompleted}
+            onClick={() => isCompleted && setActiveTab('box_score')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-emerald-500/50 ${
+              !isCompleted
+                ? 'opacity-40 cursor-not-allowed text-slate-500'
+                : activeTab === 'box_score'
+                ? 'bg-slate-800 text-white font-semibold border border-slate-700/70 shadow-sm'
+                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+            }`}
+          >
+            Player Box Score{' '}
+            {!isCompleted && (
+              <span className="text-[10px] ml-1 text-slate-500 font-mono">(Post-Game)</span>
+            )}
+          </button>
+          <button
+            role="tab"
+            id="tab-flow"
+            aria-controls="panel-flow"
+            aria-selected={activeTab === 'flow'}
+            disabled={!isCompleted}
+            aria-disabled={!isCompleted}
+            onClick={() => isCompleted && setActiveTab('flow')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-emerald-500/50 ${
+              !isCompleted
+                ? 'opacity-40 cursor-not-allowed text-slate-500'
+                : activeTab === 'flow'
+                ? 'bg-slate-800 text-white font-semibold border border-slate-700/70 shadow-sm'
+                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+            }`}
+          >
+            Game flow{' '}
+            {!isCompleted && (
+              <span className="text-[10px] ml-1 text-slate-500 font-mono">(Post-Game)</span>
+            )}
+          </button>
+          <button
+            role="tab"
+            id="tab-attribution"
+            aria-controls="panel-attribution"
+            aria-selected={activeTab === 'attribution'}
+            onClick={() => setActiveTab('attribution')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-emerald-500/50 ${
+              activeTab === 'attribution'
+                ? 'bg-slate-800 text-white font-semibold border border-slate-700/70 shadow-sm'
+                : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+            }`}
+          >
+            Model Attribution
+          </button>
+        </div>
+      </div>
+
+      {/* Tab Content Panels */}
+      <div className="pt-4 space-y-6" aria-live="polite" aria-busy={loading}>
+        {/* Game flow: its own archive file, independent of the game detail payload */}
+        {activeTab === 'flow' && isCompleted && <FlowTab espnEventId={flowEventId} />}
+
+        {activeTab !== 'flow' && loading && (
+          <div className="py-12 flex flex-col items-center justify-center text-slate-400 gap-3">
+            <Loader2 className="w-6 h-6 animate-spin text-emerald-400" />
+            <span className="text-xs font-mono">Loading game details...</span>
+          </div>
+        )}
+
+        {activeTab !== 'flow' && !loading && (!detail || fetchError) && (
+          <div className="py-12 px-4 rounded-xl bg-slate-950/40 border border-slate-800 text-center space-y-3">
+            <AlertCircle className="w-8 h-8 text-amber-400 mx-auto" />
+            <div className="space-y-1">
+              <p className="text-sm font-semibold text-slate-200">
+                {isCompleted
+                  ? 'Final. Box score is added on a later data refresh.'
+                  : 'Game attribution is not yet available.'}
+              </p>
+              <p className="text-xs text-slate-400">
+                {isCompleted
+                  ? 'Data from nflreadr will populate automatically once finalized and ingested.'
+                  : 'Attribution data will populate once weekly forecasts are logged.'}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {activeTab !== 'flow' && !loading && detail && !fetchError && (
+          <>
+            {/* Post-game fallback when viewing Tabs 1-3 without box score */}
+            {activeTab !== 'attribution' && (!hasBoxScore || !detail.box_score) && (
+              <div className="py-12 px-4 rounded-xl bg-slate-950/40 border border-slate-800 text-center space-y-3">
+                <AlertCircle className="w-8 h-8 text-amber-400 mx-auto" />
+                <div className="space-y-1">
+                  <p className="text-sm font-semibold text-slate-200">
+                    {isCompleted
+                      ? 'Final. Box score is added on a later data refresh.'
+                      : 'Box score is added on a later data refresh.'}
+                  </p>
+                  <p className="text-xs text-slate-400">
+                    Data from nflreadr will populate automatically once finalized and ingested.
+                  </p>
+                </div>
+              </div>
+            )}
+            {activeTab === 'overview' && hasBoxScore && (
+              <OverviewTab matchup={matchup} leaders={leaders} efficiencyFactors={efficiencyFactors} />
+            )}
+
+            {activeTab === 'comparison' && hasBoxScore && <ComparisonTab matchup={matchup} teamStats={teamStats} />}
+
+            {activeTab === 'box_score' && hasBoxScore && (
+              <BoxScoreTab matchup={matchup} detail={detail} state={boxState} />
+            )}
+
+            {activeTab === 'attribution' && (
+              <AttributionTab matchup={matchup} detail={detail} isCompleted={isCompleted} />
+            )}
+          </>
+        )}
+      </div>
+    </>
+  );
+};
