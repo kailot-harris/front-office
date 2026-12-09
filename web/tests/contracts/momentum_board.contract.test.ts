@@ -326,7 +326,7 @@ describe('owner settings', () => {
     expect(data.methods.flags.context_only).toContain('starting_qb_change');
   });
 
-  it('carried games are labelled', () => {
+  it('carried games are labeled', () => {
     expect(data.methods.carry_over.method).toBe('mean_regress');
     for (const r of allRows) {
       expect(r.games_in_window).toBe(r.carried_games + r.current_season_games_in_window);

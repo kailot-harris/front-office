@@ -446,17 +446,17 @@ function DefenceSection({ team }: { team: string }) {
   if (!payload || !slice) return null;
   return (
     <section className="fo-team-section mt-6" aria-labelledby="team-section-defence" data-testid="team-section-defence">
-      <h2 id="team-section-defence">Against this defence</h2>
+      <h2 id="team-section-defence">Against this defense</h2>
       <div className="space-y-3">
         <TeamFreshness generatedAt={payload.generated_at} source={DATA_SOURCES.nflverse} />
         <p className="text-sm text-slate-300">
-          Where opponents threw and ran against this defence, and how those plays went, compared with what the same offences
-          did against every other defence.
+          Where opponents threw and ran against this defense, and how those plays went, compared with what the same offenses
+          did against every other defense.
         </p>
         <DefenceDeterrencePanel team={slice} season={payload.season} throughWeek={payload.through_week} limits={payload.limits} />
         <p className="text-sm">
           <Link href="/passing" className={linkCls}>
-            Every defence on the passing charts page
+            Every defense on the passing charts page
           </Link>
           {' · '}
           <Link href="/methodology/#defence-deterrence" className={linkCls}>

@@ -353,12 +353,12 @@ run_build_defence_deterrence <- function(pbp = NULL, out_path = NULL, n_boot = N
     if (!file.exists(CACHE_DNA_PBP)) stop(sprintf("Current-season play-by-play cache missing: %s (Stage 14.1 refreshes it).", CACHE_DNA_PBP))
     pbp <- readRDS(CACHE_DNA_PBP)
   }
-  cat(sprintf(">>> [DEFENCE DETERRENCE] season %d, %d bootstrap resamples\n", season, n_boot))
+  cat(sprintf(">>> [DEFENSE DETERRENCE] season %d, %d bootstrap resamples\n", season, n_boot))
   plays <- deter_prepare_plays(pbp, season)
   if (!nrow(plays)) stop(sprintf("No classified plays for season %d.", season))
   teams <- names(NFL_TEAMS)
   missing_def <- setdiff(teams, unique(plays$defteam))
-  if (length(missing_def)) stop(sprintf("No plays for defences: %s", paste(missing_def, collapse = ", ")))
+  if (length(missing_def)) stop(sprintf("No plays for defenses: %s", paste(missing_def, collapse = ", ")))
 
   pass <- deter_build_family(plays, "pass", DETERRENCE_PASS_CELLS, n_boot, DETERRENCE_SEED,
                              DETERRENCE_GRID_FAMILY_PLAYS, DETERRENCE_GRID_CELL_PLAYS, DETERRENCE_MIN_TEAMS_PER_POINT)
@@ -410,19 +410,19 @@ run_build_defence_deterrence <- function(pbp = NULL, out_path = NULL, n_boot = N
     method = list(
       pass_cells = "pass_location (left, middle, right) x pass_length (short, deep); targeted passes with both fields charted",
       run_lanes = "run_location with run_gap (end, tackle, guard each side; middle is one lane); designed runs (no scrambles); two-point tries excluded",
-      deterrence = "share of this defence's opponent plays in the cell, minus those offences' share against every other defence, each opponent weighted by its plays against this defence; percentage points",
-      contest = "opponents' success rate (points) and EPA per play in the cell against this defence, minus the same offences' figures in that cell against every other defence, weighted by each opponent's plays in the cell against this defence",
-      interval = sprintf("game-block bootstrap of the defence's games, %d resamples, percentile 95%%", n_boot),
-      reliability = "split-half method of tools/leader_reliability_study.R (NFL_analytics#229, NBA_analytics#253) on the current season: odd/even games, first n units per half, Pearson across defences, Spearman-Brown to 2n; minimum = first grid point reaching the bar",
+      deterrence = "share of this defense's opponent plays in the cell, minus those offenses' share against every other defense, each opponent weighted by its plays against this defense; percentage points",
+      contest = "opponents' success rate (points) and EPA per play in the cell against this defense, minus the same offenses' figures in that cell against every other defense, weighted by each opponent's plays in the cell against this defense",
+      interval = sprintf("game-block bootstrap of the defense's games, %d resamples, percentile 95%%", n_boot),
+      reliability = "split-half method of tools/leader_reliability_study.R (NFL_analytics#229, NBA_analytics#253) on the current season: odd/even games, first n units per half, Pearson across defenses, Spearman-Brown to 2n; minimum = first grid point reaching the bar",
       tier_rule = list(ranked_at = DETERRENCE_RANK_AT, early_read_at = DETERRENCE_EARLY_AT,
-                       note = "ranked: full-season split-half agreement >= 0.7 and the sample reaches the 0.7 minimum (percentile, z-score, rank given); early_read: agreement >= 0.5 and the sample reaches the 0.5 minimum (shown greyed, unranked); hidden: value withheld"),
-      percentile = "among ranked defences for that figure; 100 = largest positive shift",
+                       note = "ranked: full-season split-half agreement >= 0.7 and the sample reaches the 0.7 minimum (percentile, z-score, rank given); early_read: agreement >= 0.5 and the sample reaches the 0.5 minimum (shown grayed, unranked); hidden: value withheld"),
+      percentile = "among ranked defenses for that figure; 100 = largest positive shift",
       dropped_plays_missing_success_or_epa = attr(plays, "dropped_missing_success_or_epa")),
     limits = c(
       "Cells and lanes come from charted direction and depth, not field coordinates.",
       "There is no information on where defenders lined up, so no shift is tied to any defender or alignment.",
-      "Shifts describe what opponents did against this defence; they do not show why.",
-      "Game situation (score, down, distance) is not adjusted for beyond comparing the same offences."),
+      "Shifts describe what opponents did against this defense; they do not show why.",
+      "Game situation (score, down, distance) is not adjusted for beyond comparing the same offenses."),
     reliability = list(
       settings = list(min_teams_per_point = DETERRENCE_MIN_TEAMS_PER_POINT, n_boot = n_boot, seed = DETERRENCE_SEED,
                       grid_family_plays_per_half = DETERRENCE_GRID_FAMILY_PLAYS, grid_cell_plays_per_half = DETERRENCE_GRID_CELL_PLAYS),
@@ -436,7 +436,7 @@ run_build_defence_deterrence <- function(pbp = NULL, out_path = NULL, n_boot = N
   writeLines(toJSON(payload, auto_unbox = TRUE, null = "null", na = "null", digits = NA, pretty = FALSE), tmp, useBytes = TRUE)
   file.rename(tmp, out_path)
   q <- do.call(rbind, lapply(qualifies, as.data.frame))
-  cat(sprintf(">>> [DEFENCE DETERRENCE] wrote %s (%d teams); measures with any ranked team: %d of %d; any early read: %d\n",
+  cat(sprintf(">>> [DEFENSE DETERRENCE] wrote %s (%d teams); measures with any ranked team: %d of %d; any early read: %d\n",
               out_path, length(team_rows), sum(q$ranked > 0), nrow(q), sum(q$early_read > 0)))
   invisible(payload)
 }

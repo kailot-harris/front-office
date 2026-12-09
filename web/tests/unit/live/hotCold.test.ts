@@ -131,7 +131,7 @@ describe('hotCold', () => {
     expect(row.perTouchSeason).toBeCloseTo(600 / 80, 6);
   });
 
-  it('keeps a player with no season line, unlabelled, rather than dropping them', () => {
+  it('keeps a player with no season line, unlabeled, rather than dropping them', () => {
     const [row] = hotCold([gameLine({ id: '99', carries: 12, rushingYards: 80 })], season, 0.6);
     expect(row.status).toBe('no_data');
     expect(row.expected).toBeNull();

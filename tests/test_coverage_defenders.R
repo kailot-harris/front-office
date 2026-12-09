@@ -141,7 +141,7 @@ if (file.exists(WEB_JSON_COVERAGE_INDEX)) {
     identical(first(0.5), m$min_early_read) && identical(first(0.7), m$min_ranked)
   }, logical(1))))
   ok("index: norms for CB and S", setequal(vapply(ix$norms, `[[`, "", "group"), c("CB", "S")))
-  ok("index: charting judgement stated", any(grepl("charting judgement", unlist(ix$limits))))
+  ok("index: charting judgment stated", any(grepl("charting judgment", unlist(ix$limits))))
   files <- list.files(WEB_COVERAGE_DIR, pattern = "^[0-9]{2}-[0-9]+[.]json$")
   ids <- vapply(ix$players, `[[`, "", "player_id")
   ok("one file per index row", setequal(sub("[.]json$", "", files), ids), sprintf("%d files, %d rows", length(files), length(ids)))

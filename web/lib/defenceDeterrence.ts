@@ -151,15 +151,15 @@ export function figureSentence(family: DeterrenceFamily, id: string, stat: Deter
   const v = f.value;
   if (stat === 'deterrence') {
     const verb = family === 'pass' ? `threw ${phrase(id)}` : id === 'middle' ? 'ran up the middle' : `ran at ${phrase(id)}`;
-    if (v === 0) return `${prefix}Opponents ${verb} as often against this defence as those offences did against other defences.`;
-    return `${prefix}Opponents ${verb} ${abs1(v, 1)} points ${v < 0 ? 'less' : 'more'} often against this defence than those offences did against other defences.`;
+    if (v === 0) return `${prefix}Opponents ${verb} as often against this defense as those offenses did against other defenses.`;
+    return `${prefix}Opponents ${verb} ${abs1(v, 1)} points ${v < 0 ? 'less' : 'more'} often against this defense than those offenses did against other defenses.`;
   }
   if (stat === 'success_rate') {
-    if (v === 0) return `${prefix}Opponents' success rate on ${where} matched those offences' rate against other defences.`;
-    return `${prefix}Opponents' success rate on ${where} was ${abs1(v, 1)} points ${v < 0 ? 'lower' : 'higher'} against this defence than those offences' rate against other defences.`;
+    if (v === 0) return `${prefix}Opponents' success rate on ${where} matched those offenses' rate against other defenses.`;
+    return `${prefix}Opponents' success rate on ${where} was ${abs1(v, 1)} points ${v < 0 ? 'lower' : 'higher'} against this defense than those offenses' rate against other defenses.`;
   }
-  if (v === 0) return `${prefix}Opponents' EPA per play on ${where} matched those offences' figure against other defences.`;
-  return `${prefix}Opponents gained ${abs1(v, 2)} EPA per play ${v < 0 ? 'less' : 'more'} on ${where} against this defence than those offences did against other defences.`;
+  if (v === 0) return `${prefix}Opponents' EPA per play on ${where} matched those offenses' figure against other defenses.`;
+  return `${prefix}Opponents gained ${abs1(v, 2)} EPA per play ${v < 0 ? 'less' : 'more'} on ${where} against this defense than those offenses did against other defenses.`;
 }
 
 /** The headline sentence for a team: the largest shown deterrence shift, ranked figures first. */

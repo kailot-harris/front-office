@@ -83,7 +83,7 @@ total_logo <- 0L
 for (s in scripts) {
   r <- check_script(s)
   total_logo <- total_logo + r$n_logo
-  ok(sprintf("%s: no logo layer inherits a colour mapping", basename(s)), length(r$problems) == 0)
+  ok(sprintf("%s: no logo layer inherits a color mapping", basename(s)), length(r$problems) == 0)
   for (p in r$problems) cat("   ", p, "\n")
 }
 ok("the check saw the logo layers (parser sanity)", total_logo >= 10)
