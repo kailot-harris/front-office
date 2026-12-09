@@ -1,5 +1,6 @@
 import React from 'react';
 import { MethodologyPage, MethodologySection } from '@/components/MethodologyNotes';
+import { AdjustedDefenceStudySection } from '@/components/AdjustedDefenceStudySection';
 
 export const metadata = {
   title: 'Defense Methodology | NBA Quantitative Analytics',
@@ -38,6 +39,9 @@ export default function DefenseMethodologyPage() {
           X: Shannon Entropy H<sub>vers</sub> (Switch Range) ⟵ Single Positional Anchor. Y: Rim DFG% Delta
           (Top = Elite Rim Fortress &amp; Suppression).
         </p>
+      </MethodologySection>
+      <MethodologySection id="adjusted-defence-study" title="Adjusted deterrence and contest: study result">
+        <AdjustedDefenceStudySection />
       </MethodologySection>
     </MethodologyPage>
   );
