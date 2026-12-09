@@ -10,6 +10,7 @@ import {
 } from '@/lib/playoffTypes';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { TeamOptions } from '@/components/myTeams/wnbaMyTeams';
 import { SeriesProbRing } from '@/components/SeriesProbRing';
 import { TacticalMismatchRadar } from '@/components/TacticalMismatchRadar';
 import {
@@ -526,11 +527,11 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                       }}
                       className="w-full bg-surface-raised border border-slate-700 rounded-lg px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-amber-500"
                     >
-                      {teamKeys.map((k) => (
-                        <option key={k} value={k} disabled={k === teamBCode}>
-                          {catalog.teams[k]?.teamName || k} ({k})
-                        </option>
-                      ))}
+                      <TeamOptions
+                        teams={teamKeys}
+                        label={(k) => <>{catalog.teams[k]?.teamName || k} ({k})</>}
+                        disabled={(k) => k === teamBCode}
+                      />
                     </select>
                     <div className="flex items-center gap-2 mt-1.5 text-xs text-slate-400">
                       <span>Wins: <strong className="text-white font-mono">{teamA?.regularWins}</strong></span>
@@ -645,11 +646,11 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                       }}
                       className="w-full bg-surface-raised border border-slate-700 rounded-lg px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-sky-500"
                     >
-                      {teamKeys.map((k) => (
-                        <option key={k} value={k} disabled={k === teamACode}>
-                          {catalog.teams[k]?.teamName || k} ({k})
-                        </option>
-                      ))}
+                      <TeamOptions
+                        teams={teamKeys}
+                        label={(k) => <>{catalog.teams[k]?.teamName || k} ({k})</>}
+                        disabled={(k) => k === teamACode}
+                      />
                     </select>
                     <div className="flex items-center gap-2 mt-1.5 text-xs text-slate-400">
                       <span>Wins: <strong className="text-white font-mono">{teamB?.regularWins}</strong></span>

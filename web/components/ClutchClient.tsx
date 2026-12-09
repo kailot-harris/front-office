@@ -10,6 +10,7 @@ import { exportToCsv } from '@/lib/exportToCsv';
 import { HowToRead } from '@/components/HowToRead';
 import { MethodologyLink } from '@/components/MethodologyNotes';
 import { sortableTh } from '@/lib/a11y';
+import { TeamOptions } from '@/components/myTeams/wnbaMyTeams';
 
 interface ClutchClientProps {
   initialProfiles: ClutchProfile[];
@@ -196,11 +197,8 @@ const ClutchContent: React.FC<ClutchClientProps> = ({ initialProfiles }) => {
                 onChange={(e) => setSelectedTeam(e.target.value)}
                 className="bg-surface border border-slate-800 text-slate-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-rose-500 font-mono"
               >
-                {teams.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
+                <option value="ALL">ALL</option>
+                <TeamOptions teams={teams.filter((t) => t !== 'ALL')} />
               </select>
             </div>
 

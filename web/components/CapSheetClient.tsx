@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from 'react';
 import { WnbaCbaLeagueOverview } from '@/lib/cbaTypes';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { FollowedTeamMark, MyTeamsStyles, followedRow, useFollowedTeam } from '@/components/myTeams/wnbaMyTeams';
 import {
   Search,
   Users,
@@ -31,6 +32,7 @@ interface CapSheetClientProps {
 export const CapSheetClient: React.FC<CapSheetClientProps> = ({ initialData }) => {
   const [search, setSearch] = useState('');
   const [selectedConf, setSelectedConf] = useState('ALL');
+  const isFollowed = useFollowedTeam();
 
   const filteredTeams = useMemo(() => {
     return initialData.teams
@@ -55,6 +57,7 @@ export const CapSheetClient: React.FC<CapSheetClientProps> = ({ initialData }) =
 
   return (
     <div className="space-y-6">
+      <MyTeamsStyles />
       <aside
         role="note"
         aria-label="Archived Static Snapshot"
@@ -175,7 +178,7 @@ export const CapSheetClient: React.FC<CapSheetClientProps> = ({ initialData }) =
           {filteredTeams.map((t) => (
             <div
               key={t.teamAbbr}
-              className="p-3.5 rounded-xl border border-slate-800/80 bg-surface-raised/60"
+              {...followedRow('p-3.5 rounded-xl border border-slate-800/80 bg-surface-raised/60', isFollowed(t.teamAbbr))}
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
@@ -185,6 +188,7 @@ export const CapSheetClient: React.FC<CapSheetClientProps> = ({ initialData }) =
                   <div>
                     <div className="text-sm font-bold text-white flex items-center gap-2">
                       <TeamLink team={t.teamAbbr}>{t.teamName}</TeamLink>
+                      <FollowedTeamMark team={t.teamAbbr} />
                       <span className="text-[11px] sm:text-[10px] font-mono text-slate-400 font-normal">
                         ({t.conference})
                       </span>

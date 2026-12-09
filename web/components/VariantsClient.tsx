@@ -5,6 +5,7 @@ import { TeamProjection, ModelMetadata, VariantComparison } from '@/lib/types';
 import { GitCompare, Download } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { FollowedTeamMark, MyTeamsStyles, followedRow, useFollowedTeam } from '@/components/myTeams/wnbaMyTeams';
 import { VariantComparisonPanel } from '@/components/VariantComparisonPanel';
 import { exportToCsv } from '@/lib/exportToCsv';
 
@@ -27,6 +28,7 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({
 }) => {
   const [activeVariant, setActiveVariant] = useState<VariantKey>('ensemble');
   const [divergenceSort, setDivergenceSort] = useState<'divergence' | 'alpha' | 'wins'>('divergence');
+  const isFollowed = useFollowedTeam();
 
   const variantDetails: Record<
     VariantKey,
@@ -186,6 +188,7 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({
 
   return (
     <div className="space-y-6">
+      <MyTeamsStyles />
       <VariantComparisonPanel comparison={variantComparison} />
 
       {/* Variant Selector Tabs */}
@@ -356,7 +359,7 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({
                   return (
                     <tr
                       key={team.team}
-                      className="hover:bg-slate-800/40 transition-colors text-slate-200"
+                      {...followedRow('hover:bg-slate-800/40 transition-colors text-slate-200', isFollowed(team.team))}
                     >
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2.5">
@@ -364,7 +367,7 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({
                             <TeamLink team={team.team}><TeamLogo team={team.team} size="sm" /></TeamLink>
                           </div>
                           <div>
-                            <span className="font-semibold text-white block leading-tight"><TeamLink team={team.team}>{team.team_name}</TeamLink></span>
+                            <span className="font-semibold text-white block leading-tight"><TeamLink team={team.team}>{team.team_name}</TeamLink><FollowedTeamMark team={team.team} /></span>
                             <span className="text-[11px] sm:text-[10px] font-mono text-amber-400 font-semibold">{team.team}</span>
                           </div>
                         </div>

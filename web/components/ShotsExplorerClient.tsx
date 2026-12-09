@@ -5,6 +5,7 @@ import { PlayerCatalogEntry, PlayerShotData, ShotsMetadata } from '@/lib/shotTyp
 import { PlayerShotChart } from '@/components/PlayerShotChart';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { TeamOptions } from '@/components/myTeams/wnbaMyTeams';
 import { BASE_PATH } from '@/lib/basePath';
 import { Search, Crosshair, Sparkles, Loader2, AlertCircle } from 'lucide-react';
 import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
@@ -166,11 +167,8 @@ const ShotsExplorerContent: React.FC<ShotsExplorerClientProps> = ({
             onChange={(e) => setSelectedTeam(e.target.value)}
             className="w-full bg-surface border border-slate-800 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-indigo-500 transition-colors"
           >
-            {teams.map((t) => (
-              <option key={t} value={t}>
-                {t === 'All' ? 'All Franchises' : t}
-              </option>
-            ))}
+            <option value="All">All Franchises</option>
+            <TeamOptions teams={teams.filter((t) => t !== 'All')} />
           </select>
         </div>
 

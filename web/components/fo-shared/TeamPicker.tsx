@@ -98,7 +98,7 @@ export function TeamPicker({ siteBase = '', sports = FO_SPORTS, loadIndex, headi
 
   return (
     <div className="fo-picker" data-testid="team-picker">
-      <style>{PICKER_CSS}</style>
+      <style dangerouslySetInnerHTML={{ __html: PICKER_CSS }} />
 
       <section aria-label="Your teams">
         <H>Your teams</H>

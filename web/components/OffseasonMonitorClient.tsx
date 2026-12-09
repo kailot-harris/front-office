@@ -40,6 +40,7 @@ import {
 } from '@/lib/offseasonTypes';
 import { bucketMilestones, MILESTONE_HORIZON_DAYS, MILESTONE_RECENT_DAYS } from '@/lib/milestoneBuckets';
 import { PlayerName } from '@/components/playerDetail/PlayerName';
+import { TeamOptions } from '@/components/myTeams/wnbaMyTeams';
 
 interface Props {
   initialDataset: OffseasonMonitorDataset | null;
@@ -1447,9 +1448,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
                     className="bg-surface border border-slate-700/60 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-violet-500"
                   >
                     <option value="all">All Teams</option>
-                    {availableTeams.map((t) => (
-                      <option key={t} value={t}>{t}</option>
-                    ))}
+                    <TeamOptions teams={availableTeams} />
                   </select>
                 </div>
 

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "sport": "wnba",
-  "generated_at": "2026-12-09T06:32:51Z",
+  "generated_at": "2026-12-09T15:16:28Z",
   "schedule_through_date": "2026-10-31",
   "datasets": [
     {
@@ -380,6 +380,19 @@
       "final_through_date": "2026-10-31",
       "frozen_sha256": "c603e29515cfe9297471c539f04106cc422ad1e878b4aa6541d75164ada24275",
       "frozen_at": "2026-11-24T05:20:02Z"
+    },
+    {
+      "file": "teams_index.json",
+      "generated_at": "2026-12-09T15:16:27Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "44f07e92bf68adff177b35b0bf01241690d1b0fcbcd1a4007f8d4c7cc10fa079",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "description": "Every current team with its abbreviation, full name, short name and ESPN abbreviation (used to follow teams).",
+      "coverage_note": "Team crosswalk; not game-dated",
+      "builder": "run_full_pipeline.R",
+      "static": false,
+      "lifecycle": "live"
     },
     {
       "file": "variant_comparison.json",
