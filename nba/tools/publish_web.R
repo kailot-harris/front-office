@@ -1522,7 +1522,9 @@ PW_MANIFEST_REL <- "web/public/data/data_manifest.json"
   # each only when it exists.
   hist_paths <- c("data/history/ratings_history.csv",
                   "data/history/momentum_rank_history.csv",
-                  "data/history/momentum_forward_log.csv")
+                  "data/history/momentum_forward_log.csv",
+                  # Finished-season forecast ledgers (FORECAST_LEDGER_ARCHIVE_DIR).
+                  "data/forecast_ledger_archive")
   rel_hist <- hist_paths[file.exists(file.path(repo_root, hist_paths))]
   all_paths <- unique(c(rel_paths, rel_media, rel_hist))
   record("git add web/public/data & web/public/media",

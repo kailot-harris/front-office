@@ -1,0 +1,482 @@
+{
+  "issue": "front-office#338",
+  "run": "full",
+  "run_date": "2026-12-09",
+  "results_file": "docs/research/adjusted_defence_study_results.json",
+  "current_season_label": "2026-27",
+  "last_full_season_label": "2025-26",
+  "shots_used": {
+    "current": 58929,
+    "last_full": 219070
+  },
+  "games": {
+    "current": 336,
+    "last_full": 1230
+  },
+  "n_boot_games": 500,
+  "verdict": {
+    "one_season_reaches_0_5": true,
+    "one_season_reaches_0_7": false,
+    "prior_informed_reaches_0_5": true,
+    "prior_informed_reaches_0_7": false,
+    "ship_adjusted_view": false
+  },
+  "measures": [
+    {
+      "key": "det_adj_player_rim",
+      "label": "Deterrence, adjusted, player: Rim",
+      "family": "deterrence",
+      "zone": "rim",
+      "lambda": 749.9,
+      "current_best": {
+        "max_r": 0.3657,
+        "at_n": 350,
+        "n_players": 160,
+        "r_sb": 0.5356
+      },
+      "last_full_best": {
+        "max_r": 0.6143,
+        "at_n": 1750,
+        "n_players": 65,
+        "r_sb": 0.7611
+      },
+      "current_prior_best": {
+        "max_r": 0.4766,
+        "at_n": 550,
+        "n_players": 39,
+        "r_sb": null
+      },
+      "last_full_prior_best": {
+        "max_r": 0.6249,
+        "at_n": 1750,
+        "n_players": 65,
+        "r_sb": null
+      },
+      "x05": {
+        "current": null,
+        "last_full_season": 1000,
+        "current_prior_informed": null,
+        "last_full_season_prior_informed": 600
+      },
+      "reaches_0_5_any": true,
+      "reaches_0_7_any": false
+    },
+    {
+      "key": "det_adj_player_paint",
+      "label": "Deterrence, adjusted, player: Paint (non-rim)",
+      "family": "deterrence",
+      "zone": "paint",
+      "lambda": 1000,
+      "current_best": {
+        "max_r": 0.5753,
+        "at_n": 550,
+        "n_players": 39,
+        "r_sb": 0.7304
+      },
+      "last_full_best": {
+        "max_r": 0.506,
+        "at_n": 1750,
+        "n_players": 65,
+        "r_sb": 0.672
+      },
+      "current_prior_best": {
+        "max_r": 0.5206,
+        "at_n": 550,
+        "n_players": 39,
+        "r_sb": null
+      },
+      "last_full_prior_best": {
+        "max_r": 0.5497,
+        "at_n": 1750,
+        "n_players": 65,
+        "r_sb": null
+      },
+      "x05": {
+        "current": 500,
+        "last_full_season": 1750,
+        "current_prior_informed": 550,
+        "last_full_season_prior_informed": 1750
+      },
+      "reaches_0_5_any": true,
+      "reaches_0_7_any": false
+    },
+    {
+      "key": "det_adj_player_mid_range",
+      "label": "Deterrence, adjusted, player: Mid-range",
+      "family": "deterrence",
+      "zone": "mid_range",
+      "lambda": 749.9,
+      "current_best": {
+        "max_r": 0.387,
+        "at_n": 550,
+        "n_players": 39,
+        "r_sb": 0.558
+      },
+      "last_full_best": {
+        "max_r": 0.4302,
+        "at_n": 1500,
+        "n_players": 106,
+        "r_sb": 0.6016
+      },
+      "current_prior_best": {
+        "max_r": 0.4168,
+        "at_n": 550,
+        "n_players": 39,
+        "r_sb": null
+      },
+      "last_full_prior_best": {
+        "max_r": 0.4496,
+        "at_n": 1750,
+        "n_players": 65,
+        "r_sb": null
+      },
+      "x05": {
+        "current": null,
+        "last_full_season": null,
+        "current_prior_informed": null,
+        "last_full_season_prior_informed": null
+      },
+      "reaches_0_5_any": false,
+      "reaches_0_7_any": false
+    },
+    {
+      "key": "det_adj_player_corner_3",
+      "label": "Deterrence, adjusted, player: Corner 3",
+      "family": "deterrence",
+      "zone": "corner_3",
+      "lambda": 1333.5,
+      "current_best": {
+        "max_r": 0.5112,
+        "at_n": 550,
+        "n_players": 39,
+        "r_sb": 0.6766
+      },
+      "last_full_best": {
+        "max_r": 0.3909,
+        "at_n": 1750,
+        "n_players": 65,
+        "r_sb": 0.5621
+      },
+      "current_prior_best": {
+        "max_r": 0.4215,
+        "at_n": 550,
+        "n_players": 39,
+        "r_sb": null
+      },
+      "last_full_prior_best": {
+        "max_r": 0.364,
+        "at_n": 1200,
+        "n_players": 178,
+        "r_sb": null
+      },
+      "x05": {
+        "current": 550,
+        "last_full_season": null,
+        "current_prior_informed": null,
+        "last_full_season_prior_informed": null
+      },
+      "reaches_0_5_any": true,
+      "reaches_0_7_any": false
+    },
+    {
+      "key": "det_adj_player_above_break_3",
+      "label": "Deterrence, adjusted, player: Above-the-break 3",
+      "family": "deterrence",
+      "zone": "above_break_3",
+      "lambda": 562.3,
+      "current_best": {
+        "max_r": 0.0279,
+        "at_n": 20,
+        "n_players": 420,
+        "r_sb": 0.0543
+      },
+      "last_full_best": {
+        "max_r": 0.4396,
+        "at_n": 1300,
+        "n_players": 155,
+        "r_sb": 0.6107
+      },
+      "current_prior_best": {
+        "max_r": 0.101,
+        "at_n": 125,
+        "n_players": 313,
+        "r_sb": null
+      },
+      "last_full_prior_best": {
+        "max_r": 0.4549,
+        "at_n": 1300,
+        "n_players": 155,
+        "r_sb": null
+      },
+      "x05": {
+        "current": null,
+        "last_full_season": null,
+        "current_prior_informed": null,
+        "last_full_season_prior_informed": null
+      },
+      "reaches_0_5_any": false,
+      "reaches_0_7_any": false
+    },
+    {
+      "key": "con_adj_player_rim",
+      "label": "Contest, adjusted, player: Rim",
+      "family": "contest",
+      "zone": "rim",
+      "lambda": 1000,
+      "current_best": {
+        "max_r": 0.5211,
+        "at_n": 550,
+        "n_players": 39,
+        "r_sb": 0.6852
+      },
+      "last_full_best": {
+        "max_r": 0.4945,
+        "at_n": 1750,
+        "n_players": 65,
+        "r_sb": 0.6618
+      },
+      "current_prior_best": {
+        "max_r": 0.4091,
+        "at_n": 550,
+        "n_players": 39,
+        "r_sb": null
+      },
+      "last_full_prior_best": {
+        "max_r": 0.5068,
+        "at_n": 1750,
+        "n_players": 65,
+        "r_sb": null
+      },
+      "x05": {
+        "current": 550,
+        "last_full_season": null,
+        "current_prior_informed": null,
+        "last_full_season_prior_informed": 1750
+      },
+      "reaches_0_5_any": true,
+      "reaches_0_7_any": false
+    },
+    {
+      "key": "con_adj_player_paint",
+      "label": "Contest, adjusted, player: Paint (non-rim)",
+      "family": "contest",
+      "zone": "paint",
+      "lambda": 749.9,
+      "current_best": {
+        "max_r": 0.3715,
+        "at_n": 550,
+        "n_players": 39,
+        "r_sb": 0.5417
+      },
+      "last_full_best": {
+        "max_r": 0.394,
+        "at_n": 1300,
+        "n_players": 155,
+        "r_sb": 0.5652
+      },
+      "current_prior_best": {
+        "max_r": 0.3896,
+        "at_n": 550,
+        "n_players": 39,
+        "r_sb": null
+      },
+      "last_full_prior_best": {
+        "max_r": 0.3916,
+        "at_n": 1750,
+        "n_players": 65,
+        "r_sb": null
+      },
+      "x05": {
+        "current": null,
+        "last_full_season": null,
+        "current_prior_informed": null,
+        "last_full_season_prior_informed": null
+      },
+      "reaches_0_5_any": false,
+      "reaches_0_7_any": false
+    },
+    {
+      "key": "con_adj_player_mid_range",
+      "label": "Contest, adjusted, player: Mid-range",
+      "family": "contest",
+      "zone": "mid_range",
+      "lambda": 1333.5,
+      "current_best": {
+        "max_r": 0.2143,
+        "at_n": 350,
+        "n_players": 160,
+        "r_sb": 0.353
+      },
+      "last_full_best": {
+        "max_r": 0.0183,
+        "at_n": 1500,
+        "n_players": 106,
+        "r_sb": 0.036
+      },
+      "current_prior_best": {
+        "max_r": 0.1997,
+        "at_n": 350,
+        "n_players": 160,
+        "r_sb": null
+      },
+      "last_full_prior_best": {
+        "max_r": 0.0881,
+        "at_n": 1200,
+        "n_players": 178,
+        "r_sb": null
+      },
+      "x05": {
+        "current": null,
+        "last_full_season": null,
+        "current_prior_informed": null,
+        "last_full_season_prior_informed": null
+      },
+      "reaches_0_5_any": false,
+      "reaches_0_7_any": false
+    },
+    {
+      "key": "con_adj_player_corner_3",
+      "label": "Contest, adjusted, player: Corner 3",
+      "family": "contest",
+      "zone": "corner_3",
+      "lambda": 1000000,
+      "current_best": {
+        "max_r": 0.0572,
+        "at_n": 550,
+        "n_players": 39,
+        "r_sb": 0.1082
+      },
+      "last_full_best": {
+        "max_r": 0.0853,
+        "at_n": 1500,
+        "n_players": 106,
+        "r_sb": 0.1571
+      },
+      "current_prior_best": {
+        "max_r": 0.0753,
+        "at_n": 550,
+        "n_players": 39,
+        "r_sb": null
+      },
+      "last_full_prior_best": {
+        "max_r": 0.0852,
+        "at_n": 1500,
+        "n_players": 106,
+        "r_sb": null
+      },
+      "x05": {
+        "current": null,
+        "last_full_season": null,
+        "current_prior_informed": null,
+        "last_full_season_prior_informed": null
+      },
+      "reaches_0_5_any": false,
+      "reaches_0_7_any": false
+    },
+    {
+      "key": "con_adj_player_above_break_3",
+      "label": "Contest, adjusted, player: Above-the-break 3",
+      "family": "contest",
+      "zone": "above_break_3",
+      "lambda": 7498.9,
+      "current_best": {
+        "max_r": 0.0292,
+        "at_n": 375,
+        "n_players": 144,
+        "r_sb": 0.0568
+      },
+      "last_full_best": {
+        "max_r": 0.0008,
+        "at_n": 1750,
+        "n_players": 65,
+        "r_sb": 0.0015
+      },
+      "current_prior_best": {
+        "max_r": 0.083,
+        "at_n": 375,
+        "n_players": 144,
+        "r_sb": null
+      },
+      "last_full_prior_best": {
+        "max_r": 0.0995,
+        "at_n": 1750,
+        "n_players": 65,
+        "r_sb": null
+      },
+      "x05": {
+        "current": null,
+        "last_full_season": null,
+        "current_prior_informed": null,
+        "last_full_season_prior_informed": null
+      },
+      "reaches_0_5_any": false,
+      "reaches_0_7_any": false
+    }
+  ],
+  "inseparable": {
+    "n_pairs": 10,
+    "n_groups": 8,
+    "pairs": [
+      {
+        "team": "UTA",
+        "a": "Keyonte George",
+        "b": "Jusuf Nurkić",
+        "share": 0.9624
+      },
+      {
+        "team": "MEM",
+        "a": "Scotty Pippen Jr.",
+        "b": "Jerami Grant",
+        "share": 0.9524
+      },
+      {
+        "team": "DEN",
+        "a": "Christian Braun",
+        "b": "Nikola Jokić",
+        "share": 0.9299
+      },
+      {
+        "team": "LAC",
+        "a": "Derrick Jones Jr.",
+        "b": "Darius Garland",
+        "share": 0.925
+      },
+      {
+        "team": "DEN",
+        "a": "Jamal Murray",
+        "b": "Christian Braun",
+        "share": 0.9237
+      },
+      {
+        "team": "ATL",
+        "a": "Jock Landale",
+        "b": "Aaron Wiggins",
+        "share": 0.9233
+      },
+      {
+        "team": "PHI",
+        "a": "Tyrese Maxey",
+        "b": "Dominick Barlow",
+        "share": 0.9197
+      },
+      {
+        "team": "MIA",
+        "a": "Bam Adebayo",
+        "b": "Davion Mitchell",
+        "share": 0.9115
+      },
+      {
+        "team": "GSW",
+        "a": "Stephen Curry",
+        "b": "Draymond Green",
+        "share": 0.9073
+      },
+      {
+        "team": "DEN",
+        "a": "Jamal Murray",
+        "b": "Aaron Gordon",
+        "share": 0.9039
+      }
+    ]
+  }
+}

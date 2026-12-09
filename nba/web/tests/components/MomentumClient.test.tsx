@@ -42,7 +42,7 @@ describe('MomentumClient: board and window toggle', () => {
     render(<MomentumClient data={DATA} />);
     expect(teamRows()).toHaveLength(30);
     const d = DATA.default_window;
-    expect(screen.getByRole('button', { name: `Last ${d}` })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: `Last ${d} games` })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('combobox', { name: 'Sort by' })).toHaveValue('combined_score');
     // Teams with a rank lead in rank order. A team can have enough games for the
     // window but no rank yet (a component still blank, e.g. too few games before
@@ -58,8 +58,8 @@ describe('MomentumClient: board and window toggle', () => {
     const user = userEvent.setup();
     render(<MomentumClient data={DATA} />);
     for (const w of [5, 10, 18]) {
-      await user.click(screen.getByRole('button', { name: `Last ${w}` }));
-      expect(screen.getByRole('button', { name: `Last ${w}` })).toHaveAttribute('aria-pressed', 'true');
+      await user.click(screen.getByRole('button', { name: `Last ${w} games` }));
+      expect(screen.getByRole('button', { name: `Last ${w} games` })).toHaveAttribute('aria-pressed', 'true');
       expect(teamRows()).toHaveLength(30);
       expect(teamOrder()).toEqual(expectedOrder('combined_score', w));
     }
@@ -68,13 +68,13 @@ describe('MomentumClient: board and window toggle', () => {
   it('is operable from the keyboard', async () => {
     const user = userEvent.setup();
     render(<MomentumClient data={DATA} />);
-    screen.getByRole('button', { name: 'Last 5' }).focus();
+    screen.getByRole('button', { name: 'Last 5 games' }).focus();
     await user.keyboard('{Enter}');
-    expect(screen.getByRole('button', { name: 'Last 5' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Last 5 games' })).toHaveAttribute('aria-pressed', 'true');
     await user.keyboard('{Tab}');
-    expect(screen.getByRole('button', { name: 'Last 10' })).toHaveFocus();
+    expect(screen.getByRole('button', { name: 'Last 10 games' })).toHaveFocus();
     await user.keyboard(' ');
-    expect(screen.getByRole('button', { name: 'Last 10' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'Last 10 games' })).toHaveAttribute('aria-pressed', 'true');
   });
 });
 
@@ -82,7 +82,7 @@ describe('MomentumClient: sorting', () => {
   it.each(DATA.sort_options.map((o) => o.key))('sorts by %s', async (key) => {
     const user = userEvent.setup();
     render(<MomentumClient data={DATA} />);
-    await user.click(screen.getByRole('button', { name: 'Last 10' }));
+    await user.click(screen.getByRole('button', { name: 'Last 10 games' }));
     await user.selectOptions(screen.getByRole('combobox', { name: 'Sort by' }), key);
     const order = teamOrder();
     expect(order).toEqual(expectedOrder(key, 10));
@@ -94,7 +94,7 @@ describe('MomentumClient: sorting', () => {
   it('uses a plain label for the model residual sort and shows its game count', async () => {
     const user = userEvent.setup();
     render(<MomentumClient data={DATA} />);
-    await user.click(screen.getByRole('button', { name: 'Last 10' }));
+    await user.click(screen.getByRole('button', { name: 'Last 10 games' }));
     await user.selectOptions(screen.getByRole('combobox', { name: 'Sort by' }), 'model_residual');
     expect(screen.getByRole('option', { name: 'Beat model expectation by' })).toBeInTheDocument();
     const first = DATA.boards['10'].rows.find((r) => r.team === teamOrder()[0])!;
@@ -106,7 +106,7 @@ describe('MomentumClient: sorting', () => {
   it('puts unranked teams last for every sort', async () => {
     const user = userEvent.setup();
     render(<MomentumClient data={UNRANKED_DATA} />);
-    await user.click(screen.getByRole('button', { name: 'Last 18' }));
+    await user.click(screen.getByRole('button', { name: 'Last 18 games' }));
     for (const o of DATA.sort_options) {
       await user.selectOptions(screen.getByRole('combobox', { name: 'Sort by' }), o.key);
       const flags = teamRows().map((r) => r.dataset.ranked === 'true');
@@ -149,7 +149,7 @@ describe('MomentumClient: unranked teams and the board note', () => {
   it('greys unranked teams, shows n of N games, and no rank', async () => {
     const user = userEvent.setup();
     render(<MomentumClient data={UNRANKED_DATA} />);
-    await user.click(screen.getByRole('button', { name: 'Last 18' }));
+    await user.click(screen.getByRole('button', { name: 'Last 18 games' }));
     expect(unranked.length).toBeGreaterThan(0);
     for (const u of unranked) {
       const tr = rowFor(u.team);
@@ -163,16 +163,16 @@ describe('MomentumClient: unranked teams and the board note', () => {
   it('shows the board note when fewer than 30 teams are ranked, and not when all are', async () => {
     const user = userEvent.setup();
     render(<MomentumClient data={UNRANKED_DATA} />);
-    await user.click(screen.getByRole('button', { name: 'Last 18' }));
+    await user.click(screen.getByRole('button', { name: 'Last 18 games' }));
     expect(screen.getByTestId('momentum-note')).toHaveTextContent(UNRANKED_DATA.boards['18'].note!);
-    await user.click(screen.getByRole('button', { name: 'Last 5' }));
+    await user.click(screen.getByRole('button', { name: 'Last 5 games' }));
     expect(screen.queryByTestId('momentum-note')).toBeNull();
   });
 
   it('gives a missing score its reason as a tooltip and expands the row', async () => {
     const user = userEvent.setup();
     render(<MomentumClient data={UNRANKED_DATA} />);
-    await user.click(screen.getByRole('button', { name: 'Last 18' }));
+    await user.click(screen.getByRole('button', { name: 'Last 18 games' }));
     const u = unranked.find((r) => r.combined_score.null_reason)!;
     expect(rowFor(u.team).querySelector(`[title="${u.combined_score.null_reason}"]`)).not.toBeNull();
     await user.click(within(rowFor(u.team)).getByRole('button', { name: new RegExp(u.team_name) }));
@@ -182,7 +182,7 @@ describe('MomentumClient: unranked teams and the board note', () => {
   it('shows why drivers and the net rating change are blank when a team has too few earlier games', async () => {
     const user = userEvent.setup();
     render(<MomentumClient data={UNRANKED_DATA} />);
-    await user.click(screen.getByRole('button', { name: 'Last 18' }));
+    await user.click(screen.getByRole('button', { name: 'Last 18 games' }));
     const r = UNRANKED_DATA.boards['18'].rows.find((x) => x.ratings.net.change === null && x.ratings.net.change_null_reason);
     if (!r) return;
     await user.click(within(rowFor(r.team)).getByRole('button', { name: new RegExp(r.team_name) }));
@@ -196,7 +196,7 @@ describe('MomentumClient: expand and collapse', () => {
   it('expands and collapses a row with aria-expanded', async () => {
     const user = userEvent.setup();
     render(<MomentumClient data={DATA} />);
-    await user.click(screen.getByRole('button', { name: 'Last 5' }));
+    await user.click(screen.getByRole('button', { name: 'Last 5 games' }));
     const top = DATA.boards['5'].rows.find((r) => r.rank === 1)!;
     const btn = within(rowFor(top.team)).getByRole('button', { name: new RegExp(top.team_name) });
     expect(btn).toHaveAttribute('aria-expanded', 'false');
@@ -216,7 +216,7 @@ describe('MomentumClient: expand and collapse', () => {
   it('badges only significant flags, always shows raw values, and explains missing ones', async () => {
     const user = userEvent.setup();
     render(<MomentumClient data={DATA} />);
-    await user.click(screen.getByRole('button', { name: 'Last 5' }));
+    await user.click(screen.getByRole('button', { name: 'Last 5 games' }));
     const row =
       DATA.boards['5'].rows.find((r) => r.flags.some((f) => f.significant) && r.flags.some((f) => f.value === null)) ??
       DATA.boards['5'].rows.find((r) => r.flags.some((f) => f.significant))!;
@@ -241,7 +241,7 @@ describe('MomentumClient: expand and collapse', () => {
   it('shows driver bars, next-week schedule and rank history', async () => {
     const user = userEvent.setup();
     render(<MomentumClient data={DATA} />);
-    await user.click(screen.getByRole('button', { name: 'Last 5' }));
+    await user.click(screen.getByRole('button', { name: 'Last 5 games' }));
     const row = DATA.boards['5'].rows.find((r) => r.rank === 1)!;
     await user.click(within(rowFor(row.team)).getByRole('button', { name: new RegExp(row.team_name) }));
     const region = screen.getByRole('region', { name: `${row.team_name} details` });

@@ -244,6 +244,14 @@ run_stage("prediction_accuracy_logger.R", "Reconcile Outcomes & Log Pre-Game Win
 run_stage("accuracy_governance.R", "Compute Forecast Accuracy Governance & Calibration Diagnostics",
           output = file.path(CACHE_DIR, "accuracy_governance.rds"))
 
+# 8.52. Append-only forecast ledger (Four-Model Scoreboard). Reads the prediction
+# log the logger just reconciled (8) and the schedule cache refreshed at 3.9; keeps
+# every existing row of web/public/data/forecast_ledger.json and only adds new games
+# and fills in results. Kind uses the same log_source split as 8.5.
+run_stage("tools/build_forecast_ledger.R", "Append Forecast Ledger (genuine vs backtest, baselines)",
+          call_fn = "run_build_forecast_ledger",
+          output = WEB_JSON_FORECAST_LEDGER)
+
 # 8.55. Refresh the season team-box cache BEFORE TreeSHAP (issue #171). The SHAP engine
 # computes prior-games counts from cache/matchups_team_box_<season>.rds, which was
 # previously refreshed only by stage 9 (after SHAP), leaving SHAP one day stale.
@@ -287,6 +295,22 @@ run_stage("tools/log_momentum_forward.R", "Append Momentum Board Forward Log (to
 # and the pipeline continues. Self-executes on source(), so no call_fn.
 run_stage("build_player_leaders.R", "Build League Leaders Panel (scaled owner minimums)",
           output = WEB_JSON_PLAYER_LEADERS)
+
+# 9.18. Season win probability added (front-office#343, WP-1). Reads only the
+# published game-flow archives (web/public/data/flow/) and box scores (games/);
+# writes player_wpa.json, wpa_games/<id>.json and wpa_methodology.json. Also run
+# nightly by .github/workflows/archive-flow.yml after new flow files land. A
+# failure is caught by run_stage() as [FAILED]; the pipeline continues.
+run_stage("build_wpa_dataset.R", "Build Season Win Probability Added (offence, defence, neutral)",
+          output = file.path(WEB_DATA_DIR, "player_wpa.json"))
+
+# 9.19. Team defensive shot chart (front-office#337 DS-1, team level). Reads the
+# current-season play-by-play cache (ingest stage) and the RS-1 minimums in
+# leader_methodology.json; writes web/public/data/team_shot_defence/ (one file
+# per team plus index.json). A failure is caught by run_stage() as [FAILED];
+# the pipeline continues. Self-executes on source(), so no call_fn.
+run_stage("build_team_shot_defence.R", "Build Team Defensive Shot Chart (share shift, contest, RS-1 tiers)",
+          output = file.path(WEB_DATA_DIR, "team_shot_defence", "index.json"))
 
 # 9.2. Landing digest (front-office#200). Reads the matchups payload written just
 # above plus the schedule and ensemble-ratings caches; appends today's ratings to
