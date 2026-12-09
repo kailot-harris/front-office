@@ -65,12 +65,13 @@ Each merge into the aggregator `main` deployed the site (#345, #347, #361, #366,
 
 ## Waiting on the owner
 
-- **#336:** keep, salvage or improve the rim proxy; the display name; and whether the label corrections ship before 12-16.
-- **#359:** the 20 z-score convention decisions.
-- **#341:** the pass-snap estimate, one curve or two, and the proposed minimums.
-- **#343:** whether WPA replaces the Clutch figure or sits beside it; the assist and named-defender splits; and the 2,000-play minimum.
-- **#338:** whether measures that reach only 0.5 get any display once the shot chart exists; the proposed minimums (adjusted rim 1,000 and paint 1,750 opponent shots per half); one model per zone.
-- **#340:** whether earlier seasons may seed the lane minimums. Also #358, coarser NFL groupings.
+Already decided by the owner on 2026-12-09, so not open: figures between 0.5 and 0.7 show greyed, unranked and labelled "early read", and anything below 0.5 is hidden; shot charts are team-level first, with the player level kept as a study (#337, #338).
+
+Decided on 2026-12-09 (evening), recorded on each issue: WPA sits beside the Clutch figure, with the assist and defence splits and the 2,000-play minimum accepted, and defence to be shown as one figure (#343, needs an NBA change); #338 and #341 proposals accepted; #340 earlier seasons may seed the minimums, and #358 is the next NFL study; #336 label corrections ship before 12-16.
+
+
+- **#336:** keep, salvage or improve the rim proxy, and the display name (the label corrections ship before 12-16: decided).
+- **#359:** the 20 z-score convention decisions, being worked through with the owner in a separate session.
 - **Follow-ups filed by the reviewer:** #355 (ledger corrections), #356 (ledger compared against git), #357 (sport repos run gates 5 and 6 before pushing).
 - **My Teams (#312 to #316):** the "Following" name, the landing-page picker, the storage key and the contrast tolerance; the `short_name` rule and picker default; the `teams_index.json` lifecycle (rebuilt all year); MLB `espn_abbr` (none in the pipeline); NBA's hand-typed full names in `config.R` may need a fabrication allow-list entry.
 - **Momentum Board (#326 to #328):** the interval width, CHI/LAC nulls and default window (#326); the shrinkage weight of 15 (#327); the "Next week" label, per-team month fallback, provisional definition, expected wins and neutral sites (#328).
