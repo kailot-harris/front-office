@@ -54,7 +54,7 @@ export function FollowButton({ sport, team, teamName, compact = false, className
   const label = followButtonLabel(followed, teamName);
   return (
     <>
-      <style>{BUTTON_CSS}</style>
+      <style dangerouslySetInnerHTML={{ __html: BUTTON_CSS }} />
       <button
         type="button"
         className={`fo-follow${compact ? ' fo-follow-compact' : ''}${className ? ` ${className}` : ''}`}

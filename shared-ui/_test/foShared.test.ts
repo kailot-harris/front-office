@@ -37,6 +37,20 @@ describe('Front Office shared UI (fo-shared)', () => {
  * The plain-JS twin is checked against the same format in front-office
  * tools/test_fo_my_teams.mjs.
  */
+// Hydration (#313): React's server render HTML-escapes text inside <style>
+// (" becomes &quot;, > becomes &gt;), so the client text no longer matches and
+// React throws #418/#425 on static-export pages. Shared CSS must go in through
+// dangerouslySetInnerHTML, which is never escaped.
+describe('Front Office shared UI: style blocks', () => {
+  it('no shared component renders CSS as <style> text children', () => {
+    const dir = path.join(WEB, 'components/fo-shared');
+    for (const f of readdirSync(dir).filter((n) => n.endsWith('.tsx'))) {
+      const src = readFileSync(path.join(dir, f), 'utf8');
+      expect(src, `${f} renders <style>{...}</style>`).not.toMatch(/<style>\s*\{/);
+    }
+  });
+});
+
 describe('Front Office shared UI: My Teams', () => {
   class FakeStorage {
     map = new Map<string, string>();
