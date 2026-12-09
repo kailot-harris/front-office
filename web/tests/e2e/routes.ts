@@ -176,7 +176,8 @@ export const ROUTES: RouteSpec[] = [
     path: '/clutch',
     title: 'True Clutch Index & Leverage',
     heading: 'True Clutch Index & Pressure Resilience',
-    dataMarkers: ['High-Leverage Leaderboard', 'Clutch EPA vs Baseline'],
+    // The per-player 'Clutch EPA vs Baseline' block now lives in the player panel (#285).
+    dataMarkers: ['High-Leverage Leaderboard', 'Clutch EPA vs. Baseline Efficiency Matrix'],
     expectsSearch: true,
   },
   {

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { Sidebar } from '../../components/Sidebar';
 
 const { mockPathname } = vi.hoisted(() => ({
@@ -13,7 +13,10 @@ vi.mock('next/navigation', () => ({
 }));
 
 const HOME = 'Front Office home';
-const GROUP_LABELS = ['Season & Games', 'Player', 'Front Office', 'Visualizations', 'Models'];
+const HUBS = ['Today', 'Standings & Playoffs', 'Players', 'Roster & Payroll', 'Model'];
+
+const hubLinks = (root: HTMLElement) =>
+  Array.from(root.querySelectorAll('nav[aria-label="Main navigation"] a[data-hub]')) as HTMLAnchorElement[];
 
 describe('Sidebar Front Office home link (#220)', () => {
   beforeEach(() => {
@@ -43,83 +46,62 @@ describe('Sidebar Front Office home link (#220)', () => {
       expect(a).not.toHaveAttribute('aria-current');
     }
   });
+
+  it('puts the NFL home link straight after the Front Office home link, then the hubs', () => {
+    const { container } = render(<Sidebar />);
+    const aside = container.querySelector('aside') as HTMLElement;
+    const hrefs = Array.from(aside.querySelectorAll('a'))
+      .filter((a) => !a.closest('nav[aria-label="Switch sport"]'))
+      .map((a) => a.getAttribute('href'));
+    expect(hrefs.slice(0, 3)).toEqual(['/front-office/', '/', '/matchups']);
+    const home = screen.getAllByTestId('sport-home-link')[0];
+    expect(home).not.toHaveAttribute('aria-label');
+    expect(home).toHaveTextContent('NFL ANALYTICS');
+  });
 });
 
-describe('Sidebar collapsible groups (#230)', () => {
+describe('Sidebar hub navigation (front-office#278)', () => {
   beforeEach(() => {
     mockPathname.mockReturnValue('/');
     window.localStorage.clear();
   });
 
-  it('renders all 5 group headings as <button type="button" aria-expanded> in desktop and mobile', () => {
+  it('shows the sport home link and the 5 hubs in order, with no groups, badges or descriptions', () => {
     const { container } = render(<Sidebar />);
     const aside = container.querySelector('aside') as HTMLElement;
-    const desktopButtons = GROUP_LABELS.map((label) => {
-      const btn = Array.from(aside.querySelectorAll('button')).find((b) => b.textContent?.includes(label));
-      expect(btn).toBeTruthy();
-      expect(btn?.getAttribute('type')).toBe('button');
-      expect(btn).toHaveAttribute('aria-expanded');
-      return btn!;
-    });
-    expect(desktopButtons[0]).toHaveAttribute('aria-expanded', 'true');
-    expect(desktopButtons[1]).toHaveAttribute('aria-expanded', 'false');
+    expect(within(aside).getByTestId('sport-home-link')).toHaveAttribute('href', '/');
+    const links = hubLinks(aside);
+    expect(links.map((a) => a.textContent?.trim())).toEqual(HUBS);
+    expect(links.map((a) => a.getAttribute('href'))).toEqual(['/matchups', '/', '/players', '/cap-sheet', '/diagnostics']);
+    expect(within(aside).queryAllByRole('button').filter((b) => b.hasAttribute('aria-expanded'))).toHaveLength(0);
+    for (const a of links) expect(a.querySelectorAll('p, small')).toHaveLength(0);
+  });
 
+  it.each([
+    ['/', 'Standings & Playoffs'],
+    ['/methodology/', 'Standings & Playoffs'],
+    ['/teams/', 'Standings & Playoffs'],
+    ['/playoffs/methodology/', 'Standings & Playoffs'],
+    ['/live-wall/', 'Today'],
+    ['/momentum/methodology/', 'Today'],
+    ['/players/', 'Players'],
+    ['/passing/', 'Players'],
+    ['/coaches/methodology/', 'Roster & Payroll'],
+    ['/gallery/', 'Model'],
+  ])('marks the hub of %s (%s) as current', (path, hub) => {
+    mockPathname.mockReturnValue(path);
+    const { container } = render(<Sidebar />);
+    const active = hubLinks(container.querySelector('aside') as HTMLElement).filter(
+      (a) => a.getAttribute('aria-current') === 'page',
+    );
+    expect(active.map((a) => a.textContent?.trim())).toEqual([hub]);
+  });
+
+  it('renders the same hubs in the mobile drawer', () => {
+    const { container } = render(<Sidebar />);
     fireEvent.click(screen.getByLabelText('Toggle navigation menu'));
-    for (const label of GROUP_LABELS) {
-      expect(screen.getAllByRole('button', { name: label })).toHaveLength(2);
-    }
-  });
-
-  it('promotes Front Office to top and defaultOpen in offseason', () => {
-    const { container } = render(<Sidebar seasonState="offseason" />);
-    const aside = container.querySelector('aside') as HTMLElement;
-    const groupHeadings = Array.from(aside.querySelectorAll('nav button')).map((b) => b.textContent?.trim());
-    expect(groupHeadings).toEqual(['Front Office', 'Season & Games', 'Player', 'Visualizations', 'Models']);
-
-    const frontOfficeBtn = aside.querySelector('nav button') as HTMLButtonElement;
-    expect(frontOfficeBtn).toHaveAttribute('aria-expanded', 'true');
-    expect(aside).toHaveTextContent('Payroll & Cap');
-    expect(aside).toHaveTextContent('Coaching Staffs');
-  });
-
-  it('keeps the active group always open and marks the active link with aria-current="page"', () => {
-    mockPathname.mockReturnValue('/players/');
-    const { container } = render(<Sidebar />);
-    const aside = container.querySelector('aside') as HTMLElement;
-    const playerBtn = Array.from(aside.querySelectorAll('nav button')).find((b) =>
-      b.textContent?.includes('Player'),
-    ) as HTMLButtonElement;
-    expect(playerBtn).toHaveAttribute('aria-expanded', 'true');
-
-    // Clicking the active group heading keeps it open
-    fireEvent.click(playerBtn);
-    expect(playerBtn).toHaveAttribute('aria-expanded', 'true');
-
-    const activeLink = aside.querySelector('a[href="/players"]') as HTMLAnchorElement;
-    expect(activeLink).toHaveAttribute('aria-current', 'page');
-  });
-
-  it('persists manually opened groups in localStorage across mounts', () => {
-    const { container, unmount } = render(<Sidebar />);
-    const aside = container.querySelector('aside') as HTMLElement;
-    const modelsBtn = Array.from(aside.querySelectorAll('nav button')).find((b) =>
-      b.textContent?.includes('Models'),
-    ) as HTMLButtonElement;
-
-    expect(modelsBtn).toHaveAttribute('aria-expanded', 'false');
-    fireEvent.click(modelsBtn);
-    expect(modelsBtn).toHaveAttribute('aria-expanded', 'true');
-    expect(aside).toHaveTextContent('Diagnostics');
-
-    unmount();
-
-    const remounted = render(<Sidebar />);
-    const aside2 = remounted.container.querySelector('aside') as HTMLElement;
-    const modelsBtn2 = Array.from(aside2.querySelectorAll('nav button')).find((b) =>
-      b.textContent?.includes('Models'),
-    ) as HTMLButtonElement;
-    expect(modelsBtn2).toHaveAttribute('aria-expanded', 'true');
-    expect(aside2).toHaveTextContent('Diagnostics');
+    const panel = container.querySelector('div[class*="max-w-[85vw]"]') as HTMLElement;
+    expect(hubLinks(panel).map((a) => a.textContent?.trim())).toEqual(HUBS);
   });
 
   it('handles unavailable localStorage gracefully', () => {
@@ -129,16 +111,9 @@ describe('Sidebar collapsible groups (#230)', () => {
     const setSpy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('SecurityError');
     });
-
-    const { container } = render(<Sidebar />);
-    const aside = container.querySelector('aside') as HTMLElement;
-    const modelsBtn = Array.from(aside.querySelectorAll('nav button')).find((b) =>
-      b.textContent?.includes('Models'),
-    ) as HTMLButtonElement;
-
-    fireEvent.click(modelsBtn);
-    expect(modelsBtn).toHaveAttribute('aria-expanded', 'true');
-
+    render(<Sidebar />);
+    fireEvent.click(screen.getByTestId('sidebar-collapse'));
+    expect(screen.getByTestId('sidebar-rail')).toBeInTheDocument();
     getSpy.mockRestore();
     setSpy.mockRestore();
   });
@@ -159,7 +134,7 @@ describe('Sidebar collapse to an icon rail (desktop)', () => {
     window.localStorage.clear();
   });
 
-  it('collapses on click, keeps every page reachable, and expands again', () => {
+  it('collapses to one icon per hub with the hub name as tooltip, and expands again', () => {
     const { container } = render(<Sidebar />);
     expect(screen.queryByTestId('sidebar-rail')).toBeNull();
     fireEvent.click(screen.getByTestId('sidebar-collapse'));
@@ -167,10 +142,10 @@ describe('Sidebar collapse to an icon rail (desktop)', () => {
     const rail = screen.getByTestId('sidebar-rail');
     expect(container.querySelectorAll('aside')).toHaveLength(1);
     const links = Array.from(rail.querySelectorAll('nav a')) as HTMLAnchorElement[];
-    expect(links.length).toBe(15);
-    for (const a of links) expect(a.getAttribute('aria-label')).toBeTruthy();
+    expect(links.map((a) => a.getAttribute('aria-label'))).toEqual(HUBS);
+    expect(links.map((a) => a.getAttribute('title'))).toEqual(HUBS);
     const active = links.filter((a) => a.getAttribute('aria-current') === 'page');
-    expect(active.map((a) => a.getAttribute('aria-label'))).toEqual(['Team Ratings & EPA']);
+    expect(active.map((a) => a.getAttribute('aria-label'))).toEqual(['Standings & Playoffs']);
     expect(window.localStorage.getItem('fo-sidebar-collapsed')).toBe('1');
 
     fireEvent.click(screen.getByTestId('sidebar-expand'));

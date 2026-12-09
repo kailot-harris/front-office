@@ -37,7 +37,13 @@ function mockFetch(scoreboard: unknown, summary: unknown = {}) {
   return fn;
 }
 
-afterEach(() => vi.unstubAllGlobals());
+/** The followed game's panel state is the URL (?game=); an unmounted view leaves it behind. */
+const closePanelUrl = () => window.history.replaceState(null, '', '/');
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  closePanelUrl();
+});
 
 describe('LiveToday (NFL)', () => {
   it('renders nothing when no game is today', () => {
@@ -189,6 +195,7 @@ describe('LiveToday with the situation-aware model (NFL_analytics#281)', () => {
     expect(screen.queryByTestId('qb-change-KC')).toBeNull();
     expect(screen.queryByTestId('qb-change-LA')).toBeNull();
     unmount();
+    closePanelUrl();
 
     // Same plays, but a roster that names another KC quarterback as the starter: Mahomes' passes read as a backup taking over.
     const swapped = { ...real, teams: { ...real.teams, KC: { ...real.teams.KC, starter: 'J.Fields' } } };
@@ -221,6 +228,7 @@ describe('LiveToday with the situation-aware model (NFL_analytics#281)', () => {
     const base = homePct();
     expect(screen.queryByTestId('qb-shift-2026_13_KC_LA')).toBeNull();
     view.unmount();
+    closePanelUrl();
 
     // A large synthetic shift makes the move visible: an away change raises the home margin by the shift.
     view = await follow(swapped(7, 'shipped'));
@@ -228,6 +236,7 @@ describe('LiveToday with the situation-aware model (NFL_analytics#281)', () => {
     expect(homePct()).toBeGreaterThan(base);
     expect(screen.getByTestId('live-wp-caption').textContent).toContain('backup quarterback takes over');
     view.unmount();
+    closePanelUrl();
 
     // Not shipped: the badge still shows, the number does not move.
     view = await follow(swapped(7, 'not_shipped'));

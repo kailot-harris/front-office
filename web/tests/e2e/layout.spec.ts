@@ -114,12 +114,14 @@ test.describe('the sidebar itself stays usable', () => {
   test('marks the current route as active', async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 900 });
     await page.goto('/teams', { waitUntil: 'networkidle' });
-    const activeHrefs = await page.locator('aside a').evaluateAll((els) =>
-      els
-        .filter((el) => /bg-emerald|text-emerald|border-emerald|bg-accent|text-accent|border-accent|bg-fo-accent/.test(el.className))
-        .map((el) => el.getAttribute('href')),
+    // front-office#278: the sidebar highlights the hub; the hub tab bar marks the page.
+    const active = await page.locator('aside nav[aria-label="Main navigation"] a[aria-current="page"]').evaluateAll((els) =>
+      els.map((el) => ({ hub: el.getAttribute('data-hub'), accent: /bg-fo-accent|bg-accent/.test(el.className) })),
     );
-    expect(activeHrefs, `${linkHref('/teams')} is not highlighted in the sidebar`).toContain(linkHref('/teams'));
+    expect(active, 'the Standings & Playoffs hub is not highlighted on /teams').toEqual([
+      { hub: 'standings-playoffs', accent: true },
+    ]);
+    await expect(page.getByTestId('hub-tabs').locator('a[aria-current="page"]')).toHaveAttribute('href', linkHref('/teams'));
   });
 });
 

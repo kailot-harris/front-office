@@ -1,4 +1,6 @@
-import { getPlayerLeaders, getQbProfiles } from '@/lib/data';
+import { getClutchData, getPlayerLeaders, getQbProfiles } from '@/lib/data';
+import { attachQbIds } from '@/components/playerDetail/playerIds';
+import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
 import { LeagueLeadersPanel } from '@/components/LeagueLeadersPanel';
 import PlayersClient from '@/components/PlayersClient';
 import { generatedAtOf } from '@/lib/dataStamp';
@@ -10,12 +12,17 @@ export const metadata = {
 
 export default function PlayersPage() {
   const qbs = getQbProfiles();
+  // player_qb_profiles.json has no id: attach the GSIS id from the clutch payload (front-office#285).
+  const qbsWithIds = attachQbIds(qbs, getClutchData());
   const leaders = getPlayerLeaders();
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <LeagueLeadersPanel data={leaders} />
-      <PlayersClient initialQbs={qbs} dataGeneratedAt={generatedAtOf(qbs, leaders)} />
+      {/* One player panel for the page: leader and table names open it in place. */}
+      <PlayerDetailProvider>
+        <LeagueLeadersPanel data={leaders} />
+        <PlayersClient initialQbs={qbsWithIds} dataGeneratedAt={generatedAtOf(qbs, leaders)} />
+      </PlayerDetailProvider>
     </div>
   );
 }

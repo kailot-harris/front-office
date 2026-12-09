@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { PlayoffDataset, PlayoffSeed } from '@/lib/types';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import { Trophy, Swords, RotateCcw, Sparkles } from 'lucide-react';
 import { num, percent } from '@/lib/format';
 import { normalCdf } from '@/lib/math';
@@ -219,7 +220,7 @@ export const PlayoffBracketSimulator: React.FC<PlayoffBracketSimulatorProps> = (
               <span className="text-[11px] sm:text-[10px] font-mono uppercase text-amber-400 font-bold flex items-center gap-1">
                 <Trophy className="w-3.5 h-3.5" /> Simulated Super Bowl Champion
               </span>
-              <h3 className="text-lg font-black text-white">{champion.team_name}</h3>
+              <h3 className="text-lg font-black text-white"><TeamLink team={champion.team}>{champion.team_name}</TeamLink></h3>
               <p className="text-xs text-slate-300 font-mono">
                 Defeated {superBowlMatchup.afc.team === champion.team ? superBowlMatchup.nfc.team_name : superBowlMatchup.afc.team_name} in the Super Bowl
                 {championMargin != null && <> by a simulated {championMargin} pts</>}!
@@ -271,7 +272,7 @@ export const PlayoffBracketSimulator: React.FC<PlayoffBracketSimulatorProps> = (
                   <TeamLogo team={s.team} size="sm" />
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <span className="font-bold text-xs text-white truncate">{s.team_name}</span>
+                      <span className="font-bold text-xs text-white truncate"><TeamLink team={s.team}>{s.team_name}</TeamLink></span>
                       {s.seed === 1 && (
                         <span className="text-[11px] sm:text-[9px] font-mono px-1 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold">
                           1ST BYE
@@ -343,7 +344,7 @@ export const PlayoffBracketSimulator: React.FC<PlayoffBracketSimulatorProps> = (
                   <TeamLogo team={s.team} size="sm" />
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <span className="font-bold text-xs text-white truncate">{s.team_name}</span>
+                      <span className="font-bold text-xs text-white truncate"><TeamLink team={s.team}>{s.team_name}</TeamLink></span>
                       {s.seed === 1 && (
                         <span className="text-[11px] sm:text-[9px] font-mono px-1 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold">
                           1ST BYE

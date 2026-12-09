@@ -1,8 +1,11 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
-import { QbProfile } from '@/lib/types';
+import type { QbProfile } from '@/lib/types';
+import { usePlayerDetail } from '@/components/playerDetail/PlayerDetailContext';
+import { PlayerName } from '@/components/playerDetail/PlayerName';
 import { TeamLogo } from './TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import QbEfficiencyScatter from './QbEfficiencyScatter';
 import { Search, Award, TrendingUp, Download } from 'lucide-react';
 import { exportToCsv } from '@/lib/exportToCsv';
@@ -14,8 +17,11 @@ import { activateOnKey, ariaSort } from '@/lib/a11y';
 import { DataStamp } from '@/components/DataStamp';
 import { DATA_SOURCES, generatedAtOf } from '@/lib/dataStamp';
 
+type QbWithId = QbProfile & { player_id?: string | null };
+
 interface PlayersClientProps {
-  initialQbs: QbProfile[];
+  /** QB profiles, with the GSIS id found for each where known (playerIds.ts attachQbIds). */
+  initialQbs: QbWithId[];
   /** Latest generated_at across the page's payloads; defaults to the QB profiles' own stamp. */
   dataGeneratedAt?: string | null;
 }
@@ -25,7 +31,13 @@ export default function PlayersClient({ initialQbs, dataGeneratedAt }: PlayersCl
   const [selectedTeam, setSelectedTeam] = useState('ALL');
   const [sortField, setSortField] = useState<'off_epa_roll' | 'off_cpoe_roll' | 'years_exp'>('off_epa_roll');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
-  const [selectedQb, setSelectedQb] = useState<QbProfile | null>(null);
+  // The selected QB is the one open in the page's player panel (?player=), front-office#285.
+  const panel = usePlayerDetail();
+  const activeId = panel?.activeId ?? null;
+  const selectedQb = useMemo(
+    () => (activeId ? initialQbs.find((q) => q.player_id === activeId) ?? null : null),
+    [initialQbs, activeId]
+  );
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState<number | 'ALL'>(25);
 
@@ -153,17 +165,16 @@ export default function PlayersClient({ initialQbs, dataGeneratedAt }: PlayersCl
             {topEpa.map((qb, i) => (
               <div
                 key={qb.player_name}
-                onClick={() => setSelectedQb(qb)}
-                className="flex items-center justify-between p-2 rounded-lg bg-surface/50 hover:bg-slate-800/60 cursor-pointer border border-slate-800/60 transition-colors"
+                className="flex items-center justify-between p-2 rounded-lg bg-surface/50 hover:bg-slate-800/60 border border-slate-800/60 transition-colors"
               >
                 <div className="flex items-center gap-3">
                   <span className="text-xs font-mono font-bold text-slate-500 w-4 text-center">
                     #{i + 1}
                   </span>
-                  <TeamLogo team={qb.team} size="sm" />
+                  <TeamLink team={qb.team}><TeamLogo team={qb.team} size="sm" /></TeamLink>
                   <div>
                     <div className="text-xs font-medium text-white flex items-center gap-1.5">
-                      {qb.player_name}
+                      <PlayerName id={qb.player_id} name={qb.player_name} />
                       <span className="text-[11px] sm:text-[10px] font-mono text-slate-400">({qb.team})</span>
                       {qb.stat_basis === '2024-2026' && (
                         <span
@@ -205,17 +216,16 @@ export default function PlayersClient({ initialQbs, dataGeneratedAt }: PlayersCl
             {topCpoe.map((qb, i) => (
               <div
                 key={qb.player_name}
-                onClick={() => setSelectedQb(qb)}
-                className="flex items-center justify-between p-2 rounded-lg bg-surface/50 hover:bg-slate-800/60 cursor-pointer border border-slate-800/60 transition-colors"
+                className="flex items-center justify-between p-2 rounded-lg bg-surface/50 hover:bg-slate-800/60 border border-slate-800/60 transition-colors"
               >
                 <div className="flex items-center gap-3">
                   <span className="text-xs font-mono font-bold text-slate-500 w-4 text-center">
                     #{i + 1}
                   </span>
-                  <TeamLogo team={qb.team} size="sm" />
+                  <TeamLink team={qb.team}><TeamLogo team={qb.team} size="sm" /></TeamLink>
                   <div>
                     <div className="text-xs font-medium text-white flex items-center gap-1.5">
-                      {qb.player_name}
+                      <PlayerName id={qb.player_id} name={qb.player_name} />
                       <span className="text-[11px] sm:text-[10px] font-mono text-slate-400">({qb.team})</span>
                       {qb.stat_basis === '2024-2026' && (
                         <span
@@ -249,7 +259,11 @@ export default function PlayersClient({ initialQbs, dataGeneratedAt }: PlayersCl
       <QbEfficiencyScatter
         qbs={initialQbs}
         selectedQb={selectedQb}
-        onSelectQb={(qb) => setSelectedQb(qb)}
+        onSelectQb={(qb) => {
+          // The scatter hands back the same objects it was given (QbWithId).
+          const id = (qb as QbWithId).player_id;
+          if (id) panel?.openPlayer(id);
+        }}
       />
 
       {/* Filter and Search Bar */}
@@ -343,15 +357,14 @@ export default function PlayersClient({ initialQbs, dataGeneratedAt }: PlayersCl
             </thead>
             <tbody className="divide-y divide-slate-800/60 font-mono">
               {paginatedQbs.map((qb) => {
-                const isSelected = selectedQb?.player_name === qb.player_name;
+                const isSelected = !!selectedQb && selectedQb.player_name === qb.player_name && selectedQb.team === qb.team;
                 const epa = qb.off_epa_roll;
                 const cpoe = qb.off_cpoe_roll;
 
                 return (
                   <tr
                     key={`${qb.player_name}-${qb.team}`}
-                    onClick={() => setSelectedQb(qb)}
-                    className={`hover:bg-slate-800/40 transition-colors cursor-pointer ${
+                    className={`hover:bg-slate-800/40 transition-colors ${
                       isSelected ? 'bg-accent-950/20 border-l-2 border-accent-500' : ''
                     }`}
                   >
@@ -379,7 +392,7 @@ export default function PlayersClient({ initialQbs, dataGeneratedAt }: PlayersCl
                           </div>
                         )}
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="font-sans font-medium text-white">{qb.player_name}</span>
+                          <PlayerName id={qb.player_id} name={qb.player_name} className="font-sans font-medium text-white" />
                           {qb.is_starter ? (
                             <span className="px-1.5 py-0.2 rounded text-[11px] sm:text-[9px] font-mono bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold">
                               Starter
@@ -402,7 +415,7 @@ export default function PlayersClient({ initialQbs, dataGeneratedAt }: PlayersCl
                     </td>
                     <td className="px-3 py-2.5">
                       <div className="flex items-center gap-1.5">
-                        <TeamLogo team={qb.team} size="xs" />
+                        <TeamLink team={qb.team}><TeamLogo team={qb.team} size="xs" /></TeamLink>
                         <span className="text-slate-300 font-semibold">{qb.team}</span>
                       </div>
                     </td>
@@ -495,93 +508,6 @@ export default function PlayersClient({ initialQbs, dataGeneratedAt }: PlayersCl
         </div>
       </div>
 
-      {/* Selected QB Detailed Drawer/Card */}
-      {selectedQb && (
-        <div className="bg-surface-raised/90 border border-emerald-500/50 rounded-xl p-5 shadow-2xl relative">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between pb-4 border-b border-slate-800 gap-4">
-            <div className="flex items-center gap-4">
-              {selectedQb.headshot_url ? (
-                <div className="relative w-14 h-14 rounded-full overflow-hidden bg-slate-800 border-2 border-emerald-500/60">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={headshotSrc(selectedQb.headshot_url, 112)}
-                    alt={selectedQb.player_name}
-                    loading="lazy"
-                    decoding="async"
-                    width={56}
-                    height={56}
-                    className="w-full h-full object-cover object-top"
-                    onError={(e) => {
-                      (e.target as HTMLElement).style.display = 'none';
-                    }}
-                  />
-                </div>
-              ) : (
-                <TeamLogo team={selectedQb.team} size="xl" />
-              )}
-              <div>
-                <h2 className="text-lg font-bold text-white flex items-center gap-2">
-                  {selectedQb.player_name}
-                  <span className="text-xs font-mono font-normal text-slate-400">
-                    #{selectedQb.jersey_number ?? '-'} • {selectedQb.team}
-                  </span>
-                  {selectedQb.stat_basis === '2024-2026' && (
-                    <span
-                      title="2024-2026 career sample (fewer than 35 attempts in 2026)"
-                      className="px-1.5 py-0.5 rounded text-[10px] font-mono font-normal bg-amber-500/10 text-amber-300 border border-amber-500/30"
-                    >
-                      career
-                    </span>
-                  )}
-                </h2>
-                <p className="text-xs text-slate-400">
-                  {selectedQb.college} • {selectedQb.years_exp === 0 ? 'Rookie Season' : `${selectedQb.years_exp} Years Experience`}
-                </p>
-              </div>
-            </div>
-
-            <button
-              onClick={() => setSelectedQb(null)}
-              className="text-xs font-mono text-slate-400 hover:text-white px-2 py-1 rounded bg-slate-800"
-            >
-              Dismiss
-            </button>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4">
-            <div className="bg-surface/60 p-3 rounded-lg border border-slate-800">
-              <span className="text-[11px] sm:text-[10px] font-mono uppercase text-slate-500 block">Offensive EPA / Play</span>
-              <span className="text-base font-mono font-bold text-emerald-400" title={selectedQb.epa_unavailable_reason ?? undefined}>
-                {selectedQb.off_epa_roll !== null
-                  ? `${selectedQb.off_epa_roll > 0 ? '+' : ''}${selectedQb.off_epa_roll.toFixed(3)}`
-                  : 'not available'}
-              </span>
-            </div>
-            <div className="bg-surface/60 p-3 rounded-lg border border-slate-800">
-              <span className="text-[11px] sm:text-[10px] font-mono uppercase text-slate-500 block">Completion % Over Expected</span>
-              <span className="text-base font-mono font-bold text-cyan-400" title={selectedQb.cpoe_unavailable_reason ?? undefined}>
-                {selectedQb.off_cpoe_roll !== null
-                  ? `${selectedQb.off_cpoe_roll > 0 ? '+' : ''}${selectedQb.off_cpoe_roll.toFixed(1)}%`
-                  : 'not available'}
-              </span>
-            </div>
-            <div className="bg-surface/60 p-3 rounded-lg border border-slate-800">
-              <span className="text-[11px] sm:text-[10px] font-mono uppercase text-slate-500 block">Backup WAR Penalty</span>
-              <span className="text-base font-mono font-bold text-amber-400">
-                -3.2 Pts Margin
-              </span>
-            </div>
-            <div className="bg-surface/60 p-3 rounded-lg border border-slate-800">
-              <span className="text-[11px] sm:text-[10px] font-mono uppercase text-slate-500 block">Roster Depth</span>
-              <span className="text-base font-mono font-bold text-white">
-                {selectedQb.off_epa_roll === null
-                  ? 'Unranked (no sample)'
-                  : `Starter (Tier ${selectedQb.off_epa_roll > 0.08 ? '1' : selectedQb.off_epa_roll > 0 ? '2' : '3'})`}
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

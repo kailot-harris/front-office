@@ -4,6 +4,7 @@ import React from 'react';
 import { PlayoffDataset } from '@/lib/types';
 import { PlayoffBracketSimulator } from '@/components/PlayoffBracketSimulator';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import {
   Award,
   Trophy,
@@ -44,7 +45,7 @@ export const PlayoffsClient: React.FC<PlayoffsClientProps> = ({ dataset }) => {
               <span>AFC #1 Seed (1st-Round Bye)</span>
             </div>
             <div className="text-base font-bold text-white flex items-baseline gap-2 truncate">
-              <span className="truncate">{afc1?.team_name}</span>
+              <span className="truncate"><TeamLink team={afc1?.team}>{afc1?.team_name}</TeamLink></span>
               <span className="text-xs font-semibold text-emerald-400 flex-shrink-0 font-mono">
                 {afc1?.role === 'division_winner' ? 'Div Champ' : 'Wild Card'}
               </span>
@@ -70,7 +71,7 @@ export const PlayoffsClient: React.FC<PlayoffsClientProps> = ({ dataset }) => {
               <span>NFC #1 Seed (1st-Round Bye)</span>
             </div>
             <div className="text-base font-bold text-white flex items-baseline gap-2 truncate">
-              <span className="truncate">{nfc1?.team_name}</span>
+              <span className="truncate"><TeamLink team={nfc1?.team}>{nfc1?.team_name}</TeamLink></span>
               <span className="text-xs font-semibold text-emerald-400 flex-shrink-0 font-mono">
                 {nfc1?.role === 'division_winner' ? 'Div Champ' : 'Wild Card'}
               </span>
@@ -94,7 +95,7 @@ export const PlayoffsClient: React.FC<PlayoffsClientProps> = ({ dataset }) => {
           <div className="min-w-0">
             <div className="text-[11px] text-slate-400 uppercase font-semibold font-mono">Super Bowl Equity Leader</div>
             <div className="text-base font-bold text-white flex items-baseline gap-2 truncate">
-              <span className="truncate">{topSbFav?.team_name}</span>
+              <span className="truncate"><TeamLink team={topSbFav?.team}>{topSbFav?.team_name}</TeamLink></span>
               <span className="text-xs font-semibold text-amber-400 flex-shrink-0 font-mono">
                 {percent(topSbFav?.super_bowl_win_prob, 1)} SB
               </span>
@@ -143,7 +144,7 @@ export const PlayoffsClient: React.FC<PlayoffsClientProps> = ({ dataset }) => {
                     </span>
                     <TeamLogo team={team.team} size="sm" />
                     <div className="min-w-0">
-                      <span className="font-bold text-xs text-white block truncate">{team.team_name}</span>
+                      <span className="font-bold text-xs text-white block truncate"><TeamLink team={team.team}>{team.team_name}</TeamLink></span>
                       <span className="text-[11px] sm:text-[10px] font-mono text-slate-500">{team.division}</span>
                     </div>
                   </div>
@@ -176,7 +177,7 @@ export const PlayoffsClient: React.FC<PlayoffsClientProps> = ({ dataset }) => {
                     </span>
                     <TeamLogo team={team.team} size="sm" />
                     <div className="min-w-0">
-                      <span className="font-bold text-xs text-white block truncate">{team.team_name}</span>
+                      <span className="font-bold text-xs text-white block truncate"><TeamLink team={team.team}>{team.team_name}</TeamLink></span>
                       <span className="text-[11px] sm:text-[10px] font-mono text-slate-500">{team.division}</span>
                     </div>
                   </div>

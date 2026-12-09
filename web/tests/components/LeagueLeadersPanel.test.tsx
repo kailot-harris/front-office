@@ -81,7 +81,9 @@ describe('LeagueLeadersPanel', () => {
     expect(methods).toHaveTextContent('team games played / 17');
     expect(methods).toHaveTextContent('traded player');
     expect(methods).toHaveTextContent('Total EPA is the impact measure');
-    expect(screen.getByTestId('league-leaders').querySelectorAll('a')).toHaveLength(0);
+    // Player names link to the player panel (front-office#285); no other link is allowed.
+    expect(screen.getByTestId('league-leaders').querySelectorAll('a:not([data-player-open])')).toHaveLength(0);
+    expect(screen.getByTestId('league-leaders').querySelectorAll('a[data-player-open]').length).toBeGreaterThan(0);
     expect(screen.getByTestId('league-leaders')).not.toHaveTextContent(/methodology/i);
   });
 

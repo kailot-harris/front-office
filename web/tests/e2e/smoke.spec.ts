@@ -137,15 +137,25 @@ for (const route of SCOPED_ROUTES) {
 }
 
 test.describe('navigation', () => {
-  test('the sidebar reaches every route', async ({ page }) => {
+  test('the sidebar hubs and their tab bars reach every route', async ({ page }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
-    // The sidebar groups are collapsible (#230/#231) and a collapsed group does not
-    // render its links, so open every group before collecting them.
-    const collapsed = page.locator('aside nav button[aria-expanded="false"]');
-    while ((await collapsed.count()) > 0) await collapsed.first().click();
-    const hrefs = await page.locator('nav a, aside a').evaluateAll((els) =>
-      els.map((el) => el.getAttribute('href')).filter((h): h is string => Boolean(h && h.startsWith('/'))),
+    // front-office#278: the sidebar links each hub's first page; that page's hub tab bar
+    // links the rest of the hub. Visit every hub and collect both.
+    const hubHrefs = await page.locator('aside nav[aria-label="Main navigation"] a[data-hub]').evaluateAll((els) =>
+      els.map((el) => el.getAttribute('href')).filter((h): h is string => Boolean(h)),
     );
+    expect(hubHrefs).toHaveLength(5);
+    const hrefs: string[] = [...hubHrefs];
+    for (const hub of hubHrefs) {
+      await page.goto(hub, { waitUntil: 'domcontentloaded' });
+      const tabs = page.getByTestId('hub-tabs');
+      if ((await tabs.count()) === 0) continue;
+      hrefs.push(
+        ...(await tabs.locator('a').evaluateAll((els) =>
+          els.map((el) => el.getAttribute('href')).filter((h): h is string => Boolean(h && h.startsWith('/'))),
+        )),
+      );
+    }
     // Compared against the basePath-prefixed, trailing-slashed form, because
     // that is what Next renders into the markup — see linkHref in routes.ts.
     // #226: a sub-page linked from its parent page (RouteSpec.linkedFrom) is checked below instead.

@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { PassingCatalogEntry, PassingChartData, PassingMetadata, PassingZoneMetric, PassRecord } from '@/lib/types';
 import { TeamLogo } from '@/components/TeamLogo';
 import { BASE_PATH } from '@/lib/basePath';
+import { PlayerDetailProvider, usePlayerDetail } from '@/components/playerDetail/PlayerDetailContext';
 import {
   Target,
   Search,
@@ -124,7 +125,14 @@ function getAirYardsY(airYards: number): number {
   return Math.max(68, Math.min(572, rawY));
 }
 
-export const PassingExplorerClient: React.FC<PassingExplorerClientProps> = ({
+/** The page's one player panel (front-office#285): picking a QB opens it and loads the throw map. */
+export const PassingExplorerClient: React.FC<PassingExplorerClientProps> = (props) => (
+  <PlayerDetailProvider>
+    <PassingExplorerContent {...props} />
+  </PlayerDetailProvider>
+);
+
+const PassingExplorerContent: React.FC<PassingExplorerClientProps> = ({
   catalog,
   metadata,
   initialPlayerId,
@@ -143,6 +151,17 @@ export const PassingExplorerClient: React.FC<PassingExplorerClientProps> = ({
   }, [catalog, initialPlayerId]);
 
   const [selectedQb, setSelectedQb] = useState<PassingCatalogEntry | null>(defaultQb || null);
+  const panel = usePlayerDetail();
+  // The open player (?player=) drives the throw map when it is a QB in the catalog.
+  const activeId = panel?.activeId ?? null;
+  useEffect(() => {
+    const qb = activeId ? catalog.find((c) => c.player_id === activeId) : undefined;
+    if (qb) setSelectedQb(qb);
+  }, [activeId, catalog]);
+  const pickQb = (qb: PassingCatalogEntry) => {
+    setSelectedQb(qb);
+    panel?.openPlayer(qb.player_id);
+  };
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [selectedTeam, setSelectedTeam] = useState<string>('All');
   const [viewMode, setViewMode] = useState<'zones' | 'scatter' | 'combined'>('combined');
@@ -273,7 +292,7 @@ export const PassingExplorerClient: React.FC<PassingExplorerClientProps> = ({
               value={selectedQb?.player_id || ''}
               onChange={(e) => {
                 const qb = catalog.find((c) => c.player_id === e.target.value);
-                if (qb) setSelectedQb(qb);
+                if (qb) pickQb(qb);
               }}
               aria-label="Select quarterback"
               className="bg-slate-900 border border-slate-700/80 rounded-lg px-3 py-1.5 text-sm text-slate-200 focus:outline-none focus:border-emerald-500 max-w-[200px]"
@@ -334,7 +353,10 @@ export const PassingExplorerClient: React.FC<PassingExplorerClientProps> = ({
             return (
               <button
                 key={qb.player_id}
-                onClick={() => setSelectedQb(qb)}
+                type="button"
+                aria-haspopup="dialog"
+                data-player-open={qb.player_id}
+                onClick={() => pickQb(qb)}
                 className={`px-2.5 py-1 rounded-full text-xs font-medium whitespace-nowrap transition-all flex items-center gap-1.5 border ${
                   isSelected
                     ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 shadow-sm shadow-emerald-500/10'
@@ -349,83 +371,6 @@ export const PassingExplorerClient: React.FC<PassingExplorerClientProps> = ({
           })}
         </div>
       </div>
-
-      {/* 2. Quarterback Overview Header */}
-      {selectedQb && (
-        <div className="bg-gradient-to-r from-slate-900 via-slate-900/90 to-surface-raised border border-slate-800 rounded-xl p-5 shadow-xl">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="flex items-center gap-4">
-              <div className="relative w-16 h-16 rounded-xl overflow-hidden bg-slate-800 border-2 border-slate-700 flex-shrink-0 flex items-center justify-center">
-                {selectedQb.headshot_url ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={selectedQb.headshot_url}
-                    alt={selectedQb.player_name}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <TeamLogo team={selectedQb.team} size="lg" />
-                )}
-              </div>
-              <div>
-                <div className="flex items-center gap-2">
-                  <TeamLogo team={selectedQb.team} size="sm" />
-                  <span className="text-xs font-bold text-emerald-400 tracking-wider uppercase">
-                    {selectedQb.team} Quarterback
-                  </span>
-                  {selectedQb.jersey_number !== null && (
-                    <span className="text-xs font-mono text-slate-400">#{selectedQb.jersey_number}</span>
-                  )}
-                </div>
-                <h2 className="text-2xl font-black text-white tracking-tight flex items-center gap-2">
-                  {selectedQb.player_name}
-                </h2>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Empirical NextGenStats pass tracking grounded in official PBP records.
-                </p>
-              </div>
-            </div>
-
-            {/* Core QB Metrics */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="bg-slate-950/70 border border-slate-800/80 rounded-lg p-2.5 text-center">
-                <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Passes</div>
-                <div className="text-lg font-bold font-mono text-white mt-0.5">
-                  {selectedQb.completions} <span className="text-xs font-normal text-slate-400">/ {selectedQb.total_passes}</span>
-                </div>
-              </div>
-              <div className="bg-slate-950/70 border border-slate-800/80 rounded-lg p-2.5 text-center">
-                <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Comp %</div>
-                <div className="text-lg font-bold font-mono text-emerald-400 mt-0.5">
-                  {(selectedQb.comp_pct * 100).toFixed(1)}%
-                </div>
-              </div>
-              <div className="bg-slate-950/70 border border-slate-800/80 rounded-lg p-2.5 text-center">
-                <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">CPOE</div>
-                <div
-                  className={`text-lg font-bold font-mono mt-0.5 ${
-                    selectedQb.avg_cpoe >= 0 ? 'text-emerald-400' : 'text-rose-400'
-                  }`}
-                >
-                  {selectedQb.avg_cpoe >= 0 ? '+' : ''}
-                  {selectedQb.avg_cpoe.toFixed(1)}%
-                </div>
-              </div>
-              <div className="bg-slate-950/70 border border-slate-800/80 rounded-lg p-2.5 text-center">
-                <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">EPA / Pass</div>
-                <div
-                  className={`text-lg font-bold font-mono mt-0.5 ${
-                    selectedQb.avg_epa >= 0 ? 'text-emerald-400' : 'text-rose-400'
-                  }`}
-                >
-                  {selectedQb.avg_epa >= 0 ? '+' : ''}
-                  {selectedQb.avg_epa.toFixed(2)}
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* 3. Main Interactive Football Field Canvas & Live Zone Panel */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -708,9 +653,9 @@ export const PassingExplorerClient: React.FC<PassingExplorerClientProps> = ({
             <div className="flex items-center justify-between pb-3 border-b border-slate-800">
               <div className="flex items-center gap-2">
                 <Target className="w-4 h-4 text-emerald-400" />
-                <h3 className="text-sm font-bold text-white uppercase tracking-wider">
+                <h2 className="text-sm font-bold text-white uppercase tracking-wider">
                   {selectedZone ? selectedZone : 'Full Field Zone Summary'}
-                </h3>
+                </h2>
               </div>
               {selectedZone && (
                 <button
@@ -832,9 +777,9 @@ export const PassingExplorerClient: React.FC<PassingExplorerClientProps> = ({
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Flame className="w-4 h-4 text-emerald-400" />
-            <h3 className="text-base font-bold text-white tracking-tight">
+            <h2 className="text-base font-bold text-white tracking-tight">
               12 Discrete Throw Zone Performance Cards
-            </h3>
+            </h2>
           </div>
           <span className="text-xs text-slate-400">
             {chartData ? `${chartData.player_name} (${chartData.team})` : 'Quarterback Zones'}

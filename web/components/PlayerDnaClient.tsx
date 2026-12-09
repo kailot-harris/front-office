@@ -3,6 +3,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { PlayerDnaProfile, PlayerDnaDataset } from '@/lib/types';
 import { TeamLogo } from './TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import { BASE_PATH } from '@/lib/basePath';
 import { HowToRead } from './HowToRead';
 import { MethodologyLink } from './MethodologyNotes';
@@ -11,12 +12,14 @@ import {
   Dna,
   ArrowRightLeft,
   X,
-  Sparkles,
   Crosshair,
 } from 'lucide-react';
 import { tablistKeys } from '@/lib/a11y';
 import { DataStamp } from '@/components/DataStamp';
 import { DATA_SOURCES } from '@/lib/dataStamp';
+import { PlayerName } from '@/components/playerDetail/PlayerName';
+import { RadarChart } from '@/components/playerDetail/DnaRadarChart';
+import { PlayerDetailProvider, usePlayerDetail } from '@/components/playerDetail/PlayerDetailContext';
 
 interface PlayerDnaClientProps {
   initialProfiles: PlayerDnaProfile[];
@@ -37,214 +40,18 @@ function formatBuildDate(iso: string): string {
   return d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
 }
 
-/**
- * SVG Radar Chart Component
- * Renders multi-dimensional skill polygons for 1 or 2 players simultaneously.
- */
-interface RadarChartProps {
-  playerA: PlayerDnaProfile;
-  playerB?: PlayerDnaProfile | null;
-  size?: number;
+
+/** The page's one player panel (front-office#285): picking a player opens it. */
+export default function PlayerDnaClient(props: PlayerDnaClientProps) {
+  return (
+    <PlayerDetailProvider>
+      <PlayerDnaContent {...props} />
+    </PlayerDetailProvider>
+  );
 }
 
-const RadarChart: React.FC<RadarChartProps> = ({ playerA, playerB, size = 320 }) => {
-  const center = size / 2;
-  const radius = size * 0.3;
-  // Axis labels sit outside the ring. Widen the drawing box so the longest label
-  // ("Touchdown efficiency", 20 chars) stays inside the SVG instead of spilling
-  // past the card and off a phone screen.
-  const padX = 80;
-  const axes = playerA.radarAxes;
-  const numAxes = axes.length;
-
-  // Calculate coordinates on the radar grid
-  const getCoords = (rawVal: number | null, index: number, total: number, rMax: number) => {
-    const angle = -Math.PI / 2 + (index * 2 * Math.PI) / total;
-    // A null dimension has no measurement; it is drawn at the centre and labelled n/a
-    const val = rawVal ?? 0;
-    const r = (Math.max(0, Math.min(100, val)) / 100) * rMax;
-    return {
-      x: center + r * Math.cos(angle),
-      y: center + r * Math.sin(angle),
-    };
-  };
-
-  // Label coordinates slightly outside the outer ring
-  const getLabelCoords = (index: number, total: number) => {
-    const angle = -Math.PI / 2 + (index * 2 * Math.PI) / total;
-    const r = radius + 16;
-    return {
-      x: center + r * Math.cos(angle),
-      y: center + r * Math.sin(angle),
-      cos: Math.cos(angle),
-    };
-  };
-
-  // Polygon points string for player A
-  const pointsA = axes
-    .map((axis, i) => {
-      const { x, y } = getCoords(axis.value, i, numAxes, radius);
-      return `${x},${y}`;
-    })
-    .join(' ');
-
-  // Polygon points string for player B (if comparing)
-  const pointsB = playerB
-    ? axes
-        .map((axisA, i) => {
-          // Match by axis key if possible, else index
-          const matchAxis = playerB.radarAxes.find((ax) => ax.axis === axisA.axis);
-          const val = matchAxis ? matchAxis.value : playerB.radarAxes[i]?.value ?? null;
-          const { x, y } = getCoords(val, i, numAxes, radius);
-          return `${x},${y}`;
-        })
-        .join(' ')
-    : '';
-
-  const radarLabel = playerB
-    ? `Player DNA skill radar chart comparing ${playerA.playerName} (${playerA.position}, ${playerA.team}) and ${playerB.playerName} (${playerB.position}, ${playerB.team}) across ${numAxes} empirical skill dimensions`
-    : `Player DNA skill radar chart for ${playerA.playerName} (${playerA.position}, ${playerA.team}) across ${numAxes} empirical skill dimensions`;
-
-  return (
-    <div className="relative flex flex-col items-center justify-center p-4 bg-slate-950/80 rounded-2xl border border-slate-800/80 shadow-inner">
-      <svg
-        width={size + 2 * padX}
-        height={size}
-        role="img"
-        aria-label={radarLabel}
-        className="select-none max-w-full h-auto"
-        viewBox={`${-padX} 0 ${size + 2 * padX} ${size}`}
-      >
-        {/* Concentric grid polygons (25%, 50%, 75%, 100%) */}
-        {[0.25, 0.5, 0.75, 1.0].map((level) => {
-          const ringPoints = Array.from({ length: numAxes })
-            .map((_, i) => {
-              const { x, y } = getCoords(level * 100, i, numAxes, radius);
-              return `${x},${y}`;
-            })
-            .join(' ');
-          return (
-            <polygon
-              key={level}
-              points={ringPoints}
-              fill="none"
-              stroke="#1e293b"
-              strokeWidth={level === 1.0 ? '1.5' : '1'}
-              strokeDasharray={level === 1.0 ? 'none' : '3,3'}
-            />
-          );
-        })}
-
-        {/* Radial Axis Spokes */}
-        {axes.map((_, i) => {
-          const { x, y } = getCoords(100, i, numAxes, radius);
-          return (
-            <line
-              key={i}
-              x1={center}
-              y1={center}
-              x2={x}
-              y2={y}
-              stroke="#334155"
-              strokeWidth="1"
-              strokeDasharray="2,2"
-            />
-          );
-        })}
-
-        {/* Player B Comparison Polygon (Cyan) */}
-        {playerB && (
-          <g className="transition-all duration-300">
-            <polygon
-              points={pointsB}
-              fill="rgba(6, 182, 212, 0.22)"
-              stroke="#06b6d4"
-              strokeWidth="2.5"
-              className="drop-shadow-[0_0_8px_rgba(6,182,212,0.4)]"
-            />
-            {axes.map((axisA, i) => {
-              const matchAxis = playerB.radarAxes.find((ax) => ax.axis === axisA.axis);
-              const val = matchAxis ? matchAxis.value : playerB.radarAxes[i]?.value ?? null;
-              const { x, y } = getCoords(val, i, numAxes, radius);
-              if (val === null) return null;
-              return (
-                <circle
-                  key={`b-${i}`}
-                  cx={x}
-                  cy={y}
-                  r="4"
-                  fill="#06b6d4"
-                  stroke="#083344"
-                  strokeWidth="1.5"
-                />
-              );
-            })}
-          </g>
-        )}
-
-        {/* Player A Primary Polygon (Emerald) */}
-        <polygon
-          points={pointsA}
-          fill="rgba(16, 185, 129, 0.28)"
-          stroke="#10b981"
-          strokeWidth="2.5"
-          className="drop-shadow-[0_0_12px_rgba(16,185,129,0.4)]"
-        />
-        {axes.map((axis, i) => {
-          const { x, y } = getCoords(axis.value, i, numAxes, radius);
-          if (axis.value === null) return null;
-          return (
-            <circle
-              key={`a-${i}`}
-              cx={x}
-              cy={y}
-              r="4.5"
-              fill="#10b981"
-              stroke="#064e3b"
-              strokeWidth="2"
-            />
-          );
-        })}
-
-        {/* Axis Labels */}
-        {axes.map((axis, i) => {
-          const { x, y, cos } = getLabelCoords(i, numAxes);
-          const anchor = cos > 0.25 ? 'start' : cos < -0.25 ? 'end' : 'middle';
-          return (
-            <text
-              key={`label-${i}`}
-              x={x}
-              y={y - 2}
-              textAnchor={anchor}
-              className="text-[10.5px] font-mono font-medium fill-slate-300 pointer-events-none"
-            >
-              {axis.label}
-              <tspan x={x} dy="12" className="fill-slate-400">
-                {axis.value === null ? 'n/a' : axis.value.toFixed(0)}
-              </tspan>
-            </text>
-          );
-        })}
-      </svg>
-
-      {/* Legend */}
-      <div className="flex items-center gap-5 mt-3 text-xs font-mono">
-        <div className="flex items-center gap-1.5">
-          <span className="w-3 h-3 rounded-full bg-emerald-500 shadow-[0_0_6px_#10b981]" />
-          <span className="text-emerald-300 font-semibold">{playerA.playerName}</span>
-        </div>
-        {playerB && (
-          <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded-full bg-cyan-400 shadow-[0_0_6px_#06b6d4]" />
-            <span className="text-cyan-300 font-semibold">{playerB.playerName}</span>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-};
-
-export default function PlayerDnaClient({ initialProfiles, totalCount, season, throughWeek, generatedAt }: PlayerDnaClientProps) {
+function PlayerDnaContent({ initialProfiles, totalCount, season, throughWeek, generatedAt }: PlayerDnaClientProps) {
+  const panel = usePlayerDetail();
   // #134: the server only sends the first screen of rows (see app/player-dna/page.tsx). If more exist,
   // fetch the rest from the same JSON file the server read, client-side, so search/filter/compare
   // still work across the full roster without inlining ~900 KB of HTML on every page load.
@@ -285,6 +92,17 @@ export default function PlayerDnaClient({ initialProfiles, totalCount, season, t
   );
   const [comparePlayerId, setComparePlayerId] = useState<string | null>(null);
   const [isCompareMode, setIsCompareMode] = useState(false);
+
+  // The open player (?player=) is the page's selected player too: it anchors the
+  // manifold and is player A in compare mode.
+  const activeId = panel?.activeId ?? null;
+  useEffect(() => {
+    if (activeId && profiles.some((p) => p.playerId === activeId)) setSelectedPlayerId(activeId);
+  }, [activeId, profiles]);
+  const pickPlayer = (id: string) => {
+    setSelectedPlayerId(id);
+    panel?.openPlayer(id);
+  };
 
   // Unique sorted teams list
   const teams = useMemo(() => {
@@ -443,12 +261,15 @@ export default function PlayerDnaClient({ initialProfiles, totalCount, season, t
               return (
                 <button
                   key={player.playerId}
+                  type="button"
+                  aria-haspopup={isCompareMode ? undefined : 'dialog'}
+                  data-player-open={isCompareMode ? undefined : player.playerId}
                   onClick={() => {
                     if (isCompareMode) {
                       if (isSelectedA) return;
                       setComparePlayerId(player.playerId);
                     } else {
-                      setSelectedPlayerId(player.playerId);
+                      pickPlayer(player.playerId);
                     }
                   }}
                   className={`w-full text-left p-3 flex items-center justify-between transition-colors ${
@@ -486,122 +307,19 @@ export default function PlayerDnaClient({ initialProfiles, totalCount, season, t
           </div>
         </div>
 
-        {/* Right Column: Focus Profile, Radar Chart & Comparables (8 cols) */}
+        {/* Right Column: compare view and style manifold (8 cols); one player's card is the player panel. */}
         <div className="lg:col-span-8 space-y-6">
-          {/* Active Player Card Header */}
-          <div className="p-5 rounded-2xl bg-surface-raised border border-slate-800 shadow-md">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800/80 pb-4">
-              <div className="flex items-center gap-3.5">
-                <TeamLogo team={selectedPlayer.team} size="xl" />
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-2xl font-bold font-space text-white">
-                      {selectedPlayer.playerName}
-                    </h2>
-                    <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                      {selectedPlayer.position}
-                    </span>
-                    <span className="text-xs font-mono text-slate-400">{selectedPlayer.team}</span>
-                  </div>
-                  <p className="text-sm text-emerald-300/90 font-medium mt-0.5">
-                    {selectedPlayer.archetype ?? 'Insufficient data'}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-4">
-                <div className="bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-center min-w-[90px]">
-                  <span className="text-[11px] sm:text-[10px] text-slate-400 uppercase font-mono block">
-                    DNA Overall
-                  </span>
-                  <span className="text-2xl font-black font-mono text-emerald-400">
-                    {selectedPlayer.overallRating === null ? 'n/a' : selectedPlayer.overallRating.toFixed(1)}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Empirical Box Stats Summary Pills */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4">
-              <div className="bg-slate-950/70 p-2.5 rounded-lg border border-slate-800/60">
-                <span className="text-[11px] sm:text-[10px] text-slate-400 uppercase font-mono block">Games</span>
-                <span className="text-sm font-bold font-mono text-slate-200">
-                  {selectedPlayer.statsSummary.games}
-                </span>
-              </div>
-
-              {selectedPlayer.position === 'QB' ? (
-                <>
-                  <div className="bg-slate-950/70 p-2.5 rounded-lg border border-slate-800/60">
-                    <span className="text-[11px] sm:text-[10px] text-slate-400 uppercase font-mono block">
-                      Pass Yards / TDs
-                    </span>
-                    <span className="text-sm font-bold font-mono text-slate-200">
-                      {selectedPlayer.statsSummary.passYards} / {selectedPlayer.statsSummary.passTds}
-                    </span>
-                  </div>
-                  <div className="bg-slate-950/70 p-2.5 rounded-lg border border-slate-800/60">
-                    <span className="text-[11px] sm:text-[10px] text-slate-400 uppercase font-mono block">
-                      Rush Yards / TDs
-                    </span>
-                    <span className="text-sm font-bold font-mono text-slate-200">
-                      {selectedPlayer.statsSummary.rushYards} / {selectedPlayer.statsSummary.rushTds}
-                    </span>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="bg-slate-950/70 p-2.5 rounded-lg border border-slate-800/60">
-                    <span className="text-[11px] sm:text-[10px] text-slate-400 uppercase font-mono block">
-                      Rush / Rec Yards
-                    </span>
-                    <span className="text-sm font-bold font-mono text-slate-200">
-                      {selectedPlayer.statsSummary.rushYards ?? 0} / {selectedPlayer.statsSummary.recYards ?? 0}
-                    </span>
-                  </div>
-                  <div className="bg-slate-950/70 p-2.5 rounded-lg border border-slate-800/60">
-                    <span className="text-[11px] sm:text-[10px] text-slate-400 uppercase font-mono block">
-                      Receptions / TDs
-                    </span>
-                    <span className="text-sm font-bold font-mono text-slate-200">
-                      {selectedPlayer.statsSummary.receptions ?? 0} rec / {(selectedPlayer.statsSummary.recTds ?? 0) + (selectedPlayer.statsSummary.rushTds ?? 0)} TD
-                    </span>
-                  </div>
-                </>
-              )}
-
-              <div className="bg-slate-950/70 p-2.5 rounded-lg border border-slate-800/60">
-                <span className="text-[11px] sm:text-[10px] text-slate-400 uppercase font-mono block">
-                  EPA / Play
-                </span>
-                <span
-                  className={`text-sm font-bold font-mono ${
-                    selectedPlayer.statsSummary.epaPerPlay === null
-                      ? 'text-slate-400'
-                      : selectedPlayer.statsSummary.epaPerPlay >= 0
-                      ? 'text-emerald-400'
-                      : 'text-rose-400'
-                  }`}
-                >
-                  {selectedPlayer.statsSummary.epaPerPlay === null
-                    ? 'n/a'
-                    : `${selectedPlayer.statsSummary.epaPerPlay > 0 ? '+' : ''}${selectedPlayer.statsSummary.epaPerPlay.toFixed(3)}`}
-                </span>
-              </div>
-            </div>
-          </div>
-
           {/* Comparison Banner if Player B is active */}
           {comparePlayer && (
             <div className="p-3.5 rounded-xl bg-cyan-950/30 border border-cyan-500/30 flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <TeamLogo team={comparePlayer.team} size="md" />
+                <TeamLink team={comparePlayer.team}><TeamLogo team={comparePlayer.team} size="md" /></TeamLink>
                 <div>
                   <div className="flex items-center gap-2">
                     <span className="text-xs text-cyan-400 font-mono uppercase font-bold">
                       Comparing Against:
                     </span>
-                    <span className="font-bold text-sm text-white">{comparePlayer.playerName}</span>
+                    <PlayerName id={comparePlayer.playerId} name={comparePlayer.playerName} className="font-bold text-sm text-white" />
                     <span className="text-xs text-slate-400 font-mono">({comparePlayer.position} - {comparePlayer.team})</span>
                   </div>
                   <p className="text-xs text-cyan-200/80">{comparePlayer.archetype ?? 'Insufficient data'}</p>
@@ -618,7 +336,8 @@ export default function PlayerDnaClient({ initialProfiles, totalCount, season, t
             </div>
           )}
 
-          {/* Radar Chart & Dimension Progress Bars */}
+          {/* Compare view: both players' radars and percentiles (one player's view lives in the player panel). */}
+          {comparePlayer && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
             {/* SVG Radar Chart */}
             <RadarChart playerA={selectedPlayer} playerB={comparePlayer} size={320} />
@@ -676,77 +395,16 @@ export default function PlayerDnaClient({ initialProfiles, totalCount, season, t
               })}
             </div>
           </div>
-
-          {/* Peer comparables: other same-position players from the same season window */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-amber-400" />
-                <h3 className="text-base font-bold font-space text-white">
-                  Nearest {season} Peers at {selectedPlayer.position}
-                </h3>
-              </div>
-              <span className="text-xs font-mono text-slate-400">Cosine Similarity Matching</span>
-            </div>
-
-            {selectedPlayer.peerComps.length === 0 && (
-              <p className="text-xs text-slate-400 font-mono p-3 rounded-xl bg-surface-raised border border-slate-800/80">
-                Not enough measured skills to compare this player with peers.
-              </p>
-            )}
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {selectedPlayer.peerComps.map((twin, idx) => (
-                <div
-                  key={idx}
-                  className="p-3.5 rounded-xl bg-surface-raised border border-slate-800/80 hover:border-emerald-500/40 transition-colors space-y-2"
-                >
-                  <div className="flex items-start justify-between">
-                    <div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="font-bold text-sm text-slate-100">{twin.compName}</span>
-                      </div>
-                      <p className="text-xs text-emerald-400 font-medium mt-0.5">
-                        {twin.archetype ?? 'Insufficient data'}
-                      </p>
-                    </div>
-
-                    <div className="text-right flex-shrink-0">
-                      <span className="text-sm font-bold font-mono text-emerald-300">
-                        {twin.similarityPct.toFixed(1)}%
-                      </span>
-                      <span className="block text-[11px] sm:text-[9px] text-slate-500 uppercase font-mono">
-                        Match
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                    <div
-                      className="bg-gradient-to-r from-emerald-600 to-emerald-400 h-full rounded-full"
-                      style={{ width: `${twin.similarityPct}%` }}
-                    />
-                  </div>
-
-                  <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono pt-1">
-                    <span className="truncate">{twin.keySharedTrait}</span>
-                    <span className="px-1.5 py-0.2 rounded bg-slate-800 text-slate-300">
-                      {twin.era} season
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          )}
 
           {/* 2D Style Manifold Scatter Embeddings */}
           <div className="p-4 rounded-xl bg-surface-raised/60 border border-slate-800/80 space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Crosshair className="w-4 h-4 text-emerald-400" />
-                <h4 className="text-sm font-bold text-slate-200 font-space">
+                <h2 className="text-sm font-bold text-slate-200 font-space">
                   2D Stylistic Manifold Projection
-                </h4>
+                </h2>
               </div>
               <span className="text-xs font-mono text-slate-400">
                 {selectedPlayer.position === 'QB'
@@ -756,7 +414,7 @@ export default function PlayerDnaClient({ initialProfiles, totalCount, season, t
             </div>
 
             <p className="text-xs text-slate-400">
-              Interactive stylistic landscape. Click any node to instantly inspect their DNA radar profile. Keyboard
+              Interactive stylistic landscape. Click any node to open that player&apos;s panel with their DNA radar profile. Keyboard
               and screen-reader users can pick the same players from the list.
             </p>
 
@@ -797,7 +455,7 @@ export default function PlayerDnaClient({ initialProfiles, totalCount, season, t
                         if (isCompareMode) {
                           if (p.playerId !== selectedPlayer.playerId) setComparePlayerId(p.playerId);
                         } else {
-                          setSelectedPlayerId(p.playerId);
+                          pickPlayer(p.playerId);
                         }
                       }}
                       title={`${p.playerName} (${p.team}) - ${p.archetype ?? 'Insufficient data'}`}

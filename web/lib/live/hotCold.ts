@@ -56,6 +56,8 @@ export interface SeasonLine {
   receptions: number;
   receivingYards: number;
   receivingTds: number;
+  /** nflverse GSIS id, when the export carries it: the player panel's id (front-office#285). */
+  gsisId?: string;
 }
 
 /** Scrimmage yards: the one measure every offensive position contributes to. */
@@ -262,8 +264,11 @@ export function seasonLinesFromExport(raw: unknown): Record<string, SeasonLine> 
   };
   const s = (k: (typeof SEASON_COLUMNS)[number], i: number) => String((cols[k] as unknown[])[i] ?? '');
   const out: Record<string, SeasonLine> = {};
+  const gsis = Array.isArray(cols.gsis_id) ? cols.gsis_id : null;
   (cols.espn_athlete_id as unknown[]).forEach((id, i) => {
+    const gsisId = gsis && gsis[i] ? String(gsis[i]) : null;
     out[String(id)] = {
+      ...(gsisId ? { gsisId } : {}),
       games: n('games', i),
       name: s('name', i),
       position: s('position', i),

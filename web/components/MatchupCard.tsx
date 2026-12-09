@@ -3,6 +3,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { MatchupGame } from '@/lib/types';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
+import { PlayerName } from '@/components/playerDetail/PlayerName';
 import { Clock, Calendar, Plane, Shield, AlertCircle, ChevronRight } from 'lucide-react';
 import { BASE_PATH } from '@/lib/basePath';
 import type { GameDetailEnvelope, NflGameDetailPayload } from '@/lib/gameDetailTypes';
@@ -191,7 +193,7 @@ export const MatchupCard: React.FC<MatchupCardProps> = ({ matchup, onSelect }) =
             <div className="min-w-0">
               <span className="text-[11px] sm:text-[10px] font-mono text-slate-400 block uppercase">Away</span>
               <span className="text-sm font-bold text-white block truncate leading-tight">
-                {matchup.away_team_name}
+                <TeamLink team={matchup.away_team} className="relative z-20 block min-h-6 leading-6 truncate">{matchup.away_team_name}</TeamLink>
               </span>
               {matchup.is_completed ? (
                 <span className="text-[11px] font-mono font-bold text-slate-300">
@@ -258,7 +260,7 @@ export const MatchupCard: React.FC<MatchupCardProps> = ({ matchup, onSelect }) =
             <div className="min-w-0">
               <span className="text-[11px] sm:text-[10px] font-mono text-slate-400 block uppercase">Home</span>
               <span className="text-sm font-bold text-white block truncate leading-tight">
-                {matchup.home_team_name}
+                <TeamLink team={matchup.home_team} className="relative z-20 block min-h-6 leading-6 truncate">{matchup.home_team_name}</TeamLink>
               </span>
               {matchup.is_completed ? (
                 <span className="text-[11px] font-mono font-bold text-slate-300">
@@ -331,7 +333,12 @@ export const MatchupCard: React.FC<MatchupCardProps> = ({ matchup, onSelect }) =
           <div className="grid grid-cols-2 gap-3">
             <div className="min-w-0">
               <span className="text-slate-200 font-semibold truncate block text-xs">
-                {awayPassingLeader ? awayPassingLeader.playerName : '—'}
+                {awayPassingLeader ? (
+                  // z-20 lifts the name above the card's stretched button (as TeamLink does above).
+                  <PlayerName id={awayPassingLeader.playerId} name={awayPassingLeader.playerName} className="relative z-20" />
+                ) : (
+                  '—'
+                )}
               </span>
               <span className="text-emerald-400/90 text-[11px] truncate block">
                 {awayPassingLeader?.stat_line ?? '—'}
@@ -339,7 +346,12 @@ export const MatchupCard: React.FC<MatchupCardProps> = ({ matchup, onSelect }) =
             </div>
             <div className="min-w-0 text-right">
               <span className="text-slate-200 font-semibold truncate block text-xs">
-                {homePassingLeader ? homePassingLeader.playerName : '—'}
+                {homePassingLeader ? (
+                  // z-20 lifts the name above the card's stretched button (as TeamLink does above).
+                  <PlayerName id={homePassingLeader.playerId} name={homePassingLeader.playerName} className="relative z-20" />
+                ) : (
+                  '—'
+                )}
               </span>
               <span className="text-emerald-400/90 text-[11px] truncate block">
                 {homePassingLeader?.stat_line ?? '—'}

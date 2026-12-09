@@ -3,7 +3,7 @@
  *
  * Covers what the spec asks of the page: tile count comes from the feed, the
  * order is the ranked order, the DOM only re-sorts on the 30s cadence, the empty
- * and one-or-two-game states still render, tiles link into /matchups?live=, and
+ * and one-or-two-game states still render, tiles link into /matchups?game=&live=, and
  * the promotion banner on /matchups appears at three live games but not two.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -165,6 +165,8 @@ describe('LiveWall tiles come from the feed', () => {
     // environment does not load next.config.mjs; the contract is the param.
     expect(href.startsWith('/matchups')).toBe(true);
     expect(liveParamId(`https://x.test${href}`)).toBe('2026_13_DET_ATL');
+    // ?game= opens the game in the shared detail panel on /matchups (front-office#283).
+    expect(new URL(`https://x.test${href}`).searchParams.get('game')).toBe('2026_13_DET_ATL');
   });
 
   it('says live data is unavailable instead of inventing tiles', async () => {

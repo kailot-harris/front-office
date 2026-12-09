@@ -3,10 +3,19 @@ import { cleanup } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
 import React from 'react';
 import { liveFetcher } from '@/lib/live/scoreboardFetch';
+import { clearPlayerPayloadCache } from '@/components/playerDetail/playerDetailData';
 
 afterEach(() => cleanup());
 // The live feed shares responses page-wide (front-office#268); each test is a fresh page.
 afterEach(() => liveFetcher.clear());
+// The player panel lives in ?player= (front-office#285) and caches its payloads; a test
+// that opens it must not leave the next test with that query or those files.
+afterEach(() => {
+  if (typeof window !== 'undefined' && window.location.search) {
+    window.history.replaceState(null, '', window.location.pathname + window.location.hash);
+  }
+  clearPlayerPayloadCache();
+});
 
 /**
  * `next/image` needs the Next build pipeline to resolve its loader, which does

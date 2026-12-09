@@ -5,8 +5,13 @@
  * ranked grid, best game first.
  *
  * Reader-driven. No auto-focus, no rotation, no detail panel of its own: each
- * tile is a link into /matchups?live=<game_id>, which is where play-by-play,
- * box scores, Drives and Team stats live.
+ * tile is a link into /matchups?game=<game_id>&live=<game_id>. `?game=` opens the
+ * game in the shared detail panel (front-office#283), which shows the live tabs
+ * (Game flow, Box score, Team stats, Drives, Key moments, Hot & cold) once the game
+ * has kicked off. /matchups folds `?live=` into `?game=`; nothing renders inline.
+ *
+ * Team names on a tile stay plain text (front-office#286): the whole tile is one
+ * link, and a team link inside it would nest one link in another.
  *
  * Feed cost is flat by construction. The only subscription here is
  * `useLiveScoreboard`, one request per poll covering the whole slate however
@@ -26,7 +31,7 @@ import { gameSecondsAt } from '@/lib/live/liveClock';
 import { isClutch, marginNote, pregameMargin, REGULATION_SEC, upsetStatus } from '@/lib/live/liveWp';
 import { situationHomeWp, type LiveWpModel } from '@/lib/live/situationWp';
 import { computeExcitementIndex, type ExcitementSummary } from '@/lib/live/excitement';
-import { liveHref } from '@/lib/live/liveDeepLink';
+import { LIVE_PARAM } from '@/lib/live/liveDeepLink';
 import { WALL_RESORT_MS, wallOrder, wallRank, type RankedEntry, type WallRankScore } from '@/lib/live/wallRank';
 import { useLiveScoreboard } from './useLiveFeed';
 import { LIVE_SCORES_UNAVAILABLE } from '@/lib/live/scoreboardFetch';
@@ -111,6 +116,12 @@ function Sparkline({ points, label }: { points: { x: number; y: number }[]; labe
 
 const BADGE = 'rounded-full border px-2 py-0.5 font-mono text-[11px] sm:text-[10px]';
 
+/**
+ * A tile's link: the game's detail panel on /matchups, with the live tabs. `trailingSlash` is on, so the slash before the query is deliberate.
+ */
+export const liveWallGameHref = (gameId: string): string =>
+  `/matchups/?game=${encodeURIComponent(gameId)}&${LIVE_PARAM}=${encodeURIComponent(gameId)}`;
+
 function WallTile({ data }: { data: WallTileData }) {
   const { tracked, live, wp, history, excitement, rank } = data;
   const lead = live.home.score - live.away.score;
@@ -139,7 +150,7 @@ function WallTile({ data }: { data: WallTileData }) {
 
   return (
     <Link
-      href={liveHref(tracked.game_id)}
+      href={liveWallGameHref(tracked.game_id)}
       data-testid={`wall-tile-${tracked.game_id}`}
       data-wall-score={rank.score.toFixed(4)}
       className="motion-reduce:transition-none flex h-full flex-col gap-2 rounded-xl border border-slate-800 bg-surface-raised p-3.5 transition-colors hover:border-emerald-500/40 hover:bg-slate-800/40"

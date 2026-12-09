@@ -382,8 +382,8 @@ describe('MatchupsClient resilience', () => {
   });
 });
 
-describe('MatchupsClient Grid & Table GameDetailModal integration', () => {
-  it('opens GameDetailModal from completed card click, syncs ?game=, and closes on close button', async () => {
+describe('MatchupsClient Grid & Table game detail panel integration', () => {
+  it('opens the game detail panel from completed card click, syncs ?game=, and closes on close button', async () => {
     const user = userEvent.setup();
     stubDetailFetch();
 
@@ -411,7 +411,7 @@ describe('MatchupsClient Grid & Table GameDetailModal integration', () => {
     expect(within(dialog).getByText(completedGame.home_team_name)).toBeInTheDocument();
     expect(window.location.search).toBe(`?game=${completedGame.game_id}`);
 
-    const closeBtn = screen.getByRole('button', { name: /close modal/i });
+    const closeBtn = screen.getByRole('button', { name: /close details/i });
     await user.click(closeBtn);
 
     await waitFor(() => {
@@ -421,7 +421,7 @@ describe('MatchupsClient Grid & Table GameDetailModal integration', () => {
     expect(window.location.href.endsWith('?')).toBe(false);
   });
 
-  it('opens GameDetailModal from unplayed card with projection, defaulting to Tab 4', async () => {
+  it('opens the game detail panel from unplayed card with projection, defaulting to Tab 4', async () => {
     const user = userEvent.setup();
     stubDetailFetch();
 
@@ -456,7 +456,7 @@ describe('MatchupsClient Grid & Table GameDetailModal integration', () => {
     const tabOverview = within(dialog).getByRole('tab', { name: /overview & efficiency/i });
     expect(tabOverview).toBeDisabled();
 
-    const closeBtn = within(dialog).getByRole('button', { name: /close modal/i });
+    const closeBtn = within(dialog).getByRole('button', { name: /close details/i });
     await user.click(closeBtn);
 
     await waitFor(() => {
@@ -465,7 +465,7 @@ describe('MatchupsClient Grid & Table GameDetailModal integration', () => {
     expect(window.location.search).toBe('');
   });
 
-  it('opens GameDetailModal via keyboard Enter and Space on focused completed card', async () => {
+  it('opens the game detail panel via keyboard Enter and Space on focused completed card', async () => {
     const user = userEvent.setup();
     stubDetailFetch();
 
@@ -495,7 +495,7 @@ describe('MatchupsClient Grid & Table GameDetailModal integration', () => {
     expect(window.location.search).toBe('');
   });
 
-  it('opens GameDetailModal from completed table row click and syncs ?game=', async () => {
+  it('opens the game detail panel from completed table row click and syncs ?game=', async () => {
     const user = userEvent.setup();
     stubDetailFetch();
 
@@ -526,7 +526,7 @@ describe('MatchupsClient Grid & Table GameDetailModal integration', () => {
     expect(within(dialog).getByText(completedGame.home_team_name)).toBeInTheDocument();
     expect(window.location.search).toBe(`?game=${completedGame.game_id}`);
 
-    const closeBtn = screen.getByRole('button', { name: /close modal/i });
+    const closeBtn = screen.getByRole('button', { name: /close details/i });
     await user.click(closeBtn);
 
     await waitFor(() => {
@@ -537,7 +537,7 @@ describe('MatchupsClient Grid & Table GameDetailModal integration', () => {
 });
 
 describe('MatchupsClient ?game= URL deep-linking', () => {
-  it('switches selectedWeek and opens GameDetailModal when ?game= is in useSearchParams', async () => {
+  it('switches selectedWeek and opens the game detail panel when ?game= is in useSearchParams', async () => {
     stubDetailFetch();
 
     const targetWeek = dataset.available_weeks.find((w) => w !== dataset.active_week && weekGames(w).length > 0)!;
@@ -554,7 +554,7 @@ describe('MatchupsClient ?game= URL deep-linking', () => {
     expect(within(dialog).getByText(targetGame.home_team_name)).toBeInTheDocument();
   });
 
-  it('switches selectedWeek and opens GameDetailModal from window.location.search on initial load', async () => {
+  it('switches selectedWeek and opens the game detail panel from window.location.search on initial load', async () => {
     stubDetailFetch();
 
     const targetWeek = dataset.available_weeks.find((w) => w !== dataset.active_week && weekGames(w).length > 0)!;
@@ -570,7 +570,7 @@ describe('MatchupsClient ?game= URL deep-linking', () => {
     expect(within(dialog).getByText(targetGame.home_team_name)).toBeInTheDocument();
   });
 
-  it('responds to popstate events to sync modal state', async () => {
+  it('responds to popstate events to sync panel state', async () => {
     stubDetailFetch();
 
     const targetGame = dataset.matchups[0];
@@ -593,5 +593,64 @@ describe('MatchupsClient ?game= URL deep-linking', () => {
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
+  });
+});
+
+describe('MatchupsClient game detail panel: focus, Back and team links', () => {
+  it('returns focus to the card on close and closes on browser Back', async () => {
+    const user = userEvent.setup();
+    stubDetailFetch();
+    window.history.replaceState(null, '', '/matchups');
+
+    const completedWeek = dataset.available_weeks.find((w) => weekGames(w).some((g) => g.is_completed))!;
+    const completedGame = weekGames(completedWeek).find((g) => g.is_completed)!;
+
+    render(<MatchupsClient dataset={dataset} />);
+    if (completedWeek !== dataset.active_week) clickWeek(completedWeek);
+
+    const card = screen.getByRole('button', { name: formatMatchupInspectLabel(completedGame) });
+    await user.click(card);
+    expect(await screen.findByTestId('detail-panel')).toHaveAttribute('data-detail-id', completedGame.game_id);
+
+    await user.click(screen.getByTestId('detail-panel-close'));
+    await waitFor(() => expect(screen.queryByTestId('detail-panel')).not.toBeInTheDocument());
+    expect(document.activeElement).toBe(card);
+
+    await user.click(card);
+    expect(await screen.findByTestId('detail-panel')).toBeInTheDocument();
+    expect(window.location.search).toBe(`?game=${completedGame.game_id}`);
+    window.history.back();
+    await waitFor(() => expect(screen.queryByTestId('detail-panel')).not.toBeInTheDocument());
+    expect(window.location.search).toBe('');
+  });
+
+  it('links team logos and codes in table rows to team pages without opening the panel', async () => {
+    const user = userEvent.setup();
+    stubDetailFetch();
+    window.history.replaceState(null, '', '/matchups');
+
+    const game = weekGames(dataset.active_week)[0];
+    render(<MatchupsClient dataset={dataset} />);
+    await user.click(screen.getByTitle('Compact Table View'));
+
+    const row = screen.getAllByRole('row').find((r) => r.querySelector(`a[data-team-link="${game.away_team}"]`))!;
+    const links = Array.from(row.querySelectorAll<HTMLAnchorElement>('a[data-team-link]'));
+    expect(links.map((a) => a.getAttribute('data-team-link'))).toEqual([
+      game.away_team,
+      game.away_team,
+      game.home_team,
+      game.home_team,
+    ]);
+    for (const a of links) {
+      expect(a.getAttribute('href')).toMatch(/\/teams\/[A-Z]+\/?$/);
+      expect(a.closest('button')).toBeNull();
+    }
+
+    // A click or Enter on a team link follows the link and does not open the panel.
+    links[1].addEventListener('click', (e) => e.preventDefault());
+    fireEvent.click(links[1]);
+    fireEvent.keyDown(links[1], { key: 'Enter' });
+    expect(screen.queryByTestId('detail-panel')).not.toBeInTheDocument();
+    expect(window.location.search).toBe('');
   });
 });
