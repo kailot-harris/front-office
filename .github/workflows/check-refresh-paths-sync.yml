@@ -20,7 +20,11 @@ name: Check refresh paths sync
 # web/public/data/games and WNBA's player_leaders.json drifted that way
 # (found 2026-12-04).
 #
-# No dependencies: both scripts are plain Node.
+# The third job tests run_refresh_slot.ps1's non-interactive git handling
+# (#330) with pwsh. Its held-open-folder case needs Windows and is skipped
+# here; run the test on the scheduler box after changing that code.
+#
+# No dependencies: the scripts are plain Node and PowerShell.
 on:
   schedule:
     - cron: '0 14 * * *'
@@ -31,6 +35,7 @@ on:
       - tools/run_refresh_slot.ps1
       - '*/.github/workflows/refresh-results.yml'
       - tools/check_refresh_paths_sync.mjs
+      - tools/test_run_refresh_slot_git.ps1
       - tools/test_check_refresh_paths_sync.mjs
       - tools/refresh_paths_allowlist.json
       - tools/fixtures/refresh_paths/**
@@ -44,6 +49,7 @@ on:
       - tools/run_refresh_slot.ps1
       - '*/.github/workflows/refresh-results.yml'
       - tools/check_refresh_paths_sync.mjs
+      - tools/test_run_refresh_slot_git.ps1
       - tools/test_check_refresh_paths_sync.mjs
       - tools/refresh_paths_allowlist.json
       - tools/fixtures/refresh_paths/**
@@ -79,3 +85,12 @@ jobs:
 
       - name: Test the deploy-time landing freshness check
         run: node tools/test_check_landing_freshness.mjs
+
+  test-refresh-slot-git:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test non-interactive git and leftover-folder handling (#330)
+        shell: pwsh
+        run: ./tools/test_run_refresh_slot_git.ps1
