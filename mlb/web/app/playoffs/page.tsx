@@ -1,3 +1,4 @@
+import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
 import { getPlayoffSeriesCatalog } from '@/lib/data';
 import { PlayoffSeriesClient } from '@/components/PlayoffSeriesClient';
 import { Metadata } from 'next';
@@ -12,7 +13,9 @@ export default function PlayoffSeriesPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <PlayoffSeriesClient catalog={catalog} />
+      <PlayerDetailProvider>
+        <PlayoffSeriesClient catalog={catalog} />
+      </PlayerDetailProvider>
     </div>
   );
 }

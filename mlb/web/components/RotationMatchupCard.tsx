@@ -4,6 +4,16 @@ import React, { useState } from 'react';
 import { GameScheduleDetail, TeamPlayoffProfile } from '@/lib/playoffTypes';
 import { Sparkles } from 'lucide-react';
 import { onTabListKeyDown } from '@/lib/tabKeys';
+import { PlayerName } from '@/components/playerDetail/PlayerName';
+
+/**
+ * The game schedule carries starter names only (its contract has no id), so a starter
+ * is matched by name to that club's published starters; a "(fallback)" starter is
+ * not a player and stays plain text.
+ */
+function starterId(profile: TeamPlayoffProfile, name: string): string | null {
+  return profile.starters.find((sp) => sp.playerName === name)?.playerId ?? null;
+}
 
 interface RotationMatchupCardProps {
   teamA: string;
@@ -99,7 +109,9 @@ export const RotationMatchupCard: React.FC<RotationMatchupCardProps> = ({
                         <span className="font-bold text-sky-400 font-mono">{teamA}</span>
                         <span className="text-[10.5px] font-mono text-slate-400">rGS {g.starterArGS}</span>
                       </div>
-                      <p className="font-semibold text-white truncate text-xs">{g.starterA}</p>
+                      <p className="font-semibold text-white truncate text-xs">
+                        <PlayerName id={starterId(profileA, g.starterA)} name={g.starterA} />
+                      </p>
                       <div className="text-[11px] sm:text-[10px] text-slate-400 font-mono">
                         Win Prob: <strong className="text-sky-300">{(g.winProbA * 100).toFixed(1)}%</strong>
                       </div>
@@ -111,7 +123,9 @@ export const RotationMatchupCard: React.FC<RotationMatchupCardProps> = ({
                         <span className="font-bold text-amber-400 font-mono">{teamB}</span>
                         <span className="text-[10.5px] font-mono text-slate-400">rGS {g.starterBrGS}</span>
                       </div>
-                      <p className="font-semibold text-white truncate text-xs">{g.starterB}</p>
+                      <p className="font-semibold text-white truncate text-xs">
+                        <PlayerName id={starterId(profileB, g.starterB)} name={g.starterB} />
+                      </p>
                       <div className="text-[11px] sm:text-[10px] text-slate-400 font-mono">
                         Win Prob: <strong className="text-amber-300">{(g.winProbB * 100).toFixed(1)}%</strong>
                       </div>
@@ -146,7 +160,7 @@ export const RotationMatchupCard: React.FC<RotationMatchupCardProps> = ({
                 <div key={idx} className="flex items-center justify-between bg-surface-raised/60 p-1.5 rounded border border-slate-800/50">
                   <div className="truncate">
                     <span className="text-[11px] sm:text-[10px] text-slate-400 mr-2">{sp.role}:</span>
-                    <span className="text-white font-semibold">{sp.playerName}</span>
+                    <PlayerName id={sp.playerId} name={sp.playerName} className="text-white font-semibold" />
                   </div>
                   <div className="flex items-center gap-2 text-[10.5px]">
                     <span className="text-amber-400 font-bold">rGS {sp.rGS}</span>
@@ -163,7 +177,7 @@ export const RotationMatchupCard: React.FC<RotationMatchupCardProps> = ({
                 <div key={idx} className="flex items-center justify-between bg-surface-raised/60 p-1.5 rounded border border-slate-800/50">
                   <div className="truncate">
                     <span className="text-[11px] sm:text-[10px] text-slate-400 mr-2">{rp.role}:</span>
-                    <span className="text-white font-semibold">{rp.playerName}</span>
+                    <PlayerName id={rp.playerId} name={rp.playerName} className="text-white font-semibold" />
                   </div>
                   <div className="flex items-center gap-2 text-[10.5px]">
                     <span className="text-emerald-400">xFIP {rp.xFip}</span>
@@ -187,7 +201,7 @@ export const RotationMatchupCard: React.FC<RotationMatchupCardProps> = ({
                 <div key={idx} className="flex items-center justify-between bg-surface-raised/60 p-1.5 rounded border border-slate-800/50">
                   <div className="truncate">
                     <span className="text-[11px] sm:text-[10px] text-slate-400 mr-2">{sp.role}:</span>
-                    <span className="text-white font-semibold">{sp.playerName}</span>
+                    <PlayerName id={sp.playerId} name={sp.playerName} className="text-white font-semibold" />
                   </div>
                   <div className="flex items-center gap-2 text-[10.5px]">
                     <span className="text-amber-400 font-bold">rGS {sp.rGS}</span>
@@ -204,7 +218,7 @@ export const RotationMatchupCard: React.FC<RotationMatchupCardProps> = ({
                 <div key={idx} className="flex items-center justify-between bg-surface-raised/60 p-1.5 rounded border border-slate-800/50">
                   <div className="truncate">
                     <span className="text-[11px] sm:text-[10px] text-slate-400 mr-2">{rp.role}:</span>
-                    <span className="text-white font-semibold">{rp.playerName}</span>
+                    <PlayerName id={rp.playerId} name={rp.playerName} className="text-white font-semibold" />
                   </div>
                   <div className="flex items-center gap-2 text-[10.5px]">
                     <span className="text-emerald-400">xFIP {rp.xFip}</span>
@@ -227,7 +241,7 @@ export const RotationMatchupCard: React.FC<RotationMatchupCardProps> = ({
             </span>
             {profileA.lineupCore.map((b, idx) => (
               <div key={idx} className="flex items-center justify-between bg-surface-raised/60 p-1.5 rounded border border-slate-800/50">
-                <span className="text-white font-semibold truncate mr-2">{b.playerName}</span>
+                <PlayerName id={b.playerId} name={b.playerName} className="text-white font-semibold truncate mr-2" />
                 <div className="flex items-center gap-2 text-[10.5px]">
                   <span className="text-amber-400 font-bold">wOBA {b.wOBA != null ? b.wOBA.toFixed(3) : '—'}</span>
                   <span className="text-slate-300">ISO {b.iso != null ? b.iso.toFixed(3) : '—'}</span>
@@ -244,7 +258,7 @@ export const RotationMatchupCard: React.FC<RotationMatchupCardProps> = ({
             </span>
             {profileB.lineupCore.map((b, idx) => (
               <div key={idx} className="flex items-center justify-between bg-surface-raised/60 p-1.5 rounded border border-slate-800/50">
-                <span className="text-white font-semibold truncate mr-2">{b.playerName}</span>
+                <PlayerName id={b.playerId} name={b.playerName} className="text-white font-semibold truncate mr-2" />
                 <div className="flex items-center gap-2 text-[10.5px]">
                   <span className="text-amber-400 font-bold">wOBA {b.wOBA != null ? b.wOBA.toFixed(3) : '—'}</span>
                   <span className="text-slate-300">ISO {b.iso != null ? b.iso.toFixed(3) : '—'}</span>

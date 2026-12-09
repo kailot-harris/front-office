@@ -6,6 +6,7 @@ import { MlbPlayerContract } from '@/lib/cbtTypes';
 import { exportToCsv } from '@/lib/exportToCsv';
 import { num, money } from '@/lib/format';
 import { useTableScrollHint } from '@/lib/useTableScrollHint';
+import { PlayerName } from '@/components/playerDetail/PlayerName';
 
 interface FranchisePayrollTableProps {
   contracts: MlbPlayerContract[];
@@ -223,7 +224,8 @@ export const FranchisePayrollTable: React.FC<FranchisePayrollTableProps> = ({
                   >
                     <td className="py-3 px-4 font-sans sticky left-0 z-10 bg-surface-raised border-r border-slate-800">
                       <div className="font-semibold text-white group-hover:text-sky-300 transition-colors">
-                        {c.playerName}
+                        {/* DEPTH_<team> placeholder rows are not players and stay plain text. */}
+                        <PlayerName id={c.playerId} name={c.playerName} />
                       </div>
                       {c.notes && (
                         <div className="text-[11px] sm:text-[10px] text-slate-400 font-sans truncate max-w-xs">

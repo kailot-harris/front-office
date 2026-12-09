@@ -9,8 +9,6 @@ import {
   MULTI_TEAM_LABEL,
   summarizePlayerDna,
 } from '@/lib/playerDnaTypes';
-import { SkillFingerprintPolygon } from './SkillFingerprintPolygon';
-import { PeerCompCard } from './PeerCompCard';
 import { DnaManifoldScatter } from './DnaManifoldScatter';
 import { DnaTeamBadge } from './DnaTeamBadge';
 import { HowToRead } from '@/components/HowToRead';
@@ -18,13 +16,14 @@ import { BASE_PATH } from '@/lib/basePath';
 import {
   Dna,
   Search,
-  Sparkles,
   ChevronRight,
   Filter,
   Loader2,
 } from 'lucide-react';
 import { DataFreshness, payloadGeneratedAt } from '@/components/DataFreshness';
 import { DATA_SOURCES } from '@/lib/dataSources';
+import { TeamLink } from '@/components/teamPage/TeamLink';
+import { usePlayerDetail } from '@/components/playerDetail/PlayerDetailContext';
 
 interface PlayerDnaClientProps {
   // The static HTML embeds only the first screen of profiles; the envelope fields
@@ -87,29 +86,21 @@ export const PlayerDnaClient: React.FC<PlayerDnaClientProps> = ({ initialCatalog
   const throughLabel = formatDate(catalog.throughDate);
   const batterDims = catalog.dimensions.Batter.length;
   const pitcherDims = catalog.dimensions.Pitcher.length;
-  const dimensionMeta = catalog.dimensions[playerType];
   const categoryMeta = catalog.categories[playerType];
 
-  // Selected player state
-  const [selectedPlayer, setSelectedPlayer] = useState<PlayerDnaProfile>(
-    typeProfiles[0] || catalog.profiles[0]
+  // Picking a player opens the shared player panel (front-office#285); the panel's
+  // Player DNA section replaces the old selected-player and peer-comps cards.
+  const panel = usePlayerDetail();
+  const activeId = panel?.activeId ?? null;
+  const selectedPlayer = useMemo(
+    () => (activeId ? typeProfiles.find((p) => p.playerId === activeId) ?? null : null),
+    [activeId, typeProfiles],
   );
+  const openPlayer = (p: PlayerDnaProfile) => panel?.openPlayer(p.playerId);
 
-  // Once the full dataset has loaded, keep the selected player's record in sync.
-  useEffect(() => {
-    const refreshed = catalog.profiles.find((p) => p.playerId === selectedPlayer.playerId);
-    if (refreshed && refreshed !== selectedPlayer) {
-      setSelectedPlayer(refreshed);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [catalog.profiles]);
-
-  // When switching playerType, reset selected player to first in that pool
   const handleTypeSwitch = (type: DnaPlayerType) => {
     setPlayerType(type);
     setSelectedArchetype('ALL');
-    const firstInPool = catalog.profiles.find((p) => p.playerType === type);
-    if (firstInPool) setSelectedPlayer(firstInPool);
   };
 
   // Distinct archetypes in the whole pool of this type (known before the full fetch)
@@ -130,16 +121,6 @@ export const PlayerDnaClient: React.FC<PlayerDnaClientProps> = ({ initialCatalog
       return matchesSearch && matchesArch;
     });
   }, [typeProfiles, searchQuery, selectedArchetype]);
-
-  // Skill rows in the published dimension order with the published labels;
-  // null = input missing for this player
-  const skillEntries = useMemo(() => {
-    if (!selectedPlayer?.skillVector) return [];
-    const vec = selectedPlayer.skillVector as unknown as Record<string, number | null>;
-    const meta = catalog.dimensions[selectedPlayer.playerType];
-    return meta.map((d) => ({ key: d.key, label: d.label, val: vec[d.key] ?? null }));
-  }, [selectedPlayer, catalog.dimensions]);
-  const dimCount = skillEntries.length;
 
   return (
     <div className="space-y-6">
@@ -212,8 +193,8 @@ export const PlayerDnaClient: React.FC<PlayerDnaClientProps> = ({ initialCatalog
 
       {/* Main 12-Column Analysis Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left Column: Search & Directory Roster (4 cols) */}
-        <div className="lg:col-span-4 space-y-4">
+        {/* Left Column: Search & Directory Roster (5 cols) */}
+        <div className="lg:col-span-5 space-y-4">
           <div className="p-4 rounded-2xl bg-surface-raised/90 border border-slate-800 shadow-xl space-y-3">
             <div className="relative">
               <Search className="w-4 h-4 absolute left-3 top-3.5 text-slate-400" />
@@ -261,15 +242,21 @@ export const PlayerDnaClient: React.FC<PlayerDnaClientProps> = ({ initialCatalog
                   <div
                     key={p.playerId}
                     data-testid="dna-roster-item"
-                    onClick={() => setSelectedPlayer(p)}
-                    className={`flex items-center justify-between p-2.5 rounded-xl border cursor-pointer transition-all ${
+                    className={`flex items-center gap-2.5 p-2.5 rounded-xl border transition-all ${
                       isSelected
                         ? 'bg-sky-950/40 border-sky-500/60 shadow-lg shadow-sky-500/10'
                         : 'bg-surface/60 border-slate-800/80 hover:bg-slate-800/50 hover:border-slate-700'
                     }`}
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <DnaTeamBadge team={p.team} size="sm" />
+                    {/* The team link sits beside the picker button, never inside it. */}
+                    <TeamLink team={p.team}><DnaTeamBadge team={p.team} size="sm" /></TeamLink>
+                    <button
+                      type="button"
+                      data-player-open={p.playerId}
+                      aria-haspopup="dialog"
+                      onClick={() => openPlayer(p)}
+                      className="flex-1 min-w-0 flex items-center justify-between gap-2 text-left rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
+                    >
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
                           <span className="font-bold text-xs text-white truncate">{p.playerName}</span>
@@ -279,14 +266,13 @@ export const PlayerDnaClient: React.FC<PlayerDnaClientProps> = ({ initialCatalog
                         </div>
                         <p className="text-[10.5px] text-slate-400 font-mono truncate">{p.archetype ?? 'Insufficient data'}</p>
                       </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 flex-shrink-0">
-                      <div className="text-right font-mono">
-                        <span className="text-xs font-bold text-sky-400 block">{p.overallRating ?? '—'} OVR</span>
+                      <div className="flex items-center gap-2 flex-shrink-0">
+                        <div className="text-right font-mono">
+                          <span className="text-xs font-bold text-sky-400 block">{p.overallRating ?? '—'} OVR</span>
+                        </div>
+                        <ChevronRight className={`w-4 h-4 ${isSelected ? 'text-sky-400' : 'text-slate-600'}`} />
                       </div>
-                      <ChevronRight className={`w-4 h-4 ${isSelected ? 'text-sky-400' : 'text-slate-600'}`} />
-                    </div>
+                    </button>
                   </div>
                 );
               })}
@@ -294,125 +280,14 @@ export const PlayerDnaClient: React.FC<PlayerDnaClientProps> = ({ initialCatalog
           </div>
         </div>
 
-        {/* Middle Column: Player Focus Profile & Skill Vector Breakdown (4 cols) */}
-        <div className="lg:col-span-4 space-y-4">
-          {/* Headline Card */}
-          <div className="p-5 rounded-2xl bg-surface-raised/90 border border-slate-800 shadow-xl space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
-              <div className="flex items-center gap-3">
-                <DnaTeamBadge team={selectedPlayer.team} size="lg" />
-                <div>
-                  <h2 className="text-xl font-extrabold text-white" data-testid="dna-selected-name">{selectedPlayer.playerName}</h2>
-                  <div className="flex items-center gap-2 text-xs font-mono text-slate-400 mt-0.5">
-                    <span data-testid="dna-team">{selectedPlayer.team ?? MULTI_TEAM_LABEL}</span>
-                    <span>•</span>
-                    <span>{selectedPlayer.position ?? '—'}</span>
-                    <span>•</span>
-                    <span>Age {selectedPlayer.age ?? '—'}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="text-right font-mono">
-                <span className="text-2xl font-black text-white">{selectedPlayer.overallRating ?? '—'}</span>
-                <span className="text-[11px] sm:text-[10px] text-sky-400 block font-bold">DNA SCORE</span>
-              </div>
-            </div>
-
-            {/* Archetype Badge */}
-            <div className="p-3 bg-surface/80 rounded-xl border border-sky-500/30 flex items-center justify-between">
-              <div>
-                <span className="text-[11px] sm:text-[10px] uppercase font-mono font-bold text-slate-400 block">Classified Archetype</span>
-                <span className="text-sm font-bold text-sky-300 font-mono">{selectedPlayer.archetype ?? 'Insufficient data'}</span>
-              </div>
-              <Sparkles className="w-5 h-5 text-amber-400 flex-shrink-0" />
-            </div>
-
-            {/* Headline Key Stats Grid */}
-            <div className="grid grid-cols-4 gap-2 text-center font-mono text-xs">
-              <div className="bg-surface p-2 rounded-lg border border-slate-800">
-                <span className="text-[11px] sm:text-[10px] text-slate-400 block">{selectedPlayer.headlineStats.stat1Label}</span>
-                <span className="font-bold text-white text-xs">{selectedPlayer.headlineStats.stat1Val ?? '—'}</span>
-              </div>
-              <div className="bg-surface p-2 rounded-lg border border-slate-800">
-                <span className="text-[11px] sm:text-[10px] text-slate-400 block">{selectedPlayer.headlineStats.stat2Label}</span>
-                <span className="font-bold text-white text-xs">{selectedPlayer.headlineStats.stat2Val ?? '—'}</span>
-              </div>
-              <div className="bg-surface p-2 rounded-lg border border-slate-800">
-                <span className="text-[11px] sm:text-[10px] text-slate-400 block">{selectedPlayer.headlineStats.stat3Label}</span>
-                <span className="font-bold text-white text-xs">{selectedPlayer.headlineStats.stat3Val ?? '—'}</span>
-              </div>
-              <div className="bg-surface p-2 rounded-lg border border-slate-800">
-                <span className="text-[11px] sm:text-[10px] text-slate-400 block">{selectedPlayer.headlineStats.countLabel}</span>
-                <span className="font-bold text-amber-400 text-xs">{selectedPlayer.headlineStats.countVal ?? '—'}</span>
-              </div>
-            </div>
-
-            {/* Radar Polygon */}
-            <SkillFingerprintPolygon
-              playerType={playerType}
-              categoryScores={selectedPlayer.categoryScores}
-              categories={categoryMeta}
-              dimensions={dimensionMeta}
-            />
-
-            {/* Individual Vector Progress Bars */}
-            <div className="space-y-2 pt-2 border-t border-slate-800/80">
-              <span className="text-[10.5px] uppercase font-mono font-bold text-slate-400 tracking-wider block">
-                {dimCount}-Dimension Skill Percentiles ({seasonLabel})
-              </span>
-              <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-                {skillEntries.map((item) => (
-                  <div key={item.key} data-testid="dna-skill-row" className="bg-surface/60 p-2 rounded-lg border border-slate-800/50 space-y-1">
-                    <div className="flex justify-between text-[10.5px]">
-                      <span className="text-slate-400 truncate">{item.label}</span>
-                      <span className="font-bold text-white">{item.val ?? '—'}</span>
-                    </div>
-                    <div className="w-full bg-surface-raised h-1.5 rounded-full overflow-hidden">
-                      <div
-                        className={`h-full rounded-full ${playerType === 'Batter' ? 'bg-sky-500' : 'bg-amber-500'}`}
-                        style={{ width: `${item.val ?? 0}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Right Column: Peer Comps & Style Map (4 cols) */}
-        <div className="lg:col-span-4 space-y-6">
-          {/* Peer Comps List */}
-          <div className="p-5 rounded-2xl bg-surface-raised/90 border border-slate-800 shadow-xl space-y-3.5">
-            <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
-              <div>
-                <h3 className="text-sm font-bold text-white tracking-wide font-mono">
-                  Top 5 Peer Comps
-                </h3>
-                <p className="text-xs text-slate-400">Same-type players, {seasonLabel}</p>
-              </div>
-              <span className="text-[11px] sm:text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold">
-                Cosine Comps
-              </span>
-            </div>
-
-            <div className="space-y-2.5">
-              {selectedPlayer.peerComps.length === 0 ? (
-                <p className="text-xs text-slate-400">Insufficient data: too few measured skill dimensions to compare.</p>
-              ) : (
-                selectedPlayer.peerComps.map((comp, idx) => (
-                  <PeerCompCard key={comp.playerId} comp={comp} rank={idx + 1} />
-                ))
-              )}
-            </div>
-          </div>
-
+        {/* Right Column: Style Map (7 cols). The selected player's profile, skill
+            percentiles and peer comps open in the shared player panel. */}
+        <div className="lg:col-span-7 space-y-6">
           {/* Style map: fixed blend of category scores */}
           <DnaManifoldScatter
             players={typeProfiles}
             selectedPlayer={selectedPlayer}
-            onSelectPlayer={setSelectedPlayer}
+            onSelectPlayer={openPlayer}
             playerType={playerType}
             categories={categoryMeta}
             totalPlotted={summary.plotted[playerType]}

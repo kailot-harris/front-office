@@ -1,5 +1,3 @@
-import fs from 'fs';
-import path from 'path';
 import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import { GeistSans, GeistMono } from 'geist/font';
@@ -12,6 +10,8 @@ import { Sidebar } from '@/components/Sidebar';
 import { SwitchArrivalNote } from '@/components/SportSwitcher';
 import { FoThemeSwitcher, FO_HEAD_SCRIPT } from '@/components/FoThemeSwitcher';
 import { getMetadata } from '@/lib/data';
+import { HubTabBar } from '@/components/fo-shared/HubTabs';
+import { SPORT_CONFIG } from '@/lib/foSportConfig';
 
 // Link previews (Discord, X, iMessage) need absolute URLs. metadataBase supplies
 // the origin; BASE_PATH supplies /front-office/mlb, because Next's basePath does
@@ -54,17 +54,6 @@ export const viewport: Viewport = {
   colorScheme: 'light dark',
 };
 
-/** season_state from the published landing digest; undefined if absent (#221). */
-function readSeasonState(): string | undefined {
-  try {
-    const raw = fs.readFileSync(path.join(process.cwd(), 'public', 'data', 'landing_digest.json'), 'utf-8');
-    const state = (JSON.parse(raw) as { season_state?: unknown }).season_state;
-    return typeof state === 'string' ? state : undefined;
-  } catch {
-    return undefined;
-  }
-}
-
 export default function RootLayout({
   children,
 }: {
@@ -90,10 +79,14 @@ export default function RootLayout({
         >
           Skip to content
         </a>
-        <Sidebar generatedAt={generated_at} seasonState={readSeasonState()} />
+        <Sidebar generatedAt={generated_at} />
         <div className="flex-1 flex flex-col min-w-0 overflow-x-hidden">
           <SwitchArrivalNote current="mlb" />
-          <main id="main-content" className="flex-1 pb-10">{children}</main>
+          <main id="main-content" className="flex-1 pb-10">
+            {/* Hub tab bar above each page's h1 (front-office#270); hidden outside multi-tab hubs. */}
+            <HubTabBar config={SPORT_CONFIG} className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-6 -mb-4" />
+            {children}
+          </main>
           <footer className="border-t border-slate-800 bg-surface-raised/50 py-8 text-center text-xs text-slate-400 font-sans">
             <div className="max-w-7xl mx-auto px-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-2">
               <span>MLB Quantitative Sabermetric Engine • 162-Game & 10,000-Sim Postseason Monte Carlo</span>

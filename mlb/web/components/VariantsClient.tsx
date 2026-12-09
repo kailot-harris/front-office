@@ -5,6 +5,7 @@ import { TeamProjection, ModelMetadata } from '@/lib/types';
 import { GitCompare, CheckCircle2, Layers, Download } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
 import { exportToCsv } from '@/lib/exportToCsv';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 
 interface VariantsClientProps {
   teams: TeamProjection[];
@@ -327,7 +328,7 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams }) => {
                     <div className="flex items-center gap-2.5">
                       <TeamLogo team={t.team} size="sm" />
                       <div>
-                        <span className="font-bold text-white">{t.team_name}</span>
+                        <span className="font-bold text-white"><TeamLink team={t.team}>{t.team_name}</TeamLink></span>
                         <span className="text-[11px] sm:text-[10px] font-mono text-slate-400 ml-1.5">
                           ({t.league})
                         </span>

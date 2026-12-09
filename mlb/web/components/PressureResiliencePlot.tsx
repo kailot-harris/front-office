@@ -7,7 +7,8 @@ import { exportSvgAsPng } from '@/lib/exportSvgAsPng';
 
 interface PressureResiliencePlotProps {
   profiles: ClutchProfile[];
-  selectedProfile: ClutchProfile;
+  /** The player open in the panel, or null. */
+  selectedProfile: ClutchProfile | null;
   onSelectProfile: (profile: ClutchProfile) => void;
   playerType: 'Batter' | 'Pitcher';
 }
@@ -76,7 +77,7 @@ export const PressureResiliencePlot: React.FC<PressureResiliencePlotProps> = ({
           viewBox={`0 0 ${width} ${height}`}
           className="w-full max-w-[500px] h-auto overflow-visible"
           role="img"
-          aria-label={`Pressure resilience scatter plot for ${profiles.length} MLB ${playerType}s with ${selectedProfile.playerName} selected`}
+          aria-label={`Pressure resilience scatter plot for ${profiles.length} MLB ${playerType}s${selectedProfile ? ` with ${selectedProfile.playerName} selected` : ''}`}
         >
           {/* Zero Delta Horizontal Line */}
           <line
@@ -107,7 +108,7 @@ export const PressureResiliencePlot: React.FC<PressureResiliencePlotProps> = ({
                 p.baseMetricVal != null && p.deltaClutch != null,
             )
             .map((p) => {
-            const isSelected = p.playerId === selectedProfile.playerId;
+            const isSelected = p.playerId === selectedProfile?.playerId;
             const cx = scaleX(p.baseMetricVal);
             const cy = scaleY(p.deltaClutch);
 
@@ -151,8 +152,8 @@ export const PressureResiliencePlot: React.FC<PressureResiliencePlotProps> = ({
       </div>
 
       <div className="flex items-center justify-between text-[11px] sm:text-[10px] font-mono text-slate-400 pt-2 border-t border-slate-800/80">
-        <span>Click any dot to load player clutch profile</span>
-        <span className="text-rose-400 font-bold">Selected: {selectedProfile.playerName}</span>
+        <span>Click any dot to open player clutch profile</span>
+        {selectedProfile && <span className="text-rose-400 font-bold">Selected: {selectedProfile.playerName}</span>}
       </div>
     </div>
   );

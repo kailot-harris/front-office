@@ -15,6 +15,7 @@ import type {
   LeaderPositionKey,
   PlayerLeadersPayload,
 } from '@/lib/playerLeadersTypes';
+import { PlayerName } from '@/components/playerDetail/PlayerName';
 
 const COLLAPSED = 3;
 
@@ -98,7 +99,12 @@ function LeaderCardView({ card, position }: { card: LeaderCard; position: Leader
               >
                 <span className="w-6 text-right tabular-nums text-slate-400">{r.rank}</span>
                 <span className="flex-1 truncate text-slate-100">
-                  {r.player}
+                  {/* player_id here is the MLBAM id; PlayerName maps it to the panel's id. */}
+                  <PlayerName
+                    mlbamId={r.player_id}
+                    playerType={card.group === 'pitching' ? 'Pitcher' : 'Batter'}
+                    name={r.player}
+                  />
                   <span className="ml-1 text-[11px] text-slate-400">
                     {r.team}
                     {r.position ? ` · ${r.position}` : ''}

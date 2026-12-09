@@ -1,3 +1,4 @@
+import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
 import { Metadata } from 'next';
 import { getOffseasonMonitorData } from '@/lib/offseasonData';
 import { OffseasonMonitorClient } from '@/components/OffseasonMonitorClient';
@@ -13,7 +14,9 @@ export default function OffseasonMonitorPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      <OffseasonMonitorClient initialDataset={dataset} />
+      <PlayerDetailProvider>
+        <OffseasonMonitorClient initialDataset={dataset} />
+      </PlayerDetailProvider>
     </div>
   );
 }

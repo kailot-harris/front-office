@@ -19,9 +19,11 @@ import { exportToCsv } from '@/lib/exportToCsv';
 import { onTabListKeyDown } from '@/lib/tabKeys';
 
 interface PlayerSpatialDropdownProps {
-  player: PlayerProjection;
+  /** Only identity fields are read, so a spatial_index.json entry works as well as a projection row. */
+  player: Pick<PlayerProjection, 'player_type' | 'player_name' | 'team'> & { position: string };
   spatialData?: PlayerSpatialMap | null;
-  onClose: () => void;
+  /** Shows a close button; the player panel has its own, so it passes none. */
+  onClose?: () => void;
 }
 
 const PITCH_COLORS: Record<string, { bg: string; text: string; fill: string; border: string }> = {
@@ -301,14 +303,16 @@ export const PlayerSpatialDropdown: React.FC<PlayerSpatialDropdownProps> = ({
             </div>
           )}
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors"
-            title="Close Map"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="p-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors"
+              title="Close Map"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          )}
         </div>
       </div>
 

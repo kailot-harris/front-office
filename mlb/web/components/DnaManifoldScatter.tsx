@@ -7,7 +7,8 @@ import { exportSvgAsPng } from '@/lib/exportSvgAsPng';
 
 interface DnaManifoldScatterProps {
   players: PlayerDnaProfile[];
-  selectedPlayer: PlayerDnaProfile;
+  /** The player open in the panel, or null. */
+  selectedPlayer: PlayerDnaProfile | null;
   onSelectPlayer: (player: PlayerDnaProfile) => void;
   playerType: 'Batter' | 'Pitcher';
   // Published category labels, used to describe the axes
@@ -96,7 +97,7 @@ export const DnaManifoldScatter: React.FC<DnaManifoldScatterProps> = ({
           viewBox={`0 0 ${width} ${height}`}
           className="w-full max-w-[500px] h-auto overflow-visible"
           role="img"
-          aria-label={`Style map scatter plot for ${plotted.length} MLB ${playerType}s with ${selectedPlayer.playerName} selected`}
+          aria-label={`Style map scatter plot for ${plotted.length} MLB ${playerType}s${selectedPlayer ? ` with ${selectedPlayer.playerName} selected` : ''}`}
         >
           {/* Grid lines */}
           <line
@@ -120,7 +121,7 @@ export const DnaManifoldScatter: React.FC<DnaManifoldScatterProps> = ({
 
           {/* Background Points */}
           {plotted.map((p) => {
-            const isSelected = p.playerId === selectedPlayer.playerId;
+            const isSelected = p.playerId === selectedPlayer?.playerId;
             const cx = scaleX(p.manifoldX);
             const cy = scaleY(p.manifoldY);
 
@@ -162,8 +163,8 @@ export const DnaManifoldScatter: React.FC<DnaManifoldScatterProps> = ({
       </div>
 
       <div className="flex items-center justify-between text-[11px] sm:text-[10px] font-mono text-slate-400 pt-2 border-t border-slate-800/80">
-        <span>Click any dot to load player DNA & peer comps</span>
-        <span className="text-sky-400 font-bold">Selected: {selectedPlayer.playerName}</span>
+        <span>Click any dot to open player DNA & peer comps</span>
+        {selectedPlayer && <span className="text-sky-400 font-bold">Selected: {selectedPlayer.playerName}</span>}
       </div>
     </div>
   );

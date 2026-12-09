@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
-import { PlayerProjection, PlayerSpatialMap, PlayerSpatialIndexEntry } from '@/lib/types';
+import { PlayerProjection, PlayerSpatialIndexEntry } from '@/lib/types';
 import {
   Search,
   AlertTriangle,
@@ -11,27 +11,30 @@ import {
   UserCheck,
   Shield,
   Zap,
-  ChevronDown,
-  ChevronUp,
+  ChevronRight,
   Compass,
   Crosshair,
   Download,
 } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
-import { PlayerSpatialDropdown } from '@/components/PlayerSpatialDropdown';
+import { PlayerName } from '@/components/playerDetail/PlayerName';
+import { usePlayerDetail } from '@/components/playerDetail/PlayerDetailContext';
 import { BASE_PATH } from '@/lib/basePath';
 import { exportToCsv } from '@/lib/exportToCsv';
 import { useTableScrollHint } from '@/lib/useTableScrollHint';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 
 interface PlayersClientProps {
   players: PlayerProjection[];
-  initialSpatialMaps?: Record<string, PlayerSpatialMap>;
 }
 
-export const PlayersClient: React.FC<PlayersClientProps> = ({
-  players: initialPlayers,
-  initialSpatialMaps,
-}) => {
+export const PlayersClient: React.FC<PlayersClientProps> = ({ players: initialPlayers }) => {
+  // Picking a player opens the shared player panel (front-office#285); its spray
+  // chart / strike zone section replaces the old inline map row.
+  const panel = usePlayerDetail();
+  const activePlayerId = panel?.activeId ?? null;
+  const openPlayer = (playerId: string) => panel?.openPlayer(playerId);
+
   // `initialPlayers` is just the first screen's worth of rows (see players/page.tsx,
   // issue #134). Upgrade to the full roster client-side once it's fetched, so search/
   // filter/sort work across all players without inlining the whole dataset into HTML.
@@ -60,12 +63,8 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({
   const [sortBy, setSortBy] = useState<keyof PlayerProjection>('stat1_pooled');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
 
-  // Expanded dropdown map state & on-demand spatial telemetry cache (Issue #72)
-  const [expandedPlayerId, setExpandedPlayerId] = useState<string | null>(null);
+  // Statcast-tracked flags for the name column (Issue #72); the maps load in the panel.
   const [spatialIndex, setSpatialIndex] = useState<Record<string, PlayerSpatialIndexEntry>>({});
-  const [spatialMaps, setSpatialMaps] = useState<Record<string, PlayerSpatialMap>>(
-    initialSpatialMaps || {}
-  );
   const { scrollRef: tableScrollRef, showScrollHint, onScroll: handleTableScroll } = useTableScrollHint<HTMLDivElement>();
 
   useEffect(() => {
@@ -83,26 +82,6 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({
       })
       .catch((err) => console.warn('Could not load spatial index:', err));
   }, []);
-
-  const handleToggleExpand = (playerId: string) => {
-    if (expandedPlayerId === playerId) {
-      setExpandedPlayerId(null);
-      return;
-    }
-    setExpandedPlayerId(playerId);
-    if (!spatialMaps[playerId]) {
-      fetch(`${BASE_PATH}/data/spatial/${playerId}.json`)
-        .then((res) => {
-          if (!res.ok) throw new Error(`Failed to fetch spatial coordinates for ${playerId}`);
-          return res.json();
-        })
-        .then((data: PlayerSpatialMap) => {
-          setSpatialMaps((prev) => ({ ...prev, [playerId]: data }));
-        })
-        .catch((err) => console.warn(`Could not load spatial coordinates for ${playerId}:`, err));
-    }
-  };
-
 
   const batters = useMemo(() => players.filter((p) => p.player_type === 'Batter'), [players]);
   const pitchers = useMemo(() => players.filter((p) => p.player_type === 'Pitcher'), [players]);
@@ -321,8 +300,16 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({
             </div>
             <div className="text-base font-bold text-white truncate">
               {activeGroup === 'Batter'
-                ? `${topBatter?.player_name} (${topBatter?.team})`
-                : `${topPitcher?.player_name} (${topPitcher?.team})`}
+                ? topBatter && (
+                    <>
+                      <PlayerName id={topBatter.player_id} name={topBatter.player_name} /> ({topBatter.team})
+                    </>
+                  )
+                : topPitcher && (
+                    <>
+                      <PlayerName id={topPitcher.player_id} name={topPitcher.player_name} /> ({topPitcher.team})
+                    </>
+                  )}
             </div>
             <div className="text-xs text-slate-400 font-mono">
               {activeGroup === 'Batter'
@@ -615,11 +602,13 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({
             </thead>
             <tbody className="divide-y divide-slate-800/60 text-sm">
               {filteredPlayers.slice(0, 150).map((p) => {
-                const isExpanded = expandedPlayerId === p.player_id;
+                const isExpanded = activePlayerId === p.player_id;
                 return (
                   <React.Fragment key={p.player_id}>
                     <tr
-                      onClick={() => handleToggleExpand(p.player_id)}
+                      data-testid="players-row"
+                      data-player-id={p.player_id}
+                      onClick={() => openPlayer(p.player_id)}
                       className={`hover:bg-slate-800/40 transition-colors cursor-pointer ${
                         isExpanded ? 'bg-indigo-950/25 border-l-2 border-indigo-500' : ''
                       }`}
@@ -630,8 +619,8 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({
                         }`}
                       >
                         <div className="font-bold text-white flex items-center gap-1.5">
-                          <span>{p.player_name}</span>
-                          {(spatialIndex[p.player_id]?.is_statcast_tracked ?? spatialMaps[p.player_id]?.is_statcast_tracked) && (
+                          <PlayerName id={p.player_id} name={p.player_name} />
+                          {spatialIndex[p.player_id]?.is_statcast_tracked && (
                             <span
                               className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0"
                               title="Verified Statcast Tracked"
@@ -646,47 +635,33 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({
                       <td className="py-3 px-3 text-center hidden sm:table-cell">
                         <button
                           type="button"
+                          aria-haspopup="dialog"
+                          aria-label={`${p.player_type === 'Batter' ? 'Spray chart' : 'Strike zone'} for ${p.player_name}`}
                           onClick={(e) => {
                             e.stopPropagation();
-                            handleToggleExpand(p.player_id);
+                            openPlayer(p.player_id);
                           }}
                           className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono font-medium transition-all ${
                             isExpanded
                               ? 'bg-indigo-600 text-fo-on-accent shadow-lg shadow-indigo-600/30 font-bold'
                               : 'bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/60'
                           }`}
-                          title={
-                            isExpanded
-                              ? 'Close map'
-                              : p.player_type === 'Batter'
-                              ? 'View Hit Spray Chart'
-                              : 'View Strike Zone Pitches'
-                          }
+                          title={p.player_type === 'Batter' ? 'View Hit Spray Chart' : 'View Strike Zone Pitches'}
                         >
                           {p.player_type === 'Batter' ? (
                             <Compass className="w-3.5 h-3.5 text-emerald-400" />
                           ) : (
                             <Crosshair className="w-3.5 h-3.5 text-indigo-400" />
                           )}
-                          <span>
-                            {isExpanded
-                              ? 'Close'
-                              : p.player_type === 'Batter'
-                              ? 'Spray'
-                              : 'Zone'}
-                          </span>
-                          {isExpanded ? (
-                            <ChevronUp className="w-3.5 h-3.5" />
-                          ) : (
-                            <ChevronDown className="w-3.5 h-3.5 opacity-60" />
-                          )}
+                          <span>{p.player_type === 'Batter' ? 'Spray' : 'Zone'}</span>
+                          <ChevronRight className="w-3.5 h-3.5 opacity-60" />
                         </button>
                       </td>
                       <td className="py-3 px-3">
                         <div className="flex items-center gap-2">
                           <TeamLogo team={p.team} size="xs" />
                           <span className="font-mono text-xs font-semibold text-slate-200">
-                            {p.team}
+                            <TeamLink team={p.team}>{p.team}</TeamLink>
                           </span>
                           <span
                             className={`text-[11px] sm:text-[10px] font-mono px-1.5 py-0.2 rounded ${
@@ -787,18 +762,6 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({
                       </td>
                     </tr>
 
-                    {/* Expandable Spatial Dropdown Row */}
-                    {isExpanded && (
-                      <tr key={`${p.player_id}-dropdown-map`} className="bg-surface/80">
-                        <td colSpan={11} className="p-3 sm:p-5">
-                          <PlayerSpatialDropdown
-                            player={p}
-                            spatialData={spatialMaps[p.player_id]}
-                            onClose={() => setExpandedPlayerId(null)}
-                          />
-                        </td>
-                      </tr>
-                    )}
                   </React.Fragment>
                 );
               })}

@@ -18,14 +18,18 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  workers: process.env.CI ? 2 : 4,
+  // 3 in CI (was 2): the axe run is CPU-light per page and the runner has
+  // the cores to spare (front-office#306).
+  workers: process.env.CI ? 3 : 4,
   reporter: [['list'], ['html', { outputFolder: 'test-results/playwright-report', open: 'never' }]],
   outputDir: 'test-results/playwright-artifacts',
   timeout: 180_000,
   use: { baseURL, trace: 'retain-on-failure' },
   projects: [
     { name: 'light', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, colorScheme: 'light' } },
-    { name: 'dark', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, colorScheme: 'dark' } },
+    { name: 'dark', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, colorScheme: 'dark' },
+      // A plain HTTP check: the colour scheme cannot change it, so it runs once.
+      testIgnore: /routes-200\.spec\.ts$/ },
   ],
   webServer: process.env.E2E_BASE_URL
     ? undefined

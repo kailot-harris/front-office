@@ -9,6 +9,7 @@ import {
 import { PlayerBattedBall } from '@/lib/types';
 import { Info, MapPin } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 
 interface BallparkFieldSvgProps {
   initialTeam?: string;
@@ -57,7 +58,7 @@ export const BallparkFieldSvg: React.FC<BallparkFieldSvgProps> = ({
       {showParkSelector && (
         <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface/80 border border-slate-800/90 rounded-xl p-3">
           <div className="flex items-center gap-2.5">
-            <TeamLogo team={park.team} size="sm" />
+            <TeamLink team={park.team}><TeamLogo team={park.team} size="sm" /></TeamLink>
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-bold text-white text-sm">{park.parkName}</span>

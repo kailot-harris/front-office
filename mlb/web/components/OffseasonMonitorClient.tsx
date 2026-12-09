@@ -27,6 +27,7 @@ import { HowToRead } from '@/components/HowToRead';
 import { MethodologyLink } from '@/components/MethodologyNotes';
 import { GlossaryTerm } from '@/components/Glossary';
 import { onTabListKeyDown } from '@/lib/tabKeys';
+import { PlayerName } from '@/components/playerDetail/PlayerName';
 
 type EditionData = OffseasonMonitorDataset['editions'][number] & {
   totalConfirmedCount?: number;
@@ -680,7 +681,9 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset }) => {
                       <tr key={idx} className="hover:bg-slate-800/30 transition-colors">
                         <td className="py-2 px-3 text-slate-400">{tx.date}</td>
                         <td className="py-2 px-3 font-bold text-white">{tx.team}</td>
-                        <td className="py-2 px-3 text-slate-200 font-sans font-semibold">{tx.playerName}</td>
+                        <td className="py-2 px-3 text-slate-200 font-sans font-semibold">
+                          <PlayerName id={tx.playerId} name={tx.playerName} />
+                        </td>
                         <td className="py-2 px-3 text-[11px] sm:text-[10px]">
                           <span
                             className={`px-1.5 py-0.2 rounded ${

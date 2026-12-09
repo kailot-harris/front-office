@@ -1,3 +1,4 @@
+import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
 import React from 'react';
 import { getCbtPayrollOverview } from '@/lib/data';
 import { CapSheetClient } from '@/components/CapSheetClient';
@@ -13,7 +14,9 @@ export default function CapSheetPage() {
 
   return (
     <div className="min-h-screen bg-surface text-slate-100 p-4 md:p-8">
-      <CapSheetClient overview={overview} />
+      <PlayerDetailProvider>
+        <CapSheetClient overview={overview} />
+      </PlayerDetailProvider>
     </div>
   );
 }

@@ -19,6 +19,12 @@ export default function MatchupsPage() {
   const dataset = getMatchupsIndex();
   // Only the opening slate is inlined into the HTML; the rest load on demand.
   const initialMatchups = getMatchupsWeek(dataset.active_week);
+  // game_pk -> week lookup for ?game= deep links (e.g. the team pages' schedule links):
+  // only the ids are inlined, the rows still load per week on demand.
+  const weekGames: Record<number, number[]> = {};
+  for (const slate of dataset.available_weeks) {
+    weekGames[slate.week] = getMatchupsWeek(slate.week).map((m) => m.game_pk);
+  }
   const accuracyPct =
     dataset.overall_accuracy !== null ? `${(dataset.overall_accuracy * 100).toFixed(1)}%` : '—';
 
@@ -72,7 +78,7 @@ export default function MatchupsPage() {
         <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-sky-400 via-sky-500/40 to-transparent" />
       </div>
 
-      <MatchupsClient index={dataset} initialMatchups={initialMatchups} />
+      <MatchupsClient index={dataset} initialMatchups={initialMatchups} weekGames={weekGames} />
     </div>
   );
 }

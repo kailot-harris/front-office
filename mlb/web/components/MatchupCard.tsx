@@ -4,9 +4,12 @@ import React from 'react';
 import { Matchup } from '@/lib/matchupTypes';
 import { TeamLogo } from '@/components/TeamLogo';
 import { Calendar, CheckCircle2, XCircle, Clock, MapPin } from 'lucide-react';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 
 interface MatchupCardProps {
   matchup: Matchup;
+  /** Opens the game in the shared detail panel; the button is passed for focus return. */
+  onSelect?: (matchup: Matchup, trigger: HTMLElement) => void;
 }
 
 const formatGameDate = (iso: string): string => {
@@ -22,7 +25,7 @@ const formatGameDate = (iso: string): string => {
 
 const pct = (p: number): string => `${(p * 100).toFixed(1)}%`;
 
-export const MatchupCard: React.FC<MatchupCardProps> = ({ matchup }) => {
+export const MatchupCard: React.FC<MatchupCardProps> = ({ matchup, onSelect }) => {
   const isHomeFavored = matchup.home_win_prob > 0.5;
   const favoredTeam = isHomeFavored ? matchup.home_team : matchup.away_team;
   const favoredProb = isHomeFavored ? matchup.home_win_prob : matchup.away_win_prob;
@@ -36,8 +39,28 @@ export const MatchupCard: React.FC<MatchupCardProps> = ({ matchup }) => {
       ? matchup.away_score > matchup.home_score
       : false;
 
+  const isInteractive = typeof onSelect === 'function';
+
   return (
-    <div className="bg-surface-raised/80 border border-slate-800 rounded-xl overflow-hidden hover:border-accent-500/40 transition-all shadow-md flex flex-col justify-between">
+    <div
+      className={`relative bg-surface-raised/80 border border-slate-800 rounded-xl overflow-hidden hover:border-accent-500/40 transition-all shadow-md flex flex-col justify-between${
+        isInteractive ? ' cursor-pointer hover:bg-surface-raised' : ''
+      }`}
+      data-testid="matchup-card"
+      data-game-pk={matchup.game_pk}
+    >
+      {/* Stretched button: the whole card opens the game panel. The card's text stays
+          outside the button, and the team links sit above it (z-20), so no link is
+          ever inside the button. */}
+      {isInteractive && (
+        <button
+          type="button"
+          aria-label={`Game details: ${matchup.away_team_name} at ${matchup.home_team_name}, ${formatGameDate(matchup.game_date)}`}
+          onClick={(e) => onSelect(matchup, e.currentTarget)}
+          className="absolute inset-0 z-10 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
+          data-testid="matchup-card-open"
+        />
+      )}
       {/* Card Header */}
       <div className="p-3 bg-surface/80 border-b border-slate-800 flex items-center justify-between gap-2 text-xs font-mono text-slate-400">
         <div className="flex items-center gap-2 min-w-0">
@@ -83,7 +106,7 @@ export const MatchupCard: React.FC<MatchupCardProps> = ({ matchup }) => {
             <div className="min-w-0">
               <span className="text-[11px] sm:text-[10px] font-mono text-slate-400 block uppercase">Away</span>
               <span className="text-sm font-bold text-white block truncate leading-tight">
-                {matchup.away_team_name}
+                <TeamLink team={matchup.away_team} className="relative z-20 inline-flex items-center min-h-[24px] max-w-full"><span className="truncate">{matchup.away_team_name}</span></TeamLink>
               </span>
               <span
                 className={`text-[11px] font-mono ${
@@ -127,7 +150,7 @@ export const MatchupCard: React.FC<MatchupCardProps> = ({ matchup }) => {
             <div className="min-w-0">
               <span className="text-[11px] sm:text-[10px] font-mono text-slate-400 block uppercase">Home</span>
               <span className="text-sm font-bold text-white block truncate leading-tight">
-                {matchup.home_team_name}
+                <TeamLink team={matchup.home_team} className="relative z-20 inline-flex items-center min-h-[24px] max-w-full"><span className="truncate">{matchup.home_team_name}</span></TeamLink>
               </span>
               <span
                 className={`text-[11px] font-mono ${

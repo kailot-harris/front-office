@@ -1,3 +1,4 @@
+import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
 import { getClutchCatalog } from '@/lib/data';
 import { ClutchClient } from '@/components/ClutchClient';
 import { Metadata } from 'next';
@@ -12,7 +13,9 @@ export default function ClutchPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <ClutchClient catalog={catalog} />
+      <PlayerDetailProvider>
+        <ClutchClient catalog={catalog} />
+      </PlayerDetailProvider>
     </div>
   );
 }

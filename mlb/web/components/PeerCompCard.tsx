@@ -3,6 +3,7 @@
 import React from 'react';
 import { PeerComp, MULTI_TEAM_LABEL, MULTI_TEAM_NOTE } from '@/lib/playerDnaTypes';
 import { Sparkles } from 'lucide-react';
+import { PlayerName } from '@/components/playerDetail/PlayerName';
 
 interface PeerCompCardProps {
   comp: PeerComp;
@@ -25,7 +26,7 @@ export const PeerCompCard: React.FC<PeerCompCardProps> = ({ comp, rank }) => {
         </div>
         <div>
           <div className="flex items-center gap-2">
-            <span className="font-bold text-sm text-white">{comp.compName}</span>
+            <PlayerName id={comp.playerId} name={comp.compName} className="font-bold text-sm text-white" />
             {comp.position && (
               <span className="text-[11px] sm:text-[10px] uppercase font-mono tracking-wider px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-medium">
                 {comp.position}
