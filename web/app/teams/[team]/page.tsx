@@ -10,6 +10,8 @@ import { DataFreshness } from '@/components/DataFreshness';
 import { DATA_SOURCES } from '@/lib/dataSources';
 import { NBA_TEAMS_METADATA } from '@/lib/teams';
 import { getRotationPilotSlugs } from '@/lib/rotationsData';
+import { TeamShotDefencePanel } from '@/components/teamShotDefence/TeamShotDefencePanel';
+import { readTeamShotDefence, readTeamShotDefenceIndex } from '@/lib/teamShotDefenceData';
 import {
   getTeamPageData,
   readCrosswalkTeams,
@@ -277,6 +279,12 @@ export default async function TeamPage({ params }: { params: { team: string } })
   if (data.coach) {
     sections.push({ id: 'coach', title: 'Coaching staff', content: <CoachSection coach={data.coach} /> });
   }
+  // Team defensive shot chart (front-office#337 DS-1): against this defence, vs the league.
+  // TeamPageLayout (shared UI, synced from front-office) has a fixed list of section ids,
+  // so this section is rendered after it with the same section styling until the shared
+  // layout gains a slot for it.
+  const shotIndex = readTeamShotDefenceIndex();
+  const shotTeam = readTeamShotDefence(team);
   if (data.rotationsSlug) {
     sections.push({
       id: 'rotations',
@@ -311,6 +319,16 @@ export default async function TeamPage({ params }: { params: { team: string } })
         }
         sections={sections}
       />
+      {shotIndex && shotTeam ? (
+        <section
+          className="fo-team-section mt-6"
+          aria-labelledby="team-section-shot-defence"
+          data-testid="team-section-shot-defence"
+        >
+          <h2 id="team-section-shot-defence">Shot defence</h2>
+          <TeamShotDefencePanel index={shotIndex} teams={{ [team]: shotTeam }} fixedTeam={team} />
+        </section>
+      ) : null}
     </div>
   );
 }

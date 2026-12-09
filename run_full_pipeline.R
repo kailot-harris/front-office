@@ -304,6 +304,14 @@ run_stage("build_player_leaders.R", "Build League Leaders Panel (scaled owner mi
 run_stage("build_wpa_dataset.R", "Build Season Win Probability Added (offence, defence, neutral)",
           output = file.path(WEB_DATA_DIR, "player_wpa.json"))
 
+# 9.19. Team defensive shot chart (front-office#337 DS-1, team level). Reads the
+# current-season play-by-play cache (ingest stage) and the RS-1 minimums in
+# leader_methodology.json; writes web/public/data/team_shot_defence/ (one file
+# per team plus index.json). A failure is caught by run_stage() as [FAILED];
+# the pipeline continues. Self-executes on source(), so no call_fn.
+run_stage("build_team_shot_defence.R", "Build Team Defensive Shot Chart (share shift, contest, RS-1 tiers)",
+          output = file.path(WEB_DATA_DIR, "team_shot_defence", "index.json"))
+
 # 9.2. Landing digest (front-office#200). Reads the matchups payload written just
 # above plus the schedule and ensemble-ratings caches; appends today's ratings to
 # data/history/ratings_history.csv (tracked) and writes web/public/data/landing_digest.json.
