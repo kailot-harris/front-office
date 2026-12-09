@@ -284,6 +284,24 @@ The FIFO queue, environment overrides, unlabelled grace period, post-rename
 takeover invariant, worst-case wait, and stale-lock timeouts are explained in
 `tools/ci-runner/README.md`.
 
+### Tiny jobs wait on the lock too
+
+Every job takes a lock slot before it starts, including jobs that do a few
+seconds of work, such as the `changes` (detect changed areas) and
+`fabrication-guard` jobs. When the slots are busy, such a job holds its runner
+while it waits: on 2026-12-08 an MLB `changes` job of about 10 s held its
+runner for about 16 minutes, and a WNBA `fabrication-guard` job for about
+17 minutes. On repos with one runner (MLB, WNBA) everything queued behind it
+waits too, and because `changes` gates the `web` and `r` jobs, its wait delays
+the whole run.
+
+Not built yet: a `FRONT_OFFICE_CI_LOCK_SKIP_JOBS` setting (a list of
+`GITHUB_JOB` ids, for example `changes fabrication-guard`) that the hooks
+would read to let those jobs skip the lock. They only check out the code and
+search it, using a few MB, so they do not need memory admission. Until it
+exists, expect these waits when the host is busy. When it is built, document
+it here next to the other `FRONT_OFFICE_CI_LOCK_*` settings.
+
 ## 8. Start with the machine
 
 WSL2 does not start at boot, and it stops a distribution that has nothing
