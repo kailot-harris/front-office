@@ -25,4 +25,14 @@ Shared UI for the C1 hub navigation, the E2 detail pattern
 - The landing and guide pages use the plain-JS twin `assets/fo-my-teams.js`, which must keep the
   same format; `node --test tools/test_fo_my_teams.mjs` checks both sides agree.
 
+## Forecast ledger figures (#297)
+
+- `ledgerStats.ts`: turns a sport's `forecast_ledger.json` into the Track record (SB-6, #299)
+  and Model vs reality (SB-7, #300) figures, and later the scoreboard's (SB-9, #301). No React.
+  Definitions match each sport's `projections_diagnostics.json` genuine block.
+- Minimums (owner, 2026-12-09): 50 genuine results before the Track record headline shows,
+  10 finished games before a team's section shows.
+- Tests: `node --test tools/test_ledger_stats.mjs` (not yet in CI: adding it means a workflow
+  change, which needs the owner).
+
 Never edit a copy in a sport repo; change the source and re-run the sync.
