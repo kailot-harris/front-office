@@ -3,8 +3,6 @@
 import React, { useState, useMemo } from 'react';
 import { ClutchProfile, ClutchCatalog } from '@/lib/clutchTypes';
 import { PressureResiliencePlot } from './PressureResiliencePlot';
-import { LeverageDistributionBar } from './LeverageDistributionBar';
-import { FiremanLeaderboardCard } from './FiremanLeaderboardCard';
 import { TeamLogo } from '@/components/TeamLogo';
 import { HowToRead } from '@/components/HowToRead';
 import { MethodologyLink } from '@/components/MethodologyNotes';
@@ -12,13 +10,14 @@ import { GlossaryTerm } from '@/components/Glossary';
 import {
   Flame,
   Search,
-  Sparkles,
   ChevronRight,
   Filter,
   ArrowUpDown,
 } from 'lucide-react';
 import { DataFreshness, payloadGeneratedAt } from '@/components/DataFreshness';
 import { DATA_SOURCES } from '@/lib/dataSources';
+import { TeamLink } from '@/components/teamPage/TeamLink';
+import { usePlayerDetail } from '@/components/playerDetail/PlayerDetailContext';
 
 interface ClutchClientProps {
   catalog: ClutchCatalog;
@@ -35,17 +34,20 @@ export const ClutchClient: React.FC<ClutchClientProps> = ({ catalog }) => {
     return catalog.profiles.filter((p) => p.playerType === playerType);
   }, [catalog.profiles, playerType]);
 
-  // Selected player state
-  const [selectedProfile, setSelectedProfile] = useState<ClutchProfile>(
-    typeProfiles[0] || catalog.profiles[0]
+  // Picking a player opens the shared player panel (front-office#285); the panel's
+  // Clutch section replaces the old focus, leverage and fireman cards.
+  const panel = usePlayerDetail();
+  const activeId = panel?.activeId ?? null;
+  const selectedProfile = useMemo(
+    () => (activeId ? typeProfiles.find((p) => p.playerId === activeId) ?? null : null),
+    [activeId, typeProfiles],
   );
+  const openProfile = (p: ClutchProfile) => panel?.openPlayer(p.playerId);
 
   // Switch type handler
   const handleTypeSwitch = (type: 'Batter' | 'Pitcher') => {
     setPlayerType(type);
     setSelectedArchetype('ALL');
-    const firstInPool = catalog.profiles.find((p) => p.playerType === type);
-    if (firstInPool) setSelectedProfile(firstInPool);
   };
 
   // Archetypes in current pool
@@ -143,8 +145,8 @@ export const ClutchClient: React.FC<ClutchClientProps> = ({ catalog }) => {
 
       {/* Main 12-Column Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left Column: Search & Leaderboard (4 cols) */}
-        <div className="lg:col-span-4 space-y-4">
+        {/* Left Column: Search & Leaderboard (5 cols) */}
+        <div className="lg:col-span-5 space-y-4">
           <div className="p-4 rounded-2xl bg-surface-raised/90 border border-slate-800 shadow-xl space-y-3">
             {/* Search Input */}
             <div className="relative">
@@ -200,15 +202,22 @@ export const ClutchClient: React.FC<ClutchClientProps> = ({ catalog }) => {
                 return (
                   <div
                     key={p.playerId}
-                    onClick={() => setSelectedProfile(p)}
-                    className={`flex items-center justify-between p-2.5 rounded-xl border cursor-pointer transition-all ${
+                    data-testid="clutch-roster-item"
+                    className={`flex items-center gap-2.5 p-2.5 rounded-xl border transition-all ${
                       isSelected
                         ? 'bg-rose-950/40 border-rose-500/60 shadow-lg shadow-rose-500/10'
                         : 'bg-surface/60 border-slate-800/80 hover:bg-slate-800/50 hover:border-slate-700'
                     }`}
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <TeamLogo team={p.team} size="sm" />
+                    {/* The team link sits beside the picker button, never inside it. */}
+                    <TeamLink team={p.team}><TeamLogo team={p.team} size="sm" /></TeamLink>
+                    <button
+                      type="button"
+                      data-player-open={p.playerId}
+                      aria-haspopup="dialog"
+                      onClick={() => openProfile(p)}
+                      className="flex-1 min-w-0 flex items-center justify-between gap-2 text-left rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
+                    >
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
                           <span className="font-bold text-xs text-white truncate">{p.playerName}</span>
@@ -218,23 +227,22 @@ export const ClutchClient: React.FC<ClutchClientProps> = ({ catalog }) => {
                         </div>
                         <p className="text-[10.5px] text-slate-400 font-mono truncate">{p.clutchArchetype}</p>
                       </div>
-                    </div>
-
-                    <div className="flex items-center gap-2 flex-shrink-0">
-                      <div className="text-right font-mono">
-                        <span className="text-xs font-bold text-rose-400 block">
-                          {p.clutchScore > 0 ? `+${p.clutchScore}` : p.clutchScore} CLUTCH
-                        </span>
-                        <span
-                          className={`text-[11px] sm:text-[10px] font-bold ${
-                            isGoodDelta ? 'text-emerald-400' : 'text-slate-400'
-                          }`}
-                        >
-                          Δ {p.deltaClutch == null ? '—' : p.deltaClutch > 0 ? `+${p.deltaClutch}` : p.deltaClutch}
-                        </span>
+                      <div className="flex items-center gap-2 flex-shrink-0">
+                        <div className="text-right font-mono">
+                          <span className="text-xs font-bold text-rose-400 block">
+                            {p.clutchScore > 0 ? `+${p.clutchScore}` : p.clutchScore} CLUTCH
+                          </span>
+                          <span
+                            className={`text-[11px] sm:text-[10px] font-bold ${
+                              isGoodDelta ? 'text-emerald-400' : 'text-slate-400'
+                            }`}
+                          >
+                            Δ {p.deltaClutch == null ? '—' : p.deltaClutch > 0 ? `+${p.deltaClutch}` : p.deltaClutch}
+                          </span>
+                        </div>
+                        <ChevronRight className={`w-4 h-4 ${isSelected ? 'text-rose-400' : 'text-slate-600'}`} />
                       </div>
-                      <ChevronRight className={`w-4 h-4 ${isSelected ? 'text-rose-400' : 'text-slate-600'}`} />
-                    </div>
+                    </button>
                   </div>
                 );
               })}
@@ -242,115 +250,16 @@ export const ClutchClient: React.FC<ClutchClientProps> = ({ catalog }) => {
           </div>
         </div>
 
-        {/* Middle Column: Player Focus Profile & Pressure Resilience Plot (4 cols) */}
-        <div className="lg:col-span-4 space-y-4">
-          {/* Focus Headline Card */}
-          <div className="p-5 rounded-2xl bg-surface-raised/90 border border-slate-800 shadow-xl space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
-              <div className="flex items-center gap-3">
-                <TeamLogo team={selectedProfile.team} size="lg" />
-                <div>
-                  <h2 className="text-xl font-extrabold text-white">{selectedProfile.playerName}</h2>
-                  <div className="flex items-center gap-2 text-xs font-mono text-slate-400 mt-0.5">
-                    <span>{selectedProfile.team}</span>
-                    <span>•</span>
-                    <span>{selectedProfile.position ?? '—'}</span>
-                    <span>•</span>
-                    <span>{selectedProfile.avgLeverageIndex != null ? `${selectedProfile.avgLeverageIndex.toFixed(2)} pLI` : '— pLI'}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="text-right font-mono">
-                <span className="text-2xl font-black text-rose-400">
-                  {selectedProfile.clutchScore > 0 ? `+${selectedProfile.clutchScore}` : selectedProfile.clutchScore}
-                </span>
-                <span className="text-[11px] sm:text-[10px] text-slate-400 block font-bold">TANGO CLUTCH</span>
-              </div>
-            </div>
-
-            {/* Archetype Badge */}
-            <div className="p-3 bg-surface/80 rounded-xl border border-rose-500/30 flex items-center justify-between">
-              <div>
-                <span className="text-[11px] sm:text-[10px] uppercase font-mono font-bold text-slate-400 block">Classified Leverage Role</span>
-                <span className="text-sm font-bold text-rose-300 font-mono">{selectedProfile.clutchArchetype}</span>
-              </div>
-              <Sparkles className="w-5 h-5 text-rose-400 flex-shrink-0" />
-            </div>
-
-            {/* Base vs High-LI Metric Comparison Grid */}
-            <div className="grid grid-cols-3 gap-2 text-center font-mono text-xs">
-              <div className="bg-surface p-2 rounded-lg border border-slate-800">
-                <span className="text-[11px] sm:text-[10px] text-slate-400 block">{selectedProfile.baseMetricLabel}</span>
-                <span className="font-bold text-white text-xs">
-                  {selectedProfile.baseMetricVal != null ? selectedProfile.baseMetricVal.toFixed(3) : '—'}
-                </span>
-              </div>
-              <div className="bg-surface p-2 rounded-lg border border-slate-800">
-                <span className="text-[11px] sm:text-[10px] text-slate-400 block">{selectedProfile.clutchMetricLabel}</span>
-                <span className="font-bold text-sky-400 text-xs">
-                  {selectedProfile.clutchMetricVal != null ? selectedProfile.clutchMetricVal.toFixed(3) : '—'}
-                </span>
-              </div>
-              <div className="bg-surface p-2 rounded-lg border border-slate-800">
-                <span className="text-[11px] sm:text-[10px] text-slate-400 block">Pressure Delta</span>
-                <span
-                  className={`font-black text-xs ${
-                    selectedProfile.deltaClutch != null &&
-                    (isBatter ? selectedProfile.deltaClutch >= 0 : selectedProfile.deltaClutch <= 0)
-                      ? 'text-emerald-400'
-                      : 'text-rose-400'
-                  }`}
-                >
-                  {selectedProfile.deltaClutch == null
-                    ? '—'
-                    : selectedProfile.deltaClutch > 0
-                      ? `+${selectedProfile.deltaClutch}`
-                      : selectedProfile.deltaClutch}
-                </span>
-              </div>
-            </div>
-
-            {/* Total WPA & High-LI WPA Breakdown */}
-            <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-              <div className="bg-surface/80 p-2.5 rounded-xl border border-slate-800/60">
-                <span className="text-[11px] sm:text-[10px] text-slate-400 block">Total Season WPA</span>
-                <span className="text-base font-bold text-white">
-                  {selectedProfile.wpaTotal == null
-                    ? '—'
-                    : `${selectedProfile.wpaTotal > 0 ? `+${selectedProfile.wpaTotal.toFixed(2)}` : selectedProfile.wpaTotal.toFixed(2)} Wins`}
-                </span>
-              </div>
-              <div className="bg-surface/80 p-2.5 rounded-xl border border-slate-800/60">
-                <span className="text-[11px] sm:text-[10px] text-slate-400 block">High-Leverage WPA (LI &ge; 1.5)</span>
-                <span className="text-base font-bold text-rose-400">
-                  {selectedProfile.highLiWpa == null
-                    ? '—'
-                    : `${selectedProfile.highLiWpa > 0 ? `+${selectedProfile.highLiWpa.toFixed(2)}` : selectedProfile.highLiWpa.toFixed(2)} Wins`}
-                </span>
-              </div>
-            </div>
-          </div>
-
+        {/* Right Column: Pressure Resilience Plot (7 cols). The selected player's focus
+            profile, leverage distribution and fireman / RISP card open in the shared player panel. */}
+        <div className="lg:col-span-7 space-y-4">
           {/* Pressure Resilience Scatter Plot */}
           <PressureResiliencePlot
             profiles={typeProfiles}
             selectedProfile={selectedProfile}
-            onSelectProfile={setSelectedProfile}
+            onSelectProfile={openProfile}
             playerType={playerType}
           />
-        </div>
-
-        {/* Right Column: Leverage Distribution & Fireman/RISP Cards (4 cols) */}
-        <div className="lg:col-span-4 space-y-6">
-          {/* Leverage State Distribution Bar */}
-          <LeverageDistributionBar
-            breakdown={selectedProfile.leverageBreakdown}
-            avgLeverageIndex={selectedProfile.avgLeverageIndex}
-          />
-
-          {/* Fireman Reliever / Batter 2-Out RISP Card */}
-          <FiremanLeaderboardCard profile={selectedProfile} />
         </div>
       </div>
     </div>

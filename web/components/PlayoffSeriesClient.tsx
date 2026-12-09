@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { DataFreshness, payloadGeneratedAt } from '@/components/DataFreshness';
 import { DATA_SOURCES } from '@/lib/dataSources';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 
 interface PlayoffSeriesClientProps {
   catalog: PlayoffMatchupsCatalog;
@@ -437,7 +438,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
       <div className="bg-surface-raised/90 border border-slate-800 rounded-2xl p-4 shadow-xl grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
         {/* Team A Selector */}
         <div className="md:col-span-5 bg-surface/80 border border-slate-800/80 rounded-xl p-3 flex items-center gap-3">
-          <TeamLogo team={teamACode} size="lg" />
+          <TeamLink team={teamACode}><TeamLogo team={teamACode} size="lg" /></TeamLink>
           <div className="flex-1 min-w-0">
             <span className="text-[10px] uppercase font-mono font-bold text-sky-400 block">Team A (High Seed Option)</span>
             <select aria-label="Team A"
@@ -495,7 +496,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
 
         {/* Team B Selector */}
         <div className="md:col-span-5 bg-surface/80 border border-slate-800/80 rounded-xl p-3 flex items-center gap-3">
-          <TeamLogo team={teamBCode} size="lg" />
+          <TeamLink team={teamBCode}><TeamLogo team={teamBCode} size="lg" /></TeamLink>
           <div className="flex-1 min-w-0">
             <span className="text-[10px] uppercase font-mono font-bold text-amber-400 block">Team B (Challenger)</span>
             <select aria-label="Team B"

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import { PostseasonOpsData, WorldSeriesData } from '@/lib/types';
 import {
@@ -16,10 +16,16 @@ import {
 import { TeamLogo } from '@/components/TeamLogo';
 import { exportToCsv } from '@/lib/exportToCsv';
 import { onTabListKeyDown } from '@/lib/tabKeys';
+import { TeamLink } from '@/components/teamPage/TeamLink';
+import type { Matchup } from '@/lib/matchupTypes';
+import { useDetailQuery } from '@/components/fo-shared/DetailPanel';
+import { GameDetailPanel, gameViewFromWorldSeries } from '@/components/gameDetail/GamePanel';
 
 interface PostseasonOpsClientProps {
   data: PostseasonOpsData;
   worldSeries?: WorldSeriesData | null;
+  /** The World Series games' rows from matchups/week-NN.json, matched on game_pk. */
+  worldSeriesMatchups?: Matchup[];
 }
 
 /** "Oct 23" — the banner never needs the year, every game is in-season. */
@@ -30,8 +36,27 @@ const formatSeriesDate = (iso: string): string =>
     timeZone: 'UTC',
   });
 
-export const PostseasonOpsClient: React.FC<PostseasonOpsClientProps> = ({ data, worldSeries }) => {
+export const PostseasonOpsClient: React.FC<PostseasonOpsClientProps> = ({ data, worldSeries, worldSeriesMatchups }) => {
   const ws = worldSeries ?? null;
+
+  // A World Series game opens in the shared detail panel through ?game=<game_pk>.
+  const { target: detailTarget, open: openDetail, close: closeDetail } = useDetailQuery();
+  const [returnFocusEl, setReturnFocusEl] = useState<HTMLElement | null>(null);
+  const detailGameId = detailTarget?.kind === 'game' ? detailTarget.id : null;
+  const detailGame = useMemo(() => {
+    if (!ws || detailGameId === null) return null;
+    const g = ws.games.find((x) => String(x.game_pk) === detailGameId);
+    if (!g) return null;
+    const row = worldSeriesMatchups?.find((m) => m.game_pk === g.game_pk) ?? null;
+    return gameViewFromWorldSeries(g, ws, row);
+  }, [ws, detailGameId, worldSeriesMatchups]);
+  const openGame = useCallback(
+    (gamePk: number, trigger: HTMLElement) => {
+      setReturnFocusEl(trigger);
+      openDetail({ kind: 'game', id: String(gamePk) });
+    },
+    [openDetail]
+  );
   const [activeTab, setActiveTab] = useState<'bracket' | 'bullpen' | 'tactical'>('bracket');
   const [bullpenLeague, setBullpenLeague] = useState<'All' | 'AL' | 'NL'>('All');
 
@@ -250,7 +275,7 @@ export const PostseasonOpsClient: React.FC<PostseasonOpsClientProps> = ({ data, 
                 <div className="text-xs text-slate-400 uppercase font-semibold">
                   Bracket Title Favorite
                 </div>
-                <div className="text-lg font-bold text-white">{wsLeader?.team_name}</div>
+                <div className="text-lg font-bold text-white"><TeamLink team={wsLeader?.team}>{wsLeader?.team_name}</TeamLink></div>
                 <div className="text-xs text-amber-400 font-mono font-bold">
                   {wsLeader?.pct_ws.toFixed(1)}% World Series • {wsLeader?.pct_pennant.toFixed(1)}% Pennant
                 </div>
@@ -327,7 +352,7 @@ export const PostseasonOpsClient: React.FC<PostseasonOpsClientProps> = ({ data, 
                         <div className="flex items-center gap-2">
                           <TeamLogo team={side.team} size="md" />
                           <div className="text-left">
-                            <div className="text-xs font-bold text-white">{side.team}</div>
+                            <div className="text-xs font-bold text-white"><TeamLink team={side.team}>{side.team}</TeamLink></div>
                             <div className={`text-lg font-black font-mono leading-none ${
                               ws.champion === side.team ? 'text-amber-400' : 'text-slate-200'
                             }`}>
@@ -357,40 +382,44 @@ export const PostseasonOpsClient: React.FC<PostseasonOpsClientProps> = ({ data, 
                   const loseScore = resolved ? Math.min(g.home_score!, g.away_score!) : null;
                   const loser = resolved ? (g.winner === g.home_team ? g.away_team : g.home_team) : null;
                   return (
-                    <div
+                    <button
+                      type="button"
                       key={g.game_pk}
-                      className={`rounded-xl border px-3 py-2 ${
+                      onClick={(e) => openGame(g.game_pk, e.currentTarget)}
+                      data-testid="ws-game-open"
+                      data-game-pk={g.game_pk}
+                      className={`block w-full text-left rounded-xl border px-3 py-2 transition-colors hover:border-amber-400/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
                         resolved
                           ? 'border-amber-500/30 bg-surface/80'
                           : 'border-slate-800 bg-surface/40 opacity-70'
                       }`}
                     >
-                      <div className="flex items-center justify-between">
+                      <span className="flex items-center justify-between">
                         <span className="text-[11px] sm:text-[10px] font-extrabold uppercase tracking-widest text-slate-400 font-mono">
                           Gm {g.game_number}
                         </span>
                         <span className="text-[11px] sm:text-[10px] text-slate-400 font-mono">{formatSeriesDate(g.game_date)}</span>
-                      </div>
+                      </span>
                       {resolved ? (
                         <>
-                          <div className="mt-1 text-sm font-black text-white font-mono">
+                          <span className="block mt-1 text-sm font-black text-white font-mono">
                             <span className="text-amber-400">{g.winner}</span> {winScore}
                             <span className="text-slate-400"> – </span>
                             {loseScore} <span className="text-slate-400">{loser}</span>
-                          </div>
-                          <div className="text-[11px] sm:text-[10px] text-slate-400 mt-0.5">Final · {g.venue_name}</div>
+                          </span>
+                          <span className="block text-[11px] sm:text-[10px] text-slate-400 mt-0.5">Final · {g.venue_name}</span>
                         </>
                       ) : (
                         <>
-                          <div className="mt-1 text-sm font-bold text-slate-300 font-mono">
+                          <span className="block mt-1 text-sm font-bold text-slate-300 font-mono">
                             {g.away_team} @ {g.home_team}
-                          </div>
-                          <div className="text-[11px] sm:text-[10px] text-slate-400 mt-0.5">
+                          </span>
+                          <span className="block text-[11px] sm:text-[10px] text-slate-400 mt-0.5">
                             {g.status_detail} · {(g.home_win_prob * 100).toFixed(0)}% {g.home_team}
-                          </div>
+                          </span>
                         </>
                       )}
-                    </div>
+                    </button>
                   );
                 })}
               </div>
@@ -460,7 +489,7 @@ export const PostseasonOpsClient: React.FC<PostseasonOpsClientProps> = ({ data, 
                             <div className="flex items-center gap-2">
                               <TeamLogo team={t.team} size="sm" />
                               <div>
-                                <div className="font-bold text-white">{t.team_name}</div>
+                                <div className="font-bold text-white"><TeamLink team={t.team}>{t.team_name}</TeamLink></div>
                                 <div className="text-[11px] sm:text-[10px] text-slate-400 font-mono">
                                   {t.wins.toFixed(1)} Proj W • {t.division}
                                 </div>
@@ -555,7 +584,7 @@ export const PostseasonOpsClient: React.FC<PostseasonOpsClientProps> = ({ data, 
                         <div className="flex items-center gap-2.5">
                           <TeamLogo team={bp.team} size="sm" />
                           <div>
-                            <span className="font-bold text-white">{bp.full_name}</span>
+                            <span className="font-bold text-white"><TeamLink team={bp.team}>{bp.full_name}</TeamLink></span>
                             <span className="text-[11px] sm:text-[10px] font-mono text-slate-400 ml-1.5">
                               ({bp.proj_wins.toFixed(1)}W)
                             </span>
@@ -701,7 +730,7 @@ export const PostseasonOpsClient: React.FC<PostseasonOpsClientProps> = ({ data, 
                         <div className="flex items-center gap-2">
                           <TeamLogo team={team.team} size="sm" />
                           <div>
-                            <div className="font-bold text-white">{team.team_name}</div>
+                            <div className="font-bold text-white"><TeamLink team={team.team}>{team.team_name}</TeamLink></div>
                             <div className="text-[11px] text-slate-400">{team.division} &bull; {team.wins} Wins</div>
                           </div>
                         </div>
@@ -746,6 +775,17 @@ export const PostseasonOpsClient: React.FC<PostseasonOpsClientProps> = ({ data, 
           </div>
         </div>
       )}
+
+      {/* display:contents keeps the fixed panel out of space-y-6's sibling margin. */}
+      <div className="contents">
+        <GameDetailPanel
+          gameId={detailGameId}
+          game={detailGame}
+          state={detailGame ? 'ready' : 'missing'}
+          onClose={closeDetail}
+          returnFocusTo={returnFocusEl}
+        />
+      </div>
     </div>
   );
 };

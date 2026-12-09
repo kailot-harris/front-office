@@ -5,6 +5,7 @@ import { TeamProjection } from '@/lib/types';
 import { TeamLogo } from '@/components/TeamLogo';
 import { InlineDrawer } from '@/components/MethodologyNotes';
 import { ChevronDown, ChevronUp, Layers, Info } from 'lucide-react';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 
 interface PlayoffContendersBoxWhiskerProps {
   teams: TeamProjection[];
@@ -163,7 +164,7 @@ export const PlayoffContendersBoxWhisker: React.FC<PlayoffContendersBoxWhiskerPr
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
                         <span className="text-xs font-bold text-white truncate">
-                          {team.team_name}
+                          <TeamLink team={team.team}>{team.team_name}</TeamLink>
                         </span>
                         <span
                           className={`text-[11px] sm:text-[9px] px-1 rounded font-mono ${

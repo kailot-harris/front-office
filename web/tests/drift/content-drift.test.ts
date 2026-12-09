@@ -24,10 +24,10 @@ describe('UI copy & fallback constants vs live JSON data drift', () => {
     expect(teams).toHaveLength(30);
     expect(players).toHaveLength(metadata.players_count);
 
-    expect(sidebarSrc).toContain('30 Clubs');
+    // Hub nav (front-office#280) dropped the per-page badges ('30 Clubs', batter and
+    // pitcher counts); the Simulation Spec card still carries these figures.
     expect(sidebarSrc).toContain('10K / 1K Sims');
     expect(sidebarSrc).toContain('2,430 Games');
-    expect(sidebarSrc).toContain(`Batters (${metadata.batters_count}) & Pitchers (${metadata.pitchers_count})`);
     expect(homePageSrc).toContain('2,430,000 Games');
     expect(homePageSrc).toContain('4 Distinct Variants');
   });
@@ -46,15 +46,12 @@ describe('UI copy & fallback constants vs live JSON data drift', () => {
     expect(variantsSrc).toContain(`Weight ${wEmb}%`);
   });
 
-  it('Sidebar.tsx Diagnostics badge carries no typed Brier score', () => {
+  it('Sidebar.tsx carries no badges (hub nav, front-office#280): no Brier, CBT or other figures on nav entries', () => {
     const sidebarSrc = readWebSource('components/Sidebar.tsx');
-    expect(sidebarSrc).toContain("badge: 'Calibration'");
-    expect(sidebarSrc).not.toMatch(/Brier \d/);
-  });
-
-  it('Sidebar.tsx CBT threshold badge matches cbt_payroll_sheet.json baseThreshold', () => {
-    const sidebarSrc = readWebSource('components/Sidebar.tsx');
+    expect(sidebarSrc).not.toMatch(/badge:/);
+    expect(sidebarSrc).not.toMatch(/Brier/);
+    expect(sidebarSrc).not.toMatch(/CBT \$\d/);
+    // The threshold itself is still checked against the payroll sheet.
     expect(cbtSheet.baseThreshold).toBe(244.0);
-    expect(sidebarSrc).toContain(`CBT $${Math.round(cbtSheet.baseThreshold)}M`);
   });
 });

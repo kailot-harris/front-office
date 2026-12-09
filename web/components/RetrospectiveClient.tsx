@@ -18,6 +18,7 @@ import { ClassificationPanel } from '@/components/ClassificationPanel';
 import { TeamProjection, ModelDiagnostics, PostseasonOpsData } from '@/lib/types';
 import { DataFreshness, payloadGeneratedAt } from '@/components/DataFreshness';
 import { DATA_SOURCES } from '@/lib/dataSources';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 
 interface RetrospectiveClientProps {
   teams: TeamProjection[];
@@ -403,7 +404,7 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
                       <td className="py-3 px-4 font-sans font-semibold text-white">
                         <div className="flex items-center gap-2">
                           <TeamLogo team={row.team} size="sm" />
-                          <span>{row.fullName}</span>
+                          <span><TeamLink team={row.team}>{row.fullName}</TeamLink></span>
                           {row.team === 'MIL' && (
                             <span className="text-[11px] sm:text-[10px] font-mono px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
                               WS Champ
@@ -460,7 +461,7 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
                     <div className="flex items-center gap-2.5">
                       <TeamLogo team={t.team} size="sm" />
                       <div>
-                        <span className="font-semibold text-white block">{t.full_name}</span>
+                        <span className="font-semibold text-white block"><TeamLink team={t.team}>{t.full_name}</TeamLink></span>
                         <span className="text-[11px] sm:text-[10px] text-slate-400 font-mono">
                           RD: {t.run_differential > 0 ? `+${t.run_differential}` : t.run_differential}
                         </span>
@@ -493,7 +494,7 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
                       <div className="flex items-center gap-2.5">
                         <TeamLogo team={t.team} size="sm" />
                         <div>
-                          <span className="font-semibold text-white block">{t.full_name}</span>
+                          <span className="font-semibold text-white block"><TeamLink team={t.team}>{t.full_name}</TeamLink></span>
                           <span className="text-[11px] sm:text-[10px] text-slate-400 font-mono">
                             RD: {t.run_differential > 0 ? `+${t.run_differential}` : t.run_differential}
                           </span>

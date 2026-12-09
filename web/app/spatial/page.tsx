@@ -1,3 +1,4 @@
+import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
 import { getSpatialData } from '@/lib/data';
 import { SpatialAnalyticsClient } from '@/components/SpatialAnalyticsClient';
 
@@ -12,7 +13,9 @@ export default function SpatialPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      <SpatialAnalyticsClient data={spatialData} />
+      <PlayerDetailProvider>
+        <SpatialAnalyticsClient data={spatialData} />
+      </PlayerDetailProvider>
     </div>
   );
 }

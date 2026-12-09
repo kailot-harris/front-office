@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { Matchup, MatchupsIndex, SlateStatus } from '@/lib/matchupTypes';
 import { MatchupCard } from '@/components/MatchupCard';
 import { TeamLogo } from '@/components/TeamLogo';
@@ -21,11 +21,23 @@ import {
 import { onTabListKeyDown } from '@/lib/tabKeys';
 import { classifySlate } from '@/lib/classifySlate';
 import { GlossaryTerm } from '@/components/Glossary';
+import { TeamLink } from '@/components/teamPage/TeamLink';
+import { useDetailQuery } from '@/components/fo-shared/DetailPanel';
+import {
+  GameDetailPanel,
+  gameViewFromMatchup,
+  type GameLookupState,
+} from '@/components/gameDetail/GamePanel';
 
 interface MatchupsClientProps {
   index: MatchupsIndex;
   /** Rows for index.active_week, inlined by the server component. */
   initialMatchups: Matchup[];
+  /**
+   * game_pk list per week, built from the week files at build time, so a deep link
+   * (?game=<game_pk>) can load the right slate without fetching every week.
+   */
+  weekGames?: Record<number, number[]>;
 }
 
 const weekUrl = (week: number): string =>
@@ -39,7 +51,7 @@ const STATUS_COPY: Record<SlateStatus, string> = {
 
 const pct = (p: number): string => `${(p * 100).toFixed(1)}%`;
 
-export const MatchupsClient: React.FC<MatchupsClientProps> = ({ index, initialMatchups }) => {
+export const MatchupsClient: React.FC<MatchupsClientProps> = ({ index, initialMatchups, weekGames }) => {
   const [selectedWeek, setSelectedWeek] = useState<number>(index.active_week);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
@@ -84,6 +96,70 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ index, initialMa
 
     return () => controller.abort();
   }, [selectedWeek, slates]);
+
+  // The open game lives in ?game=<game_pk> (shared detail panel, front-office#284): a
+  // card or row pushes it, Esc / close / Back remove it, and a deep link opens it on load.
+  const { target: detailTarget, open: openDetail, close: closeDetail } = useDetailQuery();
+  const [returnFocusEl, setReturnFocusEl] = useState<HTMLElement | null>(null);
+  const detailGameId = detailTarget?.kind === 'game' ? detailTarget.id : null;
+
+  const weekOfGame = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const [week, pks] of Object.entries(weekGames ?? {})) {
+      for (const pk of pks) map.set(String(pk), Number(week));
+    }
+    return map;
+  }, [weekGames]);
+
+  // The week holding the open game: the loaded slates first, then the build-time index.
+  const detailWeek = useMemo(() => {
+    if (detailGameId === null) return null;
+    for (const [week, rows] of Object.entries(slates)) {
+      if (rows.some((m) => String(m.game_pk) === detailGameId)) return Number(week);
+    }
+    return weekOfGame.get(detailGameId) ?? null;
+  }, [detailGameId, slates, weekOfGame]);
+
+  // A game opened from the URL moves the slate ribbon to that game's week (which loads it).
+  useEffect(() => {
+    if (detailWeek !== null) setSelectedWeek(detailWeek);
+  }, [detailWeek]);
+
+  // Closing (by any route) forgets the opener so a later deep link does not refocus it.
+  useEffect(() => {
+    if (detailGameId === null) setReturnFocusEl(null);
+  }, [detailGameId]);
+
+  const detailMatchup = useMemo(() => {
+    if (detailGameId === null || detailWeek === null) return null;
+    return slates[detailWeek]?.find((m) => String(m.game_pk) === detailGameId) ?? null;
+  }, [detailGameId, detailWeek, slates]);
+
+  const detailState: GameLookupState = detailMatchup
+    ? 'ready'
+    : detailWeek === null
+    ? 'missing'
+    : loadError === detailWeek
+    ? 'error'
+    : slates[detailWeek] === undefined
+    ? 'loading'
+    : 'missing';
+
+  const detailSlateLabel = useMemo(
+    () =>
+      detailMatchup
+        ? (index.available_weeks.find((w) => w.week === detailMatchup.week)?.label ?? null)
+        : null,
+    [detailMatchup, index.available_weeks]
+  );
+
+  const handleSelectGame = useCallback(
+    (m: Matchup, trigger: HTMLElement | null) => {
+      setReturnFocusEl(trigger);
+      openDetail({ kind: 'game', id: String(m.game_pk) });
+    },
+    [openDetail]
+  );
 
   const selectedSlate = useMemo(
     () => index.available_weeks.find((w) => w.week === selectedWeek) ?? null,
@@ -403,7 +479,7 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ index, initialMa
       {viewMode === 'grid' && filteredMatchups.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredMatchups.map((m) => (
-            <MatchupCard key={m.game_pk} matchup={m} />
+            <MatchupCard key={m.game_pk} matchup={m} onSelect={handleSelectGame} />
           ))}
         </div>
       )}
@@ -429,15 +505,38 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ index, initialMa
                 {filteredMatchups.map((m) => {
                   const isHomeFavored = m.home_win_prob > 0.5;
                   return (
-                    <tr key={m.game_pk} className="hover:bg-slate-800/40 transition-colors">
+                    <tr
+                      key={m.game_pk}
+                      className="hover:bg-slate-800/40 transition-colors cursor-pointer"
+                      data-testid="matchup-row"
+                      data-game-pk={m.game_pk}
+                      onClick={(e) =>
+                        handleSelectGame(
+                          m,
+                          e.currentTarget.querySelector<HTMLElement>('[data-testid="matchup-row-open"]')
+                        )
+                      }
+                    >
                       <td className="py-2.5 px-3 font-mono text-slate-300 whitespace-nowrap">
-                        {m.game_date}
+                        {/* The row's keyboard opener; the visible date is its name. */}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleSelectGame(m, e.currentTarget);
+                          }}
+                          aria-label={`${m.game_date}: ${m.away_team_name} at ${m.home_team_name}, game details`}
+                          className="inline-flex items-center min-h-[24px] underline decoration-dotted underline-offset-2 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400 rounded"
+                          data-testid="matchup-row-open"
+                        >
+                          {m.game_date}
+                        </button>
                       </td>
                       <td className="py-2.5 px-3">
                         <div className="flex items-center gap-2">
                           <TeamLogo team={m.away_team} size="xs" />
                           <span className="font-bold text-white whitespace-nowrap">
-                            {m.away_team}
+                            <TeamLink team={m.away_team}>{m.away_team}</TeamLink>
                           </span>
                         </div>
                       </td>
@@ -446,7 +545,7 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ index, initialMa
                         <div className="flex items-center gap-2">
                           <TeamLogo team={m.home_team} size="xs" />
                           <span className="font-bold text-white whitespace-nowrap">
-                            {m.home_team}
+                            <TeamLink team={m.home_team}>{m.home_team}</TeamLink>
                           </span>
                         </div>
                       </td>
@@ -490,6 +589,20 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ index, initialMa
           </div>
         </div>
       )}
+
+      {/* display:contents keeps the fixed panel out of space-y-6, whose sibling margin
+          would otherwise push it down from the top of the viewport. */}
+      <div className="contents">
+        <GameDetailPanel
+          gameId={detailGameId}
+          game={detailMatchup ? gameViewFromMatchup(detailMatchup) : null}
+          state={detailState}
+          slateLabel={detailSlateLabel}
+          onClose={closeDetail}
+          onRetry={() => setLoadError(null)}
+          returnFocusTo={returnFocusEl}
+        />
+      </div>
     </div>
   );
 };

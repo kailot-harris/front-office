@@ -272,7 +272,7 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({
                 <Download className="w-3.5 h-3.5" />
               </button>
             </div>
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Calibration bins">
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-400">

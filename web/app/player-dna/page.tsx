@@ -1,3 +1,4 @@
+import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
 import { getPlayerDnaCatalog } from '@/lib/data';
 import { PlayerDnaClient } from '@/components/PlayerDnaClient';
 import { PlayerDnaProfile, summarizePlayerDna } from '@/lib/playerDnaTypes';
@@ -28,7 +29,9 @@ export default function PlayerDnaPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <PlayerDnaClient initialCatalog={{ ...catalog, profiles: firstScreen }} summary={summary} />
+      <PlayerDetailProvider>
+        <PlayerDnaClient initialCatalog={{ ...catalog, profiles: firstScreen }} summary={summary} />
+      </PlayerDetailProvider>
     </div>
   );
 }

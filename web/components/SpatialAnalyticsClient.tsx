@@ -27,6 +27,8 @@ import { GlossaryTerm } from '@/components/Glossary';
 import { onTabListKeyDown } from '@/lib/tabKeys';
 import { DataFreshness, payloadGeneratedAt } from '@/components/DataFreshness';
 import { DATA_SOURCES } from '@/lib/dataSources';
+import { TeamLink } from '@/components/teamPage/TeamLink';
+import { PlayerName } from '@/components/playerDetail/PlayerName';
 
 interface SpatialAnalyticsClientProps {
   data: StatcastSpatialData;
@@ -835,7 +837,8 @@ export const SpatialAnalyticsClient: React.FC<SpatialAnalyticsClientProps> = ({
                   <div className="space-y-4">
                     <div>
                       <div className="text-lg font-black text-white">
-                        {selectedBall.batter_name}
+                        {/* Statcast ids are MLBAM ids; PlayerName maps them to the panel's id. */}
+                        <PlayerName mlbamId={selectedBall.batter_id} playerType="Batter" name={selectedBall.batter_name} />
                       </div>
                       <div className="text-xs text-slate-400 flex items-center gap-2">
                         <span>{selectedBall.team}</span>
@@ -916,7 +919,9 @@ export const SpatialAnalyticsClient: React.FC<SpatialAnalyticsClientProps> = ({
                       className="bg-surface/70 border border-slate-800/80 rounded-lg p-2.5 flex items-center justify-between text-xs"
                     >
                       <div className="min-w-0 pr-2">
-                        <div className="font-semibold text-white truncate">{hitter.batter_name}</div>
+                        <div className="font-semibold text-white truncate">
+                          <PlayerName mlbamId={hitter.batter_id} playerType="Batter" name={hitter.batter_name} />
+                        </div>
                         <div className="text-[11px] text-slate-400">
                           {hitter.team} • Max {hitter.max_dist} ft ({hitter.max_ev} mph)
                         </div>
@@ -1455,10 +1460,10 @@ export const SpatialAnalyticsClient: React.FC<SpatialAnalyticsClientProps> = ({
               <div className="bg-surface-raised border border-slate-800 rounded-2xl p-5 shadow-xl">
                 <div className="flex items-center justify-between mb-3 border-b border-slate-800 pb-2.5">
                   <div className="flex items-center gap-3">
-                    <TeamLogo team={activePitcher.team} className="w-7 h-7" />
+                    <TeamLink team={activePitcher.team}><TeamLogo team={activePitcher.team} className="w-7 h-7" /></TeamLink>
                     <div>
                       <h3 className="text-base font-bold text-white leading-none">
-                        {activePitcher.pitcher_name}
+                        <PlayerName mlbamId={activePitcher.pitcher_id} playerType="Pitcher" name={activePitcher.pitcher_name} />
                       </h3>
                       <p className="text-xs text-slate-400 mt-1">
                         {activePitcher.team} • {activePitcher.hand}HP • {activePitcher.total_pitches} Pitches Tracked

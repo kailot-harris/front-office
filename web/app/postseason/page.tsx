@@ -1,5 +1,6 @@
 import { Metadata } from 'next';
-import { getPostseasonOpsData, getWorldSeriesData } from '@/lib/data';
+import { getMatchupsIndex, getMatchupsWeek, getPostseasonOpsData, getWorldSeriesData } from '@/lib/data';
+import type { Matchup } from '@/lib/matchupTypes';
 import { PostseasonOpsClient } from '@/components/PostseasonOpsClient';
 import { HowToRead } from '@/components/HowToRead';
 import { MethodologyLink } from '@/components/MethodologyNotes';
@@ -16,6 +17,15 @@ export const metadata: Metadata = {
 export default function PostseasonPage() {
   const data = getPostseasonOpsData();
   const worldSeries = getWorldSeriesData();
+  // The World Series games' own matchup rows (same game_pk), for the game panel: they add
+  // the away probability, projection basis, graded result, round and week.
+  const wsPks = new Set((worldSeries?.games ?? []).map((g) => g.game_pk));
+  const worldSeriesMatchups: Matchup[] = [];
+  if (wsPks.size > 0) {
+    for (const slate of getMatchupsIndex().available_weeks) {
+      for (const m of getMatchupsWeek(slate.week)) if (wsPks.has(m.game_pk)) worldSeriesMatchups.push(m);
+    }
+  }
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -48,7 +58,7 @@ export default function PostseasonPage() {
         <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-sky-400 via-sky-500/40 to-transparent" />
       </div>
 
-      <PostseasonOpsClient data={data} worldSeries={worldSeries} />
+      <PostseasonOpsClient data={data} worldSeries={worldSeries} worldSeriesMatchups={worldSeriesMatchups} />
     </div>
   );
 }

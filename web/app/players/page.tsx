@@ -10,6 +10,7 @@ import { LeagueLeadersPanel } from '@/components/LeagueLeadersPanel';
 import type { PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
 import { DataFreshness, payloadGeneratedAt } from '@/components/DataFreshness';
 import { DATA_SOURCES } from '@/lib/dataSources';
+import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
 
 function getPlayerLeaders(): PlayerLeadersPayload | null {
   try {
@@ -59,7 +60,8 @@ export default function PlayersPage() {
                 batters, <GlossaryTerm term="xFIP" /> for pitchers. &quot;Pooled&quot; columns apply{' '}
                 <GlossaryTerm term="Empirical Bayes" /> shrinkage toward the league average, which
                 pulls small-sample players closer to a typical rate and matters most for anyone
-                with limited playing time. Click a player to see their spray chart and strike-zone map.
+                with limited playing time. Select a player to open their panel: projection, Player DNA, clutch
+                profile and spray chart or strike-zone map.
               </HowToRead>
             </div>
           </div>
@@ -67,9 +69,11 @@ export default function PlayersPage() {
         <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-sky-400 via-sky-500/40 to-transparent" />
       </div>
 
-      <LeagueLeadersPanel data={leaders} />
+      <PlayerDetailProvider>
+        <LeagueLeadersPanel data={leaders} />
 
-      <PlayersClient players={players} />
+        <PlayersClient players={players} />
+      </PlayerDetailProvider>
     </div>
   );
 }

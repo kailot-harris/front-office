@@ -28,6 +28,7 @@ import { exportToCsv } from '@/lib/exportToCsv';
 import type { VisualMediaItem } from '@/lib/visualMedia';
 import { BASE_PATH } from '@/lib/basePath';
 import { useTableScrollHint } from '@/lib/useTableScrollHint';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 
 interface StandingsClientProps {
   teams: TeamProjection[];
@@ -300,7 +301,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
               World Series Favorite
             </div>
             <div className="text-lg font-bold text-white flex items-baseline gap-2 truncate">
-              <span className="truncate">{topTitleFavorite?.team_name}</span>
+              <span className="truncate"><TeamLink team={topTitleFavorite?.team}>{topTitleFavorite?.team_name}</TeamLink></span>
               <span className="text-xs font-semibold text-amber-400 flex-shrink-0">
                 {(topTitleFavorite?.ensemble_title_prob * 100).toFixed(1)}%
               </span>
@@ -326,7 +327,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
               Top Projected Club
             </div>
             <div className="text-lg font-bold text-white flex items-baseline gap-2 truncate">
-              <span className="truncate">{topWinProjected?.team_name}</span>
+              <span className="truncate"><TeamLink team={topWinProjected?.team}>{topWinProjected?.team_name}</TeamLink></span>
               <span className="text-xs font-semibold text-emerald-400 flex-shrink-0">
                 {topWinProjected?.ensemble_mean_wins.toFixed(1)}W
               </span>
@@ -365,7 +366,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
               Highest Season Variance
             </div>
             <div className="text-lg font-bold text-white flex items-baseline gap-2 truncate">
-              <span className="truncate">{mostVolatileTeam?.team_name}</span>
+              <span className="truncate"><TeamLink team={mostVolatileTeam?.team}>{mostVolatileTeam?.team_name}</TeamLink></span>
               <span className="text-xs font-semibold text-rose-400 flex-shrink-0">
                 ±{mostVolatileTeam?.ensemble_sd_wins.toFixed(1)} SD
               </span>
@@ -646,7 +647,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                         <span className="text-[11px] sm:text-[10px] font-mono font-bold text-slate-400 w-3">#{idx + 1}</span>
                         <TeamLogo team={t.team} size="sm" />
                         <div className="min-w-0">
-                          <span className="font-bold text-xs text-white block truncate">{t.team_name}</span>
+                          <span className="font-bold text-xs text-white block truncate"><TeamLink team={t.team}>{t.team_name}</TeamLink></span>
                           <span className="text-[11px] sm:text-[10px] font-mono text-slate-400">
                             {t.actual.wins}-{t.actual.losses} (.{Math.round(t.actual_win_pct * 1000).toString().padStart(3, '0')})
                           </span>
@@ -689,7 +690,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                         <span className="text-[11px] sm:text-[10px] font-mono font-bold text-slate-400 w-3">#{idx + 1}</span>
                         <TeamLogo team={t.team} size="sm" />
                         <div className="min-w-0">
-                          <span className="font-bold text-xs text-white block truncate">{t.team_name}</span>
+                          <span className="font-bold text-xs text-white block truncate"><TeamLink team={t.team}>{t.team_name}</TeamLink></span>
                           <span className="text-[11px] sm:text-[10px] font-mono text-slate-400">
                             {t.actual.wins}-{t.actual.losses} (.{Math.round(t.actual_win_pct * 1000).toString().padStart(3, '0')})
                           </span>
@@ -1044,7 +1045,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                             <TeamLogo team={team.team} size="md" />
                             <div>
                               <div className="font-bold text-white flex items-center gap-1.5">
-                                <span>{team.full_name}</span>
+                                <span><TeamLink team={team.team}>{team.full_name}</TeamLink></span>
                                 <span className="text-[11px] sm:text-[10px] font-mono text-slate-400">
                                   ({team.team})
                                 </span>

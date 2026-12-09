@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   Trophy,
-  BarChart3,
   Users,
   Activity,
   Menu,
@@ -13,184 +12,35 @@ import {
   Layers,
   HelpCircle,
   Calculator,
-  Flame,
-  Compass,
-  Swords,
-  Dna,
-  Award,
   Coins,
   CalendarDays,
-  Sparkles,
-  Film,
   ArrowLeft,
-  ChevronDown,
   PanelLeftClose,
   PanelLeftOpen,
+  type LucideIcon,
 } from 'lucide-react';
 import { BASE_PATH } from '@/lib/basePath';
-import { groupNavItems, type NavGroupId } from '@/lib/navOrder';
 import { SportSwitcher } from '@/components/SportSwitcher';
 import { FoModuleIcon } from '@/components/FoModuleIcon';
+import { findActiveHub } from '@/components/fo-shared/hubConfig';
+import type { HubId } from '@/lib/navOrder';
+import { SPORT_CONFIG } from '@/lib/foSportConfig';
 
 /**
- * next.config.mjs sets `trailingSlash: true`, so usePathname() returns '/variants/'
- * while the navItems below are written as '/variants'. Comparing them directly meant
- * `isActive` was false on every page except the home page, and no nav item was
- * ever highlighted. Strip the trailing slash from both sides before comparing.
+ * Sidebar: the sport's home link plus the five hubs (front-office#270 / #280, spec
+ * 2026-12-08 decisions 1-3). Hub contents live in lib/foSportConfig.ts; each hub link
+ * goes to its first tab, and the tab bar above each page's h1 (HubTabBar in the layout)
+ * reaches the rest. Hub names only: no badges or descriptions.
  */
-const withoutTrailingSlash = (path: string) =>
-  path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path;
 
-// Front Office icon-set key for each page (the same keys as the landing page's
-// module icons). The lucide icon shows when the visitor's icon setting is off.
-const FO_IC: Record<string, string> = {
-  '/': 'standings', '/offseason': 'offseason', '/cap-sheet': 'cap', '/gallery': 'gallery',
-  '/retrospective': 'retrospective', '/postseason': 'bracket', '/matchups': 'matchups',
-  '/players': 'players', '/player-dna': 'dna', '/clutch': 'clutch', '/spatial': 'spatial',
-  '/playoffs': 'sim', '/variants': 'variants', '/diagnostics': 'diagnostics',
+/** Lucide fallback for each hub, shown when the visitor turns the icon set off. */
+const HUB_LUCIDE: Record<HubId, LucideIcon> = {
+  today: CalendarDays,
+  'standings-playoffs': Trophy,
+  players: Users,
+  'roster-payroll': Coins,
+  model: Activity,
 };
-
-export interface NavItem {
-  href: string;
-  label: string;
-  badge: string;
-  icon: React.ComponentType<{ className?: string }>;
-  desc: string;
-  primary?: boolean;
-}
-
-export const NAV_ITEMS: NavItem[] = [
-  {
-    href: '/offseason',
-    label: 'Offseason Moves',
-    badge: 'Weekly Pulse',
-    icon: Sparkles,
-    desc: 'State-diff transactions & 2027 CBT intelligence',
-    primary: true,
-  },
-  {
-    href: '/cap-sheet',
-    label: 'Payroll & Cap',
-    badge: 'CBT $244M',
-    icon: Coins,
-    desc: 'Luxury tax thresholds & 40-man commitments',
-  },
-  {
-    href: '/',
-    label: 'Season Standings',
-    badge: '30 Clubs',
-    icon: Trophy,
-    desc: '162-game win distributions & WS%',
-  },
-  {
-    href: '/gallery',
-    label: 'Visual Gallery',
-    badge: '20 GIFs',
-    icon: Film,
-    desc: 'Year-end animated races, brackets & scatters',
-  },
-  {
-    href: '/retrospective',
-    label: 'Retrospective',
-    badge: 'WS Debrief',
-    icon: Sparkles,
-    desc: 'Postseason audit, champions and model postmortem',
-  },
-  {
-    href: '/postseason',
-    label: 'Postseason',
-    badge: '12-Team Ops',
-    icon: Award,
-    desc: '12-team bracket & bullpen leverage',
-  },
-  {
-    href: '/matchups',
-    label: 'Matchups',
-    badge: 'Slate Grades',
-    icon: CalendarDays,
-    desc: 'Every game by week, graded vs pre-game Elo',
-  },
-  {
-    href: '/players',
-    label: 'Player Ratings & Projections',
-    badge: '1,279 Pool',
-    icon: Users,
-    desc: 'Batters (630) & Pitchers (649) toggle',
-  },
-  {
-    href: '/player-dna',
-    label: 'Player DNA & Peer Comps',
-    badge: '16-D Manifold',
-    icon: Dna,
-    desc: 'Archetypes & historical comps (1980+)',
-  },
-  {
-    href: '/clutch',
-    label: 'True Clutch Index',
-    badge: 'Leverage LI',
-    icon: Flame,
-    desc: 'Tango LI, RISP resilience & Firemen',
-  },
-  {
-    href: '/spatial',
-    label: 'Spatial Charts',
-    badge: 'Statcast',
-    icon: Compass,
-    desc: 'Spray, Strike Zone, IVB & Shift',
-  },
-  {
-    href: '/playoffs',
-    label: 'Playoff Simulator',
-    badge: '10K Sims',
-    icon: Swords,
-    desc: '3/5/7-game rotation series match-ups',
-  },
-  {
-    href: '/variants',
-    label: 'Model Variants',
-    badge: '4 Engines',
-    icon: BarChart3,
-    desc: 'Elo, Bayes, Pythagenpat & Marcel',
-  },
-  {
-    href: '/diagnostics',
-    label: 'Diagnostics',
-    badge: 'Calibration',
-    icon: Activity,
-    desc: 'Reliability curve & walk-forward drift',
-  },
-];
-
-const SIDEBAR_GROUPS_STORAGE_KEY = 'fo-mlb-sidebar-groups';
-
-export function readStoredOpenGroups(): Partial<Record<NavGroupId, boolean>> {
-  try {
-    const raw =
-      typeof window !== 'undefined' ? window.localStorage?.getItem(SIDEBAR_GROUPS_STORAGE_KEY) : null;
-    if (!raw) return {};
-    const parsed: unknown = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return {};
-    const next: Partial<Record<NavGroupId, boolean>> = {};
-    for (const [k, v] of Object.entries(parsed)) {
-      if (typeof v === 'boolean') {
-        next[k as NavGroupId] = v;
-      }
-    }
-    return next;
-  } catch {
-    return {};
-  }
-}
-
-export function writeStoredOpenGroups(groups: Partial<Record<NavGroupId, boolean>>): void {
-  try {
-    if (typeof window !== 'undefined') {
-      window.localStorage?.setItem(SIDEBAR_GROUPS_STORAGE_KEY, JSON.stringify(groups));
-    }
-  } catch {
-    // Ignore unavailable localStorage.
-  }
-}
 
 /** Desktop sidebar collapsed to its icon rail ('1') or open (anything else). One key
  * shared by all four sports, so switching sport keeps the panel the way it was. */
@@ -216,11 +66,9 @@ function writeStoredCollapsed(collapsed: boolean): void {
 
 export interface SidebarProps {
   generatedAt?: string;
-  /** season_state from landing_digest.json; drives the shared nav order (#221, #230). */
-  seasonState?: string;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, seasonState }) => {
+export const Sidebar: React.FC<SidebarProps> = ({ generatedAt }) => {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const drawerRef = useRef<HTMLDivElement | null>(null);
@@ -262,14 +110,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, seasonState }) =>
     };
   }, [isOpen]);
   const [showEloExplainer, setShowEloExplainer] = useState(false);
-  const [openGroups, setOpenGroups] = useState<Partial<Record<NavGroupId, boolean>>>({});
   const [collapsed, setCollapsed] = useState(false);
 
   useEffect(() => {
-    const stored = readStoredOpenGroups();
-    if (Object.keys(stored).length > 0) {
-      setOpenGroups(stored);
-    }
     setCollapsed(readStoredCollapsed());
   }, []);
 
@@ -278,87 +121,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, seasonState }) =>
     writeStoredCollapsed(next);
   };
 
-  const navGroups = groupNavItems(NAV_ITEMS, seasonState);
-  const currentPath = withoutTrailingSlash(pathname ?? '/');
-  const isItemActive = (href: string) =>
-    currentPath === withoutTrailingSlash(href) || (href === '/' && currentPath === '/teams');
-  const activeGroupId = navGroups.find((g) => g.items.some((item) => isItemActive(item.href)))?.id;
-
-  const toggleGroup = (groupId: NavGroupId, defaultOpen: boolean) => {
-    if (groupId === activeGroupId) return;
-    setOpenGroups((prev) => {
-      const currentlyOpen = prev[groupId] ?? defaultOpen;
-      const next = { ...prev, [groupId]: !currentlyOpen };
-      writeStoredOpenGroups(next);
-      return next;
-    });
-  };
-
-  const renderNavLink = (item: NavItem) => {
-    const Icon = item.icon;
-    const isActive = isItemActive(item.href);
-
-    return (
-      <Link
-        key={item.href}
-        href={item.href}
-        aria-current={isActive ? 'page' : undefined}
-        onClick={() => setIsOpen(false)}
-        className={`group flex items-start gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
-          isActive
-            ? 'bg-accent-600 text-fo-on-accent shadow-lg shadow-accent-600/30'
-            : item.primary
-            ? 'text-white bg-slate-800/40 hover:bg-slate-800/80 border border-sky-500/20'
-            : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
-        }`}
-      >
-        <Icon
-          className={`fo-lucide w-5 h-5 mt-0.5 flex-shrink-0 ${
-            isActive
-              ? 'text-white'
-              : item.primary
-              ? 'text-sky-400 group-hover:text-sky-300'
-              : 'text-slate-400 group-hover:text-accent-400'
-          }`}
-        />
-        {FO_IC[item.href] && (
-          <FoModuleIcon
-            ic={FO_IC[item.href]}
-            className={`fo-nav-ic w-5 h-5 mt-0.5 flex-shrink-0 ${
-              isActive
-                ? 'text-white'
-                : item.primary
-                ? 'text-sky-400 group-hover:text-sky-300'
-                : 'text-slate-400 group-hover:text-accent-400'
-            }`}
-          />
-        )}
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center justify-between">
-            <span className="font-semibold">{item.label}</span>
-            <span
-              className={`text-[11px] sm:text-[10px] px-1.5 py-0.2 rounded font-mono font-medium ${
-                isActive
-                  ? 'border border-current text-fo-on-accent'
-                  : item.primary
-                  ? 'bg-sky-500/20 text-sky-300 border border-sky-500/30'
-                  : 'bg-slate-800 text-slate-400'
-              }`}
-            >
-              {item.badge}
-            </span>
-          </div>
-          <p
-            className={`text-[11px] truncate ${
-              isActive ? 'text-fo-on-accent' : 'text-slate-400'
-            }`}
-          >
-            {item.desc}
-          </p>
-        </div>
-      </Link>
-    );
-  };
+  const activeHubId = findActiveHub(SPORT_CONFIG, pathname ?? '/')?.hub.id;
+  const hubs = SPORT_CONFIG.hubs.map((hub) => ({
+    id: hub.id,
+    label: hub.label,
+    href: hub.tabs[0].href,
+    ic: hub.icon,
+    Icon: HUB_LUCIDE[hub.id],
+    isActive: hub.id === activeHubId,
+  }));
 
   const renderNavContent = (idPrefix: 'desktop' | 'mobile') => (
     <div className="flex flex-col h-full justify-between p-4">
@@ -389,55 +160,55 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, seasonState }) =>
         {/* Sport switcher (#212), shared component; desktop sidebar and phone drawer. */}
         <SportSwitcher current="mlb" />
 
-        {/* Brand Header */}
-        <div className="flex items-center gap-3 px-2 pt-1 pb-2 border-b border-slate-800/80">
-          <div className="w-11 h-11 rounded-xl overflow-hidden border border-sky-500/30 shadow-lg shadow-sky-500/20 flex-shrink-0">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`${BASE_PATH}/sport-icons/mlb.png`} alt="" width={44} height={44} className="w-full h-full object-cover" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]" />
-              <span className="font-space font-bold text-base text-white tracking-wide">
-                <span className="text-sky-400">MLB</span> ANALYTICS
-              </span>
+        <nav aria-label="Main navigation" className="space-y-3">
+          {/* The sport's home page (Standings lives there). */}
+          <Link
+            href={SPORT_CONFIG.homeHref}
+            onClick={() => setIsOpen(false)}
+            data-testid="sport-home-link"
+            className="flex items-center gap-3 px-2 pt-1 pb-2 border-b border-slate-800/80 rounded-lg hover:bg-slate-800/40 transition-colors"
+          >
+            <div className="w-11 h-11 rounded-xl overflow-hidden border border-sky-500/30 shadow-lg shadow-sky-500/20 flex-shrink-0">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`${BASE_PATH}/sport-icons/mlb.png`} alt="" width={44} height={44} className="w-full h-full object-cover" />
             </div>
-            <div className="w-full h-[2px] bg-gradient-to-r from-sky-400 via-sky-500/40 to-transparent rounded-full mt-1 mb-1" />
-            <p className="text-[11px] sm:text-[10px] text-slate-400 font-mono tracking-tight">Sabermetric Engine • 162-Game</p>
-          </div>
-        </div>
-
-        {/* Navigation Links: 5 collapsible groups (#230) */}
-        <nav aria-label="Primary" className="space-y-2">
-          {navGroups.map((group) => {
-            const isActiveGroup = group.id === activeGroupId;
-            const isExpanded = isActiveGroup || (openGroups[group.id] ?? group.defaultOpen);
-            const panelId = `${idPrefix}-nav-group-${group.id}`;
-            return (
-              <div key={group.id} data-nav-group={group.id} className="space-y-1">
-                <button
-                  type="button"
-                  aria-expanded={isExpanded}
-                  aria-controls={panelId}
-                  onClick={() => toggleGroup(group.id, group.defaultOpen)}
-                  className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-wider text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition-colors"
-                >
-                  <span>{group.label}</span>
-                  <ChevronDown
-                    aria-hidden="true"
-                    className={`w-3.5 h-3.5 transition-transform duration-150 ${
-                      isExpanded ? 'rotate-0' : '-rotate-90'
-                    }`}
-                  />
-                </button>
-                {isExpanded && (
-                  <div id={panelId} className="space-y-1">
-                    {group.items.map(renderNavLink)}
-                  </div>
-                )}
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-sky-400 shadow-[0_0_8px_#38bdf8]" />
+                <span className="font-space font-bold text-base text-white tracking-wide">
+                  <span className="text-sky-400">MLB</span> ANALYTICS
+                </span>
               </div>
-            );
-          })}
+              <div className="w-full h-[2px] bg-gradient-to-r from-sky-400 via-sky-500/40 to-transparent rounded-full mt-1 mb-1" />
+              <p className="text-[11px] sm:text-[10px] text-slate-400 font-mono tracking-tight">Sabermetric Engine • 162-Game</p>
+            </div>
+          </Link>
+
+          {/* The five hubs, by name only. */}
+          <ul className="space-y-1">
+            {hubs.map(({ id, label, href, ic, Icon, isActive }) => {
+              const tone = isActive ? 'text-white' : 'text-slate-400 group-hover:text-accent-400';
+              return (
+                <li key={id}>
+                  <Link
+                    href={href}
+                    data-hub={id}
+                    aria-current={isActive ? 'page' : undefined}
+                    onClick={() => setIsOpen(false)}
+                    className={`group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all ${
+                      isActive
+                        ? 'bg-accent-600 text-fo-on-accent shadow-lg shadow-accent-600/30'
+                        : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
+                    }`}
+                  >
+                    <Icon className={`fo-lucide w-5 h-5 flex-shrink-0 ${tone}`} aria-hidden="true" />
+                    <FoModuleIcon ic={ic} className={`fo-nav-ic w-5 h-5 flex-shrink-0 ${tone}`} />
+                    <span>{label}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         </nav>
 
         {/* Engine Metadata Card */}
@@ -621,23 +392,22 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt, seasonState }) =>
             <img src={`${BASE_PATH}/sport-icons/mlb.png`} alt="" width={36} height={36} className="w-full h-full object-cover" />
           </a>
           <nav aria-label="Main navigation" className="flex-1 min-h-0 overflow-y-auto flex flex-col items-center gap-1 border-t border-slate-800/80 pt-3">
-            {navGroups.flatMap((group) => group.items).map((item) => {
-              const Icon = item.icon;
-              const isActive = isItemActive(item.href);
+            {hubs.map(({ id, label, href, ic, Icon, isActive }) => {
               const tone = isActive ? 'text-white' : 'text-slate-400 group-hover:text-accent-400';
               return (
                 <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-label={item.label}
-                  title={item.label}
+                  key={id}
+                  href={href}
+                  data-hub={id}
+                  aria-label={label}
+                  title={label}
                   aria-current={isActive ? 'page' : undefined}
                   className={`group p-2.5 rounded-xl transition-all ${
                     isActive ? 'bg-accent-600 shadow-lg shadow-accent-600/30' : 'hover:bg-slate-800/60'
                   }`}
                 >
-                  <Icon className={`fo-lucide w-5 h-5 ${tone}`} />
-                  {FO_IC[item.href] && <FoModuleIcon ic={FO_IC[item.href]} className={`fo-nav-ic w-5 h-5 ${tone}`} />}
+                  <Icon className={`fo-lucide w-5 h-5 ${tone}`} aria-hidden="true" />
+                  <FoModuleIcon ic={ic} className={`fo-nav-ic w-5 h-5 ${tone}`} />
                 </Link>
               );
             })}
