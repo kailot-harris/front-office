@@ -11,6 +11,7 @@ import { DefenseClient } from '@/components/DefenseClient';
 import { PlayerDnaClient } from '@/components/PlayerDnaClient';
 import { OffseasonClient } from '@/components/OffseasonClient';
 import { NBA_TEAMS_METADATA } from '@/lib/teams';
+import { SPORT_CONFIG } from '@/lib/foSportConfig';
 import { loadAllDatasets } from '../helpers/datasets';
 
 const {
@@ -68,13 +69,13 @@ describe('Sidebar navigation', () => {
     '/diagnostics',
   ];
 
-  it('links to all primary routes', () => {
+  it('reaches every primary route through a hub (sidebar link or hub tab)', () => {
     const { container } = render(<Sidebar />);
-    const collapsed = container.querySelectorAll('aside button[aria-expanded="false"]');
-    collapsed.forEach((btn) => fireEvent.click(btn));
     const hrefs = Array.from(container.querySelectorAll('a')).map((a) => a.getAttribute('href'));
+    for (const h of SPORT_CONFIG.hubs) expect(hrefs).toContain(h.tabs[0].href);
+    const tabs = SPORT_CONFIG.hubs.flatMap((h) => h.tabs.map((t) => t.href));
     for (const r of ROUTES) {
-      expect(hrefs).toContain(r);
+      expect(tabs).toContain(r);
     }
   });
 

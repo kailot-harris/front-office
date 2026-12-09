@@ -12,6 +12,7 @@ import { NBA_TEAMS_METADATA } from '@/lib/teams';
 import { DataFreshness } from '@/components/DataFreshness';
 import { DATA_SOURCES } from '@/lib/dataSources';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import { ROTATION_DATA_MISSING_MESSAGE } from '@/lib/rotationsConfig';
 import { RotationCards } from '@/components/rotations/RotationCards';
 import { RotationEstimatesFallback, RotationEstimatesList } from '@/components/rotations/RotationEstimatesList';
@@ -57,7 +58,7 @@ export function RotationTeamShell({ team, cards, map = null, estimates = null, s
       <header className="flex items-center gap-3">
         <TeamLogo team={team} size="lg" />
         <div>
-          <h1 className="text-2xl font-bold text-slate-100">{teamName}: rotations</h1>
+          <h1 className="text-2xl font-bold text-slate-100"><TeamLink team={team}>{teamName}</TeamLink>: rotations</h1>
           <DataFreshness generatedAt={cards?.generated_at} source={DATA_SOURCES.rotations} testId="rotation-as-of" />
         </div>
       </header>

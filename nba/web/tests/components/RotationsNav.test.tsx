@@ -1,7 +1,6 @@
 /**
- * Rotations launch (NBA_analytics#323): the sidebar's Rotations entry sits in the
- * Player group straight after True Clutch Index and before Defense, and the
- * /teams standings table links to /rotations.
+ * Rotations launch (NBA_analytics#323): the rotations pages sit in the Players hub
+ * (front-office#277), and the /teams standings table links to /rotations.
  */
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
@@ -18,40 +17,20 @@ vi.mock('next/navigation', () => ({
 
 const { teams, metadata } = loadAllDatasets();
 
-const playerGroupLabels = (aside: HTMLElement): string[] => {
-  const button = within(aside).getByRole('button', { name: /^Player$/i });
-  const group = button.parentElement!;
-  return within(group)
-    .getAllByRole('link')
-    .map((a) => a.querySelector('.font-semibold')?.textContent ?? '');
-};
-
 describe('Rotations navigation', () => {
   beforeEach(() => {
     mockPathname = '/';
     window.localStorage.clear();
   });
 
-  it('the sidebar shows Rotations in the Player group, after True Clutch Index and before Defense', () => {
-    mockPathname = '/clutch/';
-    const { container } = render(<Sidebar seasonState="regular" />);
-    const aside = container.querySelector('aside')!;
-    const labels = playerGroupLabels(aside);
-    const at = labels.indexOf('Rotations');
-    expect(at).toBeGreaterThan(0);
-    expect(labels[at - 1]).toBe('True Clutch Index');
-    expect(labels[at + 1]).toBe('Defense');
-    const link = within(aside).getByRole('link', { name: /Rotations/ });
-    expect(link).toHaveAttribute('href', '/rotations');
-    expect(link).not.toHaveTextContent(/pilot/i);
-  });
-
-  it('the entry is marked current on the rotations page and opens its group', () => {
-    mockPathname = '/rotations/';
-    const { container } = render(<Sidebar seasonState="regular" />);
-    const aside = container.querySelector('aside')!;
-    expect(within(aside).getByRole('link', { name: /Rotations/ })).toHaveAttribute('aria-current', 'page');
-    expect(within(aside).getByRole('button', { name: /^Player$/i })).toHaveAttribute('aria-expanded', 'true');
+  it('the rotations pages (and team sub-pages) mark the Players hub current', () => {
+    for (const path of ['/rotations/', '/rotations/BOS/']) {
+      mockPathname = path;
+      const { container, unmount } = render(<Sidebar />);
+      const aside = container.querySelector('aside')!;
+      expect(within(aside).getByRole('link', { name: /^Players$/ })).toHaveAttribute('aria-current', 'page');
+      unmount();
+    }
   });
 
   it('the standings table links to /rotations', () => {

@@ -6,6 +6,7 @@ import {
   CoachingStaffMetric,
 } from '@/lib/coachingTypes';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 
 interface CoachImpactProfileProps {
   coach: CoachingStaffMetric;
@@ -95,7 +96,7 @@ export const CoachImpactProfile: React.FC<CoachImpactProfileProps> = ({ coach })
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-base font-bold text-white tracking-tight">
-                Coaching Impact Profile: {teamName}
+                Coaching Impact Profile: <TeamLink team={teamAbbr}>{teamName}</TeamLink>
               </h3>
               <span
                 className={`px-2 py-0.5 rounded-full text-xs font-mono font-bold border ${

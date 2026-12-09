@@ -14,6 +14,7 @@
 import React, { useId, useMemo, useState } from 'react';
 import type { RotationMapFile, RotationMapGame } from '@/lib/types';
 import { ROTATION_DATA_MISSING_MESSAGE } from '@/lib/rotationsConfig';
+import { PlayerName } from '@/components/playerDetail/PlayerName';
 
 export interface RotationMapProps {
   /** This team's map file, or null when it has not been published. */
@@ -226,7 +227,7 @@ export function RotationMap({
                         ▶
                       </span>
                     )}
-                    {r.name}
+                    <PlayerName id={r.id} name={r.name} />
                     {highlightPlayerId === r.id && <span className="sr-only"> (highlighted from the box score)</span>}
                   </th>
                   {minuteNumbers.map((m) => {

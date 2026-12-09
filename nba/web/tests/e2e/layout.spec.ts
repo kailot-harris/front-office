@@ -56,13 +56,11 @@ test.describe('Layout & Viewport Verification', () => {
 });
 
 test.describe('the sidebar active item highlighting', () => {
-  test('highlights the active route item in the sidebar on a subroute', async ({ page }) => {
+  test('highlights the active hub in the sidebar on a subroute', async ({ page }) => {
     await page.goto('/offseason', { waitUntil: 'networkidle' });
-    const activeHrefs = await page.locator('aside a').evaluateAll((els) =>
-      els
-        .filter((el) => /bg-accent/.test(el.className))
-        .map((el) => el.getAttribute('href'))
+    const active = await page.locator('aside nav[aria-label="Main navigation"] a[aria-current="page"]').evaluateAll((els) =>
+      els.map((el) => ({ hub: el.getAttribute('data-hub'), accent: /bg-accent/.test(el.className) })),
     );
-    expect(activeHrefs.some((h) => h && h.includes('/offseason')), '/offseason is not highlighted in the sidebar').toBe(true);
+    expect(active).toEqual([{ hub: 'roster-payroll', accent: true }]);
   });
 });

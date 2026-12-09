@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { GameDetailModal } from '@/components/GameDetailModal';
+import { GameDetailPanel } from '@/components/gameDetail/GamePanel';
 import { BASE_PATH } from '@/lib/basePath';
 import type {
   GameDetailEnvelope,
@@ -662,11 +662,11 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('GameDetailModal closed & missing-data states', () => {
+describe('GameDetailPanel closed & missing-data states', () => {
   it('renders nothing and issues no fetch when matchup is null', () => {
     const fetchMock = vi.fn<typeof fetch>();
     vi.stubGlobal('fetch', fetchMock);
-    const { container } = render(<GameDetailModal matchup={null} onClose={vi.fn()} />);
+    const { container } = render(<GameDetailPanel matchup={null} onClose={vi.fn()} />);
     expect(container).toBeEmptyDOMElement();
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -685,7 +685,7 @@ describe('GameDetailModal closed & missing-data states', () => {
       prediction_correct: null,
     });
 
-    render(<GameDetailModal matchup={matchup} slateLabel="Week 1 · Oct 20 – Oct 26" onClose={vi.fn()} />);
+    render(<GameDetailPanel matchup={matchup} slateLabel="Week 1 · Oct 20 – Oct 26" onClose={vi.fn()} />);
 
     expect(fetchMock).not.toHaveBeenCalled();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
@@ -705,7 +705,7 @@ describe('GameDetailModal closed & missing-data states', () => {
       has_game_detail: undefined,
     });
 
-    render(<GameDetailModal matchup={matchup} onClose={vi.fn()} />);
+    render(<GameDetailPanel matchup={matchup} onClose={vi.fn()} />);
 
     expect(fetchMock).not.toHaveBeenCalled();
     expect(screen.getByText('Box score appears after the game.')).toBeInTheDocument();
@@ -723,7 +723,7 @@ describe('GameDetailModal closed & missing-data states', () => {
       has_game_detail: false,
     });
 
-    render(<GameDetailModal matchup={matchup} onClose={vi.fn()} />);
+    render(<GameDetailPanel matchup={matchup} onClose={vi.fn()} />);
 
     expect(fetchMock).not.toHaveBeenCalled();
     expect(
@@ -740,7 +740,7 @@ describe('GameDetailModal closed & missing-data states', () => {
     const fetchMock = vi.fn<typeof fetch>().mockResolvedValue({ ok: false, status: 404, json: async () => ({}) } as Response);
     vi.stubGlobal('fetch', fetchMock);
     const matchup = makeMatchup({ is_completed: true, has_box_score: false, has_game_detail: false });
-    render(<GameDetailModal matchup={matchup} onClose={vi.fn()} />);
+    render(<GameDetailPanel matchup={matchup} onClose={vi.fn()} />);
     expect(fetchMock).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole('tab', { name: 'Game flow' }));
     expect(await screen.findByText('No replay archived for this game.')).toBeInTheDocument();
@@ -751,12 +751,12 @@ describe('GameDetailModal closed & missing-data states', () => {
 
   it('shows no Game flow tab for a game that has not been played', () => {
     vi.stubGlobal('fetch', vi.fn<typeof fetch>());
-    render(<GameDetailModal matchup={makeMatchup({ is_completed: false, has_box_score: false, has_game_detail: false })} onClose={vi.fn()} />);
+    render(<GameDetailPanel matchup={makeMatchup({ is_completed: false, has_box_score: false, has_game_detail: false })} onClose={vi.fn()} />);
     expect(screen.queryByRole('tab', { name: 'Game flow' })).not.toBeInTheDocument();
   });
 });
 
-describe('GameDetailModal fetch error & retry', () => {
+describe('GameDetailPanel fetch error & retry', () => {
   it('logs a console.error contract violation on 404 when has_game_detail is true and retries on click', async () => {
     const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     const envelope = makeDetailEnvelope();
@@ -775,7 +775,7 @@ describe('GameDetailModal fetch error & retry', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     const matchup = makeMatchup({ game_id: '401909089', has_game_detail: true });
-    render(<GameDetailModal matchup={matchup} onClose={vi.fn()} />);
+    render(<GameDetailPanel matchup={matchup} onClose={vi.fn()} />);
 
     const retryBtn = await screen.findByRole('button', { name: /retry/i });
     expect(retryBtn).toBeInTheDocument();
@@ -803,7 +803,7 @@ describe('GameDetailModal fetch error & retry', () => {
       } as Response);
     vi.stubGlobal('fetch', fetchMock);
 
-    render(<GameDetailModal matchup={makeMatchup()} onClose={vi.fn()} />);
+    render(<GameDetailPanel matchup={makeMatchup()} onClose={vi.fn()} />);
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Network offline');
     const retryBtn = screen.getByRole('button', { name: /retry/i });
@@ -816,7 +816,7 @@ describe('GameDetailModal fetch error & retry', () => {
   });
 });
 
-describe('GameDetailModal accessibility, focus trap & restoration', () => {
+describe('GameDetailPanel accessibility, focus trap & restoration', () => {
   it('exposes ARIA dialog attributes, traps Tab/Shift+Tab inside the modal, and restores focus on Escape', async () => {
     const user = userEvent.setup();
     stubFetchJson(makeDetailEnvelope());
@@ -834,7 +834,7 @@ describe('GameDetailModal accessibility, focus trap & restoration', () => {
             Open game detail
           </button>
           <button type="button">Outside button</button>
-          <GameDetailModal
+          <GameDetailPanel
             matchup={openMatchup}
             onClose={() => setOpenMatchup(null)}
             returnFocusTo={openerRef.current}
@@ -851,18 +851,22 @@ describe('GameDetailModal accessibility, focus trap & restoration', () => {
 
     const dialog = await screen.findByRole('dialog');
     expect(dialog).toHaveAttribute('aria-modal', 'true');
-    expect(dialog).toHaveAttribute('aria-labelledby', 'game-detail-modal-title');
-    expect(document.getElementById('game-detail-modal-title')).toHaveTextContent('76ers @ Knicks');
+    expect(dialog).toHaveAttribute('aria-labelledby', 'fo-detail-panel-title');
+    expect(document.getElementById('fo-detail-panel-title')).toHaveTextContent('76ers @ Knicks');
 
     await screen.findByText('Player Box Score');
 
-    const closeBtn = screen.getByRole('button', { name: /close game detail modal/i });
+    const closeBtn = screen.getByRole('button', { name: /close details/i });
     expect(document.activeElement).toBe(closeBtn);
 
     // Shift+Tab from first focusable element inside the modal wraps to the last focusable element inside the modal.
     await user.tab({ shift: true });
-    const allButtons = within(dialog).getAllByRole('button');
-    const lastBtn = allButtons[allButtons.length - 1];
+    // Box-score player names are links to the player panel (front-office#285), so the last
+    // focusable element may be a link rather than a button.
+    const focusables = Array.from(
+      dialog.querySelectorAll<HTMLElement>('button:not([disabled]), a[href]'),
+    );
+    const lastBtn = focusables[focusables.length - 1];
     expect(document.activeElement).toBe(lastBtn);
     expect(dialog.contains(document.activeElement)).toBe(true);
 
@@ -888,7 +892,7 @@ describe('GameDetailModal accessibility, focus trap & restoration', () => {
           <button type="button" onClick={() => setOpenMatchup(makeMatchup())}>
             Inspect matchup
           </button>
-          <GameDetailModal matchup={openMatchup} onClose={() => setOpenMatchup(null)} />
+          <GameDetailPanel matchup={openMatchup} onClose={() => setOpenMatchup(null)} />
         </div>
       );
     };
@@ -905,7 +909,7 @@ describe('GameDetailModal accessibility, focus trap & restoration', () => {
     expect(screen.getByRole('dialog')).toBeInTheDocument();
 
     // Clicking the backdrop closes it and restores focus to the opener.
-    fireEvent.click(screen.getByTestId('game-detail-backdrop'));
+    fireEvent.click(screen.getByTestId('detail-panel-backdrop'));
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
@@ -913,10 +917,10 @@ describe('GameDetailModal accessibility, focus trap & restoration', () => {
   });
 });
 
-describe('GameDetailModal empirical Phase 1 views & box score sorting', () => {
+describe('GameDetailPanel empirical Phase 1 views & box score sorting', () => {
   it('renders 3 section tabs, Box Score by default, Four Factors with exact fta_rate label, context splits, <1 min, em-dash nulls, totals, and collapsible inactive list', async () => {
     stubFetchJson(makeDetailEnvelope());
-    const { container } = render(<GameDetailModal matchup={makeMatchup()} onClose={vi.fn()} />);
+    const { container } = render(<GameDetailPanel matchup={makeMatchup()} onClose={vi.fn()} />);
 
     await screen.findByText('Player Box Score');
 
@@ -1009,7 +1013,7 @@ describe('GameDetailModal empirical Phase 1 views & box score sorting', () => {
 
   it('supports sortable columns with aria-sort state transitions and proper row ordering', async () => {
     stubFetchJson(makeDetailEnvelope());
-    render(<GameDetailModal matchup={makeMatchup()} onClose={vi.fn()} />);
+    render(<GameDetailPanel matchup={makeMatchup()} onClose={vi.fn()} />);
 
     await screen.findByText('Player Box Score');
 
@@ -1101,7 +1105,7 @@ describe('GameDetailModal empirical Phase 1 views & box score sorting', () => {
           <button type="button" onClick={() => setOpenMatchup(makeMatchup())}>
             Open modal
           </button>
-          <GameDetailModal matchup={openMatchup} onClose={() => setOpenMatchup(null)} />
+          <GameDetailPanel matchup={openMatchup} onClose={() => setOpenMatchup(null)} />
         </div>
       );
     };
@@ -1118,7 +1122,7 @@ describe('GameDetailModal empirical Phase 1 views & box score sorting', () => {
     expect(screen.queryByText(/Efficiency & Four Factors/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Play-Style & Context Splits/i)).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: /close game detail modal/i }));
+    fireEvent.click(screen.getByRole('button', { name: /close details/i }));
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
@@ -1131,7 +1135,7 @@ describe('GameDetailModal empirical Phase 1 views & box score sorting', () => {
     stubFetchJson(makeDetailEnvelope({ explainability }));
 
     render(
-      <GameDetailModal
+      <GameDetailPanel
         matchup={makeMatchup({ has_game_detail: true })}
         onClose={vi.fn()}
       />,
@@ -1162,7 +1166,7 @@ describe('GameDetailModal empirical Phase 1 views & box score sorting', () => {
     window.history.replaceState(null, '', '/matchups/?game=401909299&section=flow');
     try {
       render(
-        <GameDetailModal
+        <GameDetailPanel
           matchup={makeMatchup({ has_game_detail: true, is_completed: true })}
           onClose={vi.fn()}
         />,
@@ -1180,7 +1184,7 @@ describe('GameDetailModal empirical Phase 1 views & box score sorting', () => {
     window.history.replaceState(null, '', '/matchups/?section=flow');
     try {
       render(
-        <GameDetailModal
+        <GameDetailPanel
           matchup={makeMatchup({ is_completed: false, has_game_detail: false })}
           onClose={vi.fn()}
         />,
@@ -1206,7 +1210,7 @@ describe('GameDetailModal empirical Phase 1 views & box score sorting', () => {
     stubFetchJson(makeDetailEnvelope({ explainability }));
 
     render(
-      <GameDetailModal matchup={makeMatchup({ has_game_detail: true })} onClose={vi.fn()} />,
+      <GameDetailPanel matchup={makeMatchup({ has_game_detail: true })} onClose={vi.fn()} />,
     );
     await screen.findByText('Player Box Score');
     await user.click(screen.getByRole('tab', { name: /Attribution & SHAP/i }));
@@ -1262,7 +1266,7 @@ describe('GameDetailModal empirical Phase 1 views & box score sorting', () => {
       [explainabilityUrl('401909092')]: makeExplainabilityEnvelope('401909092', seededExplainability),
     });
     const { rerender } = render(
-      <GameDetailModal matchup={makeMatchup({ has_game_detail: true })} onClose={vi.fn()} />,
+      <GameDetailPanel matchup={makeMatchup({ has_game_detail: true })} onClose={vi.fn()} />,
     );
 
     await screen.findByText('Player Box Score');
@@ -1275,7 +1279,7 @@ describe('GameDetailModal empirical Phase 1 views & box score sorting', () => {
 
     // Switch to LOGGED_PREGAME with margin_waterfall: null (still preserves recorded forecast)
     rerender(
-      <GameDetailModal
+      <GameDetailPanel
         matchup={makeMatchup({
           game_id: '401909090',
           has_game_detail: false,
@@ -1296,7 +1300,7 @@ describe('GameDetailModal empirical Phase 1 views & box score sorting', () => {
 
     // Switch to BACKTEST_PREWEEK
     rerender(
-      <GameDetailModal
+      <GameDetailPanel
         matchup={makeMatchup({
           game_id: '401909091',
           has_game_detail: false,
@@ -1315,7 +1319,7 @@ describe('GameDetailModal empirical Phase 1 views & box score sorting', () => {
 
     // Switch to BACKTEST_SEEDED with projection_basis: 'primary_ensemble'
     rerender(
-      <GameDetailModal
+      <GameDetailPanel
         matchup={makeMatchup({
           game_id: '401909092',
           has_game_detail: false,
@@ -1339,7 +1343,7 @@ describe('GameDetailModal empirical Phase 1 views & box score sorting', () => {
     stubFetchJson(makeDetailEnvelope({ explainability }));
 
     const { container } = render(
-      <GameDetailModal
+      <GameDetailPanel
         matchup={makeMatchup({ has_game_detail: true })}
         onClose={vi.fn()}
       />,
@@ -1412,7 +1416,7 @@ describe('GameDetailModal empirical Phase 1 views & box score sorting', () => {
     stubFetchJson(makeDetailEnvelope({ explainability }));
 
     render(
-      <GameDetailModal
+      <GameDetailPanel
         matchup={makeMatchup({ has_game_detail: true })}
         onClose={vi.fn()}
       />,
@@ -1456,7 +1460,7 @@ describe('GameDetailModal empirical Phase 1 views & box score sorting', () => {
     stubFetchJson(makeDetailEnvelope({ explainability }));
 
     render(
-      <GameDetailModal
+      <GameDetailPanel
         matchup={makeMatchup({ has_game_detail: true })}
         onClose={vi.fn()}
       />,
@@ -1515,7 +1519,7 @@ describe('GameDetailModal empirical Phase 1 views & box score sorting', () => {
       prediction_correct: null,
     });
 
-    render(<GameDetailModal matchup={unplayedMatchup} onClose={vi.fn()} />);
+    render(<GameDetailPanel matchup={unplayedMatchup} onClose={vi.fn()} />);
 
     // Loading state is visible while the file is in flight; never a blank body.
     expect(screen.getByRole('status')).toHaveTextContent('Loading attribution...');
@@ -1553,7 +1557,7 @@ describe('GameDetailModal empirical Phase 1 views & box score sorting', () => {
     });
 
     render(
-      <GameDetailModal
+      <GameDetailPanel
         matchup={makeMatchup({ has_game_detail: true, has_explainability: false })}
         onClose={vi.fn()}
       />,
@@ -1586,7 +1590,7 @@ describe('GameDetailModal empirical Phase 1 views & box score sorting', () => {
       has_explainability: true,
     });
 
-    render(<GameDetailModal matchup={completedNoDetail} onClose={vi.fn()} />);
+    render(<GameDetailPanel matchup={completedNoDetail} onClose={vi.fn()} />);
 
     expect(await screen.findByRole('tab', { name: /Attribution & SHAP/i })).toHaveAttribute(
       'aria-selected',
@@ -1615,7 +1619,7 @@ describe('GameDetailModal empirical Phase 1 views & box score sorting', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     render(
-      <GameDetailModal
+      <GameDetailPanel
         matchup={makeMatchup({
           game_id: '0022600777',
           is_completed: false,
@@ -1650,12 +1654,12 @@ describe('GameDetailModal empirical Phase 1 views & box score sorting', () => {
       has_game_detail: false,
       has_explainability: true,
     });
-    const { rerender } = render(<GameDetailModal matchup={matchup} onClose={vi.fn()} />);
+    const { rerender } = render(<GameDetailPanel matchup={matchup} onClose={vi.fn()} />);
     expect(await screen.findByRole('alert')).toHaveTextContent('Network down');
 
     stubFetchByUrl({ [explainabilityUrl('0022600665')]: { schema_version: '1.0', game_id: '0022600665' } });
     rerender(
-      <GameDetailModal matchup={{ ...matchup, game_id: '0022600665' }} onClose={vi.fn()} />,
+      <GameDetailPanel matchup={{ ...matchup, game_id: '0022600665' }} onClose={vi.fn()} />,
     );
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent('Attribution file is malformed.');
@@ -1664,13 +1668,13 @@ describe('GameDetailModal empirical Phase 1 views & box score sorting', () => {
   });
 });
 
-describe('GameDetailModal with a filled game_flow', () => {
+describe('GameDetailPanel with a filled game_flow', () => {
   it('renders the detail (all tabs) without errors when game_flow carries real play-by-play output', async () => {
     // Real build_game_flow() output for game 401909299 (one overtime).
     const gameFlow = (await import('../fixtures/game_flow_401909299.json')).default as GameFlowPayload;
     const errSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
     stubFetchJson(makeDetailEnvelope({ game_flow: gameFlow }));
-    render(<GameDetailModal matchup={makeMatchup()} onClose={vi.fn()} />);
+    render(<GameDetailPanel matchup={makeMatchup()} onClose={vi.fn()} />);
     await screen.findByText('Player Box Score');
     const dialog = screen.getByRole('dialog');
     for (const tab of within(dialog).getAllByRole('tab')) {
@@ -1682,7 +1686,7 @@ describe('GameDetailModal with a filled game_flow', () => {
   });
 });
 
-describe('GameDetailModal nightly preliminary box score note (#372)', () => {
+describe('GameDetailPanel nightly preliminary box score note (#372)', () => {
   it('shows "Preliminary box score, finalized overnight" when source ends in _preliminary', async () => {
     const preliminaryEnvelope: GameDetailEnvelope = {
       ...makeDetailEnvelope({ explainability: null }),
@@ -1690,7 +1694,7 @@ describe('GameDetailModal nightly preliminary box score note (#372)', () => {
     };
     stubFetchJson(preliminaryEnvelope);
 
-    render(<GameDetailModal matchup={makeMatchup()} onClose={vi.fn()} />);
+    render(<GameDetailPanel matchup={makeMatchup()} onClose={vi.fn()} />);
     await screen.findByText('Player Box Score');
 
     expect(screen.getByTestId('preliminary-box-note')).toHaveTextContent(
@@ -1701,9 +1705,34 @@ describe('GameDetailModal nightly preliminary box score note (#372)', () => {
   it('hides the preliminary note once the morning run clears source', async () => {
     stubFetchJson(makeDetailEnvelope());
 
-    render(<GameDetailModal matchup={makeMatchup()} onClose={vi.fn()} />);
+    render(<GameDetailPanel matchup={makeMatchup()} onClose={vi.fn()} />);
     await screen.findByText('Player Box Score');
 
     expect(screen.queryByTestId('preliminary-box-note')).not.toBeInTheDocument();
+  });
+});
+
+describe('GameDetailPanel inside the shared DetailPanel', () => {
+  it('renders the game in the shared panel: title, header, projection and basis chip, keyed by game id', () => {
+    render(
+      <GameDetailPanel
+        matchup={makeMatchup({ is_completed: false, has_box_score: false, has_game_detail: false })}
+        slateLabel="Week 1 · Oct 20 – Oct 26"
+        onClose={vi.fn()}
+      />,
+    );
+    const panel = screen.getByTestId('detail-panel');
+    expect(panel).toHaveAttribute('data-detail-kind', 'game');
+    expect(panel).toHaveAttribute('data-detail-id', '401909089');
+    expect(within(panel).getByRole('heading', { level: 2 })).toHaveTextContent('76ers @ Knicks');
+    expect(within(panel).getByTestId('game-panel')).toBeInTheDocument();
+    expect(within(panel).getByTestId('projection-basis-chip')).toHaveTextContent('Logged model');
+    expect(within(panel).getByTestId('game-panel-projection')).toHaveTextContent(/Model had NYK ahead by 4\.4 pts/);
+    expect(within(panel).getByText('Week 1 · Oct 20 – Oct 26')).toBeInTheDocument();
+  });
+
+  it('renders nothing when no game is open', () => {
+    render(<GameDetailPanel matchup={null} onClose={vi.fn()} />);
+    expect(screen.queryByTestId('detail-panel')).not.toBeInTheDocument();
   });
 });

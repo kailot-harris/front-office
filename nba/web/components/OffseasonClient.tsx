@@ -11,6 +11,7 @@ import { PlayerProjection } from '@/lib/types';
 import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import { SEASON_SOURCES } from '@/lib/season';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import { BASE_PATH } from '@/lib/basePath';
 import {
   ArrowRight,
@@ -349,9 +350,9 @@ export const OffseasonClient: React.FC<OffseasonClientProps> = ({
             </span>
             <div className="flex items-center gap-1.5">
               {topGainTeam && <TeamLogo team={topGainTeam.team} size="xs" />}
-              <span className="font-bold text-emerald-400 text-sm">
+              <TeamLink team={topGainTeam?.team} className="font-bold text-emerald-400 text-sm">
                 {topGainTeam ? `${topGainTeam.team} (+${topGainTeam.net_wins_change}W)` : 'OKC (+6.3W)'}
-              </span>
+              </TeamLink>
             </div>
           </div>
           <div className="bg-surface-raised/90 border border-slate-800 rounded-xl px-3.5 py-2">
@@ -711,7 +712,7 @@ export const OffseasonClient: React.FC<OffseasonClientProps> = ({
                             ) : (
                               <span className="text-[11px] sm:text-[10px] text-slate-400 font-mono">FA / Draft</span>
                             )}
-                            <span className="text-xs font-bold text-slate-300">{t.from_team}</span>
+                            <TeamLink team={t.from_team} className="text-xs font-bold text-slate-300">{t.from_team}</TeamLink>
                           </div>
                         ) : (
                           <span className="text-[11px] sm:text-[10px] text-slate-400 font-mono">Free Agent</span>
@@ -721,7 +722,7 @@ export const OffseasonClient: React.FC<OffseasonClientProps> = ({
 
                         <div className="flex items-center gap-1.5">
                           <TeamLogo team={t.to_team} size="xs" />
-                          <span className="text-xs font-bold text-white">{t.to_team}</span>
+                          <TeamLink team={t.to_team} className="text-xs font-bold text-white">{t.to_team}</TeamLink>
                         </div>
                       </div>
 
@@ -980,7 +981,7 @@ export const OffseasonClient: React.FC<OffseasonClientProps> = ({
                             <div className="flex items-center gap-2">
                               <span className="text-slate-500 text-[11px] sm:text-[10px] w-4">{idx + 1}</span>
                               <TeamLogo team={tm.team} size="xs" />
-                              <span className="font-bold text-white font-sans">{tm.team}</span>
+                              <TeamLink team={tm.team} className="font-bold text-white font-sans">{tm.team}</TeamLink>
                               <span className="text-[11px] text-slate-400 hidden sm:inline font-sans truncate">
                                 {tm.team_name}
                               </span>
@@ -1042,7 +1043,7 @@ export const OffseasonClient: React.FC<OffseasonClientProps> = ({
                       <TeamLogo team={activeTeamDetail.team} size="lg" />
                       <div>
                         <div className="flex items-center gap-2">
-                          <h3 className="text-xl font-black text-white">{activeTeamDetail.team_name}</h3>
+                          <h3 className="text-xl font-black text-white"><TeamLink team={activeTeamDetail.team}>{activeTeamDetail.team_name}</TeamLink></h3>
                           <span className="text-xs font-mono font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
                             Grade: {activeTeamDetail.grade}
                           </span>
@@ -1674,7 +1675,7 @@ export const OffseasonClient: React.FC<OffseasonClientProps> = ({
                     </div>
                     <div className="flex items-center gap-1.5">
                       <TeamLogo team={prospect.team} size="xs" />
-                      <span className="font-bold text-white text-xs">{prospect.team}</span>
+                      <TeamLink team={prospect.team} className="font-bold text-white text-xs">{prospect.team}</TeamLink>
                     </div>
                   </div>
 

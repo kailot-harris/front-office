@@ -7,7 +7,8 @@ import { exportSvgAsPng } from '@/lib/exportSvgAsPng';
 
 interface VersatilityScatterProps {
   profiles: DefensiveProfile[];
-  selectedProfile: DefensiveProfile;
+  /** The player open in the player panel, or null. */
+  selectedProfile: DefensiveProfile | null;
   onSelectProfile: (profile: DefensiveProfile) => void;
 }
 
@@ -78,7 +79,7 @@ export const VersatilityScatter: React.FC<VersatilityScatterProps> = ({
           viewBox={`0 0 ${width} ${height}`}
           className="w-full max-w-[500px] h-auto overflow-visible"
           role="img"
-          aria-label={`Defensive versatility vs. rim deterrence scatter plot (${plottedProfiles.length} defenders, selected: ${selectedProfile.playerName}, ${selectedProfile.team})`}
+          aria-label={`Defensive versatility vs. rim deterrence scatter plot (${plottedProfiles.length} defenders, ${selectedProfile ? `selected: ${selectedProfile.playerName}, ${selectedProfile.team}` : 'none selected'})`}
         >
           {/* Quadrant Guidelines */}
           <line className="stroke-zinc-800"
@@ -111,7 +112,7 @@ export const VersatilityScatter: React.FC<VersatilityScatterProps> = ({
 
           {/* Points */}
           {plottedProfiles.map((p) => {
-            const isSelected = p.playerId === selectedProfile.playerId;
+            const isSelected = p.playerId === selectedProfile?.playerId;
             const cx = scaleX(p.versatilityScore);
             const cy = scaleY(p.rimDfgDelta);
             const fillColor = p.position === 'G' ? '#38bdf8' : p.position === 'F' ? '#34d399' : '#fbbf24';
@@ -135,7 +136,7 @@ export const VersatilityScatter: React.FC<VersatilityScatterProps> = ({
           })}
 
           {/* Selected Pin */}
-          {hasPoint(selectedProfile) && (
+          {selectedProfile && hasPoint(selectedProfile) && (
           <g transform={`translate(${scaleX(selectedProfile.versatilityScore)}, ${scaleY(selectedProfile.rimDfgDelta)})`}>
             <circle r="8" fill="none" stroke="#f43f5e" strokeWidth="1.5" className="animate-ping" opacity="0.6" />
             <text

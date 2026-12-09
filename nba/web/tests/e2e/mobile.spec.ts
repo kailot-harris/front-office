@@ -17,26 +17,38 @@ test.describe('Mobile Viewport & Drawer Navigation', () => {
     // Open mobile drawer
     await menuButton.click();
 
-    // Drawer links should now be visible
-    const standingsLink = page.getByRole('link', { name: /season standings/i }).first();
-    await expect(standingsLink).toBeVisible();
+    // The drawer lists the 5 hubs (front-office#277); Spatial Charts is a tab of Players.
+    const drawer = page.getByRole('dialog');
+    const playersHub = drawer.getByRole('link', { name: /^players$/i });
+    await expect(playersHub).toBeVisible();
+    await playersHub.click();
+    await expect(page).toHaveURL(/.*\/players\/?$/);
 
-    // Spatial Charts sits in the collapsed Visualizations group (front-office#230);
-    // open that group first.
-    const vizGroup = page.getByRole('button', { name: /^visualizations$/i }).last();
-    await expect(vizGroup).toHaveAttribute('aria-expanded', 'false');
-    await vizGroup.click();
-    await expect(vizGroup).toHaveAttribute('aria-expanded', 'true');
-
-    const shotsLink = page.getByRole('link', { name: /spatial charts/i }).first();
-    await expect(shotsLink).toBeVisible();
-
-    // Navigate to Spatial Charts
-    await shotsLink.click();
+    const tabs = page.getByTestId('hub-tabs');
+    await expect(tabs).toBeVisible();
+    const shotsTab = tabs.getByRole('link', { name: /spatial charts/i });
+    await shotsTab.scrollIntoViewIfNeeded();
+    await shotsTab.click();
     await expect(page).toHaveURL(/.*\/shots/);
+    await expect(tabs.getByRole('link', { name: /spatial charts/i })).toHaveAttribute('aria-current', 'page');
 
     // Confirm Shots page loaded
     await expect(page.locator('h1')).toContainText(/shot/i);
+  });
+
+  test('the hub tab bar is one sideways-scrolling row with the active tab in view', async ({ page }) => {
+    await page.goto('/shots', { waitUntil: 'load' });
+    const row = page.getByTestId('hub-tabs').locator('div').first();
+    const box = await row.evaluate((el) => {
+      const tabs = Array.from(el.querySelectorAll('a'));
+      const tops = new Set(tabs.map((a) => Math.round(a.getBoundingClientRect().top)));
+      const active = el.querySelector('a[aria-current="page"]')!.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      return { rows: tops.size, overflow: getComputedStyle(el).overflowX, inView: active.left >= r.left - 1 && active.right <= r.right + 1 };
+    });
+    expect(box.rows).toBe(1);
+    expect(box.overflow).toBe('auto');
+    expect(box.inView).toBe(true);
   });
 
   test('mobile pages render without horizontal overflow', async ({ page }) => {

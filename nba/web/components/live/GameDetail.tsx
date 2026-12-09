@@ -17,6 +17,7 @@ import { hotCold, type SeasonLine } from '@/lib/live/hotCold';
 import { computeInjuryAdjustment, type LivePlayerValues } from '@/lib/live/liveWp';
 import { computeExcitementIndex } from '@/lib/live/excitement';
 import { useLiveSummary } from './useLiveFeed';
+import { PlayerName } from '@/components/playerDetail/PlayerName';
 
 export const DETAIL_TABS = [
   { id: 'flow', label: 'Game flow' },
@@ -113,7 +114,7 @@ function BoxTable({ team, onCourt }: { team: BoxTeam; onCourt: Set<string> }) {
           className={`inline-block w-1.5 h-1.5 rounded-full mr-1.5 ${onCourt.has(p.id) ? 'bg-emerald-400' : 'bg-transparent'}`}
           aria-label={onCourt.has(p.id) ? 'on the floor' : undefined}
         />
-        <span className={p.starter ? 'text-white' : 'text-slate-300'}>{p.name}</span>
+        <PlayerName id={p.id} name={p.name} className={p.starter ? 'text-white' : 'text-slate-300'} />
         <span className="text-slate-500 ml-1">{p.position}</span>
       </td>
       <td className={td}>{p.min}</td>
@@ -237,7 +238,7 @@ export function AdvancedTab({ teams, gameSec }: { teams: BoxTeam[]; gameSec: num
                 <tbody>
                   {advancedPlayers(team).map((p) => (
                     <tr key={p.id} className="border-t border-slate-800/60">
-                      <td className={tdName}>{p.name}</td>
+                      <td className={tdName}><PlayerName id={p.id} name={p.name} /></td>
                       <td className={td}>{p.min}</td>
                       <td className={td}>{pct1(p.ts)}</td>
                       <td className={td}>{pct1(p.efg)}</td>
@@ -522,7 +523,7 @@ export function HotColdTab({ teams, season, final = false }: { teams: BoxTeam[];
                   {hotCold(team.players, season).map((r) => (
                     <tr key={r.id} className="border-t border-slate-800/60">
                       <td className={tdName}>
-                        {r.name}
+                        <PlayerName id={r.id} name={r.name} />
                         {label[r.status] && (
                           <span className={`ml-1.5 px-1.5 rounded-full border text-[10px] ${pill[r.status] || 'border-slate-700 text-slate-500'}`}>{label[r.status]}</span>
                         )}

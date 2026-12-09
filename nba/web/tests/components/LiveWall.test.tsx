@@ -189,11 +189,11 @@ describe('LiveWall', () => {
     expect(tileOrder()).toEqual(['wall-tile-g2', 'wall-tile-g1']);
   });
 
-  it('links each tile to that game on /matchups via the ?live= contract', async () => {
+  it('links each tile to the game detail panel on /matchups (?game=), with the ?live= companion behind it', async () => {
     mockFetch([{ events: [ev({ id: 'g1', home: ['ATL', 60], away: ['PHI', 58], period: 3, clock: 400 })] }]);
     render(<LiveWall games={games} sigma={SIGMA} now={NOW} />);
     const tile = await screen.findByTestId('wall-tile-g1');
-    expect(tile).toHaveAttribute('href', '/matchups?live=g1');
+    expect(tile).toHaveAttribute('href', '/matchups?game=g1&live=g1');
   });
 
   it('prints the scoreboard last play, truncated, and says so when there is none', async () => {

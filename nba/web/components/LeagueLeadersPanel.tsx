@@ -10,6 +10,7 @@
  */
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { PlayerName } from '@/components/playerDetail/PlayerName';
 import type {
   LeaderCard,
   LeaderFormat,
@@ -88,7 +89,7 @@ function LeaderCardView({ card, position }: { card: LeaderCard; position: Leader
               >
                 <span className="w-6 text-right tabular-nums text-slate-400">{r.rank}</span>
                 <span className="flex-1 truncate text-slate-100">
-                  {r.player}
+                  <PlayerName id={r.player_id} name={r.player} />
                   <span className="ml-1 text-[11px] text-slate-400">
                     {r.team}
                     {r.position ? ` · ${r.position}` : ''}

@@ -5,6 +5,7 @@ import { useDialogFocus } from '@/lib/useDialogFocus';
 import { PlayerShotData, ShotsMetadata } from '@/lib/shotTypes';
 import { PlayerShotChart } from '@/components/PlayerShotChart';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import { BASE_PATH } from '@/lib/basePath';
 import { X, Crosshair, AlertCircle, Loader2 } from 'lucide-react';
 
@@ -94,7 +95,7 @@ export const ShotChartModal: React.FC<ShotChartModalProps> = ({
                   {shotData?.player_name || playerName || 'Player'}
                 </h2>
                 <span className="text-xs font-mono font-semibold px-2 py-0.5 rounded bg-orange-500/10 text-orange-400 border border-orange-500/20">
-                  {shotData?.team || playerTeam}
+                  <TeamLink team={shotData?.team || playerTeam}>{shotData?.team || playerTeam}</TeamLink>
                 </span>
                 <span className="text-xs text-slate-400 font-mono">
                   ID: {playerId}

@@ -33,6 +33,7 @@ import {
   parseEstimatesSettings,
 } from '@/lib/rotationEstimates';
 import { formatSigned } from '@/components/rotations/RotationCards';
+import { PlayerName } from '@/components/playerDetail/PlayerName';
 
 export interface RotationEstimatesListProps {
   /** This team's estimates file, or null when it has not been published. */
@@ -211,7 +212,11 @@ function EstimatesBody({ file }: { file: RotationEstimatesFile }) {
                     data-strong={r.strong ? 'true' : 'false'}
                   >
                     <td className="py-1.5 pr-3 text-slate-400">{i + 1}</td>
-                    <td className="py-1.5 pr-3">{`${r.player_a_name} and ${r.player_b_name}`}</td>
+                    <td className="py-1.5 pr-3">
+                      <PlayerName id={r.player_a_id} name={r.player_a_name} />
+                      {' and '}
+                      <PlayerName id={r.player_b_id} name={r.player_b_name} />
+                    </td>
                     <td className="py-1.5 pr-3 whitespace-nowrap" data-testid="rotation-estimate-effect">
                       {`${formatSigned(r.adjusted)} (${formatSigned(r.interval_low)} to ${formatSigned(r.interval_high)})`}
                     </td>

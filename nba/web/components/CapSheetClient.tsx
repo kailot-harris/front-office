@@ -5,6 +5,7 @@ import { CbaLeagueOverview, FranchiseCbaProfile } from '@/lib/cbaTypes';
 import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import { SEASON_SOURCES } from '@/lib/season';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import { ApronThermometer } from '@/components/ApronThermometer';
 import { TradeCbaValidator } from '@/components/TradeCbaValidator';
 import { FranchiseCapTable } from '@/components/FranchiseCapTable';
@@ -324,7 +325,7 @@ export const CapSheetClient: React.FC<CapSheetClientProps> = ({ initialData }) =
                   <TeamLogo team={selectedTeam.teamAbbr} size="lg" />
                   <div>
                     <h3 className="text-base font-extrabold text-white tracking-tight flex items-center gap-2">
-                      <span>{selectedTeam.teamName} Financial Dossier</span>
+                      <span><TeamLink team={selectedTeam.teamAbbr}>{selectedTeam.teamName}</TeamLink> Financial Dossier</span>
                       {selectedTeam.isRepeaterTax && (
                         <span className="text-[11px] sm:text-[9px] font-mono px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold">
                           REPEATER

@@ -6,7 +6,10 @@
  * against tests/known-issues.json so the suite works as a merge gate while
  * documented defects are still open:
  *
- *   typecheck -> lint -> vitest (node) -> vitest (components) -> build -> playwright
+ *   [typecheck | lint | vitest (node)] -> vitest (components) -> build -> playwright
+ *
+ * The bracketed stages share no output files, so they run at the same time
+ * (front-office#306); their output is printed stage by stage once each ends.
  *
  *   a failure listed in known-issues.json  -> KNOWN     (does not fail the run)
  *   a failure that is not listed           -> REGRESSION (fails the run)
@@ -22,7 +25,7 @@
  *
  * Writes a markdown summary to test-results/SUMMARY.md.
  */
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
@@ -63,6 +66,7 @@ fs.mkdirSync(RESULTS_DIR, { recursive: true });
 const STAGES = [
   {
     id: 'typecheck',
+    concurrent: true,
     label: 'TypeScript',
     kind: 'gate',
     fastOk: true,
@@ -70,6 +74,7 @@ const STAGES = [
   },
   {
     id: 'lint',
+    concurrent: true,
     label: 'ESLint',
     kind: 'gate',
     fastOk: true,
@@ -77,6 +82,7 @@ const STAGES = [
   },
   {
     id: 'contracts',
+    concurrent: true,
     label: 'Dataset contracts, invariants & drift (vitest/node)',
     kind: 'tests',
     fastOk: true,
@@ -217,17 +223,39 @@ function matchIssue(issues, testName) {
 
 // ------------------------------------------------------------------- run -----
 
-function runStage(stage) {
+/**
+ * Run one stage. With `buffer`, its output is collected and returned instead of
+ * streamed, so stages running side by side do not interleave their logs.
+ */
+function runStage(stage, { buffer = false } = {}) {
   const [cmd, ...rest] = stage.cmd;
   const started = Date.now();
-  process.stdout.write(`\n${paint('blue', '▶')} ${paint('bold', stage.label)}\n`);
-  const res = spawnSync(cmd, rest, {
-    cwd: ROOT,
-    stdio: 'inherit',
-    shell: process.platform === 'win32',
-    env: { ...process.env, FORCE_COLOR: '1' },
+  const header = `\n${paint('blue', '▶')} ${paint('bold', stage.label)}\n`;
+  if (!buffer) process.stdout.write(header);
+  return new Promise((resolve) => {
+    const child = spawn(cmd, rest, {
+      cwd: ROOT,
+      stdio: buffer ? ['ignore', 'pipe', 'pipe'] : 'inherit',
+      shell: process.platform === 'win32',
+      env: { ...process.env, FORCE_COLOR: '1' },
+    });
+    const chunks = [header];
+    if (buffer) {
+      child.stdout.on('data', (d) => chunks.push(d.toString()));
+      child.stderr.on('data', (d) => chunks.push(d.toString()));
+    }
+    let done = false;
+    const finish = (exitCode) => {
+      if (done) return;
+      done = true;
+      resolve({ exitCode, durationMs: Date.now() - started, output: buffer ? chunks.join('') : '' });
+    };
+    child.on('error', (err) => {
+      chunks.push(`${err.message}\n`);
+      finish(1);
+    });
+    child.on('close', (code) => finish(code ?? 1));
   });
-  return { exitCode: res.status ?? 1, durationMs: Date.now() - started };
 }
 
 const issues = loadKnownIssues();
@@ -270,15 +298,43 @@ const allKnown = [];
 const allRegressions = [];
 const allFixed = [];
 
+const suiteStarted = Date.now();
+
+// Consecutive `concurrent` stages form one batch that runs at the same time;
+// every other stage is a batch of one, run with its output streamed live.
+const batches = [];
 for (const stage of stagesToRun) {
-  const { exitCode, durationMs } = runStage(stage);
+  const last = batches[batches.length - 1];
+  if (stage.concurrent && last?.[0].concurrent) last.push(stage);
+  else batches.push([stage]);
+}
+
+for (const batch of batches) {
+  if (batch.length === 1) {
+    const { exitCode, durationMs } = await runStage(batch[0]);
+    record(batch[0], exitCode, durationMs);
+    continue;
+  }
+  process.stdout.write(
+    `\n${paint('blue', '▶')} ${paint('bold', `Running side by side: ${batch.map((s) => s.label).join(' | ')}`)}\n`,
+  );
+  const results = await Promise.all(batch.map((stage) => runStage(stage, { buffer: true })));
+  batch.forEach((stage, i) => {
+    process.stdout.write(results[i].output);
+    record(stage, results[i].exitCode, results[i].durationMs);
+  });
+}
+
+const suiteMs = Date.now() - suiteStarted;
+
+function record(stage, exitCode, durationMs) {
   const entry = { id: stage.id, label: stage.label, exitCode, durationMs, kind: stage.kind };
 
   if (stage.kind === 'gate') {
     entry.ok = exitCode === 0;
     if (!entry.ok) hardFailure = true;
     report.push(entry);
-    continue;
+    return;
   }
 
   const tests = stage.parse(stage.resultFile);
@@ -287,7 +343,7 @@ for (const stage of stagesToRun) {
     entry.note = `could not read ${stage.resultFile}; treating the stage as failed`;
     hardFailure = true;
     report.push(entry);
-    continue;
+    return;
   }
 
   // A stage that ran far fewer tests than it owns has not passed - it has
@@ -304,7 +360,7 @@ for (const stage of stagesToRun) {
       `the harness did not execute, so a green result here means nothing`;
     hardFailure = true;
     report.push(entry);
-    continue;
+    return;
   }
 
   const failed = tests.filter((t) => t.status === 'failed');
@@ -348,6 +404,7 @@ const dur = (ms) => `${(ms / 1000).toFixed(1)}s`;
 const line = '─'.repeat(74);
 
 console.log(`\n${line}\n${paint('bold', 'TEST SUITE SUMMARY')}\n${line}`);
+console.log(paint('dim', `Wall clock ${dur(suiteMs)}; TypeScript, ESLint and vitest (node) ran side by side`));
 
 for (const s of report) {
   if (s.kind === 'gate') {
@@ -396,6 +453,7 @@ if (allFixed.length) {
 const md = [];
 md.push('# Test suite summary', '');
 md.push(`Run at ${new Date().toISOString()}`);
+md.push(`Wall clock: ${dur(suiteMs)}. TypeScript, ESLint and vitest (node) run side by side, so their times overlap.`);
 md.push(`Mode: ${STRICT ? 'strict (baseline ignored)' : 'baseline-aware'}${FAST ? ', fast (no build/e2e)' : ''}${ONLY ? `, only=${ONLY}` : ''}`, '');
 md.push('| Stage | Result | Passed | Known | New | Time |');
 md.push('| --- | --- | --- | --- | --- | --- |');

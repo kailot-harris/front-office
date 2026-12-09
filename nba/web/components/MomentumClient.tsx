@@ -4,6 +4,7 @@ import React, { useEffect, useId, useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import { InfoTip } from '@/components/InfoTip';
 import { InlineDrawer, MethodologyLink } from '@/components/MethodologyNotes';
 import { DriverBars, RankHistoryLine, Sparkline, signed } from '@/components/MomentumCharts';
@@ -230,6 +231,11 @@ const MomentumDetail: React.FC<{
       className="sticky left-0 box-border min-w-0 max-w-full space-y-5 p-4"
       style={panelWidth !== null ? { width: panelWidth } : undefined}
     >
+      <p className="text-xs">
+        <TeamLink team={row.team} className="font-medium text-indigo-400">
+          {row.team_name} team page
+        </TeamLink>
+      </p>
       <div className={`grid gap-6 ${twoColClass(panelWidth)}`}>
         <section aria-labelledby={`${id}-drivers`} className="space-y-2">
           <h3 id={`${id}-drivers`} className="text-sm font-semibold text-slate-100">

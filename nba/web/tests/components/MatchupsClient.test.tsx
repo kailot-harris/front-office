@@ -278,8 +278,8 @@ describe('MatchupsClient real dataset smoke', () => {
   });
 });
 
-describe('MatchupsClient Grid & Table GameDetailModal integration', () => {
-  it('opens GameDetailModal from Grid card click, preserves extra query params, and restores focus + clears ?game= on Escape', async () => {
+describe('MatchupsClient Grid & Table game detail panel integration', () => {
+  it('opens the game detail panel from Grid card click, preserves extra query params, and restores focus + clears ?game= on Escape', async () => {
     const user = userEvent.setup();
     const dataset = makeDataset();
     const fetchMock = stubDetailFetch(dataset);
@@ -307,7 +307,7 @@ describe('MatchupsClient Grid & Table GameDetailModal integration', () => {
     expect(document.activeElement).toBe(card);
   });
 
-  it('opens GameDetailModal via keyboard Enter and Space in Grid view and clears ?game= without trailing ? on Close click', async () => {
+  it('opens the game detail panel via keyboard Enter and Space in Grid view and clears ?game= without trailing ? on Close click', async () => {
     const user = userEvent.setup();
     const dataset = makeDataset();
     const fetchMock = stubDetailFetch(dataset);
@@ -325,7 +325,7 @@ describe('MatchupsClient Grid & Table GameDetailModal integration', () => {
     expect(fetchMock).not.toHaveBeenCalled();
     expect(window.location.search).toBe('?game=401909151');
 
-    const closeBtn = screen.getByRole('button', { name: /close game detail modal/i });
+    const closeBtn = screen.getByRole('button', { name: /close details/i });
     await user.click(closeBtn);
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -341,7 +341,7 @@ describe('MatchupsClient Grid & Table GameDetailModal integration', () => {
     expect(window.location.search).toBe('?game=401909151');
   });
 
-  it('opens GameDetailModal from Table row click and keyboard Enter, syncs ?game=, and restores focus to the row on Escape', async () => {
+  it('opens the game detail panel from Table row click and keyboard Enter, syncs ?game=, and restores focus to the row on Escape', async () => {
     const user = userEvent.setup();
     const dataset = makeDataset();
     const fetchMock = stubDetailFetch(dataset);
@@ -373,7 +373,7 @@ describe('MatchupsClient Grid & Table GameDetailModal integration', () => {
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
     expect(window.location.search).toBe('?game=401909150');
 
-    await user.click(screen.getByRole('button', { name: /close game detail modal/i }));
+    await user.click(screen.getByRole('button', { name: /close details/i }));
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
     });
@@ -388,7 +388,7 @@ describe('MatchupsClient Grid & Table GameDetailModal integration', () => {
 });
 
 describe('MatchupsClient ?game= URL deep-linking', () => {
-  it('switches selectedSlate and opens GameDetailModal on initial load from window.location.search', async () => {
+  it('switches selectedSlate and opens the game detail panel on initial load from window.location.search', async () => {
     const user = userEvent.setup();
     const dataset = makeDataset();
     const fetchMock = stubDetailFetch(dataset);
@@ -416,21 +416,25 @@ describe('MatchupsClient ?game= URL deep-linking', () => {
     expect(window.location.href.endsWith('?')).toBe(false);
   });
 
-  it('switches selectedSlate and opens GameDetailModal from useSearchParams and stays closed after Escape', async () => {
+  it('closes the panel on browser Back after a card opened it, removing ?game=', async () => {
     const user = userEvent.setup();
     const dataset = makeDataset();
     stubDetailFetch(dataset);
-    mockUseSearchParams.mockImplementation(() => new URLSearchParams('game=401909089'));
+    window.history.replaceState(null, '', '/matchups');
 
     render(<MatchupsClient dataset={dataset} />);
 
-    expect(await screen.findByRole('dialog')).toBeInTheDocument();
-    expect(screen.getByText('76ers @ Knicks')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Wk 1/i })).toHaveAttribute('aria-pressed', 'true');
+    await user.click(
+      screen.getByRole('button', {
+        name: 'Inspect game detail: Celtics (BOS) at Lakers (LAL) on 2026-10-28',
+      }),
+    );
+    expect(await screen.findByTestId('detail-panel')).toHaveAttribute('data-detail-id', '401909150');
+    expect(window.location.search).toBe('?game=401909150');
 
-    await user.keyboard('{Escape}');
+    window.history.back();
     await waitFor(() => {
-      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+      expect(screen.queryByTestId('detail-panel')).not.toBeInTheDocument();
     });
     expect(window.location.search).toBe('');
   });

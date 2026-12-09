@@ -20,8 +20,13 @@ describe('CoachImpactProfile', () => {
     render(<CoachImpactProfile coach={coach} />);
 
     expect(
-      screen.getByText(`Coaching Impact Profile: ${coach.teamName}`),
+      screen.getByRole('heading', { name: `Coaching Impact Profile: ${coach.teamName}` }),
     ).toBeInTheDocument();
+    // front-office#286: the team name links to the team's page.
+    expect(screen.getByRole('link', { name: coach.teamName })).toHaveAttribute(
+      'href',
+      `/teams/${coach.teamAbbr}`,
+    );
     expect(screen.getByText(/Projection gap/)).toBeInTheDocument();
     // getAllBy*, not getBy*: the two variants are independent projections of
     // the same team and may land on the same win total, in which case a

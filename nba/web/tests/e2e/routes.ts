@@ -166,6 +166,14 @@ export const ROUTES: RouteSpec[] = [
     expectsSearch: false,
   },
   {
+    // One team page (front-office#286); team-pages.spec.ts checks every team.
+    path: '/teams/BOS',
+    title: 'Boston Celtics: Team Page',
+    heading: 'Boston Celtics',
+    dataMarkers: ['Standing and projection', 'Schedule and results'],
+    expectsSearch: false,
+  },
+  {
     path: '/coaches/methodology',
     title: 'Coaches Methodology',
     heading: 'Coaches: methodology',
@@ -200,4 +208,91 @@ export function isRealConsoleError(text: string): boolean {
  */
 export function isSpeculativePrefetchAbort(url: string, errorText?: string): boolean {
   return /[?&]_rsc=/.test(url) && (errorText ?? '').includes('net::ERR_ABORTED');
+}
+
+// ------------------------------------------------------------ PR tiering ------
+// front-office#306. On a pull request CI sets E2E_SCOPE=core, and the browser
+// smoke and axe specs cover CORE_ROUTE_PATHS plus every route whose web/app
+// files the PR changed (E2E_CHANGED_APP_PATHS). Anywhere else - a manual
+// dispatch, the nightly schedule, a local `npm test` - the scope is full and
+// they cover every route. routes-200.spec.ts always requests every page in
+// ALL_PAGE_PATHS, so on a PR each route still has at least one test that loads it.
+
+/** Landing, the five most-used pages, the methodology index and one methodology page. */
+export const CORE_ROUTE_PATHS: string[] = [
+  '/',
+  '/players',
+  '/matchups',
+  '/momentum',
+  '/playoffs',
+  '/offseason',
+  '/methodology',
+  '/matchups/methodology',
+];
+
+/**
+ * Pages the app exports that are not in ROUTES (they have their own specs) or
+ * are redirects. ROUTE_PATHS plus these is every page.tsx under web/app;
+ * routes-200.spec.ts fails if a new page is in neither list.
+ */
+export const OTHER_PAGE_PATHS: string[] = [
+  '/teams',
+  '/gallery',
+  '/clutch/methodology',
+  '/players/leaders/methodology',
+  '/rotations',
+  '/rotations/methodology',
+  '/rotations/nyk',
+];
+
+export const ALL_PAGE_PATHS: string[] = [...ROUTE_PATHS, ...OTHER_PAGE_PATHS];
+
+export type E2eScope = 'core' | 'full';
+
+/** The two variables CI sets; a plain object in tests. */
+export type ScopeEnv = Record<string, string | undefined>;
+
+export function e2eScope(env: ScopeEnv = process.env): E2eScope {
+  return env.E2E_SCOPE === 'core' ? 'core' : 'full';
+}
+
+/**
+ * Routes touched by a set of changed paths (repo-relative, any separator).
+ * A file in web/app/<dir>/... affects the route at /<dir>, routes nested under
+ * it (a shared layout) and the route it is nested in (colocated components).
+ * A file directly in web/app other than page.tsx (the root layout, global CSS,
+ * the error page) affects every route, so it returns `all`.
+ */
+export function routesForChangedPaths(changed: string[], routes: string[]): string[] | 'all' {
+  const hit = new Set<string>();
+  for (const raw of changed) {
+    const p = raw.trim().replace(/\\/g, '/');
+    if (!p.startsWith('web/app/')) continue;
+    const rel = p.slice('web/app/'.length);
+    const slash = rel.lastIndexOf('/');
+    if (slash === -1) {
+      if (rel === 'page.tsx') hit.add('/');
+      else return 'all';
+      continue;
+    }
+    const dir = `/${rel.slice(0, slash)}`;
+    for (const r of routes) {
+      if (r === '/') continue;
+      if (dir === r || dir.startsWith(`${r}/`) || r.startsWith(`${dir}/`)) hit.add(r);
+    }
+  }
+  return routes.filter((r) => hit.has(r));
+}
+
+/**
+ * The routes the browser specs visit in this run: every one of `routes` in
+ * full scope; on a PR, the core ones plus the ones the PR changed.
+ */
+export function routesInScope(routes: string[], env: ScopeEnv = process.env): string[] {
+  if (e2eScope(env) === 'full') return routes;
+  const changed = (env.E2E_CHANGED_APP_PATHS ?? '').split(/\s+/).filter(Boolean);
+  const touched = routesForChangedPaths(changed, routes);
+  if (touched === 'all') return routes;
+  const keep = new Set([...CORE_ROUTE_PATHS, ...touched]);
+  return routes.filter((r) => keep.has(r));
 }

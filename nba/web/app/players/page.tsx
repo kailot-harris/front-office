@@ -7,6 +7,7 @@ import { SEASON_SOURCES } from '@/lib/season';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
 import { LeagueLeadersPanel } from '@/components/LeagueLeadersPanel';
+import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
 import type { PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
 import fs from 'fs';
 import path from 'path';
@@ -59,17 +60,22 @@ export default function PlayersPage() {
         <div className="w-full h-[2px] bg-gradient-to-r from-orange-400 via-orange-500/40 to-transparent mt-4" />
       </div>
 
-      <LeagueLeadersPanel data={leaders} />
+      {/* One player panel for the leaders and the table (?player=<id>, front-office#285). */}
+      <PlayerDetailProvider>
+        <div className="space-y-6">
+          <LeagueLeadersPanel data={leaders} />
 
-      <HowToReadDisclosure pageKey="players">
-        The PRA (Points + Rebounds + Assists) <GlossaryTerm term="z-score" /> measures how far a
-        player&rsquo;s projected production sits from the league average, in standard deviations.
-        A player flagged as an outlier (|z| &gt; 2.0) is projected unusually far above or below
-        typical production for their role — not necessarily a mistake in the projection, just a
-        statistically rare value worth a second look.
-      </HowToReadDisclosure>
+          <HowToReadDisclosure pageKey="players">
+            The PRA (Points + Rebounds + Assists) <GlossaryTerm term="z-score" /> measures how far a
+            player&rsquo;s projected production sits from the league average, in standard deviations.
+            A player flagged as an outlier (|z| &gt; 2.0) is projected unusually far above or below
+            typical production for their role — not necessarily a mistake in the projection, just a
+            statistically rare value worth a second look.
+          </HowToReadDisclosure>
 
-      <PlayersClient players={players} />
+          <PlayersClient players={players} />
+        </div>
+      </PlayerDetailProvider>
     </div>
   );
 }

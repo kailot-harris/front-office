@@ -1,7 +1,8 @@
 # ==============================================================================
 # CI for NBA Analytics
 #
-# Two independent jobs, because the repo is two codebases:
+# Two independent jobs, because the repo is two codebases, plus a `changes` job
+# that skips either one on a pull request that cannot affect it (see below):
 #
 #   web  - the Next.js app. Delegates to `npm test`, i.e. web/scripts/run-test-suite.mjs,
 #          which already runs typecheck -> lint -> vitest(node) -> vitest(components)
@@ -42,6 +43,12 @@ name: CI
 on:
   pull_request:
   workflow_dispatch:
+  # Nightly full run of main (front-office#306). A pull request runs the
+  # browser smoke and axe specs on core routes only (E2E_SCOPE below); this run
+  # covers every route, and it is the only run that saves the node_modules
+  # cache, which pull requests restore (a PR cannot restore another PR's cache).
+  schedule:
+    - cron: '23 9 * * *'
   # The one push that does run CI: a change to the R dependency list on main.
   # A pull request can restore caches saved on main but not ones saved by
   # another pull request, so the R library cache has to be saved from main for
@@ -68,6 +75,55 @@ permissions:
 # and each step carries its own limit, which is what bounds the actual run.
 # Keep a healthy job's run under the hook's 60-minute stale-lock age.
 jobs:
+  # Works out which side of the repo a pull request touched, so `web` and `r`
+  # run only when they can be affected (front-office#302). The rules are in
+  # .github/scripts/ci-changes.sh; when in doubt a path runs both jobs.
+  #
+  # The filter is job-level on purpose. A workflow-level `paths:` filter makes a
+  # PR report zero checks, and tools/merge_when_green.sh refuses those; a job
+  # skipped by `if:` reports as skipped, which it accepts. Push and dispatch
+  # runs skip the diff and run everything.
+  #
+  # On a pull_request event the checkout is GitHub's merge commit, so with
+  # fetch-depth 2 its first parent is the base branch tip and the diff between
+  # them is exactly what the PR changes.
+  changes:
+    name: Detect changed areas
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 180
+    outputs:
+      web: ${{ steps.classify.outputs.web }}
+      r: ${{ steps.classify.outputs.r }}
+      app_paths: ${{ steps.classify.outputs.app_paths }}
+    steps:
+      - uses: actions/checkout@v4
+        timeout-minutes: 10
+        with:
+          fetch-depth: 2
+
+      - name: Test the classifier
+        timeout-minutes: 5
+        run: bash .github/scripts/test-ci-changes.sh
+
+      - name: Classify the changed paths
+        id: classify
+        timeout-minutes: 5
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" != "pull_request" ]; then
+            printf 'web=true\nr=true\n' | tee -a "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # An empty list (diff failed) makes the classifier run both jobs.
+          changed="$(git diff --name-only HEAD^1 HEAD || true)"
+          echo "Changed paths:"
+          printf '%s\n' "$changed" | sed 's/^/  /'
+          printf '%s\n' "$changed" | bash .github/scripts/ci-changes.sh | tee -a "$GITHUB_OUTPUT"
+          # Changed files under web/app, space-separated, for the web job's
+          # route tiering (web/tests/e2e/routes.ts, front-office#306).
+          echo "app_paths=$(printf '%s\n' "$changed" | grep '^web/app/' | tr '\n' ' ')" | tee -a "$GITHUB_OUTPUT"
+
   # The front-office site runs tools/check_fabrication_idioms.mjs on every
   # sport's R code before it deploys, so code that trips it blocks the whole
   # site's deploy after it reaches main here. This job runs the same guard, with
@@ -107,6 +163,10 @@ jobs:
 
   web:
     name: Web suite
+    needs: changes
+    # Runs unless `changes` succeeded and said web is untouched. If `changes`
+    # itself fails, this still runs: a false skip is worse than a slow run.
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.web == 'true') }}
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 180
     # The NBA and NFL self-hosted runners share one machine, so each repo's
@@ -114,6 +174,12 @@ jobs:
     # collide and the second fails with "port already used" (NBA 3101, NFL 3102).
     env:
       E2E_PORT: '3101'
+      # front-office#306: a pull request runs the browser smoke and axe specs on
+      # the core routes plus the routes it changed; dispatch and nightly runs
+      # cover every route. If `changes` failed there is no list of changed
+      # files, so the run falls back to every route.
+      E2E_SCOPE: ${{ github.event_name == 'pull_request' && needs.changes.result == 'success' && 'core' || 'full' }}
+      E2E_CHANGED_APP_PATHS: ${{ needs.changes.outputs.app_paths }}
     defaults:
       run:
         working-directory: web
@@ -121,26 +187,44 @@ jobs:
       - uses: actions/checkout@v4
         timeout-minutes: 10
 
+      # No `cache: npm` (front-office#306): with no cache on main to hit, its
+      # post step re-saved ~/.npm on every pull request, for minutes each time.
+      # node_modules is cached below instead, saved only outside pull requests.
       - uses: actions/setup-node@v4
         timeout-minutes: 10
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: web/package-lock.json
+
+      # Keyed on the lockfile and Node major, so any dependency change misses
+      # and reinstalls from scratch (front-office#306). Restored on every run;
+      # saved only by the nightly and dispatch runs on main, because a cache a
+      # pull request saves is visible to that pull request alone.
+      - name: Restore node_modules
+        id: node-modules
+        timeout-minutes: 10
+        uses: actions/cache/restore@v4
+        with:
+          path: web/node_modules
+          key: node-modules-${{ runner.os }}-node22-${{ hashFiles('web/package-lock.json') }}
 
       - name: Install dependencies
+        if: steps.node-modules.outputs.cache-hit != 'true'
         timeout-minutes: 15
         run: npm ci
 
-      # Keyed on the lockfile: @playwright/test pins the browser build, so a
-      # lockfile change is exactly when the cached browser goes stale.
-      - name: Cache Playwright browsers
-        timeout-minutes: 10
-        uses: actions/cache@v4
+      - name: Save node_modules
+        if: github.event_name != 'pull_request' && steps.node-modules.outputs.cache-hit != 'true'
+        timeout-minutes: 15
+        # A failed save only costs the next run its cache hit.
+        continue-on-error: true
+        uses: actions/cache/save@v4
         with:
-          path: ~/.cache/ms-playwright
-          key: playwright-${{ runner.os }}-${{ hashFiles('web/package-lock.json') }}
+          path: web/node_modules
+          key: ${{ steps.node-modules.outputs.cache-primary-key }}
 
+      # No Playwright browser cache (front-office#306): the browser persists in
+      # the self-hosted runner's ~/.cache/ms-playwright, so the install below is
+      # a quick no-op, and saving the cache cost minutes per pull request.
       - name: Install Playwright Chromium
         timeout-minutes: 15
         run: npx playwright install --with-deps chromium
@@ -178,6 +262,9 @@ jobs:
 
   r:
     name: R pipeline tests
+    needs: changes
+    # Same rule as `web`, for the R side.
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.r == 'true') }}
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 180
     env:
