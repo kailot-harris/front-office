@@ -5,6 +5,7 @@ import { PlayoffDataset } from '@/lib/types';
 import { PlayoffBracketSimulator } from '@/components/PlayoffBracketSimulator';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { FollowedTeamMark, NflFollowedStyles, followedRow, useNflFollowed } from '@/components/myTeams/NflMyTeams';
 import {
   Award,
   Trophy,
@@ -21,6 +22,8 @@ interface PlayoffsClientProps {
 export const PlayoffsClient: React.FC<PlayoffsClientProps> = ({ dataset }) => {
   const afc1 = dataset.afc_seeds[0];
   const nfc1 = dataset.nfc_seeds[0];
+  // My Teams (front-office#314): followed rows are marked once the stored list is read.
+  const { isFollowed } = useNflFollowed();
 
   // Top Super Bowl Favorite across all seeds
   const allSeeds = [...dataset.afc_seeds, ...dataset.nfc_seeds];
@@ -28,6 +31,7 @@ export const PlayoffsClient: React.FC<PlayoffsClientProps> = ({ dataset }) => {
 
   return (
     <div className="space-y-6">
+      <NflFollowedStyles />
       {/* Top Postseason Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         {/* AFC #1 Seed */}
@@ -136,7 +140,7 @@ export const PlayoffsClient: React.FC<PlayoffsClientProps> = ({ dataset }) => {
               {dataset.afc_bubble.map((team, idx) => (
                 <div
                   key={team.team}
-                  className="flex items-center justify-between p-2 rounded-lg bg-surface/40 hover:bg-slate-800/40 transition-colors"
+                  {...followedRow(isFollowed(team.team), 'flex items-center justify-between p-2 rounded-lg bg-surface/40 hover:bg-slate-800/40 transition-colors')}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span className="text-xs font-mono font-bold text-slate-500 w-4">
@@ -144,7 +148,7 @@ export const PlayoffsClient: React.FC<PlayoffsClientProps> = ({ dataset }) => {
                     </span>
                     <TeamLogo team={team.team} size="sm" />
                     <div className="min-w-0">
-                      <span className="font-bold text-xs text-white block truncate"><TeamLink team={team.team}>{team.team_name}</TeamLink></span>
+                      <span className="font-bold text-xs text-white block truncate"><TeamLink team={team.team}>{team.team_name}</TeamLink><FollowedTeamMark team={team.team} /></span>
                       <span className="text-[11px] sm:text-[10px] font-mono text-slate-500">{team.division}</span>
                     </div>
                   </div>
@@ -169,7 +173,7 @@ export const PlayoffsClient: React.FC<PlayoffsClientProps> = ({ dataset }) => {
               {dataset.nfc_bubble.map((team, idx) => (
                 <div
                   key={team.team}
-                  className="flex items-center justify-between p-2 rounded-lg bg-surface/40 hover:bg-slate-800/40 transition-colors"
+                  {...followedRow(isFollowed(team.team), 'flex items-center justify-between p-2 rounded-lg bg-surface/40 hover:bg-slate-800/40 transition-colors')}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span className="text-xs font-mono font-bold text-slate-500 w-4">
@@ -177,7 +181,7 @@ export const PlayoffsClient: React.FC<PlayoffsClientProps> = ({ dataset }) => {
                     </span>
                     <TeamLogo team={team.team} size="sm" />
                     <div className="min-w-0">
-                      <span className="font-bold text-xs text-white block truncate"><TeamLink team={team.team}>{team.team_name}</TeamLink></span>
+                      <span className="font-bold text-xs text-white block truncate"><TeamLink team={team.team}>{team.team_name}</TeamLink><FollowedTeamMark team={team.team} /></span>
                       <span className="text-[11px] sm:text-[10px] font-mono text-slate-500">{team.division}</span>
                     </div>
                   </div>

@@ -28,9 +28,6 @@ export default function PassingPage() {
               <span>
                 <span className="text-emerald-400">NFL</span> Spatial Charts
               </span>
-              <span className="text-sm font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-sans">
-                Empirical PBP Tracking
-              </span>
             </h1>
             <p className="text-slate-400 text-sm mt-1">
               Passing: throw maps by depth and direction.{' '}

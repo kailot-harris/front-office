@@ -12,6 +12,7 @@ import { teamSlice, type DeterrencePayload } from '@/lib/defenceDeterrence';
 import { formatUpdated } from '@/lib/dataStamp';
 import { RunnersView } from '@/components/rushing/RunnersView';
 import type { RushIndex } from '@/lib/rusherLanes';
+import { TeamOptions } from '@/components/myTeams/NflMyTeams';
 
 type View = 'qb' | 'defence' | 'runners';
 
@@ -49,11 +50,16 @@ export function DefenceDeterrenceView({ data }: { data: DeterrencePayload | null
           data-testid="deterrence-team-select"
           className="rounded-md border border-slate-700 bg-surface px-2 py-1 text-sm text-slate-100"
         >
-          {teams.map((t) => (
-            <option key={t.team} value={t.team}>
-              {t.team_name}
-            </option>
-          ))}
+          {/* My Teams (front-office#314): followed teams first. */}
+          <TeamOptions
+            items={teams}
+            teamOf={(t) => t.team}
+            renderOption={(t) => (
+              <option key={t.team} value={t.team}>
+                {t.team_name}
+              </option>
+            )}
+          />
         </select>
       </label>
       <DefenceDeterrencePanel key={slice.team} team={slice} season={data.season} throughWeek={data.through_week} limits={data.limits} />

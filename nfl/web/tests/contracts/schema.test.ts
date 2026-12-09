@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 import { DATASET_SCHEMAS, PassingChartSchema } from './schemas';
-import { DATA_DIR, DATA_MANIFEST_FILE, DATASET_FILES, FORECAST_LEDGER_FILE, LANDING_DIGEST_FILE, LIVE_ACCOUNTABILITY_FILE, LIVE_PARAMS_FILE, LIVE_QB_ROSTERS_FILE, LIVE_SEASON_LINES_FILE, LIVE_WP_MODEL_FILE, PASSING_DIR, TEAM_CROSSWALK_FILE, loadRaw, passingIndex, readQbPassingFile } from '../helpers/datasets';
+import { DATA_DIR, DATA_MANIFEST_FILE, DATASET_FILES, FORECAST_LEDGER_FILE, LANDING_DIGEST_FILE, LIVE_ACCOUNTABILITY_FILE, LIVE_PARAMS_FILE, LIVE_QB_ROSTERS_FILE, LIVE_SEASON_LINES_FILE, LIVE_WP_MODEL_FILE, PASSING_DIR, TEAM_CROSSWALK_FILE, TEAMS_INDEX_FILE, loadRaw, passingIndex, readQbPassingFile } from '../helpers/datasets';
 
 describe('dataset files exist and are well-formed JSON', () => {
   it.each(Object.entries(DATASET_FILES))(
@@ -36,8 +36,10 @@ describe('dataset files exist and are well-formed JSON', () => {
     // live box score with, and is checked by live_season_lines.contract.test.ts.
     // forecast_ledger.json (NFL_analytics#338) is read by the front-office scoreboard, not this
     // app, and is checked by forecast_ledger.contract.test.ts.
+    // teams_index.json (front-office#314) is fetched in the browser by the shared My Teams
+    // picker, and is checked by teamsIndex.contract.test.ts.
     const referenced = new Set<string>([
-      ...Object.values(DATASET_FILES), DATA_MANIFEST_FILE, FORECAST_LEDGER_FILE, LANDING_DIGEST_FILE, LIVE_ACCOUNTABILITY_FILE, LIVE_PARAMS_FILE, LIVE_QB_ROSTERS_FILE, LIVE_SEASON_LINES_FILE, LIVE_WP_MODEL_FILE, TEAM_CROSSWALK_FILE,
+      ...Object.values(DATASET_FILES), DATA_MANIFEST_FILE, FORECAST_LEDGER_FILE, LANDING_DIGEST_FILE, LIVE_ACCOUNTABILITY_FILE, LIVE_PARAMS_FILE, LIVE_QB_ROSTERS_FILE, LIVE_SEASON_LINES_FILE, LIVE_WP_MODEL_FILE, TEAM_CROSSWALK_FILE, TEAMS_INDEX_FILE,
     ]);
     const orphans = onDisk.filter((f) => !referenced.has(f));
     expect(orphans, `orphaned dataset files in public/data/: ${orphans.join(', ')}`).toEqual([]);

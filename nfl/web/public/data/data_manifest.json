@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "sport": "nfl",
-  "generated_at": "2026-12-09T13:00:12Z",
+  "generated_at": "2026-12-09T14:51:57Z",
   "schedule_through_date": "2026-12-07",
   "datasets": {
     "clutch_leverage_metrics.json": {
@@ -299,6 +299,19 @@
       "through_date": null,
       "through_date_source": "not_game_dated",
       "coverage_note": "Rolling team EPA profiles; carries no game date",
+      "static": false,
+      "max_lag_days": 8,
+      "lifecycle": "live"
+    },
+    "teams_index.json": {
+      "builder": "tools/build_teams_index.R",
+      "description": "Every NFL team's abbreviation, full name and nickname, the list the My Teams picker offers.",
+      "generated_at": "2026-12-09T14:51:50Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "326621202c6a78d7ca2f78eb439bfcadf1f5c2c82ec8c2b3c0f9998749ddf567",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "coverage_note": "Team list for My Teams; carries no game date",
       "static": false,
       "max_lag_days": 8,
       "lifecycle": "live"
