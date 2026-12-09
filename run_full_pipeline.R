@@ -411,6 +411,20 @@ run_full_pipeline <- function(season = MLB_CURRENT_SEASON, force_refresh = FALSE
   )
 
   # ----------------------------------------------------------------------------
+  # Stage 14e: Forecast ledger (tools/build_forecast_ledger.R, MLB-Analytics#217)
+  # Runs after Stage 14 so it logs the matchup forecasts this run just published
+  # (genuine rows for games not yet started) and fills in finished results.
+  # Append-only; it never rewrites an earlier forecast.
+  # ----------------------------------------------------------------------------
+  run_stage(
+    script_name   = "tools/build_forecast_ledger.R",
+    description   = "Append Forecast Ledger (pre-game forecasts + results)",
+    call_fn       = "run_forecast_ledger_update",
+    output        = WEB_JSON_FORECAST_LEDGER,
+    require_fresh = TRUE
+  )
+
+  # ----------------------------------------------------------------------------
   # Stage 15: Front-Office Operations Alert Dispatcher (notify_pipeline_ops.R)
   # ----------------------------------------------------------------------------
   run_stage(

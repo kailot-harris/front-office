@@ -374,6 +374,12 @@ WEB_JSON_MATCHUPS_INDEX              <- file.path(WEB_DATA_DIR, "matchups_index.
 WEB_JSON_PLAYER_LEADERS              <- file.path(WEB_DATA_DIR, "player_leaders.json")
 # Per-variant grading for /variants (Plan C, MLB-Analytics#186), written by tools/export_web_data.R
 WEB_JSON_VARIANT_COMPARISON          <- file.path(WEB_DATA_DIR, "variant_comparison.json")
+# Forecast ledger (Four-Model Scoreboard, MLB-Analytics#217 / front-office#297),
+# written by tools/build_forecast_ledger.R. Append-only within a season; one
+# season per file (front-office#298 rule 5), the next season's first run starts it
+# over after archiving the old rows. Rebuilt by both the in-season pipeline and the
+# off-season run and never frozen as season_final (WEB_DATA_CROSS_SEASON_FILES).
+WEB_JSON_FORECAST_LEDGER             <- file.path(WEB_DATA_DIR, "forecast_ledger.json")
 # Non-members of WEB_DATA_FILES (see above), named here so no caller re-types them.
 WEB_JSON_STATCAST_SPATIAL_ANALYTICS  <- file.path(WEB_DATA_DIR, "statcast_spatial_analytics.json")
 WEB_JSON_PLAYER_SPATIAL_MAPS         <- file.path(WEB_DATA_DIR, "player_spatial_maps.json")
@@ -402,7 +408,8 @@ WEB_DATA_FILES <- c(
   WEB_JSON_MATCHUPS_INDEX,
   WEB_JSON_PLAYER_LEADERS,
   WEB_JSON_LANDING_DIGEST,
-  WEB_JSON_VARIANT_COMPARISON
+  WEB_JSON_VARIANT_COMPARISON,
+  WEB_JSON_FORECAST_LEDGER
 )
 
 # ---------------------------------------------------------------------------
@@ -445,8 +452,11 @@ LEADERS_MIN_RELIEF_APP_SAVES <- 15L
 # cbt_payroll_sheet.json and projections_season_teams.json are deliberately NOT
 # listed: the off-season run does not regenerate them, so Gate A would always
 # mark them stale. Their committed copies stay in git and keep being served.
+# forecast_ledger.json IS listed: it is never frozen, and the off-season run
+# refreshes it (results fill-in, restamp) so it never goes stale.
 WEB_DATA_FILES_OFFSEASON <- c(
-  WEB_JSON_OFFSEASON_MONITOR
+  WEB_JSON_OFFSEASON_MONITOR,
+  WEB_JSON_FORECAST_LEDGER
 )
 
 # ---------------------------------------------------------------------------
@@ -481,7 +491,14 @@ WEB_DATA_LIFECYCLE_REGISTRY <- file.path(MLB_ROOT_DIR, "data", "season_lifecycle
 # outputs it does not list (Stage 14b spatial_index.json, Stage 14 Statcast
 # statcast_spatial_analytics.json, refresh/export world_series.json, and
 # Stage 19 visual_media_index.json). These are what freeze_season.R freezes.
-WEB_DATA_SEASON_FILES <- c(
+#
+# Cross-season files must never be frozen: the forecast ledger
+# (MLB-Analytics#217) is the same published path every season and the next
+# season's run replaces its rows, so a season_final hash pin would block the next
+# season's genuine forecasts. They are excluded here, and stay live through
+# WEB_DATA_FILES_OFFSEASON.
+WEB_DATA_CROSS_SEASON_FILES <- basename(WEB_JSON_FORECAST_LEDGER)
+WEB_DATA_SEASON_FILES <- setdiff(c(
   basename(WEB_DATA_FILES),
   basename(c(
     WEB_JSON_SPATIAL_INDEX,
@@ -489,7 +506,7 @@ WEB_DATA_SEASON_FILES <- c(
     WEB_JSON_WORLD_SERIES
   )),
   "visual_media_index.json"
-)
+), WEB_DATA_CROSS_SEASON_FILES)
 
 # Season files whose content covers the REGULAR season only. Their latest game
 # date is the last regular-season game, not the last postseason game, so
@@ -547,6 +564,53 @@ mlb_lifecycle_sha256 <- function(path) {
   }
   unname(as.character(tools::sha256sum(bytes = b)))
 }
+
+# ---------------------------------------------------------------------------
+# 8c. Forecast ledger (MLB-Analytics#217, contract: front-office#297 / #298)
+# ---------------------------------------------------------------------------
+# tools/build_forecast_ledger.R writes WEB_JSON_FORECAST_LEDGER. Full rules and
+# the regeneration recipe: docs/contracts/forecast_ledger.md.
+LEDGER_SCHEMA_VERSION <- 1L
+
+# One season per published file (front-office#298 rule 5). When the published
+# matchups move to a new season, the old season's rows are copied here first
+# (forecast_ledger_<season>.json; committed, not published, never overwritten).
+LEDGER_ARCHIVE_DIR <- file.path(MLB_ROOT_DIR, "data", "forecast_ledger_archive")
+
+# Probabilities in the ledger are strictly inside (0, 1) (log loss is undefined
+# at the ends; front-office#298 change 4). Clamp to this range.
+LEDGER_PROB_CLAMP <- c(0.001, 0.999)
+
+# A `genuine` row is logged for a game only when the published forecast was
+# written before first pitch AND the game starts within this many hours of that
+# forecast. Without a horizon, the first run of a season would log every game of
+# the season from opening-day ratings, and "keep the first forecast" would then
+# pin all of them to that stale forecast. 36 h covers a daily run plus a missed one.
+LEDGER_GENUINE_HORIZON_HOURS <- 36
+
+# baseline_home_record counts a game's result only once its first pitch is at
+# least this many hours before the cutoff (the forecast time, or first pitch for
+# backtest rows). Results carry no end time; 4 h covers extra innings, so the
+# baseline never sees a game that might still be in progress.
+LEDGER_RESULT_BUFFER_HOURS <- 4
+
+# Shrinkage for baseline_home_record: each team's record gets this many extra
+# wins AND this many extra losses (owner proposal, front-office#297).
+LEDGER_RECORD_SHRINK_GAMES <- 5L
+
+# League home win rate per regular season, the "home advantage from the previous
+# season" that baseline_home_record shifts by (logit of the rate). Pinned here so
+# a backfill is reproducible offline. Source: MLB Stats API
+# /api/v1/schedule?sportId=1&season=<S>&gameType=R, games Final or Completed Early
+# with a winner, one row per gamePk; fetched 2026-12-08. 2024 matches the 52.14%
+# behind MLB_ELO_HOME_FIELD_ADVANTAGE. Add the finished season here before the
+# next season's first genuine row; tools/build_forecast_ledger.R
+# --derive-home-rate <S> recomputes a season from its cached schedule.
+MLB_LEAGUE_HOME_WIN_RATE <- list(
+  "2024" = list(home_wins = 1267L, games = 2429L),
+  "2025" = list(home_wins = 1319L, games = 2430L),
+  "2026" = list(home_wins = 1284L, games = 2429L)
+)
 
 # Off-season burst windows for cadence escalation (blueprint §4)
 MLB_OFFSEASON_BURST_WINDOWS <- list(
