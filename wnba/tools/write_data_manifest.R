@@ -136,6 +136,11 @@ DM_COVERAGE_EXTRACTORS <- list(
     source = "payload:yesterday[].game_date (final)",
     fn = function(j) .dm_max_date(lapply(Filter(function(g) isTRUE(g$final), j$yesterday),
                                          `[[`, "game_date"))),
+  # Forecast ledger: latest game with a recorded result (home_won not null).
+  "forecast_ledger.json" = list(
+    source = "payload:rows[].game_date (home_won not null)",
+    fn = function(j) .dm_max_date(lapply(Filter(function(r) !is.null(r$home_won), j$rows),
+                                         `[[`, "game_date"))),
   "offseason_transactions.json" = list(
     source = "payload:[].date",
     fn = function(j) .dm_max_date(lapply(j, `[[`, "date"))),
@@ -156,6 +161,7 @@ DM_DESCRIPTIONS <- list(
   "defensive_metrics.json"           = "Player defensive roles and ratings (Defense page).",
   "finals_game_predictions_2026.json" = "2026 Finals game-by-game win probabilities and series length chances (2026 Bracket page).",
   "finals_series_backtest_2026.json" = "2026 Finals series forecasts replayed game by game from the data available at each point (2026 Bracket page).",
+  "forecast_ledger.json"             = "Every game forecast with when it was made, marked genuine (made before the game) or backtest (rebuilt later), next to two simple baselines and the result.",
   "landing_digest.json"              = "League summary for the site's landing page: today's and yesterday's games, the model's record and biggest movers.",
   "matchups_slates.json"             = "Games by date with model win probabilities and graded results (Matchups page).",
   "offseason_draft.json"             = "Draft order with each team's projected record.",

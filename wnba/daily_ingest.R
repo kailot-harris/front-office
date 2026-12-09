@@ -104,17 +104,23 @@ schedule_to_long <- function(sched) {
     away_abbreviation = sched$away_abbreviation,
     is_completed = dplyr::coalesce(completed, FALSE),
     status_type_name = if ("status_type_name" %in% names(sched)) as.character(sched$status_type_name) else NA_character_,
-    notes_headline = if ("notes_headline" %in% names(sched)) sched$notes_headline else NA_character_
+    notes_headline = if ("notes_headline" %in% names(sched)) sched$notes_headline else NA_character_,
+    # Scheduled tip in UTC ("2026-05-08T23:30Z"), wehoop's `date` column. Kept for
+    # build_forecast_ledger.R, which may only call a forecast genuine when it was
+    # written before this time. `game_date` alone cannot answer that.
+    game_start_utc = if ("date" %in% names(sched)) as.character(sched$date) else NA_character_
   )
 
   home_rows <- base |>
     transmute(game_id, game_date, season, season_type, is_completed, status_type_name, notes_headline,
+              game_start_utc,
               team_abbreviation = home_abbreviation,
               opponent_team_abbreviation = away_abbreviation,
               is_home = TRUE,
               venue_team = home_abbreviation)
   away_rows <- base |>
     transmute(game_id, game_date, season, season_type, is_completed, status_type_name, notes_headline,
+              game_start_utc,
               team_abbreviation = away_abbreviation,
               opponent_team_abbreviation = home_abbreviation,
               is_home = FALSE,

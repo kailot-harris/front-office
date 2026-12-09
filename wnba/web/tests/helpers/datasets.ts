@@ -105,6 +105,8 @@ export const EXPECTED_DATA_FILES = [
   'visual_media_index.json',
   'player_leaders.json',
   'variant_comparison.json',
+  // Append-only forecast record, genuine vs backtest (build_forecast_ledger.R).
+  'forecast_ledger.json',
 ] as const;
 
 /** Sidecar freshness manifest (front-office#102); excluded from its own coverage. */

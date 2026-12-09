@@ -593,6 +593,27 @@ PIPELINE_STAGES <- list(
   ),
 
   # ---------------------------------------------------------------------------------------
+  # 17a. Forecast ledger (front-office forecast-ledger contract v1). Runs right after
+  # matchups_dataset, whose payload is its game spine and the source of the current
+  # forecast for every unplayed game; also reads the reconciled accuracy log (stages 7
+  # and 11) for recorded pre-game forecasts and the box-score cache (stage 2) for the
+  # backtest rows. Append-only: a rerun adds rows and fills home_won, nothing else.
+  # call_fn: the script's self-run guard is `sys.nframe() == 0`, which stays dormant
+  # under run_stage()'s source(), so call_fn runs it exactly once.
+  # ---------------------------------------------------------------------------------------
+  forecast_ledger = list(
+    id          = "forecast_ledger",
+    script      = "build_forecast_ledger.R",
+    description = "Append Forecast Ledger (genuine pre-game and backtest rows)",
+    call_fn     = "run_forecast_ledger",
+    entry_fn    = NULL,
+    output      = WEB_JSON_FORECAST_LEDGER,
+    inputs      = c(WEB_JSON_MATCHUPS_SLATES, CACHE_TEAM_BOX,
+                    file.path(CACHE_DIR, "prediction_accuracy_log.rds")),
+    group       = NULL
+  ),
+
+  # ---------------------------------------------------------------------------------------
   # 18. Landing digest (WNBA#224-#227, front-office#200). Runs after matchups_dataset, whose
   # payload is its game spine; appends today's Net_Rating per team to the tracked
   # data/history/ratings_history.csv. call_fn: the script does not self-run on source().

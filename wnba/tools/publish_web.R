@@ -1290,6 +1290,48 @@ source("config.R")
   unique(p)
 }
 
+# Forecast ledger contract v1 (build_forecast_ledger.R). Returns a character
+# vector of problems (empty = OK). The rule that matters most: a "genuine" row's
+# forecast_generated_at must be strictly before its game_start.
+.pw_forecast_ledger_problems <- function(path) {
+  d <- tryCatch(jsonlite::fromJSON(path, simplifyVector = FALSE), error = function(e) NULL)
+  if (is.null(d)) return("unparseable")
+  p <- character(0)
+  miss <- setdiff(c("schema_version", "sport", "season", "generated_at", "rows"), names(d))
+  if (length(miss)) return(paste("missing field(s):", paste(miss, collapse = ", ")))
+  if (!identical(as.integer(d$schema_version %||% NA), 1L)) p <- c(p, "schema_version != 1")
+  if (!identical(d$sport, "wnba")) p <- c(p, "sport != wnba")
+  if (!.pw_is_utc_iso(d$generated_at)) p <- c(p, "generated_at not UTC ISO-8601")
+  req <- c("game_id", "game_date", "game_start", "home_team", "away_team", "kind",
+           "forecast_generated_at", "home_win_probability", "baseline_coin_flip",
+           "baseline_home_record", "home_won")
+  keys <- character(0)
+  for (r in d$rows) {
+    if (length(setdiff(req, names(r)))) { p <- c(p, "row missing field(s)"); next }
+    if (!r$kind %in% c("genuine", "backtest")) p <- c(p, "invalid kind")
+    if (!.pw_is_utc_iso(r$game_start) || !.pw_is_utc_iso(r$forecast_generated_at)) {
+      p <- c(p, "row time not UTC ISO-8601"); next
+    }
+    if (identical(r$kind, "genuine") && !(r$forecast_generated_at < r$game_start))
+      p <- c(p, sprintf("genuine row %s forecast not before game_start", r$game_id))
+    if (r$forecast_generated_at > d$generated_at)
+      p <- c(p, sprintf("row %s forecast_generated_at after file generated_at", r$game_id))
+    if (!is.character(r$game_id)) p <- c(p, "game_id not a string")
+    if (!all(grepl("^[A-Z]{2,4}$", c(r$home_team, r$away_team))) || identical(r$home_team, r$away_team))
+      p <- c(p, sprintf("row %s team codes invalid or equal", r$game_id))
+    for (k in c("home_win_probability", "baseline_home_record")) {
+      v <- r[[k]]
+      if (!is.numeric(v) || length(v) != 1 || is.na(v) || v <= 0 || v >= 1)
+        p <- c(p, sprintf("%s not strictly inside (0,1)", k))
+    }
+    if (!identical(as.numeric(r$baseline_coin_flip), 0.5)) p <- c(p, "baseline_coin_flip != 0.5")
+    if (!is.null(r$home_won) && !is.logical(r$home_won)) p <- c(p, "home_won not boolean/null")
+    keys <- c(keys, paste(r$game_id, r$kind))
+  }
+  if (anyDuplicated(keys)) p <- c(p, "duplicate (game_id, kind) rows")
+  unique(p)
+}
+
 #
 # Off-season scoping (WNBA#250): with mode = "offseason", completeness (listed,
 # valid UTC generated_at) is still enforced for EVERY file, but the stamp/lag
@@ -1404,6 +1446,13 @@ source("config.R")
     if (length(dp)) {
       lines <- c(lines, sprintf("    [FAIL] landing_digest.json - %s", dp))
       problems <- c(problems, paste("landing_digest.json", dp))
+    }
+  }
+  if ("forecast_ledger.json" %in% on_disk) {
+    fp <- .pw_forecast_ledger_problems(file.path(data_dir, "forecast_ledger.json"))
+    if (length(fp)) {
+      lines <- c(lines, sprintf("    [FAIL] forecast_ledger.json - %s", fp))
+      problems <- c(problems, paste("forecast_ledger.json", fp))
     }
   }
   stale_entries <- setdiff(names(entries), on_disk)

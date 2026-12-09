@@ -217,6 +217,8 @@ export interface ModelDiagnostics {
   /** The four metrics are null when there is no calibration set. */
   overallAccuracy: number | null;
   brierScore: number | null;
+  /** 1 - brierScore / 0.25: skill against a coin flip (negative = worse than one). */
+  brierSkillScore: number | null;
   logLoss: number | null;
   homeWinRate: number | null;
   calibration: CalibrationBin[];
