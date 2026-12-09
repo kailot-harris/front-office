@@ -84,5 +84,7 @@ to within 1e-9. The two research files are copied unchanged from
   fixed 4.7 x (team rGS - league mean rGS) term; it is not the game model.
 - The playoff series simulator (`mlb_series_simulator.R`) keeps its own
   playoff home field of 24.
-- `tools/study_mlb_constants.R` / `docs/MLB_CONSTANTS_STUDY.md` describe the
-  2026-12-04 single-season study of the old settings.
+- `docs/MLB_CONSTANTS_STUDY.md` records the 2026-12-04 single-season study
+  of the old settings and says so at the top. `tools/study_mlb_constants.R`
+  grades whatever config.R holds, one season at a time, without the carry-over
+  or the Game Score seed.
