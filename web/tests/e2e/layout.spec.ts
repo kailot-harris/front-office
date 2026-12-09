@@ -13,54 +13,48 @@
  * at.
  */
 import { expect, test } from '@playwright/test';
-import { ROUTES, linkHref } from './routes';
+import { ROUTES, SCOPED_ROUTES, linkHref } from './routes';
+import { measureSidebar, resizeTo } from './sidebar-measure';
 
 /** Viewport widths at or above the sidebar's `md:` breakpoint. */
 const DESKTOP_WIDTHS = [1024, 1280, 1366, 1440, 1600, 1920];
 
 test.describe('the fixed sidebar must not overlap page content', () => {
-  for (const width of DESKTOP_WIDTHS) {
-    test(`content clears the sidebar at ${width}px`, async ({ page }) => {
-      // Ten full page loads to networkidle per width — over the default 45s on a
-      // loaded machine, which showed up as timeouts on the wider viewports rather
-      // than as a layout result.
-      test.slow();
-      await page.setViewportSize({ width, height: 900 });
+  // One page load per route, then the viewport steps through every desktop width
+  // (front-office#306). This used to be six tests, each reloading every route at
+  // one width: about 190s of test time per run. Every width here is at or above
+  // `md:`, and the desktop <aside>'s only JS state is the collapsed flag read from
+  // localStorage on mount, so a resize cannot leave stale state behind; mobile
+  // widths are still checked on fresh loads (the drawer has JS state), in
+  // mobile.spec.ts and the responsive-layout tests.
+  for (const route of ROUTES) {
+    test(`${route.path}: content clears the sidebar at every desktop width`, async ({ page }) => {
+      await page.setViewportSize({ width: DESKTOP_WIDTHS[0], height: 900 });
+      await page.goto(route.path, { waitUntil: 'networkidle' });
       const overlaps: string[] = [];
 
-      for (const route of ROUTES) {
-        await page.goto(route.path, { waitUntil: 'networkidle' });
-        const result = await page.evaluate(() => {
-          const aside = document.querySelector('aside');
-          if (!aside) return null;
-          const asideBox = aside.getBoundingClientRect();
-          if (asideBox.width === 0) return null; // collapsed below md:
-          const content = document.querySelector('main > div');
-          if (!content) return null;
-          return {
-            sidebarRight: Math.round(asideBox.right),
-            contentLeft: Math.round(content.getBoundingClientRect().left),
-          };
-        });
+      for (const width of DESKTOP_WIDTHS) {
+        await resizeTo(page, width);
+        const result = await measureSidebar(page);
         if (!result) continue;
         if (result.contentLeft < result.sidebarRight) {
           overlaps.push(
-            `${route.path}: content starts at ${result.contentLeft}px but the sidebar occupies ` +
+            `${width}px: content starts at ${result.contentLeft}px but the sidebar occupies ` +
               `0-${result.sidebarRight}px (${result.sidebarRight - result.contentLeft}px hidden)`,
           );
         }
       }
 
       expect(
-        overlaps.slice(0, 4),
-        `At ${width}px the sidebar covers the left edge of the page content on ${overlaps.length} route(s). ` +
+        overlaps,
+        `On ${route.path} the sidebar covers the left edge of the page content. ` +
           `app/layout.tsx needs a left offset on the content column (e.g. lg:pl-64) to match the ` +
           `fixed w-64 sidebar, or the sidebar needs to participate in the flex flow.`,
       ).toEqual([]);
     });
   }
 
-  for (const route of ROUTES) {
+  for (const route of SCOPED_ROUTES) {
     test(`${route.path} has no control hidden under the sidebar at 1440px`, async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.goto(route.path, { waitUntil: 'networkidle' });

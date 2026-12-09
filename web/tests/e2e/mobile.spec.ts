@@ -14,7 +14,7 @@
  *     and not a question about its x offset alone.
  */
 import { devices, expect, test, type Page } from '@playwright/test';
-import { ROUTES, linkHref } from './routes';
+import { ROUTES, SCOPED_ROUTES, linkHref } from './routes';
 
 test.use({ ...devices['Pixel 7'] });
 
@@ -142,7 +142,7 @@ test.describe('mobile navigation drawer', () => {
 });
 
 test.describe('every route is usable on a phone', () => {
-  for (const route of ROUTES) {
+  for (const route of SCOPED_ROUTES) {
     test(`${route.path} renders its data and does not scroll sideways`, async ({ page }) => {
       await page.goto(route.path, { waitUntil: 'networkidle' });
 

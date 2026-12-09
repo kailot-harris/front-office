@@ -3,6 +3,10 @@
  *
  * These run against `next start` on a production build, so a failure here is a
  * failure a visitor would see.
+ *
+ * On a pull request (E2E_SCOPE=core) the per-route block visits the core routes
+ * plus the ones the PR changed; everywhere else every route (front-office#306,
+ * see routes.ts). routes-200.spec.ts requests every page in both scopes.
  */
 import { expect, test } from '@playwright/test';
 import switcherTable from './switcher-table.fixture.json';
@@ -11,6 +15,7 @@ import crosswalk from '../../public/data/nfl_team_crosswalk.json';
 import {
   BASE_PATH,
   ROUTES,
+  SCOPED_ROUTES,
   LINKED_ROUTES,
   SIDEBAR_ROUTE_HREFS,
   isRealConsoleError,
@@ -18,29 +23,79 @@ import {
   linkHref,
 } from './routes';
 
-for (const route of ROUTES) {
+for (const route of SCOPED_ROUTES) {
   test.describe(`${route.path}`, () => {
-    test('responds 200 and renders its heading, title and data', async ({ page }) => {
-      const response = await page.goto(route.path, { waitUntil: 'domcontentloaded' });
-      expect(response?.status(), `${route.path} did not return 200`).toBe(200);
+    // One page load for the checks that run without network stubs (front-office#306):
+    // these were three tests, each loading the page again. The console and
+    // request check below stays separate, because it stubs the switcher table
+    // and ESPN before its page load and these checks never did.
+    test('responds 200, renders its data, no placeholder text and no overflow', async ({ page }) => {
+      await test.step('responds 200 and renders its heading, title and data', async () => {
+        const response = await page.goto(route.path, { waitUntil: 'domcontentloaded' });
+        expect.soft(response?.status(), `${route.path} did not return 200`).toBe(200);
 
-      await expect(page).toHaveTitle(new RegExp(route.title, 'i'));
+        await expect.soft(page).toHaveTitle(new RegExp(route.title, 'i'));
 
-      const h1 = page.locator('h1').first();
-      await expect(h1, `${route.path} has no <h1>`).toBeVisible();
-      await expect(h1).toContainText(new RegExp(route.heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
+        const h1 = page.locator('h1').first();
+        await expect.soft(h1, `${route.path} has no <h1>`).toBeVisible();
+        await expect.soft(h1).toContainText(new RegExp(route.heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'));
 
-      // Assert PRESENCE IN THE DOM, not visibility. Several markers are table
-      // headers that are deliberately hidden at narrow widths, so a
-      // `toBeVisible()` check would resolve to the hidden copy and fail even
-      // though the dataset rendered fine. `textContent` (unlike `innerText`)
-      // includes text in hidden subtrees, which is the question being asked
-      // here: did the data reach the page at all?
-      await page.waitForLoadState('networkidle');
-      const text = (await page.locator('body').textContent()) ?? '';
-      for (const marker of route.dataMarkers) {
-        expect(text, `${route.path} is missing "${marker}" — its dataset did not render`).toContain(marker);
-      }
+        // Assert PRESENCE IN THE DOM, not visibility. Several markers are table
+        // headers that are deliberately hidden at narrow widths, so a
+        // `toBeVisible()` check would resolve to the hidden copy and fail even
+        // though the dataset rendered fine. `textContent` (unlike `innerText`)
+        // includes text in hidden subtrees, which is the question being asked
+        // here: did the data reach the page at all?
+        await page.waitForLoadState('networkidle');
+        const text = (await page.locator('body').textContent()) ?? '';
+        for (const marker of route.dataMarkers) {
+          expect.soft(text, `${route.path} is missing "${marker}" — its dataset did not render`).toContain(marker);
+        }
+      });
+
+      await test.step('renders no placeholder text where a value should be', async () => {
+        const body = (await page.locator('body').innerText()).replace(/\s+/g, ' ');
+
+        for (const bad of ['NaN', 'undefined', 'Infinity', '[object Object]']) {
+          expect.soft(body, `${route.path} renders "${bad}" to the user`).not.toContain(bad);
+        }
+        // A bare "null" is a real leak; "nullify"/"annull" are not, so require
+        // word boundaries.
+        expect.soft(body, `${route.path} renders a bare "null"`).not.toMatch(/\bnull\b/);
+      });
+
+      await test.step('has no horizontally overflowing content', async () => {
+        const overflow = await page.evaluate(() => {
+          const docWidth = document.documentElement.clientWidth;
+          /**
+           * Content wider than the viewport is only a bug if the user cannot
+           * reach it. Deliberately scrollable rails (the 18-week selector on
+           * /matchups, wide data tables) sit inside an `overflow-x: auto`
+           * ancestor, so walk up and exclude those.
+           */
+          const insideScroller = (el: Element): boolean => {
+            for (let node: Element | null = el.parentElement; node; node = node.parentElement) {
+              const overflowX = getComputedStyle(node).overflowX;
+              if (overflowX === 'auto' || overflowX === 'scroll') return true;
+            }
+            return false;
+          };
+          /** Empty, non-interactive decoration (a blurred glow behind a card): nothing to read or reach. */
+          const decorative = (el: Element): boolean =>
+            !el.textContent?.trim() && getComputedStyle(el).pointerEvents === 'none';
+          return Array.from(document.querySelectorAll('*'))
+            .filter((el) => {
+              const r = el.getBoundingClientRect();
+              return r.width > 0 && r.right > docWidth + 2 && !insideScroller(el) && !decorative(el);
+            })
+            .slice(0, 5)
+            .map((el) => `${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]}`);
+        });
+        expect.soft(
+          overflow,
+          `${route.path} has content overflowing the viewport that the user cannot scroll to`,
+        ).toEqual([]);
+      });
     });
 
     test('logs no console errors and makes no failed requests', async ({ page }) => {
@@ -77,52 +132,6 @@ for (const route of ROUTES) {
 
       expect(consoleErrors, `${route.path} logged console errors`).toEqual([]);
       expect(failedRequests, `${route.path} had failed same-origin requests`).toEqual([]);
-    });
-
-    test('renders no placeholder text where a value should be', async ({ page }) => {
-      await page.goto(route.path, { waitUntil: 'networkidle' });
-      const body = (await page.locator('body').innerText()).replace(/\s+/g, ' ');
-
-      for (const bad of ['NaN', 'undefined', 'Infinity', '[object Object]']) {
-        expect(body, `${route.path} renders "${bad}" to the user`).not.toContain(bad);
-      }
-      // A bare "null" is a real leak; "nullify"/"annull" are not, so require
-      // word boundaries.
-      expect(body, `${route.path} renders a bare "null"`).not.toMatch(/\bnull\b/);
-    });
-
-    test('has no horizontally overflowing content', async ({ page }) => {
-      await page.goto(route.path, { waitUntil: 'networkidle' });
-      const overflow = await page.evaluate(() => {
-        const docWidth = document.documentElement.clientWidth;
-        /**
-         * Content wider than the viewport is only a bug if the user cannot
-         * reach it. Deliberately scrollable rails (the 18-week selector on
-         * /matchups, wide data tables) sit inside an `overflow-x: auto`
-         * ancestor, so walk up and exclude those.
-         */
-        const insideScroller = (el: Element): boolean => {
-          for (let node: Element | null = el.parentElement; node; node = node.parentElement) {
-            const overflowX = getComputedStyle(node).overflowX;
-            if (overflowX === 'auto' || overflowX === 'scroll') return true;
-          }
-          return false;
-        };
-        /** Empty, non-interactive decoration (a blurred glow behind a card): nothing to read or reach. */
-        const decorative = (el: Element): boolean =>
-          !el.textContent?.trim() && getComputedStyle(el).pointerEvents === 'none';
-        return Array.from(document.querySelectorAll('*'))
-          .filter((el) => {
-            const r = el.getBoundingClientRect();
-            return r.width > 0 && r.right > docWidth + 2 && !insideScroller(el) && !decorative(el);
-          })
-          .slice(0, 5)
-          .map((el) => `${el.tagName.toLowerCase()}.${String(el.className).split(' ')[0]}`);
-      });
-      expect(
-        overflow,
-        `${route.path} has content overflowing the viewport that the user cannot scroll to`,
-      ).toEqual([]);
     });
   });
 }
