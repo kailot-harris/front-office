@@ -47,3 +47,8 @@ jobs:
 
       - name: Test the shared-ui sync script
         run: node --test tools/test_sync_fo_shared_ui.mjs
+
+      # My Teams (#312): the plain-JS twin assets/fo-my-teams.js and shared-ui/myTeams.ts
+      # must read and write the same fo-teams value. Node 22 strips the .ts types itself.
+      - name: Test My Teams storage parity
+        run: node --test tools/test_fo_my_teams.mjs
