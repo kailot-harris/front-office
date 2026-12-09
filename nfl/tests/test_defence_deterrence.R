@@ -64,7 +64,7 @@ eq <- do.call(rbind, rows)
 tot <- deter_totals(eq, CATS, TEAMS)
 for (di in seq_along(TEAMS)) {
   m <- deter_measures(eq[eq$defteam == TEAMS[di], ], deter_baseline_excluding(tot, di), TEAMS, CATS)
-  ok(sprintf("equal-to-league defence %s: zero shift on all statistics", TEAMS[di]),
+  ok(sprintf("equal-to-league defense %s: zero shift on all statistics", TEAMS[di]),
      near(deter_shift(m, "deterrence"), 0) && near(deter_shift(m, "success_rate"), 0) && near(deter_shift(m, "epa_per_play"), 0),
      sprintf("det=%s sr=%s", paste(round(deter_shift(m, "deterrence"), 12), collapse = ","),
              paste(round(deter_shift(m, "success_rate"), 12), collapse = ",")))
@@ -81,15 +81,15 @@ w <- rbind(
   mk("D", "B", "x", 4, success = 0, epa = 0), mk("D", "B", "y", 4, success = 0, epa = 0))
 tw <- deter_totals(w, CATS, TEAMS)
 bA <- deter_baseline_excluding(tw, 1L)
-ok("baseline excludes this defence: B's share to x against others is 0.5", near(bA$share[2, 1], 0.5))
-ok("baseline excludes this defence: C's share to x against others is 0.1", near(bA$share[3, 1], 0.1))
+ok("baseline excludes this defense: B's share to x against others is 0.5", near(bA$share[2, 1], 0.5))
+ok("baseline excludes this defense: C's share to x against others is 0.1", near(bA$share[3, 1], 0.1))
 mA <- deter_measures(w[w$defteam == "A", ], bA, TEAMS, CATS)
 # Expected x share = (10 * 0.5 + 30 * 0.1) / 40 = 0.2; observed = 10 / 40 = 0.25 -> +5.0 points.
 ok("deterrence weights opponents by plays: expected 20%, observed 25%, shift +5.0",
    near(mA$share_exp[1], 0.2) && near(mA$share_obs[1], 0.25) && near(deter_shift(mA, "deterrence")[1], 5))
 # Contest in x: only B has plays in x against A (10); B's success in x against others = 0 -> expected 0,
 # observed 1 -> +100 points; EPA expected 0.1, observed 0.5 -> +0.4.
-ok("contest compares the same offences in the cell", near(deter_shift(mA, "success_rate")[1], 100) &&
+ok("contest compares the same offenses in the cell", near(deter_shift(mA, "success_rate")[1], 100) &&
    near(deter_shift(mA, "epa_per_play")[1], 0.4))
 # Contest in y: only C (30 plays); C's success in y against others = 1 -> shift -100; EPA 0.2 -> -0.4.
 ok("contest in y: shift -100 points, EPA -0.4", near(deter_shift(mA, "success_rate")[2], -100) &&

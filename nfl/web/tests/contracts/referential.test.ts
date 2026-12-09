@@ -54,7 +54,7 @@ describe('every team code resolves against lib/teams.ts', () => {
       unknown,
       `${label} uses team code(s) ${JSON.stringify(unknown)} that NFL_TEAMS_METADATA does not define. ` +
         `<TeamLogo> falls back to the raw code for alt text/tooltip and to the default emerald palette ` +
-        `for colours, so these render degraded rather than failing loudly.`,
+        `for colors, so these render degraded rather than failing loudly.`,
     ).toEqual([]);
   });
 });
@@ -157,7 +157,7 @@ describe('lib/teams.ts internal consistency', () => {
     for (const [div, n] of Object.entries(byDiv)) expect(n, div).toBe(LEAGUE.TEAMS_PER_DIVISION);
   });
 
-  it('every colour is a 6-digit hex triple', () => {
+  it('every color is a 6-digit hex triple', () => {
     const bad: string[] = [];
     for (const m of metas) {
       for (const [slot, value] of Object.entries(m.colors)) {
@@ -167,13 +167,13 @@ describe('lib/teams.ts internal consistency', () => {
     expect(bad).toEqual([]);
   });
 
-  it('primary and secondary colours are not identical', () => {
+  it('primary and secondary colors are not identical', () => {
     const bad = metas.filter((m) => m.colors.primary === m.colors.secondary).map((m) => m.abbr);
     expect(bad).toEqual([]);
   });
 });
 
-describe('lib/teams.ts helper behaviour', () => {
+describe('lib/teams.ts helper behavior', () => {
   it('getTeamLogoUrl maps every known code onto its espnCode', () => {
     for (const meta of Object.values(NFL_TEAMS_METADATA)) {
       expect(getTeamLogoUrl(meta.abbr)).toBe(`https://a.espncdn.com/i/teamlogos/nfl/500/${meta.espnCode}.png`);

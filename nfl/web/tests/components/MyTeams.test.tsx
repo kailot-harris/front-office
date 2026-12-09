@@ -57,7 +57,7 @@ const VIEWS: Record<string, () => React.ReactElement> = {
   'playoff picture and simulator': () => <PlayoffsClient dataset={playoffData} />,
   'players picker': () => <PlayersClient initialQbs={qbs()} />,
   'clutch picker': () => <ClutchClient initialProfiles={clutch()} />,
-  'defence picker': () => <DefenceDeterrenceView data={deterrence} />,
+  'defense picker': () => <DefenceDeterrenceView data={deterrence} />,
 };
 
 const FOLLOWED_SELECTOR = '.fo-followed, [data-followed], [data-testid="followed-mark"], [data-testid="fo-followed-styles"], optgroup';
@@ -155,7 +155,7 @@ describe('My Teams: a followed NFL team is marked', () => {
   it.each([
     ['players picker', 'select[aria-label="Filter by team"]'],
     ['clutch picker', 'select[aria-label="Filter leaderboard by team"]'],
-    ['defence picker', 'select[data-testid="deterrence-team-select"]'],
+    ['defense picker', 'select[data-testid="deterrence-team-select"]'],
   ])('%s: followed team listed first, in a "Your teams" group', (name, sel) => {
     const { container } = render(VIEWS[name]());
     const select = container.querySelector(sel) as HTMLSelectElement;

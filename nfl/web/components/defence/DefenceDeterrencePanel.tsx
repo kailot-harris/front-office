@@ -181,14 +181,14 @@ function DetailPanel({ family, cell, stat }: { family: DeterrenceFamily; cell: P
   return (
     <div className="rounded-lg border border-slate-700 bg-surface/60 p-3 text-sm" data-testid="deterrence-detail" aria-live="polite">
       <p className="font-semibold text-slate-100">
-        {cellLabel(cell.id)} {family === 'pass' ? 'passes' : 'runs'} against this defence ({cell.plays} plays)
+        {cellLabel(cell.id)} {family === 'pass' ? 'passes' : 'runs'} against this defense ({cell.plays} plays)
       </p>
       <table className="mt-2 w-full text-xs">
         <thead>
           <tr className="text-left text-slate-400">
             <th scope="col" className="py-1 pr-2 font-semibold">Figure</th>
-            <th scope="col" className="py-1 pr-2 text-right font-semibold">Against this defence</th>
-            <th scope="col" className="py-1 pr-2 text-right font-semibold">Same offences vs others</th>
+            <th scope="col" className="py-1 pr-2 text-right font-semibold">Against this defense</th>
+            <th scope="col" className="py-1 pr-2 text-right font-semibold">Same offenses vs others</th>
             <th scope="col" className="py-1 pr-2 text-right font-semibold">Shift (95% interval)</th>
             <th scope="col" className="py-1 pr-2 text-right font-semibold">Percentile</th>
             <th scope="col" className="py-1 text-right font-semibold">z-score</th>
@@ -239,7 +239,7 @@ export function DefenceDeterrencePanel({ team, season, throughWeek, limits, head
     <div className="space-y-4" data-testid="deterrence-panel" data-team={team.team}>
       <p className="text-xs text-slate-400">
         {season} season through week {throughWeek}: {team.games} games, {team.pass_plays} charted passes and {team.run_plays} designed
-        runs against this defence.
+        runs against this defense.
       </p>
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Figure shown">
         {STATS.map((s) => (
@@ -263,7 +263,7 @@ export function DefenceDeterrencePanel({ team, season, throughWeek, limits, head
             Pass grid
           </H>
           <p className="text-sm text-slate-300" data-testid="deterrence-pass-sentence">
-            {stat === 'deterrence' ? headlineSentence(team, 'pass') : `${STAT_LABEL[stat]} by cell, against this defence compared with the same offences against other defences.`}
+            {stat === 'deterrence' ? headlineSentence(team, 'pass') : `${STAT_LABEL[stat]} by cell, against this defense compared with the same offenses against other defenses.`}
           </p>
           <PassGrid cells={team.pass_grid} stat={stat} selected={selected} onSelect={setSelected} />
         </section>
@@ -272,7 +272,7 @@ export function DefenceDeterrencePanel({ team, season, throughWeek, limits, head
             Run lanes
           </H>
           <p className="text-sm text-slate-300" data-testid="deterrence-run-sentence">
-            {stat === 'deterrence' ? headlineSentence(team, 'run') : `${STAT_LABEL[stat]} by lane, against this defence compared with the same offences against other defences.`}
+            {stat === 'deterrence' ? headlineSentence(team, 'run') : `${STAT_LABEL[stat]} by lane, against this defense compared with the same offenses against other defenses.`}
           </p>
           <RunLaneChart lanes={team.run_lanes} stat={stat} selected={selected} onSelect={setSelected} />
         </section>
@@ -282,9 +282,9 @@ export function DefenceDeterrencePanel({ team, season, throughWeek, limits, head
         <p>
           <span aria-hidden="true">▲ </span>
           <span className="inline-block h-2 w-4 rounded-sm bg-amber-500 align-middle" style={{ backgroundImage: HATCH }} aria-hidden="true" />{' '}
-          above what the same offences did against other defences ·{' '}
+          above what the same offenses did against other defenses ·{' '}
           <span aria-hidden="true">▼ </span>
-          <span className="inline-block h-2 w-4 rounded-sm bg-sky-500 align-middle" aria-hidden="true" /> below · greyed with a dashed
+          <span className="inline-block h-2 w-4 rounded-sm bg-sky-500 align-middle" aria-hidden="true" /> below · grayed with a dashed
           border: early read, unranked · dotted: hidden, below the reliability bar. Select a cell or lane for the detail, with the interval and
           z-score.
         </p>

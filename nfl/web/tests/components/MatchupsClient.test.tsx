@@ -291,7 +291,7 @@ describe('MatchupsClient derived statistics', () => {
     expect(summary.textContent).toContain('F1:');
   });
 
-  it('identifies the largest projected favourite in the active week', () => {
+  it('identifies the largest projected favorite in the active week', () => {
     const { container } = render(<MatchupsClient dataset={dataset} />);
     const biggest = [...weekGames(dataset.active_week)]
       .filter((g) => g.has_projection && g.projected_margin != null)
@@ -363,7 +363,7 @@ describe('MatchupsClient result badges agree with the projection on the same car
     expect(
       offenders.slice(0, 6),
       `${offenders.length} of ${inspected} completed matchup cards contradict themselves on screen. ` +
-        `The projected favourite, the final score and the correctness badge come from three different ` +
+        `The projected favorite, the final score and the correctness badge come from three different ` +
         `fields in tools/export_web_datasets.R and do not agree.`,
     ).toEqual([]);
   });
