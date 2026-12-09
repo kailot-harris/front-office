@@ -146,6 +146,7 @@ describe('DiagnosticsClient & MatchupsClient classification wiring', () => {
       totalResolvedGames: 24,
       overallAccuracy: 0.6667,
       brierScore: 0.221,
+      brierSkillScore: 0.116,
       logLoss: 0.6432,
       homeWinRate: 0.5833,
       calibration: [

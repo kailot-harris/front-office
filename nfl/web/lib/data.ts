@@ -18,6 +18,9 @@ import {
   VariantComparison,
 } from './types';
 import type { PlayerLeadersPayload } from './playerLeadersTypes';
+import type { DeterrencePayload } from './defenceDeterrence';
+import type { RushIndex } from './rusherLanes';
+import type { CoverageIndex } from './coverageDefenders';
 import type { MomentumPayload } from './momentumTypes';
 import type { MomentumMethodologyPayload } from './momentumMethodologyTypes';
 import { parseLiveWpModel, type LiveWpModel } from './live/situationWp';
@@ -113,6 +116,39 @@ export function getSalaryCapData(): SalaryCapDataset {
 
 export function getPassingIndex(): PassingCatalogEntry[] {
   return readJsonFile<PassingCatalogEntry[]>('passing_index.json');
+}
+
+// Defence deterrence and contest (front-office#339), in the defence/ subfolder. A missing
+// file shows an "unavailable" note instead of failing the build.
+export function getDefenceDeterrence(): DeterrencePayload | null {
+  try {
+    return readJsonFile<DeterrencePayload>('defence/defence_deterrence.json');
+  } catch (error) {
+    console.error('Error reading defence/defence_deterrence.json:', error);
+    return null;
+  }
+}
+
+// Rusher run direction index (front-office#340), in the rushing/ subfolder beside one file per
+// rusher. A missing file shows an "unavailable" note instead of failing the build.
+export function getRushingIndex(): RushIndex | null {
+  try {
+    return readJsonFile<RushIndex>('rushing/rushing_index.json');
+  } catch (error) {
+    console.error('Error reading rushing/rushing_index.json:', error);
+    return null;
+  }
+}
+
+// Coverage defenders index (front-office#341), in the coverage/ subfolder beside one file per
+// corner or safety. A missing file leaves the methodology summary out instead of failing the build.
+export function getCoverageIndex(): CoverageIndex | null {
+  try {
+    return readJsonFile<CoverageIndex>('coverage/coverage_index.json');
+  } catch (error) {
+    console.error('Error reading coverage/coverage_index.json:', error);
+    return null;
+  }
 }
 
 export function getPassingMetadata(): PassingMetadata {

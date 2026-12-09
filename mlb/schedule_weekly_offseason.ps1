@@ -128,6 +128,21 @@ if ($buildProcess.ExitCode -ne 0) {
     exit $buildProcess.ExitCode
 }
 
+# Step 2b: Forecast ledger (MLB-Analytics#217): fill in results and restamp the
+# live forecast_ledger.json so Step 3's freshness gates see it as current.
+Write-PipelineLog "INFO" "Step 2b: Running tools/build_forecast_ledger.R..."
+$ledgerProcess = Start-Process -FilePath $Rscript -ArgumentList @("--vanilla", "tools/build_forecast_ledger.R") -NoNewWindow -Wait -PassThru -RedirectStandardOutput (Join-Path $LogDir "offseason_ledger_stdout.tmp") -RedirectStandardError (Join-Path $LogDir "offseason_ledger_stderr.tmp")
+foreach ($tmp in @("offseason_ledger_stdout.tmp", "offseason_ledger_stderr.tmp")) {
+    if (Test-Path (Join-Path $LogDir $tmp)) {
+        Get-Content (Join-Path $LogDir $tmp) | Add-Content -Path $LogFile -Encoding utf8
+        Remove-Item (Join-Path $LogDir $tmp) -Force
+    }
+}
+if ($ledgerProcess.ExitCode -ne 0) {
+    Write-PipelineLog "ERROR" "tools/build_forecast_ledger.R failed with exit code $($ledgerProcess.ExitCode)."
+    exit $ledgerProcess.ExitCode
+}
+
 # Step 3: Publish web artifacts and promote staged baseline
 $publishModeFlag = if ($Mode -eq 'publish') { "--publish" } else { "--dry-run" }
 Write-PipelineLog "INFO" "Step 3: Running tools/publish_web.R $publishModeFlag --mode=offseason..."

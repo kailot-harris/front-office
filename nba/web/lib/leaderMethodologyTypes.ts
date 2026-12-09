@@ -180,4 +180,138 @@ export interface LeaderMethodologyPayload {
   minimums: LeaderMethodologyMinimum[];
   stats: Record<string, LeaderStatStudy>;
   rapm: LeaderRapmStudy;
+  /** Defensive measures (front-office#335 RS-1); absent until that study is built in. */
+  defensive?: DefensiveReliabilityStudy;
+}
+
+// ---------------------------------------------------------------------------
+// Defensive measures (front-office#335 RS-1), built from
+// docs/research/defensive_reliability_study_results.json by
+// tools/build_leader_methodology.R. Same curve shape as LeaderStatStudy.
+// Minimums here are RECOMMENDED, pending owner confirmation; no page uses them.
+// ---------------------------------------------------------------------------
+
+export type DefensiveGroup = 'deterrence_player' | 'contest_player' | 'deterrence_team' | 'contest_team' | 'rim_proxy';
+
+export interface DefensiveStatStudy {
+  label: string;
+  group: DefensiveGroup;
+  unit: string;
+  unit_label: string;
+  level: 'player' | 'team';
+  family: 'deterrence' | 'contest' | 'rim_proxy';
+  zone: string;
+  status: 'measured';
+  split_half: LeaderSplitHalfPoint[];
+  rest_of_season: LeaderRestOfSeasonPoint[];
+  crossings: {
+    split_half: LeaderCrossing[];
+    spearman_brown: LeaderCrossing[];
+    rest_of_season: LeaderCrossing[];
+  };
+  recommended_minimum_early_read: number | null;
+  recommended_minimum_ranked: number | null;
+  recommended_minimum_status: string;
+}
+
+export interface DefensivePendingMeasure {
+  key: string;
+  label: string;
+  family: string;
+  level: string;
+  zone: string | null;
+  depends_on: string;
+  status: 'pending';
+}
+
+export interface DefensiveNeverCrosses {
+  key: string;
+  label: string;
+  bar: number;
+  max_split_half_r: number | null;
+  at_n: number | null;
+  largest_n_reported: number | null;
+  r_at_largest_n: number | null;
+}
+
+export interface DefensivePriorTestPoint {
+  n: number;
+  n_players: number;
+  r_raw: number | null;
+  r_raw_lo: number | null;
+  r_raw_hi: number | null;
+  r_with_start: number | null;
+  r_with_start_lo: number | null;
+  r_with_start_hi: number | null;
+}
+
+export interface DefensivePriorTest {
+  key: string;
+  label: string;
+  shrinkage_k: number;
+  prior_source: string;
+  compared_with: string;
+  curve: DefensivePriorTestPoint[];
+  crossings_raw: LeaderCrossing[];
+  crossings_with_start: LeaderCrossing[];
+  reaches_0_5_with_start: boolean;
+  reaches_0_7_with_start: boolean;
+}
+
+export interface DefensiveRecommendedTier {
+  tier: 'early_read' | 'ranked';
+  bar: number;
+  recommended_minimum: number | null;
+  interval_lo: number | null;
+  interval_hi: number | null;
+  share_of_resamples_not_reached: number | null;
+  basis: string;
+  status: string;
+  note: string | null;
+}
+
+export interface DefensiveRecommendedMinimum {
+  key: string;
+  label: string;
+  unit: string;
+  unit_label: string;
+  early_read: DefensiveRecommendedTier;
+  ranked: DefensiveRecommendedTier;
+}
+
+export interface DefensiveReliabilityStudy {
+  issue: string;
+  extends: string;
+  note: string;
+  run: 'full' | 'reduced';
+  run_date: string | null;
+  n_boot: number;
+  source_path: string;
+  source_sha256: string;
+  settings: {
+    seasons: number[];
+    seed: number;
+    n_boot: number;
+    grid_attempts_253: number[];
+    grid_shots: number[];
+    grid_minutes: number[];
+    reference_bars: number[];
+    min_players_per_point: number;
+    zones: string[];
+  };
+  halving_method: string;
+  zone_definitions: Record<string, string>;
+  earlier_seasons_note: string;
+  player_seasons: number;
+  team_seasons: number;
+  rim_player_seasons: number;
+  data_audit: Record<string, unknown>[];
+  rim_proxy_audit: Record<string, unknown>[];
+  stats: Record<string, DefensiveStatStudy>;
+  pending: DefensivePendingMeasure[];
+  never_crosses: DefensiveNeverCrosses[];
+  prior_test: DefensivePriorTest[];
+  recommended_minimums: DefensiveRecommendedMinimum[];
+  owner_decisions_needed: string[];
+  runtime_minutes: number;
 }

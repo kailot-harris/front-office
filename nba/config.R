@@ -241,6 +241,12 @@ WEB_JSON_PROJECTIONS_SEASON_PLAYERS  <- file.path(WEB_DATA_DIR, "projections_sea
 WEB_JSON_PROJECTIONS_MODELS_METADATA <- file.path(WEB_DATA_DIR, "projections_models_metadata.json")
 WEB_JSON_PROJECTIONS_DIAGNOSTICS     <- file.path(WEB_DATA_DIR, "projections_diagnostics.json")
 WEB_JSON_VARIANT_COMPARISON          <- file.path(WEB_DATA_DIR, "variant_comparison.json")
+# Append-only forecast ledger for the Four-Model Scoreboard (one row per game per
+# kind, genuine vs backtest), written every run by tools/build_forecast_ledger.R.
+WEB_JSON_FORECAST_LEDGER             <- file.path(WEB_DATA_DIR, "forecast_ledger.json")
+# Finished seasons of the ledger (owner, 2026-12-09): copied here unchanged at
+# season rollover and committed by publish_web.R; never under web/public.
+FORECAST_LEDGER_ARCHIVE_DIR          <- file.path(PROJECT_DIR, "data", "forecast_ledger_archive")
 WEB_JSON_OFFSEASON_TEAMS             <- file.path(WEB_DATA_DIR, "offseason_teams.json")
 WEB_JSON_OFFSEASON_DRAFT             <- file.path(WEB_DATA_DIR, "offseason_draft.json")
 WEB_JSON_COACHING_METRICS            <- file.path(WEB_DATA_DIR, "coaching_metrics.json")
@@ -280,6 +286,7 @@ WEB_DATA_FILES <- c(
   WEB_JSON_PROJECTIONS_MODELS_METADATA,
   WEB_JSON_PROJECTIONS_DIAGNOSTICS,
   WEB_JSON_VARIANT_COMPARISON,
+  WEB_JSON_FORECAST_LEDGER,
   WEB_JSON_OFFSEASON_TEAMS,
   WEB_JSON_OFFSEASON_DRAFT,
   WEB_JSON_COACHING_METRICS,

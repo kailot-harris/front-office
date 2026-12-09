@@ -56,7 +56,7 @@ load_governance_fn <- function() {
   get("compute_forecast_governance", envir = env, inherits = FALSE)
 }
 
-metric_keys <- c("overallAccuracy", "brierScore", "logLoss", "homeWinRate")
+metric_keys <- c("overallAccuracy", "brierScore", "brierSkillScore", "logLoss", "homeWinRate")
 
 test_that("no calibration set means no figures", {
   for (x in list(NULL, data.frame())) {
@@ -115,4 +115,14 @@ test_that("governance never asserts a health verdict", {
   expect_equal(g$status, "COMPUTED")
   b <- g$calibration_bins[[1]]
   expect_true(is.na(b$meanPredictedProb) && is.na(b$empiricalWinRate) && is.na(b$calibrationError))
+})
+
+test_that("brierSkillScore is 1 - Brier/0.25 from the unrounded Brier, placed after brierScore", {
+  p <- c(0.61, 0.39, 0.72, 0.55)
+  y <- c("Win", "Loss", "Loss", "Win")
+  d <- build_wnba_diagnostics(data.frame(.pred_Win = p, target_home_win = y, season = 2025))
+  raw <- mean((p - as.integer(y == "Win"))^2)
+  expect_equal(d$brierSkillScore, round(1 - raw / 0.25, 4))
+  expect_identical(match("brierSkillScore", names(d)), match("brierScore", names(d)) + 1L)
+  expect_true(is.na(build_wnba_diagnostics(NULL)$brierSkillScore))
 })

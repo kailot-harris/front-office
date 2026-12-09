@@ -16,6 +16,8 @@ import type {
   MomentumSortOption,
 } from '@/lib/momentumTypes';
 import { DataFreshness } from '@/components/DataFreshness';
+import { TeamClutchView } from '@/components/TeamClutch';
+import { TeamShotQualityView } from '@/components/TeamShotQuality';
 import { DATA_SOURCES, payloadGeneratedAt } from '@/lib/dataSources';
 
 /* ------------------------------------------------------------------ copy ---- */
@@ -667,6 +669,35 @@ const MethodsPanel: React.FC<{ methods: MomentumMethods }> = ({ methods }) => {
               Missing players come from box scores (who did not play, and minutes), not from injury reports.
             </p>
           </div>
+          {methods.team_clutch && (
+            <div>
+              <h3 className="font-semibold text-slate-100">Team clutch exposure</h3>
+              <p>{methods.team_clutch.definition}</p>
+              <p className="mt-1">{methods.team_clutch.net_rating}</p>
+              <p className="mt-1">
+                Interval ({Math.round(methods.team_clutch.interval.level * 100)}%): {methods.team_clutch.interval.method}
+              </p>
+              <p className="mt-1">{methods.team_clutch.ranks}</p>
+              <p className="mt-1">{methods.team_clutch.yoy_rebasing}</p>
+            </div>
+          )}
+          {methods.team_shot_quality && (
+            <div>
+              <h3 className="font-semibold text-slate-100">Shot quality, both ends</h3>
+              <p>{methods.team_shot_quality.definition}</p>
+              <p className="mt-1">
+                Interval ({Math.round(methods.team_shot_quality.interval.level * 100)}%):{' '}
+                {methods.team_shot_quality.interval.method}
+              </p>
+              <p className="mt-1">{methods.team_shot_quality.shrinkage.windows}</p>
+              <ul className="mt-1 list-disc pl-5">
+                <li>{methods.team_shot_quality.shrinkage.xefg}</li>
+                <li>{methods.team_shot_quality.shrinkage.defensive_gap}</li>
+                <li>{methods.team_shot_quality.shrinkage.offensive_gap}</li>
+              </ul>
+              <p className="mt-1">{methods.team_shot_quality.ranks}</p>
+            </div>
+          )}
           <div>
             <h3 className="font-semibold text-slate-100">Rank history</h3>
             <p>
@@ -708,6 +739,14 @@ export const MomentumClient: React.FC<{ data: MomentumPayload | null }> = ({ dat
   const sortId = useId();
   const [scrollEl, setScrollEl] = useState<HTMLDivElement | null>(null);
   const [panelWidth, setPanelWidth] = useState<number | null>(null);
+  // Board, the team clutch view (front-office#326) or the shot quality view (front-office#327).
+  // ?view=clutch / ?view=shot-quality open those views.
+  const [view, setView] = useState<'board' | 'clutch' | 'shot-quality'>('board');
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const v = new URLSearchParams(window.location.search).get('view');
+    if (v === 'clutch' || v === 'shot-quality') setView(v);
+  }, []);
 
   useEffect(() => {
     if (!scrollEl) return;
@@ -771,6 +810,43 @@ export const MomentumClient: React.FC<{ data: MomentumPayload | null }> = ({ dat
         </InlineDrawer>
       </header>
 
+      {(data.team_clutch || data.team_shot_quality) && (
+        <div>
+          <div id={`${sortId}-view`} className="mb-1 text-xs font-semibold text-slate-300">
+            View
+          </div>
+          <div role="group" aria-labelledby={`${sortId}-view`} className="inline-flex flex-wrap gap-1.5" data-testid="momentum-view-switch">
+            {(
+              [
+                ['board', 'Momentum board', true],
+                ['clutch', 'Team clutch exposure', !!data.team_clutch],
+                ['shot-quality', 'Shot quality, both ends', !!data.team_shot_quality],
+              ] as const
+            ).filter(([, , shown]) => shown).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={view === key}
+                onClick={() => setView(key)}
+                className={`min-h-8 rounded-md px-3 py-1 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                  view === key
+                    ? 'bg-accent-600 text-white shadow-sm'
+                    : 'bg-slate-800/80 text-slate-300 hover:text-slate-100 hover:bg-slate-800'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {view === 'clutch' && data.team_clutch ? (
+        <TeamClutchView block={data.team_clutch} methods={data.methods.team_clutch} />
+      ) : view === 'shot-quality' && data.team_shot_quality ? (
+        <TeamShotQualityView block={data.team_shot_quality} methods={data.methods.team_shot_quality} />
+      ) : (
+      <>
       <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
         <div>
           <div id={`${sortId}-window`} className="mb-1 text-xs font-semibold text-slate-300">
@@ -789,7 +865,7 @@ export const MomentumClient: React.FC<{ data: MomentumPayload | null }> = ({ dat
                     : 'bg-slate-800/80 text-slate-300 hover:text-slate-100 hover:bg-slate-800'
                 }`}
               >
-                Last {n}
+                Last {n} games
               </button>
             ))}
           </div>
@@ -884,6 +960,8 @@ export const MomentumClient: React.FC<{ data: MomentumPayload | null }> = ({ dat
           </tbody>
         </table>
       </div>
+      </>
+      )}
 
       <MethodsPanel methods={data.methods} />
     </div>

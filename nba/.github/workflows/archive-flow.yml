@@ -95,6 +95,13 @@ jobs:
           echo "new_files=$new_files" >> "$GITHUB_OUTPUT"
           echo "New archive files: $new_files"
 
+      # Step 3b (front-office#343): season win probability added from the flow
+      # archives and box scores just written (jsonlite only, no cache).
+      # Never block the score close-out commit if this new step fails.
+      - name: Build season win probability added
+        continue-on-error: true
+        run: Rscript build_wpa_dataset.R
+
       # Step 4: One commit + push covering everything finalized in this run.
       - name: Commit and push
         id: commit
@@ -105,6 +112,9 @@ jobs:
             web/public/data/matchups_slates.json
             web/public/data/landing_digest.json
             web/public/data/player_leaders.json
+            web/public/data/player_wpa.json
+            web/public/data/wpa_methodology.json
+            web/public/data/wpa_games
           )
           if [ -z "$(git status --porcelain -- "${PATHS[@]}")" ]; then
             echo "No close-out or archive changes; nothing to commit."

@@ -20,6 +20,7 @@ import { CLUTCH_MIN_FGA, type ClutchProfile } from '@/lib/clutchTypes';
 import type { DefensiveProfile } from '@/lib/defenseTypes';
 import type { PlayerCatalogEntry } from '@/lib/shotTypes';
 import type { ClutchSeasonWindow, RapmSeasonWindow } from '@/lib/seasonWindow';
+import { wpaTier, type PlayerWpaFile, type WpaMethodology, type WpaPlayerRow, type WpaTier } from '@/lib/wpaTypes';
 
 /** The published files the panel reads, relative to /data/. */
 export const PLAYER_PAYLOADS = {
@@ -28,6 +29,8 @@ export const PLAYER_PAYLOADS = {
   clutch: 'clutch_leverage_metrics.json',
   defense: 'defensive_metrics.json',
   shotsIndex: 'shots_index.json',
+  wpa: 'player_wpa.json',
+  wpaMethodology: 'wpa_methodology.json',
 } as const;
 
 type Window<W> = Omit<W, 'profiles'>;
@@ -39,6 +42,18 @@ export interface PlayerPayloads {
   clutch: ({ profiles: ClutchProfile[] } & ClutchSeasonWindow) | null;
   defense: ({ profiles: DefensiveProfile[] } & RapmSeasonWindow) | null;
   shotsIndex: PlayerCatalogEntry[] | null;
+  /** Season win probability added (front-office#343); optional so older callers still type-check. */
+  wpa?: PlayerWpaFile | null;
+  wpaMethodology?: WpaMethodology | null;
+}
+
+/** The player's season WPA rows (one per team) with the display tier of each. */
+export interface PlayerWpaDetail {
+  season: string;
+  throughDate: string;
+  sampleUnit: string;
+  minimums: WpaMethodology['minimums'];
+  rows: { row: WpaPlayerRow; tier: WpaTier }[];
 }
 
 export interface PlayerDetail {
@@ -61,6 +76,8 @@ export interface PlayerDetail {
   defense: { profile: DefensiveProfile; window: Window<RapmSeasonWindow> } | null;
   /** Shot chart: shots/<id>.json exists (listed in shots_index.json). */
   shots: PlayerCatalogEntry | null;
+  /** Season win probability added; null when the player has no row or the files are missing. */
+  wpa: PlayerWpaDetail | null;
 }
 
 function windowOf<W extends object>(payload: W & { profiles: unknown[] }): Window<W> {
@@ -118,6 +135,18 @@ export function buildPlayerDetail(id: string, payloads: PlayerPayloads): PlayerD
   const clutchProfile = payloads.clutch?.profiles.find((p) => p.playerId === id) ?? null;
   const defenseProfile = payloads.defense?.profiles.find((p) => p.playerId === id) ?? null;
   const shots = payloads.shotsIndex?.find((s) => s.player_id === id) ?? null;
+  const wpaRows = payloads.wpa?.players.filter((p) => p.player_id === id) ?? [];
+  const wpaMeth = payloads.wpaMethodology ?? null;
+  const wpa: PlayerWpaDetail | null =
+    wpaRows.length && payloads.wpa && wpaMeth
+      ? {
+          season: payloads.wpa.season,
+          throughDate: payloads.wpa.through_date,
+          sampleUnit: wpaMeth.sample_unit,
+          minimums: wpaMeth.minimums,
+          rows: wpaRows.map((row) => ({ row, tier: wpaTier(row.sample_count, wpaMeth.minimums) })),
+        }
+      : null;
 
   const named = projection
     ? { name: projection.player_name, team: projection.team, position: projection.position }
@@ -128,7 +157,9 @@ export function buildPlayerDetail(id: string, payloads: PlayerPayloads): PlayerD
         })()
       : shots
         ? { name: shots.player_name, team: shots.team, position: null }
-        : null;
+        : wpaRows.length
+          ? { name: wpaRows[0].player_name, team: wpaRows[wpaRows.length - 1].team, position: wpaRows[0].position }
+          : null;
   if (!named) return null;
 
   return {
@@ -156,6 +187,7 @@ export function buildPlayerDetail(id: string, payloads: PlayerPayloads): PlayerD
         ? { profile: defenseProfile, window: windowOf(payloads.defense) }
         : null,
     shots,
+    wpa,
   };
 }
 
@@ -183,12 +215,14 @@ export function clearPlayerPayloadCache(): void {
 }
 
 export async function loadPlayerPayloads(): Promise<PlayerPayloads> {
-  const [projections, dna, clutch, defense, shotsIndex] = await Promise.all([
+  const [projections, dna, clutch, defense, shotsIndex, wpa, wpaMethodology] = await Promise.all([
     fetchJson(PLAYER_PAYLOADS.projections),
     fetchJson(PLAYER_PAYLOADS.dna),
     fetchJson(PLAYER_PAYLOADS.clutch),
     fetchJson(PLAYER_PAYLOADS.defense),
     fetchJson(PLAYER_PAYLOADS.shotsIndex),
+    fetchJson(PLAYER_PAYLOADS.wpa),
+    fetchJson(PLAYER_PAYLOADS.wpaMethodology),
   ]);
   const withProfiles = (v: unknown) =>
     v && typeof v === 'object' && Array.isArray((v as { profiles?: unknown }).profiles) ? v : null;
@@ -198,6 +232,14 @@ export async function loadPlayerPayloads(): Promise<PlayerPayloads> {
     clutch: withProfiles(clutch) as PlayerPayloads['clutch'],
     defense: withProfiles(defense) as PlayerPayloads['defense'],
     shotsIndex: Array.isArray(shotsIndex) ? (shotsIndex as PlayerCatalogEntry[]) : null,
+    wpa:
+      wpa && typeof wpa === 'object' && Array.isArray((wpa as { players?: unknown }).players)
+        ? (wpa as PlayerWpaFile)
+        : null,
+    wpaMethodology:
+      wpaMethodology && typeof wpaMethodology === 'object' && (wpaMethodology as { minimums?: unknown }).minimums
+        ? (wpaMethodology as WpaMethodology)
+        : null,
   };
 }
 

@@ -264,11 +264,11 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt }) => {
                     </div>
 
                     <p className="text-[11px] text-slate-300 leading-relaxed">
-                      Adjusts pre-game team Elo using Tangotiger rolling Starter Game Score (rGS), HFA (+14.9 Elo), and Smyth&apos;s Pythagenpat exponent:
+                      Adjusts pre-game team Elo using Tangotiger rolling Starter Game Score (rGS), HFA (+20 Elo), and Smyth&apos;s Pythagenpat exponent:
                     </p>
 
                     <div className="bg-surface p-2 rounded border border-slate-800 font-mono text-[10.5px] text-emerald-400 font-semibold space-y-1">
-                      <div>Elo_adj = Elo + 14.9 + 4.7 × (rGS_sp - rGS_tm)</div>
+                      <div>Elo_adj = Elo + 20 + 3.5 × (rGS_sp - rGS_tm)</div>
                       <div>γ = ((RS + RA) / G)^0.287 ≈ 1.79</div>
                     </div>
 
@@ -278,12 +278,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt }) => {
                         <span className="font-bold text-white">50.0%</span>
                       </div>
                       <div className="flex justify-between text-slate-300">
-                        <span>Home Field (+14.9 Elo):</span>
-                        <span className="font-bold text-white">52.1%</span>
+                        <span>Home Field (+20 Elo):</span>
+                        <span className="font-bold text-white">52.9%</span>
                       </div>
                       <div className="flex justify-between text-slate-300">
-                        <span>Ace Starter (+10 rGS / +47 Elo):</span>
-                        <span className="font-bold text-white">56.7%</span>
+                        <span>Ace Starter (+10 rGS / +35 Elo):</span>
+                        <span className="font-bold text-white">55.0%</span>
                       </div>
                       <div className="flex justify-between text-slate-300">
                         <span>Elite Contender (+100 Elo):</span>

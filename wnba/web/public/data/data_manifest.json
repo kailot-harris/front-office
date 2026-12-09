@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "sport": "wnba",
-  "generated_at": "2026-12-08T00:43:35Z",
+  "generated_at": "2026-12-09T06:32:51Z",
   "schedule_through_date": "2026-10-31",
   "datasets": [
     {
@@ -104,6 +104,20 @@
       "final_through_date": "2026-10-31",
       "frozen_sha256": "725987effe448dcbfe3050df2d8e47e90c67e18e5cd8742a1d7c55d989ef5d8e",
       "frozen_at": "2026-11-24T05:20:02Z"
+    },
+    {
+      "file": "forecast_ledger.json",
+      "generated_at": "2026-12-09T06:30:53Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "6f253f37e79dfaeeb8fcfae1c27f3a5e1d9654f3d8cd871aecaa1041a81c4c97",
+      "through_date": "2026-10-31",
+      "through_date_source": "payload:rows[].game_date (home_won not null)",
+      "description": "Every game forecast with when it was made, marked genuine (made before the game) or backtest (rebuilt later), next to two simple baselines and the result.",
+      "coverage_note": null,
+      "builder": "run_full_pipeline.R",
+      "static": false,
+      "lag_days": 0,
+      "lifecycle": "live"
     },
     {
       "file": "landing_digest.json",
@@ -267,9 +281,9 @@
     },
     {
       "file": "projections_diagnostics.json",
-      "generated_at": "2026-11-06T19:49:32Z",
+      "generated_at": "2026-12-08T15:29:24Z",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "e2247a3f85bb49d746e60d37b36ae1c1e2f94865d6c7ca2931c3c4db345963e6",
+      "content_sha256": "a8e25e5722004ca1dd5d92b944b35e282a0ea77b0f1baea38bd71f9cd96cbcd5",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "description": "Forecast accuracy grading against actual results (Diagnostics page).",
@@ -279,8 +293,8 @@
       "lifecycle": "season_final",
       "season": 2026,
       "final_through_date": "2026-10-31",
-      "frozen_sha256": "1c4dafee7f73f1523368a70fb388213d6b41e735f36a8fb7f5c202d1962659be",
-      "frozen_at": "2026-12-07T20:22:54Z"
+      "frozen_sha256": "e6a68abfc323ee055ad4cd89875980ecea692d1d1c51c7f46834e180d712634c",
+      "frozen_at": "2026-12-08T15:29:41Z"
     },
     {
       "file": "projections_models_metadata.json",

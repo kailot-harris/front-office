@@ -505,6 +505,10 @@ run_registered_stage("clutch_dataset")
 # standings (stage 10). See the ordering note in pipeline_stages.R.
 run_registered_stage("matchups_dataset")
 
+# 17a. Forecast ledger: append genuine pre-game rows for unplayed games, backtest rows for
+# played ones, and fill results. Reads matchups_slates.json, so it runs right after it.
+run_registered_stage("forecast_ledger")
+
 # 18. Landing digest for the front-office landing page (WNBA#224); reads matchups_slates.json.
 run_registered_stage("landing_digest")
 

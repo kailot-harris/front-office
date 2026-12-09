@@ -21,6 +21,7 @@ unavailable_wnba_diagnostics <- function() {
     totalResolvedGames   = 0L,
     overallAccuracy      = NA_real_,
     brierScore           = NA_real_,
+    brierSkillScore      = NA_real_,
     logLoss              = NA_real_,
     homeWinRate          = NA_real_,
     calibration          = list(),
@@ -52,7 +53,11 @@ build_wnba_diagnostics <- function(calib_df) {
 
   total_resolved <- nrow(calib_df)
   overall_acc <- round(mean((p_win >= 0.5) == y_true), 4)
-  brier <- round(mean((p_win - y_true)^2), 4)
+  brier_raw <- mean((p_win - y_true)^2)
+  brier <- round(brier_raw, 4)
+  # Brier skill score against a coin flip (Brier 0.25), the NBA repo's field and
+  # definition: 1 - brier / 0.25, from the UNROUNDED Brier, then rounded.
+  brier_skill <- round(1 - brier_raw / 0.25, 4)
   eps <- 1e-15
   p_clamped <- pmax(eps, pmin(1 - eps, p_win))
   log_loss <- round(-mean(y_true * log(p_clamped) + (1 - y_true) * log(1 - p_clamped)), 4)
@@ -136,6 +141,7 @@ build_wnba_diagnostics <- function(calib_df) {
     totalResolvedGames   = as.integer(total_resolved),
     overallAccuracy      = overall_acc,
     brierScore           = brier,
+    brierSkillScore      = brier_skill,
     logLoss              = log_loss,
     homeWinRate          = home_win_rate,
     calibration          = bins_list,

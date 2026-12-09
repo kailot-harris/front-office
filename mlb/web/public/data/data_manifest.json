@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "sport": "mlb",
-  "generated_at": "2026-12-08T00:39:17Z",
+  "generated_at": "2026-12-08T15:39:20Z",
   "schedule_through_date": "2026-10-24",
   "datasets": [
     {
@@ -39,6 +39,20 @@
       "final_through_date": "2026-10-24",
       "frozen_sha256": "da15ddf40c169232b37ceb940ee8d4f2490f75526c0928a53ff218ae30e139e4",
       "frozen_at": "2026-11-24T14:03:01Z"
+    },
+    {
+      "file": "forecast_ledger.json",
+      "generated_at": "2026-12-08T15:39:14Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "016f002105406227e4d0ba19dd2698132964651ba61f4def64e7b5e314694be4",
+      "through_date": "2026-10-28",
+      "through_date_source": "payload:rows[].game_date (rows with home_won set)",
+      "description": "Pre-game home-win forecasts for each game with the result, next to two simple baselines (Four-Model Scoreboard).",
+      "coverage_note": null,
+      "static": false,
+      "static_reason": null,
+      "builder": "tools/write_data_manifest.R",
+      "lifecycle": "live"
     },
     {
       "file": "landing_digest.json",
