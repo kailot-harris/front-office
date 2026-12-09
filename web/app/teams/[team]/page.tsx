@@ -3,6 +3,9 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { TeamPageLayout, type TeamPageSection } from '@/components/fo-shared/TeamPageLayout';
 import { FollowButton } from '@/components/fo-shared/FollowButton';
+import { ModelVsRealitySection } from '@/components/fo-shared/ModelVsReality';
+import { ledgerGameHref, teamModelVsReality } from '@/lib/teamModelVsReality';
+import { NFL_TEAMS_METADATA } from '@/lib/teams';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import { TeamFreshness } from '@/components/teamPage/TeamFreshness';
@@ -45,6 +48,12 @@ const ordinal = (n: number): string => {
   const v = n % 100;
   return `${n}${s[(v - 20) % 10] ?? s[v] ?? s[0]}`;
 };
+/**
+ * Full club name for a forecast-ledger team code (nflverse codes, as on the team pages); the
+ * code itself if unknown. Reads lib/teams.ts directly: TeamLink's teamPageCode lives in a
+ * client module, so this server page cannot call it.
+ */
+const teamFullName = (t: string): string => NFL_TEAMS_METADATA[t.toUpperCase()]?.fullName ?? t;
 const recordText = (w: number, l: number, t: number): string => (t > 0 ? `${w}-${l}-${t}` : `${w}-${l}`);
 
 /**
@@ -491,6 +500,23 @@ export default function TeamPage({ params }: { params: { team: string } }) {
       id: 'coach',
       title: 'Head coach',
       content: <CoachSection coach={data.coach} generatedAt={bundle.coachGeneratedAt} />,
+    });
+  }
+
+  // Model vs reality (front-office#300, SB-7): forecast ledger only; absent below 10 games.
+  const mvr = teamModelVsReality(team);
+  if (mvr) {
+    sections.push({
+      id: 'model-vs-reality',
+      title: 'Model vs reality',
+      content: (
+        <ModelVsRealitySection
+          stats={mvr}
+          teamName={data.teamName}
+          gameHref={ledgerGameHref}
+          teamLabel={(t) => <TeamLink team={t}>{teamFullName(t)}</TeamLink>}
+        />
+      ),
     });
   }
 

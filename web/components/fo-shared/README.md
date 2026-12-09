@@ -25,4 +25,31 @@ Shared UI for the C1 hub navigation, the E2 detail pattern
 - The landing and guide pages use the plain-JS twin `assets/fo-my-teams.js`, which must keep the
   same format; `node --test tools/test_fo_my_teams.mjs` checks both sides agree.
 
+## Forecast ledger figures (#297)
+
+- `ledgerStats.ts`: turns a sport's `forecast_ledger.json` into the Track record (SB-6, #299)
+  and Model vs reality (SB-7, #300) figures, and later the scoreboard's (SB-9, #301). No React.
+  Definitions match each sport's `projections_diagnostics.json` genuine block.
+- Minimums (owner, 2026-12-09): 50 genuine results before the Track record headline shows,
+  10 finished games before a team's section shows.
+- `TrackRecord.tsx`: the Model hub "Track record" tab (SB-6, #299). Each sport adds a server page
+  `web/app/track-record/page.tsx` that reads `public/data/forecast_ledger.json` and renders
+  `<TrackRecordTab ledger sportLabel methodologyHref />`, plus one `{ label: 'Track record', href: '/track-record' }`
+  tab in its `model` hub in `lib/foSportConfig.ts`. `ledgerSeasonStatus()` decides the out-of-season state.
+  Component test: `_test/TrackRecord.test.tsx`, synced to `web/tests/components/` (jsdom); it also checks the
+  sport's own ledger against its `projections_diagnostics.json` genuine block.
+- `ModelVsReality.tsx` (SB-7, #300): the team page section. The page calls
+  `modelVsReality(ledger, team)` and passes the section only when that is not null; the
+  component formats the figures and links each miss to the sport's game page (`gameHref`).
+- Tests: `node --test tools/test_ledger_stats.mjs` (not yet in CI: adding it means a workflow
+  change, which needs the owner).
+
+## Team page sections
+
+`TeamPageLayout.tsx` places the fixed sections in order (standing, schedule, roster, cap,
+coach, rotations, model-vs-reality). Any other id is a sport's own section: it renders
+after the fixed ones, in the order given, in the same frame with
+`data-testid="team-section-<id>"` (for example NBA's Shot defence could pass
+`{ id: 'shot-defence', ... }` instead of rendering after the layout).
+
 Never edit a copy in a sport repo; change the source and re-run the sync.
