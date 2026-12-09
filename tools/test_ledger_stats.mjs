@@ -111,3 +111,26 @@ test('NBA genuine figures match projections_diagnostics.json', { skip: !existsSy
   for (let i = 0; i < 10; i++) assert.equal(g.calibration[i].count, gf.calibration[i].count, gf.calibration[i].bin);
   assert.ok(Math.abs(g.calibrationError - gf.weightedCalibError) < 1e-3, `calib ${g.calibrationError} vs ${gf.weightedCalibError}`);
 });
+
+test('wins above expected is actual minus expected, signed', () => {
+  const won = Array.from({ length: 10 }, (_, i) => row(200 + i, 0.6, true));
+  const m = S.modelVsReality(ledger(won), 'AAA');
+  assert.equal(m.expectedWins, 6);
+  assert.equal(S.winsAboveExpected(m), 4);
+  const lost = Array.from({ length: 10 }, (_, i) => row(300 + i, 0.6, true));
+  assert.equal(S.winsAboveExpected(S.modelVsReality(ledger(lost), 'BBB')), -4);
+});
+
+test('pickWasWrong agrees with wonAsUnderdog and lostAsFavourite', () => {
+  const rows = [
+    ...Array.from({ length: 4 }, (_, i) => row(400 + i, 0.7, true)), // pick won
+    row(410, 0.7, false), // AAA the pick, lost
+    row(411, 0.5, false), // AAA the pick at exactly 0.5, lost
+    row(412, 0.3, true), // AAA not the pick, won
+    ...Array.from({ length: 3 }, (_, i) => row(420 + i, 0.2, false)), // pick (BBB) won
+  ];
+  const m = S.modelVsReality(ledger(rows), 'AAA', 20);
+  const wrong = m.biggestMisses.filter(S.pickWasWrong);
+  assert.equal(wrong.length, m.wonAsUnderdog + m.lostAsFavourite);
+  assert.deepEqual(wrong.map((g) => g.gameId).sort(), ['410', '411', '412']);
+});

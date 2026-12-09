@@ -268,3 +268,20 @@ export function modelVsReality(ledger: ForecastLedger, team: string, missesShown
   }
   return null;
 }
+
+/**
+ * Actual wins minus expected wins (SB-7 reading). Positive: the team won more games than
+ * the model's probabilities added up to. Rounded to 4 places like the other figures.
+ */
+export function winsAboveExpected(m: ModelVsReality): number {
+  return round4(m.actualWins - m.expectedWins);
+}
+
+/**
+ * True when the game went against the model's pick for this team, by the same rule as
+ * `wonAsUnderdog` and `lostAsFavourite` (the team is the pick at 0.5 or more). The
+ * biggest-misses list shows only these, so it never calls a right pick a miss.
+ */
+export function pickWasWrong(g: TeamGame): boolean {
+  return g.won ? g.teamWinProbability < 0.5 : g.teamWinProbability >= 0.5;
+}

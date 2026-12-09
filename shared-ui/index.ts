@@ -13,3 +13,5 @@ export * from './FollowButton';
 export * from './FollowedHighlight';
 export * from './TeamPicker';
 export * from './ledgerStats';
+// Team page Model vs reality (front-office#300, SB-7)
+export * from './ModelVsReality';
