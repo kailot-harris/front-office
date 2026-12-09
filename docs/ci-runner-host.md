@@ -20,10 +20,11 @@ registration tokens to this file.
 
 - A Windows desktop that is almost always on runs Ubuntu under WSL2, capped
   at 8 GB of memory.
-- Inside Ubuntu, four runner services run as `<user>`, one per sport repo,
-  because a personal account cannot share one runner between repositories.
+- Inside Ubuntu, six runner services run as `<user>`: one per sport repo,
+  because a personal account cannot share one runner between repositories,
+  plus a second one for NBA and NFL (see §6).
 - Job hooks from `tools/ci-runner/` allow one CI job at a time across all
-  four runners, or more when `FRONT_OFFICE_CI_LOCK_MAX_SLOTS` is set and
+  runners, or more when `FRONT_OFFICE_CI_LOCK_MAX_SLOTS` is set and
   memory and CPU allow (see §7).
 - Each sport repo picks its runner from the repository variable `CI_RUNNER`.
   Set to `self-hosted`, CI runs here; cleared, CI runs on GitHub-hosted
@@ -31,7 +32,7 @@ registration tokens to this file.
 
 | Item | Location |
 | --- | --- |
-| Runner installs | `~/runners/<sport>/actions-runner/` |
+| Runner installs | `~/runners/<sport>/actions-runner/` (second runner: `<sport>-2`) |
 | Deployment clone of this repo (stays on `main`) | `~/runners/front-office/` |
 | Installed lock hooks | `/opt/actions-runner/hooks/` |
 | Lock directory (exists only while a job runs) | `/var/lock/front-office-ci.lock` |
@@ -85,9 +86,9 @@ swap=8GB
 ```
 
 `processors=` is optional (default: all logical CPUs). `wsl --shutdown`
-stops the four runner services and cancels any running job, so do it only
+stops all runner services and cancels any running job, so do it only
 when no job is running or queued (`ls /var/lock/front-office-ci.lock*` shows
-nothing). Afterwards check `free -h`, then check that the four services are
+nothing). Afterwards check `free -h`, then check that all services are
 back (§8 starts WSL again at boot; after a manual shutdown, open Ubuntu or run
 the keep-alive task). Then set `FRONT_OFFICE_CI_LOCK_MAX_SLOTS` and
 `FRONT_OFFICE_CI_LOCK_JOB_PEAK_MB` in §7 to match: roughly
@@ -120,6 +121,22 @@ npx playwright install-deps chromium   # NFL and NBA browser tests
 
 `libmagick++-dev` is needed by the NBA R tests. Add other R system libraries
 here if an R job fails on a missing header.
+
+### Waiting for the apt lock
+
+With two runners per repo and three lock slots (§7), two `web` jobs can run
+`npx playwright install --with-deps chromium` at the same moment. Both call
+`apt-get`, and the second one used to fail at once with `Could not get lock
+/var/lib/dpkg/lock-frontend`. To make apt wait for the lock instead, create
+`/etc/apt/apt.conf.d/90-ci-lock-wait` as root, containing exactly:
+
+```
+DPkg::Lock::Timeout "300";
+```
+
+Check with `apt-config dump | grep -i Lock::Timeout`, which should print
+`DPkg::Lock::Timeout "300";`. apt reads the file on every call, so no runner
+restart is needed.
 
 ## 5. sudo decision
 
@@ -164,10 +181,42 @@ Repeat for each sport repo:
 Registration tokens expire after about an hour and are single use, so there is
 nothing to store. The runner should show as **Idle** in the repo's runner list.
 
+### Adding a second runner to a repo
+
+A runner runs one job at a time, so one pull request's jobs run in series even
+when the lock has free slots (§7). A second runner in the same repo lets those
+jobs, or two pull requests, share the free slots. NBA and NFL each have a
+second runner; MLB and WNBA have one. The lock still caps the whole host, so
+extra runners cannot overload it.
+
+Do this while CI is idle. Each runner keeps its own `_work` folder, about
+3-5 GB.
+
+1. Follow steps 1-3 above with the folder `~/runners/<sport>-2/actions-runner`
+   and the name `<host>-<sport>-2`. Use the same `<user>` and the default
+   labels, so `CI_RUNNER=self-hosted` matches and the lock paths work.
+2. Before starting the service, copy the hook and slot settings (§7) and the
+   saved `PATH` from the first runner. `config.sh` saves the `PATH` of the
+   shell it ran in, which can differ from the first runner's:
+
+   ```sh
+   grep -E '^(ACTIONS_RUNNER_HOOK_|FRONT_OFFICE_CI_LOCK_)' \
+     ~/runners/<sport>/actions-runner/.env >> ~/runners/<sport>-2/actions-runner/.env
+   cp ~/runners/<sport>/actions-runner/.path ~/runners/<sport>-2/actions-runner/.path
+   ```
+
+3. Install and start the service (step 4 above), then add `<sport>-2` to the
+   restart loops in §7 and [Everyday commands](#everyday-commands).
+
+To check, re-run one pull request's CI: two of its jobs should be in progress
+at the same time on different runners, and the second job's `[ci-lock]` step
+should report slot 2. If the log often says a free slot is being held back for
+memory, the extra runner adds nothing; raise the memory cap (§2) or remove it.
+
 ## 7. Job lock hooks
 
 The hooks in `tools/ci-runner/` (see its README) let only one job run at a
-time across all four runners, using FIFO queueing
+time across all runners, using FIFO queueing
 (`/var/lock/front-office-ci.lock.queue` by default, with heartbeat-based stale
 ticket eviction), a short grace timeout for unlabelled locks
 (`FRONT_OFFICE_CI_LOCK_UNLABELLED_GRACE_SECONDS`, default `60` s), and
@@ -185,7 +234,7 @@ sudo install -m 0755 \
   /opt/actions-runner/hooks/
 ```
 
-Add these two lines to `.env` in each of the four runner folders:
+Add these two lines to `.env` in every runner folder:
 
 ```sh
 ACTIONS_RUNNER_HOOK_JOB_STARTED=/opt/actions-runner/hooks/job-started.sh
@@ -194,15 +243,15 @@ ACTIONS_RUNNER_HOOK_JOB_COMPLETED=/opt/actions-runner/hooks/job-completed.sh
 
 To let more than one job run at once, also add the slot settings from
 `tools/ci-runner/README.md` ("Running more than one job at a time") to the
-same four `.env` files, for example:
+same `.env` files, for example:
 
 ```sh
 FRONT_OFFICE_CI_LOCK_MAX_SLOTS=3
 FRONT_OFFICE_CI_LOCK_JOB_PEAK_MB=2560
 ```
 
-Restart the four services (see [Everyday commands](#everyday-commands)). All
-four run as `<user>`, so the default lock and queue paths under `/var/lock`
+Restart the services (see [Everyday commands](#everyday-commands)). They
+all run as `<user>`, so the default lock and queue paths under `/var/lock`
 work, stale-lock takeover works, and stale-ticket cleanup works.
 
 The next job on any runner should show a `[ci-lock]` hook step in its log.
@@ -211,7 +260,7 @@ The next job on any runner should show a `[ci-lock]` hook step in its log.
 change the installed copies under `/opt/actions-runner/hooks/`. After any hook
 change is merged, pull `main`, run the test suite, re-install both scripts to
 `/opt/actions-runner/hooks/`, verify the installed copies match with `cmp`, and
-restart all four runner services:
+restart all runner services:
 
 ```sh
 git -C ~/runners/front-office pull
@@ -222,7 +271,7 @@ sudo install -m 0755 \
   /opt/actions-runner/hooks/
 cmp ~/runners/front-office/tools/ci-runner/job-started.sh /opt/actions-runner/hooks/job-started.sh
 cmp ~/runners/front-office/tools/ci-runner/job-completed.sh /opt/actions-runner/hooks/job-completed.sh
-for s in mlb nba nfl wnba; do
+for s in mlb nba nba-2 nfl nfl-2 wnba; do
   sudo systemctl restart "$(cat ~/runners/$s/actions-runner/.service)"
 done
 ```
@@ -234,6 +283,24 @@ Time spent waiting for the lock counts against each job's `timeout-minutes`.
 The FIFO queue, environment overrides, unlabelled grace period, post-rename
 takeover invariant, worst-case wait, and stale-lock timeouts are explained in
 `tools/ci-runner/README.md`.
+
+### Tiny jobs wait on the lock too
+
+Every job takes a lock slot before it starts, including jobs that do a few
+seconds of work, such as the `changes` (detect changed areas) and
+`fabrication-guard` jobs. When the slots are busy, such a job holds its runner
+while it waits: on 2026-12-08 an MLB `changes` job of about 10 s held its
+runner for about 16 minutes, and a WNBA `fabrication-guard` job for about
+17 minutes. On repos with one runner (MLB, WNBA) everything queued behind it
+waits too, and because `changes` gates the `web` and `r` jobs, its wait delays
+the whole run.
+
+Not built yet: a `FRONT_OFFICE_CI_LOCK_SKIP_JOBS` setting (a list of
+`GITHUB_JOB` ids, for example `changes fabrication-guard`) that the hooks
+would read to let those jobs skip the lock. They only check out the code and
+search it, using a few MB, so they do not need memory admission. Until it
+exists, expect these waits when the host is busy. When it is built, document
+it here next to the other `FRONT_OFFICE_CI_LOCK_*` settings.
 
 ## 8. Start with the machine
 
@@ -313,11 +380,11 @@ from an administrator PowerShell, not from inside Ubuntu.
    Ubuntu should show **Running**, and still show it two minutes later. The
    task's Last Run Result in Task Scheduler should be "The task is currently
    running" (0x41301).
-2. **Closing a terminal.** Open and close an Ubuntu window. All four runners
+2. **Closing a terminal.** Open and close an Ubuntu window. All runners
    stay **Idle** on GitHub.
 3. **Cold reboot, no login.** Reboot and leave the machine at the login
    screen. From another device, open each sport repo's Settings → Actions →
-   Runners. All four runners should show **Idle** within about 5 minutes, and
+   Runners. All runners should show **Idle** within about 5 minutes, and
    still be Idle 15 minutes later.
 4. **Started at boot, not at login.** After logging in, compare
    `(Get-CimInstance Win32_OperatingSystem).LastBootUpTime` in PowerShell with
@@ -371,10 +438,10 @@ sudo ./svc.sh start
 ```
 
 Each runner folder has a `.service` file holding its systemd unit name, so all
-four can be handled at once:
+six can be handled at once:
 
 ```sh
-for s in mlb nba nfl wnba; do
+for s in mlb nba nba-2 nfl nfl-2 wnba; do
   sudo systemctl restart "$(cat ~/runners/$s/actions-runner/.service)"
 done
 ```
@@ -409,6 +476,36 @@ If a runner shows **Offline** after an update:
    ```
 
 3. Delete the folder if it will not be reused.
+
+## Pausing CI
+
+To stop new CI jobs on the host (for example during host maintenance), disable
+only the `ci.yml` workflow in the four sport repos:
+
+```sh
+for r in MLB-Analytics NBA_analytics NFL_analytics WNBA_analytics; do
+  gh workflow disable ci.yml -R kailot-harris/$r
+done
+```
+
+Never disable the refresh, archive, game-end, sync or deploy workflows to pause
+CI: they keep the published data and site current and have nothing to do with
+the host's CI load. Do not disable workflows in bulk or for a whole account.
+
+Check during a pause: in each sport repo,
+`gh workflow list --all -R kailot-harris/<repo>` should show only CI as
+`disabled_manually`; every other workflow should be `active`.
+
+To end the pause:
+
+```sh
+for r in MLB-Analytics NBA_analytics NFL_analytics WNBA_analytics; do
+  gh workflow enable ci.yml -R kailot-harris/$r
+done
+```
+
+Pushes made during the pause get no CI run. Re-run them, or push again, after
+re-enabling.
 
 ## Fallback to hosted runners
 
