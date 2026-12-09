@@ -15,17 +15,19 @@
  */
 
 import assert from 'node:assert/strict';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
+  archiveRelPath,
   checkForecastLedgers,
   checkLedgerContent,
   compareWithPrevious,
   loadLedgerSchema,
   makePreviousLoader,
+  seasonRollover,
   validateAgainstSchema,
 } from '../scripts/forecast_ledger_check.mjs';
 import { checkBettingTerms, findBetTermsInText, scanJsonFileForBetTerms } from '../scripts/predeploy_gate.mjs';
@@ -260,6 +262,63 @@ test('gate 4 run over a sport tree with a published ledger is clean', () => {
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+// --- Season rollover (owner decision 2026-12-09) ---------------------------
+
+// Gate over a temp tree: nba ledger = `current`, optional archive for the
+// deployed season, deployed ledger = previous.json (season 2026-27).
+async function runRollover(current, archive) {
+  const root = mkdtempSync(join(tmpdir(), 'fo-ledger-roll-'));
+  try {
+    const dest = join(root, 'nba', 'web', 'public', 'data', 'forecast_ledger.json');
+    mkdirSync(dirname(dest), { recursive: true });
+    writeFileSync(dest, JSON.stringify(current));
+    if (archive) {
+      const a = join(root, 'nba', archiveRelPath('2026-27'));
+      mkdirSync(dirname(a), { recursive: true });
+      writeFileSync(a, JSON.stringify(archive));
+    }
+    const loadPrevious = async (sport) => (sport === 'nba' ? { status: 'found', ledger: load('previous') } : { status: 'none' });
+    return nba(await checkForecastLedgers(root, { loadPrevious }));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+const newSeason = () => ({ ...load('valid'), season: '2027-28', generated_at: '2027-10-20T14:00:00Z', rows: [] });
+
+test('season rollover with a complete archive passes', async () => {
+  const r = await runRollover(newSeason(), load('valid'));
+  assert.equal(r.status, 'ok', r.errors.join('\n'));
+  assert.ok(r.warnings.some((w) => w.includes('season rollover')));
+});
+
+test('season rollover without an archive fails', async () => {
+  const r = await runRollover(newSeason(), null);
+  assert.equal(r.status, 'failed');
+  assert.match(r.errors.join('\n'), /archive .* is missing/);
+});
+
+test('season rollover with an archive missing a deployed row fails', async () => {
+  const r = await runRollover(newSeason(), load('removed_row'));
+  assert.equal(r.status, 'failed');
+  assert.match(r.errors.join('\n'), /removed row/);
+});
+
+test('season rollover with an archive that edits a deployed row fails', async () => {
+  const r = await runRollover(newSeason(), load('edited_past_row'));
+  assert.equal(r.status, 'failed');
+  assert.match(r.errors.join('\n'), /edited row/);
+});
+
+test('season may not go backwards', async () => {
+  const r = await runRollover({ ...newSeason(), season: '2025-26' }, load('valid'));
+  assert.equal(r.status, 'failed');
+  assert.match(r.errors.join('\n'), /season went backwards/);
+});
+
+test('same season ignores archives and uses the normal append-only check', () => {
+  assert.equal(seasonRollover(load('previous'), load('valid'), '/nonexistent', 'nba', SCHEMA), null);
 });
 
 let failed = 0;

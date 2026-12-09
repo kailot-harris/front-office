@@ -133,30 +133,50 @@ The sport repos should follow these:
     `game_start`, under the same condition. A final game's start never moves.
 12. A ledger that was deployed may not be deleted.
 
-## Proposed, awaiting owner confirmation: `baseline_home_record`
+## `baseline_home_record` (confirmed by the owner, 2026-12-09)
 
-Not confirmed by the owner yet. Must be identical in all four sports and
-use only information available before the game.
+Identical in all four sports, using only information available before the
+game.
 
 1. Take each team's record before this game, shrunk toward .500 by adding
-   5 wins and 5 losses: `p = (wins + 5) / (games + 10)`.
+   5 wins and 5 losses: `p = (wins + 5) / (games + 10)`. "Before this game"
+   means regular-season games that were final before `game_start`; a tie
+   counts as half a win and half a loss.
 2. Combine the two with log5 for a neutral-site probability:
    `q = (p_home - p_home * p_away) / (p_home + p_away - 2 * p_home * p_away)`.
 3. Shift it in log-odds space by the league's home advantage from the
    previous season: `baseline_home_record = logistic(logit(q) + h)`, where
-   `h` is that advantage in log-odds. How `h` is measured (for example
-   `logit` of the league's home win rate last season) is part of what the
-   owner confirms.
+   `h = logit(league home win share last regular season)`, ties left out.
+4. Playoff games use the regular-season record carried in plus the playoff
+   games played so far.
 
 The schema only checks that the value is a probability; it cannot check the
 formula.
 
+## Season rollover (confirmed by the owner, 2026-12-09)
+
+One season per published file. When a new season starts, the sport repo:
+
+1. copies the finished season's ledger, unchanged, to
+   `<sport>/data/forecast_ledger_archive/forecast_ledger_<season>.json` and
+   commits it (the archive is not published to the site);
+2. starts `web/public/data/forecast_ledger.json` over with the new `season`.
+
+The gate allows this only when the archive for the deployed season is present
+and passes the same append-only check the published file would have: every
+deployed row is there, and only `home_won` may have gone from `null` to a
+result. `season` may never go backwards.
+
+## Other owner decisions (2026-12-09)
+
+- **NFL ties** stay ungraded: `home_won` stays `null` and the game is not
+  scored.
+- **MLB** logs a genuine forecast only within 36 hours of first pitch, and
+  counts a result toward a team's record only if that game's first pitch was
+  at least 4 hours before the forecast (the data has no game end times).
+
 ## Still open (owner)
 
-- Confirm or change the `baseline_home_record` definition above.
 - Minimum samples: 50 genuine games for skill figures, 10 games for the team
   section are proposed. They are scoreboard display rules; the ledger and
   the gate do not use them.
-- Season rollover: v1 keeps the ledger cumulative (rows never disappear),
-  and `season` is the current season. Whether a new season starts a fresh
-  file instead is not decided.

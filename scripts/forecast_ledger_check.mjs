@@ -15,7 +15,8 @@
  *      true/false, and a postponed game's game_start/game_date moving while
  *      the forecast still precedes the new start (allowed, but warned).
  *
- * A sport with no ledger warns and passes (no sport publishes one yet).
+ * A new season is allowed only with an archive of the deployed season (see
+ * seasonRollover). A sport with no ledger warns and passes.
  * A sport whose ledger was deployed before but is now missing fails.
  * A previous ledger that answers 404 means "no previous ledger".
  * Any other failure to read the previous ledger (network down, 5xx) warns:
@@ -233,6 +234,53 @@ function readJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf-8').replace(/^﻿/, ''));
 }
 
+// --- Season rollover -------------------------------------------------------
+
+/** Archive path for a finished season, relative to the sport folder. */
+export function archiveRelPath(season) {
+  return path.join('data', 'forecast_ledger_archive', `forecast_ledger_${season}.json`);
+}
+
+/**
+ * Owner decision (2026-12-09): one season per published file; a finished
+ * season moves to <sport>/data/forecast_ledger_archive/forecast_ledger_<season>.json.
+ *
+ * Returns null when the season did not change (the normal append-only check
+ * applies). Otherwise returns { errors, warnings }:
+ *  - the season may never go backwards;
+ *  - on a new season, the deployed ledger's rows are checked append-only
+ *    against the committed archive for that season instead of the new file.
+ * Season labels ("2026", "2026-27") sort correctly as strings.
+ */
+export function seasonRollover(previous, current, rootDir, sport, schema = loadLedgerSchema()) {
+  if (previous.season === current.season) return null;
+  if (String(current.season) < String(previous.season)) {
+    return { errors: [`season went backwards: deployed ${previous.season}, now ${current.season}`], warnings: [] };
+  }
+  const rel = archiveRelPath(previous.season);
+  const shown = `${sport}/${rel.split(path.sep).join('/')}`;
+  const file = path.join(rootDir, sport, rel);
+  if (!fs.existsSync(file)) {
+    return { errors: [`season rollover ${previous.season} -> ${current.season}: archive ${shown} is missing, so the deployed rows would be lost`], warnings: [] };
+  }
+  let archive;
+  try {
+    archive = readJson(file);
+  } catch (e) {
+    return { errors: [`archive ${shown}: not valid JSON: ${e.message}`], warnings: [] };
+  }
+  const content = checkLedgerContent(archive, { sport, schema });
+  const errors = content.errors.map((e) => `archive ${shown}: ${e}`);
+  const warnings = [...content.warnings, `season rollover ${previous.season} -> ${current.season}: deployed rows checked against ${shown}`];
+  if (!errors.length) {
+    if (archive.season !== previous.season) errors.push(`archive ${shown}: season is ${archive.season}, expected ${previous.season}`);
+    const cmp = compareWithPrevious(previous, archive);
+    errors.push(...cmp.errors.map((e) => `archive ${shown}: ${e}`));
+    warnings.push(...cmp.warnings);
+  }
+  return { errors, warnings };
+}
+
 // --- Gate entry point ----------------------------------------------------
 
 /**
@@ -268,7 +316,8 @@ export async function checkForecastLedgers(rootDir, { loadPrevious = makePreviou
     errors.push(...content.errors);
     warnings.push(...content.warnings);
     if (prev.status === 'found' && Array.isArray(ledger.rows)) {
-      const cmp = compareWithPrevious(prev.ledger, ledger);
+      const roll = seasonRollover(prev.ledger, ledger, rootDir, sport, schema);
+      const cmp = roll || compareWithPrevious(prev.ledger, ledger);
       errors.push(...cmp.errors);
       warnings.push(...cmp.warnings);
     } else if (prev.status === 'unknown') {
