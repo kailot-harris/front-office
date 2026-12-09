@@ -14,12 +14,10 @@ The owner approved every merge below in this lane's session. All of them went th
 | NBA_analytics#439 | WP-1: NBA season Win Probability Added (#343) | `c46c4a33` |
 | NFL_analytics#347 | NF-1: defence deterrence (#339) | `e5b4d4c8` |
 | NFL_analytics#349 | NF-2: run direction by rusher (#340) | `3e792742` |
+| front-office#366 | Fabrication-guard allow-list entry for the NFL coverage-defender bootstrap | `dd952900` |
+| NFL_analytics#351 | NF-3: coverage defenders (#341); all values withheld, below 0.5 | `4437afe2` |
 
-Each merge into the aggregator `main` deployed the site (#345, #347 and #361).
-
-## Green or merging when this was written
-
-- **NFL_analytics#351**, NF-3 coverage defenders (#341): verified. It merges on green after **front-office#366** (one allow-list entry for its seeded bootstrap). #366 deploys the site when it merges.
+Each merge into the aggregator `main` deployed the site (#345, #347, #361 and #366).
 
 ## Running
 
