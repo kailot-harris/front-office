@@ -76,6 +76,7 @@ if (!exists("CACHE_DIR") || !exists("WEB_JSON_MOMENTUM_BOARD")) {
 }
 source(file.path(.MOMENTUM_DIR, "R", "elo.R"), local = TRUE)
 source(file.path(.MOMENTUM_DIR, "R", "momentum_windows.R"), local = TRUE)
+source(file.path(.MOMENTUM_DIR, "R", "team_clutch.R"), local = TRUE)
 
 # ------------------------------------------------------------------------------
 # Constants
@@ -468,9 +469,11 @@ team_clutch_by_game <- function(pbp, team_ids) {
   poss <- (g$h_poss + g$a_poss) / 2
   out <- rbind(
     data.frame(game_id = as.character(g$game_id), team_id = as.character(g$home_team_id),
-               clutch_pts = g$h_pts, clutch_opp_pts = g$a_pts, clutch_poss = poss),
+               clutch_pts = g$h_pts, clutch_opp_pts = g$a_pts, clutch_poss = poss,
+               clutch_poss_for = g$h_poss, clutch_poss_against = g$a_poss),
     data.frame(game_id = as.character(g$game_id), team_id = as.character(g$away_team_id),
-               clutch_pts = g$a_pts, clutch_opp_pts = g$h_pts, clutch_poss = poss))
+               clutch_pts = g$a_pts, clutch_opp_pts = g$h_pts, clutch_poss = poss,
+               clutch_poss_for = g$a_poss, clutch_poss_against = g$h_poss))
   out$clutch_game <- TRUE
   out
 }
@@ -480,6 +483,7 @@ attach_clutch <- function(p, cg, pbp_game_ids) {
   if (is.null(cg)) {
     p$clutch_game <- ifelse(p$pbp_available, FALSE, NA)
     p$clutch_pts <- p$clutch_opp_pts <- p$clutch_poss <- ifelse(p$pbp_available, 0, NA_real_)
+    p$clutch_poss_for <- p$clutch_poss_against <- ifelse(p$pbp_available, 0, NA_real_)
     return(p)
   }
   p <- merge(p, cg, by = c("game_id", "team_id"), all.x = TRUE)
@@ -487,7 +491,7 @@ attach_clutch <- function(p, cg, pbp_game_ids) {
   # play-by-play it stays NA.
   none <- p$pbp_available & is.na(p$clutch_game)
   p$clutch_game[none] <- FALSE
-  for (v in c("clutch_pts", "clutch_opp_pts", "clutch_poss")) p[[v]][none] <- 0
+  for (v in c("clutch_pts", "clutch_opp_pts", "clutch_poss", "clutch_poss_for", "clutch_poss_against")) p[[v]][none] <- 0
   p[order(p$team, p$game_date, p$game_id), , drop = FALSE]
 }
 
@@ -1048,6 +1052,7 @@ build_momentum_dataset <- function(season = MATCHUPS_HOOPR_SEASON,
   pb <- read_required(cp(sprintf("nba_player_box_%d.rds", season)), "player box")
   pb_prior <- read_optional(cp(sprintf("nba_player_box_%d.rds", season - 1L)))
   shots_prior <- read_optional(cp(sprintf("nba_shots_%d.rds", season - 1L)))
+  pbp_prior <- read_optional(cp(sprintf("nba_pbp_%d.rds", season - 1L)))
 
   neutral_ids <- as.character(sched$game_id[sched$neutral_site %in% TRUE])
   p <- build_team_game_panel(normalise_team_box(tb), neutral_ids)
@@ -1280,6 +1285,25 @@ build_momentum_dataset <- function(season = MATCHUPS_HOOPR_SEASON,
     }
   }
 
+  # Team clutch exposure (front-office#326, MB-2): new keys only; nothing above changes.
+  tc_prior <- NULL
+  tc_prior_reason <- NULL
+  if (is.null(pb_prior)) {
+    tc_prior_reason <- sprintf("cache/nba_player_box_%d.rds missing", season - 1L)
+  } else if (is.null(pbp_prior)) {
+    tc_prior_reason <- sprintf("cache/nba_pbp_%d.rds missing", season - 1L)
+  } else {
+    tc_prior <- build_team_game_panel(team_box_from_player_box(pb_prior, season_types = 2L))
+    pbp_prior_reg <- pbp_prior[as.character(pbp_prior$game_id) %in% tc_prior$game_id, , drop = FALSE]
+    tc_prior <- attach_clutch(tc_prior, team_clutch_by_game(pbp_prior_reg, NULL), unique(pbp_prior_reg$game_id))
+  }
+  tc <- team_clutch_payload(p, tc_prior, MOMENTUM_WINDOWS, team_names, season_label(season),
+                            season_label(season - 1L), tc_prior_reason)
+  cat(sprintf(">>> [MOMENTUM] Team clutch: league clutch win%% %s this season, %s last season; per-possession sd %s
+",
+              format(tc$block$league$clutch_win_pct_this_season), format(tc$block$league$clutch_win_pct_last_season),
+              format(tc$block$league$clutch_margin_sd_per_possession)))
+
   methods <- list(
     windows = list(sizes = MOMENTUM_WINDOWS, default = default_window,
                    default_rule = default_window_rule_text(n_teams = length(games_by_team)),
@@ -1320,7 +1344,8 @@ build_momentum_dataset <- function(season = MATCHUPS_HOOPR_SEASON,
                  availability_source = sprintf("Flags 10 and 11 come from player box did_not_play rows and minutes (coverage %.1f%% of panel games); the injury cache is a current snapshot with no history and is not used.", 100 * pb_coverage)),
     rank_history = list(starts = min(hist$week_start), reconstruction = FALSE,
                         rule = "One snapshot per Monday-start week (latest run in the week); history starts at launch, no backfill. rank_7d_ago and rank_change_7d are recomputed from games through 7 days earlier; when null, rank_7d_ago_null_reason / rank_change_7d_null_reason say why (no games by then, not ranked then, or no current rank)."),
-    nulls = "Unsupported values are null with a null_reason; nothing is imputed or synthesised.")
+    nulls = "Unsupported values are null with a null_reason; nothing is imputed or synthesised.",
+    team_clutch = tc$methods)
 
   payload <- list(
     schema_version = 1L,
@@ -1338,7 +1363,8 @@ build_momentum_dataset <- function(season = MATCHUPS_HOOPR_SEASON,
       list(key = "elo_change_14d", label = "Elo change 14d", descending = TRUE),
       list(key = "schedule_strength", label = "Schedule strength faced", descending = TRUE)),
     boards = boards,
-    methods = methods)
+    methods = methods,
+    team_clutch = tc$block)
   dir.create(dirname(output_json), recursive = TRUE, showWarnings = FALSE)
   jsonlite::write_json(payload, output_json, auto_unbox = TRUE, pretty = FALSE, null = "null", na = "null", digits = NA)
   cat(sprintf(">>> [MOMENTUM] Wrote %s (through %s); ranked teams by window: %s\n", output_json, through_date,

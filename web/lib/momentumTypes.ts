@@ -169,6 +169,83 @@ export interface MomentumMethods {
   schedule_strength: string;
   flags: { definitions: MomentumFlagDefinition[] };
   rank_history: { starts: string; reconstruction: boolean };
+  /** Team clutch exposure method text (front-office#326, MB-2). */
+  team_clutch?: TeamClutchMethods;
+}
+
+/* ---- Team clutch exposure (front-office#326, MB-2): new keys, board numbers unchanged ---- */
+
+export type TeamClutchWindowKey = string; // "5" | "10" | "18" | "season"
+
+export interface TeamClutchRow {
+  team: string;
+  team_name: string;
+  games_played: number;
+  ranked: boolean;
+  clutch_games: number | null;
+  clutch_exposure_rate: number | null;
+  clutch_exposure_rank: number | null;
+  clutch_wins: number | null;
+  clutch_losses: number | null;
+  clutch_win_pct: number | null;
+  clutch_record_rank: number | null;
+  clutch_points_for: number | null;
+  clutch_points_against: number | null;
+  clutch_possessions_for: number | null;
+  clutch_possessions_against: number | null;
+  clutch_possessions: number | null;
+  /** Never ranked, at any window. */
+  clutch_net_rtg: number | null;
+  clutch_net_rtg_low: number | null;
+  clutch_net_rtg_high: number | null;
+  clutch_net_rtg_interval_includes_zero: boolean | null;
+  clutch_net_rtg_reading: string | null;
+  null_reasons: Record<string, string> | null;
+  /** Season window only. */
+  clutch_win_pct_last_season?: number | null;
+  clutch_games_last_season?: number | null;
+  clutch_win_pct_yoy_delta?: number | null;
+  clutch_win_pct_yoy_delta_null_reason?: string | null;
+}
+
+export interface TeamClutchWindow {
+  window: TeamClutchWindowKey;
+  label: string;
+  ranked_count: number;
+  team_count: number;
+  rows: TeamClutchRow[];
+}
+
+export interface TeamClutchLeague {
+  by_window: Record<
+    TeamClutchWindowKey,
+    { clutch_exposure_rate: number | null; clutch_games: number | null; team_games: number | null; clutch_win_pct: number | null }
+  >;
+  clutch_win_pct_this_season: number | null;
+  clutch_win_pct_last_season: number | null;
+  this_season: string;
+  last_season: string;
+  last_season_scope: string;
+  clutch_margin_sd_per_possession: number | null;
+  clutch_team_games_for_sd: number;
+}
+
+export interface TeamClutchBlock {
+  windows: TeamClutchWindowKey[];
+  default_window: TeamClutchWindowKey;
+  league: TeamClutchLeague;
+  by_window: Record<TeamClutchWindowKey, TeamClutchWindow>;
+}
+
+export interface TeamClutchMethods {
+  definition: string;
+  windows: string;
+  possessions: string;
+  net_rating: string;
+  interval: { method: string; level: number; z: number; per_possession_sd: number | null; reading: string };
+  ranks: string;
+  yoy_rebasing: string;
+  nulls: string;
 }
 
 export interface MomentumPayload {
@@ -182,4 +259,5 @@ export interface MomentumPayload {
   sort_options: MomentumSortOption[];
   boards: Record<string, MomentumBoard>;
   methods: MomentumMethods;
+  team_clutch?: TeamClutchBlock;
 }

@@ -16,6 +16,7 @@ import type {
   MomentumSortOption,
 } from '@/lib/momentumTypes';
 import { DataFreshness } from '@/components/DataFreshness';
+import { TeamClutchView } from '@/components/TeamClutch';
 import { DATA_SOURCES, payloadGeneratedAt } from '@/lib/dataSources';
 
 /* ------------------------------------------------------------------ copy ---- */
@@ -667,6 +668,18 @@ const MethodsPanel: React.FC<{ methods: MomentumMethods }> = ({ methods }) => {
               Missing players come from box scores (who did not play, and minutes), not from injury reports.
             </p>
           </div>
+          {methods.team_clutch && (
+            <div>
+              <h3 className="font-semibold text-slate-100">Team clutch exposure</h3>
+              <p>{methods.team_clutch.definition}</p>
+              <p className="mt-1">{methods.team_clutch.net_rating}</p>
+              <p className="mt-1">
+                Interval ({Math.round(methods.team_clutch.interval.level * 100)}%): {methods.team_clutch.interval.method}
+              </p>
+              <p className="mt-1">{methods.team_clutch.ranks}</p>
+              <p className="mt-1">{methods.team_clutch.yoy_rebasing}</p>
+            </div>
+          )}
           <div>
             <h3 className="font-semibold text-slate-100">Rank history</h3>
             <p>
@@ -708,6 +721,12 @@ export const MomentumClient: React.FC<{ data: MomentumPayload | null }> = ({ dat
   const sortId = useId();
   const [scrollEl, setScrollEl] = useState<HTMLDivElement | null>(null);
   const [panelWidth, setPanelWidth] = useState<number | null>(null);
+  // Board or the team clutch view (front-office#326). ?view=clutch opens the clutch view.
+  const [view, setView] = useState<'board' | 'clutch'>('board');
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (new URLSearchParams(window.location.search).get('view') === 'clutch') setView('clutch');
+  }, []);
 
   useEffect(() => {
     if (!scrollEl) return;
@@ -771,6 +790,40 @@ export const MomentumClient: React.FC<{ data: MomentumPayload | null }> = ({ dat
         </InlineDrawer>
       </header>
 
+      {data.team_clutch && (
+        <div>
+          <div id={`${sortId}-view`} className="mb-1 text-xs font-semibold text-slate-300">
+            View
+          </div>
+          <div role="group" aria-labelledby={`${sortId}-view`} className="inline-flex gap-1.5" data-testid="momentum-view-switch">
+            {(
+              [
+                ['board', 'Momentum board'],
+                ['clutch', 'Team clutch exposure'],
+              ] as const
+            ).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={view === key}
+                onClick={() => setView(key)}
+                className={`min-h-8 rounded-md px-3 py-1 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                  view === key
+                    ? 'bg-accent-600 text-white shadow-sm'
+                    : 'bg-slate-800/80 text-slate-300 hover:text-slate-100 hover:bg-slate-800'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {view === 'clutch' && data.team_clutch ? (
+        <TeamClutchView block={data.team_clutch} methods={data.methods.team_clutch} />
+      ) : (
+      <>
       <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
         <div>
           <div id={`${sortId}-window`} className="mb-1 text-xs font-semibold text-slate-300">
@@ -884,6 +937,8 @@ export const MomentumClient: React.FC<{ data: MomentumPayload | null }> = ({ dat
           </tbody>
         </table>
       </div>
+      </>
+      )}
 
       <MethodsPanel methods={data.methods} />
     </div>
