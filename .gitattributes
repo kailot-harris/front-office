@@ -2,3 +2,7 @@
 # Byte-identical across repos and OSes (front-office#201)
 assets/design-tokens.css eol=lf
 assets/design-tokens.sha256 eol=lf
+
+# Shared UI source, copied byte for byte into each sport by tools/sync-fo-shared-ui.mjs
+# (sha256 in each sport's web/lib/fo-shared.json), so git must not touch line endings.
+shared-ui/** -text
