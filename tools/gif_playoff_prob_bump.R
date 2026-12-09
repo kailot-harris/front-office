@@ -117,7 +117,8 @@ for (w in all_weeks) {
   p_frame <- ggplot(lines_df, aes(x = week, y = playoff_prob, group = team, color = division)) +
     geom_line(linewidth = 0.6, alpha = 0.85, show.legend = FALSE) +
     geom_hline(yintercept = 0.5, linetype = "dashed", color = "grey60") +
-    geom_nfl_logos(data = tips_df, aes(x = week, y = playoff_prob, team_abbr = team), width = 0.04) +
+    geom_nfl_logos(data = tips_df, aes(x = week, y = playoff_prob, team_abbr = team), width = 0.04,
+                   inherit.aes = FALSE) +
     scale_color_manual(values = division_colors) +
     scale_x_continuous(breaks = all_weeks, limits = range(all_weeks)) +
     scale_y_continuous(limits = c(0, 1), labels = scales::percent_format(accuracy = 1)) +
