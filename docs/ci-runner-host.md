@@ -477,6 +477,36 @@ If a runner shows **Offline** after an update:
 
 3. Delete the folder if it will not be reused.
 
+## Pausing CI
+
+To stop new CI jobs on the host (for example during host maintenance), disable
+only the `ci.yml` workflow in the four sport repos:
+
+```sh
+for r in MLB-Analytics NBA_analytics NFL_analytics WNBA_analytics; do
+  gh workflow disable ci.yml -R kailot-harris/$r
+done
+```
+
+Never disable the refresh, archive, game-end, sync or deploy workflows to pause
+CI: they keep the published data and site current and have nothing to do with
+the host's CI load. Do not disable workflows in bulk or for a whole account.
+
+Check during a pause: in each sport repo,
+`gh workflow list --all -R kailot-harris/<repo>` should show only CI as
+`disabled_manually`; every other workflow should be `active`.
+
+To end the pause:
+
+```sh
+for r in MLB-Analytics NBA_analytics NFL_analytics WNBA_analytics; do
+  gh workflow enable ci.yml -R kailot-harris/$r
+done
+```
+
+Pushes made during the pause get no CI run. Re-run them, or push again, after
+re-enabling.
+
 ## Fallback to hosted runners
 
 If the host is off or broken, clear the `CI_RUNNER` repository variable in the
