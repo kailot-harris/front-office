@@ -451,6 +451,12 @@
       "rule": "hardcoded_metric_vector",
       "pattern": "c\\(yards_per_carry = 2, success_rate = 1, epa_per_carry = 3\\)",
       "justification": "Display rounding digits per published measure (decimal places), not metric values."
+    },
+    {
+      "file": "nfl/build_coverage_defenders.R",
+      "rule": "unreviewed_rng",
+      "pattern": "sample\\.int\\(np, np, replace = TRUE\\)",
+      "justification": "Seeded (set.seed) player-block bootstrap weights for split-half reliability curves (front-office#341); resamples observed players, never generates published values."
     }
   ],
   "exclusions": [
