@@ -22,6 +22,9 @@ jobs:
       # front-office#218: live-example contract, shared staleness module, header drift.
       - name: Guide examples, staleness and header tests
         run: node --test tools/test_guide_examples.mjs
+      # front-office#350: the shared ESPN request budget and the live-config.json switch.
+      - name: Live scores budget and config
+        run: node --test tools/test_live_budget.mjs
       - name: llms.txt generator tests
         run: node --test tools/test_build_llms_txt.mjs
       - name: Site header drift
