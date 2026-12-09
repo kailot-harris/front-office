@@ -54,13 +54,13 @@ ok("GCE applies to its own frame only (delay, then none)",
    identical(gif_duration_ms(make_gif(list(fr(50), fr(NULL)))), 600L))
 
 # Colour tables: sizes must be skipped exactly or the walk lands mid-table.
-ok("global color table (flag 0x80, n=1 -> 12 bytes) is skipped",
+ok("global colour table (flag 0x80, n=1 -> 12 bytes) is skipped",
    identical(gif_duration_ms(make_gif(list(fr(50), fr(70)), global_ct = 1)), 1200L))
-ok("global color table with n=7 (768 bytes) is skipped",
+ok("global colour table with n=7 (768 bytes) is skipped",
    identical(gif_duration_ms(make_gif(list(fr(50)), global_ct = 7)), 500L))
-ok("local color table on a frame is skipped",
+ok("local colour table on a frame is skipped",
    identical(gif_duration_ms(make_gif(list(fr(50, local_ct = 2), fr(70)))), 1200L))
-ok("global and local color tables together",
+ok("global and local colour tables together",
    identical(gif_duration_ms(make_gif(list(fr(30, local_ct = 3), fr(40, local_ct = 0)), global_ct = 2)), 700L))
 
 # Block-walk, not byte-scan: image data may contain 21 F9 04 .. which is not a GCE.
@@ -96,7 +96,7 @@ ok("truncated in the first frame's sub-block data -> NA",
    is.na(gif_duration_ms(make_gif(list(fr(50, data = list(as.raw(1:10)))), truncate_at = 13L + 8L + 10L + 5L))))
 ok("trailer (0x3B) missing -> NA", is.na(gif_duration_ms(make_gif(list(fr(50), fr(70)), trailer = FALSE))))
 ok("header only (no frames) -> NA", is.na(gif_duration_ms(make_gif(list()))))
-ok("truncated inside a global color table -> NA",
+ok("truncated inside a global colour table -> NA",
    is.na(gif_duration_ms(make_gif(list(fr(50)), global_ct = 7, truncate_at = 100L))))
 
 if (failures > 0L) { cat(sprintf("\n%d FAILURE(S)\n", failures)); quit(status = 1L) }
