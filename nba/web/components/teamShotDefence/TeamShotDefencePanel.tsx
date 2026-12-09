@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { TeamShotDefenceCourt } from './TeamShotDefenceCourt';
 import { TeamShotDefenceScatter } from './TeamShotDefenceScatter';
 import type { TeamShotDefenceFile, TeamShotDefenceIndex } from '@/lib/teamShotDefenceTypes';
+import { followedFirst, useFollowedNba } from '@/lib/myTeams';
 
 export interface TeamShotDefencePanelProps {
   index: TeamShotDefenceIndex | null;
@@ -22,6 +23,9 @@ export interface TeamShotDefencePanelProps {
 export function TeamShotDefencePanel({ index, teams, fixedTeam, initialTeam }: TeamShotDefencePanelProps) {
   const codes = Object.keys(teams).sort();
   const [picked, setPicked] = useState<string>(fixedTeam ?? (initialTeam && teams[initialTeam] ? initialTeam : codes[0] ?? ''));
+  // My Teams (front-office#313): followed teams first in the team picker.
+  const isFollowed = useFollowedNba();
+  const pickerCodes = followedFirst(codes, (c) => c, isFollowed);
   const team = fixedTeam ?? picked;
   const data = teams[team];
   const prefix = fixedTeam ? 'team-tsd' : 'tsd';
@@ -58,7 +62,7 @@ export function TeamShotDefencePanel({ index, teams, fixedTeam, initialTeam }: T
               className="ml-2 bg-surface border border-slate-800 text-sm text-slate-200 rounded-lg px-2 py-1.5"
               data-testid="tsd-team-select"
             >
-              {codes.map((c) => (
+              {pickerCodes.map((c) => (
                 <option key={c} value={c}>{c}</option>
               ))}
             </select>

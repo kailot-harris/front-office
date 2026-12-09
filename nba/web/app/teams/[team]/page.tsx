@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { TeamPageLayout, type TeamPageSection } from '@/components/fo-shared/TeamPageLayout';
+import { NbaFollowButton } from '@/lib/myTeams';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
@@ -320,6 +321,10 @@ export default async function TeamPage({ params }: { params: { team: string } })
               </span>
             ) : null}
             <DataFreshness generatedAt={data.standingGeneratedAt} source={DATA_SOURCES.standings} className="mt-1" />
+            {/* My Teams (front-office#313): the shared Follow button, mounted after hydration (see NbaFollowButton). */}
+            <div className="mt-2">
+              <NbaFollowButton team={team} teamName={name} />
+            </div>
           </>
         }
         sections={sections}

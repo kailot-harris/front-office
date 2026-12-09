@@ -15,6 +15,8 @@ import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import { InfoTip } from '@/components/InfoTip';
 import { signed } from '@/components/MomentumCharts';
+import { FollowedMark, followedRowProps } from '@/components/fo-shared/FollowedHighlight';
+import { useFollowedNba } from '@/lib/myTeams';
 import type {
   TeamShotQualityBlock,
   TeamShotQualityEnd,
@@ -163,6 +165,8 @@ export const TeamShotQualityView: React.FC<{ block: TeamShotQualityBlock; method
   const [win, setWin] = useState<string>(block.default_window);
   const [sortEnd, setSortEnd] = useState<End>('defence');
   const gid = useId();
+  // My Teams (front-office#313); the highlight styles come from the Momentum page.
+  const isFollowed = useFollowedNba();
   const w = block.by_window[win] ?? block.by_window[block.windows[0]];
   const league = block.league.by_window[w.window];
   const rows = sortShotQualityRows(w.rows, sortEnd);
@@ -268,7 +272,10 @@ export const TeamShotQualityView: React.FC<{ block: TeamShotQualityBlock; method
               <tr
                 key={r.team}
                 data-team={r.team}
-                className={`border-t border-slate-800/70 ${r.ranked ? 'text-slate-200' : 'bg-slate-900/40 text-slate-400'}`}
+                {...followedRowProps(isFollowed(r.team))}
+                className={`border-t border-slate-800/70 ${r.ranked ? 'text-slate-200' : 'bg-slate-900/40 text-slate-400'}${
+                  isFollowed(r.team) ? ' fo-followed' : ''
+                }`}
               >
                 <td className="sticky left-0 z-10 bg-surface px-3 py-2">
                   <span className="flex items-center gap-2">
@@ -276,6 +283,7 @@ export const TeamShotQualityView: React.FC<{ block: TeamShotQualityBlock; method
                     <TeamLink team={r.team} className="font-semibold text-slate-100">
                       {r.team_name}
                     </TeamLink>
+                    {isFollowed(r.team) ? <FollowedMark /> : null}
                     {!r.ranked && <span className="text-[11px] text-slate-400">unranked</span>}
                   </span>
                 </td>

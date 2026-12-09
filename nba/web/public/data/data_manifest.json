@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "sport": "nba",
-  "generated_at": "2026-12-09T07:25:07Z",
+  "generated_at": "2026-12-09T14:52:06Z",
   "schedule_through_date": "2026-12-08",
   "datasets": {
     "cba_cap_sheet.json": {
@@ -374,6 +374,21 @@
       "coverage_note": "ESPN <-> pipeline team crosswalk (NBA_analytics#350); content carries no game date.",
       "source_season": "2026-27",
       "builder": "export_live_params.R",
+      "max_lag_days": 2,
+      "static": false,
+      "static_reason": null,
+      "lifecycle": "live"
+    },
+    "teams_index.json": {
+      "description": "Every team's code, full name, short name and ESPN abbreviation, for choosing teams to follow (My Teams).",
+      "generated_at": "2026-12-08T14:11:17Z",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "2f98f1d916a8af73cf9e8f71e52c20ed8c7ddf856413267e4a1511e6a7cc5382",
+      "coverage_note": "My Teams index from team_crosswalk.json (front-office#313); content carries no game date.",
+      "source_season": "2026-27",
+      "builder": "export_teams_index.R",
       "max_lag_days": 2,
       "static": false,
       "static_reason": null,

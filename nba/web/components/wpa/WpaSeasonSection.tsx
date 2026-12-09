@@ -12,6 +12,7 @@ import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { PlayerName } from '@/components/playerDetail/PlayerName';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { followedFirst, useFollowedNba } from '@/lib/myTeams';
 import {
   WPA_PART_LABELS,
   formatWins,
@@ -40,6 +41,8 @@ function percentileText(p: WpaPlayerRow): { text: string; title: string } {
 
 export function WpaSeasonSection({ data, methodology }: WpaSeasonSectionProps) {
   const [team, setTeam] = useState('All');
+  // My Teams (front-office#313): followed teams first in the team picker.
+  const isFollowed = useFollowedNba();
   const rows = useMemo(() => {
     if (!data || !methodology) return { ranked: [], early: [], hidden: 0 };
     const pool = data.players.filter((p) => team === 'All' || p.team === team);
@@ -133,7 +136,7 @@ export function WpaSeasonSection({ data, methodology }: WpaSeasonSectionProps) {
           className="bg-surface border border-slate-800 text-xs text-slate-200 rounded-lg px-3 py-2"
         >
           <option value="All">All Teams</option>
-          {teams.map((t) => (
+          {followedFirst(teams, (t) => t, isFollowed).map((t) => (
             <option key={t} value={t}>{t}</option>
           ))}
         </select>

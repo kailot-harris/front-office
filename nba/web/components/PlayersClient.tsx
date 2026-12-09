@@ -8,6 +8,7 @@ import { TeamLink } from '@/components/teamPage/TeamLink';
 import { PlayerName } from '@/components/playerDetail/PlayerName';
 import { usePlayerDetail } from '@/components/playerDetail/PlayerDetailContext';
 import { exportToCsv } from '@/lib/exportToCsv';
+import { followedFirst, useFollowedNba } from '@/lib/myTeams';
 
 interface PlayersClientProps {
   players: PlayerProjection[];
@@ -42,6 +43,9 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players }) => {
     const set = new Set(players.map((p) => p.team));
     return Array.from(set).sort();
   }, [players]);
+  // My Teams (front-office#313): followed teams first in the team picker.
+  const isFollowed = useFollowedNba();
+  const pickerTeams = followedFirst(teams, (t) => t, isFollowed);
 
   const outlierCount = useMemo(() => {
     return players.filter((p) => p.is_outlier).length;
@@ -180,7 +184,7 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players }) => {
             className="bg-surface border border-slate-800 text-xs text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-500"
           >
             <option value="All">All Teams</option>
-            {teams.map((t) => (
+            {pickerTeams.map((t) => (
               <option key={t} value={t}>
                 {t}
               </option>

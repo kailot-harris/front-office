@@ -74,6 +74,7 @@ DM_DESCRIPTIONS <- list(
   "shots_index.json"                 = "List of players with shot chart data, with shot counts (Shot Charts page).",
   "shots_metadata.json"              = "League shooting averages by court zone and the shot sample's dates (Shot Charts page).",
   "team_crosswalk.json"              = "Team names, abbreviations and IDs used across the data files.",
+  "teams_index.json"                 = "Every team's code, full name, short name and ESPN abbreviation, for choosing teams to follow (My Teams).",
   "variant_comparison.json"          = "Side-by-side results of alternative model versions (Model Variants page).",
   "visual_media_index.json"          = "Index of charts and animations (Visual Gallery page).",
   "wpa_methodology.json"             = "How season win probability added is measured: reliability curves, minimums and proposed method choices (Players page)."
@@ -117,6 +118,8 @@ DM_SPEC <- list(
     coverage_note = "Model constants from config.R / R/elo.R (NBA_analytics#350); content carries no game date."),
   "team_crosswalk.json"              = list(builder = "export_live_params.R",       max_lag_days = 2L,
     coverage_note = "ESPN <-> pipeline team crosswalk (NBA_analytics#350); content carries no game date."),
+  "teams_index.json"                 = list(builder = "export_teams_index.R",       max_lag_days = 2L,
+    coverage_note = "My Teams index from team_crosswalk.json (front-office#313); content carries no game date."),
   "visual_media_index.json"          = list(builder = "export_visual_media_index.R", max_lag_days = 2L,
     coverage_note = "Media inventory (per-item build stamps); content carries no game date."),
   "player_dna_profiles.json"         = list(builder = "build_player_dna_dataset.R", max_lag_days = 2L),

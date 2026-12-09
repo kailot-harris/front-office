@@ -23,9 +23,6 @@ export default function DiagnosticsPage() {
           <div>
             <h1 className="text-3xl font-black tracking-tight text-white flex items-center gap-3">
               <span><span className="text-orange-400">NBA</span> Modeling Diagnostics</span>
-              <span className="text-sm font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                Calibration & Accuracy
-              </span>
               <SeasonSourceBadge
                 season={SEASON_SOURCES.diagnostics.season}
                 kind="backtest"
