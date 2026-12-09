@@ -90,6 +90,7 @@ export const MatchupCard: React.FC<MatchupCardProps> = ({ matchup: m, onSelect }
       <div className="flex items-center justify-between text-[11px] sm:text-[10px] font-mono uppercase tracking-wider">
         <span className="text-slate-400">
           {m.weekday} · {m.game_date}
+          {m.game_note && <span className="text-slate-200 normal-case tracking-normal"> · {m.game_note}</span>}
         </span>
         <div className="flex items-center gap-1.5">
           {m.is_completed ? (

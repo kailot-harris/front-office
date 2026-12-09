@@ -1137,6 +1137,9 @@ export const MatchupGameSchema = z
     has_game_detail: z.boolean(),
     has_explainability: z.boolean(),
     log_source: matchupLogSourceEnum.nullable().optional(),
+    neutral_site: z.literal(true).optional(),
+    counts_in_standings: z.literal(false).optional(),
+    game_note: z.string().min(1).optional(),
   })
   .strict();
 
