@@ -3,8 +3,11 @@
  * Shared game/player detail panel (front-office spec 2026-12-08, decisions 6, 7, 9 and 17).
  *
  * - Desktop (>= 768px): a 480px panel that slides in from the right; the page stays
- *   visible behind it.
- * - Mobile: a full-height sheet that slides up from the bottom.
+ *   visible behind it. An expand button widens it to min(1400px, 88vw) for a landscape
+ *   view (presentations, big screens); the choice is remembered in localStorage
+ *   ('fo-detail-wide') so every game and player opens at the same width.
+ * - Mobile: a full-height sheet that slides up from the bottom. It is already full width,
+ *   so the expand button is hidden there and the stored choice has no effect.
  * - Focus is trapped while open and returns to the element that opened it.
  * - Esc, the close button, a click on the page behind it, or the browser back button
  *   close it. The open state lives in the URL query (?game=<id> or ?player=<id>), pushed
@@ -67,20 +70,45 @@ const PANEL_CSS = `
   padding:var(--fo-space-4);border-bottom:1px solid var(--fo-border)}
 .fo-detail-title{margin:0;font-size:var(--fo-text-lg);font-weight:var(--fo-weight-bold);line-height:1.25}
 .fo-detail-sub{margin-top:var(--fo-space-1);font-size:var(--fo-text-sm);color:var(--fo-text-muted)}
-.fo-detail-close{margin-left:auto;flex:none;min-width:44px;min-height:44px;display:inline-flex;
+.fo-detail-actions{margin-left:auto;flex:none;display:flex;gap:var(--fo-space-2)}
+.fo-detail-close{flex:none;min-width:44px;min-height:44px;display:inline-flex;
   align-items:center;justify-content:center;border-radius:var(--fo-radius);border:1px solid var(--fo-border);
   background:transparent;color:var(--fo-text);cursor:pointer;font-size:var(--fo-text-xl);line-height:1}
-.fo-detail-close:focus-visible{outline:var(--fo-focus-width,2px) solid var(--fo-accent);outline-offset:2px}
+.fo-detail-close:focus-visible,.fo-detail-expand:focus-visible{outline:var(--fo-focus-width,2px) solid var(--fo-accent);outline-offset:2px}
+.fo-detail-expand{display:none;flex:none;min-width:44px;min-height:44px;align-items:center;justify-content:center;
+  border-radius:var(--fo-radius);border:1px solid var(--fo-border);background:transparent;color:var(--fo-text);cursor:pointer}
+.fo-detail-expand svg{width:18px;height:18px}
 .fo-detail-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:var(--fo-space-4)}
 @media (min-width:768px){
   .fo-detail-panel{left:auto;width:480px;max-width:100vw;border-radius:0;border-width:0 0 0 1px;
-    animation:fo-detail-in .2s ease-out}
+    animation:fo-detail-in .2s ease-out;transition:width .2s ease-out}
+  .fo-detail-panel[data-wide="true"]{width:min(1400px,88vw)}
+  .fo-detail-expand{display:inline-flex}
   .fo-detail-backdrop{background:rgba(0,0,0,.25)}
 }
 @keyframes fo-detail-in{from{transform:translateX(100%)}to{transform:none}}
 @keyframes fo-detail-up{from{transform:translateY(100%)}to{transform:none}}
-@media (prefers-reduced-motion:reduce){.fo-detail-panel{animation:none}}
+@media (prefers-reduced-motion:reduce){.fo-detail-panel{animation:none;transition:none}}
 `;
+
+const WIDE_KEY = 'fo-detail-wide';
+
+function readWide(): boolean {
+  try {
+    return window.localStorage.getItem(WIDE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function writeWide(wide: boolean): void {
+  try {
+    if (wide) window.localStorage.setItem(WIDE_KEY, '1');
+    else window.localStorage.removeItem(WIDE_KEY);
+  } catch {
+    // Storage can be unavailable (private mode, file previews); the toggle still works for this page.
+  }
+}
 
 /** The panel chrome. Renders nothing when target is null. */
 export function DetailPanel({
@@ -96,6 +124,19 @@ export function DetailPanel({
   const openerRef = useRef<HTMLElement | null>(null);
   const isOpen = target !== null;
   const titleId = 'fo-detail-panel-title';
+  const [wide, setWide] = useState(false);
+
+  // Read the remembered width once on the client (the static export renders narrow).
+  useEffect(() => {
+    setWide(readWide());
+  }, []);
+
+  const toggleWide = useCallback(() => {
+    setWide((w) => {
+      writeWide(!w);
+      return !w;
+    });
+  }, []);
 
   // Remember the opener and move focus in; give focus back on close.
   useEffect(() => {
@@ -162,7 +203,7 @@ export function DetailPanel({
   if (!target) return null;
   return (
     <>
-      <style>{PANEL_CSS}</style>
+      <style dangerouslySetInnerHTML={{ __html: PANEL_CSS }} />
       <div className="fo-detail-backdrop" data-testid="detail-panel-backdrop" aria-hidden="true" onClick={onClose} />
       <div
         ref={panelRef}
@@ -174,6 +215,7 @@ export function DetailPanel({
         data-testid="detail-panel"
         data-detail-kind={target.kind}
         data-detail-id={target.id}
+        data-wide={wide ? 'true' : 'false'}
       >
         <div className="fo-detail-head">
           <div>
@@ -182,16 +224,35 @@ export function DetailPanel({
             </h2>
             {subtitle ? <div className="fo-detail-sub">{subtitle}</div> : null}
           </div>
-          <button
-            ref={closeRef}
-            type="button"
-            className="fo-detail-close"
-            onClick={onClose}
-            aria-label="Close details"
-            data-testid="detail-panel-close"
-          >
-            <span aria-hidden="true">×</span>
-          </button>
+          <div className="fo-detail-actions">
+            <button
+              type="button"
+              className="fo-detail-expand"
+              onClick={toggleWide}
+              aria-pressed={wide}
+              aria-label={wide ? 'Narrow the panel' : 'Widen the panel'}
+              title={wide ? 'Narrow the panel' : 'Widen the panel'}
+              data-testid="detail-panel-expand"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                {wide ? (
+                  <path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7" />
+                ) : (
+                  <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+                )}
+              </svg>
+            </button>
+            <button
+              ref={closeRef}
+              type="button"
+              className="fo-detail-close"
+              onClick={onClose}
+              aria-label="Close details"
+              data-testid="detail-panel-close"
+            >
+              <span aria-hidden="true">×</span>
+            </button>
+          </div>
         </div>
         <div className="fo-detail-body">{children}</div>
       </div>

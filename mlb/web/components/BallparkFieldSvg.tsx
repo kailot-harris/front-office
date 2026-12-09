@@ -10,6 +10,7 @@ import { PlayerBattedBall } from '@/lib/types';
 import { Info, MapPin } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { TeamOptions } from '@/components/myTeams/MlbMyTeams';
 
 interface BallparkFieldSvgProps {
   initialTeam?: string;
@@ -90,11 +91,16 @@ export const BallparkFieldSvg: React.FC<BallparkFieldSvgProps> = ({
               onChange={(e) => setSelectedTeam(e.target.value)}
               className="bg-surface-raised border border-slate-700 text-white text-xs rounded-lg px-2.5 py-1.5 font-mono focus:outline-none focus:ring-1 focus:ring-indigo-500"
             >
-              {allParks.map((p) => (
-                <option key={p.team} value={p.team}>
-                  {p.team} — {p.parkName}
-                </option>
-              ))}
+              {/* My Teams (front-office#316): followed teams' parks first; unchanged when none. */}
+              <TeamOptions
+                items={allParks}
+                teamOf={(p) => p.team}
+                renderOption={(p) => (
+                  <option key={p.team} value={p.team}>
+                    {p.team} — {p.parkName}
+                  </option>
+                )}
+              />
             </select>
           </div>
         </div>

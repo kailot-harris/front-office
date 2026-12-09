@@ -406,6 +406,11 @@ WEB_JSON_VARIANT_COMPARISON          <- file.path(WEB_DATA_DIR, "variant_compari
 # over after archiving the old rows. Rebuilt by both the in-season pipeline and the
 # off-season run and never frozen as season_final (WEB_DATA_CROSS_SEASON_FILES).
 WEB_JSON_FORECAST_LEDGER             <- file.path(WEB_DATA_DIR, "forecast_ledger.json")
+# My Teams team list (front-office#316, MT-5), written by tools/build_teams_index.R from
+# the pipeline's team reference table. Not season data: rebuilt by the in-season
+# pipeline (Stage 14a) and the off-season run alike, and never frozen
+# (WEB_DATA_CROSS_SEASON_FILES), like the forecast ledger.
+WEB_JSON_TEAMS_INDEX                 <- file.path(WEB_DATA_DIR, "teams_index.json")
 # Non-members of WEB_DATA_FILES (see above), named here so no caller re-types them.
 WEB_JSON_STATCAST_SPATIAL_ANALYTICS  <- file.path(WEB_DATA_DIR, "statcast_spatial_analytics.json")
 WEB_JSON_PLAYER_SPATIAL_MAPS         <- file.path(WEB_DATA_DIR, "player_spatial_maps.json")
@@ -435,7 +440,8 @@ WEB_DATA_FILES <- c(
   WEB_JSON_PLAYER_LEADERS,
   WEB_JSON_LANDING_DIGEST,
   WEB_JSON_VARIANT_COMPARISON,
-  WEB_JSON_FORECAST_LEDGER
+  WEB_JSON_FORECAST_LEDGER,
+  WEB_JSON_TEAMS_INDEX
 )
 
 # ---------------------------------------------------------------------------
@@ -478,11 +484,14 @@ LEADERS_MIN_RELIEF_APP_SAVES <- 15L
 # cbt_payroll_sheet.json and projections_season_teams.json are deliberately NOT
 # listed: the off-season run does not regenerate them, so Gate A would always
 # mark them stale. Their committed copies stay in git and keep being served.
+# teams_index.json (front-office#316) is listed for the same reason: the off-season
+# run rebuilds it (Step 2c) and it is never frozen.
 # forecast_ledger.json IS listed: it is never frozen, and the off-season run
 # refreshes it (results fill-in, restamp) so it never goes stale.
 WEB_DATA_FILES_OFFSEASON <- c(
   WEB_JSON_OFFSEASON_MONITOR,
-  WEB_JSON_FORECAST_LEDGER
+  WEB_JSON_FORECAST_LEDGER,
+  WEB_JSON_TEAMS_INDEX
 )
 
 # ---------------------------------------------------------------------------
@@ -523,7 +532,7 @@ WEB_DATA_LIFECYCLE_REGISTRY <- file.path(MLB_ROOT_DIR, "data", "season_lifecycle
 # season's run replaces its rows, so a season_final hash pin would block the next
 # season's genuine forecasts. They are excluded here, and stay live through
 # WEB_DATA_FILES_OFFSEASON.
-WEB_DATA_CROSS_SEASON_FILES <- basename(WEB_JSON_FORECAST_LEDGER)
+WEB_DATA_CROSS_SEASON_FILES <- basename(c(WEB_JSON_FORECAST_LEDGER, WEB_JSON_TEAMS_INDEX))
 WEB_DATA_SEASON_FILES <- setdiff(c(
   basename(WEB_DATA_FILES),
   basename(c(

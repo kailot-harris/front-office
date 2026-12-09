@@ -6,6 +6,7 @@ import { GitCompare, CheckCircle2, Layers, Download } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
 import { exportToCsv } from '@/lib/exportToCsv';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { FollowedTeamMark, MlbFollowedStyles, followedRow, useMlbFollowed } from '@/components/myTeams/MlbMyTeams';
 
 interface VariantsClientProps {
   teams: TeamProjection[];
@@ -21,6 +22,8 @@ type VariantKey =
 
 export const VariantsClient: React.FC<VariantsClientProps> = ({ teams }) => {
   const [activeVariant, setActiveVariant] = useState<VariantKey>('ensemble');
+  // My Teams (front-office#316): followed MLB teams; none on the server and first paint.
+  const { isFollowed } = useMlbFollowed();
   const [divergenceSort, setDivergenceSort] = useState<'divergence' | 'alpha' | 'wins'>(
     'divergence'
   );
@@ -190,6 +193,7 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams }) => {
 
   return (
     <div className="space-y-6">
+      <MlbFollowedStyles />
       {/* Variant Selector Tabs */}
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-3">
         {(Object.keys(variantDetails) as VariantKey[]).map((key) => {
@@ -323,12 +327,12 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams }) => {
             </thead>
             <tbody className="divide-y divide-slate-800/60 text-sm">
               {sortedDivergenceTeams.map((t) => (
-                <tr key={t.team} className="hover:bg-slate-800/40 transition-colors">
+                <tr key={t.team} {...followedRow(isFollowed(t.team), 'hover:bg-slate-800/40 transition-colors')}>
                   <td className="py-3 px-4">
                     <div className="flex items-center gap-2.5">
                       <TeamLogo team={t.team} size="sm" />
                       <div>
-                        <span className="font-bold text-white"><TeamLink team={t.team}>{t.team_name}</TeamLink></span>
+                        <span className="font-bold text-white"><TeamLink team={t.team}>{t.team_name}</TeamLink><FollowedTeamMark team={t.team} /></span>
                         <span className="text-[11px] sm:text-[10px] font-mono text-slate-400 ml-1.5">
                           ({t.league})
                         </span>
