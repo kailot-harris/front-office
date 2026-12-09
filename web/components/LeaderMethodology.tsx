@@ -7,6 +7,7 @@ import React from 'react';
 import Link from 'next/link';
 import type { LeaderMethodologyMinimum, LeaderMethodologyPayload } from '@/lib/leaderMethodologyTypes';
 import { LeaderMethodologyCharts } from '@/components/LeaderMethodologyCharts';
+import { DefensiveReliabilitySection } from '@/components/DefensiveReliabilitySection';
 
 const card = 'rounded-xl border border-slate-800 bg-surface-raised/60 p-4';
 // `relative` makes the scroll box the containing block for the absolutely
@@ -340,6 +341,8 @@ export function LeaderMethodology({ data }: { data: LeaderMethodologyPayload }) 
           </p>
         </div>
       </section>
+
+      {data.defensive && <DefensiveReliabilitySection study={data.defensive} bars={data.settings.reference_bars} />}
     </article>
   );
 }

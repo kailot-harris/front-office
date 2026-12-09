@@ -121,6 +121,42 @@ for (m in payload$minimums) {
   }
 }
 
+# 4. Defensive measures (front-office#335 RS-1)
+def_path <- file.path(REPO_ROOT, lm_env$LM_DEF_STUDY_REPO_PATH)
+D <- payload$defensive
+ok("defensive block present when the defensive study JSON exists", !file.exists(def_path) || !is.null(D))
+if (!is.null(D)) {
+  def <- jsonlite::fromJSON(def_path, simplifyVector = FALSE)
+  ok("defensive source_sha256 matches the defensive study JSON", identical(D$source_sha256, cfg_env$nba_lifecycle_sha256(def_path)))
+  ok("defensive run is full or reduced and matches n_boot",
+     (identical(D$run, "full") && D$n_boot >= 1000) || (identical(D$run, "reduced") && D$n_boot < 1000))
+  ok("defensive halving method is odd/even, not random", grepl("Odd/even", D$halving_method) && grepl("not random", D$halving_method))
+  ok("22 measured defensive entries (10 player, 10 team, 2 rim proxies)", length(D$stats) == 22L)
+  ok("22 pending entries (20 adjusted, 2 dWPA)", length(D$pending) == 22L &&
+       all(vapply(D$pending, function(p) identical(p$status, "pending"), TRUE)))
+  for (k in names(D$stats)) {
+    st <- D$stats[[k]]; src <- def$stats[[k]]
+    ok(sprintf("%s curves and crossings copied from the study", k),
+       identical(st$split_half, src$split_half) && identical(st$crossings, src$crossings) &&
+         length(st$crossings$split_half) == 4L)
+    sh05 <- lm_env$lm_def_crossing(src, "split_half", 0.5)$point
+    sh07 <- lm_env$lm_def_crossing(src, "split_half", 0.7)$point
+    ok(sprintf("%s recommended minimums equal the split-half 0.5 / 0.7 crossings", k),
+       identical(st$recommended_minimum_early_read, sh05) && identical(st$recommended_minimum_ranked, sh07) &&
+         identical(st$recommended_minimum_status, "recommended, pending owner confirmation"))
+  }
+  ok("never_crosses lists exactly the measures without a 0.5 or 0.7 split-half crossing", {
+    expect <- unlist(lapply(names(def$stats), function(k) c(
+      if (is.null(lm_env$lm_def_crossing(def$stats[[k]], "split_half", 0.5)$point)) paste(k, 0.5),
+      if (is.null(lm_env$lm_def_crossing(def$stats[[k]], "split_half", 0.7)$point)) paste(k, 0.7))))
+    got <- vapply(D$never_crosses, function(n) paste(n$key, n$bar), "")
+    setequal(expect, got)
+  })
+  ok("every never-crossing measure has a starting-estimate test",
+     setequal(unique(vapply(D$never_crosses, `[[`, "", "key")), vapply(D$prior_test, `[[`, "", "key")))
+  ok("owner decisions listed", length(D$owner_decisions_needed) >= 1L)
+}
+
 cat(sprintf("\n%d checks, %d failure(s).\n", checks, failures))
 if (failures > 0L) quit(status = 1L)
 cat("ALL CHECKS PASSED\n")
