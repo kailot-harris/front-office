@@ -138,6 +138,13 @@ export const ROUTES: RouteSpec[] = [
     expectsSearch: false,
   },
   {
+    path: '/track-record',
+    title: 'Track record',
+    heading: 'NBA Track record',
+    dataMarkers: ['Forecast before the game', 'Hindsight: backtest'],
+    expectsSearch: false,
+  },
+  {
     path: '/methodology',
     title: 'Methodology',
     heading: 'Methodology',
