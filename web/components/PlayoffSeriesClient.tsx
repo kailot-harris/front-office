@@ -13,7 +13,6 @@ import { RotationMatchupCard } from '@/components/RotationMatchupCard';
 import { HowToRead } from '@/components/HowToRead';
 import { GlossaryTerm } from '@/components/Glossary';
 import {
-  Swords,
   ArrowRightLeft,
   Sparkles,
   RefreshCw,
@@ -371,9 +370,6 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
           <div>
             <div className="flex items-center gap-2 mb-1.5">
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 flex items-center gap-1 font-mono">
-                <Swords className="w-3.5 h-3.5" /> Postseason Matchup Engine
-              </span>
               <span className="text-xs text-slate-400 font-mono">10,000 Monte Carlo Series</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">

@@ -201,9 +201,6 @@ export const SpatialAnalyticsClient: React.FC<SpatialAnalyticsClientProps> = ({
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 relative z-10">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/10 text-sky-400 border border-sky-500/20">
-                Statcast Spatial Engine
-              </span>
               <span className="text-xs text-slate-400">
                 High-Resolution Optical & Radar Tracking
               </span>

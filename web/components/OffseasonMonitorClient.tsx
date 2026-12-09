@@ -240,10 +240,6 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset }) => {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-              <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/20 font-mono flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>2026–2027 Off-Season Dynamics Monitor</span>
-              </span>
               <span className="text-xs text-slate-400 font-mono">
                 Offseason stage: <span className="text-slate-200 font-semibold">{dataset.activePhase}</span>
               </span>

@@ -2,7 +2,6 @@
 
 import React, { useState, useMemo } from 'react';
 import {
-  Coins,
   Building2,
 } from 'lucide-react';
 import { CbtLeagueOverview } from '@/lib/cbtTypes';
@@ -55,12 +54,6 @@ export const CapSheetClient: React.FC<CapSheetClientProps> = ({ overview }) => {
         <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-sky-400 via-sky-500/40 to-transparent" />
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold">
-              <Coins className="w-3.5 h-3.5" />
-              <span>
-                MLB Competitive Balance Tax (<GlossaryTerm term="CBT" />) & Salary Cap Architect
-              </span>
-            </div>
             <h1 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight">
               <span className="text-sky-400">MLB</span> Franchise Payrolls & Luxury Tax Surcharges
             </h1>
