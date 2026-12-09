@@ -1,6 +1,7 @@
-import { getDefenceDeterrence, getPassingIndex, getPassingMetadata } from '@/lib/data';
+import { getDefenceDeterrence, getPassingIndex, getPassingMetadata, getRushingIndex } from '@/lib/data';
 import { PassingViews } from '@/components/defence/PassingViews';
 import { clientSlice } from '@/lib/defenceDeterrence';
+import { clientIndex } from '@/lib/rusherLanes';
 import PassingExplorerClient from '@/components/PassingExplorerClient';
 import { GlossaryTerm } from '@/components/Glossary';
 import { HowToRead } from '@/components/HowToRead';
@@ -16,6 +17,7 @@ export default function PassingPage() {
   const catalog = getPassingIndex();
   const metadata = getPassingMetadata();
   const deterrence = getDefenceDeterrence();
+  const rushing = getRushingIndex();
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -52,6 +54,7 @@ export default function PassingPage() {
       <PassingViews
         qbView={<PassingExplorerClient catalog={catalog} metadata={metadata} />}
         deterrence={deterrence ? clientSlice(deterrence) : null}
+        rushing={rushing ? clientIndex(rushing) : null}
       />
     </div>
   );

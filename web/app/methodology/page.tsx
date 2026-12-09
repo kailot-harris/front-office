@@ -1,5 +1,5 @@
 import React from 'react';
-import { getDefenceDeterrence, getPlayerDnaProfiles } from '@/lib/data';
+import { getDefenceDeterrence, getPlayerDnaProfiles, getRushingIndex } from '@/lib/data';
 import { cellLabel, STAT_LABEL } from '@/lib/defenceDeterrence';
 import { GlossaryTerm } from '@/components/Glossary';
 import { MethodologyPage, MethodologySection, MethodologyLink } from '@/components/MethodologyNotes';
@@ -23,6 +23,8 @@ const SUB_PAGES: { href: string; label: string }[] = [
 export default function MethodologyHubPage() {
   const dna = getPlayerDnaProfiles();
   const deterrence = getDefenceDeterrence();
+  const rushing = getRushingIndex();
+  const rushWithMinimum = rushing ? rushing.minimums.filter((m) => m.min_carries_early_read !== null) : [];
   const tierOf = (id: string) => deterrence?.reliability.qualifies.find((q) => q.measure_id === id);
   const rankedMeasures = deterrence ? deterrence.reliability.measures.filter((m) => (tierOf(m.measure_id)?.ranked ?? 0) > 0) : [];
   const readable = deterrence
@@ -143,6 +145,42 @@ export default function MethodologyHubPage() {
           <strong>Limits.</strong> Cells and lanes are charted directions and depths, not field coordinates. The data hold no
           information on where defenders lined up, so no figure is tied to any defender or alignment. Game situation is not
           adjusted for beyond comparing the same offences.
+        </p>
+      </MethodologySection>
+
+      <MethodologySection id="run-direction" title="Run direction by rusher">
+        <p>
+          The passing charts page (view &ldquo;Run direction by rusher&rdquo;) and the player panel show, for every rusher with a
+          designed carry this season, his carries in seven lanes from left end to right end, from <code>run_location</code> with{' '}
+          <code>run_gap</code> (the middle is one lane; the same lanes as the defence view above). Designed carries only: no
+          scrambles, kneels or two-point tries. A carry with no recorded lane is counted but has no lane.
+        </p>
+        <p>
+          In each lane the chart gives carries and their share of his laned carries, yards per carry, success rate and{' '}
+          <GlossaryTerm term="EPA" className="text-slate-300" /> per carry, each beside the league figure for the same lane (every
+          rusher&apos;s carries there this season) and the difference from it. A rusher whose carries in a lane went exactly like
+          the league&apos;s shows zero. These describe what happened on his carries, not why: blocking, scheme, the defence and
+          game situation are not adjusted for.
+        </p>
+        <p>
+          <strong>Reliability.</strong> The same split-half method as above, across rushers: each rusher&apos;s games in week
+          order, odd games against even games, the first <em>n</em> carries of each half (in the lane, or in all seven lanes),
+          correlated across at least 30 rushers, then projected to the full sample (Spearman-Brown). The minimum carries for each
+          tier is where that curve first reaches the bar, not chosen by hand, and is published as a proposal for the owner to
+          confirm. At or above the 0.7 minimum a figure is ranked with a percentile; from the 0.5 minimum it is an early read,
+          greyed and unranked; below it the figure is withheld and the lane greyed and labelled with its carries. Carries and
+          shares are counts and are always shown. Only the current season is used.
+        </p>
+        {rushing ? (
+          <p data-testid="run-direction-reliability-summary">
+            This season (through week {rushing.through_week}, {rushing.rushers.length} rushers):{' '}
+            {rushWithMinimum.length
+              ? `${rushWithMinimum.length} of ${rushing.minimums.length} figures reach a minimum.`
+              : `none of the ${rushing.minimums.length} figures (seven lanes and all lanes, three figures each) reaches the 0.5 bar before fewer than 30 rushers have enough carries in both halves, so no minimum is proposed and every rusher's lane efficiency is withheld. Carries and league figures are shown.`}
+          </p>
+        ) : null}
+        <p>
+          <strong>Limits.</strong> Lanes are the run direction and gap recorded in play-by-play, not field coordinates.
         </p>
       </MethodologySection>
 

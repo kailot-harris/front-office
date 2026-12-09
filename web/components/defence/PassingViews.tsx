@@ -2,15 +2,18 @@
 
 /**
  * View switch on /passing (front-office#339): the existing quarterback throw maps stay the
- * default view, unchanged; "Against each defence" adds the defence deterrence view. Not a hub
- * tab and not a sidebar item: a local switch inside the existing page.
+ * default view, unchanged; "Against each defence" adds the defence deterrence view and "Run
+ * direction by rusher" (front-office#340) the rusher lane charts. Not a hub tab and not a
+ * sidebar item: a local switch inside the existing page.
  */
 import React, { useState } from 'react';
 import { DefenceDeterrencePanel } from './DefenceDeterrencePanel';
 import { teamSlice, type DeterrencePayload } from '@/lib/defenceDeterrence';
 import { formatUpdated } from '@/lib/dataStamp';
+import { RunnersView } from '@/components/rushing/RunnersView';
+import type { RushIndex } from '@/lib/rusherLanes';
 
-type View = 'qb' | 'defence';
+type View = 'qb' | 'defence' | 'runners';
 
 export function DefenceDeterrenceView({ data }: { data: DeterrencePayload | null }) {
   const teams = data ? [...data.teams].sort((a, b) => a.team_name.localeCompare(b.team_name)) : [];
@@ -58,7 +61,15 @@ export function DefenceDeterrenceView({ data }: { data: DeterrencePayload | null
   );
 }
 
-export function PassingViews({ qbView, deterrence }: { qbView: React.ReactNode; deterrence: DeterrencePayload | null }) {
+export function PassingViews({
+  qbView,
+  deterrence,
+  rushing = null,
+}: {
+  qbView: React.ReactNode;
+  deterrence: DeterrencePayload | null;
+  rushing?: RushIndex | null;
+}) {
   const [view, setView] = useState<View>('qb');
   const tab = (v: View, label: string) => (
     <button
@@ -78,8 +89,9 @@ export function PassingViews({ qbView, deterrence }: { qbView: React.ReactNode; 
       <div className="flex flex-wrap gap-2" role="group" aria-label="Passing charts view">
         {tab('qb', 'Quarterback throw maps')}
         {tab('defence', 'Against each defence')}
+        {tab('runners', 'Run direction by rusher')}
       </div>
-      {view === 'qb' ? qbView : <DefenceDeterrenceView data={deterrence} />}
+      {view === 'qb' ? qbView : view === 'defence' ? <DefenceDeterrenceView data={deterrence} /> : <RunnersView index={rushing} />}
     </div>
   );
 }

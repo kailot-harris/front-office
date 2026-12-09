@@ -488,6 +488,15 @@ run_stage("build_defence_deterrence.R", "Build Defence Deterrence and Contest (d
           call_fn = "run_build_defence_deterrence",
           output = WEB_JSON_DEFENCE_DETERRENCE)
 
+# Stage 14.4f: Rusher run direction (build_rusher_lanes.R, front-office#340).
+# Must run after Stage 14.1 (CACHE_DNA_PBP) and after the live season lines export above (names,
+# teams and positions come from live_season_lines.json). Writes web/public/data/rushing/<id>.json
+# per rusher and rushing/rushing_index.json (a subfolder of WEB_DATA_DIR, published with
+# PIPELINE_OUTPUT_DIRS; not a WEB_DATA_FILES member), as Stage 14.4e does for defence/.
+run_stage("build_rusher_lanes.R", "Build Rusher Run Direction (rushing/ + rushing/rushing_index.json)",
+          call_fn = "run_build_rusher_lanes",
+          output = WEB_JSON_RUSHING_INDEX)
+
 # Stage 14.5: Landing digest (tools/build_landing_digest.R, NFL_analytics#182-#185)
 # Must run after Stage 14 (reads matchups_current_week.json). Also appends today's
 # power_rating rows to the tracked data/history/ratings_history.csv for movers.

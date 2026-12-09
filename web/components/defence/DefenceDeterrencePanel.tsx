@@ -31,9 +31,9 @@ import {
   type PassCell,
   type RunLane,
 } from '@/lib/defenceDeterrence';
+import { DivergingBar, HATCH, LaneChart, laneCellClasses, type LaneChartItem } from '@/components/lanes/LaneChart';
 
 const STATS: DeterrenceStat[] = ['deterrence', 'success_rate', 'epa_per_play'];
-const HATCH = 'repeating-linear-gradient(45deg, transparent 0 3px, rgb(0 0 0 / 0.35) 3px 5px)';
 
 export interface DefenceDeterrencePanelProps {
   team: DeterrenceTeam;
@@ -48,15 +48,7 @@ type Selected = { family: DeterrenceFamily; id: string } | null;
 
 function Bar({ f, max, orientation }: { f: DeterrenceFigure; max: number; orientation: 'h' | 'v' }) {
   if (f.tier === 'hidden' || f.value === null) return null;
-  const pctLen = Math.min(50, (Math.abs(f.value) / max) * 50);
-  const above = f.value > 0;
-  const colour = f.tier === 'early_read' ? 'bg-slate-500' : above ? 'bg-amber-500' : 'bg-sky-500';
-  const style: React.CSSProperties =
-    orientation === 'h'
-      ? { position: 'absolute', top: 0, bottom: 0, width: `${pctLen}%`, [above ? 'left' : 'right']: '50%' }
-      : { position: 'absolute', left: 0, right: 0, height: `${pctLen}%`, [above ? 'bottom' : 'top']: '50%' };
-  if (above) style.backgroundImage = HATCH;
-  return <span aria-hidden="true" className={`${colour} rounded-sm`} style={style} data-direction={above ? 'above' : 'below'} />;
+  return <DivergingBar value={f.value} max={max} muted={f.tier === 'early_read'} orientation={orientation} />;
 }
 
 function FigureText({ f, stat }: { f: DeterrenceFigure; stat: DeterrenceStat }) {
@@ -79,16 +71,7 @@ function TierNote({ f }: { f: DeterrenceFigure }) {
   return null;
 }
 
-function cellClasses(f: DeterrenceFigure, selected: boolean): string {
-  const base = 'relative flex flex-col items-center justify-center gap-0.5 p-2 text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400';
-  const tier =
-    f.tier === 'ranked'
-      ? 'bg-slate-900 border border-slate-600'
-      : f.tier === 'early_read'
-        ? 'bg-slate-900/60 border border-dashed border-slate-600 opacity-90'
-        : 'bg-slate-950 border border-dotted border-slate-700';
-  return `${base} ${tier} ${selected ? 'ring-2 ring-indigo-400' : ''}`;
-}
+const cellClasses = (f: DeterrenceFigure, selected: boolean): string => laneCellClasses(f.tier, selected);
 
 function PassGrid({
   cells,
@@ -152,7 +135,7 @@ function PassGrid({
   );
 }
 
-function LaneChart({
+function RunLaneChart({
   lanes,
   stat,
   selected,
@@ -163,44 +146,34 @@ function LaneChart({
   selected: Selected;
   onSelect: (s: Selected) => void;
 }) {
-  const byId = new Map(lanes.map((c) => [c.id, c]));
   const max = scaleMax(lanes, stat);
+  const items: LaneChartItem[] = lanes.map((c) => {
+    const f = c[stat];
+    return {
+      id: c.id,
+      label: cellLabel(c.id),
+      tier: f.tier,
+      title: figureTooltip('run', c.id, stat, f),
+      srText: figureSentence('run', c.id, stat, f),
+      bar: <Bar f={f} max={max} orientation="v" />,
+      figure: <FigureText f={f} stat={stat} />,
+      footer: (
+        <>
+          <TierNote f={f} />
+          <span className="text-[11px] text-slate-400">{c.plays} runs</span>
+        </>
+      ),
+    };
+  });
   return (
-    <div className="rounded-lg border border-emerald-900/60 bg-emerald-950/20 p-2" data-testid="deterrence-run-lanes">
-      <div className="grid grid-cols-7 gap-1" role="group" aria-label="Run lanes from left end to right end">
-        {RUN_LANE_ORDER.map((id) => {
-          const c = byId.get(id);
-          if (!c) return <div key={id} />;
-          const f = c[stat];
-          const isSel = selected?.family === 'run' && selected.id === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              className={`${cellClasses(f, isSel)} min-h-[9rem] justify-between`}
-              title={figureTooltip('run', id, stat, f)}
-              aria-pressed={isSel}
-              data-testid="deterrence-run-lane"
-              data-lane={id}
-              data-tier={f.tier}
-              onClick={() => onSelect(isSel ? null : { family: 'run', id })}
-            >
-              <span className="text-[11px] leading-tight text-slate-400">{cellLabel(id)}</span>
-              <span className="sr-only">{figureSentence('run', id, stat, f)}</span>
-              <span className="relative block h-12 w-3" aria-hidden="true">
-                <span className="absolute inset-x-0 top-1/2 h-px -translate-x-1 bg-slate-500" style={{ width: '1.25rem' }} />
-                <Bar f={f} max={max} orientation="v" />
-              </span>
-              <FigureText f={f} stat={stat} />
-              <span className="flex flex-col items-center">
-                <TierNote f={f} />
-                <span className="text-[11px] text-slate-400">{c.plays} runs</span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
+    <LaneChart
+      order={RUN_LANE_ORDER}
+      items={items}
+      selectedId={selected?.family === 'run' ? selected.id : null}
+      onSelect={(id) => onSelect(id ? { family: 'run', id } : null)}
+      testId="deterrence-run-lanes"
+      laneTestId="deterrence-run-lane"
+    />
   );
 }
 
@@ -301,7 +274,7 @@ export function DefenceDeterrencePanel({ team, season, throughWeek, limits, head
           <p className="text-sm text-slate-300" data-testid="deterrence-run-sentence">
             {stat === 'deterrence' ? headlineSentence(team, 'run') : `${STAT_LABEL[stat]} by lane, against this defence compared with the same offences against other defences.`}
           </p>
-          <LaneChart lanes={team.run_lanes} stat={stat} selected={selected} onSelect={setSelected} />
+          <RunLaneChart lanes={team.run_lanes} stat={stat} selected={selected} onSelect={setSelected} />
         </section>
       </div>
       {selected && selectedCell ? <DetailPanel family={selected.family} cell={selectedCell} stat={stat} /> : null}

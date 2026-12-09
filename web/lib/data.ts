@@ -19,6 +19,7 @@ import {
 } from './types';
 import type { PlayerLeadersPayload } from './playerLeadersTypes';
 import type { DeterrencePayload } from './defenceDeterrence';
+import type { RushIndex } from './rusherLanes';
 import type { MomentumPayload } from './momentumTypes';
 import type { MomentumMethodologyPayload } from './momentumMethodologyTypes';
 import { parseLiveWpModel, type LiveWpModel } from './live/situationWp';
@@ -123,6 +124,17 @@ export function getDefenceDeterrence(): DeterrencePayload | null {
     return readJsonFile<DeterrencePayload>('defence/defence_deterrence.json');
   } catch (error) {
     console.error('Error reading defence/defence_deterrence.json:', error);
+    return null;
+  }
+}
+
+// Rusher run direction index (front-office#340), in the rushing/ subfolder beside one file per
+// rusher. A missing file shows an "unavailable" note instead of failing the build.
+export function getRushingIndex(): RushIndex | null {
+  try {
+    return readJsonFile<RushIndex>('rushing/rushing_index.json');
+  } catch (error) {
+    console.error('Error reading rushing/rushing_index.json:', error);
     return null;
   }
 }

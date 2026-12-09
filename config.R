@@ -1062,6 +1062,28 @@ DETERRENCE_SEED      <- 339L
 DETERRENCE_GRID_FAMILY_PLAYS <- c(25, seq(50, 300, 25))  # deterrence: all opponent passes / runs
 DETERRENCE_GRID_CELL_PLAYS   <- c(5, seq(10, 150, 10))   # contest: opponent plays in the cell/lane
 
+# ------------------------------------------------------------------------------------------
+# Rusher run direction (front-office#340, NF-2; build_rusher_lanes.R)
+# ------------------------------------------------------------------------------------------
+# Lanes: the same seven lanes as the defence view above (DETERRENCE_RUN_LANES, from
+# run_location with run_gap; middle is one lane). Tiers use the same owner bars
+# (DETERRENCE_RANK_AT / DETERRENCE_EARLY_AT). Minimum carries are NOT set here: the builder
+# derives them each run with the leader reliability study's split-half method
+# (tools/leader_reliability_study.R, NFL_analytics#229), across rushers, current season only.
+# The settings are the study's own: MIN_PLAYERS = 30 rushers per curve point and its carries
+# grid GRID_CARRIES for the all-lanes figure; the per-lane grid starts lower because a lane
+# holds a fraction of a rusher's carries.
+RUSH_LANES_MIN_RUSHERS_PER_POINT <- 30L
+RUSH_LANES_N_BOOT    <- as.integer(Sys.getenv("RUSH_LANES_N_BOOT", "1000"))
+RUSH_LANES_SEED      <- 340L
+RUSH_LANES_GRID_OVERALL_CARRIES <- c(10, seq(20, 160, 10))   # = study GRID_CARRIES, per half
+RUSH_LANES_GRID_LANE_CARRIES    <- c(5, seq(10, 80, 5))      # carries in one lane, per half
+# Published like passing/ + passing_index.json, but in one subfolder of WEB_DATA_DIR (as
+# defence/ for #339): one file per rusher plus rushing/rushing_index.json. Published with
+# PIPELINE_OUTPUT_DIRS; not a WEB_DATA_FILES / data_manifest member.
+WEB_RUSHING_DIR         <- file.path(WEB_DATA_DIR, "rushing")
+WEB_JSON_RUSHING_INDEX  <- file.path(WEB_RUSHING_DIR, "rushing_index.json")
+
 # Note: WEB_JSON_PASSING_INDEX, WEB_JSON_PASSING_METADATA,
 # WEB_JSON_CLUTCH_LEVERAGE_METRICS, and WEB_JSON_PLAYER_DNA_PROFILES are
 # intentionally excluded from WEB_DATA_FILES because tools/publish_web.R's

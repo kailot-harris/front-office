@@ -18,6 +18,7 @@ import type { ClutchProfile, PassingCatalogEntry, PlayerDnaDataset, PlayerDnaPro
 import type { LeaderCard, LeaderFormat, PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
 import { isClutchQualified } from '@/components/playerDetail/clutchFormat';
 import { qbIdIndex, qbKey } from '@/components/playerDetail/playerIds';
+import type { RushIndex, RushIndexEntry } from '@/lib/rusherLanes';
 
 /** The published files the panel reads, relative to /data/. */
 export const PLAYER_PAYLOADS = {
@@ -28,6 +29,8 @@ export const PLAYER_PAYLOADS = {
   leaders: 'player_leaders.json',
   seasonLines: 'live_season_lines.json',
   qbRosters: 'live_qb_rosters.json',
+  /** Run direction index (front-office#340); the lane chart loads rushing/<id>.json itself. */
+  rushing: 'rushing/rushing_index.json',
 } as const;
 
 /** live_season_lines.json: a columnar `players` block (one array per column). */
@@ -52,6 +55,8 @@ export interface PlayerPayloads {
   leaders: PlayerLeadersPayload | null;
   seasonLines: SeasonLinesPayload | null;
   qbRosters: QbRostersPayload | null;
+  /** Optional so callers that predate front-office#340 need not pass it. */
+  rushing?: RushIndex | null;
 }
 
 /** One player's row of live_season_lines.json. */
@@ -100,6 +105,8 @@ export interface PlayerDetail {
   passing: PassingCatalogEntry | null;
   /** League-leader top 10s the player is in: player_leaders.json. */
   leaders: PlayerLeaderEntry[] | null;
+  /** Run direction by lane: rushing/rushing_index.json (front-office#340). */
+  rushing?: { entry: RushIndexEntry; season: number; throughWeek: number } | null;
 }
 
 const allNull = (values: unknown[]) => values.every((v) => v === null || v === undefined);
@@ -214,6 +221,7 @@ export function buildPlayerDetail(id: string, payloads: PlayerPayloads): PlayerD
   const passing = payloads.passing?.find((p) => p.player_id === id) ?? null;
   const seasonRow = payloads.seasonLines ? seasonLineFor(payloads.seasonLines, id) : null;
   const leaders = payloads.leaders ? leaderEntries(payloads.leaders, id) : [];
+  const rushEntry = payloads.rushing?.rushers.find((r) => r.player_id === id) ?? null;
 
   // player_qb_profiles.json has no id: match through the clutch row's (name, team).
   let qb: QbProfile | null = null;
@@ -230,6 +238,7 @@ export function buildPlayerDetail(id: string, payloads: PlayerPayloads): PlayerD
     (payloads.leaders && leaderIdentity(payloads.leaders, id)) ||
     (seasonRow && { name: seasonRow.name, team: seasonRow.team, position: seasonRow.position }) ||
     (payloads.qbRosters && rosterIdentity(payloads.qbRosters, id)) ||
+    (rushEntry && { name: rushEntry.player_name, team: rushEntry.team, position: rushEntry.position ?? '' }) ||
     null;
   if (!identity || !identity.name) return null;
 
@@ -259,6 +268,10 @@ export function buildPlayerDetail(id: string, payloads: PlayerPayloads): PlayerD
     clutch: clutch && !clutchIsEmpty(clutch) ? clutch : null,
     passing: passing && passing.total_passes > 0 ? passing : null,
     leaders: leaders.length > 0 ? leaders : null,
+    rushing:
+      rushEntry && payloads.rushing && rushEntry.carries > 0
+        ? { entry: rushEntry, season: payloads.rushing.season, throughWeek: payloads.rushing.through_week }
+        : null,
   };
 }
 
@@ -299,6 +312,7 @@ export async function loadPlayerPayloads(): Promise<PlayerPayloads> {
     leaders: isObj(raw.leaders) && Array.isArray(raw.leaders.cards) ? (raw.leaders as unknown as PlayerLeadersPayload) : null,
     seasonLines: isObj(raw.seasonLines) && isObj(raw.seasonLines.players) ? (raw.seasonLines as unknown as SeasonLinesPayload) : null,
     qbRosters: isObj(raw.qbRosters) && isObj(raw.qbRosters.teams) ? (raw.qbRosters as unknown as QbRostersPayload) : null,
+    rushing: isObj(raw.rushing) && Array.isArray(raw.rushing.rushers) ? (raw.rushing as unknown as RushIndex) : null,
   };
 }
 
