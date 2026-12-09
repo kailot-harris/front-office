@@ -517,6 +517,135 @@ minutes. Set it back to `self-hosted` when the host is healthy.
 Jobs queued while the host is off wait up to about 24 hours, then fail. Re-run
 them after the host is back, or after clearing the variable.
 
+## Game-end watch timer
+
+front-office#349. A systemd timer on this host dispatches front-office's
+`game-end-watch.yml` every 15 minutes, **17:00-11:59 UTC** (1 pm-8 am ET),
+and alerts a desktop-only Discord webhook when the dispatch fails or the
+watch has not succeeded recently. GitHub's own `*/15` schedule on the workflow
+stays as a backup; GitHub often starts scheduled runs late or skips them.
+
+It only dispatches a workflow that runs on GitHub-hosted runners. Never
+register a runner against front-office.
+
+Files, in `ops/game-end-timer/`:
+
+| File | Installed to |
+|---|---|
+| `heartbeat.sh` (dispatch, then heartbeat) | `/usr/local/lib/fo-game-end-timer/heartbeat.sh` |
+| `fo-game-end-timer.service` (oneshot, runs as the CI user) | `/etc/systemd/system/` |
+| `fo-game-end-timer.timer` (`OnCalendar=*-*-* 00..11,17..23:00/15:00 UTC`) | `/etc/systemd/system/` |
+| `install.sh` | not installed; run once from a checkout |
+
+The calendar is in UTC, so daylight saving time does not move it.
+`Persistent=false`: a tick missed while the machine was off is not run late.
+
+### What each tick does
+
+1. Outside 17:00-11:59 UTC: exit, send nothing.
+2. `gh workflow run game-end-watch.yml -R kailot-harris/front-office`. The
+   watcher decides whether there is work; a tick with no due games finishes in
+   about 20 s and deploys nothing.
+3. If the dispatch worked, look up the newest **successful** Game-end watch
+   run of any event type. Older than 2 hours (or none) is a failure.
+4. Alert once per failure kind per 2 hours. When a later tick is clean, send
+   one "recovered" message naming the kinds that cleared.
+
+Failure kinds: `dispatch-auth` (401), `dispatch-forbidden` (403),
+`dispatch-workflow-disabled`, `dispatch-not-found`, `dispatch-network`,
+`gh-logged-out` (no token, or gh asks for a login), `dispatch-failed` (other),
+the same set prefixed `run-list-` when the run lookup fails, and
+`no-successful-run-2h`. A message holds only the time, the kind and a link
+(the workflow page, or the last successful run). It never includes the token
+or gh's error text; that goes to the journal.
+
+Alert state lives in `~/.local/state/fo-game-end-timer/` (one `active-<kind>`
+file per open failure, holding the time of its last alert). If Discord itself
+is down, the kind stays open and the alert goes out on the next tick that can
+reach Discord.
+
+### Token and webhook (the owner creates both)
+
+- **Token:** a fine-grained personal access token for
+  **kailot-harris/front-office only**, with **Actions: read and write** and no
+  other permission. Do not reuse `SUBTREE_TOKEN`.
+- **Webhook:** a new Discord webhook used only by this desktop. Do not reuse or
+  copy the laptop's publish webhook, so either can be revoked alone.
+
+As the CI user:
+
+```sh
+mkdir -p ~/.config/fo-game-end-timer
+install -m 600 /dev/null ~/.config/fo-game-end-timer/env
+nano ~/.config/fo-game-end-timer/env
+```
+
+```sh
+GH_TOKEN=github_pat_...
+DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/...
+```
+
+The script refuses to run (exit 2, nothing dispatched) if the file is missing
+or its mode is not 600 or 400. Keep the file out of every git checkout.
+
+### Install and enable
+
+From a checkout of this repo on the host:
+
+```sh
+sudo ops/game-end-timer/install.sh "$USER"   # copies files, daemon-reload, does not enable
+/usr/local/lib/fo-game-end-timer/heartbeat.sh --test-alert   # one Discord message
+sudo systemctl start fo-game-end-timer.service                 # one tick now (inside the window)
+journalctl -u fo-game-end-timer -n 20
+sudo systemctl enable --now fo-game-end-timer.timer
+systemctl list-timers fo-game-end-timer.timer
+```
+
+`install.sh` runs `systemd-analyze verify` on both units and prints the next
+four tick times. Re-run it after changing any file in `ops/game-end-timer/`.
+
+### How to check
+
+- `systemctl list-timers fo-game-end-timer.timer` shows the next tick.
+- `journalctl -u fo-game-end-timer --since today` shows each tick: "dispatched
+  game-end-watch.yml", then "last successful run Ns ago".
+- `gh run list -R kailot-harris/front-office --workflow game-end-watch.yml --event workflow_dispatch`
+  shows a run about every 15 minutes inside the window.
+- Test the alert path end to end: revoke the token (or put a wrong one in the
+  env file). The next tick sends exactly one `dispatch-auth` alert and later
+  ticks stay quiet. Restore the token: the next tick sends one "recovered".
+- Tests (no GitHub or Discord calls): `bash ops/game-end-timer/tests/run_tests.sh`.
+
+### Pause, rotate, remove
+
+- **Pause:** `sudo systemctl stop fo-game-end-timer.timer` (until the next
+  boot), or `sudo systemctl disable --now fo-game-end-timer.timer` (until
+  re-enabled). GitHub's schedule keeps the watch running meanwhile. Never
+  disable the `game-end-watch.yml` workflow to pause the timer.
+- **Rotate the token:** create the new token, replace `GH_TOKEN` in the env
+  file, then `sudo systemctl start fo-game-end-timer.service` and check the
+  journal. Revoke the old token afterwards. No restart is needed: each tick
+  reads the file.
+- **Remove:** `sudo systemctl disable --now fo-game-end-timer.timer`, then
+  delete the two units and `/usr/local/lib/fo-game-end-timer/`, and run
+  `sudo systemctl daemon-reload`.
+
+### Expected behaviour that is not a failure
+
+- **Overlapping ticks.** The workflow's `concurrency: game-end-watch`
+  (`cancel-in-progress: false`) queues one run and drops extras, so the timer
+  and GitHub's schedule can both fire safely.
+- **A tick during the deploy gap** sees the live digest still pending and asks
+  for another refresh. No change means no commit.
+- **Staggered finals** cancel earlier deploys; "cancelled" is not a failure and
+  never triggers an alert by itself: only 2 hours with no successful run does.
+- **Overtime** triggers an early refresh and then a later one.
+- **Postponed games** stop being retried 6 hours after their expected end
+  (`RETRY_CAP_MS` in `tools/game_end_watch.mjs`).
+- **Off-season** ticks do nothing and still succeed.
+- **MLB** is not watched by `game_end_watch.mjs`; it needs its own design
+  before its season.
+
 ## Measurements
 
 To be filled in during cutover (#154): wall-clock time per job and peak memory

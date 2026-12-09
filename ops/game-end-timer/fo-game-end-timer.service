@@ -1,0 +1,18 @@
+# front-office#349: one Game-end watch tick from the desktop (WSL Ubuntu, the
+# CI runner host). Started by fo-game-end-timer.timer; install with
+# ops/game-end-timer/install.sh, which fills in the CI user.
+# Logs: journalctl -u fo-game-end-timer
+[Unit]
+Description=Front Office Game-end watch tick (dispatch and heartbeat)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=__CI_USER__
+ExecStart=/usr/local/lib/fo-game-end-timer/heartbeat.sh
+TimeoutStartSec=120
+# The script reads its token and webhook from the user's own
+# ~/.config/fo-game-end-timer/env; nothing secret lives in this unit.
+NoNewPrivileges=true
+PrivateTmp=true
