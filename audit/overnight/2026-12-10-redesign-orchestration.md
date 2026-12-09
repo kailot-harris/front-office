@@ -27,7 +27,7 @@ The owner approved every merge below in this lane's session. All of them went th
 | NBA_analytics#445 | MT-1 shared UI sync into NBA (#312) | `30292f82` |
 | MLB-Analytics#239 | MT-1 shared UI sync into MLB (#312) | `6cb6b12f` |
 | front-office#369 | MT-1: My Teams shared storage, hook, follow button, highlight, picker (#312). Merged after the subtree pull (sync run 48326977933, deploy run 48327081102) | `e5a50a9f` |
-| NFL_analytics#355 | MT-3: NFL My Teams (#314), with the hydration-fix sync | `28224849` |
+| NFL_analytics#355 | MT-3: NFL My Teams (#314). It went in without the hydration-fix sync (an earlier version of this note said otherwise); NFL_analytics#359 adds it | `28224849` |
 | MLB-Analytics#241 | Hydration-fix sync into MLB (front-office#370) | `0b8c7c3d` |
 | NBA_analytics#450 | MT-2: NBA My Teams (#313), with the hydration-fix sync | `5977fec7` |
 | WNBA_analytics#340 | MT-4: WNBA My Teams (#315), with the hydration-fix sync. The player-panel axe test timed out twice under load and passed on a quiet re-run | `5b89e737` |
@@ -38,10 +38,12 @@ Each merge into the aggregator `main` deployed the site (#345, #347, #361, #366,
 
 ## Open, approved to merge on green
 
-- **front-office#370, shared `<style>` hydration fix.** All four sports have the synced copy. Merges after the subtree pull brings all four mirrors in line.
+- **front-office#370, shared `<style>` hydration fix.** NBA, WNBA and MLB have the synced copy; NFL gets it in NFL_analytics#359 (live NFL team pages throw React #418/#425 until then). MLB's copy already includes the detail-panel widen toggle from another session's shared-UI release (MLB-Analytics#245, stacked on #370), so MLB will differ from `shared-ui/` until that release's aggregator PR merges. Merges after the subtree pull brings all four mirrors in line.
 - **#329, the duplicate NBA sidebar entry.** Not started yet.
 
 ## Found and fixed along the way
+
+- **Subtree pull after the My Teams merges** (sync run 48354854366, deploy run 48354946111): all four `teams_index.json` files are live (NBA 30, NFL 32, WNBA 15, MLB 30) and the search index has 1,573 entries, 107 of them teams.
 
 - **Shared Follow button hydration errors (React #418/#425)** on static-export team pages: React escaped the `<style>` text on the server. Fixed in front-office#370 with `dangerouslySetInnerHTML` and a test that forbids `<style>{...}</style>` in shared components.
 - **NBA#449 first CI run:** the /momentum/methodology page printed a bare "null". The methods text was reworded before merging.
