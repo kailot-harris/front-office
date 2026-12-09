@@ -24,7 +24,7 @@
  * Update it together with the next real sync to all four sports.
  */
 import { createHash } from 'node:crypto';
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -33,14 +33,53 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = process.env.SHARED_UI_SRC ? resolve(process.env.SHARED_UI_SRC) : join(ROOT, 'shared-ui');
 const args = process.argv.slice(2);
 const check = args[0] === '--check';
-const targets = check ? args.slice(1) : args;
+const mirrorsMode = args[0] === '--mirrors';
+const targets = (check || mirrorsMode) ? args.slice(1) : args;
 if (targets.length === 0) {
-  console.error('usage: node tools/sync-fo-shared-ui.mjs [--check] <sport web dir> [...]');
+  console.error('usage: node tools/sync-fo-shared-ui.mjs [--check | --mirrors] <sport web dir> [...]');
   process.exit(2);
 }
+const sha = (p) => createHash('sha256').update(readFileSync(p)).digest('hex');
+
+// --mirrors: the copies must agree with EACH OTHER and with their own
+// lib/fo-shared.json, but not necessarily with shared-ui/ on this branch.
+// This is the required CI check. Comparing against shared-ui/ would go red on
+// every shared-UI change until all four sports re-sync and the subtree pulls
+// land, so that comparison (--check) runs advisory-only in CI.
+// Release order for a shared-UI change: (1) PR here changing shared-ui/;
+// (2) sync from that branch into each sport worktree, merge the four sport PRs;
+// (3) subtree pulls land here; (4) merge the shared-ui/ PR once --check is green.
+if (mirrorsMode) {
+  const seen = [];
+  let bad = 0;
+  for (const web of targets.map((t) => resolve(t))) {
+    const mf = join(web, 'lib/fo-shared.json');
+    if (!existsSync(mf)) { console.error(`DRIFT ${web}\n  missing lib/fo-shared.json`); bad++; continue; }
+    const text = readFileSync(mf, 'utf8');
+    const problems = [];
+    let files = {};
+    try { files = JSON.parse(text).files || {}; } catch { problems.push('unreadable lib/fo-shared.json'); }
+    for (const [to, h] of Object.entries(files)) {
+      const p = join(web, to);
+      if (!existsSync(p)) problems.push(`missing ${to}`);
+      else if (sha(p) !== h) problems.push(`differs from its manifest ${to}`);
+    }
+    const dir = join(web, 'components/fo-shared');
+    if (existsSync(dir)) for (const f of readdirSync(dir)) {
+      if (!(`components/fo-shared/${f}` in files)) problems.push(`extra components/fo-shared/${f}`);
+    }
+    if (seen.length && seen[0].text !== text) problems.push(`manifest differs from ${seen[0].web}`);
+    seen.push({ web, text });
+    if (problems.length) { bad++; console.error(`DRIFT ${web}\n  ${problems.join('\n  ')}`); }
+    else console.log(`ok    ${web}`);
+  }
+  process.exit(bad ? 1 : 0);
+}
 if (!check) {
-  const mirrors = ['mlb', 'nba', 'nfl', 'wnba'].map((s) => join(ROOT, s).toLowerCase());
-  for (const t of targets.map((x) => resolve(x).toLowerCase())) {
+  // realpath both sides so a junction or symlink into a mirror is caught too.
+  const real = (p) => (existsSync(p) ? realpathSync(p) : resolve(p)).toLowerCase();
+  const mirrors = ['mlb', 'nba', 'nfl', 'wnba'].map((s) => real(join(ROOT, s)));
+  for (const t of targets.map(real)) {
     if (mirrors.some((m) => t === m || t.startsWith(m + '\\') || t.startsWith(m + '/'))) {
       console.error(`refusing to write into this repo's subtree mirror: ${t}\n` +
         'sync into a sport-repo worktree instead; the mirror updates on the next subtree pull.');
@@ -49,7 +88,6 @@ if (!check) {
   }
 }
 
-const sha = (p) => createHash('sha256').update(readFileSync(p)).digest('hex');
 const FILES = [
   ...readdirSync(SRC).filter((f) => statSync(join(SRC, f)).isFile()).sort()
     .map((f) => [f, `components/fo-shared/${f}`]),

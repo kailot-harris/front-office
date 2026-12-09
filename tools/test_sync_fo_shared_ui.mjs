@@ -64,6 +64,38 @@ test('refuses to write into the subtree mirrors', () => {
   assert.match(r.stderr, /refusing to write/);
 });
 
+test('--mirrors passes when copies agree even if shared-ui/ moved on, fails on a hand edit', () => {
+  const a = scratchWeb(), b = scratchWeb();
+  run([a]); run([b]);
+  // shared-ui/ changes on a branch: --check goes red, --mirrors stays green.
+  const src = scratchSrc();
+  appendFileSync(join(src, 'index.ts'), '\n');
+  assert.equal(run(['--check', a], { SHARED_UI_SRC: src }).status, 1);
+  assert.equal(run(['--mirrors', a, b], { SHARED_UI_SRC: src }).status, 0);
+  // A hand edit in one sport's copy fails --mirrors.
+  appendFileSync(join(b, 'components/fo-shared/HubTabs.tsx'), '\n// hand edit\n');
+  const r = run(['--mirrors', a, b]);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /differs from its manifest components\/fo-shared\/HubTabs.tsx/);
+});
+
+test('--mirrors fails when one sport synced a different version', () => {
+  const a = scratchWeb(), b = scratchWeb();
+  run([a]);
+  const src = scratchSrc();
+  appendFileSync(join(src, 'index.ts'), '\n');
+  run([b], { SHARED_UI_SRC: src });
+  const r = run(['--mirrors', a, b]);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /manifest differs from/);
+});
+
+test('the four subtree mirrors agree with each other', () => {
+  const webs = ['mlb', 'nba', 'nfl', 'wnba'].map((s) => join(ROOT, s, 'web'));
+  const r = run(['--mirrors', ...webs]);
+  assert.equal(r.status, 0, r.stderr);
+});
+
 test('the four subtree mirrors match shared-ui/', () => {
   const webs = ['mlb', 'nba', 'nfl', 'wnba'].map((s) => join(ROOT, s, 'web'));
   const r = run(['--check', ...webs]);
