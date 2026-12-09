@@ -289,6 +289,16 @@ if %ERRORLEVEL% neq 0 (
     exit /b %ERRORLEVEL%
 )
 
+REM Step 2c: My Teams team list (front-office#316). Rebuilds teams_index.json, a live
+REM file off-season too (WEB_DATA_FILES_OFFSEASON), so Step 3's freshness gates see it
+REM as current. Offline: it reads tools/export_web_data.R and the published data only.
+echo [%DATE% %TIME%] [INFO] [schedule_weekly_offseason.bat] Step 2c: Running tools/build_teams_index.R... >> "%RUN_LOG%"
+"%RSCRIPT%" --vanilla tools/build_teams_index.R >> "%RUN_LOG%" 2>&1
+if %ERRORLEVEL% neq 0 (
+    echo [%DATE% %TIME%] [ERROR] [schedule_weekly_offseason.bat] tools/build_teams_index.R failed with exit code %ERRORLEVEL%. >> "%RUN_LOG%"
+    exit /b %ERRORLEVEL%
+)
+
 REM Step 3: Publish web artifacts and promote staged baseline
 REM ORIGIN_BEFORE is the Step 4 gate's "before" value: publish_web.R pushes with
 REM `git push origin HEAD`, which also moves refs/remotes/origin/main, so a

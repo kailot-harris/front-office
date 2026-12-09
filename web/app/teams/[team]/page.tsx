@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { TeamPageLayout, type TeamPageSection } from '@/components/fo-shared/TeamPageLayout';
+import { FollowButton } from '@/components/fo-shared/FollowButton';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import { PlayerName } from '@/components/playerDetail/PlayerName';
@@ -316,6 +317,10 @@ export default function TeamPage({ params }: { params: { team: string } }) {
           <>
             {p ? <span>{p.division}</span> : null}
             <DataFreshness generatedAt={standingGeneratedAt} source={DATA_SOURCES.standings} />
+            {/* My Teams (front-office#316): shared toggle; shows "Follow" until hydration. */}
+            <div className="mt-2">
+              <FollowButton sport="mlb" team={team} teamName={name} />
+            </div>
           </>
         }
         sections={sections}

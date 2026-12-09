@@ -23,6 +23,7 @@ import { BASE_PATH } from '@/lib/basePath';
 import { exportToCsv } from '@/lib/exportToCsv';
 import { useTableScrollHint } from '@/lib/useTableScrollHint';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { TeamOptions } from '@/components/myTeams/MlbMyTeams';
 
 interface PlayersClientProps {
   players: PlayerProjection[];
@@ -355,11 +356,16 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players: initialPl
             className="bg-surface border border-slate-800 text-xs text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-500"
           >
             <option value="All">All 30 Clubs</option>
-            {teams.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
+            {/* My Teams (front-office#316): followed clubs first; unchanged when none. */}
+            <TeamOptions
+              items={teams}
+              teamOf={(t) => t}
+              renderOption={(t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              )}
+            />
           </select>
 
           {/* Pitcher Role filter (shown whenPitchers tab is active) */}

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "sport": "mlb",
-  "generated_at": "2026-12-08T15:39:20Z",
+  "generated_at": "2026-12-09T15:35:36Z",
   "schedule_through_date": "2026-10-24",
   "datasets": [
     {
@@ -283,6 +283,20 @@
       "final_through_date": "2026-10-24",
       "frozen_sha256": "cc7e8f50e827e8878874466944cdf208bfd837e162d375118b130757d4961e46",
       "frozen_at": "2026-11-24T14:03:01Z"
+    },
+    {
+      "file": "teams_index.json",
+      "generated_at": "2026-12-09T15:35:17Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "75f7f9c428192f08703e33f219bd29479d74c73e3191b07cf61544b04be220b1",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "description": "List of MLB teams with their abbreviations and names, for choosing teams to follow (My Teams).",
+      "coverage_note": "team list (abbreviations and names); no game dates in content",
+      "static": false,
+      "static_reason": null,
+      "builder": "tools/write_data_manifest.R",
+      "lifecycle": "live"
     },
     {
       "file": "variant_comparison.json",

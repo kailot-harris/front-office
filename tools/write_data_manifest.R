@@ -135,6 +135,7 @@ DM_DESCRIPTIONS <- list(
   "projections_season_teams.json"    = "Team season projections from the season simulation: projected wins, playoff and title chances (Season Standings page).",
   "spatial_index.json"               = "List of players with Statcast spatial data, with sample sizes (Spatial Analytics page).",
   "statcast_spatial_analytics.json"  = "Statcast spray charts, strike-zone, pitch movement and defensive positioning summaries (Spatial Analytics page).",
+  "teams_index.json"                 = "List of MLB teams with their abbreviations and names, for choosing teams to follow (My Teams).",
   "variant_comparison.json"          = "Side-by-side results of alternative model versions (Model Variants page).",
   "visual_media_index.json"          = "Index of charts and animations (Visual Gallery page).",
   "world_series.json"                = "World Series schedule, games and results (Postseason & Bullpen page)."
@@ -154,6 +155,7 @@ DM_NOT_GAME_DATED <- c(
   "projections_season_teams.json"    = "team projection table; no game dates in content",
   "spatial_index.json"               = "index of per-player spatial files; no game dates in content",
   "statcast_spatial_analytics.json"  = "season-aggregate Statcast spatial metrics; no game dates in content",
+  "teams_index.json"                 = "team list (abbreviations and names); no game dates in content",
   "variant_comparison.json"          = "per-variant grading of the season's games; month labels only, no game dates in content",
   "visual_media_index.json"          = "media inventory (per-item build stamps); content carries no game date"
 )

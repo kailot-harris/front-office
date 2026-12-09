@@ -29,6 +29,7 @@ import { DataFreshness, payloadGeneratedAt } from '@/components/DataFreshness';
 import { DATA_SOURCES } from '@/lib/dataSources';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import { PlayerName } from '@/components/playerDetail/PlayerName';
+import { TeamOptions } from '@/components/myTeams/MlbMyTeams';
 
 interface SpatialAnalyticsClientProps {
   data: StatcastSpatialData;
@@ -339,11 +340,16 @@ export const SpatialAnalyticsClient: React.FC<SpatialAnalyticsClientProps> = ({
                   onChange={(e) => setSelectedPark(e.target.value)}
                   className="bg-surface border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-sky-500"
                 >
-                  {Object.entries(data.tier1_spray.park_dimensions).map(([code, p]) => (
-                    <option key={code} value={code}>
-                      {p.team === 'MLB' ? 'League Average (30 Parks)' : `${p.team} - ${p.park}`}
-                    </option>
-                  ))}
+                  {/* My Teams (front-office#316): followed teams' parks first; unchanged when none. */}
+                  <TeamOptions
+                    items={Object.entries(data.tier1_spray.park_dimensions)}
+                    teamOf={([, p]) => (p.team === 'MLB' ? null : p.team)}
+                    renderOption={([code, p]) => (
+                      <option key={code} value={code}>
+                        {p.team === 'MLB' ? 'League Average (30 Parks)' : `${p.team} - ${p.park}`}
+                      </option>
+                    )}
+                  />
                 </select>
               </div>
 

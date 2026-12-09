@@ -22,6 +22,7 @@ import { onTabListKeyDown } from '@/lib/tabKeys';
 import { classifySlate } from '@/lib/classifySlate';
 import { GlossaryTerm } from '@/components/Glossary';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { FollowedTeamMark, MlbFollowedStyles, followedRow, useMlbFollowed } from '@/components/myTeams/MlbMyTeams';
 import { useDetailQuery } from '@/components/fo-shared/DetailPanel';
 import {
   GameDetailPanel,
@@ -55,6 +56,8 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ index, initialMa
   const [selectedWeek, setSelectedWeek] = useState<number>(index.active_week);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
+  // My Teams (front-office#316): followed MLB teams; none on the server and first paint.
+  const { isFollowed } = useMlbFollowed();
 
   // Slates fetched so far, keyed by week. Seeded with the one the server
   // inlined, so the opening view needs no request.
@@ -219,6 +222,7 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ index, initialMa
 
   return (
     <div className="space-y-6">
+      <MlbFollowedStyles />
       {/* Slate Ribbon */}
       <div className="bg-surface-raised/80 border border-slate-800 rounded-xl p-3 space-y-2">
         <div className="flex items-center gap-2">
@@ -507,7 +511,10 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ index, initialMa
                   return (
                     <tr
                       key={m.game_pk}
-                      className="hover:bg-slate-800/40 transition-colors cursor-pointer"
+                      {...followedRow(
+                        isFollowed(m.away_team) || isFollowed(m.home_team),
+                        'hover:bg-slate-800/40 transition-colors cursor-pointer',
+                      )}
                       data-testid="matchup-row"
                       data-game-pk={m.game_pk}
                       onClick={(e) =>
@@ -537,6 +544,7 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ index, initialMa
                           <TeamLogo team={m.away_team} size="xs" />
                           <span className="font-bold text-white whitespace-nowrap">
                             <TeamLink team={m.away_team}>{m.away_team}</TeamLink>
+                            <FollowedTeamMark team={m.away_team} />
                           </span>
                         </div>
                       </td>
@@ -546,6 +554,7 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ index, initialMa
                           <TeamLogo team={m.home_team} size="xs" />
                           <span className="font-bold text-white whitespace-nowrap">
                             <TeamLink team={m.home_team}>{m.home_team}</TeamLink>
+                            <FollowedTeamMark team={m.home_team} />
                           </span>
                         </div>
                       </td>

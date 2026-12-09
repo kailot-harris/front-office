@@ -13,6 +13,7 @@ import { HowToRead } from '@/components/HowToRead';
 import { MethodologyLink } from '@/components/MethodologyNotes';
 import { GlossaryTerm } from '@/components/Glossary';
 import { DataFreshness, payloadGeneratedAt } from '@/components/DataFreshness';
+import { FollowedTeamMark, MlbFollowedStyles, followedRow, useMlbFollowed } from '@/components/myTeams/MlbMyTeams';
 
 interface CapSheetClientProps {
   overview: CbtLeagueOverview;
@@ -22,6 +23,8 @@ export const CapSheetClient: React.FC<CapSheetClientProps> = ({ overview }) => {
   const [selectedTeamAbbr, setSelectedTeamAbbr] = useState<string>('LAD');
   const [selectedTierFilter, setSelectedTierFilter] = useState<string>('ALL');
   const [leagueFilter, setLeagueFilter] = useState<'ALL' | 'AL' | 'NL'>('ALL');
+  // My Teams (front-office#316): followed MLB teams; none on the server and first paint.
+  const { isFollowed } = useMlbFollowed();
 
   const selectedTeam = useMemo(() => {
     return (
@@ -49,6 +52,7 @@ export const CapSheetClient: React.FC<CapSheetClientProps> = ({ overview }) => {
 
   return (
     <div className="space-y-6 max-w-7xl mx-auto pb-12">
+      <MlbFollowedStyles />
       {/* Hero Header */}
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/40 border border-slate-800 p-6 md:p-8 shadow-2xl">
         <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-sky-400 via-sky-500/40 to-transparent" />
@@ -157,11 +161,14 @@ export const CapSheetClient: React.FC<CapSheetClientProps> = ({ overview }) => {
                   <button
                     key={team.teamAbbr}
                     onClick={() => setSelectedTeamAbbr(team.teamAbbr)}
-                    className={`w-full text-left p-3 rounded-lg transition-all flex items-center justify-between gap-3 ${
-                      isSelected
-                        ? 'bg-sky-950/60 border border-sky-500/40 shadow-md shadow-sky-500/10'
-                        : 'hover:bg-slate-800/40 border border-transparent'
-                    }`}
+                    {...followedRow(
+                      isFollowed(team.teamAbbr),
+                      `w-full text-left p-3 rounded-lg transition-all flex items-center justify-between gap-3 ${
+                        isSelected
+                          ? 'bg-sky-950/60 border border-sky-500/40 shadow-md shadow-sky-500/10'
+                          : 'hover:bg-slate-800/40 border border-transparent'
+                      }`,
+                    )}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <span className="font-mono text-xs text-slate-400 w-5 flex-shrink-0">
@@ -171,6 +178,7 @@ export const CapSheetClient: React.FC<CapSheetClientProps> = ({ overview }) => {
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-white text-sm truncate">
                             {team.fullName}
+                            <FollowedTeamMark team={team.teamAbbr} />
                           </span>
                           <span className="font-mono text-[10.5px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-300">
                             {team.teamAbbr}

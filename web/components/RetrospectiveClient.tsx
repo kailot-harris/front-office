@@ -18,6 +18,7 @@ import { ClassificationPanel } from '@/components/ClassificationPanel';
 import { TeamProjection, ModelDiagnostics, PostseasonOpsData } from '@/lib/types';
 import { DataFreshness, payloadGeneratedAt } from '@/components/DataFreshness';
 import { DATA_SOURCES } from '@/lib/dataSources';
+import { FollowedTeamMark, MlbFollowedStyles, followedRow, useMlbFollowed } from '@/components/myTeams/MlbMyTeams';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 
 interface RetrospectiveClientProps {
@@ -57,6 +58,8 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
   cbtSheet,
 }) => {
   const [activeTab, setActiveTab] = useState<'champions' | 'calibration' | 'payroll' | 'outliers'>('champions');
+  // My Teams (front-office#316): followed MLB teams; none on the server and first paint.
+  const { isFollowed } = useMlbFollowed();
 
   // Find Brewers & Rays data
   const mil = useMemo(() => teams.find((t) => t.team === 'MIL'), [teams]);
@@ -105,6 +108,7 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
 
   return (
     <div className="space-y-8 pb-12">
+      <MlbFollowedStyles />
       {/* Hero Header */}
       <section className="relative overflow-hidden rounded-2xl border border-amber-500/30 bg-gradient-to-br from-slate-900 via-slate-900/90 to-amber-950/20 p-6 sm:p-8 text-white shadow-xl">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -392,15 +396,18 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
                   {efficiencyList.map((row, idx) => (
                     <tr
                       key={row.team}
-                      className={`hover:bg-slate-800/40 transition-colors ${
-                        row.team === 'MIL' ? 'bg-amber-500/10' : row.team === 'TB' ? 'bg-sky-500/10' : ''
-                      }`}
+                      {...followedRow(
+                        isFollowed(row.team),
+                        `hover:bg-slate-800/40 transition-colors ${
+                          row.team === 'MIL' ? 'bg-amber-500/10' : row.team === 'TB' ? 'bg-sky-500/10' : ''
+                        }`,
+                      )}
                     >
                       <td className="py-3 px-4 font-bold text-slate-400">#{idx + 1}</td>
                       <td className="py-3 px-4 font-sans font-semibold text-white">
                         <div className="flex items-center gap-2">
                           <TeamLogo team={row.team} size="sm" />
-                          <span><TeamLink team={row.team}>{row.fullName}</TeamLink></span>
+                          <span><TeamLink team={row.team}>{row.fullName}</TeamLink><FollowedTeamMark team={row.team} /></span>
                           {row.team === 'MIL' && (
                             <span className="text-[11px] sm:text-[10px] font-mono px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">
                               WS Champ

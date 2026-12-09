@@ -20,6 +20,7 @@ import {
 import { DataFreshness, payloadGeneratedAt } from '@/components/DataFreshness';
 import { DATA_SOURCES } from '@/lib/dataSources';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { TeamOptions } from '@/components/myTeams/MlbMyTeams';
 
 interface PlayoffSeriesClientProps {
   catalog: PlayoffMatchupsCatalog;
@@ -442,11 +443,16 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
               onChange={(e) => setTeamACode(e.target.value)}
               className="w-full bg-transparent text-white font-bold text-sm sm:text-base focus:outline-none cursor-pointer truncate"
             >
-              {teamsList.map((t) => (
-                <option key={t.teamAbbr} value={t.teamAbbr} className="bg-surface-raised text-white">
-                  {t.fullName} ({t.regularWins} Proj Wins)
-                </option>
-              ))}
+              {/* My Teams (front-office#316): followed teams first; unchanged when none. */}
+              <TeamOptions
+                items={teamsList}
+                teamOf={(t) => t.teamAbbr}
+                renderOption={(t) => (
+                  <option key={t.teamAbbr} value={t.teamAbbr} className="bg-surface-raised text-white">
+                    {t.fullName} ({t.regularWins} Proj Wins)
+                  </option>
+                )}
+              />
             </select>
             <div className="flex items-center gap-2 text-[11px] text-slate-400 font-mono mt-0.5">
               <span>Elo: <strong className="text-white">{profileA.baseElo}</strong></span>
@@ -500,11 +506,16 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
               onChange={(e) => setTeamBCode(e.target.value)}
               className="w-full bg-transparent text-white font-bold text-sm sm:text-base focus:outline-none cursor-pointer truncate"
             >
-              {teamsList.map((t) => (
-                <option key={t.teamAbbr} value={t.teamAbbr} className="bg-surface-raised text-white">
-                  {t.fullName} ({t.regularWins} Proj Wins)
-                </option>
-              ))}
+              {/* My Teams (front-office#316): followed teams first; unchanged when none. */}
+              <TeamOptions
+                items={teamsList}
+                teamOf={(t) => t.teamAbbr}
+                renderOption={(t) => (
+                  <option key={t.teamAbbr} value={t.teamAbbr} className="bg-surface-raised text-white">
+                    {t.fullName} ({t.regularWins} Proj Wins)
+                  </option>
+                )}
+              />
             </select>
             <div className="flex items-center gap-2 text-[11px] text-slate-400 font-mono mt-0.5">
               <span>Elo: <strong className="text-white">{profileB.baseElo}</strong></span>

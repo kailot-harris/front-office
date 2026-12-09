@@ -28,6 +28,7 @@ import { MethodologyLink } from '@/components/MethodologyNotes';
 import { GlossaryTerm } from '@/components/Glossary';
 import { onTabListKeyDown } from '@/lib/tabKeys';
 import { PlayerName } from '@/components/playerDetail/PlayerName';
+import { TeamOptions } from '@/components/myTeams/MlbMyTeams';
 
 type EditionData = OffseasonMonitorDataset['editions'][number] & {
   totalConfirmedCount?: number;
@@ -617,11 +618,16 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset }) => {
                 className="bg-surface border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 focus:outline-none focus:border-sky-400 font-mono"
               >
                 <option value="all">All Clubs ({currentEdition.confirmedChanges.length})</option>
-                {confirmedTeams.map((tm) => (
-                  <option key={tm} value={tm}>
-                    {tm} ({confirmedTeamCounts[tm] || 0})
-                  </option>
-                ))}
+                {/* My Teams (front-office#316): followed clubs first; unchanged when none. */}
+                <TeamOptions
+                  items={confirmedTeams}
+                  teamOf={(tm) => tm}
+                  renderOption={(tm) => (
+                    <option key={tm} value={tm}>
+                      {tm} ({confirmedTeamCounts[tm] || 0})
+                    </option>
+                  )}
+                />
               </select>
 
               <select
