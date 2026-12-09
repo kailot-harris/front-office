@@ -837,6 +837,11 @@ FORWARD_LOG_QB_CHANGE <- file.path("data", "history", "qb_change_forward_log.csv
 MOMENTUM_RANK_HISTORY <- file.path("data", "history", "momentum_rank_history.csv")
 PIPELINE_OUTPUT_FILES <- c(file.path("data", "history", "ratings_history.csv"), FORWARD_LOG_QB_CHANGE,
                            MOMENTUM_RANK_HISTORY)
+# Defence deterrence and contest (front-office#339, NF-1), written by build_defence_deterrence.R
+# (Stage 14.4e). Kept in a subfolder of WEB_DATA_DIR, like games/ and week_attribution/: it is
+# published with PIPELINE_OUTPUT_DIRS but is not (yet) a WEB_DATA_FILES / data_manifest member.
+WEB_DEFENCE_DIR <- file.path(WEB_DATA_DIR, "defence")
+WEB_JSON_DEFENCE_DETERRENCE <- file.path(WEB_DEFENCE_DIR, "defence_deterrence.json")
 WEB_GAMES_DIR    <- file.path(WEB_DATA_DIR, "games")
 WEB_ATTRIBUTION_DIR <- file.path(WEB_DATA_DIR, "week_attribution")
 
@@ -998,6 +1003,34 @@ LEADERS_MIN_TARGETS_RECEIVING_RATES <- 80L
 # nflverse players table (pfr_id -> gsis_id link for snap counts and Pro Football Reference
 # rows, as in the study), refreshed by build_player_leaders.R at most once a day.
 CACHE_LEADERS_PLAYERS <- file.path(CACHE_DIR, "leaders_players.rds")
+
+# ------------------------------------------------------------------------------------------
+# Defence deterrence and contest (front-office#339, NF-1; build_defence_deterrence.R)
+# ------------------------------------------------------------------------------------------
+# Pass grid: pass_location (left/middle/right) x pass_length (short/deep), as charted in the
+# nflverse play-by-play. Run lanes: run_location with run_gap, middle is one lane.
+DETERRENCE_PASS_DIRECTIONS <- c("left", "middle", "right")
+DETERRENCE_PASS_DEPTHS     <- c("short", "deep")
+DETERRENCE_PASS_CELLS <- as.vector(t(outer(DETERRENCE_PASS_DEPTHS, DETERRENCE_PASS_DIRECTIONS, paste, sep = "_")))
+DETERRENCE_RUN_LANES  <- c("left_end", "left_tackle", "left_guard", "middle",
+                           "right_guard", "right_tackle", "right_end")
+# Reliability rule (owner, 2026-12-09, front-office#339): ranked and flaggable at split-half
+# agreement >= 0.7; 0.5-0.7 shown greyed, unranked, "early read" with its sample count; below
+# 0.5 hidden. These are owner numbers, not derived; do not edit without a new owner decision.
+DETERRENCE_RANK_AT  <- 0.7
+DETERRENCE_EARLY_AT <- 0.5
+# Minimum samples are NOT set here: build_defence_deterrence.R derives them each run with the
+# leader reliability study's method (tools/leader_reliability_study.R, NFL_analytics#229, which
+# repeats NBA_analytics#253): odd/even games split, first n units of each half, Pearson across
+# teams, Spearman-Brown to 2n, first grid point reaching the bar. The settings below are the
+# study's own settings carried over (MIN_PLAYERS = 30 per curve point, 1000 bootstrap
+# resamples); the grids are in plays per half and stop near the largest half a 17-game season
+# can hold.
+DETERRENCE_MIN_TEAMS_PER_POINT <- 30L
+DETERRENCE_N_BOOT    <- as.integer(Sys.getenv("DETERRENCE_N_BOOT", "1000"))
+DETERRENCE_SEED      <- 339L
+DETERRENCE_GRID_FAMILY_PLAYS <- c(25, seq(50, 300, 25))  # deterrence: all opponent passes / runs
+DETERRENCE_GRID_CELL_PLAYS   <- c(5, seq(10, 150, 10))   # contest: opponent plays in the cell/lane
 
 # Note: WEB_JSON_PASSING_INDEX, WEB_JSON_PASSING_METADATA,
 # WEB_JSON_CLUTCH_LEVERAGE_METRICS, and WEB_JSON_PLAYER_DNA_PROFILES are

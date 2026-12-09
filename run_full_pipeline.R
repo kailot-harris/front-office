@@ -470,6 +470,14 @@ run_stage("export_live_season_lines.R", "Export Live Season Lines (live_season_l
           call_fn = "run_export_live_season_lines",
           output = WEB_JSON_LIVE_SEASON_LINES, strict_output = TRUE)
 
+# Stage 14.4e: Defence deterrence and contest (build_defence_deterrence.R, front-office#339).
+# Must run after Stage 14.1 (refreshes CACHE_DNA_PBP, the current-season play-by-play it reads).
+# Writes web/public/data/defence/defence_deterrence.json (a subfolder of WEB_DATA_DIR, published
+# with PIPELINE_OUTPUT_DIRS; not a WEB_DATA_FILES member).
+run_stage("build_defence_deterrence.R", "Build Defence Deterrence and Contest (defence/defence_deterrence.json)",
+          call_fn = "run_build_defence_deterrence",
+          output = WEB_JSON_DEFENCE_DETERRENCE)
+
 # Stage 14.5: Landing digest (tools/build_landing_digest.R, NFL_analytics#182-#185)
 # Must run after Stage 14 (reads matchups_current_week.json). Also appends today's
 # power_rating rows to the tracked data/history/ratings_history.csv for movers.

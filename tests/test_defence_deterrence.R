@@ -1,0 +1,164 @@
+# ==============================================================================
+# tests/test_defence_deterrence.R
+# Offline tests for build_defence_deterrence.R and defence_deterrence.json (front-office#339).
+#   1. Classification: 6 pass cells from pass_location x pass_length; 7 run lanes from
+#      run_location with run_gap (middle is one lane); anything else has no cell.
+#   2. Synthetic: a defence whose opponents behave exactly as they do against everyone else
+#      gets a zero shift on every statistic.
+#   3. Opponent weighting: the expected share / rate weights each opponent by its plays in
+#      this defence's sample (hand-computed case), and the comparison excludes this defence.
+#   4. Bootstrap weights reproduce the unweighted result at multiplicity 1; halves are the
+#      odd and even games in week order.
+#   5. Tier rule: owner bars, full-sample agreement AND sample minimum.
+#   6. The published JSON (when present): 32 teams, 6 cells, 7 lanes, generated_at, an
+#      interval for every shown figure, tiers consistent with data in `reliability`, no
+#      defender names, no betting terms.
+# Runs via:  Rscript tests/test_defence_deterrence.R
+# ==============================================================================
+
+suppressPackageStartupMessages(library(jsonlite))
+root_dir <- if (file.exists("config.R")) getwd() else if (file.exists("../config.R")) normalizePath("..", winslash = "/") else getwd()
+setwd(root_dir)
+source("config.R")
+source("build_defence_deterrence.R")
+
+failures <- 0L
+ok <- function(label, cond, detail = NULL) {
+  pass <- isTRUE(cond)
+  cat(sprintf("[%s] %s%s\n", if (pass) "PASS" else "FAIL", label, if (!is.null(detail)) paste0("  -- ", detail) else ""))
+  if (!pass) failures <<- failures + 1L
+}
+near <- function(a, b, tol = 1e-9) isTRUE(all(abs(a - b) < tol))
+
+# ---- 1. Classification --------------------------------------------------------
+ok("pass cells: 6 cells in config", identical(DETERRENCE_PASS_CELLS,
+   c("short_left", "short_middle", "short_right", "deep_left", "deep_middle", "deep_right")))
+ok("run lanes: 7 lanes left end to right end", length(DETERRENCE_RUN_LANES) == 7L &&
+   DETERRENCE_RUN_LANES[1] == "left_end" && DETERRENCE_RUN_LANES[7] == "right_end")
+ok("pass cell classification",
+   identical(deter_classify_pass_cell(c("left", "Middle", "right", NA, "left"), c("deep", "short", "deep", "short", NA)),
+             c("deep_left", "short_middle", "deep_right", NA, NA)))
+ok("run lane classification",
+   identical(deter_classify_run_lane(c("left", "middle", "right", "right", "left", NA), c("end", NA, "guard", NA, "tackle", "end")),
+             c("left_end", "middle", "right_guard", NA, "left_tackle", NA)))
+
+# ---- Synthetic helpers --------------------------------------------------------
+TEAMS <- c("A", "B", "C", "D")
+CATS <- c("x", "y")
+mk <- function(off, def, cat, n, success = 0, epa = 0, game = paste(off, def), week = 1) {
+  data.frame(posteam = rep(off, n), defteam = rep(def, n), cat = rep(cat, n), success = rep(success, n),
+             epa = rep(epa, n), game_id = rep(game, n), week = rep(week, n), play_id = seq_len(n),
+             stringsAsFactors = FALSE)
+}
+
+# ---- 2. Equal-to-league defence gives zero shift ------------------------------
+# Every offence throws 30% to x (success 0.5, EPA 0.2) and 70% to y (success 0.4, EPA -0.1)
+# against every defence, with different volumes per pairing.
+rows <- list()
+for (o in TEAMS) for (d in setdiff(TEAMS, o)) {
+  k <- match(o, TEAMS) + match(d, TEAMS)   # volume differs by pairing; mix does not
+  rows[[length(rows) + 1]] <- rbind(mk(o, d, "x", 15L * k, 1, 0.4), mk(o, d, "x", 15L * k, 0, 0),
+                                    mk(o, d, "y", 28L * k, 1, 0.1), mk(o, d, "y", 42L * k, 0, -0.3))
+}
+eq <- do.call(rbind, rows)
+tot <- deter_totals(eq, CATS, TEAMS)
+for (di in seq_along(TEAMS)) {
+  m <- deter_measures(eq[eq$defteam == TEAMS[di], ], deter_baseline_excluding(tot, di), TEAMS, CATS)
+  ok(sprintf("equal-to-league defence %s: zero shift on all statistics", TEAMS[di]),
+     near(deter_shift(m, "deterrence"), 0) && near(deter_shift(m, "success_rate"), 0) && near(deter_shift(m, "epa_per_play"), 0),
+     sprintf("det=%s sr=%s", paste(round(deter_shift(m, "deterrence"), 12), collapse = ","),
+             paste(round(deter_shift(m, "success_rate"), 12), collapse = ",")))
+}
+
+# ---- 3. Opponent weighting (hand-computed) ------------------------------------
+# Defence A faces B (10 plays, all to x) and C (30 plays, all to y).
+# Against everyone else: B throws to x 50% of the time, C 10%.
+w <- rbind(
+  mk("B", "A", "x", 10, success = 1, epa = 0.5),
+  mk("C", "A", "y", 30, success = 0, epa = -0.2),
+  mk("B", "D", "x", 20, success = 0, epa = 0.1), mk("B", "D", "y", 20, success = 1, epa = 0.3),
+  mk("C", "D", "x", 5, success = 1, epa = 1.0), mk("C", "D", "y", 45, success = 1, epa = 0.2),
+  mk("D", "B", "x", 4, success = 0, epa = 0), mk("D", "B", "y", 4, success = 0, epa = 0))
+tw <- deter_totals(w, CATS, TEAMS)
+bA <- deter_baseline_excluding(tw, 1L)
+ok("baseline excludes this defence: B's share to x against others is 0.5", near(bA$share[2, 1], 0.5))
+ok("baseline excludes this defence: C's share to x against others is 0.1", near(bA$share[3, 1], 0.1))
+mA <- deter_measures(w[w$defteam == "A", ], bA, TEAMS, CATS)
+# Expected x share = (10 * 0.5 + 30 * 0.1) / 40 = 0.2; observed = 10 / 40 = 0.25 -> +5.0 points.
+ok("deterrence weights opponents by plays: expected 20%, observed 25%, shift +5.0",
+   near(mA$share_exp[1], 0.2) && near(mA$share_obs[1], 0.25) && near(deter_shift(mA, "deterrence")[1], 5))
+# Contest in x: only B has plays in x against A (10); B's success in x against others = 0 -> expected 0,
+# observed 1 -> +100 points; EPA expected 0.1, observed 0.5 -> +0.4.
+ok("contest compares the same offences in the cell", near(deter_shift(mA, "success_rate")[1], 100) &&
+   near(deter_shift(mA, "epa_per_play")[1], 0.4))
+# Contest in y: only C (30 plays); C's success in y against others = 1 -> shift -100; EPA 0.2 -> -0.4.
+ok("contest in y: shift -100 points, EPA -0.4", near(deter_shift(mA, "success_rate")[2], -100) &&
+   near(deter_shift(mA, "epa_per_play")[2], -0.4))
+# A different volume mix changes only the weights: 30 B plays and 10 C plays -> expected (15 + 1) / 40 = 0.4.
+w2 <- rbind(w[!(w$defteam == "A"), ], mk("B", "A", "x", 30), mk("C", "A", "y", 10))
+m2 <- deter_measures(w2[w2$defteam == "A", ], deter_baseline_excluding(deter_totals(w2, CATS, TEAMS), 1L), TEAMS, CATS)
+ok("weights follow the opponents' plays in the sample", near(m2$share_exp[1], 0.4))
+
+# ---- 4. Bootstrap weights and halves -------------------------------------------
+sA <- w[w$defteam == "A", ]
+ok("unit weights equal the unweighted measures",
+   isTRUE(all.equal(deter_measures(sA, bA, TEAMS, CATS, w = rep(1, nrow(sA))), mA)))
+ok("weight 2 on every play leaves shares and rates unchanged",
+   isTRUE(all.equal(deter_measures(sA, bA, TEAMS, CATS, w = rep(2, nrow(sA)))$share_obs, mA$share_obs)))
+hp <- rbind(mk("B", "A", "x", 2, game = "g1", week = 1), mk("C", "A", "x", 2, game = "g2", week = 2),
+            mk("B", "A", "y", 2, game = "g3", week = 3), mk("C", "A", "y", 2, game = "g4", week = 4))
+h <- deter_halves(hp[c(7:8, 1:6), ])
+ok("halves: odd games (weeks 1, 3) and even games (weeks 2, 4)",
+   setequal(unique(h$A$game_id), c("g1", "g3")) && setequal(unique(h$B$game_id), c("g2", "g4")))
+
+# ---- 5. Tier rule ------------------------------------------------------------------
+ok("owner bars", DETERRENCE_RANK_AT == 0.7 && DETERRENCE_EARLY_AT == 0.5)
+ok("ranked needs agreement >= 0.7 and the ranked minimum", deter_tier(400, 100, 300, 0.75) == "ranked")
+ok("agreement 0.6 caps at early read", deter_tier(400, 100, 300, 0.6) == "early_read")
+ok("below the early minimum is hidden", deter_tier(50, 100, 300, 0.9) == "hidden")
+ok("agreement below 0.5 is hidden whatever the sample", deter_tier(1000, 10, 20, 0.49) == "hidden")
+ok("no minimum reached on the grid is hidden", deter_tier(1000, NULL, NULL, 0.9) == "hidden")
+
+# ---- 6. Published JSON ---------------------------------------------------------------
+path <- WEB_JSON_DEFENCE_DETERRENCE
+if (!file.exists(path)) {
+  cat(sprintf("[SKIP] %s not present\n", path))
+} else {
+  raw <- paste(readLines(path, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+  j <- fromJSON(raw, simplifyVector = FALSE)
+  ok("generated_at is UTC ISO-8601", grepl("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$", j$generated_at))
+  ok("current season only", j$season == CURRENT_SEASON)
+  ok("32 teams, all of NFL_TEAMS", length(j$teams) == 32L && setequal(vapply(j$teams, `[[`, "", "team"), names(NFL_TEAMS)))
+  ok("6 pass cells and 7 run lanes per team",
+     all(vapply(j$teams, function(t) length(t$pass_grid) == 6L && length(t$run_lanes) == 7L, logical(1))))
+  rel <- setNames(j$reliability$measures, vapply(j$reliability$measures, `[[`, "", "measure_id"))
+  ok("reliability covers 39 measures (6 x 3 + 7 x 3)", length(rel) == 39L)
+  bad <- character(0)
+  for (t in j$teams) for (fam in c("pass", "run")) {
+    cells <- if (fam == "pass") t$pass_grid else t$run_lanes
+    for (c in cells) {
+      if (!is.numeric(c$plays)) bad <- c(bad, sprintf("%s %s plays", t$team, c$id))
+      for (s in DETER_STATS) {
+        f <- c[[s]]; r <- rel[[paste(fam, c$id, s, sep = ".")]]
+        shown <- f$tier != "hidden"
+        if (shown && (is.null(f$value) || is.null(f$lo) || is.null(f$hi))) bad <- c(bad, sprintf("%s %s %s no interval", t$team, c$id, s))
+        if (!shown && !is.null(f$value)) bad <- c(bad, sprintf("%s %s %s hidden value published", t$team, c$id, s))
+        if (f$tier == "ranked" && (is.null(r$full_season$r_sb) || r$full_season$r_sb < 0.7 || f$sample < r$min_sample_ranked || is.null(f$percentile)))
+          bad <- c(bad, sprintf("%s %s %s ranked without qualifying", t$team, c$id, s))
+        if (f$tier == "early_read" && (is.null(r$full_season$r_sb) || r$full_season$r_sb < 0.5 || f$sample < r$min_sample_early_read || !is.null(f$percentile)))
+          bad <- c(bad, sprintf("%s %s %s early read inconsistent", t$team, c$id, s))
+      }
+    }
+  }
+  ok("every shown figure has an interval; tiers follow the reliability data", !length(bad), paste(head(bad, 5), collapse = "; "))
+  ok("no defender or player fields (key names)", !grepl('"[a-z_]*(player|defender|gsis|passer|rusher)[a-z_]*":', raw, ignore.case = TRUE))
+  ok("no betting terms", !grepl("\\b(bet|bets|betting|wager|stake|moneyline|parlay|sportsbook|bookmaker|vig|vigorish|gambling|spread|spreads|over/under|implied_probability|market_odds)\\b", raw, ignore.case = TRUE))
+}
+
+# ---- Static checks on the builder ------------------------------------------------------
+src <- paste(readLines("build_defence_deterrence.R", warn = FALSE), collapse = "\n")
+ok("builder reads only the current-season cache", grepl("CACHE_DNA_PBP", src) && !grepl("load_pbp\\(seasons\\s*=\\s*[0-9]", src))
+ok("builder has no betting terms", !grepl("\\b(bet|bets|betting|wager|moneyline|parlay|sportsbook|bookmaker|gambling|spread)\\b", src, ignore.case = TRUE))
+
+cat(sprintf("\n%d failure(s)\n", failures))
+if (failures > 0) quit(status = 1)

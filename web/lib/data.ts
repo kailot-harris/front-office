@@ -18,6 +18,7 @@ import {
   VariantComparison,
 } from './types';
 import type { PlayerLeadersPayload } from './playerLeadersTypes';
+import type { DeterrencePayload } from './defenceDeterrence';
 import type { MomentumPayload } from './momentumTypes';
 import type { MomentumMethodologyPayload } from './momentumMethodologyTypes';
 import { parseLiveWpModel, type LiveWpModel } from './live/situationWp';
@@ -113,6 +114,17 @@ export function getSalaryCapData(): SalaryCapDataset {
 
 export function getPassingIndex(): PassingCatalogEntry[] {
   return readJsonFile<PassingCatalogEntry[]>('passing_index.json');
+}
+
+// Defence deterrence and contest (front-office#339), in the defence/ subfolder. A missing
+// file shows an "unavailable" note instead of failing the build.
+export function getDefenceDeterrence(): DeterrencePayload | null {
+  try {
+    return readJsonFile<DeterrencePayload>('defence/defence_deterrence.json');
+  } catch (error) {
+    console.error('Error reading defence/defence_deterrence.json:', error);
+    return null;
+  }
 }
 
 export function getPassingMetadata(): PassingMetadata {
