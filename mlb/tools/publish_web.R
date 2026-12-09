@@ -779,7 +779,10 @@ source("config.R")
     # freshness-checked files, so it has to be added to the staged paths here.
     # It used to be left out, which is why it stayed untracked: the live site
     # 404'd on it and the contract tests that read it failed in a fresh clone.
-    stage_rel <- off_rel
+    # Stage only the off-season files that exist: `git add` fails on a missing
+    # path, and a checkout may not have every file yet (for example the forecast
+    # ledger, MLB-Analytics#217, before its first build).
+    stage_rel <- off_rel[file.exists(WEB_DATA_FILES_OFFSEASON)]
     if (file.exists(WEB_JSON_OFFSEASON_ARCHIVE)) {
       stage_rel <- c(stage_rel, .pw_rel_to_repo(WEB_JSON_OFFSEASON_ARCHIVE, repo_root))
     }

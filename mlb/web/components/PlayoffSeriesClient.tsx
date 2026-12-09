@@ -190,7 +190,7 @@ export function simulateClientFallback(
     const hfaAdj = isHome ? hfaElo : -hfaElo;
     const { starter: spA, isFallback: spAIsFallback } = resolveStarter(pA, spSlot[g]);
     const { starter: spB, isFallback: spBIsFallback } = resolveStarter(pB, spSlot[g]);
-    const rgsDiff = spA.rGS != null && spB.rGS != null ? 4.7 * (spA.rGS - spB.rGS) : 0;
+    const rgsDiff = spA.rGS != null && spB.rGS != null ? 3.5 * (spA.rGS - spB.rGS) : 0; // 3.5 = MLB_ELO_STARTING_PITCHER_BLEND_COEF in config.R (#231)
 
     const totalDiff = baseEloDiff + hfaAdj + rgsDiff + mismatchElo;
     const pWin = 1 / (1 + Math.pow(10, -totalDiff / 400));

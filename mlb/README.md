@@ -24,7 +24,7 @@ The engine executes as a staged DAG orchestrator with staleness validation and d
 | **3** | `mlb_injury_scraper.R` | ESPN MLB injury report scraper with player card ID parsing. |
 | **4** | `mlb_id_crosswalk.R` | 5-way crosswalk join across MLBAM, FanGraphs, Baseball-Reference, Retrosheet, and ESPN IDs. |
 | **5** | `mlb_pythag_baseline.R` | David Smyth's Pythagenpat variable-exponent run-expectation baseline ($G^{0.287}$). |
-| **6** | `mlb_elo_engine.R` | 4-factor team Elo rating engine (HFA, rest, travel, and Tangotiger rolling starter rGS adjustment). |
+| **6** | `mlb_elo_engine.R` | 4-factor team Elo rating engine (HFA, rest, travel, and Tangotiger rolling starter rGS adjustment), with season-to-season rating carry-over and a pitcher prior from earlier seasons. Settings and evidence: [`docs/MLB_GAME_MODEL.md`](docs/MLB_GAME_MODEL.md). |
 | **7** | `mlb_marcel_baseline.R` | Tom Tango's 3-year Marcel projection system (5/4/3 weights, regression to mean, age curve). |
 | **8** | `mlb_bayes_pooling.R` | Closed-form empirical Bayes partial pooling (Beta-Binomial rates, Normal-Normal continuous stats). |
 | **9** | `mlb_bullpen_fatigue.R` | Relief-pitcher cumulative pitch counts, consecutive-day appearances, and velocity decline tracking. |

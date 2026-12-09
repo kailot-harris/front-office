@@ -229,16 +229,42 @@ MLB_PYTHAG_EXPONENT <- 1.79
 MLB_PYTHAGENPAT_POWER <- 0.268
 
 # Elo constants (FiveThirtyEight methodology).
-# Home field is derived by tools/derive_mlb_constants.R from the 2024 home win
-# rate. Travel, rest, the starter blend and the Game Score weights were typed in
-# from 538's and Tango's published values, not derived; the engine applies the
-# travel term as a fixed travel_coef * 500^(1/3) on every road team (no
-# distance). tools/study_mlb_constants.R refits each one and grades typed vs
-# refit out of sample: docs/MLB_CONSTANTS_STUDY.md.
-MLB_ELO_HOME_FIELD_ADVANTAGE        <- 14.9  # Empirical 2024 home win% = 52.14% -> 14.9 Elo points
+# Travel, rest and the Game Score weights were typed in from 538's and Tango's
+# published values, not derived; the engine applies the travel term as a fixed
+# travel_coef * 500^(1/3) on every road team (no distance).
+# tools/study_mlb_constants.R refits each one and grades typed vs refit out of
+# sample: docs/MLB_CONSTANTS_STUDY.md.
+#
+# Game model settings shipped by MLB-Analytics#231 (owner decision 2026-12-09):
+# Test A (rating carry-over, SB-8b) plus the SB-8c step 2 walk-forward settings.
+# Evidence: regular-season Brier vs the previous production model -20.5e-4
+# [-26.0, -15.0] over 8 walk-forward test seasons (2018, 2019, 2021-2026), and
+# -4.2e-4 [-7.1, -1.5] vs Test A alone (docs/research/model_upgrade_sb8c.md and
+# model_upgrade_sb8e.md on branch mlb-model-upgrade; summary in
+# docs/MLB_CONSTANTS_STUDY.md section 8). Values before #231 are noted inline.
+MLB_ELO_HOME_FIELD_ADVANTAGE        <- 20    # SB-8c step 2 (was 14.9, the 2024 home win rate)
 MLB_ELO_TRAVEL_PENALTY_COEFFICIENT  <- -0.31 # 538 value; applied as -0.31 * 500^(1/3) to every road team
 MLB_ELO_REST_POINT_VALUE            <- 2.3   # Rating points per day of rest (capped at 3 days)
-MLB_ELO_STARTING_PITCHER_BLEND_COEF <- 4.7   # ratingAdj = 4.7 * (pitcher_rGS - team_rGS)
+MLB_ELO_STARTING_PITCHER_BLEND_COEF <- 3.5   # ratingAdj = 3.5 * (pitcher_rGS - team_rGS); SB-8c step 2 (was 4.7)
+MLB_ELO_K_FACTOR                    <- 4     # Rating points per unit of surprise (kept by SB-8c step 2)
+MLB_ELO_PITCHER_RGS_WEIGHT          <- 0.10  # Weight of each new start in a pitcher's rolling Game Score (kept)
+MLB_ELO_TEAM_RGS_WEIGHT             <- 0.025 # Weight of each new start in a team's rolling Game Score; SB-8c step 2 (was 0.05)
+# Test A: each season starts a team at 1500 + kept * (its final rating last
+# season - last season's league mean). 0 = every team restarts at 1500 (the
+# behaviour before #231).
+MLB_ELO_CARRYOVER_KEPT              <- 0.5
+# SB-8c pitcher prior: a starter's opening rolling Game Score is the
+# 5/4/3-weighted mean of his Game Scores in seasons S-1..S-3, regressed to the
+# league mean of those starts with R x 5 weighted starts of league average.
+# Starters with no earlier start get no prior (team rGS until their first
+# start). It replaces the FanGraphs-WAR seed (seed_pitcher_rgs()); NULL turns
+# the prior off and restores that seed.
+MLB_ELO_PITCHER_PRIOR_R             <- 10
+MLB_ELO_PITCHER_PRIOR_WEIGHTS       <- c(5, 4, 3) # seasons S-1, S-2, S-3
+# Earlier seasons run_elo_engine() replays before the target season so the
+# carry-over and the pitcher prior have their inputs (S-4..S-1). The oldest one
+# starts every team at 1500; with kept = 0.5 its effect on season S is small.
+MLB_ELO_HISTORY_SEASONS             <- 4L
 MLB_ELO_GAME_SCORE_WEIGHTS <- list(
   base       = 47.4, # Tangotiger modified Bill James base score
   strikeouts = 1.0,  # +1.0 per strikeout
@@ -374,6 +400,12 @@ WEB_JSON_MATCHUPS_INDEX              <- file.path(WEB_DATA_DIR, "matchups_index.
 WEB_JSON_PLAYER_LEADERS              <- file.path(WEB_DATA_DIR, "player_leaders.json")
 # Per-variant grading for /variants (Plan C, MLB-Analytics#186), written by tools/export_web_data.R
 WEB_JSON_VARIANT_COMPARISON          <- file.path(WEB_DATA_DIR, "variant_comparison.json")
+# Forecast ledger (Four-Model Scoreboard, MLB-Analytics#217 / front-office#297),
+# written by tools/build_forecast_ledger.R. Append-only within a season; one
+# season per file (front-office#298 rule 5), the next season's first run starts it
+# over after archiving the old rows. Rebuilt by both the in-season pipeline and the
+# off-season run and never frozen as season_final (WEB_DATA_CROSS_SEASON_FILES).
+WEB_JSON_FORECAST_LEDGER             <- file.path(WEB_DATA_DIR, "forecast_ledger.json")
 # Non-members of WEB_DATA_FILES (see above), named here so no caller re-types them.
 WEB_JSON_STATCAST_SPATIAL_ANALYTICS  <- file.path(WEB_DATA_DIR, "statcast_spatial_analytics.json")
 WEB_JSON_PLAYER_SPATIAL_MAPS         <- file.path(WEB_DATA_DIR, "player_spatial_maps.json")
@@ -402,7 +434,8 @@ WEB_DATA_FILES <- c(
   WEB_JSON_MATCHUPS_INDEX,
   WEB_JSON_PLAYER_LEADERS,
   WEB_JSON_LANDING_DIGEST,
-  WEB_JSON_VARIANT_COMPARISON
+  WEB_JSON_VARIANT_COMPARISON,
+  WEB_JSON_FORECAST_LEDGER
 )
 
 # ---------------------------------------------------------------------------
@@ -445,8 +478,11 @@ LEADERS_MIN_RELIEF_APP_SAVES <- 15L
 # cbt_payroll_sheet.json and projections_season_teams.json are deliberately NOT
 # listed: the off-season run does not regenerate them, so Gate A would always
 # mark them stale. Their committed copies stay in git and keep being served.
+# forecast_ledger.json IS listed: it is never frozen, and the off-season run
+# refreshes it (results fill-in, restamp) so it never goes stale.
 WEB_DATA_FILES_OFFSEASON <- c(
-  WEB_JSON_OFFSEASON_MONITOR
+  WEB_JSON_OFFSEASON_MONITOR,
+  WEB_JSON_FORECAST_LEDGER
 )
 
 # ---------------------------------------------------------------------------
@@ -481,7 +517,14 @@ WEB_DATA_LIFECYCLE_REGISTRY <- file.path(MLB_ROOT_DIR, "data", "season_lifecycle
 # outputs it does not list (Stage 14b spatial_index.json, Stage 14 Statcast
 # statcast_spatial_analytics.json, refresh/export world_series.json, and
 # Stage 19 visual_media_index.json). These are what freeze_season.R freezes.
-WEB_DATA_SEASON_FILES <- c(
+#
+# Cross-season files must never be frozen: the forecast ledger
+# (MLB-Analytics#217) is the same published path every season and the next
+# season's run replaces its rows, so a season_final hash pin would block the next
+# season's genuine forecasts. They are excluded here, and stay live through
+# WEB_DATA_FILES_OFFSEASON.
+WEB_DATA_CROSS_SEASON_FILES <- basename(WEB_JSON_FORECAST_LEDGER)
+WEB_DATA_SEASON_FILES <- setdiff(c(
   basename(WEB_DATA_FILES),
   basename(c(
     WEB_JSON_SPATIAL_INDEX,
@@ -489,7 +532,7 @@ WEB_DATA_SEASON_FILES <- c(
     WEB_JSON_WORLD_SERIES
   )),
   "visual_media_index.json"
-)
+), WEB_DATA_CROSS_SEASON_FILES)
 
 # Season files whose content covers the REGULAR season only. Their latest game
 # date is the last regular-season game, not the last postseason game, so
@@ -547,6 +590,53 @@ mlb_lifecycle_sha256 <- function(path) {
   }
   unname(as.character(tools::sha256sum(bytes = b)))
 }
+
+# ---------------------------------------------------------------------------
+# 8c. Forecast ledger (MLB-Analytics#217, contract: front-office#297 / #298)
+# ---------------------------------------------------------------------------
+# tools/build_forecast_ledger.R writes WEB_JSON_FORECAST_LEDGER. Full rules and
+# the regeneration recipe: docs/contracts/forecast_ledger.md.
+LEDGER_SCHEMA_VERSION <- 1L
+
+# One season per published file (front-office#298 rule 5). When the published
+# matchups move to a new season, the old season's rows are copied here first
+# (forecast_ledger_<season>.json; committed, not published, never overwritten).
+LEDGER_ARCHIVE_DIR <- file.path(MLB_ROOT_DIR, "data", "forecast_ledger_archive")
+
+# Probabilities in the ledger are strictly inside (0, 1) (log loss is undefined
+# at the ends; front-office#298 change 4). Clamp to this range.
+LEDGER_PROB_CLAMP <- c(0.001, 0.999)
+
+# A `genuine` row is logged for a game only when the published forecast was
+# written before first pitch AND the game starts within this many hours of that
+# forecast. Without a horizon, the first run of a season would log every game of
+# the season from opening-day ratings, and "keep the first forecast" would then
+# pin all of them to that stale forecast. 36 h covers a daily run plus a missed one.
+LEDGER_GENUINE_HORIZON_HOURS <- 36
+
+# baseline_home_record counts a game's result only once its first pitch is at
+# least this many hours before the cutoff (the forecast time, or first pitch for
+# backtest rows). Results carry no end time; 4 h covers extra innings, so the
+# baseline never sees a game that might still be in progress.
+LEDGER_RESULT_BUFFER_HOURS <- 4
+
+# Shrinkage for baseline_home_record: each team's record gets this many extra
+# wins AND this many extra losses (owner proposal, front-office#297).
+LEDGER_RECORD_SHRINK_GAMES <- 5L
+
+# League home win rate per regular season, the "home advantage from the previous
+# season" that baseline_home_record shifts by (logit of the rate). Pinned here so
+# a backfill is reproducible offline. Source: MLB Stats API
+# /api/v1/schedule?sportId=1&season=<S>&gameType=R, games Final or Completed Early
+# with a winner, one row per gamePk; fetched 2026-12-08. 2024 matches the 52.14%
+# behind MLB_ELO_HOME_FIELD_ADVANTAGE. Add the finished season here before the
+# next season's first genuine row; tools/build_forecast_ledger.R
+# --derive-home-rate <S> recomputes a season from its cached schedule.
+MLB_LEAGUE_HOME_WIN_RATE <- list(
+  "2024" = list(home_wins = 1267L, games = 2429L),
+  "2025" = list(home_wins = 1319L, games = 2430L),
+  "2026" = list(home_wins = 1284L, games = 2429L)
+)
 
 # Off-season burst windows for cadence escalation (blueprint §4)
 MLB_OFFSEASON_BURST_WINDOWS <- list(

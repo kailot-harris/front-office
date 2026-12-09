@@ -80,6 +80,8 @@ export const EXPECTED_DATA_FILES = [
   'visual_media_index.json',
   // Per-variant grading for /variants (Plan C, MLB-Analytics#186).
   'variant_comparison.json',
+  // Forecast ledger for the Four-Model Scoreboard (MLB-Analytics#217, front-office#298).
+  'forecast_ledger.json',
 ] as const;
 
 /** Optional Statcast spatial artifacts written when Statcast caches are present, and offseason monitor. */

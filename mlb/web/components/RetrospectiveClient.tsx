@@ -338,7 +338,7 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
                 </span>
               </div>
               <p className="text-xs text-slate-400 pt-1">
-                Share of resolved games won by the home team (+14.9 Elo Home Court).
+                Share of resolved games won by the home team (+20 Elo home field).
               </p>
             </div>
           </div>
