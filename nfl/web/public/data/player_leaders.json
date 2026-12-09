@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-08T09:30:57Z",
+  "generated_at": "2026-12-09T05:22:15Z",
   "season": "2026",
   "season_type": "REG",
-  "through_date": "2026-12-06",
+  "through_date": "2026-12-07",
   "groups": [
     {
       "key": "passing",
@@ -38,7 +38,7 @@
       "unit_label": "games played",
       "minimum_full_season": 8,
       "minimum_constant": "LEADERS_MIN_GAMES_YARDS_PER_GAME",
-      "through_date": "2026-12-06",
+      "through_date": "2026-12-07",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -48,10 +48,10 @@
       "source": "nflreadr::load_player_stats(summary_level = \"week\") + load_snap_counts()",
       "refresh": "pipeline_and_evening",
       "formula": "sum(passing yards) / games played",
-      "candidates": 85,
+      "candidates": 86,
       "qualified_count": 43,
       "excluded_no_value": 0,
-      "notes": "6 of 91 pool players have no linked snap-count rows and cannot be ranked.",
+      "notes": "6 of 92 pool players have no linked snap-count rows and cannot be ranked.",
       "leaders": [
         {
           "rank": 1,
@@ -77,17 +77,6 @@
         },
         {
           "rank": 3,
-          "player_id": "00-0033077",
-          "player": "Dak Prescott",
-          "team": "DAL",
-          "position": "QB",
-          "value": 278.3333,
-          "sample": 12,
-          "required": 5.6,
-          "team_games_played": 12
-        },
-        {
-          "rank": 4,
           "player_id": "00-0033106",
           "player": "Jared Goff",
           "team": "DET",
@@ -96,6 +85,17 @@
           "sample": 12,
           "required": 5.6,
           "team_games_played": 12
+        },
+        {
+          "rank": 4,
+          "player_id": "00-0033077",
+          "player": "Dak Prescott",
+          "team": "DAL",
+          "position": "QB",
+          "value": 271.7692,
+          "sample": 13,
+          "required": 6.1,
+          "team_games_played": 13
         },
         {
           "rank": 5,
@@ -176,7 +176,7 @@
       "unit_label": "season total",
       "minimum_full_season": null,
       "minimum_constant": null,
-      "through_date": "2026-12-06",
+      "through_date": "2026-12-07",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -186,7 +186,7 @@
       "source": "nflreadr::load_player_stats(summary_level = \"week\")",
       "refresh": "pipeline_and_evening",
       "formula": "sum(passing TDs)",
-      "candidates": 1892,
+      "candidates": 1894,
       "qualified_count": 57,
       "excluded_no_value": 0,
       "notes": null,
@@ -204,20 +204,20 @@
         },
         {
           "rank": 2,
-          "player_id": "00-0037834",
-          "player": "Brock Purdy",
-          "team": "SF",
-          "position": "QB",
-          "value": 27,
-          "sample": null,
-          "required": null,
-          "team_games_played": 12
-        },
-        {
-          "rank": 2,
           "player_id": "00-0033077",
           "player": "Dak Prescott",
           "team": "DAL",
+          "position": "QB",
+          "value": 28,
+          "sample": null,
+          "required": null,
+          "team_games_played": 13
+        },
+        {
+          "rank": 3,
+          "player_id": "00-0037834",
+          "player": "Brock Purdy",
+          "team": "SF",
           "position": "QB",
           "value": 27,
           "sample": null,
@@ -314,7 +314,7 @@
       "unit_label": "dropbacks",
       "minimum_full_season": 250,
       "minimum_constant": "LEADERS_MIN_DROPBACKS_PASSING_RATES",
-      "through_date": "2026-12-06",
+      "through_date": "2026-12-07",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -324,7 +324,7 @@
       "source": "nflreadr::load_pbp()",
       "refresh": "pipeline_and_evening",
       "formula": "sum(qb_epa) / dropbacks",
-      "candidates": 91,
+      "candidates": 92,
       "qualified_count": 32,
       "excluded_no_value": 0,
       "notes": null,
@@ -357,10 +357,10 @@
           "player": "Dak Prescott",
           "team": "DAL",
           "position": "QB",
-          "value": 0.2096,
-          "sample": 491,
-          "required": 176.5,
-          "team_games_played": 12
+          "value": 0.1887,
+          "sample": 521,
+          "required": 191.2,
+          "team_games_played": 13
         },
         {
           "rank": 4,
@@ -452,7 +452,7 @@
       "unit_label": "dropbacks",
       "minimum_full_season": 250,
       "minimum_constant": "LEADERS_MIN_DROPBACKS_PASSING_RATES",
-      "through_date": "2026-12-06",
+      "through_date": "2026-12-07",
       "through_date_null_reason": null,
       "noise_note": true,
       "noise_note_text": "Mostly noise at season sample sizes: treat the order as rough.",
@@ -462,7 +462,7 @@
       "source": "nflreadr::load_pbp()",
       "refresh": "pipeline_and_evening",
       "formula": "mean(cpoe) over dropbacks that are pass attempts with a cpoe value (percentage points)",
-      "candidates": 91,
+      "candidates": 92,
       "qualified_count": 32,
       "excluded_no_value": 4,
       "notes": null,
@@ -572,10 +572,10 @@
           "player": "Dak Prescott",
           "team": "DAL",
           "position": "QB",
-          "value": 1.5652,
-          "sample": 491,
-          "required": 176.5,
-          "team_games_played": 12
+          "value": 1.3948,
+          "sample": 521,
+          "required": 191.2,
+          "team_games_played": 13
         }
       ]
     },
@@ -590,7 +590,7 @@
       "unit_label": "dropbacks",
       "minimum_full_season": 250,
       "minimum_constant": "LEADERS_MIN_DROPBACKS_PASSING_RATES",
-      "through_date": "2026-12-06",
+      "through_date": "2026-12-07",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -600,7 +600,7 @@
       "source": "nflreadr::load_pbp()",
       "refresh": "pipeline_and_evening",
       "formula": "sum(success) / dropbacks (success = EPA > 0)",
-      "candidates": 91,
+      "candidates": 92,
       "qualified_count": 32,
       "excluded_no_value": 0,
       "notes": null,
@@ -655,10 +655,10 @@
           "player": "Dak Prescott",
           "team": "DAL",
           "position": "QB",
-          "value": 0.5071,
-          "sample": 491,
-          "required": 176.5,
-          "team_games_played": 12
+          "value": 0.5086,
+          "sample": 521,
+          "required": 191.2,
+          "team_games_played": 13
         },
         {
           "rank": 6,
@@ -728,7 +728,7 @@
       "unit_label": "dropbacks",
       "minimum_full_season": 250,
       "minimum_constant": "LEADERS_MIN_DROPBACKS_PASSING_RATES",
-      "through_date": "2026-12-06",
+      "through_date": "2026-12-07",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -738,7 +738,7 @@
       "source": "nflreadr::load_pbp()",
       "refresh": "pipeline_and_evening",
       "formula": "sacks / dropbacks",
-      "candidates": 91,
+      "candidates": 92,
       "qualified_count": 32,
       "excluded_no_value": 0,
       "notes": null,
@@ -756,17 +756,6 @@
         },
         {
           "rank": 2,
-          "player_id": "00-0033077",
-          "player": "Dak Prescott",
-          "team": "DAL",
-          "position": "QB",
-          "value": 0.0367,
-          "sample": 491,
-          "required": 176.5,
-          "team_games_played": 12
-        },
-        {
-          "rank": 3,
           "player_id": "00-0029604",
           "player": "Kirk Cousins",
           "team": "MIN",
@@ -775,6 +764,17 @@
           "sample": 477,
           "required": 176.5,
           "team_games_played": 12
+        },
+        {
+          "rank": 3,
+          "player_id": "00-0033077",
+          "player": "Dak Prescott",
+          "team": "DAL",
+          "position": "QB",
+          "value": 0.0384,
+          "sample": 521,
+          "required": 191.2,
+          "team_games_played": 13
         },
         {
           "rank": 4,
@@ -866,7 +866,7 @@
       "unit_label": "dropbacks",
       "minimum_full_season": 250,
       "minimum_constant": "LEADERS_MIN_DROPBACKS_PASSING_RATES",
-      "through_date": "2026-12-06",
+      "through_date": "2026-12-07",
       "through_date_null_reason": null,
       "noise_note": true,
       "noise_note_text": "Mostly noise at season sample sizes: treat the order as rough.",
@@ -876,7 +876,7 @@
       "source": "nflreadr::load_pbp()",
       "refresh": "pipeline_and_evening",
       "formula": "interceptions / pass attempts (sacks and scrambles excluded)",
-      "candidates": 91,
+      "candidates": 92,
       "qualified_count": 32,
       "excluded_no_value": 2,
       "notes": null,
@@ -960,17 +960,6 @@
         },
         {
           "rank": 8,
-          "player_id": "00-0033077",
-          "player": "Dak Prescott",
-          "team": "DAL",
-          "position": "QB",
-          "value": 0.0156,
-          "sample": 491,
-          "required": 176.5,
-          "team_games_played": 12
-        },
-        {
-          "rank": 9,
           "player_id": "00-0036442",
           "player": "Joe Burrow",
           "team": "CIN",
@@ -981,13 +970,24 @@
           "team_games_played": 12
         },
         {
-          "rank": 10,
+          "rank": 9,
           "player_id": "00-0040676",
           "player": "Cam Ward",
           "team": "TEN",
           "position": "QB",
           "value": 0.0159,
           "sample": 426,
+          "required": 176.5,
+          "team_games_played": 12
+        },
+        {
+          "rank": 10,
+          "player_id": "00-0039150",
+          "player": "Bryce Young",
+          "team": "CAR",
+          "position": "QB",
+          "value": 0.0162,
+          "sample": 478,
           "required": 176.5,
           "team_games_played": 12
         }
@@ -1004,7 +1004,7 @@
       "unit_label": "games played",
       "minimum_full_season": 8,
       "minimum_constant": "LEADERS_MIN_GAMES_YARDS_PER_GAME",
-      "through_date": "2026-12-06",
+      "through_date": "2026-12-07",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -1014,10 +1014,10 @@
       "source": "nflreadr::load_player_stats(summary_level = \"week\") + load_snap_counts()",
       "refresh": "pipeline_and_evening",
       "formula": "sum(rushing yards) / games played",
-      "candidates": 288,
-      "qualified_count": 214,
+      "candidates": 289,
+      "qualified_count": 215,
       "excluded_no_value": 0,
-      "notes": "4 of 292 pool players have no linked snap-count rows and cannot be ranked.",
+      "notes": "4 of 293 pool players have no linked snap-count rows and cannot be ranked.",
       "leaders": [
         {
           "rank": 1,
@@ -1120,11 +1120,11 @@
         },
         {
           "rank": 10,
-          "player_id": "00-0036997",
-          "player": "Javonte Williams",
-          "team": "DAL",
+          "player_id": "00-0037228",
+          "player": "Jaylen Warren",
+          "team": "PIT",
           "position": "RB",
-          "value": 71.6667,
+          "value": 71.3333,
           "sample": 12,
           "required": 5.6,
           "team_games_played": 12
@@ -1142,7 +1142,7 @@
       "unit_label": "designed carries",
       "minimum_full_season": 100,
       "minimum_constant": "LEADERS_MIN_DESIGNED_CARRIES_RUSHING_RATES",
-      "through_date": "2026-12-06",
+      "through_date": "2026-12-07",
       "through_date_null_reason": null,
       "noise_note": true,
       "noise_note_text": "Mostly noise at season sample sizes: treat the order as rough.",
@@ -1152,8 +1152,8 @@
       "source": "nflreadr::load_pbp()",
       "refresh": "pipeline_and_evening",
       "formula": "sum(epa) / designed carries",
-      "candidates": 292,
-      "qualified_count": 43,
+      "candidates": 293,
+      "qualified_count": 44,
       "excluded_no_value": 0,
       "notes": null,
       "leaders": [
@@ -1280,7 +1280,7 @@
       "unit_label": "designed carries",
       "minimum_full_season": 100,
       "minimum_constant": "LEADERS_MIN_DESIGNED_CARRIES_RUSHING_RATES",
-      "through_date": "2026-12-06",
+      "through_date": "2026-12-07",
       "through_date_null_reason": null,
       "noise_note": true,
       "noise_note_text": "Mostly noise at season sample sizes: treat the order as rough.",
@@ -1290,8 +1290,8 @@
       "source": "nflreadr::load_pbp()",
       "refresh": "pipeline_and_evening",
       "formula": "sum(success) / designed carries",
-      "candidates": 292,
-      "qualified_count": 43,
+      "candidates": 293,
+      "qualified_count": 44,
       "excluded_no_value": 0,
       "notes": null,
       "leaders": [
@@ -1396,12 +1396,12 @@
         },
         {
           "rank": 10,
-          "player_id": "00-0041496",
-          "player": "Jonah Coleman",
-          "team": "DEN",
+          "player_id": "00-0039165",
+          "player": "Zach Charbonnet",
+          "team": "SEA",
           "position": "RB",
-          "value": 0.4615,
-          "sample": 104,
+          "value": 0.4625,
+          "sample": 80,
           "required": 70.6,
           "team_games_played": 12
         }
@@ -1556,7 +1556,7 @@
       "unit_label": "games played",
       "minimum_full_season": 8,
       "minimum_constant": "LEADERS_MIN_GAMES_YARDS_PER_GAME",
-      "through_date": "2026-12-06",
+      "through_date": "2026-12-07",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -1577,10 +1577,10 @@
           "player": "Jaxon Smith-Njigba",
           "team": "SEA",
           "position": "WR",
-          "value": 122.2727,
-          "sample": 11,
-          "required": 5.2,
-          "team_games_played": 11
+          "value": 114.75,
+          "sample": 12,
+          "required": 5.6,
+          "team_games_played": 12
         },
         {
           "rank": 2,
@@ -1588,10 +1588,10 @@
           "player": "CeeDee Lamb",
           "team": "DAL",
           "position": "WR",
-          "value": 103.5,
-          "sample": 12,
-          "required": 5.6,
-          "team_games_played": 12
+          "value": 103.1538,
+          "sample": 13,
+          "required": 6.1,
+          "team_games_played": 13
         },
         {
           "rank": 3,
@@ -1694,7 +1694,7 @@
       "unit_label": "season total",
       "minimum_full_season": null,
       "minimum_constant": null,
-      "through_date": "2026-12-06",
+      "through_date": "2026-12-07",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -1704,13 +1704,24 @@
       "source": "nflreadr::load_player_stats(summary_level = \"week\")",
       "refresh": "pipeline_and_evening",
       "formula": "sum(receptions)",
-      "candidates": 1892,
+      "candidates": 1894,
       "qualified_count": 456,
       "excluded_no_value": 0,
       "notes": null,
       "leaders": [
         {
           "rank": 1,
+          "player_id": "00-0036358",
+          "player": "CeeDee Lamb",
+          "team": "DAL",
+          "position": "WR",
+          "value": 100,
+          "sample": null,
+          "required": null,
+          "team_games_played": 13
+        },
+        {
+          "rank": 2,
           "player_id": "00-0037744",
           "player": "Trey McBride",
           "team": "ARI",
@@ -1721,26 +1732,15 @@
           "team_games_played": 13
         },
         {
-          "rank": 2,
-          "player_id": "00-0036358",
-          "player": "CeeDee Lamb",
-          "team": "DAL",
-          "position": "WR",
-          "value": 95,
-          "sample": null,
-          "required": null,
-          "team_games_played": 12
-        },
-        {
           "rank": 3,
           "player_id": "00-0038543",
           "player": "Jaxon Smith-Njigba",
           "team": "SEA",
           "position": "WR",
-          "value": 86,
+          "value": 88,
           "sample": null,
           "required": null,
-          "team_games_played": 11
+          "team_games_played": 12
         },
         {
           "rank": 4,
@@ -1832,7 +1832,7 @@
       "unit_label": "targets",
       "minimum_full_season": 80,
       "minimum_constant": "LEADERS_MIN_TARGETS_RECEIVING_RATES",
-      "through_date": "2026-12-06",
+      "through_date": "2026-12-07",
       "through_date_null_reason": null,
       "noise_note": true,
       "noise_note_text": "Mostly noise at season sample sizes: treat the order as rough.",
@@ -1886,10 +1886,10 @@
           "player": "Jaxon Smith-Njigba",
           "team": "SEA",
           "position": "WR",
-          "value": 0.575,
-          "sample": 117,
-          "required": 51.8,
-          "team_games_played": 11
+          "value": 0.5805,
+          "sample": 120,
+          "required": 56.5,
+          "team_games_played": 12
         },
         {
           "rank": 5,
@@ -1970,7 +1970,7 @@
       "unit_label": "targets",
       "minimum_full_season": 80,
       "minimum_constant": "LEADERS_MIN_TARGETS_RECEIVING_RATES",
-      "through_date": "2026-12-06",
+      "through_date": "2026-12-07",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -2108,7 +2108,7 @@
       "unit_label": "season total",
       "minimum_full_season": null,
       "minimum_constant": null,
-      "through_date": "2026-12-06",
+      "through_date": "2026-12-07",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -2118,7 +2118,7 @@
       "source": "nflreadr::load_player_stats(summary_level = \"week\")",
       "refresh": "pipeline_and_evening",
       "formula": "sum(def_sacks)",
-      "candidates": 1892,
+      "candidates": 1894,
       "qualified_count": 384,
       "excluded_no_value": 0,
       "notes": null,
@@ -2246,7 +2246,7 @@
       "unit_label": "season total",
       "minimum_full_season": null,
       "minimum_constant": null,
-      "through_date": "2026-12-06",
+      "through_date": "2026-12-07",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -2256,8 +2256,8 @@
       "source": "nflreadr::load_player_stats(summary_level = \"week\")",
       "refresh": "pipeline_and_evening",
       "formula": "sum(def_interceptions)",
-      "candidates": 1892,
-      "qualified_count": 179,
+      "candidates": 1894,
+      "qualified_count": 181,
       "excluded_no_value": 0,
       "notes": null,
       "leaders": [
@@ -2384,7 +2384,7 @@
       "unit_label": "season total",
       "minimum_full_season": null,
       "minimum_constant": null,
-      "through_date": "2026-12-06",
+      "through_date": "2026-12-07",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -2394,7 +2394,7 @@
       "source": "nflreadr::load_player_stats(summary_level = \"week\")",
       "refresh": "pipeline_and_evening",
       "formula": "sum(def_tackles_for_loss)",
-      "candidates": 1892,
+      "candidates": 1894,
       "qualified_count": 537,
       "excluded_no_value": 0,
       "notes": null,
@@ -2405,10 +2405,10 @@
           "player": "Quinnen Williams",
           "team": "DAL",
           "position": "DT",
-          "value": 19,
+          "value": 20,
           "sample": null,
           "required": null,
-          "team_games_played": 12
+          "team_games_played": 13
         },
         {
           "rank": 2,
@@ -2660,7 +2660,7 @@
       "unit_label": "season total",
       "minimum_full_season": null,
       "minimum_constant": null,
-      "through_date": "2026-12-06",
+      "through_date": "2026-12-07",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -2670,8 +2670,8 @@
       "source": "nflreadr::load_pbp()",
       "refresh": "pipeline_only",
       "formula": "sum(qb_epa on his dropbacks as passer) + sum(epa on his designed carries) + sum(epa on his targets)",
-      "candidates": 574,
-      "qualified_count": 574,
+      "candidates": 575,
+      "qualified_count": 575,
       "excluded_no_value": 0,
       "notes": null,
       "leaders": [
@@ -2688,17 +2688,6 @@
         },
         {
           "rank": 2,
-          "player_id": "00-0033077",
-          "player": "Dak Prescott",
-          "team": "DAL",
-          "position": "QB",
-          "value": 105.4059,
-          "sample": null,
-          "required": null,
-          "team_games_played": 12
-        },
-        {
-          "rank": 3,
           "player_id": "00-0036442",
           "player": "Joe Burrow",
           "team": "CIN",
@@ -2707,6 +2696,17 @@
           "sample": null,
           "required": null,
           "team_games_played": 12
+        },
+        {
+          "rank": 3,
+          "player_id": "00-0033077",
+          "player": "Dak Prescott",
+          "team": "DAL",
+          "position": "QB",
+          "value": 100.8407,
+          "sample": null,
+          "required": null,
+          "team_games_played": 13
         },
         {
           "rank": 4,
@@ -2754,6 +2754,17 @@
         },
         {
           "rank": 8,
+          "player_id": "00-0038543",
+          "player": "Jaxon Smith-Njigba",
+          "team": "SEA",
+          "position": "WR",
+          "value": 71.2567,
+          "sample": null,
+          "required": null,
+          "team_games_played": 12
+        },
+        {
+          "rank": 9,
           "player_id": "00-0029604",
           "player": "Kirk Cousins",
           "team": "MIN",
@@ -2762,17 +2773,6 @@
           "sample": null,
           "required": null,
           "team_games_played": 12
-        },
-        {
-          "rank": 9,
-          "player_id": "00-0038543",
-          "player": "Jaxon Smith-Njigba",
-          "team": "SEA",
-          "position": "WR",
-          "value": 68.878,
-          "sample": null,
-          "required": null,
-          "team_games_played": 11
         },
         {
           "rank": 10,
