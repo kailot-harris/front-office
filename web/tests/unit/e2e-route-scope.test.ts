@@ -21,8 +21,12 @@ function appPages(dir = APP_DIR, prefix = ''): string[] {
 }
 
 describe('the page list', () => {
+  // A [param] segment under app/ matches any one concrete segment in the list.
+  const asPattern = (page: string) => new RegExp(`^${page.replace(/\[[^\]]+\]/g, '[^/]+')}$`);
+
   it('is exactly the page.tsx files under app/', () => {
-    expect([...ALL_PAGE_PATHS].sort()).toEqual(appPages().sort());
+    expect(appPages().filter((page) => !ALL_PAGE_PATHS.some((p) => asPattern(page).test(p)))).toEqual([]);
+    expect(ALL_PAGE_PATHS.filter((p) => !appPages().some((page) => asPattern(page).test(p)))).toEqual([]);
   });
 
   it('keeps every core route a real page', () => {

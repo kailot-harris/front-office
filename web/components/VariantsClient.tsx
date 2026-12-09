@@ -4,6 +4,7 @@ import React, { useState, useMemo } from 'react';
 import { TeamProjection, ModelMetadata, VariantComparison } from '@/lib/types';
 import { GitCompare, Download } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import { VariantComparisonPanel } from '@/components/VariantComparisonPanel';
 import { exportToCsv } from '@/lib/exportToCsv';
 
@@ -360,10 +361,10 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2.5">
                           <div className="w-8 h-8 rounded-lg bg-surface/80 border border-slate-800 p-1 flex items-center justify-center flex-shrink-0">
-                            <TeamLogo team={team.team} size="sm" />
+                            <TeamLink team={team.team}><TeamLogo team={team.team} size="sm" /></TeamLink>
                           </div>
                           <div>
-                            <span className="font-semibold text-white block leading-tight">{team.team_name}</span>
+                            <span className="font-semibold text-white block leading-tight"><TeamLink team={team.team}>{team.team_name}</TeamLink></span>
                             <span className="text-[11px] sm:text-[10px] font-mono text-amber-400 font-semibold">{team.team}</span>
                           </div>
                         </div>

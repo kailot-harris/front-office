@@ -3,23 +3,33 @@
 import React, { useState } from 'react';
 import { DefensiveProfile } from '@/lib/defenseTypes';
 import { dRapmMeta, dRapmColorClass } from '@/lib/defenseTypes';
-import { MatchupHeatmap } from './MatchupHeatmap';
 import { VersatilityScatter } from './VersatilityScatter';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
 import { HowToRead } from '@/components/HowToRead';
 import { MethodologyLink } from '@/components/MethodologyNotes';
-import { Shield, Search, ChevronRight, Activity, Crosshair } from 'lucide-react';
+import { PlayerDetailProvider, usePlayerDetail } from '@/components/playerDetail/PlayerDetailContext';
+import { PlayerName } from '@/components/playerDetail/PlayerName';
+import { Shield, Search, ChevronRight } from 'lucide-react';
 
 interface DefenseClientProps {
   initialProfiles: DefensiveProfile[];
 }
 
-export const DefenseClient: React.FC<DefenseClientProps> = ({ initialProfiles }) => {
+/** Picking a defender opens the shared player panel (front-office#285). */
+export const DefenseClient: React.FC<DefenseClientProps> = (props) => (
+  <PlayerDetailProvider>
+    <DefenseContent {...props} />
+  </PlayerDetailProvider>
+);
+
+const DefenseContent: React.FC<DefenseClientProps> = ({ initialProfiles }) => {
+  const panel = usePlayerDetail();
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedProfile, setSelectedProfile] = useState<DefensiveProfile>(
-    initialProfiles.find((p) => p.playerName.includes("A'ja Wilson")) || initialProfiles[0]
-  );
+  const activeId = panel?.activeId ?? null;
+  const selectedProfile = activeId ? initialProfiles.find((p) => p.playerId === activeId) ?? null : null;
+  const openProfile = (p: DefensiveProfile) => panel?.openPlayer(p.playerId);
   const [selectedRoleFilter, setSelectedRoleFilter] = useState<string>('ALL');
   const [sortKey, setSortKey] = useState<'versatilityScore' | 'rimDfgDelta' | 'dRapm'>('versatilityScore');
 
@@ -76,7 +86,8 @@ export const DefenseClient: React.FC<DefenseClientProps> = ({ initialProfiles })
               <GlossaryTerm termKey="rapm" /> is the same ridge-regression approach as offensive
               RAPM, just fit to defensive point prevention instead of scoring, so it carries the
               same 0-is-average scale. Sort by rim field-goal suppression (more negative is
-              stronger) to find the best rim protectors.
+              stronger) to find the best rim protectors, then click a name or a dot to open that
+              defender&apos;s full profile.
             </HowToRead>
           </div>
         </div>
@@ -143,11 +154,11 @@ export const DefenseClient: React.FC<DefenseClientProps> = ({ initialProfiles })
           {/* Defenders List */}
           <div className="space-y-2 max-h-[640px] overflow-y-auto pr-1" tabIndex={0} role="region" aria-label="Defender leaderboard">
             {filteredProfiles.map((p) => {
-              const isSelected = p.playerId === selectedProfile.playerId;
+              const isSelected = p.playerId === activeId;
               return (
                 <div
                   key={p.playerId}
-                  onClick={() => setSelectedProfile(p)}
+                  onClick={() => openProfile(p)}
                   className={`p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
                     isSelected
                       ? 'bg-accent-950/30 border-accent-500/50 shadow-md shadow-accent-500/10'
@@ -155,10 +166,10 @@ export const DefenseClient: React.FC<DefenseClientProps> = ({ initialProfiles })
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <TeamLogo team={p.team} size="sm" />
+                    <TeamLink team={p.team}><TeamLogo team={p.team} size="sm" /></TeamLink>
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <span className="text-sm font-bold text-slate-100">{p.playerName}</span>
+                        <PlayerName id={p.playerId} name={p.playerName} className="text-sm font-bold text-slate-100" />
                         <span className="text-[11px] sm:text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-800 text-slate-400">
                           {p.position}
                         </span>
@@ -206,113 +217,13 @@ export const DefenseClient: React.FC<DefenseClientProps> = ({ initialProfiles })
           </div>
         </div>
 
-        {/* Right Column: Deep-Dive Dossier (8 cols) */}
+        {/* Right Column: scatter (8 cols); the dossier is the player panel's Defense section */}
         <div className="lg:col-span-8 space-y-6">
-          {/* Header Card */}
-          <div className="p-6 rounded-2xl bg-surface-raised/60 border border-slate-800 shadow-xl space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
-              <div className="flex items-center gap-4">
-                <TeamLogo team={selectedProfile.team} size="lg" />
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-xl sm:text-2xl font-extrabold text-white">
-                      {selectedProfile.playerName}
-                    </h2>
-                    <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-slate-800 text-indigo-400 border border-slate-700">
-                      {selectedProfile.team} • {selectedProfile.position}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2 mt-1">
-                    <span className="text-xs text-slate-400 font-medium">Role:</span>
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-500/10 text-indigo-300 border border-indigo-500/30">
-                      {selectedProfile.defensiveRole}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <div className="p-3 rounded-xl bg-surface/80 border border-slate-800 text-center min-w-[90px]">
-                  <div className="text-[11px] sm:text-[10px] text-slate-400 uppercase font-semibold">Versatility H_v</div>
-                  <div className="text-lg font-black text-indigo-400">{selectedProfile.versatilityScore}</div>
-                </div>
-                <div className="p-3 rounded-xl bg-surface/80 border border-slate-800 text-center min-w-[90px]">
-                  <div className="text-[11px] sm:text-[10px] text-slate-400 uppercase font-semibold">Rim DFG Δ</div>
-                  <div
-                    className={`text-lg font-black ${
-                      selectedProfile.rimDfgDelta <= -5.0 ? 'text-emerald-400' : 'text-slate-200'
-                    }`}
-                  >
-                    {selectedProfile.rimDfgDelta > 0 ? `+${selectedProfile.rimDfgDelta}` : selectedProfile.rimDfgDelta}%
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Key Metric Gauges */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
-              <div className="p-3 bg-surface/50 rounded-xl border border-slate-800">
-                <div className="flex items-center gap-1.5 text-xs text-slate-400 mb-1">
-                  <Shield className="w-3.5 h-3.5 text-indigo-400" />
-                  <span>Rim Contest Sample</span>
-                </div>
-                <div className="text-base font-bold text-slate-100">{selectedProfile.rimDefenseSample} FGA</div>
-                <div className="text-[11px] sm:text-[10px] text-slate-400 mt-0.5">{selectedProfile.rimDefenseSource === 'wehoop_shots_lineups' ? 'Real tracked shots' : 'Positional prior'}</div>
-              </div>
-
-              <div className="p-3 bg-surface/50 rounded-xl border border-slate-800">
-                <div className="flex items-center gap-1.5 text-xs text-slate-400 mb-1">
-                  <Crosshair className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Rim Deterrence</span>
-                </div>
-                <div className="text-base font-bold text-emerald-400">+{selectedProfile.rimDeterrenceIndex}</div>
-                <div className="text-[11px] sm:text-[10px] text-slate-400 mt-0.5">Attempts suppressed/100</div>
-              </div>
-
-              <div className="p-3 bg-surface/50 rounded-xl border border-slate-800">
-                <div className="flex items-center gap-1.5 text-xs text-slate-400 mb-1">
-                  <Activity className="w-3.5 h-3.5 text-amber-400" />
-                  <span>{dRapmMeta(selectedProfile).label}</span>
-                </div>
-                <div className={`text-base font-bold ${dRapmColorClass(selectedProfile)}`}>
-                  {selectedProfile.dRapm > 0
-                    ? `+${selectedProfile.dRapm.toFixed(2)}`
-                    : selectedProfile.dRapm.toFixed(2)}
-                  {!dRapmMeta(selectedProfile).isReal && (
-                    <span
-                      className="ml-1.5 text-[11px] sm:text-[10px] font-semibold uppercase tracking-wide text-amber-400 cursor-help"
-                      title="Estimated from rebounds and assists; not comparable to fitted RAPM."
-                    >
-                      est.
-                    </span>
-                  )}
-                  {selectedProfile.dRapmAmbiguous && (
-                    <span className="ml-1.5 text-[11px] sm:text-[10px] font-semibold uppercase tracking-wide text-slate-400">
-                      shared surname
-                    </span>
-                  )}
-                </div>
-                <div className="text-[11px] sm:text-[10px] text-slate-400 mt-0.5">
-                  Pts saved / 100 poss · {dRapmMeta(selectedProfile).caption}
-                </div>
-              </div>
-
-              <div className="p-3 bg-surface/50 rounded-xl border border-slate-800">
-                <div className="text-xs text-slate-400 mb-1">Projected MPG</div>
-                <div className="text-base font-bold text-slate-100">{selectedProfile.projMpg} MPG</div>
-                <div className="text-[11px] sm:text-[10px] text-slate-400 mt-0.5">Rotation workload</div>
-              </div>
-            </div>
-
-            {/* Matchup Distribution Heatmap */}
-            <MatchupHeatmap dist={selectedProfile.matchupDist} playerName={selectedProfile.playerName} />
-          </div>
-
           {/* Versatility vs Rim Scatter Explorer */}
           <VersatilityScatter
             profiles={filteredProfiles}
             selectedProfile={selectedProfile}
-            onSelectProfile={(p) => setSelectedProfile(p)}
+            onSelectProfile={openProfile}
           />
         </div>
       </div>

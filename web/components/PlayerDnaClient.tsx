@@ -1,15 +1,16 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { PlayerDnaProfile, SkillVector } from '@/lib/playerDnaTypes';
-import { SkillFingerprintPolygon } from './SkillFingerprintPolygon';
+import { PlayerDnaProfile } from '@/lib/playerDnaTypes';
 import { DnaManifoldScatter } from './DnaManifoldScatter';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import { BASE_PATH } from '@/lib/basePath';
-import { GlossaryTerm } from '@/components/GlossaryTerm';
 import { HowToRead } from '@/components/HowToRead';
 import { MethodologyLink } from '@/components/MethodologyNotes';
-import { Search, Dna, BarChart3, ChevronRight, Users, Loader2 } from 'lucide-react';
+import { PlayerDetailProvider, usePlayerDetail } from '@/components/playerDetail/PlayerDetailContext';
+import { PlayerName } from '@/components/playerDetail/PlayerName';
+import { Search, Dna, ChevronRight, Loader2 } from 'lucide-react';
 
 interface PlayerDnaClientProps {
   initialProfiles: PlayerDnaProfile[];
@@ -19,22 +20,18 @@ interface PlayerDnaClientProps {
   totalProfileCount?: number;
 }
 
-const SKILL_DIMENSION_LABELS: Record<keyof SkillVector, string> = {
-  rim_fg: 'Rim FG%',
-  paint_power: 'Paint Power',
-  cns_3p: 'Catch & Shoot 3P',
-  pullup_3p: 'Pull-Up 3P',
-  ft_pct: 'Free Throw %',
-  ast_pct: 'Assist Rate',
-  tov_control: 'Ball Security',
-  rim_protection: 'Rim Protection',
-  perimeter_havoc: 'Perimeter Havoc',
-  d_rapm: 'Defensive RAPM',
-  oreb: 'Off. Rebounding',
-  dreb: 'Def. Rebounding',
-};
+/**
+ * Picking a player opens the shared player panel (front-office#285); the panel now
+ * holds the selected-player dossier this page used to show on the right.
+ */
+export const PlayerDnaClient: React.FC<PlayerDnaClientProps> = (props) => (
+  <PlayerDetailProvider>
+    <PlayerDnaContent {...props} />
+  </PlayerDetailProvider>
+);
 
-export const PlayerDnaClient: React.FC<PlayerDnaClientProps> = ({ initialProfiles, totalProfileCount }) => {
+const PlayerDnaContent: React.FC<PlayerDnaClientProps> = ({ initialProfiles, totalProfileCount }) => {
+  const panel = usePlayerDetail();
   // Issue #134: `profiles` starts as just the first-screen slice embedded in
   // the static HTML and is swapped for the full dataset once it's fetched
   // client-side, rather than serializing every player's DNA profile into
@@ -66,20 +63,10 @@ export const PlayerDnaClient: React.FC<PlayerDnaClientProps> = ({ initialProfile
   }, []);
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedPlayer, setSelectedPlayer] = useState<PlayerDnaProfile>(
-    initialProfiles.find((p) => p.playerName.includes("A'ja Wilson")) || initialProfiles[0]
-  );
   const [selectedPosFilter, setSelectedPosFilter] = useState<string>('ALL');
-
-  // Once the full dataset has loaded, keep the selected player's full record
-  // (e.g. similarPlayers resolved against the complete pool) in sync.
-  useEffect(() => {
-    const refreshed = profiles.find((p) => p.playerId === selectedPlayer.playerId);
-    if (refreshed && refreshed !== selectedPlayer) {
-      setSelectedPlayer(refreshed);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [profiles]);
+  const activeId = panel?.activeId ?? null;
+  const selectedPlayer = activeId ? profiles.find((p) => p.playerId === activeId) ?? null : null;
+  const openPlayer = (p: PlayerDnaProfile) => panel?.openPlayer(p.playerId);
 
   const filteredPlayers = profiles.filter((p) => {
     const matchesSearch =
@@ -89,8 +76,6 @@ export const PlayerDnaClient: React.FC<PlayerDnaClientProps> = ({ initialProfile
     const matchesPos = selectedPosFilter === 'ALL' || p.position === selectedPosFilter;
     return matchesSearch && matchesPos;
   });
-
-  const isObserved = selectedPlayer.dnaSource === 'observed_pbp_box';
 
   return (
     <div className="space-y-6">
@@ -112,14 +97,15 @@ export const PlayerDnaClient: React.FC<PlayerDnaClientProps> = ({ initialProfile
           </p>
           <div className="mt-2">
             <HowToRead pageKey="player-dna">
-              Search or tap a player on the left to see their 12-dimensional skill fingerprint,
-              projected stats, and the current-roster peers most stylistically similar to them.
+              Search, then tap a player&apos;s name (or a dot on the map) to open their profile: the
+              12-dimensional skill fingerprint, projected stats, and the current-roster peers most
+              stylistically similar to them.
             </HowToRead>
           </div>
         </div>
       </div>
 
-      {/* Main Grid: Left Directory / Right Focus Profile */}
+      {/* Main Grid: Left Directory / Right Manifold Map */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column: Search & Player Roster (4 cols) */}
         <div className="lg:col-span-4 space-y-4">
@@ -167,11 +153,11 @@ export const PlayerDnaClient: React.FC<PlayerDnaClientProps> = ({ initialProfile
           {/* Player Cards List */}
           <div className="space-y-2 max-h-[600px] overflow-y-auto pr-1" tabIndex={0} role="region" aria-label="Player list">
             {filteredPlayers.map((player) => {
-              const isSelected = player.playerId === selectedPlayer.playerId;
+              const isSelected = player.playerId === activeId;
               return (
                 <div
                   key={player.playerId}
-                  onClick={() => setSelectedPlayer(player)}
+                  onClick={() => openPlayer(player)}
                   className={`p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
                     isSelected
                       ? 'bg-accent-950/30 border-accent-500/50 shadow-md shadow-accent-500/10'
@@ -179,10 +165,10 @@ export const PlayerDnaClient: React.FC<PlayerDnaClientProps> = ({ initialProfile
                   }`}
                 >
                   <div className="flex items-center gap-3">
-                    <TeamLogo team={player.team} size="sm" />
+                    <TeamLink team={player.team}><TeamLogo team={player.team} size="sm" /></TeamLink>
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <span className="text-sm font-bold text-slate-100">{player.playerName}</span>
+                        <PlayerName id={player.playerId} name={player.playerName} className="text-sm font-bold text-slate-100" />
                         <span className="text-[11px] sm:text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-800 text-slate-400">
                           {player.position}
                         </span>
@@ -212,141 +198,13 @@ export const PlayerDnaClient: React.FC<PlayerDnaClientProps> = ({ initialProfile
           </div>
         </div>
 
-        {/* Right Column: Deep-Dive Dossier (8 cols) */}
+        {/* Right Column: manifold map (8 cols); the dossier is the player panel */}
         <div className="lg:col-span-8 space-y-6">
-          {/* Main Focus Dossier Card */}
-          <div className="p-6 rounded-2xl bg-surface-raised/60 border border-slate-800 shadow-xl space-y-6">
-            {/* Top Bar: Bio & Ratings */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-4">
-              <div className="flex items-center gap-4">
-                <TeamLogo team={selectedPlayer.team} size="lg" />
-                <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h2 className="text-xl sm:text-2xl font-extrabold text-white">
-                      {selectedPlayer.playerName}
-                    </h2>
-                    <span className="px-2 py-0.5 rounded text-xs font-mono font-bold bg-slate-800 text-indigo-400 border border-slate-700">
-                      {selectedPlayer.team} • {selectedPlayer.position}
-                    </span>
-                    <span
-                      className={`px-2 py-0.5 rounded text-[11px] sm:text-[10px] font-mono font-semibold border ${
-                        isObserved
-                          ? 'bg-emerald-950/60 text-emerald-400 border-emerald-800/60'
-                          : 'bg-amber-950/60 text-amber-400 border-amber-800/60'
-                      }`}
-                    >
-                      {isObserved ? 'Observed PBP + Box' : 'Positional Prior Fallback'}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2 mt-1">
-                    <span className="text-xs text-slate-400 font-medium">Archetype:</span>
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-500/10 text-indigo-300 border border-indigo-500/30">
-                      {selectedPlayer.archetype}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Quick Stat Badges */}
-              <div className="flex items-center gap-3">
-                <div className="p-3 rounded-xl bg-surface/80 border border-slate-800 text-center min-w-[70px]">
-                  <div className="text-[11px] sm:text-[10px] text-slate-400 uppercase font-semibold">PTS</div>
-                  <div className="text-base font-bold text-slate-100">{selectedPlayer.projPts}</div>
-                </div>
-                <div className="p-3 rounded-xl bg-surface/80 border border-slate-800 text-center min-w-[70px]">
-                  <div className="text-[11px] sm:text-[10px] text-slate-400 uppercase font-semibold">REB</div>
-                  <div className="text-base font-bold text-slate-100">{selectedPlayer.projReb}</div>
-                </div>
-                <div className="p-3 rounded-xl bg-surface/80 border border-slate-800 text-center min-w-[70px]">
-                  <div className="text-[11px] sm:text-[10px] text-slate-400 uppercase font-semibold">AST</div>
-                  <div className="text-base font-bold text-slate-100">{selectedPlayer.projAst}</div>
-                </div>
-                <div className="p-3 rounded-xl bg-indigo-950/40 border border-indigo-800/60 text-center min-w-[75px]">
-                  <div className="text-[11px] sm:text-[10px] text-indigo-300 uppercase font-semibold">DNA Rtg</div>
-                  <div className="text-base font-extrabold text-indigo-400">
-                    {selectedPlayer.overallRating}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Middle Section: Radar Polygon + 12-D Skill Breakdown */}
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-center">
-              <div className="md:col-span-5 flex justify-center">
-                <SkillFingerprintPolygon
-                  categoryScores={selectedPlayer.categoryScores}
-                  playerName={selectedPlayer.playerName}
-                />
-              </div>
-
-              <div className="md:col-span-7 space-y-3">
-                <h4 className="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                  <BarChart3 className="w-4 h-4 text-indigo-400" />
-                  12-Dimensional Skill Percentiles
-                </h4>
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  {(Object.entries(selectedPlayer.skillVector) as [keyof SkillVector, number][]).map(
-                    ([key, val]) => (
-                      <div
-                        key={key}
-                        className="p-2 rounded-lg bg-surface/50 border border-slate-800/80 flex items-center justify-between"
-                      >
-                        <span className="text-slate-400">
-                          {SKILL_DIMENSION_LABELS[key] || key.replace('_', ' ')}
-                        </span>
-                        <span className="font-mono font-bold text-indigo-400">{val}</span>
-                      </div>
-                    )
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Nearest Current WNBA Peers (Standardized Cosine Similarity) */}
-            {selectedPlayer.similarPlayers && selectedPlayer.similarPlayers.length > 0 && (
-              <div className="space-y-3 border-t border-slate-800 pt-4">
-                <div className="flex items-center justify-between">
-                  <h4 className="text-xs font-semibold text-slate-300 uppercase tracking-wider flex items-center gap-1.5">
-                    <Users className="w-4 h-4 text-emerald-400" />
-                    <span>Nearest Active WNBA Stylistic Peers</span>
-                    <GlossaryTerm termKey="cosineSimilarity" className="text-[11px] font-mono normal-case" />
-                  </h4>
-                  <span className="text-[11px] text-slate-400 font-mono">2026 Active Roster Pool</span>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                  {selectedPlayer.similarPlayers.map((peer) => {
-                    const matchedProfile = profiles.find((p) => p.playerId === peer.playerId);
-                    return (
-                      <div
-                        key={peer.playerId}
-                        onClick={() => matchedProfile && setSelectedPlayer(matchedProfile)}
-                        className="p-3 rounded-xl bg-surface/60 border border-slate-800 hover:border-indigo-500/40 transition-colors cursor-pointer flex items-center justify-between"
-                      >
-                        <div className="flex items-center gap-2.5">
-                          <TeamLogo team={peer.team} size="sm" />
-                          <div>
-                            <div className="text-xs font-bold text-slate-100">{peer.playerName}</div>
-                            <div className="text-[11px] sm:text-[10px] text-slate-400 font-mono">
-                              {peer.team} • {peer.position}
-                            </div>
-                          </div>
-                        </div>
-                        <span className="text-xs font-mono font-bold text-emerald-400">
-                          {peer.similarityPct.toFixed(1)}%
-                        </span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-          </div>
-
           {/* Manifold Scatter Plot Section */}
           <DnaManifoldScatter
             players={filteredPlayers}
             selectedPlayer={selectedPlayer}
-            onSelectPlayer={(p) => setSelectedPlayer(p)}
+            onSelectPlayer={openPlayer}
           />
         </div>
       </div>

@@ -8,6 +8,7 @@ import { MethodologyLink } from '@/components/MethodologyNotes';
 import { LeagueLeadersPanel } from '@/components/LeagueLeadersPanel';
 import type { PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
 import { DataStamp } from '@/components/DataStamp';
+import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
 
 // League leaders panel (WNBA_analytics#268): read at build time; a missing or
 // unreadable file shows an "unavailable" note instead of failing the page.
@@ -63,9 +64,17 @@ export default function PlayersPage() {
         <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-violet-400 via-violet-500/40 to-transparent" />
       </div>
 
-      <LeagueLeadersPanel data={leaders} />
+      {/* One player panel for the page (front-office#285): every name below opens it. */}
+      <PlayerDetailProvider>
+        <div className="space-y-6">
+          <LeagueLeadersPanel
+            data={leaders}
+            roster={players.map((p) => ({ player_id: p.player_id, player_name: p.player_name, team: p.team }))}
+          />
 
-      <PlayersClient players={players} />
+          <PlayersClient players={players} />
+        </div>
+      </PlayerDetailProvider>
     </div>
   );
 }

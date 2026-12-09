@@ -27,6 +27,7 @@ const ROUTES = [
   '/playoffs/',
   '/shots/',
   '/teams/',
+  '/teams/NY/',
   '/variants/',
 ];
 

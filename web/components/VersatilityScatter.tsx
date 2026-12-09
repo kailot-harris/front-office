@@ -7,7 +7,8 @@ import { exportSvgAsPng } from '@/lib/exportSvgAsPng';
 
 interface VersatilityScatterProps {
   profiles: DefensiveProfile[];
-  selectedProfile: DefensiveProfile;
+  /** The open player (panel), or null when none is open. */
+  selectedProfile: DefensiveProfile | null;
   onSelectProfile: (profile: DefensiveProfile) => void;
 }
 
@@ -72,7 +73,7 @@ export const VersatilityScatter: React.FC<VersatilityScatterProps> = ({
           viewBox={`0 0 ${width} ${height}`}
           className="w-full max-w-[500px] h-auto overflow-visible select-none"
           role="img"
-          aria-label={`Defensive versatility vs rim deterrence scatter plot for ${profiles.length} ${profiles.length === 1 ? 'defender' : 'defenders'}, highlighting ${selectedProfile.playerName} (${selectedProfile.team})`}
+          aria-label={`Defensive versatility vs rim deterrence scatter plot for ${profiles.length} ${profiles.length === 1 ? 'defender' : 'defenders'}, ${selectedProfile ? `highlighting ${selectedProfile.playerName} (${selectedProfile.team})` : 'none selected'}`}
         >
           {/* Quadrant Guidelines */}
           <line
@@ -126,7 +127,7 @@ export const VersatilityScatter: React.FC<VersatilityScatterProps> = ({
           {profiles.map((p) => {
             const cx = scaleX(p.versatilityScore);
             const cy = scaleY(p.rimDfgDelta);
-            const isSelected = p.playerId === selectedProfile.playerId;
+            const isSelected = p.playerId === selectedProfile?.playerId;
 
             let dotColor = '#64748b';
             if (p.defensiveRole.includes('Anchor') || p.defensiveRole.includes('Fortress')) dotColor = '#10b981';
@@ -166,8 +167,14 @@ export const VersatilityScatter: React.FC<VersatilityScatterProps> = ({
       </div>
 
       <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-800/80 text-[11px] text-slate-400">
-        <span>Selected: <strong className="text-white">{selectedProfile.playerName}</strong> ({selectedProfile.team})</span>
-        <span className="font-mono text-indigo-400">H_vers: {selectedProfile.versatilityScore} | Rim Δ: {selectedProfile.rimDfgDelta}%</span>
+        {selectedProfile ? (
+          <>
+            <span>Selected: <strong className="text-white">{selectedProfile.playerName}</strong> ({selectedProfile.team})</span>
+            <span className="font-mono text-indigo-400">H_vers: {selectedProfile.versatilityScore} | Rim Δ: {selectedProfile.rimDfgDelta}%</span>
+          </>
+        ) : (
+          <span>Click a dot to open that defender&apos;s profile.</span>
+        )}
       </div>
     </div>
   );

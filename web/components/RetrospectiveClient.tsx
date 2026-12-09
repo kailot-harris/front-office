@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { Trophy, Activity, ArrowRight } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
 import { HowToRead } from '@/components/HowToRead';
 import { TeamProjection } from '@/lib/types';
@@ -150,7 +151,7 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
               <div className="flex items-center gap-4">
                 <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20">
                   {championAbbr ? (
-                    <TeamLogo team={championAbbr} size="lg" />
+                    <TeamLink team={championAbbr}><TeamLogo team={championAbbr} size="lg" /></TeamLink>
                   ) : (
                     <Trophy className="w-10 h-10 text-amber-400" />
                   )}
@@ -209,9 +210,9 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
                   <div key={f.abbr} className="p-5 rounded-xl border border-slate-800 bg-surface-raised/40 space-y-3">
                     <div className="flex items-center justify-between gap-3">
                       <div className="flex items-center gap-3">
-                        <TeamLogo team={f.abbr} size="md" />
+                        <TeamLink team={f.abbr}><TeamLogo team={f.abbr} size="md" /></TeamLink>
                         <div>
-                          <h3 className="text-base font-bold text-white">{f.name}</h3>
+                          <h3 className="text-base font-bold text-white"><TeamLink team={f.abbr}>{f.name}</TeamLink></h3>
                           {details.length > 0 && (
                             <span className="text-xs text-slate-400">{details.join(' · ')}</span>
                           )}

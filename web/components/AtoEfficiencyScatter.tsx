@@ -3,6 +3,7 @@
 import React, { useState, useRef } from 'react';
 import { CoachingStaffMetric } from '@/lib/coachingTypes';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import { Crosshair, Download } from 'lucide-react';
 import { exportSvgAsPng } from '@/lib/exportSvgAsPng';
 
@@ -301,10 +302,10 @@ export const AtoEfficiencyScatter: React.FC<AtoEfficiencyScatterProps> = ({
       {selectedCoach && (
         <div className="mt-4 p-3 bg-surface/80 rounded-lg border border-slate-800 flex items-center justify-between text-xs">
           <div className="flex items-center gap-2">
-            <TeamLogo team={selectedCoach.teamAbbr} size="sm" />
+            <TeamLink team={selectedCoach.teamAbbr}><TeamLogo team={selectedCoach.teamAbbr} size="sm" /></TeamLink>
             <div>
               <span className="font-bold text-white">{selectedCoach.headCoach.name}</span>
-              <span className="text-slate-400 ml-1">({selectedCoach.teamName})</span>
+              <span className="text-slate-400 ml-1">(<TeamLink team={selectedCoach.teamAbbr}>{selectedCoach.teamName}</TeamLink>)</span>
             </div>
           </div>
           <div className="flex items-center gap-4">

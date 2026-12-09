@@ -4,8 +4,10 @@ import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react'
 import { PlayerProjection } from '@/lib/types';
 import { Search, AlertTriangle, ArrowUpDown, Filter, Sparkles, UserCheck, Download } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import { exportToCsv } from '@/lib/exportToCsv';
 import { sortableTh } from '@/lib/a11y';
+import { PlayerName } from '@/components/playerDetail/PlayerName';
 
 interface PlayersClientProps {
   players: PlayerProjection[];
@@ -350,7 +352,7 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players }) => {
                       className={`py-3 px-4 sticky left-0 z-10 border-r border-slate-800 group-hover:bg-slate-800/40 ${stickyRowBg}`}
                     >
                       <div className="font-semibold text-white flex items-center gap-2">
-                        <span>{player.player_name}</span>
+                        <PlayerName id={player.player_id} name={player.player_name} />
                         {isOutlier && (
                           <span
                             title="Statistical Outlier (|z| > 2.0)"
@@ -366,8 +368,8 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players }) => {
                     </td>
                     <td className="py-3 px-3 text-center">
                       <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-surface/80 border border-slate-800">
-                        <TeamLogo team={player.team} size="xs" />
-                        <span className="font-mono font-bold text-xs text-amber-400">{player.team}</span>
+                        <TeamLink team={player.team}><TeamLogo team={player.team} size="xs" /></TeamLink>
+                        <span className="font-mono font-bold text-xs text-amber-400"><TeamLink team={player.team}>{player.team}</TeamLink></span>
                       </div>
                     </td>
                     <td className="py-3 px-3 text-center text-xs font-semibold text-slate-300">

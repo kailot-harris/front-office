@@ -46,6 +46,7 @@ export const ALL_PAGE_PATHS: string[] = [
   '/retrospective',
   '/shots',
   '/teams',
+  '/teams/ATL', // one team page stands in for app/teams/[team]
   '/variants',
   '/variants/methodology',
 ];

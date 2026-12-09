@@ -1,10 +1,15 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { MatchupsPayload, Matchup, MatchupWeek } from '@/lib/matchupTypes';
 import type { ClassificationReport } from '@/lib/types';
+import type { FinalsGamePredictionSet, PlayoffBracketSeason } from '@/lib/playoffTypes';
+import { useDetailQuery } from '@/components/fo-shared/DetailPanel';
+import { GameDetailPanel } from '@/components/gameDetail/GamePanel';
+import { findGameContext } from '@/components/gameDetail/gameContext';
 import { MatchupCard } from '@/components/MatchupCard';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import { HowToRead } from '@/components/HowToRead';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
 import { InlineDrawer, MethodologyLink } from '@/components/MethodologyNotes';
@@ -79,11 +84,54 @@ interface MatchupsClientProps {
   data: MatchupsPayload;
   /** Freshness/source line rendered under the h1 (front-office#267). */
   dataStamp?: React.ReactNode;
+  /** playoff_bracket_2026.json: series context for postseason games in the panel. */
+  bracket?: PlayoffBracketSeason | null;
+  /** finals_game_predictions_2026.json: per-game factors for Finals games in the panel. */
+  finals?: FinalsGamePredictionSet | null;
 }
 
-export const MatchupsClient: React.FC<MatchupsClientProps> = ({ data, dataStamp }) => {
+/** Opens a game in the detail panel; the element is where focus returns on close. */
+export type SelectGame = (game: Matchup, opener: HTMLElement | null) => void;
+
+export const MatchupsClient: React.FC<MatchupsClientProps> = ({ data, dataStamp, bracket, finals }) => {
   const [selectedWeek, setSelectedWeek] = useState<number>(data.active_week);
   const [viewMode, setViewMode] = useState<'cards' | 'table'>('cards');
+  const [returnFocusEl, setReturnFocusEl] = useState<HTMLElement | null>(null);
+
+  // The open game lives in ?game=<id> (shared detail panel, front-office#284): a card
+  // or row pushes it, Esc / close / Back remove it, and a deep link opens it on load.
+  const { target: detailTarget, open: openDetail, close: closeDetail } = useDetailQuery();
+  const selectedGame = useMemo(
+    () =>
+      detailTarget?.kind === 'game'
+        ? (data.matchups.find((m) => m.game_id === detailTarget.id) ?? null)
+        : null,
+    [data.matchups, detailTarget],
+  );
+  const selectedContext = useMemo(
+    () => (selectedGame ? findGameContext(selectedGame, bracket, finals) : undefined),
+    [selectedGame, bracket, finals],
+  );
+
+  // A game opened from the URL jumps the week ribbon to that game's week.
+  const selectedGameId = selectedGame?.game_id ?? null;
+  const selectedGameWeek = selectedGame?.week ?? null;
+  useEffect(() => {
+    if (selectedGameId !== null && selectedGameWeek !== null) setSelectedWeek(selectedGameWeek);
+  }, [selectedGameId, selectedGameWeek]);
+
+  // Closing (by any route) forgets the opener so a later deep link does not refocus it.
+  useEffect(() => {
+    if (selectedGameId === null) setReturnFocusEl(null);
+  }, [selectedGameId]);
+
+  const handleSelectGame = useCallback<SelectGame>(
+    (game, opener) => {
+      setReturnFocusEl(opener);
+      openDetail({ kind: 'game', id: game.game_id });
+    },
+    [openDetail],
+  );
 
   const weekById = useMemo(() => {
     const m = new Map<number, MatchupWeek>();
@@ -204,12 +252,23 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ data, dataStamp 
       ) : viewMode === 'cards' ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {games.map((g) => (
-            <MatchupCard key={g.game_id} game={g} />
+            <MatchupCard key={g.game_id} game={g} onSelect={handleSelectGame} />
           ))}
         </div>
       ) : (
-        <MatchupTable games={games} />
+        <MatchupTable games={games} onSelect={handleSelectGame} />
       )}
+
+      {/* Game detail panel. display:contents keeps the fixed panel out of the parent's
+          gap/space-y layout, which would otherwise push it down from the viewport top. */}
+      <div className="contents">
+        <GameDetailPanel
+          game={selectedGame}
+          context={selectedContext}
+          onClose={closeDetail}
+          returnFocusTo={returnFocusEl}
+        />
+      </div>
     </div>
   );
 };
@@ -342,7 +401,7 @@ const ViewButton: React.FC<{
   </button>
 );
 
-const MatchupTable: React.FC<{ games: Matchup[] }> = ({ games }) => (
+const MatchupTable: React.FC<{ games: Matchup[]; onSelect: SelectGame }> = ({ games, onSelect }) => (
   <div className="overflow-x-auto rounded-lg border border-slate-700">
     <table className="w-full text-sm">
       <thead className="bg-slate-800/80 text-slate-400 text-xs uppercase tracking-wide">
@@ -357,17 +416,41 @@ const MatchupTable: React.FC<{ games: Matchup[] }> = ({ games }) => (
       </thead>
       <tbody className="divide-y divide-slate-700/70">
         {games.map((g) => (
-          <tr key={g.game_id} className="hover:bg-slate-800/40">
+          <tr
+            key={g.game_id}
+            className="hover:bg-slate-800/40 cursor-pointer"
+            data-testid="matchup-row"
+            data-game-id={g.game_id}
+            onClick={(e) => {
+              // Team links stop propagation themselves; the date button handles keyboard use.
+              const btn = e.currentTarget.querySelector<HTMLButtonElement>('button[data-game-open]');
+              onSelect(g, btn);
+            }}
+          >
             <td className="px-3 py-2 font-mono text-xs text-slate-400 whitespace-nowrap">
-              {g.game_date}
+              <button
+                type="button"
+                data-game-open
+                className="underline-offset-2 hover:underline hover:text-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400 rounded"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onSelect(g, e.currentTarget);
+                }}
+              >
+                {g.game_date}
+                <span className="sr-only">
+                  {' '}
+                  game details, {g.away_team_name} at {g.home_team_name}
+                </span>
+              </button>
             </td>
             <td className="px-3 py-2">
               <div className="flex items-center gap-1.5 whitespace-nowrap">
-                <TeamLogo team={g.away_team} size="xs" />
-                <span className="text-slate-300">{g.away_team}</span>
+                <TeamLink team={g.away_team}><TeamLogo team={g.away_team} size="xs" /></TeamLink>
+                <span className="text-slate-300"><TeamLink team={g.away_team}>{g.away_team}</TeamLink></span>
                 <span className="text-slate-400">@</span>
-                <TeamLogo team={g.home_team} size="xs" />
-                <span className="text-slate-300">{g.home_team}</span>
+                <TeamLink team={g.home_team}><TeamLogo team={g.home_team} size="xs" /></TeamLink>
+                <span className="text-slate-300"><TeamLink team={g.home_team}>{g.home_team}</TeamLink></span>
               </div>
             </td>
             <td className="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap">

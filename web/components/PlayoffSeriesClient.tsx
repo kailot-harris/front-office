@@ -9,6 +9,7 @@ import {
   TacticalEdge,
 } from '@/lib/playoffTypes';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import { SeriesProbRing } from '@/components/SeriesProbRing';
 import { TacticalMismatchRadar } from '@/components/TacticalMismatchRadar';
 import {
@@ -27,6 +28,7 @@ import { exportToCsv } from '@/lib/exportToCsv';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
 import { HowToRead } from '@/components/HowToRead';
 import { MethodologyLink } from '@/components/MethodologyNotes';
+import { PlayerName } from '@/components/playerDetail/PlayerName';
 
 interface PlayoffSeriesClientProps {
   catalog: PlayoffMatchupsCatalog;
@@ -512,7 +514,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                   </span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <TeamLogo team={teamACode} size="lg" />
+                  <TeamLink team={teamACode}><TeamLogo team={teamACode} size="lg" /></TeamLink>
                   <div className="flex-1">
                     <select
                       aria-label="Team A"
@@ -631,7 +633,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                   </span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <TeamLogo team={teamBCode} size="lg" />
+                  <TeamLink team={teamBCode}><TeamLogo team={teamBCode} size="lg" /></TeamLink>
                   <div className="flex-1">
                     <select
                       aria-label="Team B"
@@ -825,7 +827,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 text-xs font-bold text-amber-400">
-                        <TeamLogo team={teamACode} size="xs" />
+                        <TeamLink team={teamACode}><TeamLogo team={teamACode} size="xs" /></TeamLink>
                         <span>{teamA?.teamName} Playoff Rotation</span>
                       </div>
                       <button
@@ -858,7 +860,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                           {teamA?.rotation.map((p, idx) => (
                             <tr key={idx} className="hover:bg-slate-800/40">
                               <td className="px-3 py-2 font-semibold text-slate-200 truncate max-w-[120px]">
-                                {p.playerName}
+                                <PlayerName id={p.playerId} name={p.playerName} />
                               </td>
                               <td className="px-2 py-2 text-slate-400">{p.position}</td>
                               <td className="px-2 py-2 text-right text-slate-400">{p.regularMpg}</td>
@@ -890,7 +892,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                   <div className="space-y-3">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 text-xs font-bold text-sky-400">
-                        <TeamLogo team={teamBCode} size="xs" />
+                        <TeamLink team={teamBCode}><TeamLogo team={teamBCode} size="xs" /></TeamLink>
                         <span>{teamB?.teamName} Playoff Rotation</span>
                       </div>
                       <button
@@ -923,7 +925,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                           {teamB?.rotation.map((p, idx) => (
                             <tr key={idx} className="hover:bg-slate-800/40">
                               <td className="px-3 py-2 font-semibold text-slate-200 truncate max-w-[120px]">
-                                {p.playerName}
+                                <PlayerName id={p.playerId} name={p.playerName} />
                               </td>
                               <td className="px-2 py-2 text-slate-400">{p.position}</td>
                               <td className="px-2 py-2 text-right text-slate-400">{p.regularMpg}</td>
@@ -1011,9 +1013,9 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                   <div className="grid grid-cols-12 items-center gap-2 py-2">
                     {/* Team A */}
                     <div className={`col-span-5 flex items-center gap-2 ${isWinnerA ? 'text-white' : 'text-slate-400'}`}>
-                      <TeamLogo team={series.teamA} size="md" />
+                      <TeamLink team={series.teamA}><TeamLogo team={series.teamA} size="md" /></TeamLink>
                       <div className="truncate">
-                        <span className="text-sm font-bold block truncate">{series.teamNameA}</span>
+                        <span className="text-sm font-bold block truncate"><TeamLink team={series.teamA}>{series.teamNameA}</TeamLink></span>
                         <span className="text-[11px] sm:text-[10px] font-mono text-slate-400">{series.teamA}</span>
                       </div>
                     </div>
@@ -1026,10 +1028,10 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                     {/* Team B */}
                     <div className={`col-span-5 flex items-center gap-2 justify-end text-right ${!isWinnerA ? 'text-white' : 'text-slate-400'}`}>
                       <div className="truncate">
-                        <span className="text-sm font-bold block truncate">{series.teamNameB}</span>
+                        <span className="text-sm font-bold block truncate"><TeamLink team={series.teamB}>{series.teamNameB}</TeamLink></span>
                         <span className="text-[11px] sm:text-[10px] font-mono text-slate-400">{series.teamB}</span>
                       </div>
-                      <TeamLogo team={series.teamB} size="md" />
+                      <TeamLink team={series.teamB}><TeamLogo team={series.teamB} size="md" /></TeamLink>
                     </div>
                   </div>
 
