@@ -50,7 +50,7 @@ const MVR_CSS = `
   border-top:1px solid var(--fo-border)}
 .fo-mvr-date{font-family:var(--fo-font-mono);font-size:var(--fo-text-xs);color:var(--fo-text-muted)}
 .fo-mvr-result{font-weight:var(--fo-weight-bold)}
-.fo-mvr-link{margin-left:auto;color:var(--fo-accent);text-decoration:underline;text-underline-offset:2px}
+.fo-mvr-link{margin-left:auto;color:var(--fo-link, var(--fo-accent-text));text-decoration:underline;text-underline-offset:2px}
 `;
 
 const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
