@@ -3,16 +3,9 @@
 import React, { useState, useMemo } from 'react';
 import { ClutchProfile } from '@/lib/clutchTypes';
 import { PressureResiliencePlot } from '@/components/PressureResiliencePlot';
-import {
-  Flame,
-  Search,
-  SlidersHorizontal,
-  Award,
-  Download,
-  Zap,
-  CheckCircle2,
-  AlertTriangle,
-} from 'lucide-react';
+import { Flame, Search, SlidersHorizontal, Download, Zap } from 'lucide-react';
+import { PlayerDetailProvider, usePlayerDetail } from '@/components/playerDetail/PlayerDetailContext';
+import { PlayerName } from '@/components/playerDetail/PlayerName';
 import { exportToCsv } from '@/lib/exportToCsv';
 import { HowToRead } from '@/components/HowToRead';
 import { MethodologyLink } from '@/components/MethodologyNotes';
@@ -29,21 +22,24 @@ type SortField =
   | 'clutchPpp'
   | 'clutchScoringPlays';
 
-export const ClutchClient: React.FC<ClutchClientProps> = ({ initialProfiles }) => {
+/** Picking a player opens the shared player panel (front-office#285). */
+export const ClutchClient: React.FC<ClutchClientProps> = (props) => (
+  <PlayerDetailProvider>
+    <ClutchContent {...props} />
+  </PlayerDetailProvider>
+);
+
+const ClutchContent: React.FC<ClutchClientProps> = ({ initialProfiles }) => {
+  const panel = usePlayerDetail();
   const [search, setSearch] = useState('');
   const [selectedTeam, setSelectedTeam] = useState('ALL');
   const [selectedPos, setSelectedPos] = useState('ALL');
   const [sortField, setSortField] = useState<SortField>('clutchPoints');
   const [sortAsc, setSortAsc] = useState(false);
 
-  // Default selection: highest clutch points player
-  const [selectedPlayerId, setSelectedPlayerId] = useState<string>(() => {
-    if (!initialProfiles || initialProfiles.length === 0) return '';
-    const sorted = [...initialProfiles].sort(
-      (a, b) => (b.clutchPoints ?? -1) - (a.clutchPoints ?? -1)
-    );
-    return sorted[0]?.playerId || '';
-  });
+  // The open player (if any) is the panel's; nothing is selected until a player is picked.
+  const activeId = panel?.activeId ?? null;
+  const openPlayer = (id: string) => panel?.openPlayer(id);
 
   const teams = useMemo(() => {
     const set = new Set<string>();
@@ -74,14 +70,6 @@ export const ClutchClient: React.FC<ClutchClientProps> = ({ initialProfiles }) =
         return sortAsc ? -diff : diff;
       });
   }, [initialProfiles, selectedTeam, selectedPos, search, sortField, sortAsc]);
-
-  const selectedProfile = useMemo(() => {
-    return (
-      initialProfiles.find((p) => p.playerId === selectedPlayerId) ||
-      filteredProfiles[0] ||
-      null
-    );
-  }, [initialProfiles, filteredProfiles, selectedPlayerId]);
 
   const handleSort = (field: SortField) => {
     if (sortField === field) {
@@ -139,7 +127,7 @@ export const ClutchClient: React.FC<ClutchClientProps> = ({ initialProfiles }) =
                 number on this page comes only from those possessions, not full-game totals. Points
                 per attempt (PPP) and scoring plays stay typed as unavailable rather than zero for
                 any player under 5 clutch field-goal attempts, so a thin sample never masquerades as
-                a real rate. Click a row to load that player&apos;s pressure-resilience profile on the right.
+                a real rate. Click a player&apos;s name or a dot on the matrix to open their clutch profile.
               </HowToRead>
             </div>
           </div>
@@ -171,115 +159,20 @@ export const ClutchClient: React.FC<ClutchClientProps> = ({ initialProfiles }) =
         <div className="lg:col-span-7">
           <PressureResiliencePlot
             profiles={initialProfiles}
-            selectedPlayerId={selectedProfile?.playerId || ''}
-            onSelectPlayer={(id) => setSelectedPlayerId(id)}
+            selectedPlayerId={activeId ?? ''}
+            onSelectPlayer={openPlayer}
           />
         </div>
 
-        {/* Selected Player Deep Dive (5 cols) */}
-        <div className="lg:col-span-5 space-y-4">
-          {selectedProfile ? (
-            <div className="p-5 rounded-2xl bg-surface-raised/80 border border-slate-800 shadow-lg space-y-4">
-              {/* Header */}
-              <div className="flex items-start justify-between">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded text-[11px] sm:text-[10px] font-mono font-bold bg-rose-500/10 text-rose-400 border border-rose-500/30">
-                      {selectedProfile.team}
-                    </span>
-                    <span className="text-xs font-mono text-slate-400">
-                      {selectedProfile.position}
-                    </span>
-                  </div>
-                  <h3 className="text-xl font-extrabold text-white mt-1">
-                    {selectedProfile.playerName}
-                  </h3>
-                  <div className="text-xs font-semibold text-indigo-400 mt-0.5 flex items-center gap-1.5">
-                    <Award className="w-3.5 h-3.5 text-indigo-400" />
-                    {selectedProfile.clutchArchetype}
-                  </div>
-                </div>
-
-                <div className="text-right">
-                  <div className="text-[11px] sm:text-[10px] uppercase font-bold text-slate-400">Clutch PTS</div>
-                  <div className="text-2xl font-black text-rose-400 font-mono">
-                    {selectedProfile.clutchPoints !== null ? selectedProfile.clutchPoints : '—'}
-                  </div>
-                  <div className="text-[11px] sm:text-[10px] text-slate-400">{selectedProfile.clutchFga} FGA</div>
-                </div>
-              </div>
-
-              {/* Metric Badges */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-                <div className="p-2.5 rounded-lg bg-surface border border-slate-800/80 text-center">
-                  <div className="text-[11px] sm:text-[10px] text-slate-400 uppercase font-medium">Clutch FG%</div>
-                  <div className="text-base font-extrabold text-emerald-400">
-                    {selectedProfile.clutchFgPct !== null ? `${selectedProfile.clutchFgPct.toFixed(1)}%` : 'N/A'}
-                  </div>
-                  <div className="text-[11px] sm:text-[10px] text-slate-400 font-mono">
-                    {selectedProfile.clutchFga >= 5 ? 'Qualified' : 'Low Sample'}
-                  </div>
-                </div>
-
-                <div className="p-2.5 rounded-lg bg-surface border border-slate-800/80 text-center">
-                  <div className="text-[11px] sm:text-[10px] text-slate-400 uppercase font-medium">Points / Shot</div>
-                  <div className="text-base font-extrabold text-amber-400">
-                    {selectedProfile.clutchPpp !== null ? selectedProfile.clutchPpp.toFixed(2) : 'N/A'}
-                  </div>
-                  <div className="text-[11px] sm:text-[10px] text-slate-400 font-mono">
-                    Clutch PPP
-                  </div>
-                </div>
-
-                <div className="p-2.5 rounded-lg bg-surface border border-slate-800/80 text-center">
-                  <div className="text-[11px] sm:text-[10px] text-slate-400 uppercase font-medium">Scoring Plays</div>
-                  <div className="text-base font-extrabold text-indigo-400">
-                    {selectedProfile.clutchScoringPlays !== null ? selectedProfile.clutchScoringPlays : '—'}
-                  </div>
-                  <div className="text-[11px] sm:text-[10px] text-slate-400 font-mono">
-                    Total Plays
-                  </div>
-                </div>
-
-                <div className="p-2.5 rounded-lg bg-surface border border-slate-800/80 text-center">
-                  <div className="text-[11px] sm:text-[10px] text-slate-400 uppercase font-medium">Clutch FGA</div>
-                  <div className="text-base font-extrabold text-white">
-                    {selectedProfile.clutchFga}
-                  </div>
-                  <div className="text-[11px] sm:text-[10px] text-slate-400 font-mono">
-                    Attempts
-                  </div>
-                </div>
-              </div>
-
-              {/* Provenance & Sample Badge */}
-              <div className="p-3 bg-surface/80 rounded-xl border border-slate-800/80 space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-400 font-medium">Data Provenance:</span>
-                  <span className="font-mono text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">
-                    {selectedProfile.provenance}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2 text-[11px] text-slate-400">
-                  {selectedProfile.clutchFga >= 5 ? (
-                    <>
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                      <span>Sufficient real sample ({selectedProfile.clutchFga} clutch FGA) from official ESPN PBP.</span>
-                    </>
-                  ) : (
-                    <>
-                      <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                      <span>Insufficient sample ({selectedProfile.clutchFga} clutch FGA). Rate metrics emit typed null.</span>
-                    </>
-                  )}
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="p-12 text-center text-slate-400 bg-surface-raised/40 rounded-xl border border-slate-800">
-              Select a player to view detailed clutch analytics
-            </div>
-          )}
+        {/* Selected player: the clutch card is now the player panel's Clutch section */}
+        <div className="lg:col-span-5 p-5 rounded-2xl bg-surface-raised/40 border border-slate-800 text-sm text-slate-400 space-y-2" data-testid="clutch-panel-hint">
+          <p className="font-semibold text-slate-200 flex items-center gap-1.5">
+            <Flame className="w-4 h-4 text-rose-400" /> Player clutch profiles
+          </p>
+          <p>
+            Click a dot on the matrix or a name in the leaderboard to open that player&apos;s profile:
+            clutch points, FG%, points per shot, scoring plays, attempts and data provenance.
+          </p>
         </div>
       </div>
 
@@ -406,11 +299,11 @@ export const ClutchClient: React.FC<ClutchClientProps> = ({ initialProfiles }) =
             </thead>
             <tbody className="divide-y divide-slate-800/60 font-mono">
               {filteredProfiles.slice(0, 50).map((p, idx) => {
-                const isSelected = p.playerId === selectedProfile?.playerId;
+                const isSelected = p.playerId === activeId;
                 return (
                   <tr
                     key={p.playerId}
-                    onClick={() => setSelectedPlayerId(p.playerId)}
+                    onClick={() => openPlayer(p.playerId)}
                     className={`cursor-pointer transition-colors ${
                       isSelected
                         ? 'bg-rose-950/30 text-white font-semibold'
@@ -420,9 +313,11 @@ export const ClutchClient: React.FC<ClutchClientProps> = ({ initialProfiles }) =
                     <td className="py-2.5 px-3 text-slate-400 font-mono">{idx + 1}</td>
                     <td className="py-2.5 px-3 font-sans font-bold flex items-center gap-1.5">
                       {isSelected && <Zap className="w-3 h-3 text-rose-400 shrink-0" />}
-                      <span className={isSelected ? 'text-rose-300' : 'text-slate-100'}>
-                        {p.playerName}
-                      </span>
+                      <PlayerName
+                        id={p.playerId}
+                        name={p.playerName}
+                        className={isSelected ? 'text-rose-300' : 'text-slate-100'}
+                      />
                     </td>
                     <td className="py-2.5 px-3 text-slate-400">{p.team}</td>
                     <td className="py-2.5 px-3 text-slate-400">{p.position}</td>

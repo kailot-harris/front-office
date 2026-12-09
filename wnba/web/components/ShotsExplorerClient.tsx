@@ -4,8 +4,11 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { PlayerCatalogEntry, PlayerShotData, ShotsMetadata } from '@/lib/shotTypes';
 import { PlayerShotChart } from '@/components/PlayerShotChart';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import { BASE_PATH } from '@/lib/basePath';
 import { Search, Crosshair, Sparkles, Loader2, AlertCircle } from 'lucide-react';
+import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
+import { PlayerName } from '@/components/playerDetail/PlayerName';
 
 interface ShotsExplorerClientProps {
   catalog: PlayerCatalogEntry[];
@@ -13,7 +16,14 @@ interface ShotsExplorerClientProps {
   initialPlayerId?: string;
 }
 
-export const ShotsExplorerClient: React.FC<ShotsExplorerClientProps> = ({
+/** The shot explorer; a player's name opens the shared player panel (front-office#285). */
+export const ShotsExplorerClient: React.FC<ShotsExplorerClientProps> = (props) => (
+  <PlayerDetailProvider>
+    <ShotsExplorerContent {...props} />
+  </PlayerDetailProvider>
+);
+
+const ShotsExplorerContent: React.FC<ShotsExplorerClientProps> = ({
   catalog,
   metadata,
   initialPlayerId,
@@ -187,11 +197,13 @@ export const ShotsExplorerClient: React.FC<ShotsExplorerClientProps> = ({
       {selectedPlayer && (
         <div className="bg-surface-raised/90 border border-slate-800 rounded-2xl p-5 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <TeamLogo team={selectedPlayer.team} size="lg" />
+            <TeamLink team={selectedPlayer.team}><TeamLogo team={selectedPlayer.team} size="lg" /></TeamLink>
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-xl font-black text-white tracking-tight">
-                  {selectedPlayer.player_name}
+                  <span data-testid="shots-player-profile">
+                    <PlayerName id={selectedPlayer.player_id} name={selectedPlayer.player_name} />
+                  </span>
                 </h2>
                 <span className="text-xs font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-bold">
                   {selectedPlayer.team}

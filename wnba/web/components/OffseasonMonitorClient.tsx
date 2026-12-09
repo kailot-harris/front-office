@@ -39,9 +39,15 @@ import {
   UpcomingMilestoneStatus,
 } from '@/lib/offseasonTypes';
 import { bucketMilestones, MILESTONE_HORIZON_DAYS, MILESTONE_RECENT_DAYS } from '@/lib/milestoneBuckets';
+import { PlayerName } from '@/components/playerDetail/PlayerName';
 
 interface Props {
   initialDataset: OffseasonMonitorDataset | null;
+  /**
+   * Roster players (projections_season_players.json) used to turn a player's name into
+   * a link to their player panel (front-office#285). Optional: without it names stay text.
+   */
+  rosterPlayers?: { player_id: string; player_name: string }[];
   /** Freshness/source line rendered under the h1 (front-office#267). */
   dataStamp?: React.ReactNode;
 }
@@ -112,6 +118,27 @@ const getTransactionTeam = (item: ConfirmedChange): string => {
   }
   return 'LEAGUE';
 };
+
+/**
+ * Matches an offseason entity to a roster player's ESPN athlete id: by id first, then by
+ * an exact, unique full-name match. Teams, wire items and unknown names return null.
+ */
+export function makeOffseasonPlayerResolver(
+  roster: { player_id: string; player_name: string }[] | undefined
+): (name: string | null | undefined, id?: string | null) => string | null {
+  if (!roster || roster.length === 0) return () => null;
+  const ids = new Set(roster.map((p) => p.player_id));
+  const byName = new Map<string, string | null>();
+  for (const p of roster) {
+    const key = p.player_name.trim().toLowerCase();
+    byName.set(key, byName.has(key) ? null : p.player_id);
+  }
+  return (name, id) => {
+    if (id && ids.has(id)) return id;
+    if (!name) return null;
+    return byName.get(name.trim().toLowerCase()) ?? null;
+  };
+}
 
 const formatEntityName = (name: string | null | undefined, id?: string): string => {
   if (name && name !== 'NA' && name !== 'null' && name.trim().length > 0) return name;
@@ -340,7 +367,12 @@ export const MilestoneCalendar: React.FC<MilestoneCalendarProps> = ({ milestones
   );
 };
 
-export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataStamp }) => {
+export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataStamp, rosterPlayers }) => {
+  const resolvePlayer = useMemo(() => makeOffseasonPlayerResolver(rosterPlayers), [rosterPlayers]);
+  /** An entity's display name; a roster player's name links to their player panel. */
+  const entityLabel = (name: string | null | undefined, id?: string) => (
+    <PlayerName id={resolvePlayer(name, id)} name={formatEntityName(name, id)} />
+  );
   const editions = useMemo(() => initialDataset?.editions || [], [initialDataset]);
   const latestEdition = editions.length > 0 ? editions[editions.length - 1] : null;
 
@@ -987,7 +1019,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
                       return (
                         <tr key={idx} className="hover:bg-slate-800/30 transition-colors">
                           <td className="py-2.5 px-3 font-mono text-slate-400 whitespace-nowrap">{item.date || '—'}</td>
-                          <td className="py-2.5 px-3 font-bold text-white whitespace-nowrap">{formatEntityName(item.entityName, item.entityId)}</td>
+                          <td className="py-2.5 px-3 font-bold text-white whitespace-nowrap">{entityLabel(item.entityName, item.entityId)}</td>
                           <td className="py-2.5 px-3 whitespace-nowrap">
                             <span className={`px-2 py-0.5 rounded text-[11px] sm:text-[10px] font-mono font-semibold border ${getChangeTypeBadge(ct)}`}>
                               {ct}
@@ -1085,7 +1117,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
 
                     <div>
                       <h4 className="text-sm font-bold text-white">
-                        {formatEntityName(claim.entityName, claim.id)}
+                        {entityLabel(claim.entityName, claim.id)}
                       </h4>
                       <p className="text-xs text-slate-300 mt-1 leading-relaxed">
                         {formatClaimText(claim.claim)}
@@ -1161,7 +1193,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
                 {currentEdition.expiredClaims.map((item, idx) => (
                   <div key={idx} className="p-3 rounded-lg bg-surface border border-slate-800/80 flex items-center justify-between text-xs">
                     <div>
-                      <span className="font-bold text-white mr-2">{formatEntityName(item.entityName)}</span>
+                      <span className="font-bold text-white mr-2">{entityLabel(item.entityName)}</span>
                       <span className="text-slate-400">{formatClaimText(item.claim)}</span>
                     </div>
                     <span className="text-slate-400 font-mono text-[11px]">Expired: {item.expiredDate}</span>
@@ -1254,7 +1286,9 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-white text-sm">{note.playerName}</span>
+                          <span className="font-bold text-white text-sm">
+                            <PlayerName id={resolvePlayer(note.playerName)} name={note.playerName} />
+                          </span>
                           {note.wnbaTeam && (
                             <span className="px-1.5 py-0.5 rounded text-[11px] sm:text-[10px] font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700">
                               {note.wnbaTeam}
@@ -1550,7 +1584,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
                               {item.date || '—'}
                             </td>
                             <td className="py-3 px-4 font-bold text-white whitespace-nowrap">
-                              {formatEntityName(item.entityName, item.entityId)}
+                              {entityLabel(item.entityName, item.entityId)}
                             </td>
                             <td className="py-3 px-4 whitespace-nowrap">
                               <span className={`px-2 py-0.5 rounded text-[11px] sm:text-[10px] font-mono font-semibold ${
@@ -1625,7 +1659,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
                         {displayedGroupItems.map((item, idx) => (
                           <div key={idx} className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                             <div className="space-y-0.5">
-                              <span className="font-bold text-white mr-2">{formatEntityName(item.entityName, item.entityId)}</span>
+                              <span className="font-bold text-white mr-2">{entityLabel(item.entityName, item.entityId)}</span>
                               <span className="text-violet-400 font-mono text-[11px] mr-2">({item.field})</span>
                               <span className="text-slate-400">{item.priorValue} → </span>
                               <span className="text-emerald-400 font-semibold">{item.newValue}</span>
@@ -1758,7 +1792,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
                         <span className="px-2 py-0.5 rounded text-[11px] sm:text-[10px] font-semibold bg-violet-500/20 text-violet-300 border border-violet-500/30">
                           {claim.sourceCategory}
                         </span>
-                        <h4 className="text-base font-bold text-white mt-1.5">{formatEntityName(claim.entityName, claim.id)}</h4>
+                        <h4 className="text-base font-bold text-white mt-1.5">{entityLabel(claim.entityName, claim.id)}</h4>
                       </div>
                       <span className="text-[11px] font-mono text-slate-400">
                         First reported: {claim.firstReportedDate}
@@ -1849,7 +1883,7 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset, dataSt
                       {displayedExpiredItems.map((item, idx) => (
                         <div key={idx} className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
                           <div className="space-y-0.5">
-                            <span className="font-bold text-white mr-2">{formatEntityName(item.entityName)}:</span>
+                            <span className="font-bold text-white mr-2">{entityLabel(item.entityName)}:</span>
                             <span className="text-slate-300">&ldquo;{formatClaimText(item.claim)}&rdquo;</span>
                           </div>
                           <div className="flex items-center gap-2 text-[11px] font-mono text-slate-400 flex-shrink-0">

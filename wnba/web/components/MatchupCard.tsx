@@ -1,7 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useRef } from 'react';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import { Matchup, ProjectionBasis } from '@/lib/matchupTypes';
 import { Check, X, CircleDashed, Info } from 'lucide-react';
 
@@ -30,9 +31,12 @@ const BASIS_META: Record<ProjectionBasis, { label: string; hint: string; classNa
 
 interface MatchupCardProps {
   game: Matchup;
+  /** Opens the game in the detail panel; the button is where focus returns on close. */
+  onSelect?: (game: Matchup, opener: HTMLElement | null) => void;
 }
 
-export const MatchupCard: React.FC<MatchupCardProps> = ({ game }) => {
+export const MatchupCard: React.FC<MatchupCardProps> = ({ game, onSelect }) => {
+  const openRef = useRef<HTMLButtonElement>(null);
   const basis = game.projection_basis ? BASIS_META[game.projection_basis] : null;
   const homeWon = game.is_completed && (game.actual_margin ?? 0) > 0;
 
@@ -48,7 +52,30 @@ export const MatchupCard: React.FC<MatchupCardProps> = ({ game }) => {
     game.home_win_prob !== null ? Math.round(game.home_win_prob * 1000) / 10 : null;
 
   return (
-    <div className="rounded-lg border border-slate-700 bg-slate-800/50 p-4 flex flex-col gap-3">
+    <div
+      className={`relative rounded-lg border border-slate-700 bg-slate-800/50 p-4 flex flex-col gap-3 ${
+        onSelect
+          ? 'cursor-pointer hover:border-slate-500 focus-within:ring-2 focus-within:ring-amber-400'
+          : ''
+      }`}
+      data-testid="matchup-card"
+      data-game-id={game.game_id}
+    >
+      {/* The whole card opens the game: a real <button> stretched over the card carries
+          the name and keyboard focus. Team links sit above it (relative z-20) so they stay
+          links, and no link is ever inside the button. */}
+      {onSelect && (
+        <button
+          ref={openRef}
+          type="button"
+          className="absolute inset-0 z-10 rounded-lg focus:outline-none"
+          onClick={() => onSelect(game, openRef.current)}
+        >
+          <span className="sr-only">
+            Game details: {game.away_team_name} at {game.home_team_name}, {game.game_date}
+          </span>
+        </button>
+      )}
       {/* Header: date, season type, grade chip */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 text-xs text-slate-400">
@@ -174,13 +201,13 @@ const TeamRow: React.FC<TeamRowProps> = ({
 }) => (
   <div className="flex items-center justify-between gap-2">
     <div className="flex items-center gap-2 min-w-0">
-      <TeamLogo team={abbr} size="sm" />
+      <TeamLink team={abbr} className="relative z-20 inline-flex min-h-[24px] min-w-[24px] items-center justify-center"><TeamLogo team={abbr} size="sm" /></TeamLink>
       <span
         className={`truncate text-sm ${
           isCompleted && isWinner ? 'text-white font-semibold' : 'text-slate-300'
         }`}
       >
-        {name}
+        <TeamLink team={abbr} className="relative z-20 inline-block max-w-full truncate align-bottom leading-6">{name}</TeamLink>
       </span>
       {isHome && (
         <span className="text-[11px] sm:text-[10px] text-slate-400 font-mono flex-shrink-0" title="Home team">

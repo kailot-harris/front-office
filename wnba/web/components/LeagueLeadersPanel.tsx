@@ -8,7 +8,8 @@
  * (All, Guards, Forwards, Centers) applies to every card. Every number comes
  * from player_leaders.json; nothing is computed or filled in here.
  */
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { PlayerName } from '@/components/playerDetail/PlayerName';
 import type {
   LeaderCard,
   LeaderFormat,
@@ -17,6 +18,33 @@ import type {
 } from '@/lib/playerLeadersTypes';
 
 const COLLAPSED = 3;
+
+/** A roster player the panel can open (projections_season_players.json). */
+export interface LeaderRosterPlayer {
+  player_id: string;
+  player_name: string;
+  team: string;
+}
+
+/** Maps a leader row to the ESPN athlete id the player panel uses, or null. */
+export type LeaderIdResolver = (row: { player_id: string; player: string; team: string }) => string | null;
+
+/**
+ * Most cards carry ESPN athlete ids. The RAPM cards (orapm, drapm, total_rapm) carry the
+ * ridge fit's own player numbering, which no other payload uses, so those rows are matched
+ * to the roster by exact name and team; a row with no single match stays plain text.
+ * Without a roster list every row keeps its own id.
+ */
+export function makeLeaderIdResolver(roster: LeaderRosterPlayer[] | undefined): LeaderIdResolver {
+  if (!roster) return (r) => r.player_id || null;
+  const ids = new Set(roster.map((p) => p.player_id));
+  const byNameTeam = new Map<string, string | null>();
+  for (const p of roster) {
+    const key = `${p.player_name}|${p.team}`;
+    byNameTeam.set(key, byNameTeam.has(key) ? null : p.player_id);
+  }
+  return (r) => (ids.has(r.player_id) ? r.player_id : byNameTeam.get(`${r.player}|${r.team}`) ?? null);
+}
 
 export function formatLeaderValue(value: number, format: LeaderFormat): string {
   if (!Number.isFinite(value)) return '—';
@@ -36,7 +64,15 @@ function formatSample(n: number): string {
   return Number.isInteger(n) ? n.toLocaleString('en-US') : n.toLocaleString('en-US', { maximumFractionDigits: 1 });
 }
 
-function LeaderCardView({ card, position }: { card: LeaderCard; position: LeaderPositionKey }) {
+function LeaderCardView({
+  card,
+  position,
+  resolveId,
+}: {
+  card: LeaderCard;
+  position: LeaderPositionKey;
+  resolveId: LeaderIdResolver;
+}) {
   const [expanded, setExpanded] = useState(false);
   const rows = card.leaders[position] ?? [];
   const shown = expanded ? rows : rows.slice(0, COLLAPSED);
@@ -87,7 +123,7 @@ function LeaderCardView({ card, position }: { card: LeaderCard; position: Leader
               >
                 <span className="w-6 text-right tabular-nums text-slate-400">{r.rank}</span>
                 <span className="flex-1 truncate text-slate-100">
-                  {r.player}
+                  <PlayerName id={resolveId(r)} name={r.player} />
                   <span className="ml-1 text-[11px] text-slate-400">
                     {r.team}
                     {r.position ? ` · ${r.position}` : ''}
@@ -123,7 +159,15 @@ function LeaderCardView({ card, position }: { card: LeaderCard; position: Leader
   );
 }
 
-export function LeagueLeadersPanel({ data }: { data: PlayerLeadersPayload | null }) {
+export function LeagueLeadersPanel({
+  data,
+  roster,
+}: {
+  data: PlayerLeadersPayload | null;
+  /** Roster used to match RAPM-card rows to ESPN ids (see makeLeaderIdResolver). */
+  roster?: LeaderRosterPlayer[];
+}) {
+  const resolveId = useMemo(() => makeLeaderIdResolver(roster), [roster]);
   const [position, setPosition] = useState<LeaderPositionKey>('all');
 
   if (!data) {
@@ -175,7 +219,7 @@ export function LeagueLeadersPanel({ data }: { data: PlayerLeadersPayload | null
             <h3 className="text-sm font-bold text-slate-400">{g.label}</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
               {cards.map((c) => (
-                <LeaderCardView key={`${c.key}-${position}`} card={c} position={position} />
+                <LeaderCardView key={`${c.key}-${position}`} card={c} position={position} resolveId={resolveId} />
               ))}
             </div>
           </div>

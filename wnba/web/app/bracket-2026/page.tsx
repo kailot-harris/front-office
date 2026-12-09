@@ -10,7 +10,8 @@ import { FinalsGamePredictions } from '@/components/FinalsGamePredictions';
 import { FinalsSeriesBacktest } from '@/components/FinalsSeriesBacktest';
 import { NetRatingTrajectory } from '@/components/NetRatingTrajectory';
 import { DataStamp } from '@/components/DataStamp';
-import { getPayloadGeneratedAt } from '@/lib/data';
+import { getMatchupsData, getPayloadGeneratedAt } from '@/lib/data';
+import { buildGameIdIndex } from '@/components/gameDetail/gameContext';
 
 export const metadata = {
   title: '2026 Playoff Bracket: Prediction vs Result',
@@ -163,6 +164,14 @@ export default function Bracket2026Page() {
   const finals = getFinalsGames();
   const backtest = getFinalsBacktest();
   const showTrajectory = hasTrajectoryMedia(backtest.season);
+  // Postseason games with an ESPN id link to the Matchups game panel (front-office#284).
+  let gameIds: Record<string, string> = {};
+  try {
+    const matchups = getMatchupsData();
+    gameIds = buildGameIdIndex((matchups?.matchups ?? []).filter((m) => m.season_type === 'postseason'));
+  } catch (err) {
+    console.error('Failed to load matchups_slates.json for game links:', err);
+  }
 
   /**
    * The page reads newest-round-first (#98): Finals, then Semifinals, then
@@ -178,7 +187,7 @@ export default function Bracket2026Page() {
         {/* Finals-only, per-GAME section (#94). Sits beside the per-SERIES
             bracket row above and changes nothing about it. */}
         <div className="border-t border-slate-800 pt-8">
-          <FinalsGamePredictions finals={finals} />
+          <FinalsGamePredictions finals={finals} gameIds={gameIds} />
         </div>
         {/* Walk-forward reconstruction of the SERIES-level forecast. Kept after
             the per-game table: it is the weakest-provenance block on the page. */}
@@ -198,6 +207,7 @@ export default function Bracket2026Page() {
       <PlayoffBracket2026Client
         bracket={bracket}
         roundExtras={roundExtras}
+        gameIds={gameIds}
         dataStamp={<DataStamp generatedAt={getPayloadGeneratedAt('playoff_bracket_2026.json')} source="ESPN playoff box scores via wehoop" />}
       />
     </div>

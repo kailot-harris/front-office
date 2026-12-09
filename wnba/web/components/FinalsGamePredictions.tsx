@@ -1,8 +1,11 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
+import { gameKey, gamePanelHref } from '@/components/gameDetail/gameContext';
 import { CalendarClock, CheckCircle2, Clock, Home, Info, Plane, Trophy, XCircle } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import type { FinalsGamePrediction, FinalsGamePredictionSet } from '@/lib/playoffTypes';
 
 /**
@@ -69,11 +72,14 @@ function GameRow({
   highAbbr,
   lowAbbr,
   restApplied,
+  gameId,
 }: {
   g: FinalsGamePrediction;
   highAbbr: string;
   lowAbbr: string;
   restApplied: boolean;
+  /** ESPN game id from matchups_slates.json; when set, the row links to the game panel. */
+  gameId?: string;
 }) {
   const played = g.resultAvailable;
   const pHigh = g.restApplied && g.pHighSeedWinWithRest !== null
@@ -107,10 +113,22 @@ function GameRow({
           >
             Game {g.game}
           </span>
-          <span className="text-[11px] font-mono text-slate-400">{g.gameDate || 'date TBD'}</span>
+          {gameId ? (
+            <Link
+              href={gamePanelHref(gameId)}
+              className="text-[11px] font-mono text-slate-300 underline underline-offset-2 hover:text-white"
+              data-testid="finals-game-link"
+              data-game-id={gameId}
+            >
+              {g.gameDate}
+              <span className="sr-only"> game {g.game} details</span>
+            </Link>
+          ) : (
+            <span className="text-[11px] font-mono text-slate-400">{g.gameDate || 'date TBD'}</span>
+          )}
           <span className="inline-flex items-center gap-1 text-[11px] sm:text-[10px] font-mono uppercase tracking-wider text-slate-400">
             <Home className="w-3 h-3" />
-            <TeamLogo team={g.hostAbbr} size="sm" />
+            <TeamLink team={g.hostAbbr}><TeamLogo team={g.hostAbbr} size="sm" /></TeamLink>
             hosts
           </span>
         </div>
@@ -135,8 +153,8 @@ function GameRow({
             {played ? 'Pre-game prediction' : 'Forecast'}
           </h5>
           <div className="flex items-center gap-2">
-            <TeamLogo team={favoured} size="sm" />
-            <span className="text-sm font-bold text-white">{favoured}</span>
+            <TeamLink team={favoured}><TeamLogo team={favoured} size="sm" /></TeamLink>
+            <span className="text-sm font-bold text-white"><TeamLink team={favoured}>{favoured}</TeamLink></span>
             <span className="font-mono text-sm text-slate-300">
               {pct(pHigh >= 0.5 ? pHigh : 1 - pHigh)}
             </span>
@@ -212,11 +230,11 @@ function GameRow({
           </h5>
           <div className="flex items-center gap-3 flex-wrap">
             <div className="flex items-center gap-2">
-              <TeamLogo team={highAbbr} size="sm" />
+              <TeamLink team={highAbbr}><TeamLogo team={highAbbr} size="sm" /></TeamLink>
               <span className="font-mono text-sm font-bold text-white">{g.scoreHigh}</span>
               <span className="text-slate-400">—</span>
               <span className="font-mono text-sm font-bold text-white">{g.scoreLow}</span>
-              <TeamLogo team={lowAbbr} size="sm" />
+              <TeamLink team={lowAbbr}><TeamLogo team={lowAbbr} size="sm" /></TeamLink>
             </div>
             <span
               className={`inline-flex items-center gap-1 text-[11px] sm:text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded border ${
@@ -251,7 +269,14 @@ function GameRow({
   );
 }
 
-export function FinalsGamePredictions({ finals }: { finals: FinalsGamePredictionSet }) {
+export function FinalsGamePredictions({
+  finals,
+  gameIds,
+}: {
+  finals: FinalsGamePredictionSet;
+  /** gameKey -> ESPN game id (matchups_slates.json); played games link to the game panel. */
+  gameIds?: Record<string, string>;
+}) {
   const { matchup, games } = finals;
 
   // Empty state: no determined Finals matchup, or no games. No hypothetical
@@ -295,14 +320,14 @@ export function FinalsGamePredictions({ finals }: { finals: FinalsGamePrediction
         </p>
         <div className="flex items-center gap-3 flex-wrap text-xs font-mono text-slate-400">
           <span className="inline-flex items-center gap-1">
-            <TeamLogo team={highAbbr} size="sm" />
-            <span className="text-white font-bold">#{matchup.seedHigh} {matchup.teamHigh}</span>
+            <TeamLink team={highAbbr}><TeamLogo team={highAbbr} size="sm" /></TeamLink>
+            <span className="text-white font-bold">#{matchup.seedHigh} <TeamLink team={highAbbr}>{matchup.teamHigh}</TeamLink></span>
             <span className="text-slate-400">(home court)</span>
           </span>
           <span className="text-slate-400">vs</span>
           <span className="inline-flex items-center gap-1">
-            <TeamLogo team={lowAbbr} size="sm" />
-            <span className="text-white font-bold">#{matchup.seedLow} {matchup.teamLow}</span>
+            <TeamLink team={lowAbbr}><TeamLogo team={lowAbbr} size="sm" /></TeamLink>
+            <span className="text-white font-bold">#{matchup.seedLow} <TeamLink team={lowAbbr}>{matchup.teamLow}</TeamLink></span>
           </span>
           <span className="text-slate-400">|</span>
           <span>
@@ -330,6 +355,7 @@ export function FinalsGamePredictions({ finals }: { finals: FinalsGamePrediction
             highAbbr={highAbbr}
             lowAbbr={lowAbbr}
             restApplied={finals.restApplied}
+            gameId={g.gameDate ? gameIds?.[gameKey(g.gameDate, highAbbr, lowAbbr)] : undefined}
           />
         ))}
       </div>

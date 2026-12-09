@@ -20,8 +20,10 @@ describe('UI copy & fallback constants vs live JSON data drift', () => {
     expect(metadata.teams_count).toBe(15);
     expect(teams).toHaveLength(15);
 
-    expect(sidebarSrc).toContain('15 Teams');
-    expect(sidebarSrc).toContain('14 Zones');
+    // The '15 Teams' and '14 Zones' nav badges went with the hub nav (front-office#279);
+    // the Simulation Spec card keeps the schedule and simulation counts.
+    expect(sidebarSrc).toContain('330 Games');
+    expect(sidebarSrc).toContain('1,000 Sims');
     expect(homePageSrc).toContain('330 Games');
     expect(standingsSrc).toContain('1,000 Seasons');
     expect(standingsSrc).toContain('330 Games / Iteration');

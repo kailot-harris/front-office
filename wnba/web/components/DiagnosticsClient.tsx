@@ -272,7 +272,7 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({
           </div>
 
           {/* Tabular Calibration Bin Breakdown */}
-          <div className="bg-surface p-4 rounded-xl border border-slate-800 overflow-x-auto">
+          <div className="bg-surface p-4 rounded-xl border border-slate-800 overflow-x-auto" tabIndex={0} role="region" aria-label="Calibration bins">
             <table className="w-full text-xs text-left">
               <thead>
                 <tr className="border-b border-slate-800 text-slate-400 pb-2">

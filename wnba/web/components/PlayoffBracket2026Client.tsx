@@ -1,8 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
+import { gameKey, gamePanelHref } from '@/components/gameDetail/gameContext';
 import { CalendarClock, CheckCircle2, ChevronDown, Info, Trophy, XCircle } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import { HowToRead } from '@/components/HowToRead';
 import { InlineDrawer, MethodologyLink } from '@/components/MethodologyNotes';
 import type {
@@ -115,7 +118,7 @@ function ResultPanel({ series }: { series: BracketSeries }) {
         { abbr: series.teamB, name: series.teamNameB, wins: series.winsB, isLeader: !leaderIsA },
       ].map((t) => (
         <div key={t.abbr} className="flex items-center gap-2">
-          <TeamLogo team={t.abbr} size="sm" />
+          <TeamLink team={t.abbr}><TeamLogo team={t.abbr} size="sm" /></TeamLink>
           <span
             className={`text-sm flex-1 truncate ${
               t.isLeader ? 'font-bold text-white' : 'text-slate-400'
@@ -204,13 +207,13 @@ function PredictionPanel({ series }: { series: BracketSeries }) {
       ].map((t) => (
         <div key={t.name} className="space-y-1">
           <div className="flex items-center gap-2">
-            {t.abbr ? <TeamLogo team={t.abbr} size="sm" /> : null}
+            {t.abbr ? <TeamLink team={t.abbr}><TeamLogo team={t.abbr} size="sm" /></TeamLink> : null}
             <span
               className={`text-sm flex-1 truncate ${
                 t.favoured ? 'font-bold text-white' : 'text-slate-400'
               }`}
             >
-              {t.name}
+              <TeamLink team={t.abbr}>{t.name}</TeamLink>
               {t.seed !== null ? (
                 <span className="text-[11px] sm:text-[10px] font-mono text-slate-400 ml-1">#{t.seed}</span>
               ) : null}
@@ -245,7 +248,7 @@ function PredictionPanel({ series }: { series: BracketSeries }) {
   );
 }
 
-function SeriesCard({ series }: { series: BracketSeries }) {
+function SeriesCard({ series, gameIds }: { series: BracketSeries; gameIds?: Record<string, string> }) {
   const [open, setOpen] = useState(false);
   const f = series.prediction.forecast;
 
@@ -292,16 +295,32 @@ function SeriesCard({ series }: { series: BracketSeries }) {
             <h5 className="text-[11px] sm:text-[10px] font-mono font-bold uppercase tracking-widest text-slate-400 mb-2">
               Games played
             </h5>
-            {series.games.map((g, i) => (
+            {series.games.map((g, i) => {
+              // Opens the game in the Matchups detail panel when the matchups payload has it.
+              const id = gameIds?.[gameKey(g.gameDate, g.teamA, g.teamB)];
+              return (
               <div key={i} className="flex items-center justify-between text-[11px] font-mono">
-                <span className="text-slate-400">
-                  G{i + 1} · {g.gameDate}
-                </span>
+                {id ? (
+                  <Link
+                    href={gamePanelHref(id)}
+                    className="text-slate-300 underline underline-offset-2 hover:text-white"
+                    data-testid="bracket-game-link"
+                    data-game-id={id}
+                  >
+                    G{i + 1} · {g.gameDate}
+                    <span className="sr-only"> game details</span>
+                  </Link>
+                ) : (
+                  <span className="text-slate-400">
+                    G{i + 1} · {g.gameDate}
+                  </span>
+                )}
                 <span className="text-slate-300">
                   {g.teamA} {g.scoreA} – {g.scoreB} {g.teamB}
                 </span>
               </div>
-            ))}
+              );
+            })}
           </div>
 
           <div className="space-y-1">
@@ -342,8 +361,11 @@ export function PlayoffBracket2026Client({
   bracket,
   roundExtras,
   dataStamp,
+  gameIds,
 }: {
   bracket: PlayoffBracketSeason;
+  /** gameKey -> ESPN game id (matchups_slates.json); games with an id link to the game panel. */
+  gameIds?: Record<string, string>;
   /** Freshness/source line rendered under the h1 (front-office#267). */
   dataStamp?: React.ReactNode;
   /**
@@ -446,7 +468,7 @@ export function PlayoffBracket2026Client({
             {rows.length > 0 ? (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 {rows.map((s) => (
-                  <SeriesCard key={`${s.round}-${s.teamA}-${s.teamB}`} series={s} />
+                  <SeriesCard key={`${s.round}-${s.teamA}-${s.teamB}`} series={s} gameIds={gameIds} />
                 ))}
               </div>
             ) : null}

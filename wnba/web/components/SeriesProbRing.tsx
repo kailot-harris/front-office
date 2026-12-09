@@ -4,6 +4,7 @@ import React, { useRef } from 'react';
 import { Download } from 'lucide-react';
 import { GameOutcomeProb } from '@/lib/playoffTypes';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import { exportSvgAsPng } from '@/lib/exportSvgAsPng';
 
 interface SeriesProbRingProps {
@@ -121,9 +122,9 @@ export const SeriesProbRing: React.FC<SeriesProbRingProps> = ({
       {/* Win % Comparison Row */}
       <div className="flex items-center justify-between w-full max-w-[300px] mt-4 px-2">
         <div className="flex items-center gap-2">
-          <TeamLogo team={teamA} size="sm" />
+          <TeamLink team={teamA}><TeamLogo team={teamA} size="sm" /></TeamLink>
           <div className="text-left">
-            <span className="text-xs font-bold text-white block">{teamA}</span>
+            <span className="text-xs font-bold text-white block"><TeamLink team={teamA}>{teamA}</TeamLink></span>
             <div className="flex items-center gap-1">
               <span className="text-sm font-black font-mono text-amber-400">{pctA}%</span>
             </div>
@@ -135,9 +136,9 @@ export const SeriesProbRing: React.FC<SeriesProbRingProps> = ({
         </div>
 
         <div className="flex items-center gap-2 flex-row-reverse text-right">
-          <TeamLogo team={teamB} size="sm" />
+          <TeamLink team={teamB}><TeamLogo team={teamB} size="sm" /></TeamLink>
           <div>
-            <span className="text-xs font-bold text-white block">{teamB}</span>
+            <span className="text-xs font-bold text-white block"><TeamLink team={teamB}>{teamB}</TeamLink></span>
             <div className="flex items-center gap-1 justify-end">
               <span className="text-sm font-black font-mono text-sky-400">{pctB}%</span>
             </div>

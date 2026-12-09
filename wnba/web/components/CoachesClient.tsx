@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from 'react';
 import { CoachingStaffMetric } from '@/lib/coachingTypes';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import { CoachRadarProfile } from '@/components/CoachRadarProfile';
 import { AtoEfficiencyScatter } from '@/components/AtoEfficiencyScatter';
 import { CoachImpactWaterfall } from '@/components/CoachImpactWaterfall';
@@ -190,7 +191,7 @@ export const CoachesClient: React.FC<CoachesClientProps> = ({ initialData }) => 
                   >
                     <div className="flex items-center justify-between gap-4">
                       <div className="flex items-center gap-3">
-                        <TeamLogo team={c.teamAbbr} size="md" />
+                        <TeamLink team={c.teamAbbr}><TeamLogo team={c.teamAbbr} size="md" /></TeamLink>
                         <div>
                           <div className="flex items-center gap-2">
                             <h3 className="font-bold text-white text-base">{c.headCoach.name}</h3>
@@ -246,13 +247,13 @@ export const CoachesClient: React.FC<CoachesClientProps> = ({ initialData }) => 
               <div className="bg-surface-raised/60 border border-slate-800 rounded-xl p-5 space-y-6">
                 <div className="flex items-center justify-between border-b border-slate-800 pb-4">
                   <div className="flex items-center gap-3">
-                    <TeamLogo team={selectedCoach.teamAbbr} size="lg" />
+                    <TeamLink team={selectedCoach.teamAbbr}><TeamLogo team={selectedCoach.teamAbbr} size="lg" /></TeamLink>
                     <div>
                       <h2 className="text-lg font-extrabold text-white">
                         {selectedCoach.headCoach.name}
                       </h2>
                       <p className="text-xs text-slate-400">
-                        {selectedCoach.teamName} • Appointed {selectedCoach.headCoach.tenureStart} (
+                        <TeamLink team={selectedCoach.teamAbbr}>{selectedCoach.teamName}</TeamLink> • Appointed {selectedCoach.headCoach.tenureStart} (
                         {selectedCoach.headCoach.tenureYears} yrs)
                       </p>
                     </div>

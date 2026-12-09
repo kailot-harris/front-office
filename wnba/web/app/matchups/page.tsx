@@ -3,6 +3,7 @@ import { Metadata } from 'next';
 import fs from 'fs';
 import path from 'path';
 import { MatchupsPayload } from '@/lib/matchupTypes';
+import type { FinalsGamePredictionSet, PlayoffBracketSeason } from '@/lib/playoffTypes';
 import { MatchupsClient } from '@/components/MatchupsClient';
 import { DataStamp } from '@/components/DataStamp';
 
@@ -28,8 +29,26 @@ async function getMatchupsData(): Promise<MatchupsPayload | null> {
   }
 }
 
+/**
+ * Optional postseason payloads for the game detail panel (front-office#284): the
+ * series a playoff game belongs to, and the Finals per-game factors. A missing or
+ * unreadable file just leaves those panel sections out.
+ */
+function readOptionalJson<T>(file: string): T | null {
+  try {
+    const filePath = path.join(process.cwd(), 'public', 'data', file);
+    if (!fs.existsSync(filePath)) return null;
+    return JSON.parse(fs.readFileSync(filePath, 'utf8')) as T;
+  } catch (err) {
+    console.error(`Failed to load ${file}:`, err);
+    return null;
+  }
+}
+
 export default async function MatchupsPage() {
   const data = await getMatchupsData();
+  const bracket = readOptionalJson<PlayoffBracketSeason>('playoff_bracket_2026.json');
+  const finals = readOptionalJson<FinalsGamePredictionSet>('finals_game_predictions_2026.json');
 
   // `null` means the payload is absent or unreadable, which is a different
   // state from "present but nothing graded yet" -- the client renders the
@@ -61,6 +80,8 @@ export default async function MatchupsPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <MatchupsClient
         data={data}
+        bracket={bracket}
+        finals={finals}
         dataStamp={<DataStamp generatedAt={data.generated_at} source="ESPN schedules and box scores via wehoop" />}
       />
     </div>

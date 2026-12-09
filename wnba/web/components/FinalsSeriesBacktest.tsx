@@ -3,6 +3,7 @@
 import React from 'react';
 import { AlertTriangle, ArrowRight, History } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import type {
   FinalsBacktestInfoSet,
   FinalsSeriesBacktestSet,
@@ -232,11 +233,11 @@ export function FinalsSeriesBacktest({ data }: { data: FinalsSeriesBacktestSet }
           data-testid="finals-backtest-matchup"
           className="flex flex-wrap items-center gap-3 text-sm text-slate-300"
         >
-          <TeamLogo team={matchup.teamHighAbbr} size="sm" />
-          <span className="font-semibold text-white">{matchup.teamHigh}</span>
+          <TeamLink team={matchup.teamHighAbbr}><TeamLogo team={matchup.teamHighAbbr} size="sm" /></TeamLink>
+          <span className="font-semibold text-white"><TeamLink team={matchup.teamHighAbbr}>{matchup.teamHigh}</TeamLink></span>
           <span className="text-slate-400">vs</span>
-          <TeamLogo team={matchup.teamLowAbbr} size="sm" />
-          <span className="font-semibold text-white">{matchup.teamLow}</span>
+          <TeamLink team={matchup.teamLowAbbr}><TeamLogo team={matchup.teamLowAbbr} size="sm" /></TeamLink>
+          <span className="font-semibold text-white"><TeamLink team={matchup.teamLowAbbr}>{matchup.teamLow}</TeamLink></span>
           <span
             data-testid="finals-backtest-record"
             className="font-mono text-xs text-slate-300"

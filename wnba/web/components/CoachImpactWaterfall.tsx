@@ -3,6 +3,7 @@
 import React from 'react';
 import { CoachingStaffMetric } from '@/lib/coachingTypes';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 
 interface CoachImpactWaterfallProps {
   coach: CoachingStaffMetric;
@@ -74,7 +75,7 @@ export const CoachImpactWaterfall: React.FC<CoachImpactWaterfallProps> = ({ coac
     <div className="bg-surface-raised/60 border border-slate-800 rounded-xl p-5 shadow-lg space-y-5">
       <div className="flex items-center justify-between border-b border-slate-800 pb-4">
         <div className="flex items-center gap-3">
-          <TeamLogo team={teamAbbr} size="md" />
+          <TeamLink team={teamAbbr}><TeamLogo team={teamAbbr} size="md" /></TeamLink>
           <div>
             <h3 className="text-base font-bold text-white tracking-tight">
               Talent-to-Wins Waterfall Decomposition

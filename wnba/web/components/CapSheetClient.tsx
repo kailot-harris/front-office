@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import { WnbaCbaLeagueOverview } from '@/lib/cbaTypes';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import {
   Coins,
   Search,
@@ -188,7 +189,7 @@ export const CapSheetClient: React.FC<CapSheetClientProps> = ({ initialData }) =
                   </div>
                   <div>
                     <div className="text-sm font-bold text-white flex items-center gap-2">
-                      {t.teamName}
+                      <TeamLink team={t.teamAbbr}>{t.teamName}</TeamLink>
                       <span className="text-[11px] sm:text-[10px] font-mono text-slate-400 font-normal">
                         ({t.conference})
                       </span>

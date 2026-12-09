@@ -7,7 +7,8 @@ import { exportSvgAsPng } from '@/lib/exportSvgAsPng';
 
 interface DnaManifoldScatterProps {
   players: PlayerDnaProfile[];
-  selectedPlayer: PlayerDnaProfile;
+  /** The open player (panel), or null when none is open. */
+  selectedPlayer: PlayerDnaProfile | null;
   onSelectPlayer: (player: PlayerDnaProfile) => void;
 }
 
@@ -71,7 +72,7 @@ export const DnaManifoldScatter: React.FC<DnaManifoldScatterProps> = ({
           viewBox={`0 0 ${width} ${height}`}
           className="w-full max-w-[500px] h-auto overflow-visible select-none"
           role="img"
-          aria-label={`2D stylistic manifold scatter plot of ${players.length} ${players.length === 1 ? 'player' : 'players'}, highlighting ${selectedPlayer.playerName} (${selectedPlayer.team})`}
+          aria-label={`2D stylistic manifold scatter plot of ${players.length} ${players.length === 1 ? 'player' : 'players'}, ${selectedPlayer ? `highlighting ${selectedPlayer.playerName} (${selectedPlayer.team})` : 'none selected'}`}
         >
           {/* Grid lines */}
           <line x1={padding} y1={scaleY(0)} x2={width - padding} y2={scaleY(0)} stroke="#334155" strokeWidth="1" strokeDasharray="3 3" />
@@ -79,7 +80,7 @@ export const DnaManifoldScatter: React.FC<DnaManifoldScatterProps> = ({
 
           {/* Background points */}
           {players.map((p) => {
-            const isSelected = p.playerId === selectedPlayer.playerId;
+            const isSelected = p.playerId === selectedPlayer?.playerId;
             const cx = scaleX(p.manifoldX);
             const cy = scaleY(p.manifoldY);
 
@@ -121,8 +122,14 @@ export const DnaManifoldScatter: React.FC<DnaManifoldScatterProps> = ({
       </div>
 
       <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-800/80 text-[11px] text-slate-400">
-        <span>Selected: <strong className="text-white">{selectedPlayer.playerName}</strong> ({selectedPlayer.team})</span>
-        <span className="font-mono text-indigo-400">[{selectedPlayer.manifoldX}, {selectedPlayer.manifoldY}]</span>
+        {selectedPlayer ? (
+          <>
+            <span>Selected: <strong className="text-white">{selectedPlayer.playerName}</strong> ({selectedPlayer.team})</span>
+            <span className="font-mono text-indigo-400">[{selectedPlayer.manifoldX}, {selectedPlayer.manifoldY}]</span>
+          </>
+        ) : (
+          <span>Click a dot to open that player&apos;s profile.</span>
+        )}
       </div>
     </div>
   );

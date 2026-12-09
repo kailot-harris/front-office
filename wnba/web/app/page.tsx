@@ -3,6 +3,7 @@ import { Metadata } from 'next';
 import { getTeamsData, getMetadata, getPlayoffBracketData, getActualTeamRecords, getPayloadGeneratedAt } from '@/lib/data';
 import { StandingsClient } from '@/components/StandingsClient';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import { BracketSeries } from '@/lib/playoffTypes';
 import { DataStamp } from '@/components/DataStamp';
 
@@ -33,7 +34,7 @@ export default function HomePage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <div className="p-1 rounded-lg bg-amber-500/10 border border-amber-500/20">
-              <TeamLogo team={championAbbr || 'GS'} size="lg" />
+              <TeamLink team={championAbbr || 'GS'}><TeamLogo team={championAbbr || 'GS'} size="lg" /></TeamLink>
             </div>
             <div>
               <div className="flex items-center gap-2">
