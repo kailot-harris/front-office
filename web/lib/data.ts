@@ -20,6 +20,7 @@ import {
 import type { PlayerLeadersPayload } from './playerLeadersTypes';
 import type { DeterrencePayload } from './defenceDeterrence';
 import type { RushIndex } from './rusherLanes';
+import type { CoverageIndex } from './coverageDefenders';
 import type { MomentumPayload } from './momentumTypes';
 import type { MomentumMethodologyPayload } from './momentumMethodologyTypes';
 import { parseLiveWpModel, type LiveWpModel } from './live/situationWp';
@@ -135,6 +136,17 @@ export function getRushingIndex(): RushIndex | null {
     return readJsonFile<RushIndex>('rushing/rushing_index.json');
   } catch (error) {
     console.error('Error reading rushing/rushing_index.json:', error);
+    return null;
+  }
+}
+
+// Coverage defenders index (front-office#341), in the coverage/ subfolder beside one file per
+// corner or safety. A missing file leaves the methodology summary out instead of failing the build.
+export function getCoverageIndex(): CoverageIndex | null {
+  try {
+    return readJsonFile<CoverageIndex>('coverage/coverage_index.json');
+  } catch (error) {
+    console.error('Error reading coverage/coverage_index.json:', error);
     return null;
   }
 }

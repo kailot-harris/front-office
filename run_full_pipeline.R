@@ -497,6 +497,16 @@ run_stage("build_rusher_lanes.R", "Build Rusher Run Direction (rushing/ + rushin
           call_fn = "run_build_rusher_lanes",
           output = WEB_JSON_RUSHING_INDEX)
 
+# Stage 14.4g: Coverage defenders (build_coverage_defenders.R, front-office#341).
+# Must run after Stage 14.1 (CACHE_DNA_PBP), Stage 14.4b (build_player_leaders.R refreshes
+# CACHE_LEADERS_PLAYERS, the pfr -> gsis link) and daily_ingest.R (CACHE_SNAP_COUNTS); fetches
+# Pro Football Reference defence stats itself. Writes web/public/data/coverage/<id>.json per
+# corner or safety and coverage/coverage_index.json (a subfolder of WEB_DATA_DIR, published with
+# PIPELINE_OUTPUT_DIRS; not a WEB_DATA_FILES member), as Stage 14.4e does for defence/.
+run_stage("build_coverage_defenders.R", "Build Coverage Defenders (coverage/ + coverage/coverage_index.json)",
+          call_fn = "run_build_coverage_defenders",
+          output = WEB_JSON_COVERAGE_INDEX)
+
 # Stage 14.5: Landing digest (tools/build_landing_digest.R, NFL_analytics#182-#185)
 # Must run after Stage 14 (reads matchups_current_week.json). Also appends today's
 # power_rating rows to the tracked data/history/ratings_history.csv for movers.

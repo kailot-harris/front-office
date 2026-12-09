@@ -19,6 +19,7 @@ import type { LeaderCard, LeaderFormat, PlayerLeadersPayload } from '@/lib/playe
 import { isClutchQualified } from '@/components/playerDetail/clutchFormat';
 import { qbIdIndex, qbKey } from '@/components/playerDetail/playerIds';
 import type { RushIndex, RushIndexEntry } from '@/lib/rusherLanes';
+import type { CoverageIndex, CoverageIndexEntry } from '@/lib/coverageDefenders';
 
 /** The published files the panel reads, relative to /data/. */
 export const PLAYER_PAYLOADS = {
@@ -31,6 +32,8 @@ export const PLAYER_PAYLOADS = {
   qbRosters: 'live_qb_rosters.json',
   /** Run direction index (front-office#340); the lane chart loads rushing/<id>.json itself. */
   rushing: 'rushing/rushing_index.json',
+  /** Coverage defenders index (front-office#341); the section loads coverage/<id>.json itself. */
+  coverage: 'coverage/coverage_index.json',
 } as const;
 
 /** live_season_lines.json: a columnar `players` block (one array per column). */
@@ -57,6 +60,8 @@ export interface PlayerPayloads {
   qbRosters: QbRostersPayload | null;
   /** Optional so callers that predate front-office#340 need not pass it. */
   rushing?: RushIndex | null;
+  /** Optional so callers that predate front-office#341 need not pass it. */
+  coverage?: CoverageIndex | null;
 }
 
 /** One player's row of live_season_lines.json. */
@@ -107,6 +112,8 @@ export interface PlayerDetail {
   leaders: PlayerLeaderEntry[] | null;
   /** Run direction by lane: rushing/rushing_index.json (front-office#340). */
   rushing?: { entry: RushIndexEntry; season: number; throughWeek: number } | null;
+  /** Coverage defender figures, corners and safeties only: coverage/coverage_index.json (front-office#341). */
+  coverage?: { entry: CoverageIndexEntry; season: number; throughWeek: number } | null;
 }
 
 const allNull = (values: unknown[]) => values.every((v) => v === null || v === undefined);
@@ -222,6 +229,7 @@ export function buildPlayerDetail(id: string, payloads: PlayerPayloads): PlayerD
   const seasonRow = payloads.seasonLines ? seasonLineFor(payloads.seasonLines, id) : null;
   const leaders = payloads.leaders ? leaderEntries(payloads.leaders, id) : [];
   const rushEntry = payloads.rushing?.rushers.find((r) => r.player_id === id) ?? null;
+  const coverageEntry = payloads.coverage?.players.find((p) => p.player_id === id) ?? null;
 
   // player_qb_profiles.json has no id: match through the clutch row's (name, team).
   let qb: QbProfile | null = null;
@@ -239,6 +247,7 @@ export function buildPlayerDetail(id: string, payloads: PlayerPayloads): PlayerD
     (seasonRow && { name: seasonRow.name, team: seasonRow.team, position: seasonRow.position }) ||
     (payloads.qbRosters && rosterIdentity(payloads.qbRosters, id)) ||
     (rushEntry && { name: rushEntry.player_name, team: rushEntry.team, position: rushEntry.position ?? '' }) ||
+    (coverageEntry && { name: coverageEntry.player_name, team: coverageEntry.team, position: coverageEntry.position }) ||
     null;
   if (!identity || !identity.name) return null;
 
@@ -271,6 +280,10 @@ export function buildPlayerDetail(id: string, payloads: PlayerPayloads): PlayerD
     rushing:
       rushEntry && payloads.rushing && rushEntry.carries > 0
         ? { entry: rushEntry, season: payloads.rushing.season, throughWeek: payloads.rushing.through_week }
+        : null,
+    coverage:
+      coverageEntry && payloads.coverage && (coverageEntry.position === 'CB' || coverageEntry.position === 'S')
+        ? { entry: coverageEntry, season: payloads.coverage.season, throughWeek: payloads.coverage.through_week }
         : null,
   };
 }
@@ -313,6 +326,7 @@ export async function loadPlayerPayloads(): Promise<PlayerPayloads> {
     seasonLines: isObj(raw.seasonLines) && isObj(raw.seasonLines.players) ? (raw.seasonLines as unknown as SeasonLinesPayload) : null,
     qbRosters: isObj(raw.qbRosters) && isObj(raw.qbRosters.teams) ? (raw.qbRosters as unknown as QbRostersPayload) : null,
     rushing: isObj(raw.rushing) && Array.isArray(raw.rushing.rushers) ? (raw.rushing as unknown as RushIndex) : null,
+    coverage: isObj(raw.coverage) && Array.isArray(raw.coverage.players) ? (raw.coverage as unknown as CoverageIndex) : null,
   };
 }
 

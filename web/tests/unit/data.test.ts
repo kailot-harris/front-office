@@ -24,8 +24,9 @@ describe('every getter reads its file and returns parsed data', () => {
   ];
   // Subfolder datasets, not top-level manifest members: defence/defence_deterrence.json
   // (front-office#339; its contract is defence_deterrence.contract.test.ts) and
-  // rushing/rushing_index.json (front-office#340; rusher_lanes.contract.test.ts).
-  const subfolderGetters = ['getDefenceDeterrence', 'getRushingIndex'];
+  // rushing/rushing_index.json (front-office#340; rusher_lanes.contract.test.ts) and
+  // coverage/coverage_index.json (front-office#341; coverage_defenders.contract.test.ts).
+  const subfolderGetters = ['getDefenceDeterrence', 'getRushingIndex', 'getCoverageIndex'];
 
   it.each(getters)('%s() does not throw', (name) => {
     const fn = data[name] as () => unknown;
@@ -50,6 +51,10 @@ describe('every getter reads its file and returns parsed data', () => {
 
   it('getDefenceDeterrence reads defence/defence_deterrence.json', () => {
     expect(data.getDefenceDeterrence()?.teams.length).toBe(32);
+  });
+
+  it('getCoverageIndex reads coverage/coverage_index.json', () => {
+    expect(data.getCoverageIndex()?.players.length).toBeGreaterThan(0);
   });
 
   it('getRushingIndex reads rushing/rushing_index.json', () => {

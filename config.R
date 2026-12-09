@@ -1345,3 +1345,35 @@ LIVE_WP_NNET_MAX_WEIGHTS <- 5000L
 # ~20 min per variant per fold, which would not fit the deadline over 9 fits x 2 variants.
 LIVE_WP_NNET_TUNE_ROWS  <- 40000L
 LIVE_WP_NNET_TUNE_MAXIT <- 150L
+
+# ------------------------------------------------------------------------------------------
+# Coverage defenders (front-office#341, NF-3; build_coverage_defenders.R)
+# ------------------------------------------------------------------------------------------
+# Player-level read for corners and safeties from Pro Football Reference weekly advanced
+# defence stats (nflreadr::load_pfr_advstats(stat_type = "def"): targets, completions and
+# yards allowed, as charted by PFR) and nflverse snap counts (CACHE_SNAP_COUNTS). There is no
+# coverage-snap count in either source, so the deterrence denominator is ESTIMATED defensive
+# snaps on pass plays: the player's defensive snaps in a game times the share of that game's
+# opponent plays that were dropbacks (current-season play-by-play, CACHE_DNA_PBP).
+# Tiers use the owner bars DETERRENCE_RANK_AT / DETERRENCE_EARLY_AT. Minimum samples are NOT
+# set here: the builder derives them each run with the leader reliability study's split-half
+# method (tools/leader_reliability_study.R, NFL_analytics#229), across players, current season
+# only. The settings are the study's own: MIN_PLAYERS = 30 players per curve point, its
+# defensive-snap grid GRID_DEF_SNAPS (here in estimated pass snaps) and its targets grid
+# GRID_TARGETS, both per half; 1000 bootstrap resamples.
+COVERAGE_MIN_PLAYERS_PER_POINT <- 30L
+COVERAGE_N_BOOT    <- as.integer(Sys.getenv("COVERAGE_N_BOOT", "1000"))
+COVERAGE_SEED      <- 341L
+COVERAGE_GRID_PASS_SNAPS <- c(25, seq(50, 550, 50))   # = study GRID_DEF_SNAPS, per half
+COVERAGE_GRID_TARGETS    <- seq(5, 80, 5)             # = study GRID_TARGETS, per half
+# Snap-count positions that make a coverage defender, and the group each joins for its
+# position norm. A generic "DB" takes the nflverse players table position (CB, or SAF / FS / SS
+# / S for safety); a DB the table does not resolve is left out and counted.
+COVERAGE_POSITION_GROUPS <- list(CB = "CB", S = c("S", "SAF", "FS", "SS"))
+# pfr_id -> gsis_id link rate (players table) below which the stage stops instead of writing:
+# the same bar as the live season lines export.
+COVERAGE_MIN_ID_MATCH_RATE <- LIVE_SEASON_LINES_MIN_MATCH_RATE
+# Published like rushing/ for #340: one file per player plus coverage/coverage_index.json, in a
+# subfolder of WEB_DATA_DIR published with PIPELINE_OUTPUT_DIRS; not a WEB_DATA_FILES member.
+WEB_COVERAGE_DIR        <- file.path(WEB_DATA_DIR, "coverage")
+WEB_JSON_COVERAGE_INDEX <- file.path(WEB_COVERAGE_DIR, "coverage_index.json")

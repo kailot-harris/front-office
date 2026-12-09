@@ -23,6 +23,8 @@ import { getArchetypeBadgeClass, getFourthDownConversionRate, isClutchQualified 
 import { usePlayerDetailData, type PlayerDetail } from '@/components/playerDetail/playerDetailData';
 import { RusherLanePanel } from '@/components/rushing/RusherLanePanel';
 import { useRusherFile } from '@/components/rushing/useRusherFile';
+import { CoveragePanel } from '@/components/coverage/CoveragePanel';
+import { useCoverageFile } from '@/components/coverage/useCoverageFile';
 
 const ONE_COL = 'grid-template-columns:repeat(1,minmax(0,1fr))';
 const PANEL_REFLOW_CSS = `
@@ -374,6 +376,28 @@ function RushingSection({ detail }: { detail: PlayerDetail }) {
   );
 }
 
+/** Coverage defender figures: coverage/<id>.json, listed in coverage/coverage_index.json (front-office#341). */
+function CoverageBody({ id }: { id: string }) {
+  const { file, loading, error } = useCoverageFile(id);
+  if (loading) return <p className="text-xs text-slate-400">Loading coverage figures…</p>;
+  if (error || !file) return <p className="text-xs text-slate-400">The coverage file could not be loaded.</p>;
+  return <CoveragePanel file={file} />;
+}
+
+function CoverageSection({ detail }: { detail: PlayerDetail }) {
+  const c = detail.coverage;
+  if (!c) return null;
+  return (
+    <Section id="coverage" title="Coverage" icon={<ShieldAlert className="w-3.5 h-3.5 text-sky-400" />}>
+      <p className="text-xs text-slate-400" data-testid="coverage-charting-note">
+        Passes thrown his way while he was on the field, {c.season} season. Which defender a target counts against is one charting
+        service&apos;s judgement (Pro Football Reference).
+      </p>
+      <CoverageBody id={c.entry.player_id} />
+    </Section>
+  );
+}
+
 /** League-leader top 10s: player_leaders.json. */
 function LeadersSection({ detail }: { detail: PlayerDetail }) {
   if (!detail.leaders) return null;
@@ -424,6 +448,7 @@ export const PlayerPanelBody: React.FC<PlayerPanelBodyProps> = ({ detail, onOpen
       <ClutchSection detail={detail} />
       <PassingSection detail={detail} />
       <RushingSection detail={detail} />
+      <CoverageSection detail={detail} />
       <LeadersSection detail={detail} />
       {teamCode && teamName && (
         <p className="text-sm" data-testid="player-team-link">

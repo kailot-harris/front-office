@@ -1,5 +1,6 @@
 import React from 'react';
-import { getDefenceDeterrence, getPlayerDnaProfiles, getRushingIndex } from '@/lib/data';
+import { getCoverageIndex, getDefenceDeterrence, getPlayerDnaProfiles, getRushingIndex } from '@/lib/data';
+import { COVERAGE_LABEL } from '@/lib/coverageDefenders';
 import { cellLabel, STAT_LABEL } from '@/lib/defenceDeterrence';
 import { GlossaryTerm } from '@/components/Glossary';
 import { MethodologyPage, MethodologySection, MethodologyLink } from '@/components/MethodologyNotes';
@@ -24,6 +25,7 @@ export default function MethodologyHubPage() {
   const dna = getPlayerDnaProfiles();
   const deterrence = getDefenceDeterrence();
   const rushing = getRushingIndex();
+  const coverage = getCoverageIndex();
   const rushWithMinimum = rushing ? rushing.minimums.filter((m) => m.min_carries_early_read !== null) : [];
   const tierOf = (id: string) => deterrence?.reliability.qualifies.find((q) => q.measure_id === id);
   const rankedMeasures = deterrence ? deterrence.reliability.measures.filter((m) => (tierOf(m.measure_id)?.ranked ?? 0) > 0) : [];
@@ -182,6 +184,49 @@ export default function MethodologyHubPage() {
         <p>
           <strong>Limits.</strong> Lanes are the run direction and gap recorded in play-by-play, not field coordinates.
         </p>
+      </MethodologySection>
+
+      <MethodologySection id="coverage-defenders" title="Coverage defenders (player panel)">
+        <p>
+          For corners and safeties, the player panel shows how often passes went his way while he was on the field and what
+          happened on them, against the norm for his position (corners against every corner, safeties against every safety,
+          pooled). Targets, completions and yards allowed come from Pro Football Reference&apos;s weekly advanced defence stats.
+          Which defender a target counts against is that one charting service&apos;s judgement; no second source checks it.
+        </p>
+        <p>
+          <strong>Deterrence</strong> is targets per 100 pass snaps. No source the site loads counts coverage snaps, so pass
+          snaps are estimated: his defensive snaps in each game times the share of that game&apos;s opponent plays that were
+          dropbacks. For a defender on the field for every snap this is exact; for a part-time defender it assumes his snaps
+          split like the team&apos;s. <strong>Contest</strong> is completion rate and yards per target allowed. These describe
+          passes against this defence while he was on the field; they do not show why (scheme, assignment, pass rush and the
+          receivers he faced are not adjusted for).
+        </p>
+        <p>
+          <strong>Reliability.</strong> The same split-half method, across corners and safeties, current season only: each
+          player&apos;s games in week order, odd against even, using the shortest run of whole games that reaches each sample
+          size (the figures exist only per game), correlated across players (at least 30 per point) on the difference from the
+          position norm, then projected to the full sample (Spearman-Brown). Minimums are where the curve first reaches 0.5 (early
+          read) and 0.7 (ranked), in estimated pass snaps or targets. They are proposed, awaiting the owner&apos;s confirmation.
+        </p>
+        {coverage ? (
+          <p data-testid="coverage-reliability-summary">
+            This season (through week {coverage.through_week}, {coverage.players.length} corners and safeties):{' '}
+            {coverage.minimums
+              .map((m) => {
+                const peak = Math.max(...m.curve.map((p) => p.r_sb ?? -Infinity));
+                const curve = Number.isFinite(peak) ? `highest split-half agreement ${peak.toFixed(2)}` : 'no curve point';
+                const tier =
+                  m.min_ranked !== null
+                    ? `ranked from ${m.min_ranked} ${m.unit}`
+                    : m.min_early_read !== null
+                      ? `early read from ${m.min_early_read} ${m.unit}`
+                      : 'withheld for every player';
+                return `${COVERAGE_LABEL[m.stat].toLowerCase()}: ${curve}, ${tier}`;
+              })
+              .join('; ')}
+            .
+          </p>
+        ) : null}
       </MethodologySection>
 
       <MethodologySection id="clutch" title="Clutch">
