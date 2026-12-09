@@ -268,3 +268,39 @@ export function modelVsReality(ledger: ForecastLedger, team: string, missesShown
   }
   return null;
 }
+
+/**
+ * Days between the ledger's last finished game and its `generated_at` after which, with
+ * no games still to play, the season counts as over (SB-6 "out of season" state).
+ */
+export const OFF_SEASON_GAP_DAYS = 14;
+
+export interface LedgerSeasonStatus {
+  season: string;
+  /** False once every forecast has a result and the last game is OFF_SEASON_GAP_DAYS old. */
+  inSeason: boolean;
+  /** Forecasts of either kind still waiting for a result. */
+  pending: number;
+  /** First and last finished game of either kind; null with none. */
+  firstGameDate: string | null;
+  lastGameDate: string | null;
+}
+
+/**
+ * Whether the ledger's season is still being played (SB-6). A published ledger keeps the
+ * finished season until the next one starts (docs/forecast-ledger.md, season rollover),
+ * so out of season the tab shows that season, dated by its last game. An empty ledger is
+ * a season that has just started.
+ */
+export function ledgerSeasonStatus(ledger: ForecastLedger): LedgerSeasonStatus {
+  const pending = ledger.rows.filter((r) => r.home_won === null).length;
+  const dates = ledger.rows.filter((r) => r.home_won !== null).map((r) => r.game_date).sort();
+  const firstGameDate = dates.length ? dates[0] : null;
+  const lastGameDate = dates.length ? dates[dates.length - 1] : null;
+  let inSeason = true;
+  if (pending === 0 && lastGameDate) {
+    const gapDays = (Date.parse(ledger.generated_at) - Date.parse(`${lastGameDate}T00:00:00Z`)) / 86_400_000;
+    inSeason = !(gapDays > OFF_SEASON_GAP_DAYS);
+  }
+  return { season: ledger.season, inSeason, pending, firstGameDate, lastGameDate };
+}

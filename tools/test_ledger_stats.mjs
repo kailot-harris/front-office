@@ -111,3 +111,16 @@ test('NBA genuine figures match projections_diagnostics.json', { skip: !existsSy
   for (let i = 0; i < 10; i++) assert.equal(g.calibration[i].count, gf.calibration[i].count, gf.calibration[i].bin);
   assert.ok(Math.abs(g.calibrationError - gf.weightedCalibError) < 1e-3, `calib ${g.calibrationError} vs ${gf.weightedCalibError}`);
 });
+
+test('season status: pending games or a recent last game mean in season', () => {
+  const at = (rows, generated_at) => ({ ...ledger(rows), generated_at });
+  // row(id) dates fall on 2026-10-(10 + id % 20).
+  const done = [row(1, 0.6, true), row(5, 0.4, false, 'backtest')];
+  assert.deepEqual(S.ledgerSeasonStatus(at(done, '2026-10-20T00:00:00Z')),
+    { season: '2026-27', inSeason: true, pending: 0, firstGameDate: '2026-10-11', lastGameDate: '2026-10-15' });
+  assert.equal(S.ledgerSeasonStatus(at(done, '2026-10-29T00:00:00Z')).inSeason, true); // exactly 14 days
+  assert.equal(S.ledgerSeasonStatus(at(done, '2026-10-29T00:00:01Z')).inSeason, false);
+  assert.equal(S.ledgerSeasonStatus(at([...done, row(2, 0.5, null)], '2027-03-01T00:00:00Z')).inSeason, true);
+  assert.deepEqual(S.ledgerSeasonStatus(at([], '2027-03-01T00:00:00Z')),
+    { season: '2026-27', inSeason: true, pending: 0, firstGameDate: null, lastGameDate: null });
+});
