@@ -120,9 +120,6 @@ export default function PlayersClient({ initialQbs, dataGeneratedAt }: PlayersCl
       <div className="relative pb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs font-mono font-medium text-emerald-400 bg-emerald-950/60 border border-emerald-800/60 px-2 py-0.5 rounded-full">
-              Player & QB Analytics
-            </span>
             <span className="text-xs font-mono text-slate-400">
               {initialQbs.length} Active Quarterbacks Tracked
             </span>

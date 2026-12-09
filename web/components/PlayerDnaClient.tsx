@@ -9,7 +9,6 @@ import { HowToRead } from './HowToRead';
 import { MethodologyLink } from './MethodologyNotes';
 import {
   Search,
-  Dna,
   ArrowRightLeft,
   X,
   Crosshair,
@@ -140,9 +139,6 @@ function PlayerDnaContent({ initialProfiles, totalCount, season, throughWeek, ge
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1 font-mono">
-                <Dna className="w-3.5 h-3.5" /> High-Dimensional Player DNA
-              </span>
               <span className="text-xs text-slate-400 font-mono">
                 {profiles.length} Empirical Skill Profiles{isLoadingRest ? ' (loading full roster…)' : ''}
               </span>

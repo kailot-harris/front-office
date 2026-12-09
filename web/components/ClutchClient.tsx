@@ -256,9 +256,6 @@ function ClutchContent({ initialProfiles }: ClutchClientProps) {
               <span className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 shadow-inner">
                 <Flame className="w-6 h-6" />
               </span>
-              <span className="text-xs font-mono uppercase tracking-wider font-semibold text-emerald-400 bg-emerald-950/60 border border-emerald-800/60 px-3 py-1 rounded-full">
-                4th Quarter & Late-Game Leverage
-              </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
               True Clutch Index & Pressure Resilience
