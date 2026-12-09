@@ -20,6 +20,8 @@ import { TeamClutchView } from '@/components/TeamClutch';
 import { TeamShotQualityView } from '@/components/TeamShotQuality';
 import { ScheduleDifficultyView } from '@/components/ScheduleDifficulty';
 import { DATA_SOURCES, payloadGeneratedAt } from '@/lib/dataSources';
+import { FollowedMark, followedRowProps } from '@/components/fo-shared/FollowedHighlight';
+import { NbaFollowedStyles, useFollowedNba } from '@/lib/myTeams';
 
 /* ------------------------------------------------------------------ copy ---- */
 
@@ -433,6 +435,8 @@ const RankChange: React.FC<{ row: MomentumRow; historyStarts: string }> = ({ row
 
 interface BoardRowProps {
   row: MomentumRow;
+  /** My Teams (front-office#313): the visitor follows this team. */
+  followed?: boolean;
   windowSize: number;
   expanded: boolean;
   onToggle: () => void;
@@ -445,6 +449,7 @@ interface BoardRowProps {
 
 const BoardRow: React.FC<BoardRowProps> = ({
   row,
+  followed = false,
   windowSize,
   expanded,
   onToggle,
@@ -469,9 +474,10 @@ const BoardRow: React.FC<BoardRowProps> = ({
       <tr
         data-team={row.team}
         data-ranked={row.ranked ? 'true' : 'false'}
+        {...followedRowProps(followed)}
         className={`border-t border-slate-800/70 ${
           greyed ? 'bg-slate-900/40 text-slate-400' : 'text-slate-200'
-        }`}
+        }${followed ? ' fo-followed' : ''}`}
       >
         <td className={`px-3 py-2 ${STICKY_CELL}`}>
           <button
@@ -490,6 +496,7 @@ const BoardRow: React.FC<BoardRowProps> = ({
             <span>
               <span className={`block font-semibold ${greyed ? 'text-slate-300' : 'text-slate-100'}`}>
                 {row.team_name}
+                {followed ? <FollowedMark /> : null}
               </span>
               <span className="block text-[11px] text-slate-400 font-mono">
                 {row.record.wins}-{row.record.losses}
@@ -752,6 +759,7 @@ export const MomentumClient: React.FC<{ data: MomentumPayload | null }> = ({ dat
   // ?view=clutch / ?view=shot-quality / ?view=schedule open those views; the schedule
   // difficulty view is front-office#328.
   const [view, setView] = useState<'board' | 'clutch' | 'shot-quality' | 'schedule'>('board');
+  const isFollowed = useFollowedNba();
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const v = new URLSearchParams(window.location.search).get('view');
@@ -808,6 +816,7 @@ export const MomentumClient: React.FC<{ data: MomentumPayload | null }> = ({ dat
 
   return (
     <div className="space-y-6">
+      <NbaFollowedStyles />
       <header className="space-y-2">
         <h1 className="text-2xl font-bold text-slate-100">Momentum Board</h1>
         <DataFreshness generatedAt={payloadGeneratedAt(data)} source={DATA_SOURCES.momentum} />
@@ -960,6 +969,7 @@ export const MomentumClient: React.FC<{ data: MomentumPayload | null }> = ({ dat
               <BoardRow
                 key={row.team}
                 row={row}
+                followed={isFollowed(row.team)}
                 windowSize={windowSize}
                 expanded={!!expanded[row.team]}
                 onToggle={() => setExpanded((s) => ({ ...s, [row.team]: !s[row.team] }))}

@@ -23,6 +23,8 @@ import {
 } from 'lucide-react';
 import { DataFreshness } from '@/components/DataFreshness';
 import { DATA_SOURCES, payloadGeneratedAt } from '@/lib/dataSources';
+import { FollowedMark, followedRowProps } from '@/components/fo-shared/FollowedHighlight';
+import { NbaFollowedStyles, useFollowedNba } from '@/lib/myTeams';
 
 interface CapSheetClientProps {
   initialData: CbaLeagueOverview;
@@ -33,6 +35,8 @@ export const CapSheetClient: React.FC<CapSheetClientProps> = ({ initialData }) =
   const [selectedTier, setSelectedTier] = useState<string>('All');
   const [selectedTeam, setSelectedTeam] = useState<FranchiseCbaProfile>(initialData.teams[0] || null);
   const [viewMode, setViewMode] = useState<'roster' | 'multiyear'>('roster');
+  // My Teams (front-office#313): followed teams are marked in the franchise list.
+  const isFollowed = useFollowedNba();
 
   const tiers = [
     'All',
@@ -80,6 +84,7 @@ export const CapSheetClient: React.FC<CapSheetClientProps> = ({ initialData }) =
 
   return (
     <div className="space-y-6">
+      <NbaFollowedStyles />
       {/* Top Banner */}
       <div className="bg-surface-raised border border-slate-800 rounded-2xl p-6 shadow-xl relative overflow-hidden">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
@@ -246,11 +251,12 @@ export const CapSheetClient: React.FC<CapSheetClientProps> = ({ initialData }) =
                 <div
                   key={t.teamAbbr}
                   onClick={() => setSelectedTeam(t)}
+                  {...followedRowProps(isFollowed(t.teamAbbr))}
                   className={`p-3 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
                     isSelected
                       ? 'bg-slate-850 border-amber-500/60 shadow-lg shadow-amber-500/10'
                       : 'bg-surface-raised/70 border-slate-800/80 hover:bg-slate-850 hover:border-slate-700'
-                  }`}
+                  }${isFollowed(t.teamAbbr) ? ' fo-followed' : ''}`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <span className="font-mono text-xs font-bold text-slate-500 w-5 text-right">
@@ -261,6 +267,7 @@ export const CapSheetClient: React.FC<CapSheetClientProps> = ({ initialData }) =
                       <div className="flex items-center gap-2">
                         <span className="font-bold text-white text-xs truncate">
                           {t.teamName}
+                          {isFollowed(t.teamAbbr) ? <FollowedMark /> : null}
                         </span>
                         <span className="font-mono text-[11px] sm:text-[10px] text-slate-400">
                           {t.teamAbbr}

@@ -7,6 +7,7 @@ import { AnimatedMediaCard } from '@/components/AnimatedMediaCard';
 import { TeamLogo } from '@/components/TeamLogo';
 import { NBA_TEAMS_METADATA } from '@/lib/teams';
 import { BASE_PATH } from '@/lib/basePath';
+import { followedFirst, useFollowedNba } from '@/lib/myTeams';
 import { Search, Crosshair, Sparkles, Loader2, AlertCircle } from 'lucide-react';
 import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
 import { PlayerName } from '@/components/playerDetail/PlayerName';
@@ -54,6 +55,9 @@ const ShotsExplorerContent: React.FC<ShotsExplorerClientProps> = ({
     const set = new Set(catalog.map((c) => c.team));
     return ['All', ...Array.from(set).sort()];
   }, [catalog]);
+  // My Teams (front-office#313): followed teams first in the team picker.
+  const isFollowed = useFollowedNba();
+  const pickerTeams = followedFirst(teams, (t) => t, isFollowed);
 
   // Featured marquee stars for quick-select pills
   const featuredStars = useMemo(() => {
@@ -184,7 +188,7 @@ const ShotsExplorerContent: React.FC<ShotsExplorerClientProps> = ({
               }}
               className="w-full px-3 py-2 bg-surface border border-slate-800 rounded-xl text-sm text-white focus:outline-none focus:border-indigo-500"
             >
-              {teams.map((tm) => {
+              {pickerTeams.map((tm) => {
                 const meta = NBA_TEAMS_METADATA[tm];
                 const label = tm === 'All' ? 'All Teams (30 Teams)' : `${tm} - ${meta?.fullName || meta?.name || tm}`;
                 return (

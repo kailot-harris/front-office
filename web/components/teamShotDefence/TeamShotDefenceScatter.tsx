@@ -8,6 +8,8 @@
  * defences with a hidden number are left out and counted.
  */
 import React from 'react';
+import { followedPoint } from '@/components/fo-shared/FollowedHighlight';
+import { useFollowedNba } from '@/lib/myTeams';
 import {
   correlationText,
   correlationVerdict,
@@ -34,6 +36,8 @@ export interface TeamShotDefenceScatterProps {
 }
 
 export function TeamShotDefenceScatter({ index, highlightTeam = null }: TeamShotDefenceScatterProps) {
+  // My Teams (front-office#313): followed teams' dots are larger with a text-colour ring.
+  const isFollowed = useFollowedNba();
   const shown = index.scatter.filter((r) => r.rim.value !== null && r.three.value !== null) as (TsdScatterRow & {
     rim: { value: number };
     three: { value: number };
@@ -88,18 +92,21 @@ export function TeamShotDefenceScatter({ index, highlightTeam = null }: TeamShot
           {shown.map((r) => {
             const ranked = r.rim.tier === 'ranked' && r.three.tier === 'ranked';
             const hi = r.team === highlightTeam;
+            const followed = isFollowed(r.team);
+            const fp = followedPoint(followed);
             return (
-              <g key={r.team} data-testid="tsd-scatter-dot" data-team={r.team} data-tier={ranked ? 'ranked' : 'early_read'}>
+              <g key={r.team} data-testid="tsd-scatter-dot" data-team={r.team} data-tier={ranked ? 'ranked' : 'early_read'}
+                data-followed={followed ? 'true' : undefined}>
                 <title>
                   {`${r.team}: rim ${signedPoints(r.rim.value)} pts (${r.rim.tier.replace('_', ' ')}), 3-point ${signedPoints(r.three.value)} pts (${r.three.tier.replace('_', ' ')}), ${r.opponent_shots.toLocaleString('en-US')} shots faced`}
                 </title>
                 <circle
                   cx={sx(r.rim.value)}
                   cy={sy(r.three.value)}
-                  r={hi ? 7 : 5}
+                  r={(hi ? 7 : 5) * fp.radiusScale}
                   fill={ranked ? 'var(--fo-accent)' : 'transparent'}
-                  stroke={hi ? 'var(--fo-text)' : 'var(--fo-accent)'}
-                  strokeWidth={hi ? 2.5 : 1.5}
+                  stroke={hi ? 'var(--fo-text)' : fp.stroke ?? 'var(--fo-accent)'}
+                  strokeWidth={hi ? 2.5 : fp.strokeWidth ?? 1.5}
                   strokeDasharray={ranked ? undefined : '3 2'}
                 />
                 <text x={sx(r.rim.value) + 8} y={sy(r.three.value) + 4} fontSize={hi ? 12 : 10} fontWeight={hi ? 700 : 400}

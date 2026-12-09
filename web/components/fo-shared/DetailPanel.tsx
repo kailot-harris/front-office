@@ -162,7 +162,7 @@ export function DetailPanel({
   if (!target) return null;
   return (
     <>
-      <style>{PANEL_CSS}</style>
+      <style dangerouslySetInnerHTML={{ __html: PANEL_CSS }} />
       <div className="fo-detail-backdrop" data-testid="detail-panel-backdrop" aria-hidden="true" onClick={onClose} />
       <div
         ref={panelRef}

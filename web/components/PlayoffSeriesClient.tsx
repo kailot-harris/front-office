@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { DataFreshness } from '@/components/DataFreshness';
 import { DATA_SOURCES, payloadGeneratedAt } from '@/lib/dataSources';
+import { followedFirst, useFollowedNba } from '@/lib/myTeams';
 import { PlayerName } from '@/components/playerDetail/PlayerName';
 
 interface PlayoffSeriesClientProps {
@@ -277,6 +278,9 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
   const teamList = useMemo(() => {
     return Object.values(catalog.teams).sort((a, b) => b.regularWins - a.regularWins);
   }, [catalog.teams]);
+  // My Teams (front-office#313): followed teams first in the team pickers.
+  const isFollowed = useFollowedNba();
+  const pickerTeams = followedFirst(teamList, (t) => t.teamAbbr, isFollowed);
 
   // Selected teams and home court
   const [teamACode, setTeamACode] = useState<string>('OKC');
@@ -436,7 +440,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                 }}
                 className="bg-transparent text-sm font-black text-white focus:outline-none cursor-pointer tracking-tight"
               >
-                {teamList.map((tm) => (
+                {pickerTeams.map((tm) => (
                   <option key={tm.teamAbbr} value={tm.teamAbbr} className="bg-surface-raised text-white">
                     {tm.teamName} ({tm.teamAbbr}) • {tm.regularWins} W
                   </option>
@@ -508,7 +512,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                 }}
                 className="bg-transparent text-sm font-black text-white focus:outline-none cursor-pointer tracking-tight"
               >
-                {teamList.map((tm) => (
+                {pickerTeams.map((tm) => (
                   <option key={tm.teamAbbr} value={tm.teamAbbr} className="bg-surface-raised text-white">
                     {tm.teamName} ({tm.teamAbbr}) • {tm.regularWins} W
                   </option>

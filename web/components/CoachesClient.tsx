@@ -10,6 +10,8 @@ import { CoachImpactProfile } from '@/components/CoachImpactProfile';
 import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
 import { MethodologyLink } from '@/components/MethodologyNotes';
+import { FollowedMark, followedRowProps } from '@/components/fo-shared/FollowedHighlight';
+import { NbaFollowedStyles, useFollowedNba } from '@/lib/myTeams';
 import {
   Briefcase,
   Crosshair,
@@ -28,6 +30,8 @@ export const CoachesClient: React.FC<CoachesClientProps> = ({ initialData }) => 
   const [activeTab, setActiveTab] = useState<'tierboard' | 'scatter' | 'profile'>('tierboard');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCoach, setSelectedCoach] = useState<CoachingStaffMetric>(initialData[0] || null);
+  // My Teams (front-office#313): followed teams are marked in the staff list.
+  const isFollowed = useFollowedNba();
 
   // The ATO and challenge figures on this page fall back to the last completed
   // season because the 2026-2027 play-by-play sample is too small. Taken from
@@ -79,6 +83,7 @@ export const CoachesClient: React.FC<CoachesClientProps> = ({ initialData }) => 
 
   return (
     <div className="space-y-6">
+      <NbaFollowedStyles />
       {/* Top Header Banner */}
       <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-indigo-950/70 border border-slate-800 rounded-2xl p-6 shadow-xl relative overflow-hidden">
         <div className="absolute right-0 top-0 bottom-0 w-96 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-amber-500/10 via-indigo-500/5 to-transparent pointer-events-none" />
@@ -250,11 +255,12 @@ export const CoachesClient: React.FC<CoachesClientProps> = ({ initialData }) => 
                   <div
                     key={c.teamAbbr}
                     onClick={() => setSelectedCoach(c)}
+                    {...followedRowProps(isFollowed(c.teamAbbr))}
                     className={`p-3.5 rounded-xl border transition-all cursor-pointer flex items-center justify-between gap-3 ${
                       isSelected
                         ? 'bg-slate-850 border-amber-500/60 shadow-lg shadow-amber-500/10'
                         : 'bg-surface-raised/70 border-slate-800/80 hover:bg-slate-850 hover:border-slate-700'
-                    }`}
+                    }${isFollowed(c.teamAbbr) ? ' fo-followed' : ''}`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <span className="font-mono text-xs font-bold text-slate-500 w-5 text-right">
@@ -265,6 +271,7 @@ export const CoachesClient: React.FC<CoachesClientProps> = ({ initialData }) => 
                         <div className="flex items-center gap-2">
                           <h4 className="text-sm font-bold text-white tracking-tight truncate">
                             {c.teamName}
+                            {isFollowed(c.teamAbbr) ? <FollowedMark /> : null}
                           </h4>
                           <span className="text-[11px] sm:text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-800 text-slate-300 border border-slate-700">
                             {c.teamAbbr}

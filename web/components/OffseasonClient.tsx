@@ -12,6 +12,8 @@ import { SEASON_SOURCES } from '@/lib/season';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import { BASE_PATH } from '@/lib/basePath';
+import { FollowedMark, followedRowProps } from '@/components/fo-shared/FollowedHighlight';
+import { NbaFollowedStyles, followedFirst, useFollowedNba } from '@/lib/myTeams';
 import {
   ArrowRight,
   TrendingUp,
@@ -111,6 +113,10 @@ export const OffseasonClient: React.FC<OffseasonClientProps> = ({
   const availableTeams = useMemo(() => {
     return Array.from(new Set(teams.map((t) => t.team))).sort();
   }, [teams]);
+  // My Teams (front-office#313): followed teams are marked in the team table and listed
+  // first in the team pickers (same list as before when none are followed).
+  const isFollowed = useFollowedNba();
+  const pickerTeams = followedFirst(availableTeams, (t) => t, isFollowed);
 
   // Filtered & Sorted Transactions
   const filteredTransactions = useMemo(() => {
@@ -307,6 +313,7 @@ export const OffseasonClient: React.FC<OffseasonClientProps> = ({
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+      <NbaFollowedStyles />
       {/* Hero Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-800 pb-6">
         <div>
@@ -581,7 +588,7 @@ export const OffseasonClient: React.FC<OffseasonClientProps> = ({
                   className="bg-surface border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-indigo-500"
                 >
                   <option value="all">All Franchises (30)</option>
-                  {availableTeams.map((tm) => (
+                  {pickerTeams.map((tm) => (
                     <option key={tm} value={tm}>
                       {tm}
                     </option>
@@ -955,17 +962,19 @@ export const OffseasonClient: React.FC<OffseasonClientProps> = ({
                         <tr
                           key={tm.team}
                           onClick={() => setSelectedTeamProfile(tm.team)}
+                          {...followedRowProps(isFollowed(tm.team))}
                           className={`cursor-pointer transition-colors ${
                             isSelected
                               ? 'bg-accent-950/40 border-l-4 border-accent-500'
                               : 'hover:bg-slate-800/40'
-                          }`}
+                          }${isFollowed(tm.team) ? ' fo-followed' : ''}`}
                         >
                           <td className="py-2.5 px-3">
                             <div className="flex items-center gap-2">
                               <span className="text-slate-500 text-[11px] sm:text-[10px] w-4">{idx + 1}</span>
                               <TeamLogo team={tm.team} size="xs" />
                               <TeamLink team={tm.team} className="font-bold text-white font-sans">{tm.team}</TeamLink>
+                              {isFollowed(tm.team) ? <FollowedMark /> : null}
                               <span className="text-[11px] text-slate-400 hidden sm:inline font-sans truncate">
                                 {tm.team_name}
                               </span>
@@ -1191,7 +1200,7 @@ export const OffseasonClient: React.FC<OffseasonClientProps> = ({
                       onChange={(e) => setSandboxTeamA(e.target.value)}
                       className="bg-surface border border-slate-800 rounded-lg px-2.5 py-1 text-sm font-bold text-white focus:outline-none focus:border-indigo-500"
                     >
-                      {availableTeams.map((t) => (
+                      {pickerTeams.map((t) => (
                         <option key={t} value={t}>
                           {t}
                         </option>
@@ -1327,7 +1336,7 @@ export const OffseasonClient: React.FC<OffseasonClientProps> = ({
                       onChange={(e) => setSandboxTeamB(e.target.value)}
                       className="bg-surface border border-slate-800 rounded-lg px-2.5 py-1 text-sm font-bold text-white focus:outline-none focus:border-indigo-500"
                     >
-                      {availableTeams.map((t) => (
+                      {pickerTeams.map((t) => (
                         <option key={t} value={t}>
                           {t}
                         </option>
