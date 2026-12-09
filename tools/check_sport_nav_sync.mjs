@@ -1,37 +1,38 @@
 #!/usr/bin/env node
 /**
- * Nav-sync guard for the landing-page accordion (front-office#110).
+ * Nav-sync guard for the landing-page sport cards (front-office#110, #281).
  *
- * index.html's per-sport accordion is a hand-written <ul class="tab-list">
- * list of links. Nothing kept it in sync with each sport's own
- * web/components/Sidebar.tsx nav-item array, so the two drifted: as of the
- * 2026-11-10 comparison, NFL's accordion was missing three live Sidebar
- * tabs (/passing, /dna, /clutch -- reachable only by typing the URL
- * directly), and WNBA's accordion and Sidebar disagreed in both
- * directions.
+ * Since C1 (front-office#270) every sport's sidebar is its home link plus five
+ * hubs in a shared order (web/lib/navOrder.ts HUB_ORDER), and each hub link goes
+ * to the hub's first tab (web/lib/foSportConfig.ts). index.html shows the same
+ * thing as four sport cards:
  *
- * This script is the mechanical guard the issue asks for: it extracts the
- * {href, label} set each sport's Sidebar.tsx actually declares, extracts
- * the {href, label} set index.html's accordion actually links to for that
- * sport, and fails (non-zero exit) if they differ -- unless the exact
- * (sport, href) pair is on NAV_SYNC_EXCEPTIONS below, with a reason.
+ *   <div class="card" data-sport="nfl">
+ *     <a class="card-header" href="nfl/">...</a>
+ *     <ul class="tab-list" id="hubs-nfl">
+ *       <li><a href="nfl/matchups/" data-hub="today">...Today</a></li> ... </ul>
  *
- * Reads Sidebar.tsx from this repo's own read-only subtree mirrors (mlb/,
- * nba/, nfl/, wnba/ at the repo root -- kept current by `git subtree pull`)
- * rather than reaching into the sibling sport-repo checkouts, so this
- * script only depends on files that live inside this repo. Never writes to
- * those mirror directories.
+ * This script fails (non-zero exit) when a card drifts from its sport:
+ *   - the card must link to the sport home ("<sport>/");
+ *   - the card must list exactly the five hubs, in HUB_ORDER, with the shared
+ *     hub names, and no other links (7 or fewer nav links per card);
+ *   - each hub link must go to that hub's first tab in the sport's
+ *     foSportConfig.ts;
+ *   - web/lib/navOrder.ts must be byte-identical in all four sports.
+ *
+ * Reads only this repo's read-only subtree mirrors (mlb/, nba/, nfl/, wnba/),
+ * never writes to them. A mirror synced before its sport moved to hubs has an
+ * empty foSportConfig.ts hub list and no HUB_ORDER. For such a sport the
+ * script checks the card against the shared hub list below and checks every
+ * card link against the pages that sport's Sidebar.tsx links to (so no card
+ * link is dead), and says so in its output. Once the mirror is synced the
+ * full check applies with no change here.
  *
  * Usage:
  *   node tools/check_sport_nav_sync.mjs [path/to/index.html]
- *
- * Exits non-zero and prints every (sport, href) mismatch -- missing from
- * the accordion, missing from the Sidebar, or present in both with a
- * different label -- if any sport's Sidebar/accordion sets diverge beyond
- * the exceptions list.
  */
 
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -42,13 +43,17 @@ const INDEX_HTML_PATH = process.argv[2]
   : join(REPO_ROOT, 'index.html');
 
 const SPORTS = ['mlb', 'nba', 'nfl', 'wnba'];
+const MAX_CARD_LINKS = 7;
 
-// Accordion links that are deliberately NOT a 1:1 mirror of their sport's
-// Sidebar.tsx, with a reason each. Keep this list empty in steady state --
-// the two archived WNBA tombstone links (/cap-sheet and /offseason,
-// front-office#110) were removed from index.html so all 4 sports are now 1:1
-// synchronized with their Sidebar.tsx nav arrays.
-const NAV_SYNC_EXCEPTIONS = [];
+// The shared hub list (front-office#270 spec decision 1). Must equal HUB_ORDER
+// in every synced navOrder.ts; checked below whenever a mirror has HUB_ORDER.
+export const HUB_ORDER = [
+  { id: 'today', label: 'Today' },
+  { id: 'standings-playoffs', label: 'Standings & Playoffs' },
+  { id: 'players', label: 'Players' },
+  { id: 'roster-payroll', label: 'Roster & Payroll' },
+  { id: 'model', label: 'Model' },
+];
 
 function readFileSafe(p) {
   try {
@@ -66,72 +71,111 @@ function decodeHtmlEntities(s) {
     .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)));
 }
 
+/** "<sport>/" -> "/", "<sport>/<slug>/" -> "/<slug>". */
+function normalizeHref(rawHref, sport) {
+  const stripped = rawHref.replace(new RegExp(`^${sport}/`), '').replace(/\/$/, '');
+  return stripped === '' ? '/' : `/${stripped}`;
+}
+
+/** HUB_ORDER [{id,label}] from a navOrder.ts, or null if the file predates hubs. */
+export function extractHubOrder(src) {
+  const m = /HUB_ORDER[^=]*=\s*\[([\s\S]*?)\n\];/.exec(src);
+  if (!m) return null;
+  return [...m[1].matchAll(/id:\s*'([^']+)'\s*,\s*label:\s*'([^']+)'/g)].map((x) => ({ id: x[1], label: x[2] }));
+}
+
 /**
- * Extracts {href, label} pairs from a Sidebar.tsx nav-item array. Every
- * sport's Sidebar.tsx writes each nav item as an object literal with an
- * `href:` property immediately followed (next non-blank property line) by
- * a `label:` property -- confirmed against all four sports' current
- * Sidebar.tsx as of this script's writing. If a sport ever reorders those
- * two properties this extraction will under-count, which is a loud "0
- * items found" failure below, not a silent miss.
+ * Hubs [{id, firstHref}] from a foSportConfig.ts written with the
+ * `hub('<id>', '<icon>', [ { label, href }, ... ])` helper. Empty for a
+ * pre-hub config (`hubs: []`).
  */
-function extractSidebarNavItems(content) {
+export function extractConfigHubs(src) {
+  const hubs = [];
+  const re = /hub\(\s*'([^']+)'\s*,\s*'[^']*'\s*,\s*\[\s*\{[^}]*?href:\s*'([^']+)'/g;
+  let m;
+  while ((m = re.exec(src)) !== null) hubs.push({ id: m[1], firstHref: m[2] });
+  return hubs;
+}
+
+/** {href,label} pairs a pre-hub Sidebar.tsx links to (href: then label:). */
+export function extractSidebarNavItems(content) {
   const items = [];
   const pairRegex = /href:\s*(['"`])((?:(?!\1).)*)\1\s*,\s*\n\s*label:\s*(['"`])((?:(?!\3).)*)\3/g;
   let m;
-  while ((m = pairRegex.exec(content)) !== null) {
-    items.push({ href: m[2], label: m[4] });
-  }
+  while ((m = pairRegex.exec(content)) !== null) items.push({ href: m[2], label: m[4] });
   return items;
 }
 
-/**
- * Extracts {href, label} pairs from index.html's
- * <ul class="tab-list" id="modules-{sport}">...</ul> accordion block.
- */
-function extractAccordionNavItems(html, sport) {
-  const ulRegex = new RegExp(`<ul[^>]*id="modules-${sport}"[^>]*>([\\s\\S]*?)<\\/ul>`, 'i');
-  const ulMatch = ulRegex.exec(html);
-  if (!ulMatch) return null;
-  const block = ulMatch[1];
-  const items = [];
-  // Links may lead with a decorative <svg> icon; the label is the text left once tags are removed.
-  const liRegex = /<a\s+href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/g;
-  let m;
-  while ((m = liRegex.exec(block)) !== null) {
-    const rawHref = m[1];
-    // Accordion hrefs are "<sport>/" (root) or "<sport>/<slug>/"; normalize
-    // to the Sidebar's own "/" or "/<slug>" form.
-    const stripped = rawHref.replace(new RegExp(`^${sport}/`), '').replace(/\/$/, '');
-    const normalizedHref = stripped === '' ? '/' : `/${stripped}`;
-    items.push({ href: normalizedHref, label: decodeHtmlEntities(m[2].replace(/<[^>]*>/g, '')).trim() });
-  }
-  return items;
+/** The card for one sport: { homeHrefs, hubs: [{hub, href, label}], links } or null. */
+export function extractCard(html, sport) {
+  const cardRe = new RegExp(`<div class="card" data-sport="${sport}">([\\s\\S]*?)<\\/ul>\\s*<\\/div>`, 'i');
+  const cm = cardRe.exec(html);
+  if (!cm) return null;
+  const block = cm[1];
+  const listRe = new RegExp(`<ul[^>]*id="hubs-${sport}"[^>]*>([\\s\\S]*)$`, 'i');
+  const lm = listRe.exec(block);
+  if (!lm) return null;
+  const header = block.slice(0, lm.index);
+  const homeHrefs = [...header.matchAll(/<a\s[^>]*href="([^"]*)"/g)].map((x) => normalizeHref(x[1], sport));
+  const hubs = [...lm[1].matchAll(/<a\s+href="([^"]*)"([^>]*)>([\s\S]*?)<\/a>/g)].map((x) => ({
+    href: normalizeHref(x[1], sport),
+    hub: /data-hub="([^"]*)"/.exec(x[2])?.[1] ?? null,
+    label: decodeHtmlEntities(x[3].replace(/<[^>]*>/g, '')).trim(),
+  }));
+  return { homeHrefs, hubs, links: homeHrefs.length + hubs.length };
 }
 
-/**
- * Parses the tab label order out of a sport's web/lib/navOrder.ts.
- * Since front-office#230, NAV_ORDER is derived from NAV_GROUPS
- * (`NAV_GROUPS.flatMap((g) => g.labels)`), so the order is the concatenation
- * of each group's `labels: [...]` array in file order. A plain
- * `NAV_ORDER = [...]` literal (the #221 format) is still accepted.
- */
-function extractNavOrder(src) {
-  const quoted = (s) => [...s.matchAll(/(['"`])((?:(?!\1).)*)\1/g)].map((x) => x[2]);
-  const groups = /NAV_GROUPS[^=]*=\s*\[([\s\S]*?)\n\];/.exec(src);
-  if (groups) {
-    const labels = [...groups[1].matchAll(/labels\s*:\s*\[([\s\S]*?)\]/g)].flatMap((x) => quoted(x[1]));
-    if (labels.length > 0) return labels;
-  }
-  const m = /NAV_ORDER[^=]*=\s*\[([\s\S]*?)\]/.exec(src);
-  if (!m) return null;
-  return quoted(m[1]);
-}
+export function checkSport(sport, html, read) {
+  const failures = [];
+  const notes = [];
+  const navOrderSrc = read(join(sport, 'web', 'lib', 'navOrder.ts'));
+  const card = extractCard(html, sport);
+  if (!card) return { failures: [`[${sport}] index.html has no sport card with <ul id="hubs-${sport}">`], notes, navOrderSrc };
 
-function toMap(items) {
-  const map = new Map();
-  for (const item of items) map.set(item.href, item.label);
-  return map;
+  if (card.homeHrefs.length !== 1 || card.homeHrefs[0] !== '/') {
+    failures.push(`[${sport}] the card header must be one link to the sport home "${sport}/" (found: ${card.homeHrefs.join(', ') || 'none'})`);
+  }
+  if (card.links > MAX_CARD_LINKS) failures.push(`[${sport}] card has ${card.links} links; at most ${MAX_CARD_LINKS}`);
+
+  const mirrorOrder = navOrderSrc ? extractHubOrder(navOrderSrc) : null;
+  if (mirrorOrder && JSON.stringify(mirrorOrder) !== JSON.stringify(HUB_ORDER)) {
+    failures.push(`[${sport}] navOrder.ts HUB_ORDER differs from the shared hub list in this script: ${JSON.stringify(mirrorOrder)}`);
+  }
+
+  const gotIds = card.hubs.map((h) => h.hub).join(', ');
+  const wantIds = HUB_ORDER.map((h) => h.id).join(', ');
+  if (gotIds !== wantIds) failures.push(`[${sport}] card hubs must be ${wantIds} in that order (found: ${gotIds})`);
+  for (const h of card.hubs) {
+    const want = HUB_ORDER.find((o) => o.id === h.hub);
+    if (want && want.label !== h.label) failures.push(`[${sport}] hub ${h.hub} is labelled '${h.label}', expected '${want.label}'`);
+  }
+
+  const configSrc = read(join(sport, 'web', 'lib', 'foSportConfig.ts'));
+  const configHubs = configSrc ? extractConfigHubs(configSrc) : [];
+  if (configHubs.length > 0) {
+    const cfgIds = configHubs.map((h) => h.id).join(', ');
+    if (cfgIds !== wantIds) failures.push(`[${sport}] foSportConfig.ts hubs are ${cfgIds}, expected ${wantIds}`);
+    for (const h of card.hubs) {
+      const cfg = configHubs.find((c) => c.id === h.hub);
+      if (cfg && cfg.firstHref !== h.href) {
+        failures.push(`[${sport}] hub ${h.hub} links to '${h.href}' but its first tab in foSportConfig.ts is '${cfg.firstHref}'`);
+      }
+    }
+  } else {
+    // Mirror synced before this sport moved to hubs: the card's links must at
+    // least be pages that sport's current sidebar links to.
+    const sidebar = read(join(sport, 'web', 'components', 'Sidebar.tsx'));
+    const pages = new Set(sidebar ? extractSidebarNavItems(sidebar).map((i) => i.href) : []);
+    if (pages.size === 0) {
+      failures.push(`[${sport}] mirror has neither foSportConfig.ts hubs nor Sidebar.tsx links to check the card against`);
+    } else {
+      for (const h of card.hubs) {
+        if (!pages.has(h.href)) failures.push(`[${sport}] hub ${h.hub} links to '${h.href}', which is not a page in ${sport}/web/components/Sidebar.tsx`);
+      }
+      notes.push(`${sport}: mirror predates hubs; card checked against the shared hub list and the sidebar's pages`);
+    }
+  }
+  return { failures, notes, navOrderSrc };
 }
 
 function main() {
@@ -140,103 +184,34 @@ function main() {
     console.error(`check_sport_nav_sync: could not read ${INDEX_HTML_PATH}`);
     process.exit(1);
   }
-
-  const exceptionsBySport = new Map();
-  for (const ex of NAV_SYNC_EXCEPTIONS) {
-    if (!exceptionsBySport.has(ex.sport)) exceptionsBySport.set(ex.sport, new Set());
-    exceptionsBySport.get(ex.sport).add(ex.href);
-  }
-
+  const read = (rel) => readFileSafe(join(REPO_ROOT, rel));
   const allFailures = [];
+  const allNotes = [];
   const navOrderSources = new Map();
 
   for (const sport of SPORTS) {
-    const sidebarPath = join(REPO_ROOT, sport, 'web', 'components', 'Sidebar.tsx');
-    if (!existsSync(sidebarPath)) {
-      allFailures.push(`[${sport}] Sidebar.tsx not found at ${sidebarPath} (subtree mirror missing or stale -- run the subtree sync)`);
-      continue;
-    }
-    const sidebarContent = readFileSafe(sidebarPath);
-    const sidebarItems = extractSidebarNavItems(sidebarContent);
-    if (sidebarItems.length === 0) {
-      allFailures.push(`[${sport}] extracted 0 nav items from Sidebar.tsx -- extraction regex may be out of date with this sport's Sidebar.tsx shape`);
-      continue;
-    }
-
-    const accordionItems = extractAccordionNavItems(html, sport);
-    if (accordionItems === null) {
-      allFailures.push(`[${sport}] index.html has no <ul id="modules-${sport}"> accordion block`);
-      continue;
-    }
-
-    const sidebarMap = toMap(sidebarItems);
-    const accordionMap = toMap(accordionItems);
-    const exceptions = exceptionsBySport.get(sport) ?? new Set();
-
-    const sidebarHrefs = new Set(sidebarMap.keys());
-    const accordionHrefs = new Set(accordionMap.keys());
-
-    const missingFromAccordion = [...sidebarHrefs].filter((h) => !accordionHrefs.has(h));
-    const extraInAccordion = [...accordionHrefs].filter((h) => !sidebarHrefs.has(h) && !exceptions.has(h));
-    const labelMismatches = [...sidebarHrefs]
-      .filter((h) => accordionHrefs.has(h) && sidebarMap.get(h) !== accordionMap.get(h))
-      .map((h) => ({ href: h, sidebarLabel: sidebarMap.get(h), accordionLabel: accordionMap.get(h) }));
-
-    for (const h of missingFromAccordion) {
-      allFailures.push(`[${sport}] Sidebar tab '${h}' (${sidebarMap.get(h)}) is missing from the landing-page accordion`);
-    }
-    for (const h of extraInAccordion) {
-      allFailures.push(`[${sport}] accordion link '${h}' (${accordionMap.get(h)}) is not a Sidebar tab and is not on the exceptions list`);
-    }
-    for (const lm of labelMismatches) {
-      allFailures.push(`[${sport}] '${lm.href}' label mismatch: Sidebar says '${lm.sidebarLabel}', accordion says '${lm.accordionLabel}'`);
-    }
-
-    // Order guard (front-office#221). Each sport's Sidebar sorts its items at
-    // render time with web/lib/navOrder.ts (byte-identical in all four
-    // repos), so the source array order is irrelevant. The landing accordion
-    // is static and cannot follow each league's season_state, so it uses the
-    // plain NAV_ORDER (no offseason pinning).
-    const navOrderPath = join(REPO_ROOT, sport, 'web', 'lib', 'navOrder.ts');
-    const navOrderSrc = readFileSafe(navOrderPath);
-    if (navOrderSrc === null) {
-      allFailures.push(`[${sport}] web/lib/navOrder.ts not found (front-office#221) -- run the subtree sync`);
-      continue;
-    }
-    navOrderSources.set(sport, navOrderSrc.replace(/\r\n/g, '\n'));
-    const navOrder = extractNavOrder(navOrderSrc);
-    if (navOrder === null) {
-      allFailures.push(`[${sport}] could not parse NAV_ORDER from web/lib/navOrder.ts`);
-      continue;
-    }
-    for (const item of accordionItems) {
-      if (!navOrder.includes(item.label)) {
-        allFailures.push(`[${sport}] accordion label '${item.label}' is not in NAV_ORDER`);
-      }
-    }
-    const actual = accordionItems.map((i) => i.label);
-    const expected = [...actual].sort((a, b) => navOrder.indexOf(a) - navOrder.indexOf(b));
-    if (actual.join('|') !== expected.join('|')) {
-      allFailures.push(`[${sport}] accordion order does not follow NAV_ORDER. Expected: ${expected.join(', ')}`);
-    }
+    const { failures, notes, navOrderSrc } = checkSport(sport, html, read);
+    allFailures.push(...failures);
+    allNotes.push(...notes);
+    if (navOrderSrc == null) allFailures.push(`[${sport}] web/lib/navOrder.ts not found -- run the subtree sync`);
+    else navOrderSources.set(sport, navOrderSrc.replace(/\r\n/g, '\n'));
   }
 
-  const distinctNavOrders = new Set(navOrderSources.values());
-  if (distinctNavOrders.size > 1) {
+  if (new Set(navOrderSources.values()).size > 1) {
     allFailures.push(`web/lib/navOrder.ts differs between sports (${[...navOrderSources.keys()].join(', ')}); it must be byte-identical in all four repos (front-office#221)`);
   }
 
+  for (const n of allNotes) console.log(`check_sport_nav_sync: note -- ${n}`);
   if (allFailures.length > 0) {
-    console.error('check_sport_nav_sync: FAILED -- landing-page accordion is out of sync with a sport Sidebar (front-office#110):');
+    console.error('check_sport_nav_sync: FAILED -- a landing-page sport card is out of sync with its sport (front-office#110, #281):');
     for (const f of allFailures) console.error(`  - ${f}`);
     console.error('');
-    console.error('Fix: update the accordion <ul id="modules-<sport>"> in index.html to match that');
-    console.error('sport\'s web/components/Sidebar.tsx nav items, or add a short, reasoned entry to');
-    console.error('NAV_SYNC_EXCEPTIONS in this script if the divergence is deliberate.');
+    console.error('Fix: make the card in index.html list the sport home plus its five hubs, in HUB_ORDER,');
+    console.error("each linking to the hub's first tab in that sport's web/lib/foSportConfig.ts.");
     process.exit(1);
   }
-
-  console.log(`check_sport_nav_sync: OK -- accordion and Sidebar agree for all ${SPORTS.length} sports (${NAV_SYNC_EXCEPTIONS.length} documented exception(s))`);
+  console.log(`check_sport_nav_sync: OK -- all ${SPORTS.length} sport cards match their hubs`);
 }
 
-main();
+// Run only as a script, so tools/test_check_sport_nav_sync.mjs can import the helpers.
+if (process.argv[1]?.replace(/\\/g, '/').endsWith('tools/check_sport_nav_sync.mjs')) main();

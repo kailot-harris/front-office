@@ -26,8 +26,11 @@ jobs:
         with:
           node-version: 22
 
-      - name: Check landing-page accordion matches each sport's Sidebar (issue #110)
+      - name: Check landing-page sport cards match each sport's hubs (issues #110, #281)
         run: node tools/check_sport_nav_sync.mjs
+
+      - name: Test the sport-card check
+        run: node --test tools/test_check_sport_nav_sync.mjs
 
       - name: Check sport switcher table matches each sport's Sidebar (issue #212)
         run: node tools/test_switcher_table.mjs
