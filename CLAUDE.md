@@ -24,10 +24,21 @@ words that overlap with betting talk are allowed. In new UI text, still avoid
 
 `scripts/predeploy_gate.mjs` gate 4 (hard gate, run by
 `.github/workflows/deploy.yml`) checks every published JSON file under
-`{mlb,nba,nfl,wnba}/web/public/data/**`, including per-game `wp_curves/`.
-It reads object keys and string values, splits snake_case, camelCase,
-hyphens and slashes, and matches whole words. Keep this list and the lists
-in the gate in sync. Tests: `node tools/test_predeploy_betting_terms.mjs`.
+`{mlb,nba,nfl,wnba}/web/public/data/**` (including per-game `flow/`) and
+every JSON file under this repo's `schemas/` (#342). It reads object keys
+and string values (schema `description` text too, so never quote a banned
+word as an example there), splits snake_case, camelCase, hyphens and
+slashes, and matches whole words. Keep this list and the lists in the gate
+in sync. Tests: `node tools/test_predeploy_betting_terms.mjs`.
+
+Contract gates in the same script (hard gates; one sport's bad file blocks
+the whole deploy, so sport repos should run these checks before pushing):
+
+- Gate 5, forecast ledger (#298): `scripts/forecast_ledger_check.mjs`,
+  schema `schemas/forecast_ledger.schema.json`, doc `docs/forecast-ledger.md`.
+- Gate 6, Win Probability Added (#342): `scripts/wpa_check.mjs`, schemas
+  `schemas/player_wpa.schema.json` and `schemas/wpa_game.schema.json`, doc
+  `docs/win-probability-added.md`.
 
 **Banned:**
 

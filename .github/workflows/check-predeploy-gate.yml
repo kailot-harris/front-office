@@ -10,6 +10,9 @@ name: Check predeploy gate
 # front-office#298 added gate 5 (forecast ledger, scripts/forecast_ledger_check.mjs
 # and schemas/forecast_ledger.schema.json); its tests use fixtures only, no
 # network.
+# front-office#342 added gate 6 (Win Probability Added contract,
+# scripts/wpa_check.mjs and schemas/player_wpa.schema.json,
+# schemas/wpa_game.schema.json); its tests use fixtures only, no network.
 #
 # No dependencies: the gate and its tests are plain Node 22 ESM.
 on:
@@ -23,6 +26,11 @@ on:
       - tools/test_forecast_ledger.mjs
       - tools/fixtures/wp_curves/**
       - tools/fixtures/forecast_ledger/**
+      - scripts/wpa_check.mjs
+      - schemas/player_wpa.schema.json
+      - schemas/wpa_game.schema.json
+      - tools/test_wpa_contract.mjs
+      - tools/fixtures/wpa/**
       - .github/workflows/check-predeploy-gate.yml
   pull_request:
     branches: [main]
@@ -34,6 +42,11 @@ on:
       - tools/test_forecast_ledger.mjs
       - tools/fixtures/wp_curves/**
       - tools/fixtures/forecast_ledger/**
+      - scripts/wpa_check.mjs
+      - schemas/player_wpa.schema.json
+      - schemas/wpa_game.schema.json
+      - tools/test_wpa_contract.mjs
+      - tools/fixtures/wpa/**
       - .github/workflows/check-predeploy-gate.yml
 
 jobs:
@@ -51,3 +64,5 @@ jobs:
 
       - name: Test gate 5 (forecast ledger)
         run: node tools/test_forecast_ledger.mjs
+      - name: Test gate 6 (Win Probability Added contract)
+        run: node tools/test_wpa_contract.mjs
