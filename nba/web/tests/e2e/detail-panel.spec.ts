@@ -64,6 +64,33 @@ test.describe('game detail panel on /matchups', () => {
     await expect(card).toBeFocused();
   });
 
+  test('the widen toggle makes the panel landscape and is remembered on the next game', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(`/matchups?game=${deepLinkGame.game_id}`, { waitUntil: 'networkidle' });
+    const expand = page.getByTestId('detail-panel-expand');
+    await expect(expand).toBeVisible();
+    await expect(expand).toHaveAttribute('aria-pressed', 'false');
+    expect(Math.round((await panel(page).boundingBox())!.width)).toBe(480);
+
+    await expand.click();
+    await expect(expand).toHaveAttribute('aria-pressed', 'true');
+    await expect(expand).toHaveAccessibleName('Narrow the panel');
+    // min(1400px, 88vw) at 1440px wide = 1267px, still flush right.
+    const wide = (await panel(page).boundingBox())!;
+    expect(Math.round(wide.width)).toBe(1267);
+    expect(Math.round(wide.x + wide.width)).toBe(1440);
+
+    // Closing and opening another game keeps the wide panel.
+    await page.keyboard.press('Escape');
+    await expect(panel(page)).toHaveCount(0);
+    await firstCardButton(page).click();
+    await expect(panel(page)).toHaveAttribute('data-wide', 'true');
+    expect(Math.round((await panel(page).boundingBox())!.width)).toBe(1267);
+
+    await page.getByTestId('detail-panel-expand').click();
+    expect(Math.round((await panel(page).boundingBox())!.width)).toBe(480);
+  });
+
   test('a deep link /matchups?game=<id> opens the panel on load', async ({ page }) => {
     await page.goto(`/matchups?game=${deepLinkGame.game_id}`, { waitUntil: 'networkidle' });
     await expect(panel(page)).toBeVisible();
@@ -128,6 +155,8 @@ test.describe('game detail panel on /matchups', () => {
     expect(Math.round(box!.x)).toBe(0);
     expect(Math.round(box!.y)).toBe(0);
     expect(Math.round(box!.width)).toBe(375);
+    // The sheet is already full width, so there is no widen toggle on a phone.
+    await expect(page.getByTestId('detail-panel-expand')).toBeHidden();
     expect(Math.round(box!.height)).toBe(812);
     // Nothing in the panel is wider than the sheet (tables scroll inside their own box).
     const overflow = await panel(page).evaluate((el) => el.scrollWidth - el.clientWidth);
