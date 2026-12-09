@@ -31,13 +31,13 @@ The owner approved every merge below in this lane's session. All of them went th
 | MLB-Analytics#241 | Hydration-fix sync into MLB (front-office#370) | `0b8c7c3d` |
 | NBA_analytics#450 | MT-2: NBA My Teams (#313), with the hydration-fix sync | `5977fec7` |
 | WNBA_analytics#340 | MT-4: WNBA My Teams (#315), with the hydration-fix sync. The player-panel axe test timed out twice under load and passed on a quiet re-run | `5b89e737` |
+| MLB-Analytics#242 | MT-5: MLB My Teams (#316). Team list built from the pipeline's team table (30 teams, no `espn_abbr`). One of its own R tests assumed a fresh R session; fixed before merging | `6e7c4f10` |
 | front-office#371 | SS-1: site search index, deploy URL check and landing search box (#317). Indexes pages and players until the next subtree pull brings the team lists | `a0cec64a` |
 
 Each merge into the aggregator `main` deployed the site (#345, #347, #361, #366, #367, #369 and #371).
 
 ## Open, approved to merge on green
 
-- **MLB-Analytics#242, MT-5 MLB My Teams (#316).** `main` merged in (hydration fix); in CI. `teams_index.json` has no `espn_abbr`: the MLB pipeline holds none.
 - **front-office#370, shared `<style>` hydration fix.** All four sports have the synced copy. Merges after the subtree pull brings all four mirrors in line.
 - **#329, the duplicate NBA sidebar entry.** Not started yet.
 
