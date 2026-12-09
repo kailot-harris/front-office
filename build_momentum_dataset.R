@@ -11,7 +11,7 @@
 #                                          FTA/FTM, OREB/DREB, total turnovers)
 #   cache/matchups_schedule_<season>.rds   schedule (neutral site, next-week games)
 #   cache/prediction_accuracy_log.rds      logged pregame model margins (residual)
-#   cache/nba_pbp_<season>.rds             play-by-play (team clutch)
+#   cache/nba_pbp_<season>.rds             play-by-play (team clutch, team shot quality)
 #   cache/nba_shots_<season>.rds           shot locations (expected eFG, rim/mid/3PT)
 #   cache/nba_player_box_<season>.rds      did-not-play rows and minutes (flags 10, 11)
 #   cache/nba_player_box_<season - 1>.rds  previous season's results: Elo carry-over
@@ -77,6 +77,10 @@ if (!exists("CACHE_DIR") || !exists("WEB_JSON_MOMENTUM_BOARD")) {
 source(file.path(.MOMENTUM_DIR, "R", "elo.R"), local = TRUE)
 source(file.path(.MOMENTUM_DIR, "R", "momentum_windows.R"), local = TRUE)
 source(file.path(.MOMENTUM_DIR, "R", "team_clutch.R"), local = TRUE)
+# Rolling shot quality (front-office#327): RS-1 zones and the shot-charts EB rate.
+source(file.path(.MOMENTUM_DIR, "R", "defensive_onoff.R"), local = TRUE)
+source(file.path(.MOMENTUM_DIR, "R", "team_shot_defence.R"), local = TRUE)
+source(file.path(.MOMENTUM_DIR, "R", "team_shot_quality.R"), local = TRUE)
 
 # ------------------------------------------------------------------------------
 # Constants
@@ -1304,6 +1308,14 @@ build_momentum_dataset <- function(season = MATCHUPS_HOOPR_SEASON,
               format(tc$block$league$clutch_win_pct_this_season), format(tc$block$league$clutch_win_pct_last_season),
               format(tc$block$league$clutch_margin_sd_per_possession)))
 
+  # Rolling shot quality on both ends (front-office#327, MB-3): new keys only; nothing above changes.
+  tsq_in <- tsq_from_pbp(pbp)
+  tsq <- tsq_payload(tsq_attach(p, tsq_in$sums, unique(pbp$game_id)), tsq_in$cells, MOMENTUM_WINDOWS,
+                     team_names, default_window = default_window, total_shots = nrow(tsq_in$shots))
+  cat(sprintf(">>> [MOMENTUM] Team shot quality: %d attempts, %d zone x shot-type cells, league xefg %s, actual %s\n",
+              nrow(tsq_in$shots), nrow(tsq_in$cells), format(tsq$block$league$by_window$season$xefg),
+              format(tsq$block$league$by_window$season$actual_efg)))
+
   methods <- list(
     windows = list(sizes = MOMENTUM_WINDOWS, default = default_window,
                    default_rule = default_window_rule_text(n_teams = length(games_by_team)),
@@ -1345,7 +1357,8 @@ build_momentum_dataset <- function(season = MATCHUPS_HOOPR_SEASON,
     rank_history = list(starts = min(hist$week_start), reconstruction = FALSE,
                         rule = "One snapshot per Monday-start week (latest run in the week); history starts at launch, no backfill. rank_7d_ago and rank_change_7d are recomputed from games through 7 days earlier; when null, rank_7d_ago_null_reason / rank_change_7d_null_reason say why (no games by then, not ranked then, or no current rank)."),
     nulls = "Unsupported values are null with a null_reason; nothing is imputed or synthesised.",
-    team_clutch = tc$methods)
+    team_clutch = tc$methods,
+    team_shot_quality = tsq$methods)
 
   payload <- list(
     schema_version = 1L,
@@ -1364,7 +1377,8 @@ build_momentum_dataset <- function(season = MATCHUPS_HOOPR_SEASON,
       list(key = "schedule_strength", label = "Schedule strength faced", descending = TRUE)),
     boards = boards,
     methods = methods,
-    team_clutch = tc$block)
+    team_clutch = tc$block,
+    team_shot_quality = tsq$block)
   dir.create(dirname(output_json), recursive = TRUE, showWarnings = FALSE)
   jsonlite::write_json(payload, output_json, auto_unbox = TRUE, pretty = FALSE, null = "null", na = "null", digits = NA)
   cat(sprintf(">>> [MOMENTUM] Wrote %s (through %s); ranked teams by window: %s\n", output_json, through_date,

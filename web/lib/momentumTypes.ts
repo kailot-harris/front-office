@@ -171,6 +171,8 @@ export interface MomentumMethods {
   rank_history: { starts: string; reconstruction: boolean };
   /** Team clutch exposure method text (front-office#326, MB-2). */
   team_clutch?: TeamClutchMethods;
+  /** Rolling shot quality method text (front-office#327, MB-3). */
+  team_shot_quality?: TeamShotQualityMethods;
 }
 
 /* ---- Team clutch exposure (front-office#326, MB-2): new keys, board numbers unchanged ---- */
@@ -260,4 +262,84 @@ export interface MomentumPayload {
   boards: Record<string, MomentumBoard>;
   methods: MomentumMethods;
   team_clutch?: TeamClutchBlock;
+  team_shot_quality?: TeamShotQualityBlock;
+}
+
+/* ---- Rolling shot quality, both ends (front-office#327, MB-3): new keys, board numbers unchanged ---- */
+
+export interface TeamShotQualityEnd {
+  attempts: number | null;
+  /** Expected eFG% from the zone and shot-type mix (shrunk on the 5- and 10-game windows). */
+  xefg: number | null;
+  xefg_raw: number | null;
+  xefg_rank: number | null;
+  actual_efg: number | null;
+  /** Actual minus expected (shrunk on the 5- and 10-game windows), with its 95% interval. */
+  gap: number | null;
+  gap_raw: number | null;
+  gap_low: number | null;
+  gap_high: number | null;
+  gap_se: number | null;
+  gap_interval_includes_zero: boolean | null;
+  /** Null whenever the interval includes zero. */
+  gap_rank: number | null;
+  gap_reading: string | null;
+  shrinkage: {
+    xefg_target: number | null;
+    gap_target: number | null;
+    gap_target_rule: string;
+    prior_weight_attempts: number;
+  } | null;
+  null_reasons: Record<string, string> | null;
+}
+
+export interface TeamShotQualityRow {
+  team: string;
+  team_name: string;
+  games_played: number;
+  ranked: boolean;
+  complete: boolean;
+  first_game: string;
+  last_game: string;
+  offence: TeamShotQualityEnd;
+  defence: TeamShotQualityEnd;
+}
+
+export interface TeamShotQualityWindow {
+  window: string;
+  label: string;
+  shrunk: boolean;
+  ranked_count: number;
+  team_count: number;
+  rows: TeamShotQualityRow[];
+}
+
+export interface TeamShotQualityBlock {
+  windows: string[];
+  default_window: string;
+  league: {
+    by_window: Record<string, { attempts: number | null; xefg: number | null; actual_efg: number | null }>;
+    total_attempts: number | null;
+    cells: { zone: string; shot_type: string; attempts: number; made: number; zone_rate: number | null; rate: number | null }[];
+  };
+  by_window: Record<string, TeamShotQualityWindow>;
+}
+
+export interface TeamShotQualityMethods {
+  definition: string;
+  zones: string;
+  windows: string;
+  interval: { method: string; level: number; z: number; reading: string };
+  shrinkage: {
+    windows: string;
+    form: string;
+    xefg: string;
+    defensive_gap: string;
+    offensive_gap: string;
+    target_season: string;
+    published: string;
+  };
+  ranks: string;
+  actual_vs_box: string;
+  nulls: string;
 }
