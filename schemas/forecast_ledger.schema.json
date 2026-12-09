@@ -1,0 +1,104 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Forecast ledger",
+  "description": "One file per sport at <sport>/web/public/data/forecast_ledger.json. Contract v1 from front-office#298; see docs/forecast-ledger.md. Rules this schema cannot express (genuine timestamps, one row per game per kind, append-only against the deployed file) are enforced by scripts/forecast_ledger_check.mjs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "sport", "season", "generated_at", "rows"],
+  "properties": {
+    "schema_version": {
+      "description": "Contract version. Only 1 exists.",
+      "const": 1
+    },
+    "sport": {
+      "description": "Must also match the folder the file is published from.",
+      "enum": ["mlb", "nba", "nfl", "wnba"]
+    },
+    "season": {
+      "description": "Current season label: 2026 (MLB, NFL, WNBA) or 2026-27 (NBA).",
+      "type": "string",
+      "pattern": "^[0-9]{4}(-[0-9]{2})?$"
+    },
+    "generated_at": {
+      "description": "When this file was written. UTC, ISO 8601, Z suffix.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$"
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "game_id",
+          "game_date",
+          "game_start",
+          "home_team",
+          "away_team",
+          "kind",
+          "forecast_generated_at",
+          "home_win_probability",
+          "baseline_coin_flip",
+          "baseline_home_record",
+          "home_won"
+        ],
+        "properties": {
+          "game_id": {
+            "description": "The id the sport app already uses for this game.",
+            "type": "string",
+            "minLength": 1
+          },
+          "game_date": {
+            "description": "Local calendar date of the game, YYYY-MM-DD.",
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "game_start": {
+            "description": "Scheduled start. UTC, ISO 8601, Z suffix.",
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$"
+          },
+          "home_team": {
+            "description": "Team code the sport app already uses.",
+            "type": "string",
+            "minLength": 1
+          },
+          "away_team": {
+            "description": "Team code the sport app already uses. Must differ from home_team.",
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "description": "genuine: written before game_start. backtest: reconstructed later (hindsight).",
+            "enum": ["genuine", "backtest"]
+          },
+          "forecast_generated_at": {
+            "description": "When the model wrote this forecast. UTC, ISO 8601, Z suffix. For genuine rows it must be strictly before game_start.",
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$"
+          },
+          "home_win_probability": {
+            "description": "Model probability that the home team wins. Strictly between 0 and 1.",
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "exclusiveMaximum": 1
+          },
+          "baseline_coin_flip": {
+            "description": "Coin-flip baseline. Always 0.5.",
+            "const": 0.5
+          },
+          "baseline_home_record": {
+            "description": "Home team plus season record baseline (definition proposed, awaiting owner confirmation; see docs/forecast-ledger.md). Strictly between 0 and 1.",
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "exclusiveMaximum": 1
+          },
+          "home_won": {
+            "description": "null until the game is final, then true or false. Never changes after that.",
+            "type": ["boolean", "null"]
+          }
+        }
+      }
+    }
+  }
+}
