@@ -12,6 +12,8 @@ import { NBA_TEAMS_METADATA } from '@/lib/teams';
 import { getRotationPilotSlugs } from '@/lib/rotationsData';
 import { TeamShotDefencePanel } from '@/components/teamShotDefence/TeamShotDefencePanel';
 import { readTeamShotDefence, readTeamShotDefenceIndex } from '@/lib/teamShotDefenceData';
+import { TeamClutchSection } from '@/components/TeamClutch';
+import { hasTeamClutch, readTeamClutch } from '@/lib/teamClutchData';
 import {
   getTeamPageData,
   readCrosswalkTeams,
@@ -285,6 +287,9 @@ export default async function TeamPage({ params }: { params: { team: string } })
   // layout gains a slot for it.
   const shotIndex = readTeamShotDefenceIndex();
   const shotTeam = readTeamShotDefence(team);
+  // Team clutch exposure (front-office#326, MB-2): rendered after the layout the same
+  // way, as the Shot defence section above is.
+  const clutch = readTeamClutch();
   if (data.rotationsSlug) {
     sections.push({
       id: 'rotations',
@@ -327,6 +332,17 @@ export default async function TeamPage({ params }: { params: { team: string } })
         >
           <h2 id="team-section-shot-defence">Shot defence</h2>
           <TeamShotDefencePanel index={shotIndex} teams={{ [team]: shotTeam }} fixedTeam={team} />
+        </section>
+      ) : null}
+      {hasTeamClutch(clutch, team) ? (
+        <section className="fo-team-section mt-6" aria-labelledby="team-section-clutch" data-testid="team-section-clutch">
+          <h2 id="team-section-clutch">Clutch exposure</h2>
+          <TeamClutchSection team={team} block={clutch.block} methods={clutch.methods} />
+          <p className="mt-3 text-sm">
+            <Link href="/momentum?view=clutch" className="font-medium text-indigo-400 hover:underline">
+              Every team on the Momentum Board
+            </Link>
+          </p>
         </section>
       ) : null}
     </div>

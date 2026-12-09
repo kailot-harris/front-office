@@ -3,6 +3,10 @@ import { promises as fs } from 'fs';
 import path from 'path';
 import { MomentumMethodology } from '@/components/MomentumMethodology';
 import type { MomentumMethodologyPayload } from '@/lib/momentumMethodologyTypes';
+import { TeamClutchMethodology } from '@/components/TeamClutchMethodology';
+import { readTeamClutch } from '@/lib/teamClutchData';
+import { TeamShotQualityMethodology } from '@/components/TeamShotQualityMethodology';
+import { readTeamShotQuality } from '@/lib/teamShotQualityData';
 
 async function getMethodology(): Promise<MomentumMethodologyPayload | null> {
   try {
@@ -22,6 +26,10 @@ export const metadata = {
 
 export default async function MomentumMethodologyPage() {
   const data = await getMethodology();
+  // Team clutch method (front-office#326) comes from the board file, not the pinned study file.
+  const clutch = readTeamClutch();
+  // Rolling shot quality method (front-office#327), also from the board file.
+  const shotQuality = readTeamShotQuality();
   return (
     <div className="container mx-auto max-w-7xl space-y-6 px-4 py-8">
       {data ? (
@@ -32,6 +40,10 @@ export default async function MomentumMethodologyPage() {
           <p className="text-sm text-slate-400">The study results are unavailable right now.</p>
         </div>
       )}
+      {clutch?.methods ? <TeamClutchMethodology methods={clutch.methods} league={clutch.block.league} /> : null}
+      {shotQuality?.methods ? (
+        <TeamShotQualityMethodology methods={shotQuality.methods} league={shotQuality.block.league} />
+      ) : null}
     </div>
   );
 }
