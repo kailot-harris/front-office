@@ -101,6 +101,8 @@ export function buildStanding(
   let record: TeamStanding['record'] = null;
   for (const g of games) {
     if (!g.is_completed || (g.home_team !== team && g.away_team !== team)) continue;
+    // The NBA Cup championship is played but not counted in the standings.
+    if (g.counts_in_standings === false) continue;
     if (typeof g.home_score !== 'number' || typeof g.away_score !== 'number') continue;
     if (!Number.isFinite(g.home_score) || !Number.isFinite(g.away_score)) continue;
     const home = g.home_team === team;
