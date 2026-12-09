@@ -178,6 +178,7 @@ DM_DESCRIPTIONS <- list(
   "projections_season_teams.json"    = "Team season projections from the season simulation: projected wins, playoff and title chances (Season Standings page).",
   "shots_index.json"                 = "List of players with shot chart data, with shot counts (Shot Charts page).",
   "shots_metadata.json"              = "League shooting averages by court zone and the shot sample's dates (Shot Charts page).",
+  "teams_index.json"                 = "Every current team with its abbreviation, full name, short name and ESPN abbreviation (used to follow teams).",
   "variant_comparison.json"          = "Side-by-side results of alternative model versions (Model Variants page).",
   "visual_media_index.json"          = "Index of charts and animations (Visual Gallery page)."
 )
@@ -199,7 +200,8 @@ DM_UNDATED_NOTES <- c(
   "offseason_draft.json" = "Draft order; not game-dated",
   "offseason_teams.json" = "Team off-season profiles; not game-dated",
   "visual_media_index.json" = "Media inventory (per-item build stamps); content carries no game date",
-  "variant_comparison.json" = "Per-variant classification comparison; no per-game dates"
+  "variant_comparison.json" = "Per-variant classification comparison; no per-game dates",
+  "teams_index.json" = "Team crosswalk; not game-dated"
 )
 
 .dm_read_previous <- function(path) {

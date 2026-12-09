@@ -4,6 +4,8 @@ import React, { useState, useRef } from 'react';
 import { CoachingStaffMetric } from '@/lib/coachingTypes';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { followedPoint } from '@/components/fo-shared/FollowedHighlight';
+import { useFollowedTeam } from '@/components/myTeams/wnbaMyTeams';
 import { Crosshair, Download } from 'lucide-react';
 import { exportSvgAsPng } from '@/lib/exportSvgAsPng';
 
@@ -20,6 +22,7 @@ export const AtoEfficiencyScatter: React.FC<AtoEfficiencyScatterProps> = ({
 }) => {
   const [hoveredCoach, setHoveredCoach] = useState<CoachingStaffMetric | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const isFollowed = useFollowedTeam();
 
   const handleExportPng = () => {
     if (containerRef.current) {
@@ -225,10 +228,14 @@ export const AtoEfficiencyScatter: React.FC<AtoEfficiencyScatterProps> = ({
             const cy = padding.top + scaleY(c.metrics.atoOffensivePpp);
             const isSelected = selectedCoach?.teamAbbr === c.teamAbbr;
             const isHovered = hoveredCoach?.teamAbbr === c.teamAbbr;
+            // My Teams (front-office#315): a followed team's point is larger with a text-colour ring.
+            const followed = isFollowed(c.teamAbbr);
+            const fp = followedPoint(followed);
 
             return (
               <g
                 key={c.teamAbbr}
+                data-followed={followed ? 'true' : undefined}
                 className="cursor-pointer transition-transform duration-200"
                 onClick={() => onSelectCoach(c)}
                 onMouseEnter={() => setHoveredCoach(c)}
@@ -251,10 +258,10 @@ export const AtoEfficiencyScatter: React.FC<AtoEfficiencyScatterProps> = ({
                 <circle
                   cx={cx}
                   cy={cy}
-                  r={isHovered ? 16 : 14}
+                  r={(isHovered ? 16 : 14) * fp.radiusScale}
                   fill={isSelected ? '#6366f1' : '#1e293b'}
-                  stroke={isSelected ? '#ffffff' : '#475569'}
-                  strokeWidth={isHovered ? 2.5 : 1.5}
+                  stroke={fp.stroke ?? (isSelected ? '#ffffff' : '#475569')}
+                  strokeWidth={fp.strokeWidth ?? (isHovered ? 2.5 : 1.5)}
                 />
 
                 {/* Team label inside dot */}

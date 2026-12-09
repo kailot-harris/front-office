@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { TeamPageLayout, type TeamPageSection } from '@/components/fo-shared/TeamPageLayout';
+import { FollowButton } from '@/components/fo-shared/FollowButton';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import { DataStamp } from '@/components/DataStamp';
@@ -275,6 +276,10 @@ export default function TeamPage({ params }: { params: { team: string } }) {
           <>
             {p ? <span>{p.conference}ern Conference</span> : null}
             <DataStamp generatedAt={data.standingGeneratedAt} source="ESPN box scores and schedules via wehoop" />
+            {/* My Teams (front-office#315): saved in this browser only; renders "Follow" until hydrated. */}
+            <div className="mt-2">
+              <FollowButton sport="wnba" team={team} teamName={name} />
+            </div>
           </>
         }
         sections={sections}

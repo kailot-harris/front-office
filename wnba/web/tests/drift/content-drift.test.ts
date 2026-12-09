@@ -78,7 +78,9 @@ describe('UI copy & fallback constants vs live JSON data drift', () => {
 
   it('app/shots/page.tsx copy "260,000+ tracked WNBA shot attempts" is consistent with shots_metadata.json total_shots_sampled', () => {
     const shotsPageSrc = readWebSource('app/shots/page.tsx');
-    expect(shotsPageSrc).toContain('14 Discrete Spatial Zones');
+    // The "14 Discrete Spatial Zones" title pill was removed (decorative-badge
+    // cleanup); the How-to-read copy still states the zone count.
+    expect(shotsPageSrc).toContain('14 court zones');
     expect(shotsMetadata.zones).toHaveLength(14);
     expect(shotsMetadata.total_shots_sampled).toBeGreaterThanOrEqual(260000);
   });

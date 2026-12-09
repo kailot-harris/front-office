@@ -631,6 +631,22 @@ PIPELINE_STAGES <- list(
   ),
 
   # ---------------------------------------------------------------------------------------
+  # 18b. Team crosswalk for My Teams (front-office#315). Writes teams_index.json from
+  # config.R's WNBA_TEAMS plus ESPN abbreviations from cache/active_rosters_cache.rds.
+  # call_fn: the script's self-run guard is `sys.nframe() == 0`, dormant under source().
+  # ---------------------------------------------------------------------------------------
+  teams_index = list(
+    id          = "teams_index",
+    script      = "tools/build_teams_index.R",
+    description = "Build Team Crosswalk (teams_index.json for My Teams)",
+    call_fn     = "run_teams_index",
+    entry_fn    = NULL,
+    output      = WEB_JSON_TEAMS_INDEX,
+    inputs      = c(file.path(CACHE_DIR, "active_rosters_cache.rds")),
+    group       = NULL
+  ),
+
+  # ---------------------------------------------------------------------------------------
   # 19. League leaders panel (WNBA_analytics#268). Reads the current-season player and
   # team box-score caches, fits current-season regular-season RAPM into
   # cache/rapm_ratings_leaders.rds, and writes web/public/data/player_leaders.json.

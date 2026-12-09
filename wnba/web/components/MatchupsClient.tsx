@@ -10,6 +10,7 @@ import { findGameContext } from '@/components/gameDetail/gameContext';
 import { MatchupCard } from '@/components/MatchupCard';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { FollowedTeamMark, MyTeamsStyles, followedRow, useFollowedTeam } from '@/components/myTeams/wnbaMyTeams';
 import { HowToRead } from '@/components/HowToRead';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
 import { InlineDrawer, MethodologyLink } from '@/components/MethodologyNotes';
@@ -401,8 +402,13 @@ const ViewButton: React.FC<{
   </button>
 );
 
-const MatchupTable: React.FC<{ games: Matchup[]; onSelect: SelectGame }> = ({ games, onSelect }) => (
+// My Teams (front-office#315): a game involving a followed team gets the shared row
+// highlight, and the followed side gets the star mark.
+const MatchupTable: React.FC<{ games: Matchup[]; onSelect: SelectGame }> = ({ games, onSelect }) => {
+  const isFollowed = useFollowedTeam();
+  return (
   <div className="overflow-x-auto rounded-lg border border-slate-700">
+    <MyTeamsStyles />
     <table className="w-full text-sm">
       <thead className="bg-slate-800/80 text-slate-400 text-xs uppercase tracking-wide">
         <tr>
@@ -418,7 +424,7 @@ const MatchupTable: React.FC<{ games: Matchup[]; onSelect: SelectGame }> = ({ ga
         {games.map((g) => (
           <tr
             key={g.game_id}
-            className="hover:bg-slate-800/40 cursor-pointer"
+            {...followedRow('hover:bg-slate-800/40 cursor-pointer', isFollowed(g.home_team) || isFollowed(g.away_team))}
             data-testid="matchup-row"
             data-game-id={g.game_id}
             onClick={(e) => {
@@ -447,10 +453,10 @@ const MatchupTable: React.FC<{ games: Matchup[]; onSelect: SelectGame }> = ({ ga
             <td className="px-3 py-2">
               <div className="flex items-center gap-1.5 whitespace-nowrap">
                 <TeamLink team={g.away_team}><TeamLogo team={g.away_team} size="xs" /></TeamLink>
-                <span className="text-slate-300"><TeamLink team={g.away_team}>{g.away_team}</TeamLink></span>
+                <span className="text-slate-300"><TeamLink team={g.away_team}>{g.away_team}</TeamLink><FollowedTeamMark team={g.away_team} /></span>
                 <span className="text-slate-400">@</span>
                 <TeamLink team={g.home_team}><TeamLogo team={g.home_team} size="xs" /></TeamLink>
-                <span className="text-slate-300"><TeamLink team={g.home_team}>{g.home_team}</TeamLink></span>
+                <span className="text-slate-300"><TeamLink team={g.home_team}>{g.home_team}</TeamLink><FollowedTeamMark team={g.home_team} /></span>
               </div>
             </td>
             <td className="px-3 py-2 text-right font-mono tabular-nums whitespace-nowrap">
@@ -515,4 +521,5 @@ const MatchupTable: React.FC<{ games: Matchup[]; onSelect: SelectGame }> = ({ ga
       </tbody>
     </table>
   </div>
-);
+  );
+};

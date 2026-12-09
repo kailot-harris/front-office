@@ -512,6 +512,9 @@ run_registered_stage("forecast_ledger")
 # 18. Landing digest for the front-office landing page (WNBA#224); reads matchups_slates.json.
 run_registered_stage("landing_digest")
 
+# 18b. Team crosswalk for My Teams (front-office#315): web/public/data/teams_index.json.
+run_registered_stage("teams_index")
+
 # 19. League leaders panel (WNBA_analytics#268). Reads the current-season player and team
 # box-score caches, fits current-season RAPM, and writes web/public/data/player_leaders.json.
 run_registered_stage("player_leaders")

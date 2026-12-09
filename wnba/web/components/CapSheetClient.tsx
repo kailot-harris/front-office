@@ -3,8 +3,8 @@
 import React, { useState, useMemo } from 'react';
 import { WnbaCbaLeagueOverview } from '@/lib/cbaTypes';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { FollowedTeamMark, MyTeamsStyles, followedRow, useFollowedTeam } from '@/components/myTeams/wnbaMyTeams';
 import {
-  Coins,
   Search,
   Users,
   AlertTriangle,
@@ -32,6 +32,7 @@ interface CapSheetClientProps {
 export const CapSheetClient: React.FC<CapSheetClientProps> = ({ initialData }) => {
   const [search, setSearch] = useState('');
   const [selectedConf, setSelectedConf] = useState('ALL');
+  const isFollowed = useFollowedTeam();
 
   const filteredTeams = useMemo(() => {
     return initialData.teams
@@ -56,6 +57,7 @@ export const CapSheetClient: React.FC<CapSheetClientProps> = ({ initialData }) =
 
   return (
     <div className="space-y-6">
+      <MyTeamsStyles />
       <aside
         role="note"
         aria-label="Archived Static Snapshot"
@@ -83,10 +85,6 @@ export const CapSheetClient: React.FC<CapSheetClientProps> = ({ initialData }) =
       <div className="p-6 rounded-2xl bg-gradient-to-r from-amber-950/40 via-slate-900 to-indigo-950/40 border border-amber-900/40 shadow-xl">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold">
-              <Coins className="w-3.5 h-3.5 text-amber-400" />
-              WNBA CBA &amp; Hard Salary Cap
-            </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
               CBA Structural Cap Reference
             </h1>
@@ -180,7 +178,7 @@ export const CapSheetClient: React.FC<CapSheetClientProps> = ({ initialData }) =
           {filteredTeams.map((t) => (
             <div
               key={t.teamAbbr}
-              className="p-3.5 rounded-xl border border-slate-800/80 bg-surface-raised/60"
+              {...followedRow('p-3.5 rounded-xl border border-slate-800/80 bg-surface-raised/60', isFollowed(t.teamAbbr))}
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
@@ -190,6 +188,7 @@ export const CapSheetClient: React.FC<CapSheetClientProps> = ({ initialData }) =
                   <div>
                     <div className="text-sm font-bold text-white flex items-center gap-2">
                       <TeamLink team={t.teamAbbr}>{t.teamName}</TeamLink>
+                      <FollowedTeamMark team={t.teamAbbr} />
                       <span className="text-[11px] sm:text-[10px] font-mono text-slate-400 font-normal">
                         ({t.conference})
                       </span>

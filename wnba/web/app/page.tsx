@@ -79,9 +79,6 @@ export default function HomePage() {
               <span>
                 <span className="text-accent-400">WNBA</span> Season Projections
               </span>
-              <span className="text-sm font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                Season 2026
-              </span>
             </h1>
             <DataStamp generatedAt={getPayloadGeneratedAt('projections_models_metadata.json')} source="ESPN box scores and schedules via wehoop" />
             <p className="text-slate-400 text-sm mt-1">

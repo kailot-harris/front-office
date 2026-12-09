@@ -24,9 +24,6 @@ export default function DiagnosticsPage() {
               <span>
                 <span className="text-accent-400">WNBA</span> Modeling Analysis & Diagnostics
               </span>
-              <span className="text-sm font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                Calibration & Accuracy
-              </span>
             </h1>
             <DataStamp generatedAt={getPayloadGeneratedAt('projections_diagnostics.json')} source="ESPN game results via wehoop" />
             <p className="text-slate-400 text-sm mt-1">
