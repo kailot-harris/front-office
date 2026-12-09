@@ -77,6 +77,12 @@ export const TEAM_CROSSWALK_FILE = 'nfl_team_crosswalk.json';
 export const LIVE_QB_ROSTERS_FILE = 'live_qb_rosters.json';
 export const LIVE_ACCOUNTABILITY_FILE = 'live_accountability.json';
 /**
+ * Forecast ledger (NFL_analytics#338, front-office#297) written by
+ * export_forecast_ledger.R (Stage 14.0e). Not read by this app; the front-office
+ * scoreboard reads it. Its contract is forecast_ledger.contract.test.ts.
+ */
+export const FORECAST_LEDGER_FILE = 'forecast_ledger.json';
+/**
  * Season totals per offensive player, keyed by ESPN athlete id (NFL_analytics#307 phase 1),
  * written by export_live_season_lines.R (Stage 14.4d). The season norm the companion's
  * Hot & cold tab compares tonight's box score with; contract is

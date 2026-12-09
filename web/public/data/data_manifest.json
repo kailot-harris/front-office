@@ -30,6 +30,19 @@
       "lifecycle": "live",
       "coverage_note": null
     },
+    "forecast_ledger.json": {
+      "builder": "export_forecast_ledger.R",
+      "description": "Every pre-game home win probability the model recorded this season, marked genuine (written before kickoff) or backtest, with two baselines and the result.",
+      "generated_at": "2026-12-08T15:34:19Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "0772d45fc8b492968ce4471a2a990d3fbc18f28211d0208e1b83c9bdd6d0ed5c",
+      "through_date": "2026-12-07",
+      "through_date_source": "payload:rows[home_won != null].game_date (latest graded game)",
+      "static": false,
+      "max_lag_days": 8,
+      "lifecycle": "live",
+      "coverage_note": null
+    },
     "landing_digest.json": {
       "builder": "tools/build_landing_digest.R",
       "description": "League summary for the site's landing page: today's and yesterday's games, the model's record and biggest movers.",

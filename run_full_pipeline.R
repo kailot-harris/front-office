@@ -403,6 +403,16 @@ run_stage("export_live_accountability.R", "Export Model Accountability (live_acc
           call_fn = "run_export_live_accountability",
           output = WEB_JSON_LIVE_ACCOUNTABILITY, strict_output = TRUE)
 
+# Stage 14.0e: Forecast ledger (export_forecast_ledger.R, NFL_analytics#338 / front-office#297).
+# Must run after the stage that appends to CACHE_PREDICTION_ACCURACY_LOG and after
+# daily_ingest.R (CACHE_SCHEDULES: kickoff times, results, season records). Append-only: reads
+# the previous forecast_ledger.json, keeps every row, adds new games, fills in home_won. Stops
+# without writing if the previous ledger is unreadable or from a later season, so rows are never
+# dropped by accident; a new season starts the file over (SB-1 rule 5). Declared as this stage's own strict output (not a WEB_DATA_FILES member).
+run_stage("export_forecast_ledger.R", "Export Forecast Ledger (forecast_ledger.json)",
+          call_fn = "run_export_forecast_ledger",
+          output = WEB_JSON_FORECAST_LEDGER, strict_output = TRUE)
+
 # ------------------------------------------------------------------------------
 # Stages 14.1–14.4: Specialty Web Dataset Builders
 # ------------------------------------------------------------------------------

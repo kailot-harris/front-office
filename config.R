@@ -899,6 +899,36 @@ TEAM_CROSSWALK_SCHEMA_VERSION <- 1L
 LIVE_ACCOUNTABILITY_START_DATE <- "2026-11-16"
 WEB_JSON_LIVE_ACCOUNTABILITY <- file.path(WEB_DATA_DIR, "live_accountability.json")
 LIVE_ACCOUNTABILITY_SCHEMA_VERSION <- 1L
+# Forecast ledger (NFL_analytics#338, Brief SB-3 of front-office#297; schema owner SB-1,
+# front-office#298). One append-only row per game per kind ("genuine" | "backtest") with the
+# pre-game home win probability, written by export_forecast_ledger.R (Stage 14.0e). The four
+# sports publish the same shape, so the field names below are the shared contract, not ours.
+#   FORECAST_LEDGER_SCHEMA_VERSION: contract version (SB-1 v1, schemas/forecast_ledger.schema.json
+#     in front-office-aggregator).
+#   FORECAST_LEDGER_PREGAME_WINDOW_HOURS: a game that has not kicked off gets its genuine row
+#     only once kickoff is within this many hours of the run. The ledger keeps the first
+#     forecast it records and never rewrites it, while the prediction log keeps refreshing an
+#     unplayed game's forecast until kickoff; without a window the ledger would freeze, say, a
+#     week-18 game's forecast in week 14. 24 h means the game-day run (the 05:15 scheduled run
+#     is 8-15 h before any Thursday/Sunday/Monday kickoff) records it, so the ledger and the
+#     log's final pre-kickoff forecast normally agree. A game that kicks off with no ledger row
+#     (missed run) is carried over afterwards from the log, still "genuine" if the log's
+#     refreshed_at precedes kickoff (owner rule 2026-12-08: genuine on the timestamp alone).
+#   FORECAST_LEDGER_PRIOR_GAMES: baseline_home_record shrinkage. Each team's record before the
+#     game gets this many extra wins AND this many extra losses (proposed shared definition,
+#     front-office#297: "add 5 wins and 5 losses"). Not derived here: it must be identical in
+#     all four sports, so it is the contract's value (owner confirmed 2026-12-09).
+#   LEDGER_ARCHIVE_DIR: one season per published file (SB-1 rule 5). When a new season starts,
+#     export_forecast_ledger.R first copies the previous season's ledger, unchanged, to
+#     forecast_ledger_<season>.json here (owner confirmed 2026-12-09). Committed, not published
+#     (so not under web/public), and never overwritten with different content: the aggregator's
+#     season-rollover gate (front-office scripts/forecast_ledger_check.mjs) reads it from
+#     <repo>/data/forecast_ledger_archive/. Relative to the repo root like data/history above.
+WEB_JSON_FORECAST_LEDGER <- file.path(WEB_DATA_DIR, "forecast_ledger.json")
+FORECAST_LEDGER_SCHEMA_VERSION <- 1L
+FORECAST_LEDGER_PREGAME_WINDOW_HOURS <- 24
+FORECAST_LEDGER_PRIOR_GAMES <- 5
+LEDGER_ARCHIVE_DIR <- file.path("data", "forecast_ledger_archive")
 # Identifier of the production pre-game model whose constants live_params.json exports: the
 # ensemble of the Ridge-Massey margin and the Elo margin built in team_ratings_engine.R (the
 # name the backtests in this file already use for it). live_params.json pairs it with the git
