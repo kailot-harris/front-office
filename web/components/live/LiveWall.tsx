@@ -10,7 +10,8 @@
  * the per-game summary endpoint, so they carry no real play-by-play — the only
  * "what just happened" signal here is ESPN's scoreboard `lastPlay` string. Full
  * play-by-play, box scores and the detail tabs stay on /matchups, which every tile
- * links to.
+ * links to: `?game=<id>` opens the game in the shared detail panel (front-office#282) and
+ * `?live=<id>` opens the live companion's tabs behind it, shown when the panel closes.
  *
  * Order comes from lib/live/wallRank.ts, a pure function of current state, so the grid is
  * right on the first paint after the feed responds. Rank is recomputed every poll but the
@@ -152,7 +153,11 @@ interface TileProps {
   rank: number;
 }
 
-/** One game. Scoreboard-derived only; the whole tile links to the game's detail on /matchups. */
+/** A tile's link: the game's detail panel on /matchups, with its live companion open behind it. */
+export const liveWallGameHref = (gameId: string): string =>
+  `/matchups?game=${encodeURIComponent(gameId)}&${LIVE_PARAM}=${encodeURIComponent(gameId)}`;
+
+/** One game. Scoreboard-derived only; the whole tile opens the game's detail panel on /matchups. */
 function LiveWallTile({ tracked, live, wp, lead, history, rank }: TileProps) {
   const clutch = isClutch(live.state, live.period, live.clockSec, lead);
   const upset = upsetStatus(tracked.predicted_home_win_prob, live.state, wp, lead);
@@ -165,7 +170,7 @@ function LiveWallTile({ tracked, live, wp, lead, history, rank }: TileProps) {
 
   return (
     <Link
-      href={`/matchups?${LIVE_PARAM}=${encodeURIComponent(tracked.game_id)}`}
+      href={liveWallGameHref(tracked.game_id)}
       data-testid={`wall-tile-${tracked.game_id}`}
       data-wall-rank={rank}
       className="block bg-surface-raised border border-slate-800 rounded-xl p-4 text-sm space-y-2.5 hover:border-slate-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-400 transition-colors"

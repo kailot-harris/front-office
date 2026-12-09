@@ -4,6 +4,7 @@ import React, { useRef } from 'react';
 import { Download } from 'lucide-react';
 import { GameOutcomeProb } from '@/lib/playoffTypes';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import { exportSvgAsPng } from '@/lib/exportSvgAsPng';
 
 interface SeriesProbRingProps {
@@ -119,7 +120,7 @@ export const SeriesProbRing: React.FC<SeriesProbRingProps> = ({
         <div className="flex items-center gap-2">
           <TeamLogo team={teamA} size="sm" />
           <div className="text-left">
-            <span className="text-xs font-bold text-white block">{teamA}</span>
+            <TeamLink team={teamA} className="text-xs font-bold text-white block">{teamA}</TeamLink>
             <span className="text-sm font-mono font-black text-amber-400">{pctA}%</span>
           </div>
         </div>
@@ -129,7 +130,7 @@ export const SeriesProbRing: React.FC<SeriesProbRingProps> = ({
         <div className="flex items-center gap-2 flex-row-reverse text-right">
           <TeamLogo team={teamB} size="sm" />
           <div>
-            <span className="text-xs font-bold text-white block">{teamB}</span>
+            <TeamLink team={teamB} className="text-xs font-bold text-white block">{teamB}</TeamLink>
             <span className="text-sm font-mono font-black text-sky-400">{pctB}%</span>
           </div>
         </div>

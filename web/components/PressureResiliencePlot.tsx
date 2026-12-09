@@ -7,7 +7,8 @@ import { exportSvgAsPng } from '@/lib/exportSvgAsPng';
 
 interface PressureResiliencePlotProps {
   profiles: ClutchProfile[];
-  selectedProfile: ClutchProfile;
+  /** The player open in the player panel, or null. */
+  selectedProfile: ClutchProfile | null;
   onSelectProfile: (profile: ClutchProfile) => void;
 }
 
@@ -88,7 +89,7 @@ export const PressureResiliencePlot: React.FC<PressureResiliencePlotProps> = ({
           viewBox={`0 0 ${width} ${height}`}
           className="w-full max-w-[500px] h-auto overflow-visible"
           role="img"
-          aria-label={`Pressure resilience scatter plot of clutch true shooting percentage vs. turnover fragility (${validProfiles.length} closers, selected: ${selectedProfile.playerName}, ${selectedProfile.team})`}
+          aria-label={`Pressure resilience scatter plot of clutch true shooting percentage vs. turnover fragility (${validProfiles.length} closers, ${selectedProfile ? `selected: ${selectedProfile.playerName}, ${selectedProfile.team}` : 'none selected'})`}
         >
           {/* Quadrant Axis Lines */}
           <line className="stroke-zinc-800"
@@ -121,7 +122,7 @@ export const PressureResiliencePlot: React.FC<PressureResiliencePlotProps> = ({
 
           {/* Scatter Points */}
           {validProfiles.map((p) => {
-            const isSelected = p.playerId === selectedProfile.playerId;
+            const isSelected = p.playerId === selectedProfile?.playerId;
             const cx = scaleX(p.tovFragility);
             const cy = scaleY(p.clutchTsPct);
             const fillColor = p.position === 'G' ? '#38bdf8' : p.position === 'F' ? '#34d399' : '#fbbf24';
@@ -145,7 +146,7 @@ export const PressureResiliencePlot: React.FC<PressureResiliencePlotProps> = ({
           })}
 
           {/* Selected Player Pin */}
-          {selectedProfile.tovFragility != null && selectedProfile.clutchTsPct != null && (
+          {selectedProfile && selectedProfile.tovFragility != null && selectedProfile.clutchTsPct != null && (
             <g transform={`translate(${scaleX(selectedProfile.tovFragility)}, ${scaleY(selectedProfile.clutchTsPct)})`}>
               <circle r="8" fill="none" stroke="#f43f5e" strokeWidth="1.5" className="animate-ping" opacity="0.6" />
               <text

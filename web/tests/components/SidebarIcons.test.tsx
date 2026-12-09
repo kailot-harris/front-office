@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
-import { render, fireEvent, within } from '@testing-library/react';
+import { render, within } from '@testing-library/react';
 import { Sidebar } from '@/components/Sidebar';
+import { SPORT_CONFIG } from '@/lib/foSportConfig';
 
 vi.mock('next/navigation', () => ({
   usePathname: () => '/',
@@ -9,22 +10,17 @@ vi.mock('next/navigation', () => ({
 }));
 
 /**
- * Every page in the nav draws a Front Office icon-set icon, not only its lucide fallback.
- * Live wall shipped with no icon-set key, so with icons on it was the one entry without
- * an icon (the landing page already drew one).
+ * Every hub in the nav draws a Front Office icon-set icon (the icon of the hub's first
+ * page), not only its lucide fallback.
  */
 describe('Sidebar icon set', () => {
-  it('gives every nav entry an icon-set icon', () => {
+  it('gives every hub its icon-set icon', () => {
     const { container } = render(<Sidebar />);
     const aside = container.querySelector('aside')!;
-    for (const b of within(aside).getAllByRole('button')) {
-      if (b.getAttribute('aria-expanded') === 'false') fireEvent.click(b);
-    }
     const entries = within(aside).getAllByRole('link').filter((a) => a.querySelector('svg.fo-lucide'));
-    expect(entries.map((a) => a.getAttribute('href'))).toContain('/live-wall');
-    const missing = entries.filter((a) => !a.querySelector('svg.fo-icon')).map((a) => a.getAttribute('href'));
-    expect(missing).toEqual([]);
-    const wall = entries.find((a) => a.getAttribute('href') === '/live-wall')!;
-    expect(wall.querySelector('svg.fo-icon')!.getAttribute('data-ic')).toBe('livewall');
+    expect(entries).toHaveLength(SPORT_CONFIG.hubs.length);
+    expect(entries.map((a) => a.querySelector('svg.fo-icon')?.getAttribute('data-ic'))).toEqual(
+      SPORT_CONFIG.hubs.map((h) => h.icon),
+    );
   });
 });

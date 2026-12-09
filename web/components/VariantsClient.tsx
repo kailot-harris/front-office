@@ -4,6 +4,7 @@ import React, { useState, useMemo } from 'react';
 import { TeamProjection, ModelMetadata, VariantComparison } from '@/lib/types';
 import { GitCompare, Download } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import { AnimatedMediaCard } from '@/components/AnimatedMediaCard';
 import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import { VariantComparisonPanel } from '@/components/VariantComparisonPanel';
@@ -466,7 +467,7 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams, metadata,
                             <TeamLogo team={team.team} size="sm" />
                           </div>
                           <div>
-                            <span className="font-semibold text-white block leading-tight">{team.team_name}</span>
+                            <TeamLink team={team.team} className="font-semibold text-white block leading-tight">{team.team_name}</TeamLink>
                             <span className="text-[11px] sm:text-[10px] font-mono text-amber-400 font-semibold">{team.team}</span>
                           </div>
                         </div>

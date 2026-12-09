@@ -70,7 +70,7 @@ export const FranchiseCapTable: React.FC<FranchiseCapTableProps> = ({ profile })
       </div>
 
       {/* Contract Table */}
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Contract table">
         <table className="w-full text-left text-xs">
           <thead>
             <tr className="border-b border-slate-800 text-[11px] sm:text-[10px] font-mono text-slate-400 uppercase tracking-wider">

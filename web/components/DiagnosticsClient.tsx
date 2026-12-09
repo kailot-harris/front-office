@@ -24,9 +24,9 @@ const calibY = (v: number) => 360 - v * 320;
 const tickLabel = (v: number) => `${Math.round(v * 100)}%`;
 
 /**
- * Where a game's replay lives: the past-game modal on the matchups page, opened
- * on its Game flow tab (MatchupsClient reads ?game=, GameDetailModal reads
- * ?section=flow). A game the model logged before ESPN event ids were recorded
+ * Where a game's replay lives: the shared game detail panel on the matchups page,
+ * opened on its Game flow tab (MatchupsClient opens the panel from ?game=, GamePanel
+ * reads ?section=flow). A game the model logged before ESPN event ids were recorded
  * has no id and so is listed without a link rather than linked nowhere.
  */
 export const residualGameHref = (gameId: string): string =>

@@ -242,15 +242,16 @@ test('/rotations/methodology renders its main headings and the freshness line', 
   await expect(page).toHaveURL(/\/rotations\/?$/);
 });
 
-// Launch (NBA_analytics#323): the desktop sidebar's Rotations entry, in the
-// Player group straight after True Clutch Index, navigates to /rotations.
-test('the sidebar Rotations link navigates to /rotations', async ({ page }) => {
+// Launch (NBA_analytics#323), hub nav (front-office#277): Rotations is a tab of the
+// Players hub, so from /clutch the hub tab bar navigates to /rotations.
+test('the Players hub Rotations tab navigates to /rotations', async ({ page }) => {
   await page.goto('/clutch', { waitUntil: 'load' });
-  const sidebar = page.locator('aside');
-  const link = sidebar.getByRole('link', { name: /Rotations/ });
+  const tabs = page.getByTestId('hub-tabs');
+  const link = tabs.getByRole('link', { name: 'Rotations' });
   await expect(link).toBeVisible();
   await link.click();
   await expect(page).toHaveURL(/\/rotations\/?$/);
   await expect(page.locator('h1')).toBeVisible();
-  await expect(sidebar.getByRole('link', { name: /Rotations/ })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByTestId('hub-tabs').getByRole('link', { name: 'Rotations' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.locator('aside nav[aria-label="Main navigation"] a[aria-current="page"]')).toHaveAttribute('data-hub', 'players');
 });

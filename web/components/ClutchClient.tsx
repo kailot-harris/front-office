@@ -2,16 +2,11 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import {
-  ClutchProfile,
-  CLUTCH_MIN_FGA,
-  ConfidenceLevel,
-  computeClutchCiBounds,
-} from '@/lib/clutchTypes';
-import { ClutchShotBreakdownCard } from './ClutchShotBreakdownCard';
+import { ClutchProfile, CLUTCH_MIN_FGA } from '@/lib/clutchTypes';
 import { PressureResiliencePlot } from './PressureResiliencePlot';
-import { ClutchDefensePanel, formatSignedPct } from './ClutchDefensePanel';
-import { Flame, Search, ChevronRight, Activity, Crosshair, ArrowUpDown, Shield } from 'lucide-react';
+import { formatSignedPct } from './ClutchDefensePanel';
+import { Flame, Search, ChevronRight, ArrowUpDown } from 'lucide-react';
+import { PlayerDetailProvider, usePlayerDetail } from '@/components/playerDetail/PlayerDetailContext';
 import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import type { SeasonWindow } from '@/lib/seasonWindow';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
@@ -49,16 +44,19 @@ export function qualifiedUsciRange(
   };
 }
 
-export const ClutchClient: React.FC<ClutchClientProps> = ({
-  initialProfiles,
-  seasonWindow,
-  minDefGames = 5,
-}) => {
+/** The Clutch page mounts the shared player panel; picking a player opens it (front-office#285). */
+export const ClutchClient: React.FC<ClutchClientProps> = (props) => (
+  <PlayerDetailProvider>
+    <ClutchContent {...props} />
+  </PlayerDetailProvider>
+);
+
+// minDefGames stays a prop for the page; the panel reads the same value from the payload.
+const ClutchContent: React.FC<ClutchClientProps> = ({ initialProfiles, seasonWindow }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [sortKey, setSortKey] = useState<'usciScore' | 'clutchTsPct' | 'cDwpa' | 'clutchUsgPct'>('usciScore');
   const [sampleView, setSampleView] = useState<'QUALIFIED' | 'ALL'>('QUALIFIED');
   const [selectedArchetypeFilter, setSelectedArchetypeFilter] = useState<string>('ALL');
-  const [confidenceLevel, setConfidenceLevel] = useState<ConfidenceLevel>(95);
 
   const qualifiedCount = initialProfiles.filter(isQualified).length;
   const usciRange = qualifiedUsciRange(initialProfiles);
@@ -68,15 +66,11 @@ export const ClutchClient: React.FC<ClutchClientProps> = ({
     ? `${usciScaleText} Among the ${qualifiedCount} qualified players it runs from ${usciRange.min} to ${usciRange.max}; ${usciRange.above100} ${usciRange.above100 === 1 ? 'is' : 'are'} above 100.`
     : `${usciScaleText} No player meets the sample minimum yet.`;
 
-  // Default selection is a qualified player, never an unranked one.
-  const topQualified = [...initialProfiles]
-    .filter(isQualified)
-    .sort((a, b) => (a.clutchRank ?? Infinity) - (b.clutchRank ?? Infinity))[0];
-  const [selectedProfile, setSelectedProfile] = useState<ClutchProfile>(
-    initialProfiles.find((p) => p.playerName === 'Luka Doncic' && isQualified(p)) ||
-      topQualified ||
-      initialProfiles[0]
-  );
+  // The selected player is the one open in the player panel (?player=<id>); its clutch card lives there.
+  const panel = usePlayerDetail();
+  const activeId = panel?.activeId ?? null;
+  const selectedProfile = initialProfiles.find((p) => p.playerId === activeId) ?? null;
+  const openPlayer = (p: ClutchProfile) => panel?.openPlayer(p.playerId);
 
   const filteredProfiles = initialProfiles
     .filter((p) => {
@@ -234,11 +228,14 @@ export const ClutchClient: React.FC<ClutchClientProps> = ({
           {/* Player Scroll List */}
           <div className="rounded-xl border border-zinc-800 bg-zinc-900/30 overflow-hidden divide-y divide-zinc-800/60 max-h-[620px] overflow-y-auto">
             {filteredProfiles.slice(0, 50).map((profile) => {
-              const isSelected = profile.playerId === selectedProfile.playerId;
+              const isSelected = profile.playerId === activeId;
               return (
                 <button
+                  type="button"
                   key={profile.playerId}
-                  onClick={() => setSelectedProfile(profile)}
+                  onClick={() => openPlayer(profile)}
+                  aria-haspopup="dialog"
+                  data-player-open={profile.playerId}
                   className={`w-full text-left p-3 flex items-center justify-between transition-colors ${
                     isSelected
                       ? 'bg-rose-950/40 border-l-4 border-l-rose-500 text-zinc-100'
@@ -282,107 +279,15 @@ export const ClutchClient: React.FC<ClutchClientProps> = ({
           </div>
         </div>
 
-        {/* Right Column: In-Depth Closer Focus Dashboard (8 cols) */}
+        {/* Right Column: league scatter (8 cols). The selected player's clutch card is in the player panel. */}
         <div className="lg:col-span-8 space-y-5">
-          {/* Active Profile Header Card */}
-          <div className="p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800/90 relative overflow-hidden">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="text-xs font-mono px-2 py-0.5 rounded bg-zinc-800 text-rose-400 border border-zinc-700">
-                    {selectedProfile.team} · {selectedProfile.position}
-                  </span>
-                  <span className="text-xs font-medium text-zinc-400">
-                    {selectedProfile.clutchMpg != null ? `${selectedProfile.clutchMpg} Clutch MPG` : 'N/A'} · {selectedProfile.clutchUsgPct != null ? `${selectedProfile.clutchUsgPct}% USG` : 'N/A'}
-                  </span>
-                </div>
-                <h2 className="text-2xl font-bold text-zinc-100 tracking-tight">
-                  {selectedProfile.playerName}
-                </h2>
-                <p className="text-sm font-semibold text-rose-400 mt-0.5 flex items-center gap-1.5">
-                  <Flame className="w-4 h-4" />
-                  {isQualified(selectedProfile)
-                    ? `${selectedProfile.clutchRank != null ? `#${selectedProfile.clutchRank} USCI · ` : ''}${selectedProfile.clutchArchetype ?? ''}`
-                    : `Unranked: ${selectedProfile.clutchFga} of the ${CLUTCH_MIN_FGA} clutch FGA needed`}
-                </p>
-              </div>
-
-              {/* Core Clutch Badges, with the sample size beside them */}
-              <div className="flex items-center gap-2.5">
-                <div
-                  className="px-3 py-2 rounded-xl bg-zinc-950/80 border border-zinc-800 text-center"
-                  data-testid="clutch-fga-badge"
-                >
-                  <div className="text-[11px] text-zinc-400 font-medium">CLUTCH FGA</div>
-                  <div className="text-base font-bold text-zinc-100">{selectedProfile.clutchFga}</div>
-                </div>
-                <div className="px-3 py-2 rounded-xl bg-zinc-950/80 border border-zinc-800 text-center">
-                  <div className="text-[11px] text-zinc-400 font-medium" title={usciRangeText}>USCI</div>
-                  <div className="text-base font-bold text-rose-400">{selectedProfile.usciScore != null ? selectedProfile.usciScore : 'N/A'}</div>
-                </div>
-                <div className="px-3 py-2 rounded-xl bg-zinc-950/80 border border-zinc-800 text-center">
-                  <div className="text-[11px] text-zinc-400 font-medium">CLUTCH TS%</div>
-                  <div className="text-base font-bold text-zinc-100">{selectedProfile.clutchTsPct != null ? `${selectedProfile.clutchTsPct}%` : 'N/A'}</div>
-                </div>
-                <div className="px-3 py-2 rounded-xl bg-zinc-950/80 border border-zinc-800 text-center">
-                  <div className="text-[11px] text-zinc-400 font-medium">TS DELTA</div>
-                  <div className={`text-base font-bold ${selectedProfile.tsDelta != null && selectedProfile.tsDelta >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
-                    {selectedProfile.tsDelta != null ? (selectedProfile.tsDelta >= 0 ? `+${selectedProfile.tsDelta}%` : `${selectedProfile.tsDelta}%`) : 'N/A'}
-                  </div>
-                </div>
-                <div className="px-3 py-2 rounded-xl bg-rose-950/60 border border-rose-800/80 text-center">
-                  <div className="text-[11px] text-rose-400 font-medium">c-dWPA</div>
-                  <div className="text-base font-bold text-rose-200">{formatSignedPct(selectedProfile.cDwpa)}</div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Spatial Clutch Shot Generation Breakdown */}
-          <ClutchShotBreakdownCard
-            breakdown={selectedProfile.shotBreakdown}
-          />
-
           {/* Pressure Resilience Scatter (TS% vs Turnover Fragility) */}
           <PressureResiliencePlot
             profiles={initialProfiles}
             selectedProfile={selectedProfile}
-            onSelectProfile={(p) => setSelectedProfile(p)}
+            onSelectProfile={openPlayer}
           />
 
-          {/* Three-Lens Clutch Defensive WPA with Confidence Intervals */}
-          <ClutchDefensePanel
-            profile={selectedProfile}
-            confidenceLevel={confidenceLevel}
-            onConfidenceLevelChange={setConfidenceLevel}
-            minDefGames={minDefGames}
-          />
-
-          {/* Explanatory Metric Callout Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div className="p-3.5 rounded-xl bg-zinc-950/60 border border-zinc-800/80">
-              <div className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
-                <Crosshair className="w-3.5 h-3.5 text-rose-400" />
-                Unassisted FGM%: {selectedProfile.unassistedFgmPct != null ? `${selectedProfile.unassistedFgmPct}%` : 'N/A'}
-              </div>
-            </div>
-            <div className="p-3.5 rounded-xl bg-zinc-950/60 border border-zinc-800/80">
-              <div className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
-                <Activity className="w-3.5 h-3.5 text-sky-400" />
-                Turnover Fragility: {selectedProfile.tovFragility != null ? (selectedProfile.tovFragility > 0 ? `+${selectedProfile.tovFragility}%` : `${selectedProfile.tovFragility}%`) : 'N/A'}
-              </div>
-            </div>
-            <div className="p-3.5 rounded-xl bg-zinc-950/60 border border-zinc-800/80">
-              <div className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
-                <Shield className="w-3.5 h-3.5 text-emerald-400" />
-                Clutch dWPA: {(() => {
-                  const b = computeClutchCiBounds(selectedProfile.cDwpaHybrid, confidenceLevel);
-                  if (b) return `${formatSignedPct(b.est)} (±${b.moe.toFixed(2)}%)`;
-                  return formatSignedPct(selectedProfile.cDwpa);
-                })()}
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </div>

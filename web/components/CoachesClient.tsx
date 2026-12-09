@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from 'react';
 import { CoachingStaffMetric } from '@/lib/coachingTypes';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import { CoachRadarProfile } from '@/components/CoachRadarProfile';
 import { AtoEfficiencyScatter } from '@/components/AtoEfficiencyScatter';
 import { CoachImpactProfile } from '@/components/CoachImpactProfile';
@@ -318,7 +319,7 @@ export const CoachesClient: React.FC<CoachesClientProps> = ({ initialData }) => 
                     <TeamLogo team={selectedCoach.teamAbbr} size="lg" />
                     <div>
                       <h3 className="text-base font-extrabold text-white tracking-tight">
-                        {selectedCoach.teamName}
+                        <TeamLink team={selectedCoach.teamAbbr}>{selectedCoach.teamName}</TeamLink>
                       </h3>
                       <div className="text-xs text-slate-400 mt-0.5 font-mono">
                         {selectedCoach.teamAbbr}

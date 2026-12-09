@@ -8,6 +8,8 @@ import { TeamLogo } from '@/components/TeamLogo';
 import { NBA_TEAMS_METADATA } from '@/lib/teams';
 import { BASE_PATH } from '@/lib/basePath';
 import { Search, Crosshair, Sparkles, Loader2, AlertCircle } from 'lucide-react';
+import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
+import { PlayerName } from '@/components/playerDetail/PlayerName';
 
 interface ShotsExplorerClientProps {
   catalog: PlayerCatalogEntry[];
@@ -15,7 +17,17 @@ interface ShotsExplorerClientProps {
   initialPlayerId?: string;
 }
 
-export const ShotsExplorerClient: React.FC<ShotsExplorerClientProps> = ({
+/**
+ * The Shots page keeps its league-wide explorer chart (its main content, not a per-player card)
+ * and mounts the shared player panel: the selected player's name opens it (front-office#285).
+ */
+export const ShotsExplorerClient: React.FC<ShotsExplorerClientProps> = (props) => (
+  <PlayerDetailProvider>
+    <ShotsExplorerContent {...props} />
+  </PlayerDetailProvider>
+);
+
+const ShotsExplorerContent: React.FC<ShotsExplorerClientProps> = ({
   catalog,
   metadata,
   initialPlayerId,
@@ -205,6 +217,16 @@ export const ShotsExplorerClient: React.FC<ShotsExplorerClientProps> = ({
 
       {/* Main Shot Chart Container */}
       <div className="bg-surface-raised/60 border border-slate-800 rounded-2xl p-6 shadow-2xl">
+        {selectedPlayer && (
+          <p className="mb-3 text-sm text-slate-300" data-testid="shots-player-profile">
+            Full profile:{' '}
+            <PlayerName
+              id={selectedPlayer.player_id}
+              name={selectedPlayer.player_name}
+              className="font-semibold text-indigo-300"
+            />
+          </p>
+        )}
         <div className="sr-only" aria-live="polite">
           {loading ? 'Loading shot chart.' : error ? 'The shot chart failed to load.' : 'Shot chart loaded.'}
         </div>

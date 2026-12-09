@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import { MatchupGame, ProjectionBasis } from '@/lib/matchupTypes';
 import { CheckCircle2, XCircle, Clock, Info, ChevronRight } from 'lucide-react';
 
@@ -126,7 +127,7 @@ export const MatchupCard: React.FC<MatchupCardProps> = ({ matchup: m, onSelect }
                     isWinner ? 'text-white' : m.is_completed ? 'text-slate-400' : 'text-white'
                   }`}
                 >
-                  {name}
+                  <TeamLink team={abbr} className="relative z-20 inline-flex items-center min-h-[24px] min-w-[24px]">{name}</TeamLink>
                   {side === 'away' && <span className="text-slate-500 font-normal text-xs"> @</span>}
                 </span>
                 <span className="text-[11px] font-mono text-slate-400">

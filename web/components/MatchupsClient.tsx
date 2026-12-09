@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { MatchupGame, MatchupsDataset, ProjectionBasis } from '@/lib/matchupTypes';
 import { formatMatchupInspectLabel, MatchupCard } from '@/components/MatchupCard';
-import { GameDetailModal } from '@/components/GameDetailModal';
+import { GameDetailPanel } from '@/components/gameDetail/GamePanel';
+import { PlayerDetailHost } from '@/components/playerDetail/PlayerDetailContext';
+import { useDetailQuery } from '@/components/fo-shared/DetailPanel';
 import { AnimatedMediaCard } from '@/components/AnimatedMediaCard';
 import { TeamLogo } from '@/components/TeamLogo';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
@@ -27,22 +28,6 @@ interface MatchupsClientProps {
   dataset: MatchupsDataset;
 }
 
-function syncGameQueryParam(gameId: string | null): void {
-  if (typeof window === 'undefined') return;
-  const url = new URL(window.location.href);
-  if (gameId) {
-    url.searchParams.set('game', gameId);
-  } else {
-    url.searchParams.delete('game');
-  }
-  const search = url.searchParams.toString();
-  const nextUrl = `${url.pathname}${search ? `?${search}` : ''}${url.hash}`;
-  const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-  if (nextUrl !== currentUrl) {
-    window.history.replaceState(window.history.state, '', nextUrl);
-  }
-}
-
 /**
  * Slate granularity is week-of-season buckets throughout (see lib/matchupTypes.ts
  * DESIGN DECISION 1); this component never groups by individual date.
@@ -52,92 +37,38 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ dataset }) => {
   const [selectedDay, setSelectedDay] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
-  const [selectedGame, setSelectedGame] = useState<MatchupGame | null>(null);
   const [returnFocusEl, setReturnFocusEl] = useState<HTMLElement | null>(null);
-  const selectedGameIdRef = useRef<string | null>(null);
-  selectedGameIdRef.current = selectedGame?.game_id ?? null;
 
-  const searchParams = useSearchParams();
-  const searchParamsGameId = searchParams?.get('game') || null;
-  const prevSearchParamsGameIdRef = useRef<string | null | undefined>(undefined);
-
-  const openGameFromQuery = useCallback(
-    (targetGameId: string | null) => {
-      if (!targetGameId) {
-        if (selectedGameIdRef.current !== null) {
-          selectedGameIdRef.current = null;
-          setReturnFocusEl(null);
-          setSelectedGame(null);
-        }
-        return;
-      }
-
-      if (selectedGameIdRef.current === targetGameId) {
-        return;
-      }
-
-      const matched = dataset.matchups.find((m) => m.game_id === targetGameId) ?? null;
-      if (matched) {
-        selectedGameIdRef.current = matched.game_id;
-        setSelectedSlate(matched.slate);
-        setReturnFocusEl(null);
-        setSelectedGame(matched);
-      }
-    },
-    [dataset.matchups],
+  // The open game lives in ?game=<id> (shared detail panel, front-office#282): a card or
+  // row pushes it, Esc / close / Back remove it, and a deep link opens it on load.
+  const { target: detailTarget, open: openDetail, close: closeDetail } = useDetailQuery();
+  const selectedGame = useMemo(
+    () =>
+      detailTarget?.kind === 'game'
+        ? (dataset.matchups.find((m) => m.game_id === detailTarget.id) ?? null)
+        : null,
+    [dataset.matchups, detailTarget],
   );
 
+  // A game opened from the URL jumps the slate ribbon to that game's week.
+  const selectedGameId = selectedGame?.game_id ?? null;
+  const selectedGameSlate = selectedGame?.slate ?? null;
   useEffect(() => {
-    const isInitialMount = prevSearchParamsGameIdRef.current === undefined;
-    const searchParamChanged = prevSearchParamsGameIdRef.current !== searchParamsGameId;
-    prevSearchParamsGameIdRef.current = searchParamsGameId;
+    if (selectedGameId !== null && selectedGameSlate !== null) setSelectedSlate(selectedGameSlate);
+  }, [selectedGameId, selectedGameSlate]);
 
-    if (!isInitialMount && !searchParamChanged) {
-      return;
-    }
-
-    const windowGameId =
-      typeof window !== 'undefined'
-        ? new URLSearchParams(window.location.search).get('game') || null
-        : null;
-
-    if (isInitialMount) {
-      const initialGameId = searchParamsGameId ?? windowGameId;
-      if (initialGameId) {
-        openGameFromQuery(initialGameId);
-      }
-      return;
-    }
-
-    const nextGameId = searchParamsGameId ?? windowGameId;
-    openGameFromQuery(nextGameId);
-  }, [searchParamsGameId, openGameFromQuery]);
-
+  // Closing (by any route) forgets the opener so a later deep link does not refocus it.
   useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const handlePopState = () => {
-      const popGameId = new URLSearchParams(window.location.search).get('game') || null;
-      openGameFromQuery(popGameId);
-    };
-    window.addEventListener('popstate', handlePopState);
-    return () => {
-      window.removeEventListener('popstate', handlePopState);
-    };
-  }, [openGameFromQuery]);
+    if (selectedGameId === null) setReturnFocusEl(null);
+  }, [selectedGameId]);
 
-  const handleSelectGame = useCallback((game: MatchupGame, triggerEl: HTMLElement | null) => {
-    selectedGameIdRef.current = game.game_id;
-    setReturnFocusEl(triggerEl);
-    setSelectedGame(game);
-    syncGameQueryParam(game.game_id);
-  }, []);
-
-  const handleCloseModal = useCallback(() => {
-    selectedGameIdRef.current = null;
-    setSelectedGame(null);
-    setReturnFocusEl(null);
-    syncGameQueryParam(null);
-  }, []);
+  const handleSelectGame = useCallback(
+    (game: MatchupGame, triggerEl: HTMLElement | null) => {
+      setReturnFocusEl(triggerEl);
+      openDetail({ kind: 'game', id: game.game_id });
+    },
+    [openDetail],
+  );
 
   const selectedGameSlateLabel = useMemo(() => {
     if (!selectedGame) return null;
@@ -263,7 +194,10 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ dataset }) => {
     );
   };
 
+  // The same useDetailQuery() instance hosts the player panel, so a box-score name opens
+  // ?player=<id> in place of the game; Back returns to the game (front-office#285).
   return (
+    <PlayerDetailHost detail={{ target: detailTarget, open: openDetail, close: closeDetail }}>
     <div className="space-y-6">
       {/* Slate selector ribbon — spans every slate in the season, past to future */}
       <div className="bg-surface-raised/80 border border-slate-800 rounded-xl p-3 space-y-2">
@@ -667,12 +601,17 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ dataset }) => {
         />
       </div>
 
-      <GameDetailModal
-        matchup={selectedGame}
-        slateLabel={selectedGameSlateLabel}
-        onClose={handleCloseModal}
-        returnFocusTo={returnFocusEl}
-      />
+      {/* display:contents keeps the fixed panel out of space-y-6, whose sibling margin
+          would otherwise push it 24px down from the top of the viewport. */}
+      <div className="contents">
+        <GameDetailPanel
+          matchup={selectedGame}
+          slateLabel={selectedGameSlateLabel}
+          onClose={closeDetail}
+          returnFocusTo={returnFocusEl}
+        />
+      </div>
     </div>
+    </PlayerDetailHost>
   );
 };

@@ -7,7 +7,8 @@ import { exportSvgAsPng } from '@/lib/exportSvgAsPng';
 
 interface DnaManifoldScatterProps {
   players: PlayerDnaProfile[];
-  selectedPlayer: PlayerDnaProfile;
+  /** The player open in the player panel, or null. */
+  selectedPlayer: PlayerDnaProfile | null;
   onSelectPlayer: (player: PlayerDnaProfile) => void;
 }
 
@@ -73,7 +74,7 @@ export const DnaManifoldScatter: React.FC<DnaManifoldScatterProps> = ({
           viewBox={`0 0 ${width} ${height}`}
           className="w-full max-w-[500px] h-auto overflow-visible"
           role="img"
-          aria-label={`2D player DNA stylistic manifold scatter plot (${players.length} players, selected: ${selectedPlayer.playerName}, ${selectedPlayer.team})`}
+          aria-label={`2D player DNA stylistic manifold scatter plot (${players.length} players, ${selectedPlayer ? `selected: ${selectedPlayer.playerName}, ${selectedPlayer.team}` : 'none selected'})`}
         >
           {/* Grid lines */}
           <line className="stroke-zinc-800" x1={padding} y1={scaleY(0)} x2={width - padding} y2={scaleY(0)} strokeWidth="1" strokeDasharray="3,3" />
@@ -82,7 +83,7 @@ export const DnaManifoldScatter: React.FC<DnaManifoldScatterProps> = ({
           {/* Background points */}
           {players.map((p) => {
             if (p.manifoldX === null || p.manifoldY === null) return null;
-            const isSelected = p.playerId === selectedPlayer.playerId;
+            const isSelected = p.playerId === selectedPlayer?.playerId;
             const cx = scaleX(p.manifoldX);
             const cy = scaleY(p.manifoldY);
 
@@ -107,7 +108,7 @@ export const DnaManifoldScatter: React.FC<DnaManifoldScatterProps> = ({
           })}
 
           {/* Active Highlight Pin */}
-          {selectedPlayer.manifoldX !== null && selectedPlayer.manifoldY !== null && (
+          {selectedPlayer && selectedPlayer.manifoldX !== null && selectedPlayer.manifoldY !== null && (
           <g transform={`translate(${scaleX(selectedPlayer.manifoldX)}, ${scaleY(selectedPlayer.manifoldY)})`}>
             <circle r="8" fill="none" stroke="#f43f5e" strokeWidth="1.5" className="animate-ping" opacity="0.6" />
             <text

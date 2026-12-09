@@ -27,9 +27,10 @@ import type {
   XgboostShapFactor,
   XgboostShapPayload,
 } from '@/lib/gameDetailTypes';
+import { PlayerName } from '@/components/playerDetail/PlayerName';
 
 /**
- * Game detail sections shared by GameDetailModal (matchups) and the rotation
+ * Game detail sections shared by GamePanel (the matchups game detail panel) and the rotation
  * game panel: box score, efficiency, context splits and model attribution.
  */
 
@@ -59,22 +60,23 @@ export type DetailSectionTab = 'box_score' | 'four_factors' | 'context_splits' |
 interface BoxColumnDef {
   key: SortField;
   shortLabel: string;
-  ariaLabel: string;
+  /** Spoken before the abbreviation: "Points (PTS)". */
+  longLabel: string;
 }
 
 const SORTABLE_COLUMNS: readonly BoxColumnDef[] = [
-  { key: 'minutes', shortLabel: 'MIN', ariaLabel: 'Minutes (MIN)' },
-  { key: 'points', shortLabel: 'PTS', ariaLabel: 'Points (PTS)' },
-  { key: 'reb', shortLabel: 'REB', ariaLabel: 'Rebounds (REB)' },
-  { key: 'ast', shortLabel: 'AST', ariaLabel: 'Assists (AST)' },
-  { key: 'stl', shortLabel: 'STL', ariaLabel: 'Steals (STL)' },
-  { key: 'blk', shortLabel: 'BLK', ariaLabel: 'Blocks (BLK)' },
-  { key: 'tov', shortLabel: 'TOV', ariaLabel: 'Turnovers (TOV)' },
-  { key: 'pf', shortLabel: 'PF', ariaLabel: 'Personal fouls (PF)' },
-  { key: 'plus_minus', shortLabel: '+/-', ariaLabel: 'Plus-minus (+/-)' },
-  { key: 'efg_pct', shortLabel: 'eFG%', ariaLabel: 'Effective field goal percentage (eFG%)' },
-  { key: 'ts_pct', shortLabel: 'TS%', ariaLabel: 'True shooting percentage (TS%)' },
-  { key: 'game_score', shortLabel: 'GmSc', ariaLabel: 'Game Score (GmSc)' },
+  { key: 'minutes', shortLabel: 'MIN', longLabel: 'Minutes' },
+  { key: 'points', shortLabel: 'PTS', longLabel: 'Points' },
+  { key: 'reb', shortLabel: 'REB', longLabel: 'Rebounds' },
+  { key: 'ast', shortLabel: 'AST', longLabel: 'Assists' },
+  { key: 'stl', shortLabel: 'STL', longLabel: 'Steals' },
+  { key: 'blk', shortLabel: 'BLK', longLabel: 'Blocks' },
+  { key: 'tov', shortLabel: 'TOV', longLabel: 'Turnovers' },
+  { key: 'pf', shortLabel: 'PF', longLabel: 'Personal fouls' },
+  { key: 'plus_minus', shortLabel: '+/-', longLabel: 'Plus-minus' },
+  { key: 'efg_pct', shortLabel: 'eFG%', longLabel: 'Effective field goal percentage' },
+  { key: 'ts_pct', shortLabel: 'TS%', longLabel: 'True shooting percentage' },
+  { key: 'game_score', shortLabel: 'GmSc', longLabel: 'Game Score' },
 ];
 
 
@@ -339,7 +341,7 @@ const PlayerTableRows: React.FC<PlayerTableRowsProps> = ({ players, showStarterT
           className="sticky left-0 z-10 bg-surface-raised/95 px-2.5 py-1.5 text-left font-medium text-white whitespace-nowrap border-r border-slate-800/60"
         >
           <div className="flex items-center gap-1.5">
-            <span>{p.playerName}</span>
+            <PlayerName id={p.playerId} name={p.playerName} />
             {p.jersey && <span className="text-xs font-mono text-slate-500">#{p.jersey}</span>}
             {p.position && (
               <span className="text-xs font-mono text-slate-400 px-1 rounded bg-surface border border-slate-800">
@@ -1189,12 +1191,15 @@ const renderSortableHeader = (key: SortField) => {
       <button
         type="button"
         onClick={() => handleSortClick(key)}
-        aria-label={col.ariaLabel}
-        className={`inline-flex items-center justify-end gap-1 rounded px-1 py-0.5 transition-colors hover:text-white focus:outline-none focus:ring-2 focus:ring-accent-400 ${
+        className={`relative inline-flex items-center justify-end gap-1 rounded px-1 py-0.5 transition-colors hover:text-white focus:outline-none focus:ring-2 focus:ring-accent-400 ${
           isSorted ? 'text-accent-400 font-bold' : 'text-slate-300'
         }`}
       >
+        {/* Name "Points (PTS)" from content, so the visible abbreviation is part of it
+            (axe label-content-name-mismatch flagged an aria-label that replaced it). */}
+        <span className="sr-only">{col.longLabel} (</span>
         <span>{col.shortLabel}</span>
+        <span className="sr-only">)</span>
         {renderSortIcon(isSorted, sortDirection)}
       </button>
     </th>
@@ -1238,9 +1243,11 @@ const renderSortableHeader = (key: SortField) => {
                         <span className="text-xs font-mono font-bold text-accent-400">
                           {tp.teamAbbr}
                         </span>
-                        <span className="text-xs font-semibold text-white truncate">
-                          {tp.playerName}
-                        </span>
+                        <PlayerName
+                          id={tp.playerId}
+                          name={tp.playerName}
+                          className="text-xs font-semibold text-white truncate"
+                        />
                       </div>
                       <div className="text-xs font-mono text-slate-400 tabular-nums mt-0.5">
                         {tp.points} PTS · {tp.reb} REB · {tp.ast} AST
@@ -1496,7 +1503,7 @@ const renderSortableHeader = (key: SortField) => {
                             className="flex items-center justify-between gap-2 text-xs bg-surface-raised/70 border border-slate-800/80 rounded-lg px-2.5 py-1.5"
                           >
                             <span className="text-slate-200 font-medium truncate">
-                              {row.playerName}
+                              <PlayerName id={row.playerId} name={row.playerName} />
                               {row.position ? (
                                 <span className="text-slate-500 font-mono ml-1.5">
                                   ({row.position})

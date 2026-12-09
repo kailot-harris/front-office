@@ -166,6 +166,14 @@ export const ROUTES: RouteSpec[] = [
     expectsSearch: false,
   },
   {
+    // One team page (front-office#286); team-pages.spec.ts checks every team.
+    path: '/teams/BOS',
+    title: 'Boston Celtics: Team Page',
+    heading: 'Boston Celtics',
+    dataMarkers: ['Standing and projection', 'Schedule and results'],
+    expectsSearch: false,
+  },
+  {
     path: '/coaches/methodology',
     title: 'Coaches Methodology',
     heading: 'Coaches: methodology',

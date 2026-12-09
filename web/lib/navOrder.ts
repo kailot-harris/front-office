@@ -169,3 +169,27 @@ export function orderNavItems<T extends { label: string }>(
 ): T[] {
   return groupNavItems(items, seasonState).flatMap((g) => g.items);
 }
+
+/**
+ * Hub navigation (front-office#270, spec 2026-12-08 decision 1). Every sport's
+ * sidebar shows its home link plus these five hubs, in this order, with these
+ * names. Each sport fills the hubs with its own pages (tabs) in
+ * web/lib/foSportConfig.ts. NAV_GROUPS above is the pre-hub grouping, kept
+ * until every sport's sidebar has moved to hubs.
+ */
+export type HubId = 'today' | 'standings-playoffs' | 'players' | 'roster-payroll' | 'model';
+
+export const HUB_ORDER: readonly { readonly id: HubId; readonly label: string }[] = [
+  { id: 'today', label: 'Today' },
+  { id: 'standings-playoffs', label: 'Standings & Playoffs' },
+  { id: 'players', label: 'Players' },
+  { id: 'roster-payroll', label: 'Roster & Payroll' },
+  { id: 'model', label: 'Model' },
+];
+
+/** The shared name of a hub. */
+export function hubLabel(id: HubId): string {
+  const hub = HUB_ORDER.find((h) => h.id === id);
+  if (!hub) throw new Error(`hubLabel: unknown hub "${id}"`);
+  return hub.label;
+}

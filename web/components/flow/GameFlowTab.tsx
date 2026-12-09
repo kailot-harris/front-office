@@ -74,7 +74,7 @@ export function NbaArchiveDetail({ archive }: { archive: FlowArchive }) {
   const id = `flow-${archive.gameId}`;
   return (
     <div className="space-y-3">
-      <div role="tablist" aria-label="Past game views" className="flex flex-wrap gap-1 border-b border-slate-800">
+      <div role="tablist" aria-label="Past game views" className="flex gap-1 overflow-x-auto border-b border-slate-800">
         {FLOW_SUB_TABS.map((t) => (
           <button
             key={t.id}
@@ -84,7 +84,7 @@ export function NbaArchiveDetail({ archive }: { archive: FlowArchive }) {
             aria-selected={tab === t.id}
             aria-controls={`${id}-panel`}
             onClick={() => setTab(t.id)}
-            className={`px-3 py-1.5 text-xs font-mono -mb-px border-b-2 ${tab === t.id ? 'border-orange-400 text-white' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
+            className={`px-3 py-1.5 text-xs font-mono -mb-px border-b-2 whitespace-nowrap ${tab === t.id ? 'border-orange-400 text-white' : 'border-transparent text-slate-400 hover:text-slate-200'}`}
           >
             {t.label}
           </button>

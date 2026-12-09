@@ -7,6 +7,7 @@ import {
   TeamPlayoffProfile,
 } from '@/lib/playoffTypes';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import { SEASON_SOURCES } from '@/lib/season';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
@@ -25,6 +26,7 @@ import {
 } from 'lucide-react';
 import { DataFreshness } from '@/components/DataFreshness';
 import { DATA_SOURCES, payloadGeneratedAt } from '@/lib/dataSources';
+import { PlayerName } from '@/components/playerDetail/PlayerName';
 
 interface PlayoffSeriesClientProps {
   catalog: PlayoffMatchupsCatalog;
@@ -634,7 +636,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
             <div className="flex items-center justify-between pb-1 text-xs font-bold text-amber-400 font-mono border-b border-slate-800">
               <div className="flex items-center gap-2">
                 <TeamLogo team={teamACode} size="xs" />
-                <span>{profileA.teamName} Rotation</span>
+                <span><TeamLink team={teamACode}>{profileA.teamName}</TeamLink> Rotation</span>
               </div>
               <span>Playoff MPG</span>
             </div>
@@ -651,7 +653,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                           <span title="Position not available: player not matched to the roster cache">n/a</span>
                         )}
                       </span>
-                      <span className="font-semibold text-white truncate">{p.playerName}</span>
+                      <PlayerName id={p.playerId} name={p.playerName} className="font-semibold text-white truncate" />
                       <span className="text-[11px] sm:text-[9px] text-slate-400 italic hidden sm:inline">
                         • {p.role}
                       </span>
@@ -673,7 +675,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
             <div className="flex items-center justify-between pb-1 text-xs font-bold text-sky-400 font-mono border-b border-slate-800">
               <div className="flex items-center gap-2">
                 <TeamLogo team={teamBCode} size="xs" />
-                <span>{profileB.teamName} Rotation</span>
+                <span><TeamLink team={teamBCode}>{profileB.teamName}</TeamLink> Rotation</span>
               </div>
               <span>Playoff MPG</span>
             </div>
@@ -690,7 +692,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                           <span title="Position not available: player not matched to the roster cache">n/a</span>
                         )}
                       </span>
-                      <span className="font-semibold text-white truncate">{p.playerName}</span>
+                      <PlayerName id={p.playerId} name={p.playerName} className="font-semibold text-white truncate" />
                       <span className="text-[11px] sm:text-[9px] text-slate-400 italic hidden sm:inline">
                         • {p.role}
                       </span>

@@ -2,7 +2,7 @@
 
 /**
  * Fetch-on-open for one game's detail file (games/<id>.json) or attribution file
- * (explainability/<id>.json), shared by GameDetailModal and the rotation game
+ * (explainability/<id>.json), shared by GamePanel and the rotation game
  * panel. Only the requested game's file is fetched. A failed fetch or a 404 sets
  * `error`; `retry()` fetches again.
  */
@@ -110,7 +110,7 @@ export function useGameDetailFetch(
           if (!res.ok) {
             if (res.status === 404 && reportMissing) {
               console.error(
-                `[GameDetailModal] Contract violation: HTTP 404 for game ${gameId} while has_game_detail is true.`,
+                `[GamePanel] Contract violation: HTTP 404 for game ${gameId} while has_game_detail is true.`,
               );
             }
             throw new Error(`Unable to load game detail (HTTP ${res.status}).`);
@@ -137,7 +137,7 @@ export function useGameDetailFetch(
           if (!res.ok) {
             if (res.status === 404 && reportMissing) {
               console.error(
-                `[GameDetailModal] Contract violation: HTTP 404 for game ${gameId} while has_explainability is true.`,
+                `[GamePanel] Contract violation: HTTP 404 for game ${gameId} while has_explainability is true.`,
               );
             }
             throw new Error(`Unable to load attribution (HTTP ${res.status}).`);

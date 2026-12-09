@@ -2,9 +2,9 @@
 
 import React, { useState } from 'react';
 import { DefensiveProfile } from '@/lib/defenseTypes';
-import { MatchupHeatmap } from './MatchupHeatmap';
 import { VersatilityScatter } from './VersatilityScatter';
-import { Shield, Search, ChevronRight, Activity, Crosshair, ArrowUpDown } from 'lucide-react';
+import { Shield, Search, ChevronRight, ArrowUpDown } from 'lucide-react';
+import { PlayerDetailProvider, usePlayerDetail } from '@/components/playerDetail/PlayerDetailContext';
 import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import type { RapmSeasonWindow } from '@/lib/seasonWindow';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
@@ -23,11 +23,20 @@ const signed = (v: number | null, suffix = '') =>
   v == null ? 'N/A' : `${v > 0 ? '+' : ''}${v}${suffix}`;
 const plain = (v: number | null) => (v == null ? 'N/A' : `${v}`);
 
-export const DefenseClient: React.FC<DefenseClientProps> = ({ initialProfiles, seasonWindow }) => {
+/** The Defense page mounts the shared player panel; picking a defender opens it (front-office#285). */
+export const DefenseClient: React.FC<DefenseClientProps> = (props) => (
+  <PlayerDetailProvider>
+    <DefenseContent {...props} />
+  </PlayerDetailProvider>
+);
+
+const DefenseContent: React.FC<DefenseClientProps> = ({ initialProfiles, seasonWindow }) => {
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedProfile, setSelectedProfile] = useState<DefensiveProfile>(
-    initialProfiles.find((p) => p.playerName === 'Victor Wembanyama') || initialProfiles[0]
-  );
+  // The selected defender is the one open in the player panel (?player=<id>); the card lives there.
+  const panel = usePlayerDetail();
+  const activeId = panel?.activeId ?? null;
+  const selectedProfile = initialProfiles.find((p) => p.playerId === activeId) ?? null;
+  const openPlayer = (p: DefensiveProfile) => panel?.openPlayer(p.playerId);
   const [selectedRoleFilter, setSelectedRoleFilter] = useState<string>('ALL');
   const [sortKey, setSortKey] = useState<'versatilityScore' | 'rimDfgDelta' | 'dRapm' | 'poaNavigation'>('versatilityScore');
 
@@ -171,11 +180,14 @@ export const DefenseClient: React.FC<DefenseClientProps> = ({ initialProfiles, s
           {/* Defenders List */}
           <div className="rounded-xl border border-zinc-800 bg-zinc-900/30 overflow-hidden divide-y divide-zinc-800/60 max-h-[620px] overflow-y-auto">
             {filteredProfiles.slice(0, 50).map((profile) => {
-              const isSelected = profile.playerId === selectedProfile.playerId;
+              const isSelected = profile.playerId === activeId;
               return (
                 <button
+                  type="button"
                   key={profile.playerId}
-                  onClick={() => setSelectedProfile(profile)}
+                  onClick={() => openPlayer(profile)}
+                  aria-haspopup="dialog"
+                  data-player-open={profile.playerId}
                   className={`w-full text-left p-3 flex items-center justify-between transition-colors ${
                     isSelected
                       ? 'bg-emerald-950/40 border-l-4 border-l-emerald-500 text-zinc-100'
@@ -214,92 +226,14 @@ export const DefenseClient: React.FC<DefenseClientProps> = ({ initialProfiles, s
           </div>
         </div>
 
-        {/* Right Column: Focus Defender Dashboard (8 cols) */}
+        {/* Right Column: league scatter (8 cols). The selected defender's card is in the player panel. */}
         <div className="lg:col-span-8 space-y-5">
-          {/* Active Profile Header Card */}
-          <div className="p-5 rounded-2xl bg-zinc-900/70 border border-zinc-800/90 relative overflow-hidden">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="text-xs font-mono px-2 py-0.5 rounded bg-zinc-800 text-emerald-400 border border-zinc-700">
-                    {selectedProfile.team} · {selectedProfile.position}
-                  </span>
-                  <span className="text-xs font-medium text-zinc-400">
-                    {selectedProfile.projMpg} MPG Rotation
-                  </span>
-                </div>
-                <h2 className="text-2xl font-bold text-zinc-100 tracking-tight">
-                  {selectedProfile.playerName}
-                </h2>
-                <p className="text-sm font-semibold text-emerald-400 mt-0.5 flex items-center gap-1.5">
-                  <Shield className="w-4 h-4" /> {selectedProfile.defensiveRole ?? 'N/A (no current-season sample)'}
-                </p>
-              </div>
-
-              {/* 4 Core Defensive Metrics */}
-              <div className="flex items-center gap-2.5">
-                <div className="px-3 py-2 rounded-xl bg-zinc-950/80 border border-zinc-800 text-center">
-                  <div className="text-[11px] text-zinc-400 font-medium">H_VERS</div>
-                  <div className="text-base font-bold text-emerald-400">{plain(selectedProfile.versatilityScore)}</div>
-                </div>
-                <div className="px-3 py-2 rounded-xl bg-zinc-950/80 border border-zinc-800 text-center">
-                  <div className="text-[11px] text-zinc-400 font-medium">RIM DFG</div>
-                  <div className={`text-base font-bold ${selectedProfile.rimDfgDelta != null && selectedProfile.rimDfgDelta <= -5.0 ? 'text-emerald-400' : 'text-zinc-200'}`}>
-                    {signed(selectedProfile.rimDfgDelta, '%')}
-                  </div>
-                </div>
-                <div className="px-3 py-2 rounded-xl bg-zinc-950/80 border border-zinc-800 text-center">
-                  <div className="text-[11px] text-zinc-400 font-medium">POA NAV</div>
-                  <div className="text-base font-bold text-zinc-200">{plain(selectedProfile.poaNavigation)}</div>
-                </div>
-                <div className="px-3 py-2 rounded-xl bg-emerald-950/60 border border-emerald-800/80 text-center">
-                  <div className="text-[11px] text-emerald-400 font-medium">D-RAPM</div>
-                  {rapmLabel && <div className="text-[10px] text-emerald-400">{rapmLabel}</div>}
-                  <div className="text-base font-bold text-emerald-200">
-                    {signed(selectedProfile.dRapm)}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Positional Matchup Heatmap */}
-          {selectedProfile.matchupDist ? (
-            <MatchupHeatmap dist={selectedProfile.matchupDist} playerName={selectedProfile.playerName} />
-          ) : (
-            <div className="p-4 rounded-xl border border-zinc-800/80 bg-zinc-950/60 text-xs text-zinc-500">
-              Matchup distribution: N/A (no observed current-season matchup events for this player).
-            </div>
-          )}
-
           {/* Versatility vs Rim Deterrence 2D Scatter Matrix */}
           <VersatilityScatter
             profiles={initialProfiles}
             selectedProfile={selectedProfile}
-            onSelectProfile={(p) => setSelectedProfile(p)}
+            onSelectProfile={openPlayer}
           />
-
-          {/* Defensive Impact Explanatory Callouts */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div className="p-3.5 rounded-xl bg-zinc-950/60 border border-zinc-800/80">
-              <div className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
-                <Crosshair className="w-3.5 h-3.5 text-emerald-400" />
-                Rim Deterrence Index: {plain(selectedProfile.rimDeterrenceIndex)}
-              </div>
-            </div>
-            <div className="p-3.5 rounded-xl bg-zinc-950/60 border border-zinc-800/80">
-              <div className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
-                <Activity className="w-3.5 h-3.5 text-sky-400" />
-                Screen Navigation: {selectedProfile.poaNavigation == null ? 'N/A' : `${selectedProfile.poaNavigation} / 100`}
-              </div>
-            </div>
-            <div className="p-3.5 rounded-xl bg-zinc-950/60 border border-zinc-800/80">
-              <div className="text-xs font-semibold text-zinc-300 flex items-center gap-1.5">
-                <Shield className="w-3.5 h-3.5 text-indigo-400" />
-                Shannon Entropy (H<sub>v</sub>): {plain(selectedProfile.versatilityScore)}
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </div>

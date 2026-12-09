@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from 'react';
 import { TeamProjection } from '@/lib/types';
 import { TeamLogo } from '@/components/TeamLogo';
+import { TeamLink } from '@/components/teamPage/TeamLink';
 import { InlineDrawer } from '@/components/MethodologyNotes';
 import { ChevronDown, ChevronUp, Layers, Info } from 'lucide-react';
 
@@ -161,7 +162,7 @@ export const PlayoffContendersBoxWhisker: React.FC<PlayoffContendersBoxWhiskerPr
                     </div>
                     <div className="min-w-0">
                       <div className="font-semibold text-white text-xs truncate group-hover:text-indigo-400 transition-colors">
-                        {team.team_name}
+                        <TeamLink team={team.team}>{team.team_name}</TeamLink>
                       </div>
                       <div className="text-[11px] sm:text-[10px] font-mono text-slate-400 flex items-center gap-1.5">
                         <span className="text-amber-400 font-bold">{team.team}</span>

@@ -54,6 +54,7 @@ import {
   type SampleTier,
   type StatSplit,
 } from '@/lib/rotationSplits';
+import { PlayerName } from '@/components/playerDetail/PlayerName';
 
 
 export interface RotationExplorerProps {
@@ -333,9 +334,9 @@ export function RotationExplorer({
                 <li key={p.id}>
                   <fieldset className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-slate-800 px-2 py-1">
                     <legend className="sr-only">{p.name}</legend>
-                    <span className="min-w-[9rem] flex-1 text-sm text-slate-100" aria-hidden="true">
-                      {p.name}
-                      <span className="ml-1 text-xs text-slate-400">{`${count(p.minutes)} min`}</span>
+                    <span className="min-w-[9rem] flex-1 text-sm text-slate-100">
+                      <PlayerName id={p.id} name={p.name} />
+                      <span className="ml-1 text-xs text-slate-400" aria-hidden="true">{`${count(p.minutes)} min`}</span>
                     </span>
                     {(['any', 'on', 'off'] as const).map((c) => (
                       <label key={c} className="flex items-center gap-1 text-xs text-slate-300">
