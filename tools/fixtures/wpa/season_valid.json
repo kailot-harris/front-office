@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "sport": "nba",
+  "season": "2026-27",
+  "generated_at": "2026-12-08T14:00:00Z",
+  "through_date": "2026-12-07",
+  "season_games": 82,
+  "parts_available": { "offense": true, "defense_events": true, "defense_shared": true },
+  "reliability": { "split_half_agreement": null, "sample_unit": "possessions", "sample_minimum": null },
+  "teams": [
+    { "team": "HOM", "games": 2, "wp_change": 0.7, "unattributed": -0.05 },
+    { "team": "AWY", "games": 2, "wp_change": -0.7, "unattributed": 0.05 }
+  ],
+  "players": [
+    { "player_id": "fx-a", "player_name": "Fixture Player A", "team": "HOM", "position": "G", "games": 2,
+      "wpa_offense": 0.5, "wpa_defense_events": 0.1, "wpa_defense_shared": 0.05, "wpa_total": 0.65,
+      "wpa_neutral_offense": 0.6, "wpa_neutral_defense_events": 0.08, "wpa_neutral_defense_shared": 0.04, "wpa_neutral_total": 0.72,
+      "wpa_per_game": 0.325, "season_share": 0.0079, "sample_count": 400,
+      "wpa_total_percentile_league": null, "wpa_total_z_league": null,
+      "wpa_total_percentile_position": null, "wpa_total_z_position": null,
+      "top_games": [
+        { "game_id": "fixture-0001", "game_date": "2026-12-01", "wpa_total": 0.37 },
+        { "game_id": "fixture-0002", "game_date": "2026-12-05", "wpa_total": 0.28 }
+      ] },
+    { "player_id": "fx-b", "player_name": "Fixture Player B", "team": "HOM", "position": "F", "games": 2,
+      "wpa_offense": -0.1, "wpa_defense_events": 0.1, "wpa_defense_shared": 0.0, "wpa_total": 0.0,
+      "wpa_neutral_offense": -0.08, "wpa_neutral_defense_events": 0.09, "wpa_neutral_defense_shared": 0.0, "wpa_neutral_total": 0.01,
+      "wpa_per_game": 0.0, "season_share": 0.0, "sample_count": 380,
+      "wpa_total_percentile_league": null, "wpa_total_z_league": null,
+      "wpa_total_percentile_position": null, "wpa_total_z_position": null,
+      "top_games": [
+        { "game_id": "fixture-0002", "game_date": "2026-12-05", "wpa_total": 0.0 },
+        { "game_id": "fixture-0001", "game_date": "2026-12-01", "wpa_total": 0.0 }
+      ] },
+    { "player_id": "fx-c", "player_name": "Fixture Player C", "team": "HOM", "position": "C", "games": 1,
+      "wpa_offense": 0.05, "wpa_defense_events": 0.0, "wpa_defense_shared": 0.05, "wpa_total": 0.1,
+      "wpa_neutral_offense": 0.04, "wpa_neutral_defense_events": 0.0, "wpa_neutral_defense_shared": 0.04, "wpa_neutral_total": 0.08,
+      "wpa_per_game": 0.1, "season_share": 0.0012, "sample_count": 150,
+      "wpa_total_percentile_league": null, "wpa_total_z_league": null,
+      "wpa_total_percentile_position": null, "wpa_total_z_position": null,
+      "top_games": [
+        { "game_id": "fixture-0001", "game_date": "2026-12-01", "wpa_total": 0.1 }
+      ] },
+    { "player_id": "fx-d", "player_name": "Fixture Player D", "team": "AWY", "position": "G", "games": 2,
+      "wpa_offense": 0.1, "wpa_defense_events": -0.5, "wpa_defense_shared": -0.1, "wpa_total": -0.5,
+      "wpa_neutral_offense": 0.09, "wpa_neutral_defense_events": -0.4, "wpa_neutral_defense_shared": -0.08, "wpa_neutral_total": -0.39,
+      "wpa_per_game": -0.25, "season_share": -0.0061, "sample_count": 410,
+      "wpa_total_percentile_league": null, "wpa_total_z_league": null,
+      "wpa_total_percentile_position": null, "wpa_total_z_position": null,
+      "top_games": [
+        { "game_id": "fixture-0002", "game_date": "2026-12-05", "wpa_total": -0.2 },
+        { "game_id": "fixture-0001", "game_date": "2026-12-01", "wpa_total": -0.3 }
+      ] },
+    { "player_id": "fx-e", "player_name": "Fixture Player E", "team": "AWY", "position": "F", "games": 2,
+      "wpa_offense": -0.15, "wpa_defense_events": -0.05, "wpa_defense_shared": -0.05, "wpa_total": -0.25,
+      "wpa_neutral_offense": -0.12, "wpa_neutral_defense_events": -0.04, "wpa_neutral_defense_shared": -0.04, "wpa_neutral_total": -0.2,
+      "wpa_per_game": -0.125, "season_share": -0.003, "sample_count": 390,
+      "wpa_total_percentile_league": null, "wpa_total_z_league": null,
+      "wpa_total_percentile_position": null, "wpa_total_z_position": null,
+      "top_games": [] }
+  ]
+}

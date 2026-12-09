@@ -1,0 +1,14 @@
+/**
+ * SYNCED FILE: source front-office/shared-ui/, copied by
+ * front-office/tools/sync-fo-shared-ui.mjs. Never edit a sport repo copy.
+ */
+export * from './hubConfig';
+export * from './HubTabs';
+export * from './DetailPanel';
+export * from './TeamPageLayout';
+// My Teams (front-office#312)
+export * from './myTeams';
+export * from './useMyTeams';
+export * from './FollowButton';
+export * from './FollowedHighlight';
+export * from './TeamPicker';

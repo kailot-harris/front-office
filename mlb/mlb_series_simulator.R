@@ -373,7 +373,10 @@ simulate_mlb_series <- function(team_a_code, team_b_code, hca_team_code, profile
   
   # Base Elo differential
   base_elo_diff <- if (!is.na(p_a$baseElo) && !is.na(p_b$baseElo)) p_a$baseElo - p_b$baseElo else 0
-  hfa_elo <- 24.0 # Playoff HFA
+  # Playoff home field and starter blend come from the game model (config.R,
+  # MLB-Analytics#231), so a series is simulated with the same settings as a game.
+  hfa_elo <- MLB_ELO_HOME_FIELD_ADVANTAGE
+  sp_blend <- MLB_ELO_STARTING_PITCHER_BLEND_COEF
   
   # Precompute Game-by-Game Win Probabilities for Team A
   game_prob_a <- numeric(series_length)
@@ -386,7 +389,7 @@ simulate_mlb_series <- function(team_a_code, team_b_code, hca_team_code, profile
     # Starter rGS differential
     sp_a <- p_a$starters[[sp_slot_a[g]]]
     sp_b <- p_b$starters[[sp_slot_b[g]]]
-    rgs_diff <- if (!is.na(sp_a$rGS) && !is.na(sp_b$rGS)) 4.7 * (sp_a$rGS - sp_b$rGS) else 0
+    rgs_diff <- if (!is.na(sp_a$rGS) && !is.na(sp_b$rGS)) sp_blend * (sp_a$rGS - sp_b$rGS) else 0
     
     # Short rest penalty for Game 4 or 5 if ace brought back on short rest
     if (series_length >= 5 && sp_slot_a[g] == 1 && g %in% c(4, 5)) {

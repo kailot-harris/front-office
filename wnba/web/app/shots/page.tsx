@@ -61,9 +61,6 @@ export default function ShotsPage() {
               <span>
                 <span className="text-accent-400">WNBA</span> Player Shot Charts & Hot Zones
               </span>
-              <span className="text-sm font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                14 Discrete Spatial Zones
-              </span>
             </h1>
             <DataStamp generatedAt={getPayloadGeneratedAt('shots_metadata.json')} source="WNBA Stats shot locations via wehoop" />
             <p className="text-slate-400 text-sm mt-1 max-w-3xl leading-relaxed">

@@ -86,6 +86,19 @@ DM_COVERAGE_EXTRACTORS <- list(
       if (.dm_is_ymd(j$through_date)) substr(j$through_date, 1L, 10L) else NA_character_
     }
   ),
+  # Forecast ledger (MLB-Analytics#217): the latest game with a recorded result.
+  "forecast_ledger.json" = list(
+    field = "rows[].game_date (rows with home_won set)",
+    fn = function(j) {
+      d <- vapply(.dm_or(j$rows, list()), function(r) {
+        if (is.logical(r$home_won) && length(r$home_won) == 1L && !is.na(r$home_won) && .dm_is_ymd(r$game_date)) {
+          substr(r$game_date, 1L, 10L)
+        } else NA_character_
+      }, character(1))
+      d <- d[!is.na(d)]
+      if (length(d)) max(d) else NA_character_
+    }
+  ),
   "world_series.json" = list(
     field = "games[].game_date (scored games)",
     fn = function(j) {
@@ -108,6 +121,7 @@ DM_COVERAGE_EXTRACTORS <- list(
 DM_DESCRIPTIONS <- list(
   "cbt_payroll_sheet.json"           = "Team payrolls and competitive balance (luxury) tax tiers (Payroll & Cap page).",
   "clutch_leverage_metrics.json"     = "Batter and pitcher performance in high-leverage moments (True Clutch Index page).",
+  "forecast_ledger.json"             = "Pre-game home-win forecasts for each game with the result, next to two simple baselines (Four-Model Scoreboard).",
   "landing_digest.json"              = "League summary for the site's landing page: today's and yesterday's games, the model's record and biggest movers.",
   "matchups_index.json"              = "Index of game matchup files by week, with the model's pick accuracy so far (Matchups page).",
   "offseason_monitor.json"           = "Weekly offseason report editions (Offseason Moves page).",
@@ -121,6 +135,7 @@ DM_DESCRIPTIONS <- list(
   "projections_season_teams.json"    = "Team season projections from the season simulation: projected wins, playoff and title chances (Season Standings page).",
   "spatial_index.json"               = "List of players with Statcast spatial data, with sample sizes (Spatial Analytics page).",
   "statcast_spatial_analytics.json"  = "Statcast spray charts, strike-zone, pitch movement and defensive positioning summaries (Spatial Analytics page).",
+  "teams_index.json"                 = "List of MLB teams with their abbreviations and names, for choosing teams to follow (My Teams).",
   "variant_comparison.json"          = "Side-by-side results of alternative model versions (Model Variants page).",
   "visual_media_index.json"          = "Index of charts and animations (Visual Gallery page).",
   "world_series.json"                = "World Series schedule, games and results (Postseason & Bullpen page)."
@@ -140,6 +155,7 @@ DM_NOT_GAME_DATED <- c(
   "projections_season_teams.json"    = "team projection table; no game dates in content",
   "spatial_index.json"               = "index of per-player spatial files; no game dates in content",
   "statcast_spatial_analytics.json"  = "season-aggregate Statcast spatial metrics; no game dates in content",
+  "teams_index.json"                 = "team list (abbreviations and names); no game dates in content",
   "variant_comparison.json"          = "per-variant grading of the season's games; month labels only, no game dates in content",
   "visual_media_index.json"          = "media inventory (per-item build stamps); content carries no game date"
 )

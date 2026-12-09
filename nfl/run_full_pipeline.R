@@ -384,6 +384,14 @@ run_stage("export_live_params.R", "Export Live Parameters & ESPN Team Crosswalk 
           call_fn = "run_export_live_params",
           output = WEB_LIVE_LAYER_FILES)
 
+# Stage 14.0b2: My Teams team list (tools/build_teams_index.R, front-office#314).
+# Must run after Stage 14.0b (reads nfl_team_crosswalk.json). Writes teams_index.json, the
+# list the shared My Teams picker reads. Declared as this stage's own strict output (not a
+# WEB_DATA_FILES member, like live_qb_rosters.json below).
+run_stage(file.path("tools", "build_teams_index.R"), "Build My Teams Team List (teams_index.json)",
+          call_fn = "run_build_teams_index",
+          output = file.path(WEB_DATA_DIR, "teams_index.json"), strict_output = TRUE)
+
 # Stage 14.0c: Live QB rosters + QB-change shift (export_live_qb_rosters.R, NFL_analytics#282).
 # Must run after team_ratings_engine.R (the stage that decides each team's pre-game starter from
 # the depth chart; this export reads the same latest pos_rank 1 QB) and daily_ingest.R
@@ -402,6 +410,16 @@ run_stage("export_live_qb_rosters.R", "Export Live QB Rosters & QB-Change Shift 
 run_stage("export_live_accountability.R", "Export Model Accountability (live_accountability.json)",
           call_fn = "run_export_live_accountability",
           output = WEB_JSON_LIVE_ACCOUNTABILITY, strict_output = TRUE)
+
+# Stage 14.0e: Forecast ledger (export_forecast_ledger.R, NFL_analytics#338 / front-office#297).
+# Must run after the stage that appends to CACHE_PREDICTION_ACCURACY_LOG and after
+# daily_ingest.R (CACHE_SCHEDULES: kickoff times, results, season records). Append-only: reads
+# the previous forecast_ledger.json, keeps every row, adds new games, fills in home_won. Stops
+# without writing if the previous ledger is unreadable or from a later season, so rows are never
+# dropped by accident; a new season starts the file over (SB-1 rule 5). Declared as this stage's own strict output (not a WEB_DATA_FILES member).
+run_stage("export_forecast_ledger.R", "Export Forecast Ledger (forecast_ledger.json)",
+          call_fn = "run_export_forecast_ledger",
+          output = WEB_JSON_FORECAST_LEDGER, strict_output = TRUE)
 
 # ------------------------------------------------------------------------------
 # Stages 14.1–14.4: Specialty Web Dataset Builders
@@ -469,6 +487,33 @@ run_stage("build_momentum_board.R", "Build Momentum Board (windows 3/6/9, combin
 run_stage("export_live_season_lines.R", "Export Live Season Lines (live_season_lines.json)",
           call_fn = "run_export_live_season_lines",
           output = WEB_JSON_LIVE_SEASON_LINES, strict_output = TRUE)
+
+# Stage 14.4e: Defence deterrence and contest (build_defence_deterrence.R, front-office#339).
+# Must run after Stage 14.1 (refreshes CACHE_DNA_PBP, the current-season play-by-play it reads).
+# Writes web/public/data/defence/defence_deterrence.json (a subfolder of WEB_DATA_DIR, published
+# with PIPELINE_OUTPUT_DIRS; not a WEB_DATA_FILES member).
+run_stage("build_defence_deterrence.R", "Build Defence Deterrence and Contest (defence/defence_deterrence.json)",
+          call_fn = "run_build_defence_deterrence",
+          output = WEB_JSON_DEFENCE_DETERRENCE)
+
+# Stage 14.4f: Rusher run direction (build_rusher_lanes.R, front-office#340).
+# Must run after Stage 14.1 (CACHE_DNA_PBP) and after the live season lines export above (names,
+# teams and positions come from live_season_lines.json). Writes web/public/data/rushing/<id>.json
+# per rusher and rushing/rushing_index.json (a subfolder of WEB_DATA_DIR, published with
+# PIPELINE_OUTPUT_DIRS; not a WEB_DATA_FILES member), as Stage 14.4e does for defence/.
+run_stage("build_rusher_lanes.R", "Build Rusher Run Direction (rushing/ + rushing/rushing_index.json)",
+          call_fn = "run_build_rusher_lanes",
+          output = WEB_JSON_RUSHING_INDEX)
+
+# Stage 14.4g: Coverage defenders (build_coverage_defenders.R, front-office#341).
+# Must run after Stage 14.1 (CACHE_DNA_PBP), Stage 14.4b (build_player_leaders.R refreshes
+# CACHE_LEADERS_PLAYERS, the pfr -> gsis link) and daily_ingest.R (CACHE_SNAP_COUNTS); fetches
+# Pro Football Reference defence stats itself. Writes web/public/data/coverage/<id>.json per
+# corner or safety and coverage/coverage_index.json (a subfolder of WEB_DATA_DIR, published with
+# PIPELINE_OUTPUT_DIRS; not a WEB_DATA_FILES member), as Stage 14.4e does for defence/.
+run_stage("build_coverage_defenders.R", "Build Coverage Defenders (coverage/ + coverage/coverage_index.json)",
+          call_fn = "run_build_coverage_defenders",
+          output = WEB_JSON_COVERAGE_INDEX)
 
 # Stage 14.5: Landing digest (tools/build_landing_digest.R, NFL_analytics#182-#185)
 # Must run after Stage 14 (reads matchups_current_week.json). Also appends today's

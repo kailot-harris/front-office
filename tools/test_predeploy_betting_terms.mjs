@@ -7,13 +7,14 @@
  *   left in) fails.
  * - checkBettingTerms() scans <sport>/web/public/data/**.json recursively,
  *   including a wp_curves/ folder, in an isolated temp tree.
+ * - The site search index (#317) is built from the published files and scanned.
  * - Term-matching unit cases for the banned list and the allow-list.
  *
  * Usage: node tools/test_predeploy_betting_terms.mjs
  */
 
 import assert from 'node:assert/strict';
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -89,6 +90,44 @@ test('gate fails a tree with the dirty curve under any sport wp_curves/', () => 
       }
     );
   }
+});
+
+// #317: the site search index is built in memory from the same published files
+// and scanned too, but only when the tree has nav/switcher.json.
+function withSearchTree(playerName, fn) {
+  const root = mkdtempSync(join(tmpdir(), 'fo-bet-gate-search-'));
+  try {
+    mkdirSync(join(root, 'nav'), { recursive: true });
+    writeFileSync(join(root, 'nav', 'switcher.json'), JSON.stringify({
+      sports: { nba: { label: 'NBA', pages: { '/': 'Season Standings' } } },
+    }));
+    const data = join(root, 'nba', 'web', 'public', 'data');
+    mkdirSync(data, { recursive: true });
+    writeFileSync(join(data, 'player_dna_profiles.json'), JSON.stringify({
+      profiles: [{ playerId: '1', playerName, team: 'BOS', position: 'G' }],
+    }));
+    fn(root);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+test('gate scans the site search index built from the published files (#317)', () => {
+  withSearchTree('Jayson Tatum', (root) => {
+    const res = checkBettingTerms(root);
+    assert.equal(res.filesScanned, 2); // player_dna_profiles.json + the index
+    assert.deepEqual(res.hits, []);
+  });
+});
+
+test('a banned word reaching the search index is reported against search-index.json (#317)', () => {
+  withSearchTree('Moneyline Mike', (root) => {
+    const res = checkBettingTerms(root);
+    const idx = res.hits.filter((h) => h.file.startsWith('search-index.json'));
+    assert.equal(idx.length, 1, JSON.stringify(res.hits));
+    assert.deepEqual(idx[0].terms, ['moneyline']);
+    assert.equal(idx[0].jsonPath, '$.e[1].l');
+  });
 });
 
 test('banned forms are matched as whole words across case styles', () => {

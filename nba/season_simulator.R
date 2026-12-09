@@ -142,6 +142,11 @@ real_sched_path <- if (exists("CACHE_MATCHUPS_SCHEDULE")) {
 if (file.exists(real_sched_path)) {
   rs <- readRDS(real_sched_path)
   if ("season_type" %in% names(rs)) rs <- rs[rs$season_type == 2, , drop = FALSE]
+  # The NBA Cup championship (type "CC") is a regular-season game that does not
+  # count in the standings, so it is not part of the 82-game schedule simulated here.
+  if ("type_abbreviation" %in% names(rs)) {
+    rs <- rs[is.na(rs$type_abbreviation) | rs$type_abbreviation == "STD", , drop = FALSE]
+  }
   rs <- rs[!duplicated(rs$game_id), , drop = FALSE]
   h_abbr <- vapply(as.character(rs$home_abbreviation), normalize_abbr, character(1))
   a_abbr <- vapply(as.character(rs$away_abbreviation), normalize_abbr, character(1))

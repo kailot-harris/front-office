@@ -30,3 +30,25 @@ jobs:
 
       - name: Check shared file drift (issue #130)
         run: node tools/check_shared_file_drift.mjs
+
+      # Shared UI (hub nav + detail panel) lives in shared-ui/ and is copied
+      # byte for byte into each sport's web/components/fo-shared/.
+      # Required: the four sport copies agree with each other and with their
+      # own lib/fo-shared.json (no hand edits in one sport).
+      - name: Check the four sport copies agree
+        run: node tools/sync-fo-shared-ui.mjs --mirrors mlb/web nba/web nfl/web wnba/web
+
+      # Advisory: copies match shared-ui/ on this commit. Expected to be red
+      # while a shared-UI change is mid-release (see the release order in
+      # tools/sync-fo-shared-ui.mjs); merge the shared-ui/ PR only once green.
+      - name: Check sport copies match shared-ui/ (advisory)
+        continue-on-error: true
+        run: node tools/sync-fo-shared-ui.mjs --check mlb/web nba/web nfl/web wnba/web
+
+      - name: Test the shared-ui sync script
+        run: node --test tools/test_sync_fo_shared_ui.mjs
+
+      # My Teams (#312): the plain-JS twin assets/fo-my-teams.js and shared-ui/myTeams.ts
+      # must read and write the same fo-teams value. Node 22 strips the .ts types itself.
+      - name: Test My Teams storage parity
+        run: node --test tools/test_fo_my_teams.mjs

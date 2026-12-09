@@ -145,7 +145,8 @@ for (w in all_weeks) {
   p_frame <- ggplot(lines_df, aes(x = week, y = cum_pd, group = team, color = division)) +
     geom_line(linewidth = 0.6, alpha = 0.85, show.legend = FALSE) +
     geom_hline(yintercept = 0, linetype = "dashed", color = "grey60") +
-    geom_nfl_logos(data = tips_df, aes(x = week, y = cum_pd, team_abbr = team), width = 0.045) +
+    geom_nfl_logos(data = tips_df, aes(x = week, y = cum_pd, team_abbr = team), width = 0.045,
+                   inherit.aes = FALSE) +
     scale_color_manual(values = division_colors) +
     scale_x_continuous(breaks = all_weeks, limits = range(all_weeks)) +
     coord_cartesian(ylim = anim_ylim) +

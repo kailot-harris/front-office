@@ -136,6 +136,11 @@ DM_COVERAGE_EXTRACTORS <- list(
     source = "payload:yesterday[].game_date (final)",
     fn = function(j) .dm_max_date(lapply(Filter(function(g) isTRUE(g$final), j$yesterday),
                                          `[[`, "game_date"))),
+  # Forecast ledger: latest game with a recorded result (home_won not null).
+  "forecast_ledger.json" = list(
+    source = "payload:rows[].game_date (home_won not null)",
+    fn = function(j) .dm_max_date(lapply(Filter(function(r) !is.null(r$home_won), j$rows),
+                                         `[[`, "game_date"))),
   "offseason_transactions.json" = list(
     source = "payload:[].date",
     fn = function(j) .dm_max_date(lapply(j, `[[`, "date"))),
@@ -156,6 +161,7 @@ DM_DESCRIPTIONS <- list(
   "defensive_metrics.json"           = "Player defensive roles and ratings (Defense page).",
   "finals_game_predictions_2026.json" = "2026 Finals game-by-game win probabilities and series length chances (2026 Bracket page).",
   "finals_series_backtest_2026.json" = "2026 Finals series forecasts replayed game by game from the data available at each point (2026 Bracket page).",
+  "forecast_ledger.json"             = "Every game forecast with when it was made, marked genuine (made before the game) or backtest (rebuilt later), next to two simple baselines and the result.",
   "landing_digest.json"              = "League summary for the site's landing page: today's and yesterday's games, the model's record and biggest movers.",
   "matchups_slates.json"             = "Games by date with model win probabilities and graded results (Matchups page).",
   "offseason_draft.json"             = "Draft order with each team's projected record.",
@@ -172,6 +178,7 @@ DM_DESCRIPTIONS <- list(
   "projections_season_teams.json"    = "Team season projections from the season simulation: projected wins, playoff and title chances (Season Standings page).",
   "shots_index.json"                 = "List of players with shot chart data, with shot counts (Shot Charts page).",
   "shots_metadata.json"              = "League shooting averages by court zone and the shot sample's dates (Shot Charts page).",
+  "teams_index.json"                 = "Every current team with its abbreviation, full name, short name and ESPN abbreviation (used to follow teams).",
   "variant_comparison.json"          = "Side-by-side results of alternative model versions (Model Variants page).",
   "visual_media_index.json"          = "Index of charts and animations (Visual Gallery page)."
 )
@@ -193,7 +200,8 @@ DM_UNDATED_NOTES <- c(
   "offseason_draft.json" = "Draft order; not game-dated",
   "offseason_teams.json" = "Team off-season profiles; not game-dated",
   "visual_media_index.json" = "Media inventory (per-item build stamps); content carries no game date",
-  "variant_comparison.json" = "Per-variant classification comparison; no per-game dates"
+  "variant_comparison.json" = "Per-variant classification comparison; no per-game dates",
+  "teams_index.json" = "Team crosswalk; not game-dated"
 )
 
 .dm_read_previous <- function(path) {

@@ -53,6 +53,8 @@ const Section: React.FC<{ id: string; title: string; children: React.ReactNode }
   </section>
 );
 
+// The study's recommendation text starts "window N: "; the row already says "Last N games:", so drop the repeat.
+const recommendationText = (text: string) => text.replace(/^window \d+:\s*/, '');
 const weightsText = (w: BlendWeights) => `form ${pct(w.form)} / trend ${pct(w.trend)} / Elo change ${pct(w.elo)}`;
 
 const DeltaCell: React.FC<{ d: Delta; domain: [number, number] }> = ({ d, domain }) => (
@@ -141,7 +143,7 @@ export const MomentumMethodology: React.FC<{ data: MomentumMethodologyPayload }>
     { label: 'Combination search pick', cell: data.holdout.part_a.primary },
     { label: 'Combination search pick', cell: data.holdout.part_a.next5 },
     ...Object.entries(data.holdout.part_b).flatMap(([w, byTarget]) =>
-      Object.values(byTarget).map((cell) => ({ label: `Blend weights, window ${w.replace(/^w/, '')}`, cell })),
+      Object.values(byTarget).map((cell) => ({ label: `Blend weights, last ${w.replace(/^w/, '')} games`, cell })),
     ),
   ];
   const shortCommit = data.source_commit.slice(0, 7);
@@ -199,7 +201,7 @@ export const MomentumMethodology: React.FC<{ data: MomentumMethodologyPayload }>
           <ul className="space-y-1.5">
             {blend.map((b) => (
               <li key={b.window}>
-                <span className="font-semibold text-slate-100">Last {b.window} games:</span> {b.recommendation}. The
+                <span className="font-semibold text-slate-100">Last {b.window} games:</span> {recommendationText(b.recommendation)}. The
                 study tested the three parts that exist in every season at {weightsText(b.current_weights)} (the model
                 part exists only for the current season, so it was left out and the rest rescaled).
               </li>
@@ -529,7 +531,7 @@ export const MomentumMethodology: React.FC<{ data: MomentumMethodologyPayload }>
             <tbody>
               {blend.map((b) => (
                 <tr key={b.window} className="border-t border-slate-800 align-top">
-                  <td className={`${td} font-semibold text-slate-100`}>Last {b.window}</td>
+                  <td className={`${td} font-semibold text-slate-100`}>Last {b.window} games</td>
                   <td className={td}>
                     {weightsText(b.current_weights)} <span className={`${mono} text-slate-400`}>({fmtSigned(b.current_r2_gain)})</span>
                   </td>
@@ -572,7 +574,7 @@ export const MomentumMethodology: React.FC<{ data: MomentumMethodologyPayload }>
             <tbody>
               {blend.map((b) => (
                 <tr key={b.window} className="border-t border-slate-800 align-top">
-                  <td className={`${td} font-semibold text-slate-100`}>Last {b.window}</td>
+                  <td className={`${td} font-semibold text-slate-100`}>Last {b.window} games</td>
                   <td className={`${td} ${mono}`}>
                     form {fmtSigned(b.component_alone_r2_gain.form)}, trend {fmtSigned(b.component_alone_r2_gain.trend)}, Elo{' '}
                     {fmtSigned(b.component_alone_r2_gain.elo)}

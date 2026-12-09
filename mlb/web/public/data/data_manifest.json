@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "sport": "mlb",
-  "generated_at": "2026-12-08T00:39:17Z",
+  "generated_at": "2026-12-09T18:02:33Z",
   "schedule_through_date": "2026-10-24",
   "datasets": [
     {
@@ -41,6 +41,20 @@
       "frozen_at": "2026-11-24T14:03:01Z"
     },
     {
+      "file": "forecast_ledger.json",
+      "generated_at": "2026-12-09T18:02:29Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "b05a10439f8964d44ae02a64a94cff32e3e3f1f10d78a58c49d3cf2d01e99b7b",
+      "through_date": "2026-10-28",
+      "through_date_source": "payload:rows[].game_date (rows with home_won set)",
+      "description": "Pre-game home-win forecasts for each game with the result, next to two simple baselines (Four-Model Scoreboard).",
+      "coverage_note": null,
+      "static": false,
+      "static_reason": null,
+      "builder": "tools/write_data_manifest.R",
+      "lifecycle": "live"
+    },
+    {
       "file": "landing_digest.json",
       "generated_at": "2026-11-20T17:32:10Z",
       "stamp_source": "payload:generated_at",
@@ -78,9 +92,9 @@
     },
     {
       "file": "offseason_monitor.json",
-      "generated_at": "2026-12-08T00:38:54Z",
+      "generated_at": "2026-12-09T18:02:23Z",
       "stamp_source": "payload:lastPublished",
-      "content_sha256": "4c77dbad960d390ed7e67c8973113034829ebe253a72acd8e3f1539ce6e3f51e",
+      "content_sha256": "85871dc88c0ec99fba05371bb8811a0eb4ffb97fbfadee35c14bcf8e0ec9570b",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "description": "Weekly offseason report editions (Offseason Moves page).",
@@ -269,6 +283,20 @@
       "final_through_date": "2026-10-24",
       "frozen_sha256": "cc7e8f50e827e8878874466944cdf208bfd837e162d375118b130757d4961e46",
       "frozen_at": "2026-11-24T14:03:01Z"
+    },
+    {
+      "file": "teams_index.json",
+      "generated_at": "2026-12-09T18:02:31Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "40e24b101ed7029ef4cc76fe64ac656c50cdfa9ac7cdc57e63a9d9dbb37f3cb7",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "description": "List of MLB teams with their abbreviations and names, for choosing teams to follow (My Teams).",
+      "coverage_note": "team list (abbreviations and names); no game dates in content",
+      "static": false,
+      "static_reason": null,
+      "builder": "tools/write_data_manifest.R",
+      "lifecycle": "live"
     },
     {
       "file": "variant_comparison.json",

@@ -45,20 +45,30 @@
 PROJECT_DIR <- local({
   args <- commandArgs(trailingOnly = FALSE)
   file_arg <- sub("^--file=", "", args[grepl("^--file=", args)])
-  start <- if (length(file_arg)) {
-    dirname(normalizePath(file_arg[1], winslash = "/", mustWork = FALSE))
-  } else {
+  # Try the script's own folder first, then the working directory. The --file
+  # path can be relative to a directory we have since left (testthat runs from
+  # tests/testthat, so `Rscript .github/scripts/run-tests.R` gives a --file
+  # that no longer resolves), so it alone is not enough.
+  starts <- c(
+    if (length(file_arg)) dirname(normalizePath(file_arg[1], winslash = "/", mustWork = FALSE)),
     getwd()
-  }
-  root <- start
-  while (!file.exists(file.path(root, "config.R"))) {
-    parent <- dirname(root)
-    if (identical(parent, root)) {
-      stop(sprintf("build_offseason_monitor.R: cannot locate repo root (no config.R at or above '%s')", start))
+  )
+  find_root <- function(start) {
+    root <- start
+    while (!file.exists(file.path(root, "config.R"))) {
+      parent <- dirname(root)
+      if (identical(parent, root)) return(NA_character_)
+      root <- parent
     }
-    root <- parent
+    root
   }
-  root
+  roots <- vapply(starts, find_root, character(1))
+  roots <- roots[!is.na(roots)]
+  if (!length(roots)) {
+    stop(sprintf("build_offseason_monitor.R: cannot locate repo root (no config.R at or above '%s')",
+                 paste(starts, collapse = "' or '")))
+  }
+  normalizePath(roots[[1]], winslash = "/", mustWork = TRUE)
 })
 setwd(PROJECT_DIR)
 

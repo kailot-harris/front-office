@@ -92,6 +92,7 @@ if (!exists("CACHE_DIR")) CACHE_DIR <- file.path(PROJECT_DIR, "cache")
 # somehow unavailable; config.R is the authority whenever it loads.
 if (!exists("WNBA_HCA")) WNBA_HCA <- 2.40
 HCA <- WNBA_HCA
+source("rolling_margin_model.R")
 
 build_model_calibration_input <- function() {
   if (!file.exists(CACHE_TEAM_BOX)) {
@@ -99,56 +100,12 @@ build_model_calibration_input <- function() {
          " -- cannot build real calibration input without T1's real box score cache.")
   }
 
-  box <- readRDS(CACHE_TEAM_BOX) %>%
-    mutate(game_date = as.Date(game_date)) %>%
-    arrange(season, game_date, game_id)
-
-  # Long team-game table: one row per team per game, with that team's own margin
-  # (its perspective, regardless of home/away), used to build each team's
-  # PRE-GAME rolling mean margin within a season (reset each season boundary).
-  team_games <- box %>%
-    transmute(
-      game_id, season, game_date,
-      team = team_short_display_name,
-      opponent = opponent_team_short_display_name,
-      home_away = team_home_away,
-      margin = team_score - opponent_team_score,
-      team_winner
-    ) %>%
-    arrange(team, season, game_date, game_id) %>%
-    group_by(team, season) %>%
-    mutate(
-      # Pre-game rolling mean of this team's own last ROLLING_WINDOW_SIZE margins,
-      # strictly excluding the current game (lag by 1 before the rolling window).
-      roll_margin = {
-        lagged <- lag(margin)
-        sapply(seq_along(lagged), function(i) {
-          lo <- max(1, i - ROLLING_WINDOW_SIZE)
-          window_vals <- lagged[lo:i]
-          if (i <= 1 || all(is.na(window_vals))) NA_real_ else mean(window_vals, na.rm = TRUE)
-        })
-      }
-    ) %>%
-    ungroup()
-
-  # Rebuild one row per game from the HOME team's perspective, joining in both
-  # teams' pre-game rolling margins (no look-ahead: roll_margin at row i used
-  # only lag()'d prior games).
-  home_rows <- team_games %>% filter(home_away == "home") %>%
-    select(game_id, season, game_date, home_team = team, away_team = opponent,
-           home_roll = roll_margin, team_winner)
-  away_rows <- team_games %>% filter(home_away == "away") %>%
-    select(game_id, away_roll = roll_margin)
-
-  games <- home_rows %>%
-    inner_join(away_rows, by = "game_id") %>%
-    filter(!is.na(home_roll), !is.na(away_roll)) %>%
-    mutate(
-      predicted_margin = (home_roll - away_roll) + HCA,
-      .pred_Win = pmin(pmax(pnorm(predicted_margin / WNBA_MARGIN_SIGMA), 1e-4), 1 - 1e-4),
-      target_home_win = if_else(team_winner == TRUE, "Win", "Loss")
-    ) %>%
-    select(game_id, season, game_date, home_team, away_team, .pred_Win, target_home_win)
+  # The model itself lives in rolling_margin_model.R (moved there unchanged so
+  # build_forecast_ledger.R can reuse it for 2026 backtest rows).
+  games <- rolling_margin_game_predictions(readRDS(CACHE_TEAM_BOX),
+                                           window_size = ROLLING_WINDOW_SIZE,
+                                           sigma = WNBA_MARGIN_SIGMA,
+                                           hca = HCA)
 
   attr(games, "model_description") <- paste0(
     "Substitute calibration input (P3b): pre-game rolling-margin model ",

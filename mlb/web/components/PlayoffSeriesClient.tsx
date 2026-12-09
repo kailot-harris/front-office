@@ -13,7 +13,6 @@ import { RotationMatchupCard } from '@/components/RotationMatchupCard';
 import { HowToRead } from '@/components/HowToRead';
 import { GlossaryTerm } from '@/components/Glossary';
 import {
-  Swords,
   ArrowRightLeft,
   Sparkles,
   RefreshCw,
@@ -21,6 +20,7 @@ import {
 import { DataFreshness, payloadGeneratedAt } from '@/components/DataFreshness';
 import { DATA_SOURCES } from '@/lib/dataSources';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { TeamOptions } from '@/components/myTeams/MlbMyTeams';
 
 interface PlayoffSeriesClientProps {
   catalog: PlayoffMatchupsCatalog;
@@ -143,7 +143,7 @@ export function simulateClientFallback(
     : [0, 1, 2, 3, 0, 1, 2];
 
   const baseEloDiff = pA.baseElo != null && pB.baseElo != null ? pA.baseElo - pB.baseElo : 0;
-  const hfaElo = 24.0;
+  const hfaElo = 20.0; // = MLB_ELO_HOME_FIELD_ADVANTAGE in config.R (#231), same as the game model
   const mismatchElo =
     pA.tacticalRatings.rotationDepth != null && pB.tacticalRatings.rotationDepth != null
       ? (pA.tacticalRatings.rotationDepth - pB.tacticalRatings.rotationDepth) * 0.15
@@ -190,7 +190,7 @@ export function simulateClientFallback(
     const hfaAdj = isHome ? hfaElo : -hfaElo;
     const { starter: spA, isFallback: spAIsFallback } = resolveStarter(pA, spSlot[g]);
     const { starter: spB, isFallback: spBIsFallback } = resolveStarter(pB, spSlot[g]);
-    const rgsDiff = spA.rGS != null && spB.rGS != null ? 4.7 * (spA.rGS - spB.rGS) : 0;
+    const rgsDiff = spA.rGS != null && spB.rGS != null ? 3.5 * (spA.rGS - spB.rGS) : 0; // 3.5 = MLB_ELO_STARTING_PITCHER_BLEND_COEF in config.R (#231)
 
     const totalDiff = baseEloDiff + hfaAdj + rgsDiff + mismatchElo;
     const pWin = 1 / (1 + Math.pow(10, -totalDiff / 400));
@@ -371,9 +371,6 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
           <div>
             <div className="flex items-center gap-2 mb-1.5">
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 flex items-center gap-1 font-mono">
-                <Swords className="w-3.5 h-3.5" /> Postseason Matchup Engine
-              </span>
               <span className="text-xs text-slate-400 font-mono">10,000 Monte Carlo Series</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
@@ -446,11 +443,16 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
               onChange={(e) => setTeamACode(e.target.value)}
               className="w-full bg-transparent text-white font-bold text-sm sm:text-base focus:outline-none cursor-pointer truncate"
             >
-              {teamsList.map((t) => (
-                <option key={t.teamAbbr} value={t.teamAbbr} className="bg-surface-raised text-white">
-                  {t.fullName} ({t.regularWins} Proj Wins)
-                </option>
-              ))}
+              {/* My Teams (front-office#316): followed teams first; unchanged when none. */}
+              <TeamOptions
+                items={teamsList}
+                teamOf={(t) => t.teamAbbr}
+                renderOption={(t) => (
+                  <option key={t.teamAbbr} value={t.teamAbbr} className="bg-surface-raised text-white">
+                    {t.fullName} ({t.regularWins} Proj Wins)
+                  </option>
+                )}
+              />
             </select>
             <div className="flex items-center gap-2 text-[11px] text-slate-400 font-mono mt-0.5">
               <span>Elo: <strong className="text-white">{profileA.baseElo}</strong></span>
@@ -504,11 +506,16 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
               onChange={(e) => setTeamBCode(e.target.value)}
               className="w-full bg-transparent text-white font-bold text-sm sm:text-base focus:outline-none cursor-pointer truncate"
             >
-              {teamsList.map((t) => (
-                <option key={t.teamAbbr} value={t.teamAbbr} className="bg-surface-raised text-white">
-                  {t.fullName} ({t.regularWins} Proj Wins)
-                </option>
-              ))}
+              {/* My Teams (front-office#316): followed teams first; unchanged when none. */}
+              <TeamOptions
+                items={teamsList}
+                teamOf={(t) => t.teamAbbr}
+                renderOption={(t) => (
+                  <option key={t.teamAbbr} value={t.teamAbbr} className="bg-surface-raised text-white">
+                    {t.fullName} ({t.regularWins} Proj Wins)
+                  </option>
+                )}
+              />
             </select>
             <div className="flex items-center gap-2 text-[11px] text-slate-400 font-mono mt-0.5">
               <span>Elo: <strong className="text-white">{profileB.baseElo}</strong></span>

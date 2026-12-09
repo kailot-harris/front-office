@@ -83,14 +83,20 @@
       "lifecycle": "season_final",
       "season": 2026,
       "final_through_date": "2026-10-31",
-      "frozen_sha256": "1c4dafee7f73f1523368a70fb388213d6b41e735f36a8fb7f5c202d1962659be",
-      "frozen_at": "2026-12-07T20:22:54Z",
+      "frozen_sha256": "e6a68abfc323ee055ad4cd89875980ecea692d1d1c51c7f46834e180d712634c",
+      "frozen_at": "2026-12-08T15:29:41Z",
       "replacements": [
         {
           "frozen_sha256": "85b15dcef22cce5bbe3df51a7aaf16e0e60b394183a0004138c71a738e2d0595",
           "frozen_at": "2026-11-24T05:20:02Z",
           "replaced_at": "2026-12-07T20:22:54Z",
           "reason": "finer residual bins out to +/-0.8 (#312)"
+        },
+        {
+          "frozen_sha256": "1c4dafee7f73f1523368a70fb388213d6b41e735f36a8fb7f5c202d1962659be",
+          "frozen_at": "2026-12-07T20:22:54Z",
+          "replaced_at": "2026-12-08T15:29:41Z",
+          "reason": "Add brierSkillScore (1 - Brier/0.25, the NBA field) after brierScore; every other figure is unchanged, verified by tools/add_diagnostics_skill_score.R against a rebuild from the same calibration set"
         }
       ]
     },

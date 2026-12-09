@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="assets/site-header.css" />
   <link rel="stylesheet" href="assets/landing/digest.css" />
   <link rel="stylesheet" href="assets/landing/gifs.css" />
+  <link rel="stylesheet" href="assets/landing/search.css" />
   <link rel="canonical" href="https://kailot-harris.github.io/front-office/" />
   <!-- robots.txt can only be honored at the domain root for a GitHub Pages
        project site (outside this repo's control), so this <link> is the
@@ -560,6 +561,16 @@
     <p class="hero-subheader">Multi-Sport Probabilistic Engine • 2026 Slate</p>
   </header>
   <main id="main">
+  <!-- Site search (front-office#317): needs JavaScript, so it stays hidden without it.
+       The index (search-index.json, built at deploy) is fetched on first focus. -->
+  <form id="fo-search" class="fo-search" role="search" aria-label="Site" hidden>
+    <label class="fo-search__label-text" for="fo-search-input">Search teams, players and pages <span class="fo-search__hint">(press <kbd>/</kbd>)</span></label>
+    <input id="fo-search-input" class="fo-search__input" type="search" autocomplete="off" spellcheck="false"
+           role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="fo-search-list"
+           aria-describedby="fo-search-status" data-index="search-index.json" placeholder="e.g. Celtics, Caitlin Clark, Playoff Simulator" />
+    <div id="fo-search-list" class="fo-search__list" role="listbox" aria-label="Search results" hidden></div>
+    <p id="fo-search-status" class="fo-sr-only" role="status" aria-live="polite"></p>
+  </form>
   <div class="hero-container">
     <!-- ===================== Trophy Hero Showcase ===================== -->
     <section class="trophy-showcase" data-sport="nfl"
@@ -751,6 +762,8 @@
   <script src="assets/landing/staleness.js" defer></script>
   <script src="assets/landing/digest.js" defer></script>
   <script src="assets/landing/gifs.js" defer></script>
+  <script src="assets/fo-my-teams.js" defer></script>
+  <script src="assets/landing/search.js" defer></script>
   <script>
     (function initTrophyShowcase() {
       var showcase = document.querySelector('.trophy-showcase');

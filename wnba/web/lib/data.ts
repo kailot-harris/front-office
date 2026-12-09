@@ -87,6 +87,7 @@ export function getDiagnostics(): ModelDiagnostics {
       totalResolvedGames: 0,
       overallAccuracy: null,
       brierScore: null,
+      brierSkillScore: null,
       logLoss: null,
       homeWinRate: null,
       calibration: [],

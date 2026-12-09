@@ -29,6 +29,7 @@ import { DataFreshness, payloadGeneratedAt } from '@/components/DataFreshness';
 import { DATA_SOURCES } from '@/lib/dataSources';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import { PlayerName } from '@/components/playerDetail/PlayerName';
+import { TeamOptions } from '@/components/myTeams/MlbMyTeams';
 
 interface SpatialAnalyticsClientProps {
   data: StatcastSpatialData;
@@ -201,9 +202,6 @@ export const SpatialAnalyticsClient: React.FC<SpatialAnalyticsClientProps> = ({
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 relative z-10">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/10 text-sky-400 border border-sky-500/20">
-                Statcast Spatial Engine
-              </span>
               <span className="text-xs text-slate-400">
                 High-Resolution Optical & Radar Tracking
               </span>
@@ -342,11 +340,16 @@ export const SpatialAnalyticsClient: React.FC<SpatialAnalyticsClientProps> = ({
                   onChange={(e) => setSelectedPark(e.target.value)}
                   className="bg-surface border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-sky-500"
                 >
-                  {Object.entries(data.tier1_spray.park_dimensions).map(([code, p]) => (
-                    <option key={code} value={code}>
-                      {p.team === 'MLB' ? 'League Average (30 Parks)' : `${p.team} - ${p.park}`}
-                    </option>
-                  ))}
+                  {/* My Teams (front-office#316): followed teams' parks first; unchanged when none. */}
+                  <TeamOptions
+                    items={Object.entries(data.tier1_spray.park_dimensions)}
+                    teamOf={([, p]) => (p.team === 'MLB' ? null : p.team)}
+                    renderOption={([code, p]) => (
+                      <option key={code} value={code}>
+                        {p.team === 'MLB' ? 'League Average (30 Parks)' : `${p.team} - ${p.park}`}
+                      </option>
+                    )}
+                  />
                 </select>
               </div>
 

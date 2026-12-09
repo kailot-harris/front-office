@@ -5,6 +5,7 @@ import { TeamEpaProfile } from '@/lib/types';
 import { TeamLogo } from '@/components/TeamLogo';
 import { Layers, Clock } from 'lucide-react';
 import { tablistKeys } from '@/lib/a11y';
+import { followedPointStyle, useNflFollowed } from '@/components/myTeams/NflMyTeams';
 
 interface EpaQuadrantScatterProps {
   teams: TeamEpaProfile[];
@@ -21,6 +22,8 @@ export const EpaQuadrantScatter: React.FC<EpaQuadrantScatterProps> = ({
 }) => {
   const [selectedConf, setSelectedConf] = useState<'All' | 'AFC' | 'NFC'>('All');
   const [hoveredTeam, setHoveredTeam] = useState<TeamEpaProfile | null>(null);
+  // My Teams (front-office#314): a followed team's badge is larger and ringed (shared followedPoint).
+  const { isFollowed } = useNflFollowed();
 
   const filteredTeams = useMemo(() => {
     return teams.filter((t) => (selectedConf === 'All' ? true : t.conference === selectedConf));
@@ -152,10 +155,12 @@ export const EpaQuadrantScatter: React.FC<EpaQuadrantScatterProps> = ({
             const topPct = getYPercent(team.def_epa_per_play);
             const isHovered = hoveredTeam?.team === team.team;
             const isSelected = selectedTeam === team.team;
+            const followed = isFollowed(team.team);
 
             return (
               <div
                 key={team.team}
+                data-followed={followed ? 'true' : undefined}
                 onClick={() => onSelectTeam && onSelectTeam(team)}
                 onMouseEnter={() => setHoveredTeam(team)}
                 onMouseLeave={() => setHoveredTeam(null)}
@@ -175,6 +180,7 @@ export const EpaQuadrantScatter: React.FC<EpaQuadrantScatterProps> = ({
                       ? 'bg-slate-800 ring-2 ring-emerald-400 shadow-lg'
                       : 'bg-surface-raised/90 border border-slate-700/70 hover:border-emerald-400'
                   }`}
+                  style={followedPointStyle(followed)}
                 >
                   <TeamLogo team={team.team} size="sm" />
                 </div>

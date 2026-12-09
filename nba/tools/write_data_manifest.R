@@ -53,6 +53,7 @@ DM_DESCRIPTIONS <- list(
   "clutch_leverage_metrics.json"     = "Player performance in high-pressure, late-game moments (True Clutch Index page).",
   "coaching_metrics.json"            = "Coaching ratings and percentiles by team (Coaching Staffs page).",
   "defensive_metrics.json"           = "Player and team defensive ratings (Defense page).",
+  "forecast_ledger.json"             = "Every game's pre-game home win probability with the time it was made, two simple baselines and the result, kept append-only and marked genuine (made before tip-off) or backtest (Four-Model Scoreboard).",
   "landing_digest.json"              = "League summary for the site's landing page: today's and yesterday's games, the model's record and biggest movers.",
   "leader_methodology.json"          = "How the player leaderboards are calculated (leaderboard methodology page).",
   "live_params.json"                 = "Model settings used to compute live in-game win probability.",
@@ -64,6 +65,7 @@ DM_DESCRIPTIONS <- list(
   "offseason_transactions.json"      = "Offseason trades, signings and releases (Offseason Moves page).",
   "player_dna_profiles.json"         = "Player skill percentiles and most similar players (Player DNA & Peer Comps page).",
   "player_leaders.json"              = "Season player leaderboards.",
+  "player_wpa.json"                  = "Season win probability added per player: offence, defence and on-floor shared parts with neutral values (Players page and player panel).",
   "playoff_series_matchups.json"     = "Playoff series matchups and simulated series outcomes (Playoff Simulator page).",
   "projections_diagnostics.json"     = "Forecast accuracy grading against actual results (Diagnostics page).",
   "projections_models_metadata.json" = "Descriptions and settings of the forecast models.",
@@ -72,8 +74,10 @@ DM_DESCRIPTIONS <- list(
   "shots_index.json"                 = "List of players with shot chart data, with shot counts (Shot Charts page).",
   "shots_metadata.json"              = "League shooting averages by court zone and the shot sample's dates (Shot Charts page).",
   "team_crosswalk.json"              = "Team names, abbreviations and IDs used across the data files.",
+  "teams_index.json"                 = "Every team's code, full name, short name and ESPN abbreviation, for choosing teams to follow (My Teams).",
   "variant_comparison.json"          = "Side-by-side results of alternative model versions (Model Variants page).",
-  "visual_media_index.json"          = "Index of charts and animations (Visual Gallery page)."
+  "visual_media_index.json"          = "Index of charts and animations (Visual Gallery page).",
+  "wpa_methodology.json"             = "How season win probability added is measured: reliability curves, minimums and proposed method choices (Players page)."
 )
 
 # Per-dataset specification. Every top-level payload must be listed; a payload
@@ -97,6 +101,7 @@ DM_SPEC <- list(
   "coaching_metrics.json"            = list(builder = "build_coaching_dataset.R",   max_lag_days = 2L,
     coverage_note = "Per-staff ratings; content carries no game date."),
   "defensive_metrics.json"           = list(builder = "build_defense_dataset.R",    max_lag_days = 2L),
+  "forecast_ledger.json"             = list(builder = "build_forecast_ledger.R",    max_lag_days = 2L),
   "landing_digest.json"              = list(builder = "build_landing_digest.R", max_lag_days = 2L,
     coverage_note = "No final game in the digest's yesterday list (off day or off-season)."),
   "matchups_slates.json"             = list(builder = "build_matchups_dataset.R",   max_lag_days = 2L),
@@ -106,10 +111,15 @@ DM_SPEC <- list(
   "leader_methodology.json"          = list(builder = "build_leader_methodology.R", max_lag_days = 0L,
     static_reason = "Frozen leader reliability study results plus config.R owner minimums (study run date and source commit inside the file); built by tools/build_leader_methodology.R when the study or minimums change, never by the daily pipeline."),
   "player_leaders.json"              = list(builder = "build_player_leaders.R",     max_lag_days = 2L),
+  # Season WPA (front-office#343): rebuilt by the nightly archive workflow and the pipeline.
+  "player_wpa.json"                  = list(builder = "build_wpa_dataset.R",        max_lag_days = 2L),
+  "wpa_methodology.json"             = list(builder = "build_wpa_dataset.R",        max_lag_days = 2L),
   "live_params.json"                 = list(builder = "export_live_params.R",       max_lag_days = 2L,
     coverage_note = "Model constants from config.R / R/elo.R (NBA_analytics#350); content carries no game date."),
   "team_crosswalk.json"              = list(builder = "export_live_params.R",       max_lag_days = 2L,
     coverage_note = "ESPN <-> pipeline team crosswalk (NBA_analytics#350); content carries no game date."),
+  "teams_index.json"                 = list(builder = "export_teams_index.R",       max_lag_days = 2L,
+    coverage_note = "My Teams index from team_crosswalk.json (front-office#313); content carries no game date."),
   "visual_media_index.json"          = list(builder = "export_visual_media_index.R", max_lag_days = 2L,
     coverage_note = "Media inventory (per-item build stamps); content carries no game date."),
   "player_dna_profiles.json"         = list(builder = "build_player_dna_dataset.R", max_lag_days = 2L),
@@ -173,6 +183,8 @@ DM_COVERAGE <- list(
   "shots_metadata.json"          = .dm_date_field("through_date"),
   "momentum_board.json"          = .dm_date_field("through_date"),
   "player_leaders.json"          = .dm_date_field("through_date"),
+  "player_wpa.json"              = .dm_date_field("through_date"),
+  "wpa_methodology.json"         = .dm_date_field("through_date"),
   "landing_digest.json" = function(j) {
     # Latest FINAL game in yesterday[]: never generated_at or slate_date.
     d <- vapply(j$yesterday %||% list(), function(g)
@@ -180,6 +192,15 @@ DM_COVERAGE <- list(
     d <- d[!is.na(d)]
     list(date = if (length(d)) as.character(max(as.Date(d))) else NA_character_,
          source = "payload:yesterday[final].game_date")
+  },
+  "forecast_ledger.json" = function(j) {
+    # Latest game date with a final result in the ledger.
+    d <- vapply(j$rows %||% list(), function(r)
+      if (is.logical(r$home_won) && length(r$home_won) == 1L && !is.na(r$home_won)) as.character(r$game_date) else NA_character_,
+      character(1))
+    d <- d[!is.na(d)]
+    list(date = if (length(d)) as.character(max(as.Date(d))) else NA_character_,
+         source = "payload:rows[home_won].game_date")
   },
   "matchups_slates.json" = function(j) {
     d <- vapply(j$matchups %||% list(), function(m)

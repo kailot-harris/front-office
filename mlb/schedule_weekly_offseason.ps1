@@ -128,6 +128,37 @@ if ($buildProcess.ExitCode -ne 0) {
     exit $buildProcess.ExitCode
 }
 
+# Step 2b: Forecast ledger (MLB-Analytics#217): fill in results and restamp the
+# live forecast_ledger.json so Step 3's freshness gates see it as current.
+Write-PipelineLog "INFO" "Step 2b: Running tools/build_forecast_ledger.R..."
+$ledgerProcess = Start-Process -FilePath $Rscript -ArgumentList @("--vanilla", "tools/build_forecast_ledger.R") -NoNewWindow -Wait -PassThru -RedirectStandardOutput (Join-Path $LogDir "offseason_ledger_stdout.tmp") -RedirectStandardError (Join-Path $LogDir "offseason_ledger_stderr.tmp")
+foreach ($tmp in @("offseason_ledger_stdout.tmp", "offseason_ledger_stderr.tmp")) {
+    if (Test-Path (Join-Path $LogDir $tmp)) {
+        Get-Content (Join-Path $LogDir $tmp) | Add-Content -Path $LogFile -Encoding utf8
+        Remove-Item (Join-Path $LogDir $tmp) -Force
+    }
+}
+if ($ledgerProcess.ExitCode -ne 0) {
+    Write-PipelineLog "ERROR" "tools/build_forecast_ledger.R failed with exit code $($ledgerProcess.ExitCode)."
+    exit $ledgerProcess.ExitCode
+}
+
+# Step 2c: My Teams team list (front-office#316): rebuild teams_index.json, a live
+# file off-season too (WEB_DATA_FILES_OFFSEASON), so Step 3's freshness gates see it
+# as current. Offline: it reads tools/export_web_data.R and the published data only.
+Write-PipelineLog "INFO" "Step 2c: Running tools/build_teams_index.R..."
+$teamsIndexProcess = Start-Process -FilePath $Rscript -ArgumentList @("--vanilla", "tools/build_teams_index.R") -NoNewWindow -Wait -PassThru -RedirectStandardOutput (Join-Path $LogDir "offseason_teams_index_stdout.tmp") -RedirectStandardError (Join-Path $LogDir "offseason_teams_index_stderr.tmp")
+foreach ($tmp in @("offseason_teams_index_stdout.tmp", "offseason_teams_index_stderr.tmp")) {
+    if (Test-Path (Join-Path $LogDir $tmp)) {
+        Get-Content (Join-Path $LogDir $tmp) | Add-Content -Path $LogFile -Encoding utf8
+        Remove-Item (Join-Path $LogDir $tmp) -Force
+    }
+}
+if ($teamsIndexProcess.ExitCode -ne 0) {
+    Write-PipelineLog "ERROR" "tools/build_teams_index.R failed with exit code $($teamsIndexProcess.ExitCode)."
+    exit $teamsIndexProcess.ExitCode
+}
+
 # Step 3: Publish web artifacts and promote staged baseline
 $publishModeFlag = if ($Mode -eq 'publish') { "--publish" } else { "--dry-run" }
 Write-PipelineLog "INFO" "Step 3: Running tools/publish_web.R $publishModeFlag --mode=offseason..."

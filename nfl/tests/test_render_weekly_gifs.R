@@ -235,5 +235,22 @@ run_render_weekly_gifs(empty_media, scripts = good, in_season = TRUE, now = Sys.
                        status_path = file.path(tmp, "st4.json"), outcome_path = outcome)
 ok("exit-0 script that left an old cache file is not copied", !gif_cache_copy_ok("gif_good.gif", stale_ok, outcome)$copy)
 
+# --- a forced run records its START as run_at (2026-12-09) ---
+# With `now` left to its default, a forced run used to evaluate it only after the renders,
+# so run_at was the END time and the exporter refused every GIF the run had just written.
+slow_out <- file.path(tmp, "slow_written.txt")
+slow <- file.path(tmp, "gif_slow.R")
+writeLines(sprintf('Sys.sleep(4); writeLines("ok", "%s")', gsub("\\\\", "/", slow_out)), slow)
+oc_start <- file.path(tmp, "outcome_start.json")
+Sys.setenv(FO_FORCE_GIF_RENDER = "1")
+run_render_weekly_gifs(empty_media, scripts = slow, in_season = FALSE,
+                       status_path = file.path(tmp, "st_start.json"), outcome_path = oc_start, builders = list())
+Sys.unsetenv("FO_FORCE_GIF_RENDER")
+start_at <- as.POSIXct(jsonlite::fromJSON(oc_start)$run_at, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+ok("forced run with default now: run_at is before the script's output was written",
+   file.exists(slow_out) && !is.na(start_at) && start_at <= file.mtime(slow_out) - 2)
+ok("forced run with default now: the fresh output passes the exporter's copy check",
+   gif_cache_copy_ok("gif_slow.gif", slow_out, oc_start)$copy)
+
 if (failures > 0L) { cat(sprintf("%d failure(s)\n", failures)); quit(status = 1L) }
 cat("All render_weekly_gifs tests passed\n")

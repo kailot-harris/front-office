@@ -58,7 +58,7 @@ export function TeamPageLayout({
     .sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
   return (
     <article className="fo-team-page" data-testid="team-page" data-team={team}>
-      <style>{LAYOUT_CSS}</style>
+      <style dangerouslySetInnerHTML={{ __html: LAYOUT_CSS }} />
       {backHref ? (
         <Link className="fo-team-back" href={backHref}>
           All teams
