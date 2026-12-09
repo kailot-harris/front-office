@@ -16,6 +16,7 @@ import { MethodologyLink } from './MethodologyNotes';
 import { activateOnKey, ariaSort } from '@/lib/a11y';
 import { DataStamp } from '@/components/DataStamp';
 import { DATA_SOURCES, generatedAtOf } from '@/lib/dataStamp';
+import { TeamOptions } from '@/components/myTeams/NflMyTeams';
 
 type QbWithId = QbProfile & { player_id?: string | null };
 
@@ -285,11 +286,16 @@ export default function PlayersClient({ initialQbs, dataGeneratedAt }: PlayersCl
             className="bg-surface border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500 font-mono"
           >
             <option value="ALL">All 32 Teams</option>
-            {teams.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
+            {/* My Teams (front-office#314): followed teams first. */}
+            <TeamOptions
+              items={teams}
+              teamOf={(t) => t}
+              renderOption={(t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              )}
+            />
           </select>
         </div>
       </div>

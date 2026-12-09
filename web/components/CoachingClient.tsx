@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react';
 import { CoachingDataset, CoachingFigure, CoachProfile } from '@/lib/types';
 import { TeamLogo } from './TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { FollowedTeamMark, NflFollowedStyles, followedRow, useNflFollowed } from '@/components/myTeams/NflMyTeams';
 import { Search, Zap, Clock, SlidersHorizontal, ChevronRight, Download } from 'lucide-react';
 import { exportToCsv } from '@/lib/exportToCsv';
 import { GlossaryTerm } from './Glossary';
@@ -187,6 +188,8 @@ export default function CoachingClient({ data }: CoachingClientProps) {
   const [selectedCoach, setSelectedCoach] = useState<CoachProfile | null>(null);
   const [sortField, setSortField] = useState<FigureKey | 'tenure_seasons'>('fourth_down_go_rate');
   const [sortAsc, setSortAsc] = useState(false);
+  // My Teams (front-office#314): followed rows are marked once the stored list is read.
+  const { isFollowed } = useNflFollowed();
 
   const filteredCoaches = useMemo(() => {
     const q = searchQuery.toLowerCase();
@@ -259,6 +262,7 @@ export default function CoachingClient({ data }: CoachingClientProps) {
 
   return (
     <div className="space-y-8">
+      <NflFollowedStyles />
       {/* Header */}
       <div className="relative pb-6">
         <div>
@@ -518,14 +522,20 @@ export default function CoachingClient({ data }: CoachingClientProps) {
                   <tr
                     key={c.team}
                     onClick={() => setSelectedCoach(c)}
-                    className={`hover:bg-slate-800/40 transition-colors cursor-pointer ${
-                      isSelected ? 'bg-accent-950/20 border-l-2 border-accent-500' : ''
-                    }`}
+                    {...followedRow(
+                      isFollowed(c.team),
+                      `hover:bg-slate-800/40 transition-colors cursor-pointer ${
+                        isSelected ? 'bg-accent-950/20 border-l-2 border-accent-500' : ''
+                      }`,
+                    )}
                   >
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
                         <TeamLink team={c.team}><TeamLogo team={c.team} size="xs" /></TeamLink>
-                        <span className="font-bold text-white">{c.team}</span>
+                        <span className="font-bold text-white">
+                          {c.team}
+                          <FollowedTeamMark team={c.team} />
+                        </span>
                       </div>
                     </td>
                     <td className="px-3 py-3 font-sans">

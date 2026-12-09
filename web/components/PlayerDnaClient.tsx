@@ -19,6 +19,7 @@ import { DATA_SOURCES } from '@/lib/dataStamp';
 import { PlayerName } from '@/components/playerDetail/PlayerName';
 import { RadarChart } from '@/components/playerDetail/DnaRadarChart';
 import { PlayerDetailProvider, usePlayerDetail } from '@/components/playerDetail/PlayerDetailContext';
+import { TeamOptions } from '@/components/myTeams/NflMyTeams';
 
 interface PlayerDnaClientProps {
   initialProfiles: PlayerDnaProfile[];
@@ -229,11 +230,16 @@ function PlayerDnaContent({ initialProfiles, totalCount, season, throughWeek, ge
             className="px-3 py-1.5 text-xs font-mono bg-slate-950 border border-slate-800 rounded-lg text-slate-200 focus:outline-none focus:border-emerald-500"
           >
             <option value="ALL">All 32 Teams</option>
-            {teams.map((tm) => (
-              <option key={tm} value={tm}>
-                {tm}
-              </option>
-            ))}
+            {/* My Teams (front-office#314): followed teams first. */}
+            <TeamOptions
+              items={teams}
+              teamOf={(tm) => tm}
+              renderOption={(tm) => (
+                <option key={tm} value={tm}>
+                  {tm}
+                </option>
+              )}
+            />
           </select>
         </div>
       </div>

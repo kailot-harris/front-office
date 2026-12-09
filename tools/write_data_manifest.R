@@ -98,6 +98,7 @@ DM_DESCRIPTIONS <- list(
   "playoff_picture.json"         = "Simulated playoff seeds and bubble teams for each conference (Playoff Simulator page).",
   "salary_cap_profiles.json"     = "Team salary cap space and top contracts (Payroll & Cap page).",
   "standings_projections.json"   = "Projected standings from the season simulation (Season Standings page).",
+  "teams_index.json"             = "Every NFL team's abbreviation, full name and nickname, the list the My Teams picker offers.",
   "team_epa_profiles.json"       = "Team expected points added (EPA) and success rates on offense and defense (Team Ratings & EPA page).",
   "variant_comparison.json"      = "Side-by-side results of alternative model versions (Model Variants page).",
   "visual_media_index.json"      = "Index of charts and animations (Visual Gallery page)."
@@ -177,6 +178,8 @@ DATA_MANIFEST_SPECS <- list(
     note = "Annual cap snapshot; carries no game date"),
   "standings_projections.json" = list(builder = "export_web_datasets.R",
     note = "Team ratings and projections carry games_played counts, not game dates"),
+  "teams_index.json" = list(builder = "tools/build_teams_index.R",
+    note = "Team list for My Teams; carries no game date"),
   "team_epa_profiles.json" = list(builder = "export_web_datasets.R",
     note = "Rolling team EPA profiles; carries no game date"),
   "visual_media_index.json" = list(builder = "export_web_datasets.R",
