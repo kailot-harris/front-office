@@ -110,10 +110,6 @@ const ClutchContent: React.FC<ClutchClientProps> = ({ initialProfiles }) => {
       <div className="p-6 rounded-2xl bg-gradient-to-r from-rose-950/40 via-slate-900 to-amber-950/30 border border-rose-900/40 shadow-xl">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-400 text-xs font-semibold">
-              <Flame className="w-3.5 h-3.5 text-rose-400" />
-              WNBA True Clutch Performance
-            </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
               High-Leverage Execution & Pressure Resilience
             </h1>

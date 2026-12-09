@@ -4,7 +4,6 @@ import React, { useState, useMemo } from 'react';
 import { WnbaCbaLeagueOverview } from '@/lib/cbaTypes';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import {
-  Coins,
   Search,
   Users,
   AlertTriangle,
@@ -83,10 +82,6 @@ export const CapSheetClient: React.FC<CapSheetClientProps> = ({ initialData }) =
       <div className="p-6 rounded-2xl bg-gradient-to-r from-amber-950/40 via-slate-900 to-indigo-950/40 border border-amber-900/40 shadow-xl">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-semibold">
-              <Coins className="w-3.5 h-3.5 text-amber-400" />
-              WNBA CBA &amp; Hard Salary Cap
-            </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
               CBA Structural Cap Reference
             </h1>
