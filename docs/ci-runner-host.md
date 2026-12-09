@@ -122,6 +122,22 @@ npx playwright install-deps chromium   # NFL and NBA browser tests
 `libmagick++-dev` is needed by the NBA R tests. Add other R system libraries
 here if an R job fails on a missing header.
 
+### Waiting for the apt lock
+
+With two runners per repo and three lock slots (§7), two `web` jobs can run
+`npx playwright install --with-deps chromium` at the same moment. Both call
+`apt-get`, and the second one used to fail at once with `Could not get lock
+/var/lib/dpkg/lock-frontend`. To make apt wait for the lock instead, create
+`/etc/apt/apt.conf.d/90-ci-lock-wait` as root, containing exactly:
+
+```
+DPkg::Lock::Timeout "300";
+```
+
+Check with `apt-config dump | grep -i Lock::Timeout`, which should print
+`DPkg::Lock::Timeout "300";`. apt reads the file on every call, so no runner
+restart is needed.
+
 ## 5. sudo decision
 
 Some CI steps call `sudo` (`apt-get install`, `playwright install
