@@ -5,6 +5,7 @@ import { PlayerProjection } from '@/lib/types';
 import { Search, AlertTriangle, ArrowUpDown, Filter, Sparkles, UserCheck, Download } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { TeamOptions } from '@/components/myTeams/wnbaMyTeams';
 import { exportToCsv } from '@/lib/exportToCsv';
 import { sortableTh } from '@/lib/a11y';
 import { PlayerName } from '@/components/playerDetail/PlayerName';
@@ -177,11 +178,7 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players }) => {
             className="bg-surface border border-slate-800 text-xs text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-500"
           >
             <option value="All">All Teams</option>
-            {teams.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
+            <TeamOptions teams={teams} />
           </select>
 
           {/* Position filter */}

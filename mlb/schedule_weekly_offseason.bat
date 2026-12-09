@@ -281,11 +281,21 @@ REM Step 2b: Forecast ledger (MLB-Analytics#217). Fills in finished results and
 REM restamps forecast_ledger.json, which is a live file off-season too
 REM (WEB_DATA_FILES_OFFSEASON), so Step 3's freshness gates see it as current.
 echo [%DATE% %TIME%] [INFO] [schedule_weekly_offseason.bat] Step 2b: Running tools/build_forecast_ledger.R... >> "%RUN_LOG%"
-"%RSCRIPT%" --vanilla toolsuild_forecast_ledger.R >> "%RUN_LOG%" 2>&1
+"%RSCRIPT%" --vanilla tools\build_forecast_ledger.R >> "%RUN_LOG%" 2>&1
 if %ERRORLEVEL% neq 0 (
     echo [%DATE% %TIME%] [ERROR] [schedule_weekly_offseason.bat] tools/build_forecast_ledger.R failed with exit code %ERRORLEVEL%. >> "%RUN_LOG%"
     REM #103: back up the append-only files even when this step failed (see Step 2).
-    powershell -NoProfile -ExecutionPolicy Bypass -File "%PROJECT_DIR%	oolsackup_accumulated_cache.ps1" -ProjectDir "%PROJECT_DIR%" >> "%RUN_LOG%" 2>&1
+    powershell -NoProfile -ExecutionPolicy Bypass -File "%PROJECT_DIR%\tools\backup_accumulated_cache.ps1" -ProjectDir "%PROJECT_DIR%" >> "%RUN_LOG%" 2>&1
+    exit /b %ERRORLEVEL%
+)
+
+REM Step 2c: My Teams team list (front-office#316). Rebuilds teams_index.json, a live
+REM file off-season too (WEB_DATA_FILES_OFFSEASON), so Step 3's freshness gates see it
+REM as current. Offline: it reads tools/export_web_data.R and the published data only.
+echo [%DATE% %TIME%] [INFO] [schedule_weekly_offseason.bat] Step 2c: Running tools/build_teams_index.R... >> "%RUN_LOG%"
+"%RSCRIPT%" --vanilla tools/build_teams_index.R >> "%RUN_LOG%" 2>&1
+if %ERRORLEVEL% neq 0 (
+    echo [%DATE% %TIME%] [ERROR] [schedule_weekly_offseason.bat] tools/build_teams_index.R failed with exit code %ERRORLEVEL%. >> "%RUN_LOG%"
     exit /b %ERRORLEVEL%
 )
 

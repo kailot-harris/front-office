@@ -8,7 +8,6 @@ import {
 } from '@/lib/playoffTypes';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
-import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import { SEASON_SOURCES } from '@/lib/season';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
 import { MethodologyLink } from '@/components/MethodologyNotes';
@@ -26,6 +25,7 @@ import {
 } from 'lucide-react';
 import { DataFreshness } from '@/components/DataFreshness';
 import { DATA_SOURCES, payloadGeneratedAt } from '@/lib/dataSources';
+import { followedFirst, useFollowedNba } from '@/lib/myTeams';
 import { PlayerName } from '@/components/playerDetail/PlayerName';
 
 interface PlayoffSeriesClientProps {
@@ -278,6 +278,9 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
   const teamList = useMemo(() => {
     return Object.values(catalog.teams).sort((a, b) => b.regularWins - a.regularWins);
   }, [catalog.teams]);
+  // My Teams (front-office#313): followed teams first in the team pickers.
+  const isFollowed = useFollowedNba();
+  const pickerTeams = followedFirst(teamList, (t) => t.teamAbbr, isFollowed);
 
   // Selected teams and home court
   const [teamACode, setTeamACode] = useState<string>('OKC');
@@ -359,16 +362,10 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                   <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
                     7-Game Playoff Series Matchup Simulator
                   </h1>
-                  <SeasonSourceBadge
-                    season={SEASON_SOURCES.playoffSeries.season}
-                    kind="projection"
-                    label="Projected season"
-                    title={SEASON_SOURCES.playoffSeries.note}
-                  />
                 </div>
                 <DataFreshness generatedAt={payloadGeneratedAt(catalog)} source={DATA_SOURCES.playoffs} className="mt-0.5" />
                 <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
-                  Series: simulated best-of-seven playoff matchups.{' '}
+                  Series: simulated best-of-seven playoff matchups for {SEASON_SOURCES.playoffSeries.season}.{' '}
             <MethodologyLink href="/methodology/#series" />
                 </p>
               </div>
@@ -443,7 +440,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                 }}
                 className="bg-transparent text-sm font-black text-white focus:outline-none cursor-pointer tracking-tight"
               >
-                {teamList.map((tm) => (
+                {pickerTeams.map((tm) => (
                   <option key={tm.teamAbbr} value={tm.teamAbbr} className="bg-surface-raised text-white">
                     {tm.teamName} ({tm.teamAbbr}) • {tm.regularWins} W
                   </option>
@@ -515,7 +512,7 @@ export const PlayoffSeriesClient: React.FC<PlayoffSeriesClientProps> = ({ catalo
                 }}
                 className="bg-transparent text-sm font-black text-white focus:outline-none cursor-pointer tracking-tight"
               >
-                {teamList.map((tm) => (
+                {pickerTeams.map((tm) => (
                   <option key={tm.teamAbbr} value={tm.teamAbbr} className="bg-surface-raised text-white">
                     {tm.teamName} ({tm.teamAbbr}) • {tm.regularWins} W
                   </option>

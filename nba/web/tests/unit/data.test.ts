@@ -134,6 +134,9 @@ describe('lib/data.ts server data loaders', () => {
       baseGame, // pending -> ignored
       { ...baseGame, game_id: '2', is_completed: true, home_score: null, away_score: 100 }, // null score -> ignored
       { ...baseGame, game_id: '3', is_completed: true, home_score: 112, away_score: 105 },
+      // The NBA Cup championship is played but not counted in the standings -> ignored
+      { ...baseGame, game_id: '4', is_completed: true, home_score: 90, away_score: 120,
+        counts_in_standings: false, neutral_site: true, game_note: 'NBA Cup Championship' },
     ]);
 
     expect(records).toEqual({

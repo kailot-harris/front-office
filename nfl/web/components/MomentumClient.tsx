@@ -10,6 +10,7 @@ import React, { useEffect, useId, useState } from 'react';
 import Link from 'next/link';
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
+import { FollowedTeamMark, NflFollowedStyles, followedRow, useNflFollowed } from '@/components/myTeams/NflMyTeams';
 import { InfoTip } from '@/components/InfoTip';
 import { InlineDrawer } from '@/components/MethodologyNotes';
 import { DataStamp } from '@/components/DataStamp';
@@ -606,12 +607,17 @@ const BoardRow: React.FC<BoardRowProps> = ({
   const greyed = !row.ranked;
   const carried = carriedLabel(row, methods.carry_over.method);
   const td = 'px-3 py-2 whitespace-nowrap font-mono tabular-nums';
+  // My Teams (front-office#314): a followed team's row gets the shared highlight and star.
+  const { isFollowed } = useNflFollowed();
   return (
     <>
       <tr
         data-team={row.team}
         data-ranked={row.ranked ? 'true' : 'false'}
-        className={`border-t border-slate-800/70 ${greyed ? 'bg-slate-900/40 text-slate-400' : 'text-slate-200'}`}
+        {...followedRow(
+          isFollowed(row.team),
+          `border-t border-slate-800/70 ${greyed ? 'bg-slate-900/40 text-slate-400' : 'text-slate-200'}`,
+        )}
       >
         <td className="px-3 py-2">
           <button
@@ -628,7 +634,10 @@ const BoardRow: React.FC<BoardRowProps> = ({
             )}
             <TeamLogo team={row.team} size="sm" />
             <span>
-              <span className={`block font-semibold ${greyed ? 'text-slate-300' : 'text-slate-100'}`}>{row.team_name}</span>
+              <span className={`block font-semibold ${greyed ? 'text-slate-300' : 'text-slate-100'}`}>
+                {row.team_name}
+                <FollowedTeamMark team={row.team} />
+              </span>
               <span className="block text-[11px] text-slate-400 font-mono">
                 {row.record.wins}-{row.record.losses}
                 {row.record.ties > 0 ? `-${row.record.ties}` : ''}
@@ -969,6 +978,7 @@ export const MomentumClient: React.FC<{ data: MomentumPayload | null }> = ({ dat
       </p>
 
       <div ref={setScrollEl} data-testid="momentum-scroll" className="relative overflow-x-auto rounded-xl border border-slate-800">
+        <NflFollowedStyles />
         <table className="w-full min-w-[52rem] text-sm">
           <caption className="sr-only">
             Momentum board, {board.label}, sorted by {sort.label}

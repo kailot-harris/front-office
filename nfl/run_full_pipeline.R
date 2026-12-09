@@ -384,6 +384,14 @@ run_stage("export_live_params.R", "Export Live Parameters & ESPN Team Crosswalk 
           call_fn = "run_export_live_params",
           output = WEB_LIVE_LAYER_FILES)
 
+# Stage 14.0b2: My Teams team list (tools/build_teams_index.R, front-office#314).
+# Must run after Stage 14.0b (reads nfl_team_crosswalk.json). Writes teams_index.json, the
+# list the shared My Teams picker reads. Declared as this stage's own strict output (not a
+# WEB_DATA_FILES member, like live_qb_rosters.json below).
+run_stage(file.path("tools", "build_teams_index.R"), "Build My Teams Team List (teams_index.json)",
+          call_fn = "run_build_teams_index",
+          output = file.path(WEB_DATA_DIR, "teams_index.json"), strict_output = TRUE)
+
 # Stage 14.0c: Live QB rosters + QB-change shift (export_live_qb_rosters.R, NFL_analytics#282).
 # Must run after team_ratings_engine.R (the stage that decides each team's pre-game starter from
 # the depth chart; this export reads the same latest pos_rank 1 QB) and daily_ingest.R

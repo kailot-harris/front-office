@@ -5,6 +5,8 @@ import { CoachingStaffMetric } from '@/lib/coachingTypes';
 import { TeamLogo } from '@/components/TeamLogo';
 import { Crosshair, Download } from 'lucide-react';
 import { exportSvgAsPng } from '@/lib/exportSvgAsPng';
+import { followedPoint } from '@/components/fo-shared/FollowedHighlight';
+import { useFollowedNba } from '@/lib/myTeams';
 
 interface AtoEfficiencyScatterProps {
   coaches: CoachingStaffMetric[];
@@ -18,6 +20,8 @@ export const AtoEfficiencyScatter: React.FC<AtoEfficiencyScatterProps> = ({
   onSelectCoach,
 }) => {
   const [hoveredCoach, setHoveredCoach] = useState<CoachingStaffMetric | null>(null);
+  // My Teams (front-office#313): followed teams' points are larger with a ring.
+  const isFollowed = useFollowedNba();
   const containerRef = useRef<HTMLDivElement | null>(null);
 
   const handleExportPng = () => {
@@ -270,6 +274,9 @@ export const AtoEfficiencyScatter: React.FC<AtoEfficiencyScatterProps> = ({
               const cy = scaleY(c.metrics.atoOffensivePpp!);
               const isSelected = selectedCoach?.teamAbbr === c.teamAbbr;
               const isHovered = hoveredCoach?.teamAbbr === c.teamAbbr;
+              const followed = isFollowed(c.teamAbbr);
+              const fp = followedPoint(followed);
+              const baseR = isSelected ? 9 : isHovered ? 8 : 6.5;
 
               const cir = c.metrics.coachImpactRating ?? 0;
               const dotColor = cir >= 80 ? '#10b981' : cir >= 65 ? '#f59e0b' : '#64748b';
@@ -277,6 +284,7 @@ export const AtoEfficiencyScatter: React.FC<AtoEfficiencyScatterProps> = ({
               return (
                 <g
                   key={c.teamAbbr}
+                  data-followed={followed ? 'true' : undefined}
                   transform={`translate(${cx}, ${cy})`}
                   className="cursor-pointer transition-transform duration-200"
                   onClick={() => onSelectCoach(c)}
@@ -297,10 +305,10 @@ export const AtoEfficiencyScatter: React.FC<AtoEfficiencyScatterProps> = ({
 
                   {/* Core marker circle */}
                   <circle
-                    r={isSelected ? '9' : isHovered ? '8' : '6.5'}
+                    r={followed ? String(baseR * fp.radiusScale) : isSelected ? '9' : isHovered ? '8' : '6.5'}
                     fill={dotColor}
-                    stroke="#0f172a"
-                    strokeWidth="1.5"
+                    stroke={fp.stroke ?? '#0f172a'}
+                    strokeWidth={fp.strokeWidth ?? '1.5'}
                     className="transition-all"
                   />
 

@@ -89,6 +89,12 @@ export const FORECAST_LEDGER_FILE = 'forecast_ledger.json';
  * live_season_lines.contract.test.ts.
  */
 export const LIVE_SEASON_LINES_FILE = 'live_season_lines.json';
+/**
+ * My Teams team list (front-office#314) written by tools/build_teams_index.R
+ * (Stage 14.0b2) from nfl_team_crosswalk.json. Read in the browser by the shared
+ * TeamPicker (loadTeamsIndex); its contract is teamsIndex.contract.test.ts.
+ */
+export const TEAMS_INDEX_FILE = 'teams_index.json';
 /** Situation-aware live WP model (NFL_analytics#281), read by getLiveWpModel and checked by situationWpParity.test.ts. */
 export const LIVE_WP_MODEL_FILE = 'live_wp_model.json';
 

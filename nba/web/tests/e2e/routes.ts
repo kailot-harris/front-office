@@ -53,14 +53,14 @@ export const ROUTES: RouteSpec[] = [
     path: '/defense',
     title: 'Defensive Versatility',
     heading: 'Defensive Versatility',
-    dataMarkers: ['Positional Versatility', 'Rim Protection Architecture'],
+    dataMarkers: ['Defensive Versatility', 'Rim Protection Architecture'],
     expectsSearch: true,
   },
   {
     path: '/clutch',
     title: 'True Clutch',
     heading: 'Late-Game Shot Creation',
-    dataMarkers: ['True Clutch & Leverage Creation Index', 'Late-Game Shot Creation'],
+    dataMarkers: ['Leverage Index', 'Late-Game Shot Creation'],
     expectsSearch: true,
   },
   {

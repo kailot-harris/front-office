@@ -2,6 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { TeamPageLayout, type TeamPageSection } from '@/components/fo-shared/TeamPageLayout';
+import { FollowButton } from '@/components/fo-shared/FollowButton';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import { TeamFreshness } from '@/components/teamPage/TeamFreshness';
@@ -506,6 +507,10 @@ export default function TeamPage({ params }: { params: { team: string } }) {
           <>
             {data.division ? <span>{data.division}</span> : null}
             <TeamFreshness generatedAt={bundle.standingGeneratedAt} source={DATA_SOURCES.nflverse} testId="data-stamp" />
+            {/* My Teams (front-office#314): saved in this browser only; the shared button reads it after hydration. */}
+            <div className="mt-2">
+              <FollowButton sport="nfl" team={team} teamName={data.teamName} />
+            </div>
           </>
         }
         sections={sections}

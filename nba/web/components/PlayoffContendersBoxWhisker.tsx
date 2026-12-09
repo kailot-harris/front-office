@@ -5,6 +5,8 @@ import { TeamProjection } from '@/lib/types';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import { InlineDrawer } from '@/components/MethodologyNotes';
+import { FollowedMark, followedRowProps } from '@/components/fo-shared/FollowedHighlight';
+import { useFollowedNba } from '@/lib/myTeams';
 import { ChevronDown, ChevronUp, Layers, Info } from 'lucide-react';
 
 interface PlayoffContendersBoxWhiskerProps {
@@ -14,6 +16,8 @@ interface PlayoffContendersBoxWhiskerProps {
 export const PlayoffContendersBoxWhisker: React.FC<PlayoffContendersBoxWhiskerProps> = ({ teams }) => {
   const [selectedConf, setSelectedConf] = useState<'All' | 'East' | 'West'>('All');
   const [isExpanded, setIsExpanded] = useState(true);
+  // My Teams (front-office#313); the highlight styles come from the standings page.
+  const isFollowed = useFollowedNba();
 
   // Filter teams with >= 40% playoff probability
   const contenders = useMemo(() => {
@@ -153,7 +157,10 @@ export const PlayoffContendersBoxWhisker: React.FC<PlayoffContendersBoxWhiskerPr
               return (
                 <div
                   key={team.team}
-                  className="flex items-center gap-2 sm:gap-4 py-1.5 px-2 rounded-lg hover:bg-slate-800/40 transition-colors group"
+                  {...followedRowProps(isFollowed(team.team))}
+                  className={`flex items-center gap-2 sm:gap-4 py-1.5 px-2 rounded-lg hover:bg-slate-800/40 transition-colors group${
+                    isFollowed(team.team) ? ' fo-followed' : ''
+                  }`}
                 >
                   {/* Team Identity Column */}
                   <div className="w-32 sm:w-44 flex items-center gap-2 flex-shrink-0">
@@ -163,6 +170,7 @@ export const PlayoffContendersBoxWhisker: React.FC<PlayoffContendersBoxWhiskerPr
                     <div className="min-w-0">
                       <div className="font-semibold text-white text-xs truncate group-hover:text-indigo-400 transition-colors">
                         <TeamLink team={team.team}>{team.team_name}</TeamLink>
+                        {isFollowed(team.team) ? <FollowedMark /> : null}
                       </div>
                       <div className="text-[11px] sm:text-[10px] font-mono text-slate-400 flex items-center gap-1.5">
                         <span className="text-amber-400 font-bold">{team.team}</span>

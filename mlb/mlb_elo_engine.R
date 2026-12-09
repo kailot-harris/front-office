@@ -570,9 +570,19 @@ simulate_elo_walkforward <- function(sched, starters_df, park_factors_df, params
   history_df <- dplyr::bind_rows(history_rows)
 
   team_table <- tryCatch(readRDS(cache_path("id_crosswalk", "mlb_teams.rds")), error = function(e) NULL)
-  team_names_map <- if (!is.null(team_table)) {
-    active_m <- team_table %>% dplyr::filter(sport_id == 1 & !is.na(sport_id))
-    setNames(as.character(active_m$team_full_name %||% active_m$team_name), as.character(active_m$team_id))
+  # The cached table comes in two shapes: baseballr::mlb_teams() (sport_id,
+  # team_full_name) and the raw statsapi list from build_mlb_team_table() in
+  # config.R (id, name; already MLB only, sport is a nested column). A table in
+  # neither shape, or an empty one, just leaves names to the "Team <id>" fallback.
+  team_names_map <- if (is.data.frame(team_table) && nrow(team_table) > 0) {
+    active_m <- if ("sport_id" %in% names(team_table)) {
+      team_table[team_table$sport_id %in% 1, , drop = FALSE]
+    } else {
+      team_table
+    }
+    ids <- active_m$team_id %||% active_m$id
+    nms <- active_m$team_full_name %||% active_m$team_name %||% active_m$name
+    if (is.null(ids) || is.null(nms)) character() else setNames(as.character(nms), as.character(ids))
   } else {
     character()
   }

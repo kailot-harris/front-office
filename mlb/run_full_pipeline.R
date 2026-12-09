@@ -374,6 +374,20 @@ run_full_pipeline <- function(season = MLB_CURRENT_SEASON, force_refresh = FALSE
   )
 
   # ----------------------------------------------------------------------------
+  # Stage 14a: My Teams team list (tools/build_teams_index.R, front-office#316).
+  # Reads the team reference table Stage 14 uses and checks it against the
+  # projections_season_teams.json Stage 14 just wrote, so it runs after it.
+  # Also rebuilt by the off-season run (Step 2c); never frozen.
+  # ----------------------------------------------------------------------------
+  run_stage(
+    script_name   = "tools/build_teams_index.R",
+    description   = "Publish My Teams Team List (teams_index.json)",
+    call_fn       = "run_build_teams_index",
+    output        = WEB_JSON_TEAMS_INDEX,
+    require_fresh = TRUE
+  )
+
+  # ----------------------------------------------------------------------------
   # Stage 14b: Empirical Player Spatial Maps Exporter (tools/export_player_spatial_maps.R)
   # ----------------------------------------------------------------------------
   run_stage(

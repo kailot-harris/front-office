@@ -1,12 +1,10 @@
 import React, { Suspense } from 'react';
-import { Swords } from 'lucide-react';
 import { getLiveParams, getMatchupsData, getSeasonPlayerLines } from '@/lib/data';
 import { LiveTonight, type LiveTrackedGame } from '@/components/live/LiveTonight';
 import { MatchupsClient } from '@/components/MatchupsClient';
 import { DataFreshness } from '@/components/DataFreshness';
 import { DATA_SOURCES, payloadGeneratedAt } from '@/lib/dataSources';
-import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
-import { formatSeasonLabel, SEASON_SOURCES } from '@/lib/season';
+import { formatSeasonLabel } from '@/lib/season';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
 import { MethodologyLink } from '@/components/MethodologyNotes';
 
@@ -49,20 +47,10 @@ export default function MatchupsPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-accent-500/10 text-accent-400 border border-accent-500/20 font-mono flex items-center gap-1.5">
-                <Swords className="w-3.5 h-3.5" />
-                <span>Per-Game Projection Engine</span>
-              </span>
               <span className="text-xs text-slate-400 font-mono">
                 {seasonLabel} season · {dataset.available_slates.length} weekly slates ·{' '}
                 {dataset.total_games} games
               </span>
-              <SeasonSourceBadge
-                season={seasonLabel}
-                kind="projection"
-                label="Season"
-                title={SEASON_SOURCES.matchups.note}
-              />
             </div>
             <h1 className="text-3xl font-black tracking-tight text-white"><span className="text-orange-400">NBA</span> Matchups</h1>
             <DataFreshness generatedAt={payloadGeneratedAt(dataset)} source={DATA_SOURCES.matchups} className="mt-1" />

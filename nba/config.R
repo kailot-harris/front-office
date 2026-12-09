@@ -267,6 +267,10 @@ WEB_JSON_PLAYER_LEADERS              <- file.path(WEB_DATA_DIR, "player_leaders.
 # probability, and the ESPN <-> pipeline team crosswalk (NBA_TEAM_CROSSWALK below).
 WEB_JSON_LIVE_PARAMS                 <- file.path(WEB_DATA_DIR, "live_params.json")
 WEB_JSON_TEAM_CROSSWALK              <- file.path(WEB_DATA_DIR, "team_crosswalk.json")
+# My Teams index (front-office#313, MT-2): one row per team (team, name, short_name,
+# espn_abbr), derived from team_crosswalk.json plus NBA_TEAM_FULL_NAMES below by
+# tools/export_teams_index.R. The shared team picker reads it from every sport app.
+WEB_JSON_TEAMS_INDEX                 <- file.path(WEB_DATA_DIR, "teams_index.json")
 # Weekly momentum rank snapshots (NBA_analytics#237), tracked in git like
 # data/history/ratings_history.csv; written by build_momentum_dataset.R.
 MOMENTUM_RANK_HISTORY <- file.path(PROJECT_DIR, "data", "history", "momentum_rank_history.csv")
@@ -300,7 +304,8 @@ WEB_DATA_FILES <- c(
   WEB_JSON_MOMENTUM_BOARD,
   WEB_JSON_PLAYER_LEADERS,
   WEB_JSON_LIVE_PARAMS,
-  WEB_JSON_TEAM_CROSSWALK
+  WEB_JSON_TEAM_CROSSWALK,
+  WEB_JSON_TEAMS_INDEX
 )
 
 # ---------------------------------------------------------------------------
@@ -397,6 +402,22 @@ NBA_TEAM_CROSSWALK <- data.frame(
                          "76ers", "Suns", "Trail Blazers", "Kings", "Spurs", "Raptors",
                          "Jazz", "Wizards"),
   stringsAsFactors = FALSE
+)
+# NBA_TEAM_FULL_NAMES (front-office#313, MT-2): full team name per pipeline team code,
+#   the `name` field of teams_index.json. Same names as web/lib/teams.ts
+#   NBA_TEAMS_METADATA[*].fullName (web/tests/contracts/teams_index.contract.test.ts
+#   checks they agree); tests/test_teams_index_export.R checks every crosswalk team has one.
+NBA_TEAM_FULL_NAMES <- c(
+  ATL = "Atlanta Hawks",          BOS = "Boston Celtics",         BKN = "Brooklyn Nets",
+  CHA = "Charlotte Hornets",      CHI = "Chicago Bulls",          CLE = "Cleveland Cavaliers",
+  DAL = "Dallas Mavericks",       DEN = "Denver Nuggets",         DET = "Detroit Pistons",
+  GSW = "Golden State Warriors",  HOU = "Houston Rockets",        IND = "Indiana Pacers",
+  LAC = "LA Clippers",            LAL = "Los Angeles Lakers",     MEM = "Memphis Grizzlies",
+  MIA = "Miami Heat",             MIL = "Milwaukee Bucks",        MIN = "Minnesota Timberwolves",
+  NOP = "New Orleans Pelicans",   NYK = "New York Knicks",        OKC = "Oklahoma City Thunder",
+  ORL = "Orlando Magic",          PHI = "Philadelphia 76ers",     PHX = "Phoenix Suns",
+  POR = "Portland Trail Blazers", SAC = "Sacramento Kings",       SAS = "San Antonio Spurs",
+  TOR = "Toronto Raptors",        UTA = "Utah Jazz",              WAS = "Washington Wizards"
 )
 # ROTATION_PILOT_TEAMS: teams with live rotation pages (pilot_active in
 #   rotations/index.json). The name is kept from the two-team pilot so the JSON

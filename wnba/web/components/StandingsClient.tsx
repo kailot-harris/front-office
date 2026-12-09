@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { FollowedTeamMark, MyTeamsStyles, followedRow, useFollowedTeam } from '@/components/myTeams/wnbaMyTeams';
 import { PlayoffContendersBoxWhisker } from '@/components/PlayoffContendersBoxWhisker';
 import { exportToCsv } from '@/lib/exportToCsv';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
@@ -113,6 +114,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
     initialMode === 'reality' ? 'performance_delta' : 'ensemble_mean_wins',
   );
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
+  const isFollowed = useFollowedTeam();
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -318,6 +320,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
 
   return (
     <div className="space-y-6">
+      <MyTeamsStyles />
       <HowToRead pageKey="standings">
         Each team&rsquo;s season is simulated 1,000 times with a blend of four models.{' '}
         <MethodologyLink href="/methodology/#simulation" />
@@ -911,7 +914,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                     return (
                       <tr
                         key={team.team}
-                        className="hover:bg-slate-800/40 transition-colors group text-slate-200"
+                        {...followedRow('hover:bg-slate-800/40 transition-colors group text-slate-200', isFollowed(team.team))}
                       >
                         <td className="py-3 px-4 text-center text-xs font-mono text-slate-400 hidden sm:table-cell">
                           {idx + 1}
@@ -923,7 +926,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                             </div>
                             <div>
                               <div className="font-semibold text-white group-hover:text-indigo-400 transition-colors flex items-center gap-2">
-                                <span><TeamLink team={team.team}>{team.team_name}</TeamLink></span>
+                                <span><TeamLink team={team.team}>{team.team_name}</TeamLink><FollowedTeamMark team={team.team} /></span>
                                 <span className="text-[11px] sm:text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-800/80 text-amber-400 border border-slate-700/60 font-semibold">
                                   {team.team}
                                 </span>

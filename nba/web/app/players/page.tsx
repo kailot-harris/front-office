@@ -2,8 +2,6 @@ import { getPlayersData } from '@/lib/data';
 import { PlayersClient } from '@/components/PlayersClient';
 import { DataFreshness } from '@/components/DataFreshness';
 import { DATA_SOURCES, payloadGeneratedAt } from '@/lib/dataSources';
-import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
-import { SEASON_SOURCES } from '@/lib/season';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
 import { LeagueLeadersPanel } from '@/components/LeagueLeadersPanel';
@@ -56,15 +54,6 @@ export default function PlayersPage() {
           <div>
             <h1 className="text-3xl font-black tracking-tight text-white flex items-center gap-3">
               <span><span className="text-orange-400">NBA</span> Player Ratings & Projections</span>
-              <span className="text-sm font-semibold px-2.5 py-0.5 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20">
-                330 Active Rotation Players
-              </span>
-              <SeasonSourceBadge
-                season={SEASON_SOURCES.playerProjections.season}
-                kind="projection"
-                label="Projected season"
-                title={SEASON_SOURCES.playerProjections.note}
-              />
             </h1>
             <DataFreshness generatedAt={payloadGeneratedAt(leaders)} source={DATA_SOURCES.players} className="mt-1" />
             <p className="text-slate-400 text-sm mt-1">

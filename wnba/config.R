@@ -450,6 +450,10 @@ WEB_JSON_FORECAST_LEDGER             <- file.path(WEB_DATA_DIR, "forecast_ledger
 # byte for byte, as forecast_ledger_<season>.json before the published file
 # starts the new season. Tracked in git; not under web/public.
 FORECAST_LEDGER_ARCHIVE_DIR          <- file.path(PROJECT_DIR, "data", "forecast_ledger_archive")
+# Team crosswalk for My Teams (front-office#315 / #312): one row per WNBA_TEAMS franchise with
+# name, short_name and ESPN's abbreviation, written by tools/build_teams_index.R. Live all year
+# like the forecast ledger: in WEB_DATA_FILES and WEB_DATA_FILES_OFFSEASON, never a season file.
+WEB_JSON_TEAMS_INDEX                 <- file.path(WEB_DATA_DIR, "teams_index.json")
 
 WEB_DATA_FILES <- c(
   WEB_JSON_PROJECTIONS_SEASON_TEAMS,
@@ -469,7 +473,8 @@ WEB_DATA_FILES <- c(
   WEB_JSON_MATCHUPS_SLATES,
   WEB_JSON_PLAYER_LEADERS,
   WEB_JSON_VARIANT_COMPARISON,
-  WEB_JSON_FORECAST_LEDGER
+  WEB_JSON_FORECAST_LEDGER,
+  WEB_JSON_TEAMS_INDEX
 )
 
 # ------------------------------------------------------------------------------------------
@@ -524,7 +529,9 @@ WEB_JSON_OFFSEASON_MONITOR <- file.path(WEB_DATA_DIR, "offseason_monitor.json")
 WEB_DATA_FILES_OFFSEASON <- c(
   WEB_JSON_OFFSEASON_MONITOR,
   # Rebuilt weekly too (schedule_weekly_offseason.bat), so its generated_at stays fresh.
-  WEB_JSON_FORECAST_LEDGER
+  WEB_JSON_FORECAST_LEDGER,
+  # Team crosswalk (front-office#315), restamped by the same weekly run.
+  WEB_JSON_TEAMS_INDEX
 )
 
 # ------------------------------------------------------------------------------------------
@@ -555,9 +562,10 @@ WEB_DATA_LIFECYCLE_REGISTRY <- file.path(PROJECT_DIR, "data", "season_lifecycle.
 # plus the two in-season outputs it does not list (run_full_pipeline.R's landing_digest
 # stage and export_visual_media_index.R). These are what freeze_season.R freezes.
 # The forecast ledger is left out: it is append-only across seasons and runs, so it is
-# never frozen; it stays live through WEB_DATA_FILES_OFFSEASON.
+# never frozen; it stays live through WEB_DATA_FILES_OFFSEASON. teams_index.json (a team
+# crosswalk, not season data) is left out for the same reason.
 WEB_DATA_SEASON_FILES <- c(
-  setdiff(basename(WEB_DATA_FILES), basename(WEB_JSON_FORECAST_LEDGER)),
+  setdiff(basename(WEB_DATA_FILES), basename(c(WEB_JSON_FORECAST_LEDGER, WEB_JSON_TEAMS_INDEX))),
   "landing_digest.json",
   "visual_media_index.json"
 )

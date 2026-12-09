@@ -1,7 +1,6 @@
 import React from 'react';
 import { getTeamEpaProfiles } from '@/lib/data';
 import { TeamsClient } from '@/components/TeamsClient';
-import { ShieldCheck } from 'lucide-react';
 import { GlossaryButton } from '@/components/Glossary';
 import { HowToRead } from '@/components/HowToRead';
 import { MethodologyLink } from '@/components/MethodologyNotes';
@@ -25,10 +24,6 @@ export default function TeamsPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 font-mono flex items-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>Advanced EPA Efficiency</span>
-              </span>
               <span className="text-xs text-slate-400 font-mono">32 NFL Franchises</span>
             </div>
             <h1 className="text-3xl font-black tracking-tight text-white flex items-center gap-3">

@@ -15,6 +15,8 @@ import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import { InfoTip } from '@/components/InfoTip';
 import { signed } from '@/components/MomentumCharts';
+import { FollowedMark, followedRowProps } from '@/components/fo-shared/FollowedHighlight';
+import { useFollowedNba } from '@/lib/myTeams';
 import type { TeamClutchBlock, TeamClutchMethods, TeamClutchRow } from '@/lib/momentumTypes';
 
 export const NOT_DISTINGUISHABLE = 'not distinguishable from even';
@@ -158,6 +160,8 @@ const HELP = {
 export const TeamClutchView: React.FC<{ block: TeamClutchBlock; methods?: TeamClutchMethods }> = ({ block, methods }) => {
   const [win, setWin] = useState<string>(block.default_window);
   const gid = useId();
+  // My Teams (front-office#313); the highlight styles come from the Momentum page.
+  const isFollowed = useFollowedNba();
   const w = block.by_window[win] ?? block.by_window[block.windows[0]];
   const season = w.window === 'season';
   const league = block.league.by_window[w.window];
@@ -219,7 +223,10 @@ export const TeamClutchView: React.FC<{ block: TeamClutchBlock; methods?: TeamCl
               <tr
                 key={r.team}
                 data-team={r.team}
-                className={`border-t border-slate-800/70 ${r.ranked ? 'text-slate-200' : 'bg-slate-900/40 text-slate-400'}`}
+                {...followedRowProps(isFollowed(r.team))}
+                className={`border-t border-slate-800/70 ${r.ranked ? 'text-slate-200' : 'bg-slate-900/40 text-slate-400'}${
+                  isFollowed(r.team) ? ' fo-followed' : ''
+                }`}
               >
                 <td className="sticky left-0 z-10 bg-surface px-3 py-2">
                   <span className="flex items-center gap-2">
@@ -227,6 +234,7 @@ export const TeamClutchView: React.FC<{ block: TeamClutchBlock; methods?: TeamCl
                     <TeamLink team={r.team} className="font-semibold text-slate-100">
                       {r.team_name}
                     </TeamLink>
+                    {isFollowed(r.team) ? <FollowedMark /> : null}
                     {!r.ranked && <span className="text-[11px] text-slate-400">unranked</span>}
                   </span>
                 </td>

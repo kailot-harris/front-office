@@ -996,6 +996,155 @@ function Send-SlotFailureAlert {
     }
 }
 
+function Get-GitFalsePath {
+    <#
+        Full path of Git for Windows' false.exe, for GIT_ASK_YESNO (#330).
+        Task Scheduler starts PowerShell without Git's usr\bin on PATH, so a
+        bare 'false' is not guaranteed to resolve there. git.exe lives in
+        Git\cmd, Git\bin or Git\mingw64\bin; walk up from it to find
+        usr\bin\false.exe. Falls back to bare 'false' (Linux CI, or a Git
+        install without usr\bin); git treats a hook it cannot run as "no" too.
+    #>
+    $gitCmd = Get-Command git -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($gitCmd) {
+        $dir = Split-Path -Parent $gitCmd.Source
+        for ($i = 0; $i -lt 3 -and $dir; $i++) {
+            $candidate = Join-Path $dir 'usr\bin\false.exe'
+            if (Test-Path -LiteralPath $candidate -PathType Leaf) { return $candidate }
+            $dir = Split-Path -Parent $dir
+        }
+    }
+    $default = 'C:\Program Files\Git\usr\bin\false.exe'
+    if (Test-Path -LiteralPath $default -PathType Leaf) { return $default }
+    return 'false'
+}
+
+function Set-NonInteractiveGit {
+    <#
+        Makes every git call in this run (and in every child it starts: the
+        sport refreshes, the model pipelines) non-interactive (#330).
+
+        On 2026-12-08 the 17:00 slot stopped on Git for Windows' prompt
+        "Deletion of directory 'mlb/web/app/series' failed. Should I try
+        again? (y/n)" after the self-update merge removed folders another
+        process had open, and an unattended run waits on that forever.
+
+        GIT_ASK_YESNO: Git for Windows runs this program instead of asking,
+        and treats a non-zero exit as "no". false.exe always answers no, so
+        git leaves the folder behind and carries on. Verified on this box
+        2026-12-09: a merge that deletes a folder another process holds open
+        returns at once, exit 0, folder left on disk.
+        GIT_TERMINAL_PROMPT=0: a missing credential fails instead of prompting.
+    #>
+    $env:GIT_ASK_YESNO = Get-GitFalsePath
+    $env:GIT_TERMINAL_PROMPT = '0'
+}
+
+function Get-LeftoverDirStatePath {
+    param([string] $RepoDir)
+    # Inside .git: never tracked, never seen by the checkout guard.
+    $rel = (& git -C $RepoDir rev-parse --git-path fo-refresh-leftover-dirs.txt 2>$null | Out-String).Trim()
+    if (-not $rel) { return $null }
+    if ([System.IO.Path]::IsPathRooted($rel)) { return $rel }
+    return (Join-Path $RepoDir $rel)
+}
+
+function Remove-EmptyLeftoverDir {
+    <#
+        Removes $Path only if no file at all is left under it (empty folders
+        only). Never deletes a file and never runs git clean (CLAUDE.md).
+        Returns 'removed', 'gone', 'not-empty' or 'failed'.
+    #>
+    param([string] $Path)
+    if (-not (Test-Path -LiteralPath $Path -PathType Container)) { return 'gone' }
+    $anyFile = Get-ChildItem -LiteralPath $Path -Recurse -Force -File -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($anyFile) { return 'not-empty' }
+    try {
+        Remove-Item -LiteralPath $Path -Recurse -Force -ErrorAction Stop
+        return 'removed'
+    }
+    catch {
+        return 'failed'
+    }
+}
+
+function Get-UndeletedDirs {
+    <#
+        Folders a merge from $Before to $After should have removed (every
+        tracked file under them was deleted) that are still on disk. Returns
+        repo-relative paths, outermost only.
+    #>
+    param([string] $RepoDir, [string] $Before, [string] $After)
+    $deleted = @(& git -C $RepoDir diff --name-only --diff-filter=D $Before $After 2>$null)
+    $dirs = New-Object System.Collections.Generic.HashSet[string]
+    foreach ($f in $deleted) {
+        $d = ($f -replace '\\', '/')
+        while ($d.Contains('/')) {
+            $d = $d.Substring(0, $d.LastIndexOf('/'))
+            [void] $dirs.Add($d)
+        }
+    }
+    $left = @()
+    foreach ($d in ($dirs | Sort-Object)) {
+        if (-not (Test-Path -LiteralPath (Join-Path $RepoDir $d) -PathType Container)) { continue }
+        $tracked = (& git -C $RepoDir ls-files -- $d 2>$null | Select-Object -First 1)
+        if ($tracked) { continue }
+        if ($left | Where-Object { $d.StartsWith("$_/") }) { continue }
+        $left += $d
+    }
+    return , $left
+}
+
+function Invoke-LeftoverDirCleanup {
+    <#
+        Folders git could not delete during an earlier self-update (#330),
+        listed in the state file. Removes each one that is now empty, keeps
+        the ones still held open for the next run, and drops (with a warning)
+        any that now hold files: those are left alone for a person to check.
+    #>
+    param([string] $RepoDir)
+    $state = Get-LeftoverDirStatePath -RepoDir $RepoDir
+    if (-not $state -or -not (Test-Path -LiteralPath $state -PathType Leaf)) { return }
+    $keep = @()
+    foreach ($d in @(Get-Content -LiteralPath $state | Where-Object { $_.Trim() })) {
+        $result = Remove-EmptyLeftoverDir -Path (Join-Path $RepoDir $d)
+        switch ($result) {
+            'removed'   { Write-Step "  leftover folder from an earlier self-update removed: $d" }
+            'failed'    { Write-Step "  WARNING: leftover folder $d is still held open; will try again next run"; $keep += $d }
+            'not-empty' { Write-Step "  WARNING: leftover folder $d now contains files; left alone, not retried" }
+        }
+    }
+    if ($keep.Count -gt 0) { Set-Content -LiteralPath $state -Value $keep -Encoding utf8 }
+    else { Remove-Item -LiteralPath $state -Force -ErrorAction SilentlyContinue }
+}
+
+function Register-UndeletedDirs {
+    <#
+        After the self-update merge: tries once more to remove each folder
+        git could not delete, then logs and records the ones still there.
+    #>
+    param([string] $RepoDir, [string] $Before, [string] $After)
+    $left = Get-UndeletedDirs -RepoDir $RepoDir -Before $Before -After $After
+    if ($left.Count -eq 0) { return }
+    $stuck = @()
+    foreach ($d in $left) {
+        $result = Remove-EmptyLeftoverDir -Path (Join-Path $RepoDir $d)
+        if ($result -eq 'removed' -or $result -eq 'gone') { continue }
+        $why = if ($result -eq 'not-empty') { 'it still holds untracked files' } else { 'another process has it open' }
+        Write-Step "  WARNING: self-update: git could not delete folder $d ($why); left on disk"
+        if ($result -eq 'failed') { $stuck += $d }
+    }
+    if ($stuck.Count -gt 0) {
+        $state = Get-LeftoverDirStatePath -RepoDir $RepoDir
+        if ($state) {
+            $existing = @()
+            if (Test-Path -LiteralPath $state -PathType Leaf) { $existing = @(Get-Content -LiteralPath $state | Where-Object { $_.Trim() }) }
+            Set-Content -LiteralPath $state -Value (@($existing + $stuck) | Sort-Object -Unique) -Encoding utf8
+            Write-Step "  self-update: will remove the empty leftover folder(s) on the next run"
+        }
+    }
+}
+
 function Sync-SlotRepoAndCheckReexec {
     param(
         [string] $RepoDir,
@@ -1009,6 +1158,8 @@ function Sync-SlotRepoAndCheckReexec {
         Write-Host "  would run: git -C $RepoDir fetch --quiet origin main && git -C $RepoDir merge --ff-only --quiet origin/main"
         return $false
     }
+
+    Invoke-LeftoverDirCleanup -RepoDir $RepoDir
 
     & git -C $RepoDir fetch --quiet origin main
     if ($LASTEXITCODE -ne 0) {
@@ -1025,6 +1176,7 @@ function Sync-SlotRepoAndCheckReexec {
     if (-not $beforeHead -or -not $afterHead -or $beforeHead -eq $afterHead) { return $false }
 
     Write-Step "  self-update: fast-forwarded main ($($beforeHead.Substring(0, 7)) -> $($afterHead.Substring(0, 7)))"
+    Register-UndeletedDirs -RepoDir $RepoDir -Before $beforeHead -After $afterHead
     $changedSelf = (& git -C $RepoDir diff --name-only $beforeHead $afterHead -- 'tools/run_refresh_slot.ps1' 2>$null | Out-String).Trim()
     if ($changedSelf) {
         Write-Step "  self-update: tools/run_refresh_slot.ps1 changed on origin/main; re-executing updated script"
@@ -1038,6 +1190,7 @@ $script:CurrentLogFileName = ''
 if ($MyInvocation.InvocationName -ne '.') {
     # Transcript is started here rather than inside Invoke-RefreshSlot so that
     # a parameter-validation throw (an unknown sport, say) is still captured.
+    Set-NonInteractiveGit
     $script:SlotFailed = $false
     $reexecExitCode = $null
     $transcribing = $false

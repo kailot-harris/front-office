@@ -1,7 +1,6 @@
 import React from 'react';
 import { getPlayoffPicture } from '@/lib/data';
 import { PlayoffsClient } from '@/components/PlayoffsClient';
-import { Award } from 'lucide-react';
 import { GlossaryTerm } from '@/components/Glossary';
 import { HowToRead } from '@/components/HowToRead';
 import { DataStamp } from '@/components/DataStamp';
@@ -23,10 +22,6 @@ export default function PlayoffsPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-emerald-500/20 font-mono flex items-center gap-1.5">
-                <Award className="w-3.5 h-3.5 text-amber-400" />
-                <span>Postseason Seeding Engine</span>
-              </span>
               <span className="text-xs text-slate-400 font-mono">14 Seeds (7 AFC / 7 NFC)</span>
             </div>
             <h1 className="text-3xl font-black tracking-tight text-white flex items-center gap-3">

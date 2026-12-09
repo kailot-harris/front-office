@@ -129,6 +129,8 @@ export const EXPECTED_DATA_FILES = [
   // model constants and the ESPN <-> pipeline team crosswalk, read in the browser.
   'live_params.json',
   'team_crosswalk.json',
+  // My Teams index (front-office#313; tools/export_teams_index.R), read by the shared team picker.
+  'teams_index.json',
   'variant_comparison.json',
   // Season win probability added on /players and in the player panel
   // (front-office#343; build_wpa_dataset.R; per-game files in wpa_games/).
