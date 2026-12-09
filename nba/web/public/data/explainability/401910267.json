@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910267",
-  "generated_at": "2026-12-08T05:41:53Z",
+  "generated_at": "2026-12-08T14:10:32Z",
   "data": {
     "projection_basis": "primary_ensemble",
     "predicted_margin": 8.76,
-    "predicted_home_win_prob": 0.7701,
-    "sigma_game": 11.849,
+    "predicted_home_win_prob": 0.7702,
+    "sigma_game": 11.8453,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -24,7 +24,7 @@
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": 1.33,
-        "detail": "20% Shot/Fatigue blend (ORL -0.26 vs LAC -6.91)"
+        "detail": "20% Shot/Fatigue blend (ORL -0.17 vs LAC -6.82)"
       },
       {
         "key": "embeddings",
@@ -64,22 +64,22 @@
           "label": "18-Game True Shooting Diff",
           "feature_value": 0.0001,
           "z_score": 0.0167,
-          "shap_log_odds": 0.20925,
+          "shap_log_odds": 0.2093,
           "shap_prob_approx": 0.0508
         },
         {
           "feature": "diff_roll_dreb",
           "label": "18-Game Defensive Rebound Diff",
-          "feature_value": 1.8889,
-          "z_score": 0.6187,
-          "shap_log_odds": 0.1948,
-          "shap_prob_approx": 0.0474
+          "feature_value": 1.9444,
+          "z_score": 0.6369,
+          "shap_log_odds": 0.19587,
+          "shap_prob_approx": 0.0476
         },
         {
           "feature": "diff_roll_stl",
           "label": "18-Game Steals Diff",
-          "feature_value": -0.6667,
-          "z_score": -0.406,
+          "feature_value": -0.7222,
+          "z_score": -0.4402,
           "shap_log_odds": -0.04446,
           "shap_prob_approx": -0.011
         },
@@ -104,8 +104,8 @@
           "label": "Back-to-Back Diff",
           "feature_value": 0,
           "z_score": 0.0726,
-          "shap_log_odds": 0.01765,
-          "shap_prob_approx": 0.0043
+          "shap_log_odds": 0.0167,
+          "shap_prob_approx": 0.0041
         },
         {
           "feature": "diff_roll_ast",
@@ -160,7 +160,7 @@
           "label": "18-Game Turnover Rate Diff",
           "feature_value": 0.0055,
           "z_score": 0.2953,
-          "shap_log_odds": 0.00049,
+          "shap_log_odds": 0.00032,
           "shap_prob_approx": 0.0001
         }
       ]

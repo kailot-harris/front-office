@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910129",
-  "generated_at": "2026-12-08T05:41:53Z",
+  "generated_at": "2026-12-08T14:10:32Z",
   "data": {
     "projection_basis": "primary_ensemble",
     "predicted_margin": 4.11,
     "predicted_home_win_prob": 0.636,
-    "sigma_game": 11.8156,
+    "sigma_game": 11.8138,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -24,7 +24,7 @@
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": 0.37,
-        "detail": "20% Shot/Fatigue blend (MIN +0.03 vs LAL -1.83)"
+        "detail": "20% Shot/Fatigue blend (MIN +0.11 vs LAL -1.74)"
       },
       {
         "key": "embeddings",
@@ -100,8 +100,8 @@
         {
           "feature": "diff_roll_oreb",
           "label": "18-Game Offensive Rebound Diff",
-          "feature_value": -0.9444,
-          "z_score": -0.4094,
+          "feature_value": -0.8889,
+          "z_score": -0.3851,
           "shap_log_odds": -0.02536,
           "shap_prob_approx": -0.0063
         },
@@ -156,8 +156,8 @@
         {
           "feature": "diff_roll_tovp",
           "label": "18-Game Turnover Rate Diff",
-          "feature_value": 0.0004,
-          "z_score": 0.0102,
+          "feature_value": 0.0008,
+          "z_score": 0.0326,
           "shap_log_odds": 0.00442,
           "shap_prob_approx": 0.0011
         },

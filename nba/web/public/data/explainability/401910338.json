@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910338",
-  "generated_at": "2026-12-08T05:41:53Z",
+  "generated_at": "2026-12-08T14:10:32Z",
   "data": {
     "projection_basis": "primary_ensemble",
     "predicted_margin": -2.6,
     "predicted_home_win_prob": 0.4131,
-    "sigma_game": 11.8398,
+    "sigma_game": 11.8403,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -24,7 +24,7 @@
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": -0.66,
-        "detail": "20% Shot/Fatigue blend (CHI -3.26 vs MIN +0.03)"
+        "detail": "20% Shot/Fatigue blend (CHI -3.17 vs MIN +0.11)"
       },
       {
         "key": "embeddings",
@@ -72,7 +72,7 @@
           "label": "18-Game True Shooting Diff",
           "feature_value": -0.0016,
           "z_score": -0.0329,
-          "shap_log_odds": 0.16305,
+          "shap_log_odds": 0.16321,
           "shap_prob_approx": 0.0398
         },
         {
@@ -86,10 +86,10 @@
         {
           "feature": "diff_roll_tovp",
           "label": "18-Game Turnover Rate Diff",
-          "feature_value": -0.0043,
-          "z_score": -0.2525,
-          "shap_log_odds": 0.11596,
-          "shap_prob_approx": 0.0284
+          "feature_value": -0.0047,
+          "z_score": -0.2749,
+          "shap_log_odds": 0.11576,
+          "shap_prob_approx": 0.0283
         },
         {
           "feature": "diff_roll_efg",
@@ -104,14 +104,14 @@
           "label": "18-Game Scoring Diff (PPG)",
           "feature_value": 1.7778,
           "z_score": 0.2692,
-          "shap_log_odds": -0.04065,
-          "shap_prob_approx": -0.01
+          "shap_log_odds": -0.04077,
+          "shap_prob_approx": -0.0101
         },
         {
           "feature": "diff_roll_oreb",
           "label": "18-Game Offensive Rebound Diff",
-          "feature_value": -0.5556,
-          "z_score": -0.2396,
+          "feature_value": -0.6111,
+          "z_score": -0.2638,
           "shap_log_odds": -0.04032,
           "shap_prob_approx": -0.01
         },
@@ -136,8 +136,8 @@
           "label": "Schedule Fatigue Index Diff",
           "feature_value": 0,
           "z_score": 0.061,
-          "shap_log_odds": -0.02781,
-          "shap_prob_approx": -0.0069
+          "shap_log_odds": -0.02765,
+          "shap_prob_approx": -0.0068
         },
         {
           "feature": "diff_is_b2b",

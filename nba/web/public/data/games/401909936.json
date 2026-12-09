@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-04T14:12:03Z",
+  "generated_at": "2026-12-08T14:09:51Z",
   "sport": "nba",
   "endpoint": "game_detail",
   "season": 2027,
@@ -1045,9 +1045,9 @@
             },
             {
               "key": "tov_pct",
-              "entering": 15.8,
+              "entering": 15.9,
               "realized": 21.4,
-              "difference": 5.6
+              "difference": 5.5
             },
             {
               "key": "oreb_pct",
@@ -1063,9 +1063,9 @@
             },
             {
               "key": "ortg",
-              "entering": 107,
+              "entering": 106.9,
               "realized": 103.3,
-              "difference": -3.7
+              "difference": -3.6
             }
           ]
         },
@@ -1114,24 +1114,24 @@
         "away_prior_games_n": 7,
         "home_prior_games_n": 6,
         "base_value_log_odds": 0.23286,
-        "total_log_odds": 0.18539,
-        "predicted_home_win_prob": 0.5462,
+        "total_log_odds": 0.24856,
+        "predicted_home_win_prob": 0.5618,
         "factors": [
           {
             "feature": "diff_roll_tovp",
             "label": "18-Game Turnover Rate Diff",
-            "feature_value": -0.0284,
-            "z_score": -1.5946,
-            "shap_log_odds": 0.30295,
-            "shap_prob_approx": 0.0729
+            "feature_value": -0.0295,
+            "z_score": -1.6544,
+            "shap_log_odds": 0.33516,
+            "shap_prob_approx": 0.0804
           },
           {
             "feature": "diff_roll_stl",
             "label": "18-Game Steals Diff",
             "feature_value": 1.8095,
             "z_score": 1.1188,
-            "shap_log_odds": 0.28717,
-            "shap_prob_approx": 0.0692
+            "shap_log_odds": 0.29935,
+            "shap_prob_approx": 0.072
           },
           {
             "feature": "diff_roll_dreb",
@@ -1182,20 +1182,20 @@
             "shap_prob_approx": -0.0122
           },
           {
-            "feature": "diff_roll_ts",
-            "label": "18-Game True Shooting Diff",
-            "feature_value": -0.0021,
-            "z_score": -0.0507,
-            "shap_log_odds": -0.04196,
-            "shap_prob_approx": -0.0104
-          },
-          {
             "feature": "diff_roll_blk",
             "label": "18-Game Blocks Diff",
             "feature_value": 1.7857,
             "z_score": 1.2563,
             "shap_log_odds": 0.02546,
             "shap_prob_approx": 0.0063
+          },
+          {
+            "feature": "diff_roll_ts",
+            "label": "18-Game True Shooting Diff",
+            "feature_value": -0.0021,
+            "z_score": -0.0507,
+            "shap_log_odds": -0.02318,
+            "shap_prob_approx": -0.0057
           },
           {
             "feature": "style_similarity",
