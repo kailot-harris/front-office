@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-09T05:02:52Z",
+  "generated_at": "2026-12-09T05:22:15Z",
   "season": "2026",
   "season_type": "REG",
   "through_date": "2026-12-07",
@@ -2660,7 +2660,7 @@
       "unit_label": "season total",
       "minimum_full_season": null,
       "minimum_constant": null,
-      "through_date": "2026-12-06",
+      "through_date": "2026-12-07",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -2670,8 +2670,8 @@
       "source": "nflreadr::load_pbp()",
       "refresh": "pipeline_only",
       "formula": "sum(qb_epa on his dropbacks as passer) + sum(epa on his designed carries) + sum(epa on his targets)",
-      "candidates": 574,
-      "qualified_count": 574,
+      "candidates": 575,
+      "qualified_count": 575,
       "excluded_no_value": 0,
       "notes": null,
       "leaders": [
@@ -2688,17 +2688,6 @@
         },
         {
           "rank": 2,
-          "player_id": "00-0033077",
-          "player": "Dak Prescott",
-          "team": "DAL",
-          "position": "QB",
-          "value": 105.4059,
-          "sample": null,
-          "required": null,
-          "team_games_played": 12
-        },
-        {
-          "rank": 3,
           "player_id": "00-0036442",
           "player": "Joe Burrow",
           "team": "CIN",
@@ -2707,6 +2696,17 @@
           "sample": null,
           "required": null,
           "team_games_played": 12
+        },
+        {
+          "rank": 3,
+          "player_id": "00-0033077",
+          "player": "Dak Prescott",
+          "team": "DAL",
+          "position": "QB",
+          "value": 100.8407,
+          "sample": null,
+          "required": null,
+          "team_games_played": 13
         },
         {
           "rank": 4,
@@ -2754,6 +2754,17 @@
         },
         {
           "rank": 8,
+          "player_id": "00-0038543",
+          "player": "Jaxon Smith-Njigba",
+          "team": "SEA",
+          "position": "WR",
+          "value": 71.2567,
+          "sample": null,
+          "required": null,
+          "team_games_played": 12
+        },
+        {
+          "rank": 9,
           "player_id": "00-0029604",
           "player": "Kirk Cousins",
           "team": "MIN",
@@ -2762,17 +2773,6 @@
           "sample": null,
           "required": null,
           "team_games_played": 12
-        },
-        {
-          "rank": 9,
-          "player_id": "00-0038543",
-          "player": "Jaxon Smith-Njigba",
-          "team": "SEA",
-          "position": "WR",
-          "value": 68.878,
-          "sample": null,
-          "required": null,
-          "team_games_played": 11
         },
         {
           "rank": 10,
@@ -3035,7 +3035,6 @@
     "players": "nflreadr::load_players() for the pfr -> gsis link (09:00 pipeline)",
     "pfr_rush": "nflreadr::load_pfr_advstats(stat_type = \"rush\") (09:00 pipeline)",
     "pfr_def": "nflreadr::load_pfr_advstats(stat_type = \"def\") (09:00 pipeline)",
-    "study": "tools/leader_reliability_study.R at 75998e2d55f705d76f4ee4530829d01f81122894",
-    "evening_refresh": "Non-model cards rebuilt by tools/refresh_live_results.R from the nflverse release files at 2026-12-09T05:02:52Z; total EPA copied from the 09:00 run"
+    "study": "tools/leader_reliability_study.R at 75998e2d55f705d76f4ee4530829d01f81122894"
   }
 }
