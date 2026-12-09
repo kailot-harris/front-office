@@ -85,11 +85,24 @@ export function extractHubOrder(src) {
 }
 
 /**
+ * The source with `//` line comments and block comments removed. Quoted
+ * strings are kept as they are, so an href like '//x' or 'https://...' survives.
+ */
+export function stripComments(src) {
+  return src.replace(
+    /('(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`)|\/\/[^\n]*|\/\*[\s\S]*?\*\//g,
+    (match, str) => str ?? '',
+  );
+}
+
+/**
  * Hubs [{id, firstHref}] from a foSportConfig.ts written with the
  * `hub('<id>', '<icon>', [ { label, href }, ... ])` helper. Empty for a
- * pre-hub config (`hubs: []`).
+ * pre-hub config (`hubs: []`). Comments are removed first, so a comment inside
+ * a hub's tab list (NBA's standings-playoffs hub has one) does not hide it.
  */
 export function extractConfigHubs(src) {
+  src = stripComments(src);
   const hubs = [];
   const re = /hub\(\s*'([^']+)'\s*,\s*'[^']*'\s*,\s*\[\s*\{[^}]*?href:\s*'([^']+)'/g;
   let m;

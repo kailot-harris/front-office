@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { checkSport, extractCard, extractConfigHubs, extractHubOrder } from './check_sport_nav_sync.mjs';
+import { checkSport, extractCard, extractConfigHubs, extractHubOrder, stripComments } from './check_sport_nav_sync.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const html = readFileSync(join(root, 'index.html'), 'utf8');
@@ -51,6 +51,23 @@ test('parses HUB_ORDER and foSportConfig hubs', () => {
   assert.equal(extractHubOrder('export const NAV_GROUPS = [];'), null);
   assert.deepEqual(extractConfigHubs(CONFIG).map((h) => h.firstHref), ['/matchups', '/', '/players', '/cap-sheet', '/diagnostics']);
   assert.deepEqual(extractConfigHubs('hubs: [],'), []);
+});
+
+test('a comment inside a hub tab list does not hide that hub (NBA_analytics#429)', () => {
+  const commented = CONFIG.replace(
+    "hub('standings-playoffs', 'standings', [\n",
+    "hub('standings-playoffs', 'standings', [\n      // NBA has no separate team list: /teams redirects to the standings table\n      /* block comment */\n",
+  ).replace("{ label: 'Ratings', href: '/players' }", "/* first */ { label: 'Ratings', href: '/players' } // trailing");
+  assert.notEqual(commented, CONFIG);
+  assert.deepEqual(extractConfigHubs(commented).map((h) => h.id), ['today', 'standings-playoffs', 'players', 'roster-payroll', 'model']);
+  assert.deepEqual(extractConfigHubs(commented).map((h) => h.firstHref), ['/matchups', '/', '/players', '/cap-sheet', '/diagnostics']);
+  for (const sport of ['nfl', 'nba', 'wnba', 'mlb']) {
+    assert.deepEqual(checkSport(sport, html, hubMirror({ 'web/lib/foSportConfig.ts': commented })).failures, [], sport);
+  }
+});
+
+test('stripping comments keeps hrefs that contain //', () => {
+  assert.equal(stripComments("{ href: '//x' } // c\n/* b */ \"https://y\""), "{ href: '//x' } \n \"https://y\"");
 });
 
 test('passes against a synced hub mirror', () => {
