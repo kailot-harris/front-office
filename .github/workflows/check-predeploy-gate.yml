@@ -7,21 +7,35 @@ name: Check predeploy gate
 # This runs the tests on any PR or push that touches the gate, its tests or
 # their fixtures.
 #
+# front-office#342 added gate 6 (Win Probability Added contract,
+# scripts/wpa_check.mjs and schemas/player_wpa.schema.json,
+# schemas/wpa_game.schema.json); its tests use fixtures only, no network.
+#
 # No dependencies: the gate and its tests are plain Node 22 ESM.
 on:
   push:
     branches: [main]
     paths:
       - scripts/predeploy_gate.mjs
+      - scripts/wpa_check.mjs
+      - schemas/player_wpa.schema.json
+      - schemas/wpa_game.schema.json
       - tools/test_predeploy_betting_terms.mjs
+      - tools/test_wpa_contract.mjs
       - tools/fixtures/wp_curves/**
+      - tools/fixtures/wpa/**
       - .github/workflows/check-predeploy-gate.yml
   pull_request:
     branches: [main]
     paths:
       - scripts/predeploy_gate.mjs
+      - scripts/wpa_check.mjs
+      - schemas/player_wpa.schema.json
+      - schemas/wpa_game.schema.json
       - tools/test_predeploy_betting_terms.mjs
+      - tools/test_wpa_contract.mjs
       - tools/fixtures/wp_curves/**
+      - tools/fixtures/wpa/**
       - .github/workflows/check-predeploy-gate.yml
 
 jobs:
@@ -36,3 +50,6 @@ jobs:
 
       - name: Test gate 4 (betting terms)
         run: node tools/test_predeploy_betting_terms.mjs
+
+      - name: Test gate 6 (Win Probability Added contract)
+        run: node tools/test_wpa_contract.mjs

@@ -48,6 +48,18 @@
  *      on snake_case, camelCase, hyphens, slashes and other punctuation and
  *      matched as whole words. The term list and its allow-list are recorded
  *      in CLAUDE.md ("Betting-term policy"); keep the two in sync.
+ *      Since #342 it also scans the aggregator's own data contracts,
+ *      every JSON file under `schemas/`, so a contract cannot introduce a banned key name
+ *      before any sport publishes the file. The WPA files
+ *      (`player_wpa.json`, `wpa_games/*.json`) sit under `web/public/data/`
+ *      and are scanned with the rest.
+ *
+ *   6. Win Probability Added (#342): runs scripts/wpa_check.mjs over each
+ *      sport's `web/public/data/player_wpa.json` and
+ *      `web/public/data/wpa_games/*.json`: schema
+ *      (schemas/player_wpa.schema.json, schemas/wpa_game.schema.json), part
+ *      sums, and the sum-to-team rule. A sport with no files yet only warns.
+ *      Contract: docs/win-probability-added.md.
  *
  * Warn-only (never fails the build):
  *   - Accessibility findings are explicitly out of scope here per #98's
@@ -64,6 +76,8 @@ import { execFileSync, execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+
+import { checkWpaFiles } from './wpa_check.mjs';
 
 const ROOT_DIR = process.cwd();
 const SPORT_DIRS = ['mlb', 'nba', 'nfl', 'wnba'];
@@ -287,7 +301,10 @@ export function scanJsonFileForBetTerms(filePath) {
   return findBetTermsInJson(parsed);
 }
 
-/** Scan every *.json under each sport's web/public/data/ (recursive). */
+/**
+ * Scan every *.json under each sport's web/public/data/ (recursive), plus the
+ * aggregator's own contract schemas under schemas/ (#342).
+ */
 export function checkBettingTerms(rootDir = ROOT_DIR) {
   const hits = [];
   let filesScanned = 0;
@@ -302,12 +319,22 @@ export function checkBettingTerms(rootDir = ROOT_DIR) {
       }
     });
   }
+  const schemaDir = path.join(rootDir, 'schemas');
+  if (fs.existsSync(schemaDir)) {
+    walk(schemaDir, (filePath) => {
+      if (path.extname(filePath).toLowerCase() !== '.json') return;
+      filesScanned++;
+      for (const h of scanJsonFileForBetTerms(filePath)) {
+        hits.push({ file: path.relative(rootDir, filePath), ...h });
+      }
+    });
+  }
   return { filesScanned, hits };
 }
 
 function main() {
-  console.log('=== Pre-publish gate (#98, #108, #250) ===');
-  console.log('Hard gates: uncommitted drift, synthetic-data flags, fabrication idioms, betting terms.');
+  console.log('=== Pre-publish gate (#98, #108, #250, #342) ===');
+  console.log('Hard gates: uncommitted drift, synthetic-data flags, fabrication idioms, betting terms, Win Probability Added contract.');
   console.log('Warn-only: accessibility (not run by this script; see #96).');
   console.log('');
 
@@ -375,6 +402,24 @@ function main() {
     }
   } else {
     console.log(`OK: no betting terms in ${betGate.filesScanned} published JSON file(s).`);
+  }
+
+  // --- Gate 6: Win Probability Added contract (#342) ------------------
+  // (Gate 5 is the forecast ledger from #298, on its own branch.)
+  const wpaGate = checkWpaFiles(ROOT_DIR);
+  for (const r of wpaGate.sports) {
+    if (r.status === 'failed') {
+      blocked = true;
+      console.log(`BLOCKED: Win Probability Added files for ${r.sport} failed (${r.errors.length} error(s)):`);
+      for (const e of r.errors.slice(0, 40)) console.log(`  ${e}`);
+      if (r.errors.length > 40) console.log(`  ... and ${r.errors.length - 40} more`);
+    } else if (r.status === 'missing') {
+      console.log(`WARN: Win Probability Added for ${r.sport}: ${r.warnings.join('; ')} (warn-only until a sport publishes).`);
+      continue;
+    } else {
+      console.log(`OK: Win Probability Added files for ${r.sport} are valid (${r.gamesChecked} game file(s)).`);
+    }
+    for (const w of r.warnings) console.log(`  WARN: ${w}`);
   }
 
   console.log('');
