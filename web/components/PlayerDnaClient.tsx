@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { PlayerDnaProfile } from '@/lib/playerDnaTypes';
 import { DnaManifoldScatter } from './DnaManifoldScatter';
-import { Search, Dna, ChevronRight } from 'lucide-react';
+import { Search, ChevronRight } from 'lucide-react';
 import { PlayerDetailProvider, usePlayerDetail } from '@/components/playerDetail/PlayerDetailContext';
 import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import type { RapmSeasonWindow } from '@/lib/seasonWindow';
@@ -50,9 +50,6 @@ const PlayerDnaContent: React.FC<PlayerDnaClientProps> = ({ initialProfiles, sea
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-2xl bg-gradient-to-r from-zinc-900 via-sky-950/20 to-zinc-900 border border-sky-900/30">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/10 text-sky-400 border border-sky-500/20 flex items-center gap-1">
-              <Dna className="w-3.5 h-3.5" /> High-Dimensional Player DNA
-            </span>
             <span className="text-xs text-zinc-500 font-mono">15-D Manifold Embedding</span>
             {seasonWindow && (
               <SeasonSourceBadge

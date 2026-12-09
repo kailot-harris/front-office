@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { DefensiveProfile } from '@/lib/defenseTypes';
 import { VersatilityScatter } from './VersatilityScatter';
-import { Shield, Search, ChevronRight, ArrowUpDown } from 'lucide-react';
+import { Search, ChevronRight, ArrowUpDown } from 'lucide-react';
 import { PlayerDetailProvider, usePlayerDetail } from '@/components/playerDetail/PlayerDetailContext';
 import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import type { RapmSeasonWindow } from '@/lib/seasonWindow';
@@ -100,9 +100,6 @@ const DefenseContent: React.FC<DefenseClientProps> = ({ initialProfiles, seasonW
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-2xl bg-gradient-to-r from-zinc-900 via-emerald-950/20 to-zinc-900 border border-emerald-900/30">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
-              <Shield className="w-3.5 h-3.5" /> Positional Versatility & Coverage Matrix
-            </span>
             <span className="text-xs text-zinc-500 font-mono">Shannon Entropy (H<sub>v</sub>) & Tracking Shares</span>
             {seasonWindow && (
               <SeasonSourceBadge

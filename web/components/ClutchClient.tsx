@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ClutchProfile, CLUTCH_MIN_FGA } from '@/lib/clutchTypes';
 import { PressureResiliencePlot } from './PressureResiliencePlot';
 import { formatSignedPct } from './ClutchDefensePanel';
-import { Flame, Search, ChevronRight, ArrowUpDown } from 'lucide-react';
+import { Search, ChevronRight, ArrowUpDown } from 'lucide-react';
 import { PlayerDetailProvider, usePlayerDetail } from '@/components/playerDetail/PlayerDetailContext';
 import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import type { SeasonWindow } from '@/lib/seasonWindow';
@@ -103,9 +103,6 @@ const ClutchContent: React.FC<ClutchClientProps> = ({ initialProfiles, seasonWin
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-2xl bg-gradient-to-r from-zinc-900 via-rose-950/20 to-zinc-900 border border-rose-900/30">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20 flex items-center gap-1">
-              <Flame className="w-3.5 h-3.5" /> True Clutch & Leverage Creation Index
-            </span>
             <span className="text-xs text-zinc-500 font-mono">Leverage Index (LI ≤ 5 pts, ≤ 5:00 4Q)</span>
             {seasonWindow && (
               <SeasonSourceBadge

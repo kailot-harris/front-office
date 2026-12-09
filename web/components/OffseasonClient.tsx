@@ -8,7 +8,6 @@ import {
   TransactionType,
 } from '@/lib/offseasonTypes';
 import { PlayerProjection } from '@/lib/types';
-import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import { SEASON_SOURCES } from '@/lib/season';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
@@ -320,24 +319,9 @@ export const OffseasonClient: React.FC<OffseasonClientProps> = ({
                 Offseason Moves & Transaction Analytics
               </h1>
             </div>
-            {/* #119: this pill used to sit inline after the H1 in a single
-                nowrap-friendly flex row, which squeezed the H1 into a
-                cramped multi-line column at 375px. Moving it below the H1
-                on mobile (flex-col above) keeps the H1 at full width. */}
-            <span className="self-start sm:self-auto text-xs font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 font-mono">
-              Trades • Free Agency • Draft
-            </span>
-          </div>
-          <div className="mt-2">
-            <SeasonSourceBadge
-              season={SEASON_SOURCES.offseason.season}
-              kind="projection"
-              label="Offseason"
-              title={SEASON_SOURCES.offseason.note}
-            />
           </div>
           <p className="text-slate-400 text-sm max-w-3xl">
-            Offseason: roster moves and what they mean for next season.{' '}
+            {SEASON_SOURCES.offseason.season} offseason: roster moves and what they mean for next season.{' '}
             <MethodologyLink href="/methodology/#offseason" />
           </p>
         </div>

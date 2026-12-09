@@ -2,8 +2,6 @@ import { getTeamsData, getMetadata, getVariantComparison } from '@/lib/data';
 import { VariantsClient } from '@/components/VariantsClient';
 import { DataFreshness } from '@/components/DataFreshness';
 import { DATA_SOURCES, payloadGeneratedAt } from '@/lib/dataSources';
-import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
-import { SEASON_SOURCES } from '@/lib/season';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
 import { MethodologyLink } from '@/components/MethodologyNotes';
@@ -26,15 +24,6 @@ export default function VariantsPage() {
           <div>
             <h1 className="text-3xl font-black tracking-tight text-white flex items-center gap-3">
               <span><span className="text-orange-400">NBA</span> Model Variants Breakout</span>
-              <span className="text-sm font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-                4 Variants + Ensemble
-              </span>
-              <SeasonSourceBadge
-                season={SEASON_SOURCES.variants.season}
-                kind="projection"
-                label="Projected season"
-                title={SEASON_SOURCES.variants.note}
-              />
             </h1>
             <DataFreshness
               generatedAt={payloadGeneratedAt(variantComparison) ?? payloadGeneratedAt(metadata)}

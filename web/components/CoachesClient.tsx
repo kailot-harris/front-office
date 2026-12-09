@@ -94,9 +94,6 @@ export const CoachesClient: React.FC<CoachesClientProps> = ({ initialData }) => 
                   <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
                     Coaching Staffs & Tactical Impact Panel
                   </h1>
-                  <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                    2026-2027 Projected Season
-                  </span>
                   <SeasonSourceBadge
                     season={observedSeasons}
                     kind="fallback"

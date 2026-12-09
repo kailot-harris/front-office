@@ -2,8 +2,6 @@
 
 import React, { useState, useMemo } from 'react';
 import { CbaLeagueOverview, FranchiseCbaProfile } from '@/lib/cbaTypes';
-import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
-import { SEASON_SOURCES } from '@/lib/season';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import { ApronThermometer } from '@/components/ApronThermometer';
@@ -95,12 +93,6 @@ export const CapSheetClient: React.FC<CapSheetClientProps> = ({ initialData }) =
                   <h1 className="text-xl sm:text-2xl font-extrabold text-white tracking-tight">
                     <span className="text-orange-400">NBA</span> CBA Salary Cap, Apron & Luxury Tax Architect
                   </h1>
-                  <SeasonSourceBadge
-                    season={initialData.season}
-                    kind="projection"
-                    label="League year"
-                    title={SEASON_SOURCES.capSheet.note}
-                  />
                 </div>
                 <DataFreshness generatedAt={payloadGeneratedAt(initialData)} source={DATA_SOURCES.capSheet} className="mt-0.5" />
                 <p className="text-xs sm:text-sm text-slate-400 mt-0.5">

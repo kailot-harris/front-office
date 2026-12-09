@@ -47,9 +47,6 @@ export default function ShotsPage() {
           <div>
             <h1 className="text-3xl font-black tracking-tight text-white flex flex-wrap items-center gap-3">
               <span><span className="text-orange-400">NBA</span> Player Shot Charts & Hot Zones</span>
-              <span className="text-sm font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-                Prior N Rolling Horizon
-              </span>
               <SeasonSourceBadge
                 season={metadata.source_season_label}
                 kind="fallback"

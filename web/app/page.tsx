@@ -2,8 +2,7 @@ import { getTeamsData, getMetadata, getActualTeamRecords } from '@/lib/data';
 import { DataFreshness } from '@/components/DataFreshness';
 import { DATA_SOURCES, payloadGeneratedAt } from '@/lib/dataSources';
 import { StandingsClient } from '@/components/StandingsClient';
-import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
-import { SEASON_SOURCES } from '@/lib/season';
+import { formatSeasonLabel } from '@/lib/season';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
 import { MethodologyLink } from '@/components/MethodologyNotes';
 
@@ -25,16 +24,10 @@ export default function HomePage() {
           <div>
             <h1 className="text-3xl font-black tracking-tight text-white flex items-center gap-3">
               <span><span className="text-orange-400">NBA</span> Season Projections</span>
-              <SeasonSourceBadge
-                season={metadata.season_label ?? metadata.season}
-                kind="projection"
-                label="Projected season"
-                title={SEASON_SOURCES.teamProjections.note}
-              />
             </h1>
             <DataFreshness generatedAt={payloadGeneratedAt(metadata)} source={DATA_SOURCES.standings} className="mt-1" />
             <p className="text-slate-400 text-sm mt-1">
-              Projected wins and playoff chances for every team.
+              Projected wins and playoff chances for every team, {formatSeasonLabel(metadata.season_label ?? metadata.season) ?? ''} season.
             </p>
           </div>
           <div className="flex items-center gap-3 text-xs text-slate-400">
