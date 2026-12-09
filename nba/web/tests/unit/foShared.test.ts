@@ -136,4 +136,22 @@ describe('Front Office shared UI: My Teams', () => {
     expect(picker).toContain('Your teams');
     expect(picker).toContain('<legend>NBA</legend>');
   });
+
+  it('renders the detail panel narrow by default with a named widen toggle', async () => {
+    const React = await import('react');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const ui = await import('../../components/fo-shared');
+    const html = renderToStaticMarkup(
+      React.createElement(ui.DetailPanel, {
+        target: { kind: 'game', id: 'g1' },
+        onClose: () => {},
+        title: 'BOS @ NYK',
+      }),
+    );
+    expect(html).toContain('data-wide="false"');
+    expect(html).toContain('data-testid="detail-panel-expand"');
+    expect(html).toContain('aria-label="Widen the panel"');
+    expect(html).toContain('aria-pressed="false"');
+    expect(html).toMatch(/\[data-wide="true"\]\{width:min\(1400px,88vw\)\}/);
+  });
 });
