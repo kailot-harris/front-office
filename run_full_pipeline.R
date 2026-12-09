@@ -244,6 +244,14 @@ run_stage("prediction_accuracy_logger.R", "Reconcile Outcomes & Log Pre-Game Win
 run_stage("accuracy_governance.R", "Compute Forecast Accuracy Governance & Calibration Diagnostics",
           output = file.path(CACHE_DIR, "accuracy_governance.rds"))
 
+# 8.52. Append-only forecast ledger (Four-Model Scoreboard). Reads the prediction
+# log the logger just reconciled (8) and the schedule cache refreshed at 3.9; keeps
+# every existing row of web/public/data/forecast_ledger.json and only adds new games
+# and fills in results. Kind uses the same log_source split as 8.5.
+run_stage("tools/build_forecast_ledger.R", "Append Forecast Ledger (genuine vs backtest, baselines)",
+          call_fn = "run_build_forecast_ledger",
+          output = WEB_JSON_FORECAST_LEDGER)
+
 # 8.55. Refresh the season team-box cache BEFORE TreeSHAP (issue #171). The SHAP engine
 # computes prior-games counts from cache/matchups_team_box_<season>.rds, which was
 # previously refreshed only by stage 9 (after SHAP), leaving SHAP one day stale.

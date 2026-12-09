@@ -130,6 +130,9 @@ export const EXPECTED_DATA_FILES = [
   'live_params.json',
   'team_crosswalk.json',
   'variant_comparison.json',
+  // Append-only forecast ledger (tools/build_forecast_ledger.R): every game's
+  // pre-game probability, genuine vs backtest, with two baselines and results.
+  'forecast_ledger.json',
 ] as const;
 export type DataFileName = (typeof EXPECTED_DATA_FILES)[number];
 

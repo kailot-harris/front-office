@@ -53,6 +53,7 @@ DM_DESCRIPTIONS <- list(
   "clutch_leverage_metrics.json"     = "Player performance in high-pressure, late-game moments (True Clutch Index page).",
   "coaching_metrics.json"            = "Coaching ratings and percentiles by team (Coaching Staffs page).",
   "defensive_metrics.json"           = "Player and team defensive ratings (Defense page).",
+  "forecast_ledger.json"             = "Every game's pre-game home win probability with the time it was made, two simple baselines and the result, kept append-only and marked genuine (made before tip-off) or backtest (Four-Model Scoreboard).",
   "landing_digest.json"              = "League summary for the site's landing page: today's and yesterday's games, the model's record and biggest movers.",
   "leader_methodology.json"          = "How the player leaderboards are calculated (leaderboard methodology page).",
   "live_params.json"                 = "Model settings used to compute live in-game win probability.",
@@ -97,6 +98,7 @@ DM_SPEC <- list(
   "coaching_metrics.json"            = list(builder = "build_coaching_dataset.R",   max_lag_days = 2L,
     coverage_note = "Per-staff ratings; content carries no game date."),
   "defensive_metrics.json"           = list(builder = "build_defense_dataset.R",    max_lag_days = 2L),
+  "forecast_ledger.json"             = list(builder = "build_forecast_ledger.R",    max_lag_days = 2L),
   "landing_digest.json"              = list(builder = "build_landing_digest.R", max_lag_days = 2L,
     coverage_note = "No final game in the digest's yesterday list (off day or off-season)."),
   "matchups_slates.json"             = list(builder = "build_matchups_dataset.R",   max_lag_days = 2L),
@@ -180,6 +182,15 @@ DM_COVERAGE <- list(
     d <- d[!is.na(d)]
     list(date = if (length(d)) as.character(max(as.Date(d))) else NA_character_,
          source = "payload:yesterday[final].game_date")
+  },
+  "forecast_ledger.json" = function(j) {
+    # Latest game date with a final result in the ledger.
+    d <- vapply(j$rows %||% list(), function(r)
+      if (is.logical(r$home_won) && length(r$home_won) == 1L && !is.na(r$home_won)) as.character(r$game_date) else NA_character_,
+      character(1))
+    d <- d[!is.na(d)]
+    list(date = if (length(d)) as.character(max(as.Date(d))) else NA_character_,
+         source = "payload:rows[home_won].game_date")
   },
   "matchups_slates.json" = function(j) {
     d <- vapply(j$matchups %||% list(), function(m)
