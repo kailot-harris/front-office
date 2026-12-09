@@ -229,16 +229,42 @@ MLB_PYTHAG_EXPONENT <- 1.79
 MLB_PYTHAGENPAT_POWER <- 0.268
 
 # Elo constants (FiveThirtyEight methodology).
-# Home field is derived by tools/derive_mlb_constants.R from the 2024 home win
-# rate. Travel, rest, the starter blend and the Game Score weights were typed in
-# from 538's and Tango's published values, not derived; the engine applies the
-# travel term as a fixed travel_coef * 500^(1/3) on every road team (no
-# distance). tools/study_mlb_constants.R refits each one and grades typed vs
-# refit out of sample: docs/MLB_CONSTANTS_STUDY.md.
-MLB_ELO_HOME_FIELD_ADVANTAGE        <- 14.9  # Empirical 2024 home win% = 52.14% -> 14.9 Elo points
+# Travel, rest and the Game Score weights were typed in from 538's and Tango's
+# published values, not derived; the engine applies the travel term as a fixed
+# travel_coef * 500^(1/3) on every road team (no distance).
+# tools/study_mlb_constants.R refits each one and grades typed vs refit out of
+# sample: docs/MLB_CONSTANTS_STUDY.md.
+#
+# Game model settings shipped by MLB-Analytics#231 (owner decision 2026-12-09):
+# Test A (rating carry-over, SB-8b) plus the SB-8c step 2 walk-forward settings.
+# Evidence: regular-season Brier vs the previous production model -20.5e-4
+# [-26.0, -15.0] over 8 walk-forward test seasons (2018, 2019, 2021-2026), and
+# -4.2e-4 [-7.1, -1.5] vs Test A alone (docs/research/model_upgrade_sb8c.md and
+# model_upgrade_sb8e.md on branch mlb-model-upgrade; summary in
+# docs/MLB_CONSTANTS_STUDY.md section 8). Values before #231 are noted inline.
+MLB_ELO_HOME_FIELD_ADVANTAGE        <- 20    # SB-8c step 2 (was 14.9, the 2024 home win rate)
 MLB_ELO_TRAVEL_PENALTY_COEFFICIENT  <- -0.31 # 538 value; applied as -0.31 * 500^(1/3) to every road team
 MLB_ELO_REST_POINT_VALUE            <- 2.3   # Rating points per day of rest (capped at 3 days)
-MLB_ELO_STARTING_PITCHER_BLEND_COEF <- 4.7   # ratingAdj = 4.7 * (pitcher_rGS - team_rGS)
+MLB_ELO_STARTING_PITCHER_BLEND_COEF <- 3.5   # ratingAdj = 3.5 * (pitcher_rGS - team_rGS); SB-8c step 2 (was 4.7)
+MLB_ELO_K_FACTOR                    <- 4     # Rating points per unit of surprise (kept by SB-8c step 2)
+MLB_ELO_PITCHER_RGS_WEIGHT          <- 0.10  # Weight of each new start in a pitcher's rolling Game Score (kept)
+MLB_ELO_TEAM_RGS_WEIGHT             <- 0.025 # Weight of each new start in a team's rolling Game Score; SB-8c step 2 (was 0.05)
+# Test A: each season starts a team at 1500 + kept * (its final rating last
+# season - last season's league mean). 0 = every team restarts at 1500 (the
+# behaviour before #231).
+MLB_ELO_CARRYOVER_KEPT              <- 0.5
+# SB-8c pitcher prior: a starter's opening rolling Game Score is the
+# 5/4/3-weighted mean of his Game Scores in seasons S-1..S-3, regressed to the
+# league mean of those starts with R x 5 weighted starts of league average.
+# Starters with no earlier start get no prior (team rGS until their first
+# start). It replaces the FanGraphs-WAR seed (seed_pitcher_rgs()); NULL turns
+# the prior off and restores that seed.
+MLB_ELO_PITCHER_PRIOR_R             <- 10
+MLB_ELO_PITCHER_PRIOR_WEIGHTS       <- c(5, 4, 3) # seasons S-1, S-2, S-3
+# Earlier seasons run_elo_engine() replays before the target season so the
+# carry-over and the pitcher prior have their inputs (S-4..S-1). The oldest one
+# starts every team at 1500; with kept = 0.5 its effect on season S is small.
+MLB_ELO_HISTORY_SEASONS             <- 4L
 MLB_ELO_GAME_SCORE_WEIGHTS <- list(
   base       = 47.4, # Tangotiger modified Bill James base score
   strikeouts = 1.0,  # +1.0 per strikeout

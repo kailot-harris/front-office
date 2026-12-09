@@ -97,14 +97,31 @@ get_elo_params <- function() {
     homeruns   = if (!is.null(MLB_ELO_GAME_SCORE_WEIGHTS$homeruns) && !is.na(MLB_ELO_GAME_SCORE_WEIGHTS$homeruns)) as.numeric(MLB_ELO_GAME_SCORE_WEIGHTS$homeruns) else -4.0
   )
 
-  # Standard baseline Elo K-factor and initial ratings
-  k_factor <- 4.0        # 538 MLB Elo standard K-factor
+  cfg <- function(name, fallback) {
+    v <- if (exists(name, inherits = TRUE)) get(name, inherits = TRUE) else NULL
+    if (is.null(v) || all(is.na(v))) fallback else v
+  }
+
+  # Elo K-factor and initial ratings
+  k_factor <- as.numeric(cfg("MLB_ELO_K_FACTOR", 4.0))  # 538 MLB Elo standard K-factor
   initial_elo <- 1500.0  # League average Elo
   initial_rgs <- 50.0    # League average game score benchmark
   # Exponential smoothing weight of each new start on a pitcher's and on a
   # team's rolling game score (tools/study_mlb_constants.R checks both).
-  pitcher_rgs_weight <- 0.10
-  team_rgs_weight    <- 0.05
+  pitcher_rgs_weight <- as.numeric(cfg("MLB_ELO_PITCHER_RGS_WEIGHT", 0.10))
+  team_rgs_weight    <- as.numeric(cfg("MLB_ELO_TEAM_RGS_WEIGHT", 0.05))
+
+  # Test A carry-over and the SB-8c pitcher prior (MLB-Analytics#231). The
+  # fallbacks (0 and NULL) are the behaviour before #231.
+  carryover_kept <- as.numeric(cfg("MLB_ELO_CARRYOVER_KEPT", 0))
+  pitcher_prior_r <- if (exists("MLB_ELO_PITCHER_PRIOR_R", inherits = TRUE) &&
+                         !is.null(MLB_ELO_PITCHER_PRIOR_R) && !is.na(MLB_ELO_PITCHER_PRIOR_R)) {
+    as.numeric(MLB_ELO_PITCHER_PRIOR_R)
+  } else {
+    NULL
+  }
+  pitcher_prior_weights <- as.numeric(cfg("MLB_ELO_PITCHER_PRIOR_WEIGHTS", MLB_ELO_PITCHER_PRIOR_WEIGHTS))
+  history_seasons <- as.integer(cfg("MLB_ELO_HISTORY_SEASONS", 0L))
 
   list(
     hfa                = hfa,
@@ -116,7 +133,11 @@ get_elo_params <- function() {
     initial_elo        = initial_elo,
     initial_rgs        = initial_rgs,
     pitcher_rgs_weight = pitcher_rgs_weight,
-    team_rgs_weight    = team_rgs_weight
+    team_rgs_weight    = team_rgs_weight,
+    carryover_kept     = carryover_kept,
+    pitcher_prior_r    = pitcher_prior_r,
+    pitcher_prior_weights = pitcher_prior_weights,
+    history_seasons    = history_seasons
   )
 }
 
@@ -367,11 +388,25 @@ simulate_elo_walkforward <- function(sched, starters_df, park_factors_df, params
 
   unique_teams <- unique(c(games$away_team_id, games$home_team_id))
   team_elo <- setNames(rep(params$initial_elo, length(unique_teams)), as.character(unique_teams))
+  # Test A carry-over (MLB-Analytics#231): season-start ratings built by
+  # elo_carryover_start() from last season's final ratings. Teams not in it
+  # start at initial_elo.
+  if (!is.null(params$initial_team_elo)) {
+    carried <- params$initial_team_elo[names(team_elo)]
+    team_elo[!is.na(carried)] <- carried[!is.na(carried)]
+  }
 
   team_rgs <- setNames(rep(params$initial_rgs, length(unique_teams)), as.character(unique_teams))
   team_starts_count <- setNames(rep(0L, length(unique_teams)), as.character(unique_teams))
 
-  pitcher_rgs <- seed_pitcher_rgs(season = as.integer(games$season[1] %||% 2024), default_rgs = params$initial_rgs)
+  # Pitcher start rGS: the SB-8c pitcher prior when the caller supplies one
+  # (elo_pitcher_prior(); an empty vector means no starter has a prior), else
+  # the FanGraphs-WAR seed used before MLB-Analytics#231.
+  pitcher_rgs <- if (!is.null(params$initial_pitcher_rgs)) {
+    params$initial_pitcher_rgs
+  } else {
+    seed_pitcher_rgs(season = as.integer(games$season[1] %||% 2024), default_rgs = params$initial_rgs)
+  }
   pitcher_starts_count <- setNames(rep(0L, length(pitcher_rgs)), names(pitcher_rgs))
   pitcher_history <- list()
 
@@ -389,6 +424,9 @@ simulate_elo_walkforward <- function(sched, starters_df, park_factors_df, params
   }
 
   history_rows <- list()
+  # Unrounded pre-game probabilities (history rounds them to 4 dp); the
+  # fixture parity test against the research engine reads these.
+  exact_prob <- numeric(nrow(games))
 
   for (i in seq_len(nrow(games))) {
     g <- games[i, ]
@@ -455,6 +493,7 @@ simulate_elo_walkforward <- function(sched, starters_df, park_factors_df, params
 
     elo_diff <- adj_home_elo - adj_away_elo
     home_win_prob <- 1 / (1 + 10^(-elo_diff / 400))
+    exact_prob[i] <- home_win_prob
     home_won <- as.numeric(home_score > away_score)
 
     # MOV multiplier Elo update
@@ -557,8 +596,129 @@ simulate_elo_walkforward <- function(sched, starters_df, park_factors_df, params
   list(
     ratings   = team_ratings_df,
     history   = history_df,
-    pitchers  = pitcher_tracker_df
+    pitchers  = pitcher_tracker_df,
+    # Not saved to cache: unrounded values for the carry-over chain and tests.
+    exact     = tibble::tibble(game_pk = games$game_pk, home_win_prob = exact_prob),
+    final_elo = team_elo
   )
+}
+
+# ------------------------------------------------------------------------------
+# 5b. Season chain: Test A carry-over and the SB-8c pitcher prior (#231)
+# ------------------------------------------------------------------------------
+# Ported from the research engine (tools/model_upgrade/fast_engine.R fe_carry()
+# and fe_chain(), tools/model_upgrade/sb8c_models.R pm_pitcher_prior(), branch
+# mlb-model-upgrade). tests/testthat/test-elo-ship-231.R checks that this code
+# gives the research engine's probabilities on a fixed fixture.
+
+#' Season-start team ratings from last season's final ratings (Test A).
+#'
+#' start = mean_elo + kept * (final - mean(final)). NULL (every team starts at
+#' mean_elo) when there is no previous season or kept is 0.
+#' @param final Named numeric vector, team id -> last season's final rating.
+elo_carryover_start <- function(final, kept, mean_elo = 1500) {
+  if (is.null(final) || length(final) == 0L || is.null(kept) || kept == 0) return(NULL)
+  mean_elo + kept * (final - mean(final))
+}
+
+#' One row per completed regular-season game and side with a known starter:
+#' pitcher_id and Game Score (no park credit). Uses the same games the walk-
+#' forward uses (completed_regular_season_games()) and the first starter row
+#' per game and side.
+elo_completed_starts <- function(sched, starters_df, gs_weights) {
+  empty <- data.frame(pitcher_id = character(), gs = numeric(), stringsAsFactors = FALSE)
+  if (is.null(sched) || is.null(starters_df) || nrow(starters_df) == 0L) return(empty)
+  games <- completed_regular_season_games(sched)
+  st <- as.data.frame(starters_df, stringsAsFactors = FALSE)
+  st <- st[!duplicated(paste(st$game_pk, st$side)), , drop = FALSE]
+  st <- st[st$side %in% c("home", "away") & st$game_pk %in% games$game_pk, , drop = FALSE]
+  gs <- calc_pitcher_game_score(k = st$k, outs = st$outs, bb = st$bb, h = st$h, r = st$r, hr = st$hr,
+                                weights = gs_weights, park_factor = 100)
+  out <- data.frame(pitcher_id = as.character(st$pitcher_id), gs = as.numeric(gs), stringsAsFactors = FALSE)
+  out[!is.na(out$pitcher_id) & nzchar(out$pitcher_id) & !is.na(out$gs), , drop = FALSE]
+}
+
+#' SB-8c pitcher prior: start rGS for every pitcher who started in S-1..S-3.
+#'
+#' Weighted (5/4/3) mean of his Game Scores over those starts, regressed toward
+#' the weighted league mean of the same starts with R x weights[1] weighted
+#' starts of league average. Pitchers with no earlier start get no entry.
+#' @param prior_starts List of elo_completed_starts() tables for S-1, S-2, S-3
+#'   (in that order; NULL where a season is not available).
+#' @return Named numeric vector (pitcher id -> start rGS); empty if no starts.
+elo_pitcher_prior <- function(prior_starts, R, weights = MLB_ELO_PITCHER_PRIOR_WEIGHTS) {
+  rows <- list()
+  for (j in seq_along(weights)) {
+    x <- if (j <= length(prior_starts)) prior_starts[[j]] else NULL
+    if (is.null(x) || nrow(x) == 0L) next
+    rows[[length(rows) + 1L]] <- data.frame(pid = x$pitcher_id, gs = x$gs, w = weights[j],
+                                            stringsAsFactors = FALSE)
+  }
+  if (length(rows) == 0L) return(numeric())
+  x <- do.call(rbind, rows)
+  if (nrow(x) == 0L) return(numeric())
+  lg <- sum(x$w * x$gs) / sum(x$w)
+  num <- tapply(x$w * x$gs, x$pid, sum)
+  den <- tapply(x$w, x$pid, sum)
+  out <- (num + R * weights[1] * lg) / (den + R * weights[1])
+  setNames(as.numeric(out), names(out))
+}
+
+#' Run the walk-forward over consecutive seasons, carrying ratings forward.
+#'
+#' @param season_inputs Named list keyed by season ("2022", ...), each
+#'   list(sched = schedule, starters = starters table). Seasons run in
+#'   ascending order; the first one starts every team at initial_elo.
+#' @param params get_elo_params() (carryover_kept, pitcher_prior_r and
+#'   pitcher_prior_weights drive the chain).
+#' @param park_factors_df Park factors, applied to the LAST season only (as
+#'   the single-season engine did before #231).
+#' @return The last season's simulate_elo_walkforward() result, plus `chain`
+#'   (the seasons run).
+run_elo_chain <- function(season_inputs, params, park_factors_df = NULL) {
+  seasons <- sort(as.integer(names(season_inputs)))
+  if (length(seasons) == 0L) stop("run_elo_chain(): no seasons supplied")
+  starts <- list()
+  prev_final <- NULL
+  res <- NULL
+  for (s in seasons) {
+    inp <- season_inputs[[as.character(s)]]
+    starts[[as.character(s)]] <- elo_completed_starts(inp$sched, inp$starters, params$gs_weights)
+    p <- params
+    p$initial_team_elo <- elo_carryover_start(prev_final, params$carryover_kept, params$initial_elo)
+    p$initial_pitcher_rgs <- if (!is.null(params$pitcher_prior_r)) {
+      elo_pitcher_prior(lapply(seq_along(params$pitcher_prior_weights), function(j) starts[[as.character(s - j)]]),
+                        R = params$pitcher_prior_r, weights = params$pitcher_prior_weights)
+    } else {
+      NULL
+    }
+    res <- simulate_elo_walkforward(inp$sched, inp$starters,
+                                    if (s == max(seasons)) park_factors_df else NULL, p)
+    prev_final <- res$final_elo
+  }
+  res$chain <- seasons
+  res
+}
+
+#' Schedule and starters for one season, from cache or fetched (as the target
+#' season always was). Returns NULL, with a warning, when it cannot be loaded.
+load_elo_season_inputs <- function(season) {
+  season <- as.integer(season)
+  tryCatch({
+    sched_file <- cache_path("ingest", sprintf("mlb_schedule_%d.rds", season))
+    if (!file.exists(sched_file)) {
+      log_warn(sprintf("Schedule not found: %s", sched_file), script = .LOG_SCRIPT)
+      if (!exists("ingest_mlb_schedule", mode = "function")) source("mlb_ingest.R")
+      ingest_mlb_schedule(season = season)
+    }
+    sched <- readRDS(sched_file)
+    starters <- extract_game_starters(sched = sched, season = season)
+    if (is.null(starters) || nrow(starters) == 0L) stop("no starter lines")
+    list(sched = sched, starters = starters)
+  }, error = function(e) {
+    log_warn(sprintf("Could not load Elo inputs for %d: %s", season, conditionMessage(e)), script = .LOG_SCRIPT)
+    NULL
+  })
 }
 
 # ------------------------------------------------------------------------------
@@ -590,26 +750,32 @@ run_elo_engine <- function(seasons = 2024, season = NULL, force_refresh = FALSE)
 
   params <- get_elo_params()
 
-  target_season <- seasons[1]
-  sched_file <- cache_path("ingest", sprintf("mlb_schedule_%d.rds", target_season))
-  if (!file.exists(sched_file)) {
-    log_warn(sprintf("Schedule not found: %s", sched_file), script = .LOG_SCRIPT)
-    source("mlb_ingest.R")
-    ingest_mlb_schedule(season = target_season)
-  }
-  sched <- readRDS(sched_file)
+  target_season <- as.integer(seasons[1])
+  target_inputs <- load_elo_season_inputs(target_season)
+  if (is.null(target_inputs)) stop(sprintf("Elo engine: no schedule/starters for %d", target_season))
 
-  starters_df <- extract_game_starters(sched = sched, season = target_season)
+  # MLB-Analytics#231: replay the earlier seasons first so the target season
+  # gets Test A carry-over and the pitcher prior. Only the contiguous block of
+  # seasons just before the target that loads is used; a gap ends it.
+  season_inputs <- list()
+  season_inputs[[as.character(target_season)]] <- target_inputs
+  n_hist <- if (params$carryover_kept != 0 || !is.null(params$pitcher_prior_r)) params$history_seasons else 0L
+  for (h in seq_len(n_hist)) {
+    s <- target_season - h
+    inp <- load_elo_season_inputs(s)
+    if (is.null(inp)) {
+      log_warn(sprintf("Elo chain starts at %d: %d unavailable", s + 1L, s), script = .LOG_SCRIPT)
+      break
+    }
+    season_inputs[[as.character(s)]] <- inp
+  }
+  log_info(sprintf("Elo chain seasons: %s", paste(sort(as.integer(names(season_inputs))), collapse = ",")),
+           script = .LOG_SCRIPT)
 
   park_file <- cache_path("stats_sync", "fg_park.rds")
   park_factors <- if (file.exists(park_file)) readRDS(park_file) else NULL
 
-  sim_results <- simulate_elo_walkforward(
-    sched            = sched,
-    starters_df      = starters_df,
-    park_factors_df  = park_factors,
-    params           = params
-  )
+  sim_results <- run_elo_chain(season_inputs, params, park_factors)
 
   ratings_file  <- cache_path("ratings", "mlb_team_ratings.rds")
   pitchers_file <- cache_path("ratings", "pitcher_rgs_tracker.rds")

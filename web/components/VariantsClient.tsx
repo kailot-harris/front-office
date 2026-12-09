@@ -54,14 +54,14 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams }) => {
       name: '4-Factor Starting-Pitcher Elo',
       weightBadge: 'Weight 35%',
       description:
-        'Dynamic team Elo rating adjusted for Home Field Advantage (+14.9 Elo), travel/rest, and Tangotiger rolling Starting Pitcher Game Score (4.7 × ΔrGS).',
+        'Dynamic team Elo rating adjusted for Home Field Advantage (+20 Elo), travel/rest, and Tangotiger rolling Starting Pitcher Game Score (3.5 × ΔrGS).',
       strengths: [
         'Directly captures ace vs. #5 starter rotation matchup swings in daily & series play',
         'Empirically derived constants across 2,432 games (tools/derive_mlb_constants.R)',
         'Adapts rapidly to in-season rotation call-ups, trades, and breakouts',
       ],
       methodology:
-        'Computes pre-game adjusted Elo from base team rating plus 4.7 Elo points per starter rGS point above team rotation average.',
+        'Computes pre-game adjusted Elo from base team rating plus 3.5 Elo points per starter rGS point above team rotation average.',
     },
     variant_rapm: {
       id: 'variant_rapm',
