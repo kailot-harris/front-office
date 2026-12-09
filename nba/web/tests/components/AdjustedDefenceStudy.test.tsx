@@ -35,7 +35,7 @@ describe('AdjustedDefenceStudySection', () => {
   it('uses non-causal wording and no betting terms', () => {
     const { container } = render(<AdjustedDefenceStudySection />);
     const text = container.textContent ?? '';
-    expect(text).toMatch(/while he was on the floor|against this defence/);
+    expect(text).toMatch(/while he was on the floor|against this defense/);
     expect(text).not.toMatch(/\b(caused by|prevents|suppresses|forces)\b/i);
     expect(text).not.toMatch(/\b(bets?|betting|wager|stake|moneyline|parlay|spreads?|sportsbook|over\/under)\b/i);
   });

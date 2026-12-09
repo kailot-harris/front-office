@@ -2,6 +2,8 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { TeamPageLayout, type TeamPageSection } from '@/components/fo-shared/TeamPageLayout';
+import { ModelVsRealitySection } from '@/components/fo-shared/ModelVsReality';
+import { ledgerGameHref, teamModelVsReality } from '@/lib/teamModelVsReality';
 import { NbaFollowButton } from '@/lib/myTeams';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
@@ -306,6 +308,23 @@ export default async function TeamPage({ params }: { params: { team: string } })
     });
   }
 
+  // Model vs reality (front-office#300, SB-7): forecast ledger only; absent below 10 games.
+  const mvr = teamModelVsReality(team);
+  if (mvr) {
+    sections.push({
+      id: 'model-vs-reality',
+      title: 'Model vs reality',
+      content: (
+        <ModelVsRealitySection
+          stats={mvr}
+          teamName={name}
+          gameHref={ledgerGameHref}
+          teamLabel={(t) => <TeamLink team={t}>{teamFullName(t)}</TeamLink>}
+        />
+      ),
+    });
+  }
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <TeamPageLayout
@@ -335,7 +354,7 @@ export default async function TeamPage({ params }: { params: { team: string } })
           aria-labelledby="team-section-shot-defence"
           data-testid="team-section-shot-defence"
         >
-          <h2 id="team-section-shot-defence">Shot defence</h2>
+          <h2 id="team-section-shot-defence">Shot defense</h2>
           <TeamShotDefencePanel index={shotIndex} teams={{ [team]: shotTeam }} fixedTeam={team} />
         </section>
       ) : null}
