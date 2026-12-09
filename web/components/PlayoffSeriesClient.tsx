@@ -143,7 +143,7 @@ export function simulateClientFallback(
     : [0, 1, 2, 3, 0, 1, 2];
 
   const baseEloDiff = pA.baseElo != null && pB.baseElo != null ? pA.baseElo - pB.baseElo : 0;
-  const hfaElo = 24.0;
+  const hfaElo = 20.0; // = MLB_ELO_HOME_FIELD_ADVANTAGE in config.R (#231), same as the game model
   const mismatchElo =
     pA.tacticalRatings.rotationDepth != null && pB.tacticalRatings.rotationDepth != null
       ? (pA.tacticalRatings.rotationDepth - pB.tacticalRatings.rotationDepth) * 0.15

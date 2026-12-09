@@ -45,7 +45,11 @@ Every setting is read from `config.R`; none is written into the engine.
    way to his Game Score in that start and the team's 2.5%.
 
 Only games before a game feed its probability. The postseason simulator
-(`mlb_postseason_simulator.R`) uses the same home field value.
+(`mlb_postseason_simulator.R`) and the playoff series simulator
+(`mlb_series_simulator.R`, and its in-browser copy in
+`web/components/PlayoffSeriesClient.tsx`) use the same home field, 20. The
+series simulator also uses the same starter blend, 3.5. Until 2026-12-09 it
+used its own playoff home field of 24 and a blend of 4.7.
 
 ## Evidence
 
@@ -82,8 +86,6 @@ to within 1e-9. The two research files are copied unchanged from
 
 - The season-projection Elo variant in `tools/export_web_data.R` still uses a
   fixed 4.7 x (team rGS - league mean rGS) term; it is not the game model.
-- The playoff series simulator (`mlb_series_simulator.R`) keeps its own
-  playoff home field of 24.
 - `docs/MLB_CONSTANTS_STUDY.md` records the 2026-12-04 single-season study
   of the old settings and says so at the top. `tools/study_mlb_constants.R`
   grades whatever config.R holds, one season at a time, without the carry-over
