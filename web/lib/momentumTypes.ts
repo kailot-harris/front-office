@@ -173,6 +173,8 @@ export interface MomentumMethods {
   team_clutch?: TeamClutchMethods;
   /** Rolling shot quality method text (front-office#327, MB-3). */
   team_shot_quality?: TeamShotQualityMethods;
+  /** Look-ahead schedule difficulty method text (front-office#328, MB-4). */
+  schedule_difficulty?: ScheduleDifficultyMethods;
 }
 
 /* ---- Team clutch exposure (front-office#326, MB-2): new keys, board numbers unchanged ---- */
@@ -263,6 +265,7 @@ export interface MomentumPayload {
   methods: MomentumMethods;
   team_clutch?: TeamClutchBlock;
   team_shot_quality?: TeamShotQualityBlock;
+  schedule_difficulty?: ScheduleDifficultyBlock;
 }
 
 /* ---- Rolling shot quality, both ends (front-office#327, MB-3): new keys, board numbers unchanged ---- */
@@ -342,4 +345,98 @@ export interface TeamShotQualityMethods {
   ranks: string;
   actual_vs_box: string;
   nulls: string;
+}
+
+/* ---- Look-ahead schedule difficulty (front-office#328, MB-4): new keys, board numbers unchanged ---- */
+
+export type ScheduleDifficultyWindowKey = 'next_slate' | 'month' | 'rest_of_season';
+
+/** One team in one window. Points are per game, team side (positive helps the team). */
+export interface ScheduleDifficultyRow {
+  team: string;
+  team_name: string;
+  window_label: string;
+  /** Month window only: YYYY-MM and whether it fell back to the next month. */
+  month?: string | null;
+  month_fallback?: boolean | null;
+  first_game?: string | null;
+  last_game?: string | null;
+  scheduled_games_counted: number;
+  home_games: number;
+  road_games: number;
+  neutral_site_games: number;
+  provisional_games_excluded: number;
+  not_standings_games_excluded: number;
+  travel_context_missing_games: number;
+  opponent_quality_pts: number | null;
+  home_court_pts: number | null;
+  travel_rest_pts: number | null;
+  own_rating_pts: number | null;
+  /** home_court_pts + travel_rest_pts. */
+  schedule_drag_pts: number | null;
+  /** The sum of the four terms. */
+  expected_margin_pts: number | null;
+  /** The model's own mean predicted margin over the same games (the sum test's reference). */
+  model_margin_pts: number | null;
+  /** Separate figure: sum of the model's per-game win probabilities. */
+  expected_wins: number | null;
+  /** Rest of season only: season_simulator.R's projected season wins. */
+  season_projected_wins?: number | null;
+  null_reason?: string | null;
+}
+
+export interface ScheduleDifficultyWindow {
+  window: ScheduleDifficultyWindowKey;
+  label: string;
+  rule: string;
+  slate?: number;
+  start?: string;
+  end?: string;
+  games_already_played?: number;
+  current_month?: string;
+  next_month?: string;
+  min_games?: number;
+  teams_on_next_month?: number;
+  team_count: number;
+  teams_with_games: number;
+  league_mean: { opponent_quality_pts: number | null; schedule_drag_pts: number | null };
+  provisional_games_excluded: number;
+  not_standings_games_excluded: number;
+  rows: ScheduleDifficultyRow[];
+}
+
+export interface ScheduleDifficultyBlock {
+  schema: string;
+  sport: string;
+  units: string;
+  as_of: string | null;
+  windows: ScheduleDifficultyWindowKey[];
+  default_window: ScheduleDifficultyWindowKey;
+  terms: string[];
+  counts: {
+    counted_games: number;
+    completed_games: number;
+    provisional_games_excluded: number;
+    not_standings_games_excluded: number;
+  };
+  by_window: Record<ScheduleDifficultyWindowKey, ScheduleDifficultyWindow>;
+}
+
+export interface ScheduleDifficultyMethods {
+  definition: string;
+  /** Code and cache files behind the figures (not shown on the board). */
+  sources: string;
+  terms: {
+    opponent_quality_pts: string;
+    home_court_pts: string;
+    travel_rest_pts: string;
+    own_rating_pts: string;
+    expected_margin_pts: string;
+  };
+  schedule_drag: string;
+  expected_wins: string;
+  windows: Record<ScheduleDifficultyWindowKey, string>;
+  counted_games: string;
+  nulls: string;
+  shape: string;
 }

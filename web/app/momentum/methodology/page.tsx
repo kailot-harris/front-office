@@ -7,6 +7,8 @@ import { TeamClutchMethodology } from '@/components/TeamClutchMethodology';
 import { readTeamClutch } from '@/lib/teamClutchData';
 import { TeamShotQualityMethodology } from '@/components/TeamShotQualityMethodology';
 import { readTeamShotQuality } from '@/lib/teamShotQualityData';
+import { ScheduleDifficultyMethodology } from '@/components/ScheduleDifficultyMethodology';
+import { readScheduleDifficulty } from '@/lib/scheduleDifficultyData';
 
 async function getMethodology(): Promise<MomentumMethodologyPayload | null> {
   try {
@@ -30,6 +32,8 @@ export default async function MomentumMethodologyPage() {
   const clutch = readTeamClutch();
   // Rolling shot quality method (front-office#327), also from the board file.
   const shotQuality = readTeamShotQuality();
+  // Look-ahead schedule difficulty method (front-office#328), also from the board file.
+  const schedule = readScheduleDifficulty();
   return (
     <div className="container mx-auto max-w-7xl space-y-6 px-4 py-8">
       {data ? (
@@ -44,6 +48,7 @@ export default async function MomentumMethodologyPage() {
       {shotQuality?.methods ? (
         <TeamShotQualityMethodology methods={shotQuality.methods} league={shotQuality.block.league} />
       ) : null}
+      {schedule?.methods ? <ScheduleDifficultyMethodology methods={schedule.methods} block={schedule.block} /> : null}
     </div>
   );
 }
