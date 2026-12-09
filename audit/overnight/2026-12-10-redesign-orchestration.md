@@ -17,25 +17,36 @@ The owner approved every merge below in this lane's session. All of them went th
 | front-office#366 | Fabrication-guard allow-list entry for the NFL coverage-defender bootstrap | `dd952900` |
 | NFL_analytics#351 | NF-3: coverage defenders (#341); all values withheld, below 0.5 | `4437afe2` |
 | NBA_analytics#440 | DS-2: adjusted defence study (#338), study only; finding on /defense/methodology | `9747cffe` |
+| front-office#367 | This status note, first version | `86d8c35b` |
+| NBA_analytics#442 | DS-1: team shot chart (#337), team level only | `cf3ff328` |
+| NBA_analytics#444 | MB-1b: clutch league-average rule (#326) | `5dfe47c4` |
+| NBA_analytics#446 | MB-2: rolling shot quality (#327); adds figures only | `1f3c1bf4` |
+| NBA_analytics#449 | MB-3: schedule difficulty (#328), month threshold 4 | `d9fde95d` |
+| NFL_analytics#353 | MT-1 shared UI sync into NFL (#312) | `21b1e8ea` |
+| WNBA_analytics#338 | MT-1 shared UI sync into WNBA (#312) | `9735b50f` |
+| NBA_analytics#445 | MT-1 shared UI sync into NBA (#312) | `30292f82` |
+| MLB-Analytics#239 | MT-1 shared UI sync into MLB (#312) | `6cb6b12f` |
+| front-office#369 | MT-1: My Teams shared storage, hook, follow button, highlight, picker (#312). Merged after the subtree pull (sync run 48326977933, deploy run 48327081102) | `e5a50a9f` |
+| NFL_analytics#355 | MT-3: NFL My Teams (#314), with the hydration-fix sync | `28224849` |
+| MLB-Analytics#241 | Hydration-fix sync into MLB (front-office#370) | `0b8c7c3d` |
+| NBA_analytics#450 | MT-2: NBA My Teams (#313), with the hydration-fix sync | `5977fec7` |
 
-Each merge into the aggregator `main` deployed the site (#345, #347, #361 and #366).
+Each merge into the aggregator `main` deployed the site (#345, #347, #361, #366, #367 and #369).
 
-## Running
+## Open, approved to merge on green
 
-- **#337, DS-1 team shot chart.** Team level first; no player chart. It merges on green when ready.
+- **WNBA_analytics#340, MT-4 WNBA My Teams (#315).** One Playwright test (axe with the player panel open) timed out twice on a busy runner and passes 9/9 locally. The failed job is re-run when the runner is quiet.
+- **MLB-Analytics#242, MT-5 MLB My Teams (#316).** `main` merged in (hydration fix); in CI. `teams_index.json` has no `espn_abbr`: the MLB pipeline holds none.
+- **front-office#371, SS-1 site search (#317).** Green. Until the next subtree pull it indexes pages and players only, with a warning per sport.
+- **front-office#370, shared `<style>` hydration fix.** Every sport except WNBA (in #340) has the synced copy. Merges after the subtree pull brings all four mirrors in line.
+- **#329, the duplicate NBA sidebar entry.** Not started yet.
 
-## Queue (approved to merge on green, in order)
+## Found and fixed along the way
 
-1. #326, the clutch league-average rule.
-2. #327, rolling shot quality. It only adds figures; existing board numbers stay unchanged.
-3. #328, schedule difficulty. The month threshold of 4 is the owner's decision.
-4. #312, shared My Teams code. It follows the release order in `tools/sync-fo-shared-ui.mjs`.
-5. #313, NBA My Teams.
-6. #329, the duplicate NBA sidebar entry. The owner approved touching the NBA nav files.
-7. #314, NFL My Teams.
-8. #315, WNBA My Teams.
-9. #316, MLB My Teams. The MLB research session confirmed MLB is clear. Expect one `data_manifest.json` rebase after MLB#232.
-10. #317, site-wide search.
+- **Shared Follow button hydration errors (React #418/#425)** on static-export team pages: React escaped the `<style>` text on the server. Fixed in front-office#370 with `dangerouslySetInnerHTML` and a test that forbids `<style>{...}</style>` in shared components.
+- **NBA#449 first CI run:** the /momentum/methodology page printed a bare "null". The methods text was reworded before merging.
+- **MLB main** (fixed by the MLB research session in MLB-Analytics#243): control characters in two Step 2b paths of `schedule_weekly_offseason.bat`, and a "Max Spread" table header.
+- **Flaky Playwright tests under load** (NFL nav smoke, NBA and WNBA player panel): each passed locally and on a quiet re-run.
 
 ## Posted
 
@@ -59,3 +70,6 @@ Each merge into the aggregator `main` deployed the site (#345, #347, #361 and #3
 - **#338:** whether measures that reach only 0.5 get any display once the shot chart exists; the proposed minimums (adjusted rim 1,000 and paint 1,750 opponent shots per half); one model per zone.
 - **#340:** whether earlier seasons may seed the lane minimums. Also #358, coarser NFL groupings.
 - **Follow-ups filed by the reviewer:** #355 (ledger corrections), #356 (ledger compared against git), #357 (sport repos run gates 5 and 6 before pushing).
+- **My Teams (#312 to #316):** the "Following" name, the landing-page picker, the storage key and the contrast tolerance; the `short_name` rule and picker default; the `teams_index.json` lifecycle (rebuilt all year); MLB `espn_abbr` (none in the pipeline); NBA's hand-typed full names in `config.R` may need a fabrication allow-list entry.
+- **Momentum Board (#326 to #328):** the interval width, CHI/LAC nulls and default window (#326); the shrinkage weight of 15 (#327); the "Next week" label, per-team month fallback, provisional definition, expected wins and neutral sites (#328).
+- **Site search (#317):** result group order and limits (Teams 6, Players 8, Pages 6), the box at the top of the landing page, and the second labels.
