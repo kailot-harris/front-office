@@ -53,6 +53,11 @@
  *      before any sport publishes the file. The WPA files
  *      (`player_wpa.json`, `wpa_games/*.json`) sit under `web/public/data/`
  *      and are scanned with the rest.
+ *      Since #317 it also scans the site search index (`search-index.json`),
+ *      built in memory from nav/switcher.json and each sport's published
+ *      teams_index.json and player_dna_profiles.json exactly as
+ *      tools/build_search_index.mjs builds it at deploy (which also refuses
+ *      to write an index with a banned term).
  *
  *   6. Win Probability Added (#342): runs scripts/wpa_check.mjs over each
  *      sport's `web/public/data/player_wpa.json` and
@@ -86,6 +91,7 @@ import { fileURLToPath } from 'node:url';
 
 import { checkForecastLedgers } from './forecast_ledger_check.mjs';
 import { checkWpaFiles } from './wpa_check.mjs';
+import { buildSearchIndexFromRepo, INDEX_FILE } from '../tools/build_search_index.mjs';
 
 const ROOT_DIR = process.cwd();
 const SPORT_DIRS = ['mlb', 'nba', 'nfl', 'wnba'];
@@ -311,7 +317,8 @@ export function scanJsonFileForBetTerms(filePath) {
 
 /**
  * Scan every *.json under each sport's web/public/data/ (recursive), plus the
- * aggregator's own contract schemas under schemas/ (#342).
+ * aggregator's own contract schemas under schemas/ (#342), plus the site
+ * search index built from them (#317; only when rootDir has nav/switcher.json).
  */
 export function checkBettingTerms(rootDir = ROOT_DIR) {
   const hits = [];
@@ -336,6 +343,15 @@ export function checkBettingTerms(rootDir = ROOT_DIR) {
         hits.push({ file: path.relative(rootDir, filePath), ...h });
       }
     });
+  }
+  // The site search index (#317): built from the files above, so it is
+  // scanned as the visitor will receive it (labels, hub names, URLs).
+  const built = buildSearchIndexFromRepo(rootDir);
+  if (built) {
+    filesScanned++;
+    for (const h of findBetTermsInJson(built.index)) {
+      hits.push({ file: `${INDEX_FILE} (built from <sport>/web/public/data)`, ...h });
+    }
   }
   return { filesScanned, hits };
 }

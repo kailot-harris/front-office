@@ -25,7 +25,9 @@ words that overlap with betting talk are allowed. In new UI text, still avoid
 `scripts/predeploy_gate.mjs` gate 4 (hard gate, run by
 `.github/workflows/deploy.yml`) checks every published JSON file under
 `{mlb,nba,nfl,wnba}/web/public/data/**` (including per-game `flow/`) and
-every JSON file under this repo's `schemas/` (#342). It reads object keys
+every JSON file under this repo's `schemas/` (#342), plus the site search
+index (`search-index.json`, #317), built in memory from those published
+files as `tools/build_search_index.mjs` builds it at deploy. It reads object keys
 and string values (schema `description` text too, so never quote a banned
 word as an example there), splits snake_case, camelCase, hyphens and
 slashes, and matches whole words. Keep this list and the lists in the gate
