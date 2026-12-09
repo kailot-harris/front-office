@@ -43,6 +43,7 @@ test('a missing or invalid config means live is off', () => {
 test('deploy copies live-config.json to the site root', () => {
   const deploy = readFileSync(join(root, '.github', 'workflows', 'deploy.yml'), 'utf8');
   assert.match(deploy, /cp live-config\.json site\//);
+  assert.match(deploy, /cp shared-ui\/liveBudget\.js site\/shared-ui\//);
 });
 
 test('every sport clutch rule matches the spec examples', () => {

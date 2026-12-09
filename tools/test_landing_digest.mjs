@@ -227,58 +227,22 @@ test('liveFlowHref links live and finished games for NBA and NFL only', () => {
   assert.equal(D.liveFlowHref('wnba', { game_id: '1', live_state: 'in' }), null);
 });
 
-test('pollDelay is fast near or during games and stops when all are over', () => {
-  const now = new Date('2026-12-06T00:00:00Z');
-  assert.equal(D.pollDelay([g({ live_state: 'in' })], now), 30000);
-  assert.equal(D.pollDelay([g({ start_time_utc: '2026-12-06T00:10:00Z' })], now), 30000);
-  assert.equal(D.pollDelay([g({ start_time_utc: '2026-12-06T03:00:00Z' })], now), 300000);
-  assert.equal(D.pollDelay([g({ final: true }), g({ live_state: 'post' })], now), null);
+test('budgetGames maps digest rows to the shared budget shape (front-office#350)', () => {
+  const p = D.parseScoreboard(board);
+  const live = D.applyLive(g({ game_id: '401909452', home: 'DET', away: 'BOS' }), p['401909452']);
+  const [b] = D.budgetGames([live]);
+  assert.equal(b.state, 'in');
+  assert.equal(b.homeScore, 70);
+  assert.equal(typeof b.inBreak, 'boolean');
+  assert.equal(D.budgetGames([g({ final: true })])[0].state, 'post');
+  assert.equal(D.budgetGames([g({})])[0].state, 'pre');
+  assert.equal(D.budgetGames([g({ start_time_utc: '2026-12-06T00:10:00Z' })])[0].startTime, '2026-12-06T00:10:00Z');
 });
 
-// ---- live-score fetch failure (front-office#268) ----------------------------
-function liveFetcher(impl) {
-  let clock = 0;
-  const sleeps = [];
-  const calls = [];
-  const f = D.createLiveFetcher({
-    fetch: async (u, init) => { calls.push([u, init]); return impl(calls.length); },
-    now: () => clock,
-    sleep: async (ms) => { sleeps.push(ms); },
-  });
-  return { f, calls, sleeps, advance: (ms) => { clock += ms; } };
-}
-const ok = (body) => ({ ok: true, status: 200, json: async () => body });
-const SB = D.scoreboardUrl('nba', '20261207');
-
-test('live fetch retries a failed request once, then succeeds', async () => {
-  const { f, calls, sleeps } = liveFetcher((n) => { if (n === 1) throw new TypeError('Failed to fetch'); return ok({ events: [] }); });
-  assert.deepEqual(await f.getJson(SB), { events: [] });
-  assert.equal(calls.length, 2);
-  assert.equal(sleeps.length, 1);
-  assert.equal(calls[0][1].headers, undefined, 'plain GET: no custom headers, so no CORS preflight');
-});
-
-test('live fetch retries a non-OK status once, then gives up without logging', async (t) => {
-  const error = t.mock.method(console, 'error');
-  const warn = t.mock.method(console, 'warn');
-  const { f, calls } = liveFetcher(() => ({ ok: false, status: 503, json: async () => ({}) }));
-  await assert.rejects(f.getJson(SB), /HTTP 503/);
-  assert.equal(calls.length, 2);
-  assert.equal(error.mock.callCount(), 0);
-  assert.equal(warn.mock.callCount(), 0);
-});
-
-test('live fetch requests each date once for concurrent callers, and again after the share window', async () => {
-  const { f, calls, advance } = liveFetcher(() => ok({ events: [] }));
-  const other = D.scoreboardUrl('nba', '20261208');
-  await Promise.all([f.getJson(SB), f.getJson(SB), f.getJson(other), f.getJson(other)]);
-  assert.deepEqual(calls.map((c) => c[0]).sort(), [SB, other].sort());
-  advance(1000);
-  await f.getJson(SB);
-  assert.equal(calls.length, 2, 'reused inside the share window');
-  advance(1000);
-  await f.getJson(SB);
-  assert.equal(calls.length, 3, 'a later poll fetches again');
+test('the landing page no longer keeps its own fetcher or poll schedule', () => {
+  assert.equal(D.createLiveFetcher, undefined);
+  assert.equal(D.pollDelay, undefined);
+  assert.equal(D.LIVE_CREDIT, 'Live scores: ESPN');
 });
 
 test('live fallback text matches the issue wording', () => {

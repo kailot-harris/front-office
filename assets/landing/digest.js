@@ -217,7 +217,8 @@
     ((json && json.events) || []).forEach(function (ev) {
       var comp = ev && ev.competitions && ev.competitions[0];
       if (!comp || !ev.id) return;
-      var st = (comp.status || ev.status || {}).type || {};
+      var status = comp.status || ev.status || {};
+      var st = status.type || {};
       var side = {};
       (comp.competitors || []).forEach(function (c) {
         var n = Number(c.score);
@@ -229,7 +230,11 @@
       if (!side.home || !side.away) return;
       out[String(ev.id)] = {
         state: st.state || 'pre', detail: st.shortDetail || st.detail || '',
-        completed: st.completed === true, home: side.home, away: side.away
+        completed: st.completed === true, home: side.home, away: side.away,
+        // Period, clock and break feed the clutch rules of the shared budget (front-office#350).
+        period: Number(status.period) || 0,
+        clockSec: typeof status.clock === 'number' && isFinite(status.clock) ? status.clock : null,
+        inBreak: st.name === 'STATUS_HALFTIME' || st.name === 'STATUS_END_PERIOD'
       };
     });
     return out;
@@ -262,6 +267,9 @@
     }
     g.live_state = ev.state;
     g.live_detail = ev.detail;
+    g.live_period = ev.period;
+    g.live_clock_sec = ev.clockSec;
+    g.live_in_break = ev.inBreak;
     if (ev.state === 'post' && ev.completed && typeof g.home_score === 'number') {
       g.final = true;
       var fav = favorite(game);
@@ -289,60 +297,28 @@
     return sport + '/matchups/?live=' + encodeURIComponent(String(game.game_id));
   }
 
-  // Poll delay: 30 s while any game is live or starts within 15 min, 5 min otherwise,
-  // null when every listed game is over.
-  function pollDelay(games, now) {
-    var t = (now || new Date()).getTime(), open = false, soon = false;
-    (games || []).forEach(function (g) {
-      if (g.final === true || g.live_state === 'post') return;
-      open = true;
-      if (g.live_state === 'in') soon = true;
-      var s = Date.parse(g.start_time_utc);
-      if (!isNaN(s) && s - t < 15 * 60 * 1000) soon = true;
+  // Digest games (with live scores applied) in the shape the shared request budget reads
+  // (shared-ui/liveBudget.js nextPollMs and isClutch, front-office#350).
+  function budgetGames(games) {
+    return (games || []).map(function (g) {
+      var state = g.final === true || g.live_state === 'post' ? 'post' : g.live_state === 'in' ? 'in' : 'pre';
+      return {
+        state: state,
+        startTime: typeof g.start_time_utc === 'string' ? g.start_time_utc : '',
+        period: g.live_period, clockSec: g.live_clock_sec, inBreak: g.live_in_break === true,
+        homeScore: g.home_score, awayScore: g.away_score
+      };
     });
-    if (!open) return null;
-    return soon ? 30000 : 300000;
   }
 
   // A failed ESPN fetch (front-office#268). ESPN's endpoint is unofficial and, under load, can
   // answer with an error that carries no CORS header, which the browser reports as a network
-  // failure. Each request is retried once after a short backoff; if that fails too the Today
+  // failure. The shared budget does not retry at once: the next try waits for its backoff
+  // (30 s, 60 s, 2, 4 then 10 min; it stops after 5 failures in a row). Meanwhile the Today
   // list keeps the published rows with LIVE_UNAVAILABLE as a muted note, and nothing is logged.
+  // The same note shows when live scores are switched off site-wide (live-config.json).
   var LIVE_UNAVAILABLE = 'Live scores unavailable; showing last published results';
-  var RETRY_BACKOFF_MS = 1000;
-  // A settled response is shared with other callers for this long (shorter than any poll).
-  var SHARE_MS = 1500;
-
-  // Shared JSON fetcher keyed by URL (the scoreboard URL carries the date): one request per
-  // date while it is in flight or within SHARE_MS of settling, retried once on failure.
-  // opts: fetch (required), backoffMs, shareMs, now() -> ms, sleep(ms) -> Promise.
-  function createLiveFetcher(opts) {
-    var doFetch = opts.fetch;
-    var backoff = opts.backoffMs == null ? RETRY_BACKOFF_MS : opts.backoffMs;
-    var share = opts.shareMs == null ? SHARE_MS : opts.shareMs;
-    var now = opts.now || function () { return Date.now(); };
-    var sleep = opts.sleep || function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
-    var entries = {};
-    function once(u) {
-      return doFetch(u, { cache: 'no-store' }).then(function (r) {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        return r.json();
-      });
-    }
-    function getJson(u) {
-      var hit = entries[u];
-      if (hit && (hit.settledAt === null || now() - hit.settledAt < share)) return hit.promise;
-      var entry = { settledAt: null, promise: null };
-      entry.promise = once(u).catch(function () {
-        return sleep(backoff).then(function () { return once(u); });
-      });
-      var settle = function () { entry.settledAt = now(); };
-      entry.promise.then(settle, settle);
-      entries[u] = entry;
-      return entry.promise;
-    }
-    return { getJson: getJson, clear: function () { entries = {}; } };
-  }
+  var LIVE_CREDIT = 'Live scores: ESPN';
 
   var api = {
     SPORTS: SPORTS, easternDate: easternDate, isStale: isStale, formatStart: formatStart,
@@ -351,8 +327,8 @@
     todayRow: todayRow, todayEmptyLine: todayEmptyLine, archivedIds: archivedIds,
     eventIdMap: eventIdMap, replayHref: replayHref, scoreboardUrl: scoreboardUrl,
     scoreboardDates: scoreboardDates, parseScoreboard: parseScoreboard, findEvent: findEvent,
-    applyLive: applyLive, liveRow: liveRow, liveFlowHref: liveFlowHref, pollDelay: pollDelay,
-    LIVE_UNAVAILABLE: LIVE_UNAVAILABLE, createLiveFetcher: createLiveFetcher
+    applyLive: applyLive, liveRow: liveRow, liveFlowHref: liveFlowHref, budgetGames: budgetGames,
+    LIVE_UNAVAILABLE: LIVE_UNAVAILABLE, LIVE_CREDIT: LIVE_CREDIT
   };
   root.FODigest = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -382,7 +358,6 @@
   }
 
   var state = { digests: {}, manifests: {}, failed: {}, replays: {}, live: {}, liveFailed: {}, eventIds: {}, sport: null, window: '7' };
-  var liveFetcher = createLiveFetcher({ fetch: function (u, init) { return fetch(u, init); } });
 
   function sportHeading(sport, digest, level) {
     var h = el(level, { className: 'dg-sport', 'data-sport': sport }, [
@@ -445,6 +420,8 @@
       }
       box.appendChild(group);
     });
+    // Credit the source once live scores are on the page (front-office#350).
+    if (Object.keys(state.live).length) box.appendChild(el('p', { className: 'dg-note dg-live-credit', text: LIVE_CREDIT }));
   }
 
   function renderYesterday() {
@@ -649,55 +626,94 @@
     });
   }
 
-  // Live scores: poll ESPN's scoreboard for each sport with games listed today, faster while
-  // a game is on, and stop once all are over. Paused while the tab is hidden. A failed fetch is
-  // retried once, then keeps the last good scores (or the digest's own rows) with a muted note.
+  // Live scores: poll ESPN's scoreboard for each sport with games listed today, on the shared
+  // request budget (shared-ui/liveBudget.js, front-office#350) as a 'card' view: every 30 s
+  // while a game is on, 5 s in a clutch window, nothing between games (it sleeps until the next
+  // start), and stopped once all are over. Paused while the tab is hidden. live-config.json at
+  // the site root can switch it off; a missing or invalid file, or a budget module that fails
+  // to load, means off. The budget module is loaded on demand so this script stays classic.
   var liveTimer = null;
+  var budget = null; // { B: module, fetcher, cfg, cfgAt }
   function liveSports() {
     return SPORTS.filter(function (s) {
       var d = state.digests[s];
       return d && d.today && d.today.length && !isStale(d) && ESPN_PATH[s];
     });
   }
-  function nextDelay() {
-    var all = [];
-    liveSports().forEach(function (s) { all = all.concat(todayGames(s)); });
-    return pollDelay(all, new Date());
+  function ensureBudget() {
+    var now = Date.now();
+    if (budget && now - budget.cfgAt < budget.B.BUDGET.configRefreshMs) return Promise.resolve(budget);
+    var load = budget ? Promise.resolve(budget.B)
+      : import(new URL('shared-ui/liveBudget.js', document.baseURI).href);
+    return load.then(function (B) {
+      return B.loadLiveConfig(new URL('live-config.json', document.baseURI).href).then(function (cfg) {
+        budget = { B: B, fetcher: budget ? budget.fetcher : B.createBudgetFetcher(), cfg: cfg, cfgAt: now };
+        return budget;
+      });
+    }).catch(function () { return null; });
+  }
+  function sportUrls(s) {
+    return scoreboardDates(state.digests[s].today).map(function (ymd) { return scoreboardUrl(s, ymd); });
+  }
+  function nextDelay(b) {
+    var best = null;
+    liveSports().forEach(function (s) {
+      var failures = 0, retryAfterMs = 0;
+      sportUrls(s).forEach(function (u) {
+        var f = b.fetcher.failuresFor(u);
+        failures = Math.max(failures, f.count);
+        retryAfterMs = Math.max(retryAfterMs, f.retryAfterMs);
+      });
+      var d = b.B.nextPollMs({
+        view: 'card', sport: s, games: budgetGames(todayGames(s)), nowMs: Date.now(),
+        failures: failures, retryAfterMs: retryAfterMs, config: b.cfg
+      });
+      if (d !== null && (best === null || d < best)) best = d;
+    });
+    return best;
   }
   function refreshLive() {
     liveTimer = null;
     var sports = liveSports();
     if (!sports.length) return;
-    var jobs = sports.map(function (s) {
-      var crosswalk = s === 'nfl' && !state.eventIds.nfl
-        ? getJson(url('nfl', 'nfl_team_crosswalk.json')).then(function (j) { state.eventIds.nfl = eventIdMap(j); })
-          .catch(function () { state.eventIds.nfl = {}; })
-        : Promise.resolve();
-      return crosswalk.then(function () {
-        return Promise.all(scoreboardDates(state.digests[s].today).map(function (ymd) {
-          return liveFetcher.getJson(scoreboardUrl(s, ymd));
-        }));
-      }).then(function (boards) {
-        var events = {};
-        boards.forEach(function (b) {
-          var p = parseScoreboard(b);
-          Object.keys(p).forEach(function (k) { events[k] = p[k]; });
+    ensureBudget().then(function (b) {
+      if (!b || !b.cfg.enabled) {
+        // Switched off (or the budget could not load): keep the published rows and say so.
+        sports.forEach(function (s) { state.liveFailed[s] = true; });
+        renderToday();
+        return;
+      }
+      var jobs = sports.map(function (s) {
+        var crosswalk = s === 'nfl' && !state.eventIds.nfl
+          ? getJson(url('nfl', 'nfl_team_crosswalk.json')).then(function (j) { state.eventIds.nfl = eventIdMap(j); })
+            .catch(function () { state.eventIds.nfl = {}; })
+          : Promise.resolve();
+        var clutch = budgetGames(todayGames(s)).some(function (g) { return b.B.isClutch(s, g); });
+        var minAge = clutch ? Math.max(b.B.BUDGET.clutchMs, b.cfg.clutchMs) : b.cfg.cardMs;
+        return crosswalk.then(function () {
+          return Promise.all(sportUrls(s).map(function (u) { return b.fetcher.getJson(u, minAge); }));
+        }).then(function (boards) {
+          var events = {};
+          boards.forEach(function (bd) {
+            var p = parseScoreboard(bd);
+            Object.keys(p).forEach(function (k) { events[k] = p[k]; });
+          });
+          state.live[s] = events;
+          state.liveFailed[s] = false;
+        }).catch(function () {
+          // No immediate retry: keep the last good scores (or the digest's rows) and say so.
+          state.liveFailed[s] = true;
         });
-        state.live[s] = events;
-        state.liveFailed[s] = false;
-      }).catch(function () {
-        // Already retried once: keep the last good scores (or the digest's rows) and say so.
-        state.liveFailed[s] = true;
+      });
+      return Promise.all(jobs).then(function () {
+        renderToday();
+        scheduleLive(b);
       });
     });
-    Promise.all(jobs).then(function () {
-      renderToday();
-      scheduleLive();
-    });
   }
-  function scheduleLive() {
+  function scheduleLive(b) {
     if (liveTimer || document.hidden) return;
-    var delay = nextDelay();
+    var delay = nextDelay(b);
     if (delay !== null) liveTimer = setTimeout(refreshLive, delay);
   }
   function startLive() {
