@@ -185,7 +185,7 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams }) => {
         { key: 'variant_rapm_mean_wins', label: 'Emp. Bayes (25%)' },
         { key: 'variant_shot_fatigue_mean_wins', label: 'Pythagenpat (20%)' },
         { key: 'variant_embeddings_mean_wins', label: 'Marcel+BP (20%)' },
-        { key: 'spread', label: 'Max Spread (Delta W)' },
+        { key: 'spread', label: 'Max Gap (Delta W)' },
       ],
       'model-divergence-matrix'
     );
@@ -290,7 +290,7 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams }) => {
             <div className="inline-flex rounded-lg bg-surface-raised p-1 border border-slate-800">
               {(
                 [
-                  { id: 'divergence', label: 'Max Spread (ΔW)' },
+                  { id: 'divergence', label: 'Max Gap (ΔW)' },
                   { id: 'wins', label: 'Ensemble Wins' },
                   { id: 'alpha', label: 'Team A-Z' },
                 ] as const
@@ -321,7 +321,7 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams }) => {
                 <th className="py-3.5 px-3 text-right">Emp. Bayes (25%)</th>
                 <th className="py-3.5 px-3 text-right">Pythagenpat (20%)</th>
                 <th className="py-3.5 px-3 text-right">Marcel+BP (20%)</th>
-                <th className="py-3.5 px-3 text-right">Max Spread (ΔW)</th>
+                <th className="py-3.5 px-3 text-right">Max Gap (ΔW)</th>
                 <th className="py-3.5 px-4">Highest / Lowest Engine</th>
               </tr>
             </thead>
