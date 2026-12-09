@@ -296,6 +296,14 @@ run_stage("tools/log_momentum_forward.R", "Append Momentum Board Forward Log (to
 run_stage("build_player_leaders.R", "Build League Leaders Panel (scaled owner minimums)",
           output = WEB_JSON_PLAYER_LEADERS)
 
+# 9.18. Season win probability added (front-office#343, WP-1). Reads only the
+# published game-flow archives (web/public/data/flow/) and box scores (games/);
+# writes player_wpa.json, wpa_games/<id>.json and wpa_methodology.json. Also run
+# nightly by .github/workflows/archive-flow.yml after new flow files land. A
+# failure is caught by run_stage() as [FAILED]; the pipeline continues.
+run_stage("build_wpa_dataset.R", "Build Season Win Probability Added (offence, defence, neutral)",
+          output = file.path(WEB_DATA_DIR, "player_wpa.json"))
+
 # 9.2. Landing digest (front-office#200). Reads the matchups payload written just
 # above plus the schedule and ensemble-ratings caches; appends today's ratings to
 # data/history/ratings_history.csv (tracked) and writes web/public/data/landing_digest.json.

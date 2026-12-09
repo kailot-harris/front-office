@@ -65,6 +65,7 @@ DM_DESCRIPTIONS <- list(
   "offseason_transactions.json"      = "Offseason trades, signings and releases (Offseason Moves page).",
   "player_dna_profiles.json"         = "Player skill percentiles and most similar players (Player DNA & Peer Comps page).",
   "player_leaders.json"              = "Season player leaderboards.",
+  "player_wpa.json"                  = "Season win probability added per player: offence, defence and on-floor shared parts with neutral values (Players page and player panel).",
   "playoff_series_matchups.json"     = "Playoff series matchups and simulated series outcomes (Playoff Simulator page).",
   "projections_diagnostics.json"     = "Forecast accuracy grading against actual results (Diagnostics page).",
   "projections_models_metadata.json" = "Descriptions and settings of the forecast models.",
@@ -74,7 +75,8 @@ DM_DESCRIPTIONS <- list(
   "shots_metadata.json"              = "League shooting averages by court zone and the shot sample's dates (Shot Charts page).",
   "team_crosswalk.json"              = "Team names, abbreviations and IDs used across the data files.",
   "variant_comparison.json"          = "Side-by-side results of alternative model versions (Model Variants page).",
-  "visual_media_index.json"          = "Index of charts and animations (Visual Gallery page)."
+  "visual_media_index.json"          = "Index of charts and animations (Visual Gallery page).",
+  "wpa_methodology.json"             = "How season win probability added is measured: reliability curves, minimums and proposed method choices (Players page)."
 )
 
 # Per-dataset specification. Every top-level payload must be listed; a payload
@@ -108,6 +110,9 @@ DM_SPEC <- list(
   "leader_methodology.json"          = list(builder = "build_leader_methodology.R", max_lag_days = 0L,
     static_reason = "Frozen leader reliability study results plus config.R owner minimums (study run date and source commit inside the file); built by tools/build_leader_methodology.R when the study or minimums change, never by the daily pipeline."),
   "player_leaders.json"              = list(builder = "build_player_leaders.R",     max_lag_days = 2L),
+  # Season WPA (front-office#343): rebuilt by the nightly archive workflow and the pipeline.
+  "player_wpa.json"                  = list(builder = "build_wpa_dataset.R",        max_lag_days = 2L),
+  "wpa_methodology.json"             = list(builder = "build_wpa_dataset.R",        max_lag_days = 2L),
   "live_params.json"                 = list(builder = "export_live_params.R",       max_lag_days = 2L,
     coverage_note = "Model constants from config.R / R/elo.R (NBA_analytics#350); content carries no game date."),
   "team_crosswalk.json"              = list(builder = "export_live_params.R",       max_lag_days = 2L,
@@ -175,6 +180,8 @@ DM_COVERAGE <- list(
   "shots_metadata.json"          = .dm_date_field("through_date"),
   "momentum_board.json"          = .dm_date_field("through_date"),
   "player_leaders.json"          = .dm_date_field("through_date"),
+  "player_wpa.json"              = .dm_date_field("through_date"),
+  "wpa_methodology.json"         = .dm_date_field("through_date"),
   "landing_digest.json" = function(j) {
     # Latest FINAL game in yesterday[]: never generated_at or slate_date.
     d <- vapply(j$yesterday %||% list(), function(g)

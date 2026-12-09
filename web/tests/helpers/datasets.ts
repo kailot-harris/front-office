@@ -130,6 +130,10 @@ export const EXPECTED_DATA_FILES = [
   'live_params.json',
   'team_crosswalk.json',
   'variant_comparison.json',
+  // Season win probability added on /players and in the player panel
+  // (front-office#343; build_wpa_dataset.R; per-game files in wpa_games/).
+  'player_wpa.json',
+  'wpa_methodology.json',
   // Append-only forecast ledger (tools/build_forecast_ledger.R): every game's
   // pre-game probability, genuine vs backtest, with two baselines and results.
   'forecast_ledger.json',

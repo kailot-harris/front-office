@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "sport": "nba",
-  "generated_at": "2026-12-09T06:40:57Z",
-  "schedule_through_date": "2026-12-07",
+  "generated_at": "2026-12-09T07:25:07Z",
+  "schedule_through_date": "2026-12-08",
   "datasets": {
     "cba_cap_sheet.json": {
       "description": "Team payrolls, cap space, and salary cap, tax and apron lines (Payroll & Cap page).",
@@ -96,11 +96,11 @@
     },
     "leader_methodology.json": {
       "description": "How the player leaderboards are calculated (leaderboard methodology page).",
-      "generated_at": "2026-11-26T14:05:48Z",
+      "generated_at": "2026-12-09T07:25:07Z",
       "through_date": null,
       "through_date_source": "static",
       "stamp_source": "manifest:content_hash",
-      "content_sha256": "0d9998019d1e6c81846427f9fde8fc3d50ba96d8c1d9855c822c426930434a37",
+      "content_sha256": "603175321c1a08d59c81a20d7cf6cd8d672a9959ddfd91bfda71597698c6ec5f",
       "coverage_note": null,
       "source_season": "2026-27",
       "builder": "build_leader_methodology.R",
@@ -244,6 +244,21 @@
       "static_reason": null,
       "lifecycle": "live"
     },
+    "player_wpa.json": {
+      "description": "Season win probability added per player: offence, defence and on-floor shared parts with neutral values (Players page and player panel).",
+      "generated_at": "2026-12-09T06:58:55Z",
+      "through_date": "2026-12-08",
+      "through_date_source": "payload:through_date",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "b866f1ec6ae1d1ad622038b062fa5e75d6fa93f1e0d6e1e0ca8fc474d7c98891",
+      "coverage_note": null,
+      "source_season": "2026-27",
+      "builder": "build_wpa_dataset.R",
+      "max_lag_days": 2,
+      "static": false,
+      "static_reason": null,
+      "lifecycle": "live"
+    },
     "playoff_series_matchups.json": {
       "description": "Playoff series matchups and simulated series outcomes (Playoff Simulator page).",
       "generated_at": "2026-12-08T14:09:26Z",
@@ -370,7 +385,7 @@
       "through_date": null,
       "through_date_source": "not_game_dated",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "e9a9b60c37581163ad5cb24644e14021a33e4db27264ebc7c8d1c9ee96b57a24",
+      "content_sha256": "850292f20d8d435ce3f9942261d5fb567f2adf46a6afc70e0afd3c580ff9b5bc",
       "coverage_note": "Per-variant component-signal grading on resolved pre-game games; calendar month labels only, no per-game dates.",
       "source_season": "2026-27",
       "builder": "accuracy_governance.R",
@@ -389,6 +404,21 @@
       "coverage_note": "Media inventory (per-item build stamps); content carries no game date.",
       "source_season": "2026-27",
       "builder": "export_visual_media_index.R",
+      "max_lag_days": 2,
+      "static": false,
+      "static_reason": null,
+      "lifecycle": "live"
+    },
+    "wpa_methodology.json": {
+      "description": "How season win probability added is measured: reliability curves, minimums and proposed method choices (Players page).",
+      "generated_at": "2026-12-09T06:58:55Z",
+      "through_date": "2026-12-08",
+      "through_date_source": "payload:through_date",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "c7b3814a6f8ac1295bfc976d209be0689ed2d3a30ce25e8d33b6d53da5436c21",
+      "coverage_note": null,
+      "source_season": "2026-27",
+      "builder": "build_wpa_dataset.R",
       "max_lag_days": 2,
       "static": false,
       "static_reason": null,
