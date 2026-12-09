@@ -61,6 +61,13 @@
  *      sums, and the sum-to-team rule. A sport with no files yet only warns.
  *      Contract: docs/win-probability-added.md.
  *
+ *   5. Forecast ledger (#298): runs scripts/forecast_ledger_check.mjs over
+ *      each sport's `web/public/data/forecast_ledger.json`: schema
+ *      (schemas/forecast_ledger.schema.json), genuine rows forecast before
+ *      game_start, one row per game per kind, and append-only against the
+ *      deployed ledger (fetched read-only from the live site). A sport with no
+ *      ledger yet only warns. Contract: docs/forecast-ledger.md.
+ *
  * Warn-only (never fails the build):
  *   - Accessibility findings are explicitly out of scope here per #98's
  *     acceptance criteria ("should not block on accessibility findings from
@@ -77,6 +84,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { checkForecastLedgers } from './forecast_ledger_check.mjs';
 import { checkWpaFiles } from './wpa_check.mjs';
 
 const ROOT_DIR = process.cwd();
@@ -332,9 +340,9 @@ export function checkBettingTerms(rootDir = ROOT_DIR) {
   return { filesScanned, hits };
 }
 
-function main() {
-  console.log('=== Pre-publish gate (#98, #108, #250, #342) ===');
-  console.log('Hard gates: uncommitted drift, synthetic-data flags, fabrication idioms, betting terms, Win Probability Added contract.');
+async function main() {
+  console.log('=== Pre-publish gate (#98, #108, #250, #298, #342) ===');
+  console.log('Hard gates: uncommitted drift, synthetic-data flags, fabrication idioms, betting terms, forecast ledger, Win Probability Added contract.');
   console.log('Warn-only: accessibility (not run by this script; see #96).');
   console.log('');
 
@@ -404,6 +412,23 @@ function main() {
     console.log(`OK: no betting terms in ${betGate.filesScanned} published JSON file(s).`);
   }
 
+  // --- Gate 5: forecast ledger (#298) --------------------------------
+  const ledgerGate = await checkForecastLedgers(ROOT_DIR);
+  for (const r of ledgerGate.sports) {
+    if (r.status === 'failed') {
+      blocked = true;
+      console.log(`BLOCKED: forecast ledger for ${r.sport} failed (${r.errors.length} error(s)):`);
+      for (const e of r.errors.slice(0, 40)) console.log(`  ${e}`);
+      if (r.errors.length > 40) console.log(`  ... and ${r.errors.length - 40} more`);
+    } else if (r.status === 'missing') {
+      console.log(`WARN: forecast ledger for ${r.sport}: ${r.warnings.join('; ')} (warn-only until all four sports publish).`);
+      continue;
+    } else {
+      console.log(`OK: forecast ledger for ${r.sport} is valid and append-only.`);
+    }
+    for (const w of r.warnings) console.log(`  WARN: ${w}`);
+  }
+
   // --- Gate 6: Win Probability Added contract (#342) ------------------
   // (Gate 5 is the forecast ledger from #298, on its own branch.)
   const wpaGate = checkWpaFiles(ROOT_DIR);
@@ -435,5 +460,5 @@ function main() {
 // Run only when invoked directly, so tests can import the gate-4 helpers.
 const invokedPath = process.argv[1] ? path.resolve(process.argv[1]) : '';
 if (invokedPath && invokedPath.toLowerCase() === fileURLToPath(import.meta.url).toLowerCase()) {
-  main();
+  await main();
 }
