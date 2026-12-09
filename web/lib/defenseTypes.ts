@@ -79,14 +79,14 @@ export function dRapmMeta(p: DefensiveProfile): DRapmMeta {
   if (p.dRapmSource === 'rapm_ridge_pooled_low_sample') {
     return {
       label: `Defensive RAPM (${DRAPM_POOLED_SEASON_LABEL}, low sample)`,
-      caption: `Ridge-fitted dRAPM, ${DRAPM_POOLED_SEASON_LABEL} — not a 2026-only rating. Few possessions, so treat with caution. 0 = league average, higher is better defence.`,
+      caption: `Ridge-fitted dRAPM, ${DRAPM_POOLED_SEASON_LABEL} — not a 2026-only rating. Few possessions, so treat with caution. 0 = league average, higher is better defense.`,
       badge: 'RAPM · low n',
       isReal: true,
     };
   }
   return {
     label: `Defensive RAPM (${DRAPM_POOLED_SEASON_LABEL})`,
-    caption: `Ridge-fitted dRAPM, ${DRAPM_POOLED_SEASON_LABEL} — not a 2026-only rating. 0 = league average, higher is better defence.`,
+    caption: `Ridge-fitted dRAPM, ${DRAPM_POOLED_SEASON_LABEL} — not a 2026-only rating. 0 = league average, higher is better defense.`,
     badge: 'RAPM',
     isReal: true,
   };
