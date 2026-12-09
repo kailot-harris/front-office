@@ -1125,7 +1125,7 @@ build_momentum_dataset <- function(season = MATCHUPS_HOOPR_SEASON,
   cat(">>> [MOMENTUM] Validating combined-score weights out of sample...\n")
   val_current <- lapply(MOMENTUM_WINDOWS, function(w) {
     vf <- validation_frame(p, w)
-    validation_report(vf, COMBINED_WEIGHTS, sprintf("%s, window %d", season_label(season), w))
+    validation_report(vf, COMBINED_WEIGHTS, sprintf("%s, last %d games", season_label(season), w))
   })
   val_prior <- list()
   if (!is.null(pb_prior)) {
@@ -1137,7 +1137,7 @@ build_momentum_dataset <- function(season = MATCHUPS_HOOPR_SEASON,
     w_nores <- w_nores / sum(w_nores)
     val_prior <- lapply(MOMENTUM_WINDOWS, function(w) {
       vf <- validation_frame(pp, w)
-      r <- validation_report(vf, w_nores, sprintf("%s regular season, window %d", season_label(season - 1L), w))
+      r <- validation_report(vf, w_nores, sprintf("%s regular season, last %d games", season_label(season - 1L), w))
       r$note <- "residual component excluded: 2025-26 has no LOGGED_PREGAME margins; remaining weights rescaled to sum to 1 for this check only"
       r
     })

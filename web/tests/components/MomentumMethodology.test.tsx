@@ -53,6 +53,14 @@ describe('MomentumMethodology page', () => {
     for (const m of DATA.measures) expect(screen.getAllByText(m.name).length).toBeGreaterThan(0);
   });
 
+  it('labels every blend-weight window in games, never as a bare window number', () => {
+    render(<MomentumMethodology data={DATA} />);
+    const text = document.body.textContent ?? '';
+    for (const b of DATA.blend_weights) expect(text).toContain(`Last ${b.window} games`);
+    expect(text).not.toMatch(/window \d+/i);
+    expect(text).not.toMatch(/Last \d+(?!\d| games)/);
+  });
+
   it('links back to the board and names the source commit', () => {
     render(<MomentumMethodology data={DATA} />);
     expect(screen.getByRole('link', { name: /Back to the Momentum Board/ })).toHaveAttribute('href', '/momentum');

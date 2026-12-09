@@ -789,7 +789,7 @@ export const MomentumClient: React.FC<{ data: MomentumPayload | null }> = ({ dat
                     : 'bg-slate-800/80 text-slate-300 hover:text-slate-100 hover:bg-slate-800'
                 }`}
               >
-                Last {n}
+                Last {n} games
               </button>
             ))}
           </div>
