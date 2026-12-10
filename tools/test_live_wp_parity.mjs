@@ -13,10 +13,11 @@ import { fileURLToPath } from 'node:url';
 import * as nbaLiveWp from '../shared-ui/live/wp/nbaLiveWp.js';
 import * as nflLiveWp from '../shared-ui/live/wp/nflLiveWp.js';
 import * as nflSituationWp from '../shared-ui/live/wp/nflSituationWp.js';
+import * as wnbaLiveWp from '../shared-ui/live/wp/wnbaLiveWp.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const fixture = JSON.parse(readFileSync(join(ROOT, 'shared-ui/live/wp/_fixtures/parity.json'), 'utf8'));
-const MODULES = { nbaLiveWp, nflLiveWp, nflSituationWp };
+const MODULES = { nbaLiveWp, nflLiveWp, nflSituationWp, wnbaLiveWp };
 
 /** Exact equality: numbers with ===, objects and arrays key by key. */
 function same(a, b) {
@@ -39,7 +40,7 @@ const resolve = (a) => {
   if (a && typeof a === 'object' && '$epTable' in a) return models[a.$epTable].ep_table;
   return a;
 };
-const allCases = [...fixture.nba.cases, ...fixture.nfl.cases];
+const allCases = [...fixture.nba.cases, ...fixture.nfl.cases, ...fixture.wnba.cases];
 
 function check(c) {
   const fn = MODULES[c.module]?.[c.fn];
@@ -61,7 +62,11 @@ test('the fixture covers at least 30 game states per sport, pre, in and post', (
   const states = (cases, fn) => cases.filter((c) => c.fn === fn && !c.missing).map((c) => c.args[0]);
   const nba = states(fixture.nba.cases, 'liveHomeWp');
   const nfl = [...states(fixture.nfl.cases, 'liveHomeWp'), ...states(fixture.nfl.cases, 'situationHomeWp')];
+  const wnba = states(fixture.wnba.cases, 'liveHomeWp');
   assert.ok(nba.length >= 30, `NBA game states: ${nba.length}`);
+  assert.ok(wnba.length >= 30, `WNBA game states: ${wnba.length}`);
+  for (const s of ['pre', 'in', 'post']) assert.ok(wnba.some((x) => x.state === s), `WNBA ${s}`);
+  for (const p of [1, 2, 3, 4, 5, 6]) assert.ok(wnba.some((x) => x.period === p), `WNBA period ${p}`);
   assert.ok(nfl.length >= 30, `NFL game states: ${nfl.length}`);
   for (const s of ['pre', 'in', 'post']) assert.ok(nba.some((x) => x.state === s), `NBA ${s}`);
   for (const s of ['pre', 'in', 'post']) assert.ok(nfl.some((x) => x.state === s) || fixture.nfl.cases.some((c) => c.args[2]?.phase === s), `NFL ${s}`);
@@ -78,6 +83,7 @@ test('a missing input gives null, not a number, for every exported probability f
     nbaLiveWp: ['liveHomeWp', 'normCdf', 'pregameMargin', 'modelVsReality'],
     nflLiveWp: ['liveHomeWp', 'normCdf', 'pregameMargin', 'modelVsReality'],
     nflSituationWp: ['situationHomeWp', 'situationHomeWpDetail', 'variantHomeWp', 'logistic'],
+    wnbaLiveWp: ['liveHomeWp', 'normCdf', 'pregameMargin', 'modelVsReality'],
   };
   for (const [mod, fns] of Object.entries(probabilityFns)) {
     for (const fn of fns) {
@@ -89,6 +95,22 @@ test('a missing input gives null, not a number, for every exported probability f
         assert.equal(wp, null, `${c.id} (missing ${c.missing ?? c.why}) gave ${JSON.stringify(got)}`);
       }
     }
+  }
+});
+
+test('WNBA: the 40-minute clock (10-minute quarters, 5-minute overtime)', () => {
+  assert.equal(wnbaLiveWp.REGULATION_SEC, 2400);
+  assert.equal(wnbaLiveWp.remainingFraction(1, 600), 1);
+  assert.equal(wnbaLiveWp.remainingFraction(3, 0), 0.25);
+  assert.equal(wnbaLiveWp.remainingFraction(5, 300), 0.125);
+});
+
+test('WNBA in regulation equals NBA at the same share of regulation left (same formula, own clock)', () => {
+  for (const c of fixture.wnba.cases.filter((x) => x.fn === 'liveHomeWp' && !x.missing)) {
+    const a = c.args[0];
+    if (a.state !== 'in' || !(a.period >= 1 && a.period <= 4) || !(a.clockSec >= 0 && a.clockSec <= 600)) continue;
+    const nba = nbaLiveWp.liveHomeWp({ ...a, clockSec: a.clockSec * 1.2 });
+    assert.ok(Math.abs(nba - c.expected) < 1e-12, `${c.id}: wnba ${c.expected} vs nba ${nba}`);
   }
 });
 
