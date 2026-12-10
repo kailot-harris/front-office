@@ -1436,3 +1436,32 @@ COVERAGE_MIN_ID_MATCH_RATE <- LIVE_SEASON_LINES_MIN_MATCH_RATE
 # subfolder of WEB_DATA_DIR published with PIPELINE_OUTPUT_DIRS; not a WEB_DATA_FILES member.
 WEB_COVERAGE_DIR        <- file.path(WEB_DATA_DIR, "coverage")
 WEB_JSON_COVERAGE_INDEX <- file.path(WEB_COVERAGE_DIR, "coverage_index.json")
+
+# ------------------------------------------------------------------------------------------
+# Season Win Probability Added (front-office#400, WP-2; contract front-office#342)
+# ------------------------------------------------------------------------------------------
+# Built by build_wpa_dataset.R (Stage 14.4h) from the published game-flow archives
+# (web/public/data/flow/<espn event id>.json, every play with the site's own situation-model
+# home win probability, homeWp). No new model is fitted. None of these values is fitted from
+# data: they are the contract's proposals (front-office docs/win-probability-added.md) and the
+# owner's bars, written once here so the stage and its tests share them.
+WPA_SCHEMA_VERSION    <- 1L
+WPA_NEUTRAL_FLOOR     <- 0.1   # contract proposal: smallest importance used as a divisor
+WPA_TOP_GAMES         <- 5L    # contract proposal: top_games per player
+WPA_DIGITS            <- 4L    # contract rounding of published values
+WPA_WP_DIGITS         <- 6L    # curve values in the game files
+WPA_SAMPLE_UNIT       <- "plays"   # issue #400: plays on which the player is credited
+# Reliability (owner rule 2026-12-09): ranked at split-half 0.7, early read at 0.5. Same
+# split-half method and 30-player floor as tools/leader_reliability_study.R (#229) and the NBA
+# build (front-office#343). Grid in credited plays per half.
+WPA_RELIABILITY_RANKED     <- 0.7
+WPA_RELIABILITY_EARLY_READ <- 0.5
+WPA_MIN_PLAYERS_PER_POINT  <- 30L
+WPA_GRID_PLAYS             <- seq(10, 300, by = 10)
+# Players whose ESPN athlete id (flow files) does not map to a GSIS id (the id the site's
+# player pages use) keep the ESPN id; below this rate the stage stops instead of writing.
+WPA_MIN_ID_MATCH_RATE <- LIVE_SEASON_LINES_MIN_MATCH_RATE
+WEB_JSON_PLAYER_WPA <- file.path(WEB_DATA_DIR, "player_wpa.json")
+# One file per final game, in a subfolder of WEB_DATA_DIR published with PIPELINE_OUTPUT_DIRS
+# (like defence/ and coverage/); not a WEB_DATA_FILES member.
+WEB_WPA_GAMES_DIR   <- file.path(WEB_DATA_DIR, "wpa_games")

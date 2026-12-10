@@ -85,6 +85,13 @@ export const LIVE_ACCOUNTABILITY_FILE = 'live_accountability.json';
  */
 export const FORECAST_LEDGER_FILE = 'forecast_ledger.json';
 /**
+ * Season Win Probability Added (front-office#400) written by build_wpa_dataset.R
+ * (Stage 14.4h), with one file per game in wpa_games/. Not read by this app yet (a page
+ * follows); the deploy's gate 6 checks it, and its contract is player_wpa.contract.test.ts.
+ */
+export const PLAYER_WPA_FILE = 'player_wpa.json';
+export const WPA_GAMES_DIR = 'wpa_games';
+/**
  * Season totals per offensive player, keyed by ESPN athlete id (NFL_analytics#307 phase 1),
  * written by export_live_season_lines.R (Stage 14.4d). The season norm the companion's
  * Hot & cold tab compares tonight's box score with; contract is
