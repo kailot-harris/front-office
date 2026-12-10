@@ -42,6 +42,8 @@ the whole deploy, so sport repos should run these checks before pushing):
   `schemas/player_wpa.schema.json` and `schemas/wpa_game.schema.json`, doc
   `docs/win-probability-added.md`.
 - Gate 7, standard scores (#381): `scripts/standard_scores_check.mjs`,
+  A file whose top level is an array gets its block from a sidecar
+  `<name>.standard_scores.json` (`{"standard_scores": {...}}`) beside it.
   schema `schemas/standard_scores.schema.json`, convention
   `docs/zscore-convention.md` (section 3.6, #344). Checks every published
   JSON that carries a `standard_scores` block (files without one are

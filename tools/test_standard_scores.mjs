@@ -191,6 +191,21 @@ test('leader-card rows: the stat comes from the enclosing card key', () => {
   assert.ok(check(doc).errors.length >= 1, 'a card key missing from stats must fail');
 });
 
+test('sidecar: <name>.standard_scores.json checks the array file beside it', () => {
+  const block = { convention_version: 1, season: '2026-27', outlier_abs_z: 2.0, stats: {
+    proj_pts: { z_type: 'sqrt', lower_is_better: false, peer_groups: { league: 300, position: { G: 120, F: 110, C: 70 } }, sample_unit: 'projected games', sample_minimum: null, split_half_agreement: null, status: 'ranked', basis: 'projection' },
+  } };
+  const rows = [{ player_id: 'a', position: 'G', proj_pts: 31.5, pts_zscore: 3.1, proj_pts_percentile_league: 99.7, proj_pts_z_league: 3.02, proj_pts_percentile_position: 99.2, proj_pts_z_position: 2.81 }];
+  const ok = runGate({ nba: { 'proj.json': rows, 'proj.standard_scores.json': { standard_scores: block } } });
+  assert.equal(sportOf(ok, 'nba').status, 'ok', JSON.stringify(sportOf(ok, 'nba').errors));
+  assert.equal(sportOf(ok, 'nba').filesWithBlock, 1);
+  const bad = runGate({ nba: { 'proj.json': [{ ...rows[0], proj_pts_z_league: 3.021 }], 'proj.standard_scores.json': { standard_scores: block } } });
+  assert.equal(sportOf(bad, 'nba').status, 'failed');
+  assert.ok(sportOf(bad, 'nba').errors.some((e) => e.includes('proj_pts_z_league')));
+  const orphan = runGate({ nba: { 'proj.standard_scores.json': { standard_scores: block } } });
+  assert.ok(sportOf(orphan, 'nba').errors.some((e) => e.includes('missing')));
+});
+
 test('peer groups: small league group, missing position group, all-small groups', () => {
   failsWith(errorsOf('valid_nested', (d) => { d.standard_scores.stats.ortg.peer_groups.league = 9; d.teams.pop(); d.teams[0].ratings.ortg.z_league = null; }), 'percentile_league', 'league peer group of "ortg" has 9');
   failsWith(errorsOf('valid_nested', (d) => { d.teams[0].ratings.ortg.z_position = 1.1; }), 'no position peer group');

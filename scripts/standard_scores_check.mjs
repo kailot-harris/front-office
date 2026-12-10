@@ -43,6 +43,9 @@ export const SCHEMA_PATH = path.join(HERE, '..', 'schemas', 'standard_scores.sch
 export const STANDARD_SCORES_SPORTS = ['mlb', 'nba', 'nfl', 'wnba'];
 export const DATA_REL_DIR = ['web', 'public', 'data'];
 export const BLOCK_KEY = 'standard_scores';
+/** A file named <name>.standard_scores.json carries the block for <name>.json. */
+export const SIDECAR_SUFFIX = '.standard_scores.json';
+const SIDECAR_DATA_KEY = 'sidecar_target';
 /** Convention 3.4 (owner decision 7): smaller peer groups publish null. */
 export const MIN_PEER_GROUP = 10;
 const SKIP_DIR_NAMES = new Set(['node_modules', '.git', '.next', 'out', 'renv', '.venv', 'dist', 'build']);
@@ -384,6 +387,25 @@ export function checkStandardScoresFiles(rootDir, { sports = STANDARD_SCORES_SPO
       } catch (e) {
         errors.push(`${rel}: not valid JSON: ${e.message}`);
         return;
+      }
+      // Sidecar: <name>.standard_scores.json carries the block for
+      // <name>.json in the same folder, for files whose top level is an
+      // array (no place for the block without changing their shape).
+      if (file.toLowerCase().endsWith(SIDECAR_SUFFIX)) {
+        const target = file.slice(0, -SIDECAR_SUFFIX.length) + '.json';
+        const targetRel = path.relative(rootDir, target).split(path.sep).join('/');
+        if (!doc || typeof doc !== 'object' || Array.isArray(doc) || Object.keys(doc).join() !== BLOCK_KEY) {
+          errors.push(`${rel}: a sidecar holds only {"${BLOCK_KEY}": {...}}`);
+          return;
+        }
+        let targetDoc;
+        try {
+          targetDoc = JSON.parse(fs.readFileSync(target, 'utf-8').replace(/^﻿/, ''));
+        } catch (e) {
+          errors.push(`${rel}: sidecar target ${targetRel} is missing or not valid JSON: ${e.message}`);
+          return;
+        }
+        doc = { [BLOCK_KEY]: doc[BLOCK_KEY], [SIDECAR_DATA_KEY]: targetDoc };
       }
       const r = checkStandardScoresContent(doc, { schema });
       if (!r.hasBlock) return;
