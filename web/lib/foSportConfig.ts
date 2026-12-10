@@ -44,7 +44,6 @@ export const SPORT_CONFIG: HubConfig = {
     ]),
     hub('model', 'diagnostics', [
       { label: 'Diagnostics', href: '/diagnostics' },
-      { label: 'Track record', href: '/track-record' },
       { label: 'Variants', href: '/variants' },
       { label: 'Retrospective', href: '/retrospective' },
       { label: 'Gallery', href: '/gallery' },
