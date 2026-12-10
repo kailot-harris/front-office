@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "sport": "mlb",
-  "generated_at": "2026-12-09T18:02:33Z",
+  "generated_at": "2026-12-10T12:01:03Z",
   "schedule_through_date": "2026-10-24",
   "datasets": [
     {
@@ -42,9 +42,9 @@
     },
     {
       "file": "forecast_ledger.json",
-      "generated_at": "2026-12-09T18:02:29Z",
+      "generated_at": "2026-12-10T12:00:53Z",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "b05a10439f8964d44ae02a64a94cff32e3e3f1f10d78a58c49d3cf2d01e99b7b",
+      "content_sha256": "fa98fdc7fd1829d27984987a77e48cd6f28a9cf525e5c81fb0c924aecf869172",
       "through_date": "2026-10-28",
       "through_date_source": "payload:rows[].game_date (rows with home_won set)",
       "description": "Pre-game home-win forecasts for each game with the result, next to two simple baselines (Four-Model Scoreboard).",
@@ -92,9 +92,9 @@
     },
     {
       "file": "offseason_monitor.json",
-      "generated_at": "2026-12-09T18:02:23Z",
+      "generated_at": "2026-12-10T12:00:35Z",
       "stamp_source": "payload:lastPublished",
-      "content_sha256": "85871dc88c0ec99fba05371bb8811a0eb4ffb97fbfadee35c14bcf8e0ec9570b",
+      "content_sha256": "787e517b87deafe2a17884d3bedb0b26c7dda02206e62af800cfe2c86d9ca763",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "description": "Weekly offseason report editions (Offseason Moves page).",
@@ -286,9 +286,9 @@
     },
     {
       "file": "teams_index.json",
-      "generated_at": "2026-12-09T18:02:31Z",
+      "generated_at": "2026-12-10T12:00:56Z",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "40e24b101ed7029ef4cc76fe64ac656c50cdfa9ac7cdc57e63a9d9dbb37f3cb7",
+      "content_sha256": "d386fb789451de2435730f4eba955fd73aa23ce80e13c34bf6487fb024973a91",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "description": "List of MLB teams with their abbreviations and names, for choosing teams to follow (My Teams).",
