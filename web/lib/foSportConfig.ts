@@ -37,6 +37,7 @@ export const SPORT_CONFIG: HubConfig = {
       { label: 'DNA', href: '/player-dna' },
       { label: 'Clutch', href: '/clutch' },
       { label: 'Spatial Charts', href: '/passing' },
+      { label: 'Defense', href: '/defense' },
     ]),
     hub('roster-payroll', 'cap', [
       { label: 'Payroll & Cap', href: '/cap-sheet' },

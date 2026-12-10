@@ -23,6 +23,8 @@ const CASES: [string, string, string][] = [
   ['/player-dna', 'players', 'DNA'],
   ['/clutch', 'players', 'Clutch'],
   ['/passing', 'players', 'Spatial Charts'],
+  ['/defense', 'players', 'Defense'],
+  ['/defense/methodology', 'players', 'Defense'],
   ['/cap-sheet', 'roster-payroll', 'Payroll & Cap'],
   ['/coaches', 'roster-payroll', 'Coaching'],
   ['/coaches/methodology', 'roster-payroll', 'Coaching'],

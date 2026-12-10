@@ -27,6 +27,8 @@ describe('every getter reads its file and returns parsed data', () => {
   // rushing/rushing_index.json (front-office#340; rusher_lanes.contract.test.ts) and
   // coverage/coverage_index.json (front-office#341; coverage_defenders.contract.test.ts).
   const subfolderGetters = ['getDefenceDeterrence', 'getRushingIndex', 'getCoverageIndex'];
+  // The Defense page (front-office#292) composes four of the files above.
+  const composedGetters = ['getDefensePageData'];
 
   it.each(getters)('%s() does not throw', (name) => {
     const fn = data[name] as () => unknown;
@@ -37,7 +39,7 @@ describe('every getter reads its file and returns parsed data', () => {
 
   it('exports exactly the getters the pages import, and no more', () => {
     const exported = Object.keys(data).filter((k) => typeof (data as Record<string, unknown>)[k] === 'function').sort();
-    expect(exported).toEqual([...getters, ...parameterizedGetters, ...liveGetters, ...subfolderGetters].sort());
+    expect(exported).toEqual([...getters, ...parameterizedGetters, ...liveGetters, ...subfolderGetters, ...composedGetters].sort());
   });
 
   it('getGameDetail returns envelope or null', () => {
@@ -51,6 +53,15 @@ describe('every getter reads its file and returns parsed data', () => {
 
   it('getDefenceDeterrence reads defence/defence_deterrence.json', () => {
     expect(data.getDefenceDeterrence()?.teams.length).toBe(32);
+  });
+
+  it('getDefensePageData composes the four defensive files', () => {
+    const d = data.getDefensePageData();
+    expect(d?.leaders?.cards.length).toBeGreaterThan(0);
+    expect(d?.coverage?.players.length).toBeGreaterThan(0);
+    expect(d?.teams.length).toBe(32);
+    expect(d?.deterrence?.teams.length).toBe(32);
+    expect(d?.generated_at).toBeTruthy();
   });
 
   it('getCoverageIndex reads coverage/coverage_index.json', () => {

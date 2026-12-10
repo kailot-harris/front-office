@@ -172,6 +172,22 @@ export const ROUTES: RouteSpec[] = [
     resultRows: 'select[aria-label="Select quarterback"] option',
   },
   {
+    path: '/defense',
+    title: 'NFL Defense',
+    heading: 'Defense',
+    dataMarkers: ['Defensive leaders', 'Coverage: corners and safeties'],
+    expectsSearch: true,
+    resultRows: '[data-testid="coverage-row"]',
+  },
+  {
+    path: '/defense/methodology',
+    title: 'Defense Methodology',
+    heading: 'Defense: methodology',
+    dataMarkers: ['Coverage: corners and safeties', 'Team defense'],
+    expectsSearch: false,
+    linkedFrom: '/defense',
+  },
+  {
     path: '/player-dna',
     title: 'Player DNA & Peer Comps',
     heading: 'Player DNA & Peer Comps',

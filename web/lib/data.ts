@@ -28,6 +28,8 @@ import { parseLiveQbRosters, type LiveQbRosters } from './live/qbChange';
 import type { AccountabilityGameInput } from './live/accountability';
 import { seasonLinesFromExport, type SeasonLine } from './live/hotCold';
 import type { PostseasonDataset } from './postseason/types';
+import type { DefensePageData } from './defense/types';
+import { buildDefensePageData } from './defense/view';
 
 function readJsonFile<T>(filename: string): T {
   const filePath = path.join(process.cwd(), 'public', 'data', filename);
@@ -157,6 +159,23 @@ export function getCoverageIndex(): CoverageIndex | null {
     console.error('Error reading coverage/coverage_index.json:', error);
     return null;
   }
+}
+
+// NFL Defense page (front-office#292): composed from four files the pipeline already
+// publishes (player_leaders.json, coverage/coverage_index.json, defence/defence_deterrence.json,
+// team_epa_profiles.json). A missing file leaves its section empty; null only when all four are missing.
+export function getDefensePageData(): DefensePageData | null {
+  const optional = <T>(filename: string): T | null => {
+    const filePath = path.join(process.cwd(), 'public', 'data', filename);
+    if (!fs.existsSync(filePath)) return null;
+    return readJsonFile<T>(filename);
+  };
+  const leaders = optional<PlayerLeadersPayload>('player_leaders.json');
+  const coverage = optional<CoverageIndex>('coverage/coverage_index.json');
+  const deterrence = optional<DeterrencePayload>('defence/defence_deterrence.json');
+  const epa = optional<TeamEpaProfile[]>('team_epa_profiles.json');
+  if (!leaders && !coverage && !deterrence && !epa) return null;
+  return buildDefensePageData(leaders, coverage, deterrence, epa);
 }
 
 export function getPassingMetadata(): PassingMetadata {
