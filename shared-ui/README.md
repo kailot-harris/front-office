@@ -53,3 +53,40 @@ after the fixed ones, in the order given, in the same frame with
 `{ id: 'shot-defence', ... }` instead of rendering after the layout).
 
 Never edit a copy in a sport repo; change the source and re-run the sync.
+
+## Compare (CT-1, #319)
+
+- `compareStats.ts`: the shapes (`ComparePlayer`, `CompareTeam`) and pure helpers: URL state
+  (`?a=&b=`, `compareHref`, `COMPARE_PLAYERS_PATH` = `/compare-players`,
+  `COMPARE_TEAMS_PATH` = `/compare-teams`), `checkPlayerCompare` (same player, different
+  group, nothing shared), plain-number summaries, CSV rows and the search-index options.
+  No React. Named `compareStats` because `compare.ts` and `Compare.tsx` collide on a
+  case-insensitive disk.
+- `Compare.tsx`: `ComparePlayersView`, `CompareTeamsView` (pickers from the site search
+  index, followed teams first, falling back to the page's own data) and `CompareLink` for
+  team pages, player panels and peer cards. `CompareCharts.tsx` draws the skill shapes and
+  paired bars.
+- Each sport writes `lib/compareAdapter.ts` from its own files. Players compare only within
+  one `group` (MLB: batters and pitchers; NFL: quarterbacks, running backs, receivers;
+  NBA and WNBA: one group). The routes are hub tabs (Players and Standings & Playoffs), not
+  paths under `/players` or `/teams`, because `findActiveHub` matches by prefix.
+- Tests: `_test/Compare.test.tsx`.
+
+## Why the model said this (WM-1, #320)
+
+- `whyFactors.ts`: the one input shape per game (`WhyModelInput`: `game_id`,
+  `generated_at`, teams, `home_win_probability`, `unit` `points` or `log_odds`, `factors`
+  of `{key, label, favors, size, description}` largest first, optional `base`,
+  `model_label`, `note`) and pure helpers (`sortFactors`, `factorsReconcile`,
+  `whyInputProblems`, `whyHeadline`, `factorSizeText`, `generatedAtText`). No React.
+- `WhyModel.tsx`: `WhyModelBlock`: headline, factors as bars toward one team, the top five
+  with "Show all", the model run time and a link to the sport's methodology page. With no
+  input it says "No breakdown for this game."
+- Adapters: NBA `lib/whyAdapter.ts` (the second model's TreeSHAP factors in
+  `explainability/<id>.json`, log-odds, with a note that it is never blended into the
+  published forecast); NFL `lib/whyAdapter.ts` (the points waterfall in
+  `week_attribution/<season>_<week>.json`); WNBA `lib/whyFactors.ts` loads
+  `why_factors.json`, written by its R pipeline in this shape (#321).
+- The landing page's example game links to `?game=<id>&section=why`, which opens the game
+  on the block.
+- Tests: `_test/WhyModel.test.tsx`.

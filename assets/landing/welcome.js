@@ -78,7 +78,7 @@
       result: null,
       record: recordWords(ex.record),
       sportLabel: LABEL[s],
-      href: g.game_id ? s + '/matchups/?game=' + encodeURIComponent(String(g.game_id)) : s + '/matchups/'
+      href: g.game_id ? s + '/matchups/?game=' + encodeURIComponent(String(g.game_id)) + '&section=why' : s + '/matchups/'
     };
     var scored = typeof g.home_score === 'number' && typeof g.away_score === 'number';
     if (scored && (g.final === true || ex.kind === 'yesterday')) {

@@ -34,7 +34,7 @@ test('day with games: the example labels win chance for each team, the season re
   assert.equal(v.matchup, 'Charlotte Hornets at Atlanta Hawks');
   assert.deepEqual(v.sides.map((x) => [x.team, x.pct, x.favored]), [['CHA', '29%', false], ['ATL', '71%', true]]);
   assert.deepEqual(v.record, { line: '140 right, 77 wrong', share: '65%' });
-  assert.equal(v.href, 'nba/matchups/?game=401909305');
+  assert.equal(v.href, 'nba/matchups/?game=401909305&section=why');
   assert.match(v.when, /^Starts /);
   assert.equal(v.result, null);
 });
@@ -71,7 +71,7 @@ test('day with no games: falls back to yesterday’s graded game, shown as hit o
   assert.equal(v.result.text, 'Final: IND 3, HOU 26');
   assert.match(v.result.verdict, /^Hit/);
   assert.equal(v.when, null);
-  assert.equal(v.href, 'nfl/matchups/?game=2026_11_IND_HOU');
+  assert.equal(v.href, 'nfl/matchups/?game=2026_11_IND_HOU&section=why');
 });
 
 test('day with no games and nothing graded: no live example, the static one stays', () => {
