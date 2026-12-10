@@ -173,6 +173,10 @@ test.describe('navigation', () => {
   });
 
   test('every navigation link leads to a working page', async ({ page }) => {
+    // Visits every in-app link on the home page one after another (all 32 team
+    // pages among them), so it needs more than the 45 s default per test; each
+    // new hub tab adds a page. 2026-12-10: NFL_analytics#371 timed out at /teams/DAL.
+    test.setTimeout(150_000);
     await page.goto('/', { waitUntil: 'domcontentloaded' });
     // Scoped to links inside this app's basePath. The sidebar also links to the
     // sibling sports (/nba/, /mlb/, /wnba/), which only exist once every sport's
