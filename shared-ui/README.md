@@ -102,6 +102,24 @@ uses these yet; each phase issue wires them in.
   name always has it). Shape and text, so it holds in greyscale, print and forced colours.
 - Test: `_test/StandardScores.test.tsx`, synced to `web/tests/components/` (jsdom).
 
+## Site search (#318, SS-2)
+
+- `SiteSearch.tsx`: the search in each sport app's header. Each layout renders
+  `<SiteSearchHeader sport="nba" siteBase={process.env.PAGES_BASE_PATH ?? ''} />` once, first in
+  the content column (beside the sidebar, not in it). A "Search" button, or "/" anywhere except a
+  text field, opens a panel (a full-width sheet under 768px); the index is fetched the first time
+  it opens. Up/Down, Enter, Esc as on the landing page. Every result is a plain `<a href>`, so a
+  result in another sport opens that app.
+- `siteSearchIndex.ts` (no React): matching and ranking, the landing search's
+  (`assets/landing/search.js`) plus one rule: inside each group, followed teams, then the app's own
+  sport, then the others. Reads `search-index.json` at the site root (SS-1, #317;
+  `tools/build_search_index.mjs`). Named apart from `SiteSearch.tsx` because Windows and macOS
+  file systems ignore case.
+- Tests: `node --test tools/test_site_search.mjs` (same results as the landing search with no
+  current sport, on the index built from the mirrors; not yet in CI, which needs a workflow
+  change); `_test/SiteSearch.test.tsx`, synced to `web/tests/components/` (jsdom); and each
+  sport's `tests/e2e/site-search.spec.ts` (its own file, not synced).
+
 ## Team page sections
 
 `TeamPageLayout.tsx` places the fixed sections in order (standing, schedule, roster, cap,

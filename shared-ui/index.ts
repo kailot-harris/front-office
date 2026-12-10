@@ -27,3 +27,6 @@ export * from './standardScores';
 export * from './OutlierMarker';
 export * from './StandardScoreTooltip';
 export * from './PercentileCell';
+// Site search in the app header (front-office#318, SS-2)
+export * from './siteSearchIndex';
+export * from './SiteSearch';
