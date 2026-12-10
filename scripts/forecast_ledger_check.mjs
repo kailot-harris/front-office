@@ -10,38 +10,68 @@
  *      away teams differ, one row per game_id per kind, every genuine row has
  *      forecast_generated_at strictly before game_start, no forecast is newer
  *      than the file's generated_at, and no result exists before game_start.
- *   c. Append-only against the previously deployed ledger: no row has
- *      disappeared and no row has changed, except home_won going from null to
- *      true/false, and a postponed game's game_start/game_date moving while
- *      the forecast still precedes the new start (allowed, but warned).
+ *   c. Append-only against earlier versions: no row has disappeared and no
+ *      row has changed, except home_won going from null to true/false, and a
+ *      postponed game's game_start/game_date moving while the forecast still
+ *      precedes the new start (allowed, but warned).
+ *   d. Owner corrections (#355): <sport>/data/forecast_ledger_corrections.json
+ *      (schemas/forecast_ledger_corrections.schema.json) may excuse an edited
+ *      or removed row. Every correction applied is reported. A correction may
+ *      never change home_win_probability or forecast_generated_at on a genuine
+ *      row (such a row can only be withdrawn), and a withdrawn row may not come
+ *      back. Withdrawn rows are counted per sport. A missing file means no
+ *      corrections. Only the owner adds entries; agents never do.
+ *
+ * The append-only check (c) runs against two sources (#356):
+ *   - the deployed ledger on the live site (FORECAST_LEDGER_PREVIOUS_BASE,
+ *     default: the live site; an http(s) URL, a local folder laid out as
+ *     <base>/<sport>/data/forecast_ledger.json, or "none" to skip it). A 404
+ *     means "nothing deployed yet";
+ *   - the ledger in git at HEAD and up to FORECAST_LEDGER_GIT_DEPTH (default
+ *     20) first-parent commits before it, read with `git rev-parse` and
+ *     `git cat-file`; no network. A shallow clone needs enough history
+ *     (deploy.yml sets fetch-depth for this).
+ * If one source cannot be read the gate warns and uses the other. If neither
+ * can be read the gate fails.
  *
  * A new season is allowed only with an archive of the deployed season (see
- * seasonRollover). A sport with no ledger warns and passes.
- * A sport whose ledger was deployed before but is now missing fails.
- * A previous ledger that answers 404 means "no previous ledger".
- * Any other failure to read the previous ledger (network down, 5xx) warns:
- * the append-only part cannot run, the rest of the check still does.
+ * seasonRollover). A sport with no ledger warns and passes. A sport whose
+ * ledger was deployed (or committed) before but is now missing fails.
  *
- * The previous ledger is read from FORECAST_LEDGER_PREVIOUS_BASE (default:
- * the live site). It may be an http(s) URL or a local folder laid out as
- * <base>/<sport>/data/forecast_ledger.json. Set it to "none" to skip the
- * append-only comparison. Tests pass their own loader and never touch the
- * network.
+ * Usage:
+ *   node scripts/forecast_ledger_check.mjs [rootDir]
+ *       aggregator layout: <rootDir>/<sport>/web/public/data/... for all four
+ *   node scripts/forecast_ledger_check.mjs --sport nba --repo <sport-repo-root>
+ *       one sport repo checkout: <repo>/web/public/data/forecast_ledger.json,
+ *       <repo>/data/forecast_ledger_corrections.json (#357)
+ * Exit code 1 on any failure, 2 on bad arguments.
  *
- * Plain Node 22, no dependencies: validateAgainstSchema() supports only the
- * JSON Schema keywords the ledger schema uses and throws on any other, so the
- * schema cannot silently grow a rule that nothing enforces.
+ * Plain Node 22, no dependencies (git on PATH for the git comparison):
+ * validateAgainstSchema() supports only the JSON Schema keywords the ledger
+ * schemas use and throws on any other, so a schema cannot silently grow a
+ * rule that nothing enforces. Schemas are found relative to this script
+ * (../schemas/), so keep scripts/ and schemas/ side by side when copying.
  */
 
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const LEDGER_SCHEMA_PATH = path.join(HERE, '..', 'schemas', 'forecast_ledger.schema.json');
+export const CORRECTIONS_SCHEMA_PATH = path.join(HERE, '..', 'schemas', 'forecast_ledger_corrections.schema.json');
 export const LEDGER_SPORTS = ['mlb', 'nba', 'nfl', 'wnba'];
 export const LEDGER_REL_PATH = path.join('web', 'public', 'data', 'forecast_ledger.json');
+/** Corrections file, relative to the sport folder (sport repo root). */
+export const CORRECTIONS_REL_PATH = path.join('data', 'forecast_ledger_corrections.json');
 export const DEFAULT_PREVIOUS_BASE = 'https://kailot-harris.github.io/front-office';
+/** How many first-parent commits before HEAD the git comparison reads. */
+export const DEFAULT_GIT_DEPTH = 20;
+/** Fields a correction may never change on a genuine row (withdraw instead). */
+export const FROZEN_GENUINE_FIELDS = ['home_win_probability', 'forecast_generated_at'];
+
+const posix = (p) => p.split(path.sep).join('/');
 
 // --- Minimal JSON Schema validator ------------------------------------
 
@@ -151,52 +181,144 @@ export function checkLedgerContent(ledger, { sport, schema = loadLedgerSchema() 
   return { errors, warnings };
 }
 
+// --- Owner corrections (#355) -------------------------------------------
+
+export function loadCorrectionsSchema() {
+  return JSON.parse(fs.readFileSync(CORRECTIONS_SCHEMA_PATH, 'utf-8'));
+}
+
+const show = (v) => JSON.stringify(v);
+
+/**
+ * Validate a parsed corrections file. Returns { errors, corrections } where
+ * `corrections` holds only the entries that passed (in file order), so a bad
+ * entry is reported but never applied.
+ */
+export function checkCorrections(file, { sport, schema = loadCorrectionsSchema() } = {}) {
+  const errors = validateAgainstSchema(file, schema).map((e) => `corrections schema: ${e.path} ${e.message}`);
+  if (errors.length) return { errors, corrections: [] };
+  if (sport && file.sport !== sport) errors.push(`corrections file sport is "${file.sport}" but it belongs to ${sport}/`);
+  const corrections = [];
+  file.corrections.forEach((c, i) => {
+    const where = `corrections[${i}] (${c.game_id}, ${c.kind})`;
+    const changes = Object.entries(c.changes || {});
+    const bad = [];
+    if (c.action === 'edit' && !changes.length) bad.push('an edit must list at least one changed field');
+    if (c.action === 'withdraw' && changes.length) bad.push('a withdrawal must not list changes (the row is removed)');
+    if (c.action === 'edit' && c.kind === 'genuine') {
+      const frozen = changes.map(([f]) => f).filter((f) => FROZEN_GENUINE_FIELDS.includes(f));
+      if (frozen.length) bad.push(`correction refused: it changes ${frozen.join(' and ')} on a genuine row; a genuine forecast can only be withdrawn`);
+    }
+    for (const [f, { old, new: now }] of changes) {
+      if (Object.is(old, now)) bad.push(`${f}: old and new are the same (${show(old)})`);
+    }
+    if (c.changes?.game_id && c.changes.game_id.old !== c.game_id) bad.push(`changes.game_id.old ${show(c.changes.game_id.old)} does not match game_id ${show(c.game_id)}`);
+    if (c.changes?.kind) {
+      if (c.changes.kind.old !== c.kind) bad.push(`changes.kind.old ${show(c.changes.kind.old)} does not match kind ${show(c.kind)}`);
+      if (c.changes.kind.new === 'genuine') bad.push('correction refused: a backtest row can never become genuine');
+    }
+    if (bad.length) errors.push(...bad.map((b) => `${where}: ${b}`));
+    else corrections.push(c);
+  });
+  return { errors, corrections };
+}
+
+/**
+ * Read <sportDir>/data/forecast_ledger_corrections.json. A missing file means
+ * no corrections. Returns { present, errors, corrections }.
+ */
+export function loadCorrections(sportDir, { sport, schema = loadCorrectionsSchema() } = {}) {
+  const file = path.join(sportDir, CORRECTIONS_REL_PATH);
+  if (!fs.existsSync(file)) return { present: false, errors: [], corrections: [] };
+  let parsed;
+  try {
+    parsed = readJson(file);
+  } catch (e) {
+    return { present: true, errors: [`corrections file is not valid JSON: ${e.message}`], corrections: [] };
+  }
+  return { present: true, ...checkCorrections(parsed, { sport, schema }) };
+}
+
+/** Number of withdrawn rows (for the track record page, #299). */
+export const countWithdrawn = (corrections) => corrections.filter((c) => c.action === 'withdraw').length;
+
+function describeCorrection(c, label) {
+  const what = c.action === 'withdraw'
+    ? 'withdrawn'
+    : `edited ${Object.entries(c.changes).map(([f, v]) => `${f}: ${show(v.old)} -> ${show(v.new)}`).join('; ')}`;
+  return `${label} ${what} (reason: ${c.reason}; approved by ${c.approved_by} on ${c.date})`;
+}
+
+// --- Append-only comparison ----------------------------------------------
+
 const POSTPONE_FIELDS = new Set(['game_start', 'game_date']);
 
 /**
- * Append-only check of `current` against the previously deployed `previous`.
- * Returns { errors, warnings }.
+ * Append-only check of `current` against an earlier version `previous`,
+ * honoring owner corrections (applied in file order, so later entries may
+ * build on earlier ones). Returns { errors, warnings, applied }, where
+ * `applied` describes each correction that excused a change.
  */
-export function compareWithPrevious(previous, current) {
+export function compareWithPrevious(previous, current, corrections = []) {
   const errors = [];
   const warnings = [];
+  const applied = [];
   const curByKey = new Map(current.rows.map((r) => [rowKey(r), r]));
   for (const old of previous.rows || []) {
-    const key = rowKey(old);
-    const now = curByKey.get(key);
     const label = `(${old.game_id}, ${old.kind})`;
+    let expected = old;
+    let withdrawal = null;
+    const usedHere = [];
+    for (const c of corrections) {
+      if (c.game_id !== expected.game_id || c.kind !== expected.kind) continue;
+      if (c.action === 'withdraw') { withdrawal = c; break; }
+      const changes = Object.entries(c.changes);
+      if (!changes.every(([f, v]) => Object.is(expected[f], v.old))) continue; // already applied, or stale
+      expected = { ...expected };
+      for (const [f, v] of changes) expected[f] = v.new;
+      usedHere.push(c);
+    }
+    if (withdrawal) {
+      applied.push(`correction applied: ${describeCorrection(withdrawal, label)}`);
+      continue;
+    }
+    const now = curByKey.get(rowKey(expected));
     if (!now) {
-      errors.push(`removed row: ${label} was in the deployed ledger and is gone`);
+      errors.push(`removed row: ${label} was in the deployed ledger and is gone (no withdraw entry in the corrections file)`);
       continue;
     }
     const changed = [];
     let postponed = false;
-    for (const f of new Set([...Object.keys(old), ...Object.keys(now)])) {
-      if (Object.is(old[f], now[f])) continue;
-      if (f === 'home_won' && old[f] === null && typeof now[f] === 'boolean') continue;
+    for (const f of new Set([...Object.keys(expected), ...Object.keys(now)])) {
+      if (Object.is(expected[f], now[f])) continue;
+      if (f === 'home_won' && expected[f] === null && typeof now[f] === 'boolean') continue;
       if (POSTPONE_FIELDS.has(f)) { postponed = true; continue; }
-      changed.push(`${f}: ${JSON.stringify(old[f])} -> ${JSON.stringify(now[f])}`);
+      changed.push(`${f}: ${show(expected[f])} -> ${show(now[f])}`);
     }
     if (postponed) {
       // Contract: update game_start only if the forecast still precedes it.
       const stillBefore = Date.parse(now.forecast_generated_at) < Date.parse(now.game_start);
-      if (old.home_won !== null) {
-        changed.push(`game_start/game_date moved on a final game (${old.game_start} -> ${now.game_start})`);
+      if (expected.home_won !== null) {
+        changed.push(`game_start/game_date moved on a final game (${expected.game_start} -> ${now.game_start})`);
       } else if (!stillBefore) {
         changed.push(`game_start moved to ${now.game_start}, which is not after forecast_generated_at ${now.forecast_generated_at}`);
       } else {
-        warnings.push(`postponed: ${label} game_start ${old.game_start} -> ${now.game_start}; flag it in the PR`);
+        warnings.push(`postponed: ${label} game_start ${expected.game_start} -> ${now.game_start}; flag it in the PR`);
       }
     }
-    if (changed.length) errors.push(`edited row: ${label} changed after it was deployed: ${changed.join('; ')}`);
+    if (changed.length) {
+      errors.push(`edited row: ${label} changed after it was deployed: ${changed.join('; ')} (no matching entry in the corrections file)`);
+    } else {
+      for (const c of usedHere) applied.push(`correction applied: ${describeCorrection(c, label)}`);
+    }
   }
-  return { errors, warnings };
+  return { errors, warnings, applied };
 }
 
-// --- Loading the previously deployed ledger ----------------------------
+// --- Loading earlier versions ----------------------------------------------
 
 /**
- * Build a loader for the deployed ledger. Returns async (sport) =>
+ * Build a loader for the deployed ledger on the live site. Returns async (sport) =>
  * { status: 'found', ledger } | { status: 'none' } | { status: 'unknown', reason }.
  */
 export function makePreviousLoader(base = process.env.FORECAST_LEDGER_PREVIOUS_BASE || DEFAULT_PREVIOUS_BASE, fetchImpl = globalThis.fetch) {
@@ -234,6 +356,61 @@ function readJson(file) {
   return JSON.parse(fs.readFileSync(file, 'utf-8').replace(/^﻿/, ''));
 }
 
+/**
+ * Build a loader for earlier versions of the ledger in git (#356). Returns
+ * async (sport, sportDir) =>
+ *   { status: 'found', versions: [{ rev, ledger }], skipped: [string] }
+ *   | { status: 'none' }               (history readable; no earlier ledger)
+ *   | { status: 'unknown', reason }    (not a checkout, or no earlier commit)
+ * Reads the ledger at HEAD, HEAD~1, ... HEAD~depth (first parents), one entry
+ * per distinct content. The comparison counts as run only if there is an
+ * earlier commit or the working file differs from HEAD; a depth-1 clone whose
+ * file equals HEAD proves nothing.
+ */
+export function makeGitLoader(depth = Number(process.env.FORECAST_LEDGER_GIT_DEPTH) || DEFAULT_GIT_DEPTH) {
+  return async (sport, sportDir) => {
+    const run = (args, opts = {}) => execFileSync('git', ['-C', sportDir, ...args], { stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 512 * 1024 * 1024, ...opts });
+    const ok = (args) => { try { run(args); return true; } catch { return false; } };
+    if (!fs.existsSync(sportDir)) return { status: 'unknown', reason: `${sportDir} does not exist` };
+    let prefix;
+    try {
+      prefix = run(['rev-parse', '--show-prefix'], { encoding: 'utf-8' }).trim();
+    } catch (e) {
+      return { status: 'unknown', reason: `git history unavailable at ${sportDir} (${String(e.stderr || e.message).trim().split('\n')[0]})` };
+    }
+    if (!ok(['rev-parse', '--verify', '-q', 'HEAD^{commit}'])) return { status: 'unknown', reason: 'git checkout has no commits' };
+    const rel = prefix + posix(LEDGER_REL_PATH);
+    const hasParent = ok(['rev-parse', '--verify', '-q', 'HEAD~1^{commit}']);
+    const workingDiffers = !ok(['diff', '--quiet', 'HEAD', '--', posix(LEDGER_REL_PATH)]);
+    if (!hasParent && !workingDiffers) {
+      return { status: 'unknown', reason: 'no commit before HEAD in this checkout (shallow clone? fetch more history)' };
+    }
+    const blobs = new Map(); // blob id -> newest rev holding it
+    for (let k = 0; k <= depth; k++) {
+      const rev = k === 0 ? 'HEAD' : `HEAD~${k}`;
+      if (!ok(['rev-parse', '--verify', '-q', `${rev}^{commit}`])) break; // history ends (or shallow boundary)
+      let blob;
+      try {
+        blob = run(['rev-parse', '--verify', '-q', `${rev}:${rel}`], { encoding: 'utf-8' }).trim();
+      } catch {
+        continue; // no ledger at this commit
+      }
+      if (!blobs.has(blob)) blobs.set(blob, rev);
+    }
+    const versions = [];
+    const skipped = [];
+    for (const [blob, rev] of blobs) {
+      try {
+        versions.push({ rev, ledger: JSON.parse(run(['cat-file', 'blob', blob], { encoding: 'utf-8' }).replace(/^﻿/, '')) });
+      } catch (e) {
+        skipped.push(`git ${rev}: ledger is not JSON (${e.message.split('\n')[0]})`);
+      }
+    }
+    if (!versions.length && !skipped.length) return { status: 'none' };
+    return { status: 'found', versions, skipped };
+  };
+}
+
 // --- Season rollover -------------------------------------------------------
 
 /** Archive path for a finished season, relative to the sport folder. */
@@ -246,96 +423,204 @@ export function archiveRelPath(season) {
  * season moves to <sport>/data/forecast_ledger_archive/forecast_ledger_<season>.json.
  *
  * Returns null when the season did not change (the normal append-only check
- * applies). Otherwise returns { errors, warnings }:
+ * applies). Otherwise returns { errors, warnings, applied }:
  *  - the season may never go backwards;
  *  - on a new season, the deployed ledger's rows are checked append-only
  *    against the committed archive for that season instead of the new file.
  * Season labels ("2026", "2026-27") sort correctly as strings.
+ * `sportDir` defaults to <rootDir>/<sport>; corrections apply to the archive.
  */
-export function seasonRollover(previous, current, rootDir, sport, schema = loadLedgerSchema()) {
+export function seasonRollover(previous, current, rootDir, sport, schema = loadLedgerSchema(), { sportDir = path.join(rootDir, sport), corrections = [] } = {}) {
   if (previous.season === current.season) return null;
   if (String(current.season) < String(previous.season)) {
-    return { errors: [`season went backwards: deployed ${previous.season}, now ${current.season}`], warnings: [] };
+    return { errors: [`season went backwards: deployed ${previous.season}, now ${current.season}`], warnings: [], applied: [] };
   }
   const rel = archiveRelPath(previous.season);
-  const shown = `${sport}/${rel.split(path.sep).join('/')}`;
-  const file = path.join(rootDir, sport, rel);
+  const shown = `${sport}/${posix(rel)}`;
+  const file = path.join(sportDir, rel);
   if (!fs.existsSync(file)) {
-    return { errors: [`season rollover ${previous.season} -> ${current.season}: archive ${shown} is missing, so the deployed rows would be lost`], warnings: [] };
+    return { errors: [`season rollover ${previous.season} -> ${current.season}: archive ${shown} is missing, so the deployed rows would be lost`], warnings: [], applied: [] };
   }
   let archive;
   try {
     archive = readJson(file);
   } catch (e) {
-    return { errors: [`archive ${shown}: not valid JSON: ${e.message}`], warnings: [] };
+    return { errors: [`archive ${shown}: not valid JSON: ${e.message}`], warnings: [], applied: [] };
   }
   const content = checkLedgerContent(archive, { sport, schema });
   const errors = content.errors.map((e) => `archive ${shown}: ${e}`);
   const warnings = [...content.warnings, `season rollover ${previous.season} -> ${current.season}: deployed rows checked against ${shown}`];
+  const applied = [];
   if (!errors.length) {
     if (archive.season !== previous.season) errors.push(`archive ${shown}: season is ${archive.season}, expected ${previous.season}`);
-    const cmp = compareWithPrevious(previous, archive);
+    const cmp = compareWithPrevious(previous, archive, corrections);
     errors.push(...cmp.errors.map((e) => `archive ${shown}: ${e}`));
     warnings.push(...cmp.warnings);
+    applied.push(...cmp.applied);
   }
-  return { errors, warnings };
+  return { errors, warnings, applied };
 }
 
 // --- Gate entry point ----------------------------------------------------
 
+/** Collect messages from several comparisons, listing every source once per message. */
+function collector() {
+  const seen = new Map();
+  return {
+    add(msgs, source) {
+      for (const m of msgs) {
+        if (!seen.has(m)) seen.set(m, []);
+        if (!seen.get(m).includes(source)) seen.get(m).push(source);
+      }
+    },
+    list: (withSource = true) => [...seen].map(([m, s]) => (withSource ? `${m} [vs ${s.join(', ')}]` : m)),
+  };
+}
+
 /**
- * Check every sport's ledger under rootDir.
- * Returns { blocked, sports: [{ sport, status, errors, warnings }] } where
- * status is 'ok' | 'missing' | 'failed'.
+ * Check one sport's ledger in `sportDir` (the aggregator's <root>/<sport>, or
+ * a sport repo root). Returns { sport, status, errors, warnings, corrections,
+ * withdrawn } where status is 'ok' | 'missing' | 'failed', `corrections`
+ * lists each correction applied and `withdrawn` counts withdrawn rows.
  */
-export async function checkForecastLedgers(rootDir, { loadPrevious = makePreviousLoader(), sports = LEDGER_SPORTS } = {}) {
+export async function checkSportLedger(sport, sportDir, {
+  loadPrevious = makePreviousLoader(),
+  loadGit = makeGitLoader(),
+  schema = loadLedgerSchema(),
+  correctionsSchema = loadCorrectionsSchema(),
+} = {}) {
+  const file = path.join(sportDir, LEDGER_REL_PATH);
+  const shownFile = `${sport}/${posix(LEDGER_REL_PATH)}`;
+  const errors = [];
+  const warnings = [];
+  const corr = loadCorrections(sportDir, { sport, schema: correctionsSchema });
+  errors.push(...corr.errors.map((e) => `${sport}/${posix(CORRECTIONS_REL_PATH)}: ${e}`));
+  const { corrections } = corr;
+  const withdrawn = countWithdrawn(corrections);
+  const result = (status, extra = {}) => ({ sport, status: errors.length ? 'failed' : status, errors, warnings, corrections: [], withdrawn, ...extra });
+
+  const live = await loadPrevious(sport);
+  const git = await loadGit(sport, sportDir);
+  const earlier = [];
+  if (live.status === 'found') earlier.push({ source: 'live site', ledger: live.ledger });
+  if (git.status === 'found') {
+    for (const v of git.versions) earlier.push({ source: `git ${v.rev}`, ledger: v.ledger });
+    warnings.push(...(git.skipped || []));
+  }
+  const neither = live.status === 'unknown' && git.status === 'unknown';
+  const unreadable = `the deployed ledger could not be read (${live.reason}) and git history is unavailable (${git.reason})`;
+
+  if (!fs.existsSync(file)) {
+    if (earlier.length) errors.push(`removed ledger: ${shownFile} is missing but a ledger is deployed (found in: ${earlier.map((e) => e.source).join(', ')})`);
+    else if (neither) errors.push(`no ledger at ${shownFile}, and whether one was deployed is unknown: ${unreadable}`);
+    else warnings.push(`no ledger yet at ${shownFile}`);
+    return result('missing');
+  }
+  let ledger;
+  try {
+    ledger = readJson(file);
+  } catch (e) {
+    errors.push(`not valid JSON: ${e.message}`);
+    return result('failed');
+  }
+  const content = checkLedgerContent(ledger, { sport, schema });
+  errors.push(...content.errors);
+  warnings.push(...content.warnings);
+  if (!Array.isArray(ledger.rows)) return result('failed');
+
+  const withdrawnKeys = new Set(corrections.filter((c) => c.action === 'withdraw').map(rowKey));
+  for (const r of ledger.rows) {
+    if (withdrawnKeys.has(rowKey(r))) errors.push(`withdrawn row: (${r.game_id}, ${r.kind}) is withdrawn in the corrections file but is in the ledger`);
+  }
+
+  if (neither) {
+    errors.push(`append-only check could not run: ${unreadable}`);
+    return result('failed');
+  }
+  if (live.status === 'unknown') warnings.push(`live-site comparison skipped (${live.reason}); the git comparison ran`);
+  if (git.status === 'unknown') warnings.push(`git comparison skipped (${git.reason}); the live-site comparison ran`);
+
+  const errs = collector();
+  const warns = collector();
+  const applied = collector();
+  for (const { source, ledger: prev } of earlier) {
+    if (!Array.isArray(prev.rows)) continue;
+    const cmp = seasonRollover(prev, ledger, path.dirname(sportDir), sport, schema, { sportDir, corrections })
+      || compareWithPrevious(prev, ledger, corrections);
+    errs.add(cmp.errors, source);
+    warns.add(cmp.warnings, source);
+    applied.add(cmp.applied, source);
+  }
+  errors.push(...errs.list());
+  warnings.push(...warns.list());
+  return result('ok', { corrections: applied.list(false) });
+}
+
+/**
+ * Check every sport's ledger. Each sport lives at <rootDir>/<sport> unless
+ * `sportDirs` names its folder (a sport repo checkout, #357).
+ * Returns { blocked, sports: [{ sport, status, errors, warnings, corrections, withdrawn }] }.
+ */
+export async function checkForecastLedgers(rootDir, {
+  loadPrevious = makePreviousLoader(),
+  loadGit = makeGitLoader(),
+  sports = LEDGER_SPORTS,
+  sportDirs = {},
+} = {}) {
   const schema = loadLedgerSchema();
+  const correctionsSchema = loadCorrectionsSchema();
   const results = [];
   for (const sport of sports) {
-    const file = path.join(rootDir, sport, LEDGER_REL_PATH);
-    const errors = [];
-    const warnings = [];
-    const prev = await loadPrevious(sport);
-    if (!fs.existsSync(file)) {
-      if (prev.status === 'found') {
-        errors.push(`removed ledger: ${sport}/${LEDGER_REL_PATH.split(path.sep).join('/')} is missing but a ledger is deployed`);
-      } else {
-        warnings.push(`no ledger yet at ${sport}/${LEDGER_REL_PATH.split(path.sep).join('/')}`);
-      }
-      results.push({ sport, status: errors.length ? 'failed' : 'missing', errors, warnings });
-      continue;
-    }
-    let ledger;
-    try {
-      ledger = readJson(file);
-    } catch (e) {
-      results.push({ sport, status: 'failed', errors: [`not valid JSON: ${e.message}`], warnings });
-      continue;
-    }
-    const content = checkLedgerContent(ledger, { sport, schema });
-    errors.push(...content.errors);
-    warnings.push(...content.warnings);
-    if (prev.status === 'found' && Array.isArray(ledger.rows)) {
-      const roll = seasonRollover(prev.ledger, ledger, rootDir, sport, schema);
-      const cmp = roll || compareWithPrevious(prev.ledger, ledger);
-      errors.push(...cmp.errors);
-      warnings.push(...cmp.warnings);
-    } else if (prev.status === 'unknown') {
-      warnings.push(`append-only check skipped: could not read the deployed ledger (${prev.reason})`);
-    }
-    results.push({ sport, status: errors.length ? 'failed' : 'ok', errors, warnings });
+    const sportDir = sportDirs[sport] || path.join(rootDir, sport);
+    results.push(await checkSportLedger(sport, sportDir, { loadPrevious, loadGit, schema, correctionsSchema }));
   }
   return { blocked: results.some((r) => r.status === 'failed'), sports: results };
 }
 
-// Standalone: node scripts/forecast_ledger_check.mjs [rootDir]
+/**
+ * Parse the command line: `[rootDir]` or `--sport <sport> --repo <dir>`.
+ * Returns { rootDir, sports, sportDirs } or { error }.
+ */
+export function parseArgs(argv, cwd = process.cwd()) {
+  const opts = {};
+  const positional = [];
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--sport' || a === '--repo') {
+      if (argv[i + 1] === undefined) return { error: `${a} needs a value` };
+      opts[a.slice(2)] = argv[++i];
+    } else if (a.startsWith('--')) {
+      return { error: `unknown option ${a}` };
+    } else positional.push(a);
+  }
+  if (opts.sport || opts.repo) {
+    if (!opts.sport || !opts.repo) return { error: '--sport and --repo go together' };
+    if (!LEDGER_SPORTS.includes(opts.sport)) return { error: `--sport must be one of ${LEDGER_SPORTS.join(', ')}` };
+    if (positional.length) return { error: 'give either a root folder or --sport/--repo, not both' };
+    const repo = path.resolve(cwd, opts.repo);
+    return { rootDir: path.dirname(repo), sports: [opts.sport], sportDirs: { [opts.sport]: repo } };
+  }
+  if (positional.length > 1) return { error: 'at most one root folder' };
+  return { rootDir: path.resolve(cwd, positional[0] || '.'), sports: LEDGER_SPORTS, sportDirs: {} };
+}
+
+// Standalone:
+//   node scripts/forecast_ledger_check.mjs [rootDir]
+//   node scripts/forecast_ledger_check.mjs --sport nba --repo <sport-repo-root>
 const invokedPath = process.argv[1] ? path.resolve(process.argv[1]) : '';
 if (invokedPath && invokedPath.toLowerCase() === fileURLToPath(import.meta.url).toLowerCase()) {
-  const res = await checkForecastLedgers(path.resolve(process.argv[2] || process.cwd()));
-  for (const s of res.sports) {
-    console.log(`${s.status.toUpperCase()} ${s.sport}`);
-    for (const e of s.errors) console.log(`  error: ${e}`);
-    for (const w of s.warnings) console.log(`  warn: ${w}`);
+  const args = parseArgs(process.argv.slice(2));
+  if (args.error) {
+    console.error(`forecast_ledger_check: ${args.error}\nusage: node scripts/forecast_ledger_check.mjs [rootDir]\n       node scripts/forecast_ledger_check.mjs --sport <mlb|nba|nfl|wnba> --repo <sport-repo-root>`);
+    process.exitCode = 2;
+  } else {
+    const res = await checkForecastLedgers(args.rootDir, { sports: args.sports, sportDirs: args.sportDirs });
+    for (const s of res.sports) {
+      console.log(`${s.status.toUpperCase()} ${s.sport} (withdrawn rows: ${s.withdrawn})`);
+      for (const c of s.corrections) console.log(`  ${c}`);
+      for (const e of s.errors) console.log(`  error: ${e}`);
+      for (const w of s.warnings) console.log(`  warn: ${w}`);
+    }
+    process.exitCode = res.blocked ? 1 : 0;
   }
-  process.exitCode = res.blocked ? 1 : 0;
 }
