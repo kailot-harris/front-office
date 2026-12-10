@@ -1,0 +1,91 @@
+{
+  "about": "Test-only fixture for the standard-score UI (front-office#382, ZS-2.1). Rendered by app/e2e-fixtures/standard-scores/page.e2e.tsx, which exists only when FO_E2E_FIXTURES=1 (the Playwright fixture server). The figures are made up for the test and are never published.",
+  "standard_scores": {
+    "convention_version": 1,
+    "season": "2026-27",
+    "outlier_abs_z": 2,
+    "stats": {
+      "rimDeterrenceIndex": {
+        "z_type": "normal_score",
+        "lower_is_better": false,
+        "peer_groups": { "league": 288, "position": { "G": 143, "F": 102, "C": 43 } },
+        "sample_unit": "minutes",
+        "sample_minimum": 75,
+        "split_half_agreement": 0.71,
+        "status": "ranked"
+      },
+      "rimDfgDelta": {
+        "z_type": "normal_score",
+        "lower_is_better": true,
+        "peer_groups": { "league": 288, "position": { "G": 143, "F": 102, "C": 43 } },
+        "sample_unit": "minutes",
+        "sample_minimum": 75,
+        "split_half_agreement": 0.71,
+        "status": "ranked"
+      },
+      "clutchTsPct": {
+        "z_type": "logit",
+        "lower_is_better": false,
+        "peer_groups": { "league": 120 },
+        "sample_unit": "clutch shot attempts",
+        "sample_minimum": 60,
+        "split_half_agreement": 0.62,
+        "status": "early_read"
+      },
+      "dRapm": {
+        "z_type": "plain",
+        "lower_is_better": false,
+        "peer_groups": { "league": 0, "position": { "G": 0, "F": 0, "C": 0 } },
+        "sample_unit": "possessions_per_side",
+        "sample_minimum": null,
+        "split_half_agreement": null,
+        "status": "hidden"
+      },
+      "poaNavigation": {
+        "z_type": "plain",
+        "lower_is_better": false,
+        "peer_groups": { "league": 0, "position": { "G": 0, "F": 0, "C": 0 } },
+        "sample_unit": "matchup_possessions",
+        "sample_minimum": null,
+        "split_half_agreement": null,
+        "status": "pending_335"
+      },
+      "projPts": {
+        "z_type": "sqrt",
+        "lower_is_better": false,
+        "peer_groups": { "league": 330 },
+        "sample_unit": "games",
+        "sample_minimum": null,
+        "split_half_agreement": null,
+        "status": "ranked",
+        "basis": "projection"
+      }
+    }
+  },
+  "row": {
+    "playerName": "Fixture Player",
+    "position": "G",
+    "minutes": 412,
+    "clutchShotAttempts": 23,
+    "rimDeterrenceIndex": 6.4,
+    "rimDeterrenceIndexPercentileLeague": 97.2,
+    "rimDeterrenceIndexZLeague": 1.91,
+    "rimDeterrenceIndexPercentilePosition": 98.6,
+    "rimDeterrenceIndexZPosition": 2.31,
+    "rimDfgDelta": -9.8,
+    "rimDfgDeltaPercentileLeague": 3.1,
+    "rimDfgDeltaZLeague": -1.86,
+    "rimDfgDeltaPercentilePosition": 1.8,
+    "rimDfgDeltaZPosition": -2.05,
+    "clutchTsPct": 0.612,
+    "clutchTsPctPercentileLeague": null,
+    "clutchTsPctZLeague": null,
+    "dRapm": -0.76,
+    "poaNavigation": 63.7,
+    "poaNavigationPercentileLeague": null,
+    "poaNavigationZLeague": null,
+    "projPts": 21.4,
+    "projPtsPercentileLeague": 88.4,
+    "projPtsZLeague": 1.22
+  }
+}
