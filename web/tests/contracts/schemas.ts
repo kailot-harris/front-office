@@ -94,6 +94,21 @@ export const TeamProjectionSchema = z
 // ----------------------------------------------------------------------------
 const nonNeg = num.min(0);
 const games = num.min(0).max(82);
+/** ZS-1 fields for each projected stat: <key>_percentile_league, _z_league,
+ *  _percentile_position, _z_position (percentile 1 dp in (0, 100), z 2 dp). */
+const pctl = num.gt(0).lt(100).nullable().optional();
+const zval = num.nullable().optional();
+function projectionScoreFields<K extends string>(keys: readonly K[]) {
+  const out: Record<string, typeof pctl | typeof zval> = {};
+  for (const k of keys) {
+    out[`${k}_percentile_league`] = pctl;
+    out[`${k}_z_league`] = zval;
+    out[`${k}_percentile_position`] = pctl;
+    out[`${k}_z_position`] = zval;
+  }
+  return out;
+}
+
 export const PlayerProjectionSchema = z
   .object({
     // null when the player is not matched to the roster cache (#283) -- never a
@@ -123,6 +138,12 @@ export const PlayerProjectionSchema = z
     reb_zscore: num,
     ast_zscore: num,
     pra_zscore: num,
+    // ZS-1 percentile and z of the projected values (front-office#383): ranked
+    // within the league and the row's position group, labelled projected. The
+    // standard_scores block is in projections_season_players.standard_scores.json.
+    // Optional until every reader has the fields; null for a group under 10.
+    proj_pra: num.min(0).max(95).optional(),
+    ...projectionScoreFields(['proj_pts', 'proj_reb', 'proj_ast', 'proj_pra']),
     is_outlier: z.boolean(),
   })
   .strict();

@@ -227,5 +227,12 @@ ok("block: unknown status is refused", inherits(tryCatch(
   build_standard_scores_block("2026-27", list(a = list(status = "maybe", z_type = "plain"))),
   error = function(e) e), "error"))
 
+
+# Zero rows (e.g. a simulator run with no rotation players) must not error.
+zero <- standard_scores(numeric(0), position = character(0), sample = numeric(0),
+                        sample_minimum = 0, declared = "plain")
+ok("zero rows: empty scores with all four columns",
+   nrow(zero$scores) == 0L &&
+     identical(names(zero$scores), c("percentile_league", "z_league", "percentile_position", "z_position")))
 cat(sprintf("\n%d check(s), %d failure(s)\n", checks, failures))
 if (failures > 0L) quit(status = 1L)

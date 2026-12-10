@@ -117,6 +117,27 @@ export interface PlayerProjection {
   reb_zscore: number;
   ast_zscore: number;
   pra_zscore: number;
+  /** Projected points + rebounds + assists per game, 1 dp (front-office#383). */
+  proj_pra?: number;
+  // ZS-1 percentile (1 dp) and z (2 dp) of the projected values within the league
+  // and the row's position group (front-office#383); ranked, labelled projected.
+  // null for a position group under 10. Block: projections_season_players.standard_scores.json.
+  proj_pts_percentile_league?: number | null;
+  proj_pts_z_league?: number | null;
+  proj_pts_percentile_position?: number | null;
+  proj_pts_z_position?: number | null;
+  proj_reb_percentile_league?: number | null;
+  proj_reb_z_league?: number | null;
+  proj_reb_percentile_position?: number | null;
+  proj_reb_z_position?: number | null;
+  proj_ast_percentile_league?: number | null;
+  proj_ast_z_league?: number | null;
+  proj_ast_percentile_position?: number | null;
+  proj_ast_z_position?: number | null;
+  proj_pra_percentile_league?: number | null;
+  proj_pra_z_league?: number | null;
+  proj_pra_percentile_position?: number | null;
+  proj_pra_z_position?: number | null;
   is_outlier: boolean;
 }
 

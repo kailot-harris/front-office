@@ -202,8 +202,8 @@ standard_scores <- function(x, position = NULL, sample, sample_minimum,
   peer_groups <- list(league = lg$n)
   if (!is.null(position)) {
     if (length(position) != n_rows) stop("standard_scores(): position must match x")
-    out$percentile_position <- NA_real_
-    out$z_position <- NA_real_
+    out$percentile_position <- rep(NA_real_, n_rows)
+    out$z_position <- rep(NA_real_, n_rows)
     pos_n <- list()
     for (p in positions) {
       g <- group_scores(x, qualified & !is.na(position) & position == p,
