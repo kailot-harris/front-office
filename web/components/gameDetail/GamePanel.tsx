@@ -20,6 +20,8 @@ import type { WorldSeriesData, WorldSeriesGame } from '@/lib/types';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import { DetailPanel } from '@/components/fo-shared/DetailPanel';
+import { LiveResultStrip } from '@/components/live/LiveResultStrip';
+import { committedPick } from '@/lib/live/cardState';
 
 /** One game as the panel shows it, from a matchup row and/or a World Series game. */
 export interface GameView {
@@ -238,6 +240,23 @@ export const GamePanel: React.FC<GamePanelProps> = ({ game: g, slateLabel }) => 
           completed={final}
         />
       </section>
+
+      {/* ESPN's live score, or its final before the published data has it (front-office#351). */}
+      {!g.is_completed && (
+        <LiveResultStrip
+          testId="game-panel-live"
+          games={[
+            {
+              game_id: String(g.game_pk),
+              game_date: g.game_date,
+              home_team: g.home_team,
+              away_team: g.away_team,
+              predicted_winner: committedPick(g),
+              status_detail: g.status_detail,
+            },
+          ]}
+        />
+      )}
 
       {/* Date, place, round */}
       <section aria-labelledby="game-panel-info">
