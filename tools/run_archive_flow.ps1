@@ -60,6 +60,12 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+# Non-interactive git for this run and every child it starts (#330): a stale
+# .git/worktrees record made git ask "Deletion of directory ... failed. Should
+# I try again? (y/n)" and the 2026-12-10 pass waited 16 minutes for an answer.
+# First, before anything can run git; tools/test_git_noninteractive.ps1 checks that.
+. (Join-Path $PSScriptRoot 'git_noninteractive.ps1')
+
 $AGGREGATOR_REPO = 'kailot-harris/front-office'
 $WORKSPACE_ROOT  = if ($env:FRONT_OFFICE_ROOT) { $env:FRONT_OFFICE_ROOT } else { Split-Path -Parent (Split-Path -Parent $PSScriptRoot) }
 $ARCHIVE_WORKTREE_ROOT = Join-Path $WORKSPACE_ROOT '.archive-worktrees'
@@ -219,7 +225,10 @@ if ($MyInvocation.InvocationName -ne '.') {
         Start-Transcript -Path (Join-Path $LogDir ("archive_flow_{0:yyyyMMdd_HHmmss}.log" -f (Get-Date))) | Out-Null
         $transcribing = $true
     }
-    try { Invoke-ArchivePass -Sports $Sports -DryRun:$DryRun -SkipSync:$SkipSync }
+    try {
+        Write-Step "git prompts off (#330): GIT_ASK_YESNO=$env:GIT_ASK_YESNO GIT_TERMINAL_PROMPT=$env:GIT_TERMINAL_PROMPT"
+        Invoke-ArchivePass -Sports $Sports -DryRun:$DryRun -SkipSync:$SkipSync
+    }
     finally { if ($transcribing) { Stop-Transcript | Out-Null } }
 
     # Non-zero so Task Scheduler records a failing LastTaskResult.
