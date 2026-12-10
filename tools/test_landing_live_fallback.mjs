@@ -134,6 +134,18 @@ const card = (page) => page.locator('#dg-today-body li[data-game-id="401909452"]
 async function phase(page, want) {
   await page.waitForFunction((w) => document.querySelector('#dg-today-body li[data-game-id="401909452"]')?.getAttribute('data-card-phase') === w, want, { timeout: 10000 });
 }
+// Advances the fake clock one card interval (30 s) and waits for `done`. A poll schedules the
+// next one only after it renders, so an advance can land before that timer exists; only then
+// (nothing changed within 2 s) is the clock advanced again. Each advance fires at most one poll.
+async function advanceUntil(page, done, arg) {
+  for (let i = 0; i < 10; i++) {
+    await page.clock.runFor(30_000);
+    try { await page.waitForFunction(done, arg, { timeout: 2000 }); return; } catch { /* timer not set yet */ }
+  }
+  await page.waitForFunction(done, arg, { timeout: 5000 });
+}
+const atPhase = (w) => document.querySelector('#dg-today-body li[data-game-id="401909452"]')?.getAttribute('data-card-phase') === w;
+const pointsAtLeast = (n) => { try { return JSON.parse(sessionStorage.getItem('fo-wp-history:nba:401909452')).points.length >= n; } catch (e) { return false; } };
 const historyPoints = (page) => page.evaluate((k) => JSON.parse(sessionStorage.getItem(k) || '{"points":[]}').points, HISTORY_KEY);
 
 test('landing live card: scheduled -> live (figure, link, sparkline) -> final, graded, with no reload; history survives navigation', async () => {
@@ -146,10 +158,11 @@ test('landing live card: scheduled -> live (figure, link, sparkline) -> final, g
     await phase(page, 'scheduled');
     assert.match(await card(page).innerText(), /BOS at DET/);
     assert.equal(await card(page).locator('.dg-wp').count(), 0);
-    assert.equal(espn.length, 1);
+    for (let i = 0; i < 50 && espn.length < 1; i++) await page.waitForTimeout(100);
+    assert.equal(espn.length, 1, 'the first poll on load');
 
     // 2. Live: ESPN's score and clock, the live win probability, the link, "collecting…".
-    await page.clock.runFor(30_000);
+    await advanceUntil(page, pointsAtLeast, 1);
     await phase(page, 'live');
     let text = await card(page).innerText();
     assert.match(text, /BOS 0, DET 0/);
@@ -161,13 +174,13 @@ test('landing live card: scheduled -> live (figure, link, sparkline) -> final, g
     assert.match(await card(page).locator('.fo-wp-spark').innerText(), /collecting…/);
     assert.equal((await historyPoints(page)).length, 1, 'one point per poll');
 
-    await page.clock.runFor(30_000);
+    await advanceUntil(page, pointsAtLeast, 2);
     await page.waitForFunction(() => /6:45 - 1st/.test(document.querySelector('#dg-today-body li[data-game-id="401909452"]')?.textContent || ''));
     assert.equal((await historyPoints(page)).length, 2);
     assert.equal(await card(page).locator('.fo-wp-spark').getAttribute('data-state'), 'collecting');
 
     // Third poll: the line, named by its text equivalent.
-    await page.clock.runFor(30_000);
+    await advanceUntil(page, pointsAtLeast, 3);
     await page.waitForFunction(() => document.querySelector('#dg-today-body .fo-wp-spark')?.getAttribute('data-state') === 'line');
     assert.equal((await historyPoints(page)).length, 3);
     const svg = card(page).locator('.fo-wp-spark svg[role="img"]');
@@ -195,8 +208,7 @@ test('landing live card: scheduled -> live (figure, link, sparkline) -> final, g
     assert.ok((await historyPoints(page)).length >= 3);
 
     // 3. Final, not yet published: ESPN's final score, graded against the committed pick, labelled.
-    await page.clock.runFor(30_000);
-    await phase(page, 'final-unpublished');
+    await advanceUntil(page, atPhase, 'final-unpublished');
     text = await card(page).innerText();
     assert.match(text, /BOS 117, DET 103/);
     assert.match(text, /Final, not yet in season totals · Picked BOS/);

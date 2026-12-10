@@ -41,15 +41,15 @@ async function liveSetup(page) {
   await page.route('**/front-office/nba/data/live_params.json', (r) => r.fulfill({ json: liveJson('nba_live_params.json') }));
 }
 async function liveAct(page) {
-  // The first poll (pre-game) runs on load; each later one adds one sparkline point.
-  await page.waitForFunction(() => document.querySelector('#dg-today-body li[data-game-id="401909452"]')?.getAttribute('data-card-phase') === 'scheduled');
-  for (let i = 1; i <= 3; i++) {
+  // Advance the fake clock one card interval at a time until the line is drawn (four polls).
+  // A poll schedules the next one only after it renders, so an advance can land before the
+  // timer exists; then the next pass advances again.
+  const drawn = () => document.querySelector('#dg-today-body .fo-wp-spark')?.getAttribute('data-state') === 'line';
+  for (let i = 0; i < 20 && !(await page.evaluate(drawn)); i++) {
     await page.clock.runFor(30_000);
-    await page.waitForFunction((want) => {
-      try { return JSON.parse(sessionStorage.getItem('fo-wp-history:nba:401909452')).points.length >= want; } catch (e) { return false; }
-    }, i);
+    await page.waitForFunction(drawn, null, { timeout: 1500 }).catch(() => {});
   }
-  await page.waitForFunction(() => document.querySelector('#dg-today-body .fo-wp-spark')?.getAttribute('data-state') === 'line');
+  await page.waitForFunction(drawn);
 }
 const PAGES = [
   { path: '', ready: digestLoaded },
