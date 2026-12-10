@@ -43,7 +43,17 @@ DM_STATIC_DATASETS <- c(
   "cba_cap_sheet.json",
   "offseason_draft.json",
   "offseason_teams.json",
-  "offseason_transactions.json"
+  "offseason_transactions.json",
+  "live_params.json",
+  "live_wp_validation.json"
+)
+
+# Static files with their own builder and reason (default: "archived" and DM_STATIC_REASON).
+DM_STATIC_BUILDERS <- list(
+  "live_params.json"        = list(builder = "build_live_wp_curves.R",
+                                   reason = "In-game win probability settings; change only when the model is refit"),
+  "live_wp_validation.json" = list(builder = "tools/derive_live_wp.R",
+                                   reason = "In-game win probability validation on held-out seasons; changes only when the model is refit")
 )
 
 .dm_or <- function(a, b) if (!is.null(a) && length(a) > 0 && !is.na(a[[1]])) a else b
@@ -162,6 +172,8 @@ DM_DESCRIPTIONS <- list(
   "finals_game_predictions_2026.json" = "2026 Finals game-by-game win probabilities and series length chances (Postseason page).",
   "finals_series_backtest_2026.json" = "2026 Finals series forecasts replayed game by game from the data available at each point (Postseason page).",
   "forecast_ledger.json"             = "Every game forecast with when it was made, marked genuine (made before the game) or backtest (rebuilt later), next to two simple baselines and the result.",
+  "live_params.json"                 = "Settings of the in-game win probability: margin spread, home edge, possession value and game clock.",
+  "live_wp_validation.json"          = "How the in-game win probability scored on held-out seasons against pre-game only (Methodology page).",
   "landing_digest.json"              = "League summary for the site's landing page: today's and yesterday's games, the model's record and biggest movers.",
   "matchups_slates.json"             = "Games by date with model win probabilities and graded results (Matchups page).",
   "offseason_draft.json"             = "Draft order with each team's projected record.",
@@ -201,7 +213,9 @@ DM_UNDATED_NOTES <- c(
   "offseason_teams.json" = "Team off-season profiles; not game-dated",
   "visual_media_index.json" = "Media inventory (per-item build stamps); content carries no game date",
   "variant_comparison.json" = "Per-variant classification comparison; no per-game dates",
-  "teams_index.json" = "Team crosswalk; not game-dated"
+  "teams_index.json" = "Team crosswalk; not game-dated",
+  "live_params.json" = "Model settings; not game-dated",
+  "live_wp_validation.json" = "Held-out validation of past seasons; not game-dated"
 )
 
 .dm_read_previous <- function(path) {
@@ -279,10 +293,10 @@ build_data_manifest <- function(data_dir = file.path("web", "public", "data"),
       through_date_source = through_src,
       description = DM_DESCRIPTIONS[[f]],
       coverage_note = note,
-      builder = if (is_static) "archived" else "run_full_pipeline.R",
+      builder = if (!is.null(DM_STATIC_BUILDERS[[f]])) DM_STATIC_BUILDERS[[f]]$builder else if (is_static) "archived" else "run_full_pipeline.R",
       static = is_static
     )
-    if (is_static) entry$static_reason <- DM_STATIC_REASON
+    if (is_static) entry$static_reason <- if (!is.null(DM_STATIC_BUILDERS[[f]])) DM_STATIC_BUILDERS[[f]]$reason else DM_STATIC_REASON
     if (!is.null(lag)) entry$lag_days <- lag
     lc <- lifecycles[[f]]
     if (!is.null(lc) && !is.null(lc$lifecycle)) {

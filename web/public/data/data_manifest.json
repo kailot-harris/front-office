@@ -137,6 +137,34 @@
       "frozen_at": "2026-11-24T05:20:02Z"
     },
     {
+      "file": "live_params.json",
+      "generated_at": "2026-12-10T18:34:34Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "ea787a6a632d1ecc4c611bdb8c5e34cd00bdb78e0c3c5325c12ae046beb44d18",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "description": "Settings of the in-game win probability: margin spread, home edge, possession value and game clock.",
+      "coverage_note": "Model settings; not game-dated",
+      "builder": "build_live_wp_curves.R",
+      "static": true,
+      "static_reason": "In-game win probability settings; change only when the model is refit",
+      "lifecycle": "archived"
+    },
+    {
+      "file": "live_wp_validation.json",
+      "generated_at": "2026-12-10T18:44:06Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "683e275fb1d20bff76294a23e522e0a63367c8860615c7902ff25bda58b26a71",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "description": "How the in-game win probability scored on held-out seasons against pre-game only (Methodology page).",
+      "coverage_note": "Held-out validation of past seasons; not game-dated",
+      "builder": "tools/derive_live_wp.R",
+      "static": true,
+      "static_reason": "In-game win probability validation on held-out seasons; changes only when the model is refit",
+      "lifecycle": "archived"
+    },
+    {
       "file": "matchups_slates.json",
       "generated_at": "2026-11-06T17:21:08Z",
       "stamp_source": "payload:generated_at",

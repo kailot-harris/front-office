@@ -109,6 +109,9 @@ export const EXPECTED_DATA_FILES = [
   'forecast_ledger.json',
   // Team crosswalk for My Teams (tools/build_teams_index.R, front-office#315).
   'teams_index.json',
+  // In-game win probability settings and held-out validation (front-office#401).
+  'live_params.json',
+  'live_wp_validation.json',
 ] as const;
 
 /** Sidecar freshness manifest (front-office#102); excluded from its own coverage. */
