@@ -490,5 +490,13 @@ point where the #253/#335 split-half curve reaches 0.7 (ranked) or 0.5
 (early read), and a season minimum equals that per-half `n` (the same
 pairing the leader cards use), not `2n`.
 
+Later owner decision (2026-12-09): projected values (NBA/WNBA
+`proj_pts`, `proj_reb`, `proj_ast`, `proj_pra`, and the like) are **ranked,
+labelled projected**. They get percentile and z within league and position
+like observed stats, with no split-half gate (a projection has no observed
+sample); the `standard_scores` entry carries `"basis": "projection"` and the
+tooltip says the value is a projection. Observed stats carry
+`"basis": "observed"` (the default).
+
 Still open, outside this list: whether the rescaled DNA/coaching display ranges stay (#378); the
 MLB "Pythagorean Outliers & Luck" tab name (#379).
