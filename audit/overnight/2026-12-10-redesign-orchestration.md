@@ -33,6 +33,12 @@ The owner approved every merge below in this lane's session. All of them went th
 | WNBA_analytics#340 | MT-4: WNBA My Teams (#315), with the hydration-fix sync. The player-panel axe test timed out twice under load and passed on a quiet re-run | `5b89e737` |
 | MLB-Analytics#242 | MT-5: MLB My Teams (#316). Team list built from the pipeline's team table (30 teams, no `espn_abbr`). One of its own R tests assumed a fresh R session; fixed before merging | `6e7c4f10` |
 | front-office#371 | SS-1: site search index, deploy URL check and landing search box (#317). Indexes pages and players until the next subtree pull brings the team lists | `a0cec64a` |
+| front-office#391 | #355 and #356: ledger corrections file, withdrawn rows counted, ledger compared against git (HEAD..HEAD~20), single-sport CLI for gates 5 and 6 | `a8631316` |
+| NBA_analytics#460 | #357: vendored gate 5/6 checks, non-fatal publish assertion and CI job | `53e96044` |
+| WNBA_analytics#345 | #357, same as NBA | `0b006bd8` |
+| NFL_analytics#372 | Live-card team codes sized to 24x24; the phone tap-target test failed on game days and blocked #364 | `59809fc2` |
+| NFL_analytics#364 | #357, same as NBA | `6d9fd848` |
+| MLB-Analytics#251 | #357, same as NBA; a restored ledger is listed as held back by assertions A, F and H instead of stale (review asked) | `58c70185` |
 
 Each merge into the aggregator `main` deployed the site (#345, #347, #361, #366, #367, #369 and #371).
 
@@ -71,5 +77,5 @@ Decided on 2026-12-09 (evening), recorded on each issue: WPA sits beside the Clu
 
 
 - **#336:** keep, salvage or improve the rim proxy, and the display name (the label corrections ship before 12-16: decided).
-- **Follow-ups filed by the reviewer:** #355 (ledger corrections), #356 (ledger compared against git), #357 (sport repos run gates 5 and 6 before pushing).
+- **#355 to #357 (shipped, see Merged):** should the aggregator still deploy the other sports when one fails gate 5 or 6? Agent questions for review: a vendored-file edit or missing node is fatal; the WPA restore covers all of `player_wpa.json` and `wpa_games/`; NFL keeps rejected copies in `logs/fo_contract_rejected/` with no pruning and WNBA keeps them outside the repo; WNBA's new R tests are not in `run-tests.R`, and its `test_data_manifest_and_lag_gate.R` already failed on main; MLB's held-back exemption for A, F and H.
 - **My Teams (#312 to #316):** the "Following" name, the landing-page picker, the storage key and the contrast tolerance; the `short_name` rule and picker default; the `teams_index.json` lifecycle (rebuilt all year); MLB `espn_abbr` (none in the pipeline); NBA's hand-typed full names in `config.R` may need a fabrication allow-list entry.
