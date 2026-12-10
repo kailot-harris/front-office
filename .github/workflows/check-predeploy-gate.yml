@@ -13,6 +13,10 @@ name: Check predeploy gate
 # front-office#342 added gate 6 (Win Probability Added contract,
 # scripts/wpa_check.mjs and schemas/player_wpa.schema.json,
 # schemas/wpa_game.schema.json); its tests use fixtures only, no network.
+# front-office#381 added gate 7 (standard scores block and percentile / z
+# fields, scripts/standard_scores_check.mjs and
+# schemas/standard_scores.schema.json); its tests use fixtures only, no
+# network.
 #
 # No dependencies: the gate and its tests are plain Node 22 ESM.
 on:
@@ -31,6 +35,10 @@ on:
       - schemas/wpa_game.schema.json
       - tools/test_wpa_contract.mjs
       - tools/fixtures/wpa/**
+      - scripts/standard_scores_check.mjs
+      - schemas/standard_scores.schema.json
+      - tools/test_standard_scores.mjs
+      - tools/fixtures/standard_scores/**
       - .github/workflows/check-predeploy-gate.yml
   pull_request:
     branches: [main]
@@ -47,6 +55,10 @@ on:
       - schemas/wpa_game.schema.json
       - tools/test_wpa_contract.mjs
       - tools/fixtures/wpa/**
+      - scripts/standard_scores_check.mjs
+      - schemas/standard_scores.schema.json
+      - tools/test_standard_scores.mjs
+      - tools/fixtures/standard_scores/**
       - .github/workflows/check-predeploy-gate.yml
 
 jobs:
@@ -66,3 +78,5 @@ jobs:
         run: node tools/test_forecast_ledger.mjs
       - name: Test gate 6 (Win Probability Added contract)
         run: node tools/test_wpa_contract.mjs
+      - name: Test gate 7 (standard scores)
+        run: node tools/test_standard_scores.mjs

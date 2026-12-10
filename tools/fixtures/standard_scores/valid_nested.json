@@ -1,0 +1,40 @@
+{
+  "season": "2026-27",
+  "standard_scores": {
+    "convention_version": 1,
+    "season": "2026-27",
+    "outlier_abs_z": 2.0,
+    "stats": {
+      "ortg": {
+        "z_type": "plain",
+        "lower_is_better": false,
+        "peer_groups": { "league": 30 },
+        "sample_unit": "possessions",
+        "sample_minimum": 500,
+        "split_half_agreement": 0.91,
+        "status": "ranked"
+      },
+      "det_team_rim": {
+        "z_type": "normal_score",
+        "lower_is_better": true,
+        "peer_groups": { "league": 30 },
+        "sample_unit": "FGA",
+        "sample_minimum": 1100,
+        "split_half_agreement": 0.68,
+        "status": "early_read"
+      }
+    }
+  },
+  "teams": [
+    {
+      "team": "AAA",
+      "ratings": { "ortg": { "value": 118.2, "percentile_league": 93.3, "z_league": 1.62 } },
+      "share": { "key": "det_team_rim", "value": 0.0512, "percentile": null, "percentile_league": null, "z_league": null }
+    },
+    {
+      "team": "BBB",
+      "ratings": { "ortg": { "value": 109.7, "percentile_league": 10.0, "z_league": -1.35 } },
+      "share": { "key": "det_team_rim", "value": -0.034, "percentile": null, "percentile_league": null, "z_league": null }
+    }
+  ]
+}

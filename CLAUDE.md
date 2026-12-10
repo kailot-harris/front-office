@@ -41,6 +41,17 @@ the whole deploy, so sport repos should run these checks before pushing):
 - Gate 6, Win Probability Added (#342): `scripts/wpa_check.mjs`, schemas
   `schemas/player_wpa.schema.json` and `schemas/wpa_game.schema.json`, doc
   `docs/win-probability-added.md`.
+- Gate 7, standard scores (#381): `scripts/standard_scores_check.mjs`,
+  schema `schemas/standard_scores.schema.json`, convention
+  `docs/zscore-convention.md` (section 3.6, #344). Checks every published
+  JSON that carries a `standard_scores` block (files without one are
+  skipped): block schema; new `<key>_percentile_<peer>` / `<key>_z_<peer>`
+  fields (camelCase `<key>PercentileLeague`, nested `percentile_league`
+  beside `value`) are null or a percentile in (0, 100) to 1 dp / a z to
+  2 dp; null unless the stat's status is `ranked` and its peer group has 10
+  or more members; each field's stat is listed in `standard_scores.stats`;
+  key names follow the pattern (legacy `*_zscore` keys are untouched).
+  Tests: `node tools/test_standard_scores.mjs`.
 
 **Banned:**
 
