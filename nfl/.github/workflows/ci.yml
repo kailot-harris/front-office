@@ -164,6 +164,41 @@ jobs:
           set -o pipefail
           node _front-office/tools/check_fabrication_idioms.mjs --root . 2>&1 | grep -vE '^\s*\[(SCAN|EXCLUDED)\]'
 
+  # The aggregator's deploy runs gate 5 (forecast ledger) and gate 6 (Win
+  # Probability Added) over every sport, so a bad file here would block the
+  # deploy for all four (front-office#357). This job runs the same two checks,
+  # vendored at a pinned front-office commit in tools/fo-contract-checks/, on
+  # the committed files. The verify step fails if a vendored copy no longer
+  # matches manifest.json. The ledger check compares with up to 20 first-parent
+  # commits of history, so the checkout fetches 30 (as the aggregator does).
+  # Runs on every event: it needs no install and finishes in seconds.
+  fo-contract-checks:
+    name: Ledger and WPA checks (front-office gates 5, 6)
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        timeout-minutes: 10
+        with:
+          fetch-depth: 30
+
+      - uses: actions/setup-node@v4
+        timeout-minutes: 10
+        with:
+          node-version: 22
+
+      - name: Verify the vendored checks against their manifest
+        timeout-minutes: 5
+        run: node tools/fo-contract-checks/sync.mjs --verify
+
+      - name: Forecast ledger check (gate 5)
+        timeout-minutes: 5
+        run: node tools/fo-contract-checks/scripts/forecast_ledger_check.mjs --sport nfl --repo .
+
+      - name: Win Probability Added check (gate 6)
+        timeout-minutes: 5
+        run: node tools/fo-contract-checks/scripts/wpa_check.mjs --sport nfl --repo .
+
   web:
     name: Web suite
     needs: changes

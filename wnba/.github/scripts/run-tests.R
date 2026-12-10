@@ -43,6 +43,7 @@ RUN <- c(
 #   front-office#240: landing digest updates after each game ends (slot B/C
 #             refresh re-derives today, rolls over, honours the season freeze).
 #   front-office#315: teams_index.json builder, shape, abbreviations, manifest entry.
+#   front-office#384: R/standard_scores.R, the percentile and z-score helper.
 RUN_TESTS_DIR <- c(
   "tests/unit/test_offseason_lifecycle_gate.R",
   "tests/unit/test_season_lifecycle_freeze.R",
@@ -51,7 +52,8 @@ RUN_TESTS_DIR <- c(
   "tests/test_publish_gate_components.R",
   "tests/unit/test_variant_comparison.R",
   "tests/unit/test_model_benchmark_pergame.R",
-  "tests/unit/test_teams_index.R"
+  "tests/unit/test_teams_index.R",
+  "tests/test_standard_scores.R"
 )
 
 # Deliberately not run, and why. Every entry here is a measured reason, not a

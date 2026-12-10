@@ -110,9 +110,10 @@ check("the writer leaves an unassigned file without a lifecycle",
 L4 <- .assert_lifecycle(d4, manifest = m4, expected = lc_assign(reg4))
 check("L fails the unassigned file", !L4$pass && any(grepl("mystery_payload.json has no lifecycle", L4$problems, fixed = TRUE)), L4$problems)
 # L is the same call in both modes (publish_web() runs it unconditionally); prove
-# the in-season gate result list includes it by checking publish_web's source.
+# the in-season gate result list includes it by checking publish_web's source
+# (L is followed only by assertion V, front-office#357).
 pw_src <- paste(readLines(file.path("tools", "publish_web.R")), collapse = "\n")
-check("publish_web() runs L in every mode", grepl(".assert_lifecycle(WEB_DATA_DIR, manifest = manifest_obj)\n  )", pw_src, fixed = TRUE))
+check("publish_web() runs L in every mode", grepl(".assert_lifecycle(WEB_DATA_DIR, manifest = manifest_obj),\n    fo_checks\n  )", pw_src, fixed = TRUE))
 F4 <- .assert_payload_provenance(RUN_START, mode = "offseason", manifest = m4, data_dir = d4)
 check("offseason F checks an unassigned file as live", any(grepl("mystery_payload.json", F4$detail, fixed = TRUE) & grepl("NO LIFECYCLE", F4$detail, fixed = TRUE)))
 # A manifest entry with a lifecycle config.R no longer assigns is caught too.

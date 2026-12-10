@@ -388,7 +388,7 @@ export function PlayoffBracket2026Client({
         <header className="pb-4 border-b border-slate-800">
           <h1 className="text-xl font-bold text-white tracking-tight flex items-center gap-2">
             <Trophy className="w-5 h-5 text-amber-400" />
-            <span>{bracket.season} Playoff Bracket</span>
+            <span>{bracket.season} Postseason</span>
           </h1>
           {dataStamp}
         </header>
@@ -428,7 +428,7 @@ export function PlayoffBracket2026Client({
       <header className="pb-4 border-b border-slate-800 space-y-2">
         <h1 className="text-xl font-bold text-white tracking-tight flex items-center gap-2">
           <Trophy className="w-5 h-5 text-amber-400" />
-          <span>{bracket.season} Playoff Bracket — Prediction vs Result</span>
+          <span>{bracket.season} Postseason — Prediction vs Result</span>
         </h1>
         {dataStamp}
         <p className="text-xs text-slate-400 max-w-3xl leading-relaxed">
@@ -436,9 +436,9 @@ export function PlayoffBracket2026Client({
         </p>
         <InlineDrawer>
           Semifinals: forecast saved before play. Round 1 and Finals: rebuilt afterwards using only
-          earlier games. <MethodologyLink href="/bracket-2026/methodology/" />
+          earlier games. <MethodologyLink href="/postseason/methodology/" />
         </InlineDrawer>
-        <HowToRead pageKey="bracket-2026">
+        <HowToRead pageKey="postseason">
           Each card pairs a result with a prediction, but the prediction is not made the same
           way for every round: some are an archived forecast recorded before the series was
           played, others are a reconstruction built after the fact from regular-season ratings.

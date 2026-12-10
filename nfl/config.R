@@ -929,6 +929,11 @@ FORECAST_LEDGER_SCHEMA_VERSION <- 1L
 FORECAST_LEDGER_PREGAME_WINDOW_HOURS <- 24
 FORECAST_LEDGER_PRIOR_GAMES <- 5
 LEDGER_ARCHIVE_DIR <- file.path("data", "forecast_ledger_archive")
+
+# Postseason page (front-office#287): the real playoff bracket for CURRENT_SEASON, written by
+# export_postseason.R (Stage 14.0f) from CACHE_SCHEDULES, forecast_ledger.json and
+# playoff_picture.json. Declared as that stage's own strict output, not a WEB_DATA_FILES member.
+WEB_JSON_POSTSEASON <- file.path(WEB_DATA_DIR, "postseason.json")
 # Identifier of the production pre-game model whose constants live_params.json exports: the
 # ensemble of the Ridge-Massey margin and the Elo margin built in team_ratings_engine.R (the
 # name the backtests in this file already use for it). live_params.json pairs it with the git

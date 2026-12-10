@@ -12,6 +12,9 @@ import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailCont
 import { DataFreshness } from '@/components/DataFreshness';
 import { DATA_SOURCES } from '@/lib/dataSources';
 import { MLB_TEAMS_METADATA } from '@/lib/teams';
+import { getCoachingStaffs } from '@/lib/data';
+import type { CoachingTeam } from '@/lib/coaching/types';
+import { coachAnchor, recordText, tenureText } from '@/lib/coaching/view';
 import type { PlayerProjection } from '@/lib/types';
 import {
   getTeamCodes,
@@ -282,6 +285,38 @@ function CapSection({ cap, generatedAt }: { cap: NonNullable<TeamPageData['cap']
   );
 }
 
+// Coaching (front-office#291): manager and records from coaching_staffs.json, linking to
+// the club's entry on /coaches.
+function CoachingSection({ entry, season, staffAsOf }: { entry: CoachingTeam; season: number; staffAsOf: string }) {
+  const m = entry.manager;
+  return (
+    <div className="space-y-3" data-testid="team-coaching">
+      {m ? (
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <Stat
+            label={m.interim ? 'Interim manager' : 'Manager'}
+            value={<span className="font-sans text-sm">{m.name}</span>}
+            note={tenureText(entry, season)}
+          />
+          <Stat label="Record with the club" value={recordText(m.club_record)} note="Regular season" />
+          <Stat label="Career record" value={recordText(m.career_record)} note="Regular season" />
+        </dl>
+      ) : (
+        <p className="text-sm text-slate-400">MLB lists no manager for this club as of {staffAsOf}.</p>
+      )}
+      <p className="text-sm">
+        <Link
+          href={`/coaches#${coachAnchor(entry.team)}`}
+          className="font-medium text-indigo-400 hover:underline"
+          data-testid="team-coaching-link"
+        >
+          Coaching staff and manager tendencies
+        </Link>
+      </p>
+    </div>
+  );
+}
+
 export default function TeamPage({ params }: { params: { team: string } }) {
   const team = params.team;
   if (!getTeamCodes().includes(team)) notFound();
@@ -305,6 +340,16 @@ export default function TeamPage({ params }: { params: { team: string } }) {
   }
   if (data.cap) {
     sections.push({ id: 'cap', title: 'Payroll and CBT', content: <CapSection cap={data.cap} generatedAt={capGeneratedAt} /> });
+  }
+
+  const coaching = getCoachingStaffs();
+  const coachEntry = coaching?.teams.find((t) => t.team === team);
+  if (coaching && coachEntry) {
+    sections.push({
+      id: 'coach',
+      title: 'Coaching',
+      content: <CoachingSection entry={coachEntry} season={coaching.season} staffAsOf={coaching.staff_as_of} />,
+    });
   }
 
   // Model vs reality (front-office#300, SB-7): forecast ledger only; absent below 10 games.

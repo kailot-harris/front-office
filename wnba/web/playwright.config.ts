@@ -14,6 +14,9 @@ import { defineConfig, devices } from '@playwright/test';
  */
 const PORT = Number(process.env.E2E_PORT ?? 3100);
 const baseURL = process.env.E2E_BASE_URL ?? `http://127.0.0.1:${PORT}`;
+// Fixture build server (tests/e2e/fixture-server.mjs); standard-scores.spec.ts reads the same values.
+const FIXTURE_PORT = Number(process.env.E2E_FIXTURE_PORT ?? 3101);
+const FIXTURE_BASE_URL = `http://127.0.0.1:${FIXTURE_PORT}`;
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -62,15 +65,28 @@ export default defineConfig({
   ],
   webServer: process.env.E2E_BASE_URL
     ? undefined
-    : {
-        // `next start` cannot serve an `output: 'export'` app.
-        command: `node scripts/serve-export.mjs ${PORT}`,
-        url: `${baseURL}${process.env.PAGES_BASE_PATH ?? ''}/wnba/`,
-        reuseExistingServer: !process.env.CI,
-        timeout: 120_000,
-        // Not piped: buffering next start's output through the driver is what
-        // provokes the protocol error noted above.
-        stdout: 'ignore',
-        stderr: 'pipe',
-      },
+    : [
+        {
+          // `next start` cannot serve an `output: 'export'` app.
+          command: `node scripts/serve-export.mjs ${PORT}`,
+          url: `${baseURL}${process.env.PAGES_BASE_PATH ?? ''}/wnba/`,
+          reuseExistingServer: !process.env.CI,
+          timeout: 120_000,
+          // Not piped: buffering next start's output through the driver is what
+          // provokes the protocol error noted above.
+          stdout: 'ignore',
+          stderr: 'pipe',
+        },
+        {
+          // Test-only fixture pages (front-office#382): a second build with
+          // WNBA_E2E_FIXTURES=1, exported to test-results/e2e-fixture-export/ and
+          // served on its own port. The real out/ above never contains them.
+          command: `node tests/e2e/fixture-server.mjs ${FIXTURE_PORT}`,
+          url: `${FIXTURE_BASE_URL}${process.env.PAGES_BASE_PATH ?? ''}/wnba/e2e-fixtures/standard-scores/`,
+          reuseExistingServer: !process.env.CI,
+          timeout: 600_000,
+          stdout: 'ignore',
+          stderr: 'pipe',
+        },
+      ],
 });

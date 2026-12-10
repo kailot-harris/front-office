@@ -24,8 +24,8 @@ export function pageUrl(path: string): string {
 /** Every page.tsx under web/app, as a route. */
 export const ALL_PAGE_PATHS: string[] = [
   '/',
-  '/bracket-2026',
-  '/bracket-2026/methodology',
+  '/postseason',
+  '/postseason/methodology',
   '/cap-sheet',
   '/clutch',
   '/clutch/methodology',
@@ -47,7 +47,6 @@ export const ALL_PAGE_PATHS: string[] = [
   '/shots',
   '/teams',
   '/teams/ATL', // one team page stands in for app/teams/[team]
-  '/track-record',
   '/variants',
   '/variants/methodology',
 ];

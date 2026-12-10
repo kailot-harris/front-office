@@ -45,6 +45,7 @@ const cases: [string, string, string][] = [
   ['/spatial/', 'players', 'Spatial Charts'],
   ['/cap-sheet/', 'roster-payroll', 'Payroll & Cap'],
   ['/offseason/', 'roster-payroll', 'Offseason'],
+  ['/coaches/', 'roster-payroll', 'Coaching'],
   ['/diagnostics/', 'model', 'Diagnostics'],
   ['/variants/', 'model', 'Variants'],
   ['/retrospective/', 'model', 'Retrospective'],

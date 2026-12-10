@@ -121,6 +121,7 @@ DM_COVERAGE_EXTRACTORS <- list(
 DM_DESCRIPTIONS <- list(
   "cbt_payroll_sheet.json"           = "Team payrolls and competitive balance (luxury) tax tiers (Payroll & Cap page).",
   "clutch_leverage_metrics.json"     = "Batter and pitcher performance in high-leverage moments (True Clutch Index page).",
+  "coaching_staffs.json"             = "Each club's manager and coaching staff, manager records and measured in-game tendencies (Coaching page).",
   "forecast_ledger.json"             = "Pre-game home-win forecasts for each game with the result, next to two simple baselines (Four-Model Scoreboard).",
   "landing_digest.json"              = "League summary for the site's landing page: today's and yesterday's games, the model's record and biggest movers.",
   "matchups_index.json"              = "Index of game matchup files by week, with the model's pick accuracy so far (Matchups page).",
@@ -144,6 +145,7 @@ DM_DESCRIPTIONS <- list(
 DM_NOT_GAME_DATED <- c(
   "cbt_payroll_sheet.json"           = "payroll / luxury-tax sheet; no game dates in content",
   "clutch_leverage_metrics.json"     = "season-aggregate leverage metrics; no per-game dates in content",
+  "coaching_staffs.json"             = "coaching staff listings and season-aggregate manager records; no per-game dates in content",
   "matchups_index.json"              = "index of week ranges (start/end of the calendar week), not played-game dates; game dates live in matchups/week-NN.json",
   "offseason_monitor.json"           = "off-season transaction monitor; dates are transactions/milestones, not games",
   "player_dna_profiles.json"         = "player profile catalog; no game dates in content",

@@ -32,7 +32,7 @@ Shared UI for the C1 hub navigation, the E2 detail pattern
   Definitions match each sport's `projections_diagnostics.json` genuine block.
 - Minimums (owner, 2026-12-09): 50 genuine results before the Track record headline shows,
   10 finished games before a team's section shows.
-- `TrackRecord.tsx`: the Model hub "Track record" tab (SB-6, #299). Each sport adds a server page
+- `TrackRecord.tsx`: the Model hub "Track record" tab (SB-6, #299). Withdrawn from all four sites on 2026-12-10 (owner) pending major improvements: no sport has the page or the tab now; the component and `ledgerStats.ts` stay for the rework. Each sport adds a server page
   `web/app/track-record/page.tsx` that reads `public/data/forecast_ledger.json` and renders
   `<TrackRecordTab ledger sportLabel methodologyHref />`, plus one `{ label: 'Track record', href: '/track-record' }`
   tab in its `model` hub in `lib/foSportConfig.ts`. `ledgerSeasonStatus()` decides the out-of-season state.
@@ -78,6 +78,25 @@ Shared UI for the C1 hub navigation, the E2 detail pattern
   is also in the page for screen readers). Colours are `--fo-*` tokens only. Component test:
   `_test/WpSparkline.test.tsx`, synced to `web/tests/components/` (jsdom).
 - `shared-ui/live/**` is synced to `web/components/fo-shared/live/**`, subfolders included.
+
+## Percentiles and z-scores (#382, ZS-2.1)
+
+Display side of the ZS-1 convention (`docs/zscore-convention.md` sections 3 and 4). No sport page
+uses these yet; each phase issue wires them in.
+
+- `standardScores.ts` (no React): ordinal ("92nd"), z type in words, the outlier test
+  `|round(z, 2)| >= outlier_abs_z`, the tooltip lines, `percentileHeaderLabel()` for the column
+  header ("Percentile among guards, 2026-27"), and `readStandardScore(row, block, stat, opts)`, which
+  pulls one stat's props from a row and its file's `standard_scores` block (snake_case,
+  camelCase or nested `{ value, percentile_league, ... }`; `opts.path` for nested, `opts.position`
+  makes the position group the headline and adds the league line).
+- `PercentileCell.tsx`: value plus ordinal for `ranked`; muted value, "early read" and the sample
+  for `early_read`; the value only for `hidden`, `pending_335`, no status or a null percentile.
+  The peer group goes in the column header, not the cell. The percentile is never flipped.
+- `StandardScoreTooltip.tsx`: a real button; opens on hover, focus and tap, closes on Escape and blur.
+- `OutlierMarker.tsx`: diamond outline, arrow and "Outlier" (`compact` drops the word; the accessible
+  name always has it). Shape and text, so it holds in greyscale, print and forced colours.
+- Test: `_test/StandardScores.test.tsx`, synced to `web/tests/components/` (jsdom).
 
 ## Team page sections
 

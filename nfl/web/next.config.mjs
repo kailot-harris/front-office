@@ -12,6 +12,10 @@ const nextConfig = {
   env: { PAGES_BASE_PATH: repoBase },
   trailingSlash: true,
   basePath,
+  // Test-only fixture pages are named page.e2e.tsx and exist only in a build with
+  // FO_E2E_FIXTURES=1 (set by scripts/run-test-suite.mjs for the e2e export). The production
+  // build never sets it, so those pages are not in the published site (front-office#382).
+  pageExtensions: process.env.FO_E2E_FIXTURES === '1' ? ['e2e.tsx', 'tsx', 'ts', 'jsx', 'js'] : ['tsx', 'ts', 'jsx', 'js'],
   images: {
     unoptimized: true,
     remotePatterns: [

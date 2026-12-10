@@ -107,6 +107,10 @@ const STAGES = [
     kind: 'gate',
     fastOk: false,
     cmd: ['npx', 'next', 'build'],
+    // The e2e stage serves this export, so it also builds the test-only fixture pages
+    // (app/**/page.e2e.tsx, see next.config.mjs pageExtensions). The deployed build is the
+    // front-office deploy's own `npm run build`, which does not set this (front-office#382).
+    env: { FO_E2E_FIXTURES: '1' },
   },
   {
     id: 'e2e',
@@ -211,7 +215,7 @@ function runStage(stage, { buffer = false } = {}) {
       cwd: ROOT,
       stdio: buffer ? ['ignore', 'pipe', 'pipe'] : 'inherit',
       shell: process.platform === 'win32',
-      env: { ...process.env, FORCE_COLOR: '1' },
+      env: { ...process.env, FORCE_COLOR: '1', ...(stage.env ?? {}) },
     });
     const chunks = [header];
     if (buffer) {

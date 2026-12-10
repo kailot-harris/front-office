@@ -63,10 +63,10 @@ export default function HomePage() {
               See the season retrospective &rarr;
             </Link>
             <Link
-              href="/bracket-2026"
+              href="/postseason"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors"
             >
-              2026 Bracket
+              Postseason
             </Link>
           </div>
         </div>

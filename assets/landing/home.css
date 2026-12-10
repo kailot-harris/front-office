@@ -1,0 +1,190 @@
+/* Landing-page welcome and team picker (front-office#309, #310, epic #307).
+   Uses only the shared --fo-* tokens. */
+
+/* ---- welcome ------------------------------------------------------------ */
+.lp-welcome {
+  width: min(1100px, calc(100% - 2rem));
+  margin: 0 auto var(--fo-space-4);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--fo-space-4);
+  align-items: start;
+  font-family: var(--fo-font-sans);
+  color: var(--fo-text);
+}
+@media (min-width: 860px) {
+  .lp-welcome { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: var(--fo-space-8); align-items: center; }
+}
+.lp-intro { display: flex; flex-direction: column; gap: var(--fo-space-3); }
+.lp-lede {
+  margin: 0;
+  font-size: var(--fo-text-xl);
+  line-height: 1.3;
+  font-weight: var(--fo-weight-medium);
+  text-wrap: balance;
+}
+.lp-questions { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--fo-space-1); }
+.lp-questions a {
+  display: inline-flex; align-items: center; min-height: 32px;
+  color: var(--fo-link, var(--fo-accent-text));
+  text-decoration: underline; text-underline-offset: 3px;
+  font-size: var(--fo-text-base);
+}
+.lp-questions a:hover { text-decoration-thickness: 2px; }
+.lp-btn {
+  font: inherit; font-size: var(--fo-text-sm); cursor: pointer;
+  min-height: 44px; padding: var(--fo-space-2) var(--fo-space-4);
+  border-radius: var(--fo-radius); border: 1px solid var(--fo-border-strong);
+  background: transparent; color: var(--fo-text);
+}
+.lp-btn:hover { border-color: var(--fo-accent); }
+.lp-btn[hidden] { display: none; }
+.lp-follow { align-self: flex-start; background: var(--fo-accent); border-color: var(--fo-accent); color: var(--fo-on-accent); font-weight: var(--fo-weight-medium); }
+.lp-follow:hover { border-color: var(--fo-text); }
+.lp-welcome :focus-visible, .lp-picker :focus-visible, .lp-board :focus-visible {
+  outline: var(--fo-focus-width, 2px) solid var(--fo-focus);
+  outline-offset: 2px;
+}
+
+/* The example game, explained. */
+.lp-example {
+  --ex-accent: var(--fo-accent);
+  background: var(--fo-surface-raised);
+  border: 1px solid var(--fo-border);
+  border-top: 3px solid var(--ex-accent);
+  border-radius: var(--fo-radius-lg);
+  padding: var(--fo-space-4);
+  min-width: 0;
+}
+.lp-example[data-sport="nfl"] { --ex-accent: var(--fo-nfl-accent); }
+.lp-example[data-sport="nba"] { --ex-accent: var(--fo-nba-accent); }
+.lp-example[data-sport="wnba"] { --ex-accent: var(--fo-wnba-accent); }
+.lp-example[data-sport="mlb"] { --ex-accent: var(--fo-mlb-accent); }
+.lp-ex-kicker {
+  margin: 0; font-family: var(--fo-font-mono); font-size: var(--fo-text-xs);
+  letter-spacing: 0.06em; text-transform: uppercase; color: var(--fo-text-muted);
+}
+.lp-ex-matchup { margin: var(--fo-space-1) 0 0; font-size: var(--fo-text-lg); font-weight: var(--fo-weight-medium); }
+.lp-ex-when { margin: var(--fo-space-1) 0 0; font-size: var(--fo-text-sm); color: var(--fo-text-muted); }
+.lp-ex-parts { margin: var(--fo-space-3) 0 0; display: flex; flex-direction: column; gap: var(--fo-space-2); }
+.lp-ex-parts dt { font-size: var(--fo-text-xs); color: var(--fo-text-muted); }
+.lp-ex-parts dd { margin: 0; }
+.lp-ex-side dd { display: flex; align-items: center; gap: var(--fo-space-3); }
+.lp-ex-pct { font-family: var(--fo-font-mono); font-size: var(--fo-text-xl); min-width: 3.5ch; }
+.lp-ex-fav .lp-ex-pct { font-weight: var(--fo-weight-bold); }
+.lp-ex-bar {
+  flex: 1; height: 10px; border-radius: var(--fo-radius-sm);
+  background: var(--fo-surface); border: 1px solid var(--fo-border); overflow: hidden;
+}
+.lp-ex-bar > span { display: block; height: 100%; background: var(--fo-text-muted); }
+.lp-ex-fav .lp-ex-bar > span { background: var(--fo-accent); }
+.lp-ex-record dd { font-family: var(--fo-font-mono); font-size: var(--fo-text-sm); }
+.lp-ex-link {
+  display: inline-flex; align-items: center; min-height: 32px; margin-top: var(--fo-space-2);
+  color: var(--fo-link, var(--fo-accent-text)); font-weight: var(--fo-weight-medium);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.lp-ex-link::after { content: "\2192"; margin-left: 0.35em; }
+
+/* Phones: keep the whole example above the fold. */
+@media (max-width: 600px) {
+  .lp-lede { font-size: var(--fo-text-lg); }
+  .lp-intro { gap: var(--fo-space-2); }
+  .lp-example { padding: var(--fo-space-3); }
+  .lp-ex-parts { margin-top: var(--fo-space-2); gap: var(--fo-space-1); }
+  .lp-ex-pct { font-size: var(--fo-text-lg); }
+}
+
+/* Returning visitor who follows no teams: sentence and links, no large example. */
+html[data-visited] .lp-example { display: none; }
+html[data-visited] .lp-welcome { grid-template-columns: minmax(0, 1fr); }
+
+/* ---- team picker (a modal <dialog>) -------------------------------------- */
+.lp-picker {
+  width: min(720px, calc(100% - 2rem));
+  max-height: calc(100vh - 4rem);
+  padding: var(--fo-space-4);
+  border: 1px solid var(--fo-border-strong);
+  border-radius: var(--fo-radius-lg);
+  background: var(--fo-surface-raised);
+  color: var(--fo-text);
+  font-family: var(--fo-font-sans);
+}
+.lp-picker::backdrop { background: color-mix(in srgb, var(--fo-surface) 70%, transparent); }
+.lp-picker-head { display: flex; justify-content: space-between; align-items: center; gap: var(--fo-space-3); }
+.lp-picker h2 { margin: 0; font-size: var(--fo-text-lg); font-weight: var(--fo-weight-medium); }
+.lp-picker h3 { margin: var(--fo-space-4) 0 var(--fo-space-2); font-size: var(--fo-text-base); font-weight: var(--fo-weight-medium); }
+.lp-note { margin: 0; font-size: var(--fo-text-sm); color: var(--fo-text-muted); }
+.lp-picker-mine ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--fo-space-1); }
+.lp-picker-mine li { display: flex; align-items: center; gap: var(--fo-space-2); }
+.lp-picker-name { flex: 1; min-width: 0; }
+.lp-btn-icon { min-width: 44px; padding: 0; }
+.lp-btn:disabled { cursor: default; color: var(--fo-text-faint); border-color: var(--fo-border); }
+.lp-picker-filter {
+  display: block; box-sizing: border-box; width: 100%; min-height: 44px; margin: var(--fo-space-1) 0 var(--fo-space-3);
+  padding: 0 var(--fo-space-3); border: 1px solid var(--fo-border-strong); border-radius: var(--fo-radius);
+  background: var(--fo-surface); color: var(--fo-text); font: inherit;
+}
+.lp-picker fieldset { border: 1px solid var(--fo-border); border-radius: var(--fo-radius-lg); margin: 0 0 var(--fo-space-3); padding: var(--fo-space-3); }
+.lp-picker legend { padding: 0 var(--fo-space-1); font-weight: var(--fo-weight-bold); }
+.lp-picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: var(--fo-space-1); }
+.lp-picker-grid label { display: flex; align-items: center; gap: var(--fo-space-2); min-height: 44px; cursor: pointer; font-size: var(--fo-text-sm); }
+.lp-picker-grid input { width: 1.1rem; height: 1.1rem; accent-color: var(--fo-accent); }
+
+/* ---- board (front-office#310) --------------------------------------------- */
+/* Following at least one team: the welcome shrinks to its one sentence and the board
+   takes its place. */
+html[data-following] .lp-welcome { grid-template-columns: minmax(0, 1fr); margin-bottom: var(--fo-space-2); }
+html[data-following] .lp-welcome .lp-questions,
+html[data-following] .lp-welcome .lp-follow,
+html[data-following] .lp-welcome .lp-example { display: none; }
+html[data-following] .lp-lede { font-size: var(--fo-text-base); font-family: var(--fo-font-sans); color: var(--fo-text-muted); }
+
+.lp-board {
+  width: min(1100px, calc(100% - 2rem));
+  margin: 0 auto var(--fo-space-4);
+  font-family: var(--fo-font-sans);
+  color: var(--fo-text);
+}
+.lp-board[hidden] { display: none; }
+.lp-board-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--fo-space-2); margin-bottom: var(--fo-space-3); }
+.lp-board h2 { margin: 0; font-size: var(--fo-text-xl); font-weight: var(--fo-weight-medium); }
+.lp-board-cards {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--fo-space-3);
+}
+.lp-bc {
+  --bc-accent: var(--fo-accent);
+  display: flex; flex-direction: column; gap: var(--fo-space-2);
+  background: var(--fo-surface-raised); border: 1px solid var(--fo-border);
+  border-top: 3px solid var(--bc-accent); border-radius: var(--fo-radius-lg);
+  padding: var(--fo-space-3) var(--fo-space-4); min-width: 0;
+}
+.lp-bc[data-sport="nfl"], .lp-br[data-sport="nfl"] { --bc-accent: var(--fo-nfl-accent); }
+.lp-bc[data-sport="nba"], .lp-br[data-sport="nba"] { --bc-accent: var(--fo-nba-accent); }
+.lp-bc[data-sport="wnba"], .lp-br[data-sport="wnba"] { --bc-accent: var(--fo-wnba-accent); }
+.lp-bc[data-sport="mlb"], .lp-br[data-sport="mlb"] { --bc-accent: var(--fo-mlb-accent); }
+.lp-bc-name { display: flex; align-items: center; gap: var(--fo-space-2); margin: 0; font-size: var(--fo-text-base); font-weight: var(--fo-weight-medium); }
+.lp-bc-name .sport-pip { width: 8px; height: 8px; border-radius: 50%; background: var(--bc-accent); flex-shrink: 0; }
+.lp-bc-sport { margin-left: auto; font-family: var(--fo-font-mono); font-size: var(--fo-text-xs); color: var(--fo-text-muted); }
+.lp-bc-game { border-top: 1px solid var(--fo-border); padding-top: var(--fo-space-2); }
+.lp-bc-game p { margin: 0; }
+.lp-bc-label { font-family: var(--fo-font-mono); font-size: var(--fo-text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--fo-text-muted); }
+.lp-bc-line { display: flex; justify-content: space-between; gap: var(--fo-space-2); font-size: var(--fo-text-sm); }
+.lp-bc-verdict { font-family: var(--fo-font-mono); white-space: nowrap; }
+.lp-bc-sub { margin: 0; font-size: var(--fo-text-xs); color: var(--fo-text-muted); }
+.lp-bc-move .dg-hit, .lp-bc-move .dg-miss { font-family: var(--fo-font-mono); }
+.lp-bc-links { margin: auto 0 0; display: flex; flex-wrap: wrap; gap: var(--fo-space-1) var(--fo-space-3); font-size: var(--fo-text-sm); }
+.lp-bc-links a, .lp-br-name {
+  display: inline-flex; align-items: center; min-height: 32px;
+  color: var(--fo-link, var(--fo-accent-text)); text-decoration: underline; text-underline-offset: 3px;
+}
+.lp-board-rows { list-style: none; margin: var(--fo-space-3) 0 0; padding: 0; border-top: 1px solid var(--fo-border); }
+.lp-board-rows[hidden] { display: none; }
+.lp-br {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--fo-space-3);
+  padding: var(--fo-space-1) 0 var(--fo-space-1) var(--fo-space-3);
+  border-bottom: 1px solid var(--fo-border); border-left: 3px solid var(--bc-accent);
+}
+.lp-br-name { font-size: var(--fo-text-sm); font-weight: var(--fo-weight-medium); }
+.lp-board > .lp-note { margin-top: var(--fo-space-3); font-size: var(--fo-text-xs); }

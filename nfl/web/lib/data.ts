@@ -27,6 +27,7 @@ import { parseLiveWpModel, type LiveWpModel } from './live/situationWp';
 import { parseLiveQbRosters, type LiveQbRosters } from './live/qbChange';
 import type { AccountabilityGameInput } from './live/accountability';
 import { seasonLinesFromExport, type SeasonLine } from './live/hotCold';
+import type { PostseasonDataset } from './postseason/types';
 
 function readJsonFile<T>(filename: string): T {
   const filePath = path.join(process.cwd(), 'public', 'data', filename);
@@ -104,6 +105,13 @@ export function getVariantComparison(): VariantComparison | null {
 
 export function getVisualMediaIndex(): VisualMediaItem[] {
   return readJsonFile<VisualMediaItem[]>('visual_media_index.json');
+}
+
+/** The real playoff bracket (front-office#287); null until export_postseason.R has written it. */
+export function getPostseason(): PostseasonDataset | null {
+  const filePath = path.join(process.cwd(), 'public', 'data', 'postseason.json');
+  if (!fs.existsSync(filePath)) return null;
+  return readJsonFile<PostseasonDataset>('postseason.json');
 }
 
 export function getCoachingProfiles(): CoachingDataset {

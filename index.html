@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Front Office — NFL, NBA, WNBA &amp; MLB Probabilistic Analytics</title>
-  <meta name="description" data-count="all" data-count-attr="content" content="67 interactive analytics modules across the NFL, NBA, WNBA and MLB: season simulations, cap sheets, player projections, clutch indexes and playoff simulators." />
+  <meta name="description" data-count="all" data-count-attr="content" content="Front Office forecasts NBA, NFL, WNBA and MLB games, shows its reasoning, and keeps score on itself. 66 pages across the four leagues: game forecasts, standings and playoff chances, player ratings, payroll and the model's own diagnostics." />
   <meta name="theme-color" content="#f3fafa" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#041313" media="(prefers-color-scheme: dark)" />
   <link rel="stylesheet" href="assets/fonts/fonts.css" />
@@ -24,6 +24,14 @@
         if (m) r.dataset.mode = m;
         if (i) r.dataset.icons = i;
         if (v === 'off') r.dataset.motion = 'off';
+        /* Landing welcome (front-office#309): a returning visitor gets the shortened welcome.
+           assets/landing/welcome.js sets fo-visited on the first visit. */
+        if (localStorage.getItem('fo-visited')) r.dataset.visited = '1';
+        /* Landing board (front-office#310): someone who follows teams (fo-teams, the My Teams
+           setting) sees the board instead of the full welcome. assets/landing/board.js keeps
+           this in step with assets/fo-my-teams.js afterwards. */
+        var ft = JSON.parse(localStorage.getItem('fo-teams') || 'null');
+        if (ft && ft.v === 1 && ft.teams && ft.teams.length) r.dataset.following = '1';
       } catch (e) {}
     })();
   </script>
@@ -31,6 +39,7 @@
   <link rel="stylesheet" href="assets/landing/digest.css" />
   <link rel="stylesheet" href="assets/landing/gifs.css" />
   <link rel="stylesheet" href="assets/landing/search.css" />
+  <link rel="stylesheet" href="assets/landing/home.css" />
   <link rel="canonical" href="https://kailot-harris.github.io/front-office/" />
   <!-- robots.txt can only be honored at the domain root for a GitHub Pages
        project site (outside this repo's control), so this <link> is the
@@ -47,14 +56,14 @@
   <meta property="og:site_name" content="Front Office" />
   <meta property="og:url" content="https://kailot-harris.github.io/front-office/" />
   <meta property="og:title" content="Front Office — Multi-Sport Probabilistic Engine" />
-  <meta property="og:description" data-count="all" data-count-attr="content" content="67 interactive analytics modules across the NFL, NBA, WNBA and MLB: season simulations, cap sheets, player projections and playoff simulators." />
+  <meta property="og:description" data-count="all" data-count-attr="content" content="Front Office forecasts NBA, NFL, WNBA and MLB games, shows its reasoning, and keeps score on itself. 66 pages across the four leagues." />
   <meta property="og:image" content="https://kailot-harris.github.io/front-office/assets/social/og-card.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Front Office: multi-sport probabilistic engine covering the NFL, NBA, WNBA and MLB" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Front Office — Multi-Sport Probabilistic Engine" />
-  <meta name="twitter:description" data-count="all" data-count-attr="content" content="67 interactive analytics modules across the NFL, NBA, WNBA and MLB." />
+  <meta name="twitter:description" data-count="all" data-count-attr="content" content="Front Office forecasts NBA, NFL, WNBA and MLB games, shows its reasoning, and keeps score on itself. 66 pages across the four leagues." />
   <meta name="twitter:image" content="https://kailot-harris.github.io/front-office/assets/social/og-card.png" />
   <style>
     :root {
@@ -298,175 +307,62 @@
       opacity: 1;
     }
 
-    /* ===================== Trophy Hero Showcase =====================
-       Colorway per docs-internal/COLORWAY_IMPLEMENTATION_PLAN.md: the card
-       sits in Teal Current and borrows each sport's accent from the vars
-       already defined above, the same way .card[data-sport] does. */
+    /* League cards (front-office#281), below the daily digest since front-office#311:
+       four across on wide screens, two on tablets, one on phones. */
     .hero-container {
+      width: min(1100px, calc(100% - 2rem));
+      margin: 0 auto var(--fo-space-8);
+    }
+    .hero-container .nav-column { width: 100%; }
+    @media (min-width: 1000px) {
+      nav[aria-label="Leagues"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    /* Each card's trophy sits beside its header (front-office#311). It is decorative and
+       outside the header link, so a card still holds only the sport home link and its five
+       hubs (tools/check_sport_nav_sync.mjs). A still by default; assets/landing/trophies.js
+       plays the short turntable loop while the card is hovered or focused, unless the
+       visitor asked for less motion (system setting or the footer's motion button). */
+    .card-top {
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 2rem;
-      width: 100%;
-      padding: 0 1rem;
-      box-sizing: border-box;
+      gap: 0.25rem;
+      padding-left: 0.75rem;
     }
-    @media (min-width: 960px) {
-      .hero-container {
-        flex-direction: row;
-        justify-content: center;
-        gap: 3rem;
-        max-width: 1080px;
-        padding: 0;
-      }
+    .card-top .card-header {
+      flex: 1;
+      min-width: 0;
+      padding-left: 0.5rem;
+      padding-right: 1rem;
     }
-    .trophy-showcase {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 1rem;
-      width: 100%;
-      max-width: 380px;
-      flex-shrink: 0;
-      box-sizing: border-box;
-      padding: 1.25rem;
-      background: var(--surface-raised);
-      border: 1px solid var(--fo-border);
-      border-radius: 1.75rem;
-      box-shadow: 0 0 0 1px color-mix(in srgb, var(--sport-accent) 25%, transparent) inset,
-                  0 20px 50px -10px rgba(0, 0, 0, 0.6);
-      transition: box-shadow 0.3s ease;
-    }
-    .trophy-showcase[data-sport="nfl"] { --sport-accent: var(--nfl-accent); --sport-pip: var(--nfl-pip); }
-    .trophy-showcase[data-sport="nba"] { --sport-accent: var(--nba-accent); --sport-pip: var(--nba-pip); }
-    .trophy-showcase[data-sport="wnba"] { --sport-accent: var(--wnba-accent); --sport-pip: var(--wnba-pip); }
-    .trophy-showcase[data-sport="mlb"] { --sport-accent: var(--mlb-accent); --sport-pip: var(--mlb-pip); }
-
-    .trophy-tabs {
-      display: flex;
-      gap: 0.375rem;
-      padding: 0.25rem;
-      background: var(--surface);
-      border: 1px solid var(--fo-border);
-      border-radius: 0.75rem;
-    }
-    .trophy-tab[data-sport="nfl"] { --tab-pip: var(--nfl-pip); }
-    .trophy-tab[data-sport="nba"] { --tab-pip: var(--nba-pip); }
-    .trophy-tab[data-sport="wnba"] { --tab-pip: var(--wnba-pip); }
-    .trophy-tab[data-sport="mlb"] { --tab-pip: var(--mlb-pip); }
-
-    .trophy-tab {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--fo-text-muted);
-      /* Dimmed with the muted token, not opacity, so the theme's contrast floor holds. */
-      font-family: var(--fo-font-mono);
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      padding: 0.4rem 0.8rem;
-      border-radius: 0.5rem;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .trophy-tab:hover {
-      opacity: 1;
-      color: var(--fo-text);
-    }
-    .trophy-tab:focus-visible {
-      outline: 2px solid var(--tab-pip, var(--sport-pip));
-      outline-offset: 2px;
-    }
-    .trophy-tab .tab-pip {
-      width: 5px;
-      height: 5px;
-      border-radius: 50%;
-      background: var(--tab-pip, var(--sport-pip));
-      box-shadow: 0 0 6px var(--tab-pip, var(--sport-pip));
-      display: none;
-      flex-shrink: 0;
-    }
-    .trophy-tab[aria-selected="true"] {
-      background: var(--surface-raised);
-      color: var(--tab-pip, var(--sport-pip));
-      opacity: 1;
-      border-color: color-mix(in srgb, var(--tab-pip, var(--sport-pip)) 40%, transparent);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4), 0 0 0 1px var(--tab-pip, var(--sport-pip));
-    }
-    .trophy-tab[aria-selected="true"] .tab-pip {
-      display: inline-block;
-    }
-
-    .trophy-stage {
+    .card-trophy {
       position: relative;
-      width: 100%;
-      max-width: 320px;
-      aspect-ratio: 1;
-      /* The poster art has its own rounded frame baked in, inset ~8% with an
-         ~8% corner. 16% keeps this outer corner concentric with it; the old
-         22% cut across the baked frame's corners. */
+      flex-shrink: 0;
+      width: 72px;
+      height: 72px;
+      /* The art has its own rounded frame baked in, inset ~8%; 16% keeps this corner
+         concentric with it. */
       border-radius: 16%;
       overflow: hidden;
-      background: #000 var(--trophy-poster) center / cover no-repeat;
-      box-shadow: 0 0 0 1px color-mix(in srgb, var(--sport-pip) 18%, transparent),
-                  0 12px 28px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      box-shadow: 0 0 0 1px color-mix(in srgb, var(--sport-pip) 18%, transparent);
     }
-    .trophy-stage video {
+    .card-trophy img,
+    .card-trophy video {
+      display: block;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      display: block;
     }
-
-    .trophy-meta {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 0.25rem;
-      text-align: center;
-      width: 100%;
+    .card-trophy video {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.2s ease;
     }
-    .trophy-title-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-    }
-    .trophy-pip {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--sport-pip);
-      box-shadow: 0 0 8px var(--sport-pip);
-      flex-shrink: 0;
-      transition: background 0.2s ease, box-shadow 0.2s ease;
-    }
-    .trophy-title {
-      font-size: 0.875rem;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      color: var(--fo-text);
-    }
-    .trophy-rail {
-      width: 100%;
-      max-width: 160px;
-      height: 2px;
-      border-radius: 9999px;
-      background: linear-gradient(90deg, var(--sport-pip), color-mix(in srgb, var(--sport-pip) 40%, transparent), transparent);
-      transition: background 0.2s ease;
-      margin: 0.1rem 0;
-    }
-    .trophy-subtitle {
-      font-family: var(--fo-font-mono);
-      font-size: 0.6875rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--sport-pip);
-      transition: color 0.2s ease;
+    .card-trophy video.is-playing { opacity: 1; }
+    html[data-motion="off"] .card-trophy video { display: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .card-trophy video { display: none; }
     }
 
     .sr-only {
@@ -479,12 +375,6 @@
       clip: rect(0, 0, 0, 0);
       white-space: nowrap;
       border-width: 0;
-    }
-
-    /* The stage already paints the poster as its background, so dropping the
-       video leaves a still trophy rather than an empty black square. */
-    @media (prefers-reduced-motion: reduce) {
-      .trophy-stage video { display: none; }
     }
 
     .site-footer {
@@ -561,6 +451,53 @@
     <p class="hero-subheader">Multi-Sport Probabilistic Engine • 2026 Slate</p>
   </header>
   <main id="main">
+  <!-- Welcome (front-office#309). Plain HTML, so the sentence, the three guide questions and
+       the dated example below read the same without JavaScript. assets/landing/welcome.js swaps
+       the example for a live game from today's digest and shows the follow button. -->
+  <section id="lp-welcome" class="lp-welcome" aria-labelledby="lp-welcome-heading">
+    <div class="lp-intro">
+      <h2 id="lp-welcome-heading" class="lp-lede">Front Office forecasts NBA, NFL, WNBA and MLB games, shows its reasoning, and keeps score on itself.</h2>
+      <ul class="lp-questions" aria-label="Questions the guide answers">
+        <li><a href="guide/#whos-going-to-win-tonight-and-why">Who’s going to win tonight, and why?</a></li>
+        <li><a href="guide/#how-good-is-my-team-really">How good is my team, really?</a></li>
+        <li><a href="guide/#can-i-trust-these-numbers">Can I trust these numbers?</a></li>
+      </ul>
+      <button type="button" id="lp-follow" class="lp-btn lp-follow" hidden>Pick a team to follow</button>
+    </div>
+    <!-- Static example: a real, graded game from the published NBA digest of 2026-11-19
+         (game 401910020), marked "Example" because it does not change. -->
+    <article id="lp-example" class="lp-example" data-sport="nba" data-example="static" aria-label="An example forecast, explained">
+      <p class="lp-ex-kicker">Example · NBA, Nov 19, 2026</p>
+      <h3 class="lp-ex-matchup">Portland Trail Blazers at Milwaukee Bucks</h3>
+      <p class="lp-ex-when"><span>Final: POR 124, MIL 114 · </span><span class="dg-hit">Hit: the team the model favored won</span></p>
+      <dl class="lp-ex-parts">
+        <div class="lp-ex-side lp-ex-fav">
+          <dt>Win chance for the Portland Trail Blazers</dt>
+          <dd><span class="lp-ex-pct">71%</span><span class="lp-ex-bar" aria-hidden="true"><span style="width:71%"></span></span></dd>
+        </div>
+        <div class="lp-ex-side">
+          <dt>Win chance for the Milwaukee Bucks</dt>
+          <dd><span class="lp-ex-pct">29%</span><span class="lp-ex-bar" aria-hidden="true"><span style="width:29%"></span></span></dd>
+        </div>
+        <div class="lp-ex-record">
+          <dt>The model’s NBA record this season, that day</dt>
+          <dd>140 right, 77 wrong (65% right)</dd>
+        </div>
+      </dl>
+      <a class="lp-ex-link" href="nba/matchups/?game=401910020">Why the model thinks so</a>
+    </article>
+  </section>
+  <!-- Board (front-office#310): one card per followed team, built from each sport's
+       landing_digest.json by assets/landing/board.js. Needs JavaScript and followed teams. -->
+  <section id="lp-board" class="lp-board" aria-labelledby="lp-board-heading" hidden>
+    <div class="lp-board-head">
+      <h2 id="lp-board-heading">Your teams</h2>
+      <button type="button" id="lp-board-edit" class="lp-btn">Add, remove or reorder teams</button>
+    </div>
+    <ul id="lp-board-cards" class="lp-board-cards"></ul>
+    <ul id="lp-board-rows" class="lp-board-rows" aria-label="More teams you follow" hidden></ul>
+    <p class="lp-note">The board shows today and yesterday only, because that is all the daily digest holds. Older results are on each team page.</p>
+  </section>
   <!-- Site search (front-office#317): needs JavaScript, so it stays hidden without it.
        The index (search-index.json, built at deploy) is fetched on first focus. -->
   <form id="fo-search" class="fo-search" role="search" aria-label="Site" hidden>
@@ -571,118 +508,10 @@
     <div id="fo-search-list" class="fo-search__list" role="listbox" aria-label="Search results" hidden></div>
     <p id="fo-search-status" class="fo-sr-only" role="status" aria-live="polite"></p>
   </form>
-  <div class="hero-container">
-    <!-- ===================== Trophy Hero Showcase ===================== -->
-    <section class="trophy-showcase" data-sport="nfl"
-             style="--trophy-poster: url(assets/trophies/nfl-poster-512.webp)"
-             aria-labelledby="trophy-showcase-heading">
-      <h2 id="trophy-showcase-heading" class="sr-only">Championship Trophies</h2>
-      <div class="trophy-tabs" role="tablist" aria-label="Select championship sport">
-        <button role="tab" id="tab-nfl" class="trophy-tab" data-sport="nfl" aria-selected="true" aria-controls="trophy-panel" type="button"><span class="tab-pip" aria-hidden="true"></span>NFL</button>
-        <button role="tab" id="tab-nba" class="trophy-tab" data-sport="nba" aria-selected="false" aria-controls="trophy-panel" tabindex="-1" type="button"><span class="tab-pip" aria-hidden="true"></span>NBA</button>
-        <button role="tab" id="tab-wnba" class="trophy-tab" data-sport="wnba" aria-selected="false" aria-controls="trophy-panel" tabindex="-1" type="button"><span class="tab-pip" aria-hidden="true"></span>WNBA</button>
-        <button role="tab" id="tab-mlb" class="trophy-tab" data-sport="mlb" aria-selected="false" aria-controls="trophy-panel" tabindex="-1" type="button"><span class="tab-pip" aria-hidden="true"></span>MLB</button>
-      </div>
-      <div id="trophy-panel" class="trophy-stage" role="tabpanel" aria-labelledby="tab-nfl">
-        <video id="trophy-video" loop muted playsinline preload="none"
-               aria-label="The Vince Lombardi Trophy rotating 360 degrees"
-               poster="assets/trophies/nfl-poster-512.webp">
-          <!-- H.264 Baseline in MP4: the one format every target browser
-               decodes, so no second <source> is needed. -->
-          <source id="trophy-source" src="assets/trophies/nfl-turntable.mp4" type="video/mp4" />
-        </video>
-      </div>
-      <div class="trophy-meta">
-        <div class="trophy-title-row">
-          <span class="trophy-pip" aria-hidden="true"></span>
-          <span id="trophy-title" class="trophy-title">Vince Lombardi Trophy</span>
-        </div>
-        <div class="trophy-rail" aria-hidden="true"></div>
-        <span class="trophy-subtitle">360&deg; Hardware Showcase</span>
-      </div>
-      <div id="trophy-live-status" class="sr-only" aria-live="polite"></div>
-    </section>
-    <div class="nav-column">
-      <nav aria-label="Leagues">
-      <div class="card" data-sport="nfl">
-        <a class="card-header" href="nfl/">
-          <span class="card-badge" aria-live="polite"></span>
-          <span class="card-title-row">
-            <img class="favicon" src="nfl/icon.png" alt="" width="20" height="20" loading="lazy" decoding="async" />
-            <span class="sport-pip" aria-hidden="true"></span>
-            <span>NFL</span>
-          </span>
-          <span class="card-rail" aria-hidden="true"></span>
-        </a>
-        <ul class="tab-list" id="hubs-nfl" aria-label="NFL hubs">
-          <li><a href="nfl/matchups/" data-hub="today"><svg class="fo-icon tab-ic fo-set1" data-ic="matchups" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l3 10 3-10M20 8.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.4 0 3.2 6 1.8 6 5.1 0 1.5-1.3 2.5-3 2.5-1.4 0-2.6-.6-3.2-1.7"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="matchups" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l3 10 3-10M20 8.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.4 0 3.2 6 1.8 6 5.1 0 1.5-1.3 2.5-3 2.5-1.4 0-2.6-.6-3.2-1.7"/></g></svg>Today</a></li>
-          <li><a href="nfl/" data-hub="standings-playoffs"><svg class="fo-icon tab-ic fo-set1" data-ic="standings" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M4 20v-5h5v5M9 20v-9h6v9M15 20v-3h5v3"/><circle class="f" cx="12" cy="6.5" r="1.8"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="standings" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h10M3 12h10M3 17h10"/><path d="M19 18V6M16 9l3-3 3 3"/></g></svg>Standings &amp; Playoffs</a></li>
-          <li><a href="nfl/players/" data-hub="players"><svg class="fo-icon tab-ic fo-set1" data-ic="players" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.2"/><path d="M4 20c1.2-4 10.8-4 12 0"/><path class="z" d="M18.5 4l.8 1.6 1.7.25-1.25 1.2.3 1.7-1.55-.8-1.55.8.3-1.7L16 5.85l1.7-.25z"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="players" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.2"/><path d="M4 20c1.2-4 10.8-4 12 0"/><path class="z" d="M18.5 4l.8 1.6 1.7.25-1.25 1.2.3 1.7-1.55-.8-1.55.8.3-1.7L16 5.85l1.7-.25z"/></g></svg>Players</a></li>
-          <li><a href="nfl/cap-sheet/" data-hub="roster-payroll"><svg class="fo-icon tab-ic fo-set1" data-ic="cap" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 10v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4M5 14v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="cap" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 10v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4M5 14v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4"/></g></svg>Roster &amp; Payroll</a></li>
-          <li><a href="nfl/diagnostics/" data-hub="model"><svg class="fo-icon tab-ic fo-set1" data-ic="diagnostics" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M4 20L20 4" stroke-dasharray="3.00 3.75"/><circle class="f" cx="9" cy="14.5" r="1.3"/><circle class="f" cx="13" cy="10" r="1.3"/><circle class="f" cx="17" cy="7.5" r="1.3"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="diagnostics" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M4 20L20 4" stroke-dasharray="2.00 2.50"/><circle class="f" cx="9" cy="14.5" r="1.3"/><circle class="f" cx="13" cy="10" r="1.3"/><circle class="f" cx="17" cy="7.5" r="1.3"/></g></svg>Model</a></li>
-        </ul>
-      </div>
-      <div class="card" data-sport="nba">
-        <a class="card-header" href="nba/">
-          <span class="card-badge" aria-live="polite"></span>
-          <span class="card-title-row">
-            <img class="favicon" src="nba/icon.png" alt="" width="20" height="20" loading="lazy" decoding="async" />
-            <span class="sport-pip" aria-hidden="true"></span>
-            <span>NBA</span>
-          </span>
-          <span class="card-rail" aria-hidden="true"></span>
-        </a>
-        <ul class="tab-list" id="hubs-nba" aria-label="NBA hubs">
-          <li><a href="nba/matchups/" data-hub="today"><svg class="fo-icon tab-ic fo-set1" data-ic="matchups" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l3 10 3-10M20 8.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.4 0 3.2 6 1.8 6 5.1 0 1.5-1.3 2.5-3 2.5-1.4 0-2.6-.6-3.2-1.7"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="matchups" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l3 10 3-10M20 8.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.4 0 3.2 6 1.8 6 5.1 0 1.5-1.3 2.5-3 2.5-1.4 0-2.6-.6-3.2-1.7"/></g></svg>Today</a></li>
-          <li><a href="nba/" data-hub="standings-playoffs"><svg class="fo-icon tab-ic fo-set1" data-ic="standings" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M4 20v-5h5v5M9 20v-9h6v9M15 20v-3h5v3"/><circle class="f" cx="12" cy="6.5" r="1.8"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="standings" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h10M3 12h10M3 17h10"/><path d="M19 18V6M16 9l3-3 3 3"/></g></svg>Standings &amp; Playoffs</a></li>
-          <li><a href="nba/players/" data-hub="players"><svg class="fo-icon tab-ic fo-set1" data-ic="players" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.2"/><path d="M4 20c1.2-4 10.8-4 12 0"/><path class="z" d="M18.5 4l.8 1.6 1.7.25-1.25 1.2.3 1.7-1.55-.8-1.55.8.3-1.7L16 5.85l1.7-.25z"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="players" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.2"/><path d="M4 20c1.2-4 10.8-4 12 0"/><path class="z" d="M18.5 4l.8 1.6 1.7.25-1.25 1.2.3 1.7-1.55-.8-1.55.8.3-1.7L16 5.85l1.7-.25z"/></g></svg>Players</a></li>
-          <li><a href="nba/cap-sheet/" data-hub="roster-payroll"><svg class="fo-icon tab-ic fo-set1" data-ic="cap" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 10v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4M5 14v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="cap" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 10v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4M5 14v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4"/></g></svg>Roster &amp; Payroll</a></li>
-          <li><a href="nba/diagnostics/" data-hub="model"><svg class="fo-icon tab-ic fo-set1" data-ic="diagnostics" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M4 20L20 4" stroke-dasharray="3.00 3.75"/><circle class="f" cx="9" cy="14.5" r="1.3"/><circle class="f" cx="13" cy="10" r="1.3"/><circle class="f" cx="17" cy="7.5" r="1.3"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="diagnostics" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M4 20L20 4" stroke-dasharray="2.00 2.50"/><circle class="f" cx="9" cy="14.5" r="1.3"/><circle class="f" cx="13" cy="10" r="1.3"/><circle class="f" cx="17" cy="7.5" r="1.3"/></g></svg>Model</a></li>
-        </ul>
-      </div>
-      <div class="card" data-sport="wnba">
-        <a class="card-header" href="wnba/">
-          <span class="card-badge" aria-live="polite"></span>
-          <span class="card-title-row">
-            <img class="favicon" src="wnba/icon.png" alt="" width="20" height="20" loading="lazy" decoding="async" />
-            <span class="sport-pip" aria-hidden="true"></span>
-            <span>WNBA</span>
-          </span>
-          <span class="card-rail" aria-hidden="true"></span>
-        </a>
-        <ul class="tab-list" id="hubs-wnba" aria-label="WNBA hubs">
-          <li><a href="wnba/matchups/" data-hub="today"><svg class="fo-icon tab-ic fo-set1" data-ic="matchups" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l3 10 3-10M20 8.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.4 0 3.2 6 1.8 6 5.1 0 1.5-1.3 2.5-3 2.5-1.4 0-2.6-.6-3.2-1.7"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="matchups" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l3 10 3-10M20 8.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.4 0 3.2 6 1.8 6 5.1 0 1.5-1.3 2.5-3 2.5-1.4 0-2.6-.6-3.2-1.7"/></g></svg>Today</a></li>
-          <li><a href="wnba/" data-hub="standings-playoffs"><svg class="fo-icon tab-ic fo-set1" data-ic="standings" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M4 20v-5h5v5M9 20v-9h6v9M15 20v-3h5v3"/><circle class="f" cx="12" cy="6.5" r="1.8"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="standings" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h10M3 12h10M3 17h10"/><path d="M19 18V6M16 9l3-3 3 3"/></g></svg>Standings &amp; Playoffs</a></li>
-          <li><a href="wnba/players/" data-hub="players"><svg class="fo-icon tab-ic fo-set1" data-ic="players" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.2"/><path d="M4 20c1.2-4 10.8-4 12 0"/><path class="z" d="M18.5 4l.8 1.6 1.7.25-1.25 1.2.3 1.7-1.55-.8-1.55.8.3-1.7L16 5.85l1.7-.25z"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="players" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.2"/><path d="M4 20c1.2-4 10.8-4 12 0"/><path class="z" d="M18.5 4l.8 1.6 1.7.25-1.25 1.2.3 1.7-1.55-.8-1.55.8.3-1.7L16 5.85l1.7-.25z"/></g></svg>Players</a></li>
-          <li><a href="wnba/cap-sheet/" data-hub="roster-payroll"><svg class="fo-icon tab-ic fo-set1" data-ic="cap" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 10v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4M5 14v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="cap" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 10v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4M5 14v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4"/></g></svg>Roster &amp; Payroll</a></li>
-          <li><a href="wnba/diagnostics/" data-hub="model"><svg class="fo-icon tab-ic fo-set1" data-ic="diagnostics" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M4 20L20 4" stroke-dasharray="3.00 3.75"/><circle class="f" cx="9" cy="14.5" r="1.3"/><circle class="f" cx="13" cy="10" r="1.3"/><circle class="f" cx="17" cy="7.5" r="1.3"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="diagnostics" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M4 20L20 4" stroke-dasharray="2.00 2.50"/><circle class="f" cx="9" cy="14.5" r="1.3"/><circle class="f" cx="13" cy="10" r="1.3"/><circle class="f" cx="17" cy="7.5" r="1.3"/></g></svg>Model</a></li>
-        </ul>
-      </div>
-      <div class="card" data-sport="mlb">
-        <a class="card-header" href="mlb/">
-          <span class="card-badge" aria-live="polite"></span>
-          <span class="card-title-row">
-            <img class="favicon" src="mlb/icon.png" alt="" width="20" height="20" loading="lazy" decoding="async" />
-            <span class="sport-pip" aria-hidden="true"></span>
-            <span>MLB</span>
-          </span>
-          <span class="card-rail" aria-hidden="true"></span>
-        </a>
-        <ul class="tab-list" id="hubs-mlb" aria-label="MLB hubs">
-          <li><a href="mlb/matchups/" data-hub="today"><svg class="fo-icon tab-ic fo-set1" data-ic="matchups" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l3 10 3-10M20 8.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.4 0 3.2 6 1.8 6 5.1 0 1.5-1.3 2.5-3 2.5-1.4 0-2.6-.6-3.2-1.7"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="matchups" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l3 10 3-10M20 8.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.4 0 3.2 6 1.8 6 5.1 0 1.5-1.3 2.5-3 2.5-1.4 0-2.6-.6-3.2-1.7"/></g></svg>Today</a></li>
-          <li><a href="mlb/" data-hub="standings-playoffs"><svg class="fo-icon tab-ic fo-set1" data-ic="standings" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M4 20v-5h5v5M9 20v-9h6v9M15 20v-3h5v3"/><circle class="f" cx="12" cy="6.5" r="1.8"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="standings" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h10M3 12h10M3 17h10"/><path d="M19 18V6M16 9l3-3 3 3"/></g></svg>Standings &amp; Playoffs</a></li>
-          <li><a href="mlb/players/" data-hub="players"><svg class="fo-icon tab-ic fo-set1" data-ic="players" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.2"/><path d="M4 20c1.2-4 10.8-4 12 0"/><path class="z" d="M18.5 4l.8 1.6 1.7.25-1.25 1.2.3 1.7-1.55-.8-1.55.8.3-1.7L16 5.85l1.7-.25z"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="players" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.2"/><path d="M4 20c1.2-4 10.8-4 12 0"/><path class="z" d="M18.5 4l.8 1.6 1.7.25-1.25 1.2.3 1.7-1.55-.8-1.55.8.3-1.7L16 5.85l1.7-.25z"/></g></svg>Players</a></li>
-          <li><a href="mlb/cap-sheet/" data-hub="roster-payroll"><svg class="fo-icon tab-ic fo-set1" data-ic="cap" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 10v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4M5 14v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="cap" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 10v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4M5 14v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4"/></g></svg>Roster &amp; Payroll</a></li>
-          <li><a href="mlb/diagnostics/" data-hub="model"><svg class="fo-icon tab-ic fo-set1" data-ic="diagnostics" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M4 20L20 4" stroke-dasharray="3.00 3.75"/><circle class="f" cx="9" cy="14.5" r="1.3"/><circle class="f" cx="13" cy="10" r="1.3"/><circle class="f" cx="17" cy="7.5" r="1.3"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="diagnostics" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M4 20L20 4" stroke-dasharray="2.00 2.50"/><circle class="f" cx="9" cy="14.5" r="1.3"/><circle class="f" cx="13" cy="10" r="1.3"/><circle class="f" cx="17" cy="7.5" r="1.3"/></g></svg>Model</a></li>
-        </ul>
-      </div>
-      </nav>
-    </div>
-  </div>
   <section id="digest" class="digest" aria-labelledby="digest-heading" aria-busy="true">
     <h2 id="digest-heading">Daily digest</h2>
     <p id="dg-status" class="fo-sr-only" role="status" aria-live="polite">Loading the daily digest.</p>
-    <noscript><p class="dg-noscript">The daily digest needs JavaScript. Each league's pages above work without it.</p></noscript>
+    <noscript><p class="dg-noscript">The daily digest needs JavaScript. Each league's pages below work without it.</p></noscript>
     <ul id="dg-fresh" class="dg-fresh" aria-label="Data freshness by league"></ul>
     <div class="dg-grid">
       <section class="dg-panel" aria-labelledby="dg-today-heading">
@@ -696,12 +525,12 @@
     </div>
     <section id="dg-insights" class="dg-panel" aria-labelledby="dg-insights-heading" style="margin-top: var(--fo-space-4)">
       <div class="dg-insights-head">
-        <h3 id="dg-insights-heading">Model track record and biggest movers</h3>
+        <h3 id="dg-insights-heading">Model calibration and biggest movers</h3>
         <div id="dg-picker" class="dg-tabs" data-controls="dg-insights-panel"></div>
       </div>
       <div id="dg-insights-panel" role="tabpanel" class="dg-grid" style="margin-top: var(--fo-space-3)">
         <div>
-          <h4 class="dg-sport">Track record</h4>
+          <h4 class="dg-sport">Calibration</h4>
           <div id="dg-cal"></div>
         </div>
         <div>
@@ -714,6 +543,99 @@
       </div>
     </section>
   </section>
+  <!-- League cards (front-office#281). Each card holds only the sport home link and its five
+       hub links (tools/check_sport_nav_sync.mjs); the trophy beside the header is decorative
+       (front-office#311): empty alt, hidden from assistive tech, not focusable, not a link. -->
+  <div class="hero-container">
+    <div class="nav-column">
+      <nav aria-label="Leagues">
+      <div class="card" data-sport="nfl">
+        <div class="card-top">
+        <span class="card-trophy" aria-hidden="true"><img src="assets/trophies/nfl-still-144.webp" alt="" width="72" height="72" loading="lazy" decoding="async" /><video muted loop playsinline preload="none" data-src="assets/trophies/nfl-turntable.mp4"></video></span>
+        <a class="card-header" href="nfl/">
+          <span class="card-badge" aria-live="polite"></span>
+          <span class="card-title-row">
+            <img class="favicon" src="nfl/icon.png" alt="" width="20" height="20" loading="lazy" decoding="async" />
+            <span class="sport-pip" aria-hidden="true"></span>
+            <span>NFL</span>
+          </span>
+          <span class="card-rail" aria-hidden="true"></span>
+        </a>
+        </div>
+        <ul class="tab-list" id="hubs-nfl" aria-label="NFL hubs">
+          <li><a href="nfl/matchups/" data-hub="today"><svg class="fo-icon tab-ic fo-set1" data-ic="matchups" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l3 10 3-10M20 8.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.4 0 3.2 6 1.8 6 5.1 0 1.5-1.3 2.5-3 2.5-1.4 0-2.6-.6-3.2-1.7"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="matchups" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l3 10 3-10M20 8.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.4 0 3.2 6 1.8 6 5.1 0 1.5-1.3 2.5-3 2.5-1.4 0-2.6-.6-3.2-1.7"/></g></svg>Today</a></li>
+          <li><a href="nfl/" data-hub="standings-playoffs"><svg class="fo-icon tab-ic fo-set1" data-ic="standings" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M4 20v-5h5v5M9 20v-9h6v9M15 20v-3h5v3"/><circle class="f" cx="12" cy="6.5" r="1.8"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="standings" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h10M3 12h10M3 17h10"/><path d="M19 18V6M16 9l3-3 3 3"/></g></svg>Standings &amp; Playoffs</a></li>
+          <li><a href="nfl/players/" data-hub="players"><svg class="fo-icon tab-ic fo-set1" data-ic="players" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.2"/><path d="M4 20c1.2-4 10.8-4 12 0"/><path class="z" d="M18.5 4l.8 1.6 1.7.25-1.25 1.2.3 1.7-1.55-.8-1.55.8.3-1.7L16 5.85l1.7-.25z"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="players" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.2"/><path d="M4 20c1.2-4 10.8-4 12 0"/><path class="z" d="M18.5 4l.8 1.6 1.7.25-1.25 1.2.3 1.7-1.55-.8-1.55.8.3-1.7L16 5.85l1.7-.25z"/></g></svg>Players</a></li>
+          <li><a href="nfl/cap-sheet/" data-hub="roster-payroll"><svg class="fo-icon tab-ic fo-set1" data-ic="cap" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 10v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4M5 14v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="cap" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 10v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4M5 14v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4"/></g></svg>Roster &amp; Payroll</a></li>
+          <li><a href="nfl/diagnostics/" data-hub="model"><svg class="fo-icon tab-ic fo-set1" data-ic="diagnostics" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M4 20L20 4" stroke-dasharray="3.00 3.75"/><circle class="f" cx="9" cy="14.5" r="1.3"/><circle class="f" cx="13" cy="10" r="1.3"/><circle class="f" cx="17" cy="7.5" r="1.3"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="diagnostics" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M4 20L20 4" stroke-dasharray="2.00 2.50"/><circle class="f" cx="9" cy="14.5" r="1.3"/><circle class="f" cx="13" cy="10" r="1.3"/><circle class="f" cx="17" cy="7.5" r="1.3"/></g></svg>Model</a></li>
+        </ul>
+      </div>
+      <div class="card" data-sport="nba">
+        <div class="card-top">
+        <span class="card-trophy" aria-hidden="true"><img src="assets/trophies/nba-still-144.webp" alt="" width="72" height="72" loading="lazy" decoding="async" /><video muted loop playsinline preload="none" data-src="assets/trophies/nba-turntable.mp4"></video></span>
+        <a class="card-header" href="nba/">
+          <span class="card-badge" aria-live="polite"></span>
+          <span class="card-title-row">
+            <img class="favicon" src="nba/icon.png" alt="" width="20" height="20" loading="lazy" decoding="async" />
+            <span class="sport-pip" aria-hidden="true"></span>
+            <span>NBA</span>
+          </span>
+          <span class="card-rail" aria-hidden="true"></span>
+        </a>
+        </div>
+        <ul class="tab-list" id="hubs-nba" aria-label="NBA hubs">
+          <li><a href="nba/matchups/" data-hub="today"><svg class="fo-icon tab-ic fo-set1" data-ic="matchups" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l3 10 3-10M20 8.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.4 0 3.2 6 1.8 6 5.1 0 1.5-1.3 2.5-3 2.5-1.4 0-2.6-.6-3.2-1.7"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="matchups" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l3 10 3-10M20 8.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.4 0 3.2 6 1.8 6 5.1 0 1.5-1.3 2.5-3 2.5-1.4 0-2.6-.6-3.2-1.7"/></g></svg>Today</a></li>
+          <li><a href="nba/" data-hub="standings-playoffs"><svg class="fo-icon tab-ic fo-set1" data-ic="standings" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M4 20v-5h5v5M9 20v-9h6v9M15 20v-3h5v3"/><circle class="f" cx="12" cy="6.5" r="1.8"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="standings" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h10M3 12h10M3 17h10"/><path d="M19 18V6M16 9l3-3 3 3"/></g></svg>Standings &amp; Playoffs</a></li>
+          <li><a href="nba/players/" data-hub="players"><svg class="fo-icon tab-ic fo-set1" data-ic="players" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.2"/><path d="M4 20c1.2-4 10.8-4 12 0"/><path class="z" d="M18.5 4l.8 1.6 1.7.25-1.25 1.2.3 1.7-1.55-.8-1.55.8.3-1.7L16 5.85l1.7-.25z"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="players" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.2"/><path d="M4 20c1.2-4 10.8-4 12 0"/><path class="z" d="M18.5 4l.8 1.6 1.7.25-1.25 1.2.3 1.7-1.55-.8-1.55.8.3-1.7L16 5.85l1.7-.25z"/></g></svg>Players</a></li>
+          <li><a href="nba/cap-sheet/" data-hub="roster-payroll"><svg class="fo-icon tab-ic fo-set1" data-ic="cap" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 10v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4M5 14v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="cap" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 10v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4M5 14v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4"/></g></svg>Roster &amp; Payroll</a></li>
+          <li><a href="nba/diagnostics/" data-hub="model"><svg class="fo-icon tab-ic fo-set1" data-ic="diagnostics" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M4 20L20 4" stroke-dasharray="3.00 3.75"/><circle class="f" cx="9" cy="14.5" r="1.3"/><circle class="f" cx="13" cy="10" r="1.3"/><circle class="f" cx="17" cy="7.5" r="1.3"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="diagnostics" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M4 20L20 4" stroke-dasharray="2.00 2.50"/><circle class="f" cx="9" cy="14.5" r="1.3"/><circle class="f" cx="13" cy="10" r="1.3"/><circle class="f" cx="17" cy="7.5" r="1.3"/></g></svg>Model</a></li>
+        </ul>
+      </div>
+      <div class="card" data-sport="wnba">
+        <div class="card-top">
+        <span class="card-trophy" aria-hidden="true"><img src="assets/trophies/wnba-still-144.webp" alt="" width="72" height="72" loading="lazy" decoding="async" /><video muted loop playsinline preload="none" data-src="assets/trophies/wnba-turntable.mp4"></video></span>
+        <a class="card-header" href="wnba/">
+          <span class="card-badge" aria-live="polite"></span>
+          <span class="card-title-row">
+            <img class="favicon" src="wnba/icon.png" alt="" width="20" height="20" loading="lazy" decoding="async" />
+            <span class="sport-pip" aria-hidden="true"></span>
+            <span>WNBA</span>
+          </span>
+          <span class="card-rail" aria-hidden="true"></span>
+        </a>
+        </div>
+        <ul class="tab-list" id="hubs-wnba" aria-label="WNBA hubs">
+          <li><a href="wnba/matchups/" data-hub="today"><svg class="fo-icon tab-ic fo-set1" data-ic="matchups" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l3 10 3-10M20 8.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.4 0 3.2 6 1.8 6 5.1 0 1.5-1.3 2.5-3 2.5-1.4 0-2.6-.6-3.2-1.7"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="matchups" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l3 10 3-10M20 8.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.4 0 3.2 6 1.8 6 5.1 0 1.5-1.3 2.5-3 2.5-1.4 0-2.6-.6-3.2-1.7"/></g></svg>Today</a></li>
+          <li><a href="wnba/" data-hub="standings-playoffs"><svg class="fo-icon tab-ic fo-set1" data-ic="standings" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M4 20v-5h5v5M9 20v-9h6v9M15 20v-3h5v3"/><circle class="f" cx="12" cy="6.5" r="1.8"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="standings" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h10M3 12h10M3 17h10"/><path d="M19 18V6M16 9l3-3 3 3"/></g></svg>Standings &amp; Playoffs</a></li>
+          <li><a href="wnba/players/" data-hub="players"><svg class="fo-icon tab-ic fo-set1" data-ic="players" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.2"/><path d="M4 20c1.2-4 10.8-4 12 0"/><path class="z" d="M18.5 4l.8 1.6 1.7.25-1.25 1.2.3 1.7-1.55-.8-1.55.8.3-1.7L16 5.85l1.7-.25z"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="players" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.2"/><path d="M4 20c1.2-4 10.8-4 12 0"/><path class="z" d="M18.5 4l.8 1.6 1.7.25-1.25 1.2.3 1.7-1.55-.8-1.55.8.3-1.7L16 5.85l1.7-.25z"/></g></svg>Players</a></li>
+          <li><a href="wnba/cap-sheet/" data-hub="roster-payroll"><svg class="fo-icon tab-ic fo-set1" data-ic="cap" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 10v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4M5 14v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="cap" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 10v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4M5 14v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4"/></g></svg>Roster &amp; Payroll</a></li>
+          <li><a href="wnba/diagnostics/" data-hub="model"><svg class="fo-icon tab-ic fo-set1" data-ic="diagnostics" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M4 20L20 4" stroke-dasharray="3.00 3.75"/><circle class="f" cx="9" cy="14.5" r="1.3"/><circle class="f" cx="13" cy="10" r="1.3"/><circle class="f" cx="17" cy="7.5" r="1.3"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="diagnostics" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M4 20L20 4" stroke-dasharray="2.00 2.50"/><circle class="f" cx="9" cy="14.5" r="1.3"/><circle class="f" cx="13" cy="10" r="1.3"/><circle class="f" cx="17" cy="7.5" r="1.3"/></g></svg>Model</a></li>
+        </ul>
+      </div>
+      <div class="card" data-sport="mlb">
+        <div class="card-top">
+        <span class="card-trophy" aria-hidden="true"><img src="assets/trophies/mlb-still-144.webp" alt="" width="72" height="72" loading="lazy" decoding="async" /><video muted loop playsinline preload="none" data-src="assets/trophies/mlb-turntable.mp4"></video></span>
+        <a class="card-header" href="mlb/">
+          <span class="card-badge" aria-live="polite"></span>
+          <span class="card-title-row">
+            <img class="favicon" src="mlb/icon.png" alt="" width="20" height="20" loading="lazy" decoding="async" />
+            <span class="sport-pip" aria-hidden="true"></span>
+            <span>MLB</span>
+          </span>
+          <span class="card-rail" aria-hidden="true"></span>
+        </a>
+        </div>
+        <ul class="tab-list" id="hubs-mlb" aria-label="MLB hubs">
+          <li><a href="mlb/matchups/" data-hub="today"><svg class="fo-icon tab-ic fo-set1" data-ic="matchups" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l3 10 3-10M20 8.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.4 0 3.2 6 1.8 6 5.1 0 1.5-1.3 2.5-3 2.5-1.4 0-2.6-.6-3.2-1.7"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="matchups" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l3 10 3-10M20 8.5c-.6-1-1.7-1.5-3-1.5-1.7 0-3 .9-3 2.4 0 3.2 6 1.8 6 5.1 0 1.5-1.3 2.5-3 2.5-1.4 0-2.6-.6-3.2-1.7"/></g></svg>Today</a></li>
+          <li><a href="mlb/" data-hub="standings-playoffs"><svg class="fo-icon tab-ic fo-set1" data-ic="standings" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M4 20v-5h5v5M9 20v-9h6v9M15 20v-3h5v3"/><circle class="f" cx="12" cy="6.5" r="1.8"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="standings" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h10M3 12h10M3 17h10"/><path d="M19 18V6M16 9l3-3 3 3"/></g></svg>Standings &amp; Playoffs</a></li>
+          <li><a href="mlb/players/" data-hub="players"><svg class="fo-icon tab-ic fo-set1" data-ic="players" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.2"/><path d="M4 20c1.2-4 10.8-4 12 0"/><path class="z" d="M18.5 4l.8 1.6 1.7.25-1.25 1.2.3 1.7-1.55-.8-1.55.8.3-1.7L16 5.85l1.7-.25z"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="players" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.2"/><path d="M4 20c1.2-4 10.8-4 12 0"/><path class="z" d="M18.5 4l.8 1.6 1.7.25-1.25 1.2.3 1.7-1.55-.8-1.55.8.3-1.7L16 5.85l1.7-.25z"/></g></svg>Players</a></li>
+          <li><a href="mlb/cap-sheet/" data-hub="roster-payroll"><svg class="fo-icon tab-ic fo-set1" data-ic="cap" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 10v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4M5 14v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="cap" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V6M5 10v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4M5 14v4c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5v-4"/></g></svg>Roster &amp; Payroll</a></li>
+          <li><a href="mlb/diagnostics/" data-hub="model"><svg class="fo-icon tab-ic fo-set1" data-ic="diagnostics" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.08;--fo-ic-mark:var(--fo-accent)"><g transform="translate(12 12) skewX(-3.5) scale(0.85) translate(-12 -12)" stroke-width="1.647" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M4 20L20 4" stroke-dasharray="3.00 3.75"/><circle class="f" cx="9" cy="14.5" r="1.3"/><circle class="f" cx="13" cy="10" r="1.3"/><circle class="f" cx="17" cy="7.5" r="1.3"/></g></svg><svg class="fo-icon tab-ic fo-set2" data-ic="diagnostics" viewBox="0 0 24 24" aria-hidden="true" focusable="false" style="--fo-ic-size:16px;--fo-ic-duo:0.03"><circle cx="12" cy="12" r="11" fill="var(--fo-accent)" stroke="none"/><g transform="translate(12 12) skewX(2.5) scale(0.56) translate(-12 -12)" stroke="currentColor" style="color:var(--fo-on-accent)" stroke-width="3.214" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v16h16"/><path d="M4 20L20 4" stroke-dasharray="2.00 2.50"/><circle class="f" cx="9" cy="14.5" r="1.3"/><circle class="f" cx="13" cy="10" r="1.3"/><circle class="f" cx="17" cy="7.5" r="1.3"/></g></svg>Model</a></li>
+        </ul>
+      </div>
+      </nav>
+    </div>
+  </div>
   <section id="gifs" class="gifs" aria-labelledby="gifs-heading" hidden>
     <h2 id="gifs-heading">This week's visuals</h2>
     <figure class="gf-figure">
@@ -763,156 +685,10 @@
   <script src="assets/landing/digest.js" defer></script>
   <script src="assets/landing/gifs.js" defer></script>
   <script src="assets/fo-my-teams.js" defer></script>
+  <script src="assets/landing/picker.js" defer></script>
+  <script src="assets/landing/welcome.js" defer></script>
+  <script src="assets/landing/board.js" defer></script>
   <script src="assets/landing/search.js" defer></script>
-  <script>
-    (function initTrophyShowcase() {
-      var showcase = document.querySelector('.trophy-showcase');
-      if (!showcase) return;
-
-      var tabs = showcase.querySelector('.trophy-tabs');
-      var panel = showcase.querySelector('#trophy-panel');
-      var video = showcase.querySelector('#trophy-video');
-      var source = showcase.querySelector('#trophy-source');
-      var titleEl = showcase.querySelector('#trophy-title');
-      var liveStatus = showcase.querySelector('#trophy-live-status');
-      var tabList = Array.prototype.slice.call(tabs.querySelectorAll('.trophy-tab'));
-
-      // Accents come from the page's CSS vars via [data-sport], not from here.
-      var TROPHIES = {
-        nfl: { title: 'Vince Lombardi Trophy', label: 'The Vince Lombardi Trophy rotating 360 degrees' },
-        nba: { title: "Larry O'Brien Trophy", label: "The Larry O'Brien Championship Trophy rotating 360 degrees" },
-        wnba: { title: 'WNBA Championship Trophy', label: 'The WNBA Championship Trophy rotating 360 degrees' },
-        mlb: { title: "Commissioner's Trophy", label: "The Commissioner's Trophy rotating 360 degrees" }
-      };
-
-      var motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-      var inView = false;
-
-      // Still poster only when the system asks for reduced motion, or the visitor pressed
-      // the footer's pause button (data-motion="off" on <html>, set by assets/fo-switcher.js).
-      function stillOnly() {
-        return motionQuery.matches || document.documentElement.dataset.motion === 'off';
-      }
-
-      function clipFor(sport) {
-        return 'assets/trophies/' + sport + '-turntable.mp4';
-      }
-
-      function selectSport(sport, focusTab) {
-        var trophy = TROPHIES[sport];
-        if (!trophy || showcase.dataset.sport === sport) return;
-
-        showcase.dataset.sport = sport;
-
-        tabList.forEach(function (tab) {
-          var selected = tab.dataset.sport === sport;
-          tab.setAttribute('aria-selected', selected ? 'true' : 'false');
-          // Roving tabindex: only the selected tab sits in the tab order.
-          if (selected) {
-            tab.removeAttribute('tabindex');
-            panel.setAttribute('aria-labelledby', tab.id);
-            if (focusTab) tab.focus();
-          } else {
-            tab.setAttribute('tabindex', '-1');
-          }
-        });
-
-        var poster = 'assets/trophies/' + sport + '-poster-512.webp';
-        video.poster = poster;
-        showcase.style.setProperty('--trophy-poster', 'url(' + poster + ')');
-        titleEl.textContent = trophy.title;
-        video.setAttribute('aria-label', trophy.label);
-        liveStatus.textContent = 'Showing the ' + trophy.title;
-
-        if (stillOnly()) {
-          // Never pull a multi-megabyte clip the viewer asked not to see.
-          source.removeAttribute('src');
-          return;
-        }
-
-        source.src = clipFor(sport);
-        video.load();
-        if (inView) video.play().catch(function () {});
-      }
-
-      tabs.addEventListener('click', function (event) {
-        var tab = event.target.closest('.trophy-tab');
-        if (tab) selectSport(tab.dataset.sport, false);
-      });
-
-      // Arrow-key navigation, per the ARIA tabs pattern.
-      tabs.addEventListener('keydown', function (event) {
-        var step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
-        var index = tabList.indexOf(document.activeElement);
-        if (index === -1) return;
-        if (step) {
-          event.preventDefault();
-          selectSport(tabList[(index + step + tabList.length) % tabList.length].dataset.sport, true);
-        } else if (event.key === 'Home' || event.key === 'End') {
-          event.preventDefault();
-          selectSport(tabList[event.key === 'Home' ? 0 : tabList.length - 1].dataset.sport, true);
-        }
-      });
-
-      // Start playing straight away, then let the observer pause the clip once
-      // it scrolls away. Gating the *first* play on the observer would mean a
-      // silent dead card anywhere its callback never arrives.
-      function start() {
-        if (stillOnly()) return;
-        inView = true;
-        if (!video.currentSrc) video.load();
-        video.play().catch(function () {});
-      }
-      start();
-
-      if ('IntersectionObserver' in window) {
-        new IntersectionObserver(function (entries) {
-          entries.forEach(function (entry) {
-            inView = entry.isIntersecting;
-            if (stillOnly()) return;
-            if (inView) {
-              if (!video.currentSrc) video.load();
-              video.play().catch(function () {});
-            } else {
-              video.pause();
-            }
-          });
-        }, { threshold: 0.25 }).observe(showcase);
-      }
-
-      // Lets the league cards drive the showcase (see initLeagueCards below).
-      window.selectTrophySport = function (sport) { selectSport(sport, false); };
-
-      // Respond if the viewer flips the reduced-motion setting or the pause button mid-visit.
-      var wasStill = stillOnly();
-      function onMotionChange() {
-        if (stillOnly() === wasStill) return;
-        wasStill = stillOnly();
-        if (wasStill) {
-          video.pause();
-          source.removeAttribute('src');
-          video.load();
-        } else {
-          source.src = clipFor(showcase.dataset.sport);
-          video.load();
-          if (inView) video.play().catch(function () {});
-        }
-      }
-      motionQuery.addEventListener('change', onMotionChange);
-      new MutationObserver(onMotionChange).observe(document.documentElement, { attributes: true, attributeFilter: ['data-motion'] });
-    })();
-
-    (function initLeagueCards() {
-      // Each card is the league's home link plus its five hubs (front-office#281).
-      // Pointing at or tabbing into a league turns the showcase to its trophy.
-      var nav = document.querySelector('nav[aria-label="Leagues"]');
-      if (!nav || !window.selectTrophySport) return;
-      Array.prototype.forEach.call(nav.querySelectorAll('.card'), function (card) {
-        function pick() { window.selectTrophySport(card.dataset.sport); }
-        card.addEventListener('pointerenter', pick);
-        card.addEventListener('focusin', pick);
-      });
-    })();
-  </script>
+  <script src="assets/landing/trophies.js" defer></script>
 </body>
 </html>

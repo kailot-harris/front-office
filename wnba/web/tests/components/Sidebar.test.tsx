@@ -41,7 +41,7 @@ describe('Sidebar hub navigation (front-office#279)', () => {
     ['/methodology/', 'Standings & Playoffs'],
     ['/teams/', 'Standings & Playoffs'],
     ['/teams/LV/', 'Standings & Playoffs'],
-    ['/bracket-2026/methodology/', 'Standings & Playoffs'],
+    ['/postseason/methodology/', 'Standings & Playoffs'],
     ['/matchups/', 'Today'],
     ['/players/', 'Players'],
     ['/clutch/methodology/', 'Players'],

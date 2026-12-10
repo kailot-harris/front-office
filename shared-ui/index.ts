@@ -22,3 +22,8 @@ export * from './ModelVsReality';
 // nflSituationWp).
 export * from './live/wpHistory';
 export * from './WpSparkline';
+// Percentile and z-score display (front-office#382, ZS-2.1)
+export * from './standardScores';
+export * from './OutlierMarker';
+export * from './StandardScoreTooltip';
+export * from './PercentileCell';

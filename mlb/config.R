@@ -58,7 +58,8 @@ MLB_CACHE_STAGES <- list(
   ratings       = "ratings",       # mlb_elo_engine.R      (Elo ratings w/ pitcher adjustment)
   specialty     = "specialty",     # mlb_marcel_baseline.R, mlb_bullpen_fatigue.R
   postseason    = "postseason",    # mlb_postseason_simulator.R (Phase 4 bracket simulator)
-  viz           = "viz"            # tools/viz_*.R (Phase 9 quantitative visualization suite)
+  viz           = "viz",           # tools/viz_*.R (Phase 9 quantitative visualization suite)
+  coaching      = "coaching"       # build_coaching_dataset.R (Stats API coaching staffs, front-office#291)
 )
 
 #' Build (and create, if needed) a cache path for one pipeline stage.
@@ -411,6 +412,11 @@ WEB_JSON_FORECAST_LEDGER             <- file.path(WEB_DATA_DIR, "forecast_ledger
 # pipeline (Stage 14a) and the off-season run alike, and never frozen
 # (WEB_DATA_CROSS_SEASON_FILES), like the forecast ledger.
 WEB_JSON_TEAMS_INDEX                 <- file.path(WEB_DATA_DIR, "teams_index.json")
+# Coaching staffs (front-office#291, PA-5), written by build_coaching_dataset.R from the
+# MLB Stats API. Not season data: the staffs change in the off-season, so it is rebuilt
+# by the in-season pipeline (Stage 14c) and the off-season run alike, and never frozen
+# (WEB_DATA_CROSS_SEASON_FILES), like the team list.
+WEB_JSON_COACHING_STAFFS             <- file.path(WEB_DATA_DIR, "coaching_staffs.json")
 # Non-members of WEB_DATA_FILES (see above), named here so no caller re-types them.
 WEB_JSON_STATCAST_SPATIAL_ANALYTICS  <- file.path(WEB_DATA_DIR, "statcast_spatial_analytics.json")
 WEB_JSON_PLAYER_SPATIAL_MAPS         <- file.path(WEB_DATA_DIR, "player_spatial_maps.json")
@@ -441,8 +447,32 @@ WEB_DATA_FILES <- c(
   WEB_JSON_LANDING_DIGEST,
   WEB_JSON_VARIANT_COMPARISON,
   WEB_JSON_FORECAST_LEDGER,
-  WEB_JSON_TEAMS_INDEX
+  WEB_JSON_TEAMS_INDEX,
+  WEB_JSON_COACHING_STAFFS
 )
+
+# ---------------------------------------------------------------------------
+# 7a. Coaching staffs page (front-office#291, PA-5; build_coaching_dataset.R)
+# ---------------------------------------------------------------------------
+# Every figure comes from the MLB Stats API (statsapi.mlb.com/api/v1):
+#   /teams/{id}/coaches[?season=Y | ?date=D]  staff listings (manager, coaches)
+#   /schedule?sportId=1&season=Y&gameType=R   regular-season results per game
+#   /game/{gamePk}/boxscore                   per-game pinch hitters, pitchers used,
+#                                             intentional walks, sacrifice bunts, steals
+MLB_COACHING_STATS_API <- "https://statsapi.mlb.com/api/v1"
+# First season of the manager-record history. Records start here, so a manager whose
+# first credited season is this one may have managed earlier (flagged in the payload).
+MLB_COACHING_HISTORY_START <- 1990L
+# Stats API job ids that run the team on the field: Manager and Interim Manager.
+MLB_COACHING_MANAGER_JOB_IDS <- c("MNGR", "NTRM")
+# When a season listing names more than one manager, or a date check disagrees with the
+# listing, the dated listing is read on every Nth game date of that team-season and then
+# on each date between two reads that differ, so each game is credited to the manager
+# listed on its date.
+MLB_COACHING_PROBE_STEP <- 7L
+# A per-game tendency is shown only for a manager with at least this many games in the
+# season (about one month of games); fewer shows "insufficient sample" with n.
+MLB_COACHING_MIN_GAMES <- 20L
 
 # ---------------------------------------------------------------------------
 # 7b. League leaders panel minimums (MLB-Analytics#163, owner decisions)
@@ -485,13 +515,15 @@ LEADERS_MIN_RELIEF_APP_SAVES <- 15L
 # listed: the off-season run does not regenerate them, so Gate A would always
 # mark them stale. Their committed copies stay in git and keep being served.
 # teams_index.json (front-office#316) is listed for the same reason: the off-season
-# run rebuilds it (Step 2c) and it is never frozen.
+# run rebuilds it (Step 2c) and it is never frozen. coaching_staffs.json
+# (front-office#291) likewise: the off-season run rebuilds it (Step 2d).
 # forecast_ledger.json IS listed: it is never frozen, and the off-season run
 # refreshes it (results fill-in, restamp) so it never goes stale.
 WEB_DATA_FILES_OFFSEASON <- c(
   WEB_JSON_OFFSEASON_MONITOR,
   WEB_JSON_FORECAST_LEDGER,
-  WEB_JSON_TEAMS_INDEX
+  WEB_JSON_TEAMS_INDEX,
+  WEB_JSON_COACHING_STAFFS
 )
 
 # ---------------------------------------------------------------------------
@@ -532,7 +564,8 @@ WEB_DATA_LIFECYCLE_REGISTRY <- file.path(MLB_ROOT_DIR, "data", "season_lifecycle
 # season's run replaces its rows, so a season_final hash pin would block the next
 # season's genuine forecasts. They are excluded here, and stay live through
 # WEB_DATA_FILES_OFFSEASON.
-WEB_DATA_CROSS_SEASON_FILES <- basename(c(WEB_JSON_FORECAST_LEDGER, WEB_JSON_TEAMS_INDEX))
+WEB_DATA_CROSS_SEASON_FILES <- basename(c(WEB_JSON_FORECAST_LEDGER, WEB_JSON_TEAMS_INDEX,
+                                         WEB_JSON_COACHING_STAFFS))
 WEB_DATA_SEASON_FILES <- setdiff(c(
   basename(WEB_DATA_FILES),
   basename(c(

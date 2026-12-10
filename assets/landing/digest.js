@@ -359,6 +359,19 @@
 
   var state = { digests: {}, manifests: {}, failed: {}, replays: {}, live: {}, liveFailed: {}, eventIds: {}, sport: null, window: '7' };
 
+  // Shared with the welcome and the board (front-office#309, #310) so the digests are fetched
+  // once: FODigest.loaded resolves after the first render with { digests, failed }, and
+  // UPDATE_EVENT fires on window each time live scores or replay links re-render Today.
+  var UPDATE_EVENT = 'fo-digest-update';
+  var resolveLoaded;
+  api.loaded = new Promise(function (r) { resolveLoaded = r; });
+  api.UPDATE_EVENT = UPDATE_EVENT;
+  api.todayGamesLive = function (sport) { return todayGames(sport); };
+  api.dataUrl = url;
+  function announceUpdate() {
+    try { window.dispatchEvent(new Event(UPDATE_EVENT)); } catch (e) { /* listeners re-read on their next render */ }
+  }
+
   function sportHeading(sport, digest, level) {
     var h = el(level, { className: 'dg-sport', 'data-sport': sport }, [
       el('span', { className: 'sport-pip', 'aria-hidden': 'true' }),
@@ -621,6 +634,7 @@
       status.textContent = n
         ? 'Daily digest loaded for ' + n + ' of 4 leagues.'
         : 'The daily digest couldn’t be loaded. Try again later.';
+      resolveLoaded({ digests: state.digests, failed: state.failed });
       loadReplays();
       startLive();
     });
@@ -681,6 +695,7 @@
         // Switched off (or the budget could not load): keep the published rows and say so.
         sports.forEach(function (s) { state.liveFailed[s] = true; });
         renderToday();
+        announceUpdate();
         return;
       }
       var jobs = sports.map(function (s) {
@@ -707,6 +722,7 @@
       });
       return Promise.all(jobs).then(function () {
         renderToday();
+        announceUpdate();
         scheduleLive(b);
       });
     });

@@ -30,6 +30,7 @@ export const SPORT_CONFIG: HubConfig = {
       { label: 'Standings', href: '/', matches: ['/methodology'] },
       { label: 'Teams', href: '/teams' },
       { label: 'Playoff Simulator', href: '/playoffs' },
+      { label: 'Postseason', href: '/postseason' },
     ]),
     hub('players', 'players', [
       { label: 'Ratings', href: '/players' },
@@ -43,7 +44,6 @@ export const SPORT_CONFIG: HubConfig = {
     ]),
     hub('model', 'diagnostics', [
       { label: 'Diagnostics', href: '/diagnostics' },
-      { label: 'Track record', href: '/track-record' },
       { label: 'Variants', href: '/variants' },
       { label: 'Gallery', href: '/gallery' },
     ]),

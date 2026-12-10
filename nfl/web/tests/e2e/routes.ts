@@ -150,6 +150,13 @@ export const ROUTES: RouteSpec[] = [
     expectsSearch: false,
   },
   {
+    path: '/postseason',
+    title: 'NFL Postseason',
+    heading: 'Postseason',
+    dataMarkers: ['nflverse'],
+    expectsSearch: false,
+  },
+  {
     path: '/players',
     title: 'Quarterback & Player Analytics',
     heading: 'Quarterback Composite Ratings',
@@ -192,13 +199,6 @@ export const ROUTES: RouteSpec[] = [
     title: 'Model Diagnostics',
     heading: 'Model Calibration',
     dataMarkers: ['Brier', 'Calibration'],
-    expectsSearch: false,
-  },
-  {
-    path: '/track-record',
-    title: 'Track record',
-    heading: 'NFL Track record',
-    dataMarkers: ['Forecast before the game', 'Hindsight: backtest'],
     expectsSearch: false,
   },
   {

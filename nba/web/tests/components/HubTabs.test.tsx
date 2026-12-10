@@ -20,6 +20,7 @@ const cases: [string, string, string][] = [
   ['/teams/', 'standings-playoffs', 'Standings'],
   ['/teams/BOS/', 'standings-playoffs', 'Standings'],
   ['/playoffs/', 'standings-playoffs', 'Playoff Simulator'],
+  ['/postseason/', 'standings-playoffs', 'Postseason'],
   ['/matchups/', 'today', 'Matchups'],
   ['/live-wall/', 'today', 'Live wall'],
   ['/momentum/', 'today', 'Momentum'],

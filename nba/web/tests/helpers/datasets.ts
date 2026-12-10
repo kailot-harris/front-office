@@ -140,6 +140,8 @@ export const EXPECTED_DATA_FILES = [
   // Append-only forecast ledger (tools/build_forecast_ledger.R): every game's
   // pre-game probability, genuine vs backtest, with two baselines and results.
   'forecast_ledger.json',
+  // Real play-in and playoff bracket on /postseason (front-office#288; export_postseason.R).
+  'postseason.json',
 ] as const;
 export type DataFileName = (typeof EXPECTED_DATA_FILES)[number];
 

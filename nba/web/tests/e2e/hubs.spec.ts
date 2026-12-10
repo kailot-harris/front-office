@@ -12,6 +12,7 @@ const CASES: [string, string, string][] = [
   // /teams redirects to the standings table (/?tab=table); NBA has no Teams tab.
   ['/teams', 'standings-playoffs', 'Standings'],
   ['/playoffs', 'standings-playoffs', 'Playoff Simulator'],
+  ['/postseason', 'standings-playoffs', 'Postseason'],
   ['/matchups', 'today', 'Matchups'],
   ['/matchups/methodology', 'today', 'Matchups'],
   ['/live-wall', 'today', 'Live wall'],

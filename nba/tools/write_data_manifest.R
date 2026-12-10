@@ -67,6 +67,7 @@ DM_DESCRIPTIONS <- list(
   "player_leaders.json"              = "Season player leaderboards.",
   "player_wpa.json"                  = "Season win probability added per player: offense, defense and on-floor shared parts with neutral values (Players page and player panel).",
   "playoff_series_matchups.json"     = "Playoff series matchups and simulated series outcomes (Playoff Simulator page).",
+  "postseason.json"                  = "The real play-in and playoff bracket: each series's state, the model's prediction recorded before Game 1 and the graded result (Postseason page).",
   "projections_diagnostics.json"     = "Forecast accuracy grading against actual results (Diagnostics page).",
   "projections_models_metadata.json" = "Descriptions and settings of the forecast models.",
   "projections_season_players.json"  = "Player season projections (Player Ratings & Projections page).",
@@ -126,6 +127,8 @@ DM_SPEC <- list(
   "player_dna_profiles.json"         = list(builder = "build_player_dna_dataset.R", max_lag_days = 2L),
   "playoff_series_matchups.json"     = list(builder = "playoff_simulator.R",        max_lag_days = 2L,
     coverage_note = "Series simulation catalog; content carries no game date."),
+  "postseason.json"                  = list(builder = "export_postseason.R",        max_lag_days = 2L,
+    coverage_note = "No play-in or playoff game is final yet."),
   "projections_diagnostics.json"     = list(builder = "accuracy_governance.R",      max_lag_days = 2L,
     coverage_note = "Aggregate accuracy metrics (resolved-game counts, no per-game dates); exposing a coverage date needs a builder change."),
   "variant_comparison.json"          = list(builder = "accuracy_governance.R",      max_lag_days = 2L,
@@ -204,6 +207,16 @@ DM_COVERAGE <- list(
     d <- d[!is.na(d)]
     list(date = if (length(d)) as.character(max(as.Date(d))) else NA_character_,
          source = "payload:rows[home_won].game_date")
+  },
+  "postseason.json" = function(j) {
+    # Latest final play-in or playoff game.
+    games <- c(j$play_in$games %||% list(), unlist(lapply(j$rounds %||% list(), function(r)
+      unlist(lapply(r$series %||% list(), function(s) s$games %||% list()), recursive = FALSE)), recursive = FALSE))
+    d <- vapply(games, function(g)
+      if (identical(g$state, "final") && !is.null(g$game_date)) as.character(g$game_date) else NA_character_, character(1))
+    d <- d[!is.na(d)]
+    list(date = if (length(d)) as.character(max(as.Date(d))) else NA_character_,
+         source = "payload:play_in.games[final] + rounds[].series[].games[final].game_date")
   },
   "matchups_slates.json" = function(j) {
     d <- vapply(j$matchups %||% list(), function(m)
