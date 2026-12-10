@@ -27,6 +27,11 @@
         /* Landing welcome (front-office#309): a returning visitor gets the shortened welcome.
            assets/landing/welcome.js sets fo-visited on the first visit. */
         if (localStorage.getItem('fo-visited')) r.dataset.visited = '1';
+        /* Landing board (front-office#310): someone who follows teams (fo-teams, the My Teams
+           setting) sees the board instead of the full welcome. assets/landing/board.js keeps
+           this in step with assets/fo-my-teams.js afterwards. */
+        var ft = JSON.parse(localStorage.getItem('fo-teams') || 'null');
+        if (ft && ft.v === 1 && ft.teams && ft.teams.length) r.dataset.following = '1';
       } catch (e) {}
     })();
   </script>
@@ -482,6 +487,17 @@
       <a class="lp-ex-link" href="nba/matchups/?game=401910020">Why the model thinks so</a>
     </article>
   </section>
+  <!-- Board (front-office#310): one card per followed team, built from each sport's
+       landing_digest.json by assets/landing/board.js. Needs JavaScript and followed teams. -->
+  <section id="lp-board" class="lp-board" aria-labelledby="lp-board-heading" hidden>
+    <div class="lp-board-head">
+      <h2 id="lp-board-heading">Your teams</h2>
+      <button type="button" id="lp-board-edit" class="lp-btn">Add, remove or reorder teams</button>
+    </div>
+    <ul id="lp-board-cards" class="lp-board-cards"></ul>
+    <ul id="lp-board-rows" class="lp-board-rows" aria-label="More teams you follow" hidden></ul>
+    <p class="lp-note">The board shows today and yesterday only, because that is all the daily digest holds. Older results are on each team page.</p>
+  </section>
   <!-- Site search (front-office#317): needs JavaScript, so it stays hidden without it.
        The index (search-index.json, built at deploy) is fetched on first focus. -->
   <form id="fo-search" class="fo-search" role="search" aria-label="Site" hidden>
@@ -671,6 +687,7 @@
   <script src="assets/fo-my-teams.js" defer></script>
   <script src="assets/landing/picker.js" defer></script>
   <script src="assets/landing/welcome.js" defer></script>
+  <script src="assets/landing/board.js" defer></script>
   <script src="assets/landing/search.js" defer></script>
   <script src="assets/landing/trophies.js" defer></script>
 </body>

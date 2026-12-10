@@ -130,3 +130,61 @@ html[data-visited] .lp-welcome { grid-template-columns: minmax(0, 1fr); }
 .lp-picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: var(--fo-space-1); }
 .lp-picker-grid label { display: flex; align-items: center; gap: var(--fo-space-2); min-height: 44px; cursor: pointer; font-size: var(--fo-text-sm); }
 .lp-picker-grid input { width: 1.1rem; height: 1.1rem; accent-color: var(--fo-accent); }
+
+/* ---- board (front-office#310) --------------------------------------------- */
+/* Following at least one team: the welcome shrinks to its one sentence and the board
+   takes its place. */
+html[data-following] .lp-welcome { grid-template-columns: minmax(0, 1fr); margin-bottom: var(--fo-space-2); }
+html[data-following] .lp-welcome .lp-questions,
+html[data-following] .lp-welcome .lp-follow,
+html[data-following] .lp-welcome .lp-example { display: none; }
+html[data-following] .lp-lede { font-size: var(--fo-text-base); font-family: var(--fo-font-sans); color: var(--fo-text-muted); }
+
+.lp-board {
+  width: min(1100px, calc(100% - 2rem));
+  margin: 0 auto var(--fo-space-4);
+  font-family: var(--fo-font-sans);
+  color: var(--fo-text);
+}
+.lp-board[hidden] { display: none; }
+.lp-board-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--fo-space-2); margin-bottom: var(--fo-space-3); }
+.lp-board h2 { margin: 0; font-size: var(--fo-text-xl); font-weight: var(--fo-weight-medium); }
+.lp-board-cards {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--fo-space-3);
+}
+.lp-bc {
+  --bc-accent: var(--fo-accent);
+  display: flex; flex-direction: column; gap: var(--fo-space-2);
+  background: var(--fo-surface-raised); border: 1px solid var(--fo-border);
+  border-top: 3px solid var(--bc-accent); border-radius: var(--fo-radius-lg);
+  padding: var(--fo-space-3) var(--fo-space-4); min-width: 0;
+}
+.lp-bc[data-sport="nfl"], .lp-br[data-sport="nfl"] { --bc-accent: var(--fo-nfl-accent); }
+.lp-bc[data-sport="nba"], .lp-br[data-sport="nba"] { --bc-accent: var(--fo-nba-accent); }
+.lp-bc[data-sport="wnba"], .lp-br[data-sport="wnba"] { --bc-accent: var(--fo-wnba-accent); }
+.lp-bc[data-sport="mlb"], .lp-br[data-sport="mlb"] { --bc-accent: var(--fo-mlb-accent); }
+.lp-bc-name { display: flex; align-items: center; gap: var(--fo-space-2); margin: 0; font-size: var(--fo-text-base); font-weight: var(--fo-weight-medium); }
+.lp-bc-name .sport-pip { width: 8px; height: 8px; border-radius: 50%; background: var(--bc-accent); flex-shrink: 0; }
+.lp-bc-sport { margin-left: auto; font-family: var(--fo-font-mono); font-size: var(--fo-text-xs); color: var(--fo-text-muted); }
+.lp-bc-game { border-top: 1px solid var(--fo-border); padding-top: var(--fo-space-2); }
+.lp-bc-game p { margin: 0; }
+.lp-bc-label { font-family: var(--fo-font-mono); font-size: var(--fo-text-xs); letter-spacing: 0.06em; text-transform: uppercase; color: var(--fo-text-muted); }
+.lp-bc-line { display: flex; justify-content: space-between; gap: var(--fo-space-2); font-size: var(--fo-text-sm); }
+.lp-bc-verdict { font-family: var(--fo-font-mono); white-space: nowrap; }
+.lp-bc-sub { margin: 0; font-size: var(--fo-text-xs); color: var(--fo-text-muted); }
+.lp-bc-move .dg-hit, .lp-bc-move .dg-miss { font-family: var(--fo-font-mono); }
+.lp-bc-links { margin: auto 0 0; display: flex; flex-wrap: wrap; gap: var(--fo-space-1) var(--fo-space-3); font-size: var(--fo-text-sm); }
+.lp-bc-links a, .lp-br-name {
+  display: inline-flex; align-items: center; min-height: 32px;
+  color: var(--fo-link, var(--fo-accent-text)); text-decoration: underline; text-underline-offset: 3px;
+}
+.lp-board-rows { list-style: none; margin: var(--fo-space-3) 0 0; padding: 0; border-top: 1px solid var(--fo-border); }
+.lp-board-rows[hidden] { display: none; }
+.lp-br {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--fo-space-3);
+  padding: var(--fo-space-1) 0 var(--fo-space-1) var(--fo-space-3);
+  border-bottom: 1px solid var(--fo-border); border-left: 3px solid var(--bc-accent);
+}
+.lp-br-name { font-size: var(--fo-text-sm); font-weight: var(--fo-weight-medium); }
+.lp-board > .lp-note { margin-top: var(--fo-space-3); font-size: var(--fo-text-xs); }

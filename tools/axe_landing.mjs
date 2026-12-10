@@ -19,8 +19,17 @@ for (const s of ['nfl', 'nba', 'wnba', 'mlb']) {
 }
 const server = spawn(process.execPath, [join(here, 'serve_landing_preview.mjs')], { env, stdio: 'ignore' });
 const url = `http://localhost:${PORT}/front-office/`;
+const digestLoaded = () => /loaded/i.test(document.getElementById('dg-status')?.textContent || '');
+// The landing page is checked in its welcome state, its board state (followed teams,
+// front-office#310) and with the team picker open.
+const BOARD = { 'fo-visited': '1', 'fo-teams': '{"v":1,"teams":[{"sport":"nba","team":"LAL"},{"sport":"nfl","team":"HOU"},{"sport":"wnba","team":"LV"},{"sport":"nba","team":"BOS"},{"sport":"mlb","team":"NYY"},{"sport":"nba","team":"DEN"},{"sport":"nfl","team":"KC"}]}' };
 const PAGES = [
-  { path: '', ready: () => /loaded/i.test(document.getElementById('dg-status')?.textContent || '') },
+  { path: '', ready: digestLoaded },
+  { path: '', name: '(board)', storage: BOARD, ready: digestLoaded },
+  { path: '', name: '(team picker)', ready: digestLoaded, act: async (page) => {
+    await page.locator('#lp-follow').click();
+    await page.locator('#lp-picker fieldset[data-sport="nba"] input[type=checkbox]').first().waitFor();
+  } },
   { path: 'guide/', ready: () => document.readyState === 'complete' },
   { path: 'how-it-works/', ready: () => document.readyState === 'complete' && !!document.querySelector('.katex') },
 ];
@@ -34,13 +43,16 @@ try {
   for (const colorScheme of ['light', 'dark']) {
    for (const p of PAGES) {
     const context = await browser.newContext({ colorScheme });
-    await context.addInitScript(t => { try { localStorage.setItem('fo-theme', t); } catch (e) {} }, theme);
+    await context.addInitScript(([t, extra]) => {
+      try { localStorage.setItem('fo-theme', t); for (const k in extra) localStorage.setItem(k, extra[k]); } catch (e) {}
+    }, [theme, p.storage || {}]);
     const page = await context.newPage();
     await page.goto(url + p.path);
     await page.waitForFunction(p.ready);
+    if (p.act) await p.act(page);
     const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     const bad = violations.filter(v => v.impact === 'serious' || v.impact === 'critical');
-    console.log(`/${p.path} ${theme} ${colorScheme}: ${violations.length} violations, ${bad.length} serious or critical`);
+    console.log(`/${p.path}${p.name ? ' ' + p.name : ''} ${theme} ${colorScheme}: ${violations.length} violations, ${bad.length} serious or critical`);
     for (const v of bad) {
       console.log(`  ${v.impact} ${v.id}: ${v.help}`);
       for (const n of v.nodes.slice(0, 12)) console.log("    " + n.target.join(" ") + "  " + (n.any[0]?.message || ""));
