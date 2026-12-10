@@ -1,0 +1,109 @@
+{
+  "about": "Test fixture for the standard-score UI (front-office#382, ZS-2.1): one made-up player row and the standard_scores block its file would carry. Rendered only by app/e2e-fixtures/standard-scores/page.e2e.tsx in the e2e fixture build (WNBA_E2E_FIXTURES=1); never published and not real data.",
+  "standard_scores": {
+    "convention_version": 1,
+    "season": "2026",
+    "outlier_abs_z": 2,
+    "stats": {
+      "pts": {
+        "z_type": "plain",
+        "lower_is_better": false,
+        "peer_groups": { "league": 118, "position": { "G": 52, "F": 48, "C": 18 } },
+        "sample_unit": "minutes",
+        "sample_minimum": 200,
+        "split_half_agreement": 0.84,
+        "status": "ranked",
+        "basis": "observed"
+      },
+      "tov": {
+        "z_type": "sqrt",
+        "lower_is_better": true,
+        "peer_groups": { "league": 118 },
+        "sample_unit": "minutes",
+        "sample_minimum": 200,
+        "split_half_agreement": 0.76,
+        "status": "ranked",
+        "basis": "observed"
+      },
+      "ast": {
+        "z_type": "log",
+        "lower_is_better": false,
+        "peer_groups": { "league": 118 },
+        "sample_unit": "minutes",
+        "sample_minimum": 200,
+        "split_half_agreement": 0.81,
+        "status": "ranked",
+        "basis": "observed"
+      },
+      "fg3_pct": {
+        "z_type": "logit",
+        "lower_is_better": false,
+        "peer_groups": { "league": 96 },
+        "sample_unit": "three-point attempts",
+        "sample_minimum": 50,
+        "split_half_agreement": 0.41,
+        "status": "early_read",
+        "basis": "observed"
+      },
+      "blk": {
+        "z_type": "sqrt",
+        "lower_is_better": false,
+        "peer_groups": { "league": 118 },
+        "sample_unit": "minutes",
+        "sample_minimum": 200,
+        "split_half_agreement": 0.38,
+        "status": "hidden",
+        "basis": "observed"
+      },
+      "rapm": {
+        "z_type": "plain",
+        "lower_is_better": false,
+        "peer_groups": { "league": 118 },
+        "sample_unit": "possessions",
+        "sample_minimum": null,
+        "split_half_agreement": null,
+        "status": "pending_335",
+        "basis": "observed"
+      },
+      "proj_pts": {
+        "z_type": "plain",
+        "lower_is_better": false,
+        "peer_groups": { "league": 144 },
+        "sample_unit": "games",
+        "sample_minimum": null,
+        "split_half_agreement": null,
+        "status": "ranked",
+        "basis": "projection"
+      }
+    }
+  },
+  "row": {
+    "player": "Fixture Player",
+    "position": "G",
+    "minutes": 812,
+    "fg3a": 31,
+    "pts": 24.6,
+    "pts_percentile_league": 98.7,
+    "pts_z_league": 2.41,
+    "pts_percentile_position": 98.1,
+    "pts_z_position": 2.27,
+    "tov": 0.9,
+    "tov_percentile_league": 1.6,
+    "tov_z_league": -2.18,
+    "ast": 7.8,
+    "ast_percentile_league": 97.9,
+    "ast_z_league": 2.05,
+    "fg3_pct": 0.387,
+    "fg3_pct_percentile_league": null,
+    "fg3_pct_z_league": null,
+    "blk": 0.4,
+    "blk_percentile_league": null,
+    "blk_z_league": null,
+    "rapm": 1.7,
+    "rapm_percentile_league": null,
+    "rapm_z_league": null,
+    "proj_pts": 21.3,
+    "proj_pts_percentile_league": 91.6,
+    "proj_pts_z_league": 1.38
+  }
+}
