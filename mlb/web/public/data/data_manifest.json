@@ -41,6 +41,20 @@
       "frozen_at": "2026-11-24T14:03:01Z"
     },
     {
+      "file": "coaching_staffs.json",
+      "generated_at": "2026-12-10T08:12:04Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "75ef5fe88bb857d0660895c56c2a32f76f5fdc04e609fc80763ea802c1f003ea",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "description": "Each club's manager and coaching staff, manager records and measured in-game tendencies (Coaching page).",
+      "coverage_note": "coaching staff listings and season-aggregate manager records; no per-game dates in content",
+      "static": false,
+      "static_reason": null,
+      "builder": "tools/write_data_manifest.R",
+      "lifecycle": "live"
+    },
+    {
       "file": "forecast_ledger.json",
       "generated_at": "2026-12-10T12:00:53Z",
       "stamp_source": "payload:generated_at",

@@ -84,6 +84,8 @@ export const EXPECTED_DATA_FILES = [
   'forecast_ledger.json',
   // My Teams team list (front-office#316), tools/build_teams_index.R.
   'teams_index.json',
+  // Coaching staffs and manager records (front-office#291), build_coaching_dataset.R.
+  'coaching_staffs.json',
 ] as const;
 
 /** Optional Statcast spatial artifacts written when Statcast caches are present, and offseason monitor. */

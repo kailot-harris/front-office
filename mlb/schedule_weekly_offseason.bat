@@ -299,6 +299,16 @@ if %ERRORLEVEL% neq 0 (
     exit /b %ERRORLEVEL%
 )
 
+REM Step 2d: Coaching staffs (front-office#291). Rebuilds coaching_staffs.json, a live
+REM file off-season too (WEB_DATA_FILES_OFFSEASON), so Step 3's freshness gates see it
+REM as current. Online: MLB Stats API staff listings; past seasons come from cache/coaching.
+echo [%DATE% %TIME%] [INFO] [schedule_weekly_offseason.bat] Step 2d: Running build_coaching_dataset.R... >> "%RUN_LOG%"
+"%RSCRIPT%" --vanilla build_coaching_dataset.R >> "%RUN_LOG%" 2>&1
+if %ERRORLEVEL% neq 0 (
+    echo [%DATE% %TIME%] [ERROR] [schedule_weekly_offseason.bat] build_coaching_dataset.R failed with exit code %ERRORLEVEL%. >> "%RUN_LOG%"
+    exit /b %ERRORLEVEL%
+)
+
 REM Step 3: Publish web artifacts and promote staged baseline
 REM ORIGIN_BEFORE is the Step 4 gate's "before" value: publish_web.R pushes with
 REM `git push origin HEAD`, which also moves refs/remotes/origin/main, so a

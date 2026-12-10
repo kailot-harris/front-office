@@ -159,6 +159,22 @@ if ($teamsIndexProcess.ExitCode -ne 0) {
     exit $teamsIndexProcess.ExitCode
 }
 
+# Step 2d: Coaching staffs (front-office#291): rebuild coaching_staffs.json, a live
+# file off-season too (WEB_DATA_FILES_OFFSEASON), so Step 3's freshness gates see it
+# as current. Online: MLB Stats API staff listings; past seasons come from cache/coaching.
+Write-PipelineLog "INFO" "Step 2d: Running build_coaching_dataset.R..."
+$coachingProcess = Start-Process -FilePath $Rscript -ArgumentList @("--vanilla", "build_coaching_dataset.R") -NoNewWindow -Wait -PassThru -RedirectStandardOutput (Join-Path $LogDir "offseason_coaching_stdout.tmp") -RedirectStandardError (Join-Path $LogDir "offseason_coaching_stderr.tmp")
+foreach ($tmp in @("offseason_coaching_stdout.tmp", "offseason_coaching_stderr.tmp")) {
+    if (Test-Path (Join-Path $LogDir $tmp)) {
+        Get-Content (Join-Path $LogDir $tmp) | Add-Content -Path $LogFile -Encoding utf8
+        Remove-Item (Join-Path $LogDir $tmp) -Force
+    }
+}
+if ($coachingProcess.ExitCode -ne 0) {
+    Write-PipelineLog "ERROR" "build_coaching_dataset.R failed with exit code $($coachingProcess.ExitCode)."
+    exit $coachingProcess.ExitCode
+}
+
 # Step 3: Publish web artifacts and promote staged baseline
 $publishModeFlag = if ($Mode -eq 'publish') { "--publish" } else { "--dry-run" }
 Write-PipelineLog "INFO" "Step 3: Running tools/publish_web.R $publishModeFlag --mode=offseason..."

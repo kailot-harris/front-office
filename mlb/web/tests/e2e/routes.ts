@@ -27,6 +27,7 @@ export const ALL_PAGE_PATHS: string[] = [
   '/',
   '/cap-sheet',
   '/clutch',
+  '/coaches',
   '/diagnostics',
   '/gallery',
   '/matchups',

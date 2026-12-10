@@ -388,6 +388,22 @@ run_full_pipeline <- function(season = MLB_CURRENT_SEASON, force_refresh = FALSE
   )
 
   # ----------------------------------------------------------------------------
+  # Stage 14c: Coaching staffs (build_coaching_dataset.R, front-office#291).
+  # MLB Stats API staff listings, results and box scores (cache/coaching/);
+  # reads the team reference table Stage 14 uses, so it runs after Stage 14a.
+  # Also rebuilt by the off-season run (Step 2d); never frozen.
+  # ----------------------------------------------------------------------------
+  run_stage(
+    script_name   = "build_coaching_dataset.R",
+    description   = "Publish Coaching Staffs and Manager Records (coaching_staffs.json)",
+    call_fn       = "run_export_coaching",
+    output        = WEB_JSON_COACHING_STAFFS,
+    require_fresh = TRUE,
+    strict_output = TRUE,
+    season        = season
+  )
+
+  # ----------------------------------------------------------------------------
   # Stage 14b: Empirical Player Spatial Maps Exporter (tools/export_player_spatial_maps.R)
   # ----------------------------------------------------------------------------
   run_stage(
