@@ -56,7 +56,8 @@ RUN_TESTS_DIR <- c(
   "tests/unit/test_model_benchmark_pergame.R",
   "tests/unit/test_teams_index.R",
   "tests/test_standard_scores.R",
-  "tests/test_live_wp.R"
+  "tests/test_live_wp.R",
+  "tests/test_wpa.R"
 )
 
 # Deliberately not run, and why. Every entry here is a measured reason, not a

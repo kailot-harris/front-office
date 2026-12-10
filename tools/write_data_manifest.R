@@ -45,7 +45,9 @@ DM_STATIC_DATASETS <- c(
   "offseason_teams.json",
   "offseason_transactions.json",
   "live_params.json",
-  "live_wp_validation.json"
+  "live_wp_validation.json",
+  "player_wpa.json",
+  "wpa_methodology.json"
 )
 
 # Static files with their own builder and reason (default: "archived" and DM_STATIC_REASON).
@@ -53,7 +55,11 @@ DM_STATIC_BUILDERS <- list(
   "live_params.json"        = list(builder = "build_live_wp_curves.R",
                                    reason = "In-game win probability settings; change only when the model is refit"),
   "live_wp_validation.json" = list(builder = "tools/derive_live_wp.R",
-                                   reason = "In-game win probability validation on held-out seasons; changes only when the model is refit")
+                                   reason = "In-game win probability validation on held-out seasons; changes only when the model is refit"),
+  "player_wpa.json"         = list(builder = "build_wpa_dataset.R",
+                                   reason = "Finished 2026 season's win probability added; rebuilt by build_wpa_dataset.R when game-flow archives change"),
+  "wpa_methodology.json"    = list(builder = "build_wpa_dataset.R",
+                                   reason = "Reliability study for the finished 2026 season's win probability added; rebuilt with player_wpa.json")
 )
 
 .dm_or <- function(a, b) if (!is.null(a) && length(a) > 0 && !is.na(a[[1]])) a else b
@@ -182,6 +188,8 @@ DM_DESCRIPTIONS <- list(
   "offseason_transactions.json"      = "Offseason trades, signings and releases, with sources.",
   "player_dna_profiles.json"         = "Player skill percentiles and most similar players (Player DNA & Peer Comps page).",
   "player_leaders.json"              = "Season player leaderboards.",
+  "player_wpa.json"                  = "Season win probability added per player: offense, defense and on-floor shared parts with neutral values.",
+  "wpa_methodology.json"             = "How season win probability added is measured: reliability curves, minimums and proposed method choices.",
   "playoff_bracket_2026.json"        = "2026 playoff bracket: series, results and forecasts (Postseason page).",
   "playoff_series_matchups.json"     = "Playoff series matchups, simulated series outcomes and past brackets (Playoff Simulator page).",
   "projections_diagnostics.json"     = "Forecast accuracy grading against actual results (Diagnostics page).",
@@ -215,7 +223,9 @@ DM_UNDATED_NOTES <- c(
   "variant_comparison.json" = "Per-variant classification comparison; no per-game dates",
   "teams_index.json" = "Team crosswalk; not game-dated",
   "live_params.json" = "Model settings; not game-dated",
-  "live_wp_validation.json" = "Held-out validation of past seasons; not game-dated"
+  "live_wp_validation.json" = "Held-out validation of past seasons; not game-dated",
+  "player_wpa.json" = "Season tally through its through_date; per-game files in wpa_games/",
+  "wpa_methodology.json" = "Reliability study of player_wpa.json; not game-dated"
 )
 
 .dm_read_previous <- function(path) {

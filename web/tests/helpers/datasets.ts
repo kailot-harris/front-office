@@ -112,6 +112,9 @@ export const EXPECTED_DATA_FILES = [
   // In-game win probability settings and held-out validation (front-office#401).
   'live_params.json',
   'live_wp_validation.json',
+  // Season win probability added and its reliability study (front-office#402).
+  'player_wpa.json',
+  'wpa_methodology.json',
 ] as const;
 
 /** Sidecar freshness manifest (front-office#102); excluded from its own coverage. */

@@ -254,6 +254,13 @@ WNBA_HCA <- 2.40
 WNBA_LIVE_POINTS_PER_POSSESSION <- 1.011
 WNBA_LIVE_OFFENSIVE_REBOUND_RATE <- 0.290
 
+# Season Win Probability Added (front-office#402, R/wpa.R): on a play that names a defender
+# (steal, block, defensive rebound, foul), the named defenders get this share of the defending
+# team's change and the five on the floor share the rest. 0.5 is NBA's clutch hybrid split
+# (NBA config.R CLUTCH_HYBRID_EVENT_WEIGHT), used for NBA's season WPA (front-office#343);
+# a PROPOSED method choice awaiting the owner, published in wpa_methodology.json.
+WNBA_WPA_EVENT_WEIGHT <- 0.5
+
 # ------------------------------------------------------------------------------------------
 # Cache Filepaths (mirrors NBA config.R's constants 1:1, repointed at this project's folder)
 # ------------------------------------------------------------------------------------------
@@ -457,6 +464,11 @@ WEB_JSON_MATCHUPS_SLATES             <- file.path(WEB_DATA_DIR, "matchups_slates
 WEB_FLOW_DIR                         <- file.path(WEB_DATA_DIR, "flow")
 WEB_JSON_LIVE_PARAMS                 <- file.path(WEB_DATA_DIR, "live_params.json")
 WEB_JSON_LIVE_WP_VALIDATION          <- file.path(WEB_DATA_DIR, "live_wp_validation.json")
+# Season Win Probability Added (front-office#402), written by build_wpa_dataset.R from the
+# flow archives: the season tally, one file per final game, and the reliability study.
+WEB_JSON_PLAYER_WPA                  <- file.path(WEB_DATA_DIR, "player_wpa.json")
+WEB_JSON_WPA_METHODOLOGY             <- file.path(WEB_DATA_DIR, "wpa_methodology.json")
+WEB_WPA_GAMES_DIR                    <- file.path(WEB_DATA_DIR, "wpa_games")
 # League leaders panel on /players (WNBA_analytics#268), written by build_player_leaders.R
 # and patched with new box scores by tools/refresh_live_results.R.
 WEB_JSON_PLAYER_LEADERS              <- file.path(WEB_DATA_DIR, "player_leaders.json")
@@ -602,14 +614,19 @@ WEB_DATA_REGULAR_SEASON_FILES <- basename(WEB_JSON_PLAYER_LEADERS)
 
 # Archived static snapshots (the files tools/write_data_manifest.R marks static). The two
 # in-game win-probability files are model settings and their validation: no pipeline stage
-# rebuilds them; they change only when the model is refit (front-office#401).
+# rebuilds them; they change only when the model is refit (front-office#401). The season WPA
+# files (front-office#402) cover the finished 2026 season and are not a pipeline stage yet:
+# when the 2027 season starts and the curve and WPA builders run daily, move them to
+# WEB_DATA_SEASON_FILES.
 WEB_DATA_ARCHIVED_FILES <- basename(c(
   WEB_JSON_CBA_CAP_SHEET,
   WEB_JSON_OFFSEASON_DRAFT,
   WEB_JSON_OFFSEASON_TEAMS,
   WEB_JSON_OFFSEASON_TRANSACTIONS,
   WEB_JSON_LIVE_PARAMS,
-  WEB_JSON_LIVE_WP_VALIDATION
+  WEB_JSON_LIVE_WP_VALIDATION,
+  WEB_JSON_PLAYER_WPA,
+  WEB_JSON_WPA_METHODOLOGY
 ))
 
 wnba_read_lifecycle_registry <- function(path = WEB_DATA_LIFECYCLE_REGISTRY) {
