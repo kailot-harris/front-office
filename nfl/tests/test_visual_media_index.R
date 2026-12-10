@@ -54,9 +54,9 @@ ok("title/category/description come from metadata",
 # An unreadable GIF keeps its slot with duration_ms NULL-able (NA -> JSON null).
 bad <- file.path(dir, "bad.gif"); writeBin(charToRaw("not a gif at all"), bad)
 idx2 <- build_media_index(bad, list("bad.gif" = list(title = "Bad", category = "x", desc = "d.")))
-ok("unreadable GIF -> item kept, duration_ms NA (serialises to null)",
+ok("unreadable GIF -> item kept, duration_ms NA (serializes to null)",
    length(idx2) == 1L && is.na(idx2[[1]]$duration_ms))
-ok("NA duration serialises to JSON null",
+ok("NA duration serializes to JSON null",
    grepl('"duration_ms":null', jsonlite::toJSON(idx2, auto_unbox = TRUE, null = "null", na = "null")))
 gone <- file.path(dir, "gone.png")
 warned_gone <- character(0)

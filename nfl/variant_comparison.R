@@ -251,7 +251,7 @@ build_nfl_variant_comparison <- function(pergame_df,
   cands_found <- unique(as.character(pergame_df$candidate))
   unknown <- setdiff(cands_found, names(NFL_VARIANT_CATALOG))
   if (length(unknown) > 0L) {
-    stop(sprintf("build_nfl_variant_comparison: uncatalogued candidate(s): %s", paste(unknown, collapse = ", ")), call. = FALSE)
+    stop(sprintf("build_nfl_variant_comparison: uncataloged candidate(s): %s", paste(unknown, collapse = ", ")), call. = FALSE)
   }
   if (!"prod_ridge_elo_2model" %in% cands_found) {
     stop("build_nfl_variant_comparison: production candidate 'prod_ridge_elo_2model' is absent", call. = FALSE)

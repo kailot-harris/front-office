@@ -9,7 +9,7 @@ export const FO_HEAD_SCRIPT = `(function(){var r=document.documentElement;try{va
 
 export function FoThemeSwitcher() {
   return (
-    <div className="fo-themes mt-4" role="group" aria-label="Colour theme">
+    <div className="fo-themes mt-4" role="group" aria-label="Color theme">
       <div className="fo-hive">
         {THEMES.map((t) => (
           <button key={t.id} type="button" data-theme={t.id} title={t.name}>
@@ -53,9 +53,9 @@ export function FoThemeSwitcher() {
         <span className="sr-only">Icons</span>
       </button>
       <span className="fo-temp">
-        <label className="sr-only" htmlFor="fo-temp">Colour temperature</label>
+        <label className="sr-only" htmlFor="fo-temp">Color temperature</label>
         <input id="fo-temp" type="range" min={1000} max={10000} step={50} defaultValue={6500} />
-        <button type="button" className="fo-temp-reset" title="Reset colour temperature">6500K</button>
+        <button type="button" className="fo-temp-reset" title="Reset color temperature">6500K</button>
       </span>
     </div>
   );

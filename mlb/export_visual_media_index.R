@@ -100,7 +100,7 @@ MLB_MEDIA_METADATA <- list(
     categoryLabel = "October Postseason",
     phase = 2L,
     previewPng = "gif_postseason_leverage.png",
-    desc = "Batters faced by the ten most-used relievers of the 2026 postseason, round by round, coloured by how high the leverage was when they pitched."
+    desc = "Batters faced by the ten most-used relievers of the 2026 postseason, round by round, colored by how high the leverage was when they pitched."
   ),
   "gif_rolling_pythag_momentum.gif" = list(
     title = "162-Game Rolling Pythagorean Momentum",

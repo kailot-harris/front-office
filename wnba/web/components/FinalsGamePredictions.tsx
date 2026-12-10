@@ -180,7 +180,7 @@ function GameRow({
         <div className="flex items-center gap-2 text-[11px] font-mono text-slate-400 flex-wrap">
           <Info className="w-3 h-3 text-slate-400" />
           <span>
-            Home court {g.hostIsHighSeed ? 'favours' : 'works against'} {highAbbr} here
+            Home court {g.hostIsHighSeed ? 'favors' : 'works against'} {highAbbr} here
           </span>
           <span className="text-slate-400">|</span>
           <span>HCA only: {pct(g.pHighSeedWinHca)} {highAbbr}</span>
@@ -248,7 +248,7 @@ function GameRow({
               ) : (
                 <XCircle className="w-3 h-3" />
               )}
-              {g.resultStatus === 'correct' ? 'Favoured side won' : 'Favoured side lost'}
+              {g.resultStatus === 'correct' ? 'Favored side won' : 'Favored side lost'}
             </span>
             {hostWonIt !== null ? (
               <span className="text-[11px] sm:text-[10px] font-mono text-slate-400">

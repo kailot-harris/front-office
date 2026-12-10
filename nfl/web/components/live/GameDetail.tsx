@@ -588,7 +588,7 @@ export function HotColdTab({
         Expected yards are the player&apos;s season yards per game times the share of a full game played so far
         ({Math.round(share * 100)}% {final ? 'complete' : 'elapsed'}), because an NFL box score reports no snaps or minutes
         per player to prorate by. Hot: {HOT_MIN_TOUCHES}+ touches and at least max({MARGIN_YARDS} yards, {Math.round(MARGIN_SHARE * 100)}%)
-        above expected. Cold: {COLD_MIN_TOUCHES}+ touches and that far below. Nothing is labelled before{' '}
+        above expected. Cold: {COLD_MIN_TOUCHES}+ touches and that far below. Nothing is labeled before{' '}
         {Math.round(GAME_SHARE_FLOOR * 100)}% of the game has gone, since a few snaps cannot tell a quiet night from a
         changed role. Season lines come from this site&apos;s player data as of the last refresh
         {final ? ', so they can include this game' : ''}.

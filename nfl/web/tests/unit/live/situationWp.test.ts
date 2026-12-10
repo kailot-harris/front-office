@@ -185,7 +185,7 @@ describe('situationHomeWp: variant choice and fallbacks', () => {
     expect(notShipped.ok).toBe(true);
     if (notShipped.ok) expect(situationHomeWpDetail(S1, notShipped.model, { phase: 'in', sigma: SIGMA }).source).toBe('score_clock');
   });
-  it('keeps the tipoff and final behaviour of today\'s formula', () => {
+  it('keeps the tipoff and final behavior of today\'s formula', () => {
     expect(situationHomeWp(S1, base, { phase: 'pre', sigma: SIGMA })).toBe(normCdf(2 / SIGMA));
     expect(situationHomeWp(S1, base, { phase: 'post', sigma: SIGMA })).toBe(1);
     expect(situationHomeWp({ ...S2, lead: 0 }, base, { phase: 'post', sigma: SIGMA })).toBe(0.5);

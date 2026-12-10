@@ -66,8 +66,8 @@ TSD_SEED <- 337L
 }
 
 TSD_CAVEATS <- c(
-  "Against this defence: every opponent field-goal attempt in this defence's games, compared with the league's.",
-  "The opponents' own shooting tendencies are not accounted for: a defence that met many rim-attacking teams shows more rim shots against it.",
+  "Against this defense: every opponent field-goal attempt in this defense's games, compared with the league's.",
+  "The opponents' own shooting tendencies are not accounted for: a defense that met many rim-attacking teams shows more rim shots against it.",
   "These numbers describe where opponents shot and how well; they do not say why."
 )
 
@@ -116,7 +116,7 @@ build_team_shot_defence <- function(season = CURRENT_SEASON, cache_dir = CACHE_D
       games = as.integer(counts$games[i]),
       opponent_shots = as.integer(counts$att_all[i]),
       sample_unit = "opponent shots faced",
-      label = "against this defence",
+      label = "against this defense",
       zones = zones,
       three_point_combined = built$three[[i]],
       caveats = TSD_CAVEATS)
@@ -143,7 +143,7 @@ build_team_shot_defence <- function(season = CURRENT_SEASON, cache_dir = CACHE_D
     source = sprintf("ESPN play-by-play via hoopR (cache/nba_pbp_%d.rds), regular season, field-goal attempts", season),
     total_opponent_shots = nrow(shots),
     sample_unit = "opponent shots faced",
-    label = "against this defence",
+    label = "against this defense",
     league = lapply(league, function(l) list(attempts = as.integer(l$attempts), made = as.integer(l$made),
                                              share = .tsd_r(l$share), accuracy = .tsd_r(l$accuracy))),
     zones = lapply(TSD_ZONES, function(z) list(zone = z, label = unname(TSD_ZONE_LABELS[z]))),
@@ -153,10 +153,10 @@ build_team_shot_defence <- function(season = CURRENT_SEASON, cache_dir = CACHE_D
       shrinkage = sprintf("Empirical Bayes toward the league rate with %d pseudo-shots, the shot-charts rule (web/lib/shotChartUtils.ts computeZoneMetrics)", TSD_EB_PRIOR_WEIGHT),
       eb_prior_weight = TSD_EB_PRIOR_WEIGHT,
       interval = "Central 95% of the matching beta posterior, minus the league rate (the league rate is treated as known)",
-      percentile = "Among ranked defences only: share of the others with a smaller value (100 = opponents took the largest share of their shots here, or shot best here)",
-      z_league = "Within ranked defences: (value - mean) / standard deviation",
+      percentile = "Among ranked defenses only: share of the others with a smaller value (100 = opponents took the largest share of their shots here, or shot best here)",
+      z_league = "Within ranked defenses: (value - mean) / standard deviation",
       bars = list(ranked = 0.7, early_read = 0.5),
-      tier_rule = "Owner rule (2026-12-09): ranked at or above RS-1's 0.7 minimum, early read (greyed, unranked, with count) at or above its 0.5 minimum, otherwise hidden; values below the early-read minimum are not published",
+      tier_rule = "Owner rule (2026-12-09): ranked at or above RS-1's 0.7 minimum, early read (grayed, unranked, with count) at or above its 0.5 minimum, otherwise hidden; values below the early-read minimum are not published",
       minimums_source = "leader_methodology.json defensive.recommended_minimums (RS-1, front-office#335), unit opponent shots faced",
       minimums_status = built$minimums$det_team_rim$status,
       minimums = mins,
@@ -170,10 +170,10 @@ build_team_shot_defence <- function(season = CURRENT_SEASON, cache_dir = CACHE_D
     proposed = list(
       "Minimums are RS-1's recommendations, pending owner confirmation.",
       "Tier of the combined 3-point share (scatter y axis): lower of the two 3-point zones' tiers.",
-      "Percentile direction: 100 = the largest share (or best accuracy) against this defence; no zone is called good or bad.",
+      "Percentile direction: 100 = the largest share (or best accuracy) against this defense; no zone is called good or bad.",
       "RS-1 minimums (NBA Stats shots) applied to ESPN play-by-play shots with the same zone rules."))
   .tsd_write(index, file.path(out_dir, "index.json"))
-  cat(sprintf(">>> [TEAM SHOT DEFENCE] %d defences, %d opponent shots through %s -> %s\n",
+  cat(sprintf(">>> [TEAM SHOT DEFENSE] %d defenses, %d opponent shots through %s -> %s\n",
               nrow(counts), nrow(shots), through, out_dir))
   invisible(list(index = index, counts = counts, built = built, out_dir = out_dir))
 }

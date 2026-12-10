@@ -234,7 +234,7 @@ sd_payload <- function(sched_c, tg, teams, team_names, slate_of, season_proj = N
                             format(wg$month_next, "%B"), month_min, format(wg$month_current, "%B"))
       win_info <- list(current_month = format(wg$month_current, "%Y-%m"), next_month = format(wg$month_next, "%Y-%m"),
                        min_games = month_min, teams_on_next_month = n_fb,
-                       rule = sprintf("Calendar month; with fewer than %d scheduled games left in it, the next calendar month instead (labelled).", month_min))
+                       rule = sprintf("Calendar month; with fewer than %d scheduled games left in it, the next calendar month instead (labeled).", month_min))
       ex_from <- NULL; ex_to <- NULL
     } else {
       label <- "Rest of season"
@@ -316,7 +316,7 @@ sd_methods <- function(hca = 2.40, month_min = SD_MONTH_MIN_GAMES) {
       "the season simulation's projected season wins (all 82 games, played ones included) for reference."),
     windows = list(
       next_slate = "The remaining games of the next Tuesday-to-Monday week (week boundaries unchanged).",
-      month = sprintf("The team's remaining games in the current calendar month; with fewer than %d left, the next calendar month instead, labelled as such.", month_min),
+      month = sprintf("The team's remaining games in the current calendar month; with fewer than %d left, the next calendar month instead, labeled as such.", month_min),
       rest_of_season = "Every remaining counted game."),
     counted_games = paste0(
       "Only unplayed regular-season standings games with both teams known are counted. Provisional games ",

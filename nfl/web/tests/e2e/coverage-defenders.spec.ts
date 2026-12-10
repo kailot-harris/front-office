@@ -34,7 +34,7 @@ test.describe('coverage defenders', () => {
       const section = page.getByTestId('player-section-coverage');
       await expect(section).toBeVisible();
       await expect(section.getByRole('heading', { name: 'Coverage' })).toBeVisible();
-      await expect(section.getByTestId('coverage-charting-note')).toContainText("one charting service's judgement");
+      await expect(section.getByTestId('coverage-charting-note')).toContainText("one charting service's judgment");
       await expect(section.getByTestId('coverage-panel')).toHaveAttribute('data-player', id);
       await expect(section.getByTestId('coverage-figure')).toHaveCount(3);
       // Every figure is labelled with its tier and sample; shown or withheld, never blank.

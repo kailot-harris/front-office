@@ -57,7 +57,7 @@ export default function MatchupsPage() {
             <p className="text-slate-400 text-sm mt-1 max-w-3xl">{seasonLabel} games by week.</p>
             {/*
               Two different models produce the projections on this page; every card and
-              table row is labelled with its basis. The full basis note lives on the
+              table row is labeled with its basis. The full basis note lives on the
               methodology page.
             */}
             <p className="text-slate-400 text-xs mt-2 max-w-3xl">

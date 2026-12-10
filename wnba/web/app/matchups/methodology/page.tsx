@@ -27,7 +27,7 @@ export default function MatchupsMethodologyPage() {
           <p>The matchups dataset is not available yet.</p>
         )}
         <p>
-          Games without a logged prediction display a rating-differential estimate instead, labelled as such
+          Games without a logged prediction display a rating-differential estimate instead, labeled as such
           on each card. It is a season-long net-rating difference plus a flat home-court constant, not the
           per-game model, and it is never graded.
         </p>

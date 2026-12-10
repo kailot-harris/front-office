@@ -109,8 +109,8 @@ describe('coverage/coverage_index.json', () => {
     for (const n of index.norms) norm.parse(n);
   });
 
-  it('states that coverage assignment is one charting service judgement', () => {
-    expect(index.limits.some((l) => /charting judgement, one service/.test(l))).toBe(true);
+  it('states that coverage assignment is one charting service judgment', () => {
+    expect(index.limits.some((l) => /charting judgment, one service/.test(l))).toBe(true);
   });
 });
 

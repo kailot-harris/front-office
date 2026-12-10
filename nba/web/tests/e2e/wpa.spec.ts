@@ -33,7 +33,7 @@ test.describe('season win probability added', () => {
     await page.goto('/players', { waitUntil: 'networkidle' });
     const section = page.getByTestId('wpa-season');
     await expect(section).toBeVisible();
-    await expect(section.getByRole('columnheader', { name: 'Defence (on-floor, shared)' })).toBeVisible();
+    await expect(section.getByRole('columnheader', { name: 'Defense (on-floor, shared)' })).toBeVisible();
     await expect(section.getByTestId('wpa-tier-note')).toContainText('split-half');
     if (shown) {
       await expect(section.getByTestId('wpa-row').first()).toBeVisible();
@@ -48,7 +48,7 @@ test.describe('season win probability added', () => {
     const sec = page.getByTestId('detail-panel').getByTestId('player-section-wpa');
     await expect(sec).toBeVisible();
     await expect(sec).toContainText('while on the floor');
-    await expect(sec).toContainText('Defence (on-floor, shared)');
+    await expect(sec).toContainText('Defense (on-floor, shared)');
     await expect(sec).toContainText('Neutral total');
     await expect(sec.getByTestId('player-wpa-games').getByRole('link').first()).toHaveAttribute('href', /\/matchups\/?\?game=\d+&section=flow$/);
     expect(await sec.innerText()).not.toMatch(CAUSAL);

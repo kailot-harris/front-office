@@ -40,7 +40,7 @@ test('hitText covers hit, miss and exclusions', () => {
   assert.equal(D.hitText({ hit: true }), 'Hit');
   assert.equal(D.hitText({ hit: false }), 'Miss');
   assert.equal(D.hitText({ hit: null, status: 'Postponed' }), 'Postponed');
-  assert.equal(D.hitText({ hit: null, status: 'cancelled' }), 'Cancelled');
+  assert.equal(D.hitText({ hit: null, status: 'cancelled' }), 'Canceled');
   assert.equal(D.hitText({ hit: null, final: false }), 'Not final');
   assert.equal(D.hitText({ hit: null, final: true }), 'Not graded');
 });

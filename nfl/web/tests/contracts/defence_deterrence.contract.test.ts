@@ -58,14 +58,14 @@ const team = z
   .strict();
 
 describe('defence_deterrence.json', () => {
-  it('has the expected shape, a UTC generated_at and 32 defences', () => {
+  it('has the expected shape, a UTC generated_at and 32 defenses', () => {
     expect(data.generated_at).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/);
     expect(data.teams).toHaveLength(32);
     expect(new Set(data.teams.map((t) => t.team)).size).toBe(32);
     for (const t of data.teams) team.parse(t);
   });
 
-  it('every defence has the 6 cells and 7 lanes in the published order', () => {
+  it('every defense has the 6 cells and 7 lanes in the published order', () => {
     for (const t of data.teams) {
       expect(new Set(t.pass_grid.map((c) => c.id))).toEqual(new Set(PASS_CELL_ORDER));
       expect(t.run_lanes.map((c) => c.id).sort()).toEqual([...RUN_LANE_ORDER].sort());

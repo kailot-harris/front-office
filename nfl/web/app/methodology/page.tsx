@@ -103,33 +103,33 @@ export default function MethodologyHubPage() {
         </p>
       </MethodologySection>
 
-      <MethodologySection id="defence-deterrence" title="Against each defence (deterrence and contest)">
+      <MethodologySection id="defence-deterrence" title="Against each defense (deterrence and contest)">
         <p>
-          For every defence, the passing charts page and the team pages show where opponents threw and ran against this
-          defence, and how those plays went. Passes fall in a grid of three directions (left, middle, right) by two depths
+          For every defense, the passing charts page and the team pages show where opponents threw and ran against this
+          defense, and how those plays went. Passes fall in a grid of three directions (left, middle, right) by two depths
           (short, deep), from the play-by-play fields <code>pass_location</code> and <code>pass_length</code>; mean{' '}
           <code>air_yards</code> per cell is kept as context. Designed runs fall in seven lanes from left end to right end, from{' '}
           <code>run_location</code> with <code>run_gap</code> (the middle is one lane). Sacks, scrambles, two-point tries and
           throws with no charted direction or depth have no cell.
         </p>
         <p>
-          <strong>Where they went</strong> is the share of this defence&apos;s opponent plays that went to a cell, minus the
-          share those same offences sent there against every other defence. Each opponent counts in proportion to its plays
-          against this defence, so a defence that met pass-heavy or run-heavy offences is compared with those offences, not
+          <strong>Where they went</strong> is the share of this defense&apos;s opponent plays that went to a cell, minus the
+          share those same offenses sent there against every other defense. Each opponent counts in proportion to its plays
+          against this defense, so a defense that met pass-heavy or run-heavy offenses is compared with those offenses, not
           with the league. <strong>Success rate</strong> and <GlossaryTerm term="EPA" className="text-slate-300" /> per play are
-          compared the same way within each cell. A defence whose opponents did exactly what they did against everyone else
-          shows zero. These are descriptions of what happened against this defence, not of why.
+          compared the same way within each cell. A defense whose opponents did exactly what they did against everyone else
+          shows zero. These are descriptions of what happened against this defense, not of why.
         </p>
         <p>
-          Each figure has a 95% interval from resampling the defence&apos;s games (1,000 resamples). Only the current season is
+          Each figure has a 95% interval from resampling the defense&apos;s games (1,000 resamples). Only the current season is
           used, for every figure and for the reliability check; no earlier season enters any number.
         </p>
         <p>
           <strong>Reliability.</strong> The split-half method of the league-leader reliability study is applied to each of the 39
-          figures (6 cells and 7 lanes, three figures each): each defence&apos;s games in week order, odd games against even
-          games, correlated across the 32 defences, then projected to the full sample (Spearman-Brown). The minimum sample for
+          figures (6 cells and 7 lanes, three figures each): each defense&apos;s games in week order, odd games against even
+          games, correlated across the 32 defenses, then projected to the full sample (Spearman-Brown). The minimum sample for
           each tier is where that curve first reaches the bar, in plays, not chosen by hand. A figure is ranked, with a
-          percentile, at agreement 0.7 or higher with enough plays; from 0.5 to 0.7 it is shown greyed as an early read,
+          percentile, at agreement 0.7 or higher with enough plays; from 0.5 to 0.7 it is shown grayed as an early read,
           unranked, with its play count; below 0.5 it is hidden. The z-score appears only in the tooltip and the detail panel.
         </p>
         {deterrence ? (
@@ -146,7 +146,7 @@ export default function MethodologyHubPage() {
         <p>
           <strong>Limits.</strong> Cells and lanes are charted directions and depths, not field coordinates. The data hold no
           information on where defenders lined up, so no figure is tied to any defender or alignment. Game situation is not
-          adjusted for beyond comparing the same offences.
+          adjusted for beyond comparing the same offenses.
         </p>
       </MethodologySection>
 
@@ -154,14 +154,14 @@ export default function MethodologyHubPage() {
         <p>
           The passing charts page (view &ldquo;Run direction by rusher&rdquo;) and the player panel show, for every rusher with a
           designed carry this season, his carries in seven lanes from left end to right end, from <code>run_location</code> with{' '}
-          <code>run_gap</code> (the middle is one lane; the same lanes as the defence view above). Designed carries only: no
+          <code>run_gap</code> (the middle is one lane; the same lanes as the defense view above). Designed carries only: no
           scrambles, kneels or two-point tries. A carry with no recorded lane is counted but has no lane.
         </p>
         <p>
           In each lane the chart gives carries and their share of his laned carries, yards per carry, success rate and{' '}
           <GlossaryTerm term="EPA" className="text-slate-300" /> per carry, each beside the league figure for the same lane (every
           rusher&apos;s carries there this season) and the difference from it. A rusher whose carries in a lane went exactly like
-          the league&apos;s shows zero. These describe what happened on his carries, not why: blocking, scheme, the defence and
+          the league&apos;s shows zero. These describe what happened on his carries, not why: blocking, scheme, the defense and
           game situation are not adjusted for.
         </p>
         <p>
@@ -170,7 +170,7 @@ export default function MethodologyHubPage() {
           correlated across at least 30 rushers, then projected to the full sample (Spearman-Brown). The minimum carries for each
           tier is where that curve first reaches the bar, not chosen by hand, and is published as a proposal for the owner to
           confirm. At or above the 0.7 minimum a figure is ranked with a percentile; from the 0.5 minimum it is an early read,
-          greyed and unranked; below it the figure is withheld and the lane greyed and labelled with its carries. Carries and
+          grayed and unranked; below it the figure is withheld and the lane grayed and labeled with its carries. Carries and
           shares are counts and are always shown. Only the current season is used.
         </p>
         {rushing ? (
@@ -190,15 +190,15 @@ export default function MethodologyHubPage() {
         <p>
           For corners and safeties, the player panel shows how often passes went his way while he was on the field and what
           happened on them, against the norm for his position (corners against every corner, safeties against every safety,
-          pooled). Targets, completions and yards allowed come from Pro Football Reference&apos;s weekly advanced defence stats.
-          Which defender a target counts against is that one charting service&apos;s judgement; no second source checks it.
+          pooled). Targets, completions and yards allowed come from Pro Football Reference&apos;s weekly advanced defense stats.
+          Which defender a target counts against is that one charting service&apos;s judgment; no second source checks it.
         </p>
         <p>
           <strong>Deterrence</strong> is targets per 100 pass snaps. No source the site loads counts coverage snaps, so pass
           snaps are estimated: his defensive snaps in each game times the share of that game&apos;s opponent plays that were
           dropbacks. For a defender on the field for every snap this is exact; for a part-time defender it assumes his snaps
           split like the team&apos;s. <strong>Contest</strong> is completion rate and yards per target allowed. These describe
-          passes against this defence while he was on the field; they do not show why (scheme, assignment, pass rush and the
+          passes against this defense while he was on the field; they do not show why (scheme, assignment, pass rush and the
           receivers he faced are not adjusted for).
         </p>
         <p>

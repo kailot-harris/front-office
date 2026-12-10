@@ -124,7 +124,7 @@ ok("MB-13 a short window or a missing game gives NA",
 # ---- 3. standardisation and combined score -------------------------------------
 z <- mb_zscore(c(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, NA))
 ok("MB-20 z-score: mean 0, sd 1 across teams, NA kept", abs(mean(z, na.rm = TRUE)) < 1e-12 && abs(sd(z, na.rm = TRUE) - 1) < 1e-12 && is.na(z[12]))
-ok("MB-21 a component equal for every team standardises to 0", all(mb_zscore(rep(2, 12)) == 0))
+ok("MB-21 a component equal for every team standardizes to 0", all(mb_zscore(rep(2, 12)) == 0))
 ok("MB-22 fewer than MOMENTUM_BOARD_MIN_Z_TEAMS teams gives no value", all(is.na(mb_zscore(c(1:5, rep(NA, 7))))))
 Z <- data.frame(form = c(1, -1), trend = c(NA, NA), residual = c(2, 2), elo_change = c(0.5, -0.5))
 ok("MB-23 combined = sum of config weight x z; a zero-weight missing component does not null the score",
@@ -139,7 +139,7 @@ ok("MB-30 windows 3/6/9, one board each with every team once",
    identical(unlist(J$windows), c(3L, 6L, 9L)) && all(vapply(J$boards, function(b) length(b$rows) == 12 && length(unique(vapply(b$rows, `[[`, "", "team"))) == 12, TRUE)))
 ok("MB-31 through week 4, completed week 4, 3 noisiest", J$through_week == 4 && J$completed_week == 4 && isTRUE(J$boards[["3"]]$noisiest) && !isTRUE(J$boards[["6"]]$noisiest))
 rowsw <- function(w) J$boards[[as.character(w)]]$rows
-ok("MB-32 carried-game labelling: window 3 has none at week 4, 6 carries 2, 9 carries 5, from last season",
+ok("MB-32 carried-game labeling: window 3 has none at week 4, 6 carries 2, 9 carries 5, from last season",
    all(vapply(rowsw(3), function(r) r$carried_games == 0 && is.null(r$carried_from_season), TRUE)) &&
      all(vapply(rowsw(6), function(r) r$carried_games == 2 && r$carried_from_season == S - 1L && r$current_season_games_in_window == 4, TRUE)) &&
      all(vapply(rowsw(9), function(r) r$carried_games == 5 && r$games_in_window == 9, TRUE)))
@@ -156,7 +156,7 @@ ok("MB-35 combined score = weighted sum of the published z-scores",
      c <- r$combined_score$components; cw <- MOMENTUM_BOARD_WEIGHTS[[w]]
      abs(r$combined_score$value - (cw[["form"]] * c$form_z + cw[["trend"]] * c$trend_z + cw[["residual"]] * c$residual_z + cw[["elo_change"]] * c$elo_change_z)) < 0.005
    }, TRUE)), TRUE)))
-ok("MB-36 standardised within the season-week: each component's z has mean 0 across teams",
+ok("MB-36 standardized within the season-week: each component's z has mean 0 across teams",
    all(vapply(c("3", "6", "9"), function(w) { f <- vapply(J$boards[[w]]$rows, function(r) r$combined_score$components$form_z, 0)
      abs(mean(f)) < 0.01 && abs(sd(f) - 1) < 0.01 }, TRUE)))
 flags <- do.call(c, lapply(J$boards, function(b) do.call(c, lapply(b$rows, `[[`, "flags"))))

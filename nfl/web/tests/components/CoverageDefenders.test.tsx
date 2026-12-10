@@ -3,7 +3,7 @@
  *
  * Fixtures cover the three tier states (ranked, early read, withheld) so each renders as the
  * owner rule says whatever this season's data holds; the real published files check that the
- * section shows for corners and safeties only, with the charting-judgement sentence.
+ * section shows for corners and safeties only, with the charting-judgment sentence.
  */
 import React from 'react';
 import fs from 'fs';
@@ -65,11 +65,11 @@ const FILE: CoverageFile = {
     yards_per_target: fig({ tier: 'hidden', sample: 60, norm: 7.24 }),
   },
   norm: { group: 'CB', players: 194, targets_per_100_pass_snaps: 13.8, completion_rate: 58.9, yards_per_target: 7.24 },
-  limits: ["Which defender a target counts against is Pro Football Reference's charting judgement, one service's call."],
+  limits: ["Which defender a target counts against is Pro Football Reference's charting judgment, one service's call."],
 };
 
 describe('CoveragePanel', () => {
-  it('renders ranked, early read and withheld figures differently, never by colour alone', () => {
+  it('renders ranked, early read and withheld figures differently, never by color alone', () => {
     render(<CoveragePanel file={FILE} />);
     const rows = screen.getAllByTestId('coverage-figure');
     expect(rows).toHaveLength(3);
@@ -91,7 +91,7 @@ describe('CoveragePanel', () => {
     expect(hidden).toHaveTextContent('corners norm 7.2');
     expect(hidden).toHaveTextContent('no sample size reached the 0.5 split-half bar this season');
     expect(screen.queryByTestId('coverage-withheld-note')).toBeNull();
-    expect(screen.getByTestId('coverage-limits')).toHaveTextContent('charting judgement');
+    expect(screen.getByTestId('coverage-limits')).toHaveTextContent('charting judgment');
   });
 
   it('says the measures are withheld when no figure is shown', () => {
@@ -147,13 +147,13 @@ describe('player panel Coverage section', () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it('shows for a corner, with the charting-judgement sentence and his file', async () => {
+  it('shows for a corner, with the charting-judgment sentence and his file', async () => {
     const detail = buildPlayerDetail(corner.player_id, PAYLOADS)!;
     expect(detail.coverage?.entry.player_id).toBe(corner.player_id);
     render(<PlayerPanelBody detail={detail} />);
     const section = screen.getByTestId('player-section-coverage');
     expect(within(section).getByRole('heading', { name: 'Coverage' })).toBeInTheDocument();
-    expect(within(section).getByTestId('coverage-charting-note')).toHaveTextContent("one charting service's judgement");
+    expect(within(section).getByTestId('coverage-charting-note')).toHaveTextContent("one charting service's judgment");
     await waitFor(() => expect(within(section).getAllByTestId('coverage-figure')).toHaveLength(3));
     expect(within(section).getByTestId('coverage-panel')).toHaveAttribute('data-player', corner.player_id);
   });

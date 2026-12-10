@@ -151,13 +151,13 @@ describe('TeamsClient sorting', () => {
     expect(rowOrder(table)[0]).toBe([...teams].sort((a, b) => b.net_epa_per_play - a.net_epa_per_play)[0].team_name);
   });
 
-  it('sorting by offensive EPA puts the best offence first', () => {
+  it('sorting by offensive EPA puts the best offense first', () => {
     const { table } = renderTeams();
     clickHeader(table, /Off\.? EPA/i);
     expect(rowOrder(table)[0]).toBe([...teams].sort((a, b) => b.off_epa_per_play - a.off_epa_per_play)[0].team_name);
   });
 
-  it('sorting by defensive EPA puts the BEST defence first, not the worst', () => {
+  it('sorting by defensive EPA puts the BEST defense first, not the worst', () => {
     // For defence, a lower EPA allowed is better. Two pieces cooperate to get
     // this right and both must stay in place: the comparator's dedicated
     // `def_epa_per_play` branch, AND `handleSort` defaulting this one field to
@@ -169,7 +169,7 @@ describe('TeamsClient sorting', () => {
     const worst = [...teams].sort((a, b) => b.def_epa_per_play - a.def_epa_per_play)[0];
     expect(
       rowOrder(table)[0],
-      `sorting by defensive EPA surfaced ${rowOrder(table)[0]} first; the best defence is ` +
+      `sorting by defensive EPA surfaced ${rowOrder(table)[0]} first; the best defense is ` +
         `${best.team_name} (${best.def_epa_per_play}) and the worst is ${worst.team_name} (${worst.def_epa_per_play})`,
     ).toBe(best.team_name);
   });

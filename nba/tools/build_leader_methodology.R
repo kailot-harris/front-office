@@ -109,7 +109,7 @@ lm_build_defensive <- function(def_path, sha_fun) {
     "Confirm or change the recommended minimums for the early-read (0.5) and ranked (0.7) tiers of every measured defensive measure (recommended_minimums).",
     "For measures that never reach 0.5 or 0.7 in one season: hide them, or allow an earlier-season starting estimate where the test shows it reaches the bar (prior_test). Displayed numbers stay current-season either way.",
     "rimDeterrenceIndex and rimDfgDelta are measured in minutes, not opponent shots, because they are box-score formulas in ESPN ids that cannot be joined to on-floor shots; confirm minutes as their sample unit (DS-0, front-office#336, reviews the measures themselves).",
-    "Team deterrence and contest are measured as the defence's share (accuracy) minus the league's that season, since a team has no off-floor sample; confirm this definition.",
+    "Team deterrence and contest are measured as the defense's share (accuracy) minus the league's that season, since a team has no off-floor sample; confirm this definition.",
     "The opponent-shot grid extends the #253 attempts grid (10 to 800) to 3,500 in the same style, because a regular's half-season holds about 2,000 on-floor opponent shots; confirm the extension."
   )
   list(

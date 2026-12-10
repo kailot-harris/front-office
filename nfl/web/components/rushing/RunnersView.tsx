@@ -41,7 +41,7 @@ export function RunnersView({ index }: { index: RushIndex | null }) {
         {withMinimum === 0 ? (
           <p className="mt-1 text-xs text-slate-400" data-testid="runners-no-minimum">
             This season no lane or overall figure reaches the reliability bar in the split-half check, so every rusher&apos;s lane
-            efficiency is greyed and withheld; carries and the league figures are shown.
+            efficiency is grayed and withheld; carries and the league figures are shown.
           </p>
         ) : null}
         {when ? (

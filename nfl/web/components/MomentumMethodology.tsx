@@ -467,7 +467,7 @@ export const MomentumMethodology: React.FC<{
             </React.Fragment>
           ))}
           , all below the {pct(rw.flags.power_threshold)} detection rate a badge would need. So the board shows raw values only.
-          Opponent strength, home share and rest are context, not judgements. {rw.flags.note}.
+          Opponent strength, home share and rest are context, not judgments. {rw.flags.note}.
         </p>
         <div className={tableWrap} tabIndex={0} role="region" aria-label="Simulated detection rates">
           <table className="w-full min-w-[40rem] text-xs">
@@ -589,7 +589,7 @@ export const MomentumMethodology: React.FC<{
                         />
                       </>
                     ) : (
-                      <span className="text-slate-400">not modelled (descriptive row)</span>
+                      <span className="text-slate-400">not modeled (descriptive row)</span>
                     )}
                   </td>
                   <td className={td}>

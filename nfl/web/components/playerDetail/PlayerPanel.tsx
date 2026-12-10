@@ -391,7 +391,7 @@ function CoverageSection({ detail }: { detail: PlayerDetail }) {
     <Section id="coverage" title="Coverage" icon={<ShieldAlert className="w-3.5 h-3.5 text-sky-400" />}>
       <p className="text-xs text-slate-400" data-testid="coverage-charting-note">
         Passes thrown his way while he was on the field, {c.season} season. Which defender a target counts against is one charting
-        service&apos;s judgement (Pro Football Reference).
+        service&apos;s judgment (Pro Football Reference).
       </p>
       <CoverageBody id={c.entry.player_id} />
     </Section>

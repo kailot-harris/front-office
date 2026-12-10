@@ -16,7 +16,7 @@ const index = JSON.parse(readFileSync(path.join(dir, 'index.json'), 'utf8')) as 
   scatter: { team: string; rim: { value: number | null }; three: { value: number | null } }[];
 };
 const TEAM = index.teams.find((t) => t.team === 'BOS')?.team ?? index.teams[0].team;
-const CAUSAL = /\b(caused|causes|forced|forces|because of (the|this) defence)\b/i;
+const CAUSAL = /\b(caused|causes|forced|forces|because of (the|this) defense)\b/i;
 const BLOCKING = new Set(['serious', 'critical']);
 
 async function axeBlocking(page: Page) {
@@ -38,7 +38,7 @@ test.describe('team shot defence', () => {
     const panel = page.getByTestId('tsd-panel');
     await expect(panel).toBeVisible();
     await expect(page.getByTestId('tsd-court')).toHaveAttribute('data-kind', 'share');
-    await expect(page.getByTestId('tsd-sentence')).toContainText('Against this defence, opponents');
+    await expect(page.getByTestId('tsd-sentence')).toContainText('Against this defense, opponents');
     await expect(panel).toContainText('not accounted for');
     await page.getByTestId('tsd-toggle-contest').click();
     await expect(page.getByTestId('tsd-court')).toHaveAttribute('data-kind', 'contest');
@@ -60,7 +60,7 @@ test.describe('team shot defence', () => {
     const sec = page.getByTestId('team-section-shot-defence');
     await expect(sec).toBeVisible();
     await expect(sec.getByTestId('team-tsd-court')).toHaveAttribute('data-team', TEAM);
-    await expect(sec.getByTestId('team-tsd-sentence')).toContainText('Against this defence');
+    await expect(sec.getByTestId('team-tsd-sentence')).toContainText('Against this defense');
     await expect(sec.getByTestId('team-tsd-tier-note')).toContainText('early read');
     expect(await sec.innerText()).not.toMatch(CAUSAL);
   });

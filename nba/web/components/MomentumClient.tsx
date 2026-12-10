@@ -614,7 +614,7 @@ const MethodsPanel: React.FC<{ methods: MomentumMethods }> = ({ methods }) => {
             <h3 className="font-semibold text-slate-100">Windows and ranking</h3>
             <p>
               The board looks at each team&apos;s last {methods.windows.sizes.join(', ')} games. A team that has played
-              fewer games than the window is shown over the games it has played, greyed out and without a rank.
+              fewer games than the window is shown over the games it has played, grayed out and without a rank.
             </p>
           </div>
           <div>

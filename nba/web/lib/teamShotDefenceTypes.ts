@@ -167,18 +167,18 @@ export function tsdSentence(zone: TsdZone, kind: TsdMeasureKind): string {
   const m = zone[kind];
   const where = TSD_ZONE_PHRASE[zone.zone];
   if (m.tier === 'hidden' || m.value === null) {
-    return `Not enough opponent shots yet to show ${kind === 'share' ? 'how often' : 'how well'} opponents shot ${where} against this defence (${m.attempts.toLocaleString('en-US')} ${kind === 'share' ? 'shots faced' : 'attempts in this zone'}).`;
+    return `Not enough opponent shots yet to show ${kind === 'share' ? 'how often' : 'how well'} opponents shot ${where} against this defense (${m.attempts.toLocaleString('en-US')} ${kind === 'share' ? 'shots faced' : 'attempts in this zone'}).`;
   }
   const v = m.value;
   if (Math.abs(v) < 0.0005) {
     return kind === 'share'
-      ? `Against this defence, opponents took about the same share of their shots ${where} as the league.`
-      : `Against this defence, opponents shot about as well ${where} as the league.`;
+      ? `Against this defense, opponents took about the same share of their shots ${where} as the league.`
+      : `Against this defense, opponents shot about as well ${where} as the league.`;
   }
   if (kind === 'share') {
-    return `Against this defence, opponents took ${points(v)} points ${v < 0 ? 'fewer' : 'more'} of their shots ${where} than the league.`;
+    return `Against this defense, opponents took ${points(v)} points ${v < 0 ? 'fewer' : 'more'} of their shots ${where} than the league.`;
   }
-  return `Against this defence, opponents shot ${points(v)} points ${v < 0 ? 'worse' : 'better'} ${where} than the league.`;
+  return `Against this defense, opponents shot ${points(v)} points ${v < 0 ? 'worse' : 'better'} ${where} than the league.`;
 }
 
 export const TSD_TIER_LABEL: Record<TsdTier, string> = {
@@ -190,10 +190,10 @@ export const TSD_TIER_LABEL: Record<TsdTier, string> = {
 /** "r = −0.43 (95% interval −0.68 to −0.08), 30 defences" or a not-enough note. */
 export function correlationText(c: TsdCorrelation): string {
   if (c.r === null || c.interval_lo === null || c.interval_hi === null) {
-    return `Not enough defences with both numbers shown yet (${c.n}).`;
+    return `Not enough defenses with both numbers shown yet (${c.n}).`;
   }
   const f = (x: number) => `${x < 0 ? '−' : ''}${Math.abs(x).toFixed(2)}`;
-  return `r = ${f(c.r)} (95% interval ${f(c.interval_lo)} to ${f(c.interval_hi)}), ${c.n} defences`;
+  return `r = ${f(c.r)} (95% interval ${f(c.interval_lo)} to ${f(c.interval_hi)}), ${c.n} defenses`;
 }
 
 /** Whether the interval sits wholly on the predicted side of zero. */
