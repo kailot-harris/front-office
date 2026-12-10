@@ -370,7 +370,7 @@ jobs:
           echo "- **Timestamp:** $TIMESTAMP" >> "$GITHUB_STEP_SUMMARY"
           echo "- **Release Tag:** `release-latest`" >> "$GITHUB_STEP_SUMMARY"
           if [ -n "$HELD_BACK" ]; then
-            echo "- **Held back (gate 5/6, last good build served):** $HELD_BACK" >> "$GITHUB_STEP_SUMMARY"
+            echo "- **Held back (gate 5/6, last good build served):** $HELD_BACK. Not a failed deploy: \`fo_deploy.ps1 -Action verify\` shows these sports as \"differs\" until they pass again." >> "$GITHUB_STEP_SUMMARY"
           fi
 
       # Artifact storage is an account-wide quota (500 MB on GitHub Free),

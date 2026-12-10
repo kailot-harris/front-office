@@ -513,7 +513,12 @@ async function main() {
       ? `BLOCKED: gates 5/6 failed for every sport (${held.join(', ')}); nothing new to publish.`
       : `BLOCKED: gates 5/6 failed for ${held.join(', ')} (hold-back is off outside deploy.yml).`);
   } else if (decision.heldBack.length > 0) {
-    console.log(`HELD BACK: ${decision.heldBack.join(', ')} failed gate 5 or 6. The deploy serves the last good build of ${decision.heldBack.length === 1 ? 'that sport' : 'those sports'}; the other sports publish.`);
+    for (const sport of decision.heldBack) {
+      console.log(`HELD BACK: ${sport.toUpperCase()} failed gate 5 or 6. The site keeps serving ${sport.toUpperCase()}'s last good deploy (tag release-${sport}-latest); the other sports publish. This is not a failed deploy: fo_deploy.ps1 -Action verify will show ${sport} as "differs" until ${sport.toUpperCase()} passes again.`);
+      if (process.env.GITHUB_ACTIONS) {
+        console.log(`::warning title=${sport.toUpperCase()} held back (gate 5/6)::${sport.toUpperCase()} is served from its last good deploy; verify will show it as "differs" until it passes again.`);
+      }
+    }
   }
   if (process.env.GITHUB_OUTPUT) {
     fs.appendFileSync(process.env.GITHUB_OUTPUT, `held_back=${decision.heldBack.join(',')}
