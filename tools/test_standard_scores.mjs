@@ -168,6 +168,29 @@ test('reliability rule: early_read and hidden stats publish null; null always pa
   failsWith(errorsOf('valid_nested', (d) => { d.teams[0].share.z_league = 0.4; }), '$.teams[0].share.z_league', '"early_read"');
 });
 
+test('basis: observed and projection pass; any other value fails the schema', () => {
+  for (const basis of ['observed', 'projection']) {
+    assert.deepEqual(errorsOf('valid_snake', (d) => { d.standard_scores.stats.proj_pts.basis = basis; }), []);
+  }
+  assert.deepEqual(errorsOf('valid_snake', (d) => {
+    const s = d.standard_scores.stats.proj_pts; s.basis = 'projection'; s.sample_minimum = null; s.split_half_agreement = null;
+  }), [], 'a ranked projection needs no split-half value');
+  const errs = errorsOf('valid_snake', (d) => { d.standard_scores.stats.proj_pts.basis = 'forecast'; });
+  assert.ok(errs.length >= 1 && errs.some((e) => e.includes('basis')), errs.join(' | '));
+});
+
+test('leader-card rows: the stat comes from the enclosing card key', () => {
+  const doc = {
+    standard_scores: { convention_version: 1, season: '2026-27', outlier_abs_z: 2.0, stats: {
+      pts: { z_type: 'sqrt', lower_is_better: false, peer_groups: { league: 300, position: { G: 120, F: 110, C: 70 } }, sample_unit: 'games', sample_minimum: 2, split_half_agreement: 0.75, status: 'ranked' },
+    } },
+    cards: [{ key: 'pts', leaders: { all: [{ player_id: 'a', position_group: 'G', value: 30.1, percentile_league: 99.5, z_league: 2.4, percentile_position: 99.1, z_position: 2.2 }] } }],
+  };
+  assert.deepEqual(check(doc).errors, []);
+  doc.cards[0].key = 'not_listed';
+  assert.ok(check(doc).errors.length >= 1, 'a card key missing from stats must fail');
+});
+
 test('peer groups: small league group, missing position group, all-small groups', () => {
   failsWith(errorsOf('valid_nested', (d) => { d.standard_scores.stats.ortg.peer_groups.league = 9; d.teams.pop(); d.teams[0].ratings.ortg.z_league = null; }), 'percentile_league', 'league peer group of "ortg" has 9');
   failsWith(errorsOf('valid_nested', (d) => { d.teams[0].ratings.ortg.z_position = 1.1; }), 'no position peer group');

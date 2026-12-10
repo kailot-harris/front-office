@@ -89,6 +89,10 @@
         "status": {
           "description": "Reliability status. Percentile and z fields are non-null only when ranked.",
           "enum": ["ranked", "early_read", "hidden", "pending_335"]
+        },
+        "basis": {
+          "description": "What the value is. observed (the default when absent): a measured season stat under the split-half reliability rule. projection: a model projection, ranked without a split-half gate and labelled projected in the display (owner decision 2026-12-09).",
+          "enum": ["observed", "projection"]
         }
       }
     }

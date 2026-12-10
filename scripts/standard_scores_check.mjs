@@ -316,11 +316,16 @@ export function checkStandardScoresContent(doc, { schema = loadSchema() } = {}) 
           else checkField(where, cls.base, cls.score, cls.peer, c, here);
         } else {
           // Nested sibling: the stat is the parent key, a dotted path ending
-          // at the parent (ratings.ortg), or the object's own `key` field.
+          // at the parent (ratings.ortg), or the `key` field of the object or
+          // of an enclosing object.
           const names = segs.filter((s) => typeof s === 'string');
           const candidates = [];
           for (let i = names.length - 1; i >= 0; i--) candidates.push(names.slice(i).join('.'));
-          if (typeof v.key === 'string') candidates.push(v.key);
+          // The object's own `key`, then each enclosing object's `key`
+          // (leader-card rows sit under cards[key=<stat>]).
+          for (let i = here.length - 1; i >= 0; i--) {
+            if (typeof here[i].key === 'string' && !candidates.includes(here[i].key)) candidates.push(here[i].key);
+          }
           const statKey = candidates.find((c2) => Object.prototype.hasOwnProperty.call(stats, c2));
           if (statKey === undefined) errors.push(`${where}: none of ${candidates.map((x) => `"${x}"`).join(', ') || '(no parent key)'} is listed in standard_scores.stats`);
           else checkField(where, statKey, cls.score, cls.peer, c, here);
