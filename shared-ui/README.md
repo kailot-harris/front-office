@@ -114,7 +114,7 @@ uses these yet; each phase issue wires them in.
   missed", `--fo-warning` on `--fo-warning-bg`) is added after hydration against the visitor's clock, so a
   static page that stops being rebuilt flags itself. Each sport keeps one thin wrapper that passes its
   season state and its source names; pages keep calling the wrapper.
-- Tests: `node --test tools/test_freshness.mjs`; `_test/DataFreshness.test.tsx`, synced to `web/tests/components/`.
+- Tests: `node --test tools/test_freshness.mjs`; `_test/FreshnessLine.test.tsx`, synced to `web/tests/components/`.
 - The live-feed fallback line is `LIVE_UNAVAILABLE` in `liveBudget.js` (#268), the same words on every sport
   and on the landing page.
 

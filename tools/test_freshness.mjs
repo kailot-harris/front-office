@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Freshness and source line helpers (shared-ui/freshness.js, front-office#267 D4).
 // The React line (shared-ui/DataFreshness.tsx) is tested in each sport by the synced
-// _test/DataFreshness.test.tsx. Usage: node --test tools/test_freshness.mjs
+// _test/FreshnessLine.test.tsx. Usage: node --test tools/test_freshness.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { join, dirname } from 'node:path';
