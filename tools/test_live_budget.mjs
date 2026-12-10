@@ -40,6 +40,14 @@ test('a missing or invalid config means live is off', () => {
   }
 });
 
+test('a missing config file reads and discards the error body', async () => {
+  let read = false;
+  const fake = async () => ({ ok: false, status: 404, text: async () => { read = true; return '<html>'; } });
+  const cfg = await budget.loadLiveConfig('/front-office/live-config.json', fake);
+  assert.equal(cfg.enabled, false);
+  assert.equal(read, true, 'an unread error body keeps the request open and blocks network idle');
+});
+
 test('deploy copies live-config.json to the site root', () => {
   const deploy = readFileSync(join(root, '.github', 'workflows', 'deploy.yml'), 'utf8');
   assert.match(deploy, /cp live-config\.json site\//);

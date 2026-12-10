@@ -137,7 +137,12 @@ export function parseLiveConfig(raw) {
 export async function loadLiveConfig(url, fetchImpl = (u, i) => fetch(u, i)) {
   try {
     const res = await fetchImpl(url, { cache: 'no-store' });
-    if (!res.ok) return parseLiveConfig(null);
+    if (!res.ok) {
+      // Read and discard the body: an unread error page keeps the request open, which holds
+      // a page out of network idle (the static e2e servers answer a missing config with 404.html).
+      await res.text().catch(() => {});
+      return parseLiveConfig(null);
+    }
     return parseLiveConfig(await res.json());
   } catch {
     return parseLiveConfig(null);
