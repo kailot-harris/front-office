@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "sport": "nba",
+  "season": "2026-27",
+  "game_id": "fixture-0001",
+  "game_date": "2026-12-01",
+  "generated_at": "2026-12-02T10:00:00Z",
+  "home_team": "HOM",
+  "away_team": "AWY",
+  "parts_available": { "offense": true, "defense_events": true, "defense_shared": true },
+  "home_wp_start": 0.6,
+  "home_wp_end": 1,
+  "neutral_importance_floor": 0.1,
+  "teams": [
+    { "team": "HOM", "side": "home", "wp_change": 0.4, "unattributed": -0.06 },
+    { "team": "AWY", "side": "away", "wp_change": -0.4, "unattributed": -0.05 }
+  ],
+  "players": [
+    { "player_id": "fx-a", "player_name": "Fixture Player A", "team": "HOM", "position": "G",
+      "wpa_offense": 0.3, "wpa_defense_events": 0.05, "wpa_defense_shared": 0.02, "wpa_total": 0.37,
+      "wpa_neutral_offense": 0.25, "wpa_neutral_defense_events": 0.04, "wpa_neutral_defense_shared": 0.02, "wpa_neutral_total": 0.31 },
+    { "player_id": "fx-b", "player_name": "Fixture Player B", "team": "HOM", "position": "F",
+      "wpa_offense": -0.1, "wpa_defense_events": 0.08, "wpa_defense_shared": 0.02, "wpa_total": 0.0,
+      "wpa_neutral_offense": -0.08, "wpa_neutral_defense_events": 0.05, "wpa_neutral_defense_shared": 0.01, "wpa_neutral_total": -0.02 },
+    { "player_id": "fx-c", "player_name": "Fixture Player C", "team": "HOM", "position": "C",
+      "wpa_offense": 0.12, "wpa_defense_events": -0.04, "wpa_defense_shared": 0.01, "wpa_total": 0.09,
+      "wpa_neutral_offense": 0.1, "wpa_neutral_defense_events": -0.03, "wpa_neutral_defense_shared": 0.01, "wpa_neutral_total": 0.08 },
+    { "player_id": "fx-d", "player_name": "Fixture Player D", "team": "AWY", "position": "G",
+      "wpa_offense": 0.1, "wpa_defense_events": -0.2, "wpa_defense_shared": -0.05, "wpa_total": -0.15,
+      "wpa_neutral_offense": 0.09, "wpa_neutral_defense_events": -0.15, "wpa_neutral_defense_shared": -0.04, "wpa_neutral_total": -0.1 },
+    { "player_id": "fx-e", "player_name": "Fixture Player E", "team": "AWY", "position": "F",
+      "wpa_offense": -0.12, "wpa_defense_events": -0.03, "wpa_defense_shared": -0.05, "wpa_total": -0.2,
+      "wpa_neutral_offense": -0.1, "wpa_neutral_defense_events": -0.02, "wpa_neutral_defense_shared": -0.04, "wpa_neutral_total": -0.16 }
+  ],
+  "moment_importance": {
+    "reference": 0.0125,
+    "peak": 4.0,
+    "peak_order": 4,
+    "moments": [
+      { "order": 0, "period": 1, "clock_sec": 720, "home_wp": 0.62, "importance": 0.8 },
+      { "order": 1, "period": 2, "clock_sec": 400, "home_wp": 0.45, "importance": 1.0 },
+      { "order": 2, "period": 3, "clock_sec": 300, "home_wp": 0.55, "importance": 1.2 },
+      { "order": 3, "period": 4, "clock_sec": 60, "home_wp": 0.3, "importance": 2.5 },
+      { "order": 4, "period": 4, "clock_sec": 5, "home_wp": 0.85, "importance": 4.0 },
+      { "order": 5, "period": 4, "clock_sec": 0, "home_wp": 1, "importance": 3.0 }
+    ]
+  },
+  "excitement": { "total_movement": 1.24, "lead_changes": 4 },
+  "biggest_swing": {
+    "order": 4,
+    "period": 4,
+    "clock_sec": 5,
+    "home_wp_before": 0.3,
+    "home_wp_after": 0.85,
+    "home_wp_change": 0.55,
+    "team": "HOM",
+    "player_ids": ["fx-a"],
+    "description": "Fixture Player A makes 26-foot three point jumper"
+  }
+}
