@@ -70,6 +70,7 @@ describe('Sidebar hub navigation (front-office#280)', () => {
     ['/matchups/', 'Today'],
     ['/players/', 'Players'],
     ['/spatial/', 'Players'],
+    ['/rotation-bullpen/', 'Players'],
     ['/offseason/', 'Roster & Payroll'],
     ['/retrospective/', 'Model'],
     ['/gallery/', 'Model'],

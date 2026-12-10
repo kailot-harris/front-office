@@ -43,6 +43,7 @@ const cases: [string, string, string][] = [
   ['/player-dna/', 'players', 'DNA'],
   ['/clutch/', 'players', 'Clutch'],
   ['/spatial/', 'players', 'Spatial Charts'],
+  ['/rotation-bullpen/', 'players', 'Rotation & Bullpen'],
   ['/cap-sheet/', 'roster-payroll', 'Payroll & Cap'],
   ['/offseason/', 'roster-payroll', 'Offseason'],
   ['/coaches/', 'roster-payroll', 'Coaching'],

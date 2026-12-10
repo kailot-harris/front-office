@@ -18,6 +18,7 @@ import { FO_TEAMS_KEY, serializeMyTeams, type FollowedTeam } from '@/components/
 import { StandingsClient } from '@/components/StandingsClient';
 import { PlayoffContendersBoxWhisker } from '@/components/PlayoffContendersBoxWhisker';
 import { PostseasonOpsClient } from '@/components/PostseasonOpsClient';
+import { BullpenWorkloadPanel } from '@/components/rotationBullpen/BullpenWorkloadPanel';
 import { CapSheetClient } from '@/components/CapSheetClient';
 import { VariantsClient } from '@/components/VariantsClient';
 import { RetrospectiveClient } from '@/components/RetrospectiveClient';
@@ -64,6 +65,7 @@ const VIEWS: Record<string, () => JSX.Element> = {
   'standings visualizer': () => <StandingsClient teams={teams} mediaItems={[]} initialTab="visualizer" />,
   'box-whisker chart': () => <PlayoffContendersBoxWhisker teams={teams} />,
   postseason: () => <PostseasonOpsClient data={postseasonOps} worldSeries={worldSeries} />,
+  'bullpen workload': () => <BullpenWorkloadPanel rows={postseasonOps.bullpen_status} />,
   'payroll ledger': () => (
     <PlayerDetailProvider>
       <CapSheetClient overview={cbt} />
@@ -164,7 +166,7 @@ describe('a followed MLB team is marked', () => {
     expect(median.style.boxShadow).toContain('var(--fo-text)');
   });
 
-  it.each(['postseason', 'payroll ledger', 'variants'])('in the %s team table', (name) => {
+  it.each(['postseason', 'bullpen workload', 'payroll ledger', 'variants'])('in the %s team table', (name) => {
     store([NYY]);
     renderEl(VIEWS[name]());
     const rows = followedRows();

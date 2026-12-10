@@ -80,6 +80,13 @@ DM_COVERAGE_EXTRACTORS <- list(
       if (length(d)) max(d) else NA_character_
     }
   ),
+  # Rotation & Bullpen (front-office#290): latest regular-season game date in the content.
+  "rotation_bullpen.json" = list(
+    field = "through_date",
+    fn = function(j) {
+      if (.dm_is_ymd(j$through_date)) substr(j$through_date, 1L, 10L) else NA_character_
+    }
+  ),
   "player_leaders.json" = list(
     field = "through_date",
     fn = function(j) {
@@ -131,15 +138,16 @@ DM_DESCRIPTIONS <- list(
   "playoff_series_matchups.json"     = "Playoff series matchups and simulated series outcomes (Playoff Simulator page).",
   "projections_diagnostics.json"     = "Forecast accuracy grading against actual results (Diagnostics page).",
   "projections_models_metadata.json" = "Descriptions and settings of the forecast models.",
-  "projections_postseason_ops.json"  = "Simulated postseason bracket and bullpen workload status (Postseason & Bullpen page).",
+  "projections_postseason_ops.json"  = "Simulated postseason bracket and bullpen workload status (Postseason and Rotation & Bullpen pages).",
   "projections_season_players.json"  = "Player season projections (Player Ratings & Projections page).",
+  "rotation_bullpen.json"            = "Starting rotation, bullpen roles and when relievers were used, and lineups by batting slot and position for one regular season (Rotation & Bullpen page).",
   "projections_season_teams.json"    = "Team season projections from the season simulation: projected wins, playoff and title chances (Season Standings page).",
   "spatial_index.json"               = "List of players with Statcast spatial data, with sample sizes (Spatial Analytics page).",
   "statcast_spatial_analytics.json"  = "Statcast spray charts, strike-zone, pitch movement and defensive positioning summaries (Spatial Analytics page).",
   "teams_index.json"                 = "List of MLB teams with their abbreviations and names, for choosing teams to follow (My Teams).",
   "variant_comparison.json"          = "Side-by-side results of alternative model versions (Model Variants page).",
   "visual_media_index.json"          = "Index of charts and animations (Visual Gallery page).",
-  "world_series.json"                = "World Series schedule, games and results (Postseason & Bullpen page)."
+  "world_series.json"                = "World Series schedule, games and results (Postseason page)."
 )
 
 DM_NOT_GAME_DATED <- c(

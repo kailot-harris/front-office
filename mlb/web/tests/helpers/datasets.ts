@@ -86,6 +86,8 @@ export const EXPECTED_DATA_FILES = [
   'teams_index.json',
   // Coaching staffs and manager records (front-office#291), build_coaching_dataset.R.
   'coaching_staffs.json',
+  // Rotation & Bullpen page (front-office#290), mlb_rotation_bullpen.R.
+  'rotation_bullpen.json',
 ] as const;
 
 /** Optional Statcast spatial artifacts written when Statcast caches are present, and offseason monitor. */

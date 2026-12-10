@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import manifest from '../../lib/fo-shared.json';
 
@@ -15,9 +15,10 @@ const WEB = path.resolve(__dirname, '../..');
 const entries = Object.entries(manifest.files as Record<string, string>);
 
 describe('Front Office shared UI (fo-shared)', () => {
-  it('lists every file in components/fo-shared and nothing else', () => {
-    const onDisk = readdirSync(path.join(WEB, 'components/fo-shared'))
-      .map((f) => `components/fo-shared/${f}`)
+  it('lists every file in components/fo-shared (subfolders included) and nothing else', () => {
+    const onDisk = (readdirSync(path.join(WEB, 'components/fo-shared'), { recursive: true }) as string[])
+      .filter((f) => statSync(path.join(WEB, 'components/fo-shared', f)).isFile())
+      .map((f) => `components/fo-shared/${f.split(path.sep).join('/')}`)
       .sort();
     const listed = entries.map(([to]) => to).filter((to) => to.startsWith('components/fo-shared/')).sort();
     expect(listed).toEqual(onDisk);
