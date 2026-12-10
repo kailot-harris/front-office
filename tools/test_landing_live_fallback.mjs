@@ -2,7 +2,7 @@
 // Browser test for the landing page's live scores when ESPN fails (front-office#268).
 // Serves the page with tools/serve_landing_preview.mjs on the tools/fixtures/landing data,
 // pins the clock to the fixture slate (so the NBA Today list polls ESPN) and checks:
-//   1. ESPN aborted: one request plus one retry, then the muted fallback line, the published
+//   1. ESPN aborted: one request per date and no immediate retry (front-office#350), then the muted fallback line, the published
 //      rows still listed, and no console errors or warnings from the page.
 //   2. ESPN answering: each scoreboard date is requested once.
 // Chrome prints its own "Failed to load resource" line for each failed request; page code
@@ -68,7 +68,7 @@ async function openLanding(handler) {
   return { context, page, requests, messages, browserNetworkLines };
 }
 
-test('landing: a failed ESPN fetch is retried once, then shows the fallback line with no console errors', async () => {
+test('landing: a failed ESPN fetch is not retried at once (backoff, front-office#350) and shows the fallback line with no console errors', async () => {
   const { context, page, requests, messages, browserNetworkLines } = await openLanding((r) => r.abort('failed'));
   try {
     const note = page.locator('#dg-today-body .dg-live-unavailable');
@@ -76,8 +76,8 @@ test('landing: a failed ESPN fetch is retried once, then shows the fallback line
     assert.equal(await note.textContent(), FALLBACK);
     // The published rows stay listed.
     assert.ok((await page.locator('#dg-today-body .dg-list li').count()) >= digest.today.length);
-    // One request plus one retry per date.
-    assert.equal(requests.length, 2 * ymds.length, requests.join('\n'));
+    // One request per date; the next try waits for the 30 s backoff (front-office#350).
+    assert.equal(requests.length, ymds.length, requests.join('\n'));
     assert.deepEqual(messages, []);
     assert.ok(browserNetworkLines.length <= requests.length);
   } finally {
