@@ -36,6 +36,11 @@ export interface TrackRecordProps {
   sportLabel: string;
   /** The sport's model methodology page, relative to its basePath. */
   methodologyHref: string;
+  /**
+   * The sport's Diagnostics page, relative to its basePath. When given, the tab links to it
+   * for the breakdowns it leaves out. Pass it only where Diagnostics grades the same forecasts.
+   */
+  detailHref?: string;
 }
 
 const pad = (n: number): string => String(n).padStart(2, '0');
@@ -184,14 +189,27 @@ export function calibrationSentence(bins: CalibrationBin[]): string | null {
 
 const card = 'rounded-xl border border-slate-800 bg-slate-900/30 p-4 sm:p-5';
 
-export function TrackRecordTab({ ledger, sportLabel, methodologyHref }: TrackRecordProps): JSX.Element {
+const linkStyle = { color: 'var(--fo-link, var(--fo-accent-text))' };
+
+export function TrackRecordTab({ ledger, sportLabel, methodologyHref, detailHref }: TrackRecordProps): JSX.Element {
   const methodology = (
-    <p className="text-sm text-slate-400" data-testid="track-record-methodology">
-      <Link href={methodologyHref} className="font-semibold underline underline-offset-2" style={{ color: 'var(--fo-link, var(--fo-accent-text))' }}>
-        How the model and these figures are measured
-      </Link>
-      . A forecast counts as made before the game only if its timestamp is earlier than the scheduled start.
-    </p>
+    <div className="space-y-1 text-sm text-slate-400">
+      <p data-testid="track-record-methodology">
+        <Link href={methodologyHref} className="font-semibold underline underline-offset-2" style={linkStyle}>
+          How the model and these figures are measured
+        </Link>
+        . A forecast counts as made before the game only if its timestamp is earlier than the scheduled start.
+      </p>
+      {detailHref ? (
+        <p data-testid="track-record-detail-link">
+          The same forecasts are broken down in more detail on{' '}
+          <Link href={detailHref} className="font-semibold underline underline-offset-2" style={linkStyle}>
+            Diagnostics
+          </Link>
+          .
+        </p>
+      ) : null}
+    </div>
   );
 
   if (!ledger) {
@@ -289,8 +307,8 @@ export function TrackRecordTab({ ledger, sportLabel, methodologyHref }: TrackRec
         <aside className={card} data-testid="track-record-backtest">
           <h2 className="text-lg font-bold text-slate-100">Hindsight: backtest</h2>
           <p className="mt-1 text-sm text-slate-400">
-            The same model run on games after they were played. Useful for checking the method, but it is hindsight, not a
-            forecast record.
+            Forecasts for this season&apos;s games that were rebuilt after the games had started, so they are hindsight,
+            not part of the forecast record.
           </p>
           {b.games === 0 ? (
             <p className="mt-3 text-sm text-slate-300" data-testid="track-record-backtest-empty">
