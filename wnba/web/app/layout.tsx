@@ -20,7 +20,7 @@ import { SPORT_CONFIG } from '@/lib/foSportConfig';
 // the origin; BASE_PATH supplies /front-office/wnba, because Next's basePath does
 // not rewrite hand-written paths like the image below. No canonical or og:url is
 // set here: this layout wraps every route, and both would point them all at home.
-const SOCIAL_TITLE = 'WNBA Analytics: Projections, Player DNA & 2026 Bracket';
+const SOCIAL_TITLE = 'WNBA Analytics: Projections, Player DNA & Postseason';
 const SOCIAL_DESCRIPTION =
   'Season projections for all 15 WNBA teams with RAPM-based player models, shot charts, coaching impact, the 2026 bracket and a weekly off-season monitor.';
 const SOCIAL_IMAGE = `${BASE_PATH}/social/og-card.png`;
@@ -107,7 +107,7 @@ export default function RootLayout({
           <footer className="border-t border-slate-800 bg-surface-raised/50 py-8 text-center text-xs text-slate-400 font-sans">
             <div className="max-w-7xl mx-auto px-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-2">
               <span>WNBA Analytics — pipeline-driven season projections</span>
-              <span>Standings &bull; RAPM &bull; Player DNA & Projections &bull; Playoff Bracket</span>
+              <span>Standings &bull; RAPM &bull; Player DNA & Projections &bull; Postseason</span>
             </div>
             <FoThemeSwitcher />
           </footer>

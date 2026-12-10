@@ -14,7 +14,7 @@ import { getMatchupsData, getPayloadGeneratedAt } from '@/lib/data';
 import { buildGameIdIndex } from '@/components/gameDetail/gameContext';
 
 export const metadata = {
-  title: '2026 Playoff Bracket: Prediction vs Result',
+  title: '2026 Postseason: Prediction vs Result',
   description:
     "The 2026 WNBA postseason round by round, with the model's prediction for each series shown beside how that series actually resolved.",
 };
@@ -159,7 +159,7 @@ function hasTrajectoryMedia(season: number): boolean {
   );
 }
 
-export default function Bracket2026Page() {
+export default function PostseasonPage() {
   const bracket = getBracket();
   const finals = getFinalsGames();
   const backtest = getFinalsBacktest();

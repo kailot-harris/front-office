@@ -226,7 +226,7 @@ export interface PlayoffBracketSeason {
 // Finals per-game predictions (GitHub issue #94)
 // Produced by build_finals_game_predictions.R, shipped by export_web_json.R as
 // public/data/finals_game_predictions_<season>.json. Rendered as the Finals-only
-// section of the /bracket-2026 route, beside (not inside) the per-series bracket
+// section of the /postseason route, beside (not inside) the per-series bracket
 // tree above.
 //
 // The grain is one row per GAME of a single best-of-7, where BracketSeries above

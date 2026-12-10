@@ -23,8 +23,8 @@ const CASES: [string, string, string | null][] = [
   ['/teams/', 'standings-playoffs', 'Standings'],
   [`/teams/${FIRST_TEAM}/`, 'standings-playoffs', 'Standings'],
   ['/playoffs/', 'standings-playoffs', 'Playoff Simulator'],
-  ['/bracket-2026/', 'standings-playoffs', 'Postseason'],
-  ['/bracket-2026/methodology/', 'standings-playoffs', 'Postseason'],
+  ['/postseason/', 'standings-playoffs', 'Postseason'],
+  ['/postseason/methodology/', 'standings-playoffs', 'Postseason'],
   // Today holds only Matchups, so it shows no tab bar.
   ['/matchups/', 'today', null],
   ['/matchups/methodology/', 'today', null],

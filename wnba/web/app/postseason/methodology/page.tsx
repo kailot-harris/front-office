@@ -3,13 +3,13 @@ import { Metadata } from 'next';
 import { MethodologyPage, MethodologySection } from '@/components/MethodologyNotes';
 
 export const metadata: Metadata = {
-  title: '2026 Bracket Methodology',
+  title: 'Postseason Methodology',
   description: 'How each round of the 2026 WNBA playoff bracket was predicted: archived forecasts and after-the-fact reconstructions.',
 };
 
-export default function Bracket2026MethodologyPage() {
+export default function PostseasonMethodologyPage() {
   return (
-    <MethodologyPage title="2026 Bracket: methodology" backHref="/bracket-2026/" backLabel="Back to 2026 Bracket">
+    <MethodologyPage title="Postseason: methodology" backHref="/postseason/" backLabel="Back to Postseason">
       <MethodologySection id="rounds" title="How each round was predicted">
         <p>
           Every 2026 postseason series, with the model&apos;s prediction beside the outcome, newest round first. The

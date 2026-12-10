@@ -3,7 +3,7 @@ import path from 'path';
 import { describe, it, expect } from 'vitest';
 
 /**
- * Presentation-order contract for /bracket-2026 (#98): the page reads
+ * Presentation-order contract for /postseason (#98): the page reads
  * newest-round-first, and the Finals tables/animation are rendered as the
  * Finals round's own content rather than as siblings below the whole tree.
  *
@@ -12,7 +12,7 @@ import { describe, it, expect } from 'vitest';
  */
 const WEB_ROOT = path.join(__dirname, '..', '..');
 const CLIENT = path.join(WEB_ROOT, 'components', 'PlayoffBracket2026Client.tsx');
-const PAGE = path.join(WEB_ROOT, 'app', 'bracket-2026', 'page.tsx');
+const PAGE = path.join(WEB_ROOT, 'app', 'postseason', 'page.tsx');
 
 describe('2026 bracket page ordering contract', () => {
   const client = fs.readFileSync(CLIENT, 'utf-8');

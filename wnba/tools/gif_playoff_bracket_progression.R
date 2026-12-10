@@ -33,7 +33,7 @@
 # mark_series_complete(), which checks the round's real win threshold, not
 # just "ran out of recorded games") is TRUE as of that date -- so an
 # in-progress series (e.g. a Finals at 1 game) is shown leading, never
-# "won", matching the web /bracket-2026 route's own "leads" vs. "won"
+# "won", matching the web /postseason route's own "leads" vs. "won"
 # convention described in that script's header.
 #
 # Bracket tree structure (which Round 1 winners feed which Semifinal, etc.)

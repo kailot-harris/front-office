@@ -12,7 +12,7 @@ import { routesInScope } from './routes';
  */
 const ROUTES = [
   '/',
-  '/bracket-2026/',
+  '/postseason/',
   '/cap-sheet/',
   '/clutch/',
   '/coaches/',

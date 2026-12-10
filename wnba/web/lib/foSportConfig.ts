@@ -28,7 +28,7 @@ export const SPORT_CONFIG: HubConfig = {
     hub('standings-playoffs', 'standings', [
       { label: 'Standings', href: '/', matches: ['/methodology', '/teams'] },
       { label: 'Playoff Simulator', href: '/playoffs' },
-      { label: 'Postseason', href: '/bracket-2026' },
+      { label: 'Postseason', href: '/postseason' },
     ]),
     hub('players', 'players', [
       { label: 'Ratings', href: '/players' },

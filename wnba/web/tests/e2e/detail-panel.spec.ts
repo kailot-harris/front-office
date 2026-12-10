@@ -132,7 +132,7 @@ test.describe('game detail panel on /matchups', () => {
   });
 
   test('a Finals game link on the bracket page opens the game in the panel', async ({ page }) => {
-    await page.goto(`${BASE}/bracket-2026/`, { waitUntil: 'networkidle' });
+    await page.goto(`${BASE}/postseason/`, { waitUntil: 'networkidle' });
     const link = page.getByTestId('finals-game-link').first();
     test.skip((await link.count()) === 0, 'no Finals game with a matchups id');
     const id = await link.getAttribute('data-game-id');

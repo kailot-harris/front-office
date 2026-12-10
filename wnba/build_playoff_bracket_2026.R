@@ -5,7 +5,7 @@
 # (cache/playoff_bracket_<CURRENT_SEASON>.rds): the current season's playoff
 # bracket with, for every series, the resolved result AND the model prediction
 # for that series side by side. Consumed by export_web_json.R, which ships it to
-# web/public/data/playoff_bracket_2026.json for the Next.js /bracket-2026 route.
+# web/public/data/playoff_bracket_2026.json for the Next.js /postseason route.
 #
 # WHY THIS IS A SEPARATE SCRIPT rather than more code inside export_web_json.R:
 # export_web_json.R is an exporter. Every other payload it builds is a

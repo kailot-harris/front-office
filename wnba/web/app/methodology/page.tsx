@@ -14,7 +14,7 @@ const SUB_PAGES: { href: string; label: string }[] = [
   { href: '/variants/methodology/', label: 'Variants' },
   { href: '/clutch/methodology/', label: 'Clutch' },
   { href: '/defense/methodology/', label: 'Defense' },
-  { href: '/bracket-2026/methodology/', label: '2026 Bracket' },
+  { href: '/postseason/methodology/', label: 'Postseason' },
   { href: '/offseason/methodology/', label: 'Offseason Monitor' },
   { href: '/coaches/methodology/', label: 'Coaches' },
 ];
