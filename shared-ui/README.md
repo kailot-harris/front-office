@@ -32,7 +32,7 @@ Shared UI for the C1 hub navigation, the E2 detail pattern
   Definitions match each sport's `projections_diagnostics.json` genuine block.
 - Minimums (owner, 2026-12-09): 50 genuine results before the Track record headline shows,
   10 finished games before a team's section shows.
-- `TrackRecord.tsx`: the Model hub "Track record" tab (SB-6, #299). Each sport adds a server page
+- `TrackRecord.tsx`: the Model hub "Track record" tab (SB-6, #299). Withdrawn from all four sites on 2026-12-10 (owner) pending major improvements: no sport has the page or the tab now; the component and `ledgerStats.ts` stay for the rework. Each sport adds a server page
   `web/app/track-record/page.tsx` that reads `public/data/forecast_ledger.json` and renders
   `<TrackRecordTab ledger sportLabel methodologyHref />`, plus one `{ label: 'Track record', href: '/track-record' }`
   tab in its `model` hub in `lib/foSportConfig.ts`. `ledgerSeasonStatus()` decides the out-of-season state.
