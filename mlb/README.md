@@ -72,6 +72,24 @@ The pipeline includes pre-configured automation for Windows Task Scheduler and d
 - **Runner**: `scripts/run_pipeline_task.ps1`
 - **Schedule Definition**: `scripts/mlb_pipeline_task.xml` (runs twice daily at 11:00 AM and 5:00 PM local time, logging to `logs/scheduled_runs.log`).
 
+### 6. Aggregator checks: forecast ledger and Win Probability Added
+The front-office site's deploy checks every sport's `web/public/data/forecast_ledger.json` (gate 5) and `player_wpa.json` + `wpa_games/` (gate 6). One sport's bad file used to block the deploy for all four, so this repo runs the same two checks itself first (front-office#357):
+
+- **Vendored, pinned copies.** `tools/fo-contract-checks/scripts/` and `schemas/` are byte-for-byte copies from kailot-harris/front-office. `tools/fo-contract-checks/manifest.json` records the front-office commit and each file's sha256; `tests/testthat/test-fo-contract-checks-vendor.R` and the CI step `node tools/fo-contract-checks/sync.mjs --verify` fail if a copy changes. Never edit the copies.
+- **Run them by hand:**
+  ```bash
+  node tools/fo-contract-checks/scripts/forecast_ledger_check.mjs --sport mlb --repo .
+  node tools/fo-contract-checks/scripts/wpa_check.mjs --sport mlb --repo .
+  ```
+  Exit 0 is ok, 1 is a failure, 2 is bad arguments. Until this repo publishes WPA files, the WPA check passes with a warning.
+- **Publish step.** `tools/publish_web.R` assertion J runs both checks before anything else. A failing ledger, or failing WPA files, is put back to its last committed version (`git checkout HEAD --` on those paths only; the rejected copy is kept in `logs/fo_contract_rejected/`), the reason is printed, and the rest of the payload publishes. Assertions A, F and H list a restored file as `[HELD BACK]` instead of stale. If the committed version fails too, the publish is blocked.
+- **CI.** The `fo-contract-checks` job in `.github/workflows/ci.yml` runs both checks on the committed files with 30 commits of history (the ledger check compares with up to 20).
+- **Updating the pin.** After a change to the checks lands in front-office, re-pin in its own commit:
+  ```bash
+  node tools/fo-contract-checks/sync.mjs <40-character front-office commit sha>
+  ```
+  This downloads the six files at that commit and rewrites `manifest.json`. Then run `Rscript -e "testthat::test_dir('tests/testthat', filter = 'fo-contract')"`.
+
 ---
 
 ## Detailed Documentation & Research
