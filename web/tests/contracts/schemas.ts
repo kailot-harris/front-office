@@ -108,6 +108,51 @@ function projectionScoreFields<K extends string>(keys: readonly K[]) {
   }
   return out;
 }
+/** Same four fields in camelCase files: <key>PercentileLeague, <key>ZLeague,
+ *  <key>PercentilePosition, <key>ZPosition (clutch and defense profiles). */
+function camelScoreFields<K extends string>(keys: readonly K[]) {
+  const out: Record<string, typeof pctl | typeof zval> = {};
+  for (const k of keys) {
+    out[`${k}PercentileLeague`] = pctl;
+    out[`${k}ZLeague`] = zval;
+    out[`${k}PercentilePosition`] = pctl;
+    out[`${k}ZPosition`] = zval;
+  }
+  return out;
+}
+/** ZS-1 standard_scores block (convention 3.6; aggregator schemas/standard_scores.schema.json). */
+const ssCount = z.number().int().min(0);
+export const StandardScoreStatSchema = z
+  .object({
+    z_type: z.enum(['plain', 'log', 'sqrt', 'logit', 'normal_score']),
+    lower_is_better: z.boolean(),
+    peer_groups: z
+      .object({ league: ssCount.optional(), position: z.record(ssCount).optional() })
+      .strict(),
+    sample_unit: z.string().min(1),
+    sample_minimum: num.min(0).nullable(),
+    split_half_agreement: num.min(-1).max(1).nullable(),
+    status: z.enum(['ranked', 'early_read', 'hidden', 'pending_335']),
+    basis: z.enum(['observed', 'projection']).optional(),
+  })
+  .strict();
+export const StandardScoresBlockSchema = z
+  .object({
+    convention_version: z.literal(1),
+    season: z.string().regex(/^\d{4}(-\d{2})?$/),
+    outlier_abs_z: num.positive(),
+    stats: z.record(StandardScoreStatSchema),
+  })
+  .strict();
+/** Stats with ZS-1 fields on the Clutch and Defense profiles (front-office#383). */
+export const CLUTCH_SS_STATS = [
+  'clutchTsPct', 'tsDelta', 'clutchUsgPct', 'usciScore', 'unassistedFgmPct', 'clutchPpp',
+  'tovFragility', 'cDwpa', 'cDwpaEvent', 'cDwpaOnCourt', 'cDwpaHybrid',
+  'shotBreakdownRimPct', 'shotBreakdownMidPct', 'shotBreakdownThreePct',
+] as const;
+export const DEFENSE_SS_STATS = [
+  'dRapm', 'rimDfgDelta', 'rimDeterrenceIndex', 'poaNavigation', 'versatilityScore',
+] as const;
 
 export const PlayerProjectionSchema = z
   .object({
@@ -552,6 +597,8 @@ export const SeasonWindowSchema = z
     throughDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     generatedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/),
     rapmSeason: seasonLabel.optional(),
+    // ZS-1 metadata block (front-office#383); clutch and defense files carry it.
+    standard_scores: StandardScoresBlockSchema.optional(),
   })
   .strict();
 /** Defense and Player DNA publish ridge RAPM fit on another season, so rapmSeason is required there. */
@@ -617,6 +664,8 @@ export const ClutchProfileSchema = z
         three: ShotZoneStatsSchema,
       })
       .strict(),
+    // ZS-1 percentile and z fields (front-office#383); optional, null unless ranked.
+    ...camelScoreFields(CLUTCH_SS_STATS),
   })
   .strict();
 
@@ -685,6 +734,8 @@ export const DefensiveProfileSchema = z
       .object({ pgPct: pct, sgPct: pct, sfPct: pct, pfPct: pct, cPct: pct })
       .strict()
       .nullable(),
+    // ZS-1 percentile and z fields (front-office#383); optional, null unless ranked.
+    ...camelScoreFields(DEFENSE_SS_STATS),
   })
   .strict();
 

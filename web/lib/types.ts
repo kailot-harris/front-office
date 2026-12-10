@@ -687,3 +687,23 @@ export interface RotationLeagueEstimatesFile {
   missing_teams: string[];
   options: RotationLeagueEstimatesOption[];
 }
+
+/** One stat in a ZS-1 `standard_scores` block (convention 3.6, front-office#383). */
+export interface StandardScoreStat {
+  z_type: 'plain' | 'log' | 'sqrt' | 'logit' | 'normal_score';
+  lower_is_better: boolean;
+  peer_groups: { league?: number; position?: Record<string, number> };
+  sample_unit: string;
+  sample_minimum: number | null;
+  split_half_agreement: number | null;
+  status: 'ranked' | 'early_read' | 'hidden' | 'pending_335';
+  basis?: 'observed' | 'projection';
+}
+
+/** ZS-1 `standard_scores` metadata block (convention 3.6, front-office#383). */
+export interface StandardScoresBlock {
+  convention_version: 1;
+  season: string;
+  outlier_abs_z: number;
+  stats: Record<string, StandardScoreStat>;
+}

@@ -1,3 +1,5 @@
+import type { StandardScoresBlock } from './types';
+
 /**
  * Data window stamped by the clutch, defense and Player DNA builders
  * (front-office#191). Every field is read from the published JSON; pages never
@@ -12,6 +14,8 @@ export interface SeasonWindow {
   generatedAt: string;
   /** Season the ridge RAPM input was fit on; present only when it can differ from `season`. */
   rapmSeason?: string;
+  /** ZS-1 metadata for the profiles' percentile and z fields (front-office#383). */
+  standard_scores?: StandardScoresBlock;
 }
 
 /** Window of the payloads that publish ridge RAPM (defense, Player DNA): rapmSeason is always present. */
