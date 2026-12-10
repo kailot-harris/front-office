@@ -10,11 +10,12 @@ import React, { useMemo, useState } from 'react';
 import type { BoxPlayer, BoxTeam, LiveGame, LivePlay } from '@/lib/live/espnAdapter';
 import { formatClock, gameSecondsAt, periodEndGameSec, periodLabel, periodStartGameSec, REGULATION_GAME_SEC } from '@/lib/live/liveClock';
 import { advancedPlayers, advancedTeams, teamTotals } from '@/lib/live/boxStats';
-import { keyMoments, playWps, SWING_COUNT, type KeyMoments, type PlayKind, type Run } from '@/lib/live/keyMoments';
+import { keyMomentsFromWps, keyMomentsWithoutWp, playWps, SWING_COUNT, type KeyMoments, type PlayKind, type Run } from '@/lib/live/keyMoments';
+import { LiveWpMethodLink } from './LiveWpMethodLink';
 import type { PossessionContext, PossessionParams } from '@/lib/live/possession';
 import { buildRotation, maxAbsPlusMinus, onCourtNow, type TeamRotation } from '@/lib/live/rotation';
 import { hotCold, type SeasonLine } from '@/lib/live/hotCold';
-import { computeInjuryAdjustment, type LivePlayerValues } from '@/lib/live/liveWp';
+import { computeInjuryAdjustment, type LivePlayerValues } from '@/components/fo-shared/live/wp/nbaLiveWp';
 import { computeExcitementIndex } from '@/lib/live/excitement';
 import { useLiveSummary } from './useLiveFeed';
 import { PlayerName } from '@/components/playerDetail/PlayerName';
@@ -34,8 +35,9 @@ export interface GameDetailProps {
   live: LiveGame;
   homeAbbr: string;
   awayAbbr: string;
-  margin: number;
-  sigma: number;
+  /** Pre-game margin the live model starts from; null: no projection, so no win probability is shown. */
+  margin: number | null;
+  sigma: number | null;
   /** Possession term inputs; without them the curve and key moments are score-only. */
   possession?: PossessionParams;
   /** R-exported player values for late scratch & official ruled-out adjustments (#352). */
@@ -61,11 +63,13 @@ function nowGameSec(live: LiveGame): number {
   return gameSecondsAt(Math.max(1, live.period), live.clockSec);
 }
 
-function WholeGameCurve({ plays, margin, sigma, ctx, label }: { plays: LivePlay[]; margin: number; sigma: number; ctx: PossessionContext | null; label: string }) {
+function WholeGameCurve({ plays, margin, sigma, ctx, label }: { plays: LivePlay[]; margin: number | null; sigma: number | null; ctx: PossessionContext | null; label: string }) {
   const pts = useMemo(() => {
     const sorted = [...plays].sort((a, b) => a.order - b.order);
-    const { wps } = playWps(sorted, margin, sigma, ctx);
-    return sorted.map((p, i) => ({ x: gameSecondsAt(p.period, p.clockSec), y: wps[i] }));
+    const series = playWps(sorted, margin, sigma, ctx);
+    // No figure from the shared model: no curve (nothing is filled in).
+    if (!series) return [];
+    return sorted.map((p, i) => ({ x: gameSecondsAt(p.period, p.clockSec), y: series.wps[i] }));
   }, [plays, margin, sigma, ctx]);
   if (pts.length < 2) return null;
   const maxX = Math.max(REGULATION_GAME_SEC, ...pts.map((p) => p.x));
@@ -83,11 +87,17 @@ function WholeGameCurve({ plays, margin, sigma, ctx, label }: { plays: LivePlay[
   );
 }
 
-function FlowTab({ plays, margin, sigma, ctx, homeAbbr }: { plays: LivePlay[]; margin: number; sigma: number; ctx: PossessionContext | null; homeAbbr: string }) {
+function FlowTab({ plays, margin, sigma, ctx, homeAbbr }: { plays: LivePlay[]; margin: number | null; sigma: number | null; ctx: PossessionContext | null; homeAbbr: string }) {
   const recent = plays.filter((p) => p.type !== 'Substitution').slice(-12).reverse();
+  const hasWp = margin != null && sigma != null;
   return (
     <div className="space-y-2">
-      <div className="text-[11px] text-slate-500 font-mono">{homeAbbr} win probability, whole game (above the line favors {homeAbbr})</div>
+      {hasWp && (
+        <div className="text-[11px] text-slate-500 font-mono flex flex-wrap items-center gap-x-2">
+          <span>{homeAbbr} win probability, whole game (above the line favors {homeAbbr})</span>
+          <LiveWpMethodLink testId="live-detail-wp-method" />
+        </div>
+      )}
       <WholeGameCurve plays={plays} margin={margin} sigma={sigma} ctx={ctx} label={`${homeAbbr} win probability over the whole game`} />
       <ul className="text-xs text-slate-300 space-y-0.5">
         {recent.map((p) => (
@@ -273,9 +283,15 @@ const KIND_LABEL: Record<PlayKind, string> = {
   other: 'Play',
 };
 
-function MomentsTab({ plays, margin, sigma, ctx, homeAbbr, awayAbbr }: { plays: LivePlay[]; margin: number; sigma: number; ctx: PossessionContext | null; homeAbbr: string; awayAbbr: string }) {
-  const km = useMemo(() => keyMoments(plays, margin, sigma, SWING_COUNT, ctx), [plays, margin, sigma, ctx]);
-  return <KeyMomentsView km={km} possessionAware={ctx != null} homeAbbr={homeAbbr} awayAbbr={awayAbbr} />;
+function MomentsTab({ plays, margin, sigma, ctx, homeAbbr, awayAbbr }: { plays: LivePlay[]; margin: number | null; sigma: number | null; ctx: PossessionContext | null; homeAbbr: string; awayAbbr: string }) {
+  const { km, noWp } = useMemo(() => {
+    const sorted = [...plays].sort((a, b) => a.order - b.order);
+    const series = playWps(sorted, margin, sigma, ctx);
+    return series
+      ? { km: keyMomentsFromWps(sorted, series, SWING_COUNT, ctx), noWp: false }
+      : { km: keyMomentsWithoutWp(sorted, SWING_COUNT), noWp: true };
+  }, [plays, margin, sigma, ctx]);
+  return <KeyMomentsView km={km} possessionAware={ctx != null} homeAbbr={homeAbbr} awayAbbr={awayAbbr} noWp={noWp} />;
 }
 
 /**
@@ -564,12 +580,14 @@ export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, po
     () => computeInjuryAdjustment(summary.injuries, playerValues, live.home.espnId, live.away.espnId),
     [summary.injuries, playerValues, live.home.espnId, live.away.espnId],
   );
-  const effectiveMargin = margin + injuryAdj.netHomeAdj;
+  // The shared model's injury term, folded into the margin (margin + injuryAdj, as liveHomeWp does).
+  const effectiveMargin = margin == null ? null : margin + injuryAdj.netHomeAdj;
   const excitement = useMemo(() => {
     if (summary.plays.length < 2) return null;
     const sorted = [...summary.plays].sort((a, b) => a.order - b.order);
-    const { wps } = playWps(sorted, effectiveMargin, sigma, ctx);
-    return computeExcitementIndex(wps.map((y) => ({ y })));
+    const series = playWps(sorted, effectiveMargin, sigma, ctx);
+    if (!series) return null;
+    return computeExcitementIndex(series.wps.map((y) => ({ y })));
   }, [summary.plays, effectiveMargin, sigma, ctx]);
   const nowSec = nowGameSec(live);
   // Away team first, matching the "AWAY @ HOME" order used on the cards.

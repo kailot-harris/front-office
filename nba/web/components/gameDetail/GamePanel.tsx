@@ -30,6 +30,7 @@ import {
 } from '@/components/gameDetail/GameDetailSections';
 import { useGameDetailFetch } from '@/components/gameDetail/useGameDetailFetch';
 import { GameFlowTab } from '@/components/flow/GameFlowTab';
+import { LiveResultStrip } from '@/components/live/LiveResultStrip';
 
 export const BASIS_LABEL: Record<ProjectionBasis, { short: string; tone: string }> = {
   logged_model_margin: {
@@ -280,6 +281,22 @@ export const GamePanel: React.FC<GamePanelProps> = ({ matchup, slateLabel }) => 
           </span>
         )}
       </div>
+
+      {/* ESPN's live score, or its final before the published data has it (front-office#351). */}
+      {!matchupCompleted && (
+        <LiveResultStrip
+          testId="game-panel-live"
+          games={[
+            {
+              game_id: matchup.game_id,
+              game_date: matchup.game_date,
+              home_team: matchup.home_team,
+              away_team: matchup.away_team,
+              predicted_winner: matchup.predicted_winner,
+            },
+          ]}
+        />
+      )}
 
       {/* Teams, scores and winner, stacked */}
       <div className="space-y-2.5 bg-surface/50 border border-slate-800 rounded-xl p-3">

@@ -5,6 +5,11 @@ import React from 'react';
 import fs from 'fs';
 import path from 'path';
 import { liveFetcher } from '@/lib/live/scoreboardFetch';
+import { setLiveConfigOverride } from '@/lib/live/liveConfig';
+import { parseLiveConfig } from '@/components/fo-shared/liveBudget';
+
+// Component tests run with live switched on; the config fetch itself is covered in liveBudget.test.ts.
+setLiveConfigOverride(parseLiveConfig({ enabled: true }));
 
 afterEach(() => cleanup());
 // The live feed shares responses page-wide (front-office#268); each test is a fresh page.

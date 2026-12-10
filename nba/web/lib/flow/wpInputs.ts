@@ -5,7 +5,7 @@
  *   - sigma and the possession term from web/public/data/live_params.json (R export;
  *     never a literal here), as lib/data.ts getLiveParams reads them;
  *   - the pre-game margin from the game's row in matchups_slates.json, through
- *     lib/live/liveWp.ts pregameMargin, as app/matchups/page.tsx and LiveTonight do;
+ *     the shared pregameMargin (components/fo-shared/live/wp/nbaLiveWp), as app/matchups/page.tsx and LiveTonight do;
  *   - when the slate has no usable row for a game, the pre-game prediction logged for it
  *     (flow/_predictions.json, tools/export_flow_predictions.R; NBA_analytics#386), through
  *     the same pregameMargin. The current slate always wins.
@@ -14,7 +14,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
-import { pregameMargin, type PregameInput } from '@/lib/live/liveWp';
+import { pregameMargin, type PregameInput } from '@/components/fo-shared/live/wp/nbaLiveWp';
 import type { PossessionParams } from '@/lib/live/possession';
 
 export interface ArchiveWpContext {

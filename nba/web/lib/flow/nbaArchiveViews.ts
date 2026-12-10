@@ -18,8 +18,8 @@ import type { BoxTeam, LivePlay } from '@/lib/live/espnAdapter';
 import type { FlowArchive } from '@/lib/flow/archiveSchema';
 import { nbaStatLinesAt, toLivePlays } from '@/lib/flow/nbaReplay';
 import { buildRotation, type TeamRotation } from '@/lib/live/rotation';
-import { keyMomentsFromWps, SWING_COUNT, type KeyMoments } from '@/lib/live/keyMoments';
-import { liveHomeWp } from '@/lib/live/liveWp';
+import { keyMomentsFromWps, keyMomentsWithoutWp, SWING_COUNT, type KeyMoments } from '@/lib/live/keyMoments';
+import { liveHomeWp } from '@/components/fo-shared/live/wp/nbaLiveWp';
 import { livePossessionStates } from '@/lib/live/possession';
 import { periodEndGameSec } from '@/lib/live/liveClock';
 import { REGULATION_PERIODS } from '@/lib/gameClock';
@@ -64,20 +64,20 @@ export function archiveViews(a: FlowArchive): ArchiveViews {
       .sort((x, y) => Number(y.starter) - Number(x.starter) || y.min - x.min || y.pts - x.pts),
   }));
 
-  const hasWp = a.wpInputs.margin != null && a.wpInputs.sigma != null && a.plays.every((p) => p.homeWp != null);
-  const states = livePossessionStates(plays, a.home.id, a.away.id);
-  let wps: number[];
-  let before: number[];
+  // The stored series, plus the shared model's tip-off value; no figure is filled in for a
+  // game archived without win-probability inputs (score-only moments instead).
+  const tip = liveHomeWp({ state: 'in', lead: 0, period: 1, clockSec: 720, margin: a.wpInputs.margin, sigma: a.wpInputs.sigma });
+  const stored = a.plays.map((p) => p.homeWp);
+  const hasWp = tip != null && stored.every((wp): wp is number => wp != null);
+  let moments: KeyMoments;
   if (hasWp) {
-    wps = a.plays.map((p) => p.homeWp!);
-    const tip = liveHomeWp({ state: 'in', lead: 0, period: 1, clockSec: 720, margin: a.wpInputs.margin!, sigma: a.wpInputs.sigma! });
-    before = wps.map((_, i) => (i === 0 ? tip : wps[i - 1]));
+    const wps = stored as number[];
+    const before = wps.map((_, i) => (i === 0 ? tip : wps[i - 1]));
+    const states = livePossessionStates(plays, a.home.id, a.away.id);
+    moments = keyMomentsFromWps(plays, { states, wps, before }, SWING_COUNT, { homeId: a.home.id, awayId: a.away.id });
   } else {
-    wps = a.plays.map(() => 0.5);
-    before = wps;
+    moments = keyMomentsWithoutWp(plays, SWING_COUNT);
   }
-  const km = keyMomentsFromWps(plays, { states, wps, before }, SWING_COUNT, hasWp ? { homeId: a.home.id, awayId: a.away.id } : null);
-  const moments: KeyMoments = hasWp ? km : { ...km, swings: [], defensive: [] };
 
   return { teams, rotation, endSec, lastPeriod, moments, hasWp };
 }

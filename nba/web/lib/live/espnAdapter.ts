@@ -9,7 +9,7 @@
  * the UI shows "live data unavailable" rather than a wrong number.
  */
 import { z } from 'zod';
-import type { GamePhase, LiveInjuryItem } from '@/lib/live/liveWp';
+import type { GamePhase, LiveInjuryItem } from '@/components/fo-shared/live/wp/nbaLiveWp';
 
 export const ESPN_DEFAULT_BASE = 'https://site.api.espn.com';
 const NBA_PATH = '/apis/site/v2/sports/basketball/nba';
@@ -413,28 +413,5 @@ export function scoreboardDates(now: Date): string[] {
   return [today];
 }
 
-/** Refresh rate once a tracked game is in progress or past its scheduled start (owner, 2026-12-04). */
-export const LIVE_POLL_MS = 2_000;
-/** Refresh rate while every tracked game is still before its scheduled start. */
-export const IDLE_POLL_MS = 60_000;
-/** Retry delay after a failed request, so an ESPN error or rate limit is not hit every 2 s. */
-export const ERROR_POLL_MS = 10_000;
-
-/**
- * Next poll delay for the scoreboard, from the games being tracked (null = stop).
- * Games often tip several minutes after the scheduled time, so a game still "pre" past its
- * scheduled start is polled at the live rate to catch the tip within a couple of seconds.
- * Before that, the idle delay is shortened so the first fast poll lands on the scheduled start.
- */
-export function scoreboardPollMs(
-  games: readonly Pick<LiveGame, 'state' | 'inBreak' | 'startTime'>[],
-  nowMs: number = Date.now(),
-): number | null {
-  if (games.length === 0) return IDLE_POLL_MS;
-  if (games.some((g) => g.state === 'in')) return LIVE_POLL_MS;
-  const starts = games.filter((g) => g.state === 'pre').map((g) => Date.parse(g.startTime));
-  if (starts.length === 0) return null;
-  if (starts.some((t) => !Number.isFinite(t) || t <= nowMs)) return LIVE_POLL_MS;
-  return Math.max(LIVE_POLL_MS, Math.min(IDLE_POLL_MS, Math.min(...starts) - nowMs));
-}
-export const SUMMARY_POLL_MS = LIVE_POLL_MS;
+// Poll intervals now come from the shared request budget (components/fo-shared/liveBudget.js,
+// front-office#350); see components/live/useLiveFeed.ts.
