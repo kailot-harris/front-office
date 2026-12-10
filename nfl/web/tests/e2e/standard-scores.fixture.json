@@ -1,0 +1,116 @@
+{
+  "_comment": "Test-only fixture for app/e2e-fixtures/[fixture]/page.tsx and tests/e2e/standard-scores-axe.spec.ts (front-office#382). Made-up numbers for a made-up player; never published, never read by a real page.",
+  "standard_scores": {
+    "convention_version": 1,
+    "season": "2026",
+    "outlier_abs_z": 2,
+    "stats": {
+      "epa_per_play": {
+        "z_type": "plain",
+        "lower_is_better": false,
+        "peer_groups": { "league": 64, "position": { "QB": 32 } },
+        "sample_unit": "dropbacks",
+        "sample_minimum": 200,
+        "split_half_agreement": 0.74,
+        "status": "ranked",
+        "basis": "observed"
+      },
+      "sack_rate": {
+        "z_type": "sqrt",
+        "lower_is_better": true,
+        "peer_groups": { "league": 64, "position": { "QB": 32 } },
+        "sample_unit": "dropbacks",
+        "sample_minimum": 200,
+        "split_half_agreement": 0.71,
+        "status": "ranked",
+        "basis": "observed"
+      },
+      "air_yards_per_attempt": {
+        "z_type": "plain",
+        "lower_is_better": false,
+        "peer_groups": { "league": 64, "position": { "QB": 32 } },
+        "sample_unit": "attempts",
+        "sample_minimum": 150,
+        "split_half_agreement": 0.78,
+        "status": "ranked",
+        "basis": "observed"
+      },
+      "cpoe": {
+        "z_type": "plain",
+        "lower_is_better": false,
+        "peer_groups": { "league": 64, "position": { "QB": 32 } },
+        "sample_unit": "dropbacks",
+        "sample_minimum": 250,
+        "split_half_agreement": 0.61,
+        "status": "early_read",
+        "basis": "observed"
+      },
+      "turnover_worthy_rate": {
+        "z_type": "log",
+        "lower_is_better": true,
+        "peer_groups": { "league": 64, "position": { "QB": 32 } },
+        "sample_unit": "dropbacks",
+        "sample_minimum": 300,
+        "split_half_agreement": 0.42,
+        "status": "hidden",
+        "basis": "observed"
+      },
+      "pressure_to_sack": {
+        "z_type": "plain",
+        "lower_is_better": true,
+        "peer_groups": { "league": 64, "position": { "QB": 32 } },
+        "sample_unit": "pressures",
+        "sample_minimum": null,
+        "split_half_agreement": null,
+        "status": "pending_335",
+        "basis": "observed"
+      },
+      "proj_pass_yards": {
+        "z_type": "normal_score",
+        "lower_is_better": false,
+        "peer_groups": { "league": 64, "position": { "QB": 32 } },
+        "sample_unit": "games",
+        "sample_minimum": null,
+        "split_half_agreement": null,
+        "status": "ranked",
+        "basis": "projection"
+      }
+    }
+  },
+  "row": {
+    "player": "Fixture Quarterback",
+    "position": "QB",
+    "dropbacks": 412,
+    "attempts": 371,
+    "epa_per_play": 0.31,
+    "epa_per_play_percentile_position": 97.8,
+    "epa_per_play_z_position": 2.31,
+    "epa_per_play_percentile_league": 96.4,
+    "epa_per_play_z_league": 2.05,
+    "sack_rate": 2.9,
+    "sack_rate_percentile_position": 3.1,
+    "sack_rate_z_position": -2.12,
+    "sack_rate_percentile_league": 4.7,
+    "sack_rate_z_league": -1.88,
+    "air_yards_per_attempt": 10.6,
+    "air_yards_per_attempt_percentile_position": 98.4,
+    "air_yards_per_attempt_z_position": 2.44,
+    "air_yards_per_attempt_percentile_league": 97.1,
+    "air_yards_per_attempt_z_league": 2.2,
+    "cpoe": 4.8,
+    "cpoe_percentile_position": null,
+    "cpoe_z_position": null,
+    "early_dropbacks": 120,
+    "turnover_worthy_rate": 2.1,
+    "turnover_worthy_rate_percentile_position": null,
+    "turnover_worthy_rate_z_position": null,
+    "pressure_to_sack": 18.5,
+    "pressure_to_sack_percentile_position": null,
+    "pressure_to_sack_z_position": null,
+    "proj_pass_yards": 4312,
+    "proj_pass_yards_percentile_position": 81.3,
+    "proj_pass_yards_z_position": 0.89,
+    "proj_pass_yards_percentile_league": 79.6,
+    "proj_pass_yards_z_league": 0.83
+  }
+}
