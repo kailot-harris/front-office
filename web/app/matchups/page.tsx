@@ -32,11 +32,17 @@ export default function MatchupsPage() {
       away_team: g.away_team,
       predicted_margin: g.predicted_margin,
       predicted_home_win_prob: g.predicted_home_win_prob,
+      predicted_winner: g.predicted_winner,
     }));
   // Season lines for the "Hot & cold" tab: only teams playing within a few days of this build, so the
   // page does not carry every roster. A stale build shows "no season data" rather than wrong numbers.
   const buildDay = Date.now();
   const nearBuild = (d: string) => Math.abs(Date.parse(`${d}T12:00:00Z`) - buildDay) <= SEASON_LINES_WINDOW_DAYS * 86_400_000;
+  // Recent games the published data has as final: the live panel drops their browser-kept
+  // win-probability history (front-office#353). Only games near this build, to keep the page small.
+  const publishedFinals = dataset.matchups
+    .filter((g) => g.is_completed && nearBuild(g.game_date))
+    .map((g) => ({ game_id: g.game_id, home_team: g.home_team, away_team: g.away_team, is_completed: true }));
   const liveSeason = getSeasonPlayerLines([
     ...new Set(liveGames.filter((g) => nearBuild(g.game_date)).flatMap((g) => [g.home_team, g.away_team])),
   ]);
@@ -101,6 +107,7 @@ export default function MatchupsPage() {
       <LiveTonight
         games={liveGames}
         sigma={liveParams.sigma}
+        published={publishedFinals}
         possession={liveParams.possession}
         playerValues={liveParams.playerValues}
         accountabilityGames={dataset.matchups}

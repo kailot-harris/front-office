@@ -5,11 +5,12 @@
  * (a custom header triggers a CORS preflight that ESPN answers with 403).
  * Live state lives in memory only; nothing is written anywhere.
  *
- * Scoreboard: every 2 s once a tracked game is in progress or past its
- * scheduled start (breaks included), up to 60 s before that, stops once every
- * tracked game is final. Summary: every 2 s for the one game the reader opened.
- * A failed request is retried once after a short backoff (lib/live/scoreboardFetch.ts), then
- * the next poll comes after 10 s. Both pause while the tab is hidden.
+ * Every poll follows the shared request budget (components/fo-shared/liveBudget.js,
+ * front-office#350): cards and the nav badge every 30 s, the Live wall and the game panel
+ * every 10 s, every 5 s while a tracked game is in a clutch window, nothing while no tracked
+ * game is live or due. Errors back off 30 s, 60 s, 2, 4 then 10 min and polling stops for the
+ * visit after 5 failures in a row. The site-level live-config.json can switch it all off.
+ * Both hooks pause while the tab is hidden.
  */
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -17,19 +18,17 @@ import {
   adaptSummary,
   feedBase,
   scoreboardDates,
-  scoreboardPollMs,
   scoreboardUrl,
   summaryUrl,
-  SUMMARY_POLL_MS,
-  ERROR_POLL_MS,
-  IDLE_POLL_MS,
   type LiveBox,
   type LiveGame,
   type LivePlay,
 } from '@/lib/live/espnAdapter';
 
-import type { LiveInjuryItem } from '@/lib/live/liveWp';
+import type { LiveInjuryItem } from '@/components/fo-shared/live/wp/nbaLiveWp';
 import { liveFetcher } from '@/lib/live/scoreboardFetch';
+import { getLiveConfig } from '@/lib/live/liveConfig';
+import { BUDGET, isClutch, nextPollMs, type BudgetGame, type LiveConfig } from '@/components/fo-shared/liveBudget';
 
 export type FeedStatus = 'loading' | 'ok' | 'unavailable';
 
@@ -88,18 +87,72 @@ function usePoller(tick: () => Promise<number | null>, enabled: boolean, key: st
   }, [enabled, key]);
 }
 
-/** Shared across every live hook on the page: one request per URL (date), retried once (front-office#268). */
-const getJson = (url: string): Promise<unknown> => liveFetcher.getJson(url);
+/** Which budget a scoreboard hook polls on: cards and the nav badge, or the Live wall. */
+export type ScoreboardView = 'card' | 'live';
 
-export function useLiveScoreboard(trackedIds: readonly string[], enabled = true): ScoreboardFeed {
+const SPORT = 'nba';
+
+const toBudget = (g: LiveGame): BudgetGame => ({
+  state: g.state,
+  startTime: g.startTime,
+  period: g.period,
+  clockSec: g.clockSec,
+  inBreak: g.inBreak,
+  homeScore: g.home.score,
+  awayScore: g.away.score,
+});
+
+/** Worst failure count (and its Retry-After) across the URLs one poll needs. */
+function failuresAcross(urls: readonly string[]): { count: number; retryAfterMs: number } {
+  let count = 0;
+  let retryAfterMs = 0;
+  for (const u of urls) {
+    const f = liveFetcher.failuresFor(u);
+    count = Math.max(count, f.count);
+    retryAfterMs = Math.max(retryAfterMs, f.retryAfterMs);
+  }
+  return { count, retryAfterMs };
+}
+
+/** Minimum age at which this view may reuse another view's response instead of fetching. */
+function minAgeFor(view: ScoreboardView | 'summary', config: LiveConfig, clutch: boolean): number {
+  if (clutch) return Math.max(BUDGET.clutchMs, config.clutchMs);
+  return view === 'card' ? config.cardMs : config.liveMs;
+}
+
+/**
+ * `onResult` runs once per successful poll with that poll's games and time, before the
+ * feed state updates (front-office#353: the sparkline takes one point per poll from here,
+ * never from a render, and makes no request of its own).
+ */
+export type ScoreboardResultHandler = (games: Readonly<Record<string, LiveGame>>, at: number) => void;
+
+export function useLiveScoreboard(
+  trackedIds: readonly string[],
+  enabled = true,
+  view: ScoreboardView = 'card',
+  onResult?: ScoreboardResultHandler,
+): ScoreboardFeed {
   const [feed, setFeed] = useState<ScoreboardFeed>({ status: 'loading', games: {}, invalid: [], updatedAt: null, stalled: false });
-  const key = trackedIds.join(',');
+  const lastGames = useRef<LiveGame[]>([]);
+  const onResultRef = useRef(onResult);
+  onResultRef.current = onResult;
+  const key = `${view}:${trackedIds.join(',')}`;
   usePoller(
     async () => {
+      const config = await getLiveConfig();
+      if (!config.enabled) {
+        // Live switched off site-wide: keep showing the published results.
+        setFeed((f) => ({ ...f, status: 'unavailable', stalled: false }));
+        return null;
+      }
       const tracked = new Set(trackedIds);
       const base = feedBase();
+      const urls = scoreboardDates(new Date()).map((d) => scoreboardUrl(base, d));
+      const clutchBefore = lastGames.current.some((g) => isClutch(SPORT, toBudget(g) as Parameters<typeof isClutch>[1]));
       try {
-        const payloads = await Promise.all(scoreboardDates(new Date()).map((d) => getJson(scoreboardUrl(base, d))));
+        const minAge = minAgeFor(view, config, clutchBefore);
+        const payloads = await Promise.all(urls.map((u) => liveFetcher.getJson(u, minAge)));
         const games: Record<string, LiveGame> = {};
         const invalid: string[] = [];
         for (const payload of payloads) {
@@ -110,19 +163,35 @@ export function useLiveScoreboard(trackedIds: readonly string[], enabled = true)
             else if (!ev.ok && ev.eventId && tracked.has(ev.eventId)) invalid.push(ev.eventId);
           }
         }
-        setFeed({ status: 'ok', games, invalid, updatedAt: Date.now(), stalled: false });
+        const at = Date.now();
+        try {
+          onResultRef.current?.(games, at);
+        } catch {
+          // A consumer's bookkeeping must never stop the poll.
+        }
+        setFeed({ status: 'ok', games, invalid, updatedAt: at, stalled: false });
         const found = Object.values(games);
-        // A tracked game that failed the schema, or is not on the scoreboard yet, is retried at
-        // the slow rate rather than dropped.
-        const missing = trackedIds.length - found.length;
-        return scoreboardPollMs(found) ?? (missing > 0 ? IDLE_POLL_MS : null);
+        lastGames.current = found;
+        // A tracked game that failed the schema, or is not on the scoreboard yet, is looked
+        // for again at the view's rate rather than dropped.
+        return nextPollMs({ view, sport: SPORT, games: found.map(toBudget), config, missing: trackedIds.length - found.length });
       } catch {
+        const { count, retryAfterMs } = failuresAcross(urls);
+        const next = nextPollMs({
+          view,
+          sport: SPORT,
+          games: lastGames.current.map(toBudget),
+          config,
+          failures: Math.max(1, count),
+          retryAfterMs,
+          missing: trackedIds.length,
+        });
         setFeed((f) => {
           const anyLive = Object.values(f.games).some((g) => g.state === 'in');
-          const stalled = anyLive && f.updatedAt != null && Date.now() - f.updatedAt >= FEED_STALL_MS;
+          const stalled = next != null && anyLive && f.updatedAt != null && Date.now() - f.updatedAt >= FEED_STALL_MS;
           return { ...f, status: 'unavailable', stalled };
         });
-        return ERROR_POLL_MS;
+        return next;
       }
     },
     enabled && trackedIds.length > 0,
@@ -148,15 +217,25 @@ export function useLiveSummary(eventId: string | null, gameState: LiveGame['stat
   usePoller(
     async () => {
       if (!eventId) return null;
+      const config = await getLiveConfig();
+      if (!config.enabled) {
+        setFeed((f) => ({ ...f, status: 'unavailable' }));
+        return null;
+      }
+      const url = summaryUrl(feedBase(), eventId);
+      // A final game's summary is read once and not polled again.
+      const games: BudgetGame[] = stateRef.current === 'post' ? [] : [{ state: 'in', startTime: '' }];
       try {
-        const s = adaptSummary(await getJson(summaryUrl(feedBase(), eventId)));
+        const s = adaptSummary(await liveFetcher.getJson(url, minAgeFor('summary', config, false)));
         if (!s.ok) throw new Error(s.error);
         setFeed({ status: 'ok', plays: s.plays, box: s.box, injuries: s.injuries });
+        return nextPollMs({ view: 'summary', sport: SPORT, games, config });
       } catch {
         setFeed((f) => ({ ...f, status: 'unavailable' }));
-        return stateRef.current === 'post' ? null : ERROR_POLL_MS;
+        if (stateRef.current === 'post') return null;
+        const { count, retryAfterMs } = liveFetcher.failuresFor(url);
+        return nextPollMs({ view: 'summary', sport: SPORT, games, config, failures: Math.max(1, count), retryAfterMs });
       }
-      return stateRef.current === 'post' ? null : SUMMARY_POLL_MS;
     },
     eventId != null && gameState !== 'pre',
     `${eventId}:${gameState === 'post' ? 'post' : 'live'}`,

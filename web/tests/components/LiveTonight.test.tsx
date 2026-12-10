@@ -51,12 +51,34 @@ describe('LiveTonight', () => {
     expect(screen.queryByText(/Beta: no injury adjustment yet/)).toBeNull();
     expect(screen.getByText(/Live chances update with the score, possession and clock/i)).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText(/Clutch time/)).toBeInTheDocument());
-    expect(screen.getByText(/Upset: DAL won at 25% pre-game/)).toBeInTheDocument();
+    // A final ESPN has but the published data does not: ESPN's score and the label (front-office#351).
+    expect(screen.getByTestId('live-card-401909451')).toHaveAttribute('data-card-phase', 'final-unpublished');
+    expect(screen.getByTestId('live-card-unpublished-401909451')).toHaveTextContent('Final, not yet in season totals');
+    expect(screen.getByTestId('live-card-401909450')).toHaveAttribute('data-card-phase', 'live');
     expect(screen.queryByTestId('live-card-401909452')).toBeNull();
     // Plain GET, no custom headers (a header would trigger a CORS preflight).
     const [url, init] = fetchFn.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toContain('/scoreboard?dates=');
     expect(init?.headers).toBeUndefined();
+  });
+
+  it('grades a final on screen against the committed pick, and leaves ties and unpicked games unmarked', async () => {
+    mockFetch({
+      events: [
+        ev('401909450', ['ATL', '101'], ['PHI', '99'], 4, 0, 'post', 'STATUS_FINAL'),
+        ev('401909451', ['DAL', '110'], ['SA', '104'], 4, 0, 'post', 'STATUS_FINAL'),
+      ],
+    });
+    const picked: LiveTrackedGame[] = [
+      { ...games[0], predicted_winner: 'PHI' },
+      { ...games[1], predicted_winner: null },
+    ];
+    render(<LiveTonight games={picked} sigma={11.8} now={NOW} />);
+    await waitFor(() => expect(screen.getByTestId('live-card-grade-401909450')).toHaveTextContent('Pick incorrect (picked PHI)'));
+    expect(screen.queryByTestId('live-card-grade-401909451')).toBeNull();
+    expect(screen.getByTestId('live-card-unpublished-401909451')).toBeInTheDocument();
+    // The game's detail stays one click away after the final.
+    expect(screen.getAllByRole('button', { name: 'Follow this game' })).toHaveLength(2);
   });
 
   it('says live data is unavailable when a tracked game fails the schema', async () => {

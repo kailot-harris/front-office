@@ -12,7 +12,7 @@ import {
   liveHomeWp,
   type GamePhase,
   type LivePlayerValues,
-} from '@/lib/live/liveWp';
+} from '@/components/fo-shared/live/wp/nbaLiveWp';
 import { adaptInjuries } from '@/lib/live/espnAdapter';
 import { computeExcitementIndex } from '@/lib/live/excitement';
 import { computeAccountability, type AccountabilityGameInput } from '@/lib/live/accountability';
@@ -51,8 +51,9 @@ describe('TS-R live win probability parity (#352)', () => {
         possessionPoints: c.possession_points,
         injuryAdj: c.injury_adj,
       });
-      expect(Math.abs(wp - c.expected_wp)).toBeLessThan(0.005);
-      expect(Math.abs(wp - c.expected_wp)).toBeLessThan(1e-4);
+      expect(wp).not.toBeNull();
+      expect(Math.abs(wp! - c.expected_wp)).toBeLessThan(0.005);
+      expect(Math.abs(wp! - c.expected_wp)).toBeLessThan(1e-4);
       expect(isEoqHeave(c.period, c.clock_sec, c.play_text ?? '')).toBe(c.expected_eoq_heave);
       expect(isIntentionalFoul(c.period, c.clock_sec, c.lead, c.play_text ?? '', c.play_type ?? '')).toBe(
         c.expected_intentional_foul,

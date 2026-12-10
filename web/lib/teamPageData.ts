@@ -60,6 +60,8 @@ export interface TeamScheduleGame {
   result: 'W' | 'L' | null;
   /** The model's pregame win chance for this team, when the game carries one. */
   win_prob: number | null;
+  /** Committed pick, graded on screen once ESPN has the final (front-office#351). */
+  predicted_winner: string | null;
 }
 
 export interface TeamRosterPlayer {
@@ -144,6 +146,7 @@ export function buildSchedule(team: string, games: readonly MatchupGame[]): Team
         opponent_score: oppScore,
         result: scored ? ((teamScore as number) > (oppScore as number) ? 'W' : 'L') : null,
         win_prob: typeof prob === 'number' && Number.isFinite(prob) ? prob : null,
+        predicted_winner: g.predicted_winner ?? null,
       };
     })
     .sort((a, b) => a.game_date.localeCompare(b.game_date) || a.game_id.localeCompare(b.game_id));

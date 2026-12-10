@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { loadWpContext, parseWpContext, wpInputsFor } from '@/lib/flow/wpInputs';
-import { pregameMargin } from '@/lib/live/liveWp';
+import { pregameMargin } from '@/components/fo-shared/live/wp/nbaLiveWp';
 
 const DATA_DIR = path.resolve(import.meta.dirname, '../../../public/data');
 const lp = { win_probability: { margin_sigma: 12, points_per_possession: 1.1, offensive_rebound_rate: 0.3 } };

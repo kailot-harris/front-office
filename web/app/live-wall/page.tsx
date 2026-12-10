@@ -34,9 +34,16 @@ export default function LiveWallPage() {
       predicted_home_win_prob: g.predicted_home_win_prob,
     }));
 
+  // Games the published data has as final within a few days of this build: their
+  // browser-kept win-probability history is dropped (front-office#353).
+  const buildDay = Date.now();
+  const publishedFinals = dataset.matchups
+    .filter((g) => g.is_completed && Math.abs(Date.parse(`${g.game_date}T12:00:00Z`) - buildDay) <= 3 * 86_400_000)
+    .map((g) => ({ game_id: g.game_id, home_team: g.home_team, away_team: g.away_team, is_completed: true }));
+
   return (
     <div className="container mx-auto px-4 py-8 max-w-7xl">
-      <LiveWall games={liveGames} sigma={liveParams.sigma} />
+      <LiveWall games={liveGames} sigma={liveParams.sigma} published={publishedFinals} />
     </div>
   );
 }
