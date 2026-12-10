@@ -1,4 +1,5 @@
 import React from 'react';
+import { LiveResultStrip } from '@/components/live/LiveResultStrip';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { TeamPageLayout, type TeamPageSection } from '@/components/fo-shared/TeamPageLayout';
@@ -12,7 +13,7 @@ import { TeamFreshness } from '@/components/teamPage/TeamFreshness';
 import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
 import { PlayerName } from '@/components/playerDetail/PlayerName';
 import { DATA_SOURCES } from '@/lib/dataStamp';
-import { getDefenceDeterrence } from '@/lib/data';
+import { getDefenceDeterrence, getLiveEventIds } from '@/lib/data';
 import { teamSlice } from '@/lib/defenceDeterrence';
 import { DefenceDeterrencePanel } from '@/components/defence/DefenceDeterrencePanel';
 import type { CoachingFigure } from '@/lib/types';
@@ -211,12 +212,36 @@ function ScheduleTable({ caption, games }: { caption: string; games: TeamSchedul
   );
 }
 
-function ScheduleSection({ games, generatedAt }: { games: TeamScheduleGame[]; generatedAt: string | undefined }) {
+function ScheduleSection({
+  team,
+  games,
+  generatedAt,
+  eventIds,
+}: {
+  team: string;
+  games: TeamScheduleGame[];
+  generatedAt: string | undefined;
+  eventIds: Record<string, string>;
+}) {
   const played = games.filter((g) => g.is_completed).reverse();
   const upcoming = games.filter((g) => !g.is_completed);
   return (
     <div className="space-y-4">
       <TeamFreshness generatedAt={generatedAt} source={DATA_SOURCES.nflverse} />
+      {/* Live scores and not-yet-published finals for today's games (front-office#351). */}
+      <LiveResultStrip
+        testId="team-live-results"
+        games={upcoming
+          .filter((g) => eventIds[g.game_id])
+          .map((g) => ({
+            game_id: g.game_id,
+            event_id: eventIds[g.game_id],
+            game_date: g.gameday,
+            home_team: g.home ? team : g.opponent,
+            away_team: g.home ? g.opponent : team,
+            predicted_winner: g.predicted_winner,
+          }))}
+      />
       {upcoming.length > 0 ? <ScheduleTable caption="Upcoming" games={upcoming} /> : null}
       {played.length > 0 ? <ScheduleTable caption="Results, latest first" games={played} /> : null}
     </div>
@@ -482,7 +507,7 @@ export default function TeamPage({ params }: { params: { team: string } }) {
     sections.push({
       id: 'schedule',
       title: 'Schedule and results',
-      content: <ScheduleSection games={data.schedule} generatedAt={bundle.scheduleGeneratedAt} />,
+      content: <ScheduleSection team={team} games={data.schedule} generatedAt={bundle.scheduleGeneratedAt} eventIds={getLiveEventIds()} />,
     });
   }
   if (data.roster) {

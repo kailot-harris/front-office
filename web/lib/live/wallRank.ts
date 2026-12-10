@@ -9,7 +9,7 @@
  *   closeness        1 - 2 * |homeWp - 0.5|, so a coin-flip scores 1 and a
  *                    settled game scores 0
  *   time pressure    the share of regulation already played; overtime is 1
- *   clutch           `isClutch` from liveWp.ts: a one-score game in the last
+ *   clutch           `isClutch` from the shared nflLiveWp: a one-score game in the last
  *                    five minutes of the fourth quarter, or any overtime
  *   scoring threat   the offense is near the opponent's goal line
  *                    (`situation.yardline100` low), ramped so the 1-yard line
@@ -24,7 +24,7 @@
  * Nothing here reads the clock, the network or the DOM: the same input always
  * gives the same score.
  */
-import { elapsedFraction, isClutch, ONE_SCORE, type GamePhase } from '@/lib/live/liveWp';
+import { elapsedFraction, isClutch, ONE_SCORE, type GamePhase } from '@/components/fo-shared/live/wp/nflLiveWp';
 
 /** How often the wall's DOM order is allowed to change, however often rank is recomputed. */
 export const WALL_RESORT_MS = 30_000;

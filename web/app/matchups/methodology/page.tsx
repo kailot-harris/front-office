@@ -32,6 +32,12 @@ export default function MatchupsMethodologyPage() {
           for a backup quarterback starting) and updates with the score and the time left. It does not yet use down,
           distance, field position or who has the ball, and it does not account for injuries during the game.
         </p>
+        <p>
+          If an input the model needs is missing from the live feed, the card shows no number rather than a guess.
+          The small line beside the number is what your browser recorded at each scoreboard update over the last
+          10 minutes, from this same model. It is kept only for this browser tab, so it starts again in a new tab and
+          shows &ldquo;collecting&hellip;&rdquo; until it has three updates.
+        </p>
       </MethodologySection>
     </MethodologyPage>
   );

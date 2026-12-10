@@ -11,9 +11,9 @@ import { DrivesTab, GameDetail, KIND_LABEL, formatSwing } from '@/components/liv
 import type { LiveDrive, LiveGame, LivePlay } from '@/lib/live/espnAdapter';
 import { adaptSummary } from '@/lib/live/espnAdapter';
 import { driveHeat } from '@/lib/live/driveHeat';
-import { liveHomeWp } from '@/lib/live/liveWp';
+import { liveHomeWp } from '@/components/fo-shared/live/wp/nflLiveWp';
 import { playHomeWps } from '@/lib/live/playWp';
-import { parseLiveWpModel, type LiveWpModel } from '@/lib/live/situationWp';
+import { parseLiveWpModel, type LiveWpModel } from '@/components/fo-shared/live/wp/nflSituationWp';
 import { PLAY_KINDS } from '@/lib/live/keyMoments';
 
 const parsed = parseLiveWpModel(shipped);

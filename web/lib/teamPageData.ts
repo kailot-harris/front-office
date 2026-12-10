@@ -15,6 +15,7 @@
  * only what those three player payloads hold, and there is never a rotations section.
  * A section with nothing for the team is null and the page leaves it out.
  */
+import { pickFromMargin } from '@/lib/live/cardState';
 import {
   getCoachingProfiles,
   getLiveQbRosters,
@@ -54,6 +55,8 @@ export interface TeamScheduleGame {
   result: 'W' | 'L' | 'T' | null;
   /** This team's model win probability before the game. */
   win_prob: number | null;
+  /** Committed pick from the committed projected_margin, graded on screen once ESPN has the final (front-office#351). */
+  predicted_winner: string | null;
 }
 
 export interface TeamPlayoffSeed {
@@ -150,6 +153,7 @@ export function buildTeamSchedule(team: string, matchups: MatchupGame[]): TeamSc
         opponent: home ? m.away_team : m.home_team,
         opponent_name: home ? m.away_team_name : m.home_team_name,
         is_completed: m.is_completed === true,
+        predicted_winner: pickFromMargin(m.projected_margin, m.home_team, m.away_team),
         team_score: scored ? (teamScore as number) : null,
         opponent_score: scored ? (oppScore as number) : null,
         result: scored

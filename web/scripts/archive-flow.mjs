@@ -50,7 +50,7 @@ const { FlowArchiveSchema, FlowStateSchema, emptyFlowState } = await import('@/l
 const { afterArchived, afterNotFinal, afterPlayersFilled, afterPlayersMissing, computeMedians, decide, hasNoPlayers, playersRetry, withPlayersFrom } =
   await import('@/lib/flow/gate');
 const { etDate, loadCoreParticipants, summaryToArchive, wpInputsForEvent } = await import('@/lib/flow/nflArchive');
-const { parseLiveWpModel } = await import('@/lib/live/situationWp');
+const { parseLiveWpModel } = await import('@/components/fo-shared/live/wp/nflSituationWp');
 
 // ---------- args ----------
 function parseArgs(argv) {

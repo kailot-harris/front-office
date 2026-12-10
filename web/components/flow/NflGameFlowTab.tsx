@@ -14,7 +14,7 @@ import { FlowArchiveSchema, type FlowArchive } from '@/lib/flow/archiveSchema';
 import { archiveDrivesToLive, archivePlaysToLive, nflBursts, nflStatLinesAt, type NflSideLine } from '@/lib/flow/nflReplay';
 import { burstOf } from '@/lib/flow/replay';
 import { formatClock, gameSecondsAt, periodEndGameSec, periodLabel, periodStartGameSec, REGULATION_GAME_SEC } from '@/lib/live/liveClock';
-import { liveHomeWp } from '@/lib/live/liveWp';
+import { liveHomeWp } from '@/components/fo-shared/live/wp/nflLiveWp';
 import { playHomeWps } from '@/lib/live/playWp';
 import { DrivesTab } from '@/components/live/GameDetail';
 import { GameAwardsCard } from './GameAwardsCard';
@@ -92,14 +92,14 @@ function Replay({ archive: a }: { archive: FlowArchive }) {
     const stored = a.plays.map((p) => p.homeWp);
     return stored.every((w): w is number => w != null) ? stored : null;
   }, [a.plays]);
-  // Kickoff value as the live companion computes it (GameDetail), from the archived inputs.
-  const kickoffHomeWp = pregame && wps ? liveHomeWp({ state: 'pre', lead: 0, period: 1, clockSec: 0, ...pregame }) : 0.5;
+  // Kickoff value as the live companion computes it (GameDetail), from the archived inputs; null (no figure) without them.
+  const kickoffHomeWp = pregame && wps ? liveHomeWp({ state: 'pre', lead: 0, period: 1, clockSec: 0, ...pregame }) : null;
   // The drive heat labels its basis: 'situation' when the stored values are not the plain score-and-clock formula.
   const wpBasis = useMemo<'score-clock' | 'situation'>(() => {
     const { margin: m, sigma: s } = a.wpInputs;
     if (m == null || s == null || !wps) return 'score-clock';
     const plain = playHomeWps(live, { homeId: a.home.id, awayId: a.away.id, homeAbbr: a.home.abbr, awayAbbr: a.away.abbr, margin: m, sigma: s, model: null, current: null });
-    return plain.some((w, k) => Math.abs(w - wps[k]) > 1e-9) ? 'situation' : 'score-clock';
+    return plain.some((w, k) => w == null || Math.abs(w - wps[k]) > 1e-9) ? 'situation' : 'score-clock';
   }, [a.wpInputs, wps, live, a.home, a.away]);
   // Without a projection the chart shows the home lead instead, scaled to this game's largest lead.
   const maxLead = Math.max(1, ...a.plays.map((p) => Math.abs(p.homeScore - p.awayScore)));
@@ -116,7 +116,8 @@ function Replay({ archive: a }: { archive: FlowArchive }) {
   const k = burstOf(bursts, i);
   const burstPlays = k >= 0 ? a.plays.slice(bursts[k].start, i + 1) : [];
   const clock = play ? `${periodLabel(play.period)} ${formatClock(play.clockSec)}` : 'Before kickoff';
-  const homeWpNow = i >= 0 ? ys[i] : wps ? kickoffHomeWp : 0.5;
+  // Null (no figure) before kickoff when the kickoff number cannot be computed; never a stand-in 50%.
+  const homeWpNow = !wps ? null : i >= 0 ? ys[i] : kickoffHomeWp;
 
   return (
     <div className="space-y-4" data-testid="flow-replay">
@@ -127,7 +128,7 @@ function Replay({ archive: a }: { archive: FlowArchive }) {
         </div>
         <div className="text-[11px] text-slate-400 font-mono">
           Play {i + 1} of {a.plays.length}
-          {wps && ` · ${a.home.abbr} win probability ${(homeWpNow * 100).toFixed(0)}%`}
+          {homeWpNow != null && ` · ${a.home.abbr} win probability ${(homeWpNow * 100).toFixed(0)}%`}
         </div>
       </div>
 
@@ -153,7 +154,9 @@ function Replay({ archive: a }: { archive: FlowArchive }) {
         <FlowChart
           xs={xs}
           ys={ys}
-          y0={wps ? kickoffHomeWp : 0.5}
+          // Where the line starts. The lead chart's zero line is 0.5; a WP chart starts at the kickoff
+          // number (the archive contract stores homeWp only with its pre-game inputs, so it exists).
+          y0={wps ? (kickoffHomeWp ?? ys[0]) : 0.5}
           index={i}
           maxX={maxX}
           dividers={dividers}

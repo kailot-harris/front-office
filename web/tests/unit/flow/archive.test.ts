@@ -19,7 +19,7 @@ import {
 } from '@/lib/flow/nflArchive';
 import { adaptSummary } from '@/lib/live/espnAdapter';
 import { playHomeWps } from '@/lib/live/playWp';
-import { parseLiveWpModel } from '@/lib/live/situationWp';
+import { parseLiveWpModel } from '@/components/fo-shared/live/wp/nflSituationWp';
 import stateFile from '@/public/data/flow/_state.json';
 import predictionsFile from '@/public/data/flow/_predictions.json';
 import liveParams from '@/public/data/live_params.json';

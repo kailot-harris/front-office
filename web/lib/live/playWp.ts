@@ -13,13 +13,15 @@
  *   - otherwise the score-and-clock formula (`liveHomeWp`) is used.
  * Timeouts are not on plays, so they are always null here and the model's
  * `no_timeouts` variant applies (never imputed). Every model number comes from
- * the exported model via `situationHomeWp`; this file holds none.
+ * the exported model via `situationHomeWp`; this file holds none. Both models are the
+ * shared ones (components/fo-shared/live/wp, front-office#352): a play whose inputs are
+ * missing gets null, never a stand-in figure.
  */
 import type { LivePlay } from '@/lib/live/espnAdapter';
 import { yardline100From } from '@/lib/live/espnAdapter';
-import { liveHomeWp } from '@/lib/live/liveWp';
+import { liveHomeWp } from '@/components/fo-shared/live/wp/nflLiveWp';
 import { REGULATION_PERIOD_SEC } from '@/lib/live/liveClock';
-import { isComplete, situationHomeWp, type LiveWpModel, type LiveWpState } from '@/lib/live/situationWp';
+import { isComplete, situationHomeWp, type LiveWpModel, type LiveWpState } from '@/components/fo-shared/live/wp/nflSituationWp';
 
 export interface PlayWpContext {
   /** ESPN team ids and abbreviations (as ESPN writes them in "KC 29" ball positions). */
@@ -62,11 +64,11 @@ export function snapSituation(p: LivePlay, ctx: Pick<PlayWpContext, 'homeId' | '
   return { poss, down: dd?.down ?? null, ydsToGo: dd?.ydsToGo ?? null, yardline100 };
 }
 
-/** Score-and-clock home win probability after a play (today's curve). */
+/** Score-and-clock home win probability after a play (today's curve); null when an input is missing. */
 const scoreClockWp = (p: LivePlay, ctx: Pick<PlayWpContext, 'margin' | 'sigma'>) =>
   liveHomeWp({ state: 'in', lead: p.homeScore - p.awayScore, period: p.period, clockSec: p.clockSec, margin: ctx.margin, sigma: ctx.sigma });
 
-/** Home win probability at kickoff, before the first play. */
+/** Home win probability at kickoff, before the first play; null when the margin or sigma is missing. */
 export const kickoffWp = (ctx: Pick<PlayWpContext, 'margin' | 'sigma'>) =>
   liveHomeWp({ state: 'in', lead: 0, period: 1, clockSec: REGULATION_PERIOD_SEC, margin: ctx.margin, sigma: ctx.sigma });
 
@@ -74,7 +76,7 @@ export const kickoffWp = (ctx: Pick<PlayWpContext, 'margin' | 'sigma'>) =>
  * Home win probability after each play, aligned to `plays` sorted by feed order (`order`)
  * (the returned array's i-th value belongs to the i-th play in game order).
  */
-export function playHomeWps(plays: readonly LivePlay[], ctx: PlayWpContext): number[] {
+export function playHomeWps(plays: readonly LivePlay[], ctx: PlayWpContext): (number | null)[] {
   const sorted = [...plays].sort((a, b) => a.order - b.order);
   const model = ctx.model && ctx.model.status === 'shipped' ? ctx.model : null;
   if (!model) return sorted.map((p) => scoreClockWp(p, ctx));

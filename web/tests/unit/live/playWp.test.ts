@@ -6,8 +6,8 @@
 import { describe, expect, it } from 'vitest';
 import synthetic from '../../fixtures/live/wp_model_synthetic.json';
 import type { LivePlay } from '@/lib/live/espnAdapter';
-import { liveHomeWp } from '@/lib/live/liveWp';
-import { parseLiveWpModel, variantHomeWp, type CompleteState, type LiveWpModel, type LiveWpState } from '@/lib/live/situationWp';
+import { liveHomeWp } from '@/components/fo-shared/live/wp/nflLiveWp';
+import { parseLiveWpModel, variantHomeWp, type CompleteState, type LiveWpModel, type LiveWpState } from '@/components/fo-shared/live/wp/nflSituationWp';
 import { parseDownDistance, playHomeWps, snapSituation, type PlayWpContext } from '@/lib/live/playWp';
 
 const load = (patch: object = {}): LiveWpModel => {
@@ -26,8 +26,13 @@ const play = (seq: number, o: Partial<LivePlay> = {}): LivePlay => ({
   downDistance: '1st & 10', ballOn: 'ATL 25', yards: 4, turnover: false, penalty: false, ...o,
 });
 const scoreClock = (p: LivePlay) => liveHomeWp({ state: 'in', lead: p.homeScore - p.awayScore, period: p.period, clockSec: p.clockSec, margin: MARGIN, sigma: SIGMA });
+/** A real number from the shared model; a null here (a missing input) would be a test bug, so it throws. */
+const real = (x: number | null): number => {
+  if (x == null) throw new Error('expected a probability, got null');
+  return x;
+};
 const model = (s: Omit<CompleteState, 'pregameMargin' | 'homeTimeouts' | 'awayTimeouts'>) =>
-  variantHomeWp({ ...s, pregameMargin: MARGIN, homeTimeouts: null, awayTimeouts: null }, MODEL, 'no_timeouts');
+  real(variantHomeWp({ ...s, pregameMargin: MARGIN, homeTimeouts: null, awayTimeouts: null }, MODEL, 'no_timeouts'));
 
 describe('parseDownDistance / snapSituation', () => {
   it('reads "3rd & 4" and "1st & Goal"; anything else is null', () => {
@@ -107,5 +112,16 @@ describe('play order', () => {
     const c = play(2, { order: 2, clockSec: 540, downDistance: '3rd & 2', ballOn: 'ATL 33' });
     const relabeled = [a, { ...late, seq: 2 }, { ...c, seq: 3 }];
     expect(playHomeWps([c, late, a], CTX)).toEqual(playHomeWps(relabeled, CTX));
+  });
+});
+
+describe('playHomeWps with a missing input (front-office#352)', () => {
+  it('gives null for every play when sigma is missing, never a stand-in figure', () => {
+    const plays = [play(1), play(2, { homeScore: 14 })];
+    expect(playHomeWps(plays, { ...CTX, model: null, sigma: Number.NaN })).toEqual([null, null]);
+    // With the shipped model the situation number needs no sigma; the score-and-clock one (the newest play) does.
+    const w = playHomeWps([play(1), play(2, { downDistance: '2nd & 6' }), play(3, { homeScore: 14 })], { ...CTX, sigma: 0 });
+    expect(w[0]).toBeCloseTo(model({ lead: 4, period: 2, clockSec: 600, poss: 'home', down: 2, ydsToGo: 6, yardline100: 75 }), 12);
+    expect(w[2]).toBeNull();
   });
 });
