@@ -13,6 +13,18 @@ import { defineConfig, devices } from '@playwright/test';
 const PORT = Number(process.env.E2E_PORT ?? 3140);
 const baseURL = process.env.E2E_BASE_URL ?? `http://127.0.0.1:${PORT}`;
 
+/**
+ * Test-only fixture pages (page.e2e.tsx files under app/, front-office#382) are never in the
+ * static export: next.config.mjs compiles them only when FO_E2E_FIXTURES=1. A second
+ * server, `next dev` with that variable, serves them for the specs that need them
+ * (tests/e2e/standard-scores.spec.ts reads E2E_FIXTURE_BASE_URL). Its own port (3341; NBA
+ * uses 3301, WNBA 3101), so it never meets the export server or a sibling repo's suite.
+ * It writes web/.next, which the export server does not read.
+ */
+const FIXTURE_PORT = Number(process.env.E2E_FIXTURE_PORT ?? 3341);
+const FIXTURE_BASE_URL = `http://127.0.0.1:${FIXTURE_PORT}${process.env.PAGES_BASE_PATH ?? ''}/mlb`;
+if (!process.env.E2E_BASE_URL) process.env.E2E_FIXTURE_BASE_URL ??= FIXTURE_BASE_URL;
+
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
@@ -33,13 +45,25 @@ export default defineConfig({
   ],
   webServer: process.env.E2E_BASE_URL
     ? undefined
-    : {
-        command: 'node scripts/serve-static-export.mjs',
-        env: { E2E_PORT: String(PORT) },
-        url: baseURL,
-        reuseExistingServer: !process.env.CI,
-        timeout: 120_000,
-        stdout: 'pipe',
-        stderr: 'pipe',
-      },
+    : [
+        {
+          command: 'node scripts/serve-static-export.mjs',
+          env: { E2E_PORT: String(PORT) },
+          url: baseURL,
+          reuseExistingServer: !process.env.CI,
+          timeout: 120_000,
+          stdout: 'pipe',
+          stderr: 'pipe',
+        },
+        {
+          command: `npx next dev --port ${FIXTURE_PORT} --hostname 127.0.0.1`,
+          env: { FO_E2E_FIXTURES: '1' },
+          // The fixture page itself, so its first compile happens before the tests start.
+          url: `${FIXTURE_BASE_URL}/e2e-fixtures/standard-scores/`,
+          reuseExistingServer: !process.env.CI,
+          timeout: 240_000,
+          stdout: 'pipe',
+          stderr: 'pipe',
+        },
+      ],
 });

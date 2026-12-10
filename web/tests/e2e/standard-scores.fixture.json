@@ -1,0 +1,91 @@
+{
+  "about": "Test-only fixture for the standard-score UI (front-office#382, ZS-2.1). Rendered by app/e2e-fixtures/standard-scores/page.e2e.tsx, which exists only when FO_E2E_FIXTURES=1 (the Playwright fixture server). The figures are made up for the test and are never published.",
+  "standard_scores": {
+    "convention_version": 1,
+    "season": "2026",
+    "outlier_abs_z": 2,
+    "stats": {
+      "barrelRate": {
+        "z_type": "normal_score",
+        "lower_is_better": false,
+        "peer_groups": { "league": 312, "position": { "C": 34, "1B": 31, "2B": 33, "3B": 30, "SS": 32, "OF": 98, "DH": 54 } },
+        "sample_unit": "plate appearances",
+        "sample_minimum": 150,
+        "split_half_agreement": 0.78,
+        "status": "ranked"
+      },
+      "chaseRate": {
+        "z_type": "normal_score",
+        "lower_is_better": true,
+        "peer_groups": { "league": 312, "position": { "C": 34, "1B": 31, "2B": 33, "3B": 30, "SS": 32, "OF": 98, "DH": 54 } },
+        "sample_unit": "plate appearances",
+        "sample_minimum": 150,
+        "split_half_agreement": 0.81,
+        "status": "ranked"
+      },
+      "wobaRisp": {
+        "z_type": "logit",
+        "lower_is_better": false,
+        "peer_groups": { "league": 180 },
+        "sample_unit": "plate appearances with runners in scoring position",
+        "sample_minimum": 60,
+        "split_half_agreement": 0.58,
+        "status": "early_read"
+      },
+      "outsAboveAverage": {
+        "z_type": "plain",
+        "lower_is_better": false,
+        "peer_groups": { "league": 0, "position": { "C": 0, "1B": 0, "2B": 0, "3B": 0, "SS": 0, "OF": 0, "DH": 0 } },
+        "sample_unit": "fielding chances",
+        "sample_minimum": null,
+        "split_half_agreement": null,
+        "status": "hidden"
+      },
+      "baserunningRuns": {
+        "z_type": "plain",
+        "lower_is_better": false,
+        "peer_groups": { "league": 0, "position": { "C": 0, "1B": 0, "2B": 0, "3B": 0, "SS": 0, "OF": 0, "DH": 0 } },
+        "sample_unit": "baserunning opportunities",
+        "sample_minimum": null,
+        "split_half_agreement": null,
+        "status": "pending_335"
+      },
+      "projHr": {
+        "z_type": "sqrt",
+        "lower_is_better": false,
+        "peer_groups": { "league": 630 },
+        "sample_unit": "games",
+        "sample_minimum": null,
+        "split_half_agreement": null,
+        "status": "ranked",
+        "basis": "projection"
+      }
+    }
+  },
+  "row": {
+    "playerName": "Fixture Player",
+    "position": "SS",
+    "plateAppearances": 412,
+    "rispPlateAppearances": 23,
+    "barrelRate": 14.2,
+    "barrelRatePercentileLeague": 97.2,
+    "barrelRateZLeague": 1.91,
+    "barrelRatePercentilePosition": 98.6,
+    "barrelRateZPosition": 2.31,
+    "chaseRate": 17.4,
+    "chaseRatePercentileLeague": 3.1,
+    "chaseRateZLeague": -1.86,
+    "chaseRatePercentilePosition": 1.8,
+    "chaseRateZPosition": -2.05,
+    "wobaRisp": 0.412,
+    "wobaRispPercentileLeague": null,
+    "wobaRispZLeague": null,
+    "outsAboveAverage": 6,
+    "baserunningRuns": 2.3,
+    "baserunningRunsPercentileLeague": null,
+    "baserunningRunsZLeague": null,
+    "projHr": 27.4,
+    "projHrPercentileLeague": 88.4,
+    "projHrZLeague": 1.22
+  }
+}
