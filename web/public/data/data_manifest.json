@@ -79,6 +79,21 @@
       "static_reason": null,
       "lifecycle": "live"
     },
+    "halftime_comebacks.json": {
+      "description": "Halftime comeback study: how often teams trailing at halftime win, by deficit, against an expectation, and whether comeback performance is a reliable team trait (Methodology page).",
+      "generated_at": "2026-12-10T19:31:53Z",
+      "through_date": null,
+      "through_date_source": "static",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "47ff8b05350973aebde56f5aae2b3b3fd54f02fd81f4b6e3c62826e4d236c484",
+      "coverage_note": null,
+      "source_season": "2026-27",
+      "builder": "build_halftime_comebacks.R",
+      "max_lag_days": 0,
+      "static": true,
+      "static_reason": "Frozen halftime comeback study results (front-office#380; study run date, source commit and games-through date inside the file); built by tools/build_halftime_comebacks.R when the study is re-run, never by the daily pipeline.",
+      "lifecycle": "live"
+    },
     "landing_digest.json": {
       "description": "League summary for the site's landing page: today's and yesterday's games, the model's record and biggest movers.",
       "generated_at": "2026-12-09T05:24:42Z",

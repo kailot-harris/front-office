@@ -56,6 +56,7 @@ DM_DESCRIPTIONS <- list(
   "forecast_ledger.json"             = "Every game's pre-game home win probability with the time it was made, two simple baselines and the result, kept append-only and marked genuine (made before tip-off) or backtest (Four-Model Scoreboard).",
   "landing_digest.json"              = "League summary for the site's landing page: today's and yesterday's games, the model's record and biggest movers.",
   "leader_methodology.json"          = "How the player leaderboards are calculated (leaderboard methodology page).",
+  "halftime_comebacks.json"          = "Halftime comeback study: how often teams trailing at halftime win, by deficit, against an expectation, and whether comeback performance is a reliable team trait (Methodology page).",
   "live_params.json"                 = "Model settings used to compute live in-game win probability.",
   "matchups_slates.json"             = "Games by date with model win probabilities and graded results (Matchups page).",
   "momentum_board.json"              = "Team form and momentum ratings (Momentum Board page).",
@@ -112,6 +113,8 @@ DM_SPEC <- list(
     static_reason = "Frozen momentum measures study results (study run date and source commit inside the file); copied by tools/publish_momentum_methodology.R only when the study is re-run, never by the daily pipeline."),
   "leader_methodology.json"          = list(builder = "build_leader_methodology.R", max_lag_days = 0L,
     static_reason = "Frozen leader reliability study results plus config.R owner minimums (study run date and source commit inside the file); built by tools/build_leader_methodology.R when the study or minimums change, never by the daily pipeline."),
+  "halftime_comebacks.json"          = list(builder = "build_halftime_comebacks.R", max_lag_days = 0L,
+    static_reason = "Frozen halftime comeback study results (front-office#380; study run date, source commit and games-through date inside the file); built by tools/build_halftime_comebacks.R when the study is re-run, never by the daily pipeline."),
   "player_leaders.json"              = list(builder = "build_player_leaders.R",     max_lag_days = 2L),
   # Season WPA (front-office#343): rebuilt by the nightly archive workflow and the pipeline.
   "player_wpa.json"                  = list(builder = "build_wpa_dataset.R",        max_lag_days = 2L),
