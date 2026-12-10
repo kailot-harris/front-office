@@ -134,7 +134,8 @@ function LiveCard({ tracked, live, invalid, feedDown, sigma, model, open, onTogg
     return (
       <div className="bg-surface-raised border border-slate-800 rounded-xl p-4 text-sm" data-testid={`live-card-${tracked.game_id}`}>
         <div className="font-bold text-white">
-          <TeamLink team={tracked.away_team}>{tracked.away_team}</TeamLink> @ <TeamLink team={tracked.home_team}>{tracked.home_team}</TeamLink>
+          {/* 24x24 minimum tap size (WCAG 2.5.8) for short codes like "NE"; tests/e2e/mobile.spec.ts */}
+          <TeamLink team={tracked.away_team} className="inline-flex min-h-6 min-w-6 items-center justify-center">{tracked.away_team}</TeamLink> @ <TeamLink team={tracked.home_team} className="inline-flex min-h-6 min-w-6 items-center justify-center">{tracked.home_team}</TeamLink>
         </div>
         <div className="text-slate-400 text-xs mt-1 flex items-center gap-1.5">
           <AlertTriangle className="w-3.5 h-3.5" />

@@ -1,0 +1,239 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Season Win Probability Added (per player)",
+  "description": "One file per sport at <sport>/web/public/data/player_wpa.json. Contract v1 from front-office#342 (WP-0); see docs/win-probability-added.md. Rules this schema cannot express (part sums, sum-to-team, reliability rule, top_games order) are enforced by scripts/wpa_check.mjs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "sport",
+    "season",
+    "generated_at",
+    "through_date",
+    "season_games",
+    "parts_available",
+    "reliability",
+    "teams",
+    "players"
+  ],
+  "properties": {
+    "schema_version": {
+      "description": "Contract version. Only 1 exists.",
+      "const": 1
+    },
+    "sport": {
+      "description": "Must also match the folder the file is published from.",
+      "enum": ["mlb", "nba", "nfl", "wnba"]
+    },
+    "season": {
+      "description": "Current or most recently completed season: 2026 (MLB, NFL, WNBA) or 2026-27 (NBA).",
+      "type": "string",
+      "pattern": "^[0-9]{4}(-[0-9]{2})?$"
+    },
+    "generated_at": {
+      "description": "When this file was written. UTC, ISO 8601, Z suffix.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$"
+    },
+    "through_date": {
+      "description": "Last game date included, YYYY-MM-DD.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "season_games": {
+      "description": "Regular-season games per team in this league's season (for example 82, 162, 17, 44). season_share divides by it.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "parts_available": {
+      "$ref": "#/$defs/parts_available"
+    },
+    "reliability": {
+      "description": "Reliability rule inputs for wpa_total (owner decision 2026-12-09; minimums per #335). Percentile and z-score fields are filled only when split_half_agreement is 0.7 or higher.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["split_half_agreement", "sample_unit", "sample_minimum"],
+      "properties": {
+        "split_half_agreement": {
+          "description": "Split-half agreement of wpa_total at sample_minimum, or null until measured.",
+          "type": ["number", "null"],
+          "minimum": -1,
+          "maximum": 1
+        },
+        "sample_unit": {
+          "description": "Unit of sample_count, from the existing study method (for example possessions, plays, plate_appearances).",
+          "type": "string",
+          "minLength": 1
+        },
+        "sample_minimum": {
+          "description": "Minimum sample_count for ranking, from the study method (#335), or null until set.",
+          "type": ["number", "null"],
+          "minimum": 0
+        }
+      }
+    },
+    "teams": {
+      "description": "One row per team. Players' wpa_total for a team plus the team's unattributed value sums to its wp_change.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["team", "games", "wp_change", "unattributed"],
+        "properties": {
+          "team": {
+            "description": "Team code the sport app already uses.",
+            "type": "string",
+            "minLength": 1
+          },
+          "games": {
+            "description": "Games included for this team.",
+            "type": "integer",
+            "minimum": 0
+          },
+          "wp_change": {
+            "description": "Sum over the team's games of (final result minus pregame win probability), from the team's side: wins above the pregame expectation.",
+            "type": "number"
+          },
+          "unattributed": {
+            "description": "Win-probability change on plays with no named player and no known on-field players. Published so the sum closes.",
+            "type": "number"
+          }
+        }
+      }
+    },
+    "players": {
+      "description": "One row per player per team (a traded player has one row for each team).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "player_id",
+          "player_name",
+          "team",
+          "position",
+          "games",
+          "wpa_offense",
+          "wpa_defense_events",
+          "wpa_defense_shared",
+          "wpa_total",
+          "wpa_neutral_offense",
+          "wpa_neutral_defense_events",
+          "wpa_neutral_defense_shared",
+          "wpa_neutral_total",
+          "wpa_per_game",
+          "season_share",
+          "sample_count",
+          "wpa_total_percentile_league",
+          "wpa_total_z_league",
+          "wpa_total_percentile_position",
+          "wpa_total_z_position",
+          "top_games"
+        ],
+        "properties": {
+          "player_id": {
+            "description": "The id the sport app already uses for this player.",
+            "type": "string",
+            "minLength": 1
+          },
+          "player_name": { "type": "string", "minLength": 1 },
+          "team": {
+            "description": "Team the values in this row were earned for. Must be listed in teams.",
+            "type": "string",
+            "minLength": 1
+          },
+          "position": {
+            "description": "Position as the sport app already labels it; the peer group for the position percentile.",
+            "type": "string",
+            "minLength": 1
+          },
+          "games": {
+            "description": "Games the player appeared in for this team.",
+            "type": "integer",
+            "minimum": 1
+          },
+          "wpa_offense": { "$ref": "#/$defs/part_value" },
+          "wpa_defense_events": { "$ref": "#/$defs/part_value" },
+          "wpa_defense_shared": { "$ref": "#/$defs/part_value" },
+          "wpa_total": {
+            "description": "wpa_offense + wpa_defense_events + wpa_defense_shared (null parts count as 0).",
+            "type": "number"
+          },
+          "wpa_neutral_offense": { "$ref": "#/$defs/part_value" },
+          "wpa_neutral_defense_events": { "$ref": "#/$defs/part_value" },
+          "wpa_neutral_defense_shared": { "$ref": "#/$defs/part_value" },
+          "wpa_neutral_total": {
+            "description": "The same plays valued as if every moment mattered equally (each play's change divided by its moment importance). Does not sum to the team.",
+            "type": "number"
+          },
+          "wpa_per_game": {
+            "description": "wpa_total / games.",
+            "type": "number"
+          },
+          "season_share": {
+            "description": "wpa_total / season_games, so leagues can be compared.",
+            "type": "number"
+          },
+          "sample_count": {
+            "description": "Player's sample in reliability.sample_unit, or null if not counted.",
+            "type": ["integer", "null"],
+            "minimum": 0
+          },
+          "wpa_total_percentile_league": { "$ref": "#/$defs/percentile" },
+          "wpa_total_z_league": { "$ref": "#/$defs/z_score" },
+          "wpa_total_percentile_position": { "$ref": "#/$defs/percentile" },
+          "wpa_total_z_position": { "$ref": "#/$defs/z_score" },
+          "top_games": {
+            "description": "The player's largest games by wpa_total, largest first. At most 5 (proposed) and at most games.",
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["game_id", "game_date", "wpa_total"],
+              "properties": {
+                "game_id": {
+                  "description": "The id the sport app already uses for the game; also the per-game file name.",
+                  "type": "string",
+                  "minLength": 1
+                },
+                "game_date": {
+                  "type": "string",
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+                },
+                "wpa_total": { "type": "number" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "parts_available": {
+      "description": "Which parts this league can fill. A part marked false is null in every row; a part marked true is a number in every row.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["offense", "defense_events", "defense_shared"],
+      "properties": {
+        "offense": { "type": "boolean" },
+        "defense_events": { "type": "boolean" },
+        "defense_shared": { "type": "boolean" }
+      }
+    },
+    "part_value": {
+      "description": "Win probability added, in win units (1.0 = one win). null only when parts_available marks the part false.",
+      "type": ["number", "null"]
+    },
+    "percentile": {
+      "description": "Percentile 0-100 within the peer group. Convention pending #344 (ZS-1). null when not ranked.",
+      "type": ["number", "null"],
+      "minimum": 0,
+      "maximum": 100
+    },
+    "z_score": {
+      "description": "z-score within the peer group. Plain or transformed per #344 (ZS-1, pending). null when not ranked.",
+      "type": ["number", "null"]
+    }
+  }
+}

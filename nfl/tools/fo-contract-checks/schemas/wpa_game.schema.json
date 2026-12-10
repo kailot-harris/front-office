@@ -1,0 +1,256 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Per-game Win Probability Added, moment importance, excitement and biggest swing",
+  "description": "One file per final game at <sport>/web/public/data/wpa_games/<game_id>.json (location proposed). Contract v1 from front-office#342 (WP-0); see docs/win-probability-added.md. Rules this schema cannot express (sum-to-team, part sums, excitement and biggest swing matching the moments) are enforced by scripts/wpa_check.mjs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "sport",
+    "season",
+    "game_id",
+    "game_date",
+    "generated_at",
+    "home_team",
+    "away_team",
+    "parts_available",
+    "home_wp_start",
+    "home_wp_end",
+    "neutral_importance_floor",
+    "teams",
+    "players",
+    "moment_importance",
+    "excitement",
+    "biggest_swing"
+  ],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "sport": { "enum": ["mlb", "nba", "nfl", "wnba"] },
+    "season": {
+      "type": "string",
+      "pattern": "^[0-9]{4}(-[0-9]{2})?$"
+    },
+    "game_id": {
+      "description": "The id the sport app already uses for this game. Must equal the file name without .json.",
+      "type": "string",
+      "minLength": 1
+    },
+    "game_date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "generated_at": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,6})?Z$"
+    },
+    "home_team": { "type": "string", "minLength": 1 },
+    "away_team": { "type": "string", "minLength": 1 },
+    "parts_available": {
+      "description": "Same meaning as in player_wpa.json.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["offense", "defense_events", "defense_shared"],
+      "properties": {
+        "offense": { "type": "boolean" },
+        "defense_events": { "type": "boolean" },
+        "defense_shared": { "type": "boolean" }
+      }
+    },
+    "home_wp_start": {
+      "description": "Home win probability before the first play (the pregame value of the curve).",
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "home_wp_end": {
+      "description": "Final result from the home side: 1 win, 0 loss, 0.5 tie.",
+      "enum": [0, 0.5, 1]
+    },
+    "neutral_importance_floor": {
+      "description": "Smallest importance used as a divisor for neutral values (proposed 0.1).",
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "teams": {
+      "description": "Exactly two rows, home and away.",
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["team", "side", "wp_change", "unattributed"],
+        "properties": {
+          "team": { "type": "string", "minLength": 1 },
+          "side": { "enum": ["home", "away"] },
+          "wp_change": {
+            "description": "home_wp_end - home_wp_start for home; its negative for away.",
+            "type": "number"
+          },
+          "unattributed": {
+            "description": "Change on plays with no named player and no known on-field players.",
+            "type": "number"
+          }
+        }
+      }
+    },
+    "players": {
+      "description": "One row per player who took part. Each team's wpa_total plus its unattributed equals its wp_change, to rounding.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "player_id",
+          "player_name",
+          "team",
+          "position",
+          "wpa_offense",
+          "wpa_defense_events",
+          "wpa_defense_shared",
+          "wpa_total",
+          "wpa_neutral_offense",
+          "wpa_neutral_defense_events",
+          "wpa_neutral_defense_shared",
+          "wpa_neutral_total"
+        ],
+        "properties": {
+          "player_id": { "type": "string", "minLength": 1 },
+          "player_name": { "type": "string", "minLength": 1 },
+          "team": {
+            "description": "home_team or away_team.",
+            "type": "string",
+            "minLength": 1
+          },
+          "position": { "type": "string", "minLength": 1 },
+          "wpa_offense": { "type": ["number", "null"] },
+          "wpa_defense_events": { "type": ["number", "null"] },
+          "wpa_defense_shared": { "type": ["number", "null"] },
+          "wpa_total": { "type": "number" },
+          "wpa_neutral_offense": { "type": ["number", "null"] },
+          "wpa_neutral_defense_events": { "type": ["number", "null"] },
+          "wpa_neutral_defense_shared": { "type": ["number", "null"] },
+          "wpa_neutral_total": { "type": "number" }
+        }
+      }
+    },
+    "moment_importance": {
+      "description": "How far the next play could move win probability, relative to the league average (1.0 = average).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reference", "peak", "peak_order", "moments"],
+      "properties": {
+        "reference": {
+          "description": "League-season average of the expected absolute win-probability change of one play. importance = expected absolute change of the next play / reference.",
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "peak": {
+          "description": "Largest importance in the game.",
+          "type": "number",
+          "minimum": 0
+        },
+        "peak_order": {
+          "description": "order of the moment with the peak importance.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "moments": {
+          "description": "Every play with a win probability, in play order. home_wp is after the play; importance is the moment before it.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["order", "period", "clock_sec", "home_wp", "importance"],
+            "properties": {
+              "order": {
+                "description": "Play order as in the sport's per-game flow file.",
+                "type": "integer",
+                "minimum": 0
+              },
+              "period": {
+                "description": "Quarter, half or inning as the sport numbers it.",
+                "type": "integer",
+                "minimum": 1
+              },
+              "clock_sec": {
+                "description": "Clock left in the period, seconds. Sports without a clock (MLB) use 0.",
+                "type": "number",
+                "minimum": 0
+              },
+              "home_wp": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "importance": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "excitement": {
+      "description": "Total movement of the win-probability curve.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["total_movement", "lead_changes"],
+      "properties": {
+        "total_movement": {
+          "description": "Sum of absolute changes in home_wp from home_wp_start through every moment.",
+          "type": "number",
+          "minimum": 0
+        },
+        "lead_changes": {
+          "description": "Times home_wp crosses 0.5 (a moment at exactly 0.5 keeps the previous side).",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "biggest_swing": {
+      "description": "The play with the largest absolute change in home_wp. null only when the curve never moves.",
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": [
+        "order",
+        "period",
+        "clock_sec",
+        "home_wp_before",
+        "home_wp_after",
+        "home_wp_change",
+        "team",
+        "player_ids",
+        "description"
+      ],
+      "properties": {
+        "order": { "type": "integer", "minimum": 0 },
+        "period": { "type": "integer", "minimum": 1 },
+        "clock_sec": { "type": "number", "minimum": 0 },
+        "home_wp_before": { "type": "number", "minimum": 0, "maximum": 1 },
+        "home_wp_after": { "type": "number", "minimum": 0, "maximum": 1 },
+        "home_wp_change": {
+          "description": "home_wp_after - home_wp_before.",
+          "type": "number"
+        },
+        "team": {
+          "description": "Team whose win probability went up on the play.",
+          "type": "string",
+          "minLength": 1
+        },
+        "player_ids": {
+          "description": "Named players on the play, in the order the play lists them. May be empty.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "description": {
+          "description": "Play text as the sport's flow file has it.",
+          "type": "string"
+        }
+      }
+    }
+  }
+}
