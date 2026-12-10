@@ -19,7 +19,7 @@ function readLedger(): ForecastLedger | null {
 export default function TrackRecordPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-      <TrackRecordTab ledger={readLedger()} sportLabel="NBA" methodologyHref="/diagnostics/methodology" />
+      <TrackRecordTab ledger={readLedger()} sportLabel="NBA" methodologyHref="/diagnostics/methodology" detailHref="/diagnostics" />
     </div>
   );
 }
