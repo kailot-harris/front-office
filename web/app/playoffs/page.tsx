@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import Link from 'next/link';
 import { PlayoffMatchupsCatalog } from '@/lib/playoffTypes';
 import { PlayoffSeriesClient } from '@/components/PlayoffSeriesClient';
 
@@ -35,6 +36,14 @@ export default function SeriesPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <p className="mb-6 text-sm text-slate-400 max-w-3xl" data-testid="postseason-link">
+        This page simulates chosen matchups. The real play-in and playoff bracket, with the model&apos;s prediction for
+        each series and its graded result, is on the{' '}
+        <Link href="/postseason" className="font-semibold text-fo-accent underline underline-offset-2">
+          Postseason
+        </Link>{' '}
+        page.
+      </p>
       <PlayoffSeriesClient catalog={catalog} />
     </div>
   );

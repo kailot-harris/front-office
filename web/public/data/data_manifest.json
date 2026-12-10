@@ -274,6 +274,21 @@
       "static_reason": null,
       "lifecycle": "live"
     },
+    "postseason.json": {
+      "description": "The real play-in and playoff bracket: each series's state, the model's prediction recorded before Game 1 and the graded result (Postseason page).",
+      "generated_at": "2026-12-10T07:52:17Z",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "e22f41f9f755233471c92cf28960899a5621112062005aa36b6947dd4e468c2c",
+      "coverage_note": "extractor payload:play_in.games[final] + rounds[].series[].games[final].game_date found no game date in the payload",
+      "source_season": "2026-27",
+      "builder": "export_postseason.R",
+      "max_lag_days": 2,
+      "static": false,
+      "static_reason": null,
+      "lifecycle": "live"
+    },
     "projections_diagnostics.json": {
       "description": "Forecast accuracy grading against actual results (Diagnostics page).",
       "generated_at": "2026-12-08T14:09:31Z",
