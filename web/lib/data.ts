@@ -219,3 +219,12 @@ export function getVisualMediaIndex(): VisualMediaIndexEntry[] {
   const fileContent = fs.readFileSync(filePath, 'utf-8');
   return JSON.parse(fileContent) as VisualMediaIndexEntry[];
 }
+
+import type { CoachingDataset } from './coaching/types';
+
+/** coaching_staffs.json (front-office#291). Null when the file has not been built yet. */
+export function getCoachingStaffs(): CoachingDataset | null {
+  const filePath = path.join(process.cwd(), 'public', 'data', 'coaching_staffs.json');
+  if (!fs.existsSync(filePath)) return null;
+  return JSON.parse(fs.readFileSync(filePath, 'utf-8')) as CoachingDataset;
+}

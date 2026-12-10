@@ -36,6 +36,7 @@ export const SPORT_CONFIG: HubConfig = {
     hub('roster-payroll', 'cap', [
       { label: 'Payroll & Cap', href: '/cap-sheet' },
       { label: 'Offseason', href: '/offseason' },
+      { label: 'Coaching', href: '/coaches' },
     ]),
     hub('model', 'diagnostics', [
       { label: 'Diagnostics', href: '/diagnostics' },

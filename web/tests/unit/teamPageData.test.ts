@@ -65,8 +65,9 @@ describe('team page data (front-office#286)', () => {
   it('renders the shared layout with only the sections that have data', () => {
     const html = renderToStaticMarkup(createElement(TeamPage, { params: { team: 'MIL' } }));
     expect(html).toContain('data-testid="team-page"');
-    for (const id of ['standing', 'schedule', 'roster', 'cap']) expect(html).toContain(`data-testid="team-section-${id}"`);
-    expect(html).not.toContain('team-section-coach');
+    for (const id of ['standing', 'schedule', 'roster', 'cap', 'coach']) expect(html).toContain(`data-testid="team-section-${id}"`);
+    // Coaching (front-office#291) links to the club's entry on /coaches.
+    expect(html).toMatch(/href="(\/mlb)?\/coaches\/?#MIL"/);
     expect(html).not.toContain('team-section-rotations');
     expect(html).toMatch(/href="(\/mlb)?\/matchups\/?\?game=\d+"/);
     expect(html).toMatch(/data-player-id="[BP]_\d+"/);
