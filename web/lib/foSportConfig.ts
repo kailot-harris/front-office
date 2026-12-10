@@ -30,6 +30,7 @@ export const SPORT_CONFIG: HubConfig = {
       { label: 'Standings', href: '/', matches: ['/methodology'] },
       { label: 'Teams', href: '/teams' },
       { label: 'Playoff Simulator', href: '/playoffs' },
+      { label: 'Postseason', href: '/postseason' },
     ]),
     hub('players', 'players', [
       { label: 'Ratings', href: '/players' },

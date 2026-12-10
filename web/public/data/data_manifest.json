@@ -264,6 +264,19 @@
       "max_lag_days": 8,
       "lifecycle": "live"
     },
+    "postseason.json": {
+      "builder": "export_postseason.R",
+      "description": "The real playoff bracket: each scheduled postseason game, its state, the model's forecast and the graded result (Postseason page).",
+      "generated_at": "2026-12-10T06:54:25Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "f97d20866534483e094d59100c11d0b8f57e94314d6e4667a29d1c2784919fdd",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "coverage_note": "No postseason game is final yet",
+      "static": false,
+      "max_lag_days": 8,
+      "lifecycle": "live"
+    },
     "salary_cap_profiles.json": {
       "builder": "export_web_datasets.R",
       "description": "Team salary cap space and top contracts (Payroll & Cap page).",

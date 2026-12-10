@@ -150,6 +150,13 @@ export const ROUTES: RouteSpec[] = [
     expectsSearch: false,
   },
   {
+    path: '/postseason',
+    title: 'NFL Postseason',
+    heading: 'Postseason',
+    dataMarkers: ['nflverse'],
+    expectsSearch: false,
+  },
+  {
     path: '/players',
     title: 'Quarterback & Player Analytics',
     heading: 'Quarterback Composite Ratings',

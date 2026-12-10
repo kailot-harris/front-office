@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 import { getPlayoffPicture } from '@/lib/data';
 import { PlayoffsClient } from '@/components/PlayoffsClient';
 import { GlossaryTerm } from '@/components/Glossary';
@@ -7,7 +8,7 @@ import { DataStamp } from '@/components/DataStamp';
 import { DATA_SOURCES, generatedAtOf } from '@/lib/dataStamp';
 
 export const metadata = {
-  title: 'NFL Playoff Simulator & 14-Team Bracket',
+  title: 'NFL Playoff Simulator: Projected 14-Team Field',
   description:
     '14-team provisional NFL playoff field (Seeds 1–7), official tiebreaker resolution, bubble contenders, and 10,000-trial Monte Carlo bracket simulation from Wild Card through the Super Bowl.',
 };
@@ -25,11 +26,18 @@ export default function PlayoffsPage() {
               <span className="text-xs text-slate-400 font-mono">14 Seeds (7 AFC / 7 NFC)</span>
             </div>
             <h1 className="text-3xl font-black tracking-tight text-white flex items-center gap-3">
-              <span><span className="text-emerald-400">NFL</span> Playoff Simulator & Bracket</span>
+              <span><span className="text-emerald-400">NFL</span> Playoff Simulator</span>
             </h1>
             <DataStamp generatedAt={generatedAtOf(dataset)} source={DATA_SOURCES.nflverse} />
             <p className="text-slate-400 text-sm mt-1 max-w-3xl">
               Provisional 14-team postseason field resolved via real NFL tiebreakers (head-to-head, division, common games, conference, SOV, and SOS). Includes round-by-round <GlossaryTerm term="Monte Carlo Simulation" className="text-slate-300" /> advancement equity and single-trial simulation.
+            </p>
+            <p className="text-slate-400 text-sm mt-1 max-w-3xl">
+              This page projects the field. The real bracket, with each game&apos;s forecast and result, is on the{' '}
+              <Link href="/postseason" className="font-semibold text-fo-accent underline underline-offset-2">
+                Postseason
+              </Link>{' '}
+              page.
             </p>
           </div>
 

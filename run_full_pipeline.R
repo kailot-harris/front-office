@@ -421,6 +421,13 @@ run_stage("export_forecast_ledger.R", "Export Forecast Ledger (forecast_ledger.j
           call_fn = "run_export_forecast_ledger",
           output = WEB_JSON_FORECAST_LEDGER, strict_output = TRUE)
 
+# Stage 14.0f: Postseason bracket (export_postseason.R, front-office#287). Must run after
+# export_web_datasets.R (playoff_picture.json, standings_projections.json) and Stage 14.0e
+# (forecast_ledger.json: a final game is graded only on its genuine pre-game ledger row).
+run_stage("export_postseason.R", "Export Postseason Bracket (postseason.json)",
+          call_fn = "run_export_postseason",
+          output = WEB_JSON_POSTSEASON, strict_output = TRUE)
+
 # ------------------------------------------------------------------------------
 # Stages 14.1–14.4: Specialty Web Dataset Builders
 # ------------------------------------------------------------------------------
