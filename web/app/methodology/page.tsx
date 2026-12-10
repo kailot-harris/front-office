@@ -28,10 +28,22 @@ export default function MethodologyHubPage() {
   const coverage = getCoverageIndex();
   const rushWithMinimum = rushing ? rushing.minimums.filter((m) => m.min_carries_early_read !== null) : [];
   const tierOf = (id: string) => deterrence?.reliability.qualifies.find((q) => q.measure_id === id);
-  const rankedMeasures = deterrence ? deterrence.reliability.measures.filter((m) => (tierOf(m.measure_id)?.ranked ?? 0) > 0) : [];
-  const readable = deterrence
-    ? deterrence.reliability.measures.filter((m) => (tierOf(m.measure_id)?.early_read ?? 0) > 0 && !rankedMeasures.includes(m))
+  // The grid and lane figures (#339); the coarser groupings (#358) are summarised in their own table.
+  const detailMeasures = deterrence
+    ? deterrence.reliability.measures.filter((m) => (m.view === undefined || m.view === 'pass_grid' || m.view === 'run_lanes') && m.category !== 'all')
     : [];
+  const rankedMeasures = detailMeasures.filter((m) => (tierOf(m.measure_id)?.ranked ?? 0) > 0);
+  const readable = detailMeasures.filter((m) => (tierOf(m.measure_id)?.early_read ?? 0) > 0 && !rankedMeasures.includes(m));
+  const viewRows = deterrence?.views ?? [];
+  const pooling = deterrence?.pooling ?? [];
+  const summaryRows = deterrence?.reliability.summary ?? [];
+  const gamesFor = (viewId: string, key: 'games_early_read' | 'games_ranked') => {
+    // Only figures that are shown this season: a hidden figure can touch a bar on the curve while its full-season agreement does not.
+    const tierShown = key === 'games_ranked' ? (m: (typeof summaryRows)[number]) => m.ranked > 0 : (m: (typeof summaryRows)[number]) => m.ranked + m.early_read > 0;
+    const g = summaryRows.filter((m) => m.view === viewId && m.category !== 'all' && m[key] !== null && tierShown(m)).map((m) => m[key] as number);
+    return g.length ? Math.min(...g) : null;
+  };
+  const pct = (x: number) => `${Math.round(x * 100)}%`;
   const describe = (ms: typeof readable) =>
     ms
       .map((m) => `${cellLabel(m.category).toLowerCase()} ${m.family === 'pass' ? 'passes' : 'runs'}, ${STAT_LABEL[m.stat].toLowerCase()} (${(m.full_season.r_sb ?? 0).toFixed(2)})`)
@@ -136,11 +148,80 @@ export default function MethodologyHubPage() {
           <p data-testid="deterrence-reliability-summary">
             This season (through week {deterrence.through_week}):{' '}
             {rankedMeasures.length
-              ? `${rankedMeasures.length} of ${deterrence.reliability.measures.length} figures are ranked (${describe(rankedMeasures)}). `
+              ? `${rankedMeasures.length} of ${detailMeasures.length} grid and lane figures are ranked (${describe(rankedMeasures)}). `
               : 'no figure qualifies to be ranked. '}
             {readable.length
-              ? `${readable.length} of ${deterrence.reliability.measures.length} are shown as early reads: ${describe(readable)}. The rest are hidden.`
+              ? `${readable.length} of ${detailMeasures.length} are shown as early reads: ${describe(readable)}. The rest are hidden.`
               : 'No other figure qualifies as an early read; the rest are hidden.'}
+          </p>
+        ) : null}
+        <p>
+          <strong>Coarser groupings.</strong> Six cells and seven lanes split a defense&apos;s plays thinly, so most of those figures
+          stay below the bars for much of a season. Each family is also grouped more coarsely, and every grouping goes through the
+          same split-half check with the same bars: passes by direction alone (left, middle, right) and by depth alone (short,
+          deep); runs by direction alone (left, middle, right) and inside (the middle and the guard gaps) against outside (the
+          tackle and end gaps). A grouping uses every play with its own field recorded, so a throw with a direction but no depth
+          still counts by direction. Each section opens on the finest grouping where most of its figures pass the bars; if none
+          does, on the one that shows the most. The grid and the seven lanes stay as the detail view.
+        </p>
+        <p>
+          <strong>Contest over all plays.</strong> Success rate and EPA per play are also pooled over every charted pass (or
+          designed run) against a defense. Each play is still compared with its own offense in its own cell, so the pooled figure
+          is the play-weighted mean of the cell shifts and goes through the same check.
+        </p>
+        {viewRows.length ? (
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs" data-testid="deterrence-groupings-table">
+              <caption className="pb-1 text-left text-slate-400">
+                Figures by grouping this season (all defenses, categories and the three figures), and the fewest games a shown figure
+                in the grouping needs to reach each bar.
+              </caption>
+              <thead>
+                <tr className="text-left text-slate-400">
+                  <th scope="col" className="py-1 pr-2 font-semibold">Grouping</th>
+                  <th scope="col" className="py-1 pr-2 text-right font-semibold">Figures</th>
+                  <th scope="col" className="py-1 pr-2 text-right font-semibold">Ranked (0.7)</th>
+                  <th scope="col" className="py-1 pr-2 text-right font-semibold">Early read (0.5)</th>
+                  <th scope="col" className="py-1 pr-2 text-right font-semibold">Shown</th>
+                  <th scope="col" className="py-1 pr-2 text-right font-semibold">Games to 0.5</th>
+                  <th scope="col" className="py-1 text-right font-semibold">Games to 0.7</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-800/60 text-slate-200">
+                {viewRows.map((v) => {
+                  const isDefault = deterrence?.default_view?.[v.family]?.view === v.id;
+                  const ge = gamesFor(v.id, 'games_early_read');
+                  const gr = gamesFor(v.id, 'games_ranked');
+                  return (
+                    <tr key={v.id} data-view={v.id}>
+                      <th scope="row" className="py-1 pr-2 text-left font-normal">
+                        {v.family === 'pass' ? 'Passes' : 'Runs'}: {v.label.toLowerCase()}
+                        {v.detail ? ' (detail)' : ''}
+                        {isDefault ? ' (default)' : ''}
+                      </th>
+                      <td className="py-1 pr-2 text-right font-mono">{v.figures}</td>
+                      <td className="py-1 pr-2 text-right font-mono">{v.ranked}</td>
+                      <td className="py-1 pr-2 text-right font-mono">{v.early_read}</td>
+                      <td className="py-1 pr-2 text-right font-mono">{pct(v.shown_share)}</td>
+                      <td className="py-1 pr-2 text-right font-mono">{ge ?? '—'}</td>
+                      <td className="py-1 text-right font-mono">{gr ?? '—'}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : null}
+        {pooling.length ? (
+          <p data-testid="deterrence-pooling-summary">
+            Pooling contest this season:{' '}
+            {pooling
+              .map(
+                (p) =>
+                  `${p.family === 'pass' ? 'passes' : 'runs'}, ${STAT_LABEL[p.stat].toLowerCase()}: agreement ${(p.pooled_full_season_r_sb ?? 0).toFixed(2)} pooled against ${(p.cells_best_full_season_r_sb ?? 0).toFixed(2)} for the best single ${p.family === 'pass' ? 'cell' : 'lane'}, ${p.pooled_ranked ? 'ranked' : p.pooled_early_read ? 'an early read' : 'hidden'}`,
+              )
+              .join('; ')}
+            .
           </p>
         ) : null}
         <p>

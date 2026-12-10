@@ -1096,6 +1096,30 @@ DETERRENCE_N_BOOT    <- as.integer(Sys.getenv("DETERRENCE_N_BOOT", "1000"))
 DETERRENCE_SEED      <- 339L
 DETERRENCE_GRID_FAMILY_PLAYS <- c(25, seq(50, 300, 25))  # deterrence: all opponent passes / runs
 DETERRENCE_GRID_CELL_PLAYS   <- c(5, seq(10, 150, 10))   # contest: opponent plays in the cell/lane
+# Coarser groupings (front-office#358, NF-1b). The 6-cell grid and 7 lanes hold too few plays
+# per defence for most figures to pass the reliability bars by mid-season, so each family is
+# also grouped more coarsely and each grouping goes through the same split-half check:
+#   pass_direction: pass_location alone (left, middle, right); passes with a charted direction.
+#   pass_depth:     pass_length alone (short, deep); passes with a charted depth.
+#   run_direction:  run_location alone (left, middle, right); designed runs with a direction.
+#   run_inside_outside: inside = middle and the guard gaps (A and B gaps), outside = the tackle
+#     and end gaps (off tackle and wide); designed runs with a recorded gap (or middle).
+# Order within each family is finest first; the page default is the finest grouping where most
+# of the grouping's figures (all teams, cells and statistics) are shown (ranked or early read).
+# The owner bars above are unchanged by this.
+DETERRENCE_PASS_DIRECTION_CATS <- DETERRENCE_PASS_DIRECTIONS
+DETERRENCE_PASS_DEPTH_CATS     <- DETERRENCE_PASS_DEPTHS
+DETERRENCE_RUN_DIRECTION_CATS  <- c("left", "middle", "right")
+DETERRENCE_RUN_IO_CATS         <- c("inside", "outside")
+DETERRENCE_RUN_INSIDE_GAPS     <- c("guard")      # plus run_location == "middle"
+DETERRENCE_RUN_OUTSIDE_GAPS    <- c("tackle", "end")
+DETERRENCE_VIEWS <- list(
+  pass_grid          = list(family = "pass", cats = DETERRENCE_PASS_CELLS,          detail = TRUE,  label = "Grid: direction by depth"),
+  pass_direction     = list(family = "pass", cats = DETERRENCE_PASS_DIRECTION_CATS, detail = FALSE, label = "Direction"),
+  pass_depth         = list(family = "pass", cats = DETERRENCE_PASS_DEPTH_CATS,     detail = FALSE, label = "Depth"),
+  run_lanes          = list(family = "run",  cats = DETERRENCE_RUN_LANES,           detail = TRUE,  label = "Seven lanes"),
+  run_direction      = list(family = "run",  cats = DETERRENCE_RUN_DIRECTION_CATS,  detail = FALSE, label = "Direction"),
+  run_inside_outside = list(family = "run",  cats = DETERRENCE_RUN_IO_CATS,         detail = FALSE, label = "Inside or outside"))
 
 # ------------------------------------------------------------------------------------------
 # Rusher run direction (front-office#340, NF-2; build_rusher_lanes.R)
