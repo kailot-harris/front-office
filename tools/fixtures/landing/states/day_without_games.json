@@ -1,0 +1,36 @@
+{
+  "_note": "Landing welcome fixture (front-office#309): a day with no games today in any league. NFL still has yesterday's graded game, taken from tools/fixtures/landing/nfl/landing_digest.json.",
+  "nfl": {
+    "schema_version": 1, "sport": "nfl", "slate_date": "2026-11-20", "season_state": "regular",
+    "next_milestone": { "label": "Final regular-season games", "date": "2027-01-10" },
+    "today": [],
+    "yesterday": [
+      { "game_id": "2026_11_IND_HOU", "start_time_utc": "2026-11-20T01:15:00Z", "home": "HOU", "away": "IND", "status": "final",
+        "home_win_prob": 0.714, "away_win_prob": 0.286, "prediction_status": "available", "home_score": 26, "away_score": 3,
+        "final": true, "predicted_winner": "HOU", "hit": true }
+    ],
+    "record": { "season": { "hits": 92, "games": 148, "excluded": 3 }, "last_7": { "hits": 10, "games": 14, "excluded": 0 } },
+    "movers": { "metric": "power_rating", "windows": {} }
+  },
+  "nba": {
+    "schema_version": 1, "sport": "nba", "slate_date": "2026-11-20", "season_state": "regular",
+    "next_milestone": { "label": "Regular season ends", "date": "2027-04-11" },
+    "today": [], "yesterday": [],
+    "record": { "season": { "hits": 140, "games": 217, "excluded": 0 }, "last_7": { "hits": 30, "games": 52, "excluded": 0 } },
+    "movers": { "metric": "ensemble_net_rating", "windows": {} }
+  },
+  "wnba": {
+    "schema_version": 1, "sport": "wnba", "slate_date": "2026-11-20", "season_state": "offseason",
+    "next_milestone": { "label": "2027 WNBA Draft", "date": "2027-04-12" },
+    "today": [], "yesterday": [],
+    "record": { "season": { "hits": 32, "games": 44, "excluded": 0 }, "last_7": { "hits": 0, "games": 0, "excluded": 0 } },
+    "movers": { "metric": "net_rating", "windows": {} }
+  },
+  "mlb": {
+    "schema_version": 1, "sport": "mlb", "slate_date": "2026-11-20", "season_state": "offseason",
+    "next_milestone": { "label": "Collective Bargaining Agreement expires (11:59 p.m. ET)", "date": "2026-12-01" },
+    "today": [], "yesterday": [],
+    "record": { "season": { "hits": 1375, "games": 2426, "excluded": 3 }, "last_7": { "hits": 0, "games": 0, "excluded": 0 } },
+    "movers": { "metric": "elo_rating", "windows": {} }
+  }
+}

@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Front Office — NFL, NBA, WNBA &amp; MLB Probabilistic Analytics</title>
-  <meta name="description" data-count="all" data-count-attr="content" content="67 interactive analytics modules across the NFL, NBA, WNBA and MLB: season simulations, cap sheets, player projections, clutch indexes and playoff simulators." />
+  <meta name="description" data-count="all" data-count-attr="content" content="Front Office forecasts NBA, NFL, WNBA and MLB games, shows its reasoning, and keeps score on itself. 67 pages across the four leagues: game forecasts, standings and playoff chances, player ratings, payroll and the model's own track record." />
   <meta name="theme-color" content="#f3fafa" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#041313" media="(prefers-color-scheme: dark)" />
   <link rel="stylesheet" href="assets/fonts/fonts.css" />
@@ -24,6 +24,9 @@
         if (m) r.dataset.mode = m;
         if (i) r.dataset.icons = i;
         if (v === 'off') r.dataset.motion = 'off';
+        /* Landing welcome (front-office#309): a returning visitor gets the shortened welcome.
+           assets/landing/welcome.js sets fo-visited on the first visit. */
+        if (localStorage.getItem('fo-visited')) r.dataset.visited = '1';
       } catch (e) {}
     })();
   </script>
@@ -31,6 +34,7 @@
   <link rel="stylesheet" href="assets/landing/digest.css" />
   <link rel="stylesheet" href="assets/landing/gifs.css" />
   <link rel="stylesheet" href="assets/landing/search.css" />
+  <link rel="stylesheet" href="assets/landing/home.css" />
   <link rel="canonical" href="https://kailot-harris.github.io/front-office/" />
   <!-- robots.txt can only be honored at the domain root for a GitHub Pages
        project site (outside this repo's control), so this <link> is the
@@ -47,14 +51,14 @@
   <meta property="og:site_name" content="Front Office" />
   <meta property="og:url" content="https://kailot-harris.github.io/front-office/" />
   <meta property="og:title" content="Front Office — Multi-Sport Probabilistic Engine" />
-  <meta property="og:description" data-count="all" data-count-attr="content" content="67 interactive analytics modules across the NFL, NBA, WNBA and MLB: season simulations, cap sheets, player projections and playoff simulators." />
+  <meta property="og:description" data-count="all" data-count-attr="content" content="Front Office forecasts NBA, NFL, WNBA and MLB games, shows its reasoning, and keeps score on itself. 67 pages across the four leagues." />
   <meta property="og:image" content="https://kailot-harris.github.io/front-office/assets/social/og-card.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Front Office: multi-sport probabilistic engine covering the NFL, NBA, WNBA and MLB" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Front Office — Multi-Sport Probabilistic Engine" />
-  <meta name="twitter:description" data-count="all" data-count-attr="content" content="67 interactive analytics modules across the NFL, NBA, WNBA and MLB." />
+  <meta name="twitter:description" data-count="all" data-count-attr="content" content="Front Office forecasts NBA, NFL, WNBA and MLB games, shows its reasoning, and keeps score on itself. 67 pages across the four leagues." />
   <meta name="twitter:image" content="https://kailot-harris.github.io/front-office/assets/social/og-card.png" />
   <style>
     :root {
@@ -561,6 +565,42 @@
     <p class="hero-subheader">Multi-Sport Probabilistic Engine • 2026 Slate</p>
   </header>
   <main id="main">
+  <!-- Welcome (front-office#309). Plain HTML, so the sentence, the three guide questions and
+       the dated example below read the same without JavaScript. assets/landing/welcome.js swaps
+       the example for a live game from today's digest and shows the follow button. -->
+  <section id="lp-welcome" class="lp-welcome" aria-labelledby="lp-welcome-heading">
+    <div class="lp-intro">
+      <h2 id="lp-welcome-heading" class="lp-lede">Front Office forecasts NBA, NFL, WNBA and MLB games, shows its reasoning, and keeps score on itself.</h2>
+      <ul class="lp-questions" aria-label="Questions the guide answers">
+        <li><a href="guide/#whos-going-to-win-tonight-and-why">Who’s going to win tonight, and why?</a></li>
+        <li><a href="guide/#how-good-is-my-team-really">How good is my team, really?</a></li>
+        <li><a href="guide/#can-i-trust-these-numbers">Can I trust these numbers?</a></li>
+      </ul>
+      <button type="button" id="lp-follow" class="lp-btn lp-follow" hidden>Pick a team to follow</button>
+    </div>
+    <!-- Static example: a real, graded game from the published NBA digest of 2026-11-19
+         (game 401910020), marked "Example" because it does not change. -->
+    <article id="lp-example" class="lp-example" data-sport="nba" data-example="static" aria-label="An example forecast, explained">
+      <p class="lp-ex-kicker">Example · NBA, Nov 19, 2026</p>
+      <h3 class="lp-ex-matchup">Portland Trail Blazers at Milwaukee Bucks</h3>
+      <p class="lp-ex-when"><span>Final: POR 124, MIL 114 · </span><span class="dg-hit">Hit: the team the model favored won</span></p>
+      <dl class="lp-ex-parts">
+        <div class="lp-ex-side lp-ex-fav">
+          <dt>Win chance for the Portland Trail Blazers</dt>
+          <dd><span class="lp-ex-pct">71%</span><span class="lp-ex-bar" aria-hidden="true"><span style="width:71%"></span></span></dd>
+        </div>
+        <div class="lp-ex-side">
+          <dt>Win chance for the Milwaukee Bucks</dt>
+          <dd><span class="lp-ex-pct">29%</span><span class="lp-ex-bar" aria-hidden="true"><span style="width:29%"></span></span></dd>
+        </div>
+        <div class="lp-ex-record">
+          <dt>The model’s NBA record this season, that day</dt>
+          <dd>140 right, 77 wrong (65% right)</dd>
+        </div>
+      </dl>
+      <a class="lp-ex-link" href="nba/matchups/?game=401910020">Why the model thinks so</a>
+    </article>
+  </section>
   <!-- Site search (front-office#317): needs JavaScript, so it stays hidden without it.
        The index (search-index.json, built at deploy) is fetched on first focus. -->
   <form id="fo-search" class="fo-search" role="search" aria-label="Site" hidden>
@@ -763,6 +803,8 @@
   <script src="assets/landing/digest.js" defer></script>
   <script src="assets/landing/gifs.js" defer></script>
   <script src="assets/fo-my-teams.js" defer></script>
+  <script src="assets/landing/picker.js" defer></script>
+  <script src="assets/landing/welcome.js" defer></script>
   <script src="assets/landing/search.js" defer></script>
   <script>
     (function initTrophyShowcase() {
