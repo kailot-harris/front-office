@@ -60,6 +60,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.inputs.ref || github.ref }}
+          # Gate 5 (#356) compares each forecast ledger with its versions at
+          # HEAD~1..HEAD~20 (FORECAST_LEDGER_GIT_DEPTH) without the network,
+          # so a failed live-site fetch cannot let an edited row through.
+          # Depth 1 would leave nothing to compare against.
+          fetch-depth: 30
 
       - uses: actions/setup-node@v4
         with:
@@ -202,6 +207,20 @@ jobs:
       # the #250 betting-term matcher. See tools/build_llms_txt.mjs.
       - name: Generate llms.txt
         run: node tools/build_llms_txt.mjs --write site
+
+      # Site search index (front-office#317): pages from nav/switcher.json,
+      # teams from each sport's teams_index.json (a sport without one is
+      # indexed without teams, as a ::warning::), players from each sport's
+      # player_dna_profiles.json. Logs its size and counts. Fails (and keeps
+      # the live site) if a sport has no player file or the index trips the
+      # #250 betting-term matcher. See tools/build_search_index.mjs.
+      - name: Build site search index
+        run: node tools/build_search_index.mjs --write site
+
+      # Every URL in the index must exist in the assembled site, or the
+      # landing search would send visitors to a 404.
+      - name: Check every search index URL exists in the built site
+        run: node tools/check_search_index_urls.mjs site
 
       - name: Generate sitemap.xml
         run: |

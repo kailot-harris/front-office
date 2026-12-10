@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Standard scores metadata block (percentile and z-score convention)",
+  "description": "The standard_scores object that any published file under <sport>/web/public/data/ carries when it publishes new percentile or z-score fields (ZS-1 convention, docs/zscore-convention.md section 3.6, front-office#344; gate from front-office#381). Rules this schema cannot express (field values, the reliability rule, small peer groups, key names) are enforced by scripts/standard_scores_check.mjs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["convention_version", "season", "outlier_abs_z", "stats"],
+  "properties": {
+    "convention_version": {
+      "description": "Convention version. Only 1 exists.",
+      "const": 1
+    },
+    "season": {
+      "description": "The one season every peer group is drawn from: 2026 (MLB, NFL, WNBA) or 2026-27 (NBA).",
+      "type": "string",
+      "pattern": "^[0-9]{4}(-[0-9]{2})?$"
+    },
+    "outlier_abs_z": {
+      "description": "Outlier threshold on the absolute 2 dp z-score (section 3.5). 2.0 under convention 1.",
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "stats": {
+      "description": "One entry per stat that carries new fields in this file, keyed by the stat's value key (for example proj_pts, clutchTsPct, or ortg for ratings.ortg.value).",
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": { "pattern": "^[A-Za-z][A-Za-z0-9_.]*$" },
+      "additionalProperties": { "$ref": "#/$defs/stat" }
+    }
+  },
+  "$defs": {
+    "count": {
+      "description": "Qualified members actually used in the peer group.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "stat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "z_type",
+        "lower_is_better",
+        "peer_groups",
+        "sample_unit",
+        "sample_minimum",
+        "split_half_agreement",
+        "status"
+      ],
+      "properties": {
+        "z_type": {
+          "description": "Named transform used before the z-score (section 3.3).",
+          "enum": ["plain", "log", "sqrt", "logit", "normal_score"]
+        },
+        "lower_is_better": {
+          "description": "Whether a low raw value is the good end. The percentile follows the raw value and is never flipped.",
+          "type": "boolean"
+        },
+        "peer_groups": {
+          "description": "Peer groups the stat is ranked in (section 3.4). league: one count. position: one count per position group. Team stats have league only. A group under 10 publishes null.",
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "properties": {
+            "league": { "$ref": "#/$defs/count" },
+            "position": {
+              "type": "object",
+              "minProperties": 1,
+              "propertyNames": { "pattern": "^[A-Za-z][A-Za-z0-9_]*$" },
+              "additionalProperties": { "$ref": "#/$defs/count" }
+            }
+          }
+        },
+        "sample_unit": {
+          "description": "Unit the sample minimum is counted in (games, minutes, FGA, PA, ...).",
+          "type": "string",
+          "minLength": 1
+        },
+        "sample_minimum": {
+          "description": "Minimum sample to enter the peer group. null while pending #335.",
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "split_half_agreement": {
+          "description": "Split-half agreement of the stat. null while pending #335.",
+          "type": ["number", "null"],
+          "minimum": -1,
+          "maximum": 1
+        },
+        "status": {
+          "description": "Reliability status. Percentile and z fields are non-null only when ranked.",
+          "enum": ["ranked", "early_read", "hidden", "pending_335"]
+        },
+        "basis": {
+          "description": "What the value is. observed (the default when absent): a measured season stat under the split-half reliability rule. projection: a model projection, ranked without a split-half gate and labelled projected in the display (owner decision 2026-12-09).",
+          "enum": ["observed", "projection"]
+        }
+      }
+    }
+  }
+}

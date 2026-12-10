@@ -5,6 +5,7 @@ import { PassingCatalogEntry, PassingChartData, PassingMetadata, PassingZoneMetr
 import { TeamLogo } from '@/components/TeamLogo';
 import { BASE_PATH } from '@/lib/basePath';
 import { PlayerDetailProvider, usePlayerDetail } from '@/components/playerDetail/PlayerDetailContext';
+import { TeamOptions } from '@/components/myTeams/NflMyTeams';
 import {
   Target,
   Search,
@@ -282,11 +283,16 @@ const PassingExplorerContent: React.FC<PassingExplorerClientProps> = ({
               aria-label="Filter quarterbacks by team"
               className="bg-slate-900 border border-slate-700/80 rounded-lg px-3 py-1.5 text-sm text-slate-200 focus:outline-none focus:border-emerald-500"
             >
-              {teams.map((t) => (
-                <option key={t} value={t}>
-                  {t === 'All' ? 'All Teams' : t}
-                </option>
-              ))}
+              {/* My Teams (front-office#314): followed teams first. */}
+              <TeamOptions
+                items={teams}
+                teamOf={(t) => (t === 'All' ? null : t)}
+                renderOption={(t) => (
+                  <option key={t} value={t}>
+                    {t === 'All' ? 'All Teams' : t}
+                  </option>
+                )}
+              />
             </select>
             <select
               value={selectedQb?.player_id || ''}

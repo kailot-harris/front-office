@@ -10,6 +10,7 @@ import React, { useEffect, useId, useState } from 'react';
 import Link from 'next/link';
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
+import { FollowedTeamMark, NflFollowedStyles, followedRow, useNflFollowed } from '@/components/myTeams/NflMyTeams';
 import { InfoTip } from '@/components/InfoTip';
 import { InlineDrawer } from '@/components/MethodologyNotes';
 import { DataStamp } from '@/components/DataStamp';
@@ -471,7 +472,7 @@ const MomentumDetail: React.FC<{
         <h3 id={`${id}-context`} className={h3}>
           Context
         </h3>
-        <p className="text-xs text-slate-400">Opponent strength, home share and rest are context only, not judgements.</p>
+        <p className="text-xs text-slate-400">Opponent strength, home share and rest are context only, not judgments.</p>
         <ul className={`grid gap-2 ${flagGridClass(panelWidth)}`}>
           {context.map((f) => (
             <FlagCard key={f.key} flag={f} def={defs[f.key]} />
@@ -606,12 +607,17 @@ const BoardRow: React.FC<BoardRowProps> = ({
   const greyed = !row.ranked;
   const carried = carriedLabel(row, methods.carry_over.method);
   const td = 'px-3 py-2 whitespace-nowrap font-mono tabular-nums';
+  // My Teams (front-office#314): a followed team's row gets the shared highlight and star.
+  const { isFollowed } = useNflFollowed();
   return (
     <>
       <tr
         data-team={row.team}
         data-ranked={row.ranked ? 'true' : 'false'}
-        className={`border-t border-slate-800/70 ${greyed ? 'bg-slate-900/40 text-slate-400' : 'text-slate-200'}`}
+        {...followedRow(
+          isFollowed(row.team),
+          `border-t border-slate-800/70 ${greyed ? 'bg-slate-900/40 text-slate-400' : 'text-slate-200'}`,
+        )}
       >
         <td className="px-3 py-2">
           <button
@@ -628,7 +634,10 @@ const BoardRow: React.FC<BoardRowProps> = ({
             )}
             <TeamLogo team={row.team} size="sm" />
             <span>
-              <span className={`block font-semibold ${greyed ? 'text-slate-300' : 'text-slate-100'}`}>{row.team_name}</span>
+              <span className={`block font-semibold ${greyed ? 'text-slate-300' : 'text-slate-100'}`}>
+                {row.team_name}
+                <FollowedTeamMark team={row.team} />
+              </span>
               <span className="block text-[11px] text-slate-400 font-mono">
                 {row.record.wins}-{row.record.losses}
                 {row.record.ties > 0 ? `-${row.record.ties}` : ''}
@@ -811,7 +820,7 @@ export const MethodsPanel: React.FC<{ methods: Methods; windows: number[] }> = (
             <h3 className="font-semibold text-slate-100">Rank history</h3>
             <p>{methods.rank_history.rule}</p>
           </div>
-          <p>Values that cannot be computed are shown as missing, with the reason. Nothing is imputed or synthesised.</p>
+          <p>Values that cannot be computed are shown as missing, with the reason. Nothing is imputed or synthesized.</p>
         </div>
       )}
       <p className="px-4 pb-3 text-xs">
@@ -960,7 +969,7 @@ export const MomentumClient: React.FC<{ data: MomentumPayload | null }> = ({ dat
       {board.carried_team_count > 0 && (
         <p data-testid="momentum-carried-note" className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
           {plural(board.carried_team_count, 'team')}&apos; windows include games from last season, regressed to the mean; each
-          is labelled below.
+          is labeled below.
         </p>
       )}
 
@@ -969,6 +978,7 @@ export const MomentumClient: React.FC<{ data: MomentumPayload | null }> = ({ dat
       </p>
 
       <div ref={setScrollEl} data-testid="momentum-scroll" className="relative overflow-x-auto rounded-xl border border-slate-800">
+        <NflFollowedStyles />
         <table className="w-full min-w-[52rem] text-sm">
           <caption className="sr-only">
             Momentum board, {board.label}, sorted by {sort.label}

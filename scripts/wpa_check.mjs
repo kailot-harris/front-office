@@ -32,6 +32,15 @@
  *
  * A sport with neither file only warns (no sport publishes one yet), and so
  * does a sport with one of the two. Plain Node 22, no dependencies.
+ *
+ * Usage:
+ *   node scripts/wpa_check.mjs [rootDir]
+ *       aggregator layout: <rootDir>/<sport>/web/public/data/... for all four
+ *   node scripts/wpa_check.mjs --sport nba --repo <sport-repo-root>
+ *       one sport repo checkout: <repo>/web/public/data/... (#357)
+ * Exit code 1 on any failure, 2 on bad arguments. Schemas are found relative
+ * to this script (../schemas/), so keep scripts/ and schemas/ side by side
+ * when copying.
  */
 
 import fs from 'node:fs';
@@ -336,19 +345,21 @@ export function checkSeasonContent(file, { sport, schema = loadSeasonSchema() } 
 // --- Gate entry point --------------------------------------------------------
 
 /**
- * Check every sport under rootDir.
+ * Check every sport under rootDir. Each sport lives at <rootDir>/<sport>
+ * unless `sportDirs` names its folder (a sport repo checkout, #357).
  * Returns { blocked, sports: [{ sport, status, errors, warnings, gamesChecked }] }
  * where status is 'ok' | 'missing' | 'failed'.
  */
-export function checkWpaFiles(rootDir, { sports = WPA_SPORTS } = {}) {
+export function checkWpaFiles(rootDir, { sports = WPA_SPORTS, sportDirs = {} } = {}) {
   const seasonSchema = loadSeasonSchema();
   const gameSchema = loadGameSchema();
   const results = [];
   for (const sport of sports) {
     const errors = [];
     const warnings = [];
-    const seasonFile = path.join(rootDir, sport, ...SEASON_REL_PATH);
-    const gamesDir = path.join(rootDir, sport, ...GAMES_REL_DIR);
+    const sportDir = sportDirs[sport] || path.join(rootDir, sport);
+    const seasonFile = path.join(sportDir, ...SEASON_REL_PATH);
+    const gamesDir = path.join(sportDir, ...GAMES_REL_DIR);
     const seasonRel = [sport, ...SEASON_REL_PATH].join('/');
     const gamesRel = [sport, ...GAMES_REL_DIR].join('/');
     const hasSeason = fs.existsSync(seasonFile);
@@ -390,14 +401,49 @@ export function checkWpaFiles(rootDir, { sports = WPA_SPORTS } = {}) {
   return { blocked: results.some((r) => r.status === 'failed'), sports: results };
 }
 
-// Standalone: node scripts/wpa_check.mjs [rootDir]
+/**
+ * Parse the command line: `[rootDir]` or `--sport <sport> --repo <dir>`.
+ * Returns { rootDir, sports, sportDirs } or { error }.
+ */
+export function parseArgs(argv, cwd = process.cwd()) {
+  const opts = {};
+  const positional = [];
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--sport' || a === '--repo') {
+      if (argv[i + 1] === undefined) return { error: `${a} needs a value` };
+      opts[a.slice(2)] = argv[++i];
+    } else if (a.startsWith('--')) {
+      return { error: `unknown option ${a}` };
+    } else positional.push(a);
+  }
+  if (opts.sport || opts.repo) {
+    if (!opts.sport || !opts.repo) return { error: '--sport and --repo go together' };
+    if (!WPA_SPORTS.includes(opts.sport)) return { error: `--sport must be one of ${WPA_SPORTS.join(', ')}` };
+    if (positional.length) return { error: 'give either a root folder or --sport/--repo, not both' };
+    const repo = path.resolve(cwd, opts.repo);
+    return { rootDir: path.dirname(repo), sports: [opts.sport], sportDirs: { [opts.sport]: repo } };
+  }
+  if (positional.length > 1) return { error: 'at most one root folder' };
+  return { rootDir: path.resolve(cwd, positional[0] || '.'), sports: WPA_SPORTS, sportDirs: {} };
+}
+
+// Standalone:
+//   node scripts/wpa_check.mjs [rootDir]
+//   node scripts/wpa_check.mjs --sport nba --repo <sport-repo-root>
 const invokedPath = process.argv[1] ? path.resolve(process.argv[1]) : '';
 if (invokedPath && invokedPath.toLowerCase() === fileURLToPath(import.meta.url).toLowerCase()) {
-  const res = checkWpaFiles(path.resolve(process.argv[2] || process.cwd()));
-  for (const s of res.sports) {
-    console.log(`${s.status.toUpperCase()} ${s.sport}${s.gamesChecked ? ` (${s.gamesChecked} game file(s))` : ''}`);
-    for (const e of s.errors) console.log(`  error: ${e}`);
-    for (const w of s.warnings) console.log(`  warn: ${w}`);
+  const args = parseArgs(process.argv.slice(2));
+  if (args.error) {
+    console.error(`wpa_check: ${args.error}\nusage: node scripts/wpa_check.mjs [rootDir]\n       node scripts/wpa_check.mjs --sport <mlb|nba|nfl|wnba> --repo <sport-repo-root>`);
+    process.exitCode = 2;
+  } else {
+    const res = checkWpaFiles(args.rootDir, { sports: args.sports, sportDirs: args.sportDirs });
+    for (const s of res.sports) {
+      console.log(`${s.status.toUpperCase()} ${s.sport}${s.gamesChecked ? ` (${s.gamesChecked} game file(s))` : ''}`);
+      for (const e of s.errors) console.log(`  error: ${e}`);
+      for (const w of s.warnings) console.log(`  warn: ${w}`);
+    }
+    process.exitCode = res.blocked ? 1 : 0;
   }
-  process.exitCode = res.blocked ? 1 : 0;
 }

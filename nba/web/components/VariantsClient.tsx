@@ -122,7 +122,7 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams, metadata,
         'Ridge-regularized adjusted plus-minus fit one row per possession, separating offensive from defensive impact and centered across league possessions.',
       strengths: [
         'Free from box-score bias (screen assists, box-outs, rim deterrence)',
-        'Offence and defence estimated as separate coefficient blocks, not inferred from one combined number',
+        'Offense and defense estimated as separate coefficient blocks, not inferred from one combined number',
         'Ridge prior mitigates collinearity among frequent lineup pairings',
       ],
       methodology:

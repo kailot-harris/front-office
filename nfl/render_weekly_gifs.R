@@ -134,6 +134,11 @@ run_render_weekly_gifs <- function(media_dir = WEB_ANIM_DIR, scripts = list_gif_
                                    timeout_sec = GIF_RENDER_TIMEOUT_SEC,
                                    builders = GIF_HISTORY_BUILDERS,
                                    builder_timeouts = GIF_HISTORY_BUILDER_TIMEOUTS) {
+  # `now` is the run START: the exporter refuses any cache GIF older than it. Force it here;
+  # as a lazy default it was first evaluated after the renders on a forced run (in_season is
+  # never read then), so every freshly rendered GIF looked older than the run and none was
+  # published (2026-12-09).
+  force(now)
   force <- identical(Sys.getenv("FO_FORCE_GIF_RENDER"), "1")
   result <- list(rendered = character(0), failed = character(0), skipped_reason = NULL)
   fmt <- "%Y-%m-%dT%H:%M:%SZ"

@@ -2,6 +2,9 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { TeamPageLayout, type TeamPageSection } from '@/components/fo-shared/TeamPageLayout';
+import { FollowButton } from '@/components/fo-shared/FollowButton';
+import { ModelVsRealitySection } from '@/components/fo-shared/ModelVsReality';
+import { ledgerGameHref, teamModelVsReality } from '@/lib/teamModelVsReality';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import { PlayerName } from '@/components/playerDetail/PlayerName';
@@ -304,6 +307,23 @@ export default function TeamPage({ params }: { params: { team: string } }) {
     sections.push({ id: 'cap', title: 'Payroll and CBT', content: <CapSection cap={data.cap} generatedAt={capGeneratedAt} /> });
   }
 
+  // Model vs reality (front-office#300, SB-7): forecast ledger only; absent below 10 games.
+  const mvr = teamModelVsReality(team);
+  if (mvr) {
+    sections.push({
+      id: 'model-vs-reality',
+      title: 'Model vs reality',
+      content: (
+        <ModelVsRealitySection
+          stats={mvr}
+          teamName={name}
+          gameHref={ledgerGameHref}
+          teamLabel={(t) => <TeamLink team={t}>{teamFullName(t)}</TeamLink>}
+        />
+      ),
+    });
+  }
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <PlayerDetailProvider>
@@ -316,6 +336,10 @@ export default function TeamPage({ params }: { params: { team: string } }) {
           <>
             {p ? <span>{p.division}</span> : null}
             <DataFreshness generatedAt={standingGeneratedAt} source={DATA_SOURCES.standings} />
+            {/* My Teams (front-office#316): shared toggle; shows "Follow" until hydration. */}
+            <div className="mt-2">
+              <FollowButton sport="mlb" team={team} teamName={name} />
+            </div>
           </>
         }
         sections={sections}

@@ -1,4 +1,7 @@
-import { getPassingIndex, getPassingMetadata } from '@/lib/data';
+import { getDefenceDeterrence, getPassingIndex, getPassingMetadata, getRushingIndex } from '@/lib/data';
+import { PassingViews } from '@/components/defence/PassingViews';
+import { clientSlice } from '@/lib/defenceDeterrence';
+import { clientIndex } from '@/lib/rusherLanes';
 import PassingExplorerClient from '@/components/PassingExplorerClient';
 import { GlossaryTerm } from '@/components/Glossary';
 import { HowToRead } from '@/components/HowToRead';
@@ -13,6 +16,8 @@ export const metadata = {
 export default function PassingPage() {
   const catalog = getPassingIndex();
   const metadata = getPassingMetadata();
+  const deterrence = getDefenceDeterrence();
+  const rushing = getRushingIndex();
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -22,9 +27,6 @@ export default function PassingPage() {
             <h1 className="text-3xl font-black tracking-tight text-white flex flex-wrap items-center gap-3 font-space">
               <span>
                 <span className="text-emerald-400">NFL</span> Spatial Charts
-              </span>
-              <span className="text-sm font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-sans">
-                Empirical PBP Tracking
               </span>
             </h1>
             <p className="text-slate-400 text-sm mt-1">
@@ -46,7 +48,11 @@ export default function PassingPage() {
         </p>
       </HowToRead>
 
-      <PassingExplorerClient catalog={catalog} metadata={metadata} />
+      <PassingViews
+        qbView={<PassingExplorerClient catalog={catalog} metadata={metadata} />}
+        deterrence={deterrence ? clientSlice(deterrence) : null}
+        rushing={rushing ? clientIndex(rushing) : null}
+      />
     </div>
   );
 }

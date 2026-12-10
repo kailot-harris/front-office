@@ -140,6 +140,220 @@ const RowSchema = z
   })
   .strict();
 
+// Team clutch exposure (front-office#326, MB-2).
+const TC_WINDOWS = ['5', '10', '18', 'season'] as const;
+const TeamClutchRowSchema = z
+  .object({
+    team: z.enum(NBA_TEAMS),
+    team_name: z.string().min(1),
+    games_played: z.number().int().nonnegative(),
+    ranked: z.boolean(),
+    clutch_games: nint,
+    clutch_exposure_rate: nnum,
+    clutch_exposure_rank: nint,
+    clutch_wins: nint,
+    clutch_losses: nint,
+    clutch_win_pct: nnum,
+    clutch_record_rank: nint,
+    clutch_points_for: nnum,
+    clutch_points_against: nnum,
+    clutch_possessions_for: nnum,
+    clutch_possessions_against: nnum,
+    clutch_possessions: nnum,
+    clutch_net_rtg: nnum,
+    clutch_net_rtg_low: nnum,
+    clutch_net_rtg_high: nnum,
+    clutch_net_rtg_interval_includes_zero: z.boolean().nullable(),
+    clutch_net_rtg_reading: z.string().nullable(),
+    null_reasons: z.record(z.string().min(1)).nullable(),
+    clutch_win_pct_last_season: nnum.optional(),
+    clutch_games_last_season: nint.optional(),
+    clutch_win_pct_yoy_delta: nnum.optional(),
+    clutch_win_pct_yoy_delta_null_reason: reason.optional(),
+  })
+  .strict();
+const TeamClutchSchema = z
+  .object({
+    windows: z.array(z.string()),
+    default_window: z.string(),
+    league: z
+      .object({
+        by_window: z.record(
+          z.object({ clutch_exposure_rate: nnum, clutch_games: nint, team_games: nint, clutch_win_pct: nnum }).strict(),
+        ),
+        clutch_win_pct_this_season: nnum,
+        clutch_win_pct_last_season: nnum,
+        this_season: z.string(),
+        last_season: z.string(),
+        last_season_scope: z.string(),
+        clutch_margin_sd_per_possession: nnum,
+        clutch_team_games_for_sd: z.number().int().nonnegative(),
+      })
+      .strict(),
+    by_window: z.record(
+      z
+        .object({
+          window: z.string(),
+          label: z.string(),
+          ranked_count: z.number().int(),
+          team_count: z.number().int(),
+          rows: z.array(TeamClutchRowSchema),
+        })
+        .strict(),
+    ),
+  })
+  .strict();
+
+/* ---- Rolling shot quality, both ends (front-office#327, MB-3) ---- */
+const SQEndSchema = z
+  .object({
+    attempts: nint,
+    xefg: nnum,
+    xefg_raw: nnum,
+    xefg_rank: nint,
+    actual_efg: nnum,
+    gap: nnum,
+    gap_raw: nnum,
+    gap_low: nnum,
+    gap_high: nnum,
+    gap_se: nnum,
+    gap_interval_includes_zero: z.boolean().nullable(),
+    gap_rank: nint,
+    gap_reading: z.string().nullable(),
+    shrinkage: z
+      .object({
+        xefg_target: nnum,
+        gap_target: nnum,
+        gap_target_rule: z.enum(['zero', "team's own season offensive gap"]),
+        prior_weight_attempts: z.number().positive(),
+      })
+      .strict()
+      .nullable(),
+    null_reasons: z.record(z.string()).nullable(),
+  })
+  .strict();
+
+const TeamShotQualitySchema = z
+  .object({
+    windows: z.array(z.string()),
+    default_window: z.string(),
+    league: z
+      .object({
+        by_window: z.record(z.object({ attempts: nint, xefg: nnum, actual_efg: nnum }).strict()),
+        total_attempts: nint,
+        cells: z.array(
+          z
+            .object({
+              zone: z.string(),
+              shot_type: z.string(),
+              attempts: z.number().int().positive(),
+              made: z.number().int().nonnegative(),
+              zone_rate: nnum,
+              rate: nnum,
+            })
+            .strict(),
+        ),
+      })
+      .strict(),
+    by_window: z.record(
+      z
+        .object({
+          window: z.string(),
+          label: z.string(),
+          shrunk: z.boolean(),
+          ranked_count: z.number().int(),
+          team_count: z.number().int(),
+          rows: z.array(
+            z
+              .object({
+                team: z.string(),
+                team_name: z.string(),
+                games_played: z.number().int().positive(),
+                ranked: z.boolean(),
+                complete: z.boolean(),
+                first_game: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+                last_game: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+                offence: SQEndSchema,
+                defence: SQEndSchema,
+              })
+              .strict(),
+          ),
+        })
+        .strict(),
+    ),
+  })
+  .strict();
+
+/* ---- Look-ahead schedule difficulty (front-office#328, MB-4) ---- */
+const SD_WINDOWS = ['next_slate', 'month', 'rest_of_season'] as const;
+const SD_TERMS = ['opponent_quality_pts', 'home_court_pts', 'travel_rest_pts', 'own_rating_pts'] as const;
+const cnt = z.number().int().nonnegative();
+const ScheduleDifficultyRowSchema = z
+  .object({
+    team: z.string(),
+    team_name: z.string(),
+    window_label: z.string().min(1),
+    month: z.string().regex(/^\d{4}-\d{2}$/).nullable().optional(),
+    month_fallback: z.boolean().nullable().optional(),
+    first_game: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+    last_game: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+    scheduled_games_counted: cnt,
+    home_games: cnt,
+    road_games: cnt,
+    neutral_site_games: cnt,
+    provisional_games_excluded: cnt,
+    not_standings_games_excluded: cnt,
+    travel_context_missing_games: cnt,
+    opponent_quality_pts: nnum,
+    home_court_pts: nnum,
+    travel_rest_pts: nnum,
+    own_rating_pts: nnum,
+    schedule_drag_pts: nnum,
+    expected_margin_pts: nnum,
+    model_margin_pts: nnum,
+    expected_wins: nnum,
+    season_projected_wins: nnum.optional(),
+    null_reason: z.string().min(1).nullable().optional(),
+  })
+  .strict();
+const ScheduleDifficultySchema = z
+  .object({
+    schema: z.literal('fo.schedule_difficulty.v1'),
+    sport: z.literal('nba'),
+    units: z.string(),
+    as_of: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
+    windows: z.array(z.enum(SD_WINDOWS)),
+    default_window: z.enum(SD_WINDOWS),
+    terms: z.array(z.string()),
+    counts: z
+      .object({ counted_games: cnt, completed_games: cnt, provisional_games_excluded: cnt, not_standings_games_excluded: cnt })
+      .strict(),
+    by_window: z.record(
+      z
+        .object({
+          window: z.enum(SD_WINDOWS),
+          label: z.string().min(1),
+          rule: z.string().min(1),
+          slate: z.number().int().optional(),
+          start: z.string().optional(),
+          end: z.string().optional(),
+          games_already_played: cnt.optional(),
+          current_month: z.string().optional(),
+          next_month: z.string().optional(),
+          min_games: z.number().int().optional(),
+          teams_on_next_month: cnt.optional(),
+          team_count: cnt,
+          teams_with_games: cnt,
+          league_mean: z.object({ opponent_quality_pts: nnum, schedule_drag_pts: nnum }).strict(),
+          provisional_games_excluded: cnt,
+          not_standings_games_excluded: cnt,
+          rows: z.array(ScheduleDifficultyRowSchema),
+        })
+        .strict(),
+    ),
+  })
+  .strict();
+
 const PayloadSchema = z
   .object({
     schema_version: z.literal(1),
@@ -160,6 +374,9 @@ const PayloadSchema = z
       }),
     ),
     methods: z.record(z.unknown()),
+    team_clutch: TeamClutchSchema.optional(),
+    team_shot_quality: TeamShotQualitySchema.optional(),
+    schedule_difficulty: ScheduleDifficultySchema.optional(),
   })
   .strict();
 
@@ -342,5 +559,233 @@ describe('momentum_board.json contract', () => {
     expect(RAW).not.toMatch(/:\s*NaN\b/);
     expect(RAW).not.toMatch(/:\s*-?Infinity\b/);
     expect(RAW).not.toMatch(/:\s*"NA"/);
+  });
+
+  describe('team clutch exposure (front-office#326)', () => {
+    const tc = DATA.team_clutch;
+    const rowsOf = (k: string) => tc.by_window[k].rows as Record<string, unknown>[];
+
+    it('has every team in all four windows with exposure, record, possessions and an interval', () => {
+      expect(tc.windows).toEqual([...TC_WINDOWS]);
+      for (const k of TC_WINDOWS) {
+        const rows = rowsOf(k);
+        expect(rows).toHaveLength(30);
+        expect(new Set(rows.map((r) => r.team)).size).toBe(30);
+        for (const r of rows) {
+          if (r.null_reasons && (r.null_reasons as Record<string, string>).row) continue;
+          for (const key of ['clutch_games', 'clutch_exposure_rate', 'clutch_wins', 'clutch_losses',
+            'clutch_possessions_for', 'clutch_possessions_against']) {
+            expect(typeof r[key], `${k} ${r.team} ${key}`).toBe('number');
+          }
+          expect((r.clutch_wins as number) + (r.clutch_losses as number)).toBe(r.clutch_games);
+          if (r.clutch_net_rtg !== null) {
+            expect(r.clutch_net_rtg_low as number).toBeLessThanOrEqual(r.clutch_net_rtg as number);
+            expect(r.clutch_net_rtg_high as number).toBeGreaterThanOrEqual(r.clutch_net_rtg as number);
+            const zero = (r.clutch_net_rtg_low as number) <= 0 && (r.clutch_net_rtg_high as number) >= 0;
+            expect(r.clutch_net_rtg_interval_includes_zero).toBe(zero);
+            if (zero) expect(r.clutch_net_rtg_reading).toBe('not distinguishable from even');
+          } else {
+            expect(r.null_reasons).not.toBeNull();
+          }
+        }
+      }
+    });
+
+    it('carries the year-over-year delta in the season window only', () => {
+      for (const r of rowsOf('season')) expect('clutch_win_pct_yoy_delta' in r).toBe(true);
+      for (const k of ['5', '10', '18']) for (const r of rowsOf(k)) expect('clutch_win_pct_yoy_delta' in r).toBe(false);
+    });
+
+    it('rebases the delta to league values computed from the data and published', () => {
+      const lg = tc.league;
+      expect(typeof lg.clutch_win_pct_this_season).toBe('number');
+      expect(typeof lg.clutch_win_pct_last_season).toBe('number');
+      for (const r of rowsOf('season')) {
+        if (r.clutch_win_pct_yoy_delta === null) continue;
+        const expected = ((r.clutch_win_pct as number) - lg.clutch_win_pct_this_season) -
+          ((r.clutch_win_pct_last_season as number) - lg.clutch_win_pct_last_season);
+        expect(r.clutch_win_pct_yoy_delta as number).toBeCloseTo(expected, 3);
+      }
+    });
+
+    it('ranks only exposure rate and record; clutch net rating never has a rank', () => {
+      const rankKeys = new Set<string>();
+      const walk = (o: unknown) => {
+        if (o && typeof o === 'object') {
+          for (const [k, v] of Object.entries(o)) {
+            if (/rank$/.test(k)) rankKeys.add(k);
+            walk(v);
+          }
+        }
+      };
+      walk(tc);
+      expect([...rankKeys].sort()).toEqual(['clutch_exposure_rank', 'clutch_record_rank']);
+      for (const k of TC_WINDOWS) {
+        for (const r of rowsOf(k)) if (!r.ranked) expect(r.clutch_exposure_rank).toBeNull();
+      }
+    });
+
+    it('documents the interval method and level and the rebasing rule', () => {
+      const m = DATA.methods.team_clutch;
+      expect(m.interval.level).toBe(0.95);
+      expect(m.interval.method).toMatch(/1\.96/);
+      expect(m.yoy_rebasing).toMatch(/league/);
+      expect(m.ranks).toMatch(/never/);
+    });
+  });
+
+  describe('rolling shot quality, both ends (front-office#327)', () => {
+    const sq = DATA.team_shot_quality;
+    const ENDS = ['offence', 'defence'] as const;
+    type End = {
+      xefg: number | null; xefg_raw: number | null; actual_efg: number | null; gap: number | null; gap_raw: number | null;
+      gap_low: number | null; gap_high: number | null; gap_se: number | null; gap_interval_includes_zero: boolean | null;
+      gap_rank: number | null; gap_reading: string | null;
+      shrinkage: { xefg_target: number | null; gap_target: number | null; prior_weight_attempts: number } | null;
+    };
+    type Row = { team: string; ranked: boolean; offence: End; defence: End };
+    const rowsOf = (k: string) => sq.by_window[k].rows as Row[];
+
+    it('has every team in all four windows with xefg, actual_efg and the gap with an interval on both ends', () => {
+      expect(sq.windows).toEqual([...TC_WINDOWS]);
+      for (const k of TC_WINDOWS) {
+        const rows = rowsOf(k);
+        expect(rows).toHaveLength(30);
+        expect(new Set(rows.map((r) => r.team)).size).toBe(30);
+        for (const r of rows) {
+          for (const e of ENDS) {
+            for (const f of ['xefg', 'actual_efg', 'gap', 'gap_low', 'gap_high'] as const) {
+              expect(typeof r[e][f], `${k} ${r.team} ${e} ${f}`).toBe('number');
+            }
+            expect(r[e].gap_low!).toBeLessThanOrEqual(r[e].gap!);
+            expect(r[e].gap_high!).toBeGreaterThanOrEqual(r[e].gap!);
+          }
+        }
+      }
+    });
+
+    it('gives no gap rank when the interval includes zero, and says so in words', () => {
+      for (const k of TC_WINDOWS) {
+        for (const r of rowsOf(k)) {
+          for (const e of ENDS) {
+            const zero = r[e].gap_low! <= 0 && r[e].gap_high! >= 0;
+            expect(r[e].gap_interval_includes_zero).toBe(zero);
+            if (zero) {
+              expect(r[e].gap_rank).toBeNull();
+              expect(r[e].gap_reading).toBe('not distinguishable from expected');
+            } else if (r.ranked) {
+              expect(typeof r[e].gap_rank).toBe('number');
+            }
+          }
+        }
+      }
+    });
+
+    it('shrinks only the 5- and 10-game windows: defensive gap toward zero, offensive gap and xefg toward the season', () => {
+      expect(sq.by_window['5'].shrunk).toBe(true);
+      expect(sq.by_window['10'].shrunk).toBe(true);
+      expect(sq.by_window['18'].shrunk).toBe(false);
+      expect(sq.by_window.season.shrunk).toBe(false);
+      const season = new Map(rowsOf('season').map((r) => [r.team, r]));
+      for (const k of ['5', '10']) {
+        for (const r of rowsOf(k)) {
+          const s = season.get(r.team)!;
+          expect(r.defence.shrinkage!.gap_target).toBe(0);
+          expect(r.offence.shrinkage!.gap_target).toBeCloseTo(s.offence.gap!, 4);
+          for (const e of ENDS) expect(r[e].shrinkage!.xefg_target).toBeCloseTo(s[e].xefg!, 4);
+          // Shrunk values sit between the measured value and the target.
+          const between = (v: number, a: number, b: number) => v >= Math.min(a, b) - 1e-4 && v <= Math.max(a, b) + 1e-4;
+          expect(between(r.defence.gap!, r.defence.gap_raw!, 0)).toBe(true);
+          expect(between(r.offence.gap!, r.offence.gap_raw!, s.offence.gap!)).toBe(true);
+          // The interval keeps the unshrunk width.
+          for (const e of ENDS) expect(r[e].gap_high! - r[e].gap_low!).toBeCloseTo(2 * 1.96 * r[e].gap_se!, 3);
+        }
+      }
+      for (const k of ['18', 'season']) {
+        for (const r of rowsOf(k)) for (const e of ENDS) {
+          expect(r[e].shrinkage).toBeNull();
+          expect(r[e].gap).toBe(r[e].gap_raw);
+          expect(r[e].xefg).toBe(r[e].xefg_raw);
+        }
+      }
+    });
+
+    it('documents the three shrinkage rules, the interval method and level', () => {
+      const m = DATA.methods.team_shot_quality;
+      expect(m.interval.level).toBe(0.95);
+      expect(m.interval.method).toMatch(/1\.96/);
+      expect(m.shrinkage.defensive_gap).toMatch(/toward zero/);
+      expect(m.shrinkage.offensive_gap).toMatch(/season offensive gap/);
+      expect(m.shrinkage.xefg).toMatch(/season expected eFG/);
+    });
+  });
+  describe('look-ahead schedule difficulty (front-office#328)', () => {
+    const sd = DATA.schedule_difficulty;
+    type Row = z.infer<typeof ScheduleDifficultyRowSchema>;
+    const rowsOf = (k: string) => sd.by_window[k].rows as Row[];
+
+    it('has every team in all three windows with the four terms, expected margin and wins, and game counts', () => {
+      expect(sd.windows).toEqual([...SD_WINDOWS]);
+      for (const k of SD_WINDOWS) {
+        const rows = rowsOf(k);
+        expect(rows).toHaveLength(30);
+        expect(new Set(rows.map((r) => r.team))).toEqual(new Set(NBA_TEAMS));
+        for (const r of rows) {
+          expect(typeof r.scheduled_games_counted).toBe('number');
+          expect(r.home_games + r.road_games).toBe(r.scheduled_games_counted);
+          if (r.scheduled_games_counted === 0) {
+            expect(r.expected_margin_pts).toBeNull();
+            expect(r.null_reason).toBeTruthy();
+            continue;
+          }
+          for (const t of SD_TERMS) expect(typeof r[t], `${k} ${r.team} ${t}`).toBe('number');
+          expect(typeof r.expected_margin_pts).toBe('number');
+          expect(typeof r.expected_wins).toBe('number');
+          expect(r.expected_wins!).toBeGreaterThanOrEqual(0);
+          expect(r.expected_wins!).toBeLessThanOrEqual(r.scheduled_games_counted);
+        }
+      }
+    });
+
+    it('sum test: the four terms add up to the model expected margin for the same games, to rounding', () => {
+      for (const k of SD_WINDOWS) {
+        for (const r of rowsOf(k)) {
+          if (r.expected_margin_pts === null) continue;
+          const sum = SD_TERMS.reduce((a, t) => a + (r[t] as number), 0);
+          expect(Math.abs(sum - r.expected_margin_pts), `${k} ${r.team}`).toBeLessThanOrEqual(0.021);
+          expect(Math.abs(r.expected_margin_pts - r.model_margin_pts!), `${k} ${r.team}`).toBeLessThanOrEqual(0.021);
+          expect(Math.abs(r.schedule_drag_pts! - r.home_court_pts! - r.travel_rest_pts!)).toBeLessThanOrEqual(0.011);
+          // Home court = HCA x (home - road) / games.
+          expect(r.home_court_pts!).toBeCloseTo((2.4 * (r.home_games - r.road_games)) / r.scheduled_games_counted, 1);
+        }
+      }
+    });
+
+    it('month window: fewer than 4 games left falls back to the next calendar month, labelled', () => {
+      const w = sd.by_window.month;
+      expect(w.min_games).toBe(4);
+      for (const r of rowsOf('month')) {
+        expect(r.month).toBe(r.month_fallback ? w.next_month : w.current_month);
+        if (r.month_fallback) expect(r.window_label).toMatch(/fewer than 4 games left/);
+      }
+    });
+
+    it('rest of season is at least the month and the next slate, and shows the season projection beside it', () => {
+      const by = (k: string) => new Map(rowsOf(k).map((r) => [r.team, r]));
+      const ros = by('rest_of_season');
+      const ns = by('next_slate');
+      for (const [team, r] of ros) {
+        expect(r.scheduled_games_counted).toBeGreaterThanOrEqual(ns.get(team)!.scheduled_games_counted);
+        expect(typeof r.season_projected_wins).toBe('number');
+      }
+    });
+
+    it('documents the terms, the separate expected wins figure and the excluded provisional games', () => {
+      const m = DATA.methods.schedule_difficulty;
+      expect(m.expected_wins).toMatch(/not\s+linear in margin/);
+      expect(m.counted_games).toMatch(/Provisional games/);
+      expect(m.counted_games).toMatch(/number of games counted is always shown/);
+      expect(m.terms.home_court_pts).toMatch(/home games minus road games/);
+    });
   });
 });

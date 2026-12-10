@@ -6,6 +6,7 @@ import { TeamLogo } from '@/components/TeamLogo';
 import { InlineDrawer } from '@/components/MethodologyNotes';
 import { ChevronDown, ChevronUp, Layers, Info } from 'lucide-react';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { FollowedTeamMark, followedPointStyle, followedRow, useMlbFollowed } from '@/components/myTeams/MlbMyTeams';
 
 interface PlayoffContendersBoxWhiskerProps {
   teams: TeamProjection[];
@@ -14,6 +15,8 @@ interface PlayoffContendersBoxWhiskerProps {
 export const PlayoffContendersBoxWhisker: React.FC<PlayoffContendersBoxWhiskerProps> = ({ teams }) => {
   const [selectedLeague, setSelectedLeague] = useState<'All' | 'AL' | 'NL'>('All');
   const [isExpanded, setIsExpanded] = useState(true);
+  // My Teams (front-office#316): followed MLB teams; none on the server and first paint.
+  const { isFollowed } = useMlbFollowed();
 
   // Filter teams with >= 25% playoff probability (captures all MLB wild card contenders)
   const contenders = useMemo(() => {
@@ -149,11 +152,16 @@ export const PlayoffContendersBoxWhisker: React.FC<PlayoffContendersBoxWhiskerPr
               const whiskerWidth = Math.max(2, Math.abs(p90 - p10));
 
               const isPlayoffLock = team.ensemble_playoff_prob >= 0.85;
+              const followed = isFollowed(team.team);
+              const medianRing = followedPointStyle(followed, 'translateX(-50%)');
 
               return (
                 <div
                   key={team.team}
-                  className="group flex items-center gap-2 sm:gap-3 py-1.5 px-2 rounded-lg hover:bg-slate-800/50 transition-colors"
+                  {...followedRow(
+                    followed,
+                    'group flex items-center gap-2 sm:gap-3 py-1.5 px-2 rounded-lg hover:bg-slate-800/50 transition-colors',
+                  )}
                 >
                   {/* Left Team Identity */}
                   <div className="w-32 sm:w-44 flex items-center gap-2.5 flex-shrink-0 min-w-0">
@@ -165,6 +173,7 @@ export const PlayoffContendersBoxWhisker: React.FC<PlayoffContendersBoxWhiskerPr
                       <div className="flex items-center gap-1.5">
                         <span className="text-xs font-bold text-white truncate">
                           <TeamLink team={team.team}>{team.team_name}</TeamLink>
+                          <FollowedTeamMark team={team.team} />
                         </span>
                         <span
                           className={`text-[11px] sm:text-[9px] px-1 rounded font-mono ${
@@ -224,7 +233,7 @@ export const PlayoffContendersBoxWhisker: React.FC<PlayoffContendersBoxWhiskerPr
                     {/* Median Marker (p50) */}
                     <div
                       className="absolute top-0.5 bottom-0.5 w-1 bg-amber-400 rounded-sm shadow z-30 -translate-x-1/2"
-                      style={{ left: `${p50}%` }}
+                      style={medianRing ? { left: `${p50}%`, ...medianRing } : { left: `${p50}%` }}
                       title={`Median: ${team.ensemble_p50}W`}
                     />
                   </div>

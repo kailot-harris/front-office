@@ -271,6 +271,26 @@ Every key name also passes the banned-word gate (gate 4), which scans the
 published WPA files with the rest of `web/public/data/` and, since #342,
 the contract schemas under `schemas/`.
 
+## For sport repos (#357)
+
+The same check runs against one sport repo checkout, outside this repo:
+
+```sh
+node <front-office>/scripts/wpa_check.mjs --sport nba --repo <path-to-sport-repo-root>
+```
+
+It reads `<repo>/web/public/data/player_wpa.json` and
+`<repo>/web/public/data/wpa_games/*.json`, finds the schemas relative to the
+script (`../schemas/player_wpa.schema.json`,
+`../schemas/wpa_game.schema.json`), and exits non-zero on failure (2 on bad
+arguments). Without `--repo`, `node scripts/wpa_check.mjs [rootDir]` checks
+all four sports in the aggregator layout, as the deploy gate does.
+
+Pin the script and schemas the same way as the forecast ledger check: fetch
+them from front-office at a full 40-character commit SHA, or vendor them
+with a `SHA256SUMS` file checked by `sha256sum -c`. Keep `scripts/` beside
+`schemas/`. See "For sport repos" in `docs/forecast-ledger.md`.
+
 ## What each league can fill today
 
 Read from the aggregator's read-only mirrors on 2026-12-09. None of the four

@@ -4,13 +4,13 @@ import React, { useState, useMemo } from 'react';
 import { CoachingStaffMetric } from '@/lib/coachingTypes';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { FollowedTeamMark, MyTeamsStyles, followedFirst, followedRow, useFollowedTeam } from '@/components/myTeams/wnbaMyTeams';
 import { CoachRadarProfile } from '@/components/CoachRadarProfile';
 import { AtoEfficiencyScatter } from '@/components/AtoEfficiencyScatter';
 import { CoachImpactWaterfall } from '@/components/CoachImpactWaterfall';
 import { HowToRead } from '@/components/HowToRead';
 import { MethodologyLink } from '@/components/MethodologyNotes';
 import {
-  Briefcase,
   Crosshair,
   Search,
   Award,
@@ -27,6 +27,7 @@ export const CoachesClient: React.FC<CoachesClientProps> = ({ initialData }) => 
   const [activeTab, setActiveTab] = useState<'tierboard' | 'scatter' | 'waterfall'>('tierboard');
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCoach, setSelectedCoach] = useState<CoachingStaffMetric>(initialData[0] || null);
+  const isFollowed = useFollowedTeam();
 
   // Filtered coaches
   const filteredCoaches = useMemo(() => {
@@ -57,20 +58,12 @@ export const CoachesClient: React.FC<CoachesClientProps> = ({ initialData }) => 
 
   return (
     <div className="space-y-8 animate-fade-in">
+      <MyTeamsStyles />
       {/* Hero Header */}
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-950/40 to-slate-900 border border-slate-800 p-6 sm:p-8 shadow-xl">
         <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-2">
-              <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-                <Briefcase className="w-3.5 h-3.5" />
-                <span>WNBA Head Coaches & Tactical Impact</span>
-              </span>
-              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                2026 Season
-              </span>
-            </div>
             <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
               Head Coaches & Tactical Impact
             </h1>
@@ -183,11 +176,11 @@ export const CoachesClient: React.FC<CoachesClientProps> = ({ initialData }) => 
                   <div
                     key={c.teamAbbr}
                     onClick={() => setSelectedCoach(c)}
-                    className={`cursor-pointer border rounded-xl p-4 transition-all duration-200 ${
+                    {...followedRow(`cursor-pointer border rounded-xl p-4 transition-all duration-200 ${
                       isSelected
                         ? 'bg-surface-raised/90 border-accent-500/50 shadow-lg shadow-accent-500/10'
                         : 'bg-surface-raised/40 border-slate-800/80 hover:border-slate-700'
-                    }`}
+                    }`, isFollowed(c.teamAbbr))}
                   >
                     <div className="flex items-center justify-between gap-4">
                       <div className="flex items-center gap-3">
@@ -197,6 +190,7 @@ export const CoachesClient: React.FC<CoachesClientProps> = ({ initialData }) => 
                             <h3 className="font-bold text-white text-base">{c.headCoach.name}</h3>
                             <span className="text-xs text-slate-400 font-mono font-bold">
                               {c.teamAbbr}
+                              <FollowedTeamMark team={c.teamAbbr} />
                             </span>
                           </div>
                           <p className="text-xs text-slate-400 truncate max-w-sm">
@@ -322,7 +316,7 @@ export const CoachesClient: React.FC<CoachesClientProps> = ({ initialData }) => 
           {/* Quick Selector Pills */}
           <div className="flex flex-wrap items-center gap-2 p-4 bg-surface-raised/40 rounded-xl border border-slate-800">
             <span className="text-xs text-slate-400 font-semibold mr-2">Select Head Coach:</span>
-            {initialData.map((c) => (
+            {followedFirst(initialData, (c) => c.teamAbbr, isFollowed).map((c) => (
               <button
                 key={c.teamAbbr}
                 onClick={() => setSelectedCoach(c)}
@@ -332,7 +326,7 @@ export const CoachesClient: React.FC<CoachesClientProps> = ({ initialData }) => 
                     : 'bg-surface text-slate-300 border border-slate-800 hover:border-slate-700'
                 }`}
               >
-                <span>{c.teamAbbr}</span>
+                <span>{c.teamAbbr}<FollowedTeamMark team={c.teamAbbr} /></span>
                 <span className="text-[11px] sm:text-[10px] opacity-75">({c.headCoach.name.split(' ')[1]})</span>
               </button>
             ))}

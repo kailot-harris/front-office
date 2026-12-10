@@ -10,7 +10,8 @@
  * column; PANEL_REFLOW_CSS folds the shared components' wide-page grids back.
  */
 import React, { useState } from 'react';
-import { Activity, AlertCircle, BarChart3, Crosshair, Flame, Loader2, Shield } from 'lucide-react';
+import Link from 'next/link';
+import { Activity, AlertCircle, BarChart3, Crosshair, Flame, Loader2, Shield, TrendingUp } from 'lucide-react';
 import { DetailPanel } from '@/components/fo-shared/DetailPanel';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
@@ -23,6 +24,7 @@ import { PeerCompCard } from '@/components/PeerCompCard';
 import { NBA_TEAMS_METADATA } from '@/lib/teams';
 import { PlayerShotsSection } from '@/components/playerDetail/PlayerShotsSection';
 import { usePlayerDetailData, type PlayerDetail } from '@/components/playerDetail/playerDetailData';
+import { WPA_PART_LABELS, formatWins, wpaGap, wpaGameHref } from '@/lib/wpaTypes';
 
 const ONE_COL = 'grid-template-columns:repeat(1,minmax(0,1fr))';
 const PANEL_REFLOW_CSS = `
@@ -325,6 +327,74 @@ function DefenseSection({ detail }: { detail: PlayerDetail }) {
   );
 }
 
+/**
+ * Season win probability added (front-office#343). Owner's reliability rule: an
+ * early read is greyed and labelled with its sample count; below the early-read
+ * minimum the values are withheld and only the sample count is shown.
+ */
+function WpaSection({ detail }: { detail: PlayerDetail }) {
+  if (!detail.wpa) return null;
+  const { rows, minimums, sampleUnit, season, throughDate } = detail.wpa;
+  return (
+    <Section id="wpa" title={`Win probability added, ${season}`} icon={<TrendingUp className="w-3.5 h-3.5 text-amber-400" />}>
+      {rows.map(({ row, tier }) => (
+        <div key={row.team} className="space-y-2" data-testid="player-wpa-row" data-tier={tier}>
+          {rows.length > 1 && <p className="text-xs font-semibold text-zinc-300">With {row.team}</p>}
+          {tier === 'hidden' ? (
+            <p className="text-xs text-zinc-300 p-3 rounded-xl border border-zinc-800/80 bg-zinc-950/60" data-testid="player-wpa-withheld">
+              Withheld: {(row.sample_count ?? 0).toLocaleString('en-US')} {sampleUnit} through {throughDate}
+              {minimums.early_read !== null
+                ? `, below the ${minimums.early_read.toLocaleString('en-US')} needed for an early read.`
+                : '; no sample size reaches the reliability bar yet.'}
+            </p>
+          ) : (
+            <>
+              <p className="text-xs text-zinc-300">
+                {tier === 'early_read' && (
+                  <span className="mr-1.5 inline-flex px-1.5 py-0.5 rounded border border-dashed border-zinc-500 font-semibold">
+                    Early read · unranked
+                  </span>
+                )}
+                {formatWins(row.wpa_total)} wins of win probability while on the floor, {row.games} games,{' '}
+                {(row.sample_count ?? 0).toLocaleString('en-US')} {sampleUnit}, through {throughDate}.
+              </p>
+              <div className={`grid grid-cols-3 gap-2 ${tier === 'early_read' ? 'border-l-2 border-dashed border-zinc-600 pl-2' : ''}`}>
+                <Tile label="TOTAL" value={formatWins(row.wpa_total)} tone="text-zinc-100" />
+                <Tile label={WPA_PART_LABELS.offense} value={formatWins(row.wpa_offense)} tone="text-zinc-200" />
+                <Tile label={WPA_PART_LABELS.defense_events} value={formatWins(row.wpa_defense_events)} tone="text-zinc-200" />
+                <Tile label={WPA_PART_LABELS.defense_shared} value={formatWins(row.wpa_defense_shared)} tone="text-zinc-200" />
+                <Tile label={WPA_PART_LABELS.neutral} value={formatWins(row.wpa_neutral_total)} tone="text-zinc-200" />
+                <Tile label={WPA_PART_LABELS.gap} value={formatWins(wpaGap(row))} tone="text-zinc-200" />
+              </div>
+              <p className="text-[11px] text-zinc-400">
+                Neutral parts: {WPA_PART_LABELS.offense} {formatWins(row.wpa_neutral_offense)} ·{' '}
+                {WPA_PART_LABELS.defense_events} {formatWins(row.wpa_neutral_defense_events)} ·{' '}
+                {WPA_PART_LABELS.defense_shared} {formatWins(row.wpa_neutral_defense_shared)}. Percentile pending
+                (front-office#344).
+              </p>
+              {row.top_games.length > 0 && (
+                <div>
+                  <h4 className="text-xs font-semibold text-zinc-300 mb-1">Biggest games</h4>
+                  <ul className="space-y-1 text-xs" data-testid="player-wpa-games">
+                    {row.top_games.map((g) => (
+                      <li key={g.game_id} className="flex justify-between gap-2">
+                        <Link href={wpaGameHref(g.game_id)} className="text-zinc-200 underline underline-offset-2 hover:text-white">
+                          {g.game_date}
+                        </Link>
+                        <span className="font-mono text-zinc-300">{formatWins(g.wpa_total)}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      ))}
+    </Section>
+  );
+}
+
 /** The subtitle: team logo and link, and position. */
 export function PlayerPanelSubtitle({ detail }: { detail: PlayerDetail }) {
   return (
@@ -353,6 +423,7 @@ export const PlayerPanelBody: React.FC<PlayerPanelBodyProps> = ({ detail, onOpen
       <DnaSection detail={detail} onOpenPlayer={onOpenPlayer} />
       <ClutchSection detail={detail} />
       <DefenseSection detail={detail} />
+      <WpaSection detail={detail} />
       {detail.shots && (
         <Section id="shots" title="Shot chart" icon={<Crosshair className="w-3.5 h-3.5 text-indigo-400" />}>
           <PlayerShotsSection playerId={detail.id} playerName={detail.name} />

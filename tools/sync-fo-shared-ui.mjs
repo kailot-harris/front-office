@@ -10,6 +10,7 @@
  *
  * Copies:  shared-ui/*                    -> <web>/components/fo-shared/*
  *          shared-ui/_test/foShared.test.ts -> <web>/tests/unit/foShared.test.ts
+ *          shared-ui/_test/*.test.tsx       -> <web>/tests/components/*.test.tsx (jsdom)
  * --check writes nothing and exits 1 if any target differs from the source
  * (missing, edited, or extra files in components/fo-shared/).
  * Per-sport values live in <web>/lib/foSportConfig.ts, which this never touches.
@@ -92,6 +93,9 @@ const FILES = [
   ...readdirSync(SRC).filter((f) => statSync(join(SRC, f)).isFile()).sort()
     .map((f) => [f, `components/fo-shared/${f}`]),
   ['_test/foShared.test.ts', 'tests/unit/foShared.test.ts'],
+  // Component tests run in each sport's jsdom vitest project (tests/components/**).
+  ...readdirSync(join(SRC, '_test')).filter((f) => f.endsWith('.test.tsx')).sort()
+    .map((f) => [`_test/${f}`, `tests/components/${f}`]),
 ];
 const manifestText = (JSON.stringify({
   source: 'front-office/fo-shared-ui',

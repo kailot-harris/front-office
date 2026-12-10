@@ -40,7 +40,110 @@ if (!exists("WEB_JSON_LEADER_METHODOLOGY") || !exists("LEADERS_STUDY_SOURCE_COMM
 
 LM_STUDY_REPO_PATH <- "docs/research/leader_reliability_study_results.json"
 
+LM_DEF_STUDY_REPO_PATH <- "docs/research/defensive_reliability_study_results.json"
+
 lm_fail <- function(...) stop(sprintf(...), call. = FALSE)
+
+# ------------------------------------------------------------------------------
+# Defensive measures (front-office#335 RS-1). Curves come from
+# tools/defensive_reliability_study.R. Recommended minimums are read off the
+# split-half curve exactly as the owner minimums were read for #253: the sample
+# n at which an n-unit split-half correlation first reaches the bar. They are
+# RECOMMENDATIONS pending owner confirmation and are not wired into any tier.
+# ------------------------------------------------------------------------------
+LM_DEF_STATUS <- "recommended, pending owner confirmation"
+
+lm_def_crossing <- function(st, method, bar) {
+  for (cx in st$crossings[[method]]) {
+    if (isTRUE(all.equal(as.numeric(cx$bar), bar))) return(cx)
+  }
+  NULL
+}
+
+lm_def_recommend <- function(key, st, prior) {
+  tier <- function(bar, tier_name) {
+    cx <- lm_def_crossing(st, "split_half", bar)
+    if (!is.null(cx) && !is.null(cx$point)) {
+      return(list(tier = tier_name, bar = bar, recommended_minimum = cx$point,
+                  interval_lo = cx$lo, interval_hi = cx$hi,
+                  share_of_resamples_not_reached = cx$share_not_reached,
+                  basis = "split-half crossing (n units per half)", status = LM_DEF_STATUS,
+                  note = NULL))
+    }
+    with_start <- NULL
+    if (!is.null(prior)) {
+      pc <- prior[["crossings_with_start"]]
+      idx <- if (bar == 0.5) 1L else 2L
+      if (length(pc) >= idx && !is.null(pc[[idx]]$point)) with_start <- pc[[idx]]$point
+    }
+    list(tier = tier_name, bar = bar, recommended_minimum = NULL, interval_lo = NULL, interval_hi = NULL,
+         share_of_resamples_not_reached = if (!is.null(cx)) cx$share_not_reached else NULL,
+         basis = "split-half crossing (n units per half)", status = LM_DEF_STATUS,
+         note = if (!is.null(with_start)) {
+           sprintf("Never reaches %.1f in one season. With an earlier-season starting estimate the rest-of-season agreement reaches %.1f at %s %s; whether to allow that is an owner decision.",
+                   bar, bar, format(with_start, big.mark = ","), st$unit_label)
+         } else {
+           sprintf("Never reaches %.1f in one season, and an earlier-season starting estimate does not bring it over the bar either: no minimum is recommended.", bar)
+         })
+  }
+  list(key = key, label = st$label, unit = st$unit, unit_label = st$unit_label,
+       early_read = tier(0.5, "early_read"), ranked = tier(0.7, "ranked"))
+}
+
+lm_build_defensive <- function(def_path, sha_fun) {
+  def <- jsonlite::fromJSON(def_path, simplifyVector = FALSE)
+  req <- c("issue", "run", "settings", "halving_method", "stats", "pending", "never_crosses", "prior_test")
+  miss <- setdiff(req, names(def))
+  if (length(miss)) lm_fail("defensive study JSON missing keys: %s", paste(miss, collapse = ", "))
+  recs <- lapply(names(def$stats), function(k) lm_def_recommend(k, def$stats[[k]], def$prior_test[[k]]))
+  names(recs) <- names(def$stats)
+  stats <- def$stats
+  for (k in names(stats)) {
+    # list(NULL) keeps the key as JSON null (plain NULL assignment would drop it)
+    stats[[k]]["recommended_minimum_early_read"] <- list(recs[[k]]$early_read$recommended_minimum)
+    stats[[k]]["recommended_minimum_ranked"] <- list(recs[[k]]$ranked$recommended_minimum)
+    stats[[k]]$recommended_minimum_status <- LM_DEF_STATUS
+  }
+  pending <- lapply(def$pending, function(p) c(p, list(status = "pending")))
+  decisions <- list(
+    "Confirm or change the recommended minimums for the early-read (0.5) and ranked (0.7) tiers of every measured defensive measure (recommended_minimums).",
+    "For measures that never reach 0.5 or 0.7 in one season: hide them, or allow an earlier-season starting estimate where the test shows it reaches the bar (prior_test). Displayed numbers stay current-season either way.",
+    "rimDeterrenceIndex and rimDfgDelta are measured in minutes, not opponent shots, because they are box-score formulas in ESPN ids that cannot be joined to on-floor shots; confirm minutes as their sample unit (DS-0, front-office#336, reviews the measures themselves).",
+    "Team deterrence and contest are measured as the defense's share (accuracy) minus the league's that season, since a team has no off-floor sample; confirm this definition.",
+    "The opponent-shot grid extends the #253 attempts grid (10 to 800) to 3,500 in the same style, because a regular's half-season holds about 2,000 on-floor opponent shots; confirm the extension."
+  )
+  list(
+    issue = def$issue,
+    extends = def$extends,
+    note = def$note,
+    run = def$run,
+    run_date = def$run_date,
+    n_boot = def$settings$n_boot,
+    source_path = LM_DEF_STUDY_REPO_PATH,
+    source_sha256 = sha_fun(def_path),
+    settings = def$settings,
+    halving_method = def$halving_method,
+    zone_definitions = def$zone_definitions,
+    earlier_seasons_note = paste(
+      "Every number shown for a player or team is for the current or most recently completed season.",
+      "Earlier seasons appear only inside the starting-estimate test below, as a prior blended with the",
+      "current season's first shots, because one season of on/off shots is too small for some measures to",
+      "separate players from noise. The test checks agreement with the rest of the same season, which the",
+      "earlier season never touches, so it cannot flatter itself; earlier-season values are never displayed."),
+    player_seasons = def$player_seasons,
+    team_seasons = def$team_seasons,
+    rim_player_seasons = def$rim_player_seasons,
+    data_audit = def$data_audit,
+    rim_proxy_audit = def$rim_proxy_audit,
+    stats = stats,
+    pending = pending,
+    never_crosses = def$never_crosses,
+    prior_test = unname(def$prior_test),
+    recommended_minimums = unname(recs),
+    owner_decisions_needed = decisions,
+    runtime_minutes = def$runtime_minutes
+  )
+}
 
 lm_git_date <- function(args) {
   git <- Sys.which("git")
@@ -197,6 +300,7 @@ build_leader_methodology <- function(
   study_path = file.path(.LM_DIR, LM_STUDY_REPO_PATH),
   out_path = WEB_JSON_LEADER_METHODOLOGY,
   cfg_env = NULL,
+  defensive_path = file.path(.LM_DIR, LM_DEF_STUDY_REPO_PATH),
   now = Sys.time()
 ) {
   if (!file.exists(study_path)) lm_fail("study JSON missing: %s", study_path)
@@ -256,6 +360,10 @@ build_leader_methodology <- function(
     stats = study$stats,
     rapm = study$rapm
   )
+  if (!is.null(defensive_path) && file.exists(defensive_path)) {
+    payload$defensive <- lm_build_defensive(
+      defensive_path, get("nba_lifecycle_sha256", envir = cfg_env, inherits = TRUE))
+  }
 
   txt <- jsonlite::toJSON(payload, auto_unbox = TRUE, null = "null", na = "null", digits = 6, pretty = FALSE)
   dir.create(dirname(out_path), recursive = TRUE, showWarnings = FALSE)

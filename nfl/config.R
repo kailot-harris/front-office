@@ -837,6 +837,11 @@ FORWARD_LOG_QB_CHANGE <- file.path("data", "history", "qb_change_forward_log.csv
 MOMENTUM_RANK_HISTORY <- file.path("data", "history", "momentum_rank_history.csv")
 PIPELINE_OUTPUT_FILES <- c(file.path("data", "history", "ratings_history.csv"), FORWARD_LOG_QB_CHANGE,
                            MOMENTUM_RANK_HISTORY)
+# Defence deterrence and contest (front-office#339, NF-1), written by build_defence_deterrence.R
+# (Stage 14.4e). Kept in a subfolder of WEB_DATA_DIR, like games/ and week_attribution/: it is
+# published with PIPELINE_OUTPUT_DIRS but is not (yet) a WEB_DATA_FILES / data_manifest member.
+WEB_DEFENCE_DIR <- file.path(WEB_DATA_DIR, "defence")
+WEB_JSON_DEFENCE_DETERRENCE <- file.path(WEB_DEFENCE_DIR, "defence_deterrence.json")
 WEB_GAMES_DIR    <- file.path(WEB_DATA_DIR, "games")
 WEB_ATTRIBUTION_DIR <- file.path(WEB_DATA_DIR, "week_attribution")
 
@@ -894,6 +899,36 @@ TEAM_CROSSWALK_SCHEMA_VERSION <- 1L
 LIVE_ACCOUNTABILITY_START_DATE <- "2026-11-16"
 WEB_JSON_LIVE_ACCOUNTABILITY <- file.path(WEB_DATA_DIR, "live_accountability.json")
 LIVE_ACCOUNTABILITY_SCHEMA_VERSION <- 1L
+# Forecast ledger (NFL_analytics#338, Brief SB-3 of front-office#297; schema owner SB-1,
+# front-office#298). One append-only row per game per kind ("genuine" | "backtest") with the
+# pre-game home win probability, written by export_forecast_ledger.R (Stage 14.0e). The four
+# sports publish the same shape, so the field names below are the shared contract, not ours.
+#   FORECAST_LEDGER_SCHEMA_VERSION: contract version (SB-1 v1, schemas/forecast_ledger.schema.json
+#     in front-office-aggregator).
+#   FORECAST_LEDGER_PREGAME_WINDOW_HOURS: a game that has not kicked off gets its genuine row
+#     only once kickoff is within this many hours of the run. The ledger keeps the first
+#     forecast it records and never rewrites it, while the prediction log keeps refreshing an
+#     unplayed game's forecast until kickoff; without a window the ledger would freeze, say, a
+#     week-18 game's forecast in week 14. 24 h means the game-day run (the 05:15 scheduled run
+#     is 8-15 h before any Thursday/Sunday/Monday kickoff) records it, so the ledger and the
+#     log's final pre-kickoff forecast normally agree. A game that kicks off with no ledger row
+#     (missed run) is carried over afterwards from the log, still "genuine" if the log's
+#     refreshed_at precedes kickoff (owner rule 2026-12-08: genuine on the timestamp alone).
+#   FORECAST_LEDGER_PRIOR_GAMES: baseline_home_record shrinkage. Each team's record before the
+#     game gets this many extra wins AND this many extra losses (proposed shared definition,
+#     front-office#297: "add 5 wins and 5 losses"). Not derived here: it must be identical in
+#     all four sports, so it is the contract's value (owner confirmed 2026-12-09).
+#   LEDGER_ARCHIVE_DIR: one season per published file (SB-1 rule 5). When a new season starts,
+#     export_forecast_ledger.R first copies the previous season's ledger, unchanged, to
+#     forecast_ledger_<season>.json here (owner confirmed 2026-12-09). Committed, not published
+#     (so not under web/public), and never overwritten with different content: the aggregator's
+#     season-rollover gate (front-office scripts/forecast_ledger_check.mjs) reads it from
+#     <repo>/data/forecast_ledger_archive/. Relative to the repo root like data/history above.
+WEB_JSON_FORECAST_LEDGER <- file.path(WEB_DATA_DIR, "forecast_ledger.json")
+FORECAST_LEDGER_SCHEMA_VERSION <- 1L
+FORECAST_LEDGER_PREGAME_WINDOW_HOURS <- 24
+FORECAST_LEDGER_PRIOR_GAMES <- 5
+LEDGER_ARCHIVE_DIR <- file.path("data", "forecast_ledger_archive")
 # Identifier of the production pre-game model whose constants live_params.json exports: the
 # ensemble of the Ridge-Massey margin and the Elo margin built in team_ratings_engine.R (the
 # name the backtests in this file already use for it). live_params.json pairs it with the git
@@ -998,6 +1033,56 @@ LEADERS_MIN_TARGETS_RECEIVING_RATES <- 80L
 # nflverse players table (pfr_id -> gsis_id link for snap counts and Pro Football Reference
 # rows, as in the study), refreshed by build_player_leaders.R at most once a day.
 CACHE_LEADERS_PLAYERS <- file.path(CACHE_DIR, "leaders_players.rds")
+
+# ------------------------------------------------------------------------------------------
+# Defence deterrence and contest (front-office#339, NF-1; build_defence_deterrence.R)
+# ------------------------------------------------------------------------------------------
+# Pass grid: pass_location (left/middle/right) x pass_length (short/deep), as charted in the
+# nflverse play-by-play. Run lanes: run_location with run_gap, middle is one lane.
+DETERRENCE_PASS_DIRECTIONS <- c("left", "middle", "right")
+DETERRENCE_PASS_DEPTHS     <- c("short", "deep")
+DETERRENCE_PASS_CELLS <- as.vector(t(outer(DETERRENCE_PASS_DEPTHS, DETERRENCE_PASS_DIRECTIONS, paste, sep = "_")))
+DETERRENCE_RUN_LANES  <- c("left_end", "left_tackle", "left_guard", "middle",
+                           "right_guard", "right_tackle", "right_end")
+# Reliability rule (owner, 2026-12-09, front-office#339): ranked and flaggable at split-half
+# agreement >= 0.7; 0.5-0.7 shown greyed, unranked, "early read" with its sample count; below
+# 0.5 hidden. These are owner numbers, not derived; do not edit without a new owner decision.
+DETERRENCE_RANK_AT  <- 0.7
+DETERRENCE_EARLY_AT <- 0.5
+# Minimum samples are NOT set here: build_defence_deterrence.R derives them each run with the
+# leader reliability study's method (tools/leader_reliability_study.R, NFL_analytics#229, which
+# repeats NBA_analytics#253): odd/even games split, first n units of each half, Pearson across
+# teams, Spearman-Brown to 2n, first grid point reaching the bar. The settings below are the
+# study's own settings carried over (MIN_PLAYERS = 30 per curve point, 1000 bootstrap
+# resamples); the grids are in plays per half and stop near the largest half a 17-game season
+# can hold.
+DETERRENCE_MIN_TEAMS_PER_POINT <- 30L
+DETERRENCE_N_BOOT    <- as.integer(Sys.getenv("DETERRENCE_N_BOOT", "1000"))
+DETERRENCE_SEED      <- 339L
+DETERRENCE_GRID_FAMILY_PLAYS <- c(25, seq(50, 300, 25))  # deterrence: all opponent passes / runs
+DETERRENCE_GRID_CELL_PLAYS   <- c(5, seq(10, 150, 10))   # contest: opponent plays in the cell/lane
+
+# ------------------------------------------------------------------------------------------
+# Rusher run direction (front-office#340, NF-2; build_rusher_lanes.R)
+# ------------------------------------------------------------------------------------------
+# Lanes: the same seven lanes as the defence view above (DETERRENCE_RUN_LANES, from
+# run_location with run_gap; middle is one lane). Tiers use the same owner bars
+# (DETERRENCE_RANK_AT / DETERRENCE_EARLY_AT). Minimum carries are NOT set here: the builder
+# derives them each run with the leader reliability study's split-half method
+# (tools/leader_reliability_study.R, NFL_analytics#229), across rushers, current season only.
+# The settings are the study's own: MIN_PLAYERS = 30 rushers per curve point and its carries
+# grid GRID_CARRIES for the all-lanes figure; the per-lane grid starts lower because a lane
+# holds a fraction of a rusher's carries.
+RUSH_LANES_MIN_RUSHERS_PER_POINT <- 30L
+RUSH_LANES_N_BOOT    <- as.integer(Sys.getenv("RUSH_LANES_N_BOOT", "1000"))
+RUSH_LANES_SEED      <- 340L
+RUSH_LANES_GRID_OVERALL_CARRIES <- c(10, seq(20, 160, 10))   # = study GRID_CARRIES, per half
+RUSH_LANES_GRID_LANE_CARRIES    <- c(5, seq(10, 80, 5))      # carries in one lane, per half
+# Published like passing/ + passing_index.json, but in one subfolder of WEB_DATA_DIR (as
+# defence/ for #339): one file per rusher plus rushing/rushing_index.json. Published with
+# PIPELINE_OUTPUT_DIRS; not a WEB_DATA_FILES / data_manifest member.
+WEB_RUSHING_DIR         <- file.path(WEB_DATA_DIR, "rushing")
+WEB_JSON_RUSHING_INDEX  <- file.path(WEB_RUSHING_DIR, "rushing_index.json")
 
 # Note: WEB_JSON_PASSING_INDEX, WEB_JSON_PASSING_METADATA,
 # WEB_JSON_CLUTCH_LEVERAGE_METRICS, and WEB_JSON_PLAYER_DNA_PROFILES are
@@ -1260,3 +1345,35 @@ LIVE_WP_NNET_MAX_WEIGHTS <- 5000L
 # ~20 min per variant per fold, which would not fit the deadline over 9 fits x 2 variants.
 LIVE_WP_NNET_TUNE_ROWS  <- 40000L
 LIVE_WP_NNET_TUNE_MAXIT <- 150L
+
+# ------------------------------------------------------------------------------------------
+# Coverage defenders (front-office#341, NF-3; build_coverage_defenders.R)
+# ------------------------------------------------------------------------------------------
+# Player-level read for corners and safeties from Pro Football Reference weekly advanced
+# defence stats (nflreadr::load_pfr_advstats(stat_type = "def"): targets, completions and
+# yards allowed, as charted by PFR) and nflverse snap counts (CACHE_SNAP_COUNTS). There is no
+# coverage-snap count in either source, so the deterrence denominator is ESTIMATED defensive
+# snaps on pass plays: the player's defensive snaps in a game times the share of that game's
+# opponent plays that were dropbacks (current-season play-by-play, CACHE_DNA_PBP).
+# Tiers use the owner bars DETERRENCE_RANK_AT / DETERRENCE_EARLY_AT. Minimum samples are NOT
+# set here: the builder derives them each run with the leader reliability study's split-half
+# method (tools/leader_reliability_study.R, NFL_analytics#229), across players, current season
+# only. The settings are the study's own: MIN_PLAYERS = 30 players per curve point, its
+# defensive-snap grid GRID_DEF_SNAPS (here in estimated pass snaps) and its targets grid
+# GRID_TARGETS, both per half; 1000 bootstrap resamples.
+COVERAGE_MIN_PLAYERS_PER_POINT <- 30L
+COVERAGE_N_BOOT    <- as.integer(Sys.getenv("COVERAGE_N_BOOT", "1000"))
+COVERAGE_SEED      <- 341L
+COVERAGE_GRID_PASS_SNAPS <- c(25, seq(50, 550, 50))   # = study GRID_DEF_SNAPS, per half
+COVERAGE_GRID_TARGETS    <- seq(5, 80, 5)             # = study GRID_TARGETS, per half
+# Snap-count positions that make a coverage defender, and the group each joins for its
+# position norm. A generic "DB" takes the nflverse players table position (CB, or SAF / FS / SS
+# / S for safety); a DB the table does not resolve is left out and counted.
+COVERAGE_POSITION_GROUPS <- list(CB = "CB", S = c("S", "SAF", "FS", "SS"))
+# pfr_id -> gsis_id link rate (players table) below which the stage stops instead of writing:
+# the same bar as the live season lines export.
+COVERAGE_MIN_ID_MATCH_RATE <- LIVE_SEASON_LINES_MIN_MATCH_RATE
+# Published like rushing/ for #340: one file per player plus coverage/coverage_index.json, in a
+# subfolder of WEB_DATA_DIR published with PIPELINE_OUTPUT_DIRS; not a WEB_DATA_FILES member.
+WEB_COVERAGE_DIR        <- file.path(WEB_DATA_DIR, "coverage")
+WEB_JSON_COVERAGE_INDEX <- file.path(WEB_COVERAGE_DIR, "coverage_index.json")

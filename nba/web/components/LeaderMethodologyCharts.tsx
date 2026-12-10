@@ -6,7 +6,12 @@
  * from leader_methodology.json with the study's reference bars (0.5-0.8).
  */
 import React, { useState } from 'react';
-import type { LeaderMethodologyPayload, LeaderStudyGroup } from '@/lib/leaderMethodologyTypes';
+import type {
+  DefensiveGroup,
+  DefensiveReliabilityStudy,
+  LeaderMethodologyPayload,
+  LeaderStudyGroup,
+} from '@/lib/leaderMethodologyTypes';
 
 interface CurvePoint {
   x: number;
@@ -39,9 +44,9 @@ const RAPM_LABELS: Record<'orapm' | 'drapm' | 'total_rapm', string> = {
   total_rapm: 'Total RAPM',
 };
 
-type CurveMode = 'split_half' | 'spearman_brown';
+export type CurveMode = 'split_half' | 'spearman_brown';
 
-function ReliabilityChartCard({
+export function ReliabilityChartCard({
   group,
   title,
   xLabel,
@@ -49,7 +54,7 @@ function ReliabilityChartCard({
   referenceBars,
   mode,
 }: {
-  group: LeaderStudyGroup;
+  group: LeaderStudyGroup | DefensiveGroup;
   title: string;
   xLabel: string;
   series: CurveSeries[];
@@ -279,6 +284,75 @@ export function LeaderMethodologyCharts({ data }: { data: LeaderMethodologyPaylo
           referenceBars={bars}
           mode={mode}
         />
+      </div>
+    </div>
+  );
+}
+
+const DEFENSIVE_CARDS: { group: DefensiveGroup; title: string; unit: string }[] = [
+  { group: 'deterrence_player', title: 'Deterrence, raw, player (on minus off floor)', unit: 'opponent shots on floor' },
+  { group: 'contest_player', title: 'Contest, raw, player (on minus off floor)', unit: 'opponent shots on floor' },
+  { group: 'deterrence_team', title: 'Deterrence, raw, team (minus league)', unit: 'opponent shots' },
+  { group: 'contest_team', title: 'Contest, raw, team (minus league)', unit: 'opponent shots' },
+  { group: 'rim_proxy', title: 'rimDeterrenceIndex and rimDfgDelta', unit: 'minutes' },
+];
+
+/** Defensive measures (front-office#335 RS-1): one card per group, one curve per zone. */
+export function DefensiveReliabilityCharts({ study, bars }: { study: DefensiveReliabilityStudy; bars: number[] }) {
+  const [mode, setMode] = useState<CurveMode>('split_half');
+  const seriesFor = (group: DefensiveGroup): CurveSeries[] =>
+    Object.entries(study.stats)
+      .filter(([, st]) => st.group === group)
+      .map(([key, st], idx) => ({
+        key,
+        label: st.family === 'rim_proxy' ? st.label.split(' (')[0] : st.label.split(': ').pop() ?? st.label,
+        color: PALETTE[idx % PALETTE.length],
+        points: st.split_half
+          .filter((pt) => (mode === 'split_half' ? pt.r !== null : pt.r_sb !== null))
+          .map((pt) => ({
+            x: mode === 'split_half' ? pt.n : pt.sb_sample,
+            y: (mode === 'split_half' ? pt.r : pt.r_sb) as number,
+            lo: (mode === 'split_half' ? pt.r_lo : pt.r_sb_lo) as number,
+            hi: (mode === 'split_half' ? pt.r_hi : pt.r_sb_hi) as number,
+          })),
+      }));
+
+  return (
+    <div className="space-y-4" data-testid="defensive-charts">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-slate-400">
+          One curve per zone; the crossing table below gives the same results as text.
+        </p>
+        <div role="group" aria-label="Defensive reliability curve mode" className="flex gap-1">
+          {(['split_half', 'spearman_brown'] as CurveMode[]).map((m) => (
+            <button
+              key={m}
+              type="button"
+              aria-pressed={mode === m}
+              onClick={() => setMode(m)}
+              className={`px-3 py-1 rounded-full text-xs font-semibold border ${
+                mode === m
+                  ? 'bg-orange-500/20 text-orange-300 border-orange-500/40'
+                  : 'text-slate-300 border-slate-700 hover:border-slate-500'
+              }`}
+            >
+              {m === 'split_half' ? 'Split-half r (n)' : 'Spearman-Brown (2n)'}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {DEFENSIVE_CARDS.map((c) => (
+          <ReliabilityChartCard
+            key={c.group}
+            group={c.group}
+            title={c.title}
+            xLabel={mode === 'split_half' ? `${c.unit} per half (n)` : `Projected sample (${c.unit}, 2n)`}
+            series={seriesFor(c.group)}
+            referenceBars={bars}
+            mode={mode}
+          />
+        ))}
       </div>
     </div>
   );

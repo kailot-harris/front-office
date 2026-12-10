@@ -703,7 +703,7 @@ run_web_export <- function(season = 2026, n_sims = 1000L, out_dir = file.path(ML
     n_simulations        = n_sims,
     postseason_sims      = 10000L,
     margin_sigma         = 4.35, # MLB single-game run differential SD (~4.35 runs)
-    home_court_advantage = 14.9, # +14.9 Elo points (52.14% empirical home win rate)
+    home_court_advantage = MLB_ELO_HOME_FIELD_ADVANTAGE, # Elo points, config.R (20 since MLB-Analytics#231)
     pythag_exponent      = 1.79, # Optimal derived fixed exponent (Pythagenpat variable 0.287)
     total_schedule_games = 2430L,
     teams_count          = nrow(team_projections),
@@ -724,7 +724,10 @@ run_web_export <- function(season = 2026, n_sims = 1000L, out_dir = file.path(ML
       variant_bottom_up = list(
         name = "4-Factor Starting-Pitcher Elo",
         weight = w_elo,
-        description = "Team Elo rating adjusted for Home Field (+14.9 Elo), rest/travel, and Tangotiger rolling starter Game Score (4.7 * rGS delta)."
+        description = sprintf(
+          "Team Elo rating adjusted for Home Field (+%s Elo), rest/travel, and Tangotiger rolling starter Game Score (%s * rGS delta); ratings carry %s%% of last season's distance from average into the new season.",
+          format(MLB_ELO_HOME_FIELD_ADVANTAGE), format(MLB_ELO_STARTING_PITCHER_BLEND_COEF),
+          format(100 * MLB_ELO_CARRYOVER_KEPT))
       ),
       variant_rapm = list(
         name = "Hierarchical Empirical Bayes Talent",

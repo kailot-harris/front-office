@@ -8,7 +8,6 @@ import { HowToRead } from '@/components/HowToRead';
 import { MethodologyLink } from '@/components/MethodologyNotes';
 import { GlossaryTerm } from '@/components/Glossary';
 import {
-  Flame,
   Search,
   ChevronRight,
   Filter,
@@ -93,9 +92,6 @@ export const ClutchClient: React.FC<ClutchClientProps> = ({ catalog }) => {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
           <div>
             <div className="flex items-center gap-2 mb-1.5">
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/10 text-rose-400 border border-rose-500/20 flex items-center gap-1 font-mono">
-                <Flame className="w-3.5 h-3.5" /> True Clutch & Leverage Index Engine
-              </span>
               <span className="text-xs text-slate-400 font-mono">Tom Tango Leverage Index (LI &ge; 1.50)</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">

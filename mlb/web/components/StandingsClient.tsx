@@ -29,6 +29,7 @@ import type { VisualMediaItem } from '@/lib/visualMedia';
 import { BASE_PATH } from '@/lib/basePath';
 import { useTableScrollHint } from '@/lib/useTableScrollHint';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { FollowedTeamMark, MlbFollowedStyles, followedRow, useMlbFollowed } from '@/components/myTeams/MlbMyTeams';
 
 interface StandingsClientProps {
   teams: TeamProjection[];
@@ -66,6 +67,8 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
   initialTableMode = 'projections',
 }) => {
   const [activeTab, setActiveTab] = useState<'visualizer' | 'table' | 'gallery'>(initialTab);
+  // My Teams (front-office#316): followed MLB teams; none on the server and first paint.
+  const { isFollowed } = useMlbFollowed();
   const [tableMode, setTableMode] = useState<'projections' | 'reality'>(initialTableMode);
   const [selectedLeague, setSelectedLeague] = useState<'All' | 'AL' | 'NL'>('All');
   const [selectedDivision, setSelectedDivision] = useState<string>('All');
@@ -285,6 +288,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
 
   return (
     <div className="space-y-6">
+      <MlbFollowedStyles />
       {/* Top Stat Highlights */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-surface-raised/60 border border-slate-800 rounded-xl p-4 flex items-center gap-3.5">
@@ -641,13 +645,16 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                   {topOverperformers.map((t, idx) => (
                     <div
                       key={t.team}
-                      className="bg-surface/70 border border-slate-800/90 rounded-xl p-3 flex flex-col justify-between hover:border-emerald-500/40 transition-colors shadow-sm"
+                      {...followedRow(
+                        isFollowed(t.team),
+                        'bg-surface/70 border border-slate-800/90 rounded-xl p-3 flex flex-col justify-between hover:border-emerald-500/40 transition-colors shadow-sm',
+                      )}
                     >
                       <div className="flex items-center gap-2 mb-2">
                         <span className="text-[11px] sm:text-[10px] font-mono font-bold text-slate-400 w-3">#{idx + 1}</span>
                         <TeamLogo team={t.team} size="sm" />
                         <div className="min-w-0">
-                          <span className="font-bold text-xs text-white block truncate"><TeamLink team={t.team}>{t.team_name}</TeamLink></span>
+                          <span className="font-bold text-xs text-white block truncate"><TeamLink team={t.team}>{t.team_name}</TeamLink><FollowedTeamMark team={t.team} /></span>
                           <span className="text-[11px] sm:text-[10px] font-mono text-slate-400">
                             {t.actual.wins}-{t.actual.losses} (.{Math.round(t.actual_win_pct * 1000).toString().padStart(3, '0')})
                           </span>
@@ -684,13 +691,16 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                   {topUnderperformers.map((t, idx) => (
                     <div
                       key={t.team}
-                      className="bg-surface/70 border border-slate-800/90 rounded-xl p-3 flex flex-col justify-between hover:border-rose-500/40 transition-colors shadow-sm"
+                      {...followedRow(
+                        isFollowed(t.team),
+                        'bg-surface/70 border border-slate-800/90 rounded-xl p-3 flex flex-col justify-between hover:border-rose-500/40 transition-colors shadow-sm',
+                      )}
                     >
                       <div className="flex items-center gap-2 mb-2">
                         <span className="text-[11px] sm:text-[10px] font-mono font-bold text-slate-400 w-3">#{idx + 1}</span>
                         <TeamLogo team={t.team} size="sm" />
                         <div className="min-w-0">
-                          <span className="font-bold text-xs text-white block truncate"><TeamLink team={t.team}>{t.team_name}</TeamLink></span>
+                          <span className="font-bold text-xs text-white block truncate"><TeamLink team={t.team}>{t.team_name}</TeamLink><FollowedTeamMark team={t.team} /></span>
                           <span className="text-[11px] sm:text-[10px] font-mono text-slate-400">
                             {t.actual.wins}-{t.actual.losses} (.{Math.round(t.actual_win_pct * 1000).toString().padStart(3, '0')})
                           </span>
@@ -1035,7 +1045,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                     return (
                       <tr
                         key={team.team}
-                        className="hover:bg-slate-800/40 transition-colors"
+                        {...followedRow(isFollowed(team.team), 'hover:bg-slate-800/40 transition-colors')}
                       >
                         <td className="py-3 px-3 font-mono text-xs text-slate-400 hidden sm:table-cell">
                           #{tableMode === 'reality' ? idx + 1 : team.rank}
@@ -1045,7 +1055,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                             <TeamLogo team={team.team} size="md" />
                             <div>
                               <div className="font-bold text-white flex items-center gap-1.5">
-                                <span><TeamLink team={team.team}>{team.full_name}</TeamLink></span>
+                                <span><TeamLink team={team.team}>{team.full_name}</TeamLink><FollowedTeamMark team={team.team} /></span>
                                 <span className="text-[11px] sm:text-[10px] font-mono text-slate-400">
                                   ({team.team})
                                 </span>

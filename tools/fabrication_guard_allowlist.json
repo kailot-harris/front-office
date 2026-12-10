@@ -427,6 +427,36 @@
       "rule": "hardcoded_metric_vector",
       "pattern": "c\\(bottom_up = 0\\.35, rapm = 0\\.25, shot_fatigue = 0\\.20, embeddings = 0\\.20\\)",
       "justification": "Season-simulator ensemble base weights (model configuration, not data); the same values main sets as four scalars, gathered into one vector so missing variants can be dropped and the rest renormalised (NBA_analytics#283)."
+    },
+    {
+      "file": "nfl/build_defence_deterrence.R",
+      "rule": "unreviewed_rng",
+      "pattern": "sample\\.int\\(length\\((?:teams|games)\\), replace = TRUE\\)",
+      "justification": "Seeded (set.seed) bootstrap resampling of observed teams and games for split-half reliability curves (front-office#339); resamples real plays, never generates values."
+    },
+    {
+      "file": "nfl/build_defence_deterrence.R",
+      "rule": "hardcoded_metric_vector",
+      "pattern": "c\\(deterrence = 1, success_rate = 1, epa_per_play = 3\\)",
+      "justification": "Display rounding digits per published measure (decimal places), not metric values."
+    },
+    {
+      "file": "nfl/build_rusher_lanes.R",
+      "rule": "unreviewed_rng",
+      "pattern": "sample\\.int\\(nr, nr, replace = TRUE\\)",
+      "justification": "Seeded (set.seed) bootstrap resampling of observed rushers for split-half reliability curves (front-office#340); resamples real carries, never generates values."
+    },
+    {
+      "file": "nfl/build_rusher_lanes.R",
+      "rule": "hardcoded_metric_vector",
+      "pattern": "c\\(yards_per_carry = 2, success_rate = 1, epa_per_carry = 3\\)",
+      "justification": "Display rounding digits per published measure (decimal places), not metric values."
+    },
+    {
+      "file": "nfl/build_coverage_defenders.R",
+      "rule": "unreviewed_rng",
+      "pattern": "sample\\.int\\(np, np, replace = TRUE\\)",
+      "justification": "Seeded (set.seed) player-block bootstrap weights for split-half reliability curves (front-office#341); resamples observed players, never generates published values."
     }
   ],
   "exclusions": [

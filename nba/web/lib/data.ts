@@ -70,6 +70,8 @@ export function deriveActualTeamRecords(
 
   for (const game of matchups) {
     if (!game.is_completed) continue;
+    // The NBA Cup championship is played but not counted in the standings.
+    if (game.counts_in_standings === false) continue;
     const { home_team, away_team, home_score, away_score } = game;
     if (
       typeof home_score !== 'number' ||

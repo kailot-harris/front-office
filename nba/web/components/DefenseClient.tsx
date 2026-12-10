@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { DefensiveProfile } from '@/lib/defenseTypes';
 import { VersatilityScatter } from './VersatilityScatter';
-import { Shield, Search, ChevronRight, ArrowUpDown } from 'lucide-react';
+import { Search, ChevronRight, ArrowUpDown } from 'lucide-react';
 import { PlayerDetailProvider, usePlayerDetail } from '@/components/playerDetail/PlayerDetailContext';
 import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import type { RapmSeasonWindow } from '@/lib/seasonWindow';
@@ -12,12 +12,23 @@ import { MethodologyLink } from '@/components/MethodologyNotes';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
 import { DataFreshness } from '@/components/DataFreshness';
 import { DATA_SOURCES } from '@/lib/dataSources';
+import { TeamShotDefencePanel } from '@/components/teamShotDefence/TeamShotDefencePanel';
+import type { TeamShotDefenceFile, TeamShotDefenceIndex } from '@/lib/teamShotDefenceTypes';
 
 interface DefenseClientProps {
   initialProfiles: DefensiveProfile[];
   /** Season label and last-game date read from the published JSON; null when the file is unreadable. */
   seasonWindow: RapmSeasonWindow | null;
+  /** Team defensive shot chart (front-office#337); null when its files are unreadable. */
+  teamShotIndex?: TeamShotDefenceIndex | null;
+  teamShotTeams?: Record<string, TeamShotDefenceFile>;
 }
+
+type DefenseView = 'defenders' | 'team-shots';
+const DEFENSE_VIEWS: { id: DefenseView; label: string }[] = [
+  { id: 'defenders', label: 'Defenders' },
+  { id: 'team-shots', label: 'Team shot defense' },
+];
 
 const signed = (v: number | null, suffix = '') =>
   v == null ? 'N/A' : `${v > 0 ? '+' : ''}${v}${suffix}`;
@@ -30,7 +41,23 @@ export const DefenseClient: React.FC<DefenseClientProps> = (props) => (
   </PlayerDetailProvider>
 );
 
-const DefenseContent: React.FC<DefenseClientProps> = ({ initialProfiles, seasonWindow }) => {
+const DefenseContent: React.FC<DefenseClientProps> = ({ initialProfiles, seasonWindow, teamShotIndex = null, teamShotTeams = {} }) => {
+  // The page's own tab set: the existing defender view, and the team shot chart (front-office#337).
+  const [view, setView] = useState<DefenseView>('defenders');
+  const [initialTeam, setInitialTeam] = useState<string | undefined>(undefined);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    if (q.get('view') === 'team-shots') setView('team-shots');
+    const t = q.get('team');
+    if (t) setInitialTeam(t.toUpperCase());
+  }, []);
+  const chooseView = (v: DefenseView) => {
+    setView(v);
+    const url = new URL(window.location.href);
+    if (v === 'team-shots') url.searchParams.set('view', v);
+    else url.searchParams.delete('view');
+    window.history.replaceState(null, '', url.toString());
+  };
   const [searchQuery, setSearchQuery] = useState('');
   // The selected defender is the one open in the player panel (?player=<id>); the card lives there.
   const panel = usePlayerDetail();
@@ -73,9 +100,6 @@ const DefenseContent: React.FC<DefenseClientProps> = ({ initialProfiles, seasonW
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-2xl bg-gradient-to-r from-zinc-900 via-emerald-950/20 to-zinc-900 border border-emerald-900/30">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
-              <Shield className="w-3.5 h-3.5" /> Positional Versatility & Coverage Matrix
-            </span>
             <span className="text-xs text-zinc-500 font-mono">Shannon Entropy (H<sub>v</sub>) & Tracking Shares</span>
             {seasonWindow && (
               <SeasonSourceBadge
@@ -97,6 +121,32 @@ const DefenseContent: React.FC<DefenseClientProps> = ({ initialProfiles, seasonW
         </div>
       </div>
 
+      <div role="tablist" aria-label="Defense views" className="flex gap-1 border-b border-slate-800" data-testid="defense-view-tabs">
+        {DEFENSE_VIEWS.map((v) => (
+          <button
+            key={v.id}
+            type="button"
+            role="tab"
+            id={`defense-tab-${v.id}`}
+            aria-selected={view === v.id}
+            aria-controls={`defense-panel-${v.id}`}
+            data-testid={`defense-tab-${v.id}`}
+            onClick={() => chooseView(v.id)}
+            className={`px-4 py-2 text-sm font-semibold border-b-2 -mb-px ${
+              view === v.id ? 'border-emerald-500 text-slate-100' : 'border-transparent text-slate-300 hover:text-slate-100'
+            }`}
+          >
+            {v.label}
+          </button>
+        ))}
+      </div>
+
+      {view === 'team-shots' ? (
+        <div role="tabpanel" id="defense-panel-team-shots" aria-labelledby="defense-tab-team-shots">
+          <TeamShotDefencePanel index={teamShotIndex} teams={teamShotTeams} initialTeam={initialTeam} key={initialTeam ?? 'default'} />
+        </div>
+      ) : (
+      <div role="tabpanel" id="defense-panel-defenders" aria-labelledby="defense-tab-defenders" className="space-y-6">
       <HowToReadDisclosure pageKey="defense">
         Switch <GlossaryTerm term="entropy" /> (H<sub>v</sub>) measures how spread a player&rsquo;s
         defensive assignments are across positions 1 through 5; a true switch defender has high
@@ -236,6 +286,8 @@ const DefenseContent: React.FC<DefenseClientProps> = ({ initialProfiles, seasonW
           />
         </div>
       </div>
+      </div>
+      )}
     </div>
   );
 };

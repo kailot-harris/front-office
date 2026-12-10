@@ -14,7 +14,6 @@ import { DnaTeamBadge } from './DnaTeamBadge';
 import { HowToRead } from '@/components/HowToRead';
 import { BASE_PATH } from '@/lib/basePath';
 import {
-  Dna,
   Search,
   ChevronRight,
   Filter,
@@ -131,9 +130,6 @@ export const PlayerDnaClient: React.FC<PlayerDnaClientProps> = ({ initialCatalog
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
           <div>
             <div className="flex items-center gap-2 mb-1.5">
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/10 text-sky-400 border border-sky-500/20 flex items-center gap-1 font-mono">
-                <Dna className="w-3.5 h-3.5" /> Player DNA
-              </span>
               <span className="text-xs text-slate-400 font-mono" data-testid="dna-season-label">
                 {seasonLabel}
                 {throughLabel ? ` · through ${throughLabel}` : ''}

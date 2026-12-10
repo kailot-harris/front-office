@@ -21,6 +21,10 @@ import { formatLeaderValue } from '@/components/LeagueLeadersPanel';
 import { RadarChart } from '@/components/playerDetail/DnaRadarChart';
 import { getArchetypeBadgeClass, getFourthDownConversionRate, isClutchQualified } from '@/components/playerDetail/clutchFormat';
 import { usePlayerDetailData, type PlayerDetail } from '@/components/playerDetail/playerDetailData';
+import { RusherLanePanel } from '@/components/rushing/RusherLanePanel';
+import { useRusherFile } from '@/components/rushing/useRusherFile';
+import { CoveragePanel } from '@/components/coverage/CoveragePanel';
+import { useCoverageFile } from '@/components/coverage/useCoverageFile';
 
 const ONE_COL = 'grid-template-columns:repeat(1,minmax(0,1fr))';
 const PANEL_REFLOW_CSS = `
@@ -350,6 +354,50 @@ function PassingSection({ detail }: { detail: PlayerDetail }) {
   );
 }
 
+/** Run direction by lane: rushing/<id>.json, listed in rushing/rushing_index.json (front-office#340). */
+function RushingBody({ id }: { id: string }) {
+  const { file, loading, error } = useRusherFile(id);
+  if (loading) return <p className="text-xs text-slate-400">Loading run direction…</p>;
+  if (error || !file) return <p className="text-xs text-slate-400">The run direction file could not be loaded.</p>;
+  return <RusherLanePanel file={file} compact />;
+}
+
+function RushingSection({ detail }: { detail: PlayerDetail }) {
+  const r = detail.rushing;
+  if (!r) return null;
+  return (
+    <Section id="rushing" title="Run direction" icon={<Activity className="w-3.5 h-3.5 text-emerald-400" />}>
+      <p className="text-xs text-slate-400">
+        Carries by lane against the league, {r.season} season. Lanes are the run direction and gap recorded in play-by-play, not
+        field coordinates.
+      </p>
+      <RushingBody id={r.entry.player_id} />
+    </Section>
+  );
+}
+
+/** Coverage defender figures: coverage/<id>.json, listed in coverage/coverage_index.json (front-office#341). */
+function CoverageBody({ id }: { id: string }) {
+  const { file, loading, error } = useCoverageFile(id);
+  if (loading) return <p className="text-xs text-slate-400">Loading coverage figures…</p>;
+  if (error || !file) return <p className="text-xs text-slate-400">The coverage file could not be loaded.</p>;
+  return <CoveragePanel file={file} />;
+}
+
+function CoverageSection({ detail }: { detail: PlayerDetail }) {
+  const c = detail.coverage;
+  if (!c) return null;
+  return (
+    <Section id="coverage" title="Coverage" icon={<ShieldAlert className="w-3.5 h-3.5 text-sky-400" />}>
+      <p className="text-xs text-slate-400" data-testid="coverage-charting-note">
+        Passes thrown his way while he was on the field, {c.season} season. Which defender a target counts against is one charting
+        service&apos;s judgment (Pro Football Reference).
+      </p>
+      <CoverageBody id={c.entry.player_id} />
+    </Section>
+  );
+}
+
 /** League-leader top 10s: player_leaders.json. */
 function LeadersSection({ detail }: { detail: PlayerDetail }) {
   if (!detail.leaders) return null;
@@ -399,6 +447,8 @@ export const PlayerPanelBody: React.FC<PlayerPanelBodyProps> = ({ detail, onOpen
       <DnaSection detail={detail} onOpenPlayer={onOpenPlayer} />
       <ClutchSection detail={detail} />
       <PassingSection detail={detail} />
+      <RushingSection detail={detail} />
+      <CoverageSection detail={detail} />
       <LeadersSection detail={detail} />
       {teamCode && teamName && (
         <p className="text-sm" data-testid="player-team-link">

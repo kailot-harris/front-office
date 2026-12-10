@@ -221,6 +221,32 @@ if %ERRORLEVEL% neq 0 (
     exit /b %ERRORLEVEL%
 )
 
+REM Step 1b: Refresh the append-only forecast ledger. It is live all year
+REM (config.R WEB_DATA_FILES_OFFSEASON), so the off-season gate needs a fresh
+REM generated_at on it every week. Off-season it only fills results and restamps.
+echo [%DATE% %TIME%] [INFO] [schedule_weekly_offseason.bat] Step 1b: Running build_forecast_ledger.R... >> "%LOG_FILE%"
+"%RSCRIPT%" --vanilla build_forecast_ledger.R >> "%LOG_FILE%" 2>&1
+if %ERRORLEVEL% neq 0 (
+    echo [%DATE% %TIME%] [ERROR] [schedule_weekly_offseason.bat] build_forecast_ledger.R failed with exit code %ERRORLEVEL%. >> "%LOG_FILE%"
+    REM #200: back up the append-only files even when this step failed. %ERRORLEVEL%
+    REM below was expanded when this block was parsed, so the step's exit code is kept.
+    powershell -NoProfile -ExecutionPolicy Bypass -File "%PROJECT_DIR%\tools\backup_accumulated_cache.ps1" -CacheDir "%PROJECT_DIR%\cache" -LogsDir "%PROJECT_DIR%\logs" >> "%LOG_FILE%" 2>&1
+    exit /b %ERRORLEVEL%
+)
+
+REM Step 1c: Rewrite the team crosswalk (front-office#315). It is live all year
+REM (config.R WEB_DATA_FILES_OFFSEASON), so the off-season gate needs a fresh
+REM generated_at on it every week.
+echo [%DATE% %TIME%] [INFO] [schedule_weekly_offseason.bat] Step 1c: Running tools/build_teams_index.R... >> "%LOG_FILE%"
+"%RSCRIPT%" --vanilla tools/build_teams_index.R >> "%LOG_FILE%" 2>&1
+if %ERRORLEVEL% neq 0 (
+    echo [%DATE% %TIME%] [ERROR] [schedule_weekly_offseason.bat] tools/build_teams_index.R failed with exit code %ERRORLEVEL%. >> "%LOG_FILE%"
+    REM #200: back up the append-only files even when this step failed. %ERRORLEVEL%
+    REM below was expanded when this block was parsed, so the step's exit code is kept.
+    powershell -NoProfile -ExecutionPolicy Bypass -File "%PROJECT_DIR%\tools\backup_accumulated_cache.ps1" -CacheDir "%PROJECT_DIR%\cache" -LogsDir "%PROJECT_DIR%\logs" >> "%LOG_FILE%" 2>&1
+    exit /b %ERRORLEVEL%
+)
+
 REM Step 2: Publish web artifacts and promote staged baseline
 echo [%DATE% %TIME%] [INFO] [schedule_weekly_offseason.bat] Step 2: Running tools/publish_web.R --publish --mode=offseason... >> "%LOG_FILE%"
 REM PUB_HEAD_BEFORE feeds the Step 3 new-commit check. It is captured here, not

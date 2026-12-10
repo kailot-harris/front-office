@@ -26,9 +26,6 @@ export default function VariantsPage() {
           <div>
             <h1 className="text-3xl font-black tracking-tight text-white flex items-center gap-3">
               <span><span className="text-sky-400">MLB</span> Sabermetric Model Variants Breakout</span>
-              <span className="text-sm font-semibold px-2.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-                4 Engines + Ensemble
-              </span>
             </h1>
             <DataFreshness generatedAt={payloadGeneratedAt(variantComparison)} source={DATA_SOURCES.variants} />
             <p className="text-slate-400 text-sm mt-1">

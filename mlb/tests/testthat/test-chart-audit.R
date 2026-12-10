@@ -78,7 +78,11 @@ testthat::test_that("gif_payroll_efficiency_bubble refuses missing batters/pitch
   testthat::skip_if_not_installed("mlbplotR")
   testthat::skip_if_not_installed("gifski")
   .is_sourced_test <- TRUE
-  source(file.path(.chart_audit_root(), "tools/gif_payroll_efficiency_bubble.R"))
+  # The script sources config.R and tools/*.R by relative path, so it must be
+  # sourced from the repo root (testthat runs from tests/testthat).
+  old_wd <- setwd(.chart_audit_root())
+  on.exit(setwd(old_wd), add = TRUE)
+  source("tools/gif_payroll_efficiency_bubble.R", local = environment())
 
   testthat::expect_error(
     generate_gif_payroll_efficiency_bubble(

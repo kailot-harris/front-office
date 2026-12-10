@@ -45,9 +45,6 @@ export default function PlayersPage() {
           <div>
             <h1 className="text-3xl font-black tracking-tight text-white flex items-center gap-3">
               <span><span className="text-sky-400">MLB</span> Batter & Pitcher Projections</span>
-              <span className="text-sm font-semibold px-2.5 py-0.5 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20">
-                1,279 Active MLB Players
-              </span>
             </h1>
             <DataFreshness generatedAt={payloadGeneratedAt(leaders)} source={DATA_SOURCES.players} />
             <p className="text-slate-400 text-sm mt-1">

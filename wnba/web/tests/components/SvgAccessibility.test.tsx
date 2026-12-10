@@ -58,6 +58,7 @@ function makeDiagnostics(): ModelDiagnostics {
     totalResolvedGames: 1902,
     overallAccuracy: 0.6509,
     brierScore: 0.221,
+    brierSkillScore: 0.116,
     logLoss: 0.6432,
     homeWinRate: 0.551,
     calibration: [

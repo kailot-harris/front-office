@@ -24,6 +24,8 @@ import {
 } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { FollowedMark, followedRowProps } from '@/components/fo-shared/FollowedHighlight';
+import { NbaFollowedStyles, useFollowedNba } from '@/lib/myTeams';
 import { PlayoffContendersBoxWhisker } from '@/components/PlayoffContendersBoxWhisker';
 import { AnimatedMediaCard } from '@/components/AnimatedMediaCard';
 import { exportToCsv } from '@/lib/exportToCsv';
@@ -71,6 +73,8 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
   const [tableMode, setTableMode] = useState<'projections' | 'reality'>('projections');
   const [sortBy, setSortBy] = useState<StandingsSortField>('ensemble_mean_wins');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
+  // My Teams (front-office#313): followed teams are marked in the table and division lists.
+  const isFollowed = useFollowedNba();
 
   // #118: at narrow viewports most of this 9-column table is off-screen with
   // no affordance. The Team column is pinned via `sticky left-0`, and this
@@ -309,6 +313,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
 
   return (
     <div className="space-y-6">
+      <NbaFollowedStyles />
       {/* Top Stat Highlights */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="bg-surface-raised/60 border border-slate-800 rounded-xl p-4 flex items-center gap-3.5">
@@ -943,7 +948,8 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                     return (
                       <tr
                         key={team.team}
-                        className="hover:bg-slate-800/40 transition-colors group text-slate-200"
+                        {...followedRowProps(isFollowed(team.team))}
+                        className={`hover:bg-slate-800/40 transition-colors group text-slate-200${isFollowed(team.team) ? ' fo-followed' : ''}`}
                       >
                         <td className="py-3 px-4 text-center text-xs font-mono text-slate-400 hidden sm:table-cell">
                           {idx + 1}
@@ -956,6 +962,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                             <div>
                               <div className="font-semibold text-white group-hover:text-indigo-400 transition-colors flex items-center gap-2">
                                 <TeamLink team={team.team}>{team.team_name}</TeamLink>
+                                {isFollowed(team.team) ? <FollowedMark /> : null}
                                 <span className="text-[11px] sm:text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-800/80 text-amber-400 border border-slate-700/60 font-semibold">
                                   {team.team}
                                 </span>
@@ -1159,7 +1166,8 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                     {divTeams.map((team, idx) => (
                       <div
                         key={team.team}
-                        className="pt-1.5 first:pt-0 flex items-center justify-between hover:bg-slate-800/40 p-1.5 rounded-lg transition-colors"
+                        {...followedRowProps(isFollowed(team.team))}
+                        className={`pt-1.5 first:pt-0 flex items-center justify-between hover:bg-slate-800/40 p-1.5 rounded-lg transition-colors${isFollowed(team.team) ? ' fo-followed' : ''}`}
                       >
                         <div className="flex items-center gap-2 min-w-0">
                           <span className="text-[11px] sm:text-[10px] font-mono text-slate-500 font-bold w-3">
@@ -1169,6 +1177,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                           <div className="min-w-0">
                             <span className="font-semibold text-xs text-white block truncate">
                               <TeamLink team={team.team}>{team.team_name}</TeamLink>
+                              {isFollowed(team.team) ? <FollowedMark /> : null}
                             </span>
                             {tableMode === 'reality' ? (
                               <span className="text-[11px] sm:text-[10px] font-mono text-slate-400">

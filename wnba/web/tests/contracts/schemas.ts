@@ -354,6 +354,9 @@ export const ModelDiagnosticsSchema = z
     totalResolvedGames: z.number().int().min(0),
     overallAccuracy: prob.nullable(),
     brierScore: finiteNumber.min(0).max(1).nullable(),
+    // Skill against a coin flip: 1 - Brier / 0.25 (the NBA repo's field). Negative
+    // when the model is worse than a coin flip, so no lower bound.
+    brierSkillScore: finiteNumber.max(1).nullable(),
     logLoss: finiteNumber.positive().nullable(),
     homeWinRate: prob.nullable(),
     calibration: z.array(CalibrationBinSchema),
@@ -366,7 +369,7 @@ export const ModelDiagnosticsSchema = z
   .superRefine((d, ctx) => {
     // Either every figure is measured, or none is: a payload with no resolved
     // games carries null metrics and empty arrays.
-    const metrics = [d.overallAccuracy, d.brierScore, d.logLoss, d.homeWinRate];
+    const metrics = [d.overallAccuracy, d.brierScore, d.brierSkillScore, d.logLoss, d.homeWinRate];
     const ok =
       d.totalResolvedGames > 0
         ? metrics.every((m) => m !== null) &&
@@ -382,6 +385,15 @@ export const ModelDiagnosticsSchema = z
         code: 'custom',
         message: 'diagnostics figures must match totalResolvedGames (all measured, or all null/empty)',
       });
+    }
+    // brierSkillScore is computed from the UNROUNDED Brier, so allow the rounding of
+    // both fields (0.00005 / 0.25 + 0.00005).
+    if (
+      d.brierScore !== null &&
+      d.brierSkillScore !== null &&
+      Math.abs(d.brierSkillScore - (1 - d.brierScore / 0.25)) > 0.00026
+    ) {
+      ctx.addIssue({ code: 'custom', message: 'brierSkillScore must equal 1 - brierScore / 0.25' });
     }
     if (d.classification) {
       if (d.classification.games !== d.totalResolvedGames) {

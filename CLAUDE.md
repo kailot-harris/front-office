@@ -25,7 +25,9 @@ words that overlap with betting talk are allowed. In new UI text, still avoid
 `scripts/predeploy_gate.mjs` gate 4 (hard gate, run by
 `.github/workflows/deploy.yml`) checks every published JSON file under
 `{mlb,nba,nfl,wnba}/web/public/data/**` (including per-game `flow/`) and
-every JSON file under this repo's `schemas/` (#342). It reads object keys
+every JSON file under this repo's `schemas/` (#342), plus the site search
+index (`search-index.json`, #317), built in memory from those published
+files as `tools/build_search_index.mjs` builds it at deploy. It reads object keys
 and string values (schema `description` text too, so never quote a banned
 word as an example there), splits snake_case, camelCase, hyphens and
 slashes, and matches whole words. Keep this list and the lists in the gate
@@ -36,9 +38,32 @@ the whole deploy, so sport repos should run these checks before pushing):
 
 - Gate 5, forecast ledger (#298): `scripts/forecast_ledger_check.mjs`,
   schema `schemas/forecast_ledger.schema.json`, doc `docs/forecast-ledger.md`.
+  Append-only against the live site and against git history (#356; if
+  neither can be read the gate fails). Owner corrections live in
+  `<sport>/data/forecast_ledger_corrections.json` (schema
+  `schemas/forecast_ledger_corrections.schema.json`, #355). **Only the
+  owner adds correction entries; agents never do**, even to unblock a
+  deploy: report the row instead.
 - Gate 6, Win Probability Added (#342): `scripts/wpa_check.mjs`, schemas
   `schemas/player_wpa.schema.json` and `schemas/wpa_game.schema.json`, doc
   `docs/win-probability-added.md`.
+- Gates 5 and 6 also run against one sport repo checkout (#357):
+  `node scripts/forecast_ledger_check.mjs --sport <sport> --repo <dir>` and
+  `node scripts/wpa_check.mjs --sport <sport> --repo <dir>`; see "For sport
+  repos" in each doc for pinning.
+- Gate 7, standard scores (#381): `scripts/standard_scores_check.mjs`,
+  schema `schemas/standard_scores.schema.json`, convention
+  `docs/zscore-convention.md` (section 3.6, #344). Checks every published
+  JSON that carries a `standard_scores` block (files without one are
+  skipped): block schema; new `<key>_percentile_<peer>` / `<key>_z_<peer>`
+  fields (camelCase `<key>PercentileLeague`, nested `percentile_league`
+  beside `value`) are null or a percentile in (0, 100) to 1 dp / a z to
+  2 dp; null unless the stat's status is `ranked` and its peer group has 10
+  or more members; each field's stat is listed in `standard_scores.stats`;
+  key names follow the pattern (legacy `*_zscore` keys are untouched).
+  Tests: `node tools/test_standard_scores.mjs`.
+  A file whose top level is an array gets its block from a sidecar
+  `<name>.standard_scores.json` (`{"standard_scores": {...}}`) beside it.
 
 **Banned:**
 

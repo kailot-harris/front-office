@@ -53,14 +53,14 @@ export const ROUTES: RouteSpec[] = [
     path: '/defense',
     title: 'Defensive Versatility',
     heading: 'Defensive Versatility',
-    dataMarkers: ['Positional Versatility', 'Rim Protection Architecture'],
+    dataMarkers: ['Defensive Versatility', 'Rim Protection Architecture'],
     expectsSearch: true,
   },
   {
     path: '/clutch',
     title: 'True Clutch',
     heading: 'Late-Game Shot Creation',
-    dataMarkers: ['True Clutch & Leverage Creation Index', 'Late-Game Shot Creation'],
+    dataMarkers: ['Leverage Index', 'Late-Game Shot Creation'],
     expectsSearch: true,
   },
   {
@@ -134,7 +134,14 @@ export const ROUTES: RouteSpec[] = [
     path: '/diagnostics',
     title: 'Modeling Diagnostics & Calibration',
     heading: 'Modeling Diagnostics',
-    dataMarkers: ['Empirical reliability curves', 'Brier score'],
+    dataMarkers: ['The record in one line', 'graded pre-game forecasts'],
+    expectsSearch: false,
+  },
+  {
+    path: '/track-record',
+    title: 'Track record',
+    heading: 'NBA Track record',
+    dataMarkers: ['Forecast before the game', 'Hindsight: backtest'],
     expectsSearch: false,
   },
   {

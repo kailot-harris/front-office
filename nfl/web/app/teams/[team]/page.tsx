@@ -2,12 +2,19 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { TeamPageLayout, type TeamPageSection } from '@/components/fo-shared/TeamPageLayout';
+import { FollowButton } from '@/components/fo-shared/FollowButton';
+import { ModelVsRealitySection } from '@/components/fo-shared/ModelVsReality';
+import { ledgerGameHref, teamModelVsReality } from '@/lib/teamModelVsReality';
+import { NFL_TEAMS_METADATA } from '@/lib/teams';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import { TeamFreshness } from '@/components/teamPage/TeamFreshness';
 import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
 import { PlayerName } from '@/components/playerDetail/PlayerName';
 import { DATA_SOURCES } from '@/lib/dataStamp';
+import { getDefenceDeterrence } from '@/lib/data';
+import { teamSlice } from '@/lib/defenceDeterrence';
+import { DefenceDeterrencePanel } from '@/components/defence/DefenceDeterrencePanel';
 import type { CoachingFigure } from '@/lib/types';
 import type { LeaderFormat } from '@/lib/playerLeadersTypes';
 import {
@@ -41,6 +48,12 @@ const ordinal = (n: number): string => {
   const v = n % 100;
   return `${n}${s[(v - 20) % 10] ?? s[v] ?? s[0]}`;
 };
+/**
+ * Full club name for a forecast-ledger team code (nflverse codes, as on the team pages); the
+ * code itself if unknown. Reads lib/teams.ts directly: TeamLink's teamPageCode lives in a
+ * client module, so this server page cannot call it.
+ */
+const teamFullName = (t: string): string => NFL_TEAMS_METADATA[t.toUpperCase()]?.fullName ?? t;
 const recordText = (w: number, l: number, t: number): string => (t > 0 ? `${w}-${l}-${t}` : `${w}-${l}`);
 
 /**
@@ -422,6 +435,39 @@ function CoachSection({ coach, generatedAt }: { coach: NonNullable<TeamPageData[
   );
 }
 
+/**
+ * Defence deterrence and contest (front-office#339). Rendered after the shared TeamPageLayout
+ * with the same section markup, because the layout's section ids are a closed list owned by
+ * the shared UI lane (fo-shared); moving it inside needs a 'defence' id there.
+ */
+function DefenceSection({ team }: { team: string }) {
+  const payload = getDefenceDeterrence();
+  const slice = payload ? teamSlice(payload, team) : null;
+  if (!payload || !slice) return null;
+  return (
+    <section className="fo-team-section mt-6" aria-labelledby="team-section-defence" data-testid="team-section-defence">
+      <h2 id="team-section-defence">Against this defense</h2>
+      <div className="space-y-3">
+        <TeamFreshness generatedAt={payload.generated_at} source={DATA_SOURCES.nflverse} />
+        <p className="text-sm text-slate-300">
+          Where opponents threw and ran against this defense, and how those plays went, compared with what the same offenses
+          did against every other defense.
+        </p>
+        <DefenceDeterrencePanel team={slice} season={payload.season} throughWeek={payload.through_week} limits={payload.limits} />
+        <p className="text-sm">
+          <Link href="/passing" className={linkCls}>
+            Every defense on the passing charts page
+          </Link>
+          {' · '}
+          <Link href="/methodology/#defence-deterrence" className={linkCls}>
+            How these are measured
+          </Link>
+        </p>
+      </div>
+    </section>
+  );
+}
+
 export default function TeamPage({ params }: { params: { team: string } }) {
   const team = params.team;
   if (!getTeamCodes().includes(team)) notFound();
@@ -457,6 +503,23 @@ export default function TeamPage({ params }: { params: { team: string } }) {
     });
   }
 
+  // Model vs reality (front-office#300, SB-7): forecast ledger only; absent below 10 games.
+  const mvr = teamModelVsReality(team);
+  if (mvr) {
+    sections.push({
+      id: 'model-vs-reality',
+      title: 'Model vs reality',
+      content: (
+        <ModelVsRealitySection
+          stats={mvr}
+          teamName={data.teamName}
+          gameHref={ledgerGameHref}
+          teamLabel={(t) => <TeamLink team={t}>{teamFullName(t)}</TeamLink>}
+        />
+      ),
+    });
+  }
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* One player panel for the page: roster and leader names open it in place (front-office#285). */}
@@ -470,10 +533,15 @@ export default function TeamPage({ params }: { params: { team: string } }) {
           <>
             {data.division ? <span>{data.division}</span> : null}
             <TeamFreshness generatedAt={bundle.standingGeneratedAt} source={DATA_SOURCES.nflverse} testId="data-stamp" />
+            {/* My Teams (front-office#314): saved in this browser only; the shared button reads it after hydration. */}
+            <div className="mt-2">
+              <FollowButton sport="nfl" team={team} teamName={data.teamName} />
+            </div>
           </>
         }
         sections={sections}
       />
+      <DefenceSection team={team} />
       </PlayerDetailProvider>
     </div>
   );

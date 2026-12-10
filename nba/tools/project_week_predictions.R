@@ -279,7 +279,9 @@ source(file.path(.pw_root(), "fatigue_travel_engine.R"), local = TRUE)
   comp_rapm         <- round(PWP_WEIGHTS[["rapm"]]         * unname(r$rapm[hn]         - r$rapm[an]),         4)
   comp_shot_fatigue <- round(PWP_WEIGHTS[["shot_fatigue"]] * unname(r$shot_fatigue[hn] - r$shot_fatigue[an]), 4)
   comp_embeddings   <- round(PWP_WEIGHTS[["embeddings"]]   * unname(r$embeddings[hn]   - r$embeddings[an]),   4)
-  comp_home_court   <- rep(as.numeric(PWP_HCA), nrow(wk))
+  # No home court at a neutral site (the NBA Cup semifinals and championship).
+  neutral <- if ("neutral_site" %in% names(wk)) wk$neutral_site %in% TRUE else rep(FALSE, nrow(wk))
+  comp_home_court   <- ifelse(neutral, 0, as.numeric(PWP_HCA))
 
   # The schedule term joins the margin only where it exists; elsewhere the
   # projection is rating difference plus home court, and stays finite.

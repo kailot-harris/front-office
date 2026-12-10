@@ -255,7 +255,15 @@ schedule <- schedule %>%
     home_name = as.character(.data$home_short_display_name),
     away_name = as.character(.data$away_short_display_name),
     home_abbr_raw = as.character(.data$home_abbreviation),
-    away_abbr_raw = as.character(.data$away_abbreviation)
+    away_abbr_raw = as.character(.data$away_abbreviation),
+    # The NBA Cup championship (ESPN type "CC") is a real game the site shows, but
+    # it does not count in the standings, and like the Cup semifinals it is played
+    # at a neutral site, so it gets no home-court term.
+    neutral_site = if ("neutral_site" %in% names(.)) .data$neutral_site %in% TRUE else FALSE,
+    counts_in_standings = if ("type_abbreviation" %in% names(.)) {
+      is.na(.data$type_abbreviation) | .data$type_abbreviation == "STD"
+    } else TRUE,
+    game_note = if ("notes_headline" %in% names(.)) as.character(.data$notes_headline) else NA_character_
   ) %>%
   arrange(.data$game_date, .data$espn_game_id)
 
@@ -706,6 +714,7 @@ for (i in seq_len(nrow(games))) {
   margin <- as.numeric(g$predicted_margin)
   basis <- NULL
   sigma_game_val <- NA_real_
+  game_hca <- if (isTRUE(g$neutral_site)) 0 else HCA_POINTS
   # PRECEDENCE: a logged model prediction always wins and is never overwritten
   # or adjusted by the ratings fallback (see DESIGN DECISION 2).
   if (!is.na(margin)) {
@@ -719,7 +728,7 @@ for (i in seq_len(nrow(games))) {
     # 48-hour logged slate has not reached. Blended net-rating differential,
     # home-court advantage, then the two sides' fatigue differential (2c).
     margin <- (as.numeric(g$home_rating) - as.numeric(g$away_rating)) +
-      HCA_POINTS + (if (isTRUE(g$schedule_context_available)) as.numeric(g$schedule_adjustment) else 0)
+      game_hca + (if (isTRUE(g$schedule_context_available)) as.numeric(g$schedule_adjustment) else 0)
     # SIGMA IS PER GAME, not the flat MARGIN_SIGMA. Two independent sources of
     # error stack on the game's own outcome noise: how far apart the four models
     # put the home team, and how far apart they put the visitor. Added in
@@ -777,7 +786,7 @@ for (i in seq_len(nrow(games))) {
     predicted_margin        = pred_margin_out,
     predicted_home_win_prob = pred_prob_out,
     sigma_game              = sigma_game_val,
-    hca_pts                 = HCA_POINTS,
+    hca_pts                 = game_hca,
     schedule_adjustment     = as.numeric(g$schedule_adjustment),
     schedule_context_available = isTRUE(g$schedule_context_available),
     home_fatigue_drag       = as.numeric(g$home_fatigue_drag),
@@ -828,6 +837,13 @@ for (i in seq_len(nrow(games))) {
     # one file, fetched when its card is opened: games/<id>.json for a game with a
     # detail file, explainability/<id>.json otherwise (see section 5c).
   )
+  # Only games that differ from an ordinary one carry these, so the other 1,230
+  # rows are unchanged.
+  if (isTRUE(g$neutral_site)) matchups[[i]]$neutral_site <- TRUE
+  if (!isTRUE(g$counts_in_standings)) matchups[[i]]$counts_in_standings <- FALSE
+  if (!isTRUE(g$counts_in_standings) && !is.na(g$game_note) && nzchar(g$game_note)) {
+    matchups[[i]]$game_note <- g$game_note
+  }
 }
 
 n_completed <- sum(vapply(matchups, function(m) isTRUE(m$is_completed), logical(1)))

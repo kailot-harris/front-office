@@ -341,7 +341,7 @@ mb_snapshot <- function(H, season, week, teams, windows = MOMENTUM_BOARD_WINDOWS
     pbp_missing <- vapply(idx, function(i) sum(is.na(H$form_epa[i])), 0L)
     reason <- ifelse(games_in < k, sprintf("fewer than %d games available", k),
               ifelse(pbp_missing > 0, sprintf("%d game(s) in this window have no play-by-play EPA yet", pbp_missing),
-              ifelse(is.na(combined), "a weighted component could not be standardised", NA_character_)))
+              ifelse(is.na(combined), "a weighted component could not be standardized", NA_character_)))
     ranked <- games_in >= k & !is.na(combined)
     combined[!ranked] <- NA_real_
     df <- data.frame(team = teams, games_in_window = games_in, carried_games = carried, ranked = ranked,

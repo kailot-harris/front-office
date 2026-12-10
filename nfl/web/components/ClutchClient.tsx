@@ -24,6 +24,7 @@ import { activateOnKey, ariaSort, tablistKeys } from '@/lib/a11y';
 import { getArchetypeBadgeClass, getFourthDownConversionRate, isClutchQualified } from '@/components/playerDetail/clutchFormat';
 import { PlayerDetailProvider, usePlayerDetail } from '@/components/playerDetail/PlayerDetailContext';
 import { PlayerName } from '@/components/playerDetail/PlayerName';
+import { TeamOptions } from '@/components/myTeams/NflMyTeams';
 
 interface ClutchClientProps {
   initialProfiles: ClutchProfile[];
@@ -256,9 +257,6 @@ function ClutchContent({ initialProfiles }: ClutchClientProps) {
               <span className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 shadow-inner">
                 <Flame className="w-6 h-6" />
               </span>
-              <span className="text-xs font-mono uppercase tracking-wider font-semibold text-emerald-400 bg-emerald-950/60 border border-emerald-800/60 px-3 py-1 rounded-full">
-                4th Quarter & Late-Game Leverage
-              </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
               True Clutch Index & Pressure Resilience
@@ -271,7 +269,7 @@ function ClutchContent({ initialProfiles }: ClutchClientProps) {
               {dataSeason !== null ? `${dataSeason} season` : 'Season unknown'}
               {throughWeek !== null ? `, through week ${throughWeek}` : ''}
               {minClutchAttempts !== null
-                ? ` · Ranked and labelled only with ≥ ${minClutchAttempts} clutch pass attempts`
+                ? ` · Ranked and labeled only with ≥ ${minClutchAttempts} clutch pass attempts`
                 : ''}
             </p>
           </div>
@@ -510,11 +508,16 @@ function ClutchContent({ initialProfiles }: ClutchClientProps) {
               aria-label="Filter leaderboard by team"
               className="px-3 py-1.5 bg-surface border border-slate-700 rounded-lg text-xs text-white focus:outline-none focus:border-emerald-500 font-mono"
             >
-              {teams.map((t) => (
-                <option key={t} value={t}>
-                  {t === 'ALL' ? 'All Teams' : t}
-                </option>
-              ))}
+              {/* My Teams (front-office#314): followed teams first. */}
+              <TeamOptions
+                items={teams}
+                teamOf={(t) => (t === 'ALL' ? null : t)}
+                renderOption={(t) => (
+                  <option key={t} value={t}>
+                    {t === 'ALL' ? 'All Teams' : t}
+                  </option>
+                )}
+              />
             </select>
 
             {/* Sample Toggle */}

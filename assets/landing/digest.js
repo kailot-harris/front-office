@@ -64,7 +64,7 @@
     if (game.hit === false) return 'Miss';
     var s = String(game.status || '').toLowerCase();
     if (s.indexOf('postpon') !== -1) return 'Postponed';
-    if (s.indexOf('cancel') !== -1) return 'Cancelled';
+    if (s.indexOf('cancel') !== -1) return 'Canceled';
     if (!game.final) return 'Not final';
     return 'Not graded';
   }

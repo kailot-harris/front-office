@@ -16,7 +16,12 @@ import type {
   MomentumSortOption,
 } from '@/lib/momentumTypes';
 import { DataFreshness } from '@/components/DataFreshness';
+import { TeamClutchView } from '@/components/TeamClutch';
+import { TeamShotQualityView } from '@/components/TeamShotQuality';
+import { ScheduleDifficultyView } from '@/components/ScheduleDifficulty';
 import { DATA_SOURCES, payloadGeneratedAt } from '@/lib/dataSources';
+import { FollowedMark, followedRowProps } from '@/components/fo-shared/FollowedHighlight';
+import { NbaFollowedStyles, useFollowedNba } from '@/lib/myTeams';
 
 /* ------------------------------------------------------------------ copy ---- */
 
@@ -430,6 +435,8 @@ const RankChange: React.FC<{ row: MomentumRow; historyStarts: string }> = ({ row
 
 interface BoardRowProps {
   row: MomentumRow;
+  /** My Teams (front-office#313): the visitor follows this team. */
+  followed?: boolean;
   windowSize: number;
   expanded: boolean;
   onToggle: () => void;
@@ -442,6 +449,7 @@ interface BoardRowProps {
 
 const BoardRow: React.FC<BoardRowProps> = ({
   row,
+  followed = false,
   windowSize,
   expanded,
   onToggle,
@@ -466,9 +474,10 @@ const BoardRow: React.FC<BoardRowProps> = ({
       <tr
         data-team={row.team}
         data-ranked={row.ranked ? 'true' : 'false'}
+        {...followedRowProps(followed)}
         className={`border-t border-slate-800/70 ${
           greyed ? 'bg-slate-900/40 text-slate-400' : 'text-slate-200'
-        }`}
+        }${followed ? ' fo-followed' : ''}`}
       >
         <td className={`px-3 py-2 ${STICKY_CELL}`}>
           <button
@@ -487,6 +496,7 @@ const BoardRow: React.FC<BoardRowProps> = ({
             <span>
               <span className={`block font-semibold ${greyed ? 'text-slate-300' : 'text-slate-100'}`}>
                 {row.team_name}
+                {followed ? <FollowedMark /> : null}
               </span>
               <span className="block text-[11px] text-slate-400 font-mono">
                 {row.record.wins}-{row.record.losses}
@@ -604,7 +614,7 @@ const MethodsPanel: React.FC<{ methods: MomentumMethods }> = ({ methods }) => {
             <h3 className="font-semibold text-slate-100">Windows and ranking</h3>
             <p>
               The board looks at each team&apos;s last {methods.windows.sizes.join(', ')} games. A team that has played
-              fewer games than the window is shown over the games it has played, greyed out and without a rank.
+              fewer games than the window is shown over the games it has played, grayed out and without a rank.
             </p>
           </div>
           <div>
@@ -667,6 +677,43 @@ const MethodsPanel: React.FC<{ methods: MomentumMethods }> = ({ methods }) => {
               Missing players come from box scores (who did not play, and minutes), not from injury reports.
             </p>
           </div>
+          {methods.team_clutch && (
+            <div>
+              <h3 className="font-semibold text-slate-100">Team clutch exposure</h3>
+              <p>{methods.team_clutch.definition}</p>
+              <p className="mt-1">{methods.team_clutch.net_rating}</p>
+              <p className="mt-1">
+                Interval ({Math.round(methods.team_clutch.interval.level * 100)}%): {methods.team_clutch.interval.method}
+              </p>
+              <p className="mt-1">{methods.team_clutch.ranks}</p>
+              <p className="mt-1">{methods.team_clutch.yoy_rebasing}</p>
+            </div>
+          )}
+          {methods.team_shot_quality && (
+            <div>
+              <h3 className="font-semibold text-slate-100">Shot quality, both ends</h3>
+              <p>{methods.team_shot_quality.definition}</p>
+              <p className="mt-1">
+                Interval ({Math.round(methods.team_shot_quality.interval.level * 100)}%):{' '}
+                {methods.team_shot_quality.interval.method}
+              </p>
+              <p className="mt-1">{methods.team_shot_quality.shrinkage.windows}</p>
+              <ul className="mt-1 list-disc pl-5">
+                <li>{methods.team_shot_quality.shrinkage.xefg}</li>
+                <li>{methods.team_shot_quality.shrinkage.defensive_gap}</li>
+                <li>{methods.team_shot_quality.shrinkage.offensive_gap}</li>
+              </ul>
+              <p className="mt-1">{methods.team_shot_quality.ranks}</p>
+            </div>
+          )}
+          {methods.schedule_difficulty && (
+            <div>
+              <h3 className="font-semibold text-slate-100">Schedule difficulty ahead</h3>
+              <p>{methods.schedule_difficulty.definition}</p>
+              <p className="mt-1">{methods.schedule_difficulty.expected_wins}</p>
+              <p className="mt-1">{methods.schedule_difficulty.counted_games}</p>
+            </div>
+          )}
           <div>
             <h3 className="font-semibold text-slate-100">Rank history</h3>
             <p>
@@ -708,6 +755,16 @@ export const MomentumClient: React.FC<{ data: MomentumPayload | null }> = ({ dat
   const sortId = useId();
   const [scrollEl, setScrollEl] = useState<HTMLDivElement | null>(null);
   const [panelWidth, setPanelWidth] = useState<number | null>(null);
+  // Board, the team clutch view (front-office#326) or the shot quality view (front-office#327).
+  // ?view=clutch / ?view=shot-quality / ?view=schedule open those views; the schedule
+  // difficulty view is front-office#328.
+  const [view, setView] = useState<'board' | 'clutch' | 'shot-quality' | 'schedule'>('board');
+  const isFollowed = useFollowedNba();
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const v = new URLSearchParams(window.location.search).get('view');
+    if (v === 'clutch' || v === 'shot-quality' || v === 'schedule') setView(v);
+  }, []);
 
   useEffect(() => {
     if (!scrollEl) return;
@@ -759,6 +816,7 @@ export const MomentumClient: React.FC<{ data: MomentumPayload | null }> = ({ dat
 
   return (
     <div className="space-y-6">
+      <NbaFollowedStyles />
       <header className="space-y-2">
         <h1 className="text-2xl font-bold text-slate-100">Momentum Board</h1>
         <DataFreshness generatedAt={payloadGeneratedAt(data)} source={DATA_SOURCES.momentum} />
@@ -771,6 +829,46 @@ export const MomentumClient: React.FC<{ data: MomentumPayload | null }> = ({ dat
         </InlineDrawer>
       </header>
 
+      {(data.team_clutch || data.team_shot_quality || data.schedule_difficulty) && (
+        <div>
+          <div id={`${sortId}-view`} className="mb-1 text-xs font-semibold text-slate-300">
+            View
+          </div>
+          <div role="group" aria-labelledby={`${sortId}-view`} className="inline-flex flex-wrap gap-1.5" data-testid="momentum-view-switch">
+            {(
+              [
+                ['board', 'Momentum board', true],
+                ['clutch', 'Team clutch exposure', !!data.team_clutch],
+                ['shot-quality', 'Shot quality, both ends', !!data.team_shot_quality],
+                ['schedule', 'Schedule difficulty ahead', !!data.schedule_difficulty],
+              ] as const
+            ).filter(([, , shown]) => shown).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={view === key}
+                onClick={() => setView(key)}
+                className={`min-h-8 rounded-md px-3 py-1 text-xs font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                  view === key
+                    ? 'bg-accent-600 text-white shadow-sm'
+                    : 'bg-slate-800/80 text-slate-300 hover:text-slate-100 hover:bg-slate-800'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {view === 'clutch' && data.team_clutch ? (
+        <TeamClutchView block={data.team_clutch} methods={data.methods.team_clutch} />
+      ) : view === 'shot-quality' && data.team_shot_quality ? (
+        <TeamShotQualityView block={data.team_shot_quality} methods={data.methods.team_shot_quality} />
+      ) : view === 'schedule' && data.schedule_difficulty ? (
+        <ScheduleDifficultyView block={data.schedule_difficulty} methods={data.methods.schedule_difficulty} />
+      ) : (
+      <>
       <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
         <div>
           <div id={`${sortId}-window`} className="mb-1 text-xs font-semibold text-slate-300">
@@ -789,7 +887,7 @@ export const MomentumClient: React.FC<{ data: MomentumPayload | null }> = ({ dat
                     : 'bg-slate-800/80 text-slate-300 hover:text-slate-100 hover:bg-slate-800'
                 }`}
               >
-                Last {n}
+                Last {n} games
               </button>
             ))}
           </div>
@@ -871,6 +969,7 @@ export const MomentumClient: React.FC<{ data: MomentumPayload | null }> = ({ dat
               <BoardRow
                 key={row.team}
                 row={row}
+                followed={isFollowed(row.team)}
                 windowSize={windowSize}
                 expanded={!!expanded[row.team]}
                 onToggle={() => setExpanded((s) => ({ ...s, [row.team]: !s[row.team] }))}
@@ -884,6 +983,8 @@ export const MomentumClient: React.FC<{ data: MomentumPayload | null }> = ({ dat
           </tbody>
         </table>
       </div>
+      </>
+      )}
 
       <MethodsPanel methods={data.methods} />
     </div>

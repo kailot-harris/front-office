@@ -94,6 +94,66 @@ export const TeamProjectionSchema = z
 // ----------------------------------------------------------------------------
 const nonNeg = num.min(0);
 const games = num.min(0).max(82);
+/** ZS-1 fields for each projected stat: <key>_percentile_league, _z_league,
+ *  _percentile_position, _z_position (percentile 1 dp in (0, 100), z 2 dp). */
+const pctl = num.gt(0).lt(100).nullable().optional();
+const zval = num.nullable().optional();
+function projectionScoreFields<K extends string>(keys: readonly K[]) {
+  const out: Record<string, typeof pctl | typeof zval> = {};
+  for (const k of keys) {
+    out[`${k}_percentile_league`] = pctl;
+    out[`${k}_z_league`] = zval;
+    out[`${k}_percentile_position`] = pctl;
+    out[`${k}_z_position`] = zval;
+  }
+  return out;
+}
+/** Same four fields in camelCase files: <key>PercentileLeague, <key>ZLeague,
+ *  <key>PercentilePosition, <key>ZPosition (clutch and defense profiles). */
+function camelScoreFields<K extends string>(keys: readonly K[]) {
+  const out: Record<string, typeof pctl | typeof zval> = {};
+  for (const k of keys) {
+    out[`${k}PercentileLeague`] = pctl;
+    out[`${k}ZLeague`] = zval;
+    out[`${k}PercentilePosition`] = pctl;
+    out[`${k}ZPosition`] = zval;
+  }
+  return out;
+}
+/** ZS-1 standard_scores block (convention 3.6; aggregator schemas/standard_scores.schema.json). */
+const ssCount = z.number().int().min(0);
+export const StandardScoreStatSchema = z
+  .object({
+    z_type: z.enum(['plain', 'log', 'sqrt', 'logit', 'normal_score']),
+    lower_is_better: z.boolean(),
+    peer_groups: z
+      .object({ league: ssCount.optional(), position: z.record(ssCount).optional() })
+      .strict(),
+    sample_unit: z.string().min(1),
+    sample_minimum: num.min(0).nullable(),
+    split_half_agreement: num.min(-1).max(1).nullable(),
+    status: z.enum(['ranked', 'early_read', 'hidden', 'pending_335']),
+    basis: z.enum(['observed', 'projection']).optional(),
+  })
+  .strict();
+export const StandardScoresBlockSchema = z
+  .object({
+    convention_version: z.literal(1),
+    season: z.string().regex(/^\d{4}(-\d{2})?$/),
+    outlier_abs_z: num.positive(),
+    stats: z.record(StandardScoreStatSchema),
+  })
+  .strict();
+/** Stats with ZS-1 fields on the Clutch and Defense profiles (front-office#383). */
+export const CLUTCH_SS_STATS = [
+  'clutchTsPct', 'tsDelta', 'clutchUsgPct', 'usciScore', 'unassistedFgmPct', 'clutchPpp',
+  'tovFragility', 'cDwpa', 'cDwpaEvent', 'cDwpaOnCourt', 'cDwpaHybrid',
+  'shotBreakdownRimPct', 'shotBreakdownMidPct', 'shotBreakdownThreePct',
+] as const;
+export const DEFENSE_SS_STATS = [
+  'dRapm', 'rimDfgDelta', 'rimDeterrenceIndex', 'poaNavigation', 'versatilityScore',
+] as const;
+
 export const PlayerProjectionSchema = z
   .object({
     // null when the player is not matched to the roster cache (#283) -- never a
@@ -123,6 +183,12 @@ export const PlayerProjectionSchema = z
     reb_zscore: num,
     ast_zscore: num,
     pra_zscore: num,
+    // ZS-1 percentile and z of the projected values (front-office#383): ranked
+    // within the league and the row's position group, labelled projected. The
+    // standard_scores block is in projections_season_players.standard_scores.json.
+    // Optional until every reader has the fields; null for a group under 10.
+    proj_pra: num.min(0).max(95).optional(),
+    ...projectionScoreFields(['proj_pts', 'proj_reb', 'proj_ast', 'proj_pra']),
     is_outlier: z.boolean(),
   })
   .strict();
@@ -531,6 +597,8 @@ export const SeasonWindowSchema = z
     throughDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     generatedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/),
     rapmSeason: seasonLabel.optional(),
+    // ZS-1 metadata block (front-office#383); clutch and defense files carry it.
+    standard_scores: StandardScoresBlockSchema.optional(),
   })
   .strict();
 /** Defense and Player DNA publish ridge RAPM fit on another season, so rapmSeason is required there. */
@@ -596,6 +664,8 @@ export const ClutchProfileSchema = z
         three: ShotZoneStatsSchema,
       })
       .strict(),
+    // ZS-1 percentile and z fields (front-office#383); optional, null unless ranked.
+    ...camelScoreFields(CLUTCH_SS_STATS),
   })
   .strict();
 
@@ -664,6 +734,8 @@ export const DefensiveProfileSchema = z
       .object({ pgPct: pct, sgPct: pct, sfPct: pct, pfPct: pct, cPct: pct })
       .strict()
       .nullable(),
+    // ZS-1 percentile and z fields (front-office#383); optional, null unless ranked.
+    ...camelScoreFields(DEFENSE_SS_STATS),
   })
   .strict();
 
@@ -1137,6 +1209,9 @@ export const MatchupGameSchema = z
     has_game_detail: z.boolean(),
     has_explainability: z.boolean(),
     log_source: matchupLogSourceEnum.nullable().optional(),
+    neutral_site: z.literal(true).optional(),
+    counts_in_standings: z.literal(false).optional(),
+    game_note: z.string().min(1).optional(),
   })
   .strict();
 
@@ -1785,6 +1860,156 @@ const lmMinimumRow = z
   })
   .strict();
 
+// Defensive measures (front-office#335 RS-1). Minimums are recommendations only.
+const LM_DEF_STATUS = 'recommended, pending owner confirmation';
+const lmDefRecTier = z
+  .object({
+    tier: z.enum(['early_read', 'ranked']),
+    bar: num,
+    recommended_minimum: num.nullable(),
+    interval_lo: num.nullable(),
+    interval_hi: num.nullable(),
+    share_of_resamples_not_reached: num.nullable(),
+    basis: z.string().min(1),
+    status: z.literal(LM_DEF_STATUS),
+    note: z.string().min(1).nullable(),
+  })
+  .strict();
+
+const lmDefensive = z
+  .object({
+    issue: z.string().min(1),
+    extends: z.string().min(1),
+    note: z.string().min(1),
+    run: z.enum(['full', 'reduced']),
+    run_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
+    n_boot: z.number().int().positive(),
+    source_path: z.string().min(1),
+    source_sha256: z.string().regex(/^[0-9a-f]{64}$/),
+    settings: z
+      .object({
+        seasons: z.array(z.number().int().positive()).min(1),
+        seed: z.number().int(),
+        n_boot: z.number().int().positive(),
+        grid_attempts_253: z.array(z.number().int().positive()).min(1),
+        grid_shots: z.array(z.number().int().positive()).min(1),
+        grid_minutes: z.array(z.number().int().positive()).min(1),
+        reference_bars: z.array(num).min(1),
+        min_players_per_point: z.number().int().positive(),
+        zones: z.array(z.string().min(1)).length(5),
+      })
+      .strict(),
+    halving_method: z.string().min(1),
+    zone_definitions: z.record(z.string(), z.string().min(1)),
+    earlier_seasons_note: z.string().min(1),
+    player_seasons: z.number().int().positive(),
+    team_seasons: z.number().int().positive(),
+    rim_player_seasons: z.number().int().positive(),
+    data_audit: z.array(z.record(z.string(), z.unknown())).min(1),
+    rim_proxy_audit: z.array(z.record(z.string(), z.unknown())).min(1),
+    stats: z.record(
+      z.string(),
+      z
+        .object({
+          label: z.string().min(1),
+          group: z.enum(['deterrence_player', 'contest_player', 'deterrence_team', 'contest_team', 'rim_proxy']),
+          unit: z.string().min(1),
+          unit_label: z.string().min(1),
+          level: z.enum(['player', 'team']),
+          family: z.enum(['deterrence', 'contest', 'rim_proxy']),
+          zone: z.string().min(1),
+          status: z.literal('measured'),
+          split_half: z.array(lmSplitHalfPoint).min(1),
+          rest_of_season: z.array(lmRestOfSeasonPoint).min(1),
+          crossings: z
+            .object({
+              split_half: z.array(lmCrossing).min(1),
+              spearman_brown: z.array(lmCrossing).min(1),
+              rest_of_season: z.array(lmCrossing).min(1),
+            })
+            .strict(),
+          recommended_minimum_early_read: num.nullable(),
+          recommended_minimum_ranked: num.nullable(),
+          recommended_minimum_status: z.literal(LM_DEF_STATUS),
+        })
+        .strict(),
+    ),
+    pending: z
+      .array(
+        z
+          .object({
+            key: z.string().min(1),
+            label: z.string().min(1),
+            family: z.string().min(1),
+            level: z.string().min(1),
+            zone: z.string().min(1).nullable(),
+            depends_on: z.string().min(1),
+            status: z.literal('pending'),
+          })
+          .strict(),
+      )
+      .min(1),
+    never_crosses: z.array(
+      z
+        .object({
+          key: z.string().min(1),
+          label: z.string().min(1),
+          bar: num,
+          max_split_half_r: num.nullable(),
+          at_n: num.nullable(),
+          largest_n_reported: num.nullable(),
+          r_at_largest_n: num.nullable(),
+        })
+        .strict(),
+    ),
+    prior_test: z.array(
+      z
+        .object({
+          key: z.string().min(1),
+          label: z.string().min(1),
+          shrinkage_k: num,
+          prior_source: z.string().min(1),
+          compared_with: z.string().min(1),
+          curve: z.array(
+            z
+              .object({
+                n: num,
+                n_players: z.number().int().nonnegative(),
+                r_raw: num.nullable(),
+                r_raw_lo: num.nullable(),
+                r_raw_hi: num.nullable(),
+                r_with_start: num.nullable(),
+                r_with_start_lo: num.nullable(),
+                r_with_start_hi: num.nullable(),
+              })
+              .strict(),
+          ),
+          crossings_raw: z.array(lmCrossing).length(2),
+          crossings_with_start: z.array(lmCrossing).length(2),
+          reaches_0_5_with_start: z.boolean(),
+          reaches_0_7_with_start: z.boolean(),
+        })
+        .strict(),
+    ),
+    recommended_minimums: z
+      .array(
+        z
+          .object({
+            key: z.string().min(1),
+            label: z.string().min(1),
+            unit: z.string().min(1),
+            unit_label: z.string().min(1),
+            early_read: lmDefRecTier,
+            ranked: lmDefRecTier,
+          })
+          .strict(),
+      )
+      .min(1),
+    owner_decisions_needed: z.array(z.string().min(1)).min(1),
+    runtime_minutes: num.positive(),
+  })
+  .strict();
+
 export const LeaderMethodologySchema = z
   .object({
     schema_version: z.literal(1),
@@ -1875,6 +2100,7 @@ export const LeaderMethodologySchema = z
         ),
       })
       .strict(),
+    defensive: lmDefensive.optional(),
   })
   .strict();
 

@@ -17,6 +17,7 @@ import { TeamLogo } from '@/components/TeamLogo';
 import { exportToCsv } from '@/lib/exportToCsv';
 import { onTabListKeyDown } from '@/lib/tabKeys';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { FollowedTeamMark, MlbFollowedStyles, followedRow, useMlbFollowed } from '@/components/myTeams/MlbMyTeams';
 import type { Matchup } from '@/lib/matchupTypes';
 import { useDetailQuery } from '@/components/fo-shared/DetailPanel';
 import { GameDetailPanel, gameViewFromWorldSeries } from '@/components/gameDetail/GamePanel';
@@ -38,6 +39,8 @@ const formatSeriesDate = (iso: string): string =>
 
 export const PostseasonOpsClient: React.FC<PostseasonOpsClientProps> = ({ data, worldSeries, worldSeriesMatchups }) => {
   const ws = worldSeries ?? null;
+  // My Teams (front-office#316): followed MLB teams; none on the server and first paint.
+  const { isFollowed } = useMlbFollowed();
 
   // A World Series game opens in the shared detail panel through ?game=<game_pk>.
   const { target: detailTarget, open: openDetail, close: closeDetail } = useDetailQuery();
@@ -195,6 +198,7 @@ export const PostseasonOpsClient: React.FC<PostseasonOpsClientProps> = ({ data, 
 
   return (
     <div className="space-y-6">
+      <MlbFollowedStyles />
       {/* Top Sub-Navigation Tabs */}
       <div role="tablist" onKeyDown={onTabListKeyDown} className="flex flex-wrap items-center gap-2 bg-surface-raised/90 border border-slate-800 rounded-xl p-2 shadow-lg">
         <button
@@ -473,7 +477,7 @@ export const PostseasonOpsClient: React.FC<PostseasonOpsClientProps> = ({ data, 
                     </thead>
                     <tbody className="divide-y divide-slate-800/60 text-xs">
                       {lg.seeds.map((t) => (
-                        <tr key={t.team_id} className="hover:bg-slate-800/40">
+                        <tr key={t.team_id} {...followedRow(isFollowed(t.team), 'hover:bg-slate-800/40')}>
                           <td className="py-3 px-3 font-mono">
                             <span
                               className={`px-1.5 py-0.5 rounded font-bold ${
@@ -489,7 +493,7 @@ export const PostseasonOpsClient: React.FC<PostseasonOpsClientProps> = ({ data, 
                             <div className="flex items-center gap-2">
                               <TeamLogo team={t.team} size="sm" />
                               <div>
-                                <div className="font-bold text-white"><TeamLink team={t.team}>{t.team_name}</TeamLink></div>
+                                <div className="font-bold text-white"><TeamLink team={t.team}>{t.team_name}</TeamLink><FollowedTeamMark team={t.team} /></div>
                                 <div className="text-[11px] sm:text-[10px] text-slate-400 font-mono">
                                   {t.wins.toFixed(1)} Proj W • {t.division}
                                 </div>
@@ -579,12 +583,12 @@ export const PostseasonOpsClient: React.FC<PostseasonOpsClientProps> = ({ data, 
                 </thead>
                 <tbody className="divide-y divide-slate-800/60 text-sm">
                   {filteredBullpen.map((bp) => (
-                    <tr key={bp.team} className="hover:bg-slate-800/40 transition-colors">
+                    <tr key={bp.team} {...followedRow(isFollowed(bp.team), 'hover:bg-slate-800/40 transition-colors')}>
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2.5">
                           <TeamLogo team={bp.team} size="sm" />
                           <div>
-                            <span className="font-bold text-white"><TeamLink team={bp.team}>{bp.full_name}</TeamLink></span>
+                            <span className="font-bold text-white"><TeamLink team={bp.team}>{bp.full_name}</TeamLink><FollowedTeamMark team={bp.team} /></span>
                             <span className="text-[11px] sm:text-[10px] font-mono text-slate-400 ml-1.5">
                               ({bp.proj_wins.toFixed(1)}W)
                             </span>
@@ -725,12 +729,12 @@ export const PostseasonOpsClient: React.FC<PostseasonOpsClientProps> = ({ data, 
                 </thead>
                 <tbody className="divide-y divide-slate-800/60 text-sm">
                   {tacticalTeams.map((team) => (
-                    <tr key={team.team} className="hover:bg-slate-800/40">
+                    <tr key={team.team} {...followedRow(isFollowed(team.team), 'hover:bg-slate-800/40')}>
                       <td className="py-3.5 px-4">
                         <div className="flex items-center gap-2">
                           <TeamLogo team={team.team} size="sm" />
                           <div>
-                            <div className="font-bold text-white"><TeamLink team={team.team}>{team.team_name}</TeamLink></div>
+                            <div className="font-bold text-white"><TeamLink team={team.team}>{team.team_name}</TeamLink><FollowedTeamMark team={team.team} /></div>
                             <div className="text-[11px] text-slate-400">{team.division} &bull; {team.wins} Wins</div>
                           </div>
                         </div>

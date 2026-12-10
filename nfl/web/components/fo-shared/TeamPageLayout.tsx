@@ -4,7 +4,12 @@
  *
  * The sport's page builds the sections from payloads it already publishes and passes
  * only the ones that have data; a section with null/undefined content is left out,
- * never shown empty. Order is fixed: standing, schedule, roster, cap, coach, rotations.
+ * never shown empty. Order is fixed: standing, schedule, roster, cap, coach, rotations,
+ * model-vs-reality (front-office#300).
+ *
+ * Section slot: any other id (for example a sport-only "shot-defence" section) is also
+ * accepted. Those render after the fixed sections, in the order the page passes them,
+ * with the same frame, heading and data-testid="team-section-<id>". Ids must be unique.
  *
  * SYNCED FILE: source front-office/fo-shared-ui/, copied by
  * front-office/scripts/sync-fo-shared-ui.mjs. Never edit a sport repo copy.
@@ -12,9 +17,25 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
+/** Sections with a fixed place on every sport's team page, in display order. */
+export type TeamPageFixedSectionId =
+  | 'standing'
+  | 'schedule'
+  | 'roster'
+  | 'cap'
+  | 'coach'
+  | 'rotations'
+  | 'model-vs-reality';
+
+/**
+ * A fixed id, or any other lowercase-hyphenated id for a sport's own section, which
+ * renders after the fixed ones (the `string & {}` keeps editor completion for fixed ids).
+ */
+export type TeamPageSectionId = TeamPageFixedSectionId | (string & {});
+
 /** One page section. Sections without data are left out, never shown empty. */
 export interface TeamPageSection {
-  id: 'standing' | 'schedule' | 'roster' | 'cap' | 'coach' | 'rotations';
+  id: TeamPageSectionId;
   title: string;
   content: ReactNode;
 }
@@ -32,7 +53,25 @@ export interface TeamPageLayoutProps {
   sections: TeamPageSection[];
 }
 
-const ORDER: TeamPageSection['id'][] = ['standing', 'schedule', 'roster', 'cap', 'coach', 'rotations'];
+const ORDER: readonly TeamPageFixedSectionId[] = [
+  'standing',
+  'schedule',
+  'roster',
+  'cap',
+  'coach',
+  'rotations',
+  'model-vs-reality',
+];
+
+/** Fixed sections in ORDER, then the sport's own sections in the order given. */
+export function orderTeamSections<T extends { id: string }>(sections: T[]): T[] {
+  const rank = (id: string): number => {
+    const i = (ORDER as readonly string[]).indexOf(id);
+    return i === -1 ? ORDER.length : i;
+  };
+  // Array.prototype.sort is stable, so same-rank (sport) sections keep their order.
+  return [...sections].sort((a, b) => rank(a.id) - rank(b.id));
+}
 
 const LAYOUT_CSS = `
 .fo-team-page{display:flex;flex-direction:column;gap:var(--fo-space-6);color:var(--fo-text);font-family:var(--fo-font-sans)}
@@ -53,12 +92,12 @@ export function TeamPageLayout({
   backHref,
   sections,
 }: TeamPageLayoutProps): JSX.Element {
-  const shown = sections
-    .filter((s) => s.content !== null && s.content !== undefined && s.content !== false)
-    .sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+  const shown = orderTeamSections(
+    sections.filter((s) => s.content !== null && s.content !== undefined && s.content !== false),
+  );
   return (
     <article className="fo-team-page" data-testid="team-page" data-team={team}>
-      <style>{LAYOUT_CSS}</style>
+      <style dangerouslySetInnerHTML={{ __html: LAYOUT_CSS }} />
       {backHref ? (
         <Link className="fo-team-back" href={backHref}>
           All teams

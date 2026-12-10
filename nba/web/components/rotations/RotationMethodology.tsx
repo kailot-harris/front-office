@@ -405,7 +405,7 @@ export function RotationMethodology({ generatedAt }: RotationMethodologyProps) {
           </p>
           <p>
             The explorer computes raw splits in your browser for any combination of players on and off the
-            floor, which a model fitted once a day cannot cover. Its numbers are labelled
+            floor, which a model fitted once a day cannot cover. Its numbers are labeled
             &ldquo;unadjusted&rdquo;. Each comes with an approximate {M.intervalPercent}% interval from a
             standard error that treats each game as one unit, since stints in the same game are related.
           </p>
@@ -418,11 +418,11 @@ export function RotationMethodology({ generatedAt }: RotationMethodologyProps) {
 
       <Section id="sample-tiers" title="Sample tiers in the explorer">
         <div className={card}>
-          <p>Every explorer split is labelled by how many minutes it covers:</p>
+          <p>Every explorer split is labeled by how many minutes it covers:</p>
           <ul className="list-disc pl-5 space-y-1.5">
             <li>
               under {fmt(M.smallSampleMinutes)} minutes: <strong className="text-slate-100">very small sample</strong>,
-              shown greyed out because it is mostly noise;
+              shown grayed out because it is mostly noise;
             </li>
             <li>
               from {fmt(M.smallSampleMinutes)} minutes up to the stat&apos;s floor:{' '}

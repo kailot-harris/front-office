@@ -2,6 +2,9 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { TeamPageLayout, type TeamPageSection } from '@/components/fo-shared/TeamPageLayout';
+import { FollowButton } from '@/components/fo-shared/FollowButton';
+import { ModelVsRealitySection } from '@/components/fo-shared/ModelVsReality';
+import { ledgerGameHref, teamModelVsReality } from '@/lib/teamModelVsReality';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import { DataStamp } from '@/components/DataStamp';
@@ -264,6 +267,23 @@ export default function TeamPage({ params }: { params: { team: string } }) {
     sections.push({ id: 'coach', title: 'Coaching staff', content: <CoachSection coach={data.coach} /> });
   }
 
+  // Model vs reality (front-office#300, SB-7): forecast ledger only; absent below 10 games.
+  const mvr = teamModelVsReality(team);
+  if (mvr) {
+    sections.push({
+      id: 'model-vs-reality',
+      title: 'Model vs reality',
+      content: (
+        <ModelVsRealitySection
+          stats={mvr}
+          teamName={name}
+          gameHref={ledgerGameHref}
+          teamLabel={(t) => <TeamLink team={t}>{teamFullName(t)}</TeamLink>}
+        />
+      ),
+    });
+  }
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <TeamPageLayout
@@ -275,6 +295,10 @@ export default function TeamPage({ params }: { params: { team: string } }) {
           <>
             {p ? <span>{p.conference}ern Conference</span> : null}
             <DataStamp generatedAt={data.standingGeneratedAt} source="ESPN box scores and schedules via wehoop" />
+            {/* My Teams (front-office#315): saved in this browser only; renders "Follow" until hydrated. */}
+            <div className="mt-2">
+              <FollowButton sport="wnba" team={team} teamName={name} />
+            </div>
           </>
         }
         sections={sections}

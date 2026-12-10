@@ -1,0 +1,55 @@
+import { describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { getTeamCodes } from '@/lib/teamPageData';
+import { ledgerGameHref, readForecastLedger, teamModelVsReality } from '@/lib/teamModelVsReality';
+import { MODEL_VS_REALITY_MIN_GAMES, resolvedRows } from '@/components/fo-shared/ledgerStats';
+
+/** Team page "Model vs reality" (front-office#300, SB-7): which team pages get the section. */
+describe('team page Model vs reality', () => {
+  const ledger = readForecastLedger();
+
+  it('reads the published forecast ledger', () => {
+    expect(ledger).not.toBeNull();
+    expect(ledger!.sport).toBe('nfl');
+  });
+
+  it('every team page shows the section exactly when the team has enough finished games', () => {
+    const genuine = resolvedRows(ledger!, 'genuine');
+    const backtest = resolvedRows(ledger!, 'backtest');
+    const count = (rows: typeof genuine, t: string) => rows.filter((r) => r.home_team === t || r.away_team === t).length;
+    for (const team of getTeamCodes()) {
+      const t = team.toUpperCase();
+      const enough =
+        count(genuine, t) >= MODEL_VS_REALITY_MIN_GAMES || count(backtest, t) >= MODEL_VS_REALITY_MIN_GAMES;
+      const m = teamModelVsReality(t, ledger);
+      expect(m !== null, t).toBe(enough);
+      if (m) expect(m.games).toBeGreaterThanOrEqual(MODEL_VS_REALITY_MIN_GAMES);
+    }
+  });
+
+  it('ledger team codes are team page codes, so no team silently loses its section', () => {
+    const pages = new Set(getTeamCodes().map((t) => t.toUpperCase()));
+    for (const r of ledger!.rows) {
+      expect(pages.has(r.home_team), r.home_team).toBe(true);
+      expect(pages.has(r.away_team), r.away_team).toBe(true);
+    }
+  });
+
+  it('is absent with a missing or short ledger', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mvr-'));
+    expect(readForecastLedger(dir)).toBeNull();
+    const nine = ledger!.rows.filter((r) => r.home_won !== null && (r.home_team === 'SEA' || r.away_team === 'SEA')).slice(0, 9);
+    fs.writeFileSync(path.join(dir, 'forecast_ledger.json'), JSON.stringify({ ...ledger, rows: nine }));
+    const short = readForecastLedger(dir);
+    expect(short!.rows).toHaveLength(9);
+    expect(teamModelVsReality('SEA', short)).toBeNull();
+    expect(teamModelVsReality('sea', ledger)).not.toBeNull();
+    fs.rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('links misses to the Matchups game detail, the same link the team schedule uses', () => {
+    expect(ledgerGameHref('2026_01_NE_SEA')).toBe('/matchups?game=2026_01_NE_SEA');
+  });
+});

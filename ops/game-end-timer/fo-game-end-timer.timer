@@ -1,0 +1,15 @@
+# front-office#349: every 15 minutes, 17:00-11:59 UTC only (1 pm-8 am ET).
+# The calendar is in UTC, so daylight saving time does not move it.
+# Pause: sudo systemctl stop fo-game-end-timer.timer
+[Unit]
+Description=Front Office Game-end watch, every 15 minutes 17:00-11:59 UTC
+
+[Timer]
+OnCalendar=*-*-* 00..11,17..23:00/15:00 UTC
+AccuracySec=30s
+# A tick missed while the machine was off is not worth running late.
+Persistent=false
+Unit=fo-game-end-timer.service
+
+[Install]
+WantedBy=timers.target

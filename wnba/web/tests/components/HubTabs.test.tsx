@@ -83,7 +83,7 @@ describe('HubTabBar', () => {
     expect(hrefs).toEqual(
       [
         '/', '/matchups', '/variants', '/players', '/player-dna', '/clutch', '/shots', '/defense',
-        '/cap-sheet', '/coaches', '/bracket-2026', '/playoffs', '/diagnostics', '/gallery', '/offseason', '/retrospective',
+        '/cap-sheet', '/coaches', '/bracket-2026', '/playoffs', '/diagnostics', '/track-record', '/gallery', '/offseason', '/retrospective',
       ].sort(),
     );
   });

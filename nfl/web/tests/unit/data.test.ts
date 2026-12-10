@@ -22,6 +22,11 @@ describe('every getter reads its file and returns parsed data', () => {
     'getLiveEventIds', 'getLiveParams', 'getLiveWpModel', 'getLiveQbRosters',
     'getLiveAccountability', 'getLiveSeasonLines',
   ];
+  // Subfolder datasets, not top-level manifest members: defence/defence_deterrence.json
+  // (front-office#339; its contract is defence_deterrence.contract.test.ts) and
+  // rushing/rushing_index.json (front-office#340; rusher_lanes.contract.test.ts) and
+  // coverage/coverage_index.json (front-office#341; coverage_defenders.contract.test.ts).
+  const subfolderGetters = ['getDefenceDeterrence', 'getRushingIndex', 'getCoverageIndex'];
 
   it.each(getters)('%s() does not throw', (name) => {
     const fn = data[name] as () => unknown;
@@ -32,7 +37,7 @@ describe('every getter reads its file and returns parsed data', () => {
 
   it('exports exactly the getters the pages import, and no more', () => {
     const exported = Object.keys(data).filter((k) => typeof (data as Record<string, unknown>)[k] === 'function').sort();
-    expect(exported).toEqual([...getters, ...parameterizedGetters, ...liveGetters].sort());
+    expect(exported).toEqual([...getters, ...parameterizedGetters, ...liveGetters, ...subfolderGetters].sort());
   });
 
   it('getGameDetail returns envelope or null', () => {
@@ -42,6 +47,18 @@ describe('every getter reads its file and returns parsed data', () => {
     expect(existing?.game_id).toBe('2026_01_ARI_LAC');
     const missing = data.getGameDetail('nonexistent_game_id');
     expect(missing).toBeNull();
+  });
+
+  it('getDefenceDeterrence reads defence/defence_deterrence.json', () => {
+    expect(data.getDefenceDeterrence()?.teams.length).toBe(32);
+  });
+
+  it('getCoverageIndex reads coverage/coverage_index.json', () => {
+    expect(data.getCoverageIndex()?.players.length).toBeGreaterThan(0);
+  });
+
+  it('getRushingIndex reads rushing/rushing_index.json', () => {
+    expect(data.getRushingIndex()?.rushers.length).toBeGreaterThan(0);
   });
 
   it('getStandingsData returns the dataset wrapper, not a bare array', () => {

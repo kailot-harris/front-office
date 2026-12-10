@@ -61,6 +61,11 @@ suppressPackageStartupMessages({
 
 source(file.path(.THIS_DIR, "config.R"), local = TRUE)
 source(file.path(.THIS_DIR, "R", "clutch_dwpa.R"), local = TRUE)
+# Percentile and z-score convention ZS-1 (front-office#383): adds
+# <stat>PercentileLeague / ZLeague / PercentilePosition / ZPosition to each
+# profile and a top-level standard_scores block. No existing value changes.
+source(file.path(.THIS_DIR, "R", "standard_scores.R"), local = TRUE)
+source(file.path(.THIS_DIR, "R", "clutch_defense_standard_scores.R"), local = TRUE)
 
 # Minimum sample threshold (NBA#90). Below this many clutch field-goal attempts a
 # player is published unranked, with no clutch rates and no archetype. 20 is the
@@ -551,6 +556,14 @@ build_clutch_dataset <- function(proj_players_file = WEB_JSON_PROJECTIONS_SEASON
     medianTeamGames = def_wpa$median_team_games,
     profiles = clutch_profiles
   )
+  # ZS-1 standard scores (front-office#383): JSON only; the RDS cache below
+  # keeps the profiles as before.
+  clutch_payload <- cd_ss_attach_from_files(
+    clutch_payload, CD_SS_CLUTCH_STATS,
+    methodology_json = WEB_JSON_LEADER_METHODOLOGY,
+    defensive_json = file.path(.THIS_DIR, "docs", "research", "defensive_reliability_study_results.json"),
+    leaders_json = WEB_JSON_PLAYER_LEADERS)
+  attr(clutch_payload, "cd_sources") <- NULL
   jsonlite::write_json(clutch_payload, output_json, pretty = TRUE, auto_unbox = TRUE, na = "null")
   cat(sprintf(">>> [SUCCESS] Wrote %d Clutch profiles to '%s'.\n", length(clutch_profiles), output_json))
 
