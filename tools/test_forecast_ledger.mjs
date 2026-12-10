@@ -6,15 +6,19 @@
  * Fixtures in tools/fixtures/forecast_ledger/: previous.json stands for the
  * deployed ledger; valid.json is the next refresh (one result filled in, one
  * new row); late_forecast.json, edited_past_row.json and removed_row.json
- * each break one rule against it.
+ * each break one rule against it. corrections_valid.json is an owner
+ * corrections file (one edit, one withdrawal); corrections_frozen.json tries
+ * to rewrite a genuine forecast (#355).
  *
- * Fixtures only, no network: the deployed ledger comes from a stub loader or
- * a stub fetch.
+ * No network: the deployed ledger comes from a stub loader or a stub fetch.
+ * The git comparison (#356) is stubbed, or runs against a throwaway git repo
+ * made in the temp folder.
  *
  * Usage: node tools/test_forecast_ledger.mjs
  */
 
 import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -22,11 +26,15 @@ import { fileURLToPath } from 'node:url';
 
 import {
   archiveRelPath,
+  checkCorrections,
   checkForecastLedgers,
   checkLedgerContent,
   compareWithPrevious,
+  loadCorrectionsSchema,
   loadLedgerSchema,
+  makeGitLoader,
   makePreviousLoader,
+  parseArgs,
   seasonRollover,
   validateAgainstSchema,
 } from '../scripts/forecast_ledger_check.mjs';
@@ -37,22 +45,32 @@ const FIX = join(__dirname, 'fixtures', 'forecast_ledger');
 const fixturePath = (name) => join(FIX, `${name}.json`);
 const load = (name) => JSON.parse(readFileSync(fixturePath(name), 'utf-8'));
 const SCHEMA = loadLedgerSchema();
+const CORR_SCHEMA = loadCorrectionsSchema();
+const SCRIPT = join(__dirname, '..', 'scripts', 'forecast_ledger_check.mjs');
+const noGit = async () => ({ status: 'unknown', reason: 'test: no git' });
 
 const tests = [];
 const test = (name, fn) => tests.push({ name, fn });
 
-// Run the full gate over a temp tree with `ledgers` = { sport: fixtureName }.
-async function runGate(ledgers, previous = {}) {
+// Run the full gate over a temp tree with `ledgers` = { sport: fixtureName or
+// parsed ledger }, optional `corrections` = { sport: fixtureName or object }.
+const asText = (v) => (typeof v === 'string' ? readFileSync(fixturePath(v), 'utf-8') : JSON.stringify(v));
+async function runGate(ledgers, previous = {}, { corrections = {}, loadGit = noGit } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'fo-ledger-gate-'));
   try {
-    for (const [sport, name] of Object.entries(ledgers)) {
+    for (const [sport, v] of Object.entries(ledgers)) {
       const dest = join(root, sport, 'web', 'public', 'data', 'forecast_ledger.json');
       mkdirSync(dirname(dest), { recursive: true });
-      copyFileSync(fixturePath(name), dest);
+      writeFileSync(dest, asText(v));
+    }
+    for (const [sport, v] of Object.entries(corrections)) {
+      const dest = join(root, sport, 'data', 'forecast_ledger_corrections.json');
+      mkdirSync(dirname(dest), { recursive: true });
+      writeFileSync(dest, asText(v));
     }
     const loadPrevious = async (sport) =>
       previous[sport] ? { status: 'found', ledger: load(previous[sport]) } : { status: 'none' };
-    return await checkForecastLedgers(root, { loadPrevious });
+    return await checkForecastLedgers(root, { loadPrevious, loadGit });
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -131,7 +149,7 @@ test('deployed ledger 200 is parsed', async () => {
   assert.equal(r.ledger.rows.length, 3);
 });
 
-test('deployed ledger 5xx or network error is "unknown" and warns, not blocks', async () => {
+test('deployed ledger 5xx or network error is "unknown"; with git history the gate warns, not blocks', async () => {
   assert.equal((await makePreviousLoader('https://example.invalid', stubFetch(503))('nba')).status, 'unknown');
   const thrower = async () => { throw new Error('getaddrinfo ENOTFOUND'); };
   assert.equal((await makePreviousLoader('https://example.invalid', thrower)('nba')).status, 'unknown');
@@ -140,9 +158,28 @@ test('deployed ledger 5xx or network error is "unknown" and warns, not blocks', 
     const dest = join(root, 'nba', 'web', 'public', 'data', 'forecast_ledger.json');
     mkdirSync(dirname(dest), { recursive: true });
     copyFileSync(fixturePath('valid'), dest);
-    const res = await checkForecastLedgers(root, { loadPrevious: makePreviousLoader('https://example.invalid', stubFetch(503)) });
-    assert.equal(nba(res).status, 'ok');
-    assert.ok(nba(res).warnings.some((w) => w.startsWith('append-only check skipped')));
+    const gitFound = async () => ({ status: 'found', versions: [{ rev: 'HEAD~1', ledger: load('previous') }], skipped: [] });
+    const res = await checkForecastLedgers(root, { loadPrevious: makePreviousLoader('https://example.invalid', stubFetch(503)), loadGit: gitFound });
+    assert.equal(nba(res).status, 'ok', nba(res).errors.join('\n'));
+    assert.ok(nba(res).warnings.some((w) => w.startsWith('live-site comparison skipped')));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('live fetch and git history both unavailable: the gate fails, not warns (#356)', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'fo-ledger-gate-'));
+  try {
+    const dest = join(root, 'nba', 'web', 'public', 'data', 'forecast_ledger.json');
+    mkdirSync(dirname(dest), { recursive: true });
+    copyFileSync(fixturePath('valid'), dest);
+    const res = await checkForecastLedgers(root, { loadPrevious: makePreviousLoader('https://example.invalid', stubFetch(503)), loadGit: noGit });
+    assert.equal(res.blocked, true);
+    assert.equal(nba(res).status, 'failed');
+    assert.ok(nba(res).errors.some((e) => e.startsWith('append-only check could not run')), nba(res).errors.join('\n'));
+    // A sport with no ledger cannot prove nothing was deployed either.
+    const none = await checkForecastLedgers(root, { sports: ['wnba'], loadPrevious: makePreviousLoader('none'), loadGit: noGit });
+    assert.equal(none.blocked, true);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
@@ -243,7 +280,10 @@ test('ledger key names and schema property names pass betting-term gate 4', () =
   const keys = new Set(Object.keys(SCHEMA.properties));
   for (const k of Object.keys(SCHEMA.properties.rows.items.properties)) keys.add(k);
   for (const k of keys) assert.deepEqual(findBetTermsInText(k), [], `banned term in key ${k}`);
-  for (const name of ['valid', 'previous', 'late_forecast', 'edited_past_row', 'removed_row']) {
+  const ckeys = new Set(Object.keys(CORR_SCHEMA.properties));
+  for (const k of Object.keys(CORR_SCHEMA.properties.corrections.items.properties)) ckeys.add(k);
+  for (const k of ckeys) assert.deepEqual(findBetTermsInText(k), [], `banned term in corrections key ${k}`);
+  for (const name of ['valid', 'previous', 'late_forecast', 'edited_past_row', 'removed_row', 'corrections_valid', 'corrections_frozen']) {
     assert.deepEqual(scanJsonFileForBetTerms(fixturePath(name)), [], name);
   }
 });
@@ -319,6 +359,203 @@ test('season may not go backwards', async () => {
 
 test('same season ignores archives and uses the normal append-only check', () => {
   assert.equal(seasonRollover(load('previous'), load('valid'), '/nonexistent', 'nba', SCHEMA), null);
+});
+
+// --- Owner corrections (#355) ----------------------------------------------
+
+// The corrected next refresh: fixture-0001 genuine result changed by the
+// league, fixture-0001 backtest withdrawn as a duplicate.
+const corrected = () => {
+  const l = load('valid');
+  l.rows[0].home_won = false;
+  l.rows = l.rows.filter((r) => !(r.game_id === 'fixture-0001' && r.kind === 'backtest'));
+  return l;
+};
+
+test('corrections schema uses only supported keywords; the fixture is valid', () => {
+  assert.deepEqual(validateAgainstSchema(load('corrections_valid'), CORR_SCHEMA), []);
+  assert.deepEqual(checkCorrections(load('corrections_valid'), { sport: 'nba', schema: CORR_SCHEMA }).errors, []);
+});
+
+test('correction applied: matching edit and withdrawal pass, are printed, and withdrawn rows are counted', async () => {
+  const res = await runGate({ nba: corrected() }, { nba: 'previous' }, { corrections: { nba: 'corrections_valid' } });
+  const r = nba(res);
+  assert.equal(r.status, 'ok', r.errors.join('\n'));
+  assert.equal(r.withdrawn, 1);
+  assert.equal(r.corrections.length, 2, r.corrections.join('\n'));
+  assert.ok(r.corrections.some((c) => c.includes('(fixture-0001, genuine) edited home_won: true -> false') && c.includes('approved by owner')));
+  assert.ok(r.corrections.some((c) => c.includes('(fixture-0001, backtest) withdrawn')));
+  for (const sport of ['mlb', 'nfl', 'wnba']) assert.equal(res.sports.find((s) => s.sport === sport).withdrawn, 0);
+});
+
+test('correction missing: the same edit and removal without a corrections file fail', async () => {
+  const r = nba(await runGate({ nba: corrected() }, { nba: 'previous' }));
+  assert.equal(r.status, 'failed');
+  assert.ok(r.errors.some((e) => e.startsWith('edited row: (fixture-0001, genuine)') && e.includes('home_won: true -> false')), r.errors.join('\n'));
+  assert.ok(r.errors.some((e) => e.startsWith('removed row: (fixture-0001, backtest)')), r.errors.join('\n'));
+  assert.equal(r.withdrawn, 0);
+});
+
+test('correction missing: an edit the corrections file does not cover still fails', async () => {
+  const r = nba(await runGate({ nba: 'edited_past_row' }, { nba: 'previous' }, { corrections: { nba: 'corrections_valid' } }));
+  assert.equal(r.status, 'failed');
+  assert.ok(r.errors.some((e) => e.startsWith('edited row: (fixture-0001, genuine)') && e.includes('home_win_probability')), r.errors.join('\n'));
+});
+
+test('correction that changes a genuine forecast is refused (home_win_probability, forecast_generated_at)', async () => {
+  const r = nba(await runGate({ nba: 'edited_past_row' }, { nba: 'previous' }, { corrections: { nba: 'corrections_frozen' } }));
+  assert.equal(r.status, 'failed');
+  assert.ok(r.errors.some((e) => e.includes('correction refused') && e.includes('home_win_probability')), r.errors.join('\n'));
+  assert.ok(r.errors.some((e) => e.startsWith('edited row: (fixture-0001, genuine)')), 'the refused entry is not applied');
+  const f = load('corrections_frozen');
+  f.corrections[0].changes = { forecast_generated_at: { old: '2026-12-06T14:05:00Z', new: '2026-12-06T15:00:00Z' } };
+  assert.ok(checkCorrections(f, { sport: 'nba', schema: CORR_SCHEMA }).errors[0].includes('correction refused'));
+});
+
+test('a backtest row may have its probability corrected; it can never become genuine', () => {
+  const f = load('corrections_frozen');
+  Object.assign(f.corrections[0], { kind: 'backtest', changes: { home_win_probability: { old: 0.61, new: 0.6 } } });
+  assert.deepEqual(checkCorrections(f, { sport: 'nba', schema: CORR_SCHEMA }).errors, []);
+  const cur = load('valid');
+  cur.rows[2].home_win_probability = 0.6;
+  const cmp = compareWithPrevious(load('previous'), cur, checkCorrections(f, { sport: 'nba', schema: CORR_SCHEMA }).corrections);
+  assert.deepEqual(cmp.errors, []);
+  assert.equal(cmp.applied.length, 1);
+  f.corrections[0].changes = { kind: { old: 'backtest', new: 'genuine' } };
+  assert.ok(checkCorrections(f, { sport: 'nba', schema: CORR_SCHEMA }).errors[0].includes('never become genuine'));
+});
+
+test('a withdrawn row may not come back; bad corrections entries fail the gate', async () => {
+  const back = await runGate({ nba: 'valid' }, { nba: 'previous' }, { corrections: { nba: 'corrections_valid' } });
+  assert.ok(nba(back).errors.some((e) => e.startsWith('withdrawn row: (fixture-0001, backtest)')), nba(back).errors.join('\n'));
+  const f = load('corrections_valid');
+  f.corrections[1].changes = { home_won: { old: true, new: false } };
+  delete f.corrections[0].approved_by;
+  const errs = checkCorrections(f, { sport: 'nba', schema: CORR_SCHEMA }).errors;
+  assert.ok(errs.some((e) => e.includes('approved_by')), errs.join('\n'));
+  const r = nba(await runGate({ nba: 'valid' }, { nba: 'previous' }, { corrections: { nba: { ...load('corrections_valid'), sport: 'wnba' } } }));
+  assert.ok(r.errors.some((e) => e.includes('corrections file sport is "wnba"')));
+});
+
+test('a missing corrections file means no corrections', async () => {
+  const r = nba(await runGate({ nba: 'valid' }, { nba: 'previous' }));
+  assert.equal(r.status, 'ok');
+  assert.equal(r.withdrawn, 0);
+  assert.deepEqual(r.corrections, []);
+});
+
+// --- Git comparison (#356), against a throwaway repo ------------------------
+
+const gitIn = (dir, ...args) => execFileSync('git', ['-C', dir, '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', ...args], { stdio: ['ignore', 'pipe', 'pipe'], encoding: 'utf-8' });
+
+// A sport repo whose ledger was committed as each of `versions` in turn.
+function makeSportRepo(versions) {
+  const repo = mkdtempSync(join(tmpdir(), 'fo-ledger-git-'));
+  gitIn(repo, 'init', '-q');
+  const dest = join(repo, 'web', 'public', 'data', 'forecast_ledger.json');
+  mkdirSync(dirname(dest), { recursive: true });
+  versions.forEach((v, i) => {
+    writeFileSync(dest, asText(v));
+    gitIn(repo, 'add', '-A');
+    gitIn(repo, 'commit', '-q', '--allow-empty', '-m', `v${i}`);
+  });
+  return repo;
+}
+const failingLive = makePreviousLoader('https://example.invalid', async () => { throw new Error('network down'); });
+
+test('git comparison catches an edited row while the live fetch is unavailable', async () => {
+  const repo = makeSportRepo(['previous', 'edited_past_row']);
+  try {
+    const res = await checkForecastLedgers(null, { sports: ['nba'], sportDirs: { nba: repo }, loadPrevious: failingLive, loadGit: makeGitLoader() });
+    const r = nba(res);
+    assert.equal(res.blocked, true);
+    assert.ok(r.errors.some((e) => e.startsWith('edited row: (fixture-0001, genuine)') && e.includes('[vs git HEAD~1]')), r.errors.join('\n'));
+    assert.ok(r.warnings.some((w) => w.startsWith('live-site comparison skipped')));
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+  }
+});
+
+test('git comparison catches an edit pushed with a later commit on top, and passes a clean history', async () => {
+  const repo = makeSportRepo(['previous', 'edited_past_row', 'edited_past_row']);
+  const clean = makeSportRepo(['previous', 'valid']);
+  try {
+    const opts = (dir) => ({ sports: ['nba'], sportDirs: { nba: dir }, loadPrevious: failingLive, loadGit: makeGitLoader() });
+    assert.ok(nba(await checkForecastLedgers(null, opts(repo))).errors.some((e) => e.includes('[vs git HEAD~2]')));
+    const ok = nba(await checkForecastLedgers(null, opts(clean)));
+    assert.equal(ok.status, 'ok', ok.errors.join('\n'));
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+    rmSync(clean, { recursive: true, force: true });
+  }
+});
+
+test('git comparison honors the corrections file', async () => {
+  const repo = makeSportRepo(['previous', corrected()]);
+  try {
+    const dest = join(repo, 'data', 'forecast_ledger_corrections.json');
+    mkdirSync(dirname(dest), { recursive: true });
+    copyFileSync(fixturePath('corrections_valid'), dest);
+    const r = nba(await checkForecastLedgers(null, { sports: ['nba'], sportDirs: { nba: repo }, loadPrevious: failingLive, loadGit: makeGitLoader() }));
+    assert.equal(r.status, 'ok', r.errors.join('\n'));
+    assert.equal(r.withdrawn, 1);
+    assert.equal(r.corrections.length, 2);
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+  }
+});
+
+test('a single commit with nothing changed (depth-1 clone) is "unknown"; uncommitted edits compare with HEAD', async () => {
+  const repo = makeSportRepo(['previous']);
+  try {
+    assert.equal((await makeGitLoader()('nba', repo)).status, 'unknown');
+    const r = nba(await checkForecastLedgers(null, { sports: ['nba'], sportDirs: { nba: repo }, loadPrevious: failingLive, loadGit: makeGitLoader() }));
+    assert.ok(r.errors.some((e) => e.startsWith('append-only check could not run')), r.errors.join('\n'));
+    copyFileSync(fixturePath('edited_past_row'), join(repo, 'web', 'public', 'data', 'forecast_ledger.json'));
+    const r2 = nba(await checkForecastLedgers(null, { sports: ['nba'], sportDirs: { nba: repo }, loadPrevious: failingLive, loadGit: makeGitLoader() }));
+    assert.ok(r2.errors.some((e) => e.startsWith('edited row') && e.includes('[vs git HEAD]')), r2.errors.join('\n'));
+  } finally {
+    rmSync(repo, { recursive: true, force: true });
+  }
+});
+
+test('outside a git checkout the git loader is "unknown"', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'fo-ledger-nogit-'));
+  try {
+    assert.equal((await makeGitLoader()('nba', dir)).status, 'unknown');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// --- Single sport repo from outside (#357) ---------------------------------
+
+test('parseArgs: root folder or --sport/--repo', () => {
+  assert.deepEqual(parseArgs(['--sport', 'nba', '--repo', 'x'], '/w').sports, ['nba']);
+  assert.ok(parseArgs(['--sport', 'nba', '--repo', 'x'], '/w').sportDirs.nba.endsWith('x'));
+  assert.ok(parseArgs(['--sport', 'nba']).error);
+  assert.ok(parseArgs(['--sport', 'nhl', '--repo', 'x']).error);
+  assert.ok(parseArgs(['--bogus']).error);
+  assert.deepEqual(parseArgs([], '/w').sports, ['mlb', 'nba', 'nfl', 'wnba']);
+});
+
+test('CLI --sport/--repo runs against one sport repo: exit 0 clean, 1 on an edited row, 2 on bad arguments', () => {
+  const good = makeSportRepo(['previous', 'valid']);
+  const bad = makeSportRepo(['previous', 'edited_past_row']);
+  try {
+    const env = { ...process.env, FORECAST_LEDGER_PREVIOUS_BASE: 'none' };
+    const run = (...args) => spawnSync(process.execPath, [SCRIPT, ...args], { env, encoding: 'utf-8', cwd: tmpdir() });
+    const ok = run('--sport', 'nba', '--repo', good);
+    assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+    assert.match(ok.stdout, /^OK nba \(withdrawn rows: 0\)/);
+    const no = run('--sport', 'nba', '--repo', bad);
+    assert.equal(no.status, 1, no.stdout + no.stderr);
+    assert.match(no.stdout, /edited row: \(fixture-0001, genuine\)/);
+    assert.equal(run('--sport', 'nba').status, 2);
+  } finally {
+    rmSync(good, { recursive: true, force: true });
+    rmSync(bad, { recursive: true, force: true });
+  }
 });
 
 let failed = 0;

@@ -4,6 +4,8 @@ Issue: #298 (SB-1), part of #297. The sport repos build their ledgers
 against this contract.
 
 - Schema: `schemas/forecast_ledger.schema.json`
+- Corrections schema: `schemas/forecast_ledger_corrections.schema.json`
+  (#355)
 - Check: `scripts/forecast_ledger_check.mjs`, run as gate 5 of
   `scripts/predeploy_gate.mjs` (the deploy gate)
 - Tests and fixtures: `tools/test_forecast_ledger.mjs`,
@@ -78,9 +80,20 @@ one genuine and one backtest row.
   never rewritten. If the model reruns before the game, keep the first
   forecast.
 
-The gate compares each ledger with the one currently on the live site
-(read-only fetch). A 404 there means nothing was published yet, so only the
-file's own rules apply.
+The only exception is an owner correction (see "Corrections" below).
+
+The gate compares each ledger with two earlier versions (#356):
+
+- the one currently on the live site (read-only fetch). A 404 there means
+  nothing was published yet;
+- the versions in git at `HEAD` and up to 20 first-parent commits before
+  it (`FORECAST_LEDGER_GIT_DEPTH`), read with `git`, no network. In the
+  aggregator these are the subtree-pull commits on `main`;
+  `deploy.yml` checks out 30 commits for this.
+
+If one of the two cannot be read, the gate warns and relies on the other.
+If neither can be read, the gate fails. When nothing was published or
+committed before, only the file's own rules apply.
 
 **Postponed games** keep their row. `game_start` (and `game_date` with it)
 may move only while the game has no result and only if
@@ -101,8 +114,18 @@ For each of `mlb`, `nba`, `nfl`, `wnba`:
 | No ledger, none deployed | Warn, pass (until all four publish). |
 | No ledger, but one is deployed | Fail (removed ledger). |
 | Schema or rule violation | Fail. |
-| Deployed row removed or edited | Fail. |
-| Deployed ledger unreadable (network, 5xx) | Warn; append-only part skipped, the rest still runs. |
+| Deployed row removed or edited, no matching correction | Fail. |
+| Deployed row removed or edited, matching correction | Pass; the correction is printed. |
+| Correction changes `home_win_probability` or `forecast_generated_at` on a genuine row | Fail. |
+| Withdrawn row still (or again) in the ledger | Fail. |
+| Live site unreadable (network, 5xx), git history readable | Warn; compared with git only. |
+| Git history unreadable (no checkout, depth 1), live site readable | Warn; compared with the live site only. |
+| Live site and git history both unreadable | Fail. |
+
+The gate prints each correction it applied and the number of withdrawn
+rows per sport (`withdrawn` in the result of `checkForecastLedgers` and
+`checkSportLedger`; `countWithdrawn()` reads it from a corrections list).
+The track record page (#299) shows that count.
 
 `FORECAST_LEDGER_PREVIOUS_BASE` picks where the deployed ledger is read from:
 the live site by default, any other base URL, a local folder laid out as
@@ -110,6 +133,107 @@ the live site by default, any other base URL, a local folder laid out as
 comparison.
 
 Every key name also passes the betting-term gate (gate 4).
+
+## Corrections (#355)
+
+A wrong deployed row (a bad `game_id`, a result the league later changed, a
+duplicated game) would otherwise block every deploy. The way out is one
+reviewed commit to a corrections file.
+
+**Only the owner adds entries. Agents never do**, not even when a deploy is
+blocked: report the row and let the owner decide.
+
+The file sits in the sport repo at `data/forecast_ledger_corrections.json`
+(in the aggregator: `<sport>/data/forecast_ledger_corrections.json`; it is
+not published to the site). A missing file means no corrections.
+
+```json
+{
+  "schema_version": 1,
+  "sport": "nba",
+  "corrections": [
+    {
+      "game_id": "0022600123",
+      "kind": "genuine",
+      "action": "edit",
+      "changes": { "home_won": { "old": true, "new": false } },
+      "reason": "The league changed the result after a protest.",
+      "date": "2026-12-10",
+      "approved_by": "owner"
+    },
+    {
+      "game_id": "0022600124",
+      "kind": "backtest",
+      "action": "withdraw",
+      "reason": "Duplicate row for the same game.",
+      "date": "2026-12-10",
+      "approved_by": "owner"
+    }
+  ]
+}
+```
+
+| Key | Rule |
+| --- | --- |
+| `game_id`, `kind` | The row as it was deployed. |
+| `action` | `edit` (the row stays, with the listed fields changed) or `withdraw` (the row leaves the ledger). |
+| `changes` | Edit only: each changed field with its deployed (`old`) and corrected (`new`) value. Not allowed on a withdrawal. |
+| `reason` | Why, in plain words. |
+| `date` | Day the owner approved it, `YYYY-MM-DD`. |
+| `approved_by` | Who approved it. |
+
+Rules the gate enforces:
+
+- An edited or removed row passes only when an entry matches it: same
+  `game_id` and `kind`, and every `old` value equals the earlier version.
+  The changed row must then carry the `new` values, and every other field
+  still follows the append-only rules. Entries apply in file order, so a
+  later entry may build on an earlier one; an entry already reflected in
+  the earlier version does nothing.
+- A genuine row's `home_win_probability` and `forecast_generated_at` can
+  never be corrected; such a row can only be withdrawn. A backtest row can
+  never become genuine.
+- A withdrawn `(game_id, kind)` may not come back into the ledger.
+- Withdrawn rows are counted per sport and shown on the track record page.
+- Both comparisons (live site and git) honor the corrections file.
+- Keep entries forever; they are the record of what changed.
+
+## For sport repos (#357)
+
+The same check runs against one sport repo checkout, outside this repo:
+
+```sh
+node <front-office>/scripts/forecast_ledger_check.mjs --sport nba --repo <path-to-sport-repo-root>
+```
+
+It reads `<repo>/web/public/data/forecast_ledger.json`, the corrections file
+at `<repo>/data/forecast_ledger_corrections.json` and archives under
+`<repo>/data/forecast_ledger_archive/`, compares with the live site and with
+the sport repo's own git history, and exits non-zero on failure (2 on bad
+arguments). The schemas are found relative to the script, at
+`../schemas/`. Without `--repo`, `node scripts/forecast_ledger_check.mjs
+[rootDir]` checks all four sports in the aggregator layout, as the deploy
+gate does. In CI, check out enough history (for example `fetch-depth: 30`).
+
+Pin the scripts; never run front-office `main` directly. Either:
+
+1. **Fetch at a pinned commit.** Download the files from
+   `https://raw.githubusercontent.com/kailot-harris/front-office/<sha>/`,
+   where `<sha>` is a full 40-character commit SHA kept in the sport repo,
+   into a folder that keeps `scripts/` and `schemas/` side by side:
+   `scripts/forecast_ledger_check.mjs`,
+   `schemas/forecast_ledger.schema.json`,
+   `schemas/forecast_ledger_corrections.schema.json` (and for gate 6,
+   `scripts/wpa_check.mjs`, `schemas/player_wpa.schema.json`,
+   `schemas/wpa_game.schema.json`). Bump the SHA on purpose, in its own
+   commit.
+2. **Vendor with a hash check**, as the theme files are: commit the same
+   files under, say, `tools/front-office/` (again `scripts/` beside
+   `schemas/`) with a `SHA256SUMS` file, and run
+   `sha256sum -c SHA256SUMS` before the check so a local edit fails loudly.
+
+Both scripts are plain Node 22 with no packages; the ledger check also
+needs `git` on the PATH for the git comparison.
 
 ## Changes from the proposed v1 in #298
 

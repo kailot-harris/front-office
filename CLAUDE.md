@@ -38,9 +38,19 @@ the whole deploy, so sport repos should run these checks before pushing):
 
 - Gate 5, forecast ledger (#298): `scripts/forecast_ledger_check.mjs`,
   schema `schemas/forecast_ledger.schema.json`, doc `docs/forecast-ledger.md`.
+  Append-only against the live site and against git history (#356; if
+  neither can be read the gate fails). Owner corrections live in
+  `<sport>/data/forecast_ledger_corrections.json` (schema
+  `schemas/forecast_ledger_corrections.schema.json`, #355). **Only the
+  owner adds correction entries; agents never do**, even to unblock a
+  deploy: report the row instead.
 - Gate 6, Win Probability Added (#342): `scripts/wpa_check.mjs`, schemas
   `schemas/player_wpa.schema.json` and `schemas/wpa_game.schema.json`, doc
   `docs/win-probability-added.md`.
+- Gates 5 and 6 also run against one sport repo checkout (#357):
+  `node scripts/forecast_ledger_check.mjs --sport <sport> --repo <dir>` and
+  `node scripts/wpa_check.mjs --sport <sport> --repo <dir>`; see "For sport
+  repos" in each doc for pinning.
 - Gate 7, standard scores (#381): `scripts/standard_scores_check.mjs`,
   schema `schemas/standard_scores.schema.json`, convention
   `docs/zscore-convention.md` (section 3.6, #344). Checks every published

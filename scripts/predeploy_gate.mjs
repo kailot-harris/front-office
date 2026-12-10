@@ -70,8 +70,13 @@
  *      each sport's `web/public/data/forecast_ledger.json`: schema
  *      (schemas/forecast_ledger.schema.json), genuine rows forecast before
  *      game_start, one row per game per kind, and append-only against the
- *      deployed ledger (fetched read-only from the live site). A sport with no
- *      ledger yet only warns. Contract: docs/forecast-ledger.md.
+ *      deployed ledger (fetched read-only from the live site) and against
+ *      earlier versions in git (#356; needs fetch-depth in deploy.yml). If
+ *      neither can be read the gate fails. Owner corrections in
+ *      <sport>/data/forecast_ledger_corrections.json (#355) excuse an edited
+ *      or withdrawn row; each one applied is printed, with the withdrawn
+ *      count. A sport with no ledger yet only warns.
+ *      Contract: docs/forecast-ledger.md.
  *
  *   7. Standard scores (#381): runs scripts/standard_scores_check.mjs over
  *      every published JSON under each sport's `web/public/data/` (recursive)
@@ -450,8 +455,9 @@ async function main() {
       console.log(`WARN: forecast ledger for ${r.sport}: ${r.warnings.join('; ')} (warn-only until all four sports publish).`);
       continue;
     } else {
-      console.log(`OK: forecast ledger for ${r.sport} is valid and append-only.`);
+      console.log(`OK: forecast ledger for ${r.sport} is valid and append-only (withdrawn rows: ${r.withdrawn}).`);
     }
+    for (const c of r.corrections) console.log(`  CORRECTION: ${c}`);
     for (const w of r.warnings) console.log(`  WARN: ${w}`);
   }
 

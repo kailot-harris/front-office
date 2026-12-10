@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "sport": "nba",
+  "corrections": [
+    {
+      "game_id": "fixture-0001",
+      "kind": "genuine",
+      "action": "edit",
+      "changes": {
+        "home_won": { "old": true, "new": false }
+      },
+      "reason": "The league changed the result after a protest.",
+      "date": "2026-12-09",
+      "approved_by": "owner"
+    },
+    {
+      "game_id": "fixture-0001",
+      "kind": "backtest",
+      "action": "withdraw",
+      "reason": "Duplicate of another row for the same game.",
+      "date": "2026-12-09",
+      "approved_by": "owner"
+    }
+  ]
+}

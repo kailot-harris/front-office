@@ -60,6 +60,11 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.inputs.ref || github.ref }}
+          # Gate 5 (#356) compares each forecast ledger with its versions at
+          # HEAD~1..HEAD~20 (FORECAST_LEDGER_GIT_DEPTH) without the network,
+          # so a failed live-site fetch cannot let an edited row through.
+          # Depth 1 would leave nothing to compare against.
+          fetch-depth: 30
 
       - uses: actions/setup-node@v4
         with:
