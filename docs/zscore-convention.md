@@ -485,6 +485,10 @@ time. "Yes" means the draft's proposal is adopted as written.
 | 19 | NFL Roster & Payroll: positional spending and contract amounts ranked (`log`/`logit`); coaching rates ranked against the 32 head coaches using the file's own `n` (F-074 to F-087). | Yes. |
 | 20 | MLB projection fields named per meaning (wOBA, xFIP, ...), not per generic column (`stat1_*`); no renames. | Yes. |
 
-Still open, outside this list: sample minimums and split-half values
-(#335); whether the rescaled DNA/coaching display ranges stay (#378); the
+Later owner decision (2026-12-09): a sample minimum is the first grid
+point where the #253/#335 split-half curve reaches 0.7 (ranked) or 0.5
+(early read), and a season minimum equals that per-half `n` (the same
+pairing the leader cards use), not `2n`.
+
+Still open, outside this list: whether the rescaled DNA/coaching display ranges stay (#378); the
 MLB "Pythagorean Outliers & Luck" tab name (#379).
