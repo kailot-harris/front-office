@@ -84,9 +84,9 @@ export const SEASON_SOURCES = {
     note: '2026-2027 projected playoff matchups and series simulations.',
   },
   diagnostics: {
-    season: '2024-2025 + 2025-2026',
-    kind: 'backtest',
-    note: 'Historical calibration over two completed seasons.',
+    season: '2026-2027',
+    kind: 'observed',
+    note: 'Pre-game forecasts for 2026-2027, graded once each game finished. The historical backtest at the foot of the page covers 2024-2025 and 2025-2026.',
   },
   variants: {
     season: '2026-2027',

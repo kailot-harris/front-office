@@ -24,10 +24,16 @@ export default function DiagnosticsMethodologyPage() {
         {rowCounts && backtest ? (
           <p>
             Separately, a {rowCounts.seededHindsight.toLocaleString()}-game historical backtest
-            (hindsight-seeded from box scores) scored{' '}
+            covering the 2024-2025 and 2025-2026 seasons (hindsight-seeded from box scores) scored{' '}
             <span className="text-slate-200 font-semibold">{(backtest.overallAccuracy * 100).toFixed(1)}%</span>{' '}
             accuracy / <span className="text-slate-200 font-semibold">{backtest.brierScore.toFixed(4)}</span>{' '}
             Brier - shown for context only, never pooled into the headline numbers.
+          </p>
+        ) : null}
+        {rowCounts && backtest ? (
+          <p>
+            This is not the same as the &ldquo;Hindsight: backtest&rdquo; column on Track record, which holds only this
+            season&apos;s forecasts that were rebuilt after their games had started.
           </p>
         ) : (
           <p>No historical backtest is available in the current data.</p>

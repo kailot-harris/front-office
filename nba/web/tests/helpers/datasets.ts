@@ -97,6 +97,7 @@ export const EXPECTED_SHOT_ZONES = [
 export const EXPECTED_DATA_FILES = [
   'projections_season_teams.json',
   'projections_season_players.json',
+  'projections_season_players.standard_scores.json',
   'projections_models_metadata.json',
   'projections_diagnostics.json',
   'cba_cap_sheet.json',

@@ -3,7 +3,7 @@
 import React, { useRef, useState } from 'react';
 import { CalibrationBin, ModelDiagnostics, ResidualBucket } from '@/lib/types';
 import Link from 'next/link';
-import { Target, CheckCircle2, TrendingUp, BarChart2, ChevronDown, Grid2x2, Download } from 'lucide-react';
+import { Target, TrendingUp, BarChart2, ChevronDown, Grid2x2, Download } from 'lucide-react';
 import { seasonEndYearLabel } from '@/lib/season';
 import { exportSvgAsPng } from '@/lib/exportSvgAsPng';
 import { exportToCsv } from '@/lib/exportToCsv';
@@ -134,11 +134,18 @@ const ResidualBar: React.FC<{ item: ResidualBucket; maxCount: number }> = ({ ite
 const isFilledBin = (bin: CalibrationBin): bin is FilledBin =>
   bin.count > 0 && bin.meanPredictedProb !== null && bin.empiricalWinRate !== null;
 
-interface DiagnosticsClientProps {
-  diagnostics: ModelDiagnostics;
+/** The Track record figures this page quotes (genuine rows of forecast_ledger.json). */
+export interface DiagnosticsTrackRecord {
+  baselineHomeRecordAccuracy: number | null;
+  skillVsHomeRecord: number | null;
 }
 
-export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({ diagnostics }) => {
+interface DiagnosticsClientProps {
+  diagnostics: ModelDiagnostics;
+  trackRecord?: DiagnosticsTrackRecord | null;
+}
+
+export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({ diagnostics, trackRecord = null }) => {
   const maxResidualCount = Math.max(...diagnostics.residualDistribution.map((d) => d.count));
   const calibrationCardRef = useRef<HTMLDivElement | null>(null);
   const filledBins = diagnostics.calibration.filter(isFilledBin);
@@ -187,42 +194,35 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({ diagnostic
 
       {/* Top Headline Accuracy & Scoring Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-surface-raised/60 border border-slate-800 rounded-xl p-5">
-          <div className="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase tracking-wider mb-2">
-            <span>Overall Win Rate Accuracy</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          </div>
-          <div className="text-3xl font-extrabold text-white">
-            {(diagnostics.overallAccuracy * 100).toFixed(1)}%
-          </div>
-          <p className="text-xs text-slate-400 mt-1">
-            Over {diagnostics.totalResolvedGames.toLocaleString()} historical resolved games
+        {/* One summary in place of the old accuracy / Brier / log-loss cards: the
+            Track record page owns the headline verdict (with its baseline), so this
+            page states it once and links there rather than repeating three cards. */}
+        <div
+          className="sm:col-span-2 lg:col-span-3 bg-surface-raised/60 border border-slate-800 rounded-xl p-5 space-y-2"
+          data-testid="diagnostics-summary"
+        >
+          <h2 className="text-sm font-semibold text-slate-200">The record in one line</h2>
+          <p className="text-slate-300">
+            Picked the winner in{' '}
+            <span className="font-semibold text-white">{(diagnostics.overallAccuracy * 100).toFixed(1)}%</span> of{' '}
+            {diagnostics.totalResolvedGames.toLocaleString()} graded pre-game forecasts (Brier score{' '}
+            {diagnostics.brierScore.toFixed(3)}, where 0.25 is a coin flip).
+            {trackRecord && trackRecord.baselineHomeRecordAccuracy !== null ? (
+              <>
+                {' '}A simple rule built from each team&apos;s record so far plus last season&apos;s home edge picked{' '}
+                <span className="font-semibold text-white">{(trackRecord.baselineHomeRecordAccuracy * 100).toFixed(1)}%</span>
+                {trackRecord.skillVsHomeRecord !== null && trackRecord.skillVsHomeRecord <= 0
+                  ? ', so the model has not beaten it yet.'
+                  : ', and the model has done better than it.'}
+              </>
+            ) : null}
           </p>
-        </div>
-
-        <div className="bg-surface-raised/60 border border-slate-800 rounded-xl p-5">
-          <div className="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase tracking-wider mb-2">
-            <span>Ensemble Brier Score</span>
-            <Target className="w-4 h-4 text-indigo-400" />
-          </div>
-          <div className="text-3xl font-extrabold text-indigo-400">
-            {diagnostics.brierScore.toFixed(4)}
-          </div>
-          <p className="text-xs text-slate-400 mt-1">
-            Mean squared error vs outcome (Benchmark 0.25 = random)
-          </p>
-        </div>
-
-        <div className="bg-surface-raised/60 border border-slate-800 rounded-xl p-5">
-          <div className="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase tracking-wider mb-2">
-            <span>Log-Loss Reliability</span>
-            <TrendingUp className="w-4 h-4 text-amber-400" />
-          </div>
-          <div className="text-3xl font-extrabold text-amber-400">
-            {diagnostics.logLoss.toFixed(4)}
-          </div>
-          <p className="text-xs text-slate-400 mt-1">
-            Cross-entropy loss against empirical game outcomes
+          <p className="text-sm text-slate-400">
+            The verdict, with both baselines and forecasts still waiting for their games, is on{' '}
+            <Link href="/track-record/" className="font-semibold text-orange-300 underline underline-offset-2">
+              Track record
+            </Link>
+            . This page breaks the same forecasts down.
           </p>
         </div>
 
@@ -565,7 +565,7 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({ diagnostic
       {backtest && (
         <ClassificationPanel
           report={backtest.classification}
-          title="Historical backtest"
+          title="Historical backtest, 2024-2025 and 2025-2026 seasons (hindsight)"
         />
       )}
     </div>
