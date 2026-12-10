@@ -18,7 +18,7 @@ jobs:
         with:
           node-version: 22
       - name: Digest and slideshow helper tests
-        run: node --test tools/test_landing_digest.mjs tools/test_landing_gifs.mjs tools/test_landing_welcome.mjs
+        run: node --test tools/test_landing_digest.mjs tools/test_landing_gifs.mjs tools/test_landing_welcome.mjs tools/test_landing_trophies.mjs
       # front-office#218: live-example contract, shared staleness module, header drift.
       - name: Guide examples, staleness and header tests
         run: node --test tools/test_guide_examples.mjs
