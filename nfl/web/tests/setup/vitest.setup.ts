@@ -3,6 +3,11 @@ import { cleanup } from '@testing-library/react';
 import { afterEach, vi } from 'vitest';
 import React from 'react';
 import { liveFetcher } from '@/lib/live/scoreboardFetch';
+import { setLiveConfigOverride } from '@/lib/live/liveConfig';
+import { parseLiveConfig } from '@/components/fo-shared/liveBudget';
+
+// Component tests run with live switched on; the config fetch itself is covered in liveBudget.test.ts.
+setLiveConfigOverride(parseLiveConfig({ enabled: true }));
 import { clearPlayerPayloadCache } from '@/components/playerDetail/playerDetailData';
 
 afterEach(() => cleanup());

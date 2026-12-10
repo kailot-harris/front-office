@@ -10,8 +10,13 @@
  * (Game flow, Box score, Team stats, Drives, Key moments, Hot & cold) once the game
  * has kicked off. /matchups folds `?live=` into `?game=`; nothing renders inline.
  *
- * Team names on a tile stay plain text (front-office#286): the whole tile is one
- * link, and a team link inside it would nest one link in another.
+ * Team names on a tile stay plain text (front-office#286): the tile body is one
+ * link, and a team link inside it would nest one link in another. The "How this
+ * is computed" link (front-office#352) sits below that link, never inside it.
+ *
+ * Win probability and its sparkline come from the shared model and the shared
+ * browser history (components/fo-shared/live, front-office#352/#353): one point
+ * per scoreboard poll, kept in sessionStorage, the same history /matchups uses.
  *
  * Feed cost is flat by construction. The only subscription here is
  * `useLiveScoreboard`, one request per poll covering the whole slate however
@@ -27,16 +32,19 @@ import Link from 'next/link';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Flame, LayoutGrid, Radio, Sparkles, Target } from 'lucide-react';
 import { scoreboardDates, type LiveGame } from '@/lib/live/espnAdapter';
-import { gameSecondsAt } from '@/lib/live/liveClock';
-import { isClutch, marginNote, pregameMargin, REGULATION_SEC, upsetStatus } from '@/lib/live/liveWp';
-import { situationHomeWp, type LiveWpModel } from '@/lib/live/situationWp';
+import { isClutch, marginNote, pregameMargin, upsetStatus } from '@/components/fo-shared/live/wp/nflLiveWp';
+import { situationHomeWp, type LiveWpModel } from '@/components/fo-shared/live/wp/nflSituationWp';
+import { appendPoint, dropGame, readHistory, type WpPoint } from '@/components/fo-shared/live/wpHistory';
+import { WpSparkline } from '@/components/fo-shared/WpSparkline';
+import { HowComputedLink } from './HowComputedLink';
+import { cardState } from '@/lib/live/cardState';
 import { computeExcitementIndex, type ExcitementSummary } from '@/lib/live/excitement';
 import { LIVE_PARAM } from '@/lib/live/liveDeepLink';
 import { WALL_RESORT_MS, wallOrder, wallRank, type RankedEntry, type WallRankScore } from '@/lib/live/wallRank';
 import { useLiveScoreboard } from './useLiveFeed';
-import { LIVE_SCORES_UNAVAILABLE } from '@/lib/live/scoreboardFetch';
+import { LIVE_CREDIT, LIVE_SCORES_UNAVAILABLE } from '@/lib/live/scoreboardFetch';
 import { PublishLiveGameCount } from './LiveWallPromo';
-import type { LiveTrackedGame } from './LiveToday';
+import { WP_HISTORY_SPORT, type LiveTrackedGame } from './LiveToday';
 
 export interface LiveWallProps {
   games: LiveTrackedGame[];
@@ -64,9 +72,10 @@ export function truncateLastPlay(text: string, max = LAST_PLAY_MAX): string {
  * Live home win probability for a tile: the situation-aware model when it has
  * shipped and the feed carries the full situation, else the score-and-clock
  * formula. No quarterback-change adjustment — that stays a followed-game
- * concern on /matchups — so the wall needs no roster file.
+ * concern on /matchups — so the wall needs no roster file. Null (no figure)
+ * when an input the model needs is missing.
  */
-function tileHomeWp(live: LiveGame, margin: number, sigma: number, model: LiveWpModel | null): number {
+function tileHomeWp(live: LiveGame, margin: number, sigma: number, model: LiveWpModel | null): number | null {
   const s = live.situation;
   return situationHomeWp(
     {
@@ -92,26 +101,13 @@ interface WallTileData {
   tracked: LiveTrackedGame;
   live: LiveGame;
   /** null when the game has no pre-game projection to start the live number from. */
+  hasProjection: boolean;
+  /** null (no figure) without a projection or when another input is missing. */
   wp: number | null;
-  history: { x: number; y: number }[];
+  /** Browser-collected history for the sparkline (shared store, last 10 min). */
+  history: WpPoint[];
   excitement: ExcitementSummary | null;
   rank: WallRankScore;
-}
-
-function Sparkline({ points, label }: { points: { x: number; y: number }[]; label: string }) {
-  if (points.length < 2) return <div className="h-10" aria-hidden="true" />;
-  const maxX = Math.max(REGULATION_SEC, ...points.map((p) => p.x));
-  const W = 240;
-  const H = 40;
-  const d = points
-    .map((p, i) => `${i === 0 ? 'M' : 'L'}${((p.x / maxX) * W).toFixed(1)},${((1 - p.y) * H).toFixed(1)}`)
-    .join(' ');
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="h-10 w-full" role="img" aria-label={label}>
-      <line x1={0} x2={W} y1={H / 2} y2={H / 2} stroke="currentColor" className="text-slate-700" strokeDasharray="3 3" />
-      <path d={d} fill="none" stroke="currentColor" className="text-emerald-400" strokeWidth={1.5} />
-    </svg>
-  );
 }
 
 const BADGE = 'rounded-full border px-2 py-0.5 font-mono text-[11px] sm:text-[10px]';
@@ -123,7 +119,7 @@ export const liveWallGameHref = (gameId: string): string =>
   `/matchups/?game=${encodeURIComponent(gameId)}&${LIVE_PARAM}=${encodeURIComponent(gameId)}`;
 
 function WallTile({ data }: { data: WallTileData }) {
-  const { tracked, live, wp, history, excitement, rank } = data;
+  const { tracked, live, hasProjection, wp, history, excitement, rank } = data;
   const lead = live.home.score - live.away.score;
   const possSide = live.situation?.possSide ?? null;
   const upset = wp == null ? null : upsetStatus(tracked.predicted_home_win_prob, live.state, wp, lead);
@@ -149,11 +145,12 @@ function WallTile({ data }: { data: WallTileData }) {
   );
 
   return (
+    <div className="motion-reduce:transition-none flex h-full flex-col rounded-xl border border-slate-800 bg-surface-raised transition-colors hover:border-emerald-500/40 hover:bg-slate-800/40">
     <Link
       href={liveWallGameHref(tracked.game_id)}
       data-testid={`wall-tile-${tracked.game_id}`}
       data-wall-score={rank.score.toFixed(4)}
-      className="motion-reduce:transition-none flex h-full flex-col gap-2 rounded-xl border border-slate-800 bg-surface-raised p-3.5 transition-colors hover:border-emerald-500/40 hover:bg-slate-800/40"
+      className="flex flex-1 flex-col gap-2 rounded-xl p-3.5"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1 space-y-0.5">
@@ -167,9 +164,11 @@ function WallTile({ data }: { data: WallTileData }) {
       </div>
 
       {wp == null ? (
-        <div className="flex items-center gap-1.5 font-mono text-[11px] text-slate-400">
+        <div className="flex items-center gap-1.5 font-mono text-[11px] text-slate-400" data-testid={`wall-wp-missing-${tracked.game_id}`}>
           <AlertTriangle className="h-3.5 w-3.5 flex-shrink-0" aria-hidden="true" />
-          No pre-game projection to start the live number from
+          {hasProjection
+            ? 'Live win probability not available: an input the model needs is missing'
+            : 'No pre-game projection to start the live number from'}
         </div>
       ) : (
         <div>
@@ -191,7 +190,7 @@ function WallTile({ data }: { data: WallTileData }) {
         </div>
       )}
 
-      <Sparkline points={history} label={`${tracked.home_team} win probability since this page opened`} />
+      {wp != null && <WpSparkline points={history} teamLabel={tracked.home_team} />}
 
       {live.situation && (live.situation.downDistance || live.situation.ballOn) && (
         <div className="font-mono text-[11px] text-slate-400" data-testid={`wall-situation-${tracked.game_id}`}>
@@ -237,13 +236,19 @@ function WallTile({ data }: { data: WallTileData }) {
         {excitement && (
           <span
             className={`${BADGE} flex items-center gap-1 border-slate-600 bg-slate-500/10 text-slate-300`}
-            title={`${excitement.tier} — win probability movement since this page opened`}
+            title={`${excitement.tier} — win probability movement over the last 10 min`}
           >
             <Sparkles className="h-3 w-3" aria-hidden="true" /> Swing {excitement.score.toFixed(1)}/10
           </span>
         )}
       </div>
     </Link>
+      {wp != null && (
+        <div className="px-3.5 pb-2">
+          <HowComputedLink testId={`wall-wp-how-${tracked.game_id}`} />
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -263,28 +268,51 @@ export function LiveWall({ games, sigma, wpModel, now, animate = true }: LiveWal
     return games.filter((g) => dates.has(g.game_date));
   }, [games, clientNow]);
   const ids = useMemo(() => today.map((g) => g.event_id), [today]);
-  const feed = useLiveScoreboard(ids);
+  const feed = useLiveScoreboard(ids, true, 'live');
 
-  // Win-probability history per game, in memory since the page opened. No extra
-  // requests: every point comes from a scoreboard poll the wall already made.
-  const historyRef = useRef<Record<string, { x: number; y: number }[]>>({});
+  // Win-probability history per game (front-office#353): the shared sessionStorage store, one
+  // point per scoreboard poll result the wall already made (no extra requests), the same history
+  // the /matchups cards use. A game the published data has finished is dropped.
+  const [, setHistoryVersion] = useState(0);
+  const tileWp = (tracked: LiveTrackedGame, live: LiveGame): number | null => {
+    const pm = pregameMargin(tracked, sigma);
+    return pm ? tileHomeWp(live, pm.margin, sigma, model) : null;
+  };
+  const pollPoint = useRef(tileWp);
+  pollPoint.current = tileWp;
+  const todayRef = useRef(today);
+  todayRef.current = today;
+  useEffect(() => {
+    if (feed.status !== 'ok' || feed.updatedAt == null) return;
+    let added = false;
+    for (const tracked of todayRef.current) {
+      const live = feed.games[tracked.event_id];
+      const phase = cardState(tracked, live).phase;
+      if (phase === 'published') {
+        dropGame(WP_HISTORY_SPORT, tracked.game_id);
+        continue;
+      }
+      if (!live || phase !== 'live') continue;
+      const wp = pollPoint.current(tracked, live);
+      if (wp == null) continue;
+      appendPoint(WP_HISTORY_SPORT, tracked.game_id, { t: feed.updatedAt, wp });
+      added = true;
+    }
+    if (added) setHistoryVersion((v) => v + 1);
+  }, [feed]);
 
   const tiles: WallTileData[] = [];
   for (const tracked of today) {
     const live = feed.games[tracked.event_id];
     if (!live || live.state !== 'in') continue;
-    const pm = pregameMargin(tracked, sigma);
-    const wp = pm ? tileHomeWp(live, pm.margin, sigma, model) : null;
-    const history = (historyRef.current[tracked.game_id] ??= []);
-    if (wp != null) {
-      const x = gameSecondsAt(live.period, live.clockSec);
-      const last = history[history.length - 1];
-      if (!last || last.x !== x || last.y !== wp) history.push({ x, y: wp });
-    }
-    const excitement = computeExcitementIndex(history);
+    const hasProjection = pregameMargin(tracked, sigma) != null;
+    const wp = tileWp(tracked, live);
+    const history = wp == null ? [] : readHistory(WP_HISTORY_SPORT, tracked.game_id);
+    const excitement = computeExcitementIndex(history.map((p) => ({ y: p.wp })));
     tiles.push({
       tracked,
       live,
+      hasProjection,
       wp,
       history,
       excitement,
@@ -393,6 +421,7 @@ export function LiveWall({ games, sigma, wpModel, now, animate = true }: LiveWal
         {feed.status === 'unavailable' && (
           <span data-testid="live-scores-unavailable" className="font-mono text-xs text-slate-400">{LIVE_SCORES_UNAVAILABLE}</span>
         )}
+        <span data-testid="live-credit" className="text-[11px] text-slate-500">{LIVE_CREDIT}</span>
       </div>
 
       {ordered.length === 0 ? (

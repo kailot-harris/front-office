@@ -53,6 +53,7 @@ async function setUp(page: Page) {
   // 21:30 ET on game day: after 06:00, so the page asks for exactly today's scoreboard.
   await page.clock.setFixedTime(new Date(`${g.gameday}T21:30:00-05:00`));
   await page.route('**/nav/switcher.json', (r) => r.fulfill({ json: switcherTable }));
+  await page.route('**/live-config.json', (r) => r.fulfill({ json: { enabled: true } }));
   const cors = { 'access-control-allow-origin': '*' };
   const scoreboard = {
     events: [

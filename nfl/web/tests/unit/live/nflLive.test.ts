@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import fixture from '../../fixtures/live/espn_summary_kc_la_final.json';
-import { adaptEvent, adaptScoreboard, adaptSummary, lastPlayFrom, parseClock, scoreboardPollMs, type LivePlay } from '@/lib/live/espnAdapter';
+import { adaptEvent, adaptScoreboard, adaptSummary, lastPlayFrom, parseClock, type LivePlay } from '@/lib/live/espnAdapter';
 import { formatClock, gameSecondsAt, periodLabel, periodStartGameSec } from '@/lib/live/liveClock';
-import { isClutch, liveHomeWp, marginNote, ONE_SCORE } from '@/lib/live/liveWp';
+import { isClutch, liveHomeWp, marginNote, ONE_SCORE } from '@/components/fo-shared/live/wp/nflLiveWp';
 import { keyMoments, RUN_MIN } from '@/lib/live/keyMoments';
 
 describe('NFL live clock', () => {
@@ -166,10 +166,8 @@ describe('ESPN adapter', () => {
     expect(adaptEvent(bad).ok).toBe(false);
     expect(adaptScoreboard({ nope: 1 }).ok).toBe(false);
   });
-  it('polls fast while live, slow at a break or before kickoff, and stops when all are final', () => {
-    expect(scoreboardPollMs([{ state: 'in', inBreak: false }])).toBe(15_000);
-    expect(scoreboardPollMs([{ state: 'in', inBreak: true }])).toBe(60_000);
-    expect(scoreboardPollMs([{ state: 'post', inBreak: false }])).toBeNull();
+  // Poll intervals moved to the shared budget (front-office#350, tests/unit/live/liveBudget.test.ts).
+  it('parses the game clock', () => {
     expect(parseClock('12:05')).toBe(725);
     expect(parseClock('nope')).toBeNull();
   });

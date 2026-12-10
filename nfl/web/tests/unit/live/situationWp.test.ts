@@ -23,8 +23,8 @@ import {
   type LiveWpModel,
   type ModelSpec,
   type XgbNode,
-} from '@/lib/live/situationWp';
-import { liveHomeWp, normCdf } from '@/lib/live/liveWp';
+} from '@/components/fo-shared/live/wp/nflSituationWp';
+import { liveHomeWp, normCdf } from '@/components/fo-shared/live/wp/nflLiveWp';
 
 const parsed = parseLiveWpModel(synthetic.model);
 if (!parsed.ok) throw new Error(`synthetic model failed the schema: ${parsed.error}`);
@@ -189,6 +189,17 @@ describe('situationHomeWp: variant choice and fallbacks', () => {
     expect(situationHomeWp(S1, base, { phase: 'pre', sigma: SIGMA })).toBe(normCdf(2 / SIGMA));
     expect(situationHomeWp(S1, base, { phase: 'post', sigma: SIGMA })).toBe(1);
     expect(situationHomeWp({ ...S2, lead: 0 }, base, { phase: 'post', sigma: SIGMA })).toBe(0.5);
+  });
+  it('gives no figure (null) when an input is missing, never a stand-in (front-office#352)', () => {
+    const none = { wp: null, source: null };
+    expect(situationHomeWpDetail({ ...S1, lead: null }, base, { phase: 'in', sigma: SIGMA })).toEqual(none);
+    expect(situationHomeWpDetail({ ...S1, pregameMargin: null }, base, { phase: 'in', sigma: SIGMA })).toEqual(none);
+    expect(situationHomeWpDetail({ ...S1, clockSec: null, down: null }, null, { phase: 'in', sigma: SIGMA })).toEqual(none);
+    // The score-and-clock path needs sigma; a missing or invalid one is no figure, not a default.
+    expect(situationHomeWp({ ...S1, down: null }, base, { phase: 'in', sigma: null })).toBeNull();
+    expect(situationHomeWp(S1, null, { phase: 'in', sigma: 0 })).toBeNull();
+    expect(liveHomeWp({ state: 'in', lead: 3, period: null, clockSec: 600, margin: 2, sigma: SIGMA })).toBeNull();
+    expect(normCdf(Number.NaN)).toBeNull();
   });
 });
 

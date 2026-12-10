@@ -1,4 +1,5 @@
 import React, { Suspense } from 'react';
+import { pickFromMargin } from '@/lib/live/cardState';
 import {
   getLiveAccountability,
   getLiveEventIds,
@@ -44,6 +45,8 @@ export default function MatchupsPage() {
       away_team: m.away_team,
       predicted_margin: m.projected_margin,
       predicted_home_win_prob: m.home_win_prob,
+      predicted_winner: pickFromMargin(m.projected_margin, m.home_team, m.away_team),
+      is_completed: m.is_completed === true,
     }));
 
   // Local simulator only: pretend "today" is this ET date (YYYY-MM-DD). Never set in a deployed build.

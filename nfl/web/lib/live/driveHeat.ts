@@ -49,14 +49,14 @@ export interface DriveHeatResult {
 }
 
 const point = (p: LivePlay): DriveHeatPoint => ({ period: p.period, clockSec: p.clockSec, gameSec: gameSecondsAt(p.period, p.clockSec) });
-const finite = (x: number | undefined): x is number => typeof x === 'number' && Number.isFinite(x);
+const finite = (x: number | null | undefined): x is number => typeof x === 'number' && Number.isFinite(x);
 
 export function driveHeat(
   drives: readonly LiveDrive[],
   plays: readonly LivePlay[],
-  homeWps: readonly number[],
+  homeWps: readonly (number | null)[],
   homeId: string,
-  kickoffHomeWp: number,
+  kickoffHomeWp: number | null,
 ): DriveHeatResult {
   const sorted = [...plays].sort((a, b) => a.order - b.order);
   // First and last index (in game order) of each drive's plays.

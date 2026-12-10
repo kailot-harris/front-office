@@ -23,7 +23,7 @@ import type { RushIndex } from './rusherLanes';
 import type { CoverageIndex } from './coverageDefenders';
 import type { MomentumPayload } from './momentumTypes';
 import type { MomentumMethodologyPayload } from './momentumMethodologyTypes';
-import { parseLiveWpModel, type LiveWpModel } from './live/situationWp';
+import { parseLiveWpModel, type LiveWpModel } from '@/components/fo-shared/live/wp/nflSituationWp';
 import { parseLiveQbRosters, type LiveQbRosters } from './live/qbChange';
 import type { AccountabilityGameInput } from './live/accountability';
 import { seasonLinesFromExport, type SeasonLine } from './live/hotCold';

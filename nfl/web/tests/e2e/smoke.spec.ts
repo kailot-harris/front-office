@@ -120,6 +120,8 @@ for (const route of SCOPED_ROUTES) {
       // The sport switcher table (front-office#212) is served by the aggregator,
       // not this app; stand in for it the way production serves it.
       await page.route('**/nav/switcher.json', (r) => r.fulfill({ json: switcherTable }));
+      // The site-wide live switch (front-office#350) is served by the aggregator at the site root.
+      await page.route('**/live-config.json', (r) => r.fulfill({ json: { enabled: true } }));
       // On game days the live companion polls ESPN's public feed from the
       // browser. Keep this test off the live network: an ESPN outage or a
       // blocked CI runner would otherwise fail a route that rendered fine.
@@ -225,7 +227,7 @@ test.describe('navigation', () => {
 /**
  * ESPN live-score failure (front-office#268). The "Live today" panel reads ESPN's scoreboard from
  * the browser. When ESPN fails (a network error, or an error response with no CORS header), the
- * page retries once, then keeps the published results with a muted note and logs nothing. The
+ * page backs off (front-office#350), keeps the published results with a muted note and logs nothing. The
  * clock is pinned to a day with tracked games so the feed runs.
  */
 test.describe('Live scores: ESPN failure fallback (front-office#268)', () => {
@@ -247,6 +249,7 @@ test.describe('Live scores: ESPN failure fallback (front-office#268)', () => {
     // 19:00 ET: after 06:00, so the page asks for exactly one scoreboard date.
     await page.clock.setFixedTime(new Date(`${trackedDate}T19:00:00-05:00`));
     await page.route('**/nav/switcher.json', (r) => r.fulfill({ json: switcherTable }));
+    await page.route('**/live-config.json', (r) => r.fulfill({ json: { enabled: true } }));
   });
 
   /**
@@ -272,7 +275,7 @@ test.describe('Live scores: ESPN failure fallback (front-office#268)', () => {
     return Object.assign(messages, { browserNetworkLines });
   };
 
-  test('a failed ESPN fetch is retried once, then shows the fallback line with no console errors', async ({ page }) => {
+  test('a failed ESPN fetch is not retried at once (backoff, front-office#350) and shows the fallback line with no console errors', async ({ page }) => {
     const messages = watchConsole(page);
     const requests: string[] = [];
     await page.route(ESPN_SCOREBOARD, (r) => {
@@ -289,8 +292,8 @@ test.describe('Live scores: ESPN failure fallback (front-office#268)', () => {
 
     const ymd = trackedDate.replace(/-/g, '');
     expect(requests.every((u) => u.includes(`dates=${ymd}`)), requests.join('\n')).toBe(true);
-    // One request plus one retry.
-    expect(requests).toHaveLength(2);
+    // One request; the next try waits 30 s (front-office#350).
+    expect(requests).toHaveLength(1);
     expect([...messages], 'console errors or warnings from the page').toEqual([]);
     // At most Chrome's own network line per failed request, nothing more.
     expect(messages.browserNetworkLines.length).toBeLessThanOrEqual(requests.length);

@@ -10,7 +10,7 @@
  * number.
  */
 import { z } from 'zod';
-import type { GamePhase } from '@/lib/live/liveWp';
+import type { GamePhase } from '@/components/fo-shared/live/wp/nflLiveWp';
 
 export const ESPN_DEFAULT_BASE = 'https://site.api.espn.com';
 const NFL_PATH = '/apis/site/v2/sports/football/nfl';
@@ -583,11 +583,5 @@ export function scoreboardDates(now: Date): string[] {
   return [today];
 }
 
-/** Next poll delay for the scoreboard, from the games being tracked (null = stop). */
-export function scoreboardPollMs(games: readonly Pick<LiveGame, 'state' | 'inBreak'>[]): number | null {
-  if (games.length === 0) return 60_000;
-  if (games.some((g) => g.state === 'in' && !g.inBreak)) return 15_000;
-  if (games.some((g) => g.state === 'in' || g.state === 'pre')) return 60_000;
-  return null;
-}
-export const SUMMARY_POLL_MS = 30_000;
+// Poll intervals now come from the shared request budget (components/fo-shared/liveBudget.js,
+// front-office#350); see components/live/useLiveFeed.ts.

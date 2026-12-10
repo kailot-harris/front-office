@@ -240,7 +240,8 @@ export function keyMoments(
     const scored = dHome !== 0 || dAway !== 0;
     if (p.turnover) turnovers.push({ seq: p.seq, period: p.period, clockSec: p.clockSec, text: p.text, teamId: p.teamId });
 
-    if (scored || (situational && !NOISE_TYPE.test(p.type))) {
+    // A swing needs a real probability before and after the play; a missing one is never estimated.
+    if ((scored || (situational && !NOISE_TYPE.test(p.type))) && wp != null && prevWp != null) {
       const kind = playKind(p, Math.abs(dHome) + Math.abs(dAway), sorted[i + 1] ?? null);
       const delta = wp - prevWp;
       swings.push({ seq: p.seq, kind, period: p.period, clockSec: p.clockSec, text: p.text, delta, wpAfter: wp, homeScore: p.homeScore, awayScore: p.awayScore });
