@@ -15,6 +15,29 @@ primary checkout, so:
 which stashes (never discards) and fails loudly if it can't restore `main`.
 Background and follow-ups: issue #105.
 
+## Sport nav changes: the subtree-pull nav gate (#410)
+
+A sport that adds, removes or renames a page needs a matching aggregator
+change: `nav/switcher.json`, the page counts
+(`node tools/fill_page_counts.mjs --write .`), or the same `navOrder.ts` edit
+in the other sports. `.github/workflows/sync-sports.yml` runs
+`tools/check_sport_nav_sync.mjs` and `tools/test_switcher_table.mjs` after
+each sport's subtree pull. If that pull makes them fail in a new way, it is
+not pushed to `main`. It goes to a `sync/nav-hold-<sport>` branch with a pull
+request instead, and the other sports keep syncing and deploying.
+
+- **To release a held sport:** push the aggregator change to that PR's branch,
+  check that both scripts pass, and merge. Don't edit `nav/switcher.json` for
+  a sport change on `main` before its pull lands, because that breaks `main`
+  the other way. The PR is opened with the workflow token, so its CI starts
+  only after the first push from a person or an agent.
+- **Never force-push a `sync/nav-hold-*` branch.** The workflow doesn't either.
+  Newer sport commits wait on the sport repo and are pulled by the first sync
+  after the PR merges.
+- **If `main` already fails the nav checks** in exactly the same way before a
+  pull, the pull goes ahead as before, because holding it would not make
+  `main` deployable.
+
 ## Betting-term policy
 
 Owner decisions 2026-12-03 and 2026-12-04 (issue #250). The site shows no
