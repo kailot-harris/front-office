@@ -1,0 +1,428 @@
+{
+  "schema_version": 1,
+  "sport": "nba",
+  "season": 2027,
+  "season_label": "2026-27",
+  "generated_at": "2027-04-29T12:00:00Z",
+  "status": "in_progress",
+  "regular_season_complete": true,
+  "play_in": {
+    "games": [
+      {
+        "game_id": "401899001",
+        "conference": "East",
+        "game_date": "2027-04-14",
+        "tipoff": "2027-04-14T23:00:00Z",
+        "state": "final",
+        "home": {
+          "team": "MIA",
+          "name": "Miami Heat",
+          "conference": "East",
+          "record": "42-40"
+        },
+        "away": {
+          "team": "CHA",
+          "name": "Charlotte Hornets",
+          "conference": "East",
+          "record": "41-41"
+        },
+        "home_score": 105,
+        "away_score": 100,
+        "winner": "MIA",
+        "forecast": {
+          "home_win_probability": 0.62,
+          "generated_at": "2027-04-14T10:00:00Z"
+        },
+        "forecast_correct": true
+      },
+      {
+        "game_id": "401899002",
+        "conference": "West",
+        "game_date": "2027-04-15",
+        "tipoff": "2027-04-15T02:00:00Z",
+        "state": "final",
+        "home": {
+          "team": "MIN",
+          "name": "Minnesota Timberwolves",
+          "conference": "West",
+          "record": "49-33"
+        },
+        "away": {
+          "team": "PHX",
+          "name": "Phoenix Suns",
+          "conference": "West",
+          "record": "45-37"
+        },
+        "home_score": 99,
+        "away_score": 104,
+        "winner": "PHX",
+        "forecast": null,
+        "forecast_correct": null
+      }
+    ]
+  },
+  "rounds": [
+    {
+      "code": "R1",
+      "key": "first_round",
+      "label": "First Round",
+      "series": [
+        {
+          "series_id": "2027_BOS_NYK",
+          "conference": "East",
+          "state": "complete",
+          "team_a": {
+            "team": "BOS",
+            "name": "Boston Celtics",
+            "conference": "East",
+            "record": "58-24"
+          },
+          "team_b": {
+            "team": "NYK",
+            "name": "New York Knicks",
+            "conference": "East",
+            "record": "50-32"
+          },
+          "wins_a": 4,
+          "wins_b": 1,
+          "winner": "BOS",
+          "first_game_tipoff": "2027-04-18T17:00:00Z",
+          "games": [
+            {
+              "game_id": "401900001",
+              "game_number": 1,
+              "game_date": "2027-04-18",
+              "tipoff": "2027-04-18T17:00:00Z",
+              "state": "final",
+              "home_team": "BOS",
+              "away_team": "NYK",
+              "home_score": 110,
+              "away_score": 100,
+              "winner": "BOS"
+            },
+            {
+              "game_id": "401900002",
+              "game_number": 2,
+              "game_date": "2027-04-20",
+              "tipoff": "2027-04-20T23:00:00Z",
+              "state": "final",
+              "home_team": "BOS",
+              "away_team": "NYK",
+              "home_score": 108,
+              "away_score": 101,
+              "winner": "BOS"
+            },
+            {
+              "game_id": "401900003",
+              "game_number": 3,
+              "game_date": "2027-04-23",
+              "tipoff": "2027-04-23T23:00:00Z",
+              "state": "final",
+              "home_team": "NYK",
+              "away_team": "BOS",
+              "home_score": 112,
+              "away_score": 99,
+              "winner": "NYK"
+            },
+            {
+              "game_id": "401900004",
+              "game_number": 4,
+              "game_date": "2027-04-25",
+              "tipoff": "2027-04-25T23:00:00Z",
+              "state": "final",
+              "home_team": "NYK",
+              "away_team": "BOS",
+              "home_score": 97,
+              "away_score": 104,
+              "winner": "BOS"
+            },
+            {
+              "game_id": "401900005",
+              "game_number": 5,
+              "game_date": "2027-04-28",
+              "tipoff": "2027-04-28T23:00:00Z",
+              "state": "final",
+              "home_team": "BOS",
+              "away_team": "NYK",
+              "home_score": 115,
+              "away_score": 105,
+              "winner": "BOS"
+            }
+          ],
+          "prediction": {
+            "team_a_win_probability": 0.71,
+            "expected_games": 5.6,
+            "generated_at": "2027-04-17T12:00:00Z"
+          },
+          "prediction_correct": true
+        },
+        {
+          "series_id": "2027_CLE_ORL",
+          "conference": "East",
+          "state": "complete",
+          "team_a": {
+            "team": "CLE",
+            "name": "Cleveland Cavaliers",
+            "conference": "East",
+            "record": "55-27"
+          },
+          "team_b": {
+            "team": "ORL",
+            "name": "Orlando Magic",
+            "conference": "East",
+            "record": "44-38"
+          },
+          "wins_a": 0,
+          "wins_b": 4,
+          "winner": "ORL",
+          "first_game_tipoff": "2027-04-19T17:00:00Z",
+          "games": [
+            {
+              "game_id": "401900011",
+              "game_number": 1,
+              "game_date": "2027-04-19",
+              "tipoff": "2027-04-19T17:00:00Z",
+              "state": "final",
+              "home_team": "CLE",
+              "away_team": "ORL",
+              "home_score": 95,
+              "away_score": 100,
+              "winner": "ORL"
+            },
+            {
+              "game_id": "401900012",
+              "game_number": 2,
+              "game_date": "2027-04-21",
+              "tipoff": "2027-04-21T23:00:00Z",
+              "state": "final",
+              "home_team": "CLE",
+              "away_team": "ORL",
+              "home_score": 98,
+              "away_score": 101,
+              "winner": "ORL"
+            },
+            {
+              "game_id": "401900013",
+              "game_number": 3,
+              "game_date": "2027-04-24",
+              "tipoff": "2027-04-24T23:00:00Z",
+              "state": "final",
+              "home_team": "ORL",
+              "away_team": "CLE",
+              "home_score": 99,
+              "away_score": 90,
+              "winner": "ORL"
+            },
+            {
+              "game_id": "401900014",
+              "game_number": 4,
+              "game_date": "2027-04-26",
+              "tipoff": "2027-04-26T23:00:00Z",
+              "state": "final",
+              "home_team": "ORL",
+              "away_team": "CLE",
+              "home_score": 101,
+              "away_score": 99,
+              "winner": "ORL"
+            }
+          ],
+          "prediction": {
+            "team_a_win_probability": 0.66,
+            "expected_games": 5.8,
+            "generated_at": "2027-04-17T12:00:00Z"
+          },
+          "prediction_correct": false
+        },
+        {
+          "series_id": "2027_OKC_PHX",
+          "conference": "West",
+          "state": "in_progress",
+          "team_a": {
+            "team": "OKC",
+            "name": "Oklahoma City Thunder",
+            "conference": "West",
+            "record": "64-18"
+          },
+          "team_b": {
+            "team": "PHX",
+            "name": "Phoenix Suns",
+            "conference": "West",
+            "record": "45-37"
+          },
+          "wins_a": 2,
+          "wins_b": 1,
+          "winner": null,
+          "first_game_tipoff": "2027-04-19T00:00:00Z",
+          "games": [
+            {
+              "game_id": "401900021",
+              "game_number": 1,
+              "game_date": "2027-04-19",
+              "tipoff": "2027-04-19T00:00:00Z",
+              "state": "final",
+              "home_team": "OKC",
+              "away_team": "PHX",
+              "home_score": 120,
+              "away_score": 99,
+              "winner": "OKC"
+            },
+            {
+              "game_id": "401900022",
+              "game_number": 2,
+              "game_date": "2027-04-21",
+              "tipoff": "2027-04-21T02:00:00Z",
+              "state": "final",
+              "home_team": "OKC",
+              "away_team": "PHX",
+              "home_score": 118,
+              "away_score": 104,
+              "winner": "OKC"
+            },
+            {
+              "game_id": "401900023",
+              "game_number": 3,
+              "game_date": "2027-04-24",
+              "tipoff": "2027-04-24T02:00:00Z",
+              "state": "final",
+              "home_team": "PHX",
+              "away_team": "OKC",
+              "home_score": 110,
+              "away_score": 101,
+              "winner": "PHX"
+            },
+            {
+              "game_id": "401900024",
+              "game_number": 4,
+              "game_date": "2027-04-30",
+              "tipoff": "2027-04-30T02:00:00Z",
+              "state": "scheduled",
+              "home_team": "PHX",
+              "away_team": "OKC",
+              "home_score": null,
+              "away_score": null,
+              "winner": null
+            }
+          ],
+          "prediction": {
+            "team_a_win_probability": 0.83,
+            "expected_games": 5.1,
+            "generated_at": "2027-04-17T12:00:00Z"
+          },
+          "prediction_correct": null
+        },
+        {
+          "series_id": "2027_DEN_MIN",
+          "conference": "West",
+          "state": "in_progress",
+          "team_a": {
+            "team": "DEN",
+            "name": "Denver Nuggets",
+            "conference": "West",
+            "record": "53-29"
+          },
+          "team_b": {
+            "team": "MIN",
+            "name": "Minnesota Timberwolves",
+            "conference": "West",
+            "record": "49-33"
+          },
+          "wins_a": 0,
+          "wins_b": 1,
+          "winner": null,
+          "first_game_tipoff": "2027-04-20T02:00:00Z",
+          "games": [
+            {
+              "game_id": "401900031",
+              "game_number": 1,
+              "game_date": "2027-04-20",
+              "tipoff": "2027-04-20T02:00:00Z",
+              "state": "final",
+              "home_team": "DEN",
+              "away_team": "MIN",
+              "home_score": 101,
+              "away_score": 111,
+              "winner": "MIN"
+            },
+            {
+              "game_id": "401900032",
+              "game_number": 2,
+              "game_date": "2027-04-30",
+              "tipoff": "2027-04-30T02:30:00Z",
+              "state": "scheduled",
+              "home_team": "DEN",
+              "away_team": "MIN",
+              "home_score": null,
+              "away_score": null,
+              "winner": null
+            }
+          ],
+          "prediction": null,
+          "prediction_correct": null
+        }
+      ]
+    },
+    {
+      "code": "R2",
+      "key": "conference_semifinals",
+      "label": "Conference Semifinals",
+      "series": []
+    },
+    {
+      "code": "CF",
+      "key": "conference_finals",
+      "label": "Conference Finals",
+      "series": []
+    },
+    {
+      "code": "FIN",
+      "key": "finals",
+      "label": "NBA Finals",
+      "series": []
+    }
+  ],
+  "summary": {
+    "play_in_games": 2,
+    "play_in_final": 2,
+    "play_in_graded": 1,
+    "play_in_correct": 1,
+    "series_total": 4,
+    "series_complete": 2,
+    "series_graded": 2,
+    "series_correct": 1
+  },
+  "prediction_log": [
+    {
+      "series_id": "2027_BOS_NYK",
+      "team_a": "BOS",
+      "team_b": "NYK",
+      "team_a_win_probability": 0.71,
+      "expected_games": 5.6,
+      "generated_at": "2027-04-17T12:00:00Z",
+      "first_game_tipoff": "2027-04-18T17:00:00Z",
+      "model": "playoff_simulator",
+      "model_inputs_generated_at": "2027-04-17T09:00:00Z"
+    },
+    {
+      "series_id": "2027_CLE_ORL",
+      "team_a": "CLE",
+      "team_b": "ORL",
+      "team_a_win_probability": 0.66,
+      "expected_games": 5.8,
+      "generated_at": "2027-04-17T12:00:00Z",
+      "first_game_tipoff": "2027-04-19T17:00:00Z",
+      "model": "playoff_simulator",
+      "model_inputs_generated_at": "2027-04-17T09:00:00Z"
+    },
+    {
+      "series_id": "2027_OKC_PHX",
+      "team_a": "OKC",
+      "team_b": "PHX",
+      "team_a_win_probability": 0.83,
+      "expected_games": 5.1,
+      "generated_at": "2027-04-17T12:00:00Z",
+      "first_game_tipoff": "2027-04-19T00:00:00Z",
+      "model": "playoff_simulator",
+      "model_inputs_generated_at": "2027-04-17T09:00:00Z"
+    }
+  ]
+}

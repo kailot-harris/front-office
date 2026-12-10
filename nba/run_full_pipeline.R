@@ -252,6 +252,14 @@ run_stage("tools/build_forecast_ledger.R", "Append Forecast Ledger (genuine vs b
           call_fn = "run_build_forecast_ledger",
           output = WEB_JSON_FORECAST_LEDGER)
 
+# 8.53. Postseason bracket (export_postseason.R, front-office#288). Must run after
+# the schedule refresh (3.9), playoff_simulator.R (7: playoff_series_matchups.json team
+# profiles) and the forecast ledger (8.52: play-in games are graded on genuine rows).
+# Series predictions are recorded only before Game 1 and carried forward unchanged.
+run_stage("export_postseason.R", "Export Postseason Bracket (postseason.json)",
+          call_fn = "run_export_postseason",
+          output = WEB_JSON_POSTSEASON, strict_output = TRUE)
+
 # 8.55. Refresh the season team-box cache BEFORE TreeSHAP (issue #171). The SHAP engine
 # computes prior-games counts from cache/matchups_team_box_<season>.rds, which was
 # previously refreshed only by stage 9 (after SHAP), leaving SHAP one day stale.

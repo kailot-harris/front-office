@@ -131,6 +131,13 @@ export const ROUTES: RouteSpec[] = [
     expectsSearch: false,
   },
   {
+    path: '/postseason',
+    title: 'NBA Postseason',
+    heading: 'Postseason',
+    dataMarkers: ['ESPN schedule and results via hoopR'],
+    expectsSearch: false,
+  },
+  {
     path: '/diagnostics',
     title: 'Modeling Diagnostics & Calibration',
     heading: 'Modeling Diagnostics',

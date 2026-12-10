@@ -257,6 +257,10 @@ WEB_JSON_CLUTCH_LEVERAGE_METRICS     <- file.path(WEB_DATA_DIR, "clutch_leverage
 WEB_JSON_MATCHUPS_SLATES             <- file.path(WEB_DATA_DIR, "matchups_slates.json")
 WEB_GAMES_DIR                        <- file.path(WEB_DATA_DIR, "games")
 WEB_JSON_PLAYOFF_SERIES_MATCHUPS     <- file.path(WEB_DATA_DIR, "playoff_series_matchups.json")
+# Postseason page (front-office#288): the real play-in and playoff bracket for
+# MATCHUPS_HOOPR_SEASON with frozen series predictions, written by export_postseason.R
+# (Stage 8.53). Declared as that stage's own strict output, not a WEB_DATA_FILES member.
+WEB_JSON_POSTSEASON                  <- file.path(WEB_DATA_DIR, "postseason.json")
 WEB_JSON_LANDING_DIGEST              <- file.path(WEB_DATA_DIR, "landing_digest.json")
 WEB_JSON_MOMENTUM_BOARD              <- file.path(WEB_DATA_DIR, "momentum_board.json")
 # League leaders panel on /players (NBA_analytics#254), written by build_player_leaders.R

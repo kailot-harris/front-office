@@ -4,6 +4,7 @@ import { TeamProjection, PlayerProjection, ModelMetadata, ModelDiagnostics, Vari
 import { MatchupsDataset, MatchupGame } from './matchupTypes';
 import { seasonLinesFromLeaders } from './live/hotCold';
 import type { VisualMediaIndexEntry } from './visualMedia';
+import type { PostseasonDataset } from './postseason/types';
 
 export function getTeamsData(): TeamProjection[] {
   const filePath = path.join(process.cwd(), 'public', 'data', 'projections_season_teams.json');
@@ -34,6 +35,13 @@ export function getVariantComparison(): VariantComparison | null {
   const filePath = path.join(process.cwd(), 'public', 'data', 'variant_comparison.json');
   if (!fs.existsSync(filePath)) return null;
   return JSON.parse(fs.readFileSync(filePath, 'utf-8')) as VariantComparison;
+}
+
+/** The real play-in and playoff bracket (front-office#288); null until export_postseason.R has written it. */
+export function getPostseason(): PostseasonDataset | null {
+  const filePath = path.join(process.cwd(), 'public', 'data', 'postseason.json');
+  if (!fs.existsSync(filePath)) return null;
+  return JSON.parse(fs.readFileSync(filePath, 'utf-8')) as PostseasonDataset;
 }
 
 /** Per-game weekly matchup slates: see build_matchups_dataset.R and lib/matchupTypes.ts. */
