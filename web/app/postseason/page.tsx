@@ -9,9 +9,9 @@ import { DataFreshness, payloadGeneratedAt } from '@/components/DataFreshness';
 import { DATA_SOURCES } from '@/lib/dataSources';
 
 export const metadata: Metadata = {
-  title: 'Postseason Bracket, Bullpen & Tactical Hub',
+  title: 'Postseason',
   description:
-    '12-team MLB Postseason Monte Carlo advancement probabilities (WC/DS/LCS/WS), bullpen workload diagnostics, and tactical matchup advantage metrics.',
+    'The 12-team MLB postseason bracket: the World Series games and results, and simulated advancement chances by round (WC/DS/LCS/WS).',
 };
 
 export default function PostseasonPage() {
@@ -33,21 +33,19 @@ export default function PostseasonPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl font-black tracking-tight text-white flex items-center gap-3">
-              <span><span className="text-sky-400">MLB</span> Postseason Bracket, Bullpen & Tactical Hub</span>
+              <span><span className="text-sky-400">MLB</span> Postseason</span>
             </h1>
             <DataFreshness generatedAt={payloadGeneratedAt(data)} source={DATA_SOURCES.postseason} />
             <p className="text-slate-400 text-sm mt-1">
-              Postseason: advancement chances by round, bullpen workload and matchups.{' '}
+              The 12-team bracket: World Series games and results, and advancement chances by round.{' '}
               <MethodologyLink href="/methodology/#postseason" />
             </p>
             <div className="max-w-xl mt-4">
               <HowToRead pageKey="postseason">
                 Advancement odds compound round over round, so a team&apos;s World Series
                 probability is always lower than its Wild Card win probability — it&apos;s the
-                chance of winning every round in sequence. The bullpen tab flags relievers at
-                risk of fatigue-driven decline, and the tactical tab breaks down projected
-                matchup edges like <GlossaryTerm term="HCA" /> and starting-pitcher{' '}
-                <GlossaryTerm term="rGS" /> between any two potential playoff opponents.
+                chance of winning every round in sequence. Seeds 1 and 2 skip the Wild Card
+                Series; <GlossaryTerm term="HCA" /> goes to the higher seed.
               </HowToRead>
             </div>
           </div>
@@ -55,7 +53,7 @@ export default function PostseasonPage() {
         <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-sky-400 via-sky-500/40 to-transparent" />
       </div>
 
-      <PostseasonOpsClient data={data} worldSeries={worldSeries} worldSeriesMatchups={worldSeriesMatchups} />
+      <PostseasonOpsClient data={{ bracket: data.bracket }} worldSeries={worldSeries} worldSeriesMatchups={worldSeriesMatchups} />
     </div>
   );
 }

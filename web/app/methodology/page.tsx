@@ -88,8 +88,8 @@ export default function MethodologyHubPage() {
 
       <MethodologySection id="postseason" title="Postseason">
         <p>
-          12-team MLB Postseason Monte Carlo advancement probabilities (WC/DS/LCS/WS), 30-club bullpen workload
-          diagnostics, and tactical matchup advantage metrics.
+          12-team MLB Postseason Monte Carlo advancement probabilities (WC/DS/LCS/WS). Bullpen workload
+          is on the Rotation &amp; Bullpen page.
         </p>
       </MethodologySection>
 

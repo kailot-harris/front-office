@@ -40,6 +40,7 @@ export const ALL_PAGE_PATHS: string[] = [
   '/playoffs',
   '/postseason',
   '/retrospective',
+  '/rotation-bullpen',
   '/spatial',
   '/teams',
   '/teams/ARI', // one team page stands in for app/teams/[team]
