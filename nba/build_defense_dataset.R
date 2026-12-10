@@ -55,6 +55,11 @@ suppressPackageStartupMessages({
 # Source global config
 config_path <- if (file.exists("config.R")) "config.R" else "../config.R"
 source(config_path)
+# Percentile and z-score convention ZS-1 (front-office#383): adds
+# <stat>PercentileLeague / ZLeague / PercentilePosition / ZPosition to each
+# profile and a top-level standard_scores block. No existing value changes.
+source(file.path(dirname(config_path), "R", "standard_scores.R"))
+source(file.path(dirname(config_path), "R", "clutch_defense_standard_scores.R"))
 
 cat(">>> [DEFENSIVE METRICS] Initializing Defensive Versatility & Coverage Engine...\n")
 
@@ -338,6 +343,16 @@ defense_payload <- list(
   rapmSeason = if (is.na(rapm_season)) NULL else rapm_season,
   profiles = defensive_profiles
 )
+# ZS-1 standard scores (front-office#383): JSON only; the RDS cache below (read
+# by build_player_dna_dataset.R) keeps the profiles as before. Season minutes
+# for the rim stats come from the published player_leaders.json.
+defense_payload <- cd_ss_attach_from_files(
+  defense_payload, CD_SS_DEFENSE_STATS,
+  methodology_json = WEB_JSON_LEADER_METHODOLOGY,
+  defensive_json = file.path(dirname(config_path), "docs", "research",
+                             "defensive_reliability_study_results.json"),
+  leaders_json = WEB_JSON_PLAYER_LEADERS)
+attr(defense_payload, "cd_sources") <- NULL
 jsonlite::write_json(defense_payload, output_json, pretty = TRUE, auto_unbox = TRUE, na = "null")
 cat(sprintf(">>> [SUCCESS] Wrote %d Defensive profiles to '%s'.\n", length(defensive_profiles), output_json))
 

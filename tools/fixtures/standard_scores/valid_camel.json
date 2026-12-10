@@ -1,0 +1,43 @@
+{
+  "meta": {
+    "season": "2026",
+    "standard_scores": {
+      "convention_version": 1,
+      "season": "2026",
+      "outlier_abs_z": 2.0,
+      "stats": {
+        "clutchTsPct": {
+          "z_type": "logit",
+          "lower_is_better": false,
+          "peer_groups": { "league": 96, "position": { "QB": 32, "RB": 64 } },
+          "sample_unit": "dropbacks",
+          "sample_minimum": 150,
+          "split_half_agreement": 0.74,
+          "status": "ranked"
+        }
+      }
+    }
+  },
+  "players": [
+    {
+      "playerId": "fixture-q1",
+      "positionGroup": "QB",
+      "position": "QB",
+      "clutchTsPct": 0.612,
+      "praZscore": 1.234,
+      "clutchTsPctPercentileLeague": 88.0,
+      "clutchTsPctZLeague": 1.17,
+      "clutchTsPctPercentilePosition": 81.3,
+      "clutchTsPctZPosition": 0.9
+    },
+    {
+      "playerId": "fixture-r1",
+      "position": "RB",
+      "clutchTsPct": 0.401,
+      "clutchTsPctPercentileLeague": 0.5,
+      "clutchTsPctZLeague": -2.4,
+      "clutchTsPctPercentilePosition": 1.6,
+      "clutchTsPctZPosition": -2.12
+    }
+  ]
+}

@@ -73,6 +73,15 @@
  *      deployed ledger (fetched read-only from the live site). A sport with no
  *      ledger yet only warns. Contract: docs/forecast-ledger.md.
  *
+ *   7. Standard scores (#381): runs scripts/standard_scores_check.mjs over
+ *      every published JSON under each sport's `web/public/data/` (recursive)
+ *      that carries a `standard_scores` block (ZS-1 convention, section 3.6
+ *      of docs/zscore-convention.md): block schema
+ *      (schemas/standard_scores.schema.json), percentile in (0, 100) to 1 dp,
+ *      z finite to 2 dp, null unless the stat is ranked, null for peer groups
+ *      under 10, every new field's stat listed in the block, key names.
+ *      Files without the block are skipped.
+ *
  * Warn-only (never fails the build):
  *   - Accessibility findings are explicitly out of scope here per #98's
  *     acceptance criteria ("should not block on accessibility findings from
@@ -91,6 +100,7 @@ import { fileURLToPath } from 'node:url';
 
 import { checkForecastLedgers } from './forecast_ledger_check.mjs';
 import { checkWpaFiles } from './wpa_check.mjs';
+import { checkStandardScoresFiles } from './standard_scores_check.mjs';
 import { buildSearchIndexFromRepo, INDEX_FILE } from '../tools/build_search_index.mjs';
 
 const ROOT_DIR = process.cwd();
@@ -357,8 +367,8 @@ export function checkBettingTerms(rootDir = ROOT_DIR) {
 }
 
 async function main() {
-  console.log('=== Pre-publish gate (#98, #108, #250, #298, #342) ===');
-  console.log('Hard gates: uncommitted drift, synthetic-data flags, fabrication idioms, betting terms, forecast ledger, Win Probability Added contract.');
+  console.log('=== Pre-publish gate (#98, #108, #250, #298, #342, #381) ===');
+  console.log('Hard gates: uncommitted drift, synthetic-data flags, fabrication idioms, betting terms, forecast ledger, Win Probability Added contract, standard scores.');
   console.log('Warn-only: accessibility (not run by this script; see #96).');
   console.log('');
 
@@ -459,6 +469,22 @@ async function main() {
       continue;
     } else {
       console.log(`OK: Win Probability Added files for ${r.sport} are valid (${r.gamesChecked} game file(s)).`);
+    }
+    for (const w of r.warnings) console.log(`  WARN: ${w}`);
+  }
+
+  // --- Gate 7: standard scores block and fields (#381) ----------------
+  const zsGate = checkStandardScoresFiles(ROOT_DIR);
+  for (const r of zsGate.sports) {
+    if (r.status === 'failed') {
+      blocked = true;
+      console.log(`BLOCKED: gate 7 standard scores for ${r.sport} failed (${r.errors.length} error(s)):`);
+      for (const e of r.errors.slice(0, 40)) console.log(`  ${e}`);
+      if (r.errors.length > 40) console.log(`  ... and ${r.errors.length - 40} more`);
+    } else if (r.status === 'none') {
+      console.log(`OK: gate 7 standard scores for ${r.sport}: none of ${r.filesScanned} published JSON file(s) carries a standard_scores block (nothing to check).`);
+    } else {
+      console.log(`OK: gate 7 standard scores for ${r.sport}: ${r.filesWithBlock} file(s) with a standard_scores block are valid.`);
     }
     for (const w of r.warnings) console.log(`  WARN: ${w}`);
   }

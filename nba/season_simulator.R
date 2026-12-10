@@ -1127,6 +1127,19 @@ player_projections <- player_projections %>%
 cat(sprintf("      Generated projections for %d rotation players. Outlier players flagged: %d\n",
             nrow(player_projections), sum(player_projections$is_outlier)))
 
+# ZS-1 percentile and z on the projected values (front-office#383): adds
+# proj_pra and <key>_percentile_league / _z_league / _percentile_position /
+# _z_position for proj_pts, proj_reb, proj_ast, proj_pra. The legacy *_zscore
+# columns and is_outlier above are unchanged. The standard_scores block goes to
+# a sidecar file because the published table is a top-level array.
+source(file.path("R", "standard_scores.R"))
+source(file.path("R", "projection_standard_scores.R"))
+proj_ss <- attach_projection_standard_scores(player_projections,
+                                             projection_season_label(CURR_SEASON))
+player_projections <- proj_ss$players
+projection_ss_block <- proj_ss$block
+rm(proj_ss)
+
 # ------------------------------------------------------------------------------
 # 8. Export RDS & JSON Artifacts
 # ------------------------------------------------------------------------------
@@ -1256,10 +1269,13 @@ out_players_rds  <- file.path(CACHE_DIR, "projections_season_players.rds")
 out_ensemble_ratings_rds <- file.path(CACHE_DIR, "ensemble_team_ratings.rds")
 out_teams_json   <- file.path(CACHE_DIR, "projections_season_teams.json")
 out_players_json <- file.path(CACHE_DIR, "projections_season_players.json")
+# Sidecar with the players file's standard_scores block (front-office#383).
+out_players_ss_json <- file.path(CACHE_DIR, "projections_season_players.standard_scores.json")
 out_meta_json    <- file.path(CACHE_DIR, "projections_models_metadata.json")
 
 web_teams_json   <- file.path(WEB_DATA_DIR, "projections_season_teams.json")
 web_players_json <- file.path(WEB_DATA_DIR, "projections_season_players.json")
+web_players_ss_json <- file.path(WEB_DATA_DIR, "projections_season_players.standard_scores.json")
 web_meta_json    <- file.path(WEB_DATA_DIR, "projections_models_metadata.json")
 
 # Write RDS
@@ -1294,12 +1310,15 @@ write_json(player_projections, out_players_json, pretty = TRUE, auto_unbox = TRU
 write_json(metadata_obj, out_meta_json, pretty = TRUE, auto_unbox = TRUE)
 write_json(team_projections, web_teams_json, pretty = TRUE, auto_unbox = TRUE, na = "null")
 write_json(player_projections, web_players_json, pretty = TRUE, auto_unbox = TRUE, na = "null")
+write_json(projection_ss_block, out_players_ss_json, pretty = TRUE, auto_unbox = TRUE, na = "null")
+write_json(projection_ss_block, web_players_ss_json, pretty = TRUE, auto_unbox = TRUE, na = "null")
 write_json(metadata_obj, web_meta_json, pretty = TRUE, auto_unbox = TRUE)
 cat(sprintf("      Saved: %s\n", out_teams_json))
 cat(sprintf("      Saved: %s\n", out_players_json))
 cat(sprintf("      Saved: %s\n", out_meta_json))
 cat(sprintf("      Published: %s\n", web_teams_json))
 cat(sprintf("      Published: %s\n", web_players_json))
+cat(sprintf("      Published: %s\n", web_players_ss_json))
 cat(sprintf("      Published: %s\n", web_meta_json))
 
 # ------------------------------------------------------------------------------
@@ -1312,7 +1331,8 @@ cat(sprintf("      Published: %s\n", web_meta_json))
 # generated_at / season_label.
 published_json <- c(
   out_teams_json, out_players_json, out_meta_json,
-  web_teams_json, web_players_json, web_meta_json
+  web_teams_json, web_players_json, web_meta_json,
+  out_players_ss_json, web_players_ss_json
 )
 
 missing_json <- published_json[!file.exists(published_json)]
@@ -1338,6 +1358,7 @@ if (length(stale_json) > 0) {
 for (pair in list(
   c(out_teams_json, web_teams_json),
   c(out_players_json, web_players_json),
+  c(out_players_ss_json, web_players_ss_json),
   c(out_meta_json, web_meta_json)
 )) {
   cache_md5 <- unname(tools::md5sum(pair[[1]]))

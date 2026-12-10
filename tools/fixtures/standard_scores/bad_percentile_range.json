@@ -1,0 +1,77 @@
+{
+  "season": "2026-27",
+  "generated_at": "2026-12-09T12:00:00Z",
+  "standard_scores": {
+    "convention_version": 1,
+    "season": "2026-27",
+    "outlier_abs_z": 2,
+    "stats": {
+      "proj_pts": {
+        "z_type": "sqrt",
+        "lower_is_better": false,
+        "peer_groups": {
+          "league": 312,
+          "position": {
+            "G": 151,
+            "F": 109,
+            "C": 8
+          }
+        },
+        "sample_unit": "games",
+        "sample_minimum": 20,
+        "split_half_agreement": 0.82,
+        "status": "ranked"
+      },
+      "proj_reb": {
+        "z_type": "sqrt",
+        "lower_is_better": false,
+        "peer_groups": {
+          "league": 312,
+          "position": {
+            "G": 151,
+            "F": 109,
+            "C": 52
+          }
+        },
+        "sample_unit": "games",
+        "sample_minimum": null,
+        "split_half_agreement": null,
+        "status": "pending_335"
+      }
+    }
+  },
+  "players": [
+    {
+      "player_id": "fixture-p1",
+      "position": "G",
+      "proj_pts": 27.4,
+      "proj_pts_p10": 21.85,
+      "pts_zscore": 2.317,
+      "proj_pts_percentile_league": 100,
+      "proj_pts_z_league": 2.05,
+      "proj_pts_percentile_position": 96.4,
+      "proj_pts_z_position": 1.98,
+      "proj_reb": 4.1,
+      "proj_reb_percentile_league": null,
+      "proj_reb_z_league": null,
+      "proj_reb_percentile_position": null,
+      "proj_reb_z_position": null
+    },
+    {
+      "player_id": "fixture-p2",
+      "position": "C",
+      "proj_pts": 11.2,
+      "proj_pts_p10": 7.5,
+      "pts_zscore": -0.41,
+      "proj_pts_percentile_league": 38.5,
+      "proj_pts_z_league": -0.3,
+      "proj_pts_percentile_position": null,
+      "proj_pts_z_position": null,
+      "proj_reb": 9.8,
+      "proj_reb_percentile_league": null,
+      "proj_reb_z_league": null,
+      "proj_reb_percentile_position": null,
+      "proj_reb_z_position": null
+    }
+  ]
+}

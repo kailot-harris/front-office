@@ -134,7 +134,7 @@ export const ROUTES: RouteSpec[] = [
     path: '/diagnostics',
     title: 'Modeling Diagnostics & Calibration',
     heading: 'Modeling Diagnostics',
-    dataMarkers: ['Empirical reliability curves', 'Brier score'],
+    dataMarkers: ['The record in one line', 'graded pre-game forecasts'],
     expectsSearch: false,
   },
   {

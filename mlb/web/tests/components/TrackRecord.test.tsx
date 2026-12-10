@@ -96,6 +96,15 @@ describe('TrackRecord', () => {
     expect(link.getAttribute('href')).toBe('/diagnostics/methodology');
   });
 
+  it('links Diagnostics only when detailHref is given', () => {
+    view(ledger(genuine(10)));
+    expect(screen.queryByTestId('track-record-detail-link')).toBeNull();
+    cleanup();
+    render(<TrackRecordTab ledger={ledger(genuine(10))} sportLabel="NBA" methodologyHref="/diagnostics/methodology" detailHref="/diagnostics" />);
+    const link = within(screen.getByTestId('track-record-detail-link')).getByRole('link');
+    expect(link.getAttribute('href')).toBe('/diagnostics');
+  });
+
   it('says so when no ledger is published', () => {
     view(null);
     expect(screen.getByTestId('track-record').getAttribute('data-state')).toBe('missing');
