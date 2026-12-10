@@ -6,7 +6,7 @@ Shared UI for the C1 hub navigation, the E2 detail pattern
 
 - **Source:** `shared-ui/` in the front-office repo (kailot-harris/front-office). It moved
   there from the unversioned `front-office/fo-shared-ui/` folder on 2026-12-09.
-- **Copies:** `web/components/fo-shared/` in each sport repo, byte-identical.
+- **Copies:** `web/components/fo-shared/` (with its `live/` subfolder) in each sport repo, byte-identical.
 - **Sync:** `node tools/sync-fo-shared-ui.mjs <sport web dir>...` from the front-office repo,
   into sport-repo checkouts (never into front-office's own `mlb/ nba/ nfl/ wnba/` mirrors).
   It also writes `web/lib/fo-shared.json` (sha256 per file).
@@ -43,6 +43,41 @@ Shared UI for the C1 hub navigation, the E2 detail pattern
   component formats the figures and links each miss to the sport's game page (`gameHref`).
 - Tests: `node --test tools/test_ledger_stats.mjs` (not yet in CI: adding it means a workflow
   change, which needs the owner).
+
+## Live win probability (#352)
+
+- `live/wp/`: the NBA and NFL live win-probability models, moved here from each sport's
+  `web/lib/live/` so the sport cards and the landing page show the same number for the same
+  game state. Plain ES-module JavaScript with hand-written `.d.ts` files and no package imports,
+  so the landing page can load them without a build step (like `liveBudget.js`).
+  - `nbaLiveWp.js`: NBA score, clock, possession and injury terms (`liveHomeWp`,
+    `pregameMargin`, `computeInjuryAdjustment`, ...).
+  - `nflLiveWp.js`: NFL score and clock. `nflSituationWp.js`: the situation-aware model from
+    `live_wp_model.json`, with `parseLiveWpModel` (a hand-written check that accepts exactly
+    what the sport's zod schema accepted).
+  - `common.js`: the parts both share (`normCdf`, `normInv`, `pregameMargin`, ...).
+  - Import by path, per sport: `@/components/fo-shared/live/wp/nbaLiveWp` (both sport modules
+    export `liveHomeWp`, so they are not in `index.ts`).
+- **No made-up numbers:** a missing input (lead, period, clock, margin, sigma) gives `null`, and
+  the card shows no figure. The arithmetic is otherwise the sport code's, unchanged.
+- **Parity:** `live/wp/_fixtures/parity.json` holds game states with the outputs of the sport
+  TypeScript (commits in its `source`). `node --test tools/test_live_wp_parity.mjs` checks this
+  folder; `_test/liveWpParity.test.ts`, synced to `web/tests/unit/`, checks each sport's copy.
+  A fixture value never changes unless the sport model changes on purpose.
+
+## Live win-probability sparkline (#353)
+
+- `live/wpHistory.js`: history the browser collects from its own polls, one point per poll
+  (no extra ESPN calls). The last 10 minutes, in `sessionStorage` under
+  `fo-wp-history:<sport>:<gameId>`. `appendPoint`, `readHistory`, `dropGame` (call it once the
+  game is published final) and `describe(points, label)`, the text equivalent ("BOS win
+  probability moved from 54% to 71% over the last 10 min"), null under 3 points. Blocked or
+  full storage keeps nothing and never throws. Tests: `node --test tools/test_wp_history.mjs`.
+- `WpSparkline.tsx`: `<WpSparkline points={points} teamLabel="BOS" />`. Under 3 points it shows
+  "collecting…"; otherwise an SVG line (`role="img"`, labelled by the `describe()` text, which
+  is also in the page for screen readers). Colours are `--fo-*` tokens only. Component test:
+  `_test/WpSparkline.test.tsx`, synced to `web/tests/components/` (jsdom).
+- `shared-ui/live/**` is synced to `web/components/fo-shared/live/**`, subfolders included.
 
 ## Team page sections
 
