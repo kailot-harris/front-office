@@ -27,3 +27,6 @@ export * from './standardScores';
 export * from './OutlierMarker';
 export * from './StandardScoreTooltip';
 export * from './PercentileCell';
+// Freshness and source line for data pages, with the stale flag (front-office#267, D4).
+export * from './freshness';
+export * from './DataFreshness';

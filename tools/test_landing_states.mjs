@@ -188,3 +188,13 @@ test('reduced motion: hovering a card shows the still and never requests the loo
     assert.ok(await page.locator('.card[data-sport="nba"] .card-trophy img').evaluate((i) => i.complete && i.naturalWidth > 0));
   } finally { await context.close(); }
 });
+
+test('the digest names its sources beside the freshness chips (front-office#267, D4)', async () => {
+  const { context, page, errors } = await open();
+  try {
+    const line = page.getByTestId('dg-sources');
+    assert.ok(await line.isVisible());
+    assert.match(await line.innerText(), /^Source: nflverse \(NFL\), ESPN via hoopR \(NBA\), ESPN via wehoop \(WNBA\), MLB Stats API and FanGraphs \(MLB\)\. Live scores: ESPN\.$/);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});

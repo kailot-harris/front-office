@@ -1,6 +1,8 @@
 // Types for liveBudget.js (front-office#350). Keep in step with the JS file.
 
 export declare const LIVE_CREDIT: string;
+/** Fallback line when the live feed fails (front-office#268). */
+export declare const LIVE_UNAVAILABLE: string;
 
 export declare const BUDGET: Readonly<{
   cardMs: number;
