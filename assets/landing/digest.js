@@ -4,6 +4,10 @@
  * /front-office/<sport>/data/. URLs resolve against document.baseURI so they keep the
  * /front-office/ base path in production; there are no root-relative paths.
  * Pure helpers are exported on window.FODigest (and module.exports) for tests.
+ * Today rows are live cards (front-office#351-#353): scheduled, live, final but not yet
+ * published (graded on screen), published. NBA and NFL live cards add the live win probability
+ * from the shared models and a browser-collected sparkline; those modules load on demand from
+ * assets/shared-live/ (a generated mirror of shared-ui/live/).
  */
 (function (root) {
   'use strict';
@@ -92,6 +96,7 @@
   // the start time and the prediction.
   function todayRow(game) {
     if (game.live_state === 'in') return liveRow(game);
+    if (game.card_phase === 'final-unpublished') return finalUnpublishedRow(game);
     if (game.final === true && typeof game.home_score === 'number' && typeof game.away_score === 'number') {
       return resultRow(game);
     }
@@ -210,8 +215,51 @@
     return out;
   }
 
-  // One scoreboard payload -> { eventId: {state, detail, completed, home, away} }.
-  // state is ESPN's 'pre' | 'in' | 'post'; home/away = {abbr, score|null}.
+  // ESPN's situation block for a game in progress, read field by field as the NFL app's ESPN
+  // adapter reads it (NFL web/lib/live/espnAdapter.ts adaptSituation and yardline100From): a
+  // missing or malformed field is null on its own. The NFL situation model needs it; the other
+  // sports ignore it. null when ESPN gives no possession, down-and-distance or ball position.
+  function str(v) { return typeof v === 'string' && v.length > 0 ? v : null; }
+  function intIn(v, lo, hi) { return typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi ? v : null; }
+  function yardline100From(possessionText, yardLine, possSide, homeAbbr, awayAbbr) {
+    if (possSide == null) return null;
+    var inRange = function (n) { return Number.isInteger(n) && n >= 1 && n <= 99 ? n : null; };
+    if (possessionText != null) {
+      var t = possessionText.trim();
+      if (/^50$/.test(t)) return 50;
+      var m = /^([A-Za-z]{2,4})\s+(\d{1,2})$/.exec(t);
+      if (!m) return null;
+      var n = Number(m[2]);
+      if (n === 50) return 50;
+      var sideAbbr = m[1].toUpperCase();
+      var offense = possSide === 'home' ? homeAbbr : awayAbbr;
+      var defense = possSide === 'home' ? awayAbbr : homeAbbr;
+      if (sideAbbr === offense.toUpperCase()) return inRange(100 - n);
+      if (sideAbbr === defense.toUpperCase()) return inRange(n);
+      return null;
+    }
+    if (yardLine == null) return null;
+    return inRange(possSide === 'home' ? 100 - yardLine : yardLine);
+  }
+  function parseSituation(raw, home, away) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    var possession = str(raw.possession);
+    var downDistance = str(raw.shortDownDistanceText);
+    var ballOn = str(raw.possessionText);
+    if (possession == null && downDistance == null && ballOn == null) return null;
+    var possSide = possession == null ? null : possession === home.id ? 'home' : possession === away.id ? 'away' : null;
+    return {
+      possSide: possSide,
+      down: intIn(raw.down, 1, 4),
+      distance: intIn(raw.distance, 1, 99),
+      yardline100: yardline100From(ballOn, intIn(raw.yardLine, 0, 100), possSide, home.abbr, away.abbr),
+      homeTimeouts: intIn(raw.homeTimeouts, 0, 3),
+      awayTimeouts: intIn(raw.awayTimeouts, 0, 3)
+    };
+  }
+
+  // One scoreboard payload -> { eventId: {state, detail, completed, home, away, situation} }.
+  // state is ESPN's 'pre' | 'in' | 'post'; home/away = {abbr, id, score|null}.
   function parseScoreboard(json) {
     var out = {};
     ((json && json.events) || []).forEach(function (ev) {
@@ -224,11 +272,13 @@
         var n = Number(c.score);
         side[c.homeAway] = {
           abbr: c.team && c.team.abbreviation || '',
+          id: c.team && typeof c.team.id === 'string' ? c.team.id : null,
           score: c.score === undefined || c.score === '' || isNaN(n) ? null : n
         };
       });
       if (!side.home || !side.away) return;
       out[String(ev.id)] = {
+        situation: st.state === 'in' ? parseSituation(comp.situation, side.home, side.away) : null,
         state: st.state || 'pre', detail: st.shortDetail || st.detail || '',
         completed: st.completed === true, home: side.home, away: side.away,
         // Period, clock and break feed the clutch rules of the shared budget (front-office#350).
@@ -255,9 +305,63 @@
     return null;
   }
 
-  // The digest game with live scores applied. A completed game becomes final and is graded
-  // against the model's favorite (ties stay ungraded).
+  // ---- live cards (front-office#351) ---------------------------------------------------
+  // A Today card is in one of four states:
+  //   1. scheduled          published data only (ESPN has no game yet, or has it as not started)
+  //   2. live               ESPN's score, period and clock, and status
+  //   3. final-unpublished  ESPN's final score, graded on screen against the committed pick and
+  //                         labelled FINAL_UNPUBLISHED_LABEL (not in the season totals yet)
+  //   4. published          the digest row has the result (final: true) and takes over completely
+  // Live and final come from the budgeted scoreboard polls only; no other ESPN request is made.
+  var FINAL_UNPUBLISHED_LABEL = 'Final, not yet in season totals';
+
+  function cardPhase(game, ev) {
+    if (game && game.final === true) return 'published';
+    if (!ev || ev.state === 'pre') return 'scheduled';
+    if (ev.state === 'in') return 'live';
+    if (ev.state === 'post' && ev.completed && typeof ev.home.score === 'number' && typeof ev.away.score === 'number') {
+      return 'final-unpublished';
+    }
+    return 'scheduled';
+  }
+
+  // The committed pick in the digest: predicted_winner, else the side home_win_prob favours
+  // (the rule the digest's own `hit` uses). null when the game has no prediction.
+  function committedPick(game) {
+    if (game && typeof game.predicted_winner === 'string' && game.predicted_winner) return game.predicted_winner;
+    var fav = game ? favorite(game) : null;
+    return fav ? fav.team : null;
+  }
+
+  // The on-screen grade (same rule as tools/refresh_live_results.R and shared-ui/liveBudget.js
+  // gradePick): the committed pick against the winner by score. Nothing is re-derived. A tie or
+  // a game without a pick gets no mark (null).
+  function gradePick(pick, home, away, homeScore, awayScore) {
+    if (!pick || typeof homeScore !== 'number' || typeof awayScore !== 'number' || homeScore === awayScore) return null;
+    var winner = homeScore > awayScore ? home : away;
+    if (!winner) return null;
+    return String(pick).toUpperCase() === String(winner).toUpperCase() ? 'correct' : 'incorrect';
+  }
+
+  function gradeText(grade) {
+    return grade === 'correct' ? 'Pick correct' : grade === 'incorrect' ? 'Pick incorrect' : null;
+  }
+
+  // Row content for state 3: ESPN's final, the mark against the committed pick, and the label.
+  function finalUnpublishedRow(game) {
+    var mark = gradeText(game.live_grade);
+    return {
+      primary: scoreText(game),
+      secondary: FINAL_UNPUBLISHED_LABEL + (game.pick ? ' · Picked ' + game.pick : ''),
+      right: mark ? (game.live_grade === 'correct' ? '✓ ' : '✗ ') + mark : game.pick ? 'Not graded' : 'No pick',
+      rightClass: game.live_grade === 'correct' ? 'dg-hit' : game.live_grade === 'incorrect' ? 'dg-miss' : 'dg-muted'
+    };
+  }
+
+  // The digest game with live scores applied. A published final keeps its own row. A game ESPN
+  // has as final becomes final and is graded against the committed pick (ties stay ungraded).
   function applyLive(game, ev) {
+    if (game && game.final === true) return game;
     if (!ev || ev.state === 'pre') return game;
     var g = {};
     Object.keys(game).forEach(function (k) { g[k] = game[k]; });
@@ -270,17 +374,19 @@
     g.live_period = ev.period;
     g.live_clock_sec = ev.clockSec;
     g.live_in_break = ev.inBreak;
-    if (ev.state === 'post' && ev.completed && typeof g.home_score === 'number') {
+    g.card_phase = cardPhase(game, ev);
+    if (g.card_phase === 'final-unpublished') {
       g.final = true;
-      var fav = favorite(game);
-      if (fav && g.home_score !== g.away_score && typeof game.hit !== 'boolean') {
-        g.hit = (g.home_score > g.away_score) === (fav.team === game.home);
-      }
+      g.pick = committedPick(game);
+      g.live_grade = gradePick(g.pick, game.home, game.away, g.home_score, g.away_score);
+      if (g.live_grade && typeof game.hit !== 'boolean') g.hit = g.live_grade === 'correct';
     }
     return g;
   }
 
-  // Row for a game in progress: live score, ESPN's clock text, and the pre-game prediction.
+  // Row for a game in progress: live score, ESPN's clock text, and the pre-game prediction
+  // (the right column is the model's pre-game call in every state; NBA and NFL live cards add a
+  // labelled live win-probability line below).
   function liveRow(game) {
     return {
       primary: scoreText(game),
@@ -288,6 +394,165 @@
       right: predictionText(game),
       rightClass: favorite(game) ? '' : 'dg-muted'
     };
+  }
+
+  // ---- live win probability on cards (front-office#352, #353) ---------------------------
+  // Sports whose own cards show a live win probability. Each entry names the shared modules it
+  // needs (assets/shared-live/, a byte-identical mirror of shared-ui/live/ written by
+  // tools/sync-fo-shared-ui.mjs --landing), the published files its own card reads (fetched from
+  // <sport>/data/ only while that sport has a game in progress; `optional` files may be absent,
+  // as the sport app allows), its methodology section, and how its card gets the number from
+  // those inputs. A sport not listed (WNBA, MLB) stays scoreboard-only. Adding one is one entry,
+  // e.g. a score-and-clock sport like NBA:
+  //   wnba: { modules: { wp: 'wp/wnbaLiveWp.js' }, files: [...], optional: [],
+  //           methodology: 'wnba/matchups/methodology/#live', prepare: ..., wp: ... }
+  // No-made-up-numbers rule: a missing input gives { wp: null, missing: [...] } and no figure.
+  var HOW_COMPUTED_TEXT = 'How this is computed';
+  var NO_LIVE_WP = 'No live win probability for this game right now';
+
+  function isWhole(n) { return typeof n === 'number' && Number.isInteger(n) && n >= 0; }
+
+  // live_params.json win_probability.margin_sigma, the sigma each sport app reads (never a literal).
+  function marginSigma(params, missing) {
+    var s = params && params.win_probability && params.win_probability.margin_sigma;
+    if (typeof s === 'number' && isFinite(s) && s > 0) return s;
+    missing.push('live_params.json win_probability.margin_sigma');
+    return null;
+  }
+
+  // This game's row in a sport's published matchups file (same game_id as the digest).
+  function matchupRow(file, name, gameId, missing) {
+    var rows = file && Array.isArray(file.matchups) ? file.matchups : null;
+    if (!rows) { missing.push(name + ' matchups'); return null; }
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i] && String(rows[i].game_id) === String(gameId)) return rows[i];
+    }
+    missing.push(name + ' row for ' + gameId);
+    return null;
+  }
+
+  // The scoreboard state the sport apps' ESPN adapters accept: whole-number scores, a period
+  // (from 1 while in progress) and a clock of 0 or more. Anything else is "live data unavailable"
+  // on the sport card, so no figure here either.
+  function scoreState(ev, missing) {
+    var ok = ev && (ev.state === 'pre' || ev.state === 'in' || ev.state === 'post') &&
+      isWhole(ev.home.score) && isWhole(ev.away.score) &&
+      isWhole(ev.period) && !(ev.state === 'in' && ev.period < 1) &&
+      typeof ev.clockSec === 'number' && isFinite(ev.clockSec) && ev.clockSec >= 0;
+    if (!ok) { missing.push('ESPN score, period or clock'); return null; }
+    return { state: ev.state, lead: ev.home.score - ev.away.score, period: ev.period, clockSec: ev.clockSec };
+  }
+
+  var LIVE_WP = {
+    // NBA web/lib/live/wpSpark.ts cardHomeWp: the shared nbaLiveWp on the scoreboard state, score
+    // only (cards have no play-by-play, so no possession or injury term), from the game's
+    // matchups_slates.json row (the card lists games with has_projection) and live_params.json.
+    nba: {
+      modules: { wp: 'wp/nbaLiveWp.js' },
+      files: ['matchups_slates.json', 'live_params.json'],
+      optional: [],
+      methodology: 'nba/matchups/methodology/#live',
+      prepare: function (files) { return { files: files }; },
+      wp: function (game, ev, ctx, m) {
+        var missing = [];
+        var sigma = marginSigma(ctx.files['live_params.json'], missing);
+        var row = matchupRow(ctx.files['matchups_slates.json'], 'matchups_slates.json', game.game_id, missing);
+        if (row && row.has_projection !== true) missing.push('matchups_slates.json has_projection');
+        var s = scoreState(ev, missing);
+        if (missing.length) return { wp: null, missing: missing };
+        var pm = m.wp.pregameMargin({ predicted_margin: row.predicted_margin, predicted_home_win_prob: row.predicted_home_win_prob }, sigma);
+        if (!pm) return { wp: null, missing: ['matchups_slates.json predicted_margin or predicted_home_win_prob'] };
+        var wp = m.wp.liveHomeWp({ state: s.state, lead: s.lead, period: s.period, clockSec: s.clockSec, margin: pm.margin, sigma: sigma });
+        return { wp: wp, missing: wp == null ? ['live win probability inputs'] : [] };
+      }
+    },
+    // NFL web/components/live/LiveToday.tsx cardWp: the situation model from live_wp_model.json
+    // when it is shipped and ESPN's situation is complete, else the score-and-clock formula; the
+    // pre-game margin from matchups_current_week.json (projected_margin, home_win_prob). An
+    // absent live_wp_model.json means score and clock, as in the sport app's build.
+    nfl: {
+      modules: { wp: 'wp/nflLiveWp.js', situation: 'wp/nflSituationWp.js' },
+      files: ['matchups_current_week.json', 'live_params.json', 'live_wp_model.json'],
+      optional: ['live_wp_model.json'],
+      methodology: 'nfl/matchups/methodology/#live',
+      prepare: function (files, m) {
+        var raw = files['live_wp_model.json'];
+        var parsed = raw ? m.situation.parseLiveWpModel(raw) : null;
+        var model = parsed && parsed.ok && parsed.model.status === 'shipped' ? parsed.model : null;
+        return { files: files, model: model };
+      },
+      wp: function (game, ev, ctx, m) {
+        var missing = [];
+        if (ctx.files['live_wp_model.json'] === undefined) missing.push('live_wp_model.json');
+        var sigma = marginSigma(ctx.files['live_params.json'], missing);
+        var row = matchupRow(ctx.files['matchups_current_week.json'], 'matchups_current_week.json', game.game_id, missing);
+        var s = scoreState(ev, missing);
+        if (missing.length) return { wp: null, missing: missing };
+        var pm = m.wp.pregameMargin({ predicted_margin: row.projected_margin, predicted_home_win_prob: row.home_win_prob }, sigma);
+        if (!pm) return { wp: null, missing: ['matchups_current_week.json projected_margin or home_win_prob'] };
+        var sit = ev.situation || null;
+        var wp = m.situation.situationHomeWp({
+          lead: s.lead, period: s.period, clockSec: s.clockSec, pregameMargin: pm.margin,
+          poss: sit ? sit.possSide : null, down: sit ? sit.down : null, ydsToGo: sit ? sit.distance : null,
+          yardline100: sit ? sit.yardline100 : null,
+          homeTimeouts: sit ? sit.homeTimeouts : null, awayTimeouts: sit ? sit.awayTimeouts : null
+        }, ctx.model, { phase: s.state, sigma: sigma });
+        return { wp: wp, missing: wp == null ? ['live win probability inputs'] : [] };
+      }
+    }
+  };
+
+  // The live win probability a sport's card shows for one game: { wp, missing }.
+  function liveCardWp(sport, game, ev, ctx, mods) {
+    var entry = LIVE_WP[sport];
+    if (!entry) return { wp: null, missing: ['no live model for ' + sport] };
+    if (!ctx || !mods) return { wp: null, missing: ['published inputs not loaded'] };
+    return entry.wp(game, ev, ctx, mods);
+  }
+
+  // One poll result for one sport (front-office#353). rows = [{ game: digest row, ev: ESPN event }].
+  // Each game in progress gets its card number and one history point (the same number) in the
+  // shared store, keyed by sport and the digest game_id, which is the game_id each sport app
+  // keys its own history by. A game the published digest has as final is dropped from the store.
+  // hist is the shared wpHistory module; opts pass through to it. Returns { gameId: { wp, missing } }.
+  function recordPoll(sport, rows, ctx, mods, hist, t, opts) {
+    var out = {};
+    (rows || []).forEach(function (r) {
+      if (!r || !r.game || !r.game.game_id) return;
+      var id = String(r.game.game_id);
+      var phase = cardPhase(r.game, r.ev);
+      if (phase === 'published') { if (hist) hist.dropGame(sport, id, opts); return; }
+      if (phase !== 'live' || !LIVE_WP[sport]) return;
+      var res = liveCardWp(sport, r.game, r.ev, ctx, mods);
+      out[id] = res;
+      if (res.wp != null && hist) hist.appendPoint(sport, id, { t: t, wp: res.wp }, opts);
+    });
+    return out;
+  }
+
+  // "Live win probability: AWY 42%, HOM 58%" (away first, as on the sport cards).
+  function wpText(game, wp) {
+    return 'Live win probability: ' + game.away + ' ' + pct(1 - wp) + ', ' + game.home + ' ' + pct(wp);
+  }
+
+  // SVG polyline points for the sparkline: time across, probability up. Same arithmetic as
+  // shared-ui/WpSparkline.tsx sparklinePath.
+  function sparklinePath(points, width, height) {
+    var t0 = points[0].t;
+    var span = points[points.length - 1].t - t0;
+    return points.map(function (p) {
+      var x = span > 0 ? ((p.t - t0) / span) * width : 0;
+      var y = (1 - p.wp) * height;
+      return Number(x.toFixed(2)) + ',' + Number(y.toFixed(2));
+    }).join(' ');
+  }
+
+  // What the sparkline shows, as shared-ui/WpSparkline.tsx does: under hist.MIN_POINTS points
+  // "collecting…", else a line labelled by hist.describe() (the text equivalent).
+  function sparklineModel(points, label, hist, width, height) {
+    var text = hist && points && points.length >= hist.MIN_POINTS ? hist.describe(points, label) : null;
+    if (!text) return { state: 'collecting', text: hist ? hist.COLLECTING_TEXT : 'collecting…', srPrefix: label + ' win probability line: ' };
+    return { state: 'line', text: text, path: sparklinePath(points, width, height) };
   }
 
   // Relative link to the sport's live companion for a game in progress or finished today.
@@ -328,7 +593,14 @@
     eventIdMap: eventIdMap, replayHref: replayHref, scoreboardUrl: scoreboardUrl,
     scoreboardDates: scoreboardDates, parseScoreboard: parseScoreboard, findEvent: findEvent,
     applyLive: applyLive, liveRow: liveRow, liveFlowHref: liveFlowHref, budgetGames: budgetGames,
-    LIVE_UNAVAILABLE: LIVE_UNAVAILABLE, LIVE_CREDIT: LIVE_CREDIT
+    LIVE_UNAVAILABLE: LIVE_UNAVAILABLE, LIVE_CREDIT: LIVE_CREDIT,
+    // Live cards (front-office#351-#353).
+    cardPhase: cardPhase, committedPick: committedPick, gradePick: gradePick, gradeText: gradeText,
+    finalUnpublishedRow: finalUnpublishedRow, FINAL_UNPUBLISHED_LABEL: FINAL_UNPUBLISHED_LABEL,
+    parseSituation: parseSituation, yardline100From: yardline100From,
+    LIVE_WP: LIVE_WP, liveCardWp: liveCardWp, recordPoll: recordPoll, wpText: wpText,
+    sparklinePath: sparklinePath, sparklineModel: sparklineModel,
+    HOW_COMPUTED_TEXT: HOW_COMPUTED_TEXT, NO_LIVE_WP: NO_LIVE_WP
   };
   root.FODigest = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -357,7 +629,7 @@
     });
   }
 
-  var state = { digests: {}, manifests: {}, failed: {}, replays: {}, live: {}, liveFailed: {}, eventIds: {}, sport: null, window: '7' };
+  var state = { digests: {}, manifests: {}, failed: {}, replays: {}, live: {}, liveFailed: {}, eventIds: {}, wp: {}, sport: null, window: '7' };
 
   // Shared with the welcome and the board (front-office#309, #310) so the digests are fetched
   // once: FODigest.loaded resolves after the first render with { digests, failed }, and
@@ -383,8 +655,9 @@
     return h;
   }
 
-  function gameRow(primary, secondary, right, rightClass, replay) {
-    return el('li', { className: 'dg-row' }, [
+  // extra: the live win-probability line of an NBA or NFL live card, on its own line below.
+  function gameRow(primary, secondary, right, rightClass, replay, extra) {
+    return el('li', { className: 'dg-row' + (extra ? ' dg-row-wp' : '') }, [
       el('span', { className: 'dg-game' }, [
         el('span', { text: primary }),
         el('span', { className: 'dg-sub', text: secondary })
@@ -394,7 +667,8 @@
         'aria-label': (replay.live ? 'Follow ' : 'Replay ') + primary + ': game flow',
         text: replay.live ? 'Game flow' : 'Replay'
       }) : null,
-      el('span', { className: 'dg-right ' + (rightClass || ''), text: right })
+      el('span', { className: 'dg-right ' + (rightClass || ''), text: right }),
+      extra || null
     ]);
   }
 
@@ -413,6 +687,128 @@
     });
   }
 
+  // ---- live win probability and sparkline (front-office#352, #353) ----------------------
+  // The shared modules load on demand from assets/shared-live/ (this script stays classic), and
+  // a sport's published inputs are fetched once per page load, only while it has a game in
+  // progress. A module or file that fails to load means no figure, never a stand-in number.
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+  var SPARK_W = 96, SPARK_H = 24;
+  var wpHist = null;     // the shared wpHistory module, once loaded
+  var histLoad = null;
+  var wpLoads = {};      // sport -> Promise<{ mods, ctx } | null>
+  function sharedLive(path) {
+    return import(new URL('assets/shared-live/' + path, document.baseURI).href);
+  }
+  function ensureHistory() {
+    if (!histLoad) {
+      histLoad = sharedLive('wpHistory.js').then(function (m) { wpHist = m; return m; })
+        .catch(function () { histLoad = null; return null; });
+    }
+    return histLoad;
+  }
+  function ensureWpInputs(s) {
+    if (wpLoads[s]) return wpLoads[s];
+    var entry = LIVE_WP[s];
+    var names = Object.keys(entry.modules);
+    var p = Promise.all([
+      Promise.all(names.map(function (n) { return sharedLive(entry.modules[n]); })),
+      Promise.all(entry.files.map(function (f) {
+        // An optional file that is absent (404) is null, as in the sport app; any other failure
+        // is undefined: a missing input, so no figure until a later poll loads it.
+        return getJson(url(s, f)).catch(function (e) {
+          return entry.optional.indexOf(f) !== -1 && String(e && e.message) === '404' ? null : undefined;
+        });
+      }))
+    ]).then(function (r) {
+      var mods = {}, files = {};
+      names.forEach(function (n, i) { mods[n] = r[0][i]; });
+      entry.files.forEach(function (f, i) { files[f] = r[1][i]; });
+      if (entry.files.some(function (f) { return files[f] === undefined; })) wpLoads[s] = null;
+      return { mods: mods, ctx: entry.prepare(files, mods) };
+    }).catch(function () { wpLoads[s] = null; return null; });
+    wpLoads[s] = p;
+    return p;
+  }
+  // Called once per poll result (from refreshLive, never from a render).
+  function updateWp(s) {
+    var d = state.digests[s];
+    if (!LIVE_WP[s] || !d) return Promise.resolve();
+    var t = Date.now();
+    var rows = (d.today || []).map(function (g) {
+      return { game: g, ev: findEvent(g, state.live[s], state.eventIds[s]) };
+    });
+    var anyLive = rows.some(function (r) { return cardPhase(r.game, r.ev) === 'live'; });
+    var anyPublished = rows.some(function (r) { return r.game.final === true; });
+    if (!anyLive && !anyPublished) { state.wp[s] = {}; return Promise.resolve(); }
+    return Promise.all([ensureHistory(), anyLive ? ensureWpInputs(s) : Promise.resolve(null)]).then(function (r) {
+      var w = r[1];
+      state.wp[s] = recordPoll(s, rows, w && w.ctx, w && w.mods, r[0], t);
+    }).catch(function () { state.wp[s] = {}; });
+  }
+
+  // A game the published digest has as final keeps no history (front-office#353). Run once per
+  // page load, whether or not live scores are on, since the digest only changes on a reload.
+  function dropPublishedFinals() {
+    var sports = Object.keys(LIVE_WP).filter(function (s) {
+      var d = state.digests[s];
+      return d && (d.today || []).some(function (g) { return g && g.final === true && g.game_id; });
+    });
+    if (!sports.length) return;
+    ensureHistory().then(function (h) {
+      if (!h) return;
+      sports.forEach(function (s) {
+        state.digests[s].today.forEach(function (g) {
+          if (g && g.final === true && g.game_id) h.dropGame(s, String(g.game_id));
+        });
+      });
+    });
+  }
+
+  function sparkline(s, g) {
+    var points = wpHist ? wpHist.readHistory(s, String(g.game_id)) : [];
+    var m = sparklineModel(points, g.home, wpHist, SPARK_W, SPARK_H);
+    var box = el('span', { className: 'fo-wp-spark', 'data-state': m.state });
+    if (m.state === 'collecting') {
+      box.appendChild(el('span', { className: 'fo-wp-spark-collecting' }, [
+        el('span', { className: 'fo-wp-spark-sr', text: m.srPrefix }),
+        document.createTextNode(m.text)
+      ]));
+      return box;
+    }
+    var labelId = 'dg-spark-' + s + '-' + String(g.game_id).replace(/[^\w-]/g, '_');
+    var svg = document.createElementNS(SVG_NS, 'svg');
+    [['role', 'img'], ['aria-labelledby', labelId], ['width', SPARK_W], ['height', SPARK_H],
+      ['viewBox', '0 0 ' + SPARK_W + ' ' + SPARK_H], ['focusable', 'false']].forEach(function (a) { svg.setAttribute(a[0], String(a[1])); });
+    var mid = document.createElementNS(SVG_NS, 'line');
+    [['class', 'fo-wp-spark-mid'], ['x1', 0], ['x2', SPARK_W], ['y1', SPARK_H / 2], ['y2', SPARK_H / 2]]
+      .forEach(function (a) { mid.setAttribute(a[0], String(a[1])); });
+    var line = document.createElementNS(SVG_NS, 'polyline');
+    line.setAttribute('class', 'fo-wp-spark-line');
+    line.setAttribute('points', m.path);
+    svg.appendChild(mid);
+    svg.appendChild(line);
+    box.appendChild(svg);
+    box.appendChild(el('span', { id: labelId, className: 'fo-wp-spark-sr', text: m.text }));
+    return box;
+  }
+
+  // The live win probability block under a live NBA or NFL card: the figure, the sparkline and
+  // "How this is computed". No figure (a muted note instead) when an input is missing.
+  function liveWpBlock(s, g) {
+    var entry = LIVE_WP[s];
+    if (!entry || g.card_phase !== 'live') return null;
+    var res = (state.wp[s] || {})[String(g.game_id)];
+    if (!res || res.wp == null) return el('span', { className: 'dg-sub dg-wp-none', text: NO_LIVE_WP });
+    return el('span', { className: 'dg-wp' }, [
+      el('span', { className: 'dg-wp-figure', text: wpText(g, res.wp) }),
+      sparkline(s, g),
+      el('a', {
+        className: 'dg-wp-how', href: new URL(entry.methodology, document.baseURI).href,
+        'aria-label': HOW_COMPUTED_TEXT + ': ' + LABEL[s] + ' live win probability', text: HOW_COMPUTED_TEXT
+      })
+    ]);
+  }
+
   function renderToday() {
     var box = document.getElementById('dg-today-body');
     box.textContent = '';
@@ -424,7 +820,10 @@
         var ul = el('ul', { className: 'dg-list' });
         todayGames(s).forEach(function (g) {
           var r = todayRow(g);
-          ul.appendChild(gameRow(r.primary, r.secondary, r.right, r.rightClass, rowReplay(s, g)));
+          var li = gameRow(r.primary, r.secondary, r.right, r.rightClass, rowReplay(s, g), liveWpBlock(s, g));
+          li.setAttribute('data-card-phase', g.card_phase || (g.final === true ? 'published' : 'scheduled'));
+          li.setAttribute('data-game-id', String(g.game_id || ''));
+          ul.appendChild(li);
         });
         group.appendChild(ul);
         if (state.liveFailed[s]) group.appendChild(el('p', { className: 'dg-note dg-live-unavailable', text: LIVE_UNAVAILABLE }));
@@ -636,6 +1035,7 @@
         : 'The daily digest couldn’t be loaded. Try again later.';
       resolveLoaded({ digests: state.digests, failed: state.failed });
       loadReplays();
+      dropPublishedFinals();
       startLive();
     });
   }
@@ -715,6 +1115,8 @@
           });
           state.live[s] = events;
           state.liveFailed[s] = false;
+          // One sparkline point per poll result (front-office#353); a failure here only means no figure.
+          return updateWp(s);
         }).catch(function () {
           // No immediate retry: keep the last good scores (or the digest's rows) and say so.
           state.liveFailed[s] = true;
