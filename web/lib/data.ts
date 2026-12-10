@@ -30,6 +30,7 @@ import { seasonLinesFromExport, type SeasonLine } from './live/hotCold';
 import type { PostseasonDataset } from './postseason/types';
 import type { DefensePageData } from './defense/types';
 import { buildDefensePageData } from './defense/view';
+import type { OffseasonDataset } from './offseason/types';
 
 function readJsonFile<T>(filename: string): T {
   const filePath = path.join(process.cwd(), 'public', 'data', filename);
@@ -118,6 +119,13 @@ export function getPostseason(): PostseasonDataset | null {
 
 export function getCoachingProfiles(): CoachingDataset {
   return readJsonFile<CoachingDataset>('coaching_profiles.json');
+}
+
+/** The Offseason page's data (front-office#292); null until export_offseason.R has written it. */
+export function getOffseason(): OffseasonDataset | null {
+  const filePath = path.join(process.cwd(), 'public', 'data', 'offseason.json');
+  if (!fs.existsSync(filePath)) return null;
+  return readJsonFile<OffseasonDataset>('offseason.json');
 }
 
 export function getSalaryCapData(): SalaryCapDataset {

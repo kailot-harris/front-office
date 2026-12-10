@@ -53,6 +53,7 @@ export const DATASET_FILES = {
   getMomentumMethodology: 'momentum_methodology.json',
   getVariantComparison: 'variant_comparison.json',
   getPostseason: 'postseason.json',
+  getOffseason: 'offseason.json',
 } as const;
 
 /**

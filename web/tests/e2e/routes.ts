@@ -143,6 +143,13 @@ export const ROUTES: RouteSpec[] = [
     expectsSearch: true,
   },
   {
+    path: '/offseason',
+    title: 'NFL Offseason',
+    heading: 'Offseason',
+    dataMarkers: ['Pending free agents', 'cap commitments'],
+    expectsSearch: false,
+  },
+  {
     path: '/playoffs',
     title: 'NFL Playoff Simulator',
     heading: 'Playoff Simulator',

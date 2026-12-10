@@ -428,6 +428,15 @@ run_stage("export_postseason.R", "Export Postseason Bracket (postseason.json)",
           call_fn = "run_export_postseason",
           output = WEB_JSON_POSTSEASON, strict_output = TRUE)
 
+# Stage 14.0g: Offseason page (export_offseason.R, front-office#292). Must run after daily_ingest.R
+# (CACHE_SCHEDULES: season phase, draft order, Super Bowl date for the trades window). Fetches
+# nflreadr::load_contracts() and load_trades() itself; a failed fetch carries that section forward
+# from the previous offseason.json. Declared as this stage's own strict output (not a
+# WEB_DATA_FILES member).
+run_stage("export_offseason.R", "Export Offseason Page (offseason.json)",
+          call_fn = "run_export_offseason",
+          output = WEB_JSON_OFFSEASON, strict_output = TRUE)
+
 # ------------------------------------------------------------------------------
 # Stages 14.1–14.4: Specialty Web Dataset Builders
 # ------------------------------------------------------------------------------

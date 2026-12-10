@@ -1143,16 +1143,8 @@ run_export_web_datasets <- function() {
   tryCatch({
     if (requireNamespace("nflreadr", quietly = TRUE)) {
       contracts_raw <- nflreadr::load_contracts()
-      otc_team_map <- c(
-        "Cardinals" = "ARI", "Falcons" = "ATL", "Ravens" = "BAL", "Bills" = "BUF",
-        "Panthers" = "CAR", "Bears" = "CHI", "Bengals" = "CIN", "Browns" = "CLE",
-        "Cowboys" = "DAL", "Broncos" = "DEN", "Lions" = "DET", "Packers" = "GB",
-        "Texans" = "HOU", "Colts" = "IND", "Jaguars" = "JAX", "Chiefs" = "KC",
-        "Raiders" = "LV", "Chargers" = "LAC", "Rams" = "LA", "Dolphins" = "MIA",
-        "Vikings" = "MIN", "Patriots" = "NE", "Saints" = "NO", "Giants" = "NYG",
-        "Jets" = "NYJ", "Eagles" = "PHI", "Steelers" = "PIT", "49ers" = "SF",
-        "Seahawks" = "SEA", "Buccaneers" = "TB", "Titans" = "TEN", "Commanders" = "WAS"
-      )
+      # OTC_TEAM_ABBR (config.R): OverTheCap nickname -> nflverse abbreviation.
+      otc_team_map <- OTC_TEAM_ABBR
       c_active <- contracts_raw[contracts_raw$is_active == TRUE, ]
       c_active$team_clean <- otc_team_map[c_active$team]
       c_active <- c_active[!is.na(c_active$team_clean), ]
