@@ -14,7 +14,17 @@
  *   3. copies the paths listed in the repo's backup-manifest.txt to Google
  *      Drive with `rclone copy --backup-dir <dated folder>`, pruning dated
  *      folders older than 30 days;
- *   4. writes a markdown report.
+ *   4. writes a markdown report, plus latest-status.json for the Claude app
+ *      alert (tools/hp_backup/claude_alert_prompt.md).
+ *
+ * ORPHANS: a backup ref whose local source is gone (dropped stash, cleaned
+ * worktree, deleted branch) and whose content is not on the remote is kept
+ * for orphan_expire_days (default 90) from the first night it was seen
+ * orphaned, then pruned. The clock is kept in hp-backup-state.json and only
+ * advances on --push runs.
+ *
+ * NEVER SYNCED to Drive: .subagent-runs/, .Renviron and .env files, even if a
+ * manifest lists them or a folder that contains them.
  *
  * SAFETY (each point has a test in tools/test_hp_backup.mjs):
  *   - Reads local state only. Every git call goes through runGit(), which
@@ -56,6 +66,14 @@ export const DEFAULT_LARGE_FILE_BYTES = 5 * 1024 * 1024;
 export const DEFAULT_SLOT_A_WINDOW = { start: '08:45', end: '10:30' };
 export const DEFAULT_KEEP_DAYS = 30;
 export const MANIFEST_NAME = 'backup-manifest.txt';
+export const DEFAULT_ORPHAN_EXPIRE_DAYS = 90;
+export const ORPHAN_WARN_DAYS = 14;
+export const STATUS_FILE = 'latest-status.json';
+export const STATE_FILE = 'hp-backup-state.json';
+// Never synced to Drive, whatever a manifest says (owner decision 2026-12-10:
+// subagent run logs may hold sensitive output; env files hold secrets).
+export const NEVER_SYNC = [/^\.subagent-runs$/i, /^\.renviron$/i, /^\.env(\..*)?$/i];
+export const isNeverSync = (relPath) => relPath.replace(/\\/g, '/').split('/').some((c) => NEVER_SYNC.some((re) => re.test(c)));
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_CONFIG_PATH = path.join(HERE, 'config.example.json');
@@ -218,6 +236,10 @@ export function parseManifest(text) {
       warnings.push(`ignored manifest line outside the repo: ${line}`);
       continue;
     }
+    if (isNeverSync(p)) {
+      warnings.push(`ignored manifest line that is never synced (subagent runs, env files): ${line}`);
+      continue;
+    }
     patterns.push(p);
   }
   return { patterns, warnings };
@@ -255,6 +277,7 @@ export function expandManifest(repoDir, patterns) {
     const abs = path.join(repoDir, base);
     let st;
     try { st = fs.lstatSync(abs); } catch { continue; }
+    if (isNeverSync(base)) continue;
     if (st.isFile()) { if (re.test(base)) out.add(base); continue; }
     if (!st.isDirectory()) continue;
     const stack = [base];
@@ -265,6 +288,7 @@ export function expandManifest(repoDir, patterns) {
       for (const e of entries) {
         if (e.name === '.git') continue;
         const r = rel ? `${rel}/${e.name}` : e.name;
+        if (isNeverSync(r)) continue; // never synced, even under a listed folder
         if (e.isSymbolicLink()) continue; // never follow links or junctions
         if (e.isDirectory()) stack.push(r);
         else if (e.isFile() && re.test(r)) out.add(r);
@@ -371,7 +395,8 @@ function snapshotWorktree(wt, smallUntracked, opts) {
  * Throws on any error; the caller turns that into a fail-closed result.
  */
 export function collectRepo(repo, opts) {
-  const { hooks, largeBytes = DEFAULT_LARGE_FILE_BYTES, root } = opts;
+  const { hooks, largeBytes = DEFAULT_LARGE_FILE_BYTES, root, wipExclude = [] } = opts;
+  const excludeRes = wipExclude.map((g) => globToRegExp(g));
   const dir = repo.dir;
   const remote = repo.remote || 'origin';
   if (!fs.existsSync(dir)) throw new Error(`repo folder not found: ${dir}`);
@@ -445,13 +470,16 @@ export function collectRepo(repo, opts) {
     }
     const st = parseStatusZ(runGit(wt.path, ['status', '--porcelain=v1', '-z', '--untracked-files=all'], { hooks }).stdout);
     const small = [];
+    let excluded = 0;
     for (const p of st.untracked) {
+      if (excludeRes.some((re) => re.test(p))) { excluded++; continue; }
       if (p.endsWith('/')) { notes.push(`${wt.path}: untracked nested repository ${p} left out`); continue; }
       let size = 0;
       try { size = fs.lstatSync(path.join(wt.path, p)).size; } catch { /* vanished */ continue; }
       if (size > largeBytes) large.push({ worktree: wt.path, path: p, size });
       else small.push(p);
     }
+    if (excluded) notes.push(`${wt.path}: ${excluded} untracked file(s) left out by wip_exclude`);
     if (!st.tracked.length && !small.length) continue;
     const label = `${wt.branch || 'detached'} @ ${wt.path}`;
     const sha = snapshotWorktree(wt.path, small, { hooks, label });
@@ -652,7 +680,10 @@ export function renderReport(res) {
       if (!r.toDelete.length) L.push('None.');
       if (r.orphans.length) {
         L.push('', `### Kept backup refs with no local source (${r.orphans.length})`, '');
-        for (const o of r.orphans) L.push(`- \`${o.ref}\` = ${o.sha.slice(0, 10)}`);
+        for (const o of r.orphans) {
+          L.push(`- \`${o.ref}\` = ${o.sha.slice(0, 10)}, no local source since ${o.first_seen}; ` +
+            `${o.days_left <= ORPHAN_WARN_DAYS ? '**' : ''}pruned in ${o.days_left} day(s)${o.days_left <= ORPHAN_WARN_DAYS ? '**' : ''}`);
+        }
       }
       L.push('', `### Large untracked files (> ${res.largeMb} MB), left out of the WIP snapshot (${r.large.length})`, '');
       if (!r.large.length) L.push('None.');
@@ -690,6 +721,33 @@ export function loadConfig(file) {
  * Run the job. `deps` lets tests inject the clock, the running-task probe and
  * hooks that observe every git/rclone call.
  */
+/**
+ * Orphans are backup refs on the remote whose local source is gone and whose
+ * content is not on any remote branch, tag or PR. Each one is dated from the
+ * first night it was seen orphaned (kept in the state file). After
+ * expireDays it is pruned like any stale ref; until then it is kept and
+ * listed, with a warning in its last ORPHAN_WARN_DAYS days.
+ */
+export function applyOrphanExpiry(r, prev, next, now, expireDays) {
+  const today = localDate(now);
+  const kept = [];
+  for (const o of r.orphans) {
+    const key = `${r.name} ${o.ref}`;
+    const first = prev[key]?.sha === o.sha ? prev[key].first_seen : today;
+    const age = Math.floor((Date.parse(today) - Date.parse(first)) / 86400000);
+    o.first_seen = first;
+    o.age_days = age;
+    o.days_left = expireDays - age;
+    if (age >= expireDays) {
+      r.toDelete.push({ ref: assertBackupRef(o.ref), sha: o.sha, reason: `no local source for ${age} days (expiry ${expireDays} days)` });
+    } else {
+      next[key] = { sha: o.sha, first_seen: first };
+      kept.push(o);
+    }
+  }
+  r.orphans = kept;
+}
+
 export function runBackup(cfg, opts = {}, deps = {}) {
   const now = deps.now || new Date();
   const hooks = deps.hooks || {};
@@ -701,10 +759,15 @@ export function runBackup(cfg, opts = {}, deps = {}) {
   if (!gate.ok) { res.refused = gate.reason; return res; }
 
   const repos = opts.only?.length ? cfg.repos.filter((r) => opts.only.includes(r.name)) : cfg.repos;
+  const expireDays = cfg.orphan_expire_days || DEFAULT_ORPHAN_EXPIRE_DAYS;
+  const prevOrphans = (deps.state || {}).orphans || {};
+  const nextOrphans = {};
+  res.state = { orphans: nextOrphans };
   for (const repo of repos) {
     let r;
     try {
-      r = collectRepo(repo, { hooks, largeBytes: largeMb * 1024 * 1024, root: cfg.root });
+      r = collectRepo(repo, { hooks, largeBytes: largeMb * 1024 * 1024, root: cfg.root, wipExclude: cfg.wip_exclude || [] });
+      applyOrphanExpiry(r, prevOrphans, nextOrphans, now, expireDays);
       const man = readManifest(repo.dir);
       for (const f of r.large) f.onManifest = !!man && matchesManifest(f.path, man.patterns);
       const p = pushRepo(r, { push, hooks });
@@ -724,6 +787,55 @@ export function writeReport(res, reportDir) {
   fs.mkdirSync(reportDir, { recursive: true });
   const file = path.join(reportDir, `hp-backup-${res.date}${res.push ? '' : '-dryrun'}.md`);
   fs.writeFileSync(file, renderReport(res) + '\n');
+  return file;
+}
+
+/** Small machine-readable summary, read by the Claude app alert task. */
+export function buildStatus(res, reportFile) {
+  const repos = res.repos.map((r) => ({
+    name: r.name,
+    error: r.error || null,
+    at_risk_not_backed_up: r.error || !r.pushed ? (r.items?.length || 0) : 0,
+    pushed: r.pushed ? (r.toPush?.length || 0) : 0,
+    pruned: r.pushed ? (r.toDelete?.length || 0) : 0,
+    orphans: (r.orphans || []).length,
+    orphans_expiring_soon: (r.orphans || []).filter((o) => o.days_left <= ORPHAN_WARN_DAYS).length,
+    large_untracked_not_on_manifest: (r.large || []).filter((f) => !f.onManifest).length,
+  }));
+  const sum = (k) => repos.reduce((n, r) => n + r[k], 0);
+  return {
+    schema: 'hp-backup-status/1',
+    finished: new Date().toISOString(),
+    started: res.started,
+    mode: res.push ? 'push' : 'dry-run',
+    exit_code: exitCode(res),
+    refused: res.refused || null,
+    failed_repos: repos.filter((r) => r.error).map((r) => r.name),
+    at_risk_not_backed_up: sum('at_risk_not_backed_up'),
+    orphans_expiring_soon: sum('orphans_expiring_soon'),
+    large_untracked_not_on_manifest: sum('large_untracked_not_on_manifest'),
+    drive: { status: res.drive.status, reason: res.drive.reason || null },
+    report: reportFile,
+    repos,
+  };
+}
+
+export function writeStatus(res, reportDir, reportFile) {
+  fs.mkdirSync(reportDir, { recursive: true });
+  const file = path.join(reportDir, STATUS_FILE);
+  fs.writeFileSync(file, JSON.stringify(buildStatus(res, reportFile), null, 2) + '\n');
+  return file;
+}
+
+export function readState(reportDir) {
+  try { return JSON.parse(fs.readFileSync(path.join(reportDir, STATE_FILE), 'utf8')); } catch { return {}; }
+}
+
+/** The orphan clock only advances on real (--push) runs, so dry runs never start or move it. */
+export function writeState(res, reportDir) {
+  if (!res.push || res.refused || !res.state) return null;
+  const file = path.join(reportDir, STATE_FILE);
+  fs.writeFileSync(file, JSON.stringify(res.state, null, 2) + '\n');
   return file;
 }
 
@@ -762,9 +874,11 @@ export function cli(argv) {
   cfg.drive = { ...(cfg.drive || {}) };
   if (o.driveRemote !== undefined) cfg.drive.remote = o.driveRemote;
   if (o.driveFolder !== undefined) cfg.drive.folder = o.driveFolder;
-  const res = runBackup(cfg, o);
   const reportDir = o.reportDir || cfg.report_dir || path.join(cfg.root, 'backup-reports');
+  const res = runBackup(cfg, o, { state: readState(reportDir) });
   const file = writeReport(res, reportDir);
+  writeStatus(res, reportDir, file);
+  writeState(res, reportDir);
   if (o.json) console.log(JSON.stringify(res, null, 2));
   else {
     console.log(`report: ${file}`);

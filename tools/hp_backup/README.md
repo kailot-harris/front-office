@@ -82,7 +82,7 @@ to `<remote>:<folder>/<repo>/current`, and replaced or changed versions go to
 ## Schedule it
 
 `register_backup_task.ps1` registers the task **Front Office HP Backup**,
-which runs daily at **02:30 local**, logged on (Interactive), with
+which runs daily at **03:15 local**, logged on (Interactive), with
 StartWhenAvailable.
 
 ```powershell
@@ -94,6 +94,39 @@ powershell -NoProfile -File tools\hp_backup\register_backup_task.ps1 -Unregister
 
 Start without `-Push`. Read a few nightly reports, then register again with
 `-Push`.
+
+## Orphaned backups
+
+A backup ref whose local source is gone (a dropped stash, a cleaned-up
+worktree, a deleted branch) and whose content is not on any remote branch,
+tag or PR is an **orphan**. It is kept for `orphan_expire_days` (default 90)
+from the first night it was seen orphaned, then pruned. The report lists each
+orphan with its days left, in bold in the last 14 days. The dates live in
+`backup-reports/hp-backup-state.json` and only advance on `--push` runs, so a
+lost state file restarts every clock rather than deleting anything early.
+
+## Never synced to Drive
+
+`.subagent-runs/` (subagent logs may hold sensitive output), `.Renviron` and
+`.env*` files are never copied to Drive, even if a manifest lists them or a
+folder that contains them (owner decision 2026-12-10).
+
+## Left out of WIP snapshots
+
+Untracked files matching `wip_exclude` are not snapshotted; the report notes
+how many were left out per worktree. The example config excludes
+`**/node_modules/**` and copied web apps under `tmp/*-web/**` (rebuildable
+from git). Small scratch files elsewhere under `tmp/` are still backed up.
+
+## Alert in the Claude app
+
+Each run writes `backup-reports/latest-status.json`. The Claude desktop app
+scheduled task **HP backup alert** reads it at 04:00 and sends a notification
+only when the run was missed, refused or failed, the Drive sync failed, a
+`--push` run left items unbacked, large untracked files are not on a
+manifest, or orphans are within 14 days of deletion. Its prompt is
+`claude_alert_prompt.md`. It stays silent until the backup task is
+registered.
 
 ## Tests
 

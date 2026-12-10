@@ -20,9 +20,10 @@ import {
   BACKUP_PREFIX, assertBackupRef, assertBackupRefspec, assertSafeGit, assertSafeRclone,
   checkStartAllowed, driveSync, expandManifest, inWindow, matchesManifest, parseManifest,
   parseStatusZ, renderReport, runBackup, slugify, writeReport,
+  buildStatus, writeStatus, writeState, readState, isNeverSync, STATUS_FILE,
 } from './hp_backup/hp_backup.mjs';
 
-const NIGHT = new Date(2026, 11, 10, 2, 30); // 02:30 local
+const NIGHT = new Date(2026, 11, 10, 3, 15); // 03:15 local
 const noTasks = () => [];
 
 function sh(cwd, ...args) {
@@ -418,4 +419,117 @@ test('status parsing and slugs', () => {
   assert.equal(slugify('On main: wt-cleanup-20261210 NBA #12 (stale)'), 'on-main-wt-cleanup-20261210-nba-12-stale');
   assert.equal(slugify('...'), 'x');
   assert.equal(slugify('a.lock'), 'a-lock');
+});
+
+// ---------------------------------------------------------------------------
+// Owner decisions 2026-12-10: orphan expiry, never-sync list, wip_exclude,
+// status file for the Claude app alert.
+
+function orphanFixture() {
+  const fx = makeFixture('orphan');
+  const mainSha = sh(fx.work, 'rev-parse', 'main');
+  const orphan = sh(fx.work, 'commit-tree', `${mainSha}^{tree}`, '-p', mainSha, '-m', 'orphan');
+  sh(fx.work, 'push', '-q', 'origin', `${orphan}:${BACKUP_PREFIX}stash/9-old`);
+  return { fx, orphan };
+}
+const day = (n) => new Date(2026, 11, 10 + n, 3, 15);
+
+test('orphans: kept and dated from first sight, pruned only after orphan_expire_days', () => {
+  const { fx, orphan } = orphanFixture();
+  const ref = `${BACKUP_PREFIX}stash/9-old`;
+  const cfg = cfgFor(fx, { orphan_expire_days: 90 });
+  // Night 0: first seen, kept.
+  let res = runBackup(cfg, { push: true }, { now: day(0), runningTasks: noTasks, state: {} });
+  let o = res.repos[0].orphans.find((x) => x.ref === ref);
+  assert.equal(o.first_seen, '2026-12-10');
+  assert.equal(o.days_left, 90);
+  assert.equal(remoteRefs(fx.remote).get(ref), orphan);
+  // Night 89: still kept, carried state keeps the original date, flagged as expiring soon.
+  res = runBackup(cfg, { push: true }, { now: day(89), runningTasks: noTasks, state: res.state });
+  o = res.repos[0].orphans.find((x) => x.ref === ref);
+  assert.equal(o.first_seen, '2026-12-10');
+  assert.equal(o.days_left, 1);
+  assert.equal(buildStatus(res, 'r.md').orphans_expiring_soon, 1);
+  assert.equal(remoteRefs(fx.remote).get(ref), orphan);
+  // Night 90: pruned, and only that ref.
+  const before = remoteRefs(fx.remote);
+  res = runBackup(cfg, { push: true }, { now: day(90), runningTasks: noTasks, state: res.state });
+  const after = remoteRefs(fx.remote);
+  assert.equal(after.has(ref), false, 'expired orphan pruned');
+  assert.deepEqual(nonBackup(after), nonBackup(before));
+  assert.ok(res.repos[0].toDelete.some((d) => d.ref === ref && /no local source for 90 days/.test(d.reason)));
+  assert.equal(Object.keys(res.state.orphans).length, 0);
+});
+
+test('orphans: without carried state (first run, or after dry runs) the clock restarts, nothing is pruned', () => {
+  const { fx, orphan } = orphanFixture();
+  const res = runBackup(cfgFor(fx), { push: true }, { now: day(400), runningTasks: noTasks, state: {} });
+  assert.equal(remoteRefs(fx.remote).get(`${BACKUP_PREFIX}stash/9-old`), orphan);
+  assert.equal(res.repos[0].orphans[0].days_left, 90);
+});
+
+test('orphans: state is written only by real --push runs', () => {
+  const { fx } = orphanFixture();
+  const dir = tmpdir('state');
+  const dry = runBackup(cfgFor(fx), {}, { now: day(0), runningTasks: noTasks, state: {} });
+  assert.equal(writeState(dry, dir), null);
+  assert.deepEqual(readState(dir), {});
+  const real = runBackup(cfgFor(fx), { push: true }, { now: day(0), runningTasks: noTasks, state: {} });
+  assert.ok(writeState(real, dir));
+  assert.equal(Object.keys(readState(dir).orphans).length, 1);
+});
+
+test('never synced: .subagent-runs and env files are refused in manifests and skipped under listed folders', () => {
+  const { patterns, warnings } = parseManifest('.subagent-runs/\n.subagent-runs/x/result.json\n.Renviron\n.env.local\ndocs/\n');
+  assert.deepEqual(patterns, ['docs/']);
+  assert.equal(warnings.length, 4);
+  assert.ok(isNeverSync('a/.subagent-runs/b.txt'));
+  assert.ok(isNeverSync('.ENV'));
+  assert.ok(!isNeverSync('docs/environment.md'));
+  const dir = tmpdir('neversync');
+  fs.mkdirSync(path.join(dir, 'docs/.subagent-runs'), { recursive: true });
+  fs.writeFileSync(path.join(dir, 'docs/a.md'), 'x');
+  fs.writeFileSync(path.join(dir, 'docs/.subagent-runs/out.txt'), 'secret');
+  fs.writeFileSync(path.join(dir, 'docs/.env'), 'TOKEN=x');
+  assert.deepEqual(expandManifest(dir, ['docs/', '**/*.txt']), ['docs/a.md']);
+});
+
+test('wip_exclude: untracked files under excluded globs are left out of the WIP snapshot', () => {
+  const fx = makeFixture('wipex');
+  fs.mkdirSync(path.join(fx.work, 'tmp/nba-web/app'), { recursive: true });
+  fs.writeFileSync(path.join(fx.work, 'tmp/nba-web/app/page.tsx'), 'x');
+  fs.writeFileSync(path.join(fx.work, 'keep.txt'), 'k');
+  const before = localState(fx.work);
+  const res = runBackup(cfgFor(fx, { wip_exclude: ['tmp/**'] }), { push: true }, { now: NIGHT, runningTasks: noTasks });
+  const r = res.repos[0];
+  assert.equal(r.error, undefined, r.error);
+  const wip = r.items.find((i) => i.kind === 'wip');
+  assert.match(wip.detail, /1 untracked file/);
+  assert.ok(r.notes.some((n) => /1 untracked file\(s\) left out by wip_exclude/.test(n)));
+  const files = sh(fx.remote, 'ls-tree', '-r', '--name-only', `${wip.sha}^3`);
+  assert.deepEqual(files.split('\n'), ['keep.txt']);
+  assert.deepEqual(localState(fx.work), before);
+});
+
+test('status file: summarises failures, risk and Drive for the alert', () => {
+  const fx = makeFixture('status');
+  addLocalWork(fx);
+  const dir = tmpdir('statusdir');
+  const dry = runBackup(cfgFor(fx), {}, { now: NIGHT, runningTasks: noTasks });
+  const f = writeStatus(dry, dir, 'report.md');
+  const st = JSON.parse(fs.readFileSync(f, 'utf8'));
+  assert.equal(path.basename(f), STATUS_FILE);
+  assert.equal(st.mode, 'dry-run');
+  assert.ok(st.at_risk_not_backed_up > 0, 'dry run leaves items at risk');
+  assert.equal(st.large_untracked_not_on_manifest, 1);
+  assert.equal(st.drive.status, 'skipped');
+  const real = runBackup(cfgFor(fx), { push: true }, { now: NIGHT, runningTasks: noTasks });
+  const st2 = buildStatus(real, 'report.md');
+  assert.equal(st2.at_risk_not_backed_up, 0);
+  assert.equal(st2.exit_code, 0);
+  assert.deepEqual(st2.failed_repos, []);
+  const refused = runBackup(cfgFor(fx), { push: true }, { now: new Date(2026, 11, 10, 9, 15), runningTasks: noTasks });
+  const st3 = buildStatus(refused, 'report.md');
+  assert.equal(st3.exit_code, 2);
+  assert.match(st3.refused, /slot A/);
 });
