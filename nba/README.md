@@ -29,3 +29,13 @@ The analytical pipeline executes as a deterministic, reproducible workflow orche
    ```bash
    cd web && npm install && npm run dev
    ```
+
+## Aggregator checks for the forecast ledger and WPA files
+
+The front-office site's deploy runs two checks over every sport: the forecast-ledger check (gate 5) and the Win Probability Added check (gate 6). A failure in one sport stops the deploy for all four, so this repo runs the same checks first (front-office#357):
+
+- **Where:** `tools/fo-contract-checks/` holds exact copies of front-office's `scripts/forecast_ledger_check.mjs`, `scripts/wpa_check.mjs` and their four schemas, at one pinned commit. `manifest.json` records that commit and each file's sha256. `tests/test_fo_contract_checks_vendor.R` and `node tools/fo-contract-checks/sync.mjs --check` fail if any copy was edited.
+- **Publish:** `tools/publish_web.R` runs both as assertion V. If `forecast_ledger.json` fails, it goes back to its last committed version and everything else publishes. The same happens to `player_wpa.json` and `wpa_games/` if the WPA check fails. Rejected copies are saved under `cache/fo_contract_rejected/`. If the restored file still fails, nothing is published.
+- **CI:** the `fo-contract-checks` job in `.github/workflows/ci.yml` runs both on the committed files (with 30 commits of history for the ledger's git comparison).
+- **Run by hand:** `node tools/fo-contract-checks/scripts/forecast_ledger_check.mjs --sport nba --repo .` and `node tools/fo-contract-checks/scripts/wpa_check.mjs --sport nba --repo .` (exit 0 ok, 1 failure, 2 bad arguments).
+- **Updating the pin:** never edit the copies. Change the files in front-office, then run `node tools/fo-contract-checks/sync.mjs <40-character front-office commit>`. It downloads the six files at that commit and rewrites `manifest.json`. Commit the result on its own.

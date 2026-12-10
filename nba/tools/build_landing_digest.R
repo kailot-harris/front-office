@@ -27,6 +27,9 @@
 #     and never graded (prediction_status "not_yet_run", null probabilities).
 #   * cache/matchups_schedule_<season>.rds (slot A only) - tip-off times and
 #     game status (postponed / cancelled). Absent -> start_time_utc null.
+#   * web/public/data/forecast_ledger.json (slots B/C) - game_start fills any
+#     start_time_utc the refresh does not already have, so a roll-over to a new
+#     date keeps tip-off times before slot A runs.
 #   * cache/ensemble_team_ratings.rds (slot A only) - ensemble_net_rating, the
 #     model's main team rating, appended daily to data/history/ratings_history.csv
 #     for the movers block.
@@ -384,11 +387,41 @@ build_landing_digest <- function(matchups_path = file.path("web", "public", "dat
     stringsAsFactors = FALSE)
 }
 
+#' Start-time lookup from the published forecast ledger
+#' (web/public/data/forecast_ledger.json): game_id -> start_time_utc, from each
+#' row's game_start (the schedule's tip-off). Slots B/C have no schedule cache,
+#' so this is where a refresh gets tip-off times for a date slot A has not built
+#' yet. NULL when the file is absent or unreadable.
+ld_ledger_start_lookup <- function(ledger_path) {
+  if (is.null(ledger_path) || !length(ledger_path) || is.na(ledger_path) ||
+      !file.exists(ledger_path)) return(NULL)
+  l <- tryCatch(jsonlite::fromJSON(ledger_path, simplifyVector = TRUE), error = function(e) NULL)
+  r <- l$rows
+  if (is.null(r) || !is.data.frame(r) || !nrow(r) || is.null(r$game_start)) return(NULL)
+  t <- as.POSIXct(sub("Z$", "", as.character(r$game_start)), format = "%Y-%m-%dT%H:%M", tz = "UTC")
+  data.frame(game_id = as.character(r$game_id),
+             start_time_utc = ifelse(is.na(t), NA_character_, format(t, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")),
+             stringsAsFactors = FALSE)
+}
+
+#' Fill rows whose start_time_utc is missing from `starts` (game_id,
+#' start_time_utc). Rows that already carry a time keep it.
+.ld_fill_starts <- function(rows, starts) {
+  if (is.null(starts) || !length(rows)) return(rows)
+  lapply(rows, function(r) {
+    if (is.na(.ld_chr(r$start_time_utc))) {
+      k <- match(as.character(r$game_id), starts$game_id)
+      if (!is.na(k) && !is.na(starts$start_time_utc[k])) r$start_time_utc <- starts$start_time_utc[k]
+    }
+    r
+  })
+}
+
 #' Slots B/C: re-derive the digest from the (already patched) matchups payload.
 #' Same Eastern date as slate_date -> rebuild today, yesterday, record and
 #' calibration. Later Eastern date -> roll forward to it (front-office#240).
 #' season_state, next_milestone, movers and excluded_game_ids are carried.
-ld_patch_digest <- function(digest, matchups, now = Sys.time()) {
+ld_patch_digest <- function(digest, matchups, now = Sys.time(), starts = NULL) {
   m <- matchups
   m$game_id <- as.character(m$game_id)
   slate <- as.Date(digest$slate_date)
@@ -411,6 +444,10 @@ ld_patch_digest <- function(digest, matchups, now = Sys.time()) {
       digest$today_pending <- NULL
     }
   }
+  # Tip-off times the old rows did not have (a roll-over to a date slot A has
+  # not built yet) come from the forecast ledger.
+  digest$today <- .ld_fill_starts(digest$today, starts)
+  digest$yesterday <- .ld_fill_starts(digest$yesterday, starts)
   digest$record <- ld_record(m, slate, postponed)
   digest$calibration <- ld_calibration(m, slate, postponed)
   digest
@@ -418,10 +455,11 @@ ld_patch_digest <- function(digest, matchups, now = Sys.time()) {
 
 #' Read, patch, write. Returns TRUE if the file changed (a run that changes
 #' nothing but generated_at leaves the file untouched).
-ld_patch_digest_file <- function(path, matchups, now = Sys.time()) {
+ld_patch_digest_file <- function(path, matchups, now = Sys.time(),
+                                 ledger_path = file.path(dirname(path), "forecast_ledger.json")) {
   if (!file.exists(path)) return(FALSE)
   d <- jsonlite::fromJSON(path, simplifyVector = FALSE)
-  d2 <- ld_patch_digest(d, matchups, now)
+  d2 <- ld_patch_digest(d, matchups, now, starts = ld_ledger_start_lookup(ledger_path))
   d2$generated_at <- .ld_utc(now)
   ld_write(d2, path)
 }
