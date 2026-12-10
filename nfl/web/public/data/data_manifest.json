@@ -186,6 +186,19 @@
       "max_lag_days": 8,
       "lifecycle": "live"
     },
+    "offseason.json": {
+      "builder": "export_offseason.R",
+      "description": "Pending free agents, next-season cap commitments, next draft's first-round order and offseason trades (Offseason page).",
+      "generated_at": "2026-12-10T07:31:43Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "4aec77b4a9e76ea2d7589b34635a831ef44b36dfb1bac22574541b993ee787ef",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "coverage_note": "Contracts, cap commitments, draft order and trades snapshot; carries no single game date",
+      "static": false,
+      "max_lag_days": 8,
+      "lifecycle": "live"
+    },
     "passing_index.json": {
       "builder": "build_passing_dataset.R",
       "description": "List of quarterbacks with passing chart data and summary passing stats (Passing Charts page).",

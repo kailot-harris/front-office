@@ -44,7 +44,8 @@ function rowTitle(r: LeaderRow, card: LeaderCard): string | undefined {
   return `${formatNumber(r.sample)} ${card.unit_label} (needed ${formatNumber(r.required)} after ${r.team_games_played} team games)`;
 }
 
-function LeaderCardView({ card }: { card: LeaderCard }) {
+/** One leader card; also used by the Defense page for the defense group (front-office#292). */
+export function LeaderCardView({ card }: { card: LeaderCard }) {
   const [expanded, setExpanded] = useState(false);
   const rows = card.leaders.slice(0, EXPANDED);
   const shown = expanded ? rows : rows.slice(0, COLLAPSED);

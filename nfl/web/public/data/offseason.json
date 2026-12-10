@@ -1,0 +1,5444 @@
+{
+  "schema_version": 1,
+  "sport": "nfl",
+  "season": 2026,
+  "next_season": 2027,
+  "generated_at": "2026-12-10T07:31:43Z",
+  "phase": "regular_season",
+  "sources": {
+    "contracts": "OverTheCap via nflreadr::load_contracts()",
+    "contracts_fetched_at": "2026-12-10T07:31:36Z",
+    "trades": "nflverse via nflreadr::load_trades()",
+    "trades_fetched_at": "2026-12-10T07:31:36Z",
+    "schedule": "nflverse via nflreadr::load_schedules()"
+  },
+  "free_agents": {
+    "final_season": 2026,
+    "total": 1285,
+    "total_apy": 2530.11,
+    "per_team_limit": 15,
+    "league_top": [
+      {
+        "player": "Matt Stafford",
+        "position": "QB",
+        "team": "LA",
+        "apy": 55,
+        "value": 55,
+        "guaranteed": 55,
+        "year_signed": 2026,
+        "years": 1
+      },
+      {
+        "player": "Deshaun Watson",
+        "position": "QB",
+        "team": "CLE",
+        "apy": 46,
+        "value": 230,
+        "guaranteed": 230,
+        "year_signed": 2022,
+        "years": 5
+      },
+      {
+        "player": "Danielle Hunter",
+        "position": "ED",
+        "team": "HOU",
+        "apy": 40.1,
+        "value": 40.1,
+        "guaranteed": 39.6,
+        "year_signed": 2026,
+        "years": 1
+      },
+      {
+        "player": "Vita Vea",
+        "position": "IDL",
+        "team": "TB",
+        "apy": 30,
+        "value": 30,
+        "guaranteed": 30,
+        "year_signed": 2026,
+        "years": 1
+      },
+      {
+        "player": "Dexter Lawrence",
+        "position": "IDL",
+        "team": "CIN",
+        "apy": 28,
+        "value": 28,
+        "guaranteed": 10,
+        "year_signed": 2026,
+        "years": 1
+      },
+      {
+        "player": "George Pickens",
+        "position": "WR",
+        "team": "DAL",
+        "apy": 27.3,
+        "value": 27.3,
+        "guaranteed": 27.3,
+        "year_signed": 2026,
+        "years": 1
+      },
+      {
+        "player": "DeVonta Smith",
+        "position": "WR",
+        "team": "PHI",
+        "apy": 25,
+        "value": 75,
+        "guaranteed": 34,
+        "year_signed": 2024,
+        "years": 3
+      },
+      {
+        "player": "Montez Sweat",
+        "position": "ED",
+        "team": "CHI",
+        "apy": 24.5,
+        "value": 98,
+        "guaranteed": 41.97,
+        "year_signed": 2023,
+        "years": 4
+      },
+      {
+        "player": "Daron Payne",
+        "position": "IDL",
+        "team": "WAS",
+        "apy": 22.5,
+        "value": 90,
+        "guaranteed": 46.01,
+        "year_signed": 2023,
+        "years": 4
+      },
+      {
+        "player": "Jake Matthews",
+        "position": "LT",
+        "team": "ATL",
+        "apy": 22.5,
+        "value": 45,
+        "guaranteed": 38,
+        "year_signed": 2025,
+        "years": 2
+      },
+      {
+        "player": "Davante Adams",
+        "position": "WR",
+        "team": "LA",
+        "apy": 22,
+        "value": 44,
+        "guaranteed": 26,
+        "year_signed": 2025,
+        "years": 2
+      },
+      {
+        "player": "Jordan Mailata",
+        "position": "LT",
+        "team": "PHI",
+        "apy": 22,
+        "value": 66,
+        "guaranteed": 41,
+        "year_signed": 2024,
+        "years": 3
+      },
+      {
+        "player": "Taylor Moton",
+        "position": "RT",
+        "team": "CAR",
+        "apy": 22,
+        "value": 44,
+        "guaranteed": 36.8,
+        "year_signed": 2025,
+        "years": 2
+      },
+      {
+        "player": "Saquon Barkley",
+        "position": "RB",
+        "team": "PHI",
+        "apy": 20.6,
+        "value": 41.2,
+        "guaranteed": 36,
+        "year_signed": 2025,
+        "years": 2
+      },
+      {
+        "player": "Dion Dawkins",
+        "position": "LT",
+        "team": "BUF",
+        "apy": 20.02,
+        "value": 60.06,
+        "guaranteed": 30.2,
+        "year_signed": 2024,
+        "years": 3
+      },
+      {
+        "player": "Aaron Donald",
+        "position": "IDL",
+        "team": "LA",
+        "apy": 20,
+        "value": 20,
+        "guaranteed": 10,
+        "year_signed": 2026,
+        "years": 1
+      },
+      {
+        "player": "Budda Baker",
+        "position": "S",
+        "team": "ARI",
+        "apy": 18,
+        "value": 54,
+        "guaranteed": 17.44,
+        "year_signed": 2024,
+        "years": 3
+      },
+      {
+        "player": "Cameron Heyward",
+        "position": "IDL",
+        "team": "PIT",
+        "apy": 18,
+        "value": 18,
+        "guaranteed": 16.25,
+        "year_signed": 2026,
+        "years": 1
+      },
+      {
+        "player": "Khalil Mack",
+        "position": "ED",
+        "team": "LAC",
+        "apy": 18,
+        "value": 18,
+        "guaranteed": 18,
+        "year_signed": 2026,
+        "years": 1
+      },
+      {
+        "player": "Jerry Jeudy",
+        "position": "WR",
+        "team": "CLE",
+        "apy": 17.5,
+        "value": 52.5,
+        "guaranteed": 41,
+        "year_signed": 2024,
+        "years": 3
+      },
+      {
+        "player": "Joe Thuney",
+        "position": "LG",
+        "team": "CHI",
+        "apy": 17.5,
+        "value": 35,
+        "guaranteed": 33.5,
+        "year_signed": 2025,
+        "years": 2
+      },
+      {
+        "player": "Alex Highsmith",
+        "position": "ED",
+        "team": "PIT",
+        "apy": 17,
+        "value": 68,
+        "guaranteed": 17.01,
+        "year_signed": 2023,
+        "years": 4
+      },
+      {
+        "player": "Ed Oliver",
+        "position": "IDL",
+        "team": "BUF",
+        "apy": 17,
+        "value": 68,
+        "guaranteed": 24.53,
+        "year_signed": 2023,
+        "years": 4
+      },
+      {
+        "player": "Kevin Dotson",
+        "position": "RG",
+        "team": "LA",
+        "apy": 16,
+        "value": 48,
+        "guaranteed": 24,
+        "year_signed": 2024,
+        "years": 3
+      },
+      {
+        "player": "Derrick Henry",
+        "position": "RB",
+        "team": "BAL",
+        "apy": 15,
+        "value": 30,
+        "guaranteed": 25,
+        "year_signed": 2025,
+        "years": 2
+      }
+    ],
+    "by_team": {
+      "ARI": [
+        {
+          "player": "Budda Baker",
+          "position": "S",
+          "team": "ARI",
+          "apy": 18,
+          "value": 54,
+          "guaranteed": 17.44,
+          "year_signed": 2024,
+          "years": 3
+        },
+        {
+          "player": "Baron Browning",
+          "position": "ED",
+          "team": "ARI",
+          "apy": 7.5,
+          "value": 15,
+          "guaranteed": 10,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Paris Johnson Jr.",
+          "position": "RT",
+          "team": "ARI",
+          "apy": 7.01,
+          "value": 28.05,
+          "guaranteed": 28.05,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Gardner Minshew",
+          "position": "QB",
+          "team": "ARI",
+          "apy": 5.75,
+          "value": 5.75,
+          "guaranteed": 5.14,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Mack Wilson",
+          "position": "LB",
+          "team": "ARI",
+          "apy": 4.25,
+          "value": 12.75,
+          "guaranteed": 6.44,
+          "year_signed": 2024,
+          "years": 3
+        },
+        {
+          "player": "Andrew Wingard",
+          "position": "S",
+          "team": "ARI",
+          "apy": 3,
+          "value": 3,
+          "guaranteed": 1.85,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "James Conner",
+          "position": "RB",
+          "team": "ARI",
+          "apy": 3,
+          "value": 3,
+          "guaranteed": 2.1,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "L.J. Collier",
+          "position": "ED",
+          "team": "ARI",
+          "apy": 2,
+          "value": 2,
+          "guaranteed": 0.75,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Blake Gillikin",
+          "position": "P",
+          "team": "ARI",
+          "apy": 1.91,
+          "value": 1.91,
+          "guaranteed": 0.45,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Joey Blount",
+          "position": "S",
+          "team": "ARI",
+          "apy": 1.88,
+          "value": 3.75,
+          "guaranteed": 0.4,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Chad Ryland",
+          "position": "K",
+          "team": "ARI",
+          "apy": 1.85,
+          "value": 1.85,
+          "guaranteed": 0.48,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Casey Kreiter",
+          "position": "LS",
+          "team": "ARI",
+          "apy": 1.49,
+          "value": 1.49,
+          "guaranteed": 1.26,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Garrett Williams",
+          "position": "CB",
+          "team": "ARI",
+          "apy": 1.41,
+          "value": 5.63,
+          "guaranteed": 1.1,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Simi Fehoko",
+          "position": "WR",
+          "team": "ARI",
+          "apy": 1.4,
+          "value": 1.4,
+          "guaranteed": 1.26,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Josh Johnson",
+          "position": "QB",
+          "team": "ARI",
+          "apy": 1.3,
+          "value": 1.3,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        }
+      ],
+      "ATL": [
+        {
+          "player": "Jake Matthews",
+          "position": "LT",
+          "team": "ATL",
+          "apy": 22.5,
+          "value": 45,
+          "guaranteed": 38,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Divine Deablo",
+          "position": "LB",
+          "team": "ATL",
+          "apy": 7,
+          "value": 14,
+          "guaranteed": 6.66,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Za'Darius Smith",
+          "position": "ED",
+          "team": "ATL",
+          "apy": 6,
+          "value": 6,
+          "guaranteed": 5,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Jawaan Taylor",
+          "position": "RT",
+          "team": "ATL",
+          "apy": 5,
+          "value": 5,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Charlie Woerner",
+          "position": "TE",
+          "team": "ATL",
+          "apy": 4,
+          "value": 12,
+          "guaranteed": 4.16,
+          "year_signed": 2024,
+          "years": 3
+        },
+        {
+          "player": "Austin Hooper",
+          "position": "TE",
+          "team": "ATL",
+          "apy": 3.25,
+          "value": 3.25,
+          "guaranteed": 2.74,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Da'Shawn Hand",
+          "position": "ED",
+          "team": "ATL",
+          "apy": 3,
+          "value": 3,
+          "guaranteed": 1.5,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Kyle Hinton",
+          "position": "LG",
+          "team": "ATL",
+          "apy": 2.88,
+          "value": 5.75,
+          "guaranteed": 2.58,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Samson Ebukam",
+          "position": "ED",
+          "team": "ATL",
+          "apy": 2.77,
+          "value": 2.77,
+          "guaranteed": 0.7,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Lacale London",
+          "position": "IDL",
+          "team": "ATL",
+          "apy": 2.75,
+          "value": 2.75,
+          "guaranteed": 0.75,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Brian Robinson Jr.",
+          "position": "RB",
+          "team": "ATL",
+          "apy": 2.5,
+          "value": 2.5,
+          "guaranteed": 0.78,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Andrew Vorhees",
+          "position": "RG",
+          "team": "ATL",
+          "apy": 1.7,
+          "value": 1.7,
+          "guaranteed": 1.7,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "DeAngelo Malone",
+          "position": "ED",
+          "team": "ATL",
+          "apy": 1.5,
+          "value": 1.5,
+          "guaranteed": 0.22,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Storm Norton",
+          "position": "RT",
+          "team": "ATL",
+          "apy": 1.5,
+          "value": 3,
+          "guaranteed": 0.5,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Corey Levin",
+          "position": "C",
+          "team": "ATL",
+          "apy": 1.49,
+          "value": 1.49,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        }
+      ],
+      "BAL": [
+        {
+          "player": "Derrick Henry",
+          "position": "RB",
+          "team": "BAL",
+          "apy": 15,
+          "value": 30,
+          "guaranteed": 25,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Calais Campbell",
+          "position": "ED",
+          "team": "BAL",
+          "apy": 5.5,
+          "value": 5.5,
+          "guaranteed": 4.75,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Chidobe Awuzie",
+          "position": "CB",
+          "team": "BAL",
+          "apy": 5,
+          "value": 5,
+          "guaranteed": 5,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Ethan Pocic",
+          "position": "C",
+          "team": "BAL",
+          "apy": 3.25,
+          "value": 3.25,
+          "guaranteed": 3,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Durham Smythe",
+          "position": "TE",
+          "team": "BAL",
+          "apy": 3,
+          "value": 3,
+          "guaranteed": 2,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Danny Pinter",
+          "position": "C",
+          "team": "BAL",
+          "apy": 2.75,
+          "value": 2.75,
+          "guaranteed": 1.5,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Broderick Washington",
+          "position": "IDL",
+          "team": "BAL",
+          "apy": 2,
+          "value": 2,
+          "guaranteed": 2,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Trenton Simpson",
+          "position": "LB",
+          "team": "BAL",
+          "apy": 1.35,
+          "value": 5.4,
+          "guaranteed": 0.93,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Chuma Edoga",
+          "position": "RG",
+          "team": "BAL",
+          "apy": 1.3,
+          "value": 1.3,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Nick Vannett",
+          "position": "TE",
+          "team": "BAL",
+          "apy": 1.3,
+          "value": 1.3,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "K'Von Wallace",
+          "position": "S",
+          "team": "BAL",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Riley Patterson",
+          "position": "K",
+          "team": "BAL",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Jovaughn Gwyn",
+          "position": "C",
+          "team": "BAL",
+          "apy": 1.2,
+          "value": 1.2,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Skylar Thompson",
+          "position": "QB",
+          "team": "BAL",
+          "apy": 1.15,
+          "value": 1.15,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Tavius Robinson",
+          "position": "ED",
+          "team": "BAL",
+          "apy": 1.14,
+          "value": 4.56,
+          "guaranteed": 0.72,
+          "year_signed": 2023,
+          "years": 4
+        }
+      ],
+      "BUF": [
+        {
+          "player": "Dion Dawkins",
+          "position": "LT",
+          "team": "BUF",
+          "apy": 20.02,
+          "value": 60.06,
+          "guaranteed": 30.2,
+          "year_signed": 2024,
+          "years": 3
+        },
+        {
+          "player": "Ed Oliver",
+          "position": "IDL",
+          "team": "BUF",
+          "apy": 17,
+          "value": 68,
+          "guaranteed": 24.53,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Dalton Kincaid",
+          "position": "TE",
+          "team": "BUF",
+          "apy": 3.36,
+          "value": 13.43,
+          "guaranteed": 13.43,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Alec Anderson",
+          "position": "LG",
+          "team": "BUF",
+          "apy": 2.5,
+          "value": 2.5,
+          "guaranteed": 1.8,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Ty Johnson",
+          "position": "RB",
+          "team": "BUF",
+          "apy": 2.5,
+          "value": 5,
+          "guaranteed": 2.49,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Austin Corbett",
+          "position": "RG",
+          "team": "BUF",
+          "apy": 1.49,
+          "value": 1.49,
+          "guaranteed": 1.26,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Greg Gaines",
+          "position": "IDL",
+          "team": "BUF",
+          "apy": 1.49,
+          "value": 1.49,
+          "guaranteed": 0.14,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Lloyd Cushenberry",
+          "position": "C",
+          "team": "BUF",
+          "apy": 1.4,
+          "value": 1.4,
+          "guaranteed": 1.26,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Dorian Williams",
+          "position": "LB",
+          "team": "BUF",
+          "apy": 1.35,
+          "value": 5.38,
+          "guaranteed": 0.91,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Damar Hamlin",
+          "position": "S",
+          "team": "BUF",
+          "apy": 1.26,
+          "value": 1.26,
+          "guaranteed": 0.03,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Greg Dortch",
+          "position": "WR",
+          "team": "BUF",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Mike Danna",
+          "position": "ED",
+          "team": "BUF",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Tyrell Shavers",
+          "position": "WR",
+          "team": "BUF",
+          "apy": 1.02,
+          "value": 2.04,
+          "guaranteed": 0.01,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Trent Sherfield",
+          "position": "WR",
+          "team": "BUF",
+          "apy": 0.44,
+          "value": 0.44,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Geno Stone",
+          "position": "S",
+          "team": "BUF",
+          "apy": 0.43,
+          "value": 0.43,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        }
+      ],
+      "CAR": [
+        {
+          "player": "Taylor Moton",
+          "position": "RT",
+          "team": "CAR",
+          "apy": 22,
+          "value": 44,
+          "guaranteed": 36.8,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Bryce Young",
+          "position": "QB",
+          "team": "CAR",
+          "apy": 9.49,
+          "value": 37.96,
+          "guaranteed": 37.96,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Patrick Jones II",
+          "position": "ED",
+          "team": "CAR",
+          "apy": 7.5,
+          "value": 15,
+          "guaranteed": 10.25,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Michael Jackson Sr.",
+          "position": "CB",
+          "team": "CAR",
+          "apy": 5.25,
+          "value": 10.5,
+          "guaranteed": 5.7,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Tommy Tremble",
+          "position": "TE",
+          "team": "CAR",
+          "apy": 5.25,
+          "value": 10.5,
+          "guaranteed": 6,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Kenny Pickett",
+          "position": "QB",
+          "team": "CAR",
+          "apy": 4,
+          "value": 4,
+          "guaranteed": 4,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Rasheed Walker",
+          "position": "LT",
+          "team": "CAR",
+          "apy": 4,
+          "value": 4,
+          "guaranteed": 3.21,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Brady Christensen",
+          "position": "LG",
+          "team": "CAR",
+          "apy": 2.77,
+          "value": 2.77,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Luke Fortner",
+          "position": "C",
+          "team": "CAR",
+          "apy": 2.75,
+          "value": 2.75,
+          "guaranteed": 1.32,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Nick Scott",
+          "position": "S",
+          "team": "CAR",
+          "apy": 2,
+          "value": 2,
+          "guaranteed": 1.1,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Stone Forsythe",
+          "position": "LT",
+          "team": "CAR",
+          "apy": 2,
+          "value": 2,
+          "guaranteed": 1.05,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Thomas Incoom",
+          "position": "ED",
+          "team": "CAR",
+          "apy": 2,
+          "value": 2,
+          "guaranteed": 1.1,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "John Metchie III",
+          "position": "WR",
+          "team": "CAR",
+          "apy": 1.9,
+          "value": 1.9,
+          "guaranteed": 1,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Bobby Okereke",
+          "position": "LB",
+          "team": "CAR",
+          "apy": 1.5,
+          "value": 1.5,
+          "guaranteed": 1.33,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "J.J. Jansen",
+          "position": "LS",
+          "team": "CAR",
+          "apy": 1.49,
+          "value": 1.49,
+          "guaranteed": 1.26,
+          "year_signed": 2026,
+          "years": 1
+        }
+      ],
+      "CHI": [
+        {
+          "player": "Montez Sweat",
+          "position": "ED",
+          "team": "CHI",
+          "apy": 24.5,
+          "value": 98,
+          "guaranteed": 41.97,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Joe Thuney",
+          "position": "LG",
+          "team": "CHI",
+          "apy": 17.5,
+          "value": 35,
+          "guaranteed": 33.5,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Cole Kmet",
+          "position": "TE",
+          "team": "CHI",
+          "apy": 12.5,
+          "value": 50,
+          "guaranteed": 22.89,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "T.J. Edwards",
+          "position": "LB",
+          "team": "CHI",
+          "apy": 10,
+          "value": 20,
+          "guaranteed": 16.65,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Braxton Jones",
+          "position": "LT",
+          "team": "CHI",
+          "apy": 5,
+          "value": 5,
+          "guaranteed": 3,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Tyson Bagent",
+          "position": "QB",
+          "team": "CHI",
+          "apy": 5,
+          "value": 10,
+          "guaranteed": 2.53,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Garrett Bradbury",
+          "position": "C",
+          "team": "CHI",
+          "apy": 4.7,
+          "value": 4.7,
+          "guaranteed": 3.7,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Cairo Santos",
+          "position": "K",
+          "team": "CHI",
+          "apy": 3.9,
+          "value": 15.6,
+          "guaranteed": 3.38,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Kalif Raymond",
+          "position": "WR",
+          "team": "CHI",
+          "apy": 3.5,
+          "value": 3.5,
+          "guaranteed": 3,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Clark Phillips III",
+          "position": "CB",
+          "team": "CHI",
+          "apy": 2.67,
+          "value": 2.67,
+          "guaranteed": 2.08,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Elijah Hicks",
+          "position": "S",
+          "team": "CHI",
+          "apy": 2.6,
+          "value": 2.6,
+          "guaranteed": 1.69,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Josh Blackwell",
+          "position": "CB",
+          "team": "CHI",
+          "apy": 2.5,
+          "value": 5,
+          "guaranteed": 2.45,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Kentavius Street",
+          "position": "ED",
+          "team": "CHI",
+          "apy": 1.48,
+          "value": 1.48,
+          "guaranteed": 0.1,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Jordan McFadden",
+          "position": "LG",
+          "team": "CHI",
+          "apy": 1.3,
+          "value": 1.3,
+          "guaranteed": 0.03,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Dallis Flowers",
+          "position": "CB",
+          "team": "CHI",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        }
+      ],
+      "CIN": [
+        {
+          "player": "Dexter Lawrence",
+          "position": "IDL",
+          "team": "CIN",
+          "apy": 28,
+          "value": 28,
+          "guaranteed": 10,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Tedarrell Slaton",
+          "position": "IDL",
+          "team": "CIN",
+          "apy": 7.05,
+          "value": 14.1,
+          "guaranteed": 5,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Joe Flacco",
+          "position": "QB",
+          "team": "CIN",
+          "apy": 6,
+          "value": 6,
+          "guaranteed": 4,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Evan McPherson",
+          "position": "K",
+          "team": "CIN",
+          "apy": 5.5,
+          "value": 16.5,
+          "guaranteed": 5,
+          "year_signed": 2024,
+          "years": 3
+        },
+        {
+          "player": "Drew Sample",
+          "position": "TE",
+          "team": "CIN",
+          "apy": 3.5,
+          "value": 10.5,
+          "guaranteed": 2.35,
+          "year_signed": 2024,
+          "years": 3
+        },
+        {
+          "player": "Dalton Risner",
+          "position": "RG",
+          "team": "CIN",
+          "apy": 3.25,
+          "value": 3.25,
+          "guaranteed": 1,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Myles Murphy",
+          "position": "ED",
+          "team": "CIN",
+          "apy": 3.15,
+          "value": 12.59,
+          "guaranteed": 12.59,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Oren Burks",
+          "position": "LB",
+          "team": "CIN",
+          "apy": 2.5,
+          "value": 5,
+          "guaranteed": 0.75,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Samaje Perine",
+          "position": "RB",
+          "team": "CIN",
+          "apy": 1.8,
+          "value": 3.6,
+          "guaranteed": 0.4,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Jalen Davis",
+          "position": "CB",
+          "team": "CIN",
+          "apy": 1.57,
+          "value": 1.57,
+          "guaranteed": 0.1,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "D.J. Turner",
+          "position": "CB",
+          "team": "CIN",
+          "apy": 1.54,
+          "value": 6.16,
+          "guaranteed": 3.26,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Kyle Dugger",
+          "position": "S",
+          "team": "CIN",
+          "apy": 1.4,
+          "value": 1.4,
+          "guaranteed": 0.07,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Jordan Battle",
+          "position": "S",
+          "team": "CIN",
+          "apy": 1.33,
+          "value": 5.33,
+          "guaranteed": 0.87,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Tanner Hudson",
+          "position": "TE",
+          "team": "CIN",
+          "apy": 1.3,
+          "value": 1.3,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Ja'Sir Taylor",
+          "position": "CB",
+          "team": "CIN",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        }
+      ],
+      "CLE": [
+        {
+          "player": "Deshaun Watson",
+          "position": "QB",
+          "team": "CLE",
+          "apy": 46,
+          "value": 230,
+          "guaranteed": 230,
+          "year_signed": 2022,
+          "years": 5
+        },
+        {
+          "player": "Jerry Jeudy",
+          "position": "WR",
+          "team": "CLE",
+          "apy": 17.5,
+          "value": 52.5,
+          "guaranteed": 41,
+          "year_signed": 2024,
+          "years": 3
+        },
+        {
+          "player": "Jeremiah Owusu-Koramoah",
+          "position": "LB",
+          "team": "CLE",
+          "apy": 12.5,
+          "value": 37.5,
+          "guaranteed": 20,
+          "year_signed": 2024,
+          "years": 3
+        },
+        {
+          "player": "Teven Jenkins",
+          "position": "RG",
+          "team": "CLE",
+          "apy": 4,
+          "value": 4,
+          "guaranteed": 3.96,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Ronnie Hickman",
+          "position": "S",
+          "team": "CLE",
+          "apy": 3.52,
+          "value": 3.52,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Derek Barnett",
+          "position": "ED",
+          "team": "CLE",
+          "apy": 3.5,
+          "value": 3.5,
+          "guaranteed": 0.5,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Corey Bojorquez",
+          "position": "P",
+          "team": "CLE",
+          "apy": 2,
+          "value": 2,
+          "guaranteed": 0.94,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Kalia Davis",
+          "position": "IDL",
+          "team": "CLE",
+          "apy": 2,
+          "value": 2,
+          "guaranteed": 1.75,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Dawand Jones",
+          "position": "LT",
+          "team": "CLE",
+          "apy": 1.5,
+          "value": 1.5,
+          "guaranteed": 1.15,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Tylan Wallace",
+          "position": "WR",
+          "team": "CLE",
+          "apy": 1.4,
+          "value": 1.4,
+          "guaranteed": 0.12,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Michael Burton",
+          "position": "FB",
+          "team": "CLE",
+          "apy": 1.4,
+          "value": 1.4,
+          "guaranteed": 0.06,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Noah Igbinoghene",
+          "position": "CB",
+          "team": "CLE",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Sam Kamara",
+          "position": "IDL",
+          "team": "CLE",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Blake Whiteheart",
+          "position": "TE",
+          "team": "CLE",
+          "apy": 1.15,
+          "value": 1.15,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Damarri Mathis",
+          "position": "CB",
+          "team": "CLE",
+          "apy": 1.15,
+          "value": 1.15,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        }
+      ],
+      "DAL": [
+        {
+          "player": "George Pickens",
+          "position": "WR",
+          "team": "DAL",
+          "apy": 27.3,
+          "value": 27.3,
+          "guaranteed": 27.3,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "T.J. Bass",
+          "position": "RG",
+          "team": "DAL",
+          "apy": 5.77,
+          "value": 5.77,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Malik Hooker",
+          "position": "S",
+          "team": "DAL",
+          "apy": 5,
+          "value": 5,
+          "guaranteed": 3.5,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Ryan Flournoy",
+          "position": "WR",
+          "team": "DAL",
+          "apy": 4.5,
+          "value": 4.5,
+          "guaranteed": 4.5,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Broderick Jones",
+          "position": "RT",
+          "team": "DAL",
+          "apy": 4.16,
+          "value": 16.63,
+          "guaranteed": 16.63,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Cobie Durant",
+          "position": "CB",
+          "team": "DAL",
+          "apy": 4,
+          "value": 4,
+          "guaranteed": 1.5,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "P.J. Locke",
+          "position": "S",
+          "team": "DAL",
+          "apy": 4,
+          "value": 4,
+          "guaranteed": 3.5,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Hunter Luepke",
+          "position": "RB",
+          "team": "DAL",
+          "apy": 3.5,
+          "value": 7,
+          "guaranteed": 5.03,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Bryan Anger",
+          "position": "P",
+          "team": "DAL",
+          "apy": 3.2,
+          "value": 6.4,
+          "guaranteed": 3.3,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Otito Ogbonnia",
+          "position": "IDL",
+          "team": "DAL",
+          "apy": 2.75,
+          "value": 2.75,
+          "guaranteed": 2,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Sam Howell",
+          "position": "QB",
+          "team": "DAL",
+          "apy": 2.5,
+          "value": 2.5,
+          "guaranteed": 2.5,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Jonathan Bullard",
+          "position": "IDL",
+          "team": "DAL",
+          "apy": 2,
+          "value": 2,
+          "guaranteed": 1.5,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Luke Schoonmaker",
+          "position": "TE",
+          "team": "DAL",
+          "apy": 1.57,
+          "value": 6.27,
+          "guaranteed": 3.34,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Matt Hennessy",
+          "position": "C",
+          "team": "DAL",
+          "apy": 1.4,
+          "value": 1.4,
+          "guaranteed": 1.26,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "DeMarvion Overshown",
+          "position": "LB",
+          "team": "DAL",
+          "apy": 1.35,
+          "value": 5.39,
+          "guaranteed": 0.92,
+          "year_signed": 2023,
+          "years": 4
+        }
+      ],
+      "DEN": [
+        {
+          "player": "Evan Engram",
+          "position": "TE",
+          "team": "DEN",
+          "apy": 11.5,
+          "value": 23,
+          "guaranteed": 16.5,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Brandon Jones",
+          "position": "S",
+          "team": "DEN",
+          "apy": 6.67,
+          "value": 20,
+          "guaranteed": 11,
+          "year_signed": 2024,
+          "years": 3
+        },
+        {
+          "player": "Ben Powers",
+          "position": "LG",
+          "team": "DEN",
+          "apy": 6,
+          "value": 6,
+          "guaranteed": 5,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Jarrett Stidham",
+          "position": "QB",
+          "team": "DEN",
+          "apy": 6,
+          "value": 12,
+          "guaranteed": 6.99,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Matt Peart",
+          "position": "LT",
+          "team": "DEN",
+          "apy": 2,
+          "value": 2,
+          "guaranteed": 0.76,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Sam Ehlinger",
+          "position": "QB",
+          "team": "DEN",
+          "apy": 2,
+          "value": 2,
+          "guaranteed": 1,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Nate Adkins",
+          "position": "TE",
+          "team": "DEN",
+          "apy": 1.64,
+          "value": 1.64,
+          "guaranteed": 0.3,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Marvin Mims",
+          "position": "WR",
+          "team": "DEN",
+          "apy": 1.52,
+          "value": 6.07,
+          "guaranteed": 3.19,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Tycen Anderson",
+          "position": "S",
+          "team": "DEN",
+          "apy": 1.5,
+          "value": 1.5,
+          "guaranteed": 0.65,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Lil'Jordan Humphrey",
+          "position": "WR",
+          "team": "DEN",
+          "apy": 1.3,
+          "value": 1.3,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Taylor Rapp",
+          "position": "S",
+          "team": "DEN",
+          "apy": 1.3,
+          "value": 1.3,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Adam Prentice",
+          "position": "FB",
+          "team": "DEN",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Michael Deiter",
+          "position": "C",
+          "team": "DEN",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Mitchell Fraboni",
+          "position": "LS",
+          "team": "DEN",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Matt Henningsen",
+          "position": "IDL",
+          "team": "DEN",
+          "apy": 1.15,
+          "value": 1.15,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        }
+      ],
+      "DET": [
+        {
+          "player": "Larry Borom",
+          "position": "RT",
+          "team": "DET",
+          "apy": 5,
+          "value": 5,
+          "guaranteed": 4.9,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Brock Wright",
+          "position": "TE",
+          "team": "DET",
+          "apy": 4,
+          "value": 12,
+          "guaranteed": 4.6,
+          "year_signed": 2024,
+          "years": 3
+        },
+        {
+          "player": "Rock Ya-Sin",
+          "position": "CB",
+          "team": "DET",
+          "apy": 3.2,
+          "value": 3.2,
+          "guaranteed": 2.64,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "D.J. Wonnum",
+          "position": "ED",
+          "team": "DET",
+          "apy": 3,
+          "value": 3,
+          "guaranteed": 2.27,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Malcolm Rodriguez",
+          "position": "LB",
+          "team": "DET",
+          "apy": 2.75,
+          "value": 2.75,
+          "guaranteed": 2.7,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Sam LaPorta",
+          "position": "TE",
+          "team": "DET",
+          "apy": 2.37,
+          "value": 9.47,
+          "guaranteed": 7.83,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Brian Branch",
+          "position": "S",
+          "team": "DET",
+          "apy": 2.01,
+          "value": 8.02,
+          "guaranteed": 5.62,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Christian Izien",
+          "position": "S",
+          "team": "DET",
+          "apy": 2,
+          "value": 2,
+          "guaranteed": 1,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Isiah Pacheco",
+          "position": "RB",
+          "team": "DET",
+          "apy": 1.81,
+          "value": 1.81,
+          "guaranteed": 1.81,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Khalil Dorsey",
+          "position": "CB",
+          "team": "DET",
+          "apy": 1.65,
+          "value": 3.3,
+          "guaranteed": 0.3,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Avonte Maddox",
+          "position": "CB",
+          "team": "DET",
+          "apy": 1.49,
+          "value": 1.49,
+          "guaranteed": 0.69,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Chuck Clark",
+          "position": "S",
+          "team": "DET",
+          "apy": 1.49,
+          "value": 1.49,
+          "guaranteed": 0.05,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Joshua Dobbs",
+          "position": "QB",
+          "team": "DET",
+          "apy": 1.43,
+          "value": 1.43,
+          "guaranteed": 0.48,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Damone Clark",
+          "position": "LB",
+          "team": "DET",
+          "apy": 1.4,
+          "value": 1.4,
+          "guaranteed": 0.07,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Roger McCreary",
+          "position": "CB",
+          "team": "DET",
+          "apy": 1.4,
+          "value": 1.4,
+          "guaranteed": 0.99,
+          "year_signed": 2026,
+          "years": 1
+        }
+      ],
+      "GB": [
+        {
+          "player": "Keisean Nixon",
+          "position": "CB",
+          "team": "GB",
+          "apy": 6,
+          "value": 18,
+          "guaranteed": 6.5,
+          "year_signed": 2024,
+          "years": 3
+        },
+        {
+          "player": "Isaiah McDuffie",
+          "position": "LB",
+          "team": "GB",
+          "apy": 4.85,
+          "value": 4.85,
+          "guaranteed": 1.5,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Lukas Van Ness",
+          "position": "ED",
+          "team": "GB",
+          "apy": 4.35,
+          "value": 17.39,
+          "guaranteed": 17.39,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Kevin Zeitler",
+          "position": "RG",
+          "team": "GB",
+          "apy": 4.27,
+          "value": 4.27,
+          "guaranteed": 1.22,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Daniel Whelan",
+          "position": "P",
+          "team": "GB",
+          "apy": 3.1,
+          "value": 6.2,
+          "guaranteed": 2.1,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Skyy Moore",
+          "position": "WR",
+          "team": "GB",
+          "apy": 2.5,
+          "value": 2.5,
+          "guaranteed": 1,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Tyrod Taylor",
+          "position": "QB",
+          "team": "GB",
+          "apy": 2.5,
+          "value": 2.5,
+          "guaranteed": 0.7,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Nick Niemann",
+          "position": "LB",
+          "team": "GB",
+          "apy": 2.25,
+          "value": 2.25,
+          "guaranteed": 0.5,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Luke Musgrave",
+          "position": "TE",
+          "team": "GB",
+          "apy": 2.12,
+          "value": 8.48,
+          "guaranteed": 6.35,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Jonnu Smith",
+          "position": "TE",
+          "team": "GB",
+          "apy": 2,
+          "value": 2,
+          "guaranteed": 0.35,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Josh Whyle",
+          "position": "TE",
+          "team": "GB",
+          "apy": 2,
+          "value": 2,
+          "guaranteed": 0.37,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Brenton Cox Jr.",
+          "position": "ED",
+          "team": "GB",
+          "apy": 1.7,
+          "value": 1.7,
+          "guaranteed": 0.25,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Jonathan Ford",
+          "position": "IDL",
+          "team": "GB",
+          "apy": 1.5,
+          "value": 1.5,
+          "guaranteed": 0.1,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Laken Tomlinson",
+          "position": "LG",
+          "team": "GB",
+          "apy": 1.37,
+          "value": 1.37,
+          "guaranteed": 0.07,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Kristian Welch",
+          "position": "LB",
+          "team": "GB",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        }
+      ],
+      "HOU": [
+        {
+          "player": "Danielle Hunter",
+          "position": "ED",
+          "team": "HOU",
+          "apy": 40.1,
+          "value": 40.1,
+          "guaranteed": 39.6,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Dalton Schultz",
+          "position": "TE",
+          "team": "HOU",
+          "apy": 12.6,
+          "value": 12.6,
+          "guaranteed": 12.6,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "C.J. Stroud",
+          "position": "QB",
+          "team": "HOU",
+          "apy": 9.07,
+          "value": 36.28,
+          "guaranteed": 36.28,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Jadeveon Clowney",
+          "position": "ED",
+          "team": "HOU",
+          "apy": 5.5,
+          "value": 5.5,
+          "guaranteed": 4.5,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Trent Brown",
+          "position": "RT",
+          "team": "HOU",
+          "apy": 5.5,
+          "value": 5.5,
+          "guaranteed": 1.75,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Tremon Smith",
+          "position": "CB",
+          "team": "HOU",
+          "apy": 3.25,
+          "value": 6.5,
+          "guaranteed": 4.5,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "M.J. Stewart",
+          "position": "S",
+          "team": "HOU",
+          "apy": 2.7,
+          "value": 2.7,
+          "guaranteed": 0.5,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Evan Brown",
+          "position": "C",
+          "team": "HOU",
+          "apy": 2.5,
+          "value": 2.5,
+          "guaranteed": 1,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Tank Dell",
+          "position": "WR",
+          "team": "HOU",
+          "apy": 2.19,
+          "value": 2.19,
+          "guaranteed": 1,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Dominique Robinson",
+          "position": "ED",
+          "team": "HOU",
+          "apy": 2.02,
+          "value": 2.02,
+          "guaranteed": 0.5,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Mario Edwards Jr.",
+          "position": "IDL",
+          "team": "HOU",
+          "apy": 1.49,
+          "value": 1.49,
+          "guaranteed": 1.49,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Brevin Jordan",
+          "position": "TE",
+          "team": "HOU",
+          "apy": 1.43,
+          "value": 1.43,
+          "guaranteed": 0.03,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Caleb Johnson",
+          "position": "LB",
+          "team": "HOU",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Chad Muma",
+          "position": "LB",
+          "team": "HOU",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Kenneth Murray",
+          "position": "LB",
+          "team": "HOU",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        }
+      ],
+      "IND": [
+        {
+          "player": "Grover Stewart",
+          "position": "IDL",
+          "team": "IND",
+          "apy": 13,
+          "value": 39,
+          "guaranteed": 17.99,
+          "year_signed": 2024,
+          "years": 3
+        },
+        {
+          "player": "Anthony Richardson",
+          "position": "QB",
+          "team": "IND",
+          "apy": 8.5,
+          "value": 33.99,
+          "guaranteed": 33.99,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Ashton Dulin",
+          "position": "WR",
+          "team": "IND",
+          "apy": 3.25,
+          "value": 6.5,
+          "guaranteed": 2.94,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Akeem Davis-Gaither",
+          "position": "LB",
+          "team": "IND",
+          "apy": 2.72,
+          "value": 2.72,
+          "guaranteed": 1.5,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Mo Alie-Cox",
+          "position": "TE",
+          "team": "IND",
+          "apy": 2.69,
+          "value": 2.69,
+          "guaranteed": 2.19,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Andrew Ogletree",
+          "position": "TE",
+          "team": "IND",
+          "apy": 2.25,
+          "value": 2.25,
+          "guaranteed": 1.5,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Luke Rhodes",
+          "position": "LS",
+          "team": "IND",
+          "apy": 1.62,
+          "value": 6.46,
+          "guaranteed": 2.5,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Jerry Tillery",
+          "position": "IDL",
+          "team": "IND",
+          "apy": 1.49,
+          "value": 1.49,
+          "guaranteed": 0.94,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Laquon Treadwell",
+          "position": "WR",
+          "team": "IND",
+          "apy": 1.49,
+          "value": 1.49,
+          "guaranteed": 0.44,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Cam Taylor-Britt",
+          "position": "CB",
+          "team": "IND",
+          "apy": 1.4,
+          "value": 1.4,
+          "guaranteed": 0.69,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Jonathan Owens",
+          "position": "S",
+          "team": "IND",
+          "apy": 1.4,
+          "value": 1.4,
+          "guaranteed": 0.19,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Carl Lawson",
+          "position": "ED",
+          "team": "IND",
+          "apy": 1.3,
+          "value": 1.3,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Pharaoh Brown",
+          "position": "TE",
+          "team": "IND",
+          "apy": 1.3,
+          "value": 1.3,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Spencer Shrader",
+          "position": "K",
+          "team": "IND",
+          "apy": 1.25,
+          "value": 2.51,
+          "guaranteed": 0.75,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Cameron Mitchell",
+          "position": "CB",
+          "team": "IND",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0.03,
+          "year_signed": 2026,
+          "years": 1
+        }
+      ],
+      "JAX": [
+        {
+          "player": "Arik Armstead",
+          "position": "ED",
+          "team": "JAX",
+          "apy": 14.5,
+          "value": 43.5,
+          "guaranteed": 28,
+          "year_signed": 2024,
+          "years": 3
+        },
+        {
+          "player": "Walker Little",
+          "position": "LT",
+          "team": "JAX",
+          "apy": 13.5,
+          "value": 40.5,
+          "guaranteed": 25.94,
+          "year_signed": 2024,
+          "years": 3
+        },
+        {
+          "player": "Foyesade Oluokun",
+          "position": "LB",
+          "team": "JAX",
+          "apy": 10,
+          "value": 30,
+          "guaranteed": 21.5,
+          "year_signed": 2024,
+          "years": 3
+        },
+        {
+          "player": "Ezra Cleveland",
+          "position": "RG",
+          "team": "JAX",
+          "apy": 8,
+          "value": 24,
+          "guaranteed": 14.25,
+          "year_signed": 2024,
+          "years": 3
+        },
+        {
+          "player": "Davon Godchaux",
+          "position": "IDL",
+          "team": "JAX",
+          "apy": 5.5,
+          "value": 11,
+          "guaranteed": 7.45,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Anton Harrison",
+          "position": "RT",
+          "team": "JAX",
+          "apy": 3.3,
+          "value": 13.2,
+          "guaranteed": 13.2,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Quintin Morris",
+          "position": "TE",
+          "team": "JAX",
+          "apy": 2,
+          "value": 2,
+          "guaranteed": 1.7,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Matt Dickerson",
+          "position": "IDL",
+          "team": "JAX",
+          "apy": 1.45,
+          "value": 1.45,
+          "guaranteed": 0.1,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Daniel Faalele",
+          "position": "LG",
+          "team": "JAX",
+          "apy": 1.4,
+          "value": 1.4,
+          "guaranteed": 0.69,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Jahlani Tavai",
+          "position": "LB",
+          "team": "JAX",
+          "apy": 1.35,
+          "value": 1.35,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Ameer Abdullah",
+          "position": "RB",
+          "team": "JAX",
+          "apy": 1.3,
+          "value": 1.3,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Jaylon Jones",
+          "position": "CB",
+          "team": "JAX",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Sam Mustipher",
+          "position": "C",
+          "team": "JAX",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Kaevon Merriweather",
+          "position": "S",
+          "team": "JAX",
+          "apy": 1.15,
+          "value": 1.15,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Ventrell Miller",
+          "position": "LB",
+          "team": "JAX",
+          "apy": 1.14,
+          "value": 4.58,
+          "guaranteed": 0.74,
+          "year_signed": 2023,
+          "years": 4
+        }
+      ],
+      "KC": [
+        {
+          "player": "Jaylon Moore",
+          "position": "RT",
+          "team": "KC",
+          "apy": 15,
+          "value": 30,
+          "guaranteed": 21.24,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Travis Kelce",
+          "position": "TE",
+          "team": "KC",
+          "apy": 12,
+          "value": 12,
+          "guaranteed": 12,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Kristian Fulton",
+          "position": "CB",
+          "team": "KC",
+          "apy": 10,
+          "value": 20,
+          "guaranteed": 15,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Noah Gray",
+          "position": "TE",
+          "team": "KC",
+          "apy": 6,
+          "value": 18,
+          "guaranteed": 10.02,
+          "year_signed": 2024,
+          "years": 3
+        },
+        {
+          "player": "Drue Tranquill",
+          "position": "LB",
+          "team": "KC",
+          "apy": 3.5,
+          "value": 3.5,
+          "guaranteed": 3,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Felix Anudike-Uzomah",
+          "position": "ED",
+          "team": "KC",
+          "apy": 2.95,
+          "value": 11.82,
+          "guaranteed": 11.82,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "James Winchester",
+          "position": "LS",
+          "team": "KC",
+          "apy": 1.7,
+          "value": 1.7,
+          "guaranteed": 1.7,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Rashee Rice",
+          "position": "WR",
+          "team": "KC",
+          "apy": 1.62,
+          "value": 6.5,
+          "guaranteed": 3.52,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Jack Cochrane",
+          "position": "LB",
+          "team": "KC",
+          "apy": 1.42,
+          "value": 1.42,
+          "guaranteed": 0.65,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Mike Caliendo",
+          "position": "RG",
+          "team": "KC",
+          "apy": 1.35,
+          "value": 1.35,
+          "guaranteed": 0.65,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Fred Johnson",
+          "position": "RT",
+          "team": "KC",
+          "apy": 1.3,
+          "value": 1.3,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "L'Jarius Sneed",
+          "position": "CB",
+          "team": "KC",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Chamarri Conner",
+          "position": "S",
+          "team": "KC",
+          "apy": 1.15,
+          "value": 4.59,
+          "guaranteed": 0.75,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "John FitzPatrick",
+          "position": "TE",
+          "team": "KC",
+          "apy": 1.15,
+          "value": 1.15,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Ben VanSumeren",
+          "position": "LB",
+          "team": "KC",
+          "apy": 1.07,
+          "value": 1.07,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        }
+      ],
+      "LA": [
+        {
+          "player": "Matt Stafford",
+          "position": "QB",
+          "team": "LA",
+          "apy": 55,
+          "value": 55,
+          "guaranteed": 55,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Davante Adams",
+          "position": "WR",
+          "team": "LA",
+          "apy": 22,
+          "value": 44,
+          "guaranteed": 26,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Aaron Donald",
+          "position": "IDL",
+          "team": "LA",
+          "apy": 20,
+          "value": 20,
+          "guaranteed": 10,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Kevin Dotson",
+          "position": "RG",
+          "team": "LA",
+          "apy": 16,
+          "value": 48,
+          "guaranteed": 24,
+          "year_signed": 2024,
+          "years": 3
+        },
+        {
+          "player": "Colby Parkinson",
+          "position": "TE",
+          "team": "LA",
+          "apy": 7.5,
+          "value": 22.5,
+          "guaranteed": 10.25,
+          "year_signed": 2024,
+          "years": 3
+        },
+        {
+          "player": "Coleman Shelton",
+          "position": "C",
+          "team": "LA",
+          "apy": 6,
+          "value": 12,
+          "guaranteed": 9,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Steve Avila",
+          "position": "LG",
+          "team": "LA",
+          "apy": 2.31,
+          "value": 9.25,
+          "guaranteed": 7.44,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "David Quessenberry",
+          "position": "LT",
+          "team": "LA",
+          "apy": 1.49,
+          "value": 1.49,
+          "guaranteed": 1.26,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Byron Young",
+          "position": "ED",
+          "team": "LA",
+          "apy": 1.39,
+          "value": 5.56,
+          "guaranteed": 1.04,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Kobie Turner",
+          "position": "IDL",
+          "team": "LA",
+          "apy": 1.35,
+          "value": 5.39,
+          "guaranteed": 0.92,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Brandon McManus",
+          "position": "K",
+          "team": "LA",
+          "apy": 1.3,
+          "value": 1.3,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Ronnie Rivers",
+          "position": "RB",
+          "team": "LA",
+          "apy": 1.25,
+          "value": 1.25,
+          "guaranteed": 0.33,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Jack Stoll",
+          "position": "TE",
+          "team": "LA",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Larrell Murchison",
+          "position": "ED",
+          "team": "LA",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Blake Grupe",
+          "position": "K",
+          "team": "LA",
+          "apy": 1.15,
+          "value": 1.15,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        }
+      ],
+      "LAC": [
+        {
+          "player": "Khalil Mack",
+          "position": "ED",
+          "team": "LAC",
+          "apy": 18,
+          "value": 18,
+          "guaranteed": 18,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Dalvin Tomlinson",
+          "position": "IDL",
+          "team": "LAC",
+          "apy": 6.5,
+          "value": 6.5,
+          "guaranteed": 5.69,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Donte Jackson",
+          "position": "CB",
+          "team": "LAC",
+          "apy": 6.5,
+          "value": 13,
+          "guaranteed": 7,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Quentin Johnston",
+          "position": "WR",
+          "team": "LAC",
+          "apy": 3.55,
+          "value": 14.19,
+          "guaranteed": 14.19,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Trevor Penning",
+          "position": "LT",
+          "team": "LAC",
+          "apy": 3.5,
+          "value": 3.5,
+          "guaranteed": 3.5,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "David Njoku",
+          "position": "TE",
+          "team": "LAC",
+          "apy": 3,
+          "value": 3,
+          "guaranteed": 0.85,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Denzel Perryman",
+          "position": "LB",
+          "team": "LAC",
+          "apy": 2.79,
+          "value": 2.79,
+          "guaranteed": 0.5,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Troy Dye",
+          "position": "LB",
+          "team": "LAC",
+          "apy": 2.75,
+          "value": 5.5,
+          "guaranteed": 3,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Trey Lance",
+          "position": "QB",
+          "team": "LAC",
+          "apy": 2.5,
+          "value": 2.5,
+          "guaranteed": 2,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "J.K. Scott",
+          "position": "P",
+          "team": "LAC",
+          "apy": 2.35,
+          "value": 2.35,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Deane Leonard",
+          "position": "CB",
+          "team": "LAC",
+          "apy": 2,
+          "value": 2,
+          "guaranteed": 1.22,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Kayode Awosika",
+          "position": "LG",
+          "team": "LAC",
+          "apy": 2,
+          "value": 2,
+          "guaranteed": 0.3,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Josh Harris",
+          "position": "LS",
+          "team": "LAC",
+          "apy": 1.81,
+          "value": 1.81,
+          "guaranteed": 1.81,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Tuli Tuipulotu",
+          "position": "ED",
+          "team": "LAC",
+          "apy": 1.64,
+          "value": 6.57,
+          "guaranteed": 3.58,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Tony Jefferson",
+          "position": "S",
+          "team": "LAC",
+          "apy": 1.5,
+          "value": 1.5,
+          "guaranteed": 1.4,
+          "year_signed": 2026,
+          "years": 1
+        }
+      ],
+      "LV": [
+        {
+          "player": "Malcolm Koonce",
+          "position": "ED",
+          "team": "LV",
+          "apy": 11.01,
+          "value": 11.01,
+          "guaranteed": 10.5,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Taron Johnson",
+          "position": "CB",
+          "team": "LV",
+          "apy": 10.25,
+          "value": 30.75,
+          "guaranteed": 16.65,
+          "year_signed": 2024,
+          "years": 3
+        },
+        {
+          "player": "Jeremy Chinn",
+          "position": "S",
+          "team": "LV",
+          "apy": 8.13,
+          "value": 16.26,
+          "guaranteed": 12.25,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Isaiah Pola-Mao",
+          "position": "S",
+          "team": "LV",
+          "apy": 3.72,
+          "value": 7.45,
+          "guaranteed": 3.5,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Thomas Booker",
+          "position": "IDL",
+          "team": "LV",
+          "apy": 3.67,
+          "value": 3.67,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Spencer Burford",
+          "position": "LG",
+          "team": "LV",
+          "apy": 3.26,
+          "value": 3.26,
+          "guaranteed": 2.74,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Dareke Young",
+          "position": "WR",
+          "team": "LV",
+          "apy": 1.8,
+          "value": 1.8,
+          "guaranteed": 0.8,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Ian Thomas",
+          "position": "TE",
+          "team": "LV",
+          "apy": 1.61,
+          "value": 1.61,
+          "guaranteed": 0.61,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Matt Gay",
+          "position": "K",
+          "team": "LV",
+          "apy": 1.6,
+          "value": 1.6,
+          "guaranteed": 1.35,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Tre Tucker",
+          "position": "WR",
+          "team": "LV",
+          "apy": 1.33,
+          "value": 5.3,
+          "guaranteed": 0.86,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Folorunso Fatukasi",
+          "position": "IDL",
+          "team": "LV",
+          "apy": 1.3,
+          "value": 1.3,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Chris Williams",
+          "position": "IDL",
+          "team": "LV",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Patrick Johnson",
+          "position": "ED",
+          "team": "LV",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Segun Olubi",
+          "position": "LB",
+          "team": "LV",
+          "apy": 1.16,
+          "value": 1.16,
+          "guaranteed": 0.01,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Alex Ward",
+          "position": "LS",
+          "team": "LV",
+          "apy": 1.15,
+          "value": 1.15,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        }
+      ],
+      "MIA": [
+        {
+          "player": "Austin Jackson",
+          "position": "RT",
+          "team": "MIA",
+          "apy": 7,
+          "value": 7,
+          "guaranteed": 5.47,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Greg Dulcich",
+          "position": "TE",
+          "team": "MIA",
+          "apy": 3.25,
+          "value": 3.25,
+          "guaranteed": 2.91,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Bradley Pinion",
+          "position": "P",
+          "team": "MIA",
+          "apy": 1.49,
+          "value": 1.49,
+          "guaranteed": 1.26,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Darrell Baker Jr.",
+          "position": "CB",
+          "team": "MIA",
+          "apy": 1.4,
+          "value": 1.4,
+          "guaranteed": 1.26,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Jalen Tolbert",
+          "position": "WR",
+          "team": "MIA",
+          "apy": 1.4,
+          "value": 1.4,
+          "guaranteed": 1.26,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Joshua Uche",
+          "position": "ED",
+          "team": "MIA",
+          "apy": 1.4,
+          "value": 1.4,
+          "guaranteed": 1.26,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Willie Gay, Jr.",
+          "position": "LB",
+          "team": "MIA",
+          "apy": 1.4,
+          "value": 1.4,
+          "guaranteed": 0.69,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Zayne Anderson",
+          "position": "S",
+          "team": "MIA",
+          "apy": 1.4,
+          "value": 1.4,
+          "guaranteed": 0.75,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Ronnie Harrison",
+          "position": "S",
+          "team": "MIA",
+          "apy": 1.4,
+          "value": 1.4,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Daniel Carlson",
+          "position": "K",
+          "team": "MIA",
+          "apy": 1.3,
+          "value": 1.3,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Jalen Reagor",
+          "position": "WR",
+          "team": "MIA",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Malik Herring",
+          "position": "ED",
+          "team": "MIA",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Tucker Addington",
+          "position": "LS",
+          "team": "MIA",
+          "apy": 1.15,
+          "value": 1.15,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Cole Turner",
+          "position": "TE",
+          "team": "MIA",
+          "apy": 1.07,
+          "value": 1.07,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Jordan Jefferson",
+          "position": "IDL",
+          "team": "MIA",
+          "apy": 1.07,
+          "value": 1.07,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        }
+      ],
+      "MIN": [
+        {
+          "player": "Harrison Smith",
+          "position": "S",
+          "team": "MIN",
+          "apy": 12.25,
+          "value": 12.25,
+          "guaranteed": 6.95,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "T.J. Hockenson",
+          "position": "TE",
+          "team": "MIN",
+          "apy": 10.25,
+          "value": 10.25,
+          "guaranteed": 10.15,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Blake Cashman",
+          "position": "LB",
+          "team": "MIN",
+          "apy": 7.5,
+          "value": 22.5,
+          "guaranteed": 9.47,
+          "year_signed": 2024,
+          "years": 3
+        },
+        {
+          "player": "Aaron Jones",
+          "position": "RB",
+          "team": "MIN",
+          "apy": 5.56,
+          "value": 5.56,
+          "guaranteed": 5,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Isaiah Rodgers",
+          "position": "CB",
+          "team": "MIN",
+          "apy": 5.52,
+          "value": 11.04,
+          "guaranteed": 8,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Jordan Mason",
+          "position": "RB",
+          "team": "MIN",
+          "apy": 5.25,
+          "value": 10.5,
+          "guaranteed": 7.23,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Ryan Van Demark",
+          "position": "LT",
+          "team": "MIN",
+          "apy": 4.27,
+          "value": 4.27,
+          "guaranteed": 4.14,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Ivan Pace Jr.",
+          "position": "LB",
+          "team": "MIN",
+          "apy": 3.52,
+          "value": 3.52,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Jordan Addison",
+          "position": "WR",
+          "team": "MIN",
+          "apy": 3.43,
+          "value": 13.73,
+          "guaranteed": 13.73,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Blake Brandel",
+          "position": "C",
+          "team": "MIN",
+          "apy": 3.17,
+          "value": 9.5,
+          "guaranteed": 3.1,
+          "year_signed": 2024,
+          "years": 3
+        },
+        {
+          "player": "Carson Wentz",
+          "position": "QB",
+          "team": "MIN",
+          "apy": 3,
+          "value": 3,
+          "guaranteed": 2.64,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Kyle Van Noy",
+          "position": "ED",
+          "team": "MIN",
+          "apy": 2.75,
+          "value": 2.75,
+          "guaranteed": 1.68,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Andrew DePaola",
+          "position": "LS",
+          "team": "MIN",
+          "apy": 1.73,
+          "value": 1.73,
+          "guaranteed": 1.73,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Jamal Adams",
+          "position": "LB",
+          "team": "MIN",
+          "apy": 1.41,
+          "value": 1.41,
+          "guaranteed": 0.06,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Kyler Murray",
+          "position": "QB",
+          "team": "MIN",
+          "apy": 1.3,
+          "value": 1.3,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        }
+      ],
+      "NE": [
+        {
+          "player": "Michael Onwenu",
+          "position": "RG",
+          "team": "NE",
+          "apy": 10,
+          "value": 10,
+          "guaranteed": 8.95,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Kevin Byard",
+          "position": "S",
+          "team": "NE",
+          "apy": 7,
+          "value": 7,
+          "guaranteed": 6.17,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Christian Elliss",
+          "position": "LB",
+          "team": "NE",
+          "apy": 6.75,
+          "value": 13.51,
+          "guaranteed": 7.75,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Mack Hollins",
+          "position": "WR",
+          "team": "NE",
+          "apy": 4.2,
+          "value": 8.4,
+          "guaranteed": 3.5,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "DaQuan Jones",
+          "position": "IDL",
+          "team": "NE",
+          "apy": 3.5,
+          "value": 3.5,
+          "guaranteed": 2.4,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Brenden Schooler",
+          "position": "S",
+          "team": "NE",
+          "apy": 3,
+          "value": 9,
+          "guaranteed": 2.6,
+          "year_signed": 2024,
+          "years": 3
+        },
+        {
+          "player": "Matt Pryor",
+          "position": "RG",
+          "team": "NE",
+          "apy": 1.3,
+          "value": 1.3,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Mitch Wishnowsky",
+          "position": "P",
+          "team": "NE",
+          "apy": 1.3,
+          "value": 1.3,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Mike Brown",
+          "position": "S",
+          "team": "NE",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Cory Durden",
+          "position": "IDL",
+          "team": "NE",
+          "apy": 1.09,
+          "value": 2.17,
+          "guaranteed": 0,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Leonard Taylor",
+          "position": "IDL",
+          "team": "NE",
+          "apy": 1.07,
+          "value": 1.07,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Charles Woods",
+          "position": "CB",
+          "team": "NE",
+          "apy": 1.02,
+          "value": 2.04,
+          "guaranteed": 0,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Demario Douglas",
+          "position": "WR",
+          "team": "NE",
+          "apy": 0.99,
+          "value": 3.97,
+          "guaranteed": 0.13,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Dell Pettus",
+          "position": "S",
+          "team": "NE",
+          "apy": 0.95,
+          "value": 2.84,
+          "guaranteed": 0.01,
+          "year_signed": 2024,
+          "years": 3
+        },
+        {
+          "player": "Cameron Latu",
+          "position": "TE",
+          "team": "NE",
+          "apy": 0.92,
+          "value": 1.84,
+          "guaranteed": 0,
+          "year_signed": 2025,
+          "years": 2
+        }
+      ],
+      "NO": [
+        {
+          "player": "Carl Granderson",
+          "position": "ED",
+          "team": "NO",
+          "apy": 13,
+          "value": 52,
+          "guaranteed": 22.13,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Erik McCoy",
+          "position": "C",
+          "team": "NO",
+          "apy": 12,
+          "value": 60,
+          "guaranteed": 20.09,
+          "year_signed": 2022,
+          "years": 5
+        },
+        {
+          "player": "Cesar Ruiz",
+          "position": "RG",
+          "team": "NO",
+          "apy": 11,
+          "value": 44,
+          "guaranteed": 18.19,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Cameron Jordan",
+          "position": "ED",
+          "team": "NO",
+          "apy": 7.5,
+          "value": 7.5,
+          "guaranteed": 7,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Pete Werner",
+          "position": "LB",
+          "team": "NO",
+          "apy": 7.5,
+          "value": 22.5,
+          "guaranteed": 11.19,
+          "year_signed": 2024,
+          "years": 3
+        },
+        {
+          "player": "Alvin Kamara",
+          "position": "RB",
+          "team": "NO",
+          "apy": 6,
+          "value": 6,
+          "guaranteed": 3.5,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Nathan Shepherd",
+          "position": "IDL",
+          "team": "NO",
+          "apy": 4.26,
+          "value": 8.52,
+          "guaranteed": 4.55,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Bryan Bresee",
+          "position": "IDL",
+          "team": "NO",
+          "apy": 3.07,
+          "value": 12.26,
+          "guaranteed": 12.26,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Julian Blackmon",
+          "position": "S",
+          "team": "NO",
+          "apy": 2.54,
+          "value": 2.54,
+          "guaranteed": 1,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Chris Rumph II",
+          "position": "ED",
+          "team": "NO",
+          "apy": 2,
+          "value": 2,
+          "guaranteed": 2,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Zach Wood",
+          "position": "LS",
+          "team": "NO",
+          "apy": 1.58,
+          "value": 6.31,
+          "guaranteed": 2.3,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Martin Emerson",
+          "position": "CB",
+          "team": "NO",
+          "apy": 1.51,
+          "value": 1.51,
+          "guaranteed": 0.65,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Anfernee Jennings",
+          "position": "ED",
+          "team": "NO",
+          "apy": 1.4,
+          "value": 1.4,
+          "guaranteed": 0.19,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Zach Wilson",
+          "position": "QB",
+          "team": "NO",
+          "apy": 1.4,
+          "value": 1.4,
+          "guaranteed": 0.6,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Ty Chandler",
+          "position": "RB",
+          "team": "NO",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        }
+      ],
+      "NYG": [
+        {
+          "player": "Roy Robertson-Harris",
+          "position": "IDL",
+          "team": "NYG",
+          "apy": 4.5,
+          "value": 9,
+          "guaranteed": 5.3,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Micah McFadden",
+          "position": "LB",
+          "team": "NYG",
+          "apy": 3.75,
+          "value": 3.75,
+          "guaranteed": 2.9,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Deonte Banks",
+          "position": "CB",
+          "team": "NYG",
+          "apy": 3.39,
+          "value": 13.58,
+          "guaranteed": 13.58,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Ar'Darius Washington",
+          "position": "S",
+          "team": "NYG",
+          "apy": 3,
+          "value": 3,
+          "guaranteed": 1.5,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Darnell Mooney",
+          "position": "WR",
+          "team": "NYG",
+          "apy": 3,
+          "value": 3,
+          "guaranteed": 3,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Shelby Harris",
+          "position": "IDL",
+          "team": "NYG",
+          "apy": 3,
+          "value": 3,
+          "guaranteed": 2.66,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "John Michael Schmitz",
+          "position": "C",
+          "team": "NYG",
+          "apy": 1.59,
+          "value": 6.37,
+          "guaranteed": 3.42,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Calvin Austin III",
+          "position": "WR",
+          "team": "NYG",
+          "apy": 1.5,
+          "value": 1.5,
+          "guaranteed": 0.45,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Aaron Stinnie",
+          "position": "LG",
+          "team": "NYG",
+          "apy": 1.49,
+          "value": 1.49,
+          "guaranteed": 0.06,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Chris Manhertz",
+          "position": "TE",
+          "team": "NYG",
+          "apy": 1.49,
+          "value": 1.49,
+          "guaranteed": 0.26,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Elijah Campbell",
+          "position": "S",
+          "team": "NYG",
+          "apy": 1.4,
+          "value": 1.4,
+          "guaranteed": 0.05,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Gunner Olszewski",
+          "position": "WR",
+          "team": "NYG",
+          "apy": 1.4,
+          "value": 1.4,
+          "guaranteed": 0.3,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Braxton Berrios",
+          "position": "WR",
+          "team": "NYG",
+          "apy": 1.3,
+          "value": 1.3,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Dawuane Smoot",
+          "position": "ED",
+          "team": "NYG",
+          "apy": 1.3,
+          "value": 1.3,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Devin Singletary",
+          "position": "RB",
+          "team": "NYG",
+          "apy": 1.3,
+          "value": 1.3,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        }
+      ],
+      "NYJ": [
+        {
+          "player": "David Onyemata",
+          "position": "IDL",
+          "team": "NYJ",
+          "apy": 10.5,
+          "value": 10.5,
+          "guaranteed": 9.65,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Kingsley Enagbare",
+          "position": "ED",
+          "team": "NYJ",
+          "apy": 9,
+          "value": 9,
+          "guaranteed": 8.49,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Josh Myers",
+          "position": "C",
+          "team": "NYJ",
+          "apy": 5.5,
+          "value": 11,
+          "guaranteed": 5.2,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Jeremy Ruckert",
+          "position": "TE",
+          "team": "NYJ",
+          "apy": 5,
+          "value": 10,
+          "guaranteed": 4.97,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Will McDonald IV",
+          "position": "ED",
+          "team": "NYJ",
+          "apy": 4.08,
+          "value": 16.32,
+          "guaranteed": 16.32,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Dane Belton",
+          "position": "S",
+          "team": "NYJ",
+          "apy": 4,
+          "value": 4,
+          "guaranteed": 2,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Nahshon Wright",
+          "position": "CB",
+          "team": "NYJ",
+          "apy": 3.5,
+          "value": 3.5,
+          "guaranteed": 3.5,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Geno Smith",
+          "position": "QB",
+          "team": "NYJ",
+          "apy": 3.3,
+          "value": 3.3,
+          "guaranteed": 3.3,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Jordan Meredith",
+          "position": "LG",
+          "team": "NYJ",
+          "apy": 2,
+          "value": 2,
+          "guaranteed": 1.9,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Kene Nwangwu",
+          "position": "RB",
+          "team": "NYJ",
+          "apy": 2,
+          "value": 2,
+          "guaranteed": 1,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Max Mitchell",
+          "position": "LG",
+          "team": "NYJ",
+          "apy": 2,
+          "value": 2,
+          "guaranteed": 1,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Tim Patrick",
+          "position": "WR",
+          "team": "NYJ",
+          "apy": 2,
+          "value": 2,
+          "guaranteed": 1,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Thomas Hennessy",
+          "position": "LS",
+          "team": "NYJ",
+          "apy": 1.49,
+          "value": 5.97,
+          "guaranteed": 1.96,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Andrew Beck",
+          "position": "TE",
+          "team": "NYJ",
+          "apy": 1.49,
+          "value": 1.49,
+          "guaranteed": 1.26,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Chukwuma Okorafor",
+          "position": "RT",
+          "team": "NYJ",
+          "apy": 1.49,
+          "value": 1.49,
+          "guaranteed": 1.1,
+          "year_signed": 2026,
+          "years": 1
+        }
+      ],
+      "PHI": [
+        {
+          "player": "DeVonta Smith",
+          "position": "WR",
+          "team": "PHI",
+          "apy": 25,
+          "value": 75,
+          "guaranteed": 34,
+          "year_signed": 2024,
+          "years": 3
+        },
+        {
+          "player": "Jordan Mailata",
+          "position": "LT",
+          "team": "PHI",
+          "apy": 22,
+          "value": 66,
+          "guaranteed": 41,
+          "year_signed": 2024,
+          "years": 3
+        },
+        {
+          "player": "Saquon Barkley",
+          "position": "RB",
+          "team": "PHI",
+          "apy": 20.6,
+          "value": 41.2,
+          "guaranteed": 36,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Tariq Woolen",
+          "position": "CB",
+          "team": "PHI",
+          "apy": 12,
+          "value": 12,
+          "guaranteed": 12,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Dontayvion Wicks",
+          "position": "WR",
+          "team": "PHI",
+          "apy": 10.25,
+          "value": 10.25,
+          "guaranteed": 9,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Dallas Goedert",
+          "position": "TE",
+          "team": "PHI",
+          "apy": 7,
+          "value": 7,
+          "guaranteed": 7,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Nolan Smith",
+          "position": "ED",
+          "team": "PHI",
+          "apy": 3,
+          "value": 11.99,
+          "guaranteed": 11.99,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Michael Carter II",
+          "position": "CB",
+          "team": "PHI",
+          "apy": 2.75,
+          "value": 2.75,
+          "guaranteed": 1.45,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Grant Calcaterra",
+          "position": "TE",
+          "team": "PHI",
+          "apy": 2,
+          "value": 2,
+          "guaranteed": 0.7,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Jonathan Jones",
+          "position": "CB",
+          "team": "PHI",
+          "apy": 2,
+          "value": 2,
+          "guaranteed": 2,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Marcus Epps",
+          "position": "S",
+          "team": "PHI",
+          "apy": 1.55,
+          "value": 1.55,
+          "guaranteed": 0.12,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Johnny Mundt",
+          "position": "TE",
+          "team": "PHI",
+          "apy": 1.5,
+          "value": 1.5,
+          "guaranteed": 0.75,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Tyler Steen",
+          "position": "RG",
+          "team": "PHI",
+          "apy": 1.44,
+          "value": 5.75,
+          "guaranteed": 1.18,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "A.J. Epenesa",
+          "position": "ED",
+          "team": "PHI",
+          "apy": 1.4,
+          "value": 1.4,
+          "guaranteed": 0.69,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Elijah Moore",
+          "position": "WR",
+          "team": "PHI",
+          "apy": 1.31,
+          "value": 1.31,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        }
+      ],
+      "PIT": [
+        {
+          "player": "Cameron Heyward",
+          "position": "IDL",
+          "team": "PIT",
+          "apy": 18,
+          "value": 18,
+          "guaranteed": 16.25,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Alex Highsmith",
+          "position": "ED",
+          "team": "PIT",
+          "apy": 17,
+          "value": 68,
+          "guaranteed": 17.01,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Patrick Queen",
+          "position": "LB",
+          "team": "PIT",
+          "apy": 13.67,
+          "value": 41,
+          "guaranteed": 13.84,
+          "year_signed": 2024,
+          "years": 3
+        },
+        {
+          "player": "DeShon Elliott",
+          "position": "S",
+          "team": "PIT",
+          "apy": 6.25,
+          "value": 12.5,
+          "guaranteed": 7.17,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Jaylen Warren",
+          "position": "RB",
+          "team": "PIT",
+          "apy": 5.95,
+          "value": 11.9,
+          "guaranteed": 11.77,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Jaquan Brisker",
+          "position": "S",
+          "team": "PIT",
+          "apy": 5.5,
+          "value": 5.5,
+          "guaranteed": 4.28,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Asante Samuel Jr.",
+          "position": "CB",
+          "team": "PIT",
+          "apy": 4,
+          "value": 4,
+          "guaranteed": 2.79,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Mason Rudolph",
+          "position": "QB",
+          "team": "PIT",
+          "apy": 3.75,
+          "value": 7.5,
+          "guaranteed": 3,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Brandin Echols",
+          "position": "CB",
+          "team": "PIT",
+          "apy": 3,
+          "value": 6,
+          "guaranteed": 1.83,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Brock Hoffman",
+          "position": "RG",
+          "team": "PIT",
+          "apy": 2.5,
+          "value": 2.5,
+          "guaranteed": 0.75,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Bennett Skowronek",
+          "position": "WR",
+          "team": "PIT",
+          "apy": 2.25,
+          "value": 4.5,
+          "guaranteed": 1.08,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Jack Driscoll",
+          "position": "RT",
+          "team": "PIT",
+          "apy": 1.4,
+          "value": 1.4,
+          "guaranteed": 0.19,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Ryan McCollum",
+          "position": "C",
+          "team": "PIT",
+          "apy": 1.33,
+          "value": 1.33,
+          "guaranteed": 0.07,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Cameron Johnston",
+          "position": "P",
+          "team": "PIT",
+          "apy": 1.3,
+          "value": 1.3,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Robert Tonyan",
+          "position": "TE",
+          "team": "PIT",
+          "apy": 1.3,
+          "value": 1.3,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        }
+      ],
+      "SEA": [
+        {
+          "player": "Julian Love",
+          "position": "S",
+          "team": "SEA",
+          "apy": 11,
+          "value": 33,
+          "guaranteed": 11.96,
+          "year_signed": 2024,
+          "years": 3
+        },
+        {
+          "player": "Uchenna Nwosu",
+          "position": "ED",
+          "team": "SEA",
+          "apy": 9.76,
+          "value": 19.51,
+          "guaranteed": 6.98,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Jason Myers",
+          "position": "K",
+          "team": "SEA",
+          "apy": 5.28,
+          "value": 21.1,
+          "guaranteed": 8.66,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Josh Jones",
+          "position": "LT",
+          "team": "SEA",
+          "apy": 4,
+          "value": 4,
+          "guaranteed": 3,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Dante Fowler Jr.",
+          "position": "ED",
+          "team": "SEA",
+          "apy": 2.5,
+          "value": 2.5,
+          "guaranteed": 0.5,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Drew Lock",
+          "position": "QB",
+          "team": "SEA",
+          "apy": 2.5,
+          "value": 5,
+          "guaranteed": 2.25,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Brandon Pili",
+          "position": "IDL",
+          "team": "SEA",
+          "apy": 1.76,
+          "value": 1.76,
+          "guaranteed": 0.75,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Zach Charbonnet",
+          "position": "RB",
+          "team": "SEA",
+          "apy": 1.72,
+          "value": 6.88,
+          "guaranteed": 3.81,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Emanuel Wilson",
+          "position": "RB",
+          "team": "SEA",
+          "apy": 1.59,
+          "value": 1.59,
+          "guaranteed": 0.55,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Chazz Surratt",
+          "position": "LB",
+          "team": "SEA",
+          "apy": 1.4,
+          "value": 1.4,
+          "guaranteed": 0.35,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Bobby Hart",
+          "position": "RT",
+          "team": "SEA",
+          "apy": 1.3,
+          "value": 1.3,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Nick Mullens",
+          "position": "QB",
+          "team": "SEA",
+          "apy": 1.3,
+          "value": 1.3,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Rodney Thomas",
+          "position": "CB",
+          "team": "SEA",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Trevon Diggs",
+          "position": "CB",
+          "team": "SEA",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Velus Jones Jr.",
+          "position": "RB",
+          "team": "SEA",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        }
+      ],
+      "SF": [
+        {
+          "player": "Dre Greenlaw",
+          "position": "LB",
+          "team": "SF",
+          "apy": 6,
+          "value": 6,
+          "guaranteed": 6,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Jake Brendel",
+          "position": "C",
+          "team": "SF",
+          "apy": 4.12,
+          "value": 16.5,
+          "guaranteed": 5,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Deebo Samuel",
+          "position": "WR",
+          "team": "SF",
+          "apy": 4.1,
+          "value": 4.1,
+          "guaranteed": 3.76,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Demarcus Robinson",
+          "position": "WR",
+          "team": "SF",
+          "apy": 4,
+          "value": 8,
+          "guaranteed": 6,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Kyle Juszczyk",
+          "position": "FB",
+          "team": "SF",
+          "apy": 3.75,
+          "value": 7.5,
+          "guaranteed": 7,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Mac Jones",
+          "position": "QB",
+          "team": "SF",
+          "apy": 3.5,
+          "value": 7,
+          "guaranteed": 4.75,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Nate Hobbs",
+          "position": "CB",
+          "team": "SF",
+          "apy": 3.5,
+          "value": 3.5,
+          "guaranteed": 3.11,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Christian Kirk",
+          "position": "WR",
+          "team": "SF",
+          "apy": 3,
+          "value": 3,
+          "guaranteed": 2.78,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Sam Okuayinonu",
+          "position": "ED",
+          "team": "SF",
+          "apy": 2.3,
+          "value": 2.3,
+          "guaranteed": 1.8,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Siran Neal",
+          "position": "CB",
+          "team": "SF",
+          "apy": 2,
+          "value": 4,
+          "guaranteed": 2.26,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Ashtyn Davis",
+          "position": "S",
+          "team": "SF",
+          "apy": 1.47,
+          "value": 1.47,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Ji'Ayir Brown",
+          "position": "S",
+          "team": "SF",
+          "apy": 1.35,
+          "value": 5.4,
+          "guaranteed": 0.92,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Jon Weeks",
+          "position": "LS",
+          "team": "SF",
+          "apy": 1.3,
+          "value": 1.3,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Garret Wallow",
+          "position": "LB",
+          "team": "SF",
+          "apy": 1.24,
+          "value": 1.24,
+          "guaranteed": 0.33,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Corliss Waitman",
+          "position": "P",
+          "team": "SF",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        }
+      ],
+      "TB": [
+        {
+          "player": "Vita Vea",
+          "position": "IDL",
+          "team": "TB",
+          "apy": 30,
+          "value": 30,
+          "guaranteed": 30,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "A'Shawn Robinson",
+          "position": "IDL",
+          "team": "TB",
+          "apy": 10,
+          "value": 10,
+          "guaranteed": 9.15,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Anthony Nelson",
+          "position": "ED",
+          "team": "TB",
+          "apy": 5,
+          "value": 10,
+          "guaranteed": 5.5,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Chase McLaughlin",
+          "position": "K",
+          "team": "TB",
+          "apy": 4.1,
+          "value": 12.3,
+          "guaranteed": 5,
+          "year_signed": 2024,
+          "years": 3
+        },
+        {
+          "player": "Al-Quadin Muhammad",
+          "position": "ED",
+          "team": "TB",
+          "apy": 4,
+          "value": 4,
+          "guaranteed": 2.5,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Calijah Kancey",
+          "position": "IDL",
+          "team": "TB",
+          "apy": 3.62,
+          "value": 14.49,
+          "guaranteed": 14.49,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Riley Dixon",
+          "position": "P",
+          "team": "TB",
+          "apy": 3,
+          "value": 6,
+          "guaranteed": 3,
+          "year_signed": 2025,
+          "years": 2
+        },
+        {
+          "player": "Sean Tucker",
+          "position": "RB",
+          "team": "TB",
+          "apy": 2.5,
+          "value": 2.5,
+          "guaranteed": 2.5,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Cody Mauch",
+          "position": "RG",
+          "team": "TB",
+          "apy": 1.87,
+          "value": 7.49,
+          "guaranteed": 4.61,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Miles Killebrew",
+          "position": "S",
+          "team": "TB",
+          "apy": 1.79,
+          "value": 1.79,
+          "guaranteed": 0.49,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Ko Kieft",
+          "position": "TE",
+          "team": "TB",
+          "apy": 1.65,
+          "value": 1.65,
+          "guaranteed": 0.6,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Christian Rozeboom",
+          "position": "LB",
+          "team": "TB",
+          "apy": 1.55,
+          "value": 1.55,
+          "guaranteed": 0.95,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Dan Feeney",
+          "position": "C",
+          "team": "TB",
+          "apy": 1.49,
+          "value": 1.49,
+          "guaranteed": 1,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Justin Skule",
+          "position": "LT",
+          "team": "TB",
+          "apy": 1.4,
+          "value": 1.4,
+          "guaranteed": 0.5,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "YaYa Diaby",
+          "position": "ED",
+          "team": "TB",
+          "apy": 1.37,
+          "value": 5.47,
+          "guaranteed": 0.97,
+          "year_signed": 2023,
+          "years": 4
+        }
+      ],
+      "TEN": [
+        {
+          "player": "Jacob Martin",
+          "position": "ED",
+          "team": "TEN",
+          "apy": 9,
+          "value": 9,
+          "guaranteed": 4.5,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Tony Pollard",
+          "position": "RB",
+          "team": "TEN",
+          "apy": 7.25,
+          "value": 21.75,
+          "guaranteed": 10.49,
+          "year_signed": 2024,
+          "years": 3
+        },
+        {
+          "player": "Tony Adams",
+          "position": "S",
+          "team": "TEN",
+          "apy": 2.14,
+          "value": 2.14,
+          "guaranteed": 1,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Jaylon Jones",
+          "position": "CB",
+          "team": "TEN",
+          "apy": 2,
+          "value": 2,
+          "guaranteed": 0.5,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Joey Slye",
+          "position": "K",
+          "team": "TEN",
+          "apy": 2,
+          "value": 2,
+          "guaranteed": 0.75,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Morgan Cox",
+          "position": "LS",
+          "team": "TEN",
+          "apy": 1.49,
+          "value": 1.49,
+          "guaranteed": 1.26,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Julius Chestnut",
+          "position": "RB",
+          "team": "TEN",
+          "apy": 1.4,
+          "value": 1.4,
+          "guaranteed": 0.1,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Kylen Granson",
+          "position": "TE",
+          "team": "TEN",
+          "apy": 1.4,
+          "value": 1.4,
+          "guaranteed": 0.62,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Tyjae Spears",
+          "position": "RB",
+          "team": "TEN",
+          "apy": 1.37,
+          "value": 5.49,
+          "guaranteed": 0.99,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Isaiah Oliver",
+          "position": "S",
+          "team": "TEN",
+          "apy": 1.3,
+          "value": 1.3,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Thomas Morstead",
+          "position": "P",
+          "team": "TEN",
+          "apy": 1.3,
+          "value": 1.3,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "James Hudson",
+          "position": "LT",
+          "team": "TEN",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Terrell Burgess",
+          "position": "S",
+          "team": "TEN",
+          "apy": 1.22,
+          "value": 1.22,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Chandler Zavala",
+          "position": "LG",
+          "team": "TEN",
+          "apy": 1.15,
+          "value": 1.15,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Garrett Dellinger",
+          "position": "LG",
+          "team": "TEN",
+          "apy": 1,
+          "value": 1,
+          "guaranteed": 0,
+          "year_signed": 2026,
+          "years": 1
+        }
+      ],
+      "WAS": [
+        {
+          "player": "Daron Payne",
+          "position": "IDL",
+          "team": "WAS",
+          "apy": 22.5,
+          "value": 90,
+          "guaranteed": 46.01,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Dorance Armstrong Jr.",
+          "position": "ED",
+          "team": "WAS",
+          "apy": 11,
+          "value": 33,
+          "guaranteed": 16.12,
+          "year_signed": 2024,
+          "years": 3
+        },
+        {
+          "player": "K'Lavon Chaisson",
+          "position": "ED",
+          "team": "WAS",
+          "apy": 11,
+          "value": 11,
+          "guaranteed": 10.3,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Frankie Luvu",
+          "position": "ED",
+          "team": "WAS",
+          "apy": 10.33,
+          "value": 31,
+          "guaranteed": 14.62,
+          "year_signed": 2024,
+          "years": 3
+        },
+        {
+          "player": "Stefon Diggs",
+          "position": "WR",
+          "team": "WAS",
+          "apy": 8,
+          "value": 8,
+          "guaranteed": 7.15,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Marcus Mariota",
+          "position": "QB",
+          "team": "WAS",
+          "apy": 7,
+          "value": 7,
+          "guaranteed": 6.39,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Charles Omenihu",
+          "position": "ED",
+          "team": "WAS",
+          "apy": 4,
+          "value": 4,
+          "guaranteed": 3.3,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Jeremy Reaves",
+          "position": "S",
+          "team": "WAS",
+          "apy": 3.5,
+          "value": 3.5,
+          "guaranteed": 3.5,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Tress Way",
+          "position": "P",
+          "team": "WAS",
+          "apy": 3.04,
+          "value": 3.04,
+          "guaranteed": 3.01,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Chris Paul",
+          "position": "LG",
+          "team": "WAS",
+          "apy": 3,
+          "value": 3,
+          "guaranteed": 2.48,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Treylon Burks",
+          "position": "WR",
+          "team": "WAS",
+          "apy": 2.35,
+          "value": 2.35,
+          "guaranteed": 0.4,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Rachaad White",
+          "position": "RB",
+          "team": "WAS",
+          "apy": 2,
+          "value": 2,
+          "guaranteed": 1.72,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Quan Martin",
+          "position": "S",
+          "team": "WAS",
+          "apy": 1.91,
+          "value": 7.64,
+          "guaranteed": 5.11,
+          "year_signed": 2023,
+          "years": 4
+        },
+        {
+          "player": "Rasul Douglas",
+          "position": "CB",
+          "team": "WAS",
+          "apy": 1.8,
+          "value": 1.8,
+          "guaranteed": 0.58,
+          "year_signed": 2026,
+          "years": 1
+        },
+        {
+          "player": "Dyami Brown",
+          "position": "WR",
+          "team": "WAS",
+          "apy": 1.75,
+          "value": 1.75,
+          "guaranteed": 0.25,
+          "year_signed": 2026,
+          "years": 1
+        }
+      ]
+    }
+  },
+  "cap": {
+    "season": 2027,
+    "cap_ceiling": null,
+    "teams": [
+      {
+        "team": "ARI",
+        "name": "Arizona Cardinals",
+        "committed": 185.56,
+        "players_under_contract": 39,
+        "cap_space": null,
+        "pending_fa_count": 40,
+        "pending_fa_apy": 77.9
+      },
+      {
+        "team": "ATL",
+        "name": "Atlanta Falcons",
+        "committed": 183.93,
+        "players_under_contract": 33,
+        "cap_space": null,
+        "pending_fa_count": 39,
+        "pending_fa_apy": 82.7
+      },
+      {
+        "team": "BAL",
+        "name": "Baltimore Ravens",
+        "committed": 349.66,
+        "players_under_contract": 41,
+        "cap_space": null,
+        "pending_fa_count": 32,
+        "pending_fa_apy": 52.67
+      },
+      {
+        "team": "BUF",
+        "name": "Buffalo Bills",
+        "committed": 333.12,
+        "players_under_contract": 43,
+        "cap_space": null,
+        "pending_fa_count": 29,
+        "pending_fa_apy": 60.79
+      },
+      {
+        "team": "CAR",
+        "name": "Carolina Panthers",
+        "committed": 305.41,
+        "players_under_contract": 37,
+        "cap_space": null,
+        "pending_fa_count": 42,
+        "pending_fa_apy": 90.35
+      },
+      {
+        "team": "CHI",
+        "name": "Chicago Bears",
+        "committed": 312.01,
+        "players_under_contract": 36,
+        "cap_space": null,
+        "pending_fa_count": 45,
+        "pending_fa_apy": 117.79
+      },
+      {
+        "team": "CIN",
+        "name": "Cincinnati Bengals",
+        "committed": 266.48,
+        "players_under_contract": 29,
+        "cap_space": null,
+        "pending_fa_count": 42,
+        "pending_fa_apy": 85.36
+      },
+      {
+        "team": "CLE",
+        "name": "Cleveland Browns",
+        "committed": 170.46,
+        "players_under_contract": 35,
+        "cap_space": null,
+        "pending_fa_count": 41,
+        "pending_fa_apy": 113.89
+      },
+      {
+        "team": "DAL",
+        "name": "Dallas Cowboys",
+        "committed": 281.1,
+        "players_under_contract": 34,
+        "cap_space": null,
+        "pending_fa_count": 40,
+        "pending_fa_apy": 86.82
+      },
+      {
+        "team": "DEN",
+        "name": "Denver Broncos",
+        "committed": 258.16,
+        "players_under_contract": 36,
+        "cap_space": null,
+        "pending_fa_count": 41,
+        "pending_fa_apy": 60.28
+      },
+      {
+        "team": "DET",
+        "name": "Detroit Lions",
+        "committed": 249.37,
+        "players_under_contract": 28,
+        "cap_space": null,
+        "pending_fa_count": 51,
+        "pending_fa_apy": 59.77
+      },
+      {
+        "team": "GB",
+        "name": "Green Bay Packers",
+        "committed": 313.12,
+        "players_under_contract": 39,
+        "cap_space": null,
+        "pending_fa_count": 41,
+        "pending_fa_apy": 55.34
+      },
+      {
+        "team": "HOU",
+        "name": "Houston Texans",
+        "committed": 344.72,
+        "players_under_contract": 36,
+        "cap_space": null,
+        "pending_fa_count": 44,
+        "pending_fa_apy": 106.28
+      },
+      {
+        "team": "IND",
+        "name": "Indianapolis Colts",
+        "committed": 188.86,
+        "players_under_contract": 30,
+        "cap_space": null,
+        "pending_fa_count": 45,
+        "pending_fa_apy": 62.9
+      },
+      {
+        "team": "JAX",
+        "name": "Jacksonville Jaguars",
+        "committed": 324.88,
+        "players_under_contract": 41,
+        "cap_space": null,
+        "pending_fa_count": 37,
+        "pending_fa_apy": 75.49
+      },
+      {
+        "team": "KC",
+        "name": "Kansas City Chiefs",
+        "committed": 315.68,
+        "players_under_contract": 41,
+        "cap_space": null,
+        "pending_fa_count": 36,
+        "pending_fa_apy": 70.98
+      },
+      {
+        "team": "LA",
+        "name": "Los Angeles Rams",
+        "committed": 219.53,
+        "players_under_contract": 34,
+        "cap_space": null,
+        "pending_fa_count": 47,
+        "pending_fa_apy": 158.9
+      },
+      {
+        "team": "LAC",
+        "name": "Los Angeles Chargers",
+        "committed": 238.32,
+        "players_under_contract": 37,
+        "cap_space": null,
+        "pending_fa_count": 43,
+        "pending_fa_apy": 77.53
+      },
+      {
+        "team": "LV",
+        "name": "Las Vegas Raiders",
+        "committed": 202.75,
+        "players_under_contract": 38,
+        "cap_space": null,
+        "pending_fa_count": 35,
+        "pending_fa_apy": 60.59
+      },
+      {
+        "team": "MIA",
+        "name": "Miami Dolphins",
+        "committed": 147.49,
+        "players_under_contract": 38,
+        "cap_space": null,
+        "pending_fa_count": 36,
+        "pending_fa_apy": 36.38
+      },
+      {
+        "team": "MIN",
+        "name": "Minnesota Vikings",
+        "committed": 257.55,
+        "players_under_contract": 35,
+        "cap_space": null,
+        "pending_fa_count": 40,
+        "pending_fa_apy": 83.3
+      },
+      {
+        "team": "NE",
+        "name": "New England Patriots",
+        "committed": 279.45,
+        "players_under_contract": 42,
+        "cap_space": null,
+        "pending_fa_count": 35,
+        "pending_fa_apy": 50.66
+      },
+      {
+        "team": "NO",
+        "name": "New Orleans Saints",
+        "committed": 258.09,
+        "players_under_contract": 32,
+        "cap_space": null,
+        "pending_fa_count": 42,
+        "pending_fa_apy": 91.44
+      },
+      {
+        "team": "NYG",
+        "name": "New York Giants",
+        "committed": 271.09,
+        "players_under_contract": 37,
+        "cap_space": null,
+        "pending_fa_count": 45,
+        "pending_fa_apy": 51.66
+      },
+      {
+        "team": "NYJ",
+        "name": "New York Jets",
+        "committed": 200.7,
+        "players_under_contract": 32,
+        "cap_space": null,
+        "pending_fa_count": 40,
+        "pending_fa_apy": 71.81
+      },
+      {
+        "team": "PHI",
+        "name": "Philadelphia Eagles",
+        "committed": 219.85,
+        "players_under_contract": 32,
+        "cap_space": null,
+        "pending_fa_count": 38,
+        "pending_fa_apy": 126.28
+      },
+      {
+        "team": "PIT",
+        "name": "Pittsburgh Steelers",
+        "committed": 297.24,
+        "players_under_contract": 38,
+        "cap_space": null,
+        "pending_fa_count": 41,
+        "pending_fa_apy": 101.11
+      },
+      {
+        "team": "SEA",
+        "name": "Seattle Seahawks",
+        "committed": 286.05,
+        "players_under_contract": 37,
+        "cap_space": null,
+        "pending_fa_count": 41,
+        "pending_fa_apy": 61.91
+      },
+      {
+        "team": "SF",
+        "name": "San Francisco 49ers",
+        "committed": 277.09,
+        "players_under_contract": 39,
+        "cap_space": null,
+        "pending_fa_count": 38,
+        "pending_fa_apy": 55.35
+      },
+      {
+        "team": "TB",
+        "name": "Tampa Bay Buccaneers",
+        "committed": 313.67,
+        "players_under_contract": 30,
+        "cap_space": null,
+        "pending_fa_count": 42,
+        "pending_fa_apy": 88.28
+      },
+      {
+        "team": "TEN",
+        "name": "Tennessee Titans",
+        "committed": 243.02,
+        "players_under_contract": 38,
+        "cap_space": null,
+        "pending_fa_count": 35,
+        "pending_fa_apy": 43.87
+      },
+      {
+        "team": "WAS",
+        "name": "Washington Commanders",
+        "committed": 238.8,
+        "players_under_contract": 35,
+        "cap_space": null,
+        "pending_fa_count": 42,
+        "pending_fa_apy": 111.72
+      }
+    ]
+  },
+  "draft_order": {
+    "draft_year": 2027,
+    "status": "not_set",
+    "picks": []
+  },
+  "trades": {
+    "available": true,
+    "window_start": null,
+    "latest_source_date": "2025-08-28",
+    "trades": []
+  }
+}

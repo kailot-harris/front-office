@@ -934,6 +934,36 @@ LEDGER_ARCHIVE_DIR <- file.path("data", "forecast_ledger_archive")
 # export_postseason.R (Stage 14.0f) from CACHE_SCHEDULES, forecast_ledger.json and
 # playoff_picture.json. Declared as that stage's own strict output, not a WEB_DATA_FILES member.
 WEB_JSON_POSTSEASON <- file.path(WEB_DATA_DIR, "postseason.json")
+# Offseason page (front-office#292): pending free agents, next-season cap commitments,
+# first-round draft order and offseason trades, written by export_offseason.R (Stage 14.0g).
+# Declared as that stage's own strict output, not a WEB_DATA_FILES member.
+WEB_JSON_OFFSEASON <- file.path(WEB_DATA_DIR, "offseason.json")
+# No cache snapshot of load_contracts()/load_trades(): when a fetch fails, export_offseason.R
+# carries that section forward from the previously published offseason.json, with its original
+# fetched_at stamp, so the page shows how old it is.
+# OverTheCap's `team` field (nflreadr::load_contracts(), nflreadr 1.5.1) is the nickname, not
+# the nflverse abbreviation. Also used by export_web_datasets.R for salary_cap_profiles.json.
+# Verified 2026-12-10: every active contract's `team` is one of these 32 nicknames or a multi-team label, which is dropped.
+OTC_TEAM_ABBR <- c(
+  "Cardinals" = "ARI", "Falcons" = "ATL", "Ravens" = "BAL", "Bills" = "BUF",
+  "Panthers" = "CAR", "Bears" = "CHI", "Bengals" = "CIN", "Browns" = "CLE",
+  "Cowboys" = "DAL", "Broncos" = "DEN", "Lions" = "DET", "Packers" = "GB",
+  "Texans" = "HOU", "Colts" = "IND", "Jaguars" = "JAX", "Chiefs" = "KC",
+  "Raiders" = "LV", "Chargers" = "LAC", "Rams" = "LA", "Dolphins" = "MIA",
+  "Vikings" = "MIN", "Patriots" = "NE", "Saints" = "NO", "Giants" = "NYG",
+  "Jets" = "NYJ", "Eagles" = "PHI", "Steelers" = "PIT", "49ers" = "SF",
+  "Seahawks" = "SEA", "Buccaneers" = "TB", "Titans" = "TEN", "Commanders" = "WAS"
+)
+# Per-club salary cap for CURRENT_SEASON + 1, $ millions. NA until the NFL and NFLPA announce it
+# (the 2026 figure was announced 2026-02-27; see NFL_CAP_CEILING). While NA, offseason.json
+# publishes next-season commitments but no cap space. ACTION REQUIRED: set it, with the source
+# and date, the day the next league year's cap is announced.
+OFFSEASON_NEXT_CAP_CEILING <- NA_real_
+# Pending free agents listed per team on the Offseason page (highest APY first); every
+# team's full count and APY total are published regardless.
+OFFSEASON_FA_PER_TEAM <- 15L
+# League-wide pending free agents listed in the page's headline table (highest APY first).
+OFFSEASON_FA_LEAGUE_TOP <- 25L
 # Identifier of the production pre-game model whose constants live_params.json exports: the
 # ensemble of the Ridge-Massey margin and the Elo margin built in team_ratings_engine.R (the
 # name the backtests in this file already use for it). live_params.json pairs it with the git
