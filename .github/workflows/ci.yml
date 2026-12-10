@@ -161,6 +161,43 @@ jobs:
           set -o pipefail
           node _front-office/tools/check_fabrication_idioms.mjs --root . 2>&1 | grep -vE '^\s*\[(SCAN|EXCLUDED)\]'
 
+  # The aggregator's deploy runs front-office's forecast-ledger check (gate 5)
+  # and Win Probability Added check (gate 6) over every sport, and a failure in
+  # one sport blocks the deploy for all four (front-office#357). This job runs
+  # the same two checks on this repo's committed files, from the copies vendored
+  # in tools/fo-contract-checks/ (pinned commit and sha256s in its
+  # manifest.json; --check fails on an edited copy). tools/publish_web.R runs
+  # them before each publish as assertion V. Runs on every pull request: it is
+  # quick, and any change can touch the published data.
+  fo-contract-checks:
+    name: Forecast ledger and WPA checks (front-office gates 5/6)
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 180
+    steps:
+      # The ledger check compares the file with up to 20 first-parent commits
+      # before HEAD (append-only rule); 30 is what the aggregator's deploy uses.
+      - uses: actions/checkout@v4
+        timeout-minutes: 10
+        with:
+          fetch-depth: 30
+
+      - uses: actions/setup-node@v4
+        timeout-minutes: 10
+        with:
+          node-version: 22
+
+      - name: Verify the vendored check files against their manifest
+        timeout-minutes: 5
+        run: node tools/fo-contract-checks/sync.mjs --check
+
+      - name: Forecast ledger check (gate 5)
+        timeout-minutes: 5
+        run: node tools/fo-contract-checks/scripts/forecast_ledger_check.mjs --sport nba --repo .
+
+      - name: Win Probability Added check (gate 6)
+        timeout-minutes: 5
+        run: node tools/fo-contract-checks/scripts/wpa_check.mjs --sport nba --repo .
+
   web:
     name: Web suite
     needs: changes
