@@ -58,6 +58,11 @@ describe('DataFreshness', () => {
     expect(html).not.toContain('daily update was missed');
   });
 
+  it('shows the time alone when the source is unknown', () => {
+    render(<DataFreshness generatedAt={AT} source={null} nowMs={T + H} />);
+    expect(screen.getByTestId('data-freshness').textContent).toBe('Updated 2026-12-08 14:09 UTC');
+  });
+
   it('uses the caller\'s classes and test id', () => {
     render(<DataFreshness generatedAt={AT} source="x" className="mt-1 text-xs" testId="data-stamp" />);
     expect(screen.getByTestId('data-stamp').className).toBe('mt-1 text-xs');

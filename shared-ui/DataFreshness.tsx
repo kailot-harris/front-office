@@ -36,8 +36,11 @@ export const DATA_FRESHNESS_CSS = `
 export interface DataFreshnessProps {
   /** The payload's generated_at (ISO 8601). Nothing renders when it is missing or unparseable. */
   generatedAt?: string | null;
-  /** Where the data comes from, e.g. 'ESPN via hoopR'. Named the same way on every page of a sport. */
-  source: string;
+  /**
+   * Where the data comes from, e.g. 'ESPN via hoopR'. Named the same way on every page of a
+   * sport. Leave it out only when the source is genuinely unknown: the line then shows the time alone.
+   */
+  source?: string | null;
   /** The sport's landing_digest.json season_state; 'offseason' is never flagged stale. */
   seasonState?: string | null;
   /** Override the stale limit in hours (default STALE_AFTER_HOURS, 26). */
@@ -69,17 +72,22 @@ export function DataFreshness({
 
   if (!stamp) return null;
   return (
-    <p className={className} data-testid={testId} data-stale={note ? 'true' : 'false'}>
-      Updated <time dateTime={(generatedAt as string).trim()}>{stamp}</time> · Source: {source}
-      {note && (
-        <>
-          <style>{DATA_FRESHNESS_CSS}</style>
-          {' · '}
-          <span className="fo-freshness-stale" data-testid={`${testId}-stale`}>
-            {note}
-          </span>
-        </>
-      )}
-    </p>
+    <>
+      {/* CSS through dangerouslySetInnerHTML, never as text children (hydration, #313), and
+          outside the line so its text stays out of the line's textContent. */}
+      {note && <style dangerouslySetInnerHTML={{ __html: DATA_FRESHNESS_CSS }} />}
+      <p className={className} data-testid={testId} data-stale={note ? 'true' : 'false'}>
+        Updated <time dateTime={(generatedAt as string).trim()}>{stamp}</time>
+        {source ? ` · Source: ${source}` : null}
+        {note && (
+          <>
+            {' · '}
+            <span className="fo-freshness-stale" data-testid={`${testId}-stale`}>
+              {note}
+            </span>
+          </>
+        )}
+      </p>
+    </>
   );
 }
