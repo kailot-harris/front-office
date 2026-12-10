@@ -31,21 +31,22 @@ export interface StandardScoreTooltipProps extends StandardScoreData {
 }
 
 export const FO_SS_TOOLTIP_CSS = `
-.fo-ss-tip-wrap{position:relative;display:inline-flex;align-items:baseline}
-.fo-ss-tip-button{display:inline-flex;align-items:baseline;gap:var(--fo-space-2);margin:0;padding:0 2px;
+.fo-ss-tip-wrap{position:relative;display:inline-flex;align-items:center}
+.fo-ss-tip-button{display:inline-flex;align-items:center;gap:var(--fo-space-2);min-height:24px;margin:0;padding:0 2px;
   border:0;border-radius:var(--fo-radius-sm);background:transparent;color:inherit;font:inherit;
   text-align:inherit;cursor:help}
 .fo-ss-tip-button:focus-visible{outline:var(--fo-focus-width,2px) solid var(--fo-focus, var(--fo-accent));outline-offset:2px}
 .fo-ss-tip-info{display:inline-flex;align-items:center;justify-content:center;width:1.1em;height:1.1em;
   border:1px solid currentColor;border-radius:var(--fo-radius-pill, 999px);font-size:var(--fo-text-xs);
   color:var(--fo-text-muted)}
-.fo-ss-tip{position:absolute;z-index:40;top:calc(100% + var(--fo-space-1));left:0;min-width:16rem;max-width:22rem;
+.fo-ss-tip{display:block;position:absolute;z-index:40;top:calc(100% + var(--fo-space-1));left:0;min-width:16rem;max-width:22rem;
   margin:0;padding:var(--fo-space-2) var(--fo-space-3);list-style:none;text-align:left;white-space:normal;
   background:var(--fo-surface-raised);color:var(--fo-text);border:1px solid var(--fo-border-strong, var(--fo-border));
   border-radius:var(--fo-radius);box-shadow:var(--fo-shadow, none);
   font-family:var(--fo-font-sans);font-size:var(--fo-text-xs);font-weight:var(--fo-weight-regular,400);line-height:1.4}
 .fo-ss-tip[hidden]{display:none}
-.fo-ss-tip li+li{margin-top:var(--fo-space-1)}
+.fo-ss-tip-line{display:block}
+.fo-ss-tip-line+.fo-ss-tip-line{margin-top:var(--fo-space-1)}
 .fo-ss-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 @media print{.fo-ss-tip{display:none}}
 @media (forced-colors: active){.fo-ss-tip{border:1px solid CanvasText}}
@@ -97,11 +98,11 @@ export function StandardScoreTooltip({ children, triggerLabel, testId = 'standar
             </>
           )}
         </button>
-        <ul id={tipId} role="tooltip" className="fo-ss-tip" hidden={!open} data-testid={`${testId}-tooltip`}>
+        <span id={tipId} role="tooltip" className="fo-ss-tip" hidden={!open} data-testid={`${testId}-tooltip`}>
           {lines.map((line, i) => (
-            <li key={i} data-line={i}>{line}</li>
+            <span key={i} className="fo-ss-tip-line" data-line={i}>{line}</span>
           ))}
-        </ul>
+        </span>
       </span>
     </>
   );

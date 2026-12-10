@@ -267,8 +267,8 @@ describe('StandardScoreTooltip', () => {
 
   it('lists the lines in order, with the league line and outlier sentence', () => {
     render(<StandardScoreTooltip {...ranked} z={-2.2} zType="log" />);
-    const items = screen.getByRole('tooltip', { hidden: true }).querySelectorAll('li');
-    const text = Array.from(items).map((li) => li.textContent);
+    const items = screen.getByRole('tooltip', { hidden: true }).querySelectorAll('[data-line]');
+    const text = Array.from(items).map((el) => el.textContent);
     expect(text[0]).toBe('27.4 points per game');
     expect(text[1]).toMatch(/^Higher than 92% of guards \(151 qualified, 2026-27\)/);
     expect(text[2]).toBe('z = −2.20 (log scale)');
@@ -306,5 +306,17 @@ describe('OutlierMarker', () => {
     expect(typeof foShared.StandardScoreTooltip).toBe('function');
     expect(typeof foShared.OutlierMarker).toBe('function');
     expect(typeof foShared.readStandardScore).toBe('function');
+  });
+});
+
+describe('StandardScoreTooltip markup (#382 review)', () => {
+  it('uses only phrasing elements, so it can sit inside a <p>', () => {
+    render(<p><StandardScoreTooltip value={27.4} unit="pts" percentile={92.3} z={1.4} zType="plain" status="ranked" peerLabel="guards" peerCount={120} season="2026-27" /></p>);
+    const tip = screen.getByRole('tooltip', { hidden: true });
+    expect(tip.tagName).toBe('SPAN');
+    expect(tip.querySelectorAll('ul, li, div, p').length).toBe(0);
+  });
+  it('gives the trigger button a 24px minimum target height', () => {
+    expect(FO_SS_TOOLTIP_CSS).toMatch(/\.fo-ss-tip-button\{[^}]*min-height:24px/);
   });
 });
