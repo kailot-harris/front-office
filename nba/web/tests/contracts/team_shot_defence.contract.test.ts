@@ -58,7 +58,7 @@ const teamSchema = z
     games: z.number().int().positive(),
     opponent_shots: z.number().int().positive(),
     sample_unit: z.literal('opponent shots faced'),
-    label: z.literal('against this defence'),
+    label: z.literal('against this defense'),
     zones: z
       .array(
         z
@@ -156,6 +156,6 @@ describe('team shot defence files', () => {
   it('uses no betting vocabulary and makes no causal claim', () => {
     const text = [JSON.stringify(INDEX), ...TEAMS.map((t) => JSON.stringify(t))].join(' ');
     expect(text).not.toMatch(/\b(bet|bets|betting|wager|stakes?|moneyline|parlay|spreads?|sportsbook|bookmaker|vig|gambling|over\/under|implied_probability|market_odds)\b/i);
-    expect(text).not.toMatch(/\b(caused|causes|forced|forces|because of this defence)\b/i);
+    expect(text).not.toMatch(/\b(caused|causes|forced|forces|because of this defense)\b/i);
   });
 });

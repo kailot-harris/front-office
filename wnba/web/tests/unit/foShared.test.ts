@@ -155,3 +155,93 @@ describe('Front Office shared UI: My Teams', () => {
     expect(html).toMatch(/\[data-wide="true"\]\{width:min\(1400px,88vw\)\}/);
   });
 });
+
+/**
+ * Team page "Model vs reality" (front-office#300, SB-7) and the TeamPageLayout section
+ * slot. Hand-made ledger, rendered to static markup (what the export ships).
+ */
+describe('Front Office shared UI: Model vs reality', () => {
+  const row = (id: number, home: string, away: string, p: number, homeWon: boolean | null, kind = 'genuine') => ({
+    game_id: `g${id}`,
+    game_date: `2026-11-${String(1 + (id % 28)).padStart(2, '0')}`,
+    game_start: '2026-11-01T23:00:00Z',
+    home_team: home,
+    away_team: away,
+    kind,
+    forecast_generated_at: '2026-10-31T12:00:00Z',
+    home_win_probability: p,
+    baseline_coin_flip: 0.5,
+    baseline_home_record: 0.55,
+    home_won: homeWon,
+  });
+  // AAA: 10 finished genuine games (expected 0.9 + 0.62 + 0.25 + 7 * 0.7 = 6.67, actual 8).
+  // Lost 2 as the pick (g1 at 0.9, g2 at 0.62), won 1 when the opponent was the pick
+  // (g3, AAA away at 0.25), and 7 games the pick won. CCC: 9 finished games, so hidden.
+  const rows = [
+    row(1, 'AAA', 'BBB', 0.9, false),
+    row(2, 'AAA', 'CCC', 0.62, false),
+    row(3, 'DDD', 'AAA', 0.75, false),
+    ...Array.from({ length: 7 }, (_, i) => row(10 + i, 'AAA', 'BBB', 0.7, true)),
+    row(30, 'AAA', 'BBB', 0.7, null),
+    ...Array.from({ length: 8 }, (_, i) => row(40 + i, 'CCC', 'BBB', 0.5, true)),
+  ];
+  const ledger = { schema_version: 1 as const, sport: 'nba', season: '2026-27', generated_at: '2026-12-09T00:00:00Z', rows } as never;
+
+  it('is hidden below the minimum and shown at it', async () => {
+    const ui = await import('../../components/fo-shared');
+    expect(ui.MODEL_VS_REALITY_MIN_GAMES).toBe(10);
+    expect(ui.modelVsReality(ledger, 'AAA')?.games).toBe(10);
+    expect(ui.modelVsReality(ledger, 'CCC')).toBeNull();
+  });
+
+  it('renders totals, the reading, the kind label and linked misses', async () => {
+    const React = await import('react');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const ui = await import('../../components/fo-shared');
+    const stats = ui.modelVsReality(ledger, 'AAA')!;
+    const html = renderToStaticMarkup(
+      React.createElement(ui.ModelVsRealitySection, {
+        stats,
+        teamName: 'Test Hawks',
+        gameHref: (id: string) => `/matchups?game=${id}`,
+      }),
+    );
+    expect(html).toContain('data-testid="model-vs-reality-expected">6.7<');
+    expect(html).toContain('data-testid="model-vs-reality-actual">8<');
+    expect(html).toContain(
+      'The model made the Test Hawks the pick in 2 games they lost, and picked their opponent in 1 game they won.',
+    );
+    expect(html).toContain('Forecasts published before each game · 10 finished games');
+    const misses = [...html.matchAll(/data-testid="model-vs-reality-miss" data-game-id="([^"]+)"/g)].map((m) => m[1]);
+    expect(misses).toEqual(['g1', 'g3', 'g2']);
+    expect(html).toContain('href="/matchups?game=g1"');
+    expect(html).not.toMatch(/\b(bet|bets|betting|wager|odds|underdog|favou?rite)\b/i);
+  });
+
+  it('labels backtest figures as hindsight and handles a perfect record', async () => {
+    const ui = await import('../../components/fo-shared');
+    const bt = Array.from({ length: 10 }, (_, i) => row(100 + i, 'EEE', 'FFF', 0.8, true, 'backtest'));
+    const stats = ui.modelVsReality({ ...(ledger as object), rows: bt } as never, 'EEE')!;
+    expect(stats.kind).toBe('backtest');
+    expect(ui.modelVsRealityKindLabel(stats)).toMatch(/^Backtest, rebuilt after the games, so read as hindsight/);
+    expect(ui.modelVsRealityReading(stats, 'Test Elks')).toBe("The model's pick won all 10 of these games.");
+    expect(ui.expectedWinsSentence(stats, 'Test Elks')).toBe('The Test Elks have won 2.0 more games than the model expected.');
+  });
+
+  it('TeamPageLayout keeps the fixed order and renders other ids after it, in the order given', async () => {
+    const React = await import('react');
+    const { renderToStaticMarkup } = await import('react-dom/server');
+    const ui = await import('../../components/fo-shared');
+    const s = (id: string) => ({ id, title: id, content: React.createElement('p', null, id) });
+    const html = renderToStaticMarkup(
+      React.createElement(ui.TeamPageLayout, {
+        team: 'AAA',
+        teamName: 'Test Hawks',
+        sections: [s('shot-defence'), s('model-vs-reality'), s('clutch'), s('rotations'), s('standing'),
+          { id: 'cap', title: 'cap', content: null }],
+      }),
+    );
+    const ids = [...html.matchAll(/data-testid="team-section-([a-z-]+)"/g)].map((m) => m[1]);
+    expect(ids).toEqual(['standing', 'rotations', 'model-vs-reality', 'shot-defence', 'clutch']);
+  });
+});

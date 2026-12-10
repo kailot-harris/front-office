@@ -269,7 +269,7 @@ function ClutchContent({ initialProfiles }: ClutchClientProps) {
               {dataSeason !== null ? `${dataSeason} season` : 'Season unknown'}
               {throughWeek !== null ? `, through week ${throughWeek}` : ''}
               {minClutchAttempts !== null
-                ? ` · Ranked and labelled only with ≥ ${minClutchAttempts} clutch pass attempts`
+                ? ` · Ranked and labeled only with ≥ ${minClutchAttempts} clutch pass attempts`
                 : ''}
             </p>
           </div>

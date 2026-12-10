@@ -114,7 +114,7 @@ describe('RusherLanePanel', () => {
     expect(mid.querySelector('[data-direction="above"]')).not.toBeNull();
   });
 
-  it('tiers lanes: ranked with percentile, early read greyed and labelled, below the minimum withheld and labelled', () => {
+  it('tiers lanes: ranked with percentile, early read grayed and labeled, below the minimum withheld and labeled', () => {
     render(<RusherLanePanel file={FILE} />);
     fireEvent.click(screen.getByTestId('rush-stat-yards_per_carry'));
     const lanes = screen.getAllByTestId('rush-lane');

@@ -336,7 +336,7 @@ const Header: React.FC<{ data: MatchupsPayload; dataStamp?: React.ReactNode }> =
             Accuracy is based on the {s.graded_games} games with a pre-game forecast on record.
           </p>
           <InlineDrawer className="mt-1.5">
-            The other {s.played_without_logged_prediction} show a season-rating estimate, labelled on
+            The other {s.played_without_logged_prediction} show a season-rating estimate, labeled on
             each card and never graded.{' '}
             <MethodologyLink href="/matchups/methodology/" />
           </InlineDrawer>

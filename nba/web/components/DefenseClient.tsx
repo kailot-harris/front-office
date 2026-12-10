@@ -27,7 +27,7 @@ interface DefenseClientProps {
 type DefenseView = 'defenders' | 'team-shots';
 const DEFENSE_VIEWS: { id: DefenseView; label: string }[] = [
   { id: 'defenders', label: 'Defenders' },
-  { id: 'team-shots', label: 'Team shot defence' },
+  { id: 'team-shots', label: 'Team shot defense' },
 ];
 
 const signed = (v: number | null, suffix = '') =>

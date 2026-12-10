@@ -58,7 +58,7 @@ test_that("hit rule: >50% side wins = hit; exact 50%, tie and postponed are excl
   expect_true(is.na(tie$hit)); expect_equal(tie$outcome, "excluded")
   pp <- ld_grade(0.7, "A", "B", NA, NA, "postponed")
   expect_true(is.na(pp$hit)); expect_equal(pp$outcome, "excluded")
-  expect_equal(ld_grade(0.7, "A", "B", NA, NA, "cancelled")$outcome, "excluded")
+  expect_equal(ld_grade(0.7, "A", "B", NA, NA, "canceled")$outcome, "excluded")
   expect_equal(ld_grade(NA, "A", "B", 90, 80, "final")$outcome, "no_prediction")
   expect_equal(ld_grade(0.7, "A", "B", NA, NA, "scheduled")$outcome, "pending")
 })

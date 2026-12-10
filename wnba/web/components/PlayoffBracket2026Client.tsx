@@ -448,7 +448,7 @@ export function PlayoffBracket2026Client({
         </HowToRead>
         {scored.length > 0 ? (
           <p className="text-xs text-slate-400 font-mono">
-            Favoured side won {hits} of {scored.length} completed series with a prediction.
+            Favored side won {hits} of {scored.length} completed series with a prediction.
           </p>
         ) : null}
       </header>

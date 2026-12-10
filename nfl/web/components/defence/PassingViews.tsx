@@ -22,7 +22,7 @@ export function DefenceDeterrenceView({ data }: { data: DeterrencePayload | null
   if (!data || !teams.length) {
     return (
       <p className="text-sm text-slate-400" data-testid="deterrence-unavailable">
-        The defence view is unavailable: its data file has not been published yet.
+        The defense view is unavailable: its data file has not been published yet.
       </p>
     );
   }
@@ -31,10 +31,10 @@ export function DefenceDeterrenceView({ data }: { data: DeterrencePayload | null
   return (
     <div className="space-y-4" data-testid="deterrence-view">
       <div>
-        <h2 className="text-xl font-bold text-white font-space">Against each defence</h2>
+        <h2 className="text-xl font-bold text-white font-space">Against each defense</h2>
         <p className="mt-1 text-sm text-slate-300">
-          Where opponents threw and ran against a defence, and how those plays went, compared with what the same offences did
-          against every other defence. Each opponent counts in proportion to its plays against this defence.
+          Where opponents threw and ran against a defense, and how those plays went, compared with what the same offenses did
+          against every other defense. Each opponent counts in proportion to its plays against this defense.
         </p>
         {when ? (
           <p className="mt-1 text-xs font-mono text-slate-400" data-testid="deterrence-freshness">
@@ -43,7 +43,7 @@ export function DefenceDeterrenceView({ data }: { data: DeterrencePayload | null
         ) : null}
       </div>
       <label className="flex items-center gap-2 text-sm text-slate-300">
-        Defence
+        Defense
         <select
           value={slice.team}
           onChange={(e) => setTeam(e.target.value)}
@@ -94,7 +94,7 @@ export function PassingViews({
     <div className="space-y-4">
       <div className="flex flex-wrap gap-2" role="group" aria-label="Passing charts view">
         {tab('qb', 'Quarterback throw maps')}
-        {tab('defence', 'Against each defence')}
+        {tab('defence', 'Against each defense')}
         {tab('runners', 'Run direction by rusher')}
       </div>
       {view === 'qb' ? qbView : view === 'defence' ? <DefenceDeterrenceView data={deterrence} /> : <RunnersView index={rushing} />}

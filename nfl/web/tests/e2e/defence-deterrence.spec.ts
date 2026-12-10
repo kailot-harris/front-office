@@ -14,8 +14,8 @@ async function blockingViolations(page: import('@playwright/test').Page, include
     .map((v) => `${v.impact} ${v.id}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`);
 }
 
-test.describe('defence deterrence', () => {
-  test('/passing keeps the quarterback view by default and opens the defence view', async ({ page }) => {
+test.describe('defense deterrence', () => {
+  test('/passing keeps the quarterback view by default and opens the defense view', async ({ page }) => {
     await page.goto('/passing/');
     await expect(page.getByTestId('passing-view-qb')).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByTestId('deterrence-view')).toHaveCount(0);
@@ -23,7 +23,7 @@ test.describe('defence deterrence', () => {
     await expect(page.getByTestId('deterrence-view')).toBeVisible();
     await expect(page.getByTestId('deterrence-pass-cell')).toHaveCount(6);
     await expect(page.getByTestId('deterrence-run-lane')).toHaveCount(7);
-    await expect(page.getByTestId('deterrence-pass-sentence')).toContainText(/against this defence|reliable enough sample/);
+    await expect(page.getByTestId('deterrence-pass-sentence')).toContainText(/against this defense|reliable enough sample/);
     await expect(page.getByTestId('deterrence-limits')).toContainText('not field coordinates');
     // Switching defence redraws the panel for that team.
     await page.getByTestId('deterrence-team-select').selectOption('KC');
@@ -31,7 +31,7 @@ test.describe('defence deterrence', () => {
   });
 
   for (const colorScheme of ['light', 'dark'] as const) {
-    test(`axe (${colorScheme}): /passing defence view has no serious or critical violations`, async ({ page }) => {
+    test(`axe (${colorScheme}): /passing defense view has no serious or critical violations`, async ({ page }) => {
       await page.emulateMedia({ colorScheme });
       await page.goto('/passing/', { waitUntil: 'networkidle' });
       await page.getByTestId('passing-view-defence').click();
@@ -41,7 +41,7 @@ test.describe('defence deterrence', () => {
       expect(await blockingViolations(page, '[data-testid="deterrence-view"]')).toEqual([]);
     });
 
-    test(`axe (${colorScheme}): team page defence section has no serious or critical violations`, async ({ page }) => {
+    test(`axe (${colorScheme}): team page defense section has no serious or critical violations`, async ({ page }) => {
       await page.emulateMedia({ colorScheme });
       await page.goto('/teams/KC/', { waitUntil: 'networkidle' });
       await expect(page.getByTestId('team-section-defence')).toBeVisible();
@@ -49,11 +49,11 @@ test.describe('defence deterrence', () => {
     });
   }
 
-  test('team page shows the defence section for its own team', async ({ page }) => {
+  test('team page shows the defense section for its own team', async ({ page }) => {
     await page.goto('/teams/BUF/');
     const section = page.getByTestId('team-section-defence');
     await expect(section).toBeVisible();
-    await expect(section.getByRole('heading', { name: 'Against this defence' })).toBeVisible();
+    await expect(section.getByRole('heading', { name: 'Against this defense' })).toBeVisible();
     await expect(section.getByTestId('deterrence-panel')).toHaveAttribute('data-team', 'BUF');
     await expect(section.getByTestId('deterrence-pass-cell')).toHaveCount(6);
     await expect(section.getByTestId('deterrence-run-lane')).toHaveCount(7);

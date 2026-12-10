@@ -44,7 +44,7 @@ export default function MatchupsMethodologyPage() {
           pre-game projection — the only basis that is graded for accuracy —
           and {dataset.games_ensemble_basis ?? dataset.games_ratings_basis} are projected from
           the primary 4-model ensemble ({dataset.ratings_source}). The two come from unrelated
-          inputs, are never averaged, and every game is labelled with the one that produced it.
+          inputs, are never averaged, and every game is labeled with the one that produced it.
         </p>
       </MethodologySection>
 

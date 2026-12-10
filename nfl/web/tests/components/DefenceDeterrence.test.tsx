@@ -39,7 +39,7 @@ const early = (value: number) => fig({ tier: 'early_read', sample: 380, value, o
 
 const TEAM: DeterrenceTeam = {
   team: 'TST',
-  team_name: 'Test Defence',
+  team_name: 'Test Defense',
   games: 12,
   pass_plays: 400,
   run_plays: 280,
@@ -79,12 +79,12 @@ describe('DefenceDeterrencePanel', () => {
   it('writes the plain sentence from the largest ranked shift', () => {
     renderPanel();
     expect(screen.getByTestId('deterrence-pass-sentence').textContent).toBe(
-      'Opponents threw deep middle 3.2 points less often against this defence than those offences did against other defences.',
+      'Opponents threw deep middle 3.2 points less often against this defense than those offenses did against other defenses.',
     );
-    expect(screen.getByTestId('deterrence-run-sentence').textContent).toMatch(/^Early read, 380 plays: Opponents ran at left end 2.5 points more often against this defence/);
+    expect(screen.getByTestId('deterrence-run-sentence').textContent).toMatch(/^Early read, 380 plays: Opponents ran at left end 2.5 points more often against this defense/);
   });
 
-  it('carries direction by sign, glyph and bar side, not colour alone', () => {
+  it('carries direction by sign, glyph and bar side, not color alone', () => {
     renderPanel();
     const deep = screen.getAllByTestId('deterrence-pass-cell').find((c) => c.dataset.cell === 'deep_middle')!;
     expect(deep.textContent).toContain('▼');
@@ -95,7 +95,7 @@ describe('DefenceDeterrencePanel', () => {
     expect(left.querySelector('[data-direction="above"]')).not.toBeNull();
   });
 
-  it('applies the tiers: percentile when ranked, early read greyed and labelled, hidden withheld', () => {
+  it('applies the tiers: percentile when ranked, early read grayed and labeled, hidden withheld', () => {
     renderPanel();
     const cells = screen.getAllByTestId('deterrence-pass-cell');
     const deep = cells.find((c) => c.dataset.cell === 'deep_middle')!;
@@ -142,12 +142,12 @@ describe('DefenceDeterrencePanel', () => {
 });
 
 describe('figureSentence', () => {
-  it('words contest figures against this defence', () => {
+  it('words contest figures against this defense', () => {
     expect(figureSentence('pass', 'deep_middle', 'success_rate', ranked(-4.1))).toBe(
-      "Opponents' success rate on deep middle throws was 4.1 points lower against this defence than those offences' rate against other defences.",
+      "Opponents' success rate on deep middle throws was 4.1 points lower against this defense than those offenses' rate against other defenses.",
     );
     expect(figureSentence('run', 'middle', 'epa_per_play', ranked(0.08))).toBe(
-      'Opponents gained 0.08 EPA per play more on runs up the middle against this defence than those offences did against other defences.',
+      'Opponents gained 0.08 EPA per play more on runs up the middle against this defense than those offenses did against other defenses.',
     );
     expect(figureSentence('run', 'right_end', 'deterrence', fig({ sample: 12 }))).toBe('No reliable read on runs at right end yet (12 plays).');
   });

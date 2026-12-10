@@ -187,7 +187,7 @@ build_wpa_dataset <- function(data_dir = WEB_DATA_DIR, now = Sys.time(), event_w
     minimums = list(ranked = minimums$ranked, early_read = minimums$early_read),
     minimums_note = if (is.null(minimums$early_read))
       "No sample size on this season's curve reaches 0.5, so every season WPA value is withheld from ranking and shown only as a withheld row until the curve reaches the bar."
-      else if (is.null(minimums$ranked)) "The curve reaches 0.5 but not 0.7: players at or above the early-read minimum are shown greyed as an early read; nobody is ranked."
+      else if (is.null(minimums$ranked)) "The curve reaches 0.5 but not 0.7: players at or above the early-read minimum are shown grayed as an early read; nobody is ranked."
       else "Players at or above the ranked minimum are ranked; between the two minimums they are an early read.",
     curves = lapply(curves, curve_json),
     importance = list(reference = signif(reference, 6), seconds_per_play = round(dtf * WPA_REGULATION_SEC, 3),

@@ -492,7 +492,7 @@ run_stage("export_live_season_lines.R", "Export Live Season Lines (live_season_l
 # Must run after Stage 14.1 (refreshes CACHE_DNA_PBP, the current-season play-by-play it reads).
 # Writes web/public/data/defence/defence_deterrence.json (a subfolder of WEB_DATA_DIR, published
 # with PIPELINE_OUTPUT_DIRS; not a WEB_DATA_FILES member).
-run_stage("build_defence_deterrence.R", "Build Defence Deterrence and Contest (defence/defence_deterrence.json)",
+run_stage("build_defence_deterrence.R", "Build Defense Deterrence and Contest (defence/defence_deterrence.json)",
           call_fn = "run_build_defence_deterrence",
           output = WEB_JSON_DEFENCE_DETERRENCE)
 

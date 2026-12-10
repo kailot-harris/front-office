@@ -58,7 +58,7 @@ describe('StandingsClient renders', () => {
     expect(rowOrder(table).sort()).toEqual([...TEAM_NAMES].sort());
   });
 
-  it('renders the Super Bowl favourite highlight as a real percentage', () => {
+  it('renders the Super Bowl favorite highlight as a real percentage', () => {
     render(<StandingsClient dataset={dataset} />);
     const favourite = [...dataset.teams].sort((a, b) => b.super_bowl_prob - a.super_bowl_prob)[0];
     const pct = `${(favourite.super_bowl_prob * 100).toFixed(1)}%`;

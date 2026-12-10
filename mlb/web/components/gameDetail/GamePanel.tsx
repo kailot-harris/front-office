@@ -297,7 +297,7 @@ export const GamePanel: React.FC<GamePanelProps> = ({ game: g, slateLabel }) => 
           )}
           {favoredProb !== null && (
             <p className="text-xs text-slate-400 font-mono">
-              Model favourite: <strong className="text-slate-200">{favoredTeam}</strong> {pct(favoredProb)}
+              Model favorite: <strong className="text-slate-200">{favoredTeam}</strong> {pct(favoredProb)}
             </p>
           )}
           {basis && <p className="text-xs text-slate-400">{basis.note}</p>}
@@ -314,14 +314,14 @@ export const GamePanel: React.FC<GamePanelProps> = ({ game: g, slateLabel }) => 
             <p className="text-sm text-emerald-400 flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
               <span>
-                <strong>Correct</strong>: the model&apos;s pre-game favourite won.
+                <strong>Correct</strong>: the model&apos;s pre-game favorite won.
               </span>
             </p>
           ) : (
             <p className="text-sm text-amber-400 flex items-center gap-1.5">
               <XCircle className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
               <span>
-                <strong>Upset</strong>: the model&apos;s pre-game favourite lost.
+                <strong>Upset</strong>: the model&apos;s pre-game favorite lost.
               </span>
             </p>
           )}

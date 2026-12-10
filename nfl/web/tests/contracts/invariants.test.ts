@@ -311,7 +311,7 @@ describe('matchups — schedule integrity', () => {
     const names = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
     const offenders = d.matchups
       .filter((m) => names[new Date(`${m.gameday}T12:00:00Z`).getUTCDay()] !== m.weekday)
-      .map((m) => `${m.game_id}: ${m.gameday} is a ${names[new Date(`${m.gameday}T12:00:00Z`).getUTCDay()]}, labelled ${m.weekday}`);
+      .map((m) => `${m.game_id}: ${m.gameday} is a ${names[new Date(`${m.gameday}T12:00:00Z`).getUTCDay()]}, labeled ${m.weekday}`);
     expect(offenders.slice(0, 10)).toEqual([]);
   });
 
@@ -340,7 +340,7 @@ describe('matchups — projection coherence', () => {
     }
   });
 
-  it('the favourite by margin is also the favourite by win probability for projected games', () => {
+  it('the favorite by margin is also the favorite by win probability for projected games', () => {
     const offenders = d.matchups
       .filter((m) => m.has_projection && m.projected_margin != null && m.home_win_prob != null)
       .filter((m) => Math.abs(m.projected_margin!) > 0.5)
@@ -401,7 +401,7 @@ describe('matchups — projection coherence', () => {
       .filter((m) => m.prediction_correct !== ((m.projected_margin! > 0) === (m.actual_winner === m.home_team_name)))
       .map(
         (m) =>
-          `${m.game_id}: margin ${m.projected_margin! > 0 ? '+' : ''}${m.projected_margin} favours ` +
+          `${m.game_id}: margin ${m.projected_margin! > 0 ? '+' : ''}${m.projected_margin} favors ` +
           `${m.projected_margin! > 0 ? m.home_team : m.away_team}, ${m.actual_winner} won ` +
           `${m.away_score}-${m.home_score}, badge says ${m.prediction_correct ? 'CORRECT' : 'WRONG'}`,
       );

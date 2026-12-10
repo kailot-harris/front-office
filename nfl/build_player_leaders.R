@@ -507,7 +507,7 @@ ldr_methods <- function(diag = list()) {
     base_games = LEADERS_FULL_SEASON_GAMES,
     minimums = unname(mins),
     diagnostics = diag,
-    nulls = "Values that cannot be supported are null with a reason; nothing is imputed or synthesised.")
+    nulls = "Values that cannot be supported are null with a reason; nothing is imputed or synthesized.")
 }
 
 ldr_build_payload <- function(cards, diag, sources, now = Sys.time(), season = CURRENT_SEASON) {

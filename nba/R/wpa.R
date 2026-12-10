@@ -53,10 +53,10 @@ WPA_SAMPLE_UNIT <- "plays on the floor"
 # The proposed method choices, published in wpa_methodology.json so the owner
 # can confirm or change each one.
 WPA_PROPOSED <- list(
-  list(key = "assist_split", text = "A made shot with an assist: shooter and assister share the offence credit equally."),
-  list(key = "event_weight", text = "A play that names a defender: the named defenders get half of the defending team's change (defence, named events) and the five on the floor share the other half (defence, on-floor shared). Half is the existing clutch hybrid split (config.R CLUTCH_HYBRID_EVENT_WEIGHT)."),
-  list(key = "no_named_offence", text = "A play that names nobody on the team with the ball (team rebound, shot-clock or 8-second violation): the five on the floor share it, counted in offence."),
-  list(key = "admin_plays", text = "Timeouts, substitutions, reviews, challenges, period ends and delay-of-game plays name nobody who acted: their change goes to the five on the floor of each team by side of the ball (offence or on-floor shared)."),
+  list(key = "assist_split", text = "A made shot with an assist: shooter and assister share the offense credit equally."),
+  list(key = "event_weight", text = "A play that names a defender: the named defenders get half of the defending team's change (defense, named events) and the five on the floor share the other half (defense, on-floor shared). Half is the existing clutch hybrid split (config.R CLUTCH_HYBRID_EVENT_WEIGHT)."),
+  list(key = "no_named_offence", text = "A play that names nobody on the team with the ball (team rebound, shot-clock or 8-second violation): the five on the floor share it, counted in offense."),
+  list(key = "admin_plays", text = "Timeouts, substitutions, reviews, challenges, period ends and delay-of-game plays name nobody who acted: their change goes to the five on the floor of each team by side of the ball (offense or on-floor shared)."),
   list(key = "unattributed", text = "When the five on the floor or the side with the ball cannot be rebuilt from the play-by-play, the change goes to the team's unattributed value."),
   list(key = "importance_dt", text = "Moment importance uses the league's average game time per play as the length of the next play."),
   list(key = "sample_unit", text = "Reliability sample unit: plays on the floor."),
