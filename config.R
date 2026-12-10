@@ -371,7 +371,7 @@ CACHE_FINALS_SERIES_BACKTEST <- file.path(
 #     materializing as a side effect of loading constants would be a surprise. The generator
 #     creates the directory itself before writing.
 #
-# Written by tools/build_net_rating_trajectory_gif.R; read by web/app/bracket-2026/page.tsx
+# Written by tools/build_net_rating_trajectory_gif.R; read by web/app/postseason/page.tsx
 # (as a served URL under Next's basePath, not as a filesystem path). Consumers must read
 # these constants, never the literal filenames.
 WEB_MEDIA_DIR <- file.path(PROJECT_DIR, "web", "public", "media")

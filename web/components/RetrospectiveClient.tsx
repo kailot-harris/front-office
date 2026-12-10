@@ -99,10 +99,10 @@ export const RetrospectiveClient: React.FC<RetrospectiveClientProps> = ({
           </div>
           <div className="flex items-center gap-3">
             <Link
-              href="/bracket-2026"
+              href="/postseason"
               className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-lg bg-surface-raised hover:bg-slate-800 text-slate-200 border border-slate-800 transition-colors"
             >
-              Playoff Bracket &rarr;
+              Postseason &rarr;
             </Link>
             <Link
               href="/offseason"

@@ -12,7 +12,7 @@
 #
 # Consumed by export_web_json.R, which ships it to
 # web/public/data/finals_game_predictions_<season>.json for the Finals section of
-# the Next.js /bracket-2026 route (the per-SERIES bracket tree on that page is
+# the Next.js /postseason route (the per-SERIES bracket tree on that page is
 # issue #92's and is untouched by this script).
 #
 # ---- NOTHING HERE IS A NEW MODEL ----
