@@ -134,18 +134,11 @@ const ResidualBar: React.FC<{ item: ResidualBucket; maxCount: number }> = ({ ite
 const isFilledBin = (bin: CalibrationBin): bin is FilledBin =>
   bin.count > 0 && bin.meanPredictedProb !== null && bin.empiricalWinRate !== null;
 
-/** The Track record figures this page quotes (genuine rows of forecast_ledger.json). */
-export interface DiagnosticsTrackRecord {
-  baselineHomeRecordAccuracy: number | null;
-  skillVsHomeRecord: number | null;
-}
-
 interface DiagnosticsClientProps {
   diagnostics: ModelDiagnostics;
-  trackRecord?: DiagnosticsTrackRecord | null;
 }
 
-export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({ diagnostics, trackRecord = null }) => {
+export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({ diagnostics }) => {
   const maxResidualCount = Math.max(...diagnostics.residualDistribution.map((d) => d.count));
   const calibrationCardRef = useRef<HTMLDivElement | null>(null);
   const filledBins = diagnostics.calibration.filter(isFilledBin);
@@ -194,9 +187,7 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({ diagnostic
 
       {/* Top Headline Accuracy & Scoring Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* One summary in place of the old accuracy / Brier / log-loss cards: the
-            Track record page owns the headline verdict (with its baseline), so this
-            page states it once and links there rather than repeating three cards. */}
+        {/* One summary in place of the old accuracy / Brier / log-loss cards. */}
         <div
           className="sm:col-span-2 lg:col-span-3 bg-surface-raised/60 border border-slate-800 rounded-xl p-5 space-y-2"
           data-testid="diagnostics-summary"
@@ -207,22 +198,6 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({ diagnostic
             <span className="font-semibold text-white">{(diagnostics.overallAccuracy * 100).toFixed(1)}%</span> of{' '}
             {diagnostics.totalResolvedGames.toLocaleString()} graded pre-game forecasts (Brier score{' '}
             {diagnostics.brierScore.toFixed(3)}, where 0.25 is a coin flip).
-            {trackRecord && trackRecord.baselineHomeRecordAccuracy !== null ? (
-              <>
-                {' '}A simple rule built from each team&apos;s record so far plus last season&apos;s home edge picked{' '}
-                <span className="font-semibold text-white">{(trackRecord.baselineHomeRecordAccuracy * 100).toFixed(1)}%</span>
-                {trackRecord.skillVsHomeRecord !== null && trackRecord.skillVsHomeRecord <= 0
-                  ? ', so the model has not beaten it yet.'
-                  : ', and the model has done better than it.'}
-              </>
-            ) : null}
-          </p>
-          <p className="text-sm text-slate-400">
-            The verdict, with both baselines and forecasts still waiting for their games, is on{' '}
-            <Link href="/track-record/" className="font-semibold text-orange-300 underline underline-offset-2">
-              Track record
-            </Link>
-            . This page breaks the same forecasts down.
           </p>
         </div>
 

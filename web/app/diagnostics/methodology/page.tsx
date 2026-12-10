@@ -30,14 +30,7 @@ export default function DiagnosticsMethodologyPage() {
             Brier - shown for context only, never pooled into the headline numbers.
           </p>
         ) : null}
-        {rowCounts && backtest ? (
-          <p>
-            This is not the same as the &ldquo;Hindsight: backtest&rdquo; column on Track record, which holds only this
-            season&apos;s forecasts that were rebuilt after their games had started.
-          </p>
-        ) : (
-          <p>No historical backtest is available in the current data.</p>
-        )}
+        {rowCounts && backtest ? null : <p>No historical backtest is available in the current data.</p>}
       </MethodologySection>
     </MethodologyPage>
   );
