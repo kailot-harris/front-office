@@ -134,24 +134,14 @@ describe('DiagnosticsClient headline cards', () => {
     expect(within(card).queryByText(/graded games/)).not.toBeInTheDocument();
   });
 
-  it('states the record once, with the Track record baseline and a link, instead of three cards', () => {
-    render(
-      <DiagnosticsClient
-        diagnostics={diagnostics()}
-        trackRecord={{ baselineHomeRecordAccuracy: 0.64, skillVsHomeRecord: -0.004 }}
-      />,
-    );
+  it('states the record once, with no baseline or Track record link, instead of three cards', () => {
+    render(<DiagnosticsClient diagnostics={diagnostics()} />);
     expect(screen.queryByText(/Overall Win Rate Accuracy/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Log-Loss Reliability/i)).not.toBeInTheDocument();
     const summary = screen.getByTestId('diagnostics-summary');
-    expect(summary.textContent).toContain('64.0%');
-    expect(summary.textContent).toMatch(/has not beaten it yet/);
-    expect(within(summary).getByRole('link', { name: 'Track record' }).getAttribute('href')).toBe('/track-record');
-  });
-
-  it('omits the baseline sentence when there is no forecast ledger', () => {
-    render(<DiagnosticsClient diagnostics={diagnostics()} />);
-    expect(screen.getByTestId('diagnostics-summary').textContent).not.toMatch(/simple rule/);
+    expect(summary.textContent).toMatch(/Picked the winner/);
+    expect(summary.textContent).not.toMatch(/simple rule|Track record/);
+    expect(within(summary).queryByRole('link')).toBeNull();
   });
 
   it('says so rather than showing an empty grid when nothing has been graded', () => {

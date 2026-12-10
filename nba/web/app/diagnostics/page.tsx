@@ -6,17 +6,6 @@ import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import { SEASON_SOURCES } from '@/lib/season';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
-import fs from 'fs';
-import path from 'path';
-import { summarizeKind, type ForecastLedger } from '@/components/fo-shared/ledgerStats';
-
-/** Genuine-row figures from web/public/data/forecast_ledger.json (the Track record source), or null. */
-function readTrackRecord() {
-  const file = path.join(process.cwd(), 'public', 'data', 'forecast_ledger.json');
-  if (!fs.existsSync(file)) return null;
-  const s = summarizeKind(JSON.parse(fs.readFileSync(file, 'utf-8')) as ForecastLedger, 'genuine');
-  return { baselineHomeRecordAccuracy: s.baselineHomeRecordAccuracy, skillVsHomeRecord: s.skillVsHomeRecord };
-}
 
 export const metadata = {
   title: 'Modeling Diagnostics & Calibration',
@@ -58,7 +47,7 @@ export default function DiagnosticsPage() {
         well-calibrated.
       </HowToReadDisclosure>
 
-      <DiagnosticsClient diagnostics={diagnostics} trackRecord={readTrackRecord()} />
+      <DiagnosticsClient diagnostics={diagnostics} />
     </div>
   );
 }
