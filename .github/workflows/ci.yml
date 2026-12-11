@@ -206,11 +206,13 @@ jobs:
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.web == 'true') }}
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 180
-    # The NBA and NFL self-hosted runners share one machine, so each repo's
-    # Playwright server needs its own port; two suites on the default 3100
-    # collide and the second fails with "port already used" (NBA 3101, NFL 3102).
+    # Every sport's self-hosted runners share one machine, and NBA has two, so
+    # two NBA web suites can run at once. A fixed port per repo (3101) let the
+    # second fail with "port already used" and run zero browser tests
+    # (NBA_analytics#481, 2026-12-11). The ports are picked free at run time
+    # in "Pick free ports" below, not set here: a job-level env value would
+    # override what that step writes to GITHUB_ENV.
     env:
-      E2E_PORT: '3101'
       # front-office#306: a pull request runs the browser smoke and axe specs on
       # the core routes plus the routes it changed; dispatch and nightly runs
       # cover every route. If `changes` failed there is no list of changed
@@ -262,6 +264,30 @@ jobs:
       # No Playwright browser cache (front-office#306): the browser persists in
       # the self-hosted runner's ~/.cache/ms-playwright, so the install below is
       # a quick no-op, and saving the cache cost minutes per pull request.
+      # Ask the OS for two free loopback ports (export server and fixture server),
+      # so a second NBA suite, a sibling repo's suite or a server left behind by
+      # a cancelled run can never hold ours. A port could in theory be taken in
+      # the minutes between this step and the suite; Playwright then fails loudly
+      # and the zero-tests floor turns the stage red.
+      - name: Pick free ports
+        timeout-minutes: 2
+        run: |
+          node -e '
+            const net = require("net");
+            const pick = () => new Promise((res, rej) => {
+              const s = net.createServer();
+              s.on("error", rej);
+              s.listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => res(p)); });
+            });
+            (async () => {
+              const a = await pick();
+              let b = await pick();
+              while (b === a) b = await pick();
+              console.log(`E2E_PORT=${a}`);
+              console.log(`E2E_FIXTURE_PORT=${b}`);
+            })().catch((e) => { console.error(e); process.exit(1); });
+          ' | tee -a "$GITHUB_ENV"
+
       - name: Install Playwright Chromium
         timeout-minutes: 15
         run: npx playwright install --with-deps chromium
