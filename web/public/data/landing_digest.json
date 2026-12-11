@@ -1,39 +1,39 @@
 {
   "schema_version": 1,
   "sport": "nfl",
-  "generated_at": "2026-12-10T05:00:21Z",
-  "slate_date": "2026-12-10",
+  "generated_at": "2026-12-11T05:17:43Z",
+  "slate_date": "2026-12-11",
   "season_state": "regular",
   "next_milestone": {
     "label": "Final regular-season games",
     "date": "2027-01-10"
   },
-  "today": [
+  "today": [],
+  "yesterday": [
     {
       "game_id": "2026_14_MIN_NE",
       "start_time_utc": "2026-12-11T01:15:00Z",
       "home": "NE",
       "away": "MIN",
-      "status": "scheduled",
+      "status": "final",
       "home_win_prob": 0.46,
       "away_win_prob": 0.54,
       "prediction_status": "available",
-      "home_score": null,
-      "away_score": null,
-      "final": false,
+      "home_score": 9,
+      "away_score": 10,
+      "final": true,
       "predicted_winner": "MIN",
-      "hit": null
+      "hit": true
     }
   ],
-  "yesterday": [],
   "record": {
     "season": {
-      "hits": 118,
-      "games": 190,
+      "hits": 119,
+      "games": 191,
       "excluded": 3
     },
     "last_7": {
-      "hits": 8,
+      "hits": 9,
       "games": 14,
       "excluded": 0
     }
@@ -43,8 +43,8 @@
       "lo": 0.5,
       "hi": 0.6,
       "predicted_mean": 0.555,
-      "actual_rate": 0.532,
-      "games": 77
+      "actual_rate": 0.538,
+      "games": 78
     },
     {
       "lo": 0.6,
@@ -153,5 +153,6 @@
         "items": []
       }
     }
-  }
+  },
+  "today_pending": true
 }
