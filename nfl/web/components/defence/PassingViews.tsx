@@ -62,7 +62,14 @@ export function DefenceDeterrenceView({ data }: { data: DeterrencePayload | null
           />
         </select>
       </label>
-      <DefenceDeterrencePanel key={slice.team} team={slice} season={data.season} throughWeek={data.through_week} limits={data.limits} />
+      <DefenceDeterrencePanel
+        key={slice.team}
+        team={slice}
+        season={data.season}
+        throughWeek={data.through_week}
+        limits={data.limits}
+        defaults={data.default_view ?? null}
+      />
     </div>
   );
 }

@@ -45,6 +45,8 @@ const passCell = z
   .object({ ...cellBase, depth: z.enum(['short', 'deep']), direction: z.enum(['left', 'middle', 'right']), mean_air_yards: num.nullable() })
   .strict();
 const runLane = z.object(cellBase).strict();
+const groupCell = z.object(cellBase).strict();
+const pooled = z.object({ plays: z.number().int().nonnegative(), success_rate: figure, epa_per_play: figure }).strict();
 const team = z
   .object({
     team: z.string().min(2),
@@ -54,8 +56,45 @@ const team = z
     run_plays: z.number().int().positive(),
     pass_grid: z.array(passCell).length(6),
     run_lanes: z.array(runLane).length(7),
+    views: z
+      .object({
+        pass_direction: z.array(groupCell).length(3),
+        pass_depth: z.array(groupCell).length(2),
+        run_direction: z.array(groupCell).length(3),
+        run_inside_outside: z.array(groupCell).length(2),
+      })
+      .strict(),
+    pooled_contest: z.object({ pass: pooled, run: pooled }).strict(),
   })
   .strict();
+const COARSE = ['pass_direction', 'pass_depth', 'run_direction', 'run_inside_outside'] as const;
+
+/** Shared tier checks for one published figure against its reliability measure. */
+function checkFigure(label: string, f: z.infer<typeof figure>, m: DeterrencePayload['reliability']['measures'][number] | undefined) {
+  expect(m, `${label}: reliability measure`).toBeDefined();
+  const agree = m!.full_season.r_sb ?? -Infinity;
+  if (f.tier === 'hidden') {
+    expect(f.value).toBeNull();
+  } else {
+    expect(f.value, label).not.toBeNull();
+    expect(f.lo).not.toBeNull();
+    expect(f.hi).not.toBeNull();
+    expect(f.lo as number).toBeLessThanOrEqual(f.hi as number);
+  }
+  if (f.tier === 'ranked') {
+    expect(agree).toBeGreaterThanOrEqual(0.7);
+    expect(f.sample).toBeGreaterThanOrEqual(m!.min_sample_ranked as number);
+    expect(f.percentile).not.toBeNull();
+  } else {
+    expect(f.percentile).toBeNull();
+    expect(f.z).toBeNull();
+    expect(f.rank).toBeNull();
+  }
+  if (f.tier === 'early_read') {
+    expect(agree).toBeGreaterThanOrEqual(0.5);
+    expect(f.sample).toBeGreaterThanOrEqual(m!.min_sample_early_read as number);
+  }
+}
 
 describe('defence_deterrence.json', () => {
   it('has the expected shape, a UTC generated_at and 32 defenses', () => {
@@ -78,7 +117,9 @@ describe('defence_deterrence.json', () => {
     expect(data.method.tier_rule.ranked_at).toBe(0.7);
     expect(data.method.tier_rule.early_read_at).toBe(0.5);
     const rel = new Map(data.reliability.measures.map((m) => [m.measure_id, m]));
-    expect(rel.size).toBe(39);
+    // 39 grid and lane figures (#339) + 4 pooled contest + 30 in the coarser groupings (#358).
+    expect(rel.size).toBe(73);
+    expect([...rel.values()].filter((m) => (m.view === 'pass_grid' || m.view === 'run_lanes') && m.category !== 'all')).toHaveLength(39);
     for (const t of data.teams) {
       for (const [family, cells] of [['pass', t.pass_grid], ['run', t.run_lanes]] as const) {
         for (const c of cells) {
@@ -111,6 +152,49 @@ describe('defence_deterrence.json', () => {
         }
       }
     }
+  });
+
+  it('applies the same tier rule to the coarser groupings and the pooled contest (#358)', () => {
+    const rel = new Map(data.reliability.measures.map((m) => [m.measure_id, m]));
+    for (const t of data.teams) {
+      for (const v of COARSE) {
+        for (const c of t.views![v]) {
+          for (const stat of ['deterrence', 'success_rate', 'epa_per_play'] as const) {
+            checkFigure(`${t.team} ${v}.${c.id}.${stat}`, c[stat], rel.get(`${v}.${c.id}.${stat}`));
+          }
+        }
+      }
+      for (const fam of ['pass', 'run'] as const) {
+        for (const stat of ['success_rate', 'epa_per_play'] as const) {
+          checkFigure(`${t.team} ${fam} pooled ${stat}`, t.pooled_contest![fam][stat], rel.get(`${fam}.all.${stat}`));
+        }
+        expect(t.pooled_contest![fam].plays).toBe(fam === 'pass' ? t.pass_plays : t.run_plays);
+      }
+    }
+  });
+
+  it('reports every grouping, a valid default per family and the pooling finding (#358)', () => {
+    expect(data.views.map((v) => v.id)).toEqual(['pass_grid', 'pass_direction', 'pass_depth', 'run_lanes', 'run_direction', 'run_inside_outside']);
+    for (const v of data.views) {
+      expect(v.figures).toBe(32 * v.categories.length * 3);
+      expect(v.ranked + v.early_read + v.hidden).toBe(v.figures);
+      expect(v.shown_share).toBeCloseTo((v.ranked + v.early_read) / v.figures, 3);
+    }
+    for (const fam of ['pass', 'run'] as const) {
+      const d = data.default_view[fam];
+      const rows = data.views.filter((v) => v.family === fam);
+      expect(rows.map((v) => v.id)).toContain(d.view);
+      const majority = rows.filter((v) => v.shown_share > 0.5);
+      expect(d.majority_shown).toBe(majority.length > 0);
+      if (majority.length) {
+        // The finest grouping (most categories) among those where most figures are shown.
+        const finest = Math.max(...majority.map((v) => v.categories.length));
+        expect(rows.find((v) => v.id === d.view)!.categories.length).toBe(finest);
+      } else {
+        expect(d.shown_share).toBe(Math.max(...rows.map((v) => v.shown_share)));
+      }
+    }
+    expect(data.pooling).toHaveLength(4);
   });
 
   it('states its limits and holds no player or defender fields', () => {

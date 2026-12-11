@@ -18,6 +18,7 @@ import {
   VariantComparison,
 } from './types';
 import type { PlayerLeadersPayload } from './playerLeadersTypes';
+import type { PlayerWpaFile } from './wpaTypes';
 import type { DeterrencePayload } from './defenceDeterrence';
 import type { RushIndex } from './rusherLanes';
 import type { CoverageIndex } from './coverageDefenders';
@@ -64,6 +65,17 @@ export function getPlayerLeaders(): PlayerLeadersPayload | null {
     return readJsonFile<PlayerLeadersPayload>('player_leaders.json');
   } catch (error) {
     console.error('Error reading player_leaders.json:', error);
+    return null;
+  }
+}
+
+// Season Win Probability Added (front-office#400). A missing or unreadable file shows an
+// "unavailable" note on /players instead of failing the build.
+export function getPlayerWpa(): PlayerWpaFile | null {
+  try {
+    return readJsonFile<PlayerWpaFile>('player_wpa.json');
+  } catch (error) {
+    console.error('Error reading player_wpa.json:', error);
     return null;
   }
 }

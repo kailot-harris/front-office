@@ -223,6 +223,9 @@ const parityCases: ParityCase[] = [
   { file: 'leader_methodology.json', tsFile: 'lib/leaderMethodologyTypes.ts', iface: 'LeaderDataAuditRow', pick: (j) => (j as { data_audit: Record<string, unknown>[] }).data_audit },
   { file: 'leader_methodology.json', tsFile: 'lib/leaderMethodologyTypes.ts', iface: 'LeaderMethodologyMinimum', pick: (j) => (j as { minimums: Record<string, unknown>[] }).minimums },
   { file: 'leader_methodology.json', tsFile: 'lib/leaderMethodologyTypes.ts', iface: 'LeaderMinimumReliability', pick: (j) => (j as { minimums: { reliability: Record<string, unknown> }[] }).minimums.map((m) => m.reliability) },
+  { file: 'halftime_comebacks.json', tsFile: 'lib/halftimeComebacksTypes.ts', iface: 'HalftimeComebacksPayload', pick: (j) => [j as Record<string, unknown>] },
+  { file: 'halftime_comebacks.json', tsFile: 'lib/halftimeComebacksTypes.ts', iface: 'HalftimeDeficitRow', pick: (j) => (j as { deficit_table: { current: Record<string, unknown>[] } }).deficit_table.current },
+  { file: 'halftime_comebacks.json', tsFile: 'lib/halftimeComebacksTypes.ts', iface: 'HalftimeMeasure', pick: (j) => (j as { reliability: { measures: Record<string, unknown>[] } }).reliability.measures },
   { file: 'leader_methodology.json', tsFile: 'lib/leaderMethodologyTypes.ts', iface: 'LeaderScalingExample', pick: (j) => [(j as { scaling_example: Record<string, unknown> }).scaling_example] },
 ];
 

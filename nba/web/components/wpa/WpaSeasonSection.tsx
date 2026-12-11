@@ -9,6 +9,8 @@
  * Claims stay descriptive: credit "while on the floor", never causal.
  */
 import React, { useMemo, useState } from 'react';
+import { useProgressiveRows } from '@/lib/useProgressiveRows';
+import { ProgressiveSentinelRow } from '@/components/ProgressiveSentinelRow';
 import Link from 'next/link';
 import { PlayerName } from '@/components/playerDetail/PlayerName';
 import { TeamLink } from '@/components/teamPage/TeamLink';
@@ -59,6 +61,14 @@ export function WpaSeasonSection({ data, methodology }: WpaSeasonSectionProps) {
     early.sort((a, b) => a.player_name.localeCompare(b.player_name));
     return { ranked, early, hidden };
   }, [data, methodology, team]);
+
+  // Draw the rows progressively (lib/useProgressiveRows.ts): ~310 at once made /players
+  // slow to hydrate. Ranks come from the full ranked list.
+  const ordered = useMemo(() => [
+    ...rows.ranked.map((p, i) => ({ p, rank: i + 1 as number | null })),
+    ...rows.early.map((p) => ({ p, rank: null as number | null })),
+  ], [rows]);
+  const progressive = useProgressiveRows(ordered.length);
 
   if (!data || !methodology) {
     return (
@@ -174,8 +184,17 @@ export function WpaSeasonSection({ data, methodology }: WpaSeasonSectionProps) {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60">
-              {rows.ranked.map((p, i) => rowFor(p, i + 1))}
-              {rows.early.map((p) => rowFor(p, null))}
+              {ordered.slice(0, progressive.count).map(({ p, rank }) => rowFor(p, rank))}
+              {progressive.hasMore && (
+                <ProgressiveSentinelRow
+                  sentinelRef={progressive.sentinelRef}
+                  colSpan={12}
+                  remaining={progressive.remaining}
+                  onShowAll={progressive.showAll}
+                  noun="players"
+                  testId="wpa-more-rows"
+                />
+              )}
             </tbody>
           </table>
         </div>
