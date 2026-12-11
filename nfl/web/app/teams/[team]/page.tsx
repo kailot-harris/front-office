@@ -478,7 +478,13 @@ function DefenceSection({ team }: { team: string }) {
           Where opponents threw and ran against this defense, and how those plays went, compared with what the same offenses
           did against every other defense.
         </p>
-        <DefenceDeterrencePanel team={slice} season={payload.season} throughWeek={payload.through_week} limits={payload.limits} />
+        <DefenceDeterrencePanel
+          team={slice}
+          season={payload.season}
+          throughWeek={payload.through_week}
+          limits={payload.limits}
+          defaults={payload.default_view ?? null}
+        />
         <p className="text-sm">
           <Link href="/passing" className={linkCls}>
             Every defense on the passing charts page

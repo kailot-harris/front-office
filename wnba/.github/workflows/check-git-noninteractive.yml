@@ -1,0 +1,28 @@
+name: Check git non-interactive helper
+
+# Every scheduled entry point (tools/run_*.ps1, schedule_*.bat|ps1, root
+# *.bat) must load tools/git_noninteractive.ps1 or .cmd before it runs git
+# or any child process (front-office#330). Without it, Git for Windows can stop an
+# unattended run on "Deletion of directory ... failed. Should I try again?
+# (y/n)". The same test file runs in the aggregator and the other sport repos.
+#
+# Runs on every PR and push to main, with no path filter: a new entry point
+# can appear under any name the test looks for. It takes a few seconds.
+# The .cmd half and the false.exe path need Windows and are skipped here;
+# run the test on the scheduler box after changing the helper.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-git-noninteractive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Scheduled entry points load the non-interactive git helper (front-office#330)
+        shell: pwsh
+        run: ./tools/test_git_noninteractive.ps1
