@@ -452,7 +452,10 @@ export function collectRepo(repo, opts) {
     out.split(/\r?\n/).filter(Boolean).forEach((line, n) => {
       const [sha, ...msg] = line.split('\t');
       const subject = msg.join('\t');
-      const ref = assertBackupRef(`${BACKUP_PREFIX}stash/${n}-${slugify(subject, 50)}`);
+      // Named by commit, not by position: a new stash on top shifts every
+      // stash@{n}, and position-based names made each nightly run re-push
+      // every stash under a new name and prune the old one.
+      const ref = assertBackupRef(`${BACKUP_PREFIX}stash/${sha.slice(0, 12)}-${slugify(subject, 50)}`);
       desired.set(ref, sha);
       items.push({ kind: 'stash', name: `stash@{${n}}`, sha, detail: subject, ref });
     });

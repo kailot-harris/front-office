@@ -60,8 +60,9 @@ on:
         default: true
 
 permissions:
-  contents: write # push the subtree merge commit
-  actions: write  # dispatch deploy.yml
+  contents: write      # push the subtree merge commit
+  actions: write       # dispatch deploy.yml
+  pull-requests: write # open a held-pull PR when a sport's nav change breaks the nav checks (#410)
 
 concurrency:
   # Never let two syncs race on the same history; a queued one still runs after.
@@ -95,6 +96,11 @@ jobs:
           # is behind whatever the previous sync pushed, and its push is
           # rejected as non-fast-forward (runs 44955984495, 44957230933).
           ref: ${{ github.ref_name }}
+
+      # The nav gate in the next step runs the nav checks (plain Node) after each pull.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
 
       - name: Sync requested sport subtrees
         id: sync
@@ -145,6 +151,15 @@ jobs:
 
           before="$(git rev-parse HEAD)"
           synced=''
+          held=''
+          hold_errors=0
+
+          # The two checks deploy.yml's nav-sync-check job runs before it
+          # publishes (front-office#410 nav gate, below). Plain Node, no install.
+          nav_checks() {
+            node tools/check_sport_nav_sync.mjs && node tools/test_switcher_table.mjs
+          }
+          baseline_out="$(nav_checks 2>&1 || true)"
 
           # Accept comma-separated, space-separated, or mixed comma+space
           # lists (e.g. "nba,nfl", "nba nfl", "nba, nfl") by normalizing
@@ -199,13 +214,69 @@ jobs:
             git subtree pull --prefix="$sport" "$remote" main \
               -m "chore: subtree-pull ${sport} (automated sync)"
 
-            if [ "$(git rev-parse HEAD)" != "$sport_before" ]; then
-              echo "$sport: new commits pulled"
-              synced="${synced}${synced:+, }${sport}"
-            else
+            if [ "$(git rev-parse HEAD)" = "$sport_before" ]; then
               echo "$sport: already up to date"
+              continue
             fi
+
+            # NAV GATE (front-office#410). A sport that adds, removes or
+            # renames a page needs a matching aggregator edit (nav/switcher.json,
+            # page counts, or the same navOrder.ts line in the other sports).
+            # Pushed straight to main, the mismatch fails deploy.yml's
+            # nav-sync-check and stops EVERY sport's data from deploying until
+            # someone fixes it by hand. So: if this pull makes the nav checks
+            # fail in a new way, it goes to a pull request instead of main, and
+            # the other sports carry on. The aggregator fix is pushed to that
+            # PR's branch and the two merge together.
+            #
+            # "In a new way" = failing with output different from before this
+            # pull. If main was already failing identically, holding this sport
+            # would not make main deployable, so it is pulled as before.
+            if after_out="$(nav_checks 2>&1)"; then
+              :
+            elif [ "$after_out" = "$baseline_out" ]; then
+              echo "::warning::$sport: nav checks were already failing the same way before this pull; pulled as usual"
+            else
+              branch="sync/nav-hold-${sport}"
+              echo "::warning::$sport: this pull breaks the nav checks; holding it on ${branch} instead of ${{ github.ref_name }}"
+              printf '%s\n' "$after_out"
+              if git ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
+                # Never force-push: the branch may already carry the aggregator
+                # fix. Newer sport commits are pulled by the first sync after
+                # that PR merges.
+                echo "$sport: ${branch} already exists; left as it is"
+              else
+                git push origin "HEAD:refs/heads/${branch}"
+                body="$(printf '%s\n' \
+                  "The automated subtree pull of **${sport}** makes the nav checks fail, so it was held here instead of being pushed to \`${{ github.ref_name }}\` (front-office#410). The other sports kept syncing and deploying." \
+                  '' \
+                  '**To finish:** push the matching aggregator change to this branch (`nav/switcher.json`, page counts via `node tools/fill_page_counts.mjs --write .`, or the same `navOrder.ts` edit in the other sports), check that `node tools/check_sport_nav_sync.mjs` and `node tools/test_switcher_table.mjs` pass, then merge.' \
+                  '' \
+                  'This PR was opened with the workflow token, so CI does not start on its own. The first push from a person or an agent starts it.' \
+                  '' '```' "$after_out" '```' '' \
+                  "Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}")"
+                if gh pr create --base "${{ github.ref_name }}" --head "$branch" \
+                     --title "Held subtree pull: ${sport} nav change needs an aggregator update" \
+                     --body "$body"; then
+                  :
+                else
+                  echo "::error::$sport: pushed ${branch} but could not open its pull request (is 'Allow GitHub Actions to create pull requests' on?). Open it by hand."
+                  hold_errors=1
+                fi
+              fi
+              held="${held}${held:+, }${sport}"
+              # Drop this sport's pull from what goes to main.
+              git reset --hard "$sport_before"
+              continue
+            fi
+
+            baseline_out="$(nav_checks 2>&1 || true)"
+            echo "$sport: new commits pulled"
+            synced="${synced}${synced:+, }${sport}"
           done
+
+          echo "held=$held" >> "$GITHUB_OUTPUT"
+          echo "hold_errors=$hold_errors" >> "$GITHUB_OUTPUT"
 
           if [ "$(git rev-parse HEAD)" = "$before" ]; then
             echo 'Nothing to sync; no push, no deploy.'
@@ -239,6 +310,26 @@ jobs:
           echo "Dispatched deploy.yml for: ${{ steps.sync.outputs.synced }}"
           echo 'Verify the run, then curl the published page — a green build does'
           echo 'not prove client-side fetches resolve under the production basePath.'
+
+      - name: Report held sports
+        # A held sport is not a failure of this run (the others deployed), but
+        # it needs a person: its PR waits for the matching aggregator change.
+        if: steps.sync.outputs.held != ''
+        env:
+          DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          HELD: ${{ steps.sync.outputs.held }}
+          HOLD_ERRORS: ${{ steps.sync.outputs.hold_errors }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          echo "### Held by the nav gate: ${HELD}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Each held sport has a \`sync/nav-hold-<sport>\` branch and pull request waiting for its aggregator change (front-office#410)." >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "${DISCORD_WEBHOOK:-}" ]; then
+            MSG=$(printf '🟡 **Subtree pull held by the nav gate**\n- **Sports**: `%s`\n- **Why**: their nav change needs a matching aggregator update; see the sync/nav-hold-* pull requests\n- **Run**: %s' "$HELD" "$RUN_URL")
+            PAYLOAD=$(jq -n --arg content "$MSG" '{content: $content}')
+            curl -fsS -H "Content-Type: application/json" -X POST -d "$PAYLOAD" "$DISCORD_WEBHOOK" || true
+          fi
+          # Pushed the branch but could not open the PR: fail so it is seen.
+          [ "${HOLD_ERRORS:-0}" = "0" ]
 
       - name: Notify Discord on sync failure
         if: ${{ failure() }}
