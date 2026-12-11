@@ -25,6 +25,8 @@ import {
   PostseasonOpsDataSchema,
   CbtLeagueOverviewSchema,
   ClutchCatalogSchema,
+  StandardScoresBlockSchema,
+  PROJECTION_SS_KEYS,
   PlayerDnaCatalogSchema,
   PlayoffMatchupsCatalogSchema,
   MatchupsIndexSchema,
@@ -75,6 +77,17 @@ describe('JSON data file presence & parseability', () => {
 });
 
 describe('Strict Zod schema contracts against public/data/*.json', () => {
+  it('projections_season_players.standard_scores.json holds one ZS-1 block for the projection keys', () => {
+    const doc = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'projections_season_players.standard_scores.json'), 'utf-8'));
+    expect(Object.keys(doc)).toEqual(['standard_scores']);
+    const block = StandardScoresBlockSchema.parse(doc.standard_scores);
+    expect(Object.keys(block.stats).sort()).toEqual([...PROJECTION_SS_KEYS].sort());
+    for (const meta of Object.values(block.stats)) {
+      expect(meta.status).toBe('ranked');
+      expect(meta.basis).toBe('projection');
+    }
+  });
+
   const d = loadAllDatasets();
 
   it('projections_season_teams.json (30 teams) matches TeamProjectionSchema', () => {
