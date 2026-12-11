@@ -24,6 +24,7 @@ import {
   OffseasonEditionSummary,
 } from '@/lib/offseasonTypes';
 import { HowToRead } from '@/components/HowToRead';
+import { DataFreshness } from '@/components/DataFreshness';
 import { MethodologyLink } from '@/components/MethodologyNotes';
 import { GlossaryTerm } from '@/components/Glossary';
 import { onTabListKeyDown } from '@/lib/tabKeys';
@@ -251,6 +252,11 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset }) => {
                 <span className="text-sky-400">MLB</span> Off-Season Pulse — Week {currentEdition.weekNumber}
               </span>
             </h1>
+            {/* front-office#267 (D4): the payload's own publish stamp and the sources its edition lists. */}
+            <DataFreshness
+              generatedAt={dataset.lastPublished}
+              source={Array.isArray(currentEdition.sourcesVisited) ? currentEdition.sourcesVisited.join('; ') : null}
+            />
 
             <p className="text-slate-400 text-sm mt-1 max-w-3xl">
               Official roster moves, reported rumors and cap room, updated weekly.{' '}
