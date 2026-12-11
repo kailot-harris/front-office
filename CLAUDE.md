@@ -111,3 +111,11 @@ Scruggs).
 The sport repos keep their own scans (`mlb/tools/publish_web.R`,
 `nba/rotation_file_checks.R`, NFL `config.R`); change those in their own
 repos, not here.
+
+## Live, Game flow and Replay parity (#419)
+
+All four sports use one shared Game flow, Replay and live-view layer; a sport
+supplies only its win-probability model and data adapter. Don't add
+sport-specific copies. No sport's old flow code is removed until the shared
+layer reproduces its archives and live win probability within rounding.
+Record: `gh api repos/kailot-harris/front-office/contents/docs/adr/0001-one-shared-flow-and-live-layer.md -H "Accept: application/vnd.github.raw"`
