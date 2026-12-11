@@ -38,6 +38,11 @@
     An off-season "[SKIPPED]" run exits 0 with no [FAIL] line and raises
     nothing.
 
+    Slot guard (tools/slot_guard.ps1). A healthy run records a stamp for this
+    sport, script and arguments; a second start within -GuardHours (default 3,
+    0 for no guard) is skipped with exit 0 and no alert. -Force runs anyway. A
+    failed run records nothing. -DryRun is never skipped and records nothing.
+
     -DryRun still runs the sport script (pass the script's own dry-run mode in
     -ScriptArgs if you want that too) but only prints the alert it would post.
     For a forced-failure check, point -Script at a stand-in .bat that writes a
@@ -70,14 +75,21 @@ param(
     # Folder for this wrapper's own transcript. Empty: no transcript.
     [string] $LogDir = '',
 
-    [switch] $DryRun
+    [switch] $DryRun,
+
+    # Run even if this already succeeded within the guard window.
+    [switch] $Force,
+
+    # Slot guard window in hours. Negative: the slot A default. 0: no guard.
+    [double] $GuardHours = -1
 )
 
 # run_refresh_slot.ps1 has its own param block, and dot-sourcing it binds that
-# block in THIS scope (its $DryRun, $LogDir, ...). Copy ours first.
+# block in THIS scope (its $DryRun, $LogDir, $Force, ...). Copy ours first.
 $script:A = @{
     Sport = $Sport; Script = $Script; ScriptArgs = $ScriptArgs
     SportLog = $SportLog; LogDir = $LogDir; DryRun = [bool] $DryRun
+    Force = [bool] $Force; GuardHours = $GuardHours
 }
 
 # Send-SlotFailureAlert, Resolve-DiscordWebhook and $WORKSPACE_ROOT. Its main
@@ -206,6 +218,13 @@ function Invoke-SlotA {
     $logRel = if ($script:A.SportLog.Count -gt 0) { $script:A.SportLog } else { $cfg.Logs }
     $logs = @($logRel | ForEach-Object { Resolve-SportPath $sportDir $_ })
 
+    # Script and arguments are part of the key: NFL has two slot A tasks.
+    $guardKey = (@('A', $script:A.Sport, $scriptName) + @($script:A.ScriptArgs) | Where-Object { $_ }) -join '-'
+    if (-not $script:A.DryRun) {
+        $hours = Resolve-SlotGuardHours -Slot 'A' -Hours $script:A.GuardHours
+        if (Enter-SlotGuard -Root $WORKSPACE_ROOT -Key $guardKey -WindowHours $hours -Force:$script:A.Force) { return 0 }
+    }
+
     Write-Step "slot A $($script:A.Sport): $scriptPath $($script:A.ScriptArgs -join ' ')"
     if (-not (Test-Path -LiteralPath $scriptPath)) {
         $failures = @("$($script:A.Sport) slot A script not found: $scriptPath")
@@ -238,6 +257,9 @@ function Invoke-SlotA {
     }
     else {
         Write-Step "  slot A $($script:A.Sport) healthy: no failed assertion, exit 0"
+        if (-not $script:A.DryRun -and $rc -eq 0) {
+            Set-SlotGuardStamp -Root $WORKSPACE_ROOT -Key $guardKey -LogName $script:CurrentLogFileName
+        }
     }
     return $rc
 }
