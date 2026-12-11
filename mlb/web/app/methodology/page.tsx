@@ -2,6 +2,7 @@ import React from 'react';
 import { Metadata } from 'next';
 import { GlossaryTerm } from '@/components/Glossary';
 import { MethodologyPage, MethodologySection, MethodologyLink } from '@/components/MethodologyNotes';
+import { StandardScoresMethodology } from '@/components/StandardScoresMethodology';
 
 export const metadata: Metadata = {
   title: 'Methodology',
@@ -84,6 +85,10 @@ export default function MethodologyHubPage() {
           <GlossaryTerm term="Marcel Projection">Marcel</GlossaryTerm> Counting Projections, Statistical Outlier
           Flags, and Interactive Spatial Spray &amp; Strike Zone Maps for every player.
         </p>
+      </MethodologySection>
+
+      <MethodologySection id="percentiles" title="Percentiles, z-scores and outliers">
+        <StandardScoresMethodology />
       </MethodologySection>
 
       <MethodologySection id="postseason" title="Postseason">

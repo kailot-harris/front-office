@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-10T18:34:34Z",
+  "sport": "wnba",
+  "season_label": "2026",
+  "win_probability": {
+    "margin_sigma": 14,
+    "home_court_points": 2.4,
+    "points_per_possession": 1.011,
+    "offensive_rebound_rate": 0.29,
+    "regulation_minutes": 40,
+    "quarter_minutes": 10,
+    "overtime_minutes": 5,
+    "formula": "P(home win) = pnorm((expected home margin) / margin_sigma) before tip-off; home_court_points is in the home side's expected margin. In game: pnorm((lead + a + m * f) / (margin_sigma * sqrt(f))), f = share of the 40-minute regulation left (overtime: the 5-minute period's clock over 40 minutes), m = pre-game margin, a = +points_per_possession/2 with the home ball, -points_per_possession/2 with the away ball, and after a miss (2 * offensive_rebound_rate - 1) * points_per_possession/2 for the shooting side. Validation: live_wp_validation.json."
+  }
+}

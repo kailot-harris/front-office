@@ -371,6 +371,32 @@ export function checkBettingTerms(rootDir = ROOT_DIR) {
   return { filesScanned, hits };
 }
 
+/**
+ * Sports whose gate 5 or gate 6 failed (#357, owner decision 2026-12-10):
+ * with hold-back on, those sports are held back and the deploy serves their
+ * last good build while the other sports publish. Returns the sorted list.
+ */
+export function heldBackSports(ledgerSports, wpaSports) {
+  const held = new Set();
+  for (const r of [...ledgerSports, ...wpaSports]) {
+    if (r.status === 'failed') held.add(r.sport);
+  }
+  return [...held].sort();
+}
+
+/**
+ * The deploy decision for gates 5 and 6. Hold-back is opt-in
+ * (PREDEPLOY_HOLD_BACK=1, set only by deploy.yml), so the pull-request check
+ * still fails on a bad ledger or WPA file. Holding back every sport would
+ * publish nothing new, so that blocks instead.
+ */
+export function gate56Decision(held, { holdBack, allSports = ['mlb', 'nba', 'nfl', 'wnba'] }) {
+  if (held.length === 0) return { blocked: false, heldBack: [] };
+  if (!holdBack) return { blocked: true, heldBack: [] };
+  if (allSports.every((s) => held.includes(s))) return { blocked: true, heldBack: [] };
+  return { blocked: false, heldBack: held };
+}
+
 async function main() {
   console.log('=== Pre-publish gate (#98, #108, #250, #298, #342, #381) ===');
   console.log('Hard gates: uncommitted drift, synthetic-data flags, fabrication idioms, betting terms, forecast ledger, Win Probability Added contract, standard scores.');
@@ -447,8 +473,7 @@ async function main() {
   const ledgerGate = await checkForecastLedgers(ROOT_DIR);
   for (const r of ledgerGate.sports) {
     if (r.status === 'failed') {
-      blocked = true;
-      console.log(`BLOCKED: forecast ledger for ${r.sport} failed (${r.errors.length} error(s)):`);
+      console.log(`FAILED: forecast ledger for ${r.sport} failed (${r.errors.length} error(s)):`);
       for (const e of r.errors.slice(0, 40)) console.log(`  ${e}`);
       if (r.errors.length > 40) console.log(`  ... and ${r.errors.length - 40} more`);
     } else if (r.status === 'missing') {
@@ -466,8 +491,7 @@ async function main() {
   const wpaGate = checkWpaFiles(ROOT_DIR);
   for (const r of wpaGate.sports) {
     if (r.status === 'failed') {
-      blocked = true;
-      console.log(`BLOCKED: Win Probability Added files for ${r.sport} failed (${r.errors.length} error(s)):`);
+      console.log(`FAILED: Win Probability Added files for ${r.sport} failed (${r.errors.length} error(s)):`);
       for (const e of r.errors.slice(0, 40)) console.log(`  ${e}`);
       if (r.errors.length > 40) console.log(`  ... and ${r.errors.length - 40} more`);
     } else if (r.status === 'missing') {
@@ -477,6 +501,28 @@ async function main() {
       console.log(`OK: Win Probability Added files for ${r.sport} are valid (${r.gamesChecked} game file(s)).`);
     }
     for (const w of r.warnings) console.log(`  WARN: ${w}`);
+  }
+
+  // --- Gates 5 and 6: hold back the failing sports (#357) -------------
+  const holdBack = process.env.PREDEPLOY_HOLD_BACK === '1';
+  const held = heldBackSports(ledgerGate.sports, wpaGate.sports);
+  const decision = gate56Decision(held, { holdBack });
+  if (decision.blocked) {
+    blocked = true;
+    console.log(holdBack
+      ? `BLOCKED: gates 5/6 failed for every sport (${held.join(', ')}); nothing new to publish.`
+      : `BLOCKED: gates 5/6 failed for ${held.join(', ')} (hold-back is off outside deploy.yml).`);
+  } else if (decision.heldBack.length > 0) {
+    for (const sport of decision.heldBack) {
+      console.log(`HELD BACK: ${sport.toUpperCase()} failed gate 5 or 6. The site keeps serving ${sport.toUpperCase()}'s last good deploy (tag release-${sport}-latest); the other sports publish. This is not a failed deploy: fo_deploy.ps1 -Action verify will show ${sport} as "differs" until ${sport.toUpperCase()} passes again.`);
+      if (process.env.GITHUB_ACTIONS) {
+        console.log(`::warning title=${sport.toUpperCase()} held back (gate 5/6)::${sport.toUpperCase()} is served from its last good deploy; verify will show it as "differs" until it passes again.`);
+      }
+    }
+  }
+  if (process.env.GITHUB_OUTPUT) {
+    fs.appendFileSync(process.env.GITHUB_OUTPUT, `held_back=${decision.heldBack.join(',')}
+`);
   }
 
   // --- Gate 7: standard scores block and fields (#381) ----------------

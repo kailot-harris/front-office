@@ -1,0 +1,310 @@
+{
+ "_comment": "ESPN NBA scoreboard for event 401909452 (BOS at DET, 2026-12-05), recorded in NBA web/tests/fixtures/live/espn_inventory/nba_401909452_<stage>_scoreboard.json and trimmed to the fields the landing page reads. The final stage is the halftime recording with the status set to final and the final score from the published NBA matchups_slates.json (BOS 117, DET 103) (no final scoreboard was recorded). Used by tools/test_landing_live_fallback.mjs and tools/axe_landing.mjs; never a live ESPN call.",
+ "stages": {
+  "pre": {
+   "events": [
+    {
+     "id": "401909452",
+     "date": "2026-12-06T00:30Z",
+     "status": {
+      "clock": 0,
+      "displayClock": "0.0",
+      "period": 0,
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Sat, December 5th at 7:30 PM EST",
+       "shortDetail": "12/5 - 7:30 PM EST"
+      }
+     },
+     "competitions": [
+      {
+       "status": {
+        "clock": 0,
+        "displayClock": "0.0",
+        "period": 0,
+        "type": {
+         "id": "1",
+         "name": "STATUS_SCHEDULED",
+         "state": "pre",
+         "completed": false,
+         "description": "Scheduled",
+         "detail": "Sat, December 5th at 7:30 PM EST",
+         "shortDetail": "12/5 - 7:30 PM EST"
+        }
+       },
+       "competitors": [
+        {
+         "homeAway": "home",
+         "score": "0",
+         "team": {
+          "id": "8",
+          "abbreviation": "DET"
+         }
+        },
+        {
+         "homeAway": "away",
+         "score": "0",
+         "team": {
+          "id": "2",
+          "abbreviation": "BOS"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "tipoff": {
+   "events": [
+    {
+     "id": "401909452",
+     "date": "2026-12-06T00:30Z",
+     "status": {
+      "clock": 716,
+      "displayClock": "11:56",
+      "period": 1,
+      "type": {
+       "id": "2",
+       "name": "STATUS_IN_PROGRESS",
+       "state": "in",
+       "completed": false,
+       "description": "In Progress",
+       "detail": "11:56 - 1st Quarter",
+       "shortDetail": "11:56 - 1st"
+      }
+     },
+     "competitions": [
+      {
+       "status": {
+        "clock": 716,
+        "displayClock": "11:56",
+        "period": 1,
+        "type": {
+         "id": "2",
+         "name": "STATUS_IN_PROGRESS",
+         "state": "in",
+         "completed": false,
+         "description": "In Progress",
+         "detail": "11:56 - 1st Quarter",
+         "shortDetail": "11:56 - 1st"
+        }
+       },
+       "competitors": [
+        {
+         "homeAway": "home",
+         "score": "0",
+         "team": {
+          "id": "8",
+          "abbreviation": "DET"
+         }
+        },
+        {
+         "homeAway": "away",
+         "score": "0",
+         "team": {
+          "id": "2",
+          "abbreviation": "BOS"
+         }
+        }
+       ],
+       "situation": {
+        "lastPlay": {
+         "text": "Neemias Queta vs. John Collins (Ausar Thompson gains possession)"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "q1_timeout": {
+   "events": [
+    {
+     "id": "401909452",
+     "date": "2026-12-06T00:30Z",
+     "status": {
+      "clock": 405,
+      "displayClock": "6:45",
+      "period": 1,
+      "type": {
+       "id": "2",
+       "name": "STATUS_IN_PROGRESS",
+       "state": "in",
+       "completed": false,
+       "description": "In Progress",
+       "detail": "6:45 - 1st Quarter",
+       "shortDetail": "6:45 - 1st"
+      }
+     },
+     "competitions": [
+      {
+       "status": {
+        "clock": 405,
+        "displayClock": "6:45",
+        "period": 1,
+        "type": {
+         "id": "2",
+         "name": "STATUS_IN_PROGRESS",
+         "state": "in",
+         "completed": false,
+         "description": "In Progress",
+         "detail": "6:45 - 1st Quarter",
+         "shortDetail": "6:45 - 1st"
+        }
+       },
+       "competitors": [
+        {
+         "homeAway": "home",
+         "score": "11",
+         "team": {
+          "id": "8",
+          "abbreviation": "DET"
+         }
+        },
+        {
+         "homeAway": "away",
+         "score": "13",
+         "team": {
+          "id": "2",
+          "abbreviation": "BOS"
+         }
+        }
+       ],
+       "situation": {
+        "lastPlay": {
+         "text": "Pistons Full timeout"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "halftime": {
+   "events": [
+    {
+     "id": "401909452",
+     "date": "2026-12-06T00:30Z",
+     "status": {
+      "clock": 0,
+      "displayClock": "0.0",
+      "period": 2,
+      "type": {
+       "id": "23",
+       "name": "STATUS_HALFTIME",
+       "state": "in",
+       "completed": false,
+       "description": "Halftime",
+       "detail": "Halftime",
+       "shortDetail": "Halftime"
+      }
+     },
+     "competitions": [
+      {
+       "status": {
+        "clock": 0,
+        "displayClock": "0.0",
+        "period": 2,
+        "type": {
+         "id": "23",
+         "name": "STATUS_HALFTIME",
+         "state": "in",
+         "completed": false,
+         "description": "Halftime",
+         "detail": "Halftime",
+         "shortDetail": "Halftime"
+        }
+       },
+       "competitors": [
+        {
+         "homeAway": "home",
+         "score": "59",
+         "team": {
+          "id": "8",
+          "abbreviation": "DET"
+         }
+        },
+        {
+         "homeAway": "away",
+         "score": "51",
+         "team": {
+          "id": "2",
+          "abbreviation": "BOS"
+         }
+        }
+       ],
+       "situation": {
+        "lastPlay": {
+         "text": "End of the 2nd Quarter"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "final": {
+   "events": [
+    {
+     "id": "401909452",
+     "date": "2026-12-06T00:30Z",
+     "status": {
+      "clock": 0,
+      "displayClock": "0.0",
+      "period": 4,
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "competitions": [
+      {
+       "status": {
+        "clock": 0,
+        "displayClock": "0.0",
+        "period": 4,
+        "type": {
+         "id": "3",
+         "name": "STATUS_FINAL",
+         "state": "post",
+         "completed": true,
+         "description": "Final",
+         "detail": "Final",
+         "shortDetail": "Final"
+        }
+       },
+       "competitors": [
+        {
+         "homeAway": "home",
+         "score": "103",
+         "team": {
+          "id": "8",
+          "abbreviation": "DET"
+         }
+        },
+        {
+         "homeAway": "away",
+         "score": "117",
+         "team": {
+          "id": "2",
+          "abbreviation": "BOS"
+         }
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

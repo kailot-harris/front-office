@@ -9,6 +9,9 @@ import { LeagueLeadersPanel } from '@/components/LeagueLeadersPanel';
 import type { PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
 import { DataStamp } from '@/components/DataStamp';
 import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
+import { ScoreViewProvider } from '@/components/ScoreViewContext';
+import { ScoreViewSwitcher } from '@/components/ScoreViewSwitcher';
+import type { StandardScoresBlock } from '@/components/fo-shared/standardScores';
 
 // League leaders panel (WNBA_analytics#268): read at build time; a missing or
 // unreadable file shows an "unavailable" note instead of failing the page.
@@ -22,6 +25,17 @@ function getPlayerLeaders(): PlayerLeadersPayload | null {
   }
 }
 
+// ZS-1 percentile block for the projections (front-office#384); missing file: value only.
+function getProjectionScores(): StandardScoresBlock | null {
+  try {
+    const filePath = path.join(process.cwd(), 'public', 'data', 'projections_season_players.standard_scores.json');
+    return (JSON.parse(fs.readFileSync(filePath, 'utf-8')) as { standard_scores?: StandardScoresBlock }).standard_scores ?? null;
+  } catch (error) {
+    console.error('Error reading projections_season_players.standard_scores.json:', error);
+    return null;
+  }
+}
+
 export const metadata: Metadata = {
   title: 'Player Ratings & Projections',
   description:
@@ -31,6 +45,7 @@ export const metadata: Metadata = {
 export default function PlayersPage() {
   const players = getPlayersData();
   const leaders = getPlayerLeaders();
+  const projectionScores = getProjectionScores();
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -61,17 +76,25 @@ export default function PlayersPage() {
         <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-violet-400 via-violet-500/40 to-transparent" />
       </div>
 
+      {/* One Raw / Percentile / z-score view for the leaders, the table and the player panel
+          (front-office#384); the switcher sits once, at the top of the hub content. Raw is the
+          default and renders the page as before. The switcher renders nothing before its launch
+          date (ScoreViewContext SCORE_VIEW_LAUNCH, 2026-12-16). */}
+      <ScoreViewProvider>
       {/* One player panel for the page (front-office#285): every name below opens it. */}
       <PlayerDetailProvider>
         <div className="space-y-6">
+          <ScoreViewSwitcher />
+
           <LeagueLeadersPanel
             data={leaders}
             roster={players.map((p) => ({ player_id: p.player_id, player_name: p.player_name, team: p.team }))}
           />
 
-          <PlayersClient players={players} />
+          <PlayersClient players={players} scores={projectionScores} />
         </div>
       </PlayerDetailProvider>
+      </ScoreViewProvider>
     </div>
   );
 }

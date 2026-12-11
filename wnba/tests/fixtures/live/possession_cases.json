@@ -1,0 +1,61 @@
+{
+  "_about": "Shared cases for R/live_possession.R and web/lib/live/possession.ts. Each play: ESPN type text, side ('home', 'away' or null), shootingPlay, scoringPlay. 'expect' is the state after each play, starting from 'none'.",
+  "cases": [
+    {
+      "name": "tip, made and missed field goals, rebounds",
+      "plays": [
+        { "type": "Jumpball", "side": "home", "shooting": false, "scoring": false },
+        { "type": "Jump Shot", "side": "home", "shooting": true, "scoring": true },
+        { "type": "Driving Layup Shot", "side": "away", "shooting": true, "scoring": false },
+        { "type": "Offensive Rebound", "side": "away", "shooting": false, "scoring": false },
+        { "type": "Jump Shot", "side": "away", "shooting": true, "scoring": false },
+        { "type": "Defensive Rebound", "side": "home", "shooting": false, "scoring": false },
+        { "type": "Substitution", "side": "home", "shooting": false, "scoring": false }
+      ],
+      "expect": ["home", "away", "loose_away", "away", "loose_away", "home", "home"]
+    },
+    {
+      "name": "block is a miss on the shooter's play; steal is in the turnover",
+      "plays": [
+        { "type": "Jumpball", "side": "away", "shooting": false, "scoring": false },
+        { "type": "Cutting Layup Shot", "side": "away", "shooting": true, "scoring": false },
+        { "type": "Defensive Rebound", "side": "home", "shooting": false, "scoring": false },
+        { "type": "Lost Ball Turnover", "side": "home", "shooting": false, "scoring": false },
+        { "type": "Bad Pass\nTurnover", "side": "away", "shooting": false, "scoring": false },
+        { "type": "Traveling", "side": "home", "shooting": false, "scoring": false },
+        { "type": "Offensive Foul", "side": "away", "shooting": false, "scoring": false },
+        { "type": "Offensive Foul Turnover", "side": "away", "shooting": false, "scoring": false },
+        { "type": "No Turnover", "side": "home", "shooting": false, "scoring": false }
+      ],
+      "expect": ["away", "loose_away", "home", "away", "home", "away", "home", "home", "home"]
+    },
+    {
+      "name": "free throws",
+      "plays": [
+        { "type": "Jumpball", "side": "home", "shooting": false, "scoring": false },
+        { "type": "Shooting Foul", "side": "away", "shooting": false, "scoring": false },
+        { "type": "Free Throw - 1 of 2", "side": "home", "shooting": true, "scoring": false },
+        { "type": "Free Throw - 2 of 2", "side": "home", "shooting": true, "scoring": true },
+        { "type": "Free Throw - 1 of 2", "side": "away", "shooting": true, "scoring": true },
+        { "type": "Free Throw - 2 of 2", "side": "away", "shooting": true, "scoring": false },
+        { "type": "Offensive Rebound", "side": "away", "shooting": false, "scoring": false },
+        { "type": "Free Throw - Technical", "side": "home", "shooting": true, "scoring": true },
+        { "type": "Free Throw - Flagrant 2 of 2", "side": "home", "shooting": true, "scoring": true },
+        { "type": "Free Throw - 1 of 1", "side": "away", "shooting": true, "scoring": false }
+      ],
+      "expect": ["home", "home", "home", "away", "away", "loose_away", "away", "away", "home", "loose_away"]
+    },
+    {
+      "name": "period end resets; plays with no team keep the state",
+      "plays": [
+        { "type": "Jumpball", "side": "home", "shooting": false, "scoring": false },
+        { "type": "Full Timeout", "side": null, "shooting": false, "scoring": false },
+        { "type": "End Period", "side": null, "shooting": false, "scoring": false },
+        { "type": "Jump Shot", "side": "away", "shooting": true, "scoring": true },
+        { "type": "Jump Ball", "side": null, "shooting": false, "scoring": false },
+        { "type": "End Game", "side": null, "shooting": false, "scoring": false }
+      ],
+      "expect": ["home", "home", "none", "home", "home", "none"]
+    }
+  ]
+}

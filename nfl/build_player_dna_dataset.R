@@ -527,6 +527,16 @@ output_dir <- dirname(output_json)
 if (!dir.exists(output_dir)) dir.create(output_dir, recursive = TRUE)
 
 jsonlite::write_json(output, output_json, pretty = TRUE, auto_unbox = TRUE, na = "null", null = "null", digits = NA)
+# Percentile and z-score fields (front-office#386): added to the file just
+# written; existing keys are never changed. A failure leaves the file as written.
+local({
+  f <- file.path(unique(c(if (exists("PROJECT_DIR")) PROJECT_DIR, getwd())), "R", "players_standard_scores.R")
+  f <- f[file.exists(f)]
+  if (length(f)) {
+    sys.source(f[1], envir = globalenv())
+    ps_attach_published("dna", output_json)
+  } else message(">>> [STANDARD SCORES] R/players_standard_scores.R not found; fields not added")
+})
 cat(sprintf(">>> [SUCCESS] Wrote %d Player DNA profiles (season %d, through Week %d) to '%s'.\n",
             length(player_dna_list), CURRENT_SEASON, through_week, output_json))
 

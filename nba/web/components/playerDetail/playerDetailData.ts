@@ -14,7 +14,7 @@
  */
 import { useEffect, useState } from 'react';
 import { BASE_PATH } from '@/lib/basePath';
-import type { PlayerProjection } from '@/lib/types';
+import type { PlayerProjection, StandardScoresBlock } from '@/lib/types';
 import type { PlayerDnaProfile } from '@/lib/playerDnaTypes';
 import { CLUTCH_MIN_FGA, type ClutchProfile } from '@/lib/clutchTypes';
 import type { DefensiveProfile } from '@/lib/defenseTypes';
@@ -25,6 +25,7 @@ import { wpaTier, type PlayerWpaFile, type WpaMethodology, type WpaPlayerRow, ty
 /** The published files the panel reads, relative to /data/. */
 export const PLAYER_PAYLOADS = {
   projections: 'projections_season_players.json',
+  projectionScores: 'projections_season_players.standard_scores.json',
   dna: 'player_dna_profiles.json',
   clutch: 'clutch_leverage_metrics.json',
   defense: 'defensive_metrics.json',
@@ -45,6 +46,8 @@ export interface PlayerPayloads {
   /** Season win probability added (front-office#343); optional so older callers still type-check. */
   wpa?: PlayerWpaFile | null;
   wpaMethodology?: WpaMethodology | null;
+  /** ZS-1 block for the projections (front-office#383); optional so older callers still type-check. */
+  projectionScores?: StandardScoresBlock | null;
 }
 
 /** The player's season WPA rows (one per team) with the display tier of each. */
@@ -63,6 +66,8 @@ export interface PlayerDetail {
   position: string | null;
   /** Rating and projection: projections_season_players.json, plus the DNA overall rating. */
   projection: PlayerProjection | null;
+  /** ZS-1 block for the projection's percentiles and z-scores; null when the file is missing. */
+  projectionScores: StandardScoresBlock | null;
   /** DNA overall rating index (player_dna_profiles.json overallRating); null when unpublished. */
   rating: number | null;
   dna: { profile: PlayerDnaProfile; window: Window<RapmSeasonWindow> } | null;
@@ -168,6 +173,7 @@ export function buildPlayerDetail(id: string, payloads: PlayerPayloads): PlayerD
     team: named.team || null,
     position: named.position || null,
     projection,
+    projectionScores: payloads.projectionScores ?? null,
     rating: dnaProfile?.overallRating ?? null,
     dna:
       dnaProfile && payloads.dna && !dnaIsEmpty(dnaProfile)
@@ -215,7 +221,7 @@ export function clearPlayerPayloadCache(): void {
 }
 
 export async function loadPlayerPayloads(): Promise<PlayerPayloads> {
-  const [projections, dna, clutch, defense, shotsIndex, wpa, wpaMethodology] = await Promise.all([
+  const [projections, dna, clutch, defense, shotsIndex, wpa, wpaMethodology, projectionScores] = await Promise.all([
     fetchJson(PLAYER_PAYLOADS.projections),
     fetchJson(PLAYER_PAYLOADS.dna),
     fetchJson(PLAYER_PAYLOADS.clutch),
@@ -223,6 +229,7 @@ export async function loadPlayerPayloads(): Promise<PlayerPayloads> {
     fetchJson(PLAYER_PAYLOADS.shotsIndex),
     fetchJson(PLAYER_PAYLOADS.wpa),
     fetchJson(PLAYER_PAYLOADS.wpaMethodology),
+    fetchJson(PLAYER_PAYLOADS.projectionScores),
   ]);
   const withProfiles = (v: unknown) =>
     v && typeof v === 'object' && Array.isArray((v as { profiles?: unknown }).profiles) ? v : null;
@@ -239,6 +246,11 @@ export async function loadPlayerPayloads(): Promise<PlayerPayloads> {
     wpaMethodology:
       wpaMethodology && typeof wpaMethodology === 'object' && (wpaMethodology as { minimums?: unknown }).minimums
         ? (wpaMethodology as WpaMethodology)
+        : null,
+    projectionScores:
+      projectionScores && typeof projectionScores === 'object' &&
+      (projectionScores as { standard_scores?: { stats?: unknown } }).standard_scores?.stats
+        ? (projectionScores as { standard_scores: StandardScoresBlock }).standard_scores
         : null,
   };
 }

@@ -4,6 +4,8 @@
  * by app/players/page.tsx and shown by components/LeagueLeadersPanel.tsx.
  */
 
+import type { StandardScoresBlock } from '@/components/fo-shared/standardScores';
+
 export type LeaderPositionKey = 'all' | 'G' | 'F' | 'C';
 
 export type LeaderGroupKey = 'scoring' | 'shooting' | 'playmaking' | 'rebounding' | 'defense' | 'impact';
@@ -24,6 +26,14 @@ export interface LeaderRow {
   /** The scaled minimum the player had to reach. */
   required: number;
   team_games_played: number;
+  // ZS-1 standard scores (front-office#384): the card key, and the percentile
+  // (1 dp) and z (2 dp) within the league and the row's G/F/C group. null unless
+  // the stat is ranked and the player reaches its minimum (standard_scores block).
+  key?: string;
+  percentile_league?: number | null;
+  z_league?: number | null;
+  percentile_position?: number | null;
+  z_position?: number | null;
 }
 
 export interface LeaderCard {
@@ -95,4 +105,6 @@ export interface PlayerLeadersPayload {
     team_games: Record<string, (string | number)[]>;
     players: Record<string, (string | number | null)[]>;
   };
+  /** ZS-1 metadata block (front-office#384): per-stat z type, peer groups, minimum and status. */
+  standard_scores?: StandardScoresBlock;
 }

@@ -1048,6 +1048,16 @@ run_export_web_datasets <- function() {
     }
   }
   write_json_clean(qb_list, "player_qb_profiles.json")
+  # Percentile and z-score fields (front-office#386): added to the file just
+  # written; existing keys are never changed. A failure leaves the file as written.
+  local({
+    f <- file.path(unique(c(if (exists("PROJECT_DIR")) PROJECT_DIR, getwd())), "R", "players_standard_scores.R")
+    f <- f[file.exists(f)]
+    if (length(f)) {
+      sys.source(f[1], envir = globalenv())
+      ps_attach_published("qb_profiles", file.path(WEB_DATA_DIR, "player_qb_profiles.json"))
+    } else message(">>> [STANDARD SCORES] R/players_standard_scores.R not found; fields not added")
+  })
 
   # ------------------------------------------------------------------------------
   # 7. Model Diagnostics & Reliability (model_diagnostics.json)

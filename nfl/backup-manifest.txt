@@ -1,0 +1,22 @@
+# backup-manifest.txt (front-office#399)
+# Irreplaceable local-only data that git does not hold. The nightly HP-laptop
+# backup (aggregator tools/hp_backup/hp_backup.mjs) copies these paths to a
+# versioned Google Drive folder, keeping 30 days of old versions.
+# One path or glob per line, relative to the repo root; a folder covers
+# everything below it. Rebuildable caches are left out on purpose.
+# Never synced, whatever is listed here: .subagent-runs/, .Renviron, .env*.
+
+# Accuracy and playoff-probability history
+# (cache/playoff_odds_history.rds and cache/turnover_margin_history.rds are
+# tracked in git, so they are not listed here)
+cache/accuracy_history.rds
+cache/prediction_accuracy_log.rds
+cache/playoff_odds_history_meta.json
+
+# Archived GIF renders
+archive/
+
+# Local-only notes
+docs/internal/
+docs/HANDOFF.md
+HANDOFF.md

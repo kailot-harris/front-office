@@ -20,6 +20,7 @@ import type { Matchup, MatchupsPayload } from './matchupTypes';
 import type { WnbaCbaLeagueOverview } from './cbaTypes';
 import type { CoachingStaffMetric } from './coachingTypes';
 import { deriveActualTeamRecords } from './data';
+import { committedPick } from './live/cardState';
 
 export interface TeamStanding {
   projection: TeamProjection;
@@ -43,6 +44,8 @@ export interface TeamScheduleGame {
   result: 'W' | 'L' | null;
   /** The model's win chance for this team, when the payload has one. */
   win_prob: number | null;
+  /** The committed pick refresh_live_results.R would grade (null = none), for the live strip (front-office#351). */
+  predicted_winner: string | null;
 }
 
 export interface TeamCap {
@@ -123,6 +126,7 @@ export function buildSchedule(team: string, matchups: readonly Matchup[]): TeamS
         opponent_score: scored ? (oppScore as number) : null,
         result: scored ? ((teamScore as number) > (oppScore as number) ? 'W' : 'L') : null,
         win_prob: winProb,
+        predicted_winner: committedPick(g),
       };
     })
     .sort((a, b) => a.game_date.localeCompare(b.game_date) || a.game_id.localeCompare(b.game_id));
