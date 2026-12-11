@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "sport": "nfl",
-  "generated_at": "2026-12-11T05:29:19Z",
+  "generated_at": "2026-12-11T05:28:01Z",
   "slate_date": "2026-12-11",
   "season_state": "regular",
   "next_milestone": {
@@ -79,8 +79,20 @@
     "metric": "power_rating",
     "windows": {
       "1": {
-        "compared_to": "2026-12-08",
+        "compared_to": "2026-12-10",
         "items": [
+          {
+            "team": "MIN",
+            "previous": 7.95,
+            "current": 7.79,
+            "delta": -0.15
+          },
+          {
+            "team": "NE",
+            "previous": -2,
+            "current": -2.14,
+            "delta": -0.13
+          },
           {
             "team": "ARI",
             "previous": -18.71,
@@ -98,59 +110,78 @@
             "previous": -2.92,
             "current": -2.92,
             "delta": 0
-          },
-          {
-            "team": "BUF",
-            "previous": 11.66,
-            "current": 11.66,
-            "delta": 0
-          },
-          {
-            "team": "CAR",
-            "previous": 2.05,
-            "current": 2.05,
-            "delta": 0
           }
         ]
       },
       "7": {
-        "compared_to": "2026-12-02",
+        "compared_to": "2026-12-04",
         "items": [
           {
             "team": "SEA",
-            "previous": 6.95,
+            "previous": 7.16,
             "current": 15.96,
-            "delta": 9.01
+            "delta": 8.8
           },
           {
             "team": "JAX",
-            "previous": 15.52,
+            "previous": 15.73,
             "current": 7.33,
-            "delta": -8.19
+            "delta": -8.4
           },
           {
             "team": "CLE",
-            "previous": -5.33,
+            "previous": -5.12,
             "current": 1.57,
-            "delta": 6.9
+            "delta": 6.69
           },
           {
             "team": "MIN",
-            "previous": 1.18,
-            "current": 7.95,
-            "delta": 6.76
+            "previous": 1.39,
+            "current": 7.79,
+            "delta": 6.4
           },
           {
             "team": "CIN",
-            "previous": 10.65,
+            "previous": 10.86,
             "current": 4.78,
-            "delta": -5.87
+            "delta": -6.08
           }
         ]
       },
       "21": {
-        "compared_to": null,
-        "items": []
+        "compared_to": "2026-11-20",
+        "items": [
+          {
+            "team": "TB",
+            "previous": 9.44,
+            "current": -3.73,
+            "delta": -13.18
+          },
+          {
+            "team": "JAX",
+            "previous": 18.86,
+            "current": 7.33,
+            "delta": -11.53
+          },
+          {
+            "team": "CAR",
+            "previous": -9.24,
+            "current": 2.05,
+            "delta": 11.29
+          },
+          {
+            "team": "CIN",
+            "previous": 14.61,
+            "current": 4.78,
+            "delta": -9.83
+          },
+          {
+            "team": "BAL",
+            "previous": -12.38,
+            "current": -2.92,
+            "delta": 9.46
+          }
+        ]
       }
     }
   }
