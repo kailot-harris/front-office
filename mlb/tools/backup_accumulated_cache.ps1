@@ -51,6 +51,12 @@
 .EXAMPLE
   powershell -NoProfile -ExecutionPolicy Bypass -File tools\backup_accumulated_cache.ps1
   powershell -NoProfile -ExecutionPolicy Bypass -File tools\backup_accumulated_cache.ps1 -ProjectDir . -BackupRoot $env:TEMP\mlb-bk
+
+  ALSO COPIED: data/history/*.csv, to <day>\history\ (after NBA_analytics#472).
+  They are tracked in git, but a day's rows reach git only in the publish
+  commit, so a blocked publish leaves them uncommitted until the next guard
+  stashes them. Copied before the cache checks, so they are saved even when
+  no cache file is found.
 #>
 [CmdletBinding()]
 param(
@@ -109,6 +115,42 @@ try {
     if ($checkout) {
         Write-BackupLine "[WARN] backup_accumulated_cache: refusing to back up into a git checkout or worktree ($checkout). Nothing copied."
         exit 0
+    }
+
+    # data/history rows (after NBA_analytics#472). These CSVs are tracked in
+    # git, but a day's new rows reach git only in the publish commit. When the
+    # publish gate blocks, they sit uncommitted in the working tree, the next
+    # run's checkout guard stashes them, and the writers cannot redo a past
+    # date. Copy them on every run, before the cache checks below can exit
+    # early. Same folder, marker and retention as the cache files.
+    $historyDir = Join-Path $ProjectDir 'data\history'
+    if (Test-Path -LiteralPath $historyDir -PathType Container) {
+        try {
+            $hist = @(Get-ChildItem -LiteralPath $historyDir -File -Filter '*.csv' -Force |
+                Where-Object { -not ($_.Attributes -band [System.IO.FileAttributes]::ReparsePoint) })
+            if ($hist.Count -gt 0) {
+                $histDest = Join-Path $dest 'history'
+                New-Item -ItemType Directory -Force -Path $histDest | Out-Null
+                $histMarker = Join-Path $dest $MarkerName
+                if (-not (Test-Path -LiteralPath $histMarker)) {
+                    Set-Content -LiteralPath $histMarker -Value 'Created by MLB tools/backup_accumulated_cache.ps1. Retention may delete this folder.' -Encoding ASCII
+                }
+                $histOk = 0
+                $histBad = @()
+                foreach ($h in $hist) {
+                    $ht = Join-Path $histDest $h.Name
+                    Copy-Item -LiteralPath $h.FullName -Destination $ht -Force -ErrorAction Stop
+                    if ((Get-FileHash -LiteralPath $h.FullName -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $ht -Algorithm SHA256).Hash) { $histBad += $h.Name } else { $histOk++ }
+                }
+                if ($histBad.Count -gt 0) {
+                    Write-BackupLine "[WARN] backup_accumulated_cache: SHA-256 mismatch after copy for history files: $($histBad -join ', ')"
+                }
+                Write-BackupLine ("[BACKUP] {0} data/history files copied to {1}" -f $histOk, $histDest)
+            }
+        }
+        catch {
+            Write-BackupLine "[WARN] backup_accumulated_cache: data/history backup failed: $($_.Exception.Message.TrimEnd('.')). The run continues."
+        }
     }
 
     if (-not (Test-Path -LiteralPath $ProjectDir -PathType Container)) {
