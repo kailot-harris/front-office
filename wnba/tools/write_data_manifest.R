@@ -178,7 +178,7 @@ DM_DESCRIPTIONS <- list(
   "finals_game_predictions_2026.json" = "2026 Finals game-by-game win probabilities and series length chances (Postseason page).",
   "finals_series_backtest_2026.json" = "2026 Finals series forecasts replayed game by game from the data available at each point (Postseason page).",
   "forecast_ledger.json"             = "Every game forecast with when it was made, marked genuine (made before the game) or backtest (rebuilt later), next to two simple baselines and the result.",
-  "live_params.json"                 = "Settings of the in-game win probability: margin spread, home edge, possession value and game clock.",
+  "live_params.json"                 = "Settings of the in-game win probability: margin standard deviation, home edge, possession value and game clock.",
   "live_wp_validation.json"          = "How the in-game win probability scored on held-out seasons against pre-game only (Methodology page).",
   "landing_digest.json"              = "League summary for the site's landing page: today's and yesterday's games, the model's record and biggest movers.",
   "matchups_slates.json"             = "Games by date with model win probabilities and graded results (Matchups page).",
