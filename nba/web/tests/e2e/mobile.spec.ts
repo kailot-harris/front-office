@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 test.describe('Mobile Viewport & Drawer Navigation', () => {
   test.use({ viewport: { width: 393, height: 851 } }); // Pixel 7 viewport
@@ -66,5 +67,37 @@ test.describe('Mobile Viewport & Drawer Navigation', () => {
         `Expected mobile ${path} scrollWidth (${scrollWidth}) <= clientWidth (${clientWidth})`
       ).toBeLessThanOrEqual(clientWidth + 2);
     }
+  });
+
+  // Percentiles on the Players table (front-office#383): visible on a phone too, with the
+  // shared outlier marker named in words, and axe clean with the tooltip open (axe.spec.ts gate).
+  test('players table shows the PRA percentile and a named outlier marker; axe passes with the tooltip open', async ({ page }) => {
+    test.setTimeout(180_000);
+    // Percentile view of the Raw / Percentile / z-score switcher (front-office#383).
+    await page.addInitScript(() => window.localStorage.setItem('fo:score-view', 'percentile'));
+    await page.goto('/players', { waitUntil: 'networkidle' });
+    const search = page.getByPlaceholder(/search player/i);
+    // Retry until hydration has wired the input (large prerendered page).
+    await expect(async () => {
+      await search.fill('');
+      await search.fill('Luka Doncic');
+      await expect(page.getByTestId('players-pra-cell')).toHaveCount(1, { timeout: 1_000 });
+    }).toPass({ timeout: 60_000 });
+    const cell = page.getByTestId('players-pra').first();
+    await cell.scrollIntoViewIfNeeded();
+    await expect(cell).toHaveAttribute('data-state', 'ranked');
+    await expect(cell.getByTestId('players-pra-ordinal')).toHaveText(/^\d+(st|nd|rd|th) percentile$/);
+    await expect(cell.getByRole('img', { name: /^Outlier: \d\.\d standard deviations above other guards$/ })).toBeVisible();
+
+    await page.getByTestId('players-pra-button').first().tap();
+    await expect(page.getByTestId('players-pra-tooltip').first()).toBeVisible();
+    await expect(page.getByTestId('players-pra-button').first()).toHaveAttribute('aria-expanded', 'true');
+    const results = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    const blocking = results.violations
+      .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+      .map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.map((n) => n.target.join(' ')) }));
+    expect(blocking, JSON.stringify(blocking, null, 2)).toEqual([]);
   });
 });
