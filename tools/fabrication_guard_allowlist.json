@@ -457,6 +457,30 @@
       "rule": "unreviewed_rng",
       "pattern": "sample\\.int\\(np, np, replace = TRUE\\)",
       "justification": "Seeded (set.seed) player-block bootstrap weights for split-half reliability curves (front-office#341); resamples observed players, never generates published values."
+    },
+    {
+      "file": "mlb/tools/model_upgrade/evaluate_carryover.R",
+      "rule": "hardcoded_metric_vector",
+      "pattern": "c\\(0, 0\\.25, 0\\.5, 0\\.75\\)",
+      "justification": "SB-8b research: candidate carry-over fractions searched walk-forward (GRID), not displayed metrics."
+    },
+    {
+      "file": "mlb/tools/model_upgrade/evaluate_carryover.R",
+      "rule": "unreviewed_rng",
+      "pattern": "sample\\.int\\(length\\(d\\), replace = TRUE\\)",
+      "justification": "SB-8b research: seeded (set.seed(219)) bootstrap of per-season Brier differences for confidence intervals."
+    },
+    {
+      "file": "mlb/tools/model_upgrade/evaluate_sb8c.R",
+      "rule": "hardcoded_metric_vector",
+      "pattern": "c\\((?:5, 10, 20, 40|3, 4, 5, 6|10, 14\\.9, 20, 25|0, 1\\.15, 2\\.3, 4|2\\.5, 3\\.5, 4\\.7, 6, 7\\.5|0\\.05, 0\\.10, 0\\.15|0\\.025, 0\\.05, 0\\.10|0\\.25, 0\\.5, 0\\.75|0\\.0005, 0\\.001, 0\\.002)\\)",
+      "justification": "SB-8c research: candidate hyperparameter grids (R_GRID, GRID, RM_GRID) tuned walk-forward on earlier seasons only, not displayed metrics."
+    },
+    {
+      "file": "mlb/tools/model_upgrade/evaluate_sb8c.R",
+      "rule": "unreviewed_rng",
+      "pattern": "sample\\.int\\(n, replace = TRUE\\)",
+      "justification": "SB-8c research: seeded (set.seed(226)) bootstrap of per-game Brier differences for confidence intervals."
     }
   ],
   "exclusions": [
