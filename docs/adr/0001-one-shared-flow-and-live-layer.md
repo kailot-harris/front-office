@@ -7,12 +7,11 @@ Source: kailot-harris/front-office#419
 ## Decision
 "We need to build the infrastructure so there can be parity in computation mechanics and ui" (owner, 2026-12-11, #419).
 
-In the spec interview the same day, the owner answered "Y, shared layer" to: build one shared flow/live layer and move NBA and NFL onto it. On order: "we can do both nfl and nba now". On switching over: "Y, match first", meaning no sport's old flow code is removed until the shared layer reproduces that sport's archived and live win probability within rounding.
+In the spec interview the same day, the owner answered "Y, shared layer" to: build one shared flow/live layer and move NBA and NFL onto it. On order: "we can do both nfl and nba now". On switching over: "Y, match first", meaning no sport's old flow code is removed until the shared layer reproduces that sport's archived and live win probability within rounding. On where it lives, the owner answered "Y, keep it in shared-live" (2026-12-11): the layer sits next to the shared WP models in `assets/shared-live/` and is copied into each sport repo the same way `fo-shared` is.
 
 Why: the four sports must work the same way and not be special-cased. Per-sport copies of the flow code would drift, which is the problem the epic exists to end.
 
 ## Not yet confirmed by the owner
-- The layer lives next to the shared WP models in `assets/shared-live/` and is copied into each sport repo like `fo-shared` (agent's proposal in the spec).
 - The sport list records three flags per sport: model present, archives present, match check passed (agent's design; the owner approved reading the landing tables from it).
 
 ## Enforced by
