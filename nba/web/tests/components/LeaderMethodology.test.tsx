@@ -10,6 +10,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { LeaderMethodology } from '@/components/LeaderMethodology';
 import type { LeaderMethodologyPayload } from '@/lib/leaderMethodologyTypes';
+import type { PlayerLeadersWithScores } from '@/lib/standardScoreDisplay';
 
 const DATA: LeaderMethodologyPayload = JSON.parse(
   fs.readFileSync(path.join(process.cwd(), 'public', 'data', 'leader_methodology.json'), 'utf8'),
@@ -66,5 +67,44 @@ describe('LeaderMethodology', () => {
     render(<LeaderMethodology data={DATA} />);
     expect(screen.getByText(/owner chose each minimum/i)).toBeInTheDocument();
     expect(screen.getByText(DATA.source_commit)).toBeInTheDocument();
+  });
+
+  it('section 9 lists every stat of the published blocks with status, z type and minimum', () => {
+    const leaders = JSON.parse(
+      fs.readFileSync(path.join(process.cwd(), 'public', 'data', 'player_leaders.json'), 'utf8'),
+    ) as PlayerLeadersWithScores;
+    const projections = JSON.parse(
+      fs.readFileSync(path.join(process.cwd(), 'public', 'data', 'projections_season_players.standard_scores.json'), 'utf8'),
+    ).standard_scores;
+    const block = leaders.standard_scores!;
+    render(
+      <LeaderMethodology
+        data={DATA}
+        standardScores={{ leaders: { cards: leaders.cards, block }, projections }}
+      />,
+    );
+    const section = screen.getByRole('region', { name: /9\. Percentiles, z-scores and outliers/ });
+    expect(section).toHaveTextContent('mid-rank');
+    for (const words of ['standard', 'square-root scale', 'log-odds scale', 'log scale', 'rank-based']) {
+      expect(section).toHaveTextContent(words);
+    }
+    expect(section).toHaveTextContent('fewer than 10 qualified players');
+    expect(section).toHaveTextContent('0.7');
+    expect(section).toHaveTextContent('0.5');
+    expect(section).toHaveTextContent(`|z| ≥ ${block.outlier_abs_z}`);
+    expect(within(section).getByTestId('standard-scores-projections')).toHaveTextContent('labelled projected');
+    const table = within(section).getByTestId('standard-scores-table');
+    const keys = [...Object.keys(block.stats), ...Object.keys(projections.stats)];
+    expect(within(table).getAllByRole('row')).toHaveLength(keys.length + 1);
+    for (const key of keys) expect(within(table).getByTestId(`standard-score-row-${key}`)).toBeInTheDocument();
+    const pts = within(table).getByTestId('standard-score-row-pts');
+    expect(pts).toHaveTextContent(`Points per game${block.stats.pts.status === 'ranked' ? 'Ranked' : ''}`);
+    expect(pts).toHaveTextContent(`${block.stats.pts.sample_minimum} games played`);
+    expect(within(table).getByTestId('standard-score-row-proj_pra')).toHaveTextContent('No sample gate (projection)');
+  });
+
+  it('leaves section 9 out without the blocks', () => {
+    render(<LeaderMethodology data={DATA} />);
+    expect(screen.queryByRole('region', { name: /9\. Percentiles/ })).toBeNull();
   });
 });

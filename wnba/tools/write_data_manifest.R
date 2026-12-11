@@ -43,7 +43,23 @@ DM_STATIC_DATASETS <- c(
   "cba_cap_sheet.json",
   "offseason_draft.json",
   "offseason_teams.json",
-  "offseason_transactions.json"
+  "offseason_transactions.json",
+  "live_params.json",
+  "live_wp_validation.json",
+  "player_wpa.json",
+  "wpa_methodology.json"
+)
+
+# Static files with their own builder and reason (default: "archived" and DM_STATIC_REASON).
+DM_STATIC_BUILDERS <- list(
+  "live_params.json"        = list(builder = "build_live_wp_curves.R",
+                                   reason = "In-game win probability settings; change only when the model is refit"),
+  "live_wp_validation.json" = list(builder = "tools/derive_live_wp.R",
+                                   reason = "In-game win probability validation on held-out seasons; changes only when the model is refit"),
+  "player_wpa.json"         = list(builder = "build_wpa_dataset.R",
+                                   reason = "Finished 2026 season's win probability added; rebuilt by build_wpa_dataset.R when game-flow archives change"),
+  "wpa_methodology.json"    = list(builder = "build_wpa_dataset.R",
+                                   reason = "Reliability study for the finished 2026 season's win probability added; rebuilt with player_wpa.json")
 )
 
 .dm_or <- function(a, b) if (!is.null(a) && length(a) > 0 && !is.na(a[[1]])) a else b
@@ -162,6 +178,8 @@ DM_DESCRIPTIONS <- list(
   "finals_game_predictions_2026.json" = "2026 Finals game-by-game win probabilities and series length chances (Postseason page).",
   "finals_series_backtest_2026.json" = "2026 Finals series forecasts replayed game by game from the data available at each point (Postseason page).",
   "forecast_ledger.json"             = "Every game forecast with when it was made, marked genuine (made before the game) or backtest (rebuilt later), next to two simple baselines and the result.",
+  "live_params.json"                 = "Settings of the in-game win probability: margin standard deviation, home edge, possession value and game clock.",
+  "live_wp_validation.json"          = "How the in-game win probability scored on held-out seasons against pre-game only (Methodology page).",
   "landing_digest.json"              = "League summary for the site's landing page: today's and yesterday's games, the model's record and biggest movers.",
   "matchups_slates.json"             = "Games by date with model win probabilities and graded results (Matchups page).",
   "offseason_draft.json"             = "Draft order with each team's projected record.",
@@ -170,11 +188,16 @@ DM_DESCRIPTIONS <- list(
   "offseason_transactions.json"      = "Offseason trades, signings and releases, with sources.",
   "player_dna_profiles.json"         = "Player skill percentiles and most similar players (Player DNA & Peer Comps page).",
   "player_leaders.json"              = "Season player leaderboards.",
+  "player_wpa.json"                  = "Season win probability added per player: offense, defense and on-floor shared parts with neutral values.",
+  "wpa_methodology.json"             = "How season win probability added is measured: reliability curves, minimums and proposed method choices.",
   "playoff_bracket_2026.json"        = "2026 playoff bracket: series, results and forecasts (Postseason page).",
   "playoff_series_matchups.json"     = "Playoff series matchups, simulated series outcomes and past brackets (Playoff Simulator page).",
   "projections_diagnostics.json"     = "Forecast accuracy grading against actual results (Diagnostics page).",
   "projections_models_metadata.json" = "Descriptions and settings of the forecast models.",
   "projections_season_players.json"  = "Player season projections (Player Ratings & Projections page).",
+  "projections_season_players.standard_scores.json" = "Percentile and z-score settings for the player projections: z type, peer groups and status per stat.",
+  "clutch_leverage_metrics.standard_scores.json"    = "Percentile and z-score settings for the clutch profiles: z type, peer groups and status per stat.",
+  "defensive_metrics.standard_scores.json"          = "Percentile and z-score settings for the defensive profiles: z type, peer groups and status per stat.",
   "projections_season_teams.json"    = "Team season projections from the season simulation: projected wins, playoff and title chances (Season Standings page).",
   "shots_index.json"                 = "List of players with shot chart data, with shot counts (Shot Charts page).",
   "shots_metadata.json"              = "League shooting averages by court zone and the shot sample's dates (Shot Charts page).",
@@ -190,6 +213,9 @@ DM_UNDATED_NOTES <- c(
   "projections_diagnostics.json" = "Aggregate calibration diagnostics; no per-game dates",
   "projections_season_teams.json" = "Season-long team projections; no game dates",
   "projections_season_players.json" = "Season-long player projections; no game dates",
+  "projections_season_players.standard_scores.json" = "Percentile and z-score settings; not game-dated",
+  "clutch_leverage_metrics.standard_scores.json" = "Percentile and z-score settings; not game-dated",
+  "defensive_metrics.standard_scores.json" = "Percentile and z-score settings; not game-dated",
   "shots_index.json" = "Player shot-file index; not game-dated",
   "shots_metadata.json" = "League shot-zone averages; no game dates",
   "clutch_leverage_metrics.json" = "Season player profiles; no game dates",
@@ -201,7 +227,11 @@ DM_UNDATED_NOTES <- c(
   "offseason_teams.json" = "Team off-season profiles; not game-dated",
   "visual_media_index.json" = "Media inventory (per-item build stamps); content carries no game date",
   "variant_comparison.json" = "Per-variant classification comparison; no per-game dates",
-  "teams_index.json" = "Team crosswalk; not game-dated"
+  "teams_index.json" = "Team crosswalk; not game-dated",
+  "live_params.json" = "Model settings; not game-dated",
+  "live_wp_validation.json" = "Held-out validation of past seasons; not game-dated",
+  "player_wpa.json" = "Season tally through its through_date; per-game files in wpa_games/",
+  "wpa_methodology.json" = "Reliability study of player_wpa.json; not game-dated"
 )
 
 .dm_read_previous <- function(path) {
@@ -279,10 +309,10 @@ build_data_manifest <- function(data_dir = file.path("web", "public", "data"),
       through_date_source = through_src,
       description = DM_DESCRIPTIONS[[f]],
       coverage_note = note,
-      builder = if (is_static) "archived" else "run_full_pipeline.R",
+      builder = if (!is.null(DM_STATIC_BUILDERS[[f]])) DM_STATIC_BUILDERS[[f]]$builder else if (is_static) "archived" else "run_full_pipeline.R",
       static = is_static
     )
-    if (is_static) entry$static_reason <- DM_STATIC_REASON
+    if (is_static) entry$static_reason <- if (!is.null(DM_STATIC_BUILDERS[[f]])) DM_STATIC_BUILDERS[[f]]$reason else DM_STATIC_REASON
     if (!is.null(lag)) entry$lag_days <- lag
     lc <- lifecycles[[f]]
     if (!is.null(lc) && !is.null(lc$lifecycle)) {

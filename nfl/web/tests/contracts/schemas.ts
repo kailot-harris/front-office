@@ -25,6 +25,55 @@ const division = z.enum([
 const isoishDate = z.string().regex(/^\d{4}-\d{2}-\d{2}/, 'expected a YYYY-MM-DD prefix');
 const isoUtcStamp = z.string().datetime();
 
+// ---- Percentile and z-score fields (front-office#386, convention 3.6) --------------
+// Shape only; the value rules (null unless ranked, peer group of 10) are gate 7's job
+// (tools/fo-contract-checks/standard_scores_repo_check.mjs) and the R tests'.
+const ssPercentile = z.number().gt(0).lt(100).nullable();
+const ssZ = z.number().finite().nullable();
+
+/** The four ZS-1 fields of each stat, optional and nullable, in one key style. */
+function scoreFields(stats: string[], style: 'snake' | 'camel') {
+  const shape: Record<string, z.ZodTypeAny> = {};
+  for (const k of stats) {
+    if (style === 'snake') {
+      shape[`${k}_percentile_league`] = ssPercentile.optional();
+      shape[`${k}_z_league`] = ssZ.optional();
+      shape[`${k}_percentile_position`] = ssPercentile.optional();
+      shape[`${k}_z_position`] = ssZ.optional();
+    } else {
+      shape[`${k}PercentileLeague`] = ssPercentile.optional();
+      shape[`${k}ZLeague`] = ssZ.optional();
+      shape[`${k}PercentilePosition`] = ssPercentile.optional();
+      shape[`${k}ZPosition`] = ssZ.optional();
+    }
+  }
+  return shape;
+}
+
+const ssStatMetaSchema = z.object({
+  z_type: z.enum(['plain', 'log', 'sqrt', 'logit', 'normal_score']),
+  lower_is_better: z.boolean(),
+  peer_groups: z.object({
+    league: z.number().int().min(0),
+    position: z.record(z.enum(['QB', 'RB', 'WR', 'TE', 'DL', 'LB', 'DB']), z.number().int().min(0)).optional(),
+  }).strict(),
+  sample_unit: z.string().min(1),
+  sample_minimum: z.number().positive().nullable(),
+  split_half_agreement: z.number().min(-1).max(1).nullable(),
+  status: z.enum(['ranked', 'early_read', 'hidden', 'pending_335']),
+  basis: z.enum(['observed', 'projection']).optional(),
+}).strict();
+
+export const standardScoresBlockSchema = z.object({
+  convention_version: z.literal(1),
+  season: z.string().regex(/^\d{4}$/),
+  outlier_abs_z: z.number().positive(),
+  stats: z.record(z.string(), ssStatMetaSchema),
+}).strict();
+
+/** `<name>.standard_scores.json` sidecars (files whose top level is an array). */
+export const standardScoresSidecarSchema = z.object({ standard_scores: standardScoresBlockSchema }).strict();
+
 export const teamStandingSchema = z.object({
   team: teamCode,
   team_name: z.string().min(3),
@@ -188,6 +237,7 @@ export const qbProfileSchema = z.object({
   jersey_unavailable_reason: z.string().nullable().optional(),
   epa_unavailable_reason: z.string().nullable().optional(),
   cpoe_unavailable_reason: z.string().nullable().optional(),
+  ...scoreFields(['off_epa_roll', 'off_cpoe_roll'], 'snake'),
 }).strict();
 
 export const calibrationBinSchema = z.object({
@@ -518,6 +568,7 @@ export const passingZoneMetricSchema = z.object({
   avg_cpoe: z.number(),
   avg_epa: z.number(),
   pct_of_passes: z.number().min(0).max(1),
+  ...scoreFields(['comp_pct', 'avg_cpoe'], 'snake'),
 }).strict();
 
 export const passRecordSchema = z.object({
@@ -545,6 +596,7 @@ export const passingCatalogEntrySchema = z.object({
   comp_pct: z.number().min(0).max(1),
   avg_cpoe: z.number(),
   avg_epa: z.number(),
+  ...scoreFields(['comp_pct', 'avg_cpoe', 'avg_epa'], 'snake'),
 }).strict();
 
 export const PassingChartSchema = z.object({
@@ -560,6 +612,7 @@ export const PassingChartSchema = z.object({
   avg_epa: z.number(),
   zones: z.array(passingZoneMetricSchema).length(12),
   passes: z.array(passRecordSchema).min(1),
+  standard_scores: standardScoresBlockSchema.optional(),
 }).strict();
 
 export const passingMetadataSchema = z.object({
@@ -597,6 +650,7 @@ export const playerDnaStatsSummarySchema = z.object({
   recYards: z.number().int().optional(),
   recTds: z.number().int().optional(),
   epaPerPlay: z.number().finite().nullable(),
+  ...scoreFields(['epaPerPlay'], 'camel'),
 }).strict();
 
 export const playerDnaProfileSchema = z.object({
@@ -620,6 +674,7 @@ export const playerDnaDatasetSchema = z.object({
   throughWeek: z.number().int().min(1).max(22),
   generatedAt: isoUtcStamp,
   profiles: z.array(playerDnaProfileSchema).min(1),
+  standard_scores: standardScoresBlockSchema.optional(),
 }).strict();
 
 export const clutchProfileSchema = z.object({
@@ -647,6 +702,11 @@ export const clutchProfileSchema = z.object({
   fourthDownAggressiveness: pct100.nullable().optional(),
   clutchArchetype: z.string().min(1),
   provenance: z.enum(['REAL_CURRENT_SEASON', 'INSUFFICIENT_SAMPLE']),
+  ...scoreFields(
+    ['clutchEpa', 'baselineEpa', 'clutchEpaDelta', 'clutchSuccessRate', 'baselineSuccessRate', 'clutchCpoe',
+      'turnoverFragility', 'fourthDownConversionRate'],
+    'camel',
+  ),
 })
   .strict()
   .refine(
@@ -905,4 +965,7 @@ export const DATASET_SCHEMAS = {
   'passing_metadata.json': passingMetadataSchema,
   'player_dna_profiles.json': playerDnaDatasetSchema,
   'clutch_leverage_metrics.json': z.array(clutchProfileSchema),
+  'player_qb_profiles.standard_scores.json': standardScoresSidecarSchema,
+  'passing_index.standard_scores.json': standardScoresSidecarSchema,
+  'clutch_leverage_metrics.standard_scores.json': standardScoresSidecarSchema,
 } as const;

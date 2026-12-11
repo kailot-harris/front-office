@@ -1,0 +1,164 @@
+{
+ "schema_version": 1,
+ "sport": "nba",
+ "generated_at": "2026-11-20T17:31:31Z",
+ "slate_date": "2026-12-05",
+ "season_state": "regular",
+ "next_milestone": {
+  "label": "Regular season ends",
+  "date": "2027-04-11"
+ },
+ "today": [
+  {
+   "game_id": "401909452",
+   "game_date": "2026-12-05",
+   "start_time_utc": "2026-12-06T00:30:00Z",
+   "home": "DET",
+   "away": "BOS",
+   "status": "scheduled",
+   "home_win_prob": 0.4524,
+   "away_win_prob": 0.5476,
+   "prediction_status": "available",
+   "home_score": null,
+   "away_score": null,
+   "final": false,
+   "predicted_winner": "BOS",
+   "hit": null
+  }
+ ],
+ "yesterday": [
+  {
+   "game_id": "401910019",
+   "game_date": "2026-11-19",
+   "start_time_utc": "2026-11-20T01:00:00Z",
+   "home": "MEM",
+   "away": "GSW",
+   "status": "final",
+   "home_win_prob": 0.3705,
+   "away_win_prob": 0.6295,
+   "prediction_status": "available",
+   "home_score": 126,
+   "away_score": 98,
+   "final": true,
+   "predicted_winner": "GSW",
+   "hit": false
+  },
+  {
+   "game_id": "401910020",
+   "game_date": "2026-11-19",
+   "start_time_utc": "2026-11-20T01:00:00Z",
+   "home": "MIL",
+   "away": "POR",
+   "status": "final",
+   "home_win_prob": 0.2944,
+   "away_win_prob": 0.7056,
+   "prediction_status": "available",
+   "home_score": 114,
+   "away_score": 124,
+   "final": true,
+   "predicted_winner": "POR",
+   "hit": true
+  },
+  {
+   "game_id": "401910021",
+   "game_date": "2026-11-19",
+   "start_time_utc": "2026-11-20T01:00:00Z",
+   "home": "MIN",
+   "away": "NYK",
+   "status": "final",
+   "home_win_prob": 0.5156,
+   "away_win_prob": 0.4844,
+   "prediction_status": "available",
+   "home_score": 99,
+   "away_score": 102,
+   "final": true,
+   "predicted_winner": "MIN",
+   "hit": false
+  },
+  {
+   "game_id": "401910022",
+   "game_date": "2026-11-19",
+   "start_time_utc": "2026-11-20T01:00:00Z",
+   "home": "SAS",
+   "away": "LAC",
+   "status": "final",
+   "home_win_prob": 0.9195,
+   "away_win_prob": 0.0805,
+   "prediction_status": "available",
+   "home_score": 124,
+   "away_score": 112,
+   "final": true,
+   "predicted_winner": "SAS",
+   "hit": true
+  }
+ ],
+ "record": {
+  "season": {
+   "hits": 140,
+   "games": 217,
+   "excluded": 0
+  },
+  "last_7": {
+   "hits": 30,
+   "games": 52,
+   "excluded": 0
+  }
+ },
+ "calibration": [
+  {
+   "lo": 50,
+   "hi": 60,
+   "predicted_mean": 0.5433,
+   "actual_rate": 0.4915,
+   "games": 59
+  },
+  {
+   "lo": 60,
+   "hi": 70,
+   "predicted_mean": 0.6483,
+   "actual_rate": 0.6034,
+   "games": 58
+  },
+  {
+   "lo": 70,
+   "hi": 80,
+   "predicted_mean": 0.7438,
+   "actual_rate": 0.678,
+   "games": 59
+  },
+  {
+   "lo": 80,
+   "hi": 90,
+   "predicted_mean": 0.8407,
+   "actual_rate": 0.8438,
+   "games": 32
+  },
+  {
+   "lo": 90,
+   "hi": 100,
+   "predicted_mean": 0.9246,
+   "actual_rate": 1,
+   "games": 9
+  }
+ ],
+ "movers": {
+  "metric": "ensemble_net_rating",
+  "as_of": "2026-11-20",
+  "windows": {
+   "1": {
+    "compared_to": null,
+    "items": []
+   },
+   "7": {
+    "compared_to": null,
+    "items": []
+   },
+   "21": {
+    "compared_to": null,
+    "items": []
+   }
+  }
+ },
+ "excluded_game_ids": [],
+ "today_pending": false
+}

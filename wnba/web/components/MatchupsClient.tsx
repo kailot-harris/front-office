@@ -14,6 +14,8 @@ import { FollowedTeamMark, MyTeamsStyles, followedRow, useFollowedTeam } from '@
 import { HowToRead } from '@/components/HowToRead';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
 import { InlineDrawer, MethodologyLink } from '@/components/MethodologyNotes';
+import { LiveResultStrip, type LiveResultGame } from '@/components/live/LiveResultStrip';
+import { committedPick } from '@/lib/live/cardState';
 import { LayoutGrid, Table2, Calendar, Check, X, CircleDashed } from 'lucide-react';
 
 const formatClassificationRate = (value: number | null): string =>
@@ -153,9 +155,28 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ data, dataStamp,
   const games = gamesByWeek.get(selectedWeek) ?? [];
   const week = weekById.get(selectedWeek);
 
+  // Today's games the published data has not finished, for the live strip (front-office#351).
+  const liveGames = useMemo<LiveResultGame[]>(
+    () =>
+      data.matchups
+        .filter((m) => !m.is_completed)
+        .map((m) => ({
+          game_id: m.game_id,
+          game_date: m.game_date,
+          home_team: m.home_team,
+          away_team: m.away_team,
+          predicted_winner: committedPick(m),
+        })),
+    [data.matchups],
+  );
+
   return (
     <div className="flex flex-col gap-6">
       <Header data={data} dataStamp={dataStamp} />
+
+      {/* Today's games with ESPN's live score, or its final before the published data has it
+          (front-office#351). The season totals above change only through the published data. */}
+      <LiveResultStrip games={liveGames} testId="matchups-live" showScheduled title="Today" />
 
       {/* WEEK RIBBON.
           Iterates available_weeks, NOT 1..max(): the week index is a label and

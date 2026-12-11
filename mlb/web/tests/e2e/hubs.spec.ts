@@ -88,13 +88,23 @@ test.describe('phone drawer', () => {
     const drawer = page.getByRole('dialog');
     const hubs = await drawer.locator('nav[aria-label="Main navigation"] a[data-hub]').allTextContents();
     expect(hubs.map((h) => h.trim())).toEqual(['Today', 'Standings & Playoffs', 'Players', 'Roster & Payroll', 'Model']);
+    // Each hop waits for the page it lands on to be ready before asserting or
+    // clicking on. The app router changes the URL only once the next page has
+    // rendered, and /players is heavy: its client fetches the full roster
+    // (projections_season_players.json, several MB) and shows "Loading full
+    // ... roster" until it is parsed and drawn. On a busy CI runner either
+    // step could outlast the 5 s an expect() polls. waitFor() is bounded by
+    // the test timeout, like a navigation.
     await drawer.getByRole('link', { name: /^players$/i }).click();
+    await page.getByTestId('players-row').first().waitFor({ state: 'attached' });
     await expect(page).toHaveURL(/\/players\/?$/);
+    await page.getByRole('status').filter({ hasText: /Loading full .* roster/ }).waitFor({ state: 'detached' });
 
     const tabs = page.getByTestId('hub-tabs');
     const spatial = tabs.getByRole('link', { name: /spatial charts/i });
     await spatial.scrollIntoViewIfNeeded();
     await spatial.click();
+    await tabs.locator('a[aria-current="page"]', { hasText: /spatial charts/i }).waitFor();
     await expect(page).toHaveURL(/\/spatial\/?$/);
     await expect(tabs.getByRole('link', { name: /spatial charts/i })).toHaveAttribute('aria-current', 'page');
   });

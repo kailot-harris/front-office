@@ -29,6 +29,9 @@ describe('every getter reads its file and returns parsed data', () => {
   const subfolderGetters = ['getDefenceDeterrence', 'getRushingIndex', 'getCoverageIndex'];
   // The Defense page (front-office#292) composes four of the files above.
   const composedGetters = ['getDefensePageData'];
+  // Percentile and z-score blocks (front-office#386): sidecars read by the Players page and
+  // the methodology page; shape in schemas.ts, rules in the deploy's gate 7.
+  const standardScoresGetters = ['getQbProfileScores', 'getStandardScoresBlock'];
 
   it.each(getters)('%s() does not throw', (name) => {
     const fn = data[name] as () => unknown;
@@ -39,7 +42,7 @@ describe('every getter reads its file and returns parsed data', () => {
 
   it('exports exactly the getters the pages import, and no more', () => {
     const exported = Object.keys(data).filter((k) => typeof (data as Record<string, unknown>)[k] === 'function').sort();
-    expect(exported).toEqual([...getters, ...parameterizedGetters, ...liveGetters, ...subfolderGetters, ...composedGetters].sort());
+    expect(exported).toEqual([...getters, ...parameterizedGetters, ...liveGetters, ...subfolderGetters, ...composedGetters, ...standardScoresGetters].sort());
   });
 
   it('getGameDetail returns envelope or null', () => {

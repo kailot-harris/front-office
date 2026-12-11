@@ -1,3 +1,4 @@
+import type { StandardScoresBlock } from '@/components/fo-shared/standardScores';
 // NFL Analytics Web Application — Core Data Types
 
 export interface TeamStanding {
@@ -167,6 +168,15 @@ export interface QbProfile {
   jersey_unavailable_reason?: string | null;
   epa_unavailable_reason?: string | null;
   cpoe_unavailable_reason?: string | null;
+  /** Percentile and z-score fields (front-office#386); rules in player_qb_profiles.standard_scores.json. */
+  off_epa_roll_percentile_league?: number | null;
+  off_epa_roll_z_league?: number | null;
+  off_epa_roll_percentile_position?: number | null;
+  off_epa_roll_z_position?: number | null;
+  off_cpoe_roll_percentile_league?: number | null;
+  off_cpoe_roll_z_league?: number | null;
+  off_cpoe_roll_percentile_position?: number | null;
+  off_cpoe_roll_z_position?: number | null;
 }
 
 export interface CalibrationBin {
@@ -440,6 +450,19 @@ export interface PassingCatalogEntry {
   comp_pct: number;
   avg_cpoe: number;
   avg_epa: number;
+  /** Percentile and z-score fields (front-office#386); rules in passing_index.standard_scores.json. */
+  comp_pct_percentile_league?: number | null;
+  comp_pct_z_league?: number | null;
+  comp_pct_percentile_position?: number | null;
+  comp_pct_z_position?: number | null;
+  avg_cpoe_percentile_league?: number | null;
+  avg_cpoe_z_league?: number | null;
+  avg_cpoe_percentile_position?: number | null;
+  avg_cpoe_z_position?: number | null;
+  avg_epa_percentile_league?: number | null;
+  avg_epa_z_league?: number | null;
+  avg_epa_percentile_position?: number | null;
+  avg_epa_z_position?: number | null;
 }
 
 export interface PassingChartData {
@@ -521,6 +544,8 @@ export interface PlayerDnaDataset {
   /** ISO UTC build timestamp. */
   generatedAt: string;
   profiles: PlayerDnaProfile[];
+  /** Percentile and z-score rules for statsSummary.epaPerPlay (front-office#386). */
+  standard_scores?: StandardScoresBlock | null;
 }
 
 export interface ClutchProfile {

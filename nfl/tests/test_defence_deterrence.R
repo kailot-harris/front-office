@@ -13,6 +13,9 @@
 #   6. The published JSON (when present): 32 teams, 6 cells, 7 lanes, generated_at, an
 #      interval for every shown figure, tiers consistent with data in `reliability`, no
 #      defender names, no betting terms.
+#   7. Coarser groupings and pooled contest (front-office#358): one-field classification,
+#      inside/outside runs, pooled contest = play-weighted mean of the cell shifts, the
+#      default-view rule, and the published groupings, default and pooling report.
 # Runs via:  Rscript tests/test_defence_deterrence.R
 # ==============================================================================
 
@@ -41,6 +44,30 @@ ok("pass cell classification",
 ok("run lane classification",
    identical(deter_classify_run_lane(c("left", "middle", "right", "right", "left", NA), c("end", NA, "guard", NA, "tackle", "end")),
              c("left_end", "middle", "right_guard", NA, "left_tackle", NA)))
+
+ok("inside/outside: middle and guard gaps inside, tackle and end outside",
+   identical(deter_classify_run_io(c("middle", "left", "right", "left", "right", NA, "left"), c(NA, "guard", "tackle", "end", NA, "end", "x")),
+             c("inside", "inside", "outside", "outside", NA, NA, NA)))
+ok("one-field classification keeps only the allowed values",
+   identical(deter_classify_one(c("Left", "middle", "deep", NA), DETERRENCE_PASS_DIRECTION_CATS), c("left", "middle", NA, NA)))
+ok("owner bars unchanged by the coarser groupings", DETERRENCE_RANK_AT == 0.7 && DETERRENCE_EARLY_AT == 0.5)
+ok("six groupings: grid and lanes as detail, four coarser",
+   identical(names(DETERRENCE_VIEWS), c("pass_grid", "pass_direction", "pass_depth", "run_lanes", "run_direction", "run_inside_outside")) &&
+   sum(vapply(DETERRENCE_VIEWS, function(v) isTRUE(v$detail), logical(1))) == 2L)
+pbp_fake <- data.frame(
+  season = CURRENT_SEASON, game_id = "g1", week = 1L, play_id = 1:6, posteam = "KC", defteam = "BUF",
+  play_type = c("pass", "pass", "pass", "run", "run", "run"),
+  pass_location = c("left", "right", NA, NA, NA, NA), pass_length = c("deep", NA, "short", NA, NA, NA),
+  air_yards = c(20, 5, 3, NA, NA, NA), run_location = c(NA, NA, NA, "left", "middle", "right"),
+  run_gap = c(NA, NA, NA, "end", NA, NA), qb_scramble = 0, two_point_attempt = 0, success = 1, epa = 0.1,
+  stringsAsFactors = FALSE)
+pp <- deter_prepare_plays(pbp_fake, CURRENT_SEASON)
+ok("plays with only one field charted enter the one-field groupings",
+   nrow(pp) == 6L && identical(pp$pass_grid, c("deep_left", NA, NA, NA, NA, NA)) &&
+   identical(pp$pass_direction, c("left", "right", NA, NA, NA, NA)) && identical(pp$pass_depth, c("deep", NA, "short", NA, NA, NA)) &&
+   identical(pp$run_lanes, c(NA, NA, NA, "left_end", "middle", NA)) && identical(pp$run_direction, c(NA, NA, NA, "left", "middle", "right")) &&
+   identical(pp$run_inside_outside, c(NA, NA, NA, "outside", "inside", NA)))
+ok("view plays carry the grouping's category", identical(deter_view_plays(pp, "pass_direction")$cat, c("left", "right")))
 
 # ---- Synthetic helpers --------------------------------------------------------
 TEAMS <- c("A", "B", "C", "D")
@@ -99,6 +126,24 @@ w2 <- rbind(w[!(w$defteam == "A"), ], mk("B", "A", "x", 30), mk("C", "A", "y", 1
 m2 <- deter_measures(w2[w2$defteam == "A", ], deter_baseline_excluding(deter_totals(w2, CATS, TEAMS), 1L), TEAMS, CATS)
 ok("weights follow the opponents' plays in the sample", near(m2$share_exp[1], 0.4))
 
+# Pooled contest (front-office#358): play-weighted mean of the cell shifts.
+# x: 10 plays, +100 points; y: 30 plays, -100 points -> (1000 - 3000) / 40 = -50.
+pA <- deter_pooled(mA)
+ok("pooled contest is the play-weighted mean of the cell shifts",
+   near(deter_shift(pA, "success_rate"), -50) && near(deter_shift(pA, "epa_per_play"), (10 * 0.4 + 30 * -0.4) / 40) && pA$plays == 40)
+m_eq <- deter_measures(eq[eq$defteam == "A", ], deter_baseline_excluding(tot, 1L), TEAMS, CATS)
+ok("pooled contest of an equal-to-league defense is zero",
+   near(deter_shift(deter_pooled(m_eq), "success_rate"), 0) && near(deter_shift(deter_pooled(m_eq), "epa_per_play"), 0))
+
+# Default-view rule: finest grouping with most figures shown; otherwise the largest shown share.
+vr <- list(list(id = "g", family = "pass", categories = 1:6, shown_share = 0.6, ranked = 0),
+           list(id = "d", family = "pass", categories = 1:3, shown_share = 0.9, ranked = 5),
+           list(id = "l", family = "run", categories = 1:7, shown_share = 0.2, ranked = 0),
+           list(id = "r", family = "run", categories = 1:3, shown_share = 0.3, ranked = 0),
+           list(id = "io", family = "run", categories = 1:2, shown_share = 0.3, ranked = 4))
+ok("default: finest grouping where most figures are shown", deter_pick_default(vr, "pass")$view == "g" && deter_pick_default(vr, "pass")$majority_shown)
+ok("default when none has a majority: largest share, then more ranked", deter_pick_default(vr, "run")$view == "io" && !deter_pick_default(vr, "run")$majority_shown)
+
 # ---- 4. Bootstrap weights and halves -------------------------------------------
 sA <- w[w$defteam == "A", ]
 ok("unit weights equal the unweighted measures",
@@ -132,7 +177,41 @@ if (!file.exists(path)) {
   ok("6 pass cells and 7 run lanes per team",
      all(vapply(j$teams, function(t) length(t$pass_grid) == 6L && length(t$run_lanes) == 7L, logical(1))))
   rel <- setNames(j$reliability$measures, vapply(j$reliability$measures, `[[`, "", "measure_id"))
-  ok("reliability covers 39 measures (6 x 3 + 7 x 3)", length(rel) == 39L)
+  fine <- Filter(function(m) m$view %in% c("pass_grid", "run_lanes") && m$category != "all", j$reliability$measures)
+  ok("reliability covers the 39 detail measures (6 x 3 + 7 x 3)", length(fine) == 39L)
+  ok("reliability covers every grouping: 39 detail + 4 pooled + 30 coarser", length(rel) == 73L)
+  ok("schema 1.1 with groupings, default view and pooling report",
+     identical(j$schema_version, "1.1") && length(j$views) == 6L && length(j$pooling) == 4L &&
+     j$default_view$pass$view %in% c("pass_grid", "pass_direction", "pass_depth") &&
+     j$default_view$run$view %in% c("run_lanes", "run_direction", "run_inside_outside"))
+  ok("view tier counts add up to teams x categories x 3",
+     all(vapply(j$views, function(v) v$figures == 32L * length(v$categories) * 3L &&
+                  v$ranked + v$early_read + v$hidden == v$figures, logical(1))))
+  bad_v <- character(0)
+  for (t in j$teams) {
+    for (vid in c("pass_direction", "pass_depth", "run_direction", "run_inside_outside")) {
+      cells <- t$views[[vid]]
+      if (length(cells) != length(DETERRENCE_VIEWS[[vid]]$cats)) bad_v <- c(bad_v, sprintf("%s %s length", t$team, vid))
+      for (c in cells) for (s in DETER_STATS) {
+        f <- c[[s]]; r <- rel[[paste(vid, c$id, s, sep = ".")]]
+        if (is.null(r)) { bad_v <- c(bad_v, sprintf("%s %s.%s.%s no reliability", t$team, vid, c$id, s)); next }
+        if (f$tier != "hidden" && (is.null(f$value) || is.null(f$lo) || is.null(f$hi))) bad_v <- c(bad_v, sprintf("%s %s %s no interval", t$team, vid, c$id))
+        if (f$tier == "hidden" && !is.null(f$value)) bad_v <- c(bad_v, sprintf("%s %s %s hidden value", t$team, vid, c$id))
+        if (f$tier == "ranked" && (is.null(r$full_season$r_sb) || r$full_season$r_sb < 0.7 || f$sample < r$min_sample_ranked))
+          bad_v <- c(bad_v, sprintf("%s %s %s ranked without qualifying", t$team, vid, c$id))
+      }
+    }
+    for (fam in c("pass", "run")) {
+      pc <- t$pooled_contest[[fam]]
+      for (s in c("success_rate", "epa_per_play")) {
+        f <- pc[[s]]; r <- rel[[paste(fam, "all", s, sep = ".")]]
+        if (is.null(f) || is.null(r)) { bad_v <- c(bad_v, sprintf("%s pooled %s %s missing", t$team, fam, s)); next }
+        if (f$tier != "hidden" && (is.null(f$lo) || is.null(f$hi))) bad_v <- c(bad_v, sprintf("%s pooled %s %s no interval", t$team, fam, s))
+        if (f$tier == "ranked" && (r$full_season$r_sb < 0.7 || f$sample < r$min_sample_ranked)) bad_v <- c(bad_v, sprintf("%s pooled ranked", t$team))
+      }
+    }
+  }
+  ok("coarser groupings and pooled contest: intervals and tiers follow the reliability data", !length(bad_v), paste(head(bad_v, 5), collapse = "; "))
   bad <- character(0)
   for (t in j$teams) for (fam in c("pass", "run")) {
     cells <- if (fam == "pass") t$pass_grid else t$run_lanes

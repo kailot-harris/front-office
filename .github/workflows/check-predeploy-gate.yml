@@ -27,6 +27,8 @@ on:
       - scripts/forecast_ledger_check.mjs
       - schemas/forecast_ledger.schema.json
       - tools/test_predeploy_betting_terms.mjs
+      - tools/test_predeploy_hold_back.mjs
+      - .github/workflows/deploy.yml
       - tools/test_forecast_ledger.mjs
       - tools/fixtures/wp_curves/**
       - tools/fixtures/forecast_ledger/**
@@ -47,6 +49,8 @@ on:
       - scripts/forecast_ledger_check.mjs
       - schemas/forecast_ledger.schema.json
       - tools/test_predeploy_betting_terms.mjs
+      - tools/test_predeploy_hold_back.mjs
+      - .github/workflows/deploy.yml
       - tools/test_forecast_ledger.mjs
       - tools/fixtures/wp_curves/**
       - tools/fixtures/forecast_ledger/**
@@ -80,3 +84,5 @@ jobs:
         run: node tools/test_wpa_contract.mjs
       - name: Test gate 7 (standard scores)
         run: node tools/test_standard_scores.mjs
+      - name: Test gates 5/6 hold-back (#357)
+        run: node tools/test_predeploy_hold_back.mjs

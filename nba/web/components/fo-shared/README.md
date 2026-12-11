@@ -55,13 +55,17 @@ Shared UI for the C1 hub navigation, the E2 detail pattern
   - `nflLiveWp.js`: NFL score and clock. `nflSituationWp.js`: the situation-aware model from
     `live_wp_model.json`, with `parseLiveWpModel` (a hand-written check that accepts exactly
     what the sport's zod schema accepted).
-  - `common.js`: the parts both share (`normCdf`, `normInv`, `pregameMargin`, ...).
+  - `wnbaLiveWp.js` (#401): the NBA formula with the WNBA clock (four 10-minute quarters,
+    5-minute overtime); score, clock and possession terms. No injury term. The WNBA pipeline
+    writes its per-game curves with the same arithmetic (WNBA `R/live_wp.R`).
+  - `common.js`: the parts the sports share (`normCdf`, `normInv`, `pregameMargin`, ...).
   - Import by path, per sport: `@/components/fo-shared/live/wp/nbaLiveWp` (both sport modules
     export `liveHomeWp`, so they are not in `index.ts`).
 - **No made-up numbers:** a missing input (lead, period, clock, margin, sigma) gives `null`, and
   the card shows no figure. The arithmetic is otherwise the sport code's, unchanged.
 - **Parity:** `live/wp/_fixtures/parity.json` holds game states with the outputs of the sport
-  TypeScript (commits in its `source`). `node --test tools/test_live_wp_parity.mjs` checks this
+  TypeScript (commits in its `source`); the WNBA cases, which had no TypeScript before, are
+  pinned to `wnbaLiveWp.js` and cross-checked against WNBA `R/live_wp.R` (`source.wnba`). `node --test tools/test_live_wp_parity.mjs` checks this
   folder; `_test/liveWpParity.test.ts`, synced to `web/tests/unit/`, checks each sport's copy.
   A fixture value never changes unless the sport model changes on purpose.
 

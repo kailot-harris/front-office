@@ -94,6 +94,9 @@ NBA_TEAMS <- tibble::tribble(
   30L,      "CHA", "Hornets",       "East",      "Southeast"
 )
 
+# Schedule loading and the 1,230-win conservation rule (R/season_schedule.R).
+source(file.path("R", "season_schedule.R"))
+
 # Standard abbreviation normalizer
 normalize_abbr <- function(abbr) {
   recode <- c(
@@ -140,34 +143,15 @@ real_sched_path <- if (exists("CACHE_MATCHUPS_SCHEDULE")) {
   get_cache_file(sprintf("matchups_schedule_%d.rds", CURR_SEASON))
 }
 if (file.exists(real_sched_path)) {
-  rs <- readRDS(real_sched_path)
-  if ("season_type" %in% names(rs)) rs <- rs[rs$season_type == 2, , drop = FALSE]
-  # The NBA Cup championship (type "CC") is a regular-season game that does not
-  # count in the standings, so it is not part of the 82-game schedule simulated here.
-  if ("type_abbreviation" %in% names(rs)) {
-    rs <- rs[is.na(rs$type_abbreviation) | rs$type_abbreviation == "STD", , drop = FALSE]
-  }
-  rs <- rs[!duplicated(rs$game_id), , drop = FALSE]
-  h_abbr <- vapply(as.character(rs$home_abbreviation), normalize_abbr, character(1))
-  a_abbr <- vapply(as.character(rs$away_abbreviation), normalize_abbr, character(1))
-  real_df <- data.frame(
-    home = match(h_abbr, NBA_TEAMS$team),
-    away = match(a_abbr, NBA_TEAMS$team),
-    completed = as.logical(rs$status_type_completed) %in% TRUE,
-    home_score = suppressWarnings(as.numeric(rs$home_score)),
-    away_score = suppressWarnings(as.numeric(rs$away_score))
-  )
-  real_df <- real_df[!is.na(real_df$home) & !is.na(real_df$away), , drop = FALSE]
-  real_df$completed <- real_df$completed & !is.na(real_df$home_score) & !is.na(real_df$away_score)
-  real_df$home_won  <- ifelse(real_df$completed, real_df$home_score > real_df$away_score, NA)
-  # Accept only a full schedule (the NBA Cup can leave a team at 80-82 listed games).
-  per_team <- table(factor(c(real_df$home, real_df$away), levels = 1:n_teams))
-  if (nrow(real_df) >= 1200 && all(per_team >= 80)) {
-    schedule_df <- real_df[, c("home", "away", "completed", "home_won")]
+  # R/season_schedule.R keeps only standings games (regular season, type STD) and
+  # stops if any team is listed for more than 82 of them (2026-12-09: the NBA Cup
+  # final put SAS and BOS at 83 and the league total at 1,231 wins).
+  built <- build_season_schedule(readRDS(real_sched_path), NBA_TEAMS$team, normalize_abbr)
+  if (identical(built$status, "ok")) {
+    schedule_df <- built$schedule
     schedule_source <- "REAL_SCHEDULE"
   } else {
-    message(sprintf(">>> [WARN] Real schedule incomplete (%d games, min %d per team); using balanced fallback.",
-                    nrow(real_df), min(per_team)))
+    message(sprintf(">>> [WARN] %s; using balanced fallback.", built$message))
   }
 } else {
   message(sprintf(">>> [WARN] %s missing; using balanced fallback schedule.", real_sched_path))
@@ -615,41 +599,8 @@ simulate_season_playoffs <- function(team_wins, team_ratings, east_idx, west_idx
   )
 }
 
-# Games not yet on the schedule. The NBA Cup leaves games unassigned: two per team
-# until its group stage ends, then one for each knockout-round team until the
-# bracket is set. Those games are between teams that are short of 82, so each
-# simulated season pairs the short teams' open games at random and plays them at a
-# neutral site with both teams' ratings: every win has a matching loss and the
-# league total stays at 1,230. Playing them against an average opponent instead
-# added wins with no matching losses; once only the knockout teams (the Cup's
-# stronger teams) were short, the league total ran about 0.3 to 0.6 wins high.
-# An odd number of open games leaves one, which is played against an average
-# opponent (its only fallback).
-# Returns a 30 x n_sims integer matrix of wins from those games.
-simulate_unscheduled_games <- function(ratings, n_sims,
-                                       listed = table(factor(c(schedule_df$home, schedule_df$away),
-                                                             levels = seq_len(n_teams)))) {
-  extra <- matrix(0L, nrow = n_teams, ncol = n_sims)
-  n_missing <- pmax(82L - as.integer(listed), 0L)
-  slots <- rep(seq_len(n_teams), n_missing)
-  if (!length(slots)) return(extra)
-  n_pairs <- length(slots) %/% 2L
-  for (s in seq_len(n_sims)) {
-    perm <- slots[sample(length(slots))]
-    if (n_pairs > 0) {
-      a <- perm[seq(1L, 2L * n_pairs, by = 2L)]
-      b <- perm[seq(2L, 2L * n_pairs, by = 2L)]
-      a_won <- runif(n_pairs) < pnorm((ratings[a] - ratings[b]) / MARGIN_SIGMA)
-      winners <- ifelse(a_won, a, b)
-      extra[, s] <- extra[, s] + tabulate(winners, nbins = n_teams)
-    }
-    if (length(slots) %% 2L == 1L) {
-      odd <- perm[length(perm)]
-      extra[odd, s] <- extra[odd, s] + as.integer(runif(1) < pnorm(ratings[odd] / MARGIN_SIGMA))
-    }
-  }
-  extra
-}
+# Games not yet on the schedule (NBA Cup knockout slots) are paired and played by
+# simulate_unscheduled_games() in R/season_schedule.R.
 
 # Run Monte Carlo simulation for a given variant
 simulate_variant <- function(ratings, n_sims = 1000) {
@@ -676,7 +627,11 @@ simulate_variant <- function(ratings, n_sims = 1000) {
     a_wins <- colSums(!home_won[away_indices[[i]], , drop = FALSE])
     wins_matrix[i, ] <- h_wins + a_wins
   }
-  wins_matrix <- wins_matrix + simulate_unscheduled_games(ratings, n_sims)
+  listed <- table(factor(c(schedule_df$home, schedule_df$away), levels = seq_len(n_teams)))
+  wins_matrix <- wins_matrix + simulate_unscheduled_games(ratings, n_sims, listed, MARGIN_SIGMA)
+  # Every simulated season holds exactly 1,230 wins (the web invariant test and
+  # publish gate assertion G check the same sum on the published file).
+  assert_season_wins_conserved(wins_matrix, "simulate_variant")
   
   # Conference indices
   east_idx <- which(NBA_TEAMS$conference == "East")

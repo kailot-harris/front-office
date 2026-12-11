@@ -1,5 +1,11 @@
 @echo off
 setlocal EnableDelayedExpansion
+
+REM Non-interactive git for this run and every child it starts (front-office#330):
+REM without it, Git for Windows can stop an unattended run on "Deletion of
+REM directory ... failed. Should I try again? (y/n)". First, before anything can
+REM run git; tools\test_git_noninteractive.ps1 checks that.
+call "%~dp0tools\git_noninteractive.cmd"
 REM ==============================================================================
 REM schedule_daily.bat -- Windows Task Scheduler target for the NBA pipeline.
 REM

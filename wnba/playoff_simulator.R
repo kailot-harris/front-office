@@ -170,13 +170,6 @@ simulate_single_series <- function(team_high, team_low, net_high, net_low, n_sim
   p_series_high <- high_series_wins / n_sims
   p_series_low  <- 1 - p_series_high
 
-  fair_ml_high <- ifelse(p_series_high >= 0.5,
-                         round(-100 * p_series_high / (1 - p_series_high)),
-                         round(100 * (1 - p_series_high) / p_series_high))
-  fair_ml_low  <- ifelse(p_series_low >= 0.5,
-                         round(-100 * p_series_low / (1 - p_series_low)),
-                         round(100 * (1 - p_series_low) / p_series_low))
-
   outcomes <- tibble(
     high_w = sim_results[, 1],
     low_w  = sim_results[, 2]
@@ -199,8 +192,6 @@ simulate_single_series <- function(team_high, team_low, net_high, net_low, n_sim
     low_seed = team_low,
     p_high_seed_win = round(p_series_high, 4),
     p_low_seed_win = round(p_series_low, 4),
-    fair_ml_high = fair_ml_high,
-    fair_ml_low = fair_ml_low,
     avg_series_games = round(mean(series_lengths), 2),
     p_high_cover_minus_1_5 = round(p_cover_minus_1_5, 4),
     p_high_cover_minus_2_5 = round(p_cover_minus_2_5, 4),
@@ -268,9 +259,9 @@ simulate_playoff_suite <- function() {
     net_low  = get_playoff_adjusted_rating(s2$team, s2$net),
     n_sims = 10000, format = "bo7"
   )
-  message(sprintf(">>> [PLAYOFFS] Finals (Bo7): %s vs %s | %s Series Win: %.1f%% (%+d) | Avg Games: %.2f",
+  message(sprintf(">>> [PLAYOFFS] Finals (Bo7): %s vs %s | %s Series Win: %.1f%% | Avg Games: %.2f",
                   s1$team, s2$team, s1$team, results$finals$p_high_seed_win * 100,
-                  results$finals$fair_ml_high, results$finals$avg_series_games))
+                  results$finals$avg_series_games))
 
   saveRDS(results, "cache/playoff_series_wnba_demo.rds")
   message(">>> [PLAYOFFS] Saved cache/playoff_series_wnba_demo.rds (list: $first_round, $semifinals, $finals).")

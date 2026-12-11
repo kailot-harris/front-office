@@ -234,6 +234,11 @@ MAX_RETRIES          <- 3
 #     results combined with the owner minimums in config.R, built by
 #     tools/build_leader_methodology.R. Not a run_full_pipeline.R stage;
 #     data_manifest.json marks it static.
+#   * halftime_comebacks.json -- a frozen research artifact behind the
+#     Halftime comebacks section of /methodology (front-office#380): the
+#     halftime comeback study's results, built by
+#     tools/build_halftime_comebacks.R. Not a run_full_pipeline.R stage;
+#     data_manifest.json marks it static.
 WEB_PUBLIC_DIR <- file.path(PROJECT_DIR, "web", "public")
 
 WEB_JSON_PROJECTIONS_SEASON_TEAMS    <- file.path(WEB_DATA_DIR, "projections_season_teams.json")
@@ -287,6 +292,7 @@ WEB_JSON_SHOTS_INDEX                 <- file.path(WEB_DATA_DIR, "shots_index.jso
 WEB_JSON_SHOTS_METADATA              <- file.path(WEB_DATA_DIR, "shots_metadata.json")
 WEB_JSON_MOMENTUM_METHODOLOGY        <- file.path(WEB_DATA_DIR, "momentum_methodology.json")
 WEB_JSON_LEADER_METHODOLOGY          <- file.path(WEB_DATA_DIR, "leader_methodology.json")
+WEB_JSON_HALFTIME_COMEBACKS          <- file.path(WEB_DATA_DIR, "halftime_comebacks.json")
 
 WEB_DATA_FILES <- c(
   WEB_JSON_PROJECTIONS_SEASON_TEAMS,

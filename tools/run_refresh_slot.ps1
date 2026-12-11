@@ -88,7 +88,7 @@
     entry point, so dot-sourcing it for inspection is side-effect-free.
 
 .PARAMETER Slot
-    'B' (afternoon, 18:00 local) or 'C' (overnight, 01:00 local). This is a
+    'B' (afternoon, 18:00 local) or 'C' (overnight, 02:00 local). This is a
     LABEL ONLY: it names the slot in the log so an unattended run can be told
     apart from its sibling. The work the two slots do is identical, and
     deliberately so -- re-patching an already-final score is idempotent, while
@@ -262,7 +262,43 @@ $WORKSPACE_ROOT = if ($env:FRONT_OFFICE_ROOT) { $env:FRONT_OFFICE_ROOT } else { 
 # they never show up as untracked files in a checkout guard's `git status`.
 $REFRESH_WORKTREE_ROOT = Join-Path $WORKSPACE_ROOT '.refresh-worktrees'
 
+# Run markers shared with run_archive_flow.ps1 (front-office#418). Slot C runs
+# inside the archive task's 30-minute window, and both push to the sport
+# repos' main. An archive pass pushing new WPA files while this slot's model
+# refresh has regenerated them in the primary checkout blocks the
+# fast-forward before publish. So this slot waits for a running archive pass
+# to finish, and holds .slot-running while it works; the archive pass skips
+# itself while that marker is live.
+$SLOT_MARKER    = Join-Path $WORKSPACE_ROOT '.slot-running'
+$ARCHIVE_MARKER = Join-Path $WORKSPACE_ROOT '.archive-running'
+$ARCHIVE_WAIT_MINUTES = 20
+
 # --- Helpers -------------------------------------------------------------
+
+function Get-LiveRunMarker {
+    <# The PID in a run marker if that process is still alive, else $null.
+       A marker left by a killed run (stale PID) reads as not running. #>
+    param([string] $Path)
+    if (-not (Test-Path -LiteralPath $Path)) { return $null }
+    try { $markerPid = [int] (((Get-Content -LiteralPath $Path -Raw).Trim() -split '\s+')[0]) } catch { return $null }
+    $proc = Get-Process -Id $markerPid -ErrorAction SilentlyContinue
+    if ($null -ne $proc -and $proc.ProcessName -match '^(powershell|pwsh)$') { return $markerPid }
+    return $null
+}
+
+function Wait-ArchivePass {
+    <# Waits up to $ARCHIVE_WAIT_MINUTES for a running archive pass to finish.
+       Proceeds anyway after that (logged): a late slot beats a skipped one. #>
+    $deadline = (Get-Date).AddMinutes($ARCHIVE_WAIT_MINUTES)
+    $archivePid = Get-LiveRunMarker -Path $ARCHIVE_MARKER
+    if ($null -eq $archivePid) { return }
+    Write-Step "archive pass running (pid $archivePid); waiting up to $ARCHIVE_WAIT_MINUTES min for it to finish"
+    while ($null -ne (Get-LiveRunMarker -Path $ARCHIVE_MARKER)) {
+        if ((Get-Date) -ge $deadline) { Write-Step "archive pass still running after $ARCHIVE_WAIT_MINUTES min; proceeding"; return }
+        Start-Sleep -Seconds 15
+    }
+    Write-Step 'archive pass finished; proceeding'
+}
 
 function Write-Step {
     <#
@@ -1167,7 +1203,15 @@ if ($MyInvocation.InvocationName -ne '.') {
         $transcribing = $true
     }
 
+    # The re-exec'd child runs under its parent, which already holds the marker.
+    $holdsMarker = (-not $DryRun) -and ($env:FRONT_OFFICE_SLOT_REEXEC -ne '1')
+    $wroteMarker = $false
     try {
+        if ($holdsMarker) {
+            Set-Content -LiteralPath $SLOT_MARKER -Value "$PID $((Get-Date).ToUniversalTime().ToString('o')) slot-$Slot" -Encoding ascii
+            $wroteMarker = $true
+            Wait-ArchivePass
+        }
         Assert-ScheduledCheckoutSafety -RepoDir $REPO_DIR -WhatIfOnly:$DryRun
         $needsReexec = Sync-SlotRepoAndCheckReexec -RepoDir $REPO_DIR -WhatIfOnly:$DryRun
 
@@ -1202,6 +1246,7 @@ if ($MyInvocation.InvocationName -ne '.') {
         }
     }
     finally {
+        if ($wroteMarker) { Remove-Item -LiteralPath $SLOT_MARKER -Force -ErrorAction SilentlyContinue }
         if ($transcribing) { Stop-Transcript | Out-Null }
     }
 

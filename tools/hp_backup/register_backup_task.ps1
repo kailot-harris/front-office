@@ -8,7 +8,7 @@
     described by Get-BackupTaskPlan and then registered fresh or updated in
     place, so running this twice leaves the machine as running it once.
 
-    WHEN: 03:15 local every day. That is after slot C (01:00) and the
+    WHEN: 03:15 local every day. That is after slot C (02:00) and the
     Game Flow Archive task (every 30 min until 03:00) have normally
     finished, and well before slot A (09:00). The job itself also refuses to
     start between 08:45 and 10:30 or while a refresh-slot task is running, so

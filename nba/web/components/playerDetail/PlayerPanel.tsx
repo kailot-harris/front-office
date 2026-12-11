@@ -25,6 +25,9 @@ import { NBA_TEAMS_METADATA } from '@/lib/teams';
 import { PlayerShotsSection } from '@/components/playerDetail/PlayerShotsSection';
 import { usePlayerDetailData, type PlayerDetail } from '@/components/playerDetail/playerDetailData';
 import { WPA_PART_LABELS, formatWins, wpaGap, wpaGameHref } from '@/lib/wpaTypes';
+import { OutlierMarker, percentileHeaderLabel } from '@/components/fo-shared';
+import { PROJECTION_STATS, positionHeaderLabel, projectionScore, rawOutlierMarker } from '@/lib/standardScoreDisplay';
+import { ScoreCell, useScoreView } from '@/components/ScoreViewContext';
 
 const ONE_COL = 'grid-template-columns:repeat(1,minmax(0,1fr))';
 const PANEL_REFLOW_CSS = `
@@ -79,20 +82,20 @@ function Tile({ label, value, tone, title }: { label: React.ReactNode; value: Re
 function RatingSection({ detail }: { detail: PlayerDetail }) {
   const proj = detail.projection;
   const dna = detail.dna?.profile;
+  // Raw / Percentile / z-score (front-office#383); raw on pages without the switcher.
+  const { view, pageStyles } = useScoreView();
   if (!proj && detail.rating === null) return null;
+  // Raw view keeps today's rule (is_outlier), as on the table (owner, 2026-12-10).
+  const rawMarker = proj ? rawOutlierMarker(proj) : null;
+  const marker = rawMarker ? (
+    <OutlierMarker z={rawMarker.z} peerLabel={rawMarker.peerLabel} outlierAbsZ={detail.projectionScores?.outlier_abs_z ?? 2} withStyles={!pageStyles} />
+  ) : null;
   return (
     <Section id="rating" title="Rating & projection" icon={<BarChart3 className="w-3.5 h-3.5 text-orange-400" />}>
       {proj && (
         <p className="text-xs text-zinc-400">
           Projected {proj.proj_games.toFixed(1)} games · {proj.proj_mpg.toFixed(1)} MPG
-          {proj.is_outlier && (
-            <span
-              title="Statistical Outlier (|z| > 2.0)"
-              className="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30"
-            >
-              OUTLIER |z| &gt; 2.0
-            </span>
-          )}
+          {view === 'raw' && marker && <span className="ml-2 inline-flex align-middle">{marker}</span>}
         </p>
       )}
       <div className="grid grid-cols-4 gap-2">
@@ -111,11 +114,44 @@ function RatingSection({ detail }: { detail: PlayerDetail }) {
           <dd className="font-mono text-right">
             {proj.pts_p10.toFixed(1)} - {proj.pts_p90.toFixed(1)}
           </dd>
-          <dt className="text-zinc-400">PRA z-score</dt>
-          <dd className="font-mono text-right">{proj.pra_zscore > 0 ? `+${proj.pra_zscore.toFixed(2)}` : proj.pra_zscore.toFixed(2)}</dd>
-          <dt className="text-zinc-400">Status</dt>
-          <dd className="text-right">{proj.is_outlier ? 'Outlier (|z| > 2.0)' : 'Normal'}</dd>
+          {view === 'raw' && (
+            <>
+              <dt className="text-zinc-400">PRA z-score</dt>
+              <dd className="font-mono text-right">{proj.pra_zscore > 0 ? `+${proj.pra_zscore.toFixed(2)}` : proj.pra_zscore.toFixed(2)}</dd>
+              <dt className="text-zinc-400">Status</dt>
+              <dd className="text-right" data-testid="player-panel-status">
+                {marker ? <span className="inline-flex justify-end">{marker}</span> : 'Normal'}
+              </dd>
+            </>
+          )}
         </dl>
+      )}
+      {proj && view !== 'raw' && (
+        <table className="w-full text-xs text-zinc-300" data-testid="player-projection-percentiles">
+          <caption className="text-left text-[11px] text-zinc-400 pb-1">
+            {view === 'z'
+              ? `${percentileHeaderLabel('players at the same position (G, F or C)', detail.projectionScores?.season, 'projection').replace('Projected percentile', 'Projected z-score')}. Open a figure for its percentile, league line and outlier note (|z| ≥ 2).`
+              : `${positionHeaderLabel(detail.projectionScores?.season, 'projection')}. Open a figure for its z-score, league line and outlier note (|z| ≥ 2).`}
+          </caption>
+          <thead className="sr-only">
+            <tr>
+              <th scope="col">Stat</th>
+              <th scope="col">{view === 'z' ? 'Projected value and z-score' : 'Projected value and percentile'}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {PROJECTION_STATS.map((s) => (
+              <tr key={s.key} className="border-t border-zinc-800/70">
+                <th scope="row" className="w-12 py-1 pr-3 text-left font-normal text-zinc-400">
+                  {s.label}
+                </th>
+                <td className="py-1 text-left">
+                  <ScoreCell {...projectionScore(proj, detail.projectionScores, s.key)} view={view} testId={`player-panel-${s.key}`} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
       {!proj && dna && (
         <p className="text-xs text-zinc-400">

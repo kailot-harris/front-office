@@ -3,6 +3,8 @@ import fs from 'fs';
 import path from 'path';
 import { MethodologyPage, MethodologySection, MethodologyLink } from '@/components/MethodologyNotes';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
+import { HalftimeComebacksSection } from '@/components/HalftimeComebacksSection';
+import type { HalftimeComebacksPayload } from '@/lib/halftimeComebacksTypes';
 
 export const metadata = {
   title: 'Methodology | NBA Quantitative Analytics',
@@ -22,6 +24,15 @@ function readCapSeason(): { season: string; salaryCap: number } | null {
   }
 }
 
+function readHalftimeComebacks(): HalftimeComebacksPayload | null {
+  try {
+    const raw = fs.readFileSync(path.join(process.cwd(), 'public', 'data', 'halftime_comebacks.json'), 'utf-8');
+    return JSON.parse(raw) as HalftimeComebacksPayload;
+  } catch {
+    return null;
+  }
+}
+
 const SUB_PAGES: { href: string; label: string }[] = [
   { href: '/matchups/methodology/', label: 'Matchups' },
   { href: '/diagnostics/methodology/', label: 'Diagnostics' },
@@ -35,6 +46,7 @@ const SUB_PAGES: { href: string; label: string }[] = [
 
 export default function MethodologyHubPage() {
   const cap = readCapSeason();
+  const halftime = readHalftimeComebacks();
   const capText = cap ? `${cap.season} NBA salary cap ($${cap.salaryCap}M)` : 'NBA salary cap';
   return (
     <MethodologyPage
@@ -106,6 +118,12 @@ export default function MethodologyHubPage() {
           swings, and 82-game win trajectories across all 30 NBA franchises.
         </p>
       </MethodologySection>
+
+      {halftime && (
+        <MethodologySection id="halftime-comebacks" title="Halftime comebacks: a study">
+          <HalftimeComebacksSection data={halftime} />
+        </MethodologySection>
+      )}
 
       <MethodologySection id="series" title="Series simulator">
         <p>
