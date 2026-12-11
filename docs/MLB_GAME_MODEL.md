@@ -53,7 +53,7 @@ used its own playoff home field of 24 and a blend of 4.7.
 
 ## Evidence
 
-Walk-forward research on branch `mlb-model-upgrade`
+Walk-forward research, archived in `docs/research/` and `tools/model_upgrade/`
 (`docs/research/model_upgrade_sb8c.md`, `docs/research/model_upgrade_sb8e.md`;
 SB-8b, SB-8c MLB-Analytics#226, SB-8e #229). Test seasons 2018, 2019 and
 2021-2026 (19,435 regular-season games); settings were chosen on earlier
