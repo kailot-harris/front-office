@@ -105,6 +105,13 @@ if "%MODE_LABEL%"=="" (
     exit /b 2
 )
 
+REM History rows are committed apart from the publish (after
+REM NBA_analytics#472 and #382): see tools\commit_history.R. Live modes only;
+REM a dry run commits nothing.
+set HISTORY_LIVE=0
+if /i "%MODE%"=="publish" set HISTORY_LIVE=1
+if /i "%MODE%"=="publish-strict" set HISTORY_LIVE=1
+
 REM Issue #53: cmd.exe (and Task Scheduler's non-interactive session, which also
 REM launches through cmd.exe/.bat) does not set HOME the way Git Bash does, so git
 REM calls made via R's system2() can't find ~/.gitconfig and refuse to commit with
@@ -404,6 +411,22 @@ if not "%PUBLISH_RC%"=="0" (
 )
 echo ================================================================== >> "%LOG_FILE%"
 echo. >> "%LOG_FILE%"
+
+REM ------------------------------------------------------------------
+REM Commit data/history apart from the publish (after NBA_analytics#472 and
+REM #382). publish_web.R stages ratings_history.csv in its all-or-nothing
+REM commit, so a blocked gate or a failed push used to leave a day's rows
+REM uncommitted until a guard stashed them, and the writers cannot write a
+REM past date again. tools\commit_history.R commits only data/history on top
+REM of origin/main and pushes it, after checking that no row already on main
+REM was changed. After a publish that went through there is nothing left and
+REM it says so. It never touches the working tree and always exits 0: a
+REM refusal or a failed push is an [ERROR]/[WARN] line, and the rows are
+REM still in the daily backup. PUB_HEAD_AFTER is already captured, so a
+REM history-only commit does not dispatch the aggregator sync.
+REM ------------------------------------------------------------------
+if "%HISTORY_LIVE%"=="1" %RSCRIPT% "tools\commit_history.R" >> "%LOG_FILE%" 2>&1
+if "%HISTORY_LIVE%"=="1" echo. >> "%LOG_FILE%"
 
 REM ------------------------------------------------------------------
 REM Dispatch the aggregator sync right after a publish that pushed.
