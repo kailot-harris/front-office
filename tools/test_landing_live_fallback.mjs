@@ -240,3 +240,195 @@ test('landing live card: the published final takes over and drops the sparkline 
     await context.close();
   }
 });
+
+// ---- overnight rollover, Replay re-check and whole-row click (front-office#417) ----
+// Fake clock; recorded fixtures (tools/fixtures/landing/live and .../rollover); ESPN is served
+// from the recordings or aborted, never called live. flow/_state.json is served per request.
+const ROLL = join(here, 'fixtures', 'landing', 'rollover');
+const rollJson = (f) => JSON.parse(readFileSync(join(ROLL, f), 'utf8'));
+const ET = (ymd, hm) => new Date(`${ymd}T${hm}:00-05:00`);
+
+async function openNight({ time, nba = LIVE_DIGEST, others = {}, stage = 'final', flow = () => 'nba_flow_state_pending.json' }) {
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error' && !/status of 404|net::ERR_FAILED/.test(m.text())) errors.push(m.text()); });
+  await page.clock.install({ time });
+  const espn = [];
+  await page.route('https://site.api.espn.com/**', (r) => {
+    const u = r.request().url();
+    espn.push(u);
+    if (!u.startsWith(ESPN_NBA)) return r.abort('failed');
+    return r.fulfill({ json: STAGES[stage], headers: { 'access-control-allow-origin': '*' } });
+  });
+  const flowReads = [];
+  await page.route('**/front-office/nba/data/flow/_state.json', (r) => {
+    flowReads.push(Date.now());
+    return r.fulfill({ json: rollJson(flow(flowReads.length)) });
+  });
+  await page.route('**/front-office/nba/data/landing_digest.json', (r) => r.fulfill({ json: nba }));
+  await page.route('**/front-office/nba/data/matchups_slates.json', (r) => r.fulfill({ json: liveJson('nba_matchups_slates.json') }));
+  await page.route('**/front-office/nba/data/live_params.json', (r) => r.fulfill({ json: liveJson('nba_live_params.json') }));
+  for (const [s, digest] of Object.entries(others)) {
+    await page.route(`**/front-office/${s}/data/landing_digest.json`, (r) => r.fulfill({ json: digest }));
+  }
+  await page.route('**/front-office/nfl/data/nfl_team_crosswalk.json', (r) => r.fulfill({ json: rollJson('nfl_team_crosswalk.json') }));
+  await page.goto(URL_);
+  await page.waitForFunction(() => /loaded/i.test(document.getElementById('dg-status')?.textContent || ''));
+  return { context, page, errors, espn, flowReads };
+}
+const nbaToday = (page) => page.locator('#dg-today-body .dg-group[data-sport="nba"]');
+const nbaYesterday = (page) => page.locator('#dg-yesterday-body .dg-group[data-sport="nba"]');
+const rowLink = (page, id) => page.locator(`#dg-today-body li[data-game-id="${id}"] a.dg-row-link`);
+
+test('rollover 11:30 PM: the slate is live under Today with no badge and the row opens the live view (#417)', async () => {
+  const { context, page, errors, espn } = await openNight({ time: ET('2026-12-05', '23:30'), stage: 'halftime' });
+  try {
+    await phase(page, 'live');
+    assert.equal(await nbaToday(page).locator('.dg-stale').count(), 0);
+    assert.equal(await rowLink(page, '401909452').getAttribute('href'), `${URL_}nba/matchups/?live=401909452`);
+    assert.equal(await rowLink(page, '401909452').getAttribute('aria-label'), 'BOS 51, DET 59, live game flow');
+    assert.ok(espn.length >= 1);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('rollover 12:20 AM: the ESPN final stays under Today with the Game flow link, then Replay once archived; the archive list is re-checked after ESPN polling stops (#417)', async () => {
+  const { context, page, errors, espn, flowReads } = await openNight({
+    time: ET('2026-12-06', '00:20'),
+    flow: (n) => (n <= 2 ? 'nba_flow_state_pending.json' : 'nba_flow_state_archived.json'),
+  });
+  try {
+    await phase(page, 'final-unpublished');
+    // Still under Today after midnight, no badge, graded on screen.
+    assert.equal(await nbaToday(page).getAttribute('data-rolled-over'), null);
+    assert.equal(await nbaToday(page).locator('.dg-stale').count(), 0);
+    assert.match(await card(page).innerText(), /BOS 117, DET 103/);
+    assert.match(await card(page).innerText(), /✓ Pick correct/);
+    // No archive yet: the row keeps its Game flow link to the live view.
+    const link = rowLink(page, '401909452');
+    assert.equal(await link.getAttribute('data-row-target'), 'live');
+    assert.equal(await link.getAttribute('href'), `${URL_}nba/matchups/?live=401909452`);
+    assert.match(await card(page).innerText(), /Game flow/);
+    // ESPN shows the game over, so the budget stops polling.
+    await page.clock.runFor(60_000);
+    const espnAfterStop = espn.length;
+    // Re-check on the page's own timer (5 min): one read without the archive, then one with it.
+    for (let i = 0; i < 12 && flowReads.length < 3; i++) {
+      await page.clock.runFor(5 * 60_000);
+      await page.waitForTimeout(200);
+    }
+    await page.waitForFunction(() => document.querySelector('#dg-today-body li[data-game-id="401909452"] a.dg-row-link')?.getAttribute('data-row-target') === 'replay', null, { timeout: 10000 });
+    assert.equal(await link.getAttribute('href'), `${URL_}nba/matchups/?game=401909452&section=flow`);
+    assert.equal(await link.getAttribute('aria-label'), 'BOS 117, DET 103, replay');
+    assert.match(await card(page).innerText(), /Replay/);
+    assert.equal(espn.length, espnAfterStop, 'no ESPN request while only the archive list is re-checked');
+    // Every finished game has its archive: the re-check stops.
+    const reads = flowReads.length;
+    await page.clock.runFor(30 * 60_000);
+    await page.waitForTimeout(300);
+    assert.equal(flowReads.length, reads);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('rollover: once every slate game is published final, the NBA slate moves to Yesterday with Replay; Today keeps an empty heading; NFL rolls over on its own (#417)', async () => {
+  const published = JSON.parse(JSON.stringify(LIVE_DIGEST));
+  Object.assign(published.today[0], { status: 'final', final: true, home_score: 103, away_score: 117, hit: true });
+  const nfl = rollJson('nfl_landing_digest.json');
+  const { context, page, errors, espn } = await openNight({
+    time: ET('2026-12-06', '01:00'), nba: published, others: { nfl }, flow: () => 'nba_flow_state_archived.json',
+  });
+  try {
+    await page.waitForFunction(() => document.querySelector('#dg-yesterday-body .dg-group[data-sport="nba"] a.dg-row-link[data-row-target="replay"]'));
+    // Today: the NBA heading, with no rows and no text.
+    const today = nbaToday(page);
+    assert.equal(await today.getAttribute('data-rolled-over'), 'true');
+    assert.equal(await today.locator('li').count(), 0);
+    assert.equal(await today.locator('p').count(), 0);
+    assert.equal((await today.innerText()).trim(), 'NBA');
+    // Yesterday: the slate as a published final, hit mark and Replay; the file's own yesterday list is hidden.
+    const y = nbaYesterday(page);
+    assert.equal(await y.locator('li').count(), 1);
+    const yr = y.locator('li[data-game-id="401909452"]');
+    assert.match(await yr.innerText(), /BOS 117, DET 103/);
+    assert.match(await yr.innerText(), /Hit/);
+    assert.match(await yr.innerText(), /Replay/);
+    assert.equal(await yr.locator('a.dg-row-link').getAttribute('href'), `${URL_}nba/matchups/?game=401909452&section=flow`);
+    for (const g of LIVE_DIGEST.yesterday) assert.equal(await y.locator(`li[data-game-id="${g.game_id}"]`).count(), 0);
+    // No NBA polling once rolled over.
+    assert.equal(espn.filter((u) => u.startsWith(ESPN_NBA)).length, 0);
+    // NFL has a game not yet final: still under Today, still polled (ESPN aborted here).
+    const nflToday = page.locator('#dg-today-body .dg-group[data-sport="nfl"]');
+    assert.equal(await nflToday.getAttribute('data-rolled-over'), null);
+    assert.equal(await nflToday.locator('li[data-game-id="2026_13_KC_LA"]').count(), 1);
+    assert.ok(espn.some((u) => u.includes('football/nfl')));
+    // NFL Yesterday is still the file's own list.
+    assert.equal(await page.locator('#dg-yesterday-body .dg-group[data-sport="nfl"] li[data-game-id="2026_13_BUF_NYJ"]').count(), 1);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
+test('badge: a late file shows "Data as of" at 11:00 AM Eastern but not at 10:59 (#417)', async () => {
+  const published = JSON.parse(JSON.stringify(LIVE_DIGEST));
+  Object.assign(published.today[0], { status: 'final', final: true, home_score: 103, away_score: 117, hit: true });
+  for (const [hm, want] of [['10:59', 0], ['11:00', 1]]) {
+    const { context, page } = await openNight({ time: ET('2026-12-06', hm), nba: published, flow: () => 'nba_flow_state_archived.json' });
+    try {
+      assert.equal(await nbaToday(page).locator('.dg-stale').count(), want, hm);
+      if (want) assert.equal(await nbaToday(page).locator('.dg-stale').innerText(), 'Data as of Dec 5');
+    } finally { await context.close(); }
+  }
+});
+
+test('row-click targets per sport in the browser: NBA, NFL and MLB rows are links, WNBA rows are not; inner links still work; no nested links (#417)', async () => {
+  const others = { nfl: rollJson('nfl_landing_digest.json'), wnba: rollJson('wnba_landing_digest.json'), mlb: rollJson('mlb_landing_digest.json') };
+  const { context, page, errors } = await openNight({ time: ET('2026-12-05', '19:45'), others, stage: 'halftime', flow: () => 'nba_flow_state_archived.json' });
+  try {
+    await page.locator('#dg-today-body .dg-group[data-sport="nba"] .dg-wp-how').waitFor({ timeout: 10000 }).catch(async () => {
+      for (let i = 0; i < 10 && !(await page.locator('#dg-today-body .dg-wp-how').count()); i++) {
+        await page.clock.runFor(30_000); await page.waitForTimeout(300);
+      }
+    });
+    const href = (sel) => page.locator(sel).getAttribute('href');
+    // Today.
+    assert.equal(await href('#dg-today-body li[data-game-id="401909452"] a.dg-row-link'), `${URL_}nba/matchups/?live=401909452`);
+    assert.equal(await href('#dg-today-body li[data-game-id="2026_13_KC_LA"] a.dg-row-link'), `${URL_}nfl/matchups/?game=2026_13_KC_LA`);
+    assert.equal(await page.locator('#dg-today-body li[data-game-id="2026_13_KC_LA"] a.dg-row-link').getAttribute('aria-label'), 'KC at LA, game details');
+    assert.equal(await href('#dg-today-body li[data-game-id="776543"] a.dg-row-link'), `${URL_}mlb/matchups/?game=776543`);
+    assert.equal(await page.locator('#dg-today-body li[data-game-id="401800001"] a').count(), 0);
+    // Yesterday: NBA archived -> Replay, NFL (no archive list read) -> details, MLB -> details, WNBA none.
+    assert.equal(await href('#dg-yesterday-body li[data-game-id="401910019"] a.dg-row-link'), `${URL_}nba/matchups/?game=401910019&section=flow`);
+    assert.equal(await href('#dg-yesterday-body li[data-game-id="2026_13_BUF_NYJ"] a.dg-row-link'), `${URL_}nfl/matchups/?game=2026_13_BUF_NYJ`);
+    assert.equal(await href('#dg-yesterday-body li[data-game-id="776540"] a.dg-row-link'), `${URL_}mlb/matchups/?game=776540`);
+    assert.equal(await page.locator('#dg-yesterday-body li[data-game-id="401800000"] a').count(), 0);
+    // No nested interactive content, and one row link per clickable row.
+    assert.equal(await page.locator('#digest a a, #digest a button, #digest button a').count(), 0);
+    for (const li of await page.locator('#digest li.dg-row-click').all()) assert.equal(await li.locator('a.dg-row-link').count(), 1);
+    // The whole row is the link: a point on the row's right column hits the row link...
+    const hit = (sel) => page.evaluate((s) => {
+      const r = document.querySelector(s).getBoundingClientRect();
+      const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      return e && e.closest('a') ? e.closest('a').className : null;
+    }, sel);
+    await page.locator('#dg-today-body li[data-game-id="2026_13_KC_LA"]').scrollIntoViewIfNeeded();
+    assert.equal(await hit('#dg-today-body li[data-game-id="2026_13_KC_LA"] .dg-right'), 'dg-row-link');
+    // ...and "How this is computed" stays its own link above it.
+    const how = page.locator('#dg-today-body li[data-game-id="401909452"] .dg-wp-how');
+    assert.equal(await how.count(), 1);
+    await how.scrollIntoViewIfNeeded();
+    assert.equal(await hit('#dg-today-body li[data-game-id="401909452"] .dg-wp-how'), 'dg-wp-how');
+    // Keyboard focus is visible on the row link.
+    const link = page.locator('#dg-today-body li[data-game-id="2026_13_KC_LA"] a.dg-row-link');
+    await link.focus();
+    assert.equal(await link.evaluate((a) => a.matches(':focus-visible') && getComputedStyle(a, '::after').outlineStyle), 'solid');
+    assert.deepEqual(errors, []);
+    // Clicking anywhere on the row goes to its target. (The row link's overlay covers the
+    // right-hand text, so click by position, as a reader would.)
+    await page.locator('#dg-today-body li[data-game-id="776543"]').scrollIntoViewIfNeeded();
+    const box = await page.locator('#dg-today-body li[data-game-id="776543"] .dg-right').boundingBox();
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await page.waitForURL(/mlb\/matchups\/\?game=776543$/, { waitUntil: 'commit' });
+  } finally { await context.close(); }
+});
