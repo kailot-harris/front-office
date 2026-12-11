@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-09T22:06:54Z",
+  "generated_at": "2026-12-10T22:02:03Z",
   "season": "2026",
   "season_type": "REG",
   "through_date": "2026-12-07",
@@ -1014,10 +1014,10 @@
       "source": "nflreadr::load_player_stats(summary_level = \"week\") + load_snap_counts()",
       "refresh": "pipeline_and_evening",
       "formula": "sum(rushing yards) / games played",
-      "candidates": 289,
+      "candidates": 290,
       "qualified_count": 215,
       "excluded_no_value": 0,
-      "notes": "4 of 293 pool players have no linked snap-count rows and cannot be ranked.",
+      "notes": "3 of 293 pool players have no linked snap-count rows and cannot be ranked.",
       "leaders": [
         {
           "rank": 1,
@@ -1418,7 +1418,7 @@
       "unit_label": "designed carries",
       "minimum_full_season": 100,
       "minimum_constant": "LEADERS_MIN_DESIGNED_CARRIES_RUSHING_RATES",
-      "through_date": "2026-12-06",
+      "through_date": "2026-12-07",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -1428,10 +1428,10 @@
       "source": "nflreadr::load_pfr_advstats(stat_type = \"rush\") + load_pbp()",
       "refresh": "pipeline_and_evening",
       "formula": "sum(PFR rushing_yards_after_contact) / sum(PFR carries); qualifying sample = designed carries (play-by-play) in the games PFR covers",
-      "candidates": 307,
-      "qualified_count": 43,
+      "candidates": 309,
+      "qualified_count": 44,
       "excluded_no_value": 0,
-      "notes": "1 PFR rushers could not be linked to a gsis id and cannot be ranked.",
+      "notes": "0 PFR rushers could not be linked to a gsis id and cannot be ranked.",
       "leaders": [
         {
           "rank": 1,
@@ -1566,10 +1566,10 @@
       "source": "nflreadr::load_player_stats(summary_level = \"week\") + load_snap_counts()",
       "refresh": "pipeline_and_evening",
       "formula": "sum(receiving yards) / games played",
-      "candidates": 479,
-      "qualified_count": 368,
+      "candidates": 480,
+      "qualified_count": 369,
       "excluded_no_value": 0,
-      "notes": "1 of 480 pool players have no linked snap-count rows and cannot be ranked.",
+      "notes": "0 of 480 pool players have no linked snap-count rows and cannot be ranked.",
       "leaders": [
         {
           "rank": 1,
@@ -2522,7 +2522,7 @@
       "unit_label": "season total",
       "minimum_full_season": null,
       "minimum_constant": null,
-      "through_date": "2026-12-06",
+      "through_date": "2026-12-07",
       "through_date_null_reason": null,
       "noise_note": false,
       "noise_note_text": null,
@@ -2532,8 +2532,8 @@
       "source": "nflreadr::load_pfr_advstats(stat_type = \"def\")",
       "refresh": "pipeline_and_evening",
       "formula": "sum(PFR def_pressures)",
-      "candidates": 859,
-      "qualified_count": 562,
+      "candidates": 862,
+      "qualified_count": 563,
       "excluded_no_value": 0,
       "notes": null,
       "leaders": [
@@ -3024,7 +3024,7 @@
       }
     ],
     "diagnostics": {
-      "snap_link_rate": 0.9985
+      "snap_link_rate": 1
     },
     "nulls": "Values that cannot be supported are null with a reason; nothing is imputed or synthesized."
   },
@@ -3035,6 +3035,7 @@
     "players": "nflreadr::load_players() for the pfr -> gsis link (09:00 pipeline)",
     "pfr_rush": "nflreadr::load_pfr_advstats(stat_type = \"rush\") (09:00 pipeline)",
     "pfr_def": "nflreadr::load_pfr_advstats(stat_type = \"def\") (09:00 pipeline)",
-    "study": "tools/leader_reliability_study.R at 75998e2d55f705d76f4ee4530829d01f81122894"
+    "study": "tools/leader_reliability_study.R at 75998e2d55f705d76f4ee4530829d01f81122894",
+    "evening_refresh": "Non-model cards rebuilt by tools/refresh_live_results.R from the nflverse release files at 2026-12-10T22:02:03Z; total EPA copied from the 09:00 run"
   }
 }

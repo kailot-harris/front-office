@@ -1,8 +1,9 @@
-import { getClutchData, getPlayerLeaders, getQbProfiles } from '@/lib/data';
+import { getClutchData, getPlayerLeaders, getPlayerWpa, getQbProfiles } from '@/lib/data';
 import { attachQbIds } from '@/components/playerDetail/playerIds';
 import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
 import { LeagueLeadersPanel } from '@/components/LeagueLeadersPanel';
 import PlayersClient from '@/components/PlayersClient';
+import { WpaSeasonSection } from '@/components/wpa/WpaSeasonSection';
 import { generatedAtOf } from '@/lib/dataStamp';
 
 export const metadata = {
@@ -15,6 +16,7 @@ export default function PlayersPage() {
   // player_qb_profiles.json has no id: attach the GSIS id from the clutch payload (front-office#285).
   const qbsWithIds = attachQbIds(qbs, getClutchData());
   const leaders = getPlayerLeaders();
+  const wpa = getPlayerWpa();
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -22,6 +24,7 @@ export default function PlayersPage() {
       <PlayerDetailProvider>
         <LeagueLeadersPanel data={leaders} />
         <PlayersClient initialQbs={qbsWithIds} dataGeneratedAt={generatedAtOf(qbs, leaders)} />
+        <WpaSeasonSection data={wpa} />
       </PlayerDetailProvider>
     </div>
   );
