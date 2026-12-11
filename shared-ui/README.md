@@ -111,7 +111,3 @@ after the fixed ones, in the order given, in the same frame with
 `{ id: 'shot-defence', ... }` instead of rendering after the layout).
 
 Never edit a copy in a sport repo; change the source and re-run the sync.
-
-## Landing page mirror of `live/` (#351-#353)
-
-The plain-HTML landing page loads the live models and the sparkline store from `assets/shared-live/`, because the deploy copies `assets/` but not `shared-ui/live/`. That folder is a generated, byte-identical copy of `shared-ui/live/**`: after changing anything under `live/`, run `node tools/sync-fo-shared-ui.mjs --landing`. `--check-landing` (run in CI by `tools/test_sync_fo_shared_ui.mjs`) fails on any missing, edited or extra file. `assets/landing/digest.js` imports the modules on demand and keeps its per-sport table in `LIVE_WP`.
