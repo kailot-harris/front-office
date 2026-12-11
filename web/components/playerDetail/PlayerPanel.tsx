@@ -18,6 +18,8 @@ import { TeamLink } from '@/components/teamPage/TeamLink';
 import { NFL_TEAMS_METADATA } from '@/lib/teams';
 import { headshotSrc } from '@/lib/format';
 import { formatLeaderValue } from '@/components/LeagueLeadersPanel';
+import { standardScoreDisplay } from '@/components/fo-shared';
+import { ScoreCell, useScoreView } from '@/components/ScoreViewContext';
 import { RadarChart } from '@/components/playerDetail/DnaRadarChart';
 import { getArchetypeBadgeClass, getFourthDownConversionRate, isClutchQualified } from '@/components/playerDetail/clutchFormat';
 import { usePlayerDetailData, type PlayerDetail } from '@/components/playerDetail/playerDetailData';
@@ -399,7 +401,13 @@ function CoverageSection({ detail }: { detail: PlayerDetail }) {
 }
 
 /** League-leader top 10s: player_leaders.json. */
+/**
+ * League leader entries. Percentile and z views (front-office#386): a ranked or
+ * early-read entry shows the shared cell (value, then percentile or z) instead; the raw
+ * view, and every hidden or pending stat, shows the value only, as before.
+ */
 function LeadersSection({ detail }: { detail: PlayerDetail }) {
+  const { view } = useScoreView();
   if (!detail.leaders) return null;
   return (
     <Section id="leaders" title="League leaders" icon={<ListOrdered className="w-3.5 h-3.5 text-amber-400" />}>
@@ -409,7 +417,13 @@ function LeadersSection({ detail }: { detail: PlayerDetail }) {
             <span>
               <span className="font-mono text-slate-400">#{l.rank}</span> {l.label}
             </span>
-            <span className="font-mono">{formatLeaderValue(l.value, l.format)}</span>
+            <span className="font-mono">
+              {view !== 'raw' && l.score && standardScoreDisplay(l.score) !== 'value' ? (
+                <ScoreCell view={view} {...l.score} compactMarker testId={`panel-leader-${l.key}-score`} />
+              ) : (
+                formatLeaderValue(l.value, l.format)
+              )}
+            </span>
           </li>
         ))}
       </ul>

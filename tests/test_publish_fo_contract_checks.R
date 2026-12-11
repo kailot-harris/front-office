@@ -94,7 +94,8 @@ show(r)
 ok("passing: J passes", isTRUE(r$pass))
 ok("passing: J is not fatal", !isTRUE(r$fatal))
 ok("passing: nothing reverted", length(r$reverted) == 0L)
-ok("passing: summary names both checks", grepl("ledger ok", r$summary) && grepl("wpa ok", r$summary))
+ok("passing: summary names all three checks", grepl("ledger ok", r$summary) && grepl("wpa ok", r$summary) &&
+     grepl("standard_scores ok", r$summary))
 ok("passing: the other payload is untouched", identical(readLines(file.path(d, OTHER)), '{"v": 2}'))
 
 # ---- 2. failing ledger is reverted, the rest publishes --------------------------
@@ -134,6 +135,24 @@ ok("wpa: a new game file HEAD does not have is moved out",
 ok("wpa: the ledger is untouched and passing", grepl("ledger ok", r$summary))
 ok("wpa: the other payload keeps its new content", identical(readLines(file.path(d, OTHER)), '{"v": 2}'))
 ok("wpa: the reason is printed", any(grepl("sum to team failed", r$detail)))
+
+# ---- 3b. failing standard scores (gate 7) are reverted, the rest publishes -------
+SSFILE <- file.path(DATA, "player_leaders.json")
+d <- make_repo()
+put(d, SSFILE, "standard_scores_valid.json")
+g(d, "add", "-A"); g(d, "commit", "-q", "-m", "standard-scores")
+put(d, SSFILE, "standard_scores_pending_not_null.json")   # a percentile on a pending stat
+r <- assert_j(d)$res
+show(r)
+ok("standard scores: J does not pass", !isTRUE(r$pass))
+ok("standard scores: J is NOT fatal", identical(r$fatal, FALSE))
+ok("standard scores: player_leaders.json is back to the committed bytes",
+   same(file.path(d, SSFILE), file.path(FIX, "standard_scores_valid.json")))
+ok("standard scores: the reason is printed", any(grepl("null unless ranked", r$detail)))
+ok("standard scores: ledger and WPA untouched and passing",
+   grepl("ledger ok", r$summary) && grepl("wpa ok", r$summary))
+ok("standard scores: every Players-hub file is restored together",
+   all(c(SSFILE, file.path(DATA, "player_qb_profiles.standard_scores.json"), file.path(DATA, "passing")) %in% r$reverted))
 
 # ---- 4. committed version fails too -> fatal ------------------------------------
 d <- make_repo(wpa_committed = "wpa_game_sum_broken.json")

@@ -20,6 +20,8 @@ import { isClutchQualified } from '@/components/playerDetail/clutchFormat';
 import { qbIdIndex, qbKey } from '@/components/playerDetail/playerIds';
 import type { RushIndex, RushIndexEntry } from '@/lib/rusherLanes';
 import type { CoverageIndex, CoverageIndexEntry } from '@/lib/coverageDefenders';
+import type { StandardScoreData } from '@/components/fo-shared/standardScores';
+import { leaderScore, type LeaderRowWithScores, type PlayerLeadersWithScores } from '@/lib/standardScoreDisplay';
 
 /** The published files the panel reads, relative to /data/. */
 export const PLAYER_PAYLOADS = {
@@ -89,6 +91,8 @@ export interface PlayerLeaderEntry {
   format: LeaderFormat;
   lowerIsBetter: boolean;
   throughDate: string | null;
+  /** The row's published percentile and z-score props (front-office#386). */
+  score?: StandardScoreData;
 }
 
 export interface PlayerDetail {
@@ -200,6 +204,7 @@ export function leaderEntries(payload: PlayerLeadersPayload, id: string): Player
       format: card.format,
       lowerIsBetter: card.lower_is_better,
       throughDate: card.through_date,
+      score: leaderScore(row as LeaderRowWithScores, card, (payload as PlayerLeadersWithScores).standard_scores ?? null),
     });
   }
   return out;

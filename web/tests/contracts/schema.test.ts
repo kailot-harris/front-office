@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 import { DATASET_SCHEMAS, PassingChartSchema } from './schemas';
-import { DATA_DIR, DATA_MANIFEST_FILE, DATASET_FILES, FORECAST_LEDGER_FILE, LANDING_DIGEST_FILE, LIVE_ACCOUNTABILITY_FILE, LIVE_PARAMS_FILE, LIVE_QB_ROSTERS_FILE, LIVE_SEASON_LINES_FILE, LIVE_WP_MODEL_FILE, PASSING_DIR, PLAYER_WPA_FILE, TEAM_CROSSWALK_FILE, TEAMS_INDEX_FILE, loadRaw, passingIndex, readQbPassingFile } from '../helpers/datasets';
+import { DATA_DIR, DATA_MANIFEST_FILE, DATASET_FILES, FORECAST_LEDGER_FILE, LANDING_DIGEST_FILE, LIVE_ACCOUNTABILITY_FILE, LIVE_PARAMS_FILE, LIVE_QB_ROSTERS_FILE, LIVE_SEASON_LINES_FILE, LIVE_WP_MODEL_FILE, PASSING_DIR, PLAYER_WPA_FILE, STANDARD_SCORES_SIDECARS, TEAM_CROSSWALK_FILE, TEAMS_INDEX_FILE, loadRaw, passingIndex, readQbPassingFile } from '../helpers/datasets';
 
 describe('dataset files exist and are well-formed JSON', () => {
   it.each(Object.entries(DATASET_FILES))(
@@ -42,6 +42,7 @@ describe('dataset files exist and are well-formed JSON', () => {
     // by player_wpa.contract.test.ts and the deploy's gate 6.
     const referenced = new Set<string>([
       ...Object.values(DATASET_FILES), DATA_MANIFEST_FILE, FORECAST_LEDGER_FILE, LANDING_DIGEST_FILE, LIVE_ACCOUNTABILITY_FILE, LIVE_PARAMS_FILE, LIVE_QB_ROSTERS_FILE, LIVE_SEASON_LINES_FILE, LIVE_WP_MODEL_FILE, PLAYER_WPA_FILE, TEAM_CROSSWALK_FILE, TEAMS_INDEX_FILE,
+      ...STANDARD_SCORES_SIDECARS,
     ]);
     const orphans = onDisk.filter((f) => !referenced.has(f));
     expect(orphans, `orphaned dataset files in public/data/: ${orphans.join(', ')}`).toEqual([]);
