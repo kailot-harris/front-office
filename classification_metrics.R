@@ -161,3 +161,29 @@ format_classification_line <- function(report) {
     fmt_pct(m$f1)
   )
 }
+
+# Classification report for one diagnostics track block (genuine_pregame or
+# historical_backtest). Used by export_web_datasets.R and tools/refresh_live_results.R
+# (NFL_analytics#392), so both build the block's classification the same way.
+.build_pred_block_classification <- function(rows) {
+  if (is.null(rows) || nrow(rows) == 0L) {
+    return(compute_classification_report(
+      numeric(), integer(), character(), character(), character()
+    ))
+  }
+  wk_num <- suppressWarnings(as.integer(rows$week))
+  ord <- order(is.na(wk_num), wk_num, as.character(rows$week))
+  rows_ord <- rows[ord, , drop = FALSE]
+  hw <- ifelse(
+    rows_ord$home_score == rows_ord$away_score,
+    NA_integer_,
+    as.integer(rows_ord$home_score > rows_ord$away_score)
+  )
+  compute_classification_report(
+    p_home    = rows_ord$home_win_prob,
+    home_won  = hw,
+    home_team = rows_ord$home_team,
+    away_team = rows_ord$away_team,
+    period    = sprintf("Week %s", as.character(rows_ord$week))
+  )
+}
