@@ -6,14 +6,18 @@
  * probability differs beyond rounding. Two parts per sport:
  *
  *   archives  every stored flow archive (<web>/public/data/flow/<id>.json) is replayed:
- *             the sport's archive adapter (tools/flow-match/adapters/<sport>.mjs) turns
- *             each stored play into model inputs, the shared model (shared-ui/live/wp)
- *             gives the home win probability, and that is compared with the `homeWp`
+ *             the sport's archive adapter (tools/flow-match/adapters/<sport>.mjs, a
+ *             SportFlowAdapter in the sense of shared-ui/live/flow/contracts.js) turns
+ *             each stored play into model inputs, the shared model (shared-ui/live/wp,
+ *             as a SportWpModel) gives the home win probability, and that is compared
+ *             with the `homeWp`
  *             the sport's own code stored when it wrote the archive.
  *   live      the golden live win-probability cases for the sport's shared modules
  *             (shared-ui/live/wp/_fixtures/parity.json, the sport TypeScript's outputs)
  *             must reproduce exactly, as in tools/test_live_wp_parity.mjs.
  *
+ * Each archive must pass the shared format (shared-ui/live/flow/archive.js); one that does
+ * not is listed as unreadable and fails the sport.
  * Archives without pre-game inputs (homeWp null on every play) are counted, not checked:
  * there is nothing stored to match. An archive whose stored homeWp is a number where the
  * shared model gives null (or the reverse) is a mismatch.
@@ -27,6 +31,8 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { archiveProblems, hasWpInputs, isArchiveFileName } from '../shared-ui/live/flow/archive.js';
+import { adapterProblems, modelProblems } from '../shared-ui/live/flow/contracts.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 /** Default tolerance: floating-point rounding, far below any shown figure (0.1 percentage point is 1e-3). */
@@ -84,24 +90,27 @@ export async function checkLive(sport, modules, fixture) {
 }
 
 /** Archive part for one sport web directory. */
-export function checkArchives(adapter, webDir, tolerance) {
+export function checkArchives(adapterModule, webDir, tolerance) {
   const flowDir = join(webDir, 'public/data/flow');
   const out = { archives: 0, checked: 0, noInputs: 0, unreadable: [], plays: 0, mismatchedPlays: 0, maxAbsDiff: 0, mismatchedGames: [], modelVersion: null };
   if (!existsSync(flowDir)) return { ...out, error: `no flow archives at ${flowDir}` };
-  const loaded = adapter.loadContext(webDir);
-  if (!loaded.ok) return { ...out, error: loaded.error };
-  const ctx = loaded.ctx;
-  out.modelVersion = ctx.modelVersion ?? null;
-  const model = adapter.makeModel(ctx);
-  const files = readdirSync(flowDir).filter((f) => f.endsWith('.json') && !f.startsWith('_')).sort();
+  const made = adapterModule.createAdapter(webDir);
+  if (!made.ok) return { ...out, error: made.error };
+  const { adapter, model } = made;
+  const contract = [...adapterProblems(adapter, ['modelInputs']), ...modelProblems(model)];
+  if (contract.length) return { ...out, error: `adapter or model breaks the layer contract: ${contract.join('; ')}` };
+  out.modelVersion = model.version;
+  const files = readdirSync(flowDir).filter(isArchiveFileName).sort();
   for (const f of files) {
     out.archives += 1;
     let a;
     try { a = JSON.parse(readFileSync(join(flowDir, f), 'utf8')); } catch (e) { out.unreadable.push(`${f}: ${e.message}`); continue; }
-    if (a.sport !== adapter.sport || !Array.isArray(a.plays) || !a.wpInputs) { out.unreadable.push(`${f}: not a ${adapter.sport} flow archive`); continue; }
-    if (a.wpInputs.margin == null || a.wpInputs.sigma == null) { out.noInputs += 1; continue; }
+    const problems = archiveProblems(a);
+    if (problems.length) { out.unreadable.push(`${f}: ${problems[0]}`); continue; }
+    if (a.sport !== adapter.sport) { out.unreadable.push(`${f}: a ${a.sport} archive, not ${adapter.sport}`); continue; }
+    if (!hasWpInputs(a.wpInputs)) { out.noInputs += 1; continue; }
     out.checked += 1;
-    const inputs = adapter.modelInputs(a, ctx);
+    const inputs = adapter.modelInputs(a);
     let bad = 0;
     let gameMax = 0;
     let first = null;
@@ -109,9 +118,7 @@ export function checkArchives(adapter, webDir, tolerance) {
       out.plays += 1;
       const got = model.homeWp(inputs[i]);
       const want = p.homeWp;
-      let diff;
-      if (got == null || want == null) diff = got === want ? 0 : Infinity;
-      else diff = Math.abs(got - want);
+      const diff = got == null || want == null ? (got === want ? 0 : Infinity) : Math.abs(got - want);
       if (diff > gameMax) gameMax = diff;
       if (diff > tolerance) {
         bad += 1;

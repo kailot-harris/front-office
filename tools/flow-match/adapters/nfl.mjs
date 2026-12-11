@@ -96,9 +96,19 @@ export function modelInputs(archive, ctx) {
   });
 }
 
-export function makeModel(ctx) {
+/** The adapter (archive side only) and the shared NFL models (situation model, else score and clock) as one SportWpModel, or `{ ok: false, error }`. */
+export function createAdapter(webDir) {
+  const r = loadContext(webDir);
+  if (!r.ok) return r;
+  const ctx = r.ctx;
   return {
-    homeWp: (x) => (x.kind === 'situation' ? situationHomeWp(x.state, ctx.model, { phase: 'in', sigma: x.sigma }) : liveHomeWp(x.input)),
+    ok: true,
+    adapter: { sport, regulationPeriods: 4, modelInputs: (game) => modelInputs(game, ctx) },
+    model: {
+      sport,
+      version: ctx.modelVersion ?? 'score_clock',
+      homeWp: (x) => (x.kind === 'situation' ? situationHomeWp(x.state, ctx.model, { phase: 'in', sigma: x.sigma }) : liveHomeWp(x.input)),
+    },
   };
 }
 

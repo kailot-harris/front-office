@@ -92,8 +92,19 @@ export function modelInputs(archive, ctx) {
 }
 
 /** The shared NBA model. */
-export function makeModel() {
-  return { homeWp: (input) => liveHomeWp(input) };
+/**
+ * The adapter (contracts.js SportFlowAdapter, archive side only) and the shared NBA model
+ * (SportWpModel) for one web directory, or `{ ok: false, error }`.
+ */
+export function createAdapter(webDir) {
+  const r = loadContext(webDir);
+  if (!r.ok) return r;
+  const ctx = r.ctx;
+  return {
+    ok: true,
+    adapter: { sport, regulationPeriods: 4, modelInputs: (game) => modelInputs(game, ctx) },
+    model: { sport, version: ctx.modelVersion ?? 'unversioned', homeWp: (input) => liveHomeWp(input) },
+  };
 }
 
 /** Shared live-model modules whose golden cases (wp/_fixtures/parity.json) are this sport's live check. */

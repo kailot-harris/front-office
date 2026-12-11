@@ -56,12 +56,13 @@ for (const sport of ['nba', 'nfl']) {
     } finally { rmSync(web, { recursive: true, force: true }); }
   });
 
-  test(`${sport}: a stored null where the shared model gives a number is a mismatch`, async () => {
+  test(`${sport}: an archive that breaks the shared format fails the sport (a lone null homeWp)`, async () => {
     const web = scratchWeb(sport, (a) => { a.plays[3].homeWp = null; return a; });
     try {
       const [r] = await runMatchCheck({ sports: [sport], webDirs: { [sport]: web } });
       assert.equal(r.passed, false);
-      assert.equal(r.archives.mismatchedPlays, 1);
+      assert.equal(r.archives.checked, 0);
+      assert.match(r.archives.unreadable[0], /plays\.3\.homeWp: missing although wpInputs are set/);
     } finally { rmSync(web, { recursive: true, force: true }); }
   });
 
