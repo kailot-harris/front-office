@@ -207,7 +207,8 @@ test('push backs up branch, stash and WIP; worktree, index and stash list unchan
   const after = remoteRefs(fx.remote);
   assert.deepEqual(nonBackup(after), nonBackup(before), 'no ref outside the backup prefix written');
   assert.equal(after.get(`${BACKUP_PREFIX}branches/feature/x`), sh(fx.work, 'rev-parse', 'feature/x'));
-  const stashRef = [...after.keys()].find((k) => k.startsWith(`${BACKUP_PREFIX}stash/0-`));
+  const stashSha = sh(fx.work, 'rev-parse', 'stash@{0}');
+  const stashRef = [...after.keys()].find((k) => k.startsWith(`${BACKUP_PREFIX}stash/${stashSha.slice(0, 12)}-`));
   assert.ok(stashRef, 'stash ref pushed');
   assert.match(stashRef, /wt-cleanup-20261210-demo/);
   assert.equal(after.get(stashRef), sh(fx.work, 'rev-parse', 'stash@{0}'));
@@ -248,6 +249,21 @@ test('push backs up branch, stash and WIP; worktree, index and stash list unchan
   assert.ok(r2.unchanged.some((x) => x.includes('/branches/')));
   assert.ok(r2.unchanged.some((x) => x.includes('/stash/')));
   assert.ok(!r2.toPush.some((p) => p.ref.includes('/branches/') || p.ref.includes('/stash/')));
+
+  // Third run after a new stash lands on top (as slot refreshes do): the old
+  // stash moves to stash@{1} but keeps its backup name, so only the new stash
+  // is pushed and nothing is pruned.
+  fs.writeFileSync(path.join(fx.work, 'newer.txt'), 'newer stash\n');
+  sh(fx.work, 'stash', 'push', '-u', '-m', 'slot-refresh-demo', '--', 'newer.txt');
+  const res3 = runBackup(cfgFor(fx), { push: true }, { now: NIGHT, runningTasks: noTasks });
+  const r3 = res3.repos[0];
+  assert.equal(r3.error, undefined, r3.error);
+  const pushedStash = r3.toPush.filter((p) => p.ref.includes('/stash/'));
+  assert.equal(pushedStash.length, 1, pushedStash.map((p) => p.ref).join(','));
+  assert.equal(pushedStash[0].sha, sh(fx.work, 'rev-parse', 'stash@{0}'));
+  assert.ok(r3.unchanged.includes(stashRef), 'older stash keeps its backup name');
+  assert.deepEqual(r3.toDelete.filter((d) => d.ref.includes('/stash/')), []);
+  assert.equal(remoteRefs(fx.remote).get(stashRef), stashSha);
 });
 
 test('prune: stale backup refs with content on the remote are deleted, only under the prefix', () => {
