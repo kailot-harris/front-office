@@ -58,6 +58,28 @@ const RowSchema = z
     sample: z.number().nonnegative(),
     required: z.number().nonnegative(),
     team_games_played: z.number().int().positive(),
+    // ZS-1 standard scores (front-office#384): the card key and the row's
+    // percentile / z in the league and position peer groups (null when unranked).
+    key: z.string().optional(),
+    percentile_league: z.number().gt(0).lt(100).nullable().optional(),
+    z_league: z.number().finite().nullable().optional(),
+    percentile_position: z.number().gt(0).lt(100).nullable().optional(),
+    z_position: z.number().finite().nullable().optional(),
+  })
+  .strict();
+
+const StandardScoreStatSchema = z
+  .object({
+    z_type: z.enum(['plain', 'log', 'sqrt', 'logit', 'normal_score']),
+    lower_is_better: z.boolean(),
+    peer_groups: z.object({
+      league: z.number().int().nonnegative(),
+      position: z.object({ G: z.number().int().nonnegative(), F: z.number().int().nonnegative(), C: z.number().int().nonnegative() }).strict(),
+    }).strict(),
+    sample_unit: z.string().min(1),
+    sample_minimum: z.number().positive().nullable(),
+    split_half_agreement: z.number().min(0).max(1).nullable(),
+    status: z.enum(['ranked', 'early_read', 'hidden', 'pending_335']),
   })
   .strict();
 
@@ -113,6 +135,12 @@ const PayloadSchema = z
       team_games: z.object({ team_id: z.array(z.string()), team: z.array(z.string()), games: z.array(z.number()) }).strict(),
       players: z.record(z.array(z.union([z.string(), z.number(), z.null()]))),
     }).strict(),
+    standard_scores: z.object({
+      convention_version: z.literal(1),
+      season: z.string().regex(/^\d{4}$/),
+      outlier_abs_z: z.number().positive(),
+      stats: z.record(StandardScoreStatSchema),
+    }).strict().optional(),
   })
   .strict();
 
@@ -203,6 +231,30 @@ describe('player_leaders.json', () => {
     const maxGames = Math.max(...tg.games);
     for (const c of DATA.cards) for (const r of c.leaders.all) expect(r.team_games_played).toBeLessThanOrEqual(maxGames);
     expect(new Set(DATA.season_totals.game_ids).size).toBe(DATA.season_totals.game_ids.length);
+  });
+
+  it('carries the standard scores on every row, the same in all and position lists, null unless ranked', () => {
+    const ss = DATA.standard_scores;
+    if (!ss) return;
+    expect(ss.season).toBe(DATA.season);
+    const F = ['percentile_league', 'z_league', 'percentile_position', 'z_position'] as const;
+    for (const c of DATA.cards) {
+      const meta = ss.stats[c.key];
+      expect(meta, c.key).toBeTruthy();
+      const byId = new Map<string, Record<string, unknown>>();
+      for (const r of c.leaders.all) byId.set(r.player_id, r);
+      for (const p of POSITIONS) {
+        for (const r of c.leaders[p]) {
+          expect(r.key, `${c.key}/${p}`).toBe(c.key);
+          for (const f of F) {
+            expect(f in r, `${c.key}/${p} ${f}`).toBe(true);
+            if (meta.status !== 'ranked') expect(r[f], `${c.key} ${f}`).toBeNull();
+          }
+          const a = byId.get(r.player_id);
+          if (a) for (const f of F) expect(r[f], `${c.key}/${p} ${r.player} ${f}`).toBe(a[f]);
+        }
+      }
+    }
   });
 
   it('carries no betting vocabulary', () => {

@@ -43,7 +43,9 @@ RUN <- c(
 #   front-office#240: landing digest updates after each game ends (slot B/C
 #             refresh re-derives today, rolls over, honours the season freeze).
 #   front-office#315: teams_index.json builder, shape, abbreviations, manifest entry.
-#   front-office#384: R/standard_scores.R, the percentile and z-score helper.
+#   front-office#384: R/standard_scores.R, the percentile and z-score helper,
+#             and its use on the leader cards, the projection table and the
+#             Clutch and Defense files.
 #   front-office#401: R/live_wp.R parity with the shared live formula, the
 #             possession reading and the per-game curve builder.
 RUN_TESTS_DIR <- c(
@@ -56,6 +58,9 @@ RUN_TESTS_DIR <- c(
   "tests/unit/test_model_benchmark_pergame.R",
   "tests/unit/test_teams_index.R",
   "tests/test_standard_scores.R",
+  "tests/test_player_leaders_standard_scores.R",
+  "tests/test_projection_standard_scores.R",
+  "tests/test_clutch_defense_standard_scores.R",
   "tests/test_live_wp.R",
   "tests/test_wpa.R"
 )

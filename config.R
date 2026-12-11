@@ -487,6 +487,19 @@ FORECAST_LEDGER_ARCHIVE_DIR          <- file.path(PROJECT_DIR, "data", "forecast
 # name, short_name and ESPN's abbreviation, written by tools/build_teams_index.R. Live all year
 # like the forecast ledger: in WEB_DATA_FILES and WEB_DATA_FILES_OFFSEASON, never a season file.
 WEB_JSON_TEAMS_INDEX                 <- file.path(WEB_DATA_DIR, "teams_index.json")
+# Percentile and z-score sidecars (ZS-1, front-office#384): the `standard_scores` block of a
+# published file that is a top-level array lives beside it as <name>.standard_scores.json
+# (the aggregator's gate 7 reads it). Written by the same stage as the data file
+# (export_web_json.R, build_clutch_dataset.R, build_defense_dataset.R), so each is a season
+# file like its data file (WEB_DATA_SEASON_FILES below), not a separate WEB_DATA_FILES entry.
+WEB_JSON_PROJECTIONS_SEASON_PLAYERS_SS <- file.path(WEB_DATA_DIR, "projections_season_players.standard_scores.json")
+WEB_JSON_CLUTCH_LEVERAGE_METRICS_SS    <- file.path(WEB_DATA_DIR, "clutch_leverage_metrics.standard_scores.json")
+WEB_JSON_DEFENSIVE_METRICS_SS          <- file.path(WEB_DATA_DIR, "defensive_metrics.standard_scores.json")
+WEB_DATA_STANDARD_SCORES_SIDECARS <- c(
+  WEB_JSON_PROJECTIONS_SEASON_PLAYERS_SS,
+  WEB_JSON_CLUTCH_LEVERAGE_METRICS_SS,
+  WEB_JSON_DEFENSIVE_METRICS_SS
+)
 
 WEB_DATA_FILES <- c(
   WEB_JSON_PROJECTIONS_SEASON_TEAMS,
@@ -600,7 +613,8 @@ WEB_DATA_LIFECYCLE_REGISTRY <- file.path(PROJECT_DIR, "data", "season_lifecycle.
 WEB_DATA_SEASON_FILES <- c(
   setdiff(basename(WEB_DATA_FILES), basename(c(WEB_JSON_FORECAST_LEDGER, WEB_JSON_TEAMS_INDEX))),
   "landing_digest.json",
-  "visual_media_index.json"
+  "visual_media_index.json",
+  basename(WEB_DATA_STANDARD_SCORES_SIDECARS)
 )
 
 # Season files whose content covers the REGULAR season only, so their coverage ends at

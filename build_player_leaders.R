@@ -43,6 +43,17 @@
 # game summary without any cache and rebuild the box-score cards with the same
 # functions. This file therefore loads jsonlite and base R only.
 #
+# STANDARD SCORES (ZS-1, front-office#384; convention docs/zscore-convention.md
+# 3.1-3.6 on front-office#344; ported from NBA_analytics#456): every leader row
+# also carries percentile_league, z_league, percentile_position and z_position,
+# computed by R/standard_scores.R over every player in the card's per-player
+# data whose sample reaches the stat's ranked minimum (split-half r >= 0.7 in
+# docs/research/leader_reliability_study_results.json, WNBA_analytics#267; a
+# season minimum equals that per-half n). That pool is not the card's own
+# (owner) minimum. Stats that are not ranked publish null for everyone. Each row
+# also names its card `key`, so a reader (and the aggregator's gate 7) can find
+# the stat in the top-level `standard_scores` block. No existing value changes.
+#
 # Set WNBA_SKIP_STAGE_AUTORUN=1 to source this file for its definitions only.
 # ==============================================================================
 
@@ -66,6 +77,15 @@ if (!exists("CACHE_DIR") || !exists("WEB_JSON_PLAYER_LEADERS") ||
     !exists("LEADERS_STUDY_SOURCE_COMMIT")) {
   source(file.path(.LEADERS_DIR, "config.R"), local = TRUE)
 }
+# Percentile and z-score convention ZS-1 (front-office#384): pure helpers.
+# Looked up beside this file, then in the working directory and PROJECT_DIR
+# (tools/refresh_live_results.R sources this file from the repo root).
+.ss_file <- file.path(unique(c(.LEADERS_DIR, getwd(), if (exists("PROJECT_DIR")) PROJECT_DIR)),
+                      "R", "standard_scores.R")
+.ss_file <- .ss_file[file.exists(.ss_file)]
+if (!length(.ss_file)) stop("build_player_leaders.R: cannot find R/standard_scores.R", call. = FALSE)
+source(.ss_file[1], local = TRUE)
+rm(.ss_file)
 
 `%||%` <- function(a, b) if (is.null(a)) b else a
 
@@ -182,6 +202,142 @@ pl_minutes_floor <- function(st) if (is.null(st$floor_min)) NA_real_ else as.num
 # required = minimum * team_games_played / 44
 pl_required <- function(minimum, team_games_played, base = LEADERS_FULL_SEASON_GAMES) {
   minimum * team_games_played / base
+}
+
+# ------------------------------------------------------------------------------
+# Standard scores (ZS-1, front-office#384)
+# ------------------------------------------------------------------------------
+# Declared z_type per card (inventory docs/zscore-inventory/wnba.md W-024..W-044).
+# Per-game counts: sqrt. Bounded rates: empirical logit, with the rate as a
+# fraction (the 0-100 rates are divided by 100) and n the player's sample in the
+# card's unit. eFG%, TS% and RAPM: plain; if the skewness check moves them, they
+# go to normal_score (eFG% and TS% can exceed 1, so logit does not apply).
+PL_SS_Z_TYPES <- c(
+  pts = "sqrt", fg3m = "sqrt", ast = "sqrt", tov = "sqrt", reb = "sqrt",
+  oreb = "sqrt", stl = "sqrt", blk = "sqrt",
+  usg_pct = "logit", fg_pct = "logit", fg3_pct = "logit", ft_pct = "logit",
+  ast_pct = "logit", tov_pct = "logit", orb_pct = "logit", drb_pct = "logit",
+  efg_pct = "plain", ts_pct = "plain",
+  orapm = "plain", drapm = "plain", total_rapm = "plain")
+PL_SS_SKEW_TRANSFORM <- "normal_score"
+PL_SS_ROW_FIELDS <- c("percentile_league", "z_league", "percentile_position", "z_position")
+
+# Rate value -> fraction for logit (0-100 rates are divided by 100).
+pl_ss_fraction <- function(st, value) {
+  if (st$kind == "rate" && !(st$key %in% c("efg_pct", "ts_pct"))) value / 100 else value
+}
+
+# The split-half study (WNBA_analytics#267). WNBA publishes no
+# leader_methodology.json; the study results file is the source of the curves.
+pl_ss_study_path <- function() {
+  cands <- file.path(unique(c(.LEADERS_DIR, getwd(), if (exists("PROJECT_DIR")) PROJECT_DIR)),
+                     "docs", "research", "leader_reliability_study_results.json")
+  hit <- cands[file.exists(cands)]
+  if (length(hit)) hit[1] else cands[1]
+}
+
+# Ranked / early-read minimums per stat, plus the split-half r at each grid
+# point, read once from the study file. NULL (every stat pending_335, all
+# fields null) when the study file is missing or unreadable.
+pl_ss_minimums <- local({
+  memo <- NULL
+  function(path = pl_ss_study_path(), refresh = FALSE) {
+    if (!refresh && !is.null(memo) && identical(memo$path, path)) return(memo$value)
+    value <- tryCatch({
+      if (!file.exists(path)) stop("missing ", path)
+      m <- jsonlite::fromJSON(path, simplifyVector = FALSE)
+      mins <- derive_reliability_minimums(m)
+      curves <- list()
+      for (key in names(m$stats)) curves[[key]] <- ss_curve_df(m$stats[[key]]$split_half, key)
+      if (!is.null(m$rapm) && isTRUE(m$rapm$available)) {
+        for (meas in unique(vapply(m$rapm$thresholds, `[[`, character(1), "measure"))) {
+          pts <- Filter(function(t) identical(t$measure, meas), m$rapm$thresholds)
+          curves[[meas]] <- data.frame(
+            n = vapply(pts, function(t) as.numeric(t$lo), numeric(1)),
+            r = vapply(pts, function(t) if (is.null(t$r)) NA_real_ else as.numeric(t$r), numeric(1)))
+        }
+      }
+      list(minimums = mins, curves = curves)
+    }, error = function(e) {
+      message(">>> [LEADERS] standard scores: no reliability minimums (", conditionMessage(e),
+              "); every stat is pending_335")
+      NULL
+    })
+    memo <<- list(path = path, value = value)
+    value
+  }
+})
+
+# Percentile / z for every candidate row of one card, and the stat's entry in
+# the standard_scores block. `cand` needs value, sample and position (NULL or
+# no rows: nobody qualifies). Returns list(scores = data.frame aligned with
+# cand, meta = standard_score_stat_meta()).
+pl_standard_scores <- function(st, cand, ss = pl_ss_minimums()) {
+  n <- if (is.null(cand)) 0L else nrow(cand)
+  mrow <- if (is.null(ss)) NULL else ss$minimums[ss$minimums$key == st$key, , drop = FALSE]
+  if (!is.null(mrow) && !nrow(mrow)) mrow <- NULL
+  ranked_min <- if (is.null(mrow)) NA_real_ else mrow$ranked_minimum
+  declared <- PL_SS_Z_TYPES[[st$key]]
+  x <- if (n) pl_ss_fraction(st, as.numeric(cand$value)) else numeric(0)
+  x[!is.finite(x)] <- NA_real_
+  sample <- if (n) as.numeric(cand$sample) else numeric(0)
+  pos <- if (n) pl_position_group(cand$position) else character(0)
+  # A logit rate outside [0, 1] (possible for a constructed rate on a tiny
+  # sample) cannot use the empirical logit: such a stat moves to normal_score.
+  qual <- !is.na(x) & !is.na(sample) & !is.na(ranked_min) & sample >= ranked_min
+  if (declared == "logit" && any(qual & (x < 0 | x > 1))) declared <- "normal_score"
+  res <- if (n) {
+    standard_scores(x, position = pos, sample = sample, sample_minimum = ranked_min,
+                    declared = declared, skew_transform = PL_SS_SKEW_TRANSFORM,
+                    attempts = if (declared == "logit") sample else NULL)
+  } else {
+    list(scores = data.frame(percentile_league = numeric(0), z_league = numeric(0),
+                             percentile_position = numeric(0), z_position = numeric(0)),
+         z_type = list(z_type = declared),
+         peer_groups = list(league = 0L, position = setNames(as.list(rep(0L, 3L)), SS_WNBA_POSITIONS)))
+  }
+  status <- reliability_status(sample, ranked_min,
+                               if (is.null(mrow)) NA_real_ else mrow$early_read_minimum)
+  scores <- apply_reliability(res$scores, status)
+  meta <- standard_score_stat_meta(
+    z_type = res$z_type$z_type, lower_is_better = st$lower_is_better,
+    peer_groups = res$peer_groups, sample_unit = st$unit, minimums = mrow)
+  if (!is.null(ss) && !is.null(mrow) && !is.na(meta$sample_minimum)) {
+    cv <- ss$curves[[st$key]]
+    r <- if (is.null(cv)) numeric(0) else cv$r[!is.na(cv$n) & cv$n == meta$sample_minimum]
+    if (length(r) && !is.na(r[1])) meta$split_half_agreement <- r[1]
+  }
+  list(scores = scores, meta = meta)
+}
+
+# A card copied through from a published file (the evening refresh's RAPM
+# cards) keeps its rows as they are; rows written before ZS-1 get `key` and
+# null fields so every row has the same shape.
+pl_ss_fill_rows <- function(cd) {
+  if (is.null(cd$leaders)) return(cd)
+  for (p in names(cd$leaders)) {
+    cd$leaders[[p]] <- lapply(cd$leaders[[p]], function(r) {
+      if (is.null(r$key)) r$key <- cd$key
+      for (f in PL_SS_ROW_FIELDS) if (!(f %in% names(r))) r[f] <- list(NA_real_)
+      r
+    })
+  }
+  cd
+}
+
+# The standard_scores block for a list of cards. A card built in this run holds
+# its entry in `ss_meta`; a card copied through from a published file takes its
+# entry from `prev_stats`, or, if that has none, an entry computed with no
+# candidates.
+pl_standard_scores_block <- function(cards, season_lbl, prev_stats = NULL) {
+  stats <- list()
+  for (cd in cards) {
+    meta <- cd$ss_meta
+    if (is.null(meta)) meta <- prev_stats[[cd$key]]
+    if (is.null(meta)) meta <- pl_standard_scores(PL_STATS[[cd$key]], NULL)$meta
+    stats[[cd$key]] <- meta
+  }
+  build_standard_scores_block(season_lbl, stats)$standard_scores
 }
 
 # ------------------------------------------------------------------------------
@@ -353,26 +509,37 @@ pl_rank_rows <- function(df, lower_is_better) {
   df
 }
 
-.pl_leader_list <- function(df, n = PL_TOP_N) {
+.pl_leader_list <- function(df, key, n = PL_TOP_N) {
   df <- utils::head(df, n)
   lapply(seq_len(nrow(df)), function(i) list(
     rank = df$rank[i], player_id = df$player_id[i], player = df$player[i],
     team = df$team[i], position = if (is.na(df$position[i])) NULL else df$position[i],
     position_group = if (is.na(df$position_group[i])) NULL else df$position_group[i],
     value = .pl_round(df$value[i]), sample = .pl_round(df$sample[i], 1L),
-    required = .pl_round(df$required[i], 1L), team_games_played = df$team_games_played[i]))
+    required = .pl_round(df$required[i], 1L), team_games_played = df$team_games_played[i],
+    key = key,
+    percentile_league = .pl_ss_num(df, "percentile_league", i),
+    z_league = .pl_ss_num(df, "z_league", i),
+    percentile_position = .pl_ss_num(df, "percentile_position", i),
+    z_position = .pl_ss_num(df, "z_position", i)))
 }
+
+# One standard-score field of row i (NA, written as null, when absent).
+.pl_ss_num <- function(df, col, i) if (col %in% names(df)) df[[col]][i] else NA_real_
 
 # Assemble a card from a candidate frame (player_id, player, team, position,
 # value, sample, team_games_played) for stat `st`.
 pl_card <- function(st, cand, through_date, through_date_null_reason = NULL,
-                    unavailable_reason = NULL) {
+                    unavailable_reason = NULL, ss_minimums = pl_ss_minimums()) {
   minimum <- pl_minimum(st)
   if (is.null(cand) || !nrow(cand)) cand <- data.frame(player_id = character(0), player = character(0),
     team = character(0), position = character(0), value = numeric(0), sample = numeric(0),
     team_games_played = numeric(0), stringsAsFactors = FALSE)
   cand$required <- pl_required(minimum, cand$team_games_played)
   cand$position_group <- pl_position_group(cand$position)
+  # Standard scores over the whole per-player pool (not only the card's qualifiers).
+  ss <- pl_standard_scores(st, cand, ss_minimums)
+  for (f in PL_SS_ROW_FIELDS) cand[[f]] <- ss$scores[[f]]
   floor_min <- pl_minutes_floor(st)
   keep <- is.finite(cand$value) & is.finite(cand$required) & cand$sample >= cand$required
   if (!is.na(floor_min)) {
@@ -386,7 +553,7 @@ pl_card <- function(st, cand, through_date, through_date_null_reason = NULL,
     sub <- if (p == "all") q else q[!is.na(q$position_group) & q$position_group == p, , drop = FALSE]
     if (p != "all" && nrow(sub)) sub$rank <- as.integer(rank(
       if (st$lower_is_better) round(sub$value, 4) else -round(sub$value, 4), ties.method = "min"))
-    leaders[[p]] <- .pl_leader_list(sub)
+    leaders[[p]] <- .pl_leader_list(sub, st$key)
     counts[[p]] <- nrow(sub)
   }
   empty <- nrow(q) == 0L
@@ -404,7 +571,10 @@ pl_card <- function(st, cand, through_date, through_date_null_reason = NULL,
       sprintf("No player has reached the scaled minimum yet (%s %s%s over a full season, scaled by team games played).",
               format(minimum, big.mark = ","), PL_UNIT_LABELS[[st$unit]],
               if (is.na(floor_min)) "" else sprintf(" and %s minutes", format(floor_min, big.mark = ",")))),
-    candidates = nrow(cand), qualified_count = counts, leaders = leaders)
+    candidates = nrow(cand), qualified_count = counts, leaders = leaders,
+    # Internal: this card's standard_scores block entry; pl_build_payload moves
+    # it into the block and drops it from the card.
+    ss_meta = ss$meta)
 }
 
 # Box-score cards (everything except impact) from season totals.
@@ -554,12 +724,15 @@ pl_methods <- function() {
 .pl_cols <- function(df) lapply(as.list(df), function(x) I(if (is.numeric(x)) round(x, 4) else x))
 
 pl_build_payload <- function(totals, team_games, game_ids, impact_cards, sources,
-                             now = Sys.time(), season = CURRENT_SEASON) {
+                             now = Sys.time(), season = CURRENT_SEASON,
+                             prev_standard_scores = NULL) {
   through <- if (nrow(totals)) max(totals$last_game_date, na.rm = TRUE) else NULL
   box <- pl_box_cards(totals, team_games, through)
   all_cards <- c(box, impact_cards)
   order_keys <- names(PL_STATS)
   cards <- unname(all_cards[order_keys[order_keys %in% names(all_cards)]])
+  ss_block <- pl_standard_scores_block(cards, as.character(season), prev_standard_scores)
+  cards <- lapply(cards, function(cd) { cd$ss_meta <- NULL; pl_ss_fill_rows(cd) })
   tg <- team_games[order(team_games$team), , drop = FALSE]
   list(
     schema_version = PL_SCHEMA_VERSION,
@@ -576,7 +749,8 @@ pl_build_payload <- function(totals, team_games, game_ids, impact_cards, sources
                            "team games played and the game ids included, so the evening refresh can add new games."),
       game_ids = I(sort(unique(as.character(game_ids)))),
       team_games = .pl_cols(tg),
-      players = .pl_cols(totals[order(totals$player_id), , drop = FALSE])))
+      players = .pl_cols(totals[order(totals$player_id), , drop = FALSE])),
+    standard_scores = ss_block)
 }
 
 pl_json_text <- function(payload) {
@@ -721,7 +895,8 @@ pl_refresh_leaders <- function(path, matchups, fetch_summary = pl_espn_fetch_sum
   sources$evening_refresh <- sprintf("%d game(s) added from ESPN's public game summary by tools/refresh_live_results.R", length(batches))
   season <- suppressWarnings(as.integer(payload$season))
   if (is.na(season)) season <- CURRENT_SEASON
-  out <- pl_build_payload(players, team_games, c(tot$game_ids, ids[new]), impact, sources, now = now, season = season)
+  out <- pl_build_payload(players, team_games, c(tot$game_ids, ids[new]), impact, sources, now = now, season = season,
+                          prev_standard_scores = payload$standard_scores$stats)
   pl_write_payload(out, path)
   list(status = "updated", n_games = length(batches), file = path)
 }
