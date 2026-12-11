@@ -106,7 +106,7 @@ uses these yet; each phase issue wires them in.
 
 - `freshness.js` (no React, no imports; types in `freshness.d.ts`): `payloadGeneratedAt(...payloads)`
   (latest `generated_at` / `generatedAt`, array rows included), `formatUpdatedStamp()`
-  ("2026-12-08 14:09 UTC", date-only stays date-only), `freshnessState()`, `describeAge()`, `staleNote()`.
+  ("2026-12-08", the UTC date only; the full stamp stays in `<time dateTime>`), `freshnessState()`, `describeAge()`, `staleNote()`.
 - `STALE_AFTER_HOURS` is 26, the limit of the live-site freshness alert (`tools/check_live_freshness.mjs`,
   #411). Off-season (`season_state` "offseason" in the sport's `landing_digest.json`) is never stale.
 - `DataFreshness.tsx`: `<DataFreshness generatedAt source seasonState />` under the page's h1, in the main

@@ -18,10 +18,10 @@ const T = Date.parse(AT);
 const H = 3_600_000;
 
 describe('DataFreshness', () => {
-  it('shows "Updated <UTC time> · Source: <source>" from the payload stamp', () => {
+  it('shows "Updated <UTC date> · Source: <source>" from the payload stamp', () => {
     render(<DataFreshness generatedAt={AT} source="nflverse" nowMs={T + H} />);
     const line = screen.getByTestId('data-freshness');
-    expect(line.textContent).toBe('Updated 2026-12-08 14:09 UTC · Source: nflverse');
+    expect(line.textContent).toBe('Updated 2026-12-08 · Source: nflverse');
     expect(line.querySelector('time')?.getAttribute('dateTime')).toBe(AT);
     expect(line.getAttribute('data-stale')).toBe('false');
   });
@@ -40,7 +40,7 @@ describe('DataFreshness', () => {
     expect(line.getAttribute('data-stale')).toBe('true');
     expect(screen.getByTestId('data-freshness-stale').textContent).toBe('2 days old, a daily update was missed');
     expect(line.textContent).toBe(
-      'Updated 2026-12-08 14:09 UTC · Source: ESPN via hoopR · 2 days old, a daily update was missed',
+      'Updated 2026-12-08 · Source: ESPN via hoopR · 2 days old, a daily update was missed',
     );
   });
 
@@ -58,9 +58,9 @@ describe('DataFreshness', () => {
     expect(html).not.toContain('daily update was missed');
   });
 
-  it('shows the time alone when the source is unknown', () => {
+  it('shows the date alone when the source is unknown', () => {
     render(<DataFreshness generatedAt={AT} source={null} nowMs={T + H} />);
-    expect(screen.getByTestId('data-freshness').textContent).toBe('Updated 2026-12-08 14:09 UTC');
+    expect(screen.getByTestId('data-freshness').textContent).toBe('Updated 2026-12-08');
   });
 
   it('uses the caller\'s classes and test id', () => {

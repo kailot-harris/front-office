@@ -1,8 +1,8 @@
 /**
  * Freshness and source line for data pages (front-office#267, humanity rubric D4).
  *
- *   Updated 2026-12-08 05:38 UTC · Source: ESPN via hoopR
- *   Updated 2026-12-08 14:09 UTC · Source: ESPN via hoopR · 2 days old, a daily update was missed
+ *   Updated 2026-12-08 · Source: ESPN via hoopR
+ *   Updated 2026-12-08 · Source: ESPN via hoopR · 2 days old, a daily update was missed
  *
  * Framework-free ES module with no imports (like liveBudget.js), so the plain-HTML landing page
  * could load it too. Types live in freshness.d.ts beside this file. The React line is
@@ -53,8 +53,9 @@ const pad = (n) => String(n).padStart(2, '0');
 const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
- * 'YYYY-MM-DD HH:MM UTC' from an ISO timestamp, 'YYYY-MM-DD' for a date-only value (no time of
- * day is invented), or null when it does not parse.
+ * 'YYYY-MM-DD', the UTC date of the payload stamp, or null when it does not parse. The line
+ * shows the date only (owner, 2026-12-11: "just the date"); the full timestamp stays in the
+ * <time dateTime> attribute and the stale check still uses it. A date-only value is kept as is.
  */
 export function formatUpdatedStamp(generatedAt) {
   const iso = asIso(generatedAt);
@@ -63,8 +64,7 @@ export function formatUpdatedStamp(generatedAt) {
   if (Number.isNaN(t)) return null;
   const d = new Date(t);
   const day = `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
-  if (DATE_ONLY.test(iso)) return day;
-  return `${day} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} UTC`;
+  return DATE_ONLY.test(iso) ? iso : day;
 }
 
 /** True only for the one season_state that means nothing is published daily. */

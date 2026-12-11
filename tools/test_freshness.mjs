@@ -21,9 +21,11 @@ test('the stale limit is the live-site freshness alert limit (front-office#411)'
   if (src) assert.match(src, /DEFAULT_MAX_AGE_HOURS = 26\b/);
 });
 
-test('formatUpdatedStamp: UTC minutes, date-only kept date-only, junk is null', () => {
-  assert.equal(f.formatUpdatedStamp('2026-12-08T14:09:31Z'), '2026-12-08 14:09 UTC');
-  assert.equal(f.formatUpdatedStamp('2026-12-08T09:09:31-05:00'), '2026-12-08 14:09 UTC');
+test('formatUpdatedStamp: the UTC date only, date-only kept as is, junk is null', () => {
+  assert.equal(f.formatUpdatedStamp('2026-12-08T14:09:31Z'), '2026-12-08');
+  assert.equal(f.formatUpdatedStamp('2026-12-08T09:09:31-05:00'), '2026-12-08');
+  // 21:30 in New York is already the next day in UTC: the UTC date is shown.
+  assert.equal(f.formatUpdatedStamp('2026-12-10T21:30:00-05:00'), '2026-12-11');
   assert.equal(f.formatUpdatedStamp('2026-10-31'), '2026-10-31');
   for (const bad of [null, undefined, '', '  ', 'not a date', 42]) assert.equal(f.formatUpdatedStamp(bad), null);
 });

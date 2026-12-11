@@ -6,7 +6,7 @@ export declare const STALE_AFTER_HOURS: number;
 /** The latest generated_at / generatedAt among the payloads (array payloads: each row). */
 export declare function payloadGeneratedAt(...payloads: unknown[]): string | null;
 
-/** 'YYYY-MM-DD HH:MM UTC', 'YYYY-MM-DD' for a date-only value, or null. */
+/** 'YYYY-MM-DD' (the UTC date of the stamp), or null. */
 export declare function formatUpdatedStamp(generatedAt: string | null | undefined): string | null;
 
 export declare function isOffseason(seasonState: string | null | undefined): boolean;
