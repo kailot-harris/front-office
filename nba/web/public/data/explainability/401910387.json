@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910387",
-  "generated_at": "2026-12-11T07:35:41Z",
+  "generated_at": "2026-12-11T23:26:48Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 16.04,
-    "predicted_home_win_prob": 0.9122,
-    "sigma_game": 11.8413,
+    "predicted_margin": 15.97,
+    "predicted_home_win_prob": 0.9112,
+    "sigma_game": 11.8434,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -23,8 +23,8 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": 2.1,
-        "detail": "20% Shot/Fatigue blend (DEN +3.05 vs WAS -7.43)"
+        "points": 2.02,
+        "detail": "20% Shot/Fatigue blend (DEN +3.01 vs WAS -7.11)"
       },
       {
         "key": "embeddings",
@@ -47,7 +47,7 @@
       {
         "key": "rounding",
         "label": "Component rounding",
-        "points": -0.02,
+        "points": -0.01,
         "detail": "2-decimal component rounding residual"
       }
     ],
@@ -100,8 +100,8 @@
         {
           "feature": "diff_roll_dreb",
           "label": "18-Game Defensive Rebound Diff",
-          "feature_value": -1.3889,
-          "z_score": -0.4552,
+          "feature_value": -1.4444,
+          "z_score": -0.4734,
           "shap_log_odds": -0.07076,
           "shap_prob_approx": -0.0175
         },
@@ -116,8 +116,8 @@
         {
           "feature": "diff_roll_tovp",
           "label": "18-Game Turnover Rate Diff",
-          "feature_value": -0.0037,
-          "z_score": -0.2164,
+          "feature_value": -0.0041,
+          "z_score": -0.2408,
           "shap_log_odds": 0.03278,
           "shap_prob_approx": 0.0081
         },
@@ -164,8 +164,8 @@
         {
           "feature": "diff_roll_ast",
           "label": "18-Game Assists Diff",
-          "feature_value": 2.7778,
-          "z_score": 0.847,
+          "feature_value": 2.7222,
+          "z_score": 0.8303,
           "shap_log_odds": -0.00084,
           "shap_prob_approx": -0.0002
         }

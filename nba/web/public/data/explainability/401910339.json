@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910339",
-  "generated_at": "2026-12-11T07:35:41Z",
+  "generated_at": "2026-12-11T23:26:48Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 8.74,
-    "predicted_home_win_prob": 0.769,
-    "sigma_game": 11.8847,
+    "predicted_margin": 8.72,
+    "predicted_home_win_prob": 0.7684,
+    "sigma_game": 11.8844,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -23,8 +23,8 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": 1.51,
-        "detail": "20% Shot/Fatigue blend (DEN +3.05 vs MEM -4.48)"
+        "points": 1.49,
+        "detail": "20% Shot/Fatigue blend (DEN +3.01 vs MEM -4.46)"
       },
       {
         "key": "embeddings",
@@ -62,41 +62,41 @@
         {
           "feature": "diff_roll_tovp",
           "label": "18-Game Turnover Rate Diff",
-          "feature_value": -0.0196,
-          "z_score": -1.1037,
-          "shap_log_odds": 0.29586,
-          "shap_prob_approx": 0.0712
+          "feature_value": -0.0201,
+          "z_score": -1.128,
+          "shap_log_odds": 0.29727,
+          "shap_prob_approx": 0.0716
         },
         {
           "feature": "diff_roll_ts",
           "label": "18-Game True Shooting Diff",
           "feature_value": 0.0149,
           "z_score": 0.4712,
-          "shap_log_odds": 0.2222,
-          "shap_prob_approx": 0.0539
+          "shap_log_odds": 0.22514,
+          "shap_prob_approx": 0.0546
         },
         {
           "feature": "diff_roll_dreb",
           "label": "18-Game Defensive Rebound Diff",
-          "feature_value": -1,
-          "z_score": -0.3277,
-          "shap_log_odds": -0.11469,
-          "shap_prob_approx": -0.0284
+          "feature_value": -1.0556,
+          "z_score": -0.346,
+          "shap_log_odds": -0.11702,
+          "shap_prob_approx": -0.029
         },
         {
           "feature": "diff_fatigue_index",
           "label": "Schedule Fatigue Index Diff",
           "feature_value": 1,
           "z_score": 0.9247,
-          "shap_log_odds": -0.05699,
-          "shap_prob_approx": -0.0141
+          "shap_log_odds": -0.05867,
+          "shap_prob_approx": -0.0145
         },
         {
           "feature": "diff_roll_pts",
           "label": "18-Game Scoring Diff (PPG)",
           "feature_value": 3.5556,
           "z_score": 0.5175,
-          "shap_log_odds": -0.05306,
+          "shap_log_odds": -0.05279,
           "shap_prob_approx": -0.0131
         },
         {
@@ -136,16 +136,16 @@
           "label": "18-Game eFG% Diff",
           "feature_value": 0.0098,
           "z_score": 0.3002,
-          "shap_log_odds": -0.01359,
+          "shap_log_odds": -0.01375,
           "shap_prob_approx": -0.0034
         },
         {
           "feature": "diff_roll_ast",
           "label": "18-Game Assists Diff",
-          "feature_value": 1.9444,
-          "z_score": 0.5967,
-          "shap_log_odds": -0.01188,
-          "shap_prob_approx": -0.0029
+          "feature_value": 1.8889,
+          "z_score": 0.58,
+          "shap_log_odds": -0.01241,
+          "shap_prob_approx": -0.0031
         },
         {
           "feature": "diff_roll_blk",
@@ -160,7 +160,7 @@
           "label": "Days Rest Diff",
           "feature_value": 0,
           "z_score": -0.102,
-          "shap_log_odds": -0.00571,
+          "shap_log_odds": -0.00562,
           "shap_prob_approx": -0.0014
         }
       ]

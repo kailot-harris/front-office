@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910495",
-  "generated_at": "2026-12-11T07:35:41Z",
+  "generated_at": "2026-12-11T23:26:48Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 10.88,
-    "predicted_home_win_prob": 0.8205,
-    "sigma_game": 11.8625,
+    "predicted_margin": 10.81,
+    "predicted_home_win_prob": 0.8188,
+    "sigma_game": 11.8687,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -23,8 +23,8 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": 1.03,
-        "detail": "20% Shot/Fatigue blend (DEN +3.05 vs DAL -2.11)"
+        "points": 0.96,
+        "detail": "20% Shot/Fatigue blend (DEN +3.01 vs DAL -1.78)"
       },
       {
         "key": "embeddings",
@@ -84,8 +84,8 @@
         {
           "feature": "diff_roll_tovp",
           "label": "18-Game Turnover Rate Diff",
-          "feature_value": -0.0113,
-          "z_score": -0.6407,
+          "feature_value": -0.0117,
+          "z_score": -0.6651,
           "shap_log_odds": 0.16168,
           "shap_prob_approx": 0.0394
         },
@@ -100,8 +100,8 @@
         {
           "feature": "diff_roll_dreb",
           "label": "18-Game Defensive Rebound Diff",
-          "feature_value": 1.2222,
-          "z_score": 0.4003,
+          "feature_value": 1.1667,
+          "z_score": 0.3821,
           "shap_log_odds": 0.04935,
           "shap_prob_approx": 0.0121
         },
@@ -156,8 +156,8 @@
         {
           "feature": "diff_roll_ast",
           "label": "18-Game Assists Diff",
-          "feature_value": 1.2778,
-          "z_score": 0.3965,
+          "feature_value": 1.2222,
+          "z_score": 0.3798,
           "shap_log_odds": -0.00523,
           "shap_prob_approx": -0.0013
         },
