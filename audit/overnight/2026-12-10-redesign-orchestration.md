@@ -39,11 +39,14 @@ The owner approved every merge below in this lane's session. All of them went th
 | NFL_analytics#372 | Live-card team codes sized to 24x24; the phone tap-target test failed on game days and blocked #364 | `59809fc2` |
 | NFL_analytics#364 | #357, same as NBA | `6d9fd848` |
 | MLB-Analytics#251 | #357, same as NBA; a restored ledger is listed as held back by assertions A, F and H instead of stale (review asked) | `58c70185` |
+| front-office#397 | #357: gates 5 and 6 hold back only the failing sport at deploy; the others publish. Merged on the owner's approval after ORCH confirmed the WNBA#362 deploy. First deploy with it: run 48706474976 at `a5ccf34a`, all four sports built, none held back, `release-latest` and the four `release-<sport>-latest` tags at `a5ccf34a`; live NBA, MLB, WNBA and NFL probe stamps match aggregator main | `1cafb3c2` |
+| NBA_analytics#475 | #383: Players hub switcher (Raw default with today's 43-player outlier set; Percentile and z-score views use the position rule, abs(z) >= 2 on projected PRA). Merged by the z-score session on the owner's approval; live in deploy run 48705215913 | `528bbfe3` |
 
 Each merge into the aggregator `main` deployed the site (#345, #347, #361, #366, #367, #369 and #371).
 
 ## Open, approved to merge on green
 
+- **NBA_analytics#481, switcher on the Clutch and Defense pages (#383).** Owner approved merge on green; the z-score session's merge script is waiting on CI at `a80eabbd`. Only two defence stats are ranked; Spatial is not in it.
 - **front-office#370, shared `<style>` hydration fix.** NBA, WNBA and MLB have the synced copy; NFL gets it in NFL_analytics#359 (live NFL team pages throw React #418/#425 until then). MLB's copy already includes the detail-panel widen toggle from another session's shared-UI release (MLB-Analytics#245, stacked on #370), so MLB will differ from `shared-ui/` until that release's aggregator PR merges. Merges after the subtree pull brings all four mirrors in line.
 - **#329, the duplicate NBA sidebar entry.** Not started yet.
 
