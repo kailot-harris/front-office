@@ -56,8 +56,14 @@ word as an example there), splits snake_case, camelCase, hyphens and
 slashes, and matches whole words. Keep this list and the lists in the gate
 in sync. Tests: `node tools/test_predeploy_betting_terms.mjs`.
 
-Contract gates in the same script (hard gates; one sport's bad file blocks
-the whole deploy, so sport repos should run these checks before pushing):
+Contract gates in the same script. Gates 5 and 6 hold back only the failing
+sport at deploy (owner decision 2026-12-10, #357): `deploy.yml` sets
+`PREDEPLOY_HOLD_BACK=1`, rebuilds that sport from its tag
+`release-<sport>-latest` (its last good deploy) and publishes the others.
+Every sport failing still blocks, and so does any failure in the pull-request
+check or a local run (hold-back off). Gate 7 and gates 1-4 block the whole
+deploy. Tests: `node tools/test_predeploy_hold_back.mjs`. Sport repos should
+still run these checks before pushing:
 
 - Gate 5, forecast ledger (#298): `scripts/forecast_ledger_check.mjs`,
   schema `schemas/forecast_ledger.schema.json`, doc `docs/forecast-ledger.md`.

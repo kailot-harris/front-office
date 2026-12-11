@@ -28,6 +28,8 @@ import { DetailPanel } from '@/components/fo-shared/DetailPanel';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import type { Matchup, ProjectionBasis } from '@/lib/matchupTypes';
+import { LiveResultStrip } from '@/components/live/LiveResultStrip';
+import { committedPick } from '@/lib/live/cardState';
 import type { GameContext, SeriesContext, FinalsContext } from './gameContext';
 
 /** How each projection basis is named; the same wording MatchupCard uses. */
@@ -317,6 +319,21 @@ export interface GamePanelProps {
 export const GamePanel: React.FC<GamePanelProps> = ({ game, context }) => (
   <div className="flex flex-col gap-4 min-w-0" data-testid="game-panel">
     <Header game={game} />
+    {/* ESPN's live score, or its final before the published data has it (front-office#351). */}
+    {!game.is_completed && (
+      <LiveResultStrip
+        testId="game-panel-live"
+        games={[
+          {
+            game_id: game.game_id,
+            game_date: game.game_date,
+            home_team: game.home_team,
+            away_team: game.away_team,
+            predicted_winner: committedPick(game),
+          },
+        ]}
+      />
+    )}
     <ResultSection game={game} />
     <ProjectionSection game={game} />
     {context?.series && <SeriesSection ctx={context.series} />}

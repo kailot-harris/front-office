@@ -1,0 +1,57 @@
+{
+  "standard_scores": {
+    "convention_version": 1,
+    "season": "2026",
+    "outlier_abs_z": 2,
+    "stats": {
+      "clutchFgPct": {
+        "z_type": "logit",
+        "lower_is_better": false,
+        "peer_groups": {
+          "league": 0,
+          "position": {
+            "G": 0,
+            "F": 0,
+            "C": 0
+          }
+        },
+        "sample_unit": "clutch_fga",
+        "sample_minimum": null,
+        "split_half_agreement": null,
+        "status": "pending_335"
+      },
+      "clutchPpp": {
+        "z_type": "plain",
+        "lower_is_better": false,
+        "peer_groups": {
+          "league": 0,
+          "position": {
+            "G": 0,
+            "F": 0,
+            "C": 0
+          }
+        },
+        "sample_unit": "clutch_scoring_plays",
+        "sample_minimum": null,
+        "split_half_agreement": null,
+        "status": "pending_335"
+      },
+      "clutchPoints": {
+        "z_type": "sqrt",
+        "lower_is_better": false,
+        "peer_groups": {
+          "league": 0,
+          "position": {
+            "G": 0,
+            "F": 0,
+            "C": 0
+          }
+        },
+        "sample_unit": "clutch_fga",
+        "sample_minimum": null,
+        "split_half_agreement": null,
+        "status": "pending_335"
+      }
+    }
+  }
+}

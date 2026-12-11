@@ -327,6 +327,16 @@ index_df <- bind_rows(passing_index) %>%
   arrange(team, desc(total_passes), player_name)
 
 write_json(index_df, index_path, auto_unbox = TRUE, pretty = TRUE, null = "null")
+# Percentile and z-score fields (front-office#386): added to the file just
+# written; existing keys are never changed. A failure leaves the file as written.
+local({
+  f <- file.path(unique(c(if (exists("PROJECT_DIR")) PROJECT_DIR, getwd())), "R", "players_standard_scores.R")
+  f <- f[file.exists(f)]
+  if (length(f)) {
+    sys.source(f[1], envir = globalenv())
+    ps_attach_published("passing", index_path)
+  } else message(">>> [STANDARD SCORES] R/players_standard_scores.R not found; fields not added")
+})
 cat(sprintf(">>> Wrote passing catalog with %d QBs to %s\n", nrow(index_df), index_path))
 
 # 8. Save passing metadata

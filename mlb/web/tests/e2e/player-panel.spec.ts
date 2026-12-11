@@ -32,6 +32,19 @@ const fullPlayer =
 const noDnaPlayer = projections.find((p) => !dnaIds.has(p.player_id));
 
 const panel = (page: Page) => page.getByTestId('detail-panel');
+
+/**
+ * Waits until the panel has loaded this player, so the assertions after it
+ * check content rather than race the load. A deep link opens the panel only
+ * after hydration, and the panel then fetches and joins every player file
+ * (loadPlayerPayloads); on a busy CI runner that can take longer than the
+ * 5 s an expect() polls. The panel body is rendered with data-player-id only
+ * once the player is built, so it is the panel's own ready signal. waitFor()
+ * is bounded by the test timeout, like a navigation.
+ */
+async function waitForPlayerPanel(page: Page, playerId: string): Promise<void> {
+  await panel(page).locator(`[data-testid="player-panel"][data-player-id="${playerId}"]`).waitFor();
+}
 const playerParam = (page: Page) => new URL(page.url()).searchParams.get('player');
 const tableOpener = (page: Page) => page.getByTestId('players-row').first().locator('[data-player-open]').first();
 
@@ -116,6 +129,7 @@ test.describe('player detail panel', () => {
   test('a player with no DNA profile gets the panel without that section', async ({ page }) => {
     test.skip(!noDnaPlayer, 'every player has a DNA profile');
     await page.goto(`/players/?player=${noDnaPlayer!.player_id}`, { waitUntil: 'networkidle' });
+    await waitForPlayerPanel(page, noDnaPlayer!.player_id);
     await expect(panel(page).getByTestId('player-section-rating')).toBeVisible();
     await expect(panel(page).getByTestId('player-section-dna')).toHaveCount(0);
   });
@@ -155,6 +169,7 @@ test.describe('player detail panel', () => {
     test.setTimeout(120_000);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(`/players/?player=${fullPlayer.player_id}`, { waitUntil: 'networkidle' });
+    await waitForPlayerPanel(page, fullPlayer.player_id);
     await expect(panel(page).getByTestId('player-panel')).toBeVisible();
     await expect(panel(page).getByTestId('player-section-spatial').locator('svg').first()).toBeVisible();
 
@@ -177,6 +192,7 @@ test.describe('player detail panel', () => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(`/players/?player=${fullPlayer.player_id}`, { waitUntil: 'networkidle' });
+    await waitForPlayerPanel(page, fullPlayer.player_id);
     await expect(panel(page).getByTestId('player-panel')).toBeVisible();
     await expect(panel(page).getByTestId('player-section-spatial').locator('svg').first()).toBeVisible();
     await expect

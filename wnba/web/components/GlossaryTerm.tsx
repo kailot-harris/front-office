@@ -27,7 +27,7 @@ export const GLOSSARY: Record<string, GlossaryDefinition> = {
   percentileRange: {
     term: 'Percentile Range (p10-p90)',
     definition:
-      "The spread between a team's 10th- and 90th-percentile simulated win totals — a wider range means a less predictable season.",
+      "The gap between a team's 10th- and 90th-percentile simulated win totals — a wider range means a less predictable season.",
   },
   playoffProb: {
     term: 'Playoff Probability',
@@ -45,7 +45,7 @@ export const GLOSSARY: Record<string, GlossaryDefinition> = {
   marginSigma: {
     term: 'Margin σ',
     definition:
-      'Standard deviation of single-game score differentials around the expected margin. Converts point spreads into win probabilities via the normal CDF.',
+      'Standard deviation of single-game score differentials around the expected margin. Turns an expected margin into a win probability via the normal CDF.',
   },
   netRatingMargin: {
     term: 'Net Rating Margin',

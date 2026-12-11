@@ -26,6 +26,82 @@ const wins = num.min(0).max(162);
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 // ----------------------------------------------------------------------------
+// 0. ZS-1 percentile / z-score fields and block (front-office#385; the full
+//    rules are checked by the aggregator's gate 7, scripts/standard_scores_check.mjs)
+// ----------------------------------------------------------------------------
+/** A published percentile: (0, 100), 1 dp; null when not ranked. */
+export const ssPercentile = z
+  .number()
+  .finite()
+  .gt(0)
+  .lt(100)
+  .refine((v) => Math.abs(v * 10 - Math.round(v * 10)) < 1e-6, 'percentile has more than 1 dp')
+  .nullable();
+/** A published z-score: 2 dp; null when not ranked. */
+export const ssZ = z
+  .number()
+  .finite()
+  .refine((v) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-6, 'z has more than 2 dp')
+  .nullable();
+const SS_STATUSES = ['ranked', 'early_read', 'hidden', 'pending_335'] as const;
+export const StandardScoreStatSchema = z
+  .object({
+    z_type: z.enum(['plain', 'log', 'sqrt', 'logit', 'normal_score']),
+    lower_is_better: z.boolean(),
+    peer_groups: z
+      .object({ league: z.number().int().min(0), position: z.record(z.number().int().min(0)).optional() })
+      .strict(),
+    sample_unit: z.string().min(1),
+    sample_minimum: z.number().nonnegative().nullable(),
+    split_half_agreement: z.number().min(-1).max(1).nullable(),
+    status: z.enum(SS_STATUSES),
+    basis: z.enum(['observed', 'projection']).optional(),
+  })
+  .strict();
+export const StandardScoresBlockSchema = z
+  .object({
+    convention_version: z.literal(1),
+    season: z.string().regex(/^\d{4}(-\d{2})?$/),
+    outlier_abs_z: z.number().positive(),
+    stats: z.record(StandardScoreStatSchema),
+  })
+  .strict();
+/** The four fields of one flat stat: <key>_percentile_league ... (snake) or <key>PercentileLeague ... (camel). */
+export function ssSnakeFields(keys: readonly string[]) {
+  const shape: Record<string, z.ZodTypeAny> = {};
+  for (const k of keys) {
+    shape[k] = num.nullable().optional();
+    shape[`${k}_percentile_league`] = ssPercentile.optional();
+    shape[`${k}_z_league`] = ssZ.optional();
+    shape[`${k}_percentile_position`] = ssPercentile.optional();
+    shape[`${k}_z_position`] = ssZ.optional();
+  }
+  return shape;
+}
+export function ssCamelFields(keys: readonly string[]) {
+  const shape: Record<string, z.ZodTypeAny> = {};
+  for (const k of keys) {
+    shape[`${k}PercentileLeague`] = ssPercentile.optional();
+    shape[`${k}ZLeague`] = ssZ.optional();
+    shape[`${k}PercentilePosition`] = ssPercentile.optional();
+    shape[`${k}ZPosition`] = ssZ.optional();
+  }
+  return shape;
+}
+/** Per-meaning projection keys (R/players_hub_standard_scores.R PHSS_PROJ_STATS). */
+export const PROJECTION_SS_KEYS = [
+  'proj_woba', 'proj_iso', 'proj_obp', 'proj_hr', 'proj_bb', 'proj_so', 'proj_k_pct', 'proj_bb_pct',
+  'proj_xfip', 'proj_era', 'proj_rgs', 'proj_pitcher_so', 'proj_pitcher_bb', 'proj_k_per_9',
+  'proj_pitcher_k_pct', 'proj_pitcher_bb_pct',
+] as const;
+/** Clutch stats (R/players_hub_standard_scores.R PHSS_CLUTCH_STATS). */
+export const CLUTCH_SS_KEYS = [
+  'baseWoba', 'highLeverageWoba', 'highLeverageWobaChange', 'baseWobaAgainst', 'highLeverageWobaAgainst',
+  'highLeverageWobaAgainstChange', 'rispSplitAvg', 'rispSplitObp', 'rispSplitSlg', 'rispSplitWoba',
+  'rispSplitOps', 'firemanStatsStrandRatePct',
+] as const;
+
+// ----------------------------------------------------------------------------
 // 1. projections_season_teams.json -> TeamProjection[] (lib/types.ts)
 // ----------------------------------------------------------------------------
 const variantBlock = (prefix: string) => ({
@@ -132,6 +208,8 @@ export const PlayerProjectionSchema = z
     counting_zscore: num,
     composite_zscore: num,
     is_outlier: z.boolean(),
+    position_group: z.enum(['IF', 'OF', 'C_DH', 'SP', 'RP']).nullable().optional(),
+    ...ssSnakeFields(PROJECTION_SS_KEYS),
   })
   .strict();
 
@@ -549,6 +627,7 @@ export const ClutchProfileSchema = z
       })
       .strict()
       .optional(),
+    ...ssCamelFields(CLUTCH_SS_KEYS),
   })
   .strict();
 
@@ -560,6 +639,7 @@ export const ClutchCatalogSchema = z
     totalProfiles: z.number().int().positive(),
     clutchLeaderBatters: z.array(z.string().min(1)).min(1),
     clutchLeaderPitchers: z.array(z.string().min(1)).min(1),
+    standard_scores: StandardScoresBlockSchema.optional(),
     profiles: z.array(ClutchProfileSchema).min(1),
   })
   .strict();

@@ -44,6 +44,25 @@ export interface DefensiveProfile {
   /** Sample size of opponent attempts tracked */
   matchupSample: number;
   matchupDist: MatchupDist;
+  // ZS-1 percentile and z fields (front-office#384). pending_335 today (no WNBA
+  // defensive split-half study), so always null. Block:
+  // defensive_metrics.standard_scores.json.
+  dRapmPercentileLeague?: number | null;
+  dRapmZLeague?: number | null;
+  dRapmPercentilePosition?: number | null;
+  dRapmZPosition?: number | null;
+  rimDfgDeltaPercentileLeague?: number | null;
+  rimDfgDeltaZLeague?: number | null;
+  rimDfgDeltaPercentilePosition?: number | null;
+  rimDfgDeltaZPosition?: number | null;
+  rimDeterrenceIndexPercentileLeague?: number | null;
+  rimDeterrenceIndexZLeague?: number | null;
+  rimDeterrenceIndexPercentilePosition?: number | null;
+  rimDeterrenceIndexZPosition?: number | null;
+  versatilityScorePercentileLeague?: number | null;
+  versatilityScoreZLeague?: number | null;
+  versatilityScorePercentilePosition?: number | null;
+  versatilityScoreZPosition?: number | null;
 }
 
 /**
