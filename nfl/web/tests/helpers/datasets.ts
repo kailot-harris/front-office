@@ -91,6 +91,16 @@ export const FORECAST_LEDGER_FILE = 'forecast_ledger.json';
  * the deploy's gate 6 checks it, and its contract is player_wpa.contract.test.ts.
  */
 export const PLAYER_WPA_FILE = DATASET_FILES.getPlayerWpa;
+/**
+ * Percentile and z-score sidecars (front-office#386): the standard_scores block of a file
+ * whose top level is an array. Read by getStandardScoresBlock (QB table, methodology);
+ * shape in schemas.ts, rules in the deploy's gate 7.
+ */
+export const STANDARD_SCORES_SIDECARS = [
+  'player_qb_profiles.standard_scores.json',
+  'passing_index.standard_scores.json',
+  'clutch_leverage_metrics.standard_scores.json',
+] as const;
 export const WPA_GAMES_DIR = 'wpa_games';
 /**
  * Season totals per offensive player, keyed by ESPN athlete id (NFL_analytics#307 phase 1),

@@ -1,5 +1,14 @@
 import React from 'react';
-import { getCoverageIndex, getDefenceDeterrence, getPlayerDnaProfiles, getRushingIndex } from '@/lib/data';
+import {
+  getCoverageIndex,
+  getDefenceDeterrence,
+  getPlayerDnaProfiles,
+  getPlayerLeaders,
+  getRushingIndex,
+  getStandardScoresBlock,
+} from '@/lib/data';
+import { StandardScoresMethodology } from '@/components/StandardScoresMethodology';
+import type { PlayerLeadersWithScores } from '@/lib/standardScoreDisplay';
 import { COVERAGE_LABEL } from '@/lib/coverageDefenders';
 import { cellLabel, STAT_LABEL } from '@/lib/defenceDeterrence';
 import { GlossaryTerm } from '@/components/Glossary';
@@ -26,6 +35,14 @@ export default function MethodologyHubPage() {
   const deterrence = getDefenceDeterrence();
   const rushing = getRushingIndex();
   const coverage = getCoverageIndex();
+  // Percentiles and z-scores (front-office#386): every published block, read at build time.
+  const leaders = getPlayerLeaders() as PlayerLeadersWithScores | null;
+  const scoreOthers = [
+    { source: 'player_qb_profiles.json', block: getStandardScoresBlock('player_qb_profiles.standard_scores.json') },
+    { source: 'clutch_leverage_metrics.json', block: getStandardScoresBlock('clutch_leverage_metrics.standard_scores.json') },
+    { source: 'passing_index.json', block: getStandardScoresBlock('passing_index.standard_scores.json') },
+    { source: 'player_dna_profiles.json', block: dna.standard_scores ?? null },
+  ];
   const rushWithMinimum = rushing ? rushing.minimums.filter((m) => m.min_carries_early_read !== null) : [];
   const tierOf = (id: string) => deterrence?.reliability.qualifies.find((q) => q.measure_id === id);
   // The grid and lane figures (#339); the coarser groupings (#358) are summarised in their own table.
@@ -323,6 +340,14 @@ export default function MethodologyHubPage() {
           expected. Each player is matched by cosine similarity to the other {dna.season} players at the same position
           (regular season, Weeks 1&ndash;{dna.throughWeek}).
         </p>
+      </MethodologySection>
+
+      <MethodologySection id="standard-scores" title="Percentiles and z-scores (Players page)">
+        <StandardScoresMethodology
+          leaders={leaders ? { cards: leaders.cards, block: leaders.standard_scores ?? null } : null}
+          others={scoreOthers}
+          mapping={leaders?.methods.position_groups?.mapping ?? null}
+        />
       </MethodologySection>
 
       <MethodologySection id="cap-sheet" title="Cap sheet">

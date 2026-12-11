@@ -18,6 +18,7 @@ import {
   VariantComparison,
 } from './types';
 import type { PlayerLeadersPayload } from './playerLeadersTypes';
+import type { StandardScoresBlock } from '@/components/fo-shared/standardScores';
 import type { PlayerWpaFile } from './wpaTypes';
 import type { DeterrencePayload } from './defenceDeterrence';
 import type { RushIndex } from './rusherLanes';
@@ -104,6 +105,25 @@ export function getMomentumMethodology(): MomentumMethodologyPayload | null {
 
 export function getQbProfiles(): QbProfile[] {
   return readJsonFile<QbProfile[]>('player_qb_profiles.json');
+}
+
+/**
+ * A standard_scores block (front-office#386): from a sidecar
+ * (`<name>.standard_scores.json`, for files whose top level is an array) or from the
+ * file itself. Null when the file or its block is missing: cells then show values only.
+ */
+export function getStandardScoresBlock(filename: string): StandardScoresBlock | null {
+  try {
+    const doc = readJsonFile<{ standard_scores?: StandardScoresBlock | null }>(filename);
+    return doc && typeof doc === 'object' && doc.standard_scores ? doc.standard_scores : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The QB table's percentile and z-score rules (player_qb_profiles.standard_scores.json). */
+export function getQbProfileScores(): StandardScoresBlock | null {
+  return getStandardScoresBlock('player_qb_profiles.standard_scores.json');
 }
 
 export function getDiagnosticsData(): DiagnosticsDataset {
