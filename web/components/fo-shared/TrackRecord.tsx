@@ -45,13 +45,13 @@ export interface TrackRecordProps {
 
 const pad = (n: number): string => String(n).padStart(2, '0');
 
-/** 'YYYY-MM-DD HH:MM UTC', or null when unparseable (same format as DataFreshness). */
+/** 'YYYY-MM-DD' (UTC date), or null when unparseable. Date only, like DataFreshness (owner, 2026-12-11). */
 export function formatLedgerStamp(iso: string | null | undefined): string | null {
   if (typeof iso !== 'string' || !iso.trim()) return null;
   const t = Date.parse(iso);
   if (Number.isNaN(t)) return null;
   const d = new Date(t);
-  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())} UTC`;
+  return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
 }
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
