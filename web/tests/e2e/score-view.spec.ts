@@ -50,21 +50,8 @@ async function findWilson(page: Page) {
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
-// The switcher goes live on SCORE_VIEW_LAUNCH (2026-12-16, ScoreViewContext); the page
-// clock is set either side of it.
-const BEFORE_LAUNCH = new Date('2026-12-15T12:00:00-05:00');
+// There is no launch date (SCORE_VIEW_LAUNCH is null); the clock is pinned for stable data.
 const AFTER_LAUNCH = new Date('2026-12-17T12:00:00-05:00');
-
-test('before the launch date: no switcher, raw page even with a stored view', async ({ page }) => {
-  await page.clock.setFixedTime(BEFORE_LAUNCH);
-  await page.addInitScript(() => window.localStorage.setItem('fo:score-view', 'percentile'));
-  await page.goto(`${BASE}/players/`, { waitUntil: 'networkidle' });
-  await expect(page.getByTestId('league-leaders')).toBeVisible();
-  await expect(page.getByTestId('score-view-switcher')).toHaveCount(0);
-  await expect(page.locator('.fo-ss-cell, .fo-outlier')).toHaveCount(0);
-  await expect(page.getByTestId('leader-percentile')).toHaveCount(0);
-  await expect(page.getByText('Status / Outlier')).toBeVisible();
-});
 
 test.describe('Players hub score view switcher', () => {
   test.beforeEach(async ({ page }) => {

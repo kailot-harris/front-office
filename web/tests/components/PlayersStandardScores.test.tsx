@@ -107,7 +107,7 @@ describe('PlayersClient: percentile and z views', { timeout: 30_000 }, () => {
 });
 
 describe('launch gate (SCORE_VIEW_LAUNCH)', { timeout: 30_000 }, () => {
-  it('before the launch date: no switcher, no style tag, and a stored view is ignored', () => {
+  it('with a future launch date: no switcher, no style tag, and a stored view is ignored', () => {
     window.localStorage.setItem('fo:score-view', 'percentile');
     const plain = render(<PlayersClient players={PLAYERS} />);
     const before = plain.container.innerHTML;
@@ -123,10 +123,12 @@ describe('launch gate (SCORE_VIEW_LAUNCH)', { timeout: 30_000 }, () => {
     expect(screen.getAllByText('OUTLIER')).toHaveLength(PLAYERS.filter((p) => p.is_outlier).length);
   });
 
-  it('the launch is 2026-12-16 US Eastern', () => {
-    expect(SCORE_VIEW_LAUNCH).toBe('2026-12-16T00:00:00-05:00');
-    expect(scoreViewLaunched(Date.parse('2026-12-15T23:59:59-05:00'))).toBe(false);
-    expect(scoreViewLaunched(Date.parse('2026-12-16T00:00:00-05:00'))).toBe(true);
+  it('there is no launch date: the views are live now', () => {
+    expect(SCORE_VIEW_LAUNCH).toBeNull();
+    expect(scoreViewLaunched(0)).toBe(true);
+    const launch = '2026-12-16T00:00:00-05:00';
+    expect(scoreViewLaunched(Date.parse('2026-12-15T23:59:59-05:00'), launch)).toBe(false);
+    expect(scoreViewLaunched(Date.parse(launch), launch)).toBe(true);
     expect(scoreViewLaunched(0, null)).toBe(true);
   });
 });

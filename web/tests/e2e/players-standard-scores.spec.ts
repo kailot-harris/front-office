@@ -51,7 +51,7 @@ async function blockingAxe(page: Page) {
 test.describe('Players hub standard scores', () => {
   test.beforeEach(async ({ page }) => {
     test.setTimeout(120_000);
-    // After SCORE_VIEW_LAUNCH (2026-12-16): before it the stored view is ignored.
+    // No launch date any more; the clock is pinned as before.
     await page.clock.setFixedTime(new Date('2026-12-17T12:00:00-05:00'));
     await page.addInitScript(() => window.localStorage.setItem('fo:score-view', 'percentile'));
     await page.goto(`${BASE}/players/`, { waitUntil: 'networkidle' });
