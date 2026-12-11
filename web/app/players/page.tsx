@@ -25,7 +25,7 @@ export default function PlayersPage() {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* Raw / Percentile / z-score view for the leaders, the QB table and the panel
-          (front-office#386). The switcher renders nothing before its launch date. */}
+          (front-office#386). Live now; there is no launch date. */}
       <ScoreViewProvider>
         {/* One player panel for the page: leader and table names open it in place. */}
         <PlayerDetailProvider>

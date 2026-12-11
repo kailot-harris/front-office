@@ -109,7 +109,7 @@ describe('raw view: the panel as before', () => {
     expect(panelHtml()).toBe(before);
   });
 
-  it('before the launch date: no switcher, and a stored view is ignored', () => {
+  it('with a future launch date: no switcher, and a stored view is ignored', () => {
     window.localStorage.setItem(SCORE_VIEW_STORAGE_KEY, 'percentile');
     renderPanel('none');
     const before = panelHtml();
@@ -124,9 +124,12 @@ describe('raw view: the panel as before', () => {
     expect(panelHtml()).toBe(before);
   });
 
-  it('the launch is 2026-12-16 US Eastern', () => {
-    expect(scoreViewLaunched(Date.parse('2026-12-15T23:59:00-05:00'))).toBe(false);
-    expect(scoreViewLaunched(Date.parse(SCORE_VIEW_LAUNCH))).toBe(true);
+  it('there is no launch date: the views are live now', () => {
+    expect(SCORE_VIEW_LAUNCH).toBeNull();
+    expect(scoreViewLaunched(0)).toBe(true);
+    const launch = '2026-12-16T00:00:00-05:00';
+    expect(scoreViewLaunched(Date.parse('2026-12-15T23:59:00-05:00'), launch)).toBe(false);
+    expect(scoreViewLaunched(Date.parse(launch), launch)).toBe(true);
     expect(scoreViewLaunched(0, null)).toBe(true);
   });
 });
