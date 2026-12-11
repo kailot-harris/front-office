@@ -35,6 +35,8 @@ import { PlayerName } from '@/components/playerDetail/PlayerName';
 import { usePlayerDetail } from '@/components/playerDetail/PlayerDetailContext';
 import { exportToCsv } from '@/lib/exportToCsv';
 import { followedFirst, useFollowedNba } from '@/lib/myTeams';
+import { useProgressiveRows } from '@/lib/useProgressiveRows';
+import { ProgressiveSentinelRow } from '@/components/ProgressiveSentinelRow';
 
 interface PlayersClientProps {
   players: PlayerProjection[];
@@ -175,6 +177,10 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players, scores = 
         return sortOrder === 'desc' ? valB - valA : valA - valB;
       });
   }, [players, onlyOutliers, outlierIds, selectedTeam, selectedPosition, searchTerm, sortBy, sortOrder, view]);
+
+  // Draw the table's rows progressively; 330 at once made /players slow to hydrate
+  // (lib/useProgressiveRows.ts). Sorting, filtering, ranks and CSV use the full list.
+  const progressive = useProgressiveRows(filteredPlayers.length);
 
   useEffect(() => {
     updateScrollHint();
@@ -499,7 +505,7 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players, scores = 
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60 font-sans">
-              {filteredPlayers.map((player, idx) => {
+              {filteredPlayers.slice(0, progressive.count).map((player, idx) => {
                 // player_id is null when the player is not matched to the roster
                 // cache (#283); the row still needs a stable key.
                 const rowKey = player.player_id ?? `${player.team}:${player.player_name}`;
@@ -598,6 +604,16 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players, scores = 
                   </tr>
                 );
               })}
+              {progressive.hasMore && (
+                <ProgressiveSentinelRow
+                  sentinelRef={progressive.sentinelRef}
+                  colSpan={view === 'raw' ? 11 : 10}
+                  remaining={progressive.remaining}
+                  onShowAll={progressive.showAll}
+                  noun="players"
+                  testId="players-more-rows"
+                />
+              )}
             </tbody>
           </table>
         </div>
