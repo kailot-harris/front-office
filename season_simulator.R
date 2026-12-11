@@ -1069,13 +1069,15 @@ pra_all    <- player_projections$proj_pts + player_projections$proj_reb + player
 pra_mu_all <- mean(pra_all)
 pra_sd_all <- sd(pra_all)
 
+# is_outlier: any of the four z-scores, including the PRA sum (front-office#422).
+source(file.path("R", "projection_outliers.R"))
 player_projections <- player_projections %>%
   mutate(
     pts_zscore = round((proj_pts - pts_mu_all) / pts_sd_all, 2),
     reb_zscore = round((proj_reb - reb_mu_all) / reb_sd_all, 2),
     ast_zscore = round((proj_ast - ast_mu_all) / ast_sd_all, 2),
     pra_zscore = round(((proj_pts + proj_reb + proj_ast) - pra_mu_all) / pra_sd_all, 2),
-    is_outlier = abs(pts_zscore) >= 2.0 | abs(reb_zscore) >= 2.0 | abs(ast_zscore) >= 2.0
+    is_outlier = projection_is_outlier(pts_zscore, reb_zscore, ast_zscore, pra_zscore)
   ) %>%
   arrange(desc(proj_pts))
 

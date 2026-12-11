@@ -66,8 +66,8 @@ function StandardScoresSection({ data }: { data: StandardScoresMethodologyData }
             decimals, in the player&rsquo;s position group, for ranked stats only. It is marked with a diamond outline,
             an arrow for the direction and the word &ldquo;Outlier&rdquo;, never colour alone. An outlier is a rare
             value, not a verdict on the player.
-            The Players table&rsquo;s raw view keeps the earlier rule: projected points, rebounds or assists
-            with |z| &ge; 2 against all players.
+            The Players table&rsquo;s raw view keeps the earlier rule: projected points, rebounds, assists or
+            their sum with |z| &ge; 2 against all players.
           </li>
           <li data-testid="standard-scores-switcher">
             <strong className="text-slate-100">Raw, Percentile or z-score:</strong> the Players hub has a Raw /

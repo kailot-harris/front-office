@@ -144,7 +144,7 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players, scores = 
   const pickerTeams = followedFirst(teams, (t) => t, isFollowed);
 
   // Outlier set follows the view (owner, 2026-12-10). Raw: today's set (is_outlier, league
-  // z on projected points, rebounds or assists). Percentile and z-score: projected PRA
+  // z on projected points, rebounds, assists or their sum, front-office#422). Percentile and z-score: projected PRA
   // |z| >= 2 within the player's position group (front-office#383).
   const outlierIds = useMemo(() => {
     return new Set(
@@ -254,7 +254,7 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players, scores = 
             <div className="text-2xl font-bold text-white" data-testid="players-outlier-count">{outlierCount} Players</div>
             <div className="text-xs text-slate-400">
               {view === 'raw'
-                ? 'Projected points, rebounds or assists, against all players'
+                ? 'Projected points, rebounds, assists or their sum, against all players'
                 : 'Projected PRA, against players at the same position'}
             </div>
           </div>
