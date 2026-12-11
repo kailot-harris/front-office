@@ -9,7 +9,7 @@ Asked "Should MLB's live model be our own, fitted in R from past play-by-play?",
 
 The model is a win-expectancy table by inning, which half, outs, men on base and score difference, fitted in R and shifted by the site's pre-game prediction. That is the same approach as the NBA and NFL models, which parity in computation (0001) requires. Showing ESPN's or another provider's numbers would make MLB the only sport not using the site's own method.
 
-## Not yet confirmed by the owner
+## Left to the builder (#433)
 - The historical play-by-play source and the seasons fitted on are left to the builder (#433). The Statcast pitch cache (`mlb_ingest.R`) is one candidate, but not its win-expectancy columns.
 
 ## Enforced by
