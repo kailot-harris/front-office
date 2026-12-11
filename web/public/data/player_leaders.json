@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-10T22:02:03Z",
+  "generated_at": "2026-12-11T05:24:08Z",
   "season": "2026",
   "season_type": "REG",
   "through_date": "2026-12-07",
@@ -4229,73 +4229,35 @@
     "nulls": "Values that cannot be supported are null with a reason; nothing is imputed or synthesized.",
     "percentiles_and_z_scores": "Each leader row also carries its percentile and z-score among all qualified players (league) and among qualified players in its position group (front-office#386). A player qualifies once his sample reaches the first size where the leader reliability study's split-half agreement is 0.7 or more; that is not the card's own minimum. Stats that never reach 0.7 (early read or hidden) and stats the study has not measured (pending) publish no percentile or z-score. Each stat's status, z-score type and minimum are in the standard_scores block.",
     "position_groups": {
-      "groups": [
-        "QB",
-        "RB",
-        "WR",
-        "TE",
-        "DL",
-        "LB",
-        "DB"
-      ],
+      "groups": ["QB", "RB", "WR", "TE", "DL", "LB", "DB"],
       "mapping": [
         {
           "group": "QB",
-          "positions": [
-            "QB"
-          ]
+          "positions": ["QB"]
         },
         {
           "group": "RB",
-          "positions": [
-            "RB",
-            "FB",
-            "HB"
-          ]
+          "positions": ["RB", "FB", "HB"]
         },
         {
           "group": "WR",
-          "positions": [
-            "WR"
-          ]
+          "positions": ["WR"]
         },
         {
           "group": "TE",
-          "positions": [
-            "TE"
-          ]
+          "positions": ["TE"]
         },
         {
           "group": "DL",
-          "positions": [
-            "DE",
-            "DT",
-            "NT",
-            "DL",
-            "EDGE",
-            "IDL"
-          ]
+          "positions": ["DE", "DT", "NT", "DL", "EDGE", "IDL"]
         },
         {
           "group": "LB",
-          "positions": [
-            "LB",
-            "ILB",
-            "MLB",
-            "OLB"
-          ]
+          "positions": ["LB", "ILB", "MLB", "OLB"]
         },
         {
           "group": "DB",
-          "positions": [
-            "CB",
-            "S",
-            "SS",
-            "FS",
-            "SAF",
-            "DB",
-            "NB"
-          ]
+          "positions": ["CB", "S", "SS", "FS", "SAF", "DB", "NB"]
         }
       ],
       "text": "Percentiles and z-scores compare a player with all qualified players (league) and with qualified players in his position group. Offense: QB; RB (also FB, HB); WR; TE. Defense: DL (DE, DT, NT, DL, EDGE, IDL); LB (LB, ILB, MLB, OLB); DB (CB, S, SS, FS, SAF, DB, NB). The group follows the roster position string, so an OLB is a linebacker whatever the scheme. Other positions (OL, K, P, LS) and missing positions have no position group and are compared with the league only. A group with fewer than 10 qualified players publishes no percentile or z-score; groups are never merged."
@@ -4308,8 +4270,7 @@
     "players": "nflreadr::load_players() for the pfr -> gsis link (09:00 pipeline)",
     "pfr_rush": "nflreadr::load_pfr_advstats(stat_type = \"rush\") (09:00 pipeline)",
     "pfr_def": "nflreadr::load_pfr_advstats(stat_type = \"def\") (09:00 pipeline)",
-    "study": "tools/leader_reliability_study.R at 75998e2d55f705d76f4ee4530829d01f81122894",
-    "evening_refresh": "Non-model cards rebuilt by tools/refresh_live_results.R from the nflverse release files at 2026-12-10T22:02:03Z; total EPA copied from the 09:00 run"
+    "study": "tools/leader_reliability_study.R at 75998e2d55f705d76f4ee4530829d01f81122894"
   },
   "standard_scores": {
     "convention_version": 1,
