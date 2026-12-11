@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { specsDeferredToFullTier } from './tests/e2e/routes';
 
 /**
  * End-to-end config for the NBA Analytics web app.
@@ -18,6 +19,15 @@ import { defineConfig, devices } from '@playwright/test';
  */
 const PORT = Number(process.env.E2E_PORT ?? 3100);
 const baseURL = process.env.E2E_BASE_URL ?? `http://127.0.0.1:${PORT}`;
+
+// On a pull request (E2E_SCOPE=core) feature specs the PR does not touch wait
+// for the full tier, and the phone project runs only when mobile.spec.ts is
+// kept (front-office#306). Full scope runs everything.
+const deferredSpecs = specsDeferredToFullTier();
+const deferredGlobs = deferredSpecs.map((spec) => `**/${spec}`);
+if (deferredSpecs.length) {
+  console.log(`[e2e] Pull request tier: ${deferredSpecs.length} feature specs wait for the full tier: ${deferredSpecs.join(', ')}`);
+}
 
 /**
  * Test-only fixture pages (page.e2e.tsx files under app/, front-office#382) are never in the
@@ -58,12 +68,13 @@ export default defineConfig({
   projects: [
     {
       name: 'desktop-chromium',
-      testIgnore: /mobile\.spec\.ts/,
+      testIgnore: [/mobile\.spec\.ts/, ...deferredGlobs],
       use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } },
     },
     {
       name: 'mobile-chromium',
       testMatch: /mobile\.spec\.ts/,
+      testIgnore: deferredGlobs,
       use: { ...devices['Pixel 7'] },
     },
   ],
