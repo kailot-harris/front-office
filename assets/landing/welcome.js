@@ -27,18 +27,27 @@
   }
 
   // The example game. In order:
-  //   1. the first in-season sport (page order) whose digest is for today and lists a
-  //      game with a forecast; a game still to be played beats one already over;
-  //   2. else yesterday's graded game (hit or miss), from the freshest digest first;
+  //   1. the first in-season sport (page order) whose Today list has a game with a forecast;
+  //      a game still to be played beats one already over. Today's list is the digest's slate
+  //      when it is for today, or for yesterday and not yet rolled over (front-office#417);
+  //   2. else yesterday's graded game (hit or miss), from the freshest digest first, using the
+  //      same Yesterday list as the page (the slate once it has rolled over);
   //   3. else null: the page keeps its static example, marked "Example".
   // digests: { sport: landing_digest.json }; a failed sport is simply missing.
+  // A slate that is still Today's: dated today, or dated yesterday and not yet rolled over.
+  function isCurrent(d, now) {
+    var today = D.easternDate(now);
+    if (d.slate_date === today) return true;
+    return d.slate_date === D.addDays(today, -1) && !D.isRolledOver(d, now);
+  }
+
   function pickExample(digests, now) {
     digests = digests || {};
     var loaded = SPORTS.filter(function (s) { return digests[s]; });
     for (var i = 0; i < loaded.length; i++) {
       var s = loaded[i], d = digests[s];
-      if (d.season_state === 'offseason' || D.isStale(d, now)) continue;
-      var games = (d.today || []).filter(hasForecast);
+      if (d.season_state === 'offseason' || !isCurrent(d, now)) continue;
+      var games = D.slateLists(d, now).today.filter(hasForecast);
       if (!games.length) continue;
       var open = games.filter(function (g) { return g.final !== true; });
       return { kind: 'today', sport: s, game: (open[0] || games[0]), record: d.record || null };
@@ -47,7 +56,7 @@
       return String(digests[b].slate_date || '').localeCompare(String(digests[a].slate_date || ''));
     });
     for (var j = 0; j < byFresh.length; j++) {
-      var y = (digests[byFresh[j]].yesterday || []).filter(function (g) {
+      var y = D.slateLists(digests[byFresh[j]], now).yesterday.filter(function (g) {
         return hasForecast(g) && typeof g.hit === 'boolean';
       });
       if (y.length) return { kind: 'yesterday', sport: byFresh[j], game: y[0], record: digests[byFresh[j]].record || null };
