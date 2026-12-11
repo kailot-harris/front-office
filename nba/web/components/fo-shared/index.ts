@@ -16,6 +16,12 @@ export * from './ledgerStats';
 export * from './TrackRecord';
 // Team page Model vs reality (front-office#300, SB-7)
 export * from './ModelVsReality';
+// Live win-probability sparkline and its browser-collected history (front-office#353).
+// The live win-probability models themselves are imported by path, per sport, because
+// both export liveHomeWp: '@/components/fo-shared/live/wp/nbaLiveWp' (or nflLiveWp,
+// nflSituationWp).
+export * from './live/wpHistory';
+export * from './WpSparkline';
 // Percentile and z-score display (front-office#382, ZS-2.1)
 export * from './standardScores';
 export * from './OutlierMarker';

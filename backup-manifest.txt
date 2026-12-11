@@ -1,0 +1,27 @@
+# backup-manifest.txt (front-office#399, section 2)
+#
+# Paths in this repo that hold irreplaceable data NOT kept in git. The nightly
+# job tools/hp_backup/hp_backup.mjs copies the files matched here, from the
+# primary checkout on HP-laptop, to Google Drive with `rclone copy`, keeping
+# changed or deleted versions for 30 days.
+#
+# One path or glob per line, relative to the repo root. `*` matches within one
+# folder, `**` across folders, and a folder path covers everything under it.
+# Lines starting with # are comments.
+#
+# Leave out anything that can be rebuilt: node_modules, web/.next, web/out,
+# the sport subtree caches, logs/. Everything published lives in git already
+# (including each sport's web/public/data/forecast_ledger.json), so it is not
+# listed here.
+
+# Agent-written planning and handoff docs, git-ignored ("kept locally, not
+# published"), so they exist only on this machine.
+docs/internal/
+
+# Per-session notes, git-ignored (local only).
+session-notes/
+
+# Not synced on purpose: /.subagent-runs/ holds subagent run logs, and the
+# .gitignore notes they "may contain sensitive output". Uncomment only if the
+# owner decides they belong on Drive.
+# .subagent-runs/

@@ -3,6 +3,8 @@
  * strips TypeScript types natively) load the app's TypeScript modules unchanged.
  *   - "@/x/y"  -> <web>/x/y.ts   (the tsconfig "@/*" path alias)
  *   - "./x"    -> ./x.ts          (extensionless relative imports from .ts files)
+ * TypeScript is tried first; then plain JavaScript, for the shared modules under
+ * components/fo-shared/ that ship as .js with a .d.ts beside them (front-office#407).
  */
 import { existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -10,8 +12,17 @@ import path from 'node:path';
 
 const WEB_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-function withTsExtension(base) {
-  for (const candidate of [base, `${base}.ts`, `${base}.tsx`, path.join(base, 'index.ts')]) {
+export function withTsExtension(base) {
+  const candidates = [
+    base,
+    `${base}.ts`,
+    `${base}.tsx`,
+    path.join(base, 'index.ts'),
+    `${base}.js`,
+    `${base}.mjs`,
+    path.join(base, 'index.js'),
+  ];
+  for (const candidate of candidates) {
     if (path.extname(candidate) && existsSync(candidate)) return candidate;
   }
   return null;

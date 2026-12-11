@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { LiveResultStrip } from '@/components/live/LiveResultStrip';
 import { notFound } from 'next/navigation';
 import { TeamPageLayout, type TeamPageSection } from '@/components/fo-shared/TeamPageLayout';
 import { ModelVsRealitySection } from '@/components/fo-shared/ModelVsReality';
@@ -151,12 +152,23 @@ function ScheduleTable({ caption, games }: { caption: string; games: TeamSchedul
   );
 }
 
-function ScheduleSection({ games, generatedAt }: { games: TeamScheduleGame[]; generatedAt: string | null }) {
+function ScheduleSection({ team, games, generatedAt }: { team: string; games: TeamScheduleGame[]; generatedAt: string | null }) {
   const played = games.filter((g) => g.is_completed).reverse();
   const upcoming = games.filter((g) => !g.is_completed);
   return (
     <div className="space-y-4">
       <DataFreshness generatedAt={generatedAt} source={DATA_SOURCES.matchups} testId="team-schedule-freshness" />
+      {/* Live scores and not-yet-published finals for today's games (front-office#351). */}
+      <LiveResultStrip
+        testId="team-live-results"
+        games={upcoming.map((g) => ({
+          game_id: g.game_id,
+          game_date: g.game_date,
+          home_team: g.home ? team : g.opponent,
+          away_team: g.home ? g.opponent : team,
+          predicted_winner: g.predicted_winner,
+        }))}
+      />
       {upcoming.length > 0 ? <ScheduleTable caption="Upcoming" games={upcoming} /> : null}
       {played.length > 0 ? <ScheduleTable caption="Results, latest first" games={played} /> : null}
     </div>
@@ -272,7 +284,7 @@ export default async function TeamPage({ params }: { params: { team: string } })
     sections.push({
       id: 'schedule',
       title: 'Schedule and results',
-      content: <ScheduleSection games={data.schedule} generatedAt={data.scheduleGeneratedAt} />,
+      content: <ScheduleSection team={team} games={data.schedule} generatedAt={data.scheduleGeneratedAt} />,
     });
   }
   if (data.roster) {

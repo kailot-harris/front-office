@@ -9,7 +9,7 @@ import fixture from '../../fixtures/live/espn_summary_kc_la_final.json';
 import shipped from '../../../public/data/live_wp_model.json';
 import synthetic from '../../fixtures/live/wp_model_synthetic.json';
 import { adaptSummary, type LivePlay } from '@/lib/live/espnAdapter';
-import { parseLiveWpModel, type LiveWpModel } from '@/lib/live/situationWp';
+import { parseLiveWpModel, type LiveWpModel } from '@/components/fo-shared/live/wp/nflSituationWp';
 import { playHomeWps } from '@/lib/live/playWp';
 import {
   DEFENSIVE_COUNT,

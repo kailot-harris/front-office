@@ -78,3 +78,14 @@ describe('driveHeat', () => {
     expect(noTeam.maxAbsSwing).toBe(0);
   });
 });
+
+describe('driveHeat with a missing probability (front-office#352)', () => {
+  it('gives no swing where a probability is null, and keeps the others', () => {
+    const r = driveHeat(drives, plays, [0.58, null, 0.55, 0.7, 0.65], HOME, null);
+    const byId = Object.fromEntries(r.drives.map((d) => [d.driveId, d]));
+    expect(byId.d1.swing).toBeNull();
+    expect(byId.d1.homeWpBefore).toBeNull();
+    expect(byId.d2.swing).toBeNull();
+    expect(byId.d3.swing).toBeCloseTo(-(0.65 - 0.7), 10);
+  });
+});

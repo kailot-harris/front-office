@@ -18,6 +18,7 @@ describe('front-office#267 routes and names', () => {
     const byHref = Object.fromEntries(SPORT_CONFIG.hubs.flatMap((h) => h.tabs).map((t) => [t.href, t.label]));
     expect(byHref['/spatial']).toBe('Spatial Charts');
     expect(byHref['/postseason']).toBe('Postseason');
+    expect(byHref['/rotation-bullpen']).toBe('Rotation & Bullpen');
     expect(byHref['/cap-sheet']).toBe('Payroll & Cap');
     expect(NAV_ORDER).not.toContain('Spatial Analytics');
     expect(NAV_ORDER).not.toContain('Postseason & Bullpen');

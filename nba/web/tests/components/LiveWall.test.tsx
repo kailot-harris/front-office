@@ -175,9 +175,9 @@ describe('LiveWall', () => {
     await waitFor(() => expect(screen.getByTestId('wall-tile-g1')).toBeInTheDocument());
     expect(tileOrder()).toEqual(['wall-tile-g1', 'wall-tile-g2']);
 
-    // Second poll (2 s): the rank has flipped but the DOM order must not move yet.
+    // Second poll (10 s, the Live wall's budget): the rank has flipped but the DOM order must not move yet.
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(2_200);
+      await vi.advanceTimersByTimeAsync(10_200);
     });
     expect(screen.getByTestId('wall-tile-g1')).toHaveAttribute('data-wall-rank', '1');
     expect(tileOrder()).toEqual(['wall-tile-g1', 'wall-tile-g2']);
@@ -296,7 +296,7 @@ describe('LiveWall', () => {
     render(<LiveWall games={games} sigma={SIGMA} now={NOW} />);
     await waitFor(() => expect(screen.getByTestId('wall-tile-g1')).toBeInTheDocument());
     await act(async () => {
-      await vi.advanceTimersByTimeAsync(2_200);
+      await vi.advanceTimersByTimeAsync(10_200);
     });
     expect(screen.queryByTestId('wall-tile-g1')).toBeNull();
     expect(screen.getByTestId('wall-tile-g2')).toBeInTheDocument();

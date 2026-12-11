@@ -1,4 +1,5 @@
 import React from 'react';
+import { pickFromMargin } from '@/lib/live/cardState';
 import Link from 'next/link';
 import { LayoutGrid } from 'lucide-react';
 import { getLiveEventIds, getLiveParams, getLiveWpModel, getMatchupsData } from '@/lib/data';
@@ -45,6 +46,8 @@ export default function LiveWallPage() {
       away_team: m.away_team,
       predicted_margin: m.projected_margin,
       predicted_home_win_prob: m.home_win_prob,
+      predicted_winner: pickFromMargin(m.projected_margin, m.home_team, m.away_team),
+      is_completed: m.is_completed === true,
     }));
 
   // Local simulator only: pretend "today" is this ET date (YYYY-MM-DD). Never set in a deployed build.

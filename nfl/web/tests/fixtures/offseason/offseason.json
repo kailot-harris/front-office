@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "sport": "nfl",
+  "season": 2026,
+  "next_season": 2027,
+  "generated_at": "2027-03-14T06:00:00Z",
+  "phase": "offseason",
+  "sources": {
+    "contracts": "OverTheCap via nflreadr::load_contracts()",
+    "contracts_fetched_at": "2027-03-14T05:59:00Z",
+    "trades": "nflverse via nflreadr::load_trades()",
+    "trades_fetched_at": "2027-03-14T05:59:01Z",
+    "schedule": "nflverse via nflreadr::load_schedules()"
+  },
+  "free_agents": {
+    "final_season": 2026,
+    "total": 3,
+    "total_apy": 75,
+    "per_team_limit": 1,
+    "league_top": [
+      { "player": "Synthetic Passer", "position": "QB", "team": "KC", "apy": 40, "value": 160, "guaranteed": 100, "year_signed": 2023, "years": 4 },
+      { "player": "Synthetic Rusher", "position": "ED", "team": "CLE", "apy": 30, "value": 30, "guaranteed": 30, "year_signed": 2026, "years": 1 }
+    ],
+    "by_team": {
+      "KC": [{ "player": "Synthetic Passer", "position": "QB", "team": "KC", "apy": 40, "value": 160, "guaranteed": 100, "year_signed": 2023, "years": 4 }],
+      "CLE": [{ "player": "Synthetic Rusher", "position": "ED", "team": "CLE", "apy": 30, "value": 30, "guaranteed": 30, "year_signed": 2026, "years": 1 }],
+      "BUF": []
+    }
+  },
+  "cap": {
+    "season": 2027,
+    "cap_ceiling": null,
+    "teams": [
+      { "team": "BUF", "name": "Buffalo Bills", "committed": 250.5, "players_under_contract": 50, "cap_space": null, "pending_fa_count": 0, "pending_fa_apy": 0 },
+      { "team": "CLE", "name": "Cleveland Browns", "committed": 180.25, "players_under_contract": 40, "cap_space": null, "pending_fa_count": 1, "pending_fa_apy": 30 },
+      { "team": "KC", "name": "Kansas City Chiefs", "committed": 300, "players_under_contract": 45, "cap_space": null, "pending_fa_count": 2, "pending_fa_apy": 45 }
+    ]
+  },
+  "draft_order": {
+    "draft_year": 2027,
+    "status": "partial",
+    "picks": [
+      { "pick": 1, "team": "CLE", "name": "Cleveland Browns", "group": "non_playoff", "record": "3-14", "win_pct": 0.176, "sos": 0.52, "tie_unresolved": false },
+      { "pick": 2, "team": "BUF", "name": "Buffalo Bills", "group": "wild_card_loser", "record": "10-7", "win_pct": 0.588, "sos": 0.48, "tie_unresolved": true }
+    ]
+  },
+  "trades": {
+    "available": true,
+    "window_start": "2027-02-07",
+    "latest_source_date": "2027-03-12",
+    "trades": [
+      {
+        "trade_id": 2,
+        "trade_date": "2027-03-12",
+        "teams": ["DAL", "GB"],
+        "items": [
+          { "from": "DAL", "to": "GB", "kind": "player", "player": "Synthetic Receiver", "pick_season": null, "pick_round": null, "pick_number": null, "conditional": false },
+          { "from": "GB", "to": "DAL", "kind": "pick", "player": null, "pick_season": 2027, "pick_round": 1, "pick_number": 20, "conditional": false },
+          { "from": "GB", "to": "DAL", "kind": "pick", "player": null, "pick_season": 2028, "pick_round": 2, "pick_number": null, "conditional": true }
+        ]
+      }
+    ]
+  }
+}

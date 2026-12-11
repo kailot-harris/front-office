@@ -431,6 +431,20 @@ WEB_JSON_LANDING_DIGEST              <- file.path(WEB_DATA_DIR, "landing_digest.
 # so it is NOT in WEB_DATA_FILES_OFFSEASON (assertion A would be red on a normal week).
 # tools/publish_web.R stages it alongside those files whenever it exists.
 WEB_JSON_OFFSEASON_ARCHIVE           <- file.path(WEB_DATA_DIR, "archive", "offseason_2026_editions.json")
+# Rotation & Bullpen page (front-office#290): starting rotation, bullpen roles and lineups for one
+# completed regular season, written by mlb_rotation_bullpen.R (Stage 9b) from MLB Stats API box
+# scores and play-by-play plus FanGraphs gmLI. Declared as that stage's own strict output, not a
+# WEB_DATA_FILES member; it is a season file (WEB_DATA_SEASON_FILES) covering the regular season
+# only (WEB_DATA_REGULAR_SEASON_FILES).
+WEB_JSON_ROTATION_BULLPEN            <- file.path(WEB_DATA_DIR, "rotation_bullpen.json")
+ROTATION_BULLPEN_SEASON  <- MLB_CURRENT_SEASON  # the most recent season (2026 is complete)
+ROTATION_MIN_STARTS      <- 5L   # starters listed in the rotation table
+ROTATION_LONG_BREAK_DAYS <- 14L  # a gap longer than this (injured list, demotion) is not "rest"
+BULLPEN_MIN_APPEARANCES  <- 10L  # relievers listed for a club
+BULLPEN_CLOSER_MIN_SAVES <- 10L  # closer: the club's saves leader, if he has at least this many
+BULLPEN_SETUP_MIN_HOLDS  <- 8L   # setup: holds leaders (not the closer) with at least this many
+BULLPEN_SETUP_MAX        <- 2L   # at most this many setup men per club
+LINEUP_TOP_N             <- 3L   # players listed per batting-order slot and per position
 
 WEB_DATA_FILES <- c(
   WEB_JSON_PROJECTIONS_SEASON_TEAMS,
@@ -571,7 +585,8 @@ WEB_DATA_SEASON_FILES <- setdiff(c(
   basename(c(
     WEB_JSON_SPATIAL_INDEX,
     WEB_JSON_STATCAST_SPATIAL_ANALYTICS,
-    WEB_JSON_WORLD_SERIES
+    WEB_JSON_WORLD_SERIES,
+    WEB_JSON_ROTATION_BULLPEN
   )),
   "visual_media_index.json"
 ), WEB_DATA_CROSS_SEASON_FILES)
@@ -582,7 +597,7 @@ WEB_DATA_SEASON_FILES <- setdiff(c(
 # regular-season game instead. player_leaders.json is built from regular-season
 # game logs only (gameType R, build_player_leaders.R), so postseason games never
 # appear in it. Every entry must also be in WEB_DATA_SEASON_FILES.
-WEB_DATA_REGULAR_SEASON_FILES <- basename(WEB_JSON_PLAYER_LEADERS)
+WEB_DATA_REGULAR_SEASON_FILES <- basename(c(WEB_JSON_PLAYER_LEADERS, WEB_JSON_ROTATION_BULLPEN))
 stopifnot(all(WEB_DATA_REGULAR_SEASON_FILES %in% WEB_DATA_SEASON_FILES))
 
 # Static snapshots that no pipeline stage rebuilds (empty today; old-season

@@ -3,6 +3,9 @@ import { promises as fs } from 'fs';
 import path from 'path';
 import { LeaderMethodology } from '@/components/LeaderMethodology';
 import type { LeaderMethodologyPayload } from '@/lib/leaderMethodologyTypes';
+import type { StandardScoresBlock } from '@/lib/types';
+import type { PlayerLeadersWithScores } from '@/lib/standardScoreDisplay';
+import type { StandardScoresMethodologyData } from '@/components/LeaderMethodology';
 
 async function getLeaderMethodology(): Promise<LeaderMethodologyPayload | null> {
   try {
@@ -14,6 +17,34 @@ async function getLeaderMethodology(): Promise<LeaderMethodologyPayload | null> 
   }
 }
 
+async function readJson<T>(file: string): Promise<T | null> {
+  try {
+    return JSON.parse(await fs.readFile(path.join(process.cwd(), 'public', 'data', file), 'utf8')) as T;
+  } catch (error) {
+    console.error(`Error reading ${file}:`, error);
+    return null;
+  }
+}
+
+/**
+ * The two published ZS-1 blocks the Players hub uses (front-office#383): the leader
+ * cards' (player_leaders.json) and the projections' sidecar. Read at build time; the
+ * percentile section lists every stat in them and types no figure by hand.
+ */
+async function getStandardScores(): Promise<StandardScoresMethodologyData | null> {
+  const [leaders, projections] = await Promise.all([
+    readJson<PlayerLeadersWithScores>('player_leaders.json'),
+    readJson<{ standard_scores?: StandardScoresBlock }>('projections_season_players.standard_scores.json'),
+  ]);
+  const leadersBlock = leaders?.standard_scores ?? null;
+  const projectionsBlock = projections?.standard_scores ?? null;
+  if (!leadersBlock && !projectionsBlock) return null;
+  return {
+    leaders: leaders ? { cards: leaders.cards ?? [], block: leadersBlock } : null,
+    projections: projectionsBlock,
+  };
+}
+
 export const metadata = {
   title: 'League Leaders Methodology | NBA Quantitative Analytics',
   description:
@@ -21,11 +52,11 @@ export const metadata = {
 };
 
 export default async function LeaderMethodologyPage() {
-  const data = await getLeaderMethodology();
+  const [data, standardScores] = await Promise.all([getLeaderMethodology(), getStandardScores()]);
   return (
     <div className="container mx-auto max-w-7xl space-y-6 px-4 py-8">
       {data ? (
-        <LeaderMethodology data={data} />
+        <LeaderMethodology data={data} standardScores={standardScores} />
       ) : (
         <div className="space-y-2">
           <h1 className="text-2xl font-bold text-slate-100">League Leaders Methodology: Qualifying Minimums</h1>

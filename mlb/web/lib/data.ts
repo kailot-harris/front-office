@@ -15,6 +15,7 @@ import {
   ActualTeamRecord,
 } from './types';
 import { deriveActualTeamRecords } from './standings';
+import type { RotationBullpenDataset } from './rotationBullpen/types';
 
 export function getTeamsData(): TeamProjection[] {
   const filePath = path.join(process.cwd(), 'public', 'data', 'projections_season_teams.json');
@@ -55,6 +56,13 @@ export function getPostseasonOpsData(): PostseasonOpsData {
   const filePath = path.join(process.cwd(), 'public', 'data', 'projections_postseason_ops.json');
   const fileContent = fs.readFileSync(filePath, 'utf-8');
   return JSON.parse(fileContent) as PostseasonOpsData;
+}
+
+/** Rotation, bullpen roles and lineups (front-office#290); null until mlb_rotation_bullpen.R has written it. */
+export function getRotationBullpen(): RotationBullpenDataset | null {
+  const filePath = path.join(process.cwd(), 'public', 'data', 'rotation_bullpen.json');
+  if (!fs.existsSync(filePath)) return null;
+  return JSON.parse(fs.readFileSync(filePath, 'utf-8')) as RotationBullpenDataset;
 }
 
 export function getWorldSeriesData(): WorldSeriesData | null {

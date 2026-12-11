@@ -122,14 +122,14 @@ export function getLiveParams(): {
   modelVersion: string;
   accountabilityStartDate: string;
   possession: import('./live/possession').PossessionParams;
-  playerValues: import('./live/liveWp').LivePlayerValues | null;
+  playerValues: import('@/components/fo-shared/live/wp/nbaLiveWp').LivePlayerValues | null;
 } {
   const filePath = path.join(process.cwd(), 'public', 'data', 'live_params.json');
   const raw = JSON.parse(fs.readFileSync(filePath, 'utf-8')) as {
     model_version?: unknown;
     accountability_start_date?: unknown;
     win_probability?: { margin_sigma?: unknown; points_per_possession?: unknown; offensive_rebound_rate?: unknown };
-    player_values?: import('./live/liveWp').LivePlayerValues;
+    player_values?: import('@/components/fo-shared/live/wp/nbaLiveWp').LivePlayerValues;
   };
   const wp = raw.win_probability;
   const sigma = wp?.margin_sigma;

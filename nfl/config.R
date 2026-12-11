@@ -934,6 +934,36 @@ LEDGER_ARCHIVE_DIR <- file.path("data", "forecast_ledger_archive")
 # export_postseason.R (Stage 14.0f) from CACHE_SCHEDULES, forecast_ledger.json and
 # playoff_picture.json. Declared as that stage's own strict output, not a WEB_DATA_FILES member.
 WEB_JSON_POSTSEASON <- file.path(WEB_DATA_DIR, "postseason.json")
+# Offseason page (front-office#292): pending free agents, next-season cap commitments,
+# first-round draft order and offseason trades, written by export_offseason.R (Stage 14.0g).
+# Declared as that stage's own strict output, not a WEB_DATA_FILES member.
+WEB_JSON_OFFSEASON <- file.path(WEB_DATA_DIR, "offseason.json")
+# No cache snapshot of load_contracts()/load_trades(): when a fetch fails, export_offseason.R
+# carries that section forward from the previously published offseason.json, with its original
+# fetched_at stamp, so the page shows how old it is.
+# OverTheCap's `team` field (nflreadr::load_contracts(), nflreadr 1.5.1) is the nickname, not
+# the nflverse abbreviation. Also used by export_web_datasets.R for salary_cap_profiles.json.
+# Verified 2026-12-10: every active contract's `team` is one of these 32 nicknames or a multi-team label, which is dropped.
+OTC_TEAM_ABBR <- c(
+  "Cardinals" = "ARI", "Falcons" = "ATL", "Ravens" = "BAL", "Bills" = "BUF",
+  "Panthers" = "CAR", "Bears" = "CHI", "Bengals" = "CIN", "Browns" = "CLE",
+  "Cowboys" = "DAL", "Broncos" = "DEN", "Lions" = "DET", "Packers" = "GB",
+  "Texans" = "HOU", "Colts" = "IND", "Jaguars" = "JAX", "Chiefs" = "KC",
+  "Raiders" = "LV", "Chargers" = "LAC", "Rams" = "LA", "Dolphins" = "MIA",
+  "Vikings" = "MIN", "Patriots" = "NE", "Saints" = "NO", "Giants" = "NYG",
+  "Jets" = "NYJ", "Eagles" = "PHI", "Steelers" = "PIT", "49ers" = "SF",
+  "Seahawks" = "SEA", "Buccaneers" = "TB", "Titans" = "TEN", "Commanders" = "WAS"
+)
+# Per-club salary cap for CURRENT_SEASON + 1, $ millions. NA until the NFL and NFLPA announce it
+# (the 2026 figure was announced 2026-02-27; see NFL_CAP_CEILING). While NA, offseason.json
+# publishes next-season commitments but no cap space. ACTION REQUIRED: set it, with the source
+# and date, the day the next league year's cap is announced.
+OFFSEASON_NEXT_CAP_CEILING <- NA_real_
+# Pending free agents listed per team on the Offseason page (highest APY first); every
+# team's full count and APY total are published regardless.
+OFFSEASON_FA_PER_TEAM <- 15L
+# League-wide pending free agents listed in the page's headline table (highest APY first).
+OFFSEASON_FA_LEAGUE_TOP <- 25L
 # Identifier of the production pre-game model whose constants live_params.json exports: the
 # ensemble of the Ridge-Massey margin and the Elo margin built in team_ratings_engine.R (the
 # name the backtests in this file already use for it). live_params.json pairs it with the git
@@ -1066,6 +1096,30 @@ DETERRENCE_N_BOOT    <- as.integer(Sys.getenv("DETERRENCE_N_BOOT", "1000"))
 DETERRENCE_SEED      <- 339L
 DETERRENCE_GRID_FAMILY_PLAYS <- c(25, seq(50, 300, 25))  # deterrence: all opponent passes / runs
 DETERRENCE_GRID_CELL_PLAYS   <- c(5, seq(10, 150, 10))   # contest: opponent plays in the cell/lane
+# Coarser groupings (front-office#358, NF-1b). The 6-cell grid and 7 lanes hold too few plays
+# per defence for most figures to pass the reliability bars by mid-season, so each family is
+# also grouped more coarsely and each grouping goes through the same split-half check:
+#   pass_direction: pass_location alone (left, middle, right); passes with a charted direction.
+#   pass_depth:     pass_length alone (short, deep); passes with a charted depth.
+#   run_direction:  run_location alone (left, middle, right); designed runs with a direction.
+#   run_inside_outside: inside = middle and the guard gaps (A and B gaps), outside = the tackle
+#     and end gaps (off tackle and wide); designed runs with a recorded gap (or middle).
+# Order within each family is finest first; the page default is the finest grouping where most
+# of the grouping's figures (all teams, cells and statistics) are shown (ranked or early read).
+# The owner bars above are unchanged by this.
+DETERRENCE_PASS_DIRECTION_CATS <- DETERRENCE_PASS_DIRECTIONS
+DETERRENCE_PASS_DEPTH_CATS     <- DETERRENCE_PASS_DEPTHS
+DETERRENCE_RUN_DIRECTION_CATS  <- c("left", "middle", "right")
+DETERRENCE_RUN_IO_CATS         <- c("inside", "outside")
+DETERRENCE_RUN_INSIDE_GAPS     <- c("guard")      # plus run_location == "middle"
+DETERRENCE_RUN_OUTSIDE_GAPS    <- c("tackle", "end")
+DETERRENCE_VIEWS <- list(
+  pass_grid          = list(family = "pass", cats = DETERRENCE_PASS_CELLS,          detail = TRUE,  label = "Grid: direction by depth"),
+  pass_direction     = list(family = "pass", cats = DETERRENCE_PASS_DIRECTION_CATS, detail = FALSE, label = "Direction"),
+  pass_depth         = list(family = "pass", cats = DETERRENCE_PASS_DEPTH_CATS,     detail = FALSE, label = "Depth"),
+  run_lanes          = list(family = "run",  cats = DETERRENCE_RUN_LANES,           detail = TRUE,  label = "Seven lanes"),
+  run_direction      = list(family = "run",  cats = DETERRENCE_RUN_DIRECTION_CATS,  detail = FALSE, label = "Direction"),
+  run_inside_outside = list(family = "run",  cats = DETERRENCE_RUN_IO_CATS,         detail = FALSE, label = "Inside or outside"))
 
 # ------------------------------------------------------------------------------------------
 # Rusher run direction (front-office#340, NF-2; build_rusher_lanes.R)
@@ -1382,3 +1436,32 @@ COVERAGE_MIN_ID_MATCH_RATE <- LIVE_SEASON_LINES_MIN_MATCH_RATE
 # subfolder of WEB_DATA_DIR published with PIPELINE_OUTPUT_DIRS; not a WEB_DATA_FILES member.
 WEB_COVERAGE_DIR        <- file.path(WEB_DATA_DIR, "coverage")
 WEB_JSON_COVERAGE_INDEX <- file.path(WEB_COVERAGE_DIR, "coverage_index.json")
+
+# ------------------------------------------------------------------------------------------
+# Season Win Probability Added (front-office#400, WP-2; contract front-office#342)
+# ------------------------------------------------------------------------------------------
+# Built by build_wpa_dataset.R (Stage 14.4h) from the published game-flow archives
+# (web/public/data/flow/<espn event id>.json, every play with the site's own situation-model
+# home win probability, homeWp). No new model is fitted. None of these values is fitted from
+# data: they are the contract's proposals (front-office docs/win-probability-added.md) and the
+# owner's bars, written once here so the stage and its tests share them.
+WPA_SCHEMA_VERSION    <- 1L
+WPA_NEUTRAL_FLOOR     <- 0.1   # contract proposal: smallest importance used as a divisor
+WPA_TOP_GAMES         <- 5L    # contract proposal: top_games per player
+WPA_DIGITS            <- 4L    # contract rounding of published values
+WPA_WP_DIGITS         <- 6L    # curve values in the game files
+WPA_SAMPLE_UNIT       <- "plays"   # issue #400: plays on which the player is credited
+# Reliability (owner rule 2026-12-09): ranked at split-half 0.7, early read at 0.5. Same
+# split-half method and 30-player floor as tools/leader_reliability_study.R (#229) and the NBA
+# build (front-office#343). Grid in credited plays per half.
+WPA_RELIABILITY_RANKED     <- 0.7
+WPA_RELIABILITY_EARLY_READ <- 0.5
+WPA_MIN_PLAYERS_PER_POINT  <- 30L
+WPA_GRID_PLAYS             <- seq(10, 300, by = 10)
+# Players whose ESPN athlete id (flow files) does not map to a GSIS id (the id the site's
+# player pages use) keep the ESPN id; below this rate the stage stops instead of writing.
+WPA_MIN_ID_MATCH_RATE <- LIVE_SEASON_LINES_MIN_MATCH_RATE
+WEB_JSON_PLAYER_WPA <- file.path(WEB_DATA_DIR, "player_wpa.json")
+# One file per final game, in a subfolder of WEB_DATA_DIR published with PIPELINE_OUTPUT_DIRS
+# (like defence/ and coverage/); not a WEB_DATA_FILES member.
+WEB_WPA_GAMES_DIR   <- file.path(WEB_DATA_DIR, "wpa_games")

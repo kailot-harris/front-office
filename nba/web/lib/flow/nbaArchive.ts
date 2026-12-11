@@ -73,8 +73,9 @@ export function buildNbaArchive(raw: unknown, generatedAt: string, wp: GameWpInp
     const side = t.teamId === homeC.team.id ? 'home' : t.teamId === awayC.team.id ? 'away' : null;
     if (side) for (const p of t.players) names.set(p.id, { name: p.name, side });
   }
+  // Null when the shared model gives no figure (nothing is filled in; the archive then stores no inputs either).
   const wps = wp
-    ? playWps(summary.plays, wp.margin, wp.sigma, { params: wp.possession, homeId: homeC.team.id, awayId: awayC.team.id }).wps
+    ? (playWps(summary.plays, wp.margin, wp.sigma, { params: wp.possession, homeId: homeC.team.id, awayId: awayC.team.id })?.wps ?? null)
     : null;
   const sideOf = (teamId: string | null) => (teamId === homeC.team.id ? 'home' : teamId === awayC.team.id ? 'away' : null);
 
@@ -119,7 +120,7 @@ export function buildNbaArchive(raw: unknown, generatedAt: string, wp: GameWpInp
     home: { id: homeC.team.id, abbr: homeC.team.abbreviation, name: homeC.team.displayName ?? homeC.team.abbreviation, score: score(homeC, last.homeScore) },
     away: { id: awayC.team.id, abbr: awayC.team.abbreviation, name: awayC.team.displayName ?? awayC.team.abbreviation, score: score(awayC, last.awayScore) },
     periods: Math.max(...plays.map((p) => p.period)),
-    wpInputs: { margin: wp ? wp.margin : null, sigma: wp ? wp.sigma : null },
+    wpInputs: { margin: wp && wps ? wp.margin : null, sigma: wp && wps ? wp.sigma : null },
     plays,
   };
   const check = FlowArchiveSchema.safeParse(archive);

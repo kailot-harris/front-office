@@ -16,6 +16,8 @@ export const DATA_SOURCES = {
   nflverseFtn: 'nflverse (play-by-play, FTN charting)',
   /** The live wall reads the ESPN scoreboard; its game list comes from the nflverse schedule. */
   liveWall: 'nflverse schedule, ESPN live scoreboard',
+  /** nflreadr::load_contracts (OverTheCap) + load_trades + load_schedules (export_offseason.R). */
+  offseason: 'OverTheCap via nflverse, nflverse schedule and trades',
 } as const;
 
 const asIso = (v: unknown): string | null => (typeof v === 'string' && v.length > 0 ? v : null);

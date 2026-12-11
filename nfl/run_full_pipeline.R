@@ -428,6 +428,15 @@ run_stage("export_postseason.R", "Export Postseason Bracket (postseason.json)",
           call_fn = "run_export_postseason",
           output = WEB_JSON_POSTSEASON, strict_output = TRUE)
 
+# Stage 14.0g: Offseason page (export_offseason.R, front-office#292). Must run after daily_ingest.R
+# (CACHE_SCHEDULES: season phase, draft order, Super Bowl date for the trades window). Fetches
+# nflreadr::load_contracts() and load_trades() itself; a failed fetch carries that section forward
+# from the previous offseason.json. Declared as this stage's own strict output (not a
+# WEB_DATA_FILES member).
+run_stage("export_offseason.R", "Export Offseason Page (offseason.json)",
+          call_fn = "run_export_offseason",
+          output = WEB_JSON_OFFSEASON, strict_output = TRUE)
+
 # ------------------------------------------------------------------------------
 # Stages 14.1–14.4: Specialty Web Dataset Builders
 # ------------------------------------------------------------------------------
@@ -521,6 +530,16 @@ run_stage("build_rusher_lanes.R", "Build Rusher Run Direction (rushing/ + rushin
 run_stage("build_coverage_defenders.R", "Build Coverage Defenders (coverage/ + coverage/coverage_index.json)",
           call_fn = "run_build_coverage_defenders",
           output = WEB_JSON_COVERAGE_INDEX)
+
+# Stage 14.4h: Season Win Probability Added (build_wpa_dataset.R, front-office#400).
+# Reads the published game-flow archives (web/public/data/flow/, written by the archive-flow
+# workflow with the site's own per-play win probability) and, for player ids, CACHE_LEADERS_PLAYERS
+# (refreshed by Stage 14.4b) plus the ff crosswalk. Writes player_wpa.json and
+# wpa_games/<game_id>.json (a subfolder of WEB_DATA_DIR published with PIPELINE_OUTPUT_DIRS; not a
+# WEB_DATA_FILES member), both checked by the deploy's gate 6.
+run_stage("build_wpa_dataset.R", "Build Season Win Probability Added (player_wpa.json + wpa_games/)",
+          call_fn = "run_build_wpa_dataset",
+          output = WEB_JSON_PLAYER_WPA)
 
 # Stage 14.5: Landing digest (tools/build_landing_digest.R, NFL_analytics#182-#185)
 # Must run after Stage 14 (reads matchups_current_week.json). Also appends today's

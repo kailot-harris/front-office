@@ -7,9 +7,7 @@ import {
   lastPlayText,
   parseClock,
   scoreboardDates,
-  scoreboardPollMs,
   scoreboardUrl,
-  SUMMARY_POLL_MS,
   summaryUrl,
 } from '@/lib/live/espnAdapter';
 
@@ -164,24 +162,6 @@ describe('polling plan', () => {
   it('asks for the ET date, and last night too before 6 AM ET', () => {
     expect(scoreboardDates(new Date('2026-12-05T01:30:00Z'))).toEqual(['20261204']); // 8:30 PM ET Dec 4
     expect(scoreboardDates(new Date('2026-12-05T06:30:00Z'))).toEqual(['20261204', '20261205']); // 1:30 AM ET Dec 5
-  });
-  it('2 s once live or past the scheduled start, up to 60 s before it, stops when all final', () => {
-    const now = Date.parse('2026-12-05T00:00:00Z');
-    const g = (state: 'pre' | 'in' | 'post', startTime: string, inBreak = false) => ({ state, inBreak, startTime });
-    expect(scoreboardPollMs([g('in', '2026-12-05T00:00Z'), g('pre', '2026-12-05T02:30Z')], now)).toBe(2_000);
-    expect(scoreboardPollMs([g('in', '2026-12-05T00:00Z', true)], now)).toBe(2_000);
-    // Scheduled start passed but ESPN has not flipped the game to live yet: poll fast to catch the tip.
-    expect(scoreboardPollMs([g('pre', '2026-12-04T23:55Z')], now)).toBe(2_000);
-    expect(scoreboardPollMs([g('pre', 'not a date')], now)).toBe(2_000);
-    // Before the scheduled start: 60 s, shortened so the next poll lands on the start.
-    expect(scoreboardPollMs([g('pre', '2026-12-05T02:30Z')], now)).toBe(60_000);
-    expect(scoreboardPollMs([g('pre', '2026-12-05T00:00:25Z')], now)).toBe(25_000);
-    expect(scoreboardPollMs([g('pre', '2026-12-05T00:00:01Z')], now)).toBe(2_000);
-    expect(scoreboardPollMs([g('post', '2026-12-04T23:00Z')], now)).toBeNull();
-    expect(scoreboardPollMs([], now)).toBe(60_000);
-  });
-  it('polls the open game summary every 2 s', () => {
-    expect(SUMMARY_POLL_MS).toBe(2_000);
   });
   it('builds feed URLs', () => {
     expect(scoreboardUrl('https://site.api.espn.com', '20261204')).toBe(

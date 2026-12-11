@@ -22,6 +22,7 @@ export const DATA_SOURCES = {
   diagnostics: 'MLB Stats API game results',
   variants: 'MLB Stats API, FanGraphs',
   postseason: 'MLB Stats API, Statcast (Baseball Savant)',
+  rotationBullpen: 'MLB Stats API box scores and play-by-play, FanGraphs',
   playoffs: 'MLB Stats API, FanGraphs',
   playerDna: 'FanGraphs',
   clutch: 'FanGraphs',

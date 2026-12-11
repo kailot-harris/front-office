@@ -2472,3 +2472,82 @@ export const RotationLeagueEstimatesFileSchema = z
     options: z.array(RotationLeagueEstimatesOptionSchema).min(1),
   })
   .strict();
+
+// ---------------------------------------------------------------------------
+// halftime_comebacks.json (lib/halftimeComebacksTypes.ts, front-office#380)
+// ---------------------------------------------------------------------------
+const hcDeficitRow = z
+  .object({
+    deficit: z.enum(['all', '1-5', '6-10', '11-15', '16+']),
+    games: z.number().int().nonnegative(),
+    comeback_wins: z.number().int().nonnegative(),
+    win_rate: num.min(0).max(1),
+    expected_win_rate: num.min(0).max(1),
+    second_half_margin: num,
+    expected_second_half_margin: num,
+  })
+  .strict();
+const hcCalibration = z
+  .object({ trailing_win_rate: num, expected_trailing_win_rate: num, slope: num, intercept: num })
+  .strict();
+const hcPoint = z
+  .object({
+    n: z.number().int().positive(),
+    team_seasons: z.number().int().min(30),
+    r: num.min(-1).max(1),
+    r_lo: num.nullable(),
+    r_hi: num.nullable(),
+  })
+  .strict();
+const hcMeasure = z
+  .object({
+    state: z.enum(['trailing', 'leading', 'any']),
+    measure: z.enum(['wins_over_expected', 'sh_margin_over_expected']),
+    label: z.string().min(1),
+    tier: z.enum(['ranked', 'early_read', 'hidden']),
+    games_for_early_read: z.number().int().positive().nullable(),
+    games_for_ranked: z.number().int().positive().nullable(),
+    best_r_within_season: num,
+    within_season: z.array(hcPoint),
+    two_seasons_pooled: z.array(hcPoint),
+    season_to_season: z
+      .object({ pairs: z.number().int().positive(), r: num, r_lo: num, r_hi: num })
+      .strict()
+      .nullable(),
+  })
+  .strict();
+export const HalftimeComebacksSchema = z
+  .object({
+    generated_at: z.string().min(1),
+    study_generated_at: z.string().min(1),
+    study_source_commit: z.string().regex(/^[0-9a-f]{40}$/),
+    issue: z.literal('front-office#380'),
+    season: z.string().regex(/^\d{4}-\d{2}$/),
+    through_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    games: z
+      .object({
+        current: z.number().int().positive(),
+        tied_at_half_current: z.number().int().nonnegative(),
+        fit: z.number().int().positive(),
+      })
+      .strict(),
+    model: z
+      .object({
+        fit_seasons: z.array(z.string().regex(/^\d{4}-\d{2}$/)).min(5),
+        inputs: z.array(z.string().min(1)).min(1),
+        why_earlier_seasons: z.string().min(1),
+        calibration: z
+          .object({ past: hcCalibration, current: hcCalibration, first_look_expected_trailing_win_rate: num })
+          .strict(),
+      })
+      .strict(),
+    deficit_table: z
+      .object({ current: z.array(hcDeficitRow).length(5), past_seasons: z.array(hcDeficitRow).length(5) })
+      .strict(),
+    reliability: z
+      .object({ rule: z.string().min(1), method: z.string().min(1), measures: z.array(hcMeasure).min(4) })
+      .strict(),
+    finding: z.object({ headline: z.string().min(1), points: z.array(z.string().min(1)).min(1) }).strict(),
+    teams: z.array(z.unknown()),
+  })
+  .strict();
