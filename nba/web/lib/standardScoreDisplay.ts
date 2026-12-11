@@ -205,7 +205,7 @@ export function leaderScore(
 export interface StandardScoreMethodRow {
   key: string;
   label: string;
-  source: 'leaders' | 'projections';
+  source: 'leaders' | 'projections' | 'page';
   status: StandardScoreStatus;
   statusText: string;
   zType: string;
@@ -283,4 +283,90 @@ export function standardScoreMethodRows(
     }
   }
   return rows;
+}
+
+// ---------------------------------------------------------------------------
+// Clutch and Defense pages (front-office#383, Clutch and Defense rows N-068 to N-082)
+
+/** One page stat: block key, short label for lists and notes, tooltip unit, decimals. */
+export interface PageScoreStat {
+  key: string;
+  label: string;
+  unit: string;
+  digits: number;
+  /** Dotted path to a nested `{ est }` value (the c-dWPA lenses); default: the key itself. */
+  path?: string;
+}
+
+/** Defense page stats, in the page's own order (defensive_metrics.json). */
+export const DEFENSE_SCORE_STATS: PageScoreStat[] = [
+  { key: 'versatilityScore', label: 'Switch entropy (Hv)', unit: 'switch entropy, 0 to 100', digits: 1 },
+  { key: 'rimDfgDelta', label: 'Rim FG% allowed vs expected', unit: 'percentage points of rim FG% allowed vs expected', digits: 1 },
+  { key: 'rimDeterrenceIndex', label: 'Rim deterrence index', unit: 'rim deterrence index', digits: 1 },
+  { key: 'poaNavigation', label: 'Screen navigation', unit: 'screen navigation, 0 to 100', digits: 1 },
+  { key: 'dRapm', label: 'D-RAPM', unit: 'points per 100 possessions (D-RAPM)', digits: 2 },
+];
+
+/** Clutch page stats, in the page's own order (clutch_leverage_metrics.json). */
+export const CLUTCH_SCORE_STATS: PageScoreStat[] = [
+  { key: 'usciScore', label: 'USCI', unit: 'unassisted shot creation index (0 to 150)', digits: 1 },
+  { key: 'clutchTsPct', label: 'Clutch TS%', unit: 'percent (clutch true shooting)', digits: 1 },
+  { key: 'tsDelta', label: 'TS% change vs baseline', unit: 'percentage points of true shooting vs the player’s baseline', digits: 1 },
+  { key: 'clutchUsgPct', label: 'Clutch usage', unit: 'percent (clutch usage)', digits: 1 },
+  { key: 'unassistedFgmPct', label: 'Unassisted FGM%', unit: 'percent of clutch makes unassisted', digits: 1 },
+  { key: 'clutchPpp', label: 'Clutch points per possession', unit: 'points per clutch possession', digits: 2 },
+  { key: 'tovFragility', label: 'Turnover fragility', unit: 'percentage points of turnover rate under pressure', digits: 1 },
+  { key: 'cDwpa', label: 'c-dWPA', unit: 'percent win probability added on defense in the clutch', digits: 2 },
+];
+
+/** One Defense or Clutch row's props for a stat: position headline, league line second. */
+export function pageStatScore(
+  row: object,
+  block: StandardScoresBlock | null | undefined,
+  stat: PageScoreStat,
+  position: string | null | undefined,
+): StandardScoreData {
+  return readStandardScore(row as Obj, block, stat.key, {
+    peer: 'position',
+    position: position ?? null,
+    peerLabel: positionPeerLabel(position),
+    unit: stat.unit,
+    digits: stat.digits,
+    path: stat.path,
+  });
+}
+
+/** The page stat for a block key; null when the page does not list it. */
+export function findPageStat(stats: PageScoreStat[], key: string): PageScoreStat | null {
+  return stats.find((s) => s.key === key) ?? null;
+}
+
+/**
+ * The page's stats grouped by status, for the note under the switcher. A stat with no
+ * block entry counts as not ranked yet (value only, like pending).
+ */
+export function pageStatusGroups(
+  stats: PageScoreStat[],
+  block: StandardScoresBlock | null | undefined,
+): { ranked: PageScoreStat[]; earlyRead: PageScoreStat[]; hidden: PageScoreStat[]; pending: PageScoreStat[] } {
+  const out = { ranked: [] as PageScoreStat[], earlyRead: [] as PageScoreStat[], hidden: [] as PageScoreStat[], pending: [] as PageScoreStat[] };
+  for (const s of stats) {
+    const status = block?.stats?.[s.key]?.status ?? null;
+    if (status === 'ranked') out.ranked.push(s);
+    else if (status === 'early_read') out.earlyRead.push(s);
+    else if (status === 'hidden') out.hidden.push(s);
+    else out.pending.push(s);
+  }
+  return out;
+}
+
+/** Methodology rows for one page's block, in the page's stat order (labels from the page). */
+export function pageStandardScoreMethodRows(
+  stats: PageScoreStat[],
+  block: StandardScoresBlock | null | undefined,
+): StandardScoreMethodRow[] {
+  if (!block?.stats) return [];
+  return stats
+    .filter((s) => s.key in block.stats)
+    .map((s) => methodRow(s.key, s.label, block.stats[s.key], 'page', null));
 }

@@ -265,7 +265,7 @@ function ClutchContent({ initialProfiles }: ClutchClientProps) {
               Clutch: quarterback passing in close, late games.{' '}
               <MethodologyLink href="/methodology/#clutch" />
             </p>
-            <p className="text-xs font-mono text-slate-400" data-testid="clutch-data-window">
+            <p className="text-xs text-slate-400" data-testid="clutch-data-window">
               {dataSeason !== null ? `${dataSeason} season` : 'Season unknown'}
               {throughWeek !== null ? `, through week ${throughWeek}` : ''}
               {minClutchAttempts !== null

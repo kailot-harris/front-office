@@ -223,7 +223,7 @@ function DnaSection({ detail, onOpenPlayer }: { detail: PlayerDetail; onOpenPlay
         <span className="text-[11px] font-mono text-slate-400">Cosine Similarity Matching</span>
       </div>
       {profile.peerComps.length === 0 ? (
-        <p className="text-xs text-slate-400 font-mono p-3 rounded-xl border border-slate-800/80">
+        <p className="text-xs text-slate-400 p-3 rounded-xl border border-slate-800/80">
           Not enough measured skills to compare this player with peers.
         </p>
       ) : (

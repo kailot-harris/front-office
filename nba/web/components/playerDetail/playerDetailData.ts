@@ -77,8 +77,15 @@ export interface PlayerDetail {
     minDefGames: number;
     /** The USCI scale note shown on the Clutch page (range among qualified players). */
     usciRangeText: string;
+    /** clutch_leverage_metrics.json's ZS-1 block (front-office#383); null when absent. */
+    scores: StandardScoresBlock | null;
   } | null;
-  defense: { profile: DefensiveProfile; window: Window<RapmSeasonWindow> } | null;
+  defense: {
+    profile: DefensiveProfile;
+    window: Window<RapmSeasonWindow>;
+    /** defensive_metrics.json's ZS-1 block (front-office#383); null when absent. */
+    scores: StandardScoresBlock | null;
+  } | null;
   /** Shot chart: shots/<id>.json exists (listed in shots_index.json). */
   shots: PlayerCatalogEntry | null;
   /** Season win probability added; null when the player has no row or the files are missing. */
@@ -89,6 +96,12 @@ function windowOf<W extends object>(payload: W & { profiles: unknown[] }): Windo
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { profiles, ...rest } = payload;
   return rest as unknown as Window<W>;
+}
+
+/** A payload's ZS-1 standard_scores block, or null (front-office#383). */
+function blockOf(payload: object): StandardScoresBlock | null {
+  const b = (payload as { standard_scores?: unknown }).standard_scores;
+  return b && typeof b === 'object' && 'stats' in b ? (b as StandardScoresBlock) : null;
 }
 
 const allNull = (values: unknown[]) => values.every((v) => v === null || v === undefined);
@@ -186,11 +199,12 @@ export function buildPlayerDetail(id: string, payloads: PlayerPayloads): PlayerD
             window: windowOf(payloads.clutch),
             minDefGames: typeof payloads.clutch.minDefGames === 'number' ? payloads.clutch.minDefGames : 5,
             usciRangeText: usciRangeText(payloads.clutch.profiles),
+            scores: blockOf(payloads.clutch),
           }
         : null,
     defense:
       defenseProfile && payloads.defense && !defenseIsEmpty(defenseProfile)
-        ? { profile: defenseProfile, window: windowOf(payloads.defense) }
+        ? { profile: defenseProfile, window: windowOf(payloads.defense), scores: blockOf(payloads.defense) }
         : null,
     shots,
     wpa,

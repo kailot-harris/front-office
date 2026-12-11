@@ -72,6 +72,8 @@ function StandardScoresSection({ data }: { data: StandardScoresMethodologyData }
           <li data-testid="standard-scores-switcher">
             <strong className="text-slate-100">Raw, Percentile or z-score:</strong> the Players hub has a Raw /
             Percentile / z-score switcher that defaults to raw values, and the choice is remembered in this browser.
+            The Clutch and Defense pages have the same switcher; their methodology pages list which of their stats
+            are ranked.
           </li>
           {projectionRows.length > 0 && (
             <li data-testid="standard-scores-projections">

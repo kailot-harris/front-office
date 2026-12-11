@@ -190,6 +190,16 @@ test('reduced motion: hovering a card shows the still and never requests the loo
   } finally { await context.close(); }
 });
 
+test('the digest names its sources beside the freshness chips (front-office#267, D4)', async () => {
+  const { context, page, errors } = await open();
+  try {
+    const line = page.getByTestId('dg-sources');
+    assert.ok(await line.isVisible());
+    assert.match(await line.innerText(), /^Source: nflverse \(NFL\), ESPN via hoopR \(NBA\), ESPN via wehoop \(WNBA\), MLB Stats API and FanGraphs \(MLB\)\. Live scores: ESPN\.$/);
+    assert.deepEqual(errors, []);
+  } finally { await context.close(); }
+});
+
 test('rolled-over NBA slate (front-office#417): the board and the welcome still render from FODigest', async () => {
   const nba = JSON.parse(readFileSync(join(here, 'fixtures', 'landing', 'nba', 'landing_digest.json'), 'utf8'));
   nba.today.forEach((g, i) => Object.assign(g, { status: 'final', final: true, home_score: 100 + i, away_score: 90, hit: true }));

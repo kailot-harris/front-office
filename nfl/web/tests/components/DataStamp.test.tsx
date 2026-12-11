@@ -29,18 +29,25 @@ describe('generatedAtOf', () => {
 
 describe('DataStamp', () => {
   it('renders the date from generated_at and the source', () => {
-    const { container } = render(<DataStamp generatedAt="2026-12-08T05:12:51Z" source="nflverse" />);
-    expect(container.textContent).toBe('Updated 2026-12-08 05:12 UTC · Source: nflverse');
-    expect(container.querySelector('time')?.getAttribute('dateTime')).toBe('2026-12-08T05:12:51Z');
+    const { getByTestId } = render(<DataStamp generatedAt="2026-12-08T05:12:51Z" source="nflverse" />);
+    const line = getByTestId('data-stamp');
+    // The shared line may add a stale note after the source (in season, more than 26 h old).
+    expect(line.textContent?.startsWith('Updated 2026-12-08 · Source: nflverse')).toBe(true);
+    expect(line.querySelector('time')?.getAttribute('dateTime')).toBe('2026-12-08T05:12:51Z');
   });
   it('renders nothing without generated_at', () => {
     expect(render(<DataStamp generatedAt={null} source="nflverse" />).container.innerHTML).toBe('');
     expect(render(<DataStamp generatedAt={undefined} source="nflverse" />).container.innerHTML).toBe('');
     expect(formatUpdated('garbage')).toBeNull();
   });
+  it('flags in-season data more than 26 hours old (front-office#267, the #411 limit)', async () => {
+    // NFL is in season in the published landing_digest.json; the stamp is long past 26 h.
+    const { findByTestId } = render(<DataStamp generatedAt="2026-12-08T05:12:51Z" source="nflverse" />);
+    expect((await findByTestId('data-stamp-stale')).textContent).toMatch(/^\d+ days old, a daily update was missed$/);
+  });
   it('meets the audit regexes (freshness phrase + date within 80 chars, "Source:")', () => {
-    const { container } = render(<DataStamp generatedAt="2026-12-08T05:12:51Z" source="nflverse" />);
-    const text = container.textContent ?? '';
+    const { getByTestId } = render(<DataStamp generatedAt="2026-12-08T05:12:51Z" source="nflverse" />);
+    const text = getByTestId('data-stamp').textContent ?? '';
     expect(text.toLowerCase().indexOf('updated')).toBe(0);
     expect(text.slice(0, 80)).toMatch(/\d{4}-\d{2}-\d{2}/);
     expect(text).toContain('Source:');
