@@ -257,7 +257,7 @@ describe('rawOutlierMarker (kept for parity; the WNBA raw view keeps the old pil
       expect(rawOutlierMarker(p) !== null, p.player_name).toBe(p.is_outlier);
     }
     const wilson = projections.find((p) => p.player_name === "A'ja Wilson")!;
-    expect(rawOutlierMarker(wilson)?.peerLabel).toMatch(/^players in projected (points|rebounds|assists)$/);
+    expect(rawOutlierMarker(wilson)?.peerLabel).toMatch(/^players league-wide in projected (points|rebounds|assists)$/);
   });
 });
 
