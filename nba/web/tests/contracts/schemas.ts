@@ -1209,9 +1209,14 @@ export const MatchupGameSchema = z
     has_game_detail: z.boolean(),
     has_explainability: z.boolean(),
     log_source: matchupLogSourceEnum.nullable().optional(),
-    neutral_site: z.literal(true).optional(),
-    counts_in_standings: z.literal(false).optional(),
-    game_note: z.string().min(1).optional(),
+    // The pipeline omits these three on an ordinary game. The results refresh
+    // (tools/refresh_live_results.R) reads the file into a data frame and writes
+    // it back with na = "null", so once any game has them every other game
+    // carries them as null (first seen 2026-12-11). Null means the same as
+    // absent: an ordinary game.
+    neutral_site: z.literal(true).nullable().optional(),
+    counts_in_standings: z.literal(false).nullable().optional(),
+    game_note: z.string().min(1).nullable().optional(),
   })
   .strict();
 

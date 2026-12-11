@@ -48,8 +48,21 @@
   margin-left: auto; font-size: var(--fo-text-xs); white-space: nowrap;
   color: var(--fo-accent); text-decoration: underline; text-underline-offset: 2px;
 }
-.dg-replay:hover { text-decoration-thickness: 2px; }
 .dg-live-link { font-weight: 600; }
+/* Whole-row click (front-office#417): the matchup text is the row's one link and its ::after
+   covers the row. Links inside the row ("How this is computed") sit above it. Focus shows on
+   the whole row. */
+.dg-row-click { position: relative; }
+.dg-row-link { color: inherit; text-decoration: none; }
+.dg-row-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--fo-radius-sm); }
+.dg-row-link:focus-visible { outline: none; }
+.dg-row-link:focus-visible::after { outline: var(--fo-focus-width) solid var(--fo-accent); outline-offset: 2px; }
+.dg-row-click:hover .dg-row-link { text-decoration: underline; text-underline-offset: 2px; }
+.dg-row-click:hover .dg-replay { text-decoration-thickness: 2px; }
+.dg-row-click .dg-wp-how { position: relative; z-index: 1; }
+@media (forced-colors: active) {
+  .dg-row-link:focus-visible::after { outline-color: Highlight; }
+}
 .dg-hit { color: var(--fo-success); }
 .dg-miss { color: var(--fo-danger); }
 .dg-muted { color: var(--fo-text-muted); }
