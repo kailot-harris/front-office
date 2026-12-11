@@ -276,7 +276,7 @@ crossvalidate_series_length <- function(team_high, team_low, net_high, net_low,
   }
 
   # mc_result (the full simulate_single_series() return -- p_high_seed_win,
-  # fair_ml_high/low, avg_series_games, exact_outcomes, format_label) is kept
+  # avg_series_games, exact_outcomes, format_label) is kept
   # here, not just the length-only mc_dist summary, so callers that need the
   # actual series win probability (not just its length distribution) don't
   # have to re-simulate a second time.
@@ -479,7 +479,7 @@ run_series_length_demo <- function(overwrite = FALSE) {
     list(format = format, team_high = high$team, team_low = low$team,
          net_high_adj = net_high_adj, net_low_adj = net_low_adj,
          distribution = dist, crossvalidation = xval, bo3_breakdown = breakdown,
-         # Full series object (p_high_seed_win, fair_ml_high/low, avg_series_games,
+         # Full series object (p_high_seed_win, avg_series_games,
          # format_label, exact_outcomes) -- same shape playoff_simulator.R's own
          # demo suite produces -- so a consumer (e.g. the summary app's bracket
          # tab, which now lives in the sibling repo
