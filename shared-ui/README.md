@@ -101,6 +101,26 @@ uses these yet; each phase issue wires them in.
 - `OutlierMarker.tsx`: diamond outline, arrow and "Outlier" (`compact` drops the word; the accessible
   name always has it). Shape and text, so it holds in greyscale, print and forced colours.
 - Test: `_test/StandardScores.test.tsx`, synced to `web/tests/components/` (jsdom).
+- `standardScores.ts` also holds `compareNullsLast` and `leaderCardStatus`, which every sport's
+  `lib/standardScoreDisplay.ts` used to copy. The rest of that file stays per sport (stat lists,
+  peer labels, row types and methodology wording differ); each re-exports these two.
+
+## Score view switcher (#383 to #386)
+
+Moved here from the four sports' `web/components/` once all four were live with no launch date.
+Import both by path (`@/components/fo-shared/ScoreViewContext`), not through `index.ts`: they are
+client components, and the sports already import them by one path each.
+
+- `ScoreViewContext.tsx`: `ScoreViewProvider` (one per page), `useScoreView()`
+  (`{ view, setView, enabled, pageStyles }`), the `fo:score-view` localStorage key,
+  `SCORE_VIEW_LAUNCH` (null: live; the `launch` prop still takes a date for tests),
+  `ZScoreCell`, `ScoreCell`, `StaticScoreText` (plain text for a row that is itself a
+  button; NBA Clutch and Defense) and `useNearViewport`.
+- `ScoreViewSwitcher.tsx`: the Raw / Percentile / z-score radio group. Its colours are
+  Tailwind arbitrary values on `--fo-*` tokens (`text-[color:var(--fo-text-muted)]`), because the
+  sports' Tailwind token names differ; `bg-accent-600` is defined by all four.
+- Each sport's raw view decides what it adds (NBA, WNBA and MLB show the outlier marker where
+  the old pill was; NFL adds nothing), so that stays in the sport's page code.
 
 ## Freshness and source line (#267, D4)
 
