@@ -111,17 +111,17 @@ test.describe('MLB live cards (front-office#351)', () => {
       await expectNoSeriousAxe(page, '[data-testid="team-live-results"]');
     });
 
-    test(`a failing feed leaves the published data with "Live data unavailable" (${vp.name})`, async ({ page }) => {
+    test(`a failing feed leaves the published data with "Live scores unavailable" (${vp.name})`, async ({ page }) => {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await setUp(page, 'fail');
       await page.goto('/matchups/', { waitUntil: 'domcontentloaded' });
-      await expect(page.getByTestId('matchups-live-unavailable')).toHaveText('Live data unavailable; showing last published results');
+      await expect(page.getByTestId('matchups-live-unavailable')).toHaveText('Live scores unavailable; showing last published results');
       await expect(page.getByTestId('matchups-live-game')).toHaveCount(0);
       await expect(page.getByText('Season Record')).toBeVisible();
       await expectNoSeriousAxe(page, '[data-testid="matchups-live-unavailable"]');
 
       await page.goto(`/teams/${GAME.home}/`, { waitUntil: 'domcontentloaded' });
-      await expect(page.getByTestId('team-live-results-unavailable')).toHaveText('Live data unavailable; showing last published results');
+      await expect(page.getByTestId('team-live-results-unavailable')).toHaveText('Live scores unavailable; showing last published results');
       await expect(page.locator(`[data-testid="team-schedule-game"][data-game-id="${GAME.id}"]`)).toBeVisible();
     });
   }

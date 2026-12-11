@@ -76,7 +76,7 @@ export const EpaQuadrantScatter: React.FC<EpaQuadrantScatterProps> = ({
           {generatedAt && (
             <div className="flex items-center gap-1.5 text-xs text-slate-400 font-mono bg-surface px-2.5 py-1 rounded-lg border border-slate-800">
               <Clock className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Data generated: {new Date(generatedAt).toLocaleString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' })}</span>
+              <span>Data generated: {new Date(generatedAt).toLocaleDateString('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric', year: 'numeric' })}</span>
             </div>
           )}
           <div role="tablist" onKeyDown={tablistKeys} className="inline-flex rounded-lg bg-surface-raised p-1 border border-slate-800">

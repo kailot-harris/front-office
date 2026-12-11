@@ -45,7 +45,7 @@ export function RunnersView({ index }: { index: RushIndex | null }) {
           </p>
         ) : null}
         {when ? (
-          <p className="mt-1 text-xs font-mono text-slate-400" data-testid="runners-freshness">
+          <p className="mt-1 text-xs text-slate-400" data-testid="runners-freshness">
             Updated <time dateTime={index.generated_at}>{when}</time> · Source: nflverse play-by-play
           </p>
         ) : null}

@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import { formatUpdatedStamp } from '@/components/fo-shared/freshness';
 import { gameKey, gamePanelHref } from '@/components/gameDetail/gameContext';
 import { CalendarClock, CheckCircle2, ChevronDown, Info, Trophy, XCircle } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
@@ -447,7 +448,7 @@ export function PlayoffBracket2026Client({
           round are not measuring the same thing.
         </HowToRead>
         {scored.length > 0 ? (
-          <p className="text-xs text-slate-400 font-mono">
+          <p className="text-xs text-slate-400">
             Favored side won {hits} of {scored.length} completed series with a prediction.
           </p>
         ) : null}
@@ -482,8 +483,8 @@ export function PlayoffBracket2026Client({
         <footer className="border-t border-slate-800 pt-4">
           <p className="text-[11px] text-slate-400 leading-relaxed">{bracket.sourceNote}</p>
           {bracket.generatedAt ? (
-            <p className="text-[11px] sm:text-[10px] text-slate-400 font-mono mt-1">
-              Artifact generated {bracket.generatedAt}
+            <p className="text-[11px] sm:text-[10px] text-slate-400 mt-1">
+              Artifact generated {formatUpdatedStamp(bracket.generatedAt) ?? bracket.generatedAt}
             </p>
           ) : null}
         </footer>

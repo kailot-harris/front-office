@@ -102,6 +102,22 @@ uses these yet; each phase issue wires them in.
   name always has it). Shape and text, so it holds in greyscale, print and forced colours.
 - Test: `_test/StandardScores.test.tsx`, synced to `web/tests/components/` (jsdom).
 
+## Freshness and source line (#267, D4)
+
+- `freshness.js` (no React, no imports; types in `freshness.d.ts`): `payloadGeneratedAt(...payloads)`
+  (latest `generated_at` / `generatedAt`, array rows included), `formatUpdatedStamp()`
+  ("2026-12-08", the UTC date only; the full stamp stays in `<time dateTime>`), `freshnessState()`, `describeAge()`, `staleNote()`.
+- `STALE_AFTER_HOURS` is 26, the limit of the live-site freshness alert (`tools/check_live_freshness.mjs`,
+  #411). Off-season (`season_state` "offseason" in the sport's `landing_digest.json`) is never stale.
+- `DataFreshness.tsx`: `<DataFreshness generatedAt source seasonState />` under the page's h1, in the main
+  area. Renders nothing without a usable `generated_at`. The stale note ("2 days old, a daily update was
+  missed", `--fo-warning` on `--fo-warning-bg`) is added after hydration against the visitor's clock, so a
+  static page that stops being rebuilt flags itself. Each sport keeps one thin wrapper that passes its
+  season state and its source names; pages keep calling the wrapper.
+- Tests: `node --test tools/test_freshness.mjs`; `_test/FreshnessLine.test.tsx`, synced to `web/tests/components/`.
+- The live-feed fallback line is `LIVE_UNAVAILABLE` in `liveBudget.js` (#268), the same words on every sport
+  and on the landing page.
+
 ## Team page sections
 
 `TeamPageLayout.tsx` places the fixed sections in order (standing, schedule, roster, cap,

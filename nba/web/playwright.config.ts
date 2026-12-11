@@ -24,8 +24,9 @@ const baseURL = process.env.E2E_BASE_URL ?? `http://127.0.0.1:${PORT}`;
  * static export: next.config.mjs compiles them only when FO_E2E_FIXTURES=1. A second
  * server, `next dev` with that variable, serves them for the specs that need them
  * (tests/e2e/standard-scores.spec.ts reads E2E_FIXTURE_BASE_URL). Its own port, so it
- * never meets the export server or a sibling repo's suite on the shared runner
- * (NBA 3101, NFL 3102). It writes web/.next, which the export server does not read.
+ * never meets the export server. On CI both ports are picked free at run time (the
+ * "Pick free ports" step in .github/workflows/ci.yml), so a second suite on the shared
+ * runner host cannot hold them. It writes web/.next, which the export server does not read.
  */
 const FIXTURE_PORT = Number(process.env.E2E_FIXTURE_PORT ?? 3301);
 const FIXTURE_BASE_URL = `http://127.0.0.1:${FIXTURE_PORT}${process.env.PAGES_BASE_PATH ?? ''}/nba`;

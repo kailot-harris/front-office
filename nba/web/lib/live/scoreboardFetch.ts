@@ -20,7 +20,8 @@ import { createBudgetFetcher, type BudgetFetcher } from '@/components/fo-shared/
 
 export { LIVE_CREDIT } from '@/components/fo-shared/liveBudget';
 
-export const LIVE_SCORES_UNAVAILABLE = 'Live scores unavailable; showing last published results';
+// The shared wording, the same on every sport and the landing page (front-office#268).
+export { LIVE_UNAVAILABLE as LIVE_SCORES_UNAVAILABLE } from '@/components/fo-shared/liveBudget';
 
 /** Wait before the single retry. */
 export const RETRY_BACKOFF_MS = 1_000;

@@ -6,6 +6,8 @@
  * (never the build time). A payload with no `generated_at` shows no line at all.
  */
 
+import { formatUpdatedStamp } from '@/components/fo-shared/freshness';
+
 /** Data sources, as the R builders that write each payload actually fetch them. */
 export const DATA_SOURCES = {
   /** nflreadr::load_schedules / load_pbp / load_player_stats (nflverse). */
@@ -47,10 +49,10 @@ export function generatedAtOf(...payloads: unknown[]): string | null {
   return best?.iso ?? null;
 }
 
-/** "2026-12-08 05:12 UTC" from an ISO timestamp; null when it does not parse. */
+/**
+ * "2026-12-08" (the UTC date) from an ISO timestamp; null when it does not parse. Date only, the
+ * same as the shared freshness line (owner, 2026-12-11).
+ */
 export function formatUpdated(iso: string | null | undefined): string | null {
-  if (!iso) return null;
-  const t = Date.parse(iso);
-  if (Number.isNaN(t)) return null;
-  return `${new Date(t).toISOString().slice(0, 16).replace('T', ' ')} UTC`;
+  return formatUpdatedStamp(iso);
 }

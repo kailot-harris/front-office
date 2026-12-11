@@ -584,7 +584,7 @@ export default function CoachingClient({ data }: CoachingClientProps) {
                   {selectedCoach.career_games} games) &bull; {selectedCoach.super_bowl_wins} Super Bowl wins
                 </p>
                 {selectedCoach.career_possibly_truncated && (
-                  <p className="text-[11px] text-amber-400 font-mono mt-1" data-testid="coaching-truncation-flag">
+                  <p className="text-[11px] text-amber-400 mt-1" data-testid="coaching-truncation-flag">
                     Career figures possibly truncated: nflverse schedules start in {data.history_start_season}, the
                     season of this coach&rsquo;s first game in the data.
                   </p>
@@ -623,7 +623,7 @@ export default function CoachingClient({ data }: CoachingClientProps) {
         </div>
       )}
 
-      <p className="text-[11px] font-mono text-slate-500">
+      <p className="text-[11px] text-slate-500">
         Play-action data: FTN Data via nflverse (CC-BY-SA 4.0)
         {data.play_action_through_week !== null ? `, charted through week ${data.play_action_through_week}` : ''}.
         Play-by-play, schedules and 4th-down model estimates: nflverse and nfl4th.

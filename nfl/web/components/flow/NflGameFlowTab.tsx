@@ -61,7 +61,7 @@ export function NflGameFlowTab({ espnEventId }: NflGameFlowTabProps) {
     };
   }, [espnEventId]);
 
-  if (load.status === 'loading') return <p className="text-xs text-slate-400 font-mono py-8 text-center">Loading the replay...</p>;
+  if (load.status === 'loading') return <p className="text-xs text-slate-400 py-8 text-center">Loading the replay...</p>;
   if (load.status === 'missing' || (load.status === 'ok' && load.archive.plays.length === 0)) {
     return (
       <p className="py-12 text-center text-sm text-slate-300" data-testid="flow-missing">

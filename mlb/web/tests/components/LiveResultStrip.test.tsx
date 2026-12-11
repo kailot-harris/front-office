@@ -94,11 +94,11 @@ describe('LiveResultStrip, MLB (front-office#351)', () => {
     expect(urls.every((u) => u.includes('/sports/baseball/mlb/scoreboard?dates=20261030'))).toBe(true);
   });
 
-  it('shows "Live data unavailable" when the feed fails', async () => {
+  it('shows "Live scores unavailable" when the feed fails', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 503, headers: new Headers(), json: async () => ({}) })));
     render(<LiveResultStrip games={[GAME]} />);
     expect((await screen.findByTestId('live-result-strip-unavailable')).textContent).toBe(
-      'Live data unavailable; showing last published results',
+      'Live scores unavailable; showing last published results',
     );
     expect(screen.queryByTestId('live-result-strip-game')).toBeNull();
   });

@@ -62,3 +62,11 @@ test('every sport clutch rule matches the spec examples', () => {
   assert.equal(budget.isClutch('nfl', g({ period: 2, clockSec: 119, homeScore: 30, awayScore: 0 })), true);
   assert.equal(budget.isClutch('mlb', g({ period: 9, homeScore: 4, awayScore: 3 })), true);
 });
+
+test('the landing page shows the same live-feed fallback line as the sport apps (front-office#268)', () => {
+  assert.equal(budget.LIVE_UNAVAILABLE, 'Live scores unavailable; showing last published results');
+  const digest = readFileSync(join(root, 'assets', 'landing', 'digest.js'), 'utf8');
+  const m = digest.match(/var LIVE_UNAVAILABLE = '([^']+)';/);
+  assert.ok(m, 'digest.js defines LIVE_UNAVAILABLE');
+  assert.equal(m[1], budget.LIVE_UNAVAILABLE);
+});

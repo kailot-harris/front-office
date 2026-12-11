@@ -66,6 +66,20 @@
     return digest.slate_date < today && easternHour(now) >= LATE_FILE_HOUR_ET;
   }
 
+  // The games a league lists under Today and under Yesterday right now (front-office#417).
+  // After rollover the slate is yesterday's results, Today is empty and the file's own
+  // `yesterday` list (two days back by then) is not shown. The board and the welcome example
+  // read this so they agree with the Today and Yesterday lists.
+  function slateLists(digest, now) {
+    if (!digest) return { today: [], yesterday: [], rolledOver: false };
+    var rolled = isRolledOver(digest, now);
+    return {
+      today: rolled ? [] : (digest.today || []),
+      yesterday: rolled ? (digest.today || []) : (digest.yesterday || []),
+      rolledOver: rolled
+    };
+  }
+
   function formatDate(iso) {
     if (!iso) return '';
     var d = new Date(iso + 'T12:00:00Z');
@@ -684,6 +698,7 @@
     HOW_COMPUTED_TEXT: HOW_COMPUTED_TEXT, NO_LIVE_WP: NO_LIVE_WP,
     // Overnight rollover, late-file badge and whole-row click (front-office#417).
     isRolledOver: isRolledOver, isLate: isLate, LATE_FILE_HOUR_ET: LATE_FILE_HOUR_ET,
+    slateLists: slateLists, addDays: addDays,
     REPLAY_SPORTS: REPLAY_SPORTS, rowTarget: rowTarget, rowLinkName: rowLinkName,
     REPLAY_RECHECK_MS: REPLAY_RECHECK_MS, replayWatch: replayWatch
   };
