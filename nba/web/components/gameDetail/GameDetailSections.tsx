@@ -1474,7 +1474,7 @@ const renderSortableHeader = (key: SortField) => {
                 </div>
 
                 {activeBoxView.totals.team_tov > 0 && (
-                  <p className="text-xs font-mono text-slate-400">
+                  <p className="text-xs text-slate-400">
                     Note: Team Totals TOV ({activeBoxView.totals.total_tov}) includes{' '}
                     {activeBoxView.totals.team_tov} team turnover
                     {activeBoxView.totals.team_tov === 1 ? '' : 's'} not attributed to an

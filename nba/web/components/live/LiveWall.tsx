@@ -179,7 +179,7 @@ function LiveWallTile({ tracked, live, wp, lead, history, rank }: TileProps) {
       </div>
 
       {wp == null ? (
-        <p data-testid={`wall-tile-no-wp-${tracked.game_id}`} className="text-[11px] text-slate-400 font-mono">
+        <p data-testid={`wall-tile-no-wp-${tracked.game_id}`} className="text-[11px] text-slate-400">
           No live win probability for this game right now
         </p>
       ) : (

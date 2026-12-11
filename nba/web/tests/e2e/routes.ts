@@ -95,7 +95,7 @@ export const ROUTES: RouteSpec[] = [
     title: 'Matchups Methodology',
     heading: 'Matchups: methodology',
     // ratings_source comes from matchups_slates.json, so this proves the dataset rendered.
-    dataMarkers: ['Projection basis:', 'Primary 4-Model Ensemble Blend'],
+    dataMarkers: ['use the logged slate model', 'Primary 4-Model Ensemble Blend'],
     expectsSearch: false,
   },
   {
