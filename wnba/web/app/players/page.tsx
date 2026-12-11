@@ -78,8 +78,7 @@ export default function PlayersPage() {
 
       {/* One Raw / Percentile / z-score view for the leaders, the table and the player panel
           (front-office#384); the switcher sits once, at the top of the hub content. Raw is the
-          default and renders the page as before. The switcher renders nothing before its launch
-          date (ScoreViewContext SCORE_VIEW_LAUNCH, 2026-12-16). */}
+          default and renders the page as before. There is no launch date (owner, 2026-12-11). */}
       <ScoreViewProvider>
       {/* One player panel for the page (front-office#285): every name below opens it. */}
       <PlayerDetailProvider>

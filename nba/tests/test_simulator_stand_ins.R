@@ -220,7 +220,7 @@ run_season <- function(...) {
   file.copy(season_path, file.path(dir, "season_simulator.R"))
   # The simulator sources the ZS-1 helpers from R/ (front-office#383).
   dir.create(file.path(dir, "R"))
-  file.copy(file.path(dirname(season_path), "R", c("standard_scores.R", "projection_standard_scores.R", "season_schedule.R")),
+  file.copy(file.path(dirname(season_path), "R", c("standard_scores.R", "projection_standard_scores.R", "projection_outliers.R", "season_schedule.R")),
             file.path(dir, "R"))
   rscript <- file.path(R.home("bin"), "Rscript")
   old <- setwd(dir)

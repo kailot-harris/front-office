@@ -6,6 +6,10 @@ const basePath = `${repoBase}/${sportSlug}`;
 // sets. Any other build (CI, deploy) never compiles them, so out/ has no route for them.
 const e2eFixtures = process.env.FO_E2E_FIXTURES === '1';
 const pageExtensions = ['tsx', 'ts', 'jsx', 'js'];
+// scripts/run-test-suite.mjs sets FO_SUITE_BUILD_SKIP_CHECKS=1 for its build stage when the same
+// run has its own TypeScript and ESLint stages (front-office#306), so `next build` does not repeat
+// them. Every other build (a plain `npm run build`, the deploy) still type-checks and lints.
+const skipBuildChecks = process.env.FO_SUITE_BUILD_SKIP_CHECKS === '1';
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -17,6 +21,8 @@ const nextConfig = {
   // asset path resolved to /nba/... instead of /front-office/nba/... and 404'd.
   env: { PAGES_BASE_PATH: repoBase },
   trailingSlash: true,
+  eslint: { ignoreDuringBuilds: skipBuildChecks },
+  typescript: { ignoreBuildErrors: skipBuildChecks },
   basePath,
   images: {
     unoptimized: true,

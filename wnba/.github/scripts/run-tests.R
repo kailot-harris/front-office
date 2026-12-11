@@ -62,7 +62,9 @@ RUN_TESTS_DIR <- c(
   "tests/test_projection_standard_scores.R",
   "tests/test_clutch_defense_standard_scores.R",
   "tests/test_live_wp.R",
-  "tests/test_wpa.R"
+  "tests/test_wpa.R",
+  # tools/commit_history.R: history committed apart from the publish (throwaway git repos).
+  "tests/test_commit_history.R"
 )
 
 # Deliberately not run, and why. Every entry here is a measured reason, not a

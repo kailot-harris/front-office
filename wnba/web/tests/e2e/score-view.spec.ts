@@ -5,8 +5,8 @@ import AxeBuilder from '@axe-core/playwright';
 
 /**
  * Raw / Percentile / z-score switcher on the Players hub (front-office#384, WNBA port of
- * NBA_analytics#475), on the static export: Raw by default with the old columns, the old
- * rose OUTLIER pill and "|z| > 2.0" (unchanged on WNBA), each view picked
+ * NBA_analytics#475), on the static export: Raw by default with the old columns and the
+ * shared outlier marker on today's set (is_outlier; owner, 2026-12-11), each view picked
  * with the switcher and kept after a reload (localStorage fo:score-view), keyboard use,
  * axe in every view in light and dark (same tags and serious/critical gate as
  * axe.spec.ts), and no hydration warning.
@@ -50,28 +50,15 @@ async function findWilson(page: Page) {
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
-// The switcher goes live on SCORE_VIEW_LAUNCH (2026-12-16, ScoreViewContext); the page
-// clock is set either side of it.
-const BEFORE_LAUNCH = new Date('2026-12-15T12:00:00-05:00');
+// There is no launch date (SCORE_VIEW_LAUNCH is null); the clock is pinned for stable data.
 const AFTER_LAUNCH = new Date('2026-12-17T12:00:00-05:00');
-
-test('before the launch date: no switcher, raw page even with a stored view', async ({ page }) => {
-  await page.clock.setFixedTime(BEFORE_LAUNCH);
-  await page.addInitScript(() => window.localStorage.setItem('fo:score-view', 'percentile'));
-  await page.goto(`${BASE}/players/`, { waitUntil: 'networkidle' });
-  await expect(page.getByTestId('league-leaders')).toBeVisible();
-  await expect(page.getByTestId('score-view-switcher')).toHaveCount(0);
-  await expect(page.locator('.fo-ss-cell, .fo-outlier')).toHaveCount(0);
-  await expect(page.getByTestId('leader-percentile')).toHaveCount(0);
-  await expect(page.getByText('Status / Outlier')).toBeVisible();
-});
 
 test.describe('Players hub score view switcher', () => {
   test.beforeEach(async ({ page }) => {
     await page.clock.setFixedTime(AFTER_LAUNCH);
   });
 
-  test('Raw is the default: the old columns, the PRA z-score and the rose pill; no percentile, marker or tooltip', async ({ page }) => {
+  test('Raw is the default: the old columns, the PRA z-score and the shared marker on today\'s set; no percentile or tooltip', async ({ page }) => {
     await page.goto(`${BASE}/players/`, { waitUntil: 'networkidle' });
     await expect(switcher(page).getByRole('radio', { name: 'Raw' })).toBeChecked();
     const headers = await playersTable(page).locator('thead th').allInnerTexts();
@@ -80,13 +67,14 @@ test.describe('Players hub score view switcher', () => {
     ]);
     await expect(page.locator('[role="tooltip"]')).toHaveCount(0);
     await expect(page.locator('.fo-ss-cell')).toHaveCount(0);
-    await expect(page.locator('.fo-outlier')).toHaveCount(0);
-    await expect(page.getByText('Statistical Outliers (|z| > 2.0)')).toBeVisible();
+    await expect(page.getByText('Statistical Outliers (|z| ≥ 2)')).toBeVisible();
+    await expect(page.getByText(/\|z\| > 2\.0|OUTLIER/)).toHaveCount(0);
     await findWilson(page);
     const row = playersTable(page).locator('tbody tr').first();
     await expect(row.locator('td').nth(9)).toHaveText(`+${(WILSON.pra_zscore as number).toFixed(2)}`);
-    await expect(row.locator('td').nth(1)).toContainText('OUTLIER');
-    await expect(row.locator('td').nth(10)).toHaveText('|z| > 2.0');
+    const league = /^Outlier: .* other players league-wide in projected (points|rebounds|assists)$/;
+    await expect(row.locator('td').nth(1).getByRole('img', { name: league })).toBeVisible();
+    await expect(row.locator('td').nth(10).getByRole('img', { name: league })).toBeVisible();
   });
 
   test("each view shows A'ja Wilson as expected and survives a reload", async ({ page }) => {
@@ -106,7 +94,7 @@ test.describe('Players hub score view switcher', () => {
       const row = playersTable(page).locator('tbody tr').first();
       if (v.value === 'raw') {
         await expect(row.locator('td').nth(9)).toHaveText(`+${(WILSON.pra_zscore as number).toFixed(2)}`);
-        await expect(row).toContainText('OUTLIER');
+        await expect(row.getByTestId('players-status-cell').locator('.fo-outlier')).toHaveCount(1);
         await expect(row.getByTestId('players-pra')).toHaveCount(0);
       } else if (v.value === 'percentile') {
         const cell = row.getByTestId('players-pra');
@@ -128,7 +116,9 @@ test.describe('Players hub score view switcher', () => {
     await page.goto(`${BASE}/players/?player=${WILSON.player_id}`, { waitUntil: 'networkidle' });
     const panel = page.getByTestId('detail-panel');
     await expect(panel.getByTestId('player-section-rating')).toContainText('PRA z-score');
-    await expect(panel.getByTestId('player-section-rating')).toContainText('OUTLIER |z| > 2.0');
+    await expect(
+      panel.getByTestId('player-panel-status').getByRole('img', { name: /other players league-wide in projected/ }),
+    ).toBeVisible();
     await expect(panel.getByTestId('player-projection-percentiles')).toHaveCount(0);
     await page.keyboard.press('Escape');
     await expect(panel).toHaveCount(0);

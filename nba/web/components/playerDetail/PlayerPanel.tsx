@@ -26,7 +26,18 @@ import { PlayerShotsSection } from '@/components/playerDetail/PlayerShotsSection
 import { usePlayerDetailData, type PlayerDetail } from '@/components/playerDetail/playerDetailData';
 import { WPA_PART_LABELS, formatWins, wpaGap, wpaGameHref } from '@/lib/wpaTypes';
 import { OutlierMarker, percentileHeaderLabel } from '@/components/fo-shared';
-import { PROJECTION_STATS, positionHeaderLabel, projectionScore, rawOutlierMarker } from '@/lib/standardScoreDisplay';
+import {
+  CLUTCH_SCORE_STATS,
+  DEFENSE_SCORE_STATS,
+  PROJECTION_STATS,
+  pageStatScore,
+  positionHeaderLabel,
+  positionPeerLabel,
+  projectionScore,
+  rawOutlierMarker,
+  type PageScoreStat,
+} from '@/lib/standardScoreDisplay';
+import type { StandardScoresBlock } from '@/components/fo-shared/standardScores';
 import { ScoreCell, useScoreView } from '@/components/ScoreViewContext';
 
 const ONE_COL = 'grid-template-columns:repeat(1,minmax(0,1fr))';
@@ -75,6 +86,48 @@ function Tile({ label, value, tone, title }: { label: React.ReactNode; value: Re
         {label}
       </div>
       <div className={`text-base font-bold ${tone ?? 'text-zinc-100'}`}>{value}</div>
+    </div>
+  );
+}
+
+/**
+ * Percentile and z views on the Clutch and Defense pages (front-office#383): one line per
+ * stat in the section that is ranked or an early read, with the shared tooltip. Raw view,
+ * or no such stat: nothing (the tiles above stay as they are).
+ */
+function SectionScores({
+  stats,
+  block,
+  row,
+  position,
+  testId,
+}: {
+  stats: PageScoreStat[];
+  block: StandardScoresBlock | null;
+  row: object;
+  position: string | null | undefined;
+  testId: string;
+}) {
+  const { view } = useScoreView();
+  if (view === 'raw' || !block) return null;
+  const shown = stats.filter((s) => {
+    const status = block.stats?.[s.key]?.status;
+    return status === 'ranked' || status === 'early_read';
+  });
+  if (shown.length === 0) return null;
+  return (
+    <div className="p-3 rounded-xl bg-zinc-950/60 border border-zinc-800/80 space-y-1.5" data-testid={testId}>
+      <p className="text-[11px] text-zinc-400 font-medium">
+        {view === 'z' ? 'z-score' : 'Percentile'} among {positionPeerLabel(position)}
+      </p>
+      <ul className="space-y-1 text-xs text-zinc-300">
+        {shown.map((s) => (
+          <li key={s.key} className="flex items-center justify-between gap-2" data-testid={`${testId}-${s.key}`}>
+            <span>{s.label}</span>
+            <ScoreCell {...pageStatScore(row, block, s, position)} view={view} testId={`${testId}-${s.key}-cell`} />
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -278,6 +331,13 @@ function ClutchSection({ detail }: { detail: PlayerDetail }) {
         />
         <Tile label="c-dWPA" value={formatSignedPct(profile.cDwpa)} tone="text-rose-200" />
       </div>
+      <SectionScores
+        stats={CLUTCH_SCORE_STATS}
+        block={detail.clutch.scores ?? null}
+        row={profile}
+        position={profile.position}
+        testId="player-panel-clutch-scores"
+      />
       <ClutchShotBreakdownCard breakdown={profile.shotBreakdown} />
       <ClutchDefensePanel
         profile={profile}
@@ -338,6 +398,13 @@ function DefenseSection({ detail }: { detail: PlayerDetail }) {
           tone="text-emerald-200"
         />
       </div>
+      <SectionScores
+        stats={DEFENSE_SCORE_STATS}
+        block={detail.defense.scores ?? null}
+        row={profile}
+        position={profile.position}
+        testId="player-panel-defense-scores"
+      />
       {profile.matchupDist ? (
         <MatchupHeatmap dist={profile.matchupDist} playerName={profile.playerName} />
       ) : (

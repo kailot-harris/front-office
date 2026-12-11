@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import { PlayerProjection } from '@/lib/types';
-import { Search, AlertTriangle, ArrowUpDown, Diamond, Filter, Sparkles, UserCheck, Download } from 'lucide-react';
+import { Search, ArrowUpDown, Diamond, Filter, Sparkles, UserCheck, Download } from 'lucide-react';
 import {
   FO_PERCENTILE_CELL_CSS,
   FO_SS_TOOLTIP_CSS,
@@ -20,6 +20,7 @@ import {
   positionHeaderLabel,
   praScoreSortValue,
   projectionScore,
+  rawOutlierMarker,
 } from '@/lib/standardScoreDisplay';
 import {
   ScoreCell,
@@ -113,7 +114,7 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players, scores = 
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   // Raw / Percentile / z-score (ScoreViewSwitcher on the page; raw outside a provider).
   // The raw view renders exactly what it did before the switcher (front-office#384).
-  const { view } = useScoreView();
+  const { view, pageStyles, enabled } = useScoreView();
 
   const teams = useMemo(() => {
     const set = new Set(players.map((p) => p.team));
@@ -227,29 +228,20 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players, scores = 
           </div>
         </div>
 
-        {view === 'raw' ? (
-          <div className="bg-surface-raised/60 border border-slate-800 rounded-xl p-4 flex items-center gap-4">
-            <div className="p-3 bg-rose-500/10 text-rose-400 rounded-lg">
-              <AlertTriangle className="w-6 h-6" />
-            </div>
-            <div>
-              <div className="text-xs text-slate-400 uppercase font-semibold">Statistical Outliers (|z| &gt; 2.0)</div>
-              <div className="text-2xl font-bold text-rose-400">{outlierCount} Players</div>
-              <div className="text-xs text-slate-400">Extreme 95th-percentile tails</div>
+        <div className="bg-surface-raised/60 border border-slate-800 rounded-xl p-4 flex items-center gap-4">
+          <div className="p-3 bg-slate-500/10 text-slate-300 rounded-lg" aria-hidden="true">
+            <Diamond className="w-6 h-6" />
+          </div>
+          <div>
+            <div className="text-xs text-slate-400 uppercase font-semibold">Statistical Outliers (|z| ≥ 2)</div>
+            <div className="text-2xl font-bold text-white" data-testid="players-outlier-count">{outlierCount} Players</div>
+            <div className="text-xs text-slate-400">
+              {view === 'raw'
+                ? 'Projected points, rebounds or assists, against all players'
+                : 'Projected PRA, against players at the same position'}
             </div>
           </div>
-        ) : (
-          <div className="bg-surface-raised/60 border border-slate-800 rounded-xl p-4 flex items-center gap-4">
-            <div className="p-3 bg-slate-500/10 text-slate-300 rounded-lg" aria-hidden="true">
-              <Diamond className="w-6 h-6" />
-            </div>
-            <div>
-              <div className="text-xs text-slate-400 uppercase font-semibold">Statistical Outliers (|z| ≥ 2)</div>
-              <div className="text-2xl font-bold text-white" data-testid="players-outlier-count">{outlierCount} Players</div>
-              <div className="text-xs text-slate-400">Projected PRA, against players at the same position</div>
-            </div>
-          </div>
-        )}
+        </div>
 
         <div className="bg-surface-raised/60 border border-slate-800 rounded-xl p-4 flex items-center gap-4">
           <div className="p-3 bg-indigo-500/10 text-indigo-400 rounded-lg">
@@ -319,15 +311,16 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players, scores = 
 
           {/* Outlier filter toggle */}
           <button
+            type="button"
+            aria-pressed={onlyOutliers}
             onClick={() => setOnlyOutliers(!onlyOutliers)}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
               onlyOutliers
-                ? 'bg-rose-500/20 text-rose-300 border-rose-500/40 shadow-sm'
+                ? 'bg-accent-600 text-white border-transparent shadow-sm'
                 : 'bg-surface text-slate-400 border-slate-800 hover:text-white'
             }`}
           >
-            <AlertTriangle className="w-3.5 h-3.5" />
-            <span>{view === 'raw' ? 'Outliers Only (|z| > 2.0)' : 'Outliers Only (|z| ≥ 2)'}</span>
+            <span>Outliers Only (|z| ≥ 2)</span>
           </button>
         </div>
 
@@ -476,9 +469,19 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players, scores = 
             </thead>
             <tbody className="divide-y divide-slate-800/60 font-sans">
               {filteredPlayers.map((player, idx) => {
-                // Raw view: exactly as before (is_outlier, rose tint and pill). Percentile and
-                // z views: the PRA cell carries the shared marker; no tint or pill.
+                // Raw view: today's set (is_outlier) with the shared marker in place of the old
+                // rose pill (owner, 2026-12-11, as NBA). Percentile and z views: the PRA cell
+                // carries the marker. The provider renders the marker CSS once when enabled.
                 const isOutlier = view === 'raw' && player.is_outlier;
+                const rawMarker = view === 'raw' ? rawOutlierMarker(player) : null;
+                const marker = rawMarker ? (
+                  <OutlierMarker
+                    z={rawMarker.z}
+                    peerLabel={rawMarker.peerLabel}
+                    outlierAbsZ={scores?.outlier_abs_z ?? 2}
+                    withStyles={!(pageStyles && enabled)}
+                  />
+                ) : null;
                 const ptsDisplay =
                   statMode === 'per_game' ? player.proj_pts.toFixed(1) : player.proj_pts_total.toFixed(0);
                 const rebDisplay =
@@ -502,14 +505,7 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players, scores = 
                     >
                       <div className="font-semibold text-white flex items-center gap-2">
                         <PlayerName id={player.player_id} name={player.player_name} />
-                        {isOutlier && (
-                          <span
-                            title="Statistical Outlier (|z| > 2.0)"
-                            className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] sm:text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30"
-                          >
-                            OUTLIER
-                          </span>
-                        )}
+                        {marker}
                       </div>
                       <div className="text-[11px] text-slate-400 font-mono">
                         p10–p90 PTS: {player.pts_p10.toFixed(1)} – {player.pts_p90.toFixed(1)}
@@ -556,15 +552,8 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players, scores = 
                             {player.pra_zscore > 0 ? `+${player.pra_zscore.toFixed(2)}` : player.pra_zscore.toFixed(2)}
                           </span>
                         </td>
-                        <td className="py-3 px-4 text-center">
-                          {isOutlier ? (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">
-                              <AlertTriangle className="w-3 h-3" />
-                              <span>|z| &gt; 2.0</span>
-                            </span>
-                          ) : (
-                            <span className="text-xs text-slate-400">Normal</span>
-                          )}
+                        <td className="py-3 px-4 text-center" data-testid="players-status-cell">
+                          {marker ?? <span className="text-xs text-slate-400">Normal</span>}
                         </td>
                       </>
                     ) : (

@@ -101,7 +101,7 @@ describe('ScoreViewSwitcher', () => {
   });
 });
 
-describe('before the launch date', () => {
+describe('with a future launch date', () => {
   const gated = (
     <ScoreViewProvider launch="2999-01-01T00:00:00Z">
       <ScoreViewSwitcher />

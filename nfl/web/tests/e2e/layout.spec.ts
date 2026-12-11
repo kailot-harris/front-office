@@ -27,7 +27,10 @@ test.describe('the fixed sidebar must not overlap page content', () => {
   // localStorage on mount, so a resize cannot leave stale state behind; mobile
   // widths are still checked on fresh loads (the drawer has JS state), in
   // mobile.spec.ts and the responsive-layout tests.
-  for (const route of ROUTES) {
+  // On a pull request, the core routes plus the ones it changed (SCOPED_ROUTES,
+  // front-office#306); every route on push to main, nightly and dispatch. A root
+  // layout change selects every route.
+  for (const route of SCOPED_ROUTES) {
     test(`${route.path}: content clears the sidebar at every desktop width`, async ({ page }) => {
       await page.setViewportSize({ width: DESKTOP_WIDTHS[0], height: 900 });
       await page.goto(route.path, { waitUntil: 'networkidle' });
@@ -126,9 +129,12 @@ test.describe('the sidebar itself stays usable', () => {
 });
 
 test.describe('footer', () => {
-  test('is present and below the content on every route', async ({ page }) => {
-    await page.setViewportSize({ width: 1920, height: 900 });
-    for (const route of ROUTES) {
+  // One test per route, as for the sidebar above. A single test that loaded
+  // every route in turn took about 26 s of its 45 s budget on a quiet runner
+  // and ran out on a busy one (NFL_analytics#389, run 48791714363).
+  for (const route of ROUTES) {
+    test(`${route.path}: is present and below the content`, async ({ page }) => {
+      await page.setViewportSize({ width: 1920, height: 900 });
       await page.goto(route.path, { waitUntil: 'domcontentloaded' });
       const footer = page.locator('footer');
       await expect(footer, `${route.path} has no footer`).toHaveCount(1);
@@ -138,6 +144,6 @@ test.describe('footer', () => {
         return f.top >= m.top;
       });
       expect(ok, `${route.path}: the footer is not below the main content`).toBe(true);
-    }
-  });
+    });
+  }
 });

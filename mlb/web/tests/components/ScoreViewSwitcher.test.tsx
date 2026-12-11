@@ -1,9 +1,8 @@
 /**
  * Raw / Percentile / z-score switcher (front-office#383 on NBA, front-office#385 on MLB): a labelled native radio group,
  * raw by default, storage read only after mount (so the server HTML is always raw), and
- * the choice kept under fo:score-view. The launch gate (SCORE_VIEW_LAUNCH, 2026-12-16):
- * before it no switcher, no stored view and no style tag. The main tree passes launch={null}
- * (already live) so it does not depend on today's date.
+ * the choice kept under fo:score-view. There is no launch date (SCORE_VIEW_LAUNCH is null,
+ * owner 2026-12-11); the launch-gate tests pass an explicit date to check the mechanism.
  */
 import React from 'react';
 import { renderToString } from 'react-dom/server';
@@ -115,10 +114,12 @@ describe('launch gate', () => {
     </ScoreViewProvider>
   );
 
-  it('launches on 2026-12-16 US Eastern midnight', () => {
-    expect(SCORE_VIEW_LAUNCH).toBe('2026-12-16T00:00:00-05:00');
-    expect(scoreViewLaunched(Date.parse('2026-12-15T23:59:59-05:00'))).toBe(false);
-    expect(scoreViewLaunched(Date.parse('2026-12-16T00:00:00-05:00'))).toBe(true);
+  it('there is no launch date: the views are live now', () => {
+    expect(SCORE_VIEW_LAUNCH).toBeNull();
+    expect(scoreViewLaunched(0)).toBe(true);
+    const launch = '2026-12-16T00:00:00-05:00';
+    expect(scoreViewLaunched(Date.parse('2026-12-15T23:59:59-05:00'), launch)).toBe(false);
+    expect(scoreViewLaunched(Date.parse(launch), launch)).toBe(true);
     expect(scoreViewLaunched(0, null)).toBe(true);
   });
 
@@ -137,15 +138,15 @@ describe('launch gate', () => {
     expect(screen.getByTestId('probe')).toHaveTextContent('z');
   });
 
-  it('the server render has no switcher and no style tag with the real launch date', () => {
+  it('with no launch date the server render has the switcher, in the raw view', () => {
     const html = renderToString(
       <ScoreViewProvider>
         <ScoreViewSwitcher />
         <Probe />
       </ScoreViewProvider>,
     );
-    expect(html).not.toContain('score-view-switcher');
-    expect(html).not.toContain('<style');
+    expect(html).toContain('score-view-switcher');
+    expect(html).toContain('>raw<');
   });
 });
 

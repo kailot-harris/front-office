@@ -345,8 +345,17 @@ if "%MODE_LABEL%"=="" (
     exit /b 2
 )
 
+REM History rows are committed apart from the publish (after #472): see
+REM tools\commit_history.R. Live modes only; a dry run commits nothing.
+set HISTORY_LIVE=0
+if /i "%MODE%"=="publish" set HISTORY_LIVE=1
+if /i "%MODE%"=="publish-strict" set HISTORY_LIVE=1
+
 if not "%RUN_PUBLISH%"=="1" (
     echo [SKIPPED] Publish gate not run: the pipeline did not succeed. >> "%LOG_FILE%"
+    REM The stages that did run may have written today's history rows, and
+    REM the writers cannot write a past date again: commit them now.
+    if "%HISTORY_LIVE%"=="1" %RSCRIPT% "%PROJECT_DIR%\tools\commit_history.R" >> "%LOG_FILE%" 2>&1
     REM #164: back up the append-only cache files even when the pipeline failed.
     powershell -NoProfile -ExecutionPolicy Bypass -File "%PROJECT_DIR%\tools\backup_accumulated_cache.ps1" -CacheDir "%PROJECT_DIR%\cache" >> "%LOG_FILE%" 2>&1
     echo. >> "%LOG_FILE%"
@@ -386,6 +395,22 @@ if not "%PUBLISH_RC%"=="0" (
 )
 echo ================================================================== >> "%LOG_FILE%"
 echo. >> "%LOG_FILE%"
+
+REM ------------------------------------------------------------------
+REM Commit data/history apart from the publish (after #472). publish_web.R
+REM stages the history files in its all-or-nothing commit, so a blocked gate
+REM or a failed push used to leave a day's rows uncommitted, the next guard
+REM stashed them, and the writers cannot write a past date again.
+REM tools\commit_history.R commits only data/history on top of origin/main
+REM and pushes it, after checking that no row already on main was changed.
+REM After a publish that went through there is nothing left and it says so.
+REM It never touches the working tree and always exits 0: a refusal or a
+REM failed push is an [ERROR]/[WARN] line, and the rows are still in the
+REM daily backup below. Its PUB_HEAD values above are already captured, so
+REM a history-only commit does not dispatch the aggregator sync.
+REM ------------------------------------------------------------------
+if "%HISTORY_LIVE%"=="1" %RSCRIPT% "%PROJECT_DIR%\tools\commit_history.R" >> "%LOG_FILE%" 2>&1
+if "%HISTORY_LIVE%"=="1" echo. >> "%LOG_FILE%"
 
 REM ------------------------------------------------------------------
 REM Dispatch the aggregator sync right after a publish that pushed.

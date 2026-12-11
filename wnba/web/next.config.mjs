@@ -7,6 +7,11 @@ const basePath = `${repoBase}/${sportSlug}`;
 // The fixture build exports to its own folder so it never replaces the real out/.
 const e2eFixtures = process.env.WNBA_E2E_FIXTURES === '1';
 
+// scripts/run-test-suite.mjs sets FO_SUITE_BUILD_SKIP_CHECKS=1 for its build stage when the same
+// run has its own TypeScript and ESLint stages (front-office#306), so `next build` does not repeat
+// them. Every other build (a plain `npm run build`, the deploy) still type-checks and lints.
+const skipBuildChecks = process.env.FO_SUITE_BUILD_SKIP_CHECKS === '1';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   output: 'export',
@@ -18,6 +23,8 @@ const nextConfig = {
   // asset path resolved to /wnba/... instead of /front-office/wnba/... and 404'd.
   env: { PAGES_BASE_PATH: repoBase },
   trailingSlash: true,
+  eslint: { ignoreDuringBuilds: skipBuildChecks },
+  typescript: { ignoreBuildErrors: skipBuildChecks },
   basePath,
   images: {
     unoptimized: true,

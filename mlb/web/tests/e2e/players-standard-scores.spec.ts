@@ -37,7 +37,7 @@ test.use({ viewport: { width: 1440, height: 900 } });
 test.describe('Players standard scores (Percentile view)', () => {
   test.beforeEach(async ({ page }) => {
     test.setTimeout(150_000);
-    // After the launch date (ScoreViewContext SCORE_VIEW_LAUNCH, 2026-12-16).
+    // No launch date any more; the clock is pinned as before.
     await page.clock.setFixedTime(new Date('2026-12-17T12:00:00-05:00'));
     await page.addInitScript(() => window.localStorage.setItem('fo:score-view', 'percentile'));
     await page.goto('/players/', { waitUntil: 'networkidle' });
