@@ -859,7 +859,11 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players: initialPl
           />
         )}
         {isLoadingFullRoster && (
-          <div role="status" aria-live="polite" className="p-3 bg-surface/80 border-t border-slate-800 text-center text-xs text-slate-400 font-mono animate-pulse">
+          // The text stays still at the muted text colour (4.5:1 in every theme);
+          // only the dot pulses. Pulsing the whole status faded its text to about
+          // 3:1 while the roster loaded (MLB-Analytics#269).
+          <div role="status" aria-live="polite" className="p-3 bg-surface/80 border-t border-slate-800 text-center text-xs text-fo-muted font-mono">
+            <span aria-hidden="true" className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-current align-middle motion-safe:animate-pulse" />
             Loading full {activeGroup === 'Batter' ? 'batter' : 'pitcher'} roster…
           </div>
         )}
