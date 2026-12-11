@@ -111,3 +111,24 @@ test('the board states its known limit on the page', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(html, /The board shows today and yesterday only/);
 });
+
+// Overnight rollover (front-office#417): once every slate game is published final and the Eastern
+// date is past the slate, the board agrees with the lists: no Today game, the slate game is Yesterday.
+test('board after rollover: the slate game is Yesterday and there is no Today game', () => {
+  const d = digests();
+  const slate = d.nba.today.map((g) => ({ ...g, final: true, home_score: 101, away_score: 99, hit: true }));
+  const nba = { ...d.nba, today: slate };
+  const before = B.teamCard('nba', 'LAL', nba, null, new Date('2026-11-20T23:30:00-05:00'));
+  assert.equal(before.next.label, 'Today, final');
+  const after = B.teamCard('nba', 'LAL', nba, null, new Date('2026-11-21T02:30:00-05:00'));
+  assert.equal(after.next, null);
+  assert.equal(after.last.label, 'Yesterday');
+  assert.equal(after.last.game, B.teamCard('nba', 'LAL', nba, null, new Date('2026-11-20T23:30:00-05:00')).next.game);
+  assert.equal(after.state, 'games');
+});
+
+test('board after midnight, not rolled over: the slate game stays Today', () => {
+  const d = digests();
+  const c = B.teamCard('nba', 'LAL', d.nba, null, new Date('2026-11-21T00:20:00-05:00'));
+  assert.equal(c.next.label, 'Today');
+});

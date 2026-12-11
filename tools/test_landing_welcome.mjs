@@ -120,3 +120,21 @@ test('the welcome sentence is the owner-approved wording, and the three guide li
   }
   assert.doesNotMatch(html, /modules/i, 'no stale "modules" wording');
 });
+
+// Overnight rollover (front-office#417): the example follows the Today and Yesterday lists.
+test('after midnight, not rolled over: last night’s slate is still Today’s example', () => {
+  const ex = W.pickExample(dayWithGames(), new Date('2026-11-21T00:20:00-05:00'));
+  assert.equal(ex.kind, 'today');
+  assert.equal(ex.sport, 'nba');
+});
+
+test('after rollover: the rolled-over slate gives Yesterday’s example, not the file’s older list', () => {
+  // NBA alone, so no other league's own `yesterday` list can supply the example.
+  const nba = dayWithGames().nba;
+  const d = { nba: { ...nba, today: nba.today.map((g) => ({ ...g, final: true, home_score: 101, away_score: 99, hit: true })) } };
+  const ex = W.pickExample(d, new Date('2026-11-21T02:30:00-05:00'));
+  assert.equal(ex.kind, 'yesterday');
+  assert.equal(ex.sport, 'nba');
+  assert.ok(d.nba.today.some((g) => g.game_id === ex.game.game_id));
+  assert.ok(!(nba.yesterday || []).some((g) => g.game_id === ex.game.game_id));
+});
