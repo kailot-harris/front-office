@@ -115,6 +115,10 @@ export const EXPECTED_DATA_FILES = [
   // Season win probability added and its reliability study (front-office#402).
   'player_wpa.json',
   'wpa_methodology.json',
+  // standard_scores blocks of the top-level-array files (ZS-1, front-office#384).
+  'projections_season_players.standard_scores.json',
+  'clutch_leverage_metrics.standard_scores.json',
+  'defensive_metrics.standard_scores.json',
 ] as const;
 
 /** Sidecar freshness manifest (front-office#102); excluded from its own coverage. */

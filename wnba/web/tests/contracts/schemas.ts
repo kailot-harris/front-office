@@ -82,6 +82,20 @@ export const TeamProjectionSchema = z
   })
   .strict();
 
+// ZS-1 standard-score fields (front-office#384, convention section 3.6):
+// percentile 1 dp strictly inside (0, 100), z 2 dp; null when unranked.
+const ssPercentile = z
+  .number()
+  .gt(0)
+  .lt(100)
+  .refine((v) => Math.abs(v * 10 - Math.round(v * 10)) < 1e-6, 'percentile has more than 1 dp')
+  .nullable();
+const ssZ = z
+  .number()
+  .finite()
+  .refine((v) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-6, 'z has more than 2 dp')
+  .nullable();
+
 // 2. projections_season_players.json -> PlayerProjection[] (lib/types.ts)
 export const PlayerProjectionSchema = z
   .object({
@@ -120,6 +134,26 @@ export const PlayerProjectionSchema = z
     reb_zscore: finiteNumber,
     ast_zscore: finiteNumber,
     pra_zscore: finiteNumber,
+    // ZS-1 fields (front-office#384): proj_pra and the projected values'
+    // percentile (1 dp, strictly inside 0-100) and z (2 dp) per peer group;
+    // null for a group under 10. Optional so an older file still validates.
+    proj_pra: finiteNumber.min(0).optional(),
+    proj_pts_percentile_league: ssPercentile.optional(),
+    proj_pts_z_league: ssZ.optional(),
+    proj_pts_percentile_position: ssPercentile.optional(),
+    proj_pts_z_position: ssZ.optional(),
+    proj_reb_percentile_league: ssPercentile.optional(),
+    proj_reb_z_league: ssZ.optional(),
+    proj_reb_percentile_position: ssPercentile.optional(),
+    proj_reb_z_position: ssZ.optional(),
+    proj_ast_percentile_league: ssPercentile.optional(),
+    proj_ast_z_league: ssZ.optional(),
+    proj_ast_percentile_position: ssPercentile.optional(),
+    proj_ast_z_position: ssZ.optional(),
+    proj_pra_percentile_league: ssPercentile.optional(),
+    proj_pra_z_league: ssZ.optional(),
+    proj_pra_percentile_position: ssPercentile.optional(),
+    proj_pra_z_position: ssZ.optional(),
     is_outlier: z.boolean(),
   })
   .strict();
@@ -462,6 +496,19 @@ export const ClutchProfileSchema = z
     clutchFgPct: pct.nullable(),
     clutchScoringPlays: z.number().int().min(0).nullable(),
     clutchPpp: finiteNumber.min(0).nullable(),
+    // ZS-1 fields (front-office#384); pending_335 today, so null.
+    clutchFgPctPercentileLeague: ssPercentile.optional(),
+    clutchFgPctZLeague: ssZ.optional(),
+    clutchFgPctPercentilePosition: ssPercentile.optional(),
+    clutchFgPctZPosition: ssZ.optional(),
+    clutchPppPercentileLeague: ssPercentile.optional(),
+    clutchPppZLeague: ssZ.optional(),
+    clutchPppPercentilePosition: ssPercentile.optional(),
+    clutchPppZPosition: ssZ.optional(),
+    clutchPointsPercentileLeague: ssPercentile.optional(),
+    clutchPointsZLeague: ssZ.optional(),
+    clutchPointsPercentilePosition: ssPercentile.optional(),
+    clutchPointsZPosition: ssZ.optional(),
     provenance: z.string().min(2),
   })
   .strict();
@@ -545,6 +592,23 @@ export const DefensiveProfileSchema = z
         cPct: pct,
       })
       .strict(),
+    // ZS-1 fields (front-office#384); pending_335 today, so null.
+    dRapmPercentileLeague: ssPercentile.optional(),
+    dRapmZLeague: ssZ.optional(),
+    dRapmPercentilePosition: ssPercentile.optional(),
+    dRapmZPosition: ssZ.optional(),
+    rimDfgDeltaPercentileLeague: ssPercentile.optional(),
+    rimDfgDeltaZLeague: ssZ.optional(),
+    rimDfgDeltaPercentilePosition: ssPercentile.optional(),
+    rimDfgDeltaZPosition: ssZ.optional(),
+    rimDeterrenceIndexPercentileLeague: ssPercentile.optional(),
+    rimDeterrenceIndexZLeague: ssZ.optional(),
+    rimDeterrenceIndexPercentilePosition: ssPercentile.optional(),
+    rimDeterrenceIndexZPosition: ssZ.optional(),
+    versatilityScorePercentileLeague: ssPercentile.optional(),
+    versatilityScoreZLeague: ssZ.optional(),
+    versatilityScorePercentilePosition: ssPercentile.optional(),
+    versatilityScoreZPosition: ssZ.optional(),
   })
   .strict();
 
