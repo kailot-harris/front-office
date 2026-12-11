@@ -1,0 +1,61 @@
+name: Check slot A alert and live freshness check
+
+# tools/run_slot_a.ps1 wraps each sport's daily model run (slot A) and raises
+# the slot B/C Discord alert when the run exits non-zero or its publish gate
+# blocks. tools/check_live_freshness.mjs (wrapped by run_freshness_check.ps1)
+# alerts when an in-season sport's live model stamp is more than ~26h old.
+# NBA's run was blocked from 2026-12-08 and nobody noticed for two days.
+#
+# This tests both. The slot A end-to-end case runs a .bat and is skipped on
+# ubuntu; run tools/test_run_slot_a.ps1 on the scheduler box after changing
+# the wrapper. No network: the freshness tests use a fixture site.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - tools/run_slot_a.ps1
+      - tools/run_freshness_check.ps1
+      - tools/check_live_freshness.mjs
+      - tools/test_check_live_freshness.mjs
+      - tools/test_run_slot_a.ps1
+      - tools/run_refresh_slot.ps1
+      - tools/fixtures/live_freshness/**
+      - .github/workflows/check-slot-alerts.yml
+  pull_request:
+    branches: [main]
+    paths:
+      - tools/run_slot_a.ps1
+      - tools/run_freshness_check.ps1
+      - tools/check_live_freshness.mjs
+      - tools/test_check_live_freshness.mjs
+      - tools/test_run_slot_a.ps1
+      - tools/run_refresh_slot.ps1
+      - tools/fixtures/live_freshness/**
+      - .github/workflows/check-slot-alerts.yml
+
+jobs:
+  test-live-freshness:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Test the live freshness check
+        run: node --test tools/test_check_live_freshness.mjs
+
+  test-slot-a-alert:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Test slot A failure detection and the freshness wrapper
+        shell: pwsh
+        run: ./tools/test_run_slot_a.ps1

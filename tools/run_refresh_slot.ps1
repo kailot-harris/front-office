@@ -1004,13 +1004,18 @@ function Send-SlotFailureAlert {
         [string]   $Slot,
         [string[]] $FailedSteps,
         [string]   $LogFileName = '',
-        [switch]   $WhatIfOnly
+        [switch]   $WhatIfOnly,
+        # Heading of the alert. Defaults to the slot B/C wording; the slot A
+        # wrapper (run_slot_a.ps1) and the live freshness check
+        # (run_freshness_check.ps1) pass their own so one alert path serves all.
+        [string]   $Title = ''
     )
 
+    if (-not $Title) { $Title = "Front Office Slot $Slot Refresh Failed" }
     $summary = ($FailedSteps -join ', ')
     $logNote = if ($LogFileName) { " (log: $LogFileName)" } else { '' }
     if ($WhatIfOnly) {
-        Write-Host "  would post Discord failure alert for slot $Slot`: $summary$logNote"
+        Write-Host "  would post Discord failure alert: $Title`: $summary$logNote"
         return
     }
 
@@ -1021,7 +1026,7 @@ function Send-SlotFailureAlert {
     }
 
     $stampUtc = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm:ss UTC')
-    $bodyText = "**Front Office Slot $Slot Refresh Failed**`n- **Failed**: ``$summary```n- **Time**: $stampUtc"
+    $bodyText = "**$Title**`n- **Failed**: ``$summary```n- **Time**: $stampUtc"
     if ($LogFileName) {
         $bodyText += "`n- **Log**: ``$LogFileName``"
     }
@@ -1029,7 +1034,7 @@ function Send-SlotFailureAlert {
 
     try {
         [void] (Invoke-RestMethod -Uri $webhook -Method Post -ContentType 'application/json' -Body $payload -TimeoutSec 10)
-        Write-Step "  posted Discord failure alert for slot $Slot"
+        Write-Step "  posted Discord failure alert: $Title"
     }
     catch {
         $msg = $_.Exception.Message -replace 'https://discord(?:app)?\.com/api/webhooks/\S+', '[REDACTED_WEBHOOK]'
