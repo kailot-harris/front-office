@@ -62,3 +62,28 @@ test('every sport clutch rule matches the spec examples', () => {
   assert.equal(budget.isClutch('nfl', g({ period: 2, clockSec: 119, homeScore: 30, awayScore: 0 })), true);
   assert.equal(budget.isClutch('mlb', g({ period: 9, homeScore: 4, awayScore: 3 })), true);
 });
+
+// Cross-tab reuse (front-office#350): a result one tab fetched reaches the site's other open
+// tabs over BroadcastChannel, and they reuse it instead of fetching again while it is younger
+// than the view's minimum age. Two fetchers on the same channel name stand in for two tabs.
+test('another tab reuses a fresh result instead of fetching again', async () => {
+  const name = 'fo-live-budget-test-' + process.pid;
+  const a = new BroadcastChannel(name), b = new BroadcastChannel(name);
+  let t = 1_000_000;
+  const calls = { a: 0, b: 0 };
+  const impl = (k) => async () => { calls[k]++; return { ok: true, json: async () => ({ from: k }) }; };
+  const tabA = budget.createBudgetFetcher({ fetchImpl: impl('a'), now: () => t, channel: a });
+  const tabB = budget.createBudgetFetcher({ fetchImpl: impl('b'), now: () => t, channel: b });
+  try {
+    assert.deepEqual(await tabA.getJson('u', 30_000), { from: 'a' });
+    await new Promise((r) => setTimeout(r, 50)); // let the message cross
+    t += 10_000;
+    assert.deepEqual(await tabB.getJson('u', 30_000), { from: 'a' });
+    assert.deepEqual(calls, { a: 1, b: 0 });
+    t += 25_000; // now older than 30 s: tab B fetches for itself
+    assert.deepEqual(await tabB.getJson('u', 30_000), { from: 'b' });
+    assert.deepEqual(calls, { a: 1, b: 1 });
+  } finally {
+    tabA.close(); tabB.close();
+  }
+});
