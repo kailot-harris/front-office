@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910452",
-  "generated_at": "2026-12-11T07:35:41Z",
+  "generated_at": "2026-12-11T23:26:48Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 8.51,
-    "predicted_home_win_prob": 0.7634,
-    "sigma_game": 11.8648,
+    "predicted_margin": 8.43,
+    "predicted_home_win_prob": 0.7614,
+    "sigma_game": 11.8583,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -23,8 +23,8 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": 1.56,
-        "detail": "20% Shot/Fatigue blend (OKC +10.86 vs DEN +3.05)"
+        "points": 1.48,
+        "detail": "20% Shot/Fatigue blend (OKC +10.40 vs DEN +3.01)"
       },
       {
         "key": "embeddings",
@@ -62,18 +62,18 @@
         {
           "feature": "diff_roll_tovp",
           "label": "18-Game Turnover Rate Diff",
-          "feature_value": -0.0163,
-          "z_score": -0.92,
+          "feature_value": -0.0159,
+          "z_score": -0.8956,
           "shap_log_odds": 0.34029,
           "shap_prob_approx": 0.0815
         },
         {
           "feature": "diff_roll_dreb",
           "label": "18-Game Defensive Rebound Diff",
-          "feature_value": 2.3889,
-          "z_score": 0.7826,
-          "shap_log_odds": 0.30128,
-          "shap_prob_approx": 0.0725
+          "feature_value": 2.4444,
+          "z_score": 0.8008,
+          "shap_log_odds": 0.30101,
+          "shap_prob_approx": 0.0724
         },
         {
           "feature": "diff_roll_ts",
@@ -104,7 +104,7 @@
           "label": "18-Game Offensive Rebound Diff",
           "feature_value": 2.6667,
           "z_score": 1.1678,
-          "shap_log_odds": 0.05698,
+          "shap_log_odds": 0.05696,
           "shap_prob_approx": 0.014
         },
         {
@@ -118,18 +118,10 @@
         {
           "feature": "diff_roll_ast",
           "label": "18-Game Assists Diff",
-          "feature_value": -4,
-          "z_score": -1.1887,
-          "shap_log_odds": 0.03512,
-          "shap_prob_approx": 0.0086
-        },
-        {
-          "feature": "diff_days_rest",
-          "label": "Days Rest Diff",
-          "feature_value": -1,
-          "z_score": -1.1336,
-          "shap_log_odds": -0.02971,
-          "shap_prob_approx": -0.0073
+          "feature_value": -3.9444,
+          "z_score": -1.1721,
+          "shap_log_odds": 0.03415,
+          "shap_prob_approx": 0.0084
         },
         {
           "feature": "diff_fatigue_index",
@@ -138,6 +130,14 @@
           "z_score": 0.061,
           "shap_log_odds": -0.02936,
           "shap_prob_approx": -0.0073
+        },
+        {
+          "feature": "diff_days_rest",
+          "label": "Days Rest Diff",
+          "feature_value": -1,
+          "z_score": -1.1336,
+          "shap_log_odds": -0.02844,
+          "shap_prob_approx": -0.007
         },
         {
           "feature": "diff_roll_blk",
