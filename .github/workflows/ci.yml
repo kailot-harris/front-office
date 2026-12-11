@@ -466,6 +466,11 @@ jobs:
       # 4 of this repo's 7 tools/test_*.R run here; the other 3 are excluded
       # by name and by reason in the script. Measured on main 2026-10-26:
       # 74 assertions, 0 failures, twice.
+      # Assertion V's tests run the aggregator's Node checks (front-office#357).
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: Run R tests
         timeout-minutes: 20
         run: Rscript .github/scripts/run-tests.R
