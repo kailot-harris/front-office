@@ -12,6 +12,10 @@ import type { SeasonWindow } from '@/lib/seasonWindow';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
 import { DataFreshness } from '@/components/DataFreshness';
 import { DATA_SOURCES } from '@/lib/dataSources';
+import type { StandardScoresBlock } from '@/components/fo-shared/standardScores';
+import { ScoreViewProvider, StaticScoreText, useScoreView } from '@/components/ScoreViewContext';
+import { PageScoreControls } from '@/components/PageScoreControls';
+import { CLUTCH_SCORE_STATS, findPageStat, pageStatScore } from '@/lib/standardScoreDisplay';
 
 interface ClutchClientProps {
   initialProfiles: ClutchProfile[];
@@ -19,6 +23,8 @@ interface ClutchClientProps {
   seasonWindow: SeasonWindow | null;
   /** Minimum clutch games for defensive c-dWPA qualification (defaults to 5). */
   minDefGames?: number;
+  /** clutch_leverage_metrics.json's ZS-1 block (front-office#383); null shows raw values only. */
+  standardScores?: StandardScoresBlock | null;
 }
 
 /**
@@ -45,14 +51,18 @@ export function qualifiedUsciRange(
 }
 
 /** The Clutch page mounts the shared player panel; picking a player opens it (front-office#285). */
+// The score view (Raw / Percentile / z-score, front-office#383) wraps both, so the panel follows it.
 export const ClutchClient: React.FC<ClutchClientProps> = (props) => (
-  <PlayerDetailProvider>
-    <ClutchContent {...props} />
-  </PlayerDetailProvider>
+  <ScoreViewProvider>
+    <PlayerDetailProvider>
+      <ClutchContent {...props} />
+    </PlayerDetailProvider>
+  </ScoreViewProvider>
 );
 
 // minDefGames stays a prop for the page; the panel reads the same value from the payload.
-const ClutchContent: React.FC<ClutchClientProps> = ({ initialProfiles, seasonWindow }) => {
+const ClutchContent: React.FC<ClutchClientProps> = ({ initialProfiles, seasonWindow, standardScores = null }) => {
+  const { view: scoreView } = useScoreView();
   const [searchQuery, setSearchQuery] = useState('');
   const [sortKey, setSortKey] = useState<'usciScore' | 'clutchTsPct' | 'cDwpa' | 'clutchUsgPct'>('usciScore');
   const [sampleView, setSampleView] = useState<'QUALIFIED' | 'ALL'>('QUALIFIED');
@@ -134,6 +144,13 @@ const ClutchContent: React.FC<ClutchClientProps> = ({ initialProfiles, seasonWin
           ranked. USCI is not a 0–100 scale.
         </span>
       </HowToReadDisclosure>
+
+      <PageScoreControls
+        stats={CLUTCH_SCORE_STATS}
+        block={standardScores}
+        testId="clutch-score-controls"
+        methodologyHref="/clutch/methodology/#standard-scores"
+      />
 
       {/* Main Grid: Left Roster / Right Focus View */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -258,11 +275,18 @@ const ClutchContent: React.FC<ClutchClientProps> = ({ initialProfiles, seasonWin
                   <div className="flex items-center gap-2">
                     <div className="text-right">
                       <div className="text-xs font-bold text-rose-400">
-                        {sortKey === 'usciScore'
-                          ? (profile.usciScore != null ? `${profile.usciScore}` : 'N/A')
-                          : sortKey === 'clutchTsPct'
-                          ? (profile.clutchTsPct != null ? `${profile.clutchTsPct}%` : 'N/A')
-                          : formatSignedPct(profile.cDwpa)}
+                        <StaticScoreText
+                          data={pageStatScore(profile, standardScores, findPageStat(CLUTCH_SCORE_STATS, sortKey)!, profile.position)}
+                          view={scoreView}
+                          testId="clutch-list-score"
+                          valueText={
+                            sortKey === 'usciScore'
+                              ? (profile.usciScore != null ? `${profile.usciScore}` : 'N/A')
+                              : sortKey === 'clutchTsPct'
+                              ? (profile.clutchTsPct != null ? `${profile.clutchTsPct}%` : 'N/A')
+                              : formatSignedPct(profile.cDwpa)
+                          }
+                        />
                       </div>
                       <div className="text-[11px] sm:text-[9px] text-zinc-500 uppercase">
                         {sortKey === 'usciScore' ? 'USCI' : sortKey === 'clutchTsPct' ? 'TS%' : 'c-dWPA'}

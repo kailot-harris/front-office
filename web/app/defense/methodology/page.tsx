@@ -1,6 +1,8 @@
 import React from 'react';
 import { MethodologyPage, MethodologySection } from '@/components/MethodologyNotes';
 import { AdjustedDefenceStudySection } from '@/components/AdjustedDefenceStudySection';
+import { PageStandardScoresSection, readStandardScoresBlock } from '@/components/PageStandardScoresSection';
+import { DEFENSE_SCORE_STATS } from '@/lib/standardScoreDisplay';
 
 export const metadata = {
   title: 'Defense Methodology | NBA Quantitative Analytics',
@@ -8,7 +10,8 @@ export const metadata = {
     'How the NBA defense page measures switching range, screen navigation and rim protection.',
 };
 
-export default function DefenseMethodologyPage() {
+export default async function DefenseMethodologyPage() {
+  const standardScores = await readStandardScoresBlock('defensive_metrics.json');
   return (
     <MethodologyPage title="Defense: methodology" backHref="/defense/" backLabel="Back to Defense">
       <MethodologySection id="overview" title="What the page measures">
@@ -81,6 +84,7 @@ export default function DefenseMethodologyPage() {
       <MethodologySection id="adjusted-defence-study" title="Adjusted deterrence and contest: study result">
         <AdjustedDefenceStudySection />
       </MethodologySection>
+      <PageStandardScoresSection stats={DEFENSE_SCORE_STATS} block={standardScores} pageName="Defense" />
     </MethodologyPage>
   );
 }

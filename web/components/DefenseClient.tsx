@@ -14,6 +14,10 @@ import { DataFreshness } from '@/components/DataFreshness';
 import { DATA_SOURCES } from '@/lib/dataSources';
 import { TeamShotDefencePanel } from '@/components/teamShotDefence/TeamShotDefencePanel';
 import type { TeamShotDefenceFile, TeamShotDefenceIndex } from '@/lib/teamShotDefenceTypes';
+import type { StandardScoresBlock } from '@/components/fo-shared/standardScores';
+import { ScoreViewProvider, StaticScoreText, useScoreView } from '@/components/ScoreViewContext';
+import { PageScoreControls } from '@/components/PageScoreControls';
+import { DEFENSE_SCORE_STATS, findPageStat, pageStatScore } from '@/lib/standardScoreDisplay';
 
 interface DefenseClientProps {
   initialProfiles: DefensiveProfile[];
@@ -22,6 +26,8 @@ interface DefenseClientProps {
   /** Team defensive shot chart (front-office#337); null when its files are unreadable. */
   teamShotIndex?: TeamShotDefenceIndex | null;
   teamShotTeams?: Record<string, TeamShotDefenceFile>;
+  /** defensive_metrics.json's ZS-1 block (front-office#383); null shows raw values only. */
+  standardScores?: StandardScoresBlock | null;
 }
 
 type DefenseView = 'defenders' | 'team-shots';
@@ -34,14 +40,26 @@ const signed = (v: number | null, suffix = '') =>
   v == null ? 'N/A' : `${v > 0 ? '+' : ''}${v}${suffix}`;
 const plain = (v: number | null) => (v == null ? 'N/A' : `${v}`);
 
-/** The Defense page mounts the shared player panel; picking a defender opens it (front-office#285). */
+/**
+ * The Defense page mounts the shared player panel; picking a defender opens it (front-office#285).
+ * The score view (Raw / Percentile / z-score, front-office#383) wraps both, so the panel follows it.
+ */
 export const DefenseClient: React.FC<DefenseClientProps> = (props) => (
-  <PlayerDetailProvider>
-    <DefenseContent {...props} />
-  </PlayerDetailProvider>
+  <ScoreViewProvider>
+    <PlayerDetailProvider>
+      <DefenseContent {...props} />
+    </PlayerDetailProvider>
+  </ScoreViewProvider>
 );
 
-const DefenseContent: React.FC<DefenseClientProps> = ({ initialProfiles, seasonWindow, teamShotIndex = null, teamShotTeams = {} }) => {
+const DefenseContent: React.FC<DefenseClientProps> = ({
+  initialProfiles,
+  seasonWindow,
+  teamShotIndex = null,
+  teamShotTeams = {},
+  standardScores = null,
+}) => {
+  const { view: scoreView } = useScoreView();
   // The page's own tab set: the existing defender view, and the team shot chart (front-office#337).
   const [view, setView] = useState<DefenseView>('defenders');
   const [initialTeam, setInitialTeam] = useState<string | undefined>(undefined);
@@ -156,6 +174,13 @@ const DefenseContent: React.FC<DefenseClientProps> = ({ initialProfiles, seasonW
         expected field-goal baseline — more negative is better defense.
       </HowToReadDisclosure>
 
+      <PageScoreControls
+        stats={DEFENSE_SCORE_STATS}
+        block={standardScores}
+        testId="defense-score-controls"
+        methodologyHref="/defense/methodology/#standard-scores"
+      />
+
       {/* Main Grid: Left Roster / Right Profile View */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Left Column: Search & Leaderboard (4 cols) */}
@@ -258,11 +283,18 @@ const DefenseContent: React.FC<DefenseClientProps> = ({ initialProfiles, seasonW
                   <div className="flex items-center gap-2">
                     <div className="text-right">
                       <div className="text-xs font-bold text-emerald-400">
-                        {sortKey === 'rimDfgDelta'
-                          ? signed(profile.rimDfgDelta, '%')
-                          : sortKey === 'dRapm'
-                          ? signed(profile.dRapm)
-                          : plain(profile.versatilityScore)}
+                        <StaticScoreText
+                          data={pageStatScore(profile, standardScores, findPageStat(DEFENSE_SCORE_STATS, sortKey)!, profile.position)}
+                          view={scoreView}
+                          testId="defense-list-score"
+                          valueText={
+                            sortKey === 'rimDfgDelta'
+                              ? signed(profile.rimDfgDelta, '%')
+                              : sortKey === 'dRapm'
+                              ? signed(profile.dRapm)
+                              : plain(profile.versatilityScore)
+                          }
+                        />
                       </div>
                       <div className="text-[11px] sm:text-[9px] text-zinc-500 uppercase">
                         {sortKey === 'rimDfgDelta' ? 'Rim Delta' : sortKey === 'dRapm' ? `D-RAPM${seasonWindow ? ` (${seasonWindow.rapmSeason} fit)` : ''}` : 'Entropy'}
