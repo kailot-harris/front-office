@@ -35,8 +35,8 @@ import type { SkillVector } from '@/lib/playerDnaTypes';
 import { WNBA_TEAMS_METADATA } from '@/lib/teams';
 import { PlayerShotsSection } from '@/components/playerDetail/PlayerShotsSection';
 import { usePlayerDetailData, type PlayerDetail } from '@/components/playerDetail/playerDetailData';
-import { percentileHeaderLabel } from '@/components/fo-shared';
-import { PROJECTION_STATS, positionHeaderLabel, projectionScore } from '@/lib/standardScoreDisplay';
+import { OutlierMarker, percentileHeaderLabel } from '@/components/fo-shared';
+import { PROJECTION_STATS, positionHeaderLabel, projectionScore, rawOutlierMarker } from '@/lib/standardScoreDisplay';
 import { ScoreCell, useScoreView } from '@/components/ScoreViewContext';
 
 const ONE_COL = 'grid-template-columns:repeat(1,minmax(0,1fr))';
@@ -117,8 +117,19 @@ function RatingSection({ detail }: { detail: PlayerDetail }) {
   const dna = detail.dna;
   // Raw / Percentile / z-score (front-office#384); raw on pages without the switcher.
   // The raw view renders exactly what it did before the switcher.
-  const { view } = useScoreView();
+  const { view, pageStyles, enabled } = useScoreView();
   if (!proj && detail.rating === null && !dna) return null;
+  // Raw view keeps today's rule (is_outlier), with the shared marker in place of the old
+  // rose pill, as on the table (owner, 2026-12-11).
+  const rawMarker = proj ? rawOutlierMarker(proj) : null;
+  const marker = rawMarker ? (
+    <OutlierMarker
+      z={rawMarker.z}
+      peerLabel={rawMarker.peerLabel}
+      outlierAbsZ={detail.projectionScores?.outlier_abs_z ?? 2}
+      withStyles={!(pageStyles && enabled)}
+    />
+  ) : null;
   const pts = proj ? proj.proj_pts.toFixed(1) : dna ? dna.projPts : null;
   const reb = proj ? proj.proj_reb.toFixed(1) : dna ? dna.projReb : null;
   const ast = proj ? proj.proj_ast.toFixed(1) : dna ? dna.projAst : null;
@@ -127,14 +138,7 @@ function RatingSection({ detail }: { detail: PlayerDetail }) {
       {proj ? (
         <p className="text-xs text-slate-400">
           Projected {proj.proj_games.toFixed(1)} games · {proj.proj_mpg.toFixed(1)} MPG
-          {view === 'raw' && proj.is_outlier && (
-            <span
-              title="Statistical Outlier (|z| > 2.0)"
-              className="ml-2 inline-flex items-center px-1.5 py-0.5 rounded text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30"
-            >
-              OUTLIER |z| &gt; 2.0
-            </span>
-          )}
+          {view === 'raw' && marker && <span className="ml-2 inline-flex align-middle">{marker}</span>}
         </p>
       ) : (
         dna && <p className="text-xs text-slate-400">Projected {dna.projMpg} MPG</p>
@@ -164,7 +168,9 @@ function RatingSection({ detail }: { detail: PlayerDetail }) {
                 {proj.pra_zscore > 0 ? `+${proj.pra_zscore.toFixed(2)}` : proj.pra_zscore.toFixed(2)}
               </dd>
               <dt className="text-slate-400">Status</dt>
-              <dd className="text-right">{proj.is_outlier ? 'Outlier (|z| > 2.0)' : 'Normal'}</dd>
+              <dd className="text-right" data-testid="player-panel-status">
+                {view === 'raw' && marker ? marker : <span className="text-slate-400">Normal</span>}
+              </dd>
             </>
           )}
         </dl>

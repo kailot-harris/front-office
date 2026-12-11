@@ -2,8 +2,9 @@
  * Players hub score views (front-office#384, WNBA port of NBA_analytics#475), against the
  * published files: the projections table, the league leader cards and the player panel.
  *
- * - Raw (default): exactly the page as before the switcher. The rose OUTLIER pill and the
- *   "|z| > 2.0" text stay; no percentile, z, early-read text, shared marker or tooltip.
+ * - Raw (default): the page as before the switcher, except that the shared outlier marker
+ *   replaces the rose OUTLIER pill and "|z| > 2.0" (owner, 2026-12-11, as NBA), on the same
+ *   set (is_outlier). No percentile, z, early-read text or tooltip.
  * - Percentile / z-score: the published position percentile or z beside the value, the
  *   shared outlier marker on the per-position projected PRA rule, early reads greyed.
  */
@@ -44,21 +45,29 @@ describe('PlayersClient: raw view unchanged', { timeout: 30_000 }, () => {
     const before = plain.container.innerHTML;
     plain.unmount();
     const withScores = render(inView('raw', <PlayersClient players={PLAYERS} scores={SCORES} />));
-    // The provider adds one <style> (marker CSS) before the table; the table itself is identical.
-    const html = withScores.container.innerHTML.replace(/^<style>[\s\S]*?<\/style>/, '');
-    expect(html).toBe(before);
+    // The provider renders the marker CSS once instead of once per marker; without the
+    // style tags the table is identical.
+    const noStyles = (h: string) => h.replace(/<style>[\s\S]*?<\/style>/g, '');
+    expect(noStyles(withScores.container.innerHTML)).toBe(noStyles(before));
   });
 
-  it('keeps the rose OUTLIER pill, the |z| > 2.0 status and the old headers', () => {
+  it('shows the shared marker on today\'s outlier set, with the stat and league comparison in its label', () => {
     const { container } = render(inView('raw', <PlayersClient players={PLAYERS} scores={SCORES} />));
-    const outliers = PLAYERS.filter((p) => p.is_outlier).length;
-    expect(screen.getByText('Statistical Outliers (|z| > 2.0)')).toBeInTheDocument();
-    expect(screen.getByText(`${outliers} Players`)).toBeInTheDocument();
-    expect(screen.getAllByText('OUTLIER')).toHaveLength(outliers);
-    expect(screen.getAllByText('|z| > 2.0')).toHaveLength(outliers);
+    const outliers = PLAYERS.filter((p) => p.is_outlier);
+    expect(outliers.length).toBeGreaterThan(0);
+    expect(screen.getByText('Statistical Outliers (|z| ≥ 2)')).toBeInTheDocument();
+    expect(screen.getByTestId('players-outlier-count')).toHaveTextContent(`${outliers.length} Players`);
+    expect(screen.getByText('Projected points, rebounds or assists, against all players')).toBeInTheDocument();
+    // Name cell and status cell each carry the marker; the old pill and |z| > 2.0 text are gone.
+    expect(screen.getAllByTestId('outlier-marker')).toHaveLength(outliers.length * 2);
+    expect(screen.queryByText('OUTLIER')).toBeNull();
+    expect(screen.queryByText(/\|z\| > 2\.0/)).toBeNull();
+    const row = screen.getByText(outliers[0].player_name).closest('tr')!;
+    const label = within(row).getAllByTestId('outlier-marker')[0].getAttribute('aria-label');
+    expect(label).toMatch(/^Outlier: \d+\.\d standard deviations (above|below) other players league-wide in projected (points|rebounds|assists)$/);
     expect(screen.getByText('PRA z-score')).toBeInTheDocument();
     expect(screen.getByText('Status / Outlier')).toBeInTheDocument();
-    expect(container.querySelector('.fo-outlier, .fo-ss-cell, [data-testid="players-pra-cell"]')).toBeNull();
+    expect(container.querySelector('.fo-ss-cell, [data-testid="players-pra-cell"]')).toBeNull();
   });
 });
 
@@ -100,14 +109,15 @@ describe('PlayersClient: percentile and z views', { timeout: 30_000 }, () => {
       </ScoreViewProvider>,
     );
     await userEvent.click(screen.getByRole('radio', { name: 'Percentile' }));
-    expect(screen.queryByText('OUTLIER')).toBeNull();
+    expect(screen.queryAllByTestId('players-status-cell')).toHaveLength(0);
     await userEvent.click(screen.getByRole('radio', { name: 'Raw' }));
-    expect(screen.getAllByText('OUTLIER').length).toBe(PLAYERS.filter((p) => p.is_outlier).length);
+    const marked = screen.getAllByTestId('players-status-cell').filter((c) => c.querySelector('.fo-outlier'));
+    expect(marked.length).toBe(PLAYERS.filter((p) => p.is_outlier).length);
   });
 });
 
 describe('launch gate (SCORE_VIEW_LAUNCH)', { timeout: 30_000 }, () => {
-  it('with a future launch date: no switcher, no style tag, and a stored view is ignored', () => {
+  it('with a future launch date: no switcher, the raw page with per-marker styles, and a stored view is ignored', () => {
     window.localStorage.setItem('fo:score-view', 'percentile');
     const plain = render(<PlayersClient players={PLAYERS} />);
     const before = plain.container.innerHTML;
@@ -120,7 +130,7 @@ describe('launch gate (SCORE_VIEW_LAUNCH)', { timeout: 30_000 }, () => {
     );
     expect(screen.queryByTestId('score-view-switcher')).toBeNull();
     expect(container.innerHTML).toBe(before);
-    expect(screen.getAllByText('OUTLIER')).toHaveLength(PLAYERS.filter((p) => p.is_outlier).length);
+    expect(screen.getAllByTestId('outlier-marker')).toHaveLength(PLAYERS.filter((p) => p.is_outlier).length * 2);
   });
 
   it('there is no launch date: the views are live now', () => {
@@ -180,10 +190,12 @@ describe('PlayerPanel rating section', () => {
   };
   const detail = buildPlayerDetail(WILSON.player_id, payloads)!;
 
-  it('raw: the old OUTLIER pill and status line, no percentile table', () => {
+  it('raw: the shared marker beside the projection and in the status line, no percentile table', () => {
+    expect(WILSON.is_outlier).toBe(true);
     render(inView('raw', <PlayerPanelBody detail={detail} />));
-    expect(screen.getByText('OUTLIER |z| > 2.0')).toBeInTheDocument();
-    expect(screen.getByText('Outlier (|z| > 2.0)')).toBeInTheDocument();
+    expect(screen.getAllByTestId('outlier-marker')).toHaveLength(2);
+    expect(screen.getByTestId('player-panel-status').querySelector('.fo-outlier')).not.toBeNull();
+    expect(screen.queryByText(/OUTLIER|\|z\| > 2\.0/)).toBeNull();
     expect(screen.queryByTestId('player-projection-percentiles')).toBeNull();
   });
 
@@ -192,7 +204,7 @@ describe('PlayerPanel rating section', () => {
     const table = screen.getByTestId('player-projection-percentiles');
     expect(within(table).getAllByRole('row')).toHaveLength(5);
     expect(within(table).getByTestId('player-panel-proj_pra')).toHaveTextContent(WILSON.proj_pra!.toFixed(1));
-    expect(screen.queryByText('OUTLIER |z| > 2.0')).toBeNull();
+    expect(screen.queryByTestId('player-panel-status')).toBeNull();
   });
 
   it('reads the projection block from the sidecar payload', () => {

@@ -6,9 +6,9 @@
  *
  * One small context, provided once by the Players page, drives the projections table,
  * the league leader cards and the player panel together:
- * - raw (default): the values exactly as before. On WNBA the raw view keeps the old rose
- *   OUTLIER pill (no owner decision to swap it for the shared marker yet). No tooltip or
- *   percentile component is mounted.
+ * - raw (default): the values as before, with the shared outlier marker in place of the
+ *   old rose OUTLIER pill (owner, 2026-12-11, as NBA). The outlier set is unchanged
+ *   (is_outlier). No tooltip or percentile component is mounted.
  * - percentile: the raw value with its position percentile beside it (PercentileCell).
  * - z: the raw value with its position z beside it ("48.5 · z +2.87"), same tooltip
  *   and marker (ZScoreCell below).

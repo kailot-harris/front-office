@@ -83,8 +83,11 @@ export function isProjectionPraOutlier(row: PlayerProjection, block: StandardSco
 
 /**
  * Raw view's outlier rule: today's set, the published `is_outlier` from
- * export_web_json.R (league-wide z on projected points, rebounds or assists, |z| >= 2). Returns the marker props for the stat with the largest |z|, or null when
- * the row is not an outlier. Percentile and z-score views use isProjectionPraOutlier.
+ * export_web_json.R (league-wide z on projected points, rebounds or assists, |z| >= 2).
+ * Returns the marker props for the stat with the largest |z|, or null when the row is
+ * not an outlier. The label names that stat and the league-wide comparison ("Outlier:
+ * 2.4 standard deviations above other players league-wide in projected points").
+ * Percentile and z-score views use isProjectionPraOutlier.
  */
 const RAW_OUTLIER_STATS = [
   { key: 'pts_zscore', label: 'projected points' },
@@ -100,7 +103,7 @@ export function rawOutlierMarker(row: PlayerProjection): { z: number; peerLabel:
     if (typeof z !== 'number' || !Number.isFinite(z)) continue;
     if (!best || Math.abs(z) > Math.abs(best.z)) best = { z, label: s.label };
   }
-  return best ? { z: best.z, peerLabel: `players in ${best.label}` } : null;
+  return best ? { z: best.z, peerLabel: `players league-wide in ${best.label}` } : null;
 }
 
 /** Sort value for the PRA percentile column; null sorts last in both directions. */
