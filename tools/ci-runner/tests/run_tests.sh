@@ -485,6 +485,145 @@ unset FRONT_OFFICE_CI_LOCK_MAX_SLOTS FRONT_OFFICE_CI_LOCK_JOB_PEAK_MB FRONT_OFFI
   FRONT_OFFICE_CI_LOCK_MEMINFO_FILE FRONT_OFFICE_CI_LOCK_LOADAVG_FILE
 
 # ---------------------------------------------------------------------------
+# Light jobs (front-office#441). The tests list "example/repo:changes" as the
+# only light job; test 19 also checks the built-in list.
+LIGHT="${LOCK}.light"
+export FRONT_OFFICE_CI_LIGHT_JOBS="example/repo:changes"
+light_count() {
+  local count=0 f
+  for f in "$LIGHT"/*.light; do [ -f "$f" ] && count=$((count + 1)); done
+  printf '%s\n' "$count"
+}
+reset_all() { reset_lock; rm -rf "$LIGHT"; }
+# as_job_repo <repo> <runner> <job> <script>
+as_job_repo() {
+  local repo="$1" runner="$2" job="$3" script="$4"
+  ( exec env RUNNER_NAME="$runner" GITHUB_REPOSITORY="$repo" GITHUB_RUN_ID="100" \
+    GITHUB_RUN_ATTEMPT="1" GITHUB_JOB="$job" bash "$script" )
+}
+
+echo "# test 17: light job takes no slot and does not wait for a held lock"
+reset_all
+as_job runner-a web "$STARTED" > /dev/null 2>&1
+check "heavy job A holds the lock" test "$(owner_of_lock)" = "$(id_of runner-a web)"
+as_job_bg runner-l changes "$STARTED" "$WORK/l-start.log"
+L_PID=$BG_PID
+wait_exit "$L_PID" 3
+check "light job's started hook exits 0 within 3s while A holds the lock" test $? -eq 0
+check "light job logs that it skipped the lock" grep -q "not taking the host CI lock" "$WORK/l-start.log"
+check "lock is still owned by A" test "$(owner_of_lock)" = "$(id_of runner-a web)"
+check "light job left no queue ticket" test "$(ticket_count)" -eq 0
+check "light job created no slot directory" sh -c "! ls -d '$LOCK'.slot* >/dev/null 2>&1"
+check "light job recorded a marker for job-completed.sh" test "$(light_count)" -eq 1
+check "the marker names the light job" grep -q "^owner=$(id_of runner-l changes)\$" "$LIGHT"/*.light
+as_job runner-a web "$COMPLETED" > /dev/null 2>&1
+as_job runner-l changes "$COMPLETED" > /dev/null 2>&1
+reset_all
+as_job runner-l changes "$STARTED" > /dev/null 2>&1
+check "light job on an idle host does not create the lock either" test ! -d "$LOCK"
+as_job runner-l changes "$COMPLETED" > /dev/null 2>&1
+export FRONT_OFFICE_CI_LOCK_MAX_SLOTS=3 FRONT_OFFICE_CI_LOCK_MEMINFO_FILE="$MEMINFO" \
+  FRONT_OFFICE_CI_LOCK_LOADAVG_FILE="$LOADAVG" FRONT_OFFICE_CI_LOCK_CPUS=4
+set_mem_mb 16000
+reset_all
+as_job runner-l changes "$STARTED" > /dev/null 2>&1
+check "with 3 slots, a light job takes none of them" sh -c "! ls -d '$LOCK' '$LOCK'.slot* >/dev/null 2>&1"
+as_job runner-l changes "$COMPLETED" > /dev/null 2>&1
+unset FRONT_OFFICE_CI_LOCK_MAX_SLOTS FRONT_OFFICE_CI_LOCK_MEMINFO_FILE FRONT_OFFICE_CI_LOCK_LOADAVG_FILE \
+  FRONT_OFFICE_CI_LOCK_CPUS
+
+echo "# test 18: a light job's completion cannot release a slot held by another job"
+reset_all
+as_job runner-a web "$STARTED" > /dev/null 2>&1
+as_job runner-l changes "$STARTED" > /dev/null 2>&1
+as_job runner-l changes "$COMPLETED" > "$WORK/l-done.log" 2>&1
+check "light job's completed hook exits 0" test $? -eq 0
+check "A's lock is left in place" test "$(owner_of_lock)" = "$(id_of runner-a web)"
+check "light job logs that it has nothing to release" grep -q "took no host CI lock slot; nothing to release" "$WORK/l-done.log"
+check "light job removed its own marker" test "$(light_count)" -eq 0
+# Same light job again while two slots are held by other jobs: still nothing
+# is released.
+mkdir "$LOCK.slot2"
+printf 'owner=%s\nstarted_epoch=%s\n' "other-runner|example/repo|7|1|r" "$(date -u +%s)" > "$LOCK.slot2/owner"
+as_job runner-l changes "$STARTED" > /dev/null 2>&1
+as_job runner-l changes "$COMPLETED" > /dev/null 2>&1
+check "with two slots held by others, both stay after a light completion" \
+  sh -c "test -d '$LOCK' && test -d '$LOCK.slot2'"
+# A light job whose marker was lost (e.g. the marker directory was not
+# writable) falls through to the ownership check and still releases nothing.
+as_job runner-l changes "$STARTED" > /dev/null 2>&1
+rm -rf "$LIGHT"
+as_job runner-l changes "$COMPLETED" > "$WORK/l-done2.log" 2>&1
+check "without its marker, the light job still leaves A's lock alone" test "$(owner_of_lock)" = "$(id_of runner-a web)"
+check "and leaves the other slot alone" test "$(owner_of_slot 2)" = "other-runner|example/repo|7|1|r"
+check "and logs that the lock is not its own" grep -q "leaving it in place" "$WORK/l-done2.log"
+# A marker left by a different job (same file name after sanitising) is ignored.
+mkdir -p "$LIGHT"
+printf 'owner=%s\n' "someone-else" > "$LIGHT/$(printf '%s' "$(id_of runner-a web)" | tr -c 'A-Za-z0-9._-' '_').light"
+as_job runner-a web "$COMPLETED" > "$WORK/a-done-light.log" 2>&1
+check "a marker naming another owner does not stop A releasing its own lock" test ! -d "$LOCK"
+rm -rf "$LOCK.slot2" "$LIGHT"
+
+echo "# test 19: normal jobs behave as before"
+reset_all
+as_job runner-a web "$STARTED" > /dev/null 2>&1
+as_job_bg runner-b r "$STARTED" "$WORK/n-b.log"
+B_PID=$BG_PID
+sleep 2
+check "a job not on the light list still waits for the lock" kill -0 "$B_PID"
+check "it left no light marker" test "$(light_count)" -eq 0
+check "it does not log the light bypass" sh -c "! grep -q 'Light job' '$WORK/n-b.log'"
+as_job runner-a web "$COMPLETED" > /dev/null 2>&1
+wait_exit "$B_PID" 10
+check "it takes the lock once A releases it" test "$(owner_of_lock)" = "$(id_of runner-b r)"
+as_job runner-b r "$COMPLETED" > "$WORK/n-b-done.log" 2>&1
+check "its completed hook releases its lock as before" test ! -d "$LOCK"
+check "and logs the release" grep -q "Released host CI lock" "$WORK/n-b-done.log"
+# The same job id in a repo that is not listed is not light.
+as_job runner-a web "$STARTED" > /dev/null 2>&1
+( exec env RUNNER_NAME=runner-o GITHUB_REPOSITORY="other/repo" GITHUB_RUN_ID=100 GITHUB_RUN_ATTEMPT=1 \
+  GITHUB_JOB=changes bash "$STARTED" ) > "$WORK/n-o.log" 2>&1 &
+O_PID=$!
+sleep 2
+check "job id 'changes' in an unlisted repo still waits" kill -0 "$O_PID"
+stop_job "$O_PID"
+# An empty list turns the bypass off.
+FRONT_OFFICE_CI_LIGHT_JOBS="" as_job_bg runner-l changes "$STARTED" "$WORK/n-off.log"
+OFF_PID=$BG_PID
+sleep 2
+check "FRONT_OFFICE_CI_LIGHT_JOBS='' makes a listed job wait again" kill -0 "$OFF_PID"
+stop_job "$OFF_PID"
+as_job runner-a web "$COMPLETED" > /dev/null 2>&1
+# The built-in list: each sport's quick-checks job is light (repo matched
+# case-insensitively); its web and r jobs are not.
+saved_light="$FRONT_OFFICE_CI_LIGHT_JOBS"
+unset FRONT_OFFICE_CI_LIGHT_JOBS
+reset_all
+as_job runner-a web "$STARTED" > /dev/null 2>&1
+for repo in kailot-harris/NBA_analytics kailot-harris/nfl_analytics kailot-harris/WNBA_analytics kailot-harris/MLB-Analytics; do
+  as_job_repo "$repo" runner-q changes "$STARTED" > /dev/null 2>&1 &
+  Q_PID=$!
+  wait_exit "$Q_PID" 3
+  check "built-in list: $repo:changes skips the lock" test $? -eq 0
+  as_job_repo "$repo" runner-q changes "$COMPLETED" > /dev/null 2>&1
+done
+as_job_repo kailot-harris/NBA_analytics runner-q test-git-noninteractive "$STARTED" > /dev/null 2>&1 &
+Q_PID=$!
+wait_exit "$Q_PID" 3
+check "built-in list: test-git-noninteractive skips the lock" test $? -eq 0
+for heavy in web r; do
+  as_job_repo kailot-harris/NBA_analytics runner-h "$heavy" "$STARTED" > /dev/null 2>&1 &
+  H_PID=$!
+  sleep 2
+  check "built-in list: NBA '$heavy' is not light and waits" kill -0 "$H_PID"
+  stop_job "$H_PID"
+done
+check "the held lock still belongs to A" test "$(owner_of_lock)" = "$(id_of runner-a web)"
+as_job runner-a web "$COMPLETED" > /dev/null 2>&1
+export FRONT_OFFICE_CI_LIGHT_JOBS="$saved_light"
+reset_all
+
+# ---------------------------------------------------------------------------
 echo
 echo "passed: $PASS  failed: $FAIL"
 [ "$FAIL" -eq 0 ]

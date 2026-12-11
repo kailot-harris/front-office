@@ -30,6 +30,17 @@
 # first job always starts when slot 1 is free; each further job starts only
 # when a slot is free and the memory and CPU checks pass.
 #
+# Light jobs (front-office#441):
+#   FRONT_OFFICE_CI_LIGHT_JOBS                    space-separated "owner/repo:job_id" entries
+#                                                 that skip the lock (default: LIGHT_JOBS_DEFAULT
+#                                                 below; set it empty to turn the bypass off)
+#   FRONT_OFFICE_CI_LOCK_LIGHT_DIR                where light jobs leave a marker for
+#                                                 job-completed.sh (default ${LOCK_DIR}.light)
+# A light job takes no slot and no queue ticket. The list lives here, not in a
+# workflow `env:`, because the runner starts this hook with only its own
+# environment plus the GITHUB_*/RUNNER_* variables; a job-level `env:` is not
+# passed to it (actions/runner src/Runner.Worker/JobHookProvider.cs).
+#
 # Exit status: 0 once the lock is held. A non-zero exit fails the job, so it is
 # used only when the lock can never be taken (e.g. the parent or queue
 # directory is missing or not writable), never for an ordinary wait.
@@ -61,6 +72,24 @@ RUN_ATTEMPT="${GITHUB_RUN_ATTEMPT:-1}"
 JOB="${GITHUB_JOB:-unknown-job}"
 REPO="${GITHUB_REPOSITORY:-unknown-repo}"
 OWNER_ID="${RUNNER}|${REPO}|${RUN_ID}|${RUN_ATTEMPT}|${JOB}"
+
+# Jobs that need about a minute and run none of Playwright, `next build`, the
+# web app's `npm ci` or the R pipeline. Matched on GITHUB_REPOSITORY and
+# GITHUB_JOB (the job id, not its display name), case-insensitively. Each
+# sport workflow marks the same jobs with `FRONT_OFFICE_CI_LIGHT: "1"`; keep
+# the two in step (README.md, "Light jobs").
+LIGHT_JOBS_DEFAULT="
+kailot-harris/NBA_analytics:changes
+kailot-harris/NBA_analytics:test-git-noninteractive
+kailot-harris/NFL_analytics:changes
+kailot-harris/NFL_analytics:test-git-noninteractive
+kailot-harris/WNBA_analytics:changes
+kailot-harris/WNBA_analytics:test-git-noninteractive
+kailot-harris/MLB-Analytics:changes
+kailot-harris/MLB-Analytics:test-git-noninteractive
+"
+LIGHT_JOBS="${FRONT_OFFICE_CI_LIGHT_JOBS-$LIGHT_JOBS_DEFAULT}"
+LIGHT_DIR="${FRONT_OFFICE_CI_LOCK_LIGHT_DIR:-${BASE_LOCK_DIR}.light}"
 
 TICKET_FILE=""
 TICKET_CREATED=""
@@ -512,10 +541,63 @@ take_over_stale() {
   fi
 }
 
+# --- light jobs (front-office#441) -----------------------------------------
+
+# Is this job on the light list? Compares "repo:job" case-insensitively.
+is_light_job() {
+  local want entry
+  want="$(printf '%s:%s' "$REPO" "$JOB" | tr '[:upper:]' '[:lower:]')"
+  for entry in $LIGHT_JOBS; do
+    entry="$(printf '%s' "$entry" | tr '[:upper:]' '[:lower:]')"
+    [ "$entry" = "$want" ] && return 0
+  done
+  return 1
+}
+
+# Marker file for this job; job-completed.sh computes the same name.
+light_marker_path() {
+  printf '%s/%s.light\n' "$LIGHT_DIR" "$(printf '%s' "$OWNER_ID" | tr -c 'A-Za-z0-9._-' '_')"
+}
+
+# Record that this job skipped the lock, so job-completed.sh releases nothing
+# for it. Prunes markers older than a day (a job whose completed hook never
+# ran). A failure only logs: job-completed.sh then finds no slot owned by
+# this job and leaves every slot alone anyway.
+record_light_job() {
+  local marker tmp f m t
+  t="$(now)"
+  mkdir -p "$LIGHT_DIR" 2>/dev/null || true
+  if [ ! -d "$LIGHT_DIR" ] || [ ! -w "$LIGHT_DIR" ]; then
+    log "WARNING: cannot write light-job marker directory '$LIGHT_DIR'; continuing without a marker."
+    return 0
+  fi
+  for f in "$LIGHT_DIR"/*.light; do
+    [ -f "$f" ] || continue
+    m="$(path_mtime "$f")"
+    is_uint "$m" && [ $(( t - m )) -ge 86400 ] && rm -f "$f" 2>/dev/null
+  done
+  marker="$(light_marker_path)"
+  tmp="$marker.tmp.$$"
+  if { printf 'owner=%s\n' "$OWNER_ID"; printf 'started_epoch=%s\n' "$t"; } > "$tmp" 2>/dev/null \
+    && mv_replace "$tmp" "$marker"; then
+    return 0
+  fi
+  rm -f "$tmp" 2>/dev/null || true
+  log "WARNING: could not write light-job marker '$marker'; continuing without it."
+  return 0
+}
+
 main() {
   local parent_dir wait_start announced
   local waited holder t started age threshold status_key
   local held young free_slot holders holder_ids first_holder first_age k own
+
+  # A light job neither queues nor takes a slot, and never touches the lock.
+  if is_light_job; then
+    record_light_job
+    log "Light job '$REPO:$JOB' (front-office#441): not taking the host CI lock; starting now ($OWNER_ID)."
+    exit 0
+  fi
 
   parent_dir="$(dirname "$LOCK_DIR")"
   if [ ! -d "$parent_dir" ] || [ ! -w "$parent_dir" ]; then

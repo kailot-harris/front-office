@@ -28,6 +28,18 @@ log() { printf '[ci-lock] %s\n' "$*"; }
 
 owner_of() { sed -n 's/^owner=//p' "$1/owner" 2>/dev/null | head -n 1; }
 
+# Light jobs (front-office#441): job-started.sh skipped the lock and left a
+# marker. Such a job holds no slot, so release nothing: remove only its own
+# marker and stop before looking at any slot.
+LIGHT_DIR="${FRONT_OFFICE_CI_LOCK_LIGHT_DIR:-${LOCK_DIR}.light}"
+LIGHT_MARKER="$LIGHT_DIR/$(printf '%s' "$OWNER_ID" | tr -c 'A-Za-z0-9._-' '_').light"
+if [ -f "$LIGHT_MARKER" ] \
+  && [ "$(sed -n 's/^owner=//p' "$LIGHT_MARKER" 2>/dev/null | head -n 1)" = "$OWNER_ID" ]; then
+  rm -f "$LIGHT_MARKER" 2>/dev/null || true
+  log "Light job ($OWNER_ID) took no host CI lock slot; nothing to release."
+  exit 0
+fi
+
 # Slot directories that exist: the lock dir itself, then <lock>.slotN.
 slots=""
 [ -d "$LOCK_DIR" ] && slots="$LOCK_DIR"
