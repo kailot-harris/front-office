@@ -371,3 +371,69 @@ export const SCOPED_ROUTES: RouteSpec[] = (() => {
   const keep = new Set(routesInScope(ROUTE_PATHS));
   return ROUTES.filter((r) => keep.has(r.path));
 })();
+
+/**
+ * The pull-request tier (front-office#306): these specs run on every pull
+ * request. They load every route (smoke, routes-200), run axe on the key
+ * pages, and check the shared layout, nav and interactions.
+ */
+export const PR_TIER_SPECS: string[] = [
+  'smoke.spec.ts',
+  'routes-200.spec.ts',
+  'axe.spec.ts',
+  'a11y-and-assets.spec.ts',
+  'layout.spec.ts',
+  'interactions.spec.ts',
+  'hubs.spec.ts',
+  'sport-switcher.spec.ts',
+  'standard-scores-axe.spec.ts',
+  // The freshness line on the core pages, with axe on its stale state.
+  'data-freshness.spec.ts',
+];
+
+/**
+ * Feature specs and the routes whose code they test. On a pull request a
+ * feature spec runs only when the pull request changes one of these routes
+ * under web/app, the spec itself or a shared e2e file; otherwise it waits for
+ * the full tier (push to main, nightly, or a dispatch run on the branch).
+ * Every spec in tests/e2e must be in PR_TIER_SPECS or here; a unit test checks.
+ */
+export const FEATURE_SPEC_ROUTES: Record<string, string[]> = {
+  'coverage-defenders.spec.ts': ['/players'],
+  'defence-deterrence.spec.ts': ['/passing', '/teams', '/methodology'],
+  'detail-panel.spec.ts': ['/matchups', '/teams'],
+  'league-leaders.spec.ts': ['/players'],
+  'live-cards.spec.ts': ['/matchups'],
+  'live-panel.spec.ts': ['/matchups'],
+  'live-wp-sparkline.spec.ts': ['/matchups', '/live-wall', '/teams'],
+  'mobile.spec.ts': ['/', '/matchups', '/passing', '/teams', '/players', '/cap-sheet', '/diagnostics'],
+  'momentum-layout.spec.ts': ['/momentum'],
+  'momentum-methodology.spec.ts': ['/momentum'],
+  'my-teams.spec.ts': ['/', '/players', '/teams', '/momentum'],
+  'players-standard-scores.spec.ts': ['/players'],
+  'player-panel.spec.ts': ['/players', '/matchups', '/teams', '/clutch', '/passing', '/player-dna'],
+  'rusher-lanes.spec.ts': ['/passing', '/players'],
+  'team-pages.spec.ts': ['/teams'],
+};
+
+/**
+ * Feature specs this run leaves to the full tier: none in full scope; on a
+ * pull request, those whose routes, spec file and shared e2e files are all
+ * unchanged. A change to a shared e2e file (routes.ts, a fixture, a helper),
+ * the Playwright config or a file directly in web/app (root layout, global
+ * CSS) keeps every spec.
+ */
+export function specsDeferredToFullTier(env: ScopeEnv = process.env): string[] {
+  if (e2eScope(env) === 'full') return [];
+  const changed = (env.E2E_CHANGED_APP_PATHS ?? '').split(/\s+/).filter(Boolean).map((p) => p.replace(/\\/g, '/'));
+  const e2eDir = 'web/tests/e2e/';
+  const sharedE2eChanged = changed.some(
+    (p) => p === 'web/playwright.config.ts' || (p.startsWith(e2eDir) && !p.endsWith('.spec.ts')),
+  );
+  if (sharedE2eChanged) return [];
+  return Object.keys(FEATURE_SPEC_ROUTES).filter((spec) => {
+    if (changed.includes(`${e2eDir}${spec}`)) return false;
+    const touched = routesForChangedPaths(changed, FEATURE_SPEC_ROUTES[spec]);
+    return touched !== 'all' && touched.length === 0;
+  });
+}

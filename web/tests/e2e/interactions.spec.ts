@@ -7,7 +7,7 @@
  * drawn wrong, and state that survives (or fails to survive) a reload.
  */
 import { expect, test } from '@playwright/test';
-import { ROUTES } from './routes';
+import { SCOPED_ROUTES } from './routes';
 
 /**
  * Run these specs at a width where the fixed sidebar does not cover the left
@@ -18,7 +18,9 @@ import { ROUTES } from './routes';
 test.use({ viewport: { width: 1920, height: 1080 } });
 
 test.describe('search inputs are live after hydration', () => {
-  for (const route of ROUTES.filter((r) => r.expectsSearch)) {
+  // On a pull request, the core routes plus the ones it changed (SCOPED_ROUTES,
+  // front-office#306); every route on push to main, nightly and dispatch.
+  for (const route of SCOPED_ROUTES.filter((r) => r.expectsSearch)) {
     test(`${route.path} filters as the user types`, async ({ page }) => {
       await page.goto(route.path, { waitUntil: 'networkidle' });
       const input = page.locator('input[type="text"]').first();
