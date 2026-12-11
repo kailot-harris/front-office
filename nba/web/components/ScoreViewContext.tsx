@@ -28,6 +28,7 @@ import {
   StandardScoreTooltip,
   formatStatValue,
   formatZ,
+  percentileOrdinal,
   showsOutlierMarker,
   standardScoreDisplay,
   type StandardScoreData,
@@ -233,4 +234,65 @@ export function ScoreCell({
   ...props
 }: StandardScoreData & { view: Exclude<ScoreView, 'raw'>; compactMarker?: boolean; testId?: string }) {
   return view === 'z' ? <ZScoreCell {...props} /> : <PercentileCell {...props} />;
+}
+
+/**
+ * Non-interactive score text for places that cannot hold a button (a list row that is
+ * itself a button): the value, then the ordinal (percentile view) or "· z +2.87" (z view)
+ * and the outlier marker, all as plain text. Early reads say "early read"; value-only
+ * figures show the value alone. The raw view returns the page's own text unchanged. The
+ * tooltip is on the player panel instead.
+ */
+export function StaticScoreText({
+  data,
+  view,
+  testId,
+  valueText,
+}: {
+  data: StandardScoreData;
+  view: ScoreView;
+  testId: string;
+  /** The page's own value text (e.g. "+2.1%"); default: the value at data.digits. */
+  valueText?: string;
+}) {
+  const value = valueText ?? formatStatValue(data.value, data.digits);
+  // Raw view: exactly the page's own text, nothing added.
+  if (view === 'raw') return <>{value}</>;
+  let state = standardScoreDisplay(data);
+  if (state === 'ranked' && view === 'z' && !showsZ(data)) state = 'value';
+  // The value keeps the row's own colour (no fo-ss-value class); the score parts are muted.
+  return (
+    <span className="fo-ss-cell" data-state={state} data-view={view} data-testid={testId}>
+      <span>{value}</span>
+      {state === 'early_read' ? (
+        <>
+          {' '}
+          <span className="fo-ss-early">early read</span>
+        </>
+      ) : null}
+      {state === 'ranked' ? (
+        <>
+          {' '}
+          <span className="fo-ss-ordinal" data-testid={`${testId}-score`}>
+            {view === 'z' ? (
+              <>
+                <span aria-hidden="true">· </span>
+                {zText(data.z)}
+              </>
+            ) : (
+              <>
+                {percentileOrdinal(data.percentile)} <span className="fo-ss-sr">percentile</span>
+              </>
+            )}
+          </span>
+          {showsOutlierMarker(data) ? (
+            <>
+              {' '}
+              <OutlierMarker z={data.z} peerLabel={data.peerLabel} outlierAbsZ={data.outlierAbsZ} compact withStyles={false} />
+            </>
+          ) : null}
+        </>
+      ) : null}
+    </span>
+  );
 }
