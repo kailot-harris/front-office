@@ -33,8 +33,17 @@
     <workspace>\.archive-worktrees\<sport>, detached at origin/main. It is
     reset hard at the start of every pass, which is safe here and nowhere
     else: it is this script's own scratch space and nothing else writes to
-    it. It is separate from run_refresh_slot.ps1's .refresh-worktrees so a
-    refresh slot and an archive pass can run at the same time.
+    it. It is separate from run_refresh_slot.ps1's .refresh-worktrees.
+
+    NO PASS WHILE A REFRESH SLOT RUNS (front-office#418). The scratch
+    worktrees keep the two tasks' checkouts apart, but both push to the sport
+    repos' main. A slot's model refresh regenerates the season WPA files in
+    the sport's primary checkout and then fast-forwards it to origin/main
+    before publishing; an archive pass that pushes new WPA files in between
+    blocks that fast-forward and the slot's publish fails. So each run writes
+    a marker (<workspace>\.archive-running, <workspace>\.slot-running) and a
+    pass skips itself while a live slot marker exists. A skipped pass loses
+    nothing: the next pass sweeps the same dates.
 
 .PARAMETER Sports
     Sports to archive. Defaults to nba nfl.
@@ -63,6 +72,8 @@ $ErrorActionPreference = 'Stop'
 $AGGREGATOR_REPO = 'kailot-harris/front-office'
 $WORKSPACE_ROOT  = if ($env:FRONT_OFFICE_ROOT) { $env:FRONT_OFFICE_ROOT } else { Split-Path -Parent (Split-Path -Parent $PSScriptRoot) }
 $ARCHIVE_WORKTREE_ROOT = Join-Path $WORKSPACE_ROOT '.archive-worktrees'
+$SLOT_MARKER    = Join-Path $WORKSPACE_ROOT '.slot-running'
+$ARCHIVE_MARKER = Join-Path $WORKSPACE_ROOT '.archive-running'
 
 # Wpa: the sport's season win probability added files are built from the flow
 # archives alone (build_wpa_dataset.R, jsonlite only, no cache), and its WPA
@@ -86,6 +97,17 @@ $WPA_PATHS = @(
 )
 
 $script:PassFailed = $false
+
+function Get-LiveRunMarker {
+    <# The PID in a run marker if that process is still alive, else $null.
+       A marker left by a killed run (stale PID) reads as not running. #>
+    param([string] $Path)
+    if (-not (Test-Path -LiteralPath $Path)) { return $null }
+    try { $markerPid = [int] (((Get-Content -LiteralPath $Path -Raw).Trim() -split '\s+')[0]) } catch { return $null }
+    $proc = Get-Process -Id $markerPid -ErrorAction SilentlyContinue
+    if ($null -ne $proc -and $proc.ProcessName -match '^(powershell|pwsh)$') { return $markerPid }
+    return $null
+}
 
 function Write-Step {
     # Write-Host, not Write-Output: see run_refresh_slot.ps1's Write-Step.
@@ -291,8 +313,24 @@ if ($MyInvocation.InvocationName -ne '.') {
         Start-Transcript -Path (Join-Path $LogDir ("archive_flow_{0:yyyyMMdd_HHmmss}.log" -f (Get-Date))) | Out-Null
         $transcribing = $true
     }
-    try { Invoke-ArchivePass -Sports $Sports -DryRun:$DryRun -SkipSync:$SkipSync }
-    finally { if ($transcribing) { Stop-Transcript | Out-Null } }
+    $wroteMarker = $false
+    try {
+        $slotPid = Get-LiveRunMarker -Path $SLOT_MARKER
+        if ($null -ne $slotPid) {
+            Write-Step "refresh slot running (pid $slotPid); skipping this pass so it cannot push under the slot's model refresh (front-office#418)"
+        }
+        else {
+            if (-not $DryRun) {
+                Set-Content -LiteralPath $ARCHIVE_MARKER -Value "$PID $((Get-Date).ToUniversalTime().ToString('o'))" -Encoding ascii
+                $wroteMarker = $true
+            }
+            Invoke-ArchivePass -Sports $Sports -DryRun:$DryRun -SkipSync:$SkipSync
+        }
+    }
+    finally {
+        if ($wroteMarker) { Remove-Item -LiteralPath $ARCHIVE_MARKER -Force -ErrorAction SilentlyContinue }
+        if ($transcribing) { Stop-Transcript | Out-Null }
+    }
 
     # Non-zero so Task Scheduler records a failing LastTaskResult.
     if ($script:PassFailed) { exit 1 }
