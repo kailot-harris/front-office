@@ -57,6 +57,12 @@ const SHARED_FILES = [
   'tests/test_gif_duration.R',
   'R/media_generated_at.R',
   'tests/test_media_generated_at.R',
+  // Non-interactive git for scheduled entry points (front-office#330): the
+  // shared helper, its batch twin, and the test that every entry point loads
+  // it. Skipped until the sport PRs land and the subtrees are pulled.
+  'tools/git_noninteractive.ps1',
+  'tools/git_noninteractive.cmd',
+  'tools/test_git_noninteractive.ps1',
 ];
 
 // Replaces every casing of each sport's name with a single placeholder, so
