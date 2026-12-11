@@ -32,6 +32,18 @@ const VIEWS = [
 const playersTable = (page: Page) => page.locator('table').filter({ has: page.locator('thead th', { hasText: 'Park Factor' }) });
 const switcher = (page: Page) => page.getByRole('group', { name: 'Show' });
 
+/**
+ * Ready signals for /players, waited for before asserting (busy CI runners,
+ * MLB-Analytics#269). The switcher mounts only on the client, after the
+ * launch-date check, so its group appearing is the page's ready signal for
+ * the view. The player panel renders its body with data-player-id only once
+ * the player's files are loaded and joined. waitFor() is bounded by the test
+ * timeout, like a navigation; the expect() calls after it keep their 5 s.
+ */
+const waitForSwitcher = (page: Page) => switcher(page).waitFor();
+const waitForPlayerPanel = (page: Page, playerId: string) =>
+  page.getByTestId('detail-panel').locator(`[data-testid="player-panel"][data-player-id="${playerId}"]`).waitFor();
+
 /** Pick a view with the switcher; retried until hydration has wired the radios. */
 async function pick(page: Page, label: string) {
   const radio = switcher(page).getByRole('radio', { name: label });
@@ -73,6 +85,7 @@ test.describe('Players score view switcher', () => {
 
   test('Raw is the default and unchanged: composite z-score and the OUTLIER badge, no score cells', async ({ page }) => {
     await page.goto('/players/', { waitUntil: 'networkidle' });
+    await waitForSwitcher(page);
     await expect(switcher(page).getByRole('radio', { name: 'Raw' })).toBeChecked();
     const headers = await playersTable(page).locator('thead th').allTextContents();
     expect(headers.map((h) => h.trim())).toEqual([
@@ -123,16 +136,19 @@ test.describe('Players score view switcher', () => {
     test.setTimeout(150_000);
     await page.goto(`/players/?player=${BATTER.player_id}`, { waitUntil: 'networkidle' });
     const panel = page.getByTestId('detail-panel');
+    await waitForPlayerPanel(page, BATTER.player_id as string);
     await expect(panel.getByTestId('player-section-rating')).toContainText('Composite z-score');
     await expect(panel.getByTestId('player-projection-percentiles')).toHaveCount(0);
     await page.keyboard.press('Escape');
     await expect(panel).toHaveCount(0);
 
+    await waitForSwitcher(page);
     await pick(page, 'z-score');
     await expect(page.getByTestId('leader-card-k_pct').getByTestId('leader-z').first()).toHaveText(/^z [+−]\d\.\d\d$/);
     await expect(page.getByTestId('leader-card-hr').getByTestId('leader-early-read').first()).toBeVisible();
     await expect(page.getByTestId('leader-card-avg').getByTestId('leader-z')).toHaveCount(0);
     await page.goto(`/players/?player=${BATTER.player_id}`, { waitUntil: 'networkidle' });
+    await waitForPlayerPanel(page, BATTER.player_id as string);
     await expect(panel.getByTestId('player-panel-proj_woba')).toContainText(
       `· z +${(BATTER.proj_woba_z_position as number).toFixed(2)}`,
       // The panel fetches the projection block on open; the large page can be slow here.
@@ -170,6 +186,7 @@ test.describe('Players score view switcher', () => {
     page.on('pageerror', (e) => messages.push(e.message));
     await page.addInitScript(() => window.localStorage.setItem('fo:score-view', 'z'));
     await page.goto('/players/', { waitUntil: 'networkidle' });
+    await waitForSwitcher(page);
     await expect(switcher(page).getByRole('radio', { name: 'z-score' })).toBeChecked();
     const hydration = messages.filter((m) => /hydrat|did not match|server rendered HTML|Minified React error #(418|423|425)/i.test(m));
     expect(hydration).toEqual([]);
