@@ -159,7 +159,7 @@ function GameRow({
               {pct(pHigh >= 0.5 ? pHigh : 1 - pHigh)}
             </span>
           </div>
-          <p className="text-[11px] sm:text-[10px] text-slate-400 font-mono">
+          <p className="text-[11px] sm:text-[10px] text-slate-400">
             Conditional on the game being played.
           </p>
         </div>
@@ -216,7 +216,7 @@ function GameRow({
             </span>
           </div>
         ) : (
-          <p className="text-[11px] font-mono text-slate-400">
+          <p className="text-[11px] text-slate-400">
             Rest and travel not applied to this game — home-court advantage only.
           </p>
         )}
@@ -260,7 +260,7 @@ function GameRow({
       ) : g.scheduleCompleted ? (
         // The schedule says this game is final but no box score has landed yet.
         // Labeled, not hidden: the box-score cache lags a live series.
-        <p className="text-[11px] font-mono text-amber-300/80 border-t border-slate-800 pt-2">
+        <p className="text-[11px] text-amber-300/80 border-t border-slate-800 pt-2">
           The schedule marks this game final, but its box score has not reached the cache yet, so
           only the forecast is shown.
         </p>
@@ -340,7 +340,7 @@ export function FinalsGamePredictions({
         </div>
 
         {!finals.restApplied ? (
-          <p className="text-[11px] font-mono text-amber-300/90 border border-amber-500/30 bg-amber-500/5 rounded px-3 py-2">
+          <p className="text-[11px] text-amber-300/90 border border-amber-500/30 bg-amber-500/5 rounded px-3 py-2">
             Home-court advantage only — rest and travel are not applied to these games.{' '}
             {finals.restNote}
           </p>
