@@ -88,7 +88,7 @@ export default function PlayersPage() {
             the raw value with its percentile among players at the same position (guards, forwards or
             centers; &ldquo;92nd&rdquo; means higher than 92% of them), and the raw value with its z-score
             within that position. In the raw view a player marked &ldquo;Outlier&rdquo; has projected points,
-            rebounds or assists at least 2 standard deviations (|z| ≥ 2) from all players; in the percentile
+            rebounds, assists or their sum at least 2 standard deviations (|z| ≥ 2) from all players; in the percentile
             and z-score views it means a projected PRA at least 2 standard deviations from other players at
             his position. That is not necessarily a
             mistake in the projection, just a statistically rare value worth a second look.

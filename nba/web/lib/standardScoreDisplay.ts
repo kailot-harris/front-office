@@ -15,6 +15,7 @@
  * 2 dp z, ranked stats only (never early read, hidden or null).
  */
 import {
+  isStandardScoreOutlier,
   readStandardScore,
   showsOutlierMarker,
   zTypeWords,
@@ -80,15 +81,18 @@ export function isProjectionPraOutlier(row: PlayerProjection, block: StandardSco
 
 /**
  * Raw view's outlier rule (owner, 2026-12-10): today's set, the published `is_outlier`
- * from season_simulator.R (league-wide z on projected points, rebounds or assists,
- * |z| >= 2). Returns the marker props for the stat with the largest |z|, or null when
- * the row is not an outlier. Percentile and z-score views use isProjectionPraOutlier.
+ * from season_simulator.R (league-wide z on projected points, rebounds, assists or their
+ * sum, |z| >= 2; the sum since front-office#422). Returns the marker props for the
+ * separate stat with the largest |z|; the PRA sum only when none of the three reaches 2,
+ * so a player flagged on one stat keeps that stat's label. Null when the row is not an
+ * outlier. Percentile and z-score views use isProjectionPraOutlier.
  */
 const RAW_OUTLIER_STATS = [
   { key: 'pts_zscore', label: 'projected points' },
   { key: 'reb_zscore', label: 'projected rebounds' },
   { key: 'ast_zscore', label: 'projected assists' },
 ] as const;
+const RAW_OUTLIER_SUM = { key: 'pra_zscore', label: 'projected points + rebounds + assists' } as const;
 
 export function rawOutlierMarker(row: PlayerProjection): { z: number; peerLabel: string } | null {
   if (!row.is_outlier) return null;
@@ -97,6 +101,10 @@ export function rawOutlierMarker(row: PlayerProjection): { z: number; peerLabel:
     const z = row[s.key];
     if (typeof z !== 'number' || !Number.isFinite(z)) continue;
     if (!best || Math.abs(z) > Math.abs(best.z)) best = { z, label: s.label };
+  }
+  const sum = row[RAW_OUTLIER_SUM.key];
+  if ((!best || !isStandardScoreOutlier(best.z)) && typeof sum === 'number' && Number.isFinite(sum)) {
+    best = { z: sum, label: RAW_OUTLIER_SUM.label };
   }
   return best ? { z: best.z, peerLabel: `players in ${best.label}` } : null;
 }
