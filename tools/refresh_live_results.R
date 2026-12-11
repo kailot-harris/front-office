@@ -328,9 +328,43 @@ recompute_summary <- function(payload) {
 #' instead DROPS null fields out of rows that have them, which breaks the JSON
 #' contract the Next.js app and its vitest suite consume. If you change this
 #' call, re-check the no-op round trip first.
+#'
+#' One exception to the round trip. The pipeline writes `neutral_site`,
+#' `counts_in_standings` and `game_note` only on the few games that need them
+#' (NBA Cup games). `fromJSON()` turns `matchups` into a data frame, so every
+#' other game gets those columns as NA, and `na = "null"` would then write
+#' them as null on every ordinary game (it did on 2026-12-11 and broke the
+#' web schema test). `.rlr_drop_optional_na()` leaves them out again.
 .rlr_json_text <- function(x) {
+  x$matchups <- .rlr_drop_optional_na(x$matchups)
   as.character(jsonlite::toJSON(x, pretty = TRUE, auto_unbox = TRUE,
                                 na = "null", digits = 4))
+}
+
+#' Matchup fields that exist only on the games that need them
+RLR_OPTIONAL_MATCHUP_FIELDS <- c("neutral_site", "counts_in_standings", "game_note")
+
+#' Turn a matchups data frame into a list of rows without NA optional fields
+#'
+#' Only when one of RLR_OPTIONAL_MATCHUP_FIELDS has an NA; otherwise the data
+#' frame is returned unchanged, so the bytes stay the same as before. Every
+#' other field keeps its NA, which `na = "null"` writes as null as before.
+#' Checked on 2026-12-11: the 2026-12-10 pipeline file round-trips
+#' byte-identical, and the nulled file comes back in the pipeline's shape.
+.rlr_drop_optional_na <- function(m) {
+  if (!is.data.frame(m)) return(m)
+  opt <- intersect(RLR_OPTIONAL_MATCHUP_FIELDS, names(m))
+  if (!length(opt) || !any(vapply(opt, function(f) anyNA(m[[f]]), logical(1)))) return(m)
+  lapply(seq_len(nrow(m)), function(i) {
+    row <- lapply(m, function(col) if (is.list(col)) col[[i]] else col[i])
+    keep <- opt[!vapply(opt, function(f) is.na(row[[f]]), logical(1))]
+    # The pipeline sets these before it adds the has_* flags, so they sit
+    # just ahead of has_box_score in its output; keep that order.
+    rest <- setdiff(names(row), opt)
+    at <- match("has_box_score", rest)
+    ord <- if (is.na(at)) c(rest, keep) else append(rest, keep, after = at - 1L)
+    row[ord]
+  })
 }
 
 #' Write only when the bytes would actually change
