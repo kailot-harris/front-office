@@ -51,6 +51,25 @@ async function liveAct(page) {
   }
   await page.waitForFunction(drawn);
 }
+// Rolled over (front-office#417): at 1:00 AM Eastern the NBA slate is all published final, so
+// Today keeps an empty NBA heading and the slate is under Yesterday with a Replay row link;
+// NFL, WNBA and MLB have games still to come (row links to game details; WNBA rows are not
+// links). Checked at desktop width and at 375 px.
+const ROLL = join(here, 'fixtures', 'landing', 'rollover');
+const rollJson = (f) => JSON.parse(readFileSync(join(ROLL, f), 'utf8'));
+async function rolloverSetup(page) {
+  await page.clock.install({ time: new Date('2026-12-06T01:00:00-05:00') });
+  const nba = liveJson('nba_landing_digest.json');
+  Object.assign(nba.today[0], { status: 'final', final: true, home_score: 103, away_score: 117, hit: true });
+  await page.route('https://site.api.espn.com/**', (r) => r.abort('failed'));
+  await page.route('**/front-office/nba/data/landing_digest.json', (r) => r.fulfill({ json: nba }));
+  await page.route('**/front-office/nba/data/flow/_state.json', (r) => r.fulfill({ json: rollJson('nba_flow_state_archived.json') }));
+  for (const s of ['nfl', 'wnba', 'mlb']) {
+    await page.route(`**/front-office/${s}/data/landing_digest.json`, (r) => r.fulfill({ json: rollJson(`${s}_landing_digest.json`) }));
+  }
+}
+const rolloverReady = () => /loaded/i.test(document.getElementById('dg-status')?.textContent || '') &&
+  !!document.querySelector('#dg-yesterday-body a.dg-row-link[data-row-target="replay"]');
 const PAGES = [
   { path: '', ready: digestLoaded },
   { path: '', name: '(board)', storage: BOARD, ready: digestLoaded },
@@ -60,6 +79,8 @@ const PAGES = [
   } },
   { path: '', name: '(live card)', setup: liveSetup, ready: digestLoaded, act: liveAct },
   { path: '', name: '(live card, 375 px)', viewport: { width: 375, height: 812 }, setup: liveSetup, ready: digestLoaded, act: liveAct },
+  { path: '', name: '(rolled over)', setup: rolloverSetup, ready: rolloverReady },
+  { path: '', name: '(rolled over, 375 px)', viewport: { width: 375, height: 812 }, setup: rolloverSetup, ready: rolloverReady },
   { path: 'guide/', ready: () => document.readyState === 'complete' },
   { path: 'how-it-works/', ready: () => document.readyState === 'complete' && !!document.querySelector('.katex') },
 ];

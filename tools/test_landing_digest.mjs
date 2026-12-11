@@ -94,8 +94,8 @@ test('todayRow keeps start time and prediction for non-final and old-shape rows'
 });
 
 test('todayEmptyLine handles today_pending, off-season and old shape', () => {
-  assert.equal(D.todayEmptyLine({ today: [], today_pending: true, season_state: 'regular' }),
-    'Today’s games and predictions post after the morning update');
+  // A league waiting for its new file shows no text: nothing mentions the morning update (#417).
+  assert.equal(D.todayEmptyLine({ today: [], today_pending: true, season_state: 'regular' }), '');
   assert.equal(D.todayEmptyLine({ today: [], season_state: 'regular' }), 'No games today');
   assert.equal(D.todayEmptyLine({ today: [], season_state: 'offseason' }), 'Off-season');
   assert.match(D.todayEmptyLine({ today: [], season_state: 'regular', next_milestone: { label: 'Playoffs', date: '2027-04-18' } }),
@@ -537,4 +537,121 @@ test('sparkline shows "collecting…" under 3 points, else a line named by descr
   assert.equal(l.text, wpHistory.describe(pts, 'DET'));
   assert.equal(l.path, '0,11.04 48,9.6 96,6.96');
   assert.equal(D.sparklineModel([], 'DET', null, 96, 24).state, 'collecting');
+});
+
+// ---- overnight rollover, late-file badge, whole-row click (front-office#417) ----
+// Fake clock: Eastern wall times on the night of a 2026-12-10 slate (EST, UTC-5).
+const ET = (ymd, hm) => new Date(`${ymd}T${hm}:00-05:00`);
+const slate = (finals, extra = {}) => ({
+  slate_date: '2026-12-10', season_state: 'regular',
+  today: finals.map((f, i) => ({ game_id: String(401909500 + i), game_date: '2026-12-10', home: 'CHA', away: 'NYK',
+    start_time_utc: '2026-12-11T00:00:00Z', home_win_prob: 0.4, away_win_prob: 0.6, final: f,
+    home_score: f ? 99 : null, away_score: f ? 101 : null, hit: f ? true : null })),
+  yesterday: [{ game_id: '401909400', home: 'BOS', away: 'DET', final: true, home_score: 1, away_score: 2, hit: false }],
+  ...extra
+});
+
+test('rollover 11:30 PM: the slate is live under Today, not rolled over, no badge (#417)', () => {
+  const d = slate([false, false]);
+  const now = ET('2026-12-10', '23:30');
+  assert.equal(D.isRolledOver(d, now), false);
+  assert.equal(D.isLate(d, now), false);
+});
+
+test('rollover 12:20 AM: ESPN finals stay under Today (not rolled over until published final), no badge (#417)', () => {
+  const now = ET('2026-12-11', '00:20');
+  // ESPN has both games over; the published file does not, so the league has not rolled over.
+  const d = slate([true, false]);
+  assert.equal(D.isRolledOver(d, now), false);
+  assert.equal(D.isLate(d, now), false);
+  // The ESPN final keeps the Game flow link (live view) until its archive is on the site, then Replay.
+  const espnFinal = { ...d.today[1], live_state: 'post', card_phase: 'final-unpublished', final: true, home_score: 100, away_score: 90 };
+  assert.deepEqual(D.rowTarget('nba', espnFinal, { archived: {}, eventIds: null }, true),
+    { href: 'nba/matchups/?live=401909501', kind: 'live' });
+  assert.equal(D.replayWatch('nba', d, [d.today[0], espnFinal], { archived: {}, eventIds: null }, now), true);
+  const archived = { archived: { '401909500': true, '401909501': true }, eventIds: null };
+  assert.deepEqual(D.rowTarget('nba', espnFinal, archived, true),
+    { href: 'nba/matchups/?game=401909501&section=flow', kind: 'replay' });
+  // Every finished game archived: the re-check stops.
+  assert.equal(D.replayWatch('nba', d, [d.today[0], espnFinal], archived, now), false);
+  assert.equal(D.REPLAY_RECHECK_MS, 5 * 60 * 1000);
+});
+
+test('rollover: all slate games published final and past slate_date rolls over; not before midnight (#417)', () => {
+  const d = slate([true, true]);
+  assert.equal(D.isRolledOver(d, ET('2026-12-10', '23:59')), false);
+  assert.equal(D.isRolledOver(d, ET('2026-12-11', '00:01')), true);
+  // Rolled over: no more polling or archive re-checks for this league.
+  assert.equal(D.replayWatch('nba', d, d.today, { archived: {}, eventIds: null }, ET('2026-12-11', '02:00')), false);
+  // A file with no slate games never rolls over (it keeps its own Today line and Yesterday list).
+  assert.equal(D.isRolledOver({ slate_date: '2026-12-10', today: [] }, ET('2026-12-11', '09:00')), false);
+  assert.equal(D.isRolledOver(null), false);
+});
+
+test('rollover: two leagues roll over independently (#417)', () => {
+  const now = ET('2026-12-11', '01:30');
+  const nba = slate([true, true]);
+  const nfl = { ...slate([true, false]), today: slate([true, false]).today.map((g) => ({ ...g, game_id: '2026_14_NYK_CHA' })) };
+  assert.equal(D.isRolledOver(nba, now), true);
+  assert.equal(D.isRolledOver(nfl, now), false);
+});
+
+test('badge: a late file shows "Data as of" from 11:00 AM Eastern, not at 10:59 (#417)', () => {
+  const d = slate([true, true]);
+  assert.equal(D.LATE_FILE_HOUR_ET, 11);
+  assert.equal(D.isLate(d, ET('2026-12-11', '10:59')), false);
+  assert.equal(D.isLate(d, ET('2026-12-11', '11:00')), true);
+  // Today's file is never late.
+  assert.equal(D.isLate({ ...d, slate_date: '2026-12-11' }, ET('2026-12-11', '23:00')), false);
+  // More than a day old: late at any hour.
+  assert.equal(D.isLate({ ...d, slate_date: '2026-12-09' }, ET('2026-12-11', '00:05')), true);
+});
+
+test('badge: an off-season file keeps its badge (#417)', () => {
+  const off = { slate_date: '2026-11-20', season_state: 'offseason', today: [], yesterday: [] };
+  assert.equal(D.isLate(off, ET('2026-12-11', '08:00')), true);
+  assert.equal(D.isLate(off, ET('2026-12-11', '12:00')), true);
+});
+
+test('row-click targets for each state and sport (#417)', () => {
+  const none = { archived: {}, eventIds: null };
+  const T = (sport, game, replay = none, fromSlate = true) => D.rowTarget(sport, game, replay, fromSlate);
+  const sched = { game_id: '401909500', final: false };
+  const live = { ...sched, live_state: 'in' };
+  const espnFinal = { ...sched, live_state: 'post', final: true };
+  const pub = { ...sched, final: true };
+  const arch = { archived: { '401909500': true }, eventIds: null };
+  // NBA: scheduled -> game details, live -> live view, finished without archive -> live view, archived -> Replay.
+  assert.deepEqual(T('nba', sched), { href: 'nba/matchups/?game=401909500', kind: 'details' });
+  assert.deepEqual(T('nba', live), { href: 'nba/matchups/?live=401909500', kind: 'live' });
+  assert.deepEqual(T('nba', espnFinal), { href: 'nba/matchups/?live=401909500', kind: 'live' });
+  assert.deepEqual(T('nba', pub), { href: 'nba/matchups/?live=401909500', kind: 'live' });
+  assert.deepEqual(T('nba', pub, arch), { href: 'nba/matchups/?game=401909500&section=flow', kind: 'replay' });
+  // The file's own yesterday rows: Replay when archived, else game details.
+  assert.deepEqual(T('nba', pub, arch, false).kind, 'replay');
+  assert.deepEqual(T('nba', pub, none, false), { href: 'nba/matchups/?game=401909500', kind: 'details' });
+  // NFL: nflverse game_id in the link; Replay through the ESPN-id crosswalk.
+  const nfl = { game_id: '2026_14_MIN_NE', final: false };
+  const nflArch = { archived: { '401872999': true }, eventIds: { '2026_14_MIN_NE': '401872999' } };
+  assert.deepEqual(T('nfl', nfl), { href: 'nfl/matchups/?game=2026_14_MIN_NE', kind: 'details' });
+  assert.deepEqual(T('nfl', { ...nfl, live_state: 'in' }), { href: 'nfl/matchups/?live=2026_14_MIN_NE', kind: 'live' });
+  assert.deepEqual(T('nfl', { ...nfl, live_state: 'post', final: true }), { href: 'nfl/matchups/?live=2026_14_MIN_NE', kind: 'live' });
+  assert.deepEqual(T('nfl', { ...nfl, final: true }, nflArch), { href: 'nfl/matchups/?game=2026_14_MIN_NE&section=flow', kind: 'replay' });
+  // MLB: game details (?game=<game_pk>) in every state; no archives, so no Replay.
+  const mlb = { game_id: '776543', final: false };
+  for (const g of [mlb, { ...mlb, live_state: 'in' }, { ...mlb, live_state: 'post', final: true }, { ...mlb, final: true }]) {
+    assert.deepEqual(T('mlb', g, { archived: { '776543': true }, eventIds: null }), { href: 'mlb/matchups/?game=776543', kind: 'details' });
+  }
+  // WNBA: not clickable in any state, and not a Replay sport.
+  const w = { game_id: '401800001', final: false };
+  for (const g of [w, { ...w, live_state: 'in' }, { ...w, live_state: 'post', final: true }, { ...w, final: true }]) {
+    assert.equal(T('wnba', g, { archived: { '401800001': true }, eventIds: null }), null);
+  }
+  assert.equal(D.REPLAY_SPORTS.wnba, undefined);
+  // No game_id, no link.
+  assert.equal(T('nba', { final: false }), null);
+  // Accessible names start with the visible text and say where the link goes.
+  assert.equal(D.rowLinkName('NYK at CHA', { kind: 'details' }), 'NYK at CHA, game details');
+  assert.equal(D.rowLinkName('NYK 50, CHA 48', { kind: 'live' }), 'NYK 50, CHA 48, live game flow');
+  assert.equal(D.rowLinkName('NYK 101, CHA 99', { kind: 'replay' }), 'NYK 101, CHA 99, replay');
 });

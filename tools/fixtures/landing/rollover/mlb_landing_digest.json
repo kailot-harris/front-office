@@ -1,0 +1,116 @@
+{
+ "schema_version": 1,
+ "sport": "MLB",
+ "generated_at": "2026-11-20T17:31:31Z",
+ "slate_date": "2026-12-05",
+ "season_state": "regular",
+ "next_milestone": {
+  "label": "Regular season ends",
+  "date": "2027-04-11"
+ },
+ "today": [
+  {
+   "game_date": "2026-12-05",
+   "start_time_utc": "2026-12-06T00:30:00Z",
+   "status": "scheduled",
+   "home_win_prob": 0.55,
+   "away_win_prob": 0.45,
+   "prediction_status": "available",
+   "home_score": null,
+   "away_score": null,
+   "final": false,
+   "predicted_winner": "NYY",
+   "hit": null,
+   "game_id": "776543",
+   "home": "NYY",
+   "away": "BOS"
+  }
+ ],
+ "yesterday": [
+  {
+   "game_date": "2026-12-04",
+   "start_time_utc": "2026-12-06T00:30:00Z",
+   "status": "final",
+   "home_win_prob": 0.55,
+   "away_win_prob": 0.45,
+   "prediction_status": "available",
+   "home_score": 3,
+   "away_score": 1,
+   "final": true,
+   "predicted_winner": "LAD",
+   "hit": true,
+   "game_id": "776540",
+   "home": "LAD",
+   "away": "SD"
+  }
+ ],
+ "record": {
+  "season": {
+   "hits": 140,
+   "games": 217,
+   "excluded": 0
+  },
+  "last_7": {
+   "hits": 30,
+   "games": 52,
+   "excluded": 0
+  }
+ },
+ "calibration": [
+  {
+   "lo": 50,
+   "hi": 60,
+   "predicted_mean": 0.5433,
+   "actual_rate": 0.4915,
+   "games": 59
+  },
+  {
+   "lo": 60,
+   "hi": 70,
+   "predicted_mean": 0.6483,
+   "actual_rate": 0.6034,
+   "games": 58
+  },
+  {
+   "lo": 70,
+   "hi": 80,
+   "predicted_mean": 0.7438,
+   "actual_rate": 0.678,
+   "games": 59
+  },
+  {
+   "lo": 80,
+   "hi": 90,
+   "predicted_mean": 0.8407,
+   "actual_rate": 0.8438,
+   "games": 32
+  },
+  {
+   "lo": 90,
+   "hi": 100,
+   "predicted_mean": 0.9246,
+   "actual_rate": 1,
+   "games": 9
+  }
+ ],
+ "movers": {
+  "metric": "ensemble_net_rating",
+  "as_of": "2026-11-20",
+  "windows": {
+   "1": {
+    "compared_to": null,
+    "items": []
+   },
+   "7": {
+    "compared_to": null,
+    "items": []
+   },
+   "21": {
+    "compared_to": null,
+    "items": []
+   }
+  }
+ },
+ "excluded_game_ids": [],
+ "today_pending": false
+}
