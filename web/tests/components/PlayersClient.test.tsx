@@ -193,7 +193,10 @@ describe('PlayersClient renders', () => {
 
   it('the switcher changes the view and remembers it in localStorage', () => {
     window.localStorage.removeItem(SCORE_VIEW_STORAGE_KEY);
-    renderPlayers(players, 'raw');
+    // 20 rows, not all 330: this test checks the switcher and the column header,
+    // and each view change re-renders every row. With the full table it took 9-11 s
+    // of its 15 s limit on CI and timed out on a busy host (front-office#444).
+    renderPlayers(players.slice(0, 20), 'raw');
     const group = screen.getByRole('group', { name: 'Show' });
     const raw = within(group).getByRole('radio', { name: 'Raw' });
     expect(raw).toBeChecked();
