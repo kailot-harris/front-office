@@ -119,6 +119,93 @@ export interface PlayerProjection {
   counting_zscore: number;
   composite_zscore: number;
   is_outlier: boolean;
+  // ZS-1 percentiles and z-scores (front-office#385). Leader-card peer group
+  // (IF / OF / C_DH, SP / RP); null when the player is not in the leader cards.
+  position_group?: 'IF' | 'OF' | 'C_DH' | 'SP' | 'RP' | null;
+  // Each projected stat under its own name (a copy of the stat1_ / count1_ ...
+  // column it comes from), then its percentile and z within the league and the
+  // position group (null for a position group under 10). A row carries only its
+  // own player type's keys. Block: projections_season_players.standard_scores.json.
+  proj_woba?: number | null;
+  proj_woba_percentile_league?: number | null;
+  proj_woba_z_league?: number | null;
+  proj_woba_percentile_position?: number | null;
+  proj_woba_z_position?: number | null;
+  proj_iso?: number | null;
+  proj_iso_percentile_league?: number | null;
+  proj_iso_z_league?: number | null;
+  proj_iso_percentile_position?: number | null;
+  proj_iso_z_position?: number | null;
+  proj_obp?: number | null;
+  proj_obp_percentile_league?: number | null;
+  proj_obp_z_league?: number | null;
+  proj_obp_percentile_position?: number | null;
+  proj_obp_z_position?: number | null;
+  proj_hr?: number | null;
+  proj_hr_percentile_league?: number | null;
+  proj_hr_z_league?: number | null;
+  proj_hr_percentile_position?: number | null;
+  proj_hr_z_position?: number | null;
+  proj_bb?: number | null;
+  proj_bb_percentile_league?: number | null;
+  proj_bb_z_league?: number | null;
+  proj_bb_percentile_position?: number | null;
+  proj_bb_z_position?: number | null;
+  proj_so?: number | null;
+  proj_so_percentile_league?: number | null;
+  proj_so_z_league?: number | null;
+  proj_so_percentile_position?: number | null;
+  proj_so_z_position?: number | null;
+  proj_k_pct?: number | null;
+  proj_k_pct_percentile_league?: number | null;
+  proj_k_pct_z_league?: number | null;
+  proj_k_pct_percentile_position?: number | null;
+  proj_k_pct_z_position?: number | null;
+  proj_bb_pct?: number | null;
+  proj_bb_pct_percentile_league?: number | null;
+  proj_bb_pct_z_league?: number | null;
+  proj_bb_pct_percentile_position?: number | null;
+  proj_bb_pct_z_position?: number | null;
+  proj_xfip?: number | null;
+  proj_xfip_percentile_league?: number | null;
+  proj_xfip_z_league?: number | null;
+  proj_xfip_percentile_position?: number | null;
+  proj_xfip_z_position?: number | null;
+  proj_era?: number | null;
+  proj_era_percentile_league?: number | null;
+  proj_era_z_league?: number | null;
+  proj_era_percentile_position?: number | null;
+  proj_era_z_position?: number | null;
+  proj_rgs?: number | null;
+  proj_rgs_percentile_league?: number | null;
+  proj_rgs_z_league?: number | null;
+  proj_rgs_percentile_position?: number | null;
+  proj_rgs_z_position?: number | null;
+  proj_pitcher_so?: number | null;
+  proj_pitcher_so_percentile_league?: number | null;
+  proj_pitcher_so_z_league?: number | null;
+  proj_pitcher_so_percentile_position?: number | null;
+  proj_pitcher_so_z_position?: number | null;
+  proj_pitcher_bb?: number | null;
+  proj_pitcher_bb_percentile_league?: number | null;
+  proj_pitcher_bb_z_league?: number | null;
+  proj_pitcher_bb_percentile_position?: number | null;
+  proj_pitcher_bb_z_position?: number | null;
+  proj_k_per_9?: number | null;
+  proj_k_per_9_percentile_league?: number | null;
+  proj_k_per_9_z_league?: number | null;
+  proj_k_per_9_percentile_position?: number | null;
+  proj_k_per_9_z_position?: number | null;
+  proj_pitcher_k_pct?: number | null;
+  proj_pitcher_k_pct_percentile_league?: number | null;
+  proj_pitcher_k_pct_z_league?: number | null;
+  proj_pitcher_k_pct_percentile_position?: number | null;
+  proj_pitcher_k_pct_z_position?: number | null;
+  proj_pitcher_bb_pct?: number | null;
+  proj_pitcher_bb_pct_percentile_league?: number | null;
+  proj_pitcher_bb_pct_z_league?: number | null;
+  proj_pitcher_bb_pct_percentile_position?: number | null;
+  proj_pitcher_bb_pct_z_position?: number | null;
 }
 
 export interface ModelMetadata {

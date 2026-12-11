@@ -27,6 +27,12 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+# Non-interactive git for this run and every child it starts (front-office#330):
+# without it, Git for Windows can stop an unattended run on "Deletion of
+# directory ... failed. Should I try again? (y/n)". First, before anything can
+# run git; tools/test_git_noninteractive.ps1 checks that.
+. (Join-Path $PSScriptRoot 'tools/git_noninteractive.ps1')
+
 $ProjectDir = $PSScriptRoot
 if (-not (Test-Path (Join-Path $ProjectDir "config.R"))) {
     $ProjectDir = Split-Path -Parent $ProjectDir

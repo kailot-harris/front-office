@@ -55,13 +55,17 @@ Shared UI for the C1 hub navigation, the E2 detail pattern
   - `nflLiveWp.js`: NFL score and clock. `nflSituationWp.js`: the situation-aware model from
     `live_wp_model.json`, with `parseLiveWpModel` (a hand-written check that accepts exactly
     what the sport's zod schema accepted).
-  - `common.js`: the parts both share (`normCdf`, `normInv`, `pregameMargin`, ...).
+  - `wnbaLiveWp.js` (#401): the NBA formula with the WNBA clock (four 10-minute quarters,
+    5-minute overtime); score, clock and possession terms. No injury term. The WNBA pipeline
+    writes its per-game curves with the same arithmetic (WNBA `R/live_wp.R`).
+  - `common.js`: the parts the sports share (`normCdf`, `normInv`, `pregameMargin`, ...).
   - Import by path, per sport: `@/components/fo-shared/live/wp/nbaLiveWp` (both sport modules
     export `liveHomeWp`, so they are not in `index.ts`).
 - **No made-up numbers:** a missing input (lead, period, clock, margin, sigma) gives `null`, and
   the card shows no figure. The arithmetic is otherwise the sport code's, unchanged.
 - **Parity:** `live/wp/_fixtures/parity.json` holds game states with the outputs of the sport
-  TypeScript (commits in its `source`). `node --test tools/test_live_wp_parity.mjs` checks this
+  TypeScript (commits in its `source`); the WNBA cases, which had no TypeScript before, are
+  pinned to `wnbaLiveWp.js` and cross-checked against WNBA `R/live_wp.R` (`source.wnba`). `node --test tools/test_live_wp_parity.mjs` checks this
   folder; `_test/liveWpParity.test.ts`, synced to `web/tests/unit/`, checks each sport's copy.
   A fixture value never changes unless the sport model changes on purpose.
 
@@ -97,6 +101,22 @@ uses these yet; each phase issue wires them in.
 - `OutlierMarker.tsx`: diamond outline, arrow and "Outlier" (`compact` drops the word; the accessible
   name always has it). Shape and text, so it holds in greyscale, print and forced colours.
 - Test: `_test/StandardScores.test.tsx`, synced to `web/tests/components/` (jsdom).
+
+## Freshness and source line (#267, D4)
+
+- `freshness.js` (no React, no imports; types in `freshness.d.ts`): `payloadGeneratedAt(...payloads)`
+  (latest `generated_at` / `generatedAt`, array rows included), `formatUpdatedStamp()`
+  ("2026-12-08", the UTC date only; the full stamp stays in `<time dateTime>`), `freshnessState()`, `describeAge()`, `staleNote()`.
+- `STALE_AFTER_HOURS` is 26, the limit of the live-site freshness alert (`tools/check_live_freshness.mjs`,
+  #411). Off-season (`season_state` "offseason" in the sport's `landing_digest.json`) is never stale.
+- `DataFreshness.tsx`: `<DataFreshness generatedAt source seasonState />` under the page's h1, in the main
+  area. Renders nothing without a usable `generated_at`. The stale note ("2 days old, a daily update was
+  missed", `--fo-warning` on `--fo-warning-bg`) is added after hydration against the visitor's clock, so a
+  static page that stops being rebuilt flags itself. Each sport keeps one thin wrapper that passes its
+  season state and its source names; pages keep calling the wrapper.
+- Tests: `node --test tools/test_freshness.mjs`; `_test/FreshnessLine.test.tsx`, synced to `web/tests/components/`.
+- The live-feed fallback line is `LIVE_UNAVAILABLE` in `liveBudget.js` (#268), the same words on every sport
+  and on the landing page.
 
 ## Team page sections
 

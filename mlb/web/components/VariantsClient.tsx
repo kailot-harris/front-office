@@ -255,7 +255,7 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams }) => {
             <h3 className="text-xs font-bold tracking-wide text-sky-400">
               Mathematical Specification
             </h3>
-            <p className="text-xs text-slate-300 leading-relaxed bg-surface/70 p-3.5 rounded-lg border border-slate-800 font-mono">
+            <p className="text-xs text-slate-300 leading-relaxed bg-surface/70 p-3.5 rounded-lg border border-slate-800">
               {currentVariantInfo.methodology}
             </p>
           </div>

@@ -1,0 +1,24 @@
+# backup-manifest.txt (front-office#399)
+# Irreplaceable local-only data that git does not hold. The nightly HP-laptop
+# backup (aggregator tools/hp_backup/hp_backup.mjs) copies these paths to a
+# versioned Google Drive folder, keeping 30 days of old versions.
+# One path or glob per line, relative to the repo root; a folder covers
+# everything below it. Rebuildable caches are left out on purpose.
+# Never synced, whatever is listed here: .subagent-runs/, .Renviron, .env*.
+
+# Prediction accuracy history
+cache/prediction_accuracy_log.rds
+cache/prediction_accuracy_log.csv
+
+# Daily raw-ingest archive: point-in-time API responses that cannot be refetched
+cache/raw_ingest_archive/
+
+# Local-only notes
+docs/internal/
+HANDOFF.md
+
+# Not listed on purpose: archive/ holds only a leftover copy of web/ whose
+# node_modules is rebuildable.
+
+# Daily history rows: tracked in git, but uncommitted after a blocked publish
+data/history/

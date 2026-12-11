@@ -38,7 +38,7 @@ describe('RotationMethodology', () => {
     unmount();
     render(<RotationMethodology generatedAt="2026-12-01T12:34:56Z" />);
     expect(screen.getByTestId('rotation-methodology-as-of')).toHaveTextContent(
-      'Updated 2026-12-01 12:34 UTC · Source: ESPN play-by-play via hoopR',
+      'Updated 2026-12-01 · Source: ESPN play-by-play via hoopR',
     );
   });
 

@@ -395,6 +395,17 @@ run_mlb_clutch_engine <- function(
   
   dir.create(dirname(output_json), recursive = TRUE, showWarnings = FALSE)
   write(toJSON(output_catalog, auto_unbox = TRUE, pretty = TRUE, na = "null"), output_json)
+  # Percentile / z-score fields (ZS-1, front-office#385): every clutch stat is
+  # pending_335 (no split-half curve), so the fields are null. Non-fatal.
+  tryCatch({
+    ss_env <- new.env(parent = globalenv())
+    sys.source(file.path("R", "standard_scores.R"), envir = ss_env)
+    sys.source(file.path("R", "players_hub_standard_scores.R"), envir = ss_env)
+    ss_env$attach_clutch_standard_scores_file(
+      output_json, ss_env$phss_data_season(dirname(output_json), MLB_CURRENT_SEASON))
+  }, error = function(e) {
+    message(">>> clutch standard scores skipped: ", conditionMessage(e))
+  })
   message(sprintf(">>> Wrote clutch metrics catalog to %s (%.2f MB)", output_json, file.info(output_json)$size / 1e6))
   
   invisible(output_catalog)

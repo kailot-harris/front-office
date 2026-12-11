@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { PlayerProjection, PlayerSpatialIndexEntry } from '@/lib/types';
 import {
   Search,
@@ -24,6 +24,14 @@ import { exportToCsv } from '@/lib/exportToCsv';
 import { useTableScrollHint } from '@/lib/useTableScrollHint';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import { TeamOptions } from '@/components/myTeams/MlbMyTeams';
+import type { StandardScoresBlock } from '@/components/fo-shared';
+import { ScoreCell, useScoreView } from '@/components/ScoreViewContext';
+import {
+  isProjectionHeadlineOutlier,
+  positionGroupsText,
+  projectionScore,
+  projectionStatFor,
+} from '@/lib/standardScoreDisplay';
 
 interface PlayersClientProps {
   players: PlayerProjection[];
@@ -41,6 +49,42 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players: initialPl
   // filter/sort work across all players without inlining the whole dataset into HTML.
   const [players, setPlayers] = useState<PlayerProjection[]>(initialPlayers);
   const [isLoadingFullRoster, setIsLoadingFullRoster] = useState(true);
+
+  // Raw / Percentile / z-score (front-office#385). The raw view renders exactly as
+  // before the switcher; the percentile and z views put the published position
+  // percentile or z beside each ranked projected value, and count and filter
+  // outliers on the headline stat's position z (wOBA for batters, xFIP for pitchers).
+  const { view } = useScoreView();
+  const scored = view !== 'raw';
+  const [ssBlock, setSsBlock] = useState<StandardScoresBlock | null>(null);
+  useEffect(() => {
+    if (!scored || ssBlock) return;
+    fetch(`${BASE_PATH}/data/projections_season_players.standard_scores.json`)
+      .then((res) => {
+        if (!res.ok) throw new Error('Failed to fetch projection standard scores');
+        return res.json();
+      })
+      .then((data: { standard_scores?: StandardScoresBlock }) => setSsBlock(data.standard_scores ?? null))
+      .catch((err) => console.warn('Could not load projection standard scores:', err));
+  }, [scored, ssBlock]);
+  const isOutlier = useCallback(
+    (p: PlayerProjection) => (scored ? isProjectionHeadlineOutlier(p, ssBlock) : p.is_outlier),
+    [scored, ssBlock],
+  );
+  /** A ranked column's cell in the percentile and z views; `raw` (today's cell) otherwise. */
+  const scoreOr = (p: PlayerProjection, column: keyof PlayerProjection, raw: React.ReactNode) => {
+    if (!scored) return raw;
+    const s = projectionStatFor(p.player_type, column);
+    if (!s) return raw;
+    return (
+      <ScoreCell
+        {...projectionScore(p, ssBlock, s.key)}
+        view={view as 'percentile' | 'z'}
+        compactMarker
+        testId={`players-${s.key}`}
+      />
+    );
+  };
 
   useEffect(() => {
     fetch(`${BASE_PATH}/data/projections_season_players.json`)
@@ -94,8 +138,8 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players: initialPl
 
   const outlierCount = useMemo(() => {
     const pool = activeGroup === 'Batter' ? batters : pitchers;
-    return pool.filter((p) => p.is_outlier).length;
-  }, [activeGroup, batters, pitchers]);
+    return pool.filter((p) => (scored ? isProjectionHeadlineOutlier(p, ssBlock) : p.is_outlier)).length;
+  }, [activeGroup, batters, pitchers, scored, ssBlock]);
 
   const topBatter = useMemo(() => {
     return [...batters].sort((a, b) => b.composite_zscore - a.composite_zscore)[0];
@@ -123,7 +167,7 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players: initialPl
     const basePool = activeGroup === 'Batter' ? batters : pitchers;
     return basePool
       .filter((p) => {
-        if (onlyOutliers && !p.is_outlier) return false;
+        if (onlyOutliers && !isOutlier(p)) return false;
         if (selectedTeam !== 'All' && p.team !== selectedTeam) return false;
         if (activeGroup === 'Pitcher' && pitcherRole !== 'All' && p.position !== pitcherRole) {
           return false;
@@ -142,6 +186,7 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players: initialPl
         return sortOrder === 'desc' ? valB - valA : valA - valB;
       });
   }, [
+    isOutlier,
     activeGroup,
     batters,
     pitchers,
@@ -287,7 +332,11 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players: initialPl
               Statistical Outliers (|z| ≥ 2.0)
             </div>
             <div className="text-2xl font-bold text-rose-400">{outlierCount} Players</div>
-            <div className="text-xs text-slate-400">Post-shrinkage 95th-percentile tails</div>
+            <div className="text-xs text-slate-400">
+              {scored
+                ? `Projected ${activeGroup === 'Batter' ? 'wOBA' : 'xFIP'}, within the position group`
+                : 'Post-shrinkage 95th-percentile tails'}
+            </div>
           </div>
         </div>
 
@@ -441,6 +490,19 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players: initialPl
         </div>
       </div>
 
+      {scored && (
+        <p data-testid="players-score-note" className="text-[11px] text-slate-400">
+          The small figure beside a projected value is its{' '}
+          {view === 'z' ? 'z-score' : 'percentile'} among {positionGroupsText(activeGroup)}
+          {ssBlock ? `, ${ssBlock.season}` : ''}, labelled projected. Open it for the{' '}
+          {view === 'z' ? 'percentile' : 'z-score'}, the league line and the outlier note (|z| ≥ 2). Raw xFIP / wOBA and
+          Bayes shrinkage are not ranked.{' '}
+          <a href={`${BASE_PATH}/methodology/#percentiles`} className="text-sky-400 hover:text-sky-300 underline underline-offset-2">
+            How percentiles work
+          </a>
+        </p>
+      )}
+
       {/* Player Projections Table */}
       <div className="bg-surface-raised/80 border border-slate-800 rounded-xl overflow-hidden shadow-xl relative">
         <div className="overflow-x-auto" ref={tableScrollRef} onScroll={handleTableScroll}>
@@ -592,6 +654,7 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players: initialPl
                   </>
                 )}
 
+                {!scored && (
                 <th
                   aria-sort={sortBy === 'composite_zscore' ? (sortOrder === 'asc' ? 'ascending' : 'descending') : 'none'}
                   tabIndex={0}
@@ -604,6 +667,7 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players: initialPl
                     <ArrowUpDown className="w-3 h-3 opacity-50" />
                   </div>
                 </th>
+                )}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60 text-sm">
@@ -698,9 +762,13 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players: initialPl
                           </td>
                           <td className="py-3 px-3 text-right font-mono font-bold text-indigo-300 bg-indigo-950/20">
                             <div>
-                              {p.player_type === 'Batter'
-                                ? `.${Math.round(p.stat1_pooled * 1000).toString().padStart(3, '0')}`
-                                : p.stat1_pooled.toFixed(2)}
+                              {scoreOr(
+                                p,
+                                'stat1_pooled',
+                                p.player_type === 'Batter'
+                                  ? `.${Math.round(p.stat1_pooled * 1000).toString().padStart(3, '0')}`
+                                  : p.stat1_pooled.toFixed(2),
+                              )}
                             </div>
                             <div className="text-[11px] sm:text-[10px] text-slate-400 font-normal">
                               [{p.stat1_p10.toFixed(p.player_type === 'Batter' ? 3 : 2)}–
@@ -708,14 +776,18 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players: initialPl
                             </div>
                           </td>
                           <td className="py-3 px-3 text-right font-mono text-slate-200">
-                            {p.player_type === 'Batter'
-                              ? `.${Math.round(p.stat2_pooled * 1000).toString().padStart(3, '0')}`
-                              : p.stat2_pooled.toFixed(2)}
+                            {scoreOr(
+                              p,
+                              'stat2_pooled',
+                              p.player_type === 'Batter'
+                                ? `.${Math.round(p.stat2_pooled * 1000).toString().padStart(3, '0')}`
+                                : p.stat2_pooled.toFixed(2),
+                            )}
                           </td>
                           <td className="py-3 px-3 text-right font-mono text-xs text-slate-300">
-                            <span>{p.k_pct_pooled.toFixed(1)}%</span>
+                            <span>{scoreOr(p, 'k_pct_pooled', `${p.k_pct_pooled.toFixed(1)}%`)}</span>
                             <span className="text-slate-400 mx-1">/</span>
-                            <span>{p.bb_pct_pooled.toFixed(1)}%</span>
+                            <span>{scoreOr(p, 'bb_pct_pooled', `${p.bb_pct_pooled.toFixed(1)}%`)}</span>
                           </td>
                           <td className="py-3 px-3 text-right font-mono text-xs text-amber-400">
                             {p.stat1_shrinkage.toFixed(1)}%
@@ -724,18 +796,22 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players: initialPl
                       ) : (
                         <>
                           <td className="py-3 px-3 text-right font-mono font-bold text-amber-300 bg-amber-950/15">
-                            {p.count1_val} {p.count1_label}
+                            {scoreOr(p, 'count1_val', <>{p.count1_val} {p.count1_label}</>)}
                           </td>
                           <td className="py-3 px-3 text-right font-mono text-slate-200">
-                            {p.count2_val}
+                            {scoreOr(p, 'count2_val', p.count2_val)}
                           </td>
                           <td className="py-3 px-3 text-right font-mono text-slate-200">
-                            {p.count3_val}
+                            {scoreOr(p, 'count3_val', p.count3_val)}
                           </td>
                           <td className="py-3 px-3 text-right font-mono text-sky-300 font-semibold">
-                            {p.player_type === 'Batter'
-                              ? `.${Math.round(p.stat3_val * 1000).toString().padStart(3, '0')}`
-                              : p.stat3_val.toFixed(1)}
+                            {scoreOr(
+                              p,
+                              'stat3_val',
+                              p.player_type === 'Batter'
+                                ? `.${Math.round(p.stat3_val * 1000).toString().padStart(3, '0')}`
+                                : p.stat3_val.toFixed(1),
+                            )}
                           </td>
                           <td className="py-3 px-3 text-center font-mono text-xs text-slate-300">
                             {p.count1_p10} – <strong className="text-white">{p.count1_p50}</strong> –{' '}
@@ -744,6 +820,7 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players: initialPl
                         </>
                       )}
 
+                      {!scored && (
                       <td className="py-3 px-4 text-right font-mono">
                         <div className="flex items-center justify-end gap-2">
                           <span
@@ -766,6 +843,7 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players: initialPl
                           )}
                         </div>
                       </td>
+                      )}
                     </tr>
 
                   </React.Fragment>
@@ -781,7 +859,11 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players: initialPl
           />
         )}
         {isLoadingFullRoster && (
-          <div role="status" aria-live="polite" className="p-3 bg-surface/80 border-t border-slate-800 text-center text-xs text-slate-400 font-mono animate-pulse">
+          // The text stays still at the muted text colour (4.5:1 in every theme);
+          // only the dot pulses. Pulsing the whole status faded its text to about
+          // 3:1 while the roster loaded (MLB-Analytics#269).
+          <div role="status" aria-live="polite" className="p-3 bg-surface/80 border-t border-slate-800 text-center text-xs text-fo-muted font-mono">
+            <span aria-hidden="true" className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-current align-middle motion-safe:animate-pulse" />
             Loading full {activeGroup === 'Batter' ? 'batter' : 'pitcher'} roster…
           </div>
         )}

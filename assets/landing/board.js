@@ -60,9 +60,11 @@
 
   // The card for one followed team. digest is the sport's landing_digest.json (null when it
   // failed to load); today is its Today list with any live scores applied (defaults to
-  // digest.today). Returns { sport, team, state, next, last, move, milestone, links }, with
-  // state 'failed' | 'offseason' | 'games' | 'none'.
-  function teamCard(sport, team, digest, today) {
+  // digest.today). now defaults to the current time. After the league rolls over
+  // (front-office#417) the slate is the team's "Yesterday" game and there is no Today game, as in
+  // the Today and Yesterday lists. Returns { sport, team, state, next, last, move, milestone,
+  // links }, with state 'failed' | 'offseason' | 'games' | 'none'.
+  function teamCard(sport, team, digest, today, now) {
     var card = {
       sport: sport, team: team, state: 'none', next: null, last: null, move: null, milestone: null,
       links: [{ href: sport + '/teams/' + encodeURIComponent(team) + '/', text: 'Team page' }]
@@ -75,7 +77,9 @@
       else card.milestone = 'Off-season';
       return card;
     }
-    var g = (today || digest.today || []).filter(function (x) { return involves(x, team); })[0];
+    var lists = D.slateLists(digest, now);
+    var g = lists.rolledOver ? null
+      : (today || lists.today).filter(function (x) { return involves(x, team); })[0];
     if (g) {
       var final = g.final === true && typeof g.home_score === 'number' && typeof g.away_score === 'number';
       card.next = {
@@ -89,7 +93,7 @@
       var href = gameHref(sport, g);
       if (href) card.links.push({ href: href, text: 'Today’s game' });
     }
-    var y = (digest.yesterday || []).filter(function (x) { return involves(x, team); })[0];
+    var y = lists.yesterday.filter(function (x) { return involves(x, team); })[0];
     if (y) {
       var fav = D.favorite(y);
       card.last = {

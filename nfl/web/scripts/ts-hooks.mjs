@@ -14,8 +14,12 @@ import path from 'node:path';
 
 const WEB_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-function tsFile(base) {
-  for (const cand of [`${base}.ts`, path.join(base, 'index.ts'), `${base}.js`]) if (existsSync(cand)) return cand;
+// TypeScript first, then plain JavaScript (.js, .mjs, index.js) for the shared modules that
+// ship as .js with a .d.ts beside them (front-office#407). Exported for tests/unit/flow/tsHooks.test.ts.
+export function tsFile(base) {
+  for (const cand of [`${base}.ts`, path.join(base, 'index.ts'), `${base}.js`, `${base}.mjs`, path.join(base, 'index.js')]) {
+    if (existsSync(cand)) return cand;
+  }
   return null;
 }
 
@@ -25,7 +29,7 @@ export async function resolve(specifier, context, next) {
   else if ((specifier.startsWith('./') || specifier.startsWith('../')) && context.parentURL?.endsWith('.ts') && !path.extname(specifier)) {
     target = tsFile(path.resolve(path.dirname(fileURLToPath(context.parentURL)), specifier));
   }
-  if (target) return { url: pathToFileURL(target).href, format: target.endsWith('.js') ? 'module' : 'module-typescript', shortCircuit: true };
+  if (target) return { url: pathToFileURL(target).href, format: /\.m?js$/.test(target) ? 'module' : 'module-typescript', shortCircuit: true };
   const r = await next(specifier, context);
   if (r.url.endsWith('.ts')) return { ...r, format: 'module-typescript' };
   // The shared live models import each other by relative '.js' paths; they are ES modules.

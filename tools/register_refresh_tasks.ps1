@@ -26,7 +26,7 @@
     StartWhenAvailable is set for the same reason the slot A tasks set it: if
     the box is asleep or off at the trigger time, the slot runs as soon as it
     comes back rather than being skipped. That is what makes "on almost 24/7"
-    sufficient here -- a missed 01:00 run is late, not lost.
+    sufficient here -- a missed 02:00 run is late, not lost.
 
     WakeToRun is left FALSE to match the existing slot A tasks. If slot C turns
     out to be skipped regularly because the box sleeps overnight, flipping this
@@ -66,31 +66,40 @@ $ARCHIVE_SCRIPT = Join-Path $TOOLS_DIR 'run_archive_flow.ps1'
 $LOG_DIR     = Join-Path $REPO_DIR 'logs'
 
 function Get-RefreshTaskPlan {
-    # Local times, chosen to match what the retired UTC crons meant during EDT:
-    # 18:00 ET = 22:00 UTC (slot B), 01:00 ET = 05:00 UTC (slot C). These are
-    # LOCAL and so, unlike cron, they follow DST automatically -- which is
-    # strictly better here, because both slot times were picked relative to
-    # North American game schedules, which are themselves local.
+    # Local (Eastern) times that follow DST: Register-RefreshTask writes each
+    # StartBoundary without a UTC offset (see Get-LocalStartBoundary).
+    # Slot C moved from 01:00 to 02:00 (owner decision 2026-12-11,
+    # front-office#418): a 10:30 PM ET tip-off ends around 1 AM, and the
+    # landing rollover (#417) waits for published finals. A game still
+    # running at 02:00 is published final by the next morning's run.
     @(
         [pscustomobject]@{
             Name = 'Front Office Refresh Slot B'
             Slot = 'B'
             At   = '18:00'
             Why  = 'afternoon finals, before the evening slate'
+            # Slot B also runs model refreshes; its 2026-12-10 run ended with
+            # 0x41306 (terminated), the 30-minute limit killing it.
+            LimitMinutes = 120
         },
         [pscustomobject]@{
             Name = 'Front Office Refresh Slot C'
             Slot = 'C'
-            At   = '01:00'
-            Why  = 'overnight; first hour a full night of games is reliably final'
+            At   = '02:00'
+            Why  = 'overnight; after the latest West Coast finals'
+            # A slot with a model refresh took 48 min on 2026-12-11 (NBA's
+            # pipeline alone ~18 min), so the old 30-minute limit would kill it.
+            LimitMinutes = 120
         },
         # Game-flow archive (NBA_analytics#371, NFL_analytics#288). Owner
         # decision 2026-12-05: every 30 minutes through the evening, from this
         # box rather than a GitHub cron. The window is a coverage choice, not a
         # game-length estimate (the producer's gate measures those): it opens
         # at 12:00 so midday kickoffs and early afternoon finals are caught and
-        # runs 15 hours to 03:00, past the latest West Coast finals. Passes
-        # with nothing due cost two scoreboard fetches and push nothing.
+        # runs 15 hours to 03:00, past the latest West Coast finals. A pass
+        # skips itself while slot C (02:00) runs (#418); the 03:00 pass, or
+        # the next noon pass, sweeps what it skipped. Passes with nothing due
+        # cost two scoreboard fetches and push nothing.
         [pscustomobject]@{
             Name     = 'Front Office Game Flow Archive'
             Script   = 'archive'
@@ -100,6 +109,23 @@ function Get-RefreshTaskPlan {
             Why      = 'archive finished games'' play-by-play and publish them'
         }
     )
+}
+
+function Get-TaskLimitMinutes {
+    param([pscustomobject] $Plan)
+    if ($Plan.PSObject.Properties.Name -contains 'LimitMinutes') { return [int] $Plan.LimitMinutes }
+    return 30
+}
+
+function Get-LocalStartBoundary {
+    <# Today's date at the given local HH:mm, formatted with NO UTC offset.
+       New-ScheduledTaskTrigger -At stores an offset (for example
+       2026-10-28T00:00:00-05:00), and Task Scheduler then fires at that fixed
+       UTC instant, so a 01:00 EDT task ran at midnight after DST ended
+       (front-office#418). Without an offset it fires at local wall time. #>
+    param([string] $At)
+    $t = [datetime]::ParseExact($At, 'HH:mm', [Globalization.CultureInfo]::InvariantCulture)
+    return (Get-Date).Date.Add($t.TimeOfDay).ToString("yyyy-MM-dd'T'HH:mm:ss")
 }
 
 function Register-RefreshTask {
@@ -120,6 +146,8 @@ function Register-RefreshTask {
     if ($DryRun) {
         Write-Output "  $($Plan.Name)"
         Write-Output "    trigger: $triggerText  ($($Plan.Why))"
+        Write-Output "    start:   $(Get-LocalStartBoundary -At $Plan.At) (local, no UTC offset)"
+        Write-Output "    limit:   $(Get-TaskLimitMinutes -Plan $Plan) min"
         Write-Output "    action:  powershell.exe $argLine"
         Write-Output "    workdir: $REPO_DIR"
         Write-Output "    principal: $env:USERNAME, Interactive, Limited"
@@ -138,6 +166,7 @@ function Register-RefreshTask {
             -RepetitionDuration (New-TimeSpan -Hours $Plan.RepeatHours)
         $trigger.Repetition = $rep.Repetition
     }
+    $trigger.StartBoundary = Get-LocalStartBoundary -At $Plan.At
 
     # RunLevel Limited, deliberately NOT Highest. The slot A pipeline tasks use
     # Highest, but copying that here costs an elevation prompt to register
@@ -148,13 +177,14 @@ function Register-RefreshTask {
     $principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME `
         -LogonType Interactive -RunLevel Limited
 
-    # ExecutionTimeLimit: a slot measured at ~3.5 minutes end to end. Thirty
-    # minutes is generous enough for a slow runner queue and short enough that
-    # a wedged `gh run watch` cannot sit there until the next slot.
+    # ExecutionTimeLimit: 30 minutes by default (an archive pass, or a slot
+    # with no model refresh, takes minutes; short enough that a wedged
+    # `gh run watch` cannot sit there until the next run). A plan's
+    # LimitMinutes overrides it; slot C needs room for model refreshes.
     $settings = New-ScheduledTaskSettingsSet `
         -StartWhenAvailable `
         -MultipleInstances IgnoreNew `
-        -ExecutionTimeLimit (New-TimeSpan -Minutes 30)
+        -ExecutionTimeLimit (New-TimeSpan -Minutes (Get-TaskLimitMinutes -Plan $Plan))
 
     $existing = Get-ScheduledTask -TaskName $Plan.Name -ErrorAction SilentlyContinue
 

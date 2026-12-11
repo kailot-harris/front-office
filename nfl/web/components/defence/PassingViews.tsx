@@ -37,7 +37,7 @@ export function DefenceDeterrenceView({ data }: { data: DeterrencePayload | null
           against every other defense. Each opponent counts in proportion to its plays against this defense.
         </p>
         {when ? (
-          <p className="mt-1 text-xs font-mono text-slate-400" data-testid="deterrence-freshness">
+          <p className="mt-1 text-xs text-slate-400" data-testid="deterrence-freshness">
             Updated <time dateTime={data.generated_at}>{when}</time> · Source: nflverse play-by-play
           </p>
         ) : null}
@@ -62,7 +62,14 @@ export function DefenceDeterrenceView({ data }: { data: DeterrencePayload | null
           />
         </select>
       </label>
-      <DefenceDeterrencePanel key={slice.team} team={slice} season={data.season} throughWeek={data.through_week} limits={data.limits} />
+      <DefenceDeterrencePanel
+        key={slice.team}
+        team={slice}
+        season={data.season}
+        throughWeek={data.through_week}
+        limits={data.limits}
+        defaults={data.default_view ?? null}
+      />
     </div>
   );
 }

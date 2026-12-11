@@ -88,7 +88,7 @@
     entry point, so dot-sourcing it for inspection is side-effect-free.
 
 .PARAMETER Slot
-    'B' (afternoon, 18:00 local) or 'C' (overnight, 01:00 local). This is a
+    'B' (afternoon, 18:00 local) or 'C' (overnight, 02:00 local). This is a
     LABEL ONLY: it names the slot in the log so an unattended run can be told
     apart from its sibling. The work the two slots do is identical, and
     deliberately so -- re-patching an already-final score is idempotent, while
@@ -150,6 +150,10 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+
+# Non-interactive git for this run and every child it starts (#330). First,
+# before anything can run git; tools/test_git_noninteractive.ps1 checks that.
+. (Join-Path $PSScriptRoot 'git_noninteractive.ps1')
 
 # --- Configuration -------------------------------------------------------
 
@@ -258,7 +262,43 @@ $WORKSPACE_ROOT = if ($env:FRONT_OFFICE_ROOT) { $env:FRONT_OFFICE_ROOT } else { 
 # they never show up as untracked files in a checkout guard's `git status`.
 $REFRESH_WORKTREE_ROOT = Join-Path $WORKSPACE_ROOT '.refresh-worktrees'
 
+# Run markers shared with run_archive_flow.ps1 (front-office#418). Slot C runs
+# inside the archive task's 30-minute window, and both push to the sport
+# repos' main. An archive pass pushing new WPA files while this slot's model
+# refresh has regenerated them in the primary checkout blocks the
+# fast-forward before publish. So this slot waits for a running archive pass
+# to finish, and holds .slot-running while it works; the archive pass skips
+# itself while that marker is live.
+$SLOT_MARKER    = Join-Path $WORKSPACE_ROOT '.slot-running'
+$ARCHIVE_MARKER = Join-Path $WORKSPACE_ROOT '.archive-running'
+$ARCHIVE_WAIT_MINUTES = 20
+
 # --- Helpers -------------------------------------------------------------
+
+function Get-LiveRunMarker {
+    <# The PID in a run marker if that process is still alive, else $null.
+       A marker left by a killed run (stale PID) reads as not running. #>
+    param([string] $Path)
+    if (-not (Test-Path -LiteralPath $Path)) { return $null }
+    try { $markerPid = [int] (((Get-Content -LiteralPath $Path -Raw).Trim() -split '\s+')[0]) } catch { return $null }
+    $proc = Get-Process -Id $markerPid -ErrorAction SilentlyContinue
+    if ($null -ne $proc -and $proc.ProcessName -match '^(powershell|pwsh)$') { return $markerPid }
+    return $null
+}
+
+function Wait-ArchivePass {
+    <# Waits up to $ARCHIVE_WAIT_MINUTES for a running archive pass to finish.
+       Proceeds anyway after that (logged): a late slot beats a skipped one. #>
+    $deadline = (Get-Date).AddMinutes($ARCHIVE_WAIT_MINUTES)
+    $archivePid = Get-LiveRunMarker -Path $ARCHIVE_MARKER
+    if ($null -eq $archivePid) { return }
+    Write-Step "archive pass running (pid $archivePid); waiting up to $ARCHIVE_WAIT_MINUTES min for it to finish"
+    while ($null -ne (Get-LiveRunMarker -Path $ARCHIVE_MARKER)) {
+        if ((Get-Date) -ge $deadline) { Write-Step "archive pass still running after $ARCHIVE_WAIT_MINUTES min; proceeding"; return }
+        Start-Sleep -Seconds 15
+    }
+    Write-Step 'archive pass finished; proceeding'
+}
 
 function Write-Step {
     <#
@@ -833,6 +873,7 @@ function Invoke-RefreshSlot {
     Write-Output "    refresh:       $(if ($HostedRefresh) { 'hosted workflow (-HostedRefresh)' } else { 'local, in ' + $REFRESH_WORKTREE_ROOT })"
     Write-Output "    publish:     $(if ($SkipSync) { 'NO (-SkipSync)' } else { 'yes, via ' + $SYNC_WORKFLOW })"
     Write-Output "    model refresh: $(if ($SkipModelRefresh) { 'NO (-SkipModelRefresh)' } else { 'on new results, for ' + (@($MODEL_REFRESH.Keys) -join ', ') })"
+    Write-Output "    git prompts:   off (#330): GIT_ASK_YESNO=$env:GIT_ASK_YESNO GIT_TERMINAL_PROMPT=$env:GIT_TERMINAL_PROMPT"
     if ($DryRun) { Write-Output "    MODE:          DRY RUN, nothing will be dispatched" }
     Write-Output ""
 
@@ -963,13 +1004,18 @@ function Send-SlotFailureAlert {
         [string]   $Slot,
         [string[]] $FailedSteps,
         [string]   $LogFileName = '',
-        [switch]   $WhatIfOnly
+        [switch]   $WhatIfOnly,
+        # Heading of the alert. Defaults to the slot B/C wording; the slot A
+        # wrapper (run_slot_a.ps1) and the live freshness check
+        # (run_freshness_check.ps1) pass their own so one alert path serves all.
+        [string]   $Title = ''
     )
 
+    if (-not $Title) { $Title = "Front Office Slot $Slot Refresh Failed" }
     $summary = ($FailedSteps -join ', ')
     $logNote = if ($LogFileName) { " (log: $LogFileName)" } else { '' }
     if ($WhatIfOnly) {
-        Write-Host "  would post Discord failure alert for slot $Slot`: $summary$logNote"
+        Write-Host "  would post Discord failure alert: $Title`: $summary$logNote"
         return
     }
 
@@ -980,7 +1026,7 @@ function Send-SlotFailureAlert {
     }
 
     $stampUtc = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm:ss UTC')
-    $bodyText = "**Front Office Slot $Slot Refresh Failed**`n- **Failed**: ``$summary```n- **Time**: $stampUtc"
+    $bodyText = "**$Title**`n- **Failed**: ``$summary```n- **Time**: $stampUtc"
     if ($LogFileName) {
         $bodyText += "`n- **Log**: ``$LogFileName``"
     }
@@ -988,7 +1034,7 @@ function Send-SlotFailureAlert {
 
     try {
         [void] (Invoke-RestMethod -Uri $webhook -Method Post -ContentType 'application/json' -Body $payload -TimeoutSec 10)
-        Write-Step "  posted Discord failure alert for slot $Slot"
+        Write-Step "  posted Discord failure alert: $Title"
     }
     catch {
         $msg = $_.Exception.Message -replace 'https://discord(?:app)?\.com/api/webhooks/\S+', '[REDACTED_WEBHOOK]'
@@ -996,49 +1042,8 @@ function Send-SlotFailureAlert {
     }
 }
 
-function Get-GitFalsePath {
-    <#
-        Full path of Git for Windows' false.exe, for GIT_ASK_YESNO (#330).
-        Task Scheduler starts PowerShell without Git's usr\bin on PATH, so a
-        bare 'false' is not guaranteed to resolve there. git.exe lives in
-        Git\cmd, Git\bin or Git\mingw64\bin; walk up from it to find
-        usr\bin\false.exe. Falls back to bare 'false' (Linux CI, or a Git
-        install without usr\bin); git treats a hook it cannot run as "no" too.
-    #>
-    $gitCmd = Get-Command git -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-    if ($gitCmd) {
-        $dir = Split-Path -Parent $gitCmd.Source
-        for ($i = 0; $i -lt 3 -and $dir; $i++) {
-            $candidate = Join-Path $dir 'usr\bin\false.exe'
-            if (Test-Path -LiteralPath $candidate -PathType Leaf) { return $candidate }
-            $dir = Split-Path -Parent $dir
-        }
-    }
-    $default = 'C:\Program Files\Git\usr\bin\false.exe'
-    if (Test-Path -LiteralPath $default -PathType Leaf) { return $default }
-    return 'false'
-}
-
-function Set-NonInteractiveGit {
-    <#
-        Makes every git call in this run (and in every child it starts: the
-        sport refreshes, the model pipelines) non-interactive (#330).
-
-        On 2026-12-08 the 17:00 slot stopped on Git for Windows' prompt
-        "Deletion of directory 'mlb/web/app/series' failed. Should I try
-        again? (y/n)" after the self-update merge removed folders another
-        process had open, and an unattended run waits on that forever.
-
-        GIT_ASK_YESNO: Git for Windows runs this program instead of asking,
-        and treats a non-zero exit as "no". false.exe always answers no, so
-        git leaves the folder behind and carries on. Verified on this box
-        2026-12-09: a merge that deletes a folder another process holds open
-        returns at once, exit 0, folder left on disk.
-        GIT_TERMINAL_PROMPT=0: a missing credential fails instead of prompting.
-    #>
-    $env:GIT_ASK_YESNO = Get-GitFalsePath
-    $env:GIT_TERMINAL_PROMPT = '0'
-}
+# Get-GitFalsePath and Set-NonInteractiveGit (#330) live in the shared helper
+# tools/git_noninteractive.ps1, dot-sourced at the top of this script.
 
 function Get-LeftoverDirStatePath {
     param([string] $RepoDir)
@@ -1203,7 +1208,15 @@ if ($MyInvocation.InvocationName -ne '.') {
         $transcribing = $true
     }
 
+    # The re-exec'd child runs under its parent, which already holds the marker.
+    $holdsMarker = (-not $DryRun) -and ($env:FRONT_OFFICE_SLOT_REEXEC -ne '1')
+    $wroteMarker = $false
     try {
+        if ($holdsMarker) {
+            Set-Content -LiteralPath $SLOT_MARKER -Value "$PID $((Get-Date).ToUniversalTime().ToString('o')) slot-$Slot" -Encoding ascii
+            $wroteMarker = $true
+            Wait-ArchivePass
+        }
         Assert-ScheduledCheckoutSafety -RepoDir $REPO_DIR -WhatIfOnly:$DryRun
         $needsReexec = Sync-SlotRepoAndCheckReexec -RepoDir $REPO_DIR -WhatIfOnly:$DryRun
 
@@ -1238,6 +1251,7 @@ if ($MyInvocation.InvocationName -ne '.') {
         }
     }
     finally {
+        if ($wroteMarker) { Remove-Item -LiteralPath $SLOT_MARKER -Force -ErrorAction SilentlyContinue }
         if ($transcribing) { Stop-Transcript | Out-Null }
     }
 

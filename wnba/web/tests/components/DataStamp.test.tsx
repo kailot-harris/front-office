@@ -7,7 +7,7 @@ import { getPayloadGeneratedAt } from '@/lib/data';
 // front-office#267 (D4): one freshness + source line, from the payload's own generated_at.
 describe('DataStamp', () => {
   it('formats an ISO timestamp in UTC', () => {
-    expect(formatGeneratedAt('2026-11-06T19:49:32Z')).toBe('2026-11-06 19:49 UTC');
+    expect(formatGeneratedAt('2026-11-06T19:49:32Z')).toBe('2026-11-06');
     expect(formatGeneratedAt('2026-11-06')).toBe('2026-11-06');
     expect(formatGeneratedAt('')).toBeNull();
     expect(formatGeneratedAt(undefined)).toBeNull();
@@ -16,7 +16,7 @@ describe('DataStamp', () => {
 
   it('renders "Updated DATE · Source: SOURCE" in one line', () => {
     render(<DataStamp generatedAt="2026-12-08T05:38:00Z" source="ESPN via wehoop" />);
-    expect(screen.getByTestId('data-stamp').textContent).toBe('Updated 2026-12-08 05:38 UTC · Source: ESPN via wehoop');
+    expect(screen.getByTestId('data-stamp').textContent).toBe('Updated 2026-12-08 · Source: ESPN via wehoop');
   });
 
   it('renders nothing without generated_at', () => {

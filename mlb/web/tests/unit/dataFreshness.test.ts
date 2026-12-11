@@ -48,6 +48,6 @@ describe('DataFreshness', () => {
 
   it('home uses the projections payload date, not the build time', () => {
     const html = renderToStaticMarkup(createElement(HomePage));
-    expect(html).toContain(`>${getMetadata().generated_at.slice(0, 10)}</time>`);
+    expect(html).toContain(`dateTime="${getMetadata().generated_at}"`);
   });
 });

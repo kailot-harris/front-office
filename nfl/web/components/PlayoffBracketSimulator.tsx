@@ -224,7 +224,7 @@ export const PlayoffBracketSimulator: React.FC<PlayoffBracketSimulatorProps> = (
                 <Trophy className="w-3.5 h-3.5" /> Simulated Super Bowl Champion
               </span>
               <h3 className="text-lg font-black text-white"><TeamLink team={champion.team}>{champion.team_name}</TeamLink></h3>
-              <p className="text-xs text-slate-300 font-mono">
+              <p className="text-xs text-slate-300">
                 Defeated {superBowlMatchup.afc.team === champion.team ? superBowlMatchup.nfc.team_name : superBowlMatchup.afc.team_name} in the Super Bowl
                 {championMargin != null && <> by a simulated {championMargin} pts</>}!
               </p>

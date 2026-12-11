@@ -386,9 +386,23 @@ export_player_spatial_maps <- function(out_dir = file.path(root_dir, "web", "pub
 
   cat(sprintf("Serializing %d individual player spatial coordinate files to %s...\n",
               length(spatial_maps), spatial_dir))
+  # Percentile / z-score fields (ZS-1, front-office#385): every spatial stat is
+  # pending_335 (no split-half curve), so the fields are null. Non-fatal.
+  ss_env <- tryCatch({
+    e <- new.env(parent = globalenv())
+    sys.source(file.path("R", "standard_scores.R"), envir = e)
+    sys.source(file.path("R", "players_hub_standard_scores.R"), envir = e)
+    e
+  }, error = function(e) { message("spatial standard scores skipped: ", conditionMessage(e)); NULL })
+  ss_season <- as.character(snap$season %||% MLB_CURRENT_SEASON)
   for (pid in names(spatial_maps)) {
     p_file <- file.path(spatial_dir, sprintf("%s.json", pid))
     jsonlite::write_json(spatial_maps[[pid]], p_file, pretty = FALSE, auto_unbox = TRUE)
+    if (!is.null(ss_env)) {
+      tryCatch(ss_env$attach_spatial_standard_scores_file(p_file, ss_season),
+               error = function(e) message("spatial standard scores skipped for ", pid, ": ",
+                                           conditionMessage(e)))
+    }
   }
 
   # Prune stale <id>.json files not belonging to this export so spatial/ and

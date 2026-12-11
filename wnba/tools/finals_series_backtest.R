@@ -145,9 +145,6 @@ series_dp <- function(net_high, net_low, wins_high = 0L, wins_low = 0L,
   )
 }
 
-# Fair American moneyline from a probability (no vig).
-fair_ml <- function(p) if (p >= 0.5) round(-100 * p / (1 - p)) else round(100 * (1 - p) / p)
-
 # ------------------------------------------------------------------------------
 # Correctness oracle: at 0-0 the generalized DP must reproduce the production
 # series_length_distribution() exactly. Asserted, not assumed.
@@ -297,8 +294,6 @@ run_finals_backtest <- function(high_abb = "GS", high_name = "Golden State Valky
           net_adj_high = net_high, net_adj_low = net_low,
           p_high_series = d$p_high_series,
           p_low_series = 1 - d$p_high_series,
-          fair_ml_high = fair_ml(d$p_high_series),
-          fair_ml_low = fair_ml(1 - d$p_high_series),
           expected_length = d$expected_length,
           distribution = list(d$distribution),
           per_game = list(d$per_game)

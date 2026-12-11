@@ -6,7 +6,7 @@ Shared UI for the C1 hub navigation, the E2 detail pattern
 
 - **Source:** `shared-ui/` in the front-office repo (kailot-harris/front-office). It moved
   there from the unversioned `front-office/fo-shared-ui/` folder on 2026-12-09.
-- **Copies:** `web/components/fo-shared/` in each sport repo, byte-identical.
+- **Copies:** `web/components/fo-shared/` (with its `live/` subfolder) in each sport repo, byte-identical.
 - **Sync:** `node tools/sync-fo-shared-ui.mjs <sport web dir>...` from the front-office repo,
   into sport-repo checkouts (never into front-office's own `mlb/ nba/ nfl/ wnba/` mirrors).
   It also writes `web/lib/fo-shared.json` (sha256 per file).
@@ -32,7 +32,7 @@ Shared UI for the C1 hub navigation, the E2 detail pattern
   Definitions match each sport's `projections_diagnostics.json` genuine block.
 - Minimums (owner, 2026-12-09): 50 genuine results before the Track record headline shows,
   10 finished games before a team's section shows.
-- `TrackRecord.tsx`: the Model hub "Track record" tab (SB-6, #299). Each sport adds a server page
+- `TrackRecord.tsx`: the Model hub "Track record" tab (SB-6, #299). Withdrawn from all four sites on 2026-12-10 (owner) pending major improvements: no sport has the page or the tab now; the component and `ledgerStats.ts` stay for the rework. Each sport adds a server page
   `web/app/track-record/page.tsx` that reads `public/data/forecast_ledger.json` and renders
   `<TrackRecordTab ledger sportLabel methodologyHref />`, plus one `{ label: 'Track record', href: '/track-record' }`
   tab in its `model` hub in `lib/foSportConfig.ts`. `ledgerSeasonStatus()` decides the out-of-season state.
@@ -43,6 +43,45 @@ Shared UI for the C1 hub navigation, the E2 detail pattern
   component formats the figures and links each miss to the sport's game page (`gameHref`).
 - Tests: `node --test tools/test_ledger_stats.mjs` (not yet in CI: adding it means a workflow
   change, which needs the owner).
+
+## Live win probability (#352)
+
+- `live/wp/`: the NBA and NFL live win-probability models, moved here from each sport's
+  `web/lib/live/` so the sport cards and the landing page show the same number for the same
+  game state. Plain ES-module JavaScript with hand-written `.d.ts` files and no package imports,
+  so the landing page can load them without a build step (like `liveBudget.js`).
+  - `nbaLiveWp.js`: NBA score, clock, possession and injury terms (`liveHomeWp`,
+    `pregameMargin`, `computeInjuryAdjustment`, ...).
+  - `nflLiveWp.js`: NFL score and clock. `nflSituationWp.js`: the situation-aware model from
+    `live_wp_model.json`, with `parseLiveWpModel` (a hand-written check that accepts exactly
+    what the sport's zod schema accepted).
+  - `wnbaLiveWp.js` (#401): the NBA formula with the WNBA clock (four 10-minute quarters,
+    5-minute overtime); score, clock and possession terms. No injury term. The WNBA pipeline
+    writes its per-game curves with the same arithmetic (WNBA `R/live_wp.R`).
+  - `common.js`: the parts the sports share (`normCdf`, `normInv`, `pregameMargin`, ...).
+  - Import by path, per sport: `@/components/fo-shared/live/wp/nbaLiveWp` (both sport modules
+    export `liveHomeWp`, so they are not in `index.ts`).
+- **No made-up numbers:** a missing input (lead, period, clock, margin, sigma) gives `null`, and
+  the card shows no figure. The arithmetic is otherwise the sport code's, unchanged.
+- **Parity:** `live/wp/_fixtures/parity.json` holds game states with the outputs of the sport
+  TypeScript (commits in its `source`); the WNBA cases, which had no TypeScript before, are
+  pinned to `wnbaLiveWp.js` and cross-checked against WNBA `R/live_wp.R` (`source.wnba`). `node --test tools/test_live_wp_parity.mjs` checks this
+  folder; `_test/liveWpParity.test.ts`, synced to `web/tests/unit/`, checks each sport's copy.
+  A fixture value never changes unless the sport model changes on purpose.
+
+## Live win-probability sparkline (#353)
+
+- `live/wpHistory.js`: history the browser collects from its own polls, one point per poll
+  (no extra ESPN calls). The last 10 minutes, in `sessionStorage` under
+  `fo-wp-history:<sport>:<gameId>`. `appendPoint`, `readHistory`, `dropGame` (call it once the
+  game is published final) and `describe(points, label)`, the text equivalent ("BOS win
+  probability moved from 54% to 71% over the last 10 min"), null under 3 points. Blocked or
+  full storage keeps nothing and never throws. Tests: `node --test tools/test_wp_history.mjs`.
+- `WpSparkline.tsx`: `<WpSparkline points={points} teamLabel="BOS" />`. Under 3 points it shows
+  "collecting…"; otherwise an SVG line (`role="img"`, labelled by the `describe()` text, which
+  is also in the page for screen readers). Colours are `--fo-*` tokens only. Component test:
+  `_test/WpSparkline.test.tsx`, synced to `web/tests/components/` (jsdom).
+- `shared-ui/live/**` is synced to `web/components/fo-shared/live/**`, subfolders included.
 
 ## Percentiles and z-scores (#382, ZS-2.1)
 
@@ -62,6 +101,22 @@ uses these yet; each phase issue wires them in.
 - `OutlierMarker.tsx`: diamond outline, arrow and "Outlier" (`compact` drops the word; the accessible
   name always has it). Shape and text, so it holds in greyscale, print and forced colours.
 - Test: `_test/StandardScores.test.tsx`, synced to `web/tests/components/` (jsdom).
+
+## Freshness and source line (#267, D4)
+
+- `freshness.js` (no React, no imports; types in `freshness.d.ts`): `payloadGeneratedAt(...payloads)`
+  (latest `generated_at` / `generatedAt`, array rows included), `formatUpdatedStamp()`
+  ("2026-12-08", the UTC date only; the full stamp stays in `<time dateTime>`), `freshnessState()`, `describeAge()`, `staleNote()`.
+- `STALE_AFTER_HOURS` is 26, the limit of the live-site freshness alert (`tools/check_live_freshness.mjs`,
+  #411). Off-season (`season_state` "offseason" in the sport's `landing_digest.json`) is never stale.
+- `DataFreshness.tsx`: `<DataFreshness generatedAt source seasonState />` under the page's h1, in the main
+  area. Renders nothing without a usable `generated_at`. The stale note ("2 days old, a daily update was
+  missed", `--fo-warning` on `--fo-warning-bg`) is added after hydration against the visitor's clock, so a
+  static page that stops being rebuilt flags itself. Each sport keeps one thin wrapper that passes its
+  season state and its source names; pages keep calling the wrapper.
+- Tests: `node --test tools/test_freshness.mjs`; `_test/FreshnessLine.test.tsx`, synced to `web/tests/components/`.
+- The live-feed fallback line is `LIVE_UNAVAILABLE` in `liveBudget.js` (#268), the same words on every sport
+  and on the landing page.
 
 ## Team page sections
 

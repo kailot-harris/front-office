@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 /**
- * Vendored copies of the aggregator's forecast-ledger check (deploy gate 5) and
- * Win Probability Added check (deploy gate 6), kailot-harris/front-office#357.
+ * Vendored copies of the aggregator's forecast-ledger check (deploy gate 5),
+ * Win Probability Added check (deploy gate 6), kailot-harris/front-office#357,
+ * and standard-scores check (deploy gate 7, front-office#381; run here through
+ * the local wrapper standard_scores_repo_check.mjs, which is not vendored).
  *
- * The aggregator (kailot-harris/front-office) owns these six files. Never edit
+ * The aggregator (kailot-harris/front-office) owns these eight files. Never edit
  * the copies here: change them there, then re-pin this folder at the new commit:
  *
  *   node tools/fo-contract-checks/sync.mjs <40-character front-office commit sha>
@@ -36,6 +38,8 @@ const FILES = [
   'schemas/forecast_ledger_corrections.schema.json',
   'schemas/player_wpa.schema.json',
   'schemas/wpa_game.schema.json',
+  'scripts/standard_scores_check.mjs',
+  'schemas/standard_scores.schema.json',
 ];
 
 const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');

@@ -117,12 +117,15 @@ export interface MatchupGame {
    * payload itself is never inline in matchups_slates.json (issue #147).
    */
   has_explainability?: boolean;
-  /** Present (true) only for a game at a neutral site; no home-court term is applied. */
-  neutral_site?: boolean;
-  /** Present (false) only for a game that does not count in the standings (the NBA Cup championship). */
-  counts_in_standings?: boolean;
-  /** ESPN's name for a game that is not an ordinary one, e.g. "NBA Cup Championship". */
-  game_note?: string;
+  /**
+   * True only for a game at a neutral site; no home-court term is applied. Absent or null
+   * on an ordinary game (the results refresh writes null, see tests/contracts/schemas.ts).
+   */
+  neutral_site?: boolean | null;
+  /** False only for a game that does not count in the standings (the NBA Cup championship); absent or null otherwise. */
+  counts_in_standings?: boolean | null;
+  /** ESPN's name for a game that is not an ordinary one, e.g. "NBA Cup Championship"; absent or null otherwise. */
+  game_note?: string | null;
 }
 
 export type SlateStatus = 'past' | 'active' | 'future';

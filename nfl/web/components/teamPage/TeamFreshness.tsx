@@ -22,7 +22,7 @@ export function TeamFreshness({
   const when = formatUpdated(generatedAt);
   if (!when) return null;
   return (
-    <p data-testid={testId} className="mt-1 text-xs font-mono text-slate-400">
+    <p data-testid={testId} className="mt-1 text-xs text-slate-400">
       Updated <time dateTime={generatedAt!}>{when}</time> · Source: {source}
     </p>
   );

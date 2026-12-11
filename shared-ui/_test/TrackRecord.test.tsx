@@ -91,7 +91,8 @@ describe('TrackRecord', () => {
 
   it('stamps the ledger generated_at and links the methodology', () => {
     view(ledger(genuine(10), '2026-12-09T06:36:47Z'));
-    expect(text('track-record-freshness')).toContain('2026-12-09 06:36 UTC');
+    expect(text('track-record-freshness')).toContain('2026-12-09');
+    expect(text('track-record-freshness')).not.toContain('UTC');
     const link = within(screen.getByTestId('track-record-methodology')).getByRole('link');
     expect(link.getAttribute('href')).toBe('/diagnostics/methodology');
   });

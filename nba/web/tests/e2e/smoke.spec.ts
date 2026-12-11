@@ -193,6 +193,10 @@ test.describe('Live scores: ESPN failure fallback (front-office#268)', () => {
 
     await page.goto('/matchups', { waitUntil: 'networkidle' });
     await expect(page.getByRole('heading', { name: 'Live tonight' })).toBeVisible();
+    // The live panel can mount after network idle on a busy runner ("Waiting for the live feed"
+    // in CI): wait for the first request, then give a second caller time to show up.
+    await expect.poll(() => requests.length, { timeout: 10_000 }).toBeGreaterThan(0);
+    await page.waitForTimeout(2_000);
     expect(new Set(requests).size).toBe(requests.length);
     expect(requests).toHaveLength(1);
     await expect(page.getByTestId('live-scores-unavailable')).toHaveCount(0);

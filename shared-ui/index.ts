@@ -30,3 +30,6 @@ export * from './PercentileCell';
 // Site search in the app header (front-office#318, SS-2)
 export * from './siteSearchIndex';
 export * from './SiteSearch';
+// Freshness and source line for data pages, with the stale flag (front-office#267, D4).
+export * from './freshness';
+export * from './DataFreshness';
