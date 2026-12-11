@@ -23,7 +23,7 @@ export function LiveWpMethodology({ v }: { v: LiveWpValidation | null }) {
         share of the 40-minute regulation still to play (four 10-minute quarters; in overtime, the 5-minute
         period&apos;s clock over 40 minutes), m is the pre-game expected home margin from the site&apos;s WNBA team
         ratings with the home edge included, a is half a possession&apos;s value to the team with the ball, and σ is
-        the spread of final margins. Before tip-off it equals the pre-game probability shown on Matchups. If an input
+        the standard deviation of final margins. Before tip-off it equals the pre-game probability shown on Matchups. If an input
         is missing, no figure is shown.
       </p>
       {!v ? (
