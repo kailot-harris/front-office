@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "sport": "nba",
-  "generated_at": "2026-12-11T07:23:38Z",
+  "generated_at": "2026-12-11T07:38:34Z",
   "slate_date": "2026-12-11",
   "season_state": "regular",
   "next_milestone": {
@@ -12,7 +12,7 @@
     {
       "game_id": "401909456",
       "game_date": "2026-12-11",
-      "start_time_utc": null,
+      "start_time_utc": "2026-12-12T01:00:00Z",
       "home": "BOS",
       "away": "SAS",
       "status": "scheduled",
@@ -287,81 +287,112 @@
   ],
   "movers": {
     "metric": "ensemble_net_rating",
-    "as_of": "2026-12-10",
+    "as_of": "2026-12-11",
     "windows": {
       "1": {
-        "compared_to": "2026-12-09",
+        "compared_to": "2026-12-10",
         "items": [
-          {
-            "team": "ATL",
-            "previous": 0.18,
-            "current": 0.18,
-            "delta": 0
-          },
           {
             "team": "BKN",
             "previous": -7.03,
-            "current": -7.03,
-            "delta": 0
+            "current": -8.14,
+            "delta": -1.11
           },
           {
-            "team": "BOS",
-            "previous": 8,
-            "current": 8,
-            "delta": 0
+            "team": "NOP",
+            "previous": -6.59,
+            "current": -5.66,
+            "delta": 0.93
           },
           {
-            "team": "CHA",
-            "previous": -3.19,
-            "current": -3.19,
-            "delta": 0
+            "team": "GSW",
+            "previous": 4.81,
+            "current": 4.82,
+            "delta": 0.01
           },
           {
-            "team": "CHI",
-            "previous": -4,
-            "current": -4,
-            "delta": 0
+            "team": "LAC",
+            "previous": -5.32,
+            "current": -5.31,
+            "delta": 0.01
+          },
+          {
+            "team": "DAL",
+            "previous": -2.95,
+            "current": -2.94,
+            "delta": 0.01
           }
         ]
       },
       "7": {
-        "compared_to": "2026-12-03",
+        "compared_to": "2026-12-04",
         "items": [
+          {
+            "team": "BKN",
+            "previous": -6.85,
+            "current": -8.14,
+            "delta": -1.29
+          },
+          {
+            "team": "NOP",
+            "previous": -6.72,
+            "current": -5.66,
+            "delta": 1.06
+          },
           {
             "team": "SAC",
             "previous": -7.03,
-            "current": -7.59,
-            "delta": -0.56
+            "current": -7.58,
+            "delta": -0.55
           },
           {
             "team": "DET",
             "previous": 4.07,
-            "current": 4.37,
-            "delta": 0.3
+            "current": 4.38,
+            "delta": 0.31
           },
           {
             "team": "LAL",
             "previous": -1.1,
             "current": -0.85,
             "delta": 0.25
-          },
-          {
-            "team": "NYK",
-            "previous": 3.92,
-            "current": 3.67,
-            "delta": -0.25
-          },
-          {
-            "team": "DAL",
-            "previous": -3.19,
-            "current": -2.95,
-            "delta": 0.24
           }
         ]
       },
       "21": {
-        "compared_to": null,
-        "items": []
+        "compared_to": "2026-11-20",
+        "items": [
+          {
+            "team": "BKN",
+            "previous": -6.47,
+            "current": -8.14,
+            "delta": -1.67
+          },
+          {
+            "team": "NOP",
+            "previous": -6.91,
+            "current": -5.66,
+            "delta": 1.25
+          },
+          {
+            "team": "MIN",
+            "previous": 1.27,
+            "current": 0.29,
+            "delta": -0.98
+          },
+          {
+            "team": "HOU",
+            "previous": 5.67,
+            "current": 4.71,
+            "delta": -0.96
+          },
+          {
+            "team": "OKC",
+            "previous": 9.08,
+            "current": 9.76,
+            "delta": 0.68
+          }
+        ]
       }
     }
   },

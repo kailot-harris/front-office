@@ -1,30 +1,30 @@
 {
   "schema_version": "1.0",
   "game_id": "401910597",
-  "generated_at": "2026-12-11T01:14:22Z",
+  "generated_at": "2026-12-11T07:35:41Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": -7.86,
-    "predicted_home_win_prob": 0.2558,
+    "predicted_margin": -7.87,
+    "predicted_home_win_prob": 0.2555,
     "sigma_game": 11.9734,
     "margin_waterfall": [
       {
         "key": "bottom_up",
         "label": "Bottom-up BPM",
         "points": -3.92,
-        "detail": "35% BPM blend (MEM -2.24 vs BOS +8.96)"
+        "detail": "35% BPM blend (MEM -2.23 vs BOS +8.97)"
       },
       {
         "key": "rapm",
         "label": "Regularized APM",
         "points": -1.55,
-        "detail": "25% RAPM blend (MEM -1.12 vs BOS +5.10)"
+        "detail": "25% RAPM blend (MEM -1.11 vs BOS +5.10)"
       },
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": -2.69,
-        "detail": "20% Shot/Fatigue blend (MEM -4.49 vs BOS +8.94)"
+        "detail": "20% Shot/Fatigue blend (MEM -4.48 vs BOS +8.95)"
       },
       {
         "key": "embeddings",
@@ -43,6 +43,12 @@
         "label": "Schedule & travel",
         "points": 0.17,
         "detail": "BOS fatigue 2.02 minus MEM fatigue 1.85"
+      },
+      {
+        "key": "rounding",
+        "label": "Component rounding",
+        "points": -0.01,
+        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,
