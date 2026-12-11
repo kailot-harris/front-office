@@ -214,11 +214,12 @@ jobs:
     if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.web == 'true') }}
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 180
-    # The NBA and NFL self-hosted runners share one machine, so each repo's
-    # Playwright server needs its own port; two suites on the default 3100
-    # collide and the second fails with "port already used" (NBA 3101, NFL 3102).
+    # The Playwright server's port is picked per run in "Pick free ports"
+    # below. A fixed port (3102) collided once this repo had two runners on
+    # the self-hosted machine: two NFL runs at once both wanted it, and the
+    # second failed with "port already used". It is not set here, because a
+    # job-level env value would override the one that step writes.
     env:
-      E2E_PORT: '3102'
       # front-office#306: a pull request runs the per-route browser specs on
       # the core routes plus the routes it changed; dispatch and nightly runs
       # cover every route. If `changes` failed there is no list of changed
@@ -283,6 +284,22 @@ jobs:
       # That stage includes web/tests/e2e/axe.spec.ts: @axe-core/playwright (WCAG 2.2 AA)
       # on every top-level route in both colorScheme 'light' and 'dark', failing on any
       # serious or critical violation (NFL_analytics#188).
+      # A free port for the Playwright server, asked of the OS for this run only
+      # (NBA_analytics#482 does the same). Both NFL runners and both NBA runners
+      # share one machine, so no fixed port is safe. The port is free when
+      # picked; Playwright fails loudly if something takes it before the suite.
+      - name: Pick a free port
+        timeout-minutes: 2
+        run: |
+          node -e '
+            const s = require("net").createServer();
+            s.on("error", (e) => { console.error(e); process.exit(1); });
+            s.listen(0, "127.0.0.1", () => {
+              const p = s.address().port;
+              s.close(() => console.log(`E2E_PORT=${p}`));
+            });
+          ' | tee -a "$GITHUB_ENV"
+
       - name: Install Playwright Chromium
         timeout-minutes: 15
         run: npx playwright install --with-deps chromium
