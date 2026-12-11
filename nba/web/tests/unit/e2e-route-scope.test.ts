@@ -9,9 +9,12 @@ import { describe, expect, it } from 'vitest';
 import {
   ALL_PAGE_PATHS,
   CORE_ROUTE_PATHS,
+  FEATURE_SPEC_ROUTES,
+  PR_TIER_SPECS,
   ROUTE_PATHS,
   routesForChangedPaths,
   routesInScope,
+  specsDeferredToFullTier,
 } from '../e2e/routes';
 
 const APP_DIR = path.join(__dirname, '..', '..', 'app');
@@ -100,5 +103,47 @@ describe('routesInScope', () => {
     expect(routesInScope(ROUTE_PATHS, { E2E_SCOPE: 'core', E2E_CHANGED_APP_PATHS: 'web/app/layout.tsx' })).toEqual(
       ROUTE_PATHS,
     );
+  });
+});
+
+describe('specsDeferredToFullTier', () => {
+  const e2eDir = path.join(__dirname, '..', 'e2e');
+  const specFiles = fs.readdirSync(e2eDir).filter((f) => f.endsWith('.spec.ts')).sort();
+  const core = (changed: string[]) => ({ E2E_SCOPE: 'core', E2E_CHANGED_APP_PATHS: changed.join(' ') });
+
+  it('puts every spec in exactly one tier', () => {
+    const listed = [...PR_TIER_SPECS, ...Object.keys(FEATURE_SPEC_ROUTES)];
+    expect(new Set(listed).size).toBe(listed.length);
+    expect([...listed].sort()).toEqual(specFiles);
+  });
+
+  it('maps feature specs to real routes', () => {
+    const routes = new Set([...ALL_PAGE_PATHS, '/teams', '/live-wall']);
+    for (const [spec, specRoutes] of Object.entries(FEATURE_SPEC_ROUTES)) {
+      for (const r of specRoutes) expect(routes.has(r), `${spec}: ${r}`).toBe(true);
+    }
+  });
+
+  it('defers nothing in full scope', () => {
+    expect(specsDeferredToFullTier({})).toEqual([]);
+    expect(specsDeferredToFullTier({ E2E_SCOPE: 'full' })).toEqual([]);
+  });
+
+  it('defers every feature spec on a pull request that changes no route', () => {
+    expect(specsDeferredToFullTier(core([]))).toEqual(Object.keys(FEATURE_SPEC_ROUTES));
+  });
+
+  it('keeps the specs for a changed route, and a changed spec', () => {
+    const deferred = specsDeferredToFullTier(core(['web/app/players/PlayersClient.tsx', 'web/tests/e2e/rotations.spec.ts']));
+    for (const spec of ['score-view.spec.ts', 'wpa.spec.ts', 'player-panel.spec.ts', 'mobile.spec.ts', 'rotations.spec.ts']) {
+      expect(deferred).not.toContain(spec);
+    }
+    expect(deferred).toContain('momentum-layout.spec.ts');
+  });
+
+  it('keeps everything when a shared e2e file, the config or the root layout changes', () => {
+    expect(specsDeferredToFullTier(core(['web/tests/e2e/routes.ts']))).toEqual([]);
+    expect(specsDeferredToFullTier(core(['web/playwright.config.ts']))).toEqual([]);
+    expect(specsDeferredToFullTier(core(['web/app/layout.tsx']))).toEqual([]);
   });
 });
