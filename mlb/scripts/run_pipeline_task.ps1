@@ -524,6 +524,24 @@ if ($Mode -eq 'publish' -or $Mode -eq 'publish-strict') {
     Invoke-SyncSportsDispatch -PublishExit $PublishExit -OriginBefore $OriginBefore -OriginAfter (Get-OriginMainSha)
 }
 
+# ------------------------------------------------------------------------------
+# Commit data/history apart from the publish (after NBA_analytics#472).
+# publish_web.R stages ratings_history.csv in its all-or-nothing commit, so a
+# blocked gate or a failed push used to leave a day's rows uncommitted until a
+# guard stashed them, and the writer cannot write a past date again.
+# tools/commit_history.R commits only data/history on top of origin/main and
+# pushes it, after checking that no row already on main was changed. After a
+# publish that went through there is nothing left and it says so. It never
+# touches the working tree and always exits 0. It runs after the sync dispatch
+# read origin/main, so a history-only commit does not dispatch a sync. Live
+# modes only.
+# ------------------------------------------------------------------------------
+if ($Mode -eq 'publish' -or $Mode -eq 'publish-strict') {
+    $HistoryScript = Join-Path $ProjectDir "tools\commit_history.R"
+    $HistoryOutput = & $Rscript $HistoryScript 2>&1
+    Add-NativeOutputToLog $HistoryOutput
+}
+
 Invoke-AccumulatedBackup
 Write-Log "MLB scheduled run finished (pipeline=$PipelineExit, publish=$PublishExit)."
 Write-Log "================================================================"

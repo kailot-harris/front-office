@@ -64,8 +64,7 @@
 #   D  log scan        - surfaces every [WARN] line attributable to
 #      export_web_data.R in the run window. Reporting-only by default, fatal
 #      under --strict-warnings. For MLB the warnings worth reading are the two
-#      non-fatal tryCatch handlers named under A, and the market-provenance
-#      gate's "withheld N/M value bet(s)" line.
+#      non-fatal tryCatch handlers named under A.
 #   F  payload provenance - reads the `generated_at` STAMP INSIDE each payload
 #      that carries one and requires it to be at or after the run start. Added
 #      here, with no NFL counterpart, because the first dry run of this gate
@@ -1698,18 +1697,13 @@ source("config.R")
 #
 # Posts the publish gate outcome to MLB_DISCORD_WEBHOOK (with fallback to
 # DISCORD_WEBHOOK_URL, read via Sys.getenv, never hardcoded):
-#   * On success or dry-run pass: active_week, published value-bet count, and
+#   * On success or dry-run pass: active_week and
 #     any exporter [WARN] lines surfaced during the run window.
 #   * On blocked gate: the specific assertion(s) that failed plus any exporter
 #     [WARN] lines.
 # ------------------------------------------------------------------------------
-.pw_value_bet_count <- function() {
-  NA_integer_
-}
-
 .pw_notify_discord <- function(result) {
   webhook_url <- Sys.getenv("MLB_DISCORD_WEBHOOK", Sys.getenv("DISCORD_WEBHOOK_URL", ""))
-  vb_count <- .pw_value_bet_count()
   wk <- if (!is.null(result$slate_published)) result$slate_published$active_week else NA
   warns <- result$exporter_warnings
 
@@ -1741,7 +1735,6 @@ source("config.R")
   fields <- list(
     list(name = "Status", value = sprintf("`%s`", status_label), inline = TRUE),
     list(name = "Active Slate", value = sprintf("`%s`", ifelse(is.na(wk), "<NA>", wk)), inline = TRUE),
-    list(name = "Value Bets Published", value = sprintf("`%s`", ifelse(is.na(vb_count), "<NA>", vb_count)), inline = TRUE),
     list(name = "Fatal Gate Failures", value = failed_text, inline = FALSE),
     list(name = "Held Back (Assertion J)",
          value = if (length(result$fo_contract_reverted))
@@ -1768,8 +1761,8 @@ source("config.R")
   )
 
   if (!nzchar(webhook_url)) {
-    log_info(sprintf("publish_web: MLB_DISCORD_WEBHOOK / DISCORD_WEBHOOK_URL not set; skipping Discord notification (status=%s, slate=%s, value_bets=%s, warnings=%d).",
-                     status_label, ifelse(is.na(wk), "NA", wk), ifelse(is.na(vb_count), "NA", vb_count), length(warns)),
+    log_info(sprintf("publish_web: MLB_DISCORD_WEBHOOK / DISCORD_WEBHOOK_URL not set; skipping Discord notification (status=%s, slate=%s, warnings=%d).",
+                     status_label, ifelse(is.na(wk), "NA", wk), length(warns)),
              script = .PW_LOG_SCRIPT)
     return(invisible(FALSE))
   }
@@ -1968,7 +1961,6 @@ publish_web <- function(dry_run = TRUE,
     stale_payloads = checks[[6]]$stale,
     unstamped_payloads = checks[[6]]$unstamped,
     pending_changes = checks[[3]]$changed,
-    value_bets_published = .pw_value_bet_count(),
     contracts_pass = isTRUE(checks[[7]]$pass),
     manifest_coverage = checks[[9]]$coverage,
     fo_contract_reverted = fo_check$reverted,
