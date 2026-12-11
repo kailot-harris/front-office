@@ -69,6 +69,12 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+# Non-interactive git for this run and every child it starts (#330): a stale
+# .git/worktrees record made git ask "Deletion of directory ... failed. Should
+# I try again? (y/n)" and the 2026-12-10 pass waited 16 minutes for an answer.
+# First, before anything can run git; tools/test_git_noninteractive.ps1 checks that.
+. (Join-Path $PSScriptRoot 'git_noninteractive.ps1')
+
 $AGGREGATOR_REPO = 'kailot-harris/front-office'
 $WORKSPACE_ROOT  = if ($env:FRONT_OFFICE_ROOT) { $env:FRONT_OFFICE_ROOT } else { Split-Path -Parent (Split-Path -Parent $PSScriptRoot) }
 $ARCHIVE_WORKTREE_ROOT = Join-Path $WORKSPACE_ROOT '.archive-worktrees'
@@ -315,6 +321,7 @@ if ($MyInvocation.InvocationName -ne '.') {
     }
     $wroteMarker = $false
     try {
+        Write-Step "git prompts off (#330): GIT_ASK_YESNO=$env:GIT_ASK_YESNO GIT_TERMINAL_PROMPT=$env:GIT_TERMINAL_PROMPT"
         $slotPid = Get-LiveRunMarker -Path $SLOT_MARKER
         if ($null -ne $slotPid) {
             Write-Step "refresh slot running (pid $slotPid); skipping this pass so it cannot push under the slot's model refresh (front-office#418)"

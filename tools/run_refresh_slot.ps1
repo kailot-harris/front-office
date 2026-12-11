@@ -151,6 +151,10 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+# Non-interactive git for this run and every child it starts (#330). First,
+# before anything can run git; tools/test_git_noninteractive.ps1 checks that.
+. (Join-Path $PSScriptRoot 'git_noninteractive.ps1')
+
 # --- Configuration -------------------------------------------------------
 
 # Sport -> GitHub repo slug. These are NOT uniformly named (MLB uses a hyphen
@@ -869,6 +873,7 @@ function Invoke-RefreshSlot {
     Write-Output "    refresh:       $(if ($HostedRefresh) { 'hosted workflow (-HostedRefresh)' } else { 'local, in ' + $REFRESH_WORKTREE_ROOT })"
     Write-Output "    publish:     $(if ($SkipSync) { 'NO (-SkipSync)' } else { 'yes, via ' + $SYNC_WORKFLOW })"
     Write-Output "    model refresh: $(if ($SkipModelRefresh) { 'NO (-SkipModelRefresh)' } else { 'on new results, for ' + (@($MODEL_REFRESH.Keys) -join ', ') })"
+    Write-Output "    git prompts:   off (#330): GIT_ASK_YESNO=$env:GIT_ASK_YESNO GIT_TERMINAL_PROMPT=$env:GIT_TERMINAL_PROMPT"
     if ($DryRun) { Write-Output "    MODE:          DRY RUN, nothing will be dispatched" }
     Write-Output ""
 
@@ -1032,49 +1037,8 @@ function Send-SlotFailureAlert {
     }
 }
 
-function Get-GitFalsePath {
-    <#
-        Full path of Git for Windows' false.exe, for GIT_ASK_YESNO (#330).
-        Task Scheduler starts PowerShell without Git's usr\bin on PATH, so a
-        bare 'false' is not guaranteed to resolve there. git.exe lives in
-        Git\cmd, Git\bin or Git\mingw64\bin; walk up from it to find
-        usr\bin\false.exe. Falls back to bare 'false' (Linux CI, or a Git
-        install without usr\bin); git treats a hook it cannot run as "no" too.
-    #>
-    $gitCmd = Get-Command git -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
-    if ($gitCmd) {
-        $dir = Split-Path -Parent $gitCmd.Source
-        for ($i = 0; $i -lt 3 -and $dir; $i++) {
-            $candidate = Join-Path $dir 'usr\bin\false.exe'
-            if (Test-Path -LiteralPath $candidate -PathType Leaf) { return $candidate }
-            $dir = Split-Path -Parent $dir
-        }
-    }
-    $default = 'C:\Program Files\Git\usr\bin\false.exe'
-    if (Test-Path -LiteralPath $default -PathType Leaf) { return $default }
-    return 'false'
-}
-
-function Set-NonInteractiveGit {
-    <#
-        Makes every git call in this run (and in every child it starts: the
-        sport refreshes, the model pipelines) non-interactive (#330).
-
-        On 2026-12-08 the 17:00 slot stopped on Git for Windows' prompt
-        "Deletion of directory 'mlb/web/app/series' failed. Should I try
-        again? (y/n)" after the self-update merge removed folders another
-        process had open, and an unattended run waits on that forever.
-
-        GIT_ASK_YESNO: Git for Windows runs this program instead of asking,
-        and treats a non-zero exit as "no". false.exe always answers no, so
-        git leaves the folder behind and carries on. Verified on this box
-        2026-12-09: a merge that deletes a folder another process holds open
-        returns at once, exit 0, folder left on disk.
-        GIT_TERMINAL_PROMPT=0: a missing credential fails instead of prompting.
-    #>
-    $env:GIT_ASK_YESNO = Get-GitFalsePath
-    $env:GIT_TERMINAL_PROMPT = '0'
-}
+# Get-GitFalsePath and Set-NonInteractiveGit (#330) live in the shared helper
+# tools/git_noninteractive.ps1, dot-sourced at the top of this script.
 
 function Get-LeftoverDirStatePath {
     param([string] $RepoDir)

@@ -6,7 +6,8 @@
     Dot-sources tools/run_refresh_slot.ps1 (its main block does not run when
     dot-sourced) and checks, in throwaway git repos under the temp folder:
 
-      - Set-NonInteractiveGit sets GIT_ASK_YESNO and GIT_TERMINAL_PROMPT.
+      - Set-NonInteractiveGit (from tools/git_noninteractive.ps1, which the
+        script dot-sources) sets GIT_ASK_YESNO and GIT_TERMINAL_PROMPT.
       - After a fast-forward that deletes a folder, a folder still on disk is
         reported, recorded in the state file, and removed by the next run's
         cleanup once it is empty. A folder holding files is never deleted.
@@ -29,11 +30,13 @@ function Assert-That {
     else { Write-Host "[FAIL] $Label"; $script:failures++ }
 }
 
-$scriptPath = Join-Path $PSScriptRoot 'run_refresh_slot.ps1'
-. $scriptPath
-
+# Saved before the dot-source: run_refresh_slot.ps1 dot-sources
+# git_noninteractive.ps1, which sets both.
 $savedAsk = $env:GIT_ASK_YESNO
 $savedPrompt = $env:GIT_TERMINAL_PROMPT
+
+$scriptPath = Join-Path $PSScriptRoot 'run_refresh_slot.ps1'
+. $scriptPath
 $onWindows = [System.IO.Path]::DirectorySeparatorChar -eq '\'
 
 function New-TestRepo {
