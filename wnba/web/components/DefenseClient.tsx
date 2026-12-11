@@ -78,7 +78,7 @@ const DefenseContent: React.FC<DefenseClientProps> = ({ initialProfiles }) => {
           <div className="mt-2">
             <HowToRead pageKey="defense">
               Switch entropy (H<sub>v</sub>) measures how evenly a player&apos;s defensive matchups
-              spread across positions 1 through 5 — higher means a true switch-everything
+              are divided across positions 1 through 5 — higher means a true switch-everything
               defender, lower means a specialist who mostly guards one spot. Defensive{' '}
               <GlossaryTerm termKey="rapm" /> is the same ridge-regression approach as offensive
               RAPM, just fit to defensive point prevention instead of scoring, so it carries the

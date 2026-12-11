@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync, appendFileSync, existsSync, rmSync } from 'node:fs';
+import { cpSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync, appendFileSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -167,4 +167,41 @@ test('the four subtree mirrors match shared-ui/', { skip: process.env.SHARED_UI_
   const webs = ['mlb', 'nba', 'nfl', 'wnba'].map((s) => join(ROOT, s, 'web'));
   const r = run(['--check', ...webs]);
   assert.equal(r.status, 0, r.stderr);
+});
+
+// ---- landing mirror (front-office#351-#353): assets/shared-live is shared-ui/live, byte for byte ----
+test('assets/shared-live is a byte-identical mirror of shared-ui/live (--check-landing)', () => {
+  const r = run(['--check-landing']);
+  assert.equal(r.status, 0, r.stderr);
+  const walk = (dir, pre = '') => readdirSync(join(dir, pre), { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? walk(dir, `${pre}${e.name}/`) : [`${pre}${e.name}`]).sort();
+  const src = walk(join(ROOT, 'shared-ui/live'));
+  const dst = walk(join(ROOT, 'assets/shared-live')).filter((f) => f !== '.gitattributes');
+  assert.deepEqual(dst, src);
+  for (const f of src) {
+    assert.deepEqual(readFileSync(join(ROOT, 'assets/shared-live', f)), readFileSync(join(ROOT, 'shared-ui/live', f)), f);
+  }
+  // The modules' relative imports resolve inside the mirror.
+  assert.ok(existsSync(join(ROOT, 'assets/shared-live/wp/common.js')));
+});
+
+test('--landing writes a scratch mirror; --check-landing catches edits, missing and extra files', () => {
+  const dest = join(mkdtempSync(join(tmpdir(), 'fo-shared-live-')), 'shared-live');
+  assert.equal(run(['--landing', dest]).status, 0);
+  assert.equal(run(['--check-landing', dest]).status, 0);
+  appendFileSync(join(dest, 'wp/nbaLiveWp.js'), '\n// local edit\n');
+  let r = run(['--check-landing', dest]);
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /differs wp\/nbaLiveWp.js/);
+  rmSync(join(dest, 'wpHistory.js'));
+  writeFileSync(join(dest, 'wp/extra.js'), 'x');
+  r = run(['--check-landing', dest]);
+  assert.match(r.stderr, /missing wpHistory.js/);
+  assert.match(r.stderr, /extra wp\/extra.js/);
+  // A re-sync repairs it and removes the extra file; its own .gitattributes is left alone.
+  writeFileSync(join(dest, '.gitattributes'), '* -text\n');
+  assert.equal(run(['--landing', dest]).status, 0);
+  assert.equal(run(['--check-landing', dest]).status, 0);
+  assert.ok(!existsSync(join(dest, 'wp/extra.js')));
+  assert.ok(existsSync(join(dest, '.gitattributes')));
 });

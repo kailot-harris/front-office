@@ -20,10 +20,12 @@ import type { PlayerDnaProfile } from '@/lib/playerDnaTypes';
 import type { ClutchProfile } from '@/lib/clutchTypes';
 import type { DefensiveProfile } from '@/lib/defenseTypes';
 import type { PlayerCatalogEntry } from '@/lib/shotTypes';
+import type { StandardScoresBlock } from '@/components/fo-shared/standardScores';
 
 /** The published files the panel reads, relative to /data/. */
 export const PLAYER_PAYLOADS = {
   projections: 'projections_season_players.json',
+  projectionScores: 'projections_season_players.standard_scores.json',
   dna: 'player_dna_profiles.json',
   clutch: 'clutch_leverage_metrics.json',
   defense: 'defensive_metrics.json',
@@ -37,6 +39,8 @@ export interface PlayerPayloads {
   clutch: ClutchProfile[] | null;
   defense: DefensiveProfile[] | null;
   shotsIndex: PlayerCatalogEntry[] | null;
+  /** ZS-1 block for the projections (front-office#384); optional so older callers still type-check. */
+  projectionScores?: StandardScoresBlock | null;
 }
 
 export interface PlayerDetail {
@@ -46,6 +50,8 @@ export interface PlayerDetail {
   position: string | null;
   /** Rating and projection: projections_season_players.json. */
   projection: PlayerProjection | null;
+  /** ZS-1 block for the projection's percentiles and z-scores; null when the file is missing. */
+  projectionScores: StandardScoresBlock | null;
   /** DNA overall rating (player_dna_profiles.json overallRating); null when unpublished. */
   rating: number | null;
   dna: PlayerDnaProfile | null;
@@ -109,6 +115,7 @@ export function buildPlayerDetail(id: string, payloads: PlayerPayloads): PlayerD
     team: named.team || null,
     position: named.position || null,
     projection,
+    projectionScores: payloads.projectionScores ?? null,
     rating: dna?.overallRating ?? null,
     dna: dna && !dnaIsEmpty(dna) ? dna : null,
     clutch: clutch && !clutchIsEmpty(clutch) ? clutch : null,
@@ -143,12 +150,13 @@ export function clearPlayerPayloadCache(): void {
 const arrayOr = <T,>(v: unknown): T[] | null => (Array.isArray(v) ? (v as T[]) : null);
 
 export async function loadPlayerPayloads(): Promise<PlayerPayloads> {
-  const [projections, dna, clutch, defense, shotsIndex] = await Promise.all([
+  const [projections, dna, clutch, defense, shotsIndex, projectionScores] = await Promise.all([
     fetchJson(PLAYER_PAYLOADS.projections),
     fetchJson(PLAYER_PAYLOADS.dna),
     fetchJson(PLAYER_PAYLOADS.clutch),
     fetchJson(PLAYER_PAYLOADS.defense),
     fetchJson(PLAYER_PAYLOADS.shotsIndex),
+    fetchJson(PLAYER_PAYLOADS.projectionScores),
   ]);
   return {
     projections: arrayOr<PlayerProjection>(projections),
@@ -156,6 +164,11 @@ export async function loadPlayerPayloads(): Promise<PlayerPayloads> {
     clutch: arrayOr<ClutchProfile>(clutch),
     defense: arrayOr<DefensiveProfile>(defense),
     shotsIndex: arrayOr<PlayerCatalogEntry>(shotsIndex),
+    projectionScores:
+      projectionScores && typeof projectionScores === 'object' &&
+      (projectionScores as { standard_scores?: { stats?: unknown } }).standard_scores?.stats
+        ? (projectionScores as { standard_scores: StandardScoresBlock }).standard_scores
+        : null,
   };
 }
 

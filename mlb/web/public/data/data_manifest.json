@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "sport": "mlb",
-  "generated_at": "2026-12-10T12:01:03Z",
+  "generated_at": "2026-12-10T23:15:30Z",
   "schedule_through_date": "2026-10-24",
   "datasets": [
     {
@@ -26,7 +26,7 @@
       "file": "clutch_leverage_metrics.json",
       "generated_at": "2026-10-31T13:01:45Z",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "df5b404e7934cd664817688ce2b984cfe254fa53255fe93768e9ad6cc6438929",
+      "content_sha256": "d062c32e0e7cfe44d9b3993e880b89723e9ec77351484cfd027b956c847653e6",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "description": "Batter and pitcher performance in high-leverage moments (True Clutch Index page).",
@@ -37,8 +37,8 @@
       "lifecycle": "season_final",
       "season": 2026,
       "final_through_date": "2026-10-24",
-      "frozen_sha256": "da15ddf40c169232b37ceb940ee8d4f2490f75526c0928a53ff218ae30e139e4",
-      "frozen_at": "2026-11-24T14:03:01Z"
+      "frozen_sha256": "1ef33858a9aba9818e49eda98c0a8d13b88683244411829f556ec7bff9e16360",
+      "frozen_at": "2026-12-10T23:15:28Z"
     },
     {
       "file": "coaching_staffs.json",
@@ -140,7 +140,7 @@
       "file": "player_leaders.json",
       "generated_at": "2026-11-26T06:23:50Z",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "8f39b237130018bcc598814cae2d5bd8b129133db072b8cf195cd8f6ab0028f8",
+      "content_sha256": "ea6249d30dd8fae494600d1b38e0a77a5e46d526b31a44bbb39c2ba94056af66",
       "through_date": "2026-09-27",
       "through_date_source": "payload:through_date",
       "description": "Season player leaderboards.",
@@ -151,8 +151,8 @@
       "lifecycle": "season_final",
       "season": 2026,
       "final_through_date": "2026-09-27",
-      "frozen_sha256": "3e7b3b05dcf7acea6ae8277a3052e7dd7834962f049d9e3d4e4a2f827e8e7ee8",
-      "frozen_at": "2026-11-26T21:42:40Z"
+      "frozen_sha256": "59b28102f497e3d614a19a1cefc64471def6314e32727b3eb4ec0fcd1c369b0c",
+      "frozen_at": "2026-12-10T23:15:28Z"
     },
     {
       "file": "playoff_series_matchups.json",
@@ -228,9 +228,9 @@
     },
     {
       "file": "projections_season_players.json",
-      "generated_at": "2026-12-04T21:25:56Z",
+      "generated_at": "2026-12-10T23:15:26Z",
       "stamp_source": "manifest:content_hash",
-      "content_sha256": "0892551ced82d0d25ccf000fe36acf491627d4e8678b5befabafcc64db9c092c",
+      "content_sha256": "fb1967ac10c504dde899071b6b0a5d55b9e99e559ec6e73d467e17a562fb49d6",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "description": "Player season projections (Player Ratings & Projections page).",
@@ -241,8 +241,26 @@
       "lifecycle": "season_final",
       "season": 2026,
       "final_through_date": "2026-10-24",
-      "frozen_sha256": "e98f4ff03a3c296eb1ce03fdcca576f21dee2fc80c5693ddd9f60c51fc587ef5",
-      "frozen_at": "2026-12-04T21:25:54Z"
+      "frozen_sha256": "80694485de33562f637d1d9aa37dfecd678511e1e5cf0c1f0a888f53c1d8170b",
+      "frozen_at": "2026-12-10T23:15:28Z"
+    },
+    {
+      "file": "projections_season_players.standard_scores.json",
+      "generated_at": "2026-12-10T23:15:26Z",
+      "stamp_source": "manifest:content_hash",
+      "content_sha256": "f7ee803fc9c121c54ef7e91ab05f0f2004671e45911b27ca7151fa222cb53a41",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "description": "Percentile and z-score metadata for the player season projections (Players page; ZS-1 sidecar, front-office#385).",
+      "coverage_note": "percentile and z-score metadata for the projection table; no game dates in content",
+      "static": false,
+      "static_reason": null,
+      "builder": "tools/write_data_manifest.R",
+      "lifecycle": "season_final",
+      "season": 2026,
+      "final_through_date": "2026-10-24",
+      "frozen_sha256": "f7ee803fc9c121c54ef7e91ab05f0f2004671e45911b27ca7151fa222cb53a41",
+      "frozen_at": "2026-12-10T23:15:28Z"
     },
     {
       "file": "projections_season_teams.json",

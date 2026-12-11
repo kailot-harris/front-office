@@ -514,8 +514,23 @@ export_web_json <- function(output_dir = file.path("web", "public", "data"), syn
         pts_zscore, reb_zscore, ast_zscore, pra_zscore, is_outlier
       ) %>%
       arrange(desc(proj_pts))
+
+    # ZS-1 percentile and z on the projected values (front-office#384): adds
+    # proj_pra and <key>_percentile_league / _z_league / _percentile_position /
+    # _z_position for proj_pts, proj_reb, proj_ast, proj_pra. The legacy
+    # *_zscore columns and is_outlier above are unchanged. The standard_scores
+    # block goes to a sidecar file because the published table is a top-level
+    # array.
+    source(file.path(PROJECT_DIR, "R", "standard_scores.R"))
+    source(file.path(PROJECT_DIR, "R", "projection_standard_scores.R"))
+    proj_ss <- attach_projection_standard_scores(player_projections,
+                                                 projection_season_label(CURRENT_SEASON))
+    player_projections <- proj_ss$players
+    projection_ss_block <- proj_ss$block
+    rm(proj_ss)
   } else {
     player_projections <- tibble()
+    projection_ss_block <- NULL
   }
 
   # ----------------------------------------------------------------------------
@@ -1343,7 +1358,14 @@ export_web_json <- function(output_dir = file.path("web", "public", "data"), syn
   )
 
   write_json(teams_df, out_teams_json, pretty = TRUE, auto_unbox = TRUE)
-  write_json(player_projections, out_players_json, pretty = TRUE, auto_unbox = TRUE)
+  # na = "null": a null standard-score field (a peer group under 10) is written
+  # as null instead of being dropped from the row (front-office#384).
+  write_json(player_projections, out_players_json, pretty = TRUE, auto_unbox = TRUE, na = "null")
+  out_players_ss_json <- file.path(dirname(out_players_json),
+                                   "projections_season_players.standard_scores.json")
+  if (!is.null(projection_ss_block)) {
+    write_json(projection_ss_block, out_players_ss_json, pretty = TRUE, auto_unbox = TRUE, na = "null")
+  }
   write_json(metadata_obj, out_meta_json, pretty = TRUE, auto_unbox = TRUE)
   write_json(diagnostics_obj, out_diag_json, pretty = TRUE, auto_unbox = TRUE, na = "null")
   write_json(playoff_catalog, out_playoffs_json, pretty = TRUE, auto_unbox = TRUE)
@@ -1390,7 +1412,11 @@ export_web_json <- function(output_dir = file.path("web", "public", "data"), syn
   # Sync to cache/ for local scripts
   if (sync_cache && dir.exists(CACHE_DIR)) {
     write_json(teams_df, file.path(CACHE_DIR, "projections_season_teams.json"), pretty = TRUE, auto_unbox = TRUE)
-    write_json(player_projections, file.path(CACHE_DIR, "projections_season_players.json"), pretty = TRUE, auto_unbox = TRUE)
+    write_json(player_projections, file.path(CACHE_DIR, "projections_season_players.json"), pretty = TRUE, auto_unbox = TRUE, na = "null")
+    if (!is.null(projection_ss_block)) {
+      write_json(projection_ss_block, file.path(CACHE_DIR, "projections_season_players.standard_scores.json"),
+                 pretty = TRUE, auto_unbox = TRUE, na = "null")
+    }
     write_json(metadata_obj, file.path(CACHE_DIR, "projections_models_metadata.json"), pretty = TRUE, auto_unbox = TRUE)
     write_json(diagnostics_obj, file.path(CACHE_DIR, "projections_diagnostics.json"), pretty = TRUE, auto_unbox = TRUE, na = "null")
     write_json(playoff_catalog, file.path(CACHE_DIR, "playoff_series_matchups.json"), pretty = TRUE, auto_unbox = TRUE)

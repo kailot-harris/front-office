@@ -23,5 +23,20 @@ export interface ClutchProfile {
   clutchFgPct: number | null;
   clutchScoringPlays: number | null;
   clutchPpp: number | null;
+  // ZS-1 percentile and z fields (front-office#384). pending_335 today (no
+  // clutch split-half curve), so always null. Block:
+  // clutch_leverage_metrics.standard_scores.json.
+  clutchFgPctPercentileLeague?: number | null;
+  clutchFgPctZLeague?: number | null;
+  clutchFgPctPercentilePosition?: number | null;
+  clutchFgPctZPosition?: number | null;
+  clutchPppPercentileLeague?: number | null;
+  clutchPppZLeague?: number | null;
+  clutchPppPercentilePosition?: number | null;
+  clutchPppZPosition?: number | null;
+  clutchPointsPercentileLeague?: number | null;
+  clutchPointsZLeague?: number | null;
+  clutchPointsPercentilePosition?: number | null;
+  clutchPointsZPosition?: number | null;
   provenance: string;
 }

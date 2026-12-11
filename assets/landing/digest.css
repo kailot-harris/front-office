@@ -48,8 +48,21 @@
   margin-left: auto; font-size: var(--fo-text-xs); white-space: nowrap;
   color: var(--fo-accent); text-decoration: underline; text-underline-offset: 2px;
 }
-.dg-replay:hover { text-decoration-thickness: 2px; }
 .dg-live-link { font-weight: 600; }
+/* Whole-row click (front-office#417): the matchup text is the row's one link and its ::after
+   covers the row. Links inside the row ("How this is computed") sit above it. Focus shows on
+   the whole row. */
+.dg-row-click { position: relative; }
+.dg-row-link { color: inherit; text-decoration: none; }
+.dg-row-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--fo-radius-sm); }
+.dg-row-link:focus-visible { outline: none; }
+.dg-row-link:focus-visible::after { outline: var(--fo-focus-width) solid var(--fo-accent); outline-offset: 2px; }
+.dg-row-click:hover .dg-row-link { text-decoration: underline; text-underline-offset: 2px; }
+.dg-row-click:hover .dg-replay { text-decoration-thickness: 2px; }
+.dg-row-click .dg-wp-how { position: relative; z-index: 1; }
+@media (forced-colors: active) {
+  .dg-row-link:focus-visible::after { outline-color: Highlight; }
+}
 .dg-hit { color: var(--fo-success); }
 .dg-miss { color: var(--fo-danger); }
 .dg-muted { color: var(--fo-text-muted); }
@@ -80,4 +93,34 @@
   background: var(--fo-accent); color: var(--fo-on-accent);
   padding: var(--fo-space-2) var(--fo-space-3); border-radius: var(--fo-radius);
   font-family: var(--fo-font-sans); text-decoration: none;
+}
+
+/* Live cards (front-office#351-#353): live win probability, sparkline, "How this is computed".
+   The sparkline rules match shared-ui/WpSparkline.tsx (WP_SPARKLINE_CSS): --fo-* tokens only. */
+.dg-row-wp { flex-wrap: wrap; row-gap: var(--fo-space-1); }
+.dg-row-wp > .dg-wp, .dg-row-wp > .dg-wp-none { flex: 1 0 100%; }
+.dg-wp {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--fo-space-3);
+  font-size: var(--fo-text-xs); color: var(--fo-text-muted);
+}
+.dg-wp-figure { color: var(--fo-text); }
+.dg-wp-how {
+  display: inline-flex; align-items: center; min-height: 24px;
+  color: var(--fo-accent); text-decoration: underline; text-underline-offset: 2px;
+}
+.dg-wp-how:hover { text-decoration-thickness: 2px; }
+.dg-row[data-card-phase="final-unpublished"] .dg-sub { color: var(--fo-text-muted); }
+.fo-wp-spark { display: inline-flex; align-items: center; vertical-align: middle; line-height: 1; }
+.fo-wp-spark svg { display: block; overflow: visible; }
+.fo-wp-spark .fo-wp-spark-line { fill: none; stroke: var(--fo-accent); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.fo-wp-spark .fo-wp-spark-mid { stroke: var(--fo-border); stroke-width: 1; stroke-dasharray: 2 2; }
+.fo-wp-spark-collecting { color: var(--fo-text-muted); font-size: var(--fo-text-xs); }
+.fo-wp-spark .fo-wp-spark-sr {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+@media (forced-colors: active) {
+  .fo-wp-spark .fo-wp-spark-line { stroke: CanvasText; }
+  .fo-wp-spark .fo-wp-spark-mid { stroke: GrayText; }
+  .fo-wp-spark-collecting { color: CanvasText; }
 }

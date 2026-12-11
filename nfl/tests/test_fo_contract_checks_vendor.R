@@ -35,7 +35,9 @@ EXPECTED_FILES <- c(
   "schemas/forecast_ledger.schema.json",
   "schemas/forecast_ledger_corrections.schema.json",
   "schemas/player_wpa.schema.json",
-  "schemas/wpa_game.schema.json"
+  "schemas/wpa_game.schema.json",
+  "scripts/standard_scores_check.mjs",
+  "schemas/standard_scores.schema.json"
 )
 
 hash_problems <- function(dir) {
@@ -53,7 +55,7 @@ hash_problems <- function(dir) {
 m <- fromJSON(file.path(VENDOR, "manifest.json"), simplifyVector = FALSE)
 ok("manifest names kailot-harris/front-office", identical(m$repository, "kailot-harris/front-office"))
 ok("manifest pins a full 40-character commit", is.character(m$commit) && grepl("^[0-9a-f]{40}$", m$commit))
-ok("manifest lists exactly the six vendored files", setequal(names(m$files), EXPECTED_FILES))
+ok("manifest lists exactly the eight vendored files", setequal(names(m$files), EXPECTED_FILES))
 ok("every manifest hash is a sha256", all(grepl("^[0-9a-f]{64}$", unlist(m$files))))
 
 probs <- hash_problems(VENDOR)

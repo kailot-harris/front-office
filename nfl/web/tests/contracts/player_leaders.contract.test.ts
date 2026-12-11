@@ -13,6 +13,7 @@ import path from 'path';
 import { z } from 'zod';
 import { REPO_WEB_ROOT, loadRaw } from '../helpers/datasets';
 import type { PlayerLeadersPayload } from '../../lib/playerLeadersTypes';
+import { standardScoresBlockSchema } from './schemas';
 
 const FILE = 'player_leaders.json';
 const ymd = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -30,6 +31,13 @@ const row = z
     sample: z.number().nonnegative().nullable(),
     required: z.number().nonnegative().nullable(),
     team_games_played: z.number().int().min(1).max(17),
+    // Percentile and z-score fields (front-office#386).
+    key: z.string().min(1),
+    position_group: z.enum(['QB', 'RB', 'WR', 'TE', 'DL', 'LB', 'DB']).nullable().optional(),
+    percentile_league: z.number().gt(0).lt(100).nullable(),
+    z_league: z.number().finite().nullable(),
+    percentile_position: z.number().gt(0).lt(100).nullable(),
+    z_position: z.number().finite().nullable(),
   })
   .strict();
 
@@ -103,9 +111,18 @@ const payloadSchema = z
         minimums: z.array(minimumRow),
         diagnostics: z.record(z.union([z.number(), z.string(), z.null()])),
         nulls: z.string(),
+        percentiles_and_z_scores: z.string().min(1),
+        position_groups: z
+          .object({
+            groups: z.array(z.string()),
+            mapping: z.array(z.object({ group: z.string(), positions: z.array(z.string()).min(1) }).strict()),
+            text: z.string().min(1),
+          })
+          .strict(),
       })
       .strict(),
     sources: z.record(z.string()),
+    standard_scores: standardScoresBlockSchema,
   })
   .strict();
 
@@ -260,5 +277,40 @@ describe('ranking, notes and empty cards', () => {
     const text = JSON.stringify(data).toLowerCase();
     expect(text).not.toMatch(/\b(betting odds|odds-on|american_odds|decimal_odds|fractional_odds|market_odds|implied_probability|spreads?|wagers?|betting|sportsbook|moneyline)\b/);
     expect(text).not.toMatch(/methodology|https?:\/\//);
+  });
+});
+
+describe('percentile and z-score fields (front-office#386)', () => {
+  const full = data as PlayerLeadersPayload & {
+    standard_scores: z.infer<typeof standardScoresBlockSchema>;
+    methods: { position_groups: { groups: string[]; mapping: { group: string; positions: string[] }[] } };
+  };
+  const block = full.standard_scores;
+
+  it('the block lists every card, and each row repeats its card key', () => {
+    expect(Object.keys(block.stats).sort()).toEqual(data.cards.map((c) => c.key).sort());
+    for (const c of data.cards) for (const r of c.leaders) expect((r as unknown as { key: string }).key, c.key).toBe(c.key);
+  });
+
+  it('only ranked stats publish a figure, and a figure needs a qualified group of 10', () => {
+    for (const c of data.cards) {
+      const meta = block.stats[c.key];
+      for (const r of c.leaders as unknown as Record<string, unknown>[]) {
+        const has = ['percentile_league', 'z_league', 'percentile_position', 'z_position'].some((f) => r[f] !== null);
+        if (meta.status !== 'ranked') expect(has, `${c.key} ${r.player}`).toBe(false);
+        if (r.percentile_position !== null) {
+          const g = r.position_group as string;
+          expect((meta.peer_groups.position as Record<string, number> | undefined)?.[g] ?? 0, `${c.key} ${g}`).toBeGreaterThanOrEqual(10);
+        }
+      }
+    }
+  });
+
+  it('publishes the DL / LB / DB mapping (owner decision 6)', () => {
+    const m = Object.fromEntries(full.methods.position_groups.mapping.map((x) => [x.group, x.positions]));
+    expect(full.methods.position_groups.groups).toEqual(['QB', 'RB', 'WR', 'TE', 'DL', 'LB', 'DB']);
+    expect(m.LB).toContain('OLB');
+    expect(m.DL).toEqual(expect.arrayContaining(['DE', 'DT', 'NT', 'EDGE']));
+    expect(m.DB).toEqual(expect.arrayContaining(['CB', 'S', 'FS', 'SS']));
   });
 });

@@ -44,7 +44,7 @@ after(async () => {
   server?.kill();
 });
 
-async function open({ storage = {}, js = true, reducedMotion = 'no-preference', failSport = null } = {}) {
+async function open({ storage = {}, js = true, reducedMotion = 'no-preference', failSport = null, time = null, nbaDigest = null } = {}) {
   const context = await browser.newContext({ javaScriptEnabled: js, reducedMotion });
   await context.addInitScript((o) => {
     if (sessionStorage.getItem('seeded')) return;   // seed once, so reloads keep later changes
@@ -54,7 +54,8 @@ async function open({ storage = {}, js = true, reducedMotion = 'no-preference', 
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.clock.setFixedTime(new Date(`${SLATE}T19:00:00-05:00`));
+  await page.clock.setFixedTime(time || new Date(`${SLATE}T19:00:00-05:00`));
+  if (nbaDigest) await page.route('**/nba/data/landing_digest.json', (r) => r.fulfill({ json: nbaDigest }));
   await page.route('https://site.api.espn.com/**', (r) => r.abort('failed'));
   if (failSport) await page.route(`**/${failSport}/data/landing_digest.json`, (r) => r.fulfill({ status: 500, body: 'x' }));
   await page.goto(URL_);
@@ -187,4 +188,26 @@ test('reduced motion: hovering a card shows the still and never requests the loo
     await page.locator('.card[data-sport="nba"] .card-trophy img').scrollIntoViewIfNeeded();
     assert.ok(await page.locator('.card[data-sport="nba"] .card-trophy img').evaluate((i) => i.complete && i.naturalWidth > 0));
   } finally { await context.close(); }
+});
+
+test('rolled-over NBA slate (front-office#417): the board and the welcome still render from FODigest', async () => {
+  const nba = JSON.parse(readFileSync(join(here, 'fixtures', 'landing', 'nba', 'landing_digest.json'), 'utf8'));
+  nba.today.forEach((g, i) => Object.assign(g, { status: 'final', final: true, home_score: 100 + i, away_score: 90, hit: true }));
+  const next = new Date(new Date(`${SLATE}T12:00:00Z`).getTime() + 86400000).toISOString().slice(0, 10);
+  const time = new Date(`${next}T01:00:00-05:00`);
+  const board = await open({ storage: { 'fo-visited': '1', 'fo-teams': fixture('board_one_team') }, time, nbaDigest: nba });
+  try {
+    // The Today list keeps an empty NBA heading; the slate is under Yesterday.
+    assert.equal(await board.page.locator('#dg-today-body .dg-group[data-sport="nba"]').getAttribute('data-rolled-over'), 'true');
+    assert.equal(await board.page.locator('#dg-yesterday-body .dg-group[data-sport="nba"] li').count(), nba.today.length);
+    // The board card still shows the team's slate game (FODigest.todayGamesLive is unchanged).
+    await board.page.locator('#lp-board-cards .lp-bc[data-state="games"]').waitFor();
+    assert.match(await board.page.locator('#lp-board-cards .lp-bc').innerText(), /SAC 90, LAL 108/);
+    assert.deepEqual(board.errors, []);
+  } finally { await board.context.close(); }
+  const welcome = await open({ time, nbaDigest: nba });
+  try {
+    await welcome.page.locator('#lp-example[data-example="live"]').waitFor();
+    assert.deepEqual(welcome.errors, []);
+  } finally { await welcome.context.close(); }
 });

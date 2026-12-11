@@ -11,6 +11,8 @@ import type { PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
 import { DataFreshness, payloadGeneratedAt } from '@/components/DataFreshness';
 import { DATA_SOURCES } from '@/lib/dataSources';
 import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
+import { ScoreViewProvider } from '@/components/ScoreViewContext';
+import { ScoreViewSwitcher } from '@/components/ScoreViewSwitcher';
 
 function getPlayerLeaders(): PlayerLeadersPayload | null {
   try {
@@ -66,11 +68,16 @@ export default function PlayersPage() {
         <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-sky-400 via-sky-500/40 to-transparent" />
       </div>
 
-      <PlayerDetailProvider>
-        <LeagueLeadersPanel data={leaders} />
+      {/* Raw / Percentile / z-score (front-office#385): one view for the leader cards,
+          the table and the player panel; raw is the default and renders as before. */}
+      <ScoreViewProvider>
+        <ScoreViewSwitcher />
+        <PlayerDetailProvider>
+          <LeagueLeadersPanel data={leaders} />
 
-        <PlayersClient players={players} />
-      </PlayerDetailProvider>
+          <PlayersClient players={players} />
+        </PlayerDetailProvider>
+      </ScoreViewProvider>
     </div>
   );
 }

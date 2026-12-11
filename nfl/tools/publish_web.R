@@ -64,8 +64,8 @@
 #      WEB_DATA_LIFECYCLES ("live" | "season_final" | "archived"), and any
 #      "season_final" entry carries its freeze metadata and still matches its
 #      frozen_sha256. Any file with no or unknown lifecycle FAILS.
-#   J  aggregator gates 5 and 6 (front-office#357) - runs the aggregator's own
-#      forecast-ledger check and Win Probability Added check, vendored at a
+#   J  aggregator gates 5, 6 and 7 (front-office#357, #381) - runs the aggregator's own
+#      forecast-ledger, Win Probability Added and standard-scores checks, vendored at a
 #      pinned commit under tools/fo-contract-checks/, against this checkout.
 #      NOT fatal for the rest of the payload: a failing forecast_ledger.json,
 #      or a failing player_wpa.json + wpa_games/, is put back to its last
@@ -982,8 +982,9 @@ if (file.exists(file.path("tools", "write_data_manifest.R"))) {
 }
 
 # ------------------------------------------------------------------------------
-# ASSERTION J - aggregator gates 5 (forecast ledger) and 6 (Win Probability
-# Added), run here first (front-office#357).
+# ASSERTION J - aggregator gates 5 (forecast ledger), 6 (Win Probability
+# Added) and 7 (standard scores, front-office#381/#386), run here first
+# (front-office#357).
 #
 # The aggregator's deploy runs these two checks over all four sports as hard
 # gates, so one sport's bad ledger row or WPA rounding slip used to block the
@@ -1024,7 +1025,22 @@ if (file.exists(file.path("tools", "write_data_manifest.R"))) {
          paths = file.path(data_dir, "forecast_ledger.json")),
     list(key = "wpa", label = "Win Probability Added (aggregator gate 6)",
          script = "wpa_check.mjs",
-         paths = c(file.path(data_dir, "player_wpa.json"), file.path(data_dir, "wpa_games")))
+         paths = c(file.path(data_dir, "player_wpa.json"), file.path(data_dir, "wpa_games"))),
+    # Gate 7 (front-office#381/#386): every published file carrying a
+    # standard_scores block, with its sidecar. The vendored check only takes a
+    # front-office root, so it runs through the local --sport/--repo wrapper
+    # (tools/fo-contract-checks/standard_scores_repo_check.mjs, one folder up
+    # from scripts/). The paths are restored together, so a file and its block
+    # never come from different runs. player_leaders.json and
+    # player_qb_profiles.json are WEB_DATA_FILES members: a restored copy
+    # carries an older generated_at, so F then blocks the publish (loudly).
+    list(key = "standard_scores", label = "standard scores (aggregator gate 7)",
+         script = "../standard_scores_repo_check.mjs",
+         paths = file.path(data_dir, c("player_leaders.json",
+                                       "player_qb_profiles.json", "player_qb_profiles.standard_scores.json",
+                                       "clutch_leverage_metrics.json", "clutch_leverage_metrics.standard_scores.json",
+                                       "passing_index.json", "passing_index.standard_scores.json", "passing",
+                                       "player_dna_profiles.json")))
   )
 }
 
@@ -1101,7 +1117,7 @@ if (file.exists(file.path("tools", "write_data_manifest.R"))) {
                                                                   format(Sys.time(), "%Y%m%d-%H%M%S")),
                                        run_check = .pw_run_fo_check) {
   res <- function(pass, fatal, summary, detail, reverted = character(0)) {
-    list(id = "J", name = "aggregator gates 5 + 6 (forecast ledger, Win Probability Added)",
+    list(id = "J", name = "aggregator gates 5 + 6 + 7 (forecast ledger, Win Probability Added, standard scores)",
          pass = pass, fatal = fatal, summary = summary, detail = detail, reverted = reverted)
   }
   if (is.na(repo_root)) return(res(FALSE, TRUE, "no git repo - cannot verify",

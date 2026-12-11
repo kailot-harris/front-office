@@ -44,7 +44,7 @@ on:
     - cron: '30 13 * * *'
     # Slots B (22:30 UTC) and C (05:30 UTC) crons were removed because GitHub
     # Actions schedule runners run 5-6 hours late. Workstation Task Scheduler
-    # handles Slots B (18:00 local) and C (01:00 local) unattended via
+    # handles Slots B (18:00 local) and C (02:00 local) unattended via
     # tools/run_refresh_slot.ps1 which directly dispatches this workflow with
     # -f sports="mlb nfl nba wnba" -f deploy=true.
   workflow_dispatch:

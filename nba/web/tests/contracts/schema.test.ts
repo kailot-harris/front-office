@@ -36,6 +36,7 @@ import {
   PlayerCatalogEntrySchema,
   ShotsMetadataSchema,
   LeaderMethodologySchema,
+  HalftimeComebacksSchema,
   PlayerShotDataSchema,
   MatchupsDatasetSchema,
   MomentumMethodologySchema,
@@ -169,6 +170,10 @@ describe('Strict Zod schema contracts against public/data/*.json', () => {
 
   it('momentum_methodology.json matches MomentumMethodologySchema', () => {
     assertValid(MomentumMethodologySchema, readJsonFile('momentum_methodology.json'), 'momentum_methodology.json');
+  });
+
+  it('halftime_comebacks.json matches HalftimeComebacksSchema', () => {
+    assertValid(HalftimeComebacksSchema, readJsonFile('halftime_comebacks.json'), 'halftime_comebacks.json');
   });
 
   it('leader_methodology.json matches LeaderMethodologySchema', () => {

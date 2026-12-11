@@ -108,6 +108,11 @@ cache/team_stats_cache.rds
 cache/prediction_accuracy_log.rds
 cache/xgboost_shap_model.rds
 cache/xgboost_game_shap_*.rds
+# Rewritten by every daily run (accuracy_governance.R, build_clutch_dataset.R) and
+# never committed by publish_web.R, so they were stashed by schedule_publish.bat
+# on every publish (front-office#399 triage, 2026-12-10).
+cache/accuracy_governance.rds
+cache/clutch_leverage_metrics.rds
 
 # Player DNA season caches (NFL #78): rebuilt by build_player_dna_dataset.R, never committed
 cache/nfl_ngs_*_*.rds

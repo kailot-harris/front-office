@@ -11,6 +11,7 @@ import path from 'path';
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import { DATA_DIR } from '../helpers/datasets';
+import { StandardScoresBlockSchema, ssPercentile, ssZ } from './schemas';
 
 const FILE = path.join(DATA_DIR, 'player_leaders.json');
 const RAW = fs.readFileSync(FILE, 'utf-8');
@@ -62,6 +63,11 @@ const RowSchema = z
     sample: z.number().nonnegative(),
     required: z.number().nonnegative(),
     team_games_played: z.number().int().positive(),
+    key: z.string().min(1).optional(),
+    percentile_league: ssPercentile.optional(),
+    z_league: ssZ.optional(),
+    percentile_position: ssPercentile.optional(),
+    z_position: ssZ.optional(),
   })
   .strict();
 
@@ -143,6 +149,7 @@ const PayloadSchema = z
         pitchers: z.record(z.array(z.union([z.string(), z.number(), z.null()]))),
       })
       .strict(),
+    standard_scores: StandardScoresBlockSchema.optional(),
   })
   .strict();
 

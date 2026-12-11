@@ -837,6 +837,24 @@ run_web_export <- function(season = 2026, n_sims = 1000L, out_dir = file.path(ML
 
   jsonlite::write_json(team_projections,   f_teams,   pretty = TRUE, auto_unbox = TRUE)
   jsonlite::write_json(players_payload,    f_players, pretty = TRUE, auto_unbox = TRUE)
+  # Percentiles and z-scores (ZS-1, front-office#385): per-meaning projection
+  # fields on each row, block in projections_season_players.standard_scores.json.
+  # Peer groups come from the leader cards (player_leaders.json). Non-fatal.
+  tryCatch({
+    ss_env <- new.env(parent = globalenv())
+    sys.source(file.path(PROJECT_DIR, "R", "standard_scores.R"), envir = ss_env)
+    sys.source(file.path(PROJECT_DIR, "R", "players_hub_standard_scores.R"), envir = ss_env)
+    f_leaders <- file.path(out_dir, "player_leaders.json")
+    if (file.exists(f_leaders)) {
+      ss_env$attach_projection_standard_scores_file(f_players, f_leaders)
+    } else {
+      log_warn("projection standard scores skipped: no player_leaders.json for peer groups",
+               script = .LOG_SCRIPT)
+    }
+  }, error = function(e) {
+    log_warn(sprintf("projection standard scores failed non-fatally: %s", conditionMessage(e)),
+             script = .LOG_SCRIPT)
+  })
   jsonlite::write_json(metadata_obj,       f_meta,    pretty = TRUE, auto_unbox = TRUE)
   jsonlite::write_json(diagnostics_obj,    f_diag,    pretty = TRUE, auto_unbox = TRUE, na = "null")
   jsonlite::write_json(postseason_ops_obj, f_ops,     pretty = TRUE, auto_unbox = TRUE)

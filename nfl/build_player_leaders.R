@@ -36,6 +36,19 @@
 # the impact card (total EPA, model-based: 09:00 pipeline only). This file loads
 # jsonlite and base R only; nflreadr is used only by ldr_load_inputs_pipeline().
 #
+# STANDARD SCORES (ZS-1, front-office#386; convention docs/zscore-convention.md
+# 3.1-3.6 on front-office#344): every leader row also carries key,
+# position_group, percentile_league, z_league, percentile_position and
+# z_position, computed by R/standard_scores.R (through R/players_standard_scores.R)
+# over every candidate of the card whose sample reaches the stat's ranked
+# minimum (split-half r >= 0.7 in docs/research/leader_reliability_study_results.json;
+# a season minimum equals that per-half n). That pool is not the card's own
+# (owner) minimum and not only the top 10. Stats that are not ranked (early
+# read, hidden, or pending_335 with no study curve) publish null for everyone.
+# The file carries one top-level `standard_scores` block and the published
+# position mapping in methods.position_groups (owner decision 6). No existing
+# key or value changes.
+#
 # Usage:
 #   Rscript build_player_leaders.R              # build and write
 #   source("build_player_leaders.R")            # definitions only, no writes
@@ -44,6 +57,14 @@
 
 suppressPackageStartupMessages(library(jsonlite))
 if (!exists("WEB_JSON_PLAYER_LEADERS") || !exists("LEADERS_STUDY_SOURCE_COMMIT")) source("config.R")
+# Percentile and z-score convention ZS-1 (front-office#386): pure helpers, looked
+# up under PROJECT_DIR and the working directory.
+local({
+  f <- file.path(unique(c(if (exists("PROJECT_DIR")) PROJECT_DIR, getwd())), "R", "players_standard_scores.R")
+  f <- f[file.exists(f)]
+  if (!length(f)) stop("build_player_leaders.R: cannot find R/players_standard_scores.R", call. = FALSE)
+  sys.source(f[1], envir = globalenv())
+})
 
 `%||%` <- function(a, b) if (is.null(a)) b else a
 
@@ -150,6 +171,56 @@ ldr_required <- function(minimum, team_games_played, base = LEADERS_FULL_SEASON_
 nz <- function(x) !is.na(x) & x == 1
 
 # ------------------------------------------------------------------------------
+# Standard scores (ZS-1, front-office#386)
+# ------------------------------------------------------------------------------
+# Declared z_type and study curve per card come from the helper's inventory
+# table (ss_nfl_players_hub_stats(), docs/zscore-inventory/nfl.md F-034..F-053),
+# never retyped here. Peer groups per card group (inventory "Peer" column):
+# passing cards rank quarterbacks, rushing / receiving / impact cards the four
+# offensive groups, defense cards DL / LB / DB. Everyone also gets the league line.
+LDR_SS_POSITIONS <- list(passing = "QB", rushing = SS_NFL_OFFENCE, receiving = SS_NFL_OFFENCE,
+                         impact = SS_NFL_OFFENCE, defense = SS_NFL_DEFENCE)
+LDR_SS_FIELDS <- c("percentile_league", "z_league", "percentile_position", "z_position")
+
+ldr_ss_spec <- function(key) {
+  hub <- ss_nfl_players_hub_stats()
+  row <- hub[hub$file == "player_leaders.json" & hub$key == key, , drop = FALSE]
+  if (nrow(row) != 1L) stop("build_player_leaders: no inventory row for card ", key, call. = FALSE)
+  row
+}
+
+# Percentile / z for every candidate of one card (rates: fraction value, logit n
+# = the card's sample), and the card's block entry. cand needs value, sample and
+# position_group. Returns list(scores = data.frame aligned with cand, meta).
+ldr_standard_scores <- function(st, cand, ss = ps_minimums()) {
+  spec <- ldr_ss_spec(st$key)
+  n <- if (is.null(cand)) 0L else nrow(cand)
+  res <- ps_score_stat(
+    x = if (n) cand$value else numeric(0),
+    position = if (n) cand$position_group else character(0),
+    sample = if (n) cand$sample else numeric(0),
+    study_key = spec$study_key, declared = spec$z_type, lower_is_better = st$lower_is_better,
+    sample_unit = st$unit, positions = LDR_SS_POSITIONS[[st$group]], ss = ss)
+  list(scores = res$scores, meta = res$meta)
+}
+
+# Cards -> list(cards without the internal ss_meta, stats = key -> block entry).
+# A card without ss_meta (copied through from the published file by the evening
+# refresh) takes its entry from `prev_stats`, else an entry with no candidates.
+ldr_split_standard_scores <- function(cards, prev_stats = NULL, ss = ps_minimums()) {
+  stats <- list()
+  for (i in seq_along(cards)) {
+    cd <- cards[[i]]
+    meta <- cd$ss_meta
+    if (is.null(meta)) meta <- prev_stats[[cd$key]]
+    if (is.null(meta)) meta <- ldr_standard_scores(LDR_STATS[[cd$key]], NULL, ss)$meta
+    stats[[cd$key]] <- meta
+    cards[[i]]$ss_meta <- NULL
+  }
+  list(cards = cards, stats = stats)
+}
+
+# ------------------------------------------------------------------------------
 # Inputs -> tables (study definitions)
 # ------------------------------------------------------------------------------
 # Regular-season rows of the current season only.
@@ -244,7 +315,7 @@ ldr_rank_rows <- function(df, lower_is_better) {
   df
 }
 
-.ldr_leader_list <- function(df) {
+.ldr_leader_list <- function(df, key) {
   df <- utils::head(df, LDR_TOP_N)
   lapply(seq_len(nrow(df)), function(i) list(
     rank = df$rank[i], player_id = df$player_id[i], player = df$player[i],
@@ -252,12 +323,22 @@ ldr_rank_rows <- function(df, lower_is_better) {
     value = .ldr_round(df$value[i]),
     sample = if (is.na(df$sample[i])) NULL else .ldr_round(df$sample[i], 1L),
     required = if (is.na(df$required[i])) NULL else .ldr_round(df$required[i], 1L),
-    team_games_played = if (is.na(df$team_games_played[i])) NULL else as.integer(df$team_games_played[i])))
+    team_games_played = if (is.na(df$team_games_played[i])) NULL else as.integer(df$team_games_played[i]),
+    key = key,
+    position_group = if (is.na(df$position_group[i])) NULL else df$position_group[i],
+    percentile_league = .ldr_ss_num(df, "percentile_league", i),
+    z_league = .ldr_ss_num(df, "z_league", i),
+    percentile_position = .ldr_ss_num(df, "percentile_position", i),
+    z_position = .ldr_ss_num(df, "z_position", i)))
 }
+
+# One standard-score field of row i (NA, written as null, when absent).
+.ldr_ss_num <- function(df, col, i) if (col %in% names(df)) df[[col]][i] else NA_real_
 
 # Assemble a card. cand: player_id, value, sample, team (+ optional player/position);
 # tg: named team games over the card's games; ident: names/positions.
-ldr_card <- function(st, cand, tg, through, ident, unavailable_reason = NULL, notes = NULL) {
+ldr_card <- function(st, cand, tg, through, ident, unavailable_reason = NULL, notes = NULL,
+                     ss_minimums = ps_minimums()) {
   minimum <- ldr_minimum(st)
   total <- st$kind == "total"
   if (is.null(cand) || !nrow(cand)) cand <- data.frame(player_id = character(0), value = numeric(0),
@@ -271,6 +352,10 @@ ldr_card <- function(st, cand, tg, through, ident, unavailable_reason = NULL, no
   cand$team_games_played <- as.integer(unname(tg[cand$team]))
   cand$required <- if (total) rep(NA_real_, nrow(cand)) else ldr_required(minimum, cand$team_games_played)
   if (total) cand$sample <- rep(NA_real_, nrow(cand))
+  # Standard scores over the whole candidate pool (front-office#386).
+  cand$position_group <- nfl_position_group(cand$position)
+  ss <- ldr_standard_scores(st, cand, ss_minimums)
+  for (f in LDR_SS_FIELDS) cand[[f]] <- ss$scores[[f]]
   missing_value <- !is.finite(cand$value)
   keep <- !missing_value
   if (total) {
@@ -299,7 +384,10 @@ ldr_card <- function(st, cand, tg, through, ident, unavailable_reason = NULL, no
     source = st$source, refresh = st$refresh, formula = st$formula,
     candidates = nrow(cand), qualified_count = nrow(q), excluded_no_value = sum(missing_value),
     notes = notes,
-    leaders = .ldr_leader_list(q))
+    leaders = .ldr_leader_list(q, st$key),
+    # Internal: this card's standard_scores entry; ldr_split_standard_scores()
+    # moves it into the block and drops it from the card.
+    ss_meta = ss$meta)
 }
 
 # Build every card from the inputs. `skip` = keys not to build (refresh: impact).
@@ -507,10 +595,21 @@ ldr_methods <- function(diag = list()) {
     base_games = LEADERS_FULL_SEASON_GAMES,
     minimums = unname(mins),
     diagnostics = diag,
-    nulls = "Values that cannot be supported are null with a reason; nothing is imputed or synthesized.")
+    nulls = "Values that cannot be supported are null with a reason; nothing is imputed or synthesized.",
+    percentiles_and_z_scores = paste0(
+      "Each leader row also carries its percentile and z-score among all qualified players (league) and among ",
+      "qualified players in its position group (front-office#386). A player qualifies once his sample reaches the ",
+      "first size where the leader reliability study's split-half agreement is 0.7 or more; that is not the card's ",
+      "own minimum. Stats that never reach 0.7 (early read or hidden) and stats the study has not measured ",
+      "(pending) publish no percentile or z-score. Each stat's status, z-score type and minimum are in the ",
+      "standard_scores block."),
+    position_groups = ps_position_groups())
 }
 
-ldr_build_payload <- function(cards, diag, sources, now = Sys.time(), season = CURRENT_SEASON) {
+ldr_build_payload <- function(cards, diag, sources, now = Sys.time(), season = CURRENT_SEASON,
+                              prev_standard_scores = NULL) {
+  split <- ldr_split_standard_scores(cards, prev_standard_scores)
+  cards <- split$cards
   thr <- unlist(lapply(cards, `[[`, "through_date"))
   list(
     schema_version = LDR_SCHEMA_VERSION,
@@ -521,7 +620,8 @@ ldr_build_payload <- function(cards, diag, sources, now = Sys.time(), season = C
     groups = LDR_GROUPS,
     cards = unname(cards),
     methods = ldr_methods(diag),
-    sources = sources)
+    sources = sources,
+    standard_scores = ps_block(season, split$stats))
 }
 
 ldr_json_text <- function(payload) {
@@ -651,7 +751,8 @@ ldr_refresh_leaders <- function(path = WEB_JSON_PLAYER_LEADERS, season = CURRENT
     model_keys <- names(Filter(function(s) s$refresh == "pipeline_only", LDR_STATS))
     built <- ldr_build_cards(inp, season, skip = model_keys)
     # Round-trip new cards through JSON so they compare like the file's cards.
-    new_cards <- .ldr_cards_by_key(jsonlite::fromJSON(ldr_json_text(unname(built$cards)), simplifyVector = FALSE))
+    built_split <- ldr_split_standard_scores(unname(built$cards), old$standard_scores$stats)
+    new_cards <- .ldr_cards_by_key(jsonlite::fromJSON(ldr_json_text(built_split$cards), simplifyVector = FALSE))
     keep_old <- model_keys
     if (!is.null(inp$pfr_errors$rush)) keep_old <- c(keep_old, "rush_yac")
     if (!is.null(inp$pfr_errors$def)) keep_old <- c(keep_old, "pressures")
@@ -666,7 +767,10 @@ ldr_refresh_leaders <- function(path = WEB_JSON_PLAYER_LEADERS, season = CURRENT
       "Non-model cards rebuilt by tools/refresh_live_results.R from the nflverse release files at %s",
       "; total EPA%s copied from the 09:00 run"), format(now, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
       if (length(keep_old) > 1) sprintf(" and %s", paste(setdiff(keep_old, model_keys), collapse = ", ")) else "")
-    payload <- ldr_build_payload(unname(new_cards), built$diag, sources, now, season)
+    # Block entries: rebuilt cards from this run, copied cards from the file.
+    payload <- ldr_build_payload(unname(new_cards), built$diag, sources, now, season,
+                                 prev_standard_scores = c(built_split$stats[setdiff(names(built_split$stats), keep_old)],
+                                                          old$standard_scores$stats[intersect(keep_old, names(old$standard_scores$stats %||% list()))]))
     ldr_write_payload(payload, path)
     list(status = "updated", file = path)
   }, error = function(e) list(status = sprintf("error: %s", conditionMessage(e)), file = NULL))

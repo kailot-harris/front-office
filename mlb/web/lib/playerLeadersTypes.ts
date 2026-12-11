@@ -4,6 +4,8 @@
  * Read at build time by app/players/page.tsx and rendered by LeagueLeadersPanel.tsx.
  */
 
+import type { StandardScoresBlock } from '@/components/fo-shared/standardScores';
+
 export type LeaderPositionKey = 'all' | 'IF' | 'OF' | 'C_DH' | 'SP' | 'RP';
 
 export type LeaderGroupKey = 'batting' | 'pitching';
@@ -30,6 +32,17 @@ export interface LeaderRow {
   /** Scaled minimum the player had to reach. */
   required: number;
   team_games_played: number;
+  /** The card key (ZS-1 front-office#385): names the stat the four fields below belong to. */
+  key?: string;
+  /**
+   * Percentile and z-score among every player at the stat's ranked sample minimum
+   * (league) and within the leader-card position group. Null unless the stat is
+   * ranked and the player reached that minimum (and the group has 10 or more).
+   */
+  percentile_league?: number | null;
+  z_league?: number | null;
+  percentile_position?: number | null;
+  z_position?: number | null;
 }
 
 export interface LeaderCard {
@@ -99,4 +112,6 @@ export interface PlayerLeadersPayload {
     batters: Record<string, (string | number | null)[]>;
     pitchers: Record<string, (string | number | null)[]>;
   };
+  /** ZS-1 block for the leader rows' percentile and z fields (front-office#385). */
+  standard_scores?: StandardScoresBlock;
 }
