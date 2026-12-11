@@ -313,8 +313,23 @@ if defined NFL_FF_DONE (
 ) else (
     call "%PROJECT_DIR%\tools\ff_main.bat" "%LOG_FILE%"
     if errorlevel 1 (
-        echo [ERROR] schedule_publish.bat: main could not be fast-forwarded to origin/main. Publish gate NOT run. >> "%LOG_FILE%"
-        exit /b 4
+        if /i "%MODE%"=="publish" (
+            echo [OVERLAP] Fast-forward blocked. Checking whether only regenerated pipeline output overlaps origin/main ^(tools\resolve_publish_overlap.R^). >> "%LOG_FILE%"
+            %RSCRIPT% "tools\resolve_publish_overlap.R" >> "%LOG_FILE%" 2>&1
+            if errorlevel 1 (
+                echo [ERROR] schedule_publish.bat: main could not be fast-forwarded to origin/main. Publish gate NOT run. >> "%LOG_FILE%"
+                exit /b 4
+            ) else (
+                echo [OVERLAP] Resolved. Relaunching to re-run the pipeline on the updated main before the gate, same arguments: %* >> "%LOG_FILE%"
+                set NFL_FF_DONE=1
+                set NFL_PUBLISH_RERUN_PIPELINE=1
+                cmd /c ""%~f0" %*"
+                exit /b !ERRORLEVEL!
+            )
+        ) else (
+            echo [ERROR] schedule_publish.bat: main could not be fast-forwarded to origin/main. Publish gate NOT run. >> "%LOG_FILE%"
+            exit /b 4
+        )
     ) else (
         set FF_AFTER=
         for /f "delims=" %%S in ('git rev-parse HEAD 2^>nul') do set FF_AFTER=%%S
@@ -330,6 +345,25 @@ if defined NFL_FF_DONE (
 REM Each "exit /b" above is the LAST command of its block on purpose: under
 REM "cmd /c", an "exit /b N" followed by more commands in the same block makes
 REM the process exit code 0 instead of N.
+
+REM ------------------------------------------------------------------------------
+REM Overlap re-run. Set only by the relaunch above, after
+REM tools\resolve_publish_overlap.R moved the overlapping pipeline output aside
+REM (backup copy + "publish-overlap <stamp>" stash) and fast-forwarded main. The
+REM upstream copies of those files are older than the morning run, so gate F
+REM would reject them; re-running the whole pipeline on the new main rebuilds
+REM every output consistently and writes a fresh "Pipeline run started." marker.
+REM ------------------------------------------------------------------------------
+if not defined NFL_PUBLISH_RERUN_PIPELINE goto :run_gate
+echo [OVERLAP] Re-running the full pipeline on main=%FF_BEFORE% before the gate: %DATE% %TIME% >> "%LOG_FILE%"
+%RSCRIPT% "run_full_pipeline.R" >> "%LOG_FILE%" 2>&1
+set RERUN_RC=%ERRORLEVEL%
+if not "%RERUN_RC%"=="0" (
+    echo [ERROR] schedule_publish.bat: pipeline re-run after the overlap FAILED with exit code %RERUN_RC%. Publish gate NOT run. >> "%LOG_FILE%"
+    exit /b 1
+)
+echo [OVERLAP] Pipeline re-run finished: %DATE% %TIME% >> "%LOG_FILE%"
+:run_gate
 
 echo ================================================================== >> "%LOG_FILE%"
 echo NFL WEB PUBLISH GATE: %DATE% %TIME% >> "%LOG_FILE%"
