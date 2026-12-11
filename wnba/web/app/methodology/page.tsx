@@ -2,6 +2,8 @@ import React from 'react';
 import { Metadata } from 'next';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
 import { MethodologyPage, MethodologySection, MethodologyLink } from '@/components/MethodologyNotes';
+import { LiveWpMethodology } from '@/components/LiveWpMethodology';
+import { loadLiveWpValidation } from '@/lib/liveWpValidation';
 
 export const metadata: Metadata = {
   title: 'Methodology',
@@ -20,6 +22,7 @@ const SUB_PAGES: { href: string; label: string }[] = [
 ];
 
 export default function MethodologyHubPage() {
+  const liveWp = loadLiveWpValidation();
   return (
     <MethodologyPage
       title="Methodology"
@@ -98,6 +101,10 @@ export default function MethodologyHubPage() {
           <br />
           Vertical: Paint Anchor &amp; Rebound Engine ⟵ Perimeter Guard
         </p>
+      </MethodologySection>
+
+      <MethodologySection id="win-probability" title="In-game win probability">
+        <LiveWpMethodology v={liveWp} />
       </MethodologySection>
 
       <MethodologySection id="gallery" title="Gallery">

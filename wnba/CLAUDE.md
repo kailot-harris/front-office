@@ -1,13 +1,13 @@
 # WNBA Analytics — Working Notes
 
 ## Retired: the control panel
-- **The control panel is retired (2026-11-12, owner decision).** Its code lives in
-  `retired/control_panel/` for reference only. Do not run, extend, fix, test or re-wire it, and do
-  not open issues or plan work against it. If a task or an old note asks for control panel work, the
-  task is out of date: say so and stop.
+- **The control panel is retired (2026-11-12, owner decision) and its code was deleted
+  (2026-12-10, owner decision).** It is in git history only: `git show 5442910:retired/control_panel/`.
+  Do not restore, rebuild or re-wire it, and do not open issues or plan work against it. If a task or
+  an old note asks for control panel work, the task is out of date: say so and stop.
 - Its login code (`auth_utils.R`, `auth_login_module.R`, the login demo/probe and the two auth tests)
-  is retired with it and sits in the same folder. Do not add authentication back without asking the
-  owner.
+  and the local login database `cache/auth_users.sqlite` were deleted with it. Do not add
+  authentication back without asking the owner.
 - There is no Shiny app in this repo any more. `app.R` was retired earlier (issue #142).
 
 ## Betting-term policy
