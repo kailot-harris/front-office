@@ -14,6 +14,7 @@ import { SwitchArrivalNote } from '@/components/SportSwitcher';
 import { FoThemeSwitcher, FO_HEAD_SCRIPT } from '@/components/FoThemeSwitcher';
 import { getStandingsData } from '@/lib/data';
 import { HubTabBar } from '@/components/fo-shared/HubTabs';
+import { SiteSearchHeader } from '@/components/fo-shared/SiteSearch';
 import { SPORT_CONFIG } from '@/lib/foSportConfig';
 
 // Link previews (Discord, X, iMessage) need absolute URLs. metadataBase supplies
@@ -91,6 +92,9 @@ export default function RootLayout({
         </a>
         <Sidebar generatedAt={generated_at} />
         <div className="flex-1 flex flex-col min-w-0 overflow-x-hidden">
+          {/* App header with the shared site search (front-office#318); the index is fetched from the
+              site root (PAGES_BASE_PATH), not this app's /nfl basePath. */}
+          <SiteSearchHeader sport="nfl" siteBase={process.env.PAGES_BASE_PATH ?? ''} />
           <SwitchArrivalNote current="nfl" />
           <main id="main-content" className="flex-1 pb-10">
             {/* Hub tab bar above each page's h1 (front-office#270); hidden outside multi-tab hubs. */}
