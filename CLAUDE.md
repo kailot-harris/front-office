@@ -73,6 +73,16 @@ lives in the front-office aggregator's CLAUDE.md ("Betting-term policy"); keep t
   (override: `WNBA_BACKUP_ROOT`), keeping 30 daily folders. The script header names each file and
   why it is append-only.
 
+## History rows are committed apart from the publish (after NBA_analytics#472)
+- `data/history/*.csv` rows can only be written on their own date, so they must not wait for the
+  publish gate. After the publish step of every live run, `schedule_daily.bat` runs `tools/commit_history.R`, which
+  commits only `data/history` on top of `origin/main` and pushes it, blocked publish or not. It
+  refuses (and commits nothing) if a row already on `main` was changed, other than the newest date's
+  rows or pruned old ones.
+- `tools/backup_accumulated_cache.ps1` also copies `data/history` to the daily backup folder.
+- If you change a history writer or add a history file, update `HISTORY_FILES` in
+  `tools/commit_history.R` and run `tests/test_commit_history.R`.
+
 ## Worktrees: never link to another checkout (incident 2026-11-16, issue #199)
 - Never junction, symlink or hardlink anything (`cache/`, `web/node_modules`, `renv/library`, ...) from a worktree
   into the primary checkout or any other checkout. `git worktree remove` follows the link and deletes the
