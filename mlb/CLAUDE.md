@@ -99,3 +99,14 @@ both jobs then failed and that repo's main stayed red until a follow-up fix.
   main (or the check) in its own PR first, then update this PR from main.
 - Pass the full 40-character head SHA you reviewed. If the head moves, review
   the new commits before merging.
+
+## Live win probability (front-office#419)
+
+MLB live win probability comes from the site's own win-expectancy model
+(inning, half, outs, bases, score), fitted in R. Never ESPN's, MLB's own
+feed, or Statcast win-expectancy columns. The 2026 flow archives are made
+with a fit that holds 2026 out; don't regenerate them with a model that
+includes 2026.
+Records:
+`gh api repos/kailot-harris/front-office/contents/docs/adr/0002-mlb-uses-its-own-live-win-probability-model.md -H "Accept: application/vnd.github.raw"`
+`gh api repos/kailot-harris/front-office/contents/docs/adr/0003-mlb-2026-held-out-of-the-model-fit.md -H "Accept: application/vnd.github.raw"`
