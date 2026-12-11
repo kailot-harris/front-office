@@ -121,6 +121,17 @@
     Refresh the sport repos but do not dispatch the aggregator sync, so nothing
     is published. For debugging a single sport's refresh in isolation.
 
+.PARAMETER Force
+    Run even though this slot already completed successfully within the guard
+    window. For manual re-runs.
+
+.PARAMETER GuardHours
+    The slot guard window in hours (tools/slot_guard.ps1). A full run is
+    skipped, exit 0, when the same slot last succeeded less than this long
+    ago. Negative (default): the slot's own window. 0: no guard. Dry runs and
+    partial runs (-Sports, -SkipSync, -SkipModelRefresh) are never skipped and
+    record nothing.
+
 .EXAMPLE
     # Always do this first -- shows the full plan, changes nothing:
     powershell -NoProfile -File tools\run_refresh_slot.ps1 -Slot C -DryRun
@@ -145,7 +156,11 @@ param(
 
     [switch] $SkipModelRefresh,
 
-    [switch] $HostedRefresh
+    [switch] $HostedRefresh,
+
+    [switch] $Force,
+
+    [double] $GuardHours = -1
 )
 
 Set-StrictMode -Version Latest
@@ -154,6 +169,9 @@ $ErrorActionPreference = 'Stop'
 # Non-interactive git for this run and every child it starts (#330). First,
 # before anything can run git; tools/test_git_noninteractive.ps1 checks that.
 . (Join-Path $PSScriptRoot 'git_noninteractive.ps1')
+
+# Skips a slot that already succeeded recently (see that file).
+. (Join-Path $PSScriptRoot 'slot_guard.ps1')
 
 # --- Configuration -------------------------------------------------------
 
@@ -1182,7 +1200,7 @@ function Sync-SlotRepoAndCheckReexec {
 
     Write-Step "  self-update: fast-forwarded main ($($beforeHead.Substring(0, 7)) -> $($afterHead.Substring(0, 7)))"
     Register-UndeletedDirs -RepoDir $RepoDir -Before $beforeHead -After $afterHead
-    $changedSelf = (& git -C $RepoDir diff --name-only $beforeHead $afterHead -- 'tools/run_refresh_slot.ps1' 2>$null | Out-String).Trim()
+    $changedSelf = (& git -C $RepoDir diff --name-only $beforeHead $afterHead -- 'tools/run_refresh_slot.ps1' 'tools/slot_guard.ps1' 2>$null | Out-String).Trim()
     if ($changedSelf) {
         Write-Step "  self-update: tools/run_refresh_slot.ps1 changed on origin/main; re-executing updated script"
         return $true
@@ -1206,6 +1224,17 @@ if ($MyInvocation.InvocationName -ne '.') {
         $script:CurrentLogFileName = "slot-$Slot-$stamp$reexecSuffix.log"
         Start-Transcript -Path (Join-Path $LogDir $script:CurrentLogFileName) | Out-Null
         $transcribing = $true
+    }
+
+    # Only a full, real run is guarded and recorded. The re-exec'd child does
+    # not check again: its parent already decided to run.
+    $fullRun = (-not $DryRun) -and (-not $SkipSync) -and (-not $SkipModelRefresh) -and (-not $Sports)
+    if ($fullRun -and $env:FRONT_OFFICE_SLOT_REEXEC -ne '1') {
+        $hours = Resolve-SlotGuardHours -Slot $Slot -Hours $GuardHours
+        if (Enter-SlotGuard -Root $WORKSPACE_ROOT -Key $Slot -WindowHours $hours -Force:$Force) {
+            if ($transcribing) { Stop-Transcript | Out-Null }
+            exit 0
+        }
     }
 
     # The re-exec'd child runs under its parent, which already holds the marker.
@@ -1248,6 +1277,10 @@ if ($MyInvocation.InvocationName -ne '.') {
                 -SkipSync:$SkipSync `
                 -SkipModelRefresh:$SkipModelRefresh `
                 -HostedRefresh:$HostedRefresh
+
+            if ($fullRun -and -not $script:SlotFailed) {
+                Set-SlotGuardStamp -Root $WORKSPACE_ROOT -Key $Slot -LogName $script:CurrentLogFileName
+            }
         }
     }
     finally {
