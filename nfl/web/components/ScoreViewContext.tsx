@@ -20,11 +20,9 @@
  * always raw; storage is read in an effect after mount, so the hydrated HTML always
  * matches the prerendered HTML.
  *
- * Launch gate (front-office#386, "nothing visible changes before 2026-12-16"): before
- * SCORE_VIEW_LAUNCH the switcher is not rendered and the stored view is not read, so the
- * page is exactly the raw page even for a visitor who picked a view on another sport.
- * The check runs after mount on the visitor's clock (the static export is always raw),
- * so the switcher appears on its own from that date without a rebuild.
+ * Launch gate: none. The owner removed the 2026-12-16 launch date on 2026-12-11 so the
+ * switcher is live now, as on NBA (SCORE_VIEW_LAUNCH is null). The provider's `launch`
+ * prop still accepts a date, and its tests use one to check the mechanism.
  *
  * The provider also renders the one page-level copy of the outlier marker's CSS, so
  * every marker on the page can use withStyles={false}.
@@ -76,8 +74,8 @@ function writeStoredScoreView(view: ScoreView): void {
   }
 }
 
-/** The switcher and stored view go live at this instant (US Eastern midnight). */
-export const SCORE_VIEW_LAUNCH = '2026-12-16T00:00:00-05:00';
+/** No launch date: the switcher and stored view are live (owner, 2026-12-11). */
+export const SCORE_VIEW_LAUNCH: string | null = null;
 
 /** Whether the score views are live at `now` (null launch: always). */
 export function scoreViewLaunched(now: number, launch: string | null = SCORE_VIEW_LAUNCH): boolean {

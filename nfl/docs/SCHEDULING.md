@@ -565,3 +565,32 @@ the gate; any other dirty file (code, config, docs) is stashed with
 `git stash push -u --pathspec-from-file`. On any branch other than `main` the
 whole tree is stashed and the guard checks out `main`, as before.
 `schedule_daily.bat` is unchanged (stashing everything is correct there).
+
+## Publish fast-forward blocked by a results refresh (front-office orchestrator, 2026-12-11)
+
+The 04:15 run leaves its output uncommitted until the 08:00 publish (#154 above). If a
+`chore(data): refresh finished game results` commit lands on `origin/main` in between and
+changes one of those same files, `tools\ff_main.bat` cannot fast-forward and the publish
+used to stop with exit 4 until someone moved the file aside by hand. That happened on
+2026-12-10 and 2026-12-11. On 12-11 the 04:15 run's own fetch had failed (expired GitHub
+credentials), so it built on a main that was missing the 02:23 refresh.
+
+In `publish` mode the wrapper now calls `tools\resolve_publish_overlap.R` instead of
+stopping. It acts only when main has no commits of its own and every overlapping file
+lies under `PIPELINE_OUTPUT_DIRS`:
+1. It copies the local versions to
+   `%USERPROFILE%\front-office-backups\nfl\publish-overlap-<stamp>\` (or `NFL_BACKUP_ROOT`).
+2. It stashes only those files as `publish-overlap <stamp>`.
+3. It fast-forwards main.
+
+The wrapper then relaunches itself with `NFL_PUBLISH_RERUN_PIPELINE=1`, which re-runs
+`run_full_pipeline.R` on the new main before the gate. A partial fix-up would leave the
+upstream copies older than the run start, and gate F would reject them. The re-run takes
+about 25 minutes, well inside the task's two-hour limit.
+
+These cases still stop with exit 4 and need a person, and the script changes nothing in
+them:
+- a diverged main;
+- an overlap in a history CSV (`PIPELINE_OUTPUT_FILES`) or in any code, config or docs;
+- a fast-forward that failed for another reason;
+- dry-run and strict modes.

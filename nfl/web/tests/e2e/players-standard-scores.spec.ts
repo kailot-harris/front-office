@@ -1,10 +1,8 @@
 /**
  * Percentiles and z-scores on /players (front-office#386), on the static export.
  *
- * - Before the launch date (ScoreViewContext SCORE_VIEW_LAUNCH, 2026-12-16): no switcher,
- *   no figure, even with a view stored by another sport's page.
- * - From the launch date (page clock set after it): the Raw / Percentile / z-score
- *   switcher; the percentile and z views show the published figures on ranked cards
+ * - No launch date (removed by the owner on 2026-12-11): the Raw / Percentile / z-score
+ *   switcher is live; the percentile and z views show the published figures on ranked cards
  *   and "early read" on early-read cards; the choice survives a reload.
  * - axe (WCAG 2.2 AA, serious or critical fails) in the percentile and z views, light
  *   and dark, with a tooltip open.
@@ -23,7 +21,6 @@ const withStatus = (s: string) => DATA.cards.filter((c) => DATA.standard_scores.
 const RANKED = withStatus('ranked')[0];
 const EARLY = withStatus('early_read')[0];
 
-const BEFORE = new Date('2026-12-15T12:00:00-05:00');
 const AFTER = new Date('2026-12-17T12:00:00-05:00');
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -47,15 +44,8 @@ test.describe('percentiles and z-scores on /players', () => {
     expect(EARLY, 'an early-read card with rows').toBeTruthy();
   });
 
-  test('before the launch date: no switcher and no figure, even with a stored view', async ({ page }) => {
-    await open(page, BEFORE, 'percentile');
-    await expect(page.getByTestId('score-view-switcher')).toHaveCount(0);
-    await expect(page.getByTestId('leader-percentile')).toHaveCount(0);
-    await expect(page.getByTestId('leader-early-read')).toHaveCount(0);
-    await expect(page.getByTestId('league-leaders').locator('a')).toHaveCount(0);
-  });
 
-  test('from the launch date: raw by default, then percentile and z views', async ({ page }) => {
+  test('raw by default, then percentile and z views', async ({ page }) => {
     await open(page, AFTER);
     const sw = page.getByTestId('score-view-switcher');
     await expect(sw).toBeVisible();
