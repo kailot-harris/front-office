@@ -6,7 +6,8 @@
    each repo's own `origin`, under `refs/backup/hp-laptop/*`:
    - `branches/<branch>`: local branches with commits that no remote branch,
      tag or PR head contains
-   - `stash/<n>-<slug>`: every stash entry
+   - `stash/<commit>-<slug>`: every stash entry, named by the first 12 characters of
+     its commit so the name doesn't change when newer stashes push it down the list
    - `wip/<worktree>`: uncommitted changes in each worktree, including
      untracked files up to 5 MB. Bigger untracked files are left out and listed
      in the report.
