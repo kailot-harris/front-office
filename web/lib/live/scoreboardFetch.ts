@@ -8,7 +8,10 @@ import { createBudgetFetcher, type BudgetFetcher } from '@/components/fo-shared/
 
 export { LIVE_CREDIT } from '@/components/fo-shared/liveBudget';
 
-/** Muted line shown when the live feed cannot be reached (the published results stay on the page). */
-export const LIVE_DATA_UNAVAILABLE = 'Live data unavailable; showing last published results';
+/**
+ * Muted line shown when the live feed cannot be reached (the published results stay on the page).
+ * The shared wording, the same on every sport and the landing page (front-office#268).
+ */
+export { LIVE_UNAVAILABLE as LIVE_DATA_UNAVAILABLE } from '@/components/fo-shared/liveBudget';
 
 export const liveFetcher: BudgetFetcher = createBudgetFetcher();

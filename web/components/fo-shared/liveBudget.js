@@ -23,6 +23,13 @@
 /** Credit line shown wherever live ESPN data appears. */
 export const LIVE_CREDIT = 'Live scores: ESPN';
 
+/**
+ * The one muted line every live view shows when the ESPN feed fails (front-office#268): the
+ * published rows stay on the page and nothing is logged. Same words on the landing page
+ * (assets/landing/digest.js keeps a copy; tools/test_live_budget.mjs checks they match).
+ */
+export const LIVE_UNAVAILABLE = 'Live scores unavailable; showing last published results';
+
 export const BUDGET = Object.freeze({
   cardMs: 30_000,
   liveMs: 10_000,
