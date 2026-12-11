@@ -19,8 +19,7 @@ const PROJECTIONS = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'projections_
 const BATTER = PROJECTIONS.find(
   (p) => p.player_type === 'Batter' && typeof p.proj_woba_z_position === 'number' && (p.proj_woba_z_position as number) >= 2 && p.is_outlier === true,
 )!;
-/** The switcher goes live on 2026-12-16 (ScoreViewContext SCORE_VIEW_LAUNCH); these run after it. */
-const BEFORE_LAUNCH = new Date('2026-12-15T12:00:00-05:00');
+/** There is no launch date (SCORE_VIEW_LAUNCH is null); the clock is pinned for stable data. */
 const AFTER_LAUNCH = new Date('2026-12-17T12:00:00-05:00');
 const BLOCKING = new Set(['serious', 'critical']);
 const VIEWS = [
@@ -34,8 +33,7 @@ const switcher = (page: Page) => page.getByRole('group', { name: 'Show' });
 
 /**
  * Ready signals for /players, waited for before asserting (busy CI runners,
- * MLB-Analytics#269). The switcher mounts only on the client, after the
- * launch-date check, so its group appearing is the page's ready signal for
+ * MLB-Analytics#269). The switcher's group appearing is the page's ready signal for
  * the view. The player panel renders its body with data-player-id only once
  * the player's files are loaded and joined. waitFor() is bounded by the test
  * timeout, like a navigation; the expect() calls after it keep their 5 s.
@@ -64,19 +62,6 @@ async function findBatter(page: Page) {
 }
 
 test.use({ viewport: { width: 1440, height: 900 } });
-
-test.describe('Players score view switcher before launch', () => {
-  test('before 2026-12-16 /players has no switcher and ignores a stored view', async ({ page }) => {
-    await page.clock.setFixedTime(BEFORE_LAUNCH);
-    await page.addInitScript(() => window.localStorage.setItem('fo:score-view', 'z'));
-    await page.goto('/players/', { waitUntil: 'networkidle' });
-    await expect(page.getByTestId('league-leaders')).toBeVisible();
-    await expect(page.getByTestId('score-view-switcher')).toHaveCount(0);
-    await expect(page.locator('.fo-ss-cell')).toHaveCount(0);
-    await expect(page.getByTestId('leader-z')).toHaveCount(0);
-    await expect(page.getByTestId('players-score-note')).toHaveCount(0);
-  });
-});
 
 test.describe('Players score view switcher', () => {
   test.beforeEach(async ({ page }) => {
