@@ -23,6 +23,8 @@ import {
   type StandardScoreStatMeta,
   type StandardScoreStatus,
 } from '@/components/fo-shared/standardScores';
+// Moved to the shared standardScores.ts with the score-view switcher; re-exported so callers keep this path.
+export { compareNullsLast, leaderCardStatus } from '@/components/fo-shared/standardScores';
 import type { PlayerProjection } from '@/lib/types';
 import type { LeaderCard, LeaderRow, PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
 
@@ -135,12 +137,6 @@ export function isProjectionHeadlineOutlier(row: PlayerProjection, block: Standa
 }
 
 /** Compare two nullable numbers; nulls always last, whatever the order. */
-export function compareNullsLast(a: number | null, b: number | null, order: 'asc' | 'desc'): number {
-  if (a === null && b === null) return 0;
-  if (a === null) return 1;
-  if (b === null) return -1;
-  return order === 'desc' ? b - a : a - b;
-}
 
 // ---------------------------------------------------------------------------
 // Leader cards
@@ -150,13 +146,6 @@ export type LeaderRowWithScores = LeaderRow;
 /** player_leaders.json with its top-level standard_scores block. */
 export type PlayerLeadersWithScores = PlayerLeadersPayload;
 
-/** A card's status in the block; null when the block or its entry is missing (value only). */
-export function leaderCardStatus(
-  cardKey: string,
-  block: StandardScoresBlock | null | undefined,
-): StandardScoreStatus | null {
-  return block?.stats?.[cardKey]?.status ?? null;
-}
 
 const LEADER_DIGITS: Record<LeaderCard['format'], number> = { avg: 3, era: 2, ip: 1, pct: 1, int: 0 };
 
