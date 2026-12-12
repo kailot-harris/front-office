@@ -19,7 +19,7 @@ import {
   dnaIsEmpty,
   type PlayerPayloads,
 } from '@/components/playerDetail/playerDetailData';
-import { ScoreViewProvider } from '@/components/ScoreViewContext';
+import { ScoreViewProvider } from '@/components/fo-shared/ScoreViewContext';
 import { PlayerDetailPanel, PlayerPanelBody } from '@/components/playerDetail/PlayerPanel';
 import { PlayerName, playerPanelHref } from '@/components/playerDetail/PlayerName';
 import { PlayerDetailHost } from '@/components/playerDetail/PlayerDetailContext';

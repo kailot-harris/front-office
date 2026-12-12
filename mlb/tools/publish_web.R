@@ -64,8 +64,7 @@
 #   D  log scan        - surfaces every [WARN] line attributable to
 #      export_web_data.R in the run window. Reporting-only by default, fatal
 #      under --strict-warnings. For MLB the warnings worth reading are the two
-#      non-fatal tryCatch handlers named under A, and the market-provenance
-#      gate's "withheld N/M value bet(s)" line.
+#      non-fatal tryCatch handlers named under A.
 #   F  payload provenance - reads the `generated_at` STAMP INSIDE each payload
 #      that carries one and requires it to be at or after the run start. Added
 #      here, with no NFL counterpart, because the first dry run of this gate
@@ -1071,6 +1070,80 @@ source("config.R")
        pass = pass, fatal = fatal, summary = summary, detail = detail)
 }
 
+# Web dependency guard (front-office#252, ported from NBA_analytics#361). G
+# must run the suite with the packages web/package-lock.json pins. On
+# 2026-12-11 the primary checkout's web/node_modules dated from Oct 28, a
+# merged change had added testing libraries to the lockfile (nothing on the
+# scheduled path ran `npm ci`), the component stage ran 0 tests, and G blocked
+# the 07:00 publish.
+#
+# .pw_web_deps_drift() compares the lockfile's packages with npm's hidden
+# lockfile (node_modules/.package-lock.json, rewritten by every install) and
+# returns one line per difference; empty means in step. Optional packages that
+# are absent were skipped by npm for this platform and are not drift.
+.pw_web_deps_drift <- function(web_dir) {
+  lock_path   <- file.path(web_dir, "package-lock.json")
+  hidden_path <- file.path(web_dir, "node_modules", ".package-lock.json")
+  if (!file.exists(lock_path)) return("web/package-lock.json is absent")
+  if (!file.exists(hidden_path)) return("node_modules/.package-lock.json is absent (no npm install record)")
+  rd <- function(p) tryCatch(jsonlite::fromJSON(p, simplifyVector = FALSE)$packages, error = function(e) NULL)
+  lock <- rd(lock_path); inst <- rd(hidden_path)
+  if (is.null(lock)) return("web/package-lock.json has no readable packages map")
+  if (is.null(inst)) return("node_modules/.package-lock.json has no readable packages map")
+  out <- character(0)
+  for (k in names(lock)) {
+    if (!startsWith(k, "node_modules/")) next
+    want <- lock[[k]]$version
+    have <- inst[[k]]$version
+    name <- sub("^.*node_modules/", "", k)
+    if (is.null(have)) {
+      if (!isTRUE(lock[[k]]$optional)) out <- c(out, sprintf("%s: not installed, lockfile %s", name, want))
+    } else if (!identical(have, want)) {
+      out <- c(out, sprintf("%s: installed %s, lockfile %s", name, have, want))
+    }
+  }
+  out
+}
+
+.pw_npm_ci <- function(web_dir) {
+  old_wd <- getwd(); on.exit(setwd(old_wd), add = TRUE)
+  setwd(web_dir)
+  args <- c("ci", "--no-audit", "--no-fund")
+  out <- if (.Platform$OS.type == "windows") {
+    suppressWarnings(system2("cmd.exe", c("/c", "npm", args), stdout = TRUE, stderr = TRUE))
+  } else {
+    suppressWarnings(system2("npm", args, stdout = TRUE, stderr = TRUE))
+  }
+  st <- attr(out, "status")
+  if (is.null(st)) 0L else as.integer(st)
+}
+
+# Reinstall only when the install is out of step, then re-check. Returns
+# list(ok, detail); detail lines go into G's report either way.
+.pw_ensure_web_deps <- function(web_dir, install = .pw_npm_ci) {
+  drift <- .pw_web_deps_drift(web_dir)
+  if (!length(drift)) {
+    return(list(ok = TRUE, detail = "    [DEPS]    web/node_modules matches package-lock.json"))
+  }
+  shown <- head(drift, 5)
+  more  <- if (length(drift) > 5) sprintf("    [DEPS]    ... and %d more", length(drift) - 5) else character(0)
+  head_lines <- c(sprintf("    [DEPS]    web/node_modules out of step with package-lock.json (%d package(s)); running npm ci",
+                          length(drift)),
+                  paste0("    [DEPS]      ", shown), more)
+  status <- install(web_dir)
+  if (!identical(as.integer(status), 0L)) {
+    return(list(ok = FALSE, detail = c(head_lines,
+      sprintf("    [BLOCK]   npm ci failed (exit %d); the suite would run against the wrong packages", as.integer(status)))))
+  }
+  after <- .pw_web_deps_drift(web_dir)
+  if (length(after)) {
+    return(list(ok = FALSE, detail = c(head_lines,
+      "    [BLOCK]   npm ci finished but node_modules is still out of step:",
+      paste0("    [BLOCK]     ", head(after, 5)))))
+  }
+  list(ok = TRUE, detail = c(head_lines, "    [DEPS]    npm ci done; node_modules now matches package-lock.json"))
+}
+
 .assert_web_contracts <- function(skip = FALSE) {
   if (isTRUE(skip)) {
     return(.pw_contract_result(
@@ -1099,6 +1172,12 @@ source("config.R")
       FALSE, TRUE, "node is not on PATH - cannot verify",
       "    [BLOCK]   the contract suite needs node; install it or pass --skip-contracts"))
   }
+  deps <- .pw_ensure_web_deps(web_dir)
+  if (!isTRUE(deps$ok)) {
+    return(.pw_contract_result(
+      FALSE, TRUE, "web/node_modules does not match package-lock.json - cannot verify",
+      deps$detail))
+  }
 
   old_wd <- getwd()
   on.exit(setwd(old_wd), add = TRUE)
@@ -1113,7 +1192,7 @@ source("config.R")
   start <- grep("TEST SUITE SUMMARY", out, fixed = TRUE)
   tail_lines <- if (length(start)) out[seq(max(start), length(out))] else tail(out, 20)
   tail_lines <- tail_lines[nzchar(trimws(tail_lines))]
-  detail <- paste0("    ", tail_lines)
+  detail <- c(deps$detail, paste0("    ", tail_lines))
 
   counts <- grep("passed", out, fixed = TRUE, value = TRUE)
   counts <- trimws(counts[length(counts)])
@@ -1512,6 +1591,22 @@ source("config.R")
        out = if (is.null(out)) character(0) else as.character(out))
 }
 
+# Rejected copies live in the repo's own logs/ folder (gitignored) and are kept
+# 30 days (owner decision 2026-12-11, front-office#357; the same rule in all
+# four sports).
+.PW_FO_REJECTED_KEEP_DAYS <- 30L
+
+# Delete stamp folders (YYYYmmdd-HHMMSS) under `root` older than `keep_days`.
+# Only folders whose name parses as a stamp are touched. Returns their names.
+.pw_fo_prune_rejected <- function(root, keep_days = .PW_FO_REJECTED_KEEP_DAYS, now = Sys.time()) {
+  if (!dir.exists(root)) return(character(0))
+  dirs <- list.dirs(root, recursive = FALSE, full.names = TRUE)
+  when <- as.POSIXct(basename(dirs), format = "%Y%m%d-%H%M%S", tz = "")
+  old <- dirs[!is.na(when) & as.numeric(difftime(now, when, units = "days")) > keep_days]
+  for (d in old) unlink(d, recursive = TRUE)
+  basename(old)
+}
+
 # Put `paths` (repo-relative) back to HEAD. The current copies go to
 # quarantine_dir first; files HEAD does not have are moved there, not deleted.
 .pw_restore_committed <- function(repo_root, paths, quarantine_dir) {
@@ -1574,6 +1669,14 @@ source("config.R")
   }
   detail <- character(0); parts <- character(0); reverted <- character(0)
   fatal <- FALSE; clean <- TRUE
+  if (isTRUE(restore)) {
+    prune_root <- dirname(quarantine_dir)
+    pruned <- .pw_fo_prune_rejected(prune_root)
+    if (length(pruned)) {
+      detail <- c(detail, sprintf("    [PRUNED]  %d rejected-copy folder(s) older than %d days under %s",
+                                  length(pruned), .PW_FO_REJECTED_KEEP_DAYS, prune_root))
+    }
+  }
   for (ck in .pw_fo_checks(data_dir)) {
     r <- run_check(ck$script, repo_root, sport, checks_dir)
     if (identical(r$status, 0L)) {
@@ -1698,18 +1801,13 @@ source("config.R")
 #
 # Posts the publish gate outcome to MLB_DISCORD_WEBHOOK (with fallback to
 # DISCORD_WEBHOOK_URL, read via Sys.getenv, never hardcoded):
-#   * On success or dry-run pass: active_week, published value-bet count, and
+#   * On success or dry-run pass: active_week and
 #     any exporter [WARN] lines surfaced during the run window.
 #   * On blocked gate: the specific assertion(s) that failed plus any exporter
 #     [WARN] lines.
 # ------------------------------------------------------------------------------
-.pw_value_bet_count <- function() {
-  NA_integer_
-}
-
 .pw_notify_discord <- function(result) {
   webhook_url <- Sys.getenv("MLB_DISCORD_WEBHOOK", Sys.getenv("DISCORD_WEBHOOK_URL", ""))
-  vb_count <- .pw_value_bet_count()
   wk <- if (!is.null(result$slate_published)) result$slate_published$active_week else NA
   warns <- result$exporter_warnings
 
@@ -1741,7 +1839,6 @@ source("config.R")
   fields <- list(
     list(name = "Status", value = sprintf("`%s`", status_label), inline = TRUE),
     list(name = "Active Slate", value = sprintf("`%s`", ifelse(is.na(wk), "<NA>", wk)), inline = TRUE),
-    list(name = "Value Bets Published", value = sprintf("`%s`", ifelse(is.na(vb_count), "<NA>", vb_count)), inline = TRUE),
     list(name = "Fatal Gate Failures", value = failed_text, inline = FALSE),
     list(name = "Held Back (Assertion J)",
          value = if (length(result$fo_contract_reverted))
@@ -1768,8 +1865,8 @@ source("config.R")
   )
 
   if (!nzchar(webhook_url)) {
-    log_info(sprintf("publish_web: MLB_DISCORD_WEBHOOK / DISCORD_WEBHOOK_URL not set; skipping Discord notification (status=%s, slate=%s, value_bets=%s, warnings=%d).",
-                     status_label, ifelse(is.na(wk), "NA", wk), ifelse(is.na(vb_count), "NA", vb_count), length(warns)),
+    log_info(sprintf("publish_web: MLB_DISCORD_WEBHOOK / DISCORD_WEBHOOK_URL not set; skipping Discord notification (status=%s, slate=%s, warnings=%d).",
+                     status_label, ifelse(is.na(wk), "NA", wk), length(warns)),
              script = .PW_LOG_SCRIPT)
     return(invisible(FALSE))
   }
@@ -1968,7 +2065,6 @@ publish_web <- function(dry_run = TRUE,
     stale_payloads = checks[[6]]$stale,
     unstamped_payloads = checks[[6]]$unstamped,
     pending_changes = checks[[3]]$changed,
-    value_bets_published = .pw_value_bet_count(),
     contracts_pass = isTRUE(checks[[7]]$pass),
     manifest_coverage = checks[[9]]$coverage,
     fo_contract_reverted = fo_check$reverted,

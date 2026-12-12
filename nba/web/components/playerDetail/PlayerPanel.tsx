@@ -38,7 +38,7 @@ import {
   type PageScoreStat,
 } from '@/lib/standardScoreDisplay';
 import type { StandardScoresBlock } from '@/components/fo-shared/standardScores';
-import { ScoreCell, useScoreView } from '@/components/ScoreViewContext';
+import { ScoreCell, useScoreView } from '@/components/fo-shared/ScoreViewContext';
 
 const ONE_COL = 'grid-template-columns:repeat(1,minmax(0,1fr))';
 const PANEL_REFLOW_CSS = `

@@ -87,6 +87,18 @@ assert_j <- function(d, restore = TRUE) {
 show <- function(r) cat(paste0("  > ", r$detail, collapse = "\n"), "\n")
 
 # ---- 1. passing files ---------------------------------------------------------
+proot <- tempfile("pw_fo_prune_")
+for (nm in c("20261101-080000", "20261115-080000", "20261205-080000", "notes")) {
+  dir.create(file.path(proot, nm), recursive = TRUE)
+}
+ok("prune: only the stamp folder older than 30 days goes (front-office#357)",
+   identical(.pw_fo_prune_rejected(proot, keep_days = 30L, now = as.POSIXct("2026-12-11 12:00:00")),
+             "20261101-080000"))
+ok("prune: newer stamps and non-stamp folders stay",
+   all(dir.exists(file.path(proot, c("20261115-080000", "20261205-080000", "notes")))))
+ok("prune: a missing folder is fine", length(.pw_fo_prune_rejected(file.path(proot, "absent"))) == 0L)
+unlink(proot, recursive = TRUE)
+
 d <- make_repo()
 writeLines('{"v": 2}', file.path(d, OTHER))           # a regenerated non-ledger payload
 r <- assert_j(d)$res

@@ -1298,6 +1298,22 @@ if (!dir.exists(WEB_MEDIA_DIR)) dir.create(WEB_MEDIA_DIR, recursive = TRUE)
        out = if (is.null(out)) character(0) else as.character(out))
 }
 
+# Rejected copies live in the repo's own logs/ folder (gitignored) and are kept
+# 30 days (owner decision 2026-12-11, front-office#357; the same rule in all
+# four sports).
+.PW_FO_REJECTED_KEEP_DAYS <- 30L
+
+# Delete stamp folders (YYYYmmdd-HHMMSS) under `root` older than `keep_days`.
+# Only folders whose name parses as a stamp are touched. Returns their names.
+.pw_fo_prune_rejected <- function(root, keep_days = .PW_FO_REJECTED_KEEP_DAYS, now = Sys.time()) {
+  if (!dir.exists(root)) return(character(0))
+  dirs <- list.dirs(root, recursive = FALSE, full.names = TRUE)
+  when <- as.POSIXct(basename(dirs), format = "%Y%m%d-%H%M%S", tz = "")
+  old <- dirs[!is.na(when) & as.numeric(difftime(now, when, units = "days")) > keep_days]
+  for (d in old) unlink(d, recursive = TRUE)
+  basename(old)
+}
+
 # Put `rels` back to HEAD: copy what is there now into `quarantine`, check out
 # the HEAD version of each path, and remove files that are new since HEAD (a
 # path absent from HEAD is removed outright). Touches nothing outside `rels`.
@@ -1336,7 +1352,7 @@ if (!dir.exists(WEB_MEDIA_DIR)) dir.create(WEB_MEDIA_DIR, recursive = TRUE)
 .assert_fo_contract_checks <- function(repo_root, restore = TRUE,
                                        checks_dir = .PW_FO_CHECKS_DIR,
                                        node = unname(Sys.which("node")),
-                                       quarantine_root = file.path(PROJECT_DIR, "cache", "fo_contract_rejected"),
+                                       quarantine_root = file.path(PROJECT_DIR, "logs", "fo_contract_rejected"),
                                        previous_base = Sys.getenv("FORECAST_LEDGER_PREVIOUS_BASE", "")) {
   if (is.na(repo_root)) {
     return(.pw_v_result(FALSE, TRUE, "no git repo - cannot run the checks",
@@ -1355,6 +1371,13 @@ if (!dir.exists(WEB_MEDIA_DIR)) dir.create(WEB_MEDIA_DIR, recursive = TRUE)
   stamp <- format(Sys.time(), "%Y%m%d-%H%M%S")
   detail <- character(0); restored <- character(0); kept <- character(0)
   states <- character(0); fatal <- FALSE
+  if (isTRUE(restore)) {
+    pruned <- .pw_fo_prune_rejected(quarantine_root)
+    if (length(pruned)) {
+      detail <- c(detail, sprintf("    [PRUNED]  %d rejected-copy folder(s) older than %d days under %s",
+                                  length(pruned), .PW_FO_REJECTED_KEEP_DAYS, quarantine_root))
+    }
+  }
   show <- function(lines) paste0("      ", utils::head(lines[nzchar(trimws(lines))], 12))
   for (ch in .PW_FO_CHECKS) {
     script <- file.path(checks_dir, ch$script)

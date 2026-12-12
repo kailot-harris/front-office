@@ -413,6 +413,9 @@ export const FEATURE_SPEC_ROUTES: Record<string, string[]> = {
   'players-standard-scores.spec.ts': ['/players'],
   'player-panel.spec.ts': ['/players', '/matchups', '/teams', '/clutch', '/passing', '/player-dna'],
   'rusher-lanes.spec.ts': ['/passing', '/players'],
+  // Header site search (front-office#318), on the pages the spec visits. It is in
+  // the header of every page, so the push to main and the nightly cover it.
+  'site-search.spec.ts': ['/', '/coaches'],
   'team-pages.spec.ts': ['/teams'],
 };
 

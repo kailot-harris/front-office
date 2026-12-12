@@ -11,8 +11,8 @@ import type { PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
 import { DataFreshness, payloadGeneratedAt } from '@/components/DataFreshness';
 import { DATA_SOURCES } from '@/lib/dataSources';
 import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
-import { ScoreViewProvider } from '@/components/ScoreViewContext';
-import { ScoreViewSwitcher } from '@/components/ScoreViewSwitcher';
+import { ScoreViewProvider } from '@/components/fo-shared/ScoreViewContext';
+import { ScoreViewSwitcher } from '@/components/fo-shared/ScoreViewSwitcher';
 
 function getPlayerLeaders(): PlayerLeadersPayload | null {
   try {

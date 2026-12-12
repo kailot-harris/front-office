@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910443",
-  "generated_at": "2026-12-11T07:35:41Z",
+  "generated_at": "2026-12-11T23:26:48Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": -4.78,
-    "predicted_home_win_prob": 0.3529,
-    "sigma_game": 12.6648,
+    "predicted_margin": -4.88,
+    "predicted_home_win_prob": 0.3506,
+    "sigma_game": 12.7186,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -23,8 +23,8 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": -3.09,
-        "detail": "20% Shot/Fatigue blend (UTA -10.24 vs GSW +5.19)"
+        "points": -3.18,
+        "detail": "20% Shot/Fatigue blend (UTA -11.17 vs GSW +4.73)"
       },
       {
         "key": "embeddings",
@@ -43,6 +43,12 @@
         "label": "Schedule & travel",
         "points": 4.55,
         "detail": "GSW fatigue 4.55 minus UTA fatigue 0.00"
+      },
+      {
+        "key": "rounding",
+        "label": "Component rounding",
+        "points": -0.01,
+        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,
@@ -86,16 +92,16 @@
         {
           "feature": "diff_roll_oreb",
           "label": "18-Game Offensive Rebound Diff",
-          "feature_value": -2.0556,
-          "z_score": -0.8947,
+          "feature_value": -2.1111,
+          "z_score": -0.919,
           "shap_log_odds": -0.06455,
           "shap_prob_approx": -0.016
         },
         {
           "feature": "diff_roll_stl",
           "label": "18-Game Steals Diff",
-          "feature_value": -0.1111,
-          "z_score": -0.0639,
+          "feature_value": -0.0556,
+          "z_score": -0.0297,
           "shap_log_odds": -0.04344,
           "shap_prob_approx": -0.0107
         },

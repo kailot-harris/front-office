@@ -1636,13 +1636,24 @@ source("config.R")
        kept = "player_wpa.json")
 )
 
-.pw_fo_quarantine_root <- function() {
-  base <- Sys.getenv("WNBA_BACKUP_ROOT", "")
-  if (!nzchar(base)) {
-    home <- Sys.getenv("USERPROFILE", path.expand("~"))
-    base <- file.path(home, "front-office-backups", "wnba")
-  }
-  file.path(base, "fo_contract_rejected")
+# Rejected copies live in the repo's own logs/ folder (gitignored) and are kept
+# 30 days (owner decision 2026-12-11, front-office#357; the same rule in all
+# four sports). They used to go under %USERPROFILE%\front-office-backups.
+.PW_FO_REJECTED_KEEP_DAYS <- 30L
+
+.pw_fo_quarantine_root <- function(repo_root = getwd()) {
+  file.path(repo_root, "logs", "fo_contract_rejected")
+}
+
+# Delete stamp folders (YYYYmmdd-HHMMSS) under `root` older than `keep_days`.
+# Only folders whose name parses as a stamp are touched. Returns their names.
+.pw_fo_prune_rejected <- function(root, keep_days = .PW_FO_REJECTED_KEEP_DAYS, now = Sys.time()) {
+  if (!dir.exists(root)) return(character(0))
+  dirs <- list.dirs(root, recursive = FALSE, full.names = TRUE)
+  when <- as.POSIXct(basename(dirs), format = "%Y%m%d-%H%M%S", tz = "")
+  old <- dirs[!is.na(when) & as.numeric(difftime(now, when, units = "days")) > keep_days]
+  for (d in old) unlink(d, recursive = TRUE)
+  basename(old)
 }
 
 .pw_v_result <- function(pass, fatal, summary, detail, restored = character(0), kept = character(0)) {
@@ -1724,7 +1735,7 @@ source("config.R")
 .assert_fo_contract_checks <- function(repo_root, restore = TRUE,
                                        checks_dir = .PW_FO_CHECKS_DIR,
                                        node = unname(Sys.which("node")),
-                                       quarantine_root = .pw_fo_quarantine_root(),
+                                       quarantine_root = .pw_fo_quarantine_root(repo_root),
                                        previous_base = Sys.getenv("FORECAST_LEDGER_PREVIOUS_BASE", "")) {
   if (is.na(repo_root)) {
     return(.pw_v_result(FALSE, TRUE, "no git repo - cannot run the checks",
@@ -1743,6 +1754,13 @@ source("config.R")
   stamp <- format(Sys.time(), "%Y%m%d-%H%M%S")
   detail <- character(0); restored <- character(0); kept <- character(0)
   states <- character(0); fatal <- FALSE
+  if (isTRUE(restore)) {
+    pruned <- .pw_fo_prune_rejected(quarantine_root)
+    if (length(pruned)) {
+      detail <- c(detail, sprintf("    [PRUNED]  %d rejected-copy folder(s) older than %d days under %s",
+                                  length(pruned), .PW_FO_REJECTED_KEEP_DAYS, quarantine_root))
+    }
+  }
   show <- function(lines) {
     lines <- utils::head(lines[nzchar(trimws(lines))], 12)
     if (length(lines)) paste0("      ", lines) else character(0)

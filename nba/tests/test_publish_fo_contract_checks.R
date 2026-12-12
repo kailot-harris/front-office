@@ -107,6 +107,19 @@ run_v <- function(repo, restore = TRUE) {
 cat("\n== the vendored copies match their manifest ==\n")
 check(length(.pw_fo_vendor_problems()) == 0L, "tools/fo-contract-checks matches manifest.json")
 
+cat("\n== rejected copies older than 30 days are pruned ==\n")
+proot <- tempfile("pw_fo_prune_")
+now <- as.POSIXct("2026-12-11 12:00:00")
+for (nm in c("20261101-080000", "20261115-080000", "20261205-080000", "notes")) {
+  dir.create(file.path(proot, nm), recursive = TRUE)
+}
+pruned <- .pw_fo_prune_rejected(proot, keep_days = 30L, now = now)
+check(identical(pruned, "20261101-080000"), "only the stamp folder older than 30 days goes")
+check(all(dir.exists(file.path(proot, c("20261115-080000", "20261205-080000", "notes")))),
+      "newer stamps and non-stamp folders stay")
+check(length(.pw_fo_prune_rejected(file.path(proot, "absent"))) == 0L, "a missing folder is fine")
+unlink(proot, recursive = TRUE)
+
 cat("\n== passing files ==\n")
 repo <- new_repo()
 led <- read_json(repo, LEDGER)

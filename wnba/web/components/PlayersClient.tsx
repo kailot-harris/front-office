@@ -29,7 +29,7 @@ import {
   useNearViewport,
   useScoreView,
   type ScoreView,
-} from '@/components/ScoreViewContext';
+} from '@/components/fo-shared/ScoreViewContext';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import { TeamOptions } from '@/components/myTeams/wnbaMyTeams';
