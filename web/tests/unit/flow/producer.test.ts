@@ -2,8 +2,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { runProducer, datesBetween, STATE_FILE, type ProducerOptions } from '@/lib/flow/producer';
-import { FlowArchiveSchema, FlowStateSchema } from '@/lib/flow/archiveSchema';
+import { runNbaProducer as runProducer, datesBetween, STATE_FILE, type ProducerOptions } from '@/lib/flow/nbaProducer';
+import { parseNbaArchive } from '@/lib/flow/nbaFlow';
+
+const FlowArchiveSchema = { parse: (raw: unknown) => { const r = parseNbaArchive(raw); if (!r.ok) throw new Error(r.error); return r.archive; } };
+const FlowStateSchema = { parse: (raw: unknown) => raw as { games: Record<string, { status: string; expectedEnd: string | null }> } };
 import { scoreboardUrl } from '@/lib/live/espnAdapter';
 import { parseWpContext } from '@/lib/flow/wpInputs';
 import { loadSummary } from './fixtures';

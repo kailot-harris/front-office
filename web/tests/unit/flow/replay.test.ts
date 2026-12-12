@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { burstAt, burstEnds, clampIndex, flowPoints, indexAtX, scoreAt, stepBack, stepForward } from '@/lib/flow/replay';
+import { burstAt, burstEnds, clampIndex, flowPoints, indexAtX, scoreAt, stepBack, stepForward } from '@/components/fo-shared/live/flow/replay';
 import { NBA_BURST_GAME_SEC, burstsInPeriod, nbaBurstEnds, nbaBurstOf, nbaGameSec, nbaStatLinesAt, totalBursts } from '@/lib/flow/nbaReplay';
 import { adaptBox } from '@/lib/live/espnAdapter';
 import { archiveOf, loadSummary } from './fixtures';

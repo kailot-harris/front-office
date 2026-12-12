@@ -1,13 +1,16 @@
 /**
- * ESPN summary -> game-flow archive (NBA). Plays come from the live adapter
- * (adaptSummary), so the archive and the live view read plays the same way and in the
- * same order: ESPN feed order, never sequenceNumber. Plays the adapter skips as
- * malformed are left out, and `order` is renumbered to the stored index.
+ * ESPN summary -> game-flow archive rows (NBA's adapter, front-office#430). Plays come from
+ * the live adapter (adaptSummary), so the archive and the live view read plays the same way
+ * and in the same order: ESPN feed order, never sequenceNumber. Plays the adapter skips as
+ * malformed are left out. The shared layer (components/fo-shared/live/flow) numbers the
+ * plays, adds homeWp from the NBA model and the model version, and validates the archive.
  */
 import { z } from 'zod';
 import { adaptSummary, type LivePlay } from '@/lib/live/espnAdapter';
-import { FLOW_SCHEMA_VERSION, FlowArchiveSchema, type FlowArchive, type FlowPlay } from '@/lib/flow/archiveSchema';
-import { playWps } from '@/lib/live/keyMoments';
+import { assembleArchive } from '@/components/fo-shared/live/flow/producer';
+import type { ArchiveRows } from '@/components/fo-shared/live/flow/contracts';
+import { nbaFlowAdapter, nbaModelVersion, nbaWpModel, type FlowArchive } from '@/lib/flow/nbaFlow';
+import { nbaBurstOf, nbaGameSec } from '@/lib/flow/nbaReplay';
 import type { GameWpInputs } from '@/lib/flow/wpInputs';
 
 const HeaderSchema = z.object({
@@ -47,15 +50,11 @@ export function summaryIsFinal(raw: unknown): boolean {
   return t?.state === 'post' && t.completed === true;
 }
 
+export type RowsResult = { ok: true; rows: ArchiveRows } | { ok: false; error: string };
 export type BuildResult = { ok: true; archive: FlowArchive } | { ok: false; error: string };
 
-/**
- * Build and validate the archive for one finished game from its ESPN summary payload.
- * `wp`: the game's win-probability inputs (lib/flow/wpInputs.ts); homeWp is then the live
- * companion's playWps output (possession-aware, as in the live game detail panel) for
- * each play. Without inputs every homeWp and both wpInputs fields are null.
- */
-export function buildNbaArchive(raw: unknown, generatedAt: string, wp: GameWpInputs | null = null): BuildResult {
+/** Archive rows (header and plays, no homeWp) for one finished game from its ESPN summary payload. */
+export function buildNbaArchiveRows(raw: unknown, generatedAt: string): RowsResult {
   const header = HeaderSchema.safeParse((raw as { header?: unknown } | null)?.header);
   if (!header.success) return { ok: false, error: 'summary header failed the schema' };
   if (!summaryIsFinal(raw)) return { ok: false, error: 'game is not final' };
@@ -73,16 +72,11 @@ export function buildNbaArchive(raw: unknown, generatedAt: string, wp: GameWpInp
     const side = t.teamId === homeC.team.id ? 'home' : t.teamId === awayC.team.id ? 'away' : null;
     if (side) for (const p of t.players) names.set(p.id, { name: p.name, side });
   }
-  // Null when the shared model gives no figure (nothing is filled in; the archive then stores no inputs either).
-  const wps = wp
-    ? (playWps(summary.plays, wp.margin, wp.sigma, { params: wp.possession, homeId: homeC.team.id, awayId: awayC.team.id })?.wps ?? null)
-    : null;
-  const sideOf = (teamId: string | null) => (teamId === homeC.team.id ? 'home' : teamId === awayC.team.id ? 'away' : null);
+  const sideOf = (teamId: string | null): 'home' | 'away' | null => (teamId === homeC.team.id ? 'home' : teamId === awayC.team.id ? 'away' : null);
 
-  const plays: FlowPlay[] = summary.plays.map((p: LivePlay, i) => {
+  const plays = summary.plays.map((p: LivePlay) => {
     const extra = RawPlayExtraSchema.safeParse(rawPlays[p.order]);
     return {
-      order: i,
       period: p.period,
       clockSec: p.clockSec,
       wallclock: p.wallclock && Number.isFinite(Date.parse(p.wallclock)) ? new Date(Date.parse(p.wallclock)).toISOString() : null,
@@ -93,7 +87,6 @@ export function buildNbaArchive(raw: unknown, generatedAt: string, wp: GameWpInp
       text: p.text,
       scoring: p.scoring,
       athleteIds: p.athletes,
-      homeWp: wps ? wps[i] : null,
       nba: {
         points: p.points,
         shooting: p.shooting,
@@ -109,21 +102,40 @@ export function buildNbaArchive(raw: unknown, generatedAt: string, wp: GameWpInp
     const n = Number(c.score);
     return c.score != null && Number.isInteger(n) && n >= 0 ? n : fallback;
   };
-  const archive: FlowArchive = {
-    schemaVersion: FLOW_SCHEMA_VERSION,
-    sport: 'nba',
-    gameId: header.data.id,
-    season: header.data.season.year,
-    date: etDate(comp.date),
-    generatedAt,
-    status: 'final',
-    home: { id: homeC.team.id, abbr: homeC.team.abbreviation, name: homeC.team.displayName ?? homeC.team.abbreviation, score: score(homeC, last.homeScore) },
-    away: { id: awayC.team.id, abbr: awayC.team.abbreviation, name: awayC.team.displayName ?? awayC.team.abbreviation, score: score(awayC, last.awayScore) },
-    periods: Math.max(...plays.map((p) => p.period)),
-    wpInputs: { margin: wp && wps ? wp.margin : null, sigma: wp && wps ? wp.sigma : null },
-    plays,
+  return {
+    ok: true,
+    rows: {
+      gameId: header.data.id,
+      season: header.data.season.year,
+      date: etDate(comp.date),
+      generatedAt,
+      home: { id: homeC.team.id, abbr: homeC.team.abbreviation, name: homeC.team.displayName ?? homeC.team.abbreviation, score: score(homeC, last.homeScore) },
+      away: { id: awayC.team.id, abbr: awayC.team.abbreviation, name: awayC.team.displayName ?? awayC.team.abbreviation, score: score(awayC, last.awayScore) },
+      plays,
+    },
   };
-  const check = FlowArchiveSchema.safeParse(archive);
-  if (!check.success) return { ok: false, error: `archive failed the contract: ${check.error.issues[0]?.message ?? 'schema'}` };
-  return { ok: true, archive: check.data };
+}
+
+/** An adapter that only assembles (no feed access): what buildNbaArchive needs from the layer. */
+const assemblyAdapter = (wp: GameWpInputs | null) =>
+  nbaFlowAdapter({
+    scheduleDate: etDate,
+    listGames: async () => ({ ok: false, error: 'not used' }),
+    buildArchive: async () => ({ ok: false, error: 'not used' }),
+    wpInputsFor: () => null,
+    possession: wp?.possession ?? null,
+    gameSec: nbaGameSec,
+    burstOf: nbaBurstOf,
+  });
+
+/**
+ * Build and validate the archive for one finished game from its ESPN summary payload, through
+ * the shared layer: rows from buildNbaArchiveRows, homeWp from the NBA model on the
+ * possession-aware inputs (all null without `wp`), and the model version.
+ */
+export function buildNbaArchive(raw: unknown, generatedAt: string, wp: GameWpInputs | null = null, modelVersion: string = nbaModelVersion(null)): BuildResult {
+  const rows = buildNbaArchiveRows(raw, generatedAt);
+  if (!rows.ok) return rows;
+  const built = assembleArchive(rows.rows, wp ? { margin: wp.margin, sigma: wp.sigma } : null, assemblyAdapter(wp), nbaWpModel(modelVersion));
+  return built.ok ? { ok: true, archive: built.archive as FlowArchive } : built;
 }

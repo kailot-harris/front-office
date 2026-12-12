@@ -11,8 +11,8 @@ import {
   initialGameState,
   median,
   refreshExpectedEnd,
-} from '@/lib/flow/gate';
-import type { FlowMedians } from '@/lib/flow/archiveSchema';
+} from '@/components/fo-shared/live/flow/gate';
+import type { FlowMedians } from '@/components/fo-shared/live/flow/gate';
 import { REGULATION_PERIODS } from '@/lib/gameClock';
 import { archiveOf } from './fixtures';
 

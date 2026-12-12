@@ -15,7 +15,7 @@
  *   win-probability inputs gets the score-based moments (leads, ties, runs) and no swings.
  */
 import type { BoxTeam, LivePlay } from '@/lib/live/espnAdapter';
-import type { FlowArchive } from '@/lib/flow/archiveSchema';
+import type { FlowArchive } from '@/lib/flow/nbaFlow';
 import { nbaStatLinesAt, toLivePlays } from '@/lib/flow/nbaReplay';
 import { buildRotation, type TeamRotation } from '@/lib/live/rotation';
 import { keyMomentsFromWps, keyMomentsWithoutWp, SWING_COUNT, type KeyMoments } from '@/lib/live/keyMoments';
@@ -66,7 +66,7 @@ export function archiveViews(a: FlowArchive): ArchiveViews {
 
   // The stored series, plus the shared model's tip-off value; no figure is filled in for a
   // game archived without win-probability inputs (score-only moments instead).
-  const tip = liveHomeWp({ state: 'in', lead: 0, period: 1, clockSec: 720, margin: a.wpInputs.margin, sigma: a.wpInputs.sigma });
+  const tip = liveHomeWp({ state: 'in', lead: 0, period: 1, clockSec: 720, margin: a.wpInputs.margin ?? null, sigma: a.wpInputs.sigma ?? null });
   const stored = a.plays.map((p) => p.homeWp);
   const hasWp = tip != null && stored.every((wp): wp is number => wp != null);
   let moments: KeyMoments;

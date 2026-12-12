@@ -5,7 +5,7 @@
  * counting stats rebuilt from plays[0..index] (lib/flow/nbaReplay.ts) with team totals.
  */
 import React, { useMemo } from 'react';
-import type { FlowArchive } from '@/lib/flow/archiveSchema';
+import type { FlowArchive } from '@/lib/flow/nbaFlow';
 import { nbaStatLinesAt } from '@/lib/flow/nbaReplay';
 import { teamTotals } from '@/lib/live/boxStats';
 

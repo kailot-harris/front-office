@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { buildNbaArchive } from '@/lib/flow/nbaArchive';
-import type { FlowArchive } from '@/lib/flow/archiveSchema';
+import type { FlowArchive } from '@/lib/flow/nbaFlow';
 
 const DIR = path.resolve(import.meta.dirname, '../../fixtures/flow');
 export const GENERATED_AT = '2026-12-05T12:00:00.000Z';

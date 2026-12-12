@@ -9,7 +9,7 @@
  * archive time. A player ESPN does not place on either roster has a null side
  * and is left out rather than assigned to a team by guesswork.
  */
-import type { FlowArchive, FlowPlay } from '@/lib/flow/archiveSchema';
+import type { FlowArchive, FlowPlay } from '@/lib/flow/nbaFlow';
 import { computeGameAwards, type AwardPlayer, type GameAwards } from '@/lib/flow/awards';
 
 /** The players credited on an NBA play, with the team each plays for. */

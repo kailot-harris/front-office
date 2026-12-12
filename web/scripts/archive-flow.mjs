@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /**
- * Game-flow archive producer (NBA_analytics#371). Writes web/public/data/flow/<id>.json
- * for finished games and keeps web/public/data/flow/_state.json. All logic lives in
- * lib/flow/producer.ts (which imports the live ESPN adapter, so archive and live view
- * read plays identically); this file parses flags and prints a JSON summary.
+ * Game-flow archive producer (NBA_analytics#371; on the shared flow layer since
+ * front-office#430). Writes web/public/data/flow/<id>.json for finished games and keeps
+ * web/public/data/flow/_state.json. The producer is the shared one
+ * (components/fo-shared/live/flow/producer.js), run with NBA's adapter and model by
+ * lib/flow/nbaProducer.ts; this file parses flags and prints a JSON summary.
  *
  * Usage (from web/ or the repo root; Node 22.18+ for built-in TypeScript type stripping):
  *   node web/scripts/archive-flow.mjs                     # gated run: yesterday/today + pending games
@@ -48,7 +49,7 @@ function parseArgs(argv) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  const { runProducer, datesBetween } = await import('../lib/flow/producer.ts');
+  const { runNbaProducer: runProducer, datesBetween } = await import('../lib/flow/nbaProducer.ts');
   const { feedBase } = await import('../lib/live/espnAdapter.ts');
   const { loadWpContext } = await import('../lib/flow/wpInputs.ts');
   let dates = null;

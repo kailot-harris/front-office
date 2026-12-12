@@ -16,7 +16,7 @@ const ESPN_URL = /\b(scoreboardUrl|summaryUrl|feedBase)\b|site\.api\.espn\.com/;
 const ALLOWED = new Map<string, string>([
   ['lib/live/espnAdapter.ts', 'defines the URL builders'],
   ['components/live/useLiveFeed.ts', 'the budgeted hooks every live view uses'],
-  ['lib/flow/producer.ts', 'server-side archive script (scripts/archive-flow.mjs), not a browser view'],
+  ['lib/flow/nbaProducer.ts', 'server-side archive script (scripts/archive-flow.mjs), not a browser view'],
 ]);
 
 function walk(dir: string, out: string[] = []): string[] {

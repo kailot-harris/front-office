@@ -10,7 +10,7 @@ import {
   winningSide,
 } from '@/lib/flow/awards';
 import { nbaGameAwards, nbaPlayersOnPlay } from '@/lib/flow/nbaAwards';
-import type { FlowArchive, FlowPlay } from '@/lib/flow/archiveSchema';
+import type { FlowArchive, FlowPlay } from '@/lib/flow/nbaFlow';
 import { buildNbaArchive } from '@/lib/flow/nbaArchive';
 import { GENERATED_AT, loadSummary } from './fixtures';
 
