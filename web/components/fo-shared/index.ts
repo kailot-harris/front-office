@@ -33,3 +33,6 @@ export * from './SiteSearch';
 // Freshness and source line for data pages, with the stale flag (front-office#267, D4).
 export * from './freshness';
 export * from './DataFreshness';
+// "Why the model said this" block for the game detail panel (front-office#320, WM-1).
+export * from './reasonShape';
+export * from './ModelReasons';
