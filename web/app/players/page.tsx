@@ -4,8 +4,8 @@ import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailCont
 import { LeagueLeadersPanel } from '@/components/LeagueLeadersPanel';
 import PlayersClient from '@/components/PlayersClient';
 import { WpaSeasonSection } from '@/components/wpa/WpaSeasonSection';
-import { ScoreViewProvider } from '@/components/ScoreViewContext';
-import { ScoreViewSwitcher } from '@/components/ScoreViewSwitcher';
+import { ScoreViewProvider } from '@/components/fo-shared/ScoreViewContext';
+import { ScoreViewSwitcher } from '@/components/fo-shared/ScoreViewSwitcher';
 import { generatedAtOf } from '@/lib/dataStamp';
 
 export const metadata = {
