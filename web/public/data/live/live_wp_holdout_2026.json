@@ -1,0 +1,437 @@
+{
+ "schema_version": 1,
+ "sport": "mlb",
+ "season": 2026,
+ "source": "public/data/flow archives (each stored homeWp after a plate appearance; the final play left out)",
+ "model_version": "mlb-we-fit2023-2025-v1",
+ "held_out": true,
+ "pregame_source": "forecast_ledger.json home_win_probability, stored in each archive as wpInputs.pregameHomeWp",
+ "games_scored": 2469,
+ "games_unscored": 0,
+ "overall": {
+  "plate_appearances": 184794,
+  "brier": 0.156,
+  "log_loss": 0.4655,
+  "pregame_only_brier": 0.2456,
+  "coin_flip_brier": 0.25,
+  "brier_skill_vs_coin_flip": 0.376,
+  "brier_skill_vs_pregame_only": 0.365,
+  "calibration_error": 0.0081
+ },
+ "calibration": [
+  {
+   "bin": "0.0-0.1",
+   "n": 23725,
+   "mean_predicted": 0.0368,
+   "observed": 0.0362
+  },
+  {
+   "bin": "0.1-0.2",
+   "n": 12802,
+   "mean_predicted": 0.1504,
+   "observed": 0.1362
+  },
+  {
+   "bin": "0.2-0.3",
+   "n": 12288,
+   "mean_predicted": 0.2498,
+   "observed": 0.2278
+  },
+  {
+   "bin": "0.3-0.4",
+   "n": 13912,
+   "mean_predicted": 0.3517,
+   "observed": 0.336
+  },
+  {
+   "bin": "0.4-0.5",
+   "n": 18567,
+   "mean_predicted": 0.4533,
+   "observed": 0.4347
+  },
+  {
+   "bin": "0.5-0.6",
+   "n": 30412,
+   "mean_predicted": 0.5504,
+   "observed": 0.5495
+  },
+  {
+   "bin": "0.6-0.7",
+   "n": 17909,
+   "mean_predicted": 0.6458,
+   "observed": 0.6484
+  },
+  {
+   "bin": "0.7-0.8",
+   "n": 14337,
+   "mean_predicted": 0.7495,
+   "observed": 0.7581
+  },
+  {
+   "bin": "0.8-0.9",
+   "n": 15000,
+   "mean_predicted": 0.8499,
+   "observed": 0.8577
+  },
+  {
+   "bin": "0.9-1.0",
+   "n": 25842,
+   "mean_predicted": 0.964,
+   "observed": 0.9702
+  }
+ ],
+ "by_inning": [
+  {
+   "inning": "1",
+   "plate_appearances": 21159,
+   "brier": 0.2301,
+   "log_loss": 0.6512,
+   "pregame_only_brier": 0.2451,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "inning": "2",
+   "plate_appearances": 20718,
+   "brier": 0.2127,
+   "log_loss": 0.6116,
+   "pregame_only_brier": 0.2449,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "inning": "3",
+   "plate_appearances": 21029,
+   "brier": 0.1967,
+   "log_loss": 0.5736,
+   "pregame_only_brier": 0.2448,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "inning": "4",
+   "plate_appearances": 20956,
+   "brier": 0.1801,
+   "log_loss": 0.5329,
+   "pregame_only_brier": 0.2448,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "inning": "5",
+   "plate_appearances": 21223,
+   "brier": 0.1564,
+   "log_loss": 0.4741,
+   "pregame_only_brier": 0.2452,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "inning": "6",
+   "plate_appearances": 21186,
+   "brier": 0.1336,
+   "log_loss": 0.4139,
+   "pregame_only_brier": 0.2452,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "inning": "7",
+   "plate_appearances": 21146,
+   "brier": 0.1106,
+   "log_loss": 0.3518,
+   "pregame_only_brier": 0.2448,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "inning": "8",
+   "plate_appearances": 21425,
+   "brier": 0.0811,
+   "log_loss": 0.264,
+   "pregame_only_brier": 0.2447,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "inning": "9",
+   "plate_appearances": 13781,
+   "brier": 0.0735,
+   "log_loss": 0.2361,
+   "pregame_only_brier": 0.2535,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "inning": "10+",
+   "plate_appearances": 2171,
+   "brier": 0.1831,
+   "log_loss": 0.5371,
+   "pregame_only_brier": 0.2502,
+   "coin_flip_brier": 0.25
+  }
+ ],
+ "by_team": [
+  {
+   "team": "ATH",
+   "games": 162,
+   "plate_appearances": 12387,
+   "brier": 0.1647,
+   "log_loss": 0.4879,
+   "pregame_only_brier": 0.2385,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "team": "ATL",
+   "games": 169,
+   "plate_appearances": 12459,
+   "brier": 0.1603,
+   "log_loss": 0.4751,
+   "pregame_only_brier": 0.2501,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "team": "AZ",
+   "games": 162,
+   "plate_appearances": 12127,
+   "brier": 0.1646,
+   "log_loss": 0.4862,
+   "pregame_only_brier": 0.2496,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "team": "BAL",
+   "games": 161,
+   "plate_appearances": 12100,
+   "brier": 0.1546,
+   "log_loss": 0.4631,
+   "pregame_only_brier": 0.2426,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "team": "BOS",
+   "games": 164,
+   "plate_appearances": 12151,
+   "brier": 0.1483,
+   "log_loss": 0.4432,
+   "pregame_only_brier": 0.249,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "team": "CHC",
+   "games": 164,
+   "plate_appearances": 12447,
+   "brier": 0.1572,
+   "log_loss": 0.4649,
+   "pregame_only_brier": 0.2473,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "team": "CIN",
+   "games": 162,
+   "plate_appearances": 12269,
+   "brier": 0.1577,
+   "log_loss": 0.4685,
+   "pregame_only_brier": 0.247,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "team": "CLE",
+   "games": 173,
+   "plate_appearances": 12864,
+   "brier": 0.1648,
+   "log_loss": 0.484,
+   "pregame_only_brier": 0.2479,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "team": "COL",
+   "games": 162,
+   "plate_appearances": 12413,
+   "brier": 0.1535,
+   "log_loss": 0.4567,
+   "pregame_only_brier": 0.2323,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "team": "CWS",
+   "games": 169,
+   "plate_appearances": 12746,
+   "brier": 0.1644,
+   "log_loss": 0.4848,
+   "pregame_only_brier": 0.2488,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "team": "DET",
+   "games": 162,
+   "plate_appearances": 12046,
+   "brier": 0.1668,
+   "log_loss": 0.4933,
+   "pregame_only_brier": 0.2507,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "team": "HOU",
+   "games": 164,
+   "plate_appearances": 12327,
+   "brier": 0.1586,
+   "log_loss": 0.4711,
+   "pregame_only_brier": 0.2528,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "team": "KC",
+   "games": 162,
+   "plate_appearances": 12127,
+   "brier": 0.1593,
+   "log_loss": 0.4736,
+   "pregame_only_brier": 0.2475,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "team": "LAA",
+   "games": 162,
+   "plate_appearances": 12150,
+   "brier": 0.1667,
+   "log_loss": 0.4971,
+   "pregame_only_brier": 0.2416,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "team": "LAD",
+   "games": 170,
+   "plate_appearances": 12569,
+   "brier": 0.1557,
+   "log_loss": 0.4653,
+   "pregame_only_brier": 0.2346,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "team": "MIA",
+   "games": 162,
+   "plate_appearances": 12097,
+   "brier": 0.158,
+   "log_loss": 0.4674,
+   "pregame_only_brier": 0.2468,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "team": "MIL",
+   "games": 175,
+   "plate_appearances": 13128,
+   "brier": 0.1551,
+   "log_loss": 0.4601,
+   "pregame_only_brier": 0.2325,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "team": "MIN",
+   "games": 162,
+   "plate_appearances": 12230,
+   "brier": 0.1537,
+   "log_loss": 0.4577,
+   "pregame_only_brier": 0.2479,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "team": "NYM",
+   "games": 162,
+   "plate_appearances": 12144,
+   "brier": 0.1438,
+   "log_loss": 0.4321,
+   "pregame_only_brier": 0.2492,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "team": "NYY",
+   "games": 166,
+   "plate_appearances": 12180,
+   "brier": 0.152,
+   "log_loss": 0.4534,
+   "pregame_only_brier": 0.2514,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "team": "PHI",
+   "games": 165,
+   "plate_appearances": 12286,
+   "brier": 0.155,
+   "log_loss": 0.4694,
+   "pregame_only_brier": 0.2376,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "team": "PIT",
+   "games": 162,
+   "plate_appearances": 12302,
+   "brier": 0.154,
+   "log_loss": 0.4628,
+   "pregame_only_brier": 0.2505,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "team": "SD",
+   "games": 168,
+   "plate_appearances": 12453,
+   "brier": 0.1592,
+   "log_loss": 0.4777,
+   "pregame_only_brier": 0.2436,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "team": "SEA",
+   "games": 162,
+   "plate_appearances": 12011,
+   "brier": 0.159,
+   "log_loss": 0.4721,
+   "pregame_only_brier": 0.2489,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "team": "SF",
+   "games": 162,
+   "plate_appearances": 12092,
+   "brier": 0.1507,
+   "log_loss": 0.4603,
+   "pregame_only_brier": 0.2467,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "team": "STL",
+   "games": 162,
+   "plate_appearances": 12209,
+   "brier": 0.1636,
+   "log_loss": 0.4914,
+   "pregame_only_brier": 0.2514,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "team": "TB",
+   "games": 176,
+   "plate_appearances": 12925,
+   "brier": 0.1368,
+   "log_loss": 0.4171,
+   "pregame_only_brier": 0.2387,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "team": "TEX",
+   "games": 162,
+   "plate_appearances": 11990,
+   "brier": 0.1256,
+   "log_loss": 0.3884,
+   "pregame_only_brier": 0.2501,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "team": "TOR",
+   "games": 162,
+   "plate_appearances": 12015,
+   "brier": 0.149,
+   "log_loss": 0.4474,
+   "pregame_only_brier": 0.2505,
+   "coin_flip_brier": 0.25
+  },
+  {
+   "team": "WSH",
+   "games": 162,
+   "plate_appearances": 12344,
+   "brier": 0.1659,
+   "log_loss": 0.4925,
+   "pregame_only_brier": 0.2444,
+   "coin_flip_brier": 0.25
+  }
+ ]
+}

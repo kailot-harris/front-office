@@ -7,6 +7,11 @@ import { liveFetcher } from '@/lib/live/scoreboardFetch';
 import { setLiveConfigOverride } from '@/lib/live/liveConfig';
 import { parseLiveConfig } from '@/components/fo-shared/liveBudget';
 import fixture from '../fixtures/mlb-scoreboard-20261030.json';
+import liveWpModel from '../../public/data/live/live_wp_model.json';
+import { cardHomeWp, LIVE_WP_MISSING, LIVE_WP_MODEL_URL, resetLiveWpModel } from '@/lib/live/liveWpModel';
+import { createMlbWpModel } from '@/lib/flow/mlbFlow.js';
+import { adaptScoreboard, type LiveGame } from '@/lib/live/espnAdapter';
+import { readHistory } from '@/components/fo-shared/live/wpHistory';
 
 /** MLB live cards (front-office#351), from the recorded ESPN-shape fixture. Never calls ESPN. */
 type Phase = 'pre' | 'in' | 'post';
@@ -32,6 +37,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
   liveFetcher.clear();
   setLiveConfigOverride(null);
+  resetLiveWpModel();
+  sessionStorage.clear();
 });
 
 describe('LiveResultStrip, MLB (front-office#351)', () => {
@@ -126,5 +133,47 @@ describe('LiveResultStrip, MLB (front-office#351)', () => {
     });
     expect(container.innerHTML).toBe('');
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe('LiveResultStrip, live win probability (front-office#434)', () => {
+  /** The scoreboard fixture, plus the site's own model file at its URL. */
+  function mockWithModel(payload: () => unknown) {
+    const fn = vi.fn(async (url: string) => ({
+      ok: true, status: 200, headers: new Headers(),
+      json: async () => (url === LIVE_WP_MODEL_URL ? liveWpModel : payload()),
+    }));
+    vi.stubGlobal('fetch', fn);
+    return fn;
+  }
+  const liveGame = (): LiveGame => {
+    const r = adaptScoreboard(fixture.in);
+    if (!r.ok) throw new Error(r.error);
+    const e = r.events.find((x) => x.ok && x.game.home.abbr === 'MIL');
+    if (!e || !e.ok) throw new Error('fixture game missing');
+    return e.game;
+  };
+
+  it('shows the model number for the ESPN game state and records a sparkline point', async () => {
+    mockWithModel(() => fixture.in);
+    render(<LiveResultStrip games={[{ ...GAME, pregame_home_wp: 0.55, postseason: true }]} />);
+    const line = await screen.findByTestId('live-result-strip-wp');
+    const want = cardHomeWp(createMlbWpModel(liveWpModel), liveGame(), 0.55, true) as number;
+    expect(want).toBeGreaterThan(0);
+    expect(want).toBeLessThan(1);
+    expect(line.textContent).toContain(`MIL ${Math.round(want * 100)}%, TB ${Math.round((1 - want) * 100)}%`);
+    await waitFor(() => expect(readHistory('mlb', GAME.game_id).map((p) => p.wp)).toEqual([want]));
+  });
+
+  it('says the number is not available without a committed pre-game probability, and shows none when not asked', async () => {
+    mockWithModel(() => fixture.in);
+    const { unmount } = render(<LiveResultStrip games={[{ ...GAME, pregame_home_wp: null }]} />);
+    expect((await screen.findByTestId('live-result-strip-wp-missing')).textContent).toBe(LIVE_WP_MISSING);
+    unmount();
+    liveFetcher.clear();
+    render(<LiveResultStrip games={[GAME]} />);
+    await screen.findByTestId('live-result-strip-state');
+    expect(screen.queryByTestId('live-result-strip-wp')).toBeNull();
+    expect(screen.queryByTestId('live-result-strip-wp-missing')).toBeNull();
   });
 });

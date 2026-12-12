@@ -21,7 +21,9 @@ import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import { DetailPanel } from '@/components/fo-shared/DetailPanel';
 import { LiveResultStrip } from '@/components/live/LiveResultStrip';
+import { MlbGameFlow } from '@/components/flow/MlbGameFlow';
 import { committedPick } from '@/lib/live/cardState';
+import { pregameHomeWp } from '@/lib/live/liveWpModel';
 
 /** One game as the panel shows it, from a matchup row and/or a World Series game. */
 export interface GameView {
@@ -253,6 +255,8 @@ export const GamePanel: React.FC<GamePanelProps> = ({ game: g, slateLabel }) => 
               away_team: g.away_team,
               predicted_winner: committedPick(g),
               status_detail: g.status_detail,
+              pregame_home_wp: pregameHomeWp(g),
+              postseason: isPostseason,
             },
           ]}
         />
@@ -322,6 +326,16 @@ export const GamePanel: React.FC<GamePanelProps> = ({ game: g, slateLabel }) => 
           {basis && <p className="text-xs text-slate-400">{basis.note}</p>}
         </div>
       </section>
+
+      {/* Game flow: the stored win-probability curve and replay (front-office#434) */}
+      {final && (
+        <section aria-labelledby="game-panel-flow" data-testid="game-panel-flow">
+          <h3 id="game-panel-flow" className={sectionHead}>
+            Game flow
+          </h3>
+          <MlbGameFlow gamePk={g.game_pk} />
+        </section>
+      )}
 
       {/* Graded result: only games carrying a gradeable pre-game forecast */}
       {g.prediction_correct !== null && (

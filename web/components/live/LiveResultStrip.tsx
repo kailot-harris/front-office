@@ -3,8 +3,10 @@
 /**
  * Live and not-yet-published finals for today's MLB games (front-office#351), for the Matchups
  * page's Today strip, the game panel and the team page schedule. One ESPN scoreboard poll on the
- * shared budget covers every game passed in. Ported from WNBA_analytics#337; MLB has no live
- * model, so the cards are scoreboard-only (no win probability).
+ * shared budget covers every game passed in. Ported from WNBA_analytics#337. A live game whose
+ * caller passes its committed pre-game probability also shows MLB's own live win probability
+ * (front-office#434, lib/live/liveWpModel.ts) and the line the browser collected from its own
+ * polls (shared WpSparkline, front-office#353).
  *
  * Callers pass only games the committed data has not finished: once matchups/week-NN.json has
  * the result the game drops out and the published final takes over completely. Scheduled games
@@ -12,7 +14,10 @@
  * matchup. Never shows a number that is not from ESPN or the committed files, and never touches
  * season totals: those change only through the published data.
  */
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { WpSparkline } from '@/components/fo-shared/WpSparkline';
+import { appendPoint, dropGame, readHistory } from '@/components/fo-shared/live/wpHistory';
+import { cardHomeWp, LIVE_WP_MISSING, useLiveWpModel, type MlbWpModel } from '@/lib/live/liveWpModel';
 import { basesLabel, inningLabel, isoDate, outsLabel, scoreboardDates, type LiveGame } from '@/lib/live/espnAdapter';
 import { cardState, FINAL_UNPUBLISHED_LABEL, gradeText, isVoidStatus, type CardState } from '@/lib/live/cardState';
 import { LIVE_CREDIT, LIVE_DATA_UNAVAILABLE } from '@/lib/live/scoreboardFetch';
@@ -28,7 +33,18 @@ export interface LiveResultGame {
   predicted_winner: string | null;
   /** Raw MLB status from the committed row; a postponed or cancelled game is not tracked. */
   status_detail?: string | null;
+  /**
+   * Committed pre-game home probability for the live win probability (front-office#434);
+   * null shows "not available", undefined shows no win probability at all.
+   */
+  pregame_home_wp?: number | null;
+  /** Postseason game: extra innings start with the bases empty. */
+  postseason?: boolean;
 }
+
+/** sessionStorage key prefix for the sparkline points (shared wpHistory). */
+export const WP_HISTORY_SPORT = 'mlb';
+const pct = (p: number) => `${Math.round(p * 100)}%`;
 
 export interface LiveResultStripProps {
   games: readonly LiveResultGame[];
@@ -54,7 +70,25 @@ function liveState(live: LiveGame): string[] {
   return parts.filter((p) => p.length > 0);
 }
 
-function Row({ g, live, state, testId }: { g: LiveResultGame; live: LiveGame | null; state: CardState; testId: string }) {
+function LiveWp({ g, wp, testId }: { g: LiveResultGame; wp: number | null; testId: string }) {
+  if (wp == null) {
+    return (
+      <span className="basis-full text-slate-400 font-sans" data-testid={`${testId}-wp-missing`}>
+        {LIVE_WP_MISSING}
+      </span>
+    );
+  }
+  return (
+    <span className="basis-full flex flex-wrap items-center gap-x-2 gap-y-1" data-testid={`${testId}-wp`}>
+      <span className="text-slate-300">
+        Live win probability: {g.home_team} {pct(wp)}, {g.away_team} {pct(1 - wp)}
+      </span>
+      <WpSparkline points={readHistory(WP_HISTORY_SPORT, g.game_id)} teamLabel={g.home_team} />
+    </span>
+  );
+}
+
+function Row({ g, live, state, testId, wp }: { g: LiveResultGame; live: LiveGame | null; state: CardState; testId: string; wp?: number | null }) {
   const mark = gradeText(state.grade);
   const showScore = live && (state.phase === 'live' || state.phase === 'final-unpublished');
   return (
@@ -85,6 +119,7 @@ function Row({ g, live, state, testId }: { g: LiveResultGame; live: LiveGame | n
           )}
         </>
       )}
+      {state.phase === 'live' && wp !== undefined && <LiveWp g={g} wp={wp} testId={testId} />}
       {state.phase === 'live' && live?.lastPlay && (
         <span className="basis-full text-slate-400 font-sans" data-testid={`${testId}-last-play`}>
           Last play: {live.lastPlay}
@@ -119,6 +154,40 @@ export function LiveResultStrip({ games, testId = 'live-result-strip', showSched
     return games.filter((g) => dates.has(g.game_date) && !isVoidStatus(g.status_detail));
   }, [games, now]);
   const feed = useLiveScoreboard(today, today.length > 0);
+  const anyLiveWithPregame =
+    feed.status === 'ok' && today.some((g) => g.pregame_home_wp !== undefined && feed.games[g.game_id]?.state === 'in');
+  const wpModel = useLiveWpModel(anyLiveWithPregame);
+  const model: MlbWpModel | null = wpModel.status === 'ready' ? wpModel.model : null;
+  const wpFor = (g: LiveResultGame, live: LiveGame | null, phase: CardState['phase']): number | null | undefined => {
+    if (g.pregame_home_wp === undefined || phase !== 'live' || !live) return undefined;
+    if (wpModel.status === 'unavailable') return null;
+    if (!model) return undefined;
+    return cardHomeWp(model, live, g.pregame_home_wp, g.postseason ?? false);
+  };
+
+  // Sparkline points: one per scoreboard poll, the number the card shows (front-office#353).
+  const [, setHistoryVersion] = useState(0);
+  const wpForRef = useRef(wpFor);
+  wpForRef.current = wpFor;
+  const todayRef = useRef(today);
+  todayRef.current = today;
+  useEffect(() => {
+    if (feed.status !== 'ok' || feed.updatedAt == null) return;
+    let added = false;
+    for (const g of todayRef.current) {
+      const live = feed.games[g.game_id] ?? null;
+      const phase = cardState({ ...g, is_completed: false }, live).phase;
+      if (phase !== 'live') {
+        if (phase === 'final-unpublished') dropGame(WP_HISTORY_SPORT, g.game_id);
+        continue;
+      }
+      const wp = wpForRef.current(g, live, phase);
+      if (wp == null) continue;
+      appendPoint(WP_HISTORY_SPORT, g.game_id, { t: feed.updatedAt, wp });
+      added = true;
+    }
+    if (added) setHistoryVersion((v) => v + 1);
+  }, [feed, model]);
 
   if (today.length === 0) return null;
   if (feed.status === 'unavailable') {
@@ -146,7 +215,7 @@ export function LiveResultStrip({ games, testId = 'live-result-strip', showSched
       {title ? <h2 className="text-xs font-semibold uppercase tracking-wide text-slate-400">{title}</h2> : null}
       <ul className="space-y-1.5" aria-live="polite">
         {rows.map(({ g, live, state }) => (
-          <Row key={g.game_id} g={g} live={live} state={state} testId={testId} />
+          <Row key={g.game_id} g={g} live={live} state={state} testId={testId} wp={wpFor(g, live, state.phase)} />
         ))}
       </ul>
       {anyLive ? (
