@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-11T07:38:34Z",
+  "generated_at": "2026-12-12T15:11:58Z",
   "sport": "nba",
   "endpoint": "game_detail",
   "season": 2027,
@@ -8,7 +8,7 @@
   "data": {
     "game_id": "401937108",
     "slate": 8,
-    "slate_label": "Week 8",
+    "slate_label": "Week 8 · Dec 8 – Dec 14",
     "game_date": "2026-12-10",
     "weekday": "Thu",
     "is_completed": true,
@@ -146,7 +146,7 @@
         "key": "blocks",
         "label": "Blocks",
         "away_value": 7,
-        "home_value": 5
+        "home_value": 4
       }
     ],
     "box_score": {
@@ -196,7 +196,7 @@
         "reb": 46,
         "ast": 21,
         "stl": 6,
-        "blk": 5,
+        "blk": 4,
         "tov": 17,
         "team_tov": 1,
         "total_tov": 18,
@@ -597,7 +597,7 @@
           "reb": 11,
           "ast": 0,
           "stl": 0,
-          "blk": 2,
+          "blk": 1,
           "tov": 2,
           "pf": 5,
           "plus_minus": -5,
@@ -612,7 +612,7 @@
           "ft_pct": 80,
           "efg_pct": 63.6,
           "ts_pct": 68.2,
-          "game_score": 14.6
+          "game_score": 13.9
         },
         {
           "playerId": "4348700",
@@ -886,7 +886,7 @@
           "points": 18,
           "reb": 11,
           "ast": 0,
-          "game_score": 14.6
+          "game_score": 13.9
         }
       ]
     },
@@ -937,10 +937,83 @@
       "logged_forecast": {
         "prediction_timestamp": "2026-12-08T05:39:44Z",
         "log_source": "LOGGED_PREGAME",
-        "brier_component": null,
-        "log_loss_component": null
+        "brier_component": 0.543611,
+        "log_loss_component": 1.336743
       },
-      "entering_baselines": null,
+      "entering_baselines": [
+        {
+          "teamAbbr": "CHI",
+          "prior_games_n": 22,
+          "factors": [
+            {
+              "key": "efg_pct",
+              "entering": 53.3,
+              "realized": 53.1,
+              "difference": -0.2
+            },
+            {
+              "key": "tov_pct",
+              "entering": 14,
+              "realized": 13.3,
+              "difference": -0.7
+            },
+            {
+              "key": "oreb_pct",
+              "entering": 26.8,
+              "realized": 26.2,
+              "difference": -0.6
+            },
+            {
+              "key": "fta_rate",
+              "entering": 27.7,
+              "realized": 31.2,
+              "difference": 3.5
+            },
+            {
+              "key": "ortg",
+              "entering": 111.6,
+              "realized": 113.5,
+              "difference": 1.9
+            }
+          ]
+        },
+        {
+          "teamAbbr": "ORL",
+          "prior_games_n": 21,
+          "factors": [
+            {
+              "key": "efg_pct",
+              "entering": 54,
+              "realized": 49.4,
+              "difference": -4.6
+            },
+            {
+              "key": "tov_pct",
+              "entering": 14.5,
+              "realized": 16.1,
+              "difference": 1.6
+            },
+            {
+              "key": "oreb_pct",
+              "entering": 27.3,
+              "realized": 34.1,
+              "difference": 6.8
+            },
+            {
+              "key": "fta_rate",
+              "entering": 25.5,
+              "realized": 20.9,
+              "difference": -4.6
+            },
+            {
+              "key": "ortg",
+              "entering": 111.2,
+              "realized": 108.2,
+              "difference": -3
+            }
+          ]
+        }
+      ],
       "xgboost_shap": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "XGBoost Feature Fusion (TreeSHAP)",
@@ -963,8 +1036,8 @@
           {
             "feature": "diff_roll_dreb",
             "label": "18-Game Defensive Rebound Diff",
-            "feature_value": 1.6111,
-            "z_score": 0.5277,
+            "feature_value": 1.6667,
+            "z_score": 0.5459,
             "shap_log_odds": 0.18092,
             "shap_prob_approx": 0.044
           },
@@ -1060,6 +1133,5 @@
       }
     },
     "game_flow": null
-  },
-  "source": "nightly_preliminary"
+  }
 }

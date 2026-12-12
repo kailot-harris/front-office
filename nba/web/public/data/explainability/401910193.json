@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910193",
-  "generated_at": "2026-12-11T07:35:41Z",
+  "generated_at": "2026-12-12T15:13:36Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 2.33,
-    "predicted_home_win_prob": 0.5759,
-    "sigma_game": 12.1806,
+    "predicted_margin": 2.27,
+    "predicted_home_win_prob": 0.5741,
+    "sigma_game": 12.1579,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -23,8 +23,8 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": 0.93,
-        "detail": "20% Shot/Fatigue blend (DAL -2.11 vs PHX -6.75)"
+        "points": 0.88,
+        "detail": "20% Shot/Fatigue blend (DAL -1.78 vs PHX -6.18)"
       },
       {
         "key": "embeddings",
@@ -43,12 +43,6 @@
         "label": "Schedule & travel",
         "points": -0.58,
         "detail": "PHX fatigue 0.70 minus DAL fatigue 1.28"
-      },
-      {
-        "key": "rounding",
-        "label": "Component rounding",
-        "points": 0.01,
-        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,
@@ -100,8 +94,8 @@
         {
           "feature": "diff_roll_tovp",
           "label": "18-Game Turnover Rate Diff",
-          "feature_value": 0.0049,
-          "z_score": 0.2633,
+          "feature_value": 0.0045,
+          "z_score": 0.2379,
           "shap_log_odds": -0.02822,
           "shap_prob_approx": -0.007
         },

@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910478",
-  "generated_at": "2026-12-11T07:35:41Z",
+  "generated_at": "2026-12-12T15:13:36Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": -2.79,
-    "predicted_home_win_prob": 0.4068,
-    "sigma_game": 11.834,
+    "predicted_margin": -2.8,
+    "predicted_home_win_prob": 0.4065,
+    "sigma_game": 11.8391,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -24,7 +24,7 @@
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": -0.96,
-        "detail": "20% Shot/Fatigue blend (DAL -2.11 vs TOR +2.71)"
+        "detail": "20% Shot/Fatigue blend (DAL -1.78 vs TOR +3.03)"
       },
       {
         "key": "embeddings",
@@ -43,6 +43,12 @@
         "label": "Schedule & travel",
         "points": 0.63,
         "detail": "TOR fatigue 0.63 minus DAL fatigue 0.00"
+      },
+      {
+        "key": "rounding",
+        "label": "Component rounding",
+        "points": -0.01,
+        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,
@@ -64,8 +70,8 @@
           "label": "18-Game Steals Diff",
           "feature_value": 1.7778,
           "z_score": 1.0992,
-          "shap_log_odds": 0.27563,
-          "shap_prob_approx": 0.0665
+          "shap_log_odds": 0.27636,
+          "shap_prob_approx": 0.0667
         },
         {
           "feature": "diff_roll_dreb",
@@ -78,10 +84,10 @@
         {
           "feature": "diff_roll_tovp",
           "label": "18-Game Turnover Rate Diff",
-          "feature_value": 0.0128,
-          "z_score": 0.699,
-          "shap_log_odds": -0.20221,
-          "shap_prob_approx": -0.0503
+          "feature_value": 0.0123,
+          "z_score": 0.6736,
+          "shap_log_odds": -0.20367,
+          "shap_prob_approx": -0.0507
         },
         {
           "feature": "diff_roll_ts",
@@ -136,8 +142,8 @@
           "label": "16-D Style Embedding Cosine Sim",
           "feature_value": -0.1218,
           "z_score": -0.4691,
-          "shap_log_odds": -0.00823,
-          "shap_prob_approx": -0.002
+          "shap_log_odds": -0.0075,
+          "shap_prob_approx": -0.0019
         },
         {
           "feature": "diff_days_rest",

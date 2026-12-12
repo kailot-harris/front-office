@@ -1075,6 +1075,22 @@ if (file.exists(file.path("tools", "write_data_manifest.R"))) {
        out = if (is.null(out)) character(0) else as.character(out))
 }
 
+# Rejected copies live in the repo's own logs/ folder (gitignored) and are kept
+# 30 days (owner decision 2026-12-11, front-office#357; the same rule in all
+# four sports).
+.PW_FO_REJECTED_KEEP_DAYS <- 30L
+
+# Delete stamp folders (YYYYmmdd-HHMMSS) under `root` older than `keep_days`.
+# Only folders whose name parses as a stamp are touched. Returns their names.
+.pw_fo_prune_rejected <- function(root, keep_days = .PW_FO_REJECTED_KEEP_DAYS, now = Sys.time()) {
+  if (!dir.exists(root)) return(character(0))
+  dirs <- list.dirs(root, recursive = FALSE, full.names = TRUE)
+  when <- as.POSIXct(basename(dirs), format = "%Y%m%d-%H%M%S", tz = "")
+  old <- dirs[!is.na(when) & as.numeric(difftime(now, when, units = "days")) > keep_days]
+  for (d in old) unlink(d, recursive = TRUE)
+  basename(old)
+}
+
 # Put `paths` (repo-relative) back to HEAD. The current copies go to
 # quarantine_dir first; files HEAD does not have are moved there, not deleted.
 .pw_restore_committed <- function(repo_root, paths, quarantine_dir) {
@@ -1131,6 +1147,14 @@ if (file.exists(file.path("tools", "write_data_manifest.R"))) {
   quote_out <- function(out) paste0("      | ", out[nzchar(trimws(out))])
   detail <- character(0); parts <- character(0); reverted <- character(0)
   fatal <- FALSE; clean <- TRUE
+  if (isTRUE(restore)) {
+    prune_root <- dirname(quarantine_dir)
+    pruned <- .pw_fo_prune_rejected(prune_root)
+    if (length(pruned)) {
+      detail <- c(detail, sprintf("    [PRUNED]  %d rejected-copy folder(s) older than %d days under %s",
+                                  length(pruned), .PW_FO_REJECTED_KEEP_DAYS, prune_root))
+    }
+  }
   for (ck in .pw_fo_checks(data_dir)) {
     r <- run_check(ck$script, repo_root, sport, checks_dir)
     if (identical(r$status, 0L)) {

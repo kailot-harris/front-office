@@ -37,7 +37,7 @@ import {
   type StandardScoreData,
   type StandardScoresBlock,
 } from '@/components/fo-shared';
-import { showsZ, useNearViewport, useScoreView, zText, type ScoreView } from '@/components/ScoreViewContext';
+import { showsZ, useNearViewport, useScoreView, zText, type ScoreView } from '@/components/fo-shared/ScoreViewContext';
 import {
   leaderScore,
   positionHeaderLabel,

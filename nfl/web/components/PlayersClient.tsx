@@ -18,7 +18,7 @@ import { DataStamp } from '@/components/DataStamp';
 import { DATA_SOURCES, generatedAtOf } from '@/lib/dataStamp';
 import { TeamOptions } from '@/components/myTeams/NflMyTeams';
 import { standardScoreDisplay, type StandardScoresBlock } from '@/components/fo-shared';
-import { ScoreCell, useScoreView, type ScoreView } from '@/components/ScoreViewContext';
+import { ScoreCell, useScoreView, type ScoreView } from '@/components/fo-shared/ScoreViewContext';
 import { qbScore, type QbScoreStat } from '@/lib/standardScoreDisplay';
 
 type QbWithId = QbProfile & { player_id?: string | null };

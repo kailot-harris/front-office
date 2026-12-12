@@ -20,6 +20,10 @@ on:
       - tools/test_check_live_freshness.mjs
       - tools/test_run_slot_a.ps1
       - tools/run_refresh_slot.ps1
+      - tools/slot_guard.ps1
+      - tools/test_slot_guard.ps1
+      - tools/run_disk_alarm.ps1
+      - tools/test_disk_alarm.ps1
       - tools/fixtures/live_freshness/**
       - .github/workflows/check-slot-alerts.yml
   pull_request:
@@ -31,6 +35,10 @@ on:
       - tools/test_check_live_freshness.mjs
       - tools/test_run_slot_a.ps1
       - tools/run_refresh_slot.ps1
+      - tools/slot_guard.ps1
+      - tools/test_slot_guard.ps1
+      - tools/run_disk_alarm.ps1
+      - tools/test_disk_alarm.ps1
       - tools/fixtures/live_freshness/**
       - .github/workflows/check-slot-alerts.yml
 
@@ -59,3 +67,13 @@ jobs:
       - name: Test slot A failure detection and the freshness wrapper
         shell: pwsh
         run: ./tools/test_run_slot_a.ps1
+
+      # The wrapper end-to-end cases are Windows only and skipped here.
+      - name: Test the slot guard
+        shell: pwsh
+        run: ./tools/test_slot_guard.ps1
+
+      # Free space is passed in, so nothing here depends on the runner's disk.
+      - name: Test the disk alarm
+        shell: pwsh
+        run: ./tools/test_disk_alarm.ps1

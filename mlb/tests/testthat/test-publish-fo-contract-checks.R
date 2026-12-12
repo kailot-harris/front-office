@@ -70,6 +70,18 @@ fo_skip <- function() {
   Sys.setenv(FORECAST_LEDGER_PREVIOUS_BASE = "none")
 }
 
+test_that("rejected copies older than 30 days are pruned (front-office#357)", {
+  proot <- tempfile("pw_fo_prune_")
+  on.exit(unlink(proot, recursive = TRUE), add = TRUE)
+  now <- as.POSIXct("2026-12-11 12:00:00")
+  for (nm in c("20261101-080000", "20261115-080000", "20261205-080000", "notes")) {
+    dir.create(file.path(proot, nm), recursive = TRUE)
+  }
+  expect_identical(.pw_fo_prune_rejected(proot, keep_days = 30L, now = now), "20261101-080000")
+  expect_true(all(dir.exists(file.path(proot, c("20261115-080000", "20261205-080000", "notes")))))
+  expect_length(.pw_fo_prune_rejected(file.path(proot, "absent")), 0L)
+})
+
 test_that("passing files: J passes, reverts nothing, touches nothing else", {
   fo_skip()
   d <- fo_make_repo()

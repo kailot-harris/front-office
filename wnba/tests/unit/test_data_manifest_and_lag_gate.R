@@ -193,7 +193,16 @@ test_that("manifest writer never reads file mtimes or git history", {
 })
 
 test_that("committed web/public/data/data_manifest.json covers the live payload set", {
-  r <- quiet(.assert_manifest_and_coverage(file.path("web", "public", "data"), dry_run = TRUE))
+  # Check the committed files in the mode the real publish would use. Once a
+  # season is frozen (tools/freeze_season.R) its files are season_final and only
+  # the weekly off-season run publishes, with mode = "offseason"; checking them
+  # in-season compares the frozen leaders' last game date with the schedule and
+  # fails every off-season (player_leaders.json "lagging 37 days", 2026-12-11).
+  dd <- file.path("web", "public", "data")
+  m <- jsonlite::fromJSON(file.path(dd, "data_manifest.json"), simplifyVector = FALSE)
+  frozen <- any(vapply(m$datasets, function(e) identical(e$lifecycle, "season_final"), logical(1)))
+  mode <- if (frozen) "offseason" else "inseason"
+  r <- quiet(.assert_manifest_and_coverage(dd, dry_run = TRUE, mode = mode))
   expect_true(r$pass, info = paste(r$problems, collapse = "; "))
 })
 

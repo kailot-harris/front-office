@@ -283,13 +283,13 @@ describe('rawOutlierMarker: the raw view\'s is_outlier set (front-office#422)', 
   const base = { ...projections[0], is_outlier: true, pts_zscore: 0.5, reb_zscore: 0.4, ast_zscore: 0.3, pra_zscore: 0.6 };
 
   it('labels the separate stat with the largest |z| when one reaches 2', () => {
-    expect(rawOutlierMarker({ ...base, reb_zscore: -2.4, pra_zscore: 3.1 })).toEqual({ z: -2.4, peerLabel: 'players in projected rebounds' });
+    expect(rawOutlierMarker({ ...base, reb_zscore: -2.4, pra_zscore: 3.1 })).toEqual({ z: -2.4, peerLabel: 'players league-wide in projected rebounds' });
   });
 
   it('labels the PRA sum for a player extreme only on the combined figure', () => {
     expect(rawOutlierMarker({ ...base, pts_zscore: 1.9, reb_zscore: 1.8, ast_zscore: 1.7, pra_zscore: 2.05 })).toEqual({
       z: 2.05,
-      peerLabel: 'players in projected points + rebounds + assists',
+      peerLabel: 'players league-wide in projected points + rebounds + assists',
     });
   });
 

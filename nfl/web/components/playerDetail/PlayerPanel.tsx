@@ -19,7 +19,7 @@ import { NFL_TEAMS_METADATA } from '@/lib/teams';
 import { headshotSrc } from '@/lib/format';
 import { formatLeaderValue } from '@/components/LeagueLeadersPanel';
 import { standardScoreDisplay } from '@/components/fo-shared';
-import { ScoreCell, useScoreView } from '@/components/ScoreViewContext';
+import { ScoreCell, useScoreView } from '@/components/fo-shared/ScoreViewContext';
 import { RadarChart } from '@/components/playerDetail/DnaRadarChart';
 import { getArchetypeBadgeClass, getFourthDownConversionRate, isClutchQualified } from '@/components/playerDetail/clutchFormat';
 import { usePlayerDetailData, type PlayerDetail } from '@/components/playerDetail/playerDetailData';

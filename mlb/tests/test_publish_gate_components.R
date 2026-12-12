@@ -43,6 +43,10 @@ orig_web_dir <- .PW_WEB_DIR
 tmp_web <- tempfile("pw_gate_web_")
 dir.create(file.path(tmp_web, "scripts"), recursive = TRUE)
 dir.create(file.path(tmp_web, "node_modules"), recursive = TRUE)
+# G's dependency guard (front-office#252) compares the lockfile with npm's
+# hidden lockfile; an empty but matching pair keeps the stub web/ in step.
+writeLines('{"lockfileVersion": 3, "packages": {}}', file.path(tmp_web, "package-lock.json"))
+writeLines('{"lockfileVersion": 3, "packages": {}}', file.path(tmp_web, "node_modules", ".package-lock.json"))
 on.exit({
   .PW_WEB_DIR <- orig_web_dir
   unlink(tmp_web, recursive = TRUE, force = TRUE)

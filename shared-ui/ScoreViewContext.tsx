@@ -1,38 +1,47 @@
 'use client';
 
 /**
- * Raw / Percentile / z-score view for the Players hub (front-office#383, owner decisions
- * 2026-12-10).
+ * Raw / Percentile / z-score view for the Players hub, and the NBA Clutch and Defense
+ * pages (front-office#383; owner decisions 2026-12-10 and 2026-12-11). Ported to WNBA
+ * (#384), MLB (#385) and NFL (#386), then moved here so the four sports share one copy.
  *
- * One small context, provided once by the Players page, drives the projections table,
- * the league leader cards and the player panel together:
- * - raw (default): the values as before, with the shared outlier marker where the old
- *   pill was. No tooltip or percentile component is mounted.
- * - percentile: the raw value with its position percentile beside it (PercentileCell).
- * - z: the raw value with its position z beside it ("48.5 · z +2.87"), same tooltip
- *   and marker (ZScoreCell below).
+ * SYNCED FILE: source front-office/shared-ui/, copied by
+ * front-office/tools/sync-fo-shared-ui.mjs. Never edit a sport repo copy.
+ * Import it by path, '@/components/fo-shared/ScoreViewContext' (not through index.ts).
  *
- * The choice is kept in localStorage under `fo:score-view` (raw | percentile | z). The
- * site is a static export, so the server render is always raw; storage is read in an
- * effect after mount, so the hydrated HTML always matches the prerendered HTML.
+ * One small context, provided once by a page, drives that page's tables, leader cards
+ * and player panel together:
+ * - raw (default): the page's own values. Each sport decides what its raw view adds (NBA,
+ *   WNBA and MLB show the shared outlier marker where the old pill was; NFL adds
+ *   nothing). No tooltip or percentile component is mounted.
+ * - percentile: the raw value with its peer percentile beside it (PercentileCell).
+ * - z: the raw value with its peer z beside it ("48.5 · z +2.87"), same tooltip and
+ *   marker (ZScoreCell below).
+ *
+ * The choice is kept in localStorage under `fo:score-view` (raw | percentile | z), one
+ * key for every sport. The sites are static exports, so the server render is always
+ * raw; storage is read in an effect after mount, so the hydrated HTML always matches
+ * the prerendered HTML.
+ *
+ * Launch gate: none. The owner removed the 2026-12-16 launch date on 2026-12-11, so the
+ * switcher is live now (SCORE_VIEW_LAUNCH is null). The provider's `launch` prop still
+ * accepts a date, and the tests use one to check the mechanism.
  *
  * The provider also renders the one page-level copy of the outlier marker's CSS, so
  * every marker on the page can use withStyles={false}.
  */
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { FO_OUTLIER_CSS, OutlierMarker } from './OutlierMarker';
+import { FO_PERCENTILE_CELL_CSS, PercentileCell } from './PercentileCell';
+import { StandardScoreTooltip } from './StandardScoreTooltip';
 import {
-  FO_OUTLIER_CSS,
-  FO_PERCENTILE_CELL_CSS,
-  OutlierMarker,
-  PercentileCell,
-  StandardScoreTooltip,
   formatStatValue,
   formatZ,
   percentileOrdinal,
   showsOutlierMarker,
   standardScoreDisplay,
   type StandardScoreData,
-} from '@/components/fo-shared';
+} from './standardScores';
 
 export type ScoreView = 'raw' | 'percentile' | 'z';
 
@@ -67,9 +76,21 @@ function writeStoredScoreView(view: ScoreView): void {
   }
 }
 
+/** No launch date: the switcher and stored view are live (owner, 2026-12-11). */
+export const SCORE_VIEW_LAUNCH: string | null = null;
+
+/** Whether the score views are live at `now` (null launch: always). */
+export function scoreViewLaunched(now: number, launch: string | null = SCORE_VIEW_LAUNCH): boolean {
+  if (launch === null) return true;
+  const t = Date.parse(launch);
+  return Number.isFinite(t) ? now >= t : true;
+}
+
 interface ScoreViewState {
   view: ScoreView;
   setView: (view: ScoreView) => void;
+  /** False before the launch date: the switcher is not shown and the view stays raw. */
+  enabled: boolean;
 }
 
 const ScoreViewContext = createContext<ScoreViewState | null>(null);
@@ -77,30 +98,41 @@ const ScoreViewContext = createContext<ScoreViewState | null>(null);
 export function ScoreViewProvider({
   children,
   initialView = 'raw',
+  launch = SCORE_VIEW_LAUNCH,
 }: {
   children?: ReactNode;
   /** First render's view. The page leaves it raw (static export); tests may pass another. */
   initialView?: ScoreView;
+  /** Launch instant (ISO); null = already live. Tests pass null. */
+  launch?: string | null;
 }) {
   const [view, setViewState] = useState<ScoreView>(initialView);
+  const [enabled, setEnabled] = useState<boolean>(launch === null);
 
-  // After mount only: the prerendered HTML is raw, so reading storage during render
-  // would make the first client render differ from it (a hydration mismatch).
+  // After mount only: the prerendered HTML is raw, so reading the clock or storage
+  // during render would make the first client render differ from it (a hydration
+  // mismatch).
   useEffect(() => {
+    if (!scoreViewLaunched(Date.now(), launch)) return;
+    setEnabled(true);
     const stored = readStoredScoreView();
     if (stored) setViewState(stored);
-  }, []);
+  }, [launch]);
 
   const setView = useCallback((next: ScoreView) => {
     setViewState(next);
     writeStoredScoreView(next);
   }, []);
 
-  const value = useMemo(() => ({ view, setView }), [view, setView]);
+  const value = useMemo(
+    () => ({ view: enabled ? view : 'raw', setView, enabled }) as ScoreViewState,
+    [view, setView, enabled],
+  );
   return (
     <ScoreViewContext.Provider value={value}>
-      {/* The one page-level copy of the marker CSS; every marker under it skips its own. */}
-      <style dangerouslySetInnerHTML={{ __html: FO_OUTLIER_CSS }} />
+      {/* The one page-level copy of the marker CSS; every marker under it skips its own.
+          Not rendered before launch, so the raw page is unchanged. */}
+      {enabled ? <style dangerouslySetInnerHTML={{ __html: FO_OUTLIER_CSS }} /> : null}
       {children}
     </ScoreViewContext.Provider>
   );
@@ -112,7 +144,7 @@ export function ScoreViewProvider({
  */
 export function useScoreView(): ScoreViewState & { pageStyles: boolean } {
   const ctx = useContext(ScoreViewContext);
-  if (!ctx) return { view: 'raw', setView: () => undefined, pageStyles: false };
+  if (!ctx) return { view: 'raw', setView: () => undefined, enabled: false, pageStyles: false };
   return { ...ctx, pageStyles: true };
 }
 

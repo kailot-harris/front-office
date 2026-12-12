@@ -18,8 +18,8 @@ import {
   ScoreViewProvider,
   scoreViewLaunched,
   type ScoreView,
-} from '../../components/ScoreViewContext';
-import { ScoreViewSwitcher } from '../../components/ScoreViewSwitcher';
+} from '@/components/fo-shared/ScoreViewContext';
+import { ScoreViewSwitcher } from '@/components/fo-shared/ScoreViewSwitcher';
 import PlayersClient from '../../components/PlayersClient';
 import { StandardScoresMethodology } from '../../components/StandardScoresMethodology';
 import { formatZ, percentileOrdinal, type StandardScoresBlock } from '../../components/fo-shared';
