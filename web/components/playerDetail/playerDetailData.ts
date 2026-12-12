@@ -6,7 +6,7 @@
  * Everything here comes from files the site already publishes; nothing is computed
  * that the pages do not already show. One id scheme throughout: the ESPN athlete id,
  * which every player payload uses (`player_id` in projections_season_players.json and
- * shots_index.json, `playerId` in the DNA, clutch and defense files and in the playoff
+ * shots_index.json, `playerId` in the play style, clutch and defense files and in the playoff
  * series rotations).
  *
  * A section is null when the player has no row in its payload, or when the row holds
@@ -52,7 +52,7 @@ export interface PlayerDetail {
   projection: PlayerProjection | null;
   /** ZS-1 block for the projection's percentiles and z-scores; null when the file is missing. */
   projectionScores: StandardScoresBlock | null;
-  /** DNA overall rating (player_dna_profiles.json overallRating); null when unpublished. */
+  /** Play style overall rating (player_dna_profiles.json overallRating); null when unpublished. */
   rating: number | null;
   dna: PlayerDnaProfile | null;
   clutch: ClutchProfile | null;
@@ -63,7 +63,7 @@ export interface PlayerDetail {
 
 const allNull = (values: unknown[]) => values.every((v) => v === null || v === undefined);
 
-/** True when a DNA profile has nothing to show: no archetype, no scores, no skill vector, no peers. */
+/** True when a play style profile has nothing to show: no archetype, no scores, no skill vector, no peers. */
 export function dnaIsEmpty(p: PlayerDnaProfile): boolean {
   return (
     !p.archetype &&

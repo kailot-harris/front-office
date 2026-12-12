@@ -21,7 +21,7 @@ import { SPORT_CONFIG } from '@/lib/foSportConfig';
 // the origin; BASE_PATH supplies /front-office/wnba, because Next's basePath does
 // not rewrite hand-written paths like the image below. No canonical or og:url is
 // set here: this layout wraps every route, and both would point them all at home.
-const SOCIAL_TITLE = 'WNBA Analytics: Projections, Player DNA & Postseason';
+const SOCIAL_TITLE = 'WNBA Analytics: Projections, Play Style & Postseason';
 const SOCIAL_DESCRIPTION =
   'Season projections for all 15 WNBA teams with RAPM-based player models, shot charts, coaching impact, the 2026 bracket and a weekly off-season monitor.';
 const SOCIAL_IMAGE = `${BASE_PATH}/social/og-card.png`;
@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   // stay under the ~155-160 char search-snippet limit, while still leading
   // with what a visitor can do here and preserving the original's meaning.
   description:
-    'Explore WNBA season projections for all 15 teams: RAPM player ratings, Player DNA fingerprints, bracket simulations, and calibration diagnostics.',
+    'Explore WNBA season projections for all 15 teams: RAPM player ratings, play style profiles, bracket simulations, and calibration diagnostics.',
   openGraph: {
     type: 'website',
     siteName: 'Front Office',
@@ -111,7 +111,7 @@ export default function RootLayout({
           <footer className="border-t border-slate-800 bg-surface-raised/50 py-8 text-center text-xs text-slate-400 font-sans">
             <div className="max-w-7xl mx-auto px-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-2">
               <span>WNBA Analytics — pipeline-driven season projections</span>
-              <span>Standings &bull; RAPM &bull; Player DNA & Projections &bull; Postseason</span>
+              <span>Standings &bull; RAPM &bull; Play Style & Projections &bull; Postseason</span>
             </div>
             <FoThemeSwitcher />
           </footer>

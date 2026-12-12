@@ -6,12 +6,12 @@ import { PlayerDnaProfile } from '@/lib/playerDnaTypes';
 import { PlayerDnaClient } from '@/components/PlayerDnaClient';
 
 export const metadata: Metadata = {
-  title: 'Player DNA & Peer Comps',
+  title: 'Play Style & Similar Players',
   description:
     'Twelve-dimension skill profiles for current WNBA players, with the three most similar current-season players for each.',
 };
 
-// Issue #134: serializing all ~220 player DNA profiles straight into page
+// Issue #134: serializing all ~220 play style profiles straight into page
 // props inflated this route's generated index.html to ~608 KB. Only the
 // first screen of rows is embedded in the static HTML now; PlayerDnaClient
 // fetches the full dataset client-side from /data/player_dna_profiles.json
@@ -30,7 +30,7 @@ async function getPlayerDnaData(): Promise<PlayerDnaProfile[]> {
 
     return JSON.parse(fs.readFileSync(filePath, 'utf8'));
   } catch (err) {
-    console.error('Failed to load player DNA profiles:', err);
+    console.error('Failed to load play style profiles:', err);
     return [];
   }
 }
