@@ -13,7 +13,8 @@
       1. Not the primary checkout, registered with git (not "prunable"), and
          its folder is under -Workspace (anything elsewhere is never touched).
       2. Not locked (git worktree lock) and not matched by -SkipPattern
-         (default *-fo-shared: the _worktrees/*-fo-shared worktrees hold links).
+         (default: none. The _worktrees/*-fo-shared worktrees were skipped until
+         their node_modules junctions were removed on 2026-12-12.)
       3. No git operation in progress (rebase, merge, cherry-pick, revert,
          bisect), and no running process has the worktree's path on its
          command line.
@@ -80,7 +81,7 @@ param(
     # Folder that holds the repos. Default: the folder above this repo's primary checkout.
     [string] $Workspace = '',
     [string[]] $Repos = @('front-office-aggregator', 'NBA Analytics', 'NFL Analytics', 'MLB Analytics', 'WNBA Analytics'),
-    [string[]] $SkipPattern = @('*-fo-shared'),
+    [string[]] $SkipPattern = @(),
     # Test hooks. -NoPullRequests only makes the run stricter. -NoTaskCheck and
     # -GhCommand (a stand-in for gh) are ignored under -Live.
     [switch] $NoPullRequests,
