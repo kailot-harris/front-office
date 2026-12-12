@@ -34,7 +34,7 @@ const PlayerDnaContent: React.FC<PlayerDnaClientProps> = ({ initialProfiles, tot
   const panel = usePlayerDetail();
   // Issue #134: `profiles` starts as just the first-screen slice embedded in
   // the static HTML and is swapped for the full dataset once it's fetched
-  // client-side, rather than serializing every player's DNA profile into
+  // client-side, rather than serializing every player's play style profile into
   // the page itself (that inflated this route's generated HTML to ~608 KB).
   const [profiles, setProfiles] = useState<PlayerDnaProfile[]>(initialProfiles);
   const [isLoadingFull, setIsLoadingFull] = useState(
@@ -51,7 +51,7 @@ const PlayerDnaContent: React.FC<PlayerDnaClientProps> = ({ initialProfiles, tot
           setProfiles(full);
         }
       })
-      .catch((err) => console.error('Failed to fetch full player DNA dataset:', err))
+      .catch((err) => console.error('Failed to fetch full play style dataset:', err))
       .finally(() => {
         if (!cancelled) setIsLoadingFull(false);
       });
@@ -86,10 +86,10 @@ const PlayerDnaContent: React.FC<PlayerDnaClientProps> = ({ initialProfiles, tot
             <span className="text-xs text-slate-400 font-mono">12-D Manifold Embedding</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-            Player DNA & Skill Fingerprints
+            Play Style & Similar Players
           </h1>
           <p className="text-sm text-slate-300 max-w-2xl mt-1">
-            Player DNA: skill profiles and the most similar current players.{' '}
+            Play style: skill profiles and the most similar current players.{' '}
             <MethodologyLink href="/methodology/#player-dna" />
           </p>
           <div className="mt-2">

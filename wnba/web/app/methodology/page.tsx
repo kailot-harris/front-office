@@ -131,7 +131,7 @@ export default function MethodologyHubPage() {
         </p>
       </MethodologySection>
 
-      <MethodologySection id="player-dna" title="Player DNA">
+      <MethodologySection id="player-dna" title="Play Style">
         <p>
           Multivariate stylistic fingerprinting across 12 empirical PBP, box-score, defensive tracking, and ridge{' '}
           <GlossaryTerm termKey="rapm" /> skill percentiles with current-roster cosine similarity matching.

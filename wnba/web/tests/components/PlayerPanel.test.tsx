@@ -109,7 +109,7 @@ describe('buildPlayerDetail', () => {
     expect(d.projection).not.toBeNull();
   });
 
-  it('leaves out DNA, Clutch and Defense when the player has no row in those files', () => {
+  it('leaves out Play Style, Clutch and Defense when the player has no row in those files', () => {
     const id = FULL_ID;
     const without: PlayerPayloads = {
       ...PAYLOADS,
@@ -180,7 +180,7 @@ describe('PlayerPanelBody', () => {
     expect(sectionIds()).toContain('rating');
   });
 
-  it('omits DNA, Clutch and Defense for a player missing from those files', () => {
+  it('omits Play Style, Clutch and Defense for a player missing from those files', () => {
     const d = buildPlayerDetail(FULL_ID, { ...PAYLOADS, dna: null, clutch: null, defense: null })!;
     render(<PlayerPanelBody detail={d} />);
     expect(sectionIds()).toEqual(['rating', 'shots']);

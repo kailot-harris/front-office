@@ -3,7 +3,7 @@
 /**
  * Player content for the shared detail panel (front-office#285, spec decision 9).
  *
- * It replaces the per-page player cards: the selected-player cards on Player DNA,
+ * It replaces the per-page player cards: the selected-player cards on Play Style,
  * Clutch and Defense. Every section is built from a published payload (see
  * playerDetailData.ts) and is left out when the player has no data for it. The panel
  * is 480px wide on desktop, so everything is one column; PANEL_REFLOW_CSS folds the
@@ -46,7 +46,7 @@ const PANEL_REFLOW_CSS = `
 .fo-player-panel .lg\\:col-span-4,.fo-player-panel .lg\\:col-span-8{grid-column:auto}
 `;
 
-/** Labels for the 12 DNA skill dimensions (moved from PlayerDnaClient). */
+/** Labels for the 12 play style skill dimensions (moved from PlayerDnaClient). */
 export const SKILL_DIMENSION_LABELS: Record<keyof SkillVector, string> = {
   rim_fg: 'Rim FG%',
   paint_power: 'Paint Power',
@@ -148,7 +148,7 @@ function RatingSection({ detail }: { detail: PlayerDetail }) {
         {reb !== null && <Tile label="REB" value={reb} />}
         {ast !== null && <Tile label="AST" value={ast} />}
         {detail.rating !== null && (
-          <Tile label="DNA Rtg" value={detail.rating} tone="text-indigo-400" title="Player DNA overall rating" />
+          <Tile label="Style Rtg" value={detail.rating} tone="text-indigo-400" title="Play style overall rating" />
         )}
       </div>
       {proj && (
@@ -212,7 +212,7 @@ function DnaSection({ detail, onOpenPlayer }: { detail: PlayerDetail; onOpenPlay
   const isObserved = profile.dnaSource === 'observed_pbp_box';
   const peers = profile.similarPlayers ?? [];
   return (
-    <Section id="dna" title="Player DNA" icon={<Dna className="w-3.5 h-3.5 text-indigo-400" />}>
+    <Section id="dna" title="Play Style" icon={<Dna className="w-3.5 h-3.5 text-indigo-400" />}>
       <div className="flex items-center gap-2 flex-wrap">
         <span className="text-xs text-slate-400 font-medium">Archetype:</span>
         <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-indigo-500/10 text-indigo-300 border border-indigo-500/30">
@@ -445,7 +445,7 @@ export function PlayerPanelSubtitle({ detail }: { detail: PlayerDetail }) {
 
 export interface PlayerPanelBodyProps {
   detail: PlayerDetail;
-  /** Opens another player (DNA peers); omit to show peer names as text. */
+  /** Opens another player (similar players); omit to show peer names as text. */
   onOpenPlayer?: (id: string) => void;
 }
 
