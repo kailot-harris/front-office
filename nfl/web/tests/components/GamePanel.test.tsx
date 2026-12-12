@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { GameDetailPanel, gamePanelTitle } from '@/components/gameDetail/GamePanel';
 import { useDetailQuery } from '@/components/fo-shared/DetailPanel';
 import type {
@@ -1162,5 +1162,53 @@ describe('GameDetailPanel Component Tests (moved from the retired game modal)', 
 
     expect(await screen.findByText('Final. Box score is added on a later data refresh.')).toBeInTheDocument();
     expect(screen.getByTestId('detail-panel-close')).toBeInTheDocument();
+  });
+});
+
+describe('GameDetailPanel "Why the model said this" block (front-office#320)', () => {
+  const weekly = (games: GameExplainabilityPayload[]) => ({
+    schema_version: '1.0',
+    generated_at: '2026-11-16T00:00:00Z',
+    season: 2026,
+    week: 10,
+    games,
+  });
+  const upcoming = () =>
+    makeMatchup({ is_completed: false, has_box_score: false, home_score: null, away_score: null } as Partial<MatchupGame>);
+
+  it('shows the shared block from the points waterfall, with generated_at and the methodology link', async () => {
+    stubFetchJson(weekly([makeExplainabilityData()]));
+    render(<GameDetailPanel matchup={upcoming()} onClose={vi.fn()} />);
+    const block = await screen.findByTestId('model-reasons');
+    expect(within(block).getByTestId('model-reasons-headline')).toHaveTextContent(
+      /^The model gave BUF a 68\.0% chance to win\. The biggest factor, Team rating \(Elo\), favored BUF\.$/,
+    );
+    expect(block).toHaveAttribute('data-unit', 'points');
+    const keys = within(block).getAllByTestId('model-reasons-factor').map((li) => li.getAttribute('data-key'));
+    expect(keys).not.toContain('step_rounding');
+    expect(within(block).getByTestId('model-reasons-generated')).toHaveTextContent('Breakdown from 2026-11-16');
+    expect(within(block).getByTestId('model-reasons-methodology').getAttribute('href')).toMatch(/\/methodology$/);
+    // The Model Attribution tab is still there, unchanged.
+    expect(screen.getByRole('tab', { name: /model attribution/i })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('says "No breakdown for this game" when the week file has no entry for the game, or fails to load', async () => {
+    stubFetchJson(weekly([]));
+    render(<GameDetailPanel matchup={upcoming()} onClose={vi.fn()} />);
+    expect(await screen.findByTestId('model-reasons-none')).toHaveTextContent('No breakdown for this game.');
+    cleanup();
+
+    stubFetchJson({}, 404);
+    render(<GameDetailPanel matchup={upcoming()} onClose={vi.fn()} />);
+    expect(await screen.findByTestId('model-reasons-none')).toHaveTextContent('No breakdown for this game.');
+    expect(screen.queryByTestId('model-reasons')).not.toBeInTheDocument();
+  });
+
+  it('drops ?section=why once the panel opens (the landing example link)', async () => {
+    stubFetchJson(weekly([makeExplainabilityData()]));
+    window.history.replaceState(null, '', '/matchups/?game=2026_10_BUF_NYJ&section=why');
+    render(<GameDetailPanel matchup={upcoming()} onClose={vi.fn()} />);
+    await screen.findByTestId('model-reasons');
+    expect(window.location.search).toBe('?game=2026_10_BUF_NYJ');
   });
 });

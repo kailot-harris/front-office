@@ -169,7 +169,7 @@ export const STAT_LABELS: Record<string, string> = {
   comp_pct: 'Passing: completion %',
   avg_cpoe: 'Passing: CPOE',
   avg_epa: 'Passing: EPA per attempt',
-  epaPerPlay: 'Player DNA: EPA per play',
+  epaPerPlay: 'Play style: EPA per play',
 };
 
 /**

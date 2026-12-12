@@ -51,7 +51,7 @@ const FULL_ID = allIds.find((id) => {
   const d = buildPlayerDetail(id, PAYLOADS);
   return d && d.rating && d.season && d.dna && d.clutch && d.passing && d.leaders;
 })!;
-// A non-QB: DNA (and usually season totals) but no clutch, passing or QB rating.
+// A non-QB: play style (and usually season totals) but no clutch, passing or QB rating.
 const NON_QB_ID = PAYLOADS.dna!.profiles.find((p) => {
   const d = buildPlayerDetail(p.playerId, PAYLOADS);
   return d && d.dna && !d.clutch && !d.passing && p.position !== 'QB';
@@ -125,7 +125,7 @@ describe('buildPlayerDetail', () => {
     expect(buildPlayerDetail('00-9999999', PAYLOADS)).toBeNull();
   });
 
-  it('leaves out DNA, Clutch and Passing when the player has no row in those files', () => {
+  it('leaves out play style, Clutch and Passing when the player has no row in those files', () => {
     const id = FULL_ID;
     const without: PlayerPayloads = {
       ...PAYLOADS,
@@ -152,7 +152,7 @@ describe('buildPlayerDetail', () => {
     expect(d.passing).toBeNull();
   });
 
-  it('names the player from another payload when DNA is missing', () => {
+  it('names the player from another payload when play style is missing', () => {
     const d = buildPlayerDetail(FULL_ID, { ...PAYLOADS, dna: null })!;
     expect(d.dna).toBeNull();
     expect(d.name).toBe(d.clutch!.playerName);
@@ -204,7 +204,7 @@ describe('PlayerPanelBody', () => {
     expect(ids).not.toContain('passing');
   });
 
-  it('omits DNA, Clutch and Passing for a player missing from those files', () => {
+  it('omits play style, Clutch and Passing for a player missing from those files', () => {
     const d = buildPlayerDetail(FULL_ID, { ...PAYLOADS, dna: null, clutch: null, passing: null })!;
     render(<PlayerPanelBody detail={d} />);
     expect(sectionIds()).toEqual(['season', 'leaders']);

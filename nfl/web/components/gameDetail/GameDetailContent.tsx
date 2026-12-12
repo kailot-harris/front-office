@@ -7,7 +7,7 @@
  * (useNflGameDetail) and owns the tab and box score state. The panel is 480px wide,
  * so the layout is one column; the tab row and wide tables scroll sideways.
  */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { AlertCircle, Loader2 } from 'lucide-react';
 import type { MatchupGame } from '@/lib/types';
 import { AttributionTab } from './AttributionTab';
@@ -18,6 +18,21 @@ import { GameHeader } from './GameHeader';
 import { OverviewTab } from './OverviewTab';
 import { useNflGameDetail } from './useNflGameDetail';
 import { consumeFlowSectionParam, type DetailTab } from './utils';
+import { ModelReasonsBlock } from '@/components/fo-shared/ModelReasons';
+import { nflModelReasons } from '@/lib/modelReasons';
+
+/**
+ * True when the URL asks for the "Why the model said this" block (?section=why, the landing
+ * page's example link, front-office#320). Removes the param so it applies to this game only.
+ */
+function consumeWhySectionParam(): boolean {
+  if (typeof window === 'undefined') return false;
+  const url = new URL(window.location.href);
+  if (url.searchParams.get('section') !== 'why') return false;
+  url.searchParams.delete('section');
+  window.history.replaceState(window.history.state, '', url.toString());
+  return true;
+}
 
 export interface GameDetailContentProps {
   matchup: MatchupGame;
@@ -26,7 +41,9 @@ export interface GameDetailContentProps {
 }
 
 export const GameDetailContent: React.FC<GameDetailContentProps> = ({ matchup, eventIds }) => {
-  const { detail, envelopeSource, loading, fetchError } = useNflGameDetail(matchup);
+  const { detail, envelopeSource, generatedAt, loading, fetchError } = useNflGameDetail(matchup);
+  const whyRef = useRef<HTMLDivElement | null>(null);
+  const [scrollToWhy, setScrollToWhy] = useState(false);
   const [activeTab, setActiveTab] = useState<DetailTab>(
     matchup && !matchup.is_completed ? 'attribution' : 'overview',
   );
@@ -44,6 +61,26 @@ export const GameDetailContent: React.FC<GameDetailContentProps> = ({ matchup, e
     );
     resetBox();
   }, [gameId, matchup, resetBox]);
+
+  useEffect(() => {
+    setScrollToWhy(consumeWhySectionParam());
+  }, [gameId]);
+
+  // ?section=why: once the file is in, bring the block into view inside the panel.
+  useEffect(() => {
+    if (!scrollToWhy || loading) return;
+    whyRef.current?.scrollIntoView?.({ block: 'start' });
+    setScrollToWhy(false);
+  }, [scrollToWhy, loading]);
+
+  // Why the model said this (front-office#320): the shared block, from the points waterfall.
+  const modelReasons = nflModelReasons({
+    gameId,
+    generatedAt,
+    homeTeam: matchup.home_team,
+    awayTeam: matchup.away_team,
+    explainability: fetchError ? null : detail?.explainability,
+  });
 
   // Derived state
   const isCompleted = matchup?.is_completed ?? detail?.is_completed ?? false;
@@ -79,6 +116,12 @@ export const GameDetailContent: React.FC<GameDetailContentProps> = ({ matchup, e
         hasProjection={Boolean(hasProjection)}
         projMargin={projMargin}
       />
+
+      {!loading && (
+        <div ref={whyRef} className="mt-3" data-testid="game-panel-why">
+          <ModelReasonsBlock reasons={modelReasons} methodologyHref="/methodology" />
+        </div>
+      )}
 
       {/* Tab Navigation */}
       <div className="mt-3 border-b border-slate-800 flex items-center gap-2 overflow-x-auto" data-testid="game-panel-tabs">

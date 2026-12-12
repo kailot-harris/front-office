@@ -102,11 +102,11 @@ export interface PlayerDetail {
   position: string | null;
   headshotUrl: string | null;
   jerseyNumber: number | null;
-  /** Rating: player_qb_profiles.json (QB efficiency) and the DNA overall rating. */
+  /** Rating: player_qb_profiles.json (QB efficiency) and the play style overall rating. */
   rating: { dnaOverall: number | null; qb: QbProfile | null } | null;
   /** Season box totals: live_season_lines.json. */
   season: { line: SeasonLineRow; season: number | null; throughWeek: number | null } | null;
-  /** Player DNA: player_dna_profiles.json. */
+  /** Play style: player_dna_profiles.json. */
   dna: { profile: PlayerDnaProfile; season: number; throughWeek: number } | null;
   /** Clutch: clutch_leverage_metrics.json. */
   clutch: ClutchProfile | null;
@@ -122,7 +122,7 @@ export interface PlayerDetail {
 
 const allNull = (values: unknown[]) => values.every((v) => v === null || v === undefined);
 
-/** True when a DNA profile has nothing to show. */
+/** True when a play style profile has nothing to show. */
 export function dnaIsEmpty(p: PlayerDnaProfile): boolean {
   return (
     p.archetype === null &&

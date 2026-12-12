@@ -1,8 +1,8 @@
 'use client';
 
 /**
- * Player DNA skill radar, moved unchanged out of PlayerDnaClient.tsx (front-office#285) so the
- * player panel's DNA section and the DNA page's compare view draw the same chart.
+ * Play style skill radar, moved unchanged out of PlayerDnaClient.tsx (front-office#285) so the
+ * player panel's play style section and the play style page's compare view draw the same chart.
  */
 import React from 'react';
 import type { PlayerDnaProfile } from '@/lib/types';
@@ -72,8 +72,8 @@ export const RadarChart: React.FC<RadarChartProps> = ({ playerA, playerB, size =
     : '';
 
   const radarLabel = playerB
-    ? `Player DNA skill radar chart comparing ${playerA.playerName} (${playerA.position}, ${playerA.team}) and ${playerB.playerName} (${playerB.position}, ${playerB.team}) across ${numAxes} empirical skill dimensions`
-    : `Player DNA skill radar chart for ${playerA.playerName} (${playerA.position}, ${playerA.team}) across ${numAxes} empirical skill dimensions`;
+    ? `Play style skill radar chart comparing ${playerA.playerName} (${playerA.position}, ${playerA.team}) and ${playerB.playerName} (${playerB.position}, ${playerB.team}) across ${numAxes} empirical skill dimensions`
+    : `Play style skill radar chart for ${playerA.playerName} (${playerA.position}, ${playerA.team}) across ${numAxes} empirical skill dimensions`;
 
   return (
     <div className="relative flex flex-col items-center justify-center p-4 bg-slate-950/80 rounded-2xl border border-slate-800/80 shadow-inner">

@@ -196,8 +196,8 @@ export const ROUTES: RouteSpec[] = [
   },
   {
     path: '/player-dna',
-    title: 'Player DNA & Peer Comps',
-    heading: 'Player DNA & Peer Comps',
+    title: 'Play Style & Similar Players',
+    heading: 'Play Style & Similar Players',
     dataMarkers: ['Qualified players', 'Empirical Skill Profiles'],
     expectsSearch: true,
     resultRows: 'div.divide-y > button',

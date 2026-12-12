@@ -1,6 +1,6 @@
 /**
  * Shared player detail panel (front-office#285): opening from the Players table and from
- * the hub pickers (Player DNA, Clutch, Passing), a deep link ?player=<id>, closing with
+ * the hub pickers (Play Style, Clutch, Passing), a deep link ?player=<id>, closing with
  * the button and Esc (query removed, focus back on the opener), browser Back, a team
  * roster name, a box-score name inside the game panel, axe with the panel open, and the
  * 375px full-height sheet.
@@ -24,11 +24,11 @@ const passing = dataFile('passing_index.json') as PassingRow[];
 const passingIds = new Set(passing.filter((p) => p.total_passes > 0).map((p) => p.player_id));
 const dnaById = new Map(dna.map((p) => [p.playerId, p]));
 
-/** A qualified QB with DNA, Clutch and Passing data: the deep-link player. */
+/** A qualified QB with play style, Clutch and Passing data: the deep-link player. */
 const qb =
   clutch.find((c) => c.provenance === 'REAL_CURRENT_SEASON' && passingIds.has(c.playerId) && dnaById.has(c.playerId)) ??
   clutch.find((c) => c.provenance === 'REAL_CURRENT_SEASON')!;
-// The panel names the player from the DNA file first, then the clutch file.
+// The panel names the player from the play style file first, then the clutch file.
 const deepLinkPlayer = { id: qb.playerId, name: dnaById.get(qb.playerId)?.playerName ?? qb.playerName, team: dnaById.get(qb.playerId)?.team ?? qb.team };
 
 interface WeekGame { game_id: string; is_completed: boolean; has_game_detail?: boolean }

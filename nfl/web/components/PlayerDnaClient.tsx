@@ -65,7 +65,7 @@ function PlayerDnaContent({ initialProfiles, totalCount, season, throughWeek, ge
     let cancelled = false;
     fetch(`${BASE_PATH}/data/player_dna_profiles.json`)
       .then((res) => {
-        if (!res.ok) throw new Error(`Failed to load player DNA dataset: ${res.status}`);
+        if (!res.ok) throw new Error(`Failed to load play style dataset: ${res.status}`);
         return res.json() as Promise<PlayerDnaDataset>;
       })
       .then((full) => {
@@ -148,11 +148,11 @@ function PlayerDnaContent({ initialProfiles, totalCount, season, throughWeek, ge
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white font-space">
-              Player DNA & Peer Comps
+              Play Style & Similar Players
             </h1>
             <DataStamp generatedAt={generatedAt} source={DATA_SOURCES.nflverseNgs} />
             <p className="text-sm text-slate-300 max-w-3xl mt-1.5 leading-relaxed">
-              Player DNA: skill profiles and the most similar players this season.{' '}
+              Play style: skill profiles and the most similar players this season.{' '}
               <MethodologyLink href="/methodology/#player-dna" />
             </p>
           </div>
@@ -416,7 +416,7 @@ function PlayerDnaContent({ initialProfiles, totalCount, season, throughWeek, ge
             </div>
 
             <p className="text-xs text-slate-400">
-              Interactive stylistic landscape. Click any node to open that player&apos;s panel with their DNA radar profile. Keyboard
+              Interactive stylistic landscape. Click any node to open that player&apos;s panel with their play style radar profile. Keyboard
               and screen-reader users can pick the same players from the list.
             </p>
 
