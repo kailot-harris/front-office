@@ -1,6 +1,6 @@
 // ==============================================================================
 // web/lib/playerDnaTypes.ts
-// Type definitions for MLB Player DNA & same-season peer comps (/player-dna).
+// Type definitions for MLB Play Style & Similar Players (same-season) (/player-dna).
 // Written by mlb_player_dna_engine.R. Every dimension is a within-pool percentile
 // (0-100) of one real FanGraphs column for the published season; null = missing input.
 // team is null when FanGraphs reports no single club (the player played for 2+ teams

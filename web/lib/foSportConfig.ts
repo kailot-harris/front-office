@@ -29,7 +29,7 @@ export const SPORT_CONFIG: HubConfig = {
     ]),
     hub('players', 'players', [
       { label: 'Ratings', href: '/players' },
-      { label: 'DNA', href: '/player-dna' },
+      { label: 'Play Style', href: '/player-dna' },
       { label: 'Clutch', href: '/clutch' },
       { label: 'Spatial Charts', href: '/spatial' },
       { label: 'Rotation & Bullpen', href: '/rotation-bullpen' },

@@ -59,7 +59,7 @@ export const PlayerDnaClient: React.FC<PlayerDnaClientProps> = ({ initialCatalog
           setSummary(summarizePlayerDna(full.profiles));
         }
       })
-      .catch((err) => console.error('Failed to fetch full player DNA dataset:', err))
+      .catch((err) => console.error('Failed to fetch full play style dataset:', err))
       .finally(() => {
         if (!cancelled) setIsLoadingFull(false);
       });
@@ -88,7 +88,7 @@ export const PlayerDnaClient: React.FC<PlayerDnaClientProps> = ({ initialCatalog
   const categoryMeta = catalog.categories[playerType];
 
   // Picking a player opens the shared player panel (front-office#285); the panel's
-  // Player DNA section replaces the old selected-player and peer-comps cards.
+  // Play Style section replaces the old selected-player and similar-players cards.
   const panel = usePlayerDetail();
   const activeId = panel?.activeId ?? null;
   const selectedPlayer = useMemo(
@@ -136,7 +136,7 @@ export const PlayerDnaClient: React.FC<PlayerDnaClientProps> = ({ initialCatalog
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-              Player DNA & Nearest Peer Comps
+              Play Style & Similar Players
             </h1>
             <DataFreshness generatedAt={payloadGeneratedAt(initialCatalog)} source={DATA_SOURCES.playerDna} />
             <p className="text-sm text-slate-300 max-w-2xl mt-1">
@@ -150,7 +150,7 @@ export const PlayerDnaClient: React.FC<PlayerDnaClientProps> = ({ initialCatalog
                 qualified batters or pitchers (a missing input is shown as &quot;—&quot;, never filled in). The radar
                 groups them into {categoryMeta.length} category averages. A player who played for more than one club
                 that season is shown as &quot;{MULTI_TEAM_LABEL}&quot;. The
-                &quot;Peer Comps&quot; panel lists the five players of the same type whose percentile profiles point
+                &quot;Similar Players&quot; panel lists the five players of the same type whose percentile profiles point
                 in the most similar direction (cosine similarity around the 50th percentile), so a 100% match means an
                 (almost) identical skill mix, not an identical outcome.
               </HowToRead>
@@ -277,7 +277,7 @@ export const PlayerDnaClient: React.FC<PlayerDnaClientProps> = ({ initialCatalog
         </div>
 
         {/* Right Column: Style Map (7 cols). The selected player's profile, skill
-            percentiles and peer comps open in the shared player panel. */}
+            percentiles and similar players open in the shared player panel. */}
         <div className="lg:col-span-7 space-y-6">
           {/* Style map: fixed blend of category scores */}
           <DnaManifoldScatter

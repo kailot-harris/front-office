@@ -65,7 +65,7 @@ export interface PlayerDetail {
   projection: PlayerProjection | null;
   /** ZS-1 block for the projection's percentiles and z-scores; null when the file is missing. */
   projectionScores: StandardScoresBlock | null;
-  /** DNA overall rating (player_dna_profiles.json overallRating); null when unpublished. */
+  /** Play style overall rating (player_dna_profiles.json overallRating); null when unpublished. */
   rating: number | null;
   dna: {
     profile: PlayerDnaProfile;
@@ -81,7 +81,7 @@ export interface PlayerDetail {
 
 const allNull = (values: unknown[]) => values.every((v) => v === null || v === undefined);
 
-/** True when a DNA profile has nothing to show: no archetype, rating, peers, category or skill values. */
+/** True when a play style profile has nothing to show: no archetype, rating, peers, category or skill values. */
 export function dnaIsEmpty(p: PlayerDnaProfile): boolean {
   return (
     p.archetype === null &&
@@ -120,7 +120,7 @@ export function buildPlayerDetail(id: string, payloads: PlayerPayloads): PlayerD
           : null;
   if (!named) return null;
 
-  // Projections list a player with no single club as "MLB"; fall back to the DNA or Clutch club.
+  // Projections list a player with no single club as "MLB"; fall back to the play style or Clutch club.
   const team =
     teamPageCode(named.team) ?? teamPageCode(dnaProfile?.team) ?? teamPageCode(clutchProfile?.team) ?? null;
 
