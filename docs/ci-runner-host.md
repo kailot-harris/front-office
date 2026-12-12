@@ -19,10 +19,10 @@ registration tokens to this file.
 ## Overview
 
 - A Windows desktop that is almost always on runs Ubuntu under WSL2, capped
-  at 8 GB of memory.
-- Inside Ubuntu, six runner services run as `<user>`: one per sport repo,
+  at 10 GB of memory.
+- Inside Ubuntu, eight runner services run as `<user>`: one per sport repo,
   because a personal account cannot share one runner between repositories,
-  plus a second one for NBA and NFL (see §6).
+  plus a second one for each sport (see §6).
 - Job hooks from `tools/ci-runner/` allow one CI job at a time across all
   runners, or more when `FRONT_OFFICE_CI_LOCK_MAX_SLOTS` is set and
   memory and CPU allow (see §7).
@@ -56,7 +56,7 @@ Create `.wslconfig` in the Windows user profile folder:
 
 ```ini
 [wsl2]
-memory=8GB
+memory=10GB
 swap=4GB
 ```
 
@@ -66,7 +66,11 @@ Then run `wsl --shutdown` from PowerShell and reopen Ubuntu. Check:
 free -h
 ```
 
-`Mem: total` should show about 7.8Gi and `Swap: total` 4.0Gi.
+`Mem: total` should show about 9.7Gi and `Swap: total` 4.0Gi.
+
+This host has 15.9 GB of memory and 8 CPUs. Windows needs about 6 GB for the
+native R pipelines, so 10 GB is the most to give WSL2 here; a higher cap would
+squeeze Windows.
 
 **Raising the cap for more parallel jobs.** WSL2's default is half the
 Windows machine's memory; `memory=` sets it explicitly. Leave Windows at least
@@ -185,9 +189,9 @@ nothing to store. The runner should show as **Idle** in the repo's runner list.
 
 A runner runs one job at a time, so one pull request's jobs run in series even
 when the lock has free slots (§7). A second runner in the same repo lets those
-jobs, or two pull requests, share the free slots. NBA and NFL each have a
-second runner; MLB and WNBA have one. The lock still caps the whole host, so
-extra runners cannot overload it.
+jobs, or two pull requests, share the free slots. All four sports have a
+second runner, eight in total. The lock still caps the whole host at 3 jobs
+at once, so extra runners cannot overload it.
 
 Do this while CI is idle. Each runner keeps its own `_work` folder, about
 3-5 GB.
@@ -210,7 +214,9 @@ Do this while CI is idle. Each runner keeps its own `_work` folder, about
 
 To check, re-run one pull request's CI: two of its jobs should be in progress
 at the same time on different runners, and the second job's `[ci-lock]` step
-should report slot 2. If the log often says a free slot is being held back for
+should report slot 2. Not yet proven on this host (2026-12-12): no browser job
+has run on the second WNBA runner, and R tests have not run on either new
+runner (second MLB, second WNBA). If the log often says a free slot is being held back for
 memory, the extra runner adds nothing; raise the memory cap (§2) or remove it.
 
 ## 7. Job lock hooks
@@ -271,7 +277,7 @@ sudo install -m 0755 \
   /opt/actions-runner/hooks/
 cmp ~/runners/front-office/tools/ci-runner/job-started.sh /opt/actions-runner/hooks/job-started.sh
 cmp ~/runners/front-office/tools/ci-runner/job-completed.sh /opt/actions-runner/hooks/job-completed.sh
-for s in mlb nba nba-2 nfl nfl-2 wnba; do
+for s in mlb mlb-2 nba nba-2 nfl nfl-2 wnba wnba-2; do
   sudo systemctl restart "$(cat ~/runners/$s/actions-runner/.service)"
 done
 ```
@@ -291,8 +297,8 @@ seconds of work, such as the `changes` (detect changed areas) and
 `fabrication-guard` jobs. When the slots are busy, such a job holds its runner
 while it waits: on 2026-12-08 an MLB `changes` job of about 10 s held its
 runner for about 16 minutes, and a WNBA `fabrication-guard` job for about
-17 minutes. On repos with one runner (MLB, WNBA) everything queued behind it
-waits too, and because `changes` gates the `web` and `r` jobs, its wait delays
+17 minutes. While MLB and WNBA had one runner each, everything queued behind it
+waited too, and because `changes` gates the `web` and `r` jobs, its wait delayed
 the whole run.
 
 Not built yet: a `FRONT_OFFICE_CI_LOCK_SKIP_JOBS` setting (a list of
@@ -438,10 +444,10 @@ sudo ./svc.sh start
 ```
 
 Each runner folder has a `.service` file holding its systemd unit name, so all
-six can be handled at once:
+eight can be handled at once:
 
 ```sh
-for s in mlb nba nba-2 nfl nfl-2 wnba; do
+for s in mlb mlb-2 nba nba-2 nfl nfl-2 wnba wnba-2; do
   sudo systemctl restart "$(cat ~/runners/$s/actions-runner/.service)"
 done
 ```
