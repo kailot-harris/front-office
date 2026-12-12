@@ -92,6 +92,28 @@ sessions also use.
   equivalent read-only check.
 - After the FIRST removal incident, stop all removals and audit every worktree; do not repair and continue.
 
+## Before every push: `npm run prepush` (front-office#442)
+
+CI runs on one shared desktop behind a one-slot host lock, so a push that fails
+CI costs a full run for everyone queued behind it. Catch the cheap failures
+locally first.
+
+- **Run it in the worktree before every push:** `cd web && npm run prepush`.
+  It always runs `npm run test:fast` (TypeScript, ESLint, vitest). When the
+  change can affect R (CI's own rule, `.github/scripts/ci-changes.sh`, against
+  `origin/main`), it adds the R parse check, the chart-script authenticity
+  check and the full R test runner `.github/scripts/run-tests.R` (testthat). When anything under `web/public/data/` changed, it adds
+  the front-office contract checks exactly as CI runs them (gate 5 forecast ledger and gate 6 Win Probability Added).
+  `npm run prepush -- --all` runs every check whatever changed. It never runs
+  the production build or the Playwright suite. Details:
+  `web/scripts/prepush.mjs`.
+- **Do not push when it fails.** If the same failure is on `origin/main`, fix
+  main in its own PR first (see "Merging pull requests" below).
+- **Say in the PR body that it passed**, with its time, under `## Checks`.
+- It needs `npm ci` in the worktree's own `web/` and local R with the packages
+  in `.github/r-dependencies.txt`. It does not run the front-office fabrication
+  guard; CI still does.
+
 ## Merging pull requests (required checks are not enforced by GitHub)
 
 GitHub cannot require passing checks on this private repository on the

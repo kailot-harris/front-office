@@ -11,6 +11,7 @@
     "test": "node scripts/run-test-suite.mjs",
     "test:all": "node scripts/run-test-suite.mjs",
     "test:fast": "node scripts/run-test-suite.mjs --fast",
+    "prepush": "node scripts/prepush.mjs",
     "test:strict": "node scripts/run-test-suite.mjs --strict",
     "test:contracts": "vitest run --project node",
     "test:unit": "vitest run",
