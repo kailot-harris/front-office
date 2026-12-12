@@ -90,6 +90,28 @@ other and from the scheduled task.
   (`cleanup_worktrees.py incident --note "..."`); do not repair and continue.
 - In this repo, `powershell -NoProfile -ExecutionPolicy Bypass -File tools/remove_worktree.ps1 -Path <worktree> [-WhatIf]` enforces this (#163): it refuses the primary checkout, unregistered paths and any worktree that still holds a link (listing each), and only then runs `git worktree remove`.
 
+## Before every push: `npm run prepush` (front-office#442)
+
+CI runs on one shared desktop behind a one-slot host lock, so a push that fails
+CI costs a full run for everyone queued behind it. Catch the cheap failures
+locally first.
+
+- **Run it in the worktree before every push:** `cd web && npm run prepush`.
+  It always runs `npm run test:fast` (TypeScript, ESLint, vitest). When the
+  change can affect R (CI's own rule, `.github/scripts/ci-changes.sh`, against
+  `origin/main`), it adds the R parse check, the chart-script authenticity
+  check and only the `tests/test_*.R` files that changed or name a changed R file (several at a time; `--all` runs every one). When anything under `web/public/data/` changed, it adds
+  the front-office contract checks exactly as CI runs them (gate 5 forecast ledger and gate 6 Win Probability Added).
+  `npm run prepush -- --all` runs every check whatever changed. It never runs
+  the production build or the Playwright suite. Details:
+  `web/scripts/prepush.mjs`.
+- **Do not push when it fails.** If the same failure is on `origin/main`, fix
+  main in its own PR first (see "Merging pull requests" below).
+- **Say in the PR body that it passed**, with its time, under `## Checks`.
+- It needs `npm ci` in the worktree's own `web/` and local R with the packages
+  in `.github/r-dependencies.txt`. It does not run the front-office fabrication
+  guard; CI still does.
+
 ## Merging pull requests (required checks are not enforced by GitHub)
 
 GitHub cannot require passing checks on this private repository on the
