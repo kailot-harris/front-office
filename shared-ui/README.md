@@ -165,3 +165,26 @@ after the fixed ones, in the order given, in the same frame with
 `{ id: 'shot-defence', ... }` instead of rendering after the layout).
 
 Never edit a copy in a sport repo; change the source and re-run the sync.
+
+## Game flow components (#434, epic #419)
+
+- `live/flow/` holds the shared flow layer (#429: archive format, producer, replay maths,
+  sport list) and, from #434, its React side. Sport-neutral: the sport passes its own chart
+  position (`gameSec`), replay steps (`burstOf` through `burstEnds`), period marks and a label
+  for where a play sits; nothing here knows a sport's clock or innings.
+  - `FlowChart.tsx`: the stored win-probability curve (score margin when the archive has none),
+    with a cursor, click or drag to jump, arrow keys to step.
+  - `GameFlowReplay.tsx`: score, win probability, play text, play/pause, step and 1x/2x over
+    the chart; `renderStats(index)` adds the sport's own figures for the current play.
+  - `useFlowArchive.ts`: fetches `<basePath>/data/flow/<gameId>.json` when the tab opens and
+    checks it with `archive.js parseArchive`, or the sport's own `parse` (module-level, so stable)
+    when it narrows the format. Callers pass their basePath (no `@/` imports here).
+  - `GameFlowReplay`, `GameFlowTab` and `useFlowArchive` are generic over the archive type, so a
+    sport's narrower archive (e.g. NBA plays with an `nba` block) types its callbacks.
+  - `GameFlowTab.tsx`: loading, "No replay archived for this game." and error states around
+    the sport's `renderArchive(archive)`.
+- Styles use only `--fo-*` tokens in scoped `<style>` blocks; icons are inline SVG.
+- Test: `_test/GameFlowReplay.test.tsx` (jsdom), on one real archive,
+  `live/flow/_fixtures/mlb_flow_824056.json`.
+- `--landing` copies `live/**`, so these files also appear under `assets/shared-live/flow/`;
+  the landing page does not load them.

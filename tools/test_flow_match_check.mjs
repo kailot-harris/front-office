@@ -137,7 +137,7 @@ test('NFL adapter: down and distance, field position, and the next-snap rule', (
 // MLB (front-office#434): one real 2026 archive (LAA, 10 innings) written by the MLB repo's
 // producer run, and the exported model fixture, which is the same file as the MLB repo's
 // public/data/live/live_wp_model.json.
-const MLB_SAMPLE = join(ROOT, 'tools/flow-match/_fixtures/mlb_flow_824056.json');
+const MLB_SAMPLE = join(ROOT, 'shared-ui/live/flow/_fixtures/mlb_flow_824056.json');
 function mlbWeb(edit = (a) => a, editModel = (m) => m) {
   const web = mkdtempSync(join(tmpdir(), 'flowmatch-mlb-'));
   mkdirSync(join(web, 'public/data/flow'), { recursive: true });
