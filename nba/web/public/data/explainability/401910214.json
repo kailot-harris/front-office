@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "game_id": "401910214",
-  "generated_at": "2026-12-11T23:26:48Z",
+  "generated_at": "2026-12-12T15:13:36Z",
   "data": {
     "projection_basis": "primary_ensemble",
     "predicted_margin": -2.43,
@@ -70,8 +70,8 @@
           "label": "18-Game True Shooting Diff",
           "feature_value": -0.0359,
           "z_score": -1.0883,
-          "shap_log_odds": -0.55232,
-          "shap_prob_approx": -0.1371
+          "shap_log_odds": -0.55265,
+          "shap_prob_approx": -0.1372
         },
         {
           "feature": "diff_roll_stl",
@@ -94,8 +94,8 @@
           "label": "18-Game Defensive Rebound Diff",
           "feature_value": -1.5556,
           "z_score": -0.5098,
-          "shap_log_odds": -0.07459,
-          "shap_prob_approx": -0.0185
+          "shap_log_odds": -0.07492,
+          "shap_prob_approx": -0.0186
         },
         {
           "feature": "diff_roll_efg",
@@ -138,20 +138,20 @@
           "shap_prob_approx": 0.0034
         },
         {
+          "feature": "diff_roll_tovp",
+          "label": "18-Game Turnover Rate Diff",
+          "feature_value": 0.0059,
+          "z_score": 0.3178,
+          "shap_log_odds": 0.004,
+          "shap_prob_approx": 0.001
+        },
+        {
           "feature": "style_similarity",
           "label": "16-D Style Embedding Cosine Sim",
           "feature_value": 0.2254,
           "z_score": 0.9807,
           "shap_log_odds": 0.00364,
           "shap_prob_approx": 0.0009
-        },
-        {
-          "feature": "diff_roll_tovp",
-          "label": "18-Game Turnover Rate Diff",
-          "feature_value": 0.0064,
-          "z_score": 0.3432,
-          "shap_log_odds": 0.00334,
-          "shap_prob_approx": 0.0008
         },
         {
           "feature": "diff_roll_blk",

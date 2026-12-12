@@ -371,3 +371,65 @@ export function leaderCardStatus(
 ): StandardScoreStatus | null {
   return block?.stats?.[cardKey]?.status ?? null;
 }
+
+// ---------------------------------------------------------------------------
+// Methodology table rows (front-office#383). One row per published stat; each sport
+// decides which blocks to list, in what order and with what labels, and passes each
+// stat here. Same wording on every sport.
+
+/** One methodology table row. `S` is the sport's own source names. */
+export interface StandardScoreMethodRow<S extends string = string> {
+  key: string;
+  label: string;
+  source: S;
+  status: StandardScoreStatus;
+  statusText: string;
+  zType: string;
+  minimumText: string;
+  splitHalf: string;
+  leagueCount: number | null;
+}
+
+/** The status column's words. */
+export const STANDARD_SCORE_STATUS_TEXT: Record<StandardScoreStatus, string> = {
+  ranked: 'Ranked',
+  early_read: 'Early read',
+  hidden: 'Hidden: below 0.5 split-half agreement',
+  pending_335: 'Pending: no reliability curve yet',
+};
+
+/**
+ * One stat's methodology row. Projection stats have no sample, so they say "labelled
+ * projected" and "No sample gate (projection)". A null minimum reads "Not set yet" for a
+ * pending stat and "None reached" otherwise. `unitLabel` overrides the block's sample unit.
+ */
+export function standardScoreMethodRow<S extends string>(
+  key: string,
+  label: string,
+  meta: StandardScoreStatMeta,
+  source: S,
+  unitLabel: string | null = null,
+): StandardScoreMethodRow<S> {
+  const projection = meta.basis === 'projection';
+  const statusText = projection
+    ? `${STANDARD_SCORE_STATUS_TEXT[meta.status]}, labelled projected`
+    : STANDARD_SCORE_STATUS_TEXT[meta.status];
+  const minimumText = projection
+    ? 'No sample gate (projection)'
+    : meta.sample_minimum === null
+      ? meta.status === 'pending_335'
+        ? 'Not set yet'
+        : 'None reached'
+      : `${meta.sample_minimum.toLocaleString('en-US')} ${unitLabel ?? meta.sample_unit.replace(/_/g, ' ')}`;
+  return {
+    key,
+    label,
+    source,
+    status: meta.status,
+    statusText,
+    zType: zTypeWords(meta.z_type),
+    minimumText,
+    splitHalf: meta.split_half_agreement === null ? '—' : meta.split_half_agreement.toFixed(2),
+    leagueCount: typeof meta.peer_groups?.league === 'number' ? meta.peer_groups.league : null,
+  };
+}

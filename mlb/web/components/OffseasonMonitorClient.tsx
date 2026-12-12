@@ -329,7 +329,11 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset }) => {
             <span>Off-Season Edition Timeline</span>
           </div>
           {isLoadingArchive && (
-            <span role="status" aria-live="polite" className="text-[11px] font-mono text-amber-400 animate-pulse">
+            // The text stays still at the muted text colour; only the dot pulses.
+            // Pulsing the whole status faded its text below 4.5:1 (as on /players,
+            // MLB-Analytics#269).
+            <span role="status" aria-live="polite" className="text-[11px] font-mono text-fo-muted">
+              <span aria-hidden="true" className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-current align-middle motion-safe:animate-pulse" />
               Fetching archived week...
             </span>
           )}

@@ -327,9 +327,27 @@ jobs:
             });
           ' | tee -a "$GITHUB_ENV"
 
+      # apt only when Chromium cannot start (front-office#444). `--with-deps`
+      # ran apt-get on every job, and every sport's runners share one desktop,
+      # so jobs died on the apt/dpkg lock (held by another job's apt-get, by dpkg
+      # or by unattended-upgrades) or on the package cache two apt runs left
+      # corrupted. The host already has Chromium's libraries, so on self-hosted
+      # runners the probe below starts Chromium and apt is skipped. If a
+      # Playwright update needs a library the host lacks, the probe fails and the
+      # step installs it, as before. Hosted runners start clean, so they always
+      # install. Same change as kailot-harris/NBA_analytics#490.
       - name: Install Playwright Chromium
         timeout-minutes: 15
-        run: npx playwright install --with-deps chromium
+        env:
+          RUNNER_KIND: ${{ runner.environment }}
+        run: |
+          npx playwright install chromium
+          if [ "$RUNNER_KIND" = "self-hosted" ] &&
+             node -e 'require("@playwright/test").chromium.launch().then((b) => b.close()).catch((e) => { console.error(e.message.split("\n")[0]); process.exit(1); })'; then
+            echo "Chromium starts with this host's libraries; apt not needed."
+          else
+            npx playwright install-deps chromium
+          fi
 
       # The Next build cache (webpack's compiled modules). With it `next build`
       # reuses unchanged modules: an NBA build measured 38 s warm against 60 s

@@ -1,0 +1,3440 @@
+{
+  "study": "flagrant_three",
+  "issue": "front-office#459",
+  "skill": "stat-study v1",
+  "settings": {
+    "seed": 459,
+    "n_boot": 1000,
+    "seasons_completed": [2024, 2025, 2026],
+    "current_season": 2027,
+    "cutoff": "2026-12-10",
+    "grid_games": [4, 8, 12, 16, 20, 24, 28, 32, 36, 40],
+    "grid_attempts": [25, 50, 75, 100, 125, 150, 200, 250, 300, 350, 400],
+    "min_units": 30,
+    "bar_ranked": 0.7,
+    "bar_early_read": 0.5,
+    "interval_rates": "95% percentile, game-block bootstrap",
+    "interval_shares_6_7": "95% Wilson (events ~1 per game, treated as unclustered)",
+    "interval_reliability": "95% percentile, player-season block bootstrap",
+    "source_commit": "5b0155cc3646ee970d4c9be64e1d85cd70aaf2ef",
+    "run_at": "2026-12-12 03:07:39 UTC"
+  },
+  "audit": {
+    "seasons": {
+      "2024": {
+        "season": 2024,
+        "rows_in": 614447,
+        "games_in_file": 1320,
+        "rows_regular_season": 574746,
+        "rows_after_cutoff": 574745,
+        "rows_dropped_not_regular_season": 39701,
+        "rows_dropped_after_cutoff": 0,
+        "rows_dropped_duplicate_sequence": 1,
+        "games": 1232,
+        "first_date": "2023-10-24",
+        "last_date": "2024-04-14",
+        "rows_missing_team_on_numbered_ft": 0,
+        "rows_missing_clock": 0
+      },
+      "2025": {
+        "season": 2025,
+        "rows_in": 624997,
+        "games_in_file": 1324,
+        "rows_regular_season": 581985,
+        "rows_after_cutoff": 581985,
+        "rows_dropped_not_regular_season": 43012,
+        "rows_dropped_after_cutoff": 0,
+        "rows_dropped_duplicate_sequence": 0,
+        "games": 1234,
+        "first_date": "2024-10-22",
+        "last_date": "2025-04-13",
+        "rows_missing_team_on_numbered_ft": 0,
+        "rows_missing_clock": 0
+      },
+      "2026": {
+        "season": 2026,
+        "rows_in": 642472,
+        "games_in_file": 1325,
+        "rows_regular_season": 597823,
+        "rows_after_cutoff": 597821,
+        "rows_dropped_not_regular_season": 44649,
+        "rows_dropped_after_cutoff": 0,
+        "rows_dropped_duplicate_sequence": 2,
+        "games": 1234,
+        "first_date": "2025-10-21",
+        "last_date": "2026-04-12",
+        "rows_missing_team_on_numbered_ft": 0,
+        "rows_missing_clock": 0
+      },
+      "2027": {
+        "season": 2027,
+        "rows_in": 175637,
+        "games_in_file": 355,
+        "rows_regular_season": 175637,
+        "rows_after_cutoff": 175637,
+        "rows_dropped_not_regular_season": 0,
+        "rows_dropped_after_cutoff": 0,
+        "rows_dropped_duplicate_sequence": 0,
+        "games": 355,
+        "first_date": "2026-10-20",
+        "last_date": "2026-12-10",
+        "rows_missing_team_on_numbered_ft": 0,
+        "rows_missing_clock": 0
+      }
+    },
+    "type_counts": [
+      {
+        "season": 2024,
+        "games": 1232,
+        "type": "Flagrant Foul Type 1",
+        "count": 112,
+        "per_game": 0.091,
+        "_row": "Flagrant Foul Type 1"
+      },
+      {
+        "season": 2024,
+        "games": 1232,
+        "type": "Flagrant Foul Type 2",
+        "count": 18,
+        "per_game": 0.015,
+        "_row": "Flagrant Foul Type 2"
+      },
+      {
+        "season": 2024,
+        "games": 1232,
+        "type": "Shooting Foul",
+        "count": 24185,
+        "per_game": 19.631,
+        "_row": "Shooting Foul"
+      },
+      {
+        "season": 2024,
+        "games": 1232,
+        "type": "Free Throw - Flagrant 1 of 1",
+        "count": 13,
+        "per_game": 0.011,
+        "_row": "Free Throw - Flagrant 1 of 1"
+      },
+      {
+        "season": 2024,
+        "games": 1232,
+        "type": "Free Throw - Flagrant 1 of 2",
+        "count": 97,
+        "per_game": 0.079,
+        "_row": "Free Throw - Flagrant 1 of 2"
+      },
+      {
+        "season": 2024,
+        "games": 1232,
+        "type": "Free Throw - Flagrant 1 of 3",
+        "count": 20,
+        "per_game": 0.016,
+        "_row": "Free Throw - Flagrant 1 of 3"
+      },
+      {
+        "season": 2024,
+        "games": 1232,
+        "type": "Free Throw - 1 of 1",
+        "count": 6247,
+        "per_game": 5.071,
+        "_row": "Free Throw - 1 of 1"
+      },
+      {
+        "season": 2024,
+        "games": 1232,
+        "type": "Free Throw - 1 of 3",
+        "count": 634,
+        "per_game": 0.515,
+        "_row": "Free Throw - 1 of 3"
+      },
+      {
+        "season": 2024,
+        "games": 1232,
+        "type": "Clear Path Foul",
+        "count": 24,
+        "per_game": 0.019,
+        "_row": "Clear Path Foul"
+      },
+      {
+        "season": 2024,
+        "games": 1232,
+        "type": "recorded 3-point attempts",
+        "count": 87026,
+        "per_game": 70.638,
+        "_row": ""
+      },
+      {
+        "season": 2025,
+        "games": 1234,
+        "type": "Flagrant Foul Type 1",
+        "count": 129,
+        "per_game": 0.105,
+        "_row": "Flagrant Foul Type 11"
+      },
+      {
+        "season": 2025,
+        "games": 1234,
+        "type": "Flagrant Foul Type 2",
+        "count": 19,
+        "per_game": 0.015,
+        "_row": "Flagrant Foul Type 21"
+      },
+      {
+        "season": 2025,
+        "games": 1234,
+        "type": "Shooting Foul",
+        "count": 24094,
+        "per_game": 19.525,
+        "_row": "Shooting Foul1"
+      },
+      {
+        "season": 2025,
+        "games": 1234,
+        "type": "Free Throw - Flagrant 1 of 1",
+        "count": 18,
+        "per_game": 0.015,
+        "_row": "Free Throw - Flagrant 1 of 11"
+      },
+      {
+        "season": 2025,
+        "games": 1234,
+        "type": "Free Throw - Flagrant 1 of 2",
+        "count": 104,
+        "per_game": 0.084,
+        "_row": "Free Throw - Flagrant 1 of 21"
+      },
+      {
+        "season": 2025,
+        "games": 1234,
+        "type": "Free Throw - Flagrant 1 of 3",
+        "count": 25,
+        "per_game": 0.02,
+        "_row": "Free Throw - Flagrant 1 of 31"
+      },
+      {
+        "season": 2025,
+        "games": 1234,
+        "type": "Free Throw - 1 of 1",
+        "count": 5813,
+        "per_game": 4.711,
+        "_row": "Free Throw - 1 of 11"
+      },
+      {
+        "season": 2025,
+        "games": 1234,
+        "type": "Free Throw - 1 of 3",
+        "count": 816,
+        "per_game": 0.661,
+        "_row": "Free Throw - 1 of 31"
+      },
+      {
+        "season": 2025,
+        "games": 1234,
+        "type": "Clear Path Foul",
+        "count": 18,
+        "per_game": 0.015,
+        "_row": "Clear Path Foul1"
+      },
+      {
+        "season": 2025,
+        "games": 1234,
+        "type": "recorded 3-point attempts",
+        "count": 92625,
+        "per_game": 75.061,
+        "_row": "1"
+      },
+      {
+        "season": 2026,
+        "games": 1234,
+        "type": "Flagrant Foul Type 1",
+        "count": 235,
+        "per_game": 0.19,
+        "_row": "Flagrant Foul Type 12"
+      },
+      {
+        "season": 2026,
+        "games": 1234,
+        "type": "Flagrant Foul Type 2",
+        "count": 9,
+        "per_game": 0.007,
+        "_row": "Flagrant Foul Type 22"
+      },
+      {
+        "season": 2026,
+        "games": 1234,
+        "type": "Shooting Foul",
+        "count": 25632,
+        "per_game": 20.771,
+        "_row": "Shooting Foul2"
+      },
+      {
+        "season": 2026,
+        "games": 1234,
+        "type": "Free Throw - Flagrant 1 of 1",
+        "count": 33,
+        "per_game": 0.027,
+        "_row": "Free Throw - Flagrant 1 of 12"
+      },
+      {
+        "season": 2026,
+        "games": 1234,
+        "type": "Free Throw - Flagrant 1 of 2",
+        "count": 157,
+        "per_game": 0.127,
+        "_row": "Free Throw - Flagrant 1 of 22"
+      },
+      {
+        "season": 2026,
+        "games": 1234,
+        "type": "Free Throw - Flagrant 1 of 3",
+        "count": 53,
+        "per_game": 0.043,
+        "_row": "Free Throw - Flagrant 1 of 32"
+      },
+      {
+        "season": 2026,
+        "games": 1234,
+        "type": "Free Throw - 1 of 1",
+        "count": 6150,
+        "per_game": 4.984,
+        "_row": "Free Throw - 1 of 12"
+      },
+      {
+        "season": 2026,
+        "games": 1234,
+        "type": "Free Throw - 1 of 3",
+        "count": 933,
+        "per_game": 0.756,
+        "_row": "Free Throw - 1 of 32"
+      },
+      {
+        "season": 2026,
+        "games": 1234,
+        "type": "Clear Path Foul",
+        "count": 19,
+        "per_game": 0.015,
+        "_row": "Clear Path Foul2"
+      },
+      {
+        "season": 2026,
+        "games": 1234,
+        "type": "recorded 3-point attempts",
+        "count": 92193,
+        "per_game": 74.711,
+        "_row": "2"
+      },
+      {
+        "season": 2027,
+        "games": 355,
+        "type": "Flagrant Foul Type 1",
+        "count": 74,
+        "per_game": 0.208,
+        "_row": "Flagrant Foul Type 13"
+      },
+      {
+        "season": 2027,
+        "games": 355,
+        "type": "Flagrant Foul Type 2",
+        "count": 3,
+        "per_game": 0.008,
+        "_row": "Flagrant Foul Type 23"
+      },
+      {
+        "season": 2027,
+        "games": 355,
+        "type": "Shooting Foul",
+        "count": 7118,
+        "per_game": 20.051,
+        "_row": "Shooting Foul3"
+      },
+      {
+        "season": 2027,
+        "games": 355,
+        "type": "Free Throw - Flagrant 1 of 1",
+        "count": 15,
+        "per_game": 0.042,
+        "_row": "Free Throw - Flagrant 1 of 13"
+      },
+      {
+        "season": 2027,
+        "games": 355,
+        "type": "Free Throw - Flagrant 1 of 2",
+        "count": 52,
+        "per_game": 0.146,
+        "_row": "Free Throw - Flagrant 1 of 23"
+      },
+      {
+        "season": 2027,
+        "games": 355,
+        "type": "Free Throw - Flagrant 1 of 3",
+        "count": 7,
+        "per_game": 0.02,
+        "_row": "Free Throw - Flagrant 1 of 33"
+      },
+      {
+        "season": 2027,
+        "games": 355,
+        "type": "Free Throw - 1 of 1",
+        "count": 1773,
+        "per_game": 4.994,
+        "_row": "Free Throw - 1 of 13"
+      },
+      {
+        "season": 2027,
+        "games": 355,
+        "type": "Free Throw - 1 of 3",
+        "count": 320,
+        "per_game": 0.901,
+        "_row": "Free Throw - 1 of 33"
+      },
+      {
+        "season": 2027,
+        "games": 355,
+        "type": "Clear Path Foul",
+        "count": 0,
+        "per_game": 0,
+        "_row": "Clear Path Foul3"
+      },
+      {
+        "season": 2027,
+        "games": 355,
+        "type": "recorded 3-point attempts",
+        "count": 27022,
+        "per_game": 76.118,
+        "_row": "3"
+      }
+    ],
+    "flagrant_fouls_without_trip": {
+      "2024": 1,
+      "2025": 1,
+      "2026": 1,
+      "2027": 0
+    },
+    "flagrant_fouls_sharing_moment": {
+      "2024": 0,
+      "2025": 0,
+      "2026": 2,
+      "2027": 0
+    },
+    "runtime_minutes": 2.3
+  },
+  "rates": {
+    "2024": {
+      "label": "2024",
+      "games": 1232,
+      "flagrant_fouls": 130,
+      "flagrant_per_100_games": 10.5519,
+      "flagrant_per_100_games_ci": [8.683, 12.5812],
+      "flagrant_on_three": 28,
+      "made": 8,
+      "missed": 20,
+      "three_point_attempts": 87680,
+      "per_100_games": 2.2727,
+      "per_100_games_ci": [1.3799, 3.1676],
+      "per_1000_threes": 0.3193,
+      "per_1000_threes_ci": [0.1956, 0.4456],
+      "share_of_flagrants_pct": 21.5385,
+      "share_of_flagrants_ci": [14.4923, 28.7776],
+      "all_fouls_on_three": 858,
+      "all_fouls_on_three_per_1000_threes": 9.7856,
+      "all_fouls_on_three_per_1000_threes_ci": [9.1406, 10.4336]
+    },
+    "2025": {
+      "label": "2025",
+      "games": 1234,
+      "flagrant_fouls": 148,
+      "flagrant_per_100_games": 11.9935,
+      "flagrant_per_100_games_ci": [10.1276, 14.0194],
+      "flagrant_on_three": 36,
+      "made": 11,
+      "missed": 25,
+      "three_point_attempts": 93466,
+      "per_100_games": 2.9173,
+      "per_100_games_ci": [2.0239, 3.9708],
+      "per_1000_threes": 0.3852,
+      "per_1000_threes_ci": [0.2575, 0.5142],
+      "share_of_flagrants_pct": 24.3243,
+      "share_of_flagrants_ci": [17.4234, 31.5456],
+      "all_fouls_on_three": 1059,
+      "all_fouls_on_three_per_1000_threes": 11.3303,
+      "all_fouls_on_three_per_1000_threes_ci": [10.6136, 12.0692]
+    },
+    "2026": {
+      "label": "2026",
+      "games": 1234,
+      "flagrant_fouls": 244,
+      "flagrant_per_100_games": 19.7731,
+      "flagrant_per_100_games_ci": [17.34, 22.4494],
+      "flagrant_on_three": 79,
+      "made": 26,
+      "missed": 53,
+      "three_point_attempts": 93179,
+      "per_100_games": 6.4019,
+      "per_100_games_ci": [5.0243, 7.8606],
+      "per_1000_threes": 0.8478,
+      "per_1000_threes_ci": [0.6559, 1.0388],
+      "share_of_flagrants_pct": 32.377,
+      "share_of_flagrants_ci": [26.0671, 38.4965],
+      "all_fouls_on_three": 1260,
+      "all_fouls_on_three_per_1000_threes": 13.5224,
+      "all_fouls_on_three_per_1000_threes_ci": [12.7298, 14.2394]
+    },
+    "2027": {
+      "label": "2027",
+      "games": 355,
+      "flagrant_fouls": 77,
+      "flagrant_per_100_games": 21.6901,
+      "flagrant_per_100_games_ci": [16.9014, 27.0423],
+      "flagrant_on_three": 21,
+      "made": 10,
+      "missed": 11,
+      "three_point_attempts": 27353,
+      "per_100_games": 5.9155,
+      "per_100_games_ci": [3.3803, 8.4507],
+      "per_1000_threes": 0.7677,
+      "per_1000_threes_ci": [0.4411, 1.1144],
+      "share_of_flagrants_pct": 27.2727,
+      "share_of_flagrants_ci": [17.6451, 36.9259],
+      "all_fouls_on_three": 415,
+      "all_fouls_on_three_per_1000_threes": 15.172,
+      "all_fouls_on_three_per_1000_threes_ci": [13.8852, 16.5762]
+    },
+    "pooled": {
+      "label": "2024-2026 pooled",
+      "games": 3700,
+      "flagrant_fouls": 522,
+      "flagrant_per_100_games": 14.1081,
+      "flagrant_per_100_games_ci": [12.9459, 15.4061],
+      "flagrant_on_three": 143,
+      "made": 45,
+      "missed": 98,
+      "three_point_attempts": 274325,
+      "per_100_games": 3.8649,
+      "per_100_games_ci": [3.2426, 4.5135],
+      "per_1000_threes": 0.5213,
+      "per_1000_threes_ci": [0.4332, 0.6056],
+      "share_of_flagrants_pct": 27.3946,
+      "share_of_flagrants_ci": [23.4251, 31.3658],
+      "all_fouls_on_three": 3177,
+      "all_fouls_on_three_per_1000_threes": 11.5812,
+      "all_fouls_on_three_per_1000_threes_ci": [11.166, 11.9915]
+    }
+  },
+  "trend": {
+    "ratio_2026_vs_2024_per_1000_threes": {
+      "point": 2.6549,
+      "ci": [1.7637, 4.4096]
+    },
+    "ratio_2027_vs_2026_per_1000_threes": {
+      "point": 0.9055,
+      "ci": [0.52, 1.4124]
+    },
+    "ratio_2027_vs_pooled_per_1000_threes": {
+      "point": 1.4728,
+      "ci": [0.856, 2.2868]
+    }
+  },
+  "sensitivity": {
+    "2024": {
+      "season": 2024,
+      "counted": 28,
+      "made3_then_two_flagrant_fts": 0,
+      "one_ft_to_other_player_after_teammate_made3": 1,
+      "v1_count": 28,
+      "v2_added_clock_gap": 0,
+      "v2_added_technical_typed": 0
+    },
+    "2025": {
+      "season": 2025,
+      "counted": 36,
+      "made3_then_two_flagrant_fts": 2,
+      "one_ft_to_other_player_after_teammate_made3": 3,
+      "v1_count": 34,
+      "v2_added_clock_gap": 2,
+      "v2_added_technical_typed": 0
+    },
+    "2026": {
+      "season": 2026,
+      "counted": 79,
+      "made3_then_two_flagrant_fts": 4,
+      "one_ft_to_other_player_after_teammate_made3": 2,
+      "v1_count": 78,
+      "v2_added_clock_gap": 1,
+      "v2_added_technical_typed": 0
+    },
+    "2027": {
+      "season": 2027,
+      "counted": 21,
+      "made3_then_two_flagrant_fts": 0,
+      "one_ft_to_other_player_after_teammate_made3": 3,
+      "v1_count": 15,
+      "v2_added_clock_gap": 2,
+      "v2_added_technical_typed": 4
+    }
+  },
+  "points": {
+    "2024": {
+      "label": "2024",
+      "n": 28,
+      "mean_points": 4.1429,
+      "mean_points_ci": [3.7407, 4.5357],
+      "median_points": 4,
+      "range": [2, 6],
+      "six_or_more": 4,
+      "six_or_more_pct": 14.2857,
+      "six_or_more_ci_pct": [5.699, 31.4898],
+      "seven_or_more": 0,
+      "seven_or_more_pct": 0,
+      "seven_or_more_ci_pct": [-1.2204e-15, 12.0643],
+      "distribution": {
+        "0": 0,
+        "1": 0,
+        "2": 2,
+        "3": 7,
+        "4": 8,
+        "5": 7,
+        "6": 4,
+        "7": 0,
+        "8": 0,
+        "9": 0,
+        "10": 0
+      },
+      "mean_points_after_fts": 1.1071,
+      "ft_made": 61,
+      "ft_att": 68,
+      "trips_not_ended_in_data": 0,
+      "trips_out_of_order_excluded": 0,
+      "technical_ft_points_excluded": 0
+    },
+    "2025": {
+      "label": "2025",
+      "n": 35,
+      "mean_points": 4.1429,
+      "mean_points_ci": [3.5713, 4.6862],
+      "median_points": 4,
+      "range": [1, 7],
+      "six_or_more": 10,
+      "six_or_more_pct": 28.5714,
+      "six_or_more_ci_pct": [16.3265, 45.0549],
+      "seven_or_more": 3,
+      "seven_or_more_pct": 8.5714,
+      "seven_or_more_ci_pct": [2.9582, 22.3793],
+      "distribution": {
+        "0": 0,
+        "1": 1,
+        "2": 6,
+        "3": 7,
+        "4": 7,
+        "5": 4,
+        "6": 7,
+        "7": 3,
+        "8": 0,
+        "9": 0,
+        "10": 0
+      },
+      "mean_points_after_fts": 1.2286,
+      "ft_made": 69,
+      "ft_att": 83,
+      "trips_not_ended_in_data": 0,
+      "trips_out_of_order_excluded": 1,
+      "technical_ft_points_excluded": 0
+    },
+    "2026": {
+      "label": "2026",
+      "n": 77,
+      "mean_points": 3.974,
+      "mean_points_ci": [3.6581, 4.3026],
+      "median_points": 4,
+      "range": [1, 7],
+      "six_or_more": 15,
+      "six_or_more_pct": 19.4805,
+      "six_or_more_ci_pct": [12.1764, 29.6851],
+      "seven_or_more": 1,
+      "seven_or_more_pct": 1.2987,
+      "seven_or_more_ci_pct": [0.2296, 6.9962],
+      "distribution": {
+        "0": 0,
+        "1": 2,
+        "2": 10,
+        "3": 20,
+        "4": 17,
+        "5": 13,
+        "6": 14,
+        "7": 1,
+        "8": 0,
+        "9": 0,
+        "10": 0
+      },
+      "mean_points_after_fts": 0.9351,
+      "ft_made": 156,
+      "ft_att": 179,
+      "trips_not_ended_in_data": 0,
+      "trips_out_of_order_excluded": 2,
+      "technical_ft_points_excluded": 1
+    },
+    "2027": {
+      "label": "2027",
+      "n": 21,
+      "mean_points": 4.2857,
+      "mean_points_ci": [3.5498, 5.05],
+      "median_points": 4,
+      "range": [1, 7],
+      "six_or_more": 7,
+      "six_or_more_pct": 33.3333,
+      "six_or_more_ci_pct": [17.1948, 54.6265],
+      "seven_or_more": 3,
+      "seven_or_more_pct": 14.2857,
+      "seven_or_more_ci_pct": [4.981, 34.6361],
+      "distribution": {
+        "0": 0,
+        "1": 1,
+        "2": 3,
+        "3": 4,
+        "4": 4,
+        "5": 2,
+        "6": 4,
+        "7": 3,
+        "8": 0,
+        "9": 0,
+        "10": 0
+      },
+      "mean_points_after_fts": 1.1429,
+      "ft_made": 36,
+      "ft_att": 43,
+      "trips_not_ended_in_data": 0,
+      "trips_out_of_order_excluded": 0,
+      "technical_ft_points_excluded": 0
+    },
+    "pooled": {
+      "label": "2024-2026 pooled",
+      "n": 140,
+      "mean_points": 4.05,
+      "mean_points_ci": [3.8, 4.292],
+      "median_points": 4,
+      "range": [1, 7],
+      "six_or_more": 29,
+      "six_or_more_pct": 20.7143,
+      "six_or_more_ci_pct": [14.8276, 28.1652],
+      "seven_or_more": 4,
+      "seven_or_more_pct": 2.8571,
+      "seven_or_more_ci_pct": [1.1166, 7.1157],
+      "distribution": {
+        "0": 0,
+        "1": 3,
+        "2": 18,
+        "3": 34,
+        "4": 32,
+        "5": 24,
+        "6": 25,
+        "7": 4,
+        "8": 0,
+        "9": 0,
+        "10": 0
+      },
+      "mean_points_after_fts": 1.0429,
+      "ft_made": 286,
+      "ft_att": 330,
+      "trips_not_ended_in_data": 0,
+      "trips_out_of_order_excluded": 3,
+      "technical_ft_points_excluded": 1
+    },
+    "pooled_made": {
+      "label": "pooled, made three",
+      "n": 45,
+      "mean_points": 5.1333,
+      "mean_points_ci": [4.8, 5.4667],
+      "median_points": 6,
+      "range": [4, 7],
+      "six_or_more": 23,
+      "six_or_more_pct": 51.1111,
+      "six_or_more_ci_pct": [37.0045, 65.043],
+      "seven_or_more": 4,
+      "seven_or_more_pct": 8.8889,
+      "seven_or_more_ci_pct": [3.5111, 20.7336],
+      "distribution": {
+        "0": 0,
+        "1": 0,
+        "2": 0,
+        "3": 0,
+        "4": 21,
+        "5": 1,
+        "6": 19,
+        "7": 4,
+        "8": 0,
+        "9": 0,
+        "10": 0
+      },
+      "mean_points_after_fts": 1.1333,
+      "ft_made": 45,
+      "ft_att": 45,
+      "trips_not_ended_in_data": 0,
+      "trips_out_of_order_excluded": 0,
+      "technical_ft_points_excluded": 0
+    },
+    "pooled_missed": {
+      "label": "pooled, missed three",
+      "n": 95,
+      "mean_points": 3.5368,
+      "mean_points_ci": [3.2755, 3.7873],
+      "median_points": 3,
+      "range": [1, 6],
+      "six_or_more": 6,
+      "six_or_more_pct": 6.3158,
+      "six_or_more_ci_pct": [2.9265, 13.1007],
+      "seven_or_more": 0,
+      "seven_or_more_pct": 0,
+      "seven_or_more_ci_pct": [0, 3.8865],
+      "distribution": {
+        "0": 0,
+        "1": 3,
+        "2": 18,
+        "3": 34,
+        "4": 11,
+        "5": 23,
+        "6": 6,
+        "7": 0,
+        "8": 0,
+        "9": 0,
+        "10": 0
+      },
+      "mean_points_after_fts": 1,
+      "ft_made": 241,
+      "ft_att": 285,
+      "trips_not_ended_in_data": 0,
+      "trips_out_of_order_excluded": 3,
+      "technical_ft_points_excluded": 1
+    },
+    "all_seasons": {
+      "label": "2024-2027 all",
+      "n": 161,
+      "mean_points": 4.0807,
+      "mean_points_ci": [3.8544, 4.323],
+      "median_points": 4,
+      "range": [1, 7],
+      "six_or_more": 36,
+      "six_or_more_pct": 22.3602,
+      "six_or_more_ci_pct": [16.6113, 29.3975],
+      "seven_or_more": 7,
+      "seven_or_more_pct": 4.3478,
+      "seven_or_more_ci_pct": [2.1218, 8.7016],
+      "distribution": {
+        "0": 0,
+        "1": 4,
+        "2": 21,
+        "3": 38,
+        "4": 36,
+        "5": 26,
+        "6": 29,
+        "7": 7,
+        "8": 0,
+        "9": 0,
+        "10": 0
+      },
+      "mean_points_after_fts": 1.0559,
+      "ft_made": 322,
+      "ft_att": 373,
+      "trips_not_ended_in_data": 0,
+      "trips_out_of_order_excluded": 3,
+      "technical_ft_points_excluded": 1
+    },
+    "nonflagrant_pooled": {
+      "label": "non-flagrant fouls on threes, pooled (context)",
+      "n": 2961,
+      "mean_points": 2.8386,
+      "mean_points_ci": [2.81, 2.8668],
+      "median_points": 3,
+      "range": [0, 6],
+      "six_or_more": 4,
+      "six_or_more_pct": 0.1351,
+      "six_or_more_ci_pct": [0.0525, 0.3469],
+      "seven_or_more": 0,
+      "seven_or_more_pct": 0,
+      "seven_or_more_ci_pct": [0, 0.1296],
+      "distribution": {
+        "0": 10,
+        "1": 148,
+        "2": 708,
+        "3": 1557,
+        "4": 524,
+        "5": 10,
+        "6": 4,
+        "7": 0,
+        "8": 0,
+        "9": 0,
+        "10": 0
+      },
+      "mean_points_after_fts": 0.0267,
+      "ft_made": 6394,
+      "ft_att": 7593,
+      "trips_not_ended_in_data": 0,
+      "trips_out_of_order_excluded": 73,
+      "technical_ft_points_excluded": 10
+    }
+  },
+  "players_flagrant": {
+    "2024": {
+      "drew": {
+        "players": 23,
+        "with_1": 18,
+        "with_2": 5,
+        "with_3_plus": 0,
+        "max": 2,
+        "two_or_more": {
+          "Cam Thomas": 2,
+          "Jalen Brunson": 2,
+          "James Harden": 2,
+          "Jayson Tatum": 2,
+          "Mikal Bridges": 2
+        }
+      },
+      "committed": {
+        "players": 25,
+        "with_1": 23,
+        "with_2": 1,
+        "with_3_plus": 1,
+        "max": 3,
+        "two_or_more": {
+          "Brandon Miller": 3,
+          "Kobe Brown": 2
+        }
+      }
+    },
+    "2025": {
+      "drew": {
+        "players": 28,
+        "with_1": 22,
+        "with_2": 5,
+        "with_3_plus": 1,
+        "max": 4,
+        "two_or_more": {
+          "Julian Champagnie": 4,
+          "Andrew Wiggins": 2,
+          "Devin Booker": 2,
+          "Isaiah Joe": 2,
+          "Santi Aldama": 2,
+          "Ziaire Williams": 2
+        }
+      },
+      "committed": {
+        "players": 32,
+        "with_1": 28,
+        "with_2": 4,
+        "with_3_plus": 0,
+        "max": 2,
+        "two_or_more": {
+          "De'Andre Hunter": 2,
+          "Ivica Zubac": 2,
+          "Tari Eason": 2,
+          "Tyrese Martin": 2
+        }
+      }
+    },
+    "2026": {
+      "drew": {
+        "players": 51,
+        "with_1": 35,
+        "with_2": 10,
+        "with_3_plus": 6,
+        "max": 6,
+        "two_or_more": {
+          "Jalen Brunson": 6,
+          "Santi Aldama": 5,
+          "James Harden": 4,
+          "Daeqwon Plowden": 3,
+          "Isaiah Joe": 3,
+          "Julian Champagnie": 3,
+          "Brandon Miller": 2,
+          "Garrison Mathews": 2,
+          "Keyonte George": 2,
+          "Mac McClung": 2,
+          "Matas Buzelis": 2,
+          "Mikal Bridges": 2,
+          "Nikola Jovic": 2,
+          "Norman Powell": 2,
+          "Obi Toppin": 2,
+          "Will Riley": 2
+        }
+      },
+      "committed": {
+        "players": 71,
+        "with_1": 63,
+        "with_2": 8,
+        "with_3_plus": 0,
+        "max": 2,
+        "two_or_more": {
+          "Ausar Thompson": 2,
+          "Derik Queen": 2,
+          "Dylan Harper": 2,
+          "Jamir Watkins": 2,
+          "Jericho Sims": 2,
+          "Norman Powell": 2,
+          "Rudy Gobert": 2,
+          "Tari Eason": 2
+        }
+      }
+    },
+    "2027": {
+      "drew": {
+        "players": 16,
+        "with_1": 13,
+        "with_2": 2,
+        "with_3_plus": 1,
+        "max": 4,
+        "two_or_more": {
+          "James Harden": 4,
+          "Jalen Brunson": 2,
+          "Josh Green": 2
+        }
+      },
+      "committed": {
+        "players": 19,
+        "with_1": 17,
+        "with_2": 2,
+        "with_3_plus": 0,
+        "max": 2,
+        "two_or_more": {
+          "Day'Ron Sharpe": 2,
+          "Zion Williamson": 2
+        }
+      }
+    },
+    "pooled": {
+      "drew": {
+        "players": 78,
+        "with_1": 51,
+        "with_2": 12,
+        "with_3_plus": 15,
+        "max": 9,
+        "two_or_more": {
+          "Jalen Brunson": 9,
+          "Julian Champagnie": 8,
+          "Santi Aldama": 8,
+          "James Harden": 7,
+          "Isaiah Joe": 5,
+          "Mikal Bridges": 4,
+          "Brandon Miller": 3,
+          "Cam Thomas": 3,
+          "Daeqwon Plowden": 3,
+          "Devin Booker": 3,
+          "Garrison Mathews": 3,
+          "Jayson Tatum": 3,
+          "Jerami Grant": 3,
+          "Keyonte George": 3,
+          "Norman Powell": 3,
+          "Andrew Wiggins": 2,
+          "Anfernee Simons": 2,
+          "Dejounte Murray": 2,
+          "Jaren Jackson Jr.": 2,
+          "Kevin Durant": 2,
+          "Luke Kennard": 2,
+          "Mac McClung": 2,
+          "Matas Buzelis": 2,
+          "Nikola Jovic": 2,
+          "Obi Toppin": 2,
+          "Will Riley": 2,
+          "Ziaire Williams": 2
+        }
+      },
+      "committed": {
+        "players": 110,
+        "with_1": 83,
+        "with_2": 22,
+        "with_3_plus": 5,
+        "max": 4,
+        "two_or_more": {
+          "Tari Eason": 4,
+          "Brandon Miller": 3,
+          "De'Andre Hunter": 3,
+          "Ivica Zubac": 3,
+          "Jericho Sims": 3,
+          "Ausar Thompson": 2,
+          "Derik Queen": 2,
+          "Dylan Harper": 2,
+          "Isaiah Stewart": 2,
+          "Jabari Smith Jr.": 2,
+          "Jalen Duren": 2,
+          "Jalen Suggs": 2,
+          "Jamir Watkins": 2,
+          "Jamison Battle": 2,
+          "Jaren Jackson Jr.": 2,
+          "Julius Randle": 2,
+          "Jusuf Nurkic": 2,
+          "Kobe Brown": 2,
+          "Lonzo Ball": 2,
+          "Noah Clowney": 2,
+          "Norman Powell": 2,
+          "Pascal Siakam": 2,
+          "Quentin Grimes": 2,
+          "Rudy Gobert": 2,
+          "Stephon Castle": 2,
+          "Taurean Prince": 2,
+          "Tyrese Martin": 2
+        }
+      }
+    }
+  },
+  "flagrant_verdict": "do not rank",
+  "first_pass_reconciliation": {
+    "flagrant_fouls": 77,
+    "first_pass_rule_made": 12,
+    "first_pass_rule_missed": 11,
+    "this_study_made": 10,
+    "this_study_missed": 11,
+    "dropped_by_this_study": ["2027:401909302:17410", "2027:401909925:82213"],
+    "issue_first_pass": {
+      "flagrant_fouls": 77,
+      "on_three": 19,
+      "made": 12,
+      "missed": 7
+    }
+  },
+  "hand_check": {
+    "summary": [
+      {
+        "set": "current_all_flagrant",
+        "rule": "rule",
+        "checked": 77,
+        "unclear": 2,
+        "judged": 75,
+        "disagree": 0,
+        "rule_on3": 21,
+        "hand_on3": 21,
+        "false_pos": 0,
+        "false_neg": 0,
+        "made_missed_swapped": 0,
+        "unclear_rule_on3": 0
+      },
+      {
+        "set": "earlier_near_miss",
+        "rule": "rule",
+        "checked": 28,
+        "unclear": 12,
+        "judged": 16,
+        "disagree": 0,
+        "rule_on3": 3,
+        "hand_on3": 3,
+        "false_pos": 0,
+        "false_neg": 0,
+        "made_missed_swapped": 0,
+        "unclear_rule_on3": 0
+      },
+      {
+        "set": "earlier_random_detected",
+        "rule": "rule",
+        "checked": 30,
+        "unclear": 0,
+        "judged": 30,
+        "disagree": 0,
+        "rule_on3": 30,
+        "hand_on3": 30,
+        "false_pos": 0,
+        "false_neg": 0,
+        "made_missed_swapped": 0,
+        "unclear_rule_on3": 0
+      },
+      {
+        "set": "extension_random",
+        "rule": "rule",
+        "checked": 30,
+        "unclear": 0,
+        "judged": 30,
+        "disagree": 0,
+        "rule_on3": 30,
+        "hand_on3": 30,
+        "false_pos": 0,
+        "false_neg": 0,
+        "made_missed_swapped": 0,
+        "unclear_rule_on3": 0
+      },
+      {
+        "set": "extension_v2_added_random",
+        "rule": "rule",
+        "checked": 14,
+        "unclear": 0,
+        "judged": 14,
+        "disagree": 0,
+        "rule_on3": 14,
+        "hand_on3": 14,
+        "false_pos": 0,
+        "false_neg": 0,
+        "made_missed_swapped": 0,
+        "unclear_rule_on3": 0
+      },
+      {
+        "set": "current_all_flagrant",
+        "rule": "rule_v1",
+        "checked": 77,
+        "unclear": 2,
+        "judged": 75,
+        "disagree": 6,
+        "rule_on3": 15,
+        "hand_on3": 21,
+        "false_pos": 0,
+        "false_neg": 6,
+        "made_missed_swapped": 0,
+        "unclear_rule_on3": 0
+      },
+      {
+        "set": "earlier_near_miss",
+        "rule": "rule_v1",
+        "checked": 28,
+        "unclear": 12,
+        "judged": 16,
+        "disagree": 3,
+        "rule_on3": 0,
+        "hand_on3": 3,
+        "false_pos": 0,
+        "false_neg": 3,
+        "made_missed_swapped": 0,
+        "unclear_rule_on3": 0
+      },
+      {
+        "set": "earlier_random_detected",
+        "rule": "rule_v1",
+        "checked": 30,
+        "unclear": 0,
+        "judged": 30,
+        "disagree": 0,
+        "rule_on3": 30,
+        "hand_on3": 30,
+        "false_pos": 0,
+        "false_neg": 0,
+        "made_missed_swapped": 0,
+        "unclear_rule_on3": 0
+      },
+      {
+        "set": "extension_random",
+        "rule": "rule_v1",
+        "checked": 30,
+        "unclear": 0,
+        "judged": 30,
+        "disagree": 0,
+        "rule_on3": 30,
+        "hand_on3": 30,
+        "false_pos": 0,
+        "false_neg": 0,
+        "made_missed_swapped": 0,
+        "unclear_rule_on3": 0
+      },
+      {
+        "set": "extension_v2_added_random",
+        "rule": "rule_v1",
+        "checked": 14,
+        "unclear": 0,
+        "judged": 14,
+        "disagree": 14,
+        "rule_on3": 0,
+        "hand_on3": 14,
+        "false_pos": 0,
+        "false_neg": 14,
+        "made_missed_swapped": 0,
+        "unclear_rule_on3": 0
+      }
+    ],
+    "rows": [
+      {
+        "key": "2024:401584147:27855",
+        "set": "extension_random",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2024:401585001:177316",
+        "set": "earlier_near_miss",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2024:401585017:184736",
+        "set": "earlier_random_detected",
+        "rule": "on3_made",
+        "rule_v1": "on3_made",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2024:401585017:184841",
+        "set": "earlier_random_detected",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2024:401585075:212070",
+        "set": "extension_random",
+        "rule": "on3_made",
+        "rule_v1": "on3_made",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2024:401585088:218229",
+        "set": "earlier_random_detected",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2024:401585124:235283",
+        "set": "earlier_near_miss",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "unclear",
+        "note": "Lillard made a three at 9:44; flagrant 9:43; 1 FT by Andre Jackson Jr. Fouled player not recorded."
+      },
+      {
+        "key": "2024:401585130:238241",
+        "set": "earlier_near_miss",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2024:401585324:327688",
+        "set": "earlier_near_miss",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2024:401585364:346131",
+        "set": "extension_random",
+        "rule": "on3_made",
+        "rule_v1": "on3_made",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2024:401585440:381525",
+        "set": "earlier_random_detected",
+        "rule": "on3_made",
+        "rule_v1": "on3_made",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2024:401585494:406378",
+        "set": "extension_v2_added_random",
+        "rule": "on3_made",
+        "rule_v1": "not_on3",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2024:401585546:430018",
+        "set": "earlier_random_detected",
+        "rule": "on3_made",
+        "rule_v1": "on3_made",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2024:401585595:452212",
+        "set": "earlier_near_miss",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2024:401585616:461687",
+        "set": "earlier_random_detected",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2024:401585673:487697",
+        "set": "extension_random",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2024:401585760:527253",
+        "set": "extension_random",
+        "rule": "on3_made",
+        "rule_v1": "on3_made",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2024:401616470:567163",
+        "set": "extension_random",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Correct detection, but the 3rd FT row is logged out of order several plays later, so trip points (9) are wrong; flagged out of order."
+      },
+      {
+        "key": "2025:401704936:175978",
+        "set": "earlier_near_miss",
+        "rule": "on3_made",
+        "rule_v1": "not_on3",
+        "verdict": "on3_made",
+        "note": "Trae Young makes three at 4:02, flagrant 4:01, Young 1 of 1: 1 s clock gap (missed by v1)."
+      },
+      {
+        "key": "2025:401704956:185464",
+        "set": "earlier_near_miss",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "unclear",
+        "note": "Murray made a three at 9:18; flagrant 9:17 (logged with offensive-foul turnover); 1 FT by Strawther."
+      },
+      {
+        "key": "2025:401705059:233424",
+        "set": "extension_random",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2025:401705086:246013",
+        "set": "earlier_near_miss",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "unclear",
+        "note": "Jalen Green made a three; same-clock flagrant; Green takes TWO flagrant FTs, so officials did not treat it as an and-one."
+      },
+      {
+        "key": "2025:401705089:247756",
+        "set": "earlier_random_detected",
+        "rule": "on3_made",
+        "rule_v1": "on3_made",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2025:401705102:252982",
+        "set": "earlier_random_detected",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2025:401705116:258375",
+        "set": "extension_random",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2025:401705152:275526",
+        "set": "extension_random",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2025:401705252:322150",
+        "set": "earlier_random_detected",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2025:401705305:347125",
+        "set": "earlier_random_detected",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2025:401705322:355570",
+        "set": "earlier_near_miss",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2025:401705334:361273",
+        "set": "earlier_near_miss",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2025:401705355:371281",
+        "set": "extension_random",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2025:401705441:412423",
+        "set": "earlier_near_miss",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "unclear",
+        "note": "LaMelo Ball made a three at 3:12; flagrant 3:10 with a technical; 1 FT by Salaun."
+      },
+      {
+        "key": "2025:401705455:418853",
+        "set": "extension_random",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2025:401705470:425733",
+        "set": "earlier_random_detected",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2025:401705490:435765",
+        "set": "extension_random",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2025:401705520:449952",
+        "set": "earlier_near_miss",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "unclear",
+        "note": "Carrington made a three; same-clock flagrant; 1 FT by Justin Champagnie."
+      },
+      {
+        "key": "2025:401705599:486857",
+        "set": "earlier_random_detected",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2025:401705610:491937",
+        "set": "earlier_near_miss",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "unclear",
+        "note": "Tatum made a three; same-clock flagrant; Tatum takes TWO flagrant FTs."
+      },
+      {
+        "key": "2025:401705614:493558",
+        "set": "extension_random",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2025:401705634:502629",
+        "set": "earlier_near_miss",
+        "rule": "on3_made",
+        "rule_v1": "not_on3",
+        "verdict": "on3_made",
+        "note": "Ziaire Williams makes three at 10:39, flagrant 10:38, Williams 1 of 1: 1 s gap (missed by v1)."
+      },
+      {
+        "key": "2025:401705712:539217",
+        "set": "earlier_near_miss",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2025:401705727:546066",
+        "set": "extension_random",
+        "rule": "on3_made",
+        "rule_v1": "on3_made",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2025:401705758:560781",
+        "set": "earlier_random_detected",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2025:401736799:568198",
+        "set": "extension_random",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2025:401736813:574538",
+        "set": "earlier_near_miss",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2025:401737912:579301",
+        "set": "extension_random",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2026:401809238:2201",
+        "set": "earlier_random_detected",
+        "rule": "on3_made",
+        "rule_v1": "on3_made",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2026:401809242:4483",
+        "set": "extension_random",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2026:401809509:12352",
+        "set": "earlier_random_detected",
+        "rule": "on3_made",
+        "rule_v1": "on3_made",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2026:401809775:15148",
+        "set": "earlier_random_detected",
+        "rule": "on3_made",
+        "rule_v1": "on3_made",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2026:401809782:18587",
+        "set": "earlier_random_detected",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2026:401809788:21735",
+        "set": "extension_random",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2026:401809792:23996",
+        "set": "earlier_near_miss",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2026:401809960:55851",
+        "set": "earlier_random_detected",
+        "rule": "on3_made",
+        "rule_v1": "on3_made",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2026:401810034:92468",
+        "set": "earlier_near_miss",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "unclear",
+        "note": "Champagnie made a three; same-clock flagrant; two flagrant FTs."
+      },
+      {
+        "key": "2026:401810134:142294",
+        "set": "extension_random",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2026:401810145:147667",
+        "set": "earlier_near_miss",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2026:401810186:167669",
+        "set": "earlier_near_miss",
+        "rule": "on3_made",
+        "rule_v1": "not_on3",
+        "verdict": "on3_made",
+        "note": "Javonte Green makes three at 6:46, flagrant 6:45, Green 1 of 1: 1 s gap (missed by v1)."
+      },
+      {
+        "key": "2026:401810197:173229",
+        "set": "earlier_random_detected",
+        "rule": "on3_made",
+        "rule_v1": "on3_made",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2026:401810221:184566",
+        "set": "earlier_random_detected",
+        "rule": "on3_made",
+        "rule_v1": "on3_made",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2026:401810243:195398",
+        "set": "earlier_near_miss",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2026:401810254:200824",
+        "set": "extension_random",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2026:401810273:210303",
+        "set": "extension_random",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2026:401810434:287390",
+        "set": "earlier_random_detected",
+        "rule": "on3_made",
+        "rule_v1": "on3_made",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2026:401810437:289013",
+        "set": "earlier_random_detected",
+        "rule": "on3_made",
+        "rule_v1": "on3_made",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2026:401810460:299897",
+        "set": "extension_random",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2026:401810468:304033",
+        "set": "extension_random",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2026:401810512:323130",
+        "set": "earlier_random_detected",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2026:401810524:329202",
+        "set": "earlier_near_miss",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2026:401810530:331994",
+        "set": "earlier_near_miss",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "unclear",
+        "note": "Josh Hart made a three; same-clock flagrant; two flagrant FTs."
+      },
+      {
+        "key": "2026:401810536:334521",
+        "set": "earlier_near_miss",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2026:401810684:405914",
+        "set": "earlier_random_detected",
+        "rule": "on3_made",
+        "rule_v1": "on3_made",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2026:401810723:424309",
+        "set": "earlier_random_detected",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2026:401810764:444075",
+        "set": "extension_random",
+        "rule": "on3_made",
+        "rule_v1": "on3_made",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2026:401810800:461711",
+        "set": "earlier_random_detected",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2026:401810819:470782",
+        "set": "earlier_near_miss",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "unclear",
+        "note": "Reed Sheppard made a three; same-clock flagrant; two flagrant FTs."
+      },
+      {
+        "key": "2026:401810859:490055",
+        "set": "earlier_random_detected",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2026:401810864:492127",
+        "set": "earlier_near_miss",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "unclear",
+        "note": "Hardy made a three; same-clock flagrant logged with offensive-foul turnover and a double technical; 1 FT by Vukcevic."
+      },
+      {
+        "key": "2026:401810866:492980",
+        "set": "earlier_near_miss",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "unclear",
+        "note": "Harden made a three; same-clock flagrant; two flagrant FTs."
+      },
+      {
+        "key": "2026:401810912:515357",
+        "set": "earlier_random_detected",
+        "rule": "on3_made",
+        "rule_v1": "on3_made",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2026:401810923:520519",
+        "set": "earlier_near_miss",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "unclear",
+        "note": "Jaquez made a 27-ft three; same-clock flagrant; 1 FT by Jakucionis."
+      },
+      {
+        "key": "2026:401811048:579586",
+        "set": "earlier_random_detected",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2026:401836797:588882",
+        "set": "earlier_random_detected",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401909090:1172",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909091:1996",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909277:4979",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909286:9375",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909289:10763",
+        "set": "current_all_flagrant",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401909295:13874",
+        "set": "current_all_flagrant",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401909299:16022",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909300:16384",
+        "set": "current_all_flagrant",
+        "rule": "on3_made",
+        "rule_v1": "on3_made",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401909300:16451",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909300:16691",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909302:17410",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909303:18084",
+        "set": "extension_random",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401909304:18594",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909307:20095",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909314:23297",
+        "set": "extension_v2_added_random",
+        "rule": "on3_made",
+        "rule_v1": "not_on3",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401909317:24843",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909319:25548",
+        "set": "extension_random",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401909323:27359",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909329:30648",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909331:31614",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909838:38243",
+        "set": "extension_v2_added_random",
+        "rule": "on3_made",
+        "rule_v1": "not_on3",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401909840:39329",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909840:39624",
+        "set": "current_all_flagrant",
+        "rule": "on3_missed",
+        "rule_v1": "not_on3",
+        "verdict": "on3_missed",
+        "note": "Flagg shoots 3 FTs ESPN typed \"Free Throw - Technical\" right after the flagrant, no technical foul called; 3 FTs only follow a 3-point attempt (missed by rule v1). Moderate confidence."
+      },
+      {
+        "key": "2027:401909841:39971",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909844:41465",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909845:42215",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909848:43514",
+        "set": "current_all_flagrant",
+        "rule": "on3_missed",
+        "rule_v1": "not_on3",
+        "verdict": "on3_missed",
+        "note": "Powell shoots 3 FTs typed technical after the flagrant, no technical foul called (missed by rule v1). Moderate confidence."
+      },
+      {
+        "key": "2027:401909848:43893",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909850:44884",
+        "set": "extension_v2_added_random",
+        "rule": "on3_made",
+        "rule_v1": "not_on3",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401909854:46631",
+        "set": "current_all_flagrant",
+        "rule": "on3_missed",
+        "rule_v1": "not_on3",
+        "verdict": "on3_missed",
+        "note": "Harden shoots 3 FTs typed technical after the flagrant, no technical foul called (missed by rule v1). Moderate confidence."
+      },
+      {
+        "key": "2027:401909854:46853",
+        "set": "current_all_flagrant",
+        "rule": "on3_missed",
+        "rule_v1": "not_on3",
+        "verdict": "on3_missed",
+        "note": "Harden shoots 3 FTs typed technical after the flagrant, no technical foul called (missed by rule v1). Moderate confidence."
+      },
+      {
+        "key": "2027:401909860:49990",
+        "set": "extension_v2_added_random",
+        "rule": "on3_made",
+        "rule_v1": "not_on3",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401909863:51171",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909865:52596",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909870:55246",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909872:55799",
+        "set": "extension_v2_added_random",
+        "rule": "on3_made",
+        "rule_v1": "not_on3",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401909873:56710",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909878:59150",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909880:60090",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909894:66806",
+        "set": "extension_random",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401909899:69339",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909903:71544",
+        "set": "extension_random",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401909908:74078",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909915:77446",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909917:78057",
+        "set": "current_all_flagrant",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401909917:78459",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909925:82213",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "unclear",
+        "note": "Naz Reid made a 26-ft three at 3:48; flagrant at 3:47; the single flagrant FT is taken by Grayson Allen, not the shooter. Text cannot say whom the foul was on."
+      },
+      {
+        "key": "2027:401909925:82339",
+        "set": "extension_v2_added_random",
+        "rule": "on3_made",
+        "rule_v1": "not_on3",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401909927:83652",
+        "set": "extension_v2_added_random",
+        "rule": "on3_made",
+        "rule_v1": "not_on3",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401909928:83967",
+        "set": "current_all_flagrant",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401909930:84954",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909931:85525",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "unclear",
+        "note": "Jamal Shead made a three at 5:20; flagrant at 5:18; single flagrant FT by Jamison Battle, logged after later plays. Fouled player not recorded."
+      },
+      {
+        "key": "2027:401909936:88281",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909944:92070",
+        "set": "extension_random",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401909947:93472",
+        "set": "current_all_flagrant",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401909953:96537",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909968:103464",
+        "set": "current_all_flagrant",
+        "rule": "on3_made",
+        "rule_v1": "on3_made",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401909970:104507",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909972:105577",
+        "set": "current_all_flagrant",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401909974:106546",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909990:114283",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909991:115011",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401909991:115049",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401910000:119449",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401910002:120685",
+        "set": "current_all_flagrant",
+        "rule": "on3_made",
+        "rule_v1": "on3_made",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401910003:121123",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401910009:123952",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401910017:127751",
+        "set": "current_all_flagrant",
+        "rule": "on3_made",
+        "rule_v1": "on3_made",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401910030:134064",
+        "set": "current_all_flagrant",
+        "rule": "on3_made",
+        "rule_v1": "on3_made",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401910033:135466",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401910036:137036",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401910041:139197",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401910042:139896",
+        "set": "current_all_flagrant",
+        "rule": "on3_made",
+        "rule_v1": "on3_made",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401910056:146472",
+        "set": "current_all_flagrant",
+        "rule": "on3_made",
+        "rule_v1": "on3_made",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401910058:147523",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401910062:149392",
+        "set": "extension_v2_added_random",
+        "rule": "on3_made",
+        "rule_v1": "not_on3",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401910075:155675",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401910076:155883",
+        "set": "current_all_flagrant",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401910076:156274",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401910086:161133",
+        "set": "extension_v2_added_random",
+        "rule": "on3_made",
+        "rule_v1": "not_on3",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401910086:161152",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401937079:162909",
+        "set": "extension_random",
+        "rule": "on3_missed",
+        "rule_v1": "on3_missed",
+        "verdict": "on3_missed",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401937080:163772",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401937099:165758",
+        "set": "extension_v2_added_random",
+        "rule": "on3_made",
+        "rule_v1": "not_on3",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401937100:165983",
+        "set": "extension_v2_added_random",
+        "rule": "on3_made",
+        "rule_v1": "not_on3",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401937103:167519",
+        "set": "extension_v2_added_random",
+        "rule": "on3_made",
+        "rule_v1": "not_on3",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401937103:167640",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401937104:168115",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401937107:169593",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401937109:170393",
+        "set": "current_all_flagrant",
+        "rule": "on3_made",
+        "rule_v1": "on3_made",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401937111:171343",
+        "set": "current_all_flagrant",
+        "rule": "on3_made",
+        "rule_v1": "not_on3",
+        "verdict": "on3_made",
+        "note": "Harden makes 25-ft three at 4:47, flagrant at 4:46, Harden 1 of 1: clock differs by 1 s (missed by rule v1)."
+      },
+      {
+        "key": "2027:401937113:172275",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401937114:172916",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      },
+      {
+        "key": "2027:401937114:173000",
+        "set": "current_all_flagrant",
+        "rule": "on3_made",
+        "rule_v1": "not_on3",
+        "verdict": "on3_made",
+        "note": "Curry makes 29-ft three at 9:52, flagrant at 9:51, Curry 1 of 1: clock differs by 1 s (missed by rule v1)."
+      },
+      {
+        "key": "2027:401937115:173131",
+        "set": "extension_v2_added_random",
+        "rule": "on3_made",
+        "rule_v1": "not_on3",
+        "verdict": "on3_made",
+        "note": "Play text matches the rule: shooter, fouler, free throws and shot as stated."
+      },
+      {
+        "key": "2027:401937115:173253",
+        "set": "current_all_flagrant",
+        "rule": "not_on3",
+        "rule_v1": "not_on3",
+        "verdict": "not_on3",
+        "note": "Play text shows no 3-point attempt by the free-throw shooter tied to this foul."
+      }
+    ]
+  },
+  "three_attempt_fallback_check": [
+    {
+      "season": 2024,
+      "shots": 219159,
+      "shots_missing_points_attempted": 217892,
+      "both_three": 490,
+      "points_attempted_three_fallback_two": 1,
+      "points_attempted_two_fallback_three": 4,
+      "agreement_pct": 99.61
+    },
+    {
+      "season": 2025,
+      "shots": 219873,
+      "shots_missing_points_attempted": 0,
+      "both_three": 92612,
+      "points_attempted_three_fallback_two": 13,
+      "points_attempted_two_fallback_three": 545,
+      "agreement_pct": 99.75
+    },
+    {
+      "season": 2026,
+      "shots": 220541,
+      "shots_missing_points_attempted": 0,
+      "both_three": 92096,
+      "points_attempted_three_fallback_two": 97,
+      "points_attempted_two_fallback_three": 555,
+      "agreement_pct": 99.7
+    },
+    {
+      "season": 2027,
+      "shots": 62564,
+      "shots_missing_points_attempted": 0,
+      "both_three": 26990,
+      "points_attempted_three_fallback_two": 32,
+      "points_attempted_two_fallback_three": 143,
+      "agreement_pct": 99.72
+    }
+  ],
+  "second_derivation": {
+    "counts": [
+      {
+        "season": 2024,
+        "trip_centred": 28,
+        "foul_centred": 28,
+        "flagrant_1_of_3_rows": 20,
+        "missed_from_events": 20
+      },
+      {
+        "season": 2025,
+        "trip_centred": 36,
+        "foul_centred": 36,
+        "flagrant_1_of_3_rows": 25,
+        "missed_from_events": 25
+      },
+      {
+        "season": 2026,
+        "trip_centred": 79,
+        "foul_centred": 79,
+        "flagrant_1_of_3_rows": 53,
+        "missed_from_events": 53
+      },
+      {
+        "season": 2027,
+        "trip_centred": 21,
+        "foul_centred": 21,
+        "flagrant_1_of_3_rows": 7,
+        "missed_from_events": 11
+      }
+    ],
+    "points_readd_consistent": {
+      "events": 164,
+      "disagree": 1,
+      "disagree_keys": "2026:401809962:56800",
+      "disagree_out_of_order": 1
+    },
+    "points_from_score_columns": {
+      "events": 164,
+      "agree": 162,
+      "disagree_keys": ["2026:401809962:56800", "2027:401937109:170393"],
+      "mean_by_scores_pooled": 4.021,
+      "mean_by_events_pooled": 4.0979
+    }
+  },
+  "extension": {
+    "counts": [
+      {
+        "season": 2024,
+        "events": 858,
+        "made": 204,
+        "missed": 654,
+        "flagrant": 28,
+        "fouler_not_found": 2,
+        "foul_types": {
+          "Flagrant Foul Type 1": 28,
+          "No Foul": 1,
+          "Shooting Foul": 827,
+          "4": 2
+        }
+      },
+      {
+        "season": 2025,
+        "events": 1059,
+        "made": 218,
+        "missed": 841,
+        "flagrant": 36,
+        "fouler_not_found": 2,
+        "foul_types": {
+          "Flagrant Foul Type 1": 35,
+          "Personal Foul": 2,
+          "Shooting Foul": 1020,
+          "4": 2
+        }
+      },
+      {
+        "season": 2026,
+        "events": 1260,
+        "made": 274,
+        "missed": 986,
+        "flagrant": 79,
+        "fouler_not_found": 1,
+        "foul_types": {
+          "Flagrant Foul Type 1": 80,
+          "Personal Foul": 1,
+          "Shooting Foul": 1178,
+          "4": 1
+        }
+      },
+      {
+        "season": 2027,
+        "events": 415,
+        "made": 84,
+        "missed": 331,
+        "flagrant": 21,
+        "fouler_not_found": 0,
+        "foul_types": {
+          "Flagrant Foul Type 1": 21,
+          "Personal Foul": 1,
+          "Shooting Foul": 393
+        }
+      }
+    ],
+    "reliability": {
+      "drawn_per_game": {
+        "unit": "games",
+        "curve": [
+          {
+            "n": 4,
+            "units": 1558,
+            "mean_realised": 4,
+            "mean_per_half": 0.0335,
+            "r": 0.3925,
+            "r_lo": 0.2835,
+            "r_hi": 0.489,
+            "sb": 0.5637,
+            "share_units_zero_both": 0.8267
+          },
+          {
+            "n": 8,
+            "units": 1407,
+            "mean_realised": 8,
+            "mean_per_half": 0.0357,
+            "r": 0.5924,
+            "r_lo": 0.4829,
+            "r_hi": 0.6785,
+            "sb": 0.744,
+            "share_units_zero_both": 0.7292
+          },
+          {
+            "n": 12,
+            "units": 1291,
+            "mean_realised": 12,
+            "mean_per_half": 0.0386,
+            "r": 0.6682,
+            "r_lo": 0.5833,
+            "r_hi": 0.7346,
+            "sb": 0.8011,
+            "share_units_zero_both": 0.6476
+          },
+          {
+            "n": 16,
+            "units": 1198,
+            "mean_realised": 16,
+            "mean_per_half": 0.0401,
+            "r": 0.7063,
+            "r_lo": 0.635,
+            "r_hi": 0.7604,
+            "sb": 0.8278,
+            "share_units_zero_both": 0.5902
+          },
+          {
+            "n": 20,
+            "units": 1073,
+            "mean_realised": 20,
+            "mean_per_half": 0.0407,
+            "r": 0.7312,
+            "r_lo": 0.6742,
+            "r_hi": 0.778,
+            "sb": 0.8447,
+            "share_units_zero_both": 0.5452
+          },
+          {
+            "n": 24,
+            "units": 925,
+            "mean_realised": 24,
+            "mean_per_half": 0.0432,
+            "r": 0.7302,
+            "r_lo": 0.6724,
+            "r_hi": 0.7817,
+            "sb": 0.844,
+            "share_units_zero_both": 0.4811
+          },
+          {
+            "n": 28,
+            "units": 768,
+            "mean_realised": 28,
+            "mean_per_half": 0.0447,
+            "r": 0.7468,
+            "r_lo": 0.6875,
+            "r_hi": 0.8085,
+            "sb": 0.8551,
+            "share_units_zero_both": 0.4518
+          },
+          {
+            "n": 32,
+            "units": 570,
+            "mean_realised": 32,
+            "mean_per_half": 0.0479,
+            "r": 0.7839,
+            "r_lo": 0.7256,
+            "r_hi": 0.8404,
+            "sb": 0.8789,
+            "share_units_zero_both": 0.4035
+          },
+          {
+            "n": 36,
+            "units": 334,
+            "mean_realised": 36,
+            "mean_per_half": 0.0523,
+            "r": 0.8363,
+            "r_lo": 0.7392,
+            "r_hi": 0.895,
+            "sb": 0.9109,
+            "share_units_zero_both": 0.3683
+          },
+          {
+            "n": 40,
+            "units": 81,
+            "mean_realised": 40,
+            "mean_per_half": 0.0574,
+            "r": 0.9126,
+            "r_lo": 0.7395,
+            "r_hi": 0.9713,
+            "sb": 0.9543,
+            "share_units_zero_both": 0.2963
+          }
+        ],
+        "rest": [
+          {
+            "n": 4,
+            "units": 1558,
+            "r": 0.514
+          },
+          {
+            "n": 8,
+            "units": 1407,
+            "r": 0.5875
+          },
+          {
+            "n": 12,
+            "units": 1291,
+            "r": 0.6701
+          },
+          {
+            "n": 16,
+            "units": 1198,
+            "r": 0.6927
+          },
+          {
+            "n": 20,
+            "units": 1073,
+            "r": 0.7257
+          },
+          {
+            "n": 24,
+            "units": 925,
+            "r": 0.7365
+          },
+          {
+            "n": 28,
+            "units": 768,
+            "r": 0.7581
+          },
+          {
+            "n": 32,
+            "units": 570,
+            "r": 0.7534
+          },
+          {
+            "n": 36,
+            "units": 334,
+            "r": 0.7427
+          },
+          {
+            "n": 40,
+            "units": 81,
+            "r": 0.8654
+          }
+        ],
+        "cross_ranked": {
+          "bar": 0.7,
+          "n": 16,
+          "reached_in_grid": true,
+          "max_r": 0.9126,
+          "at_n": 40,
+          "boot": {
+            "ci": [12, 32],
+            "share_not_reached": 0
+          }
+        },
+        "cross_early": {
+          "bar": 0.5,
+          "n": 8,
+          "reached_in_grid": true,
+          "max_r": 0.9126,
+          "at_n": 40,
+          "boot": {
+            "ci": [8, 12],
+            "share_not_reached": 0
+          }
+        },
+        "verdict": "rank / show"
+      },
+      "committed_per_game": {
+        "unit": "games",
+        "curve": [
+          {
+            "n": 4,
+            "units": 1558,
+            "mean_realised": 4,
+            "mean_per_half": 0.0353,
+            "r": 0.0575,
+            "r_lo": -0.0025,
+            "r_hi": 0.1215,
+            "sb": 0.1088,
+            "share_units_zero_both": 0.7638
+          },
+          {
+            "n": 8,
+            "units": 1407,
+            "mean_realised": 8,
+            "mean_per_half": 0.0375,
+            "r": 0.0847,
+            "r_lo": 0.0285,
+            "r_hi": 0.1496,
+            "sb": 0.1561,
+            "share_units_zero_both": 0.5693
+          },
+          {
+            "n": 12,
+            "units": 1291,
+            "mean_realised": 12,
+            "mean_per_half": 0.0396,
+            "r": 0.0948,
+            "r_lo": 0.0308,
+            "r_hi": 0.1561,
+            "sb": 0.1732,
+            "share_units_zero_both": 0.4276
+          },
+          {
+            "n": 16,
+            "units": 1198,
+            "mean_realised": 16,
+            "mean_per_half": 0.04,
+            "r": 0.1646,
+            "r_lo": 0.1002,
+            "r_hi": 0.222,
+            "sb": 0.2827,
+            "share_units_zero_both": 0.3439
+          },
+          {
+            "n": 20,
+            "units": 1073,
+            "mean_realised": 20,
+            "mean_per_half": 0.0416,
+            "r": 0.1783,
+            "r_lo": 0.1186,
+            "r_hi": 0.2354,
+            "sb": 0.3026,
+            "share_units_zero_both": 0.2656
+          },
+          {
+            "n": 24,
+            "units": 925,
+            "mean_realised": 24,
+            "mean_per_half": 0.0439,
+            "r": 0.19,
+            "r_lo": 0.1208,
+            "r_hi": 0.2572,
+            "sb": 0.3194,
+            "share_units_zero_both": 0.1946
+          },
+          {
+            "n": 28,
+            "units": 768,
+            "mean_realised": 28,
+            "mean_per_half": 0.045,
+            "r": 0.1937,
+            "r_lo": 0.1227,
+            "r_hi": 0.2661,
+            "sb": 0.3246,
+            "share_units_zero_both": 0.1445
+          },
+          {
+            "n": 32,
+            "units": 570,
+            "mean_realised": 32,
+            "mean_per_half": 0.0456,
+            "r": 0.2287,
+            "r_lo": 0.1483,
+            "r_hi": 0.3057,
+            "sb": 0.3723,
+            "share_units_zero_both": 0.1175
+          },
+          {
+            "n": 36,
+            "units": 334,
+            "mean_realised": 36,
+            "mean_per_half": 0.046,
+            "r": 0.2735,
+            "r_lo": 0.1586,
+            "r_hi": 0.3784,
+            "sb": 0.4295,
+            "share_units_zero_both": 0.0898
+          },
+          {
+            "n": 40,
+            "units": 81,
+            "mean_realised": 40,
+            "mean_per_half": 0.0427,
+            "r": 0.2434,
+            "r_lo": 0.0549,
+            "r_hi": 0.4247,
+            "sb": 0.3915,
+            "share_units_zero_both": 0.0864
+          }
+        ],
+        "rest": [
+          {
+            "n": 4,
+            "units": 1558,
+            "r": 0.14
+          },
+          {
+            "n": 8,
+            "units": 1407,
+            "r": 0.1407
+          },
+          {
+            "n": 12,
+            "units": 1291,
+            "r": 0.2085
+          },
+          {
+            "n": 16,
+            "units": 1198,
+            "r": 0.2545
+          },
+          {
+            "n": 20,
+            "units": 1073,
+            "r": 0.2801
+          },
+          {
+            "n": 24,
+            "units": 925,
+            "r": 0.2888
+          },
+          {
+            "n": 28,
+            "units": 768,
+            "r": 0.2802
+          },
+          {
+            "n": 32,
+            "units": 570,
+            "r": 0.2564
+          },
+          {
+            "n": 36,
+            "units": 334,
+            "r": 0.3247
+          },
+          {
+            "n": 40,
+            "units": 81,
+            "r": 0.3161
+          }
+        ],
+        "cross_ranked": {
+          "bar": 0.7,
+          "n": null,
+          "reached_in_grid": false,
+          "max_r": 0.2735,
+          "at_n": 36
+        },
+        "cross_early": {
+          "bar": 0.5,
+          "n": null,
+          "reached_in_grid": false,
+          "max_r": 0.2735,
+          "at_n": 36,
+          "boot": {
+            "ci": [null, null],
+            "share_not_reached": 0.994
+          }
+        },
+        "verdict": "do not rank (hidden)"
+      },
+      "drawn_per_three_attempt": {
+        "unit": "3-point attempts (recorded + fouled misses)",
+        "curve": [
+          {
+            "n": 25,
+            "units": 1046,
+            "mean_realised": 27.1247,
+            "mean_per_half": 0.0092,
+            "r": 0.3446,
+            "r_lo": 0.2581,
+            "r_hi": 0.4313,
+            "sb": 0.5126,
+            "share_units_zero_both": 0.6864
+          },
+          {
+            "n": 50,
+            "units": 837,
+            "mean_realised": 52.2987,
+            "mean_per_half": 0.0105,
+            "r": 0.4421,
+            "r_lo": 0.3554,
+            "r_hi": 0.5225,
+            "sb": 0.6131,
+            "share_units_zero_both": 0.4827
+          },
+          {
+            "n": 75,
+            "units": 684,
+            "mean_realised": 77.5978,
+            "mean_per_half": 0.0112,
+            "r": 0.5485,
+            "r_lo": 0.4512,
+            "r_hi": 0.6301,
+            "sb": 0.7084,
+            "share_units_zero_both": 0.3699
+          },
+          {
+            "n": 100,
+            "units": 549,
+            "mean_realised": 102.667,
+            "mean_per_half": 0.0118,
+            "r": 0.6026,
+            "r_lo": 0.5078,
+            "r_hi": 0.6866,
+            "sb": 0.752,
+            "share_units_zero_both": 0.286
+          },
+          {
+            "n": 125,
+            "units": 424,
+            "mean_realised": 127.9637,
+            "mean_per_half": 0.0134,
+            "r": 0.6411,
+            "r_lo": 0.5414,
+            "r_hi": 0.7204,
+            "sb": 0.7813,
+            "share_units_zero_both": 0.184
+          },
+          {
+            "n": 150,
+            "units": 314,
+            "mean_realised": 153.2611,
+            "mean_per_half": 0.0144,
+            "r": 0.662,
+            "r_lo": 0.5582,
+            "r_hi": 0.7348,
+            "sb": 0.7966,
+            "share_units_zero_both": 0.1306
+          },
+          {
+            "n": 200,
+            "units": 156,
+            "mean_realised": 203.7188,
+            "mean_per_half": 0.0173,
+            "r": 0.7411,
+            "r_lo": 0.6468,
+            "r_hi": 0.8124,
+            "sb": 0.8513,
+            "share_units_zero_both": 0.0705
+          },
+          {
+            "n": 250,
+            "units": 74,
+            "mean_realised": 254.0595,
+            "mean_per_half": 0.0191,
+            "r": 0.6984,
+            "r_lo": 0.5967,
+            "r_hi": 0.8081,
+            "sb": 0.8224,
+            "share_units_zero_both": 0.0135
+          }
+        ],
+        "cross_ranked": {
+          "bar": 0.7,
+          "n": 200,
+          "reached_in_grid": true,
+          "max_r": 0.7411,
+          "at_n": 200,
+          "boot": {
+            "ci": [125, 250],
+            "share_not_reached": 0.133
+          }
+        },
+        "cross_early": {
+          "bar": 0.5,
+          "n": 75,
+          "reached_in_grid": true,
+          "max_r": 0.7411,
+          "at_n": 200,
+          "boot": {
+            "ci": [50, 100],
+            "share_not_reached": 0
+          }
+        },
+        "verdict": "rank / show"
+      }
+    },
+    "current_season": {
+      "events": 415,
+      "flagrant": 21,
+      "made": 84,
+      "fouler_not_found": 0,
+      "most_drawn": [
+        {
+          "player": "James Harden",
+          "id": "3992",
+          "count": 22,
+          "games": 22
+        },
+        {
+          "player": "Damian Lillard",
+          "id": "6606",
+          "count": 13,
+          "games": 18
+        },
+        {
+          "player": "Norman Powell",
+          "id": "2595516",
+          "count": 11,
+          "games": 14
+        },
+        {
+          "player": "Stephen Curry",
+          "id": "3975",
+          "count": 11,
+          "games": 12
+        },
+        {
+          "player": "Jayson Tatum",
+          "id": "4065648",
+          "count": 10,
+          "games": 22
+        },
+        {
+          "player": "Trae Young",
+          "id": "4277905",
+          "count": 10,
+          "games": 24
+        },
+        {
+          "player": "Keyonte George",
+          "id": "4433627",
+          "count": 10,
+          "games": 24
+        },
+        {
+          "player": "Jalen Brunson",
+          "id": "3934672",
+          "count": 9,
+          "games": 24
+        },
+        {
+          "player": "Jamal Murray",
+          "id": "3936299",
+          "count": 9,
+          "games": 21
+        },
+        {
+          "player": "Michael Porter Jr.",
+          "id": "4278104",
+          "count": 9,
+          "games": 22
+        }
+      ],
+      "most_committed": [
+        {
+          "player": "Darryn Peterson",
+          "id": "5041955",
+          "count": 6,
+          "games": 25
+        },
+        {
+          "player": "Sam Hauser",
+          "id": "4065804",
+          "count": 5,
+          "games": 24
+        },
+        {
+          "player": "De'Aaron Fox",
+          "id": "4066259",
+          "count": 5,
+          "games": 22
+        },
+        {
+          "player": "Trae Young",
+          "id": "4277905",
+          "count": 5,
+          "games": 24
+        },
+        {
+          "player": "Bilal Coulibaly",
+          "id": "5104155",
+          "count": 5,
+          "games": 23
+        },
+        {
+          "player": "Kentavious Caldwell-Pope",
+          "id": "2581018",
+          "count": 4,
+          "games": 25
+        },
+        {
+          "player": "Dillon Brooks",
+          "id": "3155526",
+          "count": 4,
+          "games": 23
+        },
+        {
+          "player": "Kevin Durant",
+          "id": "3202",
+          "count": 4,
+          "games": 24
+        },
+        {
+          "player": "Miles Bridges",
+          "id": "4066383",
+          "count": 4,
+          "games": 23
+        },
+        {
+          "player": "Jamal Cain",
+          "id": "4278572",
+          "count": 4,
+          "games": 17
+        }
+      ],
+      "max_games_played": 25
+    }
+  },
+  "landing_space_reason": {
+    "recorded": false,
+    "note": "ESPN text reads '<name> flagrant foul type 1'; NBA stats playbyplayv3 reads '<name> FLAGRANT.FOUL.TYPE1 (P1.T2) (official)'. Neither names a reason."
+  }
+}
