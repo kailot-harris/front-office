@@ -11,8 +11,13 @@ import { describe, expect, it } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { LeagueLeadersPanel, formatLeaderValue } from '@/components/LeagueLeadersPanel';
-import type { PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
-import type { LeaderRowWithScores, PlayerLeadersWithScores } from '@/lib/standardScoreDisplay';
+import type { LeaderCard, PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
+import {
+  leaderCardReliability,
+  type LeaderRowWithScores,
+  type PlayerLeadersWithScores,
+} from '@/lib/standardScoreDisplay';
+import { standardScoreLines, type StandardScoreData } from '@/components/fo-shared/standardScores';
 import { ScoreViewProvider, type ScoreView } from '@/components/fo-shared/ScoreViewContext';
 
 const DATA: PlayerLeadersPayload = JSON.parse(
@@ -56,14 +61,34 @@ describe('LeagueLeadersPanel', () => {
     expect(names('blk')[0]).toContain(blk.leaders.C[0].player);
   });
 
-  it('every card shows a through date; noise-note cards carry the note', () => {
+  it('cards with a through date show it; noise-note cards carry the note unless hidden', () => {
     render(<LeagueLeadersPanel data={DATA} />);
+    const block = (DATA as PlayerLeadersWithScores).standard_scores ?? null;
     for (const c of DATA.cards) {
-      expect(within(card(c.key)).getByTestId('leader-through')).toHaveTextContent(
-        c.through_date ? `Through ${c.through_date}` : 'Through date unavailable',
-      );
-      expect(within(card(c.key)).queryByTestId('leader-noise-note') !== null).toBe(c.noise_note);
+      if (c.through_date) {
+        expect(within(card(c.key)).getByTestId('leader-through')).toHaveTextContent(`Through ${c.through_date}`);
+      } else {
+        expect(within(card(c.key)).queryByTestId('leader-through')).toBeNull();
+      }
+      const hidden = leaderCardReliability(c, block) === 'hidden';
+      expect(within(card(c.key)).queryByTestId('leader-noise-note') !== null, c.key).toBe(c.noise_note && !hidden);
     }
+    expect(screen.getByTestId('league-leaders')).not.toHaveTextContent(/date unavailable/i);
+  });
+
+  it('a card with no through date shows no date corner and never says "unavailable" (front-office#450)', () => {
+    const rapm = DATA.cards.filter((c) => c.kind === 'rapm').map((c) => ({
+      ...c,
+      through_date: null,
+      through_date_null_reason: 'cache/rapm_ratings_leaders.rds carries no through date.',
+    }));
+    const withDate = { ...rapm[0], key: 'dated_rapm', through_date: '2026-12-08', through_date_null_reason: null };
+    render(<LeagueLeadersPanel data={{ ...DATA, cards: [...rapm, withDate] }} />);
+    for (const c of rapm) {
+      expect(within(card(c.key)).queryByTestId('leader-through')).toBeNull();
+      expect(card(c.key)).not.toHaveTextContent(/unavailable/i);
+    }
+    expect(within(card('dated_rapm')).getByTestId('leader-through')).toHaveTextContent('Through 2026-12-08');
   });
 
   it('an empty card shows "Not enough games yet" and its reason', () => {
@@ -102,7 +127,39 @@ describe('LeagueLeadersPanel', () => {
     expect(formatLeaderValue(0.4123, 'pct')).toBe('41.2%');
     expect(formatLeaderValue(27.31, 'rate')).toBe('27.3%');
     expect(formatLeaderValue(1.234, 'rapm')).toBe('+1.23');
+    expect(formatLeaderValue(-0.1, 'rapm')).toBe('-0.10');
     expect(formatLeaderValue(31.06, 'per_game')).toBe('31.1');
+  });
+
+  it('a row and its tooltip round a value the same way (front-office#451: 1.95 steals, 1.9 vs 2.0)', () => {
+    // The tooltip's first line is standardScoreLines() with the leader digits (1; RAPM 2).
+    const tipValue = (v: number, digits: number) => standardScoreLines({ value: v, digits } as unknown as StandardScoreData)[0];
+    for (const v of [1.95, 0.05, 2.25, 10.45, 31.06, 7.5]) {
+      expect(tipValue(v, 1).startsWith(formatLeaderValue(v, 'per_game')), String(v)).toBe(true);
+      expect(tipValue(v, 1).startsWith(formatLeaderValue(v, 'rate').replace('%', '')), String(v)).toBe(true);
+    }
+    expect(formatLeaderValue(1.95, 'per_game')).toBe('2.0');
+    for (const v of [0.4125, 0.3335, 0.505]) expect(tipValue(v * 100, 1).startsWith(formatLeaderValue(v, 'pct').replace('%', ''))).toBe(true);
+    for (const v of [2.125, -1.005, 0.335]) expect(tipValue(v, 2).startsWith(formatLeaderValue(v, 'rapm').replace('+', ''))).toBe(true);
+  });
+
+  it('every rendered tooltip shows the same value as its row (front-office#451)', async () => {
+    renderIn('percentile');
+    let checked = 0;
+    for (const c of DATA.cards) {
+      const el = card(c.key);
+      const more = within(el).queryByRole('button', { name: /Show top/ });
+      if (more) await userEvent.click(more);
+      for (const row of within(el).queryAllByTestId('leader-row')) {
+        const tip = within(row).queryByTestId('leader-score-tooltip');
+        if (!tip) continue;
+        const shown = (within(row).getByTestId('leader-value').textContent ?? '').replace(/^\+/, '').replace(/%$/, '');
+        const first = (tip.textContent ?? '').match(/^-?[\d,]+(\.\d+)?/)?.[0];
+        expect(first, `${c.key}: ${row.textContent}`).toBe(shown);
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(0);
   });
 
   it('ranked cards show the position percentile beside the unchanged value, with the shared marker for outliers', () => {
@@ -150,10 +207,11 @@ describe('LeagueLeadersPanel', () => {
     }
   });
 
-  it('hidden cards keep their raw values and show no percentile UI', () => {
+  it('hidden box-score cards keep their raw values and show no percentile UI', () => {
     render(<LeagueLeadersPanel data={DATA} />);
     const block = (DATA as PlayerLeadersWithScores).standard_scores!;
-    const hidden = DATA.cards.filter((c) => block.stats[c.key]?.status === 'hidden');
+    // RAPM cards follow the reliability rule instead (next test).
+    const hidden = DATA.cards.filter((c) => c.kind !== 'rapm' && block.stats[c.key]?.status === 'hidden');
     expect(hidden.length).toBeGreaterThan(0);
     for (const c of hidden) {
       const el = card(c.key);
@@ -162,6 +220,63 @@ describe('LeagueLeadersPanel', () => {
       expect(within(el).queryAllByRole('button', { name: /percentile|early read/ })).toHaveLength(0);
       expect(within(el).queryAllByTestId('leader-score-button')).toHaveLength(0);
     }
+  });
+
+  it('RAPM cards follow the reliability rule: early read unranked with the sample, hidden below 0.5 (front-office#451)', () => {
+    renderIn('raw');
+    const block = (DATA as PlayerLeadersWithScores).standard_scores!;
+    const rapm = DATA.cards.filter((c) => c.kind === 'rapm');
+    expect(rapm.map((c) => c.key).sort()).toEqual(['drapm', 'orapm', 'total_rapm']);
+    for (const c of rapm) {
+      const el = card(c.key);
+      const state = leaderCardReliability(c, block);
+      expect(state, c.key).not.toBeNull();
+      if (state === 'ranked') continue;
+      // Never a rank number below the bar.
+      for (const r of within(el).queryAllByTestId('leader-rank')) expect(r).toHaveTextContent(/^–unranked$/);
+      expect(within(el).getByTestId('leader-reliability-note')).not.toHaveTextContent(/^$/);
+      if (state === 'early_read') {
+        const rows = within(el).getAllByTestId('leader-row');
+        const first = c.leaders.all[0];
+        expect(within(rows[0]).getByTestId('leader-value')).toHaveClass('text-fo-muted');
+        expect(within(rows[0]).getByTestId('leader-early-read')).toHaveTextContent('early read');
+        expect(within(rows[0]).getByTestId('leader-early-read-sample')).toHaveTextContent(first.sample.toLocaleString('en-US'));
+        expect(within(el).queryAllByTestId('outlier-marker')).toHaveLength(0);
+      } else {
+        expect(within(el).queryAllByTestId('leader-row')).toHaveLength(0);
+        expect(within(el).getByTestId('leader-hidden')).toHaveTextContent('below the reliability bar');
+        expect(within(el).queryByTestId('leader-noise-note')).toBeNull();
+        expect(within(el).queryByRole('button', { name: /Show top/ })).toBeNull();
+      }
+    }
+    // Study figures (leader_methodology.json): defensive and total RAPM stay below 0.5.
+    expect(leaderCardReliability(rapm.find((c) => c.key === 'drapm')!, block)).toBe('hidden');
+    expect(leaderCardReliability(rapm.find((c) => c.key === 'total_rapm')!, block)).toBe('hidden');
+  });
+
+  it('a RAPM card is ranked only when its stat is ranked; no figure counts as below the bar', () => {
+    const block = (DATA as PlayerLeadersWithScores).standard_scores!;
+    const base = DATA.cards.find((c) => c.key === 'orapm')!;
+    const rows = [
+      { ...base.leaders.all[0], rank: 1 },
+      { ...(base.leaders.all[1] ?? base.leaders.all[0]), player_id: 'second', rank: 2 },
+    ];
+    const mk = (key: string, status: LeaderCard['reliability_status']): LeaderCard => ({
+      ...base, key, reliability_status: status, reliability_note: null,
+      leaders: { all: rows, G: [], F: [], C: [] }, qualified_count: { all: 2, G: 0, F: 0, C: 0 },
+    });
+    const ranked = { ...block.stats.orapm, status: 'ranked' as const, split_half_agreement: 0.71 };
+    const stats = { ...block.stats, ranked_rapm: ranked, early_rapm: { ...ranked, status: 'early_read' as const } };
+    const data = {
+      ...DATA,
+      standard_scores: { ...block, stats },
+      cards: [mk('ranked_rapm', 'ranked'), mk('early_rapm', 'early_read'), mk('nofig_rapm', null)],
+    } as PlayerLeadersWithScores;
+    render(<LeagueLeadersPanel data={data} />);
+    expect(within(card('ranked_rapm')).getAllByTestId('leader-rank').map((r) => r.textContent)).toEqual(['1', '2']);
+    expect(within(card('early_rapm')).getAllByTestId('leader-rank').map((r) => r.textContent)).toEqual(['–unranked', '–unranked']);
+    expect(within(card('nofig_rapm')).queryAllByTestId('leader-row')).toHaveLength(0);
+    expect(within(card('nofig_rapm')).getByTestId('leader-hidden')).toBeInTheDocument();
   });
 
   it('without a standard_scores block the cards look as before', () => {

@@ -105,7 +105,10 @@ test.describe('Players hub standard scores', () => {
     await expect(pts).toHaveAttribute('data-score-status', BLOCK.stats.pts.status);
     const ptsRow = pts.getByTestId('leader-row').first();
     const top = LEADERS.cards.find((c: { key: string }) => c.key === 'pts').leaders.all[0];
-    await expect(ptsRow.getByTestId('leader-value')).toHaveText(top.value.toFixed(1));
+    // Same formatter as the row and its tooltip (formatStatValue, 1 dp; front-office#451).
+    await expect(ptsRow.getByTestId('leader-value')).toHaveText(
+      top.value.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+    );
     await expect(ptsRow.getByTestId('leader-percentile')).toHaveText(/^\d+(st|nd|rd|th) percentile$/);
 
     const early = LEADERS.cards.filter((c: { key: string }) => BLOCK.stats[c.key]?.status === 'early_read');
@@ -120,7 +123,8 @@ test.describe('Players hub standard scores', () => {
     await openTooltip(page, earlyButton, earlyTip);
     await expect(earlyTip).toContainText('Early read. Not ranked yet:');
 
-    const hidden = LEADERS.cards.filter((c: { key: string }) => BLOCK.stats[c.key]?.status === 'hidden');
+    // RAPM cards below 0.5 list no rows at all (front-office#451; league-leaders.spec.ts).
+    const hidden = LEADERS.cards.filter((c: { key: string; kind: string }) => c.kind !== 'rapm' && BLOCK.stats[c.key]?.status === 'hidden');
     for (const c of hidden) {
       const el = page.getByTestId(`leader-card-${c.key}`);
       await expect(el.getByTestId('leader-score-button')).toHaveCount(0);

@@ -19,7 +19,20 @@
 #                                         `season` is the current season; otherwise
 #                                         the impact cards are empty with a reason.
 #                                         No fallback to a past season, and no
-#                                         synthetic RAPM path.
+#                                         synthetic RAPM path. The fit stores
+#                                         `through_date`, the date of the last
+#                                         game in its possessions (front-office#450);
+#                                         the RAPM cards show it as their through
+#                                         date. RAPM rows take their player id,
+#                                         name, team and position from the box-score
+#                                         totals, so a player reads the same on every
+#                                         card (front-office#451).
+#
+# RELIABILITY GATE (RAPM cards, front-office#451; owner rule 2026-12-09): a RAPM
+# card is ranked only when its stat's split-half agreement reaches 0.7; from 0.5
+# to 0.7 its rows are listed unranked (rank null) as an early read; below 0.5, or
+# with no study figure, no rows are listed. Status and figures come from
+# leader_methodology.json (see pl_reliability_gate).
 #
 # QUALIFYING (config.R, LEADERS_*): the per-game cards (points, rebounds,
 # assists, turnovers, 3-pointers made, offensive rebounds, steals, blocks) use the
@@ -141,11 +154,17 @@ PL_ID_FIELDS <- c("player_id", "player", "team_id", "team", "position",
                   "last_game_date", "last_game_id")
 
 # Stat catalogue. unit = what the sample counts; min = config.R constant name.
+# reliability_gate: the card follows the owner's reliability rule (2026-12-09,
+# front-office#344 / #451) on its own rows: ranked only when the stat's
+# standard_scores status is "ranked" (split-half r >= 0.7); "early_read"
+# (0.5 to 0.7) publishes the rows unranked (rank null); anything else ("hidden",
+# or "pending_335" when the study has no figure) publishes no rows. The RAPM cards
+# carry the gate (front-office#451); the box-score cards are unchanged.
 .pl_stat <- function(key, label, group, kind, unit, min, lower = FALSE, noise = FALSE,
                      num = NULL, den = NULL, rapm_col = NULL, floor_min = NULL) {
   list(key = key, label = label, group = group, kind = kind, unit = unit, min = min,
        lower_is_better = lower, noise = noise, num = num, den = den, rapm_col = rapm_col,
-       floor_min = floor_min)
+       floor_min = floor_min, reliability_gate = identical(kind, "rapm"))
 }
 .ones <- function(t) t$games
 PL_STATS <- list(
@@ -496,7 +515,7 @@ pl_rank_rows <- function(df, lower_is_better) {
 .pl_leader_list <- function(df, key, n = PL_TOP_N) {
   df <- utils::head(df, n)
   lapply(seq_len(nrow(df)), function(i) list(
-    rank = df$rank[i], player_id = df$player_id[i], player = df$player[i],
+    rank = if (is.na(df$rank[i])) NULL else df$rank[i], player_id = df$player_id[i], player = df$player[i],
     team = df$team[i], position = if (is.na(df$position[i])) NULL else df$position[i],
     position_group = if (is.na(df$position_group[i])) NULL else df$position_group[i],
     value = .pl_round(df$value[i]), sample = .pl_round(df$sample[i], 1L),
@@ -510,6 +529,44 @@ pl_rank_rows <- function(df, lower_is_better) {
 
 # One standard-score field of row i (NA, written as null, when absent).
 .pl_ss_num <- function(df, col, i) if (col %in% names(df)) df[[col]][i] else NA_real_
+
+# Reliability gate (front-office#451): the card's status, its note and whether
+# its rows may carry a rank or be listed at all. `ss_minimums` is the
+# pl_ss_minimums() value; every figure in the note comes from
+# leader_methodology.json (the study's split-half curve), never typed here.
+pl_reliability_gate <- function(st, status, ss_minimums = pl_ss_minimums()) {
+  if (!isTRUE(st$reliability_gate)) return(list(gated = FALSE, status = status, note = NULL))
+  mrow <- if (is.null(ss_minimums)) NULL else ss_minimums$minimums[ss_minimums$minimums$key == st$key, , drop = FALSE]
+  cv <- if (is.null(ss_minimums)) NULL else ss_minimums$curves[[st$key]]
+  cv <- if (is.null(cv)) NULL else cv[!is.na(cv$r), , drop = FALSE]
+  fmt_n <- function(n) format(n, big.mark = ",", scientific = FALSE, trim = TRUE)
+  at <- function(n) {
+    r <- if (is.null(cv)) numeric(0) else cv$r[cv$n == n]
+    if (length(r)) sprintf("%.2f", r[1]) else NULL
+  }
+  note <- switch(status,
+    ranked = NULL,
+    early_read = {
+      n <- if (!is.null(mrow) && nrow(mrow)) mrow$early_read_minimum else NA_real_
+      r <- if (is.na(n)) NULL else at(n)
+      paste0("Early read, not ranked: in the reliability study ", st$label, " reaches split-half agreement of ",
+             if (is.null(r)) "0.5" else r,
+             if (is.na(n)) "" else sprintf(" only at %s %s per half", fmt_n(n), PL_UNIT_LABELS[[st$unit]]),
+             ", below the 0.7 needed to rank.")
+    },
+    {
+      if (is.null(cv) || !nrow(cv)) {
+        paste0("Hidden: the reliability study has no split-half figure for ", st$label,
+               ", so it is treated as below the 0.5 bar.")
+      } else {
+        k <- which.max(cv$r)
+        sprintf(paste0("Hidden: in the reliability study %s never reaches split-half agreement of 0.5 ",
+                       "(highest %.2f, at %s %s per half). A stat is shown from 0.5 and ranked from 0.7."),
+                st$label, cv$r[k], fmt_n(cv$n[k]), PL_UNIT_LABELS[[st$unit]])
+      }
+    })
+  list(gated = TRUE, status = status, note = note)
+}
 
 # Assemble a card from a candidate frame (player_id, player, team, position,
 # value, sample, team_games_played) for stat `st`.
@@ -534,13 +591,19 @@ pl_card <- function(st, cand, through_date, through_date_null_reason = NULL,
   }
   q <- cand[keep, , drop = FALSE]
   q <- pl_rank_rows(q, st$lower_is_better)
+  gate <- pl_reliability_gate(st, ss$meta$status, ss_minimums)
   leaders <- list(); counts <- list()
   for (p in PL_POSITIONS) {
     sub <- if (p == "all") q else q[!is.na(q$position_group) & q$position_group == p, , drop = FALSE]
     if (p != "all" && nrow(sub)) sub$rank <- as.integer(rank(
       if (st$lower_is_better) round(sub$value, 4) else -round(sub$value, 4), ties.method = "min"))
-    leaders[[p]] <- .pl_leader_list(sub, st$key)
     counts[[p]] <- nrow(sub)
+    if (gate$gated && gate$status != "ranked") {
+      # Below the 0.7 bar: never ranked. Below 0.5 (or no figure): not listed at all.
+      if (nrow(sub)) sub$rank <- NA_integer_
+      if (gate$status != "early_read") sub <- sub[0, , drop = FALSE]
+    }
+    leaders[[p]] <- .pl_leader_list(sub, st$key)
   }
   empty <- nrow(q) == 0L
   list(
@@ -562,7 +625,10 @@ pl_card <- function(st, cand, through_date, through_date_null_reason = NULL,
       else sprintf("No player has reached the scaled minimum yet (%s %s%s over a full season, scaled by team games played).",
               format(minimum, big.mark = ","), PL_UNIT_LABELS[[st$unit]],
               if (is.na(floor_min)) "" else sprintf(" and %s minutes", format(floor_min, big.mark = ",")))),
-    candidates = nrow(cand), qualified_count = counts, leaders = leaders,
+    candidates = nrow(cand), qualified_count = counts,
+    reliability_status = if (gate$gated) gate$status else NULL,
+    reliability_note = gate$note,
+    leaders = leaders,
     # Internal: this card's standard_scores block entry; pl_build_payload moves
     # it into the block and drops it from the card.
     ss_meta = ss$meta)
@@ -589,13 +655,99 @@ pl_box_cards <- function(totals, team_games, through_date) {
   cards
 }
 
+# ------------------------------------------------------------------------------
+# RAPM identity and through date (front-office#450, #451)
+# ------------------------------------------------------------------------------
+# Name key for matching the RAPM fit's names (NBA Stats DISPLAY_FIRST_LAST, with
+# accents: "Luka Dončić") to the box-score names (ESPN, "Luka Doncic"): accents
+# transliterated, lower case, a trailing Jr./Sr./II/III/IV dropped, letters only.
+# Same rule as rapm_engine.R's normalize_player_name(), in base R.
+pl_name_key <- function(x) {
+  x <- enc2utf8(as.character(x))
+  x <- iconv(x, from = "UTF-8", to = "ASCII//TRANSLIT", sub = "")
+  x <- tolower(x)
+  x <- gsub("\\b(jr|sr|ii|iii|iv)\\.?\\s*$", "", x)
+  x <- gsub("[^a-z ]", "", x)
+  trimws(gsub("\\s+", " ", x))
+}
+
+# One display identity per player on every leader card: the box-score season
+# totals (ESPN player id, display name, latest team and position) are the only
+# source. Each RAPM row is matched to a totals row by name key; when two totals
+# rows share a key, the one on the RAPM row's team wins, otherwise the row stays
+# unmatched. Unmatched rows keep the fit's own id, name and team, with no
+# position. Returns a data frame aligned with `rapm`.
+pl_rapm_identity <- function(rapm, totals) {
+  n <- nrow(rapm)
+  out <- data.frame(player_id = as.character(rapm$player_id), player = as.character(rapm$player_name),
+                    team = pl_norm_abbr(rapm$team), position = rep(NA_character_, n),
+                    matched = rep(FALSE, n), stringsAsFactors = FALSE)
+  if (!n || is.null(totals) || !nrow(totals)) return(out)
+  tk <- pl_name_key(totals$player)
+  rk <- pl_name_key(rapm$player_name)
+  for (i in seq_len(n)) {
+    if (!nzchar(rk[i])) next
+    hit <- which(tk == rk[i])
+    if (length(hit) > 1L) hit <- hit[totals$team[hit] == out$team[i]]
+    if (length(hit) != 1L) next
+    out$player_id[i] <- as.character(totals$player_id[hit])
+    out$player[i] <- as.character(totals$player[hit])
+    out$team[i] <- as.character(totals$team[hit])
+    out$position[i] <- as.character(totals$position[hit])
+    out$matched[i] <- TRUE
+  }
+  out
+}
+
+# Date of the last game in the RAPM input (front-office#450). The possession table
+# (NBA Stats game ids) carries no dates, so each of its games is matched to a
+# box-score game (ESPN ids, with dates): within each pair of teams, the k-th
+# meeting by NBA Stats game id is the k-th meeting by date. `team_games` has one
+# row per team per game: game_id, game_date, team, opponent (regular season).
+# Returns list(through_date = "YYYY-MM-DD" or NA, games, matched). The date is NA
+# unless every game in the input is matched.
+pl_rapm_through_date <- function(possessions, team_map, team_games,
+                                 prefixes = c("002")) {
+  na_out <- function(games = 0L, matched = 0L) list(through_date = NA_character_, games = games, matched = matched)
+  if (is.null(possessions) || !nrow(possessions) || is.null(team_games) || !nrow(team_games)) return(na_out())
+  pg <- data.frame(game_id = as.character(possessions$game_id),
+                   a = pl_norm_abbr(unname(team_map[as.character(possessions$offense_team_id)])),
+                   b = pl_norm_abbr(unname(team_map[as.character(possessions$defense_team_id)])),
+                   stringsAsFactors = FALSE)
+  pg <- pg[substr(pg$game_id, 1, 3) %in% prefixes, , drop = FALSE]
+  pg <- pg[!duplicated(pg$game_id), , drop = FALSE]
+  if (!nrow(pg)) return(na_out())
+  pair <- function(a, b) ifelse(is.na(a) | is.na(b), NA_character_, ifelse(a < b, paste(a, b), paste(b, a)))
+  pg$pair <- pair(pg$a, pg$b)
+  eg <- data.frame(game_id = as.character(team_games$game_id),
+                   game_date = as.character(as.Date(team_games$game_date)),
+                   pair = pair(pl_norm_abbr(team_games$team), pl_norm_abbr(team_games$opponent)),
+                   stringsAsFactors = FALSE)
+  eg <- eg[!duplicated(eg$game_id) & !is.na(eg$pair) & !is.na(eg$game_date), , drop = FALSE]
+  pg <- pg[order(pg$pair, pg$game_id), , drop = FALSE]
+  eg <- eg[order(eg$pair, eg$game_date, eg$game_id), , drop = FALSE]
+  pg$k <- stats::ave(seq_len(nrow(pg)), pg$pair, FUN = seq_along)
+  eg$k <- if (nrow(eg)) stats::ave(seq_len(nrow(eg)), eg$pair, FUN = seq_along) else integer(0)
+  hit <- match(paste(pg$pair, pg$k), paste(eg$pair, eg$k))
+  hit[is.na(pg$pair)] <- NA_integer_
+  matched <- sum(!is.na(hit))
+  if (matched < nrow(pg)) return(na_out(nrow(pg), matched))
+  list(through_date = max(eg$game_date[hit]), games = nrow(pg), matched = matched)
+}
+
 # Impact cards from the leader RAPM fit. Current season only.
 pl_rapm_cards <- function(rapm, team_games, totals, season = CURRENT_SEASON,
-                          rapm_file = sprintf("cache/%s", LEADERS_RAPM_CACHE_FILE)) {
+                          rapm_file = sprintf("cache/%s", LEADERS_RAPM_CACHE_FILE),
+                          ss_minimums = pl_ss_minimums()) {
   stats_rapm <- Filter(function(s) s$kind == "rapm", PL_STATS)
   reason <- NULL; cand_base <- NULL
+  through <- NULL
+  through_reason <- sprintf(paste0("%s carries no through date (fit before the date was recorded, or not every ",
+                                   "game in the RAPM input could be dated); RAPM updates in the 09:00 run only."),
+                            rapm_file)
   if (is.null(rapm) || !nrow(rapm)) {
     reason <- sprintf("%s is missing or empty, so no RAPM can be shown.", rapm_file)
+    through_reason <- reason
   } else {
     rs <- unique(as.integer(rapm$season))
     if (!identical(rs, as.integer(season))) {
@@ -603,13 +755,18 @@ pl_rapm_cards <- function(rapm, team_games, totals, season = CURRENT_SEASON,
       reason <- sprintf(paste0("%s holds the %s fit, not %s. RAPM for %s has not been fit yet, ",
                                "and the panel does not fall back to a past season."),
                         rapm_file, paste(lab, collapse = ", "), season_label(season), season_label(season))
+      through_reason <- reason
     } else {
-      team <- pl_norm_abbr(rapm$team)
-      tg <- team_games$games[match(team, pl_norm_abbr(team_games$team))]
-      pos <- totals$position[match(rapm$player_name, totals$player)]
+      # Through date: the last game in the RAPM input, stored with the fit (#450).
+      td <- if ("through_date" %in% names(rapm)) unique(as.character(rapm$through_date)) else NA_character_
+      td <- td[!is.na(td) & grepl("^\\d{4}-\\d{2}-\\d{2}$", td)]
+      if (length(td) == 1L) through <- td
+      # One identity per player: the box-score totals (#451).
+      id <- pl_rapm_identity(rapm, totals)
+      tg <- team_games$games[match(id$team, pl_norm_abbr(team_games$team))]
       sample <- pmin(as.numeric(rapm$off_possessions), as.numeric(rapm$def_possessions))
-      cand_base <- data.frame(player_id = as.character(rapm$player_id), player = as.character(rapm$player_name),
-                              team = team, position = pos, sample = sample, team_games_played = tg,
+      cand_base <- data.frame(player_id = id$player_id, player = id$player,
+                              team = id$team, position = id$position, sample = sample, team_games_played = tg,
                               stringsAsFactors = FALSE)
     }
   }
@@ -617,9 +774,9 @@ pl_rapm_cards <- function(rapm, team_games, totals, season = CURRENT_SEASON,
   for (st in stats_rapm) {
     cand <- NULL
     if (!is.null(cand_base)) { cand <- cand_base; cand$value <- as.numeric(rapm[[st$rapm_col]]) }
-    cards[[st$key]] <- pl_card(st, cand, through_date = NULL,
-      through_date_null_reason = sprintf("%s carries no game-date coverage; RAPM updates in the 09:00 run only.", rapm_file),
-      unavailable_reason = reason)
+    cards[[st$key]] <- pl_card(st, cand, through_date = through,
+      through_date_null_reason = if (is.null(through)) through_reason else NULL,
+      unavailable_reason = reason, ss_minimums = ss_minimums)
   }
   cards
 }
@@ -863,9 +1020,13 @@ pl_refresh_leaders <- function(path, matchups, fetch_summary = pl_espn_fetch_sum
 # in-progress season grows daily; if that download fails, the last downloaded copy
 # of THIS season's possessions is used (real data, one day older). Returns NULL,
 # with a message, when there is no current-season data at all.
+# `team_games` (game_id, game_date, team, opponent; one row per team per game)
+# dates the fit: the last game in its possessions is written beside the ratings
+# as `through_date` (front-office#450), with `through_games` and
+# `through_games_dated`. NA when not every game can be dated.
 pl_fit_leader_rapm <- function(season = CURRENT_SEASON,
                                out_path = file.path(CACHE_DIR, LEADERS_RAPM_CACHE_FILE),
-                               engine = "rapm_engine.R") {
+                               engine = "rapm_engine.R", team_games = NULL) {
   old <- Sys.getenv("NBA_SKIP_STAGE_AUTORUN", unset = NA)
   Sys.setenv(NBA_SKIP_STAGE_AUTORUN = "1")
   on.exit(if (is.na(old)) Sys.unsetenv("NBA_SKIP_STAGE_AUTORUN") else
@@ -879,11 +1040,36 @@ pl_fit_leader_rapm <- function(season = CURRENT_SEASON,
       message(sprintf(">>> [LEADERS] No %s possessions published yet; RAPM cards stay empty.", season_label(season)))
       return(NULL)
     }
-    eng$estimate_rapm_from_possessions(cache, out_path = out_path)
+    fit <- eng$estimate_rapm_from_possessions(cache, out_path = out_path)
+    pl_stamp_rapm_through_date(fit, cache, team_games, out_path)
   }, error = function(e) {
     message(">>> [LEADERS] Current-season RAPM fit failed: ", conditionMessage(e))
     NULL
   })
+}
+
+# Adds through_date / through_games / through_games_dated to a fit and rewrites
+# `out_path`. The prefixes are the engine's own (RAPM_GAME_PREFIXES).
+pl_stamp_rapm_through_date <- function(fit, cache, team_games, out_path) {
+  if (is.null(fit) || !nrow(fit)) return(fit)
+  prefixes <- trimws(strsplit(Sys.getenv("RAPM_GAME_PREFIXES", "002"), ",")[[1]])
+  td <- pl_rapm_through_date(cache$possessions, cache$team_map, team_games, prefixes = prefixes)
+  fit$through_date <- td$through_date
+  fit$through_games <- as.integer(td$games)
+  fit$through_games_dated <- as.integer(td$matched)
+  message(sprintf(">>> [LEADERS] RAPM input through %s (%d of %d games dated).",
+                  if (is.na(td$through_date)) "n/a" else td$through_date, td$matched, td$games))
+  saveRDS(fit, out_path)
+  fit
+}
+
+# Team-game rows (game_id, game_date, team, opponent) from the team box score.
+pl_team_game_dates <- function(tb) {
+  tb <- as.data.frame(tb)
+  if ("season_type" %in% names(tb)) tb <- tb[tb$season_type %in% 2L, , drop = FALSE]
+  data.frame(game_id = as.character(tb$game_id), game_date = as.character(as.Date(tb$game_date)),
+             team = pl_norm_abbr(tb$team_abbreviation), opponent = pl_norm_abbr(tb$opponent_team_abbreviation),
+             stringsAsFactors = FALSE)
 }
 
 # ------------------------------------------------------------------------------
@@ -907,7 +1093,7 @@ build_player_leaders <- function(season = CURRENT_SEASON,
   team_games <- pl_team_games_from_rows(data.frame(
     game_id = as.character(tb2$game_id), team_id = as.character(tb2$team_id),
     team = pl_norm_abbr(tb2$team_abbreviation), stringsAsFactors = FALSE))
-  if (fit_rapm) pl_fit_leader_rapm(season, out_path = rapm_path)
+  if (fit_rapm) pl_fit_leader_rapm(season, out_path = rapm_path, team_games = pl_team_game_dates(tb))
   rapm <- if (file.exists(rapm_path)) as.data.frame(readRDS(rapm_path)) else NULL
   impact <- pl_rapm_cards(rapm, team_games, totals, season,
                           rapm_file = sprintf("cache/%s", basename(rapm_path)))

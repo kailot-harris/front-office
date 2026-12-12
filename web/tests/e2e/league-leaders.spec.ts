@@ -1,7 +1,7 @@
 /**
  * League leaders panel on /players (NBA_analytics#254), on the static export.
  * Cards grouped, top 3 expanding to top 10, the position filter, a through date
- * and noise notes per card, "Not enough games yet" for empty cards, and no link
+ * (or no date corner) and noise notes per card, the RAPM reliability rule (#451), "Not enough games yet" for empty cards, and no link
  * to the methodology page (that page is built later, in #258).
  */
 import fs from 'fs';
@@ -9,6 +9,16 @@ import path from 'path';
 import { expect, test } from '@playwright/test';
 
 const DATA = JSON.parse(fs.readFileSync(path.join(__dirname, '..', '..', 'public', 'data', 'player_leaders.json'), 'utf8'));
+
+/** Mirror of leaderCardReliability (lib/standardScoreDisplay.ts) for the RAPM cards. */
+function rapmState(c: { key: string; kind: string; reliability_status?: string | null }): string | null {
+  if (c.kind !== 'rapm' && !c.reliability_status) return null;
+  const s = [c.reliability_status ?? null, DATA.standard_scores?.stats?.[c.key]?.status ?? null].filter((x) => x !== null);
+  if (!s.length) return 'hidden';
+  if (s.every((x) => x === 'ranked')) return 'ranked';
+  if (s.every((x) => x === 'ranked' || x === 'early_read')) return 'early_read';
+  return 'hidden';
+}
 
 test.describe('league leaders panel', () => {
   test.beforeEach(async ({ page }) => {
@@ -33,12 +43,32 @@ test.describe('league leaders panel', () => {
     await expect(page.getByTestId('leader-card-reb').getByTestId('leader-row').first()).toContainText(reb.leaders.C[0].player);
   });
 
-  test('through dates, noise notes and empty cards', async ({ page }) => {
+  test('through dates, noise notes and empty cards; no date ever "unavailable"', async ({ page }) => {
     for (const c of DATA.cards) {
       const el = page.getByTestId(`leader-card-${c.key}`);
-      await expect(el.getByTestId('leader-through')).toBeVisible();
-      await expect(el.getByTestId('leader-noise-note')).toHaveCount(c.noise_note ? 1 : 0);
-      if (c.status === 'not_enough_games') await expect(el.getByTestId('leader-empty')).toContainText('Not enough games yet');
+      if (c.through_date) await expect(el.getByTestId('leader-through')).toHaveText(`Through ${c.through_date}`);
+      else await expect(el.getByTestId('leader-through')).toHaveCount(0);
+      const hidden = rapmState(c) === 'hidden';
+      await expect(el.getByTestId('leader-noise-note')).toHaveCount(c.noise_note && !hidden ? 1 : 0);
+      if (c.status === 'not_enough_games' && !hidden) await expect(el.getByTestId('leader-empty')).toContainText('Not enough games yet');
+    }
+    await expect(page.getByTestId('league-leaders')).not.toContainText('unavailable');
+  });
+
+  test('RAPM cards follow the reliability rule (front-office#451)', async ({ page }) => {
+    for (const c of DATA.cards.filter((x: { kind: string }) => x.kind === 'rapm')) {
+      const el = page.getByTestId(`leader-card-${c.key}`);
+      const state = rapmState(c);
+      if (state === 'ranked') continue;
+      await expect(el.getByTestId('leader-reliability-note')).toBeVisible();
+      if (state === 'hidden') {
+        await expect(el.getByTestId('leader-row')).toHaveCount(0);
+        await expect(el.getByTestId('leader-hidden')).toBeVisible();
+      } else {
+        await expect(el.getByTestId('leader-row').first()).toBeVisible();
+        for (const r of await el.getByTestId('leader-rank').allTextContents()) expect(r).toBe('–unranked');
+        await expect(el.getByTestId('leader-early-read').first()).toContainText('early read');
+      }
     }
   });
 
