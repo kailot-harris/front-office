@@ -42,3 +42,9 @@ repo's engines (`rapm_engine.R`, `roster_bottom_up_engine.R`, etc.)
 have their own `saveRDS()`/cache-write calls gated only on those globals, not on
 injectable parameters. Apply the same explicit-parameter pattern when adding tests for
 them, rather than assuming a global override will hold.
+
+## Before every push: `npm run prepush` (front-office#442)
+
+Run `cd web && npm run prepush` in the worktree before every push, do not push
+when it fails, and say in the PR body under `## Checks` that it passed, with its
+time. What it runs and why: `CLAUDE.md`, "Before every push".
