@@ -251,7 +251,7 @@ test('sport list: a sport is ready only with all three flags', () => {
   assert.equal(sports.replayReady(list, 'b'), false);
   assert.equal(sports.replayReady(list, 'zz'), false);
   assert.deepEqual(sports.readySports(list), ['a']);
-  assert.deepEqual(sports.readySports(sportList), [], 'no sport is switched over in #429');
+  assert.deepEqual(sports.readySports(sportList), ['nba'], 'NBA switched over in #430; the others follow in #431, #432, #434');
   assert.match(sports.sportListProblems({ schema_version: 1, sports: { c: { modelPresent: false, archivesPresent: true, matchCheckPassed: true } } })[0], /without a model and archives/);
   assert.match(sports.sportListProblems({ schema_version: 1, sports: { c: { modelPresent: 'yes' } } }).join(), /modelPresent: not true or false/);
 });

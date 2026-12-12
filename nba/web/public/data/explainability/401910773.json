@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "game_id": "401910773",
-  "generated_at": "2026-12-11T23:26:48Z",
+  "generated_at": "2026-12-12T15:13:36Z",
   "data": {
     "projection_basis": "primary_ensemble",
     "predicted_margin": 0.14,
@@ -64,16 +64,16 @@
           "label": "18-Game Turnover Rate Diff",
           "feature_value": 0.0229,
           "z_score": 1.2618,
-          "shap_log_odds": -0.48861,
-          "shap_prob_approx": -0.1215
+          "shap_log_odds": -0.48991,
+          "shap_prob_approx": -0.1219
         },
         {
           "feature": "diff_roll_ts",
           "label": "18-Game True Shooting Diff",
           "feature_value": -0.0145,
           "z_score": -0.4298,
-          "shap_log_odds": -0.262,
-          "shap_prob_approx": -0.0652
+          "shap_log_odds": -0.25844,
+          "shap_prob_approx": -0.0643
         },
         {
           "feature": "diff_roll_pts",
@@ -140,20 +140,20 @@
           "shap_prob_approx": 0.0048
         },
         {
-          "feature": "diff_roll_blk",
-          "label": "18-Game Blocks Diff",
-          "feature_value": 0.1667,
-          "z_score": 0.1198,
-          "shap_log_odds": 0.01771,
-          "shap_prob_approx": 0.0044
-        },
-        {
           "feature": "diff_roll_efg",
           "label": "18-Game eFG% Diff",
           "feature_value": -0.0023,
           "z_score": -0.0521,
           "shap_log_odds": 0.01676,
           "shap_prob_approx": 0.0041
+        },
+        {
+          "feature": "diff_roll_blk",
+          "label": "18-Game Blocks Diff",
+          "feature_value": 0.1111,
+          "z_score": 0.0808,
+          "shap_log_odds": 0.01545,
+          "shap_prob_approx": 0.0038
         },
         {
           "feature": "diff_days_rest",
