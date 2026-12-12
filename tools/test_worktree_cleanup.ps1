@@ -142,7 +142,7 @@ public static extern bool SetFileTime(Microsoft.Win32.SafeHandles.SafeFileHandle
         }
     }
     $common = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $cleanup, '-Workspace', $ws, '-Repos', 'repo A',
-                '-NoTaskCheck', '-LogDir', (Join-Path $tmp 'log dir'))
+                '-NoTaskCheck', '-SkipPattern', '*-fo-shared', '-LogDir', (Join-Path $tmp 'log dir'))
 
     Set-AllIdle
     $dry = & powershell.exe @common -GhCommand $fakeGh 2>&1 | ForEach-Object { "$_" }
@@ -156,6 +156,9 @@ public static extern bool SetFileTime(Microsoft.Win32.SafeHandles.SafeFileHandle
     Assert-That 'dry run: untracked file counts as work' ($dryText -match 'SKIP .*merged-untracked wt.*uncommitted')
     Assert-That 'dry run: not-merged skipped' ($dryText -match 'SKIP .*not-merged wt.*not merged')
     Assert-That 'dry run: merged-recent skipped as active' ($dryText -match 'SKIP .*merged-recent wt.*active')
+    $skipDefault = ([System.Management.Automation.Language.Parser]::ParseFile($cleanup, [ref]$null, [ref]$null)).ParamBlock.Parameters |
+        Where-Object { $_.Name.VariablePath.UserPath -eq 'SkipPattern' }
+    Assert-That 'SkipPattern skips nothing by default' ($skipDefault.DefaultValue.Extent.Text -eq '@()')
     Assert-That 'dry run: *-fo-shared skipped by pattern' ($dryText -match 'SKIP .*nba-fo-shared.*skip pattern')
     Assert-That 'dry run: junction worktree skipped as holding links' ($dryText -match 'SKIP .*merged-linked wt.*holds links')
     if ($dryText -notmatch "SKIP .*merged-linked wt.*holds links") { $dry | Where-Object { $_ -match "merged-linked" } | ForEach-Object { Write-Host "  got: $_" } }

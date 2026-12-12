@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "game_id": "401910620",
-  "generated_at": "2026-12-11T23:26:48Z",
+  "generated_at": "2026-12-12T15:13:36Z",
   "data": {
     "projection_basis": "primary_ensemble",
     "predicted_margin": 5.86,
@@ -24,7 +24,7 @@
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": 0.6,
-        "detail": "20% Shot/Fatigue blend (MEM -4.46 vs SAC -7.47)"
+        "detail": "20% Shot/Fatigue blend (MEM -4.46 vs SAC -7.46)"
       },
       {
         "key": "embeddings",
@@ -78,10 +78,10 @@
         {
           "feature": "diff_roll_tovp",
           "label": "18-Game Turnover Rate Diff",
-          "feature_value": -0.0088,
-          "z_score": -0.5015,
-          "shap_log_odds": 0.15887,
-          "shap_prob_approx": 0.0387
+          "feature_value": -0.0092,
+          "z_score": -0.5263,
+          "shap_log_odds": 0.15616,
+          "shap_prob_approx": 0.0381
         },
         {
           "feature": "diff_is_b2b",
@@ -136,8 +136,8 @@
           "label": "18-Game eFG% Diff",
           "feature_value": 0.023,
           "z_score": 0.6842,
-          "shap_log_odds": -0.02364,
-          "shap_prob_approx": -0.0058
+          "shap_log_odds": -0.02093,
+          "shap_prob_approx": -0.0052
         },
         {
           "feature": "style_similarity",

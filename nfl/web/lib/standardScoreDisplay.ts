@@ -17,11 +17,10 @@
  */
 import {
   readStandardScore,
-  zTypeWords,
   type StandardScoreData,
   type StandardScoresBlock,
-  type StandardScoreStatMeta,
-  type StandardScoreStatus,
+  standardScoreMethodRow,
+  type StandardScoreMethodRow as SharedStandardScoreMethodRow,
 } from '@/components/fo-shared/standardScores';
 // Moved to the shared standardScores.ts with the score-view switcher; re-exported so callers keep this path.
 export { leaderCardStatus } from '@/components/fo-shared/standardScores';
@@ -150,24 +149,10 @@ export function qbScore(row: QbProfile, block: StandardScoresBlock | null | unde
 // ---------------------------------------------------------------------------
 // Methodology table
 
-export interface StandardScoreMethodRow {
-  key: string;
-  label: string;
-  source: string;
-  status: StandardScoreStatus;
-  statusText: string;
-  zType: string;
-  minimumText: string;
-  splitHalf: string;
-  leagueCount: number | null;
-}
+/** One methodology table row (built by the shared standardScoreMethodRow). */
+export type StandardScoreMethodRow = SharedStandardScoreMethodRow<string>;
 
-const STATUS_TEXT: Record<StandardScoreStatus, string> = {
-  ranked: 'Ranked',
-  early_read: 'Early read',
-  hidden: 'Hidden: below 0.5 split-half agreement',
-  pending_335: 'Pending: no reliability curve yet',
-};
+const methodRow = standardScoreMethodRow;
 
 /** Readable labels for the stats outside the leader cards. */
 export const STAT_LABELS: Record<string, string> = {
@@ -186,26 +171,6 @@ export const STAT_LABELS: Record<string, string> = {
   avg_epa: 'Passing: EPA per attempt',
   epaPerPlay: 'Player DNA: EPA per play',
 };
-
-function methodRow(key: string, label: string, meta: StandardScoreStatMeta, source: string, unitLabel: string | null): StandardScoreMethodRow {
-  const minimumText =
-    meta.sample_minimum === null
-      ? meta.status === 'pending_335'
-        ? 'Not set yet'
-        : 'None reached'
-      : `${meta.sample_minimum.toLocaleString('en-US')} ${unitLabel ?? meta.sample_unit.replace(/_/g, ' ')}`;
-  return {
-    key,
-    label,
-    source,
-    status: meta.status,
-    statusText: STATUS_TEXT[meta.status],
-    zType: zTypeWords(meta.z_type),
-    minimumText,
-    splitHalf: meta.split_half_agreement === null ? '—' : meta.split_half_agreement.toFixed(2),
-    leagueCount: typeof meta.peer_groups?.league === 'number' ? meta.peer_groups.league : null,
-  };
-}
 
 /**
  * Every stat in the published blocks: leader cards first (in card order, labelled by

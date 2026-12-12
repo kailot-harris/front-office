@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "game_id": "401910744",
-  "generated_at": "2026-12-11T23:26:48Z",
+  "generated_at": "2026-12-12T15:13:36Z",
   "data": {
     "projection_basis": "primary_ensemble",
     "predicted_margin": 15.83,
@@ -23,8 +23,8 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": 2.79,
-        "detail": "20% Shot/Fatigue blend (OKC +10.40 vs CHA -3.57)"
+        "points": 2.8,
+        "detail": "20% Shot/Fatigue blend (OKC +10.41 vs CHA -3.57)"
       },
       {
         "key": "embeddings",
@@ -43,6 +43,12 @@
         "label": "Schedule & travel",
         "points": 0.53,
         "detail": "CHA fatigue 0.53 minus OKC fatigue 0.00"
+      },
+      {
+        "key": "rounding",
+        "label": "Component rounding",
+        "points": -0.01,
+        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,

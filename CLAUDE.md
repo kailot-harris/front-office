@@ -132,8 +132,8 @@ took the drive from 61.5 GB to 3.3 GB free in about a day. Three guards follow:
 - `tools/run_worktree_cleanup.ps1`, nightly: removes only worktrees under the
   workspace folder that are merged into `main`, clean, idle 24 h, not mid
   rebase or merge, and link-free, through each repo's
-  `tools/remove_worktree.ps1` (this repo has one too now). `*-fo-shared`
-  worktrees hold links and are always skipped. Dry run unless `-Live`, and
+  `tools/remove_worktree.ps1` (this repo has one too now). `-SkipPattern`
+  skips worktrees by folder name (none by default). Dry run unless `-Live`, and
   `-Live` is refused before 2026-12-17. Tests:
   `powershell -NoProfile -ExecutionPolicy Bypass -File tools\test_worktree_cleanup.ps1`.
 
