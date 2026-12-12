@@ -16,6 +16,9 @@
  * - The fold is a native <details>, so the block has no hooks and renders in a server
  *   component (static export) as well as a client one.
  * - `id` (default 'why-the-model') is the anchor a deep link scrolls to (?section=why).
+ * - `reasons.second`, when set, is a second model's breakdown: its own h4, intro sentence,
+ *   headline with that model's number, bars and fold, under the first. When the first has no
+ *   factors, `missing_note` stands in its place and the second still shows.
  *
  * SYNCED FILE: source front-office/shared-ui/, copied by
  * front-office/tools/sync-fo-shared-ui.mjs. Never edit a sport repo copy.
@@ -28,8 +31,10 @@ import {
   hasModelReasons,
   modelReasonsHeadline,
   reasonScaleNote,
+  secondReasons,
   type ModelReasonFactor,
   type ModelReasons,
+  type ModelReasonsHeadlineInput,
 } from './reasonShape';
 
 export interface ModelReasonsBlockProps {
@@ -49,6 +54,8 @@ export const MODEL_REASONS_CSS = `
 .fo-why{display:flex;flex-direction:column;gap:var(--fo-space-2);padding:var(--fo-space-3);border:1px solid var(--fo-border);
   border-radius:var(--fo-radius);background:var(--fo-surface);color:var(--fo-text);font-size:var(--fo-text-sm);line-height:var(--fo-leading)}
 .fo-why h3{margin:0;font-size:var(--fo-text-base);font-weight:var(--fo-weight-bold)}
+.fo-why h4{margin:0;font-size:var(--fo-text-sm);font-weight:var(--fo-weight-bold)}
+.fo-why-second{display:flex;flex-direction:column;gap:var(--fo-space-2);margin-top:var(--fo-space-2);padding-top:var(--fo-space-3);border-top:1px solid var(--fo-border)}
 .fo-why p{margin:0}
 .fo-why-muted{color:var(--fo-text-muted);font-size:var(--fo-text-xs)}
 .fo-why-axis{display:flex;justify-content:space-between;font-family:var(--fo-font-mono);font-size:var(--fo-text-xs);color:var(--fo-text-muted)}
@@ -98,6 +105,42 @@ function FactorItem({
   );
 }
 
+/** One breakdown: headline, axis, the top factors, the fold, what the bars measure. */
+function FactorSection({
+  r,
+  name,
+  top,
+  testId,
+}: {
+  r: ModelReasonsHeadlineInput & { unit: ModelReasons['unit'] };
+  name: (team: string) => string;
+  top: number;
+  testId: string;
+}): JSX.Element {
+  const max = Math.max(...r.factors.map((f) => f.size));
+  const shown = r.factors.slice(0, top);
+  const rest = r.factors.slice(top);
+  const teamOf = (f: ModelReasonFactor) => name(f.favors === 'home' ? r.home_team : r.away_team);
+  const item = (f: ModelReasonFactor) => <FactorItem key={f.key} f={f} max={max} team={teamOf(f)} unit={r.unit} />;
+  return (
+    <>
+      <p data-testid={`${testId}-headline`}>{modelReasonsHeadline(r, name)}</p>
+      <div className="fo-why-axis" aria-hidden="true">
+        <span>← {name(r.away_team)}</span>
+        <span>{name(r.home_team)} →</span>
+      </div>
+      <ol data-testid={`${testId}-top`}>{shown.map(item)}</ol>
+      {rest.length > 0 ? (
+        <details data-testid={`${testId}-more`}>
+          <summary>Show all {r.factors.length} factors</summary>
+          <ol start={shown.length + 1}>{rest.map(item)}</ol>
+        </details>
+      ) : null}
+      <p className="fo-why-muted">{reasonScaleNote(r.unit)}</p>
+    </>
+  );
+}
+
 export function ModelReasonsBlock({
   reasons,
   methodologyHref,
@@ -117,32 +160,28 @@ export function ModelReasonsBlock({
     );
   }
   const name = teamName ?? ((t: string) => t);
-  const max = Math.max(...reasons.factors.map((f) => f.size));
-  const shown = reasons.factors.slice(0, top);
-  const rest = reasons.factors.slice(top);
-  const teamOf = (f: ModelReasonFactor) => name(f.favors === 'home' ? reasons.home_team : reasons.away_team);
-  const item = (f: ModelReasonFactor) => (
-    <FactorItem key={f.key} f={f} max={max} team={teamOf(f)} unit={reasons.unit} />
-  );
+  const second = secondReasons(reasons);
   const updated = formatUpdatedStamp(reasons.generated_at);
   const headingId = `${id}-heading`;
+  const secondHeadingId = `${id}-second-heading`;
   return (
     <section id={id} className="fo-why" aria-labelledby={headingId} data-testid="model-reasons" data-unit={reasons.unit}>
       <style dangerouslySetInnerHTML={{ __html: MODEL_REASONS_CSS }} />
       <h3 id={headingId}>Why the model said this</h3>
-      <p data-testid="model-reasons-headline">{modelReasonsHeadline(reasons, name)}</p>
-      <div className="fo-why-axis" aria-hidden="true">
-        <span>← {name(reasons.away_team)}</span>
-        <span>{name(reasons.home_team)} →</span>
-      </div>
-      <ol data-testid="model-reasons-top">{shown.map(item)}</ol>
-      {rest.length > 0 ? (
-        <details data-testid="model-reasons-more">
-          <summary>Show all {reasons.factors.length} factors</summary>
-          <ol start={shown.length + 1}>{rest.map(item)}</ol>
-        </details>
+      {reasons.factors.length > 0 ? (
+        <FactorSection r={reasons} name={name} top={top} testId="model-reasons" />
+      ) : (
+        <p data-testid="model-reasons-missing">
+          {reasons.missing_note || 'The main forecast’s breakdown isn’t available for this game.'}
+        </p>
+      )}
+      {second ? (
+        <section className="fo-why-second" aria-labelledby={secondHeadingId} data-testid="model-reasons-second" data-unit={second.unit}>
+          <h4 id={secondHeadingId}>{second.title}</h4>
+          {second.intro ? <p className="fo-why-muted" data-testid="model-reasons-second-intro">{second.intro}</p> : null}
+          <FactorSection r={second} name={name} top={top} testId="model-reasons-second" />
+        </section>
       ) : null}
-      <p className="fo-why-muted">{reasonScaleNote(reasons.unit)}</p>
       <p className="fo-why-foot fo-why-muted">
         {updated ? <span data-testid="model-reasons-generated">Breakdown from {updated}</span> : null}
         <Link className="fo-why-link" href={methodologyHref} data-testid="model-reasons-methodology">

@@ -20,6 +20,11 @@
  * - Factors are ordered largest first (`orderReasonFactors` does it for adapters).
  * - `model_label` (optional) names the model the factors explain when it is not the one behind
  *   the panel's headline forecast, so the block's own probability is never mistaken for it.
+ * - `second` (optional) is a second, separately labelled breakdown from another model, shown
+ *   under the first with its own heading, intro and number (NBA: the explainer model's SHAP
+ *   factors under the main forecast's points). The two are never added up or merged.
+ * - `missing_note` (optional) is shown instead of the first breakdown when it has no factors
+ *   but `second` has some, e.g. "The main forecast's breakdown isn't available for this game."
  *
  * SYNCED FILE: source front-office/shared-ui/, copied by
  * front-office/tools/sync-fo-shared-ui.mjs. Never edit a sport repo copy.
@@ -53,7 +58,29 @@ export interface ModelReasons {
   factors: ModelReasonFactor[];
   /** Set when the factors explain a model other than the panel's headline forecast. */
   model_label?: string | null;
+  /** A second model's breakdown, shown as its own labelled section under the first. */
+  second?: ModelReasonsSecond | null;
+  /** Shown in place of the first breakdown when `factors` is empty and `second` is not. */
+  missing_note?: string | null;
 }
+
+/** A second, separately labelled breakdown. Same team codes as its parent. */
+export interface ModelReasonsSecond {
+  /** Section heading, e.g. 'A second model: the explainer'. */
+  title: string;
+  /** Plain sentences saying what this model is and that it is not the headline forecast. */
+  intro: string;
+  /** This model's own home win probability (0-1), or null. */
+  home_win_probability: number | null;
+  unit: ModelReasonUnit;
+  /** Largest first. */
+  factors: ModelReasonFactor[];
+  /** Names this model in its headline, e.g. 'explainer model'. */
+  model_label?: string | null;
+}
+
+/** What a headline needs: the parent's teams plus one breakdown. */
+export type ModelReasonsHeadlineInput = Pick<ModelReasons, 'home_team' | 'away_team' | 'home_win_probability' | 'factors' | 'model_label'>;
 
 /** Factors shown before "Show all". */
 export const MODEL_REASONS_TOP = 4;
@@ -84,9 +111,23 @@ export function orderReasonFactors(factors: readonly (ModelReasonFactor | null)[
     .map(({ f }) => f);
 }
 
-/** True when the block has something to draw. */
+const hasFactors = (x: { factors?: unknown } | null | undefined): boolean =>
+  Boolean(x && Array.isArray(x.factors) && x.factors.length > 0);
+
+/** True when the block has something to draw: factors in the first breakdown or the second. */
 export function hasModelReasons(r: ModelReasons | null | undefined): r is ModelReasons {
-  return Boolean(r && Array.isArray(r.factors) && r.factors.length > 0);
+  return Boolean(r && (hasFactors(r) || hasFactors(r.second)));
+}
+
+/** The second breakdown with the parent's teams, ready for modelReasonsHeadline; null when empty. */
+export function secondReasons(r: ModelReasons): (ModelReasonsHeadlineInput & ModelReasonsSecond) | null {
+  if (!r.second || !hasFactors(r.second)) return null;
+  return { ...r.second, home_team: r.home_team, away_team: r.away_team };
+}
+
+/** A probability as the panels print it: one decimal, '70.6%'. */
+export function formatReasonChance(p: number): string {
+  return `${(p * 100).toFixed(1)}%`;
 }
 
 /** The size as shown beside its bar: '1.2 pts' or '0.24'. */
@@ -103,18 +144,19 @@ export function reasonScaleNote(unit: ModelReasonUnit): string {
 
 /**
  * The headline sentence. `name` turns a team code into what the reader sees (defaults to
- * the code). Examples:
- *   "The model gave BOS a 64% chance to win. The biggest factor, Rest, favored BOS."
- *   "The explainer model gave NYK a 52% chance to win. ..." (model_label 'explainer model')
+ * the code). The chance has one decimal, as the panel headers print it, so the block's first
+ * number matches the header when both come from the same forecast. Examples:
+ *   "The model gave BOS a 64.0% chance to win. The biggest factor, Rest, favored BOS."
+ *   "The explainer model gave NYK a 52.3% chance to win. ..." (model_label 'explainer model')
  */
-export function modelReasonsHeadline(r: ModelReasons, name: (team: string) => string = (t) => t): string {
+export function modelReasonsHeadline(r: ModelReasonsHeadlineInput, name: (team: string) => string = (t) => t): string {
   const who = r.model_label ? `The ${r.model_label}` : 'The model';
   const p = r.home_win_probability;
   let first: string;
   if (isNum(p) && p >= 0 && p <= 1) {
-    const pct = Math.round(Math.max(p, 1 - p) * 100);
-    if (pct === 50) first = `${who} saw this game as a toss-up, about 50% each.`;
-    else first = `${who} gave ${name(p > 0.5 ? r.home_team : r.away_team)} a ${pct}% chance to win.`;
+    const lead = Math.max(p, 1 - p);
+    if (formatReasonChance(lead) === '50.0%') first = `${who} saw this game as a toss-up, 50% each.`;
+    else first = `${who} gave ${name(p > 0.5 ? r.home_team : r.away_team)} a ${formatReasonChance(lead)} chance to win.`;
   } else {
     const net = r.factors.reduce((s, f) => s + (f.favors === 'home' ? f.size : -f.size), 0);
     first = net === 0 ? `${who} saw this game as even.` : `${who} leaned toward ${name(net > 0 ? r.home_team : r.away_team)}.`;

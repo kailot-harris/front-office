@@ -171,13 +171,17 @@ Never edit a copy in a sport repo; change the source and re-run the sync.
 - `reasonShape.ts`: the per-game input shape (`ModelReasons`: `game_id`, `generated_at`,
   `home_team`, `away_team`, `home_win_probability`, `unit` (`points` or `log_odds`), `factors`
   largest first, each `{ key, label, favors: 'home'|'away', size, description }`, optional
-  `model_label`) and pure helpers: `signedFactor` (a home-perspective signed value as a factor;
+  `model_label`, optional `second` (another model's breakdown: `title`, `intro`, its own
+  `home_win_probability`, `unit`, `factors`, `model_label`) and `missing_note`) and pure helpers: `signedFactor` (a home-perspective signed value as a factor;
   zero is left out), `orderReasonFactors`, `modelReasonsHeadline`, `formatReasonSize`. No React.
 - `ModelReasons.tsx`: `<ModelReasonsBlock reasons methodologyHref teamName? />`. Headline, the top
   4 factors as bars (away left, home right), the rest behind a native `<details>` "Show all", what
   the bars measure, `generated_at` and the methodology link. Null or no factors renders one line,
-  "No breakdown for this game." No hooks. Anchor id `why-the-model` for `?section=why` links.
-- Each sport owns its adapter (NBA `web/lib/modelReasons.ts` from `explainability/<game_id>.json`
-  `data.xgboost_shap.factors`; NFL `web/lib/modelReasons.ts` from the waterfall steps in
+  "No breakdown for this game." `second` renders as its own h4 section under the first, with its
+  own headline and number; the two are never merged. Chances print with one decimal, as the
+  panel headers do. No hooks. Anchor id `why-the-model` for `?section=why` links.
+- Each sport owns its adapter (NBA `web/lib/modelReasons.ts`: the main forecast's
+  `margin_waterfall` points first, then `xgboost_shap.factors` as `second`, owner decision
+  2026-12-12 "show and contextualize both"; NFL `web/lib/modelReasons.ts` from the waterfall steps in
   `week_attribution/<season>_<week>.json` or `games/<id>.json`), including the plain labels for raw
   feature names. Component test: `_test/ModelReasons.test.tsx` (jsdom).
