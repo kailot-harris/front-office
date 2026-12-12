@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910785",
-  "generated_at": "2026-12-11T23:26:48Z",
+  "generated_at": "2026-12-12T15:13:36Z",
   "data": {
     "projection_basis": "primary_ensemble",
     "predicted_margin": 5.17,
     "predicted_home_win_prob": 0.6686,
-    "sigma_game": 11.856,
+    "sigma_game": 11.8555,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -24,7 +24,7 @@
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": -0.04,
-        "detail": "20% Shot/Fatigue blend (LAL -1.98 vs DAL -1.78)"
+        "detail": "20% Shot/Fatigue blend (LAL -1.97 vs DAL -1.78)"
       },
       {
         "key": "embeddings",
@@ -64,16 +64,16 @@
           "label": "18-Game True Shooting Diff",
           "feature_value": 0.0222,
           "z_score": 0.6981,
-          "shap_log_odds": 0.21428,
-          "shap_prob_approx": 0.052
+          "shap_log_odds": 0.21373,
+          "shap_prob_approx": 0.0519
         },
         {
           "feature": "diff_roll_dreb",
           "label": "18-Game Defensive Rebound Diff",
           "feature_value": -0.1111,
           "z_score": -0.0365,
-          "shap_log_odds": -0.11399,
-          "shap_prob_approx": -0.0283
+          "shap_log_odds": -0.11191,
+          "shap_prob_approx": -0.0278
         },
         {
           "feature": "diff_roll_pts",
@@ -100,20 +100,20 @@
           "shap_prob_approx": 0.0067
         },
         {
+          "feature": "diff_roll_tovp",
+          "label": "18-Game Turnover Rate Diff",
+          "feature_value": 0.0066,
+          "z_score": 0.355,
+          "shap_log_odds": -0.02605,
+          "shap_prob_approx": -0.0064
+        },
+        {
           "feature": "diff_roll_stl",
           "label": "18-Game Steals Diff",
           "feature_value": 0.5,
           "z_score": 0.3124,
-          "shap_log_odds": 0.02517,
+          "shap_log_odds": 0.02518,
           "shap_prob_approx": 0.0062
-        },
-        {
-          "feature": "diff_roll_tovp",
-          "label": "18-Game Turnover Rate Diff",
-          "feature_value": 0.0061,
-          "z_score": 0.3296,
-          "shap_log_odds": -0.02449,
-          "shap_prob_approx": -0.006
         },
         {
           "feature": "diff_roll_ast",
@@ -136,7 +136,7 @@
           "label": "18-Game Blocks Diff",
           "feature_value": 0.5,
           "z_score": 0.3538,
-          "shap_log_odds": 0.01442,
+          "shap_log_odds": 0.01443,
           "shap_prob_approx": 0.0036
         },
         {
