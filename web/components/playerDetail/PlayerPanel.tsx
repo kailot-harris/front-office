@@ -4,7 +4,7 @@
  * Player content for the shared detail panel (front-office#285, spec decision 9).
  *
  * It replaces the per-page player cards: the Players page's selected-QB card, the
- * Player DNA page's selected-player card (header, radar, percentiles, peers), the Clutch
+ * Play style page's selected-player card (header, radar, percentiles, peers), the Clutch
  * page's Situational Profile card and the Passing page's quarterback header. Every
  * section is built from a published payload (see playerDetailData.ts) and is left out
  * when the player has no data for it. NFL publishes no defensive player page, so there
@@ -104,7 +104,7 @@ function IdentityBlock({ detail }: { detail: PlayerDetail }) {
   );
 }
 
-/** Rating & QB efficiency: DNA overall rating and player_qb_profiles.json. */
+/** Rating & QB efficiency: play style overall rating and player_qb_profiles.json. */
 function RatingSection({ detail }: { detail: PlayerDetail }) {
   if (!detail.rating) return null;
   const { dnaOverall, qb } = detail.rating;
@@ -113,7 +113,7 @@ function RatingSection({ detail }: { detail: PlayerDetail }) {
   return (
     <Section id="rating" title="Rating & QB efficiency" icon={<BarChart3 className="w-3.5 h-3.5 text-emerald-400" />}>
       <div className="grid grid-cols-2 gap-2">
-        {dnaOverall !== null && <Tile label="DNA Overall" value={dnaOverall.toFixed(1)} tone="text-emerald-400" />}
+        {dnaOverall !== null && <Tile label="Play Style Overall" value={dnaOverall.toFixed(1)} tone="text-emerald-400" />}
         {qb && (
           <Tile
             label="Offensive EPA / Play"
@@ -164,14 +164,14 @@ function SeasonSection({ detail }: { detail: PlayerDetail }) {
   );
 }
 
-/** Player DNA: player_dna_profiles.json (the DNA page's former selected-player card). */
+/** Play style: player_dna_profiles.json (the play style page's former selected-player card). */
 function DnaSection({ detail, onOpenPlayer }: { detail: PlayerDetail; onOpenPlayer?: (id: string) => void }) {
   if (!detail.dna) return null;
   const { profile, season } = detail.dna;
   const s = profile.statsSummary;
   const epa = s.epaPerPlay;
   return (
-    <Section id="dna" title="Player DNA" icon={<Dna className="w-3.5 h-3.5 text-emerald-400" />}>
+    <Section id="dna" title="Play Style" icon={<Dna className="w-3.5 h-3.5 text-emerald-400" />}>
       <p className="text-sm font-semibold text-emerald-300/90">
         <span className="mr-2 px-2 py-0.5 rounded text-xs font-mono font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
           {profile.position}
@@ -444,7 +444,7 @@ export function PlayerPanelSubtitle({ detail }: { detail: PlayerDetail }) {
 
 export interface PlayerPanelBodyProps {
   detail: PlayerDetail;
-  /** Opens another player (DNA peers); omit to show peer names as text. */
+  /** Opens another player (similar players); omit to show peer names as text. */
   onOpenPlayer?: (id: string) => void;
 }
 

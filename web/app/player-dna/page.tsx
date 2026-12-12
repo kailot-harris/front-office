@@ -2,7 +2,7 @@ import { getPlayerDnaProfiles } from '@/lib/data';
 import PlayerDnaClient from '@/components/PlayerDnaClient';
 
 export const metadata = {
-  title: 'Player DNA & Peer Comps',
+  title: 'Play Style & Similar Players',
   description: 'Empirical multivariate player skill profiles, interactive SVG radar charts, and nearest same-season peer comparables for qualified QBs, WRs, RBs and TEs.',
 };
 

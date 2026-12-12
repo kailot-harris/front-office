@@ -1129,7 +1129,7 @@ describe('clutch — leverage and EPA delta invariants', () => {
 
 
 
-describe('player DNA - window, null and peer-comp invariants', () => {
+describe('play style - window, null and similar-player invariants', () => {
   const d = dnaDataset();
   const byId = new Map(d.profiles.map((p) => [p.playerId, p]));
   const presentDims = (p: (typeof d.profiles)[number]) => Object.values(p.skillVector).filter((v) => v !== null).length;

@@ -84,7 +84,7 @@ describe('Remaining NFL SVG accessibility', () => {
       (p) => p.playerId !== defaultPlayer.playerId && p.playerName !== defaultPlayer.playerName
     )!;
 
-    // One player's radar lives in the player panel's DNA section (front-office#285); the
+    // One player's radar lives in the player panel's play style section (front-office#285); the
     // page keeps the two-player compare view.
     const radarFor = (p: (typeof subset)[number]) => {
       const detail: PlayerDetail = {
@@ -102,7 +102,7 @@ describe('Remaining NFL SVG accessibility', () => {
         leaders: null,
       };
       const view = render(<PlayerPanelBody detail={detail} />);
-      const svg = view.container.querySelector('svg[aria-label^="Player DNA skill radar chart"]');
+      const svg = view.container.querySelector('svg[aria-label^="Play style skill radar chart"]');
       return { view, svg };
     };
 
@@ -138,7 +138,7 @@ describe('Remaining NFL SVG accessibility', () => {
       fireEvent.click(findDirectoryButton(container, altPlayer.playerName));
       fireEvent.click(screen.getByRole('button', { name: /Compare 2 Players/i }));
       fireEvent.click(findDirectoryButton(container, defaultPlayer.playerName));
-      const svg = container.querySelector('svg[aria-label^="Player DNA skill radar chart"]');
+      const svg = container.querySelector('svg[aria-label^="Play style skill radar chart"]');
       expect(svg).toHaveAttribute('role', 'img');
       const compareLabel = svg!.getAttribute('aria-label') ?? '';
       expect(compareLabel).toContain('comparing');

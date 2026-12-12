@@ -334,7 +334,7 @@ export default function MethodologyHubPage() {
         </p>
       </MethodologySection>
 
-      <MethodologySection id="player-dna" title="Player DNA">
+      <MethodologySection id="player-dna" title="Play Style">
         <p>
           Empirical skill vectors quantifying deep accuracy, pressure resilience, quick game execution, and YAC over
           expected. Each player is matched by cosine similarity to the other {dna.season} players at the same position

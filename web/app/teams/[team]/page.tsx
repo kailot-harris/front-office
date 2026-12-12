@@ -254,7 +254,7 @@ function RosterSection({ roster, generatedAt }: { roster: NonNullable<TeamPageDa
       <TeamFreshness generatedAt={generatedAt} source={DATA_SOURCES.nflverse} />
       <p className="text-xs text-slate-400">
         The site publishes no full NFL roster. This lists the quarterbacks on file for live games, the
-        skill-position players with a Player DNA profile, and this team&apos;s players in the league-leader top 10s.
+        skill-position players with a play style profile, and this team&apos;s players in the league-leader top 10s.
       </p>
       {roster.qbs.length > 0 ? (
         <div className="overflow-x-auto">
@@ -282,7 +282,7 @@ function RosterSection({ roster, generatedAt }: { roster: NonNullable<TeamPageDa
       {roster.dna.length > 0 ? (
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
-            <caption className={captionCls}>Player DNA profiles ({roster.dna.length})</caption>
+            <caption className={captionCls}>Play style profiles ({roster.dna.length})</caption>
             <thead>
               <tr className="text-left text-xs text-slate-400">
                 <th scope="col" className="py-1.5 pr-3 font-semibold">Player</th>
@@ -348,7 +348,7 @@ function RosterSection({ roster, generatedAt }: { roster: NonNullable<TeamPageDa
         </Link>
         {' · '}
         <Link href="/player-dna" className={linkCls}>
-          Player DNA
+          Play Style
         </Link>
       </p>
     </div>
