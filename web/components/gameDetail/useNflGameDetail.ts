@@ -17,9 +17,17 @@ import type {
 import type { MatchupGame } from '@/lib/types';
 import { unwrapEnvelope } from './utils';
 
+/** A top-level string field of a fetched JSON file, else null. */
+function stringField(raw: unknown, key: string): string | null {
+  const v = raw && typeof raw === 'object' ? (raw as Record<string, unknown>)[key] : null;
+  return typeof v === 'string' ? v : null;
+}
+
 export interface NflGameDetailState {
   detail: NflGameDetailPayload | null;
   envelopeSource: string | null;
+  /** The fetched file's generated_at (games/<id>.json or week_attribution/<season>_<week>.json). */
+  generatedAt: string | null;
   loading: boolean;
   fetchError: string | null;
 }
@@ -27,6 +35,7 @@ export interface NflGameDetailState {
 export function useNflGameDetail(matchup: MatchupGame | null): NflGameDetailState {
   const [detail, setDetail] = useState<NflGameDetailPayload | null>(null);
   const [envelopeSource, setEnvelopeSource] = useState<string | null>(null);
+  const [generatedAt, setGeneratedAt] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [fetchError, setFetchError] = useState<string | null>(null);
   const gameId = matchup?.game_id ?? null;
@@ -36,6 +45,7 @@ export function useNflGameDetail(matchup: MatchupGame | null): NflGameDetailStat
     if (!gameId || !matchup) {
       setDetail(null);
       setEnvelopeSource(null);
+      setGeneratedAt(null);
       setLoading(false);
       setFetchError(null);
       return;
@@ -45,6 +55,7 @@ export function useNflGameDetail(matchup: MatchupGame | null): NflGameDetailStat
     setLoading(true);
     setFetchError(null);
     setEnvelopeSource(null);
+    setGeneratedAt(null);
 
     const fetchDetail = async () => {
       try {
@@ -62,6 +73,7 @@ export function useNflGameDetail(matchup: MatchupGame | null): NflGameDetailStat
           if (!cancelled) {
             setDetail(payload);
             setEnvelopeSource(rawSource);
+            setGeneratedAt(stringField(raw, 'generated_at'));
             setLoading(false);
           }
         } else {
@@ -121,6 +133,7 @@ export function useNflGameDetail(matchup: MatchupGame | null): NflGameDetailStat
 
           if (!cancelled) {
             setDetail(synthesizedPayload);
+            setGeneratedAt(stringField(raw, 'generated_at'));
             setLoading(false);
           }
         }
@@ -142,5 +155,5 @@ export function useNflGameDetail(matchup: MatchupGame | null): NflGameDetailStat
     };
   }, [gameId, matchup]);
 
-  return { detail, envelopeSource, loading, fetchError };
+  return { detail, envelopeSource, generatedAt, loading, fetchError };
 }
