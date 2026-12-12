@@ -98,7 +98,7 @@ Use only where the file exists in that sport.
 | projections_diagnostics.json / model_diagnostics.json | Forecast accuracy grading (Diagnostics page). |
 | projections_models_metadata.json | Descriptions and settings of the forecast models. |
 | variant_comparison.json | Side-by-side results of alternative model variants (Model Variants page). |
-| player_dna_profiles.json | Player skill percentiles and most similar players (Player DNA & Peer Comps page). |
+| player_dna_profiles.json | Player skill percentiles and most similar players (Play Style & Similar Players page). |
 | clutch_leverage_metrics.json | High-pressure performance metrics (True Clutch Index page). |
 | cba_cap_sheet.json | Team payroll and salary cap sheet (Payroll & Cap page). |
 | cbt_payroll_sheet.json | Team payroll and luxury-tax sheet (Payroll & Cap page). |

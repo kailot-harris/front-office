@@ -22,7 +22,7 @@ Each league offers roughly the same set of tools, so once you learn one, the oth
 - **Standings and projections.** Current records alongside simulated end-of-season outcomes and playoff odds.
 - **Matchups.** Upcoming games with win probabilities, plus a breakdown of what's driving each forecast (team strength, rest, travel, injuries).
 - **Player projections and ratings.**
-- **Player DNA.** A skill profile for each player and a list of the players whose style is most similar.
+- **Play Style & Similar Players.** A play style profile for each player and a list of the players whose style is most similar.
 - **Clutch.** How players perform late in close games.
 - **Shot, passing and batted-ball charts.** Where on the field or court production actually happens.
 - **Salary cap and payroll.** Team spending against each league's cap or luxury-tax rules (NFL, NBA, MLB).
@@ -32,7 +32,7 @@ Each league offers roughly the same set of tools, so once you learn one, the oth
 
 Not sure where to start? The [Walkthrough](https://kailot-harris.github.io/front-office/guide/) is organized around questions you might bring to the site. [How the Models Work](https://kailot-harris.github.io/front-office/how-it-works/) explains where the numbers come from.
 
-**Tip:** on the home page, press `/` and start typing (`clutch`, `cap`, `dna`) to search all <span data-count="all">69</span> pages at once.
+**Tip:** on the home page, press `/` and start typing (`clutch`, `cap`, `play style`) to search all <span data-count="all">69</span> pages at once.
 
 ---
 
