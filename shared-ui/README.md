@@ -165,3 +165,19 @@ after the fixed ones, in the order given, in the same frame with
 `{ id: 'shot-defence', ... }` instead of rendering after the layout).
 
 Never edit a copy in a sport repo; change the source and re-run the sync.
+
+## Why the model said this (#320, WM-1)
+
+- `reasonShape.ts`: the per-game input shape (`ModelReasons`: `game_id`, `generated_at`,
+  `home_team`, `away_team`, `home_win_probability`, `unit` (`points` or `log_odds`), `factors`
+  largest first, each `{ key, label, favors: 'home'|'away', size, description }`, optional
+  `model_label`) and pure helpers: `signedFactor` (a home-perspective signed value as a factor;
+  zero is left out), `orderReasonFactors`, `modelReasonsHeadline`, `formatReasonSize`. No React.
+- `ModelReasons.tsx`: `<ModelReasonsBlock reasons methodologyHref teamName? />`. Headline, the top
+  4 factors as bars (away left, home right), the rest behind a native `<details>` "Show all", what
+  the bars measure, `generated_at` and the methodology link. Null or no factors renders one line,
+  "No breakdown for this game." No hooks. Anchor id `why-the-model` for `?section=why` links.
+- Each sport owns its adapter (NBA `web/lib/modelReasons.ts` from `explainability/<game_id>.json`
+  `data.xgboost_shap.factors`; NFL `web/lib/modelReasons.ts` from the waterfall steps in
+  `week_attribution/<season>_<week>.json` or `games/<id>.json`), including the plain labels for raw
+  feature names. Component test: `_test/ModelReasons.test.tsx` (jsdom).
