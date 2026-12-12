@@ -13,7 +13,7 @@ import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
 import { DataFreshness } from '@/components/DataFreshness';
 import { DATA_SOURCES } from '@/lib/dataSources';
 import type { StandardScoresBlock } from '@/components/fo-shared/standardScores';
-import { ScoreViewProvider, StaticScoreText, useScoreView } from '@/components/ScoreViewContext';
+import { ScoreViewProvider, StaticScoreText, useScoreView } from '@/components/fo-shared/ScoreViewContext';
 import { PageScoreControls } from '@/components/PageScoreControls';
 import { CLUTCH_SCORE_STATS, findPageStat, pageStatScore } from '@/lib/standardScoreDisplay';
 

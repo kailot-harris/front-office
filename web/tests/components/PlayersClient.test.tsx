@@ -5,8 +5,8 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { PlayersClient } from '@/components/PlayersClient';
 import type { PlayerProjection, StandardScoresBlock } from '@/lib/types';
 import { DATA_DIR, loadAllDatasets } from '../helpers/datasets';
-import { ScoreViewProvider, SCORE_VIEW_STORAGE_KEY, type ScoreView } from '@/components/ScoreViewContext';
-import { ScoreViewSwitcher } from '@/components/ScoreViewSwitcher';
+import { ScoreViewProvider, SCORE_VIEW_STORAGE_KEY, type ScoreView } from '@/components/fo-shared/ScoreViewContext';
+import { ScoreViewSwitcher } from '@/components/fo-shared/ScoreViewSwitcher';
 
 const { players } = loadAllDatasets();
 const scores = (
