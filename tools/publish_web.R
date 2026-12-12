@@ -1070,6 +1070,80 @@ source("config.R")
        pass = pass, fatal = fatal, summary = summary, detail = detail)
 }
 
+# Web dependency guard (front-office#252, ported from NBA_analytics#361). G
+# must run the suite with the packages web/package-lock.json pins. On
+# 2026-12-11 the primary checkout's web/node_modules dated from Oct 28, a
+# merged change had added testing libraries to the lockfile (nothing on the
+# scheduled path ran `npm ci`), the component stage ran 0 tests, and G blocked
+# the 07:00 publish.
+#
+# .pw_web_deps_drift() compares the lockfile's packages with npm's hidden
+# lockfile (node_modules/.package-lock.json, rewritten by every install) and
+# returns one line per difference; empty means in step. Optional packages that
+# are absent were skipped by npm for this platform and are not drift.
+.pw_web_deps_drift <- function(web_dir) {
+  lock_path   <- file.path(web_dir, "package-lock.json")
+  hidden_path <- file.path(web_dir, "node_modules", ".package-lock.json")
+  if (!file.exists(lock_path)) return("web/package-lock.json is absent")
+  if (!file.exists(hidden_path)) return("node_modules/.package-lock.json is absent (no npm install record)")
+  rd <- function(p) tryCatch(jsonlite::fromJSON(p, simplifyVector = FALSE)$packages, error = function(e) NULL)
+  lock <- rd(lock_path); inst <- rd(hidden_path)
+  if (is.null(lock)) return("web/package-lock.json has no readable packages map")
+  if (is.null(inst)) return("node_modules/.package-lock.json has no readable packages map")
+  out <- character(0)
+  for (k in names(lock)) {
+    if (!startsWith(k, "node_modules/")) next
+    want <- lock[[k]]$version
+    have <- inst[[k]]$version
+    name <- sub("^.*node_modules/", "", k)
+    if (is.null(have)) {
+      if (!isTRUE(lock[[k]]$optional)) out <- c(out, sprintf("%s: not installed, lockfile %s", name, want))
+    } else if (!identical(have, want)) {
+      out <- c(out, sprintf("%s: installed %s, lockfile %s", name, have, want))
+    }
+  }
+  out
+}
+
+.pw_npm_ci <- function(web_dir) {
+  old_wd <- getwd(); on.exit(setwd(old_wd), add = TRUE)
+  setwd(web_dir)
+  args <- c("ci", "--no-audit", "--no-fund")
+  out <- if (.Platform$OS.type == "windows") {
+    suppressWarnings(system2("cmd.exe", c("/c", "npm", args), stdout = TRUE, stderr = TRUE))
+  } else {
+    suppressWarnings(system2("npm", args, stdout = TRUE, stderr = TRUE))
+  }
+  st <- attr(out, "status")
+  if (is.null(st)) 0L else as.integer(st)
+}
+
+# Reinstall only when the install is out of step, then re-check. Returns
+# list(ok, detail); detail lines go into G's report either way.
+.pw_ensure_web_deps <- function(web_dir, install = .pw_npm_ci) {
+  drift <- .pw_web_deps_drift(web_dir)
+  if (!length(drift)) {
+    return(list(ok = TRUE, detail = "    [DEPS]    web/node_modules matches package-lock.json"))
+  }
+  shown <- head(drift, 5)
+  more  <- if (length(drift) > 5) sprintf("    [DEPS]    ... and %d more", length(drift) - 5) else character(0)
+  head_lines <- c(sprintf("    [DEPS]    web/node_modules out of step with package-lock.json (%d package(s)); running npm ci",
+                          length(drift)),
+                  paste0("    [DEPS]      ", shown), more)
+  status <- install(web_dir)
+  if (!identical(as.integer(status), 0L)) {
+    return(list(ok = FALSE, detail = c(head_lines,
+      sprintf("    [BLOCK]   npm ci failed (exit %d); the suite would run against the wrong packages", as.integer(status)))))
+  }
+  after <- .pw_web_deps_drift(web_dir)
+  if (length(after)) {
+    return(list(ok = FALSE, detail = c(head_lines,
+      "    [BLOCK]   npm ci finished but node_modules is still out of step:",
+      paste0("    [BLOCK]     ", head(after, 5)))))
+  }
+  list(ok = TRUE, detail = c(head_lines, "    [DEPS]    npm ci done; node_modules now matches package-lock.json"))
+}
+
 .assert_web_contracts <- function(skip = FALSE) {
   if (isTRUE(skip)) {
     return(.pw_contract_result(
@@ -1098,6 +1172,12 @@ source("config.R")
       FALSE, TRUE, "node is not on PATH - cannot verify",
       "    [BLOCK]   the contract suite needs node; install it or pass --skip-contracts"))
   }
+  deps <- .pw_ensure_web_deps(web_dir)
+  if (!isTRUE(deps$ok)) {
+    return(.pw_contract_result(
+      FALSE, TRUE, "web/node_modules does not match package-lock.json - cannot verify",
+      deps$detail))
+  }
 
   old_wd <- getwd()
   on.exit(setwd(old_wd), add = TRUE)
@@ -1112,7 +1192,7 @@ source("config.R")
   start <- grep("TEST SUITE SUMMARY", out, fixed = TRUE)
   tail_lines <- if (length(start)) out[seq(max(start), length(out))] else tail(out, 20)
   tail_lines <- tail_lines[nzchar(trimws(tail_lines))]
-  detail <- paste0("    ", tail_lines)
+  detail <- c(deps$detail, paste0("    ", tail_lines))
 
   counts <- grep("passed", out, fixed = TRUE, value = TRUE)
   counts <- trimws(counts[length(counts)])
