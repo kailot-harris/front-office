@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "game_id": "401910828",
-  "generated_at": "2026-12-11T23:26:48Z",
+  "generated_at": "2026-12-12T15:13:36Z",
   "data": {
     "projection_basis": "primary_ensemble",
     "predicted_margin": 5.64,
@@ -24,7 +24,7 @@
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": 0.72,
-        "detail": "20% Shot/Fatigue blend (CHI -3.83 vs LAC -7.42)"
+        "detail": "20% Shot/Fatigue blend (CHI -3.82 vs LAC -7.42)"
       },
       {
         "key": "embeddings",
@@ -70,7 +70,7 @@
           "label": "18-Game True Shooting Diff",
           "feature_value": 0.0033,
           "z_score": 0.1152,
-          "shap_log_odds": 0.13762,
+          "shap_log_odds": 0.13733,
           "shap_prob_approx": 0.0336
         },
         {
@@ -92,17 +92,17 @@
         {
           "feature": "diff_roll_dreb",
           "label": "18-Game Defensive Rebound Diff",
-          "feature_value": 0.1111,
-          "z_score": 0.0363,
-          "shap_log_odds": -0.07161,
-          "shap_prob_approx": -0.0177
+          "feature_value": 0.0556,
+          "z_score": 0.0181,
+          "shap_log_odds": -0.07529,
+          "shap_prob_approx": -0.0186
         },
         {
           "feature": "diff_roll_stl",
           "label": "18-Game Steals Diff",
           "feature_value": -0.5556,
           "z_score": -0.3376,
-          "shap_log_odds": -0.04878,
+          "shap_log_odds": -0.04894,
           "shap_prob_approx": -0.0121
         },
         {
@@ -142,8 +142,8 @@
           "label": "18-Game Turnover Rate Diff",
           "feature_value": 0.0028,
           "z_score": 0.1438,
-          "shap_log_odds": -0.01719,
-          "shap_prob_approx": -0.0042
+          "shap_log_odds": -0.01305,
+          "shap_prob_approx": -0.0032
         },
         {
           "feature": "diff_days_rest",
