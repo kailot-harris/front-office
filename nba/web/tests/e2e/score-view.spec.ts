@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { gotoPlayerDeepLink } from './playerDeepLink';
 
 /**
  * Raw / Percentile / z-score switcher on the Players hub (front-office#383), on the static
@@ -98,7 +99,7 @@ test.describe('Players hub score view switcher', () => {
 
   test('the leader cards and the player panel follow the view', async ({ page }) => {
     test.setTimeout(120_000);
-    await page.goto(`/players?player=${LUKA.player_id}`, { waitUntil: 'networkidle' });
+    await gotoPlayerDeepLink(page, `/players?player=${LUKA.player_id}`);
     const panel = page.getByTestId('detail-panel');
     await expect(panel.getByTestId('player-section-rating')).toContainText('PRA z-score');
     await expect(panel.getByTestId('player-projection-percentiles')).toHaveCount(0);
@@ -107,7 +108,7 @@ test.describe('Players hub score view switcher', () => {
 
     await pick(page, 'z-score');
     await expect(page.getByTestId('leader-card-pts').getByTestId('leader-z').first()).toHaveText(/^z [+−]\d\.\d\d$/);
-    await page.goto(`/players?player=${LUKA.player_id}`, { waitUntil: 'networkidle' });
+    await gotoPlayerDeepLink(page, `/players?player=${LUKA.player_id}`);
     await expect(panel.getByTestId('player-panel-proj_pra')).toContainText(`· z +${(LUKA.proj_pra_z_position as number).toFixed(2)}`);
   });
 

@@ -19,6 +19,8 @@ import type { PossessionParams } from '@/lib/live/possession';
 
 export interface ArchiveWpContext {
   sigma: number;
+  /** live_params.json model_version (null when the file has none); recorded in each archive's modelVersion. */
+  modelVersion: string | null;
   possession: PossessionParams;
   /** Pre-game inputs by ESPN game id (games with a projection only). */
   pregame: ReadonlyMap<string, PregameInput>;
@@ -38,6 +40,7 @@ export interface GameWpInputs {
 }
 
 const LiveParamsSchema = z.object({
+  model_version: z.union([z.string(), z.number()]).transform(String).nullable().optional(),
   win_probability: z.object({
     margin_sigma: z.number().finite().positive(),
     points_per_possession: z.number().finite().positive(),
@@ -71,7 +74,8 @@ const LoggedPredictionsSchema = z.object({
 export const LOGGED_PREDICTIONS_FILE = '_predictions.json';
 
 export function parseWpContext(liveParamsRaw: unknown, matchupsRaw: unknown, predictionsRaw?: unknown): ArchiveWpContext {
-  const lp = LiveParamsSchema.parse(liveParamsRaw).win_probability;
+  const parsed = LiveParamsSchema.parse(liveParamsRaw);
+  const lp = parsed.win_probability;
   const pregame = new Map<string, PregameInput>();
   for (const g of MatchupsSchema.parse(matchupsRaw).matchups) {
     if (g.has_projection === false) continue;
@@ -79,6 +83,7 @@ export function parseWpContext(liveParamsRaw: unknown, matchupsRaw: unknown, pre
   }
   return {
     sigma: lp.margin_sigma,
+    modelVersion: parsed.model_version ?? null,
     possession: { pointsPerPossession: lp.points_per_possession, offensiveReboundRate: lp.offensive_rebound_rate },
     pregame,
     logged: parseLoggedPredictions(predictionsRaw),

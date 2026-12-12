@@ -18,6 +18,13 @@
  * Tooltips are deferred per card: until a card nears the viewport, or is focused or
  * hovered, it shows a static stand-in with the same text (one <style> block per tooltip
  * made 42 of them slow the page down).
+ *
+ * RAPM cards follow the owner's reliability rule (2026-12-09; front-office#451): ranked
+ * only at split-half agreement of 0.7 or more; 0.5 to 0.7 greyed, unranked and labelled
+ * "early read" with the sample; below 0.5, or with no study figure, no rows at all
+ * (leaderCardReliability in lib/standardScoreDisplay). A card with no through date
+ * shows no date corner (front-office#450). Row values and tooltip values use one formatter
+ * (formatStatValue), so they always round the same way.
  */
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -31,6 +38,7 @@ import type {
 import {
   OutlierMarker,
   StandardScoreTooltip,
+  formatStatValue,
   percentileOrdinal,
   showsOutlierMarker,
   standardScoreDisplay,
@@ -39,6 +47,8 @@ import {
 } from '@/components/fo-shared';
 import { showsZ, useNearViewport, useScoreView, zText, type ScoreView } from '@/components/fo-shared/ScoreViewContext';
 import {
+  leaderCardReliability,
+  leaderDisplayRank,
   leaderScore,
   positionHeaderLabel,
   type LeaderRowWithScores,
@@ -47,19 +57,27 @@ import {
 
 const COLLAPSED = 3;
 
+/**
+ * A row's displayed value. Uses the shared formatter the tooltip uses (formatStatValue,
+ * same digits: 1, RAPM 2), so a row and its tooltip never round differently
+ * (front-office#451: 1.95 steals showed as 1.9 in the row and 2.0 in the tooltip).
+ */
 export function formatLeaderValue(value: number, format: LeaderFormat): string {
   if (!Number.isFinite(value)) return '—';
   switch (format) {
     case 'pct':
-      return `${(value * 100).toFixed(1)}%`;
+      return `${formatStatValue(value * 100, 1)}%`;
     case 'rate':
-      return `${value.toFixed(1)}%`;
+      return `${formatStatValue(value, 1)}%`;
     case 'rapm':
-      return `${value > 0 ? '+' : ''}${value.toFixed(2)}`;
+      return `${value > 0 ? '+' : ''}${formatStatValue(value, 2)}`;
     default:
-      return value.toFixed(1);
+      return formatStatValue(value, 1);
   }
 }
+
+const HIDDEN_FALLBACK =
+  'Hidden: not stable enough to show at season sample sizes (split-half agreement below 0.5 in the reliability study, or no figure yet).';
 
 function formatSample(n: number): string {
   return Number.isInteger(n) ? n.toLocaleString('en-US') : n.toLocaleString('en-US', { maximumFractionDigits: 1 });
@@ -70,8 +88,17 @@ function LeaderScoreText({ data, view }: { data: StandardScoreData; view: ScoreV
   const state = standardScoreDisplay(data);
   if (state === 'early_read') {
     return (
-      <span data-testid="leader-early-read" className="text-[11px] text-fo-muted">
+      <span data-testid="leader-early-read" className="text-[11px] text-fo-muted whitespace-nowrap">
         early read
+        {typeof data.sample === 'number' && Number.isFinite(data.sample) && (
+          <>
+            {' · '}
+            <span data-testid="leader-early-read-sample" className="tabular-nums">
+              {formatSample(data.sample)}
+            </span>
+            {data.sampleUnit ? <span className="sr-only"> {data.sampleUnit}</span> : null}
+          </>
+        )}
       </span>
     );
   }
@@ -151,11 +178,14 @@ function LeaderCardView({
   block: StandardScoresBlock | null;
   view: ScoreView;
 }) {
-  const earlyRead = block?.stats?.[card.key]?.status === 'early_read';
+  const reliability = leaderCardReliability(card, block);
+  const earlyRead = reliability === null ? block?.stats?.[card.key]?.status === 'early_read' : reliability === 'early_read';
+  const hidden = reliability === 'hidden';
   // Tooltips only once the card nears the viewport or is focused or hovered (not in raw view).
   const { ref, live, activate } = useNearViewport<HTMLElement>('200px 0px');
   const [expanded, setExpanded] = useState(false);
-  const rows = card.leaders[position] ?? [];
+  // Below the bar: no rows, even if an older file still lists some.
+  const rows = hidden ? [] : (card.leaders[position] ?? []);
   const shown = expanded ? rows : rows.slice(0, COLLAPSED);
   const empty = rows.length === 0;
   const listId = `leaders-${card.key}-list`;
@@ -178,18 +208,30 @@ function LeaderCardView({
             <span className="ml-1 text-[11px] font-normal text-slate-400">(lowest leads)</span>
           )}
         </h4>
-        <span data-testid="leader-through" className="shrink-0 text-[11px] text-slate-400">
-          {card.through_date ? `Through ${card.through_date}` : 'Through date unavailable'}
-        </span>
+        {card.through_date ? (
+          <span data-testid="leader-through" className="shrink-0 text-[11px] text-slate-400">
+            Through {card.through_date}
+          </span>
+        ) : null}
       </header>
 
-      {card.noise_note && card.noise_note_text && (
+      {card.noise_note && card.noise_note_text && !hidden && (
         <p data-testid="leader-noise-note" className="text-[11px] text-amber-300/90">
           {card.noise_note_text}
         </p>
       )}
 
-      {empty ? (
+      {reliability !== null && reliability !== 'ranked' && (
+        <p data-testid="leader-reliability-note" className="text-[11px] text-fo-muted">
+          {card.reliability_note || (hidden ? HIDDEN_FALLBACK : 'Early read: not stable enough to rank yet.')}
+        </p>
+      )}
+
+      {hidden ? (
+        <div data-testid="leader-hidden" className="text-sm text-slate-300 py-2">
+          <p className="font-semibold">Not shown: below the reliability bar</p>
+        </div>
+      ) : empty ? (
         <div data-testid="leader-empty" className="text-sm text-slate-300 py-2">
           <p className="font-semibold">Not enough games yet</p>
           {card.status !== 'ok' && card.null_reason && (
@@ -199,30 +241,42 @@ function LeaderCardView({
       ) : (
         <>
           <ol id={listId} className="text-sm divide-y divide-slate-800/70">
-            {shown.map((r) => (
-              <li
-                key={r.player_id}
-                data-testid="leader-row"
-                className="flex items-center gap-2 py-1"
-                title={`${formatSample(r.sample)} ${card.unit_label} (needed ${formatSample(r.required)})`}
-              >
-                <span className="w-6 text-right tabular-nums text-slate-400">{r.rank}</span>
-                <span className="flex-1 truncate text-slate-100">
-                  <PlayerName id={r.player_id} name={r.player} />
-                  <span className="ml-1 text-[11px] text-slate-400">
-                    {r.team}
-                    {r.position ? ` · ${r.position}` : ''}
-                  </span>
-                </span>
-                <span
-                  data-testid="leader-value"
-                  className={`tabular-nums font-semibold ${earlyRead ? 'text-fo-muted' : 'text-orange-300'}`}
+            {shown.map((r) => {
+              const rank = leaderDisplayRank(card, r, block);
+              return (
+                <li
+                  key={r.player_id}
+                  data-testid="leader-row"
+                  className="flex items-center gap-2 py-1"
+                  title={`${formatSample(r.sample)} ${card.unit_label} (needed ${formatSample(r.required)})`}
                 >
-                  {formatLeaderValue(r.value, card.format)}
-                </span>
-                <LeaderScore row={r} card={card} block={block} view={view} live={live} />
-              </li>
-            ))}
+                  <span data-testid="leader-rank" className="w-6 text-right tabular-nums text-slate-400">
+                    {rank !== null ? (
+                      rank
+                    ) : (
+                      <>
+                        <span aria-hidden="true">–</span>
+                        <span className="sr-only">unranked</span>
+                      </>
+                    )}
+                  </span>
+                  <span className="flex-1 truncate text-slate-100">
+                    <PlayerName id={r.player_id} name={r.player} />
+                    <span className="ml-1 text-[11px] text-slate-400">
+                      {r.team}
+                      {r.position ? ` · ${r.position}` : ''}
+                    </span>
+                  </span>
+                  <span
+                    data-testid="leader-value"
+                    className={`tabular-nums font-semibold ${earlyRead ? 'text-fo-muted' : 'text-orange-300'}`}
+                  >
+                    {formatLeaderValue(r.value, card.format)}
+                  </span>
+                  <LeaderScore row={r} card={card} block={block} view={view} live={live} />
+                </li>
+              );
+            })}
           </ol>
           {rows.length > COLLAPSED && (
             <button

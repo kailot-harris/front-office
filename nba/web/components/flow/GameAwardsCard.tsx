@@ -10,7 +10,7 @@
  */
 import React, { useMemo } from 'react';
 import { Trophy } from 'lucide-react';
-import type { FlowArchive } from '@/lib/flow/archiveSchema';
+import type { FlowArchive } from '@/lib/flow/nbaFlow';
 import {
   AWARDS_UNAVAILABLE_MESSAGE,
   awardsVisibleAt,

@@ -3,28 +3,30 @@
 /**
  * "Game flow" tab body for the past-game modal (NBA_analytics#371). Loads
  * flow/<espn_game_id>.json only while the tab is open (useFlowArchive) and replays it.
- * A game with no archive file shows a plain message.
+ * A game with no archive file shows a plain message. The chart, replay controls, loader and
+ * the loading / missing / error states are the shared components in
+ * components/fo-shared/live/flow (front-office#430, #434); this file keeps NBA's sub-tabs.
  *
  * Sub-tabs: the replay, plus the live companion's Advanced, Key moments, Rotation and
  * Hot & cold views for the whole game, rebuilt from the same archive file
  * (lib/flow/nbaArchiveViews.ts).
  */
 import React, { useMemo, useState } from 'react';
-import { Info, Loader2 } from 'lucide-react';
-import type { FlowArchive } from '@/lib/flow/archiveSchema';
-import { flowPoints } from '@/lib/flow/replay';
+import { parseNbaArchive, type FlowArchive } from '@/lib/flow/nbaFlow';
+import { flowPoints } from '@/components/fo-shared/live/flow/replay';
 import { nbaBurstEnds, nbaGameSec } from '@/lib/flow/nbaReplay';
 import { formatClock, periodEndGameSec, periodLabel, periodStartGameSec } from '@/lib/live/liveClock';
 import { REGULATION_PERIODS } from '@/lib/gameClock';
-import { GameFlowReplay } from '@/components/flow/GameFlowReplay';
+import { GameFlowReplay } from '@/components/fo-shared/live/flow/GameFlowReplay';
+import { GameFlowTab as SharedGameFlowTab } from '@/components/fo-shared/live/flow/GameFlowTab';
+import { BASE_PATH } from '@/lib/basePath';
 import { GameAwardsCard } from '@/components/flow/GameAwardsCard';
 import { NbaFlowStats } from '@/components/flow/NbaFlowStats';
-import { useFlowArchive } from '@/components/flow/useFlowArchive';
 import { useSeasonLines } from '@/components/flow/useSeasonLines';
 import { archiveViews } from '@/lib/flow/nbaArchiveViews';
 import { AdvancedTab, HotColdTab, KeyMomentsView, RotationTab } from '@/components/live/GameDetail';
 
-export const NO_REPLAY_MESSAGE = 'No replay archived for this game.';
+export { NO_REPLAY_MESSAGE } from '@/components/fo-shared/live/flow/GameFlowTab';
 
 export function NbaGameFlowReplay({ archive }: { archive: FlowArchive }) {
   const ends = useMemo(() => nbaBurstEnds(archive), [archive]);
@@ -103,28 +105,8 @@ export function NbaArchiveDetail({ archive }: { archive: FlowArchive }) {
   );
 }
 
+const renderArchive = (archive: FlowArchive) => <NbaArchiveDetail archive={archive} />;
+
 export function GameFlowTab({ gameId }: { gameId: string }) {
-  const state = useFlowArchive(gameId, true);
-  if (state.status === 'ready') return <NbaArchiveDetail archive={state.archive} />;
-  if (state.status === 'missing') {
-    return (
-      <div className="py-12 px-4 flex flex-col items-center justify-center text-center gap-3 bg-surface/50 border border-slate-800 rounded-xl" data-testid="flow-missing">
-        <Info className="w-9 h-9 text-accent-400" aria-hidden="true" />
-        <p className="text-sm font-semibold text-white">{NO_REPLAY_MESSAGE}</p>
-      </div>
-    );
-  }
-  if (state.status === 'error') {
-    return (
-      <div role="alert" className="py-12 px-4 text-center text-sm text-slate-200 bg-surface/50 border border-rose-500/30 rounded-xl">
-        {`Replay could not be loaded: ${state.message}`}
-      </div>
-    );
-  }
-  return (
-    <div role="status" className="py-16 flex flex-col items-center justify-center gap-3 text-slate-300">
-      <Loader2 className="w-8 h-8 animate-spin text-accent-400" aria-hidden="true" />
-      <p className="text-sm font-medium">Loading replay...</p>
-    </div>
-  );
+  return <SharedGameFlowTab<FlowArchive> gameId={gameId} basePath={BASE_PATH} renderArchive={renderArchive} parse={parseNbaArchive} />;
 }

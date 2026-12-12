@@ -74,7 +74,7 @@ export const DnaManifoldScatter: React.FC<DnaManifoldScatterProps> = ({
           viewBox={`0 0 ${width} ${height}`}
           className="w-full max-w-[500px] h-auto overflow-visible"
           role="img"
-          aria-label={`2D player DNA stylistic manifold scatter plot (${players.length} players, ${selectedPlayer ? `selected: ${selectedPlayer.playerName}, ${selectedPlayer.team}` : 'none selected'})`}
+          aria-label={`2D player play style manifold scatter plot (${players.length} players, ${selectedPlayer ? `selected: ${selectedPlayer.playerName}, ${selectedPlayer.team}` : 'none selected'})`}
         >
           {/* Grid lines */}
           <line className="stroke-zinc-800" x1={padding} y1={scaleY(0)} x2={width - padding} y2={scaleY(0)} strokeWidth="1" strokeDasharray="3,3" />

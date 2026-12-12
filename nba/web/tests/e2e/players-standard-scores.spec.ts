@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { DEEP_LINK_TEST_TIMEOUT_MS, gotoPlayerDeepLink } from './playerDeepLink';
 
 /**
  * Percentiles, z-scores and the outlier marker on the Players hub (front-office#383),
@@ -104,7 +105,10 @@ test.describe('Players hub standard scores', () => {
     await expect(pts).toHaveAttribute('data-score-status', BLOCK.stats.pts.status);
     const ptsRow = pts.getByTestId('leader-row').first();
     const top = LEADERS.cards.find((c: { key: string }) => c.key === 'pts').leaders.all[0];
-    await expect(ptsRow.getByTestId('leader-value')).toHaveText(top.value.toFixed(1));
+    // Same formatter as the row and its tooltip (formatStatValue, 1 dp; front-office#451).
+    await expect(ptsRow.getByTestId('leader-value')).toHaveText(
+      top.value.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+    );
     await expect(ptsRow.getByTestId('leader-percentile')).toHaveText(/^\d+(st|nd|rd|th) percentile$/);
 
     const early = LEADERS.cards.filter((c: { key: string }) => BLOCK.stats[c.key]?.status === 'early_read');
@@ -119,7 +123,8 @@ test.describe('Players hub standard scores', () => {
     await openTooltip(page, earlyButton, earlyTip);
     await expect(earlyTip).toContainText('Early read. Not ranked yet:');
 
-    const hidden = LEADERS.cards.filter((c: { key: string }) => BLOCK.stats[c.key]?.status === 'hidden');
+    // RAPM cards below 0.5 list no rows at all (front-office#451; league-leaders.spec.ts).
+    const hidden = LEADERS.cards.filter((c: { key: string; kind: string }) => c.kind !== 'rapm' && BLOCK.stats[c.key]?.status === 'hidden');
     for (const c of hidden) {
       const el = page.getByTestId(`leader-card-${c.key}`);
       await expect(el.getByTestId('leader-score-button')).toHaveCount(0);
@@ -148,8 +153,9 @@ test.describe('Players hub standard scores', () => {
   });
 
   test('the player panel lists projected percentiles with the shared cell', async ({ page }) => {
+    test.setTimeout(DEEP_LINK_TEST_TIMEOUT_MS);
     const luka = PROJECTIONS.find((p) => p.player_name === 'Luka Doncic')!;
-    await page.goto(`/players?player=${luka.player_id}`, { waitUntil: 'networkidle' });
+    await gotoPlayerDeepLink(page, `/players?player=${luka.player_id}`);
     const table = page.getByTestId('player-projection-percentiles');
     await expect(table).toBeVisible();
     for (const key of ['proj_pts', 'proj_reb', 'proj_ast', 'proj_pra']) {

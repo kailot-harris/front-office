@@ -12,7 +12,8 @@ export type LeaderGroupKey = 'scoring' | 'shooting' | 'playmaking' | 'rebounding
 export type LeaderFormat = 'per_game' | 'pct' | 'rate' | 'rapm';
 
 export interface LeaderRow {
-  rank: number;
+  /** Null on a card below the reliability bar (front-office#451): listed, not ranked. */
+  rank: number | null;
   player_id: string;
   player: string;
   team: string;
@@ -53,6 +54,13 @@ export interface LeaderCard {
   null_reason?: string | null;
   candidates: number;
   qualified_count: Record<LeaderPositionKey, number>;
+  /**
+   * RAPM cards only (front-office#451): the card's reliability status under the owner's
+   * rule (ranked at split-half >= 0.7; early_read 0.5-0.7, rows unranked; hidden below
+   * 0.5 or pending_335 with no study figure, no rows) and the note citing the study.
+   */
+  reliability_status?: 'ranked' | 'early_read' | 'hidden' | 'pending_335' | null;
+  reliability_note?: string | null;
   leaders: Record<LeaderPositionKey, LeaderRow[]>;
 }
 

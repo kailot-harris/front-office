@@ -11,8 +11,8 @@
 import type { BoxPlayer, BoxTeam, LivePlay } from '@/lib/live/espnAdapter';
 import { gameSecondsAt, periodLengthSec, periodStartGameSec } from '@/lib/live/liveClock';
 import { REGULATION_PERIODS } from '@/lib/gameClock';
-import type { FlowArchive, FlowPlay } from '@/lib/flow/archiveSchema';
-import { burstEnds } from '@/lib/flow/replay';
+import type { FlowArchive, FlowPlay } from '@/lib/flow/nbaFlow';
+import { burstEnds } from '@/components/fo-shared/live/flow/replay';
 
 /** Game seconds per replay burst (issue #371: 2 game-minutes). */
 export const NBA_BURST_GAME_SEC = 120;

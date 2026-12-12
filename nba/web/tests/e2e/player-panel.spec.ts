@@ -10,6 +10,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
+import { DEEP_LINK_TEST_TIMEOUT_MS, PANEL_LOAD_TIMEOUT_MS, gotoPlayerDeepLink } from './playerDeepLink';
 
 const dataFile = (f: string) => JSON.parse(readFileSync(path.join(__dirname, '..', '..', 'public', 'data', f), 'utf8'));
 
@@ -75,7 +76,8 @@ test.describe('player detail panel', () => {
   });
 
   test('a deep link ?player=<id> opens the panel on load, with the team page link', async ({ page }) => {
-    await page.goto(`/players?player=${deepLinkPlayer.player_id}`, { waitUntil: 'networkidle' });
+    test.setTimeout(DEEP_LINK_TEST_TIMEOUT_MS);
+    await gotoPlayerDeepLink(page, `/players?player=${deepLinkPlayer.player_id}`);
     await expect(panel(page)).toBeVisible();
     await expect(panel(page)).toHaveAttribute('data-detail-id', deepLinkPlayer.player_id);
     await expect(panel(page).getByRole('heading', { level: 2 })).toHaveText(deepLinkPlayer.player_name);
@@ -86,8 +88,9 @@ test.describe('player detail panel', () => {
   });
 
   test('a player with no shot chart gets the panel without that section', async ({ page }) => {
+    test.setTimeout(DEEP_LINK_TEST_TIMEOUT_MS);
     test.skip(!noShotsPlayer, 'every player has a shot file');
-    await page.goto(`/players?player=${noShotsPlayer!.player_id}`, { waitUntil: 'networkidle' });
+    await gotoPlayerDeepLink(page, `/players?player=${noShotsPlayer!.player_id}`);
     await expect(panel(page).getByTestId('player-section-rating')).toBeVisible();
     await expect(panel(page).getByTestId('player-section-shots')).toHaveCount(0);
   });
@@ -103,13 +106,15 @@ test.describe('player detail panel', () => {
   });
 
   test('a name on a page without the panel links to /players/?player=<id>', async ({ page }) => {
+    test.setTimeout(DEEP_LINK_TEST_TIMEOUT_MS);
     await page.goto('/rotations/atl', { waitUntil: 'networkidle' });
     const opener = page.getByTestId('rotation-map-table').locator('a[data-player-open]').first();
     await expect(opener).toBeVisible();
     const id = await opener.getAttribute('data-player-open');
     await opener.click();
     await expect(page).toHaveURL((url) => /\/players\/?$/.test(url.pathname) && url.searchParams.get('player') === id);
-    await expect(panel(page)).toBeVisible();
+    // The Players page hydrates before it reads ?player= (see playerDeepLink.ts).
+    await expect(panel(page)).toBeVisible({ timeout: PANEL_LOAD_TIMEOUT_MS });
     await expect(panel(page)).toHaveAttribute('data-detail-id', id!);
   });
 
@@ -128,7 +133,7 @@ test.describe('player detail panel', () => {
   test('axe finds no serious or critical violations with the panel open', async ({ page }) => {
     test.setTimeout(120_000);
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto(`/players?player=${deepLinkPlayer.player_id}`, { waitUntil: 'networkidle' });
+    await gotoPlayerDeepLink(page, `/players?player=${deepLinkPlayer.player_id}`);
     await expect(panel(page).getByTestId('player-panel')).toBeVisible();
     await expect(panel(page).getByTestId('player-shots').locator('svg').first()).toBeVisible();
 
@@ -148,9 +153,10 @@ test.describe('player detail panel', () => {
   });
 
   test('on a 375px viewport the panel is a full-height sheet with no horizontal overflow', async ({ page }) => {
+    test.setTimeout(DEEP_LINK_TEST_TIMEOUT_MS);
     await page.setViewportSize({ width: 375, height: 812 });
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto(`/players?player=${deepLinkPlayer.player_id}`, { waitUntil: 'networkidle' });
+    await gotoPlayerDeepLink(page, `/players?player=${deepLinkPlayer.player_id}`);
     await expect(panel(page).getByTestId('player-panel')).toBeVisible();
     await expect(panel(page).getByTestId('player-shots').locator('svg').first()).toBeVisible();
     const box = await panel(page).boundingBox();

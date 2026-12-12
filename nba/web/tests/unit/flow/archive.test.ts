@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FlowArchiveSchema } from '@/lib/flow/archiveSchema';
+import { parseNbaArchive } from '@/lib/flow/nbaFlow';
 import { buildNbaArchive, etDate, summaryIsFinal } from '@/lib/flow/nbaArchive';
 import { loadWpContext, parseWpContext, wpInputsFor, type GameWpInputs } from '@/lib/flow/wpInputs';
 import { adaptSummary } from '@/lib/live/espnAdapter';
@@ -19,10 +19,11 @@ describe('buildNbaArchive (ESPN summary -> flow archive)', () => {
     for (const f of ['summary_401909088.json', 'summary_401909299_ot.json'] as const) {
       const raw = loadSummary(f);
       const a = archiveOf(f);
-      expect(FlowArchiveSchema.safeParse(a).success).toBe(true);
+      expect(parseNbaArchive(a).ok).toBe(true);
       expect(a.plays.length).toBe((raw.plays as unknown[]).length);
       a.plays.forEach((p, i) => expect(p.order).toBe(i));
-      expect(a.schemaVersion).toBe(1);
+      expect(a.schemaVersion).toBe(2);
+      expect((a as { modelVersion?: string }).modelVersion).toBe('nbaLiveWp+live_params@unknown');
       expect(a.sport).toBe('nba');
       expect(a.status).toBe('final');
       expect(a.generatedAt).toBe(GENERATED_AT);
@@ -116,7 +117,7 @@ describe('buildNbaArchive (ESPN summary -> flow archive)', () => {
     // The final play (0.0 in Q4, home ahead) is settled.
     expect(a.plays[a.plays.length - 1].homeWp).toBe(1);
     expect(a.plays[0].homeWp).toBeCloseTo(liveHomeWp({ state: 'in', lead: 0, period: 1, clockSec: 720, margin: wp.margin, sigma: wp.sigma })!, 1);
-    expect(FlowArchiveSchema.safeParse(a).success).toBe(true);
+    expect(parseNbaArchive(a).ok).toBe(true);
   });
 
   it('stores null homeWp and null wpInputs when the game has no pre-game inputs (never a substitute)', () => {
@@ -129,7 +130,7 @@ describe('buildNbaArchive (ESPN summary -> flow archive)', () => {
     // Mixing stored values with missing inputs fails the contract.
     const bad = structuredClone(a);
     bad.plays[0].homeWp = 0.5;
-    expect(FlowArchiveSchema.safeParse(bad).success).toBe(false);
+    expect(parseNbaArchive(bad).ok).toBe(false);
   });
 
   it('reads the published live_params.json and matchups_slates.json', () => {

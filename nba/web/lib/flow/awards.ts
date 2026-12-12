@@ -25,7 +25,7 @@
  * probability is read from the archive as stored and never recomputed here, so
  * these awards do not move when the live model is refit.
  */
-import type { FlowArchive, FlowPlay } from '@/lib/flow/archiveSchema';
+import type { FlowArchive, FlowPlay } from '@/lib/flow/nbaFlow';
 
 export type TeamSide = 'home' | 'away';
 

@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { GameDetailPanel } from '@/components/gameDetail/GamePanel';
 import { BASE_PATH } from '@/lib/basePath';
@@ -1734,5 +1734,87 @@ describe('GameDetailPanel inside the shared DetailPanel', () => {
   it('renders nothing when no game is open', () => {
     render(<GameDetailPanel matchup={null} onClose={vi.fn()} />);
     expect(screen.queryByTestId('detail-panel')).not.toBeInTheDocument();
+  });
+});
+
+describe('GameDetailPanel "Why the model said this" block (front-office#320)', () => {
+  const upcoming = (over: Partial<MatchupGame> = {}) =>
+    makeMatchup({
+      game_id: '0022600998',
+      is_completed: false,
+      has_box_score: false,
+      has_game_detail: false,
+      has_explainability: true,
+      home_score: null,
+      away_score: null,
+      actual_margin: null,
+      actual_winner: null,
+      prediction_correct: null,
+      ...over,
+    });
+
+  it('leads with the main forecast (the header number), then the explainer model as its own section', async () => {
+    stubFetchByUrl({ [explainabilityUrl('0022600998')]: makeExplainabilityEnvelope('0022600998', makeExplainability()) });
+    render(<GameDetailPanel matchup={upcoming()} onClose={vi.fn()} />);
+    const block = await screen.findByTestId('model-reasons');
+    expect(within(block).getByRole('heading', { name: 'Why the model said this' })).toBeInTheDocument();
+    expect(block).toHaveAttribute('data-unit', 'points');
+    expect(within(block).getByTestId('model-reasons-headline')).toHaveTextContent(
+      /^The main forecast gave NYK a 64\.4% chance to win\. The biggest factor, Player ratings from box scores, favored NYK\.$/,
+    );
+    // The rounding step is arithmetic, not a reason.
+    const keys = within(block).getAllByTestId('model-reasons-factor').map((li) => li.getAttribute('data-key'));
+    expect(keys).not.toContain('rounding');
+    const second = within(block).getByTestId('model-reasons-second');
+    expect(second).toHaveAttribute('data-unit', 'log_odds');
+    expect(within(second).getByRole('heading', { name: 'A second model: the explainer' })).toBeInTheDocument();
+    expect(within(second).getByTestId('model-reasons-second-intro')).toHaveTextContent(/separate, simpler model .* not the forecast above/);
+    expect(within(second).getByTestId('model-reasons-second-headline')).toHaveTextContent(
+      /^The explainer model gave NYK a 67\.7% chance to win\. The biggest factor, Shot-making, favored NYK\.$/,
+    );
+    expect(within(block).getByTestId('model-reasons-generated')).toHaveTextContent('Breakdown from 2026-11-16');
+    expect(within(block).getByTestId('model-reasons-methodology').getAttribute('href')).toMatch(/\/methodology$/);
+    // The Attribution & SHAP tab is still there, unchanged.
+    expect(screen.getByRole('tab', { name: /Attribution & SHAP/i })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  it('shows the explainer section alone, with a note, when the main breakdown was not stored', async () => {
+    stubFetchByUrl({
+      [explainabilityUrl('0022600998')]: makeExplainabilityEnvelope('0022600998', makeExplainability({ margin_waterfall: null })),
+    });
+    render(<GameDetailPanel matchup={upcoming()} onClose={vi.fn()} />);
+    const block = await screen.findByTestId('model-reasons');
+    expect(within(block).getByTestId('model-reasons-missing')).toHaveTextContent(/breakdown isn’t available/);
+    expect(within(block).queryByTestId('model-reasons-headline')).not.toBeInTheDocument();
+    expect(within(block).getByTestId('model-reasons-second-headline')).toHaveTextContent(/^The explainer model gave NYK a 67\.7% chance/);
+  });
+
+  it('says "No breakdown for this game" when the attribution has neither breakdown, or the game has no file', async () => {
+    stubFetchByUrl({
+      [explainabilityUrl('0022600998')]: makeExplainabilityEnvelope(
+        '0022600998',
+        makeExplainability({ xgboost_shap: null, margin_waterfall: null }),
+      ),
+    });
+    render(<GameDetailPanel matchup={upcoming()} onClose={vi.fn()} />);
+    expect(await screen.findByTestId('model-reasons-none')).toHaveTextContent('No breakdown for this game.');
+    cleanup();
+
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>());
+    render(<GameDetailPanel matchup={upcoming({ has_explainability: false })} onClose={vi.fn()} />);
+    expect(screen.getByTestId('model-reasons-none')).toHaveTextContent('No breakdown for this game.');
+    expect(screen.queryByTestId('model-reasons')).not.toBeInTheDocument();
+  });
+
+  it('drops ?section=why once the panel opens (the landing example link)', async () => {
+    stubFetchByUrl({ [explainabilityUrl('0022600998')]: makeExplainabilityEnvelope('0022600998', makeExplainability()) });
+    window.history.replaceState(null, '', '/matchups/?game=0022600998&section=why');
+    try {
+      render(<GameDetailPanel matchup={upcoming()} onClose={vi.fn()} />);
+      await screen.findByTestId('model-reasons');
+      expect(window.location.search).toBe('?game=0022600998');
+    } finally {
+      window.history.replaceState(null, '', '/');
+    }
   });
 });

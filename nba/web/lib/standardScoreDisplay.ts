@@ -195,6 +195,42 @@ export function leaderScore(
   return { ...data, value, sampleUnit: card.unit_label, lowerIsBetter };
 }
 
+/** What the reliability rule allows a card to show (front-office#451). */
+export type LeaderReliability = 'ranked' | 'early_read' | 'hidden';
+
+/**
+ * The RAPM cards' reliability state under the owner's rule; null for cards the rule is
+ * not applied to here (box-score cards, which keep their own display). A RAPM card is
+ * ranked only when both the card's own status and the standard_scores block say
+ * "ranked"; any early_read makes it an early read; hidden, pending (no study figure) or
+ * no status at all counts as below the bar.
+ */
+export function leaderCardReliability(
+  card: Pick<LeaderCard, 'key' | 'kind' | 'reliability_status'>,
+  block: StandardScoresBlock | null | undefined,
+): LeaderReliability | null {
+  const gated = card.kind === 'rapm' || (card.reliability_status ?? null) !== null;
+  if (!gated) return null;
+  const statuses = [card.reliability_status ?? null, block?.stats?.[card.key]?.status ?? null].filter(
+    (s): s is NonNullable<typeof s> => s !== null,
+  );
+  if (!statuses.length) return 'hidden';
+  if (statuses.every((s) => s === 'ranked')) return 'ranked';
+  if (statuses.every((s) => s === 'ranked' || s === 'early_read')) return 'early_read';
+  return 'hidden';
+}
+
+/** The rank a row may show: null on a card the reliability rule does not let rank. */
+export function leaderDisplayRank(
+  card: Pick<LeaderCard, 'key' | 'kind' | 'reliability_status'>,
+  row: Pick<LeaderRow, 'rank'>,
+  block: StandardScoresBlock | null | undefined,
+): number | null {
+  const rel = leaderCardReliability(card, block);
+  if (rel !== null && rel !== 'ranked') return null;
+  return typeof row.rank === 'number' ? row.rank : null;
+}
+
 // ---------------------------------------------------------------------------
 // Methodology table
 

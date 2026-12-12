@@ -151,7 +151,12 @@ rc <- ple$pl_rapm_cards(rapm, tg, tot, season = 2027L)
 ok("past-season fit: every RAPM card empty with a no-fallback reason",
    all(vapply(rc, function(c) c$status == "not_enough_games" && grepl("does not fall back", c$null_reason), logical(1))))
 rapm$season <- 2027L
-rc2 <- ple$pl_rapm_cards(rapm, tg, tot, season = 2027L)
+# Qualifying is checked with every RAPM stat ranked (fixture minimums), so the
+# reliability gate (section 6d) does not empty the cards.
+ranked_rapm <- list(minimums = data.frame(key = c("orapm", "drapm", "total_rapm"), ranked_minimum = 1,
+                                          early_read_minimum = 1, stringsAsFactors = FALSE),
+                    curves = list())
+rc2 <- ple$pl_rapm_cards(rapm, tg, tot, season = 2027L, ss_minimums = ranked_rapm)
 # bar = 2000 * 41 / 82 = 1000 per side: p1 qualifies, p2 (900 off) and p3 (990 def) do not.
 ok("current-season fit: 1,000 per side at 41 games, both sides required",
    identical(vapply(rc2$total_rapm$leaders$all, `[[`, "", "player"), "Traded"))
@@ -187,6 +192,95 @@ ok("no current-season possessions: no fit, no file, no error", is.null(res) && !
 ok("autorun flag restored after the fit", !nzchar(Sys.getenv("NBA_SKIP_STAGE_AUTORUN")))
 eng_src <- readLines(file.path(REPO_ROOT, "rapm_engine.R"))
 ok("rapm_engine.R honours NBA_SKIP_STAGE_AUTORUN", any(grepl("NBA_SKIP_STAGE_AUTORUN", eng_src, fixed = TRUE)))
+
+# ---------------------------------------------------------------------------
+cat("6d. RAPM reliability gate (owner rule 2026-12-09; front-office#451)\n")
+# Real study figures: web/public/data/leader_methodology.json (rapm$thresholds).
+real_mins <- ple$pl_ss_minimums(refresh = TRUE)
+ok("study file read", !is.null(real_mins))
+rapm_r <- function(meas) real_mins$curves[[meas]]$r
+ok("study: defensive and total RAPM never reach 0.5 split-half (hidden)",
+   max(rapm_r("drapm"), na.rm = TRUE) < 0.5 && max(rapm_r("total_rapm"), na.rm = TRUE) < 0.5)
+ok("study: offensive RAPM reaches 0.5 but not 0.7 (early read)",
+   max(rapm_r("orapm"), na.rm = TRUE) >= 0.5 && max(rapm_r("orapm"), na.rm = TRUE) < 0.7)
+big <- transform(rapm, off_possessions = 3000, def_possessions = 3000)
+rc_real <- ple$pl_rapm_cards(big, tg, tot, season = 2027L, ss_minimums = real_mins)
+all_rows <- function(cd) unlist(cd$leaders, recursive = FALSE)
+ok("contract: no RAPM row carries a rank unless its stat is ranked (split-half >= 0.7)",
+   all(vapply(rc_real, function(cd) cd$reliability_status == "ranked" ||
+                all(vapply(all_rows(cd), function(r) is.null(r$rank), logical(1))), logical(1))))
+ok("early read (orapm): rows listed, unranked, greyable, with a cited note",
+   identical(rc_real$orapm$reliability_status, "early_read") && length(rc_real$orapm$leaders$all) == 3L &&
+     grepl("0.52", rc_real$orapm$reliability_note, fixed = TRUE) && grepl("0.7", rc_real$orapm$reliability_note, fixed = TRUE))
+ok("hidden (drapm, total_rapm): no rows in any list, qualifier counts kept, note cites the study's highest r",
+   all(vapply(rc_real[c("drapm", "total_rapm")], function(cd)
+     identical(cd$reliability_status, "hidden") && length(all_rows(cd)) == 0L && cd$qualified_count$all == 3L &&
+       grepl("never reaches split-half agreement of 0.5", cd$reliability_note), logical(1))))
+ok("hidden note figures come from the study curve",
+   grepl(sprintf("%.2f", max(rapm_r("drapm"), na.rm = TRUE)), rc_real$drapm$reliability_note, fixed = TRUE))
+no_fig <- list(minimums = real_mins$minimums[real_mins$minimums$key != "total_rapm", ],
+               curves = real_mins$curves[setdiff(names(real_mins$curves), "total_rapm")])
+rc_nf <- ple$pl_rapm_cards(big, tg, tot, season = 2027L, ss_minimums = no_fig)
+ok("no study figure -> treated as below the bar (no rows, pending status, says so)",
+   identical(rc_nf$total_rapm$reliability_status, "pending_335") && length(all_rows(rc_nf$total_rapm)) == 0L &&
+     grepl("no split-half figure", rc_nf$total_rapm$reliability_note))
+ok("box-score cards are not gated (no reliability_status field)",
+   is.null(ple$pl_card(ple$PL_STATS$pts, cand, "2026-11-23")$reliability_status))
+ok("JSON writes an unranked row's rank as null",
+   grepl('"rank":null', ple$pl_json_text(list(x = rc_real$orapm$leaders$all[[1]])), fixed = TRUE))
+
+# ---------------------------------------------------------------------------
+cat("6e. RAPM through date = last game in the RAPM input (front-office#450)\n")
+tmap <- c("1610612738" = "BOS", "1610612752" = "NYK", "1610612747" = "LAL")
+poss <- data.frame(game_id = c("0022600001", "0022600001", "0022600002", "0022600003", "0012600001"),
+                   offense_team_id = c("1610612738", "1610612752", "1610612752", "1610612738", "1610612738"),
+                   defense_team_id = c("1610612752", "1610612738", "1610612747", "1610612752", "1610612747"),
+                   stringsAsFactors = FALSE)
+tgd <- data.frame(game_id = c("e1", "e1", "e2", "e2", "e3", "e3", "e4", "e4"),
+                  game_date = c("2026-10-21", "2026-10-21", "2026-10-23", "2026-10-23",
+                                "2026-11-02", "2026-11-02", "2026-11-05", "2026-11-05"),
+                  team = c("BOS", "NY", "NY", "LAL", "NY", "BOS", "LAL", "BOS"),
+                  opponent = c("NY", "BOS", "LAL", "NY", "BOS", "NY", "BOS", "LAL"), stringsAsFactors = FALSE)
+td <- ple$pl_rapm_through_date(poss, tmap, tgd)
+# Input: BOS-NYK twice, NYK-LAL once (the 001 preseason game is not in the fit).
+# Box score also has a later BOS-LAL game (11-05) that is not in the input.
+ok("through date is the last game in the input, not the last game played",
+   identical(td$through_date, "2026-11-02") && td$games == 3L && td$matched == 3L)
+td2 <- ple$pl_rapm_through_date(poss, tmap, tgd[tgd$game_id != "e3", ])
+ok("a game that cannot be dated -> no through date", is.na(td2$through_date) && td2$matched == 2L)
+tmpd2 <- tempfile("leaders_td_"); dir.create(tmpd2)
+fit <- data.frame(player_id = "p", player_name = "X", season = 2027L, stringsAsFactors = FALSE)
+st_out <- file.path(tmpd2, "r.rds")
+stamped <- suppressMessages(ple$pl_stamp_rapm_through_date(fit, list(possessions = poss, team_map = tmap), tgd, st_out))
+ok("fit stamped and the cache rewritten with the through date",
+   identical(readRDS(st_out)$through_date, "2026-11-02") && identical(stamped$through_games_dated, 3L))
+rapm_td <- transform(rapm, through_date = "2026-11-02")
+rc_td <- ple$pl_rapm_cards(rapm_td, tg, tot, season = 2027L, ss_minimums = ranked_rapm)
+ok("RAPM cards carry the stored through date and no null reason",
+   all(vapply(rc_td, function(cd) identical(cd$through_date, "2026-11-02") && is.null(cd$through_date_null_reason), logical(1))))
+ok("without a stored date: null date with a reason (the page then shows no date corner)",
+   is.null(rc2$orapm$through_date) && grepl("no through date", rc2$orapm$through_date_null_reason))
+ok("team box -> team-game rows with opponents",
+   identical(names(ple$pl_team_game_dates(data.frame(game_id = 1, game_date = "2026-11-01", season_type = 2L,
+     team_abbreviation = "GS", opponent_team_abbreviation = "NY"))), c("game_id", "game_date", "team", "opponent")))
+
+# ---------------------------------------------------------------------------
+cat("6f. one display identity per player on every card (front-office#451)\n")
+tot_id <- data.frame(player_id = c("3945274", "4065648", "1", "2"),
+                     player = c("Luka Doncic", "Jaren Jackson Jr.", "Same Name", "Same Name"),
+                     team = c("LAL", "MEM", "BOS", "NYK"), position = c("G", "F", "C", "G"),
+                     stringsAsFactors = FALSE)
+rapm_id <- data.frame(player_id = c("1629029", "1628991", "9", "8", "7"),
+                      player_name = c("Luka Don\u010di\u0107", "Jaren Jackson Jr", "Same Name", "Same Name", "Nobody Here"),
+                      team = c("LAL", "MEM", "NYK", "PHI", "BOS"), stringsAsFactors = FALSE)
+id <- ple$pl_rapm_identity(rapm_id, tot_id)
+ok("accented RAPM name maps to the box-score id, name and position",
+   identical(id$player_id[1], "3945274") && identical(id$player[1], "Luka Doncic") && identical(id$position[1], "G"))
+ok("suffix and punctuation differences still match", identical(id$player[2], "Jaren Jackson Jr.") && identical(id$position[2], "F"))
+ok("a shared name is settled by team; unsettled stays unmatched",
+   identical(id$player_id[3], "2") && !id$matched[4] && identical(id$player_id[4], "8"))
+ok("no box-score match keeps the fit's identity with no position",
+   !id$matched[5] && identical(id$player[5], "Nobody Here") && is.na(id$position[5]))
 
 # ---------------------------------------------------------------------------
 cat("7. ESPN summary parsing\n")

@@ -10,12 +10,19 @@
  * (lowest leads for turnovers and turnover rate), top 10 per position filter,
  * a through date per card, the noise-note flags, "Not enough games yet" for empty
  * cards with a reason, and no betting vocabulary anywhere in the file.
+ *
+ * Reliability rule (owner, 2026-12-09; front-office#451): no RAPM card is ranked below
+ * split-half agreement of 0.7. From 0.5 to 0.7 its rows are unranked; below 0.5, or with
+ * no study figure, it lists no rows. Checked on the file and on the panel's gate
+ * (leaderCardReliability / leaderDisplayRank in lib/standardScoreDisplay.ts).
  */
 import fs from 'fs';
 import path from 'path';
 import { describe, it, expect } from 'vitest';
 import { z } from 'zod';
 import { DATA_DIR } from '../helpers/datasets';
+import { leaderCardReliability, leaderDisplayRank } from '@/lib/standardScoreDisplay';
+import type { StandardScoresBlock } from '@/components/fo-shared/standardScores';
 
 const FILE = path.join(DATA_DIR, 'player_leaders.json');
 const RAW = fs.readFileSync(FILE, 'utf-8');
@@ -48,7 +55,8 @@ const PER_GAME_CARDS = new Set(['pts', 'fg3m', 'ast', 'tov', 'reb', 'oreb', 'stl
 
 const RowSchema = z
   .object({
-    rank: z.number().int().positive(),
+    // Null on a card below the reliability bar (front-office#451).
+    rank: z.number().int().positive().nullable(),
     player_id: z.string().min(1),
     player: z.string().min(1),
     team: z.string().min(2),
@@ -109,6 +117,9 @@ const CardSchema = z
     null_reason: z.string().min(1).nullable().optional(),
     candidates: z.number().int().nonnegative(),
     qualified_count: z.object({ all: z.number().int(), G: z.number().int(), F: z.number().int(), C: z.number().int() }).strict(),
+    // RAPM cards (front-office#451): reliability status and the note citing the study.
+    reliability_status: z.enum(['ranked', 'early_read', 'hidden', 'pending_335']).nullable().optional(),
+    reliability_note: z.string().min(1).nullable().optional(),
     leaders: z.object({ all: z.array(RowSchema), G: z.array(RowSchema), F: z.array(RowSchema), C: z.array(RowSchema) }).strict(),
   })
   .strict();
@@ -197,7 +208,9 @@ describe('player_leaders.json', () => {
       for (const p of POSITIONS) {
         const rows = c.leaders[p];
         expect(rows.length, `${c.key}/${p}`).toBeLessThanOrEqual(10);
-        expect(rows.length, `${c.key}/${p}`).toBe(Math.min(10, c.qualified_count[p]));
+        const listed = !c.reliability_status || ['ranked', 'early_read'].includes(c.reliability_status);
+        expect(rows.length, `${c.key}/${p}`).toBe(listed ? Math.min(10, c.qualified_count[p]) : 0);
+        const ranked = !c.reliability_status || c.reliability_status === 'ranked';
         for (let i = 0; i < rows.length; i++) {
           const r = rows[i];
           const scaled =
@@ -211,11 +224,14 @@ describe('player_leaders.json', () => {
             const prev = rows[i - 1];
             if (c.lower_is_better) expect(r.value).toBeGreaterThanOrEqual(prev.value);
             else expect(r.value).toBeLessThanOrEqual(prev.value);
-            expect(r.rank).toBeGreaterThanOrEqual(prev.rank);
-            if (r.value === prev.value) expect(r.rank).toBe(prev.rank);
-          } else {
+            if (ranked) {
+              expect(r.rank).toBeGreaterThanOrEqual(prev.rank);
+              if (r.value === prev.value) expect(r.rank).toBe(prev.rank);
+            }
+          } else if (ranked) {
             expect(r.rank).toBe(1);
           }
+          if (!ranked) expect(r.rank, `${c.key} ${r.player} rank`).toBeNull();
         }
       }
     }
@@ -225,6 +241,8 @@ describe('player_leaders.json', () => {
     for (const c of DATA.cards) {
       if (c.kind !== 'rapm') expect(c.through_date, c.key).toBe(DATA.through_date);
       else if (c.through_date === null) expect(c.through_date_null_reason, c.key).toBeTruthy();
+      // RAPM: the last game in the RAPM input (front-office#450), never after the box scores.
+      else expect(c.through_date <= DATA.through_date, c.key).toBe(true);
       const empty = c.qualified_count.all === 0;
       expect(c.status, c.key).toBe(empty ? 'not_enough_games' : 'ok');
       if (empty) {
@@ -271,6 +289,55 @@ describe('player_leaders.json', () => {
         }
       }
     }
+  });
+
+  it('ranks no RAPM card below the reliability bar (split-half 0.7; owner rule, front-office#451)', () => {
+    const block: StandardScoresBlock | null = DATA.standard_scores ?? null;
+    const rapm = DATA.cards.filter((c: { kind: string }) => c.kind === 'rapm');
+    expect(rapm).toHaveLength(3);
+    for (const c of rapm) {
+      const meta = block?.stats?.[c.key] ?? null;
+      const state = leaderCardReliability(c, block);
+      // Ranked only when the stat itself is ranked at >= 0.7 split-half agreement.
+      if (state === 'ranked') {
+        expect(meta?.status, c.key).toBe('ranked');
+        expect(meta?.split_half_agreement ?? 0, c.key).toBeGreaterThanOrEqual(0.7);
+      }
+      for (const p of POSITIONS) {
+        for (const r of c.leaders[p]) {
+          // The panel never shows a rank below the bar.
+          if (state !== 'ranked') expect(leaderDisplayRank(c, r, block), `${c.key}/${p} ${r.player}`).toBeNull();
+          // Files written since #451 carry the gate themselves.
+          if (c.reliability_status && c.reliability_status !== 'ranked') expect(r.rank, `${c.key}/${p}`).toBeNull();
+        }
+        if (c.reliability_status === 'hidden' || c.reliability_status === 'pending_335') expect(c.leaders[p], c.key).toHaveLength(0);
+      }
+      if (c.reliability_status) {
+        expect(c.reliability_status, c.key).toBe(meta?.status ?? 'pending_335');
+        if (c.reliability_status !== 'ranked') expect(c.reliability_note, c.key).toBeTruthy();
+      }
+    }
+  });
+
+  it('the gate itself: a RAPM card below 0.7 (early read, hidden, no figure) shows no rank', () => {
+    const row = { rank: 1 };
+    const card = (status: 'ranked' | 'early_read' | 'hidden' | 'pending_335' | null) => ({
+      key: 'orapm', kind: 'rapm' as const, reliability_status: status,
+    });
+    const meta = (status: 'ranked' | 'early_read' | 'hidden' | 'pending_335') =>
+      ({ convention_version: 1, season: '2026-27', outlier_abs_z: 2, stats: { orapm: { status } } }) as unknown as StandardScoresBlock;
+    expect(leaderDisplayRank(card('ranked'), row, meta('ranked'))).toBe(1);
+    expect(leaderDisplayRank(card(null), row, meta('ranked'))).toBe(1);
+    for (const s of ['early_read', 'hidden', 'pending_335'] as const) {
+      expect(leaderDisplayRank(card(null), row, meta(s)), s).toBeNull();
+      expect(leaderDisplayRank(card(s), row, meta('ranked')), s).toBeNull();
+    }
+    // No figure anywhere: below the bar.
+    expect(leaderDisplayRank(card(null), row, null)).toBeNull();
+    expect(leaderCardReliability(card(null), null)).toBe('hidden');
+    expect(leaderCardReliability(card(null), meta('early_read'))).toBe('early_read');
+    // Box-score cards are not gated here.
+    expect(leaderDisplayRank({ key: 'pts', kind: 'per_game' as const, reliability_status: null }, row, meta('hidden'))).toBe(1);
   });
 
   it('carries no betting vocabulary', () => {

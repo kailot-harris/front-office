@@ -19,8 +19,8 @@
  *   (a 2- or 3-point score change), reported once it reaches DROUGHT_MIN_SEC.
  */
 import type { LivePlay } from '@/lib/live/espnAdapter';
-import { liveHomeWp } from '@/components/fo-shared/live/wp/nbaLiveWp';
-import { isTurnover, livePossessionStates, owner, playSide, possessionPoints, type PossessionContext, type PossessionState } from '@/lib/live/possession';
+import { NBA_WP_MODEL, nbaModelInputs } from '@/lib/flow/nbaFlow';
+import { isTurnover, livePossessionStates, owner, playSide, type PossessionContext, type PossessionState } from '@/lib/live/possession';
 import { gameSecondsAt } from '@/lib/live/liveClock';
 
 export const SWING_COUNT = 5;
@@ -189,7 +189,9 @@ export function defensivePlays(
 /**
  * Home win probability after each play (and before the first), possession-aware when ctx is
  * given. Null when the shared model gives no figure for any play (a missing margin or sigma):
- * a series with holes is not drawn or ranked, and nothing is filled in.
+ * a series with holes is not drawn or ranked, and nothing is filled in. The inputs and the
+ * model are the ones the flow archive uses (lib/flow/nbaFlow.ts, the shared flow layer), so
+ * the live view and the archived game flow show the same number for the same play.
  */
 export function playWps(
   sorted: readonly LivePlay[],
@@ -198,21 +200,17 @@ export function playWps(
   ctx?: PossessionContext | null,
 ): WpSeries | null {
   const states: PossessionState[] = ctx ? livePossessionStates(sorted, ctx.homeId, ctx.awayId) : sorted.map(() => 'none');
-  const tip = liveHomeWp({ state: 'in', lead: 0, period: 1, clockSec: 720, margin, sigma });
+  const tip = NBA_WP_MODEL.homeWp({ state: 'in', lead: 0, period: 1, clockSec: 720, margin, sigma });
   if (tip == null) return null;
+  const inputs = nbaModelInputs(
+    sorted.map((p) => ({ type: p.type, side: ctx ? playSide(p, ctx.homeId, ctx.awayId) : null, shooting: p.shooting, scoring: p.scoring, homeScore: p.homeScore, awayScore: p.awayScore, period: p.period, clockSec: p.clockSec })),
+    margin,
+    sigma,
+    ctx ? ctx.params : null,
+  );
   const wps: number[] = [];
-  for (let i = 0; i < sorted.length; i++) {
-    const p = sorted[i];
-    const wp = liveHomeWp({
-      state: 'in',
-      lead: p.homeScore - p.awayScore,
-      period: p.period,
-      clockSec: p.clockSec,
-      margin,
-      sigma,
-      // Without the possession context the term is not used (score only).
-      possessionPoints: ctx ? possessionPoints(states[i], ctx.params) : undefined,
-    });
+  for (const input of inputs) {
+    const wp = NBA_WP_MODEL.homeWp(input);
     if (wp == null) return null;
     wps.push(wp);
   }

@@ -31,6 +31,8 @@ import {
 import { useGameDetailFetch } from '@/components/gameDetail/useGameDetailFetch';
 import { GameFlowTab } from '@/components/flow/GameFlowTab';
 import { LiveResultStrip } from '@/components/live/LiveResultStrip';
+import { ModelReasonsBlock } from '@/components/fo-shared/ModelReasons';
+import { nbaModelReasons } from '@/lib/modelReasons';
 
 export const BASIS_LABEL: Record<ProjectionBasis, { short: string; tone: string }> = {
   logged_model_margin: {
@@ -78,6 +80,19 @@ function consumeFlowSectionParam(): boolean {
   return true;
 }
 
+/**
+ * True when the URL asks for the "Why the model said this" block (?section=why, the landing
+ * page's example link, front-office#320). Removes the param, like consumeFlowSectionParam.
+ */
+function consumeWhySectionParam(): boolean {
+  if (typeof window === 'undefined') return false;
+  const url = new URL(window.location.href);
+  if (url.searchParams.get('section') !== 'why') return false;
+  url.searchParams.delete('section');
+  window.history.replaceState(window.history.state, '', url.toString());
+  return true;
+}
+
 const tabClass = (active: boolean) =>
   `px-3 py-2 text-xs font-bold uppercase tracking-wider border-b-2 transition-colors whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-accent-400 ${
     active
@@ -112,7 +127,11 @@ export const GamePanel: React.FC<GamePanelProps> = ({ matchup, slateLabel }) => 
       : null;
   // Attribution fetched from explainability/<game_id>.json is keyed by game so a
   // previous game's payload can never render under the next game's header.
-  const { detail, source, explFile, loading, error, retry } = useGameDetailFetch(gameId, fetchKind);
+  const { detail, generatedAt, source, explFile, loading, error, retry } = useGameDetailFetch(gameId, fetchKind);
+  const [scrollToWhy, setScrollToWhy] = useState(false);
+  useEffect(() => {
+    setScrollToWhy(consumeWhySectionParam());
+  }, [gameId]);
   const isPreliminaryBox = Boolean(source && source.endsWith('_preliminary'));
 
   // The retry button disappears while the file reloads; keep focus inside the panel.
@@ -206,6 +225,20 @@ export const GamePanel: React.FC<GamePanelProps> = ({ matchup, slateLabel }) => 
     hasBoxScoreData && detail?.context_splits && detail.context_splits.length > 0,
   );
   const missingBoxMessage = missingBoxMessageFor(isCompleted);
+  const modelReasons = nbaModelReasons({
+    gameId,
+    generatedAt,
+    homeTeam: matchup.home_team,
+    awayTeam: matchup.away_team,
+    explainability,
+  });
+
+  // ?section=why: once the file is in, bring the block into view inside the panel.
+  useEffect(() => {
+    if (!scrollToWhy || isLoading) return;
+    rootRef.current?.querySelector<HTMLElement>('#why-the-model')?.scrollIntoView?.({ block: 'start' });
+    setScrollToWhy(false);
+  }, [scrollToWhy, isLoading]);
 
   const teamRow = (
     side: 'Away' | 'Home',
@@ -335,6 +368,9 @@ export const GamePanel: React.FC<GamePanelProps> = ({ matchup, slateLabel }) => 
           </span>
         )}
       </div>
+
+      {/* Why the model said this (front-office#320): the shared block: the main forecast's points first, then the explainer model's SHAP factors */}
+      {!isLoading && <ModelReasonsBlock reasons={modelReasons} methodologyHref="/methodology" />}
 
       {/* Section tabs: one row that scrolls sideways */}
       {showSectionTabs && (

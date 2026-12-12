@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { GameAwardsCard, AWARD_LABELS, NO_WINNER_MESSAGE } from '@/components/flow/GameAwardsCard';
 import { AWARDS_UNAVAILABLE_MESSAGE } from '@/lib/flow/awards';
-import type { FlowArchive, FlowPlay } from '@/lib/flow/archiveSchema';
+import type { FlowArchive, FlowPlay } from '@/lib/flow/nbaFlow';
 
 type Who = [id: string, name: string, side: 'home' | 'away' | null];
 

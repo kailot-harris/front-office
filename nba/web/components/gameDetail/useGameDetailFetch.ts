@@ -145,8 +145,13 @@ export function useGameDetailFetch(
 
           const raw: unknown = await res.json();
           const payload = unwrapExplainabilityEnvelope(raw, gameId);
+          // Kept for the "Why the model said this" block's date line (front-office#320).
+          const genAt = typeof (raw as { generated_at?: unknown }).generated_at === 'string'
+            ? (raw as { generated_at: string }).generated_at
+            : null;
           if (!cancelled) {
             setExplFile({ gameId, data: payload });
+            setGeneratedAt(genAt);
             setLoading(false);
           }
         }
