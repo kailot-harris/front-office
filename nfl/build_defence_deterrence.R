@@ -38,6 +38,15 @@
 #     0.5 minimum, "hidden" (value withheld) otherwise. Percentile, z-score and rank are given
 #     for ranked figures only, among ranked teams.
 #
+#   Coarser groupings (front-office#358, NF-1b): each family is also grouped by pass direction
+#     alone, pass depth alone, run direction alone and inside against outside runs
+#     (DETERRENCE_VIEWS in config.R), each through the same comparison, intervals and
+#     reliability check. Contest is also pooled across the grid's cells and across the lanes
+#     (each play still compared with its own offence in its own cell). The published file
+#     reports tier counts per grouping, the games each minimum takes, the default grouping per
+#     family (finest where most figures are shown) and whether pooling contest helps. The 6-cell
+#     grid and 7 lanes stay as the detail view.
+#
 #   Season: CURRENT_SEASON only (exact single-season cache CACHE_DNA_PBP, refreshed by
 #     Stage 14.1). No earlier season enters any displayed number or the reliability curves.
 #
@@ -72,9 +81,28 @@ deter_classify_run_lane <- function(run_location, run_gap) {
   out
 }
 
+deter_classify_run_io <- function(run_location, run_gap) {
+  loc <- tolower(trimws(as.character(run_location)))
+  gap <- tolower(trimws(as.character(run_gap)))
+  out <- rep(NA_character_, length(loc))
+  out[!is.na(loc) & loc == "middle"] <- "inside"
+  side <- !is.na(loc) & !is.na(gap) & loc %in% c("left", "right")
+  out[side & gap %in% DETERRENCE_RUN_INSIDE_GAPS] <- "inside"
+  out[side & gap %in% DETERRENCE_RUN_OUTSIDE_GAPS] <- "outside"
+  out
+}
+
+deter_classify_one <- function(x, allowed) {
+  v <- tolower(trimws(as.character(x)))
+  ifelse(!is.na(v) & v %in% allowed, v, NA_character_)
+}
+
 # ------------------------------------------------------------------------------
-# 2. Play preparation (pure): one row per classified play
+# 2. Play preparation (pure): one row per play with a category in at least one grouping
 # ------------------------------------------------------------------------------
+# Each grouping of DETERRENCE_VIEWS has its own column (NA when the play has no category in it):
+# pass_grid needs both pass_location and pass_length; pass_direction / pass_depth need only
+# their own field; likewise for runs. `cat` keeps the finest category (cell or lane).
 deter_prepare_plays <- function(pbp, season, teams = names(NFL_TEAMS)) {
   need <- c("season", "game_id", "week", "play_id", "posteam", "defteam", "play_type",
             "pass_location", "pass_length", "air_yards", "run_location", "run_gap",
@@ -85,10 +113,18 @@ deter_prepare_plays <- function(pbp, season, teams = names(NFL_TEAMS)) {
   two_pt <- !is.na(p$two_point_attempt) & p$two_point_attempt == 1
   p <- p[!two_pt & !is.na(p$posteam) & !is.na(p$defteam) & p$play_type %in% c("pass", "run"), , drop = FALSE]
   scr <- !is.na(p$qb_scramble) & p$qb_scramble == 1
-  cell <- ifelse(p$play_type == "pass", deter_classify_pass_cell(p$pass_location, p$pass_length), NA_character_)
-  lane <- ifelse(p$play_type == "run" & !scr, deter_classify_run_lane(p$run_location, p$run_gap), NA_character_)
-  p$family <- ifelse(!is.na(cell), "pass", ifelse(!is.na(lane), "run", NA_character_))
-  p$cat <- ifelse(!is.na(cell), cell, lane)
+  is_pass <- p$play_type == "pass"
+  is_run <- p$play_type == "run" & !scr
+  p$pass_grid <- ifelse(is_pass, deter_classify_pass_cell(p$pass_location, p$pass_length), NA_character_)
+  p$pass_direction <- ifelse(is_pass, deter_classify_one(p$pass_location, DETERRENCE_PASS_DIRECTION_CATS), NA_character_)
+  p$pass_depth <- ifelse(is_pass, deter_classify_one(p$pass_length, DETERRENCE_PASS_DEPTH_CATS), NA_character_)
+  p$run_lanes <- ifelse(is_run, deter_classify_run_lane(p$run_location, p$run_gap), NA_character_)
+  p$run_direction <- ifelse(is_run, deter_classify_one(p$run_location, DETERRENCE_RUN_DIRECTION_CATS), NA_character_)
+  p$run_inside_outside <- ifelse(is_run, deter_classify_run_io(p$run_location, p$run_gap), NA_character_)
+  any_pass <- !is.na(p$pass_grid) | !is.na(p$pass_direction) | !is.na(p$pass_depth)
+  any_run <- !is.na(p$run_lanes) | !is.na(p$run_direction) | !is.na(p$run_inside_outside)
+  p$family <- ifelse(any_pass, "pass", ifelse(any_run, "run", NA_character_))
+  p$cat <- ifelse(!is.na(p$pass_grid), p$pass_grid, p$run_lanes)
   p <- p[!is.na(p$family), , drop = FALSE]
   dropped_missing <- sum(is.na(p$success) | is.na(p$epa))
   p <- p[!is.na(p$success) & !is.na(p$epa), , drop = FALSE]
@@ -97,6 +133,13 @@ deter_prepare_plays <- function(pbp, season, teams = names(NFL_TEAMS)) {
   p <- p[order(p$week, p$game_id, p$play_id), , drop = FALSE]
   attr(p, "dropped_missing_success_or_epa") <- dropped_missing
   p
+}
+
+# Plays of one grouping, with `cat` set to that grouping's category.
+deter_view_plays <- function(plays, view_id) {
+  v <- plays[!is.na(plays[[view_id]]), , drop = FALSE]
+  v$cat <- v[[view_id]]
+  v
 }
 
 # ------------------------------------------------------------------------------
@@ -162,6 +205,20 @@ deter_shift <- function(m, stat) {
          epa_per_play = m$epa_obs - m$epa_exp)
 }
 DETER_STATS <- c("deterrence", "success_rate", "epa_per_play")
+DETER_CONTEST_STATS <- c("success_rate", "epa_per_play")
+
+# Contest pooled across every cell (front-office#358): one success-rate and one EPA shift per
+# defence, from all its opponent plays. Each play is still compared with its own offence in its
+# own cell, so the pooled figure is the play-weighted mean of the cell shifts (the cell mix is
+# held as it was against this defence). Deterrence has no pooled form (shares sum to 100).
+DETER_POOLED_CAT <- "all"
+deter_pooled <- function(m) {
+  a <- m$plays; N <- sum(a)
+  wm <- function(v) if (N > 0) sum(a[a > 0] * v[a > 0]) / N else NA_real_
+  data.frame(cat = DETER_POOLED_CAT, plays = N, total = N, share_obs = 1, share_exp = 1,
+             sr_obs = wm(m$sr_obs), sr_exp = wm(m$sr_exp), epa_obs = wm(m$epa_obs), epa_exp = wm(m$epa_exp),
+             stringsAsFactors = FALSE)
+}
 
 # ------------------------------------------------------------------------------
 # 4. Reliability (study method)
@@ -181,12 +238,13 @@ deter_halves <- function(dp) {
 deter_reliability_curve <- function(fam, tot, bases, cat, stat, unit, grid, min_teams, n_boot, seed) {
   teams <- tot$teams; cats <- tot$cats
   halves <- lapply(teams, function(t) deter_halves(fam[fam$defteam == t, , drop = FALSE]))
+  pooled <- identical(cat, DETER_POOLED_CAT)
   value_at <- function(h, ti, n) {
     if (unit == "cell") h <- h[h$cat == cat, , drop = FALSE]
     if (!is.finite(n)) n <- nrow(h)
     if (nrow(h) < n || n == 0) return(NA_real_)
     m <- deter_measures(h[seq_len(n), , drop = FALSE], bases[[ti]], teams, cats)
-    deter_shift(m[m$cat == cat, ], stat)
+    if (pooled) deter_shift(deter_pooled(m), stat) else deter_shift(m[m$cat == cat, ], stat)
   }
   set.seed(seed)
   draws <- replicate(n_boot, sample.int(length(teams), replace = TRUE))
@@ -239,10 +297,14 @@ deter_tier <- function(units, min_early, min_ranked, full_r_sb) {
 }
 
 # ------------------------------------------------------------------------------
-# 5. Build one family (pass or run)
+# 5. Build one grouping (a view of DETERRENCE_VIEWS)
 # ------------------------------------------------------------------------------
-deter_build_family <- function(plays, family, cats, n_boot, seed, grid_family, grid_cell, min_teams) {
-  fam <- plays[plays$family == family, , drop = FALSE]
+# prefix: measure ids are "<prefix>.<category>.<stat>"; the 6-cell grid and 7 lanes keep the
+# family as prefix ("pass.short_left.deterrence"), coarser views use their view id.
+# pooled = TRUE also builds contest pooled across all the view's categories (category "all").
+deter_build_view <- function(plays, view_id, family, cats, n_boot, seed, grid_family, grid_cell, min_teams,
+                             prefix = view_id, pooled = FALSE) {
+  fam <- deter_view_plays(plays, view_id)
   teams <- names(NFL_TEAMS)
   tot <- deter_totals(fam, cats, teams)
   bases <- lapply(seq_along(teams), function(i) deter_baseline_excluding(tot, i))
@@ -256,42 +318,63 @@ deter_build_family <- function(plays, family, cats, n_boot, seed, grid_family, g
     gi <- match(dp$game_id, games)
     boots <- lapply(DETER_STATS, function(s) matrix(NA_real_, n_boot, length(cats)))
     names(boots) <- DETER_STATS
+    bootsp <- lapply(DETER_CONTEST_STATS, function(s) matrix(NA_real_, n_boot, 1L))
+    names(bootsp) <- DETER_CONTEST_STATS
     for (b in seq_len(n_boot)) {
       mult <- tabulate(sample.int(length(games), replace = TRUE), length(games))
       mb <- deter_measures(dp, bases[[ti]], teams, cats, w = mult[gi])
       for (s in DETER_STATS) boots[[s]][b, ] <- deter_shift(mb, s)
+      if (pooled) { mpb <- deter_pooled(mb); for (s in DETER_CONTEST_STATS) bootsp[[s]][b, 1] <- deter_shift(mpb, s) }
     }
     air <- tapply(as.numeric(dp$air_yards), dp$cat, function(v) mean(v, na.rm = TRUE))
-    list(team = teams[ti], games = length(games), m = m, boots = boots, air = air)
+    list(team = teams[ti], games = length(games), m = m, boots = boots, air = air,
+         mp = if (pooled) deter_pooled(m) else NULL, bootsp = if (pooled) bootsp else NULL)
   })
 
+  unit_label <- function(unit, cat) {
+    what <- if (family == "pass") "passes" else "runs"
+    if (unit == "family") sprintf("opponent %s plays (all %s in this grouping)", family, what)
+    else sprintf("opponent plays in this %s", if (family == "pass") "pass group" else "run group")
+  }
   # Reliability curves per category x statistic.
   rel <- list()
-  for (cat in cats) for (s in DETER_STATS) {
-    unit <- if (s == "deterrence") "family" else "cell"
+  add_rel <- function(cat, s, unit) {
     grid <- if (unit == "family") grid_family else grid_cell
-    rel[[paste(family, cat, s, sep = ".")]] <- c(
-      list(measure_id = paste(family, cat, s, sep = "."), family = family, category = cat, stat = s,
-           unit = if (unit == "family") sprintf("opponent %s plays (all %s)", family, if (family == "pass") "cells" else "lanes")
-                  else sprintf("opponent plays in this %s", if (family == "pass") "cell" else "lane")),
+    mid <- paste(prefix, cat, s, sep = ".")
+    rel[[mid]] <<- c(
+      list(measure_id = mid, view = view_id, family = family, category = cat, stat = s, unit = unit_label(unit, cat)),
       deter_reliability_curve(fam, tot, bases, cat, s, unit, grid, min_teams, n_boot, seed))
   }
-  list(fam = fam, tot = tot, per_team = per_team, rel = rel)
+  for (cat in cats) for (s in DETER_STATS) add_rel(cat, s, if (s == "deterrence") "family" else "cell")
+  if (pooled) for (s in DETER_CONTEST_STATS) add_rel(DETER_POOLED_CAT, s, "family")
+  list(view = view_id, family = family, prefix = prefix, cats = cats, pooled = pooled,
+       fam = fam, tot = tot, per_team = per_team, rel = rel)
+}
+
+# Back-compatible wrapper: the 6-cell grid ("pass") or the 7 lanes ("run").
+deter_build_family <- function(plays, family, cats, n_boot, seed, grid_family, grid_cell, min_teams) {
+  deter_build_view(plays, if (family == "pass") "pass_grid" else "run_lanes", family, cats, n_boot, seed,
+                   grid_family, grid_cell, min_teams, prefix = family)
 }
 
 deter_round <- function(x, d) if (is.null(x) || length(x) == 0 || !is.finite(x)) NULL else round(x, d)
 
-# Assemble the published figures for one family into per-team lists.
-deter_publish_family <- function(b, cats, family) {
+# Assemble the published figures for one grouping into per-team lists:
+# fig[[team]][[category]][[stat]]. With pooled = TRUE, the single pooled contest category.
+deter_publish_family <- function(b, cats = b$cats, prefix = b$prefix, pooled = FALSE) {
   digits <- c(deterrence = 1, success_rate = 1, epa_per_play = 3)
+  stats <- if (pooled) DETER_CONTEST_STATS else DETER_STATS
+  if (pooled) cats <- DETER_POOLED_CAT
+  get_m <- function(p) if (pooled) p$mp else p$m
+  get_boot <- function(p, s, ci) if (pooled) p$bootsp[[s]][, 1] else p$boots[[s]][, ci]
   teams <- vapply(b$per_team, function(p) p$team, character(1))
   # Tiers and values, then percentile / z / rank among ranked teams per measure.
   fig <- list()
-  for (ci in seq_along(cats)) for (s in DETER_STATS) {
-    mid <- paste(family, cats[ci], s, sep = ".")
+  for (ci in seq_along(cats)) for (s in stats) {
+    mid <- paste(prefix, cats[ci], s, sep = ".")
     rl <- b$rel[[mid]]
-    vals <- vapply(b$per_team, function(p) deter_shift(p$m[ci, ], s), numeric(1))
-    units <- vapply(b$per_team, function(p) if (s == "deterrence") p$m$total[ci] else p$m$plays[ci], numeric(1))
+    vals <- vapply(b$per_team, function(p) deter_shift(get_m(p)[ci, ], s), numeric(1))
+    units <- vapply(b$per_team, function(p) if (s == "deterrence" || pooled) get_m(p)$total[ci] else get_m(p)$plays[ci], numeric(1))
     tiers <- vapply(units, deter_tier, character(1), min_early = rl$early$min_sample, min_ranked = rl$ranked$min_sample,
                     full_r_sb = rl$full_season$r_sb)
     tiers[!is.finite(vals)] <- "hidden"
@@ -304,10 +387,10 @@ deter_publish_family <- function(b, cats, family) {
       rank[rk] <- rank(-v, ties.method = "min")
     }
     for (ti in seq_along(teams)) {
-      p <- b$per_team[[ti]]
-      ci95 <- unname(quantile(p$boots[[s]][, ci], c(0.025, 0.975), na.rm = TRUE))
-      obs <- switch(s, deterrence = 100 * p$m$share_obs[ci], success_rate = 100 * p$m$sr_obs[ci], epa_per_play = p$m$epa_obs[ci])
-      expd <- switch(s, deterrence = 100 * p$m$share_exp[ci], success_rate = 100 * p$m$sr_exp[ci], epa_per_play = p$m$epa_exp[ci])
+      p <- b$per_team[[ti]]; m <- get_m(p)
+      ci95 <- unname(quantile(get_boot(p, s, ci), c(0.025, 0.975), na.rm = TRUE))
+      obs <- switch(s, deterrence = 100 * m$share_obs[ci], success_rate = 100 * m$sr_obs[ci], epa_per_play = m$epa_obs[ci])
+      expd <- switch(s, deterrence = 100 * m$share_exp[ci], success_rate = 100 * m$sr_exp[ci], epa_per_play = m$epa_exp[ci])
       shown <- tiers[ti] != "hidden"
       d <- digits[[s]]
       fig[[teams[ti]]][[cats[ci]]][[s]] <- list(
@@ -328,8 +411,7 @@ deter_publish_family <- function(b, cats, family) {
 
 deter_reliability_json <- function(rel) {
   lapply(unname(rel), function(r) {
-    tc <- NULL
-    list(measure_id = r$measure_id, family = r$family, category = r$category, stat = r$stat, unit = r$unit,
+    list(measure_id = r$measure_id, view = r$view, family = r$family, category = r$category, stat = r$stat, unit = r$unit,
          full_season = lapply(r$full_season, function(x) if (is.numeric(x) && length(x) == 1 && !is.finite(x)) NULL else if (is.numeric(x)) round(x, 3) else x),
          min_sample_early_read = r$early$min_sample, min_sample_early_read_interval = c(r$early$lo, r$early$hi),
          early_read_not_reached_share = round(r$early$share_of_resamples_not_reached, 3),
@@ -342,10 +424,98 @@ deter_reliability_json <- function(rel) {
 }
 
 # ------------------------------------------------------------------------------
-# 6. Stage entry point
+# 6. Qualification summary and page default (front-office#358)
+# ------------------------------------------------------------------------------
+# Games a sample minimum takes: the minimum divided by the median plays per game across
+# defences for that unit (all plays in the grouping for deterrence and pooled contest, plays in
+# the category for contest), rounded up. NULL when the curve never reaches the bar.
+deter_games_for <- function(min_sample, per_game) {
+  if (is.null(min_sample) || !is.finite(per_game) || per_game <= 0) NULL else as.integer(ceiling(min_sample / per_game))
+}
+
+# One row per measure of a built view: tier counts across the 32 defences, full-season
+# agreement, minimum samples and the games they take.
+deter_measure_summary <- function(b, fig, pooled = FALSE) {
+  cats <- if (pooled) DETER_POOLED_CAT else b$cats
+  stats <- if (pooled) DETER_CONTEST_STATS else DETER_STATS
+  out <- list()
+  for (ci in seq_along(cats)) for (s in stats) {
+    mid <- paste(b$prefix, cats[ci], s, sep = ".")
+    r <- b$rel[[mid]]
+    tiers <- vapply(fig, function(tm) tm[[cats[ci]]][[s]]$tier, character(1))
+    per_game <- stats::median(vapply(b$per_team, function(p) {
+      m <- if (pooled) p$mp else p$m
+      (if (s == "deterrence" || pooled) m$total[ci] else m$plays[ci]) / max(p$games, 1)
+    }, numeric(1)))
+    out[[length(out) + 1]] <- list(
+      measure_id = mid, view = b$view, family = b$family, category = cats[ci], stat = s,
+      ranked = sum(tiers == "ranked"), early_read = sum(tiers == "early_read"), hidden = sum(tiers == "hidden"),
+      full_season_r_sb = deter_round(r$full_season$r_sb, 3),
+      median_sample_per_game = round(per_game, 2),
+      min_sample_early_read = r$early$min_sample, games_early_read = deter_games_for(r$early$min_sample, per_game),
+      min_sample_ranked = r$ranked$min_sample, games_ranked = deter_games_for(r$ranked$min_sample, per_game))
+  }
+  out
+}
+
+# Tier counts over a whole view (all teams x categories x statistics).
+deter_view_summary <- function(view_id, spec, measures) {
+  mine <- Filter(function(m) identical(m$view, view_id) && !identical(m$category, DETER_POOLED_CAT), measures)
+  sm <- function(k) sum(vapply(mine, function(m) m[[k]], numeric(1)))
+  det <- Filter(function(m) m$stat == "deterrence", mine)
+  figures <- sm("ranked") + sm("early_read") + sm("hidden")
+  det_n <- sum(vapply(det, function(m) m$ranked + m$early_read + m$hidden, numeric(1)))
+  det_shown <- sum(vapply(det, function(m) m$ranked + m$early_read, numeric(1)))
+  list(id = view_id, family = spec$family, label = spec$label, detail = isTRUE(spec$detail), categories = spec$cats,
+       figures = figures, ranked = sm("ranked"), early_read = sm("early_read"), hidden = sm("hidden"),
+       shown_share = round((sm("ranked") + sm("early_read")) / max(figures, 1), 3),
+       deterrence_shown_share = round(det_shown / max(det_n, 1), 3))
+}
+
+# Default view per family: the finest grouping (most categories; config order breaks ties)
+# where most figures are shown (shown_share > 0.5). If none qualifies, the grouping with the
+# largest shown share (ties: more ranked figures, then finer), flagged majority_shown = FALSE.
+deter_pick_default <- function(view_rows, family) {
+  rows <- Filter(function(v) v$family == family, view_rows)
+  ord <- order(-vapply(rows, function(v) length(v$categories), numeric(1)), seq_along(rows))
+  rows <- rows[ord]
+  hit <- Filter(function(v) v$shown_share > 0.5, rows)
+  if (length(hit)) return(list(view = hit[[1]]$id, majority_shown = TRUE, shown_share = hit[[1]]$shown_share))
+  ord2 <- order(-vapply(rows, function(v) v$shown_share, numeric(1)), -vapply(rows, function(v) v$ranked, numeric(1)), seq_along(rows))
+  best <- rows[[ord2[1]]]
+  list(view = best$id, majority_shown = FALSE, shown_share = best$shown_share)
+}
+
+# Does pooling contest across cells help? Compare, per family and contest statistic, the pooled
+# figure's agreement and tier counts with the best single cell of the detail view.
+deter_pooling_summary <- function(measures) {
+  out <- list()
+  for (fam in c("pass", "run")) for (s in DETER_CONTEST_STATS) {
+    pooled <- Filter(function(m) m$family == fam && m$stat == s && identical(m$category, DETER_POOLED_CAT), measures)
+    cells <- Filter(function(m) m$family == fam && m$stat == s && m$view %in% c("pass_grid", "run_lanes") &&
+                      !identical(m$category, DETER_POOLED_CAT), measures)
+    if (!length(pooled)) next
+    p <- pooled[[1]]
+    rsb <- vapply(cells, function(m) if (is.null(m$full_season_r_sb)) NA_real_ else m$full_season_r_sb, numeric(1))
+    out[[length(out) + 1]] <- list(
+      family = fam, stat = s, pooled_measure_id = p$measure_id, pooled_full_season_r_sb = p$full_season_r_sb,
+      pooled_ranked = p$ranked, pooled_early_read = p$early_read, pooled_hidden = p$hidden,
+      pooled_games_early_read = p$games_early_read, pooled_games_ranked = p$games_ranked,
+      cells_median_full_season_r_sb = deter_round(stats::median(rsb, na.rm = TRUE), 3),
+      cells_best_full_season_r_sb = deter_round(suppressWarnings(max(rsb, na.rm = TRUE)), 3),
+      cells_shown_figures = sum(vapply(cells, function(m) m$ranked + m$early_read, numeric(1))),
+      cells_figures = sum(vapply(cells, function(m) m$ranked + m$early_read + m$hidden, numeric(1))),
+      helps = (p$ranked + p$early_read) > 0 &&
+        isTRUE(!is.null(p$full_season_r_sb) && p$full_season_r_sb > suppressWarnings(max(rsb, na.rm = TRUE))))
+  }
+  out
+}
+
+# ------------------------------------------------------------------------------
+# 7. Stage entry point
 # ------------------------------------------------------------------------------
 run_build_defence_deterrence <- function(pbp = NULL, out_path = NULL, n_boot = NULL) {
-  if (!exists("NFL_TEAMS") || !exists("DETERRENCE_PASS_CELLS")) source("config.R")
+  if (!exists("NFL_TEAMS") || !exists("DETERRENCE_VIEWS")) source("config.R")
   out_path <- if (is.null(out_path)) WEB_JSON_DEFENCE_DETERRENCE else out_path
   n_boot <- if (is.null(n_boot)) DETERRENCE_N_BOOT else n_boot
   season <- as.integer(CURRENT_SEASON)
@@ -353,19 +523,30 @@ run_build_defence_deterrence <- function(pbp = NULL, out_path = NULL, n_boot = N
     if (!file.exists(CACHE_DNA_PBP)) stop(sprintf("Current-season play-by-play cache missing: %s (Stage 14.1 refreshes it).", CACHE_DNA_PBP))
     pbp <- readRDS(CACHE_DNA_PBP)
   }
-  cat(sprintf(">>> [DEFENCE DETERRENCE] season %d, %d bootstrap resamples\n", season, n_boot))
+  cat(sprintf(">>> [DEFENSE DETERRENCE] season %d, %d bootstrap resamples\n", season, n_boot))
   plays <- deter_prepare_plays(pbp, season)
   if (!nrow(plays)) stop(sprintf("No classified plays for season %d.", season))
   teams <- names(NFL_TEAMS)
   missing_def <- setdiff(teams, unique(plays$defteam))
-  if (length(missing_def)) stop(sprintf("No plays for defences: %s", paste(missing_def, collapse = ", ")))
+  if (length(missing_def)) stop(sprintf("No plays for defenses: %s", paste(missing_def, collapse = ", ")))
 
-  pass <- deter_build_family(plays, "pass", DETERRENCE_PASS_CELLS, n_boot, DETERRENCE_SEED,
-                             DETERRENCE_GRID_FAMILY_PLAYS, DETERRENCE_GRID_CELL_PLAYS, DETERRENCE_MIN_TEAMS_PER_POINT)
-  run <- deter_build_family(plays, "run", DETERRENCE_RUN_LANES, n_boot, DETERRENCE_SEED + 1L,
-                            DETERRENCE_GRID_FAMILY_PLAYS, DETERRENCE_GRID_CELL_PLAYS, DETERRENCE_MIN_TEAMS_PER_POINT)
-  pf <- deter_publish_family(pass, DETERRENCE_PASS_CELLS, "pass")
-  rf <- deter_publish_family(run, DETERRENCE_RUN_LANES, "run")
+  # Every grouping: the detail views keep the family as measure prefix and also carry contest
+  # pooled across their cells / lanes.
+  built <- list(); figs <- list(); pooled_figs <- list()
+  # Seeds: the grid and lanes keep their #339 seeds (DETERRENCE_SEED, + 1); coarser views follow.
+  seed_order <- c("pass_grid", "run_lanes", setdiff(names(DETERRENCE_VIEWS), c("pass_grid", "run_lanes")))
+  for (vid in names(DETERRENCE_VIEWS)) {
+    spec <- DETERRENCE_VIEWS[[vid]]; vi <- match(vid, seed_order)
+    detail <- isTRUE(spec$detail)
+    built[[vid]] <- deter_build_view(plays, vid, spec$family, spec$cats, n_boot, DETERRENCE_SEED + vi - 1L,
+                                     DETERRENCE_GRID_FAMILY_PLAYS, DETERRENCE_GRID_CELL_PLAYS, DETERRENCE_MIN_TEAMS_PER_POINT,
+                                     prefix = if (detail) spec$family else vid, pooled = detail)
+    figs[[vid]] <- deter_publish_family(built[[vid]])
+    if (detail) pooled_figs[[spec$family]] <- deter_publish_family(built[[vid]], pooled = TRUE)
+    cat(sprintf(">>> [DEFENSE DETERRENCE] built %s\n", vid))
+  }
+  pass <- built$pass_grid; run <- built$run_lanes
+  pf <- figs$pass_grid; rf <- figs$run_lanes
 
   league_rows <- function(fam, cats) {
     lapply(cats, function(k) {
@@ -375,8 +556,14 @@ run_build_defence_deterrence <- function(pbp = NULL, out_path = NULL, n_boot = N
            mean_air_yards = if (all(is.na(x$air_yards))) NULL else round(mean(as.numeric(x$air_yards), na.rm = TRUE), 1))
     })
   }
+  coarse_ids <- names(DETERRENCE_VIEWS)[!vapply(DETERRENCE_VIEWS, function(v) isTRUE(v$detail), logical(1))]
   team_rows <- lapply(seq_along(teams), function(ti) {
     t <- teams[ti]; pp <- pass$per_team[[ti]]; rp <- run$per_team[[ti]]
+    views <- lapply(coarse_ids, function(vid) {
+      b <- built[[vid]]; bp <- b$per_team[[ti]]
+      lapply(seq_along(b$cats), function(ci) c(list(id = b$cats[ci], plays = bp$m$plays[ci]), figs[[vid]][[t]][[b$cats[ci]]]))
+    })
+    names(views) <- coarse_ids
     list(
       team = t, team_name = unname(NFL_TEAMS[[t]]), games = pp$games,
       pass_plays = pp$m$total[1], run_plays = rp$m$total[1],
@@ -388,45 +575,64 @@ run_build_defence_deterrence <- function(pbp = NULL, out_path = NULL, n_boot = N
       run_lanes = lapply(seq_along(DETERRENCE_RUN_LANES), function(ci) {
         k <- DETERRENCE_RUN_LANES[ci]
         c(list(id = k, plays = rp$m$plays[ci]), rf[[t]][[k]])
-      }))
+      }),
+      views = views,
+      pooled_contest = list(
+        pass = c(list(plays = pp$mp$plays), pooled_figs$pass[[t]][[DETER_POOLED_CAT]]),
+        run = c(list(plays = rp$mp$plays), pooled_figs$run[[t]][[DETER_POOLED_CAT]])))
   })
-  rel_all <- c(deter_reliability_json(pass$rel), deter_reliability_json(run$rel))
-  tier_counts <- function(fig) table(factor(unlist(lapply(fig, function(tm) lapply(tm, function(c) lapply(c, `[[`, "tier")))),
-                                            levels = c("ranked", "early_read", "hidden")))
-  qualifies <- lapply(rel_all, function(r) {
-    fig <- if (r$family == "pass") pf else rf
-    tiers <- vapply(fig, function(tm) tm[[r$category]][[r$stat]]$tier, character(1))
-    list(measure_id = r$measure_id, ranked = sum(tiers == "ranked"), early_read = sum(tiers == "early_read"),
-         hidden = sum(tiers == "hidden"))
-  })
+  rel_all <- unlist(lapply(built, function(b) deter_reliability_json(b$rel)), recursive = FALSE)
+  names(rel_all) <- NULL
+  measure_rows <- unlist(lapply(names(built), function(vid) {
+    b <- built[[vid]]
+    c(deter_measure_summary(b, figs[[vid]]),
+      if (b$pooled) deter_measure_summary(b, pooled_figs[[b$family]], pooled = TRUE) else list())
+  }), recursive = FALSE)
+  # Back-compatible per-measure counts (every measure, every grouping).
+  qualifies <- lapply(measure_rows, function(m) list(measure_id = m$measure_id, ranked = m$ranked, early_read = m$early_read, hidden = m$hidden))
+  view_rows <- lapply(names(DETERRENCE_VIEWS), function(vid) deter_view_summary(vid, DETERRENCE_VIEWS[[vid]], measure_rows))
+  default_view <- list(pass = deter_pick_default(view_rows, "pass"), run = deter_pick_default(view_rows, "run"),
+                       rule = "finest grouping (most categories) where more than half of its figures (all defenses, categories and statistics) are shown as ranked or early read; otherwise the grouping with the largest shown share (ties: more ranked figures, then finer)")
+  pooling <- deter_pooling_summary(measure_rows)
 
   payload <- list(
-    schema_version = "1.0",
+    schema_version = "1.1",
     generated_at = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
     season = season,
     through_week = max(plays$week),
     source = "nflverse play-by-play (nflreadr::load_pbp), current season only",
-    issue = "front-office#339",
+    issue = "front-office#339, front-office#358",
     method = list(
       pass_cells = "pass_location (left, middle, right) x pass_length (short, deep); targeted passes with both fields charted",
       run_lanes = "run_location with run_gap (end, tackle, guard each side; middle is one lane); designed runs (no scrambles); two-point tries excluded",
-      deterrence = "share of this defence's opponent plays in the cell, minus those offences' share against every other defence, each opponent weighted by its plays against this defence; percentage points",
-      contest = "opponents' success rate (points) and EPA per play in the cell against this defence, minus the same offences' figures in that cell against every other defence, weighted by each opponent's plays in the cell against this defence",
-      interval = sprintf("game-block bootstrap of the defence's games, %d resamples, percentile 95%%", n_boot),
-      reliability = "split-half method of tools/leader_reliability_study.R (NFL_analytics#229, NBA_analytics#253) on the current season: odd/even games, first n units per half, Pearson across defences, Spearman-Brown to 2n; minimum = first grid point reaching the bar",
+      groupings = list(
+        pass_direction = "pass_location alone (left, middle, right); passes with a charted direction",
+        pass_depth = "pass_length alone (short, deep); passes with a charted depth",
+        run_direction = "run_location alone (left, middle, right); designed runs",
+        run_inside_outside = "inside = middle and the guard gaps; outside = the tackle and end gaps; designed runs with a recorded gap or middle"),
+      deterrence = "share of this defense's opponent plays in the cell, minus those offenses' share against every other defense, each opponent weighted by its plays against this defense; percentage points",
+      contest = "opponents' success rate (points) and EPA per play in the cell against this defense, minus the same offenses' figures in that cell against every other defense, weighted by each opponent's plays in the cell against this defense",
+      pooled_contest = "contest over all of a defense's opponent plays in the grid (or lanes): each play still compared with its own offense in its own cell, so the figure is the play-weighted mean of the cell shifts",
+      interval = sprintf("game-block bootstrap of the defense's games, %d resamples, percentile 95%%", n_boot),
+      reliability = "split-half method of tools/leader_reliability_study.R (NFL_analytics#229, NBA_analytics#253) on the current season: odd/even games, first n units per half, Pearson across defenses, Spearman-Brown to 2n; minimum = first grid point reaching the bar",
       tier_rule = list(ranked_at = DETERRENCE_RANK_AT, early_read_at = DETERRENCE_EARLY_AT,
-                       note = "ranked: full-season split-half agreement >= 0.7 and the sample reaches the 0.7 minimum (percentile, z-score, rank given); early_read: agreement >= 0.5 and the sample reaches the 0.5 minimum (shown greyed, unranked); hidden: value withheld"),
-      percentile = "among ranked defences for that figure; 100 = largest positive shift",
+                       note = "ranked: full-season split-half agreement >= 0.7 and the sample reaches the 0.7 minimum (percentile, z-score, rank given); early_read: agreement >= 0.5 and the sample reaches the 0.5 minimum (shown grayed, unranked); hidden: value withheld"),
+      games = "games for a minimum = the minimum sample divided by the median plays per game across defenses for that unit, rounded up",
+      percentile = "among ranked defenses for that figure; 100 = largest positive shift",
       dropped_plays_missing_success_or_epa = attr(plays, "dropped_missing_success_or_epa")),
     limits = c(
       "Cells and lanes come from charted direction and depth, not field coordinates.",
       "There is no information on where defenders lined up, so no shift is tied to any defender or alignment.",
-      "Shifts describe what opponents did against this defence; they do not show why.",
-      "Game situation (score, down, distance) is not adjusted for beyond comparing the same offences."),
+      "Shifts describe what opponents did against this defense; they do not show why.",
+      "Game situation (score, down, distance) is not adjusted for beyond comparing the same offenses."),
+    views = view_rows,
+    default_view = default_view,
+    pooling = pooling,
     reliability = list(
       settings = list(min_teams_per_point = DETERRENCE_MIN_TEAMS_PER_POINT, n_boot = n_boot, seed = DETERRENCE_SEED,
                       grid_family_plays_per_half = DETERRENCE_GRID_FAMILY_PLAYS, grid_cell_plays_per_half = DETERRENCE_GRID_CELL_PLAYS),
       qualifies = qualifies,
+      summary = measure_rows,
       measures = rel_all),
     league = list(pass_cells = league_rows(pass$fam, DETERRENCE_PASS_CELLS), run_lanes = league_rows(run$fam, DETERRENCE_RUN_LANES)),
     teams = team_rows)
@@ -435,8 +641,9 @@ run_build_defence_deterrence <- function(pbp = NULL, out_path = NULL, n_boot = N
   tmp <- paste0(out_path, ".tmp")
   writeLines(toJSON(payload, auto_unbox = TRUE, null = "null", na = "null", digits = NA, pretty = FALSE), tmp, useBytes = TRUE)
   file.rename(tmp, out_path)
-  q <- do.call(rbind, lapply(qualifies, as.data.frame))
-  cat(sprintf(">>> [DEFENCE DETERRENCE] wrote %s (%d teams); measures with any ranked team: %d of %d; any early read: %d\n",
-              out_path, length(team_rows), sum(q$ranked > 0), nrow(q), sum(q$early_read > 0)))
+  for (v in view_rows) cat(sprintf(">>> [DEFENSE DETERRENCE] %-20s figures %4d  ranked %4d  early %4d  hidden %4d  shown %.3f\n",
+                                   v$id, v$figures, v$ranked, v$early_read, v$hidden, v$shown_share))
+  cat(sprintf(">>> [DEFENSE DETERRENCE] wrote %s (%d teams); default pass view %s, run view %s\n",
+              out_path, length(team_rows), default_view$pass$view, default_view$run$view))
   invisible(payload)
 }

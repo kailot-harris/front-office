@@ -2,9 +2,13 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { TeamPageLayout, type TeamPageSection } from '@/components/fo-shared/TeamPageLayout';
+import { FollowButton } from '@/components/fo-shared/FollowButton';
+import { ModelVsRealitySection } from '@/components/fo-shared/ModelVsReality';
+import { ledgerGameHref, teamModelVsReality } from '@/lib/teamModelVsReality';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import { DataStamp } from '@/components/DataStamp';
+import { LiveResultStrip } from '@/components/live/LiveResultStrip';
 import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
 import { PlayerName } from '@/components/playerDetail/PlayerName';
 import { WNBA_TEAMS_METADATA } from '@/lib/teams';
@@ -136,12 +140,23 @@ function ScheduleTable({ caption, games }: { caption: string; games: TeamSchedul
   );
 }
 
-function ScheduleSection({ games, generatedAt }: { games: TeamScheduleGame[]; generatedAt: string | null }) {
+function ScheduleSection({ team, games, generatedAt }: { team: string; games: TeamScheduleGame[]; generatedAt: string | null }) {
   const played = games.filter((g) => g.is_completed).reverse();
   const upcoming = games.filter((g) => !g.is_completed);
   return (
     <div className="space-y-4">
       <DataStamp generatedAt={generatedAt} source="ESPN schedules and box scores via wehoop" />
+      {/* Live scores and not-yet-published finals for today's games (front-office#351). */}
+      <LiveResultStrip
+        testId="team-live-results"
+        games={upcoming.map((g) => ({
+          game_id: g.game_id,
+          game_date: g.game_date,
+          home_team: g.home ? team : g.opponent,
+          away_team: g.home ? g.opponent : team,
+          predicted_winner: g.predicted_winner,
+        }))}
+      />
       {upcoming.length > 0 ? <ScheduleTable caption="Upcoming" games={upcoming} /> : null}
       {played.length > 0 ? <ScheduleTable caption="Results, latest first" games={played} /> : null}
     </div>
@@ -251,7 +266,7 @@ export default function TeamPage({ params }: { params: { team: string } }) {
     sections.push({
       id: 'schedule',
       title: 'Schedule and results',
-      content: <ScheduleSection games={data.schedule} generatedAt={data.scheduleGeneratedAt} />,
+      content: <ScheduleSection team={team} games={data.schedule} generatedAt={data.scheduleGeneratedAt} />,
     });
   }
   if (data.roster) {
@@ -262,6 +277,23 @@ export default function TeamPage({ params }: { params: { team: string } }) {
   }
   if (data.coach) {
     sections.push({ id: 'coach', title: 'Coaching staff', content: <CoachSection coach={data.coach} /> });
+  }
+
+  // Model vs reality (front-office#300, SB-7): forecast ledger only; absent below 10 games.
+  const mvr = teamModelVsReality(team);
+  if (mvr) {
+    sections.push({
+      id: 'model-vs-reality',
+      title: 'Model vs reality',
+      content: (
+        <ModelVsRealitySection
+          stats={mvr}
+          teamName={name}
+          gameHref={ledgerGameHref}
+          teamLabel={(t) => <TeamLink team={t}>{teamFullName(t)}</TeamLink>}
+        />
+      ),
+    });
   }
 
   return (
@@ -275,6 +307,10 @@ export default function TeamPage({ params }: { params: { team: string } }) {
           <>
             {p ? <span>{p.conference}ern Conference</span> : null}
             <DataStamp generatedAt={data.standingGeneratedAt} source="ESPN box scores and schedules via wehoop" />
+            {/* My Teams (front-office#315): saved in this browser only; renders "Follow" until hydrated. */}
+            <div className="mt-2">
+              <FollowButton sport="wnba" team={team} teamName={name} />
+            </div>
           </>
         }
         sections={sections}

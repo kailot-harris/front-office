@@ -19,6 +19,7 @@ import {
   dnaIsEmpty,
   type PlayerPayloads,
 } from '@/components/playerDetail/playerDetailData';
+import { ScoreViewProvider } from '@/components/fo-shared/ScoreViewContext';
 import { PlayerDetailPanel, PlayerPanelBody } from '@/components/playerDetail/PlayerPanel';
 import { PlayerName, playerPanelHref } from '@/components/playerDetail/PlayerName';
 import { PlayerDetailHost } from '@/components/playerDetail/PlayerDetailContext';
@@ -158,6 +159,81 @@ describe('buildPlayerDetail', () => {
 });
 
 describe('PlayerPanelBody', () => {
+  it('shows the projected position percentiles with the shared cell, and no old outlier pill or z-score row', () => {
+    const scores = read(PLAYER_PAYLOADS.projectionScores).standard_scores;
+    const luka = PAYLOADS.projections!.find((p) => p.player_name === 'Luka Doncic')!;
+    const d = buildPlayerDetail(luka.player_id!, { ...PAYLOADS, projectionScores: scores })!;
+    expect(d.projectionScores).toBe(scores);
+    render(
+      <ScoreViewProvider initialView="percentile">
+        <PlayerPanelBody detail={d} />
+      </ScoreViewProvider>,
+    );
+    const rating = screen.getByTestId('player-section-rating');
+    expect(rating.textContent).not.toMatch(/OUTLIER|PRA z-score|\|z\| > 2\.0|Normal/);
+    const table = within(rating).getByTestId('player-projection-percentiles');
+    expect(table).toHaveTextContent(`Projected percentile among players at the same position (G, F or C), ${scores.season}`);
+    for (const key of ['proj_pts', 'proj_reb', 'proj_ast', 'proj_pra']) {
+      const cell = within(table).getByTestId(`player-panel-${key}`);
+      expect(cell).toHaveAttribute('data-state', 'ranked');
+      expect(cell).toHaveTextContent('projected');
+    }
+    const pra = within(table).getByTestId('player-panel-proj_pra-tooltip');
+    expect(pra).toHaveTextContent(`${luka.proj_pra!.toFixed(1)} points + rebounds + assists per game (projected)`);
+    expect(pra).toHaveTextContent(/Projected: higher than \d+% of guards \(164 qualified, 2026-27\)\./);
+    // Luka's projected PRA is a per-position outlier in the published file.
+    expect(within(table).getByTestId('player-panel-proj_pra').querySelector('[data-testid="outlier-marker"]')).toHaveAttribute(
+      'aria-label',
+      expect.stringMatching(/^Outlier: \d\.\d standard deviations above other guards$/),
+    );
+  });
+
+  it('without the block the projected values show alone', () => {
+    const d = buildPlayerDetail(FULL_ID, PAYLOADS)!;
+    expect(d.projectionScores).toBeNull();
+    render(
+      <ScoreViewProvider initialView="percentile">
+        <PlayerPanelBody detail={d} />
+      </ScoreViewProvider>,
+    );
+    const table = screen.getByTestId('player-projection-percentiles');
+    expect(within(table).getByTestId('player-panel-proj_pts')).toHaveAttribute('data-state', 'value');
+    expect(within(table).queryAllByTestId('outlier-marker')).toHaveLength(0);
+  });
+
+  it('raw view (default, and outside the Players hub): PRA z-score and Status rows as before, the marker instead of the pill', () => {
+    const scores = read(PLAYER_PAYLOADS.projectionScores).standard_scores;
+    const luka = PAYLOADS.projections!.find((p) => p.player_name === 'Luka Doncic')!;
+    const d = buildPlayerDetail(luka.player_id!, { ...PAYLOADS, projectionScores: scores })!;
+    render(<PlayerPanelBody detail={d} />);
+    const rating = screen.getByTestId('player-section-rating');
+    expect(rating).toHaveTextContent(`PRA z-score+${luka.pra_zscore.toFixed(2)}`);
+    expect(rating.textContent).not.toMatch(/OUTLIER|\|z\| > 2\.0/);
+    expect(within(rating).queryByTestId('player-projection-percentiles')).toBeNull();
+    expect(within(rating).queryAllByRole('button')).toHaveLength(0);
+    const status = within(rating).getByTestId('player-panel-status');
+    expect(within(status).getByRole('img', { name: /^Outlier: \d\.\d standard deviations (above|below) other players in projected (points|rebounds|assists)$/ })).toBeInTheDocument();
+    // Two markers: the projected line (where the pill was) and the Status row.
+    expect(within(rating).getAllByTestId('outlier-marker')).toHaveLength(2);
+  });
+
+  it('z view: projected values with their position z beside them', () => {
+    const scores = read(PLAYER_PAYLOADS.projectionScores).standard_scores;
+    const luka = PAYLOADS.projections!.find((p) => p.player_name === 'Luka Doncic')!;
+    const d = buildPlayerDetail(luka.player_id!, { ...PAYLOADS, projectionScores: scores })!;
+    render(
+      <ScoreViewProvider initialView="z">
+        <PlayerPanelBody detail={d} />
+      </ScoreViewProvider>,
+    );
+    const table = screen.getByTestId('player-projection-percentiles');
+    expect(table).toHaveTextContent('Projected z-score among players at the same position (G, F or C)');
+    const pra = within(table).getByTestId('player-panel-proj_pra');
+    expect(pra).toHaveAttribute('data-view', 'z');
+    expect(pra).toHaveTextContent(`${luka.proj_pra!.toFixed(1)} · z +${luka.proj_pra_z_position!.toFixed(2)}`);
+    expect(within(table).queryAllByTestId('player-panel-proj_pra-ordinal')).toHaveLength(0);
+  });
+
   it('renders all five sections for a player with full data', () => {
     render(<PlayerPanelBody detail={buildPlayerDetail(FULL_ID, PAYLOADS)!} />);
     expect(sectionIds()).toEqual(['rating', 'dna', 'clutch', 'defense', 'shots']);

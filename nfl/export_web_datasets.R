@@ -44,28 +44,8 @@ source("variant_comparison.R")
 if (!exists("log_warn", mode = "function")) source("logging_utils.R")
 if (!exists("build_game_details", mode = "function")) source("tools/game_details_builder.R")
 
-.build_pred_block_classification <- function(rows) {
-  if (is.null(rows) || nrow(rows) == 0L) {
-    return(compute_classification_report(
-      numeric(), integer(), character(), character(), character()
-    ))
-  }
-  wk_num <- suppressWarnings(as.integer(rows$week))
-  ord <- order(is.na(wk_num), wk_num, as.character(rows$week))
-  rows_ord <- rows[ord, , drop = FALSE]
-  hw <- ifelse(
-    rows_ord$home_score == rows_ord$away_score,
-    NA_integer_,
-    as.integer(rows_ord$home_score > rows_ord$away_score)
-  )
-  compute_classification_report(
-    p_home    = rows_ord$home_win_prob,
-    home_won  = hw,
-    home_team = rows_ord$home_team,
-    away_team = rows_ord$away_team,
-    period    = sprintf("Week %s", as.character(rows_ord$week))
-  )
-}
+# .build_pred_block_classification() lives in classification_metrics.R (sourced above) so
+# tools/refresh_live_results.R can rebuild the same blocks without dplyr (NFL_analytics#392).
 
 build_prediction_track_record_blocks <- function(pred_log_df) {
   genuine_block <- if (!is.null(pred_log_df) && nrow(pred_log_df) > 0) {
@@ -1048,6 +1028,16 @@ run_export_web_datasets <- function() {
     }
   }
   write_json_clean(qb_list, "player_qb_profiles.json")
+  # Percentile and z-score fields (front-office#386): added to the file just
+  # written; existing keys are never changed. A failure leaves the file as written.
+  local({
+    f <- file.path(unique(c(if (exists("PROJECT_DIR")) PROJECT_DIR, getwd())), "R", "players_standard_scores.R")
+    f <- f[file.exists(f)]
+    if (length(f)) {
+      sys.source(f[1], envir = globalenv())
+      ps_attach_published("qb_profiles", file.path(WEB_DATA_DIR, "player_qb_profiles.json"))
+    } else message(">>> [STANDARD SCORES] R/players_standard_scores.R not found; fields not added")
+  })
 
   # ------------------------------------------------------------------------------
   # 7. Model Diagnostics & Reliability (model_diagnostics.json)
@@ -1143,16 +1133,8 @@ run_export_web_datasets <- function() {
   tryCatch({
     if (requireNamespace("nflreadr", quietly = TRUE)) {
       contracts_raw <- nflreadr::load_contracts()
-      otc_team_map <- c(
-        "Cardinals" = "ARI", "Falcons" = "ATL", "Ravens" = "BAL", "Bills" = "BUF",
-        "Panthers" = "CAR", "Bears" = "CHI", "Bengals" = "CIN", "Browns" = "CLE",
-        "Cowboys" = "DAL", "Broncos" = "DEN", "Lions" = "DET", "Packers" = "GB",
-        "Texans" = "HOU", "Colts" = "IND", "Jaguars" = "JAX", "Chiefs" = "KC",
-        "Raiders" = "LV", "Chargers" = "LAC", "Rams" = "LA", "Dolphins" = "MIA",
-        "Vikings" = "MIN", "Patriots" = "NE", "Saints" = "NO", "Giants" = "NYG",
-        "Jets" = "NYJ", "Eagles" = "PHI", "Steelers" = "PIT", "49ers" = "SF",
-        "Seahawks" = "SEA", "Buccaneers" = "TB", "Titans" = "TEN", "Commanders" = "WAS"
-      )
+      # OTC_TEAM_ABBR (config.R): OverTheCap nickname -> nflverse abbreviation.
+      otc_team_map <- OTC_TEAM_ABBR
       c_active <- contracts_raw[contracts_raw$is_active == TRUE, ]
       c_active$team_clean <- otc_team_map[c_active$team]
       c_active <- c_active[!is.na(c_active$team_clean), ]

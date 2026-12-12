@@ -4,6 +4,7 @@ import { TeamProjection, PlayerProjection, ModelMetadata, ModelDiagnostics, Vari
 import { MatchupsDataset, MatchupGame } from './matchupTypes';
 import { seasonLinesFromLeaders } from './live/hotCold';
 import type { VisualMediaIndexEntry } from './visualMedia';
+import type { PostseasonDataset } from './postseason/types';
 
 export function getTeamsData(): TeamProjection[] {
   const filePath = path.join(process.cwd(), 'public', 'data', 'projections_season_teams.json');
@@ -34,6 +35,13 @@ export function getVariantComparison(): VariantComparison | null {
   const filePath = path.join(process.cwd(), 'public', 'data', 'variant_comparison.json');
   if (!fs.existsSync(filePath)) return null;
   return JSON.parse(fs.readFileSync(filePath, 'utf-8')) as VariantComparison;
+}
+
+/** The real play-in and playoff bracket (front-office#288); null until export_postseason.R has written it. */
+export function getPostseason(): PostseasonDataset | null {
+  const filePath = path.join(process.cwd(), 'public', 'data', 'postseason.json');
+  if (!fs.existsSync(filePath)) return null;
+  return JSON.parse(fs.readFileSync(filePath, 'utf-8')) as PostseasonDataset;
 }
 
 /** Per-game weekly matchup slates: see build_matchups_dataset.R and lib/matchupTypes.ts. */
@@ -70,6 +78,8 @@ export function deriveActualTeamRecords(
 
   for (const game of matchups) {
     if (!game.is_completed) continue;
+    // The NBA Cup championship is played but not counted in the standings.
+    if (game.counts_in_standings === false) continue;
     const { home_team, away_team, home_score, away_score } = game;
     if (
       typeof home_score !== 'number' ||
@@ -112,14 +122,14 @@ export function getLiveParams(): {
   modelVersion: string;
   accountabilityStartDate: string;
   possession: import('./live/possession').PossessionParams;
-  playerValues: import('./live/liveWp').LivePlayerValues | null;
+  playerValues: import('@/components/fo-shared/live/wp/nbaLiveWp').LivePlayerValues | null;
 } {
   const filePath = path.join(process.cwd(), 'public', 'data', 'live_params.json');
   const raw = JSON.parse(fs.readFileSync(filePath, 'utf-8')) as {
     model_version?: unknown;
     accountability_start_date?: unknown;
     win_probability?: { margin_sigma?: unknown; points_per_possession?: unknown; offensive_rebound_rate?: unknown };
-    player_values?: import('./live/liveWp').LivePlayerValues;
+    player_values?: import('@/components/fo-shared/live/wp/nbaLiveWp').LivePlayerValues;
   };
   const wp = raw.win_probability;
   const sigma = wp?.margin_sigma;

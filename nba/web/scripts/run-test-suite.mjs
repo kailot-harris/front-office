@@ -6,10 +6,13 @@
  * against tests/known-issues.json so the suite works as a merge gate while
  * documented defects are still open:
  *
- *   [typecheck | lint | vitest (node)] -> vitest (components) -> build -> playwright
+ *   [typecheck | lint | vitest (node) | vitest (components)] -> build -> playwright
  *
  * The bracketed stages share no output files, so they run at the same time
  * (front-office#306); their output is printed stage by stage once each ends.
+ * When this run includes both the TypeScript and the ESLint stage, the build
+ * stage sets FO_SUITE_BUILD_SKIP_CHECKS=1 so `next build` does not type-check
+ * and lint a second time (next.config.mjs).
  *
  *   a failure listed in known-issues.json  -> KNOWN     (does not fail the run)
  *   a failure that is not listed           -> REGRESSION (fails the run)
@@ -101,6 +104,7 @@ const STAGES = [
   },
   {
     id: 'components',
+    concurrent: true,
     label: 'React components (vitest/jsdom)',
     kind: 'tests',
     fastOk: true,
@@ -123,6 +127,8 @@ const STAGES = [
     kind: 'gate',
     fastOk: false,
     cmd: ['npx', 'next', 'build'],
+    // Set below when this run also has the TypeScript and ESLint stages.
+    env: {},
   },
   {
     id: 'e2e',
@@ -237,7 +243,7 @@ function runStage(stage, { buffer = false } = {}) {
       cwd: ROOT,
       stdio: buffer ? ['ignore', 'pipe', 'pipe'] : 'inherit',
       shell: process.platform === 'win32',
-      env: { ...process.env, FORCE_COLOR: '1' },
+      env: { ...process.env, ...(stage.env ?? {}), FORCE_COLOR: '1' },
     });
     const chunks = [header];
     if (buffer) {
@@ -286,6 +292,12 @@ const stagesToRun = STAGES.filter((s) => {
   if (FAST) return s.fastOk;
   return true;
 });
+
+// The build would repeat the type check and lint that this run already does.
+if (stagesToRun.some((s) => s.id === 'typecheck') && stagesToRun.some((s) => s.id === 'lint')) {
+  const build = stagesToRun.find((s) => s.id === 'build');
+  if (build) build.env = { FO_SUITE_BUILD_SKIP_CHECKS: '1' };
+}
 
 if (!stagesToRun.length) {
   console.error(`No stage matched --only=${ONLY}. Known stages: ${STAGES.map((s) => s.id).join(', ')}`);
@@ -363,6 +375,17 @@ function record(stage, exitCode, durationMs) {
     return;
   }
 
+  // A runner that exits non-zero without reporting a single test ran nothing
+  // (Playwright's webServer failing to start, for one: front-office#306 saw
+  // a port clash report "0/0, pass"). That is a failure, not a pass.
+  if (exitCode !== 0 && tests.length === 0) {
+    entry.ok = false;
+    entry.note = `exited with code ${exitCode} without running a test; treating the stage as failed`;
+    hardFailure = true;
+    report.push(entry);
+    return;
+  }
+
   const failed = tests.filter((t) => t.status === 'failed');
   const passed = tests.filter((t) => t.status === 'passed');
 
@@ -404,7 +427,7 @@ const dur = (ms) => `${(ms / 1000).toFixed(1)}s`;
 const line = '─'.repeat(74);
 
 console.log(`\n${line}\n${paint('bold', 'TEST SUITE SUMMARY')}\n${line}`);
-console.log(paint('dim', `Wall clock ${dur(suiteMs)}; TypeScript, ESLint and vitest (node) ran side by side`));
+console.log(paint('dim', `Wall clock ${dur(suiteMs)}; TypeScript, ESLint and both vitest projects ran side by side`));
 
 for (const s of report) {
   if (s.kind === 'gate') {
@@ -453,7 +476,7 @@ if (allFixed.length) {
 const md = [];
 md.push('# Test suite summary', '');
 md.push(`Run at ${new Date().toISOString()}`);
-md.push(`Wall clock: ${dur(suiteMs)}. TypeScript, ESLint and vitest (node) run side by side, so their times overlap.`);
+md.push(`Wall clock: ${dur(suiteMs)}. TypeScript, ESLint and both vitest projects run side by side, so their times overlap.`);
 md.push(`Mode: ${STRICT ? 'strict (baseline ignored)' : 'baseline-aware'}${FAST ? ', fast (no build/e2e)' : ''}${ONLY ? `, only=${ONLY}` : ''}`, '');
 md.push('| Stage | Result | Passed | Known | New | Time |');
 md.push('| --- | --- | --- | --- | --- | --- |');

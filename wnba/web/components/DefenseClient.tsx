@@ -11,7 +11,7 @@ import { HowToRead } from '@/components/HowToRead';
 import { MethodologyLink } from '@/components/MethodologyNotes';
 import { PlayerDetailProvider, usePlayerDetail } from '@/components/playerDetail/PlayerDetailContext';
 import { PlayerName } from '@/components/playerDetail/PlayerName';
-import { Shield, Search, ChevronRight } from 'lucide-react';
+import { Search, ChevronRight } from 'lucide-react';
 
 interface DefenseClientProps {
   initialProfiles: DefensiveProfile[];
@@ -66,9 +66,6 @@ const DefenseContent: React.FC<DefenseClientProps> = ({ initialProfiles }) => {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950/30 to-slate-900 border border-slate-800 shadow-xl">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 flex items-center gap-1">
-              <Shield className="w-3.5 h-3.5" /> Positional Versatility & Coverage Matrix
-            </span>
             <span className="text-xs text-slate-400 font-mono">Shannon Entropy (H<sub>v</sub>) & Tracking Shares</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
@@ -81,7 +78,7 @@ const DefenseContent: React.FC<DefenseClientProps> = ({ initialProfiles }) => {
           <div className="mt-2">
             <HowToRead pageKey="defense">
               Switch entropy (H<sub>v</sub>) measures how evenly a player&apos;s defensive matchups
-              spread across positions 1 through 5 — higher means a true switch-everything
+              are divided across positions 1 through 5 — higher means a true switch-everything
               defender, lower means a specialist who mostly guards one spot. Defensive{' '}
               <GlossaryTerm termKey="rapm" /> is the same ridge-regression approach as offensive
               RAPM, just fit to defensive point prevention instead of scoring, so it carries the

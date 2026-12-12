@@ -5,6 +5,7 @@ import { TeamProjection, ModelMetadata, VariantComparison } from '@/lib/types';
 import { GitCompare, Download } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { FollowedTeamMark, MyTeamsStyles, followedRow, useFollowedTeam } from '@/components/myTeams/wnbaMyTeams';
 import { VariantComparisonPanel } from '@/components/VariantComparisonPanel';
 import { exportToCsv } from '@/lib/exportToCsv';
 
@@ -27,6 +28,7 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({
 }) => {
   const [activeVariant, setActiveVariant] = useState<VariantKey>('ensemble');
   const [divergenceSort, setDivergenceSort] = useState<'divergence' | 'alpha' | 'wins'>('divergence');
+  const isFollowed = useFollowedTeam();
 
   const variantDetails: Record<
     VariantKey,
@@ -91,7 +93,7 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({
         'Accounts for expected eFG% based on shot location and defender proximity',
       ],
       methodology:
-        'Applies fatigue discount factor and expected shot quality differential to adjust baseline team point spreads.',
+        'Applies fatigue discount factor and expected shot quality differential to adjust baseline team point margins.',
     },
     variant_embeddings: {
       id: 'variant_embeddings',
@@ -118,7 +120,7 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({
       const values = [bu, rapm, sf, emb];
       const minVal = Math.min(...values);
       const maxVal = Math.max(...values);
-      const spread = maxVal - minVal;
+      const winRange = maxVal - minVal;
       const variance =
         values.reduce((acc, v) => acc + Math.pow(v - t.ensemble_mean_wins, 2), 0) / 4;
       const divergenceStd = Math.sqrt(variance);
@@ -133,7 +135,7 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({
 
       return {
         ...t,
-        spread,
+        winRange,
         divergenceStd,
         highestModel: modelScores[0],
         lowestModel: modelScores[3],
@@ -150,7 +152,7 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({
 
   const sortedDivergenceTeams = useMemo(() => {
     return [...teamsWithDivergence].sort((a, b) => {
-      if (divergenceSort === 'divergence') return b.spread - a.spread;
+      if (divergenceSort === 'divergence') return b.winRange - a.winRange;
       if (divergenceSort === 'alpha') return a.team.localeCompare(b.team);
       return b.ensemble_mean_wins - a.ensemble_mean_wins;
     });
@@ -167,7 +169,7 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({
       variant_rapm: team.variantWins.variant_rapm,
       variant_shot_fatigue: team.variantWins.variant_shot_fatigue,
       variant_embeddings: team.variantWins.variant_embeddings,
-      spread: team.spread,
+      winRange: team.winRange,
     }));
     exportToCsv(
       rows,
@@ -178,7 +180,7 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({
         { key: 'variant_rapm', label: 'Bayesian RAPM' },
         { key: 'variant_shot_fatigue', label: 'Shot & Fatigue' },
         { key: 'variant_embeddings', label: '16-D Embeddings' },
-        { key: 'spread', label: 'Variant Spread' },
+        { key: 'winRange', label: 'Variant Range' },
       ],
       'model-variants-matrix'
     );
@@ -186,6 +188,7 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({
 
   return (
     <div className="space-y-6">
+      <MyTeamsStyles />
       <VariantComparisonPanel comparison={variantComparison} />
 
       {/* Variant Selector Tabs */}
@@ -275,7 +278,7 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({
                     : 'text-slate-400 hover:text-white'
                 }`}
               >
-                Max Spread
+                Max Range
               </button>
               <button
                 onClick={() => setDivergenceSort('wins')}
@@ -336,7 +339,7 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({
                     <div className="text-[11px] sm:text-[10px] text-slate-400 font-normal">20% Weight</div>
                   </th>
                   <th className="py-3 px-4 text-center">
-                    <div>Variant Spread</div>
+                    <div>Variant Range</div>
                     <div className="text-[11px] sm:text-[10px] text-slate-400 font-normal">Max - Min Δ</div>
                   </th>
                   <th className="py-3 px-4">Model Consensus & Disagreement</th>
@@ -350,13 +353,13 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({
                   const emb = team.variantWins.variant_embeddings;
                   const ens = team.ensemble_mean_wins;
 
-                  const isHighDivergence = team.spread >= 5.0;
-                  const isModerateDivergence = team.spread >= 3.0 && team.spread < 5.0;
+                  const isHighDivergence = team.winRange >= 5.0;
+                  const isModerateDivergence = team.winRange >= 3.0 && team.winRange < 5.0;
 
                   return (
                     <tr
                       key={team.team}
-                      className="hover:bg-slate-800/40 transition-colors text-slate-200"
+                      {...followedRow('hover:bg-slate-800/40 transition-colors text-slate-200', isFollowed(team.team))}
                     >
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2.5">
@@ -364,7 +367,7 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({
                             <TeamLink team={team.team}><TeamLogo team={team.team} size="sm" /></TeamLink>
                           </div>
                           <div>
-                            <span className="font-semibold text-white block leading-tight"><TeamLink team={team.team}>{team.team_name}</TeamLink></span>
+                            <span className="font-semibold text-white block leading-tight"><TeamLink team={team.team}>{team.team_name}</TeamLink><FollowedTeamMark team={team.team} /></span>
                             <span className="text-[11px] sm:text-[10px] font-mono text-amber-400 font-semibold">{team.team}</span>
                           </div>
                         </div>
@@ -402,7 +405,7 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({
                               : 'bg-emerald-500/10 text-emerald-300 border border-emerald-500/20'
                           }`}
                         >
-                          {team.spread.toFixed(1)} W
+                          {team.winRange.toFixed(1)} W
                         </span>
                       </td>
                       <td className="py-3 px-4 text-xs">

@@ -627,9 +627,11 @@ describe('GameDetailPanel Component Tests (moved from the retired game modal)', 
     const dialog = screen.getByRole('dialog');
     // Player names in the box score are links to the player panel (front-office#285), so
     // links count as focusable here, as they do in the panel's own focus trap.
-    const focusableElements = dialog.querySelectorAll<HTMLElement>(
-      'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
-    );
+    // Hidden controls are skipped, as the panel's own trap skips them: the widen toggle
+    // is display:none below 768px, and jsdom applies no media queries.
+    const focusableElements = Array.from(
+      dialog.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+    ).filter((el) => window.getComputedStyle(el).display !== 'none');
     expect(focusableElements.length).toBeGreaterThan(1);
 
     const firstElement = focusableElements[0];

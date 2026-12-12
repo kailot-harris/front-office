@@ -39,7 +39,7 @@ const early = (value: number) => fig({ tier: 'early_read', sample: 380, value, o
 
 const TEAM: DeterrenceTeam = {
   team: 'TST',
-  team_name: 'Test Defence',
+  team_name: 'Test Defense',
   games: 12,
   pass_plays: 400,
   run_plays: 280,
@@ -66,6 +66,27 @@ const TEAM: DeterrenceTeam = {
 };
 const LIMITS = ['Cells and lanes come from charted direction and depth, not field coordinates.', 'No alignment data.'];
 
+/** The same defence with the coarser groupings and pooled contest (front-office#358). */
+const group = (ids: string[], det: (id: string) => DeterrenceFigure, sr: (id: string) => DeterrenceFigure = () => fig({})) =>
+  ids.map((id) => ({ id, plays: 100, deterrence: det(id), success_rate: sr(id), epa_per_play: fig({}) }));
+const TEAM_V: DeterrenceTeam = {
+  ...TEAM,
+  views: {
+    pass_direction: group(['right', 'left', 'middle'], (id) => (id === 'middle' ? early(-2.1) : fig({}))),
+    pass_depth: group(['short', 'deep'], () => fig({}), (id) => (id === 'short' ? ranked(-3.4) : fig({}))),
+    run_direction: group(['left', 'middle', 'right'], (id) => (id === 'left' ? early(1.8) : fig({}))),
+    run_inside_outside: group(['inside', 'outside'], () => fig({})),
+  },
+  pooled_contest: {
+    pass: { plays: 400, success_rate: ranked(-2.6), epa_per_play: early(-0.04) },
+    run: { plays: 280, success_rate: fig({ sample: 280 }), epa_per_play: fig({ sample: 280 }) },
+  },
+};
+const DEFAULTS = {
+  pass: { view: 'pass_depth' as const, majority_shown: false, shown_share: 0.33 },
+  run: { view: 'run_direction' as const, majority_shown: false, shown_share: 0.22 },
+};
+
 const renderPanel = () =>
   render(<DefenceDeterrencePanel team={TEAM} season={2026} throughWeek={13} limits={LIMITS} />);
 
@@ -79,12 +100,12 @@ describe('DefenceDeterrencePanel', () => {
   it('writes the plain sentence from the largest ranked shift', () => {
     renderPanel();
     expect(screen.getByTestId('deterrence-pass-sentence').textContent).toBe(
-      'Opponents threw deep middle 3.2 points less often against this defence than those offences did against other defences.',
+      'Opponents threw deep middle 3.2 points less often against this defense than those offenses did against other defenses.',
     );
-    expect(screen.getByTestId('deterrence-run-sentence').textContent).toMatch(/^Early read, 380 plays: Opponents ran at left end 2.5 points more often against this defence/);
+    expect(screen.getByTestId('deterrence-run-sentence').textContent).toMatch(/^Early read, 380 plays: Opponents ran at left end 2.5 points more often against this defense/);
   });
 
-  it('carries direction by sign, glyph and bar side, not colour alone', () => {
+  it('carries direction by sign, glyph and bar side, not color alone', () => {
     renderPanel();
     const deep = screen.getAllByTestId('deterrence-pass-cell').find((c) => c.dataset.cell === 'deep_middle')!;
     expect(deep.textContent).toContain('▼');
@@ -95,7 +116,7 @@ describe('DefenceDeterrencePanel', () => {
     expect(left.querySelector('[data-direction="above"]')).not.toBeNull();
   });
 
-  it('applies the tiers: percentile when ranked, early read greyed and labelled, hidden withheld', () => {
+  it('applies the tiers: percentile when ranked, early read grayed and labeled, hidden withheld', () => {
     renderPanel();
     const cells = screen.getAllByTestId('deterrence-pass-cell');
     const deep = cells.find((c) => c.dataset.cell === 'deep_middle')!;
@@ -141,13 +162,83 @@ describe('DefenceDeterrencePanel', () => {
   });
 });
 
+describe('DefenceDeterrencePanel coarser groupings (#358)', () => {
+  const renderV = () =>
+    render(<DefenceDeterrencePanel team={TEAM_V} season={2026} throughWeek={13} limits={LIMITS} defaults={DEFAULTS} />);
+
+  it('opens each family on the published default grouping', () => {
+    renderV();
+    expect(screen.getByTestId('deterrence-view-pass_depth').getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getByTestId('deterrence-view-run_direction').getAttribute('aria-pressed')).toBe('true');
+    const charts = screen.getAllByTestId('deterrence-group-chart');
+    expect(charts.map((c) => c.dataset.view)).toEqual(['pass_depth', 'run_direction']);
+    expect(screen.queryAllByTestId('deterrence-pass-cell')).toHaveLength(0);
+    expect(screen.queryAllByTestId('deterrence-run-lane')).toHaveLength(0);
+  });
+
+  it('draws the groups in field order and says when no grouping has a majority', () => {
+    renderV();
+    const run = screen.getAllByTestId('deterrence-group-chart')[1];
+    expect(within(run).getAllByTestId('deterrence-group-cell').map((c) => c.dataset.cell)).toEqual(['left', 'middle', 'right']);
+    expect(screen.getByTestId('deterrence-no-majority-pass').textContent).toMatch(/No grouping has most of its figures/);
+    expect(screen.getByTestId('deterrence-run-sentence').textContent).toMatch(/^Early read, 380 plays: Opponents ran to the left 1.8 points more often against this defense/);
+  });
+
+  it('keeps the 6-cell grid and the 7 lanes as the detail view', () => {
+    renderV();
+    fireEvent.click(screen.getByTestId('deterrence-view-pass_grid'));
+    fireEvent.click(screen.getByTestId('deterrence-view-run_lanes'));
+    expect(screen.getAllByTestId('deterrence-pass-cell')).toHaveLength(6);
+    expect(screen.getAllByTestId('deterrence-run-lane')).toHaveLength(7);
+    expect(screen.queryByTestId('deterrence-no-majority-pass')).toBeNull();
+  });
+
+  it('shows a ranked group with its percentile and opens its detail', () => {
+    renderV();
+    fireEvent.click(screen.getByTestId('deterrence-stat-success_rate'));
+    const short = screen.getAllByTestId('deterrence-group-cell').find((c) => c.dataset.cell === 'short')!;
+    expect(short.dataset.tier).toBe('ranked');
+    expect(short.textContent).toContain('12th percentile');
+    fireEvent.click(short);
+    expect(screen.getByTestId('deterrence-detail').textContent).toContain('Short passes against this defense (100 plays)');
+  });
+
+  it('shows contest pooled over all plays, and withholds it when hidden', () => {
+    renderV();
+    const pass = screen.getByTestId('deterrence-pooled-pass');
+    expect(pass.textContent).toContain('All charted passes together (400 plays)');
+    expect(pass.textContent).toContain('12th percentile');
+    expect(pass.textContent).toContain(
+      "Opponents' success rate on all charted throws was 2.6 points lower against this defense than those offenses' rate against other defenses.",
+    );
+    expect(screen.getByTestId('deterrence-pooled-run').textContent).toContain('No reliable read on contest over all runs yet.');
+  });
+
+  it('uses no betting words and no causal wording', () => {
+    renderV();
+    const text = screen.getByTestId('deterrence-panel').textContent ?? '';
+    expect(text).not.toMatch(/(bets?|betting|wagers?|stakes?|moneyline|parlay|sportsbook|bookmaker|spreads?|over\/under|gambling)/i);
+    expect(text).not.toMatch(/(because|caused|forced|took away|shut down)/i);
+  });
+});
+
 describe('figureSentence', () => {
-  it('words contest figures against this defence', () => {
+  it('words the coarser groups plainly', () => {
+    expect(figureSentence('pass', 'deep', 'deterrence', early(-1.5))).toBe(
+      'Early read, 380 plays: Opponents threw deep 1.5 points less often against this defense than those offenses did against other defenses.',
+    );
+    expect(figureSentence('pass', 'middle', 'success_rate', fig({ sample: 9 }))).toBe('No reliable read on throws over the middle yet (9 plays).');
+    expect(figureSentence('run', 'outside', 'deterrence', ranked(2))).toBe(
+      'Opponents ran outside 2.0 points more often against this defense than those offenses did against other defenses.',
+    );
+  });
+
+  it('words contest figures against this defense', () => {
     expect(figureSentence('pass', 'deep_middle', 'success_rate', ranked(-4.1))).toBe(
-      "Opponents' success rate on deep middle throws was 4.1 points lower against this defence than those offences' rate against other defences.",
+      "Opponents' success rate on deep middle throws was 4.1 points lower against this defense than those offenses' rate against other defenses.",
     );
     expect(figureSentence('run', 'middle', 'epa_per_play', ranked(0.08))).toBe(
-      'Opponents gained 0.08 EPA per play more on runs up the middle against this defence than those offences did against other defences.',
+      'Opponents gained 0.08 EPA per play more on runs up the middle against this defense than those offenses did against other defenses.',
     );
     expect(figureSentence('run', 'right_end', 'deterrence', fig({ sample: 12 }))).toBe('No reliable read on runs at right end yet (12 plays).');
   });

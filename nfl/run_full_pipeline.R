@@ -384,6 +384,14 @@ run_stage("export_live_params.R", "Export Live Parameters & ESPN Team Crosswalk 
           call_fn = "run_export_live_params",
           output = WEB_LIVE_LAYER_FILES)
 
+# Stage 14.0b2: My Teams team list (tools/build_teams_index.R, front-office#314).
+# Must run after Stage 14.0b (reads nfl_team_crosswalk.json). Writes teams_index.json, the
+# list the shared My Teams picker reads. Declared as this stage's own strict output (not a
+# WEB_DATA_FILES member, like live_qb_rosters.json below).
+run_stage(file.path("tools", "build_teams_index.R"), "Build My Teams Team List (teams_index.json)",
+          call_fn = "run_build_teams_index",
+          output = file.path(WEB_DATA_DIR, "teams_index.json"), strict_output = TRUE)
+
 # Stage 14.0c: Live QB rosters + QB-change shift (export_live_qb_rosters.R, NFL_analytics#282).
 # Must run after team_ratings_engine.R (the stage that decides each team's pre-game starter from
 # the depth chart; this export reads the same latest pos_rank 1 QB) and daily_ingest.R
@@ -412,6 +420,22 @@ run_stage("export_live_accountability.R", "Export Model Accountability (live_acc
 run_stage("export_forecast_ledger.R", "Export Forecast Ledger (forecast_ledger.json)",
           call_fn = "run_export_forecast_ledger",
           output = WEB_JSON_FORECAST_LEDGER, strict_output = TRUE)
+
+# Stage 14.0f: Postseason bracket (export_postseason.R, front-office#287). Must run after
+# export_web_datasets.R (playoff_picture.json, standings_projections.json) and Stage 14.0e
+# (forecast_ledger.json: a final game is graded only on its genuine pre-game ledger row).
+run_stage("export_postseason.R", "Export Postseason Bracket (postseason.json)",
+          call_fn = "run_export_postseason",
+          output = WEB_JSON_POSTSEASON, strict_output = TRUE)
+
+# Stage 14.0g: Offseason page (export_offseason.R, front-office#292). Must run after daily_ingest.R
+# (CACHE_SCHEDULES: season phase, draft order, Super Bowl date for the trades window). Fetches
+# nflreadr::load_contracts() and load_trades() itself; a failed fetch carries that section forward
+# from the previous offseason.json. Declared as this stage's own strict output (not a
+# WEB_DATA_FILES member).
+run_stage("export_offseason.R", "Export Offseason Page (offseason.json)",
+          call_fn = "run_export_offseason",
+          output = WEB_JSON_OFFSEASON, strict_output = TRUE)
 
 # ------------------------------------------------------------------------------
 # Stages 14.1–14.4: Specialty Web Dataset Builders
@@ -484,7 +508,7 @@ run_stage("export_live_season_lines.R", "Export Live Season Lines (live_season_l
 # Must run after Stage 14.1 (refreshes CACHE_DNA_PBP, the current-season play-by-play it reads).
 # Writes web/public/data/defence/defence_deterrence.json (a subfolder of WEB_DATA_DIR, published
 # with PIPELINE_OUTPUT_DIRS; not a WEB_DATA_FILES member).
-run_stage("build_defence_deterrence.R", "Build Defence Deterrence and Contest (defence/defence_deterrence.json)",
+run_stage("build_defence_deterrence.R", "Build Defense Deterrence and Contest (defence/defence_deterrence.json)",
           call_fn = "run_build_defence_deterrence",
           output = WEB_JSON_DEFENCE_DETERRENCE)
 
@@ -506,6 +530,16 @@ run_stage("build_rusher_lanes.R", "Build Rusher Run Direction (rushing/ + rushin
 run_stage("build_coverage_defenders.R", "Build Coverage Defenders (coverage/ + coverage/coverage_index.json)",
           call_fn = "run_build_coverage_defenders",
           output = WEB_JSON_COVERAGE_INDEX)
+
+# Stage 14.4h: Season Win Probability Added (build_wpa_dataset.R, front-office#400).
+# Reads the published game-flow archives (web/public/data/flow/, written by the archive-flow
+# workflow with the site's own per-play win probability) and, for player ids, CACHE_LEADERS_PLAYERS
+# (refreshed by Stage 14.4b) plus the ff crosswalk. Writes player_wpa.json and
+# wpa_games/<game_id>.json (a subfolder of WEB_DATA_DIR published with PIPELINE_OUTPUT_DIRS; not a
+# WEB_DATA_FILES member), both checked by the deploy's gate 6.
+run_stage("build_wpa_dataset.R", "Build Season Win Probability Added (player_wpa.json + wpa_games/)",
+          call_fn = "run_build_wpa_dataset",
+          output = WEB_JSON_PLAYER_WPA)
 
 # Stage 14.5: Landing digest (tools/build_landing_digest.R, NFL_analytics#182-#185)
 # Must run after Stage 14 (reads matchups_current_week.json). Also appends today's

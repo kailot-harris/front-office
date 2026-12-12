@@ -185,3 +185,21 @@ test_that("a season's probabilities ignore its own and later results (pre-game o
   expect_identical(base$home_win_prob[1:41], moved$home_win_prob[1:41])
   expect_false(identical(base$home_win_prob[42:n], moved$home_win_prob[42:n]))
 })
+
+test_that("the playoff series simulators use the game model's home field and starter blend", {
+  sim <- paste(readLines("mlb_series_simulator.R", warn = FALSE), collapse = "\n")
+  expect_match(sim, "hfa_elo <- MLB_ELO_HOME_FIELD_ADVANTAGE", fixed = TRUE)
+  expect_match(sim, "sp_blend * (sp_a$rGS - sp_b$rGS)", fixed = TRUE)
+
+  # The in-browser copy cannot read config.R, so its constants must match it.
+  tsx <- paste(readLines("web/components/PlayoffSeriesClient.tsx", warn = FALSE), collapse = "\n")
+  num_before <- function(pattern) {
+    m <- regmatches(tsx, regexpr(pattern, tsx))
+    expect_length(m, 1L)
+    as.numeric(regmatches(m, regexpr("[0-9]+[.]?[0-9]*", m)))
+  }
+  hfa_ts <- num_before("const hfaElo = [0-9.]+;")
+  blend_ts <- num_before("[0-9.]+ [*] [(]spA[.]rGS - spB[.]rGS[)]")
+  expect_equal(hfa_ts, MLB_ELO_HOME_FIELD_ADVANTAGE)
+  expect_equal(blend_ts, MLB_ELO_STARTING_PITCHER_BLEND_COEF)
+})

@@ -9,7 +9,6 @@ import { HowToRead } from './HowToRead';
 import { MethodologyLink } from './MethodologyNotes';
 import {
   Search,
-  Dna,
   ArrowRightLeft,
   X,
   Crosshair,
@@ -20,6 +19,7 @@ import { DATA_SOURCES } from '@/lib/dataStamp';
 import { PlayerName } from '@/components/playerDetail/PlayerName';
 import { RadarChart } from '@/components/playerDetail/DnaRadarChart';
 import { PlayerDetailProvider, usePlayerDetail } from '@/components/playerDetail/PlayerDetailContext';
+import { TeamOptions } from '@/components/myTeams/NflMyTeams';
 
 interface PlayerDnaClientProps {
   initialProfiles: PlayerDnaProfile[];
@@ -140,9 +140,6 @@ function PlayerDnaContent({ initialProfiles, totalCount, season, throughWeek, ge
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex flex-wrap items-center gap-2 mb-2">
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1 font-mono">
-                <Dna className="w-3.5 h-3.5" /> High-Dimensional Player DNA
-              </span>
               <span className="text-xs text-slate-400 font-mono">
                 {profiles.length} Empirical Skill Profiles{isLoadingRest ? ' (loading full roster…)' : ''}
               </span>
@@ -233,11 +230,16 @@ function PlayerDnaContent({ initialProfiles, totalCount, season, throughWeek, ge
             className="px-3 py-1.5 text-xs font-mono bg-slate-950 border border-slate-800 rounded-lg text-slate-200 focus:outline-none focus:border-emerald-500"
           >
             <option value="ALL">All 32 Teams</option>
-            {teams.map((tm) => (
-              <option key={tm} value={tm}>
-                {tm}
-              </option>
-            ))}
+            {/* My Teams (front-office#314): followed teams first. */}
+            <TeamOptions
+              items={teams}
+              teamOf={(tm) => tm}
+              renderOption={(tm) => (
+                <option key={tm} value={tm}>
+                  {tm}
+                </option>
+              )}
+            />
           </select>
         </div>
       </div>

@@ -29,9 +29,6 @@ export default function HomePage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-mono">
-                Season 2026 Live
-              </span>
               <span className="text-xs text-slate-400 font-mono">1,000-Sim Monte Carlo</span>
             </div>
             <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white flex items-center gap-3">

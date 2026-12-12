@@ -28,6 +28,9 @@ import {
   usePlayerSpatialMap,
   type PlayerDetail,
 } from '@/components/playerDetail/playerDetailData';
+import { percentileHeaderLabel } from '@/components/fo-shared';
+import { PROJECTION_STATS, positionGroupsText, projectionScore } from '@/lib/standardScoreDisplay';
+import { ScoreCell, useScoreView } from '@/components/fo-shared/ScoreViewContext';
 
 const ONE_COL = 'grid-template-columns:repeat(1,minmax(0,1fr))';
 const PANEL_REFLOW_CSS = `
@@ -80,15 +83,19 @@ function Tile({ label, value, tone, title }: { label: React.ReactNode; value: Re
 /** Rating and projection: projections_season_players.json, plus the DNA score. */
 function RatingSection({ detail }: { detail: PlayerDetail }) {
   const p = detail.projection;
+  // Raw / Percentile / z-score (front-office#385); raw on pages without the switcher,
+  // and the raw view renders exactly as before.
+  const { view } = useScoreView();
   if (!p && detail.rating === null) return null;
   const isBatter = detail.playerType === 'Batter';
+  const scored = view !== 'raw';
   return (
     <Section id="rating" title="Rating & projection" icon={<BarChart3 className="w-3.5 h-3.5 text-indigo-400" />}>
       {p && (
         <p className="text-xs text-slate-400 font-mono">
           Age {p.age} • Obs {p.observed_workload} {isBatter ? 'PA' : 'IP'} • Proj {p.proj_workload} {isBatter ? 'PA' : 'IP'} • Park{' '}
           {p.park_factor.toFixed(3)}
-          {p.is_outlier && (
+          {!scored && p.is_outlier && (
             <span className="ml-2 px-1.5 py-0.5 text-[11px] rounded bg-rose-500/20 text-rose-300 border border-rose-500/30 font-bold">
               OUTLIER
             </span>
@@ -125,15 +132,48 @@ function RatingSection({ detail }: { detail: PlayerDetail }) {
           <dd className="font-mono text-right">{p.count3_val}</dd>
           <dt className="text-slate-400">{p.stat3_label}</dt>
           <dd className="font-mono text-right text-sky-300">{isBatter ? rate(true, p.stat3_val) : p.stat3_val.toFixed(1)}</dd>
-          <dt className="text-slate-400">Composite z-score</dt>
-          <dd
-            className={`font-mono text-right font-bold ${
-              p.composite_zscore >= 1.5 ? 'text-emerald-400' : p.composite_zscore <= -1.5 ? 'text-rose-400' : 'text-slate-300'
-            }`}
-          >
-            {signedFixed(p.composite_zscore, 2)}σ
-          </dd>
+          {!scored && (
+            <>
+              <dt className="text-slate-400">Composite z-score</dt>
+              <dd
+                className={`font-mono text-right font-bold ${
+                  p.composite_zscore >= 1.5 ? 'text-emerald-400' : p.composite_zscore <= -1.5 ? 'text-rose-400' : 'text-slate-300'
+                }`}
+              >
+                {signedFixed(p.composite_zscore, 2)}σ
+              </dd>
+            </>
+          )}
         </dl>
+      )}
+      {p && scored && (
+        <table className="w-full text-xs text-slate-300" data-testid="player-projection-percentiles">
+          <caption className="text-left text-[11px] text-slate-400 pb-1">
+            {percentileHeaderLabel(positionGroupsText(p.player_type), detail.projectionScores?.season, 'projection').replace(
+              'Projected percentile',
+              view === 'z' ? 'Projected z-score' : 'Projected percentile',
+            )}
+            . Open a figure for its {view === 'z' ? 'percentile' : 'z-score'}, league line and outlier note (|z| ≥ 2).
+          </caption>
+          <thead className="sr-only">
+            <tr>
+              <th scope="col">Stat</th>
+              <th scope="col">{view === 'z' ? 'Projected value and z-score' : 'Projected value and percentile'}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {PROJECTION_STATS.filter((s) => s.type === p.player_type).map((s) => (
+              <tr key={s.key} className="border-t border-slate-800/70">
+                <th scope="row" className="w-14 py-1 pr-3 text-left font-normal text-slate-400">
+                  {s.label}
+                </th>
+                <td className="py-1 text-left">
+                  <ScoreCell {...projectionScore(p, detail.projectionScores, s.key)} view={view} testId={`player-panel-${s.key}`} />
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
     </Section>
   );

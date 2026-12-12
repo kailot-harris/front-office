@@ -19,7 +19,7 @@
  *   (a 2- or 3-point score change), reported once it reaches DROUGHT_MIN_SEC.
  */
 import type { LivePlay } from '@/lib/live/espnAdapter';
-import { liveHomeWp } from '@/lib/live/liveWp';
+import { liveHomeWp } from '@/components/fo-shared/live/wp/nbaLiveWp';
 import { isTurnover, livePossessionStates, owner, playSide, possessionPoints, type PossessionContext, type PossessionState } from '@/lib/live/possession';
 import { gameSecondsAt } from '@/lib/live/liveClock';
 
@@ -186,33 +186,61 @@ export function defensivePlays(
   return out;
 }
 
-/** Home win probability after each play (and before the first), possession-aware when ctx is given. */
-export function playWps(sorted: readonly LivePlay[], margin: number, sigma: number, ctx?: PossessionContext | null) {
+/**
+ * Home win probability after each play (and before the first), possession-aware when ctx is
+ * given. Null when the shared model gives no figure for any play (a missing margin or sigma):
+ * a series with holes is not drawn or ranked, and nothing is filled in.
+ */
+export function playWps(
+  sorted: readonly LivePlay[],
+  margin: number | null,
+  sigma: number | null,
+  ctx?: PossessionContext | null,
+): WpSeries | null {
   const states: PossessionState[] = ctx ? livePossessionStates(sorted, ctx.homeId, ctx.awayId) : sorted.map(() => 'none');
-  const wps = sorted.map((p, i) =>
-    liveHomeWp({
+  const tip = liveHomeWp({ state: 'in', lead: 0, period: 1, clockSec: 720, margin, sigma });
+  if (tip == null) return null;
+  const wps: number[] = [];
+  for (let i = 0; i < sorted.length; i++) {
+    const p = sorted[i];
+    const wp = liveHomeWp({
       state: 'in',
       lead: p.homeScore - p.awayScore,
       period: p.period,
       clockSec: p.clockSec,
       margin,
       sigma,
-      possessionPoints: ctx ? possessionPoints(states[i], ctx.params) : 0,
-    }),
-  );
-  const tip = liveHomeWp({ state: 'in', lead: 0, period: 1, clockSec: 720, margin, sigma });
+      // Without the possession context the term is not used (score only).
+      possessionPoints: ctx ? possessionPoints(states[i], ctx.params) : undefined,
+    });
+    if (wp == null) return null;
+    wps.push(wp);
+  }
   return { states, wps, before: wps.map((_, i) => (i === 0 ? tip : wps[i - 1])) };
 }
 
+/**
+ * Score-only key moments (leads, ties, runs, droughts) for a game with no win probability:
+ * no swings and no defensive plays, since both are measured in win probability.
+ */
+export function keyMomentsWithoutWp(sorted: readonly LivePlay[], swingCount = SWING_COUNT): KeyMoments {
+  // The series is never read for what is returned: swings and defensive plays are dropped.
+  const blank = sorted.map(() => Number.NaN);
+  const km = keyMomentsFromWps(sorted, { states: sorted.map(() => 'none'), wps: blank, before: blank }, swingCount, null);
+  return { ...km, swings: [], defensive: [] };
+}
+
+/** Key moments; score-only (no swings) when the game has no win probability. */
 export function keyMoments(
   plays: readonly LivePlay[],
-  margin: number,
-  sigma: number,
+  margin: number | null,
+  sigma: number | null,
   swingCount = SWING_COUNT,
   ctx: PossessionContext | null = null,
 ): KeyMoments {
   const sorted = [...plays].sort((a, b) => a.order - b.order);
-  return keyMomentsFromWps(sorted, playWps(sorted, margin, sigma, ctx), swingCount, ctx);
+  const series = playWps(sorted, margin, sigma, ctx);
+  return series ? keyMomentsFromWps(sorted, series, swingCount, ctx) : keyMomentsWithoutWp(sorted, swingCount);
 }
 
 /** Win probability series for keyMomentsFromWps: home WP after each play, before each play, and possession state. */

@@ -76,7 +76,7 @@
 <p>This page explains, in plain terms, how Front Office turns public sports data into ratings, forecasts and player comparisons, and where the data runs out. The formulas are collected in an <a href="#appendix-formulas">appendix</a> at the end.</p>
 <hr />
 <h2 id="at-a-glance">At a glance</h2>
-<ul><li><strong>4 leagues, <span data-count="all">63</span> interactive pages:</strong> NFL, NBA, WNBA and MLB.</li><li><strong>15+ public data sources:</strong> league statistics feeds, open-source sports data packages, contract databases and news feeds.</li><li><strong>Updated automatically:</strong> every morning for in-season leagues, with evening and overnight score updates, and weekly during the offseason.</li><li><strong>Graded in public:</strong> every league has a page that scores the accuracy of past forecasts.</li></ul>
+<ul><li><strong>4 leagues, <span data-count="all">69</span> interactive pages:</strong> NFL, NBA, WNBA and MLB.</li><li><strong>15+ public data sources:</strong> league statistics feeds, open-source sports data packages, contract databases and news feeds.</li><li><strong>Updated automatically:</strong> daily for in-season leagues, with evening and overnight score updates, and weekly during the offseason.</li><li><strong>Graded in public:</strong> every league has a page that scores the accuracy of past forecasts.</li></ul>
 <hr />
 <h2 id="from-raw-data-to-the-page">From raw data to the page</h2>
 <ol><li><strong>Collect.</strong> Each league's pipeline downloads schedules, box scores, play-by-play, rosters, injuries and contracts. When a source is unavailable, it falls back to a secondary source or reuses the last verified data rather than publishing gaps.</li><li><strong>Match players across sources.</strong> Different sources use different player IDs. MLB alone uses five systems. The pipeline links them so one player's stats from several sources end up in the same profile.</li><li><strong>Model.</strong> Ratings, simulations and player profiles are rebuilt from the updated data.</li><li><strong>Check.</strong> Before anything is published, automated tests confirm the results are fresh, complete and consistent with the schedule. If a check fails, the site keeps its last good version.</li><li><strong>Publish.</strong> The results go out as a static website, split into small files so pages load quickly.</li></ol>
@@ -143,7 +143,7 @@
 <p>Lower is better for both. Always forecasting 50% gives a Brier score of 0.25.</p>
   </main>
   <footer>
-    <div class="fo-themes" role="group" aria-label="Colour theme">
+    <div class="fo-themes" role="group" aria-label="Color theme">
       <button type="button" data-theme="marquee" title="Marquee"><span class="fo-aa" aria-hidden="true">Aa</span><span class="sr-only">Marquee</span></button>
       <button type="button" data-theme="vermilion" title="Vermilion"><span class="fo-aa" aria-hidden="true">Aa</span><span class="sr-only">Vermilion</span></button>
       <button type="button" data-theme="terracotta" title="Terracotta"><span class="fo-aa" aria-hidden="true">Aa</span><span class="sr-only">Terracotta</span></button>
@@ -155,9 +155,9 @@
       <button type="button" class="fo-motion" title="Pause or play motion"><svg class="fo-ic fo-ic-pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6v12M15 6v12"/></svg><svg class="fo-ic fo-ic-play" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 6l9 6-9 6z"/></svg><span class="sr-only">Pause motion</span></button>
       <button type="button" class="fo-icons" title="Icon set"><svg class="fo-ic fo-ic-icons" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="4.5" y="13.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.2"/></svg><svg class="fo-ic fo-ic-iconsoff" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.5" y="4.5" width="6" height="6" rx="1.2"/><rect x="13.5" y="13.5" width="6" height="6" rx="1.2"/><path d="M4 20L20 4"/></svg><span class="fo-ic-n" aria-hidden="true"></span><span class="sr-only">Icons</span></button>
       <span class="fo-temp">
-        <label class="sr-only" for="fo-temp">Colour temperature</label>
+        <label class="sr-only" for="fo-temp">Color temperature</label>
         <input id="fo-temp" type="range" min="1000" max="10000" step="50" value="6500">
-        <button type="button" class="fo-temp-reset" title="Reset colour temperature">6500K</button>
+        <button type="button" class="fo-temp-reset" title="Reset color temperature">6500K</button>
       </span>
     </div>
     <div>Front Office &middot; Data and forecasts for the NFL, NBA, WNBA and MLB &middot; <a href="../llms.txt" type="text/markdown">For AI agents</a></div>

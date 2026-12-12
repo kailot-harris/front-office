@@ -30,16 +30,19 @@ export const SPORT_CONFIG: HubConfig = {
       { label: 'Standings', href: '/', matches: ['/methodology'] },
       { label: 'Teams', href: '/teams' },
       { label: 'Playoff Simulator', href: '/playoffs' },
+      { label: 'Postseason', href: '/postseason' },
     ]),
     hub('players', 'players', [
       { label: 'Ratings', href: '/players' },
       { label: 'DNA', href: '/player-dna' },
       { label: 'Clutch', href: '/clutch' },
       { label: 'Spatial Charts', href: '/passing' },
+      { label: 'Defense', href: '/defense' },
     ]),
     hub('roster-payroll', 'cap', [
       { label: 'Payroll & Cap', href: '/cap-sheet' },
       { label: 'Coaching', href: '/coaches' },
+      { label: 'Offseason', href: '/offseason' },
     ]),
     hub('model', 'diagnostics', [
       { label: 'Diagnostics', href: '/diagnostics' },

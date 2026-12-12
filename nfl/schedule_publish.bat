@@ -1,5 +1,11 @@
 @echo off
 setlocal EnableDelayedExpansion
+
+REM Non-interactive git for this run and every child it starts (front-office#330):
+REM without it, Git for Windows can stop an unattended run on "Deletion of
+REM directory ... failed. Should I try again? (y/n)". First, before anything can
+REM run git; tools\test_git_noninteractive.ps1 checks that.
+call "%~dp0tools\git_noninteractive.cmd"
 REM ==============================================================================
 REM schedule_publish.bat -- GitHub issue #39 scope item 3.
 REM Windows Task Scheduler target for the publish-only task (09:00 daily),
@@ -98,6 +104,13 @@ if "%MODE_LABEL%"=="" (
     echo [ERROR] Refusing to run the publish gate with an unrecognised mode. >> "%LOG_FILE%"
     exit /b 2
 )
+
+REM History rows are committed apart from the publish (after
+REM NBA_analytics#472 and #382): see tools\commit_history.R. Live modes only;
+REM a dry run commits nothing.
+set HISTORY_LIVE=0
+if /i "%MODE%"=="publish" set HISTORY_LIVE=1
+if /i "%MODE%"=="publish-strict" set HISTORY_LIVE=1
 
 REM Issue #53: cmd.exe (and Task Scheduler's non-interactive session, which also
 REM launches through cmd.exe/.bat) does not set HOME the way Git Bash does, so git
@@ -307,8 +320,23 @@ if defined NFL_FF_DONE (
 ) else (
     call "%PROJECT_DIR%\tools\ff_main.bat" "%LOG_FILE%"
     if errorlevel 1 (
-        echo [ERROR] schedule_publish.bat: main could not be fast-forwarded to origin/main. Publish gate NOT run. >> "%LOG_FILE%"
-        exit /b 4
+        if /i "%MODE%"=="publish" (
+            echo [OVERLAP] Fast-forward blocked. Checking whether only regenerated pipeline output overlaps origin/main ^(tools\resolve_publish_overlap.R^). >> "%LOG_FILE%"
+            %RSCRIPT% "tools\resolve_publish_overlap.R" >> "%LOG_FILE%" 2>&1
+            if errorlevel 1 (
+                echo [ERROR] schedule_publish.bat: main could not be fast-forwarded to origin/main. Publish gate NOT run. >> "%LOG_FILE%"
+                exit /b 4
+            ) else (
+                echo [OVERLAP] Resolved. Relaunching to re-run the pipeline on the updated main before the gate, same arguments: %* >> "%LOG_FILE%"
+                set NFL_FF_DONE=1
+                set NFL_PUBLISH_RERUN_PIPELINE=1
+                cmd /c ""%~f0" %*"
+                exit /b !ERRORLEVEL!
+            )
+        ) else (
+            echo [ERROR] schedule_publish.bat: main could not be fast-forwarded to origin/main. Publish gate NOT run. >> "%LOG_FILE%"
+            exit /b 4
+        )
     ) else (
         set FF_AFTER=
         for /f "delims=" %%S in ('git rev-parse HEAD 2^>nul') do set FF_AFTER=%%S
@@ -324,6 +352,25 @@ if defined NFL_FF_DONE (
 REM Each "exit /b" above is the LAST command of its block on purpose: under
 REM "cmd /c", an "exit /b N" followed by more commands in the same block makes
 REM the process exit code 0 instead of N.
+
+REM ------------------------------------------------------------------------------
+REM Overlap re-run. Set only by the relaunch above, after
+REM tools\resolve_publish_overlap.R moved the overlapping pipeline output aside
+REM (backup copy + "publish-overlap <stamp>" stash) and fast-forwarded main. The
+REM upstream copies of those files are older than the morning run, so gate F
+REM would reject them; re-running the whole pipeline on the new main rebuilds
+REM every output consistently and writes a fresh "Pipeline run started." marker.
+REM ------------------------------------------------------------------------------
+if not defined NFL_PUBLISH_RERUN_PIPELINE goto :run_gate
+echo [OVERLAP] Re-running the full pipeline on main=%FF_BEFORE% before the gate: %DATE% %TIME% >> "%LOG_FILE%"
+%RSCRIPT% "run_full_pipeline.R" >> "%LOG_FILE%" 2>&1
+set RERUN_RC=%ERRORLEVEL%
+if not "%RERUN_RC%"=="0" (
+    echo [ERROR] schedule_publish.bat: pipeline re-run after the overlap FAILED with exit code %RERUN_RC%. Publish gate NOT run. >> "%LOG_FILE%"
+    exit /b 1
+)
+echo [OVERLAP] Pipeline re-run finished: %DATE% %TIME% >> "%LOG_FILE%"
+:run_gate
 
 echo ================================================================== >> "%LOG_FILE%"
 echo NFL WEB PUBLISH GATE: %DATE% %TIME% >> "%LOG_FILE%"
@@ -364,6 +411,22 @@ if not "%PUBLISH_RC%"=="0" (
 )
 echo ================================================================== >> "%LOG_FILE%"
 echo. >> "%LOG_FILE%"
+
+REM ------------------------------------------------------------------
+REM Commit data/history apart from the publish (after NBA_analytics#472 and
+REM #382). publish_web.R stages ratings_history.csv in its all-or-nothing
+REM commit, so a blocked gate or a failed push used to leave a day's rows
+REM uncommitted until a guard stashed them, and the writers cannot write a
+REM past date again. tools\commit_history.R commits only data/history on top
+REM of origin/main and pushes it, after checking that no row already on main
+REM was changed. After a publish that went through there is nothing left and
+REM it says so. It never touches the working tree and always exits 0: a
+REM refusal or a failed push is an [ERROR]/[WARN] line, and the rows are
+REM still in the daily backup. PUB_HEAD_AFTER is already captured, so a
+REM history-only commit does not dispatch the aggregator sync.
+REM ------------------------------------------------------------------
+if "%HISTORY_LIVE%"=="1" %RSCRIPT% "tools\commit_history.R" >> "%LOG_FILE%" 2>&1
+if "%HISTORY_LIVE%"=="1" echo. >> "%LOG_FILE%"
 
 REM ------------------------------------------------------------------
 REM Dispatch the aggregator sync right after a publish that pushed.

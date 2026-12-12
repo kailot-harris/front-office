@@ -38,7 +38,7 @@ describe('WpaSeasonSection', () => {
     const rows = within(section).queryAllByTestId('wpa-row');
     expect(rows.length).toBe(byTier('ranked').length + byTier('early_read').length);
     expect(rows.filter((r) => r.getAttribute('data-tier') === 'early_read').length).toBe(byTier('early_read').length);
-    expect(within(section).getAllByText('Defence (on-floor, shared)').length).toBeGreaterThan(0);
+    expect(within(section).getAllByText('Defense (on-floor, shared)').length).toBeGreaterThan(0);
     if (byTier('hidden').length) expect(screen.getByTestId('wpa-tier-note').textContent).toContain(`${byTier('hidden').length} player rows`);
     if (byTier('early_read').length) expect(within(rows[rows.length - 1]).getByText(/Early read/)).toBeTruthy();
     const gameLink = section.querySelector('a[href^="/matchups?game="]');
@@ -62,7 +62,7 @@ describe('player panel WPA section', () => {
     render(<PlayerPanelBody detail={detail} />);
     const sec = screen.getByTestId('player-section-wpa');
     expect(sec.textContent).toContain('while on the floor');
-    expect(sec.textContent).toContain('Defence (on-floor, shared)');
+    expect(sec.textContent).toContain('Defense (on-floor, shared)');
     expect(sec.textContent).toContain('Neutral total');
     if (p.top_games.length) {
       const links = within(screen.getAllByTestId('player-wpa-games')[0]).getAllByRole('link');

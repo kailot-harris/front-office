@@ -234,10 +234,32 @@ WNBA_OFF_REB_SHARE <- 0.24
 # is ~55-58%), which turned the bet recommender into an "always bet the home team at max Kelly
 # stake" machine. This constant is now the SINGLE SOURCE — no script may restate the literal.
 #
-# PROVENANCE: 2.40 is NBA-inherited per T2's note and has NOT been independently re-derived for
-# the WNBA. Deliberately not re-derived here (Phase 4 Wave 1 scope is centralization only);
-# re-running tools/optimize_hca.R against real WNBA margins is a separate, tracked decision.
+# PROVENANCE: 2.40 was NBA-inherited per T2's note. Re-derived on WNBA seasons for the in-game
+# win probability (front-office#401, tools/derive_live_wp.R, 2026-12-10): mean of (final home
+# margin - pre-game rolling rating difference) over 907 games of 2019 and 2021-2023 (2020, the
+# Bradenton bubble, left out: no home court) = 2.38 points, SE 0.46. 2.40 sits well inside that,
+# so it stays, and the in-game curves start exactly at the published pre-game probability.
+# Re-run that script once a season (docs/live_wp_calibration.md).
 WNBA_HCA <- 2.40
+
+# ------------------------------------------------------------------------------------------
+# In-game win probability: possession term (front-office#401, R/live_possession.R)
+# ------------------------------------------------------------------------------------------
+# The live formula (R/live_wp.R) adds half a possession's value to the team with the ball, less
+# after a miss while the rebound is loose. Both inputs read from the ESPN play-by-play of the
+# 2019-2023 training seasons with R/live_possession.R (tools/derive_live_wp.R, 1,079 games):
+#   points per possession  = all points / possessions = 1.0107 (160.2 possessions a game, both teams)
+#   offensive rebound rate = offensive / all rebounds after a missed shot = 0.2902 (86,524)
+# Exported in web/public/data/live_params.json. Re-derive once a season with that script.
+WNBA_LIVE_POINTS_PER_POSSESSION <- 1.011
+WNBA_LIVE_OFFENSIVE_REBOUND_RATE <- 0.290
+
+# Season Win Probability Added (front-office#402, R/wpa.R): on a play that names a defender
+# (steal, block, defensive rebound, foul), the named defenders get this share of the defending
+# team's change and the five on the floor share the rest. 0.5 is NBA's clutch hybrid split
+# (NBA config.R CLUTCH_HYBRID_EVENT_WEIGHT), used for NBA's season WPA (front-office#343);
+# a PROPOSED method choice awaiting the owner, published in wpa_methodology.json.
+WNBA_WPA_EVENT_WEIGHT <- 0.5
 
 # ------------------------------------------------------------------------------------------
 # Cache Filepaths (mirrors NBA config.R's constants 1:1, repointed at this project's folder)
@@ -371,7 +393,7 @@ CACHE_FINALS_SERIES_BACKTEST <- file.path(
 #     materializing as a side effect of loading constants would be a surprise. The generator
 #     creates the directory itself before writing.
 #
-# Written by tools/build_net_rating_trajectory_gif.R; read by web/app/bracket-2026/page.tsx
+# Written by tools/build_net_rating_trajectory_gif.R; read by web/app/postseason/page.tsx
 # (as a served URL under Next's basePath, not as a filesystem path). Consumers must read
 # these constants, never the literal filenames.
 WEB_MEDIA_DIR <- file.path(PROJECT_DIR, "web", "public", "media")
@@ -436,6 +458,17 @@ WEB_JSON_CBA_CAP_SHEET               <- file.path(WEB_DATA_DIR, "cba_cap_sheet.j
 # name are the week-of-season buckets build_matchups_dataset.R derives; there is no
 # per-day slate in this repo.
 WEB_JSON_MATCHUPS_SLATES             <- file.path(WEB_DATA_DIR, "matchups_slates.json")
+# In-game win probability (front-office#401). build_live_wp_curves.R writes one curve per final
+# game to flow/<game_id>.json (NBA's flow-archive shape) and the model settings to
+# live_params.json; tools/derive_live_wp.R writes the held-out validation.
+WEB_FLOW_DIR                         <- file.path(WEB_DATA_DIR, "flow")
+WEB_JSON_LIVE_PARAMS                 <- file.path(WEB_DATA_DIR, "live_params.json")
+WEB_JSON_LIVE_WP_VALIDATION          <- file.path(WEB_DATA_DIR, "live_wp_validation.json")
+# Season Win Probability Added (front-office#402), written by build_wpa_dataset.R from the
+# flow archives: the season tally, one file per final game, and the reliability study.
+WEB_JSON_PLAYER_WPA                  <- file.path(WEB_DATA_DIR, "player_wpa.json")
+WEB_JSON_WPA_METHODOLOGY             <- file.path(WEB_DATA_DIR, "wpa_methodology.json")
+WEB_WPA_GAMES_DIR                    <- file.path(WEB_DATA_DIR, "wpa_games")
 # League leaders panel on /players (WNBA_analytics#268), written by build_player_leaders.R
 # and patched with new box scores by tools/refresh_live_results.R.
 WEB_JSON_PLAYER_LEADERS              <- file.path(WEB_DATA_DIR, "player_leaders.json")
@@ -450,6 +483,23 @@ WEB_JSON_FORECAST_LEDGER             <- file.path(WEB_DATA_DIR, "forecast_ledger
 # byte for byte, as forecast_ledger_<season>.json before the published file
 # starts the new season. Tracked in git; not under web/public.
 FORECAST_LEDGER_ARCHIVE_DIR          <- file.path(PROJECT_DIR, "data", "forecast_ledger_archive")
+# Team crosswalk for My Teams (front-office#315 / #312): one row per WNBA_TEAMS franchise with
+# name, short_name and ESPN's abbreviation, written by tools/build_teams_index.R. Live all year
+# like the forecast ledger: in WEB_DATA_FILES and WEB_DATA_FILES_OFFSEASON, never a season file.
+WEB_JSON_TEAMS_INDEX                 <- file.path(WEB_DATA_DIR, "teams_index.json")
+# Percentile and z-score sidecars (ZS-1, front-office#384): the `standard_scores` block of a
+# published file that is a top-level array lives beside it as <name>.standard_scores.json
+# (the aggregator's gate 7 reads it). Written by the same stage as the data file
+# (export_web_json.R, build_clutch_dataset.R, build_defense_dataset.R), so each is a season
+# file like its data file (WEB_DATA_SEASON_FILES below), not a separate WEB_DATA_FILES entry.
+WEB_JSON_PROJECTIONS_SEASON_PLAYERS_SS <- file.path(WEB_DATA_DIR, "projections_season_players.standard_scores.json")
+WEB_JSON_CLUTCH_LEVERAGE_METRICS_SS    <- file.path(WEB_DATA_DIR, "clutch_leverage_metrics.standard_scores.json")
+WEB_JSON_DEFENSIVE_METRICS_SS          <- file.path(WEB_DATA_DIR, "defensive_metrics.standard_scores.json")
+WEB_DATA_STANDARD_SCORES_SIDECARS <- c(
+  WEB_JSON_PROJECTIONS_SEASON_PLAYERS_SS,
+  WEB_JSON_CLUTCH_LEVERAGE_METRICS_SS,
+  WEB_JSON_DEFENSIVE_METRICS_SS
+)
 
 WEB_DATA_FILES <- c(
   WEB_JSON_PROJECTIONS_SEASON_TEAMS,
@@ -469,7 +519,8 @@ WEB_DATA_FILES <- c(
   WEB_JSON_MATCHUPS_SLATES,
   WEB_JSON_PLAYER_LEADERS,
   WEB_JSON_VARIANT_COMPARISON,
-  WEB_JSON_FORECAST_LEDGER
+  WEB_JSON_FORECAST_LEDGER,
+  WEB_JSON_TEAMS_INDEX
 )
 
 # ------------------------------------------------------------------------------------------
@@ -524,7 +575,9 @@ WEB_JSON_OFFSEASON_MONITOR <- file.path(WEB_DATA_DIR, "offseason_monitor.json")
 WEB_DATA_FILES_OFFSEASON <- c(
   WEB_JSON_OFFSEASON_MONITOR,
   # Rebuilt weekly too (schedule_weekly_offseason.bat), so its generated_at stays fresh.
-  WEB_JSON_FORECAST_LEDGER
+  WEB_JSON_FORECAST_LEDGER,
+  # Team crosswalk (front-office#315), restamped by the same weekly run.
+  WEB_JSON_TEAMS_INDEX
 )
 
 # ------------------------------------------------------------------------------------------
@@ -555,11 +608,13 @@ WEB_DATA_LIFECYCLE_REGISTRY <- file.path(PROJECT_DIR, "data", "season_lifecycle.
 # plus the two in-season outputs it does not list (run_full_pipeline.R's landing_digest
 # stage and export_visual_media_index.R). These are what freeze_season.R freezes.
 # The forecast ledger is left out: it is append-only across seasons and runs, so it is
-# never frozen; it stays live through WEB_DATA_FILES_OFFSEASON.
+# never frozen; it stays live through WEB_DATA_FILES_OFFSEASON. teams_index.json (a team
+# crosswalk, not season data) is left out for the same reason.
 WEB_DATA_SEASON_FILES <- c(
-  setdiff(basename(WEB_DATA_FILES), basename(WEB_JSON_FORECAST_LEDGER)),
+  setdiff(basename(WEB_DATA_FILES), basename(c(WEB_JSON_FORECAST_LEDGER, WEB_JSON_TEAMS_INDEX))),
   "landing_digest.json",
-  "visual_media_index.json"
+  "visual_media_index.json",
+  basename(WEB_DATA_STANDARD_SCORES_SIDECARS)
 )
 
 # Season files whose content covers the REGULAR season only, so their coverage ends at
@@ -571,12 +626,21 @@ WEB_DATA_SEASON_FILES <- c(
 # must also be in WEB_DATA_SEASON_FILES.
 WEB_DATA_REGULAR_SEASON_FILES <- basename(WEB_JSON_PLAYER_LEADERS)
 
-# Archived static snapshots (the same four tools/write_data_manifest.R marks static).
+# Archived static snapshots (the files tools/write_data_manifest.R marks static). The two
+# in-game win-probability files are model settings and their validation: no pipeline stage
+# rebuilds them; they change only when the model is refit (front-office#401). The season WPA
+# files (front-office#402) cover the finished 2026 season and are not a pipeline stage yet:
+# when the 2027 season starts and the curve and WPA builders run daily, move them to
+# WEB_DATA_SEASON_FILES.
 WEB_DATA_ARCHIVED_FILES <- basename(c(
   WEB_JSON_CBA_CAP_SHEET,
   WEB_JSON_OFFSEASON_DRAFT,
   WEB_JSON_OFFSEASON_TEAMS,
-  WEB_JSON_OFFSEASON_TRANSACTIONS
+  WEB_JSON_OFFSEASON_TRANSACTIONS,
+  WEB_JSON_LIVE_PARAMS,
+  WEB_JSON_LIVE_WP_VALIDATION,
+  WEB_JSON_PLAYER_WPA,
+  WEB_JSON_WPA_METHODOLOGY
 ))
 
 wnba_read_lifecycle_registry <- function(path = WEB_DATA_LIFECYCLE_REGISTRY) {

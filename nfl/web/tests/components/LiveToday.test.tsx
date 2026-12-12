@@ -6,7 +6,7 @@ import { DETAIL_TABS } from '@/components/live/GameDetail';
 import rostersFile from '../../public/data/live_qb_rosters.json';
 import { parseLiveQbRosters } from '@/lib/live/qbChange';
 import synthetic from '../fixtures/live/wp_model_synthetic.json';
-import { parseLiveWpModel, type LiveWpModel } from '@/lib/live/situationWp';
+import { parseLiveWpModel, type LiveWpModel } from '@/components/fo-shared/live/wp/nflSituationWp';
 import type { AccountabilityGameInput } from '@/lib/live/accountability';
 
 const NOW = new Date('2026-12-06T19:30:00Z'); // 2:30 PM ET, Sunday Dec 6
@@ -67,9 +67,37 @@ describe('LiveToday (NFL)', () => {
     expect(screen.getByText(/Upset watch: ATL now favored/)).toBeInTheDocument();
     expect(screen.getByTestId('live-situation-2026_13_DET_ATL').textContent).toContain('DET 2nd & 6 at ATL 41');
     expect(screen.queryByTestId('live-card-2026_13_DAL_SEA')).toBeNull();
+    // A final ESPN has but the published data does not: ESPN's score and the label (front-office#351).
+    expect(screen.getByTestId('live-card-2026_13_GB_NO')).toHaveAttribute('data-card-phase', 'final-unpublished');
+    expect(screen.getByTestId('live-card-unpublished-2026_13_GB_NO')).toHaveTextContent('Final, not yet in season totals');
+    expect(screen.getByTestId('live-card-2026_13_DET_ATL')).toHaveAttribute('data-card-phase', 'live');
     const [url, init] = fetchFn.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toMatch(/\/football\/nfl\/scoreboard\?dates=\d{8}$/);
     expect(init?.headers).toBeUndefined();
+  });
+
+  it('grades a final on screen against the committed pick, never a tie, and leaves published games alone', async () => {
+    mockFetch({
+      events: [
+        ev('401873098', ['ATL', '17', '1'], ['DET', '24', '8'], 4, 0, 'post', 'STATUS_FINAL'),
+        ev('401873099', ['NO', '20', '18'], ['GB', '20', '9'], 5, 0, 'post', 'STATUS_FINAL'),
+      ],
+    });
+    const picked: LiveTrackedGame[] = [
+      { ...games[0], predicted_winner: 'DET' },
+      { ...games[1], predicted_winner: 'GB' },
+    ];
+    render(<LiveToday games={picked} sigma={12.6} now={NOW} />);
+    await waitFor(() => expect(screen.getByTestId('live-card-grade-2026_13_DET_ATL')).toHaveTextContent('Pick correct (picked DET)'));
+    expect(screen.queryByTestId('live-card-grade-2026_13_GB_NO')).toBeNull();
+    expect(screen.getByTestId('live-card-unpublished-2026_13_GB_NO')).toBeInTheDocument();
+  });
+
+  it('keeps the published card once the committed data has the result', async () => {
+    mockFetch({ events: [ev('401873098', ['ATL', '17', '1'], ['DET', '24', '8'], 4, 0, 'post', 'STATUS_FINAL')] });
+    render(<LiveToday games={[{ ...games[0], predicted_winner: 'DET', is_completed: true }]} sigma={12.6} now={NOW} />);
+    await waitFor(() => expect(screen.getByTestId('live-card-2026_13_DET_ATL')).toHaveAttribute('data-card-phase', 'published'));
+    expect(screen.queryByTestId('live-card-unpublished-2026_13_DET_ATL')).toBeNull();
   });
 
   it('says live data is unavailable when a tracked game fails the schema', async () => {

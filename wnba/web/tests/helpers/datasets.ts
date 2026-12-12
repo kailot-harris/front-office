@@ -107,6 +107,18 @@ export const EXPECTED_DATA_FILES = [
   'variant_comparison.json',
   // Append-only forecast record, genuine vs backtest (build_forecast_ledger.R).
   'forecast_ledger.json',
+  // Team crosswalk for My Teams (tools/build_teams_index.R, front-office#315).
+  'teams_index.json',
+  // In-game win probability settings and held-out validation (front-office#401).
+  'live_params.json',
+  'live_wp_validation.json',
+  // Season win probability added and its reliability study (front-office#402).
+  'player_wpa.json',
+  'wpa_methodology.json',
+  // standard_scores blocks of the top-level-array files (ZS-1, front-office#384).
+  'projections_season_players.standard_scores.json',
+  'clutch_leverage_metrics.standard_scores.json',
+  'defensive_metrics.standard_scores.json',
 ] as const;
 
 /** Sidecar freshness manifest (front-office#102); excluded from its own coverage. */

@@ -1,0 +1,252 @@
+{
+  "_note": "Hand-built from ESPN site.api scoreboard shape (baseball/mlb) for the 2026-10-30 TB @ MIL game (game_pk 849801) in matchups/week-32.json; one payload per phase. Tests never call ESPN (front-office#351).",
+  "game_pk": 849801,
+  "date": "20261030",
+  "pre": {
+    "leagues": [
+      {
+        "abbreviation": "MLB"
+      }
+    ],
+    "day": {
+      "date": "2026-10-30"
+    },
+    "events": [
+      {
+        "id": "401999001",
+        "uid": "s:1~l:10~e:401999001",
+        "date": "2026-10-31T00:08Z",
+        "name": "Tampa Bay Rays at Milwaukee Brewers",
+        "shortName": "TB @ MIL",
+        "status": {
+          "clock": 0,
+          "displayClock": "0:00",
+          "period": 0,
+          "type": {
+            "id": "x",
+            "name": "STATUS_SCHEDULED",
+            "state": "pre",
+            "completed": false,
+            "description": "Scheduled",
+            "detail": "Fri, October 30th at 8:08 PM EDT",
+            "shortDetail": "10/30 - 8:08 PM EDT"
+          }
+        },
+        "competitions": [
+          {
+            "id": "401999001",
+            "date": "2026-10-31T00:08Z",
+            "competitors": [
+              {
+                "id": "8",
+                "homeAway": "home",
+                "order": 0,
+                "team": {
+                  "id": "8",
+                  "abbreviation": "MIL",
+                  "displayName": "Milwaukee Brewers"
+                },
+                "score": "0"
+              },
+              {
+                "id": "30",
+                "homeAway": "away",
+                "order": 1,
+                "team": {
+                  "id": "30",
+                  "abbreviation": "TB",
+                  "displayName": "Tampa Bay Rays"
+                },
+                "score": "0"
+              }
+            ],
+            "status": {
+              "clock": 0,
+              "displayClock": "0:00",
+              "period": 0,
+              "type": {
+                "id": "x",
+                "name": "STATUS_SCHEDULED",
+                "state": "pre",
+                "completed": false,
+                "description": "Scheduled",
+                "detail": "Fri, October 30th at 8:08 PM EDT",
+                "shortDetail": "10/30 - 8:08 PM EDT"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "in": {
+    "leagues": [
+      {
+        "abbreviation": "MLB"
+      }
+    ],
+    "day": {
+      "date": "2026-10-30"
+    },
+    "events": [
+      {
+        "id": "401999001",
+        "uid": "s:1~l:10~e:401999001",
+        "date": "2026-10-31T00:08Z",
+        "name": "Tampa Bay Rays at Milwaukee Brewers",
+        "shortName": "TB @ MIL",
+        "status": {
+          "clock": 0,
+          "displayClock": "0:00",
+          "period": 7,
+          "type": {
+            "id": "x",
+            "name": "STATUS_IN_PROGRESS",
+            "state": "in",
+            "completed": false,
+            "description": "In Progress",
+            "detail": "Bottom 7th",
+            "shortDetail": "Bot 7th"
+          }
+        },
+        "competitions": [
+          {
+            "id": "401999001",
+            "date": "2026-10-31T00:08Z",
+            "competitors": [
+              {
+                "id": "8",
+                "homeAway": "home",
+                "order": 0,
+                "team": {
+                  "id": "8",
+                  "abbreviation": "MIL",
+                  "displayName": "Milwaukee Brewers"
+                },
+                "score": "2"
+              },
+              {
+                "id": "30",
+                "homeAway": "away",
+                "order": 1,
+                "team": {
+                  "id": "30",
+                  "abbreviation": "TB",
+                  "displayName": "Tampa Bay Rays"
+                },
+                "score": "3"
+              }
+            ],
+            "status": {
+              "clock": 0,
+              "displayClock": "0:00",
+              "period": 7,
+              "type": {
+                "id": "x",
+                "name": "STATUS_IN_PROGRESS",
+                "state": "in",
+                "completed": false,
+                "description": "In Progress",
+                "detail": "Bottom 7th",
+                "shortDetail": "Bot 7th"
+              }
+            },
+            "situation": {
+              "balls": 1,
+              "strikes": 2,
+              "outs": 1,
+              "onFirst": true,
+              "onSecond": false,
+              "onThird": true,
+              "lastPlay": {
+                "id": "1",
+                "type": {
+                  "id": "1",
+                  "text": "Single"
+                },
+                "text": "Single to right field, runner to third."
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "post": {
+    "leagues": [
+      {
+        "abbreviation": "MLB"
+      }
+    ],
+    "day": {
+      "date": "2026-10-30"
+    },
+    "events": [
+      {
+        "id": "401999001",
+        "uid": "s:1~l:10~e:401999001",
+        "date": "2026-10-31T00:08Z",
+        "name": "Tampa Bay Rays at Milwaukee Brewers",
+        "shortName": "TB @ MIL",
+        "status": {
+          "clock": 0,
+          "displayClock": "0:00",
+          "period": 9,
+          "type": {
+            "id": "x",
+            "name": "STATUS_FINAL",
+            "state": "post",
+            "completed": true,
+            "description": "Final",
+            "detail": "Final",
+            "shortDetail": "Final"
+          }
+        },
+        "competitions": [
+          {
+            "id": "401999001",
+            "date": "2026-10-31T00:08Z",
+            "competitors": [
+              {
+                "id": "8",
+                "homeAway": "home",
+                "order": 0,
+                "team": {
+                  "id": "8",
+                  "abbreviation": "MIL",
+                  "displayName": "Milwaukee Brewers"
+                },
+                "score": "4"
+              },
+              {
+                "id": "30",
+                "homeAway": "away",
+                "order": 1,
+                "team": {
+                  "id": "30",
+                  "abbreviation": "TB",
+                  "displayName": "Tampa Bay Rays"
+                },
+                "score": "3"
+              }
+            ],
+            "status": {
+              "clock": 0,
+              "displayClock": "0:00",
+              "period": 9,
+              "type": {
+                "id": "x",
+                "name": "STATUS_FINAL",
+                "state": "post",
+                "completed": true,
+                "description": "Final",
+                "detail": "Final",
+                "shortDetail": "Final"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

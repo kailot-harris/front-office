@@ -501,7 +501,7 @@ export const EnteringBaselinesCard: React.FC<EnteringBaselinesCardProps> = ({
             <Sparkles className="w-4 h-4" />
             <span>Largest Baseline Divergence</span>
           </div>
-          <p className="text-xs font-mono text-slate-200">{divergenceNote}</p>
+          <p className="text-xs text-slate-200">{divergenceNote}</p>
           <p className="text-[11px] text-slate-500 italic">
             Descriptive indicator of largest divergence between entering baseline and realized game performance; makes no causal claim.
           </p>

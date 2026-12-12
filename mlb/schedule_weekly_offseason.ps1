@@ -27,6 +27,12 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
+# Non-interactive git for this run and every child it starts (front-office#330):
+# without it, Git for Windows can stop an unattended run on "Deletion of
+# directory ... failed. Should I try again? (y/n)". First, before anything can
+# run git; tools/test_git_noninteractive.ps1 checks that.
+. (Join-Path $PSScriptRoot 'tools/git_noninteractive.ps1')
+
 $ProjectDir = $PSScriptRoot
 if (-not (Test-Path (Join-Path $ProjectDir "config.R"))) {
     $ProjectDir = Split-Path -Parent $ProjectDir
@@ -141,6 +147,38 @@ foreach ($tmp in @("offseason_ledger_stdout.tmp", "offseason_ledger_stderr.tmp")
 if ($ledgerProcess.ExitCode -ne 0) {
     Write-PipelineLog "ERROR" "tools/build_forecast_ledger.R failed with exit code $($ledgerProcess.ExitCode)."
     exit $ledgerProcess.ExitCode
+}
+
+# Step 2c: My Teams team list (front-office#316): rebuild teams_index.json, a live
+# file off-season too (WEB_DATA_FILES_OFFSEASON), so Step 3's freshness gates see it
+# as current. Offline: it reads tools/export_web_data.R and the published data only.
+Write-PipelineLog "INFO" "Step 2c: Running tools/build_teams_index.R..."
+$teamsIndexProcess = Start-Process -FilePath $Rscript -ArgumentList @("--vanilla", "tools/build_teams_index.R") -NoNewWindow -Wait -PassThru -RedirectStandardOutput (Join-Path $LogDir "offseason_teams_index_stdout.tmp") -RedirectStandardError (Join-Path $LogDir "offseason_teams_index_stderr.tmp")
+foreach ($tmp in @("offseason_teams_index_stdout.tmp", "offseason_teams_index_stderr.tmp")) {
+    if (Test-Path (Join-Path $LogDir $tmp)) {
+        Get-Content (Join-Path $LogDir $tmp) | Add-Content -Path $LogFile -Encoding utf8
+        Remove-Item (Join-Path $LogDir $tmp) -Force
+    }
+}
+if ($teamsIndexProcess.ExitCode -ne 0) {
+    Write-PipelineLog "ERROR" "tools/build_teams_index.R failed with exit code $($teamsIndexProcess.ExitCode)."
+    exit $teamsIndexProcess.ExitCode
+}
+
+# Step 2d: Coaching staffs (front-office#291): rebuild coaching_staffs.json, a live
+# file off-season too (WEB_DATA_FILES_OFFSEASON), so Step 3's freshness gates see it
+# as current. Online: MLB Stats API staff listings; past seasons come from cache/coaching.
+Write-PipelineLog "INFO" "Step 2d: Running build_coaching_dataset.R..."
+$coachingProcess = Start-Process -FilePath $Rscript -ArgumentList @("--vanilla", "build_coaching_dataset.R") -NoNewWindow -Wait -PassThru -RedirectStandardOutput (Join-Path $LogDir "offseason_coaching_stdout.tmp") -RedirectStandardError (Join-Path $LogDir "offseason_coaching_stderr.tmp")
+foreach ($tmp in @("offseason_coaching_stdout.tmp", "offseason_coaching_stderr.tmp")) {
+    if (Test-Path (Join-Path $LogDir $tmp)) {
+        Get-Content (Join-Path $LogDir $tmp) | Add-Content -Path $LogFile -Encoding utf8
+        Remove-Item (Join-Path $LogDir $tmp) -Force
+    }
+}
+if ($coachingProcess.ExitCode -ne 0) {
+    Write-PipelineLog "ERROR" "build_coaching_dataset.R failed with exit code $($coachingProcess.ExitCode)."
+    exit $coachingProcess.ExitCode
 }
 
 # Step 3: Publish web artifacts and promote staged baseline

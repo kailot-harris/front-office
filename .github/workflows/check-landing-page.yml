@@ -18,10 +18,13 @@ jobs:
         with:
           node-version: 22
       - name: Digest and slideshow helper tests
-        run: node --test tools/test_landing_digest.mjs tools/test_landing_gifs.mjs
+        run: node --test tools/test_landing_digest.mjs tools/test_landing_gifs.mjs tools/test_landing_welcome.mjs tools/test_landing_trophies.mjs tools/test_landing_board.mjs
       # front-office#218: live-example contract, shared staleness module, header drift.
       - name: Guide examples, staleness and header tests
         run: node --test tools/test_guide_examples.mjs
+      # front-office#350: the shared ESPN request budget and the live-config.json switch.
+      - name: Live scores budget and config
+        run: node --test tools/test_live_budget.mjs
       - name: llms.txt generator tests
         run: node --test tools/test_build_llms_txt.mjs
       - name: Site header drift
@@ -35,3 +38,5 @@ jobs:
       # front-office#268: ESPN scoreboard failure falls back quietly; one fetch per date.
       - name: Live-score fallback (browser)
         run: node --test tools/test_landing_live_fallback.mjs
+      - name: Welcome, board and card trophies (browser)
+        run: node --test tools/test_landing_states.mjs

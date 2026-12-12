@@ -24,10 +24,12 @@ import {
   OffseasonEditionSummary,
 } from '@/lib/offseasonTypes';
 import { HowToRead } from '@/components/HowToRead';
+import { DataFreshness } from '@/components/DataFreshness';
 import { MethodologyLink } from '@/components/MethodologyNotes';
 import { GlossaryTerm } from '@/components/Glossary';
 import { onTabListKeyDown } from '@/lib/tabKeys';
 import { PlayerName } from '@/components/playerDetail/PlayerName';
+import { TeamOptions } from '@/components/myTeams/MlbMyTeams';
 
 type EditionData = OffseasonMonitorDataset['editions'][number] & {
   totalConfirmedCount?: number;
@@ -240,10 +242,6 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset }) => {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1.5 flex-wrap">
-              <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/20 font-mono flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>2026–2027 Off-Season Dynamics Monitor</span>
-              </span>
               <span className="text-xs text-slate-400 font-mono">
                 Offseason stage: <span className="text-slate-200 font-semibold">{dataset.activePhase}</span>
               </span>
@@ -254,6 +252,11 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset }) => {
                 <span className="text-sky-400">MLB</span> Off-Season Pulse — Week {currentEdition.weekNumber}
               </span>
             </h1>
+            {/* front-office#267 (D4): the payload's own publish stamp and the sources its edition lists. */}
+            <DataFreshness
+              generatedAt={dataset.lastPublished}
+              source={Array.isArray(currentEdition.sourcesVisited) ? currentEdition.sourcesVisited.join('; ') : null}
+            />
 
             <p className="text-slate-400 text-sm mt-1 max-w-3xl">
               Official roster moves, reported rumors and cap room, updated weekly.{' '}
@@ -621,11 +624,16 @@ export const OffseasonMonitorClient: React.FC<Props> = ({ initialDataset }) => {
                 className="bg-surface border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-300 focus:outline-none focus:border-sky-400 font-mono"
               >
                 <option value="all">All Clubs ({currentEdition.confirmedChanges.length})</option>
-                {confirmedTeams.map((tm) => (
-                  <option key={tm} value={tm}>
-                    {tm} ({confirmedTeamCounts[tm] || 0})
-                  </option>
-                ))}
+                {/* My Teams (front-office#316): followed clubs first; unchanged when none. */}
+                <TeamOptions
+                  items={confirmedTeams}
+                  teamOf={(tm) => tm}
+                  renderOption={(tm) => (
+                    <option key={tm} value={tm}>
+                      {tm} ({confirmedTeamCounts[tm] || 0})
+                    </option>
+                  )}
+                />
               </select>
 
               <select

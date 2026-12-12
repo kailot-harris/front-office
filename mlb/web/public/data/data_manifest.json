@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "sport": "mlb",
-  "generated_at": "2026-12-08T15:39:20Z",
+  "generated_at": "2026-12-12T12:01:23Z",
   "schedule_through_date": "2026-10-24",
   "datasets": [
     {
@@ -26,7 +26,7 @@
       "file": "clutch_leverage_metrics.json",
       "generated_at": "2026-10-31T13:01:45Z",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "df5b404e7934cd664817688ce2b984cfe254fa53255fe93768e9ad6cc6438929",
+      "content_sha256": "d062c32e0e7cfe44d9b3993e880b89723e9ec77351484cfd027b956c847653e6",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "description": "Batter and pitcher performance in high-leverage moments (True Clutch Index page).",
@@ -37,14 +37,28 @@
       "lifecycle": "season_final",
       "season": 2026,
       "final_through_date": "2026-10-24",
-      "frozen_sha256": "da15ddf40c169232b37ceb940ee8d4f2490f75526c0928a53ff218ae30e139e4",
-      "frozen_at": "2026-11-24T14:03:01Z"
+      "frozen_sha256": "1ef33858a9aba9818e49eda98c0a8d13b88683244411829f556ec7bff9e16360",
+      "frozen_at": "2026-12-10T23:15:28Z"
+    },
+    {
+      "file": "coaching_staffs.json",
+      "generated_at": "2026-12-12T12:01:16Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "f5bf0dfd5e39937dc4dd59244a446e410b6b0861128d73cbcde1138209da99cf",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "description": "Each club's manager and coaching staff, manager records and measured in-game tendencies (Coaching page).",
+      "coverage_note": "coaching staff listings and season-aggregate manager records; no per-game dates in content",
+      "static": false,
+      "static_reason": null,
+      "builder": "tools/write_data_manifest.R",
+      "lifecycle": "live"
     },
     {
       "file": "forecast_ledger.json",
-      "generated_at": "2026-12-08T15:39:14Z",
+      "generated_at": "2026-12-12T12:00:57Z",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "016f002105406227e4d0ba19dd2698132964651ba61f4def64e7b5e314694be4",
+      "content_sha256": "77368d8101e3e7d6f796fa3d2c60cbe17ce3f0dff62aa90d43b7258cb5803020",
       "through_date": "2026-10-28",
       "through_date_source": "payload:rows[].game_date (rows with home_won set)",
       "description": "Pre-game home-win forecasts for each game with the result, next to two simple baselines (Four-Model Scoreboard).",
@@ -92,9 +106,9 @@
     },
     {
       "file": "offseason_monitor.json",
-      "generated_at": "2026-12-08T00:38:54Z",
+      "generated_at": "2026-12-12T12:00:37Z",
       "stamp_source": "payload:lastPublished",
-      "content_sha256": "4c77dbad960d390ed7e67c8973113034829ebe253a72acd8e3f1539ce6e3f51e",
+      "content_sha256": "1d539175790e4057e53986c3bf1c9a7048462d7038a299168d8f674c0605c3d6",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "description": "Weekly offseason report editions (Offseason Moves page).",
@@ -126,7 +140,7 @@
       "file": "player_leaders.json",
       "generated_at": "2026-11-26T06:23:50Z",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "8f39b237130018bcc598814cae2d5bd8b129133db072b8cf195cd8f6ab0028f8",
+      "content_sha256": "ea6249d30dd8fae494600d1b38e0a77a5e46d526b31a44bbb39c2ba94056af66",
       "through_date": "2026-09-27",
       "through_date_source": "payload:through_date",
       "description": "Season player leaderboards.",
@@ -137,8 +151,8 @@
       "lifecycle": "season_final",
       "season": 2026,
       "final_through_date": "2026-09-27",
-      "frozen_sha256": "3e7b3b05dcf7acea6ae8277a3052e7dd7834962f049d9e3d4e4a2f827e8e7ee8",
-      "frozen_at": "2026-11-26T21:42:40Z"
+      "frozen_sha256": "59b28102f497e3d614a19a1cefc64471def6314e32727b3eb4ec0fcd1c369b0c",
+      "frozen_at": "2026-12-10T23:15:28Z"
     },
     {
       "file": "playoff_series_matchups.json",
@@ -201,7 +215,7 @@
       "content_sha256": "d798226b151f3d9031b5a6062d2517756aeefed933bf9d0dc3c3046132de77c0",
       "through_date": null,
       "through_date_source": "not_game_dated",
-      "description": "Simulated postseason bracket and bullpen workload status (Postseason & Bullpen page).",
+      "description": "Simulated postseason bracket and bullpen workload status (Postseason and Rotation & Bullpen pages).",
       "coverage_note": "postseason odds aggregates; no game dates in content",
       "static": false,
       "static_reason": null,
@@ -214,9 +228,9 @@
     },
     {
       "file": "projections_season_players.json",
-      "generated_at": "2026-12-04T21:25:56Z",
+      "generated_at": "2026-12-10T23:15:26Z",
       "stamp_source": "manifest:content_hash",
-      "content_sha256": "0892551ced82d0d25ccf000fe36acf491627d4e8678b5befabafcc64db9c092c",
+      "content_sha256": "fb1967ac10c504dde899071b6b0a5d55b9e99e559ec6e73d467e17a562fb49d6",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "description": "Player season projections (Player Ratings & Projections page).",
@@ -227,8 +241,26 @@
       "lifecycle": "season_final",
       "season": 2026,
       "final_through_date": "2026-10-24",
-      "frozen_sha256": "e98f4ff03a3c296eb1ce03fdcca576f21dee2fc80c5693ddd9f60c51fc587ef5",
-      "frozen_at": "2026-12-04T21:25:54Z"
+      "frozen_sha256": "80694485de33562f637d1d9aa37dfecd678511e1e5cf0c1f0a888f53c1d8170b",
+      "frozen_at": "2026-12-10T23:15:28Z"
+    },
+    {
+      "file": "projections_season_players.standard_scores.json",
+      "generated_at": "2026-12-10T23:15:26Z",
+      "stamp_source": "manifest:content_hash",
+      "content_sha256": "f7ee803fc9c121c54ef7e91ab05f0f2004671e45911b27ca7151fa222cb53a41",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "description": "Percentile and z-score metadata for the player season projections (Players page; ZS-1 sidecar, front-office#385).",
+      "coverage_note": "percentile and z-score metadata for the projection table; no game dates in content",
+      "static": false,
+      "static_reason": null,
+      "builder": "tools/write_data_manifest.R",
+      "lifecycle": "season_final",
+      "season": 2026,
+      "final_through_date": "2026-10-24",
+      "frozen_sha256": "f7ee803fc9c121c54ef7e91ab05f0f2004671e45911b27ca7151fa222cb53a41",
+      "frozen_at": "2026-12-10T23:15:28Z"
     },
     {
       "file": "projections_season_teams.json",
@@ -247,6 +279,24 @@
       "final_through_date": "2026-10-24",
       "frozen_sha256": "36c592f6431c1399b0c9cdf349e1a35d6873961aa759facebea609421fac3d7a",
       "frozen_at": "2026-11-24T14:03:01Z"
+    },
+    {
+      "file": "rotation_bullpen.json",
+      "generated_at": "2026-12-10T08:26:55Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "7a90ace12252a3362f3a050b967837220d5e3012c6a7f27d950e2b1a496d7d87",
+      "through_date": "2026-09-27",
+      "through_date_source": "payload:through_date",
+      "description": "Starting rotation, bullpen roles and when relievers were used, and lineups by batting slot and position for one regular season (Rotation & Bullpen page).",
+      "coverage_note": null,
+      "static": false,
+      "static_reason": null,
+      "builder": "tools/write_data_manifest.R",
+      "lifecycle": "season_final",
+      "season": 2026,
+      "final_through_date": "2026-09-27",
+      "frozen_sha256": "e2a74718960f95971865cd762ea1c58f2423b415790bdf0b5b9f1ef448471dd2",
+      "frozen_at": "2026-12-10T08:27:20Z"
     },
     {
       "file": "spatial_index.json",
@@ -283,6 +333,20 @@
       "final_through_date": "2026-10-24",
       "frozen_sha256": "cc7e8f50e827e8878874466944cdf208bfd837e162d375118b130757d4961e46",
       "frozen_at": "2026-11-24T14:03:01Z"
+    },
+    {
+      "file": "teams_index.json",
+      "generated_at": "2026-12-12T12:01:01Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "742fcbe5d8367f4de1f7a078c6dbf3cce45d7d6aaec1f788a83d8b85405c3a81",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "description": "List of MLB teams with their abbreviations and names, for choosing teams to follow (My Teams).",
+      "coverage_note": "team list (abbreviations and names); no game dates in content",
+      "static": false,
+      "static_reason": null,
+      "builder": "tools/write_data_manifest.R",
+      "lifecycle": "live"
     },
     {
       "file": "variant_comparison.json",
@@ -327,7 +391,7 @@
       "content_sha256": "2a854cfec75e219a1bcebb3f2486d5d9b02ed51b821abdb5ca7c01ba8aa82848",
       "through_date": "2026-10-28",
       "through_date_source": "payload:games[].game_date (scored games)",
-      "description": "World Series schedule, games and results (Postseason & Bullpen page).",
+      "description": "World Series schedule, games and results (Postseason page).",
       "coverage_note": null,
       "static": true,
       "static_reason": "World Series 2026 complete; payload is final until the next postseason",

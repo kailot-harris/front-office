@@ -63,10 +63,10 @@ export default function HomePage() {
               See the season retrospective &rarr;
             </Link>
             <Link
-              href="/bracket-2026"
+              href="/postseason"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition-colors"
             >
-              2026 Bracket
+              Postseason
             </Link>
           </div>
         </div>
@@ -78,9 +78,6 @@ export default function HomePage() {
             <h1 className="text-3xl font-black tracking-tight text-white flex items-center gap-3">
               <span>
                 <span className="text-accent-400">WNBA</span> Season Projections
-              </span>
-              <span className="text-sm font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                Season 2026
               </span>
             </h1>
             <DataStamp generatedAt={getPayloadGeneratedAt('projections_models_metadata.json')} source="ESPN box scores and schedules via wehoop" />

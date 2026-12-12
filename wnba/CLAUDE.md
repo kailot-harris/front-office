@@ -1,13 +1,13 @@
 # WNBA Analytics — Working Notes
 
 ## Retired: the control panel
-- **The control panel is retired (2026-11-12, owner decision).** Its code lives in
-  `retired/control_panel/` for reference only. Do not run, extend, fix, test or re-wire it, and do
-  not open issues or plan work against it. If a task or an old note asks for control panel work, the
-  task is out of date: say so and stop.
+- **The control panel is retired (2026-11-12, owner decision) and its code was deleted
+  (2026-12-10, owner decision).** It is in git history only: `git show 5442910:retired/control_panel/`.
+  Do not restore, rebuild or re-wire it, and do not open issues or plan work against it. If a task or
+  an old note asks for control panel work, the task is out of date: say so and stop.
 - Its login code (`auth_utils.R`, `auth_login_module.R`, the login demo/probe and the two auth tests)
-  is retired with it and sits in the same folder. Do not add authentication back without asking the
-  owner.
+  and the local login database `cache/auth_users.sqlite` were deleted with it. Do not add
+  authentication back without asking the owner.
 - There is no Shiny app in this repo any more. `app.R` was retired earlier (issue #142).
 
 ## Betting-term policy
@@ -72,6 +72,16 @@ lives in the front-office aggregator's CLAUDE.md ("Betting-term policy"); keep t
   with `tools/backup_accumulated_cache.ps1`, to `%USERPROFILE%\front-office-backups\wnba\YYYY-MM-DD\`
   (override: `WNBA_BACKUP_ROOT`), keeping 30 daily folders. The script header names each file and
   why it is append-only.
+
+## History rows are committed apart from the publish (after NBA_analytics#472)
+- `data/history/*.csv` rows can only be written on their own date, so they must not wait for the
+  publish gate. After the publish step of every live run, `schedule_daily.bat` runs `tools/commit_history.R`, which
+  commits only `data/history` on top of `origin/main` and pushes it, blocked publish or not. It
+  refuses (and commits nothing) if a row already on `main` was changed, other than the newest date's
+  rows or pruned old ones.
+- `tools/backup_accumulated_cache.ps1` also copies `data/history` to the daily backup folder.
+- If you change a history writer or add a history file, update `HISTORY_FILES` in
+  `tools/commit_history.R` and run `tests/test_commit_history.R`.
 
 ## Worktrees: never link to another checkout (incident 2026-11-16, issue #199)
 - Never junction, symlink or hardlink anything (`cache/`, `web/node_modules`, `renv/library`, ...) from a worktree

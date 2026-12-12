@@ -276,7 +276,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt }) => {
         {generatedAt && (
           <div className="flex items-center justify-between text-[11px] sm:text-[10px] text-slate-400 font-mono px-1">
             <span>Updated</span>
-            <time dateTime={generatedAt}>{generatedAt.slice(0, 16).replace('T', ' ')} UTC</time>
+            <time dateTime={generatedAt}>{generatedAt.slice(0, 10)}</time>
           </div>
         )}
       </div>

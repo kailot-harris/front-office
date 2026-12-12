@@ -9,9 +9,12 @@
  * Claims stay descriptive: credit "while on the floor", never causal.
  */
 import React, { useMemo, useState } from 'react';
+import { useProgressiveRows } from '@/lib/useProgressiveRows';
+import { ProgressiveSentinelRow } from '@/components/ProgressiveSentinelRow';
 import Link from 'next/link';
 import { PlayerName } from '@/components/playerDetail/PlayerName';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { followedFirst, useFollowedNba } from '@/lib/myTeams';
 import {
   WPA_PART_LABELS,
   formatWins,
@@ -40,6 +43,8 @@ function percentileText(p: WpaPlayerRow): { text: string; title: string } {
 
 export function WpaSeasonSection({ data, methodology }: WpaSeasonSectionProps) {
   const [team, setTeam] = useState('All');
+  // My Teams (front-office#313): followed teams first in the team picker.
+  const isFollowed = useFollowedNba();
   const rows = useMemo(() => {
     if (!data || !methodology) return { ranked: [], early: [], hidden: 0 };
     const pool = data.players.filter((p) => team === 'All' || p.team === team);
@@ -56,6 +61,14 @@ export function WpaSeasonSection({ data, methodology }: WpaSeasonSectionProps) {
     early.sort((a, b) => a.player_name.localeCompare(b.player_name));
     return { ranked, early, hidden };
   }, [data, methodology, team]);
+
+  // Draw the rows progressively (lib/useProgressiveRows.ts): ~310 at once made /players
+  // slow to hydrate. Ranks come from the full ranked list.
+  const ordered = useMemo(() => [
+    ...rows.ranked.map((p, i) => ({ p, rank: i + 1 as number | null })),
+    ...rows.early.map((p) => ({ p, rank: null as number | null })),
+  ], [rows]);
+  const progressive = useProgressiveRows(ordered.length);
 
   if (!data || !methodology) {
     return (
@@ -133,7 +146,7 @@ export function WpaSeasonSection({ data, methodology }: WpaSeasonSectionProps) {
           className="bg-surface border border-slate-800 text-xs text-slate-200 rounded-lg px-3 py-2"
         >
           <option value="All">All Teams</option>
-          {teams.map((t) => (
+          {followedFirst(teams, (t) => t, isFollowed).map((t) => (
             <option key={t} value={t}>{t}</option>
           ))}
         </select>
@@ -145,7 +158,7 @@ export function WpaSeasonSection({ data, methodology }: WpaSeasonSectionProps) {
           : `Ranked from ${minimums.ranked.toLocaleString('en-US')} ${unit}. `}
         {minimums.early_read === null
           ? `No sample size reaches ${methodology.bars.early_read} either, so every value is withheld for now.`
-          : `Players with ${minimums.early_read.toLocaleString('en-US')} or more ${unit} are shown greyed as an early read, in name order.`}{' '}
+          : `Players with ${minimums.early_read.toLocaleString('en-US')} or more ${unit} are shown grayed as an early read, in name order.`}{' '}
         {rows.hidden > 0 && `${rows.hidden} player rows below that minimum are not shown.`} Minimums are proposed,
         from this season&rsquo;s split-half curve.
       </p>
@@ -171,8 +184,17 @@ export function WpaSeasonSection({ data, methodology }: WpaSeasonSectionProps) {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60">
-              {rows.ranked.map((p, i) => rowFor(p, i + 1))}
-              {rows.early.map((p) => rowFor(p, null))}
+              {ordered.slice(0, progressive.count).map(({ p, rank }) => rowFor(p, rank))}
+              {progressive.hasMore && (
+                <ProgressiveSentinelRow
+                  sentinelRef={progressive.sentinelRef}
+                  colSpan={12}
+                  remaining={progressive.remaining}
+                  onShowAll={progressive.showAll}
+                  noun="players"
+                  testId="wpa-more-rows"
+                />
+              )}
             </tbody>
           </table>
         </div>

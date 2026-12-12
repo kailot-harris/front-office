@@ -218,6 +218,10 @@ run_season <- function(...) {
   dir.create(dir)
   write_fixtures(dir, ...)
   file.copy(season_path, file.path(dir, "season_simulator.R"))
+  # The simulator sources the ZS-1 helpers from R/ (front-office#383).
+  dir.create(file.path(dir, "R"))
+  file.copy(file.path(dirname(season_path), "R", c("standard_scores.R", "projection_standard_scores.R", "projection_outliers.R", "season_schedule.R")),
+            file.path(dir, "R"))
   rscript <- file.path(R.home("bin"), "Rscript")
   old <- setwd(dir)
   on.exit(setwd(old), add = TRUE)
@@ -375,15 +379,16 @@ check("shot quality xfg_method: no unconditional empirical_league_baseline stamp
 # ------------------------------------------------------------------------------
 # 6. season_simulator.R games not yet on the schedule (zero-sum)
 # ------------------------------------------------------------------------------
-ug <- load_defs(season_path, c("simulate_unscheduled_games"))
-ug$n_teams <- 30L
-ug$MARGIN_SIGMA <- 11.8
+# The function moved to R/season_schedule.R (fix for the 2026-12-09 1,231-win
+# season); tests/test_season_schedule.R covers the schedule side.
+ug <- new.env(parent = globalenv())
+sys.source(file.path(REPO_ROOT, "R", "season_schedule.R"), envir = ug)
 local({
   set.seed(7)
   ratings <- seq(-10, 10, length.out = 30)
   short <- c(3L, 8L, 12L, 17L, 21L, 24L, 28L, 30L)
   listed <- rep(82L, 30); listed[short] <- 81L
-  x <- ug$simulate_unscheduled_games(ratings, 500, listed = listed)
+  x <- ug$simulate_unscheduled_games(ratings, 500, listed = listed, margin_sigma = 11.8)
   check("unscheduled games: 8 open games make exactly 4 wins in every season",
         all(colSums(x) == 4L))
   check("unscheduled games: only the short teams gain wins, at most one each",
@@ -392,11 +397,19 @@ local({
         mean(x[30, ]) > mean(x[3, ]))
 
   listed_odd <- rep(82L, 30); listed_odd[c(5L, 10L, 15L)] <- 81L
-  y <- ug$simulate_unscheduled_games(ratings, 500, listed = listed_odd)
-  check("unscheduled games: an odd open game adds 0 or 1 to the one pairing's win",
-        all(colSums(y) %in% c(1L, 2L)))
+  # 30 x 82 is even and each listed game fills two slots, so an odd number of
+  # open slots means a broken listing; it stops instead of adding an unmatched win.
+  y <- tryCatch(ug$simulate_unscheduled_games(ratings, 500, listed = listed_odd, margin_sigma = 11.8),
+                error = function(e) conditionMessage(e))
+  check("unscheduled games: an odd number of open slots stops (it cannot be paired)",
+        is.character(y) && grepl("cannot be paired", y))
+  over <- rep(82L, 30); over[c(2L, 9L)] <- 83L
+  w <- tryCatch(ug$simulate_unscheduled_games(ratings, 5, listed = over, margin_sigma = 11.8),
+                error = function(e) conditionMessage(e))
+  check("unscheduled games: a team listed over 82 stops instead of being clamped",
+        is.character(w) && grepl("more than 82", w))
 
-  z <- ug$simulate_unscheduled_games(ratings, 10, listed = rep(82L, 30))
+  z <- ug$simulate_unscheduled_games(ratings, 10, listed = rep(82L, 30), margin_sigma = 11.8)
   check("unscheduled games: a full schedule adds nothing", all(z == 0L))
 })
 

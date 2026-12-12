@@ -21,6 +21,8 @@ import React from 'react';
 import type { MatchupGame } from '@/lib/types';
 import { DetailPanel } from '@/components/fo-shared/DetailPanel';
 import { GameDetailContent } from './GameDetailContent';
+import { LiveResultStrip } from '@/components/live/LiveResultStrip';
+import { pickFromMargin } from '@/lib/live/cardState';
 import { GameDetail, type GameDetailProps } from '@/components/live/GameDetail';
 
 const ONE_COL = 'grid-template-columns:repeat(1,minmax(0,1fr))';
@@ -58,7 +60,25 @@ export const GamePanel: React.FC<GamePanelProps> = ({ matchup, eventIds, live })
       {liveView ? (
         <GameDetail key={`live-${liveView.gameId}`} {...liveView} variant="panel" />
       ) : (
-        <GameDetailContent matchup={matchup} eventIds={eventIds} />
+        <>
+          {/* ESPN's live score, or its final before the published data has it (front-office#351). */}
+          {!matchup.is_completed && eventIds?.[matchup.game_id] && (
+            <LiveResultStrip
+              testId="game-panel-live"
+              games={[
+                {
+                  game_id: matchup.game_id,
+                  event_id: eventIds[matchup.game_id],
+                  game_date: matchup.gameday,
+                  home_team: matchup.home_team,
+                  away_team: matchup.away_team,
+                  predicted_winner: pickFromMargin(matchup.projected_margin, matchup.home_team, matchup.away_team),
+                },
+              ]}
+            />
+          )}
+          <GameDetailContent matchup={matchup} eventIds={eventIds} />
+        </>
       )}
     </div>
   );

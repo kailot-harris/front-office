@@ -2,34 +2,135 @@
 
 import React, { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import { PlayerProjection } from '@/lib/types';
-import { Search, AlertTriangle, ArrowUpDown, Filter, Sparkles, UserCheck, Download } from 'lucide-react';
+import { Search, ArrowUpDown, Diamond, Filter, Sparkles, UserCheck, Download } from 'lucide-react';
+import {
+  FO_PERCENTILE_CELL_CSS,
+  FO_SS_TOOLTIP_CSS,
+  OutlierMarker,
+  formatStatValue,
+  percentileOrdinal,
+  showsOutlierMarker,
+  standardScoreDisplay,
+  type StandardScoreData,
+  type StandardScoresBlock,
+} from '@/components/fo-shared';
+import {
+  compareNullsLast,
+  isProjectionPraOutlier,
+  positionHeaderLabel,
+  praScoreSortValue,
+  projectionScore,
+  rawOutlierMarker,
+} from '@/lib/standardScoreDisplay';
+import {
+  ScoreCell,
+  ZScoreCellText,
+  showsZ,
+  useNearViewport,
+  useScoreView,
+  type ScoreView,
+} from '@/components/fo-shared/ScoreViewContext';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { TeamOptions } from '@/components/myTeams/wnbaMyTeams';
 import { exportToCsv } from '@/lib/exportToCsv';
 import { sortableTh } from '@/lib/a11y';
 import { PlayerName } from '@/components/playerDetail/PlayerName';
 
 interface PlayersClientProps {
   players: PlayerProjection[];
+  /**
+   * ZS-1 block for the projections (projections_season_players.standard_scores.json,
+   * front-office#384), read at build time. Without it the PRA column of the percentile
+   * and z views shows the value only and no player is marked as an outlier there.
+   */
+  scores?: StandardScoresBlock | null;
 }
 
-export const PlayersClient: React.FC<PlayersClientProps> = ({ players }) => {
+/**
+ * Sort keys: the file's numeric fields, plus `pra_view`, the PRA column of the percentile
+ * view (PRA position percentile) and the z view (PRA position z), nulls last in both.
+ * The raw view sorts its PRA z-score column on pra_zscore, as before.
+ */
+type SortKey = keyof PlayerProjection | 'pra_view';
+
+/**
+ * The PRA cell of the percentile and z views, deferred until its row is near the viewport
+ * (ported from NBA_analytics#475). Rows far from the viewport show a static stand-in with
+ * the same text, classes and outlier marker; a row swaps in the real cell, with its
+ * tooltip button, once it comes within 800px of the viewport. Without
+ * IntersectionObserver (tests, old browsers) every cell is live.
+ */
+function DeferredPraCell({ data, testId, view }: { data: StandardScoreData; testId: string; view: Exclude<ScoreView, 'raw'> }) {
+  // Observe the row: the cell itself can sit outside the table's horizontal scroll box.
+  const { ref, live } = useNearViewport<HTMLSpanElement>('800px 0px', (el) => el.closest('tr') ?? el);
+
+  if (live) {
+    return (
+      <span ref={ref}>
+        <ScoreCell {...data} view={view} testId={testId} />
+      </span>
+    );
+  }
+  let state = standardScoreDisplay(data);
+  if (state === 'ranked' && view === 'z' && !showsZ(data)) state = 'value';
+  return (
+    <span ref={ref}>
+      <span className="fo-ss-cell" data-state={state} data-view={view} data-testid={testId} data-deferred="true">
+        {state === 'ranked' && view === 'z' ? (
+          <ZScoreCellText data={data} testId={testId} />
+        ) : (
+          <>
+            <span className="fo-ss-value">{formatStatValue(data.value, data.digits)}</span>
+            {state === 'ranked' ? (
+              <>
+                {' '}
+                <span className="fo-ss-ordinal" data-testid={`${testId}-ordinal`}>
+                  {percentileOrdinal(data.percentile)} <span className="fo-ss-sr">percentile</span>
+                </span>
+                {data.basis === 'projection' ? <>{' '}<span className="fo-ss-projected">projected</span></> : null}
+                {showsOutlierMarker(data) ? (
+                  <>
+                    {' '}
+                    <OutlierMarker z={data.z} peerLabel={data.peerLabel} outlierAbsZ={data.outlierAbsZ} withStyles={false} />
+                  </>
+                ) : null}
+              </>
+            ) : null}
+          </>
+        )}
+      </span>
+    </span>
+  );
+}
+
+export const PlayersClient: React.FC<PlayersClientProps> = ({ players, scores = null }) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedTeam, setSelectedTeam] = useState<string>('All');
   const [selectedPosition, setSelectedPosition] = useState<string>('All');
   const [onlyOutliers, setOnlyOutliers] = useState<boolean>(false);
   const [statMode, setStatMode] = useState<'per_game' | 'totals'>('per_game');
-  const [sortBy, setSortBy] = useState<keyof PlayerProjection>('proj_pts');
+  const [sortBy, setSortBy] = useState<SortKey>('proj_pts');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
+  // Raw / Percentile / z-score (ScoreViewSwitcher on the page; raw outside a provider).
+  // The raw view renders exactly what it did before the switcher (front-office#384).
+  const { view, pageStyles, enabled } = useScoreView();
 
   const teams = useMemo(() => {
     const set = new Set(players.map((p) => p.team));
     return Array.from(set).sort();
   }, [players]);
 
-  const outlierCount = useMemo(() => {
-    return players.filter((p) => p.is_outlier).length;
-  }, [players]);
+  // Outlier set follows the view. Raw: today's set (is_outlier, league z on projected
+  // points, rebounds or assists). Percentile and z-score: projected PRA |z| >= 2 within
+  // the player's position group (front-office#384, as NBA front-office#383).
+  const outlierIds = useMemo(() => {
+    return new Set(
+      players.filter((p) => (view === 'raw' ? p.is_outlier : isProjectionPraOutlier(p, scores))),
+    );
+  }, [players, scores, view]);
+  const outlierCount = outlierIds.size;
+  const praHeaderLabel = positionHeaderLabel(scores?.season, 'projection');
 
   const topScorer = useMemo(() => {
     return [...players].sort((a, b) => b.proj_pts - a.proj_pts)[0];
@@ -38,7 +139,7 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players }) => {
   const filteredPlayers = useMemo(() => {
     return players
       .filter((p) => {
-        if (onlyOutliers && !p.is_outlier) return false;
+        if (onlyOutliers && !outlierIds.has(p)) return false;
         if (selectedTeam !== 'All' && p.team !== selectedTeam) return false;
         if (selectedPosition !== 'All' && p.position !== selectedPosition) return false;
         if (searchTerm.trim() !== '') {
@@ -50,13 +151,16 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players }) => {
         return true;
       })
       .sort((a, b) => {
+        if (sortBy === 'pra_view') {
+          return compareNullsLast(praScoreSortValue(a, view), praScoreSortValue(b, view), sortOrder);
+        }
         const valA = a[sortBy] as number;
         const valB = b[sortBy] as number;
         return sortOrder === 'desc' ? valB - valA : valA - valB;
       });
-  }, [players, onlyOutliers, selectedTeam, selectedPosition, searchTerm, sortBy, sortOrder]);
+  }, [players, onlyOutliers, outlierIds, selectedTeam, selectedPosition, searchTerm, sortBy, sortOrder, view]);
 
-  const handleSort = (field: keyof PlayerProjection) => {
+  const handleSort = (field: SortKey) => {
     if (sortBy === field) {
       setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
     } else {
@@ -96,6 +200,14 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players }) => {
         { key: statMode === 'per_game' ? 'proj_pts' : 'proj_pts_total', label: statMode === 'per_game' ? 'PTS/G' : 'Total PTS' },
         { key: statMode === 'per_game' ? 'proj_reb' : 'proj_reb_total', label: statMode === 'per_game' ? 'REB/G' : 'Total REB' },
         { key: statMode === 'per_game' ? 'proj_ast' : 'proj_ast_total', label: statMode === 'per_game' ? 'AST/G' : 'Total AST' },
+        ...(view === 'raw'
+          ? []
+          : [
+              { key: 'proj_pra', label: 'PRA/G' },
+              view === 'z'
+                ? { key: 'proj_pra_z_position', label: 'PRA z-score (position)' }
+                : { key: 'proj_pra_percentile_position', label: 'PRA percentile (position)' },
+            ]),
       ],
       'player-projections'
     );
@@ -117,13 +229,17 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players }) => {
         </div>
 
         <div className="bg-surface-raised/60 border border-slate-800 rounded-xl p-4 flex items-center gap-4">
-          <div className="p-3 bg-rose-500/10 text-rose-400 rounded-lg">
-            <AlertTriangle className="w-6 h-6" />
+          <div className="p-3 bg-slate-500/10 text-slate-300 rounded-lg" aria-hidden="true">
+            <Diamond className="w-6 h-6" />
           </div>
           <div>
-            <div className="text-xs text-slate-400 uppercase font-semibold">Statistical Outliers (|z| &gt; 2.0)</div>
-            <div className="text-2xl font-bold text-rose-400">{outlierCount} Players</div>
-            <div className="text-xs text-slate-400">Extreme 95th-percentile tails</div>
+            <div className="text-xs text-slate-400 uppercase font-semibold">Statistical Outliers (|z| ≥ 2)</div>
+            <div className="text-2xl font-bold text-white" data-testid="players-outlier-count">{outlierCount} Players</div>
+            <div className="text-xs text-slate-400">
+              {view === 'raw'
+                ? 'Projected points, rebounds or assists, against all players'
+                : 'Projected PRA, against players at the same position'}
+            </div>
           </div>
         </div>
 
@@ -177,11 +293,7 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players }) => {
             className="bg-surface border border-slate-800 text-xs text-slate-200 rounded-lg px-3 py-2 focus:outline-none focus:border-indigo-500"
           >
             <option value="All">All Teams</option>
-            {teams.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
+            <TeamOptions teams={teams} />
           </select>
 
           {/* Position filter */}
@@ -199,15 +311,16 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players }) => {
 
           {/* Outlier filter toggle */}
           <button
+            type="button"
+            aria-pressed={onlyOutliers}
             onClick={() => setOnlyOutliers(!onlyOutliers)}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
               onlyOutliers
-                ? 'bg-rose-500/20 text-rose-300 border-rose-500/40 shadow-sm'
+                ? 'bg-accent-600 text-white border-transparent shadow-sm'
                 : 'bg-surface text-slate-400 border-slate-800 hover:text-white'
             }`}
           >
-            <AlertTriangle className="w-3.5 h-3.5" />
-            <span>Outliers Only (|z| &gt; 2.0)</span>
+            <span>Outliers Only (|z| ≥ 2)</span>
           </button>
         </div>
 
@@ -262,6 +375,11 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players }) => {
       {/* Players Projections Table */}
       <div className="bg-surface-raised/70 border border-slate-800 rounded-xl overflow-hidden shadow-xl relative">
         <div ref={scrollRef} onScroll={updateScrollState} className="overflow-x-auto">
+          {/* Percentile and z views: one copy of the shared cell styles for the deferred
+              stand-ins (DeferredPraCell). The raw view mounts no cell or tooltip. */}
+          {view !== 'raw' && (
+            <style dangerouslySetInnerHTML={{ __html: FO_PERCENTILE_CELL_CSS + FO_SS_TOOLTIP_CSS }} />
+          )}
           <table className="w-full text-left text-sm border-collapse">
             <thead>
               <tr className="bg-surface/80 border-b border-slate-800 text-slate-400 text-xs">
@@ -314,22 +432,56 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players }) => {
                     <ArrowUpDown className="w-3 h-3" />
                   </div>
                 </th>
-                <th
-                  {...sortableTh(sortBy === 'pra_zscore', sortOrder === 'asc', () => handleSort('pra_zscore'))}
-                  className="py-3 px-3 text-center cursor-pointer hover:text-white hidden sm:table-cell"
-                >
-                  <div className="flex items-center justify-center gap-1">
-                    <span>PRA z-score</span>
-                    <ArrowUpDown className="w-3 h-3" />
-                  </div>
-                </th>
-                <th className="py-3 px-4 text-center">Status / Outlier</th>
+                {view === 'raw' ? (
+                  <>
+                    <th
+                      {...sortableTh(sortBy === 'pra_zscore', sortOrder === 'asc', () => handleSort('pra_zscore'))}
+                      className="py-3 px-3 text-center cursor-pointer hover:text-white hidden sm:table-cell"
+                    >
+                      <div className="flex items-center justify-center gap-1">
+                        <span>PRA z-score</span>
+                        <ArrowUpDown className="w-3 h-3" />
+                      </div>
+                    </th>
+                    <th className="py-3 px-4 text-center">Status / Outlier</th>
+                  </>
+                ) : (
+                  <th
+                    {...sortableTh(sortBy === 'pra_view', sortOrder === 'asc', () => handleSort('pra_view'))}
+                    title={praHeaderLabel}
+                    data-testid={view === 'z' ? 'players-pra-z-header' : 'players-pra-percentile-header'}
+                    className="py-3 px-3 text-left cursor-pointer hover:text-white"
+                  >
+                    <div className="flex items-center gap-1">
+                      <span>
+                        PRA/G
+                        <span className="block font-normal text-[11px]" aria-hidden="true">
+                          {view === 'z' ? 'projected z-score vs position' : 'projected percentile vs position'}
+                        </span>
+                        <span className="sr-only">: {praHeaderLabel}</span>
+                      </span>
+                      <ArrowUpDown className="w-3 h-3" />
+                    </div>
+                  </th>
+                )}
                 <th className="py-3 px-4 text-center hidden sm:table-cell">Uncertainty</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60 font-sans">
               {filteredPlayers.map((player, idx) => {
-                const isOutlier = player.is_outlier;
+                // Raw view: today's set (is_outlier) with the shared marker in place of the old
+                // rose pill (owner, 2026-12-11, as NBA). Percentile and z views: the PRA cell
+                // carries the marker. The provider renders the marker CSS once when enabled.
+                const isOutlier = view === 'raw' && player.is_outlier;
+                const rawMarker = view === 'raw' ? rawOutlierMarker(player) : null;
+                const marker = rawMarker ? (
+                  <OutlierMarker
+                    z={rawMarker.z}
+                    peerLabel={rawMarker.peerLabel}
+                    outlierAbsZ={scores?.outlier_abs_z ?? 2}
+                    withStyles={!(pageStyles && enabled)}
+                  />
+                ) : null;
                 const ptsDisplay =
                   statMode === 'per_game' ? player.proj_pts.toFixed(1) : player.proj_pts_total.toFixed(0);
                 const rebDisplay =
@@ -353,14 +505,7 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players }) => {
                     >
                       <div className="font-semibold text-white flex items-center gap-2">
                         <PlayerName id={player.player_id} name={player.player_name} />
-                        {isOutlier && (
-                          <span
-                            title="Statistical Outlier (|z| > 2.0)"
-                            className="inline-flex items-center px-1.5 py-0.5 rounded text-[11px] sm:text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30"
-                          >
-                            OUTLIER
-                          </span>
-                        )}
+                        {marker}
                       </div>
                       <div className="text-[11px] text-slate-400 font-mono">
                         p10–p90 PTS: {player.pts_p10.toFixed(1)} – {player.pts_p90.toFixed(1)}
@@ -390,31 +535,32 @@ export const PlayersClient: React.FC<PlayersClientProps> = ({ players }) => {
                     <td className="py-3 px-4 text-right font-mono font-medium text-slate-300 text-sm">
                       {astDisplay}
                     </td>
-                    <td className="py-3 px-3 text-center font-mono text-xs hidden sm:table-cell">
-                      <span
-                        className={`font-semibold ${
-                          player.pra_zscore > 2.0
-                            ? 'text-rose-400'
-                            : player.pra_zscore > 1.0
-                            ? 'text-amber-400'
-                            : player.pra_zscore < -1.0
-                            ? 'text-slate-400'
-                            : 'text-slate-300'
-                        }`}
-                      >
-                        {player.pra_zscore > 0 ? `+${player.pra_zscore.toFixed(2)}` : player.pra_zscore.toFixed(2)}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4 text-center">
-                      {isOutlier ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">
-                          <AlertTriangle className="w-3 h-3" />
-                          <span>|z| &gt; 2.0</span>
-                        </span>
-                      ) : (
-                        <span className="text-xs text-slate-400">Normal</span>
-                      )}
-                    </td>
+                    {view === 'raw' ? (
+                      <>
+                        <td className="py-3 px-3 text-center font-mono text-xs hidden sm:table-cell">
+                          <span
+                            className={`font-semibold ${
+                              player.pra_zscore > 2.0
+                                ? 'text-rose-400'
+                                : player.pra_zscore > 1.0
+                                ? 'text-amber-400'
+                                : player.pra_zscore < -1.0
+                                ? 'text-slate-400'
+                                : 'text-slate-300'
+                            }`}
+                          >
+                            {player.pra_zscore > 0 ? `+${player.pra_zscore.toFixed(2)}` : player.pra_zscore.toFixed(2)}
+                          </span>
+                        </td>
+                        <td className="py-3 px-4 text-center" data-testid="players-status-cell">
+                          {marker ?? <span className="text-xs text-slate-400">Normal</span>}
+                        </td>
+                      </>
+                    ) : (
+                      <td className="py-3 px-3 text-left font-mono text-xs" data-testid="players-pra-cell">
+                        <DeferredPraCell key={view} data={projectionScore(player, scores, 'proj_pra')} testId="players-pra" view={view} />
+                      </td>
+                    )}
                     <td className="py-3 px-4 text-center text-xs text-slate-400 font-mono hidden sm:table-cell">
                       ±{player.pts_sd.toFixed(1)} PTS
                     </td>

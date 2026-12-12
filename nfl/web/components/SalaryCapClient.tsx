@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react';
 import { SalaryCapDataset, TeamCapProfile } from '@/lib/types';
 import { TeamLogo } from './TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { FollowedTeamMark, NflFollowedStyles, followedRow, useNflFollowed } from '@/components/myTeams/NflMyTeams';
 import { Search, DollarSign, PieChart, Layers, Award, Download } from 'lucide-react';
 import { exportToCsv } from '@/lib/exportToCsv';
 import { money } from '@/lib/format';
@@ -24,6 +25,8 @@ export default function SalaryCapClient({ data }: SalaryCapClientProps) {
   const [selectedTeam, setSelectedTeam] = useState<TeamCapProfile | null>(data.teams[0] || null);
   const [sortField, setSortField] = useState<keyof TeamCapProfile>('total_active_apy');
   const [sortAsc, setSortAsc] = useState(false);
+  // My Teams (front-office#314): followed rows are marked once the stored list is read.
+  const { isFollowed } = useNflFollowed();
 
   // Filtered Teams
   const filteredTeams = useMemo(() => {
@@ -90,13 +93,11 @@ export default function SalaryCapClient({ data }: SalaryCapClientProps) {
 
   return (
     <div className="space-y-8">
+      <NflFollowedStyles />
       {/* Header */}
       <div className="relative pb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs font-mono font-medium text-emerald-400 bg-emerald-950/60 border border-emerald-800/60 px-2 py-0.5 rounded-full">
-              Payroll & Cap
-            </span>
             <span className="text-xs font-mono text-slate-400">
               2026 NFL Cap Ceiling: ${data.cap_ceiling}M (OverTheCap)
             </span>
@@ -276,14 +277,20 @@ export default function SalaryCapClient({ data }: SalaryCapClientProps) {
                         <tr
                           key={t.team}
                           onClick={() => setSelectedTeam(t)}
-                          className={`hover:bg-slate-800/40 transition-colors cursor-pointer ${
-                            isSelected ? 'bg-accent-950/20 border-l-2 border-accent-500' : ''
-                          }`}
+                          {...followedRow(
+                            isFollowed(t.team),
+                            `hover:bg-slate-800/40 transition-colors cursor-pointer ${
+                              isSelected ? 'bg-accent-950/20 border-l-2 border-accent-500' : ''
+                            }`,
+                          )}
                         >
                           <td className="px-4 py-2.5">
                             <div className="flex items-center gap-2">
                               <TeamLink team={t.team}><TeamLogo team={t.team} size="xs" /></TeamLink>
-                              <span className="font-bold text-white">{t.team}</span>
+                              <span className="font-bold text-white">
+                                {t.team}
+                                <FollowedTeamMark team={t.team} />
+                              </span>
                               <span className="text-[11px] sm:text-[10px] text-slate-500 font-sans">
                                 ({t.total_active_contracts} deals)
                               </span>

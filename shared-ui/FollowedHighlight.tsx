@@ -40,7 +40,7 @@ export const FO_FOLLOWED_CSS = `
 
 /** The highlight styles. Render once on any page that marks followed teams. */
 export function FollowedStyles(): JSX.Element {
-  return <style>{FO_FOLLOWED_CSS}</style>;
+  return <style dangerouslySetInnerHTML={{ __html: FO_FOLLOWED_CSS }} />;
 }
 
 /** Star marker plus "Followed" for screen readers. Put it next to the team name. */

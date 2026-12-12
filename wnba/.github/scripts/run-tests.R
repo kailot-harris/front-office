@@ -42,6 +42,15 @@ RUN <- c(
 #   Publish push step: fetch, rebase onto origin, retry once (throwaway git repos).
 #   front-office#240: landing digest updates after each game ends (slot B/C
 #             refresh re-derives today, rolls over, honours the season freeze).
+#   front-office#315: teams_index.json builder, shape, abbreviations, manifest entry.
+#   front-office#384: R/standard_scores.R, the percentile and z-score helper,
+#             and its use on the leader cards, the projection table and the
+#             Clutch and Defense files.
+#   front-office#401: R/live_wp.R parity with the shared live formula, the
+#             possession reading and the per-game curve builder.
+#   front-office#357: assertion V (the aggregator's ledger and WPA checks before
+#             publish, restore and 30-day pruning of rejected copies) and the
+#             vendored-copy manifest check. Both need node on PATH.
 RUN_TESTS_DIR <- c(
   "tests/unit/test_offseason_lifecycle_gate.R",
   "tests/unit/test_season_lifecycle_freeze.R",
@@ -49,7 +58,18 @@ RUN_TESTS_DIR <- c(
   "tests/unit/test_landing_digest_game_end.R",
   "tests/test_publish_gate_components.R",
   "tests/unit/test_variant_comparison.R",
-  "tests/unit/test_model_benchmark_pergame.R"
+  "tests/unit/test_model_benchmark_pergame.R",
+  "tests/unit/test_teams_index.R",
+  "tests/test_standard_scores.R",
+  "tests/test_player_leaders_standard_scores.R",
+  "tests/test_projection_standard_scores.R",
+  "tests/test_clutch_defense_standard_scores.R",
+  "tests/test_live_wp.R",
+  "tests/test_wpa.R",
+  "tests/test_publish_fo_contract_checks.R",
+  "tests/test_fo_contract_checks_vendor.R",
+  # tools/commit_history.R: history committed apart from the publish (throwaway git repos).
+  "tests/test_commit_history.R"
 )
 
 # Deliberately not run, and why. Every entry here is a measured reason, not a

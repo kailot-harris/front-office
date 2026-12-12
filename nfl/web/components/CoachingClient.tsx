@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react';
 import { CoachingDataset, CoachingFigure, CoachProfile } from '@/lib/types';
 import { TeamLogo } from './TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { FollowedTeamMark, NflFollowedStyles, followedRow, useNflFollowed } from '@/components/myTeams/NflMyTeams';
 import { Search, Zap, Clock, SlidersHorizontal, ChevronRight, Download } from 'lucide-react';
 import { exportToCsv } from '@/lib/exportToCsv';
 import { GlossaryTerm } from './Glossary';
@@ -187,6 +188,8 @@ export default function CoachingClient({ data }: CoachingClientProps) {
   const [selectedCoach, setSelectedCoach] = useState<CoachProfile | null>(null);
   const [sortField, setSortField] = useState<FigureKey | 'tenure_seasons'>('fourth_down_go_rate');
   const [sortAsc, setSortAsc] = useState(false);
+  // My Teams (front-office#314): followed rows are marked once the stored list is read.
+  const { isFollowed } = useNflFollowed();
 
   const filteredCoaches = useMemo(() => {
     const q = searchQuery.toLowerCase();
@@ -259,13 +262,11 @@ export default function CoachingClient({ data }: CoachingClientProps) {
 
   return (
     <div className="space-y-8">
+      <NflFollowedStyles />
       {/* Header */}
       <div className="relative pb-6">
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-1">
-            <span className="text-xs font-mono font-medium text-emerald-400 bg-emerald-950/60 border border-emerald-800/60 px-2 py-0.5 rounded-full">
-              Coaching Staffs & In-Game Decisions
-            </span>
             <span className="text-xs font-mono text-slate-400">{coaches.length} NFL Head Coaches</span>
             <span className="text-xs font-mono text-slate-400" data-testid="coaching-build-info">
               {data.season} season, through week {data.through_week} &middot; built {buildDate}
@@ -521,14 +522,20 @@ export default function CoachingClient({ data }: CoachingClientProps) {
                   <tr
                     key={c.team}
                     onClick={() => setSelectedCoach(c)}
-                    className={`hover:bg-slate-800/40 transition-colors cursor-pointer ${
-                      isSelected ? 'bg-accent-950/20 border-l-2 border-accent-500' : ''
-                    }`}
+                    {...followedRow(
+                      isFollowed(c.team),
+                      `hover:bg-slate-800/40 transition-colors cursor-pointer ${
+                        isSelected ? 'bg-accent-950/20 border-l-2 border-accent-500' : ''
+                      }`,
+                    )}
                   >
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
                         <TeamLink team={c.team}><TeamLogo team={c.team} size="xs" /></TeamLink>
-                        <span className="font-bold text-white">{c.team}</span>
+                        <span className="font-bold text-white">
+                          {c.team}
+                          <FollowedTeamMark team={c.team} />
+                        </span>
                       </div>
                     </td>
                     <td className="px-3 py-3 font-sans">
@@ -577,7 +584,7 @@ export default function CoachingClient({ data }: CoachingClientProps) {
                   {selectedCoach.career_games} games) &bull; {selectedCoach.super_bowl_wins} Super Bowl wins
                 </p>
                 {selectedCoach.career_possibly_truncated && (
-                  <p className="text-[11px] text-amber-400 font-mono mt-1" data-testid="coaching-truncation-flag">
+                  <p className="text-[11px] text-amber-400 mt-1" data-testid="coaching-truncation-flag">
                     Career figures possibly truncated: nflverse schedules start in {data.history_start_season}, the
                     season of this coach&rsquo;s first game in the data.
                   </p>
@@ -616,7 +623,7 @@ export default function CoachingClient({ data }: CoachingClientProps) {
         </div>
       )}
 
-      <p className="text-[11px] font-mono text-slate-500">
+      <p className="text-[11px] text-slate-500">
         Play-action data: FTN Data via nflverse (CC-BY-SA 4.0)
         {data.play_action_through_week !== null ? `, charted through week ${data.play_action_through_week}` : ''}.
         Play-by-play, schedules and 4th-down model estimates: nflverse and nfl4th.

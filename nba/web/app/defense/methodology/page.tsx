@@ -1,6 +1,8 @@
 import React from 'react';
 import { MethodologyPage, MethodologySection } from '@/components/MethodologyNotes';
 import { AdjustedDefenceStudySection } from '@/components/AdjustedDefenceStudySection';
+import { PageStandardScoresSection, readStandardScoresBlock } from '@/components/PageStandardScoresSection';
+import { DEFENSE_SCORE_STATS } from '@/lib/standardScoreDisplay';
 
 export const metadata = {
   title: 'Defense Methodology | NBA Quantitative Analytics',
@@ -8,7 +10,8 @@ export const metadata = {
     'How the NBA defense page measures switching range, screen navigation and rim protection.',
 };
 
-export default function DefenseMethodologyPage() {
+export default async function DefenseMethodologyPage() {
+  const standardScores = await readStandardScoresBlock('defensive_metrics.json');
   return (
     <MethodologyPage title="Defense: methodology" backHref="/defense/" backLabel="Back to Defense">
       <MethodologySection id="overview" title="What the page measures">
@@ -40,40 +43,40 @@ export default function DefenseMethodologyPage() {
           (Top = Elite Rim Fortress &amp; Suppression).
         </p>
       </MethodologySection>
-      <MethodologySection id="team-shot-defence" title="Team shot defence (against this defence)">
+      <MethodologySection id="team-shot-defence" title="Team shot defense (against this defense)">
         <p>
-          For each team&rsquo;s defence, every opponent field-goal attempt of the current regular season is placed in one
+          For each team&rsquo;s defense, every opponent field-goal attempt of the current regular season is placed in one
           of five zones (rim, paint outside the rim area, mid-range, corner 3, above-the-break 3), using the same zone
           rules as the defensive reliability study. The play-by-play carries both teams of each game, so each shot is
-          matched to the defence it was taken against in the data pipeline.
+          matched to the defense it was taken against in the data pipeline.
         </p>
         <p>
           <span className="text-slate-200 font-semibold">Shot share shift:</span> the share of opponents&rsquo; shots in
-          the zone against this defence minus the league&rsquo;s share, in percentage points.{' '}
+          the zone against this defense minus the league&rsquo;s share, in percentage points.{' '}
           <span className="text-slate-200 font-semibold">Contest difference:</span> opponents&rsquo; accuracy in the zone
-          against this defence minus the league&rsquo;s. Each team rate is pulled toward the league rate with the shot
+          against this defense minus the league&rsquo;s. Each team rate is pulled toward the league rate with the shot
           charts&rsquo; empirical-Bayes rule (15 pseudo-shots), and the 95% interval is the matching beta
           distribution&rsquo;s central range. The league rate is treated as known.
         </p>
         <p>
           <span className="text-slate-200 font-semibold">Tiers:</span> the defensive reliability study (front-office#335)
-          measured, over nine seasons, how many opponent shots a defence must face before its numbers agree between
-          odd and even games. A number is ranked, with a percentile among ranked defences (z-score in the detail), from
-          the shot count where that agreement reaches 0.7; from 0.5 it is shown greyed as an early read with its count;
+          measured, over nine seasons, how many opponent shots a defense must face before its numbers agree between
+          odd and even games. A number is ranked, with a percentile among ranked defenses (z-score in the detail), from
+          the shot count where that agreement reaches 0.7; from 0.5 it is shown grayed as an early read with its count;
           below that, or where the study found no such count in one season (accuracy outside the rim), it is not
           published. The study measured on NBA Stats shots; this chart uses ESPN play-by-play shots with the same zone
           rules. The minimums are the study&rsquo;s recommendations, pending owner confirmation.
         </p>
         <p>
           <span className="text-slate-200 font-semibold">What it does not do:</span> it does not account for the
-          opponents&rsquo; own tendencies (a defence that met many rim-attacking teams shows more rim shots against
+          opponents&rsquo; own tendencies (a defense that met many rim-attacking teams shows more rim shots against
           it), and it does not say why a pattern appears. Only current-season games are used. Player-level versions
           wait until a player measure passes the reliability rule.
         </p>
         <p>
-          <span className="text-slate-200 font-semibold">Test of two ideas:</span> the scatter plots each defence&rsquo;s
+          <span className="text-slate-200 font-semibold">Test of two ideas:</span> the scatter plots each defense&rsquo;s
           rim share shift against its 3-point share shift. If rim protection pushes shots outward, the two should be
-          negatively correlated; if perimeter defence pushes shooters into the mid-range, the 3-point and mid-range
+          negatively correlated; if perimeter defense pushes shooters into the mid-range, the 3-point and mid-range
           shifts should be. Because shares add up to 100%, some negative association is built in, so the result is a
           test, not proof. The combined 3-point share takes the lower tier of its two zones (proposed).
         </p>
@@ -81,6 +84,7 @@ export default function DefenseMethodologyPage() {
       <MethodologySection id="adjusted-defence-study" title="Adjusted deterrence and contest: study result">
         <AdjustedDefenceStudySection />
       </MethodologySection>
+      <PageStandardScoresSection stats={DEFENSE_SCORE_STATS} block={standardScores} pageName="Defense" />
     </MethodologyPage>
   );
 }

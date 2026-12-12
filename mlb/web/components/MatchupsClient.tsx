@@ -22,12 +22,16 @@ import { onTabListKeyDown } from '@/lib/tabKeys';
 import { classifySlate } from '@/lib/classifySlate';
 import { GlossaryTerm } from '@/components/Glossary';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { FollowedTeamMark, MlbFollowedStyles, followedRow, useMlbFollowed } from '@/components/myTeams/MlbMyTeams';
 import { useDetailQuery } from '@/components/fo-shared/DetailPanel';
 import {
   GameDetailPanel,
   gameViewFromMatchup,
   type GameLookupState,
 } from '@/components/gameDetail/GamePanel';
+import { LiveResultStrip, type LiveResultGame } from '@/components/live/LiveResultStrip';
+import { committedPick } from '@/lib/live/cardState';
+import { isoDate, scoreboardDates } from '@/lib/live/espnAdapter';
 
 interface MatchupsClientProps {
   index: MatchupsIndex;
@@ -55,6 +59,8 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ index, initialMa
   const [selectedWeek, setSelectedWeek] = useState<number>(index.active_week);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [viewMode, setViewMode] = useState<'grid' | 'table'>('grid');
+  // My Teams (front-office#316): followed MLB teams; none on the server and first paint.
+  const { isFollowed } = useMlbFollowed();
 
   // Slates fetched so far, keyed by week. Seeded with the one the server
   // inlined, so the opening view needs no request.
@@ -96,6 +102,57 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ index, initialMa
 
     return () => controller.abort();
   }, [selectedWeek, slates]);
+
+  // Today's slate(s) for the live Today strip (front-office#351). Today is decided after mount
+  // (the page is prerendered on the build date); before 06:00 ET last night counts too.
+  const [todayDates, setTodayDates] = useState<string[]>([]);
+  useEffect(() => setTodayDates(scoreboardDates(new Date()).map(isoDate)), []);
+  const todayWeeks = useMemo(
+    () =>
+      index.available_weeks
+        .filter((w) => todayDates.some((d) => d >= w.start_date && d <= w.end_date))
+        .map((w) => w.week),
+    [index.available_weeks, todayDates]
+  );
+
+  // Load today's slate when it is not the one on screen (the selected week loads above).
+  // One try per visit: a failure leaves the strip empty and the ribbon loads the week on demand.
+  const todayTried = useRef<Set<number>>(new Set());
+  useEffect(() => {
+    for (const week of todayWeeks) {
+      if (week === selectedWeek || slates[week] !== undefined || inFlight.current.has(week)) continue;
+      if (todayTried.current.has(week)) continue;
+      todayTried.current.add(week);
+      inFlight.current.add(week);
+      fetch(weekUrl(week))
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json() as Promise<Matchup[]>;
+        })
+        .then((rows) => setSlates((prev) => (prev[week] !== undefined ? prev : { ...prev, [week]: rows })))
+        // The strip just stays empty. A new slates object re-runs the selected-week loader in
+        // case that week was picked while this request was in flight.
+        .catch(() => setSlates((prev) => ({ ...prev })))
+        .finally(() => inFlight.current.delete(week));
+    }
+  }, [todayWeeks, selectedWeek, slates]);
+
+  // Today's games the published data has not finished. Season totals never read live data.
+  const liveGames = useMemo<LiveResultGame[]>(
+    () =>
+      todayWeeks
+        .flatMap((w) => slates[w] ?? [])
+        .filter((m) => !m.is_completed && todayDates.includes(m.game_date))
+        .map((m) => ({
+          game_id: String(m.game_pk),
+          game_date: m.game_date,
+          home_team: m.home_team,
+          away_team: m.away_team,
+          predicted_winner: committedPick(m),
+          status_detail: m.status_detail,
+        })),
+    [todayWeeks, todayDates, slates]
+  );
 
   // The open game lives in ?game=<game_pk> (shared detail panel, front-office#284): a
   // card or row pushes it, Esc / close / Back remove it, and a deep link opens it on load.
@@ -219,6 +276,10 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ index, initialMa
 
   return (
     <div className="space-y-6">
+      <MlbFollowedStyles />
+      {/* Today's games with ESPN's live score, or its final before the published data has it
+          (front-office#351). The season record above changes only through the published data. */}
+      <LiveResultStrip games={liveGames} testId="matchups-live" showScheduled title="Today" />
       {/* Slate Ribbon */}
       <div className="bg-surface-raised/80 border border-slate-800 rounded-xl p-3 space-y-2">
         <div className="flex items-center gap-2">
@@ -507,7 +568,10 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ index, initialMa
                   return (
                     <tr
                       key={m.game_pk}
-                      className="hover:bg-slate-800/40 transition-colors cursor-pointer"
+                      {...followedRow(
+                        isFollowed(m.away_team) || isFollowed(m.home_team),
+                        'hover:bg-slate-800/40 transition-colors cursor-pointer',
+                      )}
                       data-testid="matchup-row"
                       data-game-pk={m.game_pk}
                       onClick={(e) =>
@@ -537,6 +601,7 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ index, initialMa
                           <TeamLogo team={m.away_team} size="xs" />
                           <span className="font-bold text-white whitespace-nowrap">
                             <TeamLink team={m.away_team}>{m.away_team}</TeamLink>
+                            <FollowedTeamMark team={m.away_team} />
                           </span>
                         </div>
                       </td>
@@ -546,6 +611,7 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ index, initialMa
                           <TeamLogo team={m.home_team} size="xs" />
                           <span className="font-bold text-white whitespace-nowrap">
                             <TeamLink team={m.home_team}>{m.home_team}</TeamLink>
+                            <FollowedTeamMark team={m.home_team} />
                           </span>
                         </div>
                       </td>

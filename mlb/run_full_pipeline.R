@@ -192,6 +192,9 @@ run_full_pipeline <- function(season = MLB_CURRENT_SEASON, force_refresh = FALSE
   log_info(sprintf("Pipeline run started (season=%d, force_refresh=%s).", season, force_refresh),
            script = .LOG_SCRIPT)
   
+  # Strict stages (strict_output = TRUE) that failed; re-reported at the end of the run.
+  strict_failures <- character(0)
+
   # ----------------------------------------------------------------------------
   # Stage 1: Official Game Schedules & Box Scores (MLB Stats API + Statcast)
   # ----------------------------------------------------------------------------
@@ -325,6 +328,21 @@ run_full_pipeline <- function(season = MLB_CURRENT_SEASON, force_refresh = FALSE
   )
 
   # ----------------------------------------------------------------------------
+  # Stage 9b: Rotation & Bullpen page (mlb_rotation_bullpen.R, front-office#290). Reads the
+  # Stage 1 schedule cache and the Stage 2 FanGraphs pitcher cache, so it runs after both.
+  # Fetches only box scores / play-by-play not already in its own cache. strict_output: a
+  # failed or no-op export is re-reported as ">>> [FAIL]" (never stop(), exit code unchanged).
+  # ----------------------------------------------------------------------------
+  if (!run_stage(
+    script_name   = "mlb_rotation_bullpen.R",
+    description   = "Export Rotation, Bullpen Roles & Lineups (rotation_bullpen.json)",
+    call_fn       = "run_export_rotation_bullpen",
+    output        = WEB_JSON_ROTATION_BULLPEN,
+    strict_output = TRUE,
+    season        = season
+  )) strict_failures <- c(strict_failures, "mlb_rotation_bullpen.R")
+
+  # ----------------------------------------------------------------------------
   # Stage 10: 12-Team Postseason Monte Carlo Bracket Simulator
   # ----------------------------------------------------------------------------
   run_stage(
@@ -370,6 +388,36 @@ run_full_pipeline <- function(season = MLB_CURRENT_SEASON, force_refresh = FALSE
       WEB_JSON_PROJECTIONS_POSTSEASON_OPS
     ),
     require_fresh = force_refresh,
+    season        = season
+  )
+
+  # ----------------------------------------------------------------------------
+  # Stage 14a: My Teams team list (tools/build_teams_index.R, front-office#316).
+  # Reads the team reference table Stage 14 uses and checks it against the
+  # projections_season_teams.json Stage 14 just wrote, so it runs after it.
+  # Also rebuilt by the off-season run (Step 2c); never frozen.
+  # ----------------------------------------------------------------------------
+  run_stage(
+    script_name   = "tools/build_teams_index.R",
+    description   = "Publish My Teams Team List (teams_index.json)",
+    call_fn       = "run_build_teams_index",
+    output        = WEB_JSON_TEAMS_INDEX,
+    require_fresh = TRUE
+  )
+
+  # ----------------------------------------------------------------------------
+  # Stage 14c: Coaching staffs (build_coaching_dataset.R, front-office#291).
+  # MLB Stats API staff listings, results and box scores (cache/coaching/);
+  # reads the team reference table Stage 14 uses, so it runs after Stage 14a.
+  # Also rebuilt by the off-season run (Step 2d); never frozen.
+  # ----------------------------------------------------------------------------
+  run_stage(
+    script_name   = "build_coaching_dataset.R",
+    description   = "Publish Coaching Staffs and Manager Records (coaching_staffs.json)",
+    call_fn       = "run_export_coaching",
+    output        = WEB_JSON_COACHING_STAFFS,
+    require_fresh = TRUE,
+    strict_output = TRUE,
     season        = season
   )
 
@@ -488,7 +536,6 @@ run_full_pipeline <- function(season = MLB_CURRENT_SEASON, force_refresh = FALSE
   # stage below. Its status file is rewritten on every run except a total failure, so
   # strict_output reports "every script failed" as FAIL (exit code unchanged, never stop()).
   # ----------------------------------------------------------------------------
-  strict_failures <- character(0)
   if (!run_stage(
     script_name   = "render_weekly_gifs.R",
     description   = "Re-render Weekly GIFs (tools/gif_*.R, in season, every 6+ days)",

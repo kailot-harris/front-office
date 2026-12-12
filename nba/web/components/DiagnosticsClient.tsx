@@ -3,7 +3,7 @@
 import React, { useRef, useState } from 'react';
 import { CalibrationBin, ModelDiagnostics, ResidualBucket } from '@/lib/types';
 import Link from 'next/link';
-import { Target, CheckCircle2, TrendingUp, BarChart2, ChevronDown, Grid2x2, Download } from 'lucide-react';
+import { Target, TrendingUp, BarChart2, ChevronDown, Grid2x2, Download } from 'lucide-react';
 import { seasonEndYearLabel } from '@/lib/season';
 import { exportSvgAsPng } from '@/lib/exportSvgAsPng';
 import { exportToCsv } from '@/lib/exportToCsv';
@@ -187,42 +187,17 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({ diagnostic
 
       {/* Top Headline Accuracy & Scoring Metrics */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-surface-raised/60 border border-slate-800 rounded-xl p-5">
-          <div className="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase tracking-wider mb-2">
-            <span>Overall Win Rate Accuracy</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-          </div>
-          <div className="text-3xl font-extrabold text-white">
-            {(diagnostics.overallAccuracy * 100).toFixed(1)}%
-          </div>
-          <p className="text-xs text-slate-400 mt-1">
-            Over {diagnostics.totalResolvedGames.toLocaleString()} historical resolved games
-          </p>
-        </div>
-
-        <div className="bg-surface-raised/60 border border-slate-800 rounded-xl p-5">
-          <div className="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase tracking-wider mb-2">
-            <span>Ensemble Brier Score</span>
-            <Target className="w-4 h-4 text-indigo-400" />
-          </div>
-          <div className="text-3xl font-extrabold text-indigo-400">
-            {diagnostics.brierScore.toFixed(4)}
-          </div>
-          <p className="text-xs text-slate-400 mt-1">
-            Mean squared error vs outcome (Benchmark 0.25 = random)
-          </p>
-        </div>
-
-        <div className="bg-surface-raised/60 border border-slate-800 rounded-xl p-5">
-          <div className="flex items-center justify-between text-slate-400 text-xs font-semibold uppercase tracking-wider mb-2">
-            <span>Log-Loss Reliability</span>
-            <TrendingUp className="w-4 h-4 text-amber-400" />
-          </div>
-          <div className="text-3xl font-extrabold text-amber-400">
-            {diagnostics.logLoss.toFixed(4)}
-          </div>
-          <p className="text-xs text-slate-400 mt-1">
-            Cross-entropy loss against empirical game outcomes
+        {/* One summary in place of the old accuracy / Brier / log-loss cards. */}
+        <div
+          className="sm:col-span-2 lg:col-span-3 bg-surface-raised/60 border border-slate-800 rounded-xl p-5 space-y-2"
+          data-testid="diagnostics-summary"
+        >
+          <h2 className="text-sm font-semibold text-slate-200">The record in one line</h2>
+          <p className="text-slate-300">
+            Picked the winner in{' '}
+            <span className="font-semibold text-white">{(diagnostics.overallAccuracy * 100).toFixed(1)}%</span> of{' '}
+            {diagnostics.totalResolvedGames.toLocaleString()} graded pre-game forecasts (Brier score{' '}
+            {diagnostics.brierScore.toFixed(3)}, where 0.25 is a coin flip).
           </p>
         </div>
 
@@ -565,7 +540,7 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({ diagnostic
       {backtest && (
         <ClassificationPanel
           report={backtest.classification}
-          title="Historical backtest"
+          title="Historical backtest, 2024-2025 and 2025-2026 seasons (hindsight)"
         />
       )}
     </div>

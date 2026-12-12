@@ -1,5 +1,11 @@
 @echo off
 setlocal EnableDelayedExpansion
+
+REM Non-interactive git for this run and every child it starts (front-office#330):
+REM without it, Git for Windows can stop an unattended run on "Deletion of
+REM directory ... failed. Should I try again? (y/n)". First, before anything can
+REM run git; tools\test_git_noninteractive.ps1 checks that.
+call "%~dp0tools\git_noninteractive.cmd"
 REM ==============================================================================
 REM schedule_daily.bat (WNBA port)
 REM Windows Task Scheduler target for the WNBA Analytics pipeline.
@@ -353,6 +359,13 @@ if "%MODE_LABEL%"=="" (
     set PUBLISH_RC=2
 )
 
+REM History rows are committed apart from the publish (after
+REM NBA_analytics#472): see tools\commit_history.R. Live modes only; a dry
+REM run commits nothing.
+set HISTORY_LIVE=0
+if /i "%MODE%"=="publish" set HISTORY_LIVE=1
+if /i "%MODE%"=="publish-strict" set HISTORY_LIVE=1
+
 if "%PUBLISH_RC%"=="0" (
     echo [Step 2/2] WNBA Web Publish Gate ^(%MODE_LABEL%^)... >> "%LOG_FILE%"
 )
@@ -377,6 +390,20 @@ if not "%PUBLISH_RC%"=="0" (
 ) else (
     echo [OK] Step 2/2 - publish gate passed in mode %MODE_LABEL%. >> "%LOG_FILE%"
 )
+
+REM ------------------------------------------------------------------
+REM Commit data/history apart from the publish (after NBA_analytics#472).
+REM tools/publish_web.R does not stage data/history at all, so before this
+REM the daily ratings rows reached main only when someone committed them by
+REM hand. tools\commit_history.R commits only data/history on top of
+REM origin/main and pushes it, after checking that no row already on main was
+REM changed. It runs whether or not the pipeline or the gate failed, never
+REM touches the working tree and always exits 0: a refusal or a failed push
+REM is an [ERROR]/[WARN] line, and the rows are still in the backup below.
+REM PUB_HEAD_AFTER is already captured, so a history-only commit does not
+REM dispatch the aggregator sync.
+REM ------------------------------------------------------------------
+if "%HISTORY_LIVE%"=="1" %RSCRIPT% "%PROJECT_DIR%\tools\commit_history.R" >> "%LOG_FILE%" 2>&1
 
 REM ------------------------------------------------------------------------------
 REM Dispatch the aggregator sync right after a publish that pushed.

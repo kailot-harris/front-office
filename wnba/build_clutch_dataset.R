@@ -126,7 +126,17 @@ for (i in seq_len(nrow(players_df))) {
 # Export JSON & RDS
 # ------------------------------------------------------------------------------
 output_json <- file.path(PROJECT_DIR, "web", "public", "data", "clutch_leverage_metrics.json")
-jsonlite::write_json(clutch_profiles, output_json, pretty = TRUE, auto_unbox = TRUE, na = "null")
+# ZS-1 percentile and z fields (front-office#384): <stat>PercentileLeague,
+# <stat>ZLeague, <stat>PercentilePosition and <stat>ZPosition for clutchFgPct,
+# clutchPpp and clutchPoints, with the standard_scores block in the sidecar
+# clutch_leverage_metrics.standard_scores.json (the file is a top-level array).
+# Written with the same write_json() settings as before. The RDS cache below
+# keeps the profiles without the new fields.
+source(file.path(PROJECT_DIR, "R", "standard_scores.R"))
+source(file.path(PROJECT_DIR, "R", "clutch_defense_standard_scores.R"))
+cd_ss_attach_and_write(clutch_profiles, CD_SS_CLUTCH_STATS, output_json,
+                       file.path(PROJECT_DIR, "docs", "research", "leader_reliability_study_results.json"),
+                       proj_players_file)
 cat(sprintf(">>> [SUCCESS] Wrote %d Clutch profiles to '%s'.\n", length(clutch_profiles), output_json))
 
 cache_rds <- file.path(CACHE_DIR, "clutch_leverage_metrics.rds")

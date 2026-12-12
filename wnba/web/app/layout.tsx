@@ -14,13 +14,14 @@ import { SwitchArrivalNote } from '@/components/SportSwitcher';
 import { FoThemeSwitcher, FO_HEAD_SCRIPT } from '@/components/FoThemeSwitcher';
 import { getMetadata } from '@/lib/data';
 import { HubTabBar } from '@/components/fo-shared/HubTabs';
+import { SiteSearchHeader } from '@/components/fo-shared/SiteSearch';
 import { SPORT_CONFIG } from '@/lib/foSportConfig';
 
 // Link previews (Discord, X, iMessage) need absolute URLs. metadataBase supplies
 // the origin; BASE_PATH supplies /front-office/wnba, because Next's basePath does
 // not rewrite hand-written paths like the image below. No canonical or og:url is
 // set here: this layout wraps every route, and both would point them all at home.
-const SOCIAL_TITLE = 'WNBA Analytics: Projections, Player DNA & 2026 Bracket';
+const SOCIAL_TITLE = 'WNBA Analytics: Projections, Player DNA & Postseason';
 const SOCIAL_DESCRIPTION =
   'Season projections for all 15 WNBA teams with RAPM-based player models, shot charts, coaching impact, the 2026 bracket and a weekly off-season monitor.';
 const SOCIAL_IMAGE = `${BASE_PATH}/social/og-card.png`;
@@ -98,6 +99,9 @@ export default function RootLayout({
         </a>
         <Sidebar generatedAt={generated_at} />
         <div className="flex-1 flex flex-col min-w-0 overflow-x-hidden">
+          {/* App header with the shared site search (front-office#318); the index is fetched from the
+              site root (PAGES_BASE_PATH), not this app's /wnba basePath. */}
+          <SiteSearchHeader sport="wnba" siteBase={process.env.PAGES_BASE_PATH ?? ''} />
           <SwitchArrivalNote current="wnba" />
           <main id="main-content" tabIndex={-1} className="flex-1 pb-10">
             {/* Hub tab bar above each page's h1 (front-office#270); hidden outside multi-tab hubs. */}
@@ -107,7 +111,7 @@ export default function RootLayout({
           <footer className="border-t border-slate-800 bg-surface-raised/50 py-8 text-center text-xs text-slate-400 font-sans">
             <div className="max-w-7xl mx-auto px-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-2">
               <span>WNBA Analytics — pipeline-driven season projections</span>
-              <span>Standings &bull; RAPM &bull; Player DNA & Projections &bull; Playoff Bracket</span>
+              <span>Standings &bull; RAPM &bull; Player DNA & Projections &bull; Postseason</span>
             </div>
             <FoThemeSwitcher />
           </footer>

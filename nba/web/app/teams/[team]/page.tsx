@@ -1,7 +1,11 @@
 import React from 'react';
 import Link from 'next/link';
+import { LiveResultStrip } from '@/components/live/LiveResultStrip';
 import { notFound } from 'next/navigation';
 import { TeamPageLayout, type TeamPageSection } from '@/components/fo-shared/TeamPageLayout';
+import { ModelVsRealitySection } from '@/components/fo-shared/ModelVsReality';
+import { ledgerGameHref, teamModelVsReality } from '@/lib/teamModelVsReality';
+import { NbaFollowButton } from '@/lib/myTeams';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
@@ -148,12 +152,23 @@ function ScheduleTable({ caption, games }: { caption: string; games: TeamSchedul
   );
 }
 
-function ScheduleSection({ games, generatedAt }: { games: TeamScheduleGame[]; generatedAt: string | null }) {
+function ScheduleSection({ team, games, generatedAt }: { team: string; games: TeamScheduleGame[]; generatedAt: string | null }) {
   const played = games.filter((g) => g.is_completed).reverse();
   const upcoming = games.filter((g) => !g.is_completed);
   return (
     <div className="space-y-4">
       <DataFreshness generatedAt={generatedAt} source={DATA_SOURCES.matchups} testId="team-schedule-freshness" />
+      {/* Live scores and not-yet-published finals for today's games (front-office#351). */}
+      <LiveResultStrip
+        testId="team-live-results"
+        games={upcoming.map((g) => ({
+          game_id: g.game_id,
+          game_date: g.game_date,
+          home_team: g.home ? team : g.opponent,
+          away_team: g.home ? g.opponent : team,
+          predicted_winner: g.predicted_winner,
+        }))}
+      />
       {upcoming.length > 0 ? <ScheduleTable caption="Upcoming" games={upcoming} /> : null}
       {played.length > 0 ? <ScheduleTable caption="Results, latest first" games={played} /> : null}
     </div>
@@ -269,7 +284,7 @@ export default async function TeamPage({ params }: { params: { team: string } })
     sections.push({
       id: 'schedule',
       title: 'Schedule and results',
-      content: <ScheduleSection games={data.schedule} generatedAt={data.scheduleGeneratedAt} />,
+      content: <ScheduleSection team={team} games={data.schedule} generatedAt={data.scheduleGeneratedAt} />,
     });
   }
   if (data.roster) {
@@ -305,6 +320,23 @@ export default async function TeamPage({ params }: { params: { team: string } })
     });
   }
 
+  // Model vs reality (front-office#300, SB-7): forecast ledger only; absent below 10 games.
+  const mvr = teamModelVsReality(team);
+  if (mvr) {
+    sections.push({
+      id: 'model-vs-reality',
+      title: 'Model vs reality',
+      content: (
+        <ModelVsRealitySection
+          stats={mvr}
+          teamName={name}
+          gameHref={ledgerGameHref}
+          teamLabel={(t) => <TeamLink team={t}>{teamFullName(t)}</TeamLink>}
+        />
+      ),
+    });
+  }
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <TeamPageLayout
@@ -320,6 +352,10 @@ export default async function TeamPage({ params }: { params: { team: string } })
               </span>
             ) : null}
             <DataFreshness generatedAt={data.standingGeneratedAt} source={DATA_SOURCES.standings} className="mt-1" />
+            {/* My Teams (front-office#313): the shared Follow button, mounted after hydration (see NbaFollowButton). */}
+            <div className="mt-2">
+              <NbaFollowButton team={team} teamName={name} />
+            </div>
           </>
         }
         sections={sections}
@@ -330,7 +366,7 @@ export default async function TeamPage({ params }: { params: { team: string } })
           aria-labelledby="team-section-shot-defence"
           data-testid="team-section-shot-defence"
         >
-          <h2 id="team-section-shot-defence">Shot defence</h2>
+          <h2 id="team-section-shot-defence">Shot defense</h2>
           <TeamShotDefencePanel index={shotIndex} teams={{ [team]: shotTeam }} fixedTeam={team} />
         </section>
       ) : null}

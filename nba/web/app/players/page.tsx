@@ -2,15 +2,16 @@ import { getPlayersData } from '@/lib/data';
 import { PlayersClient } from '@/components/PlayersClient';
 import { DataFreshness } from '@/components/DataFreshness';
 import { DATA_SOURCES, payloadGeneratedAt } from '@/lib/dataSources';
-import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
-import { SEASON_SOURCES } from '@/lib/season';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
 import { LeagueLeadersPanel } from '@/components/LeagueLeadersPanel';
 import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
+import { ScoreViewProvider } from '@/components/fo-shared/ScoreViewContext';
+import { ScoreViewSwitcher } from '@/components/fo-shared/ScoreViewSwitcher';
 import type { PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
 import { WpaSeasonSection } from '@/components/wpa/WpaSeasonSection';
 import type { PlayerWpaFile, WpaMethodology } from '@/lib/wpaTypes';
+import type { StandardScoresBlock } from '@/lib/types';
 import fs from 'fs';
 import path from 'path';
 
@@ -48,6 +49,10 @@ export default function PlayersPage() {
   const leaders = getPlayerLeaders();
   const wpa = readDataJson<PlayerWpaFile>('player_wpa.json');
   const wpaMethodology = readDataJson<WpaMethodology>('wpa_methodology.json');
+  // ZS-1 percentile block for the projections (front-office#383); missing file: value only.
+  const projectionScores =
+    readDataJson<{ standard_scores?: StandardScoresBlock }>('projections_season_players.standard_scores.json')
+      ?.standard_scores ?? null;
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
@@ -56,44 +61,46 @@ export default function PlayersPage() {
           <div>
             <h1 className="text-3xl font-black tracking-tight text-white flex items-center gap-3">
               <span><span className="text-orange-400">NBA</span> Player Ratings & Projections</span>
-              <span className="text-sm font-semibold px-2.5 py-0.5 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20">
-                330 Active Rotation Players
-              </span>
-              <SeasonSourceBadge
-                season={SEASON_SOURCES.playerProjections.season}
-                kind="projection"
-                label="Projected season"
-                title={SEASON_SOURCES.playerProjections.note}
-              />
             </h1>
             <DataFreshness generatedAt={payloadGeneratedAt(leaders)} source={DATA_SOURCES.players} className="mt-1" />
             <p className="text-slate-400 text-sm mt-1">
-              Projected 2026-2027 Games, MPG, Points, Rebounds, Assists, and Statistical Outlier Badges (|z| &gt; 2.0).
+              Projected 2026-2027 Games, MPG, Points, Rebounds, Assists, and Statistical Outlier markers (|z| ≥ 2).
             </p>
           </div>
         </div>
         <div className="w-full h-[2px] bg-gradient-to-r from-orange-400 via-orange-500/40 to-transparent mt-4" />
       </div>
 
+      {/* One Raw / Percentile / z-score view for the leaders, the table and the player panel
+          (front-office#383); the switcher sits once, at the top of the hub content. */}
+      <ScoreViewProvider>
       {/* One player panel for the leaders and the table (?player=<id>, front-office#285). */}
       <PlayerDetailProvider>
         <div className="space-y-6">
+          <ScoreViewSwitcher />
+
           <LeagueLeadersPanel data={leaders} />
 
           <HowToReadDisclosure pageKey="players">
             The PRA (Points + Rebounds + Assists) <GlossaryTerm term="z-score" /> measures how far a
             player&rsquo;s projected production sits from the league average, in standard deviations.
-            A player flagged as an outlier (|z| &gt; 2.0) is projected unusually far above or below
-            typical production for their role — not necessarily a mistake in the projection, just a
-            statistically rare value worth a second look.
+            Use &ldquo;Show&rdquo; at the top to switch every figure between the raw value (the default),
+            the raw value with its percentile among players at the same position (guards, forwards or
+            centers; &ldquo;92nd&rdquo; means higher than 92% of them), and the raw value with its z-score
+            within that position. In the raw view a player marked &ldquo;Outlier&rdquo; has projected points,
+            rebounds, assists or their sum at least 2 standard deviations (|z| ≥ 2) from all players; in the percentile
+            and z-score views it means a projected PRA at least 2 standard deviations from other players at
+            his position. That is not necessarily a
+            mistake in the projection, just a statistically rare value worth a second look.
           </HowToReadDisclosure>
 
-          <PlayersClient players={players} />
+          <PlayersClient players={players} scores={projectionScores} />
 
           {/* Season win probability added (front-office#343, WP-1): current season, not projections. */}
           <WpaSeasonSection data={wpa} methodology={wpaMethodology} />
         </div>
       </PlayerDetailProvider>
+      </ScoreViewProvider>
     </div>
   );
 }

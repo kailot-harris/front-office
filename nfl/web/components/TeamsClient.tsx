@@ -5,6 +5,7 @@ import { TeamEpaProfile } from '@/lib/types';
 import { EpaQuadrantScatter } from '@/components/EpaQuadrantScatter';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { FollowedTeamMark, NflFollowedStyles, followedRow, useNflFollowed } from '@/components/myTeams/NflMyTeams';
 import {
   ShieldCheck,
   Search,
@@ -46,6 +47,8 @@ export const TeamsClient: React.FC<TeamsClientProps> = ({ teams, generatedAt }) 
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   const [selectedTeam, setSelectedTeam] = useState<TeamEpaProfile | null>(null);
   const [showScrollHint, setShowScrollHint] = useState(false);
+  // My Teams (front-office#314): followed rows are marked once the stored list is read.
+  const { isFollowed } = useNflFollowed();
   const tableScrollRef = useRef<HTMLDivElement | null>(null);
 
   const updateScrollHint = useCallback(() => {
@@ -146,6 +149,7 @@ export const TeamsClient: React.FC<TeamsClientProps> = ({ teams, generatedAt }) 
 
   return (
     <div className="space-y-6">
+      <NflFollowedStyles />
       {/* Top EPA Leaders Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Top Offense */}
@@ -470,9 +474,12 @@ export const TeamsClient: React.FC<TeamsClientProps> = ({ teams, generatedAt }) 
                   <tr
                     key={t.team}
                     onClick={() => setSelectedTeam(t)}
-                    className={`hover:bg-slate-800/40 transition-colors cursor-pointer group ${
-                      selectedTeam?.team === t.team ? 'bg-accent-950/20' : ''
-                    }`}
+                    {...followedRow(
+                      isFollowed(t.team),
+                      `hover:bg-slate-800/40 transition-colors cursor-pointer group ${
+                        selectedTeam?.team === t.team ? 'bg-accent-950/20' : ''
+                      }`,
+                    )}
                   >
                     <td className="sticky left-0 z-10 bg-surface-raised group-hover:bg-slate-800/40 py-2.5 px-3 border-r border-slate-800">
                       <div className="flex items-center gap-2.5">
@@ -480,6 +487,7 @@ export const TeamsClient: React.FC<TeamsClientProps> = ({ teams, generatedAt }) 
                         <div>
                           <span className="font-bold text-white group-hover:text-emerald-400 transition-colors block">
                             <TeamLink team={t.team}>{t.team_name}</TeamLink>
+                            <FollowedTeamMark team={t.team} />
                           </span>
                           <span className="text-[11px] sm:text-[10px] font-mono text-slate-500">
                             {t.team}

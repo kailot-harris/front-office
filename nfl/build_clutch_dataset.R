@@ -425,6 +425,16 @@ run_build_clutch_dataset <- function(force_refresh = FALSE) {
   # Write JSON with null formatting
   json_text <- jsonlite::toJSON(clutch_profiles, na = "null", auto_unbox = TRUE, pretty = TRUE)
   writeLines(json_text, out_json_path)
+  # Percentile and z-score fields (front-office#386): added to the file just
+  # written; existing keys are never changed. A failure leaves the file as written.
+  local({
+    f <- file.path(unique(c(if (exists("PROJECT_DIR")) PROJECT_DIR, getwd())), "R", "players_standard_scores.R")
+    f <- f[file.exists(f)]
+    if (length(f)) {
+      sys.source(f[1], envir = globalenv())
+      ps_attach_published("clutch", out_json_path)
+    } else message(">>> [STANDARD SCORES] R/players_standard_scores.R not found; fields not added")
+  })
   cat(sprintf(">>> [CLUTCH ENGINE] Exported %d profiles to %s\n", length(clutch_profiles), out_json_path))
 
   saveRDS(clutch_profiles, out_rds_path)

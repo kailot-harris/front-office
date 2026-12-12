@@ -32,10 +32,12 @@ export const SPORT_CONFIG: HubConfig = {
       { label: 'DNA', href: '/player-dna' },
       { label: 'Clutch', href: '/clutch' },
       { label: 'Spatial Charts', href: '/spatial' },
+      { label: 'Rotation & Bullpen', href: '/rotation-bullpen' },
     ]),
     hub('roster-payroll', 'cap', [
       { label: 'Payroll & Cap', href: '/cap-sheet' },
       { label: 'Offseason', href: '/offseason' },
+      { label: 'Coaching', href: '/coaches' },
     ]),
     hub('model', 'diagnostics', [
       { label: 'Diagnostics', href: '/diagnostics' },

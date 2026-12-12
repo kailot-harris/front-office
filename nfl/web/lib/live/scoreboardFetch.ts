@@ -16,7 +16,12 @@
  */
 
 /** Muted line shown when the live feed cannot be reached (the published results stay on the page). */
-export const LIVE_SCORES_UNAVAILABLE = 'Live scores unavailable; showing last published results';
+import { createBudgetFetcher, type BudgetFetcher } from '@/components/fo-shared/liveBudget';
+
+export { LIVE_CREDIT } from '@/components/fo-shared/liveBudget';
+
+// The shared wording, the same on every sport and the landing page (front-office#268).
+export { LIVE_UNAVAILABLE as LIVE_SCORES_UNAVAILABLE } from '@/components/fo-shared/liveBudget';
 
 /** Wait before the single retry. */
 export const RETRY_BACKOFF_MS = 1_000;
@@ -87,4 +92,11 @@ export function createSharedFetcher(opts: SharedFetcherOptions = {}): SharedFetc
 }
 
 /** The page-wide fetcher every live hook uses. */
-export const liveFetcher: SharedFetcher = createSharedFetcher();
+/**
+ * The page-wide fetcher every live hook uses: the shared request budget (front-office#350).
+ * It shares in-flight requests, reuses results younger than the caller's interval (never under
+ * 5 s), shares results with other open tabs, and counts failures for the backoff. It does not
+ * retry immediately; a failure waits for the next scheduled poll. createSharedFetcher above is
+ * kept for its tests and is no longer used by the live hooks.
+ */
+export const liveFetcher: BudgetFetcher = createBudgetFetcher();

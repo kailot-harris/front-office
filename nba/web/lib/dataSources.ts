@@ -28,6 +28,8 @@ export const DATA_SOURCES = {
   momentum: 'ESPN via hoopR; the model’s logged pregame margins',
   /** playoff_simulator.R: simulations over the season model, fed by hoopR results. */
   playoffs: 'ESPN results via hoopR; the model’s own simulations',
+  /** export_postseason.R: hoopR schedule and results; series predictions from playoff_simulator.R. */
+  postseason: 'ESPN schedule and results via hoopR; the Playoff Simulator’s series model',
   /** prediction_accuracy_log.rds: logged pregame forecasts graded against hoopR results. */
   diagnostics: 'the model’s logged pregame forecasts, graded against ESPN results via hoopR',
   variants: 'the model’s logged pregame forecasts, graded against ESPN results via hoopR',

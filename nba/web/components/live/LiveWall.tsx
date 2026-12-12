@@ -22,20 +22,23 @@ import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useSta
 import Link from 'next/link';
 import { Activity, Flame, Radio } from 'lucide-react';
 import { scoreboardDates, type LiveGame } from '@/lib/live/espnAdapter';
-import {
-  isClutch,
-  liveHomeWp,
-  marginNote,
-  pregameMargin,
-  REGULATION_SEC,
-  upsetStatus,
-} from '@/lib/live/liveWp';
+import { isClutch, marginNote, upsetStatus } from '@/components/fo-shared/live/wp/nbaLiveWp';
+import { WpSparkline } from '@/components/fo-shared/WpSparkline';
+import type { WpPoint } from '@/components/fo-shared/live/wpHistory';
 import { computeExcitementIndex } from '@/lib/live/excitement';
-import { gameSecondsAt } from '@/lib/live/liveClock';
+import {
+  cardHomeWp,
+  dropPublishedFinals,
+  excitementInput,
+  recordPoll,
+  wpHistoryFor,
+  type PublishedGame,
+} from '@/lib/live/wpSpark';
+import { LiveWpMethodLink } from './LiveWpMethodLink';
 import { LIVE_PARAM } from '@/lib/live/liveDeepLink';
 import { rankWallGames, WALL_RESORT_MS, type WallRankInput } from '@/lib/live/wallRank';
-import { useLiveScoreboard } from './useLiveFeed';
-import { LIVE_SCORES_UNAVAILABLE } from '@/lib/live/scoreboardFetch';
+import { useLiveScoreboard, type ScoreboardResultHandler } from './useLiveFeed';
+import { LIVE_CREDIT, LIVE_SCORES_UNAVAILABLE } from '@/lib/live/scoreboardFetch';
 import type { LiveTrackedGame } from './LiveTonight';
 
 /** How long a tile takes to slide to its new place after a re-sort. */
@@ -48,6 +51,8 @@ export interface LiveWallProps {
   games: LiveTrackedGame[];
   /** margin_sigma from live_params.json. */
   sigma: number;
+  /** Today's games the published data has as final: their win-probability history is dropped. */
+  published?: readonly PublishedGame[];
   /** Test hook: the clock used to decide which games are "today". */
   now?: Date;
 }
@@ -122,34 +127,14 @@ function useSlideOnResort(orderKey: string, animate: boolean) {
   return register;
 }
 
-function WpSparkline({ points, label }: { points: readonly { x: number; y: number }[]; label: string }) {
-  if (points.length < 2) {
-    return (
-      <p className="h-10 flex items-end text-[11px] text-slate-500 font-mono">
-        Win probability history builds while this page is open
-      </p>
-    );
-  }
-  const maxX = Math.max(REGULATION_SEC, ...points.map((p) => p.x));
-  const W = 240;
-  const H = 40;
-  const d = points
-    .map((p, i) => `${i === 0 ? 'M' : 'L'}${((p.x / maxX) * W).toFixed(1)},${((1 - p.y) * H).toFixed(1)}`)
-    .join(' ');
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-10" role="img" aria-label={label}>
-      <line x1={0} x2={W} y1={H / 2} y2={H / 2} stroke="currentColor" className="text-slate-700" strokeDasharray="3 3" />
-      <path d={d} fill="none" stroke="currentColor" className="text-orange-400" strokeWidth={1.5} />
-    </svg>
-  );
-}
-
 interface TileProps {
   tracked: LiveTrackedGame;
   live: LiveGame;
-  wp: number;
+  /** The shared model's home win probability; null: an input is missing, so no figure. */
+  wp: number | null;
   lead: number;
-  history: readonly { x: number; y: number }[];
+  /** Collected win-probability points (the shared sessionStorage store). */
+  history: readonly WpPoint[];
   rank: number;
 }
 
@@ -161,21 +146,24 @@ export const liveWallGameHref = (gameId: string): string =>
 function LiveWallTile({ tracked, live, wp, lead, history, rank }: TileProps) {
   const clutch = isClutch(live.state, live.period, live.clockSec, lead);
   const upset = upsetStatus(tracked.predicted_home_win_prob, live.state, wp, lead);
-  const excitement = computeExcitementIndex(history);
+  const excitement = wp != null ? computeExcitementIndex(excitementInput(history)) : null;
   // Clutch time already says "close, and it matters now"; the margin note would only
   // repeat it in a weaker form, so it yields.
   const margin = clutch ? null : marginNote(live.state, lead);
   const underdogAbbr =
     upset.underdog === 'home' ? tracked.home_team : upset.underdog === 'away' ? tracked.away_team : null;
 
+  // The tile link and the methodology link sit side by side: a link inside a link is invalid.
   return (
+    <div className="bg-surface-raised border border-slate-800 rounded-xl text-sm hover:border-slate-600 transition-colors">
     <Link
       href={liveWallGameHref(tracked.game_id)}
       data-testid={`wall-tile-${tracked.game_id}`}
       data-wall-rank={rank}
-      className="block bg-surface-raised border border-slate-800 rounded-xl p-4 text-sm space-y-2.5 hover:border-slate-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-400 transition-colors"
-      aria-label={`${tracked.away_team} at ${tracked.home_team}, ${live.detail}. Open the game detail on Matchups.`}
+      className="block p-4 pb-2 space-y-2.5 rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent-400"
     >
+      {/* The link's name is its visible text plus this, so speech input can use what is on screen. */}
+      <span className="sr-only">{`${tracked.away_team} at ${tracked.home_team}, open the game detail on Matchups: `}</span>
       <div className="flex items-start justify-between gap-2">
         <div className="font-mono text-white">
           <div>
@@ -190,28 +178,30 @@ function LiveWallTile({ tracked, live, wp, lead, history, rank }: TileProps) {
         <span className="text-xs text-slate-400 font-mono text-right shrink-0">{live.detail}</span>
       </div>
 
-      <div>
-        <div className="flex justify-between text-[11px] font-mono text-slate-400">
-          <span>
-            {tracked.away_team} {pct(1 - wp)}
-          </span>
-          <span>
-            {tracked.home_team} {pct(wp)}
-          </span>
+      {wp == null ? (
+        <p data-testid={`wall-tile-no-wp-${tracked.game_id}`} className="text-[11px] text-slate-400">
+          No live win probability for this game right now
+        </p>
+      ) : (
+        <div data-testid={`wall-tile-wp-${tracked.game_id}`}>
+          <div className="flex justify-between text-[11px] font-mono text-slate-400">
+            <span>
+              {tracked.away_team} {pct(1 - wp)}
+            </span>
+            <span>
+              {tracked.home_team} {pct(wp)}
+            </span>
+          </div>
+          <div
+            className="h-2 rounded-full bg-slate-700 overflow-hidden flex mt-1"
+            role="img"
+            aria-label={`${tracked.home_team} win probability ${pct(wp)}`}
+          >
+            <div className="bg-slate-400" style={{ width: `${(1 - wp) * 100}%` }} />
+            <div className="bg-orange-400" style={{ width: `${wp * 100}%` }} />
+          </div>
         </div>
-        <div
-          className="h-2 rounded-full bg-slate-700 overflow-hidden flex mt-1"
-          aria-label={`${tracked.home_team} win probability ${pct(wp)}`}
-        >
-          <div className="bg-slate-400" style={{ width: `${(1 - wp) * 100}%` }} />
-          <div className="bg-orange-400" style={{ width: `${wp * 100}%` }} />
-        </div>
-      </div>
-
-      <WpSparkline
-        points={history}
-        label={`${tracked.home_team} win probability since this page opened`}
-      />
+      )}
 
       <p
         className="text-[11px] text-slate-300 font-mono truncate"
@@ -244,17 +234,28 @@ function LiveWallTile({ tracked, live, wp, lead, history, rank }: TileProps) {
           <span
             data-testid={`wall-tile-excitement-${tracked.game_id}`}
             className="px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-300 border border-indigo-500/30"
-            title={`${excitement.tier} — win probability movement since this page opened`}
+            title={`${excitement.tier} — win probability movement over the last 10 minutes`}
           >
             Swing {excitement.score.toFixed(1)}/10
           </span>
         )}
       </div>
     </Link>
+    {wp != null && (
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 pb-3">
+        <span data-testid={`wall-spark-${tracked.game_id}`}>
+          <WpSparkline points={history} teamLabel={tracked.home_team} />
+        </span>
+        <LiveWpMethodLink testId={`wall-wp-method-${tracked.game_id}`} />
+      </div>
+    )}
+    </div>
   );
 }
 
-export function LiveWall({ games, sigma, now }: LiveWallProps) {
+const NO_PUBLISHED: readonly PublishedGame[] = [];
+
+export function LiveWall({ games, sigma, published = NO_PUBLISHED, now }: LiveWallProps) {
   // "Today" is decided in the browser after mount: the page is prerendered on the build
   // date, so deciding it during render would mismatch on hydration (same reason as
   // LiveTonight). The route itself is always exported; only its contents are client-side.
@@ -272,39 +273,33 @@ export function LiveWall({ games, sigma, now }: LiveWallProps) {
   }, [games, clientNow]);
 
   const ids = useMemo(() => today.map((g) => g.game_id), [today]);
-  const feed = useLiveScoreboard(ids);
-
-  // In-memory win-probability history per game, from the moment this page opened. No extra
-  // requests: every point comes from a scoreboard poll the wall already made.
-  const historyRef = useRef<Record<string, { x: number; y: number }[]>>({});
+  // One sparkline point per poll result, the same number the tile shows (front-office#353).
+  // The cards on /matchups write to the same store, so a game has one history.
+  const todayRef = useRef(today);
+  todayRef.current = today;
+  const onPoll = useCallback<ScoreboardResultHandler>(
+    (polled, at) => {
+      for (const g of todayRef.current) {
+        const live = polled[g.game_id];
+        if (live && live.state === 'in') recordPoll(g.game_id, cardHomeWp(g, live, sigma), at);
+      }
+    },
+    [sigma],
+  );
+  const feed = useLiveScoreboard(ids, true, 'live', onPoll);
+  useEffect(() => dropPublishedFinals(published, feed.games), [published, feed.games]);
 
   const liveGames = useMemo(() => {
-    const out: { tracked: LiveTrackedGame; live: LiveGame; wp: number; lead: number }[] = [];
+    const out: { tracked: LiveTrackedGame; live: LiveGame; wp: number | null; lead: number; history: WpPoint[] }[] = [];
     for (const tracked of today) {
       const live = feed.games[tracked.game_id];
       if (!live || live.state !== 'in') continue;
-      const pm = pregameMargin(tracked, sigma);
-      if (!pm) continue;
       const lead = live.home.score - live.away.score;
-      const wp = liveHomeWp({
-        state: live.state,
-        lead,
-        period: live.period,
-        clockSec: live.clockSec,
-        margin: pm.margin,
-        sigma,
-      });
-      out.push({ tracked, live, wp, lead });
+      // Read after this poll's point was recorded (onPoll runs before the feed updates).
+      out.push({ tracked, live, wp: cardHomeWp(tracked, live, sigma), lead, history: wpHistoryFor(tracked.game_id) });
     }
     return out;
   }, [today, feed.games, sigma]);
-
-  for (const g of liveGames) {
-    const x = gameSecondsAt(g.live.period, g.live.clockSec);
-    const h = (historyRef.current[g.tracked.game_id] ??= []);
-    const last = h[h.length - 1];
-    if (!last || last.x !== x || last.y !== g.wp) h.push({ x, y: g.wp });
-  }
 
   // Rank is recomputed on every poll (this render); the DOM order is not.
   const ranked = useMemo(() => {
@@ -315,7 +310,7 @@ export function LiveWall({ games, sigma, now }: LiveWallProps) {
       clockSec: g.live.clockSec,
       homeWp: g.wp,
       lead: g.lead,
-      excitement: computeExcitementIndex(historyRef.current[g.tracked.game_id] ?? [])?.score ?? null,
+      excitement: g.wp != null ? (computeExcitementIndex(excitementInput(g.history))?.score ?? null) : null,
     }));
     return rankWallGames(inputs).map((s) => s.gameId);
   }, [liveGames]);
@@ -376,6 +371,7 @@ export function LiveWall({ games, sigma, now }: LiveWallProps) {
           {!feed.stalled && feed.status === 'unavailable' && (
             <span data-testid="live-scores-unavailable" className="text-xs text-slate-400 font-mono">{LIVE_SCORES_UNAVAILABLE}</span>
           )}
+          <span data-testid="live-credit" className="text-[11px] text-slate-500">{LIVE_CREDIT}</span>
         </div>
         <h1 id="live-wall-heading" className="text-3xl font-black tracking-tight text-white">
           <span className="text-orange-400">Live</span> wall
@@ -417,7 +413,7 @@ export function LiveWall({ games, sigma, now }: LiveWallProps) {
                   live={g.live}
                   wp={g.wp}
                   lead={g.lead}
-                  history={historyRef.current[id] ?? []}
+                  history={g.history}
                   rank={i + 1}
                 />
               </div>

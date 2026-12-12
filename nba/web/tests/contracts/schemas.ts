@@ -94,6 +94,66 @@ export const TeamProjectionSchema = z
 // ----------------------------------------------------------------------------
 const nonNeg = num.min(0);
 const games = num.min(0).max(82);
+/** ZS-1 fields for each projected stat: <key>_percentile_league, _z_league,
+ *  _percentile_position, _z_position (percentile 1 dp in (0, 100), z 2 dp). */
+const pctl = num.gt(0).lt(100).nullable().optional();
+const zval = num.nullable().optional();
+function projectionScoreFields<K extends string>(keys: readonly K[]) {
+  const out: Record<string, typeof pctl | typeof zval> = {};
+  for (const k of keys) {
+    out[`${k}_percentile_league`] = pctl;
+    out[`${k}_z_league`] = zval;
+    out[`${k}_percentile_position`] = pctl;
+    out[`${k}_z_position`] = zval;
+  }
+  return out;
+}
+/** Same four fields in camelCase files: <key>PercentileLeague, <key>ZLeague,
+ *  <key>PercentilePosition, <key>ZPosition (clutch and defense profiles). */
+function camelScoreFields<K extends string>(keys: readonly K[]) {
+  const out: Record<string, typeof pctl | typeof zval> = {};
+  for (const k of keys) {
+    out[`${k}PercentileLeague`] = pctl;
+    out[`${k}ZLeague`] = zval;
+    out[`${k}PercentilePosition`] = pctl;
+    out[`${k}ZPosition`] = zval;
+  }
+  return out;
+}
+/** ZS-1 standard_scores block (convention 3.6; aggregator schemas/standard_scores.schema.json). */
+const ssCount = z.number().int().min(0);
+export const StandardScoreStatSchema = z
+  .object({
+    z_type: z.enum(['plain', 'log', 'sqrt', 'logit', 'normal_score']),
+    lower_is_better: z.boolean(),
+    peer_groups: z
+      .object({ league: ssCount.optional(), position: z.record(ssCount).optional() })
+      .strict(),
+    sample_unit: z.string().min(1),
+    sample_minimum: num.min(0).nullable(),
+    split_half_agreement: num.min(-1).max(1).nullable(),
+    status: z.enum(['ranked', 'early_read', 'hidden', 'pending_335']),
+    basis: z.enum(['observed', 'projection']).optional(),
+  })
+  .strict();
+export const StandardScoresBlockSchema = z
+  .object({
+    convention_version: z.literal(1),
+    season: z.string().regex(/^\d{4}(-\d{2})?$/),
+    outlier_abs_z: num.positive(),
+    stats: z.record(StandardScoreStatSchema),
+  })
+  .strict();
+/** Stats with ZS-1 fields on the Clutch and Defense profiles (front-office#383). */
+export const CLUTCH_SS_STATS = [
+  'clutchTsPct', 'tsDelta', 'clutchUsgPct', 'usciScore', 'unassistedFgmPct', 'clutchPpp',
+  'tovFragility', 'cDwpa', 'cDwpaEvent', 'cDwpaOnCourt', 'cDwpaHybrid',
+  'shotBreakdownRimPct', 'shotBreakdownMidPct', 'shotBreakdownThreePct',
+] as const;
+export const DEFENSE_SS_STATS = [
+  'dRapm', 'rimDfgDelta', 'rimDeterrenceIndex', 'poaNavigation', 'versatilityScore',
+] as const;
+
 export const PlayerProjectionSchema = z
   .object({
     // null when the player is not matched to the roster cache (#283) -- never a
@@ -123,6 +183,12 @@ export const PlayerProjectionSchema = z
     reb_zscore: num,
     ast_zscore: num,
     pra_zscore: num,
+    // ZS-1 percentile and z of the projected values (front-office#383): ranked
+    // within the league and the row's position group, labelled projected. The
+    // standard_scores block is in projections_season_players.standard_scores.json.
+    // Optional until every reader has the fields; null for a group under 10.
+    proj_pra: num.min(0).max(95).optional(),
+    ...projectionScoreFields(['proj_pts', 'proj_reb', 'proj_ast', 'proj_pra']),
     is_outlier: z.boolean(),
   })
   .strict();
@@ -531,6 +597,8 @@ export const SeasonWindowSchema = z
     throughDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     generatedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/),
     rapmSeason: seasonLabel.optional(),
+    // ZS-1 metadata block (front-office#383); clutch and defense files carry it.
+    standard_scores: StandardScoresBlockSchema.optional(),
   })
   .strict();
 /** Defense and Player DNA publish ridge RAPM fit on another season, so rapmSeason is required there. */
@@ -596,6 +664,8 @@ export const ClutchProfileSchema = z
         three: ShotZoneStatsSchema,
       })
       .strict(),
+    // ZS-1 percentile and z fields (front-office#383); optional, null unless ranked.
+    ...camelScoreFields(CLUTCH_SS_STATS),
   })
   .strict();
 
@@ -664,6 +734,8 @@ export const DefensiveProfileSchema = z
       .object({ pgPct: pct, sgPct: pct, sfPct: pct, pfPct: pct, cPct: pct })
       .strict()
       .nullable(),
+    // ZS-1 percentile and z fields (front-office#383); optional, null unless ranked.
+    ...camelScoreFields(DEFENSE_SS_STATS),
   })
   .strict();
 
@@ -1137,6 +1209,14 @@ export const MatchupGameSchema = z
     has_game_detail: z.boolean(),
     has_explainability: z.boolean(),
     log_source: matchupLogSourceEnum.nullable().optional(),
+    // The pipeline omits these three on an ordinary game. The results refresh
+    // (tools/refresh_live_results.R) reads the file into a data frame and writes
+    // it back with na = "null", so once any game has them every other game
+    // carries them as null (first seen 2026-12-11). Null means the same as
+    // absent: an ordinary game.
+    neutral_site: z.literal(true).nullable().optional(),
+    counts_in_standings: z.literal(false).nullable().optional(),
+    game_note: z.string().min(1).nullable().optional(),
   })
   .strict();
 
@@ -2395,5 +2475,84 @@ export const RotationLeagueEstimatesFileSchema = z
     minutes_default: num.positive(),
     missing_teams: z.array(teamEnum),
     options: z.array(RotationLeagueEstimatesOptionSchema).min(1),
+  })
+  .strict();
+
+// ---------------------------------------------------------------------------
+// halftime_comebacks.json (lib/halftimeComebacksTypes.ts, front-office#380)
+// ---------------------------------------------------------------------------
+const hcDeficitRow = z
+  .object({
+    deficit: z.enum(['all', '1-5', '6-10', '11-15', '16+']),
+    games: z.number().int().nonnegative(),
+    comeback_wins: z.number().int().nonnegative(),
+    win_rate: num.min(0).max(1),
+    expected_win_rate: num.min(0).max(1),
+    second_half_margin: num,
+    expected_second_half_margin: num,
+  })
+  .strict();
+const hcCalibration = z
+  .object({ trailing_win_rate: num, expected_trailing_win_rate: num, slope: num, intercept: num })
+  .strict();
+const hcPoint = z
+  .object({
+    n: z.number().int().positive(),
+    team_seasons: z.number().int().min(30),
+    r: num.min(-1).max(1),
+    r_lo: num.nullable(),
+    r_hi: num.nullable(),
+  })
+  .strict();
+const hcMeasure = z
+  .object({
+    state: z.enum(['trailing', 'leading', 'any']),
+    measure: z.enum(['wins_over_expected', 'sh_margin_over_expected']),
+    label: z.string().min(1),
+    tier: z.enum(['ranked', 'early_read', 'hidden']),
+    games_for_early_read: z.number().int().positive().nullable(),
+    games_for_ranked: z.number().int().positive().nullable(),
+    best_r_within_season: num,
+    within_season: z.array(hcPoint),
+    two_seasons_pooled: z.array(hcPoint),
+    season_to_season: z
+      .object({ pairs: z.number().int().positive(), r: num, r_lo: num, r_hi: num })
+      .strict()
+      .nullable(),
+  })
+  .strict();
+export const HalftimeComebacksSchema = z
+  .object({
+    generated_at: z.string().min(1),
+    study_generated_at: z.string().min(1),
+    study_source_commit: z.string().regex(/^[0-9a-f]{40}$/),
+    issue: z.literal('front-office#380'),
+    season: z.string().regex(/^\d{4}-\d{2}$/),
+    through_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    games: z
+      .object({
+        current: z.number().int().positive(),
+        tied_at_half_current: z.number().int().nonnegative(),
+        fit: z.number().int().positive(),
+      })
+      .strict(),
+    model: z
+      .object({
+        fit_seasons: z.array(z.string().regex(/^\d{4}-\d{2}$/)).min(5),
+        inputs: z.array(z.string().min(1)).min(1),
+        why_earlier_seasons: z.string().min(1),
+        calibration: z
+          .object({ past: hcCalibration, current: hcCalibration, first_look_expected_trailing_win_rate: num })
+          .strict(),
+      })
+      .strict(),
+    deficit_table: z
+      .object({ current: z.array(hcDeficitRow).length(5), past_seasons: z.array(hcDeficitRow).length(5) })
+      .strict(),
+    reliability: z
+      .object({ rule: z.string().min(1), method: z.string().min(1), measures: z.array(hcMeasure).min(4) })
+      .strict(),
+    finding: z.object({ headline: z.string().min(1), points: z.array(z.string().min(1)).min(1) }).strict(),
+    teams: z.array(z.unknown()),
   })
   .strict();

@@ -11,8 +11,8 @@
 import { z } from 'zod';
 import { adaptSummary } from '@/lib/live/espnAdapter';
 import { playHomeWps } from '@/lib/live/playWp';
-import { pregameMargin } from '@/lib/live/liveWp';
-import type { LiveWpModel } from '@/lib/live/situationWp';
+import { pregameMargin } from '@/components/fo-shared/live/wp/nflLiveWp';
+import type { LiveWpModel } from '@/components/fo-shared/live/wp/nflSituationWp';
 import { FLOW_SCHEMA_VERSION, FlowArchiveSchema, type FlowArchive, type FlowPlay, type NflParticipant } from '@/lib/flow/archiveSchema';
 
 const HeaderSchema = z.object({
@@ -285,7 +285,7 @@ export function summaryToArchive(
   if (!Number.isInteger(home.score) || !Number.isInteger(away.score)) return { ok: false, error: 'final score is not a whole number', final: true };
 
   // Home WP after each play with the live companion's function (playWp.ts); null without pre-game inputs.
-  const wpByOrder = new Map<number, number>();
+  const wpByOrder = new Map<number, number | null>();
   if (wp) {
     const sorted = [...s.plays].sort((x, y) => x.order - y.order);
     const wps = playHomeWps(s.plays, {

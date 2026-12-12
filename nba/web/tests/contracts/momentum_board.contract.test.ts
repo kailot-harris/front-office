@@ -284,6 +284,76 @@ const TeamShotQualitySchema = z
   })
   .strict();
 
+/* ---- Look-ahead schedule difficulty (front-office#328, MB-4) ---- */
+const SD_WINDOWS = ['next_slate', 'month', 'rest_of_season'] as const;
+const SD_TERMS = ['opponent_quality_pts', 'home_court_pts', 'travel_rest_pts', 'own_rating_pts'] as const;
+const cnt = z.number().int().nonnegative();
+const ScheduleDifficultyRowSchema = z
+  .object({
+    team: z.string(),
+    team_name: z.string(),
+    window_label: z.string().min(1),
+    month: z.string().regex(/^\d{4}-\d{2}$/).nullable().optional(),
+    month_fallback: z.boolean().nullable().optional(),
+    first_game: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+    last_game: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+    scheduled_games_counted: cnt,
+    home_games: cnt,
+    road_games: cnt,
+    neutral_site_games: cnt,
+    provisional_games_excluded: cnt,
+    not_standings_games_excluded: cnt,
+    travel_context_missing_games: cnt,
+    opponent_quality_pts: nnum,
+    home_court_pts: nnum,
+    travel_rest_pts: nnum,
+    own_rating_pts: nnum,
+    schedule_drag_pts: nnum,
+    expected_margin_pts: nnum,
+    model_margin_pts: nnum,
+    expected_wins: nnum,
+    season_projected_wins: nnum.optional(),
+    null_reason: z.string().min(1).nullable().optional(),
+  })
+  .strict();
+const ScheduleDifficultySchema = z
+  .object({
+    schema: z.literal('fo.schedule_difficulty.v1'),
+    sport: z.literal('nba'),
+    units: z.string(),
+    as_of: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
+    windows: z.array(z.enum(SD_WINDOWS)),
+    default_window: z.enum(SD_WINDOWS),
+    terms: z.array(z.string()),
+    counts: z
+      .object({ counted_games: cnt, completed_games: cnt, provisional_games_excluded: cnt, not_standings_games_excluded: cnt })
+      .strict(),
+    by_window: z.record(
+      z
+        .object({
+          window: z.enum(SD_WINDOWS),
+          label: z.string().min(1),
+          rule: z.string().min(1),
+          slate: z.number().int().optional(),
+          start: z.string().optional(),
+          end: z.string().optional(),
+          games_already_played: cnt.optional(),
+          current_month: z.string().optional(),
+          next_month: z.string().optional(),
+          min_games: z.number().int().optional(),
+          teams_on_next_month: cnt.optional(),
+          team_count: cnt,
+          teams_with_games: cnt,
+          league_mean: z.object({ opponent_quality_pts: nnum, schedule_drag_pts: nnum }).strict(),
+          provisional_games_excluded: cnt,
+          not_standings_games_excluded: cnt,
+          rows: z.array(ScheduleDifficultyRowSchema),
+        })
+        .strict(),
+    ),
+  })
+  .strict();
+
 const PayloadSchema = z
   .object({
     schema_version: z.literal(1),
@@ -306,6 +376,7 @@ const PayloadSchema = z
     methods: z.record(z.unknown()),
     team_clutch: TeamClutchSchema.optional(),
     team_shot_quality: TeamShotQualitySchema.optional(),
+    schedule_difficulty: ScheduleDifficultySchema.optional(),
   })
   .strict();
 
@@ -646,6 +717,75 @@ describe('momentum_board.json contract', () => {
       expect(m.shrinkage.defensive_gap).toMatch(/toward zero/);
       expect(m.shrinkage.offensive_gap).toMatch(/season offensive gap/);
       expect(m.shrinkage.xefg).toMatch(/season expected eFG/);
+    });
+  });
+  describe('look-ahead schedule difficulty (front-office#328)', () => {
+    const sd = DATA.schedule_difficulty;
+    type Row = z.infer<typeof ScheduleDifficultyRowSchema>;
+    const rowsOf = (k: string) => sd.by_window[k].rows as Row[];
+
+    it('has every team in all three windows with the four terms, expected margin and wins, and game counts', () => {
+      expect(sd.windows).toEqual([...SD_WINDOWS]);
+      for (const k of SD_WINDOWS) {
+        const rows = rowsOf(k);
+        expect(rows).toHaveLength(30);
+        expect(new Set(rows.map((r) => r.team))).toEqual(new Set(NBA_TEAMS));
+        for (const r of rows) {
+          expect(typeof r.scheduled_games_counted).toBe('number');
+          expect(r.home_games + r.road_games).toBe(r.scheduled_games_counted);
+          if (r.scheduled_games_counted === 0) {
+            expect(r.expected_margin_pts).toBeNull();
+            expect(r.null_reason).toBeTruthy();
+            continue;
+          }
+          for (const t of SD_TERMS) expect(typeof r[t], `${k} ${r.team} ${t}`).toBe('number');
+          expect(typeof r.expected_margin_pts).toBe('number');
+          expect(typeof r.expected_wins).toBe('number');
+          expect(r.expected_wins!).toBeGreaterThanOrEqual(0);
+          expect(r.expected_wins!).toBeLessThanOrEqual(r.scheduled_games_counted);
+        }
+      }
+    });
+
+    it('sum test: the four terms add up to the model expected margin for the same games, to rounding', () => {
+      for (const k of SD_WINDOWS) {
+        for (const r of rowsOf(k)) {
+          if (r.expected_margin_pts === null) continue;
+          const sum = SD_TERMS.reduce((a, t) => a + (r[t] as number), 0);
+          expect(Math.abs(sum - r.expected_margin_pts), `${k} ${r.team}`).toBeLessThanOrEqual(0.021);
+          expect(Math.abs(r.expected_margin_pts - r.model_margin_pts!), `${k} ${r.team}`).toBeLessThanOrEqual(0.021);
+          expect(Math.abs(r.schedule_drag_pts! - r.home_court_pts! - r.travel_rest_pts!)).toBeLessThanOrEqual(0.011);
+          // Home court = HCA x (home - road) / games.
+          expect(r.home_court_pts!).toBeCloseTo((2.4 * (r.home_games - r.road_games)) / r.scheduled_games_counted, 1);
+        }
+      }
+    });
+
+    it('month window: fewer than 4 games left falls back to the next calendar month, labelled', () => {
+      const w = sd.by_window.month;
+      expect(w.min_games).toBe(4);
+      for (const r of rowsOf('month')) {
+        expect(r.month).toBe(r.month_fallback ? w.next_month : w.current_month);
+        if (r.month_fallback) expect(r.window_label).toMatch(/fewer than 4 games left/);
+      }
+    });
+
+    it('rest of season is at least the month and the next slate, and shows the season projection beside it', () => {
+      const by = (k: string) => new Map(rowsOf(k).map((r) => [r.team, r]));
+      const ros = by('rest_of_season');
+      const ns = by('next_slate');
+      for (const [team, r] of ros) {
+        expect(r.scheduled_games_counted).toBeGreaterThanOrEqual(ns.get(team)!.scheduled_games_counted);
+        expect(typeof r.season_projected_wins).toBe('number');
+      }
+    });
+
+    it('documents the terms, the separate expected wins figure and the excluded provisional games', () => {
+      const m = DATA.methods.schedule_difficulty;
+      expect(m.expected_wins).toMatch(/not\s+linear in margin/);
+      expect(m.counted_games).toMatch(/Provisional games/);
+      expect(m.counted_games).toMatch(/number of games counted is always shown/);
+      expect(m.terms.home_court_pts).toMatch(/home games minus road games/);
     });
   });
 });

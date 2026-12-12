@@ -1,14 +1,19 @@
 import React from 'react';
+import { LiveResultStrip } from '@/components/live/LiveResultStrip';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { TeamPageLayout, type TeamPageSection } from '@/components/fo-shared/TeamPageLayout';
+import { FollowButton } from '@/components/fo-shared/FollowButton';
+import { ModelVsRealitySection } from '@/components/fo-shared/ModelVsReality';
+import { ledgerGameHref, teamModelVsReality } from '@/lib/teamModelVsReality';
+import { NFL_TEAMS_METADATA } from '@/lib/teams';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import { TeamFreshness } from '@/components/teamPage/TeamFreshness';
 import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
 import { PlayerName } from '@/components/playerDetail/PlayerName';
 import { DATA_SOURCES } from '@/lib/dataStamp';
-import { getDefenceDeterrence } from '@/lib/data';
+import { getDefenceDeterrence, getLiveEventIds } from '@/lib/data';
 import { teamSlice } from '@/lib/defenceDeterrence';
 import { DefenceDeterrencePanel } from '@/components/defence/DefenceDeterrencePanel';
 import type { CoachingFigure } from '@/lib/types';
@@ -44,6 +49,12 @@ const ordinal = (n: number): string => {
   const v = n % 100;
   return `${n}${s[(v - 20) % 10] ?? s[v] ?? s[0]}`;
 };
+/**
+ * Full club name for a forecast-ledger team code (nflverse codes, as on the team pages); the
+ * code itself if unknown. Reads lib/teams.ts directly: TeamLink's teamPageCode lives in a
+ * client module, so this server page cannot call it.
+ */
+const teamFullName = (t: string): string => NFL_TEAMS_METADATA[t.toUpperCase()]?.fullName ?? t;
 const recordText = (w: number, l: number, t: number): string => (t > 0 ? `${w}-${l}-${t}` : `${w}-${l}`);
 
 /**
@@ -201,12 +212,36 @@ function ScheduleTable({ caption, games }: { caption: string; games: TeamSchedul
   );
 }
 
-function ScheduleSection({ games, generatedAt }: { games: TeamScheduleGame[]; generatedAt: string | undefined }) {
+function ScheduleSection({
+  team,
+  games,
+  generatedAt,
+  eventIds,
+}: {
+  team: string;
+  games: TeamScheduleGame[];
+  generatedAt: string | undefined;
+  eventIds: Record<string, string>;
+}) {
   const played = games.filter((g) => g.is_completed).reverse();
   const upcoming = games.filter((g) => !g.is_completed);
   return (
     <div className="space-y-4">
       <TeamFreshness generatedAt={generatedAt} source={DATA_SOURCES.nflverse} />
+      {/* Live scores and not-yet-published finals for today's games (front-office#351). */}
+      <LiveResultStrip
+        testId="team-live-results"
+        games={upcoming
+          .filter((g) => eventIds[g.game_id])
+          .map((g) => ({
+            game_id: g.game_id,
+            event_id: eventIds[g.game_id],
+            game_date: g.gameday,
+            home_team: g.home ? team : g.opponent,
+            away_team: g.home ? g.opponent : team,
+            predicted_winner: g.predicted_winner,
+          }))}
+      />
       {upcoming.length > 0 ? <ScheduleTable caption="Upcoming" games={upcoming} /> : null}
       {played.length > 0 ? <ScheduleTable caption="Results, latest first" games={played} /> : null}
     </div>
@@ -436,17 +471,23 @@ function DefenceSection({ team }: { team: string }) {
   if (!payload || !slice) return null;
   return (
     <section className="fo-team-section mt-6" aria-labelledby="team-section-defence" data-testid="team-section-defence">
-      <h2 id="team-section-defence">Against this defence</h2>
+      <h2 id="team-section-defence">Against this defense</h2>
       <div className="space-y-3">
         <TeamFreshness generatedAt={payload.generated_at} source={DATA_SOURCES.nflverse} />
         <p className="text-sm text-slate-300">
-          Where opponents threw and ran against this defence, and how those plays went, compared with what the same offences
-          did against every other defence.
+          Where opponents threw and ran against this defense, and how those plays went, compared with what the same offenses
+          did against every other defense.
         </p>
-        <DefenceDeterrencePanel team={slice} season={payload.season} throughWeek={payload.through_week} limits={payload.limits} />
+        <DefenceDeterrencePanel
+          team={slice}
+          season={payload.season}
+          throughWeek={payload.through_week}
+          limits={payload.limits}
+          defaults={payload.default_view ?? null}
+        />
         <p className="text-sm">
           <Link href="/passing" className={linkCls}>
-            Every defence on the passing charts page
+            Every defense on the passing charts page
           </Link>
           {' · '}
           <Link href="/methodology/#defence-deterrence" className={linkCls}>
@@ -472,7 +513,7 @@ export default function TeamPage({ params }: { params: { team: string } }) {
     sections.push({
       id: 'schedule',
       title: 'Schedule and results',
-      content: <ScheduleSection games={data.schedule} generatedAt={bundle.scheduleGeneratedAt} />,
+      content: <ScheduleSection team={team} games={data.schedule} generatedAt={bundle.scheduleGeneratedAt} eventIds={getLiveEventIds()} />,
     });
   }
   if (data.roster) {
@@ -493,6 +534,23 @@ export default function TeamPage({ params }: { params: { team: string } }) {
     });
   }
 
+  // Model vs reality (front-office#300, SB-7): forecast ledger only; absent below 10 games.
+  const mvr = teamModelVsReality(team);
+  if (mvr) {
+    sections.push({
+      id: 'model-vs-reality',
+      title: 'Model vs reality',
+      content: (
+        <ModelVsRealitySection
+          stats={mvr}
+          teamName={data.teamName}
+          gameHref={ledgerGameHref}
+          teamLabel={(t) => <TeamLink team={t}>{teamFullName(t)}</TeamLink>}
+        />
+      ),
+    });
+  }
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       {/* One player panel for the page: roster and leader names open it in place (front-office#285). */}
@@ -506,6 +564,10 @@ export default function TeamPage({ params }: { params: { team: string } }) {
           <>
             {data.division ? <span>{data.division}</span> : null}
             <TeamFreshness generatedAt={bundle.standingGeneratedAt} source={DATA_SOURCES.nflverse} testId="data-stamp" />
+            {/* My Teams (front-office#314): saved in this browser only; the shared button reads it after hydration. */}
+            <div className="mt-2">
+              <FollowButton sport="nfl" team={team} teamName={data.teamName} />
+            </div>
           </>
         }
         sections={sections}

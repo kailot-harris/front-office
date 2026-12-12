@@ -13,7 +13,7 @@ import {
   remainingFraction,
   TIPOFF_GATE,
   upsetStatus,
-} from '@/lib/live/liveWp';
+} from '@/components/fo-shared/live/wp/nbaLiveWp';
 
 const params = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public/data/live_params.json'), 'utf-8'));
 const SIGMA: number = params.win_probability.margin_sigma;
@@ -51,7 +51,8 @@ describe('live win probability', () => {
   it('a lead matters more as time runs out', () => {
     const early = liveHomeWp({ state: 'in', lead: 6, period: 1, clockSec: 600, margin: 0, sigma: SIGMA });
     const late = liveHomeWp({ state: 'in', lead: 6, period: 4, clockSec: 60, margin: 0, sigma: SIGMA });
-    expect(late).toBeGreaterThan(early);
+    expect(early).not.toBeNull();
+    expect(late).toBeGreaterThan(early!);
     expect(late).toBeGreaterThan(0.95);
   });
   it('is settled at the final and a coin flip when tied at 0.0', () => {
@@ -72,7 +73,8 @@ describe('tip-off gate on the published slate', () => {
       const pm = pregameMargin(g as never, SIGMA);
       expect(pm).not.toBeNull();
       const atTip = liveHomeWp({ state: 'in', lead: 0, period: 1, clockSec: 720, margin: pm!.margin, sigma: SIGMA });
-      expect(Math.abs(atTip - (g.predicted_home_win_prob as number))).toBeLessThanOrEqual(TIPOFF_GATE);
+      expect(atTip).not.toBeNull();
+      expect(Math.abs(atTip! - (g.predicted_home_win_prob as number))).toBeLessThanOrEqual(TIPOFF_GATE);
     }
   });
   it('backs the margin out of the probability when the logged margin would fail the gate', () => {
@@ -119,5 +121,32 @@ describe('model vs. reality, upsets, clutch', () => {
     expect(isClutch('in', 4, 301, 0)).toBe(false);
     expect(isClutch('in', 5, 100, 6)).toBe(false);
     expect(isClutch('post', 4, 0, 1)).toBe(false);
+  });
+});
+
+describe('missing inputs give no figure (front-office#352)', () => {
+  const base = { state: 'in' as const, lead: 4, period: 3, clockSec: 300, margin: 2, sigma: SIGMA };
+  it('liveHomeWp is null when the margin, sigma, lead or clock is missing', () => {
+    expect(liveHomeWp({ ...base, margin: null })).toBeNull();
+    expect(liveHomeWp({ ...base, sigma: null })).toBeNull();
+    expect(liveHomeWp({ ...base, lead: null })).toBeNull();
+    expect(liveHomeWp({ ...base, clockSec: null })).toBeNull();
+    expect(liveHomeWp({ ...base, state: 'pre', margin: null })).toBeNull();
+  });
+  it('an omitted possession or injury term means "not used"; null or NaN means missing', () => {
+    const scoreOnly = liveHomeWp(base);
+    expect(scoreOnly).not.toBeNull();
+    expect(liveHomeWp({ ...base, possessionPoints: undefined, injuryAdj: undefined })).toBe(scoreOnly);
+    expect(liveHomeWp({ ...base, possessionPoints: 0, injuryAdj: 0 })).toBe(scoreOnly);
+    expect(liveHomeWp({ ...base, possessionPoints: null })).toBeNull();
+    expect(liveHomeWp({ ...base, injuryAdj: Number.NaN })).toBeNull();
+  });
+  it('pregameMargin, modelVsReality and upsetStatus do not invent a value', () => {
+    expect(pregameMargin({ predicted_margin: 3, predicted_home_win_prob: 0.6 }, null)).toBeNull();
+    expect(modelVsReality(2, null, SIGMA, 0.5)).toBeNull();
+    expect(modelVsReality(2, 2, null, 0.5)).toBeNull();
+    const u = upsetStatus(0.3, 'in', null, 5);
+    expect(u.inProgress).toBe(false);
+    expect(u.underdog).toBe('home');
   });
 });

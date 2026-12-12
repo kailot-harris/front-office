@@ -28,10 +28,11 @@ test.describe('team pages', () => {
 
   test(`${SAMPLE} renders every section its data supports`, async ({ page }) => {
     await page.goto(`/teams/${SAMPLE}/`);
-    for (const id of ['standing', 'schedule', 'roster', 'cap']) {
+    for (const id of ['standing', 'schedule', 'roster', 'cap', 'coach']) {
       await expect(page.getByTestId(`team-section-${id}`)).toBeVisible();
     }
-    await expect(page.getByTestId('team-section-coach')).toHaveCount(0);
+    // Coaching (front-office#291) links to the club's entry on /coaches.
+    await expect(page.getByTestId('team-coaching-link')).toHaveAttribute('href', new RegExp(`/coaches/?#${SAMPLE}$`));
     await expect(page.getByTestId('team-section-rotations')).toHaveCount(0);
     const gameLink = page.getByTestId('team-schedule-game-link').first();
     await expect(gameLink).toHaveAttribute('href', /\/matchups\/?\?game=\d+/);

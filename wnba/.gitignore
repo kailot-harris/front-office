@@ -55,6 +55,8 @@ logs/*.duckdb
 logs/*.duckdb.wal
 logs/*.log
 logs/logs_pending_*.tsv
+# Rejected copies kept by publish assertion V for 30 days (front-office#357).
+logs/fo_contract_rejected/
 pipeline_execution.log
 
 # wnba_weekly_offseason_startup.log (issue #176): schedule_weekly_offseason.bat's

@@ -12,6 +12,7 @@
  */
 
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -23,6 +24,7 @@ import {
   checkWpaFiles,
   loadGameSchema,
   loadSeasonSchema,
+  parseArgs,
   tolerance,
   validateAgainstSchema,
 } from '../scripts/wpa_check.mjs';
@@ -34,6 +36,7 @@ const fixturePath = (name) => join(FIX, `${name}.json`);
 const load = (name) => JSON.parse(readFileSync(fixturePath(name), 'utf-8'));
 const SEASON_SCHEMA = loadSeasonSchema();
 const GAME_SCHEMA = loadGameSchema();
+const SCRIPT = join(__dirname, '..', 'scripts', 'wpa_check.mjs');
 const FIXTURES = ['season_valid', 'season_bad_shape', 'season_sum_broken', 'game_valid', 'game_bad_shape', 'game_sum_broken'];
 
 const tests = [];
@@ -315,6 +318,43 @@ test('gate 4 catches a banned word inside a WPA file and a schema', () => {
   }
 });
 
+
+// --- Single sport repo from outside (#357) ---------------------------------
+
+test('parseArgs: root folder or --sport/--repo', () => {
+  assert.deepEqual(parseArgs(['--sport', 'nba', '--repo', 'x'], '/w').sports, ['nba']);
+  assert.ok(parseArgs(['--sport', 'nba', '--repo', 'x'], '/w').sportDirs.nba.endsWith('x'));
+  assert.ok(parseArgs(['--repo', 'x']).error);
+  assert.ok(parseArgs(['--sport', 'nhl', '--repo', 'x']).error);
+  assert.ok(parseArgs(['--bogus']).error);
+  assert.deepEqual(parseArgs([], '/w').sports, ['mlb', 'nba', 'nfl', 'wnba']);
+});
+
+test('CLI --sport/--repo checks one sport repo laid out as web/public/data/: exit 0 clean, 1 broken, 2 bad arguments', () => {
+  const repo = (season, game) => {
+    const dir = mkdtempSync(join(tmpdir(), 'fo-wpa-repo-'));
+    const data = join(dir, 'web', 'public', 'data');
+    mkdirSync(join(data, 'wpa_games'), { recursive: true });
+    copyFileSync(fixturePath(season), join(data, 'player_wpa.json'));
+    copyFileSync(fixturePath(game), join(data, 'wpa_games', `${load(game).game_id}.json`));
+    return dir;
+  };
+  const good = repo('season_valid', 'game_valid');
+  const bad = repo('season_valid', 'game_sum_broken');
+  try {
+    const sport = load('season_valid').sport;
+    const run = (...args) => spawnSync(process.execPath, [SCRIPT, ...args], { encoding: 'utf-8', cwd: tmpdir() });
+    const ok = run('--sport', sport, '--repo', good);
+    assert.equal(ok.status, 0, ok.stdout + ok.stderr);
+    assert.ok(ok.stdout.startsWith(`OK ${sport} (1 game file(s))`), ok.stdout);
+    assert.equal(run('--sport', sport, '--repo', bad).status, 1);
+    assert.equal(run('--repo', good).status, 2);
+    assert.equal(checkWpaFiles(null, { sports: [sport], sportDirs: { [sport]: good } }).blocked, false);
+  } finally {
+    rmSync(good, { recursive: true, force: true });
+    rmSync(bad, { recursive: true, force: true });
+  }
+});
 
 let failed = 0;
 for (const { name, fn } of tests) {

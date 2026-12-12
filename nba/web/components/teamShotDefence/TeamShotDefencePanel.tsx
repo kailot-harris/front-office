@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { TeamShotDefenceCourt } from './TeamShotDefenceCourt';
 import { TeamShotDefenceScatter } from './TeamShotDefenceScatter';
 import type { TeamShotDefenceFile, TeamShotDefenceIndex } from '@/lib/teamShotDefenceTypes';
+import { followedFirst, useFollowedNba } from '@/lib/myTeams';
 
 export interface TeamShotDefencePanelProps {
   index: TeamShotDefenceIndex | null;
@@ -22,6 +23,9 @@ export interface TeamShotDefencePanelProps {
 export function TeamShotDefencePanel({ index, teams, fixedTeam, initialTeam }: TeamShotDefencePanelProps) {
   const codes = Object.keys(teams).sort();
   const [picked, setPicked] = useState<string>(fixedTeam ?? (initialTeam && teams[initialTeam] ? initialTeam : codes[0] ?? ''));
+  // My Teams (front-office#313): followed teams first in the team picker.
+  const isFollowed = useFollowedNba();
+  const pickerCodes = followedFirst(codes, (c) => c, isFollowed);
   const team = fixedTeam ?? picked;
   const data = teams[team];
   const prefix = fixedTeam ? 'team-tsd' : 'tsd';
@@ -40,9 +44,9 @@ export function TeamShotDefencePanel({ index, teams, fixedTeam, initialTeam }: T
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="max-w-3xl space-y-1">
           <p className="text-sm text-slate-300">
-            Where opponents shoot, and how well, <strong className="text-slate-100">against this defence</strong>, compared
+            Where opponents shoot, and how well, <strong className="text-slate-100">against this defense</strong>, compared
             with the league: {index.season}, regular season through {index.through_date}. Each number is the share (or
-            accuracy) against this defence minus the league&rsquo;s, in percentage points, with a 95% interval.
+            accuracy) against this defense minus the league&rsquo;s, in percentage points, with a 95% interval.
           </p>
           <p className="text-xs text-slate-300" data-testid={`${prefix}-caveat`}>
             The opponents&rsquo; own shooting tendencies are not accounted for, and the numbers describe what happened,
@@ -51,14 +55,14 @@ export function TeamShotDefencePanel({ index, teams, fixedTeam, initialTeam }: T
         </div>
         {!fixedTeam ? (
           <label className="text-xs text-slate-300">
-            Defence
+            Defense
             <select
               value={team}
               onChange={(e) => setPicked(e.target.value)}
               className="ml-2 bg-surface border border-slate-800 text-sm text-slate-200 rounded-lg px-2 py-1.5"
               data-testid="tsd-team-select"
             >
-              {codes.map((c) => (
+              {pickerCodes.map((c) => (
                 <option key={c} value={c}>{c}</option>
               ))}
             </select>
@@ -69,9 +73,9 @@ export function TeamShotDefencePanel({ index, teams, fixedTeam, initialTeam }: T
       <TeamShotDefenceCourt key={team} data={data} testIdPrefix={prefix} />
 
       <p className="text-xs text-slate-300" data-testid={`${prefix}-tier-note`}>
-        Reliability rule: a number is ranked (with its percentile) once the defence has faced enough opponent shots for
+        Reliability rule: a number is ranked (with its percentile) once the defense has faced enough opponent shots for
         split-half agreement of {index.method.bars.ranked}, from the defensive reliability study; from{' '}
-        {index.method.bars.early_read} it is shown greyed as an early read with its count; below that it is not shown.
+        {index.method.bars.early_read} it is shown grayed as an early read with its count; below that it is not shown.
         Rim share: early read from {mins.rim.share.early_read?.toLocaleString('en-US') ?? 'never'}, ranked from{' '}
         {mins.rim.share.ranked?.toLocaleString('en-US') ?? 'never in one season'} shots faced. Minimums are the
         study&rsquo;s recommendations, pending owner confirmation.{' '}
@@ -83,7 +87,7 @@ export function TeamShotDefencePanel({ index, teams, fixedTeam, initialTeam }: T
       {fixedTeam ? (
         <p className="text-sm">
           <Link href="/defense/?view=team-shots" className="font-medium text-indigo-400 hover:underline" data-testid="team-tsd-defense-link">
-            Every defence, and the league-wide test of two ideas
+            Every defense, and the league-wide test of two ideas
           </Link>
         </p>
       ) : (

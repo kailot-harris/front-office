@@ -10,7 +10,7 @@ import { GlossaryTerm } from '@/components/GlossaryTerm';
 export const metadata = {
   title: 'Modeling Diagnostics & Calibration',
   description:
-    'Empirical reliability curves, Brier score, accuracy drift over time, and residual distributions from historical backtests of the NBA projection model.',
+    "The NBA model's pre-game forecasts broken down: calibration by probability band, accuracy by confidence, team and month, forecast errors, and a two-season historical backtest.",
 };
 
 export default function DiagnosticsPage() {
@@ -23,19 +23,17 @@ export default function DiagnosticsPage() {
           <div>
             <h1 className="text-3xl font-black tracking-tight text-white flex items-center gap-3">
               <span><span className="text-orange-400">NBA</span> Modeling Diagnostics</span>
-              <span className="text-sm font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                Calibration & Accuracy
-              </span>
               <SeasonSourceBadge
                 season={SEASON_SOURCES.diagnostics.season}
-                kind="backtest"
-                label="Backtest"
+                kind={SEASON_SOURCES.diagnostics.kind}
+                label="Graded season"
                 title={SEASON_SOURCES.diagnostics.note}
               />
             </h1>
             <DataFreshness generatedAt={payloadGeneratedAt(diagnostics)} source={DATA_SOURCES.diagnostics} className="mt-1" />
             <p className="text-slate-400 text-sm mt-1">
-              Empirical reliability curves, <GlossaryTerm term="Brier score" />, accuracy drift over time, and residual distributions from historical evaluations.
+              This season&apos;s pre-game forecasts broken down by probability band, confidence, team and month, with the
+              backtest on the two previous seasons at the foot of the page.
             </p>
           </div>
         </div>

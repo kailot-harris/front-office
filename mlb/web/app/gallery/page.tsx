@@ -20,9 +20,6 @@ export default function GalleryPage() {
           <div>
             <h1 className="text-3xl font-black tracking-tight text-white flex items-center gap-3">
               <span><span className="text-sky-400">MLB</span> Visual Gallery</span>
-              <span className="text-sm font-semibold px-2.5 py-0.5 rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/20">
-                {mediaItems.length} Animated Suites
-              </span>
             </h1>
             <div className="max-w-xl mt-4">
               <HowToRead pageKey="gallery">

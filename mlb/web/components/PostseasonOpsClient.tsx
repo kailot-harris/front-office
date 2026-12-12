@@ -5,24 +5,21 @@ import Link from 'next/link';
 import { PostseasonOpsData, WorldSeriesData } from '@/lib/types';
 import {
   Trophy,
-  Flame,
-  ShieldCheck,
-  AlertTriangle,
-  Activity,
   Award,
   Download,
   Swords,
 } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
 import { exportToCsv } from '@/lib/exportToCsv';
-import { onTabListKeyDown } from '@/lib/tabKeys';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { FollowedTeamMark, MlbFollowedStyles, followedRow, useMlbFollowed } from '@/components/myTeams/MlbMyTeams';
 import type { Matchup } from '@/lib/matchupTypes';
 import { useDetailQuery } from '@/components/fo-shared/DetailPanel';
 import { GameDetailPanel, gameViewFromWorldSeries } from '@/components/gameDetail/GamePanel';
 
 interface PostseasonOpsClientProps {
-  data: PostseasonOpsData;
+  /** Only the simulated bracket is read here. */
+  data: Pick<PostseasonOpsData, 'bracket'>;
   worldSeries?: WorldSeriesData | null;
   /** The World Series games' rows from matchups/week-NN.json, matched on game_pk. */
   worldSeriesMatchups?: Matchup[];
@@ -38,6 +35,8 @@ const formatSeriesDate = (iso: string): string =>
 
 export const PostseasonOpsClient: React.FC<PostseasonOpsClientProps> = ({ data, worldSeries, worldSeriesMatchups }) => {
   const ws = worldSeries ?? null;
+  // My Teams (front-office#316): followed MLB teams; none on the server and first paint.
+  const { isFollowed } = useMlbFollowed();
 
   // A World Series game opens in the shared detail panel through ?game=<game_pk>.
   const { target: detailTarget, open: openDetail, close: closeDetail } = useDetailQuery();
@@ -57,8 +56,6 @@ export const PostseasonOpsClient: React.FC<PostseasonOpsClientProps> = ({ data, 
     },
     [openDetail]
   );
-  const [activeTab, setActiveTab] = useState<'bracket' | 'bullpen' | 'tactical'>('bracket');
-  const [bullpenLeague, setBullpenLeague] = useState<'All' | 'AL' | 'NL'>('All');
 
   const alSeeds = useMemo(
     () => data.bracket.filter((t) => t.league === 'AL').sort((a, b) => a.seed - b.seed),
@@ -68,12 +65,6 @@ export const PostseasonOpsClient: React.FC<PostseasonOpsClientProps> = ({ data, 
     () => data.bracket.filter((t) => t.league === 'NL').sort((a, b) => a.seed - b.seed),
     [data.bracket]
   );
-
-  const filteredBullpen = useMemo(() => {
-    return data.bullpen_status.filter((b) =>
-      bullpenLeague === 'All' ? true : b.league === bullpenLeague
-    );
-  }, [data.bullpen_status, bullpenLeague]);
 
   const wsLeader = useMemo(() => {
     return [...data.bracket].sort((a, b) => b.pct_ws - a.pct_ws)[0];
@@ -122,150 +113,9 @@ export const PostseasonOpsClient: React.FC<PostseasonOpsClientProps> = ({ data, 
     exportToCsv(nlSeeds as unknown as Record<string, unknown>[], bracketColumns, 'nl-postseason-bracket');
   };
 
-  const handleExportBullpen = () => {
-    exportToCsv(
-      filteredBullpen as unknown as Record<string, unknown>[],
-      [
-        { key: 'full_name', label: 'Club' },
-        { key: 'division', label: 'Division' },
-        { key: 'proj_wins', label: 'Proj Wins' },
-        { key: 'active_relievers', label: 'High-Lev Arms' },
-        { key: 'relievers_fatigued', label: 'Fatigued Relievers' },
-        { key: 'b2b_relievers_count', label: 'Back-to-Back Arms' },
-        { key: 'avg_bullpen_fatigue', label: 'Avg Fatigue Index' },
-        { key: 'bullpen_vulnerability', label: 'Vulnerability Score' },
-        { key: 'vulnerability_grade', label: 'Workload Status' },
-      ],
-      'bullpen-workload-fatigue'
-    );
-  };
-
-  // Tactical Matchup Advantage & Upset Vulnerability derived from bracket and bullpen status
-  const tacticalTeams = useMemo(() => {
-    const bpMap = new Map(data.bullpen_status.map((b) => [b.team, b]));
-    return data.bracket.map((team) => {
-      const bp = bpMap.get(team.team);
-      const fatigue = bp?.avg_bullpen_fatigue ?? 25;
-      const vuln = bp?.bullpen_vulnerability ?? 20;
-      const elo = team.elo_rating;
-      // Normal win prob vs average league opponent (Elo 1500)
-      const winProbVsAvg = 1 / (1 + Math.pow(10, (1500 - elo) / 400));
-      // Game Quality / Excitement Index
-      const qualityIndex = Math.max(10, Math.min(99, Math.round((elo / 1500) * (1 - 2 * Math.abs(winProbVsAvg - 0.5)) * 100)));
-      // Upset Vulnerability Score: based on high elo coupled with bullpen fatigue
-      const upsetVulnerability = Math.max(5, Math.min(95, Math.round(((elo - 1450) / 100) * 0.4 * vuln + (fatigue * 0.6))));
-      const riskTier = upsetVulnerability > 60 ? 'HIGH' : upsetVulnerability > 40 ? 'MODERATE' : 'STABLE';
-
-      return {
-        ...team,
-        avg_fatigue: fatigue,
-        bullpen_vuln: vuln,
-        workload_grade: bp?.vulnerability_grade ?? 'Well Rested',
-        win_prob_vs_avg: winProbVsAvg,
-        quality_index: qualityIndex,
-        upset_vulnerability: upsetVulnerability,
-        risk_tier: riskTier,
-        high_lev_arms: bp?.active_relievers ?? 0,
-        fatigued_arms: bp?.relievers_fatigued ?? 0,
-      };
-    }).sort((a, b) => b.upset_vulnerability - a.upset_vulnerability);
-  }, [data.bracket, data.bullpen_status]);
-
-  const handleExportTactical = () => {
-    exportToCsv(
-      tacticalTeams as unknown as Record<string, unknown>[],
-      [
-        { key: 'team_name', label: 'Club' },
-        { key: 'seed', label: 'Seed' },
-        { key: 'league', label: 'League' },
-        { key: 'elo_rating', label: 'Elo Rating' },
-        { key: 'quality_index', label: 'Excitement Index' },
-        { key: 'upset_vulnerability', label: 'Upset Vulnerability' },
-        { key: 'risk_tier', label: 'Vulnerability Tier' },
-        { key: 'avg_fatigue', label: 'Bullpen Fatigue' },
-        { key: 'workload_grade', label: 'Workload Status' },
-      ],
-      'tactical-matchup-vulnerability'
-    );
-  };
-
-  const highRiskCount = tacticalTeams.filter((t) => t.risk_tier === 'HIGH').length;
-  const avgPostseasonElo = Math.round(data.bracket.reduce((acc, t) => acc + t.elo_rating, 0) / data.bracket.length);
-  const avgFatigue = (tacticalTeams.reduce((acc, t) => acc + t.avg_fatigue, 0) / tacticalTeams.length).toFixed(1);
-
   return (
     <div className="space-y-6">
-      {/* Top Sub-Navigation Tabs */}
-      <div role="tablist" onKeyDown={onTabListKeyDown} className="flex flex-wrap items-center gap-2 bg-surface-raised/90 border border-slate-800 rounded-xl p-2 shadow-lg">
-        <button
-          type="button"
-          onClick={() => setActiveTab('bracket')}
-          role="tab"
-          aria-selected={activeTab === 'bracket'}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold transition-all ${
-            activeTab === 'bracket'
-              ? 'bg-accent-600 text-fo-on-accent shadow-lg shadow-accent-600/30'
-              : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
-          }`}
-        >
-          <Trophy className="w-4 h-4" />
-          <span>12-Team Postseason Bracket</span>
-          <span
-            className={`text-xs font-mono px-2 py-0.5 rounded-full ${
-              activeTab === 'bracket' ? 'border border-current text-fo-on-accent' : 'bg-slate-800 text-slate-400'
-            }`}
-          >
-            10,000 Sims
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('bullpen')}
-          role="tab"
-          aria-selected={activeTab === 'bullpen'}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold transition-all ${
-            activeTab === 'bullpen'
-              ? 'bg-accent-600 text-fo-on-accent shadow-lg shadow-accent-600/30'
-              : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
-          }`}
-        >
-          <Flame className="w-4 h-4" />
-          <span>Bullpen Workload & Fatigue</span>
-          <span
-            className={`text-xs font-mono px-2 py-0.5 rounded-full ${
-              activeTab === 'bullpen' ? 'border border-current text-fo-on-accent' : 'bg-slate-800 text-slate-400'
-            }`}
-          >
-            30 Bullpens
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('tactical')}
-          role="tab"
-          aria-selected={activeTab === 'tactical'}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-bold transition-all ${
-            activeTab === 'tactical'
-              ? 'bg-accent-600 text-fo-on-accent shadow-lg shadow-accent-600/30'
-              : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
-          }`}
-        >
-          <Swords className="w-4 h-4" />
-          <span>Tactical Matchups & Upset Vulnerability</span>
-          <span
-            className={`text-xs font-mono px-2 py-0.5 rounded-full ${
-              activeTab === 'tactical' ? 'border border-current text-fo-on-accent' : 'bg-slate-800 text-slate-400'
-            }`}
-          >
-            {highRiskCount} Elevated
-          </span>
-        </button>
-      </div>
-
-      {/* TAB 1: 12-Team Postseason Bracket */}
-      {activeTab === 'bracket' && (
+      <MlbFollowedStyles />
         <div className="space-y-6">
           {/* Postseason Format Banner */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -473,7 +323,7 @@ export const PostseasonOpsClient: React.FC<PostseasonOpsClientProps> = ({ data, 
                     </thead>
                     <tbody className="divide-y divide-slate-800/60 text-xs">
                       {lg.seeds.map((t) => (
-                        <tr key={t.team_id} className="hover:bg-slate-800/40">
+                        <tr key={t.team_id} {...followedRow(isFollowed(t.team), 'hover:bg-slate-800/40')}>
                           <td className="py-3 px-3 font-mono">
                             <span
                               className={`px-1.5 py-0.5 rounded font-bold ${
@@ -489,7 +339,7 @@ export const PostseasonOpsClient: React.FC<PostseasonOpsClientProps> = ({ data, 
                             <div className="flex items-center gap-2">
                               <TeamLogo team={t.team} size="sm" />
                               <div>
-                                <div className="font-bold text-white"><TeamLink team={t.team}>{t.team_name}</TeamLink></div>
+                                <div className="font-bold text-white"><TeamLink team={t.team}>{t.team_name}</TeamLink><FollowedTeamMark team={t.team} /></div>
                                 <div className="text-[11px] sm:text-[10px] text-slate-400 font-mono">
                                   {t.wins.toFixed(1)} Proj W • {t.division}
                                 </div>
@@ -520,261 +370,6 @@ export const PostseasonOpsClient: React.FC<PostseasonOpsClientProps> = ({ data, 
             ))}
           </div>
         </div>
-      )}
-
-      {/* TAB 2: Bullpen Workload & Fatigue Monitor */}
-      {activeTab === 'bullpen' && (
-        <div className="space-y-4">
-          <div className="bg-surface-raised/80 border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
-            <div>
-              <h3 className="text-base font-bold text-white flex items-center gap-2">
-                <Flame className="w-5 h-5 text-amber-400" />
-                <span>30-Club Relief Pitcher Workload & Bullpen Vulnerability</span>
-              </h3>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Tracks cumulative 3-day pitch counts, back-to-back appearances, and high-leverage reliever exhaustion penalties.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={handleExportBullpen}
-              title="Export CSV"
-              aria-label="Export table as CSV"
-              data-export-exclude
-              className="p-1.5 rounded-lg border border-slate-800 text-slate-400 hover:text-white hover:border-slate-600 transition-colors"
-            >
-              <Download className="w-3.5 h-3.5" />
-            </button>
-            <div className="inline-flex rounded-lg bg-surface p-1 border border-slate-800">
-              {(['All', 'AL', 'NL'] as const).map((lg) => (
-                <button
-                  key={lg}
-                  onClick={() => setBullpenLeague(lg)}
-                  className={`px-3 py-1 text-xs font-semibold rounded-md transition-all ${
-                    bullpenLeague === lg
-                      ? 'bg-accent-600 text-fo-on-accent shadow-sm'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  {lg === 'All' ? 'All 30 Bullpens' : `${lg} League`}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="bg-surface-raised/80 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-slate-800 bg-surface/90 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                    <th className="py-3.5 px-4">Club</th>
-                    <th className="py-3.5 px-3">Division</th>
-                    <th className="py-3.5 px-3 text-right">High-Lev Arms</th>
-                    <th className="py-3.5 px-3 text-right">Back-to-Back (B2B)</th>
-                    <th className="py-3.5 px-3 text-right">Avg Fatigue Index</th>
-                    <th className="py-3.5 px-3 text-right">Vulnerability Score</th>
-                    <th className="py-3.5 px-4 text-right">Workload Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/60 text-sm">
-                  {filteredBullpen.map((bp) => (
-                    <tr key={bp.team} className="hover:bg-slate-800/40 transition-colors">
-                      <td className="py-3 px-4">
-                        <div className="flex items-center gap-2.5">
-                          <TeamLogo team={bp.team} size="sm" />
-                          <div>
-                            <span className="font-bold text-white"><TeamLink team={bp.team}>{bp.full_name}</TeamLink></span>
-                            <span className="text-[11px] sm:text-[10px] font-mono text-slate-400 ml-1.5">
-                              ({bp.proj_wins.toFixed(1)}W)
-                            </span>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="py-3 px-3 font-mono text-xs text-slate-400">
-                        {bp.division}
-                      </td>
-                      <td className="py-3 px-3 text-right font-mono text-slate-200">
-                        {bp.active_relievers} Tracked ({bp.relievers_fatigued} Fatigued)
-                      </td>
-                      <td className="py-3 px-3 text-right font-mono text-slate-200">
-                        {bp.b2b_relievers_count} Arms
-                      </td>
-                      <td className="py-3 px-3 text-right font-mono text-amber-300">
-                        {bp.avg_bullpen_fatigue.toFixed(1)} / 100
-                      </td>
-                      <td className="py-3 px-3 text-right font-mono font-bold text-white">
-                        {bp.bullpen_vulnerability.toFixed(1)}
-                      </td>
-                      <td className="py-3 px-4 text-right">
-                        <span
-                          className={`text-xs font-mono font-bold px-2.5 py-0.5 rounded-full border ${
-                            bp.vulnerability_grade === 'High Vulnerability'
-                              ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
-                              : bp.vulnerability_grade === 'Elevated Workload'
-                              ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-                              : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                          }`}
-                        >
-                          {bp.vulnerability_grade}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* TAB 3: Tactical Matchup Advantage & Upset Vulnerability Index */}
-      {activeTab === 'tactical' && (
-        <div className="space-y-6">
-          {/* Tactical KPI Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-surface-raised/60 border border-slate-800 rounded-xl p-4">
-              <div className="flex items-center justify-between text-xs text-slate-400 uppercase font-semibold">
-                <span>Elevated Upset Risk Clubs</span>
-                <AlertTriangle className="w-4 h-4 text-red-400" />
-              </div>
-              <div className="text-2xl font-extrabold text-red-400 mt-1 font-mono">
-                {highRiskCount} Teams
-              </div>
-              <div className="text-xs text-slate-400 mt-1">
-                High fatigue & high leverage strain
-              </div>
-            </div>
-
-            <div className="bg-surface-raised/60 border border-slate-800 rounded-xl p-4">
-              <div className="flex items-center justify-between text-xs text-slate-400 uppercase font-semibold">
-                <span>Mean Field Elo Rating</span>
-                <Activity className="w-4 h-4 text-indigo-400" />
-              </div>
-              <div className="text-2xl font-extrabold text-white mt-1 font-mono">
-                {avgPostseasonElo}
-              </div>
-              <div className="text-xs text-slate-400 mt-1">
-                Postseason field baseline
-              </div>
-            </div>
-
-            <div className="bg-surface-raised/60 border border-slate-800 rounded-xl p-4">
-              <div className="flex items-center justify-between text-xs text-slate-400 uppercase font-semibold">
-                <span>Avg Bullpen Fatigue</span>
-                <Flame className="w-4 h-4 text-amber-400" />
-              </div>
-              <div className="text-2xl font-extrabold text-amber-400 mt-1 font-mono">
-                {avgFatigue} / 100
-              </div>
-              <div className="text-xs text-slate-400 mt-1">
-                Weighted reliever workload index
-              </div>
-            </div>
-
-            <div className="bg-surface-raised/60 border border-slate-800 rounded-xl p-4">
-              <div className="flex items-center justify-between text-xs text-slate-400 uppercase font-semibold">
-                <span>Tactical Governance Status</span>
-                <ShieldCheck className="w-4 h-4 text-emerald-400" />
-              </div>
-              <div className="text-2xl font-extrabold text-emerald-400 mt-1">
-                ACTIVE
-              </div>
-              <div className="text-xs text-slate-400 mt-1 truncate">
-                100% Endogenous Matchup Analytics
-              </div>
-            </div>
-          </div>
-
-          {/* Tactical Matchups & Vulnerability Table */}
-          <div className="bg-surface-raised/80 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
-            <div className="p-4 bg-surface/80 border-b border-slate-800 flex items-center justify-between">
-              <div>
-                <h3 className="text-base font-bold text-white">
-                  Tactical Matchup Advantage & Upset Vulnerability Index
-                </h3>
-                <p className="text-xs text-slate-400 mt-0.5">
-                  Evaluates team quality, projected win probability curves, and bullpen exhaustion risks for postseason contenders.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={handleExportTactical}
-                title="Export CSV"
-                aria-label="Export tactical metrics as CSV"
-                data-export-exclude
-                className="p-1.5 rounded-lg border border-slate-800 text-slate-400 hover:text-white hover:border-slate-600 transition-colors flex-shrink-0"
-              >
-                <Download className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-slate-800 bg-surface/90 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                    <th className="py-3.5 px-4">Club</th>
-                    <th className="py-3.5 px-3">Seed</th>
-                    <th className="py-3.5 px-3 text-right">Elo Rating</th>
-                    <th className="py-3.5 px-3 text-right">Win Prob vs Avg</th>
-                    <th className="py-3.5 px-3 text-right">Excitement Index</th>
-                    <th className="py-3.5 px-3 text-right">Bullpen Fatigue</th>
-                    <th className="py-3.5 px-3 text-right">Upset Vulnerability</th>
-                    <th className="py-3.5 px-4 text-right">Vulnerability Tier</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/60 text-sm">
-                  {tacticalTeams.map((team) => (
-                    <tr key={team.team} className="hover:bg-slate-800/40">
-                      <td className="py-3.5 px-4">
-                        <div className="flex items-center gap-2">
-                          <TeamLogo team={team.team} size="sm" />
-                          <div>
-                            <div className="font-bold text-white"><TeamLink team={team.team}>{team.team_name}</TeamLink></div>
-                            <div className="text-[11px] text-slate-400">{team.division} &bull; {team.wins} Wins</div>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="py-3.5 px-3 font-mono text-slate-300">
-                        {team.league} #{team.seed}
-                      </td>
-                      <td className="py-3.5 px-3 text-right font-mono text-slate-200">
-                        {team.elo_rating.toFixed(0)}
-                      </td>
-                      <td className="py-3.5 px-3 text-right font-mono text-indigo-300 font-semibold">
-                        {(team.win_prob_vs_avg * 100).toFixed(1)}%
-                      </td>
-                      <td className="py-3.5 px-3 text-right font-mono text-emerald-400 font-bold">
-                        {team.quality_index}/100
-                      </td>
-                      <td className="py-3.5 px-3 text-right font-mono text-slate-300">
-                        {team.avg_fatigue.toFixed(1)}
-                        <span className="text-[11px] sm:text-[10px] text-slate-400 ml-1">({team.workload_grade})</span>
-                      </td>
-                      <td className="py-3.5 px-3 text-right font-mono font-bold text-amber-300">
-                        {team.upset_vulnerability}/100
-                      </td>
-                      <td className="py-3.5 px-4 text-right">
-                        <span
-                          className={`px-2 py-0.5 rounded text-xs font-bold ${
-                            team.risk_tier === 'HIGH'
-                              ? 'bg-red-500/20 text-red-300 border border-red-500/30'
-                              : team.risk_tier === 'MODERATE'
-                              ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
-                              : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                          }`}
-                        >
-                          {team.risk_tier}
-                        </span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* display:contents keeps the fixed panel out of space-y-6's sibling margin. */}
       <div className="contents">

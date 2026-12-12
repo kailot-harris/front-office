@@ -20,7 +20,16 @@ name: Check refresh paths sync
 # web/public/data/games and WNBA's player_leaders.json drifted that way
 # (found 2026-12-04).
 #
-# No dependencies: both scripts are plain Node.
+# The third job tests run_refresh_slot.ps1's non-interactive git handling
+# (#330) with pwsh. Its held-open-folder case needs Windows and is skipped
+# here; run the test on the scheduler box after changing that code.
+#
+# The fourth job tests that tools/run_archive_flow.ps1 rebuilds and commits a
+# sport's season WPA files with its flow archives whenever that sport's own
+# archive-flow.yml does (NBA main failed its WPA contract every evening
+# otherwise, 2026-12-10).
+#
+# No dependencies: the scripts are plain Node and PowerShell.
 on:
   schedule:
     - cron: '0 14 * * *'
@@ -31,12 +40,17 @@ on:
       - tools/run_refresh_slot.ps1
       - '*/.github/workflows/refresh-results.yml'
       - tools/check_refresh_paths_sync.mjs
+      - tools/test_run_refresh_slot_git.ps1
       - tools/test_check_refresh_paths_sync.mjs
       - tools/refresh_paths_allowlist.json
       - tools/fixtures/refresh_paths/**
       - tools/check_landing_freshness.mjs
       - tools/test_check_landing_freshness.mjs
       - tools/fixtures/landing_freshness/**
+      - tools/run_archive_flow.ps1
+      - tools/test_run_archive_flow_wpa.ps1
+      - tools/test_run_markers.ps1
+      - '*/.github/workflows/archive-flow.yml'
       - .github/workflows/check-refresh-paths-sync.yml
   pull_request:
     branches: [main]
@@ -44,12 +58,17 @@ on:
       - tools/run_refresh_slot.ps1
       - '*/.github/workflows/refresh-results.yml'
       - tools/check_refresh_paths_sync.mjs
+      - tools/test_run_refresh_slot_git.ps1
       - tools/test_check_refresh_paths_sync.mjs
       - tools/refresh_paths_allowlist.json
       - tools/fixtures/refresh_paths/**
       - tools/check_landing_freshness.mjs
       - tools/test_check_landing_freshness.mjs
       - tools/fixtures/landing_freshness/**
+      - tools/run_archive_flow.ps1
+      - tools/test_run_archive_flow_wpa.ps1
+      - tools/test_run_markers.ps1
+      - '*/.github/workflows/archive-flow.yml'
       - .github/workflows/check-refresh-paths-sync.yml
 
 jobs:
@@ -79,3 +98,30 @@ jobs:
 
       - name: Test the deploy-time landing freshness check
         run: node tools/test_check_landing_freshness.mjs
+
+  test-refresh-slot-git:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test non-interactive git and leftover-folder handling (#330)
+        shell: pwsh
+        run: ./tools/test_run_refresh_slot_git.ps1
+
+  test-archive-flow-wpa:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test the archive pass commits WPA with new flow files
+        shell: pwsh
+        run: ./tools/test_run_archive_flow_wpa.ps1
+
+  test-run-markers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Test that an archive pass skips while a refresh slot runs (#418)
+        shell: pwsh
+        run: ./tools/test_run_markers.ps1

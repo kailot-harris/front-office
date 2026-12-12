@@ -1,4 +1,5 @@
 import React, { Suspense } from 'react';
+import { pickFromMargin } from '@/lib/live/cardState';
 import {
   getLiveAccountability,
   getLiveEventIds,
@@ -12,7 +13,6 @@ import { LiveToday, type LiveTrackedGame } from '@/components/live/LiveToday';
 import { MatchupsClient } from '@/components/MatchupsClient';
 import { MatchupsDetailProvider } from '@/components/live/LivePanelContext';
 import { MatchupsPlayerHost } from '@/components/playerDetail/MatchupsPlayerHost';
-import { Swords } from 'lucide-react';
 import { GlossaryTerm } from '@/components/Glossary';
 import { HowToRead } from '@/components/HowToRead';
 import { MethodologyLink } from '@/components/MethodologyNotes';
@@ -45,6 +45,8 @@ export default function MatchupsPage() {
       away_team: m.away_team,
       predicted_margin: m.projected_margin,
       predicted_home_win_prob: m.home_win_prob,
+      predicted_winner: pickFromMargin(m.projected_margin, m.home_team, m.away_team),
+      is_completed: m.is_completed === true,
     }));
 
   // Local simulator only: pretend "today" is this ET date (YYYY-MM-DD). Never set in a deployed build.
@@ -58,10 +60,6 @@ export default function MatchupsPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-mono flex items-center gap-1.5">
-                <Swords className="w-3.5 h-3.5" />
-                <span>Weekly Projection Engine</span>
-              </span>
               <span className="text-xs text-slate-400 font-mono">Weeks 1 – 18 (272 Games)</span>
             </div>
             <h1 className="text-3xl font-black tracking-tight text-white flex items-center gap-3">

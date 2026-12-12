@@ -82,6 +82,14 @@ export const EXPECTED_DATA_FILES = [
   'variant_comparison.json',
   // Forecast ledger for the Four-Model Scoreboard (MLB-Analytics#217, front-office#298).
   'forecast_ledger.json',
+  // My Teams team list (front-office#316), tools/build_teams_index.R.
+  'teams_index.json',
+  // Coaching staffs and manager records (front-office#291), build_coaching_dataset.R.
+  'coaching_staffs.json',
+  // Rotation & Bullpen page (front-office#290), mlb_rotation_bullpen.R.
+  'rotation_bullpen.json',
+  // ZS-1 block for projections_season_players.json (front-office#385), tools/export_web_data.R.
+  'projections_season_players.standard_scores.json',
 ] as const;
 
 /** Optional Statcast spatial artifacts written when Statcast caches are present, and offseason monitor. */

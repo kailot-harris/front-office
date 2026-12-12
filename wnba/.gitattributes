@@ -13,5 +13,11 @@ web/public/fo/** -text
 web/components/fo-shared/** -text
 web/lib/fo-shared.json -text
 web/tests/unit/foShared.test.ts -text
+web/tests/components/StandardScores.test.tsx -text
+web/tests/components/TrackRecord.test.tsx -text
+web/tests/components/SiteSearch.test.tsx -text
 # CI change classifier: bash, must keep LF endings
 .github/scripts/*.sh text eol=lf
+# Aggregator gate 5/6 checks vendored by tools/fo-contract-checks/sync.mjs (front-office#357).
+# Byte-for-byte copies (sha256 in tools/fo-contract-checks/manifest.json), so git must not touch line endings.
+tools/fo-contract-checks/** -text

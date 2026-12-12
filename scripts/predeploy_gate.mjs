@@ -53,6 +53,11 @@
  *      before any sport publishes the file. The WPA files
  *      (`player_wpa.json`, `wpa_games/*.json`) sit under `web/public/data/`
  *      and are scanned with the rest.
+ *      Since #317 it also scans the site search index (`search-index.json`),
+ *      built in memory from nav/switcher.json and each sport's published
+ *      teams_index.json and player_dna_profiles.json exactly as
+ *      tools/build_search_index.mjs builds it at deploy (which also refuses
+ *      to write an index with a banned term).
  *
  *   6. Win Probability Added (#342): runs scripts/wpa_check.mjs over each
  *      sport's `web/public/data/player_wpa.json` and
@@ -65,8 +70,22 @@
  *      each sport's `web/public/data/forecast_ledger.json`: schema
  *      (schemas/forecast_ledger.schema.json), genuine rows forecast before
  *      game_start, one row per game per kind, and append-only against the
- *      deployed ledger (fetched read-only from the live site). A sport with no
- *      ledger yet only warns. Contract: docs/forecast-ledger.md.
+ *      deployed ledger (fetched read-only from the live site) and against
+ *      earlier versions in git (#356; needs fetch-depth in deploy.yml). If
+ *      neither can be read the gate fails. Owner corrections in
+ *      <sport>/data/forecast_ledger_corrections.json (#355) excuse an edited
+ *      or withdrawn row; each one applied is printed, with the withdrawn
+ *      count. A sport with no ledger yet only warns.
+ *      Contract: docs/forecast-ledger.md.
+ *
+ *   7. Standard scores (#381): runs scripts/standard_scores_check.mjs over
+ *      every published JSON under each sport's `web/public/data/` (recursive)
+ *      that carries a `standard_scores` block (ZS-1 convention, section 3.6
+ *      of docs/zscore-convention.md): block schema
+ *      (schemas/standard_scores.schema.json), percentile in (0, 100) to 1 dp,
+ *      z finite to 2 dp, null unless the stat is ranked, null for peer groups
+ *      under 10, every new field's stat listed in the block, key names.
+ *      Files without the block are skipped.
  *
  * Warn-only (never fails the build):
  *   - Accessibility findings are explicitly out of scope here per #98's
@@ -86,6 +105,8 @@ import { fileURLToPath } from 'node:url';
 
 import { checkForecastLedgers } from './forecast_ledger_check.mjs';
 import { checkWpaFiles } from './wpa_check.mjs';
+import { checkStandardScoresFiles } from './standard_scores_check.mjs';
+import { buildSearchIndexFromRepo, INDEX_FILE } from '../tools/build_search_index.mjs';
 
 const ROOT_DIR = process.cwd();
 const SPORT_DIRS = ['mlb', 'nba', 'nfl', 'wnba'];
@@ -311,7 +332,8 @@ export function scanJsonFileForBetTerms(filePath) {
 
 /**
  * Scan every *.json under each sport's web/public/data/ (recursive), plus the
- * aggregator's own contract schemas under schemas/ (#342).
+ * aggregator's own contract schemas under schemas/ (#342), plus the site
+ * search index built from them (#317; only when rootDir has nav/switcher.json).
  */
 export function checkBettingTerms(rootDir = ROOT_DIR) {
   const hits = [];
@@ -337,12 +359,47 @@ export function checkBettingTerms(rootDir = ROOT_DIR) {
       }
     });
   }
+  // The site search index (#317): built from the files above, so it is
+  // scanned as the visitor will receive it (labels, hub names, URLs).
+  const built = buildSearchIndexFromRepo(rootDir);
+  if (built) {
+    filesScanned++;
+    for (const h of findBetTermsInJson(built.index)) {
+      hits.push({ file: `${INDEX_FILE} (built from <sport>/web/public/data)`, ...h });
+    }
+  }
   return { filesScanned, hits };
 }
 
+/**
+ * Sports whose gate 5 or gate 6 failed (#357, owner decision 2026-12-10):
+ * with hold-back on, those sports are held back and the deploy serves their
+ * last good build while the other sports publish. Returns the sorted list.
+ */
+export function heldBackSports(ledgerSports, wpaSports) {
+  const held = new Set();
+  for (const r of [...ledgerSports, ...wpaSports]) {
+    if (r.status === 'failed') held.add(r.sport);
+  }
+  return [...held].sort();
+}
+
+/**
+ * The deploy decision for gates 5 and 6. Hold-back is opt-in
+ * (PREDEPLOY_HOLD_BACK=1, set only by deploy.yml), so the pull-request check
+ * still fails on a bad ledger or WPA file. Holding back every sport would
+ * publish nothing new, so that blocks instead.
+ */
+export function gate56Decision(held, { holdBack, allSports = ['mlb', 'nba', 'nfl', 'wnba'] }) {
+  if (held.length === 0) return { blocked: false, heldBack: [] };
+  if (!holdBack) return { blocked: true, heldBack: [] };
+  if (allSports.every((s) => held.includes(s))) return { blocked: true, heldBack: [] };
+  return { blocked: false, heldBack: held };
+}
+
 async function main() {
-  console.log('=== Pre-publish gate (#98, #108, #250, #298, #342) ===');
-  console.log('Hard gates: uncommitted drift, synthetic-data flags, fabrication idioms, betting terms, forecast ledger, Win Probability Added contract.');
+  console.log('=== Pre-publish gate (#98, #108, #250, #298, #342, #381) ===');
+  console.log('Hard gates: uncommitted drift, synthetic-data flags, fabrication idioms, betting terms, forecast ledger, Win Probability Added contract, standard scores.');
   console.log('Warn-only: accessibility (not run by this script; see #96).');
   console.log('');
 
@@ -416,16 +473,16 @@ async function main() {
   const ledgerGate = await checkForecastLedgers(ROOT_DIR);
   for (const r of ledgerGate.sports) {
     if (r.status === 'failed') {
-      blocked = true;
-      console.log(`BLOCKED: forecast ledger for ${r.sport} failed (${r.errors.length} error(s)):`);
+      console.log(`FAILED: forecast ledger for ${r.sport} failed (${r.errors.length} error(s)):`);
       for (const e of r.errors.slice(0, 40)) console.log(`  ${e}`);
       if (r.errors.length > 40) console.log(`  ... and ${r.errors.length - 40} more`);
     } else if (r.status === 'missing') {
       console.log(`WARN: forecast ledger for ${r.sport}: ${r.warnings.join('; ')} (warn-only until all four sports publish).`);
       continue;
     } else {
-      console.log(`OK: forecast ledger for ${r.sport} is valid and append-only.`);
+      console.log(`OK: forecast ledger for ${r.sport} is valid and append-only (withdrawn rows: ${r.withdrawn}).`);
     }
+    for (const c of r.corrections) console.log(`  CORRECTION: ${c}`);
     for (const w of r.warnings) console.log(`  WARN: ${w}`);
   }
 
@@ -434,8 +491,7 @@ async function main() {
   const wpaGate = checkWpaFiles(ROOT_DIR);
   for (const r of wpaGate.sports) {
     if (r.status === 'failed') {
-      blocked = true;
-      console.log(`BLOCKED: Win Probability Added files for ${r.sport} failed (${r.errors.length} error(s)):`);
+      console.log(`FAILED: Win Probability Added files for ${r.sport} failed (${r.errors.length} error(s)):`);
       for (const e of r.errors.slice(0, 40)) console.log(`  ${e}`);
       if (r.errors.length > 40) console.log(`  ... and ${r.errors.length - 40} more`);
     } else if (r.status === 'missing') {
@@ -443,6 +499,44 @@ async function main() {
       continue;
     } else {
       console.log(`OK: Win Probability Added files for ${r.sport} are valid (${r.gamesChecked} game file(s)).`);
+    }
+    for (const w of r.warnings) console.log(`  WARN: ${w}`);
+  }
+
+  // --- Gates 5 and 6: hold back the failing sports (#357) -------------
+  const holdBack = process.env.PREDEPLOY_HOLD_BACK === '1';
+  const held = heldBackSports(ledgerGate.sports, wpaGate.sports);
+  const decision = gate56Decision(held, { holdBack });
+  if (decision.blocked) {
+    blocked = true;
+    console.log(holdBack
+      ? `BLOCKED: gates 5/6 failed for every sport (${held.join(', ')}); nothing new to publish.`
+      : `BLOCKED: gates 5/6 failed for ${held.join(', ')} (hold-back is off outside deploy.yml).`);
+  } else if (decision.heldBack.length > 0) {
+    for (const sport of decision.heldBack) {
+      console.log(`HELD BACK: ${sport.toUpperCase()} failed gate 5 or 6. The site keeps serving ${sport.toUpperCase()}'s last good deploy (tag release-${sport}-latest); the other sports publish. This is not a failed deploy: fo_deploy.ps1 -Action verify will show ${sport} as "differs" until ${sport.toUpperCase()} passes again.`);
+      if (process.env.GITHUB_ACTIONS) {
+        console.log(`::warning title=${sport.toUpperCase()} held back (gate 5/6)::${sport.toUpperCase()} is served from its last good deploy; verify will show it as "differs" until it passes again.`);
+      }
+    }
+  }
+  if (process.env.GITHUB_OUTPUT) {
+    fs.appendFileSync(process.env.GITHUB_OUTPUT, `held_back=${decision.heldBack.join(',')}
+`);
+  }
+
+  // --- Gate 7: standard scores block and fields (#381) ----------------
+  const zsGate = checkStandardScoresFiles(ROOT_DIR);
+  for (const r of zsGate.sports) {
+    if (r.status === 'failed') {
+      blocked = true;
+      console.log(`BLOCKED: gate 7 standard scores for ${r.sport} failed (${r.errors.length} error(s)):`);
+      for (const e of r.errors.slice(0, 40)) console.log(`  ${e}`);
+      if (r.errors.length > 40) console.log(`  ... and ${r.errors.length - 40} more`);
+    } else if (r.status === 'none') {
+      console.log(`OK: gate 7 standard scores for ${r.sport}: none of ${r.filesScanned} published JSON file(s) carries a standard_scores block (nothing to check).`);
+    } else {
+      console.log(`OK: gate 7 standard scores for ${r.sport}: ${r.filesWithBlock} file(s) with a standard_scores block are valid.`);
     }
     for (const w of r.warnings) console.log(`  WARN: ${w}`);
   }

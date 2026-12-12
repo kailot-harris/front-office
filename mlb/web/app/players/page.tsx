@@ -11,6 +11,8 @@ import type { PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
 import { DataFreshness, payloadGeneratedAt } from '@/components/DataFreshness';
 import { DATA_SOURCES } from '@/lib/dataSources';
 import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
+import { ScoreViewProvider } from '@/components/fo-shared/ScoreViewContext';
+import { ScoreViewSwitcher } from '@/components/fo-shared/ScoreViewSwitcher';
 
 function getPlayerLeaders(): PlayerLeadersPayload | null {
   try {
@@ -45,9 +47,6 @@ export default function PlayersPage() {
           <div>
             <h1 className="text-3xl font-black tracking-tight text-white flex items-center gap-3">
               <span><span className="text-sky-400">MLB</span> Batter & Pitcher Projections</span>
-              <span className="text-sm font-semibold px-2.5 py-0.5 rounded-full bg-rose-500/10 text-rose-400 border border-rose-500/20">
-                1,279 Active MLB Players
-              </span>
             </h1>
             <DataFreshness generatedAt={payloadGeneratedAt(leaders)} source={DATA_SOURCES.players} />
             <p className="text-slate-400 text-sm mt-1">
@@ -69,11 +68,16 @@ export default function PlayersPage() {
         <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-sky-400 via-sky-500/40 to-transparent" />
       </div>
 
-      <PlayerDetailProvider>
-        <LeagueLeadersPanel data={leaders} />
+      {/* Raw / Percentile / z-score (front-office#385): one view for the leader cards,
+          the table and the player panel; raw is the default and renders as before. */}
+      <ScoreViewProvider>
+        <ScoreViewSwitcher />
+        <PlayerDetailProvider>
+          <LeagueLeadersPanel data={leaders} />
 
-        <PlayersClient players={players} />
-      </PlayerDetailProvider>
+          <PlayersClient players={players} />
+        </PlayerDetailProvider>
+      </ScoreViewProvider>
     </div>
   );
 }

@@ -18,6 +18,10 @@
 #                                          seed and the out-of-sample check (optional;
 #                                          without it Elo starts flat at 1500 and the
 #                                          methods block says so)
+#   cache/ensemble_team_ratings.rds        season_simulator.R's ensemble ratings, read by
+#                                          tools/project_week_predictions.R's pricing for
+#                                          the look-ahead schedule difficulty (optional;
+#                                          without it that block is left out)
 #   cache/nba_shots_<season - 1>.rds       pooled into the expected-FG baseline the way
 #                                          shot_quality_engine.R pools it (optional)
 # Not used, by design: cache/travel_fatigue_metrics.rds (empty since #155; travel
@@ -81,6 +85,8 @@ source(file.path(.MOMENTUM_DIR, "R", "team_clutch.R"), local = TRUE)
 source(file.path(.MOMENTUM_DIR, "R", "defensive_onoff.R"), local = TRUE)
 source(file.path(.MOMENTUM_DIR, "R", "team_shot_defence.R"), local = TRUE)
 source(file.path(.MOMENTUM_DIR, "R", "team_shot_quality.R"), local = TRUE)
+# Look-ahead schedule difficulty (front-office#328): the model's own per-game pricing.
+source(file.path(.MOMENTUM_DIR, "R", "schedule_difficulty.R"), local = TRUE)
 
 # ------------------------------------------------------------------------------
 # Constants
@@ -1316,6 +1322,9 @@ build_momentum_dataset <- function(season = MATCHUPS_HOOPR_SEASON,
               nrow(tsq_in$shots), nrow(tsq_in$cells), format(tsq$block$league$by_window$season$xefg),
               format(tsq$block$league$by_window$season$actual_efg)))
 
+  # Look-ahead schedule difficulty (front-office#328, MB-4): new keys only; nothing above changes.
+  sdf <- build_schedule_difficulty(sched, cache_dir, sort(names(games_by_team)), team_names)
+
   methods <- list(
     windows = list(sizes = MOMENTUM_WINDOWS, default = default_window,
                    default_rule = default_window_rule_text(n_teams = length(games_by_team)),
@@ -1359,6 +1368,7 @@ build_momentum_dataset <- function(season = MATCHUPS_HOOPR_SEASON,
     nulls = "Unsupported values are null with a null_reason; nothing is imputed or synthesised.",
     team_clutch = tc$methods,
     team_shot_quality = tsq$methods)
+  if (!is.null(sdf)) methods$schedule_difficulty <- sdf$methods
 
   payload <- list(
     schema_version = 1L,
@@ -1379,6 +1389,7 @@ build_momentum_dataset <- function(season = MATCHUPS_HOOPR_SEASON,
     methods = methods,
     team_clutch = tc$block,
     team_shot_quality = tsq$block)
+  if (!is.null(sdf)) payload$schedule_difficulty <- sdf$block
   dir.create(dirname(output_json), recursive = TRUE, showWarnings = FALSE)
   jsonlite::write_json(payload, output_json, auto_unbox = TRUE, pretty = FALSE, null = "null", na = "null", digits = NA)
   cat(sprintf(">>> [MOMENTUM] Wrote %s (through %s); ranked teams by window: %s\n", output_json, through_date,

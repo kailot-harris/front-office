@@ -1,5 +1,11 @@
 @echo off
 setlocal EnableDelayedExpansion
+
+REM Non-interactive git for this run and every child it starts (front-office#330):
+REM without it, Git for Windows can stop an unattended run on "Deletion of
+REM directory ... failed. Should I try again? (y/n)". First, before anything can
+REM run git; tools\test_git_noninteractive.ps1 checks that.
+call "%~dp0tools\git_noninteractive.cmd"
 REM ==============================================================================
 REM schedule_weekly_offseason.bat (MLB Analytics)
 REM Windows Task Scheduler target for the MLB Offseason Dynamics Monitor.
@@ -281,11 +287,31 @@ REM Step 2b: Forecast ledger (MLB-Analytics#217). Fills in finished results and
 REM restamps forecast_ledger.json, which is a live file off-season too
 REM (WEB_DATA_FILES_OFFSEASON), so Step 3's freshness gates see it as current.
 echo [%DATE% %TIME%] [INFO] [schedule_weekly_offseason.bat] Step 2b: Running tools/build_forecast_ledger.R... >> "%RUN_LOG%"
-"%RSCRIPT%" --vanilla toolsuild_forecast_ledger.R >> "%RUN_LOG%" 2>&1
+"%RSCRIPT%" --vanilla tools\build_forecast_ledger.R >> "%RUN_LOG%" 2>&1
 if %ERRORLEVEL% neq 0 (
     echo [%DATE% %TIME%] [ERROR] [schedule_weekly_offseason.bat] tools/build_forecast_ledger.R failed with exit code %ERRORLEVEL%. >> "%RUN_LOG%"
     REM #103: back up the append-only files even when this step failed (see Step 2).
-    powershell -NoProfile -ExecutionPolicy Bypass -File "%PROJECT_DIR%	oolsackup_accumulated_cache.ps1" -ProjectDir "%PROJECT_DIR%" >> "%RUN_LOG%" 2>&1
+    powershell -NoProfile -ExecutionPolicy Bypass -File "%PROJECT_DIR%\tools\backup_accumulated_cache.ps1" -ProjectDir "%PROJECT_DIR%" >> "%RUN_LOG%" 2>&1
+    exit /b %ERRORLEVEL%
+)
+
+REM Step 2c: My Teams team list (front-office#316). Rebuilds teams_index.json, a live
+REM file off-season too (WEB_DATA_FILES_OFFSEASON), so Step 3's freshness gates see it
+REM as current. Offline: it reads tools/export_web_data.R and the published data only.
+echo [%DATE% %TIME%] [INFO] [schedule_weekly_offseason.bat] Step 2c: Running tools/build_teams_index.R... >> "%RUN_LOG%"
+"%RSCRIPT%" --vanilla tools/build_teams_index.R >> "%RUN_LOG%" 2>&1
+if %ERRORLEVEL% neq 0 (
+    echo [%DATE% %TIME%] [ERROR] [schedule_weekly_offseason.bat] tools/build_teams_index.R failed with exit code %ERRORLEVEL%. >> "%RUN_LOG%"
+    exit /b %ERRORLEVEL%
+)
+
+REM Step 2d: Coaching staffs (front-office#291). Rebuilds coaching_staffs.json, a live
+REM file off-season too (WEB_DATA_FILES_OFFSEASON), so Step 3's freshness gates see it
+REM as current. Online: MLB Stats API staff listings; past seasons come from cache/coaching.
+echo [%DATE% %TIME%] [INFO] [schedule_weekly_offseason.bat] Step 2d: Running build_coaching_dataset.R... >> "%RUN_LOG%"
+"%RSCRIPT%" --vanilla build_coaching_dataset.R >> "%RUN_LOG%" 2>&1
+if %ERRORLEVEL% neq 0 (
+    echo [%DATE% %TIME%] [ERROR] [schedule_weekly_offseason.bat] build_coaching_dataset.R failed with exit code %ERRORLEVEL%. >> "%RUN_LOG%"
     exit /b %ERRORLEVEL%
 )
 

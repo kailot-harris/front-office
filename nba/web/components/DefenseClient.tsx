@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { DefensiveProfile } from '@/lib/defenseTypes';
 import { VersatilityScatter } from './VersatilityScatter';
-import { Shield, Search, ChevronRight, ArrowUpDown } from 'lucide-react';
+import { Search, ChevronRight, ArrowUpDown } from 'lucide-react';
 import { PlayerDetailProvider, usePlayerDetail } from '@/components/playerDetail/PlayerDetailContext';
 import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
 import type { RapmSeasonWindow } from '@/lib/seasonWindow';
@@ -14,6 +14,10 @@ import { DataFreshness } from '@/components/DataFreshness';
 import { DATA_SOURCES } from '@/lib/dataSources';
 import { TeamShotDefencePanel } from '@/components/teamShotDefence/TeamShotDefencePanel';
 import type { TeamShotDefenceFile, TeamShotDefenceIndex } from '@/lib/teamShotDefenceTypes';
+import type { StandardScoresBlock } from '@/components/fo-shared/standardScores';
+import { ScoreViewProvider, StaticScoreText, useScoreView } from '@/components/fo-shared/ScoreViewContext';
+import { PageScoreControls } from '@/components/PageScoreControls';
+import { DEFENSE_SCORE_STATS, findPageStat, pageStatScore } from '@/lib/standardScoreDisplay';
 
 interface DefenseClientProps {
   initialProfiles: DefensiveProfile[];
@@ -22,26 +26,40 @@ interface DefenseClientProps {
   /** Team defensive shot chart (front-office#337); null when its files are unreadable. */
   teamShotIndex?: TeamShotDefenceIndex | null;
   teamShotTeams?: Record<string, TeamShotDefenceFile>;
+  /** defensive_metrics.json's ZS-1 block (front-office#383); null shows raw values only. */
+  standardScores?: StandardScoresBlock | null;
 }
 
 type DefenseView = 'defenders' | 'team-shots';
 const DEFENSE_VIEWS: { id: DefenseView; label: string }[] = [
   { id: 'defenders', label: 'Defenders' },
-  { id: 'team-shots', label: 'Team shot defence' },
+  { id: 'team-shots', label: 'Team shot defense' },
 ];
 
 const signed = (v: number | null, suffix = '') =>
   v == null ? 'N/A' : `${v > 0 ? '+' : ''}${v}${suffix}`;
 const plain = (v: number | null) => (v == null ? 'N/A' : `${v}`);
 
-/** The Defense page mounts the shared player panel; picking a defender opens it (front-office#285). */
+/**
+ * The Defense page mounts the shared player panel; picking a defender opens it (front-office#285).
+ * The score view (Raw / Percentile / z-score, front-office#383) wraps both, so the panel follows it.
+ */
 export const DefenseClient: React.FC<DefenseClientProps> = (props) => (
-  <PlayerDetailProvider>
-    <DefenseContent {...props} />
-  </PlayerDetailProvider>
+  <ScoreViewProvider>
+    <PlayerDetailProvider>
+      <DefenseContent {...props} />
+    </PlayerDetailProvider>
+  </ScoreViewProvider>
 );
 
-const DefenseContent: React.FC<DefenseClientProps> = ({ initialProfiles, seasonWindow, teamShotIndex = null, teamShotTeams = {} }) => {
+const DefenseContent: React.FC<DefenseClientProps> = ({
+  initialProfiles,
+  seasonWindow,
+  teamShotIndex = null,
+  teamShotTeams = {},
+  standardScores = null,
+}) => {
+  const { view: scoreView } = useScoreView();
   // The page's own tab set: the existing defender view, and the team shot chart (front-office#337).
   const [view, setView] = useState<DefenseView>('defenders');
   const [initialTeam, setInitialTeam] = useState<string | undefined>(undefined);
@@ -100,9 +118,6 @@ const DefenseContent: React.FC<DefenseClientProps> = ({ initialProfiles, seasonW
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 rounded-2xl bg-gradient-to-r from-zinc-900 via-emerald-950/20 to-zinc-900 border border-emerald-900/30">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center gap-1">
-              <Shield className="w-3.5 h-3.5" /> Positional Versatility & Coverage Matrix
-            </span>
             <span className="text-xs text-zinc-500 font-mono">Shannon Entropy (H<sub>v</sub>) & Tracking Shares</span>
             {seasonWindow && (
               <SeasonSourceBadge
@@ -158,6 +173,13 @@ const DefenseContent: React.FC<DefenseClientProps> = ({ initialProfiles, seasonW
         higher) opponents shoot at the rim against a given defender versus the shot-difficulty
         expected field-goal baseline — more negative is better defense.
       </HowToReadDisclosure>
+
+      <PageScoreControls
+        stats={DEFENSE_SCORE_STATS}
+        block={standardScores}
+        testId="defense-score-controls"
+        methodologyHref="/defense/methodology/#standard-scores"
+      />
 
       {/* Main Grid: Left Roster / Right Profile View */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -261,11 +283,18 @@ const DefenseContent: React.FC<DefenseClientProps> = ({ initialProfiles, seasonW
                   <div className="flex items-center gap-2">
                     <div className="text-right">
                       <div className="text-xs font-bold text-emerald-400">
-                        {sortKey === 'rimDfgDelta'
-                          ? signed(profile.rimDfgDelta, '%')
-                          : sortKey === 'dRapm'
-                          ? signed(profile.dRapm)
-                          : plain(profile.versatilityScore)}
+                        <StaticScoreText
+                          data={pageStatScore(profile, standardScores, findPageStat(DEFENSE_SCORE_STATS, sortKey)!, profile.position)}
+                          view={scoreView}
+                          testId="defense-list-score"
+                          valueText={
+                            sortKey === 'rimDfgDelta'
+                              ? signed(profile.rimDfgDelta, '%')
+                              : sortKey === 'dRapm'
+                              ? signed(profile.dRapm)
+                              : plain(profile.versatilityScore)
+                          }
+                        />
                       </div>
                       <div className="text-[11px] sm:text-[9px] text-zinc-500 uppercase">
                         {sortKey === 'rimDfgDelta' ? 'Rim Delta' : sortKey === 'dRapm' ? `D-RAPM${seasonWindow ? ` (${seasonWindow.rapmSeason} fit)` : ''}` : 'Entropy'}

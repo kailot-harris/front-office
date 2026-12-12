@@ -22,6 +22,7 @@ import { deriveActualTeamRecords } from './standings';
 import type { ActualTeamRecord, PlayerProjection, TeamProjection } from './types';
 import type { Matchup } from './matchupTypes';
 import type { FranchiseCbtProfile } from './cbtTypes';
+import { committedPick } from './live/cardState';
 
 export interface TeamScheduleGame {
   /** game_pk from the matchups payload, as a string for the ?game= query. */
@@ -39,6 +40,8 @@ export interface TeamScheduleGame {
   result: 'W' | 'L' | null;
   /** This team's model win probability before the game. */
   win_prob: number | null;
+  /** The committed pick refresh_live_results.R would grade (null = none), for the live strip (front-office#351). */
+  predicted_winner: string | null;
 }
 
 export interface TeamStanding {
@@ -95,6 +98,7 @@ export function buildTeamSchedule(team: string, matchups: Matchup[]): TeamSchedu
         opponent_score: scored ? oppScore : null,
         result: scored ? ((teamScore as number) > (oppScore as number) ? 'W' : 'L') : null,
         win_prob: typeof prob === 'number' && Number.isFinite(prob) ? prob : null,
+        predicted_winner: committedPick(m),
       };
     });
 }

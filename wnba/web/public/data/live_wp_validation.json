@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-12-10T18:44:06Z",
+  "issue": "front-office#401",
+  "training_seasons": [2019, 2020, 2021, 2022, 2023],
+  "holdout_seasons": [2024, 2025],
+  "settings": {
+    "regulation_minutes": 40,
+    "quarter_minutes": 10,
+    "overtime_minutes": 5,
+    "home_edge_points": 2.4,
+    "home_edge_fitted": 2.38,
+    "home_edge_fitted_se": 0.46,
+    "home_edge_games": 907,
+    "margin_sigma": 14,
+    "margin_sigma_fitted": 14.6,
+    "points_per_possession": 1.011,
+    "offensive_rebound_rate": 0.29
+  },
+  "holdout": {
+    "games": 558,
+    "moments": 212470,
+    "brier": {
+      "live": 0.1541,
+      "score_only": 0.1543,
+      "pregame": 0.2229
+    },
+    "log_loss": {
+      "live": 0.4642,
+      "score_only": 0.4648,
+      "pregame": 0.6479
+    },
+    "brier_gain_ci95": [0.0566, 0.0811],
+    "by_quarter": {
+      "Q1": {
+        "n": 49729,
+        "brier_live": 0.214,
+        "brier_pregame": 0.2229
+      },
+      "Q2": {
+        "n": 53516,
+        "brier_live": 0.1833,
+        "brier_pregame": 0.2233
+      },
+      "Q3": {
+        "n": 52999,
+        "brier_live": 0.1451,
+        "brier_pregame": 0.223
+      },
+      "Q4": {
+        "n": 55256,
+        "brier_live": 0.0809,
+        "brier_pregame": 0.2223
+      },
+      "OT": {
+        "n": 970,
+        "brier_live": 0.1301,
+        "brier_pregame": 0.2357
+      }
+    },
+    "calibration": [
+      {
+        "bin": "[0,0.1]",
+        "n": 32179,
+        "mean_predicted": 0.0271,
+        "observed": 0.0703
+      },
+      {
+        "bin": "(0.1,0.2]",
+        "n": 14782,
+        "mean_predicted": 0.1493,
+        "observed": 0.2378
+      },
+      {
+        "bin": "(0.2,0.3]",
+        "n": 14528,
+        "mean_predicted": 0.2506,
+        "observed": 0.2972
+      },
+      {
+        "bin": "(0.3,0.4]",
+        "n": 15676,
+        "mean_predicted": 0.3498,
+        "observed": 0.3849
+      },
+      {
+        "bin": "(0.4,0.5]",
+        "n": 14547,
+        "mean_predicted": 0.4493,
+        "observed": 0.4318
+      },
+      {
+        "bin": "(0.5,0.6]",
+        "n": 15101,
+        "mean_predicted": 0.5508,
+        "observed": 0.5252
+      },
+      {
+        "bin": "(0.6,0.7]",
+        "n": 16121,
+        "mean_predicted": 0.6504,
+        "observed": 0.6152
+      },
+      {
+        "bin": "(0.7,0.8]",
+        "n": 18124,
+        "mean_predicted": 0.7504,
+        "observed": 0.7038
+      },
+      {
+        "bin": "(0.8,0.9]",
+        "n": 20959,
+        "mean_predicted": 0.8524,
+        "observed": 0.7727
+      },
+      {
+        "bin": "(0.9,1]",
+        "n": 50453,
+        "mean_predicted": 0.9723,
+        "observed": 0.9497
+      }
+    ],
+    "calibration_mean_abs_gap": 0.0414
+  }
+}

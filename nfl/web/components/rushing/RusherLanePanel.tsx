@@ -229,7 +229,7 @@ export function RusherLanePanel({ file, compact = false }: RusherLanePanelProps)
           <span className="inline-block h-2 w-4 rounded-sm bg-amber-500 align-middle" style={{ backgroundImage: HATCH }} aria-hidden="true" />{' '}
           above the league in the same lane · <span aria-hidden="true">▼ </span>
           <span className="inline-block h-2 w-4 rounded-sm bg-sky-500 align-middle" aria-hidden="true" /> below · dashed border: early read,
-          unranked · dotted border and grey: below the minimum carries, figure withheld.
+          unranked · dotted border and gray: below the minimum carries, figure withheld.
           {compact ? '' : ' Select a lane for the detail, with the percentile and z-score.'}
         </p>
         <ul className="mt-2 list-disc space-y-0.5 pl-4" data-testid="rush-limits">

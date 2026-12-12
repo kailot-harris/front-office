@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "sport": "nfl",
+  "season": 2026,
+  "generated_at": "2027-01-11T05:00:00Z",
+  "status": "in_progress",
+  "regular_season_complete": true,
+  "seeds_verified": true,
+  "rounds": [
+    {
+      "code": "WC", "key": "wild_card", "label": "Wild Card",
+      "games": [
+        { "game_id": "2026_19_KC_DEN", "conference": "AFC", "gameday": "2027-01-09", "kickoff": "2027-01-09T21:30:00Z", "neutral_site": false, "state": "final",
+          "home": { "team": "DEN", "name": "Denver Broncos", "seed": 2, "record": "13-4" }, "away": { "team": "KC", "name": "Kansas City Chiefs", "seed": 7, "record": "10-7" },
+          "home_score": 27, "away_score": 13, "winner": "DEN",
+          "forecast": { "kind": "pregame", "home_win_probability": 0.64, "generated_at": "2027-01-09T12:00:00Z" }, "forecast_correct": true },
+        { "game_id": "2026_19_PIT_HOU", "conference": "AFC", "gameday": "2027-01-09", "kickoff": "2027-01-10T01:00:00Z", "neutral_site": false, "state": "final",
+          "home": { "team": "HOU", "name": "Houston Texans", "seed": 3, "record": "11-6" }, "away": { "team": "PIT", "name": "Pittsburgh Steelers", "seed": 6, "record": "10-7" },
+          "home_score": 21, "away_score": 24, "winner": "PIT",
+          "forecast": { "kind": "pregame", "home_win_probability": 0.58, "generated_at": "2027-01-09T12:00:00Z" }, "forecast_correct": false },
+        { "game_id": "2026_19_LAC_BAL", "conference": "AFC", "gameday": "2027-01-10", "kickoff": "2027-01-10T18:00:00Z", "neutral_site": false, "state": "final",
+          "home": { "team": "BAL", "name": "Baltimore Ravens", "seed": 4, "record": "11-6" }, "away": { "team": "LAC", "name": "Los Angeles Chargers", "seed": 5, "record": "11-6" },
+          "home_score": 17, "away_score": 20, "winner": "LAC", "forecast": null, "forecast_correct": null },
+        { "game_id": "2026_19_GB_DET", "conference": "NFC", "gameday": "2027-01-11", "kickoff": "2027-01-12T01:00:00Z", "neutral_site": false, "state": "scheduled",
+          "home": { "team": "DET", "name": "Detroit Lions", "seed": 3, "record": "12-5" }, "away": { "team": "GB", "name": "Green Bay Packers", "seed": 6, "record": "10-7" },
+          "home_score": null, "away_score": null, "winner": null,
+          "forecast": { "kind": "current", "home_win_probability": 0.612, "generated_at": null }, "forecast_correct": null }
+      ]
+    },
+    { "code": "DIV", "key": "divisional", "label": "Divisional", "games": [] },
+    { "code": "CON", "key": "conference", "label": "Conference Championships", "games": [] },
+    { "code": "SB", "key": "super_bowl", "label": "Super Bowl", "games": [] }
+  ],
+  "summary": { "games_scheduled": 4, "games_final": 3, "graded": 2, "correct": 1 }
+}

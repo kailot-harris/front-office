@@ -1,0 +1,108 @@
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+/**
+ * Shared standard-score UI (front-office#382, ZS-2.1): PercentileCell,
+ * StandardScoreTooltip and OutlierMarker on the test-only fixture page
+ * app/e2e-fixtures/standard-scores/page.e2e.tsx (data: standard-scores.fixture.json).
+ *
+ * That page is never in the static export; playwright.config.ts serves it from a
+ * `next dev` server with FO_E2E_FIXTURES=1 and sets E2E_FIXTURE_BASE_URL. With
+ * E2E_BASE_URL (an outside server) and no fixture server, this spec is skipped.
+ *
+ * Axe: same tags and the same serious/critical gate as axe.spec.ts.
+ */
+const FIXTURE_BASE = process.env.E2E_FIXTURE_BASE_URL;
+const PAGE = `${FIXTURE_BASE}/e2e-fixtures/standard-scores/`;
+const BLOCKING = new Set(['serious', 'critical']);
+
+test.describe('standard-score UI fixture', () => {
+  test.skip(!FIXTURE_BASE, 'no fixture server (E2E_FIXTURE_BASE_URL unset)');
+  // First visit may wait on the dev server's compile.
+  test.setTimeout(180_000);
+
+  for (const colorScheme of ['light', 'dark'] as const) {
+    test(`has no serious or critical axe violations in ${colorScheme} mode`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
+      await page.goto(PAGE, { waitUntil: 'load' });
+      await expect(page.getByTestId('ss-fixture')).toBeVisible();
+
+      const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze();
+      const blocking = results.violations
+        .filter((v) => BLOCKING.has(v.impact ?? ''))
+        .map((v) => ({
+          id: v.id,
+          impact: v.impact,
+          nodes: v.nodes.map((n) => `${n.target.join(' ')} :: ${n.failureSummary?.split('\n')[1] ?? ''}`),
+        }));
+      expect(blocking, JSON.stringify(blocking, null, 2)).toEqual([]);
+    });
+  }
+
+  test('renders each state without page errors', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto(PAGE, { waitUntil: 'load' });
+    await expect(page.getByTestId('cell-ranked-up')).toBeVisible();
+    // Hydration mismatches (e.g. the tooltip's <ul> inside a <p>) surface here.
+    await page.waitForTimeout(1_000);
+    expect(errors).toEqual([]);
+    await expect(page.getByTestId('cell-ranked-up')).toHaveAttribute('data-state', 'ranked');
+    await expect(page.getByTestId('cell-ranked-up-ordinal')).toContainText('99th');
+    await expect(page.getByTestId('cell-ranked-down-ordinal')).toContainText('2nd');
+    await expect(page.getByTestId('cell-early-read')).toHaveAttribute('data-state', 'early_read');
+    await expect(page.getByTestId('cell-early-read-early')).toHaveText('early read (23 clutch shot attempts)');
+    for (const id of ['hidden', 'pending']) {
+      const cell = page.getByTestId(`cell-${id}`);
+      await expect(cell).toHaveAttribute('data-state', 'value');
+      await expect(cell.getByRole('button')).toHaveCount(0);
+    }
+    await expect(page.getByTestId('cell-projected')).toContainText('projected');
+    await expect(page.getByTestId('cell-projected').getByTestId('outlier-marker')).toHaveCount(0);
+
+    const compact = page.getByTestId('cell-compact').getByTestId('outlier-marker');
+    await expect(compact).toHaveAttribute('data-compact', 'true');
+    await expect(compact).not.toContainText('Outlier');
+  });
+
+  test('outlier markers carry their words in the accessible name', async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: 'load' });
+    await expect(page.getByTestId('cell-ranked-up').getByRole('img')).toHaveAccessibleName(
+      'Outlier: 2.3 standard deviations above other guards',
+    );
+    await expect(page.getByTestId('cell-ranked-down').getByRole('img')).toHaveAccessibleName(
+      'Outlier: 2.1 standard deviations below other guards',
+    );
+    // Compact drops the visible word, never the name.
+    await expect(page.getByTestId('cell-compact').getByRole('img')).toHaveAccessibleName(
+      'Outlier: 2.3 standard deviations above other guards',
+    );
+    await expect(page.getByTestId('standalone-marker').getByRole('img')).toHaveAccessibleName(
+      'Outlier: 2.4 standard deviations below other centers',
+    );
+  });
+
+  test('tooltip opens on keyboard focus and Escape closes it', async ({ page }) => {
+    await page.goto(PAGE, { waitUntil: 'load' });
+    const button = page.getByTestId('cell-ranked-up-button');
+    const tip = page.getByTestId('cell-ranked-up-tooltip');
+    await expect(tip).toBeHidden();
+
+    // Start just before the table, then Tab to the first cell's button.
+    await page.getByTestId('ss-fixture-start').focus();
+    await page.keyboard.press('Tab');
+    await expect(button).toBeFocused();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await expect(tip).toBeVisible();
+    await expect(tip).toContainText('Higher than 99% of guards (143 qualified, 2026-27).');
+    await expect(tip).toContainText('z = +2.31 (rank-based)');
+    await expect(button).toHaveAttribute('aria-describedby', (await tip.getAttribute('id')) ?? '');
+
+    await page.keyboard.press('Escape');
+    await expect(tip).toBeHidden();
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await expect(button).toBeFocused();
+  });
+});

@@ -4,7 +4,7 @@ import { buildNbaArchive, etDate, summaryIsFinal } from '@/lib/flow/nbaArchive';
 import { loadWpContext, parseWpContext, wpInputsFor, type GameWpInputs } from '@/lib/flow/wpInputs';
 import { adaptSummary } from '@/lib/live/espnAdapter';
 import { playWps } from '@/lib/live/keyMoments';
-import { liveHomeWp, pregameMargin } from '@/lib/live/liveWp';
+import { liveHomeWp, pregameMargin } from '@/components/fo-shared/live/wp/nbaLiveWp';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { GENERATED_AT, archiveOf, loadSummary } from './fixtures';
@@ -106,7 +106,7 @@ describe('buildNbaArchive (ESPN summary -> flow archive)', () => {
     const summary = adaptSummary(raw);
     if (!summary.ok) throw new Error(summary.error);
     // Same call the live game detail panel makes (components/live/GameDetail.tsx).
-    const live = playWps([...summary.plays].sort((x, y) => x.order - y.order), wp.margin, wp.sigma, { params: wp.possession, homeId: a.home.id, awayId: a.away.id }).wps;
+    const live = playWps([...summary.plays].sort((x, y) => x.order - y.order), wp.margin, wp.sigma, { params: wp.possession, homeId: a.home.id, awayId: a.away.id })!.wps;
     expect(a.plays.map((p) => p.homeWp)).toEqual(live);
     for (const p of a.plays) {
       expect(p.homeWp).not.toBeNull();
@@ -115,7 +115,7 @@ describe('buildNbaArchive (ESPN summary -> flow archive)', () => {
     }
     // The final play (0.0 in Q4, home ahead) is settled.
     expect(a.plays[a.plays.length - 1].homeWp).toBe(1);
-    expect(a.plays[0].homeWp).toBeCloseTo(liveHomeWp({ state: 'in', lead: 0, period: 1, clockSec: 720, margin: wp.margin, sigma: wp.sigma }), 1);
+    expect(a.plays[0].homeWp).toBeCloseTo(liveHomeWp({ state: 'in', lead: 0, period: 1, clockSec: 720, margin: wp.margin, sigma: wp.sigma })!, 1);
     expect(FlowArchiveSchema.safeParse(a).success).toBe(true);
   });
 

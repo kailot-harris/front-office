@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { PlayoffDataset, PlayoffSeed } from '@/lib/types';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { FollowedTeamMark, followedRow, useNflFollowed } from '@/components/myTeams/NflMyTeams';
 import { Trophy, Swords, RotateCcw, Sparkles } from 'lucide-react';
 import { num, percent } from '@/lib/format';
 import { normalCdf } from '@/lib/math';
@@ -56,6 +57,8 @@ export const PlayoffBracketSimulator: React.FC<PlayoffBracketSimulatorProps> = (
   // Bumped on every "Re-roll" click so a fresh seed (still deterministic for that roll number)
   // produces a different, but still reproducible, outcome.
   const [rerollCount, setRerollCount] = useState(0);
+  // My Teams (front-office#314): followed rows are marked once the stored list is read.
+  const { isFollowed } = useNflFollowed();
 
   // Helper to simulate a matchup between team A and team B based on power ratings + home field.
   // `rng` is a seeded PRNG so the same matchup key + re-roll number always reproduces identical
@@ -221,7 +224,7 @@ export const PlayoffBracketSimulator: React.FC<PlayoffBracketSimulatorProps> = (
                 <Trophy className="w-3.5 h-3.5" /> Simulated Super Bowl Champion
               </span>
               <h3 className="text-lg font-black text-white"><TeamLink team={champion.team}>{champion.team_name}</TeamLink></h3>
-              <p className="text-xs text-slate-300 font-mono">
+              <p className="text-xs text-slate-300">
                 Defeated {superBowlMatchup.afc.team === champion.team ? superBowlMatchup.nfc.team_name : superBowlMatchup.afc.team_name} in the Super Bowl
                 {championMargin != null && <> by a simulated {championMargin} pts</>}!
               </p>
@@ -253,11 +256,14 @@ export const PlayoffBracketSimulator: React.FC<PlayoffBracketSimulatorProps> = (
             {dataset.afc_seeds.map((s) => (
               <div
                 key={s.team}
-                className={`p-2.5 rounded-lg border transition-all flex items-center justify-between ${
-                  champion?.team === s.team
-                    ? 'bg-amber-950/30 border-amber-500/50 shadow-md'
-                    : 'bg-surface/50 border-slate-800 hover:border-slate-700'
-                }`}
+                {...followedRow(
+                  isFollowed(s.team),
+                  `p-2.5 rounded-lg border transition-all flex items-center justify-between ${
+                    champion?.team === s.team
+                      ? 'bg-amber-950/30 border-amber-500/50 shadow-md'
+                      : 'bg-surface/50 border-slate-800 hover:border-slate-700'
+                  }`,
+                )}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span
@@ -272,7 +278,7 @@ export const PlayoffBracketSimulator: React.FC<PlayoffBracketSimulatorProps> = (
                   <TeamLogo team={s.team} size="sm" />
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <span className="font-bold text-xs text-white truncate"><TeamLink team={s.team}>{s.team_name}</TeamLink></span>
+                      <span className="font-bold text-xs text-white truncate"><TeamLink team={s.team}>{s.team_name}</TeamLink><FollowedTeamMark team={s.team} /></span>
                       {s.seed === 1 && (
                         <span className="text-[11px] sm:text-[9px] font-mono px-1 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold">
                           1ST BYE
@@ -325,11 +331,14 @@ export const PlayoffBracketSimulator: React.FC<PlayoffBracketSimulatorProps> = (
             {dataset.nfc_seeds.map((s) => (
               <div
                 key={s.team}
-                className={`p-2.5 rounded-lg border transition-all flex items-center justify-between ${
-                  champion?.team === s.team
-                    ? 'bg-amber-950/30 border-amber-500/50 shadow-md'
-                    : 'bg-surface/50 border-slate-800 hover:border-slate-700'
-                }`}
+                {...followedRow(
+                  isFollowed(s.team),
+                  `p-2.5 rounded-lg border transition-all flex items-center justify-between ${
+                    champion?.team === s.team
+                      ? 'bg-amber-950/30 border-amber-500/50 shadow-md'
+                      : 'bg-surface/50 border-slate-800 hover:border-slate-700'
+                  }`,
+                )}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span
@@ -344,7 +353,7 @@ export const PlayoffBracketSimulator: React.FC<PlayoffBracketSimulatorProps> = (
                   <TeamLogo team={s.team} size="sm" />
                   <div className="min-w-0">
                     <div className="flex items-center gap-1.5">
-                      <span className="font-bold text-xs text-white truncate"><TeamLink team={s.team}>{s.team_name}</TeamLink></span>
+                      <span className="font-bold text-xs text-white truncate"><TeamLink team={s.team}>{s.team_name}</TeamLink><FollowedTeamMark team={s.team} /></span>
                       {s.seed === 1 && (
                         <span className="text-[11px] sm:text-[9px] font-mono px-1 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold">
                           1ST BYE

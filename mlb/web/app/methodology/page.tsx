@@ -2,6 +2,7 @@ import React from 'react';
 import { Metadata } from 'next';
 import { GlossaryTerm } from '@/components/Glossary';
 import { MethodologyPage, MethodologySection, MethodologyLink } from '@/components/MethodologyNotes';
+import { StandardScoresMethodology } from '@/components/StandardScoresMethodology';
 
 export const metadata: Metadata = {
   title: 'Methodology',
@@ -86,10 +87,14 @@ export default function MethodologyHubPage() {
         </p>
       </MethodologySection>
 
+      <MethodologySection id="percentiles" title="Percentiles, z-scores and outliers">
+        <StandardScoresMethodology />
+      </MethodologySection>
+
       <MethodologySection id="postseason" title="Postseason">
         <p>
-          12-team MLB Postseason Monte Carlo advancement probabilities (WC/DS/LCS/WS), 30-club bullpen workload
-          diagnostics, and tactical matchup advantage metrics.
+          12-team MLB Postseason Monte Carlo advancement probabilities (WC/DS/LCS/WS). Bullpen workload
+          is on the Rotation &amp; Bullpen page.
         </p>
       </MethodologySection>
 

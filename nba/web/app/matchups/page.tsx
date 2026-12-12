@@ -1,12 +1,10 @@
 import React, { Suspense } from 'react';
-import { Swords } from 'lucide-react';
 import { getLiveParams, getMatchupsData, getSeasonPlayerLines } from '@/lib/data';
 import { LiveTonight, type LiveTrackedGame } from '@/components/live/LiveTonight';
 import { MatchupsClient } from '@/components/MatchupsClient';
 import { DataFreshness } from '@/components/DataFreshness';
 import { DATA_SOURCES, payloadGeneratedAt } from '@/lib/dataSources';
-import { SeasonSourceBadge } from '@/components/SeasonSourceBadge';
-import { formatSeasonLabel, SEASON_SOURCES } from '@/lib/season';
+import { formatSeasonLabel } from '@/lib/season';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
 import { MethodologyLink } from '@/components/MethodologyNotes';
 
@@ -34,11 +32,17 @@ export default function MatchupsPage() {
       away_team: g.away_team,
       predicted_margin: g.predicted_margin,
       predicted_home_win_prob: g.predicted_home_win_prob,
+      predicted_winner: g.predicted_winner,
     }));
   // Season lines for the "Hot & cold" tab: only teams playing within a few days of this build, so the
   // page does not carry every roster. A stale build shows "no season data" rather than wrong numbers.
   const buildDay = Date.now();
   const nearBuild = (d: string) => Math.abs(Date.parse(`${d}T12:00:00Z`) - buildDay) <= SEASON_LINES_WINDOW_DAYS * 86_400_000;
+  // Recent games the published data has as final: the live panel drops their browser-kept
+  // win-probability history (front-office#353). Only games near this build, to keep the page small.
+  const publishedFinals = dataset.matchups
+    .filter((g) => g.is_completed && nearBuild(g.game_date))
+    .map((g) => ({ game_id: g.game_id, home_team: g.home_team, away_team: g.away_team, is_completed: true }));
   const liveSeason = getSeasonPlayerLines([
     ...new Set(liveGames.filter((g) => nearBuild(g.game_date)).flatMap((g) => [g.home_team, g.away_team])),
   ]);
@@ -49,27 +53,17 @@ export default function MatchupsPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-accent-500/10 text-accent-400 border border-accent-500/20 font-mono flex items-center gap-1.5">
-                <Swords className="w-3.5 h-3.5" />
-                <span>Per-Game Projection Engine</span>
-              </span>
               <span className="text-xs text-slate-400 font-mono">
                 {seasonLabel} season · {dataset.available_slates.length} weekly slates ·{' '}
                 {dataset.total_games} games
               </span>
-              <SeasonSourceBadge
-                season={seasonLabel}
-                kind="projection"
-                label="Season"
-                title={SEASON_SOURCES.matchups.note}
-              />
             </div>
             <h1 className="text-3xl font-black tracking-tight text-white"><span className="text-orange-400">NBA</span> Matchups</h1>
             <DataFreshness generatedAt={payloadGeneratedAt(dataset)} source={DATA_SOURCES.matchups} className="mt-1" />
             <p className="text-slate-400 text-sm mt-1 max-w-3xl">{seasonLabel} games by week.</p>
             {/*
               Two different models produce the projections on this page; every card and
-              table row is labelled with its basis. The full basis note lives on the
+              table row is labeled with its basis. The full basis note lives on the
               methodology page.
             */}
             <p className="text-slate-400 text-xs mt-2 max-w-3xl">
@@ -113,6 +107,7 @@ export default function MatchupsPage() {
       <LiveTonight
         games={liveGames}
         sigma={liveParams.sigma}
+        published={publishedFinals}
         possession={liveParams.possession}
         playerValues={liveParams.playerValues}
         accountabilityGames={dataset.matchups}

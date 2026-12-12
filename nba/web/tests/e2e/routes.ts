@@ -53,14 +53,14 @@ export const ROUTES: RouteSpec[] = [
     path: '/defense',
     title: 'Defensive Versatility',
     heading: 'Defensive Versatility',
-    dataMarkers: ['Positional Versatility', 'Rim Protection Architecture'],
+    dataMarkers: ['Defensive Versatility', 'Rim Protection Architecture'],
     expectsSearch: true,
   },
   {
     path: '/clutch',
     title: 'True Clutch',
     heading: 'Late-Game Shot Creation',
-    dataMarkers: ['True Clutch & Leverage Creation Index', 'Late-Game Shot Creation'],
+    dataMarkers: ['Leverage Index', 'Late-Game Shot Creation'],
     expectsSearch: true,
   },
   {
@@ -95,7 +95,7 @@ export const ROUTES: RouteSpec[] = [
     title: 'Matchups Methodology',
     heading: 'Matchups: methodology',
     // ratings_source comes from matchups_slates.json, so this proves the dataset rendered.
-    dataMarkers: ['Projection basis:', 'Primary 4-Model Ensemble Blend'],
+    dataMarkers: ['use the logged slate model', 'Primary 4-Model Ensemble Blend'],
     expectsSearch: false,
   },
   {
@@ -131,10 +131,17 @@ export const ROUTES: RouteSpec[] = [
     expectsSearch: false,
   },
   {
+    path: '/postseason',
+    title: 'NBA Postseason',
+    heading: 'Postseason',
+    dataMarkers: ['ESPN schedule and results via hoopR'],
+    expectsSearch: false,
+  },
+  {
     path: '/diagnostics',
     title: 'Modeling Diagnostics & Calibration',
     heading: 'Modeling Diagnostics',
-    dataMarkers: ['Empirical reliability curves', 'Brier score'],
+    dataMarkers: ['The record in one line', 'graded pre-game forecasts'],
     expectsSearch: false,
   },
   {
@@ -295,4 +302,90 @@ export function routesInScope(routes: string[], env: ScopeEnv = process.env): st
   if (touched === 'all') return routes;
   const keep = new Set([...CORE_ROUTE_PATHS, ...touched]);
   return routes.filter((r) => keep.has(r));
+}
+
+// ------------------------------------------------------ full-tier checks ------
+// front-office#306, second pass. A few checks repeat a full axe pass on a very
+// large page in another UI state (a score view, an open tooltip, an open panel
+// section). On /players one such pass takes 40-50 s, and these checks were a
+// third of the PR Playwright time. On a pull request they run only when the PR
+// changes their route's web/app files or their own spec file; the push to main,
+// the nightly run, a dispatch and a local run always include them. The base
+// axe pass on the same route (axe.spec.ts, light and dark) still runs on
+// every PR.
+
+/**
+ * The pull-request tier (front-office#306): these specs run on every pull
+ * request. They load every route (smoke, routes-200), run axe on the key
+ * pages, and check the shared layout, nav and interactions.
+ */
+export const PR_TIER_SPECS: string[] = [
+  'smoke.spec.ts',
+  'routes-200.spec.ts',
+  'axe.spec.ts',
+  'a11y-and-assets.spec.ts',
+  'layout.spec.ts',
+  'interactions.spec.ts',
+  'hubs.spec.ts',
+  'sport-switcher.spec.ts',
+  'standard-scores.spec.ts',
+  // The freshness line on the five core pages, with axe on its stale state.
+  'data-freshness.spec.ts',
+];
+
+/**
+ * Feature specs and the routes whose code they test. On a pull request a
+ * feature spec runs only when the pull request changes one of these routes
+ * under web/app, the spec itself or a shared e2e file; otherwise it waits for
+ * the full tier (push to main, nightly, or a dispatch run on the branch).
+ * Every spec in tests/e2e must be in PR_TIER_SPECS or here; a unit test checks.
+ */
+export const FEATURE_SPEC_ROUTES: Record<string, string[]> = {
+  // Score-view switcher on Clutch and Defense, with an axe pass per view
+  // (front-office#383): same kind as players-standard-scores.spec.ts.
+  'clutch-defense-score-view.spec.ts': ['/clutch', '/defense'],
+  'detail-panel.spec.ts': ['/matchups'],
+  'leader-methodology.spec.ts': ['/players'],
+  'league-leaders.spec.ts': ['/players'],
+  'live-cards.spec.ts': ['/matchups', '/live-wall'],
+  'live-wp-sparkline.spec.ts': ['/matchups', '/coaches'],
+  'mobile.spec.ts': ['/', '/players', '/shots'],
+  'momentum-clutch.spec.ts': ['/momentum', '/teams'],
+  'momentum-layout.spec.ts': ['/momentum'],
+  'momentum-methodology.spec.ts': ['/momentum'],
+  'momentum-schedule.spec.ts': ['/momentum'],
+  'momentum-shot-quality.spec.ts': ['/momentum'],
+  'my-teams.spec.ts': ['/', '/momentum', '/teams'],
+  'player-panel.spec.ts': ['/players', '/matchups', '/rotations', '/teams'],
+  'players-standard-scores.spec.ts': ['/players'],
+  'rotations.spec.ts': ['/rotations', '/clutch'],
+  'score-view.spec.ts': ['/players'],
+  // Header site search (front-office#318), on the pages the spec visits. It is
+  // in the header of every page, so the push to main and the nightly cover it.
+  'site-search.spec.ts': ['/', '/coaches'],
+  'team-pages.spec.ts': ['/teams'],
+  'team-shot-defence.spec.ts': ['/defense', '/teams'],
+  'wpa.spec.ts': ['/players'],
+};
+
+/**
+ * Feature specs this run leaves to the full tier: none in full scope; on a
+ * pull request, those whose routes, spec file and shared e2e files are all
+ * unchanged. A change to a shared e2e file (routes.ts, a fixture) or to a
+ * file directly in web/app (root layout, global CSS) keeps every spec.
+ */
+export function specsDeferredToFullTier(env: ScopeEnv = process.env): string[] {
+  if (e2eScope(env) === 'full') return [];
+  const changed = (env.E2E_CHANGED_APP_PATHS ?? '').split(/\s+/).filter(Boolean).map((p) => p.replace(/\\/g, '/'));
+  const e2eDir = 'web/tests/e2e/';
+  const specs = Object.keys(FEATURE_SPEC_ROUTES);
+  const sharedE2eChanged = changed.some(
+    (p) => p === 'web/playwright.config.ts' || (p.startsWith(e2eDir) && !p.endsWith('.spec.ts')),
+  );
+  if (sharedE2eChanged) return [];
+  return specs.filter((spec) => {
+    if (changed.includes(`${e2eDir}${spec}`)) return false;
+    const touched = routesForChangedPaths(changed, FEATURE_SPEC_ROUTES[spec]);
+    return touched !== 'all' && touched.length === 0;
+  });
 }

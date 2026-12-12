@@ -9,7 +9,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { isComplete, parseLiveWpModel, variantHomeWp } from '@/lib/live/situationWp';
+import { isComplete, parseLiveWpModel, variantHomeWp } from '@/components/fo-shared/live/wp/nflSituationWp';
 
 const MODEL_PATH = resolve(__dirname, '..', '..', '..', 'public', 'data', 'live_wp_model.json');
 const present = existsSync(MODEL_PATH);
@@ -32,10 +32,10 @@ describe('live_wp_model.json parity with R', () => {
         // The full variant applies only when both timeout counts are known.
         if (state.homeTimeouts != null && state.awayTimeouts != null) {
           const full = variantHomeWp(state, model, 'full');
-          if (!(p_full != null && Math.abs(full - p_full) <= TOL)) misses.push(`[${i}] full: ts=${full} r=${p_full}`);
+          if (!(full != null && p_full != null && Math.abs(full - p_full) <= TOL)) misses.push(`[${i}] full: ts=${full} r=${p_full}`);
         }
         const noTo = variantHomeWp(state, model, 'no_timeouts');
-        if (!(Math.abs(noTo - p_no_timeouts) <= TOL)) misses.push(`[${i}] no_timeouts: ts=${noTo} r=${p_no_timeouts}`);
+        if (!(noTo != null && Math.abs(noTo - p_no_timeouts) <= TOL)) misses.push(`[${i}] no_timeouts: ts=${noTo} r=${p_no_timeouts}`);
       });
       expect(misses).toEqual([]);
     },

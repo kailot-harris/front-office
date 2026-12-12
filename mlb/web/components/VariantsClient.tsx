@@ -6,6 +6,7 @@ import { GitCompare, CheckCircle2, Layers, Download } from 'lucide-react';
 import { TeamLogo } from '@/components/TeamLogo';
 import { exportToCsv } from '@/lib/exportToCsv';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { FollowedTeamMark, MlbFollowedStyles, followedRow, useMlbFollowed } from '@/components/myTeams/MlbMyTeams';
 
 interface VariantsClientProps {
   teams: TeamProjection[];
@@ -21,6 +22,8 @@ type VariantKey =
 
 export const VariantsClient: React.FC<VariantsClientProps> = ({ teams }) => {
   const [activeVariant, setActiveVariant] = useState<VariantKey>('ensemble');
+  // My Teams (front-office#316): followed MLB teams; none on the server and first paint.
+  const { isFollowed } = useMlbFollowed();
   const [divergenceSort, setDivergenceSort] = useState<'divergence' | 'alpha' | 'wins'>(
     'divergence'
   );
@@ -182,7 +185,7 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams }) => {
         { key: 'variant_rapm_mean_wins', label: 'Emp. Bayes (25%)' },
         { key: 'variant_shot_fatigue_mean_wins', label: 'Pythagenpat (20%)' },
         { key: 'variant_embeddings_mean_wins', label: 'Marcel+BP (20%)' },
-        { key: 'spread', label: 'Max Spread (Delta W)' },
+        { key: 'spread', label: 'Max Gap (Delta W)' },
       ],
       'model-divergence-matrix'
     );
@@ -190,6 +193,7 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams }) => {
 
   return (
     <div className="space-y-6">
+      <MlbFollowedStyles />
       {/* Variant Selector Tabs */}
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-800 pb-3">
         {(Object.keys(variantDetails) as VariantKey[]).map((key) => {
@@ -251,7 +255,7 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams }) => {
             <h3 className="text-xs font-bold tracking-wide text-sky-400">
               Mathematical Specification
             </h3>
-            <p className="text-xs text-slate-300 leading-relaxed bg-surface/70 p-3.5 rounded-lg border border-slate-800 font-mono">
+            <p className="text-xs text-slate-300 leading-relaxed bg-surface/70 p-3.5 rounded-lg border border-slate-800">
               {currentVariantInfo.methodology}
             </p>
           </div>
@@ -286,7 +290,7 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams }) => {
             <div className="inline-flex rounded-lg bg-surface-raised p-1 border border-slate-800">
               {(
                 [
-                  { id: 'divergence', label: 'Max Spread (ΔW)' },
+                  { id: 'divergence', label: 'Max Gap (ΔW)' },
                   { id: 'wins', label: 'Ensemble Wins' },
                   { id: 'alpha', label: 'Team A-Z' },
                 ] as const
@@ -317,18 +321,18 @@ export const VariantsClient: React.FC<VariantsClientProps> = ({ teams }) => {
                 <th className="py-3.5 px-3 text-right">Emp. Bayes (25%)</th>
                 <th className="py-3.5 px-3 text-right">Pythagenpat (20%)</th>
                 <th className="py-3.5 px-3 text-right">Marcel+BP (20%)</th>
-                <th className="py-3.5 px-3 text-right">Max Spread (ΔW)</th>
+                <th className="py-3.5 px-3 text-right">Max Gap (ΔW)</th>
                 <th className="py-3.5 px-4">Highest / Lowest Engine</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/60 text-sm">
               {sortedDivergenceTeams.map((t) => (
-                <tr key={t.team} className="hover:bg-slate-800/40 transition-colors">
+                <tr key={t.team} {...followedRow(isFollowed(t.team), 'hover:bg-slate-800/40 transition-colors')}>
                   <td className="py-3 px-4">
                     <div className="flex items-center gap-2.5">
                       <TeamLogo team={t.team} size="sm" />
                       <div>
-                        <span className="font-bold text-white"><TeamLink team={t.team}>{t.team_name}</TeamLink></span>
+                        <span className="font-bold text-white"><TeamLink team={t.team}>{t.team_name}</TeamLink><FollowedTeamMark team={t.team} /></span>
                         <span className="text-[11px] sm:text-[10px] font-mono text-slate-400 ml-1.5">
                           ({t.league})
                         </span>

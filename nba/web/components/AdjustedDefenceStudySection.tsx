@@ -91,7 +91,7 @@ export function AdjustedDefenceStudySection({ s = data }: { s?: AdjustedDefenceS
         players on the floor are inputs, and a ridge penalty shrinks every player toward zero. One model per zone
         says how the share of opponent shots from that zone shifts while a defender is on the floor (deterrence); one
         model per zone on that zone&rsquo;s shots says how opponent accuracy there shifts (contest). These describe what
-        happened against this defence while he was on the floor, not what he caused.
+        happened against this defense while he was on the floor, not what he caused.
       </p>
       <p data-testid="adjusted-defence-verdict">
         <strong className="text-slate-100">Finding: </strong>
@@ -138,7 +138,7 @@ export function AdjustedDefenceStudySection({ s = data }: { s?: AdjustedDefenceS
         </li>
       </ul>
 
-      <div className={tableWrap} role="region" aria-label="Adjusted defence split-half agreement">
+      <div className={tableWrap} role="region" aria-label="Adjusted defense split-half agreement">
         <table className="w-full text-xs" data-testid="adjusted-defence-table">
           <caption className="px-3 py-2 text-left text-slate-400">
             Highest split-half agreement on the grid (with the minimum on-floor opponent shots per half where it

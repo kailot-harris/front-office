@@ -7,8 +7,19 @@
  * to the top 10; one position/role filter (All, IF, OF, C / DH, Starters,
  * Relievers) applies to every card. Every number comes from player_leaders.json;
  * nothing is computed or filled in here.
+ *
+ * Score views (front-office#385, ScoreViewContext): the raw view (default) renders
+ * exactly as before the switcher, with no score text, marker or tooltip. The
+ * percentile view adds the published position percentile beside each value, the
+ * z view the position z ("z +2.87"), each in the shared tooltip with the outlier
+ * marker for |z| >= 2 within the position group. In those two views, early-read
+ * cards grey the value and say "early read"; hidden cards show the value only.
+ *
+ * Tooltips are deferred per card: until a card nears the viewport, or is focused or
+ * hovered, it shows a static stand-in with the same text.
  */
 import React, { useState } from 'react';
+import Link from 'next/link';
 import type {
   LeaderCard,
   LeaderFormat,
@@ -16,6 +27,18 @@ import type {
   PlayerLeadersPayload,
 } from '@/lib/playerLeadersTypes';
 import { PlayerName } from '@/components/playerDetail/PlayerName';
+import {
+  OutlierMarker,
+  StandardScoreTooltip,
+  percentileOrdinal,
+  showsOutlierMarker,
+  standardScoreDisplay,
+  type StandardScoreData,
+  type StandardScoresBlock,
+} from '@/components/fo-shared';
+import { showsZ, useNearViewport, useScoreView, zText, type ScoreView } from '@/components/fo-shared/ScoreViewContext';
+import { leaderScore } from '@/lib/standardScoreDisplay';
+import type { LeaderRow } from '@/lib/playerLeadersTypes';
 
 const COLLAPSED = 3;
 
@@ -46,7 +69,93 @@ function formatSample(n: number): string {
     : n.toLocaleString('en-US', { maximumFractionDigits: 1 });
 }
 
-function LeaderCardView({ card, position }: { card: LeaderCard; position: LeaderPositionKey }) {
+/** The visible score text beside a value: "early read", the ordinal or the z, and the marker. */
+function LeaderScoreText({ data, view }: { data: StandardScoreData; view: Exclude<ScoreView, 'raw'> }) {
+  const state = standardScoreDisplay(data);
+  if (state === 'early_read') {
+    return (
+      <span data-testid="leader-early-read" className="text-[11px] text-fo-muted">
+        early read
+      </span>
+    );
+  }
+  if (state !== 'ranked') return null;
+  const marker = showsOutlierMarker(data) ? (
+    <OutlierMarker z={data.z} peerLabel={data.peerLabel} outlierAbsZ={data.outlierAbsZ} compact withStyles={false} />
+  ) : null;
+  if (view === 'z') {
+    if (!showsZ(data)) return null;
+    return (
+      <>
+        <span data-testid="leader-z" className="text-[11px] tabular-nums text-fo-muted">
+          {zText(data.z)}
+        </span>
+        {marker}
+      </>
+    );
+  }
+  return (
+    <>
+      <span data-testid="leader-percentile" className="text-[11px] tabular-nums text-fo-muted">
+        {percentileOrdinal(data.percentile)}
+        <span className="sr-only"> percentile</span>
+      </span>
+      {marker}
+    </>
+  );
+}
+
+/**
+ * The score part of one leader row in the percentile and z views: the text inside the
+ * shared tooltip once the card is live, a static stand-in (same text, no button) before.
+ */
+function LeaderScore({
+  row,
+  card,
+  block,
+  view,
+  live,
+}: {
+  row: LeaderRow;
+  card: LeaderCard;
+  block: StandardScoresBlock | null;
+  view: Exclude<ScoreView, 'raw'>;
+  live: boolean;
+}) {
+  const data = leaderScore(row, card, block);
+  const state = standardScoreDisplay(data);
+  if (state === 'value') return null;
+  if (view === 'z' && state === 'ranked' && !showsZ(data)) return null;
+  const text = <LeaderScoreText data={data} view={view} />;
+  if (!live) {
+    return (
+      <span className="inline-flex items-center gap-2" data-testid="leader-score-static">
+        {text}
+      </span>
+    );
+  }
+  return (
+    <StandardScoreTooltip {...data} testId="leader-score">
+      {text}
+    </StandardScoreTooltip>
+  );
+}
+
+function LeaderCardView({
+  card,
+  position,
+  block,
+  view,
+}: {
+  card: LeaderCard;
+  position: LeaderPositionKey;
+  block: StandardScoresBlock | null;
+  view: ScoreView;
+}) {
+  const scored = view !== 'raw';
+  const earlyRead = scored && block?.stats?.[card.key]?.status === 'early_read';
+  // Tooltips only once the card nears the viewport or is focused or hovered (not in raw view).
+  const { ref, live, activate } = useNearViewport<HTMLElement>('200px 0px');
   const [expanded, setExpanded] = useState(false);
   const rows = card.leaders[position] ?? [];
   const shown = expanded ? rows : rows.slice(0, COLLAPSED);
@@ -55,8 +164,12 @@ function LeaderCardView({ card, position }: { card: LeaderCard; position: Leader
 
   return (
     <section
+      ref={ref}
+      onFocus={scored ? activate : undefined}
+      onMouseEnter={scored ? activate : undefined}
       data-testid={`leader-card-${card.key}`}
       data-status={card.status}
+      data-score-status={scored ? (block?.stats?.[card.key]?.status ?? 'none') : undefined}
       className="bg-surface-raised/60 border border-slate-800 rounded-xl p-4 flex flex-col gap-2"
       aria-labelledby={`leaders-${card.key}-title`}
     >
@@ -110,9 +223,13 @@ function LeaderCardView({ card, position }: { card: LeaderCard; position: Leader
                     {r.position ? ` · ${r.position}` : ''}
                   </span>
                 </span>
-                <span className="tabular-nums font-semibold text-sky-300">
+                <span
+                  data-testid={scored ? 'leader-value' : undefined}
+                  className={`tabular-nums font-semibold ${earlyRead ? 'text-fo-muted' : 'text-sky-300'}`}
+                >
                   {formatLeaderValue(r.value, card.format)}
                 </span>
+                {scored && <LeaderScore row={r} card={card} block={block} view={view} live={live} />}
               </li>
             ))}
           </ol>
@@ -138,6 +255,7 @@ function LeaderCardView({ card, position }: { card: LeaderCard; position: Leader
 
 export function LeagueLeadersPanel({ data }: { data: PlayerLeadersPayload | null }) {
   const [position, setPosition] = useState<LeaderPositionKey>('all');
+  const { view } = useScoreView();
 
   if (!data) {
     return (
@@ -148,6 +266,7 @@ export function LeagueLeadersPanel({ data }: { data: PlayerLeadersPayload | null
   }
 
   const m = data.methods;
+  const block = data.standard_scores ?? null;
   return (
     <section data-testid="league-leaders" aria-labelledby="league-leaders-title" className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
@@ -179,6 +298,20 @@ export function LeagueLeadersPanel({ data }: { data: PlayerLeadersPayload | null
         </div>
       </div>
       <p className="text-[11px] text-slate-400">{m.position_note}</p>
+      {block && view !== 'raw' && (
+        <p data-testid="leader-percentile-note" className="text-[11px] text-slate-400">
+          The small figure beside a value is its {view === 'z' ? 'z-score' : 'percentile'} among players in the same
+          position group (IF, OF or C/DH; SP or RP), {block.season}, counting every player past the stat&rsquo;s
+          reliability minimum, not only the qualifiers shown. Open it for the {view === 'z' ? 'percentile' : 'z-score'},
+          the league line and the sample. Grey values marked &ldquo;early read&rdquo; are not stable enough to rank yet.{' '}
+          <Link
+            href="/methodology/#percentiles"
+            className="text-sky-400 hover:text-sky-300 underline underline-offset-2"
+          >
+            How percentiles work
+          </Link>
+        </p>
+      )}
 
       {data.groups.map((g) => {
         const cards = data.cards.filter((c) => c.group === g.key);
@@ -188,7 +321,7 @@ export function LeagueLeadersPanel({ data }: { data: PlayerLeadersPayload | null
             <h3 className="text-xs font-bold tracking-wide text-slate-400">{g.label}</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
               {cards.map((c) => (
-                <LeaderCardView key={`${c.key}-${position}`} card={c} position={position} />
+                <LeaderCardView key={`${c.key}-${position}`} card={c} position={position} block={block} view={view} />
               ))}
             </div>
           </div>

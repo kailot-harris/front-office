@@ -457,6 +457,66 @@
       "rule": "unreviewed_rng",
       "pattern": "sample\\.int\\(np, np, replace = TRUE\\)",
       "justification": "Seeded (set.seed) player-block bootstrap weights for split-half reliability curves (front-office#341); resamples observed players, never generates published values."
+    },
+    {
+      "file": "mlb/tools/model_upgrade/evaluate_carryover.R",
+      "rule": "hardcoded_metric_vector",
+      "pattern": "c\\(0, 0\\.25, 0\\.5, 0\\.75\\)",
+      "justification": "SB-8b research: candidate carry-over fractions searched walk-forward (GRID), not displayed metrics."
+    },
+    {
+      "file": "mlb/tools/model_upgrade/evaluate_carryover.R",
+      "rule": "unreviewed_rng",
+      "pattern": "sample\\.int\\(length\\(d\\), replace = TRUE\\)",
+      "justification": "SB-8b research: seeded (set.seed(219)) bootstrap of per-season Brier differences for confidence intervals."
+    },
+    {
+      "file": "mlb/tools/model_upgrade/evaluate_sb8c.R",
+      "rule": "hardcoded_metric_vector",
+      "pattern": "c\\((?:5, 10, 20, 40|3, 4, 5, 6|10, 14\\.9, 20, 25|0, 1\\.15, 2\\.3, 4|2\\.5, 3\\.5, 4\\.7, 6, 7\\.5|0\\.05, 0\\.10, 0\\.15|0\\.025, 0\\.05, 0\\.10|0\\.25, 0\\.5, 0\\.75|0\\.0005, 0\\.001, 0\\.002)\\)",
+      "justification": "SB-8c research: candidate hyperparameter grids (R_GRID, GRID, RM_GRID) tuned walk-forward on earlier seasons only, not displayed metrics."
+    },
+    {
+      "file": "mlb/tools/model_upgrade/evaluate_sb8c.R",
+      "rule": "unreviewed_rng",
+      "pattern": "sample\\.int\\(n, replace = TRUE\\)",
+      "justification": "SB-8c research: seeded (set.seed(226)) bootstrap of per-game Brier differences for confidence intervals."
+    },
+    {
+      "file": "mlb/mlb_live_wp_model.R",
+      "rule": "affine_clamp_formula",
+      "pattern": "pmin\\(pmax\\(seq_len\\(n\\) \\+ k, 1L\\), n\\)",
+      "justification": "MLB live WP (#433): keeps a shifted array index inside the run-distribution vector (index bound, not a displayed value)."
+    },
+    {
+      "file": "mlb/mlb_live_wp_model.R",
+      "rule": "affine_clamp_formula",
+      "pattern": "pmin\\(pmax\\(lead, -E\\), E\\)",
+      "justification": "MLB live WP (#433): caps the score lead at the edge of the fitted win-expectancy table when looking up a state."
+    },
+    {
+      "file": "mlb/mlb_live_wp_model.R",
+      "rule": "hardcoded_metric_vector",
+      "pattern": "c\\(10L, 2L, 3L, 8L, nL\\)",
+      "justification": "MLB live WP (#433): table dimensions (10 inning rows, 2 halves, 3 out states, 8 base states, lead range); structure, not metrics."
+    },
+    {
+      "file": "mlb/mlb_live_wp_model.R",
+      "rule": "hardcoded_metric_vector",
+      "pattern": "c\\(0, 3, 6, 9, 10\\)",
+      "justification": "MLB live WP (#433): break points grouping innings 1-3, 4-6, 7-9 and extras for the held-out evaluation report."
+    },
+    {
+      "file": "mlb/mlb_live_wp_model.R",
+      "rule": "hardcoded_metric_vector",
+      "pattern": "c\\((?:1L, 5L, 9L, 10L, 12L|0L, 3L, 7L|-13L, -2L, 0L, 1L, 4L)\\)",
+      "justification": "MLB live WP (#433): sample game states (lwp_parity_sample) used only to check the JS module reproduces R; not published figures."
+    },
+    {
+      "file": "mlb/mlb_live_wp_model.R",
+      "rule": "hardcoded_metric_vector",
+      "pattern": "c\\(0\\.38, 0\\.5432, 0\\.67\\)",
+      "justification": "MLB live WP (#433): sample pre-game probabilities in the JS-vs-R parity grid (lwp_parity_sample); test inputs, not published figures."
     }
   ],
   "exclusions": [

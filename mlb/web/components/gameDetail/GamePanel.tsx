@@ -20,6 +20,8 @@ import type { WorldSeriesData, WorldSeriesGame } from '@/lib/types';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import { DetailPanel } from '@/components/fo-shared/DetailPanel';
+import { LiveResultStrip } from '@/components/live/LiveResultStrip';
+import { committedPick } from '@/lib/live/cardState';
 
 /** One game as the panel shows it, from a matchup row and/or a World Series game. */
 export interface GameView {
@@ -239,6 +241,23 @@ export const GamePanel: React.FC<GamePanelProps> = ({ game: g, slateLabel }) => 
         />
       </section>
 
+      {/* ESPN's live score, or its final before the published data has it (front-office#351). */}
+      {!g.is_completed && (
+        <LiveResultStrip
+          testId="game-panel-live"
+          games={[
+            {
+              game_id: String(g.game_pk),
+              game_date: g.game_date,
+              home_team: g.home_team,
+              away_team: g.away_team,
+              predicted_winner: committedPick(g),
+              status_detail: g.status_detail,
+            },
+          ]}
+        />
+      )}
+
       {/* Date, place, round */}
       <section aria-labelledby="game-panel-info">
         <h3 id="game-panel-info" className={sectionHead}>
@@ -297,7 +316,7 @@ export const GamePanel: React.FC<GamePanelProps> = ({ game: g, slateLabel }) => 
           )}
           {favoredProb !== null && (
             <p className="text-xs text-slate-400 font-mono">
-              Model favourite: <strong className="text-slate-200">{favoredTeam}</strong> {pct(favoredProb)}
+              Model favorite: <strong className="text-slate-200">{favoredTeam}</strong> {pct(favoredProb)}
             </p>
           )}
           {basis && <p className="text-xs text-slate-400">{basis.note}</p>}
@@ -314,14 +333,14 @@ export const GamePanel: React.FC<GamePanelProps> = ({ game: g, slateLabel }) => 
             <p className="text-sm text-emerald-400 flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
               <span>
-                <strong>Correct</strong>: the model&apos;s pre-game favourite won.
+                <strong>Correct</strong>: the model&apos;s pre-game favorite won.
               </span>
             </p>
           ) : (
             <p className="text-sm text-amber-400 flex items-center gap-1.5">
               <XCircle className="w-4 h-4 flex-shrink-0" aria-hidden="true" />
               <span>
-                <strong>Upset</strong>: the model&apos;s pre-game favourite lost.
+                <strong>Upset</strong>: the model&apos;s pre-game favorite lost.
               </span>
             </p>
           )}

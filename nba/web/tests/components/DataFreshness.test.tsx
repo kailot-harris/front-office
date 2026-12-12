@@ -10,7 +10,7 @@ describe('DataFreshness', () => {
   it('renders the payload time and the source on one line', () => {
     render(<DataFreshness generatedAt="2026-12-08T05:38:33Z" source={DATA_SOURCES.matchups} />);
     const line = screen.getByTestId('data-freshness');
-    expect(line).toHaveTextContent('Updated 2026-12-08 05:38 UTC · Source: ESPN via hoopR');
+    expect(line).toHaveTextContent('Updated 2026-12-08 · Source: ESPN via hoopR');
     expect(line.querySelector('time')).toHaveAttribute('dateTime', '2026-12-08T05:38:33Z');
   });
 

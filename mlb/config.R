@@ -58,7 +58,8 @@ MLB_CACHE_STAGES <- list(
   ratings       = "ratings",       # mlb_elo_engine.R      (Elo ratings w/ pitcher adjustment)
   specialty     = "specialty",     # mlb_marcel_baseline.R, mlb_bullpen_fatigue.R
   postseason    = "postseason",    # mlb_postseason_simulator.R (Phase 4 bracket simulator)
-  viz           = "viz"            # tools/viz_*.R (Phase 9 quantitative visualization suite)
+  viz           = "viz",           # tools/viz_*.R (Phase 9 quantitative visualization suite)
+  coaching      = "coaching"       # build_coaching_dataset.R (Stats API coaching staffs, front-office#291)
 )
 
 #' Build (and create, if needed) a cache path for one pipeline stage.
@@ -398,6 +399,10 @@ WEB_JSON_CLUTCH_LEVERAGE_METRICS     <- file.path(WEB_DATA_DIR, "clutch_leverage
 WEB_JSON_CBT_PAYROLL_SHEET           <- file.path(WEB_DATA_DIR, "cbt_payroll_sheet.json")
 WEB_JSON_MATCHUPS_INDEX              <- file.path(WEB_DATA_DIR, "matchups_index.json")
 WEB_JSON_PLAYER_LEADERS              <- file.path(WEB_DATA_DIR, "player_leaders.json")
+# ZS-1 percentile / z-score block for projections_season_players.json (a
+# top-level array, so the block sits beside it; front-office#385). Written by
+# tools/export_web_data.R right after the projections file.
+WEB_JSON_PROJECTIONS_SEASON_PLAYERS_SS <- file.path(WEB_DATA_DIR, "projections_season_players.standard_scores.json")
 # Per-variant grading for /variants (Plan C, MLB-Analytics#186), written by tools/export_web_data.R
 WEB_JSON_VARIANT_COMPARISON          <- file.path(WEB_DATA_DIR, "variant_comparison.json")
 # Forecast ledger (Four-Model Scoreboard, MLB-Analytics#217 / front-office#297),
@@ -406,6 +411,16 @@ WEB_JSON_VARIANT_COMPARISON          <- file.path(WEB_DATA_DIR, "variant_compari
 # over after archiving the old rows. Rebuilt by both the in-season pipeline and the
 # off-season run and never frozen as season_final (WEB_DATA_CROSS_SEASON_FILES).
 WEB_JSON_FORECAST_LEDGER             <- file.path(WEB_DATA_DIR, "forecast_ledger.json")
+# My Teams team list (front-office#316, MT-5), written by tools/build_teams_index.R from
+# the pipeline's team reference table. Not season data: rebuilt by the in-season
+# pipeline (Stage 14a) and the off-season run alike, and never frozen
+# (WEB_DATA_CROSS_SEASON_FILES), like the forecast ledger.
+WEB_JSON_TEAMS_INDEX                 <- file.path(WEB_DATA_DIR, "teams_index.json")
+# Coaching staffs (front-office#291, PA-5), written by build_coaching_dataset.R from the
+# MLB Stats API. Not season data: the staffs change in the off-season, so it is rebuilt
+# by the in-season pipeline (Stage 14c) and the off-season run alike, and never frozen
+# (WEB_DATA_CROSS_SEASON_FILES), like the team list.
+WEB_JSON_COACHING_STAFFS             <- file.path(WEB_DATA_DIR, "coaching_staffs.json")
 # Non-members of WEB_DATA_FILES (see above), named here so no caller re-types them.
 WEB_JSON_STATCAST_SPATIAL_ANALYTICS  <- file.path(WEB_DATA_DIR, "statcast_spatial_analytics.json")
 WEB_JSON_PLAYER_SPATIAL_MAPS         <- file.path(WEB_DATA_DIR, "player_spatial_maps.json")
@@ -420,6 +435,20 @@ WEB_JSON_LANDING_DIGEST              <- file.path(WEB_DATA_DIR, "landing_digest.
 # so it is NOT in WEB_DATA_FILES_OFFSEASON (assertion A would be red on a normal week).
 # tools/publish_web.R stages it alongside those files whenever it exists.
 WEB_JSON_OFFSEASON_ARCHIVE           <- file.path(WEB_DATA_DIR, "archive", "offseason_2026_editions.json")
+# Rotation & Bullpen page (front-office#290): starting rotation, bullpen roles and lineups for one
+# completed regular season, written by mlb_rotation_bullpen.R (Stage 9b) from MLB Stats API box
+# scores and play-by-play plus FanGraphs gmLI. Declared as that stage's own strict output, not a
+# WEB_DATA_FILES member; it is a season file (WEB_DATA_SEASON_FILES) covering the regular season
+# only (WEB_DATA_REGULAR_SEASON_FILES).
+WEB_JSON_ROTATION_BULLPEN            <- file.path(WEB_DATA_DIR, "rotation_bullpen.json")
+ROTATION_BULLPEN_SEASON  <- MLB_CURRENT_SEASON  # the most recent season (2026 is complete)
+ROTATION_MIN_STARTS      <- 5L   # starters listed in the rotation table
+ROTATION_LONG_BREAK_DAYS <- 14L  # a gap longer than this (injured list, demotion) is not "rest"
+BULLPEN_MIN_APPEARANCES  <- 10L  # relievers listed for a club
+BULLPEN_CLOSER_MIN_SAVES <- 10L  # closer: the club's saves leader, if he has at least this many
+BULLPEN_SETUP_MIN_HOLDS  <- 8L   # setup: holds leaders (not the closer) with at least this many
+BULLPEN_SETUP_MAX        <- 2L   # at most this many setup men per club
+LINEUP_TOP_N             <- 3L   # players listed per batting-order slot and per position
 
 WEB_DATA_FILES <- c(
   WEB_JSON_PROJECTIONS_SEASON_TEAMS,
@@ -435,8 +464,33 @@ WEB_DATA_FILES <- c(
   WEB_JSON_PLAYER_LEADERS,
   WEB_JSON_LANDING_DIGEST,
   WEB_JSON_VARIANT_COMPARISON,
-  WEB_JSON_FORECAST_LEDGER
+  WEB_JSON_FORECAST_LEDGER,
+  WEB_JSON_TEAMS_INDEX,
+  WEB_JSON_COACHING_STAFFS
 )
+
+# ---------------------------------------------------------------------------
+# 7a. Coaching staffs page (front-office#291, PA-5; build_coaching_dataset.R)
+# ---------------------------------------------------------------------------
+# Every figure comes from the MLB Stats API (statsapi.mlb.com/api/v1):
+#   /teams/{id}/coaches[?season=Y | ?date=D]  staff listings (manager, coaches)
+#   /schedule?sportId=1&season=Y&gameType=R   regular-season results per game
+#   /game/{gamePk}/boxscore                   per-game pinch hitters, pitchers used,
+#                                             intentional walks, sacrifice bunts, steals
+MLB_COACHING_STATS_API <- "https://statsapi.mlb.com/api/v1"
+# First season of the manager-record history. Records start here, so a manager whose
+# first credited season is this one may have managed earlier (flagged in the payload).
+MLB_COACHING_HISTORY_START <- 1990L
+# Stats API job ids that run the team on the field: Manager and Interim Manager.
+MLB_COACHING_MANAGER_JOB_IDS <- c("MNGR", "NTRM")
+# When a season listing names more than one manager, or a date check disagrees with the
+# listing, the dated listing is read on every Nth game date of that team-season and then
+# on each date between two reads that differ, so each game is credited to the manager
+# listed on its date.
+MLB_COACHING_PROBE_STEP <- 7L
+# A per-game tendency is shown only for a manager with at least this many games in the
+# season (about one month of games); fewer shows "insufficient sample" with n.
+MLB_COACHING_MIN_GAMES <- 20L
 
 # ---------------------------------------------------------------------------
 # 7b. League leaders panel minimums (MLB-Analytics#163, owner decisions)
@@ -478,11 +532,16 @@ LEADERS_MIN_RELIEF_APP_SAVES <- 15L
 # cbt_payroll_sheet.json and projections_season_teams.json are deliberately NOT
 # listed: the off-season run does not regenerate them, so Gate A would always
 # mark them stale. Their committed copies stay in git and keep being served.
+# teams_index.json (front-office#316) is listed for the same reason: the off-season
+# run rebuilds it (Step 2c) and it is never frozen. coaching_staffs.json
+# (front-office#291) likewise: the off-season run rebuilds it (Step 2d).
 # forecast_ledger.json IS listed: it is never frozen, and the off-season run
 # refreshes it (results fill-in, restamp) so it never goes stale.
 WEB_DATA_FILES_OFFSEASON <- c(
   WEB_JSON_OFFSEASON_MONITOR,
-  WEB_JSON_FORECAST_LEDGER
+  WEB_JSON_FORECAST_LEDGER,
+  WEB_JSON_TEAMS_INDEX,
+  WEB_JSON_COACHING_STAFFS
 )
 
 # ---------------------------------------------------------------------------
@@ -523,13 +582,16 @@ WEB_DATA_LIFECYCLE_REGISTRY <- file.path(MLB_ROOT_DIR, "data", "season_lifecycle
 # season's run replaces its rows, so a season_final hash pin would block the next
 # season's genuine forecasts. They are excluded here, and stay live through
 # WEB_DATA_FILES_OFFSEASON.
-WEB_DATA_CROSS_SEASON_FILES <- basename(WEB_JSON_FORECAST_LEDGER)
+WEB_DATA_CROSS_SEASON_FILES <- basename(c(WEB_JSON_FORECAST_LEDGER, WEB_JSON_TEAMS_INDEX,
+                                         WEB_JSON_COACHING_STAFFS))
 WEB_DATA_SEASON_FILES <- setdiff(c(
   basename(WEB_DATA_FILES),
   basename(c(
     WEB_JSON_SPATIAL_INDEX,
     WEB_JSON_STATCAST_SPATIAL_ANALYTICS,
-    WEB_JSON_WORLD_SERIES
+    WEB_JSON_WORLD_SERIES,
+    WEB_JSON_ROTATION_BULLPEN,
+    WEB_JSON_PROJECTIONS_SEASON_PLAYERS_SS
   )),
   "visual_media_index.json"
 ), WEB_DATA_CROSS_SEASON_FILES)
@@ -540,7 +602,7 @@ WEB_DATA_SEASON_FILES <- setdiff(c(
 # regular-season game instead. player_leaders.json is built from regular-season
 # game logs only (gameType R, build_player_leaders.R), so postseason games never
 # appear in it. Every entry must also be in WEB_DATA_SEASON_FILES.
-WEB_DATA_REGULAR_SEASON_FILES <- basename(WEB_JSON_PLAYER_LEADERS)
+WEB_DATA_REGULAR_SEASON_FILES <- basename(c(WEB_JSON_PLAYER_LEADERS, WEB_JSON_ROTATION_BULLPEN))
 stopifnot(all(WEB_DATA_REGULAR_SEASON_FILES %in% WEB_DATA_SEASON_FILES))
 
 # Static snapshots that no pipeline stage rebuilds (empty today; old-season

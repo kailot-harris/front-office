@@ -14,6 +14,24 @@ import React, { type MouseEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePlayerDetail } from '@/components/playerDetail/PlayerDetailContext';
 
+/**
+ * WCAG 2.5.8 target size: every name is at least 24x24 CSS px without moving the text.
+ * `py-1 -my-1` grows an inline-block name from a 16 px line to 24 px tall and gives the
+ * 8 px back with negative margins, so the line height and wrapping are unchanged.
+ * `min-w-6` covers very short names. A caller that sizes the name itself (its own padding,
+ * margin, min-height or display) keeps its layout and only gets the minimum width.
+ */
+const TARGET_SIZE = 'inline-block py-1 -my-1';
+const SIZED_BY_CALLER = /(?:^|\s)-?(?:p[ytb]?|m[ytb]?|min-h)-\S|(?:^|\s)(?:block|flex|inline-flex|grid)(?:\s|$)/;
+
+export function playerNameClass(className?: string): string {
+  const own = className ?? '';
+  const size = SIZED_BY_CALLER.test(own) ? '' : TARGET_SIZE;
+  return `text-left min-w-6 ${size} hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400 rounded-sm ${own}`
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 /** App-relative link that opens a player's panel on the Players page. */
 export function playerPanelHref(id: string): string {
   return `/players/?player=${encodeURIComponent(id)}`;
@@ -31,7 +49,7 @@ export function PlayerName({ id, name, className, children }: PlayerNameProps) {
   const key = id === null || id === undefined || id === '' ? null : String(id);
   const label = children ?? name;
   if (!key) return <span className={className}>{label}</span>;
-  const cls = `text-left hover:underline underline-offset-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400 rounded-sm ${className ?? ''}`.trim();
+  const cls = playerNameClass(className);
   if (panel) {
     return (
       <button

@@ -44,6 +44,25 @@ export interface DefensiveProfile {
   /** Sample size of opponent attempts tracked */
   matchupSample: number;
   matchupDist: MatchupDist;
+  // ZS-1 percentile and z fields (front-office#384). pending_335 today (no WNBA
+  // defensive split-half study), so always null. Block:
+  // defensive_metrics.standard_scores.json.
+  dRapmPercentileLeague?: number | null;
+  dRapmZLeague?: number | null;
+  dRapmPercentilePosition?: number | null;
+  dRapmZPosition?: number | null;
+  rimDfgDeltaPercentileLeague?: number | null;
+  rimDfgDeltaZLeague?: number | null;
+  rimDfgDeltaPercentilePosition?: number | null;
+  rimDfgDeltaZPosition?: number | null;
+  rimDeterrenceIndexPercentileLeague?: number | null;
+  rimDeterrenceIndexZLeague?: number | null;
+  rimDeterrenceIndexPercentilePosition?: number | null;
+  rimDeterrenceIndexZPosition?: number | null;
+  versatilityScorePercentileLeague?: number | null;
+  versatilityScoreZLeague?: number | null;
+  versatilityScorePercentilePosition?: number | null;
+  versatilityScoreZPosition?: number | null;
 }
 
 /**
@@ -79,14 +98,14 @@ export function dRapmMeta(p: DefensiveProfile): DRapmMeta {
   if (p.dRapmSource === 'rapm_ridge_pooled_low_sample') {
     return {
       label: `Defensive RAPM (${DRAPM_POOLED_SEASON_LABEL}, low sample)`,
-      caption: `Ridge-fitted dRAPM, ${DRAPM_POOLED_SEASON_LABEL} — not a 2026-only rating. Few possessions, so treat with caution. 0 = league average, higher is better defence.`,
+      caption: `Ridge-fitted dRAPM, ${DRAPM_POOLED_SEASON_LABEL} — not a 2026-only rating. Few possessions, so treat with caution. 0 = league average, higher is better defense.`,
       badge: 'RAPM · low n',
       isReal: true,
     };
   }
   return {
     label: `Defensive RAPM (${DRAPM_POOLED_SEASON_LABEL})`,
-    caption: `Ridge-fitted dRAPM, ${DRAPM_POOLED_SEASON_LABEL} — not a 2026-only rating. 0 = league average, higher is better defence.`,
+    caption: `Ridge-fitted dRAPM, ${DRAPM_POOLED_SEASON_LABEL} — not a 2026-only rating. 0 = league average, higher is better defense.`,
     badge: 'RAPM',
     isReal: true,
   };

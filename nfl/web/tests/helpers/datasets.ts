@@ -49,9 +49,12 @@ export const DATASET_FILES = {
   getPlayerDnaProfiles: 'player_dna_profiles.json',
   getClutchData: 'clutch_leverage_metrics.json',
   getPlayerLeaders: 'player_leaders.json',
+  getPlayerWpa: 'player_wpa.json',
   getMomentumBoard: 'momentum_board.json',
   getMomentumMethodology: 'momentum_methodology.json',
   getVariantComparison: 'variant_comparison.json',
+  getPostseason: 'postseason.json',
+  getOffseason: 'offseason.json',
 } as const;
 
 /**
@@ -83,12 +86,35 @@ export const LIVE_ACCOUNTABILITY_FILE = 'live_accountability.json';
  */
 export const FORECAST_LEDGER_FILE = 'forecast_ledger.json';
 /**
+ * Season Win Probability Added (front-office#400) written by build_wpa_dataset.R
+ * (Stage 14.4h), with one file per game in wpa_games/. Read by /players (getPlayerWpa);
+ * the deploy's gate 6 checks it, and its contract is player_wpa.contract.test.ts.
+ */
+export const PLAYER_WPA_FILE = DATASET_FILES.getPlayerWpa;
+/**
+ * Percentile and z-score sidecars (front-office#386): the standard_scores block of a file
+ * whose top level is an array. Read by getStandardScoresBlock (QB table, methodology);
+ * shape in schemas.ts, rules in the deploy's gate 7.
+ */
+export const STANDARD_SCORES_SIDECARS = [
+  'player_qb_profiles.standard_scores.json',
+  'passing_index.standard_scores.json',
+  'clutch_leverage_metrics.standard_scores.json',
+] as const;
+export const WPA_GAMES_DIR = 'wpa_games';
+/**
  * Season totals per offensive player, keyed by ESPN athlete id (NFL_analytics#307 phase 1),
  * written by export_live_season_lines.R (Stage 14.4d). The season norm the companion's
  * Hot & cold tab compares tonight's box score with; contract is
  * live_season_lines.contract.test.ts.
  */
 export const LIVE_SEASON_LINES_FILE = 'live_season_lines.json';
+/**
+ * My Teams team list (front-office#314) written by tools/build_teams_index.R
+ * (Stage 14.0b2) from nfl_team_crosswalk.json. Read in the browser by the shared
+ * TeamPicker (loadTeamsIndex); its contract is teamsIndex.contract.test.ts.
+ */
+export const TEAMS_INDEX_FILE = 'teams_index.json';
 /** Situation-aware live WP model (NFL_analytics#281), read by getLiveWpModel and checked by situationWpParity.test.ts. */
 export const LIVE_WP_MODEL_FILE = 'live_wp_model.json';
 

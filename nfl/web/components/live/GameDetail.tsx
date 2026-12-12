@@ -11,12 +11,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import type { BoxTeam, LiveDrive, LiveGame, LivePlay, TeamStatLine } from '@/lib/live/espnAdapter';
 import { TEAM_STATS } from '@/lib/live/espnAdapter';
-import { liveHomeWp } from '@/lib/live/liveWp';
+import { liveHomeWp } from '@/components/fo-shared/live/wp/nflLiveWp';
 import { formatClock, gameSecondsAt, periodEndGameSec, periodLabel, periodStartGameSec, REGULATION_GAME_SEC, REGULATION_PERIODS } from '@/lib/live/liveClock';
 import { driveHeat, type DriveHeat, type DriveHeatPoint } from '@/lib/live/driveHeat';
 import { keyMoments, type MomentsContext, type PlayKind, type Run } from '@/lib/live/keyMoments';
 import { playHomeWps } from '@/lib/live/playWp';
-import type { LiveWpModel, LiveWpState } from '@/lib/live/situationWp';
+import type { LiveWpModel, LiveWpState } from '@/components/fo-shared/live/wp/nflSituationWp';
 import { useLiveSummary } from './useLiveFeed';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import { PlayerName } from '@/components/playerDetail/PlayerName';
@@ -71,11 +71,15 @@ function WholeGameCurve({ plays, margin, sigma, label, situation }: { plays: Liv
     x: gameSecondsAt(p.period, p.clockSec),
     y: wps ? wps[i] : liveHomeWp({ state: 'in', lead: p.homeScore - p.awayScore, period: p.period, clockSec: p.clockSec, margin, sigma }),
   }));
-  if (pts.length < 2) return null;
+  // A play with no probability (an input missing) is a gap in the line, never a guessed point.
+  if (pts.filter((p) => p.y != null).length < 2) return null;
   const maxX = Math.max(REGULATION_GAME_SEC, ...pts.map((p) => p.x));
   const W = 600;
   const H = 120;
-  const d = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${((p.x / maxX) * W).toFixed(1)},${((1 - p.y) * H).toFixed(1)}`).join(' ');
+  const d = pts
+    .map((p, i) => (p.y == null ? '' : `${i === 0 || pts[i - 1].y == null ? 'M' : 'L'}${((p.x / maxX) * W).toFixed(1)},${((1 - p.y) * H).toFixed(1)}`))
+    .filter(Boolean)
+    .join(' ');
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-32" role="img" aria-label={label}>
       {Array.from({ length: REGULATION_PERIODS - 1 }, (_, i) => i + 2).map((q) => {
@@ -293,9 +297,9 @@ export interface DrivesTabProps {
   homeId: string;
   awayId: string;
   /** Home win probability after each play (plays in game order). Without it the table shows no heat. */
-  homeWps?: readonly number[];
-  /** Home win probability before the first play (the pregame number at a 0-0 score). */
-  kickoffHomeWp: number;
+  homeWps?: readonly (number | null)[];
+  /** Home win probability before the first play (the pregame number at a 0-0 score); null when not available. */
+  kickoffHomeWp: number | null;
   /** What the series is built from, for the footnote. */
   wpBasis?: 'score-clock' | 'situation';
 }
@@ -588,7 +592,7 @@ export function HotColdTab({
         Expected yards are the player&apos;s season yards per game times the share of a full game played so far
         ({Math.round(share * 100)}% {final ? 'complete' : 'elapsed'}), because an NFL box score reports no snaps or minutes
         per player to prorate by. Hot: {HOT_MIN_TOUCHES}+ touches and at least max({MARGIN_YARDS} yards, {Math.round(MARGIN_SHARE * 100)}%)
-        above expected. Cold: {COLD_MIN_TOUCHES}+ touches and that far below. Nothing is labelled before{' '}
+        above expected. Cold: {COLD_MIN_TOUCHES}+ touches and that far below. Nothing is labeled before{' '}
         {Math.round(GAME_SHARE_FLOOR * 100)}% of the game has gone, since a few snaps cannot tell a quiet night from a
         changed role. Season lines come from this site&apos;s player data as of the last refresh
         {final ? ', so they can include this game' : ''}.

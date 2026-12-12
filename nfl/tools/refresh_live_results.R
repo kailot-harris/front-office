@@ -121,6 +121,8 @@ suppressPackageStartupMessages(library(jsonlite))
 # jsonlite-only install the scheduled workflow sets up. logging_utils.R writes
 # into logs/, which a CI runner has no reason to carry.
 source("config.R")
+# Track-block classification report (NFL_analytics#392): pure base R, no side effects.
+source("classification_metrics.R")
 # Landing digest helpers (NFL_analytics#183): jsonlite-only, no side effects.
 source(file.path("tools", "build_landing_digest.R"))
 
@@ -449,6 +451,92 @@ reconcile_diagnostics <- function(diag, metrics) {
 }
 
 # ------------------------------------------------------------------------------
+# genuine_pregame / historical_backtest blocks (NFL_analytics#392)
+# ------------------------------------------------------------------------------
+#
+# tests/test_backfill_and_provenance.R BFP-7f asserts
+#   genuine_pregame.n_games + historical_backtest.n_games == completed matchups.
+# Bumping n_games_graded alone (reconcile_diagnostics) broke it after every
+# results refresh until the next full run. So the two blocks are rebuilt here
+# from the same post-patch rows, graded the same way as the overall metrics.
+#
+# Which block a game belongs to is NOT re-decided here. export_forecast_ledger.R
+# already applies the rule (LOGGED_PREGAME and forecast generated before
+# kickoff -> "genuine", else "backtest") and commits the answer as each ledger
+# row's `kind`; this reads that field. A completed game with no ledger row had
+# no forecast recorded before kickoff, so it is backtest. The next full run
+# rebuilds both blocks from the prediction log, as it does the overall row.
+
+#' game_id -> "genuine" / "backtest" from the committed forecast ledger
+#' @return named character vector, or NULL when the ledger is missing/unreadable.
+read_ledger_kinds <- function(ledger_path) {
+  if (is.null(ledger_path) || !file.exists(ledger_path)) return(NULL)
+  led <- tryCatch(jsonlite::fromJSON(ledger_path, simplifyVector = TRUE),
+                  error = function(e) NULL)
+  rows <- led$rows
+  if (is.null(rows) || !is.data.frame(rows) || nrow(rows) == 0L) return(character(0))
+  # A game can carry a row per kind; genuine wins (it is the pre-kickoff record).
+  kinds <- tapply(as.character(rows$kind), as.character(rows$game_id),
+                  function(k) if ("genuine" %in% k) "genuine" else "backtest")
+  stats::setNames(as.character(kinds), names(kinds))
+}
+
+#' Grade one track block from completed rows (same maths as recompute_diagnostics)
+.rlr_track_block <- function(done, clamp = 1e-6) {
+  cls <- if (exists(".build_pred_block_classification", mode = "function")) {
+    .build_pred_block_classification(if (nrow(done) > 0L) done else NULL)
+  } else NULL
+  if (nrow(done) == 0L) {
+    return(list(n_games = 0L, accuracy = NA_real_, brier = NA_real_,
+                logloss = NA_real_, classification = cls))
+  }
+  home_win <- as.integer(done$home_score > done$away_score)
+  p <- as.numeric(done$home_win_prob)
+  correct <- as.integer((p > 0.5) == (home_win == 1L))
+  p_clamped <- pmin(pmax(p, clamp), 1 - clamp)
+  p_actual <- ifelse(home_win == 1L, p_clamped, 1 - p_clamped)
+  list(n_games  = as.integer(nrow(done)),
+       accuracy = round(mean(correct) * 100, 1),
+       brier    = round(mean((p - home_win)^2), 4),
+       logloss  = round(-mean(log(p_actual)), 4),
+       classification = cls)
+}
+
+#' Rebuild genuine_pregame and historical_backtest from the patched rows
+#' @param kinds read_ledger_kinds() output.
+#' @return list(genuine_pregame, historical_backtest), or NULL when kinds is NULL.
+recompute_track_blocks <- function(rows, kinds) {
+  if (is.null(kinds)) return(NULL)
+  done <- rows[.rlr_is_true(rows$is_completed), , drop = FALSE]
+  done <- done[!is.na(done$home_score) & !is.na(done$away_score), , drop = FALSE]
+  k <- unname(kinds[as.character(done$game_id)])
+  genuine <- !is.na(k) & k == "genuine"
+  list(genuine_pregame     = .rlr_track_block(done[genuine, , drop = FALSE]),
+       historical_backtest = .rlr_track_block(done[!genuine, , drop = FALSE]))
+}
+
+#' Write the rebuilt blocks into diag. Only fields recomputed here are replaced;
+#' anything else the pipeline put in a block is kept, except unavailable_reason,
+#' which is dropped once the block has games. n_games == 0 keeps null metrics.
+#' @return list(diag, changed)
+reconcile_track_blocks <- function(diag, blocks) {
+  if (is.null(blocks)) return(list(diag = diag, changed = FALSE))
+  changed <- FALSE
+  for (nm in c("genuine_pregame", "historical_backtest")) {
+    old <- diag[[nm]]
+    new <- blocks[[nm]]
+    if (!is.null(old) && is.list(old) && identical(as.integer(old$n_games), new$n_games)) next
+    blk <- if (is.list(old)) old else list()
+    for (f in c("n_games", "accuracy", "brier", "logloss")) blk[[f]] <- new[[f]]
+    if (!is.null(new$classification)) blk$classification <- new$classification
+    if (new$n_games > 0L) blk$unavailable_reason <- NULL
+    diag[[nm]] <- blk
+    changed <- TRUE
+  }
+  list(diag = diag, changed = changed)
+}
+
+# ------------------------------------------------------------------------------
 # Write
 # ------------------------------------------------------------------------------
 
@@ -535,6 +623,7 @@ refresh_live_results <- function(season = CURRENT_SEASON,
                                  games_dir = file.path(dirname(matchups_path), "games"),
                                  crosswalk_path = file.path(dirname(matchups_path), "nfl_team_crosswalk.json"),
                                  summary_fetcher = NULL,
+                                 ledger_path = file.path(dirname(matchups_path), "forecast_ledger.json"),
                                  now = Sys.time()) {
   if (!file.exists(matchups_path)) {
     stop(sprintf("refresh_live_results(): no payload at %s - run export_web_datasets.R first.",
@@ -600,6 +689,12 @@ refresh_live_results <- function(season = CURRENT_SEASON,
     if (file.exists(diagnostics_path)) {
       diag <- jsonlite::fromJSON(diagnostics_path, simplifyVector = TRUE)
       rec <- reconcile_diagnostics(diag, metrics)
+      # NFL_analytics#392: keep genuine + backtest n_games equal to completed games.
+      if (exists("recompute_track_blocks", mode = "function")) {
+        tb <- reconcile_track_blocks(rec$diag,
+                                     recompute_track_blocks(payload$matchups, read_ledger_kinds(ledger_path)))
+        rec <- list(diag = tb$diag, changed = rec$changed || tb$changed)
+      }
       if (rec$changed && write_json_if_changed(rec$diag, diagnostics_path)) {
         changed_files <- c(changed_files, diagnostics_path)
       }

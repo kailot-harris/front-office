@@ -63,6 +63,16 @@ sessions also use.
   silently discards work or silently runs from the wrong branch; both either
   land clean or refuse to proceed.
 
+## History rows are committed apart from the publish (after NBA_analytics#472)
+- `data/history/*.csv` rows can only be written on their own date, so they must not wait for the
+  publish gate. After the publish step of every live run, `scripts/run_pipeline_task.ps1` runs `tools/commit_history.R`, which
+  commits only `data/history` on top of `origin/main` and pushes it, blocked publish or not. It
+  refuses (and commits nothing) if a row already on `main` was changed, other than the newest date's
+  rows or pruned old ones.
+- `tools/backup_accumulated_cache.ps1` also copies `data/history` to the daily backup folder.
+- If you change a history writer or add a history file, update `HISTORY_FILES` in
+  `tools/commit_history.R` and run `tests/test_commit_history.R`.
+
 ## Worktrees: never link to another checkout (incident 2026-11-16, MLB-Analytics#102)
 - Never junction, symlink or hardlink anything (`cache/`, `cache/<subfolder>`, `web/node_modules`,
   `renv/library`, ...) from a worktree into the primary checkout or any other checkout. `git worktree remove`
@@ -99,3 +109,14 @@ both jobs then failed and that repo's main stayed red until a follow-up fix.
   main (or the check) in its own PR first, then update this PR from main.
 - Pass the full 40-character head SHA you reviewed. If the head moves, review
   the new commits before merging.
+
+## Live win probability (front-office#419)
+
+MLB live win probability comes from the site's own win-expectancy model
+(inning, half, outs, bases, score), fitted in R. Never ESPN's, MLB's own
+feed, or Statcast win-expectancy columns. The 2026 flow archives are made
+with a fit that holds 2026 out; don't regenerate them with a model that
+includes 2026.
+Records:
+`gh api repos/kailot-harris/front-office/contents/docs/adr/0002-mlb-uses-its-own-live-win-probability-model.md -H "Accept: application/vnd.github.raw"`
+`gh api repos/kailot-harris/front-office/contents/docs/adr/0003-mlb-2026-held-out-of-the-model-fit.md -H "Accept: application/vnd.github.raw"`

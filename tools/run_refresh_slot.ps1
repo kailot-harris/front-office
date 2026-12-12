@@ -88,7 +88,7 @@
     entry point, so dot-sourcing it for inspection is side-effect-free.
 
 .PARAMETER Slot
-    'B' (afternoon, 18:00 local) or 'C' (overnight, 01:00 local). This is a
+    'B' (afternoon, 18:00 local) or 'C' (overnight, 02:00 local). This is a
     LABEL ONLY: it names the slot in the log so an unattended run can be told
     apart from its sibling. The work the two slots do is identical, and
     deliberately so -- re-patching an already-final score is idempotent, while
@@ -121,6 +121,17 @@
     Refresh the sport repos but do not dispatch the aggregator sync, so nothing
     is published. For debugging a single sport's refresh in isolation.
 
+.PARAMETER Force
+    Run even though this slot already completed successfully within the guard
+    window. For manual re-runs.
+
+.PARAMETER GuardHours
+    The slot guard window in hours (tools/slot_guard.ps1). A full run is
+    skipped, exit 0, when the same slot last succeeded less than this long
+    ago. Negative (default): the slot's own window. 0: no guard. Dry runs and
+    partial runs (-Sports, -SkipSync, -SkipModelRefresh) are never skipped and
+    record nothing.
+
 .EXAMPLE
     # Always do this first -- shows the full plan, changes nothing:
     powershell -NoProfile -File tools\run_refresh_slot.ps1 -Slot C -DryRun
@@ -145,11 +156,22 @@ param(
 
     [switch] $SkipModelRefresh,
 
-    [switch] $HostedRefresh
+    [switch] $HostedRefresh,
+
+    [switch] $Force,
+
+    [double] $GuardHours = -1
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
+
+# Non-interactive git for this run and every child it starts (#330). First,
+# before anything can run git; tools/test_git_noninteractive.ps1 checks that.
+. (Join-Path $PSScriptRoot 'git_noninteractive.ps1')
+
+# Skips a slot that already succeeded recently (see that file).
+. (Join-Path $PSScriptRoot 'slot_guard.ps1')
 
 # --- Configuration -------------------------------------------------------
 
@@ -258,7 +280,43 @@ $WORKSPACE_ROOT = if ($env:FRONT_OFFICE_ROOT) { $env:FRONT_OFFICE_ROOT } else { 
 # they never show up as untracked files in a checkout guard's `git status`.
 $REFRESH_WORKTREE_ROOT = Join-Path $WORKSPACE_ROOT '.refresh-worktrees'
 
+# Run markers shared with run_archive_flow.ps1 (front-office#418). Slot C runs
+# inside the archive task's 30-minute window, and both push to the sport
+# repos' main. An archive pass pushing new WPA files while this slot's model
+# refresh has regenerated them in the primary checkout blocks the
+# fast-forward before publish. So this slot waits for a running archive pass
+# to finish, and holds .slot-running while it works; the archive pass skips
+# itself while that marker is live.
+$SLOT_MARKER    = Join-Path $WORKSPACE_ROOT '.slot-running'
+$ARCHIVE_MARKER = Join-Path $WORKSPACE_ROOT '.archive-running'
+$ARCHIVE_WAIT_MINUTES = 20
+
 # --- Helpers -------------------------------------------------------------
+
+function Get-LiveRunMarker {
+    <# The PID in a run marker if that process is still alive, else $null.
+       A marker left by a killed run (stale PID) reads as not running. #>
+    param([string] $Path)
+    if (-not (Test-Path -LiteralPath $Path)) { return $null }
+    try { $markerPid = [int] (((Get-Content -LiteralPath $Path -Raw).Trim() -split '\s+')[0]) } catch { return $null }
+    $proc = Get-Process -Id $markerPid -ErrorAction SilentlyContinue
+    if ($null -ne $proc -and $proc.ProcessName -match '^(powershell|pwsh)$') { return $markerPid }
+    return $null
+}
+
+function Wait-ArchivePass {
+    <# Waits up to $ARCHIVE_WAIT_MINUTES for a running archive pass to finish.
+       Proceeds anyway after that (logged): a late slot beats a skipped one. #>
+    $deadline = (Get-Date).AddMinutes($ARCHIVE_WAIT_MINUTES)
+    $archivePid = Get-LiveRunMarker -Path $ARCHIVE_MARKER
+    if ($null -eq $archivePid) { return }
+    Write-Step "archive pass running (pid $archivePid); waiting up to $ARCHIVE_WAIT_MINUTES min for it to finish"
+    while ($null -ne (Get-LiveRunMarker -Path $ARCHIVE_MARKER)) {
+        if ((Get-Date) -ge $deadline) { Write-Step "archive pass still running after $ARCHIVE_WAIT_MINUTES min; proceeding"; return }
+        Start-Sleep -Seconds 15
+    }
+    Write-Step 'archive pass finished; proceeding'
+}
 
 function Write-Step {
     <#
@@ -833,6 +891,7 @@ function Invoke-RefreshSlot {
     Write-Output "    refresh:       $(if ($HostedRefresh) { 'hosted workflow (-HostedRefresh)' } else { 'local, in ' + $REFRESH_WORKTREE_ROOT })"
     Write-Output "    publish:     $(if ($SkipSync) { 'NO (-SkipSync)' } else { 'yes, via ' + $SYNC_WORKFLOW })"
     Write-Output "    model refresh: $(if ($SkipModelRefresh) { 'NO (-SkipModelRefresh)' } else { 'on new results, for ' + (@($MODEL_REFRESH.Keys) -join ', ') })"
+    Write-Output "    git prompts:   off (#330): GIT_ASK_YESNO=$env:GIT_ASK_YESNO GIT_TERMINAL_PROMPT=$env:GIT_TERMINAL_PROMPT"
     if ($DryRun) { Write-Output "    MODE:          DRY RUN, nothing will be dispatched" }
     Write-Output ""
 
@@ -963,13 +1022,18 @@ function Send-SlotFailureAlert {
         [string]   $Slot,
         [string[]] $FailedSteps,
         [string]   $LogFileName = '',
-        [switch]   $WhatIfOnly
+        [switch]   $WhatIfOnly,
+        # Heading of the alert. Defaults to the slot B/C wording; the slot A
+        # wrapper (run_slot_a.ps1) and the live freshness check
+        # (run_freshness_check.ps1) pass their own so one alert path serves all.
+        [string]   $Title = ''
     )
 
+    if (-not $Title) { $Title = "Front Office Slot $Slot Refresh Failed" }
     $summary = ($FailedSteps -join ', ')
     $logNote = if ($LogFileName) { " (log: $LogFileName)" } else { '' }
     if ($WhatIfOnly) {
-        Write-Host "  would post Discord failure alert for slot $Slot`: $summary$logNote"
+        Write-Host "  would post Discord failure alert: $Title`: $summary$logNote"
         return
     }
 
@@ -980,7 +1044,7 @@ function Send-SlotFailureAlert {
     }
 
     $stampUtc = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm:ss UTC')
-    $bodyText = "**Front Office Slot $Slot Refresh Failed**`n- **Failed**: ``$summary```n- **Time**: $stampUtc"
+    $bodyText = "**$Title**`n- **Failed**: ``$summary```n- **Time**: $stampUtc"
     if ($LogFileName) {
         $bodyText += "`n- **Log**: ``$LogFileName``"
     }
@@ -988,11 +1052,119 @@ function Send-SlotFailureAlert {
 
     try {
         [void] (Invoke-RestMethod -Uri $webhook -Method Post -ContentType 'application/json' -Body $payload -TimeoutSec 10)
-        Write-Step "  posted Discord failure alert for slot $Slot"
+        Write-Step "  posted Discord failure alert: $Title"
     }
     catch {
         $msg = $_.Exception.Message -replace 'https://discord(?:app)?\.com/api/webhooks/\S+', '[REDACTED_WEBHOOK]'
         Write-Step "  Discord failure alert failed: $msg"
+    }
+}
+
+# Get-GitFalsePath and Set-NonInteractiveGit (#330) live in the shared helper
+# tools/git_noninteractive.ps1, dot-sourced at the top of this script.
+
+function Get-LeftoverDirStatePath {
+    param([string] $RepoDir)
+    # Inside .git: never tracked, never seen by the checkout guard.
+    $rel = (& git -C $RepoDir rev-parse --git-path fo-refresh-leftover-dirs.txt 2>$null | Out-String).Trim()
+    if (-not $rel) { return $null }
+    if ([System.IO.Path]::IsPathRooted($rel)) { return $rel }
+    return (Join-Path $RepoDir $rel)
+}
+
+function Remove-EmptyLeftoverDir {
+    <#
+        Removes $Path only if no file at all is left under it (empty folders
+        only). Never deletes a file and never runs git clean (CLAUDE.md).
+        Returns 'removed', 'gone', 'not-empty' or 'failed'.
+    #>
+    param([string] $Path)
+    if (-not (Test-Path -LiteralPath $Path -PathType Container)) { return 'gone' }
+    $anyFile = Get-ChildItem -LiteralPath $Path -Recurse -Force -File -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($anyFile) { return 'not-empty' }
+    try {
+        Remove-Item -LiteralPath $Path -Recurse -Force -ErrorAction Stop
+        return 'removed'
+    }
+    catch {
+        return 'failed'
+    }
+}
+
+function Get-UndeletedDirs {
+    <#
+        Folders a merge from $Before to $After should have removed (every
+        tracked file under them was deleted) that are still on disk. Returns
+        repo-relative paths, outermost only.
+    #>
+    param([string] $RepoDir, [string] $Before, [string] $After)
+    $deleted = @(& git -C $RepoDir diff --name-only --diff-filter=D $Before $After 2>$null)
+    $dirs = New-Object System.Collections.Generic.HashSet[string]
+    foreach ($f in $deleted) {
+        $d = ($f -replace '\\', '/')
+        while ($d.Contains('/')) {
+            $d = $d.Substring(0, $d.LastIndexOf('/'))
+            [void] $dirs.Add($d)
+        }
+    }
+    $left = @()
+    foreach ($d in ($dirs | Sort-Object)) {
+        if (-not (Test-Path -LiteralPath (Join-Path $RepoDir $d) -PathType Container)) { continue }
+        $tracked = (& git -C $RepoDir ls-files -- $d 2>$null | Select-Object -First 1)
+        if ($tracked) { continue }
+        if ($left | Where-Object { $d.StartsWith("$_/") }) { continue }
+        $left += $d
+    }
+    return , $left
+}
+
+function Invoke-LeftoverDirCleanup {
+    <#
+        Folders git could not delete during an earlier self-update (#330),
+        listed in the state file. Removes each one that is now empty, keeps
+        the ones still held open for the next run, and drops (with a warning)
+        any that now hold files: those are left alone for a person to check.
+    #>
+    param([string] $RepoDir)
+    $state = Get-LeftoverDirStatePath -RepoDir $RepoDir
+    if (-not $state -or -not (Test-Path -LiteralPath $state -PathType Leaf)) { return }
+    $keep = @()
+    foreach ($d in @(Get-Content -LiteralPath $state | Where-Object { $_.Trim() })) {
+        $result = Remove-EmptyLeftoverDir -Path (Join-Path $RepoDir $d)
+        switch ($result) {
+            'removed'   { Write-Step "  leftover folder from an earlier self-update removed: $d" }
+            'failed'    { Write-Step "  WARNING: leftover folder $d is still held open; will try again next run"; $keep += $d }
+            'not-empty' { Write-Step "  WARNING: leftover folder $d now contains files; left alone, not retried" }
+        }
+    }
+    if ($keep.Count -gt 0) { Set-Content -LiteralPath $state -Value $keep -Encoding utf8 }
+    else { Remove-Item -LiteralPath $state -Force -ErrorAction SilentlyContinue }
+}
+
+function Register-UndeletedDirs {
+    <#
+        After the self-update merge: tries once more to remove each folder
+        git could not delete, then logs and records the ones still there.
+    #>
+    param([string] $RepoDir, [string] $Before, [string] $After)
+    $left = Get-UndeletedDirs -RepoDir $RepoDir -Before $Before -After $After
+    if ($left.Count -eq 0) { return }
+    $stuck = @()
+    foreach ($d in $left) {
+        $result = Remove-EmptyLeftoverDir -Path (Join-Path $RepoDir $d)
+        if ($result -eq 'removed' -or $result -eq 'gone') { continue }
+        $why = if ($result -eq 'not-empty') { 'it still holds untracked files' } else { 'another process has it open' }
+        Write-Step "  WARNING: self-update: git could not delete folder $d ($why); left on disk"
+        if ($result -eq 'failed') { $stuck += $d }
+    }
+    if ($stuck.Count -gt 0) {
+        $state = Get-LeftoverDirStatePath -RepoDir $RepoDir
+        if ($state) {
+            $existing = @()
+            if (Test-Path -LiteralPath $state -PathType Leaf) { $existing = @(Get-Content -LiteralPath $state | Where-Object { $_.Trim() }) }
+            Set-Content -LiteralPath $state -Value (@($existing + $stuck) | Sort-Object -Unique) -Encoding utf8
+            Write-Step "  self-update: will remove the empty leftover folder(s) on the next run"
+        }
     }
 }
 
@@ -1010,6 +1182,8 @@ function Sync-SlotRepoAndCheckReexec {
         return $false
     }
 
+    Invoke-LeftoverDirCleanup -RepoDir $RepoDir
+
     & git -C $RepoDir fetch --quiet origin main
     if ($LASTEXITCODE -ne 0) {
         Write-Step "  self-update: git fetch origin main failed (exit $LASTEXITCODE); continuing on current HEAD"
@@ -1025,7 +1199,8 @@ function Sync-SlotRepoAndCheckReexec {
     if (-not $beforeHead -or -not $afterHead -or $beforeHead -eq $afterHead) { return $false }
 
     Write-Step "  self-update: fast-forwarded main ($($beforeHead.Substring(0, 7)) -> $($afterHead.Substring(0, 7)))"
-    $changedSelf = (& git -C $RepoDir diff --name-only $beforeHead $afterHead -- 'tools/run_refresh_slot.ps1' 2>$null | Out-String).Trim()
+    Register-UndeletedDirs -RepoDir $RepoDir -Before $beforeHead -After $afterHead
+    $changedSelf = (& git -C $RepoDir diff --name-only $beforeHead $afterHead -- 'tools/run_refresh_slot.ps1' 'tools/slot_guard.ps1' 2>$null | Out-String).Trim()
     if ($changedSelf) {
         Write-Step "  self-update: tools/run_refresh_slot.ps1 changed on origin/main; re-executing updated script"
         return $true
@@ -1038,6 +1213,7 @@ $script:CurrentLogFileName = ''
 if ($MyInvocation.InvocationName -ne '.') {
     # Transcript is started here rather than inside Invoke-RefreshSlot so that
     # a parameter-validation throw (an unknown sport, say) is still captured.
+    Set-NonInteractiveGit
     $script:SlotFailed = $false
     $reexecExitCode = $null
     $transcribing = $false
@@ -1050,7 +1226,26 @@ if ($MyInvocation.InvocationName -ne '.') {
         $transcribing = $true
     }
 
+    # Only a full, real run is guarded and recorded. The re-exec'd child does
+    # not check again: its parent already decided to run.
+    $fullRun = (-not $DryRun) -and (-not $SkipSync) -and (-not $SkipModelRefresh) -and (-not $Sports)
+    if ($fullRun -and $env:FRONT_OFFICE_SLOT_REEXEC -ne '1') {
+        $hours = Resolve-SlotGuardHours -Slot $Slot -Hours $GuardHours
+        if (Enter-SlotGuard -Root $WORKSPACE_ROOT -Key $Slot -WindowHours $hours -Force:$Force) {
+            if ($transcribing) { Stop-Transcript | Out-Null }
+            exit 0
+        }
+    }
+
+    # The re-exec'd child runs under its parent, which already holds the marker.
+    $holdsMarker = (-not $DryRun) -and ($env:FRONT_OFFICE_SLOT_REEXEC -ne '1')
+    $wroteMarker = $false
     try {
+        if ($holdsMarker) {
+            Set-Content -LiteralPath $SLOT_MARKER -Value "$PID $((Get-Date).ToUniversalTime().ToString('o')) slot-$Slot" -Encoding ascii
+            $wroteMarker = $true
+            Wait-ArchivePass
+        }
         Assert-ScheduledCheckoutSafety -RepoDir $REPO_DIR -WhatIfOnly:$DryRun
         $needsReexec = Sync-SlotRepoAndCheckReexec -RepoDir $REPO_DIR -WhatIfOnly:$DryRun
 
@@ -1082,9 +1277,14 @@ if ($MyInvocation.InvocationName -ne '.') {
                 -SkipSync:$SkipSync `
                 -SkipModelRefresh:$SkipModelRefresh `
                 -HostedRefresh:$HostedRefresh
+
+            if ($fullRun -and -not $script:SlotFailed) {
+                Set-SlotGuardStamp -Root $WORKSPACE_ROOT -Key $Slot -LogName $script:CurrentLogFileName
+            }
         }
     }
     finally {
+        if ($wroteMarker) { Remove-Item -LiteralPath $SLOT_MARKER -Force -ErrorAction SilentlyContinue }
         if ($transcribing) { Stop-Transcript | Out-Null }
     }
 

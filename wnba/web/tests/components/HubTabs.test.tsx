@@ -20,8 +20,8 @@ const cases: [string, string, string][] = [
   ['/teams/', 'standings-playoffs', 'Standings'],
   ['/teams/LV/', 'standings-playoffs', 'Standings'],
   ['/playoffs/', 'standings-playoffs', 'Playoff Simulator'],
-  ['/bracket-2026/', 'standings-playoffs', 'Postseason'],
-  ['/bracket-2026/methodology/', 'standings-playoffs', 'Postseason'],
+  ['/postseason/', 'standings-playoffs', 'Postseason'],
+  ['/postseason/methodology/', 'standings-playoffs', 'Postseason'],
   ['/players/', 'players', 'Ratings'],
   ['/player-dna/', 'players', 'DNA'],
   ['/clutch/methodology/', 'players', 'Clutch'],
@@ -83,7 +83,7 @@ describe('HubTabBar', () => {
     expect(hrefs).toEqual(
       [
         '/', '/matchups', '/variants', '/players', '/player-dna', '/clutch', '/shots', '/defense',
-        '/cap-sheet', '/coaches', '/bracket-2026', '/playoffs', '/diagnostics', '/gallery', '/offseason', '/retrospective',
+        '/cap-sheet', '/coaches', '/postseason', '/playoffs', '/diagnostics', '/gallery', '/offseason', '/retrospective',
       ].sort(),
     );
   });

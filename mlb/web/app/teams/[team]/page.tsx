@@ -2,13 +2,20 @@ import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { TeamPageLayout, type TeamPageSection } from '@/components/fo-shared/TeamPageLayout';
+import { FollowButton } from '@/components/fo-shared/FollowButton';
+import { ModelVsRealitySection } from '@/components/fo-shared/ModelVsReality';
+import { ledgerGameHref, teamModelVsReality } from '@/lib/teamModelVsReality';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { LiveResultStrip } from '@/components/live/LiveResultStrip';
 import { PlayerName } from '@/components/playerDetail/PlayerName';
 import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
 import { DataFreshness } from '@/components/DataFreshness';
 import { DATA_SOURCES } from '@/lib/dataSources';
 import { MLB_TEAMS_METADATA } from '@/lib/teams';
+import { getCoachingStaffs } from '@/lib/data';
+import type { CoachingTeam } from '@/lib/coaching/types';
+import { coachAnchor, recordText, tenureText } from '@/lib/coaching/view';
 import type { PlayerProjection } from '@/lib/types';
 import {
   getTeamCodes,
@@ -155,12 +162,24 @@ function ScheduleTable({ caption, games }: { caption: string; games: TeamSchedul
   );
 }
 
-function ScheduleSection({ games, generatedAt }: { games: TeamScheduleGame[]; generatedAt: string | undefined }) {
+function ScheduleSection({ team, games, generatedAt }: { team: string; games: TeamScheduleGame[]; generatedAt: string | undefined }) {
   const played = games.filter((g) => g.is_completed).reverse();
   const upcoming = games.filter((g) => !g.is_completed);
   return (
     <div className="space-y-4">
       <DataFreshness generatedAt={generatedAt} source={DATA_SOURCES.matchups} />
+      {/* Live scores and not-yet-published finals for today's games (front-office#351). */}
+      <LiveResultStrip
+        testId="team-live-results"
+        games={upcoming.map((g) => ({
+          game_id: g.game_id,
+          game_date: g.game_date,
+          home_team: g.home ? team : g.opponent,
+          away_team: g.home ? g.opponent : team,
+          predicted_winner: g.predicted_winner,
+          status_detail: g.status_detail,
+        }))}
+      />
       {upcoming.length > 0 ? <ScheduleTable caption="Upcoming" games={upcoming} /> : null}
       {played.length > 0 ? <ScheduleTable caption="Results, latest first" games={played} /> : null}
     </div>
@@ -279,6 +298,38 @@ function CapSection({ cap, generatedAt }: { cap: NonNullable<TeamPageData['cap']
   );
 }
 
+// Coaching (front-office#291): manager and records from coaching_staffs.json, linking to
+// the club's entry on /coaches.
+function CoachingSection({ entry, season, staffAsOf }: { entry: CoachingTeam; season: number; staffAsOf: string }) {
+  const m = entry.manager;
+  return (
+    <div className="space-y-3" data-testid="team-coaching">
+      {m ? (
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <Stat
+            label={m.interim ? 'Interim manager' : 'Manager'}
+            value={<span className="font-sans text-sm">{m.name}</span>}
+            note={tenureText(entry, season)}
+          />
+          <Stat label="Record with the club" value={recordText(m.club_record)} note="Regular season" />
+          <Stat label="Career record" value={recordText(m.career_record)} note="Regular season" />
+        </dl>
+      ) : (
+        <p className="text-sm text-slate-400">MLB lists no manager for this club as of {staffAsOf}.</p>
+      )}
+      <p className="text-sm">
+        <Link
+          href={`/coaches#${coachAnchor(entry.team)}`}
+          className="font-medium text-indigo-400 hover:underline"
+          data-testid="team-coaching-link"
+        >
+          Coaching staff and manager tendencies
+        </Link>
+      </p>
+    </div>
+  );
+}
+
 export default function TeamPage({ params }: { params: { team: string } }) {
   const team = params.team;
   if (!getTeamCodes().includes(team)) notFound();
@@ -294,7 +345,7 @@ export default function TeamPage({ params }: { params: { team: string } }) {
     sections.push({
       id: 'schedule',
       title: 'Schedule and results',
-      content: <ScheduleSection games={data.schedule} generatedAt={scheduleGeneratedAt} />,
+      content: <ScheduleSection team={team} games={data.schedule} generatedAt={scheduleGeneratedAt} />,
     });
   }
   if (data.roster) {
@@ -302,6 +353,33 @@ export default function TeamPage({ params }: { params: { team: string } }) {
   }
   if (data.cap) {
     sections.push({ id: 'cap', title: 'Payroll and CBT', content: <CapSection cap={data.cap} generatedAt={capGeneratedAt} /> });
+  }
+
+  const coaching = getCoachingStaffs();
+  const coachEntry = coaching?.teams.find((t) => t.team === team);
+  if (coaching && coachEntry) {
+    sections.push({
+      id: 'coach',
+      title: 'Coaching',
+      content: <CoachingSection entry={coachEntry} season={coaching.season} staffAsOf={coaching.staff_as_of} />,
+    });
+  }
+
+  // Model vs reality (front-office#300, SB-7): forecast ledger only; absent below 10 games.
+  const mvr = teamModelVsReality(team);
+  if (mvr) {
+    sections.push({
+      id: 'model-vs-reality',
+      title: 'Model vs reality',
+      content: (
+        <ModelVsRealitySection
+          stats={mvr}
+          teamName={name}
+          gameHref={ledgerGameHref}
+          teamLabel={(t) => <TeamLink team={t}>{teamFullName(t)}</TeamLink>}
+        />
+      ),
+    });
   }
 
   return (
@@ -316,6 +394,10 @@ export default function TeamPage({ params }: { params: { team: string } }) {
           <>
             {p ? <span>{p.division}</span> : null}
             <DataFreshness generatedAt={standingGeneratedAt} source={DATA_SOURCES.standings} />
+            {/* My Teams (front-office#316): shared toggle; shows "Follow" until hydration. */}
+            <div className="mt-2">
+              <FollowButton sport="mlb" team={team} teamName={name} />
+            </div>
           </>
         }
         sections={sections}

@@ -9,7 +9,7 @@
  *
  *   closeness     = 1 - 2 * |homeWp - 0.5|, so a coin flip scores 1 and a decided game 0
  *   timePressure  = share of the game already played, so it rises as time runs out
- *   clutch        = isClutch() from liveWp.ts (last 5 min of Q4/OT within 5 points)
+ *   clutch        = isClutch() from the shared nbaLiveWp (last 5 min of Q4/OT within 5 points)
  *
  * The excitement index (excitement.ts) is a TIEBREAK only: it needs a win-probability
  * trajectory, which does not exist until the page has been open for a while, so it must
@@ -19,7 +19,7 @@
  * The caller recomputes this every poll; the wall re-sorts the DOM only every
  * WALL_RESORT_MS, so a tile never moves out from under a reader's hand mid-tap.
  */
-import { isClutch, remainingFraction, type GamePhase } from '@/lib/live/liveWp';
+import { isClutch, remainingFraction, type GamePhase } from '@/components/fo-shared/live/wp/nbaLiveWp';
 
 /** How often the wall re-sorts its tiles. Rank is recomputed every poll; the DOM is not. */
 export const WALL_RESORT_MS = 30_000;
@@ -49,8 +49,9 @@ export interface WallRankInput {
   state: GamePhase;
   period: number;
   clockSec: number;
-  /** Live probability the home team wins, 0..1. */
-  homeWp: number;
+  /** Live probability the home team wins, 0..1; null when the shared model gives no figure
+   *  (then closeness counts as 0: the game ranks on time and clutch only, nothing is assumed). */
+  homeWp: number | null;
   /** Home score minus away score. */
   lead: number;
   /** Excitement score 0..10, or null before there is enough win-probability history. */
@@ -71,8 +72,8 @@ export interface WallRankScore {
 const clamp01 = (x: number): number => (Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : 0);
 
 /** 1 for a coin flip, 0 for a decided game. */
-export function closeness(homeWp: number): number {
-  if (!Number.isFinite(homeWp)) return 0;
+export function closeness(homeWp: number | null): number {
+  if (homeWp == null || !Number.isFinite(homeWp)) return 0;
   return clamp01(1 - 2 * Math.abs(clamp01(homeWp) - 0.5));
 }
 

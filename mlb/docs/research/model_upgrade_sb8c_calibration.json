@@ -1,0 +1,1040 @@
+{
+  "splits": {
+    "regular": {
+      "home record": {
+        "n": 19435,
+        "brier": 0.245709,
+        "mean_p": 0.533023,
+        "observed": 0.530383,
+        "in_the_large": 0.002639,
+        "intercept": 0.039126,
+        "slope": 0.611037,
+        "intercept_ci": [0.008496, 0.070108],
+        "slope_ci": [0.550809, 0.671082],
+        "reliability": 0.001848,
+        "resolution": 0.004982,
+        "uncertainty": 0.249077,
+        "ece": 0.035614,
+        "sharpness_sd": 0.113711
+      },
+      "production": {
+        "n": 19435,
+        "brier": 0.243236,
+        "mean_p": 0.524134,
+        "observed": 0.530383,
+        "in_the_large": -0.006249,
+        "intercept": 0.020132,
+        "slope": 1.058703,
+        "intercept_ci": [-0.010711, 0.049983],
+        "slope_ci": [0.964311, 1.15196],
+        "reliability": 0.000187,
+        "resolution": 0.005647,
+        "uncertainty": 0.249077,
+        "ece": 0.012003,
+        "sharpness_sd": 0.072885
+      },
+      "Test A": {
+        "n": 19435,
+        "brier": 0.241612,
+        "mean_p": 0.523929,
+        "observed": 0.530383,
+        "in_the_large": -0.006454,
+        "intercept": 0.028895,
+        "slope": 0.976375,
+        "intercept_ci": [0.000832, 0.057574],
+        "slope_ci": [0.898392, 1.056536],
+        "reliability": 0.000252,
+        "resolution": 0.007455,
+        "uncertainty": 0.249077,
+        "ece": 0.013712,
+        "sharpness_sd": 0.088758
+      },
+      "1 pitcher prior": {
+        "n": 19435,
+        "brier": 0.24142,
+        "mean_p": 0.524022,
+        "observed": 0.530383,
+        "in_the_large": -0.006361,
+        "intercept": 0.029635,
+        "slope": 0.964605,
+        "intercept_ci": [-0.000034, 0.059943],
+        "slope_ci": [0.887756, 1.039954],
+        "reliability": 0.00021,
+        "resolution": 0.00749,
+        "uncertainty": 0.249077,
+        "ece": 0.012879,
+        "sharpness_sd": 0.090941
+      },
+      "2 tuned settings": {
+        "n": 19435,
+        "brier": 0.241189,
+        "mean_p": 0.532015,
+        "observed": 0.530383,
+        "in_the_large": 0.001632,
+        "intercept": -0.009233,
+        "slope": 1.019809,
+        "intercept_ci": [-0.039326, 0.022075],
+        "slope_ci": [0.943056, 1.105522],
+        "reliability": 0.000137,
+        "resolution": 0.007807,
+        "uncertainty": 0.249077,
+        "ece": 0.009427,
+        "sharpness_sd": 0.087201
+      },
+      "4 runs model": {
+        "n": 19435,
+        "brier": 0.241926,
+        "mean_p": 0.528925,
+        "observed": 0.530383,
+        "in_the_large": -0.001459,
+        "intercept": 0.003559,
+        "slope": 1.021886,
+        "intercept_ci": [-0.026003, 0.034074],
+        "slope_ci": [0.937838, 1.111672],
+        "reliability": 0.000106,
+        "resolution": 0.007099,
+        "uncertainty": 0.249077,
+        "ece": 0.009367,
+        "sharpness_sd": 0.082864
+      },
+      "5 Marcel seed": {
+        "n": 19435,
+        "brier": 0.241393,
+        "mean_p": 0.523674,
+        "observed": 0.530383,
+        "in_the_large": -0.00671,
+        "intercept": 0.03901,
+        "slope": 0.877479,
+        "intercept_ci": [0.011757, 0.067665],
+        "slope_ci": [0.807513, 0.943975],
+        "reliability": 0.00032,
+        "resolution": 0.007659,
+        "uncertainty": 0.249077,
+        "ece": 0.014128,
+        "sharpness_sd": 0.100315
+      },
+      "5 carry-regression": {
+        "n": 19435,
+        "brier": 0.24159,
+        "mean_p": 0.523809,
+        "observed": 0.530383,
+        "in_the_large": -0.006575,
+        "intercept": 0.03624,
+        "slope": 0.902083,
+        "intercept_ci": [0.005999, 0.066928],
+        "slope_ci": [0.832758, 0.978752],
+        "reliability": 0.000271,
+        "resolution": 0.007393,
+        "uncertainty": 0.249077,
+        "ece": 0.012773,
+        "sharpness_sd": 0.096236
+      },
+      "6 stack": {
+        "n": 19435,
+        "brier": 0.241047,
+        "mean_p": 0.53492,
+        "observed": 0.530383,
+        "in_the_large": 0.004537,
+        "intercept": -0.019287,
+        "slope": 1.003353,
+        "intercept_ci": [-0.051143, 0.012989],
+        "slope_ci": [0.925298, 1.086079],
+        "reliability": 0.000268,
+        "resolution": 0.008016,
+        "uncertainty": 0.249077,
+        "ece": 0.012566,
+        "sharpness_sd": 0.089352
+      }
+    },
+    "Mar-May": {
+      "home record": {
+        "n": 6680,
+        "brier": 0.251204,
+        "mean_p": 0.533065,
+        "observed": 0.528293,
+        "in_the_large": 0.004772,
+        "intercept": 0.056579,
+        "slope": 0.414441,
+        "intercept_ci": [0.005661, 0.104996],
+        "slope_ci": [0.317271, 0.503503],
+        "reliability": 0.004998,
+        "resolution": 0.002646,
+        "uncertainty": 0.249199,
+        "ece": 0.06073,
+        "sharpness_sd": 0.119303
+      },
+      "production": {
+        "n": 6680,
+        "brier": 0.246981,
+        "mean_p": 0.524569,
+        "observed": 0.528293,
+        "in_the_large": -0.003725,
+        "intercept": -0.002896,
+        "slope": 1.184122,
+        "intercept_ci": [-0.056924, 0.052782],
+        "slope_ci": [0.907454, 1.481173],
+        "reliability": 0.000259,
+        "resolution": 0.002228,
+        "uncertainty": 0.249199,
+        "ece": 0.013605,
+        "sharpness_sd": 0.040635
+      },
+      "Test A": {
+        "n": 6680,
+        "brier": 0.243495,
+        "mean_p": 0.524858,
+        "observed": 0.528293,
+        "in_the_large": -0.003435,
+        "intercept": 0.000982,
+        "slope": 1.134668,
+        "intercept_ci": [-0.050953, 0.047762],
+        "slope_ci": [0.944162, 1.31476],
+        "reliability": 0.000246,
+        "resolution": 0.00574,
+        "uncertainty": 0.249199,
+        "ece": 0.01329,
+        "sharpness_sd": 0.067491
+      },
+      "1 pitcher prior": {
+        "n": 6680,
+        "brier": 0.243104,
+        "mean_p": 0.524913,
+        "observed": 0.528293,
+        "in_the_large": -0.00338,
+        "intercept": 0.008941,
+        "slope": 1.050946,
+        "intercept_ci": [-0.041071, 0.057874],
+        "slope_ci": [0.890578, 1.205603],
+        "reliability": 0.000262,
+        "resolution": 0.006142,
+        "uncertainty": 0.249199,
+        "ece": 0.01369,
+        "sharpness_sd": 0.074643
+      },
+      "2 tuned settings": {
+        "n": 6680,
+        "brier": 0.242942,
+        "mean_p": 0.532784,
+        "observed": 0.528293,
+        "in_the_large": 0.004491,
+        "intercept": -0.029475,
+        "slope": 1.085513,
+        "intercept_ci": [-0.083642, 0.022134],
+        "slope_ci": [0.913739, 1.245067],
+        "reliability": 0.000333,
+        "resolution": 0.0063,
+        "uncertainty": 0.249199,
+        "ece": 0.013931,
+        "sharpness_sd": 0.073404
+      },
+      "4 runs model": {
+        "n": 6680,
+        "brier": 0.243149,
+        "mean_p": 0.530332,
+        "observed": 0.528293,
+        "in_the_large": 0.002039,
+        "intercept": -0.017586,
+        "slope": 1.077123,
+        "intercept_ci": [-0.067076, 0.033028],
+        "slope_ci": [0.916054, 1.237838],
+        "reliability": 0.00066,
+        "resolution": 0.006273,
+        "uncertainty": 0.249199,
+        "ece": 0.020199,
+        "sharpness_sd": 0.072626
+      },
+      "5 Marcel seed": {
+        "n": 6680,
+        "brier": 0.242642,
+        "mean_p": 0.524446,
+        "observed": 0.528293,
+        "in_the_large": -0.003847,
+        "intercept": 0.021823,
+        "slope": 0.937163,
+        "intercept_ci": [-0.031232, 0.068144],
+        "slope_ci": [0.808598, 1.081548],
+        "reliability": 0.000272,
+        "resolution": 0.006874,
+        "uncertainty": 0.249199,
+        "ece": 0.012481,
+        "sharpness_sd": 0.086389
+      },
+      "5 carry-regression": {
+        "n": 6680,
+        "brier": 0.2433,
+        "mean_p": 0.524843,
+        "observed": 0.528293,
+        "in_the_large": -0.003451,
+        "intercept": 0.018651,
+        "slope": 0.953916,
+        "intercept_ci": [-0.030405, 0.068516],
+        "slope_ci": [0.809964, 1.101852],
+        "reliability": 0.00035,
+        "resolution": 0.006321,
+        "uncertainty": 0.249199,
+        "ece": 0.015024,
+        "sharpness_sd": 0.080577
+      },
+      "6 stack": {
+        "n": 6680,
+        "brier": 0.242413,
+        "mean_p": 0.535541,
+        "observed": 0.528293,
+        "in_the_large": 0.007247,
+        "intercept": -0.036187,
+        "slope": 1.045121,
+        "intercept_ci": [-0.091891, 0.016453],
+        "slope_ci": [0.893866, 1.20348],
+        "reliability": 0.000336,
+        "resolution": 0.006933,
+        "uncertainty": 0.249199,
+        "ece": 0.015357,
+        "sharpness_sd": 0.079199
+      }
+    },
+    "Jun on": {
+      "home record": {
+        "n": 12755,
+        "brier": 0.242831,
+        "mean_p": 0.533,
+        "observed": 0.531478,
+        "in_the_large": 0.001522,
+        "intercept": 0.027493,
+        "slope": 0.735297,
+        "intercept_ci": [-0.010465, 0.064263],
+        "slope_ci": [0.659604, 0.812308],
+        "reliability": 0.000897,
+        "resolution": 0.006816,
+        "uncertainty": 0.249009,
+        "ece": 0.025761,
+        "sharpness_sd": 0.110674
+      },
+      "production": {
+        "n": 12755,
+        "brier": 0.241274,
+        "mean_p": 0.523907,
+        "observed": 0.531478,
+        "in_the_large": -0.007571,
+        "intercept": 0.027311,
+        "slope": 1.043647,
+        "intercept_ci": [-0.011885, 0.062997],
+        "slope_ci": [0.942362, 1.14351],
+        "reliability": 0.000225,
+        "resolution": 0.007651,
+        "uncertainty": 0.249009,
+        "ece": 0.012247,
+        "sharpness_sd": 0.085027
+      },
+      "Test A": {
+        "n": 12755,
+        "brier": 0.240625,
+        "mean_p": 0.523443,
+        "observed": 0.531478,
+        "in_the_large": -0.008035,
+        "intercept": 0.039059,
+        "slope": 0.937256,
+        "intercept_ci": [0.002854, 0.074173],
+        "slope_ci": [0.84885, 1.020337],
+        "reliability": 0.000294,
+        "resolution": 0.008244,
+        "uncertainty": 0.249009,
+        "ece": 0.015427,
+        "sharpness_sd": 0.098072
+      },
+      "1 pitcher prior": {
+        "n": 12755,
+        "brier": 0.240537,
+        "mean_p": 0.523556,
+        "observed": 0.531478,
+        "in_the_large": -0.007922,
+        "intercept": 0.038495,
+        "slope": 0.938742,
+        "intercept_ci": [0.001778, 0.073223],
+        "slope_ci": [0.856001, 1.025613],
+        "reliability": 0.000426,
+        "resolution": 0.008396,
+        "uncertainty": 0.249009,
+        "ece": 0.018154,
+        "sharpness_sd": 0.098405
+      },
+      "2 tuned settings": {
+        "n": 12755,
+        "brier": 0.240271,
+        "mean_p": 0.531613,
+        "observed": 0.531478,
+        "in_the_large": 0.000135,
+        "intercept": -0.000405,
+        "slope": 0.998726,
+        "intercept_ci": [-0.036098, 0.03827],
+        "slope_ci": [0.905127, 1.095626],
+        "reliability": 0.000107,
+        "resolution": 0.008632,
+        "uncertainty": 0.249009,
+        "ece": 0.008979,
+        "sharpness_sd": 0.093619
+      },
+      "4 runs model": {
+        "n": 12755,
+        "brier": 0.241286,
+        "mean_p": 0.528188,
+        "observed": 0.531478,
+        "in_the_large": -0.00329,
+        "intercept": 0.013344,
+        "slope": 1.002624,
+        "intercept_ci": [-0.024049, 0.049329],
+        "slope_ci": [0.902641, 1.106517],
+        "reliability": 0.000096,
+        "resolution": 0.0075,
+        "uncertainty": 0.249009,
+        "ece": 0.007582,
+        "sharpness_sd": 0.087745
+      },
+      "5 Marcel seed": {
+        "n": 12755,
+        "brier": 0.240739,
+        "mean_p": 0.523269,
+        "observed": 0.531478,
+        "in_the_large": -0.008209,
+        "intercept": 0.046901,
+        "slope": 0.857287,
+        "intercept_ci": [0.009662, 0.08604],
+        "slope_ci": [0.775508, 0.938977],
+        "reliability": 0.000409,
+        "resolution": 0.008241,
+        "uncertainty": 0.249009,
+        "ece": 0.015194,
+        "sharpness_sd": 0.106887
+      },
+      "5 carry-regression": {
+        "n": 12755,
+        "brier": 0.240694,
+        "mean_p": 0.523267,
+        "observed": 0.531478,
+        "in_the_large": -0.008211,
+        "intercept": 0.044342,
+        "slope": 0.885899,
+        "intercept_ci": [0.009681, 0.083316],
+        "slope_ci": [0.806457, 0.980094],
+        "reliability": 0.000299,
+        "resolution": 0.008329,
+        "uncertainty": 0.249009,
+        "ece": 0.013831,
+        "sharpness_sd": 0.103495
+      },
+      "6 stack": {
+        "n": 12755,
+        "brier": 0.240332,
+        "mean_p": 0.534595,
+        "observed": 0.531478,
+        "in_the_large": 0.003117,
+        "intercept": -0.011369,
+        "slope": 0.987994,
+        "intercept_ci": [-0.052016, 0.026214],
+        "slope_ci": [0.895431, 1.080076],
+        "reliability": 0.000226,
+        "resolution": 0.008421,
+        "uncertainty": 0.249009,
+        "ece": 0.011908,
+        "sharpness_sd": 0.094235
+      }
+    },
+    "postseason": {
+      "home record": {
+        "n": 318,
+        "brier": 0.248095,
+        "mean_p": 0.540179,
+        "observed": 0.518868,
+        "in_the_large": 0.021311,
+        "intercept": -0.072919,
+        "slope": 0.916493,
+        "intercept_ci": [-0.355539, 0.203553],
+        "slope_ci": [-0.227618, 2.082589],
+        "reliability": 0.011084,
+        "resolution": 0.012514,
+        "uncertainty": 0.249644,
+        "ece": 0.076626,
+        "sharpness_sd": 0.048878
+      },
+      "production": {
+        "n": 318,
+        "brier": 0.248235,
+        "mean_p": 0.527637,
+        "observed": 0.518868,
+        "in_the_large": 0.008769,
+        "intercept": -0.017239,
+        "slope": 0.835192,
+        "intercept_ci": [-0.295384, 0.244038],
+        "slope_ci": [-0.379139, 2.150847],
+        "reliability": 0.009207,
+        "resolution": 0.011823,
+        "uncertainty": 0.249644,
+        "ece": 0.087866,
+        "sharpness_sd": 0.046452
+      },
+      "Test A": {
+        "n": 318,
+        "brier": 0.249429,
+        "mean_p": 0.528353,
+        "observed": 0.518868,
+        "in_the_large": 0.009485,
+        "intercept": 0.014171,
+        "slope": 0.536502,
+        "intercept_ci": [-0.23743, 0.267886],
+        "slope_ci": [-0.393715, 1.626599],
+        "reliability": 0.008503,
+        "resolution": 0.010617,
+        "uncertainty": 0.249644,
+        "ece": 0.079559,
+        "sharpness_sd": 0.054999
+      },
+      "1 pitcher prior": {
+        "n": 318,
+        "brier": 0.249663,
+        "mean_p": 0.528195,
+        "observed": 0.518868,
+        "in_the_large": 0.009327,
+        "intercept": 0.019009,
+        "slope": 0.497068,
+        "intercept_ci": [-0.247293, 0.260022],
+        "slope_ci": [-0.512849, 1.646726],
+        "reliability": 0.008944,
+        "resolution": 0.010625,
+        "uncertainty": 0.249644,
+        "ece": 0.07455,
+        "sharpness_sd": 0.053316
+      },
+      "2 tuned settings": {
+        "n": 318,
+        "brier": 0.249791,
+        "mean_p": 0.535957,
+        "observed": 0.518868,
+        "in_the_large": 0.017089,
+        "intercept": 0.000924,
+        "slope": 0.51395,
+        "intercept_ci": [-0.284555, 0.277825],
+        "slope_ci": [-0.44464, 1.783211],
+        "reliability": 0.012985,
+        "resolution": 0.014395,
+        "uncertainty": 0.249644,
+        "ece": 0.090634,
+        "sharpness_sd": 0.051855
+      },
+      "4 runs model": {
+        "n": 318,
+        "brier": 0.249113,
+        "mean_p": 0.533492,
+        "observed": 0.518868,
+        "in_the_large": 0.014624,
+        "intercept": -0.00955,
+        "slope": 0.629535,
+        "intercept_ci": [-0.271767, 0.255199],
+        "slope_ci": [-0.398406, 1.763052],
+        "reliability": 0.008349,
+        "resolution": 0.009938,
+        "uncertainty": 0.249644,
+        "ece": 0.070873,
+        "sharpness_sd": 0.052283
+      },
+      "5 Marcel seed": {
+        "n": 318,
+        "brier": 0.249172,
+        "mean_p": 0.52849,
+        "observed": 0.518868,
+        "in_the_large": 0.009622,
+        "intercept": 0.01023,
+        "slope": 0.567557,
+        "intercept_ci": [-0.237868, 0.243388],
+        "slope_ci": [-0.290036, 1.570482],
+        "reliability": 0.010689,
+        "resolution": 0.012256,
+        "uncertainty": 0.249644,
+        "ece": 0.071162,
+        "sharpness_sd": 0.059193
+      },
+      "5 carry-regression": {
+        "n": 318,
+        "brier": 0.250116,
+        "mean_p": 0.52862,
+        "observed": 0.518868,
+        "in_the_large": 0.009752,
+        "intercept": 0.025806,
+        "slope": 0.429861,
+        "intercept_ci": [-0.22165, 0.267777],
+        "slope_ci": [-0.489835, 1.433627],
+        "reliability": 0.010485,
+        "resolution": 0.012126,
+        "uncertainty": 0.249644,
+        "ece": 0.08413,
+        "sharpness_sd": 0.05887
+      },
+      "6 stack": {
+        "n": 318,
+        "brier": 0.250069,
+        "mean_p": 0.538977,
+        "observed": 0.518868,
+        "in_the_large": 0.020109,
+        "intercept": -0.001067,
+        "slope": 0.485576,
+        "intercept_ci": [-0.280923, 0.249246],
+        "slope_ci": [-0.511343, 1.564632],
+        "reliability": 0.018551,
+        "resolution": 0.019734,
+        "uncertainty": 0.249644,
+        "ece": 0.12196,
+        "sharpness_sd": 0.056004
+      }
+    }
+  },
+  "per_season": {
+    "home record": [
+      {
+        "season": 2018,
+        "intercept": 0.006448,
+        "slope": 0.66968,
+        "in_the_large": 0.010148
+      },
+      {
+        "season": 2019,
+        "intercept": 0.037873,
+        "slope": 0.771873,
+        "in_the_large": -0.003645
+      },
+      {
+        "season": 2021,
+        "intercept": 0.007518,
+        "slope": 0.683746,
+        "in_the_large": 0.013864
+      },
+      {
+        "season": 2022,
+        "intercept": 0.032888,
+        "slope": 0.651173,
+        "in_the_large": 0.004022
+      },
+      {
+        "season": 2023,
+        "intercept": 0.007664,
+        "slope": 0.586648,
+        "in_the_large": 0.010563
+      },
+      {
+        "season": 2024,
+        "intercept": 0.044418,
+        "slope": 0.545775,
+        "in_the_large": -0.00273
+      },
+      {
+        "season": 2025,
+        "intercept": 0.132681,
+        "slope": 0.489414,
+        "in_the_large": -0.022677
+      },
+      {
+        "season": 2026,
+        "intercept": 0.040274,
+        "slope": 0.450732,
+        "in_the_large": 0.011576
+      }
+    ],
+    "production": [
+      {
+        "season": 2018,
+        "intercept": -0.009258,
+        "slope": 1.239219,
+        "in_the_large": -0.003301
+      },
+      {
+        "season": 2019,
+        "intercept": 0.008751,
+        "slope": 1.152306,
+        "in_the_large": -0.005519
+      },
+      {
+        "season": 2021,
+        "intercept": 0.056293,
+        "slope": 1.060121,
+        "in_the_large": -0.015034
+      },
+      {
+        "season": 2022,
+        "intercept": 0.025047,
+        "slope": 1.107633,
+        "in_the_large": -0.008514
+      },
+      {
+        "season": 2023,
+        "intercept": -0.003705,
+        "slope": 0.935732,
+        "in_the_large": 0.002347
+      },
+      {
+        "season": 2024,
+        "intercept": -0.014173,
+        "slope": 1.042493,
+        "in_the_large": 0.00248
+      },
+      {
+        "season": 2025,
+        "intercept": 0.091544,
+        "slope": 0.826314,
+        "in_the_large": -0.018403
+      },
+      {
+        "season": 2026,
+        "intercept": 0.013317,
+        "slope": 1.032914,
+        "in_the_large": -0.004047
+      }
+    ],
+    "Test A": [
+      {
+        "season": 2018,
+        "intercept": 0.004657,
+        "slope": 1.11019,
+        "in_the_large": -0.003593
+      },
+      {
+        "season": 2019,
+        "intercept": 0.019439,
+        "slope": 1.061413,
+        "in_the_large": -0.005947
+      },
+      {
+        "season": 2021,
+        "intercept": 0.061541,
+        "slope": 1.00786,
+        "in_the_large": -0.015048
+      },
+      {
+        "season": 2022,
+        "intercept": 0.037262,
+        "slope": 1.003474,
+        "in_the_large": -0.009028
+      },
+      {
+        "season": 2023,
+        "intercept": 0.005987,
+        "slope": 0.842545,
+        "in_the_large": 0.001976
+      },
+      {
+        "season": 2024,
+        "intercept": -0.005826,
+        "slope": 0.952029,
+        "in_the_large": 0.002511
+      },
+      {
+        "season": 2025,
+        "intercept": 0.091518,
+        "slope": 0.837506,
+        "in_the_large": -0.018576
+      },
+      {
+        "season": 2026,
+        "intercept": 0.019276,
+        "slope": 0.966934,
+        "in_the_large": -0.003926
+      }
+    ],
+    "1 pitcher prior": [
+      {
+        "season": 2018,
+        "intercept": 0.004067,
+        "slope": 1.118513,
+        "in_the_large": -0.003622
+      },
+      {
+        "season": 2019,
+        "intercept": 0.023119,
+        "slope": 1.030583,
+        "in_the_large": -0.006159
+      },
+      {
+        "season": 2021,
+        "intercept": 0.060896,
+        "slope": 1.004524,
+        "in_the_large": -0.014791
+      },
+      {
+        "season": 2022,
+        "intercept": 0.040206,
+        "slope": 0.980619,
+        "in_the_large": -0.009235
+      },
+      {
+        "season": 2023,
+        "intercept": 0.005963,
+        "slope": 0.838062,
+        "in_the_large": 0.002096
+      },
+      {
+        "season": 2024,
+        "intercept": -0.004664,
+        "slope": 0.930293,
+        "in_the_large": 0.002737
+      },
+      {
+        "season": 2025,
+        "intercept": 0.087942,
+        "slope": 0.855705,
+        "in_the_large": -0.01802
+      },
+      {
+        "season": 2026,
+        "intercept": 0.022418,
+        "slope": 0.933055,
+        "in_the_large": -0.003893
+      }
+    ],
+    "2 tuned settings": [
+      {
+        "season": 2018,
+        "intercept": -0.085881,
+        "slope": 1.270586,
+        "in_the_large": 0.010804
+      },
+      {
+        "season": 2019,
+        "intercept": -0.009548,
+        "slope": 1.041289,
+        "in_the_large": 0.001121
+      },
+      {
+        "season": 2021,
+        "intercept": 0.021355,
+        "slope": 1.091999,
+        "in_the_large": -0.007806
+      },
+      {
+        "season": 2022,
+        "intercept": 0.002938,
+        "slope": 1.041961,
+        "in_the_large": -0.001898
+      },
+      {
+        "season": 2023,
+        "intercept": -0.023226,
+        "slope": 0.870919,
+        "in_the_large": 0.009347
+      },
+      {
+        "season": 2024,
+        "intercept": -0.034628,
+        "slope": 0.959431,
+        "in_the_large": 0.009593
+      },
+      {
+        "season": 2025,
+        "intercept": 0.055553,
+        "slope": 0.922882,
+        "in_the_large": -0.011179
+      },
+      {
+        "season": 2026,
+        "intercept": -0.012863,
+        "slope": 1.001966,
+        "in_the_large": 0.003078
+      }
+    ],
+    "4 runs model": [
+      {
+        "season": 2018,
+        "intercept": -0.096585,
+        "slope": 1.288529,
+        "in_the_large": 0.012322
+      },
+      {
+        "season": 2019,
+        "intercept": -0.033535,
+        "slope": 1.233238,
+        "in_the_large": 0.001375
+      },
+      {
+        "season": 2021,
+        "intercept": 0.006264,
+        "slope": 1.091238,
+        "in_the_large": -0.004465
+      },
+      {
+        "season": 2022,
+        "intercept": 0.00951,
+        "slope": 1.015966,
+        "in_the_large": -0.002734
+      },
+      {
+        "season": 2023,
+        "intercept": 0.000881,
+        "slope": 0.819907,
+        "in_the_large": 0.004088
+      },
+      {
+        "season": 2024,
+        "intercept": 0.004496,
+        "slope": 0.96515,
+        "in_the_large": -0.00039
+      },
+      {
+        "season": 2025,
+        "intercept": 0.088532,
+        "slope": 0.936373,
+        "in_the_large": -0.020158
+      },
+      {
+        "season": 2026,
+        "intercept": 0.018727,
+        "slope": 0.888662,
+        "in_the_large": -0.0017
+      }
+    ],
+    "5 Marcel seed": [
+      {
+        "season": 2018,
+        "intercept": 0.014826,
+        "slope": 1.019203,
+        "in_the_large": -0.003958
+      },
+      {
+        "season": 2019,
+        "intercept": 0.030812,
+        "slope": 0.948538,
+        "in_the_large": -0.006239
+      },
+      {
+        "season": 2021,
+        "intercept": 0.072502,
+        "slope": 0.891474,
+        "in_the_large": -0.015082
+      },
+      {
+        "season": 2022,
+        "intercept": 0.044726,
+        "slope": 0.931091,
+        "in_the_large": -0.009215
+      },
+      {
+        "season": 2023,
+        "intercept": 0.016451,
+        "slope": 0.742783,
+        "in_the_large": 0.001448
+      },
+      {
+        "season": 2024,
+        "intercept": 0.004118,
+        "slope": 0.854562,
+        "in_the_large": 0.00227
+      },
+      {
+        "season": 2025,
+        "intercept": 0.09948,
+        "slope": 0.762273,
+        "in_the_large": -0.018835
+      },
+      {
+        "season": 2026,
+        "intercept": 0.032738,
+        "slope": 0.832265,
+        "in_the_large": -0.004066
+      }
+    ],
+    "5 carry-regression": [
+      {
+        "season": 2018,
+        "intercept": 0.004943,
+        "slope": 1.107424,
+        "in_the_large": -0.003598
+      },
+      {
+        "season": 2019,
+        "intercept": 0.024661,
+        "slope": 1.010651,
+        "in_the_large": -0.006091
+      },
+      {
+        "season": 2021,
+        "intercept": 0.068137,
+        "slope": 0.939114,
+        "in_the_large": -0.015094
+      },
+      {
+        "season": 2022,
+        "intercept": 0.04898,
+        "slope": 0.888444,
+        "in_the_large": -0.009362
+      },
+      {
+        "season": 2023,
+        "intercept": 0.014546,
+        "slope": 0.754714,
+        "in_the_large": 0.00173
+      },
+      {
+        "season": 2024,
+        "intercept": 0.002095,
+        "slope": 0.869272,
+        "in_the_large": 0.002463
+      },
+      {
+        "season": 2025,
+        "intercept": 0.09645,
+        "slope": 0.789858,
+        "in_the_large": -0.018688
+      },
+      {
+        "season": 2026,
+        "intercept": 0.028051,
+        "slope": 0.877088,
+        "in_the_large": -0.003956
+      }
+    ],
+    "6 stack": [
+      {
+        "season": 2018,
+        "intercept": -0.077931,
+        "slope": 1.263224,
+        "in_the_large": 0.009499
+      },
+      {
+        "season": 2019,
+        "intercept": -0.031807,
+        "slope": 1.07197,
+        "in_the_large": 0.005275
+      },
+      {
+        "season": 2021,
+        "intercept": 0.0132,
+        "slope": 1.05869,
+        "in_the_large": -0.005032
+      },
+      {
+        "season": 2022,
+        "intercept": -0.014171,
+        "slope": 1.026878,
+        "in_the_large": 0.002511
+      },
+      {
+        "season": 2023,
+        "intercept": -0.036187,
+        "slope": 0.828953,
+        "in_the_large": 0.014524
+      },
+      {
+        "season": 2024,
+        "intercept": -0.04587,
+        "slope": 0.932891,
+        "in_the_large": 0.013317
+      },
+      {
+        "season": 2025,
+        "intercept": 0.050783,
+        "slope": 0.902808,
+        "in_the_large": -0.009235
+      },
+      {
+        "season": 2026,
+        "intercept": -0.019047,
+        "slope": 0.975913,
+        "in_the_large": 0.005436
+      }
+    ]
+  }
+}

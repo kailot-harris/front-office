@@ -80,6 +80,13 @@ DM_COVERAGE_EXTRACTORS <- list(
       if (length(d)) max(d) else NA_character_
     }
   ),
+  # Rotation & Bullpen (front-office#290): latest regular-season game date in the content.
+  "rotation_bullpen.json" = list(
+    field = "through_date",
+    fn = function(j) {
+      if (.dm_is_ymd(j$through_date)) substr(j$through_date, 1L, 10L) else NA_character_
+    }
+  ),
   "player_leaders.json" = list(
     field = "through_date",
     fn = function(j) {
@@ -121,6 +128,7 @@ DM_COVERAGE_EXTRACTORS <- list(
 DM_DESCRIPTIONS <- list(
   "cbt_payroll_sheet.json"           = "Team payrolls and competitive balance (luxury) tax tiers (Payroll & Cap page).",
   "clutch_leverage_metrics.json"     = "Batter and pitcher performance in high-leverage moments (True Clutch Index page).",
+  "coaching_staffs.json"             = "Each club's manager and coaching staff, manager records and measured in-game tendencies (Coaching page).",
   "forecast_ledger.json"             = "Pre-game home-win forecasts for each game with the result, next to two simple baselines (Four-Model Scoreboard).",
   "landing_digest.json"              = "League summary for the site's landing page: today's and yesterday's games, the model's record and biggest movers.",
   "matchups_index.json"              = "Index of game matchup files by week, with the model's pick accuracy so far (Matchups page).",
@@ -130,19 +138,23 @@ DM_DESCRIPTIONS <- list(
   "playoff_series_matchups.json"     = "Playoff series matchups and simulated series outcomes (Playoff Simulator page).",
   "projections_diagnostics.json"     = "Forecast accuracy grading against actual results (Diagnostics page).",
   "projections_models_metadata.json" = "Descriptions and settings of the forecast models.",
-  "projections_postseason_ops.json"  = "Simulated postseason bracket and bullpen workload status (Postseason & Bullpen page).",
+  "projections_postseason_ops.json"  = "Simulated postseason bracket and bullpen workload status (Postseason and Rotation & Bullpen pages).",
   "projections_season_players.json"  = "Player season projections (Player Ratings & Projections page).",
+  "projections_season_players.standard_scores.json" = "Percentile and z-score metadata for the player season projections (Players page; ZS-1 sidecar, front-office#385).",
+  "rotation_bullpen.json"            = "Starting rotation, bullpen roles and when relievers were used, and lineups by batting slot and position for one regular season (Rotation & Bullpen page).",
   "projections_season_teams.json"    = "Team season projections from the season simulation: projected wins, playoff and title chances (Season Standings page).",
   "spatial_index.json"               = "List of players with Statcast spatial data, with sample sizes (Spatial Analytics page).",
   "statcast_spatial_analytics.json"  = "Statcast spray charts, strike-zone, pitch movement and defensive positioning summaries (Spatial Analytics page).",
+  "teams_index.json"                 = "List of MLB teams with their abbreviations and names, for choosing teams to follow (My Teams).",
   "variant_comparison.json"          = "Side-by-side results of alternative model versions (Model Variants page).",
   "visual_media_index.json"          = "Index of charts and animations (Visual Gallery page).",
-  "world_series.json"                = "World Series schedule, games and results (Postseason & Bullpen page)."
+  "world_series.json"                = "World Series schedule, games and results (Postseason page)."
 )
 
 DM_NOT_GAME_DATED <- c(
   "cbt_payroll_sheet.json"           = "payroll / luxury-tax sheet; no game dates in content",
   "clutch_leverage_metrics.json"     = "season-aggregate leverage metrics; no per-game dates in content",
+  "coaching_staffs.json"             = "coaching staff listings and season-aggregate manager records; no per-game dates in content",
   "matchups_index.json"              = "index of week ranges (start/end of the calendar week), not played-game dates; game dates live in matchups/week-NN.json",
   "offseason_monitor.json"           = "off-season transaction monitor; dates are transactions/milestones, not games",
   "player_dna_profiles.json"         = "player profile catalog; no game dates in content",
@@ -151,9 +163,11 @@ DM_NOT_GAME_DATED <- c(
   "projections_models_metadata.json" = "model metadata catalog; no game dates in content",
   "projections_postseason_ops.json"  = "postseason odds aggregates; no game dates in content",
   "projections_season_players.json"  = "player projection table; no game dates in content",
+  "projections_season_players.standard_scores.json" = "percentile and z-score metadata for the projection table; no game dates in content",
   "projections_season_teams.json"    = "team projection table; no game dates in content",
   "spatial_index.json"               = "index of per-player spatial files; no game dates in content",
   "statcast_spatial_analytics.json"  = "season-aggregate Statcast spatial metrics; no game dates in content",
+  "teams_index.json"                 = "team list (abbreviations and names); no game dates in content",
   "variant_comparison.json"          = "per-variant grading of the season's games; month labels only, no game dates in content",
   "visual_media_index.json"          = "media inventory (per-item build stamps); content carries no game date"
 )

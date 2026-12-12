@@ -71,7 +71,7 @@ describe('wallRank time pressure', () => {
     expect(at({ period: 5, clockSec: 600 }).timePressure).toBeCloseTo(TIME_PRESSURE_WEIGHT, 10);
   });
 
-  it('breaks a tie between two even games in favour of the later one', () => {
+  it('breaks a tie between two even games in favor of the later one', () => {
     const early = at({ period: 1, clockSec: 900 });
     const late = at({ period: 4, clockSec: 30 });
     expect(late.score).toBeGreaterThan(early.score);

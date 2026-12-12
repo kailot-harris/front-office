@@ -1,8 +1,9 @@
 # ==============================================================================
 # CI for NBA Analytics
 #
-# Two independent jobs, because the repo is two codebases, plus a `changes` job
-# that skips either one on a pull request that cannot affect it (see below):
+# Two independent jobs, because the repo is two codebases, plus a quick-checks
+# job (`changes`) that runs the fabrication guard and the front-office gates 5/6
+# and skips either main job on a change that cannot affect it (see below):
 #
 #   web  - the Next.js app. Delegates to `npm test`, i.e. web/scripts/run-test-suite.mjs,
 #          which already runs typecheck -> lint -> vitest(node) -> vitest(components)
@@ -35,34 +36,50 @@
 # ==============================================================================
 name: CI
 
-# CI does not run on pushes to main, with one exception noted at the push
-# trigger below. Nearly every change reaches main through a
-# pull request that has already run this workflow, and the scheduled data
-# publishes are gated locally before they are committed, so the post-merge run
-# only repeated work. Use workflow_dispatch to check main on demand.
+# Two tiers (front-office#306). A pull request runs the PR tier: desktop only,
+# the browser smoke, layout and axe specs (PR_TIER_SPECS) on core routes plus
+# the routes it changed, and a feature spec only when the PR changes that
+# spec's routes or the spec (FEATURE_SPEC_ROUTES, web/tests/e2e/routes.ts).
+# To run the full tier on a branch, dispatch this workflow on it. A push
+# to main that changes web code, the nightly run and a dispatch run the full
+# tier. The scheduled data publishes (web/public/**) are gated locally before
+# they are committed, so they do not trigger a push run.
 on:
   pull_request:
   workflow_dispatch:
-  # Nightly full run of main (front-office#306). A pull request runs the
-  # browser smoke and axe specs on core routes only (E2E_SCOPE below); this run
-  # covers every route, and it is the only run that saves the node_modules
-  # cache, which pull requests restore (a PR cannot restore another PR's cache).
+    inputs:
+      e2e_scope:
+        description: "Browser spec scope: full (every route and check) or core (what a pull request that changes no route runs; use it to time the PR tier)"
+        type: choice
+        options: [full, core]
+        default: full
+  # Nightly full run of main (front-office#306). It and the push runs on main
+  # are what save the node_modules and Next build caches, which pull requests
+  # restore (a PR cannot restore another PR's cache).
   schedule:
     - cron: '23 9 * * *'
-  # The one push that does run CI: a change to the R dependency list on main.
-  # A pull request can restore caches saved on main but not ones saved by
-  # another pull request, so the R library cache has to be saved from main for
-  # later pull requests to reuse it. The list changes rarely.
+  # Pushes to main run CI for two things:
+  # - web code (not the published data under web/public): the full web tier,
+  #   which is what catches a full-tier failure that a pull request skipped.
+  # - the R dependency list. A pull request can restore caches saved on main
+  #   but not ones saved by another pull request, so the R library cache has
+  #   to be saved from main for later pull requests to reuse it.
+  # The quick-checks job classifies the push like a pull request, so a web
+  # push skips the R job and a dependency-list push runs both.
   push:
     branches: [ main ]
     paths:
       - '.github/r-dependencies.txt'
+      - 'web/**'
+      - '!web/public/**'
 
-# A new push to a PR makes the in-flight run obsolete. Manually dispatched runs
-# are left to finish.
+# A new push to a PR makes the in-flight run obsolete, and so does a new push to
+# main: the newer main run tests every change the older one would have. The
+# event is in the group so a push to main never cancels the nightly run.
+# Manually dispatched and nightly runs are left to finish.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ci-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
 
 permissions:
   contents: read
@@ -75,31 +92,53 @@ permissions:
 # and each step carries its own limit, which is what bounds the actual run.
 # Keep a healthy job's run under the hook's 60-minute stale-lock age.
 jobs:
-  # Works out which side of the repo a pull request touched, so `web` and `r`
-  # run only when they can be affected (front-office#302). The rules are in
-  # .github/scripts/ci-changes.sh; when in doubt a path runs both jobs.
+  # One job for every quick check, so a pull request takes a runner and a
+  # host lock slot once for them instead of three times (front-office#306).
+  # Measured over the 20 pull request runs before this change, each of the
+  # three separate jobs (changed areas, fabrication guard, gates 5/6) did
+  # 5-30 s of work but waited a median 2.4-4.2 min for the host lock, plus
+  # the wait for a free runner (front-office docs/ci-runner-host.md §7,
+  # "Tiny jobs wait on the lock too"). The checks are separate steps, so a
+  # failure still names the check; each runs even if an earlier one failed.
+  #
+  # The changed-areas step works out which side of the repo a pull request
+  # touched, so `web` and `r` run only when they can be affected
+  # (front-office#302). The rules are in .github/scripts/ci-changes.sh; when in
+  # doubt a path runs both jobs.
   #
   # The filter is job-level on purpose. A workflow-level `paths:` filter makes a
   # PR report zero checks, and tools/merge_when_green.sh refuses those; a job
-  # skipped by `if:` reports as skipped, which it accepts. Push and dispatch
+  # skipped by `if:` reports as skipped, which it accepts. Dispatch and nightly
   # runs skip the diff and run everything.
   #
-  # On a pull_request event the checkout is GitHub's merge commit, so with
-  # fetch-depth 2 its first parent is the base branch tip and the diff between
-  # them is exactly what the PR changes.
+  # On a pull_request event the checkout is GitHub's merge commit, so its first
+  # parent is the base branch tip and the diff between them is exactly what the
+  # PR changes. On a push to main the diff is from the previous tip.
   changes:
-    name: Detect changed areas
+    name: Quick checks (changed areas, fabrication guard, front-office gates 5/6)
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 180
     outputs:
+      # 'true' once the changed-areas step has run. web and r read this, not
+      # the job result, so a failed guard step does not throw the
+      # classification away.
+      classified: ${{ steps.classify.outputs.classified }}
       web: ${{ steps.classify.outputs.web }}
       r: ${{ steps.classify.outputs.r }}
       app_paths: ${{ steps.classify.outputs.app_paths }}
+    defaults:
+      run:
+        working-directory: nba
     steps:
+      # The ledger check compares the file with up to 20 first-parent commits
+      # before HEAD (append-only rule); 30 is what the aggregator's deploy uses.
+      # The repo is checked out under nba/ so the fabrication guard, run from
+      # the workspace root, sees the same layout it always has.
       - uses: actions/checkout@v4
         timeout-minutes: 10
         with:
-          fetch-depth: 2
+          path: nba
+          fetch-depth: 30
 
       - name: Test the classifier
         timeout-minutes: 5
@@ -110,38 +149,38 @@ jobs:
         timeout-minutes: 5
         env:
           EVENT_NAME: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
         run: |
-          if [ "$EVENT_NAME" != "pull_request" ]; then
-            printf 'web=true\nr=true\n' | tee -a "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          # An empty list (diff failed) makes the classifier run both jobs.
-          changed="$(git diff --name-only HEAD^1 HEAD || true)"
+          case "$EVENT_NAME" in
+            pull_request)
+              # An empty list (diff failed) makes the classifier run both jobs.
+              changed="$(git diff --name-only HEAD^1 HEAD || true)" ;;
+            push)
+              changed=""
+              if [ -n "$BEFORE" ] && git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+                changed="$(git diff --name-only "$BEFORE" HEAD || true)"
+              fi ;;
+            *)
+              printf 'web=true\nr=true\nclassified=true\n' | tee -a "$GITHUB_OUTPUT"
+              exit 0 ;;
+          esac
           echo "Changed paths:"
           printf '%s\n' "$changed" | sed 's/^/  /'
           printf '%s\n' "$changed" | bash .github/scripts/ci-changes.sh | tee -a "$GITHUB_OUTPUT"
-          # Changed files under web/app, space-separated, for the web job's
-          # route tiering (web/tests/e2e/routes.ts, front-office#306).
-          echo "app_paths=$(printf '%s\n' "$changed" | grep '^web/app/' | tr '\n' ' ')" | tee -a "$GITHUB_OUTPUT"
+          # Changed files under web/app and web/tests/e2e and the Playwright config, space-separated, for
+          # the web job's route tiering (web/tests/e2e/routes.ts, front-office#306).
+          echo "app_paths=$(printf '%s\n' "$changed" | grep -E '^web/(app/|tests/e2e/|playwright\.config\.ts$)' | tr '\n' ' ')" | tee -a "$GITHUB_OUTPUT"
+          echo "classified=true" >> "$GITHUB_OUTPUT"
 
-  # The front-office site runs tools/check_fabrication_idioms.mjs on every
-  # sport's R code before it deploys, so code that trips it blocks the whole
-  # site's deploy after it reaches main here. This job runs the same guard, with
-  # the same allowlist, on the pull request, so the failure shows up before the
-  # merge. If a flagged line is a reviewed structural constant or test value,
-  # add an entry to tools/fabrication_guard_allowlist.json in front-office first;
-  # this job reads that file from front-office main.
-  fabrication-guard:
-    name: Fabrication guard (front-office)
-    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
-    timeout-minutes: 180
-    steps:
-      - uses: actions/checkout@v4
-        timeout-minutes: 10
-        with:
-          path: nba
-
-      - name: Check out the guard from front-office
+      # The front-office site runs tools/check_fabrication_idioms.mjs on every
+      # sport's R code before it deploys, so code that trips it blocks the whole
+      # site's deploy after it reaches main here. This step runs the same guard,
+      # with the same allowlist, on the pull request, so the failure shows up
+      # before the merge. If a flagged line is a reviewed structural constant or
+      # test value, add an entry to tools/fabrication_guard_allowlist.json in
+      # front-office first; this step reads that file from front-office main.
+      - name: Check out the fabrication guard from front-office
+        if: ${{ !cancelled() }}
         timeout-minutes: 10
         uses: actions/checkout@v4
         with:
@@ -150,35 +189,63 @@ jobs:
           sparse-checkout: tools
 
       - uses: actions/setup-node@v4
+        if: ${{ !cancelled() }}
         timeout-minutes: 10
         with:
           node-version: 22
 
       # The guard lists every scanned file before its result; show only the result.
-      - name: Run the fabrication guard
+      - name: Fabrication guard (front-office)
+        if: ${{ !cancelled() }}
         timeout-minutes: 5
+        working-directory: ${{ github.workspace }}
         run: |
           set -o pipefail
           node _front-office/tools/check_fabrication_idioms.mjs --root . 2>&1 | grep -vE '^\s*\[(SCAN|EXCLUDED)\]'
 
+      # The aggregator's deploy runs front-office's forecast-ledger check (gate 5)
+      # and Win Probability Added check (gate 6) over every sport, and a failure
+      # in one sport blocks the deploy for all four (front-office#357). These
+      # steps run the same two checks on this repo's committed files, from the
+      # copies vendored in tools/fo-contract-checks/ (pinned commit and sha256s
+      # in its manifest.json; --check fails on an edited copy).
+      # tools/publish_web.R runs them before each publish as assertion V.
+      - name: Verify the vendored check files against their manifest
+        if: ${{ !cancelled() }}
+        timeout-minutes: 5
+        run: node tools/fo-contract-checks/sync.mjs --check
+
+      - name: Forecast ledger check (gate 5)
+        if: ${{ !cancelled() }}
+        timeout-minutes: 5
+        run: node tools/fo-contract-checks/scripts/forecast_ledger_check.mjs --sport nba --repo .
+
+      - name: Win Probability Added check (gate 6)
+        if: ${{ !cancelled() }}
+        timeout-minutes: 5
+        run: node tools/fo-contract-checks/scripts/wpa_check.mjs --sport nba --repo .
+
   web:
     name: Web suite
     needs: changes
-    # Runs unless `changes` succeeded and said web is untouched. If `changes`
-    # itself fails, this still runs: a false skip is worse than a slow run.
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.web == 'true') }}
+    # Runs unless the changed-areas step ran and said web is untouched. If it
+    # did not run, this still runs: a false skip is worse than a slow run.
+    if: ${{ !cancelled() && (needs.changes.outputs.classified != 'true' || needs.changes.outputs.web == 'true') }}
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 180
-    # The NBA and NFL self-hosted runners share one machine, so each repo's
-    # Playwright server needs its own port; two suites on the default 3100
-    # collide and the second fails with "port already used" (NBA 3101, NFL 3102).
+    # Every sport's self-hosted runners share one machine, and NBA has two, so
+    # two NBA web suites can run at once. A fixed port per repo (3101) let the
+    # second fail with "port already used" and run zero browser tests
+    # (NBA_analytics#481, 2026-12-11). The ports are picked free at run time
+    # in "Pick free ports" below, not set here: a job-level env value would
+    # override what that step writes to GITHUB_ENV.
     env:
-      E2E_PORT: '3101'
       # front-office#306: a pull request runs the browser smoke and axe specs on
-      # the core routes plus the routes it changed; dispatch and nightly runs
-      # cover every route. If `changes` failed there is no list of changed
-      # files, so the run falls back to every route.
-      E2E_SCOPE: ${{ github.event_name == 'pull_request' && needs.changes.result == 'success' && 'core' || 'full' }}
+      # the core routes plus the routes it changed; push, dispatch and nightly
+      # runs cover every route. If the changed-areas step did not run there is
+      # no list of changed files, so the run falls back to every route. A
+      # dispatch can ask for the core scope to time the PR tier.
+      E2E_SCOPE: ${{ ((github.event_name == 'pull_request' && needs.changes.outputs.classified == 'true') || inputs.e2e_scope == 'core') && 'core' || 'full' }}
       E2E_CHANGED_APP_PATHS: ${{ needs.changes.outputs.app_paths }}
     defaults:
       run:
@@ -222,12 +289,68 @@ jobs:
           path: web/node_modules
           key: ${{ steps.node-modules.outputs.cache-primary-key }}
 
+      # The Next build cache (webpack's compiled modules). With it `next build`
+      # reuses unchanged modules: a warm build measured 38 s against 60 s cold
+      # (front-office#306). Restored from the latest main run; saved, like
+      # node_modules, only outside pull requests, after a green suite.
+      - name: Restore the Next build cache
+        id: next-cache
+        timeout-minutes: 10
+        uses: actions/cache/restore@v4
+        with:
+          path: web/.next/cache
+          key: next-cache-${{ runner.os }}-node22-${{ hashFiles('web/package-lock.json') }}-${{ github.sha }}
+          restore-keys: |
+            next-cache-${{ runner.os }}-node22-${{ hashFiles('web/package-lock.json') }}-
+
       # No Playwright browser cache (front-office#306): the browser persists in
       # the self-hosted runner's ~/.cache/ms-playwright, so the install below is
       # a quick no-op, and saving the cache cost minutes per pull request.
+      # Ask the OS for two free loopback ports (export server and fixture server),
+      # so a second NBA suite, a sibling repo's suite or a server left behind by
+      # a cancelled run can never hold ours. A port could in theory be taken in
+      # the minutes between this step and the suite; Playwright then fails loudly
+      # and the zero-tests floor turns the stage red.
+      - name: Pick free ports
+        timeout-minutes: 2
+        run: |
+          node -e '
+            const net = require("net");
+            const pick = () => new Promise((res, rej) => {
+              const s = net.createServer();
+              s.on("error", rej);
+              s.listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => res(p)); });
+            });
+            (async () => {
+              const a = await pick();
+              let b = await pick();
+              while (b === a) b = await pick();
+              console.log(`E2E_PORT=${a}`);
+              console.log(`E2E_FIXTURE_PORT=${b}`);
+            })().catch((e) => { console.error(e); process.exit(1); });
+          ' | tee -a "$GITHUB_ENV"
+
+      # apt only when Chromium cannot start (front-office#444). `--with-deps`
+      # ran apt-get on every job, and every sport's runners share one desktop:
+      # 5 of the last 60 failed NBA web suites died here on the apt/dpkg lock
+      # (held by another job's apt-get, by dpkg or by unattended-upgrades) or on
+      # the package cache two apt runs left corrupted. The host already has
+      # Chromium's libraries, so on self-hosted runners the probe below starts
+      # Chromium and apt is skipped. If a Playwright update needs a library the
+      # host lacks, the probe fails and the step installs it, as before. Hosted
+      # runners start clean, so they always install.
       - name: Install Playwright Chromium
         timeout-minutes: 15
-        run: npx playwright install --with-deps chromium
+        env:
+          RUNNER_KIND: ${{ runner.environment }}
+        run: |
+          npx playwright install chromium
+          if [ "$RUNNER_KIND" = "self-hosted" ] &&
+             node -e 'require("@playwright/test").chromium.launch().then((b) => b.close()).catch((e) => { console.error(e.message.split("\n")[0]); process.exit(1); })'; then
+            echo "Chromium starts with this host's libraries; apt not needed."
+          else
+            npx playwright install-deps chromium
+          fi
 
       # The suite's own exit code is the gate: a failure listed in
       # known-issues.json is reported as KNOWN and tolerated, anything else is a
@@ -236,6 +359,15 @@ jobs:
       - name: Run the web test suite
         timeout-minutes: 30
         run: npm test
+
+      - name: Save the Next build cache
+        if: success() && github.event_name != 'pull_request'
+        timeout-minutes: 10
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with:
+          path: web/.next/cache
+          key: ${{ steps.next-cache.outputs.cache-primary-key }}
 
       - name: Publish the suite summary
         timeout-minutes: 5
@@ -264,7 +396,7 @@ jobs:
     name: R pipeline tests
     needs: changes
     # Same rule as `web`, for the R side.
-    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.r == 'true') }}
+    if: ${{ !cancelled() && (needs.changes.outputs.classified != 'true' || needs.changes.outputs.r == 'true') }}
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 180
     env:

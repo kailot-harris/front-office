@@ -18,15 +18,21 @@ import {
   VariantComparison,
 } from './types';
 import type { PlayerLeadersPayload } from './playerLeadersTypes';
+import type { StandardScoresBlock } from '@/components/fo-shared/standardScores';
+import type { PlayerWpaFile } from './wpaTypes';
 import type { DeterrencePayload } from './defenceDeterrence';
 import type { RushIndex } from './rusherLanes';
 import type { CoverageIndex } from './coverageDefenders';
 import type { MomentumPayload } from './momentumTypes';
 import type { MomentumMethodologyPayload } from './momentumMethodologyTypes';
-import { parseLiveWpModel, type LiveWpModel } from './live/situationWp';
+import { parseLiveWpModel, type LiveWpModel } from '@/components/fo-shared/live/wp/nflSituationWp';
 import { parseLiveQbRosters, type LiveQbRosters } from './live/qbChange';
 import type { AccountabilityGameInput } from './live/accountability';
 import { seasonLinesFromExport, type SeasonLine } from './live/hotCold';
+import type { PostseasonDataset } from './postseason/types';
+import type { DefensePageData } from './defense/types';
+import { buildDefensePageData } from './defense/view';
+import type { OffseasonDataset } from './offseason/types';
 
 function readJsonFile<T>(filename: string): T {
   const filePath = path.join(process.cwd(), 'public', 'data', filename);
@@ -64,6 +70,17 @@ export function getPlayerLeaders(): PlayerLeadersPayload | null {
   }
 }
 
+// Season Win Probability Added (front-office#400). A missing or unreadable file shows an
+// "unavailable" note on /players instead of failing the build.
+export function getPlayerWpa(): PlayerWpaFile | null {
+  try {
+    return readJsonFile<PlayerWpaFile>('player_wpa.json');
+  } catch (error) {
+    console.error('Error reading player_wpa.json:', error);
+    return null;
+  }
+}
+
 // Momentum Board (NFL_analytics#226). A missing or unreadable file shows an
 // "unavailable" note on /momentum instead of failing the build.
 export function getMomentumBoard(): MomentumPayload | null {
@@ -90,6 +107,25 @@ export function getQbProfiles(): QbProfile[] {
   return readJsonFile<QbProfile[]>('player_qb_profiles.json');
 }
 
+/**
+ * A standard_scores block (front-office#386): from a sidecar
+ * (`<name>.standard_scores.json`, for files whose top level is an array) or from the
+ * file itself. Null when the file or its block is missing: cells then show values only.
+ */
+export function getStandardScoresBlock(filename: string): StandardScoresBlock | null {
+  try {
+    const doc = readJsonFile<{ standard_scores?: StandardScoresBlock | null }>(filename);
+    return doc && typeof doc === 'object' && doc.standard_scores ? doc.standard_scores : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The QB table's percentile and z-score rules (player_qb_profiles.standard_scores.json). */
+export function getQbProfileScores(): StandardScoresBlock | null {
+  return getStandardScoresBlock('player_qb_profiles.standard_scores.json');
+}
+
 export function getDiagnosticsData(): DiagnosticsDataset {
   return readJsonFile<DiagnosticsDataset>('model_diagnostics.json');
 }
@@ -106,8 +142,22 @@ export function getVisualMediaIndex(): VisualMediaItem[] {
   return readJsonFile<VisualMediaItem[]>('visual_media_index.json');
 }
 
+/** The real playoff bracket (front-office#287); null until export_postseason.R has written it. */
+export function getPostseason(): PostseasonDataset | null {
+  const filePath = path.join(process.cwd(), 'public', 'data', 'postseason.json');
+  if (!fs.existsSync(filePath)) return null;
+  return readJsonFile<PostseasonDataset>('postseason.json');
+}
+
 export function getCoachingProfiles(): CoachingDataset {
   return readJsonFile<CoachingDataset>('coaching_profiles.json');
+}
+
+/** The Offseason page's data (front-office#292); null until export_offseason.R has written it. */
+export function getOffseason(): OffseasonDataset | null {
+  const filePath = path.join(process.cwd(), 'public', 'data', 'offseason.json');
+  if (!fs.existsSync(filePath)) return null;
+  return readJsonFile<OffseasonDataset>('offseason.json');
 }
 
 export function getSalaryCapData(): SalaryCapDataset {
@@ -149,6 +199,23 @@ export function getCoverageIndex(): CoverageIndex | null {
     console.error('Error reading coverage/coverage_index.json:', error);
     return null;
   }
+}
+
+// NFL Defense page (front-office#292): composed from four files the pipeline already
+// publishes (player_leaders.json, coverage/coverage_index.json, defence/defence_deterrence.json,
+// team_epa_profiles.json). A missing file leaves its section empty; null only when all four are missing.
+export function getDefensePageData(): DefensePageData | null {
+  const optional = <T>(filename: string): T | null => {
+    const filePath = path.join(process.cwd(), 'public', 'data', filename);
+    if (!fs.existsSync(filePath)) return null;
+    return readJsonFile<T>(filename);
+  };
+  const leaders = optional<PlayerLeadersPayload>('player_leaders.json');
+  const coverage = optional<CoverageIndex>('coverage/coverage_index.json');
+  const deterrence = optional<DeterrencePayload>('defence/defence_deterrence.json');
+  const epa = optional<TeamEpaProfile[]>('team_epa_profiles.json');
+  if (!leaders && !coverage && !deterrence && !epa) return null;
+  return buildDefensePageData(leaders, coverage, deterrence, epa);
 }
 
 export function getPassingMetadata(): PassingMetadata {

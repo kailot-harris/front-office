@@ -117,6 +117,14 @@
 #      every payload is a builder change, not a gate change, and is left as
 #      follow-up.
 #
+#   V  aggregator gates 5 and 6 (front-office#357) - runs front-office's
+#      forecast-ledger check and Win Probability Added check, vendored in
+#      tools/fo-contract-checks/ with a sha256 manifest, on this checkout. A
+#      failing forecast_ledger.json, or failing player_wpa.json / wpa_games/,
+#      is put back to its last committed version and everything else
+#      publishes (non-fatal); a restored file that still fails, an edited
+#      vendored copy or a missing node is FATAL. See the assertion's header.
+#
 # ONE DEPLOY PATH
 # ---------------
 # This file commits and pushes NBA_analytics and NOTHING ELSE. It does not
@@ -149,6 +157,9 @@
 # R FAILS (no mutation): point it at the contract fixtures, which the
 #   synthetic-data guard rejects:
 #     Rscript -e "source('tools/publish_web.R'); print(.assert_rotation_files('web/tests/fixtures/rotations')\$summary)"
+#
+# V on the committed files (read-only when restore = FALSE):
+#     Rscript -e "source('tools/publish_web.R'); print(.assert_fo_contract_checks(.pw_repo_root(), restore = FALSE)\$summary)"
 #
 # F's parser, on one real file:
 #     Rscript -e "source('tools/publish_web.R'); print(.pw_payload_generated_at(WEB_JSON_MATCHUPS_SLATES))"
@@ -1203,6 +1214,210 @@ if (!dir.exists(WEB_MEDIA_DIR)) dir.create(WEB_MEDIA_DIR, recursive = TRUE)
 }
 
 # ------------------------------------------------------------------------------
+# ASSERTION V - the aggregator's forecast-ledger and WPA checks
+# (front-office gates 5 and 6, front-office#357).
+#
+# The aggregator's deploy runs scripts/forecast_ledger_check.mjs (gate 5) and
+# scripts/wpa_check.mjs (gate 6) over all four sports, and either one failing
+# blocks the deploy for every sport. V runs the same two scripts on this
+# checkout first, so a bad file is stopped here instead:
+#   * forecast_ledger.json fails -> it is put back to its last committed
+#     version (`git checkout HEAD -- <that file>`), the rest publishes;
+#   * player_wpa.json or anything in wpa_games/ fails -> player_wpa.json and
+#     wpa_games/ are put back the same way (files new since HEAD are removed),
+#     the rest publishes.
+# The rejected files are copied to cache/fo_contract_rejected/<time>/ first, so
+# nothing the pipeline wrote is lost. The check then runs again on the restored
+# files; if they still fail, V is FATAL and nothing is published rather than
+# push a file known to be bad. A restored file is passed to A, F and H as
+# "kept" (like the cap sheet), so its older stamp does not block the publish.
+#
+# The scripts are vendored, not fetched: tools/fo-contract-checks/ holds
+# byte-for-byte copies at one front-office commit, with sha256s in its
+# manifest.json. V refuses to run an edited copy (FATAL), and it is FATAL when
+# node is missing: not checking is not the same as passing.
+#
+# Dry runs never touch the working tree: a failing check is reported as
+# "would restore" (non-fatal) and the restored version is not re-checked.
+# V runs before the data manifest refresh so the manifest describes the files
+# that are actually published. Lettered V (vendored) because A-I, L and R are
+# taken.
+# ------------------------------------------------------------------------------
+.PW_FO_CHECKS_DIR <- file.path(PROJECT_DIR, "tools", "fo-contract-checks")
+
+# One entry per aggregator check: the script, the paths it judges (relative to
+# the repo root) and the top-level payload names A/F/H skip once restored.
+.PW_FO_CHECKS <- list(
+  list(key = "ledger", label = "forecast ledger (gate 5)",
+       script = "scripts/forecast_ledger_check.mjs",
+       paths = "web/public/data/forecast_ledger.json",
+       kept = "forecast_ledger.json"),
+  list(key = "wpa", label = "Win Probability Added (gate 6)",
+       script = "scripts/wpa_check.mjs",
+       paths = c("web/public/data/player_wpa.json", "web/public/data/wpa_games"),
+       kept = "player_wpa.json")
+)
+
+.pw_v_result <- function(pass, fatal, summary, detail, restored = character(0), kept = character(0)) {
+  list(id = "V", name = "aggregator forecast-ledger + WPA checks (gates 5/6, front-office#357)",
+       pass = pass, fatal = fatal, summary = summary, detail = detail,
+       restored = restored, kept = kept)
+}
+
+# Problems with the vendored copies, one line each; empty means every file
+# matches tools/fo-contract-checks/manifest.json.
+.pw_fo_vendor_problems <- function(dir = .PW_FO_CHECKS_DIR) {
+  mpath <- file.path(dir, "manifest.json")
+  if (!file.exists(mpath)) return(sprintf("%s is absent", mpath))
+  m <- tryCatch(jsonlite::fromJSON(mpath, simplifyVector = FALSE), error = function(e) NULL)
+  if (is.null(m) || !is.list(m$files) || !length(m$files)) return("manifest.json lists no files")
+  needed <- vapply(.PW_FO_CHECKS, function(ch) ch$script, character(1))
+  out <- sprintf("%s: not listed in manifest.json", setdiff(needed, names(m$files)))
+  for (f in names(m$files)) {
+    p <- file.path(dir, f)
+    if (!file.exists(p)) { out <- c(out, sprintf("%s: missing", f)); next }
+    got <- unname(as.character(tools::sha256sum(p)))
+    if (!identical(got, as.character(m$files[[f]]$sha256))) {
+      out <- c(out, sprintf("%s: sha256 %s does not match manifest.json (edited copy?)", f, got))
+    }
+  }
+  out
+}
+
+.pw_fo_run_check <- function(node, script, repo_root, previous_base = "") {
+  if (nzchar(previous_base)) {
+    old <- Sys.getenv("FORECAST_LEDGER_PREVIOUS_BASE", NA)
+    Sys.setenv(FORECAST_LEDGER_PREVIOUS_BASE = previous_base)
+    on.exit(if (is.na(old)) Sys.unsetenv("FORECAST_LEDGER_PREVIOUS_BASE")
+            else Sys.setenv(FORECAST_LEDGER_PREVIOUS_BASE = old), add = TRUE)
+  }
+  out <- suppressWarnings(system2(node, c(shQuote(script), "--sport", "nba", "--repo", shQuote(repo_root)),
+                                  stdout = TRUE, stderr = TRUE))
+  st <- attr(out, "status")
+  list(status = if (is.null(st)) 0L else as.integer(st),
+       out = if (is.null(out)) character(0) else as.character(out))
+}
+
+# Rejected copies live in the repo's own logs/ folder (gitignored) and are kept
+# 30 days (owner decision 2026-12-11, front-office#357; the same rule in all
+# four sports).
+.PW_FO_REJECTED_KEEP_DAYS <- 30L
+
+# Delete stamp folders (YYYYmmdd-HHMMSS) under `root` older than `keep_days`.
+# Only folders whose name parses as a stamp are touched. Returns their names.
+.pw_fo_prune_rejected <- function(root, keep_days = .PW_FO_REJECTED_KEEP_DAYS, now = Sys.time()) {
+  if (!dir.exists(root)) return(character(0))
+  dirs <- list.dirs(root, recursive = FALSE, full.names = TRUE)
+  when <- as.POSIXct(basename(dirs), format = "%Y%m%d-%H%M%S", tz = "")
+  old <- dirs[!is.na(when) & as.numeric(difftime(now, when, units = "days")) > keep_days]
+  for (d in old) unlink(d, recursive = TRUE)
+  basename(old)
+}
+
+# Put `rels` back to HEAD: copy what is there now into `quarantine`, check out
+# the HEAD version of each path, and remove files that are new since HEAD (a
+# path absent from HEAD is removed outright). Touches nothing outside `rels`.
+.pw_fo_restore <- function(repo_root, rels, quarantine) {
+  detail <- character(0)
+  for (rel in rels) {
+    p <- file.path(repo_root, rel)
+    if (file.exists(p)) {
+      dest <- file.path(quarantine, dirname(rel))
+      dir.create(dest, recursive = TRUE, showWarnings = FALSE)
+      file.copy(p, dest, recursive = TRUE, overwrite = TRUE)
+    }
+    in_head <- .pw_git(repo_root, c("ls-tree", "-r", "--name-only", "HEAD", "--", rel))
+    if (!in_head$ok) return(list(ok = FALSE, detail = c(detail, sprintf("    [BLOCK]   git ls-tree failed for %s", rel))))
+    if (length(in_head$out[nzchar(in_head$out)])) {
+      co <- .pw_git(repo_root, c("checkout", "HEAD", "--", rel))
+      if (!co$ok) {
+        return(list(ok = FALSE, detail = c(detail, sprintf("    [BLOCK]   git checkout HEAD -- %s failed: %s",
+                                                           rel, paste(co$out, collapse = " ")))))
+      }
+      detail <- c(detail, sprintf("    [RESTORED] %s (last committed version)", rel))
+    } else {
+      detail <- c(detail, sprintf("    [RESTORED] %s (not in HEAD: removed)", rel))
+    }
+    extra <- .pw_git(repo_root, c("ls-files", "--others", "--exclude-standard", "--", rel))
+    new_files <- if (extra$ok) extra$out[nzchar(extra$out)] else character(0)
+    if (length(new_files)) {
+      file.remove(file.path(repo_root, new_files))
+      detail <- c(detail, sprintf("    [RESTORED] removed %d file(s) under %s that are not in HEAD",
+                                  length(new_files), rel))
+    }
+  }
+  list(ok = TRUE, detail = c(detail, sprintf("    [KEPT]    rejected copies saved under %s", quarantine)))
+}
+
+.assert_fo_contract_checks <- function(repo_root, restore = TRUE,
+                                       checks_dir = .PW_FO_CHECKS_DIR,
+                                       node = unname(Sys.which("node")),
+                                       quarantine_root = file.path(PROJECT_DIR, "logs", "fo_contract_rejected"),
+                                       previous_base = Sys.getenv("FORECAST_LEDGER_PREVIOUS_BASE", "")) {
+  if (is.na(repo_root)) {
+    return(.pw_v_result(FALSE, TRUE, "no git repo - cannot run the checks",
+                        "    [BLOCK]   could not resolve a git repository for the working directory"))
+  }
+  if (!nzchar(node)) {
+    return(.pw_v_result(FALSE, TRUE, "node is not on PATH - cannot verify",
+                        "    [BLOCK]   the aggregator's checks are Node scripts; install Node 22"))
+  }
+  vendor <- .pw_fo_vendor_problems(checks_dir)
+  if (length(vendor)) {
+    return(.pw_v_result(FALSE, TRUE, "vendored check files do not match their manifest - cannot verify",
+                        c(paste0("    [BLOCK]   ", vendor),
+                          "    [BLOCK]   re-pin with `node tools/fo-contract-checks/sync.mjs <front-office sha>`")))
+  }
+  stamp <- format(Sys.time(), "%Y%m%d-%H%M%S")
+  detail <- character(0); restored <- character(0); kept <- character(0)
+  states <- character(0); fatal <- FALSE
+  if (isTRUE(restore)) {
+    pruned <- .pw_fo_prune_rejected(quarantine_root)
+    if (length(pruned)) {
+      detail <- c(detail, sprintf("    [PRUNED]  %d rejected-copy folder(s) older than %d days under %s",
+                                  length(pruned), .PW_FO_REJECTED_KEEP_DAYS, quarantine_root))
+    }
+  }
+  show <- function(lines) paste0("      ", utils::head(lines[nzchar(trimws(lines))], 12))
+  for (ch in .PW_FO_CHECKS) {
+    script <- file.path(checks_dir, ch$script)
+    first <- .pw_fo_run_check(node, script, repo_root, previous_base)
+    if (first$status == 0L) {
+      states[ch$key] <- "ok"
+      detail <- c(detail, sprintf("    [OK]      %s", ch$label))
+      next
+    }
+    detail <- c(detail, sprintf("    [FAILED]  %s (exit %d):", ch$label, first$status), show(first$out))
+    if (!isTRUE(restore)) {
+      states[ch$key] <- "would restore"
+      detail <- c(detail, sprintf("    [DRY RUN] a live run would restore %s to HEAD and publish the rest",
+                                  paste(ch$paths, collapse = " + ")))
+      next
+    }
+    rs <- .pw_fo_restore(repo_root, ch$paths, file.path(quarantine_root, stamp))
+    detail <- c(detail, rs$detail)
+    if (!isTRUE(rs$ok)) { states[ch$key] <- "restore failed"; fatal <- TRUE; next }
+    again <- .pw_fo_run_check(node, script, repo_root, previous_base)
+    if (again$status == 0L) {
+      states[ch$key] <- "restored"
+      restored <- c(restored, ch$paths); kept <- c(kept, ch$kept)
+      detail <- c(detail, sprintf("    [OK]      %s passes on the restored files; publishing everything else", ch$label))
+    } else {
+      states[ch$key] <- "restored copy fails"
+      fatal <- TRUE
+      detail <- c(detail, sprintf("    [BLOCK]   %s still fails on the restored files (exit %d):", ch$label, again$status),
+                  show(again$out))
+    }
+  }
+  pass <- all(states == "ok")
+  summary <- paste(sprintf("%s %s", c(ledger = "ledger", wpa = "WPA")[names(states)], states), collapse = "; ")
+  if (fatal) summary <- paste0(summary, " - BLOCKED rather than push a file known to fail")
+  else if (length(restored)) summary <- paste0(summary, " (non-fatal: last committed version kept, the rest publishes)")
+  else if (!pass) summary <- paste0(summary, " (non-fatal on a dry run; nothing was changed)")
+  .pw_v_result(pass, fatal, summary, detail, restored, kept)
+}
+
+# ------------------------------------------------------------------------------
 # ASSERTION I - SHAP coverage for prior-history games (NBA_analytics#279).
 #
 # Using only the uncommitted web/public/data/ files, verifies that every game
@@ -1762,6 +1977,14 @@ PW_MANIFEST_REL <- "web/public/data/data_manifest.json"
     body <- c(body, "", sprintf("#### %s: first lines of output", ch$id), "", fence(head(detail, 15)))
     if (length(detail) > 15) body <- c(body, sprintf("(%d more line(s) in the local log)", length(detail) - 15))
   }
+  # V restoring a file is not fatal, but the issue should still say it happened.
+  for (ch in Filter(function(ch) identical(ch$id, "V") && !isTRUE(ch$pass) && !isTRUE(ch$fatal), result$checks)) {
+    body <- c(body, "", "### Kept at the last committed version (non-fatal)", "",
+              sprintf("- **%s** (%s): %s", ch$id, ch$name, ch$summary))
+    detail <- trimws(as.character(unlist(ch$detail)), which = "right")
+    detail <- detail[nzchar(trimws(detail))]
+    if (length(detail)) body <- c(body, "", fence(head(detail, 15)))
+  }
   warns <- as.character(unlist(result$stage_warnings))
   body <- c(body, "", sprintf("### Stage warnings (%d in the run window%s)", length(warns),
                               if (length(warns) > 5) ", first 5 shown" else ""), "")
@@ -1961,21 +2184,26 @@ publish_web <- function(dry_run = TRUE,
   }
 
   synced_media <- .pw_sync_media(dry_run = dry_run)
+  # V first: on a live run it may put the ledger or WPA files back to HEAD, and
+  # the manifest refresh and every later assertion must see the restored files.
+  fo_checks <- .assert_fo_contract_checks(repo_root, restore = !dry_run)
+  kept <- unique(c(.pw_kept_files(log_lines), fo_checks$kept))
   .pw_refresh_manifest(dry_run, schedule_path = CACHE_MATCHUPS_SCHEDULE(season))
 
   checks <- list(
-    .assert_mtime_freshness(run_start, .pw_kept_files(log_lines)),
+    .assert_mtime_freshness(run_start, kept),
     .assert_slate_agreement(season),
     .assert_nonempty_diff(repo_root),
     .assert_publish_branch(repo_root, publish_branch),
     .assert_log_scan(log_lines, fail_on_exporter_warnings),
-    .assert_payload_provenance(run_start, .pw_kept_files(log_lines)),
+    .assert_payload_provenance(run_start, kept),
     .assert_web_contracts(skip_contracts),
     .assert_manifest_and_coverage(WEB_DATA_DIR, schedule_path = CACHE_MATCHUPS_SCHEDULE(season),
-                                  kept = .pw_kept_files(log_lines)),
+                                  kept = kept),
     .assert_lifecycle(WEB_DATA_DIR),
     .assert_shap_coverage(WEB_DATA_DIR),
-    .assert_rotation_files(file.path(WEB_DATA_DIR, "rotations"))
+    .assert_rotation_files(file.path(WEB_DATA_DIR, "rotations")),
+    fo_checks
   )
 
   passed  <- vapply(checks, function(ch) isTRUE(ch$pass), logical(1))
@@ -2008,6 +2236,13 @@ publish_web <- function(dry_run = TRUE,
   cat(sprintf("  commit message   : %s\n", commit_message))
   cat(sprintf("  push sequence    : commit -> fetch + rebase onto origin -> push NBA_analytics %s (deploy belongs to the aggregator's sync-sports.yml)\n",
               publish_branch))
+
+  if (length(fo_checks$restored)) {
+    cat(sprintf("  restored to HEAD : %s (assertion V; the rest publishes)\n",
+                paste(fo_checks$restored, collapse = ", ")))
+    message(sprintf(">>> [WARN] publish_web: assertion V - %s failed the aggregator's check; restored the last committed version, publishing the rest.",
+                    paste(fo_checks$restored, collapse = ", ")))
+  }
 
   cat("\n-- Verdict -----------------------------------------------------\n")
   if (blocked) {
@@ -2042,6 +2277,8 @@ publish_web <- function(dry_run = TRUE,
     lifecycle_pass = isTRUE(checks[[9]]$pass),
     rotation_failures = checks[[5]]$rotation_failures,
     rotations_pass = isTRUE(checks[[11]]$pass),
+    fo_contract_pass = isTRUE(fo_checks$pass),
+    fo_contract_restored = fo_checks$restored,
     checks = checks, published = FALSE, steps = list()
   )
 

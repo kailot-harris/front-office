@@ -13,8 +13,34 @@ updates:
         patterns:
           - "next"
           - "eslint-config-next"
+      # vitest, its coverage plugin and jest-dom pin each other as peers, so a
+      # bump of one alone cannot install: `npm ci` stops on ERESOLVE before any
+      # test runs (front-office#444: 4 of the last 60 failed web suites, on
+      # the vitest 5.1 and jest-dom 8.0 bumps). One group, one pull request.
+      vitest:
+        patterns:
+          - "vitest"
+          - "@vitest/*"
+          - "@testing-library/jest-dom"
+      # Everything else: one pull request a week for all minor and patch
+      # bumps, so each bump does not take its own run on the shared CI
+      # desktop (28 single-package pull requests were open across the four
+      # sport repos on 2026-12-11). A package matched by a group above stays
+      # in that group. Majors still come one at a time.
+      minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
     ignore:
       - dependency-name: "next"
         versions: ["!=14.2.35"]
       - dependency-name: "eslint-config-next"
         versions: ["!=14.2.35"]
+      # eslint-config-next 14.2.35 (pinned above with next) accepts eslint 7 or
+      # 8 only, so eslint 9+ cannot install while next stays on 14
+      # (front-office#444: the eslint 10.15 and 10.16 bumps both stopped at
+      # `npm ci`). Drop this when next moves to a version that accepts it.
+      - dependency-name: "eslint"
+        update-types: ["version-update:semver-major"]

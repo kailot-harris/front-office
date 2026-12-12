@@ -1,0 +1,10 @@
+{
+  "_comment": "Sport list for the shared flow layer (front-office#429, epic #419; owner decision 2026-12-11: 'Y, three flags'). A sport gets Replay and live win probability only when all three flags are true (sports.js replayReady). modelPresent: its win-probability model is in shared-ui/live/wp. archivesPresent: its flow archives are published (<sport>/web/public/data/flow). matchCheckPassed: the sport runs on this layer and tools/flow_match_check.mjs passes for it; set only by that sport's move (NBA #430, NFL #431, WNBA #432, MLB #434). tools/test_sport_list.mjs checks every flag against the repo. The landing page reads this file from #435.",
+  "schema_version": 1,
+  "sports": {
+    "nba": { "modelPresent": true, "archivesPresent": true, "matchCheckPassed": false, "issue": "kailot-harris/front-office#430" },
+    "nfl": { "modelPresent": true, "archivesPresent": true, "matchCheckPassed": false, "issue": "kailot-harris/front-office#431" },
+    "wnba": { "modelPresent": true, "archivesPresent": true, "matchCheckPassed": false, "issue": "kailot-harris/front-office#432" },
+    "mlb": { "modelPresent": true, "archivesPresent": false, "matchCheckPassed": false, "issue": "kailot-harris/front-office#434" }
+  }
+}

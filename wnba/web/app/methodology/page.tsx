@@ -2,6 +2,41 @@ import React from 'react';
 import { Metadata } from 'next';
 import { GlossaryTerm } from '@/components/GlossaryTerm';
 import { MethodologyPage, MethodologySection, MethodologyLink } from '@/components/MethodologyNotes';
+import { LiveWpMethodology } from '@/components/LiveWpMethodology';
+import { loadLiveWpValidation } from '@/lib/liveWpValidation';
+import fs from 'fs';
+import path from 'path';
+import { StandardScoresMethodology, type StandardScoresMethodologyData } from '@/components/StandardScoresMethodology';
+import type { StandardScoresBlock } from '@/components/fo-shared/standardScores';
+import type { PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
+
+function readDataJson<T>(file: string): T | null {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'data', file), 'utf-8')) as T;
+  } catch (error) {
+    console.error(`Error reading ${file}:`, error);
+    return null;
+  }
+}
+
+/**
+ * The published ZS-1 blocks of the Players hub (front-office#384): the leader cards'
+ * (player_leaders.json) and the sidecars of the projections, Clutch and Defense files.
+ * Read at build time; null when none is published (the section is then left out).
+ */
+function getStandardScores(): StandardScoresMethodologyData | null {
+  const sidecar = (file: string) =>
+    readDataJson<{ standard_scores?: StandardScoresBlock }>(file)?.standard_scores ?? null;
+  const leaders = readDataJson<PlayerLeadersPayload>('player_leaders.json');
+  const data: StandardScoresMethodologyData = {
+    leaders: leaders ? { cards: leaders.cards ?? [], block: leaders.standard_scores ?? null } : null,
+    projections: sidecar('projections_season_players.standard_scores.json'),
+    clutch: sidecar('clutch_leverage_metrics.standard_scores.json'),
+    defense: sidecar('defensive_metrics.standard_scores.json'),
+  };
+  if (!data.leaders?.block && !data.projections && !data.clutch && !data.defense) return null;
+  return data;
+}
 
 export const metadata: Metadata = {
   title: 'Methodology',
@@ -14,12 +49,14 @@ const SUB_PAGES: { href: string; label: string }[] = [
   { href: '/variants/methodology/', label: 'Variants' },
   { href: '/clutch/methodology/', label: 'Clutch' },
   { href: '/defense/methodology/', label: 'Defense' },
-  { href: '/bracket-2026/methodology/', label: '2026 Bracket' },
+  { href: '/postseason/methodology/', label: 'Postseason' },
   { href: '/offseason/methodology/', label: 'Offseason Monitor' },
   { href: '/coaches/methodology/', label: 'Coaches' },
 ];
 
 export default function MethodologyHubPage() {
+  const liveWp = loadLiveWpValidation();
+  const standardScores = getStandardScores();
   return (
     <MethodologyPage
       title="Methodology"
@@ -74,6 +111,12 @@ export default function MethodologyHubPage() {
         </p>
       </MethodologySection>
 
+      {standardScores && (
+        <MethodologySection id="standard-scores" title="Percentiles, z-scores and outliers">
+          <StandardScoresMethodology data={standardScores} />
+        </MethodologySection>
+      )}
+
       <MethodologySection id="shots" title="Shots">
         <p>
           Dynamic half-court spatial analytics: Empirical Bayes shrinkage, Binomial z-scores, and thermal hot/cold
@@ -98,6 +141,10 @@ export default function MethodologyHubPage() {
           <br />
           Vertical: Paint Anchor &amp; Rebound Engine ⟵ Perimeter Guard
         </p>
+      </MethodologySection>
+
+      <MethodologySection id="win-probability" title="In-game win probability">
+        <LiveWpMethodology v={liveWp} />
       </MethodologySection>
 
       <MethodologySection id="gallery" title="Gallery">

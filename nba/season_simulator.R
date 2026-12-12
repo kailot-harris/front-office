@@ -94,6 +94,9 @@ NBA_TEAMS <- tibble::tribble(
   30L,      "CHA", "Hornets",       "East",      "Southeast"
 )
 
+# Schedule loading and the 1,230-win conservation rule (R/season_schedule.R).
+source(file.path("R", "season_schedule.R"))
+
 # Standard abbreviation normalizer
 normalize_abbr <- function(abbr) {
   recode <- c(
@@ -140,29 +143,15 @@ real_sched_path <- if (exists("CACHE_MATCHUPS_SCHEDULE")) {
   get_cache_file(sprintf("matchups_schedule_%d.rds", CURR_SEASON))
 }
 if (file.exists(real_sched_path)) {
-  rs <- readRDS(real_sched_path)
-  if ("season_type" %in% names(rs)) rs <- rs[rs$season_type == 2, , drop = FALSE]
-  rs <- rs[!duplicated(rs$game_id), , drop = FALSE]
-  h_abbr <- vapply(as.character(rs$home_abbreviation), normalize_abbr, character(1))
-  a_abbr <- vapply(as.character(rs$away_abbreviation), normalize_abbr, character(1))
-  real_df <- data.frame(
-    home = match(h_abbr, NBA_TEAMS$team),
-    away = match(a_abbr, NBA_TEAMS$team),
-    completed = as.logical(rs$status_type_completed) %in% TRUE,
-    home_score = suppressWarnings(as.numeric(rs$home_score)),
-    away_score = suppressWarnings(as.numeric(rs$away_score))
-  )
-  real_df <- real_df[!is.na(real_df$home) & !is.na(real_df$away), , drop = FALSE]
-  real_df$completed <- real_df$completed & !is.na(real_df$home_score) & !is.na(real_df$away_score)
-  real_df$home_won  <- ifelse(real_df$completed, real_df$home_score > real_df$away_score, NA)
-  # Accept only a full schedule (the NBA Cup can leave a team at 80-82 listed games).
-  per_team <- table(factor(c(real_df$home, real_df$away), levels = 1:n_teams))
-  if (nrow(real_df) >= 1200 && all(per_team >= 80)) {
-    schedule_df <- real_df[, c("home", "away", "completed", "home_won")]
+  # R/season_schedule.R keeps only standings games (regular season, type STD) and
+  # stops if any team is listed for more than 82 of them (2026-12-09: the NBA Cup
+  # final put SAS and BOS at 83 and the league total at 1,231 wins).
+  built <- build_season_schedule(readRDS(real_sched_path), NBA_TEAMS$team, normalize_abbr)
+  if (identical(built$status, "ok")) {
+    schedule_df <- built$schedule
     schedule_source <- "REAL_SCHEDULE"
   } else {
-    message(sprintf(">>> [WARN] Real schedule incomplete (%d games, min %d per team); using balanced fallback.",
-                    nrow(real_df), min(per_team)))
+    message(sprintf(">>> [WARN] %s; using balanced fallback.", built$message))
   }
 } else {
   message(sprintf(">>> [WARN] %s missing; using balanced fallback schedule.", real_sched_path))
@@ -610,41 +599,8 @@ simulate_season_playoffs <- function(team_wins, team_ratings, east_idx, west_idx
   )
 }
 
-# Games not yet on the schedule. The NBA Cup leaves games unassigned: two per team
-# until its group stage ends, then one for each knockout-round team until the
-# bracket is set. Those games are between teams that are short of 82, so each
-# simulated season pairs the short teams' open games at random and plays them at a
-# neutral site with both teams' ratings: every win has a matching loss and the
-# league total stays at 1,230. Playing them against an average opponent instead
-# added wins with no matching losses; once only the knockout teams (the Cup's
-# stronger teams) were short, the league total ran about 0.3 to 0.6 wins high.
-# An odd number of open games leaves one, which is played against an average
-# opponent (its only fallback).
-# Returns a 30 x n_sims integer matrix of wins from those games.
-simulate_unscheduled_games <- function(ratings, n_sims,
-                                       listed = table(factor(c(schedule_df$home, schedule_df$away),
-                                                             levels = seq_len(n_teams)))) {
-  extra <- matrix(0L, nrow = n_teams, ncol = n_sims)
-  n_missing <- pmax(82L - as.integer(listed), 0L)
-  slots <- rep(seq_len(n_teams), n_missing)
-  if (!length(slots)) return(extra)
-  n_pairs <- length(slots) %/% 2L
-  for (s in seq_len(n_sims)) {
-    perm <- slots[sample(length(slots))]
-    if (n_pairs > 0) {
-      a <- perm[seq(1L, 2L * n_pairs, by = 2L)]
-      b <- perm[seq(2L, 2L * n_pairs, by = 2L)]
-      a_won <- runif(n_pairs) < pnorm((ratings[a] - ratings[b]) / MARGIN_SIGMA)
-      winners <- ifelse(a_won, a, b)
-      extra[, s] <- extra[, s] + tabulate(winners, nbins = n_teams)
-    }
-    if (length(slots) %% 2L == 1L) {
-      odd <- perm[length(perm)]
-      extra[odd, s] <- extra[odd, s] + as.integer(runif(1) < pnorm(ratings[odd] / MARGIN_SIGMA))
-    }
-  }
-  extra
-}
+# Games not yet on the schedule (NBA Cup knockout slots) are paired and played by
+# simulate_unscheduled_games() in R/season_schedule.R.
 
 # Run Monte Carlo simulation for a given variant
 simulate_variant <- function(ratings, n_sims = 1000) {
@@ -671,7 +627,11 @@ simulate_variant <- function(ratings, n_sims = 1000) {
     a_wins <- colSums(!home_won[away_indices[[i]], , drop = FALSE])
     wins_matrix[i, ] <- h_wins + a_wins
   }
-  wins_matrix <- wins_matrix + simulate_unscheduled_games(ratings, n_sims)
+  listed <- table(factor(c(schedule_df$home, schedule_df$away), levels = seq_len(n_teams)))
+  wins_matrix <- wins_matrix + simulate_unscheduled_games(ratings, n_sims, listed, MARGIN_SIGMA)
+  # Every simulated season holds exactly 1,230 wins (the web invariant test and
+  # publish gate assertion G check the same sum on the published file).
+  assert_season_wins_conserved(wins_matrix, "simulate_variant")
   
   # Conference indices
   east_idx <- which(NBA_TEAMS$conference == "East")
@@ -1109,18 +1069,33 @@ pra_all    <- player_projections$proj_pts + player_projections$proj_reb + player
 pra_mu_all <- mean(pra_all)
 pra_sd_all <- sd(pra_all)
 
+# is_outlier: any of the four z-scores, including the PRA sum (front-office#422).
+source(file.path("R", "projection_outliers.R"))
 player_projections <- player_projections %>%
   mutate(
     pts_zscore = round((proj_pts - pts_mu_all) / pts_sd_all, 2),
     reb_zscore = round((proj_reb - reb_mu_all) / reb_sd_all, 2),
     ast_zscore = round((proj_ast - ast_mu_all) / ast_sd_all, 2),
     pra_zscore = round(((proj_pts + proj_reb + proj_ast) - pra_mu_all) / pra_sd_all, 2),
-    is_outlier = abs(pts_zscore) >= 2.0 | abs(reb_zscore) >= 2.0 | abs(ast_zscore) >= 2.0
+    is_outlier = projection_is_outlier(pts_zscore, reb_zscore, ast_zscore, pra_zscore)
   ) %>%
   arrange(desc(proj_pts))
 
 cat(sprintf("      Generated projections for %d rotation players. Outlier players flagged: %d\n",
             nrow(player_projections), sum(player_projections$is_outlier)))
+
+# ZS-1 percentile and z on the projected values (front-office#383): adds
+# proj_pra and <key>_percentile_league / _z_league / _percentile_position /
+# _z_position for proj_pts, proj_reb, proj_ast, proj_pra. The legacy *_zscore
+# columns and is_outlier above are unchanged. The standard_scores block goes to
+# a sidecar file because the published table is a top-level array.
+source(file.path("R", "standard_scores.R"))
+source(file.path("R", "projection_standard_scores.R"))
+proj_ss <- attach_projection_standard_scores(player_projections,
+                                             projection_season_label(CURR_SEASON))
+player_projections <- proj_ss$players
+projection_ss_block <- proj_ss$block
+rm(proj_ss)
 
 # ------------------------------------------------------------------------------
 # 8. Export RDS & JSON Artifacts
@@ -1251,10 +1226,13 @@ out_players_rds  <- file.path(CACHE_DIR, "projections_season_players.rds")
 out_ensemble_ratings_rds <- file.path(CACHE_DIR, "ensemble_team_ratings.rds")
 out_teams_json   <- file.path(CACHE_DIR, "projections_season_teams.json")
 out_players_json <- file.path(CACHE_DIR, "projections_season_players.json")
+# Sidecar with the players file's standard_scores block (front-office#383).
+out_players_ss_json <- file.path(CACHE_DIR, "projections_season_players.standard_scores.json")
 out_meta_json    <- file.path(CACHE_DIR, "projections_models_metadata.json")
 
 web_teams_json   <- file.path(WEB_DATA_DIR, "projections_season_teams.json")
 web_players_json <- file.path(WEB_DATA_DIR, "projections_season_players.json")
+web_players_ss_json <- file.path(WEB_DATA_DIR, "projections_season_players.standard_scores.json")
 web_meta_json    <- file.path(WEB_DATA_DIR, "projections_models_metadata.json")
 
 # Write RDS
@@ -1289,12 +1267,15 @@ write_json(player_projections, out_players_json, pretty = TRUE, auto_unbox = TRU
 write_json(metadata_obj, out_meta_json, pretty = TRUE, auto_unbox = TRUE)
 write_json(team_projections, web_teams_json, pretty = TRUE, auto_unbox = TRUE, na = "null")
 write_json(player_projections, web_players_json, pretty = TRUE, auto_unbox = TRUE, na = "null")
+write_json(projection_ss_block, out_players_ss_json, pretty = TRUE, auto_unbox = TRUE, na = "null")
+write_json(projection_ss_block, web_players_ss_json, pretty = TRUE, auto_unbox = TRUE, na = "null")
 write_json(metadata_obj, web_meta_json, pretty = TRUE, auto_unbox = TRUE)
 cat(sprintf("      Saved: %s\n", out_teams_json))
 cat(sprintf("      Saved: %s\n", out_players_json))
 cat(sprintf("      Saved: %s\n", out_meta_json))
 cat(sprintf("      Published: %s\n", web_teams_json))
 cat(sprintf("      Published: %s\n", web_players_json))
+cat(sprintf("      Published: %s\n", web_players_ss_json))
 cat(sprintf("      Published: %s\n", web_meta_json))
 
 # ------------------------------------------------------------------------------
@@ -1307,7 +1288,8 @@ cat(sprintf("      Published: %s\n", web_meta_json))
 # generated_at / season_label.
 published_json <- c(
   out_teams_json, out_players_json, out_meta_json,
-  web_teams_json, web_players_json, web_meta_json
+  web_teams_json, web_players_json, web_meta_json,
+  out_players_ss_json, web_players_ss_json
 )
 
 missing_json <- published_json[!file.exists(published_json)]
@@ -1333,6 +1315,7 @@ if (length(stale_json) > 0) {
 for (pair in list(
   c(out_teams_json, web_teams_json),
   c(out_players_json, web_players_json),
+  c(out_players_ss_json, web_players_ss_json),
   c(out_meta_json, web_meta_json)
 )) {
   cache_md5 <- unname(tools::md5sum(pair[[1]]))

@@ -91,4 +91,64 @@ export interface ClutchProfile {
   cDwpaOnCourt?: ClutchDwpaLens;
   cDwpaHybrid?: ClutchDwpaLens;
   shotBreakdown: ClutchShotBreakdown;
+  // ZS-1 percentile (1 dp) and z (2 dp) within the league and the G/F/C group
+  // (front-office#383). null unless the stat is ranked in the payload's
+  // standard_scores block; cDwpaEvent/OnCourt/Hybrid rank the lens `est`, and
+  // shotBreakdown<Zone>Pct ranks shotBreakdown.<zone>.pct.
+  clutchTsPctPercentileLeague?: number | null;
+  clutchTsPctZLeague?: number | null;
+  clutchTsPctPercentilePosition?: number | null;
+  clutchTsPctZPosition?: number | null;
+  tsDeltaPercentileLeague?: number | null;
+  tsDeltaZLeague?: number | null;
+  tsDeltaPercentilePosition?: number | null;
+  tsDeltaZPosition?: number | null;
+  clutchUsgPctPercentileLeague?: number | null;
+  clutchUsgPctZLeague?: number | null;
+  clutchUsgPctPercentilePosition?: number | null;
+  clutchUsgPctZPosition?: number | null;
+  usciScorePercentileLeague?: number | null;
+  usciScoreZLeague?: number | null;
+  usciScorePercentilePosition?: number | null;
+  usciScoreZPosition?: number | null;
+  unassistedFgmPctPercentileLeague?: number | null;
+  unassistedFgmPctZLeague?: number | null;
+  unassistedFgmPctPercentilePosition?: number | null;
+  unassistedFgmPctZPosition?: number | null;
+  clutchPppPercentileLeague?: number | null;
+  clutchPppZLeague?: number | null;
+  clutchPppPercentilePosition?: number | null;
+  clutchPppZPosition?: number | null;
+  tovFragilityPercentileLeague?: number | null;
+  tovFragilityZLeague?: number | null;
+  tovFragilityPercentilePosition?: number | null;
+  tovFragilityZPosition?: number | null;
+  cDwpaPercentileLeague?: number | null;
+  cDwpaZLeague?: number | null;
+  cDwpaPercentilePosition?: number | null;
+  cDwpaZPosition?: number | null;
+  cDwpaEventPercentileLeague?: number | null;
+  cDwpaEventZLeague?: number | null;
+  cDwpaEventPercentilePosition?: number | null;
+  cDwpaEventZPosition?: number | null;
+  cDwpaOnCourtPercentileLeague?: number | null;
+  cDwpaOnCourtZLeague?: number | null;
+  cDwpaOnCourtPercentilePosition?: number | null;
+  cDwpaOnCourtZPosition?: number | null;
+  cDwpaHybridPercentileLeague?: number | null;
+  cDwpaHybridZLeague?: number | null;
+  cDwpaHybridPercentilePosition?: number | null;
+  cDwpaHybridZPosition?: number | null;
+  shotBreakdownRimPctPercentileLeague?: number | null;
+  shotBreakdownRimPctZLeague?: number | null;
+  shotBreakdownRimPctPercentilePosition?: number | null;
+  shotBreakdownRimPctZPosition?: number | null;
+  shotBreakdownMidPctPercentileLeague?: number | null;
+  shotBreakdownMidPctZLeague?: number | null;
+  shotBreakdownMidPctPercentilePosition?: number | null;
+  shotBreakdownMidPctZPosition?: number | null;
+  shotBreakdownThreePctPercentileLeague?: number | null;
+  shotBreakdownThreePctZLeague?: number | null;
+  shotBreakdownThreePctPercentilePosition?: number | null;
+  shotBreakdownThreePctZPosition?: number | null;
 }

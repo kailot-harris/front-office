@@ -15,6 +15,8 @@ import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import { InfoTip } from '@/components/InfoTip';
 import { signed } from '@/components/MomentumCharts';
+import { FollowedMark, followedRowProps } from '@/components/fo-shared/FollowedHighlight';
+import { useFollowedNba } from '@/lib/myTeams';
 import type {
   TeamShotQualityBlock,
   TeamShotQualityEnd,
@@ -163,6 +165,8 @@ export const TeamShotQualityView: React.FC<{ block: TeamShotQualityBlock; method
   const [win, setWin] = useState<string>(block.default_window);
   const [sortEnd, setSortEnd] = useState<End>('defence');
   const gid = useId();
+  // My Teams (front-office#313); the highlight styles come from the Momentum page.
+  const isFollowed = useFollowedNba();
   const w = block.by_window[win] ?? block.by_window[block.windows[0]];
   const league = block.league.by_window[w.window];
   const rows = sortShotQualityRows(w.rows, sortEnd);
@@ -174,7 +178,7 @@ export const TeamShotQualityView: React.FC<{ block: TeamShotQualityBlock; method
         </h2>
         <p className="text-sm text-slate-400 max-w-3xl">
           Expected eFG% from where and how shots were taken, the eFG% actually made, and the gap between them with
-          its 95% range, for each team&apos;s offence and for its opponents against its defence. The gap separates
+          its 95% range, for each team&apos;s offense and for its opponents against its defense. The gap separates
           shot quality from hot or cold shooting. When a range includes zero the gap is {SQ_NOT_DISTINGUISHABLE} and
           has no rank.
         </p>
@@ -205,8 +209,8 @@ export const TeamShotQualityView: React.FC<{ block: TeamShotQualityBlock; method
           <div role="group" aria-labelledby={`${gid}-sort`} className="inline-flex flex-wrap gap-1.5">
             {(
               [
-                ['defence', 'Defence (allowed)'],
-                ['offence', 'Offence'],
+                ['defence', 'Defense (allowed)'],
+                ['offence', 'Offense'],
               ] as const
             ).map(([k, label]) => (
               <button
@@ -241,17 +245,17 @@ export const TeamShotQualityView: React.FC<{ block: TeamShotQualityBlock; method
       )}
       <div className="relative overflow-x-auto rounded-xl border border-slate-800">
         <table className="w-full min-w-[80rem] text-sm">
-          <caption className="sr-only">Shot quality on offence and defence, {w.label.toLowerCase()}</caption>
+          <caption className="sr-only">Shot quality on offense and defense, {w.label.toLowerCase()}</caption>
           <thead className="bg-surface-raised/80 text-xs text-slate-300">
             <tr>
               <th scope="col" rowSpan={2} className="sticky left-0 z-10 bg-surface-raised px-3 py-2 text-left font-semibold align-bottom">
                 Team
               </th>
               <th scope="colgroup" colSpan={3} className="border-b border-slate-800 px-3 pt-2 text-left font-semibold text-slate-200">
-                Offence
+                Offense
               </th>
               <th scope="colgroup" colSpan={3} className="border-b border-l border-slate-800 px-3 pt-2 text-left font-semibold text-slate-200">
-                Defence (opponents&apos; shots)
+                Defense (opponents&apos; shots)
               </th>
             </tr>
             <tr>
@@ -268,7 +272,10 @@ export const TeamShotQualityView: React.FC<{ block: TeamShotQualityBlock; method
               <tr
                 key={r.team}
                 data-team={r.team}
-                className={`border-t border-slate-800/70 ${r.ranked ? 'text-slate-200' : 'bg-slate-900/40 text-slate-400'}`}
+                {...followedRowProps(isFollowed(r.team))}
+                className={`border-t border-slate-800/70 ${r.ranked ? 'text-slate-200' : 'bg-slate-900/40 text-slate-400'}${
+                  isFollowed(r.team) ? ' fo-followed' : ''
+                }`}
               >
                 <td className="sticky left-0 z-10 bg-surface px-3 py-2">
                   <span className="flex items-center gap-2">
@@ -276,6 +283,7 @@ export const TeamShotQualityView: React.FC<{ block: TeamShotQualityBlock; method
                     <TeamLink team={r.team} className="font-semibold text-slate-100">
                       {r.team_name}
                     </TeamLink>
+                    {isFollowed(r.team) ? <FollowedMark /> : null}
                     {!r.ranked && <span className="text-[11px] text-slate-400">unranked</span>}
                   </span>
                 </td>

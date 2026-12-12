@@ -281,7 +281,7 @@ run_build_rusher_lanes <- function(pbp = NULL, out_dir = NULL, n_boot = NULL, se
   through_week <- max(carries$week)
   limits <- c(
     "Lanes are the run direction and gap recorded in play-by-play, not field coordinates.",
-    "Lane figures describe what happened on this rusher's carries; they do not show why (blocking, scheme, defence and game situation are not adjusted for).",
+    "Lane figures describe what happened on this rusher's carries; they do not show why (blocking, scheme, defense and game situation are not adjusted for).",
     "The league figure is every rusher's carries in the same lane this season.")
   league_json <- list(
     lanes = lapply(lanes, function(k) { x <- league$lanes[[k]]
@@ -348,12 +348,12 @@ run_build_rusher_lanes <- function(pbp = NULL, out_dir = NULL, n_boot = NULL, se
     source = "nflverse play-by-play (nflreadr::load_pbp), current regular season only",
     issue = "front-office#340",
     method = list(
-      lanes = "run_location with run_gap (end, tackle, guard each side; middle is one lane); the lanes of the defence view (front-office#339)",
+      lanes = "run_location with run_gap (end, tackle, guard each side; middle is one lane); the lanes of the defense view (front-office#339)",
       carries = "designed carries: play_type run with rush_attempt; no QB scrambles, kneels or two-point tries; a carry with no recorded lane counts only in carries_without_lane",
       league = "every rusher's laned carries in the same lane this season; difference = rusher figure minus league figure",
       reliability = "split-half method of tools/leader_reliability_study.R (NFL_analytics#229, NBA_analytics#253) on the current season across rushers: odd/even games, first n carries per half, Pearson across rushers (>= 30 per point), Spearman-Brown to 2n; minimum = first grid point reaching the bar",
       tier_rule = list(ranked_at = DETERRENCE_RANK_AT, early_read_at = DETERRENCE_EARLY_AT,
-                       note = "ranked: carries reach the 0.7 minimum (percentile, z-score, rank among ranked rushers); early_read: carries reach the 0.5 minimum (shown greyed, unranked); hidden: below the minimum, value withheld and the lane greyed with its carries"),
+                       note = "ranked: carries reach the 0.7 minimum (percentile, z-score, rank among ranked rushers); early_read: carries reach the 0.5 minimum (shown grayed, unranked); hidden: below the minimum, value withheld and the lane grayed with its carries"),
       percentile = "among ranked rushers for that lane and figure; 100 = highest",
       dropped_carries_missing_fields = attr(carries, "dropped_missing_fields")),
     limits = limits,

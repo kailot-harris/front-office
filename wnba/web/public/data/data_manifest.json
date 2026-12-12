@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "sport": "wnba",
-  "generated_at": "2026-12-09T06:32:51Z",
+  "generated_at": "2026-12-10T22:58:53Z",
   "schedule_through_date": "2026-10-31",
   "datasets": [
     {
@@ -20,9 +20,9 @@
     },
     {
       "file": "clutch_leverage_metrics.json",
-      "generated_at": "2026-11-20T15:43:58Z",
+      "generated_at": "2026-12-10T22:58:53Z",
       "stamp_source": "manifest:content_hash",
-      "content_sha256": "02ade5fe8c971ff681a203adacbb97467bb3ca6bb14ab113f246180f1cb55da6",
+      "content_sha256": "30238b5ef937049a3a2fdf7c925b2f33c8dce50f5dc128ca88f265e5ec0cbeb7",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "description": "Player scoring in high-pressure, late-game moments (True Clutch Index page).",
@@ -32,8 +32,25 @@
       "lifecycle": "season_final",
       "season": 2026,
       "final_through_date": "2026-10-31",
-      "frozen_sha256": "b0cc33a14e327d7e942534d02e4c71e1a4e1e4221d58423fb7aa87a5d0d72af2",
-      "frozen_at": "2026-11-24T05:20:02Z"
+      "frozen_sha256": "c4976fa66633e6560d36a48da78b1e6710623c54a891b948e02845e9632fc95f",
+      "frozen_at": "2026-12-10T22:58:52Z"
+    },
+    {
+      "file": "clutch_leverage_metrics.standard_scores.json",
+      "generated_at": "2026-12-10T22:58:53Z",
+      "stamp_source": "manifest:content_hash",
+      "content_sha256": "74294fe589aba439025fd9184e684d6fc7c507640a152f815cdfefa7e33ed676",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "description": "Percentile and z-score settings for the clutch profiles: z type, peer groups and status per stat.",
+      "coverage_note": "Percentile and z-score settings; not game-dated",
+      "builder": "run_full_pipeline.R",
+      "static": false,
+      "lifecycle": "season_final",
+      "season": 2026,
+      "final_through_date": "2026-10-31",
+      "frozen_sha256": "401faa8a3c6dacb50db03dac86ce40388a3177af76a895175daffd1974fbfe6f",
+      "frozen_at": "2026-12-10T22:58:52Z"
     },
     {
       "file": "coaching_metrics.json",
@@ -54,9 +71,9 @@
     },
     {
       "file": "defensive_metrics.json",
-      "generated_at": "2026-11-20T15:43:58Z",
+      "generated_at": "2026-12-10T22:58:53Z",
       "stamp_source": "manifest:content_hash",
-      "content_sha256": "1ecfcf4851456aaee01cc1cfdb0b7f00ab6237080fa26fe07b5bb7fba68c19f9",
+      "content_sha256": "886e79d456c1215c021b6ef81fe559e5734b38416ffc95e5c11e45f928da15d9",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "description": "Player defensive roles and ratings (Defense page).",
@@ -66,8 +83,25 @@
       "lifecycle": "season_final",
       "season": 2026,
       "final_through_date": "2026-10-31",
-      "frozen_sha256": "368bb94e1509b3f736626c6fd8dc29ae2d8c8c8b5350483222b6105a53bef9d1",
-      "frozen_at": "2026-11-24T05:20:02Z"
+      "frozen_sha256": "6939ec86a77e2008da5e4744e9f3131e5dcf07860e3cbc1215e657245bcd45b8",
+      "frozen_at": "2026-12-10T22:58:52Z"
+    },
+    {
+      "file": "defensive_metrics.standard_scores.json",
+      "generated_at": "2026-12-10T22:58:53Z",
+      "stamp_source": "manifest:content_hash",
+      "content_sha256": "fdd55bc45408f404efc430b72bd5c0abd9eb859be9883a1dce8242b0822d9793",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "description": "Percentile and z-score settings for the defensive profiles: z type, peer groups and status per stat.",
+      "coverage_note": "Percentile and z-score settings; not game-dated",
+      "builder": "run_full_pipeline.R",
+      "static": false,
+      "lifecycle": "season_final",
+      "season": 2026,
+      "final_through_date": "2026-10-31",
+      "frozen_sha256": "e1177e2582e465099822a00243a0bcab1a98d8a224d53f510ebc81a716f59024",
+      "frozen_at": "2026-12-10T22:58:52Z"
     },
     {
       "file": "finals_game_predictions_2026.json",
@@ -76,7 +110,7 @@
       "content_sha256": "3113ebcd8103d3636f4f32e62dc54e58256d9a3c4c52dc2503a22ebb95f6c5f0",
       "through_date": "2026-10-31",
       "through_date_source": "payload:games[].gameDate (resultAvailable)",
-      "description": "2026 Finals game-by-game win probabilities and series length chances (2026 Bracket page).",
+      "description": "2026 Finals game-by-game win probabilities and series length chances (Postseason page).",
       "coverage_note": null,
       "builder": "run_full_pipeline.R",
       "static": false,
@@ -94,7 +128,7 @@
       "content_sha256": "eaffcd3bc772275c1e0af93eb6848b4fce6d562f0cfa7efa2f12fa233a921e36",
       "through_date": "2026-10-31",
       "through_date_source": "payload:games[].gameDate",
-      "description": "2026 Finals series forecasts replayed game by game from the data available at each point (2026 Bracket page).",
+      "description": "2026 Finals series forecasts replayed game by game from the data available at each point (Postseason page).",
       "coverage_note": null,
       "builder": "run_full_pipeline.R",
       "static": false,
@@ -135,6 +169,34 @@
       "final_through_date": "2026-10-31",
       "frozen_sha256": "e3c51cbe5632fdcf6e9220856702d6c741cc531924a36f18f0e00fb77471bb50",
       "frozen_at": "2026-11-24T05:20:02Z"
+    },
+    {
+      "file": "live_params.json",
+      "generated_at": "2026-12-10T18:34:34Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "ea787a6a632d1ecc4c611bdb8c5e34cd00bdb78e0c3c5325c12ae046beb44d18",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "description": "Settings of the in-game win probability: margin standard deviation, home edge, possession value and game clock.",
+      "coverage_note": "Model settings; not game-dated",
+      "builder": "build_live_wp_curves.R",
+      "static": true,
+      "static_reason": "In-game win probability settings; change only when the model is refit",
+      "lifecycle": "archived"
+    },
+    {
+      "file": "live_wp_validation.json",
+      "generated_at": "2026-12-10T18:44:06Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "683e275fb1d20bff76294a23e522e0a63367c8860615c7902ff25bda58b26a71",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "description": "How the in-game win probability scored on held-out seasons against pre-game only (Methodology page).",
+      "coverage_note": "Held-out validation of past seasons; not game-dated",
+      "builder": "tools/derive_live_wp.R",
+      "static": true,
+      "static_reason": "In-game win probability validation on held-out seasons; changes only when the model is refit",
+      "lifecycle": "archived"
     },
     {
       "file": "matchups_slates.json",
@@ -230,7 +292,7 @@
       "file": "player_leaders.json",
       "generated_at": "2026-11-26T06:16:46Z",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "d700a87d587d10e8ac263ecf39afd2302ba5b7d2d47ae1efa2f2d87657c07e22",
+      "content_sha256": "847863e71d5586205237781c6182dfbc14b8c60f1edec6c4c2d648f36b43f658",
       "through_date": "2026-09-24",
       "through_date_source": "payload:through_date",
       "description": "Season player leaderboards.",
@@ -241,8 +303,22 @@
       "lifecycle": "season_final",
       "season": 2026,
       "final_through_date": "2026-09-24",
-      "frozen_sha256": "d37e32928f22fbd1b4c616bb498369fa38754896fe45ee1e0ebbddce9510dbea",
-      "frozen_at": "2026-11-26T21:43:29Z"
+      "frozen_sha256": "6d51c8f40817121924d908e3cf013eda1db8d0105c2fba95052393c6e869978c",
+      "frozen_at": "2026-12-10T22:58:52Z"
+    },
+    {
+      "file": "player_wpa.json",
+      "generated_at": "2026-12-10T19:15:07Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "a659ea7f734d979711297e631c7ebd8797345d8a412c8c416dfb34d060b23be3",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "description": "Season win probability added per player: offense, defense and on-floor shared parts with neutral values.",
+      "coverage_note": "Season tally through its through_date; per-game files in wpa_games/",
+      "builder": "build_wpa_dataset.R",
+      "static": true,
+      "static_reason": "Finished 2026 season's win probability added; rebuilt by build_wpa_dataset.R when game-flow archives change",
+      "lifecycle": "archived"
     },
     {
       "file": "playoff_bracket_2026.json",
@@ -251,7 +327,7 @@
       "content_sha256": "29fc14785682b8fd3338dc6e159e50d9c6e542c96c6209fcb0a90666063b0ace",
       "through_date": "2026-10-31",
       "through_date_source": "payload:series[].games[].gameDate",
-      "description": "2026 playoff bracket: series, results and forecasts (2026 Bracket page).",
+      "description": "2026 playoff bracket: series, results and forecasts (Postseason page).",
       "coverage_note": null,
       "builder": "run_full_pipeline.R",
       "static": false,
@@ -315,9 +391,9 @@
     },
     {
       "file": "projections_season_players.json",
-      "generated_at": "2026-11-20T15:43:58Z",
+      "generated_at": "2026-12-10T22:58:53Z",
       "stamp_source": "manifest:content_hash",
-      "content_sha256": "a1090d44745b036d574bbb5814917ed5bade73e0b76155c984545f09fcfc7470",
+      "content_sha256": "5f3c6389281b3d16f5f3ef9fd05f8b34ec3a4898ef6152e2928797959ca2feae",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "description": "Player season projections (Player Ratings & Projections page).",
@@ -327,8 +403,25 @@
       "lifecycle": "season_final",
       "season": 2026,
       "final_through_date": "2026-10-31",
-      "frozen_sha256": "0f03f7d7d1c8c516ad89e8e1dec6f8fd6c0dc55364bc2ae513e39d49538ec5dd",
-      "frozen_at": "2026-11-24T05:20:02Z"
+      "frozen_sha256": "ba49ce839b4260ce43f5644425b94d38ca71ccb854f22f0996460dc274aec0d6",
+      "frozen_at": "2026-12-10T22:58:52Z"
+    },
+    {
+      "file": "projections_season_players.standard_scores.json",
+      "generated_at": "2026-12-10T22:58:53Z",
+      "stamp_source": "manifest:content_hash",
+      "content_sha256": "a25cbe23b72fddeaec25dc3aa928e8a75778f2f17b7d0c983a1decefe9a0877f",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "description": "Percentile and z-score settings for the player projections: z type, peer groups and status per stat.",
+      "coverage_note": "Percentile and z-score settings; not game-dated",
+      "builder": "run_full_pipeline.R",
+      "static": false,
+      "lifecycle": "season_final",
+      "season": 2026,
+      "final_through_date": "2026-10-31",
+      "frozen_sha256": "5b185c06940600bfbbb67dac7d8e17e3951f521ecfd808f2e4d21735b67e1bf0",
+      "frozen_at": "2026-12-10T22:58:52Z"
     },
     {
       "file": "projections_season_teams.json",
@@ -382,6 +475,19 @@
       "frozen_at": "2026-11-24T05:20:02Z"
     },
     {
+      "file": "teams_index.json",
+      "generated_at": "2026-12-09T15:16:27Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "44f07e92bf68adff177b35b0bf01241690d1b0fcbcd1a4007f8d4c7cc10fa079",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "description": "Every current team with its abbreviation, full name, short name and ESPN abbreviation (used to follow teams).",
+      "coverage_note": "Team crosswalk; not game-dated",
+      "builder": "run_full_pipeline.R",
+      "static": false,
+      "lifecycle": "live"
+    },
+    {
       "file": "variant_comparison.json",
       "generated_at": "2026-12-05T04:14:28Z",
       "stamp_source": "payload:generated_at",
@@ -414,6 +520,20 @@
       "final_through_date": "2026-10-31",
       "frozen_sha256": "1521036d28e0c2c846ab607d883b7ccde4f680b6adb3bc0b76780e2ac919f9ac",
       "frozen_at": "2026-11-24T05:20:02Z"
+    },
+    {
+      "file": "wpa_methodology.json",
+      "generated_at": "2026-12-10T19:15:07Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "5ff9fc3e3cf3942e07edae4b97f7f4a8901fc3d235c9364b5796db2893c89477",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "description": "How season win probability added is measured: reliability curves, minimums and proposed method choices.",
+      "coverage_note": "Reliability study of player_wpa.json; not game-dated",
+      "builder": "build_wpa_dataset.R",
+      "static": true,
+      "static_reason": "Reliability study for the finished 2026 season's win probability added; rebuilt with player_wpa.json",
+      "lifecycle": "archived"
     }
   ]
 }

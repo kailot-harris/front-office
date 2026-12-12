@@ -29,20 +29,26 @@
 PROJECT_DIR <- local({
   args <- commandArgs(trailingOnly = FALSE)
   file_arg <- sub("^--file=", "", args[grepl("^--file=", args)])
-  start <- if (length(file_arg)) {
-    dirname(normalizePath(file_arg[1], winslash = "/", mustWork = FALSE))
-  } else {
-    getwd()
-  }
-  root <- start
-  while (!file.exists(file.path(root, "config.R"))) {
-    parent <- dirname(root)
-    if (identical(parent, root)) {
-      stop(sprintf("ingest_sources.R: cannot locate repo root (no config.R at or above '%s')", start))
+  # Try the --file script's directory first, then the working directory. When
+  # sourced from a test, --file is the test runner (a relative path that does
+  # not resolve from tests/testthat), so the working directory is the one
+  # that finds config.R.
+  starts <- unique(c(
+    if (length(file_arg)) dirname(normalizePath(file_arg[1], winslash = "/", mustWork = FALSE)),
+    normalizePath(getwd(), winslash = "/", mustWork = FALSE)
+  ))
+  find_root <- function(start) {
+    root <- start
+    while (!file.exists(file.path(root, "config.R"))) {
+      parent <- dirname(root)
+      if (identical(parent, root)) return(NULL)
+      root <- parent
     }
-    root <- parent
+    root
   }
-  root
+  roots <- Filter(Negate(is.null), lapply(starts, find_root))
+  if (length(roots)) roots[[1]] else stop(sprintf("ingest_sources.R: cannot locate repo root (no config.R at or above '%s')",
+               paste(starts, collapse = "' or '")))
 })
 setwd(PROJECT_DIR)
 
@@ -127,7 +133,7 @@ fetch_league_wire <- function(start_date = derive_default_start_date(), end_date
       raw_txt <- readLines(replay_snapshot, warn = FALSE, encoding = "UTF-8")
       combined_txt <- paste(raw_txt, collapse = "\n")
       parsed <- jsonlite::fromJSON(combined_txt)
-      tx_count <- if (!is.null(parsed$transactions)) nrow(parsed$transactions) else 0L
+      tx_count <- if (is.data.frame(parsed$transactions)) nrow(parsed$transactions) else 0L
       return(list(
         status = "DEGRADED",
         http_code = 0L,
@@ -202,7 +208,9 @@ fetch_league_wire <- function(start_date = derive_default_start_date(), end_date
     ))
   }
   
-  tx_count <- nrow(parsed$transactions)
+  # A day with no transactions comes back as "transactions": [], which
+  # fromJSON turns into an empty list rather than a data frame.
+  tx_count <- if (is.data.frame(parsed$transactions)) nrow(parsed$transactions) else 0L
   list(
     status = "HEALTHY",
     http_code = as.integer(httr::status_code(res)),
@@ -481,7 +489,10 @@ ingest_all <- function(start_date = derive_default_start_date(), end_date = Sys.
   raw_items <- list()
   normalized_items <- list()
   
-  if (!is.null(wire_res$raw_json) && !is.null(wire_res$raw_json$transactions)) {
+  # An empty wire ("transactions": []) parses to an empty list, not a data
+  # frame; skip it here so zero transactions means zero items, not a crash.
+  if (!is.null(wire_res$raw_json) && is.data.frame(wire_res$raw_json$transactions) &&
+      nrow(wire_res$raw_json$transactions) > 0) {
     tx_df <- wire_res$raw_json$transactions
     mlb_team_names <- MLB_TEAMS_30$name
     

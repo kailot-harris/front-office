@@ -26,9 +26,6 @@ export default function TeamsPage() {
           <div>
             <h1 className="text-3xl font-black tracking-tight text-white flex items-center gap-3">
               <span><span className="text-sky-400">MLB</span> Full Standings Table</span>
-              <span className="text-sm font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/20">
-                30 MLB Franchises
-              </span>
             </h1>
             <DataFreshness generatedAt={payloadGeneratedAt(metadata)} source={DATA_SOURCES.standings} />
             <p className="text-slate-400 text-sm mt-1">

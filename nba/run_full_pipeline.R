@@ -252,6 +252,14 @@ run_stage("tools/build_forecast_ledger.R", "Append Forecast Ledger (genuine vs b
           call_fn = "run_build_forecast_ledger",
           output = WEB_JSON_FORECAST_LEDGER)
 
+# 8.53. Postseason bracket (export_postseason.R, front-office#288). Must run after
+# the schedule refresh (3.9), playoff_simulator.R (7: playoff_series_matchups.json team
+# profiles) and the forecast ledger (8.52: play-in games are graded on genuine rows).
+# Series predictions are recorded only before Game 1 and carried forward unchanged.
+run_stage("export_postseason.R", "Export Postseason Bracket (postseason.json)",
+          call_fn = "run_export_postseason",
+          output = WEB_JSON_POSTSEASON, strict_output = TRUE)
+
 # 8.55. Refresh the season team-box cache BEFORE TreeSHAP (issue #171). The SHAP engine
 # computes prior-games counts from cache/matchups_team_box_<season>.rds, which was
 # previously refreshed only by stage 9 (after SHAP), leaving SHAP one day stale.
@@ -360,6 +368,14 @@ if (!run_stage("tools/export_live_params.R", "Export Live Parameters & ESPN Team
                call_fn = "run_export_live_params",
                output = c(WEB_JSON_LIVE_PARAMS, WEB_JSON_TEAM_CROSSWALK),
                strict_output = TRUE)) strict_failures <- c(strict_failures, "tools/export_live_params.R")
+
+# 9.8. My Teams index (front-office#313, MT-2). Reads the team_crosswalk.json written just
+# above plus config.R NBA_TEAM_FULL_NAMES and writes web/public/data/teams_index.json, the
+# team list the shared My Teams picker reads. No cache inputs; strict_output as above.
+if (!run_stage("tools/export_teams_index.R", "Export My Teams Index",
+               call_fn = "run_export_teams_index",
+               output = WEB_JSON_TEAMS_INDEX,
+               strict_output = TRUE)) strict_failures <- c(strict_failures, "tools/export_teams_index.R")
 
 # 10. Front-Office Operations Alert Dispatcher (Issue #18)
 run_stage("notify_pipeline_ops.R", "Dispatch Front-Office Operations & Calibration Telemetry",

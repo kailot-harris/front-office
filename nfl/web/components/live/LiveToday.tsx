@@ -15,19 +15,14 @@ import { MethodologyLink } from '@/components/MethodologyNotes';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Activity, AlertTriangle, Flame, Radio } from 'lucide-react';
 import { scoreboardDates, type LiveGame } from '@/lib/live/espnAdapter';
-import {
-  elapsedFraction,
-  isClutch,
-  modelVsReality,
-  pregameMargin,
-  REGULATION_SEC,
-  upsetStatus,
-} from '@/lib/live/liveWp';
-import { gameSecondsAt } from '@/lib/live/liveClock';
-import { situationHomeWp, type LiveWpModel } from '@/lib/live/situationWp';
+import { elapsedFraction, isClutch, modelVsReality, pregameMargin, upsetStatus } from '@/components/fo-shared/live/wp/nflLiveWp';
+import { situationHomeWp, type LiveWpModel } from '@/components/fo-shared/live/wp/nflSituationWp';
+import { appendPoint, dropGame, readHistory } from '@/components/fo-shared/live/wpHistory';
+import { WpSparkline } from '@/components/fo-shared/WpSparkline';
+import { HowComputedLink } from './HowComputedLink';
 import { activeShiftPts, adjustPregameMargin, type LiveQbRosters } from '@/lib/live/qbChange';
 import { useLiveScoreboard } from './useLiveFeed';
-import { LIVE_SCORES_UNAVAILABLE } from '@/lib/live/scoreboardFetch';
+import { LIVE_CREDIT, LIVE_SCORES_UNAVAILABLE } from '@/lib/live/scoreboardFetch';
 import { GameDetail, type GameDetailProps } from './GameDetail';
 import { DetailPanel, useDetailQuery } from '@/components/fo-shared/DetailPanel';
 import { TeamLink } from '@/components/teamPage/TeamLink';
@@ -35,6 +30,7 @@ import { useMatchupsDetail, useNormaliseLiveParam } from './LivePanelContext';
 import type { SeasonLine } from '@/lib/live/hotCold';
 import { computeAccountability, type AccountabilityGameInput } from '@/lib/live/accountability';
 import { LiveWallBanner } from './LiveWallPromo';
+import { cardState, FINAL_UNPUBLISHED_LABEL, gradeText } from '@/lib/live/cardState';
 
 export interface LiveTrackedGame {
   game_id: string;
@@ -45,6 +41,10 @@ export interface LiveTrackedGame {
   away_team: string;
   predicted_margin: number | null;
   predicted_home_win_prob: number | null;
+  /** Committed pick (from the committed projected_margin), graded on screen once ESPN has the final (front-office#351). */
+  predicted_winner?: string | null;
+  /** True once the published data has the result; that data then takes over (front-office#351). */
+  is_completed?: boolean;
 }
 
 export interface LiveTodayProps {
@@ -64,8 +64,15 @@ export interface LiveTodayProps {
   now?: Date;
 }
 
-/** Live home win probability: the situation model when shipped and the feed has the full situation, else today's formula. */
-function liveWp(live: LiveGame, margin: number, sigma: number, model: LiveWpModel | null): number {
+/** The sport key the browser-collected sparkline history is stored under (front-office#353). */
+export const WP_HISTORY_SPORT = 'nfl';
+
+/**
+ * Live home win probability: the situation model when shipped and the feed has the full situation, else the
+ * score-and-clock formula (both from the shared model, front-office#352). Null when an input is missing: the
+ * card then shows no figure.
+ */
+function liveWp(live: LiveGame, margin: number, sigma: number, model: LiveWpModel | null): number | null {
   const s = live.situation;
   return situationHomeWp(
     {
@@ -88,20 +95,6 @@ function liveWp(live: LiveGame, margin: number, sigma: number, model: LiveWpMode
 const pct = (p: number) => `${Math.round(p * 100)}%`;
 const signed = (x: number) => (x > 0 ? `+${x.toFixed(1)}` : x.toFixed(1));
 
-function WpCurve({ points, label }: { points: { x: number; y: number }[]; label: string }) {
-  if (points.length < 2) return null;
-  const maxX = Math.max(REGULATION_SEC, ...points.map((p) => p.x));
-  const W = 300;
-  const H = 60;
-  const d = points.map((p, i) => `${i === 0 ? 'M' : 'L'}${((p.x / maxX) * W).toFixed(1)},${((1 - p.y) * H).toFixed(1)}`).join(' ');
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-16" role="img" aria-label={label}>
-      <line x1={0} x2={W} y1={H / 2} y2={H / 2} stroke="currentColor" className="text-slate-700" strokeDasharray="3 3" />
-      <path d={d} fill="none" stroke="currentColor" className="text-emerald-400" strokeWidth={1.5} />
-    </svg>
-  );
-}
-
 interface CardProps {
   tracked: LiveTrackedGame;
   live: LiveGame | undefined;
@@ -111,7 +104,6 @@ interface CardProps {
   model: LiveWpModel | null;
   open: boolean;
   onToggle: () => void;
-  history: { x: number; y: number }[];
   /** Active in-game QB change for this game (followed game only) and the shift to apply; null when none. */
   qbShift: QbShift | null;
 }
@@ -127,14 +119,85 @@ function liveMargin(margin: number, qb: QbShift | null): number {
   return qb && (qb.home || qb.away) ? adjustPregameMargin(margin, qb.home, qb.away, qb.pts) : margin;
 }
 
-function LiveCard({ tracked, live, invalid, feedDown, sigma, model, open, onToggle, history, qbShift }: CardProps) {
+/** The probability a card shows for one game (null: no figure), the same number its sparkline records. */
+function cardWp(tracked: LiveTrackedGame, live: LiveGame, sigma: number, model: LiveWpModel | null, qb: QbShift | null): number | null {
+  const pm = pregameMargin(tracked, sigma);
+  return pm ? liveWp(live, liveMargin(pm.margin, qb), sigma, model) : null;
+}
+
+/** State 3 of front-office#351: ESPN has the final, the published data does not have it yet. */
+function FinalUnpublishedCard({
+  tracked,
+  live,
+  open,
+  onToggle,
+}: {
+  tracked: LiveTrackedGame;
+  live: LiveGame;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  const { grade } = cardState(tracked, live);
+  const mark = gradeText(grade);
+  return (
+    <div
+      className="bg-surface-raised border border-slate-800 rounded-xl p-4 text-sm space-y-2"
+      data-testid={`live-card-${tracked.game_id}`}
+      data-card-phase="final-unpublished"
+    >
+      <div className="flex items-center justify-between">
+        <div className="font-mono text-white">
+          <TeamLink team={tracked.away_team} className="font-bold inline-block min-h-6 min-w-6 leading-6 text-center">{tracked.away_team}</TeamLink> {live.away.score}{' '}
+          <span className="text-slate-500">@</span>{' '}
+          <TeamLink team={tracked.home_team} className="font-bold inline-block min-h-6 min-w-6 leading-6 text-center">{tracked.home_team}</TeamLink> {live.home.score}
+        </div>
+        <span className="text-xs text-slate-400 font-mono">{live.detail}</span>
+      </div>
+      <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
+        {mark && (
+          <span
+            data-testid={`live-card-grade-${tracked.game_id}`}
+            className={
+              grade === 'correct'
+                ? 'px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30'
+                : 'px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-300 border border-rose-500/30'
+            }
+          >
+            {grade === 'correct' ? '✓' : '✗'} {mark}
+            {tracked.predicted_winner ? ` (picked ${tracked.predicted_winner})` : ''}
+          </span>
+        )}
+        <span data-testid={`live-card-unpublished-${tracked.game_id}`} className="text-slate-400">
+          {FINAL_UNPUBLISHED_LABEL}
+        </span>
+      </div>
+      {/* The game's detail (box score, flow) stays one click away after the final. */}
+      <button
+        type="button"
+        onClick={onToggle}
+        className="text-xs text-accent-400 hover:underline font-mono"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        data-testid={`live-follow-${tracked.game_id}`}
+      >
+        {open ? 'Hide game detail' : 'Follow this game'}
+      </button>
+    </div>
+  );
+}
+
+function LiveCard({ tracked, live, invalid, feedDown, sigma, model, open, onToggle, qbShift }: CardProps) {
   const pm = pregameMargin(tracked, sigma);
   const pregameProb = tracked.predicted_home_win_prob;
+  if (live && !invalid && cardState(tracked, live).phase === 'final-unpublished') {
+    return <FinalUnpublishedCard tracked={tracked} live={live} open={open} onToggle={onToggle} />;
+  }
   if (!live || invalid || !pm) {
     return (
       <div className="bg-surface-raised border border-slate-800 rounded-xl p-4 text-sm" data-testid={`live-card-${tracked.game_id}`}>
         <div className="font-bold text-white">
-          <TeamLink team={tracked.away_team}>{tracked.away_team}</TeamLink> @ <TeamLink team={tracked.home_team}>{tracked.home_team}</TeamLink>
+          {/* 24x24 minimum tap size (WCAG 2.5.8) for short codes like "NE"; tests/e2e/mobile.spec.ts */}
+          <TeamLink team={tracked.away_team} className="inline-flex min-h-6 min-w-6 items-center justify-center">{tracked.away_team}</TeamLink> @ <TeamLink team={tracked.home_team} className="inline-flex min-h-6 min-w-6 items-center justify-center">{tracked.home_team}</TeamLink>
         </div>
         <div className="text-slate-400 text-xs mt-1 flex items-center gap-1.5">
           <AlertTriangle className="w-3.5 h-3.5" />
@@ -145,7 +208,8 @@ function LiveCard({ tracked, live, invalid, feedDown, sigma, model, open, onTogg
   }
 
   const lead = live.home.score - live.away.score;
-  const wp = liveWp(live, liveMargin(pm.margin, qbShift), sigma, model);
+  const wp = cardWp(tracked, live, sigma, model, qbShift);
+  const phase = cardState(tracked, live).phase;
   const qbNote = qbShift && (qbShift.home || qbShift.away) ? [qbShift.away && tracked.away_team, qbShift.home && tracked.home_team].filter(Boolean).join(' and ') : null;
   const upset = upsetStatus(pregameProb, live.state, wp, lead);
   const clutch = isClutch(live.state, live.period, live.clockSec, lead);
@@ -154,14 +218,18 @@ function LiveCard({ tracked, live, invalid, feedDown, sigma, model, open, onTogg
 
 
   return (
-    <div className="bg-surface-raised border border-slate-800 rounded-xl p-4 text-sm space-y-2" data-testid={`live-card-${tracked.game_id}`}>
+    <div
+      className="bg-surface-raised border border-slate-800 rounded-xl p-4 text-sm space-y-2"
+      data-testid={`live-card-${tracked.game_id}`}
+      data-card-phase={phase}
+    >
       <div className="flex items-center justify-between">
         <div className="font-mono text-white">
-          <TeamLink team={tracked.away_team} className="font-bold">
+          <TeamLink team={tracked.away_team} className="font-bold inline-block min-h-6 min-w-6 leading-6 text-center">
             {tracked.away_team}
           </TeamLink>{' '}
           {live.away.score} <span className="text-slate-500">@</span>{' '}
-          <TeamLink team={tracked.home_team} className="font-bold">
+          <TeamLink team={tracked.home_team} className="font-bold inline-block min-h-6 min-w-6 leading-6 text-center">
             {tracked.home_team}
           </TeamLink>{' '}
           {live.home.score}
@@ -178,19 +246,34 @@ function LiveCard({ tracked, live, invalid, feedDown, sigma, model, open, onTogg
       )}
 
       <div>
-        <div className="flex justify-between text-xs font-mono text-slate-400">
-          <span>
-            {tracked.away_team} {pct(1 - wp)}
-          </span>
-          <span>Live win probability</span>
-          <span>
-            {tracked.home_team} {pct(wp)}
-          </span>
-        </div>
-        <div className="h-2 rounded-full bg-slate-700 overflow-hidden flex mt-1" aria-label={`${tracked.home_team} win probability ${pct(wp)}`}>
-          <div className="bg-slate-400" style={{ width: `${(1 - wp) * 100}%` }} />
-          <div className="bg-emerald-400" style={{ width: `${wp * 100}%` }} />
-        </div>
+        {wp == null ? (
+          // No-made-up-numbers rule (front-office#352): an input the model needs is missing, so no figure.
+          <div className="text-xs text-slate-400 font-mono flex items-center gap-1.5" data-testid={`live-wp-missing-${tracked.game_id}`}>
+            <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
+            Live win probability not available: an input the model needs is missing
+          </div>
+        ) : (
+          <div data-testid={`live-wp-${tracked.game_id}`}>
+            <div className="flex justify-between text-xs font-mono text-slate-400">
+              <span>
+                {tracked.away_team} {pct(1 - wp)}
+              </span>
+              <span>Live win probability</span>
+              <span>
+                {tracked.home_team} {pct(wp)}
+              </span>
+            </div>
+            <div className="h-2 rounded-full bg-slate-700 overflow-hidden flex mt-1" role="img" aria-label={`${tracked.home_team} win probability ${pct(wp)}`}>
+              <div className="bg-slate-400" style={{ width: `${(1 - wp) * 100}%` }} />
+              <div className="bg-emerald-400" style={{ width: `${wp * 100}%` }} />
+            </div>
+            <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+              {/* #353: the line the browser collected from its own polls (one point per poll, last 10 min). */}
+              {phase === 'live' && <WpSparkline points={readHistory(WP_HISTORY_SPORT, tracked.game_id)} teamLabel={tracked.home_team} />}
+              <HowComputedLink testId={`live-wp-how-${tracked.game_id}`} />
+            </div>
+          </div>
+        )}
         {pregameProb != null && (
           <div className="text-[11px] text-slate-500 font-mono mt-1">
             Pre-game: {tracked.home_team} {pct(pregameProb)} (projected margin {signed(pm.margin)})
@@ -204,9 +287,9 @@ function LiveCard({ tracked, live, invalid, feedDown, sigma, model, open, onTogg
       </div>
 
       <div className="flex flex-wrap gap-1.5 text-[11px] font-mono">
-        {upset.final && underdogAbbr && (
+        {upset.final && underdogAbbr && upset.underdogPregameProb != null && (
           <span className="px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-300 border border-rose-500/30">
-            Upset: {underdogAbbr} won at {pct(upset.underdogPregameProb ?? 0)} pre-game
+            Upset: {underdogAbbr} won at {pct(upset.underdogPregameProb)} pre-game
           </span>
         )}
         {upset.inProgress && underdogAbbr && (
@@ -230,8 +313,6 @@ function LiveCard({ tracked, live, invalid, feedDown, sigma, model, open, onTogg
           </span>
         )}
       </div>
-
-      <WpCurve points={history} label={`${tracked.home_team} win probability since this page opened`} />
 
       {live.state !== 'pre' && (
         <button
@@ -299,18 +380,35 @@ export function LiveToday({
   const qbShiftFor = (gameId: string): QbShift | null =>
     shiftPts !== 0 && qbFlags && qbFlags.gameId === gameId && gameId === openId ? { home: qbFlags.home, away: qbFlags.away, pts: shiftPts } : null;
 
-  // In-memory WP history per game for the small curve (since the page opened).
-  const historyRef = useRef<Record<string, { x: number; y: number }[]>>({});
-  for (const g of today) {
-    const live = feed.games[g.event_id];
-    const pm = pregameMargin(g, sigma);
-    if (!live || !pm || live.state === 'pre') continue;
-    const x = gameSecondsAt(live.period, live.clockSec);
-    const y = liveWp(live, liveMargin(pm.margin, qbShiftFor(g.game_id)), sigma, model);
-    const h = (historyRef.current[g.game_id] ??= []);
-    const last = h[h.length - 1];
-    if (!last || last.x !== x || last.y !== y) h.push({ x, y });
-  }
+  // Sparkline history (front-office#353): one point per scoreboard poll result, the number the card shows,
+  // kept in sessionStorage by the shared store (so it survives moving around the site). No extra requests.
+  // A game the published data has finished is dropped. The bump re-renders the cards with the new points.
+  const [, setHistoryVersion] = useState(0);
+  const pollPoint = useRef<(g: LiveTrackedGame, live: LiveGame) => number | null>(() => null);
+  pollPoint.current = (g, live) => cardWp(g, live, sigma, model, qbShiftFor(g.game_id));
+  const todayRef = useRef(today);
+  todayRef.current = today;
+  useEffect(() => {
+    for (const g of today) if (cardState(g, null).phase === 'published') dropGame(WP_HISTORY_SPORT, g.game_id);
+  }, [today]);
+  useEffect(() => {
+    if (feed.status !== 'ok' || feed.updatedAt == null) return;
+    let added = false;
+    for (const g of todayRef.current) {
+      const live = feed.games[g.event_id];
+      const phase = cardState(g, live).phase;
+      if (phase === 'published') {
+        dropGame(WP_HISTORY_SPORT, g.game_id);
+        continue;
+      }
+      if (!live || phase !== 'live' || feed.invalid.includes(g.event_id)) continue;
+      const wp = pollPoint.current(g, live);
+      if (wp == null) continue;
+      appendPoint(WP_HISTORY_SPORT, g.game_id, { t: feed.updatedAt, wp });
+      added = true;
+    }
+    if (added) setHistoryVersion((v) => v + 1);
+  }, [feed]);
 
   // The live view of the open game. Rule: the game is on today's slate, the ESPN scoreboard
   // feed has it, it has a pre-game projection, and it has kicked off (in progress, or
@@ -382,6 +480,7 @@ export function LiveToday({
           {model ? 'Beta: situation-aware; in-game injuries not counted' : 'Beta: in-game injuries not counted'}
         </span>
         {feed.status === 'unavailable' && <span data-testid="live-scores-unavailable" className="text-xs text-slate-400 font-mono">{LIVE_SCORES_UNAVAILABLE}</span>}
+        <span data-testid="live-credit" className="text-[11px] text-slate-500">{LIVE_CREDIT}</span>
       </div>
       <p className="text-xs text-slate-400 max-w-3xl" data-testid="live-wp-caption">
         {model
@@ -435,7 +534,6 @@ export function LiveToday({
             model={model}
             open={openId === g.game_id}
             onToggle={() => openFromTile(g.game_id)}
-            history={historyRef.current[g.game_id] ?? []}
             qbShift={qbShiftFor(g.game_id)}
           />
         ))}

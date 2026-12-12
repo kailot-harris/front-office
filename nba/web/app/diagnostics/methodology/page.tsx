@@ -24,14 +24,13 @@ export default function DiagnosticsMethodologyPage() {
         {rowCounts && backtest ? (
           <p>
             Separately, a {rowCounts.seededHindsight.toLocaleString()}-game historical backtest
-            (hindsight-seeded from box scores) scored{' '}
+            covering the 2024-2025 and 2025-2026 seasons (hindsight-seeded from box scores) scored{' '}
             <span className="text-slate-200 font-semibold">{(backtest.overallAccuracy * 100).toFixed(1)}%</span>{' '}
             accuracy / <span className="text-slate-200 font-semibold">{backtest.brierScore.toFixed(4)}</span>{' '}
             Brier - shown for context only, never pooled into the headline numbers.
           </p>
-        ) : (
-          <p>No historical backtest is available in the current data.</p>
-        )}
+        ) : null}
+        {rowCounts && backtest ? null : <p>No historical backtest is available in the current data.</p>}
       </MethodologySection>
     </MethodologyPage>
   );

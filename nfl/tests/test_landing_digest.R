@@ -13,7 +13,7 @@ source("tools/build_landing_digest.R")
 # --- hit rule (#182/#184) ------------------------------------------------------
 ok("LD-1 hit: >50% side won is TRUE", isTRUE(ld_hit(0.62, 24, 17)))
 ok("LD-2 hit: >50% side lost is FALSE", identical(ld_hit(0.62, 17, 24), FALSE))
-ok("LD-3 hit: away favourite (home 0.30) wins is TRUE", isTRUE(ld_hit(0.30, 10, 20)))
+ok("LD-3 hit: away favorite (home 0.30) wins is TRUE", isTRUE(ld_hit(0.30, 10, 20)))
 ok("LD-4 hit: exactly 50% is excluded (NA)", is.na(ld_hit(0.5, 24, 17)))
 ok("LD-5 hit: a tie is excluded (NA)", is.na(ld_hit(0.7, 20, 20)))
 ok("LD-6 hit: a postponed game is excluded (NA)", is.na(ld_hit(0.7, NA, NA, "postponed")))
@@ -74,13 +74,13 @@ ok("LD-16b slot A today rows carry the result fields (front-office#240), null un
      identical(d$today[[1]]$predicted_winner, "HOM") && is.null(d$today[[2]]$predicted_winner))
 ok("LD-16c today and yesterday rows share one shape", identical(names(d$today[[1]]), names(d$yesterday[[1]])))
 txt <- ld_json_text(d)
-ok("LD-16d slot A never writes today_pending; null result fields serialise as null",
+ok("LD-16d slot A never writes today_pending; null result fields serialize as null",
    !("today_pending" %in% names(d)) && !grepl("today_pending", txt, fixed = TRUE) &&
      grepl('"home_score": null', txt, fixed = TRUE) && grepl('"hit": null', txt, fixed = TRUE))
 d_empty <- build_landing_digest(m, NULL, NULL, as.POSIXct("2026-11-23 17:00:00", tz = "UTC"), 2026L)
 ok("LD-16e slot A on a date with no games: today [] and still no today_pending",
    length(d_empty$today) == 0 && !("today_pending" %in% names(d_empty)))
-ok("LD-17 serialised digest keeps empty movers items as [] and has no betting terms",
+ok("LD-17 serialized digest keeps empty movers items as [] and has no betting terms",
    grepl('"items": []', txt, fixed = TRUE) && !grepl("betting odds|odds-on|american_odds|decimal_odds|fractional_odds|market_odds|implied_probability|spread|moneyline|over/under", tolower(txt)))
 
 # --- season state --------------------------------------------------------------

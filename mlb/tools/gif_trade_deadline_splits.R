@@ -195,7 +195,7 @@ generate_gif_trade_deadline_splits <- function(season = 2026,
       labs(
         title = sprintf("%d MLB Trade Deadline Inflection: Pre vs Post %s Splits", season, deadline_label),
         subtitle = subtitle_txt,
-        x = sprintf("Win Percentage (Dumbbell: Grey Dot = Pre-%s, Colored Dot/Logo = Post-%s)", deadline_label, deadline_label),
+        x = sprintf("Win Percentage (Dumbbell: Gray Dot = Pre-%s, Colored Dot/Logo = Post-%s)", deadline_label, deadline_label),
         y = "MLB Franchises (Ordered by Win % Delta)",
         caption = sprintf("Front-Office Macro Analytics | Trade Deadline: %s | mlbplotR", deadline_label)
       )

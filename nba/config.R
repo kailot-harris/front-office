@@ -234,6 +234,11 @@ MAX_RETRIES          <- 3
 #     results combined with the owner minimums in config.R, built by
 #     tools/build_leader_methodology.R. Not a run_full_pipeline.R stage;
 #     data_manifest.json marks it static.
+#   * halftime_comebacks.json -- a frozen research artifact behind the
+#     Halftime comebacks section of /methodology (front-office#380): the
+#     halftime comeback study's results, built by
+#     tools/build_halftime_comebacks.R. Not a run_full_pipeline.R stage;
+#     data_manifest.json marks it static.
 WEB_PUBLIC_DIR <- file.path(PROJECT_DIR, "web", "public")
 
 WEB_JSON_PROJECTIONS_SEASON_TEAMS    <- file.path(WEB_DATA_DIR, "projections_season_teams.json")
@@ -257,6 +262,10 @@ WEB_JSON_CLUTCH_LEVERAGE_METRICS     <- file.path(WEB_DATA_DIR, "clutch_leverage
 WEB_JSON_MATCHUPS_SLATES             <- file.path(WEB_DATA_DIR, "matchups_slates.json")
 WEB_GAMES_DIR                        <- file.path(WEB_DATA_DIR, "games")
 WEB_JSON_PLAYOFF_SERIES_MATCHUPS     <- file.path(WEB_DATA_DIR, "playoff_series_matchups.json")
+# Postseason page (front-office#288): the real play-in and playoff bracket for
+# MATCHUPS_HOOPR_SEASON with frozen series predictions, written by export_postseason.R
+# (Stage 8.53). Declared as that stage's own strict output, not a WEB_DATA_FILES member.
+WEB_JSON_POSTSEASON                  <- file.path(WEB_DATA_DIR, "postseason.json")
 WEB_JSON_LANDING_DIGEST              <- file.path(WEB_DATA_DIR, "landing_digest.json")
 WEB_JSON_MOMENTUM_BOARD              <- file.path(WEB_DATA_DIR, "momentum_board.json")
 # League leaders panel on /players (NBA_analytics#254), written by build_player_leaders.R
@@ -267,6 +276,10 @@ WEB_JSON_PLAYER_LEADERS              <- file.path(WEB_DATA_DIR, "player_leaders.
 # probability, and the ESPN <-> pipeline team crosswalk (NBA_TEAM_CROSSWALK below).
 WEB_JSON_LIVE_PARAMS                 <- file.path(WEB_DATA_DIR, "live_params.json")
 WEB_JSON_TEAM_CROSSWALK              <- file.path(WEB_DATA_DIR, "team_crosswalk.json")
+# My Teams index (front-office#313, MT-2): one row per team (team, name, short_name,
+# espn_abbr), derived from team_crosswalk.json plus NBA_TEAM_FULL_NAMES below by
+# tools/export_teams_index.R. The shared team picker reads it from every sport app.
+WEB_JSON_TEAMS_INDEX                 <- file.path(WEB_DATA_DIR, "teams_index.json")
 # Weekly momentum rank snapshots (NBA_analytics#237), tracked in git like
 # data/history/ratings_history.csv; written by build_momentum_dataset.R.
 MOMENTUM_RANK_HISTORY <- file.path(PROJECT_DIR, "data", "history", "momentum_rank_history.csv")
@@ -279,6 +292,7 @@ WEB_JSON_SHOTS_INDEX                 <- file.path(WEB_DATA_DIR, "shots_index.jso
 WEB_JSON_SHOTS_METADATA              <- file.path(WEB_DATA_DIR, "shots_metadata.json")
 WEB_JSON_MOMENTUM_METHODOLOGY        <- file.path(WEB_DATA_DIR, "momentum_methodology.json")
 WEB_JSON_LEADER_METHODOLOGY          <- file.path(WEB_DATA_DIR, "leader_methodology.json")
+WEB_JSON_HALFTIME_COMEBACKS          <- file.path(WEB_DATA_DIR, "halftime_comebacks.json")
 
 WEB_DATA_FILES <- c(
   WEB_JSON_PROJECTIONS_SEASON_TEAMS,
@@ -300,7 +314,8 @@ WEB_DATA_FILES <- c(
   WEB_JSON_MOMENTUM_BOARD,
   WEB_JSON_PLAYER_LEADERS,
   WEB_JSON_LIVE_PARAMS,
-  WEB_JSON_TEAM_CROSSWALK
+  WEB_JSON_TEAM_CROSSWALK,
+  WEB_JSON_TEAMS_INDEX
 )
 
 # ---------------------------------------------------------------------------
@@ -397,6 +412,22 @@ NBA_TEAM_CROSSWALK <- data.frame(
                          "76ers", "Suns", "Trail Blazers", "Kings", "Spurs", "Raptors",
                          "Jazz", "Wizards"),
   stringsAsFactors = FALSE
+)
+# NBA_TEAM_FULL_NAMES (front-office#313, MT-2): full team name per pipeline team code,
+#   the `name` field of teams_index.json. Same names as web/lib/teams.ts
+#   NBA_TEAMS_METADATA[*].fullName (web/tests/contracts/teams_index.contract.test.ts
+#   checks they agree); tests/test_teams_index_export.R checks every crosswalk team has one.
+NBA_TEAM_FULL_NAMES <- c(
+  ATL = "Atlanta Hawks",          BOS = "Boston Celtics",         BKN = "Brooklyn Nets",
+  CHA = "Charlotte Hornets",      CHI = "Chicago Bulls",          CLE = "Cleveland Cavaliers",
+  DAL = "Dallas Mavericks",       DEN = "Denver Nuggets",         DET = "Detroit Pistons",
+  GSW = "Golden State Warriors",  HOU = "Houston Rockets",        IND = "Indiana Pacers",
+  LAC = "LA Clippers",            LAL = "Los Angeles Lakers",     MEM = "Memphis Grizzlies",
+  MIA = "Miami Heat",             MIL = "Milwaukee Bucks",        MIN = "Minnesota Timberwolves",
+  NOP = "New Orleans Pelicans",   NYK = "New York Knicks",        OKC = "Oklahoma City Thunder",
+  ORL = "Orlando Magic",          PHI = "Philadelphia 76ers",     PHX = "Phoenix Suns",
+  POR = "Portland Trail Blazers", SAC = "Sacramento Kings",       SAS = "San Antonio Spurs",
+  TOR = "Toronto Raptors",        UTA = "Utah Jazz",              WAS = "Washington Wizards"
 )
 # ROTATION_PILOT_TEAMS: teams with live rotation pages (pilot_active in
 #   rotations/index.json). The name is kept from the two-team pilot so the JSON

@@ -56,6 +56,8 @@ for (const route of ROUTES.filter((r) => IN_SCOPE.has(r.path))) {
       // The sport switcher table (front-office#212) is served by the aggregator,
       // not this app; stand in for it the way production serves it.
       await page.route('**/nav/switcher.json', (r) => r.fulfill({ json: switcherTable }));
+      // The site-wide live switch (front-office#350) is served by the aggregator at the site root.
+      await page.route('**/live-config.json', (r) => r.fulfill({ json: { enabled: true } }));
       // The live companion polls ESPN from the browser. ESPN's CDN answers 403 (with no CORS
       // header) to the HeadlessChrome user agent, so a real call here would fail for reasons
       // that say nothing about this app. Stand in for it with an empty scoreboard.
@@ -131,6 +133,7 @@ test.describe('Live scores: ESPN failure fallback (front-office#268)', () => {
     // 19:00 ET: after 06:00, so the page asks for exactly one scoreboard date.
     await page.clock.setFixedTime(new Date(`${trackedDate}T19:00:00-05:00`));
     await page.route('**/nav/switcher.json', (r) => r.fulfill({ json: switcherTable }));
+    await page.route('**/live-config.json', (r) => r.fulfill({ json: { enabled: true } }));
   });
 
   /**
@@ -156,7 +159,7 @@ test.describe('Live scores: ESPN failure fallback (front-office#268)', () => {
     return Object.assign(messages, { browserNetworkLines });
   };
 
-  test('a failed ESPN fetch is retried once, then shows the fallback line with no console errors', async ({ page }) => {
+  test('a failed ESPN fetch is not retried at once (backoff, front-office#350) and shows the fallback line with no console errors', async ({ page }) => {
     const messages = watchConsole(page);
     const requests: string[] = [];
     await page.route(ESPN_SCOREBOARD, (r) => {
@@ -171,10 +174,10 @@ test.describe('Live scores: ESPN failure fallback (front-office#268)', () => {
     // The published results stay on the page.
     await expect(page.locator('h1').first()).toBeVisible();
 
-    // One request plus one retry, shared by the nav badge and the live panel (not two each).
+    // One request, shared by the nav badge and the live panel; the next try waits 30 s.
     const ymd = trackedDate.replace(/-/g, '');
     expect(requests.every((u) => u.includes(`dates=${ymd}`)), requests.join('\n')).toBe(true);
-    expect(requests).toHaveLength(2);
+    expect(requests).toHaveLength(1);
     expect([...messages], 'console errors or warnings from the page').toEqual([]);
     // At most Chrome's own network line per failed request, nothing more.
     expect(messages.browserNetworkLines.length).toBeLessThanOrEqual(requests.length);
@@ -190,6 +193,10 @@ test.describe('Live scores: ESPN failure fallback (front-office#268)', () => {
 
     await page.goto('/matchups', { waitUntil: 'networkidle' });
     await expect(page.getByRole('heading', { name: 'Live tonight' })).toBeVisible();
+    // The live panel can mount after network idle on a busy runner ("Waiting for the live feed"
+    // in CI): wait for the first request, then give a second caller time to show up.
+    await expect.poll(() => requests.length, { timeout: 10_000 }).toBeGreaterThan(0);
+    await page.waitForTimeout(2_000);
     expect(new Set(requests).size).toBe(requests.length);
     expect(requests).toHaveLength(1);
     await expect(page.getByTestId('live-scores-unavailable')).toHaveCount(0);

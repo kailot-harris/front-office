@@ -97,7 +97,7 @@ cov_prepare <- function(pfr_def, snaps, players, pbp, season) {
                 "def_completions_allowed", "def_yards_allowed")
   need_sn <- c("season", "game_type", "game_id", "week", "player", "pfr_player_id", "position",
                "team", "defense_snaps")
-  for (x in list(list(pfr_def, need_pfr, "PFR defence stats"), list(snaps, need_sn, "snap counts"))) {
+  for (x in list(list(pfr_def, need_pfr, "PFR defense stats"), list(snaps, need_sn, "snap counts"))) {
     miss <- setdiff(x[[2]], names(x[[1]]))
     if (length(miss)) stop(sprintf("%s are missing required fields: %s", x[[3]], paste(miss, collapse = ", ")))
   }
@@ -315,9 +315,9 @@ cov_publish_figures <- function(raw, groups, rel) {
 }
 
 COV_LIMITS <- c(
-  "Which defender a target counts against is Pro Football Reference's charting judgement, one service's call; no second source checks it.",
+  "Which defender a target counts against is Pro Football Reference's charting judgment, one service's call; no second source checks it.",
   "Pass snaps are estimated: the player's defensive snaps times the share of that game's opponent plays that were dropbacks. No source the site loads counts coverage snaps.",
-  "Figures describe passes against this defence while he was on the field; they do not show why (scheme, assignment, pass rush and the receivers he faced are not adjusted for).",
+  "Figures describe passes against this defense while he was on the field; they do not show why (scheme, assignment, pass rush and the receivers he faced are not adjusted for).",
   "The norm is every corner (or every safety) this season, pooled.")
 
 # ------------------------------------------------------------------------------
@@ -329,7 +329,7 @@ cov_load_inputs <- function(season) {
   if (!file.exists(CACHE_LEADERS_PLAYERS)) stop(sprintf("Players table cache missing: %s (Stage 14.4b refreshes it).", CACHE_LEADERS_PLAYERS))
   if (!requireNamespace("nflreadr", quietly = TRUE)) stop("build_coverage_defenders: nflreadr is not installed")
   pfr <- tryCatch(as.data.frame(nflreadr::load_pfr_advstats(seasons = season, stat_type = "def", summary_level = "week")),
-                  error = function(e) stop(sprintf("Pro Football Reference defence stats for %d could not be fetched: %s", season, conditionMessage(e))))
+                  error = function(e) stop(sprintf("Pro Football Reference defense stats for %d could not be fetched: %s", season, conditionMessage(e))))
   list(pbp = as.data.frame(readRDS(CACHE_DNA_PBP)), snaps = as.data.frame(readRDS(CACHE_SNAP_COUNTS)),
        players = as.data.frame(readRDS(CACHE_LEADERS_PLAYERS)), pfr_def = pfr)
 }
@@ -342,7 +342,7 @@ run_build_coverage_defenders <- function(inputs = NULL, out_dir = NULL, n_boot =
   season <- if (is.null(season)) as.integer(CURRENT_SEASON) else as.integer(season)
   cat(sprintf(">>> [COVERAGE DEFENDERS] season %d, %d bootstrap resamples\n", season, n_boot))
   inp <- if (is.null(inputs)) cov_load_inputs(season) else inputs
-  if (is.null(inp$pfr_def) || !nrow(inp$pfr_def)) stop(sprintf("No Pro Football Reference defence rows for %d.", season))
+  if (is.null(inp$pfr_def) || !nrow(inp$pfr_def)) stop(sprintf("No Pro Football Reference defense rows for %d.", season))
 
   games <- cov_prepare(inp$pfr_def, inp$snaps, inp$players, inp$pbp, season)
   if (!nrow(games)) stop(sprintf("No corner or safety snaps for season %d.", season))
@@ -432,11 +432,11 @@ run_build_coverage_defenders <- function(inputs = NULL, out_dir = NULL, n_boot =
 
   index <- list(
     schema_version = "1.0", generated_at = generated_at, season = season, through_week = through_week,
-    source = "Pro Football Reference weekly advanced defence stats (nflreadr::load_pfr_advstats, stat_type def), nflverse snap counts and play-by-play; current regular season only",
+    source = "Pro Football Reference weekly advanced defense stats (nflreadr::load_pfr_advstats, stat_type def), nflverse snap counts and play-by-play; current regular season only",
     issue = "front-office#341",
     method = list(
       players = "corners and safeties (snap-count position; a generic DB takes the nflverse players table position) with a defensive snap this regular season",
-      charting = "targets, completions and yards allowed are Pro Football Reference's charting: which defender a target counts against is one service's judgement",
+      charting = "targets, completions and yards allowed are Pro Football Reference's charting: which defender a target counts against is one service's judgment",
       pass_snaps = "estimated defensive snaps on pass plays: defensive snaps x the share of that game's opponent plays (pass or run) that were dropbacks; no coverage-snap count is available",
       targets_per_100_pass_snaps = "100 x targets / estimated pass snaps",
       completion_rate = "100 x completions allowed / targets",
@@ -444,7 +444,7 @@ run_build_coverage_defenders <- function(inputs = NULL, out_dir = NULL, n_boot =
       norm = "pooled figure of every player in the same group (corners or safeties) this season; difference = player figure minus norm",
       reliability = sprintf("split-half method of tools/leader_reliability_study.R (NFL_analytics#229, NBA_analytics#253) on the current season across corners and safeties: odd/even games, first n units per half as the shortest run of whole games reaching n, Pearson of the difference from the position norm across players (>= %d per point), Spearman-Brown to 2n; minimum = first grid point reaching the bar", COVERAGE_MIN_PLAYERS_PER_POINT),
       tier_rule = list(ranked_at = DETERRENCE_RANK_AT, early_read_at = DETERRENCE_EARLY_AT,
-                       note = "ranked: the sample reaches the 0.7 minimum (percentile, z-score, rank among ranked players of the same position); early_read: the sample reaches the 0.5 minimum (shown greyed, unranked); hidden: below the minimum or the curve never reached the bar, value withheld"),
+                       note = "ranked: the sample reaches the 0.7 minimum (percentile, z-score, rank among ranked players of the same position); early_read: the sample reaches the 0.5 minimum (shown grayed, unranked); hidden: below the minimum or the curve never reached the bar, value withheld"),
       percentile = "among ranked players of the same position for that figure; 100 = highest",
       dropped = dropped,
       id_link_rate = round(match_rate, 4)),

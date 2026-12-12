@@ -16,6 +16,10 @@ import { MethodologyLink } from './MethodologyNotes';
 import { activateOnKey, ariaSort } from '@/lib/a11y';
 import { DataStamp } from '@/components/DataStamp';
 import { DATA_SOURCES, generatedAtOf } from '@/lib/dataStamp';
+import { TeamOptions } from '@/components/myTeams/NflMyTeams';
+import { standardScoreDisplay, type StandardScoresBlock } from '@/components/fo-shared';
+import { ScoreCell, useScoreView, type ScoreView } from '@/components/fo-shared/ScoreViewContext';
+import { qbScore, type QbScoreStat } from '@/lib/standardScoreDisplay';
 
 type QbWithId = QbProfile & { player_id?: string | null };
 
@@ -24,9 +28,25 @@ interface PlayersClientProps {
   initialQbs: QbWithId[];
   /** Latest generated_at across the page's payloads; defaults to the QB profiles' own stamp. */
   dataGeneratedAt?: string | null;
+  /** Percentile and z-score rules for the EPA and CPOE columns (front-office#386). */
+  qbScores?: StandardScoresBlock | null;
 }
 
-export default function PlayersClient({ initialQbs, dataGeneratedAt }: PlayersClientProps) {
+/**
+ * The EPA or CPOE cell's score in the percentile and z views: the shared cell when the
+ * stat is ranked or an early read for this row, else null (the cell keeps its raw
+ * content, as in the raw view). Both stats are pending a reliability curve today, so
+ * this returns null for every row until the curve lands.
+ */
+function qbScoreCell(view: ScoreView, qb: QbProfile, block: StandardScoresBlock | null, stat: QbScoreStat) {
+  if (view === 'raw' || !block) return null;
+  const data = qbScore(qb, block, stat);
+  if (standardScoreDisplay(data) === 'value') return null;
+  return <ScoreCell view={view} {...data} compactMarker testId={`qb-${stat}-score`} />;
+}
+
+export default function PlayersClient({ initialQbs, dataGeneratedAt, qbScores = null }: PlayersClientProps) {
+  const { view: scoreView } = useScoreView();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedTeam, setSelectedTeam] = useState('ALL');
   const [sortField, setSortField] = useState<'off_epa_roll' | 'off_cpoe_roll' | 'years_exp'>('off_epa_roll');
@@ -120,9 +140,6 @@ export default function PlayersClient({ initialQbs, dataGeneratedAt }: PlayersCl
       <div className="relative pb-6">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-xs font-mono font-medium text-emerald-400 bg-emerald-950/60 border border-emerald-800/60 px-2 py-0.5 rounded-full">
-              Player & QB Analytics
-            </span>
             <span className="text-xs font-mono text-slate-400">
               {initialQbs.length} Active Quarterbacks Tracked
             </span>
@@ -288,11 +305,16 @@ export default function PlayersClient({ initialQbs, dataGeneratedAt }: PlayersCl
             className="bg-surface border border-slate-800 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500 font-mono"
           >
             <option value="ALL">All 32 Teams</option>
-            {teams.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
+            {/* My Teams (front-office#314): followed teams first. */}
+            <TeamOptions
+              items={teams}
+              teamOf={(t) => t}
+              renderOption={(t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              )}
+            />
           </select>
         </div>
       </div>
@@ -429,24 +451,24 @@ export default function PlayersClient({ initialQbs, dataGeneratedAt }: PlayersCl
                       {qb.college || '—'}
                     </td>
                     <td className="px-3 py-2.5 text-right font-bold" title={qb.epa_unavailable_reason ?? undefined}>
-                      {epa !== null ? (
+                      {qbScoreCell(scoreView, qb, qbScores, 'off_epa_roll') ?? (epa !== null ? (
                         <span className={epa >= 0.05 ? 'text-emerald-400' : epa < 0 ? 'text-rose-400' : 'text-slate-300'}>
                           {epa > 0 ? '+' : ''}
                           {epa.toFixed(3)}
                         </span>
                       ) : (
                         <span className="text-slate-500 font-normal">not available</span>
-                      )}
+                      ))}
                     </td>
                     <td className="px-3 py-2.5 text-right font-bold" title={qb.cpoe_unavailable_reason ?? undefined}>
-                      {cpoe !== null ? (
+                      {qbScoreCell(scoreView, qb, qbScores, 'off_cpoe_roll') ?? (cpoe !== null ? (
                         <span className={cpoe >= 1.0 ? 'text-cyan-400' : cpoe < 0 ? 'text-amber-400' : 'text-slate-300'}>
                           {cpoe > 0 ? '+' : ''}
                           {cpoe.toFixed(1)}%
                         </span>
                       ) : (
                         <span className="text-slate-500 font-normal">not available</span>
-                      )}
+                      ))}
                     </td>
                     <td className="px-4 py-2.5 text-center">
                       <span className="inline-block px-2 py-0.5 rounded text-[11px] sm:text-[10px] font-mono bg-emerald-950/60 border border-emerald-800 text-emerald-400">
