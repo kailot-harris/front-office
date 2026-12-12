@@ -41,6 +41,14 @@ The owner approved every merge below in this lane's session. All of them went th
 | MLB-Analytics#251 | #357, same as NBA; a restored ledger is listed as held back by assertions A, F and H instead of stale (review asked) | `58c70185` |
 | front-office#397 | #357: gates 5 and 6 hold back only the failing sport at deploy; the others publish. Merged on the owner's approval after ORCH confirmed the WNBA#362 deploy. First deploy with it: run 48706474976 at `a5ccf34a`, all four sports built, none held back, `release-latest` and the four `release-<sport>-latest` tags at `a5ccf34a`; live NBA, MLB, WNBA and NFL probe stamps match aggregator main | `1cafb3c2` |
 | NBA_analytics#475 | #383: Players hub switcher (Raw default with today's 43-player outlier set; Percentile and z-score views use the position rule, abs(z) >= 2 on projected PRA). Merged by the z-score session on the owner's approval; live in deploy run 48705215913 | `528bbfe3` |
+| NFL_analytics#395 | Launch gate removed (owner: "No remove launch gate") | `babb01e1` |
+| MLB-Analytics#273 | Launch gate removed, same as NFL | `77665037` |
+| WNBA_analytics#366 | Launch gate removed, same as NFL | `1d8cc950` |
+| NFL_analytics#402 | #357 decisions of 2026-12-11: rejected copies go to `logs/fo_contract_rejected/` and stamp folders older than 30 days are deleted on live runs | `5ddd407e` |
+| WNBA_analytics#372 | #357, same as NFL; also moves WNBA's rejected copies out of the backup folder and runs the #357 tests in CI | `0168b935` |
+| MLB-Analytics#280 | #357, same as NFL | `29267032` |
+| NBA_analytics#496 | #357, same as NFL; moves NBA's rejected copies from `cache/` to `logs/` | `1923cc29` |
+| WNBA_analytics#378 | #357 follow-up: the manifest test uses offseason mode when a dataset is `season_final` (it failed on a 37-day lag after the season ended) | `88464ec6` |
 
 Each merge into the aggregator `main` deployed the site (#345, #347, #361, #366, #367, #369 and #371).
 
@@ -80,5 +88,5 @@ Decided on 2026-12-09 (evening), recorded on each issue: WPA sits beside the Clu
 
 
 - **#336:** keep, salvage or improve the rim proxy, and the display name (the label corrections ship before 12-16: decided).
-- **#355 to #357 (shipped, see Merged):** owner decided on 2026-12-10 that the other sports still deploy when one fails gate 5 or 6 (shipped as front-office#397). The five agent questions were decided on 2026-12-11 and recorded on front-office#357: the fatal cases and whole-set WPA restore stay; rejected copies go to `logs/fo_contract_rejected/` in every sport and are deleted after 30 days; WNBA runs the new tests in CI; MLB keeps "held back" for A, F and H. Branches `fix/357-rejected-copies-30d` (all four sport repos) and WNBA `fix/manifest-test-offseason-mode` are pushed; PRs open when the CI host has a slot, then wait for the owner.
+- **#355 to #357 (shipped, see Merged):** owner decided on 2026-12-10 that the other sports still deploy when one fails gate 5 or 6 (shipped as front-office#397). The five agent questions were decided on 2026-12-11 and recorded on front-office#357: the fatal cases and whole-set WPA restore stay; rejected copies go to `logs/fo_contract_rejected/` in every sport and are deleted after 30 days; WNBA runs the new tests in CI; MLB keeps "held back" for A, F and H. All five follow-up PRs merged on the owner's "merge on green" (see Merged): NFL#402, WNBA#372, MLB#280, NBA#496 and WNBA#378.
 - **My Teams (#312 to #316):** the "Following" name, the landing-page picker, the storage key and the contrast tolerance; the `short_name` rule and picker default; the `teams_index.json` lifecycle (rebuilt all year); MLB `espn_abbr` (none in the pipeline); NBA's hand-typed full names in `config.R` may need a fabrication allow-list entry.
