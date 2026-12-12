@@ -5,11 +5,11 @@ import { PlayerDnaProfile, summarizePlayerDna } from '@/lib/playerDnaTypes';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: { absolute: 'Player DNA & Peer Comps | MLB Analytics' },
-  description: 'Current-season skill percentiles, rule-based archetypes, and nearest same-season peer comps by cosine similarity for qualified MLB batters and pitchers.',
+  title: { absolute: 'Play Style & Similar Players | MLB Analytics' },
+  description: 'Current-season skill percentiles, rule-based archetypes, and the most similar same-season players by cosine similarity for qualified MLB batters and pitchers.',
 };
 
-// Serializing every qualified player's profile (with peer comps) into the page
+// Serializing every qualified player's profile (with similar players) into the page
 // props made this route's index.html about 1.7 MB. Only the first screen of each
 // player type is embedded now; PlayerDnaClient fetches the full
 // ${BASE_PATH}/data/player_dna_profiles.json after hydration (same pattern as the

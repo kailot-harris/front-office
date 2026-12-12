@@ -163,7 +163,7 @@ export const DnaManifoldScatter: React.FC<DnaManifoldScatterProps> = ({
       </div>
 
       <div className="flex items-center justify-between text-[11px] sm:text-[10px] font-mono text-slate-400 pt-2 border-t border-slate-800/80">
-        <span>Click any dot to open player DNA & peer comps</span>
+        <span>Click any dot to open play style & similar players</span>
         {selectedPlayer && <span className="text-sky-400 font-bold">Selected: {selectedPlayer.playerName}</span>}
       </div>
     </div>

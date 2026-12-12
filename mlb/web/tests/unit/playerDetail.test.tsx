@@ -99,7 +99,7 @@ describe('buildPlayerDetail', () => {
     expect(d.spatial?.player_id).toBe(full.player_id);
   });
 
-  it('leaves out the DNA section for a player with no DNA profile', () => {
+  it('leaves out the Play Style section for a player with no play style profile', () => {
     const d = buildPlayerDetail(noDna.player_id, payloads)!;
     expect(d.dna).toBeNull();
     expect(d.rating).toBeNull();
@@ -118,7 +118,7 @@ describe('buildPlayerDetail', () => {
     expect(d.projection).not.toBeNull();
   });
 
-  it('names a player from DNA when projections are missing', () => {
+  it('names a player from the play style profile when projections are missing', () => {
     const p = payloads.dna!.profiles[0];
     const d = buildPlayerDetail(p.playerId, { projections: null, dna: payloads.dna, clutch: null, spatialIndex: null })!;
     expect(d.name).toBe(p.playerName);
@@ -147,7 +147,7 @@ describe('PlayerPanelBody', () => {
     expect(host.querySelectorAll('a a, a button, button a, button button')).toHaveLength(0);
   });
 
-  it('omits the DNA section for a player missing it', () => {
+  it('omits the Play Style section for a player missing it', () => {
     renderEl(<PlayerPanelBody detail={buildPlayerDetail(noDna.player_id, payloads)!} />);
     expect(host.querySelector('[data-testid="player-section-rating"]')).not.toBeNull();
     expect(host.querySelector('[data-testid="player-section-dna"]')).toBeNull();

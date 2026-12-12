@@ -4,7 +4,7 @@
  * Player content for the shared detail panel (front-office#285, spec decision 9).
  *
  * It replaces the per-page player cards: the Players page's inline spray chart and
- * strike zone row, and the selected-player cards on Player DNA and Clutch. Every
+ * strike zone row, and the selected-player cards on Play Style and Clutch. Every
  * section is built from a published payload (see playerDetailData.ts) and is left out
  * when the player has no data for it. MLB publishes no defensive payload, so there is
  * no Defense section. The panel is 480px wide on desktop, so everything is one column;
@@ -80,7 +80,7 @@ function Tile({ label, value, tone, title }: { label: React.ReactNode; value: Re
   );
 }
 
-/** Rating and projection: projections_season_players.json, plus the DNA score. */
+/** Rating and projection: projections_season_players.json, plus the play style score. */
 function RatingSection({ detail }: { detail: PlayerDetail }) {
   const p = detail.projection;
   // Raw / Percentile / z-score (front-office#385); raw on pages without the switcher,
@@ -107,7 +107,7 @@ function RatingSection({ detail }: { detail: PlayerDetail }) {
         {p && <Tile label={`Raw ${p.stat1_label}`} value={rate(isBatter, p.stat1_raw)} tone="text-slate-300" />}
         {p && <Tile label={p.stat2_label} value={rate(isBatter, p.stat2_pooled)} />}
         {detail.rating !== null && (
-          <Tile label="DNA SCORE" value={detail.rating} tone="text-sky-300" title="Player DNA overall rating" />
+          <Tile label="PLAY STYLE SCORE" value={detail.rating} tone="text-sky-300" title="Play style overall rating" />
         )}
       </div>
       {p && (
@@ -179,7 +179,7 @@ function RatingSection({ detail }: { detail: PlayerDetail }) {
   );
 }
 
-/** Player DNA: player_dna_profiles.json (the DNA page's selected-player and peer cards). */
+/** Play style: player_dna_profiles.json (the Play Style page's selected-player and similar-player cards). */
 function DnaSection({ detail }: { detail: PlayerDetail }) {
   if (!detail.dna) return null;
   const { profile, season, dimensions, categories } = detail.dna;
@@ -188,7 +188,7 @@ function DnaSection({ detail }: { detail: PlayerDetail }) {
   const skillEntries = dimensions.map((d) => ({ key: d.key, label: d.label, val: vec[d.key] ?? null }));
   const hs = profile.headlineStats;
   return (
-    <Section id="dna" title="Player DNA" icon={<Dna className="w-3.5 h-3.5 text-sky-400" />}>
+    <Section id="dna" title="Play Style" icon={<Dna className="w-3.5 h-3.5 text-sky-400" />}>
       <div className="flex items-center gap-3">
         <DnaTeamBadge team={profile.team} size="md" />
         <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-slate-400">
@@ -247,7 +247,7 @@ function DnaSection({ detail }: { detail: PlayerDetail }) {
         <div>
           <h4 className="text-sm font-bold text-white tracking-wide font-mono flex items-center gap-1.5">
             <Activity className="w-3.5 h-3.5 text-sky-400" />
-            Top 5 Peer Comps
+            Top 5 Similar Players
           </h4>
           <p className="text-xs text-slate-400">Same-type players, {seasonLabel}</p>
         </div>

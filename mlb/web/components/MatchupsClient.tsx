@@ -30,6 +30,7 @@ import {
   type GameLookupState,
 } from '@/components/gameDetail/GamePanel';
 import { LiveResultStrip, type LiveResultGame } from '@/components/live/LiveResultStrip';
+import { pregameHomeWp } from '@/lib/live/liveWpModel';
 import { committedPick } from '@/lib/live/cardState';
 import { isoDate, scoreboardDates } from '@/lib/live/espnAdapter';
 
@@ -150,6 +151,8 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ index, initialMa
           away_team: m.away_team,
           predicted_winner: committedPick(m),
           status_detail: m.status_detail,
+          pregame_home_wp: pregameHomeWp(m),
+          postseason: m.game_type != null && m.game_type !== 'R',
         })),
     [todayWeeks, todayDates, slates]
   );

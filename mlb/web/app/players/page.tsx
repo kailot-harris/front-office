@@ -59,7 +59,7 @@ export default function PlayersPage() {
                 batters, <GlossaryTerm term="xFIP" /> for pitchers. &quot;Pooled&quot; columns apply{' '}
                 <GlossaryTerm term="Empirical Bayes" /> shrinkage toward the league average, which
                 pulls small-sample players closer to a typical rate and matters most for anyone
-                with limited playing time. Select a player to open their panel: projection, Player DNA, clutch
+                with limited playing time. Select a player to open their panel: projection, play style profile, clutch
                 profile and spray chart or strike-zone map.
               </HowToRead>
             </div>

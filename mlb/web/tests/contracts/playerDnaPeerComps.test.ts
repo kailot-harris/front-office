@@ -1,5 +1,5 @@
 /**
- * Player DNA invariants (player_dna_profiles.json, written by mlb_player_dna_engine.R).
+ * Play style invariants (player_dna_profiles.json, written by mlb_player_dna_engine.R).
  *
  * Recomputes the peer comps from the published skill vectors and checks the rules stated in
  * the engine header: same type only, top 5, cosine on 50-centred vectors over shared non-null
@@ -41,7 +41,7 @@ export function centredCosinePct(a: Vec, b: Vec): number | null {
   return Math.max(dot / Math.sqrt(na * nb), 0) * 100;
 }
 
-describe('player DNA - window, null and peer-comp invariants', () => {
+describe('play style - window, null and peer-comp invariants', () => {
   const { playerDna: d } = loadAllDatasets();
   const byId = new Map(d.profiles.map((p) => [p.playerId, p]));
 
@@ -148,7 +148,7 @@ describe('player DNA - window, null and peer-comp invariants', () => {
 
 // FanGraphs reports "- - -" for a player who played for 2+ clubs. That must publish as a
 // null team, never as a made-up code such as "MLB" that readers would take for a team.
-describe('player DNA - no made-up "MLB" team', () => {
+describe('play style - no made-up "MLB" team', () => {
   const { playerDna: d } = loadAllDatasets();
 
   it('no profile or peer comp has team "MLB"; multi-club players are null', () => {

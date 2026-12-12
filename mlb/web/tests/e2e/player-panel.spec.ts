@@ -24,7 +24,7 @@ const clutchIds = new Set(
 );
 const spatialIds = new Set((dataFile('spatial_index.json') as { player_id: string }[]).map((s) => s.player_id));
 
-/** A player on one club with every section, and one with no DNA profile (that section is left out). */
+/** A player on one club with every section, and one with no play style profile (that section is left out). */
 const fullPlayer =
   projections.find(
     (p) => p.team !== 'MLB' && dnaIds.has(p.player_id) && clutchIds.has(p.player_id) && spatialIds.has(p.player_id),
@@ -126,15 +126,15 @@ test.describe('player detail panel', () => {
     expect(await panel(page).locator('a a, a button, button a, button button').count()).toBe(0);
   });
 
-  test('a player with no DNA profile gets the panel without that section', async ({ page }) => {
-    test.skip(!noDnaPlayer, 'every player has a DNA profile');
+  test('a player with no play style profile gets the panel without that section', async ({ page }) => {
+    test.skip(!noDnaPlayer, 'every player has a play style profile');
     await page.goto(`/players/?player=${noDnaPlayer!.player_id}`, { waitUntil: 'networkidle' });
     await waitForPlayerPanel(page, noDnaPlayer!.player_id);
     await expect(panel(page).getByTestId('player-section-rating')).toBeVisible();
     await expect(panel(page).getByTestId('player-section-dna')).toHaveCount(0);
   });
 
-  test('a peer comp name inside the panel opens that player', async ({ page }) => {
+  test('the name of a similar player inside the panel opens that player', async ({ page }) => {
     await page.goto(`/players/?player=${fullPlayer.player_id}`, { waitUntil: 'networkidle' });
     const peer = panel(page).getByTestId('player-peers').locator('[data-player-open]').first();
     const id = await peer.getAttribute('data-player-open');
