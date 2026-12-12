@@ -38,7 +38,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 /** Default tolerance: floating-point rounding, far below any shown figure (0.1 percentage point is 1e-3). */
 export const DEFAULT_TOLERANCE = 1e-9;
 /** Sports that have an archive adapter here. */
-export const ADAPTER_SPORTS = ['nba', 'nfl'];
+export const ADAPTER_SPORTS = ['nba', 'nfl', 'mlb'];
 const MAX_LISTED = 10;
 
 export async function loadAdapter(sport) {
@@ -145,7 +145,8 @@ export async function runMatchCheck({ sports, webDirs = {}, tolerance = DEFAULT_
       continue;
     }
     const archives = checkArchives(adapter, webDir, tolerance);
-    const live = await checkLive(sport, adapter.liveModules, fixture);
+    // A sport with no sport TypeScript to take golden values from supplies its own cases (MLB: R values).
+    const live = adapter.checkLiveCases ? adapter.checkLiveCases() : await checkLive(sport, adapter.liveModules, fixture);
     const passed = !archives.error && archives.unreadable.length === 0 && archives.checked > 0 && archives.mismatchedPlays === 0 && live.cases > 0 && live.failed.length === 0;
     results.push({ sport, webDir, tolerance, passed, archives, live });
   }
