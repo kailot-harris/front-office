@@ -113,7 +113,7 @@ export function modelReasonsHeadline(r: ModelReasons, name: (team: string) => st
   let first: string;
   if (isNum(p) && p >= 0 && p <= 1) {
     const pct = Math.round(Math.max(p, 1 - p) * 100);
-    if (pct === 50) first = `${who} saw this game as even, 50% each.`;
+    if (pct === 50) first = `${who} saw this game as a toss-up, about 50% each.`;
     else first = `${who} gave ${name(p > 0.5 ? r.home_team : r.away_team)} a ${pct}% chance to win.`;
   } else {
     const net = r.factors.reduce((s, f) => s + (f.favors === 'home' ? f.size : -f.size), 0);

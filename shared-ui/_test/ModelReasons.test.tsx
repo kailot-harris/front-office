@@ -58,7 +58,7 @@ describe('reason helpers', () => {
     expect(modelReasonsHeadline(reasons({ home_win_probability: 0.3, model_label: 'explainer model' }))).toMatch(
       /^The explainer model gave NYK a 70% chance to win\./,
     );
-    expect(modelReasonsHeadline(reasons({ home_win_probability: 0.5 }))).toMatch(/^The model saw this game as even, 50% each\./);
+    expect(modelReasonsHeadline(reasons({ home_win_probability: 0.5 }))).toMatch(/^The model saw this game as a toss-up, about 50% each\./);
     // No probability recorded: the net push of the factors decides the lean.
     expect(modelReasonsHeadline(reasons({ home_win_probability: null }))).toMatch(/^The model leaned toward NYK\./);
   });
