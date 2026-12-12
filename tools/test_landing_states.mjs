@@ -72,7 +72,7 @@ test('first visit: welcome with a live, labelled example; fo-visited is stored',
     assert.match(text, /Win chance for the Charlotte Hornets/);
     assert.match(text, /Win chance for the Atlanta Hawks/);
     assert.match(text, /The model’s NBA record this season/);
-    assert.match(await page.locator('#lp-example a.lp-ex-link').getAttribute('href'), /nba\/matchups\/\?game=401909305$/);
+    assert.match(await page.locator('#lp-example a.lp-ex-link').getAttribute('href'), /nba\/matchups\/\?game=401909305&section=why$/);
     assert.ok(await page.locator('#lp-follow').isVisible());
     assert.ok(!(await page.locator('#lp-board').isVisible()));
     assert.equal(await page.evaluate(() => localStorage.getItem('fo-visited')), '1');
