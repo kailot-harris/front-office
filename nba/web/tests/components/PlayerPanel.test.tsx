@@ -212,7 +212,7 @@ describe('PlayerPanelBody', () => {
     expect(within(rating).queryByTestId('player-projection-percentiles')).toBeNull();
     expect(within(rating).queryAllByRole('button')).toHaveLength(0);
     const status = within(rating).getByTestId('player-panel-status');
-    expect(within(status).getByRole('img', { name: /^Outlier: \d\.\d standard deviations (above|below) other players in projected (points|rebounds|assists)$/ })).toBeInTheDocument();
+    expect(within(status).getByRole('img', { name: /^Outlier: \d\.\d standard deviations (above|below) other players league-wide in projected (points|rebounds|assists)$/ })).toBeInTheDocument();
     // Two markers: the projected line (where the pill was) and the Status row.
     expect(within(rating).getAllByTestId('outlier-marker')).toHaveLength(2);
   });
