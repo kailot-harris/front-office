@@ -20,6 +20,8 @@
   var D = root.FODigest || (typeof require === 'function' ? require('./digest.js') : null);
   var SPORTS = ['nfl', 'nba', 'wnba', 'mlb'];
   var LABEL = { nfl: 'NFL', nba: 'NBA', wnba: 'WNBA', mlb: 'MLB' };
+  // Sports whose game details have the "Why the model said this" block (front-office#320).
+  var WHY_SPORTS = { nba: true, nfl: true };
   var VISITED_KEY = 'fo-visited';
 
   function hasForecast(g) {
@@ -87,7 +89,10 @@
       result: null,
       record: recordWords(ex.record),
       sportLabel: LABEL[s],
-      href: g.game_id ? s + '/matchups/?game=' + encodeURIComponent(String(g.game_id)) : s + '/matchups/'
+      // NBA and NFL game details open on the "Why the model said this" block (front-office#320).
+      href: g.game_id
+        ? s + '/matchups/?game=' + encodeURIComponent(String(g.game_id)) + (WHY_SPORTS[s] ? '&section=why' : '')
+        : s + '/matchups/'
     };
     var scored = typeof g.home_score === 'number' && typeof g.away_score === 'number';
     if (scored && (g.final === true || ex.kind === 'yesterday')) {

@@ -48,6 +48,9 @@ RUN <- c(
 #             Clutch and Defense files.
 #   front-office#401: R/live_wp.R parity with the shared live formula, the
 #             possession reading and the per-game curve builder.
+#   front-office#357: assertion V (the aggregator's ledger and WPA checks before
+#             publish, restore and 30-day pruning of rejected copies) and the
+#             vendored-copy manifest check. Both need node on PATH.
 RUN_TESTS_DIR <- c(
   "tests/unit/test_offseason_lifecycle_gate.R",
   "tests/unit/test_season_lifecycle_freeze.R",
@@ -63,6 +66,8 @@ RUN_TESTS_DIR <- c(
   "tests/test_clutch_defense_standard_scores.R",
   "tests/test_live_wp.R",
   "tests/test_wpa.R",
+  "tests/test_publish_fo_contract_checks.R",
+  "tests/test_fo_contract_checks_vendor.R",
   # tools/commit_history.R: history committed apart from the publish (throwaway git repos).
   "tests/test_commit_history.R"
 )

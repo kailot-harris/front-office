@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-11T07:38:34Z",
+  "generated_at": "2026-12-12T15:11:58Z",
   "sport": "nba",
   "endpoint": "game_detail",
   "season": 2027,
@@ -8,7 +8,7 @@
   "data": {
     "game_id": "401937109",
     "slate": 8,
-    "slate_label": "Week 8",
+    "slate_label": "Week 8 · Dec 8 – Dec 14",
     "game_date": "2026-12-10",
     "weekday": "Thu",
     "is_completed": true,
@@ -29,7 +29,7 @@
       {
         "key": "efg_pct",
         "label": "Effective FG%",
-        "away_value": 47,
+        "away_value": 46.5,
         "home_value": 54.6,
         "unit": "pct",
         "higher_is_better": true,
@@ -38,7 +38,7 @@
       {
         "key": "ts_pct",
         "label": "True Shooting %",
-        "away_value": 49.9,
+        "away_value": 49.5,
         "home_value": 56.6,
         "unit": "pct",
         "higher_is_better": true,
@@ -47,7 +47,7 @@
       {
         "key": "tov_pct",
         "label": "Turnover %",
-        "away_value": 7.9,
+        "away_value": 7.8,
         "home_value": 13,
         "unit": "pct",
         "higher_is_better": false,
@@ -56,7 +56,7 @@
       {
         "key": "oreb_pct",
         "label": "Offensive Rebound %",
-        "away_value": 20.8,
+        "away_value": 22.2,
         "home_value": 17.8,
         "unit": "pct",
         "higher_is_better": true,
@@ -65,7 +65,7 @@
       {
         "key": "fta_rate",
         "label": "Free-throw attempt rate (attempts per 100 field-goal attempts)",
-        "away_value": 14.1,
+        "away_value": 14,
         "home_value": 17.2,
         "unit": "per100fga",
         "higher_is_better": true,
@@ -74,8 +74,8 @@
       {
         "key": "ortg",
         "label": "Offensive Rating",
-        "away_value": 105.2,
-        "home_value": 106.2,
+        "away_value": 105.3,
+        "home_value": 106.3,
         "unit": "per100poss",
         "higher_is_better": true,
         "description": "Points scored per 100 estimated Dean Oliver possessions: 100 * PTS / Poss."
@@ -83,8 +83,8 @@
       {
         "key": "drtg",
         "label": "Defensive Rating",
-        "away_value": 106.2,
-        "home_value": 105.2,
+        "away_value": 106.3,
+        "home_value": 105.3,
         "unit": "per100poss",
         "higher_is_better": false,
         "description": "Points allowed per 100 estimated Dean Oliver possessions (equals opponent Offensive Rating)."
@@ -154,17 +154,17 @@
         "minutes": 240,
         "points": 105,
         "fgm": 39,
-        "fga": 99,
-        "fg_pct": 39.4,
+        "fga": 100,
+        "fg_pct": 39,
         "fg3m": 15,
         "fg3a": 34,
         "fg3_pct": 44.1,
         "ftm": 12,
         "fta": 14,
         "ft_pct": 85.7,
-        "oreb": 11,
+        "oreb": 12,
         "dreb": 37,
-        "reb": 48,
+        "reb": 49,
         "ast": 27,
         "stl": 9,
         "blk": 4,
@@ -172,11 +172,11 @@
         "team_tov": 0,
         "total_tov": 9,
         "pf": 15,
-        "efg_pct": 47,
-        "ts_pct": 49.9,
+        "efg_pct": 46.5,
+        "ts_pct": 49.5,
         "possessions_est": 99.8,
-        "ortg": 105.2,
-        "drtg": 106.2,
+        "ortg": 105.3,
+        "drtg": 106.3,
         "pace": 99.8
       },
       "home_totals": {
@@ -204,8 +204,8 @@
         "efg_pct": 54.6,
         "ts_pct": 56.6,
         "possessions_est": 99.8,
-        "ortg": 106.2,
-        "drtg": 105.2,
+        "ortg": 106.3,
+        "drtg": 105.3,
         "pace": 99.8
       },
       "away_players": [
@@ -311,9 +311,9 @@
           "starter": true,
           "minutes": 28,
           "points": 4,
-          "oreb": 0,
+          "oreb": 1,
           "dreb": 3,
-          "reb": 3,
+          "reb": 4,
           "ast": 4,
           "stl": 1,
           "blk": 0,
@@ -331,7 +331,7 @@
           "ft_pct": null,
           "efg_pct": 20,
           "ts_pct": 20,
-          "game_score": -0.1
+          "game_score": 0.6
         },
         {
           "playerId": "4396993",
@@ -352,17 +352,17 @@
           "pf": 0,
           "plus_minus": 7,
           "fgm": 5,
-          "fga": 17,
-          "fg_pct": 29.4,
+          "fga": 18,
+          "fg_pct": 27.8,
           "fg3m": 2,
           "fg3a": 8,
           "fg3_pct": 25,
           "ftm": 2,
           "fta": 2,
           "ft_pct": 100,
-          "efg_pct": 35.3,
-          "ts_pct": 39.1,
-          "game_score": 9
+          "efg_pct": 33.3,
+          "ts_pct": 37.1,
+          "game_score": 8.3
         },
         {
           "playerId": "3133603",
@@ -930,10 +930,83 @@
       "logged_forecast": {
         "prediction_timestamp": "2026-12-08T05:39:44Z",
         "log_source": "LOGGED_PREGAME",
-        "brier_component": null,
-        "log_loss_component": null
+        "brier_component": 0.4563,
+        "log_loss_component": 1.12547
       },
-      "entering_baselines": null,
+      "entering_baselines": [
+        {
+          "teamAbbr": "IND",
+          "prior_games_n": 23,
+          "factors": [
+            {
+              "key": "efg_pct",
+              "entering": 54.2,
+              "realized": 46.5,
+              "difference": -7.7
+            },
+            {
+              "key": "tov_pct",
+              "entering": 12.6,
+              "realized": 7.8,
+              "difference": -4.8
+            },
+            {
+              "key": "oreb_pct",
+              "entering": 23.1,
+              "realized": 22.2,
+              "difference": -0.9
+            },
+            {
+              "key": "fta_rate",
+              "entering": 27.7,
+              "realized": 14,
+              "difference": -13.7
+            },
+            {
+              "key": "ortg",
+              "entering": 112.3,
+              "realized": 105.3,
+              "difference": -7
+            }
+          ]
+        },
+        {
+          "teamAbbr": "WAS",
+          "prior_games_n": 23,
+          "factors": [
+            {
+              "key": "efg_pct",
+              "entering": 52.5,
+              "realized": 54.6,
+              "difference": 2.1
+            },
+            {
+              "key": "tov_pct",
+              "entering": 12.6,
+              "realized": 13,
+              "difference": 0.4
+            },
+            {
+              "key": "oreb_pct",
+              "entering": 23.2,
+              "realized": 17.8,
+              "difference": -5.4
+            },
+            {
+              "key": "fta_rate",
+              "entering": 29.4,
+              "realized": 17.2,
+              "difference": -12.2
+            },
+            {
+              "key": "ortg",
+              "entering": 110.6,
+              "realized": 106.3,
+              "difference": -4.3
+            }
+          ]
+        }
+      ],
       "xgboost_shap": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "XGBoost Feature Fusion (TreeSHAP)",
@@ -1053,6 +1126,5 @@
       }
     },
     "game_flow": null
-  },
-  "source": "nightly_preliminary"
+  }
 }

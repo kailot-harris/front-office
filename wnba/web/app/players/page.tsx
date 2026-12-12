@@ -9,8 +9,8 @@ import { LeagueLeadersPanel } from '@/components/LeagueLeadersPanel';
 import type { PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
 import { DataStamp } from '@/components/DataStamp';
 import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
-import { ScoreViewProvider } from '@/components/ScoreViewContext';
-import { ScoreViewSwitcher } from '@/components/ScoreViewSwitcher';
+import { ScoreViewProvider } from '@/components/fo-shared/ScoreViewContext';
+import { ScoreViewSwitcher } from '@/components/fo-shared/ScoreViewSwitcher';
 import type { StandardScoresBlock } from '@/components/fo-shared/standardScores';
 
 // League leaders panel (WNBA_analytics#268): read at build time; a missing or

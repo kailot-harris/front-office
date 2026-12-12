@@ -17,8 +17,8 @@ import {
   parseScoreView,
   useScoreView,
   zText,
-} from '@/components/ScoreViewContext';
-import { ScoreViewSwitcher } from '@/components/ScoreViewSwitcher';
+} from '@/components/fo-shared/ScoreViewContext';
+import { ScoreViewSwitcher } from '@/components/fo-shared/ScoreViewSwitcher';
 
 function Probe() {
   const { view, pageStyles } = useScoreView();

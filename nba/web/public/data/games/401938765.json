@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-11T07:38:34Z",
+  "generated_at": "2026-12-12T15:11:58Z",
   "sport": "nba",
   "endpoint": "game_detail",
   "season": 2027,
@@ -8,7 +8,7 @@
   "data": {
     "game_id": "401938765",
     "slate": 8,
-    "slate_label": "Week 8",
+    "slate_label": "Week 8 · Dec 8 – Dec 14",
     "game_date": "2026-12-10",
     "weekday": "Thu",
     "is_completed": true,
@@ -1067,10 +1067,83 @@
       "logged_forecast": {
         "prediction_timestamp": "2026-12-08T05:39:44Z",
         "log_source": "LOGGED_PREGAME",
-        "brier_component": null,
-        "log_loss_component": null
+        "brier_component": 0.259386,
+        "log_loss_component": 0.711922
       },
-      "entering_baselines": null,
+      "entering_baselines": [
+        {
+          "teamAbbr": "POR",
+          "prior_games_n": 23,
+          "factors": [
+            {
+              "key": "efg_pct",
+              "entering": 53.5,
+              "realized": 40.1,
+              "difference": -13.4
+            },
+            {
+              "key": "tov_pct",
+              "entering": 13.6,
+              "realized": 19.2,
+              "difference": 5.6
+            },
+            {
+              "key": "oreb_pct",
+              "entering": 28.6,
+              "realized": 48.1,
+              "difference": 19.5
+            },
+            {
+              "key": "fta_rate",
+              "entering": 31.3,
+              "realized": 18.8,
+              "difference": -12.5
+            },
+            {
+              "key": "ortg",
+              "entering": 114.7,
+              "realized": 94.3,
+              "difference": -20.4
+            }
+          ]
+        },
+        {
+          "teamAbbr": "DAL",
+          "prior_games_n": 22,
+          "factors": [
+            {
+              "key": "efg_pct",
+              "entering": 53.1,
+              "realized": 61.3,
+              "difference": 8.2
+            },
+            {
+              "key": "tov_pct",
+              "entering": 13.4,
+              "realized": 13.4,
+              "difference": 0
+            },
+            {
+              "key": "oreb_pct",
+              "entering": 28.2,
+              "realized": 27.8,
+              "difference": -0.4
+            },
+            {
+              "key": "fta_rate",
+              "entering": 25.9,
+              "realized": 35.7,
+              "difference": 9.8
+            },
+            {
+              "key": "ortg",
+              "entering": 112.5,
+              "realized": 128.1,
+              "difference": 15.6
+            }
+          ]
+        }
+      ],
       "xgboost_shap": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "XGBoost Feature Fusion (TreeSHAP)",
@@ -1095,16 +1168,16 @@
             "label": "18-Game Defensive Rebound Diff",
             "feature_value": -3.1667,
             "z_score": -1.0376,
-            "shap_log_odds": -0.22124,
-            "shap_prob_approx": -0.055
+            "shap_log_odds": -0.22056,
+            "shap_prob_approx": -0.0549
           },
           {
             "feature": "diff_roll_tovp",
             "label": "18-Game Turnover Rate Diff",
-            "feature_value": -0.0084,
-            "z_score": -0.477,
-            "shap_log_odds": 0.07859,
-            "shap_prob_approx": 0.0193
+            "feature_value": -0.0088,
+            "z_score": -0.5025,
+            "shap_log_odds": 0.07972,
+            "shap_prob_approx": 0.0196
           },
           {
             "feature": "diff_roll_efg",
@@ -1135,8 +1208,8 @@
             "label": "Schedule Fatigue Index Diff",
             "feature_value": -0.5,
             "z_score": -0.3708,
-            "shap_log_odds": 0.03513,
-            "shap_prob_approx": 0.0086
+            "shap_log_odds": 0.0331,
+            "shap_prob_approx": 0.0081
           },
           {
             "feature": "diff_roll_blk",
@@ -1151,7 +1224,7 @@
             "label": "18-Game True Shooting Diff",
             "feature_value": -0.0078,
             "z_score": -0.2258,
-            "shap_log_odds": 0.0218,
+            "shap_log_odds": 0.02202,
             "shap_prob_approx": 0.0054
           },
           {
@@ -1190,6 +1263,5 @@
       }
     },
     "game_flow": null
-  },
-  "source": "nightly_preliminary"
+  }
 }

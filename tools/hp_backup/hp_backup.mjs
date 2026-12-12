@@ -35,6 +35,10 @@
  *     dir), so the real index file is never opened for writing.
  *   - Writes only refs/backup/hp-laptop/*. Every push refspec is checked by
  *     assertBackupRefspec(); force is per refspec (`+sha:ref`), never --force.
+ *   - Public repos get NOTHING pushed (front-office#399, 2026-12-12: a nightly
+ *     run pushed WIP snapshots with untracked internal files to the public
+ *     aggregator). A repo is treated as public unless its config entry says
+ *     `"public": false`; its at-risk items are still listed, as not pushed.
  *   - Fails closed per repo: any error while collecting or snapshotting means
  *     nothing is pushed for that repo; the push itself is --atomic.
  *   - Dry run by default. Real pushes, remote prunes and the real Drive copy
@@ -390,6 +394,11 @@ function snapshotWorktree(wt, smallUntracked, opts) {
   }
 }
 
+/** True unless the repo's config entry explicitly says `public: false`. */
+export function isPublicRepo(repo) {
+  return repo.public !== false;
+}
+
 /**
  * Collect everything for one repo and work out the push/prune plan.
  * Throws on any error; the caller turns that into a fail-closed result.
@@ -496,6 +505,16 @@ export function collectRepo(repo, opts) {
       kind: 'wip', name: wt.path, sha, ref,
       detail: `${st.tracked.length} tracked change(s), ${small.length} untracked file(s)`,
     });
+  }
+
+  // Public repos: push nothing. Backup refs are readable by anyone, and a
+  // stash or WIP snapshot carries untracked files (handoff notes, PR drafts)
+  // that never went through review. Anything but an explicit `public: false`
+  // counts as public, so a new or mistyped repo entry fails closed.
+  if (isPublicRepo(repo)) {
+    for (const it of items) it.held = 'public repo, not pushed';
+    desired.clear();
+    notes.push('public repo: nothing is pushed to its remote (set "public": false in the config only for a private repo); the items above stay only on this machine and in the Drive manifest sync');
   }
 
   // 4. Plan: push what changed, prune stale refs whose content is safe elsewhere.
@@ -672,7 +691,7 @@ export function renderReport(res) {
       L.push(`### At-risk items (${r.items.length})`, '');
       if (!r.items.length) L.push('None.');
       for (const it of r.items) {
-        const state = r.unchanged.includes(it.ref) ? 'already backed up' : (r.pushed ? 'pushed' : 'would push');
+        const state = it.held ? `**${it.held}**` : (r.unchanged.includes(it.ref) ? 'already backed up' : (r.pushed ? 'pushed' : 'would push'));
         L.push(`- ${it.kind} \`${it.name}\`: ${it.detail} -> \`${it.ref}\` (${it.sha.slice(0, 10)}, ${state})`);
       }
       L.push('', `### ${r.pushed ? 'Pushed' : 'Would push'} (${r.toPush.length})`, '');

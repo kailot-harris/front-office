@@ -68,8 +68,13 @@ describe('lib/data.ts server data loaders', () => {
   it('getActualTeamRecords() derives W-L, PF, and PA from completed games in matchups_slates.json', () => {
     const { matchups } = getMatchupsData();
     const records = getActualTeamRecords();
+    // Same standings rule as the loader: the NBA Cup championship is played but not counted.
     const completed = matchups.filter(
-      (g) => g.is_completed && typeof g.home_score === 'number' && typeof g.away_score === 'number'
+      (g) =>
+        g.is_completed &&
+        g.counts_in_standings !== false &&
+        typeof g.home_score === 'number' &&
+        typeof g.away_score === 'number'
     );
 
     const totalWins = Object.values(records).reduce((sum, r) => sum + r.wins, 0);

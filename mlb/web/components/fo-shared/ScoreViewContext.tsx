@@ -1,45 +1,47 @@
 'use client';
 
 /**
- * Raw / Percentile / z-score view for the NFL Players hub (front-office#386; ported from
- * NBA_analytics#475, front-office#383).
+ * Raw / Percentile / z-score view for the Players hub, and the NBA Clutch and Defense
+ * pages (front-office#383; owner decisions 2026-12-10 and 2026-12-11). Ported to WNBA
+ * (#384), MLB (#385) and NFL (#386), then moved here so the four sports share one copy.
  *
- * One small context, provided once by the Players page, drives the league leader cards,
- * the quarterback table and the player panel together:
- * - raw (default): exactly what the page showed before the switcher. No marker, no
- *   "early read", no tooltip or percentile component is mounted (NFL has no outlier badge
- *   to keep, and nothing visible changes before 2026-12-16).
- * - percentile: the raw value with its position-group percentile beside it
- *   (PercentileCell / StandardScoreTooltip), "early read" on early-read stats, and the
- *   shared outlier marker at |z| >= 2 on the position z.
- * - z: the raw value with its position z beside it ("295.2 · z +2.47"), same tooltip and
+ * SYNCED FILE: source front-office/shared-ui/, copied by
+ * front-office/tools/sync-fo-shared-ui.mjs. Never edit a sport repo copy.
+ * Import it by path, '@/components/fo-shared/ScoreViewContext' (not through index.ts).
+ *
+ * One small context, provided once by a page, drives that page's tables, leader cards
+ * and player panel together:
+ * - raw (default): the page's own values. Each sport decides what its raw view adds (NBA,
+ *   WNBA and MLB show the shared outlier marker where the old pill was; NFL adds
+ *   nothing). No tooltip or percentile component is mounted.
+ * - percentile: the raw value with its peer percentile beside it (PercentileCell).
+ * - z: the raw value with its peer z beside it ("48.5 · z +2.87"), same tooltip and
  *   marker (ZScoreCell below).
  *
- * The choice is kept in localStorage under `fo:score-view` (raw | percentile | z), the
- * same key as the other sports. The site is a static export, so the server render is
- * always raw; storage is read in an effect after mount, so the hydrated HTML always
- * matches the prerendered HTML.
+ * The choice is kept in localStorage under `fo:score-view` (raw | percentile | z), one
+ * key for every sport. The sites are static exports, so the server render is always
+ * raw; storage is read in an effect after mount, so the hydrated HTML always matches
+ * the prerendered HTML.
  *
- * Launch gate: none. The owner removed the 2026-12-16 launch date on 2026-12-11 so the
- * switcher is live now, as on NBA (SCORE_VIEW_LAUNCH is null). The provider's `launch`
- * prop still accepts a date, and its tests use one to check the mechanism.
+ * Launch gate: none. The owner removed the 2026-12-16 launch date on 2026-12-11, so the
+ * switcher is live now (SCORE_VIEW_LAUNCH is null). The provider's `launch` prop still
+ * accepts a date, and the tests use one to check the mechanism.
  *
  * The provider also renders the one page-level copy of the outlier marker's CSS, so
  * every marker on the page can use withStyles={false}.
  */
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { FO_OUTLIER_CSS, OutlierMarker } from './OutlierMarker';
+import { FO_PERCENTILE_CELL_CSS, PercentileCell } from './PercentileCell';
+import { StandardScoreTooltip } from './StandardScoreTooltip';
 import {
-  FO_OUTLIER_CSS,
-  FO_PERCENTILE_CELL_CSS,
-  OutlierMarker,
-  PercentileCell,
-  StandardScoreTooltip,
   formatStatValue,
   formatZ,
+  percentileOrdinal,
   showsOutlierMarker,
   standardScoreDisplay,
   type StandardScoreData,
-} from '@/components/fo-shared';
+} from './standardScores';
 
 export type ScoreView = 'raw' | 'percentile' | 'z';
 
@@ -264,4 +266,65 @@ export function ScoreCell({
   ...props
 }: StandardScoreData & { view: Exclude<ScoreView, 'raw'>; compactMarker?: boolean; testId?: string }) {
   return view === 'z' ? <ZScoreCell {...props} /> : <PercentileCell {...props} />;
+}
+
+/**
+ * Non-interactive score text for places that cannot hold a button (a list row that is
+ * itself a button): the value, then the ordinal (percentile view) or "· z +2.87" (z view)
+ * and the outlier marker, all as plain text. Early reads say "early read"; value-only
+ * figures show the value alone. The raw view returns the page's own text unchanged. The
+ * tooltip is on the player panel instead.
+ */
+export function StaticScoreText({
+  data,
+  view,
+  testId,
+  valueText,
+}: {
+  data: StandardScoreData;
+  view: ScoreView;
+  testId: string;
+  /** The page's own value text (e.g. "+2.1%"); default: the value at data.digits. */
+  valueText?: string;
+}) {
+  const value = valueText ?? formatStatValue(data.value, data.digits);
+  // Raw view: exactly the page's own text, nothing added.
+  if (view === 'raw') return <>{value}</>;
+  let state = standardScoreDisplay(data);
+  if (state === 'ranked' && view === 'z' && !showsZ(data)) state = 'value';
+  // The value keeps the row's own colour (no fo-ss-value class); the score parts are muted.
+  return (
+    <span className="fo-ss-cell" data-state={state} data-view={view} data-testid={testId}>
+      <span>{value}</span>
+      {state === 'early_read' ? (
+        <>
+          {' '}
+          <span className="fo-ss-early">early read</span>
+        </>
+      ) : null}
+      {state === 'ranked' ? (
+        <>
+          {' '}
+          <span className="fo-ss-ordinal" data-testid={`${testId}-score`}>
+            {view === 'z' ? (
+              <>
+                <span aria-hidden="true">· </span>
+                {zText(data.z)}
+              </>
+            ) : (
+              <>
+                {percentileOrdinal(data.percentile)} <span className="fo-ss-sr">percentile</span>
+              </>
+            )}
+          </span>
+          {showsOutlierMarker(data) ? (
+            <>
+              {' '}
+              <OutlierMarker z={data.z} peerLabel={data.peerLabel} outlierAbsZ={data.outlierAbsZ} compact withStyles={false} />
+            </>
+          ) : null}
+        </>
+      ) : null}
+    </span>
+  );
 }

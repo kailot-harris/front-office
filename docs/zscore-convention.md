@@ -53,8 +53,8 @@ open.
 
 | Sport | Where | Pool (peer group today) | z-scores | `is_outlier` rule |
 | --- | --- | --- | --- | --- |
-| NBA | `nba/season_simulator.R:1101-1110` (means and SDs), `:1112-1119` (z and flag) | All 330 projected rotation players in `player_projections`, one league pool, **no position split**. | Plain z of the projected per-game value: `pts_zscore`, `reb_zscore`, `ast_zscore`, `pra_zscore` (PRA = points + rebounds + assists), sample SD, rounded to 2 dp. | `abs(pts_zscore) >= 2.0 \| abs(reb_zscore) >= 2.0 \| abs(ast_zscore) >= 2.0` (`:1118`). `pra_zscore` does not set the flag. |
-| WNBA | `wnba/export_web_json.R:484-493` (means and SDs), `:495-504` (z and flag) | All players in `players_joined` (221 today), one league pool, no position split. | Same four keys and formula as NBA. | Same rule as NBA (`:503`). |
+| NBA | `nba/season_simulator.R:1061-1069` (means and SDs), `:1075-1079` (z and flag) | All 330 projected rotation players in `player_projections`, one league pool, **no position split**. | Plain z of the projected per-game value: `pts_zscore`, `reb_zscore`, `ast_zscore`, `pra_zscore` (PRA = points + rebounds + assists), sample SD, rounded to 2 dp. | `projection_is_outlier(pts_zscore, reb_zscore, ast_zscore, pra_zscore)` (`:1079`, defined in `nba/R/projection_outliers.R`): any of the four with `abs(z) >= 2.0`. Since 2026-12-11 `pra_zscore` sets the flag too (kailot-harris/front-office#422, kailot-harris/NBA_analytics#487); before that the rule was the three-stat one WNBA still uses. |
+| WNBA | `wnba/export_web_json.R:484-493` (means and SDs), `:495-504` (z and flag) | All players in `players_joined` (221 today), one league pool, no position split. | Same four keys and formula as NBA. | `abs(pts_zscore) >= 2.0 \| abs(reb_zscore) >= 2.0 \| abs(ast_zscore) >= 2.0` (`:503`). `pra_zscore` does not set the flag (NBA's rule until 2026-12-11). |
 | MLB | `mlb/tools/export_web_data.R:511-516` and `:568-577` (batters); `:621-626` and `:678-687` (pitchers) | Batters (`batters_joined`, 630) and pitchers (`pitchers_joined`, SP and RP together, 649) are two pools. No finer position split. | `primary_zscore` (batters: pooled wOBA; pitchers: pooled xFIP with the sign flipped so positive is better), `secondary_zscore` (ISO; K%), `counting_zscore` (projected HR; projected SO), `composite_zscore` = 0.5 primary + 0.3 secondary + 0.2 counting. | `abs(primary_zscore) >= 2.0 \| abs(secondary_zscore) >= 2.0 \| abs(counting_zscore) >= 2.0` (`:577`, `:687`). `composite_zscore` does not set the flag. |
 | NFL | none | n/a | **No player z-scores.** | **No `is_outlier`.** |
 
@@ -71,6 +71,9 @@ Details that matter for "match today's behaviour":
   badge is a rose-coloured pill with the word "OUTLIER" and, in the second
   column, a warning icon; the `pra_zscore` cell is tinted by colour alone
   (`:422-433`: above 2.0, above 1.0, below -1.0).
+- Since 2026-12-11 the NBA and WNBA Players tables show the shared outlier
+  marker (section 4.3) in place of that pill, with the text "|z| ≥ 2"
+  (kailot-harris/NBA_analytics#475, kailot-harris/WNBA_analytics#369).
 - The pools are projections (model output), not observed season stats, and
   they mix positions: a centre's rebounds are compared with guards'.
 
@@ -235,7 +238,8 @@ the stat is ranked under the reliability rule.**
 - This is exactly today's `is_outlier` test in NBA, WNBA and MLB (inclusive,
   two-sided, applied to the 2 dp rounded z; section 2.1), so readers can
   recheck every marker from the file.
-- It applies per stat. The existing `is_outlier` (any of three stats) stays
+- It applies per stat. The existing `is_outlier` (any of three stats; four on
+  NBA, section 2.1) stays
   as it is and keeps its meaning; new code does not write to it.
 - It is not the momentum flags' 1.96 (a significance test, section 2.3)
   and does not change them.

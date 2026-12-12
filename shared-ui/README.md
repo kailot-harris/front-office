@@ -101,6 +101,26 @@ uses these yet; each phase issue wires them in.
 - `OutlierMarker.tsx`: diamond outline, arrow and "Outlier" (`compact` drops the word; the accessible
   name always has it). Shape and text, so it holds in greyscale, print and forced colours.
 - Test: `_test/StandardScores.test.tsx`, synced to `web/tests/components/` (jsdom).
+- `standardScores.ts` also holds `compareNullsLast` and `leaderCardStatus`, which every sport's
+  `lib/standardScoreDisplay.ts` used to copy. The rest of that file stays per sport (stat lists,
+  peer labels, row types and methodology wording differ); each re-exports these two.
+
+## Score view switcher (#383 to #386)
+
+Moved here from the four sports' `web/components/` once all four were live with no launch date.
+Import both by path (`@/components/fo-shared/ScoreViewContext`), not through `index.ts`: they are
+client components, and the sports already import them by one path each.
+
+- `ScoreViewContext.tsx`: `ScoreViewProvider` (one per page), `useScoreView()`
+  (`{ view, setView, enabled, pageStyles }`), the `fo:score-view` localStorage key,
+  `SCORE_VIEW_LAUNCH` (null: live; the `launch` prop still takes a date for tests),
+  `ZScoreCell`, `ScoreCell`, `StaticScoreText` (plain text for a row that is itself a
+  button; NBA Clutch and Defense) and `useNearViewport`.
+- `ScoreViewSwitcher.tsx`: the Raw / Percentile / z-score radio group. Its colours are
+  Tailwind arbitrary values on `--fo-*` tokens (`text-[color:var(--fo-text-muted)]`), because the
+  sports' Tailwind token names differ; `bg-accent-600` is defined by all four.
+- Each sport's raw view decides what it adds (NBA, WNBA and MLB show the outlier marker where
+  the old pill was; NFL adds nothing), so that stays in the sport's page code.
 
 ## Site search (#318, SS-2)
 
@@ -145,3 +165,46 @@ after the fixed ones, in the order given, in the same frame with
 `{ id: 'shot-defence', ... }` instead of rendering after the layout).
 
 Never edit a copy in a sport repo; change the source and re-run the sync.
+
+## Game flow components (#434, epic #419)
+
+- `live/flow/` holds the shared flow layer (#429: archive format, producer, replay maths,
+  sport list) and, from #434, its React side. Sport-neutral: the sport passes its own chart
+  position (`gameSec`), replay steps (`burstOf` through `burstEnds`), period marks and a label
+  for where a play sits; nothing here knows a sport's clock or innings.
+  - `FlowChart.tsx`: the stored win-probability curve (score margin when the archive has none),
+    with a cursor, click or drag to jump, arrow keys to step.
+  - `GameFlowReplay.tsx`: score, win probability, play text, play/pause, step and 1x/2x over
+    the chart; `renderStats(index)` adds the sport's own figures for the current play.
+  - `useFlowArchive.ts`: fetches `<basePath>/data/flow/<gameId>.json` when the tab opens and
+    checks it with `archive.js parseArchive`, or the sport's own `parse` (module-level, so stable)
+    when it narrows the format. Callers pass their basePath (no `@/` imports here).
+  - `GameFlowReplay`, `GameFlowTab` and `useFlowArchive` are generic over the archive type, so a
+    sport's narrower archive (e.g. NBA plays with an `nba` block) types its callbacks.
+  - `GameFlowTab.tsx`: loading, "No replay archived for this game." and error states around
+    the sport's `renderArchive(archive)`.
+- Styles use only `--fo-*` tokens in scoped `<style>` blocks; icons are inline SVG.
+- Test: `_test/GameFlowReplay.test.tsx` (jsdom), on one real archive,
+  `live/flow/_fixtures/mlb_flow_824056.json`.
+- `--landing` copies `live/**`, so these files also appear under `assets/shared-live/flow/`;
+  the landing page does not load them.
+
+## Why the model said this (#320, WM-1)
+
+- `reasonShape.ts`: the per-game input shape (`ModelReasons`: `game_id`, `generated_at`,
+  `home_team`, `away_team`, `home_win_probability`, `unit` (`points` or `log_odds`), `factors`
+  largest first, each `{ key, label, favors: 'home'|'away', size, description }`, optional
+  `model_label`, optional `second` (another model's breakdown: `title`, `intro`, its own
+  `home_win_probability`, `unit`, `factors`, `model_label`) and `missing_note`) and pure helpers: `signedFactor` (a home-perspective signed value as a factor;
+  zero is left out), `orderReasonFactors`, `modelReasonsHeadline`, `formatReasonSize`. No React.
+- `ModelReasons.tsx`: `<ModelReasonsBlock reasons methodologyHref teamName? />`. Headline, the top
+  4 factors as bars (away left, home right), the rest behind a native `<details>` "Show all", what
+  the bars measure, `generated_at` and the methodology link. Null or no factors renders one line,
+  "No breakdown for this game." `second` renders as its own h4 section under the first, with its
+  own headline and number; the two are never merged. Chances print with one decimal, as the
+  panel headers do. No hooks. Anchor id `why-the-model` for `?section=why` links.
+- Each sport owns its adapter (NBA `web/lib/modelReasons.ts`: the main forecast's
+  `margin_waterfall` points first, then `xgboost_shap.factors` as `second`, owner decision
+  2026-12-12 "show and contextualize both"; NFL `web/lib/modelReasons.ts` from the waterfall steps in
+  `week_attribution/<season>_<week>.json` or `games/<id>.json`), including the plain labels for raw
+  feature names. Component test: `_test/ModelReasons.test.tsx` (jsdom).

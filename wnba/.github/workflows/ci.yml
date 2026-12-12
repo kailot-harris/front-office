@@ -308,6 +308,33 @@ jobs:
           path: web/node_modules
           key: ${{ steps.node-modules.outputs.cache-primary-key }}
 
+      # Ask the OS for two free loopback ports (export server and fixture
+      # server) instead of the fixed defaults in playwright.config.ts. Every
+      # sport's self-hosted runners share one machine, and once the host lock
+      # admits more than one job (front-office#443) a sibling repo's suite, or
+      # a server left behind by a cancelled run, could hold a fixed port. Same
+      # step as kailot-harris/NBA_analytics#482. A port could in theory be taken
+      # between this step and the suite; Playwright then fails loudly. Do not
+      # set E2E_PORT in the job's env: a job-level value overrides GITHUB_ENV.
+      - name: Pick free ports
+        timeout-minutes: 2
+        run: |
+          node -e '
+            const net = require("net");
+            const pick = () => new Promise((res, rej) => {
+              const s = net.createServer();
+              s.on("error", rej);
+              s.listen(0, "127.0.0.1", () => { const p = s.address().port; s.close(() => res(p)); });
+            });
+            (async () => {
+              const a = await pick();
+              let b = await pick();
+              while (b === a) b = await pick();
+              console.log(`E2E_PORT=${a}`);
+              console.log(`E2E_FIXTURE_PORT=${b}`);
+            })().catch((e) => { console.error(e); process.exit(1); });
+          ' | tee -a "$GITHUB_ENV"
+
       - name: Install Playwright Chromium
         timeout-minutes: 15
         run: npx playwright install --with-deps chromium
@@ -439,6 +466,11 @@ jobs:
       # 4 of this repo's 7 tools/test_*.R run here; the other 3 are excluded
       # by name and by reason in the script. Measured on main 2026-10-26:
       # 74 assertions, 0 failures, twice.
+      # Assertion V's tests run the aggregator's Node checks (front-office#357).
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: Run R tests
         timeout-minutes: 20
         run: Rscript .github/scripts/run-tests.R

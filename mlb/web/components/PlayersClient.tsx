@@ -25,7 +25,7 @@ import { useTableScrollHint } from '@/lib/useTableScrollHint';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import { TeamOptions } from '@/components/myTeams/MlbMyTeams';
 import type { StandardScoresBlock } from '@/components/fo-shared';
-import { ScoreCell, useScoreView } from '@/components/ScoreViewContext';
+import { ScoreCell, useScoreView } from '@/components/fo-shared/ScoreViewContext';
 import {
   isProjectionHeadlineOutlier,
   positionGroupsText,

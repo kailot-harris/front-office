@@ -196,9 +196,11 @@ test.describe('every route is usable on a phone', () => {
     });
   }
 
-  test('no element is clipped outside the viewport without a scroll container', async ({ page }) => {
-    const offenders: string[] = [];
-    for (const route of ROUTES) {
+  // One test per route, as for the footer in layout.spec.ts. A single test that
+  // loaded every route in turn took up to 42 s of its 45 s budget in passing runs
+  // while other suites shared the CI machine (front-office#445).
+  for (const route of ROUTES) {
+    test(`${route.path}: no element is clipped outside the viewport without a scroll container`, async ({ page }) => {
       await page.goto(route.path, { waitUntil: 'networkidle' });
       const over = await page.evaluate(() => {
         const docWidth = document.documentElement.clientWidth;
@@ -224,10 +226,9 @@ test.describe('every route is usable on a phone', () => {
               `(right edge ${Math.round(el.getBoundingClientRect().right)}px vs ${docWidth}px viewport)`,
           );
       });
-      if (over.length) offenders.push(`${route.path}: ${over.join('; ')}`);
-    }
-    expect(offenders, 'these elements are clipped off the right edge on a phone').toEqual([]);
-  });
+      expect(over, `${route.path}: these elements are clipped off the right edge on a phone`).toEqual([]);
+    });
+  }
 
   test('tap targets on the busiest page are large enough to hit', async ({ page }) => {
     await page.goto('/matchups', { waitUntil: 'networkidle' });

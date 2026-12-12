@@ -320,3 +320,46 @@ describe('StandardScoreTooltip markup (#382 review)', () => {
     expect(FO_SS_TOOLTIP_CSS).toMatch(/\.fo-ss-tip-button\{[^}]*min-height:24px/);
   });
 });
+
+describe('standardScoreMethodRow and the moved helpers', () => {
+  const meta = (over: Partial<foShared.StandardScoreStatMeta> = {}): foShared.StandardScoreStatMeta => ({
+    z_type: 'plain',
+    lower_is_better: false,
+    peer_groups: { league: 312 },
+    sample_unit: 'games_played',
+    sample_minimum: 1200,
+    split_half_agreement: 0.784,
+    status: 'ranked',
+    ...over,
+  });
+  it('writes the same row on every sport', () => {
+    expect(foShared.standardScoreMethodRow('pts', 'Points', meta(), 'leaders')).toEqual({
+      key: 'pts',
+      label: 'Points',
+      source: 'leaders',
+      status: 'ranked',
+      statusText: 'Ranked',
+      zType: foShared.zTypeWords('plain'),
+      minimumText: '1,200 games played',
+      splitHalf: '0.78',
+      leagueCount: 312,
+    });
+  });
+  it('uses the unit label when given, and the status words for each status', () => {
+    expect(foShared.standardScoreMethodRow('k', 'K', meta(), 'x', 'plate appearances').minimumText).toBe('1,200 plate appearances');
+    const hidden = foShared.standardScoreMethodRow('d', 'D', meta({ status: 'hidden', sample_minimum: null, split_half_agreement: null }), 'x');
+    expect(hidden).toMatchObject({ statusText: 'Hidden: below 0.5 split-half agreement', minimumText: 'None reached', splitHalf: '—' });
+    const pending = foShared.standardScoreMethodRow('p', 'P', meta({ status: 'pending_335', sample_minimum: null }), 'x');
+    expect(pending).toMatchObject({ statusText: 'Pending: no reliability curve yet', minimumText: 'Not set yet' });
+  });
+  it('labels projection stats and gives them no sample gate', () => {
+    const row = foShared.standardScoreMethodRow('proj_pts', 'Projected points', meta({ basis: 'projection' }), 'projections');
+    expect(row).toMatchObject({ statusText: 'Ranked, labelled projected', minimumText: 'No sample gate (projection)' });
+  });
+  it('sorts nulls last and reads a card status', () => {
+    expect([3, null, 1, 2].sort((a, b) => foShared.compareNullsLast(a, b, 'desc'))).toEqual([3, 2, 1, null]);
+    expect([3, null, 1].sort((a, b) => foShared.compareNullsLast(a, b, 'asc'))).toEqual([1, 3, null]);
+    expect(foShared.leaderCardStatus('pts', { stats: { pts: meta({ status: 'early_read' }) } } as unknown as foShared.StandardScoresBlock)).toBe('early_read');
+    expect(foShared.leaderCardStatus('pts', null)).toBeNull();
+  });
+});

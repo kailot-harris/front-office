@@ -13,7 +13,7 @@ import userEvent from '@testing-library/user-event';
 import { LeagueLeadersPanel, formatLeaderValue } from '@/components/LeagueLeadersPanel';
 import type { PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
 import type { LeaderRowWithScores, PlayerLeadersWithScores } from '@/lib/standardScoreDisplay';
-import { ScoreViewProvider, type ScoreView } from '@/components/ScoreViewContext';
+import { ScoreViewProvider, type ScoreView } from '@/components/fo-shared/ScoreViewContext';
 
 const DATA: PlayerLeadersPayload = JSON.parse(
   fs.readFileSync(path.join(process.cwd(), 'public', 'data', 'player_leaders.json'), 'utf8'),

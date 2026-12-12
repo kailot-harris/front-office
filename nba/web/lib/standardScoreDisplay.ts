@@ -18,13 +18,14 @@ import {
   isStandardScoreOutlier,
   readStandardScore,
   showsOutlierMarker,
-  zTypeWords,
   percentileHeaderLabel,
   type StandardScoreData,
   type StandardScoresBlock,
-  type StandardScoreStatMeta,
-  type StandardScoreStatus,
+  standardScoreMethodRow,
+  type StandardScoreMethodRow as SharedStandardScoreMethodRow,
 } from '@/components/fo-shared/standardScores';
+// Moved to the shared standardScores.ts with the score-view switcher; re-exported so callers keep this path.
+export { compareNullsLast, leaderCardStatus } from '@/components/fo-shared/standardScores';
 import type { PlayerProjection } from '@/lib/types';
 import type { LeaderCard, LeaderRow, PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
 
@@ -106,7 +107,7 @@ export function rawOutlierMarker(row: PlayerProjection): { z: number; peerLabel:
   if ((!best || !isStandardScoreOutlier(best.z)) && typeof sum === 'number' && Number.isFinite(sum)) {
     best = { z: sum, label: RAW_OUTLIER_SUM.label };
   }
-  return best ? { z: best.z, peerLabel: `players in ${best.label}` } : null;
+  return best ? { z: best.z, peerLabel: `players league-wide in ${best.label}` } : null;
 }
 
 /** Sort value for the PRA percentile column; null sorts last in both directions. */
@@ -133,12 +134,6 @@ export function praScoreSortValue(row: PlayerProjection, view: 'raw' | 'percenti
 }
 
 /** Compare two nullable numbers; nulls always last, whatever the order. */
-export function compareNullsLast(a: number | null, b: number | null, order: 'asc' | 'desc'): number {
-  if (a === null && b === null) return 0;
-  if (a === null) return 1;
-  if (b === null) return -1;
-  return order === 'desc' ? b - a : a - b;
-}
 
 // ---------------------------------------------------------------------------
 // Leader cards
@@ -156,13 +151,6 @@ export type LeaderRowWithScores = LeaderRow & LeaderRowScores;
 /** player_leaders.json with its top-level standard_scores block. */
 export type PlayerLeadersWithScores = PlayerLeadersPayload & { standard_scores?: StandardScoresBlock | null };
 
-/** A card's status in the block; null when the block or its entry is missing (value only). */
-export function leaderCardStatus(
-  cardKey: string,
-  block: StandardScoresBlock | null | undefined,
-): StandardScoreStatus | null {
-  return block?.stats?.[cardKey]?.status ?? null;
-}
 
 function leaderUnit(card: Pick<LeaderCard, 'label' | 'format'>, lowerIsBetter: boolean): string {
   const label = card.label.toLowerCase();
@@ -210,59 +198,10 @@ export function leaderScore(
 // ---------------------------------------------------------------------------
 // Methodology table
 
-export interface StandardScoreMethodRow {
-  key: string;
-  label: string;
-  source: 'leaders' | 'projections' | 'page';
-  status: StandardScoreStatus;
-  statusText: string;
-  zType: string;
-  minimumText: string;
-  splitHalf: string;
-  leagueCount: number | null;
-}
+/** One methodology table row (built by the shared standardScoreMethodRow). */
+export type StandardScoreMethodRow = SharedStandardScoreMethodRow<'leaders' | 'projections' | 'page'>;
 
-const STATUS_TEXT: Record<StandardScoreStatus, string> = {
-  ranked: 'Ranked',
-  early_read: 'Early read',
-  hidden: 'Hidden',
-  pending_335: 'Pending',
-};
-
-function prettyUnit(unit: string): string {
-  return unit.replace(/_/g, ' ');
-}
-
-function methodRow(
-  key: string,
-  label: string,
-  meta: StandardScoreStatMeta,
-  source: StandardScoreMethodRow['source'],
-  unitLabel: string | null,
-): StandardScoreMethodRow {
-  const projection = meta.basis === 'projection';
-  const statusText = projection
-    ? `${STATUS_TEXT[meta.status]}, labelled projected`
-    : meta.status === 'hidden'
-      ? 'Hidden: below 0.5 split-half agreement'
-      : STATUS_TEXT[meta.status];
-  const minimumText = projection
-    ? 'No sample gate (projection)'
-    : meta.sample_minimum === null
-      ? 'None reached'
-      : `${meta.sample_minimum.toLocaleString('en-US')} ${unitLabel ?? prettyUnit(meta.sample_unit)}`;
-  return {
-    key,
-    label,
-    source,
-    status: meta.status,
-    statusText,
-    zType: zTypeWords(meta.z_type),
-    minimumText,
-    splitHalf: meta.split_half_agreement === null ? '—' : meta.split_half_agreement.toFixed(2),
-    leagueCount: typeof meta.peer_groups?.league === 'number' ? meta.peer_groups.league : null,
-  };
-}
+const methodRow = standardScoreMethodRow;
 
 /**
  * Every stat in the two published blocks, leader cards first (in card order, labelled by
