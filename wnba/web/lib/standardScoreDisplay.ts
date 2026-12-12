@@ -27,6 +27,8 @@ import {
   type StandardScoreStatMeta,
   type StandardScoreStatus,
 } from '@/components/fo-shared/standardScores';
+// Moved to the shared standardScores.ts with the score-view switcher; re-exported so callers keep this path.
+export { compareNullsLast, leaderCardStatus } from '@/components/fo-shared/standardScores';
 import type { PlayerProjection } from '@/lib/types';
 import type { LeaderCard, LeaderRow, PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
 
@@ -130,12 +132,6 @@ export function praScoreSortValue(row: PlayerProjection, view: 'raw' | 'percenti
 }
 
 /** Compare two nullable numbers; nulls always last, whatever the order. */
-export function compareNullsLast(a: number | null, b: number | null, order: 'asc' | 'desc'): number {
-  if (a === null && b === null) return 0;
-  if (a === null) return 1;
-  if (b === null) return -1;
-  return order === 'desc' ? b - a : a - b;
-}
 
 // ---------------------------------------------------------------------------
 // Leader cards
@@ -153,13 +149,6 @@ export type LeaderRowWithScores = LeaderRow & LeaderRowScores;
 /** player_leaders.json with its top-level standard_scores block. */
 export type PlayerLeadersWithScores = PlayerLeadersPayload & { standard_scores?: StandardScoresBlock | null };
 
-/** A card's status in the block; null when the block or its entry is missing (value only). */
-export function leaderCardStatus(
-  cardKey: string,
-  block: StandardScoresBlock | null | undefined,
-): StandardScoreStatus | null {
-  return block?.stats?.[cardKey]?.status ?? null;
-}
 
 function leaderUnit(card: Pick<LeaderCard, 'label' | 'format'>, lowerIsBetter: boolean): string {
   const label = card.label.toLowerCase();

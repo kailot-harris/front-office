@@ -350,3 +350,24 @@ export function readStandardScore(
     leagueZ: peer === 'position' ? peerField(row, stat, nested, 'z', 'league') : null,
   };
 }
+
+// ---------------------------------------------------------------------------
+// Helpers every sport's lib/standardScoreDisplay.ts used to copy (moved here with the
+// score-view switcher). The rest of that file stays per sport: its stat lists, peer
+// labels, row types and methodology wording differ.
+
+/** Sorts numbers with nulls (no figure) last in either order. */
+export function compareNullsLast(a: number | null, b: number | null, order: 'asc' | 'desc'): number {
+  if (a === null && b === null) return 0;
+  if (a === null) return 1;
+  if (b === null) return -1;
+  return order === 'desc' ? b - a : a - b;
+}
+
+/** A card's status in the block; null when the block or its entry is missing (value only). */
+export function leaderCardStatus(
+  cardKey: string,
+  block: StandardScoresBlock | null | undefined,
+): StandardScoreStatus | null {
+  return block?.stats?.[cardKey]?.status ?? null;
+}
