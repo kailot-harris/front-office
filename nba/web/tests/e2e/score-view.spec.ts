@@ -60,7 +60,7 @@ test.describe('Players hub score view switcher', () => {
     await findLuka(page);
     const row = playersTable(page).locator('tbody tr').first();
     await expect(row.getByTestId('players-pra-zscore-cell')).toHaveText(`+${(LUKA.pra_zscore as number).toFixed(2)}`);
-    await expect(row.getByTestId('players-status-cell').getByRole('img', { name: /^Outlier: \d\.\d standard deviations above other players in projected (points|rebounds|assists)$/ })).toBeVisible();
+    await expect(row.getByTestId('players-status-cell').getByRole('img', { name: /^Outlier: \d\.\d standard deviations above other players league-wide in projected (points|rebounds|assists)$/ })).toBeVisible();
     await expect(row).not.toContainText('OUTLIER');
   });
 
