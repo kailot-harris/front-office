@@ -272,7 +272,7 @@ describe('standardScoreMethodRows', () => {
     ]);
     for (const r of tail) {
       expect(r.status).toBe('pending_335');
-      expect(r.statusText).toBe('Pending');
+      expect(r.statusText).toBe('Pending: no reliability curve yet');
       expect(r.label).not.toBe(r.key);
     }
   });
