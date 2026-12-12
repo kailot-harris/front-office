@@ -150,7 +150,7 @@ describe('PlayersClient renders', () => {
     expect(zCell).toHaveTextContent(`+${luka.pra_zscore.toFixed(2)}`);
     expect(zCell.querySelector('span')).toHaveClass('text-rose-400');
     const status = within(table).getByTestId('players-status-cell');
-    expect(within(status).getByRole('img', { name: /^Outlier: \d\.\d standard deviations (above|below) other players in projected (points|rebounds|assists)$/ })).toBeInTheDocument();
+    expect(within(status).getByRole('img', { name: /^Outlier: \d\.\d standard deviations (above|below) other players league-wide in projected (points|rebounds|assists)$/ })).toBeInTheDocument();
     // The page-level marker CSS is the only <style>: no tooltip or cell styles in raw view.
     expect(container.querySelectorAll('style')).toHaveLength(1);
   });
