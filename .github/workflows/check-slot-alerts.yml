@@ -22,6 +22,8 @@ on:
       - tools/run_refresh_slot.ps1
       - tools/slot_guard.ps1
       - tools/test_slot_guard.ps1
+      - tools/run_disk_alarm.ps1
+      - tools/test_disk_alarm.ps1
       - tools/fixtures/live_freshness/**
       - .github/workflows/check-slot-alerts.yml
   pull_request:
@@ -35,6 +37,8 @@ on:
       - tools/run_refresh_slot.ps1
       - tools/slot_guard.ps1
       - tools/test_slot_guard.ps1
+      - tools/run_disk_alarm.ps1
+      - tools/test_disk_alarm.ps1
       - tools/fixtures/live_freshness/**
       - .github/workflows/check-slot-alerts.yml
 
@@ -68,3 +72,8 @@ jobs:
       - name: Test the slot guard
         shell: pwsh
         run: ./tools/test_slot_guard.ps1
+
+      # Free space is passed in, so nothing here depends on the runner's disk.
+      - name: Test the disk alarm
+        shell: pwsh
+        run: ./tools/test_disk_alarm.ps1
