@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "game_id": "401909480",
-  "generated_at": "2026-12-11T23:26:48Z",
+  "generated_at": "2026-12-12T15:13:36Z",
   "data": {
     "projection_basis": "primary_ensemble",
     "predicted_margin": 6.71,
@@ -23,8 +23,8 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": 0.53,
-        "detail": "20% Shot/Fatigue blend (GSW +4.73 vs IND +2.06)"
+        "points": 0.54,
+        "detail": "20% Shot/Fatigue blend (GSW +4.74 vs IND +2.06)"
       },
       {
         "key": "embeddings",
@@ -43,6 +43,12 @@
         "label": "Schedule & travel",
         "points": -0.25,
         "detail": "IND fatigue 1.23 minus GSW fatigue 1.48"
+      },
+      {
+        "key": "rounding",
+        "label": "Component rounding",
+        "points": -0.01,
+        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,
@@ -63,7 +69,7 @@
           "feature": "diff_roll_tovp",
           "label": "18-Game Turnover Rate Diff",
           "feature_value": 0.0244,
-          "z_score": 1.3469,
+          "z_score": 1.3491,
           "shap_log_odds": -0.38238,
           "shap_prob_approx": -0.0953
         },
@@ -78,16 +84,16 @@
         {
           "feature": "diff_roll_oreb",
           "label": "18-Game Offensive Rebound Diff",
-          "feature_value": 2.8889,
-          "z_score": 1.2649,
+          "feature_value": 2.8333,
+          "z_score": 1.2406,
           "shap_log_odds": 0.04476,
           "shap_prob_approx": 0.011
         },
         {
           "feature": "diff_roll_ts",
           "label": "18-Game True Shooting Diff",
-          "feature_value": -0.0028,
-          "z_score": -0.0713,
+          "feature_value": -0.0025,
+          "z_score": -0.0633,
           "shap_log_odds": 0.03673,
           "shap_prob_approx": 0.009
         },
@@ -158,8 +164,8 @@
         {
           "feature": "diff_roll_efg",
           "label": "18-Game eFG% Diff",
-          "feature_value": -0.001,
-          "z_score": -0.0156,
+          "feature_value": -0.0008,
+          "z_score": -0.008,
           "shap_log_odds": -0.0038,
           "shap_prob_approx": -0.0009
         }
