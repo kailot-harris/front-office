@@ -1,7 +1,7 @@
 import type { StandardScoresBlock } from './types';
 
 /**
- * Data window stamped by the clutch, defense and Player DNA builders
+ * Data window stamped by the clutch, defense and play style builders
  * (front-office#191). Every field is read from the published JSON; pages never
  * hand-type a season label.
  */
@@ -18,7 +18,7 @@ export interface SeasonWindow {
   standard_scores?: StandardScoresBlock;
 }
 
-/** Window of the payloads that publish ridge RAPM (defense, Player DNA): rapmSeason is always present. */
+/** Window of the payloads that publish ridge RAPM (defense, play style): rapmSeason is always present. */
 export interface RapmSeasonWindow extends SeasonWindow {
   rapmSeason: string;
 }

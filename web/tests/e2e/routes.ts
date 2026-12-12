@@ -44,9 +44,9 @@ export const ROUTES: RouteSpec[] = [
   },
   {
     path: '/player-dna',
-    title: 'Player DNA',
-    heading: 'Player DNA',
-    dataMarkers: ['15-D Manifold Embedding', 'Nearest Current-Season Comparables'],
+    title: 'Play Style',
+    heading: 'Play Style',
+    dataMarkers: ['15-D Manifold Embedding', 'most similar players this season'],
     expectsSearch: true,
   },
   {

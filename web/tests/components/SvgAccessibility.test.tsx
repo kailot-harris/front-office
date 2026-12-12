@@ -93,7 +93,7 @@ describe('SVG accessibility across NBA visualization components', () => {
     const svg = assertAccessibleSvg(
       container,
       new RegExp(
-        `2D player DNA stylistic manifold.*${playerDna.length} players.*${selectedPlayer.team}`,
+        `2D player play style manifold.*${playerDna.length} players.*${selectedPlayer.team}`,
         'i',
       ),
     );

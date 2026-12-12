@@ -117,7 +117,7 @@ describe('Strict Zod schema contracts against public/data/*.json', () => {
     assertValid(z.array(ClutchProfileSchema), d.clutch, 'clutch_leverage_metrics.json');
   });
 
-  it('clutch, defense and Player DNA envelopes carry a valid season window', () => {
+  it('clutch, defense and play style envelopes carry a valid season window', () => {
     assertValid(ClutchSeasonWindowSchema, d.clutchWindow, 'clutch_leverage_metrics.json window');
     assertValid(RapmSeasonWindowSchema, d.defenseWindow, 'defensive_metrics.json window');
     assertValid(RapmSeasonWindowSchema, d.playerDnaWindow, 'player_dna_profiles.json window');

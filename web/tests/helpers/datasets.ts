@@ -49,7 +49,7 @@ export const NBA_CONFERENCES = ['East', 'West'] as const;
 export const NBA_DIVISIONS = [
   'Atlantic', 'Central', 'Southeast', 'Northwest', 'Pacific', 'Southwest',
 ] as const;
-/** Positions used by the projection / clutch / defense / DNA / series datasets. */
+/** Positions used by the projection / clutch / defense / play style / series datasets. */
 export const NBA_POSITIONS = ['G', 'F', 'C'] as const;
 
 /** League structural constants (config.R + NBA rules). */
@@ -244,7 +244,7 @@ export function readGameDetailFile(gameId: string): GameDetailEnvelope {
   return parsed;
 }
 
-/** Splits a season-window envelope (clutch / defense / Player DNA) into profiles + window. */
+/** Splits a season-window envelope (clutch / defense / play style) into profiles + window. */
 function readSeasonPayload<T, W extends SeasonWindow = SeasonWindow>(file: DataFileName): { profiles: T[]; window: W } {
   const { profiles, ...window } = readJsonFile<SeasonWindowPayload<T> & W>(file);
   return { profiles, window: window as unknown as W };

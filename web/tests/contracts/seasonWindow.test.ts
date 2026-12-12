@@ -1,5 +1,5 @@
 /**
- * front-office#191 — clutch, defense and Player DNA publish the season they were
+ * front-office#191 — clutch, defense and play style publish the season they were
  * built from, and their pages read it from the data instead of typing it.
  */
 import fs from 'fs';
@@ -36,7 +36,7 @@ describe('Season window metadata (#191)', () => {
     expect(playerDnaWindow.throughDate).toBe(clutchWindow.throughDate);
   });
 
-  it('Player DNA peer comps are labelled with the payload season', () => {
+  it('Play style similar players are labelled with the payload season', () => {
     for (const p of playerDna) for (const c of p.peerComps) expect(c.era).toBe(playerDnaWindow.season);
   });
 
@@ -46,7 +46,7 @@ describe('Season window metadata (#191)', () => {
   });
 });
 
-describe('No hand-typed season in the clutch / defense / Player DNA pages', () => {
+describe('No hand-typed season in the clutch / defense / play style pages', () => {
   const sources = [
     'app/clutch/page.tsx',
     'components/ClutchClient.tsx',

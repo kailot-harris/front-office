@@ -588,7 +588,7 @@ export const CbaLeagueOverviewSchema = z
   .strict();
 
 // ----------------------------------------------------------------------------
-// Season-window envelope shared by clutch / defense / Player DNA (lib/seasonWindow.ts)
+// Season-window envelope shared by clutch / defense / play style (lib/seasonWindow.ts)
 // ----------------------------------------------------------------------------
 const seasonLabel = z.string().regex(/^\d{4}-\d{2}$/);
 export const SeasonWindowSchema = z
@@ -601,7 +601,7 @@ export const SeasonWindowSchema = z
     standard_scores: StandardScoresBlockSchema.optional(),
   })
   .strict();
-/** Defense and Player DNA publish ridge RAPM fit on another season, so rapmSeason is required there. */
+/** Defense and play style publish ridge RAPM fit on another season, so rapmSeason is required there. */
 export const RapmSeasonWindowSchema = SeasonWindowSchema.extend({ rapmSeason: seasonLabel });
 /**
  * Clutch adds the defensive-qualification context written by build_clutch_dataset.R (#340):

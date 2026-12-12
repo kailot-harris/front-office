@@ -19,7 +19,7 @@ interface PlayerDnaClientProps {
   seasonWindow: RapmSeasonWindow | null;
 }
 
-/** The DNA page mounts the shared player panel; picking a player opens it (front-office#285). */
+/** The Play Style page mounts the shared player panel; picking a player opens it (front-office#285). */
 export const PlayerDnaClient: React.FC<PlayerDnaClientProps> = (props) => (
   <PlayerDetailProvider>
     <PlayerDnaContent {...props} />
@@ -28,7 +28,7 @@ export const PlayerDnaClient: React.FC<PlayerDnaClientProps> = (props) => (
 
 const PlayerDnaContent: React.FC<PlayerDnaClientProps> = ({ initialProfiles, seasonWindow }) => {
   const [searchQuery, setSearchQuery] = useState('');
-  // The selected player is the one open in the player panel (?player=<id>); its DNA card lives there.
+  // The selected player is the one open in the player panel (?player=<id>); its play style card lives there.
   const panel = usePlayerDetail();
   const activeId = panel?.activeId ?? null;
   const selectedPlayer = initialProfiles.find((p) => p.playerId === activeId) ?? null;
@@ -61,11 +61,11 @@ const PlayerDnaContent: React.FC<PlayerDnaClientProps> = ({ initialProfiles, sea
             )}
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-zinc-100">
-            Player DNA & Nearest Current-Season Comparables
+            Play Style & Similar Players
           </h1>
           <DataFreshness generatedAt={seasonWindow?.generatedAt} source={DATA_SOURCES.playerDna} className="mt-1" />
           <p className="text-sm text-zinc-400 max-w-2xl mt-1">
-            Player DNA: playing style and the most similar players this season.{' '}
+            Play style profile: how each player plays and the most similar players this season.{' '}
             <MethodologyLink href="/methodology/#player-dna" />
           </p>
         </div>
@@ -152,7 +152,7 @@ const PlayerDnaContent: React.FC<PlayerDnaClientProps> = ({ initialProfiles, sea
           </div>
         </div>
 
-        {/* Right Column: league manifold (8 cols). The selected player's DNA card is in the player panel. */}
+        {/* Right Column: league manifold (8 cols). The selected player's play style card is in the player panel. */}
         <div className="lg:col-span-8 space-y-5">
           {/* 2D Manifold Scatter */}
           <DnaManifoldScatter

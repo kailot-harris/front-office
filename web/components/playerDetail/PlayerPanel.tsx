@@ -4,7 +4,7 @@
  * Player content for the shared detail panel (front-office#285, spec decision 9).
  *
  * It replaces the per-page player cards: the Players page's inline shot-chart row,
- * and the selected-player cards on Player DNA, Clutch and Defense. Every section is
+ * and the selected-player cards on Play Style, Clutch and Defense. Every section is
  * built from a published payload (see playerDetailData.ts) and is left out when the
  * player has no data for it. The panel is 480px wide on desktop, so everything is one
  * column; PANEL_REFLOW_CSS folds the shared components' wide-page grids back.
@@ -155,7 +155,7 @@ function RatingSection({ detail }: { detail: PlayerDetail }) {
         {proj && <Tile label="PTS" value={proj.proj_pts.toFixed(1)} />}
         {proj && <Tile label="REB" value={proj.proj_reb.toFixed(1)} />}
         {proj && <Tile label="AST" value={proj.proj_ast.toFixed(1)} />}
-        {detail.rating !== null && <Tile label="INDEX" value={detail.rating} tone="text-sky-200" title="Player DNA overall rating" />}
+        {detail.rating !== null && <Tile label="INDEX" value={detail.rating} tone="text-sky-200" title="Play style overall rating" />}
       </div>
       {proj && (
         <dl className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-zinc-300">
@@ -227,7 +227,7 @@ function DnaSection({ detail, onOpenPlayer }: { detail: PlayerDetail; onOpenPlay
     </div>
   );
   return (
-    <Section id="dna" title="Player DNA" icon={<Crosshair className="w-3.5 h-3.5 text-sky-400" />}>
+    <Section id="dna" title="Play Style" icon={<Crosshair className="w-3.5 h-3.5 text-sky-400" />}>
       <p className="text-sm font-semibold text-sky-400">{profile.archetype ?? 'Insufficient data'}</p>
       <SkillFingerprintPolygon categoryScores={profile.categoryScores} playerName={profile.playerName} />
       {rapmLabel && (
@@ -244,7 +244,7 @@ function DnaSection({ detail, onOpenPlayer }: { detail: PlayerDetail; onOpenPlay
       </div>
       {profile.peerComps.length === 0 ? (
         <div className="text-xs text-zinc-400 p-3 rounded-xl border border-zinc-800/80 bg-zinc-900/60">
-          No peer comps: this player has no {season} box-score data to compare.
+          No similar players: this player has no {season} box-score data to compare.
         </div>
       ) : (
         <div className="space-y-2" data-testid="player-peers">
@@ -511,7 +511,7 @@ export function PlayerPanelSubtitle({ detail }: { detail: PlayerDetail }) {
 
 export interface PlayerPanelBodyProps {
   detail: PlayerDetail;
-  /** Opens another player (DNA peers); omit to show peer names as text. */
+  /** Opens another player (similar players); omit to show peer names as text. */
   onOpenPlayer?: (id: string) => void;
 }
 

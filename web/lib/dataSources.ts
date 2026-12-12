@@ -41,7 +41,7 @@ export type DataSourceKey = keyof typeof DATA_SOURCES;
 
 /**
  * A payload's generation timestamp: top-level `generated_at`, or `generatedAt`
- * for the builders that write camelCase (clutch, defense, player DNA). Returns
+ * for the builders that write camelCase (clutch, defense, play style). Returns
  * null for arrays and payloads with neither, so the page shows no line.
  */
 export function payloadGeneratedAt(payload: unknown): string | null {

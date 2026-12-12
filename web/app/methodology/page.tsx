@@ -97,7 +97,7 @@ export default function MethodologyHubPage() {
         </p>
       </MethodologySection>
 
-      <MethodologySection id="player-dna" title="Player DNA">
+      <MethodologySection id="player-dna" title="Play Style & Similar Players">
         <p>
           Multivariate stylistic fingerprinting quantifying finishing, perimeter gravity, playmaking leverage,
           switchability, and rim deterrence with cosine-similarity matching against every other player in the current

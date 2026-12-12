@@ -17,8 +17,8 @@ async function getPlayerDnaProfiles(): Promise<{ profiles: PlayerDnaProfile[]; s
 }
 
 export const metadata = {
-  title: 'Player DNA & Peer Comps | NBA Quantitative Analytics',
-  description: '15-Dimensional player skill vectors, archetypes, and nearest current-season comparables from the same season.',
+  title: 'Play Style & Similar Players | NBA Quantitative Analytics',
+  description: 'Play style profiles: 15-dimensional player skill vectors, archetypes, and the most similar players from the same season.',
 };
 
 export default async function PlayerDnaPage() {

@@ -6,7 +6,7 @@
  * Everything here comes from files the site already publishes; nothing is computed
  * that the pages do not already show. One id scheme throughout: the ESPN athlete id,
  * which every payload uses (`player_id` in projections_season_players.json and
- * shots_index.json, `playerId` in the DNA, clutch and defense files, and in game box
+ * shots_index.json, `playerId` in the play style, clutch and defense files, and in game box
  * scores).
  *
  * A section is null when the player has no row in its payload, or when every field the
@@ -64,11 +64,11 @@ export interface PlayerDetail {
   name: string;
   team: string | null;
   position: string | null;
-  /** Rating and projection: projections_season_players.json, plus the DNA overall rating. */
+  /** Rating and projection: projections_season_players.json, plus the play style overall rating. */
   projection: PlayerProjection | null;
   /** ZS-1 block for the projection's percentiles and z-scores; null when the file is missing. */
   projectionScores: StandardScoresBlock | null;
-  /** DNA overall rating index (player_dna_profiles.json overallRating); null when unpublished. */
+  /** Play style overall rating index (player_dna_profiles.json overallRating); null when unpublished. */
   rating: number | null;
   dna: { profile: PlayerDnaProfile; window: Window<RapmSeasonWindow> } | null;
   clutch: {
@@ -106,7 +106,7 @@ function blockOf(payload: object): StandardScoresBlock | null {
 
 const allNull = (values: unknown[]) => values.every((v) => v === null || v === undefined);
 
-/** True when a DNA profile has nothing to show: no archetype, no category scores, no peers, no rating. */
+/** True when a play style profile has nothing to show: no archetype, no category scores, no peers, no rating. */
 export function dnaIsEmpty(p: PlayerDnaProfile): boolean {
   return (
     p.archetype === null &&
