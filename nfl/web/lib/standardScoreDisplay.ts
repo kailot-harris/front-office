@@ -23,6 +23,8 @@ import {
   type StandardScoreStatMeta,
   type StandardScoreStatus,
 } from '@/components/fo-shared/standardScores';
+// Moved to the shared standardScores.ts with the score-view switcher; re-exported so callers keep this path.
+export { leaderCardStatus } from '@/components/fo-shared/standardScores';
 import type { QbProfile } from '@/lib/types';
 import type { LeaderCard, LeaderFormat, LeaderRow, PlayerLeadersPayload } from '@/lib/playerLeadersTypes';
 
@@ -78,13 +80,6 @@ export type PlayerLeadersWithScores = PlayerLeadersPayload & {
   };
 };
 
-/** A card's status in the block; null when the block or its entry is missing (value only). */
-export function leaderCardStatus(
-  cardKey: string,
-  block: StandardScoresBlock | null | undefined,
-): StandardScoreStatus | null {
-  return block?.stats?.[cardKey]?.status ?? null;
-}
 
 /** Decimals for a card's value in the tooltip, matching formatLeaderValue. */
 function leaderDigits(format: LeaderFormat): number {
