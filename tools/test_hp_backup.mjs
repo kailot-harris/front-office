@@ -19,7 +19,7 @@ import path from 'node:path';
 import {
   BACKUP_PREFIX, assertBackupRef, assertBackupRefspec, assertSafeGit, assertSafeRclone,
   checkStartAllowed, driveSync, expandManifest, inWindow, matchesManifest, parseManifest,
-  parseStatusZ, renderReport, runBackup, slugify, writeReport,
+  parseStatusZ, renderReport, runBackup, slugify, writeReport, isPublicRepo,
   buildStatus, writeStatus, writeState, readState, isNeverSync, STATUS_FILE,
 } from './hp_backup/hp_backup.mjs';
 
@@ -110,7 +110,7 @@ function localState(dir) {
 function cfgFor(fx, extra = {}) {
   return {
     root: fx.root,
-    repos: [{ name: 'demo', dir: fx.work, remote: 'origin' }],
+    repos: [{ name: 'demo', dir: fx.work, remote: 'origin', public: false }],
     refresh_tasks: [],
     drive: { rclone: path.join(fx.root, 'no-such-rclone.exe'), remote: 'gdrive', folder: 'f' },
     ...extra,
@@ -171,6 +171,44 @@ test('time window and running refresh task block the start', () => {
   assert.match(res.refused, /slot A/);
   assert.equal(res.repos.length, 0);
   assert.deepEqual(remoteRefs(fx.remote), before);
+});
+
+test('public repo: nothing is pushed, items are reported as held (front-office#399)', () => {
+  assert.equal(isPublicRepo({ public: false }), false);
+  for (const v of [true, undefined, 'false', 0, null]) assert.equal(isPublicRepo({ public: v }), true, String(v));
+  for (const pub of [true, undefined]) {
+    const fx = makeFixture(`public-${pub}`);
+    addLocalWork(fx);
+    const before = remoteRefs(fx.remote);
+    const cfg = cfgFor(fx);
+    if (pub === undefined) delete cfg.repos[0].public; else cfg.repos[0].public = pub;
+    const res = runBackup(cfg, { push: true }, { now: NIGHT, runningTasks: noTasks });
+    const r = res.repos[0];
+    assert.equal(r.error, undefined, r.error);
+    assert.equal(r.pushed, false);
+    assert.equal(r.toPush.length, 0);
+    assert.deepEqual(r.items.map((i) => i.kind).sort(), ['branch', 'stash', 'wip', 'wip']);
+    assert.ok(r.items.every((i) => i.held));
+    assert.deepEqual(remoteRefs(fx.remote), before, 'public remote unchanged');
+    const report = renderReport(res);
+    assert.match(report, /public repo, not pushed/);
+    assert.match(report, /Still at risk \(not backed up by this run\): 4 item/);
+  }
+});
+
+test('public repo: existing backup refs are not refreshed with new WIP', () => {
+  const fx = makeFixture('public-existing');
+  addLocalWork(fx);
+  const cfg = cfgFor(fx);
+  runBackup(cfg, { push: true }, { now: NIGHT, runningTasks: noTasks }); // pushed while marked private
+  fs.writeFileSync(path.join(fx.work, 'HANDOFF.md'), 'internal notes\n');
+  const before = remoteRefs(fx.remote);
+  cfg.repos[0].public = true;
+  const res = runBackup(cfg, { push: true }, { now: NIGHT, runningTasks: noTasks });
+  const after = remoteRefs(fx.remote);
+  for (const [ref, sha] of after) if (ref.startsWith(BACKUP_PREFIX)) assert.equal(before.get(ref), sha, `${ref} not rewritten`);
+  assert.ok(![...after.keys()].some((k) => !before.has(k)), 'no new ref');
+  assert.equal(res.repos[0].toPush.length, 0);
 });
 
 test('dry run lists everything and writes nothing', () => {
@@ -311,9 +349,9 @@ test('fail closed per repo: an error in one repo pushes nothing for it, other re
   const cfg = {
     root: os.tmpdir(),
     repos: [
-      { name: 'bad', dir: bad.work, remote: 'origin' },
+      { name: 'bad', dir: bad.work, remote: 'origin', public: false },
       { name: 'missing', dir: path.join(bad.root, 'nope'), remote: 'origin' },
-      { name: 'good', dir: good.work, remote: 'origin' },
+      { name: 'good', dir: good.work, remote: 'origin', public: false },
     ],
     refresh_tasks: [],
     drive: { rclone: 'no-such-rclone-binary-xyz' },

@@ -1,12 +1,12 @@
 {
-  "_comment": "Config for tools/hp_backup/hp_backup.mjs (front-office#399). Used as-is when --config and FO_HP_BACKUP_CONFIG are not given. Repo dirs are relative to root. drive.remote must name an rclone remote the owner configured with `rclone config`; the job never creates one.",
+  "_comment": "Config for tools/hp_backup/hp_backup.mjs (front-office#399). Used as-is when --config and FO_HP_BACKUP_CONFIG are not given. Repo dirs are relative to root. drive.remote must name an rclone remote the owner configured with `rclone config`; the job never creates one. Each repo needs \"public\": false to be pushed to; any other value (or none) means public, and nothing is pushed to a public repo's remote.",
   "root": "C:/Users/kailo/kayceeslices/front-office",
   "repos": [
-    { "name": "front-office", "dir": "front-office-aggregator", "remote": "origin" },
-    { "name": "NBA_analytics", "dir": "NBA Analytics", "remote": "origin" },
-    { "name": "NFL_analytics", "dir": "NFL Analytics", "remote": "origin" },
-    { "name": "MLB-Analytics", "dir": "MLB Analytics", "remote": "origin" },
-    { "name": "WNBA_analytics", "dir": "WNBA Analytics", "remote": "origin" }
+    { "name": "front-office", "dir": "front-office-aggregator", "remote": "origin", "public": true },
+    { "name": "NBA_analytics", "dir": "NBA Analytics", "remote": "origin", "public": false },
+    { "name": "NFL_analytics", "dir": "NFL Analytics", "remote": "origin", "public": false },
+    { "name": "MLB-Analytics", "dir": "MLB Analytics", "remote": "origin", "public": false },
+    { "name": "WNBA_analytics", "dir": "WNBA Analytics", "remote": "origin", "public": false }
   ],
   "report_dir": "C:/Users/kailo/kayceeslices/front-office/backup-reports",
   "large_file_mb": 5,
