@@ -137,6 +137,14 @@ jobs:
     name: Quick checks (changed areas, fabrication guard, front-office gates 5/6)
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 180
+    # Light job: the host CI lock hook lets it start without queueing
+    # (front-office#441). The hook matches this job id on its own list,
+    # front-office tools/ci-runner/job-started.sh LIGHT_JOBS_DEFAULT, since a
+    # job-level env is not passed to runner hooks; keep the two in step.
+    # Never mark a job light if it runs Playwright, next build, the web
+    # app's npm ci or the R pipeline.
+    env:
+      FRONT_OFFICE_CI_LIGHT: "1"
     outputs:
       # 'true' once the changed-areas step has run. web and r read this, not
       # the job result, so a failed guard step does not throw the
