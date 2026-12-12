@@ -119,3 +119,32 @@ supplies only its win-probability model and data adapter. Don't add
 sport-specific copies. No sport's old flow code is removed until the shared
 layer reproduces its archives and live win probability within rounding.
 Record: `gh api repos/kailot-harris/front-office/contents/docs/adr/0001-one-shared-flow-and-live-layer.md -H "Accept: application/vnd.github.raw"`
+
+## Disk space: worktrees are removed nightly (2026-12-11 incident)
+
+On 2026-12-11, 134 new worktrees, 94 of them with their own `node_modules`,
+took the drive from 61.5 GB to 3.3 GB free in about a day. Three guards follow:
+
+- `tools/run_disk_alarm.ps1` (#458): Discord alert below 40 GB, again below 15 GB.
+- Outside this repo, in the agents' shell guard on the owner's machine (not
+  in git): new worktrees and npm/pnpm/yarn/npx installs are refused below
+  25 GB free. Remove merged worktrees first.
+- `tools/run_worktree_cleanup.ps1`, nightly: removes only worktrees under the
+  workspace folder that are merged into `main`, clean, idle 24 h, not mid
+  rebase or merge, and link-free, through each repo's
+  `tools/remove_worktree.ps1` (this repo has one too now). `*-fo-shared`
+  worktrees hold links and are always skipped. Dry run unless `-Live`, and
+  `-Live` is refused before 2026-12-17. Tests:
+  `powershell -NoProfile -ExecutionPolicy Bypass -File tools\test_worktree_cleanup.ps1`.
+
+What the nightly job deletes with a worktree, so keep anything you need
+elsewhere:
+
+- Ignored files: `.env*`, local caches, build output, `node_modules`. Only
+  tracked changes and untracked files count as work.
+- A worktree never committed to (HEAD still at `origin/main`) counts as
+  merged and goes once it is idle 24 h.
+- "Idle" is read from file times, so a session that only reads files looks
+  idle. Keep a long read-only worktree locked (`git worktree lock`).
+
+Remove your own worktree when its PR merges; don't leave it for the nightly job.
