@@ -1,8 +1,8 @@
 # CI runner host lock
 
 Two GitHub Actions runner job hooks that control how many CI jobs run at once
-on the self-hosted runner host, across all four sport-repo runner services
-(MLB, NBA, NFL, WNBA). By default only **one job runs at a time**. Set
+on the self-hosted runner host, across all runner services of the four sport
+repos (MLB, NBA, NFL, WNBA; two runners each). By default only **one job runs at a time**. Set
 `FRONT_OFFICE_CI_LOCK_MAX_SLOTS` above 1 to let more jobs run side by side
 when the host has the memory and CPU for them (see
 [Running more than one job at a time](#running-more-than-one-job-at-a-time)).
@@ -86,7 +86,7 @@ repositories. (Issues #152 and #157, part of the plan in #151.)
   when the lock parent directory or queue directory is missing or not writable,
   or when an invalid timing override is supplied.
 
-## Wiring up the four runner services
+## Wiring up the runner services
 
 Copy the two scripts to a location every runner service account can read and
 execute, for example `/opt/actions-runner/hooks/`, and make them executable:
@@ -96,7 +96,7 @@ sudo install -m 0755 job-started.sh job-completed.sh /opt/actions-runner/hooks/
 ```
 
 When upgrading an existing host after merging hook changes, re-install both
-scripts to `/opt/actions-runner/hooks/` and restart all four runner services
+scripts to `/opt/actions-runner/hooks/` and restart all runner services
 while idle (see `docs/ci-runner-host.md` §7).
 
 Then add the same two lines to the `.env` file in **each** runner's install
@@ -108,7 +108,7 @@ ACTIONS_RUNNER_HOOK_JOB_STARTED=/opt/actions-runner/hooks/job-started.sh
 ACTIONS_RUNNER_HOOK_JOB_COMPLETED=/opt/actions-runner/hooks/job-completed.sh
 ```
 
-All four services must point at the same scripts and use the same lock and
+All runner services must point at the same scripts and use the same lock and
 queue paths. The runner service accounts must be able to create and remove
 directories and ticket files in both the lock's parent directory (`/var/lock` by
 default) and `FRONT_OFFICE_CI_LOCK_QUEUE_DIR` (`/var/lock/front-office-ci.lock.queue`
@@ -116,7 +116,7 @@ by default); if they cannot, set `FRONT_OFFICE_CI_LOCK_DIR` (and, if needed,
 `FRONT_OFFICE_CI_LOCK_QUEUE_DIR`) to paths they can write.
 
 On many Linux hosts `/var/lock` is a sticky directory (mode `1777`), where only
-the account that created an entry can remove it. That is fine if all four
+the account that created an entry can remove it. That is fine if all
 runner services run as the same account. If they run as different accounts,
 stale-lock takeover or stale-ticket cleanup of another account's entry will fail
 (the hook logs a warning and keeps waiting), so either run them as one account
@@ -190,9 +190,10 @@ FRONT_OFFICE_CI_LOCK_JOB_PEAK_MB=2560
 FRONT_OFFICE_CI_LOCK_RESERVE_MB=1024
 ```
 
-Add them to `.env` in **all four** runner folders, next to the hook lines,
-and restart the four services while idle. With the 8 GB WSL cap this lets two
-`web` jobs or several `r` jobs run together; a third job waits for memory.
+Add them to `.env` in **every** runner folder, next to the hook lines,
+and restart the services while idle. With the 10 GB WSL cap these settings
+allow up to three jobs at once; a job waits when there is not enough free
+memory.
 Raising the WSL cap (see `docs/ci-runner-host.md` §2) lets more run.
 
 Changing `MAX_SLOTS` while jobs are running is safe in both directions only
