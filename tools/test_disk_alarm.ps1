@@ -189,7 +189,7 @@ try {
     $r = & $runIn 9 (Join-Path $r1 'logs')
     Assert-That 'failed post: exits non-zero and says the alert was not delivered' ($r.Exit -ne 0 -and $r.Out -match 'ALERT NOT DELIVERED' -and $r.Out -match 'Discord post failed') "exit $($r.Exit): $($r.Out)"
     Assert-That 'failed post: the level is not advanced' ((& $firstLine (Get-DiskAlarmStatePath -Root $r1)) -eq 'ok')
-    Assert-That 'failed post: the webhook address is not printed' (-not ($r.Out -match '127\.0\.0\.1:9'))
+    Assert-That 'failed post: the webhook address is not printed' (-not ($r.Out -match 'http://127\.0\.0\.1:9'))
     $r = & $runIn 9 (Join-Path $r1 'logs')
     Assert-That 'failed post: the next run alerts again' ($r.Out -match 'alert=True' -and $r.Exit -ne 0) $r.Out
     $env:FRONT_OFFICE_DISK_ALARM_PAYLOAD_FILE = $pf

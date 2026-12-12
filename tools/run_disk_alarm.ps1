@@ -239,6 +239,11 @@ function Send-DiskAlarmPost {
     catch {
         $msg = [string] $_.Exception.Message
         if ($webhook) { $msg = $msg.Replace($webhook, '[REDACTED_WEBHOOK]') }
+        # The token is in the URL path; an error may quote the path alone.
+        try {
+            $path = ([uri] $webhook).AbsolutePath
+            if ($path -and $path.Length -gt 1) { $msg = $msg.Replace($path, '[REDACTED_PATH]') }
+        } catch { }
         $msg = $msg -replace 'https://discord(?:app)?\.com/api/webhooks/\S+', '[REDACTED_WEBHOOK]'
         return @{ Delivered = $false; Detail = "Discord post failed: $msg" }
     }
