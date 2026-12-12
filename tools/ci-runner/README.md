@@ -11,7 +11,7 @@ repositories. (Issues #152 and #157, part of the plan in #151.)
 
 | Script | Runner hook | What it does |
 | --- | --- | --- |
-| `job-started.sh` | `ACTIONS_RUNNER_HOOK_JOB_STARTED` | Enqueues in FIFO order and takes the host-wide lock, waiting until it is free. |
+| `job-started.sh` | `ACTIONS_RUNNER_HOOK_JOB_STARTED` | Enqueues in FIFO order and takes the host-wide lock, waiting until it is free. [Light jobs](#light-jobs-skip-the-lock) skip it. |
 | `job-completed.sh` | `ACTIONS_RUNNER_HOOK_JOB_COMPLETED` | Releases the lock, but only if this job owns it. |
 
 > **Never register a self-hosted runner against this repository.** This repo
@@ -86,6 +86,40 @@ repositories. (Issues #152 and #157, part of the plan in #151.)
   when the lock parent directory or queue directory is missing or not writable,
   or when an invalid timing override is supplied.
 
+## Light jobs skip the lock
+
+Jobs that need about a minute should not queue behind 10-17 minute test
+suites (front-office#441). A **light job** starts at once: `job-started.sh`
+takes no slot and no queue ticket, and leaves a marker file in
+`FRONT_OFFICE_CI_LOCK_LIGHT_DIR` (`<lock>.light` by default) naming the job.
+`job-completed.sh` finds that marker, removes it and exits **without looking
+at any slot**, so a light job can never release a slot. If the marker is
+missing (for example the directory was not writable), the completed hook
+falls back to its normal rule, which releases only a slot this job owns; a
+light job owns none, so it still releases nothing.
+
+**How a job is marked light.** The hook matches `GITHUB_REPOSITORY:GITHUB_JOB`
+(the job id, not its display name; case-insensitive) against
+`FRONT_OFFICE_CI_LIGHT_JOBS`, a space-separated list. Its default, in
+`LIGHT_JOBS_DEFAULT` in `job-started.sh`, is each sport repo's `changes`
+("Quick checks": changed areas, fabrication guard, ledger / WPA /
+standard-scores checks) and `test-git-noninteractive`. Each sport workflow
+also marks those jobs with a job-level `env: FRONT_OFFICE_CI_LIGHT: "1"`, so
+the marker is visible where the job is defined. The hook cannot read that
+`env:` itself: the runner starts the hook with its own environment plus the
+`GITHUB_*` and `RUNNER_*` variables only, not the job's `env:`
+(`src/Runner.Worker/JobHookProvider.cs` in `actions/runner` passes an empty
+environment). Keep the workflow marker and the hook's list in step: add or
+remove a job in both places.
+
+**Which jobs may be light.** Only jobs that finish in about a minute and run
+none of these: Playwright, `next build`, `npm ci` of the web app, or the R
+pipeline. Those are memory and CPU heavy, and the lock exists to keep them
+apart. A light job that grows heavy must come off the list first. The `web`
+("Web suite") and `r` ("R pipeline tests") jobs are never light. Setting
+`FRONT_OFFICE_CI_LIGHT_JOBS=` (empty) in the runner `.env` turns the bypass
+off; every job then takes the lock as before.
+
 ## Wiring up the four runner services
 
 Copy the two scripts to a location every runner service account can read and
@@ -98,6 +132,22 @@ sudo install -m 0755 job-started.sh job-completed.sh /opt/actions-runner/hooks/
 When upgrading an existing host after merging hook changes, re-install both
 scripts to `/opt/actions-runner/hooks/` and restart all four runner services
 while idle (see `docs/ci-runner-host.md` §7).
+
+**Installing the light-job bypass (#441).** It takes effect only once the new
+scripts are on the host. While no CI job is running, re-install both scripts
+and restart the four runner services:
+
+```sh
+sudo install -m 0755 tools/ci-runner/job-started.sh tools/ci-runner/job-completed.sh /opt/actions-runner/hooks/
+# then restart each of the four runner services (see docs/ci-runner-host.md §7)
+```
+
+No `.env` change is needed; the default list covers the four sport repos.
+Install while idle: a job whose started hook ran the old script holds a slot
+and needs the completed hook to release it, which the new script still does.
+The light-job marker directory (`<lock>.light`) is created on first use in the
+lock's parent directory, so the runner accounts need the same write access
+there as for the lock itself.
 
 Then add the same two lines to the `.env` file in **each** runner's install
 directory (for example `/opt/actions-runner/<runner-dir>/.env`) and restart
@@ -136,6 +186,8 @@ environment of the tests:
 | `FRONT_OFFICE_CI_LOCK_STALE_SECONDS` | `3600` | Age after which a labelled lock is treated as stale and taken over. |
 | `FRONT_OFFICE_CI_LOCK_UNLABELLED_GRACE_SECONDS` | `60` | Age (by lock directory mtime) after which an unlabelled lock (no `owner` file) is treated as stale. |
 | `FRONT_OFFICE_CI_LOCK_TICKET_STALE_SECONDS` | `max(60, POLL_SECONDS * 6)`, clamped `<= STALE_SECONDS` | Heartbeat age after which an inactive waiter's queue ticket is purged (e.g. after `SIGKILL`). |
+| `FRONT_OFFICE_CI_LIGHT_JOBS` | `LIGHT_JOBS_DEFAULT` in `job-started.sh` | Space-separated `owner/repo:job_id` entries that skip the lock (see [Light jobs skip the lock](#light-jobs-skip-the-lock)). Empty turns the bypass off. |
+| `FRONT_OFFICE_CI_LOCK_LIGHT_DIR` | `${FRONT_OFFICE_CI_LOCK_DIR}.light` | Where light jobs leave the marker the completed hook reads. |
 | `FRONT_OFFICE_CI_LOCK_MAX_SLOTS` | `1` | Most jobs at once. `1` behaves exactly like the one-job lock. |
 | `FRONT_OFFICE_CI_LOCK_JOB_PEAK_MB` | `4096` | Memory one job may grow to, in MB. |
 | `FRONT_OFFICE_CI_LOCK_RESERVE_MB` | `1024` | Memory always left free, in MB. |
@@ -232,5 +284,10 @@ when runner variables are unset, strict FIFO queueing across multiple waiters
 sleeps), stale-ticket eviction after `SIGKILL` past `TICKET_STALE_SECONDS`
 (plus default threshold scaling/clamping), unlabelled lock recovery within
 `UNLABELLED_GRACE_SECONDS` (plus `write_owner` temp-file cleanup on error), and
-double-takeover post-rename owner mismatch detection and lock restoration. Every
+double-takeover post-rename owner mismatch detection and lock restoration,
+multi-slot admission, and light jobs (tests 17-19: a light job takes no slot
+and does not wait; a light job's completion cannot release a slot held by
+another job, with or without its marker; normal jobs, unlisted repos and an
+empty list behave as before; the built-in list covers each sport's quick
+checks but not `web` or `r`). Every
 hook call that should succeed is checked for exit status 0.
