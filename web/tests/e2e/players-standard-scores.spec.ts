@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { DEEP_LINK_TEST_TIMEOUT_MS, gotoPlayerDeepLink } from './playerDeepLink';
 
 /**
  * Percentiles, z-scores and the outlier marker on the Players hub (front-office#383),
@@ -148,8 +149,9 @@ test.describe('Players hub standard scores', () => {
   });
 
   test('the player panel lists projected percentiles with the shared cell', async ({ page }) => {
+    test.setTimeout(DEEP_LINK_TEST_TIMEOUT_MS);
     const luka = PROJECTIONS.find((p) => p.player_name === 'Luka Doncic')!;
-    await page.goto(`/players?player=${luka.player_id}`, { waitUntil: 'networkidle' });
+    await gotoPlayerDeepLink(page, `/players?player=${luka.player_id}`);
     const table = page.getByTestId('player-projection-percentiles');
     await expect(table).toBeVisible();
     for (const key of ['proj_pts', 'proj_reb', 'proj_ast', 'proj_pra']) {

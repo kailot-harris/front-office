@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { expect, test, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { gotoPlayerDeepLink } from './playerDeepLink';
 
 /**
  * Raw / Percentile / z-score switcher on the Clutch and Defense pages (front-office#383),
@@ -69,7 +70,7 @@ test.describe('Clutch and Defense score view switcher', () => {
     await pick(page, 'z-score');
     await expect(page.getByTestId('defense-list-score-score').first()).toHaveText(/^· z [+−]?\d\.\d\d$/);
 
-    await page.goto(`/defense?player=${RANKED_DEFENDER!.playerId}`, { waitUntil: 'networkidle' });
+    await gotoPlayerDeepLink(page, `/defense?player=${RANKED_DEFENDER!.playerId}`);
     const scores = page.getByTestId('detail-panel').getByTestId('player-panel-defense-scores');
     await expect(scores).toBeVisible();
     await expect(scores.getByTestId('player-panel-defense-scores-rimDfgDelta')).toContainText(
