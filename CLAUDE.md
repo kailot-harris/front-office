@@ -119,3 +119,20 @@ supplies only its win-probability model and data adapter. Don't add
 sport-specific copies. No sport's old flow code is removed until the shared
 layer reproduces its archives and live win probability within rounding.
 Record: `gh api repos/kailot-harris/front-office/contents/docs/adr/0001-one-shared-flow-and-live-layer.md -H "Accept: application/vnd.github.raw"`
+
+## Disk space: worktrees are removed nightly (2026-12-11 incident)
+
+On 2026-12-11 about 130 new worktrees, most with their own `node_modules`,
+took the drive from 61.5 GB to 3.3 GB free in a day. Three guards follow:
+
+- `tools/run_disk_alarm.ps1` (#458): Discord alert below 40 GB, again below 15 GB.
+- New worktrees and `npm ci`/`npm install` in a worktree are refused below
+  25 GB free (the agents' shell guard). Remove merged worktrees first.
+- `tools/run_worktree_cleanup.ps1`, nightly: removes only worktrees that are
+  merged, clean, idle 24 h and link-free, through each repo's
+  `tools/remove_worktree.ps1` (this repo has one too now). `*-fo-shared`
+  worktrees hold links and are always skipped. Dry run unless `-Live`, and
+  `-Live` is refused before 2026-12-17. Tests:
+  `powershell -NoProfile -ExecutionPolicy Bypass -File tools\test_worktree_cleanup.ps1`.
+
+Remove your own worktree when its PR merges; don't leave it for the nightly job.
