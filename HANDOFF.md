@@ -67,7 +67,7 @@ Everything merged is listed with SHAs in the status note. In short:
 | Shared `<style>` hydration fix | front-office#370 | **open, next up**; see §6 |
 | Status note, 2nd update | front-office#372 | open; red on `check-drift`, see §5 |
 
-Subagent run records live in `C:\Users\kailo\kayceeslices\front-office\.subagent-runs\`; `runlog.py labels` lists them. Labels: `mt1-312`, `mt2-313`, `mt4-315`, `mt5-316`, `ss1-317`, plus the momentum and defence runs. Each run's result JSON holds the evidence. Read it there instead of trusting this table.
+Subagent run records live in `<workspace>\.subagent-runs\` (`<workspace>` is the local folder that holds the aggregator and the four sport checkouts); `runlog.py labels` lists them. Labels: `mt1-312`, `mt2-313`, `mt4-315`, `mt5-316`, `ss1-317`, plus the momentum and defence runs. Each run's result JSON holds the evidence. Read it there instead of trusting this table.
 
 ## 3. Open work owned by another session (the widen toggle)
 
@@ -162,7 +162,7 @@ gh api --allow-escape-sequences repos/<owner>/<repo>/actions/jobs/<id>/logs | se
 `front-office-deploy` skill:
 
 ```
-powershell -ExecutionPolicy Bypass -File C:\Users\kailo\kayceeslices\front-office\.claude\skills\front-office-deploy\scripts\fo_deploy.ps1 -Action sync [-Sports nfl]
+powershell -ExecutionPolicy Bypass -File <workspace>\.claude\skills\front-office-deploy\scripts\fo_deploy.ps1 -Action sync [-Sports nfl]
 ```
 
 - **What every merge does:** each merge into aggregator `main` deploys the site.
@@ -170,7 +170,7 @@ powershell -ExecutionPolicy Bypass -File C:\Users\kailo\kayceeslices\front-offic
 
 ### Worktrees made by this workstream
 
-All are under `C:\Users\kailo\kayceeslices\front-office\`:
+All are under `<workspace>\`:
 
 | Worktree | Status |
 |---|---|
