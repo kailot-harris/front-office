@@ -34,7 +34,7 @@ test('day with games: the example labels win chance for each team, the season re
   assert.equal(v.matchup, 'Charlotte Hornets at Atlanta Hawks');
   assert.deepEqual(v.sides.map((x) => [x.team, x.pct, x.favored]), [['CHA', '29%', false], ['ATL', '71%', true]]);
   assert.deepEqual(v.record, { line: '140 right, 77 wrong', share: '65%' });
-  assert.equal(v.href, 'nba/matchups/?game=401909305');
+  assert.equal(v.href, 'nba/matchups/?game=401909305&section=why');
   assert.match(v.when, /^Starts /);
   assert.equal(v.result, null);
 });
@@ -71,7 +71,7 @@ test('day with no games: falls back to yesterday’s graded game, shown as hit o
   assert.equal(v.result.text, 'Final: IND 3, HOU 26');
   assert.match(v.result.verdict, /^Hit/);
   assert.equal(v.when, null);
-  assert.equal(v.href, 'nfl/matchups/?game=2026_11_IND_HOU');
+  assert.equal(v.href, 'nfl/matchups/?game=2026_11_IND_HOU&section=why');
 });
 
 test('day with no games and nothing graded: no live example, the static one stays', () => {
@@ -107,7 +107,7 @@ test('the static example in index.html matches its published game and says "Exam
   assert.match(ex, new RegExp(`${Math.round(g.away_win_prob * 100)}%`));
   assert.match(ex, new RegExp(`${Math.round(g.home_win_prob * 100)}%`));
   assert.match(ex, /Final: POR 124, MIL 114/);
-  assert.match(ex, /href="nba\/matchups\/\?game=401910020"/);
+  assert.match(ex, /href="nba\/matchups\/\?game=401910020&amp;section=why"/);
 });
 
 test('the welcome sentence is the owner-approved wording, and the three guide links exist', () => {
@@ -137,4 +137,12 @@ test('after rollover: the rolled-over slate gives Yesterday’s example, not the
   assert.equal(ex.sport, 'nba');
   assert.ok(d.nba.today.some((g) => g.game_id === ex.game.game_id));
   assert.ok(!(nba.yesterday || []).some((g) => g.game_id === ex.game.game_id));
+});
+
+test('the example links to the "Why the model said this" block only where the sport has it (front-office#320)', () => {
+  const game = { game_id: 'g1', home: 'AAA', away: 'BBB', home_win_prob: 0.6, away_win_prob: 0.4 };
+  for (const [sport, why] of [['nba', true], ['nfl', true], ['wnba', false], ['mlb', false]]) {
+    const v = W.exampleView({ kind: 'today', sport, game, record: null });
+    assert.equal(v.href, `${sport}/matchups/?game=g1${why ? '&section=why' : ''}`, sport);
+  }
 });
