@@ -15,7 +15,7 @@ import { DATA_SOURCES } from '@/lib/dataSources';
 import { TeamShotDefencePanel } from '@/components/teamShotDefence/TeamShotDefencePanel';
 import type { TeamShotDefenceFile, TeamShotDefenceIndex } from '@/lib/teamShotDefenceTypes';
 import type { StandardScoresBlock } from '@/components/fo-shared/standardScores';
-import { ScoreViewProvider, StaticScoreText, useScoreView } from '@/components/ScoreViewContext';
+import { ScoreViewProvider, StaticScoreText, useScoreView } from '@/components/fo-shared/ScoreViewContext';
 import { PageScoreControls } from '@/components/PageScoreControls';
 import { DEFENSE_SCORE_STATS, findPageStat, pageStatScore } from '@/lib/standardScoreDisplay';
 

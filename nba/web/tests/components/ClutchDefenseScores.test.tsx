@@ -13,7 +13,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { DefenseClient } from '@/components/DefenseClient';
 import { ClutchClient } from '@/components/ClutchClient';
-import { SCORE_VIEW_STORAGE_KEY, ScoreViewProvider, StaticScoreText } from '@/components/ScoreViewContext';
+import { SCORE_VIEW_STORAGE_KEY, ScoreViewProvider, StaticScoreText } from '@/components/fo-shared/ScoreViewContext';
 import { PageScoreControls } from '@/components/PageScoreControls';
 import type { StandardScoresBlock } from '@/components/fo-shared/standardScores';
 import type { DefensiveProfile } from '@/lib/defenseTypes';

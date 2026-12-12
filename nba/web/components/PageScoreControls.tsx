@@ -15,8 +15,8 @@
  */
 import React from 'react';
 import { FO_PERCENTILE_CELL_CSS, FO_SS_TOOLTIP_CSS, type StandardScoresBlock } from '@/components/fo-shared';
-import { ScoreViewSwitcher } from '@/components/ScoreViewSwitcher';
-import { useScoreView } from '@/components/ScoreViewContext';
+import { ScoreViewSwitcher } from '@/components/fo-shared/ScoreViewSwitcher';
+import { useScoreView } from '@/components/fo-shared/ScoreViewContext';
 import { pageStatusGroups, type PageScoreStat } from '@/lib/standardScoreDisplay';
 
 function names(stats: PageScoreStat[]): string {
