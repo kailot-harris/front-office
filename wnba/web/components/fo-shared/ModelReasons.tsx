@@ -1,6 +1,7 @@
 /**
  * "Why the model said this" (WM-1, front-office#320): one block for the game detail panel,
- * the same in every sport. A headline sentence, then each factor as a bar pushing toward one
+ * the same in every sport. It is a drawer, closed to one line (the title, and the biggest
+ * factor when it fits beside it) until the reader opens it. Inside: a headline sentence, then each factor as a bar pushing toward one
  * team or the other with its plain-language description. The top MODEL_REASONS_TOP factors
  * show; the rest fold behind "Show all". Under them, what the bars measure, the attribution
  * file's date (generated_at) and a link to the sport's methodology page.
@@ -13,9 +14,10 @@
  * - Direction: away team on the left, home team on the right, as the sports' old waterfalls
  *   drew it. Home bars use --fo-accent, away bars --fo-text-muted; each row also names the
  *   team in words, so colour is never the only cue.
- * - The fold is a native <details>, so the block has no hooks and renders in a server
- *   component (static export) as well as a client one.
- * - `id` (default 'why-the-model') is the anchor a deep link scrolls to (?section=why).
+ * - The drawer and the "Show all" fold are native <details>, so the block has no hooks and
+ *   renders in a server component (static export) as well as a client one.
+ * - `id` (default 'why-the-model') is the anchor a deep link scrolls to (?section=why). The
+ *   panel that handles that link also opens the drawer: `#why-the-model > details`.
  * - `reasons.second`, when set, is a second model's breakdown: its own h4, intro sentence,
  *   headline with that model's number, bars and fold, under the first. When the first has no
  *   factors, `missing_note` stands in its place and the second still shows.
@@ -51,8 +53,9 @@ export interface ModelReasonsBlockProps {
 }
 
 export const MODEL_REASONS_CSS = `
-.fo-why{display:flex;flex-direction:column;gap:var(--fo-space-2);padding:var(--fo-space-3);border:1px solid var(--fo-border);
+.fo-why{border:1px solid var(--fo-border);
   border-radius:var(--fo-radius);background:var(--fo-surface);color:var(--fo-text);font-size:var(--fo-text-sm);line-height:var(--fo-leading)}
+.fo-why-body{display:flex;flex-direction:column;gap:var(--fo-space-2);padding:0 var(--fo-space-3) var(--fo-space-3)}
 .fo-why h3{margin:0;font-size:var(--fo-text-base);font-weight:var(--fo-weight-bold)}
 .fo-why h4{margin:0;font-size:var(--fo-text-sm);font-weight:var(--fo-weight-bold)}
 .fo-why-second{display:flex;flex-direction:column;gap:var(--fo-space-2);margin-top:var(--fo-space-2);padding-top:var(--fo-space-3);border-top:1px solid var(--fo-border)}
@@ -71,6 +74,12 @@ export const MODEL_REASONS_CSS = `
 .fo-why-fill[data-favors="away"]{right:50%;background:var(--fo-text-muted)}
 .fo-why details>summary{cursor:pointer;width:max-content;color:var(--fo-link, var(--fo-accent-text));font-weight:var(--fo-weight-medium)}
 .fo-why details[open]>summary{margin-bottom:var(--fo-space-2)}
+.fo-why details.fo-why-drawer>summary{display:flex;align-items:center;gap:var(--fo-space-2);width:auto;margin:0;padding:var(--fo-space-3);list-style:none;color:var(--fo-text)}
+.fo-why-drawer>summary::-webkit-details-marker{display:none}
+.fo-why-drawer>summary::after{content:"";flex:none;width:0.45rem;height:0.45rem;margin-right:0.2rem;border:solid var(--fo-text-muted);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.fo-why details.fo-why-drawer[open]>summary::after{transform:rotate(-135deg)}
+.fo-why-line{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;column-gap:var(--fo-space-2);height:1.5rem;line-height:1.5rem;overflow:hidden;white-space:nowrap}
+.fo-why-hint{color:var(--fo-text-muted);font-size:var(--fo-text-xs)}
 .fo-why-foot{display:flex;flex-wrap:wrap;gap:var(--fo-space-2);align-items:baseline}
 .fo-why-link{color:var(--fo-link, var(--fo-accent-text));text-decoration:underline;text-underline-offset:2px}
 @media (forced-colors:active){.fo-why-fill{background:CanvasText!important}}
@@ -162,32 +171,47 @@ export function ModelReasonsBlock({
   const name = teamName ?? ((t: string) => t);
   const second = secondReasons(reasons);
   const updated = formatUpdatedStamp(reasons.generated_at);
+  // The hint under the title is the headline's biggest factor, from the first breakdown only.
+  const biggest = reasons.factors[0];
   const headingId = `${id}-heading`;
   const secondHeadingId = `${id}-second-heading`;
   return (
     <section id={id} className="fo-why" aria-labelledby={headingId} data-testid="model-reasons" data-unit={reasons.unit}>
       <style dangerouslySetInnerHTML={{ __html: MODEL_REASONS_CSS }} />
-      <h3 id={headingId}>Why the model said this</h3>
-      {reasons.factors.length > 0 ? (
-        <FactorSection r={reasons} name={name} top={top} testId="model-reasons" />
-      ) : (
-        <p data-testid="model-reasons-missing">
-          {reasons.missing_note || 'The main forecast’s breakdown isn’t available for this game.'}
-        </p>
-      )}
-      {second ? (
-        <section className="fo-why-second" aria-labelledby={secondHeadingId} data-testid="model-reasons-second" data-unit={second.unit}>
-          <h4 id={secondHeadingId}>{second.title}</h4>
-          {second.intro ? <p className="fo-why-muted" data-testid="model-reasons-second-intro">{second.intro}</p> : null}
-          <FactorSection r={second} name={name} top={top} testId="model-reasons-second" />
-        </section>
-      ) : null}
-      <p className="fo-why-foot fo-why-muted">
-        {updated ? <span data-testid="model-reasons-generated">Breakdown from {updated}</span> : null}
-        <Link className="fo-why-link" href={methodologyHref} data-testid="model-reasons-methodology">
-          How the model works
-        </Link>
-      </p>
+      <details className="fo-why-drawer" data-testid="model-reasons-drawer">
+        <summary>
+          <span className="fo-why-line">
+            <h3 id={headingId}>Why the model said this</h3>
+            {biggest ? (
+              <span className="fo-why-hint" data-testid="model-reasons-hint">
+                {biggest.label} · {formatReasonSize(biggest.size, reasons.unit)}
+              </span>
+            ) : null}
+          </span>
+        </summary>
+        <div className="fo-why-body">
+          {reasons.factors.length > 0 ? (
+            <FactorSection r={reasons} name={name} top={top} testId="model-reasons" />
+          ) : (
+            <p data-testid="model-reasons-missing">
+              {reasons.missing_note || 'The main forecast’s breakdown isn’t available for this game.'}
+            </p>
+          )}
+          {second ? (
+            <section className="fo-why-second" aria-labelledby={secondHeadingId} data-testid="model-reasons-second" data-unit={second.unit}>
+              <h4 id={secondHeadingId}>{second.title}</h4>
+              {second.intro ? <p className="fo-why-muted" data-testid="model-reasons-second-intro">{second.intro}</p> : null}
+              <FactorSection r={second} name={name} top={top} testId="model-reasons-second" />
+            </section>
+          ) : null}
+          <p className="fo-why-foot fo-why-muted">
+            {updated ? <span data-testid="model-reasons-generated">Breakdown from {updated}</span> : null}
+            <Link className="fo-why-link" href={methodologyHref} data-testid="model-reasons-methodology">
+              How the model works
+            </Link>
+          </p>
+        </div>
+      </details>
     </section>
   );
 }
