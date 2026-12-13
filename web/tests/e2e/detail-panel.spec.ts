@@ -15,6 +15,7 @@ interface SlateGame {
   slate: number;
   is_completed: boolean;
   has_game_detail?: boolean;
+  has_explainability?: boolean;
 }
 
 const slates = JSON.parse(
@@ -36,6 +37,9 @@ const flowLinkGame =
       m.has_game_detail &&
       existsSync(path.join(__dirname, '..', '..', 'public', 'data', 'flow', `${m.game_id}.json`)),
   ) ?? deepLinkGame;
+
+/** A game whose reasons block has a breakdown, so it renders the drawer and not the "no breakdown" line. */
+const whyLinkGame = slates.matchups.find((m) => !m.has_game_detail && m.has_explainability);
 
 const panel = (page: Page) => page.getByTestId('detail-panel');
 const firstCardButton = (page: Page) => page.getByTestId('matchup-card').first().getByRole('button').first();
@@ -142,6 +146,13 @@ test.describe('game detail panel on /matchups', () => {
     await expect(panel(page)).toBeVisible();
     await expect(panel(page).locator('#why-the-model')).toBeInViewport();
     expect(new URL(page.url()).searchParams.get('section')).toBeNull();
+  });
+
+  test('a deep link with ?section=why opens the reasons drawer', async ({ page }) => {
+    test.skip(!whyLinkGame, 'no published game has an explainability file right now');
+    await page.goto(`/matchups?game=${whyLinkGame!.game_id}&section=why`, { waitUntil: 'networkidle' });
+    await expect(panel(page).locator('#why-the-model > details')).toHaveAttribute('open', '');
+    await expect(panel(page).getByTestId('model-reasons-headline')).toBeVisible();
   });
 
   test('browser Back closes the panel and removes the query', async ({ page }) => {
