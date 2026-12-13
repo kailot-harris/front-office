@@ -107,7 +107,17 @@ test.describe('game detail panel on /matchups', () => {
     test.skip(!finished, 'no finished game in the slate file');
     await page.goto(`/matchups?game=${finished!.game_id}&section=flow`, { waitUntil: 'networkidle' });
     await expect(panel(page)).toBeVisible();
-    await expect(panel(page).getByRole('tab', { name: 'Game flow' })).toHaveAttribute('aria-selected', 'true');
+    const flowTab = panel(page).getByRole('tab', { name: 'Game flow' });
+    await expect(flowTab).toHaveAttribute('aria-selected', 'true');
+    // The reasons block sits above the tab strip; the link must land on the tab, not above it.
+    await expect(flowTab).toBeInViewport();
+    expect(new URL(page.url()).searchParams.get('section')).toBeNull();
+  });
+
+  test('a deep link with ?section=why brings the reasons block into view', async ({ page }) => {
+    await page.goto(`/matchups?game=${deepLinkGame.game_id}&section=why`, { waitUntil: 'networkidle' });
+    await expect(panel(page)).toBeVisible();
+    await expect(panel(page).locator('#why-the-model')).toBeInViewport();
     expect(new URL(page.url()).searchParams.get('section')).toBeNull();
   });
 
