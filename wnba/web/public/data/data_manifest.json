@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "sport": "wnba",
-  "generated_at": "2026-12-10T22:58:53Z",
+  "generated_at": "2026-12-13T00:48:31Z",
   "schedule_through_date": "2026-10-31",
   "datasets": [
     {
@@ -138,6 +138,24 @@
       "final_through_date": "2026-10-31",
       "frozen_sha256": "725987effe448dcbfe3050df2d8e47e90c67e18e5cd8742a1d7c55d989ef5d8e",
       "frozen_at": "2026-11-24T05:20:02Z"
+    },
+    {
+      "file": "forecast_factors.json",
+      "generated_at": "2026-11-06T17:21:08Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "7a4ad02b3a1f2e27aac1efcd44b6b2cb753f780cb481a33a85bfbfd9396aab53",
+      "through_date": "2026-10-31",
+      "through_date_source": "payload:games[].game_date",
+      "description": "For each game forecast made before the game, the terms its win probability adds up from: team strength, home court, rest and travel, best players (the game panel's \"Why the model said this\"); other games say why there is none.",
+      "coverage_note": null,
+      "builder": "run_full_pipeline.R",
+      "static": false,
+      "lag_days": 0,
+      "lifecycle": "season_final",
+      "season": 2026,
+      "final_through_date": "2026-10-31",
+      "frozen_sha256": "bbb21eee9d148159d2f516246b91833b4a9c77d899664e21e116c8c440c5665f",
+      "frozen_at": "2026-12-13T00:48:30Z"
     },
     {
       "file": "forecast_ledger.json",

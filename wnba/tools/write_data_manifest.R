@@ -136,6 +136,10 @@ DM_COVERAGE_EXTRACTORS <- list(
     source = "payload:matchups[].game_date (is_completed)",
     fn = function(j) .dm_max_date(lapply(Filter(function(g) isTRUE(g$is_completed), j$matchups),
                                          `[[`, "game_date"))),
+  # Why the model said this (front-office#321): one entry per forecast game.
+  "forecast_factors.json" = list(
+    source = "payload:games[].game_date",
+    fn = function(j) .dm_max_date(lapply(j$games, `[[`, "game_date"))),
   "finals_game_predictions_2026.json" = list(
     source = "payload:games[].gameDate (resultAvailable)",
     fn = function(j) .dm_max_date(lapply(Filter(function(g) isTRUE(g$resultAvailable), j$games),
@@ -177,6 +181,7 @@ DM_DESCRIPTIONS <- list(
   "defensive_metrics.json"           = "Player defensive roles and ratings (Defense page).",
   "finals_game_predictions_2026.json" = "2026 Finals game-by-game win probabilities and series length chances (Postseason page).",
   "finals_series_backtest_2026.json" = "2026 Finals series forecasts replayed game by game from the data available at each point (Postseason page).",
+  "forecast_factors.json"            = "For each game forecast made before the game, the terms its win probability adds up from: team strength, home court, rest and travel, best players (the game panel's \"Why the model said this\"); other games say why there is none.",
   "forecast_ledger.json"             = "Every game forecast with when it was made, marked genuine (made before the game) or backtest (rebuilt later), next to two simple baselines and the result.",
   "live_params.json"                 = "Settings of the in-game win probability: margin standard deviation, home edge, possession value and game clock.",
   "live_wp_validation.json"          = "How the in-game win probability scored on held-out seasons against pre-game only (Methodology page).",

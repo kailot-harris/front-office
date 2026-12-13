@@ -458,6 +458,10 @@ WEB_JSON_CBA_CAP_SHEET               <- file.path(WEB_DATA_DIR, "cba_cap_sheet.j
 # name are the week-of-season buckets build_matchups_dataset.R derives; there is no
 # per-day slate in this repo.
 WEB_JSON_MATCHUPS_SLATES             <- file.path(WEB_DATA_DIR, "matchups_slates.json")
+# "Why the model said this" (front-office#321): the terms each matchups_slates.json
+# forecast adds up from, one entry per forecast game. Written by build_matchups_dataset.R
+# in the same run (forecast_factors.R), so it is a season file like matchups_slates.json.
+WEB_JSON_FORECAST_FACTORS            <- file.path(WEB_DATA_DIR, "forecast_factors.json")
 # In-game win probability (front-office#401). build_live_wp_curves.R writes one curve per final
 # game to flow/<game_id>.json (NBA's flow-archive shape) and the model settings to
 # live_params.json; tools/derive_live_wp.R writes the held-out validation.
@@ -517,6 +521,7 @@ WEB_DATA_FILES <- c(
   WEB_JSON_PLAYER_DNA_PROFILES,
   WEB_JSON_CLUTCH_LEVERAGE_METRICS,
   WEB_JSON_MATCHUPS_SLATES,
+  WEB_JSON_FORECAST_FACTORS,
   WEB_JSON_PLAYER_LEADERS,
   WEB_JSON_VARIANT_COMPARISON,
   WEB_JSON_FORECAST_LEDGER,

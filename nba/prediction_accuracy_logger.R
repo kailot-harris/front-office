@@ -844,6 +844,45 @@ get_prediction_log <- function() {
   )
 }
 
+# Game-day path (#515): log today's not-yet-started games from this morning's
+# ratings. Only reached when nba_daily_forecast_active() is TRUE. Rows are
+# inserted through the same .upsert_predictions() as every other path, and
+# only for games with no row yet, so a weekly-logged row is never rewritten.
+.log_game_day_predictions <- function(existing_log = NULL, persist = TRUE,
+                                      now = Sys.time(), spine = NULL,
+                                      ratings = NULL, ratings_mtime = NULL) {
+  dfl <- new.env(parent = environment())
+  sys.source(file.path(PROJECT_DIR, "tools", "daily_forecast_logger.R"), envir = dfl)
+  proj <- dfl$dfl_load_projector(PROJECT_DIR)
+  if (is.null(spine)) spine <- proj$.pwp_spine()
+  if (is.null(ratings)) {
+    rpath <- file.path(CACHE_DIR, "ensemble_team_ratings.rds")
+    ratings <- proj$.pwp_ratings()
+    ratings_mtime <- file.info(rpath)$mtime
+  }
+  if (is.null(existing_log)) existing_log <- get_prediction_log()
+
+  out <- dfl$dfl_build_game_day(now, spine, ratings, ratings_mtime, existing_log, proj)
+  cat(sprintf("[PREDICTION LOG] Game-day logging: %d game(s) today.\n", nrow(out$report)))
+  for (i in seq_len(nrow(out$report))) {
+    r <- out$report[i, ]
+    cat(sprintf("[PREDICTION LOG]   %s %s at %s (%s): %s\n", r$game_id, r$away_team,
+                r$home_team, r$game_start, r$decision))
+  }
+  if (!isTRUE(out$ratings_ok)) {
+    cat(sprintf("[PREDICTION LOG] WARNING: not logging from stale ratings (%s).\n", out$ratings_reason))
+  }
+  if (is.null(out$rows) || nrow(out$rows) == 0L) return(existing_log)
+
+  res <- .upsert_predictions(existing_log, out$rows)
+  if (isTRUE(persist) && (res$n_inserted > 0L || res$n_corrected > 0L)) {
+    saveRDS(res$log, PRED_LOG_RDS)
+    utils::write.csv(res$log, PRED_LOG_CSV, row.names = FALSE, na = "")
+  }
+  cat(sprintf("[PREDICTION LOG] Game-day logging inserted %d row(s).\n", res$n_inserted))
+  res$log
+}
+
 # `slate`, `spine` and `existing_log` default to NULL.
 # When `slate` is injected (e.g. in tests), it is parsed and validated directly.
 # When `slate` is NULL (scheduled pipeline execution), predictions are projected
@@ -853,6 +892,14 @@ log_todays_predictions <- function(slate = NULL, spine = NULL,
                                    existing_log = NULL, persist = TRUE) {
   if (is.null(slate)) {
     today <- Sys.Date()
+    # Game-day logging (#515). Off until config.R's NBA_DAILY_FORECAST_ENABLED
+    # is TRUE and today is on or after NBA_DAILY_FORECAST_START; while off,
+    # everything below runs exactly as before.
+    if (exists("nba_daily_forecast_active", mode = "function") &&
+        nba_daily_forecast_active(today)) {
+      return(invisible(.log_game_day_predictions(existing_log = existing_log,
+                                                 persist = persist)))
+    }
     is_tuesday <- identical(weekdays(today), "Tuesday")
     force_run <- nzchar(Sys.getenv("NBA_FORCE_PROJECT_WEEK"))
 

@@ -99,6 +99,8 @@ export const EXPECTED_DATA_FILES = [
   'shots_index.json',
   'shots_metadata.json',
   'matchups_slates.json',
+  // Why the model said this: the terms of each matchups_slates.json forecast (forecast_factors.R, front-office#321).
+  'forecast_factors.json',
   'offseason_monitor.json',
   'landing_digest.json',
   // Read by the Gallery page at build time and the landing slideshow (front-office#210).

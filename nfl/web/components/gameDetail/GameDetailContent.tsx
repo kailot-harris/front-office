@@ -34,6 +34,49 @@ function consumeWhySectionParam(): boolean {
   return true;
 }
 
+/** How long a deep-linked tab is held at the top while content below it loads. */
+const HOLD_TAB_MS = 5000;
+
+/**
+ * Scrolls `tab` to the top of its scroll container, then re-applies that each time `body` (the
+ * tab bodies under the row) changes height, because the first scroll is clamped by the short
+ * loading state. Stops at the first user input in the panel or after HOLD_TAB_MS, whichever
+ * comes first, and calls `done` once. Returns cleanup.
+ */
+export function holdTabAtTop(tab: HTMLElement | null, body: HTMLElement | null, done: () => void): () => void {
+  if (!tab) {
+    done();
+    return () => {};
+  }
+  const align = () => tab.scrollIntoView?.({ block: 'start', inline: 'nearest' });
+  align();
+  const scroller = tab.closest<HTMLElement>('.fo-detail-body');
+  if (!scroller || !body || typeof ResizeObserver === 'undefined') {
+    done();
+    return () => {};
+  }
+  let stopped = false;
+  const observer = new ResizeObserver(() => {
+    if (!stopped) align();
+  });
+  const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
+  const release = () => {
+    stopped = true;
+    observer.disconnect();
+    events.forEach((e) => scroller.removeEventListener(e, stop));
+    window.clearTimeout(timer);
+  };
+  const stop = () => {
+    if (stopped) return;
+    release();
+    done();
+  };
+  const timer = window.setTimeout(stop, HOLD_TAB_MS);
+  events.forEach((e) => scroller.addEventListener(e, stop, { passive: true }));
+  observer.observe(body);
+  return release;
+}
+
 export interface GameDetailContentProps {
   matchup: MatchupGame;
   /** nflverse game_id -> ESPN event id (nfl_team_crosswalk.json); the Game flow tab loads flow/<event id>.json. */
@@ -44,6 +87,9 @@ export const GameDetailContent: React.FC<GameDetailContentProps> = ({ matchup, e
   const { detail, envelopeSource, generatedAt, loading, fetchError } = useNflGameDetail(matchup);
   const whyRef = useRef<HTMLDivElement | null>(null);
   const [scrollToWhy, setScrollToWhy] = useState(false);
+  const flowTabRef = useRef<HTMLButtonElement | null>(null);
+  const tabBodyRef = useRef<HTMLDivElement | null>(null);
+  const [scrollToFlow, setScrollToFlow] = useState(false);
   const [activeTab, setActiveTab] = useState<DetailTab>(
     matchup && !matchup.is_completed ? 'attribution' : 'overview',
   );
@@ -56,6 +102,7 @@ export const GameDetailContent: React.FC<GameDetailContentProps> = ({ matchup, e
   // read once and removed so a later game opens on its usual tab.
   useEffect(() => {
     const wantsFlow = matchup?.is_completed === true && consumeFlowSectionParam();
+    if (wantsFlow) setScrollToFlow(true);
     setActiveTab(
       matchup && !matchup.is_completed ? 'attribution' : wantsFlow ? 'flow' : 'overview',
     );
@@ -72,6 +119,17 @@ export const GameDetailContent: React.FC<GameDetailContentProps> = ({ matchup, e
     whyRef.current?.scrollIntoView?.({ block: 'start' });
     setScrollToWhy(false);
   }, [scrollToWhy, loading]);
+
+  // ?section=flow: the reasons block sits above the tab row, so once the file is in and the
+  // Game flow tab is selected, bring it to the top of the panel (its row's top) and, on the
+  // narrow panel where the row scrolls sideways, into view along the row too. The replay below
+  // the row is still "Loading replay..." at that moment, so the body is too short to scroll that
+  // far and the browser stops early. Keep re-aligning as the tab bodies grow, until the user
+  // takes over (wheel, touch, key or click in the panel) or the bounded window ends.
+  useEffect(() => {
+    if (!scrollToFlow || loading || activeTab !== 'flow') return;
+    return holdTabAtTop(flowTabRef.current, tabBodyRef.current, () => setScrollToFlow(false));
+  }, [scrollToFlow, loading, activeTab]);
 
   // Why the model said this (front-office#320): the shared block, from the points waterfall.
   const modelReasons = nflModelReasons({
@@ -192,6 +250,7 @@ export const GameDetailContent: React.FC<GameDetailContentProps> = ({ matchup, e
           <button
             role="tab"
             id="tab-flow"
+            ref={flowTabRef}
             aria-controls="panel-flow"
             aria-selected={activeTab === 'flow'}
             disabled={!isCompleted}
@@ -228,7 +287,7 @@ export const GameDetailContent: React.FC<GameDetailContentProps> = ({ matchup, e
       </div>
 
       {/* Tab Content Panels */}
-      <div className="pt-4 space-y-6" aria-live="polite" aria-busy={loading}>
+      <div ref={tabBodyRef} className="pt-4 space-y-6" aria-live="polite" aria-busy={loading}>
         {/* Game flow: its own archive file, independent of the game detail payload */}
         {activeTab === 'flow' && isCompleted && <FlowTab espnEventId={flowEventId} />}
 

@@ -100,6 +100,52 @@ const tabClass = (active: boolean) =>
       : 'border-transparent text-slate-400 hover:text-slate-200 hover:border-slate-700'
   }`;
 
+/** How long a deep-linked tab is held at the top while content below it loads. */
+const HOLD_TAB_MS = 5000;
+
+/**
+ * Scrolls `tab` to the top of its scroll container, then re-applies that each time the
+ * section it controls changes height (the replay arrives, then its chart draws), because the
+ * first scroll is clamped by the short loading state. Stops at the first user input in the
+ * panel or after HOLD_TAB_MS, whichever comes first, and calls `done` once. Returns cleanup.
+ */
+export function holdTabAtTop(tab: HTMLElement | null, root: HTMLElement | null, done: () => void): () => void {
+  if (!tab) {
+    done();
+    return () => {};
+  }
+  const align = () => tab.scrollIntoView?.({ block: 'start', inline: 'nearest' });
+  align();
+  const scroller = tab.closest<HTMLElement>('.fo-detail-body') ?? root;
+  const panel = root?.querySelector<HTMLElement>('#section-panel-game-flow') ?? null;
+  if (!scroller || !panel || typeof ResizeObserver === 'undefined') {
+    done();
+    return () => {};
+  }
+  let stopped = false;
+  const observer = new ResizeObserver(() => {
+    if (!stopped) align();
+  });
+  const events = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
+  const stop = () => {
+    if (stopped) return;
+    stopped = true;
+    observer.disconnect();
+    events.forEach((e) => scroller.removeEventListener(e, stop));
+    window.clearTimeout(timer);
+    done();
+  };
+  const timer = window.setTimeout(stop, HOLD_TAB_MS);
+  events.forEach((e) => scroller.addEventListener(e, stop, { passive: true }));
+  observer.observe(panel);
+  return () => {
+    stopped = true;
+    observer.disconnect();
+    events.forEach((e) => scroller.removeEventListener(e, stop));
+    window.clearTimeout(timer);
+  };
+}
+
 export interface GamePanelProps {
   matchup: MatchupGame;
   slateLabel?: string | null;
@@ -129,6 +175,8 @@ export const GamePanel: React.FC<GamePanelProps> = ({ matchup, slateLabel }) => 
   // previous game's payload can never render under the next game's header.
   const { detail, generatedAt, source, explFile, loading, error, retry } = useGameDetailFetch(gameId, fetchKind);
   const [scrollToWhy, setScrollToWhy] = useState(false);
+  const [scrollToFlow, setScrollToFlow] = useState(false);
+  const flowTabRef = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
     setScrollToWhy(consumeWhySectionParam());
   }, [gameId]);
@@ -148,6 +196,7 @@ export const GamePanel: React.FC<GamePanelProps> = ({ matchup, slateLabel }) => 
   const matchupCompleted = matchup.is_completed === true;
   useEffect(() => {
     const wantsFlow = matchupCompleted && consumeFlowSectionParam();
+    setScrollToFlow(wantsFlow);
     setActiveSection(wantsFlow ? 'game_flow' : hasExplainabilityFile ? 'attribution' : 'box_score');
     resetBox('away');
   }, [gameId, matchupCompleted, hasExplainabilityFile, resetBox]);
@@ -239,6 +288,17 @@ export const GamePanel: React.FC<GamePanelProps> = ({ matchup, slateLabel }) => 
     rootRef.current?.querySelector<HTMLElement>('#why-the-model')?.scrollIntoView?.({ block: 'start' });
     setScrollToWhy(false);
   }, [scrollToWhy, isLoading]);
+
+  // ?section=flow: the reasons block sits above the tab strip, so once the Game flow tab is
+  // rendered, bring it to the top of the panel (its top is the strip's top) and, on a narrow
+  // panel where the strip scrolls sideways, into view along the strip too. The replay below
+  // the strip is still "Loading replay..." at that moment, so the body is too short to scroll
+  // that far and the browser stops early. Keep re-aligning as the tab's section grows, until
+  // the user takes over (wheel, touch, key or click in the panel) or the replay has settled.
+  useEffect(() => {
+    if (!scrollToFlow || !showFlowTab) return;
+    return holdTabAtTop(flowTabRef.current, rootRef.current, () => setScrollToFlow(false));
+  }, [scrollToFlow, showFlowTab]);
 
   const teamRow = (
     side: 'Away' | 'Home',
@@ -436,6 +496,7 @@ export const GamePanel: React.FC<GamePanelProps> = ({ matchup, slateLabel }) => 
               type="button"
               role="tab"
               id="section-tab-game-flow"
+              ref={flowTabRef}
               aria-selected={activeSection === 'game_flow'}
               aria-controls="section-panel-game-flow"
               onClick={() => setActiveSection('game_flow')}

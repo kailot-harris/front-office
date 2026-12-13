@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { GameDetailPanel } from '@/components/gameDetail/GamePanel';
 import { BASE_PATH } from '@/lib/basePath';
@@ -1180,6 +1180,123 @@ describe('GameDetailPanel empirical Phase 1 views & box score sorting', () => {
     }
   });
 
+  describe('scrolling on a section deep link', () => {
+    const scrolled: Element[] = [];
+    const original = Element.prototype.scrollIntoView;
+    beforeEach(() => {
+      scrolled.length = 0;
+      Element.prototype.scrollIntoView = vi.fn(function (this: Element) {
+        scrolled.push(this);
+      });
+    });
+    afterEach(() => {
+      Element.prototype.scrollIntoView = original;
+      window.history.replaceState(null, '', '/');
+    });
+
+    it('scrolls the Game flow tab (top of the strip) into view once for ?section=flow on a completed game', async () => {
+      stubFetchJson(makeDetailEnvelope());
+      window.history.replaceState(null, '', '/matchups/?game=401909299&section=flow');
+      render(
+        <GameDetailPanel
+          matchup={makeMatchup({ has_game_detail: true, is_completed: true })}
+          onClose={vi.fn()}
+        />,
+      );
+      const flowTab = await screen.findByRole('tab', { name: 'Game flow' });
+      await waitFor(() => expect(scrolled).toHaveLength(1));
+      expect(scrolled[0]).toBe(flowTab);
+      expect(screen.getByRole('tablist', { name: 'Game detail sections' })).toContainElement(flowTab);
+      expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({ block: 'start', inline: 'nearest' });
+      await userEvent.setup().click(screen.getByRole('tab', { name: /Box Score/i }));
+      expect(scrolled).toHaveLength(1);
+    });
+
+    describe('while the replay below the tab is still loading', () => {
+      const observers: Array<{ cb: () => void; disconnected: boolean }> = [];
+      const OriginalRO = (globalThis as { ResizeObserver?: unknown }).ResizeObserver;
+      beforeEach(() => {
+        observers.length = 0;
+        (globalThis as { ResizeObserver?: unknown }).ResizeObserver = class {
+          rec: { cb: () => void; disconnected: boolean };
+          constructor(cb: () => void) {
+            this.rec = { cb, disconnected: false };
+            observers.push(this.rec);
+          }
+          observe() {}
+          unobserve() {}
+          disconnect() {
+            this.rec.disconnected = true;
+          }
+        };
+      });
+      afterEach(() => {
+        (globalThis as { ResizeObserver?: unknown }).ResizeObserver = OriginalRO;
+      });
+
+      const renderFlowLink = async () => {
+        stubFetchJson(makeDetailEnvelope());
+        window.history.replaceState(null, '', '/matchups/?game=401909299&section=flow');
+        render(
+          <GameDetailPanel matchup={makeMatchup({ has_game_detail: true, is_completed: true })} onClose={vi.fn()} />,
+        );
+        await screen.findByRole('tab', { name: 'Game flow' });
+        await waitFor(() => expect(scrolled).toHaveLength(1));
+        await waitFor(() => expect(observers).toHaveLength(1));
+      };
+
+      it('scrolls the tab again each time the Game flow section changes size', async () => {
+        await renderFlowLink();
+        act(() => observers[0].cb());
+        act(() => observers[0].cb());
+        expect(scrolled).toHaveLength(3);
+        expect(new Set(scrolled).size).toBe(1);
+        expect(scrolled[0]).toBe(screen.getByRole('tab', { name: 'Game flow' }));
+      });
+
+      it('stops once the user scrolls, and does not scroll again', async () => {
+        await renderFlowLink();
+        fireEvent.wheel(document.querySelector('.fo-detail-body') as HTMLElement);
+        expect(observers[0].disconnected).toBe(true);
+        act(() => observers[0].cb());
+        expect(scrolled).toHaveLength(1);
+      });
+
+      it('stops once the user clicks a tab', async () => {
+        await renderFlowLink();
+        await userEvent.setup().click(screen.getByRole('tab', { name: /Box Score/i }));
+        expect(observers[0].disconnected).toBe(true);
+        expect(scrolled).toHaveLength(1);
+      });
+
+      it('stops after the bounded window even when the user does nothing', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        try {
+          await renderFlowLink();
+          act(() => {
+            vi.advanceTimersByTime(5100);
+          });
+          expect(observers[0].disconnected).toBe(true);
+        } finally {
+          vi.useRealTimers();
+        }
+      });
+    });
+
+    it('does not scroll the Game flow tab without ?section=flow', async () => {
+      stubFetchJson(makeDetailEnvelope());
+      window.history.replaceState(null, '', '/matchups/?game=401909299');
+      render(
+        <GameDetailPanel
+          matchup={makeMatchup({ has_game_detail: true, is_completed: true })}
+          onClose={vi.fn()}
+        />,
+      );
+      await screen.findByRole('tab', { name: 'Game flow' });
+      expect(scrolled).toHaveLength(0);
+    });
+  });
+
   it('ignores ?section=flow for an unplayed game and keeps the param', () => {
     window.history.replaceState(null, '', '/matchups/?section=flow');
     try {
@@ -1814,6 +1931,25 @@ describe('GameDetailPanel "Why the model said this" block (front-office#320)', (
       await screen.findByTestId('model-reasons');
       expect(window.location.search).toBe('?game=0022600998');
     } finally {
+      window.history.replaceState(null, '', '/');
+    }
+  });
+
+  it('scrolls the reasons block, not the Game flow tab, for ?section=why', async () => {
+    const scrolled: Element[] = [];
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = vi.fn(function (this: Element) {
+      scrolled.push(this);
+    });
+    stubFetchByUrl({ [explainabilityUrl('0022600998')]: makeExplainabilityEnvelope('0022600998', makeExplainability()) });
+    window.history.replaceState(null, '', '/matchups/?game=0022600998&section=why');
+    try {
+      render(<GameDetailPanel matchup={upcoming()} onClose={vi.fn()} />);
+      await screen.findByTestId('model-reasons');
+      await waitFor(() => expect(scrolled).toHaveLength(1));
+      expect(scrolled[0].id).toBe('why-the-model');
+    } finally {
+      Element.prototype.scrollIntoView = original;
       window.history.replaceState(null, '', '/');
     }
   });

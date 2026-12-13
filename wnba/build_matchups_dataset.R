@@ -24,7 +24,10 @@
 #   cache/projected_wnba_standings.rds                  - Net_Rating, for the
 #                        fallback projection basis (see PROJECTION BASES).
 #
-# Exports CACHE_MATCHUPS (.rds) and WEB_JSON_MATCHUPS_SLATES (web/public/data).
+# Exports CACHE_MATCHUPS (.rds) and WEB_JSON_MATCHUPS_SLATES (web/public/data),
+# and with them WEB_JSON_FORECAST_FACTORS: the terms each published forecast adds
+# up from, for the "Why the model said this" block (forecast_factors.R,
+# front-office#321). Same forecasts, written in the same run.
 #
 # ------------------------------------------------------------------------------
 # SEASON SCOPE
@@ -170,10 +173,13 @@ config_path <- if (file.exists("config.R")) "config.R" else "../config.R"
 source(config_path)
 cls_path <- if (file.exists("classification_metrics.R")) "classification_metrics.R" else "../classification_metrics.R"
 source(cls_path)
+ff_path <- if (file.exists("forecast_factors.R")) "forecast_factors.R" else "../forecast_factors.R"
+source(ff_path)
 
 stopifnot(exists("CURRENT_SEASON"), exists("WNBA_HCA"), exists("WNBA_MARGIN_SIGMA"),
           exists("CACHE_WNBA_SCHEDULE"), exists("CACHE_TEAM_BOX"),
-          exists("CACHE_MATCHUPS"), exists("WEB_JSON_MATCHUPS_SLATES"))
+          exists("CACHE_MATCHUPS"), exists("WEB_JSON_MATCHUPS_SLATES"),
+          exists("WEB_JSON_FORECAST_FACTORS"))
 
 # PRED_LOG_RDS is defined in prediction_accuracy_logger.R:90, not config.R, and
 # that logger is out of scope for this stage (sourcing it would pull in its
@@ -406,6 +412,10 @@ games <- games %>%
       logged_home_win_prob = suppressWarnings(as.numeric(.data$predicted_home_win_prob)),
       logged_margin        = suppressWarnings(as.numeric(.data$predicted_margin)),
       logged_winner        = as.character(.data$predicted_winner),
+      # The model's logged margin terms, carried only for forecast_factors.json.
+      contrib_net_diff     = if ("contrib_net_diff" %in% names(log_season)) suppressWarnings(as.numeric(.data$contrib_net_diff)) else NA_real_,
+      contrib_hca          = if ("contrib_hca" %in% names(log_season)) suppressWarnings(as.numeric(.data$contrib_hca)) else NA_real_,
+      contrib_fatigue      = if ("contrib_fatigue" %in% names(log_season)) suppressWarnings(as.numeric(.data$contrib_fatigue)) else NA_real_,
       log_correct = .data$correct
     ),
     by = "join_key"
@@ -714,6 +724,20 @@ write_json(payload, WEB_JSON_MATCHUPS_SLATES, pretty = TRUE, auto_unbox = TRUE,
            na = "null", digits = NA)
 cat(sprintf(">>> Wrote %s (%d games, %d weeks)\n",
             WEB_JSON_MATCHUPS_SLATES, nrow(games), length(weeks)))
+
+# The factors behind every forecast just written (front-office#321), stamped with
+# the same generated_at so the two files describe one run.
+ff_games <- games
+ff_games$game_id <- ff_games$espn_game_id
+ff_games$home_team_name <- unname(abbr_to_name[ff_games$home_team])
+ff_games$away_team_name <- unname(abbr_to_name[ff_games$away_team])
+ff_payload <- build_forecast_factors_payload(
+  ff_games, generated_at = payload$generated_at, season = CURRENT_SEASON,
+  hca = WNBA_HCA, sigma = WNBA_MARGIN_SIGMA)
+write_forecast_factors(ff_payload, WEB_JSON_FORECAST_FACTORS)
+n_ff <- sum(vapply(ff_payload$games, function(x) length(x$factors) > 0, logical(1)))
+cat(sprintf(">>> Wrote %s (%d forecast games, %d with factors)\n",
+            WEB_JSON_FORECAST_FACTORS, length(ff_payload$games), n_ff))
 
 cat(sprintf(paste0(
   ">>> [DONE] Matchups dataset: %d games | %d played | %d graded (%s) | ",
