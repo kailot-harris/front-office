@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { ModelReasonsBlock } from '../../components/fo-shared/ModelReasons';
 import {
   formatReasonSize,
@@ -82,6 +82,29 @@ describe('ModelReasonsBlock', () => {
     // Each row names the team it favors in words, not by colour alone.
     expect(top[0].textContent).toContain('Favors NYK · 2.1 pts');
     expect(top[0].textContent).toContain('About b.');
+  });
+
+  it('is a drawer: closed to its title line until the reader opens it', () => {
+    render(<ModelReasonsBlock reasons={reasons()} methodologyHref="/methodology" />);
+    const drawer = screen.getByTestId('model-reasons-drawer') as HTMLDetailsElement;
+    const summary = drawer.querySelector(':scope > summary') as HTMLElement;
+    // A native <details>: the browser exposes open or closed to assistive technology and
+    // toggles it on Enter and Space, so there is no aria-expanded to keep in step.
+    expect(drawer.tagName).toBe('DETAILS');
+    expect(drawer.open).toBe(false);
+    expect(screen.getByTestId('model-reasons-headline')).not.toBeVisible();
+    expect(summary.textContent).toContain('Why the model said this');
+    expect(screen.getByTestId('model-reasons-hint').textContent).toBe(
+      `${reasons().factors[0].label} · ${reasons().factors[0].size.toFixed(1)} pts`,
+    );
+
+    fireEvent.click(summary);
+    expect(drawer.open).toBe(true);
+    expect(screen.getByTestId('model-reasons-headline')).toBeVisible();
+    expect(screen.getByTestId('model-reasons-methodology')).toBeVisible();
+
+    fireEvent.click(summary);
+    expect(drawer.open).toBe(false);
   });
 
   it('draws bars from the middle, scaled to the largest factor', () => {
