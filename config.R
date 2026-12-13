@@ -564,3 +564,30 @@ nba_lifecycle_sha256 <- function(path) {
   }
   unname(as.character(tools::sha256sum(bytes = b)))
 }
+# ---------------------------------------------------------------------------
+# Game-day forecast logging (NBA_analytics#515). OFF.
+#
+# Today the prediction log is filled once a week: on Tuesdays,
+# log_todays_predictions() runs tools/project_week_predictions.R for the whole
+# Tuesday->Monday week. The game-day path (tools/daily_forecast_logger.R) logs
+# each game from its own game day's morning ratings instead.
+#
+# The game-day path runs only when BOTH hold:
+#   * NBA_DAILY_FORECAST_ENABLED is TRUE (flipping it needs the owner's yes), and
+#   * the run's date is on or after NBA_DAILY_FORECAST_START.
+# While it is FALSE nothing about the weekly path changes, whatever the date.
+NBA_DAILY_FORECAST_ENABLED <- FALSE
+NBA_DAILY_FORECAST_START   <- as.Date("2027-01-01")
+# A forecast is refused when the run is less than this many minutes before
+# game_start (or after it).
+NBA_DAILY_FORECAST_CUTOFF_MINS <- 15
+# Game day is the date of game_start in this time zone.
+NBA_DAILY_FORECAST_TZ <- "America/New_York"
+
+nba_daily_forecast_active <- function(today = Sys.Date(),
+                                      enabled = NBA_DAILY_FORECAST_ENABLED,
+                                      start = NBA_DAILY_FORECAST_START) {
+  today <- as.Date(today)
+  isTRUE(enabled) && length(today) == 1L && !is.na(today) &&
+    !is.na(start) && today >= as.Date(start)
+}
