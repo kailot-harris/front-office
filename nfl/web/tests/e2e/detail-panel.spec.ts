@@ -110,6 +110,7 @@ test.describe('game detail panel on /matchups', () => {
     await page.goto(`/matchups?game=${deepLinkGame.game_id}&section=why`, { waitUntil: 'networkidle' });
     await expect(panel(page)).toBeVisible();
     await expect(panel(page).locator('#why-the-model')).toBeInViewport();
+    await expect(panel(page).locator('#why-the-model > details')).toHaveAttribute('open', '');
     expect(new URL(page.url()).searchParams.get('section')).toBeNull();
   });
 

@@ -203,6 +203,9 @@ Never edit a copy in a sport repo; change the source and re-run the sync.
   "No breakdown for this game." `second` renders as its own h4 section under the first, with its
   own headline and number; the two are never merged. Chances print with one decimal, as the
   panel headers do. No hooks. Anchor id `why-the-model` for `?section=why` links.
+  The whole block is a native `<details>` drawer, closed to its title line (plus the biggest
+  factor when it fits) until opened; a panel handling `?section=why` sets
+  `#why-the-model > details` open before it scrolls.
 - Each sport owns its adapter (NBA `web/lib/modelReasons.ts`: the main forecast's
   `margin_waterfall` points first, then `xgboost_shap.factors` as `second`, owner decision
   2026-12-12 "show and contextualize both"; NFL `web/lib/modelReasons.ts` from the waterfall steps in

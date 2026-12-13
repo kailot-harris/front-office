@@ -113,9 +113,11 @@ export const GameDetailContent: React.FC<GameDetailContentProps> = ({ matchup, e
     setScrollToWhy(consumeWhySectionParam());
   }, [gameId]);
 
-  // ?section=why: once the file is in, bring the block into view inside the panel.
+  // ?section=why: once the file is in, open the block's drawer and bring it into view inside the panel.
   useEffect(() => {
     if (!scrollToWhy || loading) return;
+    const drawer = whyRef.current?.querySelector<HTMLDetailsElement>('#why-the-model > details');
+    if (drawer) drawer.open = true;
     whyRef.current?.scrollIntoView?.({ block: 'start' });
     setScrollToWhy(false);
   }, [scrollToWhy, loading]);
