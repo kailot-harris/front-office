@@ -10,14 +10,71 @@ name: Check sport nav sync
 # workflow exists so the same check surfaces on PRs that never reach deploy.
 #
 # No dependencies: tools/check_sport_nav_sync.mjs is plain Node.
+#
+# Pull requests that touch none of the compared files skip this check
+# (front-office#446). The filter is a job-level `if:` on the `nav-changes` job's
+# output, NOT a workflow-level `paths:` filter: a skipped job still reports a
+# check (bucket "skipping"), which tools/merge_when_green.sh accepts, while a
+# workflow filtered out by `paths:` reports nothing. Pushes to main always run
+# the full check, and deploy.yml's nav-sync-check always runs. sync-sports.yml
+# also runs these checks after each subtree pull and holds a pull that breaks
+# them.
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
 
+env:
+  # Paths (extended regex, repo-relative) whose change can change this check's
+  # result: the files the scripts below read, and the scripts themselves.
+  NAV_PATHS: >-
+    ^nav/|^(mlb|nba|nfl|wnba)/web/lib/(navOrder|foSportConfig)[.]ts$|^(mlb|nba|nfl|wnba)/web/components/Sidebar[.]tsx$|^(index|guide/index|how-it-works/index)[.]html$|^tools/(check_sport_nav_sync|test_check_sport_nav_sync|test_switcher_table|fill_page_counts|test_fill_page_counts)[.]mjs$|^[.]github/workflows/check-sport-nav-sync[.]yml$
+
 jobs:
+  # Lists the pull request's files (GitHub API, no checkout) and says whether
+  # any match NAV_PATHS. Fails open: if the list cannot be read, or hits the
+  # API's 3000-file cap, the check runs.
+  nav-changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      run: ${{ steps.files.outputs.run }}
+    steps:
+      - name: Does this pull request touch the compared files?
+        id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -uo pipefail
+          if ! files="$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)')"; then
+            echo '::warning::could not list the pull request files; running the check'
+            echo 'run=true' >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          n="$(printf '%s\n' "$files" | grep -c . || true)"
+          if [ "$n" -ge 3000 ]; then
+            echo "$n paths listed, at the API cap; running the check"
+            echo 'run=true' >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if matched="$(printf '%s\n' "$files" | grep -E "$NAV_PATHS")"; then
+            echo 'Touches files this check compares:'
+            printf '%s\n' "$matched" | sed 's/^/  /'
+            echo 'run=true' >> "$GITHUB_OUTPUT"
+          else
+            echo "None of the $n changed paths affect this check; it is skipped."
+            echo 'run=false' >> "$GITHUB_OUTPUT"
+          fi
+
   check-nav-sync:
+    needs: nav-changes
+    # !cancelled() lets it run on push, where `nav-changes` is skipped; the output
+    # is then empty, so only an explicit 'false' from a pull request skips it.
+    if: ${{ !cancelled() && needs.nav-changes.outputs.run != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

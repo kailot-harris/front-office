@@ -31,12 +31,27 @@ request instead, and the other sports keep syncing and deploying.
   a sport change on `main` before its pull lands, because that breaks `main`
   the other way. The PR is opened with the workflow token, so its CI starts
   only after the first push from a person or an agent.
-- **Never force-push a `sync/nav-hold-*` branch.** The workflow doesn't either.
-  Newer sport commits wait on the sport repo and are pulled by the first sync
-  after the PR merges.
+- **Never force-push a `sync/nav-hold-*` or `sync/drift-hold-*` branch.** The
+  workflow doesn't either. Newer sport commits wait on the sport repo and are
+  pulled by the first sync after the PR merges.
 - **If `main` already fails the nav checks** in exactly the same way before a
   pull, the pull goes ahead as before, because holding it would not make
   `main` deployable.
+- **Shared UI drift (#446).** The same gate runs
+  `tools/check_shared_file_drift.mjs` and
+  `tools/sync-fo-shared-ui.mjs --mirrors mlb/web nba/web nfl/web wnba/web`.
+  A pull that breaks them goes to `sync/drift-hold-<sport>` (a pull that
+  breaks both goes to `sync/nav-hold-<sport>`). Fix the copy in the sport
+  repo, then close that PR and delete its branch; the next sync pulls the
+  fixed sport. Pulls that only change `<sport>/web/public/data` or
+  `<sport>/data` skip both gates.
+- **Planned shared-UI release:** the sports land one at a time, so set the
+  repository variable first (`gh variable set SHARED_UI_RELEASE --body
+  "<issue>"`) and delete it once all four have landed. While it is set, each
+  sport's copy is checked only against its own `lib/fo-shared.json`.
+- On pull requests, `check-drift` and `check-nav-sync` run only when the PR
+  touches the files they compare; otherwise they show as skipped, which
+  `merge_when_green.sh` accepts. Pushes to `main` always run them.
 
 ## Betting-term policy
 
