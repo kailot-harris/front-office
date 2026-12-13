@@ -62,7 +62,7 @@ on:
 permissions:
   contents: write      # push the subtree merge commit
   actions: write       # dispatch deploy.yml
-  pull-requests: write # open a held-pull PR when a sport's nav change breaks the nav checks (#410)
+  pull-requests: write # open a held-pull PR when a sport's pull breaks the nav or shared-UI checks (#410, #446)
 
 concurrency:
   # Never let two syncs race on the same history; a queued one still runs after.
@@ -97,7 +97,7 @@ jobs:
           # rejected as non-fast-forward (runs 44955984495, 44957230933).
           ref: ${{ github.ref_name }}
 
-      # The nav gate in the next step runs the nav checks (plain Node) after each pull.
+      # The gate in the next step runs the nav and shared-UI checks (plain Node) after each pull.
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -132,6 +132,14 @@ jobs:
           # Pushing back to THIS repo is all the built-in token is needed for,
           # and with persist-credentials off it has to be supplied explicitly.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Declared shared-UI release (front-office#446). During a planned
+          # shared-UI release the four sports pull the new copy one at a time,
+          # so their copies disagree on purpose for a while. Set this repository
+          # variable to any non-empty text (`gh variable set SHARED_UI_RELEASE
+          # --body "<issue>"`) before the first sport syncs and delete it once
+          # all four have landed; while set, the gate checks each sport's copy
+          # against its own manifest only, not against the other sports.
+          SHARED_UI_RELEASE: ${{ vars.SHARED_UI_RELEASE }}
         run: |
           set -euo pipefail
 
@@ -159,7 +167,27 @@ jobs:
           nav_checks() {
             node tools/check_sport_nav_sync.mjs && node tools/test_switcher_table.mjs
           }
-          baseline_out="$(nav_checks 2>&1 || true)"
+          # The two required steps of check-shared-file-drift.yml
+          # (front-office#446 drift gate, below). The shared-UI manifest records
+          # file hashes but no shared-ui/ commit, so a sport cannot be compared
+          # with shared-ui/ "at its release"; the gate compares the four copies
+          # with each other, as CI does, unless a release is declared.
+          drift_checks() {
+            node tools/check_shared_file_drift.mjs || return 1
+            if [ -n "${SHARED_UI_RELEASE:-}" ]; then
+              local s rc=0
+              for s in mlb nba nfl wnba; do
+                node tools/sync-fo-shared-ui.mjs --mirrors "$s/web" || rc=1
+              done
+              return "$rc"
+            fi
+            node tools/sync-fo-shared-ui.mjs --mirrors mlb/web nba/web nfl/web wnba/web
+          }
+          if [ -n "${SHARED_UI_RELEASE:-}" ]; then
+            echo "::notice::Shared-UI release declared (${SHARED_UI_RELEASE}): each sport's copy is checked against its own manifest only"
+          fi
+          nav_baseline="$(nav_checks 2>&1 || true)"
+          drift_baseline="$(drift_checks 2>&1 || true)"
 
           # Accept comma-separated, space-separated, or mixed comma+space
           # lists (e.g. "nba,nfl", "nba nfl", "nba, nfl") by normalizing
@@ -219,27 +247,64 @@ jobs:
               continue
             fi
 
-            # NAV GATE (front-office#410). A sport that adds, removes or
-            # renames a page needs a matching aggregator edit (nav/switcher.json,
-            # page counts, or the same navOrder.ts line in the other sports).
-            # Pushed straight to main, the mismatch fails deploy.yml's
-            # nav-sync-check and stops EVERY sport's data from deploying until
-            # someone fixes it by hand. So: if this pull makes the nav checks
-            # fail in a new way, it goes to a pull request instead of main, and
-            # the other sports carry on. The aggregator fix is pushed to that
-            # PR's branch and the two merge together.
+            # DATA-ONLY PULLS (front-office#446): a pull that changes nothing
+            # outside <sport>/web/public/data and <sport>/data cannot change
+            # navigation or shared UI, so it skips the gate below.
+            # (Listed into a variable first: `git diff | grep -q` under
+            # pipefail can fail on SIGPIPE and pass for data-only.)
+            changed_files="$(git diff --name-only "$sport_before" HEAD)"
+            if [ -n "$changed_files" ] && ! printf '%s\n' "$changed_files" \
+                 | grep -vE "^${sport}/(web/public/data|data)/" >/dev/null; then
+              echo "$sport: data-only pull; nav and shared-UI checks skipped"
+              echo "$sport: new commits pulled"
+              synced="${synced}${synced:+, }${sport}"
+              continue
+            fi
+
+            # NAV GATE (front-office#410) and DRIFT GATE (front-office#446).
+            # A sport that adds, removes or renames a page needs a matching
+            # aggregator edit (nav/switcher.json, page counts, or the same
+            # navOrder.ts line in the other sports). A sport whose shared-UI
+            # copy (web/components/fo-shared/, lib/fo-shared.json) or one of the
+            # #130 shared files is out of step with the other sports fails
+            # check-drift on every pull request (WNBA, 2026-12-10, #409).
+            # Pushed straight to main, either mismatch blocks everyone: a nav
+            # mismatch fails deploy.yml's nav-sync-check, a drift mismatch fails
+            # every open PR. So: if this pull makes either set of checks fail in
+            # a new way, it goes to a pull request instead of main, and the other
+            # sports carry on. The fix is pushed to that PR's branch (nav) or
+            # lands in the sport repo (drift), and the pull follows.
             #
             # "In a new way" = failing with output different from before this
             # pull. If main was already failing identically, holding this sport
             # would not make main deployable, so it is pulled as before.
-            if after_out="$(nav_checks 2>&1)"; then
-              :
-            elif [ "$after_out" = "$baseline_out" ]; then
-              echo "::warning::$sport: nav checks were already failing the same way before this pull; pulled as usual"
-            else
-              branch="sync/nav-hold-${sport}"
-              echo "::warning::$sport: this pull breaks the nav checks; holding it on ${branch} instead of ${{ github.ref_name }}"
-              printf '%s\n' "$after_out"
+            nav_new=0; drift_new=0
+            if ! nav_out="$(nav_checks 2>&1)"; then
+              if [ "$nav_out" = "$nav_baseline" ]; then
+                echo "::warning::$sport: nav checks were already failing the same way before this pull; pulled as usual"
+              else
+                nav_new=1
+              fi
+            fi
+            if ! drift_out="$(drift_checks 2>&1)"; then
+              if [ "$drift_out" = "$drift_baseline" ]; then
+                echo "::warning::$sport: shared-UI drift checks were already failing the same way before this pull; pulled as usual"
+              else
+                drift_new=1
+              fi
+            fi
+
+            if [ "$nav_new" = 1 ] || [ "$drift_new" = 1 ]; then
+              # A nav break needs an aggregator edit on the held branch, so it
+              # takes the nav-hold branch even when drift broke too.
+              if [ "$nav_new" = 1 ]; then kind=nav; what='nav'; else kind=drift; what='shared-UI drift'; fi
+              [ "$nav_new" = 1 ] && [ "$drift_new" = 1 ] && what='nav and shared-UI drift'
+              branch="sync/${kind}-hold-${sport}"
+              echo "::warning::$sport: this pull breaks the ${what} checks; holding it on ${branch} instead of ${{ github.ref_name }}"
+              failed_out=''
+              [ "$nav_new" = 1 ] && failed_out="$(printf '%s\n' '# nav checks' "$nav_out")"
+              [ "$drift_new" = 1 ] && failed_out="${failed_out}${failed_out:+$'\n'}$(printf '%s\n' '# shared-UI drift checks' "$drift_out")"
+              printf '%s\n' "$failed_out"
               if git ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
                 # Never force-push: the branch may already carry the aggregator
                 # fix. Newer sport commits are pulled by the first sync after
@@ -247,16 +312,20 @@ jobs:
                 echo "$sport: ${branch} already exists; left as it is"
               else
                 git push origin "HEAD:refs/heads/${branch}"
+                fix=''
+                [ "$nav_new" = 1 ] && fix="$(printf '%s\n' "$fix" \
+                  '**Nav:** push the matching aggregator change to this branch (`nav/switcher.json`, page counts via `node tools/fill_page_counts.mjs --write .`, or the same `navOrder.ts` edit in the other sports) and check that `node tools/check_sport_nav_sync.mjs` and `node tools/test_switcher_table.mjs` pass.')"
+                [ "$drift_new" = 1 ] && fix="$(printf '%s\n' "$fix" \
+                  "**Shared-UI drift:** bring ${sport}'s copy back in step in the sport repo (re-sync \`web/components/fo-shared/\` from this repo's \`shared-ui/\` with \`node tools/sync-fo-shared-ui.mjs <sport web dir>\`, or make the #130 shared files agree), and check that \`node tools/check_shared_file_drift.mjs\` and \`node tools/sync-fo-shared-ui.mjs --mirrors mlb/web nba/web nfl/web wnba/web\` pass. Once the sport repo is fixed, close this PR and delete the branch; the next sync pulls the fixed sport. If this is a planned shared-UI release, set the \`SHARED_UI_RELEASE\` repository variable, close this PR, delete the branch and re-run the sync.")"
                 body="$(printf '%s\n' \
-                  "The automated subtree pull of **${sport}** makes the nav checks fail, so it was held here instead of being pushed to \`${{ github.ref_name }}\` (front-office#410). The other sports kept syncing and deploying." \
-                  '' \
-                  '**To finish:** push the matching aggregator change to this branch (`nav/switcher.json`, page counts via `node tools/fill_page_counts.mjs --write .`, or the same `navOrder.ts` edit in the other sports), check that `node tools/check_sport_nav_sync.mjs` and `node tools/test_switcher_table.mjs` pass, then merge.' \
+                  "The automated subtree pull of **${sport}** makes the ${what} checks fail, so it was held here instead of being pushed to \`${{ github.ref_name }}\` (front-office#410, front-office#446). The other sports kept syncing and deploying." \
+                  '' '**To finish:**' "$fix" \
                   '' \
                   'This PR was opened with the workflow token, so CI does not start on its own. The first push from a person or an agent starts it.' \
-                  '' '```' "$after_out" '```' '' \
+                  '' '```' "$failed_out" '```' '' \
                   "Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}")"
                 if gh pr create --base "${{ github.ref_name }}" --head "$branch" \
-                     --title "Held subtree pull: ${sport} nav change needs an aggregator update" \
+                     --title "Held subtree pull: ${sport} ${what} change needs an update" \
                      --body "$body"; then
                   :
                 else
@@ -264,13 +333,14 @@ jobs:
                   hold_errors=1
                 fi
               fi
-              held="${held}${held:+, }${sport}"
+              held="${held}${held:+, }${sport} (${kind})"
               # Drop this sport's pull from what goes to main.
               git reset --hard "$sport_before"
               continue
             fi
 
-            baseline_out="$(nav_checks 2>&1 || true)"
+            nav_baseline="$(nav_checks 2>&1 || true)"
+            drift_baseline="$(drift_checks 2>&1 || true)"
             echo "$sport: new commits pulled"
             synced="${synced}${synced:+, }${sport}"
           done
@@ -321,10 +391,10 @@ jobs:
           HOLD_ERRORS: ${{ steps.sync.outputs.hold_errors }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          echo "### Held by the nav gate: ${HELD}" >> "$GITHUB_STEP_SUMMARY"
-          echo "Each held sport has a \`sync/nav-hold-<sport>\` branch and pull request waiting for its aggregator change (front-office#410)." >> "$GITHUB_STEP_SUMMARY"
+          echo "### Held by the nav or shared-UI gate: ${HELD}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Each held sport has a \`sync/nav-hold-<sport>\` (nav, front-office#410) or \`sync/drift-hold-<sport>\` (shared-UI drift, front-office#446) branch and pull request waiting for its fix." >> "$GITHUB_STEP_SUMMARY"
           if [ -n "${DISCORD_WEBHOOK:-}" ]; then
-            MSG=$(printf '🟡 **Subtree pull held by the nav gate**\n- **Sports**: `%s`\n- **Why**: their nav change needs a matching aggregator update; see the sync/nav-hold-* pull requests\n- **Run**: %s' "$HELD" "$RUN_URL")
+            MSG=$(printf '🟡 **Subtree pull held by the nav or shared-UI gate**\n- **Sports**: `%s`\n- **Why**: their pull breaks the nav or shared-UI drift checks; see the sync/nav-hold-* and sync/drift-hold-* pull requests\n- **Run**: %s' "$HELD" "$RUN_URL")
             PAYLOAD=$(jq -n --arg content "$MSG" '{content: $content}')
             curl -fsS -H "Content-Type: application/json" -X POST -d "$PAYLOAD" "$DISCORD_WEBHOOK" || true
           fi

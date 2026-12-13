@@ -21,6 +21,9 @@
  *
  * Usage:
  *   node tools/check_shared_file_drift.mjs
+ *   node tools/check_shared_file_drift.mjs --list   (prints <sport>/<file> for every
+ *     checked path, one per line; check-shared-file-drift.yml uses it to prove its
+ *     pull-request path filter covers every file listed here, front-office#446)
  *
  * Exit code is non-zero, with the diverged file/sport pairs named on
  * stderr-equivalent (stdout; this is a CI script, not a stderr-discipline
@@ -135,4 +138,8 @@ function main() {
   console.log(`check_shared_file_drift: OK -- ${SHARED_FILES.length} shared file(s) agree across all sports that have them`);
 }
 
-main();
+if (process.argv[2] === '--list') {
+  for (const sport of SPORTS) for (const f of SHARED_FILES) console.log(`${sport}/${f}`);
+} else {
+  main();
+}

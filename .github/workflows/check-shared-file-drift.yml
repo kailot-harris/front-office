@@ -12,14 +12,71 @@ name: Check shared file drift
 #
 # No dependencies: tools/check_shared_file_drift.mjs is plain Node, so this
 # doesn't need npm ci / a sport's package-lock.json.
+#
+# Pull requests that touch none of the compared files skip this check
+# (front-office#446). The filter is a job-level `if:` on the `drift-changes` job's
+# output, NOT a workflow-level `paths:` filter: a skipped job still reports a
+# check (bucket "skipping"), which tools/merge_when_green.sh accepts, while a
+# workflow filtered out by `paths:` reports nothing. Pushes to main always run
+# the full check. sync-sports.yml also runs these checks after each subtree
+# pull and holds a pull that breaks them.
 on:
   push:
     branches: [main]
   pull_request:
     branches: [main]
 
+env:
+  # Paths (extended regex, repo-relative) whose change can change this check's
+  # result. The coverage step below fails if a file listed in
+  # tools/check_shared_file_drift.mjs is not matched here.
+  DRIFT_PATHS: >-
+    ^shared-ui/|^(mlb|nba|nfl|wnba)/web/components/fo-shared/|^(mlb|nba|nfl|wnba)/web/lib/fo-shared[.]json$|^(mlb|nba|nfl|wnba)/web/tests/(unit|components)/|^(mlb|nba|nfl|wnba)/web/lib/(exportSvgAsPng|exportToCsv|basePath)[.]ts$|^(mlb|nba|nfl|wnba)/R/(gif_duration|media_generated_at)[.]R$|^(mlb|nba|nfl|wnba)/tests/test_(gif_duration|media_generated_at)[.]R$|^(mlb|nba|nfl|wnba)/tools/(git_noninteractive[.](ps1|cmd)|test_git_noninteractive[.]ps1)$|^assets/(fo-my-teams[.]js|fo-themes[.]css)$|^tools/(check_shared_file_drift|sync-fo-shared-ui|test_sync_fo_shared_ui|test_fo_my_teams)[.]mjs$|^[.]github/workflows/check-shared-file-drift[.]yml$
+
 jobs:
+  # Lists the pull request's files (GitHub API, no checkout) and says whether
+  # any match DRIFT_PATHS. Fails open: if the list cannot be read, or hits the
+  # API's 3000-file cap, the check runs.
+  drift-changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      run: ${{ steps.files.outputs.run }}
+    steps:
+      - name: Does this pull request touch the compared files?
+        id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -uo pipefail
+          if ! files="$(gh api --paginate "repos/$REPO/pulls/$PR/files" --jq '.[] | .filename, (.previous_filename // empty)')"; then
+            echo '::warning::could not list the pull request files; running the check'
+            echo 'run=true' >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          n="$(printf '%s\n' "$files" | grep -c . || true)"
+          if [ "$n" -ge 3000 ]; then
+            echo "$n paths listed, at the API cap; running the check"
+            echo 'run=true' >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if matched="$(printf '%s\n' "$files" | grep -E "$DRIFT_PATHS")"; then
+            echo 'Touches files this check compares:'
+            printf '%s\n' "$matched" | sed 's/^/  /'
+            echo 'run=true' >> "$GITHUB_OUTPUT"
+          else
+            echo "None of the $n changed paths affect this check; it is skipped."
+            echo 'run=false' >> "$GITHUB_OUTPUT"
+          fi
+
   check-drift:
+    needs: drift-changes
+    # !cancelled() lets it run on push, where `drift-changes` is skipped; the output
+    # is then empty, so only an explicit 'false' from a pull request skips it.
+    if: ${{ !cancelled() && needs.drift-changes.outputs.run != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,6 +84,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      # Keeps DRIFT_PATHS honest: a file added to SHARED_FILES without a
+      # matching pattern would otherwise skip this check on the PRs that edit it.
+      - name: Check the pull-request filter covers every shared file
+        run: |
+          missing="$(node tools/check_shared_file_drift.mjs --list | grep -vE "$DRIFT_PATHS" || true)"
+          if [ -n "$missing" ]; then
+            echo '::error::DRIFT_PATHS in check-shared-file-drift.yml does not match:'
+            printf '%s\n' "$missing"
+            exit 1
+          fi
 
       - name: Check shared file drift (issue #130)
         run: node tools/check_shared_file_drift.mjs
