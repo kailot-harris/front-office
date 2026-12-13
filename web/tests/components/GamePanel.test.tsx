@@ -1332,6 +1332,7 @@ describe('GameDetailPanel "Why the model said this" block (front-office#320)', (
       await screen.findByTestId('model-reasons');
       await waitFor(() => expect(scrolled).toHaveLength(1));
       expect(scrolled[0]).toBe(screen.getByTestId('game-panel-why'));
+      expect(screen.getByTestId('model-reasons-drawer')).toHaveAttribute('open');
     } finally {
       Element.prototype.scrollIntoView = original;
       window.history.replaceState(null, '', '/');
