@@ -103,8 +103,25 @@ jobs:
       # byte for byte into each sport's web/components/fo-shared/.
       # Required: the four sport copies agree with each other and with their
       # own lib/fo-shared.json (no hand edits in one sport).
+      # During a declared shared-UI release (repository variable
+      # SHARED_UI_RELEASE set, front-office#446) the sports land one at a time
+      # and disagree on purpose, so each copy is checked against its own
+      # manifest only, the same way sync-sports.yml's drift gate does.
       - name: Check the four sport copies agree
-        run: node tools/sync-fo-shared-ui.mjs --mirrors mlb/web nba/web nfl/web wnba/web
+        env:
+          SHARED_UI_RELEASE: ${{ vars.SHARED_UI_RELEASE }}
+        run: |
+          set -uo pipefail
+          if [ -z "${SHARED_UI_RELEASE:-}" ]; then
+            node tools/sync-fo-shared-ui.mjs --mirrors mlb/web nba/web nfl/web wnba/web
+            exit $?
+          fi
+          echo "::notice::Shared-UI release declared (${SHARED_UI_RELEASE}): each sport's copy is checked against its own manifest only"
+          rc=0
+          for s in mlb nba nfl wnba; do
+            node tools/sync-fo-shared-ui.mjs --mirrors "$s/web" || rc=1
+          done
+          exit "$rc"
 
       # Advisory: copies match shared-ui/ on this commit. Expected to be red
       # while a shared-UI change is mid-release (see the release order in
