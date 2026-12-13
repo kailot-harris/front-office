@@ -1,6 +1,6 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { GameDetailPanel, gamePanelTitle } from '@/components/gameDetail/GamePanel';
 import { useDetailQuery } from '@/components/fo-shared/DetailPanel';
 import type {
@@ -754,6 +754,76 @@ describe('GameDetailPanel Component Tests (moved from the retired game modal)', 
       expect(Element.prototype.scrollIntoView).toHaveBeenCalledWith({ block: 'start', inline: 'nearest' });
       fireEvent.click(screen.getByRole('tab', { name: /overview/i }));
       expect(scrolled).toHaveLength(1);
+    });
+
+    describe('while the replay below the tab is still loading', () => {
+      const observers: Array<{ cb: () => void; disconnected: boolean }> = [];
+      const OriginalRO = (globalThis as { ResizeObserver?: unknown }).ResizeObserver;
+      beforeEach(() => {
+        observers.length = 0;
+        (globalThis as { ResizeObserver?: unknown }).ResizeObserver = class {
+          rec: { cb: () => void; disconnected: boolean };
+          constructor(cb: () => void) {
+            this.rec = { cb, disconnected: false };
+            observers.push(this.rec);
+          }
+          observe() {}
+          unobserve() {}
+          disconnect() {
+            this.rec.disconnected = true;
+          }
+        };
+      });
+      afterEach(() => {
+        (globalThis as { ResizeObserver?: unknown }).ResizeObserver = OriginalRO;
+      });
+
+      const renderFlowLink = async () => {
+        stubFetchJson(makeDetailEnvelope());
+        window.history.replaceState(null, '', '/matchups?game=2026_10_BUF_NYJ&section=flow');
+        render(<GameDetailPanel matchup={makeMatchup({ is_completed: true })} onClose={vi.fn()} />);
+        await screen.findByRole('tab', { name: /game flow/i });
+        await waitFor(() => expect(scrolled).toHaveLength(1));
+        await waitFor(() => expect(observers).toHaveLength(1));
+      };
+
+      it('scrolls the tab again each time the tab bodies change size', async () => {
+        await renderFlowLink();
+        act(() => observers[0].cb());
+        act(() => observers[0].cb());
+        expect(scrolled).toHaveLength(3);
+        expect(new Set(scrolled).size).toBe(1);
+        expect(scrolled[0]).toBe(screen.getByRole('tab', { name: /game flow/i }));
+      });
+
+      it('stops once the user scrolls, and does not scroll again', async () => {
+        await renderFlowLink();
+        fireEvent.wheel(document.querySelector('.fo-detail-body') as HTMLElement);
+        expect(observers[0].disconnected).toBe(true);
+        act(() => observers[0].cb());
+        expect(scrolled).toHaveLength(1);
+      });
+
+      it('stops once the user clicks a tab', async () => {
+        await renderFlowLink();
+        fireEvent.pointerDown(screen.getByRole('tab', { name: /overview/i }));
+        fireEvent.click(screen.getByRole('tab', { name: /overview/i }));
+        expect(observers[0].disconnected).toBe(true);
+        expect(scrolled).toHaveLength(1);
+      });
+
+      it('stops after the bounded window even when the user does nothing', async () => {
+        vi.useFakeTimers({ shouldAdvanceTime: true });
+        try {
+          await renderFlowLink();
+          act(() => {
+            vi.advanceTimersByTime(5100);
+          });
+          expect(observers[0].disconnected).toBe(true);
+        } finally {
+          vi.useRealTimers();
+        }
+      });
     });
 
     it('does not scroll the Game flow tab without ?section=flow', async () => {

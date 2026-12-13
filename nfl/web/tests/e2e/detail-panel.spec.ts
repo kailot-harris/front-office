@@ -91,6 +91,17 @@ test.describe('game detail panel on /matchups', () => {
     // The reasons block sits above the tab row; the link must land on the tab, not above it.
     await expect(flowTab).toBeInViewport();
     await expect(panel(page).locator('#panel-flow')).toBeVisible();
+    // ...and at the top of the scrolling body, once the replay below it has loaded and the
+    // body has grown. toBeInViewport alone passed with the tab stranded near the bottom.
+    await expect
+      .poll(async () =>
+        panel(page).evaluate((el) => {
+          const body = el.querySelector('.fo-detail-body') ?? el;
+          const tab = el.querySelector('#tab-flow') as HTMLElement;
+          return Math.abs(tab.getBoundingClientRect().top - body.getBoundingClientRect().top);
+        }),
+      )
+      .toBeLessThanOrEqual(24);
     expect(new URL(page.url()).searchParams.get('section')).toBeNull();
     expect(gameParam(page)).toBe(finished!.game_id);
   });
