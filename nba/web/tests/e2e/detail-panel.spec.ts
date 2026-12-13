@@ -5,7 +5,7 @@
  *
  * Game ids come from the published slate file, so the spec follows the data as it changes.
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
@@ -24,6 +24,18 @@ const slates = JSON.parse(
 /** A finished game with a detail file when there is one, else any game. */
 const deepLinkGame =
   slates.matchups.find((m) => m.is_completed && m.has_game_detail) ?? slates.matchups[0];
+
+/**
+ * A finished game with a detail file AND a replay archive: the replay is fetched after the tab
+ * opens, so the body is short at first and the first scroll stops early (the bug this guards).
+ */
+const flowLinkGame =
+  slates.matchups.find(
+    (m) =>
+      m.is_completed &&
+      m.has_game_detail &&
+      existsSync(path.join(__dirname, '..', '..', 'public', 'data', 'flow', `${m.game_id}.json`)),
+  ) ?? deepLinkGame;
 
 const panel = (page: Page) => page.getByTestId('detail-panel');
 const firstCardButton = (page: Page) => page.getByTestId('matchup-card').first().getByRole('button').first();
@@ -103,14 +115,25 @@ test.describe('game detail panel on /matchups', () => {
   });
 
   test('a deep link with ?section=flow opens a finished game on its Game flow tab', async ({ page }) => {
-    const finished = slates.matchups.find((m) => m.is_completed);
-    test.skip(!finished, 'no finished game in the slate file');
-    await page.goto(`/matchups?game=${finished!.game_id}&section=flow`, { waitUntil: 'networkidle' });
+    test.skip(!flowLinkGame.is_completed, 'no finished game in the slate file');
+    await page.goto(`/matchups?game=${flowLinkGame.game_id}&section=flow`, { waitUntil: 'networkidle' });
     await expect(panel(page)).toBeVisible();
     const flowTab = panel(page).getByRole('tab', { name: 'Game flow' });
     await expect(flowTab).toHaveAttribute('aria-selected', 'true');
     // The reasons block sits above the tab strip; the link must land on the tab, not above it.
     await expect(flowTab).toBeInViewport();
+    // ...and at the top of the scrolling body, once the replay below it has loaded and the
+    // body has grown. toBeInViewport alone passed with the tab stranded near the bottom.
+    await expect(panel(page).getByRole('tabpanel', { name: 'Game flow' })).toBeVisible();
+    await expect
+      .poll(async () =>
+        panel(page).evaluate((el) => {
+          const body = el.querySelector('.fo-detail-body') ?? el;
+          const tab = el.querySelector('#section-tab-game-flow') as HTMLElement;
+          return Math.abs(tab.getBoundingClientRect().top - body.getBoundingClientRect().top);
+        }),
+      )
+      .toBeLessThanOrEqual(24);
     expect(new URL(page.url()).searchParams.get('section')).toBeNull();
   });
 
