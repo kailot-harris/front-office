@@ -83,10 +83,11 @@ describe('no typed model figures in web/app and web/components', () => {
     expect(violations('x.tsx', "// 0.2284\nconst a = <p>{/* 'OPTIMAL' */}0.2500</p>;")).toEqual([]);
   });
 
+  // Under 1.1 s alone; passed 15 s on a loaded machine and blocked the publish gate on 2026-12-13.
   it('finds none in the source', () => {
     const files = [...sourceFiles('app'), ...sourceFiles('components')];
     expect(files.length).toBeGreaterThan(20);
     const found = files.flatMap((f) => violations(f, fs.readFileSync(path.join(WEB_ROOT, f), 'utf-8')));
     expect(found).toEqual([]);
-  });
+  }, 90_000);
 });
