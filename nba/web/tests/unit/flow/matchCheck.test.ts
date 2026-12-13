@@ -46,6 +46,7 @@ describe('NBA match check: the shared flow layer reproduces every archived play'
     expect(existsSync(path.resolve(import.meta.dirname, '../liveWpParity.test.ts'))).toBe(true);
   });
 
+  // Under 1.1 s alone; passed 15 s on a loaded machine and blocked the publish gate on 2026-12-13.
   it(`every play of every archive within ${TOLERANCE}`, () => {
     const mismatches: string[] = [];
     let plays = 0;
@@ -75,5 +76,5 @@ describe('NBA match check: the shared flow layer reproduces every archived play'
     expect(mismatches).toEqual([]);
     expect(checked).toBeGreaterThan(300);
     expect(plays).toBeGreaterThan(100_000);
-  });
+  }, 90_000);
 });

@@ -29,11 +29,12 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 
 describe('ESPN request budget guard', () => {
+  // Under 1.1 s alone; passed 15 s on a loaded machine and blocked the publish gate on 2026-12-13.
   it('only the budgeted hooks (and the server-side archive) build ESPN feed URLs', () => {
     const offenders = ROOTS.flatMap((r) => walk(path.join(WEB, r)))
       .map((f) => path.relative(WEB, f).split(path.sep).join('/'))
       .filter((rel) => !ALLOWED.has(rel))
       .filter((rel) => ESPN_URL.test(readFileSync(path.join(WEB, rel), 'utf8')));
     expect(offenders).toEqual([]);
-  });
+  }, 90_000);
 });

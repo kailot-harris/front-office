@@ -282,10 +282,13 @@ export const GamePanel: React.FC<GamePanelProps> = ({ matchup, slateLabel }) => 
     explainability,
   });
 
-  // ?section=why: once the file is in, bring the block into view inside the panel.
+  // ?section=why: once the file is in, open the block's drawer and bring it into view inside the panel.
   useEffect(() => {
     if (!scrollToWhy || isLoading) return;
-    rootRef.current?.querySelector<HTMLElement>('#why-the-model')?.scrollIntoView?.({ block: 'start' });
+    const why = rootRef.current?.querySelector<HTMLElement>('#why-the-model');
+    const drawer = why?.querySelector<HTMLDetailsElement>(':scope > details');
+    if (drawer) drawer.open = true;
+    why?.scrollIntoView?.({ block: 'start' });
     setScrollToWhy(false);
   }, [scrollToWhy, isLoading]);
 
