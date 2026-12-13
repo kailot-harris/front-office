@@ -44,6 +44,8 @@ export const GameDetailContent: React.FC<GameDetailContentProps> = ({ matchup, e
   const { detail, envelopeSource, generatedAt, loading, fetchError } = useNflGameDetail(matchup);
   const whyRef = useRef<HTMLDivElement | null>(null);
   const [scrollToWhy, setScrollToWhy] = useState(false);
+  const flowTabRef = useRef<HTMLButtonElement | null>(null);
+  const [scrollToFlow, setScrollToFlow] = useState(false);
   const [activeTab, setActiveTab] = useState<DetailTab>(
     matchup && !matchup.is_completed ? 'attribution' : 'overview',
   );
@@ -56,6 +58,7 @@ export const GameDetailContent: React.FC<GameDetailContentProps> = ({ matchup, e
   // read once and removed so a later game opens on its usual tab.
   useEffect(() => {
     const wantsFlow = matchup?.is_completed === true && consumeFlowSectionParam();
+    if (wantsFlow) setScrollToFlow(true);
     setActiveTab(
       matchup && !matchup.is_completed ? 'attribution' : wantsFlow ? 'flow' : 'overview',
     );
@@ -72,6 +75,15 @@ export const GameDetailContent: React.FC<GameDetailContentProps> = ({ matchup, e
     whyRef.current?.scrollIntoView?.({ block: 'start' });
     setScrollToWhy(false);
   }, [scrollToWhy, loading]);
+
+  // ?section=flow: the reasons block sits above the tab row, so once the file is in and the
+  // Game flow tab is selected, bring it to the top of the panel (its row's top) and, on the
+  // narrow panel where the row scrolls sideways, into view along the row too.
+  useEffect(() => {
+    if (!scrollToFlow || loading || activeTab !== 'flow') return;
+    flowTabRef.current?.scrollIntoView?.({ block: 'start', inline: 'nearest' });
+    setScrollToFlow(false);
+  }, [scrollToFlow, loading, activeTab]);
 
   // Why the model said this (front-office#320): the shared block, from the points waterfall.
   const modelReasons = nflModelReasons({
@@ -192,6 +204,7 @@ export const GameDetailContent: React.FC<GameDetailContentProps> = ({ matchup, e
           <button
             role="tab"
             id="tab-flow"
+            ref={flowTabRef}
             aria-controls="panel-flow"
             aria-selected={activeTab === 'flow'}
             disabled={!isCompleted}
