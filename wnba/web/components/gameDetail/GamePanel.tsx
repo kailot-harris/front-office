@@ -9,6 +9,9 @@
  *     actual winner and margin, the grade of a logged prediction).
  *   - Projection: matchups_slates.json (predicted winner, projected margin, home
  *     win probability, and which model produced them).
+ *   - Why the model said this (front-office#321): the shared block, under the
+ *     header as in NBA and NFL, from forecast_factors.json, the terms each
+ *     forecast adds up from (web/lib/modelReasons.ts).
  *   - Playoff series: playoff_bracket_2026.json, for postseason games only (round,
  *     game number, series score, the series prediction and its provenance).
  *   - Finals game factors: finals_game_predictions_2026.json, for Finals games only
@@ -31,6 +34,8 @@ import type { Matchup, ProjectionBasis } from '@/lib/matchupTypes';
 import { LiveResultStrip } from '@/components/live/LiveResultStrip';
 import { committedPick } from '@/lib/live/cardState';
 import type { GameContext, SeriesContext, FinalsContext } from './gameContext';
+import { ModelReasonsBlock } from '@/components/fo-shared/ModelReasons';
+import { useWnbaModelReasons } from '@/lib/modelReasons';
 
 /** How each projection basis is named; the same wording MatchupCard uses. */
 export const BASIS_TEXT: Record<ProjectionBasis, { label: string; hint: string }> = {
@@ -310,6 +315,27 @@ const FinalsSection: React.FC<{ ctx: FinalsContext }> = ({ ctx }) => {
   );
 };
 
+/** "Why the model said this" (front-office#321): nothing until the file is in, then the block. */
+const WhySection: React.FC<{ game: Matchup }> = ({ game }) => {
+  const why = useWnbaModelReasons(game.game_id);
+  if (!game.has_prediction || why === undefined) return null;
+  return (
+    <div data-testid="game-panel-why" className="flex flex-col gap-1">
+      <ModelReasonsBlock
+        reasons={why.reasons}
+        methodologyHref="/methodology"
+        teamName={(abbr) => teamName(game, abbr)}
+      />
+      {/* Why there is no breakdown (e.g. a projection not made before the game): from the file. */}
+      {why.note && (
+        <p className="text-xs text-slate-400" data-testid="game-panel-why-note">
+          {why.note}
+        </p>
+      )}
+    </div>
+  );
+};
+
 export interface GamePanelProps {
   game: Matchup;
   context?: GameContext;
@@ -334,6 +360,7 @@ export const GamePanel: React.FC<GamePanelProps> = ({ game, context }) => (
         ]}
       />
     )}
+    <WhySection game={game} />
     <ResultSection game={game} />
     <ProjectionSection game={game} />
     {context?.series && <SeriesSection ctx={context.series} />}
