@@ -129,6 +129,8 @@ export const GamePanel: React.FC<GamePanelProps> = ({ matchup, slateLabel }) => 
   // previous game's payload can never render under the next game's header.
   const { detail, generatedAt, source, explFile, loading, error, retry } = useGameDetailFetch(gameId, fetchKind);
   const [scrollToWhy, setScrollToWhy] = useState(false);
+  const [scrollToFlow, setScrollToFlow] = useState(false);
+  const flowTabRef = useRef<HTMLButtonElement | null>(null);
   useEffect(() => {
     setScrollToWhy(consumeWhySectionParam());
   }, [gameId]);
@@ -148,6 +150,7 @@ export const GamePanel: React.FC<GamePanelProps> = ({ matchup, slateLabel }) => 
   const matchupCompleted = matchup.is_completed === true;
   useEffect(() => {
     const wantsFlow = matchupCompleted && consumeFlowSectionParam();
+    setScrollToFlow(wantsFlow);
     setActiveSection(wantsFlow ? 'game_flow' : hasExplainabilityFile ? 'attribution' : 'box_score');
     resetBox('away');
   }, [gameId, matchupCompleted, hasExplainabilityFile, resetBox]);
@@ -239,6 +242,15 @@ export const GamePanel: React.FC<GamePanelProps> = ({ matchup, slateLabel }) => 
     rootRef.current?.querySelector<HTMLElement>('#why-the-model')?.scrollIntoView?.({ block: 'start' });
     setScrollToWhy(false);
   }, [scrollToWhy, isLoading]);
+
+  // ?section=flow: the reasons block sits above the tab strip, so once the Game flow tab is
+  // rendered, bring it to the top of the panel (its top is the strip's top) and, on a narrow
+  // panel where the strip scrolls sideways, into view along the strip too.
+  useEffect(() => {
+    if (!scrollToFlow || !showFlowTab) return;
+    flowTabRef.current?.scrollIntoView?.({ block: 'start', inline: 'nearest' });
+    setScrollToFlow(false);
+  }, [scrollToFlow, showFlowTab]);
 
   const teamRow = (
     side: 'Away' | 'Home',
@@ -436,6 +448,7 @@ export const GamePanel: React.FC<GamePanelProps> = ({ matchup, slateLabel }) => 
               type="button"
               role="tab"
               id="section-tab-game-flow"
+              ref={flowTabRef}
               aria-selected={activeSection === 'game_flow'}
               aria-controls="section-panel-game-flow"
               onClick={() => setActiveSection('game_flow')}
