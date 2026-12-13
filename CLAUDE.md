@@ -48,7 +48,10 @@ request instead, and the other sports keep syncing and deploying.
 - **Planned shared-UI release:** the sports land one at a time, so set the
   repository variable first (`gh variable set SHARED_UI_RELEASE --body
   "<issue>"`) and delete it once all four have landed. While it is set, each
-  sport's copy is checked only against its own `lib/fo-shared.json`.
+  sport's copy is checked only against its own `lib/fo-shared.json`, both in
+  the sync gate and in `check-shared-file-drift.yml` (pushes and PRs).
+  Sync commits are pushed with the workflow token, so they start no
+  workflow runs on `main`; the sync gate is their only drift check.
 - On pull requests, `check-drift` and `check-nav-sync` run only when the PR
   touches the files they compare; otherwise they show as skipped, which
   `merge_when_green.sh` accepts. Pushes to `main` always run them.
