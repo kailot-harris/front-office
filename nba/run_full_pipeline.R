@@ -95,6 +95,9 @@ run_stage("daily_ingest.R", "Ingest New Official Box Scores (hoopR)")
 run_stage("sync_rosters.R",  "Sync Active 556-Player Rosters & Mid-Season Trades",
           output = file.path(CACHE_DIR, "active_rosters_cache.rds"))
 run_stage("injury_scraper.R", "Scrape Official Injury Scratches & Availability Updates")
+# Dated copies of the roster and injury inputs for backtests (#515). Warns, never fails.
+run_stage("tools/save_daily_inputs.R", "Save Dated Roster & Injury Copies (data/history)",
+          call_fn = "run_save_daily_inputs_rosters_injuries")
 
 # 2. Physics & Biometric Latent Engines (Phase 5)
 run_stage("shot_quality_engine.R", "Calculate 15-Game Spatial Shot Quality (xeFG%) & Luck")
@@ -162,6 +165,8 @@ if (!run_stage(
   stop("season_simulator.R failed or did not republish projections; aborting before projection-dependent stages so no page can read stale projections.",
        call. = FALSE)
 }
+run_stage("tools/save_daily_inputs.R", "Save Dated Rating Disagreement SD (data/history)",
+          call_fn = "run_save_daily_inputs_rating_sd")
 
 # Offseason profiles. These were absent from the pipeline entirely, so the daily
 # run refreshed projections_season_teams while offseason_teams kept the previous

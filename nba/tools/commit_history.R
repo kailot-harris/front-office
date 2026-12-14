@@ -50,7 +50,10 @@
 HISTORY_FILES <- c(
   "data/history/ratings_history.csv"       = "date",
   "data/history/momentum_rank_history.csv" = "week_start",
-  "data/history/momentum_forward_log.csv"  = "as_of_date"
+  "data/history/momentum_forward_log.csv"  = "as_of_date",
+  "data/history/roster_history.csv"        = "date",
+  "data/history/injury_history.csv"        = "date",
+  "data/history/rating_sd_history.csv"     = "date"
 )
 CH_SPORT  <- "NBA"
 CH_REPO   <- "NBA_analytics"
