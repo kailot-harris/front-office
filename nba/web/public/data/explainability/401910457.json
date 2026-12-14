@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "game_id": "401910457",
-  "generated_at": "2026-12-13T14:07:02Z",
+  "generated_at": "2026-12-14T14:07:29Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 7.33,
-    "predicted_home_win_prob": 0.732,
+    "predicted_margin": 7.34,
+    "predicted_home_win_prob": 0.7323,
     "sigma_game": 11.8421,
     "margin_waterfall": [
       {
@@ -24,7 +24,7 @@
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": 1.13,
-        "detail": "20% Shot/Fatigue blend (NYK +3.77 vs LAL -1.88)"
+        "detail": "20% Shot/Fatigue blend (NYK +3.78 vs LAL -1.86)"
       },
       {
         "key": "embeddings",
@@ -43,6 +43,12 @@
         "label": "Schedule & travel",
         "points": 0.26,
         "detail": "LAL fatigue 0.26 minus NYK fatigue 0.00"
+      },
+      {
+        "key": "rounding",
+        "label": "Component rounding",
+        "points": 0.01,
+        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,
@@ -63,7 +69,7 @@
           "feature": "diff_roll_tovp",
           "label": "18-Game Turnover Rate Diff",
           "feature_value": -0.0159,
-          "z_score": -0.8965,
+          "z_score": -0.8993,
           "shap_log_odds": 0.3619,
           "shap_prob_approx": 0.0865
         },
@@ -78,8 +84,8 @@
         {
           "feature": "diff_roll_ts",
           "label": "18-Game True Shooting Diff",
-          "feature_value": -0.0162,
-          "z_score": -0.483,
+          "feature_value": -0.0165,
+          "z_score": -0.4906,
           "shap_log_odds": -0.24779,
           "shap_prob_approx": -0.0617
         },
@@ -110,8 +116,8 @@
         {
           "feature": "diff_roll_efg",
           "label": "18-Game eFG% Diff",
-          "feature_value": -0.0056,
-          "z_score": -0.148,
+          "feature_value": -0.0059,
+          "z_score": -0.1555,
           "shap_log_odds": -0.03535,
           "shap_prob_approx": -0.0087
         },

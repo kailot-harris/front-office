@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "game_id": "401910178",
-  "generated_at": "2026-12-13T14:07:02Z",
+  "generated_at": "2026-12-14T14:07:29Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 13.5,
-    "predicted_home_win_prob": 0.8582,
+    "predicted_margin": 13.51,
+    "predicted_home_win_prob": 0.8584,
     "sigma_game": 12.5907,
     "margin_waterfall": [
       {
@@ -24,7 +24,7 @@
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": 3.2,
-        "detail": "20% Shot/Fatigue blend (NYK +3.77 vs UTA -12.21)"
+        "detail": "20% Shot/Fatigue blend (NYK +3.78 vs UTA -12.20)"
       },
       {
         "key": "embeddings",
@@ -43,12 +43,6 @@
         "label": "Schedule & travel",
         "points": 0,
         "detail": "UTA fatigue 0.16 minus NYK fatigue 0.16"
-      },
-      {
-        "key": "rounding",
-        "label": "Component rounding",
-        "points": -0.01,
-        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,
@@ -69,15 +63,15 @@
           "feature": "diff_roll_tovp",
           "label": "18-Game Turnover Rate Diff",
           "feature_value": -0.0348,
-          "z_score": -1.9478,
+          "z_score": -1.9505,
           "shap_log_odds": 0.48763,
           "shap_prob_approx": 0.1148
         },
         {
           "feature": "diff_roll_ts",
           "label": "18-Game True Shooting Diff",
-          "feature_value": -0.0138,
-          "z_score": -0.4103,
+          "feature_value": -0.0141,
+          "z_score": -0.4179,
           "shap_log_odds": -0.18784,
           "shap_prob_approx": -0.0467
         },
@@ -116,8 +110,8 @@
         {
           "feature": "diff_roll_efg",
           "label": "18-Game eFG% Diff",
-          "feature_value": -0.0123,
-          "z_score": -0.3438,
+          "feature_value": -0.0126,
+          "z_score": -0.3513,
           "shap_log_odds": -0.03581,
           "shap_prob_approx": -0.0088
         },

@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "game_id": "401910264",
-  "generated_at": "2026-12-13T14:07:02Z",
+  "generated_at": "2026-12-14T14:07:29Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 0.33,
-    "predicted_home_win_prob": 0.5109,
+    "predicted_margin": 0.32,
+    "predicted_home_win_prob": 0.5106,
     "sigma_game": 12.0557,
     "margin_waterfall": [
       {
@@ -24,7 +24,7 @@
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": 0.13,
-        "detail": "20% Shot/Fatigue blend (POR +4.40 vs NYK +3.77)"
+        "detail": "20% Shot/Fatigue blend (POR +4.42 vs NYK +3.78)"
       },
       {
         "key": "embeddings",
@@ -43,6 +43,12 @@
         "label": "Schedule & travel",
         "points": 0.54,
         "detail": "NYK fatigue 0.54 minus POR fatigue 0.00"
+      },
+      {
+        "key": "rounding",
+        "label": "Component rounding",
+        "points": -0.01,
+        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,
@@ -62,16 +68,16 @@
         {
           "feature": "diff_roll_tovp",
           "label": "18-Game Turnover Rate Diff",
-          "feature_value": 0.0197,
-          "z_score": 1.0875,
+          "feature_value": 0.0198,
+          "z_score": 1.0902,
           "shap_log_odds": -0.39549,
           "shap_prob_approx": -0.0985
         },
         {
           "feature": "diff_roll_ts",
           "label": "18-Game True Shooting Diff",
-          "feature_value": -0.0133,
-          "z_score": -0.393,
+          "feature_value": -0.013,
+          "z_score": -0.3854,
           "shap_log_odds": -0.22542,
           "shap_prob_approx": -0.0561
         },
@@ -102,8 +108,8 @@
         {
           "feature": "diff_roll_efg",
           "label": "18-Game eFG% Diff",
-          "feature_value": -0.0216,
-          "z_score": -0.6127,
+          "feature_value": -0.0213,
+          "z_score": -0.6053,
           "shap_log_odds": -0.04323,
           "shap_prob_approx": -0.0107
         },
