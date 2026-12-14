@@ -1738,6 +1738,10 @@ PW_MANIFEST_REL <- "web/public/data/data_manifest.json"
   hist_paths <- c("data/history/ratings_history.csv",
                   "data/history/momentum_rank_history.csv",
                   "data/history/momentum_forward_log.csv",
+                  # Dated roster / injury / rating-SD copies (#515).
+                  "data/history/roster_history.csv",
+                  "data/history/injury_history.csv",
+                  "data/history/rating_sd_history.csv",
                   # Finished-season forecast ledgers (FORECAST_LEDGER_ARCHIVE_DIR).
                   "data/forecast_ledger_archive")
   rel_hist <- hist_paths[file.exists(file.path(repo_root, hist_paths))]
