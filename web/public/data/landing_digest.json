@@ -1,14 +1,31 @@
 {
   "schema_version": 1,
   "sport": "nfl",
-  "generated_at": "2026-12-13T23:15:39Z",
-  "slate_date": "2026-12-13",
+  "generated_at": "2026-12-14T07:00:38Z",
+  "slate_date": "2026-12-14",
   "season_state": "regular",
   "next_milestone": {
     "label": "Final regular-season games",
     "date": "2027-01-10"
   },
   "today": [
+    {
+      "game_id": "2026_14_PIT_JAX",
+      "start_time_utc": "2026-12-15T01:15:00Z",
+      "home": "JAX",
+      "away": "PIT",
+      "status": "scheduled",
+      "home_win_prob": 0.672,
+      "away_win_prob": 0.328,
+      "prediction_status": "available",
+      "home_score": null,
+      "away_score": null,
+      "final": false,
+      "predicted_winner": "JAX",
+      "hit": null
+    }
+  ],
+  "yesterday": [
     {
       "game_id": "2026_14_ATL_CLE",
       "start_time_utc": "2026-12-13T18:00:00Z",
@@ -149,72 +166,71 @@
       "start_time_utc": "2026-12-13T21:05:00Z",
       "home": "LV",
       "away": "LAC",
-      "status": "scheduled",
+      "status": "final",
       "home_win_prob": 0.563,
       "away_win_prob": 0.437,
       "prediction_status": "available",
-      "home_score": null,
-      "away_score": null,
-      "final": false,
+      "home_score": 18,
+      "away_score": 41,
+      "final": true,
       "predicted_winner": "LV",
-      "hit": null
+      "hit": false
     },
     {
       "game_id": "2026_14_LA_SF",
       "start_time_utc": "2026-12-13T21:25:00Z",
       "home": "SF",
       "away": "LA",
-      "status": "scheduled",
+      "status": "final",
       "home_win_prob": 0.615,
       "away_win_prob": 0.385,
       "prediction_status": "available",
-      "home_score": null,
-      "away_score": null,
-      "final": false,
+      "home_score": 27,
+      "away_score": 12,
+      "final": true,
       "predicted_winner": "SF",
-      "hit": null
+      "hit": true
     },
     {
       "game_id": "2026_14_NYG_SEA",
       "start_time_utc": "2026-12-13T21:25:00Z",
       "home": "SEA",
       "away": "NYG",
-      "status": "scheduled",
+      "status": "final",
       "home_win_prob": 0.783,
       "away_win_prob": 0.217,
       "prediction_status": "available",
-      "home_score": null,
-      "away_score": null,
-      "final": false,
+      "home_score": 38,
+      "away_score": 10,
+      "final": true,
       "predicted_winner": "SEA",
-      "hit": null
+      "hit": true
     },
     {
       "game_id": "2026_14_BUF_GB",
       "start_time_utc": "2026-12-14T01:20:00Z",
       "home": "GB",
       "away": "BUF",
-      "status": "scheduled",
+      "status": "final",
       "home_win_prob": 0.365,
       "away_win_prob": 0.635,
       "prediction_status": "available",
-      "home_score": null,
-      "away_score": null,
-      "final": false,
+      "home_score": 37,
+      "away_score": 40,
+      "final": true,
       "predicted_winner": "BUF",
-      "hit": null
+      "hit": true
     }
   ],
-  "yesterday": [],
   "record": {
     "season": {
-      "hits": 119,
-      "games": 191,
+      "hits": 128,
+      "games": 204,
       "excluded": 3
     },
     "last_7": {
-      "hits": 9,
-      "games": 14,
+      "hits": 11,
+      "games": 15,
       "excluded": 0
     }
   },
@@ -222,30 +238,30 @@
     {
       "lo": 0.5,
       "hi": 0.6,
-      "predicted_mean": 0.555,
-      "actual_rate": 0.538,
-      "games": 78
+      "predicted_mean": 0.553,
+      "actual_rate": 0.524,
+      "games": 82
     },
     {
       "lo": 0.6,
       "hi": 0.7,
       "predicted_mean": 0.642,
-      "actual_rate": 0.56,
-      "games": 75
+      "actual_rate": 0.57,
+      "games": 79
     },
     {
       "lo": 0.7,
       "hi": 0.8,
-      "predicted_mean": 0.735,
-      "actual_rate": 0.903,
-      "games": 31
+      "predicted_mean": 0.738,
+      "actual_rate": 0.912,
+      "games": 34
     },
     {
       "lo": 0.8,
       "hi": 0.9,
-      "predicted_mean": 0.832,
+      "predicted_mean": 0.834,
       "actual_rate": 1,
-      "games": 7
+      "games": 9
     },
     {
       "lo": 0.9,
