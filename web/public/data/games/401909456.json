@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-13T23:27:23Z",
+  "generated_at": "2026-12-14T14:10:39Z",
   "sport": "nba",
   "endpoint": "game_detail",
   "season": 2027,
@@ -916,9 +916,9 @@
     },
     "explainability": {
       "projection_basis": "primary_ensemble",
-      "predicted_margin": 1.15,
-      "predicted_home_win_prob": 0.5384,
-      "sigma_game": 11.9326,
+      "predicted_margin": 1.04,
+      "predicted_home_win_prob": 0.5347,
+      "sigma_game": 11.9257,
       "margin_waterfall": [
         {
           "key": "bottom_up",
@@ -935,8 +935,8 @@
         {
           "key": "shot_fatigue",
           "label": "Shot quality & fatigue",
-          "points": 0.26,
-          "detail": "20% Shot/Fatigue blend (BOS +9.07 vs SAS +7.77)"
+          "points": 0.15,
+          "detail": "20% Shot/Fatigue blend (BOS +8.49 vs SAS +7.73)"
         },
         {
           "key": "embeddings",

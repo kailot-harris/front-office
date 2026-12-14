@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910234",
-  "generated_at": "2026-12-13T14:07:02Z",
+  "generated_at": "2026-12-14T14:07:29Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": -4.63,
-    "predicted_home_win_prob": 0.3518,
-    "sigma_game": 12.172,
+    "predicted_margin": -4.64,
+    "predicted_home_win_prob": 0.3515,
+    "sigma_game": 12.1697,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -24,7 +24,7 @@
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": -2.09,
-        "detail": "20% Shot/Fatigue blend (PHX -6.68 vs NYK +3.77)"
+        "detail": "20% Shot/Fatigue blend (PHX -6.66 vs NYK +3.78)"
       },
       {
         "key": "embeddings",
@@ -43,12 +43,6 @@
         "label": "Schedule & travel",
         "points": 0.2,
         "detail": "NYK fatigue 2.05 minus PHX fatigue 1.85"
-      },
-      {
-        "key": "rounding",
-        "label": "Component rounding",
-        "points": 0.01,
-        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,
@@ -76,18 +70,18 @@
         {
           "feature": "diff_roll_ts",
           "label": "18-Game True Shooting Diff",
-          "feature_value": 0.0007,
-          "z_score": 0.0374,
-          "shap_log_odds": 0.16192,
-          "shap_prob_approx": 0.0395
+          "feature_value": 0.001,
+          "z_score": 0.045,
+          "shap_log_odds": 0.16227,
+          "shap_prob_approx": 0.0396
         },
         {
           "feature": "diff_fatigue_index",
           "label": "Schedule Fatigue Index Diff",
           "feature_value": 1,
           "z_score": 0.9247,
-          "shap_log_odds": -0.05221,
-          "shap_prob_approx": -0.0129
+          "shap_log_odds": -0.05242,
+          "shap_prob_approx": -0.013
         },
         {
           "feature": "diff_roll_blk",
@@ -149,8 +143,8 @@
           "feature": "diff_roll_tovp",
           "label": "18-Game Turnover Rate Diff",
           "feature_value": 0.0055,
-          "z_score": 0.293,
-          "shap_log_odds": 0.00706,
+          "z_score": 0.2957,
+          "shap_log_odds": 0.00685,
           "shap_prob_approx": 0.0017
         },
         {
@@ -164,9 +158,9 @@
         {
           "feature": "diff_roll_efg",
           "label": "18-Game eFG% Diff",
-          "feature_value": 0.0023,
-          "z_score": 0.082,
-          "shap_log_odds": 0.0035,
+          "feature_value": 0.0026,
+          "z_score": 0.0895,
+          "shap_log_odds": 0.00357,
           "shap_prob_approx": 0.0009
         }
       ]

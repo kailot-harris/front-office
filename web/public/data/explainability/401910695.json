@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "game_id": "401910695",
-  "generated_at": "2026-12-13T14:07:02Z",
+  "generated_at": "2026-12-14T14:07:29Z",
   "data": {
     "projection_basis": "primary_ensemble",
     "predicted_margin": 6.91,
@@ -23,8 +23,8 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": 0,
-        "detail": "20% Shot/Fatigue blend (GSW +4.41 vs POR +4.40)"
+        "points": -0.01,
+        "detail": "20% Shot/Fatigue blend (GSW +4.37 vs POR +4.42)"
       },
       {
         "key": "embeddings",
@@ -43,6 +43,12 @@
         "label": "Schedule & travel",
         "points": 1.04,
         "detail": "POR fatigue 1.04 minus GSW fatigue 0.00"
+      },
+      {
+        "key": "rounding",
+        "label": "Component rounding",
+        "points": 0.01,
+        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,
