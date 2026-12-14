@@ -307,6 +307,56 @@ ok("rotation_default_exporters() includes the league_estimates exporter",
    is.function(rotation_default_exporters()$league_estimates))
 
 # ------------------------------------------------------------------------------
+cat("4d. Shrink guard: a near-empty rebuild never replaces a team's published files\n")
+# Stubs whose stints file holds `games[[team]]` games (ids "g1", "g2", ...) and
+# whose export reports `excluded[[team]]` excluded games, as
+# export_rotation_stints() does. Validation is stubbed out: the guard is under test.
+guard_stubs <- function(games, excluded = list(), stamp = NEW_STAMP) {
+  s <- make_stubs()
+  s$exporters$stints <- function(team, season, out_dir) {
+    jsonlite::write_json(list(team = team, generated_at = stamp,
+                              games = lapply(seq_len(games[[team]]), function(i) list(game_id = paste0("g", i)))),
+                         file.path(out_dir, sprintf("%s_stints_%s.json", tolower(team), .rds_label(season))),
+                         auto_unbox = TRUE)
+    n <- if (is.null(excluded[[team]])) 0L else excluded[[team]]
+    invisible(list(excluded = data.frame(game_id = sprintf("x%d", seq_len(n)))))
+  }
+  s
+}
+no_problems <- function(d) character(0)
+guard_run <- function(dir, games, excluded = list(), season = 2027L) {
+  s <- guard_stubs(games, excluded)
+  capture(run_rotation_dataset(teams = names(games), season = season, publish_dir = dir,
+                               exporters = s$exporters, validator = no_problems))
+}
+set_of <- function(tm) sprintf("%s%s", tolower(tm), c("_stints_2026-27.json", "_cards.json", "_map.json"))
+g_dir <- file.path(tempfile("rot_guard_"), "rotations")
+g1 <- guard_run(g_dir, list(NYK = 10L, LAL = 10L))
+ok("no existing file: both teams publish", setequal(g1$value$ok, c("NYK", "LAL")) && !length(g1$value$held))
+nyk_g <- md5_of(g_dir, set_of("NYK"))
+g2 <- guard_run(g_dir, list(NYK = 2L, LAL = 11L), excluded = list(NYK = 9L))
+ok("a shrunken rebuild is held and all of that team's files are kept as a set",
+   identical(g2$value$held, "NYK") && identical(g2$value$failed, "NYK") && identical(md5_of(g_dir, set_of("NYK")), nyk_g))
+ok("growth is accepted", identical(g2$value$ok, "LAL"))
+ok("the summary line lists the held team with its counts",
+   any(grepl("^>>> \\[ROTATION\\] shrink guard held 1 team\\(s\\).*NYK \\(published 10, new 2, excluded 9\\)", g2$messages)))
+ok("the hold is logged with the isolated tag and raises no stage warning shape",
+   any(grepl("^>>> \\[ROTATION-FAILED\\] NYK 2026-27: held by the shrink guard", g2$messages)) &&
+     !any(grepl(">>> \\[(WARN|FAIL|FAILED)\\]", g2$messages)))
+ok("the excluded-game count is logged per team",
+   any(grepl("NYK: stints export excluded 9 game(s)", g2$messages, fixed = TRUE)) &&
+     any(grepl("LAL: stints export excluded 0 game(s)", g2$messages, fixed = TRUE)))
+g3 <- guard_run(g_dir, list(NYK = 10L))
+ok("equal game count with newer data is accepted", identical(g3$value$ok, "NYK") && !length(g3$value$held))
+g4 <- guard_run(g_dir, list(NYK = 11L), excluded = list(NYK = 12L))
+ok("more than half of played games excluded is held even when the count did not shrink",
+   identical(g4$value$held, "NYK"))
+g5 <- guard_run(g_dir, list(NYK = 11L), excluded = list(NYK = 11L))
+ok("exactly half excluded is accepted", identical(g5$value$ok, "NYK"))
+g6 <- guard_run(g_dir, list(NYK = 1L), season = 2028L)
+ok("a new season's first game publishes", identical(g6$value$ok, "NYK") && !length(g6$value$held))
+
+# ------------------------------------------------------------------------------
 cat("5. The real published directory was not touched\n")
 real_publish_after <- if (dir.exists(real_publish_dir)) tools::md5sum(list.files(real_publish_dir, full.names = TRUE)) else NULL
 ok("web/public/data/rotations is unchanged by this test", identical(real_publish_before, real_publish_after))

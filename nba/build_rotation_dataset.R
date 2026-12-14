@@ -39,6 +39,16 @@
 # left in the published directory (hidden temporary names start with a dot,
 # which no reader, validator or manifest listing reads, and are removed).
 #
+# SHRINK GUARD
+# ------------
+# A build can pass validation and still be nearly empty (when the exporter
+# excludes most games). Before a team's files are replaced, its new stints file
+# is compared with the published one of the same season: the team is HELD (all
+# of its files kept) when the new file has fewer games, or when the export
+# excluded more than half of the team's played games. With no published stints
+# file for this season nothing is held. A hold is reported like a failure, and
+# one summary line lists every held team with its counts.
+#
 # ISOLATION
 # ---------
 # run_rotation_dataset() never throws. Every failure (inputs that cannot be
@@ -148,7 +158,27 @@ rotation_swap_in <- function(src_dir, publish_dir) {
   TRUE
 }
 
-# Build, check and publish one team. Returns list(ok, files, note) and never throws.
+# Number of games in a stints file; NA when absent or unreadable.
+.rds_game_count <- function(path) {
+  if (!file.exists(path)) return(NA_integer_)
+  tryCatch(length(jsonlite::fromJSON(path, simplifyVector = FALSE)$games),
+           error = function(e) NA_integer_)
+}
+
+# The shrink guard (see the header). `excluded` is the export's excluded-game
+# count, NA when the exporter does not report one. Returns NULL (publish) or
+# list(published, new, excluded) (hold).
+.rds_shrink_hold <- function(new_path, old_path, excluded) {
+  old <- .rds_game_count(old_path)
+  if (is.na(old)) return(NULL)
+  new <- .rds_game_count(new_path)
+  if (is.na(new)) return(NULL)   # unreadable new file: the validator reports it
+  mostly_excluded <- !is.na(excluded) && excluded > new
+  if (new >= old && !mostly_excluded) return(NULL)
+  list(published = old, new = new, excluded = excluded)
+}
+
+# Build, check and publish one team. Returns list(ok, files, held) and never throws.
 .rds_team <- function(team, season, publish_dir, stage_root, exporters, validator) {
   team <- toupper(team)
   dir <- file.path(stage_root, tolower(team))
@@ -157,9 +187,20 @@ rotation_swap_in <- function(src_dir, publish_dir) {
 
   t0 <- proc.time()[["elapsed"]]
   res <- tryCatch({
-    exporters$stints(team, season, dir)
+    export <- exporters$stints(team, season, dir)
+    excluded <- if (is.list(export) && is.data.frame(export$excluded)) nrow(export$excluded) else NA_integer_
+    if (!is.na(excluded)) message(sprintf(">>> [ROTATION] %s: stints export excluded %d game(s)", team, excluded))
     sp <- file.path(dir, sprintf("%s_stints_%s.json", tolower(team), cur))
     if (!file.exists(sp)) stop(sprintf("the stints export wrote no %s", basename(sp)))
+    # Before the slow model fits: a held team needs none of them.
+    held <- .rds_shrink_hold(sp, file.path(publish_dir, basename(sp)), excluded)
+    if (!is.null(held)) {
+      .rds_note_failure(sprintf("%s %s", team, cur), sprintf(
+        "held by the shrink guard: new stints file has %d game(s), published has %d, excluded %s - its previously published files are kept",
+        held$new, held$published, held$excluded))
+      return(list(ok = FALSE, files = character(0), held = held,
+                  runtime_s = proc.time()[["elapsed"]] - t0, deleted = character(0)))
+    }
     exporters$cards(team, season, dir, sp)
     if (!is.null(exporters$estimates)) exporters$estimates(team, season, dir, sp)
     exporters$map(team, season, dir, sp)
@@ -264,6 +305,7 @@ rotation_remove_stale_stints <- function(team, season, publish_dir) {
 
 # The stage entry point. Never throws; returns, invisibly,
 # list(ok = <teams published>, failed = <teams that kept old files>,
+#      held = <those of `failed` held by the shrink guard>,
 #      league_estimates = TRUE/FALSE/NA, index = TRUE/FALSE, runtime_s = <seconds>).
 run_rotation_dataset <- function(teams = ROTATION_PILOT_TEAMS,
                                  season = CURRENT_SEASON,
@@ -272,7 +314,8 @@ run_rotation_dataset <- function(teams = ROTATION_PILOT_TEAMS,
                                  validator = NULL,
                                  stage_root = tempfile("rotation_stage_")) {
   t0 <- proc.time()[["elapsed"]]
-  result <- list(ok = character(0), failed = character(0), league_estimates = NA,
+  held_notes <- character(0)
+  result <- list(ok = character(0), failed = character(0), held = character(0), league_estimates = NA,
                  index = FALSE, runtime_s = NA_real_)
   result <- tryCatch({
     .rds_load_modules()
@@ -282,6 +325,11 @@ run_rotation_dataset <- function(teams = ROTATION_PILOT_TEAMS,
     for (tm in teams) {
       r <- .rds_team(tm, season, publish_dir, stage_root, exporters, validator)
       if (isTRUE(r$ok)) result$ok <- c(result$ok, toupper(tm)) else result$failed <- c(result$failed, toupper(tm))
+      if (!is.null(r$held)) {
+        result$held <- c(result$held, toupper(tm))
+        held_notes <- c(held_notes, sprintf("%s (published %d, new %d, excluded %s)", toupper(tm),
+                                            r$held$published, r$held$new, r$held$excluded))
+      }
     }
     if (!is.null(exporters$league_estimates)) {
       result$league_estimates <- .rds_league_estimates(season, publish_dir, stage_root, exporters, validator)
@@ -294,6 +342,9 @@ run_rotation_dataset <- function(teams = ROTATION_PILOT_TEAMS,
     result
   })
   unlink(stage_root, recursive = TRUE)
+  if (length(held_notes))
+    message(sprintf(">>> [ROTATION] shrink guard held %d team(s), old files kept: %s",
+                    length(held_notes), paste(held_notes, collapse = ", ")))
   result$runtime_s <- proc.time()[["elapsed"]] - t0
   message(sprintf(">>> [ROTATION] stage finished in %.1f s: published %s; kept old files for %s; index %s",
                   result$runtime_s,
