@@ -261,6 +261,10 @@ jobs:
       # files, so the run falls back to every route.
       E2E_SCOPE: ${{ ((github.event_name == 'pull_request' && needs.changes.outputs.classified == 'true') || inputs.e2e_scope == 'core') && 'core' || 'full' }}
       E2E_CHANGED_APP_PATHS: ${{ needs.changes.outputs.app_paths }}
+      # The results refresh commits finals between publishes; the contract tests
+      # allow that state here (web/tests/helpers/refreshState.ts). Covers the
+      # nightly run too. The publish gate does not set it and stays strict.
+      FO_REFRESH_STATE_OK: '1'
     defaults:
       run:
         working-directory: web
@@ -427,6 +431,8 @@ jobs:
     timeout-minutes: 180
     env:
       R_LIBS_USER: ${{ github.workspace }}/.rlib
+      # As in the web job: tests/test_forecast_ledger.R FL-31 reads it.
+      FO_REFRESH_STATE_OK: '1'
     steps:
       - uses: actions/checkout@v4
         timeout-minutes: 10

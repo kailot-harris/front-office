@@ -6,6 +6,7 @@ import {
   weeklyAttributionDatasetSchema,
   matchupsDatasetSchema,
 } from './schemas';
+import { isExcusedGame } from '../helpers/refreshState';
 import { GameDetailEnvelope, WeeklyAttributionDataset } from '@/lib/gameDetailTypes';
 
 const REPO_WEB_ROOT = path.resolve(__dirname, '../..');
@@ -46,13 +47,17 @@ describe('Attribution & Explainability Export Suite (Issue #115 / 2-6)', () => {
       const rawText = fs.readFileSync(filePath, 'utf8');
       const json = JSON.parse(rawText) as GameDetailEnvelope;
 
-      expect(json.data.explainability, `${filename} must have explainability populated`).not.toBeNull();
+      const excused = isExcusedGame(json);
+      if (!excused) {
+        expect(json.data.explainability, `${filename} must have explainability populated`).not.toBeNull();
+      }
 
       const parseResult = gameDetailEnvelopeSchema.safeParse(json);
       expect(
         parseResult.success,
         `${filename} failed gameDetailEnvelopeSchema: ${!parseResult.success ? JSON.stringify(parseResult.error.format()) : ''}`
       ).toBe(true);
+      if (excused) continue;
 
       const exp = json.data.explainability!;
       expect(exp.waterfall).toBeDefined();

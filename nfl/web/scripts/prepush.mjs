@@ -43,7 +43,10 @@ import { fileURLToPath } from 'node:url';
 // ------------------------------------------------------- per-repo settings ---
 // Mirror .github/workflows/ci.yml. Keep in step with it when that file changes.
 const SPORT = 'nfl';
-const R_ENV = {};
+// As CI's web and R jobs: allow the between-publishes state the results refresh
+// leaves (web/tests/helpers/refreshState.ts). The publish gate does not set it.
+const WEB_ENV = { FO_REFRESH_STATE_OK: '1' };
+const R_ENV = WEB_ENV;
 // 'selected': tests/test_*.R picked from the change, run in parallel.
 // 'runner': .github/scripts/run-tests.R, the whole suite, as CI runs it.
 const R_TESTS = 'selected';
@@ -181,7 +184,7 @@ if (!ALL) {
   }
 }
 
-const steps = [{ label: 'web: npm run test:fast (types, lint, vitest)', cwd: WEB_DIR, cmd: ['npm', 'run', 'test:fast'] }];
+const steps = [{ label: 'web: npm run test:fast (types, lint, vitest)', cwd: WEB_DIR, cmd: ['npm', 'run', 'test:fast'], env: WEB_ENV }];
 if (runR) {
   steps.push(
     { label: 'R: parse every tracked R file', cwd: REPO, cmd: ['Rscript', '.github/scripts/parse-all.R'] },
@@ -222,7 +225,7 @@ for (const s of steps) {
       cwd: s.cwd,
       stdio: 'inherit',
       shell: IS_WIN && s.cmd[0] === 'npm',
-      env: { ...process.env, ...(s.cwd === REPO ? R_ENV : {}) },
+      env: { ...process.env, ...(s.cwd === REPO ? R_ENV : {}), ...(s.env ?? {}) },
     });
     ok = r.status === 0;
     if (r.error) console.error(`  could not start ${s.cmd[0]}: ${r.error.message}`);

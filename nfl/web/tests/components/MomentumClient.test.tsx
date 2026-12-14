@@ -155,15 +155,39 @@ describe('MomentumClient: expanded row', () => {
     expect(detail.textContent).toContain(DATA.methods.flags.significance_hidden_reason);
   });
 
+  // Both starting-QB cases are set on a clone: on a given night the team's real
+  // value may be null (starting QB unknown for one of the window's games).
+  const qbFlagOf = (data: MomentumPayload) =>
+    data.boards[D].rows.find((r) => r.team === team)!.flags.find((f) => f.key === 'starting_qb_change')!;
+
   it('shows the starting-QB change as context only, with the current starter', async () => {
     const user = userEvent.setup();
-    render(<MomentumClient data={DATA} />);
+    const data = clone();
+    const flag = qbFlagOf(data);
+    flag.value = 1;
+    flag.null_reason = undefined;
+    flag.detail = { current_starter: { id: 'fixture-qb', name: 'Fixture Starter' } };
+    render(<MomentumClient data={data} />);
     const detail = await expand(user, team);
     const qb = within(detail).getByTestId('qb-change');
-    const flag = DATA.boards[D].rows.find((r) => r.team === team)!.flags.find((f) => f.key === 'starting_qb_change')!;
-    const starter = (flag.detail as { current_starter?: { name: string } }).current_starter;
-    if (starter) expect(qb).toHaveTextContent(starter.name);
+    expect(qb).toHaveTextContent('1 starting-QB change');
+    expect(qb).toHaveTextContent('current starter Fixture Starter');
     expect(qb).toHaveTextContent('Context only');
+  });
+
+  it('draws no starting-QB note when the value is unknown, only the reason', async () => {
+    const user = userEvent.setup();
+    const data = clone();
+    const flag = qbFlagOf(data);
+    flag.value = null;
+    flag.null_reason = "starting QB unknown for 1 of the window's games this season";
+    flag.detail = undefined;
+    render(<MomentumClient data={data} />);
+    const detail = await expand(user, team);
+    expect(within(detail).queryByTestId('qb-change')).toBeNull();
+    const section = within(detail).getByRole('region', { name: 'Starting-QB change' });
+    expect(section).toHaveTextContent(`Missing: ${flag.null_reason}`);
+    expect(section).not.toHaveTextContent('Context only');
   });
 
   it('shows key players missing as a raw value, or its null reason', async () => {

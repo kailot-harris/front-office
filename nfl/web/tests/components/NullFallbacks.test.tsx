@@ -97,8 +97,11 @@ describe('Bucket C null-with-reason UI rendering (#252 PR A)', () => {
     const diag = diagnostics();
     const withEmptyBin = {
       ...diag,
+      // Exactly one empty bin, whatever the live bins hold.
       calibration_curve: diag.calibration_curve.map((b, idx) =>
-        idx === diag.calibration_curve.length - 1 ? { ...b, count: 0, actual_win_rate: null } : b,
+        idx === diag.calibration_curve.length - 1
+          ? { ...b, count: 0, actual_win_rate: null }
+          : { ...b, count: Math.max(b.count, 1), actual_win_rate: b.actual_win_rate ?? 0.5 },
       ),
     };
     const { unmount } = render(<DiagnosticsClient data={withEmptyBin} />);

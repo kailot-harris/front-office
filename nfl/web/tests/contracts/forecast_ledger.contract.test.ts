@@ -19,6 +19,7 @@ import {
   FORECAST_LEDGER_FILE,
   loadRaw,
 } from '../helpers/datasets';
+import { excusedGameIds } from '../helpers/refreshState';
 
 const ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?Z$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -111,7 +112,23 @@ describe('forecast_ledger.json', () => {
     };
     const g = diag.genuine_pregame;
     expect(g, 'model_diagnostics.json has no genuine_pregame block').toBeDefined();
-    const graded = ledger.rows.filter((r) => r.kind === 'genuine' && r.home_won !== null);
+    // Refresh state only: model_diagnostics.json already grades a freshly refreshed game
+    // and the ledger does not yet, so grade that ledger row from the published score.
+    const excused = excusedGameIds();
+    const finals = new Map(
+      (loadRaw(DATASET_FILES.getMatchupsData) as {
+        matchups: { game_id: string; home_score: number | null; away_score: number | null }[];
+      }).matchups.map((m) => [m.game_id, m]),
+    );
+    const graded = ledger.rows
+      .filter((r) => r.kind === 'genuine')
+      .map((r) => {
+        if (r.home_won !== null || !excused.has(r.game_id)) return r;
+        const m = finals.get(r.game_id);
+        if (m?.home_score == null || m.away_score == null || m.home_score === m.away_score) return r;
+        return { ...r, home_won: m.home_score > m.away_score };
+      })
+      .filter((r) => r.home_won !== null);
     expect(graded.length).toBe(g!.n_games);
     if (graded.length === 0) return;
     expect(Math.abs(brier(graded, (r) => r.home_win_probability) - g!.brier)).toBeLessThan(5e-4);
