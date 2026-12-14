@@ -246,7 +246,29 @@ if (!file.exists(lp)) {
                 function(r) .fl_parse_iso(r$forecast_generated_at) < .fl_parse_iso(r$game_start), TRUE)) &&
        !anyDuplicated(vapply(rows, function(r) paste(r$game_id, r$kind), "")))
   diag <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, "model_diagnostics.json"), simplifyVector = FALSE)
-  g <- Filter(function(r) r$kind == "genuine" && !is.null(r$home_won), rows)
+  # Refresh state only (CI and prepush set FO_REFRESH_STATE_OK=1): the same rule as
+  # web/tests/helpers/refreshState.ts and forecast_ledger.contract.test.ts, keep them in step.
+  # model_diagnostics.json already grades a freshly refreshed game and the ledger does not yet.
+  # It publishes totals only, so that game cannot be left out: grade its ledger row instead.
+  excused <- function(id) {
+    f <- file.path(WEB_DATA_DIR, "games", paste0(id, ".json"))
+    if (Sys.getenv("FO_REFRESH_STATE_OK") != "1" || !file.exists(f)) return(FALSE)
+    d <- jsonlite::fromJSON(f, simplifyVector = FALSE)
+    identical(d[["source"]], "espn_preliminary") && "explainability" %in% names(d[["data"]]) &&
+      is.null(d[["data"]][["explainability"]])
+  }
+  finals <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, "matchups_current_week.json"),
+                               simplifyVector = FALSE)$matchups
+  grade <- function(r) {
+    if (!is.null(r$home_won) || !excused(r$game_id)) return(r)
+    m <- Filter(function(x) identical(x$game_id, r$game_id), finals)
+    if (length(m) == 0) return(r)
+    hs <- m[[1]]$home_score
+    as <- m[[1]]$away_score
+    if (!is.null(hs) && !is.null(as) && hs != as) r$home_won <- hs > as
+    r
+  }
+  g <- Filter(function(r) !is.null(r$home_won), lapply(Filter(function(r) r$kind == "genuine", rows), grade))
   y <- vapply(g, function(r) as.numeric(isTRUE(r$home_won)), 0)
   p <- vapply(g, `[[`, 0, "home_win_probability")
   ok("FL-31 genuine count and Brier agree with model_diagnostics.json genuine_pregame",

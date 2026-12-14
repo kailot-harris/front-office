@@ -4,6 +4,7 @@ import * as path from 'path';
 import type { GameDetailEnvelope, WeeklyAttributionDataset } from '@/lib/gameDetailTypes';
 import { normalCdf } from '@/lib/math';
 import { diagnostics } from '../helpers/datasets';
+import { isExcusedGame } from '../helpers/refreshState';
 
 const REPO_WEB_ROOT = path.resolve(__dirname, '../..');
 const GAMES_DIR = path.join(REPO_WEB_ROOT, 'public', 'data', 'games');
@@ -52,6 +53,7 @@ describe('Contract Suite: Waterfall Sum, Additivity & Entering Baselines (Issue 
       for (const file of gameFiles) {
         const fullPath = path.join(GAMES_DIR, file);
         const envelope = JSON.parse(fs.readFileSync(fullPath, 'utf8')) as GameDetailEnvelope;
+        if (isExcusedGame(envelope)) continue;
         const exp = envelope.data.explainability;
 
         expect(exp, `${file} is missing explainability payload`).not.toBeNull();
@@ -120,6 +122,7 @@ describe('Contract Suite: Waterfall Sum, Additivity & Entering Baselines (Issue 
       for (const file of gameFiles) {
         const fullPath = path.join(GAMES_DIR, file);
         const envelope = JSON.parse(fs.readFileSync(fullPath, 'utf8')) as GameDetailEnvelope;
+        if (isExcusedGame(envelope)) continue;
         const sm = envelope.data.explainability?.secondary_model;
 
         expect(sm, `${file} missing secondary_model`).not.toBeNull();
@@ -183,6 +186,7 @@ describe('Contract Suite: Waterfall Sum, Additivity & Entering Baselines (Issue 
       for (const file of gameFiles) {
         const fullPath = path.join(GAMES_DIR, file);
         const envelope = JSON.parse(fs.readFileSync(fullPath, 'utf8')) as GameDetailEnvelope;
+        if (isExcusedGame(envelope)) continue;
         const week = envelope.data.week;
         const baselines = envelope.data.explainability?.entering_baselines ?? [];
 

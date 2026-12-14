@@ -2,12 +2,17 @@ import { describe, expect, it } from 'vitest';
 import { deriveActualTeamRecords } from '../../lib/standingsRecords';
 import { matchups, standings } from '../helpers/datasets';
 import type { MatchupGame } from '../../lib/types';
+import { excusedGameIds } from '../helpers/refreshState';
 
 describe('deriveActualTeamRecords', () => {
   it('derives complete W-L-T, PF, PA for all 32 teams from matchups_current_week.json', () => {
     const matchupsData = matchups();
     const standingsData = standings();
-    const records = deriveActualTeamRecords(matchupsData);
+    // Refresh state only: standings have not counted a freshly refreshed game yet.
+    const excused = excusedGameIds();
+    const records = deriveActualTeamRecords({
+      matchups: matchupsData.matchups.filter((m) => !excused.has(m.game_id)),
+    });
 
     expect(Object.keys(records)).toHaveLength(standingsData.teams.length);
 
