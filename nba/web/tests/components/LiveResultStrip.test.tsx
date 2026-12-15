@@ -1,9 +1,12 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import { LiveResultStrip } from '@/components/live/LiveResultStrip';
 
 const ymd = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(d);
-const today = ymd(new Date());
+// Pin the clock to an evening: before 06:00 ET the strip shows only last night's slate
+// (front-office#483), so a real-clock run after midnight would not see "today" games.
+const NOW = new Date('2026-12-06T23:00:00Z'); // 18:00 ET
+const today = ymd(NOW);
 
 function ev(id: string, home: [string, string], away: [string, string], state: string, name: string) {
   return {
@@ -19,7 +22,14 @@ function ev(id: string, home: [string, string], away: [string, string], state: s
 function mockFetch(scoreboard: unknown) {
   vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200, json: async () => scoreboard })));
 }
-afterEach(() => vi.unstubAllGlobals());
+beforeEach(() => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  vi.setSystemTime(NOW);
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 const games = [
   { game_id: '9001', game_date: today, home_team: 'ATL', away_team: 'PHI', predicted_winner: 'ATL' },

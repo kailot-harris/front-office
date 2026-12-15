@@ -159,9 +159,11 @@ describe('summary adapter', () => {
 });
 
 describe('polling plan', () => {
-  it('asks for the ET date, and last night too before 6 AM ET', () => {
+  it('asks for the ET date, and only last night before 6 AM ET', () => {
     expect(scoreboardDates(new Date('2026-12-05T01:30:00Z'))).toEqual(['20261204']); // 8:30 PM ET Dec 4
-    expect(scoreboardDates(new Date('2026-12-05T06:30:00Z'))).toEqual(['20261204', '20261205']); // 1:30 AM ET Dec 5
+    expect(scoreboardDates(new Date('2026-12-05T06:30:00Z'))).toEqual(['20261204']); // 1:30 AM ET Dec 5: still last night's slate
+    expect(scoreboardDates(new Date('2026-12-15T10:59:00Z'))).toEqual(['20261214']); // 05:59 ET, last minute of last night's slate
+    expect(scoreboardDates(new Date('2026-12-15T11:00:00Z'))).toEqual(['20261215']); // 06:00 ET, today's slate
   });
   it('builds feed URLs', () => {
     expect(scoreboardUrl('https://site.api.espn.com', '20261204')).toBe(
