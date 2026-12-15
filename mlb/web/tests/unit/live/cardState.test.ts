@@ -166,8 +166,12 @@ describe('MLB scoreboard adapter (front-office#351)', () => {
     expect(canonicalAbbr('chw')).toBe('CHW');
   });
 
-  it('asks for last night too before 06:00 ET', () => {
-    expect(scoreboardDates(new Date('2026-10-31T07:00:00Z'))).toEqual(['20261030', '20261031']); // 03:00 ET
+  it('asks only for last night before 06:00 ET, and for today from 06:00 ET', () => {
+    expect(scoreboardDates(new Date('2026-12-05T06:30:00Z'))).toEqual(['20261204']); // 01:30 ET
+    expect(scoreboardDates(new Date('2026-12-15T10:59:00Z'))).toEqual(['20261214']); // 05:59 ET
+    expect(scoreboardDates(new Date('2026-12-15T11:00:00Z'))).toEqual(['20261215']); // 06:00 ET
+    expect(scoreboardDates(new Date('2026-12-05T01:30:00Z'))).toEqual(['20261204']); // 20:30 ET
+    expect(scoreboardDates(new Date('2026-10-31T07:00:00Z'))).toEqual(['20261030']); // 03:00 ET (EDT)
     expect(scoreboardDates(new Date('2026-10-31T00:08:00Z'))).toEqual(['20261030']);
   });
 });
