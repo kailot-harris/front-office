@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910593",
-  "generated_at": "2026-12-15T07:19:41Z",
+  "generated_at": "2026-12-15T14:06:34Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 14.81,
-    "predicted_home_win_prob": 0.8857,
-    "sigma_game": 12.3026,
+    "predicted_margin": 14.9,
+    "predicted_home_win_prob": 0.8875,
+    "sigma_game": 12.2804,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -23,8 +23,8 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": 1.3,
-        "detail": "20% Shot/Fatigue blend (GSW +4.37 vs NOP -2.11)"
+        "points": 1.38,
+        "detail": "20% Shot/Fatigue blend (GSW +4.38 vs NOP -2.52)"
       },
       {
         "key": "embeddings",
@@ -43,12 +43,6 @@
         "label": "Schedule & travel",
         "points": 2.06,
         "detail": "NOP fatigue 2.06 minus GSW fatigue 0.00"
-      },
-      {
-        "key": "rounding",
-        "label": "Component rounding",
-        "points": -0.01,
-        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,
