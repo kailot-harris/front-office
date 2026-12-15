@@ -30,7 +30,13 @@ function mockFetch(scoreboard: () => unknown) {
   return fn;
 }
 
-beforeEach(() => setLiveConfigOverride(parseLiveConfig({ enabled: true })));
+beforeEach(() => {
+  setLiveConfigOverride(parseLiveConfig({ enabled: true }));
+  // Pin the clock to an evening: before 06:00 ET the strip shows only last night's slate
+  // (front-office#483), so a real-clock run after midnight would not see "today" games.
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  vi.setSystemTime(new Date('2026-07-16T23:00:00Z')); // 19:00 ET
+});
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
