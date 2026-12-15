@@ -83,8 +83,12 @@ describe('WNBA scoreboard adapter (front-office#351)', () => {
     expect(adaptScoreboard({}).ok).toBe(false);
   });
 
-  it('asks for last night too before 06:00 ET', () => {
-    expect(scoreboardDates(new Date('2026-07-17T07:00:00Z'))).toEqual(['20260716', '20260717']); // 03:00 ET
+  it('asks only for last night before 06:00 ET', () => {
+    expect(scoreboardDates(new Date('2026-07-17T07:00:00Z'))).toEqual(['20260716']); // 03:00 ET
     expect(scoreboardDates(new Date('2026-07-16T23:00:00Z'))).toEqual(['20260716']);
+    expect(scoreboardDates(new Date('2026-12-05T06:30:00Z'))).toEqual(['20261204']); // 01:30 ET
+    expect(scoreboardDates(new Date('2026-12-15T10:59:00Z'))).toEqual(['20261214']); // 05:59 ET
+    expect(scoreboardDates(new Date('2026-12-15T11:00:00Z'))).toEqual(['20261215']); // 06:00 ET
+    expect(scoreboardDates(new Date('2026-12-05T01:30:00Z'))).toEqual(['20261204']); // 20:30 ET Dec 4
   });
 });
