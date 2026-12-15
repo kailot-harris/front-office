@@ -404,12 +404,12 @@ export function adaptSummary(raw: unknown): ParsedSummary {
   return { ok: true, plays, skipped, box, injuries };
 }
 
-/** ET calendar date(s) to ask the scoreboard for. Before 06:00 ET last night's games may still be on. */
+/** ET calendar date(s) to ask the scoreboard for. Before 06:00 ET it is still last night's slate (late games keep yesterday's date), so only yesterday. */
 export function scoreboardDates(now: Date): string[] {
   const fmt = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(d).replace(/-/g, '');
   const hour = Number(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(now));
   const today = fmt(now);
-  if (hour < 6) return [fmt(new Date(now.getTime() - 24 * 3600 * 1000)), today];
+  if (hour < 6) return [fmt(new Date(now.getTime() - 24 * 3600 * 1000))];
   return [today];
 }
 
