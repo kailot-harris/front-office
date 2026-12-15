@@ -21,6 +21,12 @@ const fileIds = fs
   .readdirSync(DIR)
   .filter((f) => /^\d{2}-\d+\.json$/.test(f))
   .map((f) => f.replace(/\.json$/, ''));
+// Decimals each figure is published to (RL_DIGITS in build_rusher_lanes.R). The exporter rounds
+// value, league and difference separately, each once, from the unrounded figures.
+const PUBLISHED_DECIMALS = { yards_per_carry: 2, success_rate: 1, epa_per_carry: 3 } as const;
+// difference = round(value_raw - league_raw). Against the published (already rounded) value and
+// league that can be off by half a step from each of the three roundings: 1.5 steps at most.
+const differenceTolerance = (decimals: number): number => 1.5 * 10 ** -decimals + 1e-9;
 const read = (id: string): { raw: string; data: RusherFile } => {
   const raw = fs.readFileSync(path.join(DIR, `${id}.json`), 'utf-8');
   return { raw, data: JSON.parse(raw) as RusherFile };
@@ -136,7 +142,8 @@ describe('rushing/<id>.json', () => {
             expect(f.difference).toBeNull();
           } else {
             expect(f.value).not.toBeNull();
-            expect(f.difference as number).toBeCloseTo((f.value as number) - (f.league as number), 1);
+            const gap = Math.abs((f.difference as number) - ((f.value as number) - (f.league as number)));
+            expect(gap, `${id} ${cat} ${s} difference vs value - league`).toBeLessThanOrEqual(differenceTolerance(PUBLISHED_DECIMALS[s]));
           }
           if (f.tier === 'ranked') expect(f.sample).toBeGreaterThanOrEqual(m.min_carries_ranked as number);
           if (f.tier === 'early_read') expect(f.sample).toBeGreaterThanOrEqual(m.min_carries_early_read as number);
@@ -148,6 +155,17 @@ describe('rushing/<id>.json', () => {
         }
       }
     }
+  });
+
+  it('the difference bound passes one-decimal rounding noise and still catches a wrong league figure', () => {
+    // 2026-12-15 case: value 56.2, league 44.4, difference 11.9 (raw 56.24 - 44.36 = 11.88).
+    const tol = differenceTolerance(PUBLISHED_DECIMALS.success_rate);
+    expect(Math.abs(11.9 - (56.2 - 44.4))).toBeLessThanOrEqual(tol);
+    // A league figure that is 0.3 off (three display steps) must fail, as must a flipped sign.
+    expect(Math.abs(11.9 - (56.2 - 44.7))).toBeGreaterThan(tol);
+    expect(Math.abs(-11.9 - (56.2 - 44.4))).toBeGreaterThan(tol);
+    // Same for yards per carry (two decimals): 0.05 off is far outside 0.015.
+    expect(Math.abs(0.36 - (4.52 - 4.11))).toBeGreaterThan(differenceTolerance(2));
   });
 
   it('uses the index league figures and no betting words', () => {
