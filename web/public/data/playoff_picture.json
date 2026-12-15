@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T07:05:28Z",
+  "generated_at": "2026-12-15T13:11:00Z",
   "season": 2026,
   "n_simulations": 10000,
   "seeding_method": "Real NFL tiebreaker procedure (head-to-head, division/conference record, common games, strength of victory/schedule, combined point rankings, net points) via nfl_tiebreakers.R - see that file's header for the full verified procedure and its two documented scope limitations (net touchdowns / coin toss not modeled, alphabetical fallback instead).",
@@ -13,9 +13,9 @@
       "win_pct": 0.846,
       "power_rating": 8.37,
       "wild_card_win_prob": 1,
-      "divisional_win_prob": 0.6826,
-      "conf_champ_win_prob": 0.4276,
-      "super_bowl_win_prob": 0.164
+      "divisional_win_prob": 0.7133,
+      "conf_champ_win_prob": 0.4248,
+      "super_bowl_win_prob": 0.1638
     },
     {
       "seed": 2,
@@ -25,36 +25,36 @@
       "role": "division_winner",
       "win_pct": 0.769,
       "power_rating": 7.62,
-      "wild_card_win_prob": 0.6761,
-      "divisional_win_prob": 0.4482,
-      "conf_champ_win_prob": 0.2159,
-      "super_bowl_win_prob": 0.0776
+      "wild_card_win_prob": 0.7933,
+      "divisional_win_prob": 0.4772,
+      "conf_champ_win_prob": 0.2423,
+      "super_bowl_win_prob": 0.089
     },
     {
       "seed": 3,
+      "team": "JAX",
+      "team_name": "Jacksonville Jaguars",
+      "division": "AFC South",
+      "role": "division_winner",
+      "win_pct": 0.692,
+      "power_rating": 7.55,
+      "wild_card_win_prob": 0.6648,
+      "divisional_win_prob": 0.3278,
+      "conf_champ_win_prob": 0.1643,
+      "super_bowl_win_prob": 0.0572
+    },
+    {
+      "seed": 4,
       "team": "CIN",
       "team_name": "Cincinnati Bengals",
       "division": "AFC North",
       "role": "division_winner",
       "win_pct": 0.692,
       "power_rating": 2.83,
-      "wild_card_win_prob": 0.662,
-      "divisional_win_prob": 0.2345,
-      "conf_champ_win_prob": 0.081,
-      "super_bowl_win_prob": 0.0212
-    },
-    {
-      "seed": 4,
-      "team": "JAX",
-      "team_name": "Jacksonville Jaguars",
-      "division": "AFC South",
-      "role": "division_winner",
-      "win_pct": 0.667,
-      "power_rating": 7.55,
-      "wild_card_win_prob": 0.6608,
-      "divisional_win_prob": 0.3276,
-      "conf_champ_win_prob": 0.1679,
-      "super_bowl_win_prob": 0.059
+      "wild_card_win_prob": 0.5122,
+      "divisional_win_prob": 0.1562,
+      "conf_champ_win_prob": 0.0552,
+      "super_bowl_win_prob": 0.0134
     },
     {
       "seed": 5,
@@ -64,36 +64,36 @@
       "role": "wildcard",
       "win_pct": 0.692,
       "power_rating": 4.45,
-      "wild_card_win_prob": 0.3392,
-      "divisional_win_prob": 0.1373,
-      "conf_champ_win_prob": 0.0519,
-      "super_bowl_win_prob": 0.0152
+      "wild_card_win_prob": 0.4878,
+      "divisional_win_prob": 0.1696,
+      "conf_champ_win_prob": 0.0621,
+      "super_bowl_win_prob": 0.017
     },
     {
       "seed": 6,
-      "team": "PIT",
-      "team_name": "Pittsburgh Steelers",
-      "division": "AFC North",
-      "role": "wildcard",
-      "win_pct": 0.667,
-      "power_rating": -0.65,
-      "wild_card_win_prob": 0.338,
-      "divisional_win_prob": 0.0716,
-      "conf_champ_win_prob": 0.0168,
-      "super_bowl_win_prob": 0.0037
-    },
-    {
-      "seed": 7,
       "team": "CLE",
       "team_name": "Cleveland Browns",
       "division": "AFC North",
       "role": "wildcard",
       "win_pct": 0.615,
       "power_rating": 3.95,
-      "wild_card_win_prob": 0.3239,
-      "divisional_win_prob": 0.0982,
-      "conf_champ_win_prob": 0.0389,
-      "super_bowl_win_prob": 0.0097
+      "wild_card_win_prob": 0.3352,
+      "divisional_win_prob": 0.116,
+      "conf_champ_win_prob": 0.0424,
+      "super_bowl_win_prob": 0.0116
+    },
+    {
+      "seed": 7,
+      "team": "PIT",
+      "team_name": "Pittsburgh Steelers",
+      "division": "AFC North",
+      "role": "wildcard",
+      "win_pct": 0.615,
+      "power_rating": -0.72,
+      "wild_card_win_prob": 0.2067,
+      "divisional_win_prob": 0.0399,
+      "conf_champ_win_prob": 0.0089,
+      "super_bowl_win_prob": 0.0015
     }
   ],
   "nfc_seeds": [
@@ -108,7 +108,7 @@
       "wild_card_win_prob": 1,
       "divisional_win_prob": 0.3566,
       "conf_champ_win_prob": 0.244,
-      "super_bowl_win_prob": 0.1365
+      "super_bowl_win_prob": 0.1356
     },
     {
       "seed": 2,
@@ -118,10 +118,10 @@
       "role": "division_winner",
       "win_pct": 0.846,
       "power_rating": 8,
-      "wild_card_win_prob": 0.2342,
-      "divisional_win_prob": 0.1737,
+      "wild_card_win_prob": 0.2343,
+      "divisional_win_prob": 0.1738,
       "conf_champ_win_prob": 0.0838,
-      "super_bowl_win_prob": 0.0453
+      "super_bowl_win_prob": 0.0443
     },
     {
       "seed": 3,
@@ -134,7 +134,7 @@
       "wild_card_win_prob": 0.3446,
       "divisional_win_prob": 0.1093,
       "conf_champ_win_prob": 0.0098,
-      "super_bowl_win_prob": 0.0021
+      "super_bowl_win_prob": 0.0018
     },
     {
       "seed": 4,
@@ -147,7 +147,7 @@
       "wild_card_win_prob": 0.5397,
       "divisional_win_prob": 0.2682,
       "conf_champ_win_prob": 0.0549,
-      "super_bowl_win_prob": 0.0203
+      "super_bowl_win_prob": 0.0207
     },
     {
       "seed": 5,
@@ -160,7 +160,7 @@
       "wild_card_win_prob": 0.4603,
       "divisional_win_prob": 0.2448,
       "conf_champ_win_prob": 0.0532,
-      "super_bowl_win_prob": 0.0202
+      "super_bowl_win_prob": 0.0203
     },
     {
       "seed": 6,
@@ -172,8 +172,8 @@
       "power_rating": 3.8,
       "wild_card_win_prob": 0.6554,
       "divisional_win_prob": 0.2726,
-      "conf_champ_win_prob": 0.0584,
-      "super_bowl_win_prob": 0.0205
+      "conf_champ_win_prob": 0.0585,
+      "super_bowl_win_prob": 0.0202
     },
     {
       "seed": 7,
@@ -183,10 +183,10 @@
       "role": "wildcard",
       "win_pct": 0.615,
       "power_rating": 18.85,
-      "wild_card_win_prob": 0.7658,
-      "divisional_win_prob": 0.5748,
-      "conf_champ_win_prob": 0.4959,
-      "super_bowl_win_prob": 0.4047
+      "wild_card_win_prob": 0.7657,
+      "divisional_win_prob": 0.5747,
+      "conf_champ_win_prob": 0.4958,
+      "super_bowl_win_prob": 0.4036
     }
   ],
   "afc_bubble": [
@@ -194,24 +194,24 @@
       "team": "NE",
       "team_name": "New England Patriots",
       "division": "AFC East",
-      "playoff_prob": 0.459
+      "playoff_prob": 0.521
     },
     {
       "team": "HOU",
       "team_name": "Houston Texans",
       "division": "AFC South",
-      "playoff_prob": 0.017
-    },
-    {
-      "team": "LV",
-      "team_name": "Las Vegas Raiders",
-      "division": "AFC West",
-      "playoff_prob": 0.001
+      "playoff_prob": 0.009
     },
     {
       "team": "BAL",
       "team_name": "Baltimore Ravens",
       "division": "AFC North",
+      "playoff_prob": 0.001
+    },
+    {
+      "team": "IND",
+      "team_name": "Indianapolis Colts",
+      "division": "AFC South",
       "playoff_prob": 0
     }
   ],
@@ -220,25 +220,25 @@
       "team": "WAS",
       "team_name": "Washington Commanders",
       "division": "NFC East",
-      "playoff_prob": 0.4
+      "playoff_prob": 0.411
     },
     {
       "team": "LA",
       "team_name": "Los Angeles Rams",
       "division": "NFC West",
-      "playoff_prob": 0.155
+      "playoff_prob": 0.153
     },
     {
       "team": "GB",
       "team_name": "Green Bay Packers",
       "division": "NFC North",
-      "playoff_prob": 0.091
+      "playoff_prob": 0.107
     },
     {
       "team": "TB",
       "team_name": "Tampa Bay Buccaneers",
       "division": "NFC South",
-      "playoff_prob": 0.05
+      "playoff_prob": 0.052
     }
   ]
 }
