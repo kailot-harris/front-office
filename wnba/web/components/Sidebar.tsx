@@ -209,7 +209,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt }) => {
                     <HelpCircle className="w-3 h-3" />
                   </button>
                 </div>
-                <span className="font-mono font-bold text-slate-200">9.8 pts</span>
+                <span className="font-mono font-bold text-slate-200">14 pts</span>
 
                 {/* Localized Compact Popover Card (Not Full Page) */}
                 {showSigmaExplainer && (
@@ -222,7 +222,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt }) => {
                       <div className="flex items-center justify-between border-b border-slate-800 pb-2">
                         <div className="flex items-center gap-1.5 text-xs font-bold text-accent-400">
                           <Calculator className="w-3.5 h-3.5" />
-                          <span>Margin σ = 9.8 pts</span>
+                          <span>Margin σ = 14 pts</span>
                         </div>
                         <button
                           onClick={() => setShowSigmaExplainer(false)}
@@ -237,7 +237,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt }) => {
                       </p>
 
                       <div className="bg-surface p-2 rounded border border-slate-800 font-mono text-[10.5px] text-violet-400 font-semibold">
-                        P(Win) = Φ( Expected_Margin / 9.8 )
+                        P(Win) = Φ( Expected_Margin / 14 )
                       </div>
 
                       <div className="space-y-1 font-mono text-[10.5px]">
@@ -247,15 +247,15 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt }) => {
                         </div>
                         <div className="flex justify-between text-slate-300">
                           <span>+3.5 pt favorite:</span>
-                          <span className="font-bold text-white">63.9%</span>
+                          <span className="font-bold text-white">59.9%</span>
                         </div>
                         <div className="flex justify-between text-slate-300">
                           <span>+6.0 pt favorite:</span>
-                          <span className="font-bold text-white">73.0%</span>
+                          <span className="font-bold text-white">66.6%</span>
                         </div>
                         <div className="flex justify-between text-slate-300">
                           <span>+10.0 pt favorite:</span>
-                          <span className="font-bold text-white">84.6%</span>
+                          <span className="font-bold text-white">76.2%</span>
                         </div>
                       </div>
                     </div>
@@ -265,7 +265,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt }) => {
 
               <div className="bg-surface-raised/80 p-2 rounded-lg border border-slate-800/50">
                 <span className="text-[11px] sm:text-[10px] text-slate-400 block">Variants</span>
-                <span className="font-mono font-bold text-accent-400" title="RAPM, Bottom-Up, Fatigue, Ensemble">4 Blend</span>
+                <span className="font-mono font-bold text-accent-400" title="Bottom-Up, RAPM, Shot-Quality Fatigue, Style Embeddings (blended into the ensemble)">4 Blend</span>
               </div>
             </div>
           </div>

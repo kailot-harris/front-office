@@ -87,8 +87,8 @@ export default function MethodologyHubPage() {
 
       <MethodologySection id="season-status" title="Season status">
         <p>
-          The 2026 WNBA season concludes. Postseason simulation brackets, leverage paths, and championship run
-          metrics are now frozen.
+          The 2026 WNBA season has concluded. Postseason simulation brackets, leverage paths, and championship run
+          metrics are frozen at their final values for the offseason.
         </p>
       </MethodologySection>
 
