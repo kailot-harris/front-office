@@ -18,6 +18,7 @@ import { liveHomeWp } from '@/components/fo-shared/live/wp/nflLiveWp';
 import { playHomeWps } from '@/lib/live/playWp';
 import { DrivesTab } from '@/components/live/GameDetail';
 import { GameAwardsCard } from './GameAwardsCard';
+import { usePlayerNames } from '../usePlayerNames';
 import { FlowChart } from './FlowChart';
 import { ReplayControls } from './ReplayControls';
 import { useReplay } from './useReplay';
@@ -83,6 +84,8 @@ function Replay({ archive: a }: { archive: FlowArchive }) {
   const bursts = useMemo(() => nflBursts(a), [a]);
   const live = useMemo(() => archivePlaysToLive(a), [a]);
   const r = useReplay(bursts, a.plays.length);
+  const playerNames = usePlayerNames();
+  const gsisByEspn = playerNames ? playerNames.espnToGsis : null;
   const i = r.index;
 
   const { margin, sigma } = a.wpInputs;
@@ -170,7 +173,7 @@ function Replay({ archive: a }: { archive: FlowArchive }) {
 
       <StatLines awayAbbr={a.away.abbr} homeAbbr={a.home.abbr} away={lines.away} home={lines.home} />
 
-      <GameAwardsCard archive={a} index={i} />
+      <GameAwardsCard archive={a} index={i} gsisByEspn={gsisByEspn} />
 
       {burstPlays.length > 0 && (
         <ul className="text-xs text-slate-300 space-y-0.5 font-mono" data-testid="flow-burst-plays">

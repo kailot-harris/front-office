@@ -440,6 +440,17 @@ run_stage("export_offseason.R", "Export Offseason Page (offseason.json)",
 # ------------------------------------------------------------------------------
 # Stages 14.1–14.4: Specialty Web Dataset Builders
 # ------------------------------------------------------------------------------
+# Stage 14.0z: Player names table (export_player_names.R, NFL_analytics#433).
+# Must run before Stage 14.3 (Play Style), Stage 14.4c (Momentum Board) and Stage 14.4f (rushing),
+# which read player_names.json to write full names by id. Reads nflreadr::load_players()
+# (refreshing CACHE_LEADERS_PLAYERS when it is over a day old), the roster and weekly stats caches
+# and the ff crosswalk. stop()s without writing if too few players cross to an ESPN id or the
+# table does not cover the stats players. Declared as this stage's own strict output (not a
+# WEB_DATA_FILES member), the same way live_season_lines.json is.
+run_stage("export_player_names.R", "Export Player Names (player_names.json)",
+          call_fn = "run_export_player_names",
+          output = WEB_JSON_PLAYER_NAMES, strict_output = TRUE)
+
 # Stage 14.1: QB Passing Zone & Throw-Map Dataset (build_passing_dataset.R)
 run_stage("build_passing_dataset.R", "Build QB Passing Zone & Throw-Map Dataset (web/public/data/passing)",
           call_fn = "run_build_passing_dataset",

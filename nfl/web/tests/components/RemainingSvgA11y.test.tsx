@@ -79,7 +79,7 @@ describe('Remaining NFL SVG accessibility', () => {
     const dataset = dnaDataset();
     const subset = dataset.profiles.slice(0, 24);
     const defaultPlayer =
-      subset.find((p) => p.playerName === 'P.Mahomes') ?? subset[0];
+      subset.find((p) => p.playerId === '00-0033873') ?? subset[0];
     const altPlayer = subset.find(
       (p) => p.playerId !== defaultPlayer.playerId && p.playerName !== defaultPlayer.playerName
     )!;

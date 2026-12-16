@@ -385,6 +385,15 @@ for (i in seq_len(nrow(skill_combined))) {
 ids <- vapply(entries, function(e) e$id, character(1))
 stopifnot(!anyDuplicated(ids))
 
+# Names: player_stats$player_name is the play-by-play short form ("A.Rodgers"). Replace it, joined
+# by GSIS id only, with the full name from player_names.json (export_player_names.R, Stage 14.0z).
+# An id the table lacks keeps the source name and is counted in the log (NFL_analytics#433).
+if (!exists("pn_apply_names")) source("export_player_names.R")
+.pn <- pn_apply_names(ids, vapply(entries, function(e) as.character(e$name), character(1)),
+                      pn_read_table(), label = "player_dna_profiles")
+for (.k in seq_along(entries)) entries[[.k]]$name <- .pn$names[.k]
+rm(.k)
+
 # ------------------------------------------------------------------------------
 # 5. Archetypes, similarity and peer comps
 # ------------------------------------------------------------------------------

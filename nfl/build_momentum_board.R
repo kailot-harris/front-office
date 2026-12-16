@@ -166,6 +166,9 @@ mb_pbp_detail <- function(pbp) {
     a <- a[order(a$key, -a$n, a$qb_id), ]; a <- a[!duplicated(a$key), ]
     nm <- d[!duplicated(d$qb_id), c("qb_id", "qb_name")]
     a$qb_name <- nm$qb_name[match(a$qb_id, nm$qb_id)]
+    # Full name by GSIS id (player_names.json); an unknown id keeps the play-by-play form (NFL_analytics#433).
+    if (!exists("pn_apply_names")) source("export_player_names.R")
+    a$qb_name <- pn_apply_names(a$qb_id, a$qb_name, pn_read_table(), label = "momentum_board")$names
     qb <- a
   }
   list(ints = ints, fum_lost = fum_lost, fumbles = fumbles, recov = recov, fg_att = fg_att,

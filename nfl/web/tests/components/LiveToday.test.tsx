@@ -230,7 +230,7 @@ describe('LiveToday with the situation-aware model (NFL_analytics#281)', () => {
     mockFetch({ events: [ev('401873096', ['LAR', '10', '14'], ['KC', '17', '12'], 4, 0, 'post', 'STATUS_FINAL')] }, fixture);
     render(<LiveToday games={[kcLa]} sigma={12.6} now={NOW} qbRosters={swapped} />);
     fireEvent.click(await screen.findByRole('button', { name: /Follow this game/ }));
-    await waitFor(() => expect(screen.getByTestId('qb-change-KC').textContent).toBe('KC QB change: P.Mahomes in for J.Fields'));
+    await waitFor(() => expect(screen.getByTestId('qb-change-KC').textContent).toBe('KC QB change: Patrick Mahomes in for Justin Fields'));
     expect(screen.queryByTestId('qb-change-LA')).toBeNull();
   });
 
