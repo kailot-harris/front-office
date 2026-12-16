@@ -255,3 +255,15 @@ test('the Players hub Rotations tab navigates to /rotations', async ({ page }) =
   await expect(page.getByTestId('hub-tabs').getByRole('link', { name: 'Rotations' })).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('aside nav[aria-label="Main navigation"] a[aria-current="page"]')).toHaveAttribute('data-hub', 'players');
 });
+
+// Game flow on the rotation game panel comes from the saved flow archive, so a game whose
+// detail file has no game_flow still shows a chart (IND vs NYK, 2026-11-13).
+test('/rotations/ind game panel shows a game flow chart for 2026-11-13, not the unavailable note', async ({ page }) => {
+  test.skip(!isPublished('ind_map.json'), 'IND rotation map is not committed');
+  test.setTimeout(120_000);
+  await page.goto('/rotations/ind/', { waitUntil: 'load' });
+  await page.getByTestId('rotation-map').getByLabel('Show').selectOption('401909296');
+  await expect(page.getByTestId('rotation-game-panel')).toBeVisible();
+  await expect(page.getByTestId('game-flow-chart')).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByTestId('game-flow-unavailable')).toHaveCount(0);
+});

@@ -8,7 +8,7 @@
  * section components and fetch hook. A missing file or failed fetch shows a
  * short message and Retry; the map is unaffected.
  */
-import React, { useEffect, useId, useRef } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { RotationMapGame } from '@/lib/types';
 import { GAME_PANEL_TABS, type GamePanelTab } from '@/lib/rotationGameUrl';
 import {
@@ -21,6 +21,10 @@ import {
 } from '@/components/gameDetail/GameDetailSections';
 import { useGameDetailFetch } from '@/components/gameDetail/useGameDetailFetch';
 import { GameFlowChart } from '@/components/rotations/GameFlowChart';
+import { loadFlowArchive, type FlowArchiveState } from '@/components/fo-shared/live/flow/useFlowArchive';
+import { parseNbaArchive, type FlowArchive } from '@/lib/flow/nbaFlow';
+import { archiveToGameFlow } from '@/lib/flow/archiveToGameFlow';
+import { BASE_PATH } from '@/lib/basePath';
 
 export const GAME_FLOW_UNAVAILABLE = "Game flow isn't available for this game.";
 
@@ -31,6 +35,43 @@ const TAB_LABEL: Record<GamePanelTab, string> = {
   context: 'Context',
   model: 'Model',
 };
+
+const archiveCache = new Map<string, FlowArchive>();
+
+/** Forget saved archives (tests; a page load starts empty anyway). */
+export const clearFlowArchiveCache = () => archiveCache.clear();
+
+/**
+ * The saved flow archive (flow/<game_id>.json) for one game: fetched once per game and
+ * kept for the session. A 404 is `missing` (no archive), a failed fetch is `error`
+ * with a retry; neither is reported as "not available".
+ */
+function useFlowArchiveFor(gameId: string): { state: FlowArchiveState<FlowArchive>; retry: () => void } {
+  const [attempt, setAttempt] = useState(0);
+  const [loaded, setLoaded] = useState<{ key: string; value: FlowArchiveState<FlowArchive> } | null>(null);
+  const key = `${gameId}:${attempt}`;
+  useEffect(() => {
+    if (archiveCache.has(gameId)) return;
+    let cancelled = false;
+    loadFlowArchive<FlowArchive>(BASE_PATH, gameId, fetch, parseNbaArchive).then((value) => {
+      if (value.status === 'ready') archiveCache.set(gameId, value.archive);
+      if (!cancelled) setLoaded({ key, value });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [gameId, key]);
+  const cached = archiveCache.get(gameId);
+  const state: FlowArchiveState<FlowArchive> = cached
+    ? { status: 'ready', archive: cached }
+    : loaded && loaded.key === key
+      ? loaded.value
+      : { status: 'loading' };
+  const retry = useCallback(() => {
+    setAttempt((n) => n + 1);
+  }, []);
+  return { state, retry };
+}
 
 export interface RotationGamePanelProps {
   /** Page team code, e.g. "CHI". */
@@ -67,7 +108,11 @@ export function RotationGamePanel({
   const boxControls = useBoxScoreControls(game.is_home ? 'home' : 'away');
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
-  const flowAvailable = Boolean(detail?.game_flow);
+  const { state: archiveState, retry: retryArchive } = useFlowArchiveFor(game.game_id);
+  const archiveFlow = useMemo(() => (archiveState.status === 'ready' ? archiveToGameFlow(archiveState.archive) : null), [archiveState]);
+  // The saved archive is the source; the detail file's game_flow is the fallback when there is none.
+  const flow = archiveFlow ?? (archiveState.status === 'ready' ? null : detail?.game_flow ?? null);
+  const flowAvailable = Boolean(flow);
   useEffect(() => {
     onFlowAvailable(flowAvailable);
   }, [flowAvailable, onFlowAvailable]);
@@ -87,7 +132,8 @@ export function RotationGamePanel({
   };
 
   const opponent = game.opponent;
-  const isLoading = !error && (loading || detail === null);
+  const flowTab = tab === 'flow';
+  const isLoading = !flowTab && !error && (loading || detail === null);
   const away = detail?.away_team;
   const home = detail?.home_team;
   const awayAbbr = away?.teamAbbr ?? (game.is_home ? opponent : team);
@@ -107,24 +153,60 @@ export function RotationGamePanel({
   const mapTs = mapGeneratedAt ? Date.parse(mapGeneratedAt) : NaN;
   const showMapTrailNote = Number.isFinite(detailTs) && Number.isFinite(mapTs) && detailTs > mapTs;
 
-  const renderBody = () => {
-    if (!detail) return null;
-    switch (tab) {
-      case 'flow':
-        return detail.game_flow ? (
+  const renderFlow = () => {
+    if (flow) {
+      return (
           <GameFlowChart
-            flow={detail.game_flow}
+            flow={flow}
             team={team}
             opponent={opponent}
             isHome={game.is_home}
             markerSec={markerSec}
             onMarkerChange={onMarkerChange}
           />
-        ) : (
-          <p className={note} data-testid="game-flow-unavailable">
-            {GAME_FLOW_UNAVAILABLE}
-          </p>
-        );
+      );
+    }
+    const errorBox = (msg: string, onRetry: () => void) => (
+      <div role="alert" className="space-y-2 rounded-lg border border-rose-500/30 bg-surface/50 px-3 py-4 text-sm" data-testid="rotation-game-panel-error">
+        <p className="text-slate-200">{msg}</p>
+        <button
+          type="button"
+          onClick={onRetry}
+          className="rounded-md bg-accent-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+        >
+          Retry
+        </button>
+      </div>
+    );
+    if (archiveState.status === 'loading' || archiveState.status === 'idle') {
+      return (
+        <p role="status" className="text-sm text-slate-400">
+          Loading game flow.
+        </p>
+      );
+    }
+    // No archive (or it failed): the detail file may still carry a flow; its own load decides what is honest to say.
+    if (error) return errorBox(`Couldn't load this game's detail (${error.replace(/\.$/, '')}). The rotation map still works.`, retry);
+    if (detail === null) {
+      return (
+        <p role="status" className="text-sm text-slate-400">
+          Loading game flow.
+        </p>
+      );
+    }
+    if (archiveState.status === 'error') {
+      return errorBox(`Couldn't load this game's flow (${archiveState.message.replace(/\.$/, '')}). The rotation map still works.`, retryArchive);
+    }
+    return (
+      <p className={note} data-testid="game-flow-unavailable">
+        {GAME_FLOW_UNAVAILABLE}
+      </p>
+    );
+  };
+
+  const renderBody = () => {
+    if (!detail) return null;
+    switch (tab) {
       case 'box':
         return detail.box_score ? (
           <div className="space-y-3.5">
@@ -231,7 +313,8 @@ export function RotationGamePanel({
             Loading game detail.
           </p>
         )}
-        {error && (
+        {flowTab && renderFlow()}
+        {!flowTab && error && (
           <div role="alert" className="space-y-2 rounded-lg border border-rose-500/30 bg-surface/50 px-3 py-4 text-sm" data-testid="rotation-game-panel-error">
             <p className="text-slate-200">{`Couldn't load this game's detail (${error.replace(/\.$/, '')}). The rotation map still works.`}</p>
             <button
@@ -243,7 +326,7 @@ export function RotationGamePanel({
             </button>
           </div>
         )}
-        {!isLoading && !error && renderBody()}
+        {!flowTab && !isLoading && !error && renderBody()}
       </div>
     </section>
   );
