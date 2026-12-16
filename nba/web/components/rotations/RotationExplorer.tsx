@@ -340,7 +340,11 @@ export function RotationExplorer({
                     </span>
                     {(['any', 'on', 'off'] as const).map((c) => (
                       <label key={c} className="flex items-center gap-1 text-xs text-slate-300">
+                        {/* WCAG 2.5.8: a 13 px radio is under the 24 px minimum once the name above it is a 24 px
+                            target. Scaling draws and hit-tests it at 24 px without touching layout, so the roster
+                            rows keep their height and wrapping. The origin keeps the growth off the label text. */}
                         <input
+                          className="origin-[70%_50%] scale-[1.85]"
                           type="radio"
                           name={`${ids}-player-${p.id}`}
                           value={c}

@@ -10,6 +10,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { clearFlowArchiveCache } from '@/components/rotations/RotationGamePanel';
 import { RotationGameArea } from '@/components/rotations/RotationGameArea';
 import { BASE_PATH } from '@/lib/basePath';
 import type { RotationMapFile } from '@/lib/types';
@@ -17,6 +18,7 @@ import type { GameDetailEnvelope, GameFlowPayload } from '@/lib/gameDetailTypes'
 import chiMapJson from '../fixtures/rotations/chi_map.json';
 import atlMapJson from '../fixtures/rotations/atl_map.json';
 import detailJson from '../fixtures/rotations/game_detail_401909299.json';
+import archiveJson from '../../public/data/flow/401909299.json';
 import flowJson from '../fixtures/game_flow_401909299.json';
 
 const { mockUseSearchParams } = vi.hoisted(() => ({
@@ -38,12 +40,16 @@ const withFlow = (flow: GameFlowPayload | null): GameDetailEnvelope => {
 };
 const FLOW = flowJson as GameFlowPayload;
 
-function mockFetch(body: unknown, ok = true, status = 200) {
-  const fn = vi.fn<typeof fetch>().mockResolvedValue({
-    ok,
-    status,
-    json: async () => body,
-  } as Response);
+/** The detail file answers games/<id>.json; flow/<id>.json answers with `archive` (default: 404, no archive). */
+function mockFetch(body: unknown, ok = true, status = 200, archive?: { ok: boolean; status: number; body?: unknown } | 'reject') {
+  const fn = vi.fn<typeof fetch>().mockImplementation(async (input) => {
+    if (String(input).includes('/data/flow/')) {
+      if (archive === 'reject') throw new Error('network down');
+      const a = archive ?? { ok: false, status: 404 };
+      return { ok: a.ok, status: a.status, json: async () => a.body } as Response;
+    }
+    return { ok, status, json: async () => body } as Response;
+  });
   vi.stubGlobal('fetch', fn);
   return fn;
 }
@@ -56,6 +62,7 @@ const markedMapCells = () =>
 describe('RotationGameArea', () => {
   let replace: ReturnType<typeof vi.spyOn>;
   beforeEach(() => {
+    clearFlowArchiveCache();
     mockUseSearchParams.mockReturnValue(new URLSearchParams());
     window.history.replaceState(null, '', '/front-office/nba/rotations/chi?stat=net_rating#top');
     replace = vi.spyOn(window.history, 'replaceState');
@@ -86,9 +93,10 @@ describe('RotationGameArea', () => {
       `/front-office/nba/rotations/chi?stat=net_rating&game=${GAME}&tab=flow#top`,
     );
     await screen.findByTestId('game-flow-chart');
-    // Only the chosen game's file is fetched.
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    // Only the chosen game's two files are fetched: its detail file and its flow archive.
+    expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(fetchMock).toHaveBeenCalledWith(`${BASE_PATH}/data/games/${GAME}.json`);
+    expect(fetchMock).toHaveBeenCalledWith(`${BASE_PATH}/data/flow/${GAME}.json`);
 
     await user.selectOptions(picker(), 'season');
     expect(screen.queryByTestId('rotation-game-panel')).toBeNull();
@@ -288,8 +296,11 @@ describe('RotationGameArea', () => {
     fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => withFlow(FLOW) } as Response);
     await user.click(within(alert).getByRole('button', { name: 'Retry' }));
     await screen.findByTestId('game-flow-chart');
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(fetchMock.mock.calls.every(([u]) => u === `${BASE_PATH}/data/games/${GAME}.json`)).toBe(true);
+    // Detail: first try plus Retry. The flow archive: one fetch, not repeated by the detail Retry.
+    const urls = fetchMock.mock.calls.map(([u]) => String(u));
+    expect(urls.filter((u) => u === `${BASE_PATH}/data/games/${GAME}.json`)).toHaveLength(2);
+    expect(urls.filter((u) => u === `${BASE_PATH}/data/flow/${GAME}.json`)).toHaveLength(1);
+    expect(urls).toHaveLength(3);
 
     await user.selectOptions(picker(), 'season');
     await waitFor(() => expect(screen.getByTestId('rotation-map-table')).toHaveAttribute('data-view', 'season'));
@@ -328,5 +339,94 @@ describe('RotationGameArea', () => {
     await user.selectOptions(picker(), GAME);
     await screen.findByTestId('game-flow-chart');
     expect(screen.queryByTestId('rotation-map-trail-note')).toBeNull();
+  });
+
+  describe('game flow sources', () => {
+    const ARCHIVE = { ok: true, status: 200, body: archiveJson };
+
+    it('draws the chart from the saved archive when it exists, even if the detail file has no game_flow', async () => {
+      mockFetch(withFlow(null), true, 200, ARCHIVE);
+      const user = userEvent.setup();
+      render(<RotationGameArea map={chiMap} />);
+      await user.selectOptions(picker(), GAME);
+      const chart = await screen.findByTestId('game-flow-chart');
+      expect(screen.queryByTestId('game-flow-unavailable')).toBeNull();
+      expect(within(chart).getAllByTestId('game-flow-period').map((g) => g.textContent)).toEqual(['Q1', 'Q2', 'Q3', 'Q4', 'OT1']);
+      // The archive's final score is the linescore total.
+      const rows = within(screen.getByTestId('game-flow-linescore')).getAllByRole('row');
+      expect(rows).toHaveLength(3);
+    });
+
+    it('still links the map and the archive chart in both directions', async () => {
+      mockFetch(withFlow(null), true, 200, ARCHIVE);
+      const user = userEvent.setup();
+      render(<RotationGameArea map={chiMap} />);
+      await user.selectOptions(picker(), GAME);
+      const chart = await screen.findByTestId('game-flow-chart');
+      const cell = screen.getByTestId('rotation-map-table').querySelector('tbody td[data-minute="5"]')!;
+      fireEvent.mouseEnter(cell);
+      expect(screen.getByTestId('game-flow-marker')).toBeInTheDocument();
+      expect(screen.getByTestId('game-flow-live')).toHaveTextContent(/^Q1 7:00 left: CHI \d+, ATL \d+/);
+      fireEvent.mouseLeave(cell);
+      expect(screen.queryByTestId('game-flow-marker')).toBeNull();
+      fireEvent.keyDown(chart, { key: 'ArrowRight' });
+      expect(markedMapCells().length).toBeGreaterThan(0);
+    });
+
+    it('falls back to the detail file game_flow when there is no archive', async () => {
+      mockFetch(withFlow(FLOW));
+      const user = userEvent.setup();
+      render(<RotationGameArea map={chiMap} />);
+      await user.selectOptions(picker(), GAME);
+      await screen.findByTestId('game-flow-chart');
+      expect(screen.getByTestId('game-flow-summary')).toHaveTextContent('Largest ATL lead: 2');
+    });
+
+    it('shows the unavailable note only when there is neither an archive nor a detail game_flow', async () => {
+      mockFetch(withFlow(null));
+      const user = userEvent.setup();
+      render(<RotationGameArea map={chiMap} />);
+      await user.selectOptions(picker(), GAME);
+      expect(await screen.findByTestId('game-flow-unavailable')).toBeInTheDocument();
+    });
+
+    it('says a failed archive fetch failed (with Retry), not that the flow is unavailable, and recovers on retry', async () => {
+      const fetchMock = mockFetch(withFlow(null), true, 200, 'reject');
+      const user = userEvent.setup();
+      render(<RotationGameArea map={chiMap} />);
+      await user.selectOptions(picker(), GAME);
+      const alert = await screen.findByTestId('rotation-game-panel-error');
+      expect(alert).toHaveTextContent("Couldn't load this game's flow (network down)");
+      expect(screen.queryByTestId('game-flow-unavailable')).toBeNull();
+      fetchMock.mockImplementation(async (input) =>
+        String(input).includes('/data/flow/')
+          ? ({ ok: true, status: 200, json: async () => archiveJson } as Response)
+          : ({ ok: true, status: 200, json: async () => withFlow(null) } as Response),
+      );
+      await user.click(within(alert).getByRole('button', { name: 'Retry' }));
+      await screen.findByTestId('game-flow-chart');
+    });
+
+    it('shows a loading status, not the unavailable note, while the archive is in flight', async () => {
+      let release: (r: Response) => void = () => {};
+      const pending = new Promise<Response>((r) => {
+        release = r;
+      });
+      vi.stubGlobal(
+        'fetch',
+        vi.fn<typeof fetch>().mockImplementation((input) =>
+          String(input).includes('/data/flow/') ? pending : Promise.resolve({ ok: true, status: 200, json: async () => withFlow(null) } as Response),
+        ),
+      );
+      const user = userEvent.setup();
+      render(<RotationGameArea map={chiMap} />);
+      await user.selectOptions(picker(), GAME);
+      expect(await screen.findByText('Loading game flow.')).toBeInTheDocument();
+      expect(screen.queryByTestId('game-flow-unavailable')).toBeNull();
+      await act(async () => {
+        release({ ok: true, status: 200, json: async () => archiveJson } as Response);
+      });
+      await screen.findByTestId('game-flow-chart');
+    });
   });
 });
