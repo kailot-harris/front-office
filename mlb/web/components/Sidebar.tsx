@@ -241,7 +241,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ generatedAt }) => {
                   <HelpCircle className="w-3 h-3" />
                 </button>
               </div>
-              <span className="font-mono font-bold text-slate-200">4.7× ΔrGS</span>
+              <span className="font-mono font-bold text-slate-200">3.5× ΔrGS</span>
 
               {showEloExplainer && (
                 <>

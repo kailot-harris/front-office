@@ -12,7 +12,7 @@ import { DATA_SOURCES } from '@/lib/dataSources';
 export const metadata: Metadata = {
   title: 'Standings & Visualizer',
   description:
-    'Live 2026 MLB standings, 162-game win projections, and the division/wild-card race visualizer across all 30 franchises.',
+    'Final 2026 MLB standings, 162-game win projections, and the division/wild-card race visualizer across all 30 franchises.',
 };
 
 export default function HomePage() {
