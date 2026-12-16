@@ -95,7 +95,7 @@ export const ClutchClient: React.FC<ClutchClientProps> = ({ catalog }) => {
               <span className="text-xs text-slate-400 font-mono">Tom Tango Leverage Index (LI &ge; 1.50)</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-              Late-Game Shot Creation, Pressure Resilience & Firemen
+              Late-Game Hitting, Pressure Resilience & Firemen
             </h1>
             <DataFreshness generatedAt={payloadGeneratedAt(catalog)} source={DATA_SOURCES.clutch} />
             <p className="text-sm text-slate-300 max-w-2xl mt-1">

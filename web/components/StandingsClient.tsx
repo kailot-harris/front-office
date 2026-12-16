@@ -517,7 +517,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
                 <span className="text-[11px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">
                   2026 Year-End Media
                 </span>
-                <span className="text-xs text-slate-400">20 Full-Length Animated Loops</span>
+                <span className="text-xs text-slate-400">{mediaItems.length} Full-Length Animated Loops</span>
               </div>
               <h3 className="text-base font-bold text-white">Select Visualizer Animation</h3>
               <p className="text-xs text-slate-400 max-w-xl">
