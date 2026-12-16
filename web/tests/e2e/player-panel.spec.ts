@@ -205,4 +205,44 @@ test.describe('player detail panel', () => {
     await expect(panel(page)).toHaveAttribute('data-detail-kind', 'game');
     expect(new URL(page.url()).searchParams.get('game')).toBe(game!.game_id);
   });
+  test('a name in the Game flow awards card and stat lines opens the player panel; Back returns to the game (#536)', async ({ page }) => {
+    const slates = dataFile('matchups_slates.json') as { matchups: { game_id: string; is_completed: boolean; has_game_detail?: boolean }[] };
+    const game = slates.matchups.find((m) => m.is_completed && m.has_game_detail);
+    test.skip(!game, 'no finished game with a detail file');
+    await page.goto(`/matchups?game=${game!.game_id}&section=flow`, { waitUntil: 'networkidle' });
+    await expect(panel(page)).toHaveAttribute('data-detail-kind', 'game');
+    // Jump the replay to its end so the awards card (second half onward) is showing.
+    const chart = panel(page).getByTestId('flow-chart');
+    await expect(chart).toBeVisible();
+    const box = (await chart.boundingBox())!;
+    await page.mouse.click(box.x + box.width - 1, box.y + box.height / 2);
+    const stats = panel(page).getByTestId('flow-stats');
+    await expect(stats).toBeVisible();
+    const awards = panel(page).getByTestId('flow-awards');
+    test.skip((await awards.count()) === 0, 'awards card not shown for this game');
+
+    // Mouse: an awards-card name.
+    const awardName = awards.locator('button[data-player-open]').first();
+    await expect(awardName).toBeVisible();
+    const awardId = await awardName.getAttribute('data-player-open');
+    await awardName.click();
+    await expect(panel(page)).toHaveAttribute('data-detail-kind', 'player');
+    await expect(panel(page)).toHaveAttribute('data-detail-id', awardId!);
+    await page.goBack();
+    await expect(panel(page)).toHaveAttribute('data-detail-kind', 'game');
+    expect(new URL(page.url()).searchParams.get('game')).toBe(game!.game_id);
+
+    // Back returns to the game panel (its own tab choice is not kept); reopen the flow tab.
+    await page.goto(`/matchups?game=${game!.game_id}&section=flow`, { waitUntil: 'networkidle' });
+    await expect(panel(page).getByTestId('flow-stats')).toBeVisible();
+
+    // Keyboard: a stat-line name takes focus and opens on Enter.
+    const statName = panel(page).getByTestId('flow-stats').locator('button[data-player-open]').first();
+    const statId = await statName.getAttribute('data-player-open');
+    await statName.focus();
+    await expect(statName).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(panel(page)).toHaveAttribute('data-detail-kind', 'player');
+    await expect(panel(page)).toHaveAttribute('data-detail-id', statId!);
+  });
 });

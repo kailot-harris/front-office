@@ -8,6 +8,7 @@ import React, { useMemo } from 'react';
 import type { FlowArchive } from '@/lib/flow/nbaFlow';
 import { nbaStatLinesAt } from '@/lib/flow/nbaReplay';
 import { teamTotals } from '@/lib/live/boxStats';
+import { PlayerName } from '@/components/playerDetail/PlayerName';
 
 const COLS = [
   ['PTS', 'pts'],
@@ -43,7 +44,7 @@ export function NbaFlowStats({ archive, index }: { archive: FlowArchive; index: 
               <tbody className="text-slate-200">
                 {t.players.map((p) => (
                   <tr key={p.id}>
-                    <th scope="row" className="pr-2 text-left font-medium whitespace-nowrap">{p.name}</th>
+                    <th scope="row" className="pr-2 text-left font-medium whitespace-nowrap"><PlayerName id={p.id} name={p.name} /></th>
                     <td className="px-1.5 text-right">{`${p.fgm}-${p.fga}`}</td>
                     <td className="px-1.5 text-right">{`${p.tpm}-${p.tpa}`}</td>
                     <td className="px-1.5 text-right">{`${p.ftm}-${p.fta}`}</td>

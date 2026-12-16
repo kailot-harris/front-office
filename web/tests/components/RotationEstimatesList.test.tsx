@@ -144,4 +144,18 @@ describe('RotationEstimatesList', () => {
     expect(screen.getByTestId('rotation-estimates-missing')).toHaveTextContent(ROTATION_ESTIMATES_MISSING_MESSAGE);
     expect(screen.queryByRole('table')).toBeNull();
   });
+
+  // NBA_analytics#536: names stay inline here so a pair "A and B" wraps at the spaces inside a
+  // name, as before the 24 px target-size class; the target comes from padding on the inline box.
+  it('keeps the player-name links inline (they wrap) while sizing the target with padding', () => {
+    render(<RotationEstimatesList estimates={file} />);
+    const names = screen.getAllByTestId('rotation-estimate-row')[0].querySelectorAll('[data-player-open]');
+    expect(names.length).toBe(2);
+    names.forEach((n) => {
+      const cls = n.className.split(' ');
+      expect(cls).toContain('py-1.5');
+      expect(cls).not.toContain('inline-block');
+      expect(cls).not.toContain('-my-1');
+    });
+  });
 });
