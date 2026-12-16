@@ -7,7 +7,7 @@
  *
  * Player ids come from the published files at run time, so the spec follows the data.
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
@@ -193,5 +193,54 @@ test.describe('player detail panel', () => {
     await page.goBack();
     await expect(panel(page)).toHaveAttribute('data-detail-kind', 'game');
     expect(new URL(page.url()).searchParams.get('game')).toBe(detailGame!.game_id);
+  });
+  // NFL_analytics#427: a name in the Game flow tab's awards card opens the player panel.
+  test('a name in the awards card opens the player panel; Back returns to the game; Enter works from keyboard focus', async ({ page }) => {
+    // The flow archive is named by ESPN event id; the crosswalk maps the matchup's game id to it.
+    const crosswalk = (dataFile('nfl_team_crosswalk.json') as { games?: { game_id: string; espn_event_id?: string | number | null }[] }).games ?? [];
+    const eventOf = new Map(crosswalk.map((g) => [g.game_id, g.espn_event_id == null ? '' : String(g.espn_event_id)]));
+    const flowGames = week.matchups.filter(
+      (m) => m.is_completed && eventOf.get(m.game_id) && existsSync(path.join(__dirname, '..', '..', 'public', 'data', 'flow', `${eventOf.get(m.game_id)}.json`)),
+    );
+    test.skip(flowGames.length === 0, 'no finished game with a flow archive this week');
+    // Which award winners are linkable depends on the data, so take the first game whose final awards link someone.
+    let game: WeekGame | null = null;
+    let opener = panel(page).locator('[data-testid^="flow-award-"] [data-player-open]').first();
+    for (const g of flowGames.slice(0, 8)) {
+      await page.goto(`/matchups?game=${g.game_id}&section=flow`, { waitUntil: 'networkidle' });
+      const forward = panel(page).getByRole('button', { name: /^Forward one drive$/ });
+      await expect(forward).toBeVisible();
+      for (let n = 0; n < 60 && (await forward.isEnabled()); n++) await forward.click();
+      if (await panel(page).getByTestId('flow-awards').count()) {
+        opener = panel(page).locator('[data-testid^="flow-award-"] [data-player-open]').first();
+        if (await opener.count()) {
+          game = g;
+          break;
+        }
+      }
+    }
+    expect(game, 'no finished game this week has a linkable award winner').not.toBeNull();
+    const id = await opener.getAttribute('data-player-open');
+    expect(id).toMatch(/^00-\d{7}$/);
+
+    await opener.click();
+    await expect(panel(page)).toHaveAttribute('data-detail-kind', 'player');
+    await expect(panel(page)).toHaveAttribute('data-detail-id', id!);
+    await page.goBack();
+    await expect(panel(page)).toHaveAttribute('data-detail-kind', 'game');
+    expect(new URL(page.url()).searchParams.get('game')).toBe(game!.game_id);
+
+    // Keyboard: focus the name (the replay may have reset, so find it again) and press Enter.
+    const again = panel(page).getByRole('tab', { name: /Game flow/ });
+    await again.click();
+    const forward = panel(page).getByRole('button', { name: /^Forward one drive$/ });
+    await expect(forward).toBeVisible();
+    for (let n = 0; n < 60 && (await forward.isEnabled()); n++) await forward.click();
+    const name = panel(page).locator(`[data-testid^="flow-award-"] [data-player-open="${id}"]`).first();
+    await name.focus();
+    await expect(name).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(panel(page)).toHaveAttribute('data-detail-kind', 'player');
+    await expect(panel(page)).toHaveAttribute('data-detail-id', id!);
   });
 });

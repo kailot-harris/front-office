@@ -133,4 +133,32 @@ describe('Game awards card', () => {
 
     expect(screen.getByTestId('flow-awards-unavailable')).toHaveTextContent(AWARDS_UNAVAILABLE_MESSAGE);
   });
+
+  describe('player names (NFL_analytics#427)', () => {
+    const last = PLAYS.length - 1;
+    const renderWith = (map: ReadonlyMap<string, string> | null) => {
+      const archive = archiveOf(PLAYS);
+      render(createElement(GameAwardsCard, { archive, index: last, awards: awardsAt(archive, last), gsisByEspn: map }));
+    };
+
+    it('links a name that has a GSIS id, using that id (not the ESPN id)', () => {
+      renderWith(new Map([['qb', '00-0033873']]));
+      const name = screen.getAllByText('Home Passer')[0];
+      expect(name.closest('[data-player-open]')).toHaveAttribute('data-player-open', '00-0033873');
+      expect(name.closest('a')).toHaveAttribute('href', expect.stringContaining('player=00-0033873'));
+    });
+
+    it('renders a name with no match as plain text', () => {
+      renderWith(new Map([['someone-else', '00-0000001']]));
+      const name = screen.getAllByText('Home Passer')[0];
+      expect(name.closest('[data-player-open]')).toBeNull();
+      expect(name.tagName).toBe('SPAN');
+    });
+
+    it('renders plain text while the lookup has not loaded', () => {
+      renderWith(null);
+      expect(screen.getByTestId('flow-awards').querySelector('[data-player-open]')).toBeNull();
+      expect(screen.getByTestId('flow-award-offensive')).toHaveTextContent('Home Passer');
+    });
+  });
 });

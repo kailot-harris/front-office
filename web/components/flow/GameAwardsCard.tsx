@@ -20,6 +20,8 @@ import {
   type TeamSide,
 } from '@/lib/flow/awards';
 import { nflGameAwards } from '@/lib/flow/nflAwards';
+import { gsisForEspn, type EspnToGsis } from '@/lib/flow/espnToGsis';
+import { PlayerName } from '@/components/playerDetail/PlayerName';
 
 export const AWARD_LABELS = {
   offensive: 'Offensive Player of the Game',
@@ -38,12 +40,14 @@ function AwardRow({
   archive,
   emptyMessage,
   testId,
+  gsisByEspn,
 }: {
   label: string;
   leaders: AwardLeaders | null;
   archive: FlowArchive;
   emptyMessage: string;
   testId: string;
+  gsisByEspn: EspnToGsis | null;
 }) {
   return (
     <div className="flex flex-col gap-0.5" data-testid={testId}>
@@ -54,7 +58,7 @@ function AwardRow({
         <ul className="flex flex-col gap-0.5">
           {leaders.players.map((p) => (
             <li key={p.id} className="flex flex-wrap items-baseline gap-x-2 text-sm">
-              <span className="font-semibold text-white">{p.name}</span>
+              <PlayerName id={gsisForEspn(gsisByEspn, p.id)} name={p.name} className="font-semibold text-white" />
               <span className="text-xs text-slate-400">{abbrOf(archive, p.side)}</span>
               <span className="ml-auto font-semibold tabular-nums text-accent-400">{formatNetPoints(leaders.value)}</span>
             </li>
@@ -69,11 +73,14 @@ export function GameAwardsCard({
   archive,
   index,
   awards,
+  gsisByEspn = null,
 }: {
   archive: FlowArchive;
   index: number;
   /** Supplied by tests; computed from the archive otherwise. */
   awards?: GameAwards;
+  /** ESPN athlete id -> GSIS id (lib/flow/espnToGsis.ts). A name with no entry stays plain text. */
+  gsisByEspn?: EspnToGsis | null;
 }) {
   const computed = useMemo(() => awards ?? nflGameAwards(archive, index), [awards, archive, index]);
 
@@ -110,6 +117,7 @@ export function GameAwardsCard({
             archive={archive}
             emptyMessage={winnerEmpty}
             testId="flow-award-offensive"
+            gsisByEspn={gsisByEspn}
           />
           <AwardRow
             label={AWARD_LABELS.defensive}
@@ -117,6 +125,7 @@ export function GameAwardsCard({
             archive={archive}
             emptyMessage={winnerEmpty}
             testId="flow-award-defensive"
+            gsisByEspn={gsisByEspn}
           />
           <AwardRow
             label={AWARD_LABELS.impact}
@@ -124,6 +133,7 @@ export function GameAwardsCard({
             archive={archive}
             emptyMessage="No qualifying player yet."
             testId="flow-award-impact"
+            gsisByEspn={gsisByEspn}
           />
         </div>
       )}
