@@ -100,7 +100,7 @@ export default function MatchupsPage() {
       </div>
 
       <HowToReadDisclosure pageKey="matchups">
-        Past weeks: final score beside the pre-game forecast, marked hit or miss. This week: live win
+        Past weeks: final score beside the pre-game forecast, marked Correct or Upset. This week: live win
         probability. Later weeks: forecast only.
       </HowToReadDisclosure>
 

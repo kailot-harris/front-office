@@ -598,7 +598,7 @@ export const StandingsClient: React.FC<StandingsClientProps> = ({
               name="gif_elo_rank_bump"
               title="League-Wide Elo Rating and Rank Evolution"
               alt="Animated bump chart illustrating all 30 NBA teams Elo rating movements and ranking transitions across the season"
-              caption="Elo rank, week by week."
+              caption="Elo rank, day by day."
             />
             <AnimatedMediaCard
               name="gif_point_diff_race"

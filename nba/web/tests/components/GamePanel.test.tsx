@@ -1804,7 +1804,7 @@ describe('GameDetailPanel with a filled game_flow', () => {
 });
 
 describe('GameDetailPanel nightly preliminary box score note (#372)', () => {
-  it('shows "Preliminary box score, finalized overnight" when source ends in _preliminary', async () => {
+  it('shows "Preliminary box score, finalized after the next data update" when source ends in _preliminary', async () => {
     const preliminaryEnvelope: GameDetailEnvelope = {
       ...makeDetailEnvelope({ explainability: null }),
       source: 'nightly_preliminary',
@@ -1815,7 +1815,7 @@ describe('GameDetailPanel nightly preliminary box score note (#372)', () => {
     await screen.findByText('Player Box Score');
 
     expect(screen.getByTestId('preliminary-box-note')).toHaveTextContent(
-      'Preliminary box score, finalized overnight',
+      'Preliminary box score, finalized after the next data update',
     );
   });
 

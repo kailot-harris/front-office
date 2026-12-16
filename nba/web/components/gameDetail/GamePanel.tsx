@@ -373,7 +373,7 @@ export const GamePanel: React.FC<GamePanelProps> = ({ matchup, slateLabel }) => 
             data-testid="preliminary-box-note"
             className="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/30 text-xs font-sans"
           >
-            Preliminary box score, finalized overnight
+            Preliminary box score, finalized after the next data update
           </span>
         )}
       </div>
