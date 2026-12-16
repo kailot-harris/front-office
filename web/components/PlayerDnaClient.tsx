@@ -42,6 +42,9 @@ function formatBuildDate(iso: string): string {
 
 
 /** The page's one player panel (front-office#285): picking a player opens it. */
+// The profile opened first: Patrick Mahomes, by GSIS id. A name is never a key (NFL_analytics#433).
+const DEFAULT_PLAYER_GSIS_ID = '00-0033873';
+
 export default function PlayerDnaClient(props: PlayerDnaClientProps) {
   return (
     <PlayerDetailProvider>
@@ -88,7 +91,7 @@ function PlayerDnaContent({ initialProfiles, totalCount, season, throughWeek, ge
   const [selectedPos, setSelectedPos] = useState<string>('ALL');
   const [selectedTeam, setSelectedTeam] = useState<string>('ALL');
   const [selectedPlayerId, setSelectedPlayerId] = useState<string>(
-    initialProfiles.find((p) => p.playerName === 'P.Mahomes')?.playerId || initialProfiles[0]?.playerId
+    initialProfiles.find((p) => p.playerId === DEFAULT_PLAYER_GSIS_ID)?.playerId || initialProfiles[0]?.playerId
   );
   const [comparePlayerId, setComparePlayerId] = useState<string | null>(null);
   const [isCompareMode, setIsCompareMode] = useState(false);

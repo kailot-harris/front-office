@@ -109,6 +109,9 @@ export const WPA_GAMES_DIR = 'wpa_games';
  * live_season_lines.contract.test.ts.
  */
 export const LIVE_SEASON_LINES_FILE = 'live_season_lines.json';
+
+/** One full name per player, by GSIS id (NFL_analytics#433); read by usePlayerNames and checked by player_names.contract.test.ts. */
+export const PLAYER_NAMES_FILE = 'player_names.json';
 /**
  * My Teams team list (front-office#314) written by tools/build_teams_index.R
  * (Stage 14.0b2) from nfl_team_crosswalk.json. Read in the browser by the shared

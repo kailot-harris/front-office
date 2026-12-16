@@ -1300,6 +1300,22 @@ LIVE_SEASON_LINES_MIN_TOUCHES      <- 1L
 LIVE_SEASON_LINES_MIN_MATCH_RATE   <- 0.95
 
 # ------------------------------------------------------------------------------------------
+# Player names table (NFL_analytics#433)
+# ------------------------------------------------------------------------------------------
+# web/public/data/player_names.json, written by export_player_names.R: one row per player with the
+# canonical full name and the GSIS, ESPN and PFR ids. The Play Style, Momentum and rushing builders
+# read it to write full names ("Trevor Lawrence", not "T.Lawrence"). It is this stage's own strict
+# output, not a WEB_DATA_FILES member (the same way live_season_lines.json is).
+# Measured 2026-12-16 on the 2026 table: every stats player has a load_players() name, and 99.0%
+# of rows cross to an ESPN athlete id. The floors below stop the export instead of publishing a
+# table the builders cannot join; they sit under the measured rates the way
+# LIVE_SEASON_LINES_MIN_MATCH_RATE does.
+WEB_JSON_PLAYER_NAMES              <- file.path(WEB_DATA_DIR, "player_names.json")
+PLAYER_NAMES_SCHEMA_VERSION        <- 1L
+PLAYER_NAMES_MIN_ESPN_RATE         <- 0.95
+PLAYER_NAMES_MIN_STATS_RATE        <- 0.99
+
+# ------------------------------------------------------------------------------------------
 # Live WP model (#281)
 # ------------------------------------------------------------------------------------------
 # Situation-aware live win probability (score, clock, possession, down, distance, field

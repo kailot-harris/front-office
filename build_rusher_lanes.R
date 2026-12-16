@@ -231,7 +231,12 @@ rl_identity <- function(carries, season_lines_path) {
       if ("position" %in% names(sl)) out$position[hit] <- sl$position[m[hit]]
     }
   }
-  out[match(ids, out$player_id), ]
+  out <- out[match(ids, out$player_id), ]
+  # A rusher the season lines lack would keep the play-by-play short form; the names table is
+  # joined by GSIS id for those (NFL_analytics#433). Unknown ids keep the source name.
+  if (!exists("pn_apply_names")) source("export_player_names.R")
+  out$player_name <- pn_apply_names(out$player_id, out$player_name, pn_read_table(), label = "rusher_lanes")$names
+  out
 }
 
 # ------------------------------------------------------------------------------

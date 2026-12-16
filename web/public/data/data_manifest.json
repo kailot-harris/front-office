@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "sport": "nfl",
-  "generated_at": "2026-12-16T13:00:25Z",
+  "generated_at": "2026-12-16T18:19:32Z",
   "schedule_through_date": "2026-12-14",
   "datasets": {
     "clutch_leverage_metrics.json": {
@@ -163,9 +163,9 @@
     "momentum_board.json": {
       "builder": "build_momentum_board.R",
       "description": "Team form and momentum ratings (Momentum Board page).",
-      "generated_at": "2026-12-16T09:32:47Z",
+      "generated_at": "2026-12-16T18:13:38Z",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "0553e2b925f5a5e2dd0345cc5fc0bd60f3d3cbc642a51b5f9f4b80eb9ca72194",
+      "content_sha256": "5f135ee832fb85062cedf977d5ac89d9cc8d5a7530cdc123f018f17e6e944619",
       "through_date": "2026-12-14",
       "through_date_source": "payload:through_date (latest completed regular-season game on the board)",
       "static": false,
@@ -254,9 +254,9 @@
     "player_dna_profiles.json": {
       "builder": "build_player_dna_dataset.R",
       "description": "Player skill percentiles and most similar players (Player DNA & Peer Comps page).",
-      "generated_at": "2026-12-16T09:30:52Z",
+      "generated_at": "2026-12-16T18:13:19Z",
       "stamp_source": "payload:generatedAt",
-      "content_sha256": "e8a9c06fffd19cc9edebb52c49a856e83e9f909277fb164dd39303d5a43af272",
+      "content_sha256": "d950e6ff79e86614e3caeaa8f98acd0f2817d86bb0ba6812201db58ceb9ad76e",
       "through_date": "2026-12-14",
       "through_date_source": "payload:throughWeek (week -> latest completed gameday via matchups_current_week.json)",
       "static": false,
@@ -276,6 +276,19 @@
       "max_lag_days": 8,
       "lifecycle": "live",
       "coverage_note": null
+    },
+    "player_names.json": {
+      "builder": "export_player_names.R",
+      "description": "One full name per player with the GSIS, ESPN and PFR ids, so every page shows the same name.",
+      "generated_at": "2026-12-16T18:12:39Z",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "01df09c454b459f0fec2bf54f47e8360b99d0e8e34f2f2442f9d32e8888984a0",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "coverage_note": "Names table (NFL_analytics#433); carries no game date",
+      "static": false,
+      "max_lag_days": 8,
+      "lifecycle": "live"
     },
     "player_qb_profiles.json": {
       "builder": "export_web_datasets.R",

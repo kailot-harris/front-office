@@ -18,7 +18,7 @@ import { liveHomeWp } from '@/components/fo-shared/live/wp/nflLiveWp';
 import { playHomeWps } from '@/lib/live/playWp';
 import { DrivesTab } from '@/components/live/GameDetail';
 import { GameAwardsCard } from './GameAwardsCard';
-import { useEspnToGsis } from './useEspnToGsis';
+import { usePlayerNames } from '../usePlayerNames';
 import { FlowChart } from './FlowChart';
 import { ReplayControls } from './ReplayControls';
 import { useReplay } from './useReplay';
@@ -84,7 +84,8 @@ function Replay({ archive: a }: { archive: FlowArchive }) {
   const bursts = useMemo(() => nflBursts(a), [a]);
   const live = useMemo(() => archivePlaysToLive(a), [a]);
   const r = useReplay(bursts, a.plays.length);
-  const gsisByEspn = useEspnToGsis();
+  const playerNames = usePlayerNames();
+  const gsisByEspn = playerNames ? playerNames.espnToGsis : null;
   const i = r.index;
 
   const { margin, sigma } = a.wpInputs;

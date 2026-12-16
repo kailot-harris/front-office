@@ -601,6 +601,12 @@ export function HotColdTab({
   );
 }
 
+/** The full name of a quarterback the QB-change detector knows by play-text short form ("P.Mahomes"); the short form is only a match key. A name the roster does not list stays as the feed spells it. */
+function qbFullName(rosters: LiveQbRosters | null, abbr: string, short: string | null): string | null {
+  if (short === null) return null;
+  return rosters?.teams[abbr]?.qbs.find((q) => q.short === short)?.name ?? short;
+}
+
 export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, situationModel = false, wpModel = null, qbRosters = null, seasonLines = null, onQbChange, variant = 'card' }: GameDetailProps) {
   const inPanel = variant === 'panel';
   const [tab, setTab] = useState<DetailTab>('flow');
@@ -694,7 +700,7 @@ export function GameDetail({ gameId, live, homeAbbr, awayAbbr, margin, sigma, si
               data-testid={`qb-change-${abbr}`}
               className="ml-2 text-[11px] font-mono uppercase px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-300 border border-sky-500/30"
             >
-              {abbr} QB change: {state.backup} in for {state.starter}
+              {abbr} QB change: {qbFullName(qbRosters, abbr, state.backup)} in for {qbFullName(qbRosters, abbr, state.starter)}
             </span>
           ))}
         </div>
