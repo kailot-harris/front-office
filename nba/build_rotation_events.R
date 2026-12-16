@@ -20,10 +20,11 @@
 # belongs to the period's first stint). Events stamped exactly at a substitution's
 # clock sit on two stints' shared boundary, and there the feed's play order
 # decides: events logged before the substitution belong to the outgoing lineup,
-# events logged after it to the incoming one. This is what makes a free throw
-# taken after a substitution between free throws, and the rebound of its miss by
-# a player who just checked in, land on the lineup that was actually on the
-# floor. In practice the join uses each stint's first_play / last_play span of
+# events logged after it to the incoming one. Free throws are the exception
+# (NBA_analytics#525): a substitution logged between a foul and the last free
+# throw of its trip takes effect after that free throw, so the points go to the
+# lineup on the floor at the foul and the rebound of a missed last one to the new
+# lineup (apply_ft_credit_order(), stint_clock_utils.R). In practice the join uses each stint's first_play / last_play span of
 # game_play_number written by build_stint_dataset.R, which encodes exactly this
 # rule. One repair on top: when the feed logs an event on the wrong side of a
 # substitution at the same clock (an offensive-foul turnover logged after the
@@ -32,7 +33,7 @@
 # clock whose five does contain him. Substitutions made between periods are logged at the new period's opening
 # clock and apply before its first event (stint_clock_utils.R).
 #
-# Pair rule, applied after that repair: a missed shot and the rebound of that
+# Pair rule, applied after that repair: a missed field goal and the rebound of that
 # miss always land in the same stint. The ball stays live between them, so no
 # substitution can come in between; when the feed logs one (or the repair moves
 # only one of the two), the pair goes to the earlier of its two stints whose
@@ -48,6 +49,7 @@
 # positive). Its events are merged into the neighbouring stint of the same period
 # whose two lineups contain every player named in those events (the previous
 # stint first, then the next); the merged stint keeps its own lineup and clock.
+# On the reshaped feed (ft_rule) fouls are ignored in that test.
 #
 # ------------------------------------------------------------------------------
 # Event definitions
@@ -99,6 +101,14 @@ if (!exists("game_side_map")) {
     if (length(a) == 1L) dirname(normalizePath(a)) else "."
   }
   source(file.path(.here, "stint_clock_utils.R"))
+}
+
+if (!exists("pbp_has_play_order")) {
+  .here <- if (file.exists("pbp_cache_utils.R")) "." else {
+    a <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE))
+    if (length(a) == 1L) dirname(normalizePath(a)) else "."
+  }
+  source(file.path(.here, "pbp_cache_utils.R"))
 }
 
 RIM_X <- 25
@@ -191,6 +201,7 @@ classify_game_events <- function(g, side_of) {
     rebound_follows = follows,
     rebound_follows_home = follows_side,
     rebound_of = follows_play,
+    ft_rule = rep(ft_credit_applies(g), nrow(g)),
     stringsAsFactors = FALSE
   )[keep, ]
   rownames(ev) <- NULL
@@ -238,7 +249,9 @@ join_events_to_stints <- function(events, stints_game) {
                (sk$end_clock[nb] >= events$t[i] & sk$start_clock[nb] <= events$t[i])]
     for (k2 in nb) if (fits(k2, i)) { events$stint_key[i] <- sk$stint_key[k2]; break }
   }
-  # Pair rule: a missed shot and the rebound of that miss share one stint. No
+  # Pair rule: a missed field goal and the rebound of that miss share one stint.
+  # Free throws are left out: a substitution made during a trip takes effect
+  # after its last throw, so that rebound is the new lineup's. No
   # substitution can be made between a miss and its rebound (the ball stays
   # live), so a substitution logged between them, or a repair above that moved
   # only one of them, would split one possession across two lineups. The pair
@@ -246,7 +259,7 @@ join_events_to_stints <- function(events, stints_game) {
   # players and whose clock span holds both events, else to the later one; if
   # neither fits, the pair stays split and team_game_stints() reports the game.
   shot_i <- match(events$rebound_of, events$play)
-  for (r in which(!is.na(shot_i))) {
+  for (r in which(!is.na(shot_i) & (events$rebound_follows %in% "fg" | !events$ft_rule %in% TRUE))) {
     s <- shot_i[r]
     if (is.na(events$stint_key[r]) || is.na(events$stint_key[s]) ||
         events$stint_key[r] == events$stint_key[s]) next
@@ -299,6 +312,9 @@ merge_zero_length_stints <- function(sk, events, fives) {
   drop <- integer(0)
   for (z in zero) {
     evs <- events[events$stint_key %in% sk$stint_key[z], ]
+    # reshaped feed: fouls are not counted per player, so a bench technical must
+    # not decide where the free throws beside it go
+    evs <- evs[!(evs$ft_rule %in% TRUE & evs$kind %in% "foul"), ]
     same_p <- which(sk$period == sk$period[z] & !(seq_len(nrow(sk)) %in% c(zero, drop)))
     prev <- rev(same_p[same_p < z]); nxt <- same_p[same_p > z]
     cands <- c(if (length(prev)) prev[1], if (length(nxt)) nxt[1])
@@ -436,6 +452,7 @@ box_roster <- function(box_game) {
 # Event table (joined to stints) for one game. g: pbp rows; box_game: player box
 # rows; stints_game: stint_lineups rows for that game.
 game_rotation_events <- function(g, box_game, stints_game) {
+  g <- apply_ft_credit_order(g)  # same play numbers as the stints (NBA_analytics#525)
   side_of <- game_side_map(g, box_roster(box_game))
   ev <- classify_game_events(g, side_of)
   join_events_to_stints(ev, stints_game)

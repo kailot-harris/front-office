@@ -213,9 +213,10 @@ function EstimatesBody({ file }: { file: RotationEstimatesFile }) {
                   >
                     <td className="py-1.5 pr-3 text-slate-400">{i + 1}</td>
                     <td className="py-1.5 pr-3">
-                      <PlayerName id={r.player_a_id} name={r.player_a_name} />
+                      {/* Inline, so a pair wraps inside a name as it always has; py-1.5 pads the inline box to 24 px (NBA_analytics#536). */}
+                      <PlayerName id={r.player_a_id} name={r.player_a_name} className="py-1.5" />
                       {' and '}
-                      <PlayerName id={r.player_b_id} name={r.player_b_name} />
+                      <PlayerName id={r.player_b_id} name={r.player_b_name} className="py-1.5" />
                     </td>
                     <td className="py-1.5 pr-3 whitespace-nowrap" data-testid="rotation-estimate-effect">
                       {`${formatSigned(r.adjusted)} (${formatSigned(r.interval_low)} to ${formatSigned(r.interval_high)})`}

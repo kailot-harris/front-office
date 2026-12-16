@@ -60,6 +60,8 @@ suppressPackageStartupMessages({
 })
 
 source(file.path(.THIS_DIR, "config.R"), local = TRUE)
+source(file.path(.THIS_DIR, "pbp_cache_utils.R"), local = TRUE)  # pbp_has_play_order()
+source(file.path(.THIS_DIR, "stint_clock_utils.R"), local = TRUE)  # ft_credit_play_number()
 source(file.path(.THIS_DIR, "R", "clutch_dwpa.R"), local = TRUE)
 # Percentile and z-score convention ZS-1 (front-office#383): adds
 # <stat>PercentileLeague / ZLeague / PercentilePosition / ZPosition to each

@@ -105,6 +105,60 @@ pbp_cache_decision <- function(season, current_season, cache_rows, cache_max_dat
   suppressWarnings(max(as.Date(d$game_date), na.rm = TRUE))
 }
 
+# NBA_analytics#525: the reshaped release scores plays in `order_index` order while
+# game_play_number still follows the old order. A game is reordered only when
+# order_index is complete for it: present, non-missing and unique on every row.
+# Its game_play_number values are then reassigned in that order. Any other game
+# (older seasons, ESPN fallback rows, partial order_index) is left untouched.
+# Also warns, never stops, about games whose running score decreases in the order used.
+# One game's order_index is usable as play order only when it is complete and
+# unique. The free-throw crediting rule (stint_clock_utils.R) uses the same test.
+pbp_has_play_order <- function(order_index) {
+  length(order_index) > 0L && !anyNA(order_index) && !anyDuplicated(order_index)
+}
+
+pbp_apply_play_order <- function(pbp, tag = "PBP") {
+  if (is.null(pbp) || !nrow(pbp) || !all(c("game_id", "game_play_number") %in% names(pbp))) return(pbp)
+  games <- split(seq_len(nrow(pbp)), as.character(pbp$game_id))
+  perm <- seq_len(nrow(pbp))
+  play_no <- pbp$game_play_number
+  if ("order_index" %in% names(pbp)) {
+    for (rows in games) {
+      idx <- pbp$order_index[rows]
+      if (!pbp_has_play_order(idx)) next
+      perm[rows] <- rows[order(idx)]
+      old <- pbp$game_play_number[rows]
+      play_no[rows] <- if (anyNA(old) || anyDuplicated(old)) seq_along(rows) else sort(old)
+    }
+  }
+  out <- pbp
+  if (!identical(perm, seq_len(nrow(pbp)))) {
+    out <- pbp[perm, , drop = FALSE]
+    # Row subsetting drops custom attributes (the ESPN fallback ids); put them back.
+    for (a in names(attributes(pbp))) attr(out, a) <- attr(pbp, a)
+  }
+  storage.mode(play_no) <- storage.mode(pbp$game_play_number)
+  if (!identical(play_no, out$game_play_number)) out$game_play_number <- play_no
+  .pbp_warn_score_decreases(out, games, tag)
+  out
+}
+
+.pbp_warn_score_decreases <- function(pbp, games, tag) {
+  if (!all(c("home_score", "away_score") %in% names(pbp))) return(invisible(NULL))
+  drops <- function(x) { d <- diff(as.numeric(x)); !is.na(d) & d < 0 }
+  n <- vapply(games, function(rows) {
+    rows <- rows[order(pbp$game_play_number[rows])]
+    sum(drops(pbp$home_score[rows]) | drops(pbp$away_score[rows]))
+  }, numeric(1))
+  n <- n[n > 0]
+  if (length(n)) {
+    message(sprintf(">>> [WARN] [%s] running score decreases in play order in %d game(s): %s. Check the release's play ordering.",
+                    tag, length(n),
+                    paste(sprintf("%s (%d %s)", names(n), n, ifelse(n == 1, "row", "rows")), collapse = ", ")))
+  }
+  invisible(n)
+}
+
 # Load one season of play-by-play from cache_dir/<prefix>_<season>.rds,
 # applying pbp_cache_decision(). fetch_fn is called as fetch_fn(seasons = season).
 #
@@ -139,7 +193,16 @@ load_pbp_season_cached <- function(season, cache_dir, current_season, fetch_fn,
   if (decision == "cache") {
     message(sprintf(">>> [%s] Loaded season %d %s from cache (%s rows, through %s).",
                     tag, season, label, format(nrow(cached), big.mark = ","), format(cache_max)))
-    return(as.data.frame(cached))
+    out <- as.data.frame(cached)
+    ordered <- pbp_apply_play_order(out, tag)
+    if (!identical(ordered, out)) {
+      # Other stages read this file directly. Keep its time: the refresh cadence uses it.
+      mtime <- file.mtime(path)
+      saveRDS(ordered, path)
+      Sys.setFileTime(path, mtime)
+      message(sprintf(">>> [%s] Re-saved season %d %s in play order.", tag, season, label))
+    }
+    return(ordered)
   }
 
   if (decision == "refetch") {
@@ -185,8 +248,13 @@ load_pbp_season_cached <- function(season, cache_dir, current_season, fetch_fn,
     out <- espn_topup(out, ids, kind = fallback$kind, pbp_fn = fallback$pbp_fn,
                       box_fn = fallback$box_fn, tag = tag)
   }
-  if (ok || use_fallback) {
+  out <- pbp_apply_play_order(out, tag)
+  # The kept-cache path (failed refresh) must also leave an ordered file behind.
+  if (ok || use_fallback || !identical(out, as.data.frame(cached))) {
+    mtime <- file.mtime(path)
     saveRDS(out, path)
+    # A failed refresh that only reorders the cache must not look like a refresh.
+    if (!ok && !use_fallback) Sys.setFileTime(path, mtime)
     message(sprintf(">>> [%s] Saved season %d %s (%s rows, through %s).",
                     tag, season, label, format(nrow(out), big.mark = ","), format(.pbp_max_date(out))))
   }

@@ -210,6 +210,177 @@ game_side_map <- function(g, roster) {
 }
 
 # ------------------------------------------------------------------------------
+# Free-throw crediting order (NBA_analytics#525)
+# ------------------------------------------------------------------------------
+# Rule: points from free throws belong to the lineup on the floor when the foul
+# was committed (the box score's plus/minus). So a substitution logged between
+# the foul and the last free throw of its trip takes effect AFTER that free
+# throw. The rebound of a missed last free throw, and everything after it,
+# belongs to the new lineup.
+#
+# A trip runs from the foul to "N of N":
+#   * shooting, loose-ball, take, away-from-play, flagrant and clear-path fouls,
+#     and-ones ("1 of 1") and three-shot trips: the nearest foul at the same
+#     clock before the first free throw, up to the last one. Flagrant and
+#     clear-path possession needs no extra handling.
+#   * technical: from the technical foul at that clock to the technical free throw.
+# Cases left as the feed has them (the conservative reading):
+#   * no foul row at the same clock: only substitutions between the free throws move
+#   * no "N of N" row (lane violation or feed gap): nothing moves
+#   * a substitution at another clock or in another period than the last free
+#     throw: it stays, so this rule never changes anybody's minutes
+#   * a player who comes in and then acts before the trip ends (the shooter of a
+#     technical, or an injured shooter's replacement) was on the floor: that
+#     substitution stays
+#   * fouls with no free throws (double fouls, offensive fouls): nothing moves
+# Only for games whose rows all carry order_index (the reshaped feed). Older data
+# is left exactly as it was, so files built from it reproduce unchanged.
+# Used by extract_game_stints() (stints, rotation cards, pair cards), by
+# game_rotation_events() and by the clutch on-court share (R/clutch_dwpa.R).
+# Not used by game flow, momentum, win probability added or RAPM.
+
+ft_credit_applies <- function(g) {
+  # pbp_has_play_order() is in pbp_cache_utils.R; callers source both.
+  "order_index" %in% names(g) && pbp_has_play_order(g$order_index) &&
+    pbp_has_play_order(g$game_play_number)
+}
+
+# For each row of one game (already in play order), the row it must follow;
+# 0 = stays where it is.
+.ft_sub_targets <- function(g) {
+  n <- nrow(g)
+  tt <- as.character(g$type_text)
+  tt[is.na(tt)] <- ""
+  per <- as.integer(g$period_number)
+  clk <- clock_remaining_seconds(g)
+  a1 <- as.character(g$athlete_id_1); a2 <- as.character(g$athlete_id_2)
+  ft <- grepl("Free Throw", tt, fixed = TRUE)
+  tech_ft <- ft & grepl("Technical", tt, fixed = TRUE)
+  is_sub <- tt == "Substitution"
+  same_time <- function(i, j) isTRUE(per[i] == per[j] && clk[i] == clk[j])
+
+  foul_start <- function(i0) {
+    # flagrant and clear-path trips: their own foul row can sit before another
+    # trip's free throw (an and-one on the same play), so look for it by name
+    named <- if (tech_ft[i0]) NA else if (grepl("Flagrant", tt[i0])) "Flagrant Foul" else
+      if (grepl("Clear Path", tt[i0])) "Clear Path Foul" else NA
+    if (!is.na(named)) {
+      j <- i0 - 1L
+      while (j >= 1L && same_time(j, i0)) {
+        if (!ft[j] && grepl(named, tt[j], fixed = TRUE)) return(j)
+        j <- j - 1L
+      }
+    }
+    start <- i0
+    j <- i0 - 1L
+    while (j >= 1L && same_time(j, i0)) {
+      if (tech_ft[i0]) {
+        if (grepl("Technical", tt[j], fixed = TRUE) && !ft[j] && !grepl("Double", tt[j])) start <- j
+      } else {
+        if (ft[j] && !tech_ft[j]) break
+        if (!ft[j] && grepl("foul", tt[j], ignore.case = TRUE) &&
+            !grepl("Technical|Double|Offensive|Turnover", tt[j])) return(j)
+      }
+      j <- j - 1L
+    }
+    start
+  }
+
+  trips <- list()
+  open <- list()
+  for (i in which(ft)) {
+    if (tech_ft[i]) {
+      trips[[length(trips) + 1L]] <- c(foul_start(i), i)
+      next
+    }
+    class <- if (grepl("Flagrant", tt[i])) "flagrant" else if (grepl("Clear Path", tt[i])) "clear" else "plain"
+    k <- suppressWarnings(as.integer(sub(".*?([0-9]+) of ([0-9]+).*", "\\1", tt[i])))
+    of <- suppressWarnings(as.integer(sub(".*?([0-9]+) of ([0-9]+).*", "\\2", tt[i])))
+    if (is.na(k) || is.na(of)) next
+    # the shot count is part of the key: a delay technical logged as "1 of 1"
+    # in the middle of a longer trip must not replace it
+    key <- paste(class, per[i], of)
+    if (is.null(open[[key]]) || k == 1L) open[[key]] <- foul_start(i)
+    if (k == of) {
+      trips[[length(trips) + 1L]] <- c(open[[key]], i)
+      open[[key]] <- NULL
+    }
+  }
+
+  target <- integer(n)
+  for (tr in trips) {
+    end <- tr[2]
+    subs <- which(is_sub & seq_len(n) > tr[1] & seq_len(n) < end)
+    subs <- subs[vapply(subs, same_time, logical(1), j = end)]
+    if (!length(subs)) next
+    acts <- function(s) {
+      later <- which(seq_len(n) > s & seq_len(n) <= end & !is_sub & !(tt %in% NOT_ON_FLOOR_EVIDENCE))
+      !is.na(a1[s]) && a1[s] %in% a1[later]
+    }
+    stays <- subs[vapply(subs, acts, logical(1))]
+    # an earlier substitution that brought in a player a staying one takes out stays too
+    repeat {
+      more <- setdiff(subs[!is.na(a1[subs]) & a1[subs] %in% a2[stays]], stays)
+      if (!length(more)) break
+      stays <- c(stays, more)
+    }
+    move <- setdiff(subs, stays)
+    target[move] <- pmax(target[move], end)
+  }
+  # a target inside another trip (a technical during a two-shot trip) follows that trip
+  for (s in which(target > 0L)) {
+    repeat {
+      outer <- vapply(trips, function(tr) tr[1] < target[s] && target[s] < tr[2] &&
+                        same_time(s, tr[2]), logical(1))
+      if (!any(outer)) break
+      target[s] <- max(vapply(trips[outer], `[`, numeric(1), 2L))
+    }
+  }
+  target
+}
+
+# Row order (indices into g) under the crediting rule. g: one game.
+.ft_credit_rows <- function(g) {
+  base <- order(g$game_play_number)
+  if (!ft_credit_applies(g)) return(list(rows = base, moved = integer(0)))
+  target <- .ft_sub_targets(g[base, , drop = FALSE])
+  pos <- seq_along(base)
+  list(rows = base[order(ifelse(target > 0L, target + 0.5, pos), pos)],
+       moved = base[which(target > 0L)])
+}
+
+# For every row of `pbp` (any number of games), its game_play_number under the
+# crediting rule, aligned with pbp's own rows.
+ft_credit_play_number <- function(pbp) {
+  out <- pbp$game_play_number
+  games <- split(seq_len(nrow(pbp)), as.character(pbp$game_id))
+  for (idx in games) {
+    g <- as.data.frame(pbp[idx, ])
+    o <- .ft_credit_rows(g)
+    if (length(o$moved)) out[idx[o$rows]] <- sort(g$game_play_number)
+  }
+  out
+}
+
+# One game's rows in crediting order: game_play_number renumbered to match and
+# each moved substitution carrying the running score of the row now before it.
+apply_ft_credit_order <- function(g) {
+  g <- as.data.frame(g)
+  o <- .ft_credit_rows(g)
+  if (!length(o$moved)) return(g[order(g$game_play_number), ])
+  nums <- sort(g$game_play_number)
+  moved <- o$rows %in% o$moved
+  g <- g[o$rows, ]
+  for (col in intersect(c("home_score", "away_score"), names(g))) {
+    for (i in which(moved)) if (i > 1L) g[[col]][i] <- g[[col]][i - 1L]
+  }
+  g$game_play_number <- nums
+  g$ft_moved <- moved
+  rownames(g) <- NULL
+  g
+}
+
+# ------------------------------------------------------------------------------
 # Per-game stint extraction
 # ------------------------------------------------------------------------------
 # g:      one game's play-by-play rows (hoopR columns).
@@ -222,7 +393,7 @@ game_side_map <- function(g, roster) {
 # "resolution" says how each side's starting five was found per period
 # ("evidence", "carried" or "dropped", see resolve_side_starters()).
 extract_game_stints <- function(g, roster) {
-  g <- g[order(g$game_play_number), ]
+  g <- apply_ft_credit_order(g)
   n <- nrow(g)
   if (n < 10) return(NULL)
 
@@ -261,6 +432,7 @@ extract_game_stints <- function(g, roster) {
   a1 <- as.character(g$athlete_id_1)
   a2 <- as.character(g$athlete_id_2)
   play_no <- g$game_play_number
+  moved <- if ("ft_moved" %in% names(g)) g$ft_moved else logical(n)
   game_periods <- max(as.integer(g$period_number), na.rm = TRUE)
 
   # Running score is post-event, so the score entering row i is the score at i-1.
@@ -336,8 +508,13 @@ extract_game_stints <- function(g, roster) {
         st <- emit(stint_start, i - 1, t_start, t_cut)
         if (!is.null(st)) stints[[length(stints) + 1]] <- st
         # Apply every substitution in this dead-ball run before reopening.
-        j <- i
-        while (j <= last && is_sub[j]) j <- j + 1
+        j <- i + 1L
+        # A substitution moved by the free-throw rule keeps its own clock: a later
+        # one that now follows it directly starts a new run.
+        # elapsed carries a missing clock forward; isTRUE() still ends the run
+        # rather than erroring if one ever arrives missing.
+        while (j <= last && is_sub[j] &&
+               (!any(moved[i:(j - 1L)]) || isTRUE(elapsed[j] == elapsed[i]))) j <- j + 1L
         run <- i:(j - 1)
         # First as a set: each player's last move in the run decides whether he
         # ends it on or off the floor. This absorbs a feed that names the wrong

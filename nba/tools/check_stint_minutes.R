@@ -13,6 +13,7 @@ args <- commandArgs(trailingOnly = TRUE)
 path <- if (length(args) >= 1) args[[1]] else file.path("cache", "stint_lineups.rds")
 if (!file.exists(path)) stop("No stint file at ", path, "; run build_stint_dataset.R first.")
 
+source("pbp_cache_utils.R")
 source("stint_clock_utils.R")
 
 x <- readRDS(path)

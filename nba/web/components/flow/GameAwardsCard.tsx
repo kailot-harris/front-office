@@ -20,6 +20,7 @@ import {
   type TeamSide,
 } from '@/lib/flow/awards';
 import { nbaGameAwards } from '@/lib/flow/nbaAwards';
+import { PlayerName } from '@/components/playerDetail/PlayerName';
 
 export const AWARD_LABELS = {
   offensive: 'Offensive Player of the Game',
@@ -54,7 +55,7 @@ function AwardRow({
         <ul className="flex flex-col gap-0.5">
           {leaders.players.map((p) => (
             <li key={p.id} className="flex flex-wrap items-baseline gap-x-2 text-sm">
-              <span className="font-semibold text-white">{p.name}</span>
+              <PlayerName id={p.id} name={p.name} className="font-semibold text-white" />
               <span className="text-xs text-slate-400">{abbrOf(archive, p.side)}</span>
               <span className="ml-auto font-semibold tabular-nums text-accent-400">{formatNetPoints(leaders.value)}</span>
             </li>

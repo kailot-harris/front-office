@@ -1,9 +1,12 @@
 import React from 'react';
-import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { PlayerDetailHost } from '@/components/playerDetail/PlayerDetailContext';
 import { GameAwardsCard, AWARD_LABELS, NO_WINNER_MESSAGE } from '@/components/flow/GameAwardsCard';
 import { AWARDS_UNAVAILABLE_MESSAGE } from '@/lib/flow/awards';
 import type { FlowArchive, FlowPlay } from '@/lib/flow/nbaFlow';
+import type { GameAwards } from '@/lib/flow/awards';
 
 type Who = [id: string, name: string, side: 'home' | 'away' | null];
 
@@ -116,5 +119,47 @@ describe('Game awards card', () => {
 
     expect(screen.getByTestId('flow-award-offensive')).toHaveTextContent(NO_WINNER_MESSAGE);
     expect(screen.getByTestId('flow-award-impact')).not.toHaveTextContent(NO_WINNER_MESSAGE);
+  });
+});
+
+describe('Game awards card: player names (NBA_analytics#536)', () => {
+  it('links each name to the player page with the athlete id when no panel host is mounted', () => {
+    const archive = withWp();
+    render(<GameAwardsCard archive={archive} index={archive.plays.length - 1} />);
+    const link = within(screen.getByTestId('flow-award-offensive')).getByRole('link', { name: 'Home Scorer' });
+    expect(link).toHaveAttribute('data-player-open', 'a');
+    expect(link.getAttribute('href')).toMatch(/\/players\/?\?player=a$/);
+  });
+
+  it('opens the player panel from the keyboard under a host', async () => {
+    const open = vi.fn();
+    const archive = withWp();
+    render(
+      <PlayerDetailHost detail={{ target: null, open, close: () => {} }}>
+        <GameAwardsCard archive={archive} index={archive.plays.length - 1} />
+      </PlayerDetailHost>,
+    );
+    const btn = within(screen.getByTestId('flow-award-impact')).getByRole('button', { name: 'Home Scorer' });
+    btn.focus();
+    expect(btn).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    expect(open).toHaveBeenCalledWith({ kind: 'player', id: 'a' });
+    await userEvent.keyboard(' ');
+    expect(open).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows plain text for a leader with no id', () => {
+    const archive = withWp();
+    const awards: GameAwards = {
+      available: true,
+      winningSide: 'home',
+      offensive: { value: 0.1, players: [{ id: '', name: 'Unmatched Player', side: 'home', offense: 0.1, defense: 0, net: 0.1 }] },
+      defensive: null,
+      impact: null,
+    };
+    render(<GameAwardsCard archive={archive} index={archive.plays.length - 1} awards={awards} />);
+    expect(screen.getByText('Unmatched Player')).toBeInTheDocument();
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.queryByRole('button')).toBeNull();
   });
 });

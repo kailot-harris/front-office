@@ -34,6 +34,7 @@ ok <- function(desc, cond) {
 is_error <- function(expr) inherits(tryCatch(expr, error = function(e) e), "error")
 
 source(file.path(REPO_ROOT, "config.R"))
+source(file.path(REPO_ROOT, "pbp_cache_utils.R"))
 source(file.path(REPO_ROOT, "stint_clock_utils.R"))
 source(file.path(REPO_ROOT, "rotation_models.R"))
 source(file.path(REPO_ROOT, "build_rotation_cards.R"))
