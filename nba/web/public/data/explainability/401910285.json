@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910285",
-  "generated_at": "2026-12-16T07:41:23Z",
+  "generated_at": "2026-12-16T14:05:45Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 0.25,
-    "predicted_home_win_prob": 0.5083,
-    "sigma_game": 12.0803,
+    "predicted_margin": 0.18,
+    "predicted_home_win_prob": 0.5059,
+    "sigma_game": 12.1023,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -23,8 +23,8 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": -1.17,
-        "detail": "20% Shot/Fatigue blend (DAL -1.35 vs POR +4.49)"
+        "points": -1.24,
+        "detail": "20% Shot/Fatigue blend (DAL -1.33 vs POR +4.87)"
       },
       {
         "key": "embeddings",
@@ -142,8 +142,8 @@
         {
           "feature": "diff_roll_ast",
           "label": "18-Game Assists Diff",
-          "feature_value": 2.9444,
-          "z_score": 0.8971,
+          "feature_value": 3,
+          "z_score": 0.9138,
           "shap_log_odds": 0.02259,
           "shap_prob_approx": 0.0056
         },
