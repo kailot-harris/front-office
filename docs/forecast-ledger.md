@@ -125,7 +125,7 @@ For each of `mlb`, `nba`, `nfl`, `wnba`:
 The gate prints each correction it applied and the number of withdrawn
 rows per sport (`withdrawn` in the result of `checkForecastLedgers` and
 `checkSportLedger`; `countWithdrawn()` reads it from a corrections list).
-The track record page (#299) shows that count.
+The track record page (#299) showed that count; it was withdrawn on 2026-12-10, so the count is printed by the gate only until a replacement exists.
 
 `FORECAST_LEDGER_PREVIOUS_BASE` picks where the deployed ledger is read from:
 the live site by default, any other base URL, a local folder laid out as
@@ -194,7 +194,7 @@ Rules the gate enforces:
   never be corrected; such a row can only be withdrawn. A backtest row can
   never become genuine.
 - A withdrawn `(game_id, kind)` may not come back into the ledger.
-- Withdrawn rows are counted per sport and shown on the track record page.
+- Withdrawn rows are counted per sport and printed by the gate (the track record page that showed them was withdrawn 2026-12-10).
 - Both comparisons (live site and git) honor the corrections file.
 - Keep entries forever; they are the record of what changed.
 

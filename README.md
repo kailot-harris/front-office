@@ -12,10 +12,10 @@ Front Office brings four leagues into one site with <span data-count="all">69</s
 
 | League | Season status | How often it updates | Pages |
 | :--- | :--- | :--- | :---: |
-| [NFL](https://kailot-harris.github.io/front-office/nfl/) | In season | Every morning, plus evening and overnight score updates | 13 |
-| [NBA](https://kailot-harris.github.io/front-office/nba/) | In season | Every morning, plus evening and overnight score updates | 14 |
-| [WNBA](https://kailot-harris.github.io/front-office/wnba/) | Offseason | Weekly offseason report every Monday | 15 |
-| [MLB](https://kailot-harris.github.io/front-office/mlb/) | Offseason | Weekly offseason report every Monday | 14 |
+| [NFL](https://kailot-harris.github.io/front-office/nfl/) | In season | Every morning, plus score updates in the evening and again after the late games end | <span data-count="nfl">18</span> |
+| [NBA](https://kailot-harris.github.io/front-office/nba/) | In season | Every morning, plus score updates in the evening and again after the late games end | <span data-count="nba">18</span> |
+| [WNBA](https://kailot-harris.github.io/front-office/wnba/) | Offseason | Weekly offseason report every Monday | <span data-count="wnba">16</span> |
+| [MLB](https://kailot-harris.github.io/front-office/mlb/) | Offseason | Weekly offseason report every Monday | <span data-count="mlb">17</span> |
 
 Each league offers roughly the same set of tools, so once you learn one, the others feel familiar:
 
@@ -25,10 +25,11 @@ Each league offers roughly the same set of tools, so once you learn one, the oth
 - **Play Style & Similar Players.** A play style profile for each player and a list of the players whose style is most similar.
 - **Clutch.** How players perform late in close games.
 - **Shot, passing and batted-ball charts.** Where on the field or court production actually happens.
-- **Salary cap and payroll.** Team spending against each league's cap or luxury-tax rules (NFL, NBA, MLB).
+- **Salary cap and payroll.** Team spending against each league's cap or luxury-tax rules (NFL, NBA, MLB; the WNBA page is an archived snapshot).
 - **Playoff simulator.** Thousands of simulated postseasons.
 - **Model variants and accuracy.** Side-by-side model comparisons and an honest scorecard of how past forecasts held up.
-- **Offseason monitor** (WNBA, MLB). A weekly digest of confirmed signings and trades, kept separate from rumors.
+- **Offseason.** All four leagues have an offseason page. WNBA and MLB publish a weekly digest of confirmed signings and trades, kept separate from rumors; the NBA page is a frozen snapshot and the NFL page lists pending free agents, cap commitments and draft order.
+- **Live scores, game flow and your teams.** Live scores on the home page, live win probability for the NBA and NFL, game flow and replay of finished games, and a Follow button to keep your teams in front. See the Walkthrough for where each lives.
 
 Not sure where to start? The [Walkthrough](https://kailot-harris.github.io/front-office/guide/) is organized around questions you might bring to the site. [How the Models Work](https://kailot-harris.github.io/front-office/how-it-works/) explains where the numbers come from.
 
