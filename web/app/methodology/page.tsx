@@ -16,7 +16,7 @@ import { MethodologyPage, MethodologySection, MethodologyLink } from '@/componen
 import { DATA_SOURCES, generatedAtOf } from '@/lib/dataStamp';
 
 export const metadata = {
-  title: 'Methodology | NFL Front Office',
+  title: 'Methodology',
   description:
     'How the NFL projections are built: the 1,000-season simulation, the two-model blend, and notes for every feature page.',
 };

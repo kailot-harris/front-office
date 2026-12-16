@@ -5,7 +5,7 @@ import { MethodologyPage, MethodologySection } from '@/components/MethodologyNot
 import { DATA_SOURCES, generatedAtOf } from '@/lib/dataStamp';
 
 export const metadata = {
-  title: 'Model Variants Methodology | NFL Front Office',
+  title: 'Model Variants Methodology',
   description:
     'The two models in the NFL forecast blend, and how each candidate model is graded against the production forecast on the same games.',
 };

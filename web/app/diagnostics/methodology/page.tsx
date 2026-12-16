@@ -2,7 +2,7 @@ import React from 'react';
 import { MethodologyPage, MethodologySection } from '@/components/MethodologyNotes';
 
 export const metadata = {
-  title: 'Diagnostics Methodology | NFL Front Office',
+  title: 'Diagnostics Methodology',
   description: 'How the NFL Diagnostics page counts evaluation checkpoints across the weekly game slates.',
 };
 

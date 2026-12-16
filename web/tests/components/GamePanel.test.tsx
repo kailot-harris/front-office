@@ -1212,7 +1212,7 @@ describe('GameDetailPanel Component Tests (moved from the retired game modal)', 
 
     await waitFor(() => {
       expect(screen.getByTestId('preliminary-box-note')).toHaveTextContent(
-        'Preliminary box score, finalized overnight',
+        'Preliminary box score, finalized after the next data update',
       );
     });
   });
