@@ -63,9 +63,9 @@ export const GalleryClient: React.FC<GalleryClientProps> = ({ mediaItems }) => {
 
       <HowToReadDisclosure pageKey="gallery">
         Every visual here is rendered on a schedule directly from the same datasets that power
-        the rest of the site, not hand-picked or manually touched up. The one exception the
-        pipeline explicitly withholds is noted in code: a rookie-impact race that would have been
-        drawn from simulated rather than real box scores is left out until real data exists.
+        the rest of the site, not hand-picked or manually touched up. One visual is
+        deliberately left out: a rookie-impact race, because it would have been drawn from
+        simulated rather than real box scores. It will appear once real data exists.
       </HowToReadDisclosure>
 
       {/* Filter and Category Pills */}

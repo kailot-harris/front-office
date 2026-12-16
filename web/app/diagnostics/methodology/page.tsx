@@ -6,7 +6,7 @@ import { DATA_SOURCES, payloadGeneratedAt } from '@/lib/dataSources';
 export const metadata = {
   title: 'Diagnostics Methodology | NBA Quantitative Analytics',
   description:
-    'What feeds the NBA model diagnostics: genuine pre-game forecasts only, with the historical backtest reported separately.',
+    'The historical backtest behind the NBA model diagnostics: how many games it covers, its accuracy and Brier score, shown for context only.',
 };
 
 export default function DiagnosticsMethodologyPage() {

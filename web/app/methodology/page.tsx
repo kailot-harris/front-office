@@ -74,8 +74,8 @@ export default function MethodologyHubPage() {
           Each team&rsquo;s projected wins, playoff probabilities, and title probabilities come from a{' '}
           <GlossaryTerm term="Monte Carlo" /> simulation that replays the rest of the season 1,000 times across four
           independent model variants (see the Variants page for a breakout) and averages the results. The{' '}
-          <GlossaryTerm term="Elo" /> bump chart and other visuals track how that strength estimate has moved week to
-          week; switch to the Table tab for the full sortable standings.
+          <GlossaryTerm term="Elo" /> bump chart and other visuals track how that strength estimate has moved day to
+          day; switch to the Full Standings Table tab for the full sortable standings.
         </p>
       </MethodologySection>
 
