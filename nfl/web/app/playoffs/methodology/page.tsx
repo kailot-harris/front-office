@@ -4,7 +4,7 @@ import { MethodologyPage, MethodologySection } from '@/components/MethodologyNot
 import { DATA_SOURCES, generatedAtOf } from '@/lib/dataStamp';
 
 export const metadata = {
-  title: 'Playoffs Methodology | NFL Front Office',
+  title: 'Playoffs Methodology',
   description: 'The NFL tiebreaker procedure used to seed the projected playoff field, and the steps it does not model.',
 };
 

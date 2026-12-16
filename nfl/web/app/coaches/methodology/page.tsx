@@ -5,7 +5,7 @@ import { MethodologyPage, MethodologySection } from '@/components/MethodologyNot
 import { DATA_SOURCES, generatedAtOf } from '@/lib/dataStamp';
 
 export const metadata = {
-  title: 'Coaches Methodology | NFL Front Office',
+  title: 'Coaches Methodology',
   description: 'Which head coach decision tendencies the NFL Coaches page measures, and where the data comes from.',
 };
 

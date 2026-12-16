@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import { getMatchupsData, getStandingsData } from '@/lib/data';
+import { getMatchupsData, getPlayoffPicture, getStandingsData } from '@/lib/data';
 import { deriveActualTeamRecords } from '@/lib/standingsRecords';
 import { StandingsClient } from '@/components/StandingsClient';
 import { Swords, Activity, Award } from 'lucide-react';
@@ -113,7 +113,7 @@ export default function HomePage() {
             14-Team Playoff Simulator
           </h2>
           <p className="text-xs text-slate-400 leading-relaxed">
-            Provisional seeding, official NFL tiebreakers, and 1,000-trial Monte Carlo bracket advancement probabilities.
+            Provisional seeding, official NFL tiebreakers, and {getPlayoffPicture().n_simulations.toLocaleString('en-US')}-trial Monte Carlo bracket advancement probabilities.
           </p>
         </Link>
       </div>

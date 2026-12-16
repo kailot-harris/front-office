@@ -33,7 +33,7 @@ export const GLOSSARY_TERMS: GlossaryEntry[] = [
   {
     term: 'Margin σ (Sigma)',
     definition:
-      'The standard deviation of single-game score differentials around the expected margin — used to convert a projected point spread into a win probability.',
+      'The standard deviation of single-game score differentials around the expected margin — used to convert a projected margin into a win probability.',
   },
   {
     term: 'HFA / HCA',
