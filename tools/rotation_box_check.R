@@ -22,6 +22,7 @@ if (startsWith(normalizePath(out_dir, winslash = "/", mustWork = FALSE), repo))
 teams <- if (length(args) >= 2) strsplit(args[[2]], ",")[[1]] else c("NYK", "LAL")
 seasons <- if (length(args) >= 3) as.integer(strsplit(args[[3]], ",")[[1]]) else c(2027L, 2026L)
 
+source("pbp_cache_utils.R")
 source("stint_clock_utils.R")
 source("build_rotation_events.R")
 

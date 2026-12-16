@@ -186,6 +186,10 @@ compute_clutch_defensive_wpa <- function(pbp, box_df, stints_df = NULL,
   min_def_games <- thresh$min_def_games
   median_team_games <- thresh$median_team_games
 
+  # Stint play spans are numbered in free-throw crediting order (NBA_analytics#525).
+  # Carried as a column so no join is needed; only the lineup lookup reads it, the
+  # win probability swings keep play order. NA only where game_play_number is NA.
+  pbp$credit_play <- ft_credit_play_number(pbp)
   pbp_dwp <- compute_clutch_pbp_dwp(pbp)
   clutch <- pbp_dwp %>%
     dplyr::filter(
@@ -241,15 +245,15 @@ compute_clutch_defensive_wpa <- function(pbp, box_df, stints_df = NULL,
         first_play = as.numeric(.data$first_play),
         last_play = as.numeric(.data$last_play)
       )
-
     joined <- clutch %>%
-      dplyr::select("game_id", "game_play_number", "def_is_home", "dwp_def_pp", "event_dwp_pp",
+      dplyr::select("game_id", "game_play_number", "credit_play", "def_is_home", "dwp_def_pp", "event_dwp_pp",
                     "is_dreb", "is_stl", "is_blk", "is_foul", "is_off_foul",
                     "athlete_id_1", "athlete_id_2") %>%
+      dplyr::mutate(game_id = as.character(.data$game_id)) %>%
       dplyr::inner_join(st, by = c("game_id" = "game_id", "def_is_home" = "is_home"),
                         relationship = "many-to-many") %>%
-      dplyr::filter(.data$game_play_number >= .data$first_play,
-                    .data$game_play_number <= .data$last_play)
+      dplyr::filter(.data$credit_play >= .data$first_play,
+                    .data$credit_play <= .data$last_play)
 
     play_n <- joined %>% dplyr::count(.data$game_id, .data$game_play_number) %>% dplyr::filter(.data$n == 5L)
     joined_5 <- joined %>%

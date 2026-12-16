@@ -51,6 +51,7 @@ REPO_ROOT <- local({
           else getwd()
   normalizePath(file.path(base, ".."), winslash = "/", mustWork = FALSE)
 })
+source(file.path(REPO_ROOT, "pbp_cache_utils.R"))
 source(file.path(REPO_ROOT, "stint_clock_utils.R"))
 
 fx_dir <- file.path(REPO_ROOT, "tests", "fixtures")
