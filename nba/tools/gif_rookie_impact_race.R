@@ -176,12 +176,19 @@ for (f_idx in seq_along(milestone_dates)) {
   p_frame <- ggplot(accum_df, aes(x = cum_pts, y = ts_pct, color = team_clean, fill = team_clean)) +
     # Reference league average TS% band (57.5%)
     geom_hline(yintercept = 57.5, linetype = "dashed", color = NBA_COLORS$subtext, linewidth = 0.6) +
-    annotate("text", x = 150, y = 58.2, label = "League Avg TS% (57.5%)",
+    annotate("text", x = 1150, y = 58.2, label = "League Avg TS% (57.5%)",
              color = NBA_COLORS$subtext, size = 2.8, hjust = 0) +
     # Rookie bubbles sized by games played
     geom_point(aes(size = games_played), alpha = 0.85, stroke = 1.2) +
-    geom_text(aes(label = sprintf("%s\n(%d pts, %.1f%%)", athlete_display_name, round(cum_pts), ts_pct)),
-              vjust = -0.7, hjust = 0.5, color = NBA_COLORS$text, fontface = "bold", size = 2.7) +
+    # ggrepel keeps the labels apart (and off the bubbles); the fixed seed makes
+    # every render place them the same way. Every player stays labelled.
+    ggrepel::geom_text_repel(
+      aes(label = sprintf("%s\n(%d pts, %.1f%%)", athlete_display_name, round(cum_pts), ts_pct)),
+      color = NBA_COLORS$text, fontface = "bold", size = 2.7, lineheight = 0.9,
+      box.padding = 0.7, point.padding = 0.9, force = 4, force_pull = 0.4, min.segment.length = 0,
+      segment.color = NBA_COLORS$subtext, segment.size = 0.3,
+      max.overlaps = Inf, max.iter = 50000, max.time = 3, seed = 42
+    ) +
     scale_color_manual(values = team_colors, guide = "none") +
     scale_fill_manual(values = team_colors, guide = "none") +
     scale_size_continuous(range = c(3, 9), name = "Games Played") +
