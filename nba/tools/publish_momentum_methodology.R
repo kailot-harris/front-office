@@ -29,6 +29,29 @@
 
 suppressPackageStartupMessages(library(jsonlite))
 
+# Atomic writes (NBA_analytics#514). The pipeline has them from config.R; when
+# this file is loaded on its own (source() or sys.source()), load
+# R/atomic_write.R from the repo root, found from this file's own path, else
+# the working directory.
+if (!exists("write_atomic", mode = "function")) {
+  .aw_file <- local({
+    roots <- character(0)
+    for (fr in sys.frames()) {
+      # `ofile` is source()'s file; `file` is sys.source()'s.
+      for (v in c("ofile", "file")) {
+        o <- tryCatch(get(v, envir = fr, inherits = FALSE), error = function(e) NULL)
+        if (is.character(o) && length(o) == 1L && nzchar(o) && grepl("\\.R$", o, ignore.case = TRUE)) {
+          roots <- c(roots, dirname(o), dirname(dirname(o)))
+        }
+      }
+    }
+    hits <- file.path(c(roots, getwd()), "R", "atomic_write.R")
+    hits[file.exists(hits)][1]
+  })
+  if (!is.na(.aw_file)) source(.aw_file, local = TRUE)
+  rm(.aw_file)
+}
+
 MM_STUDY_REPO_PATH <- "docs/research/momentum_measures_study_results.json"
 MM_PROVENANCE_KEYS <- c("source_commit", "source_sha256", "published_at")
 
@@ -198,11 +221,15 @@ publish_momentum_methodology <- function(input_path, commit, out_path = WEB_JSON
   if (!identical(back, study)) mm_fail("output minus provenance differs from the study JSON; nothing written")
 
   dir.create(dirname(out_path), recursive = TRUE, showWarnings = FALSE)
-  tmp_out <- paste0(out_path, ".tmp")
-  con <- file(tmp_out, open = "wb")
-  writeBin(charToRaw(enc2utf8(out_txt)), con)
-  close(con)
-  if (!file.rename(tmp_out, out_path)) mm_fail("could not move %s into place", tmp_out)
+  # Shared atomic write (R/atomic_write.R, NBA_analytics#514): same bytes, but a
+  # failed write or close warning leaves the published file unchanged.
+  tryCatch(
+    write_atomic(out_path, function(tmp) {
+      con <- file(tmp, open = "wb")
+      on.exit(close(con))
+      writeBin(charToRaw(enc2utf8(out_txt)), con)
+    }, check = "json"),
+    error = function(e) mm_fail("%s", conditionMessage(e)))
   message(sprintf(">>> publish_momentum_methodology: wrote %s (%d result rows, commit %s, byte check %s)",
                   out_path, length(study$single_feature_results), commit, check))
   invisible(out_path)

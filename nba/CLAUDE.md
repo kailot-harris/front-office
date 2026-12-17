@@ -76,6 +76,14 @@ other and from the scheduled task.
 - If you change a history writer or add a history file, update `HISTORY_FILES` in
   `tools/commit_history.R` and run `tests/test_commit_history.R`.
 
+## Atomic writes; a corrupt prediction log is restored, never deleted (NBA_analytics#514)
+- New writers of `cache/` and `web/public/data/` files use `R/atomic_write.R` (loaded by `config.R`):
+  `write_rds_atomic()`, `write_json_atomic()`, `write_lines_atomic()`, `write_csv_atomic()`, or
+  `write_atomic(path, writer)`. Never `saveRDS()`/`write_json()`/`writeLines()`/`write.csv()` onto the target.
+- The prediction log is written only with `write_rds_csv_pair_atomic()` (append-only; a write that removes
+  rows on purpose passes `min_rows`). A 0-byte or unreadable log is restored from the newest good copy in
+  `<BackupRoot>/nba/<date>/`; never delete it or let it be reseeded.
+
 ## Worktrees: never link to another checkout (incident 2026-11-16)
 - Never junction, symlink or hardlink anything (`cache/`, `web/node_modules`, `renv/library`, ...) from a worktree
   into the primary checkout or any other checkout. `git worktree remove` follows the link and deletes the

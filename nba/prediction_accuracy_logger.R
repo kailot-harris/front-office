@@ -53,6 +53,10 @@ source(file.path(.THIS_DIR, "team_name_resolver.R"), local = TRUE)
 
 PRED_LOG_RDS <- if (exists("CACHE_PREDICTION_LOG")) CACHE_PREDICTION_LOG else file.path(CACHE_DIR, "prediction_accuracy_log.rds")
 PRED_LOG_CSV <- file.path(CACHE_DIR, "prediction_accuracy_log.csv")
+# Every write of the log goes through write_rds_csv_pair_atomic() /
+# write_rds_atomic() (R/atomic_write.R, loaded by config.R; NBA_analytics#514):
+# temp file, read-back check, no shrinking below the stored row count, rename.
+# None of the writes below removes rows on purpose, so none passes min_rows.
 PRED_LOG_UNRESOLVABLE_AFTER_DAYS <- 7L
 
 # Component snapshot columns captured at logging time (P2-b). Historical rows
@@ -281,8 +285,7 @@ PRED_LOG_WINNER_PROB_CUTOFF <- 0.50
   }
 
   if (changed && isTRUE(persist)) {
-    saveRDS(df, PRED_LOG_RDS)
-    utils::write.csv(df, PRED_LOG_CSV, row.names = FALSE, na = "")
+    write_rds_csv_pair_atomic(df, PRED_LOG_RDS, PRED_LOG_CSV)
   }
   df
 }
@@ -339,8 +342,7 @@ migrate_prediction_log_provenance_v3 <- function(log_df, persist = FALSE) {
   }
 
   if (isTRUE(persist) && !identical(log_df, orig_df)) {
-    saveRDS(log_df, PRED_LOG_RDS)
-    utils::write.csv(log_df, PRED_LOG_CSV, row.names = FALSE, na = "")
+    write_rds_csv_pair_atomic(log_df, PRED_LOG_RDS, PRED_LOG_CSV)
   }
   log_df
 }
@@ -609,8 +611,7 @@ migrate_prediction_log_provenance_v3 <- function(log_df, persist = FALSE) {
               sum(stale), as.character(cutoff)))
 
   if (isTRUE(persist)) {
-    saveRDS(df, PRED_LOG_RDS)
-    utils::write.csv(df, PRED_LOG_CSV, row.names = FALSE, na = "")
+    write_rds_csv_pair_atomic(df, PRED_LOG_RDS, PRED_LOG_CSV)
   }
   df
 }
@@ -623,7 +624,7 @@ seed_prediction_log <- function() {
   if (!file.exists(box_path)) {
     cat("[PREDICTION LOG] box_scores_cache.rds not found. Starting with empty log.\n")
     empty_df <- .empty_prediction_log()
-    saveRDS(empty_df, PRED_LOG_RDS)
+    write_rds_atomic(empty_df, PRED_LOG_RDS, append_only = TRUE)
     return(empty_df)
   }
 
@@ -648,7 +649,7 @@ seed_prediction_log <- function() {
 
   if (nrow(games) == 0) {
     empty_df <- .empty_prediction_log()
-    saveRDS(empty_df, PRED_LOG_RDS)
+    write_rds_atomic(empty_df, PRED_LOG_RDS, append_only = TRUE)
     return(empty_df)
   }
 
@@ -722,8 +723,7 @@ seed_prediction_log <- function() {
   ) |>
     arrange(game_date, game_id)
 
-  saveRDS(seed_df, PRED_LOG_RDS)
-  utils::write.csv(seed_df, PRED_LOG_CSV, row.names = FALSE, na = "")
+  write_rds_csv_pair_atomic(seed_df, PRED_LOG_RDS, PRED_LOG_CSV)
   cat(sprintf("[PREDICTION LOG] Seeded %d historical resolved predictions for 2025-2026 seasons.\n", nrow(seed_df)))
 
   seed_df
@@ -752,16 +752,25 @@ normalize_prediction_log_seasons <- function(df, persist = FALSE) {
   if (any(mismatch)) {
     df$season <- as.integer(ifelse(mismatch, expected, cur))
     if (isTRUE(persist)) {
-      saveRDS(df, PRED_LOG_RDS)
-      utils::write.csv(df, PRED_LOG_CSV, row.names = FALSE, na = "")
+      write_rds_csv_pair_atomic(df, PRED_LOG_RDS, PRED_LOG_CSV)
     }
   }
   df
 }
 
+# A log that exists but cannot be read (e.g. left at 0 bytes by a full disk,
+# NBA_analytics#514) is an error, never a reason to reseed: seeding would swap
+# the real pre-game rows for rows made after the games. It is not deleted or
+# overwritten here; restore it from the daily backup.
 get_prediction_log <- function() {
   df <- if (file.exists(PRED_LOG_RDS)) {
-    readRDS(PRED_LOG_RDS)
+    tryCatch(readRDS(PRED_LOG_RDS), error = function(e) {
+      stop(sprintf(paste0(
+        "[PREDICTION LOG] %s exists but cannot be read (%s). Do NOT delete or reseed it: ",
+        "restore the newest good copy from <BackupRoot>/nba/<date>/ ",
+        "(written by tools/backup_accumulated_cache.ps1) and re-run."),
+        PRED_LOG_RDS, conditionMessage(e)), call. = FALSE)
+    })
   } else {
     seed_prediction_log()
   }
@@ -876,8 +885,7 @@ get_prediction_log <- function() {
 
   res <- .upsert_predictions(existing_log, out$rows)
   if (isTRUE(persist) && (res$n_inserted > 0L || res$n_corrected > 0L)) {
-    saveRDS(res$log, PRED_LOG_RDS)
-    utils::write.csv(res$log, PRED_LOG_CSV, row.names = FALSE, na = "")
+    write_rds_csv_pair_atomic(res$log, PRED_LOG_RDS, PRED_LOG_CSV)
   }
   cat(sprintf("[PREDICTION LOG] Game-day logging inserted %d row(s).\n", res$n_inserted))
   res$log
@@ -972,8 +980,7 @@ log_todays_predictions <- function(slate = NULL, spine = NULL,
   }
 
   if (isTRUE(persist)) {
-    saveRDS(updated_log, PRED_LOG_RDS)
-    utils::write.csv(updated_log, PRED_LOG_CSV, row.names = FALSE, na = "")
+    write_rds_csv_pair_atomic(updated_log, PRED_LOG_RDS, PRED_LOG_CSV)
   }
 
   cat(sprintf(paste0(
@@ -1046,8 +1053,7 @@ reconcile_predictions <- function() {
   ) |>
     arrange(game_date, game_id)
 
-  saveRDS(updated_log, PRED_LOG_RDS)
-  utils::write.csv(updated_log, PRED_LOG_CSV, row.names = FALSE, na = "")
+  write_rds_csv_pair_atomic(updated_log, PRED_LOG_RDS, PRED_LOG_CSV)
 
   cat(sprintf("[PREDICTION LOG] Reconciled %d predictions against official box scores.\n", nrow(resolved)))
   invisible(.sweep_unresolvable(updated_log))
@@ -1085,8 +1091,7 @@ run_prediction_accuracy_logger <- function() {
   }
 
   # Re-persist to guarantee fresh mtime for run_full_pipeline's staleness check
-  saveRDS(final_log, PRED_LOG_RDS)
-  utils::write.csv(final_log, PRED_LOG_CSV, row.names = FALSE, na = "")
+  write_rds_csv_pair_atomic(final_log, PRED_LOG_RDS, PRED_LOG_CSV)
 
   invisible(final_log)
 }

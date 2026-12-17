@@ -35,6 +35,10 @@ suppressPackageStartupMessages(library(jsonlite))
 if (!exists("WEB_JSON_LEADER_METHODOLOGY") || !exists("LEADERS_STUDY_SOURCE_COMMIT")) {
   source(file.path(.LM_DIR, "config.R"), local = TRUE)
 }
+# Atomic writes (NBA_analytics#514); config.R loads them, this covers a run without it.
+if (!exists("write_atomic", mode = "function")) {
+  source(file.path(.LM_DIR, "R", "atomic_write.R"), local = TRUE)
+}
 
 `%||%` <- function(a, b) if (is.null(a)) b else a
 
@@ -367,11 +371,14 @@ build_leader_methodology <- function(
 
   txt <- jsonlite::toJSON(payload, auto_unbox = TRUE, null = "null", na = "null", digits = 6, pretty = FALSE)
   dir.create(dirname(out_path), recursive = TRUE, showWarnings = FALSE)
-  tmp <- paste0(out_path, ".tmp")
-  con <- file(tmp, open = "wb")
-  writeBin(charToRaw(enc2utf8(txt)), con)
-  close(con)
-  if (!file.rename(tmp, out_path)) lm_fail("failed to move %s into place", tmp)
+  # Shared atomic write (R/atomic_write.R, NBA_analytics#514).
+  tryCatch(
+    write_atomic(out_path, function(tmp) {
+      con <- file(tmp, open = "wb")
+      on.exit(close(con))
+      writeBin(charToRaw(enc2utf8(txt)), con)
+    }, check = "json"),
+    error = function(e) lm_fail("%s", conditionMessage(e)))
   message(sprintf(">>> build_leader_methodology: wrote %s (%d minimums, commit %s)",
                   out_path, length(minimums), substr(source_commit, 1L, 12L)))
   invisible(out_path)

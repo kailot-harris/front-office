@@ -193,7 +193,7 @@ fetch_or_cache <- function(label, cache_path, pull) {
     NULL
   })
   if (!is.null(got) && nrow(got) > 0) {
-    saveRDS(got, cache_path)
+    write_rds_atomic(got, cache_path)  # R/atomic_write.R via config.R (NBA_analytics#514)
     cat(sprintf(">>> Pulled %d rows of %s live from hoopR (cached to %s)\n",
                 nrow(got), label, basename(cache_path)))
     return(got)
@@ -559,7 +559,7 @@ team_box <- fetch_or_cache(
 tb_fallback <- espn_fallback_config("team_box")
 if (!is.null(tb_fallback) && MATCHUPS_HOOPR_SEASON == CURRENT_SEASON && nrow(team_box) > 0) {
   team_box <- espn_fallback_apply(team_box, tb_prior, tb_fallback, tag = "MATCHUPS")
-  saveRDS(team_box, tb_cache_path)
+  write_rds_atomic(team_box, tb_cache_path)
 }
 
 if (nrow(team_box) > 0) {
@@ -605,7 +605,7 @@ if (!is.null(pb_fallback) && MATCHUPS_HOOPR_SEASON == CURRENT_SEASON && nrow(pla
   # Release rows win; fallback games the release still lacks are kept, and completed
   # games after the release's last date are fetched per game.
   player_box <- espn_fallback_apply(player_box, pb_prior, pb_fallback, tag = "MATCHUPS")
-  saveRDS(player_box, pb_cache_path)
+  write_rds_atomic(player_box, pb_cache_path)
 }
 
 if (nrow(team_box) > 0) {
@@ -1097,11 +1097,11 @@ dataset <- list(
 # 7. Export
 # ------------------------------------------------------------------------------
 cat(sprintf(">>> Saving matchups cache to: %s\n", CACHE_MATCHUPS))
-saveRDS(dataset, CACHE_MATCHUPS)
+write_rds_atomic(dataset, CACHE_MATCHUPS)
 
 cat(sprintf(">>> Exporting public JSON for Next.js to: %s\n", CACHE_MATCHUPS_JSON))
-write_json(dataset, CACHE_MATCHUPS_JSON, pretty = TRUE, auto_unbox = TRUE, null = "null",
-           digits = NA)
+write_json_atomic(dataset, CACHE_MATCHUPS_JSON, pretty = TRUE, auto_unbox = TRUE, null = "null",
+                  digits = NA)
 
 cat(sprintf(paste0(
   ">>> [SUCCESS] %s season: %d games across %d weeks (%s .. %s), active week %d;\n",

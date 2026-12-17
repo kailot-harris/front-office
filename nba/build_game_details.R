@@ -13,6 +13,29 @@ suppressPackageStartupMessages({
   library(jsonlite)
 })
 
+# Atomic writes (NBA_analytics#514). The pipeline has them from config.R; when
+# this file is loaded on its own (source() or sys.source()), load
+# R/atomic_write.R from the repo root, found from this file's own path, else
+# the working directory.
+if (!exists("write_atomic", mode = "function")) {
+  .aw_file <- local({
+    roots <- character(0)
+    for (fr in sys.frames()) {
+      # `ofile` is source()'s file; `file` is sys.source()'s.
+      for (v in c("ofile", "file")) {
+        o <- tryCatch(get(v, envir = fr, inherits = FALSE), error = function(e) NULL)
+        if (is.character(o) && length(o) == 1L && nzchar(o) && grepl("\\.R$", o, ignore.case = TRUE)) {
+          roots <- c(roots, dirname(o), dirname(dirname(o)))
+        }
+      }
+    }
+    hits <- file.path(c(roots, getwd()), "R", "atomic_write.R")
+    hits[file.exists(hits)][1]
+  })
+  if (!is.na(.aw_file)) source(.aw_file, local = TRUE)
+  rm(.aw_file)
+}
+
 GAME_DETAIL_SCHEMA_VERSION <- "1.0"
 GAME_DETAIL_HCA_POINTS <- 2.40
 GAME_DETAIL_ENSEMBLE_WEIGHTS <- c(
@@ -1740,19 +1763,9 @@ write_game_json_if_changed <- function(payload, path) {
     }
   }
 
-  parent <- dirname(path)
-  if (!dir.exists(parent)) dir.create(parent, recursive = TRUE, showWarnings = FALSE)
-
-  tmp_path <- tempfile(pattern = paste0(".", basename(path), "."),
-                       tmpdir = parent, fileext = ".tmp")
-  on.exit({
-    if (file.exists(tmp_path)) unlink(tmp_path)
-  }, add = TRUE)
-
-  writeBin(charToRaw(cand_txt), tmp_path)
-  if (!isTRUE(file.rename(tmp_path, path))) {
-    stop(sprintf("Failed to atomically rename %s -> %s", tmp_path, path))
-  }
+  # Shared helper (R/atomic_write.R, NBA_analytics#514): temp file in the same
+  # folder, close warnings are errors, the JSON must read back, checked rename.
+  write_atomic(path, function(tmp) writeBin(charToRaw(cand_txt), tmp), check = "json")
   TRUE
 }
 
