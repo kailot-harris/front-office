@@ -176,7 +176,38 @@ dir.create(tmp_frame_dir, recursive = TRUE)
 
 frame_files <- character(0)
 max_wins <- max(race_df$cum_wins)
-y_max <- max(max_wins + 1L, 4L)
+
+# Axis behaviour. "follow" (default): each frame's x and y ranges end at the
+# date being shown, and ticks are chosen by rule from that range. "fixed": the
+# range is the whole data-to-date and only the ticks are sparse. Same helpers,
+# so the final frame (and the static PNG) is identical in both modes.
+AXIS_MODE <- Sys.getenv("RACE_AXIS_MODE", "follow")
+MIN_X_SPAN <- 6L   # steps; avoids an extreme zoom on the first few frames
+MIN_Y_SPAN <- 4L   # wins
+
+# Short tick text: "Nov 5"; the origin is "Start" ("Season Open" is too wide
+# to sit beside its neighbour in a 3-panel layout).
+tick_label <- function(step) {
+  vapply(step, function(k) {
+    if (k == 0L) return("Start")
+    d <- step_dates[[as.character(k)]]
+    sub(" +", " ", format(as.Date(d), "%b %e"))
+  }, character(1))
+}
+step_dates <- setNames(as.character(dates), seq_along(dates))
+
+round_up_to_tick <- function(v) as.integer(max(pretty(c(0, v), n = 5)))
+
+# Integer "pretty" breaks, about 4-6 per panel: 0,2,4.. / 0,5,10.. / 0,10,20..
+x_breaks_for <- function(x_max) {
+  b <- pretty(c(0, x_max), n = 5)
+  b <- b[b >= 0 & b <= x_max & b == round(b)]
+  as.integer(b)
+}
+y_breaks_for <- function(y_top) {
+  b <- pretty(c(0, y_top), n = 5)
+  b[b >= 0 & b <= y_top]
+}
 
 TEAM_LOGOS <- viz_logo_map(script = "tools/gif_division_standings_race.R")
 
@@ -186,20 +217,31 @@ for (s in all_steps) {
 
   cur_label <- step_labels[[as.character(s)]]
 
+  # "follow" rounds the range up to the next tick, so the grid holds still
+  # between ticks (smoother motion, much smaller GIF) and only steps outward.
+  x_top <- if (AXIS_MODE == "follow") round_up_to_tick(max(s, MIN_X_SPAN)) else max_step
+  y_top <- if (AXIS_MODE == "follow") {
+    round_up_to_tick(max(max(race_df$cum_wins[race_df$step <= s]), MIN_Y_SPAN))
+  } else max_wins
+  x_brk <- x_breaks_for(x_top)
+  x_brk <- x_brk[x_brk <= s]   # no tick for a date that has not happened
+  y_brk <- y_breaks_for(y_top)
+
   p_frame <- ggplot(frame_lines, aes(x = step, y = cum_wins, group = team, color = team)) +
     geom_line(linewidth = 1.05, alpha = 0.85) +
     geom_point(data = frame_pts, aes(x = step, y = cum_wins, fill = team),
                shape = 21, size = 3.0, color = NBA_COLORS$text, stroke = 1.0) +
     ggimage::geom_image(data = frame_pts, aes(x = step + 0.5, y = cum_wins, image = TEAM_LOGOS[team]),
                size = 0.085, by = "height", inherit.aes = FALSE) +
-    scale_x_continuous(breaks = all_steps, labels = step_labels, limits = c(-0.2, max_step + 0.95)) +
-    scale_y_continuous(breaks = seq(0, y_max, by = 2), limits = c(-0.2, y_max + 0.5)) +
+    scale_x_continuous(breaks = x_brk, labels = tick_label(x_brk),
+                       limits = c(-0.2, x_top + 0.95)) +
+    scale_y_continuous(breaks = y_brk, limits = c(-0.2, y_top + 0.9)) +
     scale_color_manual(values = team_colors, guide = "none") +
     scale_fill_manual(values = team_colors, guide = "none") +
     facet_wrap(~division, ncol = 3, scales = "fixed") +
     theme_nba_dark(base_size = 10) +
     theme(
-      axis.text.x = element_text(angle = 45, hjust = 1, size = 7.5),
+      axis.text.x = element_text(angle = 0, hjust = 0.5, size = 8),
       panel.spacing = unit(1.0, "lines")
     ) +
     labs(
