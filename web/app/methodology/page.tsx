@@ -51,8 +51,9 @@ export default function MethodologyHubPage() {
 
       <MethodologySection id="season-status" title="Season status">
         <p>
-          The fall classic concludes in Milwaukee. Postseason simulation brackets, leverage paths, and championship
-          run metrics are now locked.
+          The fall classic concludes in Milwaukee. On 16 December 2026 the season was replayed with an updated Elo
+          model, so past games&apos; percentages and the postseason and title figures changed.{' '}
+          <MethodologyLink href="/matchups/methodology/#replay">What changed</MethodologyLink>
         </p>
       </MethodologySection>
 

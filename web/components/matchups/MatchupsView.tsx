@@ -45,9 +45,10 @@ export function MatchupsView({
             </p>
             <div className="max-w-xl mt-4">
               <HowToRead pageKey="matchups">
-                Each row is one real game. The win probability on a completed game is what the{' '}
-                <GlossaryTerm term="Elo" /> model projected before first pitch, then graded against
-                what actually happened — it&apos;s never recalculated with hindsight. Games that haven&apos;t
+                Each row is one real game. The win probability on a completed game comes from the current{' '}
+                <GlossaryTerm term="Elo" /> model, replayed over the season in date order: each game uses only
+                games played before it, and is then graded against what actually happened. It is not the number
+                this site showed on the day, and it changes when the model is updated. Games that haven&apos;t
                 been played yet show a forward-looking projection from each team&apos;s current rating.
               </HowToRead>
             </div>

@@ -73,6 +73,42 @@ ships.
 A, scores slightly worse than the old model (shipped settings +15.6
 [+0.1, +31.9] x1e-4). Track the postseason split after this change.
 
+## Published 2026 data (rebuilt 2026-12-16)
+
+The 2026 season files under `web/public/data` were rebuilt with these settings
+(Elo replay 2022-2026, then the postseason simulator, accuracy governance, the
+web export and the series simulator). They are a backtest of a finished season
+under the new model, not forecasts made before the games. No record of the
+numbers the site showed before each 2026 regular-season game exists: this
+repository's history starts on 2026-10-17, and `forecast_ledger.json` holds
+only `backtest` rows (2,469, made 2026-12-08 with the previous settings),
+which this rebuild leaves unchanged. Genuine rows start when the pipeline
+next publishes forecasts for games not yet played. Regular season, 2,429
+games:
+
+| | Brier | Accuracy |
+|---|---|---|
+| Published before the rebuild (old settings) | 0.2452 | 56.44% |
+| Rebuilt (these settings) | 0.2441 | 56.77% |
+
+The 0.2452 was written by the 2026-10-31 code; today's code gives 0.2448
+for the same old-settings ratings. Unrounded, the two Elo histories give
+0.244779 (old) and 0.244132 (new) (-6.5e-4, paired
+SE 7.7e-4). The research run (MLB-Analytics#234) gave 0.24473 and 0.24396 on
+its own copy of the inputs. The postseason games are not in the Elo history,
+so this rebuild gives no postseason Brier; the research figure above stands.
+
+The site says so. The Matchups "How to read" note, the Matchups methodology
+page (section "Model update, 16 December 2026"), the game panel's note and the
+methodology hub describe the past-game percentages as the current model
+replayed in date order, not the numbers shown on the day.
+`web/tests/unit/replay-wording.test.ts` fails if the old "never recalculated"
+promise returns.
+
+A normal pipeline run does not refit Elo: `run_elo_engine()` reuses
+`cache/ratings/mlb_elo_history.rds` unless `force_refresh = TRUE`. After any
+change to a setting in the table above, rebuild with `force_refresh = TRUE`.
+
 ## Checks
 
 `tests/testthat/test-elo-ship-231.R` checks that the settings load from

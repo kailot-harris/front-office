@@ -725,7 +725,7 @@ run_web_export <- function(season = 2026, n_sims = 1000L, out_dir = file.path(ML
         name = "4-Factor Starting-Pitcher Elo",
         weight = w_elo,
         description = sprintf(
-          "Team Elo rating adjusted for Home Field (+%s Elo), rest/travel, and Tangotiger rolling starter Game Score (%s * rGS delta); ratings carry %s%% of last season's distance from average into the new season.",
+          "Season-end team Elo from the game model (home field +%s Elo, rest/travel, starter blend %s * rGS delta; ratings carry %s%% of last season's distance from average into the new season), plus 4.7 * the team's rolling Game Score above the league average, as a win rate against a 1500 team.",
           format(MLB_ELO_HOME_FIELD_ADVANTAGE), format(MLB_ELO_STARTING_PITCHER_BLEND_COEF),
           format(100 * MLB_ELO_CARRYOVER_KEPT))
       ),
@@ -1102,7 +1102,13 @@ build_matchup_slates <- function(schedule, elo_history, team_ratings, season = 2
   if (!is.na(today) && today >= min_date && today <= max_date) {
     active_week <- compute_season_week(today, anchor_monday)
   } else {
-    latest_result <- if (nrow(elo_history) > 0) {
+    # Latest completed slate game, postseason included, so a finished season
+    # opens on its last week (the World Series), not on the regular season's
+    # end (the Elo history holds regular-season games only).
+    done_dates <- m$game_date[m$is_completed %in% TRUE]
+    latest_result <- if (length(done_dates) > 0) {
+      max(as.Date(done_dates), na.rm = TRUE)
+    } else if (nrow(elo_history) > 0) {
       as.Date(substr(as.character(max(elo_history$game_date, na.rm = TRUE)), 1, 10))
     } else {
       min_date

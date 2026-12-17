@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { TeamPageLayout, type TeamPageSection } from '@/components/fo-shared/TeamPageLayout';
 import { FollowButton } from '@/components/fo-shared/FollowButton';
 import { ModelVsRealitySection } from '@/components/fo-shared/ModelVsReality';
-import { ledgerGameHref, teamModelVsReality } from '@/lib/teamModelVsReality';
+import { ledgerBacktestMadeOn, ledgerGameHref, teamModelVsReality } from '@/lib/teamModelVsReality';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import { ScheduleSection } from '@/components/teamPage/TeamScheduleSection';
@@ -278,17 +278,30 @@ export default function TeamPage({ params }: { params: { team: string } }) {
 
   // Model vs reality (front-office#300, SB-7): forecast ledger only; absent below 10 games.
   const mvr = teamModelVsReality(team);
+  const backtestMadeOn = ledgerBacktestMadeOn();
   if (mvr) {
     sections.push({
       id: 'model-vs-reality',
       title: 'Model vs reality',
       content: (
-        <ModelVsRealitySection
-          stats={mvr}
-          teamName={name}
-          gameHref={ledgerGameHref}
-          teamLabel={(t) => <TeamLink team={t}>{teamFullName(t)}</TeamLink>}
-        />
+        <>
+          <ModelVsRealitySection
+            stats={mvr}
+            teamName={name}
+            gameHref={ledgerGameHref}
+            teamLabel={(t) => <TeamLink team={t}>{teamFullName(t)}</TeamLink>}
+          />
+          {mvr.kind === 'backtest' && backtestMadeOn ? (
+            <p className="mt-3 text-xs text-slate-400" data-testid="model-vs-reality-backtest-note">
+              This backtest was made on {backtestMadeOn} with the model settings in use then. The Matchups page shows
+              the current model replayed over the season, so a game&apos;s percentage there can differ from the one
+              here.{' '}
+              <Link href="/matchups/methodology/#replay" className="text-indigo-400 underline">
+                What changed
+              </Link>
+            </p>
+          ) : null}
+        </>
       ),
     });
   }

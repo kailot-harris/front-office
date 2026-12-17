@@ -142,7 +142,7 @@ const pct = (p: number): string => `${(p * 100).toFixed(1)}%`;
 const BASIS_COPY: Record<ProjectionSource, { label: string; note: string }> = {
   walk_forward: {
     label: 'Pre-game',
-    note: 'The Elo model’s probability before first pitch, never recalculated afterwards.',
+    note: 'From the current Elo model replayed over the season, using only games before this one. It can differ from the number shown on the day.',
   },
   current_elo: {
     label: 'Current Elo',

@@ -370,7 +370,7 @@ export const MatchupsClient: React.FC<MatchupsClientProps> = ({ index, initialMa
                   {gradedStats.correct} / {gradedStats.total} correct ({gradedStats.accuracy}%)
                 </span>
                 <span className="text-[11px] font-mono text-slate-400">
-                  Walk-forward pre-game forecasts
+                  Current model, replayed game by game
                 </span>
               </div>
             </div>

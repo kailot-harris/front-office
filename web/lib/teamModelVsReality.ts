@@ -30,3 +30,22 @@ export function teamModelVsReality(team: string, ledger: ForecastLedger | null =
 
 /** The game's detail panel on the Matchups page, the same link the team schedule uses (game_pk). */
 export const ledgerGameHref = (gameId: string): string => `/matchups?game=${encodeURIComponent(gameId)}`;
+
+/**
+ * Day the ledger's newest backtest row was made ("8 December 2026"), or null without one.
+ * The team page says so under a backtest "Model vs reality" section, because the Matchups page
+ * may show a later replay of the same games (MLB-Analytics#299).
+ */
+export function ledgerBacktestMadeOn(ledger: ForecastLedger | null = readForecastLedger()): string | null {
+  const stamps = (ledger?.rows ?? [])
+    .filter((r) => r.kind === 'backtest' && typeof r.forecast_generated_at === 'string')
+    .map((r) => Date.parse(r.forecast_generated_at))
+    .filter((t) => Number.isFinite(t));
+  if (stamps.length === 0) return null;
+  return new Date(Math.max(...stamps)).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
