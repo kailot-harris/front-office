@@ -166,7 +166,7 @@ for (s in all_steps) {
                shape = 21, size = 3.6, color = NBA_COLORS$text, stroke = 1.1) +
     ggimage::geom_image(data = frame_pts, aes(x = step + 0.38, y = cum_diff, image = TEAM_LOGOS[team]),
                size = 0.036, by = "height", inherit.aes = FALSE) +
-    scale_x_continuous(breaks = all_steps, labels = step_labels, limits = c(-0.3, max_step + 0.85)) +
+    scale_x_continuous(breaks = function(lim) { b <- pretty(lim, n = 5); b[b %in% all_steps] }, labels = function(b) unname(step_labels[as.character(b)]), limits = c(-0.3, max_step + 0.85)) +
     scale_y_continuous(limits = c(y_min, y_max)) +
     scale_color_manual(values = team_colors, guide = "none") +
     scale_fill_manual(values = team_colors, guide = "none") +
