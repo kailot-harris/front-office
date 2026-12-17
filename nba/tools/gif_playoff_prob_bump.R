@@ -156,7 +156,7 @@ step_labels_map <- timeline_df %>%
 step_labels <- setNames(step_labels_map$date_label, step_labels_map$step)
 
 team_colors <- setNames(
-  vapply(target_teams, function(tm) get_nba_team_color(tm, "primary"), FUN.VALUE = character(1)),
+  vapply(target_teams, function(tm) get_nba_team_color_readable(tm), FUN.VALUE = character(1)),
   target_teams
 )
 
@@ -214,8 +214,8 @@ for (s in all_steps) {
       labels = scales::percent_format(accuracy = 1)
     ) +
     scale_x_continuous(
-      breaks = all_steps,
-      labels = step_labels,
+      breaks = function(lim) { b <- pretty(lim, n = 5); b[b %in% all_steps] },
+      labels = function(b) unname(step_labels[as.character(b)]),
       limits = c(-0.3, max_step + 1.25)
     ) +
     scale_color_manual(values = team_colors, guide = "none") +

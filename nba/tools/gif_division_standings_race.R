@@ -159,7 +159,7 @@ step_labels_map <- race_df %>%
 step_labels <- setNames(step_labels_map$date_label, step_labels_map$step)
 
 team_colors <- setNames(
-  vapply(all_teams, function(tm) get_nba_team_color(tm, "primary"), FUN.VALUE = character(1)),
+  vapply(all_teams, function(tm) get_nba_team_color_readable(tm), FUN.VALUE = character(1)),
   all_teams
 )
 

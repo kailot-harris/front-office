@@ -141,7 +141,7 @@ race_df <- bind_rows(race_history)
 active_steps <- sort(unique(race_df$step))
 
 team_colors <- setNames(
-  vapply(all_teams, function(tm) get_nba_team_color(tm, "primary"), FUN.VALUE = character(1)),
+  vapply(all_teams, function(tm) get_nba_team_color_readable(tm), FUN.VALUE = character(1)),
   all_teams
 )
 
