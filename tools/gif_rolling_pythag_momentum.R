@@ -173,7 +173,9 @@ generate_gif_rolling_pythag_momentum <- function(season = 2026,
       mlbplotR::geom_mlb_logos(
         data = head_data,
         aes(x = game_num, y = rolling_pythag, team_abbr = team_abbr),
-        width = 0.16,
+        # 0.16 of the panel width made the five logos of a division overlap
+        # and spill past the right edge; 0.085 keeps them apart and inside.
+        width = 0.085,
         # Logos keep the team's own colours: without this they inherit
         # color = division, which geom_mlb_logos() applies as a tint.
         inherit.aes = FALSE
@@ -186,7 +188,7 @@ generate_gif_rolling_pythag_momentum <- function(season = 2026,
         breaks = c(0.300, 0.500, 0.700)
       ) +
       scale_x_continuous(
-        limits = c(1, 165),
+        limits = c(1, 180),
         breaks = c(40, 80, 120, 160)
       ) +
       theme_mlb_dark(base_size = 11) +
