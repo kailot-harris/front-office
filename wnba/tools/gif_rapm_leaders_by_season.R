@@ -134,7 +134,7 @@ if (nrow(leaders_by_season) == 0) {
 
 x_max <- max(leaders_by_season$total_rapm, na.rm = TRUE) * 1.15
 unique_teams <- unique(leaders_by_season$team_abbr)
-team_colors <- setNames(vapply(unique_teams, function(tm) get_wnba_team_color(tm, "primary"), character(1)), unique_teams)
+team_colors <- setNames(vapply(unique_teams, function(tm) get_wnba_team_color_readable(tm), character(1)), unique_teams)
 
 # ------------------------------------------------------------------------------
 # 3. One frame per season, chronological order (2019 -> most recent).

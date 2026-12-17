@@ -222,7 +222,7 @@ y_min <- min(race_df$cum_diff) - 8
 y_max <- max(race_df$cum_diff) + 8
 
 team_colors <- setNames(
-  vapply(teams_in_data, function(tm) get_wnba_team_color(tm, "primary"), FUN.VALUE = character(1)),
+  vapply(teams_in_data, function(tm) get_wnba_team_color_readable(tm), FUN.VALUE = character(1)),
   teams_in_data
 )
 

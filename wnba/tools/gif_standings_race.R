@@ -227,7 +227,7 @@ y_min <- 0
 y_max <- max(race_df$cum_wins) + 2
 
 team_colors <- setNames(
-  vapply(teams_in_data, function(tm) get_wnba_team_color(tm, "primary"), FUN.VALUE = character(1)),
+  vapply(teams_in_data, function(tm) get_wnba_team_color_readable(tm), FUN.VALUE = character(1)),
   teams_in_data
 )
 

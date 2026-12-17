@@ -242,6 +242,54 @@ get_wnba_team_color <- function(team, type = c("primary", "secondary", "accent")
 }
 
 # ------------------------------------------------------------------------------
+# 5b. Readable team colors on the dark chart background
+# ------------------------------------------------------------------------------
+# Official primaries such as navy, maroon or black nearly vanish on the dark
+# plot background (WCAG contrast under 2:1). readable_team_color() keeps a
+# color that already reads (>= min_contrast against every background given),
+# otherwise it either lifts the primary toward white by the smallest amount that
+# reads, or -- when the lift would wash the hue out (> max_lift) and the
+# secondary reads comfortably -- switches to the secondary.
+wcag_contrast_ratio <- function(fg, bg) {
+  lum <- function(hex) {
+    rgb <- grDevices::col2rgb(hex) / 255
+    lin <- ifelse(rgb <= 0.03928, rgb / 12.92, ((rgb + 0.055) / 1.055)^2.4)
+    as.numeric(c(0.2126, 0.7152, 0.0722) %*% lin)
+  }
+  l1 <- lum(fg); l2 <- lum(bg)
+  (max(l1, l2) + 0.05) / (min(l1, l2) + 0.05)
+}
+
+readable_team_color <- function(primary, secondary = NA_character_,
+                                bg = c(WNBA_COLORS$bg, WNBA_COLORS$panel),
+                                min_contrast = 3, max_lift = 0.30,
+                                secondary_contrast = 4.5) {
+  worst <- function(col) min(vapply(bg, function(b) wcag_contrast_ratio(col, b), numeric(1)))
+  mix_white <- function(col, t) {
+    rgb <- grDevices::col2rgb(col)[, 1]
+    out <- round(rgb + (255 - rgb) * t)
+    grDevices::rgb(out[1], out[2], out[3], maxColorValue = 255)
+  }
+  one <- function(p, s) {
+    if (worst(p) >= min_contrast) return(toupper(p))
+    lift <- NA_real_
+    for (t in seq(0, 1, by = 0.01)) {
+      if (worst(mix_white(p, t)) >= min_contrast) { lift <- t; break }
+    }
+    if (!is.na(s) && lift > max_lift && worst(s) >= secondary_contrast) return(toupper(s))
+    mix_white(p, lift)
+  }
+  if (length(secondary) == 1L && length(primary) > 1L) secondary <- rep(secondary, length(primary))
+  unname(mapply(one, primary, secondary, USE.NAMES = FALSE))
+}
+
+get_wnba_team_color_readable <- function(team) {
+  readable_team_color(get_wnba_team_color(team, "primary"),
+                      get_wnba_team_color(team, "secondary"),
+                      bg = c(WNBA_COLORS$bg, WNBA_COLORS$panel))
+}
+
+# ------------------------------------------------------------------------------
 # 5. Team Logo Resolution Helpers
 # ------------------------------------------------------------------------------
 # ESPN WNBA team logo slugs. Default is tolower(abbr); only the entries below
