@@ -190,13 +190,18 @@ for (s in all_steps) {
 
   p_frame <- ggplot(revealed_df, aes(x = step, y = team, fill = elo)) +
     geom_tile(color = NBA_COLORS$panel, linewidth = 0.5) +
-    geom_text(aes(label = round(elo)), color = NBA_COLORS$text, size = 2.4, fontface = "bold") +
+    # Cells are about 10 px wide, too small for a number. The colour carries
+    # the history; the current rating is printed once per team, right of the grid.
+    geom_text(data = dplyr::filter(revealed_df, step == s),
+              aes(x = max_step + 0.9, y = team, label = round(elo)),
+              hjust = 0, color = NBA_COLORS$text, size = 2.6, fontface = "bold",
+              inherit.aes = FALSE) +
     ggimage::geom_image(data = dplyr::distinct(full_elo_df, team), aes(x = -1.05, y = team, image = TEAM_LOGOS[as.character(team)]),
                         size = 0.027, by = "height", inherit.aes = FALSE) +
     scale_x_continuous(
       breaks = function(lim) { b <- pretty(lim, n = 5); b[b %in% all_steps] },
       labels = function(b) unname(step_labels[as.character(b)]),
-      limits = c(-1.6, max_step + 0.5),
+      limits = c(-1.6, max_step + 5),
       expand = c(0, 0)
     ) +
     scale_fill_gradient2(
