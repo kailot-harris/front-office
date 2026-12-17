@@ -349,7 +349,7 @@ for (k in seq_along(frame_steps)) {
 # ------------------------------------------------------------------------------
 all_abbrs <- unique(c(series_meta$team_a_abb, series_meta$team_b_abb))
 team_colors <- setNames(
-  vapply(all_abbrs, function(ab) get_wnba_team_color(ab, "primary"), FUN.VALUE = character(1)),
+  vapply(all_abbrs, function(ab) get_wnba_team_color_readable(ab), FUN.VALUE = character(1)),
   all_abbrs
 )
 

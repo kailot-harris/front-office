@@ -235,7 +235,7 @@ step_labels_map <- hist_df |> distinct(week, week_label) |> arrange(week)
 step_labels <- setNames(step_labels_map$week_label, as.character(step_labels_map$week))
 
 team_colors <- setNames(
-  vapply(all_teams, function(tm) get_wnba_team_color(tm, "primary"), FUN.VALUE = character(1)),
+  vapply(all_teams, function(tm) get_wnba_team_color_readable(tm), FUN.VALUE = character(1)),
   all_teams
 )
 
@@ -263,7 +263,7 @@ for (s in steps) {
     scale_color_manual(values = team_colors, guide = "none") +
     scale_fill_manual(values = team_colors, guide = "none") +
     theme_wnba_dark() +
-    theme(axis.text.x = element_text(angle = 40, hjust = 1)) +
+    theme(axis.text.x = element_text(angle = 0, hjust = 0.5)) +
     labs(
       title    = sprintf("WNBA Elo Rank Bump Race (%s)", CURRENT_SEASON),
       subtitle = sprintf("Weekly team power trajectory through %s (Rank 1 = Highest Elo)", cur_label),

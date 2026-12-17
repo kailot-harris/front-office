@@ -148,7 +148,7 @@ x_max <- max(leaders_df$rating) + 1.2
 lambda_txt <- if ("lambda" %in% names(leaders_df)) format(leaders_df$lambda[1], big.mark = ",") else NA
 
 unique_teams <- unique(leaders_df$team_abbr)
-team_colors <- sapply(unique_teams, function(tm) get_wnba_team_color(tm, "primary"))
+team_colors <- sapply(unique_teams, function(tm) get_wnba_team_color_readable(tm))
 
 # ------------------------------------------------------------------------------
 # 3. Build one frame per rank reveal (10th -> 1st), reusing
