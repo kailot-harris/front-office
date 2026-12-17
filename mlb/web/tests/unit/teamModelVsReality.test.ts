@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { getTeamCodes } from '@/lib/teamPageData';
-import { ledgerGameHref, readForecastLedger, teamModelVsReality } from '@/lib/teamModelVsReality';
+import { ledgerBacktestMadeOn, ledgerGameHref, readForecastLedger, teamModelVsReality } from '@/lib/teamModelVsReality';
 import { MODEL_VS_REALITY_MIN_GAMES, resolvedRows } from '@/components/fo-shared/ledgerStats';
 import { modelVsRealityKindLabel } from '@/components/fo-shared/ModelVsReality';
 
@@ -62,5 +62,13 @@ describe('team page Model vs reality', () => {
 
   it('links misses to the Matchups game detail, like the team schedule', () => {
     expect(ledgerGameHref('823244')).toBe('/matchups?game=823244');
+  });
+
+  it('names the day the newest backtest row was made, and null without backtest rows', () => {
+    const row = (kind: 'genuine' | 'backtest', at: string) => ({ ...ledger!.rows[0], kind, forecast_generated_at: at });
+    const l = (rows: ReturnType<typeof row>[]) => ({ ...ledger!, rows });
+    expect(ledgerBacktestMadeOn(l([row('backtest', '2026-12-07T10:00:00Z'), row('backtest', '2026-12-08T23:30:00Z')]))).toBe('8 December 2026');
+    expect(ledgerBacktestMadeOn(l([row('genuine', '2026-12-08T23:30:00Z')]))).toBeNull();
+    expect(ledgerBacktestMadeOn(null)).toBeNull();
   });
 });

@@ -10,8 +10,12 @@ import fixture from '../fixtures/mlb-scoreboard-20261030.json';
  * live-config.json are routed, any other ESPN request is aborted, and the clock is installed at
  * the tracked game's first pitch.
  *
- * The tracked game is game_pk 849801, TB @ MIL on 2026-10-30, still "Scheduled" in the published
- * matchups/week-32.json with home_win_prob 0.5737, so the committed pick is MIL.
+ * The tracked game is game_pk 849801, TB @ MIL on 2026-10-30, "Scheduled" with home_win_prob
+ * 0.5737 (so the committed pick is MIL) in the recorded slate
+ * tests/fixtures/mlb-matchups-week32-20261030.json. The pages under test are the real Matchups
+ * body and team schedule section rendered from that slate by the test-only fixture pages in
+ * app/e2e-fixtures/live-cards/ (served by the FO_E2E_FIXTURES=1 server), so the spec does not
+ * depend on the published data still holding an unplayed game: after the season, it holds none.
  * The projects (light, dark) run every test in both colour schemes; each test runs at desktop
  * and at 375 px.
  */
@@ -19,6 +23,11 @@ const GAME = { id: '849801', home: 'MIL', away: 'TB', pick: 'MIL' };
 const START = new Date('2026-10-31T00:08:00Z'); // 20:08 ET on 2026-10-30
 const ESPN_SCOREBOARD = 'https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard**';
 type Phase = 'pre' | 'in' | 'post';
+
+// Test-only fixture pages (front-office#382 pattern); only the FO_E2E_FIXTURES=1 server serves them.
+const FIXTURE_BASE = process.env.E2E_FIXTURE_BASE_URL;
+const MATCHUPS_URL = `${FIXTURE_BASE}/e2e-fixtures/live-cards/matchups/`;
+const TEAM_URL = `${FIXTURE_BASE}/e2e-fixtures/live-cards/team/`;
 
 const VIEWPORTS = [
   { name: 'desktop', width: 1280, height: 900 },
@@ -50,12 +59,13 @@ async function expectNoSeriousAxe(page: Page, selector: string) {
 const seasonRecord = (page: Page) => page.getByText('Season Record').locator('..').innerText();
 
 test.describe('MLB live cards (front-office#351)', () => {
+  test.skip(!FIXTURE_BASE, 'E2E_FIXTURE_BASE_URL is set by playwright.config.ts (fixture server)');
   for (const vp of VIEWPORTS) {
     test(`a Today card goes scheduled -> live -> final without a reload (${vp.name})`, async ({ page }) => {
       test.setTimeout(120_000);
       await page.setViewportSize({ width: vp.width, height: vp.height });
       const feed = await setUp(page, 'pre');
-      await page.goto('/matchups/', { waitUntil: 'domcontentloaded' });
+      await page.goto(MATCHUPS_URL, { waitUntil: 'domcontentloaded' });
       // A reload would wipe this marker.
       await page.evaluate(() => ((window as unknown as { __liveCardsNoReload?: boolean }).__liveCardsNoReload = true));
       const card = page.locator(`[data-testid="matchups-live-game"][data-game-id="${GAME.id}"]`);
@@ -91,7 +101,7 @@ test.describe('MLB live cards (front-office#351)', () => {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await setUp(page, 'post');
 
-      await page.goto(`/matchups/?game=${GAME.id}`, { waitUntil: 'domcontentloaded' });
+      await page.goto(`${MATCHUPS_URL}?game=${GAME.id}`, { waitUntil: 'domcontentloaded' });
       const panelRow = page.locator(`[data-testid="game-panel-live-game"][data-game-id="${GAME.id}"]`);
       await expect(panelRow).toHaveAttribute('data-card-phase', 'final-unpublished');
       await expect(panelRow).toContainText(`${GAME.away} 3 @ ${GAME.home} 4`);
@@ -101,7 +111,7 @@ test.describe('MLB live cards (front-office#351)', () => {
       await expect(page.getByTestId('game-panel-status')).toHaveText('Scheduled');
       await expectNoSeriousAxe(page, '[data-testid="game-panel"]');
 
-      await page.goto(`/teams/${GAME.home}/`, { waitUntil: 'domcontentloaded' });
+      await page.goto(TEAM_URL, { waitUntil: 'domcontentloaded' });
       const teamRow = page.locator(`[data-testid="team-live-results-game"][data-game-id="${GAME.id}"]`);
       await expect(teamRow).toHaveAttribute('data-card-phase', 'final-unpublished');
       await expect(teamRow).toContainText('Final, not yet in season totals');
@@ -114,13 +124,13 @@ test.describe('MLB live cards (front-office#351)', () => {
     test(`a failing feed leaves the published data with "Live scores unavailable" (${vp.name})`, async ({ page }) => {
       await page.setViewportSize({ width: vp.width, height: vp.height });
       await setUp(page, 'fail');
-      await page.goto('/matchups/', { waitUntil: 'domcontentloaded' });
+      await page.goto(MATCHUPS_URL, { waitUntil: 'domcontentloaded' });
       await expect(page.getByTestId('matchups-live-unavailable')).toHaveText('Live scores unavailable; showing last published results');
       await expect(page.getByTestId('matchups-live-game')).toHaveCount(0);
       await expect(page.getByText('Season Record')).toBeVisible();
       await expectNoSeriousAxe(page, '[data-testid="matchups-live-unavailable"]');
 
-      await page.goto(`/teams/${GAME.home}/`, { waitUntil: 'domcontentloaded' });
+      await page.goto(TEAM_URL, { waitUntil: 'domcontentloaded' });
       await expect(page.getByTestId('team-live-results-unavailable')).toHaveText('Live scores unavailable; showing last published results');
       await expect(page.locator(`[data-testid="team-schedule-game"][data-game-id="${GAME.id}"]`)).toBeVisible();
     });

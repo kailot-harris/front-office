@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "sport": "mlb",
-  "generated_at": "2026-12-16T12:01:15Z",
-  "schedule_through_date": "2026-10-24",
+  "generated_at": "2026-12-16T19:55:08Z",
+  "schedule_through_date": "2026-10-28",
   "datasets": [
     {
       "file": "cbt_payroll_sheet.json",
@@ -88,9 +88,9 @@
     },
     {
       "file": "matchups_index.json",
-      "generated_at": "2026-12-04T21:24:58Z",
+      "generated_at": "2026-12-16T19:54:47Z",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "1681d2371de33d70fa906cc659a3527b487d0f2db1a33b2cdd9c71b5401aa628",
+      "content_sha256": "5e1b44a97ed2737825517af51d3682fccbb97045b38f5663d1d2c3c47affa7fe",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "description": "Index of game matchup files by week, with the model's pick accuracy so far (Matchups page).",
@@ -100,9 +100,9 @@
       "builder": "tools/write_data_manifest.R",
       "lifecycle": "season_final",
       "season": 2026,
-      "final_through_date": "2026-10-24",
-      "frozen_sha256": "1681d2371de33d70fa906cc659a3527b487d0f2db1a33b2cdd9c71b5401aa628",
-      "frozen_at": "2026-12-04T21:25:54Z"
+      "final_through_date": "2026-10-28",
+      "frozen_sha256": "93525a848fad548fb2a3b4fb0cf16341c114f37466e85f74c0cb2d36cfaba791",
+      "frozen_at": "2026-12-16T19:55:02Z"
     },
     {
       "file": "offseason_monitor.json",
@@ -156,9 +156,9 @@
     },
     {
       "file": "playoff_series_matchups.json",
-      "generated_at": "2026-10-31T13:01:42Z",
+      "generated_at": "2026-12-16T19:50:23Z",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "1bfa412f4f35f8ed05584d847fe99a46b99c293d76033d744bf36da8bd509ccc",
+      "content_sha256": "865b1e7d05613d22e9f5d2a6fe6c3df3ef7f0156e26242397d10f1209c41ab49",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "description": "Playoff series matchups and simulated series outcomes (Playoff Simulator page).",
@@ -168,15 +168,15 @@
       "builder": "tools/write_data_manifest.R",
       "lifecycle": "season_final",
       "season": 2026,
-      "final_through_date": "2026-10-24",
-      "frozen_sha256": "9a1bfbc47a1c5aaa9a622474e1a533b2d6b58a44d8aa5ad5f48f51e354ce869e",
-      "frozen_at": "2026-11-24T14:03:01Z"
+      "final_through_date": "2026-10-28",
+      "frozen_sha256": "672663e68513dede60893f2eb51ecf485de9ec74774264fce11054eea307ce69",
+      "frozen_at": "2026-12-16T19:55:02Z"
     },
     {
       "file": "projections_diagnostics.json",
-      "generated_at": "2026-12-04T21:20:29Z",
+      "generated_at": "2026-12-16T19:54:39Z",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "4c05e4bb590f4ae955b40d0404b97d6317f92b1373dabf1c6b947003420348fc",
+      "content_sha256": "e36cf862447136a59d0617efd54d8377cb09849f4b3e1ede8882a7846c65648f",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "description": "Forecast accuracy grading against actual results (Diagnostics page).",
@@ -186,15 +186,15 @@
       "builder": "tools/write_data_manifest.R",
       "lifecycle": "season_final",
       "season": 2026,
-      "final_through_date": "2026-10-24",
-      "frozen_sha256": "30e74693cc1d43bd16cc24c5d5a66d8fe0db39292d94d95b2bc1bb43a9c6dd85",
-      "frozen_at": "2026-12-07T20:29:29Z"
+      "final_through_date": "2026-10-28",
+      "frozen_sha256": "409893a4614b4ea050c91be1759e1a80dfbf31326d4175caef85c0fb0ef5db7f",
+      "frozen_at": "2026-12-16T19:55:02Z"
     },
     {
       "file": "projections_models_metadata.json",
-      "generated_at": "2026-10-31T13:00:24Z",
+      "generated_at": "2026-12-16T19:54:38Z",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "392093d74516ca1276b2fb32abfb75b6d83163cdc55d56e36af4b96acf0d2233",
+      "content_sha256": "d0f31ba8ca7e243ede918fbe60497eec9623b259c84890c90aacbd19569938a7",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "description": "Descriptions and settings of the forecast models.",
@@ -204,15 +204,15 @@
       "builder": "tools/write_data_manifest.R",
       "lifecycle": "season_final",
       "season": 2026,
-      "final_through_date": "2026-10-24",
-      "frozen_sha256": "fae69a81483e5a28aee31164b5a4db791f6cbe916e9c9f9232d237d1cb79801b",
-      "frozen_at": "2026-11-24T14:03:01Z"
+      "final_through_date": "2026-10-28",
+      "frozen_sha256": "b13f7fbd9a1fd3956a2a6ff765320d38307c3bc3bbff70f7d00603bbd65fdda0",
+      "frozen_at": "2026-12-16T19:55:02Z"
     },
     {
       "file": "projections_postseason_ops.json",
-      "generated_at": "2026-10-31T13:00:24Z",
+      "generated_at": "2026-12-16T19:54:39Z",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "d798226b151f3d9031b5a6062d2517756aeefed933bf9d0dc3c3046132de77c0",
+      "content_sha256": "a1ed06f3c3db5df1183ad54960dbea61c5d82485f09386d21c889a824a69779c",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "description": "Simulated postseason bracket and bullpen workload status (Postseason and Rotation & Bullpen pages).",
@@ -222,9 +222,9 @@
       "builder": "tools/write_data_manifest.R",
       "lifecycle": "season_final",
       "season": 2026,
-      "final_through_date": "2026-10-24",
-      "frozen_sha256": "97c95f967e44982417de406cf3bbe24d666dab679d0f5d3be92f60acd4f3d8b3",
-      "frozen_at": "2026-11-24T14:03:01Z"
+      "final_through_date": "2026-10-28",
+      "frozen_sha256": "15316d80ebc958d01091676af3a296b6333976bcdb950a654a5f4765bf025433",
+      "frozen_at": "2026-12-16T19:55:02Z"
     },
     {
       "file": "projections_season_players.json",
@@ -264,9 +264,9 @@
     },
     {
       "file": "projections_season_teams.json",
-      "generated_at": "2026-11-20T15:44:34Z",
+      "generated_at": "2026-12-16T19:55:08Z",
       "stamp_source": "manifest:content_hash",
-      "content_sha256": "3b9a12f2759a040a521ba2803fc5867d012a28be168ddaed1e844d645bdd6074",
+      "content_sha256": "9968a4f007cd0ff50cab3af62411d39f54104e040c57679c4a88f441e69ec3f9",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "description": "Team season projections from the season simulation: projected wins, playoff and title chances (Season Standings page).",
@@ -276,9 +276,9 @@
       "builder": "tools/write_data_manifest.R",
       "lifecycle": "season_final",
       "season": 2026,
-      "final_through_date": "2026-10-24",
-      "frozen_sha256": "36c592f6431c1399b0c9cdf349e1a35d6873961aa759facebea609421fac3d7a",
-      "frozen_at": "2026-11-24T14:03:01Z"
+      "final_through_date": "2026-10-28",
+      "frozen_sha256": "429f6738d6196f008a0150fc2c2a66b5c09af8eb3f4c57f5f08a7ba111e336bf",
+      "frozen_at": "2026-12-16T19:55:02Z"
     },
     {
       "file": "rotation_bullpen.json",
@@ -350,9 +350,9 @@
     },
     {
       "file": "variant_comparison.json",
-      "generated_at": "2026-12-04T21:20:22Z",
+      "generated_at": "2026-12-16T19:54:38Z",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "0ee7f1285f38a6974af2730a2611b04a070c52a2456aa204f91ec01997f9dc38",
+      "content_sha256": "b52a6232d6b1b8de9b26aab7958c6f0cf30ba31ed94641a87d002dd7516810c1",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "description": "Side-by-side results of alternative model versions (Model Variants page).",
@@ -362,9 +362,9 @@
       "builder": "tools/write_data_manifest.R",
       "lifecycle": "season_final",
       "season": 2026,
-      "final_through_date": "2026-10-24",
-      "frozen_sha256": "5032f4a9817b38755dee9341a5ebf515340cc8a6b18bf4c0458f4edf4ec0ad8a",
-      "frozen_at": "2026-12-04T21:25:54Z"
+      "final_through_date": "2026-10-28",
+      "frozen_sha256": "b2b62529fb3da23a4afe2e0f14e9a857fbd8aecfca2fee8199c4b4f3065785cf",
+      "frozen_at": "2026-12-16T19:55:02Z"
     },
     {
       "file": "visual_media_index.json",
@@ -386,9 +386,9 @@
     },
     {
       "file": "world_series.json",
-      "generated_at": "2026-12-04T21:25:56Z",
+      "generated_at": "2026-12-16T19:55:08Z",
       "stamp_source": "manifest:content_hash",
-      "content_sha256": "2a854cfec75e219a1bcebb3f2486d5d9b02ed51b821abdb5ca7c01ba8aa82848",
+      "content_sha256": "a2a372556a51972642283683970f9bfc2a37e72b39fc12ff27ef1cc1fbf8083e",
       "through_date": "2026-10-28",
       "through_date_source": "payload:games[].game_date (scored games)",
       "description": "World Series schedule, games and results (Postseason page).",
@@ -398,9 +398,9 @@
       "builder": "tools/write_data_manifest.R",
       "lifecycle": "season_final",
       "season": 2026,
-      "final_through_date": "2026-10-24",
-      "frozen_sha256": "2a854cfec75e219a1bcebb3f2486d5d9b02ed51b821abdb5ca7c01ba8aa82848",
-      "frozen_at": "2026-12-04T21:25:54Z"
+      "final_through_date": "2026-10-28",
+      "frozen_sha256": "d59d1e4ccd37628d13f34c1d700839c414bf6c0cdde5ee82a63953652ed20281",
+      "frozen_at": "2026-12-16T19:55:02Z"
     }
   ]
 }

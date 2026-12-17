@@ -247,6 +247,41 @@ test_that("slate statuses are past / active / future around the latest result", 
   expect_equal(wk3$graded_count, 0L)
 })
 
+test_that("after the season, the active slate is the last completed game's week, postseason included", {
+  # The Elo history holds regular-season games only. A finished season must open
+  # on its final slate (the World Series), not on the regular season's last week.
+  sched <- dplyr::bind_rows(
+    make_schedule_fixture(),
+    tibble::tibble(
+      game_pk = 7001L, official_date = "2026-04-21", game_type = "W",
+      status_detailed_state = "Final", series_description = "World Series",
+      venue_name = "Yankee Stadium", home_team_id = 147L, away_team_id = 141L,
+      home_team_name = "New York Yankees", away_team_name = "Toronto Blue Jays",
+      home_score = 4L, away_score = 3L
+    ),
+    tibble::tibble(
+      game_pk = 7002L, official_date = "2026-04-22", game_type = "W",
+      status_detailed_state = "Scheduled", series_description = "World Series",
+      venue_name = "Rogers Centre", home_team_id = 141L, away_team_id = 147L,
+      home_team_name = "Toronto Blue Jays", away_team_name = "New York Yankees",
+      home_score = NA_integer_, away_score = NA_integer_
+    )
+  )
+  # Drop the unplayed regular-season game so no slate after the World Series
+  # game is left; today (after 2026-04-22) is then past the schedule.
+  sched <- dplyr::filter(sched, .data$game_pk != 1006L)
+  d <- build_matchup_slates(
+    schedule     = sched,
+    elo_history  = make_elo_fixture(),
+    team_ratings = make_ratings_fixture(),
+    season       = 2026
+  )
+  wk_ws <- d$matchups$week[d$matchups$game_pk == 7001L]
+  expect_equal(wk_ws, 5L)
+  expect_equal(d$active_week, wk_ws)
+  expect_equal(d$available_weeks$status[d$available_weeks$week == wk_ws], "active")
+})
+
 test_that("the dataset exposes the documented top-level shape", {
   d <- build_fixture_dataset()
 
