@@ -512,9 +512,9 @@ out_rds <- if (exists("CACHE_PLAYOFF_SERIES")) CACHE_PLAYOFF_SERIES else file.pa
 out_json <- WEB_JSON_PLAYOFF_SERIES_MATCHUPS  # config.R; the exists() fallback duplicated the path
 
 message(sprintf(">>> Saving playoff simulation cache to: %s", out_rds))
-saveRDS(output_catalog, out_rds)
+write_rds_atomic(output_catalog, out_rds)  # R/atomic_write.R (NBA_analytics#514)
 
 message(sprintf(">>> Exporting public JSON for Next.js to: %s", out_json))
-write_json(output_catalog, out_json, pretty = TRUE, auto_unbox = TRUE, na = "null")
+write_json_atomic(output_catalog, out_json, pretty = TRUE, auto_unbox = TRUE, na = "null")
 
 message(">>> [SUCCESS] Playoff Series Simulation Engine complete!")

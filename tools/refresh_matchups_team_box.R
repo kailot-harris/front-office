@@ -12,6 +12,29 @@
 # self-sufficient when run alone.
 # ==============================================================================
 
+# Atomic writes (NBA_analytics#514). The pipeline has them from config.R; when
+# this file is loaded on its own (source() or sys.source()), load
+# R/atomic_write.R from the repo root, found from this file's own path, else
+# the working directory.
+if (!exists("write_atomic", mode = "function")) {
+  .aw_file <- local({
+    roots <- character(0)
+    for (fr in sys.frames()) {
+      # `ofile` is source()'s file; `file` is sys.source()'s.
+      for (v in c("ofile", "file")) {
+        o <- tryCatch(get(v, envir = fr, inherits = FALSE), error = function(e) NULL)
+        if (is.character(o) && length(o) == 1L && nzchar(o) && grepl("\\.R$", o, ignore.case = TRUE)) {
+          roots <- c(roots, dirname(o), dirname(dirname(o)))
+        }
+      }
+    }
+    hits <- file.path(c(roots, getwd()), "R", "atomic_write.R")
+    hits[file.exists(hits)][1]
+  })
+  if (!is.na(.aw_file)) source(.aw_file, local = TRUE)
+  rm(.aw_file)
+}
+
 refresh_matchups_team_box <- function(season = NULL, path = NULL, pull = NULL,
                                       fallback = NULL, today = Sys.Date()) {
   if (is.null(season)) season <- MATCHUPS_HOOPR_SEASON
@@ -30,7 +53,7 @@ refresh_matchups_team_box <- function(season = NULL, path = NULL, pull = NULL,
     if (!is.null(base) && nrow(base) > 0) {
       out <- espn_fallback_apply(base, prior, fallback, today = today, tag = "TEAM_BOX")
       dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
-      saveRDS(out, path)
+      write_rds_atomic(out, path)
       cat(sprintf(">>> refresh_matchups_team_box: cached %d rows (%d per-game ESPN fallback games) to %s
 ",
                   nrow(out), length(espn_fallback_ids(out)), basename(path)))
@@ -39,7 +62,7 @@ refresh_matchups_team_box <- function(season = NULL, path = NULL, pull = NULL,
   }
   if (!is.null(got) && nrow(got) > 0) {
     dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
-    saveRDS(got, path)
+    write_rds_atomic(got, path)
     cat(sprintf(">>> refresh_matchups_team_box: cached %d rows to %s
 ", nrow(got), basename(path)))
     return(invisible("refreshed"))

@@ -291,7 +291,7 @@ load_shot_records <- function(
       if (!dir.exists(dirname(shots_cache_path))) {
         dir.create(dirname(shots_cache_path), recursive = TRUE, showWarnings = FALSE)
       }
-      saveRDS(s, shots_cache_path)
+      write_rds_atomic(s, shots_cache_path)  # R/atomic_write.R (NBA_analytics#514)
     }
     s
   }, error = function(e) {
@@ -464,7 +464,7 @@ build_shot_chart_dataset <- function(
       "Deep / Logo 3"
     )
   )
-  write_json(meta_payload, meta_path, auto_unbox = TRUE, pretty = TRUE, na = "null", null = "null")
+  write_json_atomic(meta_payload, meta_path, auto_unbox = TRUE, pretty = TRUE, na = "null", null = "null")
   cat(sprintf(">>> Wrote 14-zone metadata to %s\n", meta_path))
 
   # Group shots by player and export per-player JSON
@@ -511,7 +511,7 @@ build_shot_chart_dataset <- function(
     )
 
     player_file <- file.path(out_dir, paste0(pid, ".json"))
-    write_json(list(
+    write_json_atomic(list(
       player_id = pid,
       player_name = p_name,
       team = p_team,
@@ -534,7 +534,7 @@ build_shot_chart_dataset <- function(
   }
 
   index_path <- file.path(web_data_dir, "shots_index.json")
-  write_json(catalog_df, index_path, auto_unbox = TRUE, pretty = TRUE, na = "null", null = "null")
+  write_json_atomic(catalog_df, index_path, auto_unbox = TRUE, pretty = TRUE, na = "null", null = "null")
   cat(sprintf(">>> Wrote shot chart catalog with %d players to %s\n", nrow(catalog_df), index_path))
   cat(">>> [SUCCESS] 14-Zone dataset generation complete!\n")
 

@@ -34,6 +34,10 @@ source(file.path(.WPA_DIR, "R", "wpa.R"), local = FALSE)
 if (!exists("CLUTCH_HYBRID_EVENT_WEIGHT") || !exists("WEB_DATA_DIR")) {
   source(file.path(.WPA_DIR, "config.R"), local = FALSE)
 }
+# Atomic writes (NBA_analytics#514); config.R loads them, this covers a run without it.
+if (!exists("write_atomic", mode = "function")) {
+  source(file.path(.WPA_DIR, "R", "atomic_write.R"), local = FALSE)
+}
 
 WPA_GRID_PLAYS <- seq(100, 4000, by = 100)
 
@@ -53,9 +57,9 @@ wpa_write_json <- function(x, path) {
       }
     }
   }
-  tmp <- paste0(path, ".tmp")
-  writeLines(.wpa_json_text(x), tmp, useBytes = TRUE)
-  file.rename(tmp, path)
+  # Shared atomic write (R/atomic_write.R, NBA_analytics#514): checked rename,
+  # close warnings are errors, the JSON must read back.
+  write_lines_atomic(.wpa_json_text(x), path, useBytes = TRUE)
   invisible(TRUE)
 }
 

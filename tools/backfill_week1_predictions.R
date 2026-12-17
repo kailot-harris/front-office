@@ -278,13 +278,15 @@ main <- function() {
 
   bk <- file.path(CACHE_DIR, sprintf("prediction_accuracy_log.backup-%s.rds",
                                      format(Sys.time(), "%Y%m%d-%H%M%S")))
-  saveRDS(log_df, bk)
+  write_rds_atomic(log_df, bk)  # R/atomic_write.R via config.R (NBA_analytics#514)
   cat(sprintf("\n[BACKFILL] backed up %d existing rows to %s\n", nrow(log_df), basename(bk)))
 
   out <- bind_rows(log_df, new_rows)
   out <- out[order(as.Date(out$game_date), out$game_id), , drop = FALSE]
-  saveRDS(out, CACHE_PREDICTION_LOG)
-  if (exists("PRED_LOG_CSV")) utils::write.csv(out, PRED_LOG_CSV, row.names = FALSE, na = "")
+  # Append-only pair write (NBA_analytics#514): the .csv is written only after
+  # the .rds is safely in place, and only when the logger defined PRED_LOG_CSV.
+  write_rds_csv_pair_atomic(out, CACHE_PREDICTION_LOG,
+                            if (exists("PRED_LOG_CSV")) PRED_LOG_CSV else NULL)
   cat(sprintf("[BACKFILL] inserted %d row(s); log is now %d rows.\n", nrow(new_rows), nrow(out)))
   cat("[BACKFILL] they are PENDING. Run the logger's reconcile step to grade them.\n")
   cat("================================================================\n")

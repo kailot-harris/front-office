@@ -38,6 +38,11 @@ if (file.exists(file.path(.THIS_DIR, "config.R"))) {
   source(file.path(.THIS_DIR, "config.R"), local = TRUE)
 }
 
+# Atomic writes (NBA_analytics#514); config.R loads them, this covers a run without it.
+if (!exists("write_atomic", mode = "function")) {
+  source(file.path(.THIS_DIR, "R", "atomic_write.R"), local = TRUE)
+}
+
 if (file.exists(file.path(.THIS_DIR, "classification_metrics.R"))) {
   source(file.path(.THIS_DIR, "classification_metrics.R"), local = TRUE)
 }
@@ -276,7 +281,7 @@ run_nba_accuracy_governance <- function(log_df = NULL,
   # Cache output
   if (isTRUE(persist)) {
     if (is.null(out_rds)) out_rds <- file.path(CACHE_DIR, "accuracy_governance.rds")
-    saveRDS(gov, out_rds)
+    write_rds_atomic(gov, out_rds)  # R/atomic_write.R (NBA_analytics#514)
     cat(sprintf("[ACCURACY GOVERNANCE] Saved metrics to %s\n", out_rds))
   }
   cat(sprintf("  -> Genuine forecasts evaluated: %d | SU Acc: %.1f%% | Rolling 30 SU: %.1f%%\n",
@@ -446,8 +451,8 @@ run_nba_accuracy_governance <- function(log_df = NULL,
     )
 
     out_json <- file.path(web_data_dir, "projections_diagnostics.json")
-    write_json(diag_payload, out_json, pretty = TRUE, auto_unbox = TRUE,
-               na = "null", null = "null")
+    write_json_atomic(diag_payload, out_json, pretty = TRUE, auto_unbox = TRUE,
+                      na = "null", null = "null")
     cat(sprintf("[ACCURACY GOVERNANCE] Synced %s\n", out_json))
 
     vc_script <- file.path(.THIS_DIR, "variant_comparison.R")

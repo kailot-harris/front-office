@@ -52,6 +52,10 @@ suppressPackageStartupMessages(library(jsonlite))
 if (!exists("WEB_DATA_DIR") || !exists("CACHE_DIR") || !exists("NBA_TEAM_CROSSWALK")) {
   source(file.path(.TSD_DIR, "config.R"), local = FALSE)
 }
+# Atomic writes (NBA_analytics#514); config.R loads them, this covers a run without it.
+if (!exists("write_atomic", mode = "function")) {
+  source(file.path(.TSD_DIR, "R", "atomic_write.R"), local = FALSE)
+}
 source(file.path(.TSD_DIR, "R", "defensive_onoff.R"), local = FALSE)
 source(file.path(.TSD_DIR, "R", "team_shot_defence.R"), local = FALSE)
 
@@ -59,10 +63,9 @@ TSD_SEED <- 337L
 
 .tsd_json <- function(x) as.character(jsonlite::toJSON(x, auto_unbox = TRUE, null = "null", na = "null",
                                                        digits = NA, pretty = FALSE))
+# Shared atomic write (R/atomic_write.R, NBA_analytics#514).
 .tsd_write <- function(x, path) {
-  tmp <- paste0(path, ".tmp")
-  writeLines(.tsd_json(x), tmp, useBytes = TRUE)
-  file.rename(tmp, path)
+  write_lines_atomic(.tsd_json(x), path, useBytes = TRUE)
 }
 
 TSD_CAVEATS <- c(

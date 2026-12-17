@@ -39,6 +39,7 @@
 # ==============================================================================
 
 if (!exists("WEB_JSON_POSTSEASON") || !exists("NBA_TEAM_CROSSWALK")) source("config.R")
+if (!exists("write_atomic", mode = "function")) source(file.path("R", "atomic_write.R"))
 if (!exists("log_warn", mode = "function")) {
   log_warn <- function(msg, ...) message("[WARN] ", msg)
 }
@@ -421,7 +422,9 @@ run_export_postseason <- function(out_file = WEB_JSON_POSTSEASON,
                           model_inputs_generated_at = catalog$generated_at %||% NA_character_,
                           season = season, now = now)
   dir.create(dirname(out_file), recursive = TRUE, showWarnings = FALSE)
-  writeLines(ps_to_json(res), out_file, useBytes = TRUE)
+  # Atomic (NBA_analytics#514): a failed or close-warned write stops here instead
+  # of leaving a cut-off postseason.json behind an "OK wrote" line.
+  write_lines_atomic(ps_to_json(res), out_file, useBytes = TRUE)
   message(sprintf("  OK wrote %s (status %s, %d play-in game(s), %d series, %d graded, %d logged prediction(s))",
                   out_file, res$status, res$summary$play_in_games, res$summary$series_total,
                   res$summary$series_graded, length(res$prediction_log)))

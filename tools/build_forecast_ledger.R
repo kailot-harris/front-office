@@ -42,6 +42,29 @@
 
 suppressPackageStartupMessages(library(jsonlite))
 
+# Atomic writes (NBA_analytics#514). The pipeline has them from config.R; when
+# this file is loaded on its own (source() or sys.source()), load
+# R/atomic_write.R from the repo root, found from this file's own path, else
+# the working directory.
+if (!exists("write_atomic", mode = "function")) {
+  .aw_file <- local({
+    roots <- character(0)
+    for (fr in sys.frames()) {
+      # `ofile` is source()'s file; `file` is sys.source()'s.
+      for (v in c("ofile", "file")) {
+        o <- tryCatch(get(v, envir = fr, inherits = FALSE), error = function(e) NULL)
+        if (is.character(o) && length(o) == 1L && nzchar(o) && grepl("\\.R$", o, ignore.case = TRUE)) {
+          roots <- c(roots, dirname(o), dirname(dirname(o)))
+        }
+      }
+    }
+    hits <- file.path(c(roots, getwd()), "R", "atomic_write.R")
+    hits[file.exists(hits)][1]
+  })
+  if (!is.na(.aw_file)) source(.aw_file, local = TRUE)
+  rm(.aw_file)
+}
+
 FORECAST_LEDGER_SCHEMA_VERSION <- 1L
 FORECAST_LEDGER_SPORT          <- "nba"
 FORECAST_LEDGER_ROW_FIELDS <- c("game_id", "game_date", "game_start", "home_team", "away_team",
@@ -423,6 +446,7 @@ run_build_forecast_ledger <- function(root = ".", log_path = NULL, schedule_path
   season_label <- forecast_ledger_season_label(season)
   prev_season <- read_forecast_ledger_season(out_path)
   previous <- read_forecast_ledger_rows(out_path)
+  season_rolled <- FALSE
   if (!is.null(prev_season) && !identical(prev_season, season_label)) {
     if (prev_season > season_label) {
       stop(sprintf("build_forecast_ledger: published ledger is season %s, newer than %s; refusing to go backwards",
@@ -432,13 +456,26 @@ run_build_forecast_ledger <- function(root = ".", log_path = NULL, schedule_path
     message(sprintf(">>> build_forecast_ledger: new season %s; %s ledger (%d rows) archived to %s",
                     season_label, prev_season, length(previous), archive))
     previous <- list()
+    season_rolled <- TRUE
   }
   merged <- merge_forecast_ledger(previous, cand$rows)
   for (f in merged$flags) message(sprintf(">>> [WARN] build_forecast_ledger: %s", f))
 
   payload <- forecast_ledger_payload(merged$rows, season_label, now)
   validate_forecast_ledger(payload)
-  writeLines(forecast_ledger_json_text(payload), out_path, useBytes = TRUE)
+  # Append-only (NBA_analytics#514): atomic write, and the published ledger may
+  # not lose rows. The one intended shrink is a new season, whose ledger starts
+  # over after the old one is archived; it says so with min_rows.
+  # config.R (sys.source'd into env) loads the helper; the copy loaded above
+  # covers a config.R that could not find it.
+  write_lines_fn <- if (exists("write_lines_atomic", envir = env, mode = "function")) {
+    get("write_lines_atomic", envir = env, mode = "function")
+  } else {
+    write_lines_atomic
+  }
+  write_lines_fn(forecast_ledger_json_text(payload), out_path, useBytes = TRUE,
+                 append_only = TRUE, min_rows = if (season_rolled) length(merged$rows) else NULL,
+                 count_rows = function(j) length(j$rows))
 
   kinds <- vapply(merged$rows, function(r) r$kind, character(1))
   message(sprintf(paste0(">>> build_forecast_ledger: wrote %s - %d rows (%d genuine, %d backtest); ",
