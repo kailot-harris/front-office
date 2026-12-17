@@ -198,7 +198,7 @@ scatter_df <- bind_rows(scatter_history)
 all_steps <- sort(unique(scatter_df$step))
 
 team_colors <- setNames(
-  vapply(all_teams, function(tm) get_nba_team_color(tm, "primary"), FUN.VALUE = character(1)),
+  vapply(all_teams, function(tm) get_nba_team_color_readable(tm), FUN.VALUE = character(1)),
   all_teams
 )
 

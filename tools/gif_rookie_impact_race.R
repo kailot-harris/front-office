@@ -150,7 +150,7 @@ n_frames <- length(milestone_dates)
 frame_files <- character(n_frames)
 
 unique_teams <- unique(rookie_box$team_clean)
-team_colors <- sapply(unique_teams, function(tm) get_nba_team_color(tm, "primary"))
+team_colors <- sapply(unique_teams, function(tm) get_nba_team_color_readable(tm))
 
 for (f_idx in seq_along(milestone_dates)) {
   cut_date <- milestone_dates[f_idx]

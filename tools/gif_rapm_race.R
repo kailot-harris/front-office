@@ -122,7 +122,7 @@ if (!dir.exists(tmp_frame_dir)) dir.create(tmp_frame_dir, recursive = TRUE)
 frame_files <- character(n_frames)
 
 unique_teams <- unique(leaders_df$team_clean)
-team_colors <- sapply(unique_teams, function(tm) get_nba_team_color(tm, "primary"))
+team_colors <- sapply(unique_teams, function(tm) get_nba_team_color_readable(tm))
 
 for (f_idx in seq_len(n_frames)) {
   frame_data <- leaders_df %>%

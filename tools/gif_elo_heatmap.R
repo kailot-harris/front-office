@@ -194,8 +194,8 @@ for (s in all_steps) {
     ggimage::geom_image(data = dplyr::distinct(full_elo_df, team), aes(x = -1.05, y = team, image = TEAM_LOGOS[as.character(team)]),
                         size = 0.027, by = "height", inherit.aes = FALSE) +
     scale_x_continuous(
-      breaks = all_steps,
-      labels = step_labels,
+      breaks = function(lim) { b <- pretty(lim, n = 5); b[b %in% all_steps] },
+      labels = function(b) unname(step_labels[as.character(b)]),
       limits = c(-1.6, max_step + 0.5),
       expand = c(0, 0)
     ) +
@@ -209,7 +209,7 @@ for (s in all_steps) {
     ) +
     theme_nba_dark(base_size = 10) +
     theme(
-      axis.text.x = element_text(angle = 45, hjust = 1, size = 8),
+      axis.text.x = element_text(angle = 0, hjust = 0.5, size = 8),
       axis.text.y = element_blank(), axis.ticks.y = element_blank(),
       panel.grid = element_blank(),
       legend.position = "right"
