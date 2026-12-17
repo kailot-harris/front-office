@@ -259,7 +259,7 @@ for (s in steps) {
     ggimage::geom_image(data = frame_pts, aes(x = week + 0.4, y = rank, image = TEAM_LOGOS[team]),
                          size = 0.05, by = "height", inherit.aes = FALSE) +
     scale_y_reverse(breaks = seq(1, 15, by = 2), limits = c(15.6, 0.4)) +
-    scale_x_continuous(breaks = steps, labels = step_labels, limits = c(-0.3, max_step + 0.9)) +
+    scale_x_continuous(breaks = function(lim) { b <- pretty(c(0, max_step), n = 6); b[b <= max_step] }, labels = function(b) unname(step_labels[as.character(b)]), limits = c(-0.3, max_step + 0.9)) +
     scale_color_manual(values = team_colors, guide = "none") +
     scale_fill_manual(values = team_colors, guide = "none") +
     theme_wnba_dark() +
