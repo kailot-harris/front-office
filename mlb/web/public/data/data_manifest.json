@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "sport": "mlb",
-  "generated_at": "2026-12-16T19:55:08Z",
-  "schedule_through_date": "2026-10-28",
+  "generated_at": "2026-12-17T12:01:20Z",
+  "schedule_through_date": "2026-10-24",
   "datasets": [
     {
       "file": "cbt_payroll_sheet.json",
@@ -42,9 +42,9 @@
     },
     {
       "file": "coaching_staffs.json",
-      "generated_at": "2026-12-16T12:01:09Z",
+      "generated_at": "2026-12-17T12:01:13Z",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "3cace30209b09a331bf15f3f86e7651d65ead6bb11f47fda7335bdbf7293499d",
+      "content_sha256": "9fc4c16f65e088cc6eb4fa69711af2a806a31cfc6e9b2588a948d26caa0da924",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "description": "Each club's manager and coaching staff, manager records and measured in-game tendencies (Coaching page).",
@@ -56,9 +56,9 @@
     },
     {
       "file": "forecast_ledger.json",
-      "generated_at": "2026-12-16T12:00:46Z",
+      "generated_at": "2026-12-17T12:00:54Z",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "752c095e6dc35c45457bda3f30da679a2be2037c865a5db113872e5b33951141",
+      "content_sha256": "42d16237d7b7be04f169aa740702df88bdf6d781286b5b5bc16d7a39f07c8d54",
       "through_date": "2026-10-28",
       "through_date_source": "payload:rows[].game_date (rows with home_won set)",
       "description": "Pre-game home-win forecasts for each game with the result, next to two simple baselines (Four-Model Scoreboard).",
@@ -106,9 +106,9 @@
     },
     {
       "file": "offseason_monitor.json",
-      "generated_at": "2026-12-16T12:00:34Z",
+      "generated_at": "2026-12-17T12:00:35Z",
       "stamp_source": "payload:lastPublished",
-      "content_sha256": "d8d69323d2d7a3f079de4f5c03f7d6e9eb5586d592838c1874f24517159929ea",
+      "content_sha256": "e0656552b887053c22ff669977279883e15c263614d8cae4dc5bd472670c2361",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "description": "Weekly offseason report editions (Offseason Moves page).",
@@ -336,9 +336,9 @@
     },
     {
       "file": "teams_index.json",
-      "generated_at": "2026-12-16T12:00:52Z",
+      "generated_at": "2026-12-17T12:00:58Z",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "5c4163187f0f8605b4246027746b6421334a37048a69c371b925c40158216b96",
+      "content_sha256": "853a903f7ec8cc5e4242b17aa44cf836afec6f9fbf7da2c2fed02902eb4cb58c",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "description": "List of MLB teams with their abbreviations and names, for choosing teams to follow (My Teams).",
