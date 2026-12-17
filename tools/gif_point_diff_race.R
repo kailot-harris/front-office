@@ -361,13 +361,13 @@ for (i in seq_along(display_steps)) {
                inherit.aes = FALSE) +
     ggimage::geom_image(data = frame_pts, aes(x = logo_x, y = logo_y, image = TEAM_LOGOS[team]),
                size = 0.062, by = "height", inherit.aes = FALSE) +
-    scale_x_continuous(breaks = display_steps, labels = step_labels[as.character(display_steps)],
+    scale_x_continuous(breaks = function(lim) { b <- pretty(c(0, max_step), n = 6); b[b <= max_step] }, labels = function(b) unname(step_labels[as.character(b)]),
                         limits = c(-max_step * 0.01, max_step * 1.42)) +
     scale_y_continuous(limits = c(y_min, y_max)) +
     scale_color_manual(values = team_colors, guide = "none") +
     scale_fill_manual(values = team_colors, guide = "none") +
     theme_wnba_dark() +
-    theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+    theme(axis.text.x = element_text(angle = 0, hjust = 0.5)) +
     labs(
       title = sprintf("WNBA Cumulative Point Differential Race (%d)", CURRENT_SEASON),
       subtitle = sprintf("Cumulative point differential trajectory through %s (Points For minus Points Against)", cur_label),
