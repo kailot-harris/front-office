@@ -175,9 +175,9 @@ jobs:
           echo "Changed paths:"
           printf '%s\n' "$changed" | sed 's/^/  /'
           printf '%s\n' "$changed" | bash .github/scripts/ci-changes.sh | tee -a "$GITHUB_OUTPUT"
-          # Changed files under web/app and web/tests/e2e and the Playwright config, space-separated, for
-          # the web job's route tiering (web/tests/e2e/routes.ts, front-office#306).
-          echo "app_paths=$(printf '%s\n' "$changed" | grep -E '^web/(app/|tests/e2e/|playwright\.config\.ts$)' | tr '\n' ' ')" | tee -a "$GITHUB_OUTPUT"
+          # Changed files under web/ (app, shared components/lib, e2e specs, and build/playwright config),
+          # space-separated, for the web job's route tiering (web/tests/e2e/routes.ts, front-office#306, NBA_analytics#541).
+          echo "app_paths=$(printf '%s\n' "$changed" | grep -E '^web/(app/|components/|lib/|tests/e2e/|playwright\.config\.ts$|next\.config\.|package(-lock)?\.json$|tsconfig\.json$|tailwind\.config\.|postcss\.config\.)' | tr '\n' ' ')" | tee -a "$GITHUB_OUTPUT"
           echo "classified=true" >> "$GITHUB_OUTPUT"
 
       # The front-office site runs tools/check_fabrication_idioms.mjs on every

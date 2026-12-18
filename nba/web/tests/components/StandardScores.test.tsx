@@ -276,6 +276,47 @@ describe('StandardScoreTooltip', () => {
     expect(text[4]).toBe('League: 88th, z = +1.21');
     expect(text[5]).toMatch(/^Outlier: 2\.2 standard deviations below other guards/);
   });
+
+  it('opens leftward and caps width within viewport margins on narrow screens (#449)', () => {
+    const origWidth = window.innerWidth;
+    try {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: 390 });
+      render(<StandardScoreTooltip {...ranked} />);
+      const button = screen.getByRole('button');
+      const tip = screen.getByRole('tooltip', { hidden: true });
+      button.getBoundingClientRect = () => ({ left: 350, right: 374, top: 100, bottom: 124, width: 24, height: 24, x: 350, y: 100, toJSON: () => ({}) });
+      tip.getBoundingClientRect = () => ({ left: 0, right: 352, top: 0, bottom: 80, width: 352, height: 80, x: 0, y: 0, toJSON: () => ({}) });
+      fireEvent.click(button);
+      expect(tip.dataset.align).toBe('left');
+      expect(tip.style.left).toBe('22px');
+      expect(tip.style.maxWidth).toBe('352px');
+      cleanup();
+
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: 360 });
+      render(<StandardScoreTooltip {...ranked} />);
+      const b360 = screen.getByRole('button');
+      const t360 = screen.getByRole('tooltip', { hidden: true });
+      b360.getBoundingClientRect = () => ({ left: 320, right: 344, top: 100, bottom: 124, width: 24, height: 24, x: 320, y: 100, toJSON: () => ({}) });
+      t360.getBoundingClientRect = () => ({ left: 0, right: 336, top: 0, bottom: 80, width: 336, height: 80, x: 0, y: 0, toJSON: () => ({}) });
+      fireEvent.click(b360);
+      expect(t360.dataset.align).toBe('left');
+      expect(t360.style.left).toBe('12px');
+      expect(t360.style.maxWidth).toBe('336px');
+      cleanup();
+
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: 768 });
+      render(<StandardScoreTooltip {...ranked} />);
+      const b768 = screen.getByRole('button');
+      const t768 = screen.getByRole('tooltip', { hidden: true });
+      b768.getBoundingClientRect = () => ({ left: 20, right: 44, top: 100, bottom: 124, width: 24, height: 24, x: 20, y: 100, toJSON: () => ({}) });
+      t768.getBoundingClientRect = () => ({ left: 0, right: 352, top: 0, bottom: 80, width: 352, height: 80, x: 0, y: 0, toJSON: () => ({}) });
+      fireEvent.click(b768);
+      expect(t768.dataset.align).toBe('right');
+      expect(t768.style.left).toBe('20px');
+    } finally {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: origWidth });
+    }
+  });
 });
 
 describe('OutlierMarker', () => {

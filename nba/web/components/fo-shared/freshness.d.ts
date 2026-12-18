@@ -22,5 +22,3 @@ export interface FreshnessArgs {
 export declare function freshnessState(args: FreshnessArgs): { ageHours: number | null; stale: boolean };
 
 export declare function describeAge(ageHours: number | null | undefined): string | null;
-
-export declare function staleNote(ageHours: number | null | undefined): string | null;
