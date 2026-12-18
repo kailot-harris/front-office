@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "game_id": "401910661",
-  "generated_at": "2026-12-18T08:09:04Z",
+  "generated_at": "2026-12-18T14:11:31Z",
   "data": {
     "projection_basis": "primary_ensemble",
     "predicted_margin": 9.17,
@@ -62,32 +62,32 @@
       "away_prior_games_n": 26,
       "home_prior_games_n": 25,
       "base_value_log_odds": 0.23286,
-      "total_log_odds": 0.23051,
-      "predicted_home_win_prob": 0.5574,
+      "total_log_odds": 0.20941,
+      "predicted_home_win_prob": 0.5522,
       "factors": [
         {
           "feature": "diff_roll_ts",
           "label": "18-Game True Shooting Diff",
           "feature_value": -0.0284,
           "z_score": -0.8573,
-          "shap_log_odds": -0.47119,
-          "shap_prob_approx": -0.1173
+          "shap_log_odds": -0.47667,
+          "shap_prob_approx": -0.1186
         },
         {
           "feature": "diff_roll_tovp",
           "label": "18-Game Turnover Rate Diff",
-          "feature_value": -0.0186,
-          "z_score": -1.0487,
-          "shap_log_odds": 0.32492,
-          "shap_prob_approx": 0.078
+          "feature_value": -0.019,
+          "z_score": -1.0715,
+          "shap_log_odds": 0.31842,
+          "shap_prob_approx": 0.0765
         },
         {
           "feature": "diff_roll_dreb",
           "label": "18-Game Defensive Rebound Diff",
-          "feature_value": 1.9444,
-          "z_score": 0.6369,
-          "shap_log_odds": 0.17627,
-          "shap_prob_approx": 0.0429
+          "feature_value": 1.8889,
+          "z_score": 0.6187,
+          "shap_log_odds": 0.16699,
+          "shap_prob_approx": 0.0407
         },
         {
           "feature": "diff_fatigue_index",
@@ -150,7 +150,7 @@
           "label": "Back-to-Back Diff",
           "feature_value": -1,
           "z_score": -1.9777,
-          "shap_log_odds": 0.00475,
+          "shap_log_odds": 0.00492,
           "shap_prob_approx": 0.0012
         },
         {

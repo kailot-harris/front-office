@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "game_id": "401910286",
-  "generated_at": "2026-12-18T08:09:04Z",
+  "generated_at": "2026-12-18T14:11:31Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 1.04,
-    "predicted_home_win_prob": 0.535,
+    "predicted_margin": 1.03,
+    "predicted_home_win_prob": 0.5347,
     "sigma_game": 11.8358,
     "margin_waterfall": [
       {
@@ -23,8 +23,8 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": -0.32,
-        "detail": "20% Shot/Fatigue blend (MIL -5.57 vs LAC -3.95)"
+        "points": -0.33,
+        "detail": "20% Shot/Fatigue blend (MIL -5.58 vs LAC -3.95)"
       },
       {
         "key": "embeddings",
@@ -70,8 +70,8 @@
         {
           "feature": "diff_roll_dreb",
           "label": "18-Game Defensive Rebound Diff",
-          "feature_value": 0.7778,
-          "z_score": 0.2547,
+          "feature_value": 0.8333,
+          "z_score": 0.2729,
           "shap_log_odds": 0.12776,
           "shap_prob_approx": 0.0312
         },
@@ -118,8 +118,8 @@
         {
           "feature": "diff_roll_ast",
           "label": "18-Game Assists Diff",
-          "feature_value": -0.6111,
-          "z_score": -0.1709,
+          "feature_value": -0.5556,
+          "z_score": -0.1542,
           "shap_log_odds": -0.01136,
           "shap_prob_approx": -0.0028
         },
@@ -142,8 +142,8 @@
         {
           "feature": "diff_roll_tovp",
           "label": "18-Game Turnover Rate Diff",
-          "feature_value": 0.0039,
-          "z_score": 0.2042,
+          "feature_value": 0.0043,
+          "z_score": 0.227,
           "shap_log_odds": -0.0047,
           "shap_prob_approx": -0.0012
         },

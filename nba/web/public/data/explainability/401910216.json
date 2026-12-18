@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "game_id": "401910216",
-  "generated_at": "2026-12-18T08:09:04Z",
+  "generated_at": "2026-12-18T14:11:31Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 17.63,
-    "predicted_home_win_prob": 0.9319,
+    "predicted_margin": 17.64,
+    "predicted_home_win_prob": 0.932,
     "sigma_game": 11.8337,
     "margin_waterfall": [
       {
@@ -23,8 +23,8 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": 3.2,
-        "detail": "20% Shot/Fatigue blend (OKC +10.45 vs MIL -5.57)"
+        "points": 3.21,
+        "detail": "20% Shot/Fatigue blend (OKC +10.45 vs MIL -5.58)"
       },
       {
         "key": "embeddings",
@@ -80,7 +80,7 @@
           "label": "18-Game Scoring Diff (PPG)",
           "feature_value": 3.6667,
           "z_score": 0.533,
-          "shap_log_odds": -0.07208,
+          "shap_log_odds": -0.072,
           "shap_prob_approx": -0.0178
         },
         {
@@ -102,9 +102,9 @@
         {
           "feature": "diff_roll_ast",
           "label": "18-Game Assists Diff",
-          "feature_value": -1.4444,
-          "z_score": -0.4212,
-          "shap_log_odds": -0.02128,
+          "feature_value": -1.5,
+          "z_score": -0.4378,
+          "shap_log_odds": -0.02145,
           "shap_prob_approx": -0.0053
         },
         {
@@ -160,7 +160,7 @@
           "label": "18-Game True Shooting Diff",
           "feature_value": -0.0044,
           "z_score": -0.1203,
-          "shap_log_odds": 0.00408,
+          "shap_log_odds": 0.00416,
           "shap_prob_approx": 0.001
         }
       ]

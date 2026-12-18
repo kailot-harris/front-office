@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "game_id": "401910703",
-  "generated_at": "2026-12-18T08:09:04Z",
+  "generated_at": "2026-12-18T14:11:31Z",
   "data": {
     "projection_basis": "primary_ensemble",
     "predicted_margin": -3.93,
@@ -23,8 +23,8 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": -1.61,
-        "detail": "20% Shot/Fatigue blend (LAC -3.95 vs NYK +4.08)"
+        "points": -1.6,
+        "detail": "20% Shot/Fatigue blend (LAC -3.95 vs NYK +4.07)"
       },
       {
         "key": "embeddings",
@@ -43,12 +43,6 @@
         "label": "Schedule & travel",
         "points": 0.78,
         "detail": "NYK fatigue 0.78 minus LAC fatigue 0.00"
-      },
-      {
-        "key": "rounding",
-        "label": "Component rounding",
-        "points": 0.01,
-        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,
@@ -70,22 +64,22 @@
           "label": "18-Game Steals Diff",
           "feature_value": 1.3333,
           "z_score": 0.8256,
-          "shap_log_odds": 0.24695,
+          "shap_log_odds": 0.24692,
           "shap_prob_approx": 0.0597
         },
         {
           "feature": "diff_roll_tovp",
           "label": "18-Game Turnover Rate Diff",
-          "feature_value": 0.0142,
-          "z_score": 0.7805,
-          "shap_log_odds": -0.21987,
-          "shap_prob_approx": -0.0547
+          "feature_value": 0.0138,
+          "z_score": 0.7576,
+          "shap_log_odds": -0.22086,
+          "shap_prob_approx": -0.055
         },
         {
           "feature": "diff_roll_dreb",
           "label": "18-Game Defensive Rebound Diff",
-          "feature_value": -1.7222,
-          "z_score": -0.5644,
+          "feature_value": -1.7778,
+          "z_score": -0.5826,
           "shap_log_odds": -0.06904,
           "shap_prob_approx": -0.0171
         },
@@ -142,8 +136,8 @@
           "label": "18-Game Assists Diff",
           "feature_value": -1.2222,
           "z_score": -0.3544,
-          "shap_log_odds": -0.01302,
-          "shap_prob_approx": -0.0032
+          "shap_log_odds": -0.01201,
+          "shap_prob_approx": -0.003
         },
         {
           "feature": "diff_fatigue_index",
