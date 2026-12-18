@@ -67,6 +67,7 @@ suppressPackageStartupMessages({
 })
 
 source("config.R")
+source("tools/axis_breaks.R")
 source("tools/elo_history_data.R")
 
 # ---- Shared dark theme (copied verbatim from docs/week5_elo_analysis.qmd) ----
@@ -131,7 +132,7 @@ for (w in 1:max_week) {
     geom_nfl_logos(aes(team_abbr = as.character(underdog)), width = 0.035) +
     scale_size_continuous(range = c(4, 12), limits = c(0, max(upsets$upset_magnitude))) +
     scale_color_viridis_c(option = "plasma", limits = c(0, max(upsets$upset_magnitude))) +
-    scale_x_continuous(breaks = 1:max_week, limits = c(0.5, max_week + 0.5)) +
+    scale_x_continuous(breaks = sparse_breaks(1:max_week), limits = c(0.5, max_week + 0.5)) +
     theme_elo_dark() +
     theme(legend.position = "right") +
     labs(x = "Week", y = NULL, size = "Upset magnitude", color = "Upset magnitude",
