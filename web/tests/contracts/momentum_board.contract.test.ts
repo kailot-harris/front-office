@@ -377,6 +377,7 @@ const PayloadSchema = z
     team_clutch: TeamClutchSchema.optional(),
     team_shot_quality: TeamShotQualitySchema.optional(),
     schedule_difficulty: ScheduleDifficultySchema.optional(),
+    standard_scores: z.unknown().optional(),
   })
   .strict();
 
