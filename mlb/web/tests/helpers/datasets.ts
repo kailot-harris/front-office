@@ -90,6 +90,7 @@ export const EXPECTED_DATA_FILES = [
   'rotation_bullpen.json',
   // ZS-1 block for projections_season_players.json (front-office#385), tools/export_web_data.R.
   'projections_season_players.standard_scores.json',
+  'projections_season_teams.standard_scores.json',
 ] as const;
 
 /** Optional Statcast spatial artifacts written when Statcast caches are present, and offseason monitor. */

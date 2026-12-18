@@ -835,7 +835,23 @@ run_web_export <- function(season = 2026, n_sims = 1000L, out_dir = file.path(ML
     players      = player_projections
   )
 
-  jsonlite::write_json(team_projections,   f_teams,   pretty = TRUE, auto_unbox = TRUE)
+  ss_t_env <- new.env(parent = globalenv())
+  sys.source(file.path(PROJECT_DIR, "R", "standard_scores.R"), envir = ss_t_env)
+  sys.source(file.path(PROJECT_DIR, "R", "team_standard_scores.R"), envir = ss_t_env)
+  idx_unrounded <- match(team_projections$team_id, team_master$team_id)
+  t_ss <- ss_t_env$attach_mlb_team_standard_scores(
+    team_projections,
+    season,
+    unrounded_values = list(
+      team_rgs = as.numeric(team_master$team_rgs[idx_unrounded]),
+      team_woba_pooled = as.numeric(team_master$team_woba_pooled[idx_unrounded]),
+      team_xfip_pooled = as.numeric(team_master$team_xfip_pooled[idx_unrounded])
+    )
+  )
+  team_projections <- t_ss$teams
+  jsonlite::write_json(t_ss$block, file.path(out_dir, "projections_season_teams.standard_scores.json"),
+                       pretty = TRUE, auto_unbox = TRUE, null = "null", na = "null")
+  jsonlite::write_json(team_projections,   f_teams,   pretty = TRUE, auto_unbox = TRUE, null = "null", na = "null")
   jsonlite::write_json(players_payload,    f_players, pretty = TRUE, auto_unbox = TRUE)
   # Percentiles and z-scores (ZS-1, front-office#385): per-meaning projection
   # fields on each row, block in projections_season_players.standard_scores.json.

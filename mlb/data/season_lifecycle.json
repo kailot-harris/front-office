@@ -160,16 +160,29 @@
       "lifecycle": "season_final",
       "season": 2026,
       "final_through_date": "2026-10-28",
-      "frozen_sha256": "429f6738d6196f008a0150fc2c2a66b5c09af8eb3f4c57f5f08a7ba111e336bf",
-      "frozen_at": "2026-12-16T19:55:02Z",
+      "frozen_sha256": "0b61ac4d9f4e032287cb70d28d78af7f05f9a3618155502abd824ba4f5d57244",
+      "frozen_at": "2026-12-18T13:14:34Z",
       "replacements": [
         {
           "frozen_sha256": "36c592f6431c1399b0c9cdf349e1a35d6873961aa759facebea609421fac3d7a",
           "frozen_at": "2026-11-24T14:03:01Z",
           "replaced_at": "2026-12-16T19:55:02Z",
           "reason": "MLB-Analytics#231: 2026 season rebuilt with the shipped game model (home field 20, starter blend 3.5, 4-season replay); values change"
+        },
+        {
+          "frozen_sha256": "429f6738d6196f008a0150fc2c2a66b5c09af8eb3f4c57f5f08a7ba111e336bf",
+          "frozen_at": "2026-12-16T19:55:02Z",
+          "replaced_at": "2026-12-18T13:14:34Z",
+          "reason": "front-office#479: leave team standard_scores unranked (null)"
         }
       ]
+    },
+    "projections_season_teams.standard_scores.json": {
+      "lifecycle": "season_final",
+      "season": 2026,
+      "final_through_date": "2026-10-28",
+      "frozen_sha256": "74872e8a6e4efc480fcf2304a94be1e431b4a1942a1f747ce81b3b2f4b490f28",
+      "frozen_at": "2026-12-18T13:14:34Z"
     },
     "rotation_bullpen.json": {
       "lifecycle": "season_final",

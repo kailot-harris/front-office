@@ -1,0 +1,415 @@
+{
+  "settings": {
+    "skill": "stat-study v1.2",
+    "issue": 479,
+    "seed": 479,
+    "n_boot": 1000,
+    "unit": "team-season",
+    "seasons_main": [2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025, 2026],
+    "seasons_dropped": 2020,
+    "seasons_sensitivity": [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+    "bars": {
+      "rank": 0.7,
+      "early_read": 0.5
+    }
+  },
+  "audit": {
+    "main_team_games": 43734,
+    "main_team_seasons": 270,
+    "sens_team_seasons": 300
+  },
+  "results": {
+    "run_differential": {
+      "verdict": "early_read",
+      "min_games_rank": null,
+      "min_games_early_read": 30,
+      "max_split_half_r": 0.6827,
+      "r_at_80": 0.6827
+    },
+    "pythag_win_pct": {
+      "verdict": "early_read",
+      "min_games_rank": null,
+      "min_games_early_read": 30,
+      "max_split_half_r": 0.6799,
+      "r_at_80": 0.6799
+    },
+    "win_pct": {
+      "verdict": "early_read",
+      "min_games_rank": null,
+      "min_games_early_read": 60,
+      "max_split_half_r": 0.5998,
+      "r_at_80": 0.5998
+    },
+    "luck_wins": {
+      "verdict": "do_not_rank",
+      "min_games_rank": null,
+      "min_games_early_read": null,
+      "max_split_half_r": 0.1836,
+      "r_at_80": 0.035
+    }
+  },
+  "curves": {
+    "run_differential": [
+      {
+        "n_per_half": 10,
+        "n_units": 270,
+        "split_half_r": 0.2357,
+        "ci_low": 0.1072,
+        "ci_high": 0.3551,
+        "spearman_brown": 0.3815,
+        "rest_of_season_r": 0.4134
+      },
+      {
+        "n_per_half": 15,
+        "n_units": 270,
+        "split_half_r": 0.3575,
+        "ci_low": 0.2344,
+        "ci_high": 0.4724,
+        "spearman_brown": 0.5267,
+        "rest_of_season_r": 0.4926
+      },
+      {
+        "n_per_half": 20,
+        "n_units": 270,
+        "split_half_r": 0.4397,
+        "ci_low": 0.3515,
+        "ci_high": 0.5253,
+        "spearman_brown": 0.6108,
+        "rest_of_season_r": 0.5475
+      },
+      {
+        "n_per_half": 30,
+        "n_units": 270,
+        "split_half_r": 0.5205,
+        "ci_low": 0.4322,
+        "ci_high": 0.605,
+        "spearman_brown": 0.6846,
+        "rest_of_season_r": 0.6001
+      },
+      {
+        "n_per_half": 40,
+        "n_units": 270,
+        "split_half_r": 0.5582,
+        "ci_low": 0.4719,
+        "ci_high": 0.639,
+        "spearman_brown": 0.7165,
+        "rest_of_season_r": 0.5946
+      },
+      {
+        "n_per_half": 50,
+        "n_units": 270,
+        "split_half_r": 0.5715,
+        "ci_low": 0.488,
+        "ci_high": 0.6435,
+        "spearman_brown": 0.7273,
+        "rest_of_season_r": 0.5912
+      },
+      {
+        "n_per_half": 60,
+        "n_units": 270,
+        "split_half_r": 0.6137,
+        "ci_low": 0.5409,
+        "ci_high": 0.6766,
+        "spearman_brown": 0.7606,
+        "rest_of_season_r": 0.5794
+      },
+      {
+        "n_per_half": 70,
+        "n_units": 270,
+        "split_half_r": 0.6312,
+        "ci_low": 0.5658,
+        "ci_high": 0.6955,
+        "spearman_brown": 0.7739,
+        "rest_of_season_r": 0.5912
+      },
+      {
+        "n_per_half": 80,
+        "n_units": 270,
+        "split_half_r": 0.6827,
+        "ci_low": 0.6202,
+        "ci_high": 0.7308,
+        "spearman_brown": 0.8114,
+        "rest_of_season_r": 0.5942
+      }
+    ],
+    "pythag_win_pct": [
+      {
+        "n_per_half": 10,
+        "n_units": 270,
+        "split_half_r": 0.23,
+        "ci_low": 0.1089,
+        "ci_high": 0.3451,
+        "spearman_brown": 0.374,
+        "rest_of_season_r": 0.4185
+      },
+      {
+        "n_per_half": 15,
+        "n_units": 270,
+        "split_half_r": 0.3346,
+        "ci_low": 0.2238,
+        "ci_high": 0.4478,
+        "spearman_brown": 0.5014,
+        "rest_of_season_r": 0.4953
+      },
+      {
+        "n_per_half": 20,
+        "n_units": 270,
+        "split_half_r": 0.4236,
+        "ci_low": 0.3258,
+        "ci_high": 0.5216,
+        "spearman_brown": 0.5951,
+        "rest_of_season_r": 0.5527
+      },
+      {
+        "n_per_half": 30,
+        "n_units": 270,
+        "split_half_r": 0.5099,
+        "ci_low": 0.4236,
+        "ci_high": 0.5866,
+        "spearman_brown": 0.6754,
+        "rest_of_season_r": 0.609
+      },
+      {
+        "n_per_half": 40,
+        "n_units": 270,
+        "split_half_r": 0.5526,
+        "ci_low": 0.4633,
+        "ci_high": 0.6338,
+        "spearman_brown": 0.7118,
+        "rest_of_season_r": 0.5911
+      },
+      {
+        "n_per_half": 50,
+        "n_units": 270,
+        "split_half_r": 0.5604,
+        "ci_low": 0.4762,
+        "ci_high": 0.6397,
+        "spearman_brown": 0.7182,
+        "rest_of_season_r": 0.5847
+      },
+      {
+        "n_per_half": 60,
+        "n_units": 270,
+        "split_half_r": 0.6006,
+        "ci_low": 0.5293,
+        "ci_high": 0.6671,
+        "spearman_brown": 0.7504,
+        "rest_of_season_r": 0.5749
+      },
+      {
+        "n_per_half": 70,
+        "n_units": 270,
+        "split_half_r": 0.6268,
+        "ci_low": 0.5563,
+        "ci_high": 0.6901,
+        "spearman_brown": 0.7706,
+        "rest_of_season_r": 0.584
+      },
+      {
+        "n_per_half": 80,
+        "n_units": 270,
+        "split_half_r": 0.6799,
+        "ci_low": 0.6218,
+        "ci_high": 0.7335,
+        "spearman_brown": 0.8095,
+        "rest_of_season_r": 0.5896
+      }
+    ],
+    "win_pct": [
+      {
+        "n_per_half": 10,
+        "n_units": 270,
+        "split_half_r": 0.1453,
+        "ci_low": 0.0216,
+        "ci_high": 0.2611,
+        "spearman_brown": 0.2537,
+        "rest_of_season_r": 0.3524
+      },
+      {
+        "n_per_half": 15,
+        "n_units": 270,
+        "split_half_r": 0.2558,
+        "ci_low": 0.1298,
+        "ci_high": 0.3751,
+        "spearman_brown": 0.4074,
+        "rest_of_season_r": 0.3929
+      },
+      {
+        "n_per_half": 20,
+        "n_units": 270,
+        "split_half_r": 0.3256,
+        "ci_low": 0.2071,
+        "ci_high": 0.4322,
+        "spearman_brown": 0.4912,
+        "rest_of_season_r": 0.4823
+      },
+      {
+        "n_per_half": 30,
+        "n_units": 270,
+        "split_half_r": 0.4183,
+        "ci_low": 0.3118,
+        "ci_high": 0.5119,
+        "spearman_brown": 0.5899,
+        "rest_of_season_r": 0.5187
+      },
+      {
+        "n_per_half": 40,
+        "n_units": 270,
+        "split_half_r": 0.4694,
+        "ci_low": 0.3631,
+        "ci_high": 0.5639,
+        "spearman_brown": 0.6389,
+        "rest_of_season_r": 0.5383
+      },
+      {
+        "n_per_half": 50,
+        "n_units": 270,
+        "split_half_r": 0.4948,
+        "ci_low": 0.3901,
+        "ci_high": 0.5827,
+        "spearman_brown": 0.662,
+        "rest_of_season_r": 0.5738
+      },
+      {
+        "n_per_half": 60,
+        "n_units": 270,
+        "split_half_r": 0.5293,
+        "ci_low": 0.4419,
+        "ci_high": 0.6039,
+        "spearman_brown": 0.6922,
+        "rest_of_season_r": 0.5778
+      },
+      {
+        "n_per_half": 70,
+        "n_units": 270,
+        "split_half_r": 0.5352,
+        "ci_low": 0.457,
+        "ci_high": 0.6194,
+        "spearman_brown": 0.6972,
+        "rest_of_season_r": 0.5618
+      },
+      {
+        "n_per_half": 80,
+        "n_units": 270,
+        "split_half_r": 0.5998,
+        "ci_low": 0.5264,
+        "ci_high": 0.6643,
+        "spearman_brown": 0.7499,
+        "rest_of_season_r": 0.5705
+      }
+    ],
+    "luck_wins": [
+      {
+        "n_per_half": 10,
+        "n_units": 270,
+        "split_half_r": 0.0769,
+        "ci_low": -0.0322,
+        "ci_high": 0.1946,
+        "spearman_brown": 0.1428,
+        "rest_of_season_r": 0.0633
+      },
+      {
+        "n_per_half": 15,
+        "n_units": 270,
+        "split_half_r": 0.1836,
+        "ci_low": 0.0755,
+        "ci_high": 0.2846,
+        "spearman_brown": 0.3102,
+        "rest_of_season_r": 0.0267
+      },
+      {
+        "n_per_half": 20,
+        "n_units": 270,
+        "split_half_r": 0.113,
+        "ci_low": 0.0063,
+        "ci_high": 0.2152,
+        "spearman_brown": 0.2031,
+        "rest_of_season_r": 0.0079
+      },
+      {
+        "n_per_half": 30,
+        "n_units": 270,
+        "split_half_r": 0.0751,
+        "ci_low": -0.0222,
+        "ci_high": 0.1829,
+        "spearman_brown": 0.1397,
+        "rest_of_season_r": -0.0226
+      },
+      {
+        "n_per_half": 40,
+        "n_units": 270,
+        "split_half_r": 0.0171,
+        "ci_low": -0.1011,
+        "ci_high": 0.1259,
+        "spearman_brown": 0.0337,
+        "rest_of_season_r": 0.0127
+      },
+      {
+        "n_per_half": 50,
+        "n_units": 270,
+        "split_half_r": 0.0293,
+        "ci_low": -0.0879,
+        "ci_high": 0.1432,
+        "spearman_brown": 0.0569,
+        "rest_of_season_r": -0.0143
+      },
+      {
+        "n_per_half": 60,
+        "n_units": 270,
+        "split_half_r": 0.0279,
+        "ci_low": -0.0798,
+        "ci_high": 0.1386,
+        "spearman_brown": 0.0543,
+        "rest_of_season_r": 0.05
+      },
+      {
+        "n_per_half": 70,
+        "n_units": 270,
+        "split_half_r": 0.0174,
+        "ci_low": -0.1055,
+        "ci_high": 0.1333,
+        "spearman_brown": 0.0343,
+        "rest_of_season_r": 0.0748
+      },
+      {
+        "n_per_half": 80,
+        "n_units": 270,
+        "split_half_r": 0.035,
+        "ci_low": -0.0867,
+        "ci_high": 0.1524,
+        "spearman_brown": 0.0677,
+        "rest_of_season_r": 0.0879
+      }
+    ]
+  },
+  "sensitivity_with_2020": {
+    "run_differential": {
+      "verdict": "early_read",
+      "min_games_rank": null,
+      "min_games_early_read": 30,
+      "max_split_half_r": 0.6827,
+      "r_at_80": 0.6827
+    },
+    "pythag_win_pct": {
+      "verdict": "early_read",
+      "min_games_rank": null,
+      "min_games_early_read": 40,
+      "max_split_half_r": 0.6799,
+      "r_at_80": 0.6799
+    },
+    "win_pct": {
+      "verdict": "early_read",
+      "min_games_rank": null,
+      "min_games_early_read": 60,
+      "max_split_half_r": 0.5998,
+      "r_at_80": 0.5998
+    },
+    "luck_wins": {
+      "verdict": "do_not_rank",
+      "min_games_rank": null,
+      "min_games_early_read": null,
+      "max_split_half_r": 0.1526,
+      "r_at_80": 0.035
+    }
+  }
+}
