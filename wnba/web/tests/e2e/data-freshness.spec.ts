@@ -5,11 +5,8 @@ import AxeBuilder from '@axe-core/playwright';
  * Freshness and source line on the core pages (front-office#267, humanity rubric D4), drawn by
  * components/DataStamp.tsx, a wrapper of the shared components/fo-shared/DataFreshness.tsx.
  *
- * - Each core page shows "Updated <time> · Source: <source>" in the main area, taken from the
- *   payload's own stamp.
- * - WNBA is off-season (landing_digest.json season_state "offseason"), so even 56 hours after
- *   that time the line is not flagged stale: nothing is published daily off-season, the same rule
- *   as the live-site freshness alert (front-office#411).
+ * - Each core page shows "Updated <date> · Source: <source>" in the main area, taken from the
+ *   payload's own stamp, with no visitor-facing age note or tint even when > 26 hours old (#449).
  * - The line has no serious or critical axe violations in light or dark mode.
  */
 // WNBA's export is served under /wnba (and PAGES_BASE_PATH), as in the other WNBA specs.
@@ -36,13 +33,14 @@ for (const route of CORE) {
   });
 }
 
-test('off-season data is never flagged stale', async ({ page }) => {
+test('the line shows date only with no age note even when older than 26 hours (#449)', async ({ page }) => {
   const { at } = await stampOf(page, '/matchups/');
   await page.clock.setFixedTime(new Date(at + 56 * H));
   await page.reload({ waitUntil: 'load' });
   const line = page.locator('main').getByTestId(ID).first();
   await expect(line).toBeVisible();
-  await expect(line).toHaveAttribute('data-stale', 'false');
+  await expect(line).toHaveText(LINE);
+  await expect(line).not.toContainText('daily update was missed');
   await expect(page.getByTestId(`${ID}-stale`)).toHaveCount(0);
 });
 
