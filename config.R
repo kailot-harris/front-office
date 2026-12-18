@@ -53,6 +53,15 @@ PROJECT_DIR <- normalizePath(
   winslash = "/", mustWork = FALSE
 )
 rm(.nfl_project_dir_env)
+# Atomic file writes (NFL_analytics#416, after NBA_analytics#514): write_atomic(),
+#   write_rds_atomic(), write_json_atomic(), write_lines_atomic(), write_csv_atomic(),
+#   append_csv_rows_atomic(), and for the prediction log read_prediction_log() and
+#   write_prediction_log_atomic(). `local = TRUE` puts them wherever config.R itself is
+#   being loaded (the global env in the pipeline, a private env under sys.source()).
+#   Files that can run without config.R source it themselves.
+if (file.exists(file.path(PROJECT_DIR, "R", "atomic_write.R"))) {
+  source(file.path(PROJECT_DIR, "R", "atomic_write.R"), local = TRUE)
+}
 CACHE_DIR   <- file.path(PROJECT_DIR, "cache")
 if (!dir.exists(CACHE_DIR)) dir.create(CACHE_DIR, recursive = TRUE)
 

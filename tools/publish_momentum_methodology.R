@@ -35,6 +35,13 @@
 # ==============================================================================
 
 suppressPackageStartupMessages(library(jsonlite))
+# Atomic writes (NFL_analytics#416): from config.R; loaded here when config.R was skipped.
+if (!exists("write_atomic", mode = "function")) {
+  for (.aw in file.path(c(if (exists("PROJECT_DIR")) PROJECT_DIR, ".", ".."), "R", "atomic_write.R")) {
+    if (file.exists(.aw)) { source(.aw, local = TRUE); break }
+  }
+  rm(.aw)
+}
 
 MMP_SCHEMA_VERSION <- 1L
 MMP_STUDY_SCRIPT   <- "tools/rolling_window_study.R"
@@ -341,12 +348,14 @@ publish_momentum_methodology <- function(root = ".", out_path = WEB_JSON_MOMENTU
   txt <- paste0(mmp_to_json(b$payload), "\n")
   mmp_verify(txt, b$parsed)
   dir.create(dirname(out_path), recursive = TRUE, showWarnings = FALSE)
-  tmp_out <- paste0(out_path, ".tmp")
-  con <- file(tmp_out, open = "wb")
-  writeBin(charToRaw(enc2utf8(txt)), con)
-  close(con)
-  if (file.exists(out_path)) unlink(out_path)
-  if (!file.rename(tmp_out, out_path)) mmp_fail("could not move %s into place", tmp_out)
+  # Shared atomic write (R/atomic_write.R, NFL_analytics#416): same bytes, but the old file
+  # is no longer deleted before the rename, a close warning is an error, and the temp file
+  # must parse as JSON before it replaces the old one.
+  write_atomic(out_path, function(tmp) {
+    con <- file(tmp, open = "wb")
+    on.exit(close(con), add = TRUE)
+    writeBin(charToRaw(enc2utf8(txt)), con)
+  }, check = "json")
   message(sprintf(">>> publish_momentum_methodology: wrote %s (%d bytes; %d measure rows, %d weight rows)",
                   out_path, nchar(txt, type = "bytes"),
                   length(b$payload$momentum_measures$single_feature_results),

@@ -68,6 +68,13 @@
 
 suppressPackageStartupMessages(library(jsonlite))
 if (!exists("WEB_JSON_MOMENTUM_BOARD") || !exists("MOMENTUM_BOARD_WEIGHTS")) source("config.R")
+# Atomic writes (NFL_analytics#416): from config.R; loaded here when config.R was skipped.
+if (!exists("append_csv_rows_atomic", mode = "function")) {
+  for (.aw in file.path(c(if (exists("PROJECT_DIR")) PROJECT_DIR, ".", ".."), "R", "atomic_write.R")) {
+    if (file.exists(.aw)) { source(.aw, local = TRUE); break }
+  }
+  rm(.aw)
+}
 if (!exists("run_elo_walkforward", mode = "function")) {
   source(file.path(if (exists("PROJECT_DIR")) PROJECT_DIR else getwd(), "tools", "elo_model.R"))
 }
@@ -566,16 +573,21 @@ mb_read_history <- function(path) {
 }
 
 # Append the snapshot of `week` unless that week is already in the file. Returns TRUE when
-# rows were written. Never rewrites the file.
+# rows were written. Never rewrites earlier rows: the existing bytes are copied unchanged and
+# the new rows added after them, in a temp file that replaces the log only once it reads back
+# with at least as many rows (append_csv_rows_atomic(), NFL_analytics#416). An in-place append
+# that fails on a full disk could leave a cut-off last row.
 mb_append_history <- function(path, rows) {
   old <- mb_read_history(path)
   if (!nrow(rows)) return(FALSE)
   if (!is.null(old) && any(old$season == rows$season[1] & old$week == rows$week[1])) return(FALSE)
   rows <- rows[, MB_HISTORY_COLUMNS]
   dir.create(dirname(path), showWarnings = FALSE, recursive = TRUE)
-  con <- file(path, open = if (is.null(old)) "wb" else "ab")
-  on.exit(close(con), add = TRUE)
-  utils::write.table(rows, con, sep = ",", row.names = FALSE, col.names = is.null(old), quote = c(3, 5), eol = "\n", na = "NA")
+  append_csv_rows_atomic(path, function(tmp, is_new) {
+    con <- file(tmp, open = if (is_new) "wb" else "ab")
+    on.exit(close(con), add = TRUE)
+    utils::write.table(rows, con, sep = ",", row.names = FALSE, col.names = is_new, quote = c(3, 5), eol = "\n", na = "NA")
+  })
   TRUE
 }
 

@@ -57,6 +57,13 @@
 suppressPackageStartupMessages({
   library(jsonlite)
 })
+# Atomic writes (NFL_analytics#416): from config.R; loaded here when config.R was skipped.
+if (!exists("write_lines_atomic", mode = "function")) {
+  for (.aw in file.path(c(if (exists("PROJECT_DIR")) PROJECT_DIR, ".", ".."), "R", "atomic_write.R")) {
+    if (file.exists(.aw)) { source(.aw, local = TRUE); break }
+  }
+  rm(.aw)
+}
 
 # ------------------------------------------------------------------------------
 # 1. Classification (pure)
@@ -638,9 +645,10 @@ run_build_defence_deterrence <- function(pbp = NULL, out_path = NULL, n_boot = N
     teams = team_rows)
 
   dir.create(dirname(out_path), recursive = TRUE, showWarnings = FALSE)
-  tmp <- paste0(out_path, ".tmp")
-  writeLines(toJSON(payload, auto_unbox = TRUE, null = "null", na = "null", digits = NA, pretty = FALSE), tmp, useBytes = TRUE)
-  file.rename(tmp, out_path)
+  # Shared atomic write (R/atomic_write.R, NFL_analytics#416): checked rename, close
+  # warnings are errors, and the file must parse as JSON before it replaces the old one.
+  write_lines_atomic(toJSON(payload, auto_unbox = TRUE, null = "null", na = "null", digits = NA, pretty = FALSE),
+                     out_path, useBytes = TRUE)
   for (v in view_rows) cat(sprintf(">>> [DEFENSE DETERRENCE] %-20s figures %4d  ranked %4d  early %4d  hidden %4d  shown %.3f\n",
                                    v$id, v$figures, v$ranked, v$early_read, v$hidden, v$shown_share))
   cat(sprintf(">>> [DEFENSE DETERRENCE] wrote %s (%d teams); default pass view %s, run view %s\n",

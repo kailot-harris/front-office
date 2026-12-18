@@ -60,6 +60,15 @@ if (!exists("run_prediction_accuracy_logger", mode = "function")) {
   }
 }
 
+# Atomic writes and read_prediction_log() (NFL_analytics#416): config.R loads them;
+# loaded here too when config.R ran from another folder.
+if (!exists("write_prediction_log_atomic", mode = "function")) {
+  for (.aw in file.path(c(if (exists("PROJECT_DIR")) PROJECT_DIR, ".", ".."), "R", "atomic_write.R")) {
+    if (file.exists(.aw)) { source(.aw, local = TRUE); break }
+  }
+  rm(.aw)
+}
+
 .LOG_SCRIPT <- "backfill_prediction_log.R"
 
 #' Merge new backfill rows with existing prediction log, preserving genuine pregame predictions
@@ -399,11 +408,13 @@ backfill_prediction_log <- function(
     return(invisible(NULL))
   }
 
-  # 11. Merge into log_path without overwriting LOGGED_PREGAME rows
-  existing_log <- if (!is.null(log_path) && file.exists(log_path)) {
-    tryCatch(readRDS(log_path), error = function(e) {
-      log_warn(sprintf("Could not read existing log at %s: %s", log_path, conditionMessage(e)), script = .LOG_SCRIPT)
-      NULL
+  # 11. Merge into log_path without overwriting LOGGED_PREGAME rows. A log that
+  #     exists but cannot be read stops here (NFL_analytics#416): carrying on with
+  #     no log would replace it with backtest rows and lose its LOGGED_PREGAME rows.
+  existing_log <- if (!is.null(log_path)) {
+    tryCatch(read_prediction_log(log_path), error = function(e) {
+      try(log_error(conditionMessage(e), script = .LOG_SCRIPT), silent = TRUE)
+      stop(e)
     })
   } else {
     NULL
@@ -416,7 +427,9 @@ backfill_prediction_log <- function(
     if (!dir.exists(log_dir)) {
       dir.create(log_dir, recursive = TRUE, showWarnings = FALSE)
     }
-    saveRDS(final_log, log_path)
+    # Atomic and append-only (NFL_analytics#416): refused if it would lose rows
+    # or any LOGGED_PREGAME row; a failed write leaves the old log unchanged.
+    write_prediction_log_atomic(final_log, log_path)
     log_info(sprintf("Successfully persisted %d rows to %s (%d backfilled for season %d).",
                      nrow(final_log), log_path, nrow(backfill_df), as.integer(season)),
              script = .LOG_SCRIPT)
