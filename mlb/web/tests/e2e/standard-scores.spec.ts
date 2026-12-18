@@ -116,5 +116,25 @@ test.describe('standard-score UI fixture', () => {
       await expect(button).toHaveAttribute('aria-expanded', 'false');
       await expect(button).toBeFocused();
     });
+
+    for (const width of [360, 390, 768] as const) {
+      test(`tooltip stays inside viewport at ${width}px for far-left and far-right markers (#449)`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(PAGE, { waitUntil: 'load' });
+        for (const side of ['edge-right', 'edge-left'] as const) {
+          const button = page.getByTestId(`${side}-button`);
+          const tip = page.getByTestId(`${side}-tooltip`);
+          await button.click();
+          await expect(tip).toBeVisible();
+          const box = await tip.boundingBox();
+          expect(box, `${side} tooltip boundingBox at ${width}px`).not.toBeNull();
+          expect(box!.x).toBeGreaterThanOrEqual(8);
+          expect(box!.x + box!.width).toBeLessThanOrEqual(width - 8);
+          expect(box!.width).toBeLessThanOrEqual(width - 16);
+          await page.keyboard.press('Escape');
+          await expect(tip).toBeHidden();
+        }
+      });
+    }
   });
 });
