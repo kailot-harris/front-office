@@ -25,9 +25,29 @@ suppressPackageStartupMessages({ library(dplyr); library(jsonlite) })
   normalizePath(getwd(), winslash = "/")
 }
 
+.sh_load_bu <- function(root, cache) {
+  wd <- getwd()
+  old_skip <- Sys.getenv("NBA_SKIP_STAGE_AUTORUN", unset = NA_character_)
+  on.exit({
+    setwd(wd)
+    if (is.na(old_skip)) Sys.unsetenv("NBA_SKIP_STAGE_AUTORUN")
+    else Sys.setenv(NBA_SKIP_STAGE_AUTORUN = old_skip)
+  }, add = TRUE)
+  Sys.setenv(NBA_SKIP_STAGE_AUTORUN = "1")
+  setwd(root)
+  bu <- new.env(parent = globalenv())
+  source(file.path(root, "roster_bottom_up_engine.R"), local = bu)
+  bu$CACHE_DIR <- cache
+  bu$CACHE_PLAYER_BOX <- file.path(cache, "player_box_scores_cache.rds")
+  bu$CACHE_INJURY_DATA <- file.path(cache, "injury_data_cache.rds")
+  bu
+}
+
 shadow_run <- function(root, now = Sys.time(), dir = Sys.getenv("NBA_SHADOW_DIR", unset = ""),
                        cache = Sys.getenv("NBA_SHADOW_CACHE_DIR", unset = ""),
-                       spine = NULL, ratings = NULL, ratings_mtime = NULL, log_df = NULL) {
+                       spine = NULL, ratings = NULL, ratings_mtime = NULL, log_df = NULL,
+                       injury_df = NULL, injury_mtime = NULL,
+                       active_rosters = NULL, player_ratings = NULL) {
   lib <- new.env(parent = globalenv())
   sys.source(file.path(root, "tools", "shadow_forecast_lib.R"), envir = lib)
   dfl <- new.env(parent = globalenv())
@@ -77,28 +97,89 @@ shadow_run <- function(root, now = Sys.time(), dir = Sys.getenv("NBA_SHADOW_DIR"
   wk <- lib$weekly_forecast_for(log_df, rep$game_id, keys, start)
   sp <- if (!is.null(out$rows)) out$rows$predicted_home_win_prob[match(rep$game_id, out$rows$game_id)] else
     rep(NA_real_, nrow(rep))
+  pred_margin <- if (!is.null(out$rows) && "predicted_margin" %in% names(out$rows)) {
+    out$rows$predicted_margin[match(rep$game_id, out$rows$game_id)]
+  } else {
+    rep(NA_real_, nrow(rep))
+  }
+  sig_game <- if (!is.null(out$rows) && "sigma_game" %in% names(out$rows)) {
+    out$rows$sigma_game[match(rep$game_id, out$rows$game_id)]
+  } else {
+    rep(NA_real_, nrow(rep))
+  }
+
+  # Read-only morning injury cache check (fails open to NA for injury arms only).
+  inj_path <- file.path(cache, "injury_data_cache.rds")
+  if (is.null(injury_mtime) && is.null(injury_df) && file.exists(inj_path)) {
+    injury_mtime <- file.info(inj_path)$mtime
+  }
+  inj_fresh <- lib$shadow_injury_fresh(injury_mtime, now, tz = tz)
+  sp_inj_offset <- rep(NA_real_, nrow(rep))
+  sp_inj_bu <- rep(NA_real_, nrow(rep))
+
+  if (isTRUE(inj_fresh$ok) && nrow(rep) > 0L && any(rep$decision == "log")) {
+    if (is.null(injury_df)) {
+      injury_df <- tryCatch(readRDS(inj_path), error = function(e) NULL)
+    }
+    if (is.null(injury_df)) {
+      inj_fresh <- list(ok = FALSE, reason = "injury cache unreadable")
+    } else {
+      bu <- tryCatch(.sh_load_bu(root, cache), error = function(e) NULL)
+      if (is.null(player_ratings) && !is.null(bu)) {
+        player_ratings <- tryCatch(bu$get_player_bpm_ratings(), error = function(e) NULL)
+      }
+      if (is.null(active_rosters)) {
+        rp_path <- file.path(cache, "active_rosters_cache.rds")
+        if (file.exists(rp_path)) {
+          active_rosters <- tryCatch(readRDS(rp_path), error = function(e) NULL)
+        }
+      }
+      sp_inj_offset <- lib$shadow_injury_offset_probs(
+        rep$home_team, rep$away_team, sp, injury_df, player_ratings
+      )
+      if (!is.null(bu)) {
+        sp_inj_bu <- lib$shadow_injury_bu_probs(
+          rep$home_team, rep$away_team, sp, pred_margin, sig_game,
+          injury_df, active_rosters, player_ratings, bu$compute_team_live_rating
+        )
+      }
+    }
+  }
+
   new <- data.frame(
     game_id = rep$game_id, game_day = rep(format(day), nrow(rep)), game_start = rep$game_start,
     home_team = rep$home_team, away_team = rep$away_team, decision = rep$decision,
     shadow_logged_at = ifelse(rep$decision == "log", lib$.iso(now), NA_character_),
-    shadow_prob = sp, weekly_logged_at = wk$weekly_logged_at, weekly_prob = wk$weekly_prob,
+    shadow_prob = sp,
+    shadow_inj_offset_prob = sp_inj_offset,
+    shadow_inj_bu_prob = sp_inj_bu,
+    weekly_logged_at = wk$weekly_logged_at, weekly_prob = wk$weekly_prob,
     diff = round(sp - wk$weekly_prob, 4), home_won = rep(NA_character_, nrow(rep)), stringsAsFactors = FALSE)
   new <- lib$grade_shadow_games(new, spine)
   new <- new[!new$game_id %in% games$game_id, , drop = FALSE]
   games <- rbind(games, as.data.frame(lapply(new, as.character), stringsAsFactors = FALSE))
   lib$write_shadow_games(games, dir)
 
+  inj_written <- if (is.null(injury_mtime) || length(injury_mtime) != 1L || is.na(injury_mtime)) {
+    NA_character_
+  } else {
+    lib$.iso(as.POSIXct(injury_mtime))
+  }
   record <- list(
     game_day = format(day), run_time = lib$.iso(now),
     ratings_ok = out$ratings_ok, ratings_reason = out$ratings_reason,
     ratings_written = lib$.iso(as.POSIXct(ratings_mtime)),
+    injury_ok = isTRUE(inj_fresh$ok), injury_reason = inj_fresh$reason,
+    injury_written = inj_written,
     n_games = nrow(rep), n_priced = sum(rep$decision == "log"),
     n_refused = sum(rep$decision != "log"),
     games = new[, c("game_id", "game_start", "away_team", "home_team", "decision",
-                    "shadow_prob", "weekly_prob", "weekly_logged_at", "diff")])
+                    "shadow_prob", "shadow_inj_offset_prob", "shadow_inj_bu_prob",
+                    "weekly_prob", "weekly_logged_at", "diff")])
   writeLines(toJSON(record, auto_unbox = TRUE, digits = 4, na = "null", pretty = TRUE), rec_path)
-  cat(sprintf("[SHADOW] %s: %d game(s), %d priced, %d refused. Record: %s\n",
-              format(day), record$n_games, record$n_priced, record$n_refused, rec_path))
+  cat(sprintf("[SHADOW] %s: %d game(s), %d priced, %d refused (injuries: %s). Record: %s\n",
+              format(day), record$n_games, record$n_priced, record$n_refused,
+              if (record$injury_ok) "fresh" else record$injury_reason, rec_path))
   invisible(list(new = TRUE, dir = dir, day = day, record = record))
 }
 
