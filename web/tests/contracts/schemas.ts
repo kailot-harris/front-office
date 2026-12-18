@@ -104,6 +104,18 @@ export const teamStandingSchema = z.object({
   super_bowl_prob: prob,
   projected_wins_unavailable_reason: z.string().nullable().optional(),
   playoff_prob_unavailable_reason: z.string().nullable().optional(),
+  off_epa_roll_percentile_league: z.number().nullable().optional(),
+  off_epa_roll_z_league: z.number().nullable().optional(),
+  def_epa_roll_percentile_league: z.number().nullable().optional(),
+  def_epa_roll_z_league: z.number().nullable().optional(),
+  net_epa_roll_percentile_league: z.number().nullable().optional(),
+  net_epa_roll_z_league: z.number().nullable().optional(),
+  points_for_percentile_league: z.number().nullable().optional(),
+  points_for_z_league: z.number().nullable().optional(),
+  points_against_percentile_league: z.number().nullable().optional(),
+  points_against_z_league: z.number().nullable().optional(),
+  point_diff_percentile_league: z.number().nullable().optional(),
+  point_diff_z_league: z.number().nullable().optional(),
 }).strict();
 
 export const standingsDatasetSchema = z.object({
@@ -111,6 +123,7 @@ export const standingsDatasetSchema = z.object({
   season: z.number().int().min(2020).max(2100),
   total_teams: z.number().int(),
   teams: z.array(teamStandingSchema),
+  standard_scores: z.unknown().optional(),
 }).strict();
 
 export const matchupGameSchema = z.object({
@@ -184,6 +197,16 @@ export const teamEpaProfileSchema = z.object({
   off_explosive_rate: pct100.nullable(),
   def_explosive_rate: pct100.nullable(),
   unavailable_reasons: z.record(z.string(), z.string()).nullable().optional(),
+  off_epa_per_play_percentile_league: z.number().nullable().optional(),
+  off_epa_per_play_z_league: z.number().nullable().optional(),
+  def_epa_per_play_percentile_league: z.number().nullable().optional(),
+  def_epa_per_play_z_league: z.number().nullable().optional(),
+  net_epa_per_play_percentile_league: z.number().nullable().optional(),
+  net_epa_per_play_z_league: z.number().nullable().optional(),
+  off_success_rate_percentile_league: z.number().nullable().optional(),
+  off_success_rate_z_league: z.number().nullable().optional(),
+  def_success_rate_percentile_league: z.number().nullable().optional(),
+  def_success_rate_z_league: z.number().nullable().optional(),
 }).strict();
 
 export const playoffSeedSchema = z.object({

@@ -98,6 +98,7 @@ export const PLAYER_WPA_FILE = DATASET_FILES.getPlayerWpa;
  */
 export const STANDARD_SCORES_SIDECARS = [
   'player_qb_profiles.standard_scores.json',
+  'team_epa_profiles.standard_scores.json',
   'passing_index.standard_scores.json',
   'clutch_leverage_metrics.standard_scores.json',
 ] as const;

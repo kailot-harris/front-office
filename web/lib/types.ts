@@ -35,6 +35,18 @@ export interface TeamStanding {
   super_bowl_prob: number;
   projected_wins_unavailable_reason?: string | null;
   playoff_prob_unavailable_reason?: string | null;
+  off_epa_roll_percentile_league?: number | null;
+  off_epa_roll_z_league?: number | null;
+  def_epa_roll_percentile_league?: number | null;
+  def_epa_roll_z_league?: number | null;
+  net_epa_roll_percentile_league?: number | null;
+  net_epa_roll_z_league?: number | null;
+  points_for_percentile_league?: number | null;
+  points_for_z_league?: number | null;
+  points_against_percentile_league?: number | null;
+  points_against_z_league?: number | null;
+  point_diff_percentile_league?: number | null;
+  point_diff_z_league?: number | null;
 }
 
 export interface NflActualTeamRecord {
@@ -50,6 +62,7 @@ export interface StandingsDataset {
   generated_at: string;
   total_teams: number;
   teams: TeamStanding[];
+  standard_scores?: StandardScoresBlock;
 }
 
 export interface MatchupGame {
@@ -115,6 +128,16 @@ export interface TeamEpaProfile {
   off_explosive_rate: number | null;
   def_explosive_rate: number | null;
   unavailable_reasons?: Record<string, string> | null;
+  off_epa_per_play_percentile_league?: number | null;
+  off_epa_per_play_z_league?: number | null;
+  def_epa_per_play_percentile_league?: number | null;
+  def_epa_per_play_z_league?: number | null;
+  net_epa_per_play_percentile_league?: number | null;
+  net_epa_per_play_z_league?: number | null;
+  off_success_rate_percentile_league?: number | null;
+  off_success_rate_z_league?: number | null;
+  def_success_rate_percentile_league?: number | null;
+  def_success_rate_z_league?: number | null;
 }
 
 export interface PlayoffSeed {

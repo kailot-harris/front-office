@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "sport": "nfl",
-  "generated_at": "2026-12-18T13:00:23Z",
+  "generated_at": "2026-12-18T13:13:23Z",
   "schedule_through_date": "2026-12-17",
   "datasets": {
     "clutch_leverage_metrics.json": {
@@ -373,7 +373,7 @@
       "description": "Projected standings from the season simulation (Season Standings page).",
       "generated_at": "2026-12-18T09:26:01Z",
       "stamp_source": "payload:generated_at",
-      "content_sha256": "1e2949e053ca6b550db4d6c2b23263ad9202dd63dc8b1572a0841253bee79392",
+      "content_sha256": "d0dcaa4e7b8bf5ceaa2fb9e4699dd9983983b75a74fb3149e9f0facfc175c7b4",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "coverage_note": "Team ratings and projections carry games_played counts, not game dates",
@@ -386,10 +386,23 @@
       "description": "Team expected points added (EPA) and success rates on offense and defense (Team Ratings & EPA page).",
       "generated_at": "2026-12-18T09:26:01Z",
       "stamp_source": "payload:[max].generated_at",
-      "content_sha256": "d4ed8290ce389ed8be358733aaa2ac329c92b871e0cff58bd75930c13f4ad16f",
+      "content_sha256": "79a80eaecbd985213214c3ad1a2f31085f84afc1d2a60425323c3a3bfaab2343",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "coverage_note": "Rolling team EPA profiles; carries no game date",
+      "static": false,
+      "max_lag_days": 8,
+      "lifecycle": "live"
+    },
+    "team_epa_profiles.standard_scores.json": {
+      "builder": "export_web_datasets.R",
+      "description": "Percentile and z-score rules (status, z-score type, minimum, peer counts) for team_epa_profiles.json.",
+      "generated_at": "2026-12-18T13:13:23Z",
+      "stamp_source": "manifest:content_hash",
+      "content_sha256": "5ec3ece63d15cf5d17cf0b6a5d528cb6a2fbe3905d4ce1c02729abc789d4775c",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "coverage_note": "Percentile and z-score rules for team_epa_profiles.json (front-office#479); carries no game date",
       "static": false,
       "max_lag_days": 8,
       "lifecycle": "live"
