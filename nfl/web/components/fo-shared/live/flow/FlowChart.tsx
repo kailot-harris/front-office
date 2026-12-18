@@ -18,6 +18,7 @@
  */
 import React, { useMemo, useRef } from 'react';
 import { hasStoredWp, indexAtX, type FlowPoint } from './replay.js';
+import { formatRunWpSummary, type UnansweredRun } from './runLabels.js';
 
 export interface FlowPeriodMark {
   /** Position where the period starts, in the same unit as FlowPoint.x. */
@@ -36,6 +37,8 @@ export interface FlowChartProps {
   awayAbbr: string;
   onSeek: (index: number) => void;
   onStep?: (dir: 1 | -1) => void;
+  /** Optional unanswered runs to shade as vertical bands (front-office#482). Omit to keep default chart. */
+  runs?: readonly UnansweredRun[];
 }
 
 export const FLOW_CHART_CSS = `
@@ -50,9 +53,17 @@ export const FLOW_CHART_CSS = `
 .fo-flow-chart .fo-flow-full{fill:none;stroke:var(--fo-border);stroke-width:1}
 .fo-flow-chart .fo-flow-line{fill:none;stroke:var(--fo-accent);stroke-width:1.75}
 .fo-flow-chart .fo-flow-cursor{stroke:var(--fo-text);fill:none}
+.fo-flow-chart .fo-flow-run-group{cursor:pointer}
+.fo-flow-chart .fo-flow-run-band{opacity:.12;transition:opacity .12s}
+.fo-flow-chart .fo-flow-run-band.fo-flow-run-big{opacity:.22}
+.fo-flow-chart .fo-flow-run-group:hover .fo-flow-run-band{opacity:.34}
+.fo-flow-chart .fo-flow-run-cap{opacity:.85}
+.fo-flow-chart .fo-flow-run-home{fill:var(--fo-accent)}
+.fo-flow-chart .fo-flow-run-away{fill:var(--fo-warning)}
 @media (forced-colors:active){
   .fo-flow-chart .fo-flow-line{stroke:Highlight}
   .fo-flow-chart .fo-flow-cursor{stroke:CanvasText}
+  .fo-flow-chart .fo-flow-run-cap{fill:Highlight}
   .fo-flow-chart text{fill:CanvasText}
 }
 `;
@@ -76,7 +87,7 @@ function stepPath(pts: readonly FlowPoint[], x: (v: number) => number, y: (p: Fl
   return d;
 }
 
-export function FlowChart({ points, totalX, periods, index, homeAbbr, awayAbbr, onSeek, onStep }: FlowChartProps) {
+export function FlowChart({ points, totalX, periods, index, homeAbbr, awayAbbr, onSeek, onStep, runs }: FlowChartProps) {
   const dragging = useRef(false);
   const total = Math.max(1, totalX);
   const wpMode = useMemo(() => hasStoredWp(points), [points]);
@@ -158,6 +169,39 @@ export function FlowChart({ points, totalX, periods, index, homeAbbr, awayAbbr, 
             <g key={`${p.label}-${i}`} aria-hidden="true" data-testid="flow-chart-period">
               {i > 0 && <line x1={x(p.start)} x2={x(p.start)} y1={PAD_T} y2={H - PAD_B} className="fo-flow-period" />}
               <text x={(x(p.start) + x(end)) / 2} y={H - 7} textAnchor="middle" fontSize={9}>{p.label}</text>
+            </g>
+          );
+        })}
+        {runs && runs.length > 0 && runs.map((r, ri) => {
+          const x1 = x(r.startX);
+          const x2 = Math.min(W - PAD_R, Math.max(x1 + 4, x(r.endX)));
+          const bandW = Math.max(4, x2 - x1);
+          const teamCls = r.team === 'home' ? 'fo-flow-run-home' : 'fo-flow-run-away';
+          const abbr = r.team === 'home' ? homeAbbr : awayAbbr;
+          const wpSummary = formatRunWpSummary(r);
+          return (
+            <g
+              key={`${r.team}-${r.startIdx}-${ri}`}
+              className="fo-flow-run-group"
+              data-testid="flow-chart-run-band"
+              data-team={r.team}
+              data-points={r.points}
+              onPointerDown={(e) => {
+                e.stopPropagation();
+                onSeek(r.endIdx);
+              }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <title>{`${abbr} ${r.points}-0 run${wpSummary ? ` · WP ${wpSummary}` : ''}`}</title>
+              <rect
+                x={x1}
+                y={PAD_T}
+                width={bandW}
+                height={H - PAD_T - PAD_B}
+                rx={2}
+                className={`fo-flow-run-band ${teamCls}${r.isBigSwing ? ' fo-flow-run-big' : ''}`}
+              />
+              <rect x={x1} y={PAD_T} width={bandW} height={3} className={`fo-flow-run-cap ${teamCls}`} />
             </g>
           );
         })}

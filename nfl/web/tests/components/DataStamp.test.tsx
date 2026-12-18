@@ -29,21 +29,21 @@ describe('generatedAtOf', () => {
 
 describe('DataStamp', () => {
   it('renders the date from generated_at and the source', () => {
-    const { getByTestId } = render(<DataStamp generatedAt="2026-12-08T05:12:51Z" source="nflverse" />);
+    const { getByTestId, queryByTestId } = render(<DataStamp generatedAt="2026-12-08T05:12:51Z" source="nflverse" />);
     const line = getByTestId('data-stamp');
-    // The shared line may add a stale note after the source (in season, more than 26 h old).
-    expect(line.textContent?.startsWith('Updated 2026-12-08 · Source: nflverse')).toBe(true);
+    expect(line.textContent).toBe('Updated 2026-12-08 · Source: nflverse');
     expect(line.querySelector('time')?.getAttribute('dateTime')).toBe('2026-12-08T05:12:51Z');
+    expect(queryByTestId('data-stamp-stale')).toBeNull();
   });
   it('renders nothing without generated_at', () => {
     expect(render(<DataStamp generatedAt={null} source="nflverse" />).container.innerHTML).toBe('');
     expect(render(<DataStamp generatedAt={undefined} source="nflverse" />).container.innerHTML).toBe('');
     expect(formatUpdated('garbage')).toBeNull();
   });
-  it('flags in-season data more than 26 hours old (front-office#267, the #411 limit)', async () => {
-    // NFL is in season in the published landing_digest.json; the stamp is long past 26 h.
-    const { findByTestId } = render(<DataStamp generatedAt="2026-12-08T05:12:51Z" source="nflverse" />);
-    expect((await findByTestId('data-stamp-stale')).textContent).toMatch(/^\d+ days old, a daily update was missed$/);
+  it('shows the date only with no stale note even when older than 26 hours (front-office#449)', () => {
+    const { getByTestId, queryByTestId } = render(<DataStamp generatedAt="2026-12-08T05:12:51Z" source="nflverse" />);
+    expect(queryByTestId('data-stamp-stale')).toBeNull();
+    expect(getByTestId('data-stamp').textContent).toBe('Updated 2026-12-08 · Source: nflverse');
   });
   it('meets the audit regexes (freshness phrase + date within 80 chars, "Source:")', () => {
     const { getByTestId } = render(<DataStamp generatedAt="2026-12-08T05:12:51Z" source="nflverse" />);

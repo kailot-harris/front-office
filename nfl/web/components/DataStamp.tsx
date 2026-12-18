@@ -8,9 +8,9 @@ import { SEASON_STATE } from '@/lib/seasonState';
  * `generated_at`, rather than a guessed time.
  *
  * The line is the shared component (components/fo-shared/DataFreshness.tsx, synced from
- * front-office/shared-ui). It adds "· 2 days old, a daily update was missed" when
- * in-season data is more than 26 hours old; this wrapper passes NFL's season state and
- * keeps NFL's classes and test id.
+ * front-office/shared-ui). It always shows "Updated <date> · Source: <source>" with no
+ * visitor-facing age note or late-date tinting (front-office#449); this wrapper passes
+ * NFL's season state and keeps NFL's classes and test id.
  */
 export function DataStamp({ generatedAt, source }: { generatedAt: string | null | undefined; source: string }) {
   return (

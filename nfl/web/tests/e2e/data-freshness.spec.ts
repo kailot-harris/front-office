@@ -5,15 +5,13 @@ import AxeBuilder from '@axe-core/playwright';
  * Freshness and source line on the core pages (front-office#267, humanity rubric D4), drawn by
  * components/DataStamp.tsx, a wrapper of the shared components/fo-shared/DataFreshness.tsx.
  *
- * - Each core page shows "Updated <time> · Source: <source>" in the main area, taken from the
- *   payload's generated_at.
- * - With the clock 56 hours after that time, NFL in season, the line flags itself stale in
- *   words ("2 days old, a daily update was missed"); one hour after, it does not.
- * - The stale line has no serious or critical axe violations in light or dark mode.
+ * - Each core page shows "Updated <date> · Source: <source>" in the main area, taken from the
+ *   payload's generated_at, with no visitor-facing age note or tint even when > 26 hours old (#449).
+ * - The freshness line has no serious or critical axe violations in light or dark mode.
  */
 const CORE = ['/', '/matchups', '/players', '/diagnostics', '/cap-sheet'];
 const ID = 'data-stamp';
-const LINE = /^Updated \d{4}-\d{2}-\d{2} · Source: \S.*/;
+const LINE = /^Updated \d{4}-\d{2}-\d{2} · Source: \S.+$/;
 const H = 3_600_000;
 
 async function stampOf(page: Page, route: string) {
@@ -33,28 +31,24 @@ for (const route of CORE) {
   });
 }
 
-test('the line flags in-season data older than 26 hours, and only then', async ({ page }) => {
+test('the line shows date only with no age note even when older than 26 hours (#449)', async ({ page }) => {
   const { at } = await stampOf(page, '/matchups');
-
-  await page.clock.setFixedTime(new Date(at + H));
-  await page.reload({ waitUntil: 'load' });
-  const line = page.locator('main').getByTestId(ID).first();
-  await expect(line).toHaveAttribute('data-stale', 'false');
-  await expect(page.getByTestId(`${ID}-stale`)).toHaveCount(0);
 
   await page.clock.setFixedTime(new Date(at + 56 * H));
   await page.reload({ waitUntil: 'load' });
-  await expect(line).toHaveAttribute('data-stale', 'true');
-  await expect(line.getByTestId(`${ID}-stale`)).toHaveText('2 days old, a daily update was missed');
+  const line = page.locator('main').getByTestId(ID).first();
+  await expect(line).toHaveText(LINE);
+  await expect(line).not.toContainText('daily update was missed');
+  await expect(page.getByTestId(`${ID}-stale`)).toHaveCount(0);
 });
 
 for (const colorScheme of ['light', 'dark'] as const) {
-  test(`the stale line passes axe in ${colorScheme} mode`, async ({ page }) => {
+  test(`the freshness line passes axe in ${colorScheme} mode`, async ({ page }) => {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
     const { at } = await stampOf(page, '/matchups');
     await page.clock.setFixedTime(new Date(at + 56 * H));
     await page.reload({ waitUntil: 'load' });
-    await expect(page.getByTestId(`${ID}-stale`).first()).toBeVisible();
+    await expect(page.locator('main').getByTestId(ID).first()).toBeVisible();
     const results = await new AxeBuilder({ page })
       .include(`[data-testid="${ID}"]`)
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
