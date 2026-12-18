@@ -3,15 +3,17 @@
 # Feature 5: Defensive Versatility & Coverage Matrix
 # Quantifies:
 # 1. Positional Versatility (Shannon Entropy across 5 positions: PG, SG, SF, PF, C)
-# 2. Rim Deterrence vs Rim Contest Residual (Opponent FG% delta at rim)
+# 2. Rim deterrence: the measured rim-share shift (front-office#336): the
+#    player's on-floor share of opponent shots at the rim minus his off-floor
+#    share, in the same games (the DS-1 shot chart's measure)
 # 3. Defensive Role Archetype (Anchor, POA Stopper, Roaming Disrupter, Switch Wing, Chaser)
 # 4. Point-of-Attack Screen Navigation and Blow-By Prevention Score
 #
 # All affine clamp heuristics, synthetic matchup formulas, and hardcoded player
 # overrides have been eliminated (Issue #82, following WNBA Issue #144 precedent).
 # All metrics are derived from empirical PBP events (cache/nba_pbp_<CURRENT_SEASON>.rds),
-# regular-season box scores (cache/nba_player_box_<CURRENT_SEASON>.rds), and ridge RAPM
-# (cache/rapm_ratings.rds).
+# regular-season box scores (cache/nba_player_box_<CURRENT_SEASON>.rds), the
+# current-season stints (cache/stint_lineups.rds) and ridge RAPM.
 #
 # Exports defensive_metrics.json for Next.js web application.
 #
@@ -22,18 +24,37 @@
 #     missing; no fallback to another season, front-office#191). The JSON exports
 #     season, throughDate (latest game_date in the play-by-play input), generatedAt
 #     and rapmSeason.
-#     cache/rapm_ratings.rds (optional; without it, or for a player not found in
-#     it, dRAPM is a fixed value by position) is NOT current-season: possession
-#     data for the in-progress season is not published, so rapm_engine.R fits the
-#     last completed season. Its season is read from the file's season_label column
-#     and exported as rapmSeason (never presented as current-season data).
+#     dRapm (front-office#336, owner decision 2026-12-10) is the Leaders page's
+#     current-season fit, cache/rapm_ratings_leaders.rds (LEADERS_RAPM_CACHE_FILE,
+#     fit by build_player_leaders.R on CURRENT_SEASON possessions); no third fit
+#     is made. Its season_label is exported as rapmSeason; a file for another
+#     season is not used (dRapm null for every player, no fallback).
+#     cache/rapm_ratings.rds (the ensemble's last-completed-season fit) is still
+#     read, unpublished, only as the dRAPM input of poaNavigation and so of the
+#     role, which stay exactly as before #336 (owner question in #336).
+#     Measured rim-share shift (rimDeterrenceIndex): opponent field-goal attempts
+#     from the same play-by-play, zoned as the team shot chart does
+#     (R/team_shot_defence.R, R/defensive_onoff.R classify_shot_zone; rim = a
+#     2-point shot within 4 ft), each joined to the defending five through the
+#     stint whose play span holds it (cache/stint_lineups.rds, the stints behind
+#     web/public/data/rotations/). On/off counts: R/defensive_onoff.R
+#     player_game_onoff(), off-floor counted only in games the player played.
 #     The player list comes from the 2026-27 season projections. No
 #     season-type filter is applied to the play-by-play or box scores.
 #   Filters: box-score rows with more than 0 minutes. Matchup events are plays whose
 #     text contains "block" or "steal", and "Shooting Foul" plays paired with the
 #     next play's player as the shooter; an event counts only when the opponent's
-#     position is known. Rim and point-of-attack scores are weighted formulas over
-#     those rates, not measured opponent shooting.
+#     position is known. The point-of-attack score is a weighted formula over
+#     those rates, not measured opponent shooting. The rim number is measured
+#     opponent shot locations (above), not a formula.
+#   Reliability (owner rule, 2026-12-09; unchanged thresholds): rimDeterrenceIndex
+#     and dRapm carry a per-player status from the existing study curves:
+#     rimDeterrenceIndex from det_player_rim in
+#     docs/research/defensive_reliability_study_results.json (sample: opponent
+#     shots faced on the floor), dRapm from leader_methodology.json rapm drapm
+#     (sample: defensive possessions). ranked at split-half 0.7 or more,
+#     early_read from 0.5, hidden below: a hidden value is published as null with
+#     its status and sample, never replaced by another number.
 #   Minimum sample: none. Every projected player is listed. Per-36 rates use at least
 #     40 minutes (eff_min). No imputation (front-office#191): a player with no
 #     current-season box row has every box-derived metric (rim, POA, role) published
@@ -43,7 +64,9 @@
 #     require dRapm / their inputs, so they are null when any input is null. Where
 #     matchup events exist, shares add 15 position-based prior events (smoothing).
 #     Player DNA reads this file, so both boards null the same players.
-#   Known issues: #82 (formula proxies, role thresholds).
+#   Known issues: #82 (formula proxies, role thresholds); #336 (the Primary Rim
+#     Anchor role still keys on an internal, unpublished copy of the old
+#     box-score rim formula until the owner picks its replacement).
 # ==============================================================================
 
 suppressPackageStartupMessages({
@@ -60,6 +83,8 @@ source(config_path)
 # profile and a top-level standard_scores block. No existing value changes.
 source(file.path(dirname(config_path), "R", "standard_scores.R"))
 source(file.path(dirname(config_path), "R", "clutch_defense_standard_scores.R"))
+source(file.path(dirname(config_path), "R", "defensive_onoff.R"))
+source(file.path(dirname(config_path), "R", "team_shot_defence.R"))
 
 cat(">>> [DEFENSIVE METRICS] Initializing Defensive Versatility & Coverage Engine...\n")
 
@@ -75,7 +100,13 @@ cat(sprintf(">>> Loaded %d player projections for %s season.\n", nrow(players_df
 # Load empirical data caches
 box_file <- current_season_cache("player_box")  # stop()s if missing
 pbp_file <- current_season_cache("pbp")          # stop()s if missing
+# Internal only: the ensemble's last-completed-season fit, the dRAPM input of
+# poaNavigation (and so of the role), unchanged by #336. Never published as dRapm.
 rapm_file <- file.path(CACHE_DIR, "rapm_ratings.rds")
+# Published dRapm: the Leaders page's current-season fit (#336).
+rapm_cur_file <- file.path(CACHE_DIR, LEADERS_RAPM_CACHE_FILE)  # config.R
+stint_file <- file.path(CACHE_DIR, "stint_lineups.rds")
+if (!file.exists(stint_file)) stop("Missing ", stint_file, " (build_stint_dataset.R): the measured rim shift needs it")
 
 has_rapm <- file.exists(rapm_file)
 
@@ -84,12 +115,18 @@ pbp <- readRDS(pbp_file)
 rapm_df <- if (has_rapm) readRDS(rapm_file) else NULL
 through_date <- data_through_date(pbp, box_df)
 cat(sprintf(">>> Season %s, data through %s (earlier of play-by-play and player box).\n", season_label(), through_date))
-rapm_season <- if (!is.null(rapm_df) && "season_label" %in% names(rapm_df)) {
-  u <- unique(as.character(rapm_df$season_label)); if (length(u) == 1L) u else NA_character_
-} else NA_character_
-if (!is.null(rapm_df) && !identical(rapm_season, season_label())) {
-  cat(sprintf(">>> [NOTE] rapm_ratings.rds covers %s, not %s; dRAPM is published with rapmSeason so it is not read as current-season.\n",
-              ifelse(is.na(rapm_season), "an unknown season", rapm_season), season_label()))
+one_label <- function(df) {
+  if (is.null(df) || !("season_label" %in% names(df))) return(NA_character_)
+  u <- unique(as.character(df$season_label)); if (length(u) == 1L) u else NA_character_
+}
+rapm_cur_df <- if (file.exists(rapm_cur_file)) readRDS(rapm_cur_file) else NULL
+rapm_season <- one_label(rapm_cur_df)
+if (!identical(rapm_season, season_label())) {
+  # No fallback to another season's fit: dRapm is null for every player.
+  cat(sprintf(">>> [NOTE] %s covers %s, not %s; dRapm is published as null.\n", LEADERS_RAPM_CACHE_FILE,
+              ifelse(is.na(rapm_season), "no season", rapm_season), season_label()))
+  rapm_cur_df <- NULL
+  rapm_season <- NA_character_
 }
 
 # Clean name helper for RAPM alignment
@@ -107,6 +144,7 @@ clean_name <- function(x) {
   tolower(gsub("[^a-z]", "", x))
 }
 
+# Internal (poaNavigation and role only): last-completed-season dRAPM by name.
 rapm_lookup <- if (!is.null(rapm_df)) {
   rapm_clean <- rapm_df %>%
     mutate(c_name = clean_name(player_name)) %>%
@@ -115,6 +153,51 @@ rapm_lookup <- if (!is.null(rapm_df)) {
 } else {
   numeric(0)
 }
+# Published dRapm: the current-season fit, by name (its ids are NBA Stats ids),
+# with each player's defensive possessions as the reliability sample.
+rapm_cur <- if (!is.null(rapm_cur_df)) {
+  rapm_cur_df %>%
+    mutate(c_name = clean_name(player_name)) %>%
+    distinct(c_name, .keep_all = TRUE)
+} else NULL
+rapm_cur_drapm <- if (!is.null(rapm_cur)) setNames(rapm_cur$drapm, rapm_cur$c_name) else numeric(0)
+rapm_cur_poss <- if (!is.null(rapm_cur)) setNames(as.numeric(rapm_cur$def_possessions), rapm_cur$c_name) else numeric(0)
+
+# ------------------------------------------------------------------------------
+# 0. Reliability minimums (owner rule; existing study figures only)
+# ------------------------------------------------------------------------------
+# The ZS-1 reliability rows (R/clutch_defense_standard_scores.R
+# cd_ss_reliability -> derive_reliability_minimums). Missing study files stop
+# the stage: without them no status can be given, and nothing is shown instead.
+study_json <- file.path(dirname(config_path), "docs", "research", "defensive_reliability_study_results.json")
+for (f in c(WEB_JSON_LEADER_METHODOLOGY, study_json)) if (!file.exists(f)) stop("Missing reliability study file ", f)
+reliability <- cd_ss_reliability(jsonlite::fromJSON(WEB_JSON_LEADER_METHODOLOGY, simplifyVector = FALSE),
+                                 jsonlite::fromJSON(study_json, simplifyVector = FALSE))
+min_row <- function(source, key) {
+  m <- reliability$minimums
+  r <- m[m$source == source & m$key == key, , drop = FALSE]
+  if (nrow(r) != 1L) stop(sprintf("No study curve %s %s for the reliability rule", source, key))
+  r
+}
+RIM_CURVE <- list(source = "defensive_study", key = "det_player_rim")
+DRAPM_CURVE <- list(source = "rapm", key = "drapm")
+rim_min <- min_row(RIM_CURVE$source, RIM_CURVE$key)
+drapm_min <- min_row(DRAPM_CURVE$source, DRAPM_CURVE$key)
+cat(sprintf(">>> Reliability: rim shift max split-half %.4f (ranked from %s, early read from %s shots); dRAPM max %.4f (ranked from %s, early read from %s possessions).\n",
+            rim_min$max_split_half_r, rim_min$ranked_minimum, rim_min$early_read_minimum,
+            drapm_min$max_split_half_r, drapm_min$ranked_minimum, drapm_min$early_read_minimum))
+
+# ------------------------------------------------------------------------------
+# 0b. Measured rim-share shift per player (front-office#336)
+# ------------------------------------------------------------------------------
+stints_cur <- readRDS(stint_file)
+stints_cur <- stints_cur[as.integer(stints_cur$season) == CURRENT_SEASON, , drop = FALSE]
+rim_shots <- rim_shift_opponent_shots(as.data.frame(pbp))
+rim_js <- join_shots_to_stints(rim_shots, stints_cur)
+rim_shift <- player_rim_shift(rim_js)
+cat(sprintf(">>> Rim shift: %d opponent shots, %d (%.1f%%) joined to a stint; %d players.\n",
+            nrow(rim_shots), nrow(rim_js), 100 * nrow(rim_js) / max(1, nrow(rim_shots)), nrow(rim_shift)))
+rim_shift_map <- setNames(split(rim_shift, rim_shift$player_id), rim_shift$player_id)
 
 # ------------------------------------------------------------------------------
 # 1. Shooter Detailed Position Mapping (PG, SG, SF, PF, C) from Box Scores
@@ -245,9 +328,23 @@ for (i in seq_len(nrow(players_df))) {
   is_center <- pos == "C"
   is_forward <- pos == "F"
 
-  # Real dRAPM from ridge regression
-  # Not in the RAPM fit -> NA (published as null); never a position constant.
+  # Internal dRAPM (last completed season): input of poaNavigation and the role
+  # only, as before #336. Not published.
+  # Not in the RAPM fit -> NA; never a position constant.
   d_rapm <- if (c_name %in% names(rapm_lookup)) round(unname(rapm_lookup[c_name]), 2) else NA_real_
+
+  # Published dRapm: current-season fit, through the reliability rule. Not in
+  # the fit -> sample 0 (hidden, null); never a position constant.
+  d_rapm_cur <- if (c_name %in% names(rapm_cur_drapm)) round(unname(rapm_cur_drapm[c_name]), 2) else NA_real_
+  d_rapm_sample <- if (c_name %in% names(rapm_cur_poss)) unname(rapm_cur_poss[c_name]) else 0
+  d_rapm_gate <- gate_by_reliability(d_rapm_cur, d_rapm_sample, drapm_min$ranked_minimum, drapm_min$early_read_minimum)
+
+  # Measured rim-share shift, through the reliability rule. No on-floor
+  # opponent shot -> sample 0 (hidden, null).
+  rs <- rim_shift_map[[pid]]
+  rim_sample <- if (!is.null(rs)) rs$on_all else 0
+  rim_value <- if (!is.null(rs) && is.finite(rs$rim_shift_pp)) round(rs$rim_shift_pp, 1) else NA_real_
+  rim_gate <- gate_by_reliability(rim_value, rim_sample, rim_min$ranked_minimum, rim_min$early_read_minimum)
 
   # Defensive box stats
   b_stat <- box_def_map[[pid]]
@@ -288,12 +385,13 @@ for (i in seq_len(nrow(players_df))) {
   versatility_score <- if (has_matchups) calc_shannon_entropy(dist_vector) else NA_real_
   if (!has_matchups) m_pg_pct <- m_sg_pct <- m_sf_pct <- m_pf_pct <- m_c_pct <- NA_real_
 
-  # Rim contest metrics derived empirically from blk_per36, dreb_per36, and frontcourt presence
-  # (NA whenever any input is NA: no box row, or no observed matchups)
+  # INTERNAL, NOT PUBLISHED (front-office#336): the old box-score rim formula
+  # (blocks, defensive rebounds and frontcourt matchup share), kept only so the
+  # Primary Rim Anchor role below stays exactly as before until the owner
+  # decides what replaces it. Never written to the JSON or the RDS.
   rim_presence <- (m_c_pct + m_pf_pct) / 100
   rim_factor <- (blk_per36 / max_blk) * 0.65 + (pmin(dreb_per36, 12.0) / 12.0) * 0.20 + rim_presence * 0.15
-  rim_dfg_delta <- round(2.2 - rim_factor * 16.5, 1)
-  rim_deterrence_index <- round(pmax(0.1, rim_factor * 10.0), 1)
+  role_rim_formula <- round(2.2 - rim_factor * 16.5, 1)
 
   # POA Screen Navigation derived empirically from steals, perimeter matchups, and dRAPM
   perim_share <- (m_pg_pct + m_sg_pct) / 100
@@ -301,9 +399,10 @@ for (i in seq_len(nrow(players_df))) {
   poa_navigation <- round(45.0 + poa_factor * 52.0, 1)
 
   # Defensive Role Archetype dynamically assigned from empirical profile
-  role_inputs <- c(rim_dfg_delta, poa_navigation, versatility_score, dreb_per36)
+  # The rim condition uses the internal box-score copy above (#336 owner question).
+  role_inputs <- c(role_rim_formula, poa_navigation, versatility_score, dreb_per36)
   defensive_role <- if (anyNA(role_inputs)) NA_character_ else
-                    if (is_center && rim_dfg_delta <= -6.0) "Primary Rim Anchor" else
+                    if (is_center && role_rim_formula <= -6.0) "Primary Rim Anchor" else
                     if (is_guard && poa_navigation >= 75.0) "Point-of-Attack Stopper" else
                     if (versatility_score >= 82.0) "1-Through-5 Switch Eraser" else
                     if (is_forward && dreb_per36 >= 5.5) "Roaming Weakside Disrupter" else
@@ -318,10 +417,15 @@ for (i in seq_len(nrow(players_df))) {
     projMpg = p$proj_mpg,
     defensiveRole = defensive_role,
     versatilityScore = versatility_score,
-    rimDfgDelta = rim_dfg_delta,
-    rimDeterrenceIndex = rim_deterrence_index,
+    # Measured rim-share shift, percentage points; negative = opponents took a
+    # smaller share of their shots at the rim while he was on the floor.
+    rimDeterrenceIndex = rim_gate$value,
+    rimDeterrenceIndexStatus = rim_gate$status,
+    rimDeterrenceIndexSample = as.integer(rim_sample),
     poaNavigation = poa_navigation,
-    dRapm = d_rapm,
+    dRapm = d_rapm_gate$value,
+    dRapmStatus = d_rapm_gate$status,
+    dRapmSample = as.integer(d_rapm_sample),
     matchupDist = if (has_matchups) list(
       pgPct = m_pg_pct,
       sgPct = m_sg_pct,
@@ -344,14 +448,23 @@ defense_payload <- list(
   profiles = defensive_profiles
 )
 # ZS-1 standard scores (front-office#383): JSON only; the RDS cache below (read
-# by build_player_dna_dataset.R) keeps the profiles as before. Season minutes
-# for the rim stats come from the published player_leaders.json.
-defense_payload <- cd_ss_attach_from_files(
-  defense_payload, CD_SS_DEFENSE_STATS,
-  methodology_json = WEB_JSON_LEADER_METHODOLOGY,
-  defensive_json = file.path(dirname(config_path), "docs", "research",
-                             "defensive_reliability_study_results.json"),
-  leaders_json = WEB_JSON_PLAYER_LEADERS)
+# by build_player_dna_dataset.R) keeps the profiles as before. #336: the shared
+# spec list still describes the old box-score rim keys, so this stage passes
+# its own copy: rimDfgDelta is gone, rimDeterrenceIndex is the measured shift on
+# the study's det_player_rim curve (opponent shots on the floor), and dRapm's
+# sample is the current fit's defensive possessions. Same curves and rule as
+# the per-player statuses above.
+defense_specs <- CD_SS_DEFENSE_STATS
+defense_specs$rimDfgDelta <- NULL
+defense_specs$rimDeterrenceIndex <- cd_ss_spec(
+  "rimDeterrenceIndex", "rimDeterrenceIndex", "plain", TRUE, "opp_shots_on_floor",
+  curve = RIM_CURVE, sample = "rim_opp_shots_on_floor")
+defense_specs$dRapm$sample <- "drapm_def_possessions"
+profile_ids <- vapply(defensive_profiles, `[[`, character(1), "playerId")
+defense_samples <- list(
+  rim_opp_shots_on_floor = setNames(vapply(defensive_profiles, function(p) as.numeric(p$rimDeterrenceIndexSample), numeric(1)), profile_ids),
+  drapm_def_possessions = setNames(vapply(defensive_profiles, function(p) as.numeric(p$dRapmSample), numeric(1)), profile_ids))
+defense_payload <- attach_clutch_defense_standard_scores(defense_payload, defense_specs, reliability, defense_samples)
 attr(defense_payload, "cd_sources") <- NULL
 jsonlite::write_json(defense_payload, output_json, pretty = TRUE, auto_unbox = TRUE, na = "null")
 cat(sprintf(">>> [SUCCESS] Wrote %d Defensive profiles to '%s'.\n", length(defensive_profiles), output_json))

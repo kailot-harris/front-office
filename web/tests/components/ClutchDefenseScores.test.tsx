@@ -32,22 +32,38 @@ const defenseFile = read('defensive_metrics.json') as { profiles: DefensiveProfi
 const clutchFile = read('clutch_leverage_metrics.json') as { profiles: ClutchProfile[]; standard_scores: StandardScoresBlock };
 const defenseBlock = defenseFile.standard_scores;
 const clutchBlock = clutchFile.standard_scores;
-const RIM = DEFENSE_SCORE_STATS.find((s) => s.key === 'rimDfgDelta')!;
+const RIM = DEFENSE_SCORE_STATS.find((s) => s.key === 'rimDeterrenceIndex')!;
 
-/** A defender with a published position percentile for rim FG% allowed. */
-const ranked = defenseFile.profiles.find((p) => typeof p.rimDfgDeltaPercentilePosition === 'number')!;
+/**
+ * A ranked defender. The published rim shift is hidden for every player this season
+ * (front-office#336: its split-half never reaches 0.5), so the helper checks use a ranked
+ * copy of the first profile and of the block's rim entry.
+ */
+const ranked: DefensiveProfile = {
+  ...defenseFile.profiles[0],
+  rimDeterrenceIndex: -2.4,
+  rimDeterrenceIndexStatus: 'ranked',
+  rimDeterrenceIndexPercentilePosition: 31.5,
+  rimDeterrenceIndexZPosition: -0.62,
+  rimDeterrenceIndexPercentileLeague: 28.2,
+  rimDeterrenceIndexZLeague: -0.7,
+};
+const rankedBlock: StandardScoresBlock = {
+  ...defenseBlock,
+  stats: { ...defenseBlock.stats, rimDeterrenceIndex: { ...defenseBlock.stats.rimDeterrenceIndex, status: 'ranked', sample_minimum: 1000 } },
+};
 
 afterEach(() => window.localStorage.clear());
 
 describe('page score helpers', () => {
   it('reads the position percentile and z, with the league line second', () => {
-    const d = pageStatScore(ranked, defenseBlock, RIM, ranked.position);
-    expect(d.value).toBe(ranked.rimDfgDelta);
-    expect(d.percentile).toBe(ranked.rimDfgDeltaPercentilePosition);
-    expect(d.z).toBe(ranked.rimDfgDeltaZPosition);
-    expect(d.leaguePercentile).toBe(ranked.rimDfgDeltaPercentileLeague);
-    expect(d.status).toBe(defenseBlock.stats.rimDfgDelta.status);
-    expect(d.lowerIsBetter).toBe(defenseBlock.stats.rimDfgDelta.lower_is_better);
+    const d = pageStatScore(ranked, rankedBlock, RIM, ranked.position);
+    expect(d.value).toBe(ranked.rimDeterrenceIndex);
+    expect(d.percentile).toBe(ranked.rimDeterrenceIndexPercentilePosition);
+    expect(d.z).toBe(ranked.rimDeterrenceIndexZPosition);
+    expect(d.leaguePercentile).toBe(ranked.rimDeterrenceIndexPercentileLeague);
+    expect(d.status).toBe('ranked');
+    expect(d.lowerIsBetter).toBe(defenseBlock.stats.rimDeterrenceIndex.lower_is_better);
   });
 
   it('groups every page stat by its published status', () => {
@@ -70,7 +86,7 @@ describe('page score helpers', () => {
 });
 
 describe('StaticScoreText', () => {
-  const data = pageStatScore(ranked, defenseBlock, RIM, ranked.position);
+  const data = pageStatScore(ranked, rankedBlock, RIM, ranked.position);
 
   it('raw view: the page text only', () => {
     const { container } = render(<StaticScoreText data={data} view="raw" testId="t" valueText="-1.3%" />);
@@ -126,14 +142,16 @@ describe('Defense and Clutch pages', () => {
     expect(document.querySelector('[data-testid="defense-list-score"]')).toBeNull();
   });
 
-  it('Defense, percentile view from storage: ranked rows gain an ordinal when sorted by rim FG%', async () => {
+  it('Defense, percentile view sorted by rim share: hidden rows read "Not enough data yet this season", shown rows keep their score', async () => {
     window.localStorage.setItem(SCORE_VIEW_STORAGE_KEY, 'percentile');
     render(<DefenseClient initialProfiles={defenseFile.profiles} seasonWindow={null} standardScores={defenseBlock} />);
     expect(await screen.findByRole('radio', { name: 'Percentile' })).toBeChecked();
-    within(screen.getByRole('tablist', { name: 'Sort key' })).getByRole('tab', { name: 'Rim DFG' }).click();
-    const cells = await screen.findAllByTestId('defense-list-score');
-    expect(cells.length).toBeGreaterThan(0);
-    if (defenseBlock.stats.rimDfgDelta.status === 'ranked') {
+    within(screen.getByRole('tablist', { name: 'Sort key' })).getByRole('tab', { name: 'Rim share' }).click();
+    const hidden = await screen.findAllByTestId('defense-list-hidden').catch(() => []);
+    const shown = screen.queryAllByTestId('defense-list-score');
+    expect(hidden.length + shown.length).toBe(Math.min(50, defenseFile.profiles.length));
+    for (const h of hidden) expect(h).toHaveTextContent('Not enough data yet this season');
+    if (defenseBlock.stats.rimDeterrenceIndex.status === 'ranked') {
       expect(screen.getAllByTestId('defense-list-score-score').length).toBeGreaterThan(0);
     }
   });

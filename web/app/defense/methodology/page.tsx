@@ -16,14 +16,37 @@ export default async function DefenseMethodologyPage() {
     <MethodologyPage title="Defense: methodology" backHref="/defense/" backLabel="Back to Defense">
       <MethodologySection id="overview" title="What the page measures">
         <p>
-          Quantifying defensive assignment difficulty, 1-through-5 switch entropy, point-of-attack screen
-          navigation, and expected field goal suppression at the rim.
+          How widely defensive assignments range across positions (1-through-5 switch entropy), point-of-attack screen navigation, where
+          opponents shot while each player was on the floor (rim shot share shift), and D-RAPM.
         </p>
       </MethodologySection>
       <MethodologySection id="metric-cards" title="Metric cards">
         <p>
-          <span className="text-slate-200 font-semibold">Rim Deterrence Index:</span> Measures how drastically
-          opponents abandon paint attacks when this defender is active on court vs on bench.
+          <span className="text-slate-200 font-semibold">Rim shot share shift:</span> the share of opponent
+          field-goal attempts taken at the rim (a 2-point shot within 4 ft of the hoop) while the player is on the
+          floor, minus the same share while he is off the floor, counted only in the games he played, in percentage
+          points. Negative means a smaller share of the opponents&rsquo; shots came at the rim while he was on the
+          floor. It uses the same play-by-play shots and zones as the team shot chart below, and each shot is matched
+          to the five defenders on the floor through the game&rsquo;s stints. It describes what happened against this
+          defense with him on the floor, not why: his teammates and the opponents he faced shape it too.
+        </p>
+        <p>
+          <span className="text-slate-200 font-semibold">D-RAPM:</span> the defensive half of ridge RAPM, from
+          the current season&rsquo;s fit (the same fit as the Leaders page).
+        </p>
+        <p>
+          <span className="text-slate-200 font-semibold">Reliability rule:</span> both numbers follow the owner&rsquo;s
+          rule, with the split-half figures of the existing studies (the defensive reliability study for the rim shift,
+          in opponent shots faced on the floor; the leader study for D-RAPM, in possessions). At 0.7 or more a value
+          is shown and ranked; from 0.5 to 0.7 it is shown grayed as an early read with its sample; below 0.5 it is
+          not shown and the page reads &ldquo;Not enough data yet this season&rdquo;. In one season the player rim
+          shift reaches at most 0.44 and D-RAPM at most 0.42, so this season both are hidden for every player.
+          Nothing else is shown in their place.
+        </p>
+        <p>
+          <span className="text-slate-200 font-semibold">Defensive role:</span> the &ldquo;Primary Rim Anchor&rdquo;
+          role still uses the earlier box-score rim formula (blocks, defensive rebounds and frontcourt matchup share),
+          which is no longer shown as a number, until its replacement is decided (front-office#336).
         </p>
         <p>
           <span className="text-slate-200 font-semibold">Screen Navigation:</span> Rates avoidance of
@@ -39,8 +62,10 @@ export default async function DefenseMethodologyPage() {
       </MethodologySection>
       <MethodologySection id="scatter" title="Versatility scatter axes">
         <p>
-          X: Shannon Entropy H<sub>vers</sub> (Switch Range) ⟵ Single Positional Anchor. Y: Rim DFG% Delta
-          (Top = Elite Rim Fortress &amp; Suppression).
+          X: Shannon Entropy H<sub>vers</sub> (switch range). Y: rim shot share shift in percentage points, with a
+          smaller opponent rim share while on the floor at the top. Only players whose rim shift passes the reliability
+          rule are plotted (early reads in gray); while none does, the chart reads &ldquo;Not enough data yet this
+          season&rdquo;.
         </p>
       </MethodologySection>
       <MethodologySection id="team-shot-defence" title="Team shot defense (against this defense)">

@@ -19,6 +19,7 @@ import { SkillFingerprintPolygon } from '@/components/SkillFingerprintPolygon';
 import { ClutchShotBreakdownCard } from '@/components/ClutchShotBreakdownCard';
 import { ClutchDefensePanel, formatSignedPct } from '@/components/ClutchDefensePanel';
 import { MatchupHeatmap } from '@/components/MatchupHeatmap';
+import { gatedDefenseValue, type GatedDefenseValue } from '@/lib/defenseTypes';
 import { CLUTCH_MIN_FGA, computeClutchCiBounds, type ConfidenceLevel } from '@/lib/clutchTypes';
 import { PeerCompCard } from '@/components/PeerCompCard';
 import { NBA_TEAMS_METADATA } from '@/lib/teams';
@@ -48,8 +49,6 @@ const PANEL_REFLOW_CSS = `
 .fo-player-panel .lg\\:col-span-4,.fo-player-panel .lg\\:col-span-8{grid-column:auto}
 `;
 
-const signed = (v: number | null | undefined, suffix = '') =>
-  v == null ? 'N/A' : `${v > 0 ? '+' : ''}${v}${suffix}`;
 const plain = (v: number | null | undefined) => (v == null ? 'N/A' : `${v}`);
 
 /** True when a clutch profile meets the sample minimum (same rule as the Clutch page). */
@@ -369,35 +368,66 @@ function ClutchSection({ detail }: { detail: PlayerDetail }) {
   );
 }
 
+/**
+ * One reliability-gated defense figure (front-office#336): the value when ranked, the
+ * value greyed with "early read" and its sample when 0.5 to 0.7, and "Not enough data
+ * yet this season" when hidden. Nothing stands in for a hidden value.
+ */
+function GatedDefenseRow({
+  label,
+  gated,
+  testId,
+  icon,
+}: {
+  label: React.ReactNode;
+  gated: GatedDefenseValue;
+  testId: string;
+  icon: React.ReactNode;
+}) {
+  return (
+    <li
+      className="p-3 rounded-xl bg-zinc-950/60 border border-zinc-800/80 flex flex-wrap items-center gap-1.5"
+      data-testid={testId}
+      data-reliability={gated.status}
+    >
+      {icon}
+      {label}:{' '}
+      <span className={gated.status === 'ranked' ? 'text-zinc-100' : 'text-zinc-500 font-normal'}>{gated.text}</span>
+      {gated.note && <span className="text-[11px] text-zinc-500 font-normal">({gated.note})</span>}
+    </li>
+  );
+}
+
 function DefenseSection({ detail }: { detail: PlayerDetail }) {
   if (!detail.defense) return null;
   const { profile, window } = detail.defense;
-  const rapmLabel = window.rapmSeason ? `dRAPM: ${window.rapmSeason} fit` : null;
+  const rapmLabel = window.rapmSeason ? `${window.rapmSeason} fit` : null;
+  const rim = gatedDefenseValue(profile, 'rimDeterrenceIndex');
+  const dRapm = gatedDefenseValue(profile, 'dRapm');
   return (
     <Section id="defense" title="Defense" icon={<Shield className="w-3.5 h-3.5 text-emerald-400" />}>
       <p className="text-xs text-zinc-400">{profile.projMpg} MPG Rotation</p>
       <p className="text-sm font-semibold text-emerald-400 flex items-center gap-1.5">
         <Shield className="w-4 h-4" /> {profile.defensiveRole ?? 'N/A (no current-season sample)'}
       </p>
-      <div className="grid grid-cols-4 gap-2">
+      <div className="grid grid-cols-2 gap-2">
         <Tile label="H_VERS" value={plain(profile.versatilityScore)} tone="text-emerald-400" />
-        <Tile
-          label="RIM DFG"
-          value={signed(profile.rimDfgDelta, '%')}
-          tone={profile.rimDfgDelta != null && profile.rimDfgDelta <= -5.0 ? 'text-emerald-400' : 'text-zinc-200'}
-        />
         <Tile label="POA NAV" value={plain(profile.poaNavigation)} tone="text-zinc-200" />
-        <Tile
-          label={
-            <>
-              D-RAPM
-              {rapmLabel && <span className="block text-[10px] text-emerald-400">{rapmLabel}</span>}
-            </>
-          }
-          value={signed(profile.dRapm)}
-          tone="text-emerald-200"
-        />
       </div>
+      <ul className="space-y-2 text-xs font-semibold text-zinc-300">
+        <GatedDefenseRow
+          label="Rim shot share shift (on the floor minus off, same games)"
+          gated={rim}
+          testId="player-panel-defense-rim"
+          icon={<Crosshair className="w-3.5 h-3.5 text-emerald-400" />}
+        />
+        <GatedDefenseRow
+          label={<>D-RAPM{rapmLabel && <span className="text-[10px] text-emerald-400"> ({rapmLabel})</span>}</>}
+          gated={dRapm}
+          testId="player-panel-defense-drapm"
+          icon={<Shield className="w-3.5 h-3.5 text-emerald-400" />}
+        />
+      </ul>
       <SectionScores
         stats={DEFENSE_SCORE_STATS}
         block={detail.defense.scores ?? null}
@@ -413,10 +443,6 @@ function DefenseSection({ detail }: { detail: PlayerDetail }) {
         </div>
       )}
       <ul className="space-y-2 text-xs font-semibold text-zinc-300">
-        <li className="p-3 rounded-xl bg-zinc-950/60 border border-zinc-800/80 flex items-center gap-1.5">
-          <Crosshair className="w-3.5 h-3.5 text-emerald-400" />
-          Rim Deterrence Index: {plain(profile.rimDeterrenceIndex)}
-        </li>
         <li className="p-3 rounded-xl bg-zinc-950/60 border border-zinc-800/80 flex items-center gap-1.5">
           <Activity className="w-3.5 h-3.5 text-sky-400" />
           Screen Navigation: {profile.poaNavigation == null ? 'N/A' : `${profile.poaNavigation} / 100`}

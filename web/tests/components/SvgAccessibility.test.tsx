@@ -127,11 +127,18 @@ describe('SVG accessibility across NBA visualization components', () => {
 
   it('VersatilityScatter exposes role="img" and dynamic aria-label with selected defender', () => {
     const selectedProfile =
-      defense.find((p) => p.versatilityScore !== null && p.rimDfgDelta !== null) ?? defense[0];
+      defense.find((p) => p.versatilityScore !== null) ?? defense[0];
+    // The published rim shift is hidden for every player this season (front-office#336), so
+    // the chart is drawn from copies whose rim shift passes the reliability rule.
+    const shown = defense.map((p, i) => ({
+      ...p,
+      rimDeterrenceIndex: ((i % 9) - 4) * 1.5,
+      rimDeterrenceIndexStatus: (i % 2 ? 'ranked' : 'early_read') as 'ranked' | 'early_read',
+    }));
 
     const { container } = render(
       <VersatilityScatter
-        profiles={defense}
+        profiles={shown}
         selectedProfile={selectedProfile}
         onSelectProfile={vi.fn()}
       />,
