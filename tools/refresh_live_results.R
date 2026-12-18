@@ -30,6 +30,9 @@ suppressPackageStartupMessages(library(jsonlite))
 
 source(file.path("tools", "world_series_summary.R"))
 source(file.path("tools", "export_landing_digest.R"))
+# Every file this script rewrites goes through R/atomic_write.R (MLB-Analytics#292),
+# so a write that dies part way leaves the committed file as it was.
+if (!exists("write_atomic", mode = "function")) source(file.path("R", "atomic_write.R"))
 
 # League leaders patcher (MLB-Analytics#163). build_player_leaders.R is jsonlite
 # and base R only; sourced for its definitions (autorun suppressed). Fail-safe:
@@ -183,7 +186,7 @@ write_json_if_changed <- function(x, path, pretty) {
 ")
     if (trimws(old_text) == trimws(new_text)) return(FALSE)
   }
-  writeLines(new_text, path)
+  write_lines_atomic(new_text, path)
   TRUE
 }
 
@@ -261,7 +264,7 @@ refresh_landing_digest <- function(data_dir, results, log, now = Sys.time()) {
 ")
   if (trimws(old_text) == trimws(new_text)) return(FALSE)
   d$generated_at <- format(as.POSIXct(now, tz = "UTC"), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
-  writeLines(ld_to_json(d), f, useBytes = TRUE)
+  write_lines_atomic(ld_to_json(d), f, useBytes = TRUE)
   TRUE
 }
 
@@ -311,7 +314,7 @@ refresh_live_results <- function(season = 2026,
       if (.rlr_skip_frozen(f, frozen)) {
         frozen_skipped <- c(frozen_skipped, f)
       } else {
-        jsonlite::write_json(patched$rows, f, pretty = FALSE, auto_unbox = TRUE, na = "null")
+        write_json_atomic(patched$rows, f, pretty = FALSE, auto_unbox = TRUE, na = "null")
         changed_files <- c(changed_files, f)
         n_changed <- n_changed + patched$n_changed
       }
@@ -338,7 +341,7 @@ refresh_live_results <- function(season = 2026,
     # Something real moved, so the stamp is now meaningful. Write once more
     # with the current time.
     candidate$generated_at <- format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
-    jsonlite::write_json(candidate, index_file, pretty = TRUE, auto_unbox = TRUE, na = "null")
+    write_json_atomic(candidate, index_file, pretty = TRUE, auto_unbox = TRUE, na = "null")
     changed_files <- c(changed_files, index_file)
   }
 

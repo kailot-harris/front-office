@@ -102,6 +102,31 @@ validate_zero_betting <- function(text_vector) {
   TRUE
 }
 
+#' Read the previous monitor or edition archive (MLB-Analytics#292).
+#'
+#' A missing file returns `if_missing` (the first run). A file that exists but
+#' is empty or does not parse as JSON stops the build: before #292 it was read
+#' as "no earlier editions", and the run then wrote a valid file holding only
+#' this week's edition, which the publish step would have committed. Restore
+#' the file from the daily backup or from git; do not delete it (deleting it
+#' drops every earlier edition the same way).
+read_prior_offseason_json <- function(path, if_missing = NULL) {
+  if (!file.exists(path)) return(if_missing)
+  size <- file.info(path)$size
+  parsed <- if (is.na(size) || size <= 0) {
+    simpleError("it is empty (0 bytes)")
+  } else {
+    tryCatch(fromJSON(path, simplifyDataFrame = FALSE),
+             error = function(e) simpleError(sprintf("it does not parse as JSON (%s)", conditionMessage(e))))
+  }
+  if (inherits(parsed, "error")) {
+    stop(sprintf(paste0("build_offseason_monitor: %s exists but %s. Stopping so earlier editions are not ",
+                        "dropped. Restore it from the daily backup or from git (git show HEAD:<path>); ",
+                        "do not delete it."), path, conditionMessage(parsed)), call. = FALSE)
+  }
+  parsed
+}
+
 # 7-day offseason week bundling anchored to 2026-10-31 (issue #166)
 OFFSEASON_START_DATE <- as.Date("2026-10-31")
 
@@ -497,17 +522,11 @@ build_offseason_monitor <- function(allow_degraded = FALSE,
   archive_json_path <- file.path(archive_dir, "offseason_2026_editions.json")
   dir.create(archive_dir, recursive = TRUE, showWarnings = FALSE)
   
-  prior_monitor <- if (file.exists(output_json_path)) {
-    tryCatch(fromJSON(output_json_path, simplifyDataFrame = FALSE), error = function(e) NULL)
-  } else {
-    NULL
-  }
-  
-  prior_archive <- if (file.exists(archive_json_path)) {
-    tryCatch(fromJSON(archive_json_path, simplifyDataFrame = FALSE), error = function(e) list())
-  } else {
-    list()
-  }
+  # A file that exists but does not parse stops the build (MLB-Analytics#292):
+  # treating it as "no earlier editions" would publish a monitor with only this
+  # week's edition and drop the history.
+  prior_monitor <- read_prior_offseason_json(output_json_path, if_missing = NULL)
+  prior_archive <- read_prior_offseason_json(archive_json_path, if_missing = list())
   
   current_week_num <- if (!is.null(week_number)) {
     as.integer(week_number)
@@ -681,7 +700,7 @@ build_offseason_monitor <- function(allow_degraded = FALSE,
     # Deduplicate archive by weekNumber
     arch_weeks <- vapply(combined_archive, function(e) as.integer(e$weekNumber), integer(1))
     combined_archive <- combined_archive[!duplicated(arch_weeks)]
-    writeLines(toJSON(combined_archive, pretty = TRUE, auto_unbox = TRUE, null = "null", digits = 6), archive_json_path, useBytes = TRUE)
+    write_lines_atomic(toJSON(combined_archive, pretty = TRUE, auto_unbox = TRUE, null = "null", digits = 6), archive_json_path, useBytes = TRUE)
   }
   
   # Rebuild availableEditions list sorted newest-first
@@ -759,7 +778,7 @@ build_offseason_monitor <- function(allow_degraded = FALSE,
   # Export JSON
   dir.create(dirname(output_json_path), recursive = TRUE, showWarnings = FALSE)
   json_output <- toJSON(dataset, pretty = TRUE, auto_unbox = TRUE, null = "null", digits = 6)
-  writeLines(json_output, output_json_path, useBytes = TRUE)
+  write_lines_atomic(json_output, output_json_path, useBytes = TRUE)
   
   log_info(sprintf("build_offseason_monitor: generated %s (week %d, status=%s, confirmed_events=%d, week_total=%d)",
                    output_json_path, current_week_num, operating_status, length(confirmed_events), merged_total_count),
@@ -779,7 +798,7 @@ consolidate_offseason_files <- function(
   }
   monitor <- fromJSON(output_json_path, simplifyDataFrame = FALSE)
   archive <- if (file.exists(archive_json_path)) {
-    tryCatch(fromJSON(archive_json_path, simplifyDataFrame = FALSE), error = function(e) list())
+    read_prior_offseason_json(archive_json_path, if_missing = list())
   } else {
     list()
   }
@@ -846,10 +865,10 @@ consolidate_offseason_files <- function(
     validate_zero_betting(ed$stateOfPlay)
   }
 
-  writeLines(toJSON(monitor, pretty = TRUE, auto_unbox = TRUE, null = "null", digits = 6),
+  write_lines_atomic(toJSON(monitor, pretty = TRUE, auto_unbox = TRUE, null = "null", digits = 6),
              output_json_path, useBytes = TRUE)
   dir.create(dirname(archive_json_path), recursive = TRUE, showWarnings = FALSE)
-  writeLines(toJSON(protected_overflow, pretty = TRUE, auto_unbox = TRUE, null = "null", digits = 6),
+  write_lines_atomic(toJSON(protected_overflow, pretty = TRUE, auto_unbox = TRUE, null = "null", digits = 6),
              archive_json_path, useBytes = TRUE)
 
   log_info(sprintf("consolidate_offseason_files: consolidated %d legacy editions into %d weekly bundles (main=%d, archive=%d)",

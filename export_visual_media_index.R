@@ -235,16 +235,13 @@ visual_media_index_json <- function(index) {
                                 null = "null", na = "null"))
 }
 
-# Atomic write: temp file beside the target, then rename over it; creates the directory.
+# Atomic write through the shared helper R/atomic_write.R (MLB-Analytics#292):
+# temp file beside the target, close warnings are errors, the temp file must
+# read back as JSON, checked rename and no copy over the target; creates the
+# directory. Kept as a named function for this file's callers.
+if (!exists("write_atomic", mode = "function")) source(file.path("R", "atomic_write.R"))
 write_text_atomic <- function(text, path) {
-  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
-  tmp <- tempfile(pattern = paste0(basename(path), "."), tmpdir = dirname(path), fileext = ".tmp")
-  on.exit(if (file.exists(tmp)) unlink(tmp), add = TRUE)
-  writeLines(text, tmp, useBytes = TRUE)
-  if (!file.rename(tmp, path)) {
-    if (!file.copy(tmp, path, overwrite = TRUE)) stop("could not write ", path)
-  }
-  invisible(path)
+  write_lines_atomic(text, path, useBytes = TRUE)
 }
 
 run_export_visual_media_index <- function(media_dir = file.path("web", "public", "media"),

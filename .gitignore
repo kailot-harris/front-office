@@ -30,3 +30,7 @@
 
 # Agent-written planning/handoff docs (kept locally, not published)
 docs/internal/
+
+# Temp files from R/atomic_write.R (.<name>.<random>.tmp, MLB-Analytics#292). A run
+# stopped mid-write can leave one; the refresh workflow runs 'git add web/public/data'.
+.*.tmp

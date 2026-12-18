@@ -65,6 +65,10 @@ if (!exists("WEB_JSON_FORECAST_LEDGER") || !exists("log_info", mode = "function"
   if (!exists("log_info", mode = "function")) source("logging_utils.R")
   source("config.R")
 }
+# Atomic writes (MLB-Analytics#292). config.R loads them; this covers a caller
+# that defined the config globals without it. Paths are relative to the repo
+# root, as for config.R above.
+if (!exists("write_atomic", mode = "function")) source(file.path("R", "atomic_write.R"))
 .FL_LOG_SCRIPT <- "tools/build_forecast_ledger.R"
 
 FL_SPORT <- "mlb"
@@ -407,19 +411,62 @@ fl_ledger_json <- function(ledger) {
   paste0(head, body, if (length(ledger$rows)) "\n  ]\n}\n" else "]\n}\n")
 }
 
-fl_write_ledger <- function(ledger, path) {
+# The ledger text written as-is (no trailing newline added), through
+# R/atomic_write.R's write_atomic(). `con_writer(txt, tmp)` is a test seam.
+.fl_write_text <- function(txt, tmp) {
+  con <- file(tmp, open = "wb")
+  on.exit(close(con))
+  writeChar(txt, con, eos = NULL)
+}
+.fl_rows_of <- function(j) length(j$rows)
+
+#' Write the published ledger atomically (MLB-Analytics#292).
+#'
+#' Append-only: the new file may not hold fewer rows than the file it replaces,
+#' and an existing file that cannot be read is never overwritten (restore it
+#' from backup or git instead). The one intended shrink is a season rollover:
+#' when the existing file is a different season, build_forecast_ledger() has
+#' already archived it (fl_archive_season()), and the new season starts over.
+#' The shrink is allowed only if that archive is really there:
+#' `<archive_dir>/forecast_ledger_<old season>.json` must read back with at
+#' least as many rows as the file being replaced. Otherwise (for example a CLI
+#' run with `--ledger` pointing at a missing file, so nothing was archived) the
+#' write stops and the file is left unchanged.
+fl_write_ledger <- function(ledger, path, con_writer = .fl_write_text, archive_dir = LEDGER_ARCHIVE_DIR) {
   validate_forecast_ledger(ledger)
-  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
-  tmp <- paste0(path, ".tmp")
-  con <- file(tmp, open = "wb"); writeChar(fl_ledger_json(ledger), con, eos = NULL); close(con)
-  if (!file.rename(tmp, path)) { file.copy(tmp, path, overwrite = TRUE); unlink(tmp) }
-  invisible(path)
+  txt <- fl_ledger_json(ledger)
+  min_rows <- NULL
+  if (file.exists(path)) {
+    old <- tryCatch(jsonlite::fromJSON(path, simplifyVector = FALSE),
+                    warning = function(w) NULL, error = function(e) NULL)
+    old_season <- as.character(old$season)
+    if (length(old_season) == 1L && !identical(old_season, as.character(ledger$season))) {
+      n_old <- length(old$rows)
+      arch <- file.path(archive_dir, sprintf("forecast_ledger_%s.json", old_season))
+      n_arch <- if (file.exists(arch)) {
+        tryCatch(length(jsonlite::fromJSON(arch, simplifyVector = FALSE)$rows),
+                 warning = function(w) NA_integer_, error = function(e) NA_integer_)
+      } else NA_integer_
+      if (is.na(n_arch) || n_arch < n_old) {
+        why <- if (!file.exists(arch)) "does not exist" else if (is.na(n_arch)) "cannot be read" else
+          sprintf("holds only %d rows", n_arch)
+        stop(sprintf(paste0("forecast ledger: %s is season %s (%d rows) and the new ledger is season %s, ",
+                            "but the archive %s %s. Refusing to start the new season over the old one ",
+                            "before it is archived. The file was left unchanged."),
+                     path, old_season, n_old, as.character(ledger$season), arch, why), call. = FALSE)
+      }
+      min_rows <- length(ledger$rows)
+    }
+  }
+  write_atomic(path, function(tmp) con_writer(txt, tmp), check = "json",
+               append_only = TRUE, min_rows = min_rows, count_rows = .fl_rows_of)
 }
 
 #' Season rollover (front-office#298 rule 5): keep the finished season's rows in
 #' LEDGER_ARCHIVE_DIR before the published file starts over. Never overwrites a
-#' different archive.
-fl_archive_season <- function(existing, archive_dir = LEDGER_ARCHIVE_DIR) {
+#' different archive. Written atomically and append-only (MLB-Analytics#292):
+#' an existing archive that cannot be read is never overwritten.
+fl_archive_season <- function(existing, archive_dir = LEDGER_ARCHIVE_DIR, con_writer = .fl_write_text) {
   dir.create(archive_dir, recursive = TRUE, showWarnings = FALSE)
   path <- file.path(archive_dir, sprintf("forecast_ledger_%s.json", existing$season))
   txt <- fl_ledger_json(existing)
@@ -429,7 +476,8 @@ fl_archive_season <- function(existing, archive_dir = LEDGER_ARCHIVE_DIR) {
       stop("forecast ledger archive ", path, " has more rows than the ledger being archived; refusing to overwrite")
     }
   }
-  con <- file(path, open = "wb"); writeChar(txt, con, eos = NULL); close(con)
+  write_atomic(path, function(tmp) con_writer(txt, tmp), check = "json",
+               append_only = TRUE, count_rows = .fl_rows_of)
   log_info(sprintf("Forecast ledger: season %s (%d rows) archived to %s; starting a new season file.",
                    existing$season, length(existing$rows), path), script = .FL_LOG_SCRIPT)
   path
@@ -543,9 +591,10 @@ fl_print_skill <- function(sk) {
 # ------------------------------------------------------------------------------
 # Pipeline entry point (run_full_pipeline.R stage 14e; schedule_weekly_offseason.bat step 2b)
 # ------------------------------------------------------------------------------
-run_forecast_ledger_update <- function(run_time = Sys.time(), out = WEB_JSON_FORECAST_LEDGER, ...) {
-  res <- build_forecast_ledger(run_time = run_time, existing = fl_read_ledger(out), ...)
-  fl_write_ledger(res$ledger, out)
+run_forecast_ledger_update <- function(run_time = Sys.time(), out = WEB_JSON_FORECAST_LEDGER,
+                                       archive_dir = LEDGER_ARCHIVE_DIR, ...) {
+  res <- build_forecast_ledger(run_time = run_time, existing = fl_read_ledger(out), archive_dir = archive_dir, ...)
+  fl_write_ledger(res$ledger, out, archive_dir = archive_dir)
   s <- res$stats
   log_info(sprintf("Forecast ledger: %d rows (%d genuine, %d backtest); +%d new, %d results filled, %d moved, %d flagged.",
                    s$rows, s$genuine, s$backtest, s$added, s$filled, s$moved, length(s$flags)),

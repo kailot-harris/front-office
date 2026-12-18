@@ -91,6 +91,17 @@ cache_path <- function(stage, ..., create = TRUE) {
                 winslash = "/", mustWork = FALSE)
 }
 
+# Atomic file writes (MLB-Analytics#292): write_atomic(), write_rds_atomic(),
+#   write_json_atomic(), write_lines_atomic() and write_csv_atomic().
+#   `local = TRUE` puts them wherever config.R itself is being loaded. Files
+#   that can run without config.R source R/atomic_write.R themselves. Looked
+#   up under MLB_ROOT_DIR first, then the working directory (a sandboxed
+#   MLB_ANALYTICS_ROOT may not hold R/).
+.mlb_aw_file <- unique(file.path(c(MLB_ROOT_DIR, getwd()), "R", "atomic_write.R"))
+.mlb_aw_file <- .mlb_aw_file[file.exists(.mlb_aw_file)][1]
+if (!is.na(.mlb_aw_file)) source(.mlb_aw_file, local = TRUE)
+rm(.mlb_aw_file)
+
 # ---------------------------------------------------------------------------
 # 2. WAR source (Phase 1's one open decision this phase actually resolves)
 # ---------------------------------------------------------------------------
