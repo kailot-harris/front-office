@@ -18,8 +18,13 @@
  *
  * Styles use only the --fo-* design tokens, in a scoped <style> block (front-office#370).
  */
-import React, { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { standardScoreLines, type StandardScoreData } from './standardScores';
+
+const useIsomorphicLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+const SIDE_MARGIN = 12;
+const TIP_GAP = 4;
+const MAX_TIP_WIDTH = 352;
 
 export interface StandardScoreTooltipProps extends StandardScoreData {
   /** Visible content of the button. Default: a small "i" with the text "About this figure". */
@@ -39,7 +44,8 @@ export const FO_SS_TOOLTIP_CSS = `
 .fo-ss-tip-info{display:inline-flex;align-items:center;justify-content:center;width:1.1em;height:1.1em;
   border:1px solid currentColor;border-radius:var(--fo-radius-pill, 999px);font-size:var(--fo-text-xs);
   color:var(--fo-text-muted)}
-.fo-ss-tip{display:block;position:absolute;z-index:40;top:calc(100% + var(--fo-space-1));left:0;min-width:16rem;max-width:22rem;
+.fo-ss-tip{display:block;position:fixed;z-index:40;top:0;left:0;min-width:min(16rem,calc(100vw - 1.5rem));
+  max-width:min(22rem,calc(100vw - 1.5rem));width:max-content;
   margin:0;padding:var(--fo-space-2) var(--fo-space-3);list-style:none;text-align:left;white-space:normal;
   background:var(--fo-surface-raised);color:var(--fo-text);border:1px solid var(--fo-border-strong, var(--fo-border));
   border-radius:var(--fo-radius);box-shadow:var(--fo-shadow, none);
@@ -55,10 +61,56 @@ export const FO_SS_TOOLTIP_CSS = `
 export function StandardScoreTooltip({ children, triggerLabel, testId = 'standard-score', ...data }: StandardScoreTooltipProps) {
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const tipRef = useRef<HTMLSpanElement>(null);
   const tipId = `fo-ss-tip-${useId().replace(/:/g, '')}`;
   const lines = standardScoreLines(data);
 
   const close = useCallback(() => setOpen(false), []);
+
+  const positionTooltip = useCallback(() => {
+    const btn = buttonRef.current;
+    const tip = tipRef.current;
+    if (!btn || !tip || typeof window === 'undefined') return;
+    const vw = window.innerWidth || document.documentElement.clientWidth || 0;
+    const vh = window.innerHeight || document.documentElement.clientHeight || 0;
+    if (vw <= 0) return;
+
+    const maxW = Math.max(0, vw - SIDE_MARGIN * 2);
+    tip.style.maxWidth = `${Math.min(MAX_TIP_WIDTH, maxW)}px`;
+
+    const rect = btn.getBoundingClientRect();
+    const tipRect = tip.getBoundingClientRect();
+    const tipW = Math.min(tipRect.width || maxW, maxW);
+    const tipH = tipRect.height || 0;
+
+    const centerX = rect.left + rect.width / 2;
+    const openLeftward = centerX > vw / 2 || rect.left + tipW > vw - SIDE_MARGIN;
+
+    const left = openLeftward
+      ? Math.max(SIDE_MARGIN, Math.min(vw - SIDE_MARGIN, Math.max(rect.right, SIDE_MARGIN + tipW)) - tipW)
+      : Math.max(SIDE_MARGIN, Math.min(rect.left, vw - SIDE_MARGIN - tipW));
+
+    let top = rect.bottom + TIP_GAP;
+    if (vh > 0 && tipH > 0 && top + tipH > vh - SIDE_MARGIN && rect.top - TIP_GAP - tipH >= SIDE_MARGIN) {
+      top = rect.top - TIP_GAP - tipH;
+    }
+
+    tip.style.top = `${Math.round(top)}px`;
+    tip.style.left = `${Math.round(left)}px`;
+    tip.style.right = 'auto';
+    tip.dataset.align = openLeftward ? 'left' : 'right';
+  }, []);
+
+  useIsomorphicLayoutEffect(() => {
+    if (!open) return undefined;
+    positionTooltip();
+    window.addEventListener('resize', positionTooltip);
+    window.addEventListener('scroll', positionTooltip, true);
+    return () => {
+      window.removeEventListener('resize', positionTooltip);
+      window.removeEventListener('scroll', positionTooltip, true);
+    };
+  }, [open, positionTooltip]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -98,7 +150,7 @@ export function StandardScoreTooltip({ children, triggerLabel, testId = 'standar
             </>
           )}
         </button>
-        <span id={tipId} role="tooltip" className="fo-ss-tip" hidden={!open} data-testid={`${testId}-tooltip`}>
+        <span ref={tipRef} id={tipId} role="tooltip" className="fo-ss-tip" hidden={!open} data-testid={`${testId}-tooltip`}>
           {lines.map((line, i) => (
             <span key={i} className="fo-ss-tip-line" data-line={i}>{line}</span>
           ))}
