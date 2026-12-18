@@ -527,29 +527,40 @@ export function scanFile(absPath, relPath) {
 // comment-stripped source:
 //
 //   a. Taint. An expression is "published" when its text matches
-//      PUBLISHED_TARGET_RE or it uses a variable whose definition is published.
-//      Definitions are `<-`, `<<-`, `=`, `->`, `assign()`, `for (v in ...)`,
-//      function defaults, the arguments at every in-file call of a local
-//      function, and the vector handed to an apply call for an anonymous
-//      function's parameter. Taint is followed to a fixpoint, scope-blind
-//      (over-tainting only keeps more files in the class). Text inside a
-//      READER call (fromJSON, readRDS, file.exists, ...) does not taint: the
-//      value read back is data, not a path.
+//      PUBLISHED_TARGET_RE or it uses a variable whose definition is published
+//      (including names inside glue "{...}" templates). Definitions are `<-`,
+//      `<<-`, `=`, `->`, `assign()`, `for (v in ...)`, the arguments at every
+//      in-file call of a local function, the vectors of an apply call that
+//      runs a function (anonymous or by name), and parameter defaults when the
+//      function's callers are visible. A name sees every definition in its own
+//      and all enclosing scopes (a local assignment may be conditional), up to
+//      the function whose parameter binds it. Taint is followed to a fixpoint.
+//      Text inside a READER call (fromJSON, readRDS, file.exists, ...) does not
+//      taint: the value read back is data, not a path.
 //   b. Writer targets. For every writer call (WRITER_FORMALS) the target
-//      argument is matched as R matches arguments (by name, then position;
-//      a missing target falls back to the writer's own default). The target
-//      is published when tainted; otherwise its ROOT (the first component of
-//      file.path/paste0/sprintf("%s...")/tempfile(tmpdir=)/Sys.getenv default,
-//      through variables in lexical scope, at most MAX_RESOLVE_HOPS hops) must
-//      end in a literal. Anything else (an unknown function's result, a
-//      variable with no in-file definition, a parameter of a function nobody
-//      in the file calls, a too-long chain) is UNRESOLVED.
+//      argument is matched as R matches arguments (by name, then position; a
+//      missing target falls back to the writer's own default). A piped call
+//      (`x |> saveRDS(p)`, `x %>% writeLines(p)`) gets the piped value as its
+//      first argument; if any argument of a piped writer is published, the
+//      write is published. The target is published when tainted; otherwise
+//      EVERY part of it must resolve to a literal: every component of
+//      file.path/paste0/paste, every %s value of sprintf (numeric %d/%f
+//      conversions cannot carry a folder), every {expr} of glue, tempfile's
+//      tmpdir, through variables (at most MAX_RESOLVE_HOPS hops). Anything else
+//      is UNRESOLVED: Sys.getenv() (the environment can point anywhere), an
+//      unknown function's result, a variable with no in-file definition, a
+//      parameter of a function nobody in the file calls (even with a literal
+//      default: another file may pass a published path), the piped value as
+//      the target, more positional arguments than the writer takes, a chain
+//      that is too long.
 //   c. Sinks. A published expression handed to any call the guard does not
 //      know as a reader, a path builder, a harmless data/printing helper, a
 //      writer (judged in b) or a function defined in the same file (followed
 //      through its parameters) is a SINK: for example a shared
 //      `write_json_atomic(x, file.path(WEB_DATA_DIR, ...))` helper defined in
-//      another file.
+//      another file. So is a path-like argument (a path-building call or a
+//      plain name) that does not resolve, handed to an unknown function whose
+//      name has a writing word (WRITERISH_NAME_RE: write, save, export, ...).
 //   d. Verdict. A file that never names the published folder is not a
 //      published writer. A file that does is one when any writer target is
 //      published, any writer target is unresolved, or any sink exists
@@ -566,9 +577,9 @@ export const MAX_RESOLVE_HOPS = 8;
 /** Writer functions and their formals, in R order; `target` names the path formal. */
 export const WRITER_FORMALS = {
   write_json: { formals: ['x', 'path'], target: 'path' },
-  writeLines: { formals: ['text', 'con', 'sep', 'useBytes'], target: 'con', default: 'stdout()' },
-  saveRDS: { formals: ['object', 'file', 'ascii', 'version', 'compress', 'refhook'], target: 'file', default: '""' },
-  write: { formals: ['x', 'file', 'ncolumns', 'append', 'sep'], target: 'file', default: '"data"' },
+  writeLines: { formals: ['text', 'con', 'sep', 'useBytes'], target: 'con', default: 'stdout()', complete: true },
+  saveRDS: { formals: ['object', 'file', 'ascii', 'version', 'compress', 'refhook'], target: 'file', default: '""', complete: true },
+  write: { formals: ['x', 'file', 'ncolumns', 'append', 'sep'], target: 'file', default: '"data"', complete: true },
   'write.csv': { formals: ['x', 'file'], target: 'file', default: '""' },
   'write.csv2': { formals: ['x', 'file'], target: 'file', default: '""' },
   'write.table': { formals: ['x', 'file'], target: 'file', default: '""' },
@@ -579,7 +590,7 @@ export const WRITER_FORMALS = {
   fwrite: { formals: ['x', 'file'], target: 'file', default: '""' },
   cat: { formals: ['...', 'file'], target: 'file', default: '""' },
   'file.copy': { formals: ['from', 'to'], target: 'to' },
-  'file.rename': { formals: ['from', 'to'], target: 'to' },
+  'file.rename': { formals: ['from', 'to'], target: 'to', complete: true },
   'file.append': { formals: ['file1', 'file2'], target: 'file1' },
   writeBin: { formals: ['object', 'con'], target: 'con' },
   writeChar: { formals: ['object', 'con'], target: 'con' },
@@ -621,8 +632,15 @@ const HARMLESS_FNS = new Set([
 /** Apply-style calls: harmless when the function they apply is a literal, a reader or local. */
 const APPLY_FNS = new Set([
   'lapply', 'sapply', 'vapply', 'mapply', 'Map', 'Filter', 'map', 'map_chr', 'map_dfr', 'map_lgl',
-  'map_int', 'map_dbl', 'walk', 'for_each', 'Reduce',
+  'map_int', 'map_dbl', 'walk', 'for_each', 'Reduce', 'walk2', 'map2', 'pwalk', 'pmap', 'iwalk', 'imap',
 ]);
+
+/** Helper names that look like they write: an unresolved path handed to one keeps a file in the class. */
+// matched against each `_`/`.`-separated word of the name (so `compute` is not `put`)
+const WRITERISH_NAME_RE = /(?:^|[_.])(?:write|writes|save|saves|export|exports|publish|copy|rename|move|dump|persist|emit|store|upload|sync|put)(?:[_.]|$)/i;
+
+/** Placeholder definition text for a value the guard cannot see (always resolves to unknown). */
+const OPAQUE = '\u0000opaque';
 
 const R_KEYWORDS = new Set(['if', 'for', 'while', 'function', 'repeat', 'return', 'else', 'in', 'next', 'break', 'TRUE', 'FALSE', 'NULL', 'NA', 'Inf', 'NaN', 'NA_character_', 'NA_integer_', 'NA_real_']);
 const IDENT = '[A-Za-z.][A-Za-z0-9_.]*';
@@ -836,26 +854,43 @@ function collectDefinitions(stripped, masked, fns, calls) {
     const nm = unquoteLiteral(c.args[0].text);
     defs.push({ name: nm || '\u0000dynamic', text: c.args[1].text, start: c.args[1].start, scope: nm ? innermostScope(fns, c.start) : null });
   }
+  const isFnText = (t) => /^\s*(?:function\b|\\\(|~)/.test(t);
   for (const f of fns) {
-    for (const p of f.params) {
-      if (p.defaultText !== null) defs.push({ name: p.name, text: p.defaultText, start: p.defaultStart, scope: f });
+    const paramDefs = [];
+    let callersSeen = false;
+    const names = f.params.map((p) => p.name);
+    // apply-style calls that run this function: an anonymous literal inside the call, or the
+    // function's name passed as an argument. Vectors bind to the parameters in order.
+    const hosts = calls.filter((c) => APPLY_FNS.has(c.bare) && (
+      (!f.name && c.openIdx < f.start && c.closeIdx >= f.end
+        && !calls.some((d) => APPLY_FNS.has(d.bare) && d.openIdx > c.openIdx && d.openIdx < f.start && d.closeIdx >= f.end))
+      || (f.name && c.args.some((a) => a.text.trim() === f.name))));
+    for (const host of hosts) {
+      callersSeen = true;
+      const vecs = host.args.filter((a) => a.name === null && !isFnText(a.text) && a.text.trim() !== f.name);
+      f.params.forEach((p, i) => {
+        const named = host.args.find((a) => a.name === p.name);
+        const a = named || vecs[i];
+        paramDefs.push(a ? { name: p.name, text: a.text, start: a.start, scope: f } : null);
+        if (!a && p.defaultText === null) paramDefs.push({ name: p.name, text: OPAQUE, start: f.start, scope: f });
+      });
     }
     if (f.name) {
-      const names = f.params.map((p) => p.name);
       for (const c of calls) {
         if (c.name !== f.name) continue;
+        callersSeen = true;
         for (const p of f.params) {
           const a = matchArg(c.args, names, p.name);
-          if (a) defs.push({ name: p.name, text: a.text, start: a.start, scope: f });
+          if (a) paramDefs.push({ name: p.name, text: a.text, start: a.start, scope: f });
         }
       }
-    } else if (f.params.length > 0) {
-      // anonymous function inside an apply-style call: its first parameter takes that call's vector
-      const host = calls.filter((c) => APPLY_FNS.has(c.bare) && c.openIdx < f.start && c.closeIdx >= f.end)
-        .sort((a, b) => b.openIdx - a.openIdx)[0];
-      const vecArg = host ? host.args.find((a) => a.name === null && !/^\s*(?:function\b|\\\()/.test(a.text)) : null;
-      if (vecArg) defs.push({ name: f.params[0].name, text: vecArg.text, start: vecArg.start, scope: f });
     }
+    for (const p of f.params) {
+      // a default counts only when the callers are visible; otherwise another file may pass anything
+      if (p.defaultText !== null && callersSeen) paramDefs.push({ name: p.name, text: p.defaultText, start: p.defaultStart, scope: f });
+      if (!callersSeen) paramDefs.push({ name: p.name, text: OPAQUE, start: f.start, scope: f });
+    }
+    defs.push(...paramDefs.filter(Boolean));
   }
   return defs;
 }
@@ -889,6 +924,28 @@ function blankCalls(text, predicate) {
     for (let i = m.index; i <= close; i += 1) if (chars[i] !== '\n') chars[i] = ' ';
   }
   return chars.join('');
+}
+
+/** `{expr}` pieces inside string literals of a glue-style template: [{ expr, offset }]. */
+function glueExpressions(text) {
+  const out = [];
+  const masked = maskStrings(text);
+  for (let i = 0; i < text.length; i += 1) {
+    if ((text[i] !== '"' && text[i] !== "'") || masked[i] !== text[i]) continue;
+    let j = i + 1;
+    while (j < text.length && !(text[j] === text[i] && masked[j] === text[i])) j += 1;
+    const body = text.slice(i + 1, j);
+    for (const m of body.matchAll(/(?<!\{)\{([^{}]+)\}(?!\})/g)) out.push({ expr: m[1], offset: i + 1 + m.index + 1 });
+    i = j;
+  }
+  return out;
+}
+
+/** True when an argument looks like a file path: a path-building call or a bare (possibly $-indexed) name. */
+function looksLikePath(text) {
+  const t = text.trim();
+  if (new RegExp(`^(?:[A-Za-z.][A-Za-z0-9_.]*:::?)?(?:file\\.path|paste0?|sprintf|glue|str_glue|here|path|normalizePath|tempfile)\\s*\\(`).test(t)) return true;
+  return new RegExp(`^${IDENT}(?:\\$${IDENT}|\\[\\[[^\\]]*\\]\\])*$`).test(t);
 }
 
 function combineVerdicts(verdicts) {
@@ -939,16 +996,17 @@ export function classifyPublishedWriter(stripped) {
     defsByName.get(d.name).push(d);
   }
   const parentScope = (scope) => innermostScope(fns.filter((f) => f !== scope && f.bodyStart <= scope.start && f.end >= scope.end), scope.start);
+  // Every definition in the enclosing scopes counts (a local assignment may be
+  // conditional), stopping at the first function whose parameter binds the name.
   const lookup = (name, pos) => {
     const all = defsByName.get(name) || [];
-    let scope = innermostScope(fns, pos);
-    for (;;) {
-      const here = all.filter((d) => d.scope === scope);
-      if (here.length > 0) return { defs: here, scope };
-      if (scope === null) return { defs: [], scope: null };
-      if (scope.params.some((p) => p.name === name)) return { defs: [], scope };
-      scope = parentScope(scope);
+    const first = innermostScope(fns, pos);
+    const found = [];
+    for (let scope = first; ; scope = parentScope(scope)) {
+      found.push(...all.filter((d) => d.scope === scope));
+      if (scope === null || scope.params.some((p) => p.name === name)) break;
     }
+    return { defs: found, scope: first };
   };
   // a. taint, to a fixpoint, per definition in lexical scope
   const taintedDefs = new Set();
@@ -959,7 +1017,9 @@ export function classifyPublishedWriter(stripped) {
   const exprTainted = (text, pos) => {
     const t = blankCalls(text, carriesPath);
     if (PUBLISHED_TARGET_RE.test(t)) return true;
-    return valueIdentifiers(t).some(({ id, offset }) => lookup(id, pos + offset).defs.some((d) => taintedDefs.has(d)));
+    const ids = valueIdentifiers(t);
+    for (const g of glueExpressions(t)) ids.push(...valueIdentifiers(g.expr).map((v) => ({ id: v.id, offset: g.offset })));
+    return ids.some(({ id, offset }) => lookup(id, pos + offset).defs.some((d) => taintedDefs.has(d)));
   };
   for (let changed = true, rounds = 0; changed && rounds < 10000; rounds += 1) {
     changed = false;
@@ -997,18 +1057,42 @@ export function classifyPublishedWriter(stripped) {
       if (localFns.has(fn)) return 'unknown';
       const args = callArgs(raw, m0, open, close);
       const sub = (a) => (a ? resolve(a.text, pos, hops + 1, seen) : 'unknown');
+      const all = (list) => combineVerdicts(list.length ? list.map(sub) : ['clean']);
       if (fn === 'tempdir' || fn === 'stdout' || fn === 'stderr' || fn === 'nullfile') return 'clean';
       if (fn === 'tempfile') {
         const a = matchArg(args, ['pattern', 'tmpdir', 'fileext'], 'tmpdir');
         return a ? sub(a) : 'clean';
       }
-      if (fn === 'Sys.getenv') return sub(matchArg(args, ['x', 'unset', 'names'], 'unset'));
+      // the environment can point anywhere, whatever the default says
+      if (fn === 'Sys.getenv') return 'unknown';
       if (fn === 'sprintf') {
-        const f = args[0] ? unquoteLiteral(args[0].text) : null;
-        if (f === null) return 'unknown';
-        return /^%s/.test(f) ? sub(args[1]) : 'clean';
+        const fmtArg = matchArg(args, ['fmt'], 'fmt');
+        const f = fmtArg ? unquoteLiteral(fmtArg.text) : null;
+        if (f === null || /%\d+\$|%\*/.test(f)) return 'unknown';
+        const values = args.filter((a) => a !== fmtArg && a.name === null);
+        const convs = [...f.matchAll(/%[-+ 0#]*\d*(?:\.\d+)?([a-zA-Z%])/g)].map((m) => m[1]).filter((c) => c !== '%');
+        // numeric conversions cannot put a folder into the path; %s and anything else must resolve
+        return combineVerdicts(convs.map((c, i) => (/[dioxXfeEgGaA]/.test(c) ? 'clean' : sub(values[i]))));
       }
-      if (fn === 'sub' || fn === 'gsub') return sub(matchArg(args, ['pattern', 'replacement', 'x'], 'x'));
+      if (fn === 'sub' || fn === 'gsub') {
+        return combineVerdicts([matchArg(args, ['pattern', 'replacement', 'x'], 'x'), matchArg(args, ['pattern', 'replacement', 'x'], 'replacement')].map(sub));
+      }
+      if (fn === 'glue' || fn === 'str_glue') {
+        const bindings = new Map(args.filter((a) => a.name && !a.name.startsWith('.')).map((a) => [a.name, a]));
+        const verdicts = [];
+        for (const a of args.filter((x) => x.name === null)) {
+          if (unquoteLiteral(a.text) === null) { verdicts.push('unknown'); continue; }
+          for (const g of glueExpressions(a.text)) {
+            const b = bindings.get(g.expr.trim());
+            verdicts.push(b ? sub(b) : resolve(g.expr, a.start + g.offset, hops + 1, seen));
+          }
+        }
+        return combineVerdicts(verdicts.length ? verdicts : ['clean']);
+      }
+      if (['file', 'gzfile', 'bzfile', 'xzfile'].includes(fn)) return sub(matchArg(args, ['description', 'open'], 'description'));
+      if (['file.path', 'paste0', 'paste', 'str_c', 'here', 'path'].includes(fn)) {
+        return all(args.filter((a) => !['sep', 'collapse', 'fsep', 'recycle0', 'ext'].includes(a.name)));
+      }
       if (PATH_BUILDER_FNS.has(fn)) {
         const first = args.find((a) => a.name === null) || args[0];
         return first ? sub(first) : 'clean';
@@ -1033,10 +1117,21 @@ export function classifyPublishedWriter(stripped) {
     const spec = WRITER_FORMALS[c.bare];
     if (!spec || localFns.has(c.bare)) continue;
     if (c.bare === 'cat' && !catWritesFile(c)) continue;
-    const a = matchArg(c.args, spec.formals, spec.target, spec.aliases || []);
+    // `x |> writer(p)` and `x %>% writer(p)` put x in the first slot
+    const before = masked.slice(Math.max(0, c.start - 20), c.start).replace(/\s+$/, '');
+    const piped = /(?:\|>|%[^%\s]*%)$/.test(before);
+    const args = piped ? [{ name: null, text: OPAQUE, start: c.start, piped: true }, ...c.args] : c.args;
+    const a = matchArg(args, spec.formals, spec.target, spec.aliases || []);
+    const positional = args.filter((x) => x.name === null).length;
     let target;
     let verdict;
-    if (!a) {
+    if (piped && c.args.some((x) => exprTainted(x.text, x.start))) {
+      target = 'piped call with a published argument';
+      verdict = 'published';
+    } else if ((a && a.piped) || (spec.complete && positional > spec.formals.length)) {
+      target = a && a.piped ? '(piped value)' : '(more arguments than the writer takes)';
+      verdict = 'unknown';
+    } else if (!a) {
       target = spec.default ?? '(missing)';
       verdict = spec.default ? 'clean' : 'unknown';
     } else {
@@ -1059,12 +1154,18 @@ export function classifyPublishedWriter(stripped) {
       const ft = fnArg ? fnArg.text.trim() : '';
       if (/^(?:function\b|\\\()/.test(ft) || isReader(bareName(ft)) || localFns.has(ft) || transparent(bareName(ft))) continue;
     }
+    const writerish = WRITERISH_NAME_RE.test(c.name.replace(/^.*\$/, '').replace(/^[A-Za-z.][A-Za-z0-9_.]*:::?/, ''));
     for (const a of c.args) {
       // a code block or function literal argument is analysed statement by statement
-      if (/^\s*(?:\{|function\b|\\\()/.test(a.text)) continue;
+      if (/^\s*(?:\{|function\b|\\\(|~)/.test(a.text)) continue;
       // nested calls that are not path builders or harmless helpers are judged on their own
       if (exprTainted(a.text, a.start)) {
-        sinks.push({ fn: c.name, line: lineNumberAt(stripped, c.start) });
+        sinks.push({ fn: c.name, line: lineNumberAt(stripped, c.start), why: 'published path passed to' });
+        break;
+      }
+      // a helper that looks like a writer, given a path the guard cannot resolve (fail closed)
+      if (writerish && looksLikePath(a.text) && resolve(a.text, a.start, 0, new Set()) !== 'clean') {
+        sinks.push({ fn: c.name, line: lineNumberAt(stripped, c.start), why: 'unresolved path passed to' });
         break;
       }
     }
@@ -1075,7 +1176,7 @@ export function classifyPublishedWriter(stripped) {
     if (w.verdict === 'published') result.reasons.push(`${w.fn}() at line ${w.line} writes to the published folder`);
     else if (w.verdict !== 'clean') result.reasons.push(`${w.fn}() at line ${w.line} has an unresolved target: ${w.target}`);
   }
-  for (const s of sinks) result.reasons.push(`published path passed to ${s.fn}() at line ${s.line}`);
+  for (const s of sinks) result.reasons.push(`${s.why} ${s.fn}() at line ${s.line}`);
   result.published = result.reasons.length > 0;
   return result;
 }

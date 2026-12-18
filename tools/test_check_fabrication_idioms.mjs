@@ -415,9 +415,10 @@ function assertScannedAndFails(relPath, lines) {
   assert.match(res.output, /\[unreviewed_rng\]/);
 }
 
-test('reader-only script naming the published folder is not scanned', () => {
+test('script that only reads the published folder (and writes to cache/) is not scanned', () => {
   assertNotScanned('nba/tools/reader_only.R', [
     'led <- jsonlite::fromJSON("web/public/data/forecast_ledger.json")',
+    'saveRDS(led, file.path("cache", "ledger_copy.rds"))',
     'if (file.exists(file.path(WEB_DATA_DIR, "teams.json"))) x <- readRDS("cache/a.rds")',
     'boot <- sample(nrow(led), replace = TRUE)',
     'print(mean(boot))',
@@ -643,6 +644,149 @@ test('classifyPublishedWriter reports why a file stays a published writer', () =
   const none = classifyPublishedWriter('saveRDS(x, "cache/x.rds")\n');
   assert.equal(none.namesFolder, false);
   assert.equal(none.published, false);
+});
+
+// Adversarial shapes from the independent review of kailot-harris/front-office#494
+// (pipes, non-root path parts, glue, shadowed locals, uncalled defaults,
+// Sys.getenv, connections, helpers with unresolved paths, ...). The old rule
+// scanned every name in OLD_RULE_SCANNED; the new rule must scan each of them
+// too: it may only drop files it can prove write elsewhere.
+const FX_RNG = 'x <- sample(10)';
+const FX_ENTRY = 'saveRDS(x, file.path("cache", "entry.rds"))';
+const FX_READ = 'led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, "forecast_ledger.json"))';
+
+const REVIEW_FIXTURES = {
+  a01_paste0: [FX_RNG, 'out <- WEB_DATA_DIR', 'p <- paste0(out, "/a.json")', 'jsonlite::write_json(x, p)'],
+  a02_sprintf_root: [FX_RNG, 'p <- sprintf("%s/a.json", WEB_DATA_DIR)', 'saveRDS(x, p)'],
+  a02b_sprintf_nonroot_unknown: [FX_RNG, FX_READ, 'saveRDS(x, sprintf("./%s/a.rds", OUT_FROM_CONFIG))'],
+  a03_glue_literal: [FX_RNG, 'jsonlite::write_json(x, glue::glue("{WEB_DATA_DIR}/a.json"))'],
+  a03b_glue_var: [FX_RNG, 'out <- WEB_DATA_DIR', 'jsonlite::write_json(x, glue::glue("{out}/a.json"))'],
+  a03c_glue_unknown_var: [FX_RNG, FX_READ, 'jsonlite::write_json(x, glue::glue("{OUT_FROM_CONFIG}/a.json"))'],
+  a04_fn_arg_called: [FX_RNG, 'publish <- function(obj, path) jsonlite::write_json(obj, path)', 'publish(x, file.path(WEB_DATA_DIR, "a.json"))'],
+  a04b_fn_arg_uncalled_literal_default: [FX_RNG, FX_READ, 'publish <- function(obj, path = file.path("cache", "a.json")) jsonlite::write_json(obj, path)'],
+  a04c_fn_arg_uncalled_no_default: [FX_RNG, FX_READ, 'publish <- function(obj, path) jsonlite::write_json(obj, path)'],
+  a05_getenv_default_published: [FX_RNG, 'out <- Sys.getenv("OUT_DIR", WEB_DATA_DIR)', 'jsonlite::write_json(x, file.path(out, "a.json"))'],
+  a05b_getenv_no_default: [FX_RNG, FX_READ, 'out <- Sys.getenv("OUT_DIR")', 'jsonlite::write_json(x, file.path(out, "a.json"))'],
+  a05c_getenv_literal_default: [FX_RNG, FX_READ, 'out <- Sys.getenv("OUT_DIR", "cache")', 'jsonlite::write_json(x, file.path(out, "a.json"))'],
+  a06_sourced_var_folder_named: [FX_RNG, 'source("R/paths.R")', FX_READ, 'jsonlite::write_json(x, file.path(PUB_DIR, "a.json"))'],
+  a06b_sourced_var_folder_not_named: [FX_RNG, 'source("R/paths.R")', 'jsonlite::write_json(x, file.path(PUB_DIR, "a.json"))'],
+  a07_two_hops_file_path: [FX_RNG, 'd <- WEB_DATA_DIR', 'd2 <- file.path(d, "games")', 'for (id in c("g1", "g2")) jsonlite::write_json(x, file.path(d2, paste0(id, ".json")))'],
+  a08_reassigned: [FX_RNG, 'out <- "cache"', 'saveRDS(x, file.path(out, "a.rds"))', 'out <- WEB_DATA_DIR', 'jsonlite::write_json(x, file.path(out, "a.json"))'],
+  a09_multiline: [FX_RNG, 'jsonlite::write_json(', '  x,', '  file.path(', '    WEB_DATA_DIR,', '    "a.json"', '  ),', '  auto_unbox = TRUE', ')'],
+  a10_lapply_lambda: [FX_RNG, 'paths <- file.path(WEB_DATA_DIR, c("a.json", "b.json"))', 'lapply(paths, function(p) jsonlite::write_json(x, p))'],
+  a10b_walk_formula: [FX_RNG, 'paths <- file.path(WEB_DATA_DIR, c("a.json", "b.json"))', 'purrr::walk(paths, ~ jsonlite::write_json(x, .x))'],
+  a10c_walk_backslash: [FX_RNG, 'paths <- file.path(WEB_DATA_DIR, c("a.json", "b.json"))', 'purrr::walk(paths, \\(p) saveRDS(x, p))'],
+  a10d_walk2: [FX_RNG, 'paths <- file.path(WEB_DATA_DIR, c("a.json", "b.json"))', 'purrr::walk2(list(x, x), paths, function(o, p) jsonlite::write_json(o, p))'],
+  a10e_map_fn_first: [FX_RNG, 'paths <- file.path(WEB_DATA_DIR, c("a.json", "b.json"))', 'Map(function(p, o) jsonlite::write_json(o, p), paths, list(x, x))'],
+  a11_connection: [FX_RNG, 'con <- file(file.path(WEB_DATA_DIR, "a.txt"), "w")', 'writeLines(as.character(x), con)', 'close(con)'],
+  a11b_connection_named_open_first: [FX_RNG, FX_READ, 'p <- file.path(OUT_FROM_CONFIG, "a.txt")', 'con <- file(open = "w", description = p)', 'writeLines(as.character(x), con)'],
+  a12_atomic_wrapper_published_literal: [FX_RNG, 'source("R/atomic_write.R")', FX_ENTRY, 'write_json_atomic(list(x = x), file.path(WEB_DATA_DIR, "a.json"))'],
+  a12b_atomic_wrapper_var: [FX_RNG, 'source("R/atomic_write.R")', FX_ENTRY, 'out <- file.path(WEB_DATA_DIR, "a.json")', 'write_json_atomic(list(x = x), out)'],
+  a12c_atomic_wrapper_unresolved_target: [FX_RNG, 'source("R/atomic_write.R")', FX_ENTRY, FX_READ, 'out <- resolve_out()', 'write_json_atomic(list(x = x), out)'],
+  a12d_atomic_wrapper_unknown_global: [FX_RNG, 'source("R/atomic_write.R")', FX_ENTRY, FX_READ, 'write_json_atomic(list(x = x), file.path(BOARD_DIR, "a.json"))'],
+  a12e_atomic_wrapper_only_no_entry: [FX_RNG, 'source("R/atomic_write.R")', 'write_json_atomic(list(x = x), file.path(WEB_DATA_DIR, "a.json"))'],
+  a13_write_csv: [FX_RNG, FX_ENTRY, 'write.csv(data.frame(x = x), file.path(WEB_DATA_DIR, "a.csv"))'],
+  a13b_file_copy: [FX_RNG, FX_ENTRY, 'file.copy("cache/a.json", file.path(WEB_DATA_DIR, "a.json"), overwrite = TRUE)'],
+  a13c_writeBin: [FX_RNG, FX_ENTRY, 'writeBin(serialize(x, NULL), file.path(WEB_DATA_DIR, "a.bin"))'],
+  a13d_write_csv_no_entry: [FX_RNG, 'write.csv(data.frame(x = x), file.path(WEB_DATA_DIR, "a.csv"))'],
+  a14_setwd: [FX_RNG, 'setwd(WEB_DATA_DIR)', 'jsonlite::write_json(x, "a.json")'],
+  a14b_setwd_var: [FX_RNG, 'pub <- file.path("web", "public", "data")', 'old <- setwd(pub)', 'saveRDS(x, "a.rds")', 'setwd(old)'],
+  a14c_with_dir: [FX_RNG, 'withr::with_dir(WEB_DATA_DIR, jsonlite::write_json(x, "a.json"))'],
+  a15_reads_and_writes: [FX_RNG, FX_READ, 'led$x <- x', 'jsonlite::write_json(led, file.path(WEB_DATA_DIR, "forecast_ledger.json"))'],
+  a16_pipe_writeLines: [FX_RNG, 'jsonlite::toJSON(x) |> writeLines(file.path(WEB_DATA_DIR, "a.json"))'],
+  a16b_pipe_saveRDS: [FX_RNG, 'x %>% saveRDS(file.path(WEB_DATA_DIR, "a.rds"))'],
+  a16c_pipe_write_csv_base: [FX_RNG, FX_ENTRY, 'data.frame(x = x) |> write.csv(file.path(WEB_DATA_DIR, "a.csv"))'],
+  a16d_pipe_write_json: [FX_RNG, 'x |> jsonlite::write_json(file.path(WEB_DATA_DIR, "a.json"))'],
+  a16e_pipe_writeLines_var: [FX_RNG, 'out <- file.path(WEB_DATA_DIR, "a.json")', 'jsonlite::toJSON(x) %>% writeLines(out)'],
+  a17_local_shadow: [FX_RNG, 'path <- file.path(WEB_DATA_DIR, "a.json")', 'save_it <- function(obj) {', '  if (DRY_RUN) path <- tempfile()', '  jsonlite::write_json(obj, path)', '}', 'save_it(x)'],
+  a18_nonroot_unknown: [FX_RNG, FX_READ, 'jsonlite::write_json(x, file.path("..", PUB_SUBDIR, "a.json"))'],
+  a19_assign_global: [FX_RNG, 'out <- "cache"', 'init <- function() assign("out", WEB_DATA_DIR, envir = .GlobalEnv)', 'init()', 'jsonlite::write_json(x, file.path(out, "a.json"))'],
+  a20_cat_file: [FX_RNG, FX_ENTRY, 'cat(x, file = file.path(WEB_DATA_DIR, "a.txt"))'],
+  a21_do_call: [FX_RNG, FX_ENTRY, 'do.call(jsonlite::write_json, list(x, file.path(WEB_DATA_DIR, "a.json")))'],
+  a22_list_field: [FX_RNG, 'paths <- list(board = file.path(WEB_DATA_DIR, "b.json"))', 'jsonlite::write_json(x, paths$board)', 'saveRDS(x, paths[["board"]])', 'writeLines("a", paths["board"])'],
+  a23_env_field: [FX_RNG, 'cfg <- new.env()', 'cfg$out <- WEB_DATA_DIR', 'jsonlite::write_json(x, file.path(cfg$out, "a.json"))'],
+  a24_switch: [FX_RNG, 'out <- switch(mode, pub = WEB_DATA_DIR, "cache")', 'jsonlite::write_json(x, file.path(out, "a.json"))'],
+  a25_wrapper_dots: [FX_RNG, 'wj <- function(...) jsonlite::write_json(...)', 'wj(x, file.path(WEB_DATA_DIR, "a.json"))'],
+  a26_wrapper_called_from_other_file_literal_default: [FX_RNG, FX_READ, 'export_board <- function(b, out_path = file.path("cache", "board.json")) {', '  jsonlite::write_json(b, out_path)', '}'],
+  a27_rightassign: [FX_RNG, 'file.path(WEB_DATA_DIR, "a.json") -> out', 'jsonlite::write_json(x, out)'],
+  a28_fn_returns_path: [FX_RNG, 'board_path <- function(id) file.path(WEB_DATA_DIR, paste0(id, ".json"))', 'jsonlite::write_json(x, board_path("g1"))'],
+  a29_unknown_writer_unresolved_plus_mixed: [FX_RNG, FX_ENTRY, FX_READ, 'out <- cfg$out_dir', 'readr::write_csv(data.frame(x = x), out)'],
+  a30_writeLines_named_con: [FX_RNG, 'writeLines(con = file.path(WEB_DATA_DIR, "a.txt"), text = "a")'],
+  a31_ifelse_in_writer: [FX_RNG, 'jsonlite::write_json(x, if (dry) tempfile() else file.path(WEB_DATA_DIR, "a.json"))'],
+  a32_mapply_writer: [FX_RNG, 'paths <- file.path(WEB_DATA_DIR, c("a.json", "b.json"))', 'mapply(jsonlite::write_json, list(x, x), paths)'],
+  a33_lapply_writer_fn: [FX_RNG, 'paths <- file.path(WEB_DATA_DIR, c("a.rds", "b.rds"))', 'lapply(paths, saveRDS, object = x)'],
+  a34_rename_tmp: [FX_RNG, 'tmp <- tempfile()', 'saveRDS(x, tmp)', 'file.rename(tmp, file.path(WEB_DATA_DIR, "a.rds"))'],
+  a35_sprintf_pct_s_root_literal_dir: [FX_RNG, FX_READ, 'out_dir <- OUT_FROM_CONFIG', 'saveRDS(x, sprintf("cache/../%s/a.rds", out_dir))'],
+};
+
+const OLD_RULE_SCANNED = [
+  'a01_paste0',
+  'a02_sprintf_root',
+  'a02b_sprintf_nonroot_unknown',
+  'a03_glue_literal',
+  'a03b_glue_var',
+  'a03c_glue_unknown_var',
+  'a04_fn_arg_called',
+  'a04b_fn_arg_uncalled_literal_default',
+  'a04c_fn_arg_uncalled_no_default',
+  'a05_getenv_default_published',
+  'a05b_getenv_no_default',
+  'a05c_getenv_literal_default',
+  'a06_sourced_var_folder_named',
+  'a07_two_hops_file_path',
+  'a08_reassigned',
+  'a09_multiline',
+  'a10_lapply_lambda',
+  'a10b_walk_formula',
+  'a10c_walk_backslash',
+  'a10d_walk2',
+  'a10e_map_fn_first',
+  'a11_connection',
+  'a11b_connection_named_open_first',
+  'a12_atomic_wrapper_published_literal',
+  'a12b_atomic_wrapper_var',
+  'a12c_atomic_wrapper_unresolved_target',
+  'a12d_atomic_wrapper_unknown_global',
+  'a13_write_csv',
+  'a13b_file_copy',
+  'a13c_writeBin',
+  'a14_setwd',
+  'a14b_setwd_var',
+  'a14c_with_dir',
+  'a15_reads_and_writes',
+  'a16_pipe_writeLines',
+  'a16b_pipe_saveRDS',
+  'a16c_pipe_write_csv_base',
+  'a16d_pipe_write_json',
+  'a16e_pipe_writeLines_var',
+  'a17_local_shadow',
+  'a18_nonroot_unknown',
+  'a19_assign_global',
+  'a20_cat_file',
+  'a21_do_call',
+  'a22_list_field',
+  'a23_env_field',
+  'a24_switch',
+  'a25_wrapper_dots',
+  'a26_wrapper_called_from_other_file_literal_default',
+  'a27_rightassign',
+  'a28_fn_returns_path',
+  'a29_unknown_writer_unresolved_plus_mixed',
+  'a30_writeLines_named_con',
+  'a31_ifelse_in_writer',
+  'a34_rename_tmp',
+  'a35_sprintf_pct_s_root_literal_dir'
+];
+
+test('every adversarial review shape the old rule scanned is still scanned', () => {
+  const files = { 'nba/build_ok.R': 'x <- 1 + 1\n' };
+  for (const [name, lines] of Object.entries(REVIEW_FIXTURES)) files[`nba/tools/${name}.R`] = `${lines.join('\n')}\n`;
+  withTempWorkspace(files, (root, allowPath) => {
+    const res = runGuard({ rootDir: root, allowlistPath: allowPath });
+    const scanned = new Set([...res.output.matchAll(/\[SCAN\] nba\/tools\/(\S+)\.R/g)].map((m) => m[1]));
+    const missing = OLD_RULE_SCANNED.filter((n) => !scanned.has(n));
+    assert.deepEqual(missing, [], `shapes the old rule scanned but the new rule drops: ${missing.join(', ')}`);
+  });
 });
 
 let passed = 0;
