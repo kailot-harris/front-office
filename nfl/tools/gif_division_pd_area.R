@@ -49,6 +49,7 @@ suppressPackageStartupMessages({
 })
 
 source("config.R")
+source("tools/axis_breaks.R")
 source("logging_utils.R")
 .LOG_SCRIPT <- "gif_division_pd_area.R"
 
@@ -125,7 +126,7 @@ for (w in all_weeks) {
     geom_area(position = "stack", alpha = 0.9, color = bg_dark, linewidth = 0.2) +
     geom_hline(yintercept = 0, linetype = "dashed", color = "grey70") +
     scale_fill_manual(values = division_colors) +
-    scale_x_continuous(breaks = all_weeks, limits = range(all_weeks)) +
+    scale_x_continuous(breaks = sparse_breaks(all_weeks), limits = range(all_weeks)) +
     coord_cartesian(ylim = anim_ylim) +
     theme_elo_dark() +
     labs(x = "Week", y = "Division cumulative point differential (stacked)",

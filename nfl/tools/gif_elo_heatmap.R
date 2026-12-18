@@ -79,6 +79,7 @@ suppressPackageStartupMessages({
 })
 
 source("config.R")
+source("tools/axis_breaks.R")
 source("logging_utils.R")
 .LOG_SCRIPT <- "gif_elo_heatmap.R"
 source("tools/elo_history_data.R")
@@ -160,7 +161,8 @@ p <- ggplot(filled, aes(x = week, y = team, fill = elo)) +
     low = "#C1503C", mid = panel_dark, high = "#3CC1A7",
     midpoint = ELO_INITIAL_RATING, name = "Elo"
   ) +
-  scale_x_continuous(breaks = all_weeks, labels = week_labels,
+  scale_x_continuous(breaks = sparse_breaks(all_weeks),
+                     labels = function(b) week_labels[match(b, all_weeks)],
                       expand = expansion(add = c(1.2, 0.5))) +
   theme_elo_dark() +
   theme(axis.text.y = element_blank(), panel.grid.major = element_blank()) +
