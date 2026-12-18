@@ -13,10 +13,18 @@
  * SYNCED FILE: source front-office/shared-ui/live/flow/, copied by
  * front-office/tools/sync-fo-shared-ui.mjs. Never edit a sport repo copy.
  */
-import React, { useCallback, useEffect, useState, type ReactNode } from 'react';
+import React, { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { FlowArchive } from './archive.js';
 import { REPLAY_SPEEDS, REPLAY_TICK_MS, burstAt, clampIndex, scoreAt, stepBack, stepForward, type FlowPoint, type ReplaySpeed } from './replay.js';
+import { computeComebackPace, DEFAULT_MIN_RUN_POINTS, detectUnansweredRuns, formatRunWpSummary, formatSignedPp } from './runLabels.js';
 import { FlowChart, type FlowPeriodMark } from './FlowChart';
+
+export interface RunLabelsConfig {
+  /** Minimum unanswered points for a run (default 10). */
+  minPoints?: number;
+  /** Show plain-text comeback pace line from score and clock (default true; hidden in final 60 s). */
+  showComebackPace?: boolean;
+}
 
 /** Generic so a sport can pass its own narrower archive type (e.g. plays with an `nba` block). */
 export interface GameFlowReplayProps<A extends FlowArchive = FlowArchive> {
@@ -29,6 +37,8 @@ export interface GameFlowReplayProps<A extends FlowArchive = FlowArchive> {
   /** Where a play sits in the game, e.g. "Q3 4:12" or "Top 7th, 2 out". */
   playLabel: (play: A['plays'][number]) => string;
   renderStats?: (index: number) => ReactNode;
+  /** Opt-in Variant A run labels, shaded bands, clickable chips, and comeback pace line (front-office#482). */
+  runLabels?: boolean | RunLabelsConfig;
 }
 
 export const REPLAY_CSS = `
@@ -46,6 +56,32 @@ export const REPLAY_CSS = `
 .fo-flow-btn:disabled{opacity:.4;cursor:default}
 .fo-flow-btn:focus-visible{outline:var(--fo-focus-width,2px) solid var(--fo-accent);outline-offset:2px}
 .fo-flow-btn svg{width:14px;height:14px}
+.fo-flow-run-slot{display:flex;flex-wrap:wrap;align-items:center;gap:var(--fo-space-2)}
+.fo-flow-run-pill{display:inline-flex;flex-wrap:wrap;align-items:center;gap:var(--fo-space-2);padding:var(--fo-space-1) var(--fo-space-3);
+  border-radius:999px;border:1px solid var(--fo-border);font-size:var(--fo-text-xs);font-weight:var(--fo-weight-bold);
+  color:var(--fo-text);background:var(--fo-surface)}
+.fo-flow-run-pill-home{border-color:var(--fo-accent)}
+.fo-flow-run-pill-away{border-color:var(--fo-warning);background:var(--fo-warning-bg)}
+.fo-flow-run-pill-muted{color:var(--fo-text-muted);font-weight:var(--fo-weight-medium)}
+.fo-flow-wp-delta{font-variant-numeric:tabular-nums;padding:1px var(--fo-space-2);border-radius:var(--fo-radius-sm);
+  font-size:var(--fo-text-xs);background:var(--fo-surface-raised);color:var(--fo-text-muted)}
+.fo-flow-wp-delta-big{background:var(--fo-success-bg);color:var(--fo-success)}
+.fo-flow-comeback{margin:0;padding:var(--fo-space-2) var(--fo-space-3);border-radius:var(--fo-radius);
+  border-left:3px solid var(--fo-accent);background:var(--fo-surface);font-size:var(--fo-text-xs);color:var(--fo-text)}
+.fo-flow-runs{display:flex;flex-direction:column;gap:var(--fo-space-2);padding-top:var(--fo-space-2);border-top:1px solid var(--fo-border)}
+.fo-flow-runs-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--fo-space-2);
+  font-size:var(--fo-text-xs);color:var(--fo-text-muted)}
+.fo-flow-runs-title{font-weight:var(--fo-weight-bold);text-transform:uppercase;letter-spacing:.04em}
+.fo-flow-runs-list{display:flex;flex-wrap:wrap;gap:var(--fo-space-2)}
+.fo-flow-run-chip{display:inline-flex;align-items:center;gap:var(--fo-space-2);min-height:30px;padding:var(--fo-space-1) var(--fo-space-2);
+  border-radius:var(--fo-radius);border:1px solid var(--fo-border);background:var(--fo-surface);color:var(--fo-text);
+  font-size:var(--fo-text-xs);cursor:pointer}
+.fo-flow-run-chip[aria-pressed="true"]{border-color:var(--fo-accent);background:var(--fo-surface-raised)}
+.fo-flow-run-chip:focus-visible{outline:var(--fo-focus-width,2px) solid var(--fo-accent);outline-offset:2px}
+.fo-flow-dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
+.fo-flow-dot-home{background:var(--fo-accent)}
+.fo-flow-dot-away{background:var(--fo-warning)}
+.fo-flow-chip-pos{color:var(--fo-text-muted)}
 `;
 
 const Icon = ({ d }: { d: string }) => (
@@ -58,7 +94,7 @@ const ICON_FWD = 'M16 5h2v14h-2zM4 5v14l11-7z';
 const ICON_PLAY = 'M7 4v16l13-8z';
 const ICON_PAUSE = 'M6 4h4v16H6zM14 4h4v16h-4z';
 
-export function GameFlowReplay<A extends FlowArchive = FlowArchive>({ archive, ends, points, totalX, periods, playLabel, renderStats }: GameFlowReplayProps<A>) {
+export function GameFlowReplay<A extends FlowArchive = FlowArchive>({ archive, ends, points, totalX, periods, playLabel, renderStats, runLabels }: GameFlowReplayProps<A>) {
   const n = archive.plays.length;
   const last = n - 1;
   const [index, setIndex] = useState(last);
@@ -104,6 +140,34 @@ export function GameFlowReplay<A extends FlowArchive = FlowArchive>({ archive, e
   const score = scoreAt(archive.plays, index);
   const burst = burstAt(index, ends);
 
+  const runLabelsEnabled = Boolean(runLabels);
+  const minRunPoints =
+    typeof runLabels === 'object' && runLabels.minPoints != null ? runLabels.minPoints : DEFAULT_MIN_RUN_POINTS;
+  const showComebackPace =
+    typeof runLabels === 'object' && runLabels.showComebackPace != null ? runLabels.showComebackPace : true;
+
+  const causalRuns = useMemo(
+    () => (runLabelsEnabled ? detectUnansweredRuns(archive.plays, { minPoints: minRunPoints, upToIndex: index, points }) : undefined),
+    [runLabelsEnabled, archive.plays, minRunPoints, index, points],
+  );
+
+  const comebackPace = useMemo(
+    () =>
+      runLabelsEnabled && showComebackPace
+        ? computeComebackPace(archive.plays, points, {
+            index,
+            totalX,
+            homeAbbr: archive.home.abbr,
+            awayAbbr: archive.away.abbr,
+          })
+        : null,
+    [runLabelsEnabled, showComebackPace, archive.plays, points, index, totalX, archive.home.abbr, archive.away.abbr],
+  );
+
+  const latestRun = causalRuns && causalRuns.length > 0 ? causalRuns[causalRuns.length - 1] : null;
+  const isActiveNow = latestRun != null && latestRun.active && index < last;
+  const isAtLatestRun = latestRun != null && index >= latestRun.startIdx && index <= latestRun.endIdx;
+
   return (
     <div className="fo-flow-replay" data-testid="game-flow-replay">
       <style dangerouslySetInnerHTML={{ __html: REPLAY_CSS }} />
@@ -120,6 +184,34 @@ export function GameFlowReplay<A extends FlowArchive = FlowArchive>({ archive, e
           {play ? `${playLabel(play)} · step ${burst + 1} of ${ends.length}` : ''}
         </p>
       </div>
+      {runLabelsEnabled && (
+        <div className="fo-flow-run-slot" data-testid="flow-run-pill">
+          {latestRun && (isActiveNow || isAtLatestRun) ? (
+            <span className={`fo-flow-run-pill ${latestRun.team === 'home' ? 'fo-flow-run-pill-home' : 'fo-flow-run-pill-away'}`}>
+              <span>
+                {`${latestRun.team === 'home' ? archive.home.abbr : archive.away.abbr} ${latestRun.points}-0 run${isActiveNow ? ' (active)' : ''}`}
+                {latestRun.startTeamWp != null && latestRun.endTeamWp != null
+                  ? ` · win probability ${Math.round(latestRun.startTeamWp)}% → ${Math.round(latestRun.endTeamWp)}%`
+                  : ''}
+              </span>
+              {latestRun.deltaWp != null && (
+                <span className={`fo-flow-wp-delta${latestRun.isBigSwing ? ' fo-flow-wp-delta-big' : ''}`}>
+                  {formatSignedPp(latestRun.deltaWp)}
+                </span>
+              )}
+            </span>
+          ) : latestRun ? (
+            <span className="fo-flow-run-pill fo-flow-run-pill-muted">
+              {`Last ${minRunPoints}-0+ run: ${latestRun.team === 'home' ? archive.home.abbr : archive.away.abbr} ${latestRun.points}-0 (${playLabel(archive.plays[latestRun.startIdx])})`}
+              {formatRunWpSummary(latestRun) ? ` · WP ${formatRunWpSummary(latestRun)}` : ''}
+            </span>
+          ) : (
+            <span className="fo-flow-run-pill fo-flow-run-pill-muted">
+              {`No ${minRunPoints}-0+ unanswered run yet at this point in the game.`}
+            </span>
+          )}
+        </div>
+      )}
       <FlowChart
         points={points}
         totalX={totalX}
@@ -129,6 +221,7 @@ export function GameFlowReplay<A extends FlowArchive = FlowArchive>({ archive, e
         awayAbbr={archive.away.abbr}
         onSeek={seek}
         onStep={step}
+        runs={causalRuns}
       />
       <div className="fo-flow-controls" role="group" aria-label="Replay controls">
         <button type="button" className="fo-flow-btn" onClick={() => step(-1)} disabled={index <= 0} aria-label="Step back">
@@ -153,6 +246,49 @@ export function GameFlowReplay<A extends FlowArchive = FlowArchive>({ archive, e
         <p className="fo-flow-text" data-testid="flow-play-text">
           {play.text ?? ''}
         </p>
+      )}
+      {comebackPace && (
+        <p className="fo-flow-comeback" data-testid="flow-comeback-pace">
+          {comebackPace.text}
+        </p>
+      )}
+      {runLabelsEnabled && causalRuns && (
+        <div className="fo-flow-runs" data-testid="flow-run-chips">
+          <div className="fo-flow-runs-head">
+            <span className="fo-flow-runs-title">{`Unanswered Runs (${minRunPoints}-0+ · ${causalRuns.length})`}</span>
+            {causalRuns.length > 0 && <span>Click any run to jump to its peak</span>}
+          </div>
+          {causalRuns.length > 0 && (
+            <div className="fo-flow-runs-list">
+              {causalRuns.map((r, ri) => {
+                const abbr = r.team === 'home' ? archive.home.abbr : archive.away.abbr;
+                const isCurrent = index >= r.startIdx && index <= r.endIdx;
+                return (
+                  <button
+                    key={`${r.team}-${r.startIdx}-${ri}`}
+                    type="button"
+                    className="fo-flow-run-chip"
+                    data-testid="flow-run-chip"
+                    aria-pressed={isCurrent}
+                    onClick={() => seek(r.endIdx)}
+                  >
+                    <span className={`fo-flow-dot ${r.team === 'home' ? 'fo-flow-dot-home' : 'fo-flow-dot-away'}`} aria-hidden="true" />
+                    <strong>{`${abbr} ${r.points}-0`}</strong>
+                    <span className="fo-flow-chip-pos">{playLabel(archive.plays[r.startIdx])}</span>
+                    {r.startTeamWp != null && r.endTeamWp != null && (
+                      <span>{`WP ${Math.round(r.startTeamWp)}%→${Math.round(r.endTeamWp)}%`}</span>
+                    )}
+                    {r.deltaWp != null && (
+                      <span className={`fo-flow-wp-delta${r.isBigSwing ? ' fo-flow-wp-delta-big' : ''}`}>
+                        {formatSignedPp(r.deltaWp)}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
       )}
       {renderStats?.(index)}
     </div>
