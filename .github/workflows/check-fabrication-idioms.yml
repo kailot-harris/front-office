@@ -2,8 +2,8 @@ name: Check fabrication idioms
 
 # front-office#108: static veracity guard scanning R scripts in the four
 # vendored sport subtrees (mlb/, nba/, nfl/, wnba/) that are build_*/export_*
-# files, pipeline stages, or published writers (scripts whose writes reach
-# web/public/data, front-office#492; see the header of
+# files, pipeline stages, or published writers (scripts that name
+# web/public/data and are not proven to write only elsewhere, front-office#492; see the header of
 # tools/check_fabrication_idioms.mjs) for
 # fabrication idioms (unreviewed RNG, player-name literal conditional overrides,
 # affine box-score clamps, and hard-coded multi-number metric vectors/tribbles).

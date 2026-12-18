@@ -789,6 +789,204 @@ test('every adversarial review shape the old rule scanned is still scanned', () 
   });
 });
 
+// Round-2 review fixtures (front-office#492). The old rule scanned every b* and
+// c* shape below; the new rule must too. d01 and d03 are research shapes that
+// read the published folder and write only to cache/ and docs/: not scanned.
+const FX_U = 'out <- resolve_out()';
+const fxHelper = (call) => [FX_RNG, FX_ENTRY, FX_READ, FX_U, call];
+const ROUND2_FIXTURES = {
+  // --- pipes
+  b01_pipe_comment_saveRDS: [FX_RNG, 'x |>  # write the board for the site', '  saveRDS(file.path(WEB_DATA_DIR, "a.rds"))'],
+  b02_pipe_comment_writeLines: [FX_RNG, 'jsonlite::toJSON(x) %>%   # publish it', '  writeLines(file.path(WEB_DATA_DIR, "a.json"))'],
+  b03_pipe_deep_indent: [FX_RNG, 'run <- function() {', '  if (TRUE) {', '    x |>', '                        saveRDS(file.path(WEB_DATA_DIR, "a.rds"))', '  }', '}', 'run()'],
+  b04_pipe_blank_lines: [FX_RNG, 'x |>', ...Array(21).fill(''), 'saveRDS(file.path(WEB_DATA_DIR, "a.rds"))'],
+  b05_magrittr_dot_writeLines: [FX_RNG, 'file.path(WEB_DATA_DIR, "stamp.txt") %>% writeLines("ok", .)'],
+  b06_magrittr_dot_saveRDS: [FX_RNG, 'status <- "done"', 'file.path(WEB_DATA_DIR, "status.rds") %>% saveRDS(status, .)'],
+  b07_native_placeholder: [FX_RNG, 'file.path(WEB_DATA_DIR, "a.rds") |> saveRDS(object = x, file = _)'],
+  b08_tee_pipe: [FX_RNG, 'x %T>% saveRDS(file.path(WEB_DATA_DIR, "a.rds"))'],
+  b09_false_pipe_null_coalesce: [FX_RNG, FX_ENTRY, FX_READ, 'out <- Sys.getenv("OUT")', 'res <- NULL %||% writeLines("ok", out)'],
+  b10_nested_pipe_lambda: [FX_RNG, 'x |> (\\(d) saveRDS(d, file.path(WEB_DATA_DIR, "a.rds")))()'],
+  // --- indirect writer calls
+  b11_eval_parse_string: [FX_RNG, 'out <- file.path(WEB_DATA_DIR, "a.rds")', 'eval(parse(text = "saveRDS(x, out)"))'],
+  b12_get_writer: [FX_RNG, FX_ENTRY, 'out <- file.path(WEB_DATA_DIR, "a.rds")', 'get("saveRDS")(x, out)'],
+  b13_match_fun: [FX_RNG, FX_ENTRY, 'out <- file.path(WEB_DATA_DIR, "a.rds")', 'match.fun("saveRDS")(x, out)'],
+  b14_backtick_writer: [FX_RNG, FX_ENTRY, '`saveRDS`(x, file.path(WEB_DATA_DIR, "a.rds"))'],
+  b15_alias_writer: [FX_RNG, FX_ENTRY, 'w <- saveRDS', 'w(x, file.path(WEB_DATA_DIR, "a.rds"))'],
+  b16_do_call_unresolved: [FX_RNG, FX_ENTRY, FX_READ, FX_U, 'do.call(saveRDS, list(x, out))'],
+  b17_base_ns_writer: [FX_RNG, 'base::writeLines("a", file.path(WEB_DATA_DIR, "a.txt"))'],
+  // --- literal paths that are the published folder but do not match the regex
+  b18_here_here: [FX_RNG, FX_READ, 'saveRDS(x, here::here("web", "public", "data", "a.rds"))'],
+  b19_fs_path: [FX_RNG, FX_READ, 'jsonlite::write_json(x, fs::path("web", "public", "data", "a.json"))'],
+  b20_split_literal: [FX_RNG, FX_READ, 'saveRDS(x, file.path(paste0("web/pub", "lic/data"), "a.rds"))'],
+  b21_gsub_literal: [FX_RNG, FX_READ, 'saveRDS(x, gsub("cache", "public", "web/cache/data/a.rds"))'],
+  b22_dot_segment: [FX_RNG, FX_READ, 'saveRDS(x, "web/./public/data/a.rds")'],
+  b23_setwd_here_relative: [FX_RNG, FX_READ, 'setwd(here::here("web", "public", "data"))', 'saveRDS(x, "a.rds")'],
+  // --- resolver gaps
+  b24_glue_custom_delims: [FX_RNG, 'out <- WEB_DATA_DIR', 'jsonlite::write_json(x, glue::glue("<<out>>/a.json", .open = "<<", .close = ">>"))'],
+  b25_normalizePath_named_order: [FX_RNG, FX_READ, 'out <- Sys.getenv("OUT_DIR")', 'saveRDS(x, file.path(normalizePath(mustWork = FALSE, path = out), "a.rds"))'],
+  b26_trimws_named: [FX_RNG, FX_READ, 'out <- Sys.getenv("OUT_DIR")', 'saveRDS(x, file.path(trimws(which = "both", x = out), "a.rds"))'],
+  b27_sprintf_d_then_s_unknown: [FX_RNG, FX_READ, 'saveRDS(x, sprintf("%d/%s/a.rds", 3L, Sys.getenv("OUT")))'],
+  b28_glue_named_binding_unknown: [FX_RNG, FX_READ, 'jsonlite::write_json(x, glue::glue("{d}/a.json", d = Sys.getenv("OUT")))'],
+  // --- apply binding (new in this round)
+  b29_reduce_init_lambda: [FX_RNG, 'pub <- file.path(WEB_DATA_DIR, c("a.rds", "b.rds"))', 'Reduce(function(acc, p) { saveRDS(x, p); acc }, pub, "")'],
+  b30_reduce_init_named_fn: [FX_RNG, 'pub <- file.path(WEB_DATA_DIR, c("a.rds", "b.rds"))', 'save_step <- function(acc, p) { saveRDS(x, p); acc }', 'Reduce(save_step, pub, "")'],
+  b31_vapply_funvalue: [FX_RNG, 'save_obj <- function(o, dir) { saveRDS(o, file.path(dir, "a.rds")); TRUE }', 'vapply(list(x), save_obj, NA, WEB_DATA_DIR)'],
+  b32_iwalk_formula_pub: [FX_RNG, 'pub <- WEB_DATA_DIR', 'purrr::iwalk(list(a = x), ~ saveRDS(.x, file.path(pub, paste0(.y, ".rds"))))'],
+  b33_pwalk_named_writer_unresolved: [FX_RNG, FX_ENTRY, FX_READ, 'paths <- cfg_paths()', 'purrr::pwalk(list(list(x), paths), saveRDS)'],
+  b34_walk_named_writer_pub: [FX_RNG, FX_ENTRY, 'paths <- file.path(WEB_DATA_DIR, "a.rds")', 'purrr::walk(paths, saveRDS, object = x)'],
+  b35_mapply_named_writer_unresolved: [FX_RNG, FX_ENTRY, FX_READ, 'paths <- cfg_paths()', 'mapply(saveRDS, list(x), paths)'],
+  // --- scopes
+  b36_local_block: [FX_RNG, 'local({', '  out <- WEB_DATA_DIR', '  saveRDS(x, file.path(out, "a.rds"))', '})'],
+  b37_with_cfg: [FX_RNG, 'cfg <- list(out = WEB_DATA_DIR)', 'with(cfg, saveRDS(x, file.path(out, "a.rds")))'],
+  b38_superassign: [FX_RNG, 'out <- "cache"', 'set_pub <- function() out <<- WEB_DATA_DIR', 'set_pub()', 'saveRDS(x, file.path(out, "a.rds"))'],
+  b39_on_exit: [FX_RNG, 'on.exit(saveRDS(x, file.path(WEB_DATA_DIR, "a.rds")))'],
+  b40_trycatch: [FX_RNG, 'tryCatch(jsonlite::write_json(x, file.path(WEB_DATA_DIR, "a.json")), error = function(e) NULL)'],
+  b41_if_false: [FX_RNG, 'if (FALSE) saveRDS(x, file.path(WEB_DATA_DIR, "a.rds"))'],
+  b42_r6_field: [FX_RNG, 'Board <- R6::R6Class("Board", public = list(out = NULL, save = function() saveRDS(x, self$out)))', 'b <- Board$new()', 'b$out <- file.path(WEB_DATA_DIR, "a.rds")', 'b$save()'],
+  b43_multiline_comments_eq: [FX_RNG, 'out = WEB_DATA_DIR', 'saveRDS(  # object', '  x ,  # the data', '  file   =   file.path( out ,', '    # file name', '    "a.rds" )', ')'],
+  b44_do_call_local_plus_direct: [FX_RNG, FX_READ, 'save_it <- function(obj, path) saveRDS(obj, path)', 'save_it(x, "cache/a.rds")', FX_U, 'do.call(save_it, list(x, out))'],
+  b45_default_with_in_file_call: [FX_RNG, FX_READ, 'export_board <- function(b, out_path = file.path("cache", "board.json")) jsonlite::write_json(b, out_path)', 'export_board(x)'],
+  // --- other sinks / inputs
+  b46_sink_pub: [FX_RNG, FX_ENTRY, 'sink(file.path(WEB_DATA_DIR, "a.txt"))', 'print(x)', 'sink()'],
+  b47_capture_output_pub: [FX_RNG, FX_ENTRY, 'capture.output(print(x), file = file.path(WEB_DATA_DIR, "a.txt"))'],
+  b48_zip_pub: [FX_RNG, FX_ENTRY, 'zip(file.path(WEB_DATA_DIR, "a.zip"), "cache/a.rds")'],
+  b49_withr_dir_pub: [FX_RNG, FX_ENTRY, 'withr::with_dir(WEB_DATA_DIR, saveRDS(x, "a.rds"))'],
+  b50_commandArgs: [FX_RNG, FX_READ, 'args <- commandArgs(TRUE)', 'saveRDS(x, file.path(args[1], "a.rds"))'],
+  b51_cfg_json: [FX_RNG, 'cfg <- jsonlite::fromJSON("config.json")', FX_READ, 'saveRDS(x, file.path(cfg$out, "a.rds"))'],
+  b52_readline: [FX_RNG, FX_READ, 'out <- readline("dir? ")', 'saveRDS(x, file.path(out, "a.rds"))'],
+  b53_writerish_call_result: [FX_RNG, FX_ENTRY, FX_READ, 'write_json_atomic(list(x = x), resolve_out())'],
+  b54_writerish_index: [FX_RNG, FX_ENTRY, FX_READ, 'outs <- resolve_outs()', 'write_json_atomic(list(x = x), outs[1])'],
+  b55_writerish_str_c: [FX_RNG, FX_ENTRY, FX_READ, 'write_json_atomic(list(x = x), stringr::str_c(resolve_dir(), "/a.json"))'],
+  b56_writerish_index_pub: [FX_RNG, FX_ENTRY, 'outs <- file.path(WEB_DATA_DIR, "a.json")', 'write_json_atomic(list(x = x), outs[1])'],
+  // --- finding 4 fxHelper names, unresolved path
+  c01_publish: fxHelper('publish(x, out)'),
+  c02_emit: fxHelper('emit(x, out)'),
+  c03_atomic: fxHelper('atomic(x, out)'),
+  c04_store_board: fxHelper('store_board(x, out)'),
+  c05_dump_it: fxHelper('dump_it(x, out)'),
+  c06_write_json_atomic: fxHelper('write_json_atomic(x, out)'),
+  c07_writeJsonAtomic_camel: fxHelper('writeJsonAtomic(x, out)'),
+  c08_saveBoard_camel: fxHelper('saveBoard(x, out)'),
+  c09_to_site: fxHelper('to_site(x, out)'),
+  c10_atomic_write_ns: fxHelper('fo::atomic_write(x, out)'),
+  c11_sink_unresolved: fxHelper('sink(out); print(x); sink()'),
+  c12_capture_output_unresolved: fxHelper('capture.output(print(x), file = out)'),
+  c13_setwd_unresolved: fxHelper('setwd(out); jsonlite::write_json(x, "a.json")'),
+  c14_with_dir_unresolved: fxHelper('withr::with_dir(out, saveRDS(x, "a.rds"))'),
+  c15_unzip_unresolved: fxHelper('utils::unzip("cache/a.zip", exdir = out)'),
+  c16_file_copy_unresolved: fxHelper('file.copy("cache/a.json", out)'),
+};
+const ROUND2_RESEARCH = {
+  // --- NBA research shape (must NOT be scanned)
+  d01_nba_research: [
+    'ledger_path <- Sys.getenv("LEDGER_PATH", file.path("..", "..", "web", "public", "data", "forecast_ledger.json"))',
+    'stopifnot(file.exists(ledger_path))',
+    'message("reading ", ledger_path)',
+    'led <- jsonlite::fromJSON(ledger_path)',
+    'set.seed(1)',
+    'boot <- replicate(200, mean(sample(led$p, replace = TRUE)))',
+    'cache_dir <- file.path("cache", "research")',
+    'dir.create(cache_dir, recursive = TRUE, showWarnings = FALSE)',
+    'saveRDS(boot, file.path(cache_dir, "boot.rds"))',
+    'out_dir <- file.path("docs", "research")',
+    'jsonlite::write_json(list(m = mean(boot)), file.path(out_dir, "study.json"), auto_unbox = TRUE)',
+    'writeLines(c("# Study", format(mean(boot))), file.path(out_dir, "study.md"))',
+  ],
+  d02_nba_research_env_cache: [
+    'ledger_path <- Sys.getenv("LEDGER_PATH", file.path("..", "..", "web", "public", "data", "forecast_ledger.json"))',
+    'CACHE_DIR <- Sys.getenv("STUDY_CACHE_DIR", "cache")',
+    'led <- jsonlite::fromJSON(ledger_path)',
+    'boot <- replicate(200, mean(sample(led$p, replace = TRUE)))',
+    'saveRDS(boot, file.path(CACHE_DIR, "boot.rds"))',
+    'jsonlite::write_json(list(m = mean(boot)), file.path("docs", "research", "study.json"))',
+  ],
+  d03_nba_research_pipe: [
+    'ledger_path <- Sys.getenv("LEDGER_PATH", file.path("..", "..", "web", "public", "data", "forecast_ledger.json"))',
+    'led <- jsonlite::fromJSON(ledger_path)',
+    'boot <- replicate(200, mean(sample(led$p, replace = TRUE)))',
+    'boot |> saveRDS(file.path("cache", "boot.rds"))',
+    'list(m = mean(boot)) |> jsonlite::toJSON() |> writeLines(file.path("docs", "research", "study.json"))',
+  ],
+};
+
+test('every round-2 review shape the old rule scanned is still scanned; research shapes are not', () => {
+  const files = { 'nba/build_ok.R': 'x <- 1 + 1\n' };
+  for (const [name, lines] of Object.entries({ ...ROUND2_FIXTURES, ...ROUND2_RESEARCH })) files[`nba/tools/${name}.R`] = `${lines.join('\n')}\n`;
+  withTempWorkspace(files, (root, allowPath) => {
+    const res = runGuard({ rootDir: root, allowlistPath: allowPath });
+    const scanned = new Set([...res.output.matchAll(/\[SCAN\] nba\/tools\/(\S+)\.R/g)].map((m) => m[1]));
+    const missing = Object.keys(ROUND2_FIXTURES).filter((n) => !scanned.has(n));
+    assert.deepEqual(missing, [], `shapes the old rule scanned but the new rule drops: ${missing.join(', ')}`);
+    assert.equal(Object.keys(ROUND2_FIXTURES).length, 72);
+    for (const n of ['d01_nba_research', 'd03_nba_research_pipe']) assert.ok(!scanned.has(n), `${n} should not be scanned`);
+  });
+});
+
+test('a wrapper parameter is unknown in a file other files source, and when a caller leaves it out', () => {
+  const lines = [
+    'led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, "forecast_ledger.json"))',
+    'wj <- function(x, path = file.path("cache", "d.json")) write(jsonlite::toJSON(x), path)',
+    'wj(led, file.path("cache", "a.json"))',
+  ];
+  const src = stripRCommentsPreserveLines(`${lines.join('\n')}\n`);
+  assert.equal(classifyPublishedWriter(src, { sourced: false }).published, false);
+  assert.equal(classifyPublishedWriter(src, { sourced: true }).published, true);
+  const omitted = stripRCommentsPreserveLines(`${[...lines, 'wj(led)'].join('\n')}\n`);
+  assert.equal(classifyPublishedWriter(omitted, { sourced: false }).published, true);
+  // the repository scan marks a file sourced when another R file of the sport names it
+  withTempWorkspace({
+    'nba/tools/study_wj.R': `${lines.join('\n')}\nsaveRDS(led, file.path("cache", "b.rds"))\n`,
+    'nba/tools/runner.R': 'source("tools/study_wj.R")\n',
+  }, (root, allowPath) => {
+    const res = runGuard({ rootDir: root, allowlistPath: allowPath });
+    assert.match(res.output, /\[SCAN\] nba\/tools\/study_wj\.R/);
+  });
+});
+
+test('each fail-closed rule holds on its own (one shape per rule, checked by reason)', () => {
+  const READ_PUB = 'led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, "forecast_ledger.json"))';
+  const classify = (lines) => classifyPublishedWriter(stripRCommentsPreserveLines(`${[READ_PUB, ...lines].join('\n')}\n`), { sourced: false });
+  const has = (r, re) => r.reasons.some((x) => re.test(x));
+  // a writer aliased: only the indirect-name rule sees it
+  let r = classify(['w <- saveRDS', 'w(led, "cache/a.rds")']);
+  assert.ok(has(r, /saveRDS used other than by a direct call/), r.reasons.join('; '));
+  // code from a string
+  r = classify(['eval(parse(text = "1 + 1"))', 'saveRDS(led, "cache/a.rds")']);
+  assert.ok(has(r, /parse\(text = \) runs code/), r.reasons.join('; '));
+  // a literal published path handed to an unknown helper (not a may-be-path value)
+  r = classify(['p <- file.path("web", "public", "data", "a.json")', 'atomic(led, p)', 'saveRDS(led, "cache/a.rds")']);
+  assert.ok(has(r, /published path passed to atomic\(\)/), r.reasons.join('; '));
+  // a writing local function run through do.call(): its parameters are unknown there
+  r = classify(['save_it <- function(obj, path) saveRDS(obj, path)', 'save_it(led, "cache/a.rds")', 'do.call(save_it, list(led, "cache/b.rds"))']);
+  assert.ok(has(r, /save_it writes and is used other than by a direct call/), r.reasons.join('; '));
+  // Reduce() does not bind its function's parameters in order: the target is unknown
+  r = classify(['Reduce(function(acc, p) { saveRDS(led, p); acc }, c("cache/a.rds"), "cache/b.rds")']);
+  assert.ok(r.writes.some((w) => w.fn === 'saveRDS' && w.verdict === 'unknown'), JSON.stringify(r.writes));
+  // and the research shape stays out
+  r = classify(['saveRDS(led, file.path("cache", "a.rds"))', 'jsonlite::write_json(list(n = nrow(led)), file.path("docs", "research", "a.json"))']);
+  assert.equal(r.published, false, r.reasons.join('; '));
+});
+
+test('a name defined only in a sourced helper file is followed there', () => {
+  const study = (name) => [
+    'source("R/helpers.R")',
+    'led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, "forecast_ledger.json"))',
+    `r <- helper_fit(led, ${name})`,
+    'saveRDS(r, file.path("cache", "fit.rds"))',
+  ].join('\n');
+  withTempWorkspace({
+    'nba/R/helpers.R': 'RULE <- c(25, 20, 15)\nOUT_DIR <- Sys.getenv("OUT_DIR")\nhelper_fit <- function(d, rule) d\n',
+    'nba/tools/study_rule.R': `${study('RULE')}\n`,
+    'nba/tools/study_out.R': `${study('OUT_DIR')}\n`,
+    'nba/tools/study_nowhere.R': `${study('NOT_DEFINED_ANYWHERE')}\n`,
+  }, (root, allowPath) => {
+    const res = runGuard({ rootDir: root, allowlistPath: allowPath });
+    assert.doesNotMatch(res.output, /\[SCAN\] nba\/tools\/study_rule\.R/);
+    assert.match(res.output, /\[SCAN\] nba\/tools\/study_out\.R/);
+    assert.match(res.output, /\[SCAN\] nba\/tools\/study_nowhere\.R/);
+  });
+});
+
 let passed = 0;
 for (const { name, fn } of tests) {
   try {
