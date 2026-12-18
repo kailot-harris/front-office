@@ -34,6 +34,9 @@ suppressPackageStartupMessages(library(jsonlite))
 
 if (!exists("log_info", mode = "function")) source("logging_utils.R")
 if (!exists("WNBA_TEAMS")) source("config.R")
+# Atomic writes (WNBA_analytics#385); config.R loads them, this covers a caller
+# that defined WNBA_TEAMS without it.
+if (!exists("write_json_atomic", mode = "function")) source(file.path("R", "atomic_write.R"))
 
 TI_OUT_PATH     <- if (exists("WEB_JSON_TEAMS_INDEX")) WEB_JSON_TEAMS_INDEX else
   file.path("web", "public", "data", "teams_index.json")
@@ -78,12 +81,11 @@ build_teams_index <- function(teams = WNBA_TEAMS, espn = ti_espn_abbr_lookup(NUL
   list(generated_at = .ti_utc_now(now), teams = rows)
 }
 
-#' Write the payload as pretty JSON (temp file + rename).
+#' Write the payload as pretty JSON through the shared atomic writer
+#' (R/atomic_write.R, WNBA_analytics#385): temp file beside the target, close
+#' warnings are errors, the JSON must read back, checked rename.
 write_teams_index <- function(payload, path = TI_OUT_PATH) {
-  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
-  tmp <- paste0(path, ".tmp")
-  jsonlite::write_json(payload, tmp, pretty = TRUE, auto_unbox = TRUE, null = "null", digits = NA)
-  file.rename(tmp, path)
+  write_json_atomic(payload, path, pretty = TRUE, auto_unbox = TRUE, null = "null", digits = NA)
   invisible(path)
 }
 

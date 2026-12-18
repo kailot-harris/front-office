@@ -55,6 +55,9 @@ suppressPackageStartupMessages({
 if (!exists("log_info", mode = "function")) source("logging_utils.R")
 if (!exists("WEB_JSON_FORECAST_LEDGER")) source("config.R")
 if (!exists("rolling_margin_game_predictions", mode = "function")) source("rolling_margin_model.R")
+# Atomic writes (WNBA_analytics#385); config.R loads them, this covers a caller
+# that defined WEB_JSON_FORECAST_LEDGER without it.
+if (!exists("write_json_atomic", mode = "function")) source(file.path("R", "atomic_write.R"))
 
 FL_SCHEMA_VERSION <- 1L
 FL_SPORT          <- "wnba"
@@ -391,7 +394,12 @@ fl_rollover_season <- function(path, season = CURRENT_SEASON,
   TRUE
 }
 
-fl_write_ledger <- function(rows, path, now, season = CURRENT_SEASON) {
+#' Write the ledger. Atomic and append-only (R/atomic_write.R, WNBA_analytics#385):
+#' a failed write leaves the published ledger unchanged, and the new file may not
+#' hold fewer rows than the one it replaces. The one intended shrink is a season
+#' rollover, whose ledger starts over after the old one is archived; that caller
+#' passes min_rows (the rows it is writing).
+fl_write_ledger <- function(rows, path, now, season = CURRENT_SEASON, min_rows = NULL) {
   payload <- list(
     schema_version = FL_SCHEMA_VERSION,
     sport = FL_SPORT,
@@ -399,11 +407,10 @@ fl_write_ledger <- function(rows, path, now, season = CURRENT_SEASON) {
     generated_at = fl_format_utc(now),
     rows = rows
   )
-  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
-  tmp <- paste0(path, ".tmp")
-  jsonlite::write_json(payload, tmp, pretty = TRUE, auto_unbox = TRUE, na = "null",
-                       null = "null", digits = NA, dataframe = "rows")
-  file.rename(tmp, path)
+  write_json_atomic(payload, path, pretty = TRUE, auto_unbox = TRUE, na = "null",
+                    null = "null", digits = NA, dataframe = "rows",
+                    append_only = TRUE, min_rows = min_rows,
+                    count_rows = function(j) length(j$rows))
   invisible(payload)
 }
 
@@ -434,7 +441,7 @@ run_forecast_ledger <- function(out_path = WEB_JSON_FORECAST_LEDGER,
   # archived copy is what keeps those rows, so the read below sees none.
   rolled <- fl_rollover_season(out_path, season, archive_dir)
   if (rolled) {
-    fl_write_ledger(fl_empty_rows(), out_path, now, season)
+    fl_write_ledger(fl_empty_rows(), out_path, now, season, min_rows = 0L)
   }
   matchups_path <- inp(WEB_JSON_MATCHUPS_SLATES)
   if (!file.exists(matchups_path)) {

@@ -247,21 +247,46 @@ migrate_prediction_log <- function(df, rds_path = PRED_LOG_RDS, csv_path = PRED_
               PRED_LOG_SCHEMA_VERSION, n_synth, nrow(df)))
 
   # Persist the migration so it truly is one-time rather than re-derived every read.
+  # Atomic pair write (WNBA_analytics#385): the migration adds columns, never rows.
   if (isTRUE(persist)) {
-    saveRDS(df, rds_path)
-    utils::write.csv(df, csv_path, row.names = FALSE, na = "")
+    write_rds_csv_pair_atomic(df, rds_path, csv_path)
   }
 
   df
 }
 
+# The log only grows, so it is never rebuilt from nothing over a file that is
+# still there (WNBA_analytics#385). A log that exists but cannot be read, or a
+# missing .rds whose .csv copy is still present, stops with an error naming the
+# file instead of starting an empty log that the next save would write over the
+# history. Restore the newest good copy from the backup folder.
+.pred_log_restore_hint <- paste0(
+  "Do NOT delete it or let the logger start a new log: restore the newest good ",
+  "prediction_accuracy_log.rds and .csv from <BackupRoot>/wnba/<date>/cache/ ",
+  "(written by tools/backup_accumulated_cache.ps1) and re-run.")
+
 get_prediction_log <- function() {
-  if (file.exists(PRED_LOG_RDS)) migrate_prediction_log(readRDS(PRED_LOG_RDS)) else .empty_prediction_log()
+  if (!file.exists(PRED_LOG_RDS)) {
+    if (file.exists(PRED_LOG_CSV)) {
+      stop(sprintf("[PREDICTION LOG] %s is missing but its copy %s exists, so the log has history. %s",
+                   PRED_LOG_RDS, PRED_LOG_CSV, .pred_log_restore_hint), call. = FALSE)
+    }
+    return(.empty_prediction_log())
+  }
+  df <- tryCatch(readRDS(PRED_LOG_RDS), error = function(e) {
+    stop(sprintf("[PREDICTION LOG] %s exists but cannot be read (%s). %s",
+                 PRED_LOG_RDS, conditionMessage(e), .pred_log_restore_hint), call. = FALSE)
+  })
+  migrate_prediction_log(df)
 }
 
+# Every write of the log goes through write_rds_csv_pair_atomic() (R/atomic_write.R,
+# loaded by config.R; WNBA_analytics#385): temp file, read-back check, no shrinking
+# below the stored row count, checked rename, and the .csv only after the .rds is
+# in place. No caller removes rows on purpose (.sweep_unresolvable() relabels rows,
+# reconcile_predictions() replaces them in place), so none passes min_rows.
 save_prediction_log <- function(df) {
-  saveRDS(df, PRED_LOG_RDS)
-  utils::write.csv(df, PRED_LOG_CSV, row.names = FALSE, na = "")
+  write_rds_csv_pair_atomic(df, PRED_LOG_RDS, PRED_LOG_CSV)
   invisible(df)
 }
 

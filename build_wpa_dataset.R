@@ -45,9 +45,10 @@ wpa_write_json <- function(x, path) {
       }
     }
   }
-  tmp <- paste0(path, ".tmp")
-  writeLines(.wpa_json_text(x), tmp, useBytes = TRUE)
-  file.rename(tmp, path)
+  # Shared atomic write (R/atomic_write.R via config.R, WNBA_analytics#385): temp
+  # file beside the target, close warnings are errors, the JSON must read back,
+  # checked rename. Same bytes as before when the write succeeds.
+  write_lines_atomic(.wpa_json_text(x), path, useBytes = TRUE)
   invisible(TRUE)
 }
 

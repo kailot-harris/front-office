@@ -50,6 +50,9 @@ suppressPackageStartupMessages({
 })
 
 if (!exists("WNBA_MARGIN_SIGMA") || !exists("WNBA_HCA")) source("config.R")
+# Atomic writes (WNBA_analytics#385); config.R loads them, this covers a caller that
+# set the constants above without it. The working directory is PROJECT_DIR here.
+if (!exists("write_rds_atomic", mode = "function")) source(file.path("R", "atomic_write.R"))
 if (!exists("PLAYOFF_FORMATS") || !exists("simulate_single_series")) source("playoff_simulator.R")
 
 .LOG_SCRIPT <- "series_length_predictor.R"
@@ -528,7 +531,11 @@ run_series_length_demo <- function(overwrite = FALSE) {
              "pre-game forecast record. Pass overwrite = TRUE to replace it deliberately."),
       out_path))
   } else {
-    saveRDS(results, out_path)
+    # Atomic write (R/atomic_write.R, WNBA_analytics#385): this is the only write of a
+    # write-once file, so a failed write must leave whatever is there untouched.
+    # (An existing file is never reached here without overwrite = TRUE; a 0-byte or
+    # unreadable one counts as existing, so restore it from git, never delete it.)
+    write_rds_atomic(results, out_path)
     message(">>> [SERIES LENGTH] Saved cache/series_length_predictions.rds (list: $round1_results=NULL, $round1_results_note, $first_round_example, $semifinal_atl_ny, $semifinal_gs_lv, $finals=NULL, $finals_note).")
   }
 

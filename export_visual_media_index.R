@@ -127,16 +127,13 @@ visual_media_index_json <- function(index) {
                                 null = "null", na = "null"))
 }
 
-# Atomic write: temp file beside the target, then rename over it; creates the directory.
+# Atomic write through the shared helper (R/atomic_write.R, WNBA_analytics#385):
+# temp file beside the target, close warnings are errors, the JSON must read back,
+# and a failed rename is an error (no file.copy() fallback, which could leave a
+# half-copied target). Creates the directory.
 write_text_atomic <- function(text, path) {
-  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
-  tmp <- tempfile(pattern = paste0(basename(path), "."), tmpdir = dirname(path), fileext = ".tmp")
-  on.exit(if (file.exists(tmp)) unlink(tmp), add = TRUE)
-  writeLines(text, tmp, useBytes = TRUE)
-  if (!file.rename(tmp, path)) {
-    if (!file.copy(tmp, path, overwrite = TRUE)) stop("could not write ", path)
-  }
-  invisible(path)
+  if (!exists("write_lines_atomic", mode = "function")) source(file.path("R", "atomic_write.R"))
+  write_lines_atomic(text, path, useBytes = TRUE)
 }
 
 run_export_visual_media_index <- function(media_dir = file.path("web", "public", "media"),

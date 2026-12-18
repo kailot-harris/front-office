@@ -83,6 +83,22 @@ lives in the front-office aggregator's CLAUDE.md ("Betting-term policy"); keep t
 - If you change a history writer or add a history file, update `HISTORY_FILES` in
   `tools/commit_history.R` and run `tests/test_commit_history.R`.
 
+## Atomic writes; a corrupt history file is restored, never deleted (issue #385, after NBA_analytics#514)
+- New writers of `cache/`, `data/history/` and `web/public/data/` files use `R/atomic_write.R` (loaded by
+  `config.R`): `write_rds_atomic()`, `write_json_atomic()`, `write_lines_atomic()`, `write_csv_atomic()`, or
+  `write_atomic(path, writer)`. Never `saveRDS()`/`write_json()`/`writeLines()`/`write.csv()` onto the target,
+  and never a hand-rolled temp file + unchecked `file.rename()`.
+- The prediction log is written only with `write_rds_csv_pair_atomic()` (append-only; a write that removes rows
+  on purpose passes `min_rows`). `data/history/ratings_history.csv` is written only by `ld_update_history()`.
+- A 0-byte or unreadable `cache/prediction_accuracy_log.rds`, `data/history/ratings_history.csv` or
+  `cache/series_length_predictions.rds` is restored from the newest good copy in
+  `<BackupRoot>/wnba/<date>/` (or from git for the tracked ones). Never delete it: a missing log restarts
+  empty, a missing ratings history restarts with one day, and a missing series-length file lets a direct run
+  of `tools/series_length_predictor.R` write a post-hoc version.
+- Tests: `tests/test_atomic_write.R` (R) and
+  `powershell -NoProfile -ExecutionPolicy Bypass -File tools/test_backup_accumulated_cache.ps1` (the backup's
+  source checks; needs R installed, not run on CI).
+
 ## Worktrees: never link to another checkout (incident 2026-11-16, issue #199)
 - Never junction, symlink or hardlink anything (`cache/`, `web/node_modules`, `renv/library`, ...) from a worktree
   into the primary checkout or any other checkout. `git worktree remove` follows the link and deletes the

@@ -19,6 +19,15 @@ if (!requireNamespace("here", quietly = TRUE)) {
   stop("Package 'here' is required to derive PROJECT_DIR portably. Install it with install.packages('here').")
 }
 PROJECT_DIR <- here::here()
+# Atomic file writes (WNBA_analytics#385, ported from NBA_analytics#514):
+#   write_atomic(), write_rds_atomic(), write_json_atomic(), write_lines_atomic(),
+#   write_csv_atomic() and write_rds_csv_pair_atomic(). `local = TRUE` puts them
+#   wherever config.R itself is being loaded (the global env in the pipeline, a
+#   private env under sys.source()). Files that can run without config.R source
+#   it themselves.
+if (file.exists(file.path(PROJECT_DIR, "R", "atomic_write.R"))) {
+  source(file.path(PROJECT_DIR, "R", "atomic_write.R"), local = TRUE)
+}
 CACHE_DIR   <- file.path(PROJECT_DIR, "cache")
 if (!dir.exists(CACHE_DIR)) dir.create(CACHE_DIR, recursive = TRUE)
 
