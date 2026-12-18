@@ -1390,7 +1390,7 @@ describe('GameDetailPanel empirical Phase 1 views & box score sorting', () => {
     await user.click(screen.getByRole('tab', { name: /Attribution & SHAP/i }));
     expect(screen.getByText('Forecast recorded before the game.')).toBeInTheDocument();
     expect(screen.getByText('Logged Pre-Game')).toBeInTheDocument();
-    expect(screen.getByText(/Recorded: 2026-10-20T17:15:00Z/)).toBeInTheDocument();
+    expect(screen.getByText(/Forecast logged Oct 20, 2026, 1:15 PM ET/)).toBeInTheDocument();
     expect(screen.getByText(/Brier: 0\.4147/)).toBeInTheDocument();
     expect(screen.getByText(/Log Loss: 1\.0328/)).toBeInTheDocument();
 

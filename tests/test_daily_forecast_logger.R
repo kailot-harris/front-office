@@ -279,5 +279,65 @@ if (node_ok) {
   ok("control: gate 5 fails a rewritten cutover row", gate5(bad2)$status != 0L)
 }
 
+# ---- 8. cutover-week boundary in tools/project_week_predictions.R --------------
+cat("cutover-week boundary\n")
+# Arbitrary Tuesday->Monday week (2027-01-12 to 2027-01-18) so the boundary is
+# proven flexible for any owner-chosen start date, not hardcoded to Jan 1.
+cutover_spine <- data.frame(
+  game_id = c("401901001", "401901002", "401901003", "401901004"),
+  game_date = as.Date(c("2027-01-12", "2027-01-14", "2027-01-15", "2027-01-17")),
+  start_date = c("2027-01-13T00:30Z", "2027-01-15T00:30Z",
+                 "2027-01-16T00:30Z", "2027-01-18T00:30Z"),
+  home_short_display_name = c("Celtics", "Knicks", "Heat", "Lakers"),
+  away_short_display_name = c("Heat", "Celtics", "Lakers", "Warriors"),
+  home_abbreviation = c("BOS", "NY", "MIA", "LAL"),
+  away_abbreviation = c("MIA", "BOS", "LAL", "GS"),
+  stringsAsFactors = FALSE
+)
+ok("cutover helper: switch OFF leaves week untouched across START",
+   identical(proj$.pwp_apply_daily_cutover(cutover_spine, enabled = FALSE, start = as.Date("2027-01-15")),
+             cutover_spine))
+trimmed_helper <- proj$.pwp_apply_daily_cutover(cutover_spine, enabled = TRUE, start = as.Date("2027-01-15"))
+ok("cutover helper: switch ON trims games on/after arbitrary START",
+   identical(trimmed_helper$game_id, c("401901001", "401901002")))
+ok("cutover helper: switch ON with START on week start yields 0 rows",
+   nrow(proj$.pwp_apply_daily_cutover(cutover_spine, enabled = TRUE, start = as.Date("2027-01-12"))) == 0L)
+
+run_pwp_cutover <- function(enabled, start_date) {
+  sb <- normalizePath(tempfile("pwp-cutover-"), winslash = "/", mustWork = FALSE)
+  dir.create(sb, recursive = TRUE)
+  pwp <- dfl$dfl_load_projector(REPO_ROOT)
+  pwp$CACHE_DIR <- sb
+  pwp$CACHE_PREDICTION_LOG <- file.path(sb, "prediction_accuracy_log.rds")
+  pwp$PRED_LOG_CSV <- file.path(sb, "prediction_accuracy_log.csv")
+  saveRDS(empty_log, pwp$CACHE_PREDICTION_LOG)
+  pwp$.pwp_spine <- function() cutover_spine
+  pwp$.pwp_ratings <- function() fx_ratings
+  pwp$NBA_DAILY_FORECAST_ENABLED <- enabled
+  pwp$NBA_DAILY_FORECAST_START <- as.Date(start_date)
+  pwp$Sys.Date <- function() as.Date("2027-01-12")
+  out <- capture.output(status <- pwp$main(do_write = TRUE, slate = 1L))
+  written <- readRDS(pwp$CACHE_PREDICTION_LOG)
+  list(status = status, out = out, ids = as.character(written$game_id),
+       csv_exists = file.exists(pwp$PRED_LOG_CSV))
+}
+
+pwp_off <- run_pwp_cutover(enabled = FALSE, start_date = "2027-01-15")
+ok("weekly main() switch OFF: logs all 4 games across START",
+   pwp_off$status == 0L && identical(pwp_off$ids, c("401901001", "401901002", "401901003", "401901004")))
+ok("weekly main() switch OFF: prints no cutover guard message",
+   !any(grepl("cutover guard", pwp_off$out)))
+
+pwp_on <- run_pwp_cutover(enabled = TRUE, start_date = "2027-01-15")
+ok("weekly main() switch ON before START: trims to < START only",
+   pwp_on$status == 0L && identical(pwp_on$ids, c("401901001", "401901002")))
+ok("weekly main() switch ON before START: logs cutover guard message",
+   any(grepl("trimmed 2 game\\(s\\) on/after 2027-01-15", pwp_on$out)))
+
+pwp_zero <- run_pwp_cutover(enabled = TRUE, start_date = "2027-01-12")
+ok("weekly main() switch ON when 0 games remain before START: exits 0 and writes nothing",
+   pwp_zero$status == 0L && length(pwp_zero$ids) == 0L && !pwp_zero$csv_exists &&
+     any(grepl("0 games before 2027-01-12", pwp_zero$out)))
+
 cat(sprintf("\n%d checks, %d failure(s)\n", checks, failures))
 if (failures > 0L) quit(status = 1L)

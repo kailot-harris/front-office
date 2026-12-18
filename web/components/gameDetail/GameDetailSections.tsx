@@ -80,6 +80,28 @@ const SORTABLE_COLUMNS: readonly BoxColumnDef[] = [
 ];
 
 
+/** Format a logged forecast timestamp in US Eastern time (e.g. "Jan 1, 2027, 9:00 AM ET"). */
+export function formatForecastLoggedTimestamp(raw: string | null | undefined): string {
+  const trimmed = typeof raw === 'string' ? raw.trim() : '';
+  if (!trimmed) return MISSING_VALUE;
+  // Normalize space-separated POSIX timestamps (e.g. "2026-12-29 10:39:44") as UTC.
+  const normalized = /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/.test(trimmed)
+    ? `${trimmed.replace(' ', 'T')}Z`
+    : trimmed;
+  const parsed = new Date(normalized);
+  if (Number.isNaN(parsed.getTime())) return trimmed;
+  const formatted = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York',
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    hour12: true,
+  }).format(parsed);
+  return `${formatted} ET`;
+}
+
 /** Note shown when a game has no box score yet. */
 export function missingBoxMessageFor(isCompleted: boolean): string {
   return !isCompleted
@@ -609,7 +631,7 @@ const ProvenanceBanner: React.FC<{ explainability: GameExplainabilityPayload }> 
           )}
         </div>
         <div className="flex flex-wrap items-center gap-3 text-xs font-mono tabular-nums text-slate-300">
-          <span>Recorded: {logged.prediction_timestamp}</span>
+          <span>Forecast logged {formatForecastLoggedTimestamp(logged.prediction_timestamp)}</span>
           {hasBrier && <span>Brier: {logged.brier_component!.toFixed(4)}</span>}
           {hasLogLoss && <span>Log Loss: {logged.log_loss_component!.toFixed(4)}</span>}
         </div>
