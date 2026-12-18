@@ -41,9 +41,13 @@ PROJECT_DIR <- local({
 setwd(PROJECT_DIR)
 library(tidyverse)
 source("config.R")
+# The log is read and written only through the logger (WNBA_analytics#385):
+# get_prediction_log() stops on an unreadable .rds, or on a missing .rds whose .csv
+# still holds the history, instead of starting from an empty log; the write below
+# replaces the .rds and .csv together. Sourcing it runs nothing (main is guarded).
+source("prediction_accuracy_logger.R")
 
-log_path <- file.path(CACHE_DIR, "prediction_accuracy_log.rds")
-existing_log <- if (file.exists(log_path)) readRDS(log_path) else tibble()
+existing_log <- get_prediction_log()
 
 set.seed(42)
 n_games <- 100
@@ -132,6 +136,8 @@ updated_log <- updated_log |>
 
 stopifnot(is.logical(updated_log$is_synthetic), !any(is.na(updated_log$is_synthetic)))
 
-saveRDS(updated_log, log_path)
+# Atomic, append-only pair write (R/atomic_write.R via config.R, WNBA_analytics#385):
+# a failed write leaves both files as they were, and the log may not lose rows.
+write_rds_csv_pair_atomic(updated_log, PRED_LOG_RDS, PRED_LOG_CSV)
 cat(sprintf("Successfully injected %d synthetic RESOLVED games into log for diagnostics (all stamped is_synthetic = TRUE, schema_version 2).\n", n_games))
 cat(sprintf("Log now holds %d rows, %d flagged synthetic.\n", nrow(updated_log), sum(updated_log$is_synthetic)))

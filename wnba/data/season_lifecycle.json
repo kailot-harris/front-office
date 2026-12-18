@@ -121,8 +121,22 @@
       "lifecycle": "season_final",
       "season": 2026,
       "final_through_date": "2026-10-31",
-      "frozen_sha256": "d64403959d5f38ca94ed760965a15bb3e2a858fca1195b3a01ff8cf4e42c1dd1",
-      "frozen_at": "2026-11-24T05:20:02Z"
+      "frozen_sha256": "fbfbad6cf77862b20712e6b57027c7afced1f3f9e204dd54a85597dde6f6e057",
+      "frozen_at": "2026-12-18T13:14:24Z",
+      "replacements": [
+        {
+          "frozen_sha256": "d64403959d5f38ca94ed760965a15bb3e2a858fca1195b3a01ff8cf4e42c1dd1",
+          "frozen_at": "2026-11-24T05:20:02Z",
+          "replaced_at": "2026-12-18T07:35:11Z",
+          "reason": "front-office#479: add team standard_scores to playoff_series_matchups.json"
+        },
+        {
+          "frozen_sha256": "c60401ba81cc5a64623b91e23decc9053d770034bb88fb7d8d8b53f43683b9ec",
+          "frozen_at": "2026-12-18T07:35:11Z",
+          "replaced_at": "2026-12-18T13:14:24Z",
+          "reason": "front-office#479: leave regularNetRtg unranked (null)"
+        }
+      ]
     },
     "projections_diagnostics.json": {
       "lifecycle": "season_final",

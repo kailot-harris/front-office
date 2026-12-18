@@ -43,6 +43,32 @@
 
 suppressPackageStartupMessages(library(jsonlite))
 
+# Atomic writes (WNBA_analytics#385). The pipeline has them from config.R; when
+# this file is loaded on its own (source(), sys.source() or Rscript), load
+# R/atomic_write.R from the repo root, found from this file's own path, else the
+# working directory.
+if (!exists("write_atomic", mode = "function")) {
+  .aw_file <- local({
+    roots <- character(0)
+    for (fr in sys.frames()) {
+      # `ofile` is source()'s file; `file` is sys.source()'s.
+      for (v in c("ofile", "file")) {
+        o <- tryCatch(get(v, envir = fr, inherits = FALSE), error = function(e) NULL)
+        if (is.character(o) && length(o) == 1L && nzchar(o) && grepl("\\.R$", o, ignore.case = TRUE)) {
+          roots <- c(roots, dirname(o), dirname(dirname(o)))
+        }
+      }
+    }
+    argv <- commandArgs(trailingOnly = FALSE)
+    f <- sub("^--file=", "", argv[grepl("^--file=", argv)])
+    if (length(f) == 1L) roots <- c(roots, dirname(dirname(normalizePath(f, winslash = "/", mustWork = FALSE))))
+    hits <- file.path(c(roots, getwd()), "R", "atomic_write.R")
+    hits[file.exists(hits)][1]
+  })
+  if (!is.na(.aw_file)) source(.aw_file, local = TRUE)
+  rm(.aw_file)
+}
+
 LD_SCHEMA_VERSION   <- 1L
 LD_SPORT            <- "wnba"
 LD_TZ               <- "America/New_York"
@@ -285,32 +311,60 @@ ld_next_milestone <- function(state, g, slate_date, monitor = NULL) {
 # Ratings history + movers (#227)
 # ------------------------------------------------------------------------------
 
+#' Read data/history/ratings_history.csv. A missing file is an empty history.
+#' A file that exists but cannot be read (0 bytes, cut off, no header, missing
+#' columns, or a read warning such as "EOF within quoted string") stops with an
+#' error naming the file (WNBA_analytics#385): treating it as empty would let
+#' ld_update_history() write back a one-day file over the whole history.
+#' Restore it from git or <BackupRoot>/wnba/<date>/history/ instead.
 ld_read_history <- function(path = LD_HISTORY_PATH) {
   empty <- data.frame(date = as.Date(character(0)), team = character(0), metric = character(0),
                       value = numeric(0), stringsAsFactors = FALSE)
   if (!file.exists(path)) return(empty)
-  h <- tryCatch(utils::read.csv(path, stringsAsFactors = FALSE, colClasses = "character"),
-                error = function(e) NULL)
-  if (is.null(h) || !nrow(h)) return(empty)
-  data.frame(date = as.Date(h$date), team = h$team, metric = h$metric,
+  bad <- function(why) {
+    stop(sprintf(paste0("ratings history %s exists but cannot be read (%s). Do NOT delete it: ",
+                        "restore it from git or from <BackupRoot>/wnba/<date>/history/ and re-run."),
+                 path, why), call. = FALSE)
+  }
+  h <- tryCatch(
+    withCallingHandlers(
+      utils::read.csv(path, stringsAsFactors = FALSE, colClasses = "character"),
+      warning = function(w) stop(conditionMessage(w), call. = FALSE)),
+    error = function(e) e)
+  if (inherits(h, "error")) bad(conditionMessage(h))
+  missing <- setdiff(c("date", "team", "metric", "value"), names(h))
+  if (length(missing)) bad(sprintf("columns %s are missing", paste(missing, collapse = ", ")))
+  if (!nrow(h)) return(empty)
+  d <- suppressWarnings(as.Date(h$date, optional = TRUE))
+  if (anyNA(d)) bad(sprintf("%d row(s) have no readable date", sum(is.na(d))))
+  data.frame(date = d, team = h$team, metric = h$metric,
              value = suppressWarnings(as.numeric(h$value)), stringsAsFactors = FALSE)
 }
 
 #' Replace today's rows with `ratings` (data.frame team, value), prune to
 #' `keep_days`, and write the CSV. Returns the updated history.
+#'
+#' The write is atomic and row-checked (R/atomic_write.R, WNBA_analytics#385):
+#' the new file must keep every row of the old file that is still inside the
+#' `keep_days` window, apart from today's rows, which it replaces. Rows older
+#' than the window are pruned on purpose. `writer(df, tmp)` is a test seam.
 ld_update_history <- function(ratings, date, path = LD_HISTORY_PATH, metric = LD_METRIC,
-                              keep_days = LD_HISTORY_KEEP) {
+                              keep_days = LD_HISTORY_KEEP,
+                              writer = function(df, tmp) utils::write.csv(df, tmp, row.names = FALSE, quote = TRUE,
+                                                                          fileEncoding = "UTF-8")) {
   h <- ld_read_history(path)
   h <- h[!(h$date == date & h$metric == metric), , drop = FALSE]
+  # Old rows that must survive: inside the window and not today's (replaced) rows.
+  keep_old <- sum(h$date > date - keep_days)
   if (!is.null(ratings) && nrow(ratings)) {
     h <- rbind(h, data.frame(date = date, team = as.character(ratings$team), metric = metric,
                              value = round(as.numeric(ratings$value), 2), stringsAsFactors = FALSE))
   }
   h <- h[h$date > date - keep_days, , drop = FALSE]
   h <- h[order(h$date, h$metric, h$team), , drop = FALSE]
-  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
   out <- h; out$date <- format(out$date)
-  utils::write.csv(out, path, row.names = FALSE, quote = TRUE, fileEncoding = "UTF-8")
+  write_atomic(path, function(tmp) writer(out, tmp), check = "csv",
+               append_only = TRUE, min_rows = keep_old)
   invisible(h)
 }
 

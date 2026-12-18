@@ -81,6 +81,10 @@ _tmp_*.R
 _tmp_*.r
 .tmp_*.R
 .tmp_*.r
+# Temp files of R/atomic_write.R (".<target name>.<random>.tmp", #385). It deletes
+# them itself; this only stops one left by a killed process from being published
+# or committed with data/history.
+.*.tmp
 
 # ------------------------------------------------------------------------------
 # OS / editor noise.
