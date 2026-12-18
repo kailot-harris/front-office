@@ -119,6 +119,7 @@ if (dir.exists(PROJECT_ROOT)) setwd(PROJECT_ROOT)
 
 source("config.R")
 source("tools/viz_common.R")
+source("tools/axis_breaks.R")
 source("tools/viz_gallery_helpers.R")
 
 # Reused for its migrate_prediction_log() -- the canonical, already-reviewed
@@ -287,7 +288,7 @@ for (s in active_steps) {
       aes(x = cum_upsets + 0.1, label = label_str),
       color = WNBA_COLORS$text, hjust = 0, size = 2.9, fontface = "bold"
     ) +
-    scale_x_continuous(limits = c(-0.07 * x_max_limit, x_max_limit), breaks = 0:floor(x_max_limit)) +
+    scale_x_continuous(limits = c(-0.07 * x_max_limit, x_max_limit), breaks = sparse_breaks(0:floor(x_max_limit))) +
     scale_fill_manual(values = team_colors, guide = "none") +
     theme_wnba_dark(base_size = 10) +
     theme(
