@@ -109,6 +109,14 @@ export default function StandardScoresFixturePage() {
           Default trigger{' '}
           <StandardScoreTooltip {...cases[0].data} testId="standalone-tip" />
         </div>
+        <div
+          className="overflow-hidden border rounded p-2 flex items-center justify-between"
+          data-testid="edge-row"
+        >
+          <StandardScoreTooltip {...cases[0].data} testId="edge-left" />
+          <span>Row label</span>
+          <StandardScoreTooltip {...cases[0].data} testId="edge-right" />
+        </div>
       </section>
     </div>
   );
