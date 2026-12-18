@@ -32,6 +32,8 @@ export interface TeamPlayoffProfile {
   conference: 'East' | 'West';
   regularWins: number;
   regularNetRtg: number;
+  regularNetRtgPercentileLeague?: number | null;
+  regularNetRtgZLeague?: number | null;
   playoffNetRtg: number;
   top3TalentBump: number;
   tacticalRatings: TacticalRatings;
@@ -113,6 +115,7 @@ export interface PlayoffMatchupsCatalog {
   generated_at: string;
   teams: Record<string, TeamPlayoffProfile>;
   sampleMatchups: PlayoffSeriesMatchupResult[];
+  standard_scores?: unknown;
   historicalBrackets?: Record<string, HistoricalSeries[]>;
 }
 

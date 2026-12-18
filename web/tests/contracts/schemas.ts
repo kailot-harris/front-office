@@ -761,6 +761,8 @@ export const TeamPlayoffProfileSchema = z
     conference: conferenceEnum,
     regularWins: finiteNumber.min(0).max(44),
     regularNetRtg: finiteNumber,
+    regularNetRtgPercentileLeague: finiteNumber.nullable().optional(),
+    regularNetRtgZLeague: finiteNumber.nullable().optional(),
     playoffNetRtg: finiteNumber,
     top3TalentBump: finiteNumber,
     tacticalRatings: TacticalRatingsSchema,
@@ -845,6 +847,7 @@ export const PlayoffMatchupsCatalogSchema = z
     teams: z.record(teamEnum, TeamPlayoffProfileSchema),
     sampleMatchups: z.array(PlayoffSeriesMatchupResultSchema).min(1),
     historicalBrackets: z.record(z.string(), z.array(HistoricalSeriesSchema)).optional(),
+    standard_scores: z.unknown().optional(),
   })
   .strict();
 

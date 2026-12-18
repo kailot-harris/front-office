@@ -523,6 +523,7 @@ export_web_json <- function(output_dir = file.path("web", "public", "data"), syn
     # array.
     source(file.path(PROJECT_DIR, "R", "standard_scores.R"))
     source(file.path(PROJECT_DIR, "R", "projection_standard_scores.R"))
+    source(file.path(PROJECT_DIR, "R", "playoff_team_standard_scores.R"))
     proj_ss <- attach_projection_standard_scores(player_projections,
                                                  projection_season_label(CURRENT_SEASON))
     player_projections <- proj_ss$players
@@ -1368,7 +1369,10 @@ export_web_json <- function(output_dir = file.path("web", "public", "data"), syn
   }
   write_json(metadata_obj, out_meta_json, pretty = TRUE, auto_unbox = TRUE)
   write_json(diagnostics_obj, out_diag_json, pretty = TRUE, auto_unbox = TRUE, na = "null")
-  write_json(playoff_catalog, out_playoffs_json, pretty = TRUE, auto_unbox = TRUE)
+  if (exists("attach_playoff_team_standard_scores")) {
+    playoff_catalog <- attach_playoff_team_standard_scores(playoff_catalog, season = as.character(CURRENT_SEASON))
+  }
+  write_json(playoff_catalog, out_playoffs_json, pretty = TRUE, auto_unbox = TRUE, null = "null", na = "null")
   # Three non-default jsonlite options here, each load-bearing:
   #   null = "null"  -- an unavailable prediction's `forecast` ships as an explicit
   #     null instead of being dropped, so the shipped keys do not vary row to row
