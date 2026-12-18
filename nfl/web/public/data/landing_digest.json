@@ -1,35 +1,35 @@
 {
   "schema_version": 1,
   "sport": "nfl",
-  "generated_at": "2026-12-17T23:09:00Z",
-  "slate_date": "2026-12-17",
+  "generated_at": "2026-12-18T07:52:49Z",
+  "slate_date": "2026-12-18",
   "season_state": "regular",
   "next_milestone": {
     "label": "Final regular-season games",
     "date": "2027-01-10"
   },
-  "today": [
+  "today": [],
+  "yesterday": [
     {
       "game_id": "2026_15_SF_LAC",
       "start_time_utc": "2026-12-18T01:15:00Z",
       "home": "LAC",
       "away": "SF",
-      "status": "scheduled",
+      "status": "final",
       "home_win_prob": 0.258,
       "away_win_prob": 0.742,
       "prediction_status": "available",
-      "home_score": null,
-      "away_score": null,
-      "final": false,
+      "home_score": 21,
+      "away_score": 31,
+      "final": true,
       "predicted_winner": "SF",
-      "hit": null
+      "hit": true
     }
   ],
-  "yesterday": [],
   "record": {
     "season": {
-      "hits": 129,
-      "games": 205,
+      "hits": 130,
+      "games": 206,
       "excluded": 3
     },
     "last_7": {
@@ -57,8 +57,8 @@
       "lo": 0.7,
       "hi": 0.8,
       "predicted_mean": 0.738,
-      "actual_rate": 0.912,
-      "games": 34
+      "actual_rate": 0.914,
+      "games": 35
     },
     {
       "lo": 0.8,
@@ -79,107 +79,107 @@
     "metric": "power_rating",
     "windows": {
       "1": {
-        "compared_to": "2026-12-16",
+        "compared_to": "2026-12-17",
         "items": [
           {
-            "team": "ARI",
-            "previous": -18.48,
-            "current": -18.48,
-            "delta": 0
+            "team": "SF",
+            "previous": 8.47,
+            "current": 5.59,
+            "delta": -2.88
           },
           {
-            "team": "ATL",
-            "previous": -9.24,
-            "current": -9.24,
-            "delta": 0
+            "team": "LAC",
+            "previous": -2.32,
+            "current": -3.24,
+            "delta": -0.92
           },
           {
-            "team": "BAL",
-            "previous": 2.21,
-            "current": 2.21,
-            "delta": 0
+            "team": "LA",
+            "previous": 8.14,
+            "current": 8.27,
+            "delta": 0.14
           },
           {
-            "team": "BUF",
-            "previous": 8.37,
-            "current": 8.37,
-            "delta": 0
+            "team": "LV",
+            "previous": -11.75,
+            "current": -11.61,
+            "delta": 0.14
           },
           {
-            "team": "CAR",
-            "previous": 3.43,
-            "current": 3.43,
-            "delta": 0
+            "team": "CLE",
+            "previous": 3.95,
+            "current": 4.09,
+            "delta": 0.14
           }
         ]
       },
       "7": {
-        "compared_to": "2026-12-10",
+        "compared_to": "2026-12-11",
         "items": [
           {
             "team": "IND",
-            "previous": -9.88,
-            "current": -1.24,
-            "delta": 8.64
-          },
-          {
-            "team": "PHI",
-            "previous": 0.03,
-            "current": -5.17,
-            "delta": -5.2
+            "previous": -9.85,
+            "current": -1.11,
+            "delta": 8.74
           },
           {
             "team": "BAL",
-            "previous": -2.92,
-            "current": 2.21,
-            "delta": 5.14
+            "previous": -2.89,
+            "current": 2.35,
+            "delta": 5.24
+          },
+          {
+            "team": "PHI",
+            "previous": 0.06,
+            "current": -5.04,
+            "delta": -5.09
           },
           {
             "team": "KC",
-            "previous": 9.5,
-            "current": 4.45,
-            "delta": -5.05
+            "previous": 9.53,
+            "current": 4.59,
+            "delta": -4.95
           },
           {
             "team": "NYG",
-            "previous": 1.72,
-            "current": -3.1,
-            "delta": -4.82
+            "previous": 1.75,
+            "current": -2.96,
+            "delta": -4.71
           }
         ]
       },
       "21": {
-        "compared_to": "2026-11-26",
+        "compared_to": "2026-11-27",
         "items": [
           {
             "team": "IND",
-            "previous": -15.85,
-            "current": -1.24,
-            "delta": 14.61
+            "previous": -15.79,
+            "current": -1.11,
+            "delta": 14.68
           },
           {
             "team": "TB",
-            "previous": 8.84,
-            "current": -3.57,
-            "delta": -12.41
+            "previous": 8.9,
+            "current": -3.43,
+            "delta": -12.33
           },
           {
             "team": "JAX",
-            "previous": 18.95,
-            "current": 7.55,
-            "delta": -11.4
-          },
-          {
-            "team": "BUF",
-            "previous": 19.64,
-            "current": 8.37,
-            "delta": -11.28
+            "previous": 19,
+            "current": 7.68,
+            "delta": -11.32
           },
           {
             "team": "BAL",
-            "previous": -8.28,
-            "current": 2.21,
-            "delta": 10.49
+            "previous": -8.22,
+            "current": 2.35,
+            "delta": 10.57
+          },
+          {
+            "team": "NYJ",
+            "previous": -16.38,
+            "current": -7.6,
+            "delta": 8.78
           }
         ]
       }
