@@ -146,4 +146,23 @@ describe('specsDeferredToFullTier', () => {
     expect(specsDeferredToFullTier(core(['web/playwright.config.ts']))).toEqual([]);
     expect(specsDeferredToFullTier(core(['web/app/layout.tsx']))).toEqual([]);
   });
+
+  it('selects rotations.spec.ts when PlayerName.tsx alone changes (NBA_analytics#541)', () => {
+    const deferred = specsDeferredToFullTier(core(['web/components/playerDetail/PlayerName.tsx']));
+    expect(deferred).not.toContain('rotations.spec.ts');
+    expect(deferred).not.toContain('player-panel.spec.ts');
+    expect(deferred).not.toContain('team-pages.spec.ts');
+  });
+
+  it('traces route-specific components to their specs without running unrelated specs', () => {
+    const deferred = specsDeferredToFullTier(core(['web/components/rotations/RotationMap.tsx']));
+    expect(deferred).not.toContain('rotations.spec.ts');
+    expect(deferred).toContain('momentum-layout.spec.ts');
+  });
+
+  it('keeps everything when fo-shared or root web build/config files change', () => {
+    expect(specsDeferredToFullTier(core(['web/components/fo-shared/DetailPanel.tsx']))).toEqual([]);
+    expect(specsDeferredToFullTier(core(['web/next.config.mjs']))).toEqual([]);
+    expect(specsDeferredToFullTier(core(['web/package.json']))).toEqual([]);
+  });
 });

@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
 export interface RouteSpec {
   path: string;
   title: string;
@@ -263,18 +266,124 @@ export function e2eScope(env: ScopeEnv = process.env): E2eScope {
   return env.E2E_SCOPE === 'core' ? 'core' : 'full';
 }
 
+const WEB_ROOT = path.resolve(__dirname, '../..');
+const IMPORT_EXTS = ['', '.ts', '.tsx', '.js', '.jsx', '.mjs', '.css', '.json', '/index.ts', '/index.tsx', '/index.js', '/index.jsx'];
+const IMPORT_RE = /(?:from|import)\s+['"]([^'"]+)['"]|(?:import|require)\s*\(\s*['"]([^'"]+)['"]\s*\)|@import\s+['"]([^'"]+)['"]/g;
+const ROOT_CONFIG_RE = /^web\/(next\.config\.|package(-lock)?\.json$|tsconfig\.json$|tailwind\.config\.|postcss\.config\.)/;
+
+let cachedReverseImports: Map<string, string[]> | null = null;
+
+function resolveWebImport(fromAbs: string, spec: string): string | null {
+  let base: string;
+  if (spec.startsWith('@/')) base = path.join(WEB_ROOT, spec.slice(2));
+  else if (spec.startsWith('.')) base = path.resolve(path.dirname(fromAbs), spec);
+  else return null;
+
+  for (const ext of IMPORT_EXTS) {
+    const candidate = base + ext;
+    try {
+      if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+        return `web/${path.relative(WEB_ROOT, candidate).replace(/\\/g, '/')}`;
+      }
+    } catch {
+      // Ignore unreadable paths.
+    }
+  }
+  return null;
+}
+
+function listAppSourceFiles(dir: string, out: string[] = []): string[] {
+  if (!fs.existsSync(dir)) return out;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) listAppSourceFiles(full, out);
+    else if (/\.(ts|tsx|js|jsx)$/.test(entry.name)) out.push(full);
+  }
+  return out;
+}
+
+function buildReverseImportMap(): Map<string, string[]> {
+  if (cachedReverseImports) return cachedReverseImports;
+  const reverse = new Map<string, string[]>();
+  const directCache = new Map<string, string[]>();
+
+  const directImports = (repoRel: string): string[] => {
+    const hit = directCache.get(repoRel);
+    if (hit) return hit;
+    const abs = path.join(WEB_ROOT, repoRel.slice('web/'.length));
+    let src = '';
+    try {
+      src = fs.readFileSync(abs, 'utf8');
+    } catch {
+      directCache.set(repoRel, []);
+      return [];
+    }
+    const deps: string[] = [];
+    IMPORT_RE.lastIndex = 0;
+    let m: RegExpExecArray | null;
+    while ((m = IMPORT_RE.exec(src)) !== null) {
+      const spec = m[1] ?? m[2] ?? m[3];
+      if (!spec) continue;
+      const resolved = resolveWebImport(abs, spec);
+      if (resolved) deps.push(resolved);
+    }
+    directCache.set(repoRel, deps);
+    return deps;
+  };
+
+  for (const absApp of listAppSourceFiles(path.join(WEB_ROOT, 'app'))) {
+    const appRel = `web/${path.relative(WEB_ROOT, absApp).replace(/\\/g, '/')}`;
+    const visited = new Set<string>([appRel]);
+    const queue = [appRel];
+    while (queue.length > 0) {
+      const cur = queue.pop()!;
+      for (const dep of directImports(cur)) {
+        if (visited.has(dep)) continue;
+        visited.add(dep);
+        queue.push(dep);
+        const list = reverse.get(dep);
+        if (list) list.push(appRel);
+        else reverse.set(dep, [appRel]);
+      }
+    }
+  }
+
+  cachedReverseImports = reverse;
+  return reverse;
+}
+
 /**
  * Routes touched by a set of changed paths (repo-relative, any separator).
  * A file in web/app/<dir>/... affects the route at /<dir>, routes nested under
  * it (a shared layout) and the route it is nested in (colocated components).
  * A file directly in web/app other than page.tsx (the root layout, global CSS,
- * the error page) affects every route, so it returns `all`.
+ * the error page), a shared fo-shared file, or a root web config/package file
+ * affects every route, so it returns `all`.
+ * Files under web/components or web/lib are traced back to every web/app file
+ * that transitively imports them (NBA_analytics#541).
  */
 export function routesForChangedPaths(changed: string[], routes: string[]): string[] | 'all' {
-  const hit = new Set<string>();
+  const effectiveAppPaths: string[] = [];
+  let reverseMap: Map<string, string[]> | null = null;
+
   for (const raw of changed) {
     const p = raw.trim().replace(/\\/g, '/');
-    if (!p.startsWith('web/app/')) continue;
+    if (!p) continue;
+    if (ROOT_CONFIG_RE.test(p)) return 'all';
+    if (p.startsWith('web/components/fo-shared/') && !p.endsWith('.md')) return 'all';
+    if (p.startsWith('web/app/')) {
+      effectiveAppPaths.push(p);
+      continue;
+    }
+    if (p.startsWith('web/') && !p.startsWith('web/tests/') && !p.startsWith('web/public/')) {
+      reverseMap ??= buildReverseImportMap();
+      const importers = reverseMap.get(p);
+      if (importers) effectiveAppPaths.push(...importers);
+    }
+  }
+
+  const hit = new Set<string>();
+  for (const p of effectiveAppPaths) {
     const rel = p.slice('web/app/'.length);
     const slash = rel.lastIndexOf('/');
     if (slash === -1) {
