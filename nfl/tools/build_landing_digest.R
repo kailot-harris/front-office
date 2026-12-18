@@ -71,6 +71,15 @@ LANDING_POSTSEASON_SPAN_DAYS  <- 35L
 # env, where logging_utils.R's canonical `%||%` (M-6) must keep winning.
 if (!exists("%||%", mode = "function")) `%||%` <- function(a, b) if (is.null(a)) b else a
 
+# Atomic writes (NFL_analytics#416): config.R loads them; loaded here too (base R +
+# jsonlite) when this file is sourced on its own.
+if (!exists("write_csv_atomic", mode = "function")) {
+  for (.aw in file.path(c(if (exists("PROJECT_DIR")) PROJECT_DIR, ".", ".."), "R", "atomic_write.R")) {
+    if (file.exists(.aw)) { source(.aw, local = TRUE); break }
+  }
+  rm(.aw)
+}
+
 ld_iso <- function(t) format(t, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
 ld_slate_date <- function(now = Sys.time()) as.Date(format(now, "%Y-%m-%d", tz = LANDING_TZ))
 
@@ -331,9 +340,23 @@ ld_update_history <- function(history, ratings, date, metric = LANDING_RATING_ME
   history[order(history$date, history$metric, history$team), , drop = FALSE]
 }
 
-ld_write_history <- function(history, path = LANDING_RATINGS_HISTORY) {
-  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
-  utils::write.csv(history, path, row.names = FALSE, quote = FALSE)
+#' Write the ratings history atomically (NFL_analytics#416): a failed write leaves the
+#' old file unchanged. The file is pruned to `keep_days` by design, so the shrink check
+#' counts only rows on or after the prune cutoff (`date` - `keep_days`, as in
+#' ld_update_history()); the write is refused when the new file has fewer such rows than
+#' the file it replaces, or when the existing file cannot be read. `date` defaults to the
+#' newest date in `history`.
+ld_write_history <- function(history, path = LANDING_RATINGS_HISTORY, date = NULL,
+                             keep_days = LANDING_HISTORY_KEEP_DAYS) {
+  cutoff <- if (!is.null(date)) as.Date(date) - keep_days
+            else if (nrow(history)) max(as.Date(history$date)) - keep_days
+            else as.Date(NA)
+  kept <- function(obj) {
+    if (!is.data.frame(obj) || !nrow(obj) || is.na(cutoff)) return(if (is.data.frame(obj)) nrow(obj) else 0L)
+    sum(as.Date(as.character(obj$date)) >= cutoff, na.rm = TRUE)
+  }
+  write_csv_atomic(history, path, row.names = FALSE, quote = FALSE,
+                   append_only = TRUE, count_rows = kept)
   invisible(path)
 }
 
@@ -467,7 +490,7 @@ run_build_landing_digest <- function(data_dir = if (exists("WEB_DATA_DIR")) WEB_
   if (file.exists(ratings_path)) {
     r <- readRDS(ratings_path)
     history <- ld_update_history(history, r, ld_slate_date(now))
-    ld_write_history(history, history_path)
+    ld_write_history(history, history_path, date = ld_slate_date(now))
   }
   digest <- build_landing_digest(payload$matchups, schedule, history, now, season)
   out <- file.path(data_dir, LANDING_DIGEST_FILENAME)

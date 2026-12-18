@@ -179,6 +179,17 @@ Rules that follow from this, in order of how often they matter:
 - If you change a history writer or add a history file, update `HISTORY_FILES` in
   `tools/commit_history.R` and run `tests/test_commit_history.R`.
 
+## Atomic writes; a corrupt prediction log is restored, never deleted (NFL_analytics#416)
+- New writers of `cache/`, `data/history/` and `web/public/data/` files use `R/atomic_write.R` (loaded by
+  `config.R`): `write_rds_atomic()`, `write_json_atomic()`, `write_lines_atomic()`, `write_csv_atomic()`,
+  `append_csv_rows_atomic()` (append-only CSV logs), or `write_atomic(path, writer)`. Never
+  `saveRDS()`/`write_json()`/`writeLines()`/`write.csv()`/`write.table(append = TRUE)` onto the target.
+- The prediction log is read only with `read_prediction_log()` and written only with
+  `write_prediction_log_atomic()`: a log that exists but cannot be read stops the stage, and a write that
+  loses rows or any `LOGGED_PREGAME` row is refused. A 0-byte or unreadable log (or `accuracy_history.rds`)
+  is restored from the newest good copy in `%USERPROFILE%\front-office-backups\nfl\YYYY-MM-DD\`; never
+  delete it: a missing log is refilled with `BACKTEST_PREWEEK` rows made after the games.
+
 ## Worktrees: never link to another checkout (incident 2026-11-16)
 - Never junction, symlink or hardlink anything (`cache/`, `web/node_modules`, `renv/library`, ...) from a worktree
   into the primary checkout or any other checkout. `git worktree remove` follows the link and deletes the

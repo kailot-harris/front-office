@@ -39,6 +39,13 @@ if (!exists("WEB_JSON_FORECAST_LEDGER") || !exists("FORECAST_LEDGER_PRIOR_GAMES"
 if (!exists("log_warn", mode = "function")) {
   log_warn <- function(msg, ...) message("[WARN] ", msg)
 }
+# Atomic writes (NFL_analytics#416): from config.R; loaded here when config.R was skipped.
+if (!exists("write_lines_atomic", mode = "function")) {
+  for (.aw in file.path(c(if (exists("PROJECT_DIR")) PROJECT_DIR, ".", ".."), "R", "atomic_write.R")) {
+    if (file.exists(.aw)) { source(.aw, local = TRUE); break }
+  }
+  rm(.aw)
+}
 
 FORECAST_LEDGER_FIELDS <- c("game_id", "game_date", "game_start", "home_team", "away_team", "kind",
                             "forecast_generated_at", "home_win_probability", "baseline_coin_flip",
@@ -278,9 +285,9 @@ fl_archive_season <- function(previous, archive_dir = LEDGER_ARCHIVE_DIR) {
     return(path)
   }
   dir.create(archive_dir, recursive = TRUE, showWarnings = FALSE)
-  tmp <- paste0(path, ".tmp")
-  writeLines(txt, tmp, useBytes = TRUE)
-  if (!file.rename(tmp, path)) { file.copy(tmp, path, overwrite = FALSE); unlink(tmp) }
+  # Atomic (NFL_analytics#416): written to a temp file, checked to parse as JSON, then
+  # renamed into place; a failed write or rename stops the stage before the ledger resets.
+  write_lines_atomic(txt, path, useBytes = TRUE)
   message(sprintf("  archived season %s ledger (%d row(s)) to %s", season, length(previous$rows), path))
   path
 }
@@ -306,7 +313,13 @@ run_export_forecast_ledger <- function(out_file = WEB_JSON_FORECAST_LEDGER,
   res <- build_forecast_ledger(as.data.frame(readRDS(log_file)), as.data.frame(readRDS(schedule_file)),
                                previous = fl_read_previous(out_file), now = now)
   dir.create(dirname(out_file), recursive = TRUE, showWarnings = FALSE)
-  writeLines(fl_to_json(res$ledger), out_file, useBytes = TRUE)
+  # Atomic and append-only (NFL_analytics#416): a failed write leaves the published ledger
+  # unchanged, and a ledger with fewer rows than the one it replaces is refused. The one
+  # intended shrink, a season rollover after the old season was archived, says so with
+  # min_rows.
+  write_lines_atomic(fl_to_json(res$ledger), out_file, useBytes = TRUE,
+                     append_only = TRUE, count_rows = function(obj) length(obj$rows),
+                     min_rows = if (!is.null(res$archived)) length(res$ledger$rows) else NULL)
   rows <- res$ledger$rows
   kinds <- vapply(rows, `[[`, "", "kind")
   message(sprintf("  OK wrote %s (%d row(s): %d genuine, %d backtest)", out_file, length(rows),

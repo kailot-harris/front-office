@@ -48,6 +48,13 @@
 suppressPackageStartupMessages({
   library(jsonlite)
 })
+# Atomic writes (NFL_analytics#416): from config.R; loaded here when config.R was skipped.
+if (!exists("write_lines_atomic", mode = "function")) {
+  for (.aw in file.path(c(if (exists("PROJECT_DIR")) PROJECT_DIR, ".", ".."), "R", "atomic_write.R")) {
+    if (file.exists(.aw)) { source(.aw, local = TRUE); break }
+  }
+  rm(.aw)
+}
 
 COV_STATS <- c("targets_per_100_pass_snaps", "completion_rate", "yards_per_target")
 COV_DIGITS <- list(targets_per_100_pass_snaps = 1, completion_rate = 1, yards_per_target = 2)
@@ -392,10 +399,11 @@ run_build_coverage_defenders <- function(inputs = NULL, out_dir = NULL, n_boot =
                                              r_sb_lo = cov_round(p$r_sb_lo, 3), r_sb_hi = cov_round(p$r_sb_hi, 3)))))
 
   dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
-  write_atomic <- function(x, path) {
-    tmp <- paste0(path, ".tmp")
-    writeLines(toJSON(x, auto_unbox = TRUE, null = "null", na = "null", digits = NA, pretty = FALSE), tmp, useBytes = TRUE)
-    file.rename(tmp, path)
+  # Shared atomic write (R/atomic_write.R, NFL_analytics#416): checked rename, close
+  # warnings are errors, and the file must parse as JSON before it replaces the old one.
+  write_json_file <- function(x, path) {
+    write_lines_atomic(toJSON(x, auto_unbox = TRUE, null = "null", na = "null", digits = NA, pretty = FALSE),
+                       path, useBytes = TRUE)
   }
   ids <- sort(linked)
   existing <- sub("[.]json$", "", list.files(out_dir, pattern = "^[0-9]{2}-[0-9]+[.]json$"))
@@ -417,7 +425,7 @@ run_build_coverage_defenders <- function(inputs = NULL, out_dir = NULL, n_boot =
       figures = f,
       norm = norms_json[[match(groups[[pid]], names(norms))]],
       limits = COV_LIMITS)
-    write_atomic(payload, file.path(out_dir, paste0(last$gsis_id, ".json")))
+    write_json_file(payload, file.path(out_dir, paste0(last$gsis_id, ".json")))
     index_rows[[j]] <- list(player_id = last$gsis_id, player_name = last$player, team = last$team, position = groups[[pid]],
                             games = nrow(g), pass_snaps_estimated = payload$pass_snaps_estimated, targets = payload$targets,
                             tiers = lapply(setNames(COV_STATS, COV_STATS), function(s) f[[s]]$tier))
@@ -456,7 +464,7 @@ run_build_coverage_defenders <- function(inputs = NULL, out_dir = NULL, n_boot =
     norms = norms_json,
     tier_counts = tier_counts,
     players = index_rows)
-  write_atomic(index, index_path)
+  write_json_file(index, index_path)
   cat(sprintf(">>> [COVERAGE DEFENDERS] wrote %d player files and %s\n", length(ids), index_path))
   for (m in minimums) cat(sprintf("    %s: full-season split-half %s; early-read minimum %s, ranked minimum %s (%s)\n", m$measure_id,
                                   if (is.null(m$full_season$r_sb)) "n/a" else m$full_season$r_sb,

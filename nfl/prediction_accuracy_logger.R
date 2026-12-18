@@ -34,6 +34,15 @@ if (file.exists("logging_utils.R")) {
   source("../logging_utils.R")
 }
 
+# Atomic writes and read_prediction_log() (NFL_analytics#416): config.R loads them;
+# loaded here too when config.R ran from another folder.
+if (!exists("write_prediction_log_atomic", mode = "function")) {
+  for (.aw in file.path(c(if (exists("PROJECT_DIR")) PROJECT_DIR, ".", ".."), "R", "atomic_write.R")) {
+    if (file.exists(.aw)) { source(.aw, local = TRUE); break }
+  }
+  rm(.aw)
+}
+
 source("tools/forecast_engine.R")
 source("tools/elo_model.R")
 source("tools/qb_injury_features.R")
@@ -379,17 +388,14 @@ run_prediction_accuracy_logger <- function(
     dir.create(log_dir, recursive = TRUE, showWarnings = FALSE)
   }
 
-  # 1. Load existing log (if any)
-  existing_log <- if (file.exists(log_path)) {
-    tryCatch({
-      readRDS(log_path)
-    }, error = function(e) {
-      log_warn(sprintf("Could not read existing log from %s: %s. Starting fresh.", log_path, conditionMessage(e)), script = .LOG_SCRIPT)
-      NULL
-    })
-  } else {
-    NULL
-  }
+  # 1. Load existing log (if any). Only a log that does not exist starts empty.
+  #    One that exists but cannot be read stops the stage (NFL_analytics#416):
+  #    starting fresh would let recover_missing_backtest_rows() below refill it
+  #    with BACKTEST_PREWEEK rows and lose every LOGGED_PREGAME row for good.
+  existing_log <- tryCatch(read_prediction_log(log_path), error = function(e) {
+    try(log_error(conditionMessage(e), script = .LOG_SCRIPT), silent = TRUE)
+    stop(e)
+  })
 
   # Standardize timestamp and kickoff columns in existing log
   if (!is.null(existing_log) && nrow(existing_log) > 0) {
@@ -826,9 +832,11 @@ run_prediction_accuracy_logger <- function(
 
   final_log <- updated_log
 
-  # Persist log to cache
+  # Persist log to cache. Atomic and append-only (NFL_analytics#416): a failed
+  # write leaves the old log byte-identical, and the write is refused if it
+  # would lose rows or any LOGGED_PREGAME row.
   if (nrow(final_log) > 0) {
-    saveRDS(final_log, log_path)
+    write_prediction_log_atomic(final_log, log_path)
     log_info(sprintf("Persisted %d rows to %s (%d new unplayed logged, %d unplayed refreshed, %d completed results updated, %d backtest created for finished games, %d post-kickoff creation skipped).",
                      nrow(final_log), log_path,
                      if (!is.null(new_rows_df)) nrow(new_rows_df) else 0L,

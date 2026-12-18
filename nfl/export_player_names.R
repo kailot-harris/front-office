@@ -28,6 +28,13 @@ if (!exists("WEB_JSON_PLAYER_NAMES") || !exists("PLAYER_NAMES_MIN_ESPN_RATE")) s
 if (!exists("log_info")) source("logging_utils.R")
 if (!exists("load_player_id_crosswalk")) source("player_id_crosswalk.R")
 if (!exists("lsl_espn_ids")) source("export_live_season_lines.R")
+# Atomic writes (NFL_analytics#416): from config.R; loaded here when config.R was skipped.
+if (!exists("write_json_atomic", mode = "function")) {
+  for (.aw in file.path(c(if (exists("PROJECT_DIR")) PROJECT_DIR, ".", ".."), "R", "atomic_write.R")) {
+    if (file.exists(.aw)) { source(.aw, local = TRUE); break }
+  }
+  rm(.aw)
+}
 
 # A play-by-play short form: one or two initials each followed by a period, then a capitalised
 # surname glued on with no space ("T.Lawrence", "J.J.McCarthy", "A.O'Connell", "M.Penix Jr.").
@@ -219,9 +226,9 @@ run_export_player_names <- function(out_file = WEB_JSON_PLAYER_NAMES,
                             commit = tryCatch(trimws(system2("git", c("rev-parse", "HEAD"), stdout = TRUE, stderr = FALSE)[1]),
                                               error = function(e) NA_character_, warning = function(w) NA_character_))
   dir.create(dirname(out_file), showWarnings = FALSE, recursive = TRUE)
-  tmp <- paste0(out_file, ".tmp")
-  jsonlite::write_json(payload, tmp, auto_unbox = TRUE, null = "null", na = "null", digits = NA, pretty = FALSE)
-  file.rename(tmp, out_file)
+  # Shared atomic write (R/atomic_write.R, NFL_analytics#416): checked rename, close
+  # warnings are errors, and the file must parse as JSON before it replaces the old one.
+  write_json_atomic(payload, out_file, auto_unbox = TRUE, null = "null", na = "null", digits = NA, pretty = FALSE)
   log_info(sprintf("export_player_names: wrote %d players (%d unresolved, ESPN match %.1f%%) to %s",
                    payload$player_count, payload$unresolved, payload$espn_match_rate * 100, out_file), call = "run_export_player_names()")
   invisible(payload)

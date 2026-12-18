@@ -42,6 +42,13 @@
 # ==============================================================================
 
 if (!exists("CACHE_SCHEDULES")) source("config.R")
+# Atomic writes (NFL_analytics#416): from config.R; loaded here when config.R was skipped.
+if (!exists("append_csv_rows_atomic", mode = "function")) {
+  for (.aw in file.path(c(if (exists("PROJECT_DIR")) PROJECT_DIR, ".", ".."), "R", "atomic_write.R")) {
+    if (file.exists(.aw)) { source(.aw, local = TRUE); break }
+  }
+  rm(.aw)
+}
 if (!exists("run_elo_walkforward", mode = "function")) {
   source(file.path(if (exists("PROJECT_DIR")) PROJECT_DIR else getwd(), "tools", "elo_model.R"))
 }
@@ -194,9 +201,15 @@ log_qb_change_forward <- function(as_of = Sys.Date(),
     return(invisible(rows))
   }
   dir.create(dirname(log_path), recursive = TRUE, showWarnings = FALSE)
-  # Append-only: header written once, rows appended, nothing rewritten.
-  utils::write.table(rows, log_path, sep = ",", row.names = FALSE, qmethod = "double",
-                     append = file.exists(log_path), col.names = !file.exists(log_path))
+  # Append-only: header written once, rows appended, nothing rewritten. The existing bytes
+  # are copied unchanged into a temp file, today's rows added after them, and the temp file
+  # replaces the log only once it reads back with at least as many rows
+  # (append_csv_rows_atomic(), NFL_analytics#416): a failed append can no longer leave a
+  # cut-off last row.
+  append_csv_rows_atomic(log_path, function(tmp, is_new) {
+    utils::write.table(rows, tmp, sep = ",", row.names = FALSE, qmethod = "double",
+                       append = !is_new, col.names = is_new)
+  })
   .qcf_say("info", sprintf("log_qb_change_forward: appended %d row(s) for %s (week %s) to %s.",
                            nrow(rows), format(as_of), rows$week[1], log_path))
   invisible(rows)

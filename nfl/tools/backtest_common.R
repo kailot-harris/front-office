@@ -23,6 +23,15 @@
 # never leak into its own pre-game rating.
 # ==============================================================================
 
+# Atomic writes (NFL_analytics#416) for the accuracy-history helpers below: config.R loads
+# them; loaded here too (function definitions only) when config.R ran from another folder.
+if (!exists("write_rds_atomic", mode = "function")) {
+  for (.aw in file.path(c(if (exists("PROJECT_DIR")) PROJECT_DIR, ".", ".."), "R", "atomic_write.R")) {
+    if (file.exists(.aw)) { source(.aw, local = TRUE); break }
+  }
+  rm(.aw)
+}
+
 # ------------------------------------------------------------------------------------------
 # Prior-season-final rating for every team, identical formula/inputs to team_ratings_engine.R's
 # own prior_epa_ratings block. Cached per season by the caller if called in a loop (this function
@@ -208,11 +217,24 @@ empty_accuracy_history <- function() {
 # (possibly just-created) data.frame.
 init_accuracy_history <- function() {
   if (file.exists(CACHE_ACCURACY_HISTORY)) {
-    return(readRDS(CACHE_ACCURACY_HISTORY))
+    return(read_accuracy_history_file(CACHE_ACCURACY_HISTORY))
   }
   hist <- empty_accuracy_history()
-  saveRDS(hist, CACHE_ACCURACY_HISTORY)
+  write_rds_atomic(hist, CACHE_ACCURACY_HISTORY)
   hist
+}
+
+# read_accuracy_history_file(): readRDS() of an existing history file, but a file that cannot
+# be read stops with an error that names it and says to restore it (NFL_analytics#416). It is
+# never replaced: append_accuracy_history() writes only through write_rds_atomic(append_only =
+# TRUE), which also refuses to overwrite an unreadable file.
+read_accuracy_history_file <- function(path) {
+  tryCatch(readRDS(path), error = function(e) {
+    stop(sprintf(paste0("accuracy history %s exists but cannot be read (%s). Restore it from the newest ",
+                        "good copy in <BackupRoot>/nfl/<date>/ (tools/backup_accumulated_cache.ps1); ",
+                        "do not delete it, a missing history restarts empty and its dated rows are lost."),
+                 path, conditionMessage(e)), call. = FALSE)
+  })
 }
 
 # load_accuracy_history(): reads the existing cache, or initializes+returns an empty one if this
@@ -221,7 +243,7 @@ init_accuracy_history <- function() {
 # special-cased by every caller.
 load_accuracy_history <- function() {
   if (!file.exists(CACHE_ACCURACY_HISTORY)) return(init_accuracy_history())
-  readRDS(CACHE_ACCURACY_HISTORY)
+  read_accuracy_history_file(CACHE_ACCURACY_HISTORY)
 }
 
 # append_accuracy_history(): appends one new row to CACHE_ACCURACY_HISTORY and persists the
@@ -262,7 +284,9 @@ append_accuracy_history <- function(season,
   new_row$newly_graded_games <- list(newly_graded_games)
 
   updated <- dplyr::bind_rows(existing, new_row)
-  saveRDS(updated, CACHE_ACCURACY_HISTORY)
+  # Atomic and append-only (NFL_analytics#416): a failed write leaves the old file unchanged,
+  # and a history with fewer rows than the file it replaces is refused.
+  write_rds_atomic(updated, CACHE_ACCURACY_HISTORY, append_only = TRUE)
   updated
 }
 

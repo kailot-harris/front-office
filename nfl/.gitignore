@@ -134,3 +134,7 @@ cache/live_wp/
 # Ledger / WPA files the publish gate rejected and put back to HEAD (assertion J,
 # front-office#357). Kept for inspection, never committed.
 logs/fo_contract_rejected/
+
+# Temp files of R/atomic_write.R (".<name>.<random>.tmp"). Normally deleted at once; one
+# left by a killed process must never be published or committed (NFL_analytics#416).
+.*.tmp

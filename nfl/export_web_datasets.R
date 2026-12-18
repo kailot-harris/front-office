@@ -445,6 +445,9 @@ run_export_web_datasets <- function() {
     total_teams  = length(standings_list),
     teams        = standings_list
   )
+  if (exists("attach_standings_standard_scores")) {
+    standings_data <- attach_standings_standard_scores(standings_data)
+  }
   write_json_clean(standings_data, "standings_projections.json")
 
   # ------------------------------------------------------------------------------
@@ -790,6 +793,11 @@ run_export_web_datasets <- function() {
       team_epa_list[[length(team_epa_list) + 1]] <- epa_obj
     }
   }
+  if (exists("attach_team_epa_standard_scores")) {
+    ep_ss <- attach_team_epa_standard_scores(team_epa_list, CURRENT_SEASON)
+    team_epa_list <- ep_ss$rows
+    write_json_clean(ep_ss$block, "team_epa_profiles.standard_scores.json")
+  }
   write_json_clean(team_epa_list, "team_epa_profiles.json")
 
   # ------------------------------------------------------------------------------
@@ -1032,6 +1040,8 @@ run_export_web_datasets <- function() {
   # written; existing keys are never changed. A failure leaves the file as written.
   local({
     f <- file.path(unique(c(if (exists("PROJECT_DIR")) PROJECT_DIR, getwd())), "R", "players_standard_scores.R")
+    ft <- file.path(unique(c(if (exists("PROJECT_DIR")) PROJECT_DIR, getwd())), "R", "team_standard_scores.R")
+    if (length(ft) && file.exists(ft[1])) source(ft[1], local = FALSE)
     f <- f[file.exists(f)]
     if (length(f)) {
       sys.source(f[1], envir = globalenv())

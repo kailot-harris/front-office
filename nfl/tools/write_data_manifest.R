@@ -107,6 +107,7 @@ DM_DESCRIPTIONS <- list(
   "standings_projections.json"   = "Projected standings from the season simulation (Season Standings page).",
   "teams_index.json"             = "Every NFL team's abbreviation, full name and nickname, the list the My Teams picker offers.",
   "team_epa_profiles.json"       = "Team expected points added (EPA) and success rates on offense and defense (Team Ratings & EPA page).",
+  "team_epa_profiles.standard_scores.json" = "Percentile and z-score rules (status, z-score type, minimum, peer counts) for team_epa_profiles.json.",
   "variant_comparison.json"      = "Side-by-side results of alternative model versions (Model Variants page).",
   "visual_media_index.json"      = "Index of charts and animations (Visual Gallery page)."
 )
@@ -206,6 +207,8 @@ DATA_MANIFEST_SPECS <- list(
     note = "Team list for My Teams; carries no game date"),
   "team_epa_profiles.json" = list(builder = "export_web_datasets.R",
     note = "Rolling team EPA profiles; carries no game date"),
+  "team_epa_profiles.standard_scores.json" = list(builder = "export_web_datasets.R",
+    note = "Percentile and z-score rules for team_epa_profiles.json (front-office#479); carries no game date"),
   "visual_media_index.json" = list(builder = "export_web_datasets.R",
     note = "Media catalog; carries no game date")
 )

@@ -38,6 +38,13 @@
 suppressPackageStartupMessages({
   library(jsonlite)
 })
+# Atomic writes (NFL_analytics#416): from config.R; loaded here when config.R was skipped.
+if (!exists("write_lines_atomic", mode = "function")) {
+  for (.aw in file.path(c(if (exists("PROJECT_DIR")) PROJECT_DIR, ".", ".."), "R", "atomic_write.R")) {
+    if (file.exists(.aw)) { source(.aw, local = TRUE); break }
+  }
+  rm(.aw)
+}
 if (!exists("deter_classify_run_lane")) source("build_defence_deterrence.R")
 
 RL_STATS <- c("yards_per_carry", "success_rate", "epa_per_carry")
@@ -309,10 +316,11 @@ run_build_rusher_lanes <- function(pbp = NULL, out_dir = NULL, n_boot = NULL, se
   names(minimums) <- NULL
 
   dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
-  write_atomic <- function(x, path) {
-    tmp <- paste0(path, ".tmp")
-    writeLines(toJSON(x, auto_unbox = TRUE, null = "null", na = "null", digits = NA, pretty = FALSE), tmp, useBytes = TRUE)
-    file.rename(tmp, path)
+  # Shared atomic write (R/atomic_write.R, NFL_analytics#416): checked rename, close
+  # warnings are errors, and the file must parse as JSON before it replaces the old one.
+  write_json_file <- function(x, path) {
+    write_lines_atomic(toJSON(x, auto_unbox = TRUE, null = "null", na = "null", digits = NA, pretty = FALSE),
+                       path, useBytes = TRUE)
   }
   # Prune files of rushers no longer in the season (as build_passing_dataset.R does).
   existing <- sub("[.]json$", "", list.files(out_dir, pattern = "^[0-9]{2}-[0-9]+[.]json$"))
@@ -336,7 +344,7 @@ run_build_rusher_lanes <- function(pbp = NULL, out_dir = NULL, n_boot = NULL, se
       lanes = lane_rows,
       league = league_json,
       limits = limits)
-    write_atomic(payload, file.path(out_dir, paste0(pid, ".json")))
+    write_json_file(payload, file.path(out_dir, paste0(pid, ".json")))
     ov <- f$overall
     index_rows[[j]] <- list(player_id = pid, player_name = idn$player_name, team = idn$team,
                             position = if (is.na(idn$position)) NULL else idn$position,
@@ -369,7 +377,7 @@ run_build_rusher_lanes <- function(pbp = NULL, out_dir = NULL, n_boot = NULL, se
                                 grid_overall_carries_per_half = RUSH_LANES_GRID_OVERALL_CARRIES),
     league = league_json,
     rushers = index_rows)
-  write_atomic(index, index_path)
+  write_json_file(index, index_path)
   shown <- sum(vapply(minimums, function(m) !is.null(m$min_carries_early_read), logical(1)))
   cat(sprintf(">>> [RUSHER LANES] wrote %d rusher files and %s; figures with a usable minimum: %d of %d\n",
               length(ids), index_path, shown, length(minimums)))

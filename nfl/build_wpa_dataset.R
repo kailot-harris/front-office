@@ -21,6 +21,13 @@
 suppressPackageStartupMessages(library(jsonlite))
 if (!exists("WPA_SCHEMA_VERSION")) source("config.R")
 source(file.path("R", "wpa.R"))
+# Atomic writes (NFL_analytics#416): from config.R; loaded here when config.R was skipped.
+if (!exists("write_lines_atomic", mode = "function")) {
+  for (.aw in file.path(c(if (exists("PROJECT_DIR")) PROJECT_DIR, ".", ".."), "R", "atomic_write.R")) {
+    if (file.exists(.aw)) { source(.aw, local = TRUE); break }
+  }
+  rm(.aw)
+}
 
 .wpa_json_text <- function(x) as.character(jsonlite::toJSON(x, auto_unbox = TRUE, null = "null", na = "null",
                                                            digits = NA, pretty = FALSE))
@@ -37,9 +44,9 @@ wpa_write_json <- function(x, path) {
       if (length(on_disk) == 1L && identical(.wpa_json_text(same), on_disk)) return(invisible(FALSE))
     }
   }
-  tmp <- paste0(path, ".tmp")
-  writeLines(.wpa_json_text(x), tmp, useBytes = TRUE)
-  file.rename(tmp, path)
+  # Shared atomic write (R/atomic_write.R, NFL_analytics#416): checked rename, close
+  # warnings are errors, and the file must parse as JSON before it replaces the old one.
+  write_lines_atomic(.wpa_json_text(x), path, useBytes = TRUE)
   invisible(TRUE)
 }
 
