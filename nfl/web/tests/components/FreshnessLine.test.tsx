@@ -23,7 +23,7 @@ describe('DataFreshness', () => {
     const line = screen.getByTestId('data-freshness');
     expect(line.textContent).toBe('Updated 2026-12-08 · Source: nflverse');
     expect(line.querySelector('time')?.getAttribute('dateTime')).toBe(AT);
-    expect(line.getAttribute('data-stale')).toBe('false');
+    expect(screen.queryByTestId('data-freshness-stale')).toBeNull();
   });
 
   it('renders nothing without a usable generated_at', () => {
@@ -34,27 +34,27 @@ describe('DataFreshness', () => {
     }
   });
 
-  it('flags in-season data older than the limit, with words, not colour alone', () => {
+  it('shows the date only with no age note or tint even when older than the limit (#449)', () => {
     render(<DataFreshness generatedAt={AT} source="ESPN via hoopR" seasonState="regular" nowMs={T + 56 * H} />);
     const line = screen.getByTestId('data-freshness');
-    expect(line.getAttribute('data-stale')).toBe('true');
-    expect(screen.getByTestId('data-freshness-stale').textContent).toBe('2 days old, a daily update was missed');
-    expect(line.textContent).toBe(
-      'Updated 2026-12-08 · Source: ESPN via hoopR · 2 days old, a daily update was missed',
-    );
+    expect(screen.queryByTestId('data-freshness-stale')).toBeNull();
+    expect(line.textContent).toBe('Updated 2026-12-08 · Source: ESPN via hoopR');
+    expect(document.querySelector('.fo-freshness-stale')).toBeNull();
   });
 
-  it('does not flag data inside the limit, or any data off-season', () => {
+  it('shows the date only inside the limit and off-season as well', () => {
     render(<DataFreshness generatedAt={AT} source="x" seasonState="regular" nowMs={T + STALE_AFTER_HOURS * H} />);
     expect(screen.queryByTestId('data-freshness-stale')).toBeNull();
+    expect(screen.getByTestId('data-freshness').textContent).toBe('Updated 2026-12-08 · Source: x');
     cleanup();
     render(<DataFreshness generatedAt={AT} source="x" seasonState="offseason" nowMs={T + 900 * H} />);
     expect(screen.queryByTestId('data-freshness-stale')).toBeNull();
+    expect(screen.getByTestId('data-freshness').textContent).toBe('Updated 2026-12-08 · Source: x');
   });
 
-  it('server HTML never carries the stale note (no hydration mismatch)', () => {
+  it('server HTML never carries a stale note', () => {
     const html = renderToString(<DataFreshness generatedAt={AT} source="x" nowMs={T + 900 * H} />);
-    expect(html).toContain('data-stale="false"');
+    expect(html).toContain('Updated <time dateTime="2026-12-08T14:09:31Z">2026-12-08</time> · Source: x');
     expect(html).not.toContain('daily update was missed');
   });
 
