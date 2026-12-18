@@ -67,7 +67,7 @@ export default function MatchupsPage() {
               methodology page.
             */}
             <p className="text-slate-400 text-xs mt-2 max-w-3xl">
-              Two kinds of forecast appear here — game-day (graded) and season ensemble (not graded).{' '}
+              Two kinds of forecast appear here — logged pre-game (graded) and season ensemble (not graded).{' '}
               <MethodologyLink href="/matchups/methodology/#projection-basis">How they differ →</MethodologyLink>
             </p>
           </div>

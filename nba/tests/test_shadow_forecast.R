@@ -173,6 +173,161 @@ rep_gap <- rp$shadow_report(REPO_ROOT, now = utc("2026-12-18 15:00:00"), dir = o
 ok("a three-day gap fails and names the days", rep_gap$status == 1L &&
      identical(format(rep_gap$missed), c("2026-12-15", "2026-12-16", "2026-12-17")))
 
+# ---- morning injury shadow arms (#515 x #547) ------------------------------------------
+cat("injury shadow arms\n")
+
+bu_env <- sh$.sh_load_bu(REPO_ROOT, file.path(REPO_ROOT, "cache"))
+
+# Fixture rosters & player ratings for Celtics and Knicks (9 players each so rotation is full)
+fix_rosters <- data.frame(
+  team_name = c(rep("Knicks", 9), rep("Celtics", 9)),
+  team_id = c(rep(18L, 9), rep(2L, 9)),
+  player_id = c(101:109, 201:209),
+  player_name = c(
+    "Jalen Brunson", "Mikal Bridges", "OG Anunoby", "Karl-Anthony Towns", "Josh Hart",
+    "Miles McBride", "Mitchell Robinson", "P.J. Tucker", "Nikola Joki\u0107",
+    "Jayson Tatum", "Jaylen Brown", "Derrick White", "Jrue Holiday", "Kristaps Porzingis",
+    "Al Horford", "Payton Pritchard", "Sam Hauser", "Luke Kornet"
+  ),
+  position = rep("F", 18),
+  stringsAsFactors = FALSE
+)
+fix_pr <- data.frame(
+  athlete_id = c(101:109, 201:209),
+  player_name = fix_rosters$player_name,
+  games_played = rep(50L, 18),
+  total_min = rep(1500, 18),
+  avg_min = c(36, 34, 34, 34, 32, 22, 20, 14, 14,
+              36, 34, 32, 30, 30, 22, 22, 18, 16),
+  bpm = c(6.0, 2.0, 2.5, 4.5, 1.5, 0.5, 0.5, 3.5, 4.0,
+          7.0, 4.0, 3.5, 2.0, 3.5, 1.0, 1.5, 0.5, -0.5),
+  stringsAsFactors = FALSE
+)
+
+# 1. ID-first matching + normalized name fallback in compute_team_live_rating()
+knicks_base <- bu_env$compute_team_live_rating("Knicks", fix_rosters, fix_pr)
+inj_id_mismatch_name <- data.frame(
+  team_name = "Knicks", player_id = 101L, player_name = "J. Brunson",
+  status = "Out", stringsAsFactors = FALSE
+)
+knicks_id_out <- bu_env$compute_team_live_rating("Knicks", fix_rosters, fix_pr, inj_id_mismatch_name)
+brunson_min <- knicks_id_out$rotation$allocated_min[knicks_id_out$rotation$player_name == "Jalen Brunson"]
+ok("compute_team_live_rating matches player_id first even when player_name differs",
+   knicks_id_out$net_rating < knicks_base$net_rating &&
+     (length(brunson_min) == 0L || identical(brunson_min, 0)))
+
+inj_name_fallback <- data.frame(
+  team_name = c("Knicks", "Knicks"),
+  player_id = c(NA_integer_, 999999L),
+  player_name = c("Nikola Jokic", "PJ Tucker"),
+  status = c("Out", "Out"),
+  stringsAsFactors = FALSE
+)
+knicks_nm_out <- bu_env$compute_team_live_rating("Knicks", fix_rosters, fix_pr, inj_name_fallback)
+jokic_min <- knicks_nm_out$rotation$allocated_min[knicks_nm_out$rotation$player_name == "Nikola Joki\u0107"]
+tucker_min <- knicks_nm_out$rotation$allocated_min[knicks_nm_out$rotation$player_name == "P.J. Tucker"]
+ok("compute_team_live_rating falls back to normalized player_name when player_id is NA or unmatched",
+   knicks_nm_out$net_rating < knicks_base$net_rating &&
+     (length(jokic_min) == 0L || identical(jokic_min, 0)) &&
+     (length(tucker_min) == 0L || identical(tucker_min, 0)))
+
+inj_dup <- data.frame(
+  team_name = c("Knicks", "Knicks"), player_id = c(101L, 101L),
+  player_name = c("Jalen Brunson", "Jalen Brunson"),
+  status = c("Questionable", "Out"), stringsAsFactors = FALSE
+)
+knicks_dup <- bu_env$compute_team_live_rating("Knicks", fix_rosters, fix_pr, inj_dup)
+ok("duplicate injury rows deduplicate to most severe status without duplicating rotation rows",
+   identical(knicks_dup$net_rating, knicks_id_out$net_rating) && nrow(knicks_dup$rotation) == 9L)
+
+# 2. Stale injury cache fails open to NA while still recording shadow_prob
+inj_stale_dir <- normalizePath(tempfile("shadow-inj-stale-"), winslash = "/", mustWork = FALSE)
+inj_celts <- data.frame(
+  team_name = "Celtics", player_id = 201L, player_name = "Jayson Tatum",
+  status = "Out", stringsAsFactors = FALSE
+)
+r_stale_inj <- sh$shadow_run(
+  REPO_ROOT, now = now, dir = inj_stale_dir, spine = spine, ratings = ratings,
+  ratings_mtime = utc("2026-12-13 14:30:00"), log_df = log_df,
+  injury_df = inj_celts, injury_mtime = utc("2026-12-12 14:00:00"),
+  active_rosters = fix_rosters, player_ratings = fix_pr
+)
+rec_stale_inj <- fromJSON(file.path(inj_stale_dir, "records", "2026-12-13.json"))
+g_stale_inj <- lib$read_shadow_games(inj_stale_dir)
+ok("stale injury cache fails open: injury_ok=FALSE, base shadow_prob written, injury arms NA",
+   !isTRUE(rec_stale_inj$injury_ok) &&
+     all(!is.na(g_stale_inj$shadow_prob)) &&
+     all(is.na(g_stale_inj$shadow_inj_offset_prob)) &&
+     all(is.na(g_stale_inj$shadow_inj_bu_prob)))
+
+# 3. Fresh injury cache computes deterministic Option A & Option B side-by-side
+inj_fresh_dir <- normalizePath(tempfile("shadow-inj-fresh-"), winslash = "/", mustWork = FALSE)
+r_fresh_inj <- sh$shadow_run(
+  REPO_ROOT, now = now, dir = inj_fresh_dir, spine = spine, ratings = ratings,
+  ratings_mtime = utc("2026-12-13 14:30:00"), log_df = log_df,
+  injury_df = inj_celts, injury_mtime = utc("2026-12-13 14:00:00"),
+  active_rosters = fix_rosters, player_ratings = fix_pr
+)
+rec_fresh_inj <- fromJSON(file.path(inj_fresh_dir, "records", "2026-12-13.json"))
+g_fresh_inj <- lib$read_shadow_games(inj_fresh_dir)
+g1 <- g_fresh_inj[g_fresh_inj$game_id == "1", ]  # Celtics @ Knicks (Tatum Out -> favors Knicks)
+p_base1 <- as.numeric(g1$shadow_prob)
+# Hand calculation Option A: Tatum bpm=7.0, avg_min=36 -> imp=(7+2)*(36/36)=9.0
+# p_excess = 0.972 - 0.0987 = 0.8733 -> delta_rep_pts = +9.0 * 0.8733 = +7.8597
+expected_opt_a <- round(plogis(qlogis(pmin(pmax(p_base1, 1e-5), 1 - 1e-5)) + 0.04320 * (9.0 * (0.972 - 0.0987))), 4)
+# Hand calculation Option B: Celtics nrtg drops when Tatum Out -> bu_delta = 0 - (nrtg_inj - nrtg_base) > 0
+c_base <- bu_env$compute_team_live_rating("Celtics", fix_rosters, fix_pr)$net_rating
+c_inj  <- bu_env$compute_team_live_rating("Celtics", fix_rosters, fix_pr, inj_celts)$net_rating
+bu_delta1 <- -(c_inj - c_base)
+ok("fresh injury cache sets injury_ok=TRUE and records injury_written",
+   isTRUE(rec_fresh_inj$injury_ok) && identical(rec_fresh_inj$injury_written, "2026-12-13T14:00:00Z"))
+ok("Option A (shadow_inj_offset_prob) matches frozen #547 formula by hand",
+   isTRUE(all.equal(as.numeric(g1$shadow_inj_offset_prob), expected_opt_a)) &&
+     as.numeric(g1$shadow_inj_offset_prob) > p_base1)
+ok("Option B (shadow_inj_bu_prob) moves home prob up when away star is Out",
+   bu_delta1 > 0 && !is.na(as.numeric(g1$shadow_inj_bu_prob)) &&
+     as.numeric(g1$shadow_inj_bu_prob) > p_base1)
+
+# 4. Backward-compatible games.csv migration (legacy 12-col CSV -> 14-col CSV)
+legacy_dir <- normalizePath(tempfile("shadow-legacy-"), winslash = "/", mustWork = FALSE)
+dir.create(file.path(legacy_dir, "records"), recursive = TRUE)
+legacy_cols <- setdiff(lib$SHADOW_GAME_COLS, c("shadow_inj_offset_prob", "shadow_inj_bu_prob"))
+legacy_row <- data.frame(
+  game_id = "999", game_day = "2026-12-10", game_start = "2026-12-11T00:00:00Z",
+  home_team = "Knicks", away_team = "Celtics", decision = "log",
+  shadow_logged_at = "2026-12-10T15:00:00Z", shadow_prob = "0.52",
+  weekly_logged_at = "2026-12-08T05:39:44Z", weekly_prob = "0.50",
+  diff = "0.02", home_won = "TRUE", stringsAsFactors = FALSE
+)
+utils::write.csv(legacy_row[, legacy_cols, drop = FALSE], file.path(legacy_dir, "games.csv"),
+                 row.names = FALSE, na = "")
+migrated <- lib$read_shadow_games(legacy_dir)
+ok("legacy games.csv migrates cleanly with NA in new injury columns",
+   nrow(migrated) == 1L && identical(names(migrated), lib$SHADOW_GAME_COLS) &&
+     migrated$game_id[1] == "999" &&
+     is.na(migrated$shadow_inj_offset_prob[1]) && is.na(migrated$shadow_inj_bu_prob[1]))
+
+# 5. shadow_compare_injury() threshold gate (n < 20 vs n >= 20)
+cmp_inj_small <- lib$shadow_compare_injury(g_fresh_inj, n_boot = 50L)
+ok("shadow_compare_injury stays not-ready below n=20", !isTRUE(cmp_inj_small$ready) && cmp_inj_small$n == 0L)
+syn_20 <- data.frame(
+  game_id = as.character(1:20), game_day = rep("2026-12-13", 20),
+  game_start = rep("2026-12-14T00:00:00Z", 20),
+  home_team = rep("Knicks", 20), away_team = rep("Celtics", 20),
+  decision = rep("log", 20), shadow_logged_at = rep("2026-12-13T15:00:00Z", 20),
+  shadow_prob = rep("0.55", 20),
+  shadow_inj_offset_prob = rep("0.62", 20),
+  shadow_inj_bu_prob = rep("0.60", 20),
+  weekly_logged_at = rep("2026-12-08T05:39:44Z", 20), weekly_prob = rep("0.50", 20),
+  diff = rep("0.05", 20), home_won = rep(c("TRUE", "TRUE", "FALSE", "TRUE"), 5),
+  stringsAsFactors = FALSE
+)
+cmp_inj_20 <- lib$shadow_compare_injury(syn_20, n_boot = 100L)
+ok("shadow_compare_injury activates at n=20 and computes Brier diffs",
+   isTRUE(cmp_inj_20$ready) && cmp_inj_20$n == 20L &&
+     cmp_inj_20$brier_offset < cmp_inj_20$brier_base &&
+     cmp_inj_20$brier_bu < cmp_inj_20$brier_base)
+
 # ---- nothing written in the checkout ----------------------------------------------------
 ok("the checkout is unchanged (git status, ignored files included)", identical(git_status(), status_before))
 

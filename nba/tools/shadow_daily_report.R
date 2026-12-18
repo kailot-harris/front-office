@@ -40,12 +40,21 @@ shadow_report <- function(root, now = Sys.time(), require_today = FALSE,
     return(invisible(list(status = 1L, missed = as.Date(character(0)))))
   }
   last <- fromJSON(recs[length(recs)], simplifyVector = TRUE)
-  cat(sprintf("Latest record: %s (run %s), ratings %s\n", last$game_day, last$run_time,
-              if (isTRUE(last$ratings_ok)) "from today's run" else paste("STALE:", last$ratings_reason)))
+  inj_note <- if (is.null(last$injury_ok)) {
+    ""
+  } else if (isTRUE(last$injury_ok)) {
+    ", injuries from today's run"
+  } else {
+    sprintf(", injuries unavailable (%s)", if (is.null(last$injury_reason)) "stale/missing" else last$injury_reason)
+  }
+  cat(sprintf("Latest record: %s (run %s), ratings %s%s\n", last$game_day, last$run_time,
+              if (isTRUE(last$ratings_ok)) "from today's run" else paste("STALE:", last$ratings_reason),
+              inj_note))
   cat(sprintf("  %d game(s): %d priced, %d refused\n", last$n_games, last$n_priced, last$n_refused))
   if (length(last$games) && NROW(last$games)) {
     g <- as.data.frame(last$games)
     print(g[, intersect(c("away_team", "home_team", "game_start", "decision", "shadow_prob",
+                          "shadow_inj_offset_prob", "shadow_inj_bu_prob",
                           "weekly_prob", "diff"), names(g))], row.names = FALSE)
   }
 
@@ -75,6 +84,29 @@ shadow_report <- function(root, now = Sys.time(), require_today = FALSE,
     cat("   includes 0 means these games cannot tell the two apart)\n")
   }
 
+  inj_cmp <- lib$shadow_compare_injury(games, n_boot = n_boot)
+  if (isTRUE(inj_cmp$ready)) {
+    pct_i <- function(k) sprintf("%d of %d (%.0f%%)", k, inj_cmp$n, 100 * k / inj_cmp$n)
+    cat(sprintf("\nFinished morning-window games with injury shadow arms: %d\n", inj_cmp$n))
+    cat(sprintf("  picked the winner   base %s | offset %s | bottom-up %s\n",
+                pct_i(inj_cmp$base_correct), pct_i(inj_cmp$offset_correct), pct_i(inj_cmp$bu_correct)))
+    cat(sprintf("  Brier score         base %.4f | offset %.4f | bottom-up %.4f (lower is better)\n",
+                inj_cmp$brier_base, inj_cmp$brier_offset, inj_cmp$brier_bu))
+    cat(sprintf("  log-loss            base %.4f | offset %.4f | bottom-up %.4f\n",
+                inj_cmp$logloss_base, inj_cmp$logloss_offset, inj_cmp$logloss_bu))
+    cat(sprintf("  Brier diff (offset - base)     %+.4f, 95%% CI %+.4f to %+.4f (%d resamples)\n",
+                inj_cmp$brier_diff_offset, inj_cmp$brier_diff_offset_ci[1],
+                inj_cmp$brier_diff_offset_ci[2], inj_cmp$n_boot))
+    cat(sprintf("  Brier diff (bottom-up - base)  %+.4f, 95%% CI %+.4f to %+.4f (%d resamples)\n",
+                inj_cmp$brier_diff_bu, inj_cmp$brier_diff_bu_ci[1],
+                inj_cmp$brier_diff_bu_ci[2], inj_cmp$n_boot))
+    cat(sprintf("  mean |inj - base|              offset %.4f | bottom-up %.4f\n",
+                inj_cmp$mean_abs_diff_offset, inj_cmp$mean_abs_diff_bu))
+  } else {
+    cat(sprintf("\nInjury-arm paired comparison: %d of %d finished morning-window games (reporting starts at n >= %d).\n",
+                inj_cmp$n, inj_cmp$min_n, inj_cmp$min_n))
+  }
+
   missed <- lib$shadow_missed_days(dir, through)
   status <- 0L
   if (length(missed)) {
@@ -86,7 +118,7 @@ shadow_report <- function(root, now = Sys.time(), require_today = FALSE,
     if (as.Date(first) > through) cat(sprintf("\nFirst record is %s; no earlier day to check.\n", first))
     else cat(sprintf("\nNo missed days from %s through %s.\n", first, format(through)))
   }
-  invisible(list(status = status, missed = missed, compare = cmp))
+  invisible(list(status = status, missed = missed, compare = cmp, injury_compare = inj_cmp))
 }
 
 if (sys.nframe() == 0L) {

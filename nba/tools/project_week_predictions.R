@@ -339,6 +339,20 @@ source(file.path(.pw_root(), "fatigue_travel_engine.R"), local = TRUE)
   invisible(NULL)
 }
 
+# Cutover-week boundary (#515): when game-day logging is enabled, stop the
+# weekly projector before NBA_DAILY_FORECAST_START so games on or after the
+# start date are left for the game-day logger. When disabled (default), wk is
+# returned untouched so the weekly path is byte-identical.
+.pwp_apply_daily_cutover <- function(
+    wk,
+    enabled = if (exists("NBA_DAILY_FORECAST_ENABLED", inherits = TRUE)) get("NBA_DAILY_FORECAST_ENABLED", inherits = TRUE) else FALSE,
+    start = if (exists("NBA_DAILY_FORECAST_START", inherits = TRUE)) get("NBA_DAILY_FORECAST_START", inherits = TRUE) else as.Date(NA)) {
+  if (!isTRUE(enabled)) return(wk)
+  start_date <- as.Date(start)
+  if (length(start_date) != 1L || is.na(start_date)) return(wk)
+  wk[as.Date(wk$game_date) < start_date, , drop = FALSE]
+}
+
 main <- function(do_write = NULL, slate = NULL) {
   if (is.null(do_write)) {
     do_write <- "--write" %in% commandArgs(trailingOnly = TRUE)
@@ -369,6 +383,19 @@ main <- function(do_write = NULL, slate = NULL) {
 
   wk <- spine[spine$slate == slate, , drop = FALSE]
   if (!nrow(wk)) stop(sprintf("no scheduled games in week %d", slate))
+  n_before_cutover <- nrow(wk)
+  wk <- .pwp_apply_daily_cutover(wk)
+  if (nrow(wk) < n_before_cutover) {
+    start_date <- as.Date(get("NBA_DAILY_FORECAST_START", inherits = TRUE))
+    cat(sprintf("  cutover guard    : NBA_DAILY_FORECAST_ENABLED=TRUE; trimmed %d game(s) on/after %s for game-day logging.\n",
+                n_before_cutover - nrow(wk), format(start_date)))
+    if (!nrow(wk)) {
+      cat(sprintf("  week %d has 0 games before %s. Nothing for the weekly projector to log.\n",
+                  slate, format(start_date)))
+      cat("================================================================\n")
+      return(0L)
+    }
+  }
   cat(sprintf("  week %d window    : %s .. %s (%d games)\n\n",
               slate, format(min(wk$game_date)), format(max(wk$game_date)), nrow(wk)))
 

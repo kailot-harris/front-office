@@ -395,6 +395,41 @@ run_nba_accuracy_governance <- function(log_df = NULL,
       )
     }
 
+    # Weekly-vs-game-day genuine-forecast cadence split (NBA_analytics#515 Q4).
+    # Driven by config.R's NBA_DAILY_FORECAST_ENABLED / NBA_DAILY_FORECAST_START
+    # (never hardcoded) and omitted (NULL) while 0 post-cutover game-day rows
+    # exist so the live site stays unchanged until cutover.
+    .cadence_summary <- function(sub_df) {
+      if (is.null(sub_df) || nrow(sub_df) == 0L) return(NULL)
+      sg <- compute_forecast_governance(
+        sub_df$predicted_home_win_prob,
+        as.integer(sub_df$actual_winner == sub_df$home_team)
+      )
+      list(
+        games           = as.integer(sg$total_games),
+        overallAccuracy = round(as.numeric(sg$su_accuracy), 4),
+        brierScore      = round(as.numeric(sg$brier_score), 4),
+        logLoss         = round(as.numeric(sg$log_loss), 4)
+      )
+    }
+    .build_cadence_split <- function(
+        genuine_df,
+        enabled = if (exists("NBA_DAILY_FORECAST_ENABLED", inherits = TRUE)) get("NBA_DAILY_FORECAST_ENABLED", inherits = TRUE) else FALSE,
+        start = if (exists("NBA_DAILY_FORECAST_START", inherits = TRUE)) get("NBA_DAILY_FORECAST_START", inherits = TRUE) else as.Date(NA)) {
+      if (!isTRUE(enabled) || is.null(genuine_df) || nrow(genuine_df) == 0L) return(NULL)
+      cutover <- as.Date(start)
+      if (length(cutover) != 1L || is.na(cutover) || !"game_date" %in% names(genuine_df)) return(NULL)
+      gd <- as.Date(genuine_df$game_date)
+      weekly_df <- genuine_df[!is.na(gd) & gd < cutover, , drop = FALSE]
+      daily_df  <- genuine_df[!is.na(gd) & gd >= cutover, , drop = FALSE]
+      if (nrow(daily_df) == 0L) return(NULL)
+      list(
+        cutoverDate = format(cutover, "%Y-%m-%d"),
+        weekly      = .cadence_summary(weekly_df),
+        gameDay     = .cadence_summary(daily_df)
+      )
+    }
+
     # The population that actually drove `gov` above (genuine, or hindsight if
     # there are zero genuine rows yet -- never BACKTEST_PREWEEK).
     headline_pop <- if (nrow(genuine) > 0) {
@@ -449,6 +484,14 @@ run_nba_accuracy_governance <- function(log_df = NULL,
         seededHindsight     = as.integer(nrow(hindsight))
       )
     )
+
+    # Attach cadenceSplit (#515 Q4) only when non-NULL (NBA_DAILY_FORECAST_ENABLED
+    # is TRUE and at least one post-cutover game-day row exists), preserving exact
+    # top-level JSON keys before cutover.
+    cadence_split <- .build_cadence_split(genuine)
+    if (!is.null(cadence_split)) {
+      diag_payload$cadenceSplit <- cadence_split
+    }
 
     out_json <- file.path(web_data_dir, "projections_diagnostics.json")
     write_json_atomic(diag_payload, out_json, pretty = TRUE, auto_unbox = TRUE,

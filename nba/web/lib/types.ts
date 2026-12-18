@@ -321,6 +321,19 @@ export interface DiagnosticsRowCounts {
   seededHindsight: number;
 }
 
+export interface DiagnosticsCadenceSummary {
+  games: number;
+  overallAccuracy: number;
+  brierScore: number;
+  logLoss: number;
+}
+
+export interface DiagnosticsCadenceSplit {
+  cutoverDate: string;
+  weekly: DiagnosticsCadenceSummary | null;
+  gameDay: DiagnosticsCadenceSummary | null;
+}
+
 export interface ModelDiagnostics {
   generated_at?: string;
   brierSkillScore?: number;
@@ -341,6 +354,8 @@ export interface ModelDiagnostics {
   classification?: ClassificationReport;
   /** Explicit duplicate of the flat headline fields above, named for clarity. */
   genuineForecast?: DiagnosticsBlock;
+  /** Weekly-vs-game-day genuine-forecast cadence split (#515 Q4); null while 0 post-cutover game-day rows exist. */
+  cadenceSplit?: DiagnosticsCadenceSplit | null;
   /** Hindsight-seeded rows (seed_prediction_log()), reported separately and never pooled into the figures above. */
   historicalBacktest?: DiagnosticsBlock | null;
   rowCounts?: DiagnosticsRowCounts;

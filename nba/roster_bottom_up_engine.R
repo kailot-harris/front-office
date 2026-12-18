@@ -104,6 +104,13 @@ get_player_bpm_ratings <- function() {
 # ------------------------------------------------------------------------------
 # 2. Build Dynamic Team Net Rating from 240-Minute Rotation
 # ------------------------------------------------------------------------------
+.norm_player_name <- function(x) {
+  s <- as.character(x)
+  tr <- suppressWarnings(iconv(s, to = "ASCII//TRANSLIT"))
+  s <- ifelse(is.na(tr), s, tr)
+  gsub(" +", " ", trimws(tolower(gsub("[^A-Za-z0-9 ]", "", s))))
+}
+
 compute_team_live_rating <- function(team, active_rosters, player_ratings, injury_df = tibble()) {
   team_players <- active_rosters |>
     filter(team_name == team)
@@ -135,13 +142,65 @@ compute_team_live_rating <- function(team, active_rosters, player_ratings, injur
       hist_avg_min = coalesce(hist_avg_min, 15.0)
     )
   
-  # Adjust minutes for real-time injury status
+  # Adjust minutes for real-time injury status (match player_id first,
+  # falling back to normalized player_name only when player_id is NA or unmatched)
   if (nrow(injury_df) > 0) {
     inj_team <- injury_df |> filter(team_name == team)
     if (nrow(inj_team) > 0) {
-      roster_rated <- roster_rated |>
-        left_join(inj_team |> select(player_name, status), by = "player_name") |>
+      sev_rank <- match(inj_team$status, c("Questionable", "Doubtful", "Out"), nomatch = 0L)
+      inj_team <- inj_team |>
         mutate(
+          .inj_sev = sev_rank,
+          .inj_pid = if ("player_id" %in% names(inj_team)) {
+            pid <- trimws(as.character(player_id))
+            ifelse(is.na(pid) | !nzchar(pid), NA_character_, pid)
+          } else {
+            rep(NA_character_, n())
+          },
+          .inj_norm = .norm_player_name(player_name)
+        ) |>
+        arrange(desc(.inj_sev))
+
+      roster_pid <- if ("player_id" %in% names(roster_rated)) {
+        pid <- trimws(as.character(roster_rated$player_id))
+        ifelse(is.na(pid) | !nzchar(pid), NA_character_, pid)
+      } else {
+        rep(NA_character_, nrow(roster_rated))
+      }
+      roster_norm <- .norm_player_name(roster_rated$player_name)
+
+      matched_status <- rep(NA_character_, nrow(roster_rated))
+      matched_inj_pids <- character(0)
+
+      # 1. Primary match on player_id
+      inj_by_id <- inj_team |>
+        filter(!is.na(.inj_pid)) |>
+        distinct(.inj_pid, .keep_all = TRUE)
+      if (nrow(inj_by_id) > 0) {
+        id_hit <- match(roster_pid, inj_by_id$.inj_pid)
+        has_id_hit <- !is.na(roster_pid) & !is.na(id_hit)
+        matched_status[has_id_hit] <- inj_by_id$status[id_hit[has_id_hit]]
+        matched_inj_pids <- unique(inj_by_id$.inj_pid[id_hit[has_id_hit]])
+      }
+
+      # 2. Fallback on normalized player_name only for rows still unmatched,
+      #    using injury entries whose player_id is NA or unmatched on player_id
+      unmatched_rows <- which(is.na(matched_status))
+      if (length(unmatched_rows) > 0) {
+        inj_fallback <- inj_team |>
+          filter(is.na(.inj_pid) | !(.inj_pid %in% matched_inj_pids)) |>
+          filter(nzchar(.inj_norm)) |>
+          distinct(.inj_norm, .keep_all = TRUE)
+        if (nrow(inj_fallback) > 0) {
+          nm_hit <- match(roster_norm[unmatched_rows], inj_fallback$.inj_norm)
+          has_nm_hit <- !is.na(nm_hit)
+          matched_status[unmatched_rows[has_nm_hit]] <- inj_fallback$status[nm_hit[has_nm_hit]]
+        }
+      }
+
+      roster_rated <- roster_rated |>
+        mutate(
+          status = matched_status,
           hist_avg_min = case_when(
             status == "Out"          ~ 0.0,
             status == "Doubtful"     ~ hist_avg_min * 0.25,
