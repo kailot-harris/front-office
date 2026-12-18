@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "game_id": "401910176",
-  "generated_at": "2026-12-18T08:09:04Z",
+  "generated_at": "2026-12-18T14:11:31Z",
   "data": {
     "projection_basis": "primary_ensemble",
     "predicted_margin": -11.86,
@@ -72,7 +72,7 @@
           "label": "18-Game True Shooting Diff",
           "feature_value": 0.0245,
           "z_score": 0.7689,
-          "shap_log_odds": 0.44126,
+          "shap_log_odds": 0.44149,
           "shap_prob_approx": 0.1045
         },
         {
@@ -80,7 +80,7 @@
           "label": "18-Game Defensive Rebound Diff",
           "feature_value": -5.8889,
           "z_score": -1.9295,
-          "shap_log_odds": -0.40643,
+          "shap_log_odds": -0.40622,
           "shap_prob_approx": -0.1012
         },
         {
@@ -110,17 +110,17 @@
         {
           "feature": "diff_roll_stl",
           "label": "18-Game Steals Diff",
-          "feature_value": -0.5,
-          "z_score": -0.3034,
-          "shap_log_odds": -0.06033,
-          "shap_prob_approx": -0.0149
+          "feature_value": -0.4444,
+          "z_score": -0.2691,
+          "shap_log_odds": -0.05741,
+          "shap_prob_approx": -0.0142
         },
         {
           "feature": "diff_roll_oreb",
           "label": "18-Game Offensive Rebound Diff",
-          "feature_value": 0.6111,
-          "z_score": 0.27,
-          "shap_log_odds": 0.04059,
+          "feature_value": 0.5556,
+          "z_score": 0.2458,
+          "shap_log_odds": 0.0406,
           "shap_prob_approx": 0.01
         },
         {
@@ -132,20 +132,20 @@
           "shap_prob_approx": 0.0081
         },
         {
+          "feature": "diff_roll_pts",
+          "label": "18-Game Scoring Diff (PPG)",
+          "feature_value": -0.5556,
+          "z_score": -0.0567,
+          "shap_log_odds": -0.02556,
+          "shap_prob_approx": -0.0063
+        },
+        {
           "feature": "diff_is_b2b",
           "label": "Back-to-Back Diff",
           "feature_value": 0,
           "z_score": 0.0726,
           "shap_log_odds": 0.02232,
           "shap_prob_approx": 0.0055
-        },
-        {
-          "feature": "diff_roll_pts",
-          "label": "18-Game Scoring Diff (PPG)",
-          "feature_value": -0.5556,
-          "z_score": -0.0567,
-          "shap_log_odds": -0.0222,
-          "shap_prob_approx": -0.0055
         },
         {
           "feature": "diff_roll_ast",

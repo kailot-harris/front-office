@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "game_id": "401910378",
-  "generated_at": "2026-12-18T08:09:04Z",
+  "generated_at": "2026-12-18T14:11:31Z",
   "data": {
     "projection_basis": "primary_ensemble",
     "predicted_margin": 4.98,
@@ -23,8 +23,8 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": -0.12,
-        "detail": "20% Shot/Fatigue blend (NYK +4.08 vs TOR +4.70)"
+        "points": -0.13,
+        "detail": "20% Shot/Fatigue blend (NYK +4.07 vs TOR +4.70)"
       },
       {
         "key": "embeddings",
@@ -43,6 +43,12 @@
         "label": "Schedule & travel",
         "points": 1.99,
         "detail": "TOR fatigue 1.99 minus NYK fatigue 0.00"
+      },
+      {
+        "key": "rounding",
+        "label": "Component rounding",
+        "points": 0.01,
+        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,
