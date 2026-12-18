@@ -216,8 +216,12 @@ describe('projectionScore and the per-position outlier rule', () => {
     expect(d.z).toBe(luka.proj_pra_z_position);
     expect(d.leaguePercentile).toBe(luka.proj_pra_percentile_league);
     const lines = standardScoreLines(d);
+    const guardPeers = projBlock.stats.proj_pra.peer_groups.position?.G;
+    expect(guardPeers).toBeGreaterThan(0);
     expect(lines[0]).toBe(`${luka.proj_pra!.toFixed(1)} points + rebounds + assists per game (projected)`);
-    expect(lines[1]).toMatch(/^Projected: higher than \d+% of guards \(164 qualified, 2026-27\)\.$/);
+    expect(lines[1]).toMatch(
+      new RegExp(`^Projected: higher than \\d+% of guards \\(${guardPeers} qualified, ${projBlock.season}\\)\\.$`),
+    );
     expect(lines).toContain('A projection from the model, so no sample minimum applies.');
   });
 

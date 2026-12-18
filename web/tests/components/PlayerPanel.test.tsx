@@ -178,9 +178,13 @@ describe('PlayerPanelBody', () => {
       expect(cell).toHaveAttribute('data-state', 'ranked');
       expect(cell).toHaveTextContent('projected');
     }
+    const guardPeers = scores.stats.proj_pra.peer_groups.position?.G;
+    expect(guardPeers).toBeGreaterThan(0);
     const pra = within(table).getByTestId('player-panel-proj_pra-tooltip');
     expect(pra).toHaveTextContent(`${luka.proj_pra!.toFixed(1)} points + rebounds + assists per game (projected)`);
-    expect(pra).toHaveTextContent(/Projected: higher than \d+% of guards \(164 qualified, 2026-27\)\./);
+    expect(pra).toHaveTextContent(
+      new RegExp(`Projected: higher than \\d+% of guards \\(${guardPeers} qualified, ${scores.season}\\)\\.`),
+    );
     // Luka's projected PRA is a per-position outlier in the published file.
     expect(within(table).getByTestId('player-panel-proj_pra').querySelector('[data-testid="outlier-marker"]')).toHaveAttribute(
       'aria-label',

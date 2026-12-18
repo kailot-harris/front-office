@@ -106,8 +106,12 @@ describe('PlayersClient renders', () => {
     expect(cell).toHaveAttribute('data-state', 'ranked');
     expect(cell).toHaveTextContent(luka.proj_pra!.toFixed(1));
     expect(cell).toHaveTextContent('projected');
+    const guardPeers = scores.stats.proj_pra.peer_groups.position?.G;
+    expect(guardPeers).toBeGreaterThan(0);
     const tip = within(table).getByTestId('players-pra-tooltip');
-    expect(tip).toHaveTextContent(/^.*\(projected\)Projected: higher than \d+% of guards \(164 qualified, 2026-27\)\./);
+    expect(tip).toHaveTextContent(
+      new RegExp(`^.*\\(projected\\)Projected: higher than \\d+% of guards \\(${guardPeers} qualified, ${scores.season}\\)\\.`),
+    );
     expect(tip).toHaveTextContent('(square-root scale)');
     expect(tip).toHaveTextContent('League: ');
   });
