@@ -157,6 +157,16 @@ export const TeamProjectionSchema = z
     make_ds_prob: prob,
     make_lcs_prob: prob,
     win_pennant_prob: prob,
+    team_rgs_percentile_league: num.nullable().optional(),
+    team_rgs_z_league: num.nullable().optional(),
+    team_woba_pooled_percentile_league: num.nullable().optional(),
+    team_woba_pooled_z_league: num.nullable().optional(),
+    team_xfip_pooled_percentile_league: num.nullable().optional(),
+    team_xfip_pooled_z_league: num.nullable().optional(),
+    run_differential_percentile_league: num.nullable().optional(),
+    run_differential_z_league: num.nullable().optional(),
+    luck_wins_percentile_league: num.nullable().optional(),
+    luck_wins_z_league: num.nullable().optional(),
   })
   .strict();
 

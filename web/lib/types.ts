@@ -73,6 +73,16 @@ export interface TeamProjection {
   make_ds_prob: number;
   make_lcs_prob: number;
   win_pennant_prob: number;
+  team_rgs_percentile_league?: number | null;
+  team_rgs_z_league?: number | null;
+  team_woba_pooled_percentile_league?: number | null;
+  team_woba_pooled_z_league?: number | null;
+  team_xfip_pooled_percentile_league?: number | null;
+  team_xfip_pooled_z_league?: number | null;
+  run_differential_percentile_league?: number | null;
+  run_differential_z_league?: number | null;
+  luck_wins_percentile_league?: number | null;
+  luck_wins_z_league?: number | null;
 }
 
 export interface PlayerProjection {

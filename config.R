@@ -403,6 +403,7 @@ WEB_JSON_PLAYER_LEADERS              <- file.path(WEB_DATA_DIR, "player_leaders.
 # top-level array, so the block sits beside it; front-office#385). Written by
 # tools/export_web_data.R right after the projections file.
 WEB_JSON_PROJECTIONS_SEASON_PLAYERS_SS <- file.path(WEB_DATA_DIR, "projections_season_players.standard_scores.json")
+WEB_JSON_PROJECTIONS_SEASON_TEAMS_SS   <- file.path(WEB_DATA_DIR, "projections_season_teams.standard_scores.json")
 # Per-variant grading for /variants (Plan C, MLB-Analytics#186), written by tools/export_web_data.R
 WEB_JSON_VARIANT_COMPARISON          <- file.path(WEB_DATA_DIR, "variant_comparison.json")
 # Forecast ledger (Four-Model Scoreboard, MLB-Analytics#217 / front-office#297),
@@ -591,7 +592,8 @@ WEB_DATA_SEASON_FILES <- setdiff(c(
     WEB_JSON_STATCAST_SPATIAL_ANALYTICS,
     WEB_JSON_WORLD_SERIES,
     WEB_JSON_ROTATION_BULLPEN,
-    WEB_JSON_PROJECTIONS_SEASON_PLAYERS_SS
+    WEB_JSON_PROJECTIONS_SEASON_PLAYERS_SS,
+    WEB_JSON_PROJECTIONS_SEASON_TEAMS_SS
   )),
   "visual_media_index.json"
 ), WEB_DATA_CROSS_SEASON_FILES)

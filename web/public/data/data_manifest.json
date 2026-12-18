@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "sport": "mlb",
-  "generated_at": "2026-12-18T12:01:06Z",
+  "generated_at": "2026-12-18T13:15:03Z",
   "schedule_through_date": "2026-10-24",
   "datasets": [
     {
@@ -264,9 +264,9 @@
     },
     {
       "file": "projections_season_teams.json",
-      "generated_at": "2026-12-16T19:55:08Z",
+      "generated_at": "2026-12-18T13:14:40Z",
       "stamp_source": "manifest:content_hash",
-      "content_sha256": "9968a4f007cd0ff50cab3af62411d39f54104e040c57679c4a88f441e69ec3f9",
+      "content_sha256": "0197a999acaaf99f27b4a6b09161ce118aa91654b59ff74ac45d19905963231c",
       "through_date": null,
       "through_date_source": "not_game_dated",
       "description": "Team season projections from the season simulation: projected wins, playoff and title chances (Season Standings page).",
@@ -277,8 +277,26 @@
       "lifecycle": "season_final",
       "season": 2026,
       "final_through_date": "2026-10-28",
-      "frozen_sha256": "429f6738d6196f008a0150fc2c2a66b5c09af8eb3f4c57f5f08a7ba111e336bf",
-      "frozen_at": "2026-12-16T19:55:02Z"
+      "frozen_sha256": "0b61ac4d9f4e032287cb70d28d78af7f05f9a3618155502abd824ba4f5d57244",
+      "frozen_at": "2026-12-18T13:14:34Z"
+    },
+    {
+      "file": "projections_season_teams.standard_scores.json",
+      "generated_at": "2026-12-18T13:14:40Z",
+      "stamp_source": "manifest:content_hash",
+      "content_sha256": "5e278b5cb592ed04138b8ea9bc3a8be233e85ae6f1906222293e5f80d83bf5d9",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "description": "Percentile and z-score metadata for the team season projections (ZS-1 sidecar, front-office#479).",
+      "coverage_note": "percentile and z-score metadata for the team projection table; no game dates in content",
+      "static": false,
+      "static_reason": null,
+      "builder": "tools/write_data_manifest.R",
+      "lifecycle": "season_final",
+      "season": 2026,
+      "final_through_date": "2026-10-28",
+      "frozen_sha256": "74872e8a6e4efc480fcf2304a94be1e431b4a1942a1f747ce81b3b2f4b490f28",
+      "frozen_at": "2026-12-18T13:14:34Z"
     },
     {
       "file": "rotation_bullpen.json",
