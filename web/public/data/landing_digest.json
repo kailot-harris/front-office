@@ -1,35 +1,35 @@
 {
   "schema_version": 1,
   "sport": "nfl",
-  "generated_at": "2026-12-17T23:09:00Z",
-  "slate_date": "2026-12-17",
+  "generated_at": "2026-12-18T07:39:04Z",
+  "slate_date": "2026-12-18",
   "season_state": "regular",
   "next_milestone": {
     "label": "Final regular-season games",
     "date": "2027-01-10"
   },
-  "today": [
+  "today": [],
+  "yesterday": [
     {
       "game_id": "2026_15_SF_LAC",
       "start_time_utc": "2026-12-18T01:15:00Z",
       "home": "LAC",
       "away": "SF",
-      "status": "scheduled",
+      "status": "final",
       "home_win_prob": 0.258,
       "away_win_prob": 0.742,
       "prediction_status": "available",
-      "home_score": null,
-      "away_score": null,
-      "final": false,
+      "home_score": 21,
+      "away_score": 31,
+      "final": true,
       "predicted_winner": "SF",
-      "hit": null
+      "hit": true
     }
   ],
-  "yesterday": [],
   "record": {
     "season": {
-      "hits": 129,
-      "games": 205,
+      "hits": 130,
+      "games": 206,
       "excluded": 3
     },
     "last_7": {
@@ -57,8 +57,8 @@
       "lo": 0.7,
       "hi": 0.8,
       "predicted_mean": 0.738,
-      "actual_rate": 0.912,
-      "games": 34
+      "actual_rate": 0.914,
+      "games": 35
     },
     {
       "lo": 0.8,
@@ -184,5 +184,6 @@
         ]
       }
     }
-  }
+  },
+  "today_pending": true
 }
