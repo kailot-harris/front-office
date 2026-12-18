@@ -1,0 +1,90 @@
+{
+  "skill": "stat-study v1.2",
+  "issue": 547,
+  "seed": 547,
+  "holdout_season": "2026-27",
+  "scored_once": true,
+  "n_games": 320,
+  "n_dates": 46,
+  "date_range": ["2026-10-27", "2026-12-16"],
+  "injury_snapshot_date_coverage": "46/46",
+  "frozen_beta_rep_pts": 0.0432,
+  "poison_test_2027_passed": true,
+  "point_estimates": [
+    {
+      "arm": "pit_baseline",
+      "brier": 0.218012,
+      "log_loss": 0.628866,
+      "acc": 0.64375,
+      "auc": 0.719297,
+      "cal_intercept": -0.165754,
+      "cal_slope": 0.804898
+    },
+    {
+      "arm": "pit_plus_8am_report",
+      "brier": 0.214309,
+      "log_loss": 0.620174,
+      "acc": 0.665625,
+      "auc": 0.726484,
+      "cal_intercept": -0.171366,
+      "cal_slope": 0.853802
+    },
+    {
+      "arm": "prod_logged_pregame",
+      "brier": 0.227123,
+      "log_loss": 0.64826,
+      "acc": 0.64375,
+      "auc": 0.695645,
+      "cal_intercept": -0.218849,
+      "cal_slope": 0.721876
+    },
+    {
+      "arm": "prod_plus_8am_report",
+      "brier": 0.223757,
+      "log_loss": 0.638445,
+      "acc": 0.65,
+      "auc": 0.700117,
+      "cal_intercept": -0.240091,
+      "cal_slope": 0.810892
+    }
+  ],
+  "pairwise_comparisons": [
+    {
+      "comparison": "pit_plus_8am_report minus pit_baseline",
+      "brier_diff": -0.003703,
+      "brier_lo": -0.007261,
+      "brier_hi": -0.000108,
+      "ll_diff": -0.008692,
+      "ll_lo": -0.017412,
+      "ll_hi": -0.000153,
+      "acc_diff": 0.021875,
+      "acc_lo": 0,
+      "acc_hi": 0.044524
+    },
+    {
+      "comparison": "prod_plus_8am_report minus prod_logged_pregame",
+      "brier_diff": -0.003366,
+      "brier_lo": -0.007568,
+      "brier_hi": 0.000862,
+      "ll_diff": -0.009815,
+      "ll_lo": -0.019466,
+      "ll_hi": 0.000398,
+      "acc_diff": 0.00625,
+      "acc_lo": -0.020061,
+      "acc_hi": 0.034703
+    }
+  ],
+  "bt515_overlap_reconciliation": [
+    {
+      "n_overlap": 288,
+      "brier_prod_weekly": 0.227618,
+      "brier_prod_plus_rep": 0.224294,
+      "brier_bt515_A": 0.230473,
+      "brier_bt515_B": 0.231343,
+      "ll_prod_weekly": 0.650166,
+      "ll_prod_plus_rep": 0.640693,
+      "ll_bt515_A": 0.657504,
+      "ll_bt515_B": 0.658179
+    }
+  ]
+}

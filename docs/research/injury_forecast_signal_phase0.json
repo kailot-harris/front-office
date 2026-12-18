@@ -1,0 +1,117 @@
+{
+  "skill": "stat-study v1.2",
+  "issue": 547,
+  "seed": 547,
+  "run_at": "2026-12-18T00:23:17Z",
+  "exhibition_teams_dropped": [
+    {
+      "season": 2024,
+      "team_id": 31,
+      "team_short_display_name": "EAST",
+      "home_games": 1
+    },
+    {
+      "season": 2025,
+      "team_id": 130579,
+      "team_short_display_name": "Team Chuck",
+      "home_games": 2
+    },
+    {
+      "season": 2025,
+      "team_id": 130580,
+      "team_short_display_name": "Team Shaq",
+      "home_games": 1
+    },
+    {
+      "season": 2026,
+      "team_id": 132374,
+      "team_short_display_name": "Team Stars",
+      "home_games": 1
+    },
+    {
+      "season": 2026,
+      "team_id": 132375,
+      "team_short_display_name": "Team Stripes",
+      "home_games": 3
+    },
+    {
+      "season": 2027,
+      "team_id": 7,
+      "team_short_display_name": "Nuggets",
+      "home_games": 9
+    }
+  ],
+  "duplicate_game_ids_in_box_scores": 0,
+  "r3_coverage_by_season": [
+    {
+      "season": 2025,
+      "reg_games": 1321,
+      "games_with_r3": 1231,
+      "games_both_teams": 1231,
+      "games_missing_r3": 90,
+      "median_players_per_game": 25,
+      "min_players_per_game": 17,
+      "na_p_rows": 0
+    },
+    {
+      "season": 2026,
+      "reg_games": 1322,
+      "games_with_r3": 1231,
+      "games_both_teams": 1231,
+      "games_missing_r3": 91,
+      "median_players_per_game": 24,
+      "min_players_per_game": 16,
+      "na_p_rows": 0
+    }
+  ],
+  "risk_set_vs_absence_table": [
+    {
+      "season": 2025,
+      "abs_table_rows": 40042,
+      "abs_table_games": 1234,
+      "r3_rows": 30220,
+      "r3_games": 1231,
+      "r3_share_of_rows": 0.7547
+    },
+    {
+      "season": 2026,
+      "abs_table_rows": 39458,
+      "abs_table_games": 1235,
+      "r3_rows": 29927,
+      "r3_games": 1231,
+      "r3_share_of_rows": 0.7585
+    }
+  ],
+  "plog_hist_provenance": [
+    {
+      "season": 2025,
+      "log_source": "BACKTEST_SEEDED",
+      "status": "RESOLVED",
+      "n": 1315
+    },
+    {
+      "season": 2026,
+      "log_source": "BACKTEST_SEEDED",
+      "status": "RESOLVED",
+      "n": 1316
+    }
+  ],
+  "report_coverage": {
+    "rep_2025_rows": 19481,
+    "rep_2025_dates": 323,
+    "rep_2026_rows": 9973,
+    "rep_2026_dates": 165,
+    "run1_2026_cols": ["run", "outcome", "fold", "athlete_id", "game_id", "y", "base_rate", "p", "grp", "p_rule", "p_report"]
+  },
+  "holdout_2026_27_counts_only": {
+    "total_rows": 439,
+    "resolved_logged_pregame": 386,
+    "resolved_preweek": 9,
+    "pending_rows": 44,
+    "date_min": "2026-10-20",
+    "date_max_resolved": "2026-12-16",
+    "has_component_snapshots": 220,
+    "bt515_exists": true,
+    "bt515_rows": 364
+  }
+}
