@@ -2,7 +2,6 @@
  * Freshness and source line for data pages (front-office#267, humanity rubric D4).
  *
  *   Updated 2026-12-08 · Source: ESPN via hoopR
- *   Updated 2026-12-08 · Source: ESPN via hoopR · 2 days old, a daily update was missed
  *
  * Framework-free ES module with no imports (like liveBudget.js), so the plain-HTML landing page
  * could load it too. Types live in freshness.d.ts beside this file. The React line is
@@ -103,10 +102,4 @@ export function describeAge(ageHours) {
   }
   const d = Math.floor(ageHours / 24);
   return `${d} days old`;
-}
-
-/** The note shown after the source when the data is stale. */
-export function staleNote(ageHours) {
-  const age = describeAge(ageHours);
-  return age ? `${age}, a daily update was missed` : null;
 }
