@@ -24,6 +24,11 @@
 #   Rscript tools/export_landing_digest.R
 # ==============================================================================
 
+# Atomic writes (MLB-Analytics#292). config.R loads them; this file is also
+# sourced without config.R (tools/refresh_live_results.R, tests), from the repo
+# root.
+if (!exists("write_atomic", mode = "function")) source(file.path("R", "atomic_write.R"))
+
 LD_SCHEMA_VERSION <- 1L
 LD_SPORT          <- "mlb"
 LD_FILE           <- "landing_digest.json"
@@ -287,10 +292,33 @@ ld_update_history <- function(hist, date, teams, values, metric = LD_METRIC,
   hist
 }
 
-ld_write_history <- function(hist, path = LD_HISTORY_PATH) {
-  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
-  utils::write.csv(hist, path, row.names = FALSE, quote = FALSE)
-  invisible(path)
+#' How many of the existing file's rows the new file must still hold: those
+#' dated on or after the new file's newest date minus keep_days, the same cutoff
+#' ld_update_history() prunes with. Older rows are dropped on purpose and do not
+#' count. (The new file's own oldest date is not used: a file cut down to the
+#' newest day would then pass.) A new file with no dated rows must hold all of
+#' the old rows.
+ld_history_rows_to_keep <- function(old, new, keep_days = LD_HISTORY_KEEP_DAYS) {
+  new_dates <- as.Date(new$date, optional = TRUE)
+  new_dates <- new_dates[!is.na(new_dates)]
+  if (!length(new_dates)) return(nrow(old))
+  old_dates <- as.Date(old$date, optional = TRUE)
+  if (anyNA(old_dates)) stop("the existing history has a row without a valid date", call. = FALSE)
+  sum(old_dates >= max(new_dates) - keep_days)
+}
+
+#' Write data/history/ratings_history.csv atomically and append-only
+#' (MLB-Analytics#292). Refuses, leaving the file unchanged, when the new file
+#' would hold fewer rows than the existing one has inside the kept window
+#' (newest date minus keep_days), or when the existing file cannot be read
+#' (restore it from the backup or git; never delete it, which would make the
+#' next run backfill it from today's Elo). `writer(df, tmp)` is a test seam.
+ld_write_history <- function(hist, path = LD_HISTORY_PATH,
+                             writer = function(df, tmp) utils::write.csv(df, tmp, row.names = FALSE, quote = FALSE),
+                             keep_days = LD_HISTORY_KEEP_DAYS) {
+  write_csv_atomic(hist, path, append_only = TRUE,
+                   count_old_rows = function(old, new) ld_history_rows_to_keep(old, new, keep_days),
+                   writer = writer)
 }
 
 #' One-time backfill from the Elo engine's per-game history: each team's
@@ -409,7 +437,7 @@ run_landing_digest_export <- function(season = MLB_CURRENT_SEASON,
 
   digest <- build_landing_digest(schedule, log, hist, monitor, now = now, slate_date = slate_date)
   out <- file.path(data_dir, LD_FILE)
-  writeLines(ld_to_json(digest), out, useBytes = TRUE)
+  write_lines_atomic(ld_to_json(digest), out, useBytes = TRUE)
   message(sprintf("landing digest: %s (%s, today=%d, yesterday=%d, history rows=%d)",
                   out, digest$season_state, length(digest$today), length(digest$yesterday),
                   nrow(hist)))

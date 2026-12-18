@@ -30,6 +30,7 @@
 # ==============================================================================
 
 if (!exists("WEB_JSON_ROTATION_BULLPEN") || !exists("ROTATION_BULLPEN_SEASON")) source("config.R")
+if (!exists("write_atomic", mode = "function")) source(file.path("R", "atomic_write.R"))
 if (!exists("log_warn", mode = "function")) {
   log_warn <- function(msg, ...) message("[WARN] ", msg)
 }
@@ -404,12 +405,11 @@ build_rotation_bullpen <- function(pitching, lineup, fg, team_names, season, gen
   )
 }
 
+# Atomic write through the shared helper R/atomic_write.R (MLB-Analytics#292); a
+# failed write or rename stops the stage and leaves the published file as it was.
 rb_write_payload <- function(payload, path) {
-  dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)
-  tmp <- paste0(path, ".tmp")
-  writeLines(jsonlite::toJSON(payload, auto_unbox = TRUE, null = "null", pretty = TRUE, digits = NA),
-             tmp, useBytes = TRUE)
-  file.rename(tmp, path)
+  write_lines_atomic(jsonlite::toJSON(payload, auto_unbox = TRUE, null = "null", pretty = TRUE, digits = NA),
+                     path, useBytes = TRUE)
 }
 
 # ------------------------------------------------------------------------------
