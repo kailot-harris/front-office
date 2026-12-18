@@ -59,11 +59,10 @@ test('a date-only stamp is measured from the end of that day', () => {
   assert.equal(f.freshnessState({ generatedAt: '2026-12-04', nowMs: day + 51 * H }).stale, true);
 });
 
-test('describeAge and staleNote', () => {
+test('describeAge (internal age helper) and no visitor staleNote', () => {
   assert.equal(f.describeAge(27.9), '27 hours old');
   assert.equal(f.describeAge(1), '1 hour old');
   assert.equal(f.describeAge(56.4), '2 days old');
   assert.equal(f.describeAge(null), null);
-  assert.equal(f.staleNote(56.4), '2 days old, a daily update was missed');
-  assert.equal(f.staleNote(undefined), null);
+  assert.equal(f.staleNote, undefined);
 });
