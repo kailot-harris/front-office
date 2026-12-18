@@ -149,3 +149,43 @@ describe('DiagnosticsClient headline cards', () => {
     expect(screen.getByText(/nothing to classify/)).toBeInTheDocument();
   });
 });
+
+describe('DiagnosticsClient cadence split (#515 Q4)', () => {
+  it('auto-hides the cadence split when cadenceSplit is null or has 0 game-day rows', () => {
+    const { rerender } = render(<DiagnosticsClient diagnostics={diagnostics({ cadenceSplit: null })} />);
+    expect(screen.queryByTestId('diagnostics-cadence-split')).toBeNull();
+
+    rerender(
+      <DiagnosticsClient
+        diagnostics={diagnostics({
+          cadenceSplit: {
+            cutoverDate: '2027-01-15',
+            weekly: { games: 120, overallAccuracy: 0.625, brierScore: 0.228, logLoss: 0.651 },
+            gameDay: { games: 0, overallAccuracy: 0, brierScore: 0, logLoss: 0 },
+          },
+        })}
+      />,
+    );
+    expect(screen.queryByTestId('diagnostics-cadence-split')).toBeNull();
+  });
+
+  it('renders both weekly and game-day cadence summaries when post-cutover rows exist', () => {
+    render(
+      <DiagnosticsClient
+        diagnostics={diagnostics({
+          cadenceSplit: {
+            cutoverDate: '2027-01-15',
+            weekly: { games: 90, overallAccuracy: 0.611, brierScore: 0.231, logLoss: 0.658 },
+            gameDay: { games: 30, overallAccuracy: 0.667, brierScore: 0.219, logLoss: 0.632 },
+          },
+        })}
+      />,
+    );
+
+    const block = screen.getByTestId('diagnostics-cadence-split');
+    expect(block).toBeInTheDocument();
+    expect(block).toHaveTextContent('Logging cadence switched to game-day on 2027-01-15');
+    expect(block).toHaveTextContent('Weekly cadence (before 2027-01-15): 61.1% (90 games · Brier 0.231)');
+    expect(block).toHaveTextContent('Game-day cadence (from 2027-01-15): 66.7% (30 games · Brier 0.219)');
+  });
+});

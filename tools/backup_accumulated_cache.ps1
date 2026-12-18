@@ -87,6 +87,9 @@ param(
     [int]$Keep = 30,
     # Source of the data/history copy. Default: <repo>\data\history.
     [string]$HistoryDir,
+    # Source of the #515 shadow forecast copy. Default: $env:NBA_SHADOW_DIR,
+    # else <workspace>\shadow_forecast\nba. Skipped cleanly when absent.
+    [string]$ShadowDir,
     # Rscript used to count the prediction log's rows. Default: found as
     # schedule_daily.bat finds it. A path that does not run means "no Rscript".
     [string]$RscriptPath
@@ -329,6 +332,68 @@ try {
         }
         catch {
             Write-BackupLine "[WARN] backup_accumulated_cache: data/history backup failed: $($_.Exception.Message.TrimEnd('.')). The run continues."
+        }
+    }
+
+    # Shadow forecast records (NBA_analytics#515). Read-only copy of games.csv
+    # and records/*.json when the shadow folder exists; skipped silently on
+    # machines/CI where it is absent.
+    $shadowRoot = if ($ShadowDir) { $ShadowDir }
+                  elseif ($env:NBA_SHADOW_DIR) { $env:NBA_SHADOW_DIR }
+                  else { Join-Path (Split-Path -Parent (Split-Path -Parent $PSScriptRoot)) 'shadow_forecast\nba' }
+    if ($shadowRoot -and (Test-Path -LiteralPath $shadowRoot -PathType Container)) {
+        try {
+            $shadowSrc = @()
+            $gamesCsv = Join-Path $shadowRoot 'games.csv'
+            if (Test-Path -LiteralPath $gamesCsv -PathType Leaf) {
+                $gItem = Get-Item -LiteralPath $gamesCsv -Force
+                if (-not ($gItem.Attributes -band [System.IO.FileAttributes]::ReparsePoint)) {
+                    $shadowSrc += [pscustomobject]@{ File = $gItem; Rel = 'games.csv' }
+                }
+            }
+            $recDir = Join-Path $shadowRoot 'records'
+            if (Test-Path -LiteralPath $recDir -PathType Container) {
+                $recDirItem = Get-Item -LiteralPath $recDir -Force
+                if (-not ($recDirItem.Attributes -band [System.IO.FileAttributes]::ReparsePoint)) {
+                    foreach ($rf in @(Get-ChildItem -LiteralPath $recDir -File -Filter '*.json' -Force |
+                        Where-Object { -not ($_.Attributes -band [System.IO.FileAttributes]::ReparsePoint) })) {
+                        $shadowSrc += [pscustomobject]@{ File = $rf; Rel = (Join-Path 'records' $rf.Name) }
+                    }
+                }
+            }
+            if ($shadowSrc.Count -gt 0) {
+                $shadowDest = Join-Path $dest 'shadow_forecast'
+                New-Item -ItemType Directory -Force -Path $shadowDest | Out-Null
+                $shadowMarker = Join-Path $dest $MarkerName
+                if (-not (Test-Path -LiteralPath $shadowMarker)) {
+                    Set-Content -LiteralPath $shadowMarker -Value 'Created by NBA tools/backup_accumulated_cache.ps1. Retention may delete this folder.' -Encoding ASCII
+                }
+                $shOk = 0
+                $shBad = @()
+                foreach ($entry in $shadowSrc) {
+                    $sf = $entry.File
+                    $st = Join-Path $shadowDest $entry.Rel
+                    $stParent = Split-Path -Parent $st
+                    if (-not (Test-Path -LiteralPath $stParent -PathType Container)) {
+                        New-Item -ItemType Directory -Force -Path $stParent | Out-Null
+                    }
+                    $why = Get-BadSourceReason $sf
+                    if (-not $why) { $why = Get-ShrinkReason $sf $st }
+                    if ($why) {
+                        Write-BackupLine "[WARN] backup_accumulated_cache: skipped shadow file $($entry.Rel): $why."
+                        continue
+                    }
+                    Copy-Item -LiteralPath $sf.FullName -Destination $st -Force -ErrorAction Stop
+                    if ((Get-FileHash -LiteralPath $sf.FullName -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $st -Algorithm SHA256).Hash) { $shBad += $entry.Rel } else { $shOk++ }
+                }
+                if ($shBad.Count -gt 0) {
+                    Write-BackupLine "[WARN] backup_accumulated_cache: SHA-256 mismatch after copy for shadow files: $($shBad -join ', ')"
+                }
+                Write-BackupLine ("[BACKUP] {0} shadow_forecast files copied to {1}" -f $shOk, $shadowDest)
+            }
+        }
+        catch {
+            Write-BackupLine "[WARN] backup_accumulated_cache: shadow_forecast backup failed: $($_.Exception.Message.TrimEnd('.')). The run continues."
         }
     }
 

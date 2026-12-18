@@ -27,8 +27,8 @@ export default function MatchupsMethodologyPage() {
         <p>
           Every game of the {seasonLabel} season, and only that season, grouped into weekly slates.
           Past weeks show the final score next to the model&rsquo;s pre-game forecast and whether it
-          was correct. The active week&rsquo;s projections are made right before tip-off, and they are
-          the only numbers on this page scored for accuracy. Upcoming weeks show a pending projection
+          was correct. Each game&rsquo;s graded pre-game forecast is locked before tip-off, and only
+          logged pre-game forecasts are scored for accuracy. Upcoming weeks show a pending projection
           with no result yet. The projection basis below says which model produced each game&rsquo;s
           number.
         </p>

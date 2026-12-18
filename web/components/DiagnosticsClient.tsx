@@ -164,6 +164,10 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({ diagnostic
 
   const backtest = diagnostics.historicalBacktest;
   const rowCounts = diagnostics.rowCounts;
+  const cadenceSplit =
+    diagnostics.cadenceSplit?.gameDay && diagnostics.cadenceSplit.gameDay.games > 0
+      ? diagnostics.cadenceSplit
+      : null;
   // Same report the ClassificationPanel at the foot of the page renders, so the
   // card and the panel can never disagree about the same four counts.
   const classification = diagnostics.genuineForecast?.classification ?? diagnostics.classification;
@@ -199,6 +203,38 @@ export const DiagnosticsClient: React.FC<DiagnosticsClientProps> = ({ diagnostic
             {diagnostics.totalResolvedGames.toLocaleString()} graded pre-game forecasts (Brier score{' '}
             {diagnostics.brierScore.toFixed(3)}, where 0.25 is a coin flip).
           </p>
+          {cadenceSplit && cadenceSplit.gameDay && (
+            <div
+              className="pt-2 border-t border-slate-800/80 space-y-1.5 text-xs text-slate-400"
+              data-testid="diagnostics-cadence-split"
+            >
+              <p>
+                Logging cadence switched to game-day on{' '}
+                <span className="text-slate-200 font-mono">{cadenceSplit.cutoverDate}</span>; pre- and post-cutover
+                accuracy are not like-for-like.
+              </p>
+              <div className="flex flex-wrap gap-x-6 gap-y-1 font-mono tabular-nums">
+                {cadenceSplit.weekly && cadenceSplit.weekly.games > 0 && (
+                  <span>
+                    <span className="text-slate-300">Weekly cadence (before {cadenceSplit.cutoverDate}):</span>{' '}
+                    <span className="text-white font-semibold">
+                      {(cadenceSplit.weekly.overallAccuracy * 100).toFixed(1)}%
+                    </span>{' '}
+                    ({cadenceSplit.weekly.games.toLocaleString()} games · Brier{' '}
+                    {cadenceSplit.weekly.brierScore.toFixed(3)})
+                  </span>
+                )}
+                <span>
+                  <span className="text-slate-300">Game-day cadence (from {cadenceSplit.cutoverDate}):</span>{' '}
+                  <span className="text-white font-semibold">
+                    {(cadenceSplit.gameDay.overallAccuracy * 100).toFixed(1)}%
+                  </span>{' '}
+                  ({cadenceSplit.gameDay.games.toLocaleString()} games · Brier{' '}
+                  {cadenceSplit.gameDay.brierScore.toFixed(3)})
+                </span>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Fourth card: the same confusion matrix the panel at the foot of the
