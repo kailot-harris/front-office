@@ -17,6 +17,12 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  classifyPublishedWriter,
+  stripRCommentsPreserveLines,
+  PUBLISHED_TARGET_RE,
+  WRITER_CALL_RE,
+} from './check_fabrication_idioms.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(__dirname, '..');
@@ -373,6 +379,270 @@ test('excluded file requires concrete allowlist justification and passes when ju
     assert.match(res.output, /\[EXCLUDED\] nba\/tests\/test_mock_writer\.R/);
     assert.match(res.output, /1 excluded/);
   }, validJustAllowlist);
+});
+
+// ---------------------------------------------------------------------------
+// published_writer is decided by the write TARGET (front-office#492)
+// ---------------------------------------------------------------------------
+
+/** Runs the guard on one R file (plus a clean build_ floor file) and reports whether it was scanned. */
+function scanOneFile(relPath, lines) {
+  let result;
+  withTempWorkspace(
+    { 'nba/build_ok.R': 'x <- 1 + 1\n', [relPath]: `${lines.join('\n')}\n` },
+    (root, allowPath) => {
+      const res = runGuard({ rootDir: root, allowlistPath: allowPath });
+      const esc = relPath.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
+      result = {
+        ...res,
+        scanned: new RegExp(`\\[SCAN\\] ${esc} \\(reasons: published_writer\\)`).test(res.output),
+      };
+    }
+  );
+  return result;
+}
+
+function assertNotScanned(relPath, lines) {
+  const res = scanOneFile(relPath, lines);
+  assert.equal(res.scanned, false, `expected ${relPath} not to be scanned:\n${res.output}`);
+  assert.equal(res.status, 0, `expected pass:\n${res.output}`);
+}
+
+function assertScannedAndFails(relPath, lines) {
+  const res = scanOneFile(relPath, lines);
+  assert.equal(res.scanned, true, `expected ${relPath} to be scanned as published_writer:\n${res.output}`);
+  assert.equal(res.status, 1, `expected the RNG call to fail:\n${res.output}`);
+  assert.match(res.output, /\[unreviewed_rng\]/);
+}
+
+test('reader-only script naming the published folder is not scanned', () => {
+  assertNotScanned('nba/tools/reader_only.R', [
+    'led <- jsonlite::fromJSON("web/public/data/forecast_ledger.json")',
+    'if (file.exists(file.path(WEB_DATA_DIR, "teams.json"))) x <- readRDS("cache/a.rds")',
+    'boot <- sample(nrow(led), replace = TRUE)',
+    'print(mean(boot))',
+  ]);
+});
+
+test('script that reads the ledger and writes elsewhere is not scanned', () => {
+  assertNotScanned('nba/tools/ledger_study.R', [
+    'LEDGER_PATH <- Sys.getenv("X_LEDGER", file.path("..", "..", "web", "public", "data", "forecast_ledger.json"))',
+    'OUT <- file.path("docs", "research")',
+    'led <- jsonlite::fromJSON(LEDGER_PATH, simplifyVector = TRUE)',
+    'res <- list(boot = sample(10, replace = TRUE), ledger = list(file = LEDGER_PATH, md5 = unname(tools::md5sum(LEDGER_PATH))))',
+    'jsonlite::write_json(res, file.path(OUT, "ledger_study.json"))',
+    'saveRDS(res, file.path("cache", "ledger_study.rds"))',
+    'writeLines("done")',
+  ]);
+});
+
+test('direct writer to the published folder is scanned and fails on RNG', () => {
+  assertScannedAndFails('nba/tools/direct_writer.R', [
+    'x <- sample(10)',
+    'saveRDS(x, "web/public/data/direct.rds")',
+  ]);
+});
+
+test('writer through one variable hop is scanned', () => {
+  assertScannedAndFails('nba/tools/one_hop.R', [
+    'out <- "web/public/data/one_hop.json"',
+    'writeLines(jsonlite::toJSON(list(x = runif(3))), out)',
+  ]);
+});
+
+test('writer through two variable hops is scanned', () => {
+  assertScannedAndFails('nba/tools/two_hops.R', [
+    'base <- file.path("web", "public", "data")',
+    'games_dir <- file.path(base, "games")',
+    'target <- file.path(games_dir, "g1.json")',
+    'jsonlite::write_json(list(x = rnorm(3)), path = target)',
+  ]);
+});
+
+test('file.path(WEB_DATA_DIR, ...) writer is scanned', () => {
+  assertScannedAndFails('nba/tools/web_data_dir_writer.R', [
+    'payload <- list(x = sample(5))',
+    'jsonlite::write_json(payload, file.path(WEB_DATA_DIR, "board.json"))',
+  ]);
+});
+
+test('unresolvable writer target in a file naming the folder is scanned (fail closed)', () => {
+  assertScannedAndFails('nba/tools/unresolved_target.R', [
+    'led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, "forecast_ledger.json"))',
+    'out_dir <- resolve_output_dir()',
+    'jsonlite::write_json(list(x = sample(3)), file.path(out_dir, "a.json"))',
+  ]);
+  assertScannedAndFails('nba/tools/unresolved_param.R', [
+    'led <- jsonlite::fromJSON("web/public/data/forecast_ledger.json")',
+    'save_it <- function(x, path) saveRDS(x, path)',
+    'boot <- sample(10)',
+  ]);
+});
+
+test('one published and one non-published write is scanned', () => {
+  assertScannedAndFails('nba/tools/mixed_writes.R', [
+    'x <- sample(10)',
+    'saveRDS(x, file.path("cache", "x.rds"))',
+    'jsonlite::write_json(x, file.path("web", "public", "data", "x.json"))',
+  ]);
+});
+
+test('published path handed to an unknown helper is scanned (fail closed)', () => {
+  assertScannedAndFails('nba/tools/helper_writer.R', [
+    'source("R/atomic_io.R")',
+    'x <- sample(10)',
+    'saveRDS(x, file.path("cache", "x.rds"))',
+    'write_json_atomic(list(x = x), file.path(WEB_DATA_DIR, "x.json"))',
+  ]);
+});
+
+test('temp file renamed into the published folder is scanned', () => {
+  assertScannedAndFails('nba/tools/atomic_rename.R', [
+    'final <- file.path(WEB_DATA_DIR, "x.json")',
+    'tmp <- tempfile(tmpdir = dirname(final))',
+    'writeLines(jsonlite::toJSON(list(x = sample(3))), tmp)',
+    'file.rename(tmp, final)',
+  ]);
+});
+
+test('local wrapper is followed through its call sites', () => {
+  assertScannedAndFails('nba/tools/wrapper_published.R', [
+    'wj <- function(x, path) writeLines(jsonlite::toJSON(x), path)',
+    'wj(list(a = sample(3)), file.path("docs", "research", "a.json"))',
+    'wj(list(b = 1), file.path(WEB_DATA_DIR, "b.json"))',
+  ]);
+  assertNotScanned('nba/tools/wrapper_research.R', [
+    'led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, "forecast_ledger.json"))',
+    'wj <- function(x, path) writeLines(jsonlite::toJSON(x), path)',
+    'wj(list(a = sample(3)), file.path("docs", "research", "a.json"))',
+  ]);
+});
+
+// Shapes of the four NBA_analytics research scripts that read the forecast
+// ledger and write only under docs/research/ and their own cache
+// (NBA_analytics#560, #571, #572, #573). Abridged fixtures, not the files.
+const STUDY_SHAPES = {
+  'nba/tools/q13_shape_study.R': [
+    'source("pbp_cache_utils.R")',
+    'LEDGER_FNS <- new.env()',
+    'sys.source("tools/build_forecast_ledger.R", envir = LEDGER_FNS)',
+    'set.seed(559)',
+    'PBP_DIR <- Sys.getenv("Q13_PBP_DIR", file.path("..", "fourth-quarter-556", "cache", "q4"))',
+    'SHARED <- Sys.getenv("Q13_SHARED_CACHE", file.path("..", "..", "cache"))',
+    'LEDGER_PATH <- Sys.getenv("Q13_LEDGER", file.path("..", "..", "web", "public", "data", "forecast_ledger.json"))',
+    'OWN <- file.path("cache", "q13")',
+    'OUT <- file.path("docs", "research")',
+    'FIT_JSON <- file.path(OUT, "q13_forecast_study_results.json")',
+    'wj <- function(x, path, digits = 4) write(toJSON(x, auto_unbox = TRUE, digits = digits), path)',
+    'pbp_path <- function(s) if (s %in% c(2026L, 2027L)) file.path(SHARED, sprintf("nba_pbp_%d.rds", s)) else',
+    '  file.path(PBP_DIR, sprintf("pbp_%d.rds", s))',
+    'get_tg <- function(s) {',
+    '  f <- file.path(OWN, sprintf("tg_%d.rds", s))',
+    '  if (file.exists(f)) return(readRDS(f))',
+    '  r <- qf_team_games(readRDS(pbp_path(s)))',
+    '  saveRDS(r, f)',
+    '  r',
+    '}',
+    'parts <- lapply(2020:2025, get_tg)',
+    'tg <- do.call(rbind, lapply(parts, `[[`, "tg"))',
+    'samp <- sample(nrow(tg), 600)',
+    'led <- fromJSON(LEDGER_PATH, simplifyVector = TRUE)',
+    'ledger <- list(file = LEDGER_PATH, md5 = unname(tools::md5sum(LEDGER_PATH)), generated_at = led$generated_at)',
+    'write.csv(tg[samp, ], file.path(OUT, "q13_forecast_holdout_games.csv"), row.names = FALSE)',
+    'saveRDS(list(tg = tg), file.path(OWN, "holdout_objects.rds"))',
+    'wj(list(issue = 559L, ledger = ledger), FIT_JSON)',
+  ],
+  'nba/tools/home_shape_study.R': [
+    'set.seed(561)',
+    'LEDGER_PATH <- Sys.getenv("HA_LEDGER", file.path("..", "..", "web", "public", "data", "forecast_ledger.json"))',
+    'OWN <- file.path("cache", "ha")',
+    'OUT <- file.path("docs", "research")',
+    'wj <- function(x, path, digits = 4) write(toJSON(x, auto_unbox = TRUE, digits = digits), path)',
+    'dry <- FALSE',
+    'g <- readRDS(file.path(OWN, "games.rds"))',
+    'best <- replicate(200, { dd <- sample(g$date, length(g$date), TRUE); mean(dd) })',
+    'led <- fromJSON(LEDGER_PATH, simplifyVector = TRUE)',
+    'write.csv(g, file.path(OUT, "home_advantage_by_season.csv"), row.names = FALSE)',
+    'saveRDS(list(g = g), file.path(OWN, if (dry) "dry_objects.rds" else "holdout_objects.rds"))',
+    'wj(list(ledger_md5 = unname(tools::md5sum(LEDGER_PATH)), best = best), file.path(OUT, "home_advantage_frozen.json"))',
+  ],
+  'nba/tools/prior_shape_study.R': [
+    'LEDGER_FNS <- new.env()',
+    'sys.source("tools/build_forecast_ledger.R", envir = LEDGER_FNS)',
+    'set.seed(563)',
+    'PRIMARY <- Sys.getenv("PS_PRIMARY", file.path("..", "..", "NBA Analytics"))',
+    'TG_DIR <- Sys.getenv("PS_TG_DIR", file.path("cache", "ps563"))',
+    'LEDGER_PATH <- file.path(PRIMARY, "web", "public", "data", "forecast_ledger.json")',
+    'OWN <- file.path("cache", "ps563")',
+    'OUT <- file.path("docs", "research")',
+    'wj <- function(x, path) write(toJSON(x, auto_unbox = TRUE), path)',
+    'load_tg <- function(seasons) do.call(rbind, lapply(seasons, function(s) readRDS(file.path(TG_DIR, sprintf("tg_%d.rds", s)))))',
+    'tg <- load_tg(2019:2025)',
+    'pick <- sample(nrow(tg), nrow(tg), TRUE)',
+    'led <- fromJSON(LEDGER_PATH, simplifyVector = TRUE)',
+    'ledger <- list(file = LEDGER_PATH, md5 = unname(tools::md5sum(LEDGER_PATH)))',
+    'write.csv(tg[pick, ], file.path(OUT, "prior_season_holdout_games.csv"), row.names = FALSE)',
+    'saveRDS(list(tg = tg), file.path(OWN, "holdout_objects.rds"))',
+    'wj(list(ledger = ledger), file.path(OUT, "prior_season_study_results.json"))',
+  ],
+  'nba/tools/absence_shape_study.R': [
+    'set.seed(569)',
+    'PBP_DIR <- Sys.getenv("ABS_PBP_DIR", file.path("..", "fourth-quarter-556", "cache", "q4"))',
+    'SHARED <- Sys.getenv("ABS_SHARED_CACHE", file.path("..", "..", "cache"))',
+    'LEDGER_PATH <- Sys.getenv("ABS_LEDGER", file.path("..", "..", "web", "public", "data", "forecast_ledger.json"))',
+    'OWN <- file.path("cache", "absence")',
+    'OUT <- file.path("docs", "research")',
+    'wj <- function(x, path, digits = 4) write(toJSON(x, auto_unbox = TRUE, digits = digits), path)',
+    'pbp_path <- function(s) file.path(PBP_DIR, sprintf("pbp_%d.rds", s))',
+    'get_season <- function(s) {',
+    '  f <- file.path(OWN, sprintf("season_%d.rds", s))',
+    '  if (file.exists(f)) return(readRDS(f))',
+    '  out <- list(season = s, source = pbp_path(s))',
+    '  saveRDS(out, f)',
+    '  out',
+    '}',
+    'fit_glm <- function(X, y) {',
+    '  f <- suppressWarnings(glm.fit(X, y, family = binomial()))',
+    '  f$coefficients',
+    '}',
+    'S <- lapply(2020:2025, get_season)',
+    'hand <- sample(seq_along(S), 3)',
+    'write.csv(data.frame(hand = hand), file.path(OUT, "absence_forecast_handcheck_list.csv"), row.names = FALSE)',
+    'led <- fromJSON(LEDGER_PATH, simplifyVector = TRUE)',
+    'wj(list(ledger = list(file = LEDGER_PATH, md5 = unname(tools::md5sum(LEDGER_PATH)))), file.path(OUT, "absence_forecast_study_results.json"))',
+  ],
+};
+
+test('NBA research study shapes (#560, #571, #572, #573) are no longer scanned', () => {
+  for (const [relPath, lines] of Object.entries(STUDY_SHAPES)) {
+    // the old rule (any writer call + any mention of the folder) selected these shapes
+    const stripped = stripRCommentsPreserveLines(lines.join('\n'));
+    assert.ok(WRITER_CALL_RE.test(stripped) && PUBLISHED_TARGET_RE.test(stripped), `${relPath} should match the old rule`);
+    const verdict = classifyPublishedWriter(stripped);
+    assert.equal(verdict.published, false, `${relPath}: ${verdict.reasons.join('; ')}`);
+    assertNotScanned(relPath, lines);
+  }
+});
+
+test('the same study shape that also writes published data is scanned and its RNG fails', () => {
+  const lines = [
+    ...STUDY_SHAPES['nba/tools/q13_shape_study.R'],
+    'jsonlite::write_json(list(samp = samp), file.path(WEB_DATA_DIR, "q13_board.json"))',
+  ];
+  assertScannedAndFails('nba/tools/q13_shape_publisher.R', lines);
+});
+
+test('classifyPublishedWriter reports why a file stays a published writer', () => {
+  const v = classifyPublishedWriter(stripRCommentsPreserveLines([
+    'led <- jsonlite::fromJSON("web/public/data/a.json")',
+    'p <- make_path()',
+    'saveRDS(led, p)',
+  ].join('\n')));
+  assert.equal(v.published, true);
+  assert.match(v.reasons.join('\n'), /saveRDS\(\) at line 3 has an unresolved target: p/);
+  const none = classifyPublishedWriter('saveRDS(x, "cache/x.rds")\n');
+  assert.equal(none.namesFolder, false);
+  assert.equal(none.published, false);
 });
 
 let passed = 0;

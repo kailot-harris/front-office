@@ -6,9 +6,16 @@
  * Scans R scripts under this repo's four read-only sport subtree mirrors
  * (`mlb/`, `nba/`, `nfl/`, `wnba/`, skipping `node_modules`, `.git`, `renv`,
  * and `archive`) selected by behavior:
- *   1. `published_writer`: writes via `write_json(`, `writeLines(`, or
- *      `saveRDS(` in a file referencing `WEB_DATA_DIR`, `WEB_JSON_*`, or
- *      `web/public/data`.
+ *   1. `published_writer` (front-office#492): a file with a `write_json(`,
+ *      `writeLines(` or `saveRDS(` call (WRITER_CALL_RE) that also names the
+ *      published data folder (`WEB_DATA_DIR`, `WEB_JSON_*`, `web/public/data`,
+ *      PUBLISHED_TARGET_RE) AND whose writes can reach that folder, judged by
+ *      classifyPublishedWriter(): some write's target (any writer in
+ *      WRITER_FORMALS, followed through in-file variables and local functions)
+ *      is published, some target cannot be resolved, or a published path is
+ *      handed to a function the guard does not know (fail closed). Merely
+ *      reading a published file (fromJSON, readRDS, file.exists, ...) does
+ *      not make a file a published writer.
  *   2. `pipeline_stage`: any R script sourced or run by `run_full_pipeline.R`
  *      (including via `pipeline_stages.R`).
  *   3. `build_or_export_floor`: any `build_*.R` or `export_*.R` filename floor.
@@ -511,6 +518,568 @@ export function scanFile(absPath, relPath) {
   return { findings, hasSetSeed };
 }
 
+// ---------------------------------------------------------------------------
+// published_writer classification by write TARGET (front-office#492)
+// ---------------------------------------------------------------------------
+//
+// A file is a published writer when the published data folder can reach a
+// place where the file writes. It is decided in four steps, all on the
+// comment-stripped source:
+//
+//   a. Taint. An expression is "published" when its text matches
+//      PUBLISHED_TARGET_RE or it uses a variable whose definition is published.
+//      Definitions are `<-`, `<<-`, `=`, `->`, `assign()`, `for (v in ...)`,
+//      function defaults, the arguments at every in-file call of a local
+//      function, and the vector handed to an apply call for an anonymous
+//      function's parameter. Taint is followed to a fixpoint, scope-blind
+//      (over-tainting only keeps more files in the class). Text inside a
+//      READER call (fromJSON, readRDS, file.exists, ...) does not taint: the
+//      value read back is data, not a path.
+//   b. Writer targets. For every writer call (WRITER_FORMALS) the target
+//      argument is matched as R matches arguments (by name, then position;
+//      a missing target falls back to the writer's own default). The target
+//      is published when tainted; otherwise its ROOT (the first component of
+//      file.path/paste0/sprintf("%s...")/tempfile(tmpdir=)/Sys.getenv default,
+//      through variables in lexical scope, at most MAX_RESOLVE_HOPS hops) must
+//      end in a literal. Anything else (an unknown function's result, a
+//      variable with no in-file definition, a parameter of a function nobody
+//      in the file calls, a too-long chain) is UNRESOLVED.
+//   c. Sinks. A published expression handed to any call the guard does not
+//      know as a reader, a path builder, a harmless data/printing helper, a
+//      writer (judged in b) or a function defined in the same file (followed
+//      through its parameters) is a SINK: for example a shared
+//      `write_json_atomic(x, file.path(WEB_DATA_DIR, ...))` helper defined in
+//      another file.
+//   d. Verdict. A file that never names the published folder is not a
+//      published writer. A file that does is one when any writer target is
+//      published, any writer target is unresolved, or any sink exists
+//      (fail closed). Only a file whose every write resolves to a
+//      non-published place and whose published paths reach only readers and
+//      harmless helpers leaves the class.
+//
+// collectTargetFiles() still asks this only of files with a WRITER_CALL_RE
+// call, so the class can only shrink against the old rule. Widening that
+// entry to every WRITER_FORMALS writer and to sinks is front-office#493.
+
+export const MAX_RESOLVE_HOPS = 8;
+
+/** Writer functions and their formals, in R order; `target` names the path formal. */
+export const WRITER_FORMALS = {
+  write_json: { formals: ['x', 'path'], target: 'path' },
+  writeLines: { formals: ['text', 'con', 'sep', 'useBytes'], target: 'con', default: 'stdout()' },
+  saveRDS: { formals: ['object', 'file', 'ascii', 'version', 'compress', 'refhook'], target: 'file', default: '""' },
+  write: { formals: ['x', 'file', 'ncolumns', 'append', 'sep'], target: 'file', default: '"data"' },
+  'write.csv': { formals: ['x', 'file'], target: 'file', default: '""' },
+  'write.csv2': { formals: ['x', 'file'], target: 'file', default: '""' },
+  'write.table': { formals: ['x', 'file'], target: 'file', default: '""' },
+  write_csv: { formals: ['x', 'file'], target: 'file', aliases: ['path'] },
+  write_lines: { formals: ['x', 'file'], target: 'file', aliases: ['path'] },
+  write_file: { formals: ['x', 'file'], target: 'file', aliases: ['path'] },
+  write_rds: { formals: ['x', 'file'], target: 'file', aliases: ['path'] },
+  fwrite: { formals: ['x', 'file'], target: 'file', default: '""' },
+  cat: { formals: ['...', 'file'], target: 'file', default: '""' },
+  'file.copy': { formals: ['from', 'to'], target: 'to' },
+  'file.rename': { formals: ['from', 'to'], target: 'to' },
+  'file.append': { formals: ['file1', 'file2'], target: 'file1' },
+  writeBin: { formals: ['object', 'con'], target: 'con' },
+  writeChar: { formals: ['object', 'con'], target: 'con' },
+  ggsave: { formals: ['filename', 'plot', 'device', 'path'], target: 'filename' },
+};
+
+/** Calls that only read: published paths inside them never taint or sink. */
+export const READER_FNS = new Set([
+  'fromJSON', 'read_json', 'readRDS', 'read_rds', 'readLines', 'read_lines', 'read_file',
+  'read.csv', 'read.csv2', 'read.table', 'read.delim', 'read_csv', 'read_tsv', 'read_delim', 'fread',
+  'readBin', 'readChar', 'scan', 'load', 'file.exists', 'dir.exists', 'file.info', 'file.mtime',
+  'file.size', 'file.access', 'list.files', 'list.dirs', 'dir', 'md5sum', 'sha256sum', 'digest',
+  'validate', 'stream_in', 'parse_json',
+]);
+
+/** Path builders: their result is a path, its root is the first component. */
+const PATH_BUILDER_FNS = new Set([
+  'file.path', 'paste0', 'paste', 'sprintf', 'normalizePath', 'path.expand', 'dirname',
+  'file', 'gzfile', 'bzfile', 'xzfile', 'here', 'path', 'tempfile', 'Sys.getenv', 'sub', 'gsub',
+  'enc2utf8', 'as.character', 'glue', 'str_c', 'trimws',
+]);
+
+/** Data, string, control and printing helpers: a published path passing through them is not written. */
+const HARMLESS_FNS = new Set([
+  'list', 'c', 'data.frame', 'tibble', 'data.table', 'setNames', 'unname', 'structure', 'rbind', 'cbind',
+  'message', 'warning', 'stop', 'print', 'format', 'nchar', 'identical', 'stopifnot',
+  'invisible', 'return', 'is.null', 'length', 'toJSON', 'tryCatch', 'try', 'suppressWarnings',
+  'suppressMessages', 'isTRUE', 'isFALSE', 'all.equal', 'basename', 'file_ext', 'file_path_sans_ext',
+  'grepl', 'regmatches', 'regexpr', 'gregexpr', 'startsWith', 'endsWith', 'match.arg', 'nzchar',
+  'toupper', 'tolower', 'unlist', 'is.character', 'is.na', 'any', 'all', 'ifelse', 'if_else',
+  'shQuote', 'dQuote', 'sQuote', 'encodeString', 'cli_alert', 'cli_alert_info',
+  'cli_alert_success', 'cli_alert_warning', 'cli_abort', 'cli_inform', 'inform', 'abort', 'warn',
+  'log_info', 'log_warn', 'log_error', 'log_debug', 'flog.info', 'on.exit', 'local', 'withCallingHandlers',
+  'Sys.time', 'Sys.Date', 'force', 'names', 'mutate', 'transmute', 'summarise', 'summarize',
+  'expect_true', 'expect_false', 'expect_equal', 'expect_identical', 'expect_match', 'expect_error',
+  'dir.create', 'exists', 'switch', 'seq_along', 'rev', 'sort', 'unique', 'head', 'tail', 'which', 'match', 'utf8ToInt',
+]);
+
+/** Apply-style calls: harmless when the function they apply is a literal, a reader or local. */
+const APPLY_FNS = new Set([
+  'lapply', 'sapply', 'vapply', 'mapply', 'Map', 'Filter', 'map', 'map_chr', 'map_dfr', 'map_lgl',
+  'map_int', 'map_dbl', 'walk', 'for_each', 'Reduce',
+]);
+
+const R_KEYWORDS = new Set(['if', 'for', 'while', 'function', 'repeat', 'return', 'else', 'in', 'next', 'break', 'TRUE', 'FALSE', 'NULL', 'NA', 'Inf', 'NaN', 'NA_character_', 'NA_integer_', 'NA_real_']);
+const IDENT = '[A-Za-z.][A-Za-z0-9_.]*';
+const CALL_NAME = `((?:${IDENT}:::?)?${IDENT}(?:\\$${IDENT})*)`;
+
+/** Blanks the contents of quoted literals and backticked names (keeping the quotes and line structure). */
+function maskStrings(text) {
+  const out = text.split('');
+  let inQuote = null;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (inQuote !== null) {
+      if (ch === '\\' && i + 1 < text.length) {
+        out[i] = ' ';
+        if (text[i + 1] !== '\n') out[i + 1] = ' ';
+        i += 1;
+        continue;
+      }
+      if (ch === inQuote) { inQuote = null; continue; }
+      if (ch !== '\n' && ch !== '\r') out[i] = ' ';
+      continue;
+    }
+    if (ch === '"' || ch === "'" || ch === '`') inQuote = ch;
+  }
+  return out.join('');
+}
+
+/** Index of the matching close bracket for the opener at `openIdx` in masked text, or -1. */
+function matchBracket(masked, openIdx) {
+  const open = masked[openIdx];
+  const close = open === '(' ? ')' : open === '{' ? '}' : ']';
+  let depth = 0;
+  for (let i = openIdx; i < masked.length; i += 1) {
+    const ch = masked[i];
+    if (ch === '(' || ch === '{' || ch === '[') depth += 1;
+    else if (ch === ')' || ch === '}' || ch === ']') {
+      depth -= 1;
+      if (depth === 0) return ch === close ? i : -1;
+    }
+  }
+  return -1;
+}
+
+/** End index (exclusive) of the R expression starting at `start` in masked text. */
+function expressionEnd(masked, start) {
+  let depth = 0;
+  let i = start;
+  for (; i < masked.length; i += 1) {
+    const ch = masked[i];
+    if (ch === '(' || ch === '{' || ch === '[') depth += 1;
+    else if (ch === ')' || ch === '}' || ch === ']') {
+      if (depth === 0) return i;
+      depth -= 1;
+    } else if (depth === 0 && (ch === ';' || ch === ',')) {
+      return i;
+    } else if (depth === 0 && ch === '\n') {
+      const before = masked.slice(start, i).replace(/\s+$/, '');
+      if (before.length === 0) continue;
+      if (/(?:[-+*/^&|,=<>!~(]|%[^%\n]*%|<-|\|>|\belse)$/.test(before)) continue;
+      const rest = masked.slice(i + 1);
+      if (/^\s*(?:else\b|%[^%\n]*%|\|>|[+*/^&|])/.test(rest)) continue;
+      return i;
+    }
+  }
+  return i;
+}
+
+/** Splits arguments of a call: returns [{ name|null, text, start }] with positions into the source. */
+function callArgs(stripped, masked, openIdx, closeIdx) {
+  const args = [];
+  let depth = 0;
+  let start = openIdx + 1;
+  const nameRe = new RegExp(`^\\s*(${IDENT}|\`[^\`]+\`)\\s*=(?!=)`);
+  const push = (end) => {
+    const raw = stripped.slice(start, end);
+    const mraw = masked.slice(start, end);
+    if (raw.trim().length === 0 && args.length === 0 && end === closeIdx) return;
+    const named = mraw.match(nameRe);
+    if (named) {
+      const off = named[0].length;
+      args.push({ name: named[1].replace(/`/g, ''), text: raw.slice(off), start: start + off });
+    } else {
+      args.push({ name: null, text: raw, start });
+    }
+  };
+  for (let i = openIdx + 1; i < closeIdx; i += 1) {
+    const ch = masked[i];
+    if (ch === '(' || ch === '{' || ch === '[') depth += 1;
+    else if (ch === ')' || ch === '}' || ch === ']') depth -= 1;
+    else if (ch === ',' && depth === 0) { push(i); start = i + 1; }
+  }
+  push(closeIdx);
+  return args;
+}
+
+/** R-style argument matching: the arg bound to `target` (exact name or alias, then position). */
+function matchArg(args, formals, target, aliases = []) {
+  const byName = args.find((a) => a.name === target || aliases.includes(a.name));
+  if (byName) return byName;
+  if (formals[0] === '...') return null;
+  const namedFormals = new Set(args.filter((a) => a.name).map((a) => a.name));
+  const free = formals.filter((f) => !namedFormals.has(f));
+  const positional = args.filter((a) => a.name === null);
+  const idx = free.indexOf(target);
+  if (idx < 0 || idx >= positional.length) return null;
+  return positional[idx];
+}
+
+/** Strips `pkg::` / `pkg:::` from a call name. */
+function bareName(name) {
+  return name.replace(/^[A-Za-z.][A-Za-z0-9_.]*:::?/, '');
+}
+
+/** Every call `name(` in the source (name may be pkg::name or obj$name). */
+function findCalls(stripped, masked) {
+  const calls = [];
+  const re = new RegExp(`(?<![A-Za-z0-9_.$@:])${CALL_NAME}\\s*\\(`, 'g');
+  for (const m of masked.matchAll(re)) {
+    const name = m[1];
+    if (R_KEYWORDS.has(name)) continue;
+    const openIdx = m.index + m[0].length - 1;
+    const closeIdx = matchBracket(masked, openIdx);
+    if (closeIdx < 0) continue;
+    calls.push({ name, bare: bareName(name), start: m.index, openIdx, closeIdx, args: callArgs(stripped, masked, openIdx, closeIdx) });
+  }
+  return calls;
+}
+
+/** Function literals with their parameter list, body extent and assigned name. */
+function findFunctions(stripped, masked) {
+  const fns = [];
+  const re = /(?<![A-Za-z0-9_.])(?:function\s*|\\)\(/g;
+  const nameRe = new RegExp(`(${IDENT})\\s*(?:<<-|<-|=)\\s*$`);
+  for (const m of masked.matchAll(re)) {
+    const openIdx = m.index + m[0].length - 1;
+    const closeIdx = matchBracket(masked, openIdx);
+    if (closeIdx < 0) continue;
+    let b = closeIdx + 1;
+    while (b < masked.length && /\s/.test(masked[b])) b += 1;
+    let bodyEnd;
+    if (masked[b] === '{') {
+      const e = matchBracket(masked, b);
+      bodyEnd = e < 0 ? masked.length : e + 1;
+    } else {
+      bodyEnd = expressionEnd(masked, b);
+    }
+    const params = callArgs(stripped, masked, openIdx, closeIdx).map((a) => {
+      if (a.name) return { name: a.name, defaultText: a.text, defaultStart: a.start };
+      return { name: a.text.trim(), defaultText: null, defaultStart: a.start };
+    }).filter((p) => p.name && p.name !== '...');
+    const nameMatch = masked.slice(Math.max(0, m.index - 200), m.index).match(nameRe);
+    fns.push({ start: m.index, bodyStart: b, end: bodyEnd, params, name: nameMatch ? nameMatch[1] : null });
+  }
+  return fns;
+}
+
+/** Innermost function whose body contains `pos`, or null for top level. */
+function innermostScope(fns, pos) {
+  let best = null;
+  for (const f of fns) {
+    if (pos >= f.bodyStart && pos < f.end && (best === null || f.bodyStart >= best.bodyStart)) best = f;
+  }
+  return best;
+}
+
+/** Nearest unclosed opener before `pos` in masked text. */
+function enclosingOpener(masked, pos) {
+  let depth = 0;
+  for (let i = pos - 1; i >= 0; i -= 1) {
+    const ch = masked[i];
+    if (ch === ')' || ch === '}' || ch === ']') depth += 1;
+    else if (ch === '(' || ch === '{' || ch === '[') {
+      if (depth === 0) return ch;
+      depth -= 1;
+    }
+  }
+  return null;
+}
+
+/** All in-file definitions: { name, text, start, scope }. */
+function collectDefinitions(stripped, masked, fns, calls) {
+  const defs = [];
+  const assignRe = new RegExp(`(?<![A-Za-z0-9_.$@:])(${IDENT})\\s*(?:\\[\\[[^\\]\\n]*\\]\\]|\\[[^\\]\\n]*\\]|\\$${IDENT})*\\s*(<<-|<-|=)(?!=)`, 'g');
+  for (const m of masked.matchAll(assignRe)) {
+    const name = m[1];
+    if (R_KEYWORDS.has(name)) continue;
+    if (m[2] === '=') {
+      // `=` assigns only at statement level, not as a named argument
+      const opener = enclosingOpener(masked, m.index);
+      if (opener === '(' || opener === '[') continue;
+    }
+    const rhsStart = m.index + m[0].length;
+    // a function definition is not a value: its body is analysed in place
+    if (/^\s*(?:function\s*\(|\\\()/.test(masked.slice(rhsStart, rhsStart + 40))) continue;
+    const rhsEnd = expressionEnd(masked, rhsStart);
+    defs.push({ name, text: stripped.slice(rhsStart, rhsEnd), start: rhsStart, scope: m[2] === '<<-' ? null : innermostScope(fns, m.index) });
+  }
+  for (const m of masked.matchAll(new RegExp(`->>?\\s*(${IDENT})`, 'g'))) {
+    const lineStart = masked.lastIndexOf('\n', m.index) + 1;
+    defs.push({ name: m[1], text: stripped.slice(lineStart, m.index), start: lineStart, scope: innermostScope(fns, m.index) });
+  }
+  for (const m of masked.matchAll(new RegExp(`(?<![A-Za-z0-9_.])for\\s*\\(\\s*(${IDENT})\\s+in\\s+`, 'g'))) {
+    const open = masked.indexOf('(', m.index);
+    const close = matchBracket(masked, open);
+    if (close < 0) continue;
+    const exprStart = m.index + m[0].length;
+    defs.push({ name: m[1], text: stripped.slice(exprStart, close), start: exprStart, scope: innermostScope(fns, m.index) });
+  }
+  for (const c of calls) {
+    if (c.bare !== 'assign' || c.args.length < 2) continue;
+    const nm = unquoteLiteral(c.args[0].text);
+    defs.push({ name: nm || '\u0000dynamic', text: c.args[1].text, start: c.args[1].start, scope: nm ? innermostScope(fns, c.start) : null });
+  }
+  for (const f of fns) {
+    for (const p of f.params) {
+      if (p.defaultText !== null) defs.push({ name: p.name, text: p.defaultText, start: p.defaultStart, scope: f });
+    }
+    if (f.name) {
+      const names = f.params.map((p) => p.name);
+      for (const c of calls) {
+        if (c.name !== f.name) continue;
+        for (const p of f.params) {
+          const a = matchArg(c.args, names, p.name);
+          if (a) defs.push({ name: p.name, text: a.text, start: a.start, scope: f });
+        }
+      }
+    } else if (f.params.length > 0) {
+      // anonymous function inside an apply-style call: its first parameter takes that call's vector
+      const host = calls.filter((c) => APPLY_FNS.has(c.bare) && c.openIdx < f.start && c.closeIdx >= f.end)
+        .sort((a, b) => b.openIdx - a.openIdx)[0];
+      const vecArg = host ? host.args.find((a) => a.name === null && !/^\s*(?:function\b|\\\()/.test(a.text)) : null;
+      if (vecArg) defs.push({ name: f.params[0].name, text: vecArg.text, start: vecArg.start, scope: f });
+    }
+  }
+  return defs;
+}
+
+/** Identifiers used as values in an expression (not call names, named-arg names or `$field`s). */
+function valueIdentifiers(text) {
+  const masked = maskStrings(text);
+  const out = [];
+  const re = new RegExp(`(?<![A-Za-z0-9_.$@:])${IDENT}`, 'g');
+  for (const m of masked.matchAll(re)) {
+    const id = m[0];
+    if (R_KEYWORDS.has(id) || /^\.\d/.test(id)) continue;
+    const after = masked.slice(m.index + id.length);
+    if (/^\s*\(/.test(after) || /^:::?/.test(after)) continue;
+    if (/^\s*=(?!=)/.test(after)) continue;
+    out.push({ id, offset: m.index });
+  }
+  return out;
+}
+
+/** Blanks every balanced call whose bare name satisfies `predicate`. */
+function blankCalls(text, predicate) {
+  const masked = maskStrings(text);
+  const chars = text.split('');
+  const re = new RegExp(`(?<![A-Za-z0-9_.$@:])${CALL_NAME}\\s*\\(`, 'g');
+  for (const m of masked.matchAll(re)) {
+    if (!predicate(bareName(m[1]), m[1])) continue;
+    const open = m.index + m[0].length - 1;
+    const close = matchBracket(masked, open);
+    if (close < 0) continue;
+    for (let i = m.index; i <= close; i += 1) if (chars[i] !== '\n') chars[i] = ' ';
+  }
+  return chars.join('');
+}
+
+function combineVerdicts(verdicts) {
+  if (verdicts.includes('unknown')) return 'unknown';
+  if (verdicts.every((v) => v === 'cycle')) return 'unknown';
+  return 'clean';
+}
+
+function topLevelElse(maskedRest) {
+  let depth = 0;
+  for (let i = 0; i < maskedRest.length; i += 1) {
+    const ch = maskedRest[i];
+    if (ch === '(' || ch === '{' || ch === '[') depth += 1;
+    else if (ch === ')' || ch === '}' || ch === ']') depth -= 1;
+    else if (depth === 0 && maskedRest.startsWith('else', i)
+      && !/[A-Za-z0-9_.]/.test(maskedRest[i - 1] || ' ') && !/[A-Za-z0-9_.]/.test(maskedRest[i + 4] || ' ')) return i;
+  }
+  return -1;
+}
+
+function lastStatement(body) {
+  const parts = body.split(/[;\n]/).map((s) => s.trim()).filter(Boolean);
+  return parts.length ? parts[parts.length - 1] : 'NULL';
+}
+
+/**
+ * Classifies one comment-stripped R source. Returns
+ * `{ namesFolder, published, reasons: string[], writes: [{fn, line, target, verdict}] }`
+ * where verdict is 'published', 'clean' or 'unknown'.
+ */
+export function classifyPublishedWriter(stripped) {
+  const namesFolder = PUBLISHED_TARGET_RE.test(stripped);
+  const result = { namesFolder, published: false, reasons: [], writes: [] };
+  if (!namesFolder) return result;
+
+  const masked = maskStrings(stripped);
+  const fns = findFunctions(stripped, masked);
+  const calls = findCalls(stripped, masked);
+  const localFns = new Set(fns.map((f) => f.name).filter(Boolean));
+  const defs = collectDefinitions(stripped, masked, fns, calls);
+  const isReader = (n) => READER_FNS.has(n) && !localFns.has(n);
+  const transparent = (n) => PATH_BUILDER_FNS.has(n) || HARMLESS_FNS.has(n);
+
+  // definitions visible from a position, in lexical scope
+  const defsByName = new Map();
+  for (const d of defs) {
+    if (!defsByName.has(d.name)) defsByName.set(d.name, []);
+    defsByName.get(d.name).push(d);
+  }
+  const parentScope = (scope) => innermostScope(fns.filter((f) => f !== scope && f.bodyStart <= scope.start && f.end >= scope.end), scope.start);
+  const lookup = (name, pos) => {
+    const all = defsByName.get(name) || [];
+    let scope = innermostScope(fns, pos);
+    for (;;) {
+      const here = all.filter((d) => d.scope === scope);
+      if (here.length > 0) return { defs: here, scope };
+      if (scope === null) return { defs: [], scope: null };
+      if (scope.params.some((p) => p.name === name)) return { defs: [], scope };
+      scope = parentScope(scope);
+    }
+  };
+  // a. taint, to a fixpoint, per definition in lexical scope
+  const taintedDefs = new Set();
+  // Only path builders and plain data constructors carry a path through to
+  // their result; any other call's result is data (the call itself is judged
+  // as a writer or a sink below).
+  const carriesPath = (n, full) => !transparent(n) || localFns.has(n) || localFns.has(full);
+  const exprTainted = (text, pos) => {
+    const t = blankCalls(text, carriesPath);
+    if (PUBLISHED_TARGET_RE.test(t)) return true;
+    return valueIdentifiers(t).some(({ id, offset }) => lookup(id, pos + offset).defs.some((d) => taintedDefs.has(d)));
+  };
+  for (let changed = true, rounds = 0; changed && rounds < 10000; rounds += 1) {
+    changed = false;
+    for (const d of defs) {
+      if (!taintedDefs.has(d) && exprTainted(d.text, d.start)) { taintedDefs.add(d); changed = true; }
+    }
+  }
+
+  // b. root of a target
+  const resolve = (text, pos, hops, seen) => {
+    const raw = text.trim();
+    if (raw.length === 0 || hops > MAX_RESOLVE_HOPS) return 'unknown';
+    const m0 = maskStrings(raw);
+    if (/^["']/.test(raw) && unquoteLiteral(raw) !== null && m0.slice(1, -1).trim() === '') return 'clean';
+    if (/^-?\d/.test(raw) || /^(?:TRUE|FALSE|NULL|NA)$/.test(raw)) return 'clean';
+    if ((raw.startsWith('(') || raw.startsWith('{')) && matchBracket(m0, 0) === m0.length - 1) {
+      const inner = raw.slice(1, -1);
+      return resolve(raw.startsWith('{') ? lastStatement(inner) : inner, pos + 1, hops + 1, seen);
+    }
+    const ifm = m0.match(/^if\s*\(/);
+    if (ifm) {
+      const close = matchBracket(m0, ifm[0].length - 1);
+      if (close < 0) return 'unknown';
+      const elseIdx = topLevelElse(m0.slice(close + 1));
+      const a = elseIdx < 0 ? raw.slice(close + 1) : raw.slice(close + 1, close + 1 + elseIdx);
+      const b = elseIdx < 0 ? 'NULL' : raw.slice(close + 1 + elseIdx + 4);
+      return combineVerdicts([resolve(a, pos, hops + 1, seen), resolve(b, pos, hops + 1, seen)]);
+    }
+    const callM = m0.match(new RegExp(`^((?:${IDENT}:::?)?${IDENT})\\s*\\(`));
+    if (callM) {
+      const open = callM[0].length - 1;
+      const close = matchBracket(m0, open);
+      if (close !== m0.trimEnd().length - 1) return 'unknown';
+      const fn = bareName(callM[1]);
+      if (localFns.has(fn)) return 'unknown';
+      const args = callArgs(raw, m0, open, close);
+      const sub = (a) => (a ? resolve(a.text, pos, hops + 1, seen) : 'unknown');
+      if (fn === 'tempdir' || fn === 'stdout' || fn === 'stderr' || fn === 'nullfile') return 'clean';
+      if (fn === 'tempfile') {
+        const a = matchArg(args, ['pattern', 'tmpdir', 'fileext'], 'tmpdir');
+        return a ? sub(a) : 'clean';
+      }
+      if (fn === 'Sys.getenv') return sub(matchArg(args, ['x', 'unset', 'names'], 'unset'));
+      if (fn === 'sprintf') {
+        const f = args[0] ? unquoteLiteral(args[0].text) : null;
+        if (f === null) return 'unknown';
+        return /^%s/.test(f) ? sub(args[1]) : 'clean';
+      }
+      if (fn === 'sub' || fn === 'gsub') return sub(matchArg(args, ['pattern', 'replacement', 'x'], 'x'));
+      if (PATH_BUILDER_FNS.has(fn)) {
+        const first = args.find((a) => a.name === null) || args[0];
+        return first ? sub(first) : 'clean';
+      }
+      return 'unknown';
+    }
+    const idM = m0.match(new RegExp(`^(${IDENT})(?:\\$${IDENT}|\\[\\[[^\\]]*\\]\\])*$`));
+    if (idM) {
+      const found = lookup(idM[1], pos);
+      if (found.defs.length === 0) return 'unknown';
+      const key = `${idM[1]}@${found.scope ? found.scope.start : 'top'}`;
+      if (seen.has(key)) return 'cycle';
+      const next = new Set(seen);
+      next.add(key);
+      return combineVerdicts(found.defs.map((d) => resolve(d.text, d.start, hops + 1, next)));
+    }
+    return 'unknown';
+  };
+
+  const catWritesFile = (c) => c.args.some((a) => a.name === 'file');
+  for (const c of calls) {
+    const spec = WRITER_FORMALS[c.bare];
+    if (!spec || localFns.has(c.bare)) continue;
+    if (c.bare === 'cat' && !catWritesFile(c)) continue;
+    const a = matchArg(c.args, spec.formals, spec.target, spec.aliases || []);
+    let target;
+    let verdict;
+    if (!a) {
+      target = spec.default ?? '(missing)';
+      verdict = spec.default ? 'clean' : 'unknown';
+    } else {
+      target = a.text.trim();
+      verdict = exprTainted(a.text, a.start) ? 'published' : resolve(a.text, a.start, 0, new Set());
+      if (verdict === 'cycle') verdict = 'unknown';
+    }
+    result.writes.push({ fn: c.bare, line: lineNumberAt(stripped, c.start), target: collapseSnippet(target, 100), verdict });
+  }
+
+  // c. sinks
+  const sinks = [];
+  for (const c of calls) {
+    const fn = c.bare;
+    if (isReader(fn) || localFns.has(fn) || localFns.has(c.name)) continue;
+    if (WRITER_FORMALS[fn] && (fn !== 'cat' || catWritesFile(c))) continue;
+    if (fn === 'cat' || transparent(fn)) continue;
+    if (APPLY_FNS.has(fn)) {
+      const fnArg = c.args.find((a) => ['FUN', '.f', 'f'].includes(a.name)) || c.args.filter((a) => a.name === null)[1];
+      const ft = fnArg ? fnArg.text.trim() : '';
+      if (/^(?:function\b|\\\()/.test(ft) || isReader(bareName(ft)) || localFns.has(ft) || transparent(bareName(ft))) continue;
+    }
+    for (const a of c.args) {
+      // a code block or function literal argument is analysed statement by statement
+      if (/^\s*(?:\{|function\b|\\\()/.test(a.text)) continue;
+      // nested calls that are not path builders or harmless helpers are judged on their own
+      if (exprTainted(a.text, a.start)) {
+        sinks.push({ fn: c.name, line: lineNumberAt(stripped, c.start) });
+        break;
+      }
+    }
+  }
+
+  // d. verdict
+  for (const w of result.writes) {
+    if (w.verdict === 'published') result.reasons.push(`${w.fn}() at line ${w.line} writes to the published folder`);
+    else if (w.verdict !== 'clean') result.reasons.push(`${w.fn}() at line ${w.line} has an unresolved target: ${w.target}`);
+  }
+  for (const s of sinks) result.reasons.push(`published path passed to ${s.fn}() at line ${s.line}`);
+  result.published = result.reasons.length > 0;
+  return result;
+}
+
 function collectPipelineStageRefs(rootDir, sport, sportFileSet) {
   const stageRefs = new Set();
   const pipelineFiles = [`${sport}/run_full_pipeline.R`];
@@ -589,7 +1158,7 @@ function collectTargetFiles(rootDir) {
         raw = '';
       }
       const stripped = stripRCommentsPreserveLines(raw);
-      if (WRITER_CALL_RE.test(stripped) && PUBLISHED_TARGET_RE.test(stripped)) {
+      if (WRITER_CALL_RE.test(stripped) && classifyPublishedWriter(stripped).published) {
         reasons.push('published_writer');
       }
       if (reasons.length > 0) {
