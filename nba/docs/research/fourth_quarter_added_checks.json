@@ -1,0 +1,181 @@
+{
+  "issue": 556,
+  "added_after_results": true,
+  "changes_rules_or_verdicts": false,
+  "seed": 556,
+  "n_boot": 1000,
+  "fit_seasons": [2007, 2008, 2009, 2010, 2011, 2012, 2014, 2018, 2019, 2021, 2022, 2023, 2024],
+  "team_seasons": 390,
+  "possession_ratio_q4_to_q13": 0.2369,
+  "spearman_brown_predicted_q4_net_r": {
+    "first_vs_second_half": 0.3864,
+    "odd_vs_even": 0.4843
+  },
+  "quarter_net_r": [
+    {
+      "split": "first_vs_second_half",
+      "slice": "Q1",
+      "possessions_per_team_season": 1951.9923,
+      "units": 390,
+      "net_r": 0.582,
+      "lo": 0.5121,
+      "hi": 0.6473
+    },
+    {
+      "split": "first_vs_second_half",
+      "slice": "Q2",
+      "possessions_per_team_season": 1932.7667,
+      "units": 390,
+      "net_r": 0.4836,
+      "lo": 0.4055,
+      "hi": 0.5519
+    },
+    {
+      "split": "first_vs_second_half",
+      "slice": "Q3",
+      "possessions_per_team_season": 1907.7333,
+      "units": 390,
+      "net_r": 0.4596,
+      "lo": 0.3898,
+      "hi": 0.5281
+    },
+    {
+      "split": "first_vs_second_half",
+      "slice": "Q4_garbage_dropped",
+      "possessions_per_team_season": 1372.3179,
+      "units": 390,
+      "net_r": 0.3805,
+      "lo": 0.2916,
+      "hi": 0.4649
+    },
+    {
+      "split": "first_vs_second_half",
+      "slice": "Q4_all_possessions",
+      "possessions_per_team_season": 1880.7462,
+      "units": 390,
+      "net_r": 0.1594,
+      "lo": 0.0641,
+      "hi": 0.2523
+    },
+    {
+      "split": "first_vs_second_half",
+      "slice": "Q1_to_Q3",
+      "possessions_per_team_season": 5792.4923,
+      "units": 390,
+      "net_r": 0.7266,
+      "lo": 0.6801,
+      "hi": 0.7677
+    },
+    {
+      "split": "odd_vs_even",
+      "slice": "Q1",
+      "possessions_per_team_season": 1951.9923,
+      "units": 390,
+      "net_r": 0.6118,
+      "lo": 0.5489,
+      "hi": 0.6686
+    },
+    {
+      "split": "odd_vs_even",
+      "slice": "Q2",
+      "possessions_per_team_season": 1932.7667,
+      "units": 390,
+      "net_r": 0.5089,
+      "lo": 0.4358,
+      "hi": 0.5747
+    },
+    {
+      "split": "odd_vs_even",
+      "slice": "Q3",
+      "possessions_per_team_season": 1907.7333,
+      "units": 390,
+      "net_r": 0.4519,
+      "lo": 0.3782,
+      "hi": 0.5249
+    },
+    {
+      "split": "odd_vs_even",
+      "slice": "Q4_garbage_dropped",
+      "possessions_per_team_season": 1372.3179,
+      "units": 390,
+      "net_r": 0.3756,
+      "lo": 0.2899,
+      "hi": 0.4482
+    },
+    {
+      "split": "odd_vs_even",
+      "slice": "Q4_all_possessions",
+      "possessions_per_team_season": 1880.7462,
+      "units": 390,
+      "net_r": 0.1358,
+      "lo": 0.0337,
+      "hi": 0.2306
+    },
+    {
+      "split": "odd_vs_even",
+      "slice": "Q1_to_Q3",
+      "possessions_per_team_season": 5792.4923,
+      "units": 390,
+      "net_r": 0.7986,
+      "lo": 0.7586,
+      "hi": 0.8352
+    }
+  ],
+  "q4_season_centred": [
+    {
+      "split": "first_vs_second_half",
+      "measure": "off",
+      "units": 390,
+      "r_raw": 0.4502,
+      "r_season_centred": 0.3657,
+      "lo_centred": 0.2751,
+      "hi_centred": 0.4562
+    },
+    {
+      "split": "first_vs_second_half",
+      "measure": "def",
+      "units": 390,
+      "r_raw": 0.3889,
+      "r_season_centred": 0.2715,
+      "lo_centred": 0.1767,
+      "hi_centred": 0.3613
+    },
+    {
+      "split": "first_vs_second_half",
+      "measure": "net",
+      "units": 390,
+      "r_raw": 0.3805,
+      "r_season_centred": 0.3808,
+      "lo_centred": 0.3015,
+      "hi_centred": 0.4587
+    },
+    {
+      "split": "odd_vs_even",
+      "measure": "off",
+      "units": 390,
+      "r_raw": 0.4659,
+      "r_season_centred": 0.3672,
+      "lo_centred": 0.2844,
+      "hi_centred": 0.4507
+    },
+    {
+      "split": "odd_vs_even",
+      "measure": "def",
+      "units": 390,
+      "r_raw": 0.4344,
+      "r_season_centred": 0.3325,
+      "lo_centred": 0.253,
+      "hi_centred": 0.4108
+    },
+    {
+      "split": "odd_vs_even",
+      "measure": "net",
+      "units": 390,
+      "r_raw": 0.3756,
+      "r_season_centred": 0.3942,
+      "lo_centred": 0.321,
+      "hi_centred": 0.4617
+    }
+  ],
+  "generated_at": "2026-12-18T12:08:33-0500"
+}

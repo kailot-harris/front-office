@@ -83,6 +83,8 @@ source(file.path(.MOMENTUM_DIR, "R", "momentum_windows.R"), local = TRUE)
 source(file.path(.MOMENTUM_DIR, "R", "team_clutch.R"), local = TRUE)
 # Rolling shot quality (front-office#327): RS-1 zones and the shot-charts EB rate.
 source(file.path(.MOMENTUM_DIR, "R", "defensive_onoff.R"), local = TRUE)
+source(file.path(.MOMENTUM_DIR, "R", "standard_scores.R"), local = TRUE)
+source(file.path(.MOMENTUM_DIR, "R", "momentum_standard_scores.R"), local = TRUE)
 source(file.path(.MOMENTUM_DIR, "R", "team_shot_defence.R"), local = TRUE)
 source(file.path(.MOMENTUM_DIR, "R", "team_shot_quality.R"), local = TRUE)
 # Look-ahead schedule difficulty (front-office#328): the model's own per-game pricing.
@@ -1390,6 +1392,7 @@ build_momentum_dataset <- function(season = MATCHUPS_HOOPR_SEASON,
     team_clutch = tc$block,
     team_shot_quality = tsq$block)
   if (!is.null(sdf)) payload$schedule_difficulty <- sdf$block
+  payload <- attach_momentum_standard_scores(payload)
   dir.create(dirname(output_json), recursive = TRUE, showWarnings = FALSE)
   jsonlite::write_json(payload, output_json, auto_unbox = TRUE, pretty = FALSE, null = "null", na = "null", digits = NA)
   cat(sprintf(">>> [MOMENTUM] Wrote %s (through %s); ranked teams by window: %s\n", output_json, through_date,

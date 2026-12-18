@@ -1,0 +1,560 @@
+{
+  "settings": {
+    "skill": "stat-study v1.2",
+    "issue": 479,
+    "seed": 479,
+    "n_boot": 1000,
+    "unit": "team-season",
+    "seasons_main": [2019, 2021, 2022, 2023, 2024, 2025, 2026],
+    "seasons_dropped": 2020,
+    "seasons_sensitivity": [2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+    "bars": {
+      "rank": 0.7,
+      "early_read": 0.5
+    }
+  },
+  "audit": {
+    "main_team_games": 16934,
+    "main_team_seasons": 222,
+    "dup_dropped": 0,
+    "sens_team_seasons": 254
+  },
+  "results": {
+    "ortg": {
+      "verdict": "rank",
+      "min_games_rank": 18,
+      "min_games_early_read": 8,
+      "max_split_half_r": 0.8211,
+      "r_at_18": 0.7104
+    },
+    "drtg": {
+      "verdict": "rank",
+      "min_games_rank": 30,
+      "min_games_early_read": 15,
+      "max_split_half_r": 0.7828,
+      "r_at_18": 0.6282
+    },
+    "net": {
+      "verdict": "rank",
+      "min_games_rank": 25,
+      "min_games_early_read": 10,
+      "max_split_half_r": 0.8411,
+      "r_at_18": 0.6567
+    },
+    "pace": {
+      "verdict": "rank",
+      "min_games_rank": 15,
+      "min_games_early_read": 6,
+      "max_split_half_r": 0.8723,
+      "r_at_18": 0.7656
+    }
+  },
+  "curves": {
+    "ortg": [
+      {
+        "n_per_half": 2,
+        "n_units": 210,
+        "split_half_r": 0.0941,
+        "ci_low": -0.0379,
+        "ci_high": 0.2252,
+        "spearman_brown": 0.172,
+        "rest_of_season_r": 0.3229
+      },
+      {
+        "n_per_half": 4,
+        "n_units": 210,
+        "split_half_r": 0.2493,
+        "ci_low": 0.123,
+        "ci_high": 0.3609,
+        "spearman_brown": 0.399,
+        "rest_of_season_r": 0.3983
+      },
+      {
+        "n_per_half": 6,
+        "n_units": 210,
+        "split_half_r": 0.3495,
+        "ci_low": 0.2311,
+        "ci_high": 0.4582,
+        "spearman_brown": 0.518,
+        "rest_of_season_r": 0.4875
+      },
+      {
+        "n_per_half": 8,
+        "n_units": 210,
+        "split_half_r": 0.5295,
+        "ci_low": 0.4237,
+        "ci_high": 0.6144,
+        "spearman_brown": 0.6924,
+        "rest_of_season_r": 0.5512
+      },
+      {
+        "n_per_half": 10,
+        "n_units": 210,
+        "split_half_r": 0.5872,
+        "ci_low": 0.4905,
+        "ci_high": 0.6679,
+        "spearman_brown": 0.7399,
+        "rest_of_season_r": 0.6086
+      },
+      {
+        "n_per_half": 12,
+        "n_units": 210,
+        "split_half_r": 0.6165,
+        "ci_low": 0.524,
+        "ci_high": 0.6968,
+        "spearman_brown": 0.7628,
+        "rest_of_season_r": 0.6409
+      },
+      {
+        "n_per_half": 15,
+        "n_units": 210,
+        "split_half_r": 0.6914,
+        "ci_low": 0.6134,
+        "ci_high": 0.7566,
+        "spearman_brown": 0.8175,
+        "rest_of_season_r": 0.6624
+      },
+      {
+        "n_per_half": 18,
+        "n_units": 210,
+        "split_half_r": 0.7104,
+        "ci_low": 0.6301,
+        "ci_high": 0.772,
+        "spearman_brown": 0.8307,
+        "rest_of_season_r": 0.6411
+      },
+      {
+        "n_per_half": 20,
+        "n_units": 210,
+        "split_half_r": 0.7098,
+        "ci_low": 0.6314,
+        "ci_high": 0.7713,
+        "spearman_brown": 0.8303,
+        "rest_of_season_r": 0.6611
+      },
+      {
+        "n_per_half": 25,
+        "n_units": 210,
+        "split_half_r": 0.7327,
+        "ci_low": 0.6621,
+        "ci_high": 0.7944,
+        "spearman_brown": 0.8457,
+        "rest_of_season_r": 0.6748
+      },
+      {
+        "n_per_half": 30,
+        "n_units": 210,
+        "split_half_r": 0.7541,
+        "ci_low": 0.6853,
+        "ci_high": 0.8121,
+        "spearman_brown": 0.8598,
+        "rest_of_season_r": 0.679
+      },
+      {
+        "n_per_half": 35,
+        "n_units": 210,
+        "split_half_r": 0.7858,
+        "ci_low": 0.7329,
+        "ci_high": 0.8321,
+        "spearman_brown": 0.88,
+        "rest_of_season_r": 0.6732
+      },
+      {
+        "n_per_half": 40,
+        "n_units": 180,
+        "split_half_r": 0.8211,
+        "ci_low": 0.7697,
+        "ci_high": 0.8622,
+        "spearman_brown": 0.9018,
+        "rest_of_season_r": 0.6577
+      }
+    ],
+    "drtg": [
+      {
+        "n_per_half": 2,
+        "n_units": 210,
+        "split_half_r": 0.1026,
+        "ci_low": -0.0365,
+        "ci_high": 0.2226,
+        "spearman_brown": 0.1861,
+        "rest_of_season_r": 0.2377
+      },
+      {
+        "n_per_half": 4,
+        "n_units": 210,
+        "split_half_r": 0.2664,
+        "ci_low": 0.1254,
+        "ci_high": 0.4056,
+        "spearman_brown": 0.4207,
+        "rest_of_season_r": 0.3667
+      },
+      {
+        "n_per_half": 6,
+        "n_units": 210,
+        "split_half_r": 0.2929,
+        "ci_low": 0.1551,
+        "ci_high": 0.4181,
+        "spearman_brown": 0.4531,
+        "rest_of_season_r": 0.4811
+      },
+      {
+        "n_per_half": 8,
+        "n_units": 210,
+        "split_half_r": 0.4059,
+        "ci_low": 0.2864,
+        "ci_high": 0.5107,
+        "spearman_brown": 0.5775,
+        "rest_of_season_r": 0.5292
+      },
+      {
+        "n_per_half": 10,
+        "n_units": 210,
+        "split_half_r": 0.4331,
+        "ci_low": 0.3077,
+        "ci_high": 0.5371,
+        "spearman_brown": 0.6044,
+        "rest_of_season_r": 0.561
+      },
+      {
+        "n_per_half": 12,
+        "n_units": 210,
+        "split_half_r": 0.4507,
+        "ci_low": 0.3421,
+        "ci_high": 0.5554,
+        "spearman_brown": 0.6214,
+        "rest_of_season_r": 0.6071
+      },
+      {
+        "n_per_half": 15,
+        "n_units": 210,
+        "split_half_r": 0.5583,
+        "ci_low": 0.4586,
+        "ci_high": 0.6562,
+        "spearman_brown": 0.7166,
+        "rest_of_season_r": 0.6329
+      },
+      {
+        "n_per_half": 18,
+        "n_units": 210,
+        "split_half_r": 0.6282,
+        "ci_low": 0.5403,
+        "ci_high": 0.7039,
+        "spearman_brown": 0.7717,
+        "rest_of_season_r": 0.6207
+      },
+      {
+        "n_per_half": 20,
+        "n_units": 210,
+        "split_half_r": 0.6352,
+        "ci_low": 0.5473,
+        "ci_high": 0.7159,
+        "spearman_brown": 0.7769,
+        "rest_of_season_r": 0.5974
+      },
+      {
+        "n_per_half": 25,
+        "n_units": 210,
+        "split_half_r": 0.6902,
+        "ci_low": 0.6037,
+        "ci_high": 0.7588,
+        "spearman_brown": 0.8167,
+        "rest_of_season_r": 0.617
+      },
+      {
+        "n_per_half": 30,
+        "n_units": 210,
+        "split_half_r": 0.7258,
+        "ci_low": 0.6526,
+        "ci_high": 0.7839,
+        "spearman_brown": 0.8411,
+        "rest_of_season_r": 0.5956
+      },
+      {
+        "n_per_half": 35,
+        "n_units": 210,
+        "split_half_r": 0.746,
+        "ci_low": 0.6872,
+        "ci_high": 0.8023,
+        "spearman_brown": 0.8545,
+        "rest_of_season_r": 0.5772
+      },
+      {
+        "n_per_half": 40,
+        "n_units": 180,
+        "split_half_r": 0.7828,
+        "ci_low": 0.7172,
+        "ci_high": 0.8342,
+        "spearman_brown": 0.8781,
+        "rest_of_season_r": 0.5681
+      }
+    ],
+    "net": [
+      {
+        "n_per_half": 2,
+        "n_units": 210,
+        "split_half_r": 0.0108,
+        "ci_low": -0.1176,
+        "ci_high": 0.1489,
+        "spearman_brown": 0.0214,
+        "rest_of_season_r": 0.3106
+      },
+      {
+        "n_per_half": 4,
+        "n_units": 210,
+        "split_half_r": 0.2415,
+        "ci_low": 0.1116,
+        "ci_high": 0.3546,
+        "spearman_brown": 0.389,
+        "rest_of_season_r": 0.4175
+      },
+      {
+        "n_per_half": 6,
+        "n_units": 210,
+        "split_half_r": 0.3619,
+        "ci_low": 0.2449,
+        "ci_high": 0.4783,
+        "spearman_brown": 0.5315,
+        "rest_of_season_r": 0.53
+      },
+      {
+        "n_per_half": 8,
+        "n_units": 210,
+        "split_half_r": 0.4791,
+        "ci_low": 0.3809,
+        "ci_high": 0.5755,
+        "spearman_brown": 0.6478,
+        "rest_of_season_r": 0.5941
+      },
+      {
+        "n_per_half": 10,
+        "n_units": 210,
+        "split_half_r": 0.511,
+        "ci_low": 0.4066,
+        "ci_high": 0.6149,
+        "spearman_brown": 0.6764,
+        "rest_of_season_r": 0.6385
+      },
+      {
+        "n_per_half": 12,
+        "n_units": 210,
+        "split_half_r": 0.5587,
+        "ci_low": 0.4522,
+        "ci_high": 0.649,
+        "spearman_brown": 0.7168,
+        "rest_of_season_r": 0.6805
+      },
+      {
+        "n_per_half": 15,
+        "n_units": 210,
+        "split_half_r": 0.6171,
+        "ci_low": 0.5219,
+        "ci_high": 0.6936,
+        "spearman_brown": 0.7632,
+        "rest_of_season_r": 0.7171
+      },
+      {
+        "n_per_half": 18,
+        "n_units": 210,
+        "split_half_r": 0.6567,
+        "ci_low": 0.5657,
+        "ci_high": 0.7316,
+        "spearman_brown": 0.7928,
+        "rest_of_season_r": 0.697
+      },
+      {
+        "n_per_half": 20,
+        "n_units": 210,
+        "split_half_r": 0.6705,
+        "ci_low": 0.5897,
+        "ci_high": 0.7385,
+        "spearman_brown": 0.8028,
+        "rest_of_season_r": 0.6923
+      },
+      {
+        "n_per_half": 25,
+        "n_units": 210,
+        "split_half_r": 0.7092,
+        "ci_low": 0.629,
+        "ci_high": 0.781,
+        "spearman_brown": 0.8299,
+        "rest_of_season_r": 0.6887
+      },
+      {
+        "n_per_half": 30,
+        "n_units": 210,
+        "split_half_r": 0.755,
+        "ci_low": 0.6805,
+        "ci_high": 0.8115,
+        "spearman_brown": 0.8604,
+        "rest_of_season_r": 0.7096
+      },
+      {
+        "n_per_half": 35,
+        "n_units": 210,
+        "split_half_r": 0.7977,
+        "ci_low": 0.7398,
+        "ci_high": 0.8431,
+        "spearman_brown": 0.8875,
+        "rest_of_season_r": 0.7268
+      },
+      {
+        "n_per_half": 40,
+        "n_units": 180,
+        "split_half_r": 0.8411,
+        "ci_low": 0.7976,
+        "ci_high": 0.8785,
+        "spearman_brown": 0.9137,
+        "rest_of_season_r": 0.7336
+      }
+    ],
+    "pace": [
+      {
+        "n_per_half": 2,
+        "n_units": 210,
+        "split_half_r": 0.1223,
+        "ci_low": -0.0212,
+        "ci_high": 0.2661,
+        "spearman_brown": 0.2179,
+        "rest_of_season_r": 0.3783
+      },
+      {
+        "n_per_half": 4,
+        "n_units": 210,
+        "split_half_r": 0.3645,
+        "ci_low": 0.2488,
+        "ci_high": 0.4769,
+        "spearman_brown": 0.5343,
+        "rest_of_season_r": 0.5181
+      },
+      {
+        "n_per_half": 6,
+        "n_units": 210,
+        "split_half_r": 0.5266,
+        "ci_low": 0.4207,
+        "ci_high": 0.6129,
+        "spearman_brown": 0.6899,
+        "rest_of_season_r": 0.5218
+      },
+      {
+        "n_per_half": 8,
+        "n_units": 210,
+        "split_half_r": 0.5833,
+        "ci_low": 0.4808,
+        "ci_high": 0.6696,
+        "spearman_brown": 0.7368,
+        "rest_of_season_r": 0.5725
+      },
+      {
+        "n_per_half": 10,
+        "n_units": 210,
+        "split_half_r": 0.63,
+        "ci_low": 0.5384,
+        "ci_high": 0.7109,
+        "spearman_brown": 0.773,
+        "rest_of_season_r": 0.6164
+      },
+      {
+        "n_per_half": 12,
+        "n_units": 210,
+        "split_half_r": 0.6932,
+        "ci_low": 0.612,
+        "ci_high": 0.7639,
+        "spearman_brown": 0.8188,
+        "rest_of_season_r": 0.6489
+      },
+      {
+        "n_per_half": 15,
+        "n_units": 210,
+        "split_half_r": 0.7451,
+        "ci_low": 0.6879,
+        "ci_high": 0.7988,
+        "spearman_brown": 0.8539,
+        "rest_of_season_r": 0.6713
+      },
+      {
+        "n_per_half": 18,
+        "n_units": 210,
+        "split_half_r": 0.7656,
+        "ci_low": 0.7071,
+        "ci_high": 0.8108,
+        "spearman_brown": 0.8672,
+        "rest_of_season_r": 0.6971
+      },
+      {
+        "n_per_half": 20,
+        "n_units": 210,
+        "split_half_r": 0.7944,
+        "ci_low": 0.7498,
+        "ci_high": 0.8365,
+        "spearman_brown": 0.8854,
+        "rest_of_season_r": 0.6922
+      },
+      {
+        "n_per_half": 25,
+        "n_units": 210,
+        "split_half_r": 0.8186,
+        "ci_low": 0.778,
+        "ci_high": 0.8548,
+        "spearman_brown": 0.9003,
+        "rest_of_season_r": 0.706
+      },
+      {
+        "n_per_half": 30,
+        "n_units": 210,
+        "split_half_r": 0.8526,
+        "ci_low": 0.8118,
+        "ci_high": 0.8852,
+        "spearman_brown": 0.9204,
+        "rest_of_season_r": 0.7094
+      },
+      {
+        "n_per_half": 35,
+        "n_units": 210,
+        "split_half_r": 0.8608,
+        "ci_low": 0.8247,
+        "ci_high": 0.8911,
+        "spearman_brown": 0.9252,
+        "rest_of_season_r": 0.6979
+      },
+      {
+        "n_per_half": 40,
+        "n_units": 180,
+        "split_half_r": 0.8723,
+        "ci_low": 0.8337,
+        "ci_high": 0.9066,
+        "spearman_brown": 0.9318,
+        "rest_of_season_r": 0.6978
+      }
+    ]
+  },
+  "sensitivity_with_2020": {
+    "ortg": {
+      "verdict": "rank",
+      "min_games_rank": 18,
+      "min_games_early_read": 10,
+      "max_split_half_r": 0.8211,
+      "r_at_18": 0.7117
+    },
+    "drtg": {
+      "verdict": "rank",
+      "min_games_rank": 25,
+      "min_games_early_read": 12,
+      "max_split_half_r": 0.7828,
+      "r_at_18": 0.6537
+    },
+    "net": {
+      "verdict": "rank",
+      "min_games_rank": 25,
+      "min_games_early_read": 10,
+      "max_split_half_r": 0.8411,
+      "r_at_18": 0.6537
+    },
+    "pace": {
+      "verdict": "rank",
+      "min_games_rank": 12,
+      "min_games_early_read": 6,
+      "max_split_half_r": 0.8723,
+      "r_at_18": 0.7668
+    }
+  }
+}

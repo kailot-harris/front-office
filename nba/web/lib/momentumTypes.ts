@@ -32,6 +32,8 @@ export interface MomentumRating {
   change: number | null;
   change_null_reason?: string | null;
   change_rank?: number | null;
+  percentile_league?: number | null;
+  z_league?: number | null;
 }
 
 export interface MomentumNextWeekGame {
@@ -266,6 +268,7 @@ export interface MomentumPayload {
   team_clutch?: TeamClutchBlock;
   team_shot_quality?: TeamShotQualityBlock;
   schedule_difficulty?: ScheduleDifficultyBlock;
+  standard_scores?: unknown;
 }
 
 /* ---- Rolling shot quality, both ends (front-office#327, MB-3): new keys, board numbers unchanged ---- */
