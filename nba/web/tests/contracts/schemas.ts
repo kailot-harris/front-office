@@ -151,7 +151,7 @@ export const CLUTCH_SS_STATS = [
   'shotBreakdownRimPct', 'shotBreakdownMidPct', 'shotBreakdownThreePct',
 ] as const;
 export const DEFENSE_SS_STATS = [
-  'dRapm', 'rimDfgDelta', 'rimDeterrenceIndex', 'poaNavigation', 'versatilityScore',
+  'dRapm', 'rimDeterrenceIndex', 'poaNavigation', 'versatilityScore',
 ] as const;
 
 export const PlayerProjectionSchema = z
@@ -726,10 +726,14 @@ export const DefensiveProfileSchema = z
     projMpg: num.min(0).max(48),
     defensiveRole: z.string().min(2).nullable(),
     versatilityScore: pct.nullable(),
-    rimDfgDelta: num.nullable(),
-    rimDeterrenceIndex: nonNeg.nullable(),
+    // Measured rim-share shift, percentage points (front-office#336); null when hidden.
+    rimDeterrenceIndex: num.min(-100).max(100).nullable(),
+    rimDeterrenceIndexStatus: z.enum(['ranked', 'early_read', 'hidden']),
+    rimDeterrenceIndexSample: z.number().int().nonnegative(),
     poaNavigation: pct.nullable(),
     dRapm: num.nullable(),
+    dRapmStatus: z.enum(['ranked', 'early_read', 'hidden']),
+    dRapmSample: z.number().int().nonnegative(),
     matchupDist: z
       .object({ pgPct: pct, sgPct: pct, sfPct: pct, pfPct: pct, cPct: pct })
       .strict()

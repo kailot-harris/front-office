@@ -129,7 +129,7 @@ export function clutchIsEmpty(p: ClutchProfile): boolean {
 export function defenseIsEmpty(p: DefensiveProfile): boolean {
   return (
     p.matchupDist === null &&
-    allNull([p.defensiveRole, p.versatilityScore, p.rimDfgDelta, p.rimDeterrenceIndex, p.poaNavigation, p.dRapm])
+    allNull([p.defensiveRole, p.versatilityScore, p.rimDeterrenceIndex, p.poaNavigation, p.dRapm])
   );
 }
 

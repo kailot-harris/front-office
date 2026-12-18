@@ -136,7 +136,6 @@ describe('buildPlayerDetail', () => {
         matchupDist: null,
         defensiveRole: null,
         versatilityScore: null,
-        rimDfgDelta: null,
         rimDeterrenceIndex: null,
         poaNavigation: null,
         dRapm: null,
@@ -159,6 +158,49 @@ describe('buildPlayerDetail', () => {
 });
 
 describe('PlayerPanelBody', () => {
+  it('Defense: a hidden rim shift and D-RAPM read "Not enough data yet this season", never a number (front-office#336)', () => {
+    const d = buildPlayerDetail(FULL_ID, PAYLOADS)!;
+    expect(d.defense).not.toBeNull();
+    const hiddenProfile = {
+      ...d.defense!.profile,
+      rimDeterrenceIndex: null,
+      rimDeterrenceIndexStatus: 'hidden' as const,
+      dRapm: null,
+      dRapmStatus: 'hidden' as const,
+    };
+    render(
+      <ScoreViewProvider>
+        <PlayerPanelBody detail={{ ...d, defense: { ...d.defense!, profile: hiddenProfile } }} />
+      </ScoreViewProvider>,
+    );
+    const rim = screen.getByTestId('player-panel-defense-rim');
+    expect(rim).toHaveTextContent('Rim shot share shift');
+    expect(rim).toHaveTextContent('Not enough data yet this season');
+    expect(rim).toHaveAttribute('data-reliability', 'hidden');
+    expect(rim.textContent).not.toMatch(/\d/);
+    expect(screen.getByTestId('player-panel-defense-drapm')).toHaveTextContent('Not enough data yet this season');
+    expect(screen.getByTestId('player-section-defense').textContent).not.toMatch(/RIM DFG/);
+  });
+
+  it('Defense: an early-read rim shift is greyed, unranked and carries its sample count', () => {
+    const d = buildPlayerDetail(FULL_ID, PAYLOADS)!;
+    const early = {
+      ...d.defense!.profile,
+      rimDeterrenceIndex: -3.2,
+      rimDeterrenceIndexStatus: 'early_read' as const,
+      rimDeterrenceIndexSample: 1234,
+    };
+    render(
+      <ScoreViewProvider>
+        <PlayerPanelBody detail={{ ...d, defense: { ...d.defense!, profile: early } }} />
+      </ScoreViewProvider>,
+    );
+    const rim = screen.getByTestId('player-panel-defense-rim');
+    expect(rim).toHaveAttribute('data-reliability', 'early_read');
+    expect(rim).toHaveTextContent('-3.2 pp');
+    expect(rim).toHaveTextContent('early read, 1,234 opponent shots faced on the floor');
+  });
+
   it('shows the projected position percentiles with the shared cell, and no old outlier pill or z-score row', () => {
     const scores = read(PLAYER_PAYLOADS.projectionScores).standard_scores;
     const luka = PAYLOADS.projections!.find((p) => p.player_name === 'Luka Doncic')!;
@@ -178,9 +220,13 @@ describe('PlayerPanelBody', () => {
       expect(cell).toHaveAttribute('data-state', 'ranked');
       expect(cell).toHaveTextContent('projected');
     }
+    const guardPeers = scores.stats.proj_pra.peer_groups.position?.G;
+    expect(guardPeers).toBeGreaterThan(0);
     const pra = within(table).getByTestId('player-panel-proj_pra-tooltip');
     expect(pra).toHaveTextContent(`${luka.proj_pra!.toFixed(1)} points + rebounds + assists per game (projected)`);
-    expect(pra).toHaveTextContent(/Projected: higher than \d+% of guards \(164 qualified, 2026-27\)\./);
+    expect(pra).toHaveTextContent(
+      new RegExp(`Projected: higher than \\d+% of guards \\(${guardPeers} qualified, ${scores.season}\\)\\.`),
+    );
     // Luka's projected PRA is a per-position outlier in the published file.
     expect(within(table).getByTestId('player-panel-proj_pra').querySelector('[data-testid="outlier-marker"]')).toHaveAttribute(
       'aria-label',

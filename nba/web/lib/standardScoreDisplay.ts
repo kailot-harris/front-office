@@ -284,8 +284,8 @@ export interface PageScoreStat {
 /** Defense page stats, in the page's own order (defensive_metrics.json). */
 export const DEFENSE_SCORE_STATS: PageScoreStat[] = [
   { key: 'versatilityScore', label: 'Switch entropy (Hv)', unit: 'switch entropy, 0 to 100', digits: 1 },
-  { key: 'rimDfgDelta', label: 'Rim FG% allowed vs expected', unit: 'percentage points of rim FG% allowed vs expected', digits: 1 },
-  { key: 'rimDeterrenceIndex', label: 'Rim deterrence index', unit: 'rim deterrence index', digits: 1 },
+  // Measured rim-share shift (front-office#336): on-floor minus off-floor share of opponent shots at the rim.
+  { key: 'rimDeterrenceIndex', label: 'Rim shot share shift', unit: 'percentage points of opponent shots at the rim, on the floor minus off it', digits: 1 },
   { key: 'poaNavigation', label: 'Screen navigation', unit: 'screen navigation, 0 to 100', digits: 1 },
   { key: 'dRapm', label: 'D-RAPM', unit: 'points per 100 possessions (D-RAPM)', digits: 2 },
 ];

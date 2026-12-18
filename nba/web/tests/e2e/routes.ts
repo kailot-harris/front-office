@@ -169,7 +169,7 @@ export const ROUTES: RouteSpec[] = [
     path: '/defense/methodology',
     title: 'Defense Methodology',
     heading: 'Defense: methodology',
-    dataMarkers: ['Rim Deterrence Index', 'Screen Navigation'],
+    dataMarkers: ['Rim shot share shift', 'Screen Navigation'],
     expectsSearch: false,
   },
   {

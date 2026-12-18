@@ -36,12 +36,13 @@
 #   RAPM_SEASON is the end-year; the -1 is applied at the call site and the returned
 #   `season` column is asserted against it, so the off-by-one cannot drift silently.
 #
-# CURRENT-SEASON LIMIT: load_nba_stats_possessions(seasons = 2026) 404s --
-# nba_possessions_2027.rds is not published, so the in-progress 2026-27 season has no
-# possession table yet. RAPM is therefore fit on 2025-26 and labelled as such
-# (`season_label`), which downstream consumers and the web UI surface. This costs
-# little today (2026-27 is a handful of games old) but it is a real constraint to
-# revisit once sportsdataverse publishes the current season.
+# SEASON OF THIS FIT: RAPM_SEASON defaults to 2026, so this engine fits the last
+# completed season (2025-26) and labels it in `season_label`. The 2026-27
+# possession table IS published now (cache/nba_possessions_2027.rds; this comment
+# said otherwise until front-office#336): build_player_leaders.R fits the current
+# season from it into cache/rapm_ratings_leaders.rds, and since #336 the Defense
+# page's dRapm reads that fit. This file's 2025-26 fit is still read by the
+# ensemble and, unpublished, by build_defense_dataset.R's poaNavigation and role.
 #
 # SIGN CONVENTION -- POSITIVE IS ALWAYS GOOD:
 #   orapm       points created per 100 possessions above league average.

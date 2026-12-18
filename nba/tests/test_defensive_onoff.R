@@ -1,6 +1,7 @@
 # ==============================================================================
 # tests/test_defensive_onoff.R - helpers for the defensive reliability study
-# (front-office#335 RS-1). Synthetic data only; no cache, no network.
+# (front-office#335 RS-1) and the measured player rim-share shift
+# (front-office#336). Synthetic data only; no cache, no network.
 #
 # Usage: Rscript tests/test_defensive_onoff.R
 # ==============================================================================
@@ -81,10 +82,10 @@ rp <- rim_proxy_values(min = 1000, blk = 50, dreb = 200, pos = "C",
 # hand computation: blk36 1.8, dreb36 7.2; smoothed pg .8 sg 1.2 sf 5 pf 10 c 18 (tot 35)
 # pf% 28.6, c% = 100 - (2.3 + 3.4 + 14.3 + 28.6) = 51.4 -> presence .8
 rf <- (1.8 / 3.6) * 0.65 + (7.2 / 12) * 0.20 + 0.80 * 0.15
-ok("rimDfgDelta matches the producer formula", isTRUE(all.equal(rp$rim_dfg_delta, round(2.2 - rf * 16.5, 1))))
-ok("rimDeterrenceIndex matches the producer formula", isTRUE(all.equal(rp$rim_deterrence_index, round(rf * 10, 1))))
+ok("old rimDfgDelta formula (pre-#336, study rim_proxy) matches", isTRUE(all.equal(rp$rim_dfg_delta, round(2.2 - rf * 16.5, 1))))
+ok("old rimDeterrenceIndex formula (pre-#336, study rim_proxy) matches", isTRUE(all.equal(rp$rim_deterrence_index, round(rf * 10, 1))))
 rp0 <- rim_proxy_values(1000, 50, 200, "C", 0, 0, 0, 0, 0, 3.6)
-ok("rim proxies are NA without matchup events (producer publishes null)",
+ok("rim proxies are NA without matchup events",
    is.na(rp0$rim_dfg_delta) && is.na(rp0$rim_deterrence_index))
 ok("positions: PG/SG -> G, SF/PF -> F, C -> C",
    identical(normalise_espn_position(c("PG", "SG", "G", "SF", "PF", "F", "C", "X")),
@@ -101,6 +102,59 @@ cf <- cum_frame_multi(dd, list(a = c(1, 2, 3, 4, 5)), unit = c(10, 10, 10, 30, 1
 fr <- first_reach(cf, 20)
 ok("cum_frame_multi + first_reach: shortest run of whole games reaching n",
    identical(fr$a, c(3, 4)) && identical(fr$cu, c(20, 30)))
+
+# 9. Measured player rim-share shift (front-office#336)
+source(file.path(REPO_ROOT, "R", "team_shot_defence.R"))
+source(file.path(REPO_ROOT, "R", "standard_scores.R"))
+# One game, home team 1 v away team 2. Raw ESPN coordinates (hoop at 25, 1.25):
+# (25, 3) is a rim 2, (25, 20) a mid-range 2, (2, 3) a corner 3, (25, 30) above the break.
+pbp <- data.frame(
+  game_id = "g1", game_date = "2026-11-01", game_play_number = c(1, 2, 3, 5, 7, 8, 9, 4),
+  period_number = 1L, team_id = c(2, 2, 2, 1, 2, 2, 2, 1),
+  home_team_id = 1, away_team_id = 2,
+  shooting_play = c(FALSE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE, TRUE),
+  type_text = c("Jump Ball", "Layup", "Dunk", "Jump Shot", "Layup", "Free Throw 1 of 2", "Jump Shot", "Jump Shot"),
+  scoring_play = c(FALSE, TRUE, FALSE, TRUE, TRUE, TRUE, FALSE, FALSE),
+  points_attempted = c(NA, 2, 2, 3, 2, 1, 3, 2),
+  coordinate_x_raw = c(NA, 25, 25, 2, 25, NA, 25, 25),
+  coordinate_y_raw = c(NA, 3, 3.5, 3, 3, NA, 30, 20),
+  season_type = c(2, 2, 2, 2, 2, 2, 2, 3), stringsAsFactors = FALSE)
+sh <- rim_shift_opponent_shots(pbp)
+ts <- tsd_opponent_shots(pbp)
+ok("rim shift shots: same shots and zones as DS-1's tsd_opponent_shots (no FT, regular season only)",
+   nrow(sh) == nrow(ts) && identical(sh$zone, ts$zone) && identical(sh$defense_team_id, ts$defense_team_id))
+ok("rim shift shots: zones rim, rim, corner 3, rim, above-the-break 3; defence side kept",
+   identical(sh$zone, c("rim", "rim", "corner_3", "rim", "above_break_3")) &&
+     identical(sh$defense_is_home, c(TRUE, TRUE, FALSE, TRUE, TRUE)))
+# Stints: A = plays 1-5, B = plays 6-10. Home five A: h1-h5; B: h1-h4, h6. Away a1-a5 throughout.
+stint_rows <- function(key, first, last, home) rbind(
+  data.frame(stint_key = key, game_id = "g1", period = 1L, is_home = TRUE, first_play = first, last_play = last,
+             player_id = home, stringsAsFactors = FALSE),
+  data.frame(stint_key = key, game_id = "g1", period = 1L, is_home = FALSE, first_play = first, last_play = last,
+             player_id = paste0("a", 1:5), stringsAsFactors = FALSE))
+st <- rbind(stint_rows("g1-1-1", 1, 5, paste0("h", 1:5)), stint_rows("g1-1-2", 6, 10, c(paste0("h", 1:4), "h6")))
+sh_x <- rbind(sh, data.frame(game_id = "g2", play = 1, period = 1L, defense_team_id = "1", defense_is_home = TRUE,
+                             made = TRUE, zone = "rim", stringsAsFactors = FALSE))
+js <- join_shots_to_stints(sh_x, st)
+ok("join: every shot of a game with stints gets its stint's defending five; a game with no stints is dropped",
+   nrow(js) == 5L && identical(js$def_5, c("h5", "h5", "a5", "h6", "h6")) && !("g2" %in% js$game_id))
+rs <- player_rim_shift(js)
+r <- function(id, col) rs[[col]][rs$player_id == id]
+# Home defence faced 4 away shots: A = 2 rim of 2; B = 1 rim of 2.
+ok("shift: h5 on 2/2 at the rim, off 1/2 -> +50 pp; sample = 2 on-floor shots",
+   isTRUE(all.equal(r("h5", "rim_shift_pp"), 50)) && r("h5", "on_all") == 2 && r("h5", "off_all") == 2)
+ok("shift: h6 on 1/2, off 2/2 -> -50 pp (negative = smaller rim share with him on the floor)",
+   isTRUE(all.equal(r("h6", "rim_shift_pp"), -50)))
+ok("shift: h1 never off the floor -> no off-floor sample -> NA", is.na(r("h1", "rim_shift_pp")) && r("h1", "on_all") == 4)
+ok("shift: a corner 3 against the away five counts in its sample, rim share 0 -> NA off-floor",
+   r("a1", "on_all") == 1 && r("a1", "on_rim") == 0)
+g <- gate_by_reliability(c(1.2, -0.4, 2.0, NA), c(100, 600, 1200, 5000), ranked_minimum = 1000, early_read_minimum = 500)
+ok("gate: below the 0.5 minimum hidden (value NA), 0.5-0.7 early read, at 0.7 ranked",
+   identical(g$status, c("hidden", "early_read", "ranked", "ranked")) &&
+     identical(g$value, c(NA, -0.4, 2.0, NA)))
+g2 <- gate_by_reliability(c(-3.1, 4.2), c(0, 1e6), NA_real_, NA_real_)
+ok("gate: a curve that never reaches 0.5 hides every value, whatever the sample",
+   identical(g2$status, c("hidden", "hidden")) && all(is.na(g2$value)))
 
 cat(sprintf("\n%d checks, %d failure(s).\n", checks, failures))
 if (failures > 0L) quit(status = 1L)

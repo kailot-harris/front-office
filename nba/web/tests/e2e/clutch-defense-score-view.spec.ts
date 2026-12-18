@@ -17,8 +17,8 @@ const DEFENSE = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'defensive_metric
   profiles: Array<Record<string, unknown>>;
   standard_scores: { stats: Record<string, { status: string }> };
 };
-const RIM_RANKED = DEFENSE.standard_scores.stats.rimDfgDelta?.status === 'ranked';
-const RANKED_DEFENDER = DEFENSE.profiles.find((p) => typeof p.rimDfgDeltaPercentilePosition === 'number');
+const RIM_RANKED = DEFENSE.standard_scores.stats.rimDeterrenceIndex?.status === 'ranked';
+const RANKED_DEFENDER = DEFENSE.profiles.find((p) => typeof p.rimDeterrenceIndexPercentilePosition === 'number');
 const BLOCKING = new Set(['serious', 'critical']);
 const VIEWS = [
   { value: 'raw', label: 'Raw' },
@@ -37,9 +37,9 @@ async function pick(page: Page, label: string) {
   }).toPass({ timeout: 60_000 });
 }
 
-/** Sort the Defense list by rim FG% allowed; retried until hydration. */
+/** Sort the Defense list by the rim shot share shift; retried until hydration. */
 async function sortByRim(page: Page) {
-  const tab = page.getByRole('tablist', { name: 'Sort key' }).getByRole('tab', { name: 'Rim DFG' });
+  const tab = page.getByRole('tablist', { name: 'Sort key' }).getByRole('tab', { name: 'Rim share' });
   await expect(async () => {
     await tab.click();
     await expect(tab).toHaveAttribute('aria-selected', 'true', { timeout: 1_000 });
@@ -55,15 +55,16 @@ test.describe('Clutch and Defense score view switcher', () => {
     await sortByRim(page);
     await expect(page.getByTestId('defense-list-score')).toHaveCount(0);
     await expect(page.getByTestId('defense-score-controls-note')).toHaveCount(0);
-    await expect(page.locator('[data-player-open]').first()).toContainText('%');
+    // The rim shift is a number in pp when shown, or the hidden text (front-office#336).
+    await expect(page.locator('[data-player-open]').first()).toContainText(/ pp|Not enough data yet this season/);
   });
 
   test('Defense: percentile and z views add the ranked score to the list and the panel', async ({ page }) => {
-    test.skip(!RIM_RANKED || !RANKED_DEFENDER, 'rim FG% allowed is not ranked in the published file');
+    test.skip(!RIM_RANKED || !RANKED_DEFENDER, 'the rim shot share shift is not ranked in the published file');
     test.setTimeout(120_000);
     await page.goto('/defense', { waitUntil: 'networkidle' });
     await pick(page, 'Percentile');
-    await expect(page.getByTestId('defense-score-controls-note')).toContainText('Rim FG% allowed vs expected');
+    await expect(page.getByTestId('defense-score-controls-note')).toContainText('Rim shot share shift');
     await sortByRim(page);
     await expect(page.getByTestId('defense-list-score-score').first()).toHaveText(/^\d+(st|nd|rd|th) percentile$/);
 
@@ -73,8 +74,8 @@ test.describe('Clutch and Defense score view switcher', () => {
     await gotoPlayerDeepLink(page, `/defense?player=${RANKED_DEFENDER!.playerId}`);
     const scores = page.getByTestId('detail-panel').getByTestId('player-panel-defense-scores');
     await expect(scores).toBeVisible();
-    await expect(scores.getByTestId('player-panel-defense-scores-rimDfgDelta')).toContainText(
-      `z ${(RANKED_DEFENDER!.rimDfgDeltaZPosition as number) < 0 ? '−' : '+'}`,
+    await expect(scores.getByTestId('player-panel-defense-scores-rimDeterrenceIndex')).toContainText(
+      `z ${(RANKED_DEFENDER!.rimDeterrenceIndexZPosition as number) < 0 ? '−' : '+'}`,
     );
   });
 
@@ -87,7 +88,7 @@ test.describe('Clutch and Defense score view switcher', () => {
   });
 
   test('the methodology pages list each stat and its status', async ({ page }) => {
-    for (const [url, key] of [['/defense/methodology', 'rimDfgDelta'], ['/clutch/methodology', 'usciScore']] as const) {
+    for (const [url, key] of [['/defense/methodology', 'rimDeterrenceIndex'], ['/clutch/methodology', 'usciScore']] as const) {
       await page.goto(url, { waitUntil: 'networkidle' });
       await expect(page.getByTestId('page-standard-scores-table')).toBeVisible();
       await expect(page.getByTestId(`page-standard-score-row-${key}`)).toBeVisible();

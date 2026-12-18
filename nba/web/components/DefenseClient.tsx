@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { DefensiveProfile } from '@/lib/defenseTypes';
+import { DefensiveProfile, compareGated, gatedDefenseValue } from '@/lib/defenseTypes';
 import { VersatilityScatter } from './VersatilityScatter';
 import { Search, ChevronRight, ArrowUpDown } from 'lucide-react';
 import { PlayerDetailProvider, usePlayerDetail } from '@/components/playerDetail/PlayerDetailContext';
@@ -36,8 +36,6 @@ const DEFENSE_VIEWS: { id: DefenseView; label: string }[] = [
   { id: 'team-shots', label: 'Team shot defense' },
 ];
 
-const signed = (v: number | null, suffix = '') =>
-  v == null ? 'N/A' : `${v > 0 ? '+' : ''}${v}${suffix}`;
 const plain = (v: number | null) => (v == null ? 'N/A' : `${v}`);
 
 /**
@@ -83,9 +81,9 @@ const DefenseContent: React.FC<DefenseClientProps> = ({
   const selectedProfile = initialProfiles.find((p) => p.playerId === activeId) ?? null;
   const openPlayer = (p: DefensiveProfile) => panel?.openPlayer(p.playerId);
   const [selectedRoleFilter, setSelectedRoleFilter] = useState<string>('ALL');
-  const [sortKey, setSortKey] = useState<'versatilityScore' | 'rimDfgDelta' | 'dRapm' | 'poaNavigation'>('versatilityScore');
+  const [sortKey, setSortKey] = useState<'versatilityScore' | 'rimDeterrenceIndex' | 'dRapm'>('versatilityScore');
 
-  // Read from the payload, never typed: the RAPM input is fit on a different season than the box/PBP.
+  // Read from the payload, never typed: the season of the D-RAPM fit.
   const rapmLabel = seasonWindow ? `dRAPM: ${seasonWindow.rapmSeason} fit` : null;
 
   const filteredProfiles = initialProfiles
@@ -102,13 +100,19 @@ const DefenseContent: React.FC<DefenseClientProps> = ({
       return matchesSearch && matchesRole;
     })
     .sort((a, b) => {
+      // Rim shift and D-RAPM follow the reliability rule: ranked rows by value, then
+      // early reads (unranked, by sample), then hidden rows (front-office#336).
+      if (sortKey === 'rimDeterrenceIndex') {
+        // Most negative first: the smallest share of opponent shots at the rim while on the floor.
+        return compareGated(gatedDefenseValue(a, sortKey), gatedDefenseValue(b, sortKey), true);
+      }
+      if (sortKey === 'dRapm') return compareGated(gatedDefenseValue(a, sortKey), gatedDefenseValue(b, sortKey), false);
       // Null (unobserved) rows always sort last.
       const av = a[sortKey];
       const bv = b[sortKey];
       if (av == null && bv == null) return 0;
       if (av == null) return 1;
       if (bv == null) return -1;
-      if (sortKey === 'rimDfgDelta') return av - bv; // Lower (more negative) is better
       return bv - av;
     });
 
@@ -169,9 +173,12 @@ const DefenseContent: React.FC<DefenseClientProps> = ({
         Switch <GlossaryTerm term="entropy" /> (H<sub>v</sub>) measures how spread a player&rsquo;s
         defensive assignments are across positions 1 through 5; a true switch defender has high
         entropy, while a specialist concentrated on one assignment has low entropy. D-RAPM is the
-        defensive half of <GlossaryTerm term="RAPM" />, and Rim DFG delta shows how much lower (or
-        higher) opponents shoot at the rim against a given defender versus the shot-difficulty
-        expected field-goal baseline — more negative is better defense.
+        defensive half of <GlossaryTerm term="RAPM" />. The rim shot share shift is the share of
+        opponent shots taken at the rim while the player is on the floor minus the share while he
+        is off it, in the same games, in percentage points (negative: fewer of the opponents&rsquo;
+        shots came at the rim while he was on the floor). It describes what happened against this
+        defense, not why. Both follow the reliability rule: a number that is not yet stable enough
+        reads &ldquo;Not enough data yet this season&rdquo;.
       </HowToReadDisclosure>
 
       <PageScoreControls
@@ -231,11 +238,11 @@ const DefenseContent: React.FC<DefenseClientProps> = ({
                 >
                   H<sub>v</sub> Switch
                 </button>
-                <button role="tab" aria-selected={sortKey === 'rimDfgDelta'}
-                  onClick={() => setSortKey('rimDfgDelta')}
-                  className={`underline-offset-2 ${sortKey === 'rimDfgDelta' ? 'text-emerald-400 underline font-semibold' : 'hover:text-zinc-200'}`}
+                <button role="tab" aria-selected={sortKey === 'rimDeterrenceIndex'}
+                  onClick={() => setSortKey('rimDeterrenceIndex')}
+                  className={`underline-offset-2 ${sortKey === 'rimDeterrenceIndex' ? 'text-emerald-400 underline font-semibold' : 'hover:text-zinc-200'}`}
                 >
-                  Rim DFG
+                  Rim share
                 </button>
                 <button role="tab" aria-selected={sortKey === 'dRapm'}
                   onClick={() => setSortKey('dRapm')}
@@ -256,6 +263,7 @@ const DefenseContent: React.FC<DefenseClientProps> = ({
           <div className="rounded-xl border border-zinc-800 bg-zinc-900/30 overflow-hidden divide-y divide-zinc-800/60 max-h-[620px] overflow-y-auto">
             {filteredProfiles.slice(0, 50).map((profile) => {
               const isSelected = profile.playerId === activeId;
+              const gated = sortKey === 'versatilityScore' ? null : gatedDefenseValue(profile, sortKey);
               return (
                 <button
                   type="button"
@@ -282,22 +290,26 @@ const DefenseContent: React.FC<DefenseClientProps> = ({
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="text-right">
-                      <div className="text-xs font-bold text-emerald-400">
-                        <StaticScoreText
-                          data={pageStatScore(profile, standardScores, findPageStat(DEFENSE_SCORE_STATS, sortKey)!, profile.position)}
-                          view={scoreView}
-                          testId="defense-list-score"
-                          valueText={
-                            sortKey === 'rimDfgDelta'
-                              ? signed(profile.rimDfgDelta, '%')
-                              : sortKey === 'dRapm'
-                              ? signed(profile.dRapm)
-                              : plain(profile.versatilityScore)
-                          }
-                        />
-                      </div>
+                      {gated && gated.status === 'hidden' ? (
+                        <div className="text-xs font-semibold text-zinc-500" data-testid="defense-list-hidden">
+                          {gated.text}
+                        </div>
+                      ) : (
+                        <div
+                          className={`text-xs font-bold ${gated?.status === 'early_read' ? 'text-zinc-500' : 'text-emerald-400'}`}
+                          data-reliability={gated?.status}
+                        >
+                          <StaticScoreText
+                            data={pageStatScore(profile, standardScores, findPageStat(DEFENSE_SCORE_STATS, sortKey)!, profile.position)}
+                            view={scoreView}
+                            testId="defense-list-score"
+                            valueText={gated ? gated.text : plain(profile.versatilityScore)}
+                          />
+                          {gated?.note && <div className="text-[10px] font-normal text-zinc-500">{gated.note}</div>}
+                        </div>
+                      )}
                       <div className="text-[11px] sm:text-[9px] text-zinc-500 uppercase">
-                        {sortKey === 'rimDfgDelta' ? 'Rim Delta' : sortKey === 'dRapm' ? `D-RAPM${seasonWindow ? ` (${seasonWindow.rapmSeason} fit)` : ''}` : 'Entropy'}
+                        {sortKey === 'rimDeterrenceIndex' ? 'Rim share shift' : sortKey === 'dRapm' ? `D-RAPM${seasonWindow ? ` (${seasonWindow.rapmSeason} fit)` : ''}` : 'Entropy'}
                       </div>
                     </div>
                     <ChevronRight className="w-4 h-4 text-zinc-500" />

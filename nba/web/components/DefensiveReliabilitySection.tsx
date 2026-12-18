@@ -73,10 +73,12 @@ export function DefensiveReliabilitySection({ study, bars }: { study: DefensiveR
             sample, so its share (accuracy) is compared with the league&rsquo;s that season.
           </li>
           <li>
-            <strong className="text-slate-100">rimDeterrenceIndex and rimDfgDelta</strong> use minutes as the
-            sample: they are box-score formulas (blocks and defensive rebounds per 36 plus matchup shares) that cannot
-            be joined to on-floor shots. Their high agreement comes from those box-score inputs, not from measured
-            opponent shooting.
+            <strong className="text-slate-100">rimDeterrenceIndex and rimDfgDelta (box-score formula)</strong> use
+            minutes as the sample, because this study measured the old box-score formulas (blocks and defensive rebounds
+            per 36 plus matchup shares), not opponent shots. Their high agreement comes from those box-score inputs, not
+            from measured opponent shooting. The players could have been joined to on-floor shots (the review in
+            front-office#336 did so); since that review the Defense page&rsquo;s rim number is the measured player rim
+            deterrence above, not the formula.
           </li>
           <li>
             <strong className="text-slate-100">Opponent-shot grid:</strong> the attempts grid of the original study

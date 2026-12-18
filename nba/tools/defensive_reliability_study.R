@@ -33,10 +33,13 @@
 #   Team, sample = opponent shots faced: the defence's share (accuracy) in the
 #     zone minus the league's that season.
 #   Zones: rim, paint (non-rim), mid-range, corner 3, above-the-break 3.
-#   rimDeterrenceIndex and rimDfgDelta exactly as build_defense_dataset.R builds
-#     them (box-score blocks and defensive rebounds per 36 plus matchup shares
-#     from play-by-play), sample = minutes: they are ESPN box-score formulas in
-#     ESPN player ids and cannot be joined to on-floor opponent shots.
+#   rimDeterrenceIndex and rimDfgDelta as build_defense_dataset.R built them
+#     before front-office#336 (box-score blocks and defensive rebounds per 36
+#     plus matchup shares from play-by-play), sample = minutes, because they are
+#     box-score formulas. The ESPN ids CAN be joined to on-floor opponent shots
+#     (the current season's stints carry ESPN ids, and earlier seasons join by
+#     name; DS-0 in #336 did both); this study did not. Since #336 the
+#     published rimDeterrenceIndex is the measured shift (det_player_rim).
 #   Pending (listed, not built): adjusted deterrence / contest (front-office#338)
 #     and the two parts of defensive Win Probability Added (front-office#343).
 #
