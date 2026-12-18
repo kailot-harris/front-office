@@ -154,7 +154,7 @@ generate_gif_bullpen_fatigue_race <- function(season = 2026,
       facet_wrap(~ division, ncol = 3, scales = "fixed") +
       scale_color_manual(values = MLB_DIVISION_COLORS) +
       scale_x_date(
-        date_breaks = "1 week",
+        date_breaks = "1 month",
         date_labels = "%b %d",
         limits = c(min(all_dates), max(all_dates))
       ) +
