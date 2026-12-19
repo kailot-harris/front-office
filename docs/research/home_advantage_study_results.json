@@ -1,0 +1,3455 @@
+{
+  "issue": 439,
+  "skill": "stat-study v1.2",
+  "source_commit": "6d8e5e06d819d1b8f2fe56663bb0e7ef671e4255",
+  "settings": {
+    "fit_seasons": [2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015],
+    "scored_fit": [2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015],
+    "holdout": [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
+    "shown": 2026,
+    "sigma": 12.6,
+    "h_ref": 1.93,
+    "elo_hca_points": 48,
+    "elo_points_per_margin_pt": 25,
+    "elo_k": 28,
+    "n_boot": 1000,
+    "n_boot_pred": 2000,
+    "seed": 439
+  },
+  "audit": {
+    "season_counts": [
+      {
+        "season": 2002,
+        "games": 267,
+        "postseason": 11,
+        "regular": 256,
+        "neutral_listed": 1,
+        "played_elsewhere": 0,
+        "main_games": 256,
+        "ties": 1
+      },
+      {
+        "season": 2003,
+        "games": 267,
+        "postseason": 11,
+        "regular": 256,
+        "neutral_listed": 2,
+        "played_elsewhere": 0,
+        "main_games": 255,
+        "ties": 0
+      },
+      {
+        "season": 2004,
+        "games": 267,
+        "postseason": 11,
+        "regular": 256,
+        "neutral_listed": 1,
+        "played_elsewhere": 0,
+        "main_games": 256,
+        "ties": 0
+      },
+      {
+        "season": 2005,
+        "games": 267,
+        "postseason": 11,
+        "regular": 256,
+        "neutral_listed": 2,
+        "played_elsewhere": 4,
+        "main_games": 251,
+        "ties": 0
+      },
+      {
+        "season": 2006,
+        "games": 267,
+        "postseason": 11,
+        "regular": 256,
+        "neutral_listed": 1,
+        "played_elsewhere": 0,
+        "main_games": 256,
+        "ties": 0
+      },
+      {
+        "season": 2007,
+        "games": 267,
+        "postseason": 11,
+        "regular": 256,
+        "neutral_listed": 2,
+        "played_elsewhere": 0,
+        "main_games": 255,
+        "ties": 0
+      },
+      {
+        "season": 2008,
+        "games": 267,
+        "postseason": 11,
+        "regular": 256,
+        "neutral_listed": 3,
+        "played_elsewhere": 0,
+        "main_games": 254,
+        "ties": 1
+      },
+      {
+        "season": 2009,
+        "games": 267,
+        "postseason": 11,
+        "regular": 256,
+        "neutral_listed": 2,
+        "played_elsewhere": 1,
+        "main_games": 254,
+        "ties": 0
+      },
+      {
+        "season": 2010,
+        "games": 267,
+        "postseason": 11,
+        "regular": 256,
+        "neutral_listed": 3,
+        "played_elsewhere": 2,
+        "main_games": 252,
+        "ties": 0
+      },
+      {
+        "season": 2011,
+        "games": 267,
+        "postseason": 11,
+        "regular": 256,
+        "neutral_listed": 2,
+        "played_elsewhere": 1,
+        "main_games": 254,
+        "ties": 0
+      },
+      {
+        "season": 2012,
+        "games": 267,
+        "postseason": 11,
+        "regular": 256,
+        "neutral_listed": 2,
+        "played_elsewhere": 1,
+        "main_games": 254,
+        "ties": 1
+      },
+      {
+        "season": 2013,
+        "games": 267,
+        "postseason": 11,
+        "regular": 256,
+        "neutral_listed": 4,
+        "played_elsewhere": 0,
+        "main_games": 253,
+        "ties": 1
+      },
+      {
+        "season": 2014,
+        "games": 267,
+        "postseason": 11,
+        "regular": 256,
+        "neutral_listed": 5,
+        "played_elsewhere": 0,
+        "main_games": 252,
+        "ties": 1
+      },
+      {
+        "season": 2015,
+        "games": 267,
+        "postseason": 11,
+        "regular": 256,
+        "neutral_listed": 4,
+        "played_elsewhere": 0,
+        "main_games": 253,
+        "ties": 0
+      },
+      {
+        "season": 2016,
+        "games": 267,
+        "postseason": 11,
+        "regular": 256,
+        "neutral_listed": 5,
+        "played_elsewhere": 0,
+        "main_games": 252,
+        "ties": 2
+      },
+      {
+        "season": 2017,
+        "games": 267,
+        "postseason": 11,
+        "regular": 256,
+        "neutral_listed": 6,
+        "played_elsewhere": 0,
+        "main_games": 251,
+        "ties": 0
+      },
+      {
+        "season": 2018,
+        "games": 267,
+        "postseason": 11,
+        "regular": 256,
+        "neutral_listed": 4,
+        "played_elsewhere": 0,
+        "main_games": 253,
+        "ties": 2
+      },
+      {
+        "season": 2019,
+        "games": 267,
+        "postseason": 11,
+        "regular": 256,
+        "neutral_listed": 6,
+        "played_elsewhere": 0,
+        "main_games": 251,
+        "ties": 1
+      },
+      {
+        "season": 2020,
+        "games": 269,
+        "postseason": 13,
+        "regular": 256,
+        "neutral_listed": 4,
+        "played_elsewhere": 0,
+        "main_games": 253,
+        "ties": 1
+      },
+      {
+        "season": 2021,
+        "games": 285,
+        "postseason": 13,
+        "regular": 272,
+        "neutral_listed": 4,
+        "played_elsewhere": 0,
+        "main_games": 269,
+        "ties": 1
+      },
+      {
+        "season": 2022,
+        "games": 284,
+        "postseason": 13,
+        "regular": 271,
+        "neutral_listed": 7,
+        "played_elsewhere": 0,
+        "main_games": 265,
+        "ties": 2
+      },
+      {
+        "season": 2023,
+        "games": 285,
+        "postseason": 13,
+        "regular": 272,
+        "neutral_listed": 6,
+        "played_elsewhere": 0,
+        "main_games": 267,
+        "ties": 0
+      },
+      {
+        "season": 2024,
+        "games": 285,
+        "postseason": 13,
+        "regular": 272,
+        "neutral_listed": 7,
+        "played_elsewhere": 0,
+        "main_games": 267,
+        "ties": 0
+      },
+      {
+        "season": 2025,
+        "games": 285,
+        "postseason": 13,
+        "regular": 272,
+        "neutral_listed": 8,
+        "played_elsewhere": 0,
+        "main_games": 265,
+        "ties": 1
+      },
+      {
+        "season": 2026,
+        "games": 209,
+        "postseason": 0,
+        "regular": 209,
+        "neutral_listed": 9,
+        "played_elsewhere": 0,
+        "main_games": 200,
+        "ties": 1
+      }
+    ],
+    "neutral_and_elsewhere": [
+      {
+        "game_id": "2002_21_OAK_TB",
+        "season": 2002,
+        "game_type": "SB",
+        "home_team": "TB",
+        "away_team": "OAK",
+        "stadium": "Qualcomm Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2003_08_MIA_SD",
+        "season": 2003,
+        "game_type": "REG",
+        "home_team": "SD",
+        "away_team": "MIA",
+        "stadium": "Sun Devil Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2003_21_CAR_NE",
+        "season": 2003,
+        "game_type": "SB",
+        "home_team": "NE",
+        "away_team": "CAR",
+        "stadium": "Reliant Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2004_21_NE_PHI",
+        "season": 2004,
+        "game_type": "SB",
+        "home_team": "PHI",
+        "away_team": "NE",
+        "stadium": "Alltel Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2005_02_NYG_NO",
+        "season": 2005,
+        "game_type": "REG",
+        "home_team": "NO",
+        "away_team": "NYG",
+        "stadium": "Giants Stadium",
+        "neutral": false,
+        "elsewhere": true
+      },
+      {
+        "game_id": "2005_04_BUF_NO",
+        "season": 2005,
+        "game_type": "REG",
+        "home_team": "NO",
+        "away_team": "BUF",
+        "stadium": "Alamo Dome",
+        "neutral": false,
+        "elsewhere": true
+      },
+      {
+        "game_id": "2005_04_SF_ARI",
+        "season": 2005,
+        "game_type": "REG",
+        "home_team": "ARI",
+        "away_team": "SF",
+        "stadium": "Azteca Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2005_06_ATL_NO",
+        "season": 2005,
+        "game_type": "REG",
+        "home_team": "NO",
+        "away_team": "ATL",
+        "stadium": "Alamo Dome",
+        "neutral": false,
+        "elsewhere": true
+      },
+      {
+        "game_id": "2005_16_DET_NO",
+        "season": 2005,
+        "game_type": "REG",
+        "home_team": "NO",
+        "away_team": "DET",
+        "stadium": "Alamo Dome",
+        "neutral": false,
+        "elsewhere": true
+      },
+      {
+        "game_id": "2005_21_SEA_PIT",
+        "season": 2005,
+        "game_type": "SB",
+        "home_team": "PIT",
+        "away_team": "SEA",
+        "stadium": "Ford Field",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2006_21_IND_CHI",
+        "season": 2006,
+        "game_type": "SB",
+        "home_team": "CHI",
+        "away_team": "IND",
+        "stadium": "Dolphin Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2007_08_NYG_MIA",
+        "season": 2007,
+        "game_type": "REG",
+        "home_team": "MIA",
+        "away_team": "NYG",
+        "stadium": "Wembley Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2007_21_NYG_NE",
+        "season": 2007,
+        "game_type": "SB",
+        "home_team": "NE",
+        "away_team": "NYG",
+        "stadium": "University of Phoenix Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2008_08_SD_NO",
+        "season": 2008,
+        "game_type": "REG",
+        "home_team": "NO",
+        "away_team": "SD",
+        "stadium": "Wembley Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2008_14_MIA_BUF",
+        "season": 2008,
+        "game_type": "REG",
+        "home_team": "BUF",
+        "away_team": "MIA",
+        "stadium": "Rogers Centre",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2008_21_PIT_ARI",
+        "season": 2008,
+        "game_type": "SB",
+        "home_team": "ARI",
+        "away_team": "PIT",
+        "stadium": "Raymond James Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2009_07_NE_TB",
+        "season": 2009,
+        "game_type": "REG",
+        "home_team": "TB",
+        "away_team": "NE",
+        "stadium": "Wembley Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2009_13_NYJ_BUF",
+        "season": 2009,
+        "game_type": "REG",
+        "home_team": "BUF",
+        "away_team": "NYJ",
+        "stadium": "Rogers Centre",
+        "neutral": false,
+        "elsewhere": true
+      },
+      {
+        "game_id": "2009_21_NO_IND",
+        "season": 2009,
+        "game_type": "SB",
+        "home_team": "IND",
+        "away_team": "NO",
+        "stadium": "Dolphin Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2010_08_DEN_SF",
+        "season": 2010,
+        "game_type": "REG",
+        "home_team": "SF",
+        "away_team": "DEN",
+        "stadium": "Wembley Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2010_09_CHI_BUF",
+        "season": 2010,
+        "game_type": "REG",
+        "home_team": "BUF",
+        "away_team": "CHI",
+        "stadium": "Rogers Centre",
+        "neutral": false,
+        "elsewhere": true
+      },
+      {
+        "game_id": "2010_14_NYG_MIN",
+        "season": 2010,
+        "game_type": "REG",
+        "home_team": "MIN",
+        "away_team": "NYG",
+        "stadium": "Ford Field",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2010_15_CHI_MIN",
+        "season": 2010,
+        "game_type": "REG",
+        "home_team": "MIN",
+        "away_team": "CHI",
+        "stadium": "TCF Bank Stadium",
+        "neutral": false,
+        "elsewhere": true
+      },
+      {
+        "game_id": "2010_21_PIT_GB",
+        "season": 2010,
+        "game_type": "SB",
+        "home_team": "GB",
+        "away_team": "PIT",
+        "stadium": "Cowboys Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2011_07_CHI_TB",
+        "season": 2011,
+        "game_type": "REG",
+        "home_team": "TB",
+        "away_team": "CHI",
+        "stadium": "Wembley Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2011_08_WAS_BUF",
+        "season": 2011,
+        "game_type": "REG",
+        "home_team": "BUF",
+        "away_team": "WAS",
+        "stadium": "Rogers Centre",
+        "neutral": false,
+        "elsewhere": true
+      },
+      {
+        "game_id": "2011_21_NYG_NE",
+        "season": 2011,
+        "game_type": "SB",
+        "home_team": "NE",
+        "away_team": "NYG",
+        "stadium": "Lucas Oil Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2012_08_NE_STL",
+        "season": 2012,
+        "game_type": "REG",
+        "home_team": "STL",
+        "away_team": "NE",
+        "stadium": "Wembley Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2012_15_SEA_BUF",
+        "season": 2012,
+        "game_type": "REG",
+        "home_team": "BUF",
+        "away_team": "SEA",
+        "stadium": "Rogers Centre",
+        "neutral": false,
+        "elsewhere": true
+      },
+      {
+        "game_id": "2012_21_BAL_SF",
+        "season": 2012,
+        "game_type": "SB",
+        "home_team": "SF",
+        "away_team": "BAL",
+        "stadium": "Mercedes-Benz Superdome",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2013_04_PIT_MIN",
+        "season": 2013,
+        "game_type": "REG",
+        "home_team": "MIN",
+        "away_team": "PIT",
+        "stadium": "Wembley Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2013_08_SF_JAX",
+        "season": 2013,
+        "game_type": "REG",
+        "home_team": "JAX",
+        "away_team": "SF",
+        "stadium": "Wembley Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2013_13_ATL_BUF",
+        "season": 2013,
+        "game_type": "REG",
+        "home_team": "BUF",
+        "away_team": "ATL",
+        "stadium": "Rogers Centre",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2013_21_SEA_DEN",
+        "season": 2013,
+        "game_type": "SB",
+        "home_team": "DEN",
+        "away_team": "SEA",
+        "stadium": "MetLife Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2014_04_MIA_OAK",
+        "season": 2014,
+        "game_type": "REG",
+        "home_team": "OAK",
+        "away_team": "MIA",
+        "stadium": "Wembley Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2014_08_DET_ATL",
+        "season": 2014,
+        "game_type": "REG",
+        "home_team": "ATL",
+        "away_team": "DET",
+        "stadium": "Wembley Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2014_10_DAL_JAX",
+        "season": 2014,
+        "game_type": "REG",
+        "home_team": "JAX",
+        "away_team": "DAL",
+        "stadium": "Wembley Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2014_12_NYJ_BUF",
+        "season": 2014,
+        "game_type": "REG",
+        "home_team": "BUF",
+        "away_team": "NYJ",
+        "stadium": "Ford Field",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2014_21_NE_SEA",
+        "season": 2014,
+        "game_type": "SB",
+        "home_team": "SEA",
+        "away_team": "NE",
+        "stadium": "University of Phoenix Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2015_04_NYJ_MIA",
+        "season": 2015,
+        "game_type": "REG",
+        "home_team": "MIA",
+        "away_team": "NYJ",
+        "stadium": "Wembley Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2015_07_BUF_JAX",
+        "season": 2015,
+        "game_type": "REG",
+        "home_team": "JAX",
+        "away_team": "BUF",
+        "stadium": "Wembley Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2015_08_DET_KC",
+        "season": 2015,
+        "game_type": "REG",
+        "home_team": "KC",
+        "away_team": "DET",
+        "stadium": "Wembley Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2015_21_CAR_DEN",
+        "season": 2015,
+        "game_type": "SB",
+        "home_team": "DEN",
+        "away_team": "CAR",
+        "stadium": "Levi's Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2016_04_IND_JAX",
+        "season": 2016,
+        "game_type": "REG",
+        "home_team": "JAX",
+        "away_team": "IND",
+        "stadium": "Wembley Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2016_07_NYG_LA",
+        "season": 2016,
+        "game_type": "REG",
+        "home_team": "LA",
+        "away_team": "NYG",
+        "stadium": "Twickenham Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2016_08_WAS_CIN",
+        "season": 2016,
+        "game_type": "REG",
+        "home_team": "CIN",
+        "away_team": "WAS",
+        "stadium": "Wembley Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2016_11_HOU_OAK",
+        "season": 2016,
+        "game_type": "REG",
+        "home_team": "OAK",
+        "away_team": "HOU",
+        "stadium": "Azteca Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2016_21_NE_ATL",
+        "season": 2016,
+        "game_type": "SB",
+        "home_team": "ATL",
+        "away_team": "NE",
+        "stadium": "NRG Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2017_03_BAL_JAX",
+        "season": 2017,
+        "game_type": "REG",
+        "home_team": "JAX",
+        "away_team": "BAL",
+        "stadium": "Wembley Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2017_04_NO_MIA",
+        "season": 2017,
+        "game_type": "REG",
+        "home_team": "MIA",
+        "away_team": "NO",
+        "stadium": "Wembley Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2017_07_ARI_LA",
+        "season": 2017,
+        "game_type": "REG",
+        "home_team": "LA",
+        "away_team": "ARI",
+        "stadium": "Twickenham Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2017_08_MIN_CLE",
+        "season": 2017,
+        "game_type": "REG",
+        "home_team": "CLE",
+        "away_team": "MIN",
+        "stadium": "Twickenham Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2017_11_NE_OAK",
+        "season": 2017,
+        "game_type": "REG",
+        "home_team": "OAK",
+        "away_team": "NE",
+        "stadium": "Azteca Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2017_21_PHI_NE",
+        "season": 2017,
+        "game_type": "SB",
+        "home_team": "NE",
+        "away_team": "PHI",
+        "stadium": "U.S. Bank Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2018_06_SEA_OAK",
+        "season": 2018,
+        "game_type": "REG",
+        "home_team": "OAK",
+        "away_team": "SEA",
+        "stadium": "Wembley Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2018_07_TEN_LAC",
+        "season": 2018,
+        "game_type": "REG",
+        "home_team": "LAC",
+        "away_team": "TEN",
+        "stadium": "Wembley Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2018_08_PHI_JAX",
+        "season": 2018,
+        "game_type": "REG",
+        "home_team": "JAX",
+        "away_team": "PHI",
+        "stadium": "Wembley Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2018_21_NE_LA",
+        "season": 2018,
+        "game_type": "SB",
+        "home_team": "LA",
+        "away_team": "NE",
+        "stadium": "Mercedes-Benz Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2019_05_CHI_OAK",
+        "season": 2019,
+        "game_type": "REG",
+        "home_team": "OAK",
+        "away_team": "CHI",
+        "stadium": "Tottenham Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2019_06_CAR_TB",
+        "season": 2019,
+        "game_type": "REG",
+        "home_team": "TB",
+        "away_team": "CAR",
+        "stadium": "Tottenham Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2019_08_CIN_LA",
+        "season": 2019,
+        "game_type": "REG",
+        "home_team": "LA",
+        "away_team": "CIN",
+        "stadium": "Wembley Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2019_09_HOU_JAX",
+        "season": 2019,
+        "game_type": "REG",
+        "home_team": "JAX",
+        "away_team": "HOU",
+        "stadium": "Wembley Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2019_11_KC_LAC",
+        "season": 2019,
+        "game_type": "REG",
+        "home_team": "LAC",
+        "away_team": "KC",
+        "stadium": "Azteca Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2019_21_SF_KC",
+        "season": 2019,
+        "game_type": "SB",
+        "home_team": "KC",
+        "away_team": "SF",
+        "stadium": "Hard Rock Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2020_13_BUF_SF",
+        "season": 2020,
+        "game_type": "REG",
+        "home_team": "SF",
+        "away_team": "BUF",
+        "stadium": "State Farm Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2020_14_WAS_SF",
+        "season": 2020,
+        "game_type": "REG",
+        "home_team": "SF",
+        "away_team": "WAS",
+        "stadium": "State Farm Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2020_17_SEA_SF",
+        "season": 2020,
+        "game_type": "REG",
+        "home_team": "SF",
+        "away_team": "SEA",
+        "stadium": "State Farm Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2020_21_KC_TB",
+        "season": 2020,
+        "game_type": "SB",
+        "home_team": "TB",
+        "away_team": "KC",
+        "stadium": "Raymond James Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2021_01_GB_NO",
+        "season": 2021,
+        "game_type": "REG",
+        "home_team": "NO",
+        "away_team": "GB",
+        "stadium": "TIAA Bank Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2021_05_NYJ_ATL",
+        "season": 2021,
+        "game_type": "REG",
+        "home_team": "ATL",
+        "away_team": "NYJ",
+        "stadium": "Tottenham Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2021_06_MIA_JAX",
+        "season": 2021,
+        "game_type": "REG",
+        "home_team": "JAX",
+        "away_team": "MIA",
+        "stadium": "Tottenham Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2021_22_LA_CIN",
+        "season": 2021,
+        "game_type": "SB",
+        "home_team": "CIN",
+        "away_team": "LA",
+        "stadium": "SoFi Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2022_04_MIN_NO",
+        "season": 2022,
+        "game_type": "REG",
+        "home_team": "NO",
+        "away_team": "MIN",
+        "stadium": "Tottenham Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2022_05_NYG_GB",
+        "season": 2022,
+        "game_type": "REG",
+        "home_team": "GB",
+        "away_team": "NYG",
+        "stadium": "Tottenham Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2022_08_DEN_JAX",
+        "season": 2022,
+        "game_type": "REG",
+        "home_team": "JAX",
+        "away_team": "DEN",
+        "stadium": "Wembley Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2022_10_SEA_TB",
+        "season": 2022,
+        "game_type": "REG",
+        "home_team": "TB",
+        "away_team": "SEA",
+        "stadium": "Allianz Arena",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2022_11_CLE_BUF",
+        "season": 2022,
+        "game_type": "REG",
+        "home_team": "BUF",
+        "away_team": "CLE",
+        "stadium": "Ford Field",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2022_11_SF_ARI",
+        "season": 2022,
+        "game_type": "REG",
+        "home_team": "ARI",
+        "away_team": "SF",
+        "stadium": "Azteca Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2022_22_KC_PHI",
+        "season": 2022,
+        "game_type": "SB",
+        "home_team": "PHI",
+        "away_team": "KC",
+        "stadium": "State Farm Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2023_04_ATL_JAX",
+        "season": 2023,
+        "game_type": "REG",
+        "home_team": "JAX",
+        "away_team": "ATL",
+        "stadium": "Wembley Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2023_05_JAX_BUF",
+        "season": 2023,
+        "game_type": "REG",
+        "home_team": "BUF",
+        "away_team": "JAX",
+        "stadium": "Tottenham Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2023_06_BAL_TEN",
+        "season": 2023,
+        "game_type": "REG",
+        "home_team": "TEN",
+        "away_team": "BAL",
+        "stadium": "Tottenham Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2023_09_MIA_KC",
+        "season": 2023,
+        "game_type": "REG",
+        "home_team": "KC",
+        "away_team": "MIA",
+        "stadium": "Deutsche Bank Park",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2023_10_IND_NE",
+        "season": 2023,
+        "game_type": "REG",
+        "home_team": "NE",
+        "away_team": "IND",
+        "stadium": "Deutsche Bank Park",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2023_22_SF_KC",
+        "season": 2023,
+        "game_type": "SB",
+        "home_team": "KC",
+        "away_team": "SF",
+        "stadium": "Allegiant Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2024_01_GB_PHI",
+        "season": 2024,
+        "game_type": "REG",
+        "home_team": "PHI",
+        "away_team": "GB",
+        "stadium": "Arena Corinthians",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2024_05_NYJ_MIN",
+        "season": 2024,
+        "game_type": "REG",
+        "home_team": "MIN",
+        "away_team": "NYJ",
+        "stadium": "Tottenham Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2024_06_JAX_CHI",
+        "season": 2024,
+        "game_type": "REG",
+        "home_team": "CHI",
+        "away_team": "JAX",
+        "stadium": "Tottenham Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2024_07_NE_JAX",
+        "season": 2024,
+        "game_type": "REG",
+        "home_team": "JAX",
+        "away_team": "NE",
+        "stadium": "Wembley Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2024_10_NYG_CAR",
+        "season": 2024,
+        "game_type": "REG",
+        "home_team": "CAR",
+        "away_team": "NYG",
+        "stadium": "Allianz Arena",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2024_19_MIN_LA",
+        "season": 2024,
+        "game_type": "WC",
+        "home_team": "LA",
+        "away_team": "MIN",
+        "stadium": "State Farm Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2024_22_KC_PHI",
+        "season": 2024,
+        "game_type": "SB",
+        "home_team": "PHI",
+        "away_team": "KC",
+        "stadium": "Mercedes-Benz Superdome",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2025_01_KC_LAC",
+        "season": 2025,
+        "game_type": "REG",
+        "home_team": "LAC",
+        "away_team": "KC",
+        "stadium": "SoFi Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2025_04_MIN_PIT",
+        "season": 2025,
+        "game_type": "REG",
+        "home_team": "PIT",
+        "away_team": "MIN",
+        "stadium": "Acrisure Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2025_05_MIN_CLE",
+        "season": 2025,
+        "game_type": "REG",
+        "home_team": "CLE",
+        "away_team": "MIN",
+        "stadium": "FirstEnergy Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2025_06_DEN_NYJ",
+        "season": 2025,
+        "game_type": "REG",
+        "home_team": "NYJ",
+        "away_team": "DEN",
+        "stadium": "MetLife Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2025_07_LA_JAX",
+        "season": 2025,
+        "game_type": "REG",
+        "home_team": "JAX",
+        "away_team": "LA",
+        "stadium": "TIAA Bank Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2025_10_ATL_IND",
+        "season": 2025,
+        "game_type": "REG",
+        "home_team": "IND",
+        "away_team": "ATL",
+        "stadium": "Lucas Oil Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2025_11_WAS_MIA",
+        "season": 2025,
+        "game_type": "REG",
+        "home_team": "MIA",
+        "away_team": "WAS",
+        "stadium": "Hard Rock Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2025_22_SEA_NE",
+        "season": 2025,
+        "game_type": "SB",
+        "home_team": "NE",
+        "away_team": "SEA",
+        "stadium": "Levi's Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2026_01_SF_LA",
+        "season": 2026,
+        "game_type": "REG",
+        "home_team": "LA",
+        "away_team": "SF",
+        "stadium": "Melbourne Cricket Ground",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2026_03_BAL_DAL",
+        "season": 2026,
+        "game_type": "REG",
+        "home_team": "DAL",
+        "away_team": "BAL",
+        "stadium": "Maracana Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2026_04_IND_WAS",
+        "season": 2026,
+        "game_type": "REG",
+        "home_team": "WAS",
+        "away_team": "IND",
+        "stadium": "Tottenham Hotspur Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2026_05_PHI_JAX",
+        "season": 2026,
+        "game_type": "REG",
+        "home_team": "JAX",
+        "away_team": "PHI",
+        "stadium": "Tottenham Hotspur Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2026_06_HOU_JAX",
+        "season": 2026,
+        "game_type": "REG",
+        "home_team": "JAX",
+        "away_team": "HOU",
+        "stadium": "Wembley Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2026_07_PIT_NO",
+        "season": 2026,
+        "game_type": "REG",
+        "home_team": "NO",
+        "away_team": "PIT",
+        "stadium": "Stade de France",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2026_09_CIN_ATL",
+        "season": 2026,
+        "game_type": "REG",
+        "home_team": "ATL",
+        "away_team": "CIN",
+        "stadium": "Bernabeu",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2026_10_NE_DET",
+        "season": 2026,
+        "game_type": "REG",
+        "home_team": "DET",
+        "away_team": "NE",
+        "stadium": "FC Bayern Munich Stadium",
+        "neutral": true,
+        "elsewhere": false
+      },
+      {
+        "game_id": "2026_11_MIN_SF",
+        "season": 2026,
+        "game_type": "REG",
+        "home_team": "SF",
+        "away_team": "MIN",
+        "stadium": "Estadio Banorte",
+        "neutral": true,
+        "elsewhere": false
+      }
+    ],
+    "duplicates": 0,
+    "missing_scores_in_completed": 0,
+    "holdout_crash_note": "The first holdout run wrote the per-game forecasts, then stopped at the second-derivation check: the plain loop that re-derives the dynamic term started from the frozen start value, which the frozen file stores to 4 decimals. The loop now starts from the exact value. No score was printed or read before the stop; the next run re-read the saved forecasts and did not forecast again.",
+    "production_home_term_elo_points": 1.92
+  },
+  "part2": {
+    "by_season": [
+      {
+        "season": 2002,
+        "games": 256,
+        "home_wins": 148,
+        "ties": 1,
+        "win_share": 0.5801,
+        "mean_margin": 2.2461,
+        "mean_adjusted": 2.4543,
+        "win_share_game_lo": 0.5215,
+        "win_share_game_hi": 0.6406,
+        "blocks_game": 256,
+        "win_share_week_lo": 0.5157,
+        "win_share_week_hi": 0.6476,
+        "blocks_week": 17,
+        "win_share_team_season_lo": 0.5176,
+        "win_share_team_season_hi": 0.6406,
+        "blocks_team_season": 32,
+        "mean_margin_game_lo": 0.4882,
+        "mean_margin_game_hi": 3.9459,
+        "mean_margin_week_lo": 0.2236,
+        "mean_margin_week_hi": 4.2369,
+        "mean_margin_team_season_lo": 0.2147,
+        "mean_margin_team_season_hi": 4.43,
+        "mean_adjusted_game_lo": 0.7086,
+        "mean_adjusted_game_hi": 4.1358,
+        "mean_adjusted_week_lo": 0.2938,
+        "mean_adjusted_week_hi": 4.5231,
+        "mean_adjusted_team_season_lo": 0.8904,
+        "mean_adjusted_team_season_hi": 4.1285
+      },
+      {
+        "season": 2003,
+        "games": 255,
+        "home_wins": 157,
+        "ties": 0,
+        "win_share": 0.6157,
+        "mean_margin": 3.6314,
+        "mean_adjusted": 3.7271,
+        "win_share_game_lo": 0.5529,
+        "win_share_game_hi": 0.6745,
+        "blocks_game": 255,
+        "win_share_week_lo": 0.5595,
+        "win_share_week_hi": 0.668,
+        "blocks_week": 17,
+        "win_share_team_season_lo": 0.5354,
+        "win_share_team_season_hi": 0.6915,
+        "blocks_team_season": 32,
+        "mean_margin_game_lo": 1.8821,
+        "mean_margin_game_hi": 5.3807,
+        "mean_margin_week_lo": 1.8386,
+        "mean_margin_week_hi": 5.4312,
+        "mean_margin_team_season_lo": 0.9708,
+        "mean_margin_team_season_hi": 6.3009,
+        "mean_adjusted_game_lo": 2.0919,
+        "mean_adjusted_game_hi": 5.3458,
+        "mean_adjusted_week_lo": 2.0238,
+        "mean_adjusted_week_hi": 5.4701,
+        "mean_adjusted_team_season_lo": 1.6607,
+        "mean_adjusted_team_season_hi": 5.7824
+      },
+      {
+        "season": 2004,
+        "games": 256,
+        "home_wins": 145,
+        "ties": 0,
+        "win_share": 0.5664,
+        "mean_margin": 2.5078,
+        "mean_adjusted": 2.6259,
+        "win_share_game_lo": 0.5117,
+        "win_share_game_hi": 0.629,
+        "blocks_game": 256,
+        "win_share_week_lo": 0.5236,
+        "win_share_week_hi": 0.6072,
+        "blocks_week": 17,
+        "win_share_team_season_lo": 0.4883,
+        "win_share_team_season_hi": 0.6406,
+        "blocks_team_season": 32,
+        "mean_margin_game_lo": 0.957,
+        "mean_margin_game_hi": 4.2466,
+        "mean_margin_week_lo": 1.0592,
+        "mean_margin_week_hi": 4.101,
+        "mean_margin_team_season_lo": 0.2537,
+        "mean_margin_team_season_hi": 4.719,
+        "mean_adjusted_game_lo": 1.1627,
+        "mean_adjusted_game_hi": 4.3254,
+        "mean_adjusted_week_lo": 1.1467,
+        "mean_adjusted_week_hi": 4.1658,
+        "mean_adjusted_team_season_lo": 0.9227,
+        "mean_adjusted_team_season_hi": 4.1911
+      },
+      {
+        "season": 2005,
+        "games": 251,
+        "home_wins": 149,
+        "ties": 0,
+        "win_share": 0.5936,
+        "mean_margin": 3.6892,
+        "mean_adjusted": 3.9225,
+        "win_share_game_lo": 0.5299,
+        "win_share_game_hi": 0.6574,
+        "blocks_game": 251,
+        "win_share_week_lo": 0.5436,
+        "win_share_week_hi": 0.6426,
+        "blocks_week": 17,
+        "win_share_team_season_lo": 0.5163,
+        "win_share_team_season_hi": 0.6774,
+        "blocks_team_season": 32,
+        "mean_margin_game_lo": 1.8125,
+        "mean_margin_game_hi": 5.595,
+        "mean_margin_week_lo": 2.0488,
+        "mean_margin_week_hi": 5.1715,
+        "mean_margin_team_season_lo": 1.5255,
+        "mean_margin_team_season_hi": 6.0169,
+        "mean_adjusted_game_lo": 2.2063,
+        "mean_adjusted_game_hi": 5.6202,
+        "mean_adjusted_week_lo": 2.4592,
+        "mean_adjusted_week_hi": 5.4817,
+        "mean_adjusted_team_season_lo": 2.1847,
+        "mean_adjusted_team_season_hi": 5.7405
+      },
+      {
+        "season": 2006,
+        "games": 256,
+        "home_wins": 136,
+        "ties": 0,
+        "win_share": 0.5312,
+        "mean_margin": 0.8477,
+        "mean_adjusted": 0.5215,
+        "win_share_game_lo": 0.4688,
+        "win_share_game_hi": 0.5898,
+        "blocks_game": 256,
+        "win_share_week_lo": 0.447,
+        "win_share_week_hi": 0.6163,
+        "blocks_week": 17,
+        "win_share_team_season_lo": 0.4648,
+        "win_share_team_season_hi": 0.5938,
+        "blocks_team_season": 32,
+        "mean_margin_game_lo": -0.9115,
+        "mean_margin_game_hi": 2.6646,
+        "mean_margin_week_lo": -1.3032,
+        "mean_margin_week_hi": 3.1144,
+        "mean_margin_team_season_lo": -1.3363,
+        "mean_margin_team_season_hi": 3.1143,
+        "mean_adjusted_game_lo": -1.1491,
+        "mean_adjusted_game_hi": 2.2794,
+        "mean_adjusted_week_lo": -1.5007,
+        "mean_adjusted_week_hi": 2.5195,
+        "mean_adjusted_team_season_lo": -1.1322,
+        "mean_adjusted_team_season_hi": 2.0473
+      },
+      {
+        "season": 2007,
+        "games": 255,
+        "home_wins": 147,
+        "ties": 0,
+        "win_share": 0.5765,
+        "mean_margin": 2.8902,
+        "mean_adjusted": 2.9076,
+        "win_share_game_lo": 0.5136,
+        "win_share_game_hi": 0.6314,
+        "blocks_game": 255,
+        "win_share_week_lo": 0.528,
+        "win_share_week_hi": 0.6172,
+        "blocks_week": 17,
+        "win_share_team_season_lo": 0.494,
+        "win_share_team_season_hi": 0.6588,
+        "blocks_team_season": 32,
+        "mean_margin_game_lo": 0.9373,
+        "mean_margin_game_hi": 4.6315,
+        "mean_margin_week_lo": 1.6433,
+        "mean_margin_week_hi": 4.1383,
+        "mean_margin_team_season_lo": -0.0433,
+        "mean_margin_team_season_hi": 5.7903,
+        "mean_adjusted_game_lo": 1.3105,
+        "mean_adjusted_game_hi": 4.5142,
+        "mean_adjusted_week_lo": 1.5037,
+        "mean_adjusted_week_hi": 4.3293,
+        "mean_adjusted_team_season_lo": 1.0239,
+        "mean_adjusted_team_season_hi": 4.6457
+      },
+      {
+        "season": 2008,
+        "games": 254,
+        "home_wins": 145,
+        "ties": 1,
+        "win_share": 0.5728,
+        "mean_margin": 2.6102,
+        "mean_adjusted": 2.6578,
+        "win_share_game_lo": 0.5059,
+        "win_share_game_hi": 0.6339,
+        "blocks_game": 254,
+        "win_share_week_lo": 0.4943,
+        "win_share_week_hi": 0.6471,
+        "blocks_week": 17,
+        "win_share_team_season_lo": 0.4743,
+        "win_share_team_season_hi": 0.6641,
+        "blocks_team_season": 32,
+        "mean_margin_game_lo": 0.6023,
+        "mean_margin_game_hi": 4.4688,
+        "mean_margin_week_lo": 0.1626,
+        "mean_margin_week_hi": 4.9614,
+        "mean_margin_team_season_lo": -0.5444,
+        "mean_margin_team_season_hi": 5.5365,
+        "mean_adjusted_game_lo": 0.8311,
+        "mean_adjusted_game_hi": 4.3,
+        "mean_adjusted_week_lo": 0.7376,
+        "mean_adjusted_week_hi": 4.4276,
+        "mean_adjusted_team_season_lo": 0.6677,
+        "mean_adjusted_team_season_hi": 4.5293
+      },
+      {
+        "season": 2009,
+        "games": 254,
+        "home_wins": 146,
+        "ties": 0,
+        "win_share": 0.5748,
+        "mean_margin": 2.3583,
+        "mean_adjusted": 2.3826,
+        "win_share_game_lo": 0.5118,
+        "win_share_game_hi": 0.6378,
+        "blocks_game": 254,
+        "win_share_week_lo": 0.5214,
+        "win_share_week_hi": 0.6353,
+        "blocks_week": 17,
+        "win_share_team_season_lo": 0.4921,
+        "win_share_team_season_hi": 0.6589,
+        "blocks_team_season": 32,
+        "mean_margin_game_lo": 0.4207,
+        "mean_margin_game_hi": 4.4546,
+        "mean_margin_week_lo": 0.3464,
+        "mean_margin_week_hi": 4.5062,
+        "mean_margin_team_season_lo": -0.5985,
+        "mean_margin_team_season_hi": 5.1226,
+        "mean_adjusted_game_lo": 0.5964,
+        "mean_adjusted_game_hi": 4.1933,
+        "mean_adjusted_week_lo": 0.556,
+        "mean_adjusted_week_hi": 4.2107,
+        "mean_adjusted_team_season_lo": 0.6815,
+        "mean_adjusted_team_season_hi": 4.0121
+      },
+      {
+        "season": 2010,
+        "games": 252,
+        "home_wins": 142,
+        "ties": 0,
+        "win_share": 0.5635,
+        "mean_margin": 2.0794,
+        "mean_adjusted": 2.2193,
+        "win_share_game_lo": 0.5,
+        "win_share_game_hi": 0.6231,
+        "blocks_game": 252,
+        "win_share_week_lo": 0.5253,
+        "win_share_week_hi": 0.6041,
+        "blocks_week": 17,
+        "win_share_team_season_lo": 0.4921,
+        "win_share_team_season_hi": 0.6353,
+        "blocks_team_season": 32,
+        "mean_margin_game_lo": 0.2142,
+        "mean_margin_game_hi": 3.9763,
+        "mean_margin_week_lo": 0.5946,
+        "mean_margin_week_hi": 3.5001,
+        "mean_margin_team_season_lo": -0.2517,
+        "mean_margin_team_season_hi": 4.352,
+        "mean_adjusted_game_lo": 0.3604,
+        "mean_adjusted_game_hi": 4.0138,
+        "mean_adjusted_week_lo": 0.6191,
+        "mean_adjusted_week_hi": 3.6806,
+        "mean_adjusted_team_season_lo": 0.4031,
+        "mean_adjusted_team_season_hi": 4.0566
+      },
+      {
+        "season": 2011,
+        "games": 254,
+        "home_wins": 144,
+        "ties": 0,
+        "win_share": 0.5669,
+        "mean_margin": 3.2244,
+        "mean_adjusted": 3.0179,
+        "win_share_game_lo": 0.5079,
+        "win_share_game_hi": 0.6261,
+        "blocks_game": 254,
+        "win_share_week_lo": 0.502,
+        "win_share_week_hi": 0.6368,
+        "blocks_week": 17,
+        "win_share_team_season_lo": 0.4805,
+        "win_share_team_season_hi": 0.6562,
+        "blocks_team_season": 32,
+        "mean_margin_game_lo": 1.4443,
+        "mean_margin_game_hi": 5.0477,
+        "mean_margin_week_lo": 1.2436,
+        "mean_margin_week_hi": 5.1573,
+        "mean_margin_team_season_lo": 0.4673,
+        "mean_margin_team_season_hi": 6.3218,
+        "mean_adjusted_game_lo": 1.3238,
+        "mean_adjusted_game_hi": 4.7242,
+        "mean_adjusted_week_lo": 1.5565,
+        "mean_adjusted_week_hi": 4.4218,
+        "mean_adjusted_team_season_lo": 1.3156,
+        "mean_adjusted_team_season_hi": 5.0656
+      },
+      {
+        "season": 2012,
+        "games": 254,
+        "home_wins": 146,
+        "ties": 1,
+        "win_share": 0.5768,
+        "mean_margin": 2.7323,
+        "mean_adjusted": 2.6932,
+        "win_share_game_lo": 0.5138,
+        "win_share_game_hi": 0.6398,
+        "blocks_game": 254,
+        "win_share_week_lo": 0.5176,
+        "win_share_week_hi": 0.6403,
+        "blocks_week": 17,
+        "win_share_team_season_lo": 0.4941,
+        "win_share_team_season_hi": 0.6628,
+        "blocks_team_season": 32,
+        "mean_margin_game_lo": 0.7905,
+        "mean_margin_game_hi": 4.6774,
+        "mean_margin_week_lo": 0.8564,
+        "mean_margin_week_hi": 4.7736,
+        "mean_margin_team_season_lo": 0.0542,
+        "mean_margin_team_season_hi": 5.5401,
+        "mean_adjusted_game_lo": 0.941,
+        "mean_adjusted_game_hi": 4.4892,
+        "mean_adjusted_week_lo": 1.0101,
+        "mean_adjusted_week_hi": 4.2831,
+        "mean_adjusted_team_season_lo": 0.8417,
+        "mean_adjusted_team_season_hi": 4.48
+      },
+      {
+        "season": 2013,
+        "games": 253,
+        "home_wins": 152,
+        "ties": 1,
+        "win_share": 0.6028,
+        "mean_margin": 3.253,
+        "mean_adjusted": 3.2146,
+        "win_share_game_lo": 0.5415,
+        "win_share_game_hi": 0.666,
+        "blocks_game": 253,
+        "win_share_week_lo": 0.5394,
+        "win_share_week_hi": 0.6732,
+        "blocks_week": 17,
+        "win_share_team_season_lo": 0.5199,
+        "win_share_team_season_hi": 0.6786,
+        "blocks_team_season": 32,
+        "mean_margin_game_lo": 1.4819,
+        "mean_margin_game_hi": 5.0199,
+        "mean_margin_week_lo": 1.7585,
+        "mean_margin_week_hi": 4.9005,
+        "mean_margin_team_season_lo": 0.7277,
+        "mean_margin_team_season_hi": 5.6732,
+        "mean_adjusted_game_lo": 1.5569,
+        "mean_adjusted_game_hi": 4.8781,
+        "mean_adjusted_week_lo": 1.8284,
+        "mean_adjusted_week_hi": 4.6536,
+        "mean_adjusted_team_season_lo": 1.4567,
+        "mean_adjusted_team_season_hi": 5.0365
+      },
+      {
+        "season": 2014,
+        "games": 252,
+        "home_wins": 144,
+        "ties": 1,
+        "win_share": 0.5734,
+        "mean_margin": 2.5437,
+        "mean_adjusted": 2.4532,
+        "win_share_game_lo": 0.5159,
+        "win_share_game_hi": 0.631,
+        "blocks_game": 252,
+        "win_share_week_lo": 0.5156,
+        "win_share_week_hi": 0.6276,
+        "blocks_week": 17,
+        "win_share_team_season_lo": 0.4861,
+        "win_share_team_season_hi": 0.6561,
+        "blocks_team_season": 32,
+        "mean_margin_game_lo": 0.6309,
+        "mean_margin_game_hi": 4.3219,
+        "mean_margin_week_lo": 0.3541,
+        "mean_margin_week_hi": 4.6217,
+        "mean_margin_team_season_lo": 0.0392,
+        "mean_margin_team_season_hi": 5.1671,
+        "mean_adjusted_game_lo": 0.7092,
+        "mean_adjusted_game_hi": 4.1336,
+        "mean_adjusted_week_lo": 0.5372,
+        "mean_adjusted_week_hi": 4.3505,
+        "mean_adjusted_team_season_lo": 0.6903,
+        "mean_adjusted_team_season_hi": 4.2997
+      },
+      {
+        "season": 2015,
+        "games": 253,
+        "home_wins": 136,
+        "ties": 0,
+        "win_share": 0.5375,
+        "mean_margin": 1.4822,
+        "mean_adjusted": 1.5496,
+        "win_share_game_lo": 0.4743,
+        "win_share_game_hi": 0.6008,
+        "blocks_game": 253,
+        "win_share_week_lo": 0.4749,
+        "win_share_week_hi": 0.5951,
+        "blocks_week": 17,
+        "win_share_team_season_lo": 0.4603,
+        "win_share_team_season_hi": 0.6126,
+        "blocks_team_season": 32,
+        "mean_margin_game_lo": -0.2729,
+        "mean_margin_game_hi": 3.3365,
+        "mean_margin_week_lo": -0.0004,
+        "mean_margin_week_hi": 2.8927,
+        "mean_margin_team_season_lo": -0.827,
+        "mean_margin_team_season_hi": 3.6549,
+        "mean_adjusted_game_lo": -0.0044,
+        "mean_adjusted_game_hi": 3.256,
+        "mean_adjusted_week_lo": 0.2867,
+        "mean_adjusted_week_hi": 2.7985,
+        "mean_adjusted_team_season_lo": 0.1343,
+        "mean_adjusted_team_season_hi": 3.0277
+      },
+      {
+        "season": 2016,
+        "games": 252,
+        "home_wins": 145,
+        "ties": 1,
+        "win_share": 0.5774,
+        "mean_margin": 2.5952,
+        "mean_adjusted": 2.7913,
+        "win_share_game_lo": 0.5159,
+        "win_share_game_hi": 0.6369,
+        "blocks_game": 252,
+        "win_share_week_lo": 0.5354,
+        "win_share_week_hi": 0.6236,
+        "blocks_week": 17,
+        "win_share_team_season_lo": 0.494,
+        "win_share_team_season_hi": 0.6567,
+        "blocks_team_season": 32,
+        "mean_margin_game_lo": 1.0785,
+        "mean_margin_game_hi": 4.1915,
+        "mean_margin_week_lo": 1.4639,
+        "mean_margin_week_hi": 3.8175,
+        "mean_margin_team_season_lo": 0.5391,
+        "mean_margin_team_season_hi": 4.583,
+        "mean_adjusted_game_lo": 1.2546,
+        "mean_adjusted_game_hi": 4.2042,
+        "mean_adjusted_week_lo": 1.5075,
+        "mean_adjusted_week_hi": 4.1988,
+        "mean_adjusted_team_season_lo": 1.5176,
+        "mean_adjusted_team_season_hi": 3.9088
+      },
+      {
+        "season": 2017,
+        "games": 251,
+        "home_wins": 143,
+        "ties": 0,
+        "win_share": 0.5697,
+        "mean_margin": 2.502,
+        "mean_adjusted": 2.2949,
+        "win_share_game_lo": 0.51,
+        "win_share_game_hi": 0.6375,
+        "blocks_game": 251,
+        "win_share_week_lo": 0.5187,
+        "win_share_week_hi": 0.6178,
+        "blocks_week": 17,
+        "win_share_team_season_lo": 0.502,
+        "win_share_team_season_hi": 0.6306,
+        "blocks_team_season": 32,
+        "mean_margin_game_lo": 0.6723,
+        "mean_margin_game_hi": 4.4786,
+        "mean_margin_week_lo": 1.4145,
+        "mean_margin_week_hi": 3.6644,
+        "mean_margin_team_season_lo": 0.6422,
+        "mean_margin_team_season_hi": 4.4681,
+        "mean_adjusted_game_lo": 0.5858,
+        "mean_adjusted_game_hi": 4.0908,
+        "mean_adjusted_week_lo": 1.3814,
+        "mean_adjusted_week_hi": 3.3736,
+        "mean_adjusted_team_season_lo": 1.016,
+        "mean_adjusted_team_season_hi": 3.5528
+      },
+      {
+        "season": 2018,
+        "games": 253,
+        "home_wins": 152,
+        "ties": 2,
+        "win_share": 0.6047,
+        "mean_margin": 2.3439,
+        "mean_adjusted": 2.3334,
+        "win_share_game_lo": 0.5415,
+        "win_share_game_hi": 0.664,
+        "blocks_game": 253,
+        "win_share_week_lo": 0.562,
+        "win_share_week_hi": 0.6482,
+        "blocks_week": 17,
+        "win_share_team_season_lo": 0.5317,
+        "win_share_team_season_hi": 0.6784,
+        "blocks_team_season": 32,
+        "mean_margin_game_lo": 0.5926,
+        "mean_margin_game_hi": 4.0357,
+        "mean_margin_week_lo": 0.8839,
+        "mean_margin_week_hi": 3.8295,
+        "mean_margin_team_season_lo": 0.1178,
+        "mean_margin_team_season_hi": 4.7184,
+        "mean_adjusted_game_lo": 0.6634,
+        "mean_adjusted_game_hi": 3.9245,
+        "mean_adjusted_week_lo": 0.7838,
+        "mean_adjusted_week_hi": 3.855,
+        "mean_adjusted_team_season_lo": 0.6472,
+        "mean_adjusted_team_season_hi": 3.9894
+      },
+      {
+        "season": 2019,
+        "games": 251,
+        "home_wins": 130,
+        "ties": 1,
+        "win_share": 0.5199,
+        "mean_margin": -0.0478,
+        "mean_adjusted": -0.2143,
+        "win_share_game_lo": 0.4581,
+        "win_share_game_hi": 0.5797,
+        "blocks_game": 251,
+        "win_share_week_lo": 0.4612,
+        "win_share_week_hi": 0.5867,
+        "blocks_week": 17,
+        "win_share_team_season_lo": 0.4514,
+        "win_share_team_season_hi": 0.5877,
+        "blocks_team_season": 32,
+        "mean_margin_game_lo": -1.9525,
+        "mean_margin_game_hi": 1.6696,
+        "mean_margin_week_lo": -1.5986,
+        "mean_margin_week_hi": 1.6117,
+        "mean_margin_team_season_lo": -2.3247,
+        "mean_margin_team_season_hi": 2.4379,
+        "mean_adjusted_game_lo": -1.8043,
+        "mean_adjusted_game_hi": 1.4258,
+        "mean_adjusted_week_lo": -1.469,
+        "mean_adjusted_week_hi": 1.1617,
+        "mean_adjusted_team_season_lo": -1.6573,
+        "mean_adjusted_team_season_hi": 1.2096
+      },
+      {
+        "season": 2020,
+        "games": 253,
+        "home_wins": 127,
+        "ties": 1,
+        "win_share": 0.504,
+        "mean_margin": 0.1383,
+        "mean_adjusted": -0.0014,
+        "win_share_game_lo": 0.4407,
+        "win_share_game_hi": 0.5672,
+        "blocks_game": 253,
+        "win_share_week_lo": 0.4494,
+        "win_share_week_hi": 0.5606,
+        "blocks_week": 17,
+        "win_share_team_season_lo": 0.4211,
+        "win_share_team_season_hi": 0.594,
+        "blocks_team_season": 32,
+        "mean_margin_game_lo": -1.7039,
+        "mean_margin_game_hi": 1.8907,
+        "mean_margin_week_lo": -1.0158,
+        "mean_margin_week_hi": 1.2024,
+        "mean_margin_team_season_lo": -2.2188,
+        "mean_margin_team_season_hi": 2.5901,
+        "mean_adjusted_game_lo": -1.6328,
+        "mean_adjusted_game_hi": 1.4883,
+        "mean_adjusted_week_lo": -1.3463,
+        "mean_adjusted_week_hi": 1.2799,
+        "mean_adjusted_team_season_lo": -1.5245,
+        "mean_adjusted_team_season_hi": 1.3383
+      },
+      {
+        "season": 2021,
+        "games": 269,
+        "home_wins": 137,
+        "ties": 1,
+        "win_share": 0.5112,
+        "mean_margin": 1.5651,
+        "mean_adjusted": 1.3707,
+        "win_share_game_lo": 0.4572,
+        "win_share_game_hi": 0.5688,
+        "blocks_game": 269,
+        "win_share_week_lo": 0.4675,
+        "win_share_week_hi": 0.5564,
+        "blocks_week": 18,
+        "win_share_team_season_lo": 0.4439,
+        "win_share_team_season_hi": 0.5769,
+        "blocks_team_season": 32,
+        "mean_margin_game_lo": -0.1943,
+        "mean_margin_game_hi": 3.3126,
+        "mean_margin_week_lo": -0.4646,
+        "mean_margin_week_hi": 3.6537,
+        "mean_margin_team_season_lo": -0.7042,
+        "mean_margin_team_season_hi": 3.9561,
+        "mean_adjusted_game_lo": -0.2927,
+        "mean_adjusted_game_hi": 2.9831,
+        "mean_adjusted_week_lo": -0.3571,
+        "mean_adjusted_week_hi": 3.0736,
+        "mean_adjusted_team_season_lo": -0.0405,
+        "mean_adjusted_team_season_hi": 2.891
+      },
+      {
+        "season": 2022,
+        "games": 265,
+        "home_wins": 149,
+        "ties": 2,
+        "win_share": 0.566,
+        "mean_margin": 2.1245,
+        "mean_adjusted": 2.1448,
+        "win_share_game_lo": 0.5038,
+        "win_share_game_hi": 0.6226,
+        "blocks_game": 265,
+        "win_share_week_lo": 0.5219,
+        "win_share_week_hi": 0.6077,
+        "blocks_week": 18,
+        "win_share_team_season_lo": 0.4961,
+        "win_share_team_season_hi": 0.6355,
+        "blocks_team_season": 32,
+        "mean_margin_game_lo": 0.6755,
+        "mean_margin_game_hi": 3.5967,
+        "mean_margin_week_lo": 0.5373,
+        "mean_margin_week_hi": 3.57,
+        "mean_margin_team_season_lo": 0.3697,
+        "mean_margin_team_season_hi": 4.0512,
+        "mean_adjusted_game_lo": 0.776,
+        "mean_adjusted_game_hi": 3.5483,
+        "mean_adjusted_week_lo": 0.9297,
+        "mean_adjusted_week_hi": 3.2781,
+        "mean_adjusted_team_season_lo": 0.8145,
+        "mean_adjusted_team_season_hi": 3.506
+      },
+      {
+        "season": 2023,
+        "games": 267,
+        "home_wins": 149,
+        "ties": 0,
+        "win_share": 0.5581,
+        "mean_margin": 2.7116,
+        "mean_adjusted": 2.6644,
+        "win_share_game_lo": 0.5018,
+        "win_share_game_hi": 0.618,
+        "blocks_game": 267,
+        "win_share_week_lo": 0.5036,
+        "win_share_week_hi": 0.6069,
+        "blocks_week": 18,
+        "win_share_team_season_lo": 0.4831,
+        "win_share_team_season_hi": 0.6343,
+        "blocks_team_season": 32,
+        "mean_margin_game_lo": 1.0824,
+        "mean_margin_game_hi": 4.5019,
+        "mean_margin_week_lo": 1.0627,
+        "mean_margin_week_hi": 3.9453,
+        "mean_margin_team_season_lo": 0.0632,
+        "mean_margin_team_season_hi": 5.4803,
+        "mean_adjusted_game_lo": 1.0707,
+        "mean_adjusted_game_hi": 4.3187,
+        "mean_adjusted_week_lo": 1.2256,
+        "mean_adjusted_week_hi": 3.9596,
+        "mean_adjusted_team_season_lo": 0.6534,
+        "mean_adjusted_team_season_hi": 4.6849
+      },
+      {
+        "season": 2024,
+        "games": 267,
+        "home_wins": 140,
+        "ties": 0,
+        "win_share": 0.5243,
+        "mean_margin": 1.7191,
+        "mean_adjusted": 1.6202,
+        "win_share_game_lo": 0.4644,
+        "win_share_game_hi": 0.5843,
+        "blocks_game": 267,
+        "win_share_week_lo": 0.4597,
+        "win_share_week_hi": 0.5985,
+        "blocks_week": 18,
+        "win_share_team_season_lo": 0.4483,
+        "win_share_team_season_hi": 0.6074,
+        "blocks_team_season": 32,
+        "mean_margin_game_lo": -0.0043,
+        "mean_margin_game_hi": 3.5169,
+        "mean_margin_week_lo": -0.2209,
+        "mean_margin_week_hi": 3.6916,
+        "mean_margin_team_season_lo": -0.8561,
+        "mean_margin_team_season_hi": 4.3161,
+        "mean_adjusted_game_lo": -0.0191,
+        "mean_adjusted_game_hi": 3.2274,
+        "mean_adjusted_week_lo": -0.0907,
+        "mean_adjusted_week_hi": 3.2621,
+        "mean_adjusted_team_season_lo": -0.0585,
+        "mean_adjusted_team_season_hi": 3.3636
+      },
+      {
+        "season": 2025,
+        "games": 265,
+        "home_wins": 142,
+        "ties": 1,
+        "win_share": 0.5377,
+        "mean_margin": 2.1849,
+        "mean_adjusted": 2.0376,
+        "win_share_game_lo": 0.4792,
+        "win_share_game_hi": 0.5925,
+        "blocks_game": 265,
+        "win_share_week_lo": 0.4662,
+        "win_share_week_hi": 0.6008,
+        "blocks_week": 18,
+        "win_share_team_season_lo": 0.4662,
+        "win_share_team_season_hi": 0.6157,
+        "blocks_team_season": 32,
+        "mean_margin_game_lo": 0.4596,
+        "mean_margin_game_hi": 3.8871,
+        "mean_margin_week_lo": -0.0463,
+        "mean_margin_week_hi": 4.144,
+        "mean_margin_team_season_lo": -0.0086,
+        "mean_margin_team_season_hi": 4.5493,
+        "mean_adjusted_game_lo": 0.4261,
+        "mean_adjusted_game_hi": 3.5652,
+        "mean_adjusted_week_lo": 0.163,
+        "mean_adjusted_week_hi": 3.7975,
+        "mean_adjusted_team_season_lo": 0.5125,
+        "mean_adjusted_team_season_hi": 3.7256
+      },
+      {
+        "season": 2026,
+        "games": 200,
+        "home_wins": 106,
+        "ties": 1,
+        "win_share": 0.5325,
+        "mean_margin": 1.125,
+        "mean_adjusted": 0.9011,
+        "win_share_game_lo": 0.4674,
+        "win_share_game_hi": 0.6,
+        "blocks_game": 200,
+        "win_share_week_lo": 0.4467,
+        "win_share_week_hi": 0.628,
+        "blocks_week": 15,
+        "win_share_team_season_lo": 0.4175,
+        "win_share_team_season_hi": 0.652,
+        "blocks_team_season": 32,
+        "mean_margin_game_lo": -0.6701,
+        "mean_margin_game_hi": 3.0256,
+        "mean_margin_week_lo": -1.3377,
+        "mean_margin_week_hi": 3.5912,
+        "mean_margin_team_season_lo": -1.9804,
+        "mean_margin_team_season_hi": 4.535,
+        "mean_adjusted_game_lo": -0.7805,
+        "mean_adjusted_game_hi": 2.5976,
+        "mean_adjusted_week_lo": -1.0059,
+        "mean_adjusted_week_hi": 3.0303,
+        "mean_adjusted_team_season_lo": -1.1923,
+        "mean_adjusted_team_season_hi": 3.3204
+      }
+    ],
+    "trend": {
+      "margin_without_2020": {
+        "loso_mse": [0.7399, 0.7057, 0.8069],
+        "slope_per_season": -0.0422,
+        "step_season": 2019,
+        "step_before": 2.56,
+        "step_after": 1.726,
+        "slope_lo": -0.0858,
+        "slope_hi": 0.006,
+        "season_blocks": 23
+      },
+      "margin_with_2020": {
+        "loso_mse": [0.9141, 0.8387, 0.777],
+        "slope_per_season": -0.0526,
+        "step_season": 2019,
+        "step_before": 2.56,
+        "step_after": 1.5073,
+        "slope_lo": -0.1085,
+        "slope_hi": -0.0042,
+        "season_blocks": 24
+      },
+      "win_share_without_2020": {
+        "loso_mse": [0.0008, 0.0006, 0.0006],
+        "slope_per_season": -0.002,
+        "step_season": 2019,
+        "step_before": 0.5755,
+        "step_after": 0.5363,
+        "slope_lo": -0.0032,
+        "slope_hi": -0.0005,
+        "season_blocks": 23
+      },
+      "adjusted_without_2020": {
+        "loso_mse": [0.8791, 0.8108, 1.0322],
+        "slope_per_season": -0.0513,
+        "step_season": 2019,
+        "step_before": 2.5734,
+        "step_after": 1.6207,
+        "slope_lo": -0.099,
+        "slope_hi": 0.0002,
+        "season_blocks": 23
+      }
+    },
+    "fit_vs_holdout": {
+      "margin_without_2020": {
+        "fit_mean": 2.5769,
+        "holdout_mean": 1.9697,
+        "fit_games": 3555,
+        "holdout_games": 2340,
+        "diff": -0.6073,
+        "week": {
+          "lo": -1.3392,
+          "hi": 0.2086,
+          "n_blocks": 396
+        },
+        "team_season": {
+          "lo": -1.6319,
+          "hi": 0.4277,
+          "n_blocks": 736
+        }
+      },
+      "margin_with_2020": {
+        "fit_mean": 2.5769,
+        "holdout_mean": 1.791,
+        "fit_games": 3555,
+        "holdout_games": 2593,
+        "diff": -0.786,
+        "week": {
+          "lo": -1.4708,
+          "hi": -0.0559,
+          "n_blocks": 413
+        },
+        "team_season": {
+          "lo": -1.7696,
+          "hi": 0.1895,
+          "n_blocks": 768
+        }
+      },
+      "win_share_without_2020": {
+        "fit_mean": 0.5737,
+        "holdout_mean": 0.5517,
+        "fit_games": 3555,
+        "holdout_games": 2340,
+        "diff": -0.022,
+        "week": {
+          "lo": -0.0471,
+          "hi": 0.0024,
+          "n_blocks": 396
+        },
+        "team_season": {
+          "lo": -0.0539,
+          "hi": 0.0095,
+          "n_blocks": 736
+        }
+      },
+      "adjusted_without_2020": {
+        "fit_mean": 2.5947,
+        "holdout_mean": 1.8962,
+        "fit_games": 3555,
+        "holdout_games": 2340,
+        "diff": -0.6985,
+        "week": {
+          "lo": -1.3543,
+          "hi": 0.0195,
+          "n_blocks": 396
+        },
+        "team_season": {
+          "lo": -1.4199,
+          "hi": 0.0185,
+          "n_blocks": 736
+        }
+      }
+    }
+  },
+  "part3": {
+    "team_seasons": 736,
+    "seasons": [2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025],
+    "split_half": [
+      {
+        "n_per_half": 1,
+        "games_played": 4,
+        "r_raw": -0.0758,
+        "sb_raw": -0.164,
+        "r_adjusted": -0.0721,
+        "sb_adjusted": -0.1555,
+        "team_seasons": 736
+      },
+      {
+        "n_per_half": 2,
+        "games_played": 8,
+        "r_raw": -0.0143,
+        "sb_raw": -0.0291,
+        "r_adjusted": -0.0054,
+        "sb_adjusted": -0.0109,
+        "team_seasons": 736
+      },
+      {
+        "n_per_half": 3,
+        "games_played": 12,
+        "r_raw": -0.0374,
+        "sb_raw": -0.0777,
+        "r_adjusted": -0.0203,
+        "sb_adjusted": -0.0415,
+        "team_seasons": 735
+      },
+      {
+        "n_per_half": 4,
+        "games_played": 16,
+        "r_raw": -0.0346,
+        "sb_raw": -0.0717,
+        "r_adjusted": 0.0014,
+        "sb_adjusted": 0.0029,
+        "team_seasons": 628
+      }
+    ],
+    "across_seasons": {
+      "pairs": 670,
+      "r": -0.0662,
+      "lo": -0.1417,
+      "hi": 0.0163
+    },
+    "variance_split": {
+      "real_share": -0.0946,
+      "lo": -0.2148,
+      "hi": 0.0093,
+      "observed_var": 42.8994,
+      "chance_var": 46.9564,
+      "team_season_blocks": 736
+    },
+    "verdict": "do not rank"
+  },
+  "part4": {
+    "frozen": {
+      "issue": 439,
+      "made_from": "fit seasons 2002-2015 only",
+      "W": 5,
+      "lambda": 0.0005,
+      "h_fixed": 2.5947,
+      "h0_dynamic": 2.4543,
+      "tune_seasons": [2003, 2015],
+      "tune_brier_season_prev": {
+        "W1": 0.2188,
+        "W2": 0.2182,
+        "W3": 0.2183,
+        "W5": 0.2181,
+        "W8": 0.2181
+      },
+      "tune_brier_dynamic": {
+        "L5e-04": 0.218,
+        "L0.001": 0.2181,
+        "L0.002": 0.2181,
+        "L0.005": 0.2182,
+        "L0.01": 0.2185,
+        "L0.02": 0.2192
+      }
+    },
+    "fit_seasons": {
+      "label": "fit seasons 2005-2015, non-neutral regular season",
+      "games": 2788,
+      "ties": 4,
+      "too_few_to_judge": false,
+      "brier": [
+        0.2176,
+        0.2223,
+        0.2174,
+        0.2175,
+        0.2176
+      ],
+      "logloss": [
+        0.6242,
+        0.635,
+        0.6239,
+        0.624,
+        0.6244
+      ],
+      "diff_vs_ref": {
+        "zero": {
+          "mean": 0.0047,
+          "game": {
+            "lo": 0.0028,
+            "hi": 0.0066,
+            "n_blocks": 2788
+          },
+          "week": {
+            "lo": 0.0029,
+            "hi": 0.0067,
+            "n_blocks": 187
+          },
+          "team_season": {
+            "lo": 0.0028,
+            "hi": 0.0066,
+            "n_blocks": 352
+          },
+          "verdict": "worse"
+        },
+        "fixed": {
+          "mean": -0.0002,
+          "game": {
+            "lo": -0.001,
+            "hi": 0.0006,
+            "n_blocks": 2788
+          },
+          "week": {
+            "lo": -0.001,
+            "hi": 0.0007,
+            "n_blocks": 187
+          },
+          "team_season": {
+            "lo": -0.001,
+            "hi": 0.0007,
+            "n_blocks": 352
+          },
+          "verdict": "cannot be told apart"
+        },
+        "season_prev": {
+          "mean": -0.0001,
+          "game": {
+            "lo": -0.001,
+            "hi": 0.0007,
+            "n_blocks": 2788
+          },
+          "week": {
+            "lo": -0.0011,
+            "hi": 0.0008,
+            "n_blocks": 187
+          },
+          "team_season": {
+            "lo": -0.0009,
+            "hi": 0.0007,
+            "n_blocks": 352
+          },
+          "verdict": "cannot be told apart"
+        },
+        "dynamic": {
+          "mean": 0,
+          "game": {
+            "lo": -0.0007,
+            "hi": 0.0008,
+            "n_blocks": 2788
+          },
+          "week": {
+            "lo": -0.0007,
+            "hi": 0.0008,
+            "n_blocks": 187
+          },
+          "team_season": {
+            "lo": -0.0008,
+            "hi": 0.0008,
+            "n_blocks": 352
+          },
+          "verdict": "cannot be told apart"
+        }
+      }
+    },
+    "walk_forward_choices": [
+      {
+        "season": 2005,
+        "W": 2,
+        "lambda": 0.0005
+      },
+      {
+        "season": 2006,
+        "W": 2,
+        "lambda": 0.001
+      },
+      {
+        "season": 2007,
+        "W": 5,
+        "lambda": 0.01
+      },
+      {
+        "season": 2008,
+        "W": 5,
+        "lambda": 0.0005
+      },
+      {
+        "season": 2009,
+        "W": 5,
+        "lambda": 0.0005
+      },
+      {
+        "season": 2010,
+        "W": 8,
+        "lambda": 0.0005
+      },
+      {
+        "season": 2011,
+        "W": 8,
+        "lambda": 0.0005
+      },
+      {
+        "season": 2012,
+        "W": 5,
+        "lambda": 0.0005
+      },
+      {
+        "season": 2013,
+        "W": 5,
+        "lambda": 0.0005
+      },
+      {
+        "season": 2014,
+        "W": 5,
+        "lambda": 0.0005
+      },
+      {
+        "season": 2015,
+        "W": 5,
+        "lambda": 0.0005
+      }
+    ],
+    "lookahead_check": {
+      "cut_date": "2010-09-09",
+      "max_change_terms": 0,
+      "max_change_strength": 0,
+      "choices_unchanged": true
+    },
+    "holdout_main": {
+      "label": "holdout 2016-2025, non-neutral regular season",
+      "games": 2593,
+      "ties": 9,
+      "too_few_to_judge": false,
+      "brier": [0.2213, 0.2231, 0.2221, 0.221, 0.2213],
+      "logloss": [0.6353, 0.6399, 0.6369, 0.6348, 0.6353],
+      "diff_vs_ref": {
+        "zero": {
+          "mean": 0.0017,
+          "game": {
+            "lo": -0.0002,
+            "hi": 0.0037,
+            "n_blocks": 2593
+          },
+          "week": {
+            "lo": -0.0002,
+            "hi": 0.0037,
+            "n_blocks": 175
+          },
+          "team_season": {
+            "lo": -0.0002,
+            "hi": 0.0037,
+            "n_blocks": 320
+          },
+          "verdict": "cannot be told apart"
+        },
+        "fixed": {
+          "mean": 0.0008,
+          "game": {
+            "lo": 0.0001,
+            "hi": 0.0014,
+            "n_blocks": 2593
+          },
+          "week": {
+            "lo": 0.0001,
+            "hi": 0.0014,
+            "n_blocks": 175
+          },
+          "team_season": {
+            "lo": 0.0001,
+            "hi": 0.0014,
+            "n_blocks": 320
+          },
+          "verdict": "worse"
+        },
+        "season_prev": {
+          "mean": -0.0003,
+          "game": {
+            "lo": -0.0009,
+            "hi": 0.0003,
+            "n_blocks": 2593
+          },
+          "week": {
+            "lo": -0.0008,
+            "hi": 0.0003,
+            "n_blocks": 175
+          },
+          "team_season": {
+            "lo": -0.0009,
+            "hi": 0.0003,
+            "n_blocks": 320
+          },
+          "verdict": "cannot be told apart"
+        },
+        "dynamic": {
+          "mean": -0,
+          "game": {
+            "lo": -0.0004,
+            "hi": 0.0003,
+            "n_blocks": 2593
+          },
+          "week": {
+            "lo": -0.0003,
+            "hi": 0.0003,
+            "n_blocks": 175
+          },
+          "team_season": {
+            "lo": -0.0003,
+            "hi": 0.0003,
+            "n_blocks": 320
+          },
+          "verdict": "cannot be told apart"
+        }
+      }
+    },
+    "holdout_main_without_2020": {
+      "label": "holdout without 2020",
+      "games": 2340,
+      "ties": 8,
+      "too_few_to_judge": false,
+      "brier": [0.2222, 0.2244, 0.2228, 0.2219, 0.2221],
+      "logloss": [0.6368, 0.6426, 0.6379, 0.6363, 0.6366],
+      "diff_vs_ref": {
+        "zero": {
+          "mean": 0.0022,
+          "game": {
+            "lo": 0.0001,
+            "hi": 0.0043,
+            "n_blocks": 2340
+          },
+          "week": {
+            "lo": 0.0002,
+            "hi": 0.0041,
+            "n_blocks": 158
+          },
+          "team_season": {
+            "lo": 0.0001,
+            "hi": 0.0042,
+            "n_blocks": 288
+          },
+          "verdict": "worse"
+        },
+        "fixed": {
+          "mean": 0.0006,
+          "game": {
+            "lo": -0.0001,
+            "hi": 0.0013,
+            "n_blocks": 2340
+          },
+          "week": {
+            "lo": -0.0001,
+            "hi": 0.0013,
+            "n_blocks": 158
+          },
+          "team_season": {
+            "lo": -0.0001,
+            "hi": 0.0013,
+            "n_blocks": 288
+          },
+          "verdict": "cannot be told apart"
+        },
+        "season_prev": {
+          "mean": -0.0003,
+          "game": {
+            "lo": -0.001,
+            "hi": 0.0004,
+            "n_blocks": 2340
+          },
+          "week": {
+            "lo": -0.0009,
+            "hi": 0.0003,
+            "n_blocks": 158
+          },
+          "team_season": {
+            "lo": -0.0009,
+            "hi": 0.0003,
+            "n_blocks": 288
+          },
+          "verdict": "cannot be told apart"
+        },
+        "dynamic": {
+          "mean": -0.0001,
+          "game": {
+            "lo": -0.0005,
+            "hi": 0.0003,
+            "n_blocks": 2340
+          },
+          "week": {
+            "lo": -0.0004,
+            "hi": 0.0003,
+            "n_blocks": 158
+          },
+          "team_season": {
+            "lo": -0.0005,
+            "hi": 0.0003,
+            "n_blocks": 288
+          },
+          "verdict": "cannot be told apart"
+        }
+      }
+    },
+    "holdout_main_2020_only": {
+      "label": "2020 only",
+      "games": 253,
+      "ties": 1,
+      "too_few_to_judge": false,
+      "brier": [0.2133, 0.2107, 0.2155, 0.2128, 0.2137],
+      "logloss": [0.6219, 0.6152, 0.6274, 0.6208, 0.6229],
+      "diff_vs_ref": {
+        "zero": {
+          "mean": -0.0026,
+          "game": {
+            "lo": -0.0089,
+            "hi": 0.0036,
+            "n_blocks": 253
+          },
+          "week": {
+            "lo": -0.0088,
+            "hi": 0.0038,
+            "n_blocks": 17
+          },
+          "team_season": {
+            "lo": -0.0089,
+            "hi": 0.0039,
+            "n_blocks": 32
+          },
+          "verdict": "cannot be told apart"
+        },
+        "fixed": {
+          "mean": 0.0023,
+          "game": {
+            "lo": 0.0001,
+            "hi": 0.0044,
+            "n_blocks": 253
+          },
+          "week": {
+            "lo": 0.0001,
+            "hi": 0.0044,
+            "n_blocks": 17
+          },
+          "team_season": {
+            "lo": 7.8186e-06,
+            "hi": 0.0044,
+            "n_blocks": 32
+          },
+          "verdict": "worse"
+        },
+        "season_prev": {
+          "mean": -0.0005,
+          "game": {
+            "lo": -0.0011,
+            "hi": 0.0001,
+            "n_blocks": 253
+          },
+          "week": {
+            "lo": -0.0011,
+            "hi": 0.0001,
+            "n_blocks": 17
+          },
+          "team_season": {
+            "lo": -0.0011,
+            "hi": 0.0001,
+            "n_blocks": 32
+          },
+          "verdict": "cannot be told apart"
+        },
+        "dynamic": {
+          "mean": 0.0004,
+          "game": {
+            "lo": -0,
+            "hi": 0.0009,
+            "n_blocks": 253
+          },
+          "week": {
+            "lo": -0.0001,
+            "hi": 0.0009,
+            "n_blocks": 17
+          },
+          "team_season": {
+            "lo": -0.0001,
+            "hi": 0.0009,
+            "n_blocks": 32
+          },
+          "verdict": "cannot be told apart"
+        }
+      }
+    },
+    "holdout_postseason": {
+      "label": "holdout postseason, non-neutral",
+      "games": 111,
+      "ties": 0,
+      "too_few_to_judge": false,
+      "brier": [0.2141, 0.2205, 0.2134, 0.215, 0.2135],
+      "logloss": [0.6162, 0.6301, 0.6146, 0.6185, 0.6151],
+      "diff_vs_ref": {
+        "zero": {
+          "mean": 0.0064,
+          "game": {
+            "lo": -0.0035,
+            "hi": 0.0166,
+            "n_blocks": 111
+          },
+          "week": {
+            "lo": -0.004,
+            "hi": 0.0174,
+            "n_blocks": 30
+          },
+          "team_season": {
+            "lo": -0.0051,
+            "hi": 0.0162,
+            "n_blocks": 79
+          },
+          "verdict": "cannot be told apart"
+        },
+        "fixed": {
+          "mean": -0.0007,
+          "game": {
+            "lo": -0.0041,
+            "hi": 0.0027,
+            "n_blocks": 111
+          },
+          "week": {
+            "lo": -0.0044,
+            "hi": 0.0028,
+            "n_blocks": 30
+          },
+          "team_season": {
+            "lo": -0.004,
+            "hi": 0.0032,
+            "n_blocks": 79
+          },
+          "verdict": "cannot be told apart"
+        },
+        "season_prev": {
+          "mean": 0.001,
+          "game": {
+            "lo": -0.0019,
+            "hi": 0.0038,
+            "n_blocks": 111
+          },
+          "week": {
+            "lo": -0.0019,
+            "hi": 0.0038,
+            "n_blocks": 30
+          },
+          "team_season": {
+            "lo": -0.0021,
+            "hi": 0.0039,
+            "n_blocks": 79
+          },
+          "verdict": "cannot be told apart"
+        },
+        "dynamic": {
+          "mean": -0.0006,
+          "game": {
+            "lo": -0.0022,
+            "hi": 0.0011,
+            "n_blocks": 111
+          },
+          "week": {
+            "lo": -0.0026,
+            "hi": 0.0014,
+            "n_blocks": 30
+          },
+          "team_season": {
+            "lo": -0.0022,
+            "hi": 0.0012,
+            "n_blocks": 79
+          },
+          "verdict": "cannot be told apart"
+        }
+      }
+    },
+    "holdout_elsewhere_as_home": {
+      "label": "holdout regular season, played-elsewhere games counted as home",
+      "games": 2593,
+      "ties": 9,
+      "too_few_to_judge": false,
+      "brier": [0.2213, 0.2231, 0.2221, 0.221, 0.2213],
+      "logloss": [0.6353, 0.6399, 0.6369, 0.6348, 0.6353],
+      "diff_vs_ref": {
+        "zero": {
+          "mean": 0.0017,
+          "game": {
+            "lo": -0.0002,
+            "hi": 0.0037,
+            "n_blocks": 2593
+          },
+          "week": {
+            "lo": -0.0002,
+            "hi": 0.0037,
+            "n_blocks": 175
+          },
+          "team_season": {
+            "lo": -0.0002,
+            "hi": 0.0037,
+            "n_blocks": 320
+          },
+          "verdict": "cannot be told apart"
+        },
+        "fixed": {
+          "mean": 0.0008,
+          "game": {
+            "lo": 0.0001,
+            "hi": 0.0014,
+            "n_blocks": 2593
+          },
+          "week": {
+            "lo": 0.0001,
+            "hi": 0.0014,
+            "n_blocks": 175
+          },
+          "team_season": {
+            "lo": 0.0001,
+            "hi": 0.0014,
+            "n_blocks": 320
+          },
+          "verdict": "worse"
+        },
+        "season_prev": {
+          "mean": -0.0003,
+          "game": {
+            "lo": -0.0009,
+            "hi": 0.0003,
+            "n_blocks": 2593
+          },
+          "week": {
+            "lo": -0.0008,
+            "hi": 0.0003,
+            "n_blocks": 175
+          },
+          "team_season": {
+            "lo": -0.0009,
+            "hi": 0.0003,
+            "n_blocks": 320
+          },
+          "verdict": "cannot be told apart"
+        },
+        "dynamic": {
+          "mean": -0,
+          "game": {
+            "lo": -0.0004,
+            "hi": 0.0003,
+            "n_blocks": 2593
+          },
+          "week": {
+            "lo": -0.0003,
+            "hi": 0.0003,
+            "n_blocks": 175
+          },
+          "team_season": {
+            "lo": -0.0003,
+            "hi": 0.0003,
+            "n_blocks": 320
+          },
+          "verdict": "cannot be told apart"
+        }
+      }
+    },
+    "shown_2026": {
+      "label": "2026 to date, shown once",
+      "games": 200,
+      "ties": 1,
+      "too_few_to_judge": false,
+      "brier": [0.2099, 0.209, 0.2116, 0.21, 0.2099],
+      "logloss": [0.6052, 0.6053, 0.6083, 0.6053, 0.6053],
+      "diff_vs_ref": {
+        "zero": {
+          "mean": -0.0009,
+          "game": {
+            "lo": -0.0078,
+            "hi": 0.006,
+            "n_blocks": 200
+          },
+          "week": {
+            "lo": -0.0085,
+            "hi": 0.0083,
+            "n_blocks": 15
+          },
+          "team_season": {
+            "lo": -0.0109,
+            "hi": 0.0094,
+            "n_blocks": 32
+          },
+          "verdict": "cannot be told apart"
+        },
+        "fixed": {
+          "mean": 0.0017,
+          "game": {
+            "lo": -0.0007,
+            "hi": 0.004,
+            "n_blocks": 200
+          },
+          "week": {
+            "lo": -0.0015,
+            "hi": 0.0043,
+            "n_blocks": 15
+          },
+          "team_season": {
+            "lo": -0.0018,
+            "hi": 0.0051,
+            "n_blocks": 32
+          },
+          "verdict": "cannot be told apart"
+        },
+        "season_prev": {
+          "mean": 0.0001,
+          "game": {
+            "lo": -0.0001,
+            "hi": 0.0002,
+            "n_blocks": 200
+          },
+          "week": {
+            "lo": -0.0001,
+            "hi": 0.0002,
+            "n_blocks": 15
+          },
+          "team_season": {
+            "lo": -0.0001,
+            "hi": 0.0003,
+            "n_blocks": 32
+          },
+          "verdict": "cannot be told apart"
+        },
+        "dynamic": {
+          "mean": 9.4733e-06,
+          "game": {
+            "lo": -0.0002,
+            "hi": 0.0003,
+            "n_blocks": 200
+          },
+          "week": {
+            "lo": -0.0003,
+            "hi": 0.0004,
+            "n_blocks": 15
+          },
+          "team_season": {
+            "lo": -0.0003,
+            "hi": 0.0003,
+            "n_blocks": 32
+          },
+          "verdict": "cannot be told apart"
+        }
+      }
+    },
+    "neutral_games": {
+      "games": 66,
+      "too_few_to_judge": false,
+      "brier_ref": 0.2249,
+      "brier_zero": 0.2233,
+      "listed_home_wins": 31,
+      "ties": 1,
+      "diff_zero_minus_ref": {
+        "mean": -0.0016,
+        "game": {
+          "lo": -0.0153,
+          "hi": 0.0114,
+          "n_blocks": 66
+        },
+        "week": {
+          "lo": -0.0142,
+          "hi": 0.0123,
+          "n_blocks": 65
+        }
+      }
+    },
+    "calibration_holdout": {
+      "ref": [
+        {
+          "fifth": 1,
+          "games": 519,
+          "mean_forecast": 0.2949,
+          "home_win_share": 0.3478
+        },
+        {
+          "fifth": 2,
+          "games": 518,
+          "mean_forecast": 0.4554,
+          "home_win_share": 0.4112
+        },
+        {
+          "fifth": 3,
+          "games": 519,
+          "mean_forecast": 0.5635,
+          "home_win_share": 0.5472
+        },
+        {
+          "fifth": 4,
+          "games": 518,
+          "mean_forecast": 0.6658,
+          "home_win_share": 0.6477
+        },
+        {
+          "fifth": 5,
+          "games": 519,
+          "mean_forecast": 0.803,
+          "home_win_share": 0.7813
+        }
+      ],
+      "zero": [
+        {
+          "fifth": 1,
+          "games": 519,
+          "mean_forecast": 0.2456,
+          "home_win_share": 0.3478
+        },
+        {
+          "fifth": 2,
+          "games": 518,
+          "mean_forecast": 0.3956,
+          "home_win_share": 0.4112
+        },
+        {
+          "fifth": 3,
+          "games": 519,
+          "mean_forecast": 0.5029,
+          "home_win_share": 0.5472
+        },
+        {
+          "fifth": 4,
+          "games": 518,
+          "mean_forecast": 0.6086,
+          "home_win_share": 0.6477
+        },
+        {
+          "fifth": 5,
+          "games": 519,
+          "mean_forecast": 0.7589,
+          "home_win_share": 0.7813
+        }
+      ],
+      "fixed": [
+        {
+          "fifth": 1,
+          "games": 519,
+          "mean_forecast": 0.3129,
+          "home_win_share": 0.3478
+        },
+        {
+          "fifth": 2,
+          "games": 518,
+          "mean_forecast": 0.4762,
+          "home_win_share": 0.4112
+        },
+        {
+          "fifth": 3,
+          "games": 519,
+          "mean_forecast": 0.5842,
+          "home_win_share": 0.5472
+        },
+        {
+          "fifth": 4,
+          "games": 518,
+          "mean_forecast": 0.6847,
+          "home_win_share": 0.6477
+        },
+        {
+          "fifth": 5,
+          "games": 519,
+          "mean_forecast": 0.817,
+          "home_win_share": 0.7813
+        }
+      ],
+      "season_prev": [
+        {
+          "fifth": 1,
+          "games": 519,
+          "mean_forecast": 0.2907,
+          "home_win_share": 0.3198
+        },
+        {
+          "fifth": 2,
+          "games": 518,
+          "mean_forecast": 0.4503,
+          "home_win_share": 0.4353
+        },
+        {
+          "fifth": 3,
+          "games": 519,
+          "mean_forecast": 0.5599,
+          "home_win_share": 0.5356
+        },
+        {
+          "fifth": 4,
+          "games": 518,
+          "mean_forecast": 0.6628,
+          "home_win_share": 0.6631
+        },
+        {
+          "fifth": 5,
+          "games": 519,
+          "mean_forecast": 0.8006,
+          "home_win_share": 0.7813
+        }
+      ],
+      "dynamic": [
+        {
+          "fifth": 1,
+          "games": 519,
+          "mean_forecast": 0.3,
+          "home_win_share": 0.3372
+        },
+        {
+          "fifth": 2,
+          "games": 518,
+          "mean_forecast": 0.4614,
+          "home_win_share": 0.418
+        },
+        {
+          "fifth": 3,
+          "games": 519,
+          "mean_forecast": 0.57,
+          "home_win_share": 0.5395
+        },
+        {
+          "fifth": 4,
+          "games": 518,
+          "mean_forecast": 0.6719,
+          "home_win_share": 0.6554
+        },
+        {
+          "fifth": 5,
+          "games": 519,
+          "mean_forecast": 0.8073,
+          "home_win_share": 0.7852
+        }
+      ]
+    }
+  },
+  "part5": {
+    "label": "in-sample, one partial season (2026), genuine ledger rows with a result",
+    "games": 60,
+    "neutral_games": 1,
+    "too_few_to_judge": false,
+    "brier_logged": 0.2043,
+    "home_win_share": 0.6333,
+    "mean_logged_probability": 0.5645,
+    "best_delta": 2.2,
+    "brier_at_best": 0.2004,
+    "diff_best_minus_logged": {
+      "mean": -0.0039,
+      "game": {
+        "lo": -0.018,
+        "hi": 0.0115,
+        "n_blocks": 60
+      },
+      "week": {
+        "lo": -0.0248,
+        "hi": 0.0181,
+        "n_blocks": 6
+      }
+    },
+    "curve": [
+      {
+        "delta": -3,
+        "brier": 0.2223
+      },
+      {
+        "delta": -2.9,
+        "brier": 0.2215
+      },
+      {
+        "delta": -2.8,
+        "brier": 0.2206
+      },
+      {
+        "delta": -2.7,
+        "brier": 0.2198
+      },
+      {
+        "delta": -2.6,
+        "brier": 0.219
+      },
+      {
+        "delta": -2.5,
+        "brier": 0.2183
+      },
+      {
+        "delta": -2.4,
+        "brier": 0.2175
+      },
+      {
+        "delta": -2.3,
+        "brier": 0.2168
+      },
+      {
+        "delta": -2.2,
+        "brier": 0.216
+      },
+      {
+        "delta": -2.1,
+        "brier": 0.2153
+      },
+      {
+        "delta": -2,
+        "brier": 0.2146
+      },
+      {
+        "delta": -1.9,
+        "brier": 0.214
+      },
+      {
+        "delta": -1.8,
+        "brier": 0.2133
+      },
+      {
+        "delta": -1.7,
+        "brier": 0.2127
+      },
+      {
+        "delta": -1.6,
+        "brier": 0.212
+      },
+      {
+        "delta": -1.5,
+        "brier": 0.2114
+      },
+      {
+        "delta": -1.4,
+        "brier": 0.2108
+      },
+      {
+        "delta": -1.3,
+        "brier": 0.2103
+      },
+      {
+        "delta": -1.2,
+        "brier": 0.2097
+      },
+      {
+        "delta": -1.1,
+        "brier": 0.2092
+      },
+      {
+        "delta": -1,
+        "brier": 0.2087
+      },
+      {
+        "delta": -0.9,
+        "brier": 0.2081
+      },
+      {
+        "delta": -0.8,
+        "brier": 0.2076
+      },
+      {
+        "delta": -0.7,
+        "brier": 0.2072
+      },
+      {
+        "delta": -0.6,
+        "brier": 0.2067
+      },
+      {
+        "delta": -0.5,
+        "brier": 0.2063
+      },
+      {
+        "delta": -0.4,
+        "brier": 0.2058
+      },
+      {
+        "delta": -0.3,
+        "brier": 0.2054
+      },
+      {
+        "delta": -0.2,
+        "brier": 0.205
+      },
+      {
+        "delta": -0.1,
+        "brier": 0.2047
+      },
+      {
+        "delta": 0,
+        "brier": 0.2043
+      },
+      {
+        "delta": 0.1,
+        "brier": 0.204
+      },
+      {
+        "delta": 0.2,
+        "brier": 0.2036
+      },
+      {
+        "delta": 0.3,
+        "brier": 0.2033
+      },
+      {
+        "delta": 0.4,
+        "brier": 0.203
+      },
+      {
+        "delta": 0.5,
+        "brier": 0.2028
+      },
+      {
+        "delta": 0.6,
+        "brier": 0.2025
+      },
+      {
+        "delta": 0.7,
+        "brier": 0.2022
+      },
+      {
+        "delta": 0.8,
+        "brier": 0.202
+      },
+      {
+        "delta": 0.9,
+        "brier": 0.2018
+      },
+      {
+        "delta": 1,
+        "brier": 0.2016
+      },
+      {
+        "delta": 1.1,
+        "brier": 0.2014
+      },
+      {
+        "delta": 1.2,
+        "brier": 0.2012
+      },
+      {
+        "delta": 1.3,
+        "brier": 0.2011
+      },
+      {
+        "delta": 1.4,
+        "brier": 0.201
+      },
+      {
+        "delta": 1.5,
+        "brier": 0.2008
+      },
+      {
+        "delta": 1.6,
+        "brier": 0.2007
+      },
+      {
+        "delta": 1.7,
+        "brier": 0.2006
+      },
+      {
+        "delta": 1.8,
+        "brier": 0.2006
+      },
+      {
+        "delta": 1.9,
+        "brier": 0.2005
+      },
+      {
+        "delta": 2,
+        "brier": 0.2005
+      },
+      {
+        "delta": 2.1,
+        "brier": 0.2004
+      },
+      {
+        "delta": 2.2,
+        "brier": 0.2004
+      },
+      {
+        "delta": 2.3,
+        "brier": 0.2004
+      },
+      {
+        "delta": 2.4,
+        "brier": 0.2004
+      },
+      {
+        "delta": 2.5,
+        "brier": 0.2005
+      },
+      {
+        "delta": 2.6,
+        "brier": 0.2005
+      },
+      {
+        "delta": 2.7,
+        "brier": 0.2006
+      },
+      {
+        "delta": 2.8,
+        "brier": 0.2007
+      },
+      {
+        "delta": 2.9,
+        "brier": 0.2007
+      },
+      {
+        "delta": 3,
+        "brier": 0.2008
+      }
+    ]
+  },
+  "second_derivation": {
+    "season_margin_max_abs_diff": 0,
+    "holdout_brier_ref_loop": 0.2213,
+    "holdout_brier_dynamic_loop": 0.2213,
+    "holdout_brier_ref_abs_diff": 4.1633e-16,
+    "holdout_brier_dynamic_abs_diff": 5.5511e-17
+  }
+}

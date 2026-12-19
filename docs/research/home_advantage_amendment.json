@@ -1,0 +1,311 @@
+{
+  "issue": 439,
+  "dated": "2026-12-18",
+  "label": "amendment, post hoc, added at the second review after the holdout was scored; no rule or choice uses it",
+  "source_file": "docs/research/home_advantage_study_games.csv",
+  "resamples": 1000,
+  "resamples_pred": 2000,
+  "seed": 439,
+  "reproduces_results_json": true,
+  "part2_with_2020": {
+    "trend": {
+      "win_share_with_2020": {
+        "loso_mse": [0.000917, 0.000709, 0.000651],
+        "slope_per_season": -0.00223,
+        "step_season": 2019,
+        "step_before": 0.575505,
+        "step_after": 0.531845,
+        "slope_lo": -0.003678,
+        "slope_hi": -0.000756,
+        "season_blocks": 24
+      },
+      "adjusted_with_2020": {
+        "loso_mse": [1.070547, 0.94964, 1.025938],
+        "slope_per_season": -0.06211,
+        "step_season": 2019,
+        "step_before": 2.573392,
+        "step_after": 1.397341,
+        "slope_lo": -0.121438,
+        "slope_hi": -0.007679,
+        "season_blocks": 24
+      }
+    },
+    "fit_vs_holdout": {
+      "win_share_with_2020": {
+        "fit_mean": 0.573699,
+        "holdout_mean": 0.54705,
+        "fit_games": 3555,
+        "holdout_games": 2593,
+        "diff": -0.026649,
+        "week": {
+          "lo": -0.049656,
+          "hi": -0.003538,
+          "n_blocks": 413
+        },
+        "team_season": {
+          "lo": -0.057229,
+          "hi": 0.004855,
+          "n_blocks": 768
+        }
+      },
+      "adjusted_with_2020": {
+        "fit_mean": 2.594685,
+        "holdout_mean": 1.711032,
+        "fit_games": 3555,
+        "holdout_games": 2593,
+        "diff": -0.883653,
+        "week": {
+          "lo": -1.526085,
+          "hi": -0.250959,
+          "n_blocks": 413
+        },
+        "team_season": {
+          "lo": -1.565904,
+          "hi": -0.218121,
+          "n_blocks": 768
+        }
+      }
+    }
+  },
+  "part3_with_2020": {
+    "team_seasons": 768,
+    "split_half": [
+      {
+        "n_per_half": 1,
+        "r_raw": -0.073416,
+        "r_adjusted": -0.068292,
+        "team_seasons": 768
+      },
+      {
+        "n_per_half": 2,
+        "r_raw": -0.023702,
+        "r_adjusted": -0.009562,
+        "team_seasons": 768
+      },
+      {
+        "n_per_half": 3,
+        "r_raw": -0.051844,
+        "r_adjusted": -0.032692,
+        "team_seasons": 766
+      },
+      {
+        "n_per_half": 4,
+        "r_raw": -0.044056,
+        "r_adjusted": -0.004393,
+        "team_seasons": 656
+      }
+    ],
+    "across_seasons": {
+      "pairs": 733,
+      "r": -0.055821,
+      "lo": -0.12543,
+      "hi": 0.014514
+    },
+    "variance_split": {
+      "real_share": -0.107585,
+      "lo": -0.225695,
+      "hi": -0.003731
+    },
+    "home_games_per_team_season": {
+      "4": 1,
+      "5": 1,
+      "6": 1,
+      "7": 46,
+      "8": 660,
+      "9": 59
+    },
+    "verdict": "do not rank"
+  },
+  "home_games_per_team_season_without_2020": {
+    "4": 1,
+    "6": 1,
+    "7": 46,
+    "8": 629,
+    "9": 59
+  },
+  "neutral_games": {
+    "games": 66,
+    "brier_with_0": 0.223266,
+    "week_blocks": 65,
+    "by_variant": {
+      "ref": {
+        "brier_own_term": 0.224864
+      },
+      "zero": {
+        "brier_own_term": 0.223266,
+        "diff_vs_ref": {
+          "mean": -0.001598,
+          "game": {
+            "lo": -0.015253,
+            "hi": 0.011366,
+            "n_blocks": 66
+          },
+          "week": {
+            "lo": -0.014176,
+            "hi": 0.012277,
+            "n_blocks": 65
+          }
+        }
+      },
+      "fixed": {
+        "brier_own_term": 0.226943,
+        "diff_vs_ref": {
+          "mean": 0.002079,
+          "game": {
+            "lo": -0.002397,
+            "hi": 0.006769,
+            "n_blocks": 66
+          },
+          "week": {
+            "lo": -0.002722,
+            "hi": 0.0064,
+            "n_blocks": 65
+          }
+        }
+      },
+      "season_prev": {
+        "brier_own_term": 0.226876,
+        "diff_vs_ref": {
+          "mean": 0.002012,
+          "game": {
+            "lo": -0.001756,
+            "hi": 0.005498,
+            "n_blocks": 66
+          },
+          "week": {
+            "lo": -0.001696,
+            "hi": 0.005672,
+            "n_blocks": 65
+          }
+        }
+      },
+      "dynamic": {
+        "brier_own_term": 0.22577,
+        "diff_vs_ref": {
+          "mean": 0.000906,
+          "game": {
+            "lo": -0.001121,
+            "hi": 0.002909,
+            "n_blocks": 66
+          },
+          "week": {
+            "lo": -0.001121,
+            "hi": 0.002951,
+            "n_blocks": 65
+          }
+        }
+      }
+    },
+    "without_2020": {
+      "games": 62,
+      "diff_zero_minus_ref": {
+        "mean": -0.000041,
+        "game": {
+          "lo": -0.013576,
+          "hi": 0.013753,
+          "n_blocks": 62
+        }
+      },
+      "by_variant": {
+        "zero": {
+          "mean": -0.000041,
+          "game": {
+            "lo": -0.013576,
+            "hi": 0.013753,
+            "n_blocks": 62
+          }
+        },
+        "fixed": {
+          "mean": 0.001534,
+          "game": {
+            "lo": -0.003181,
+            "hi": 0.00619,
+            "n_blocks": 62
+          }
+        },
+        "season_prev": {
+          "mean": 0.002315,
+          "game": {
+            "lo": -0.0016,
+            "hi": 0.006229,
+            "n_blocks": 62
+          }
+        },
+        "dynamic": {
+          "mean": 0.000922,
+          "game": {
+            "lo": -0.001204,
+            "hi": 0.003203,
+            "n_blocks": 62
+          }
+        }
+      }
+    }
+  },
+  "second_derivation_best": {
+    "variant": "season_prev",
+    "brier_loop": 0.221022,
+    "brier_main_path": 0.221022,
+    "abs_diff": 3.885781e-16
+  },
+  "part5_neutral": {
+    "ledger_blob": "3f8fd18d003f160bad878beffa41e132192dca7e",
+    "ledger_commit": "8d37e045",
+    "neutral_rows": [
+      {
+        "game_id": "2026_11_MIN_SF",
+        "logged_probability": 0.604149,
+        "home_won": 1,
+        "brier": 0.156698
+      }
+    ],
+    "without_neutral": {
+      "games": 59,
+      "brier_logged": 0.205115,
+      "best_delta": 2,
+      "brier_at_best": 0.201949,
+      "week_blocks": 6
+    }
+  },
+  "inputs": {
+    "games_csv_blob": "744c129223499bb3b3bb0941a0d0ba0016ddc59b",
+    "results_json_blob": "f001acd83eddb901bacbd9241a417e6cc537fd39",
+    "schedules_cache": {
+      "note": "read in place from the primary checkout's cache at each run; its hash and time were not recorded then. Shown here as found when this amendment ran; the cache is rewritten by the daily pipeline, so it need not be the file the study read.",
+      "md5_now": "9a45a6f46512e18503b6241e1d542efb",
+      "modified_now": "2026-12-18 18:00"
+    },
+    "ledger": {
+      "commit": "8d37e045",
+      "blob": "3f8fd18d003f160bad878beffa41e132192dca7e",
+      "note": "the study read the ledger in its worktree, as committed at the base commit; reproduced exactly here"
+    }
+  },
+  "regular_by_season": {
+    "2002": 256,
+    "2003": 256,
+    "2004": 256,
+    "2005": 256,
+    "2006": 256,
+    "2007": 256,
+    "2008": 256,
+    "2009": 256,
+    "2010": 256,
+    "2011": 256,
+    "2012": 256,
+    "2013": 256,
+    "2014": 256,
+    "2015": 256,
+    "2016": 256,
+    "2017": 256,
+    "2018": 256,
+    "2019": 256,
+    "2020": 256,
+    "2021": 272,
+    "2022": 271,
+    "2023": 272,
+    "2024": 272,
+    "2025": 272,
+    "2026": 209
+  }
+}
