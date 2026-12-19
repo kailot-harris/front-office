@@ -52,6 +52,16 @@ request instead, and the other sports keep syncing and deploying.
   the sync gate and in `check-shared-file-drift.yml` (pushes and PRs).
   Sync commits are pushed with the workflow token, so they start no
   workflow runs on `main`; the sync gate is their only drift check.
+- **R import and design-token checks (#498).** After the nav and drift
+  checks, the gate runs `tools/sync_sport_checks.mjs --sport <sport>`: the R
+  offline-import scan of that sport's folder, and the design-token check
+  (held only when the pull makes it fail in a new way). A pull it fails goes
+  to `sync/checks-hold-<sport>`; fix it in the sport repo, then close that PR
+  and delete its branch. If the gate itself cannot run, the sport is held and
+  the log says so. Tests: `node tools/test_sync_sport_checks.mjs`. The
+  scanner `tools/check_r_offline_imports.mjs` is a shared file: each sport
+  repo carries a byte-identical copy and runs it on its own pull requests, so
+  change it here and in all four sport repos in one round.
 - On pull requests, `check-drift` and `check-nav-sync` run only when the PR
   touches the files they compare; otherwise they show as skipped, which
   `merge_when_green.sh` accepts. Pushes to `main` always run them.

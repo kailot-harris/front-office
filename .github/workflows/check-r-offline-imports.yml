@@ -28,3 +28,7 @@ jobs:
 
       - name: Run R offline-import guard unit tests
         run: node tools/test_check_r_offline_imports.mjs
+
+      # The per-sport gate the subtree sync runs before it pushes (front-office#498).
+      - name: Run sync check-gate tests
+        run: node tools/test_sync_sport_checks.mjs
