@@ -8,7 +8,9 @@
 # change merge; a false run only costs minutes.
 #
 #   .github/**        both (workflow, CI scripts, R dependency list)
-#   web/public/**     both (R tests check the published data and media there)
+#   web/public/**     both (R tests check the published data and media there),
+#                     except web/public/data/** on a push to main: r only
+#                     (NFL_analytics#444; see CI_EVENT below)
 #   web/**            web
 #   docs/**           neither, unless a web or R test names that file (see
 #                     `read_by` below), in which case that side runs
@@ -23,6 +25,17 @@
 # unrelated, which only makes the job run when it didn't need to.
 #
 # An empty list (the diff could not be computed) runs both.
+#
+# CI_EVENT (optional env): the GitHub event name. On `push` (to main: the
+# scheduled pipeline's data publishes and game-flow archives), a file under
+# web/public/data/ runs the R tests only. For the pipeline publishes made by
+# tools/publish_web.R, its contracts assertion already ran the web contract and
+# component suites on that data before the commit. The results refresh and
+# game-flow archive commits come from other scripts, not checked for that; for
+# them the nightly run is the web check. The full web tier (build, Playwright)
+# on every data push would hold the one-slot CI host far longer than the R
+# suite. Any other event keeps the rule above, so pull requests are
+# unchanged.
 set -euo pipefail
 
 web=false
@@ -50,6 +63,9 @@ while IFS= read -r path || [ -n "$path" ]; do
   case "$path" in
     .github/*)
       web=true; r=true ;;
+    web/public/data/*)
+      r=true
+      if [ "${CI_EVENT:-}" != "push" ]; then web=true; fi ;;
     web/public/*)
       web=true; r=true ;;
     web/*)

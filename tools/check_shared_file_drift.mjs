@@ -66,6 +66,12 @@ const SHARED_FILES = [
   'tools/git_noninteractive.ps1',
   'tools/git_noninteractive.cmd',
   'tools/test_git_noninteractive.ps1',
+  // R offline-import scanner (front-office#498): the same file as this repo's
+  // tools/check_r_offline_imports.mjs (tools/test_check_r_offline_imports.mjs
+  // checks that), run by each sport's pull-request CI, and its sport-side test.
+  // Skipped until the sport PRs land and the subtrees are pulled.
+  'tools/check_r_offline_imports.mjs',
+  'tools/test_r_offline_imports_sport.mjs',
 ];
 
 // Replaces every casing of each sport's name with a single placeholder, so

@@ -61,10 +61,44 @@ ok("MM-08 NBA_W in tools/rolling_window_study.R parses to form 0.7, trend 0.1, r
      identical(cw$derived, "elo_change"))
 ok("MM-09 the parsed weights sum to 1 (the script's grid rule)", abs(sum(unlist(cw$weights)) - 1) < 1e-12)
 
+# The published weights against the script's: compared by value, name for name. Read back from
+# JSON a weight of exactly 0 or 1 is an integer and the script's side is a double, so identical()
+# on the two vectors calls them different once every weight is a whole number (NFL_analytics#445).
+weights_agree <- function(pub_w, script_w) {
+  keys <- c("form", "trend", "residual", "elo_change")
+  a <- unlist(pub_w[keys]); b <- unlist(script_w)
+  !is.null(a) && !is.null(b) && identical(names(a), names(b)) && length(a) == length(b) &&
+    is.numeric(a) && is.numeric(b) && isTRUE(all(a == b))
+}
 pub <- jsonlite::fromJSON(mm_path, simplifyVector = FALSE)
 pw <- pub$sources$rolling_window$nba_comparison_weights
 ok("MM-10 published comparison weights equal the script's NBA_W line",
-   !is.null(pw) && identical(unlist(pw[c("form", "trend", "residual", "elo_change")]), unlist(cw$weights)))
+   !is.null(pw) && weights_agree(pw, cw$weights))
+ok("MM-10a: weights read back from JSON agree with the script's by value", {
+  w <- list(form = 0.7, trend = 0.1, residual = 0.1, elo_change = 0.1)
+  weights_agree(fromJSON(toJSON(w, auto_unbox = TRUE, digits = NA), simplifyVector = FALSE), w)
+})
+ok("MM-10b: whole-number weights (1 and 0) read back as integers still agree with doubles", {
+  w <- list(form = 1, trend = 0, residual = 0, elo_change = 0)
+  weights_agree(fromJSON(toJSON(w, auto_unbox = TRUE, digits = NA), simplifyVector = FALSE), w)
+})
+ok("MM-10c: a changed weight, a swapped pair and a missing weight are caught", {
+  w <- list(form = 0.7, trend = 0.1, residual = 0.1, elo_change = 0.1)
+  rt <- function(x) fromJSON(toJSON(x, auto_unbox = TRUE, digits = NA), simplifyVector = FALSE)
+  !weights_agree(rt(modifyList(w, list(form = 0.6))), w) &&
+    !weights_agree(rt(list(form = 0.1, trend = 0.7, residual = 0.1, elo_change = 0.1)), w) &&
+    !weights_agree(rt(w[c("form", "trend", "residual")]), w)
+})
+ok("MM-10d: a weight published as text is caught, not coerced", {
+  w <- list(form = 0.7, trend = 0.1, residual = 0.1, elo_change = 0.1)
+  weights_agree(list(form = "0.7", trend = 0.1, residual = 0.1, elo_change = 0.1), w) == FALSE
+})
+# NULL against NULL fails here, unlike same_number(): an empty comparison proves nothing about the
+# weights, and the call site already requires the published block to exist.
+ok("MM-10e: NULL against NULL, or against a real set of weights, is caught (pinned)", {
+  w <- list(form = 0.7, trend = 0.1, residual = 0.1, elo_change = 0.1)
+  !weights_agree(NULL, NULL) && !weights_agree(NULL, w) && !weights_agree(w, NULL)
+})
 ok("MM-11 provenance names the script, the study commit and the NBA_W line",
    identical(pw$provenance$file, "tools/rolling_window_study.R") &&
      identical(pw$provenance$commit, MOMENTUM_BOARD_STUDY_COMMIT) &&

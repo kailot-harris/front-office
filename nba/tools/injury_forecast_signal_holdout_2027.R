@@ -20,10 +20,16 @@ if (Sys.getenv("HOLDOUT_2027_OPEN") != "1") {
 set.seed(547)
 N_BOOT <- as.integer(Sys.getenv("INJ_FC_N_BOOT", "2000"))
 
-PRIMARY_DIR <- Sys.getenv("NBA_PRIMARY_DIR", "C:/Users/kailo/kayceeslices/front-office/NBA Analytics")
+PRIMARY_DIR <- Sys.getenv("NBA_PRIMARY_DIR", getwd())  # run from the primary checkout root, or set NBA_PRIMARY_DIR
 PRIMARY_CACHE <- Sys.getenv("NBA_PRIMARY_CACHE", file.path(PRIMARY_DIR, "cache"))
-INJURY_DIR <- Sys.getenv("INJURY_STUDY_DIR", "C:/Users/kailo/kayceeslices/front-office/_sandbox/injury-study")
-BT515_DIR <- Sys.getenv("BT515_DIR", "C:/Users/kailo/kayceeslices/front-office/backtest_515")
+INJURY_DIR <- Sys.getenv("INJURY_STUDY_DIR", "")
+if (!nzchar(INJURY_DIR) || !dir.exists(INJURY_DIR)) {
+  stop("Set the INJURY_STUDY_DIR environment variable to an existing folder (currently: '", INJURY_DIR, "')", call. = FALSE)
+}
+BT515_DIR <- Sys.getenv("BT515_DIR", "")
+if (!nzchar(BT515_DIR) || !dir.exists(BT515_DIR)) {
+  stop("Set the BT515_DIR environment variable to an existing folder (currently: '", BT515_DIR, "')", call. = FALSE)
+}
 
 # ---- 1. Refit frozen models strictly on completed 2024-25 & 2025-26 (Phase 1 CSV + training status rates)
 p1_csv <- "docs/research/injury_forecast_signal_games.csv"

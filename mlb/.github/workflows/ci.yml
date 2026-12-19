@@ -204,6 +204,21 @@ jobs:
         timeout-minutes: 5
         run: node tools/fo-contract-checks/scripts/wpa_check.mjs --sport mlb --repo .
 
+      # front-office runs tools/check_r_offline_imports.mjs over every sport's R
+      # files, but a subtree sync starts no checks there, so a fault used to be
+      # found only after it reached front-office main and then blocked every
+      # pull request there (front-office#497, #498). This runs the same rule here,
+      # from a byte-identical copy of the aggregator's scanner (front-office's
+      # shared-file drift check keeps the copies equal). Fix a hit with a lazy
+      # requireNamespace() guard; tools/r_offline_imports_allowlist.json holds
+      # only reviewed legacy lines.
+      - name: R offline-import check (front-office rule)
+        if: ${{ !cancelled() }}
+        timeout-minutes: 5
+        run: |
+          node tools/check_r_offline_imports.mjs --sport-repo mlb
+          node tools/test_r_offline_imports_sport.mjs mlb
+
   web:
     name: Web suite
     needs: changes

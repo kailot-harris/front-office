@@ -19,10 +19,35 @@
  * that no longer matches a hit on disk, so entries are removed as files migrate
  * to `requireNamespace`.
  *
- * Never writes inside `mlb/`, `nba/`, `nfl/`, or `wnba/`.
+ * Never writes inside `mlb/`, `nba/`, `nfl/`, or `wnba/`. A directory that
+ * holds its own `.git` file or folder (a nested checkout or worktree) is not
+ * part of the scanned repo and is skipped.
+ *
+ * SHARED FILE (front-office#498): this exact file is also kept in each sport
+ * repo as `tools/check_r_offline_imports.mjs`, byte-identical, so a sport pull
+ * request runs the same rule before its lines can reach the aggregator. The
+ * aggregator holds the copies identical: `tools/check_shared_file_drift.mjs`
+ * compares the sports with each other, and
+ * `tools/test_check_r_offline_imports.mjs` compares this file with each sport
+ * mirror. Only the invocation differs:
+ *
+ *   aggregator, all four sports:  node tools/check_r_offline_imports.mjs
+ *   aggregator, one sport:        node tools/check_r_offline_imports.mjs --sport nba
+ *   inside a sport repo:          node tools/check_r_offline_imports.mjs --sport-repo nba
+ *
+ * Allow-lists. A sport repo keeps its own reviewed entries in
+ * `tools/r_offline_imports_allowlist.json`, paths relative to that repo. In
+ * the aggregator, a sport whose mirror carries that file is checked against
+ * it alone; a sport without one falls back to this repo's central
+ * `tools/r_offline_imports_allowlist.json` (paths prefixed `<sport>/`). Each
+ * grandfathered line therefore has one owner, and migrating it is a change in
+ * the sport repo only.
+ * `--allowlist` replaces the central list (aggregator) or the sport's own list
+ * (sport repo); it never overrides a list a sport mirror carries.
  *
  * Usage:
  *   node tools/check_r_offline_imports.mjs [--root <dir>] [--allowlist <path>]
+ *                                          [--sport <name> | --sport-repo <name>]
  *
  * Environment overrides (used by tests):
  *   OFFLINE_R_GUARD_ROOT       Root directory containing sport subtrees
@@ -30,7 +55,8 @@
  *
  * Exit codes:
  *   0 = clean
- *   1 = un-allowlisted hit(s), stale allow-list entries, or bad configuration
+ *   1 = un-allowlisted hit(s) or stale allow-list entries (a fault in the scanned files)
+ *   2 = the check itself could not run (bad argument, unreadable or invalid allow-list)
  */
 
 import { readFileSync, readdirSync, existsSync, realpathSync } from 'node:fs';
@@ -40,6 +66,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const DEFAULT_ROOT = join(__dirname, '..');
 const DEFAULT_ALLOWLIST = join(__dirname, 'r_offline_imports_allowlist.json');
+export const SPORT_ALLOWLIST = 'tools/r_offline_imports_allowlist.json';
 
 export const SPORTS = ['mlb', 'nba', 'nfl', 'wnba'];
 export const SKIP_DIRS = new Set(['node_modules', '.git', 'renv', 'archive', 'tests']);
@@ -146,9 +173,9 @@ export function loadAllowlist(allowlistPath) {
   });
 }
 
-function collectRFiles(rootDir) {
+function collectRFiles(dirs) {
   const collected = [];
-  function walk(dir) {
+  function walk(dir, base, prefix) {
     let entries;
     try {
       entries = readdirSync(dir, { withFileTypes: true });
@@ -158,15 +185,15 @@ function collectRFiles(rootDir) {
     for (const entry of entries) {
       if (SKIP_DIRS.has(entry.name) || entry.isSymbolicLink()) continue;
       const full = join(dir, entry.name);
-      if (entry.isDirectory()) walk(full);
-      else if (entry.isFile() && /\.R$/.test(entry.name)) {
-        collected.push({ absPath: full, relPath: relative(rootDir, full).replace(/\\/g, '/') });
+      if (entry.isDirectory()) {
+        if (!existsSync(join(full, '.git'))) walk(full, base, prefix);
+      } else if (entry.isFile() && /\.R$/.test(entry.name)) {
+        collected.push({ absPath: full, relPath: `${prefix}${relative(base, full).replace(/\\/g, '/')}` });
       }
     }
   }
-  for (const sport of SPORTS) {
-    const d = join(rootDir, sport);
-    if (existsSync(d)) walk(d);
+  for (const { base, prefix } of dirs) {
+    if (existsSync(base)) walk(base, base, prefix);
   }
   collected.sort((a, b) => a.relPath.localeCompare(b.relPath));
   return collected;
@@ -174,9 +201,41 @@ function collectRFiles(rootDir) {
 
 const keyOf = (x) => `${x.file}:${x.line}:${x.package}`;
 
-export function scanRepository({ rootDir = DEFAULT_ROOT, allowlistPath = DEFAULT_ALLOWLIST } = {}) {
-  const allowlist = loadAllowlist(allowlistPath);
-  const files = collectRFiles(rootDir);
+/**
+ * Scans one layout. Every file path is reported as `<sport>/<path>`; in
+ * sport-repo mode `main()` prints it without the prefix.
+ *
+ * - aggregator layout (default): `rootDir` holds `mlb/ nba/ nfl/ wnba/`;
+ *   `sport` limits the scan, and the allow-list, to one of them.
+ * - sport-repo layout: `sportRepo` names the sport whose files sit at `rootDir`.
+ */
+export function scanRepository({ rootDir = DEFAULT_ROOT, allowlistPath = null, sport = null, sportRepo = null } = {}) {
+  for (const name of [sport, sportRepo]) {
+    if (name !== null && !SPORTS.includes(name)) throw new Error(`Unknown sport '${name}' (allowed: ${SPORTS.join(', ')}).`);
+  }
+  if (sport && sportRepo) throw new Error('Use --sport or --sport-repo, not both.');
+  const sports = sportRepo ? [sportRepo] : sport ? [sport] : SPORTS;
+  const central = allowlistPath || DEFAULT_ALLOWLIST;
+
+  const dirs = [];
+  const allowlist = [];
+  for (const s of sports) {
+    const sportDir = sportRepo ? rootDir : join(rootDir, s);
+    dirs.push({ base: sportDir, prefix: `${s}/` });
+    const ownList = allowlistPath && sportRepo ? allowlistPath : join(sportDir, SPORT_ALLOWLIST);
+    if (sportRepo || existsSync(ownList)) {
+      // The sport's own list; in a sport repo a missing file means no grandfathered lines.
+      if (existsSync(ownList)) allowlist.push(...loadAllowlist(ownList).map((e) => ({ ...e, file: `${s}/${e.file}` })));
+    } else {
+      allowlist.push(...loadAllowlist(central).filter((e) => e.file.startsWith(`${s}/`)));
+    }
+  }
+  if (!sportRepo && !sport) {
+    // Central entries outside the four sport folders can never match; they report as stale.
+    allowlist.push(...loadAllowlist(central).filter((e) => !SPORTS.some((s) => e.file.startsWith(`${s}/`))));
+  }
+
+  const files = collectRFiles(dirs);
   const hits = files.flatMap(({ absPath, relPath }) => scanSource(relPath, readFileSync(absPath, 'utf8')));
 
   const allowKeys = new Set(allowlist.map(keyOf));
@@ -184,12 +243,14 @@ export function scanRepository({ rootDir = DEFAULT_ROOT, allowlistPath = DEFAULT
   const violations = hits.filter((h) => !allowKeys.has(keyOf(h)));
   const stale = allowlist.filter((e) => !hitKeys.has(keyOf(e)));
 
-  return { filesScanned: files.length, allowlistEntries: allowlist.length, hits, violations, stale };
+  return { filesScanned: files.length, allowlistEntries: allowlist.length, hits, violations, stale, sports };
 }
 
 function parseCliArgs(argv) {
   let rootDir = process.env.OFFLINE_R_GUARD_ROOT || DEFAULT_ROOT;
-  let allowlistPath = process.env.OFFLINE_R_GUARD_ALLOWLIST || DEFAULT_ALLOWLIST;
+  let allowlistPath = process.env.OFFLINE_R_GUARD_ALLOWLIST || null;
+  let sport = null;
+  let sportRepo = null;
   for (let i = 0; i < argv.length; i += 1) {
     if (argv[i] === '--root' && argv[i + 1]) {
       rootDir = resolve(argv[i + 1]);
@@ -197,36 +258,47 @@ function parseCliArgs(argv) {
     } else if (argv[i] === '--allowlist' && argv[i + 1]) {
       allowlistPath = resolve(argv[i + 1]);
       i += 1;
+    } else if (argv[i] === '--sport' && argv[i + 1]) {
+      sport = argv[i + 1];
+      i += 1;
+    } else if (argv[i] === '--sport-repo' && argv[i + 1]) {
+      sportRepo = argv[i + 1];
+      i += 1;
     } else {
       throw new Error(`Unknown or incomplete argument: ${argv[i]}`);
     }
   }
-  return { rootDir, allowlistPath };
+  return { rootDir, allowlistPath, sport, sportRepo };
 }
 
 function main() {
   let report;
+  let args = {};
   try {
-    report = scanRepository(parseCliArgs(process.argv.slice(2)));
+    args = parseCliArgs(process.argv.slice(2));
+    report = scanRepository(args);
   } catch (err) {
-    console.error(`check_r_offline_imports: ERROR -- ${err.message}`);
-    process.exit(1);
+    console.error(`check_r_offline_imports: ERROR -- the check could not run: ${err.message}`);
+    process.exit(2);
   }
+  // In a sport repo, print paths as they are in that repo.
+  const shown = (f) => (args.sportRepo ? f.slice(args.sportRepo.length + 1) : f);
+  const listFile = args.sportRepo ? SPORT_ALLOWLIST : `tools/r_offline_imports_allowlist.json or <sport>/${SPORT_ALLOWLIST}`;
 
   if (report.violations.length > 0 || report.stale.length > 0) {
     console.error(
       `check_r_offline_imports: FAILED -- ${report.violations.length} un-allowlisted heavy import(s), ${report.stale.length} stale allow-list entr(ies) across ${report.filesScanned} R file(s):`
     );
-    for (const v of report.violations) console.error(`  - ${v.file}:${v.line} ${v.call}(${v.package})`);
-    for (const s of report.stale) console.error(`  - STALE allow-list entry ${s.file}:${s.line} (${s.package}) no longer matches on disk`);
+    for (const v of report.violations) console.error(`  - ${shown(v.file)}:${v.line} ${v.call}(${v.package})`);
+    for (const s of report.stale) console.error(`  - STALE allow-list entry ${shown(s.file)}:${s.line} (${s.package}) no longer matches on disk`);
     console.error('');
     console.error('Fix: replace library()/require() with a lazy requireNamespace("pkg", quietly = TRUE) guard');
-    console.error('(preferred), or update tools/r_offline_imports_allowlist.json (remove stale entries).');
+    console.error(`(preferred), or update ${listFile} (remove stale entries).`);
     process.exit(1);
   }
 
   console.log(
-    `check_r_offline_imports: OK -- scanned ${report.filesScanned} R file(s) across ${SPORTS.length} sports (${report.hits.length} allow-listed hit(s), 0 violations, 0 stale)`
+    `check_r_offline_imports: OK -- scanned ${report.filesScanned} R file(s) across ${report.sports.join(', ')} (${report.hits.length} allow-listed hit(s), 0 violations, 0 stale)`
   );
 }
 

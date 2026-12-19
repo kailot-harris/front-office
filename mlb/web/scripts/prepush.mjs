@@ -185,6 +185,8 @@ if (runR) {
   steps.push(
     { label: 'R: parse every tracked R file', cwd: REPO, cmd: ['Rscript', '.github/scripts/parse-all.R'] },
     { label: 'R: chart-script authenticity', cwd: REPO, cmd: ['Rscript', '.github/scripts/check-chart-authenticity.R'] },
+    // front-office#498: the aggregator's R offline-import rule, as CI's quick checks run it.
+    { label: 'R: offline-import check (front-office rule)', cwd: REPO, cmd: ['node', 'tools/check_r_offline_imports.mjs', '--sport-repo', 'mlb'] },
   );
   if (R_TESTS === 'runner') {
     steps.push({ label: 'R: tests (.github/scripts/run-tests.R)', cwd: REPO, cmd: ['Rscript', '.github/scripts/run-tests.R'] });

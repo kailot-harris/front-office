@@ -12,7 +12,7 @@
 # ==============================================================================
 
 # This file's own directory, derived rather than hardcoded. It used to be
-# `PROJECT_DIR <- "c:/Users/..."` followed by `setwd(PROJECT_DIR)`, which ran
+# `PROJECT_DIR <- "<an absolute path under a user folder>"` followed by `setwd(PROJECT_DIR)`, which ran
 # before config.R got a say and so defeated the worktree-safe derivation in
 # config.R: from a git worktree on the authoring machine the hardcoded path
 # still exists, so setwd() silently relocated execution into the main checkout
