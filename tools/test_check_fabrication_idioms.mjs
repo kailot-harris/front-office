@@ -1745,6 +1745,22 @@ test('kailot-harris/front-office#494 N11: file.link()\'s from side, and ->> name
   assert.equal(keptR2(viaSourced, { sourcedTexts: ['k <- 1\n'] }), false);
 });
 
+// The closed world also keeps these files, so a test that checked only "kept" could not
+// tell whether the earlier, more specific rule still fires. These check its own reason.
+test('kailot-harris/front-office#494 round 2: the round-1 rules still give their own reason inside the closed world', () => {
+  const L = 'led <- jsonlite::fromJSON("web/public/data/x.json")\n';
+  const why = (src, o = {}) => classifyPublishedWriter(stripRCommentsPreserveLines(L + src), o).reasons.join('\n');
+  assert.match(why('setwd("web/public")\nsaveRDS(led, "a.rds")'), /setwd\(\) changes the working directory at line 2/);
+  assert.match(why('withr::with_tempdir(saveRDS(led, "a.rds"))'), /with_tempdir\(\) changes the working directory at line 2/);
+  assert.match(why('eval(str2lang("1"))\nsaveRDS(led, "cache/a.rds")'), /str2lang\(\) runs code the guard cannot read at line 2/);
+  assert.match(why('ws[["rds"]](led, "cache/a.rds")\nsaveRDS(led, "cache/a.rds")'), /a computed function is called at line 2/);
+  assert.match(why('io$saveRDS(led, "web/public/data/y.rds")'), /io\$saveRDS\(\) at line 2 writes to the published folder/);
+  assert.match(why('do.call(setwd, list("web"))\nsaveRDS(led, "a.rds")'), /setwd used other than by a direct call at line 2/);
+  const out = 'OUT <- "cache/a.rds"\nsaveRDS(led, OUT)';
+  assert.match(why(out, { sourcedTexts: ['load("x.RData")\n'] }), /saveRDS\(\) at line 3 has an unresolved target: OUT/);
+  assert.equal(why(out, { sourcedTexts: ['k <- 1\n'] }), '');
+});
+
 test('kailot-harris/front-office#494 round 2: a literal holding a code escape is not proven', () => {
   keepAllR2([
     ['\\x escape as the target', 'saveRDS(led, "web/pub\\x6cic/data/a.rds")'],
