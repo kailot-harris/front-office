@@ -11,6 +11,7 @@
 #   5. Split-half curve: perfectly consistent players give Spearman-Brown 1 and a minimum at
 #      the first grid point; fewer than the per-point guard gives no point.
 #   6. Tier rule: sample against the two minimums; NULL minimum never reached.
+#   6b. The published-minimum check agrees by value on numbers read back from JSON (#442).
 #   7. The published files (when present): one file per index row, every figure with a tier,
 #      sample and norm, withheld values null, minimums "proposed" with curves, the charting
 #      judgement limit, no betting terms.
@@ -124,6 +125,36 @@ ok("tier: hidden below the early minimum", cov_tier(39, 40, 100) == "hidden")
 ok("tier: hidden when no curve reached the bar", cov_tier(1e6, NULL, NULL) == "hidden")
 ok("tier bars are the owner's", DETERRENCE_RANK_AT == 0.7 && DETERRENCE_EARLY_AT == 0.5)
 
+# ---- 6b. The published-minimum check itself (NFL_analytics#442) -------------------
+# One entry of the index's minimums against its own curve: each minimum must be the sample of
+# the first curve point whose Spearman-Brown reaches the bar, or null when none does. Compared
+# by value: read back from JSON a whole number is an integer and the curve side is a double,
+# so identical() called 300 and 300L different and failed the first time a minimum was reached.
+same_minimum <- function(a, b) {
+  if (is.null(a) || is.null(b)) return(is.null(a) && is.null(b))
+  isTRUE(as.numeric(a) == as.numeric(b))
+}
+minimum_agrees_with_curve <- function(m) {
+  rsb <- vapply(m$curve, function(p) if (is.null(p$r_sb)) NA_real_ else p$r_sb, numeric(1))
+  smp <- vapply(m$curve, function(p) p$sample, numeric(1))
+  first <- function(bar) { i <- which(!is.na(rsb) & rsb >= bar); if (length(i)) smp[i[1]] else NULL }
+  same_minimum(first(DETERRENCE_EARLY_AT), m$min_early_read) && same_minimum(first(DETERRENCE_RANK_AT), m$min_ranked)
+}
+# Through JSON, as the published index is read: written and parsed the way the builder and
+# section 7 do it.
+via_json <- function(early, ranked, r_sb = list(0.117, 0.349, 0.501, 0.31, NULL)) {
+  m <- list(min_early_read = early, min_ranked = ranked,
+            curve = Map(function(s, r) list(sample = s, r_sb = r), c(50, 100, 300, 400, 500), r_sb))
+  fromJSON(toJSON(m, auto_unbox = TRUE, null = "null", na = "null", digits = NA), simplifyVector = FALSE)
+}
+ok("check: a reached minimum read from JSON agrees with its curve", minimum_agrees_with_curve(via_json(300, NULL)))
+ok("check: both minimums reached", minimum_agrees_with_curve(via_json(100, 300, list(0.2, 0.55, 0.72, 0.6, NULL))))
+ok("check: no minimum and no crossing agree", minimum_agrees_with_curve(via_json(NULL, NULL, list(0.1, 0.2, 0.3, 0.4, NULL))))
+ok("check: a minimum at the wrong grid point is caught", !minimum_agrees_with_curve(via_json(400, NULL)))
+ok("check: a missing minimum under a crossing is caught", !minimum_agrees_with_curve(via_json(NULL, NULL)))
+ok("check: a minimum with no crossing is caught", !minimum_agrees_with_curve(via_json(300, NULL, list(0.1, 0.2, 0.3, 0.4, NULL))))
+ok("check: a ranked minimum with no 0.7 crossing is caught", !minimum_agrees_with_curve(via_json(300, 300)))
+
 # ---- 7. Published files ----------------------------------------------------------
 if (file.exists(WEB_JSON_COVERAGE_INDEX)) {
   ix <- fromJSON(WEB_JSON_COVERAGE_INDEX, simplifyVector = FALSE)
@@ -134,12 +165,7 @@ if (file.exists(WEB_JSON_COVERAGE_INDEX)) {
      length(ix$minimums) == 3 && all(vapply(ix$minimums, function(m) m$status == "proposed" && length(m$curve) > 0, logical(1))))
   ok("index: curve points obey the player guard",
      all(unlist(lapply(ix$minimums, function(m) vapply(m$curve, function(p) is.null(p$r) || p$players >= COVERAGE_MIN_PLAYERS_PER_POINT, logical(1))))))
-  ok("index: minimums agree with the curves", all(vapply(ix$minimums, function(m) {
-    rsb <- vapply(m$curve, function(p) if (is.null(p$r_sb)) NA_real_ else p$r_sb, numeric(1))
-    smp <- vapply(m$curve, function(p) p$sample, numeric(1))
-    first <- function(bar) { i <- which(!is.na(rsb) & rsb >= bar); if (length(i)) smp[i[1]] else NULL }
-    identical(first(0.5), m$min_early_read) && identical(first(0.7), m$min_ranked)
-  }, logical(1))))
+  ok("index: minimums agree with the curves", all(vapply(ix$minimums, minimum_agrees_with_curve, logical(1))))
   ok("index: norms for CB and S", setequal(vapply(ix$norms, `[[`, "", "group"), c("CB", "S")))
   ok("index: charting judgment stated", any(grepl("charting judgment", unlist(ix$limits))))
   files <- list.files(WEB_COVERAGE_DIR, pattern = "^[0-9]{2}-[0-9]+[.]json$")
