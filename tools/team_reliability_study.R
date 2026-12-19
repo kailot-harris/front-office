@@ -26,7 +26,7 @@ STUDY_ROOT <- local({
 setwd(STUDY_ROOT)
 
 suppressPackageStartupMessages({
-  library(nflreadr)
+  if (!requireNamespace("nflreadr", quietly = TRUE)) stop("tools/team_reliability_study.R needs the nflreadr package (research tool, run by hand).")
   library(jsonlite)
 })
 
