@@ -24,7 +24,7 @@ STUDY_ROOT <- local({
 setwd(STUDY_ROOT)
 
 suppressPackageStartupMessages({
-  library(baseballr)
+  if (!requireNamespace("baseballr", quietly = TRUE)) stop("tools/team_reliability_study.R needs the baseballr package (research tool, run by hand).")
   library(jsonlite)
 })
 
