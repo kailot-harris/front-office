@@ -44,13 +44,31 @@
 # `dedupe_cols` (default gsis_id/espn_id/pfr_id - the three schemes this repo actually consumes
 # elsewhere) - see header's "real data quirk found" note for why this is necessary, not
 # paranoid. force_refresh = TRUE bypasses the cache (e.g. to pick up a new draft class).
+#
+# The cache file is NOT committed (NFL_analytics#450; .gitignore names it): it is a fetched
+# third-party table, so every checkout builds its own copy on first use. A cache that exists
+# but cannot be read is refetched (a warning, not a failure on every later run). A fetch that
+# fails, or returns no rows or none of `dedupe_cols`, stop()s before anything is written, so
+# the callers' tryCatch() fallbacks run and the next call tries again. The write goes through
+# write_rds_atomic() (R/atomic_write.R, loaded by config.R), so a killed run cannot leave a
+# half-written cache. `cache_file` and `fetch_fn` are test seams (tests/test_player_id_crosswalk.R).
 # ------------------------------------------------------------------------------------------
-load_player_id_crosswalk <- function(force_refresh = FALSE, dedupe_cols = c("gsis_id", "espn_id", "pfr_id")) {
-  if (!force_refresh && file.exists(CACHE_PLAYER_ID_CROSSWALK)) {
-    return(readRDS(CACHE_PLAYER_ID_CROSSWALK))
+load_player_id_crosswalk <- function(force_refresh = FALSE, dedupe_cols = c("gsis_id", "espn_id", "pfr_id"),
+                                     cache_file = CACHE_PLAYER_ID_CROSSWALK,
+                                     fetch_fn = function() nflreadr::load_ff_playerids()) {
+  if (!force_refresh && file.exists(cache_file)) {
+    cached <- tryCatch(readRDS(cache_file), error = function(e) e)
+    if (!inherits(cached, "error")) return(cached)
+    log_warn(sprintf("load_player_id_crosswalk(): the cache file exists but cannot be read (%s) - fetching it again.",
+                     conditionMessage(cached)),
+             call = "load_player_id_crosswalk()", out_path = cache_file)
   }
 
-  raw <- nflreadr::load_ff_playerids()
+  raw <- fetch_fn()
+  if (!is.data.frame(raw) || nrow(raw) == 0L || !length(intersect(dedupe_cols, names(raw)))) {
+    stop("load_player_id_crosswalk(): the fetched player-id table is empty or has none of the id columns (",
+         paste(dedupe_cols, collapse = ", "), ") - nothing was written.", call. = FALSE)
+  }
   clean <- raw
 
   for (col in intersect(dedupe_cols, names(raw))) {
@@ -65,9 +83,9 @@ load_player_id_crosswalk <- function(force_refresh = FALSE, dedupe_cols = c("gsi
     }
   }
 
-  saveRDS(clean, CACHE_PLAYER_ID_CROSSWALK)
+  write_rds_atomic(clean, cache_file)
   log_info(sprintf("load_player_id_crosswalk(): cached %d rows (of %d raw) to CACHE_PLAYER_ID_CROSSWALK.",
-                    nrow(clean), nrow(raw)), call = "load_player_id_crosswalk()", out_path = CACHE_PLAYER_ID_CROSSWALK)
+                    nrow(clean), nrow(raw)), call = "load_player_id_crosswalk()", out_path = cache_file)
   clean
 }
 

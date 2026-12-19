@@ -228,7 +228,10 @@ will source each stage script the same way once it exists. Do not move these int
 - `data/` — loose data artifacts, separate from `cache/` (runtime-generated caches).
 - `cache/` — runtime-generated cache files (`config.R`'s `CACHE_PBP`, `CACHE_SCHEDULES`,
   `CACHE_ROSTERS`, `CACHE_INJURY_DATA`, `CACHE_PARTICIPATION`, `CACHE_NEXTGEN_STATS`,
-  `CACHE_PLAYER_PROPS`, etc. all point here).
+  `CACHE_PLAYER_PROPS`, etc. all point here). `cache/participation_cache.rds` and
+  `cache/player_id_crosswalk.rds` are fetched third-party tables and are not committed
+  (NFL_analytics#450): each checkout builds its own on first use. Do not `git add` them or any
+  other fetched table; `tests/test_player_id_crosswalk.R` fails if either is tracked.
 - `tools/` — one-off utility/derivation scripts not part of `run_full_pipeline.R`'s DAG (e.g.
   `tools/derive_nfl_constants.R`). Each should `setwd()` to the project root before
   `source()`-ing dependencies by bare filename, so it runs correctly regardless of invocation

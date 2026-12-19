@@ -135,6 +135,13 @@ cache/live_wp/
 # front-office#357). Kept for inspection, never committed.
 logs/fo_contract_rejected/
 
+# Fetched third-party tables (NFL_analytics#450): each checkout builds its own copy on first
+# use and they are never committed. player_id_crosswalk.rds is refetched by
+# load_player_id_crosswalk() (player_id_crosswalk.R) when missing; participation_cache.rds by
+# tools/participation_features.R. Only these two files: the other tracked cache/ files stay.
+cache/participation_cache.rds
+cache/player_id_crosswalk.rds
+
 # Temp files of R/atomic_write.R (".<name>.<random>.tmp"). Normally deleted at once; one
 # left by a killed process must never be published or committed (NFL_analytics#416).
 .*.tmp
