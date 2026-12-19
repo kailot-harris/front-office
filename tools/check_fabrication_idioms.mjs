@@ -9,7 +9,7 @@
  *   1. `published_writer`: calls any file writer in `WRITER_NAMES` (base and
  *      package writers, `file.copy`/`file.rename`, `ggsave`, the sport repos'
  *      atomic helpers) or `cat(file = )`, other than `writeBin`/`writeChar`
- *      into `raw()`, in a file referencing `WEB_DATA_DIR`, `WEB_JSON_*`, or
+ *      into one whole `raw()`/`rawConnection()` call, in a file referencing `WEB_DATA_DIR`, `WEB_JSON_*`, or
  *      `web/public/data` (front-office#493).
  *   2. `pipeline_stage`: any R script sourced or run by `run_full_pipeline.R`
  *      (including via `pipeline_stages.R`).
@@ -20,15 +20,15 @@
  *      reviewed allow-list entries (which must also carry `set.seed(` in-file).
  *   2. `player_name_override`: Player-name literal conditional overrides
  *      (`grepl("<Player Name>"`, `str_detect(..., "<Player Name>")`, or
- *      `player_name == "<Player Name>"`), not an upper-case header grepped with
- *      `fixed = TRUE` in runner output `out` or a gate's `$detail`.
+ *      `player_name == "<Player Name>"`), not one of the two `LOG_HEADERS`
+ *      grepped with `fixed = TRUE` in runner output `out` or a gate's `<obj>$detail`.
  *   3. `affine_clamp_formula`: `clamp(` calls or nested `pmin`/`pmax` clamps
  *      combining arithmetic/weights (excluding pure literal-epsilon clips of a
  *      value or of one whole literal-free `pnorm()`/`stats::pnorm()` call, not
  *      rescaled on the same line, and nonparametric `percent_rank(` scalers).
  *   4. `hardcoded_metric_vector`: Hard-coded `tribble(` tables or numeric
  *      vector literals `c(num, num, num, ...)` (outside `%in% c(...)` filters,
- *      `0L` counters the file increments, and the literal expected value of
+ *      `0L` counters only ever incremented by `+ 1L` afterwards, and the literal expected value of
  *      `if (!identical(x, c(...)))` / `expect_identical(x, c(...))`).
  *
  * Files may be excluded only via explicit reason-annotated entries in
@@ -106,18 +106,15 @@ const PLAYER_FIELD_RE = /\b(?:player_name|athlete_name|athlete_display_name|pass
 const CAP_NAME_LITERAL_RE = /^[A-Z][A-Za-z'.-]*(?:\s+(?:[A-Z][A-Za-z'.-]*|de|da|del|van|von|la|Jr\.|Sr\.|II|III|IV)){0,3}$/;
 const REGEX_META_RE = /[\\^$|[\](){}*+?,=<>]/;
 const NUM_ARG_RE = /^(?:(?:[A-Za-z_][A-Za-z0-9_.]*|["'][^"']+["'])\s*=\s*)?-?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?L?$/;
-// #493: the only targets a log header is searched in on the real tree:
-// runner output `out` and a gate result's `<obj>$detail`.
-export const LOG_HEADER_TARGETS = ['out', 'detail'];
-const LOG_HEADER_TARGET_RE = new RegExp(
-  `^(?:[A-Za-z_.][A-Za-z0-9_.]*\\$)?(?:${LOG_HEADER_TARGETS.join('|')})$`
-);
-// Two or more words, no lower-case letter: "TEST SUITE SUMMARY", "NO LIFECYCLE".
-const UPPER_HEADER_RE = /^[A-Z][A-Z0-9'.-]*(?:\s+[A-Z0-9][A-Z0-9'.-]*)+$/;
+// #493: the two log headers the real tree searches for, and the two target
+// shapes it searches them in: runner output `out` and a gate result's
+// `<obj>$detail`.
+export const LOG_HEADERS = ['TEST SUITE SUMMARY', 'NO LIFECYCLE'];
+const LOG_HEADER_TARGET_RE = /^(?:out|[A-Za-z_.][A-Za-z0-9_.]*\$detail)$/;
 
 function isFixedLogHeaderSearch(fnName, lit, targetArg, args) {
   if (fnName !== 'grep' && fnName !== 'grepl') return false;
-  if (!UPPER_HEADER_RE.test(lit)) return false;
+  if (!LOG_HEADERS.includes(lit)) return false;
   if (!LOG_HEADER_TARGET_RE.test(targetArg.trim())) return false;
   return args.slice(2).some((a) => /^fixed\s*=\s*TRUE$/.test(a.trim()));
 }
@@ -481,8 +478,21 @@ function isZeroCounterInit(text, cIndex, endIndex, args) {
   const lineEnd = text.indexOf('\n', endIndex);
   if (!/^\s*;?\s*$/.test(text.slice(endIndex, lineEnd < 0 ? text.length : lineEnd))) return false;
   const v = escapeRe(head[1]);
-  const inc = new RegExp(`${v}\\[\\[?([^\\]\\n]+)\\]\\]?\\s*<-\\s*${v}\\[\\[?\\1\\]\\]?\\s*\\+\\s*\\d+L?\\s*(?:$|[;}\\n])`, 'm');
-  return inc.test(text);
+  // Every later statement that assigns to NAME must be a `+ 1L` increment of
+  // one element; earlier code (another function's NAME) is not read.
+  const inc = new RegExp(`^${v}\\[\\[?([^\\]\\n]+)\\]\\]?\\s*<-\\s*${v}\\[\\[?\\1\\]\\]?\\s*\\+\\s*1L?\\s*(?:$|[;}])`);
+  const assign = new RegExp(`(?<![A-Za-z0-9_.$@])${v}\\s*(?:\\[|\\$|<-|=(?!=))`, 'g');
+  let incs = 0;
+  for (const a of text.matchAll(assign)) {
+    if (a.index < endIndex) continue;
+    const ls = text.lastIndexOf('\n', a.index - 1) + 1;
+    if (!/^[\s;{]*$/.test(text.slice(ls, a.index)) && !/;\s*$/.test(text.slice(ls, a.index))) continue;
+    const rest = text.slice(a.index, (text.indexOf('\n', a.index) + 1 || text.length + 1) - 1);
+    if (inc.test(rest)) { incs++; continue; }
+    const lhs = /^[A-Za-z_.][A-Za-z0-9_.]*\s*(?:\[\[?[^\]\n]*\]\]?|\$[A-Za-z_.][A-Za-z0-9_.]*)?\s*(?:<-|=(?!=))/.exec(rest);
+    if (lhs) return false;
+  }
+  return incs > 0;
 }
 
 // #493: a numeric vector that is the whole second argument of
@@ -494,7 +504,7 @@ function identicalExpectationVectors(text) {
   for (const m of text.matchAll(re)) {
     const lineStart = text.lastIndexOf('\n', m.index - 1) + 1;
     const lead = text.slice(lineStart, m.index);
-    const ok = m[1] === 'identical' ? /\bif\s*\(\s*!?\s*$/.test(lead) : /^\s*(?:testthat::)?$/.test(lead);
+    const ok = m[1] === 'identical' ? /\bif\s*\(\s*!?\s*$/.test(lead) : /^\s*$/.test(lead);
     if (!ok) continue;
     const open = text.indexOf('(', m.index + m[1].length);
     const call = extractBalancedParens(text, open);
@@ -631,7 +641,9 @@ function isInMemoryWrite(name, args) {
   const named = args.find((a) => /^con\s*=/.test(a.trim()));
   const positional = args.filter((a) => !/^[A-Za-z_.][A-Za-z0-9_.]*\s*=(?!=)/.test(a.trim()));
   const target = named ?? positional[1];
-  return target !== undefined && IN_MEMORY_TARGET_RE.test(target.trim());
+  if (target === undefined) return false;
+  const t = target.trim().replace(/^con\s*=\s*/, '');
+  return IN_MEMORY_TARGET_RE.test(t) && isWholeCall(t);
 }
 
 /**

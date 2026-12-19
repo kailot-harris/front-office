@@ -467,15 +467,24 @@ test('#493 A1: writeBin/writeChar into memory is not a file write; into anything
     ['writeBin(v, gzcon(file(p_out, "wb")))', true],
     ['write(x, raw())', true],
     ['writeBin(x, raw()', true],
+    // round 2: the target must be one whole raw()/rawConnection() call
+    ['writeBin(con = raw(), x)', false],
+    ['writeBin(x, base::raw(0))', false],
+    ['writeBin(v, raw(0) |> open_target(p_out))', true],
+    ['writeBin(v, raw(0) %>% { file(p_out, "wb") })', true],
+    ['writeBin(v, raw(0) |> (\\(x) file(p_out, "wb"))())', true],
+    ['writeBin(v, foo::raw(0))', true],
+    ['writeBin(v, rawish(0))', true],
+    ['cat(x, file = p', true],
   ];
   for (const [code, expected] of cases) {
     assert.equal(guard.hasFileWriterCall(`${code}\n`), expected, code);
   }
 });
 
-test('#493 A2: only an upper-case header searched with fixed = TRUE in out / $detail is cleared', () => {
+test('#493 A2: only the two listed headers, searched with fixed = TRUE in out / <obj>$detail, are cleared', () => {
   const rule = 'player_name_override';
-  assert.deepEqual(guard.LOG_HEADER_TARGETS, ['out', 'detail']);
+  assert.deepEqual(guard.LOG_HEADERS, ['TEST SUITE SUMMARY', 'NO LIFECYCLE']);
   const cleared = [
     'start <- grep("TEST SUITE SUMMARY", out, fixed = TRUE)',
     'ok <- grepl("NO LIFECYCLE", F4$detail, fixed = TRUE)',
@@ -504,6 +513,16 @@ test('#493 A2: only an upper-case header searched with fixed = TRUE in out / $de
     'hit <- str_detect(out, "TEST SUITE SUMMARY")',
     'hit <- str_detect(out, "TEST SUITE SUMMARY", fixed = TRUE)',
     'named <- sc$game_id[grepl("Commissioner\'s Cup Championship", sc$notes_headline)]',
+    // round 2 (review-496 a2n_*): names in capitals, and the target shapes
+    'df$pts[grepl("LEBRON JAMES", out, fixed = TRUE)] <- 31.2',
+    'pbp$pts[grepl("NIKOLA JOKIC", pbp$detail, fixed = TRUE)] <- 3',
+    'x[grepl("SUMMARY", out, fixed = TRUE)] <- 1',
+    'start <- grep("TEST SUITE SUMMARY", detail, fixed = TRUE)',
+    'start <- grep("TEST SUITE SUMMARY", res$out, fixed = TRUE)',
+    'start <- grep("TEST SUITE SUMMARY", g$box$detail, fixed = TRUE)',
+    'start <- grep("TEST SUITE SUMMARY", output_names, fixed = TRUE)',
+    'start <- grep("TEST SUITE SUMMARY", out, fixed = T)',
+    'ok <- grepl("NO LIFECYCLE", F4$detail_text, fixed = TRUE)',
   ];
   for (const code of caught) assert.equal(ruleHits(code, rule), 1, String(code));
 });
@@ -528,6 +547,14 @@ test('#493 A3: only an integer 0L counter that the file increments is cleared', 
     ['s <- c(pts = 0, reb = 0, ast = 0, stl = 0)', 's[1:2] <- c(27.1, 7.4)'],
     ['w <- c(elo = 0, form = 0, rest = 0)', 'payload$pred <- sum(w * feats)'],
     ['payload$w <- c(0, 0, 0)'],
+    // round 2 (review-496 a3n_*): typed increments, plain fills, other names
+    [counter, 'stats <- counts', 'counts[["live"]] <- counts[["live"]] + 27L'],
+    [counter, inc, 'counts[["live"]] <- 31L'],
+    [counter, inc, 'counts$archived <- 12L'],
+    [counter, inc, 'counts <- replace(counts, 2, 27L)'],
+    [counter, 'other[[k]] <- other[[k]] + 1L'],
+    ['counts <- c(live = 0L, season_final = 0L, archived = 0L); payload$x <- 1', inc],
+    ['payload$counts <- c(live = 0L, season_final = 0L, archived = 0L)', 'payload$counts[[k]] <- payload$counts[[k]] + 1L'],
   ];
   for (const code of caught) assert.ok(ruleHits(code, rule) >= 1, code.join(' | '));
 });
@@ -546,6 +573,9 @@ test('#493 A4: only a literal vector that is the whole 2nd argument of if (!iden
     'if (!identical(base + c(27.1, 25.3, 24.8), y)) stop()',
     'if (!identical(x, y, c(27.1, 25.3, 24.8))) stop()',
     'if (!identical(x, c(27.1, 25.3, 24.8), num.eq = FALSE)) stop()',
+    'y <- if (ok) identical(x, c(27.1, 25.3, 24.8))',
+    'y <- expect_identical(x, c(27.1, 25.3, 24.8))',
+    'testthat::expect_identical(x, c(27.1, 25.3, 24.8))',
     // lookalikes and other comparers are not exempt
     'if (!my_identical(x, c(27.1, 25.3, 24.8))) stop()',
     'expect_equal(f(x), c(27.1, 25.3, 24.8))',
@@ -599,6 +629,13 @@ test('#493 A5: only a literal-epsilon clip of a value or a literal-free stats::p
     'p <- pmin(pmax(p, 1e-6), 1 - 1e-6, stats::pnorm(2.5 * x))',
     'p <- pmin(pmax(stats::pnorm(z), 1e-6, 0.3 * w), 1 - 1e-6)',
     'p <- pmin(pmax(pnorm(0.4 * x + 0.3 * y - 1.2), 1e-6), 1 - 1e-6)',
+    // round 2 (review-496 mutants)
+    'p <- pmin(pmax(p, 1e-6, 0.4), 1 - 1e-6)',
+    'p <- 2.1 - pmin(pmax(p, 1e-6), 1 - 1e-6)',
+    'p <- pmin(pmax(stats::pnorm(2 * x), 1e-6), 1 - 1e-6)',
+    'p <- pmin(pmax(stats::pnorm(z / .5), 1e-6), 1 - 1e-6)',
+    'p <- pmin(pmax(stats::pnorm(z*2), 1e-6), 1 - 1e-6)',
+    'p <- pmin(pmax(foo::pnorm(z / s), 1e-6), 1 - 1e-6)',
     'p <- pmin(pmax(1e-6, 0.4 * x + 0.3), 1 - 1e-6)',
     'p <- pmin(pmax(stats::plogis(z / s), 1e-4), 1 - 1e-4)',
     'p <- pmin(pmax(stats::pnorm(z) * k, 1e-4), 1 - 1e-4)',
