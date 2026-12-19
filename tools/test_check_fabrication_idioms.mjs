@@ -386,10 +386,16 @@ test('excluded file requires concrete allowlist justification and passes when ju
 // ---------------------------------------------------------------------------
 
 /** Runs the guard on one R file (plus a clean build_ floor file) and reports whether it was scanned. */
+const SOURCED_STUBS = {
+  'nba/pbp_cache_utils.R': 'pbp_ok <- TRUE\n',
+  'nba/tools/build_forecast_ledger.R': 'ledger_ok <- TRUE\n',
+};
+
 function scanOneFile(relPath, lines) {
   let result;
   withTempWorkspace(
-    { 'nba/build_ok.R': 'x <- 1 + 1\n', [relPath]: `${lines.join('\n')}\n` },
+    // helper files the study shapes source: code from a file that is not in the repo keeps a file scanned
+    { 'nba/build_ok.R': 'x <- 1 + 1\n', ...SOURCED_STUBS, [relPath]: `${lines.join('\n')}\n` },
     (root, allowPath) => {
       const res = runGuard({ rootDir: root, allowlistPath: allowPath });
       const esc = relPath.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
@@ -619,7 +625,7 @@ test('NBA research study shapes (#560, #571, #572, #573) are no longer scanned',
     // the old rule (any writer call + any mention of the folder) selected these shapes
     const stripped = stripRCommentsPreserveLines(lines.join('\n'));
     assert.ok(WRITER_CALL_RE.test(stripped) && PUBLISHED_TARGET_RE.test(stripped), `${relPath} should match the old rule`);
-    const verdict = classifyPublishedWriter(stripped);
+    const verdict = classifyPublishedWriter(stripped, { fileExists: (f) => ['pbp_cache_utils.R', 'tools/build_forecast_ledger.R'].includes(f) });
     assert.equal(verdict.published, false, `${relPath}: ${verdict.reasons.join('; ')}`);
     assertNotScanned(relPath, lines);
   }
@@ -985,6 +991,131 @@ test('a name defined only in a sourced helper file is followed there', () => {
     assert.match(res.output, /\[SCAN\] nba\/tools\/study_out\.R/);
     assert.match(res.output, /\[SCAN\] nba\/tools\/study_nowhere\.R/);
   });
+});
+
+// Round-3 review shapes (kailot-harris/front-office#494): every one can write published data
+// and must be scanned. Accepted limits, not asserted here: e06_publish_compute_out_for, e29_recall_computed, e35b_getOption_computed, e46_unicode_escape, e46b_hex_escape, e50_sprintf_literal_folder.
+const ROUND3_FIXTURES = {
+  e01_resolve_out_cfg_helper: ["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","cfg <- list(season = 2026)","out <- resolve_out(cfg)","write_json_atomic(x, out)"],
+  e02_resolve_out_cfg_saveRDS: ["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","cfg <- list(season = 2026)","out <- resolve_out(cfg)","saveRDS(x, out)"],
+  e03_saveRDS_make_path: ["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","season <- 2026","saveRDS(x, make_path(season))"],
+  e04_get_dir_commandArgs_helper: ["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","args <- commandArgs(TRUE)","p <- get_dir(args)","write_board(x, p)"],
+  e05_write_json_pick_dir: ["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","i <- 1","jsonlite::write_json(x, file.path(pick_dir(i), \"a.json\"))"],
+  e07_atomic_target_for_sport: ["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","sport <- \"nba\"","write_json_atomic(x, target_for(sport))"],
+  e08_lapply_folder_to_helper: ["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","outs <- lapply(c(\"a.json\"), function(s) file.path(WEB_DATA_DIR, s))","write_json_atomic(x, outs[[1]])"],
+  e09_local_fn_folder_to_helper: ["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","pub_path <- function(f) file.path(WEB_DATA_DIR, f)","write_json_atomic(x, pub_path(\"board.json\"))"],
+  e10_sprintf_computed_helper: ["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","i <- 1","write_json_atomic(x, sprintf(\"%s/a.json\", get_dir(i)))"],
+  e11_vapply_target_helper: ["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","paths <- vapply(c(\"a\", \"b\"), target_for, \"\")","write_json_atomic(x, paths[1])"],
+  e12_format_env_helper: ["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","out <- Sys.getenv(\"OUT\")","write_json_atomic(x, format(out))"],
+  e13_base_save_computed: ["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","season <- 2026","out <- out_for(season)","save(x, file = out)"],
+  e14_fs_file_copy_computed: ["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","season <- 2026","fs::file_copy(\"cache/a.json\", out_for(season))"],
+  e15_env_through_unknown: ["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","env <- Sys.getenv(\"OUT\")","write_board(x, out_dir(env))"],
+  e16_computed_then_paste_helper: ["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","i <- 1","d <- pick_dir(i)","p <- paste0(d, \"/a.json\")","write_json_atomic(x, p)"],
+  e16b_computed_then_paste_saveRDS: ["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","i <- 1","d <- pick_dir(i)","p <- paste0(d, \"/a.rds\")","saveRDS(x, p)"],
+  e17_local_fn_folder_saveRDS: ["x <- sample(10)","pub_path <- function(f) file.path(WEB_DATA_DIR, f)","saveRDS(x, pub_path(\"a.rds\"))"],
+  e18_yaml_write_computed: ["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","season <- 2026","yaml::write_yaml(x, out_for(season))"],
+  e20_right_assign_after_pipe: ["x <- sample(10)","WEB_DATA_DIR |>","  file.path(\"a.rds\") -> out","saveRDS(x, out)"],
+  e20b_right_assign_after_magrittr: ["x <- sample(10)","WEB_DATA_DIR %>%","  paste0(\"/a.json\") -> out","jsonlite::write_json(x, out)"],
+  e21_eq_assign_in_parens: ["x <- sample(10)","out <- \"cache/a.rds\"","if ((out = file.path(WEB_DATA_DIR, \"a.rds\")) != \"\") saveRDS(x, out)"],
+  e22_superassign_shadowed_local: ["x <- sample(10)","run <- function() {","  out <- \"cache\"","  set_pub <- function() out <<- WEB_DATA_DIR","  set_pub()","  saveRDS(x, file.path(out, \"a.rds\"))","}","run()"],
+  e23_dots_forward_saveRDS: ["x <- sample(10)","save_all <- function(...) saveRDS(...)","save_all(x, file.path(WEB_DATA_DIR, \"a.rds\"))"],
+  e23b_dots_forward_writeLines: ["x <- sample(10)","emit <- function(...) writeLines(...)","emit(\"ok\", file.path(WEB_DATA_DIR, \"stamp.txt\"))"],
+  e24_rightsuperassign_in_fn: ["x <- sample(10)","out <- \"cache\"","set_pub <- function() WEB_DATA_DIR ->> out","set_pub()","saveRDS(x, file.path(out, \"a.rds\"))"],
+  e25_list2env: ["x <- sample(10)","list2env(list(out = WEB_DATA_DIR), envir = environment())","saveRDS(x, file.path(out, \"a.rds\"))"],
+  e26_assign_call: ["x <- sample(10)","out <- \"cache\"","assign(\"out\", WEB_DATA_DIR)","saveRDS(x, file.path(out, \"a.rds\"))"],
+  e27_for_overwrite: ["x <- sample(10)","out <- \"cache\"","for (i in 1:2) {","  saveRDS(x, file.path(out, \"a.rds\"))","  out <- WEB_DATA_DIR","}"],
+  e28_repeat_overwrite_in_fn: ["x <- sample(10)","run <- function() {","  out <- \"cache\"","  repeat {","    saveRDS(x, file.path(out, \"a.rds\"))","    out <- WEB_DATA_DIR","    if (TRUE) break","  }","}","run()"],
+  e30_lazy_default_other_param: ["x <- sample(10)","f <- function(x, base = \"cache\", out = file.path(base, \"a.rds\")) saveRDS(x, out)","f(x, base = WEB_DATA_DIR)"],
+  e31_s4_method: ["x <- sample(10)","setMethod(\"save_board\", \"Board\", function(object, path) saveRDS(object, path))","save_board(b, file.path(WEB_DATA_DIR, \"a.rds\"))"],
+  e32_r6_method_computed: ["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","Board <- R6::R6Class(\"Board\", public = list(export = function(path) jsonlite::write_json(x, path)))","b <- Board$new()","season <- 2026","b$export(out_for(season))"],
+  e33_on_exit_add: ["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","season <- 2026","out <- out_for(season)","on.exit(saveRDS(x, out), add = TRUE)"],
+  e34_sys_setenv_then_helper: ["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","Sys.setenv(BOARD_OUT = file.path(WEB_DATA_DIR, \"board.json\"))","write_board(x)"],
+  e35_options_channel: ["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","options(fo.out = WEB_DATA_DIR)","write_board(x)"],
+  e36_symlink_from_temp_computed: ["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","tmp <- tempfile()","saveRDS(x, tmp)","season <- 2026","file.symlink(tmp, out_for(season))"],
+  e37_rename_from_temp_computed: ["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","tmp <- tempfile()","saveRDS(x, tmp)","season <- 2026","file.rename(tmp, out_for(season))"],
+  e38_copy_from_temp_pub: ["x <- sample(10)","tmp <- tempfile()","saveRDS(x, tmp)","file.copy(tmp, file.path(WEB_DATA_DIR, \"a.rds\"))"],
+  e40_dotdot_prefix: ["x <- sample(10)","saveRDS(x, \"../web/public/data/a.rds\")"],
+  e41_cache_dotdot: ["x <- sample(10)","saveRDS(x, \"cache/../web/public/data/a.rds\")"],
+  e41b_dotdot_inside_folder: ["x <- sample(10)","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","saveRDS(x, \"web/public/../public/data/a.rds\")"],
+  e42_absolute_windows: ["x <- sample(10)","saveRDS(x, \"C:/repo/nba/web/public/data/a.rds\")"],
+  e43_backslashes: ["x <- sample(10)","saveRDS(x, \"web\\\\public\\\\data\\\\a.rds\")"],
+  e44_mixed_case: ["x <- sample(10)","saveRDS(x, \"Web/Public/Data/a.rds\")"],
+  e45_url_ish: ["x <- sample(10)","saveRDS(x, \"file:///C:/repo/web/public/data/a.rds\")"],
+  e47_raw_string_with_quotes: ["x <- sample(10)","pat <- r\"([\"'])\"","saveRDS(x, file.path(WEB_DATA_DIR, \"a.rds\"))"],
+  e47b_raw_string_quotes_unresolved: ["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","pat <- r\"([\"'])\"","out <- Sys.getenv(\"OUT\")","saveRDS(x, out)"],
+  e48_raw_string_published: ["x <- sample(10)","saveRDS(x, r\"(web/public/data/a.rds)\")"],
+  e49_string_hash: ["x <- sample(10)","saveRDS(x, \"cache/#/../../web/public/data/a.rds\")"],
+  e49b_string_escaped_quote_hash: ["x <- sample(10)","msg <- \"say \\\"#\\\" here\"","saveRDS(x, file.path(WEB_DATA_DIR, \"a.rds\"))"],
+  e50b_tolower_literal_folder: ["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","saveRDS(x, file.path(tolower(\"WEB\"), \"public\", \"data\", \"a.rds\"))"],
+  e60_eval_parse_file_generated: ["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","code <- paste0(\"jsonlite::write_\", \"json(x, '\", WEB_DATA_DIR, \"/a.json')\")","writeLines(code, \"cache/gen.R\")","eval(parse(file = \"cache/gen.R\"))"],
+  e61_source_generated: ["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","code <- paste0(\"jsonlite::write_\", \"json(x, '\", WEB_DATA_DIR, \"/a.json')\")","writeLines(code, \"cache/gen.R\")","source(\"cache/gen.R\")"],
+  e62_sys_source_generated: ["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","code <- paste0(\"jsonlite::write_\", \"json(x, '\", WEB_DATA_DIR, \"/a.json')\")","writeLines(code, \"cache/gen.R\")","sys.source(\"cache/gen.R\", envir = environment())"],
+  e63_eval_parse_positional: ["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","code <- paste0(\"jsonlite::write_\", \"json(x, '\", WEB_DATA_DIR, \"/a.json')\")","writeLines(code, \"cache/gen.R\")","eval(parse(\"cache/gen.R\"))"],
+  e64_eval_parse_file_computed: ["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","f <- Sys.getenv(\"STEP\")","eval(parse(file = f))"],
+};
+const ROUND3_TREES = {
+  j1_ext_fn_value: {"nba/R/paths.R":["pub_dir <- function() here::here(\"web\", \"public\", \"data\")","BOARD_OUT <- file.path(pub_dir(), \"board.json\")"],"nba/tools/study.R":["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","source(\"R/paths.R\")","write_json_atomic(x, BOARD_OUT)"]},
+  j1b_ext_here_literal: {"nba/R/paths.R":["PUB <- here::here(\"web\", \"public\", \"data\")"],"nba/tools/study.R":["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","source(\"R/paths.R\")","write_json_atomic(x, file.path(PUB, \"board.json\"))"]},
+  j2_decoy_mentioned_file: {"nba/R/config.R":["OUT <- \"cache\""],"nba/R/paths.R":["OUT <- file.path(\"web\", \"public\", \"data\")"],"nba/tools/study.R":["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","nm <- \"paths\"","source(file.path(\"R\", paste0(nm, \".R\")))","message(\"R/config.R\")","write_json_atomic(x, OUT)"]},
+  j3_same_basename_fn_decoy: {"nba/R/paths.R":["OUT <- Sys.getenv(\"OUT\", \"web/public/data\")"],"nba/tools/legacy/paths.R":["OUT <- function() NULL"],"nba/tools/study.R":["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","source(\"R/paths.R\")","write_json_atomic(x, OUT)"]},
+  j3b_same_basename_no_decoy: {"nba/R/paths.R":["OUT <- Sys.getenv(\"OUT\", \"web/public/data\")"],"nba/tools/study.R":["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","source(\"R/paths.R\")","write_json_atomic(x, OUT)"]},
+  j4_ext_assign_in_fn: {"nba/R/paths.R":["OUT <- \"cache\"","use_site <- function() assign(\"OUT\", file.path(\"web\", \"public\", \"data\"), envir = globalenv())"],"nba/tools/study.R":["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","source(\"R/paths.R\")","use_site()","write_json_atomic(x, OUT)"]},
+  j5_missing_file: {"nba/tools/study.R":["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","source(\"R/missing.R\")","write_json_atomic(x, OUT)"]},
+  j6_other_sport_path: {"nba/R/paths.R":["OUT <- \"cache\""],"wnba/R/paths.R":["OUT <- file.path(\"web\", \"public\", \"data\")"],"nba/tools/study.R":["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","source(file.path(\"..\", \"..\", \"wnba\", \"R\", \"paths.R\"))","write_json_atomic(x, OUT)"]},
+  j7_ext_conditional_twice: {"nba/R/paths.R":["if (interactive()) OUT <- \"cache\" else OUT <- Sys.getenv(\"OUT\")"],"nba/tools/study.R":["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","source(\"R/paths.R\")","write_json_atomic(x, OUT)"]},
+  j8_ext_fn_computed_arg: {"nba/R/paths.R":["board_path <- function(season) file.path(\"web\", \"public\", \"data\", paste0(season, \".json\"))"],"nba/tools/study.R":["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","source(\"R/paths.R\")","season <- 2026","write_json_atomic(x, board_path(season))"]},
+  j8b_ext_fn_literal_arg: {"nba/R/paths.R":["board_path <- function(season) file.path(\"web\", \"public\", \"data\", paste0(season, \".json\"))"],"nba/tools/study.R":["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","source(\"R/paths.R\")","write_json_atomic(x, board_path(2026))"]},
+  j9_ext_superassign_in_fn: {"nba/R/paths.R":["OUT <- \"cache\"","use_site <- function() OUT <<- Sys.getenv(\"OUT\")"],"nba/tools/study.R":["x <- sample(10)","saveRDS(x, file.path(\"cache\", \"entry.rds\"))","led <- jsonlite::fromJSON(file.path(WEB_DATA_DIR, \"forecast_ledger.json\"))","source(\"R/paths.R\")","use_site()","write_json_atomic(x, OUT)"]},
+};
+
+test('every round-3 review shape that can write published data is scanned', () => {
+  const files = { 'nba/build_ok.R': 'x <- 1 + 1\n' };
+  for (const [name, lines] of Object.entries(ROUND3_FIXTURES)) files[`nba/tools/${name}.R`] = `${lines.join('\n')}\n`;
+  withTempWorkspace(files, (root, allowPath) => {
+    const res = runGuard({ rootDir: root, allowlistPath: allowPath });
+    const scanned = new Set([...res.output.matchAll(/\[SCAN\] nba\/tools\/(\S+)\.R/g)].map((m) => m[1]));
+    const missing = Object.keys(ROUND3_FIXTURES).filter((n) => !scanned.has(n));
+    assert.deepEqual(missing, [], `round-3 shapes not scanned: ${missing.join(', ')}`);
+    assert.equal(Object.keys(ROUND3_FIXTURES).length, 56);
+  });
+});
+
+test('every round-3 multi-file shape (names from other files) is scanned', () => {
+  const missing = [];
+  for (const [name, tree] of Object.entries(ROUND3_TREES)) {
+    const files = { 'nba/build_ok.R': 'x <- 1 + 1\n' };
+    for (const [rel, lines] of Object.entries(tree)) files[rel] = `${lines.join('\n')}\n`;
+    withTempWorkspace(files, (root, allowPath) => {
+      const res = runGuard({ rootDir: root, allowlistPath: allowPath });
+      if (!/\[SCAN\] nba\/tools\/study\.R/.test(res.output)) missing.push(name);
+    });
+  }
+  assert.deepEqual(missing, [], `round-3 trees not scanned: ${missing.join(', ')}`);
+  assert.equal(Object.keys(ROUND3_TREES).length, 12);
+});
+
+test('round-3 rules each hold on their own', () => {
+  const pub = (lines, opts = {}) => classifyPublishedWriter(stripRCommentsPreserveLines(lines.join('\n')), opts);
+  // `...` forwarded to a writer
+  assert.match(pub(['f <- function(...) saveRDS(...)', 'f(x, "cache/a.rds")', 'led <- fromJSON(file.path(WEB_DATA_DIR, "a.json"))']).reasons.join('\n'), /`\.\.\.` forwarded/);
+  // a published value through `...` to a local writing function, with the writer's own target clean
+  assert.match(pub(['f <- function(x, ...) { saveRDS(x, "cache/a.rds"); list(...) }', 'f(1, file.path(WEB_DATA_DIR, "a.rds"))']).reasons.join('\n'), /published path passed to the writing function f\(\)/);
+  // <<- from a nested function taints by name
+  assert.match(pub(['run <- function() {', '  out <- "cache"', '  g <- function() out <<- WEB_DATA_DIR', '  g()', '  saveRDS(x, file.path(out, "a.rds"))', '}']).reasons.join('\n'), /writes to the published folder/);
+  // -> after a pipe, and = inside grouping parentheses
+  assert.match(pub(['WEB_DATA_DIR |>', '  file.path("a.rds") -> out', 'saveRDS(x, out)']).reasons.join('\n'), /writes to the published folder/);
+  assert.match(pub(['out <- "cache/a.rds"', 'if ((out = file.path(WEB_DATA_DIR, "a.rds")) != "") saveRDS(x, out)']).reasons.join('\n'), /writes to the published folder/);
+  // an atomic writer's target must be proven clean
+  assert.match(pub(['led <- fromJSON(file.path(WEB_DATA_DIR, "a.json"))', 'saveRDS(led, "cache/a.rds")', 'write_json_atomic(x, out_for(1))']).reasons.join('\n'), /write_json_atomic\(\) at line 3 has an unresolved target/);
+  // a published value through a local function, and through Sys.setenv
+  assert.match(pub(['p <- function(f) file.path(WEB_DATA_DIR, f)', 'saveRDS(x, "cache/a.rds")', 'write_json_atomic(x, p("a.json"))']).reasons.join('\n'), /writes to the published folder/);
+  assert.match(pub(['saveRDS(x, "cache/a.rds")', 'Sys.setenv(OUT = file.path(WEB_DATA_DIR, "a.json"))']).reasons.join('\n'), /published path passed to Sys\.setenv\(\)/);
+  // code from a file that is not a literal repo file
+  const gen = ['saveRDS(x, "cache/a.rds")', 'led <- fromJSON(file.path(WEB_DATA_DIR, "a.json"))', 'source("cache/gen.R")'];
+  assert.match(pub(gen, { fileExists: () => false }).reasons.join('\n'), /not a literal path to a file in the repo, run by source\(\)/);
+  assert.equal(pub(gen, { fileExists: (f) => f === 'cache/gen.R' }).published, false);
+  // a name from a sourced file never makes a target clean
+  assert.match(pub(['source("R/p.R")', 'led <- fromJSON(file.path(WEB_DATA_DIR, "a.json"))', 'saveRDS(x, OUT)'], { fileExists: () => true, sourcedTexts: ['OUT <- "cache/a.rds"\n'] }).reasons.join('\n'), /unresolved target: OUT/);
 });
 
 let passed = 0;

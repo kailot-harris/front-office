@@ -14,7 +14,13 @@
  *      target resolves to a literal outside the folder, and nothing else in
  *      the file can write, change directory or hand on a path the guard
  *      cannot follow. Merely reading a published file (fromJSON, readRDS,
- *      file.exists, ...) does not make a file a published writer.
+ *      file.exists, ...) does not make a file a published writer. Not proven,
+ *      by decision (front-office#492, round 3; front-office#491): escape
+ *      sequences that spell the folder ("web/pub\x6cic/data"), sprintf()
+ *      assembling the folder from literal pieces, values passed through
+ *      Recall() or options()/getOption(), raw strings holding quotes
+ *      (r"(["'])"), and long chains of reverse assignments, whose taint pass
+ *      takes time quadratic in the chain length.
  *   2. `pipeline_stage`: any R script sourced or run by `run_full_pipeline.R`
  *      (including via `pipeline_stages.R`).
  *   3. `build_or_export_floor`: any `build_*.R` or `export_*.R` filename floor.
@@ -53,7 +59,7 @@
  */
 
 import { readFileSync, readdirSync, existsSync, realpathSync } from 'node:fs';
-import { join, dirname, relative, resolve } from 'node:path';
+import { join, dirname, relative, resolve, isAbsolute, resolve as resolvePath } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -530,13 +536,23 @@ export function scanFile(absPath, relPath) {
 //      normalised (backslashes to `/`, `./` and `x/..` collapsed), its literal
 //      parts joined through file.path/here/fs::path/paste0/paste/str_c are the
 //      folder, or it uses a variable with a published definition. Text inside a
-//      READER call (fromJSON, readRDS, file.exists, ...) does not taint.
+//      READER call (fromJSON, readRDS, file.exists, ...) does not taint; every
+//      other call passes taint on (a local function, an apply call, a pure
+//      helper), and a local function that can return a published value taints
+//      its calls. Definitions include `=` inside grouping parentheses and `->`
+//      with the whole statement on its left (across a pipe); assignments that
+//      reach outside their function (`<<-`, `->>`, assign()) taint by NAME,
+//      blind to scope.
 //   b. Writer targets. Every WRITER_FORMALS call must be parsed with certainty.
 //      It is UNKNOWN when any `%op%` other than `%>%`, or a pipe that does not
 //      feed the call directly, is on its left in the same statement (comments
 //      and blank lines do not hide it), when a `.` or `_` placeholder is in
-//      its arguments, when the piped value lands on the target, or when a
-//      complete writer gets arguments it does not have. The target is clean
+//      its arguments, when `...` is forwarded to it, when the piped value
+//      lands on the target, or when a complete writer gets arguments it does
+//      not have. The writers include save, fs::file_copy, yaml::write_yaml,
+//      file.symlink and the sport repos' atomic writers (write_atomic,
+//      write_*_atomic, append_csv_rows_atomic, ...), whose path must be proven
+//      clean like saveRDS's. The target is clean
 //      only when EVERY part is a literal or an understood call (file.path,
 //      paste0, paste, sprintf with numeric or resolved %s values, glue without
 //      dot options, here, path, normalizePath, tempfile, file(), ...) with
@@ -553,8 +569,10 @@ export function scanFile(absPath, relPath) {
 //      string (get(), match.fun(), eval(parse())), when a local function that
 //      writes is used that way and any write in the file is not clean with
 //      that function's parameters unknown, when code is run from text
-//      (parse(text =), str2lang, evalq), or when setwd()/with_dir()/local_dir()
-//      appears anywhere.
+//      (parse(text =), str2lang, evalq), when setwd()/with_dir()/local_dir()
+//      appears anywhere, or when source(), sys.source() or parse(file =) runs
+//      a file that is not a literal path to an R file of the sport (from the
+//      sport folder or the file's own folder; options.fileExists).
 //   d. Sinks. Any call that is not a reader, a path builder, a harmless or pure
 //      helper, a writer (judged in b) or a local function (its body is judged
 //      in place) keeps the file scanned when it gets a published value or a
@@ -563,14 +581,23 @@ export function scanFile(absPath, relPath) {
 //      literal arguments (`resolve_out()`), an unknown parameter or an
 //      undefined name, carried through builders, containers, indexing and
 //      variables (atomic(x, out), sink(out), capture.output(file = out),
-//      unzip(exdir = out), ...).
+//      unzip(exdir = out), Sys.setenv(...), ...), and a local function that
+//      writes keeps it scanned when it gets a published value. A name defined
+//      only in a file this one names as "<file>.R" is followed there to ADD
+//      taint (its text, literal parts joined, names the folder) and, for
+//      non-target uses only, to see whether it may be a path; as a writer
+//      target it is unknown.
 //   e. Verdict. Published or unknown in any of b to d keeps the file scanned.
 //
 // Not proven (documented in front-office#492): a value computed by an unknown
-// function from data arguments is treated as data; code that a sourced or
-// parsed file runs is judged in that file, not here; reader output indexed
-// into (`cfg$out`) is data when handed to a helper (as a writer TARGET it is
-// still unknown).
+// or local function, an apply call or a pure helper from data arguments is
+// data when handed to a call that is not a listed writer (as a writer TARGET
+// it is unknown); code that a sourced file runs is judged in that file, not
+// here; reader output indexed into (`cfg$out`) is data when handed to such a
+// call. Accepted limits (front-office#491): escape sequences spelling the
+// folder, sprintf() assembling it from literal pieces, Recall(), options() and
+// getOption() channels, raw strings holding quotes, and quadratic time on long
+// reverse-assignment chains.
 //
 // collectTargetFiles() still asks this only of files with a WRITER_CALL_RE
 // call, so the class can only shrink against the old rule. Widening that
@@ -599,6 +626,19 @@ export const WRITER_FORMALS = {
   writeBin: { formals: ['object', 'con'], target: 'con' },
   writeChar: { formals: ['object', 'con'], target: 'con' },
   ggsave: { formals: ['filename', 'plot', 'device', 'path'], target: 'filename' },
+  save: { formals: ['...', 'list', 'file'], target: 'file' },
+  file_copy: { formals: ['path', 'new_path', 'overwrite'], target: 'new_path' },
+  write_yaml: { formals: ['x', 'file'], target: 'file' },
+  'file.symlink': { formals: ['from', 'to'], target: 'to' },
+  // the sport repos' atomic writers (R/atomic_write.R): their targets must be proven clean too
+  write_atomic: { formals: ['path', 'writer'], target: 'path' },
+  write_rds_atomic: { formals: ['x', 'path'], target: 'path' },
+  write_json_atomic: { formals: ['x', 'path'], target: 'path' },
+  write_lines_atomic: { formals: ['text', 'path'], target: 'path' },
+  write_csv_atomic: { formals: ['df', 'path'], target: 'path' },
+  append_csv_rows_atomic: { formals: ['path', 'append_rows'], target: 'path' },
+  write_prediction_log_atomic: { formals: ['df', 'path', 'writer'], target: 'path' },
+  write_rds_csv_pair_atomic: { formals: ['df', 'rds_path', 'csv_path'], target: 'rds_path', also: ['csv_path'] },
 };
 
 /** Calls that only read: published paths inside them never taint or sink. */
@@ -635,7 +675,7 @@ const PURE_FNS = new Set([
   'lm', 'lm.fit', 'lm.wfit', 'glm', 'glm.fit', 'binomial', 'coef', 'optim', 'optimize', 'predict',
   'new.env', 'gc', 'rm', 'is.call', 'as.name', 'nlevels', 'complete.cases', 'na.omit', 'crossprod',
   'solve', 'diag', 'outer', 'sweep', 'scale', 'weighted.mean', 'ecdf', 'approx', 'cumall', 'cummax', 'cummin',
-  'library', 'require', 'requireNamespace', 'suppressPackageStartupMessages', 'quit', 'q', 'Sys.setenv',
+  'library', 'require', 'requireNamespace', 'suppressPackageStartupMessages', 'quit', 'q',
   'sprintf', 'paste', 'paste0', 'format', 'formatC', 'substr', 'substring', 'strsplit', 'nchar', 'rev',
   'filter', 'arrange', 'select', 'group_by', 'ungroup', 'left_join', 'inner_join', 'bind_rows', 'n',
   'distinct', 'pull', 'count', 'rename', 'slice', 'across', 'everything', 'case_when', 'coalesce',
@@ -868,6 +908,26 @@ function enclosingOpener(masked, pos) {
 }
 
 /** All in-file definitions: { name, text, start, scope }. */
+/** True when the innermost open `(` before `pos` groups an expression rather than holding a call's arguments. */
+function groupingParen(masked, pos) {
+  let depth = 0;
+  for (let i = pos - 1; i >= 0; i -= 1) {
+    const ch = masked[i];
+    if (ch === ')' || ch === ']' || ch === '}') depth += 1;
+    else if (ch === '(' || ch === '[' || ch === '{') {
+      if (depth > 0) { depth -= 1; continue; }
+      if (ch !== '(') return false;
+      let k = i - 1;
+      while (k >= 0 && /[ \t]/.test(masked[k])) k -= 1;
+      // a call: a name, `)`, `]` or `}` right before; `if`/`while`/`for` conditions group
+      const word = masked.slice(Math.max(0, k - 80), k + 1).match(/([A-Za-z0-9_.]+)$/);
+      if (word) return ['if', 'while', 'for', 'return', 'function'].includes(word[1]) ? word[1] !== 'function' : false;
+      return !/[)\]}]/.test(masked[k] || '');
+    }
+  }
+  return false;
+}
+
 function collectDefinitions(stripped, masked, fns, calls, sourced = false) {
   const defs = [];
   const assignRe = new RegExp(`(?<![A-Za-z0-9_.$@:])(${IDENT})\\s*(?:\\[\\[[^\\]\\n]*\\]\\]|\\[[^\\]\\n]*\\]|\\$${IDENT})*\\s*(<<-|<-|=)(?!=)`, 'g');
@@ -877,7 +937,9 @@ function collectDefinitions(stripped, masked, fns, calls, sourced = false) {
     if (m[2] === '=') {
       // `=` assigns only at statement level, not as a named argument
       const opener = enclosingOpener(masked, m.index);
-      if (opener === '(' || opener === '[') continue;
+      if (opener === '[') continue;
+      // inside a call's parentheses it names an argument; inside grouping ones it assigns
+      if (opener === '(' && !groupingParen(masked, m.index)) continue;
     }
     const rhsStart = m.index + m[0].length;
     // a function definition is not a value: its body is analysed in place
@@ -886,8 +948,9 @@ function collectDefinitions(stripped, masked, fns, calls, sourced = false) {
     defs.push({ name, text: stripped.slice(rhsStart, rhsEnd), start: rhsStart, scope: m[2] === '<<-' ? null : innermostScope(fns, m.index) });
   }
   for (const m of masked.matchAll(new RegExp(`->>?\\s*(${IDENT})`, 'g'))) {
-    const lineStart = masked.lastIndexOf('\n', m.index) + 1;
-    defs.push({ name: m[1], text: stripped.slice(lineStart, m.index), start: lineStart, scope: innermostScope(fns, m.index) });
+    const left = statementLeft(masked, m.index);
+    const lineStart = m.index - left.length;
+    defs.push({ name: m[1], text: stripped.slice(lineStart, m.index), start: lineStart, scope: m[0].startsWith('->>') ? null : innermostScope(fns, m.index) });
   }
   for (const m of masked.matchAll(new RegExp(`(?<![A-Za-z0-9_.])for\\s*\\(\\s*(${IDENT})\\s+in\\s+`, 'g'))) {
     const open = masked.indexOf('(', m.index);
@@ -1078,6 +1141,22 @@ function statementLeft(masked, pos) {
  * that other files source this one, so its functions' parameters can be
  * anything (when the caller does not know, it should pass true).
  */
+const CALL_HEAD_RE = new RegExp(`(?<![A-Za-z0-9_.$@:])${CALL_NAME}\\s*\\(`, 'g');
+
+// a helper file is parsed once however many files name it
+const sourcedTextCache = new Map();
+function parseSourcedText(text) {
+  if (sourcedTextCache.has(text)) return sourcedTextCache.get(text);
+  const em = maskStrings(text);
+  const efns = findFunctions(text, em);
+  const out = {
+    fns: efns.filter((f) => f.name).map((f) => [f.name, text.slice(f.bodyStart, f.end + 1)]),
+    defs: collectDefinitions(text, em, efns, findCalls(text, em)).filter((d) => d.scope === null && !d.param).map((d) => [d.name, d.text]),
+  };
+  sourcedTextCache.set(text, out);
+  return out;
+}
+
 export function classifyPublishedWriter(stripped, options = {}) {
   const namesFolder = PUBLISHED_TARGET_RE.test(stripped);
   const result = { namesFolder, published: false, reasons: [], writes: [] };
@@ -1195,25 +1274,140 @@ export function classifyPublishedWriter(stripped, options = {}) {
     return v !== null && v.some(literalIsPublished);
   };
 
+  // top-level definitions in the files this one names as "<name>.R" (options.sourcedTexts):
+  // a name defined there is followed there; a name defined nowhere may be a path
+  const extDefs = new Map();
+  const extFns = new Set();
+  const extFnBodies = new Map();
+  for (const text of options.sourcedTexts || []) {
+    const parsed = parseSourcedText(text);
+    for (const [name, body] of parsed.fns) {
+      extFns.add(name);
+      if (!extFnBodies.has(name)) extFnBodies.set(name, []);
+      extFnBodies.get(name).push(body);
+    }
+    for (const [name, text2] of parsed.defs) {
+      if (!extDefs.has(name)) extDefs.set(name, []);
+      extDefs.get(name).push(text2);
+    }
+  }
+  const extPath = new Map();
+  const extMayBePath = (name, depth) => {
+    if (extPath.has(name)) return extPath.get(name);
+    extPath.set(name, false);
+    const v = depth > MAX_RESOLVE_HOPS || extDefs.get(name).some((text) => {
+      if (PUBLISHED_TARGET_RE.test(text)) return true;
+      const t = blankCalls(text, (n) => isReader(n));
+      const tm = maskStrings(t);
+      for (const m of t.matchAll(/(["'])((?:\\.|(?!\1)[^\\])*)\1/g)) if (literalIsPublished(m[2])) return true;
+      for (const c of findCalls(t, tm)) {
+        if (['Sys.getenv', 'commandArgs', 'readline', 'file.choose'].includes(c.bare)) return true;
+        if (PURE_FNS.has(c.bare) || transparent(c.bare) || PROPAGATE_FNS.has(c.bare) || APPLY_FNS.has(c.bare) || extFns.has(c.bare) || c.bare === 'function') continue;
+        if (!c.args.some((a) => !isLit(a.text))) return true;
+      }
+      return valueIdentifiers(t).some(({ id }) => {
+        if (R_CONSTANTS.has(id) || extFns.has(id) || isReader(id) || transparent(id) || APPLY_FNS.has(id)) return false;
+        return extDefs.has(id) ? extMayBePath(id, depth + 1) : true;
+      });
+    });
+    extPath.set(name, v);
+    return v;
+  };
+  // a name or function from a file this one names is followed there only to ADD taint:
+  // its text, with literal parts joined, naming the folder makes it published here
+  const extTextPublished = (text) => {
+    const t = notReader(text);
+    if (PUBLISHED_TARGET_RE.test(t)) return true;
+    const lits = [...t.matchAll(/(["'])((?:\\.|(?!\1)[^\\])*)\1/g)].map((m) => m[2]);
+    return lits.some(literalIsPublished) || literalIsPublished(lits.join('/'));
+  };
+  const extTaintCache = new Map();
+  const extTainted = (id) => {
+    if (!extDefs.has(id) || localFns.has(id)) return false;
+    if (!extTaintCache.has(id)) {
+      extTaintCache.set(id, false);
+      extTaintCache.set(id, extDefs.get(id).some((text) => extTextPublished(text)
+        || valueIdentifiers(text).some((v) => v.id !== id && extTainted(v.id))
+        || findCalls(text, maskStrings(text)).some((c) => extTaintingFn(c.bare))));
+    }
+    return extTaintCache.get(id);
+  };
+  const extTaintingFn = (name) => !localFns.has(name) && extFnBodies.has(name) && extFnBodies.get(name).some((b) => extTextPublished(b));
+
   // a. taint, to a fixpoint, per definition in lexical scope
   const taintedDefs = new Set();
-  // Only path builders and plain data constructors carry a path through to
-  // their result; any other call's result is not followed for taint (it is
-  // unresolved when it reaches a target, and judged as a sink below).
-  const carriesPath = (n, full) => !(PATH_BUILDER_FNS.has(n) || HARMLESS_FNS.has(n)) || localFns.has(n) || localFns.has(full);
+  // Only what a reader returns stops a published value: a published path passed
+  // through a local function, an apply call, a pure helper or any other call is
+  // still published (front-office#492, round 3). The assignments that reach
+  // outside their own function (`<<-`, `->>`, assign()) taint by NAME, blind to
+  // scope; `<-`, `=` (also inside grouping parentheses) and `->` (with the whole
+  // statement on its left, across a pipe) bind only in their own function and
+  // are definitions in lexical scope.
+  const taintedNames = new Set();
+  const taintingFns = new Set();
+  const notReader = (text) => blankCalls(text, (n) => isReader(n));
   const exprTainted = (text, pos) => {
-    const t = blankCalls(text, carriesPath);
+    const t = notReader(text);
     if (PUBLISHED_TARGET_RE.test(t)) return true;
     for (const s of t.matchAll(/(["'])((?:\\.|(?!\1)[^\\])*)\1/g)) if (literalIsPublished(s[2])) return true;
     const ids = valueIdentifiers(t);
     for (const g of glueExpressions(t)) ids.push(...valueIdentifiers(g.expr).map((v) => ({ id: v.id, offset: g.offset })));
+    if (ids.some(({ id }) => taintedNames.has(id) || extTainted(id))) return true;
     if (ids.some(({ id, offset }) => lookup(id, pos + offset).defs.some((d) => taintedDefs.has(d)))) return true;
+    if (taintingFns.size || extFnBodies.size) {
+      for (const m of maskStrings(t).matchAll(CALL_HEAD_RE)) {
+        const n = bareName(m[1]);
+        if (taintingFns.has(n) || taintingFns.has(m[1]) || extTaintingFn(n)) return true;
+      }
+    }
     return literalPublished(text, pos);
   };
+  // what a local function can return: its last statement and every return() in its own body
+  const returnsCache = new Map();
+  const fnReturns = (f) => {
+    if (returnsCache.has(f)) return returnsCache.get(f);
+    const out = [];
+    if (masked[f.bodyStart] === '{') {
+      const close = f.end - 1;
+      const left = statementLeft(masked, close);
+      out.push({ text: stripped.slice(close - left.length, close), start: close - left.length });
+    } else {
+      out.push({ text: stripped.slice(f.bodyStart, f.end), start: f.bodyStart });
+    }
+    for (const c of calls) {
+      if (c.bare === 'return' && c.start >= f.bodyStart && c.start < f.end && innermostScope(fns, c.start) === f) {
+        out.push({ text: stripped.slice(c.openIdx + 1, c.closeIdx), start: c.openIdx + 1 });
+      }
+    }
+    returnsCache.set(f, out);
+    return out;
+  };
+  // every assignment that reaches outside its function: the assigned name and the value text
+  const assignments = [];
+  for (const m of masked.matchAll(new RegExp(`(?<![A-Za-z0-9_.$@:])(${IDENT})\\s*(?:\\[\\[[^\\]\\n]*\\]\\]|\\[[^\\]\\n]*\\]|\\$${IDENT}|@${IDENT})*\\s*(<<-)`, 'g'))) {
+    if (R_KEYWORDS.has(m[1])) continue;
+    const rhsStart = m.index + m[0].length;
+    assignments.push({ name: m[1], text: stripped.slice(rhsStart, expressionEnd(masked, rhsStart)), start: rhsStart });
+  }
+  for (const m of masked.matchAll(new RegExp(`->>\\s*(${IDENT})`, 'g'))) {
+    const left = statementLeft(masked, m.index);
+    assignments.push({ name: m[1], text: stripped.slice(m.index - left.length, m.index), start: m.index - left.length });
+  }
+  for (const c of calls) {
+    if (c.bare !== 'assign' || c.args.length < 2) continue;
+    const nm = unquoteLiteral(c.args[0].text);
+    if (nm) assignments.push({ name: nm, text: c.args[1].text, start: c.args[1].start });
+  }
   for (let changed = true, rounds = 0; changed && rounds < 10000; rounds += 1) {
     changed = false;
+    for (const a of assignments) {
+      if (!taintedNames.has(a.name) && exprTainted(a.text, a.start)) { taintedNames.add(a.name); changed = true; }
+    }
     for (const d of defs) {
-      if (!taintedDefs.has(d) && exprTainted(d.text, d.start)) { taintedDefs.add(d); changed = true; }
+      if (!taintedDefs.has(d) && d.text !== OPAQUE && exprTainted(d.text, d.start)) { taintedDefs.add(d); changed = true; }
+    }
+    for (const f of fns) {
+      if (f.name && !taintingFns.has(f.name) && fnReturns(f).some((r) => exprTainted(r.text, r.start))) { taintingFns.add(f.name); changed = true; }
     }
   }
 
@@ -1319,42 +1513,6 @@ export function classifyPublishedWriter(stripped, options = {}) {
     'suppressWarnings', 'suppressMessages', 'local', 'withCallingHandlers', 'coalesce', 'basename']);
   const SOURCE_FNS = new Set(['Sys.getenv', 'commandArgs', 'readline', 'file.choose', 'readLines', 'scan', 'readRDS', 'fromJSON', 'read_json']);
   const pathByDef = new Map();
-  // top-level definitions in the files this one names as "<name>.R" (options.sourcedTexts):
-  // a name defined there is followed there; a name defined nowhere may be a path
-  const extDefs = new Map();
-  const extFns = new Set();
-  for (const text of options.sourcedTexts || []) {
-    const em = maskStrings(text);
-    const efns = findFunctions(text, em);
-    for (const f of efns) if (f.name) extFns.add(f.name);
-    for (const d of collectDefinitions(text, em, efns, findCalls(text, em))) {
-      if (d.scope !== null || d.param) continue;
-      if (!extDefs.has(d.name)) extDefs.set(d.name, []);
-      extDefs.get(d.name).push(d.text);
-    }
-  }
-  const extPath = new Map();
-  const extMayBePath = (name, depth) => {
-    if (extPath.has(name)) return extPath.get(name);
-    extPath.set(name, false);
-    const v = depth > MAX_RESOLVE_HOPS || extDefs.get(name).some((text) => {
-      if (PUBLISHED_TARGET_RE.test(text)) return true;
-      const t = blankCalls(text, (n) => isReader(n));
-      const tm = maskStrings(t);
-      for (const m of t.matchAll(/(["'])((?:\\.|(?!\1)[^\\])*)\1/g)) if (literalIsPublished(m[2])) return true;
-      for (const c of findCalls(t, tm)) {
-        if (['Sys.getenv', 'commandArgs', 'readline', 'file.choose'].includes(c.bare)) return true;
-        if (PURE_FNS.has(c.bare) || transparent(c.bare) || PROPAGATE_FNS.has(c.bare) || APPLY_FNS.has(c.bare) || extFns.has(c.bare) || c.bare === 'function') continue;
-        if (!c.args.some((a) => !isLit(a.text))) return true;
-      }
-      return valueIdentifiers(t).some(({ id }) => {
-        if (R_CONSTANTS.has(id) || extFns.has(id) || isReader(id) || transparent(id) || APPLY_FNS.has(id)) return false;
-        return extDefs.has(id) ? extMayBePath(id, depth + 1) : true;
-      });
-    });
-    extPath.set(name, v);
-    return v;
-  };
   const isLit = (t) => /^\s*(?:["'][^"'\n]*["']|-?\d[\d.eE+-]*L?|TRUE|FALSE|NULL|NA)\s*$/.test(t);
   const mayBePath = (text, pos) => {
     const raw = text.trim();
@@ -1471,6 +1629,10 @@ export function classifyPublishedWriter(stripped, options = {}) {
     } else if (/(?<![A-Za-z0-9_.])[._](?![A-Za-z0-9_.])/.test(argMasked)) {
       target = '(a `.` or `_` placeholder)';
       verdict = 'unknown';
+    } else if (c.args.some((x) => x.text.trim() === '...' || /^\.\.\d+$/.test(x.text.trim()))) {
+      // `...` forwarded from a wrapper can fill any slot, the target included
+      target = '(`...` forwarded)';
+      verdict = 'unknown';
     } else {
       const piped = directPipe;
       const args = piped ? [{ name: null, text: OPAQUE, start: c.start, piped: true }, ...c.args] : c.args;
@@ -1490,6 +1652,13 @@ export function classifyPublishedWriter(stripped, options = {}) {
         target = a.text.trim();
         verdict = exprTainted(a.text, a.start) ? 'published' : resolve(a.text, a.start, 0, new Set());
         if (verdict === 'cycle') verdict = 'unknown';
+      }
+      // writers with a second target (write_rds_csv_pair_atomic's csv_path)
+      for (const extra of spec.also || []) {
+        const b = matchArg(args, spec.formals, extra);
+        if (!b || verdict !== 'clean') continue;
+        const v = exprTainted(b.text, b.start) ? 'published' : resolve(b.text, b.start, 0, new Set());
+        if (v !== 'clean') { target = b.text.trim(); verdict = v === 'cycle' ? 'unknown' : v; }
       }
     }
     return { fn: c.bare, line: lineAt(c.start), target: collapseSnippet(target, 100), verdict };
@@ -1514,8 +1683,32 @@ export function classifyPublishedWriter(stripped, options = {}) {
   //    analysed in place) that receives a published value, or a value that is
   //    neither a clean literal path nor data
   const sinks = [];
+  const fileExists = typeof options.fileExists === 'function' ? options.fileExists : () => false;
   for (const c of calls) {
     const fn = c.bare;
+    // code from another file runs here: the file must be a literal path to a file in the repo
+    if (!isLocal(c) && (fn === 'source' || fn === 'sys.source' || (fn === 'parse' && !c.args.some((a) => a.name === 'text')))) {
+      const a = matchArg(c.args, fn === 'sys.source' ? ['file', 'envir'] : ['file'], 'file');
+      const vals = a ? litVals(a.text, a.start, 0, new Set()) : null;
+      if (!vals || !vals.every((v) => fileExists(v))) {
+        sinks.push({ fn: c.name, line: lineAt(c.start), why: `code from ${a ? collapseSnippet(a.text.trim(), 60) : '(no file)'}, not a literal path to a file in the repo, run by` });
+      }
+      continue;
+    }
+    // a published value handed to a local function that writes, through `...` or an
+    // argument the guard cannot bind to a named parameter (named ones are bound and
+    // followed to the writes in its body)
+    const dotsArg = (f, arg) => {
+      const names = f.params.map((q) => q.name);
+      if (arg.name) return !names.includes(arg.name);
+      const free = names.filter((n) => !c.args.some((x) => x.name === n));
+      return c.args.filter((x) => x.name === null).indexOf(arg) >= free.length;
+    };
+    if (isLocal(c) && writingFns.has(c.bare)
+      && c.args.some((a) => fns.some((f) => f.name === c.bare && dotsArg(f, a)) && exprTainted(a.text, a.start))) {
+      sinks.push({ fn: c.name, line: lineAt(c.start), why: 'published path passed to the writing function' });
+      continue;
+    }
     if (isReader(fn) || isLocal(c) || isWriterCall(c) || transparent(fn)) continue;
     if (fn === 'cat' || fn === 'function' || DIR_CHANGE_FNS.has(fn)) continue;
     // the function an apply call or do.call() runs is judged by name above (indirect
@@ -1636,6 +1829,16 @@ function collectTargetFiles(rootDir) {
       .filter((f) => f.relPath !== file.relPath && (mentionedBy.get(f.name.toLowerCase()) || new Set()).has(file.relPath))
       .map((f) => strippedByPath.get(f.relPath) || '');
 
+    // a literal path given to source()/sys.source()/parse(file =): a file of the sport, from the
+    // sport folder (where the pipelines run) or the file's own folder
+    const existsFor = (file) => (lit) => {
+      if (typeof lit !== 'string' || lit === '' || isAbsolute(lit) || /^~/.test(lit)) return false;
+      return [sportDir, dirname(file.absPath)].some((base) => {
+        const full = resolvePath(base, lit);
+        const rel = relative(rootDir, full).replace(/\\/g, '/');
+        return sportFileSet.has(rel);
+      });
+    };
     for (const file of allSportRFiles) {
       const reasons = [];
       if (TARGET_FILE_RE.test(file.name)) {
@@ -1646,7 +1849,7 @@ function collectTargetFiles(rootDir) {
       }
       const stripped = strippedByPath.get(file.relPath) || '';
       if (WRITER_CALL_RE.test(stripped)
-        && classifyPublishedWriter(stripped, { sourced: sourcedByOthers(file), sourcedTexts: sourcedTexts(file) }).published) {
+        && classifyPublishedWriter(stripped, { sourced: sourcedByOthers(file), sourcedTexts: sourcedTexts(file), fileExists: existsFor(file) }).published) {
         reasons.push('published_writer');
       }
       if (reasons.length > 0) {
