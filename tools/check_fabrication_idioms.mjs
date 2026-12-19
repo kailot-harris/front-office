@@ -6,9 +6,11 @@
  * Scans R scripts under this repo's four read-only sport subtree mirrors
  * (`mlb/`, `nba/`, `nfl/`, `wnba/`, skipping `node_modules`, `.git`, `renv`,
  * and `archive`) selected by behavior:
- *   1. `published_writer`: writes via `write_json(`, `writeLines(`, or
- *      `saveRDS(` in a file referencing `WEB_DATA_DIR`, `WEB_JSON_*`, or
- *      `web/public/data`.
+ *   1. `published_writer`: calls any file writer in `WRITER_NAMES` (base and
+ *      package writers, `file.copy`/`file.rename`, `ggsave`, the sport repos'
+ *      atomic helpers) or `cat(file = )`, other than `writeBin`/`writeChar`
+ *      into `raw()`, in a file referencing `WEB_DATA_DIR`, `WEB_JSON_*`, or
+ *      `web/public/data` (front-office#493).
  *   2. `pipeline_stage`: any R script sourced or run by `run_full_pipeline.R`
  *      (including via `pipeline_stages.R`).
  *   3. `build_or_export_floor`: any `build_*.R` or `export_*.R` filename floor.
@@ -18,12 +20,16 @@
  *      reviewed allow-list entries (which must also carry `set.seed(` in-file).
  *   2. `player_name_override`: Player-name literal conditional overrides
  *      (`grepl("<Player Name>"`, `str_detect(..., "<Player Name>")`, or
- *      `player_name == "<Player Name>"`).
+ *      `player_name == "<Player Name>"`), not a fixed header searched in log
+ *      output or a message field (`out`, `$detail`, `$notes_headline`).
  *   3. `affine_clamp_formula`: `clamp(` calls or nested `pmin`/`pmax` clamps
- *      combining arithmetic/weights (excluding pure epsilon log-loss clips and
+ *      combining arithmetic/weights (excluding pure epsilon clips, by literal or
+ *      a clip/eps-named constant, of a value or a whole pnorm/plogis call, and
  *      nonparametric `percent_rank(` scalers).
  *   4. `hardcoded_metric_vector`: Hard-coded `tribble(` tables or numeric
- *      vector literals `c(num, num, num, ...)` (outside `%in% c(...)` filters).
+ *      vector literals `c(num, num, num, ...)` (outside `%in% c(...)` filters,
+ *      all-zero named counters, and direct `identical()`/`expect_identical()`
+ *      arguments).
  *
  * Files may be excluded only via explicit reason-annotated entries in
  * `exclusions` inside `tools/fabrication_guard_allowlist.json`.
@@ -57,7 +63,26 @@ const DEFAULT_ALLOWLIST = join(__dirname, 'fabrication_guard_allowlist.json');
 export const SPORTS = ['mlb', 'nba', 'nfl', 'wnba'];
 export const SKIP_DIRS = new Set(['node_modules', '.git', 'renv', 'archive']);
 export const TARGET_FILE_RE = /^(build_|export_).*\.R$/i;
-export const WRITER_CALL_RE = /(?<![A-Za-z0-9_.])(write_json|writeLines|saveRDS)\s*\(/;
+// front-office#493: every way an R file writes a file. A file is a
+// published_writer when it calls one of these (other than into memory, see
+// isInMemoryWrite) and names a published path anywhere in the file.
+export const WRITER_NAMES = [
+  'write_json', 'writeLines', 'saveRDS', 'write', 'write.csv', 'write.csv2', 'write.table',
+  'write_csv', 'write_lines', 'write_file', 'write_rds', 'fwrite', 'file.copy', 'file.rename',
+  'file.append', 'file.symlink', 'file_copy', 'file_move', 'writeBin', 'writeChar', 'ggsave',
+  'save', 'write_yaml',
+  // Atomic helpers in each sport's R/atomic_write.R.
+  'write_atomic', 'write_rds_atomic', 'write_json_atomic', 'write_lines_atomic', 'write_csv_atomic',
+  'append_csv_rows_atomic', 'write_prediction_log_atomic', 'write_rds_csv_pair_atomic',
+];
+const escapeRe = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+export const WRITER_CALL_RE = new RegExp(
+  `(?<![A-Za-z0-9_.$@])(${[...WRITER_NAMES].sort((a, b) => b.length - a.length).map(escapeRe).join('|')})\\s*\\(`
+);
+// cat() writes a file only with a file = argument.
+const CAT_CALL_RE = /(?<![A-Za-z0-9_.$@])cat\s*\(/g;
+// writeBin()/writeChar() into raw() or a rawConnection() return bytes in memory.
+const IN_MEMORY_TARGET_RE = /^(?:con\s*=\s*)?(?:base::)?(?:raw|rawConnection)\s*\(/;
 export const PUBLISHED_TARGET_RE = /\bWEB_DATA_DIR\b|\bWEB_JSON_[A-Z0-9_]+\b|web[/\\]+public[/\\]+data|file\.path\([^)]*['"]web['"][^)]*['"]public['"][^)]*['"]data['"]/i;
 const R_SCRIPT_REF_RE = /['"]([A-Za-z0-9_./-]+\.R)['"]/g;
 
@@ -76,7 +101,9 @@ const PLAYER_FIELD_RE = /\b(?:player_name|athlete_name|athlete_display_name|pass
 const CAP_NAME_LITERAL_RE = /^[A-Z][A-Za-z'.-]*(?:\s+(?:[A-Z][A-Za-z'.-]*|de|da|del|van|von|la|Jr\.|Sr\.|II|III|IV)){0,3}$/;
 const REGEX_META_RE = /[\\^$|[\](){}*+?,=<>]/;
 const NUM_ARG_RE = /^(?:(?:[A-Za-z_][A-Za-z0-9_.]*|["'][^"']+["'])\s*=\s*)?-?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?L?$/;
-const EPS_LOW_RE = /^(?:1e-\d+|eps)$/i;
+// Last name in a target such as `out`, `F4$detail`, `x[["notes"]]`.
+const MESSAGE_TARGET_RE = /(?:^|[$@\[\s"'])(?:out|output|stdout|stderr|log|detail|details|notes|notes_headline|message|messages|msg)["'\]]*$/;
+const EPS_LOW_RE =/^(?:1e-\d+|eps)$/i;
 const EPS_HIGH_RE = /^1\s*-\s*(?:1e-\d+|eps)$/i;
 
 /**
@@ -270,6 +297,11 @@ function detectPlayerNameOverrides(relPath, stripped, rawLines) {
     if (!lit) continue;
     if (REGEX_META_RE.test(lit) || !CAP_NAME_LITERAL_RE.test(lit)) continue;
 
+    // A fixed header or message searched in log output or a free-text field
+    // (`out`, `F4$detail`, `sc$notes_headline`) is not a player name (#493).
+    if (!PLAYER_VAR_HINT_RE.test(targetArg) && MESSAGE_TARGET_RE.test(targetArg.trim())) {
+      continue;
+    }
     if (!PLAYER_VAR_HINT_RE.test(targetArg) && PBP_EVENT_LITERAL_RE.test(lit)) {
       continue;
     }
@@ -310,17 +342,34 @@ function detectPlayerNameOverrides(relPath, stripped, rawLines) {
   return findings;
 }
 
-function isPureProbabilityEpsilonClip(outerArgs, innerArgs) {
-  const allArgs = [...outerArgs, ...innerArgs];
-  const hasLowEps = allArgs.some((a) => EPS_LOW_RE.test(a.trim()));
-  const hasHighEps = allArgs.some((a) => EPS_HIGH_RE.test(a.trim()));
-  if (!hasLowEps || !hasHighEps) return false;
+// A clip through a named constant (#493): low bound `NAME`, high bound
+// `1 - NAME`, where NAME says clip/eps (`clip`, `LIVE_WP_PROB_CLIP`, `eps`).
+const EPS_NAME_RE = /^[A-Za-z_.][A-Za-z0-9_.]*$/;
+const EPS_NAME_HINT_RE = /clip|eps/i;
+const EPS_NAME_HIGH_RE = /^1\s*-\s*([A-Za-z_.][A-Za-z0-9_.]*)$/;
+// A probability link call as the whole clipped value: pnorm(...), stats::plogis(...).
+const PROB_LINK_CALL_RE = /^(?:stats::)?(?:pnorm|plogis)\s*\(/;
 
-  const valueArgs = innerArgs.filter((a) => {
-    const t = a.trim();
-    return !EPS_LOW_RE.test(t) && !EPS_HIGH_RE.test(t);
-  });
-  return valueArgs.every((a) => !/[+\-*/]/.test(a) || /^pnorm\s*\(/.test(a.trim()));
+function isWholeCall(text) {
+  const open = text.indexOf('(');
+  const call = open >= 0 ? extractBalancedParens(text, open) : null;
+  return Boolean(call) && call.endIndex === text.length;
+}
+
+function isPureProbabilityEpsilonClip(outerArgs, innerArgs) {
+  const allArgs = [...outerArgs, ...innerArgs].map((a) => a.trim());
+  const hasLowEps = allArgs.some((t) => EPS_LOW_RE.test(t));
+  const hasHighEps = allArgs.some((t) => EPS_HIGH_RE.test(t));
+  const lowNames = new Set(allArgs.filter((t) => EPS_NAME_RE.test(t) && EPS_NAME_HINT_RE.test(t)));
+  const names = new Set(
+    allArgs.map((t) => EPS_NAME_HIGH_RE.exec(t)?.[1]).filter((n) => n && lowNames.has(n))
+  );
+  if (!(hasLowEps && hasHighEps) && names.size === 0) return false;
+
+  const isBound = (t) =>
+    EPS_LOW_RE.test(t) || EPS_HIGH_RE.test(t) || names.has(t) || names.has(EPS_NAME_HIGH_RE.exec(t)?.[1]);
+  const valueArgs = innerArgs.map((a) => a.trim()).filter((t) => !isBound(t));
+  return valueArgs.every((t) => !/[+\-*/]/.test(t) || (PROB_LINK_CALL_RE.test(t) && isWholeCall(t)));
 }
 
 function detectAffineClamps(relPath, stripped, rawLines) {
@@ -384,6 +433,30 @@ function detectAffineClamps(relPath, stripped, rawLines) {
   return findings;
 }
 
+// `c(live = 0L, season_final = 0L, archived = 0L)`: every element named and zero (#493).
+function isZeroCounterInit(args) {
+  return args.length > 0 && args.every((a) => /^[A-Za-z_.][A-Za-z0-9_.]*\s*=\s*0(?:\.0*)?L?$/.test(a.trim()));
+}
+
+// The vector is itself a top-level argument of identical() or expect_identical():
+// a contract check or test expectation, compared and never published (#493).
+function isDirectIdenticalArg(text, cIndex) {
+  let depth = 0;
+  let i = cIndex - 1;
+  for (; i >= 0; i -= 1) {
+    const ch = text[i];
+    if (ch === ')' || ch === ']') depth += 1;
+    else if (ch === '(' || ch === '[') {
+      if (depth === 0) break;
+      depth -= 1;
+    }
+  }
+  if (i < 0 || text[i] !== '(') return false;
+  const before = text.slice(i + 1, cIndex);
+  if (!/^\s*$/.test(before) && !/,\s*$/.test(before)) return false;
+  return /(?<![A-Za-z0-9_.])(?:testthat::)?(?:identical|expect_identical)\s*$/.test(text.slice(Math.max(0, i - 40), i));
+}
+
 function detectHardcodedMetricVectors(relPath, stripped, rawLines) {
   const findings = [];
 
@@ -415,6 +488,8 @@ function detectHardcodedMetricVectors(relPath, stripped, rawLines) {
     const args = splitTopLevelArgs(call.text.slice(1, -1));
     const numCount = args.filter((a) => NUM_ARG_RE.test(a.trim())).length;
     if (numCount < 3) continue;
+    if (isZeroCounterInit(args)) continue;
+    if (isDirectIdenticalArg(stripped, m.index)) continue;
 
     const line = lineNumberAt(stripped, m.index);
     findings.push({
@@ -495,6 +570,33 @@ export function loadAllowlist(allowlistPath) {
 }
 
 /** Scans a single R file and returns raw (pre-allowlist) findings plus seed status. */
+function isInMemoryWrite(name, args) {
+  if (name !== 'writeBin' && name !== 'writeChar') return false;
+  const named = args.find((a) => /^con\s*=/.test(a.trim()));
+  const positional = args.filter((a) => !/^[A-Za-z_.][A-Za-z0-9_.]*\s*=(?!=)/.test(a.trim()));
+  const target = named ?? positional[1];
+  return target !== undefined && IN_MEMORY_TARGET_RE.test(target.trim());
+}
+
+/**
+ * True when comment-stripped R text calls a file writer (front-office#493).
+ * Fails closed: a call whose parentheses cannot be read counts as a write.
+ */
+export function hasFileWriterCall(stripped) {
+  const re = new RegExp(WRITER_CALL_RE.source, 'g');
+  for (const m of stripped.matchAll(re)) {
+    const call = extractBalancedParens(stripped, stripped.indexOf('(', m.index + m[1].length));
+    if (!call) return true;
+    if (!isInMemoryWrite(m[1], splitTopLevelArgs(call.text.slice(1, -1)))) return true;
+  }
+  for (const m of stripped.matchAll(CAT_CALL_RE)) {
+    const call = extractBalancedParens(stripped, stripped.indexOf('(', m.index));
+    if (!call) return true;
+    if (splitTopLevelArgs(call.text.slice(1, -1)).some((a) => /^file\s*=/.test(a.trim()))) return true;
+  }
+  return false;
+}
+
 export function scanFile(absPath, relPath) {
   const raw = readFileSync(absPath, 'utf8');
   const rawLines = raw.split(/\r?\n/);
@@ -589,7 +691,7 @@ function collectTargetFiles(rootDir) {
         raw = '';
       }
       const stripped = stripRCommentsPreserveLines(raw);
-      if (WRITER_CALL_RE.test(stripped) && PUBLISHED_TARGET_RE.test(stripped)) {
+      if (hasFileWriterCall(stripped) && PUBLISHED_TARGET_RE.test(stripped)) {
         reasons.push('published_writer');
       }
       if (reasons.length > 0) {

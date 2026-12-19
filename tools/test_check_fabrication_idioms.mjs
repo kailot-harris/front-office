@@ -17,6 +17,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import * as guard from './check_fabrication_idioms.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(__dirname, '..');
@@ -373,6 +374,151 @@ test('excluded file requires concrete allowlist justification and passes when ju
     assert.match(res.output, /\[EXCLUDED\] nba\/tests\/test_mock_writer\.R/);
     assert.match(res.output, /1 excluded/);
   }, validJustAllowlist);
+});
+
+// ---- front-office#493: entry condition covers every file writer ------------
+
+const EXPECTED_WRITERS = [
+  'write_json', 'writeLines', 'saveRDS', 'write', 'write.csv', 'write.csv2', 'write.table',
+  'write_csv', 'write_lines', 'write_file', 'write_rds', 'fwrite', 'file.copy', 'file.rename',
+  'file.append', 'file.symlink', 'file_copy', 'file_move', 'writeBin', 'writeChar', 'ggsave',
+  'save', 'write_yaml',
+  'write_atomic', 'write_rds_atomic', 'write_json_atomic', 'write_lines_atomic', 'write_csv_atomic',
+  'append_csv_rows_atomic', 'write_prediction_log_atomic', 'write_rds_csv_pair_atomic',
+];
+const ATOMIC_HELPERS = EXPECTED_WRITERS.filter((n) => n.endsWith('_atomic'));
+
+function scanText(relPath, text) {
+  const root = mkdtempSync(join(tmpdir(), 'fo-fab-guard-'));
+  try {
+    const abs = join(root, relPath);
+    mkdirSync(dirname(abs), { recursive: true });
+    writeFileSync(abs, text, 'utf8');
+    return guard.scanFile(abs, relPath).findings;
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+}
+
+test('#493 writer list is exactly the reviewed list', () => {
+  assert.deepEqual([...guard.WRITER_NAMES].sort(), [...EXPECTED_WRITERS].sort());
+});
+
+test('#493 table: every writer name counts as a file write', () => {
+  for (const name of EXPECTED_WRITERS) {
+    assert.equal(guard.hasFileWriterCall(`${name}(x, out_path)\n`), true, name);
+    assert.equal(guard.hasFileWriterCall(`ns::${name}(x, out_path)\n`), true, `ns::${name}`);
+    assert.equal(guard.hasFileWriterCall(`my_${name}(x, out_path)\n`), false, `my_${name}`);
+  }
+  assert.equal(guard.hasFileWriterCall('cat(txt, file = out_path)\n'), true, 'cat(file =)');
+  assert.equal(guard.hasFileWriterCall('cat("progress\\n")\n'), false, 'cat to console');
+});
+
+test('#493 mutation: dropping any one writer name makes the table fail', () => {
+  for (const dropped of EXPECTED_WRITERS) {
+    const rest = EXPECTED_WRITERS.filter((n) => n !== dropped)
+      .sort((a, b) => b.length - a.length)
+      .map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\let passed = 0;'));
+    const mutant = new RegExp(`(?<![A-Za-z0-9_.$@])(${rest.join('|')})\\s*\\(`);
+    assert.equal(mutant.test(`${dropped}(x, out_path)`), false, `mutant without ${dropped} still matches it`);
+    assert.equal(guard.WRITER_CALL_RE.test(`${dropped}(x, out_path)`), true, dropped);
+  }
+});
+
+test('#493 a file writing only through each atomic helper to a published path is selected', () => {
+  for (const helper of ATOMIC_HELPERS) {
+    withTempWorkspace(
+      {
+        'nba/tools/publish_thing.R': [
+          'payload <- list(score = runif(5))',
+          `${helper}(payload, file.path(WEB_DATA_DIR, "thing.json"))`,
+          '',
+        ].join('\n'),
+      },
+      (root, allowPath) => {
+        const res = runGuard({ rootDir: root, allowlistPath: allowPath });
+        assert.equal(res.status, 1, helper);
+        assert.match(res.output, /\[SCAN\] nba\/tools\/publish_thing\.R \(reasons: published_writer\)/, helper);
+        assert.match(res.output, /publish_thing\.R:1 \[unreviewed_rng\]/, helper);
+      }
+    );
+  }
+});
+
+test('#493 writeBin/writeChar into memory is not a file write; into a connection it is', () => {
+  const cases = [
+    ['readBin(writeBin(x, raw(), size = 4), "numeric", size = 4)', false],
+    ['writeBin(x, con = raw())', false],
+    ['writeChar(txt, rawConnection(raw(0)))', false],
+    ['writeBin(charToRaw(txt), con)', true],
+    ['writeBin(x, file.path(WEB_DATA_DIR, "a.bin"))', true],
+    ['writeBin(x, raw_target)', true],
+    ['write(x, raw())', true],
+    ['writeBin(x, raw()', true],
+  ];
+  for (const [code, expected] of cases) {
+    assert.equal(guard.hasFileWriterCall(`${code}\n`), expected, code);
+  }
+});
+
+function ruleHits(text, rule) {
+  return scanText('nba/tools/x.R', `${text}\n`).filter((f) => f.rule === rule).length;
+}
+
+test('#493 player_name_override skips a fixed header searched in log output or a message field', () => {
+  const rule = 'player_name_override';
+  const cleared = [
+    'start <- grep("TEST SUITE SUMMARY", out, fixed = TRUE)',
+    'ok <- grepl("NO LIFECYCLE", F4$detail, fixed = TRUE)',
+    'named <- sc$game_id[grepl("Commissioner\'s Cup Championship", sc$notes_headline)]',
+  ];
+  for (const code of cleared) assert.equal(ruleHits(code, rule), 0, code);
+  const caught = [
+    'x$adj[grepl("LeBron James", x$player_name)] <- 1',
+    'x$adj[grepl("LeBron James", x$headline)] <- 1',
+    'x$adj[grepl("Out Of Bounds", x$player)] <- 1',
+    'x$adj[grepl("Caitlin Clark", x$details_raw)] <- 1',
+  ];
+  for (const code of caught) assert.equal(ruleHits(code, rule), 1, code);
+});
+
+test('#493 hardcoded_metric_vector skips zeroed named counters and identical() expectations', () => {
+  const rule = 'hardcoded_metric_vector';
+  const cleared = [
+    'counts <- c(live = 0L, season_final = 0L, archived = 0L)',
+    'if (!identical(lo, c(50L, 60L, 70L, 80L, 90L))) stop("buckets")',
+    'expect_identical(f(x), c(1, 2, 3))',
+  ];
+  for (const code of cleared) assert.equal(ruleHits(code, rule), 0, code);
+  const caught = [
+    'counts <- c(live = 0L, season_final = 3L, archived = 0L)',
+    'counts <- c(0, 0, 0)',
+    'expect_identical(f(c(10, 5, 0)), c("SP", "RP", NA))',
+    'out$ppg <- if (identical(a, b)) c(27.1, 25.3, 24.8) else NULL',
+    'identical(a, b); ppg <- c(27.1, 25.3, 24.8)',
+    'identical(base + c(27.1, 25.3, 24.8), y)',
+  ];
+  for (const code of caught) assert.ok(ruleHits(code, rule) >= 1, code);
+});
+
+test('#493 affine_clamp_formula exempts a named-constant clip and a whole probability-link call', () => {
+  const rule = 'affine_clamp_formula';
+  const cleared = [
+    'p <- pmin(pmax(p, clip), 1 - clip)',
+    'p <- pmin(pmax(p, LIVE_WP_PROB_CLIP), 1 - LIVE_WP_PROB_CLIP)',
+    'pmin(pmax(stats::pnorm(predicted_margin / sigma), 1e-4), 1 - 1e-4)',
+    'pmin(pmax(plogis(a + b * x), 1e-6), 1 - 1e-6)',
+  ];
+  for (const code of cleared) assert.equal(ruleHits(code, rule), 0, code);
+  const caught = [
+    'p <- pmin(pmax(0.4 * x + 0.3, clip), 1 - clip)',
+    'p <- pmin(pmax(p, CLIP), 1 - OTHER_CLIP)',
+    'p <- pmin(pmax(p, lo_v), 1 - lo_v)',
+    'p <- pmin(pmax(p, floor_v), 1 - floor_v + 0.2)',
+    'pmin(pmax(stats::pnorm(m / s) * 0.9 + 0.05, 1e-4), 1 - 1e-4)',
+    'pmin(pmax(qnorm(m / s), 1e-4), 1 - 1e-4)',
+  ];
+  for (const code of caught) assert.equal(ruleHits(code, rule), 1, code);
 });
 
 let passed = 0;
