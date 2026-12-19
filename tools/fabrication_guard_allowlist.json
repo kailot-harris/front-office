@@ -541,6 +541,12 @@
       "rule": "hardcoded_metric_vector",
       "pattern": "^c\\(0\\.002, 0\\.005, 0\\.01, 0\\.02, 0\\.05\\)$",
       "justification": "Research study tuning grid K_GRID searched by the fit; candidate settings, not published figures (front-office#493)."
+    },
+    {
+      "file": "wnba/tools/home_advantage_study.R",
+      "rule": "player_name_override",
+      "pattern": "^grepl\\(\"Commissioner's Cup Championship\", sc\\$notes_headline\\)$",
+      "justification": "Reads the Commissioner's Cup Championship event title from the schedule notes to cross-check the rule-based cup finals; an event title, not a player name (front-office#493)."
     }
   ],
   "exclusions": [

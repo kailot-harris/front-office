@@ -20,16 +20,16 @@
  *      reviewed allow-list entries (which must also carry `set.seed(` in-file).
  *   2. `player_name_override`: Player-name literal conditional overrides
  *      (`grepl("<Player Name>"`, `str_detect(..., "<Player Name>")`, or
- *      `player_name == "<Player Name>"`), not a fixed header searched in log
- *      output or a message field (`out`, `$detail`, `$notes_headline`).
+ *      `player_name == "<Player Name>"`), not an upper-case header grepped with
+ *      `fixed = TRUE` in runner output `out` or a gate's `$detail`.
  *   3. `affine_clamp_formula`: `clamp(` calls or nested `pmin`/`pmax` clamps
- *      combining arithmetic/weights (excluding pure epsilon clips, by literal or
- *      a clip/eps-named constant, of a value or a whole pnorm/plogis call, and
- *      nonparametric `percent_rank(` scalers).
+ *      combining arithmetic/weights (excluding pure literal-epsilon clips of a
+ *      value or of one whole literal-free `pnorm()`/`stats::pnorm()` call, not
+ *      rescaled on the same line, and nonparametric `percent_rank(` scalers).
  *   4. `hardcoded_metric_vector`: Hard-coded `tribble(` tables or numeric
  *      vector literals `c(num, num, num, ...)` (outside `%in% c(...)` filters,
- *      all-zero named counters, and direct `identical()`/`expect_identical()`
- *      arguments).
+ *      `0L` counters the file increments, and the literal expected value of
+ *      `if (!identical(x, c(...)))` / `expect_identical(x, c(...))`).
  *
  * Files may be excluded only via explicit reason-annotated entries in
  * `exclusions` inside `tools/fabrication_guard_allowlist.json`.
@@ -76,11 +76,16 @@ export const WRITER_NAMES = [
   'append_csv_rows_atomic', 'write_prediction_log_atomic', 'write_rds_csv_pair_atomic',
 ];
 const escapeRe = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-export const WRITER_CALL_RE = new RegExp(
-  `(?<![A-Za-z0-9_.$@])(${[...WRITER_NAMES].sort((a, b) => b.length - a.length).map(escapeRe).join('|')})\\s*\\(`
-);
+// Same lookbehind as before #493, so `obj$write_json(` and `self$saveRDS(`
+// still count as writes (fail closed).
+export function buildWriterCallRe(names) {
+  return new RegExp(
+    `(?<![A-Za-z0-9_.])(${[...names].sort((a, b) => b.length - a.length).map(escapeRe).join('|')})\\s*\\(`
+  );
+}
+export const WRITER_CALL_RE = buildWriterCallRe(WRITER_NAMES);
 // cat() writes a file only with a file = argument.
-const CAT_CALL_RE = /(?<![A-Za-z0-9_.$@])cat\s*\(/g;
+const CAT_CALL_RE = /(?<![A-Za-z0-9_.])cat\s*\(/g;
 // writeBin()/writeChar() into raw() or a rawConnection() return bytes in memory.
 const IN_MEMORY_TARGET_RE = /^(?:con\s*=\s*)?(?:base::)?(?:raw|rawConnection)\s*\(/;
 export const PUBLISHED_TARGET_RE = /\bWEB_DATA_DIR\b|\bWEB_JSON_[A-Z0-9_]+\b|web[/\\]+public[/\\]+data|file\.path\([^)]*['"]web['"][^)]*['"]public['"][^)]*['"]data['"]/i;
@@ -101,8 +106,21 @@ const PLAYER_FIELD_RE = /\b(?:player_name|athlete_name|athlete_display_name|pass
 const CAP_NAME_LITERAL_RE = /^[A-Z][A-Za-z'.-]*(?:\s+(?:[A-Z][A-Za-z'.-]*|de|da|del|van|von|la|Jr\.|Sr\.|II|III|IV)){0,3}$/;
 const REGEX_META_RE = /[\\^$|[\](){}*+?,=<>]/;
 const NUM_ARG_RE = /^(?:(?:[A-Za-z_][A-Za-z0-9_.]*|["'][^"']+["'])\s*=\s*)?-?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?L?$/;
-// Last name in a target such as `out`, `F4$detail`, `x[["notes"]]`.
-const MESSAGE_TARGET_RE = /(?:^|[$@\[\s"'])(?:out|output|stdout|stderr|log|detail|details|notes|notes_headline|message|messages|msg)["'\]]*$/;
+// #493: the only targets a log header is searched in on the real tree:
+// runner output `out` and a gate result's `<obj>$detail`.
+export const LOG_HEADER_TARGETS = ['out', 'detail'];
+const LOG_HEADER_TARGET_RE = new RegExp(
+  `^(?:[A-Za-z_.][A-Za-z0-9_.]*\\$)?(?:${LOG_HEADER_TARGETS.join('|')})$`
+);
+// Two or more words, no lower-case letter: "TEST SUITE SUMMARY", "NO LIFECYCLE".
+const UPPER_HEADER_RE = /^[A-Z][A-Z0-9'.-]*(?:\s+[A-Z0-9][A-Z0-9'.-]*)+$/;
+
+function isFixedLogHeaderSearch(fnName, lit, targetArg, args) {
+  if (fnName !== 'grep' && fnName !== 'grepl') return false;
+  if (!UPPER_HEADER_RE.test(lit)) return false;
+  if (!LOG_HEADER_TARGET_RE.test(targetArg.trim())) return false;
+  return args.slice(2).some((a) => /^fixed\s*=\s*TRUE$/.test(a.trim()));
+}
 const EPS_LOW_RE =/^(?:1e-\d+|eps)$/i;
 const EPS_HIGH_RE = /^1\s*-\s*(?:1e-\d+|eps)$/i;
 
@@ -297,9 +315,10 @@ function detectPlayerNameOverrides(relPath, stripped, rawLines) {
     if (!lit) continue;
     if (REGEX_META_RE.test(lit) || !CAP_NAME_LITERAL_RE.test(lit)) continue;
 
-    // A fixed header or message searched in log output or a free-text field
-    // (`out`, `F4$detail`, `sc$notes_headline`) is not a player name (#493).
-    if (!PLAYER_VAR_HINT_RE.test(targetArg) && MESSAGE_TARGET_RE.test(targetArg.trim())) {
+    // An upper-case log header searched with fixed = TRUE in runner output or
+    // a gate's detail text (`grep("TEST SUITE SUMMARY", out, fixed = TRUE)`,
+    // `grepl("NO LIFECYCLE", F4$detail, fixed = TRUE)`) is not a name (#493).
+    if (isFixedLogHeaderSearch(fnName, lit, targetArg, args)) {
       continue;
     }
     if (!PLAYER_VAR_HINT_RE.test(targetArg) && PBP_EVENT_LITERAL_RE.test(lit)) {
@@ -342,13 +361,11 @@ function detectPlayerNameOverrides(relPath, stripped, rawLines) {
   return findings;
 }
 
-// A clip through a named constant (#493): low bound `NAME`, high bound
-// `1 - NAME`, where NAME says clip/eps (`clip`, `LIVE_WP_PROB_CLIP`, `eps`).
-const EPS_NAME_RE = /^[A-Za-z_.][A-Za-z0-9_.]*$/;
-const EPS_NAME_HINT_RE = /clip|eps/i;
-const EPS_NAME_HIGH_RE = /^1\s*-\s*([A-Za-z_.][A-Za-z0-9_.]*)$/;
-// A probability link call as the whole clipped value: pnorm(...), stats::plogis(...).
-const PROB_LINK_CALL_RE = /^(?:stats::)?(?:pnorm|plogis)\s*\(/;
+// #493: a clipped value with arithmetic is exempt only as one whole
+// `pnorm(...)` / `stats::pnorm(...)` call whose argument has no numeric literal
+// (a ratio of names, as in `stats::pnorm(predicted_margin / sigma)`). Before
+// #493 any argument starting `pnorm(` was exempt, typed-in coefficients too.
+const STATS_PNORM_CALL_RE = /^(?:stats::)?pnorm\s*\(/;
 
 function isWholeCall(text) {
   const open = text.indexOf('(');
@@ -356,20 +373,38 @@ function isWholeCall(text) {
   return Boolean(call) && call.endIndex === text.length;
 }
 
-function isPureProbabilityEpsilonClip(outerArgs, innerArgs) {
-  const allArgs = [...outerArgs, ...innerArgs].map((a) => a.trim());
-  const hasLowEps = allArgs.some((t) => EPS_LOW_RE.test(t));
-  const hasHighEps = allArgs.some((t) => EPS_HIGH_RE.test(t));
-  const lowNames = new Set(allArgs.filter((t) => EPS_NAME_RE.test(t) && EPS_NAME_HINT_RE.test(t)));
-  const names = new Set(
-    allArgs.map((t) => EPS_NAME_HIGH_RE.exec(t)?.[1]).filter((n) => n && lowNames.has(n))
-  );
-  if (!(hasLowEps && hasHighEps) && names.size === 0) return false;
+function isLiteralFreeStatsPnorm(t) {
+  if (!STATS_PNORM_CALL_RE.test(t) || !isWholeCall(t)) return false;
+  const inner = t.slice(t.indexOf('(') + 1, -1);
+  return !/(?<![A-Za-z0-9_.])\.?\d/.test(inner);
+}
 
-  const isBound = (t) =>
-    EPS_LOW_RE.test(t) || EPS_HIGH_RE.test(t) || names.has(t) || names.has(EPS_NAME_HIGH_RE.exec(t)?.[1]);
-  const valueArgs = innerArgs.map((a) => a.trim()).filter((t) => !isBound(t));
-  return valueArgs.every((t) => !/[+\-*/]/.test(t) || (PROB_LINK_CALL_RE.test(t) && isWholeCall(t)));
+function isPureProbabilityEpsilonClip(outerArgs, innerArgs) {
+  // #493: exactly a value and two bounds; a third argument may carry a formula.
+  if (outerArgs.length !== 2 || innerArgs.length !== 2) return false;
+  const allArgs = [...outerArgs, ...innerArgs];
+  const hasLowEps = allArgs.some((a) => EPS_LOW_RE.test(a.trim()));
+  const hasHighEps = allArgs.some((a) => EPS_HIGH_RE.test(a.trim()));
+  if (!hasLowEps || !hasHighEps) return false;
+
+  const valueArgs = innerArgs.filter((a) => {
+    const t = a.trim();
+    return !EPS_LOW_RE.test(t) && !EPS_HIGH_RE.test(t);
+  });
+  return valueArgs.every((a) => {
+    const t = a.trim();
+    return !/[+\-*/]/.test(t) || isLiteralFreeStatsPnorm(t);
+  });
+}
+
+// #493: `0.25 + 0.5 * pmin(pmax(p, 1e-6), 1 - 1e-6)` rescales the clip, so the
+// exemption does not apply when a multiplier or a numeric shift touches the call.
+function hasArithmeticAround(text, start, end) {
+  const before = text.slice(Math.max(0, start - 40), start);
+  const after = text.slice(end, end + 40);
+  // Same line only. `1 - pmin(...)` (a complement, as in log loss) is not a rescale.
+  const complement = /(?<![\w.])1[ \t]*-[ \t]*$/.test(before);
+  return (!complement && /(?:[*/^]|\d[ \t]*[+-])[ \t]*$/.test(before)) || /^[ \t]*(?:[*/^]|[+-][ \t]*\.?\d)/.test(after);
 }
 
 function detectAffineClamps(relPath, stripped, rawLines) {
@@ -409,7 +444,9 @@ function detectAffineClamps(relPath, stripped, rawLines) {
     const innerArgs = innerCall ? splitTopLevelArgs(innerCall.text.slice(1, -1)) : [];
 
     if (/\bpercent_rank\s*\(/.test(call.text)) continue;
-    if (isPureProbabilityEpsilonClip(outerArgs, innerArgs)) continue;
+    const epsClip = isPureProbabilityEpsilonClip(outerArgs, innerArgs);
+    const rescaledClip = epsClip && hasArithmeticAround(stripped, m.index, call.endIndex);
+    if (epsClip && !rescaledClip) continue;
 
     // Strip epsilon upper-bound pattern `1 - 1e-6` and unary minus on numeric
     // literals (e.g. `pmax(-4, pmin(4, x))`) before testing for arithmetic.
@@ -417,7 +454,7 @@ function detectAffineClamps(relPath, stripped, rawLines) {
       .slice(1, -1)
       .replace(/1\s*-\s*(?:1e-\d+|eps)\b/gi, '')
       .replace(/(^|[(\[,=+\-*/])\s*-(?=\s*(?:\d|\.\d))/g, '$1');
-    if (!/[+\-*/]/.test(bodyForArith)) continue;
+    if (!/[+\-*/]/.test(bodyForArith) && !rescaledClip) continue;
 
     const line = lineNumberAt(stripped, m.index);
     lastAcceptedEnd = call.endIndex;
@@ -433,28 +470,46 @@ function detectAffineClamps(relPath, stripped, rawLines) {
   return findings;
 }
 
-// `c(live = 0L, season_final = 0L, archived = 0L)`: every element named and zero (#493).
-function isZeroCounterInit(args) {
-  return args.length > 0 && args.every((a) => /^[A-Za-z_.][A-Za-z0-9_.]*\s*=\s*0(?:\.0*)?L?$/.test(a.trim()));
+// #493: `counts <- c(live = 0L, season_final = 0L, archived = 0L)` on its own
+// line, every element an integer 0L, and the file later increments it
+// (`counts[[lc]] <- counts[[lc]] + 1L`). A counter, not a typed-in metric.
+function isZeroCounterInit(text, cIndex, endIndex, args) {
+  if (args.length === 0 || !args.every((a) => /^[A-Za-z_.][A-Za-z0-9_.]*\s*=\s*0L$/.test(a.trim()))) return false;
+  const lineStart = text.lastIndexOf('\n', cIndex - 1) + 1;
+  const head = /^\s*([A-Za-z_.][A-Za-z0-9_.]*)\s*<-\s*$/.exec(text.slice(lineStart, cIndex));
+  if (!head) return false;
+  const lineEnd = text.indexOf('\n', endIndex);
+  if (!/^\s*;?\s*$/.test(text.slice(endIndex, lineEnd < 0 ? text.length : lineEnd))) return false;
+  const v = escapeRe(head[1]);
+  const inc = new RegExp(`${v}\\[\\[?([^\\]\\n]+)\\]\\]?\\s*<-\\s*${v}\\[\\[?\\1\\]\\]?\\s*\\+\\s*\\d+L?\\s*(?:$|[;}\\n])`, 'm');
+  return inc.test(text);
 }
 
-// The vector is itself a top-level argument of identical() or expect_identical():
-// a contract check or test expectation, compared and never published (#493).
-function isDirectIdenticalArg(text, cIndex) {
-  let depth = 0;
-  let i = cIndex - 1;
-  for (; i >= 0; i -= 1) {
-    const ch = text[i];
-    if (ch === ')' || ch === ']') depth += 1;
-    else if (ch === '(' || ch === '[') {
-      if (depth === 0) break;
-      depth -= 1;
-    }
+// #493: a numeric vector that is the whole second argument of
+// `if (!identical(x, c(...)))` or of a statement `expect_identical(x, c(...))`:
+// a contract check or test expectation. Returns the start index of each such c(.
+function identicalExpectationVectors(text) {
+  const starts = new Set();
+  const re = /(?<![A-Za-z0-9_.$@:])(identical|expect_identical)\s*\(/g;
+  for (const m of text.matchAll(re)) {
+    const lineStart = text.lastIndexOf('\n', m.index - 1) + 1;
+    const lead = text.slice(lineStart, m.index);
+    const ok = m[1] === 'identical' ? /\bif\s*\(\s*!?\s*$/.test(lead) : /^\s*(?:testthat::)?$/.test(lead);
+    if (!ok) continue;
+    const open = text.indexOf('(', m.index + m[1].length);
+    const call = extractBalancedParens(text, open);
+    if (!call) continue;
+    const inner = call.text.slice(1, -1);
+    const args = splitTopLevelArgs(inner);
+    if (args.length !== 2) continue;
+    const last = args[1];
+    if (!/^c\s*\(/.test(last) || !isWholeCall(last)) continue;
+    const vecArgs = splitTopLevelArgs(last.slice(last.indexOf('(') + 1, -1));
+    if (!vecArgs.every((a) => NUM_ARG_RE.test(a.trim()))) continue;
+    const rel = inner.lastIndexOf(last);
+    starts.add(open + 1 + rel);
   }
-  if (i < 0 || text[i] !== '(') return false;
-  const before = text.slice(i + 1, cIndex);
-  if (!/^\s*$/.test(before) && !/,\s*$/.test(before)) return false;
-  return /(?<![A-Za-z0-9_.])(?:testthat::)?(?:identical|expect_identical)\s*$/.test(text.slice(Math.max(0, i - 40), i));
+  return starts;
 }
 
 function detectHardcodedMetricVectors(relPath, stripped, rawLines) {
@@ -475,6 +530,7 @@ function detectHardcodedMetricVectors(relPath, stripped, rawLines) {
     });
   }
 
+  const expectations = identicalExpectationVectors(stripped);
   const vecRe = /(?<![A-Za-z0-9_.])c\s*\(/g;
   for (const m of stripped.matchAll(vecRe)) {
     // Skip `%in% c(...)` membership filter predicates.
@@ -488,8 +544,8 @@ function detectHardcodedMetricVectors(relPath, stripped, rawLines) {
     const args = splitTopLevelArgs(call.text.slice(1, -1));
     const numCount = args.filter((a) => NUM_ARG_RE.test(a.trim())).length;
     if (numCount < 3) continue;
-    if (isZeroCounterInit(args)) continue;
-    if (isDirectIdenticalArg(stripped, m.index)) continue;
+    if (isZeroCounterInit(stripped, m.index, call.endIndex, args)) continue;
+    if (expectations.has(m.index)) continue;
 
     const line = lineNumberAt(stripped, m.index);
     findings.push({

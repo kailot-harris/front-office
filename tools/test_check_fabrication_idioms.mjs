@@ -16,12 +16,14 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import * as guard from './check_fabrication_idioms.mjs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(__dirname, '..');
-const GUARD_SCRIPT = join(__dirname, 'check_fabrication_idioms.mjs');
+// FAB_GUARD_UNDER_TEST lets tools/test_fabrication_guard_mutants.mjs run this
+// suite against a mutated copy of the guard.
+const GUARD_SCRIPT = process.env.FAB_GUARD_UNDER_TEST || join(__dirname, 'check_fabrication_idioms.mjs');
+const guard = await import(pathToFileURL(GUARD_SCRIPT).href);
 const REAL_ALLOWLIST = join(__dirname, 'fabrication_guard_allowlist.json');
 
 const EMPTY_ALLOWLIST = JSON.stringify({ schema_version: '1.0', entries: [] }, null, 2);
@@ -62,7 +64,7 @@ function test(name, fn) {
 }
 
 test('passes (exit 0) on current repository tree', () => {
-  const out = execFileSync(process.execPath, [GUARD_SCRIPT], {
+  const out = execFileSync(process.execPath, [GUARD_SCRIPT, '--root', REPO_ROOT, '--allowlist', REAL_ALLOWLIST], {
     cwd: REPO_ROOT,
     encoding: 'utf8',
   });
@@ -387,6 +389,7 @@ const EXPECTED_WRITERS = [
   'append_csv_rows_atomic', 'write_prediction_log_atomic', 'write_rds_csv_pair_atomic',
 ];
 const ATOMIC_HELPERS = EXPECTED_WRITERS.filter((n) => n.endsWith('_atomic'));
+const PUBLISH = 'jsonlite::write_json(payload, file.path(WEB_DATA_DIR, "x.json"))';
 
 function scanText(relPath, text) {
   const root = mkdtempSync(join(tmpdir(), 'fo-fab-guard-'));
@@ -400,6 +403,11 @@ function scanText(relPath, text) {
   }
 }
 
+function ruleHits(lines, rule) {
+  const text = `${[].concat(lines).join('\n')}\n${PUBLISH}\n`;
+  return scanText('nba/tools/x.R', text).filter((f) => f.rule === rule).length;
+}
+
 test('#493 writer list is exactly the reviewed list', () => {
   assert.deepEqual([...guard.WRITER_NAMES].sort(), [...EXPECTED_WRITERS].sort());
 });
@@ -408,21 +416,21 @@ test('#493 table: every writer name counts as a file write', () => {
   for (const name of EXPECTED_WRITERS) {
     assert.equal(guard.hasFileWriterCall(`${name}(x, out_path)\n`), true, name);
     assert.equal(guard.hasFileWriterCall(`ns::${name}(x, out_path)\n`), true, `ns::${name}`);
+    assert.equal(guard.hasFileWriterCall(`obj$${name}(x, out_path)\n`), true, `obj$${name}`);
     assert.equal(guard.hasFileWriterCall(`my_${name}(x, out_path)\n`), false, `my_${name}`);
   }
+  assert.equal(guard.hasFileWriterCall('self$saveRDS(x, out_path)\n'), true, 'self$saveRDS');
   assert.equal(guard.hasFileWriterCall('cat(txt, file = out_path)\n'), true, 'cat(file =)');
   assert.equal(guard.hasFileWriterCall('cat("progress\\n")\n'), false, 'cat to console');
 });
 
-test('#493 mutation: dropping any one writer name makes the table fail', () => {
+test('#493 mutation: the guard regex built without any one writer name misses that name', () => {
   for (const dropped of EXPECTED_WRITERS) {
-    const rest = EXPECTED_WRITERS.filter((n) => n !== dropped)
-      .sort((a, b) => b.length - a.length)
-      .map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\let passed = 0;'));
-    const mutant = new RegExp(`(?<![A-Za-z0-9_.$@])(${rest.join('|')})\\s*\\(`);
+    const mutant = guard.buildWriterCallRe(EXPECTED_WRITERS.filter((n) => n !== dropped));
     assert.equal(mutant.test(`${dropped}(x, out_path)`), false, `mutant without ${dropped} still matches it`);
     assert.equal(guard.WRITER_CALL_RE.test(`${dropped}(x, out_path)`), true, dropped);
   }
+  assert.equal(guard.buildWriterCallRe(EXPECTED_WRITERS).source, guard.WRITER_CALL_RE.source);
 });
 
 test('#493 a file writing only through each atomic helper to a published path is selected', () => {
@@ -445,14 +453,18 @@ test('#493 a file writing only through each atomic helper to a published path is
   }
 });
 
-test('#493 writeBin/writeChar into memory is not a file write; into a connection it is', () => {
+test('#493 A1: writeBin/writeChar into memory is not a file write; into anything else it is', () => {
   const cases = [
     ['readBin(writeBin(x, raw(), size = 4), "numeric", size = 4)', false],
     ['writeBin(x, con = raw())', false],
     ['writeChar(txt, rawConnection(raw(0)))', false],
+    ['writeBin(object = v, raw())', true], // named object: target not read, fails closed
     ['writeBin(charToRaw(txt), con)', true],
     ['writeBin(x, file.path(WEB_DATA_DIR, "a.bin"))', true],
     ['writeBin(x, raw_target)', true],
+    ['writeBin(v, if (dry) raw() else p_out)', true],
+    ['writeBin(con = file(p_out, "wb"), raw(10))', true],
+    ['writeBin(v, gzcon(file(p_out, "wb")))', true],
     ['write(x, raw())', true],
     ['writeBin(x, raw()', true],
   ];
@@ -461,64 +473,137 @@ test('#493 writeBin/writeChar into memory is not a file write; into a connection
   }
 });
 
-function ruleHits(text, rule) {
-  return scanText('nba/tools/x.R', `${text}\n`).filter((f) => f.rule === rule).length;
-}
-
-test('#493 player_name_override skips a fixed header searched in log output or a message field', () => {
+test('#493 A2: only an upper-case header searched with fixed = TRUE in out / $detail is cleared', () => {
   const rule = 'player_name_override';
+  assert.deepEqual(guard.LOG_HEADER_TARGETS, ['out', 'detail']);
   const cleared = [
     'start <- grep("TEST SUITE SUMMARY", out, fixed = TRUE)',
     'ok <- grepl("NO LIFECYCLE", F4$detail, fixed = TRUE)',
-    'named <- sc$game_id[grepl("Commissioner\'s Cup Championship", sc$notes_headline)]',
   ];
   for (const code of cleared) assert.equal(ruleHits(code, rule), 0, code);
   const caught = [
-    'x$adj[grepl("LeBron James", x$player_name)] <- 1',
+    // reviewer regressions (audit review-496 a2_*)
+    'df$pts[grepl("Smith", notes)] <- 31.2',
+    ['out <- roster$player_name', 'x$adj[grepl("LeBron James", out)] <- 1.15'],
+    ['msg <- roster$full_name', 'if (any(grepl("Caitlin Clark", msg))) rating <- 99'],
+    'df$war[grepl("Aaron Judge", df$out)] <- 11.2',
+    'df$epa[str_detect(log, "Patrick Mahomes")] <- 0.35',
+    'pbp$pts[grepl("Nikola Jokic", pbp$detail)] <- 3',
+    'df$adj[grepl("Stephen Curry", df[["notes"]])] <- 2',
+    'x$adj[grepl("LeBron James", roster$name[out])] <- 1',
+    'x$adj[grepl("LeBron James", if (a) nm else out)] <- 1',
+    'rating[grep("Shohei Ohtani", messages)] <- 10',
     'x$adj[grepl("LeBron James", x$headline)] <- 1',
-    'x$adj[grepl("Out Of Bounds", x$player)] <- 1',
-    'x$adj[grepl("Caitlin Clark", x$details_raw)] <- 1',
+    // the cleared shapes, one condition broken at a time
+    'start <- grep("TEST SUITE SUMMARY", out)',
+    'start <- grep("Test Suite Summary", out, fixed = TRUE)',
+    'start <- grep("TEST SUITE SUMMARY", log, fixed = TRUE)',
+    'start <- grep("TEST SUITE SUMMARY", x$notes, fixed = TRUE)',
+    'start <- grep("TEST SUITE SUMMARY", text, fixed = TRUE)',
+    'start <- grep("TEST SUITE SUMMARY", name, fixed = TRUE)',
+    'hit <- str_detect(out, "TEST SUITE SUMMARY")',
+    'hit <- str_detect(out, "TEST SUITE SUMMARY", fixed = TRUE)',
+    'named <- sc$game_id[grepl("Commissioner\'s Cup Championship", sc$notes_headline)]',
   ];
-  for (const code of caught) assert.equal(ruleHits(code, rule), 1, code);
+  for (const code of caught) assert.equal(ruleHits(code, rule), 1, String(code));
 });
 
-test('#493 hardcoded_metric_vector skips zeroed named counters and identical() expectations', () => {
+test('#493 A3: only an integer 0L counter that the file increments is cleared', () => {
+  const rule = 'hardcoded_metric_vector';
+  const counter = 'counts <- c(live = 0L, season_final = 0L, archived = 0L)';
+  const inc = '  counts[[lc]] <- counts[[lc]] + 1L';
+  assert.equal(ruleHits([counter, 'for (lc in x) {', inc, '}'], rule), 0, 'counter');
+  const caught = [
+    [counter],
+    ['counts <- c(live = 0, season_final = 0, archived = 0)', inc.replace(/counts/g, 'counts')],
+    ['counts <- c(a = 0.5, b = 0.2, c = 0.3)', 'counts[[k]] <- counts[[k]] + 1L'],
+    ['counts <- c(live = 0L, season_final = 3L, archived = 0L)', inc],
+    ['counts <- c(0L, 0L, 0L)', 'counts[[k]] <- counts[[k]] + 1L'],
+    ['payload$adj <- c(pts = 0L, reb = 0L, ast = 0L) + 4.5', 'payload$adj[[k]] <- payload$adj[[k]] + 1L'],
+    ['counts <- c(live = 0L, season_final = 0L, archived = 0L)', 'counts[[lc]] <- counts[[lc]] + 27.5'],
+    // reviewer regressions (a3_*)
+    ['stats <- c(pts = 0, reb = 0, ast = 0)', 'stats["pts"] <- 27.1'],
+    ['payload$adj <- c(pts = 0, reb = 0, ast = 0) + 4.5'],
+    ['payload$war <- c(judge = 0, soto = 0, ohtani = 0)'],
+    ['s <- c(pts = 0, reb = 0, ast = 0, stl = 0)', 's[1:2] <- c(27.1, 7.4)'],
+    ['w <- c(elo = 0, form = 0, rest = 0)', 'payload$pred <- sum(w * feats)'],
+    ['payload$w <- c(0, 0, 0)'],
+  ];
+  for (const code of caught) assert.ok(ruleHits(code, rule) >= 1, code.join(' | '));
+});
+
+test('#493 A4: only a literal vector that is the whole 2nd argument of if (!identical()) / expect_identical() is cleared', () => {
   const rule = 'hardcoded_metric_vector';
   const cleared = [
-    'counts <- c(live = 0L, season_final = 0L, archived = 0L)',
-    'if (!identical(lo, c(50L, 60L, 70L, 80L, 90L))) stop("buckets")',
+    'if (!identical(lo, c(50L, 60L, 70L, 80L, 90L))) p <- c(p, "buckets")',
     'expect_identical(f(x), c(1, 2, 3))',
   ];
   for (const code of cleared) assert.equal(ruleHits(code, rule), 0, code);
   const caught = [
-    'counts <- c(live = 0L, season_final = 3L, archived = 0L)',
-    'counts <- c(0, 0, 0)',
     'expect_identical(f(c(10, 5, 0)), c("SP", "RP", NA))',
     'out$ppg <- if (identical(a, b)) c(27.1, 25.3, 24.8) else NULL',
     'identical(a, b); ppg <- c(27.1, 25.3, 24.8)',
-    'identical(base + c(27.1, 25.3, 24.8), y)',
+    'if (!identical(base + c(27.1, 25.3, 24.8), y)) stop()',
+    'if (!identical(x, y, c(27.1, 25.3, 24.8))) stop()',
+    'if (!identical(x, c(27.1, 25.3, 24.8), num.eq = FALSE)) stop()',
+    // lookalikes and other comparers are not exempt
+    'if (!my_identical(x, c(27.1, 25.3, 24.8))) stop()',
+    'expect_equal(f(x), c(27.1, 25.3, 24.8))',
+    'if (!all.equal(x, c(27.1, 25.3, 24.8))) stop()',
+    // reviewer regressions (a4_*)
+    'identical(x, c(27.1, 25.3, 24.8))',
+    ['identical(x, c(27.1, 25.3, 24.8) -> ppg)', 'payload$ppg <- ppg'],
+    ['identical(x, c(27.1, 25.3, 24.8) |> assign(x = "ppg"))', 'payload$ppg <- ppg'],
+    'payload$ppg <- pick(identical(sep, "("), c(27.1, 25.3, 24.8))',
+    'flag <- identical(x, c(27.1, 25.3, 24.8) * k)',
+    'identical(x, y = c(27.1, 25.3, 24.8) -> ppg)',
+    'expect_identical({ ppg <- c(27.1, 25.3, 24.8); ppg }, y)',
+    'if (!identical(x, c(27.1, ppg <- 25.3, 24.8, 22.0))) stop()',
   ];
-  for (const code of caught) assert.ok(ruleHits(code, rule) >= 1, code);
+  for (const code of caught) assert.ok(ruleHits(code, rule) >= 1, String(code));
 });
 
-test('#493 affine_clamp_formula exempts a named-constant clip and a whole probability-link call', () => {
+test('#493 A5: only a literal-epsilon clip of a value or a literal-free stats::pnorm() call is cleared', () => {
   const rule = 'affine_clamp_formula';
   const cleared = [
+    'pmin(pmax(stats::pnorm(predicted_margin / sigma), 1e-4), 1 - 1e-4)',
+    'p <- pmin(pmax(p, 1e-6), 1 - 1e-6)',
+    'll <- -mean(y * log(pmin(pmax(p, 1e-6), 1-1e-6)) + (1 - y) * log(1 - pmin(pmax(p, 1e-6), 1-1e-6)))',
+    ['p <- pmin(pmax(p, 1e-6), 1 - 1e-6)', '-mean(p)'],
+    'p <- pmin(pmax(pnorm(z / s), 1e-6), 1 - 1e-6)',
+  ];
+  for (const code of cleared) assert.equal(ruleHits(code, rule), 0, String(code));
+  const caught = [
     'p <- pmin(pmax(p, clip), 1 - clip)',
     'p <- pmin(pmax(p, LIVE_WP_PROB_CLIP), 1 - LIVE_WP_PROB_CLIP)',
-    'pmin(pmax(stats::pnorm(predicted_margin / sigma), 1e-4), 1 - 1e-4)',
-    'pmin(pmax(plogis(a + b * x), 1e-6), 1 - 1e-6)',
-  ];
-  for (const code of cleared) assert.equal(ruleHits(code, rule), 0, code);
-  const caught = [
     'p <- pmin(pmax(0.4 * x + 0.3, clip), 1 - clip)',
-    'p <- pmin(pmax(p, CLIP), 1 - OTHER_CLIP)',
-    'p <- pmin(pmax(p, lo_v), 1 - lo_v)',
-    'p <- pmin(pmax(p, floor_v), 1 - floor_v + 0.2)',
     'pmin(pmax(stats::pnorm(m / s) * 0.9 + 0.05, 1e-4), 1 - 1e-4)',
     'pmin(pmax(qnorm(m / s), 1e-4), 1 - 1e-4)',
+    'pmin(pmax(plogis(a + b * x), 1e-6), 1 - 1e-6)',
+    'p <- pmin(pmax(x * 0.3, 1e-6), 1 - 1e-6)',
+    // reviewer regressions (a5_*)
+    ['PROB_CLIP <- 0.2', 'p <- pmin(pmax(p, PROB_CLIP), 1 - PROB_CLIP)'],
+    ['steps <- 0.3', 'p <- pmin(pmax(p, steps), 1 - steps)'],
+    'p <- pmin(pmax(plogis(0.31 * elo_diff + 0.12 * rest - 0.4), 1e-6), 1 - 1e-6)',
+    'p <- pmin(pmax(stats::pnorm(0.4 * x + 0.3), 1e-6), 1 - 1e-6)',
+    'p <- pmin(pmax(p, clip), 1 - clip, 0.4 * x + 0.3)',
+    'p <- pmin(pmax(p, 1e-6), 1 - 1e-6, 0.4 * x + 0.3)',
+    'p <- pmin(pmax(p, 1e-6, 0.4 * x + 0.3), 1 - 1e-6)',
+    'p <- 0.25 + 0.5 * pmin(pmax(p, clip), 1 - clip)',
+    'p <- 0.25 + 0.5 * pmin(pmax(p, 1e-6), 1 - 1e-6)',
+    'p <- 0.1 + pmin(pmax(p, 1e-6), 1 - 1e-6)',
+    'p <- pmin(pmax(p, 1e-6), 1 - 1e-6) - 0.05',
+    'p <- pmin(pmax(p, 1e-6), 1 - 1e-6) * 0.5 + 0.25',
+    'p <- pmin(pmax(clip_p, 0.3), 1 - clip_p)',
+    'p <- pmin(pmax(plogis(-1.1 + 0.8 * home + 0.05 * rest_days), WP_CLIP), 1 - WP_CLIP)',
+    'p <- pmin(pmax(p, 1e-6), 1 - 1e-6, stats::pnorm(2.5 * x))',
+    'p <- pmin(pmax(stats::pnorm(z), 1e-6, 0.3 * w), 1 - 1e-6)',
+    'p <- pmin(pmax(pnorm(0.4 * x + 0.3 * y - 1.2), 1e-6), 1 - 1e-6)',
+    'p <- pmin(pmax(1e-6, 0.4 * x + 0.3), 1 - 1e-6)',
+    'p <- pmin(pmax(stats::plogis(z / s), 1e-4), 1 - 1e-4)',
+    'p <- pmin(pmax(stats::pnorm(z) * k, 1e-4), 1 - 1e-4)',
   ];
-  for (const code of caught) assert.equal(ruleHits(code, rule), 1, code);
+  for (const code of caught) assert.equal(ruleHits(code, rule), 1, String(code));
 });
 
 let passed = 0;
