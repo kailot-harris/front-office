@@ -71,7 +71,8 @@ RUN_TESTS_DIR <- c(
   # tools/commit_history.R: history committed apart from the publish (throwaway git repos).
   "tests/test_commit_history.R",
   # WNBA#385: R/atomic_write.R and its call sites (temp folders only).
-  "tests/test_atomic_write.R"
+  "tests/test_atomic_write.R",
+  "tests/test_home_advantage.R"   # WNBA#398 home advantage study helpers
 )
 
 # Deliberately not run, and why. Every entry here is a measured reason, not a

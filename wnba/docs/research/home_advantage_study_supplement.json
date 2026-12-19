@@ -1,0 +1,308 @@
+{
+  "note": "supplement for the PR 400 review; the holdout stage was not re-run",
+  "data_files": [
+    {
+      "file": "data/box_scores_cache.rds",
+      "bytes": 221650,
+      "md5": "82aa324563683e2494e4dfc32c15b305"
+    },
+    {
+      "file": "cache/wnba_schedule_cache.rds",
+      "bytes": 6542,
+      "md5": "172c19f693d35b8f0c7b1ef70878e2a0"
+    },
+    {
+      "file": "cache/prediction_accuracy_log.rds",
+      "bytes": 4120,
+      "md5": "057c126fd6e1c7eb8e5d71836c667a90"
+    }
+  ],
+  "reconcile_config_comment": {
+    "seasons": [2019, 2021, 2022, 2023],
+    "rated_games_without_cup_finals": 828,
+    "mean": 2.2335,
+    "se": 0.473,
+    "rated_games_with_cup_finals": 831,
+    "mean_with_cup_finals": 2.2003
+  },
+  "equal_teams_home_win_probability": 0.5681,
+  "rolling_window": {
+    "config_value": 12,
+    "games_averaged_at_most": 13
+  },
+  "no_pregame_rating": [
+    {
+      "season": 2019,
+      "games": 6
+    },
+    {
+      "season": 2020,
+      "games": 6
+    },
+    {
+      "season": 2021,
+      "games": 6
+    },
+    {
+      "season": 2022,
+      "games": 6
+    },
+    {
+      "season": 2023,
+      "games": 6
+    },
+    {
+      "season": 2024,
+      "games": 6
+    },
+    {
+      "season": 2025,
+      "games": 7
+    },
+    {
+      "season": 2026,
+      "games": 8
+    }
+  ],
+  "part3_fit": {
+    "period": "fit",
+    "curve": [
+      {
+        "n_per_half": 3,
+        "team_seasons": 60,
+        "r": -0.1015,
+        "r_lo": -0.3569,
+        "r_hi": 0.1667,
+        "n_blocks": 60,
+        "reported": true
+      },
+      {
+        "n_per_half": 4,
+        "team_seasons": 60,
+        "r": -0.007,
+        "r_lo": -0.2799,
+        "r_hi": 0.2508,
+        "n_blocks": 60,
+        "reported": true
+      },
+      {
+        "n_per_half": 5,
+        "team_seasons": 60,
+        "r": -0.0437,
+        "r_lo": -0.3205,
+        "r_hi": 0.2665,
+        "n_blocks": 60,
+        "reported": true
+      },
+      {
+        "n_per_half": 6,
+        "team_seasons": 60,
+        "r": 0.1245,
+        "r_lo": -0.1509,
+        "r_hi": 0.3936,
+        "n_blocks": 60,
+        "reported": true
+      },
+      {
+        "n_per_half": 7,
+        "team_seasons": 60,
+        "r": 0.1093,
+        "r_lo": -0.1558,
+        "r_hi": 0.3669,
+        "n_blocks": 60,
+        "reported": true
+      },
+      {
+        "n_per_half": 8,
+        "team_seasons": 48,
+        "r": 0.1751,
+        "r_lo": -0.1855,
+        "r_hi": 0.5191,
+        "n_blocks": 60,
+        "reported": true
+      }
+    ],
+    "team_seasons": 60,
+    "variance_observed": 28.8784,
+    "variance_chance": 20.6185,
+    "share_not_chance": 0.286
+  },
+  "part3_holdout": {
+    "period": "holdout",
+    "curve": [
+      {
+        "n_per_half": 3,
+        "team_seasons": 28,
+        "r": null,
+        "reported": false
+      },
+      {
+        "n_per_half": 4,
+        "team_seasons": 28,
+        "r": null,
+        "reported": false
+      },
+      {
+        "n_per_half": 5,
+        "team_seasons": 28,
+        "r": null,
+        "reported": false
+      },
+      {
+        "n_per_half": 6,
+        "team_seasons": 28,
+        "r": null,
+        "reported": false
+      },
+      {
+        "n_per_half": 7,
+        "team_seasons": 28,
+        "r": null,
+        "reported": false
+      },
+      {
+        "n_per_half": 8,
+        "team_seasons": 28,
+        "r": null,
+        "reported": false
+      }
+    ],
+    "team_seasons": 28,
+    "variance_observed": 17.2476,
+    "variance_chance": 19.1639,
+    "share_not_chance": 0
+  },
+  "cup_final_check": [
+    {
+      "season": 2021,
+      "game_id": "401353913",
+      "date": "2021-08-12",
+      "league_games_that_day": 1,
+      "days_since_previous_league_game": 32,
+      "days_to_next_league_game": 3,
+      "finalists_games": [33, 33],
+      "usual_games": 32,
+      "meetings": 3,
+      "id_distance_from_median": 33252,
+      "next_largest_meeting_id_distance": 71,
+      "venue": "not in the cache"
+    },
+    {
+      "season": 2022,
+      "game_id": "401430112",
+      "date": "2022-07-26",
+      "league_games_that_day": 1,
+      "days_since_previous_league_game": 2,
+      "days_to_next_league_game": 2,
+      "finalists_games": [37, 37],
+      "usual_games": 36,
+      "meetings": 4,
+      "id_distance_from_median": 38354,
+      "next_largest_meeting_id_distance": 96,
+      "venue": "not in the cache"
+    },
+    {
+      "season": 2023,
+      "game_id": "401507376",
+      "date": "2023-08-15",
+      "league_games_that_day": 1,
+      "days_since_previous_league_game": 2,
+      "days_to_next_league_game": 2,
+      "finalists_games": [41, 41],
+      "usual_games": 40,
+      "meetings": 5,
+      "id_distance_from_median": 125,
+      "next_largest_meeting_id_distance": 87,
+      "venue": "not in the cache"
+    },
+    {
+      "season": 2024,
+      "game_id": "401677672",
+      "date": "2024-06-25",
+      "league_games_that_day": 1,
+      "days_since_previous_league_game": 2,
+      "days_to_next_league_game": 2,
+      "finalists_games": [41, 41],
+      "usual_games": 40,
+      "meetings": 4,
+      "id_distance_from_median": 57334,
+      "next_largest_meeting_id_distance": 104,
+      "venue": "not in the cache"
+    },
+    {
+      "season": 2025,
+      "game_id": "401736430",
+      "date": "2025-07-01",
+      "league_games_that_day": 1,
+      "days_since_previous_league_game": 2,
+      "days_to_next_league_game": 2,
+      "finalists_games": [45, 45],
+      "usual_games": 44,
+      "meetings": 4,
+      "id_distance_from_median": 175,
+      "next_largest_meeting_id_distance": 134,
+      "venue": "not in the cache"
+    },
+    {
+      "season": 2026,
+      "game_id": "401857321",
+      "date": "2026-06-30",
+      "league_games_that_day": 1,
+      "days_since_previous_league_game": 2,
+      "days_to_next_league_game": 2,
+      "finalists_games": [45, 45],
+      "usual_games": 44,
+      "meetings": 4,
+      "id_distance_from_median": 266,
+      "next_largest_meeting_id_distance": 73,
+      "venue": "not in the cache"
+    }
+  ],
+  "teams_per_season": [
+    {
+      "season": 2019,
+      "teams": 12,
+      "team_list": ["ATL", "CHI", "CON", "DAL", "IND", "LA", "LV", "MIN", "NY", "PHX", "SEA", "WSH"]
+    },
+    {
+      "season": 2020,
+      "teams": 12,
+      "team_list": ["ATL", "CHI", "CON", "DAL", "IND", "LA", "LV", "MIN", "NY", "PHX", "SEA", "WSH"]
+    },
+    {
+      "season": 2021,
+      "teams": 12,
+      "team_list": ["ATL", "CHI", "CON", "DAL", "IND", "LA", "LV", "MIN", "NY", "PHX", "SEA", "WSH"]
+    },
+    {
+      "season": 2022,
+      "teams": 12,
+      "team_list": ["ATL", "CHI", "CON", "DAL", "IND", "LA", "LV", "MIN", "NY", "PHX", "SEA", "WSH"]
+    },
+    {
+      "season": 2023,
+      "teams": 12,
+      "team_list": ["ATL", "CHI", "CON", "DAL", "IND", "LA", "LV", "MIN", "NY", "PHX", "SEA", "WSH"]
+    },
+    {
+      "season": 2024,
+      "teams": 12,
+      "team_list": ["ATL", "CHI", "CON", "DAL", "IND", "LA", "LV", "MIN", "NY", "PHX", "SEA", "WSH"]
+    },
+    {
+      "season": 2025,
+      "teams": 13,
+      "team_list": ["ATL", "CHI", "CON", "DAL", "GS", "IND", "LA", "LV", "MIN", "NY", "PHX", "SEA", "WSH"]
+    },
+    {
+      "season": 2026,
+      "teams": 15,
+      "team_list": ["ATL", "CHI", "CON", "DAL", "GS", "IND", "LA", "LV", "MIN", "NY", "PHX", "POR", "SEA", "TOR", "WSH"]
+    }
+  ],
+  "postseason_without_2020": {
+    "games": 145,
+    "home_wins": 96,
+    "home_share": 0.6621
+  }
+}
