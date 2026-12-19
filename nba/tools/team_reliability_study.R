@@ -26,7 +26,7 @@ STUDY_ROOT <- local({
 setwd(STUDY_ROOT)
 
 suppressPackageStartupMessages({
-  library(hoopR)
+  if (!requireNamespace("hoopR", quietly = TRUE)) stop("tools/team_reliability_study.R needs the hoopR package (research tool, run by hand).")
   library(jsonlite)
 })
 

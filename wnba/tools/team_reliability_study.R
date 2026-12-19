@@ -22,7 +22,7 @@ STUDY_ROOT <- local({
 setwd(STUDY_ROOT)
 
 suppressPackageStartupMessages({
-  library(wehoop)
+  if (!requireNamespace("wehoop", quietly = TRUE)) stop("tools/team_reliability_study.R needs the wehoop package (research tool, run by hand).")
   library(jsonlite)
 })
 
