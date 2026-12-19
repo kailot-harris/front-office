@@ -571,6 +571,120 @@
       "rule": "unreviewed_rng",
       "pattern": "^(?:sample\\.int\\(nrow\\((st|pairs|ts)\\), nrow\\(\\1\\), TRUE\\)|sample\\(ub, length\\(ub\\), TRUE\\))$",
       "justification": "Same bootstrap resampling as the study script, each after set.seed(SEED) with SEED fixed at 439; draws only reorder real games; writes docs/research/home_advantage_amendment.json (front-office#493)."
+    },
+    {
+      "file": "nba/tools/q13_forecast_study.R",
+      "rule": "unreviewed_rng",
+      "pattern": "sample\\.int\\(nU, nU, TRUE\\)",
+      "justification": "Seeded (set.seed(SEED), seed 559) bootstrap of team units, 1,000 resamples, for the 95% interval of the reliability constant k in the fit phase; the script writes only cache/q13/ and docs/research/q13_forecast_* (kailot-harris/NBA_analytics#559)."
+    },
+    {
+      "file": "nba/tools/q13_forecast_study.R",
+      "rule": "unreviewed_rng",
+      "pattern": "sample\\(nrow\\(tg\\), 600\\)",
+      "justification": "Seeded draw of 600 team-games for look-ahead test 1, which recomputes their ratings the slow way and compares; only the check result is recorded, the script writes only cache/q13/ and docs/research/q13_forecast_* (kailot-harris/NBA_analytics#559)."
+    },
+    {
+      "file": "nba/tools/q13_forecast_study.R",
+      "rule": "unreviewed_rng",
+      "pattern": "runif\\(sum\\(late\\), 0\\.2, 3\\)",
+      "justification": "Look-ahead test 2 in the fit phase: scrambles every sum after each season's median date to show earlier ratings do not move; the script writes only cache/q13/ and docs/research/q13_forecast_* (kailot-harris/NBA_analytics#559)."
+    },
+    {
+      "file": "nba/tools/prior_season_study.R",
+      "rule": "unreviewed_rng",
+      "pattern": "sample\\(frs, length\\(frs\\), TRUE\\)",
+      "justification": "Seeded (set.seed(SEED), seed 563) bootstrap over franchises for the season-to-season correlation curve's interval; the script writes only cache/ps563/ and docs/research/prior_season_* (kailot-harris/NBA_analytics#563)."
+    },
+    {
+      "file": "nba/tools/prior_season_study.R",
+      "rule": "unreviewed_rng",
+      "pattern": "sample\\(which\\(tg\\$season %in% FIT\\), 600\\)",
+      "justification": "Seeded draw of 600 fit-season team-games for look-ahead test 1 (slow recompute compared with the fast ratings); the script writes only cache/ps563/ and docs/research/prior_season_* (kailot-harris/NBA_analytics#563)."
+    },
+    {
+      "file": "nba/tools/prior_season_study.R",
+      "rule": "unreviewed_rng",
+      "pattern": "runif\\(sum\\(late\\), 0\\.2, 3\\) \\+ 1",
+      "justification": "Look-ahead test 2: random values replace one test season's sums after its median date to show earlier forecasts do not move; the script writes only cache/ps563/ and docs/research/prior_season_* (kailot-harris/NBA_analytics#563)."
+    },
+    {
+      "file": "nba/tools/prior_season_study.R",
+      "rule": "unreviewed_rng",
+      "pattern": "sample\\(which\\(g\\$season_type == 2L & g\\$has_prior",
+      "justification": "Seeded pick of one regular-season holdout game as the write-up's worked example, saved in docs/research/prior_season_holdout_results.json; the script writes only cache/ps563/ and docs/research/prior_season_* (kailot-harris/NBA_analytics#563)."
+    },
+    {
+      "file": "nba/tools/prior_season_study.R",
+      "rule": "hardcoded_metric_vector",
+      "pattern": "WARMUP <- c\\(2006L, 2013L, 2017L\\)",
+      "justification": "Season list: the warm-up seasons loaded only as previous seasons or Elo warm-up and never scored, checked not to overlap the fit list; the script writes only cache/ps563/ and docs/research/prior_season_* (kailot-harris/NBA_analytics#563)."
+    },
+    {
+      "file": "nba/tools/prior_season_study.R",
+      "rule": "hardcoded_metric_vector",
+      "pattern": "c\\(0\\.5, log\\(10\\), 0\\.4, 0\\.1\\)",
+      "justification": "First optimiser start point (rho, log m and two link terms) for fitting the prior-season model, inside the search bounds; the script writes only cache/ps563/ and docs/research/prior_season_* (kailot-harris/NBA_analytics#563)."
+    },
+    {
+      "file": "nba/tools/prior_season_study.R",
+      "rule": "hardcoded_metric_vector",
+      "pattern": "c\\(0\\.9, log\\(30\\), 0\\.4, 0\\.1\\)",
+      "justification": "Second optimiser start point for the same prior-season fit, so the fit is tried from two places and the better one kept; the script writes only cache/ps563/ and docs/research/prior_season_* (kailot-harris/NBA_analytics#563)."
+    },
+    {
+      "file": "nba/tools/prior_season_study.R",
+      "rule": "hardcoded_metric_vector",
+      "pattern": "optim\\(c\\(20, 60, 0\\.25\\)",
+      "justification": "Optimiser start point (K, home term, pull between seasons) for the plain Elo comparison model, within BOUNDS; the script writes only cache/ps563/ and docs/research/prior_season_* (kailot-harris/NBA_analytics#563)."
+    },
+    {
+      "file": "nba/tools/prior_season_study.R",
+      "rule": "hardcoded_metric_vector",
+      "pattern": "missing = c\\(2015L, 2016L, 2020L\\)",
+      "justification": "Season list recorded in the rules file: seasons with no team-game table (2020 dropped by rule), written as a fact, not used as data; the script writes only cache/ps563/ and docs/research/prior_season_* (kailot-harris/NBA_analytics#563)."
+    },
+    {
+      "file": "nba/tools/prior_season_study.R",
+      "rule": "hardcoded_metric_vector",
+      "pattern": "c\\(-1, 4, 9, 19, 29, 39, 59, 100\\)",
+      "justification": "Bin edges for the games-played table (0-4, 5-9, ... 60+ games) in the fit results, labels on the same line; the script writes only cache/ps563/ and docs/research/prior_season_* (kailot-harris/NBA_analytics#563)."
+    },
+    {
+      "file": "nba/tools/absence_forecast_study.R",
+      "rule": "unreviewed_rng",
+      "pattern": "sample\\(ids, HAND_N\\)",
+      "justification": "Seeded (set.seed(SEED), seed 569) pick of regular-season games for the manual hand-check list, docs/research/absence_forecast_handcheck_list.csv; the script writes only cache/absence/ and docs/research/absence_forecast_* (kailot-harris/NBA_analytics#569)."
+    },
+    {
+      "file": "nba/tools/absence_forecast_study.R",
+      "rule": "unreviewed_rng",
+      "pattern": "sample\\(which\\(!ab\\$tg\\$early\\), 300\\)",
+      "justification": "Seeded draw of 300 team-games for look-ahead test 1 (slow recompute of missing-player shares compared with the fast ones); the script writes only cache/absence/ and docs/research/absence_forecast_* (kailot-harris/NBA_analytics#569)."
+    },
+    {
+      "file": "nba/tools/absence_forecast_study.R",
+      "rule": "unreviewed_rng",
+      "pattern": "secs\\[late\\] \\* runif\\(sum\\(late\\), 0\\.2, 3\\)",
+      "justification": "Look-ahead test 2: seeded random minutes replace every player-game after each season's median date, to show earlier absences do not move; the script writes only cache/absence/ and docs/research/absence_forecast_* (kailot-harris/NBA_analytics#569)."
+    },
+    {
+      "file": "nba/tools/absence_forecast_study.R",
+      "rule": "unreviewed_rng",
+      "pattern": "rnorm\\(sum\\(late\\), 0, 10\\)",
+      "justification": "Look-ahead test 2, same line: seeded random plus-minus noise added after each season's median date, same check as the minutes scramble; the script writes only cache/absence/ and docs/research/absence_forecast_* (kailot-harris/NBA_analytics#569)."
+    },
+    {
+      "file": "nba/tools/absence_forecast_study.R",
+      "rule": "hardcoded_metric_vector",
+      "pattern": "quantile\\(side\\[side > 0\\], c\\(\\.25, \\.5, \\.75\\)\\)",
+      "justification": "Quartile probabilities (25th, 50th, 75th) for the descriptive missing-share summary in the rules file; the script writes only cache/absence/ and docs/research/absence_forecast_* (kailot-harris/NBA_analytics#569)."
+    },
+    {
+      "file": "mlb/tools/home_advantage_study.R",
+      "rule": "unreviewed_rng",
+      "pattern": "sample\\.int\\(nrow\\(hv\\), nrow\\(hv\\), TRUE\\)",
+      "justification": "Seeded (set.seed(seed + n)) bootstrap of split-half correlations for each half size, for their 95% interval; the script writes only docs/research/home_advantage_study_results.json and docs/research/home_advantage_study_games.csv (kailot-harris/MLB-Analytics#307)."
     }
   ],
   "exclusions": [

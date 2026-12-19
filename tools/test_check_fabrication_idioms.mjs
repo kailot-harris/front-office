@@ -13,7 +13,7 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -654,6 +654,83 @@ test('#493 A5: only a literal-epsilon clip of a value or a literal-free stats::p
     'p <- pmin(pmax(stats::pnorm(z) * k, 1e-4), 1 - 1e-4)',
   ];
   for (const code of caught) assert.equal(ruleHits(code, rule), 1, String(code));
+});
+
+// ---- kailot-harris/front-office#502: allow-list entries for research study scripts ----
+// These study scripts write only research output, so each of their entries must say
+// what the flagged line feeds and that the script writes only under docs/research/
+// (and its own cache). A reason left empty, generic or copied from another entry is
+// refused here. Study entries made before kailot-harris/front-office#502 keep their
+// own wording; add a study script here when its entries are written.
+const STUDY_FILES = new Set([
+  'nba/tools/q13_forecast_study.R',
+  'nba/tools/prior_season_study.R',
+  'nba/tools/absence_forecast_study.R',
+  'mlb/tools/home_advantage_study.R',
+]);
+const STUDY_FILE_RE = { test: (file) => STUDY_FILES.has(file) };
+const GENERIC_REASONS = /^(research( only)?|research study|study script|not published|reviewed|safe|ok|n\/a)\.?$/i;
+
+function studyEntryProblems(entries) {
+  const problems = [];
+  const seen = new Map();
+  for (const e of entries) {
+    const why = typeof e.justification === 'string' ? e.justification.trim() : '';
+    if (seen.has(why)) seen.get(why).push(e.file); else seen.set(why, [e.file]);
+    if (!STUDY_FILE_RE.test(e.file)) continue;
+    if (why.length < 60) problems.push(`${e.file} [${e.pattern}]: reason shorter than 60 characters`);
+    if (GENERIC_REASONS.test(why)) problems.push(`${e.file} [${e.pattern}]: generic reason`);
+    if (!/docs\/research\//.test(why)) problems.push(`${e.file} [${e.pattern}]: reason does not say the script writes only under docs/research/`);
+  }
+  for (const e of entries) {
+    if (!STUDY_FILE_RE.test(e.file)) continue;
+    if (seen.get(e.justification.trim()).length > 1) problems.push(`${e.file} [${e.pattern}]: reason reused by another entry`);
+  }
+  return problems;
+}
+
+test('kailot-harris/front-office#502: every study-script entry has its own specific reason', () => {
+  const entries = JSON.parse(readFileSync(REAL_ALLOWLIST, 'utf8')).entries;
+  assert.ok(entries.filter((e) => STUDY_FILE_RE.test(e.file)).length >= 19, 'the study entries are present');
+  assert.deepEqual(studyEntryProblems(entries), []);
+});
+
+test('kailot-harris/front-office#502: an empty, generic or copied study reason is refused', () => {
+  const entries = JSON.parse(readFileSync(REAL_ALLOWLIST, 'utf8')).entries;
+  const study = entries.findIndex((e) => STUDY_FILE_RE.test(e.file));
+  const other = entries.findIndex((e) => !STUDY_FILE_RE.test(e.file));
+  const withReason = (why) => entries.map((e, i) => (i === study ? { ...e, justification: why } : e));
+  assert.match(studyEntryProblems(withReason('Research only.')).join('\n'), /generic reason/);
+  assert.match(studyEntryProblems(withReason('Seeded bootstrap for an interval, never published data.')).join('\n'), /shorter than 60|docs\/research/);
+  assert.match(studyEntryProblems(withReason(entries[other].justification)).join('\n'), /reused by another entry/);
+  // an empty reason never loads at all
+  withTempWorkspace({}, (root, allowPath) => {
+    assert.throws(() => guard.loadAllowlist(allowPath), /justification/);
+  }, JSON.stringify({ entries: [{ ...entries[study], justification: '' }] }));
+});
+
+test('kailot-harris/front-office#502: study entries clear only their own lines', () => {
+  const study = [
+    'library(jsonlite)',
+    'LEDGER_PATH <- file.path("..", "..", "web", "public", "data", "forecast_ledger.json")',
+    'SEED <- 559L',
+    'set.seed(SEED)',
+    'bk <- replicate(1000, { i <- sample.int(nU, nU, TRUE); i })',
+    'samp <- sample(nrow(tg), 600)',
+    'for (cl in sum_cols) tg2[[cl]][late] <- tg2[[cl]][late] * runif(sum(late), 0.2, 3) + 1',
+    'saveRDS(samp, file.path("cache", "q13", "fit_objects.rds"))',
+  ];
+  const run = (extra) => withTempWorkspace({ 'nba/tools/q13_forecast_study.R': [...study, ...extra].join('\n') + '\n' }, (root) => {
+    const res = runGuard({ rootDir: root, allowlistPath: REAL_ALLOWLIST });
+    extra.length === 0
+      ? assert.equal(res.status, 0, res.output)
+      : (assert.equal(res.status, 1, res.output), assert.match(res.output, /q13_forecast_study\.R:9 \[unreviewed_rng\]/));
+  }, '');
+  run([]);
+  // a new random draw in the same file is not covered by any entry
+  run(['noise <- rnorm(30, 0, 1)']);
+  // an entry is keyed by the flagged text: an edited draw is flagged again
+  run(['samp2 <- sample(nrow(tg), 700)']);
 });
 
 let passed = 0;
