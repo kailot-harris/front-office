@@ -5,7 +5,9 @@ each study fetching for itself. **History comes from Retrosheet, with the
 Chadwick register for player ids.** The MLB Stats API is not a backfill source:
 it is used only for small, owner-approved, per-study requests. Nothing here is
 read by the daily pipeline or the site. Code: `tools/research_store/`. Tests:
-`tests/testthat/test-research-store.R`.
+`tests/testthat/test-research-store.R` and `tests/testthat/test-research-store-core.R`.
+The code is split into a sport-neutral core (`core.R`) and the MLB sport file
+(`store.R`); see section 8.
 
 ## 1. Sources and their terms
 
@@ -277,11 +279,12 @@ rep <- completeness_report(research_store_root(), 2012:2025)
 - **Out of scope:** a drift check against the daily pipeline's cache. The two
   hold different sources for different purposes.
 
-## 8. Other sports (layout and sharing only; nothing built for them here)
+## 8. Core and sport file; other sports (kailot-harris/MLB-Analytics#312)
 
 The owner wants the same store for NBA, NFL and WNBA:
 kailot-harris/NBA_analytics#575, kailot-harris/NFL_analytics#440 and
-kailot-harris/WNBA_analytics#399.
+kailot-harris/WNBA_analytics#399. Their surveys recommended splitting a shared
+core out of `store.R` before any of them is built, and the owner agreed.
 
 - **Layout:** one store root, laid out **sport / source / season**
   (`<store>/<sport>/raw/<source>/<season>/`), with `manifest.csv`, `failed.csv`,
@@ -289,18 +292,111 @@ kailot-harris/WNBA_analytics#399.
 - **Terms first:** each sport's source terms must be read and quoted before any
   design or pilot, as was done here.
 
-`store.R` has two kinds of code:
+### The split
 
-| Sport-neutral (identical in every repo) | MLB-specific |
+| File | Holds |
 |---|---|
-| `research_store_root()`, writer lock, run windows, deadline | `plan_retrosheet()`, `plan_chadwick()`, `plan_statsapi_study()` |
-| manifest, `failed.csv`, `repair_manifest()`, `manifest_done()` | `validate_body()` per source, `RS_ATTRIBUTION` |
-| `http_get_curl()` (host allow-list), `backoff_delay()`, `run_fetch()` | `convert_retrosheet_season()`, `build_register()`, `build_derived_season()` |
-| loader core with provenance, `completeness_report()` shape | what "expected games" means |
+| `tools/research_store/core.R` (sport-neutral, meant to be identical in every repo) | store root and the refusal of git folders; writer lock; manifest, repair, `manifest_done()`; `failed.csv`; `rs_commit()`; `http_get_curl()` with the host allow-list (redirects not followed); backoff, pause and cap limits; run windows and deadline; the paced fetcher `run_fetch()`; seeding's folder checks and copy loop (`rs_seed_source_dir()`, `rs_seed_copy()`); derived-table currency (`rs_input_hashes()`, `rs_disk_hashes()`, `rs_derived_current()`, meta files); the per-study approval check on GitHub (`rs_gh_api()`, `rs_read_request_bytes()`, `rs_approval_line()`, `rs_check_approval_gh()`) |
+| `tools/research_store/store.R` (MLB sport file) | sources `core.R` first; the interface values below; `plan_retrosheet()`, `plan_chadwick()`, `plan_statsapi_study()` and its endpoint rules; `parse_seasons()` (2012-2026); `run_backfill()` (which sources, in which order); `seed_from_local()` (which sources can be seeded); conversion and derived builders; `load_research_store()`, `study_files()`, `completeness_report()` |
 
-Before a second sport is built, split the file into a core file and a sport
-file, and keep the core byte-identical across the four repos with the
-aggregator's existing shared-file drift check (`check_shared_file_drift.mjs`).
+Nothing changed in behaviour: the same public functions with the same
+arguments and defaults, the same `rs_cli()` and flags, the same manifest,
+provenance and failed-list formats, and the same approval line
+(`approve study <study> <64-hex SHA-256>`, hashed and parsed from one read,
+checked through `gh api --hostname github.com`). Core functions that took
+`sport = "mlb"` now take `sport = RS_SPORT`, which the sport file sets to
+`"mlb"`. `tests/testthat/test-research-store-core.R` fails if `core.R` names an
+MLB source, host, endpoint, column or season.
+
+### What a sport file must provide
+
+The core looks these names up when it runs; `rs_check_sport_interface()` (the
+last line of the sport file) stops naming any that are missing
+(`RS_SPORT_INTERFACE` in `core.R`):
+
+| Name | What it is |
+|---|---|
+| `RS_SPORT` | the sport folder under the store root (`"mlb"`) |
+| `RS_SCRIPT_VERSION` | written to every manifest line and derived meta; a new value rebuilds derived tables |
+| `RS_USER_AGENT` | sent with every request |
+| `RS_ALLOWED_HOSTS` | the only hosts `http_get_curl()` contacts |
+| `RS_ATTRIBUTION` | named list: attribution text per source (used for seeded files) |
+| `validate_body(source, body, rel_path)` | `NULL` if the bytes are what that file should be, else the reason; used for fetched and seeded files alike |
+| `rs_attribution(source, body)` | the attribution for a manifest line (may read it from the body) |
+| `rs_not_yet(p, status, this_year)` | `TRUE` when a failure means "not published yet" (recorded, retried, never permanent) |
+| `rs_seed_source_path(src, p)` | where plan row `p` sits in a local copy |
+
+`rs_check_sport_interface()` also checks kinds: the three names that are text
+must be one non-empty string, hosts a non-empty vector of non-empty strings,
+attribution a named list of strings, the rest functions. A wrong kind stops
+the load, before any request.
+
+**A sport file must not redefine any name the core defines** (for example
+`RS_MAX_CAP`, `RS_MIN_PAUSE`, `RS_NO_RUN_WINDOWS`, `RS_APPROVAL_OWNER` or any
+core function); `test-research-store-core.R` fails if `store.R` does. **It must
+call the approval check** (`rs_check_approval_gh()`, or pass it as `approve`)
+for any per-study request: the core does not enforce approval by itself.
+
+`store.R` must be loaded with `source("<path>/store.R")`. It loads the `core.R`
+beside it and stops otherwise (loaded another way, or no `core.R` beside it),
+so it can never pick up another checkout's core.
+
+The wording of a "not published yet" failure is fixed in the core
+(`not available yet (HTTP 404)`, in `failed.csv` and the log) while the rule is
+the sport's `rs_not_yet()`. MLB's `completeness_report()` reads that wording.
+It was left as it is, because changing it would change the failed list and
+the report; a comment in both files names the coupling.
+
+Beyond the interface, a sport file supplies what its CLI (`run_backfill.R`)
+calls: planners returning `data.frame(source, season, rel_path, url, origin)`
+(a planner never fetches), `parse_seasons()`, `run_backfill()`,
+`seed_from_local()`, `build_derived_season()`, `completeness_report()`, and its
+loader. A per-study request flow, if the sport has one, reads the file with
+`rs_read_request_bytes()` and passes `rs_approval_line(study, sha256)` to its
+`approve` function (default `rs_check_approval_gh()`), as `plan_statsapi_study()`
+does.
+
+Notes for the other sports, from their surveys (not verified here):
+- **NFL** (one GitHub host, per-season release assets, some all-season files):
+  `nflreadr` loaders download on their own, so the store must not call them;
+  its planners list the release asset URLs and the core fetches the bytes
+  (`http_get_curl()`), so each file's URL, SHA-256 and time are in the
+  manifest. The validator reads the file as obtained (for `.rds`, `readRDS()`
+  on a temp copy) and checks its columns, rows and season.
+- **GitHub release downloads usually redirect** (survey, general knowledge, not
+  checked). The core treats every 3xx as a permanent failure and follows none.
+  A sport that needs release assets needs an owner-approved redirect rule (for
+  example: follow one redirect, only to hosts in `RS_ALLOWED_HOSTS`). That is a
+  core change, made once and copied to every repo, not a sport-file change.
+- **WNBA:** `wehoop` turns a failed download into an empty table, so a loader
+  call can "succeed" with nothing. Same rule as NFL: fetch the bytes, and the
+  validator refuses a file with zero rows or missing columns.
+- **NBA:** `hoopR` release `.rds` files, the same host family as WNBA; NBA and
+  WNBA planners could be one near-identical table of release tag, file prefix
+  and seasons.
+
+### Proposal (not done): sharing the core with NBA, NFL and WNBA
+
+1. Each sport repo gets a copy of `tools/research_store/core.R`, unchanged,
+   and its own sport file, purity test (its own word list) and CLI.
+2. Add `tools/research_store/core.R` to `SHARED_FILES` in the aggregator's
+   `tools/check_shared_file_drift.mjs`. That check compares plain text of the
+   subtree mirrors after replacing the sport name in any casing, so an R file
+   works: the list already holds `R/gif_duration.R` and
+   `R/media_generated_at.R`. `core.R` names no sport, so the copies must be
+   byte-identical. The check skips a file present in fewer than two sports, so
+   it can be added before the second copy exists.
+3. Add `^(mlb|nba|nfl|wnba)/tools/research_store/core[.]R$` to the path filter
+   in the aggregator's `check-shared-file-drift.yml`; its `--list` self-check
+   (kailot-harris/front-office#446) fails when a listed file is not covered by the filter.
+4. Not the core's test file: `test-research-store-core.R` holds MLB's word list
+   and `MLB_PROJECT_DIR`, so each sport keeps its own.
+5. Follow-up, not in this split: the core could enforce approval itself (for
+   example, `run_fetch()` refusing a per-study plan row without an approval
+   record), instead of trusting each sport file to call the check.
+6. A core change is made in one repo's PR and copied to the other three
+   unchanged; until all four match, the aggregator's drift check fails and
+   names the repos that differ.
 
 ## 9. What needs the owner's permission before any request
 
