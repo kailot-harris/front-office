@@ -12,7 +12,7 @@
 #   default seasons: 2002:2019, 2021:2025 (end years; 2020 bubble left out)
 # ==============================================================================
 
-suppressWarnings(suppressMessages(library(hoopR)))
+if (!requireNamespace("hoopR", quietly = TRUE)) stop("tools/fourth_quarter_download.R needs the hoopR package (research tool, run by hand).")
 
 OUT_DIR <- file.path("cache", "q4")
 dir.create(OUT_DIR, recursive = TRUE, showWarnings = FALSE)

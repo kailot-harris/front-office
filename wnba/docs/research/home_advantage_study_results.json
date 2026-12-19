@@ -1,0 +1,1918 @@
+{
+  "settings": {
+    "issue": 398,
+    "dry_rehearsal": false,
+    "seed": 398,
+    "skill": "stat-study v1.2",
+    "production_home_term_points": 2.4,
+    "margin_sigma": 14,
+    "rolling_window": 12,
+    "fit_seasons": [
+      2019,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "holdout_seasons": [
+      2025,
+      2026
+    ],
+    "bubble_season_left_out": 2020,
+    "h_grid": [
+      0,
+      6,
+      0.05
+    ],
+    "k_grid": [
+      0.002,
+      0.005,
+      0.01,
+      0.02,
+      0.05
+    ],
+    "n_boot_descriptive": 1000,
+    "n_boot_predictive": 2000,
+    "interval": "95% percentile block bootstrap; blocks: game, season-week (Monday start), home team-season",
+    "data": "data/box_scores_cache.rds (CACHE_TEAM_BOX), season_type 2 regular season, 3 postseason"
+  },
+  "audit": {
+    "rows_in": 4012,
+    "per_season": [
+      {
+        "season": 2019,
+        "rows": 440,
+        "regular_rows": 408,
+        "postseason_rows": 32,
+        "other_type_rows": 0,
+        "missing": {
+          "team_score": 0,
+          "opponent_team_score": 0,
+          "team_home_away": 0,
+          "game_date": 0,
+          "team_winner": 0
+        },
+        "duplicate_game_team_rows": 0,
+        "teams": 12
+      },
+      {
+        "season": 2020,
+        "rows": 294,
+        "regular_rows": 264,
+        "postseason_rows": 30,
+        "other_type_rows": 0,
+        "missing": {
+          "team_score": 0,
+          "opponent_team_score": 0,
+          "team_home_away": 0,
+          "game_date": 0,
+          "team_winner": 0
+        },
+        "duplicate_game_team_rows": 0,
+        "teams": 12
+      },
+      {
+        "season": 2021,
+        "rows": 420,
+        "regular_rows": 386,
+        "postseason_rows": 34,
+        "other_type_rows": 0,
+        "missing": {
+          "team_score": 0,
+          "opponent_team_score": 0,
+          "team_home_away": 0,
+          "game_date": 0,
+          "team_winner": 0
+        },
+        "duplicate_game_team_rows": 0,
+        "teams": 12
+      },
+      {
+        "season": 2022,
+        "rows": 480,
+        "regular_rows": 434,
+        "postseason_rows": 46,
+        "other_type_rows": 0,
+        "missing": {
+          "team_score": 0,
+          "opponent_team_score": 0,
+          "team_home_away": 0,
+          "game_date": 0,
+          "team_winner": 0
+        },
+        "duplicate_game_team_rows": 0,
+        "teams": 12
+      },
+      {
+        "season": 2023,
+        "rows": 522,
+        "regular_rows": 482,
+        "postseason_rows": 40,
+        "other_type_rows": 0,
+        "missing": {
+          "team_score": 0,
+          "opponent_team_score": 0,
+          "team_home_away": 0,
+          "game_date": 0,
+          "team_winner": 0
+        },
+        "duplicate_game_team_rows": 0,
+        "teams": 12
+      },
+      {
+        "season": 2024,
+        "rows": 526,
+        "regular_rows": 482,
+        "postseason_rows": 44,
+        "other_type_rows": 0,
+        "missing": {
+          "team_score": 0,
+          "opponent_team_score": 0,
+          "team_home_away": 0,
+          "game_date": 0,
+          "team_winner": 0
+        },
+        "duplicate_game_team_rows": 0,
+        "teams": 12
+      },
+      {
+        "season": 2025,
+        "rows": 622,
+        "regular_rows": 574,
+        "postseason_rows": 48,
+        "other_type_rows": 0,
+        "missing": {
+          "team_score": 0,
+          "opponent_team_score": 0,
+          "team_home_away": 0,
+          "game_date": 0,
+          "team_winner": 0
+        },
+        "duplicate_game_team_rows": 0,
+        "teams": 13
+      },
+      {
+        "season": 2026,
+        "rows": 708,
+        "regular_rows": 662,
+        "postseason_rows": 46,
+        "other_type_rows": 0,
+        "missing": {
+          "team_score": 0,
+          "opponent_team_score": 0,
+          "team_home_away": 0,
+          "game_date": 0,
+          "team_winner": 0
+        },
+        "duplicate_game_team_rows": 0,
+        "teams": 15
+      }
+    ],
+    "winner_flag_disagreements": 0,
+    "tied_games": 0,
+    "cup_rule_unresolved_seasons": [],
+    "cup_finals": {
+      "schedule_file_found": true,
+      "schedule_seasons": 2026,
+      "schedule_named": "401857321",
+      "rule_found_2026": "401857321",
+      "agrees": true,
+      "games": [
+        {
+          "season": 2021,
+          "game_id": "401353913",
+          "date": "2021-08-12",
+          "listed_home": "SEA",
+          "listed_away": "CON"
+        },
+        {
+          "season": 2022,
+          "game_id": "401430112",
+          "date": "2022-07-26",
+          "listed_home": "CHI",
+          "listed_away": "LV"
+        },
+        {
+          "season": 2023,
+          "game_id": "401507376",
+          "date": "2023-08-15",
+          "listed_home": "LV",
+          "listed_away": "NY"
+        },
+        {
+          "season": 2024,
+          "game_id": "401677672",
+          "date": "2024-06-25",
+          "listed_home": "NY",
+          "listed_away": "MIN"
+        },
+        {
+          "season": 2025,
+          "game_id": "401736430",
+          "date": "2025-07-01",
+          "listed_home": "MIN",
+          "listed_away": "IND"
+        },
+        {
+          "season": 2026,
+          "game_id": "401857321",
+          "date": "2026-06-30",
+          "listed_home": "NY",
+          "listed_away": "LV"
+        }
+      ]
+    },
+    "games_per_season": [
+      {
+        "season": 2019,
+        "games": 204,
+        "cup_finals": 0,
+        "no_pregame_rating": 6,
+        "used_rated": 198
+      },
+      {
+        "season": 2020,
+        "games": 132,
+        "cup_finals": 0,
+        "no_pregame_rating": 6,
+        "used_rated": 126
+      },
+      {
+        "season": 2021,
+        "games": 193,
+        "cup_finals": 1,
+        "no_pregame_rating": 6,
+        "used_rated": 186
+      },
+      {
+        "season": 2022,
+        "games": 217,
+        "cup_finals": 1,
+        "no_pregame_rating": 6,
+        "used_rated": 210
+      },
+      {
+        "season": 2023,
+        "games": 241,
+        "cup_finals": 1,
+        "no_pregame_rating": 6,
+        "used_rated": 234
+      },
+      {
+        "season": 2024,
+        "games": 241,
+        "cup_finals": 1,
+        "no_pregame_rating": 6,
+        "used_rated": 234
+      },
+      {
+        "season": 2025,
+        "games": 287,
+        "cup_finals": 1,
+        "no_pregame_rating": 7,
+        "used_rated": 279
+      },
+      {
+        "season": 2026,
+        "games": 331,
+        "cup_finals": 1,
+        "no_pregame_rating": 8,
+        "used_rated": 322
+      }
+    ]
+  },
+  "fit": {
+    "seasons": [
+      2019,
+      2021,
+      2022,
+      2023,
+      2024
+    ],
+    "part2_by_season": [
+      {
+        "season": 2019,
+        "games": 204,
+        "home_wins": 124,
+        "home_share": 0.6078,
+        "home_share_ci": {
+          "by_game": {
+            "lo": 0.5441,
+            "hi": 0.6716,
+            "n_blocks": 204,
+            "n_resamples": 1000
+          },
+          "by_week": {
+            "lo": 0.5535,
+            "hi": 0.6635,
+            "n_blocks": 16,
+            "n_resamples": 1000
+          },
+          "by_home_team_season": {
+            "lo": 0.4804,
+            "hi": 0.7206,
+            "n_blocks": 12,
+            "n_resamples": 1000
+          }
+        },
+        "home_wins_from_winner_flag": 124,
+        "mean_home_margin": 3.9706,
+        "mean_home_margin_ci": {
+          "by_game": {
+            "lo": 2.2548,
+            "hi": 5.7012,
+            "n_blocks": 204,
+            "n_resamples": 1000
+          },
+          "by_week": {
+            "lo": 2.8877,
+            "hi": 5.0331,
+            "n_blocks": 16,
+            "n_resamples": 1000
+          },
+          "by_home_team_season": {
+            "lo": -0.167,
+            "hi": 7.79,
+            "n_blocks": 12,
+            "n_resamples": 1000
+          }
+        },
+        "rated_games": 198,
+        "adjusted_home_term": 4.4128,
+        "adjusted_home_term_lm": 4.4128,
+        "adjusted_home_term_ci": {
+          "by_game": {
+            "lo": 2.468,
+            "hi": 6.2301,
+            "n_blocks": 198,
+            "n_resamples": 1000
+          },
+          "by_week": {
+            "lo": 2.8238,
+            "hi": 6.1275,
+            "n_blocks": 15,
+            "n_resamples": 1000
+          },
+          "by_home_team_season": {
+            "lo": 2.6001,
+            "hi": 6.2904,
+            "n_blocks": 12,
+            "n_resamples": 1000
+          }
+        }
+      },
+      {
+        "season": 2021,
+        "games": 192,
+        "home_wins": 103,
+        "home_share": 0.5365,
+        "home_share_ci": {
+          "by_game": {
+            "lo": 0.4688,
+            "hi": 0.6095,
+            "n_blocks": 192,
+            "n_resamples": 1000
+          },
+          "by_week": {
+            "lo": 0.4822,
+            "hi": 0.5945,
+            "n_blocks": 15,
+            "n_resamples": 1000
+          },
+          "by_home_team_season": {
+            "lo": 0.4217,
+            "hi": 0.6562,
+            "n_blocks": 12,
+            "n_resamples": 1000
+          }
+        },
+        "home_wins_from_winner_flag": 103,
+        "mean_home_margin": 0.4479,
+        "mean_home_margin_ci": {
+          "by_game": {
+            "lo": -1.5016,
+            "hi": 2.538,
+            "n_blocks": 192,
+            "n_resamples": 1000
+          },
+          "by_week": {
+            "lo": -1.3353,
+            "hi": 2.2357,
+            "n_blocks": 15,
+            "n_resamples": 1000
+          },
+          "by_home_team_season": {
+            "lo": -2.8855,
+            "hi": 3.9908,
+            "n_blocks": 12,
+            "n_resamples": 1000
+          }
+        },
+        "rated_games": 186,
+        "adjusted_home_term": 0.7694,
+        "adjusted_home_term_lm": 0.7694,
+        "adjusted_home_term_ci": {
+          "by_game": {
+            "lo": -1.0416,
+            "hi": 2.6596,
+            "n_blocks": 186,
+            "n_resamples": 1000
+          },
+          "by_week": {
+            "lo": -0.5352,
+            "hi": 2.2914,
+            "n_blocks": 15,
+            "n_resamples": 1000
+          },
+          "by_home_team_season": {
+            "lo": -1.7628,
+            "hi": 2.8844,
+            "n_blocks": 12,
+            "n_resamples": 1000
+          }
+        }
+      },
+      {
+        "season": 2022,
+        "games": 216,
+        "home_wins": 118,
+        "home_share": 0.5463,
+        "home_share_ci": {
+          "by_game": {
+            "lo": 0.4861,
+            "hi": 0.6157,
+            "n_blocks": 216,
+            "n_resamples": 1000
+          },
+          "by_week": {
+            "lo": 0.4604,
+            "hi": 0.6335,
+            "n_blocks": 15,
+            "n_resamples": 1000
+          },
+          "by_home_team_season": {
+            "lo": 0.4304,
+            "hi": 0.6435,
+            "n_blocks": 12,
+            "n_resamples": 1000
+          }
+        },
+        "home_wins_from_winner_flag": 118,
+        "mean_home_margin": 0.8981,
+        "mean_home_margin_ci": {
+          "by_game": {
+            "lo": -0.7778,
+            "hi": 2.6119,
+            "n_blocks": 216,
+            "n_resamples": 1000
+          },
+          "by_week": {
+            "lo": -1.8239,
+            "hi": 3.7851,
+            "n_blocks": 15,
+            "n_resamples": 1000
+          },
+          "by_home_team_season": {
+            "lo": -3.1859,
+            "hi": 4.1907,
+            "n_blocks": 12,
+            "n_resamples": 1000
+          }
+        },
+        "rated_games": 210,
+        "adjusted_home_term": 1.2557,
+        "adjusted_home_term_lm": 1.2557,
+        "adjusted_home_term_ci": {
+          "by_game": {
+            "lo": -0.4268,
+            "hi": 3.0421,
+            "n_blocks": 210,
+            "n_resamples": 1000
+          },
+          "by_week": {
+            "lo": -1.1226,
+            "hi": 3.8575,
+            "n_blocks": 15,
+            "n_resamples": 1000
+          },
+          "by_home_team_season": {
+            "lo": -0.1936,
+            "hi": 2.9074,
+            "n_blocks": 12,
+            "n_resamples": 1000
+          }
+        }
+      },
+      {
+        "season": 2023,
+        "games": 240,
+        "home_wins": 125,
+        "home_share": 0.5208,
+        "home_share_ci": {
+          "by_game": {
+            "lo": 0.4583,
+            "hi": 0.5833,
+            "n_blocks": 240,
+            "n_resamples": 1000
+          },
+          "by_week": {
+            "lo": 0.459,
+            "hi": 0.5725,
+            "n_blocks": 17,
+            "n_resamples": 1000
+          },
+          "by_home_team_season": {
+            "lo": 0.4207,
+            "hi": 0.6375,
+            "n_blocks": 12,
+            "n_resamples": 1000
+          }
+        },
+        "home_wins_from_winner_flag": 125,
+        "mean_home_margin": 1.6125,
+        "mean_home_margin_ci": {
+          "by_game": {
+            "lo": -0.1501,
+            "hi": 3.3631,
+            "n_blocks": 240,
+            "n_resamples": 1000
+          },
+          "by_week": {
+            "lo": 0.0141,
+            "hi": 2.984,
+            "n_blocks": 17,
+            "n_resamples": 1000
+          },
+          "by_home_team_season": {
+            "lo": -1.6043,
+            "hi": 5.5678,
+            "n_blocks": 12,
+            "n_resamples": 1000
+          }
+        },
+        "rated_games": 234,
+        "adjusted_home_term": 2.4308,
+        "adjusted_home_term_lm": 2.4308,
+        "adjusted_home_term_ci": {
+          "by_game": {
+            "lo": 0.7641,
+            "hi": 4.2292,
+            "n_blocks": 234,
+            "n_resamples": 1000
+          },
+          "by_week": {
+            "lo": 0.4614,
+            "hi": 4.4486,
+            "n_blocks": 17,
+            "n_resamples": 1000
+          },
+          "by_home_team_season": {
+            "lo": 1.3671,
+            "hi": 3.4656,
+            "n_blocks": 12,
+            "n_resamples": 1000
+          }
+        }
+      },
+      {
+        "season": 2024,
+        "games": 240,
+        "home_wins": 126,
+        "home_share": 0.525,
+        "home_share_ci": {
+          "by_game": {
+            "lo": 0.4624,
+            "hi": 0.5875,
+            "n_blocks": 240,
+            "n_resamples": 1000
+          },
+          "by_week": {
+            "lo": 0.4478,
+            "hi": 0.6035,
+            "n_blocks": 16,
+            "n_resamples": 1000
+          },
+          "by_home_team_season": {
+            "lo": 0.4208,
+            "hi": 0.6375,
+            "n_blocks": 12,
+            "n_resamples": 1000
+          }
+        },
+        "home_wins_from_winner_flag": 126,
+        "mean_home_margin": 0.7917,
+        "mean_home_margin_ci": {
+          "by_game": {
+            "lo": -0.8335,
+            "hi": 2.4295,
+            "n_blocks": 240,
+            "n_resamples": 1000
+          },
+          "by_week": {
+            "lo": -1.3359,
+            "hi": 2.7965,
+            "n_blocks": 16,
+            "n_resamples": 1000
+          },
+          "by_home_team_season": {
+            "lo": -2.4966,
+            "hi": 3.9767,
+            "n_blocks": 12,
+            "n_resamples": 1000
+          }
+        },
+        "rated_games": 234,
+        "adjusted_home_term": 0.2216,
+        "adjusted_home_term_lm": 0.2216,
+        "adjusted_home_term_ci": {
+          "by_game": {
+            "lo": -1.3008,
+            "hi": 1.8424,
+            "n_blocks": 234,
+            "n_resamples": 1000
+          },
+          "by_week": {
+            "lo": -1.6729,
+            "hi": 1.7257,
+            "n_blocks": 16,
+            "n_resamples": 1000
+          },
+          "by_home_team_season": {
+            "lo": -1.5274,
+            "hi": 1.7602,
+            "n_blocks": 12,
+            "n_resamples": 1000
+          }
+        }
+      }
+    ],
+    "part2_bubble_2020_context": {
+      "season": 2020,
+      "games": 132,
+      "home_wins": 66,
+      "home_share": 0.5,
+      "home_share_ci": {
+        "by_game": {
+          "lo": 0.4091,
+          "hi": 0.5909,
+          "n_blocks": 132,
+          "n_resamples": 1000
+        },
+        "by_week": {
+          "lo": 0.3546,
+          "hi": 0.6423,
+          "n_blocks": 8,
+          "n_resamples": 1000
+        },
+        "by_home_team_season": {
+          "lo": 0.3634,
+          "hi": 0.6439,
+          "n_blocks": 12,
+          "n_resamples": 1000
+        }
+      },
+      "home_wins_from_winner_flag": 66,
+      "mean_home_margin": 0.8333,
+      "mean_home_margin_ci": {
+        "by_game": {
+          "lo": -1.7123,
+          "hi": 3.3939,
+          "n_blocks": 132,
+          "n_resamples": 1000
+        },
+        "by_week": {
+          "lo": -2.8048,
+          "hi": 4.0477,
+          "n_blocks": 8,
+          "n_resamples": 1000
+        },
+        "by_home_team_season": {
+          "lo": -3.1828,
+          "hi": 5.2576,
+          "n_blocks": 12,
+          "n_resamples": 1000
+        }
+      },
+      "rated_games": 126,
+      "adjusted_home_term": 1.704,
+      "adjusted_home_term_lm": 1.704,
+      "adjusted_home_term_ci": {
+        "by_game": {
+          "lo": -0.6985,
+          "hi": 4.009,
+          "n_blocks": 126,
+          "n_resamples": 1000
+        },
+        "by_week": {
+          "lo": -2.2182,
+          "hi": 5.5496,
+          "n_blocks": 7,
+          "n_resamples": 1000
+        },
+        "by_home_team_season": {
+          "lo": 0.409,
+          "hi": 2.8545,
+          "n_blocks": 12,
+          "n_resamples": 1000
+        }
+      }
+    },
+    "part2_fit_pooled": {
+      "games": 1092,
+      "home_wins": 596,
+      "home_share": 0.5458,
+      "home_share_ci": {
+        "by_game": {
+          "lo": 0.5156,
+          "hi": 0.576,
+          "n_blocks": 1092,
+          "n_resamples": 1000
+        },
+        "by_week": {
+          "lo": 0.5143,
+          "hi": 0.5752,
+          "n_blocks": 79,
+          "n_resamples": 1000
+        },
+        "by_home_team_season": {
+          "lo": 0.4935,
+          "hi": 0.5949,
+          "n_blocks": 60,
+          "n_resamples": 1000
+        }
+      },
+      "rated_games": 1062,
+      "adjusted_home_term": 1.7902,
+      "adjusted_home_term_ci": {
+        "by_game": {
+          "lo": 1.0252,
+          "hi": 2.5879,
+          "n_blocks": 1062,
+          "n_resamples": 1000
+        },
+        "by_week": {
+          "lo": 0.8547,
+          "hi": 2.6043,
+          "n_blocks": 78,
+          "n_resamples": 1000
+        },
+        "by_home_team_season": {
+          "lo": 0.9344,
+          "hi": 2.6237,
+          "n_blocks": 60,
+          "n_resamples": 1000
+        }
+      }
+    },
+    "part2_fit_pooled_with_2020": {
+      "rated_games": 1188,
+      "adjusted_home_term": 1.781,
+      "adjusted_home_term_ci": {
+        "by_game": {
+          "lo": 1.0286,
+          "hi": 2.5177,
+          "n_blocks": 1188,
+          "n_resamples": 1000
+        },
+        "by_week": {
+          "lo": 0.8356,
+          "hi": 2.6276,
+          "n_blocks": 85,
+          "n_resamples": 1000
+        },
+        "by_home_team_season": {
+          "lo": 1.0013,
+          "hi": 2.5229,
+          "n_blocks": 72,
+          "n_resamples": 1000
+        }
+      }
+    },
+    "part3_reliability": {
+      "curve": [
+        {
+          "n_per_half": 3,
+          "games_home_and_away_per_half": 3,
+          "team_seasons": 60,
+          "r": -0.1015,
+          "spearman_brown": -0.226,
+          "reported": true
+        },
+        {
+          "n_per_half": 4,
+          "games_home_and_away_per_half": 4,
+          "team_seasons": 60,
+          "r": -0.007,
+          "spearman_brown": -0.0141,
+          "reported": true
+        },
+        {
+          "n_per_half": 5,
+          "games_home_and_away_per_half": 5,
+          "team_seasons": 60,
+          "r": -0.0437,
+          "spearman_brown": -0.0915,
+          "reported": true
+        },
+        {
+          "n_per_half": 6,
+          "games_home_and_away_per_half": 6,
+          "team_seasons": 60,
+          "r": 0.1245,
+          "spearman_brown": 0.2215,
+          "reported": true
+        },
+        {
+          "n_per_half": 7,
+          "games_home_and_away_per_half": 7,
+          "team_seasons": 60,
+          "r": 0.1093,
+          "spearman_brown": 0.1971,
+          "reported": true
+        },
+        {
+          "n_per_half": 8,
+          "games_home_and_away_per_half": 8,
+          "team_seasons": 48,
+          "r": 0.1751,
+          "spearman_brown": 0.298,
+          "reported": true
+        },
+        {
+          "n_per_half": 9,
+          "games_home_and_away_per_half": 9,
+          "team_seasons": 24,
+          "r": {},
+          "spearman_brown": {},
+          "reported": false
+        }
+      ],
+      "team_seasons": 60,
+      "team_figure_median": 3.2633,
+      "team_figure_range": [
+        -8.2911,
+        17.228
+      ],
+      "variance_observed": 28.8784,
+      "variance_chance": 20.6185,
+      "share_not_chance": 0.286,
+      "next_season_pairs": 36,
+      "next_season_r": -0.0489,
+      "next_season_pairs_seasons": "consecutive calendar seasons only"
+    },
+    "part4_loso": {
+      "per_season": [
+        {
+          "season": 2019,
+          "fixed_refit_h": 1.55,
+          "season_updated_h": {},
+          "running_k": 0.002,
+          "running_h_entering": 2.4,
+          "games": 198
+        },
+        {
+          "season": 2021,
+          "fixed_refit_h": 2.2,
+          "season_updated_h": 4.75,
+          "running_k": 0.002,
+          "running_h_entering": 2.5919,
+          "games": 186
+        },
+        {
+          "season": 2022,
+          "fixed_refit_h": 2.15,
+          "season_updated_h": 1.85,
+          "running_k": 0.002,
+          "running_h_entering": 2.3328,
+          "games": 210
+        },
+        {
+          "season": 2023,
+          "fixed_refit_h": 2.35,
+          "season_updated_h": 2.1,
+          "running_k": 0.002,
+          "running_h_entering": 2.2736,
+          "games": 234
+        },
+        {
+          "season": 2024,
+          "fixed_refit_h": 2.45,
+          "season_updated_h": 1.35,
+          "running_k": 0.002,
+          "running_h_entering": 2.4322,
+          "games": 234
+        }
+      ],
+      "scores": {
+        "current": {
+          "games": 1062,
+          "log_loss": 0.6436,
+          "brier": 0.223,
+          "calibration": [
+            {
+              "fifth": 1,
+              "games": 213,
+              "home_wins": 63,
+              "observed": 0.2958,
+              "mean_forecast": 0.2173
+            },
+            {
+              "fifth": 2,
+              "games": 212,
+              "home_wins": 101,
+              "observed": 0.4764,
+              "mean_forecast": 0.4198
+            },
+            {
+              "fifth": 3,
+              "games": 212,
+              "home_wins": 110,
+              "observed": 0.5189,
+              "mean_forecast": 0.5623
+            },
+            {
+              "fifth": 4,
+              "games": 212,
+              "home_wins": 137,
+              "observed": 0.6462,
+              "mean_forecast": 0.7002
+            },
+            {
+              "fifth": 5,
+              "games": 213,
+              "home_wins": 169,
+              "observed": 0.7934,
+              "mean_forecast": 0.8576
+            }
+          ]
+        },
+        "fixed_refit": {
+          "games": 1062,
+          "log_loss": 0.6448,
+          "brier": 0.2235,
+          "log_loss_diff_vs_current": 0.0012,
+          "log_loss_diff_ci": {
+            "by_game": {
+              "lo": -0.0002,
+              "hi": 0.0025,
+              "n_blocks": 1062,
+              "n_resamples": 2000
+            },
+            "by_week": {
+              "lo": -0.0001,
+              "hi": 0.0027,
+              "n_blocks": 78,
+              "n_resamples": 2000
+            },
+            "by_home_team_season": {
+              "lo": -0.0003,
+              "hi": 0.0031,
+              "n_blocks": 60,
+              "n_resamples": 2000
+            }
+          },
+          "brier_diff_vs_current": 0.0005,
+          "brier_diff_ci": {
+            "by_game": {
+              "lo": -0.0001,
+              "hi": 0.001,
+              "n_blocks": 1062,
+              "n_resamples": 2000
+            },
+            "by_week": {
+              "lo": 0,
+              "hi": 0.001,
+              "n_blocks": 78,
+              "n_resamples": 2000
+            },
+            "by_home_team_season": {
+              "lo": -0.0001,
+              "hi": 0.0011,
+              "n_blocks": 60,
+              "n_resamples": 2000
+            }
+          },
+          "verdict": "cannot be told apart",
+          "calibration": [
+            {
+              "fifth": 1,
+              "games": 213,
+              "home_wins": 61,
+              "observed": 0.2864,
+              "mean_forecast": 0.2129
+            },
+            {
+              "fifth": 2,
+              "games": 212,
+              "home_wins": 104,
+              "observed": 0.4906,
+              "mean_forecast": 0.4127
+            },
+            {
+              "fifth": 3,
+              "games": 212,
+              "home_wins": 110,
+              "observed": 0.5189,
+              "mean_forecast": 0.5555
+            },
+            {
+              "fifth": 4,
+              "games": 212,
+              "home_wins": 135,
+              "observed": 0.6368,
+              "mean_forecast": 0.6927
+            },
+            {
+              "fifth": 5,
+              "games": 213,
+              "home_wins": 170,
+              "observed": 0.7981,
+              "mean_forecast": 0.8545
+            }
+          ],
+          "current_log_loss_same_games": 0.6436
+        },
+        "season_updated": {
+          "games": 864,
+          "log_loss": 0.6411,
+          "brier": 0.2213,
+          "log_loss_diff_vs_current": 0.0016,
+          "log_loss_diff_ci": {
+            "by_game": {
+              "lo": -0.0034,
+              "hi": 0.0063,
+              "n_blocks": 864,
+              "n_resamples": 2000
+            },
+            "by_week": {
+              "lo": -0.0027,
+              "hi": 0.0062,
+              "n_blocks": 63,
+              "n_resamples": 2000
+            },
+            "by_home_team_season": {
+              "lo": -0.0045,
+              "hi": 0.0083,
+              "n_blocks": 48,
+              "n_resamples": 2000
+            }
+          },
+          "brier_diff_vs_current": 0,
+          "brier_diff_ci": {
+            "by_game": {
+              "lo": -0.0019,
+              "hi": 0.0019,
+              "n_blocks": 864,
+              "n_resamples": 2000
+            },
+            "by_week": {
+              "lo": -0.0015,
+              "hi": 0.0015,
+              "n_blocks": 63,
+              "n_resamples": 2000
+            },
+            "by_home_team_season": {
+              "lo": -0.0021,
+              "hi": 0.0023,
+              "n_blocks": 48,
+              "n_resamples": 2000
+            }
+          },
+          "verdict": "cannot be told apart",
+          "calibration": [
+            {
+              "fifth": 1,
+              "games": 173,
+              "home_wins": 43,
+              "observed": 0.2486,
+              "mean_forecast": 0.2139
+            },
+            {
+              "fifth": 2,
+              "games": 173,
+              "home_wins": 80,
+              "observed": 0.4624,
+              "mean_forecast": 0.4149
+            },
+            {
+              "fifth": 3,
+              "games": 172,
+              "home_wins": 90,
+              "observed": 0.5233,
+              "mean_forecast": 0.5628
+            },
+            {
+              "fifth": 4,
+              "games": 173,
+              "home_wins": 113,
+              "observed": 0.6532,
+              "mean_forecast": 0.7036
+            },
+            {
+              "fifth": 5,
+              "games": 173,
+              "home_wins": 135,
+              "observed": 0.7803,
+              "mean_forecast": 0.8673
+            }
+          ],
+          "current_log_loss_same_games": 0.6396
+        },
+        "running": {
+          "games": 1062,
+          "log_loss": 0.6436,
+          "brier": 0.223,
+          "log_loss_diff_vs_current": 0,
+          "log_loss_diff_ci": {
+            "by_game": {
+              "lo": -0.0004,
+              "hi": 0.0005,
+              "n_blocks": 1062,
+              "n_resamples": 2000
+            },
+            "by_week": {
+              "lo": -0.0005,
+              "hi": 0.0005,
+              "n_blocks": 78,
+              "n_resamples": 2000
+            },
+            "by_home_team_season": {
+              "lo": -0.0004,
+              "hi": 0.0004,
+              "n_blocks": 60,
+              "n_resamples": 2000
+            }
+          },
+          "brier_diff_vs_current": 0,
+          "brier_diff_ci": {
+            "by_game": {
+              "lo": -0.0002,
+              "hi": 0.0001,
+              "n_blocks": 1062,
+              "n_resamples": 2000
+            },
+            "by_week": {
+              "lo": -0.0003,
+              "hi": 0.0002,
+              "n_blocks": 78,
+              "n_resamples": 2000
+            },
+            "by_home_team_season": {
+              "lo": -0.0002,
+              "hi": 0.0001,
+              "n_blocks": 60,
+              "n_resamples": 2000
+            }
+          },
+          "verdict": "cannot be told apart",
+          "calibration": [
+            {
+              "fifth": 1,
+              "games": 213,
+              "home_wins": 62,
+              "observed": 0.2911,
+              "mean_forecast": 0.2164
+            },
+            {
+              "fifth": 2,
+              "games": 212,
+              "home_wins": 102,
+              "observed": 0.4811,
+              "mean_forecast": 0.4188
+            },
+            {
+              "fifth": 3,
+              "games": 212,
+              "home_wins": 109,
+              "observed": 0.5142,
+              "mean_forecast": 0.5618
+            },
+            {
+              "fifth": 4,
+              "games": 212,
+              "home_wins": 137,
+              "observed": 0.6462,
+              "mean_forecast": 0.6997
+            },
+            {
+              "fifth": 5,
+              "games": 213,
+              "home_wins": 170,
+              "observed": 0.7981,
+              "mean_forecast": 0.857
+            }
+          ],
+          "current_log_loss_same_games": 0.6436
+        }
+      },
+      "note_season_updated": "no forecast for 2019 (no earlier non-bubble season); compared on 2021-2024 only"
+    },
+    "part4_chosen_for_holdout": {
+      "fixed_refit_h": 2.15,
+      "running_k": 0.002,
+      "fixed_refit_h_with_2020_sensitivity": 2.05,
+      "fit_log_loss_at_current": 0.6436,
+      "fit_log_loss_at_refit": 0.6435,
+      "h_within_0_001_log_loss_of_best": [
+        1.35,
+        2.95
+      ]
+    }
+  },
+  "stage_log": {
+    "fit_completed": true,
+    "holdout_started": true,
+    "holdout_scored": true
+  },
+  "holdout": {
+    "seasons": [2025, 2026],
+    "part2_by_season": [
+      {
+        "season": 2025,
+        "games": 286,
+        "home_wins": 160,
+        "home_share": 0.5594,
+        "home_share_ci": {
+          "by_game": {
+            "lo": 0.5,
+            "hi": 0.6154,
+            "n_blocks": 286,
+            "n_resamples": 1000
+          },
+          "by_week": {
+            "lo": 0.5019,
+            "hi": 0.6189,
+            "n_blocks": 18,
+            "n_resamples": 1000
+          },
+          "by_home_team_season": {
+            "lo": 0.4475,
+            "hi": 0.6608,
+            "n_blocks": 13,
+            "n_resamples": 1000
+          }
+        },
+        "home_wins_from_winner_flag": 160,
+        "mean_home_margin": 2.6294,
+        "mean_home_margin_ci": {
+          "by_game": {
+            "lo": 0.9469,
+            "hi": 4.4581,
+            "n_blocks": 286,
+            "n_resamples": 1000
+          },
+          "by_week": {
+            "lo": 1.3984,
+            "hi": 3.9237,
+            "n_blocks": 18,
+            "n_resamples": 1000
+          },
+          "by_home_team_season": {
+            "lo": -1.3448,
+            "hi": 6.0914,
+            "n_blocks": 13,
+            "n_resamples": 1000
+          }
+        },
+        "rated_games": 279,
+        "adjusted_home_term": 2.3791,
+        "adjusted_home_term_lm": 2.3791,
+        "adjusted_home_term_ci": {
+          "by_game": {
+            "lo": 0.6462,
+            "hi": 4.2589,
+            "n_blocks": 279,
+            "n_resamples": 1000
+          },
+          "by_week": {
+            "lo": 1.0038,
+            "hi": 3.7257,
+            "n_blocks": 18,
+            "n_resamples": 1000
+          },
+          "by_home_team_season": {
+            "lo": 0.6011,
+            "hi": 3.9834,
+            "n_blocks": 13,
+            "n_resamples": 1000
+          }
+        }
+      },
+      {
+        "season": 2026,
+        "games": 330,
+        "home_wins": 178,
+        "home_share": 0.5394,
+        "home_share_ci": {
+          "by_game": {
+            "lo": 0.4878,
+            "hi": 0.5939,
+            "n_blocks": 330,
+            "n_resamples": 1000
+          },
+          "by_week": {
+            "lo": 0.4772,
+            "hi": 0.5943,
+            "n_blocks": 19,
+            "n_resamples": 1000
+          },
+          "by_home_team_season": {
+            "lo": 0.4605,
+            "hi": 0.6273,
+            "n_blocks": 15,
+            "n_resamples": 1000
+          }
+        },
+        "home_wins_from_winner_flag": 178,
+        "mean_home_margin": 1.7485,
+        "mean_home_margin_ci": {
+          "by_game": {
+            "lo": 0.2115,
+            "hi": 3.294,
+            "n_blocks": 330,
+            "n_resamples": 1000
+          },
+          "by_week": {
+            "lo": 0.1723,
+            "hi": 3.5017,
+            "n_blocks": 19,
+            "n_resamples": 1000
+          },
+          "by_home_team_season": {
+            "lo": -0.7485,
+            "hi": 4.5546,
+            "n_blocks": 15,
+            "n_resamples": 1000
+          }
+        },
+        "rated_games": 322,
+        "adjusted_home_term": 2.5736,
+        "adjusted_home_term_lm": 2.5736,
+        "adjusted_home_term_ci": {
+          "by_game": {
+            "lo": 1.1141,
+            "hi": 3.9802,
+            "n_blocks": 322,
+            "n_resamples": 1000
+          },
+          "by_week": {
+            "lo": 0.8192,
+            "hi": 4.4609,
+            "n_blocks": 19,
+            "n_resamples": 1000
+          },
+          "by_home_team_season": {
+            "lo": 1.4438,
+            "hi": 3.6322,
+            "n_blocks": 15,
+            "n_resamples": 1000
+          }
+        }
+      }
+    ],
+    "part2_trend": {
+      "seasons": [2019, 2021, 2022, 2023, 2024, 2025, 2026],
+      "rated_games": 1663,
+      "slope_points_per_season": -0.1163,
+      "slope_ci": {
+        "by_week": {
+          "lo": -0.3961,
+          "hi": 0.199,
+          "n_blocks": 115,
+          "n_resamples": 1000
+        },
+        "by_home_team_season": {
+          "lo": -0.4091,
+          "hi": 0.184,
+          "n_blocks": 88,
+          "n_resamples": 1000
+        }
+      },
+      "per_season_share_slope": -0.006
+    },
+    "part2_break": {
+      "adjusted_term_holdout_minus_fit": 0.6932,
+      "adjusted_term_ci": {
+        "by_game": {
+          "lo": -0.6863,
+          "hi": 2.1677,
+          "n_blocks": 1663,
+          "n_resamples": 1000
+        },
+        "by_week": {
+          "lo": -0.8752,
+          "hi": 2.1799,
+          "n_blocks": 115,
+          "n_resamples": 1000
+        },
+        "by_home_team_season": {
+          "lo": -0.7072,
+          "hi": 2.0713,
+          "n_blocks": 88,
+          "n_resamples": 1000
+        }
+      },
+      "home_share_holdout_minus_fit": 0.0029,
+      "home_share_ci": {
+        "by_game": {
+          "lo": -0.0539,
+          "hi": 0.0487,
+          "n_blocks": 1708,
+          "n_resamples": 1000
+        },
+        "by_week": {
+          "lo": -0.0503,
+          "hi": 0.0543,
+          "n_blocks": 116,
+          "n_resamples": 1000
+        },
+        "by_home_team_season": {
+          "lo": -0.0788,
+          "hi": 0.0913,
+          "n_blocks": 88,
+          "n_resamples": 1000
+        }
+      },
+      "holdout_games": 616,
+      "holdout_home_wins": 338,
+      "fit_games": 1092,
+      "fit_home_wins": 596
+    },
+    "part3_reliability": {
+      "curve": [
+        {
+          "n_per_half": 3,
+          "games_home_and_away_per_half": 3,
+          "team_seasons": 28,
+          "r": null,
+          "spearman_brown": null,
+          "reported": false
+        },
+        {
+          "n_per_half": 4,
+          "games_home_and_away_per_half": 4,
+          "team_seasons": 28,
+          "r": null,
+          "spearman_brown": null,
+          "reported": false
+        },
+        {
+          "n_per_half": 5,
+          "games_home_and_away_per_half": 5,
+          "team_seasons": 28,
+          "r": null,
+          "spearman_brown": null,
+          "reported": false
+        },
+        {
+          "n_per_half": 6,
+          "games_home_and_away_per_half": 6,
+          "team_seasons": 28,
+          "r": null,
+          "spearman_brown": null,
+          "reported": false
+        },
+        {
+          "n_per_half": 7,
+          "games_home_and_away_per_half": 7,
+          "team_seasons": 28,
+          "r": null,
+          "spearman_brown": null,
+          "reported": false
+        },
+        {
+          "n_per_half": 8,
+          "games_home_and_away_per_half": 8,
+          "team_seasons": 28,
+          "r": null,
+          "spearman_brown": null,
+          "reported": false
+        },
+        {
+          "n_per_half": 9,
+          "games_home_and_away_per_half": 9,
+          "team_seasons": 28,
+          "r": null,
+          "spearman_brown": null,
+          "reported": false
+        }
+      ],
+      "team_seasons": 28,
+      "team_figure_median": 5.3976,
+      "team_figure_range": [-5.7984, 12.4086],
+      "variance_observed": 17.2476,
+      "variance_chance": 19.1639,
+      "share_not_chance": 0,
+      "next_season_pairs": 13,
+      "next_season_r": -0.2423,
+      "next_season_pairs_seasons": "consecutive calendar seasons only"
+    },
+    "part4": {
+      "season_updated_h": {
+        "2025": 0.95,
+        "2026": 2.6
+      },
+      "running_h_entering_holdout": 2.0371,
+      "running_h_end": 1.9308,
+      "pooled": {
+        "current": {
+          "games": 601,
+          "log_loss": 0.6407,
+          "brier": 0.2185,
+          "calibration": [
+            {
+              "fifth": 1,
+              "games": 121,
+              "home_wins": 35,
+              "observed": 0.2893,
+              "mean_forecast": 0.2186
+            },
+            {
+              "fifth": 2,
+              "games": 120,
+              "home_wins": 53,
+              "observed": 0.4417,
+              "mean_forecast": 0.4113
+            },
+            {
+              "fifth": 3,
+              "games": 120,
+              "home_wins": 65,
+              "observed": 0.5417,
+              "mean_forecast": 0.5546
+            },
+            {
+              "fifth": 4,
+              "games": 120,
+              "home_wins": 84,
+              "observed": 0.7,
+              "mean_forecast": 0.6999
+            },
+            {
+              "fifth": 5,
+              "games": 120,
+              "home_wins": 96,
+              "observed": 0.8,
+              "mean_forecast": 0.8637
+            }
+          ]
+        },
+        "fixed_refit": {
+          "games": 601,
+          "log_loss": 0.6409,
+          "brier": 0.2186,
+          "log_loss_diff_vs_current": 0.0002,
+          "log_loss_diff_ci": {
+            "by_game": {
+              "lo": -0.001,
+              "hi": 0.0014,
+              "n_blocks": 601,
+              "n_resamples": 2000
+            },
+            "by_week": {
+              "lo": -0.0009,
+              "hi": 0.0013,
+              "n_blocks": 37,
+              "n_resamples": 2000
+            },
+            "by_home_team_season": {
+              "lo": -0.0009,
+              "hi": 0.0013,
+              "n_blocks": 28,
+              "n_resamples": 2000
+            }
+          },
+          "brier_diff_vs_current": 0.0001,
+          "brier_diff_ci": {
+            "by_game": {
+              "lo": -0.0003,
+              "hi": 0.0006,
+              "n_blocks": 601,
+              "n_resamples": 2000
+            },
+            "by_week": {
+              "lo": -0.0004,
+              "hi": 0.0006,
+              "n_blocks": 37,
+              "n_resamples": 2000
+            },
+            "by_home_team_season": {
+              "lo": -0.0004,
+              "hi": 0.0005,
+              "n_blocks": 28,
+              "n_resamples": 2000
+            }
+          },
+          "verdict": "cannot be told apart",
+          "calibration": [
+            {
+              "fifth": 1,
+              "games": 121,
+              "home_wins": 35,
+              "observed": 0.2893,
+              "mean_forecast": 0.2136
+            },
+            {
+              "fifth": 2,
+              "games": 120,
+              "home_wins": 53,
+              "observed": 0.4417,
+              "mean_forecast": 0.4044
+            },
+            {
+              "fifth": 3,
+              "games": 120,
+              "home_wins": 65,
+              "observed": 0.5417,
+              "mean_forecast": 0.5476
+            },
+            {
+              "fifth": 4,
+              "games": 120,
+              "home_wins": 84,
+              "observed": 0.7,
+              "mean_forecast": 0.6937
+            },
+            {
+              "fifth": 5,
+              "games": 120,
+              "home_wins": 96,
+              "observed": 0.8,
+              "mean_forecast": 0.8599
+            }
+          ],
+          "current_log_loss_same_games": 0.6407
+        },
+        "season_updated": {
+          "games": 601,
+          "log_loss": 0.6424,
+          "brier": 0.2191,
+          "log_loss_diff_vs_current": 0.0017,
+          "log_loss_diff_ci": {
+            "by_game": {
+              "lo": -0.003,
+              "hi": 0.0065,
+              "n_blocks": 601,
+              "n_resamples": 2000
+            },
+            "by_week": {
+              "lo": -0.0028,
+              "hi": 0.0067,
+              "n_blocks": 37,
+              "n_resamples": 2000
+            },
+            "by_home_team_season": {
+              "lo": -0.0033,
+              "hi": 0.0069,
+              "n_blocks": 28,
+              "n_resamples": 2000
+            }
+          },
+          "brier_diff_vs_current": 0.0006,
+          "brier_diff_ci": {
+            "by_game": {
+              "lo": -0.0013,
+              "hi": 0.0024,
+              "n_blocks": 601,
+              "n_resamples": 2000
+            },
+            "by_week": {
+              "lo": -0.0011,
+              "hi": 0.0025,
+              "n_blocks": 37,
+              "n_resamples": 2000
+            },
+            "by_home_team_season": {
+              "lo": -0.0015,
+              "hi": 0.0027,
+              "n_blocks": 28,
+              "n_resamples": 2000
+            }
+          },
+          "verdict": "cannot be told apart",
+          "calibration": [
+            {
+              "fifth": 1,
+              "games": 121,
+              "home_wins": 34,
+              "observed": 0.281,
+              "mean_forecast": 0.2055
+            },
+            {
+              "fifth": 2,
+              "games": 120,
+              "home_wins": 54,
+              "observed": 0.45,
+              "mean_forecast": 0.3961
+            },
+            {
+              "fifth": 3,
+              "games": 120,
+              "home_wins": 66,
+              "observed": 0.55,
+              "mean_forecast": 0.5397
+            },
+            {
+              "fifth": 4,
+              "games": 120,
+              "home_wins": 84,
+              "observed": 0.7,
+              "mean_forecast": 0.6882
+            },
+            {
+              "fifth": 5,
+              "games": 120,
+              "home_wins": 95,
+              "observed": 0.7917,
+              "mean_forecast": 0.8554
+            }
+          ],
+          "current_log_loss_same_games": 0.6407
+        },
+        "running": {
+          "games": 601,
+          "log_loss": 0.6415,
+          "brier": 0.2189,
+          "log_loss_diff_vs_current": 0.0008,
+          "log_loss_diff_ci": {
+            "by_game": {
+              "lo": -0.0011,
+              "hi": 0.0029,
+              "n_blocks": 601,
+              "n_resamples": 2000
+            },
+            "by_week": {
+              "lo": -0.0011,
+              "hi": 0.0027,
+              "n_blocks": 37,
+              "n_resamples": 2000
+            },
+            "by_home_team_season": {
+              "lo": -0.0011,
+              "hi": 0.0027,
+              "n_blocks": 28,
+              "n_resamples": 2000
+            }
+          },
+          "brier_diff_vs_current": 0.0004,
+          "brier_diff_ci": {
+            "by_game": {
+              "lo": -0.0004,
+              "hi": 0.0011,
+              "n_blocks": 601,
+              "n_resamples": 2000
+            },
+            "by_week": {
+              "lo": -0.0004,
+              "hi": 0.0011,
+              "n_blocks": 37,
+              "n_resamples": 2000
+            },
+            "by_home_team_season": {
+              "lo": -0.0005,
+              "hi": 0.0011,
+              "n_blocks": 28,
+              "n_resamples": 2000
+            }
+          },
+          "verdict": "cannot be told apart",
+          "calibration": [
+            {
+              "fifth": 1,
+              "games": 121,
+              "home_wins": 35,
+              "observed": 0.2893,
+              "mean_forecast": 0.2099
+            },
+            {
+              "fifth": 2,
+              "games": 120,
+              "home_wins": 52,
+              "observed": 0.4333,
+              "mean_forecast": 0.3994
+            },
+            {
+              "fifth": 3,
+              "games": 120,
+              "home_wins": 67,
+              "observed": 0.5583,
+              "mean_forecast": 0.5428
+            },
+            {
+              "fifth": 4,
+              "games": 120,
+              "home_wins": 84,
+              "observed": 0.7,
+              "mean_forecast": 0.6892
+            },
+            {
+              "fifth": 5,
+              "games": 120,
+              "home_wins": 95,
+              "observed": 0.7917,
+              "mean_forecast": 0.8571
+            }
+          ],
+          "current_log_loss_same_games": 0.6407
+        }
+      },
+      "by_season": [
+        {
+          "season": 2025,
+          "games": 279,
+          "home_wins": 156,
+          "log_loss": {
+            "A": 0.6655,
+            "B": 0.6657,
+            "C": 0.6692,
+            "D": 0.6663
+          }
+        },
+        {
+          "season": 2026,
+          "games": 322,
+          "home_wins": 177,
+          "log_loss": {
+            "A": 0.6192,
+            "B": 0.6194,
+            "C": 0.6191,
+            "D": 0.6201
+          }
+        }
+      ]
+    },
+    "part5_production_log": {
+      "prediction_log_found": true,
+      "rows": 51,
+      "resolved_real_rows": 44,
+      "seasons": 2026,
+      "home_wins": 27,
+      "log_loss_as_logged": 0.5983,
+      "brier_as_logged": 0.2043,
+      "rows_with_margin_and_home_term": 36,
+      "logged_home_term_values": [0, 2.4],
+      "log_loss_logged_margin": 0.6166,
+      "log_loss_home_term_swapped_to_refit": 0.616,
+      "ledger_rows": 390,
+      "ledger_kinds": {
+        "backtest": 346,
+        "genuine": 44
+      },
+      "ledger_genuine_rows": 44,
+      "label": "in-sample: overlaps the holdout season 2026; not an independent test"
+    },
+    "postseason": {
+      "by_season": [
+        {
+          "season": 2019,
+          "games": 16,
+          "home_wins": 12
+        },
+        {
+          "season": 2020,
+          "games": 15,
+          "home_wins": 8
+        },
+        {
+          "season": 2021,
+          "games": 17,
+          "home_wins": 10
+        },
+        {
+          "season": 2022,
+          "games": 23,
+          "home_wins": 12
+        },
+        {
+          "season": 2023,
+          "games": 20,
+          "home_wins": 13
+        },
+        {
+          "season": 2024,
+          "games": 22,
+          "home_wins": 17
+        },
+        {
+          "season": 2025,
+          "games": 24,
+          "home_wins": 15
+        },
+        {
+          "season": 2026,
+          "games": 23,
+          "home_wins": 17
+        }
+      ],
+      "games": 160,
+      "home_wins": 104,
+      "home_share": 0.65,
+      "home_share_ci_by_game": {
+        "lo": 0.575,
+        "hi": 0.7188,
+        "n_blocks": 160,
+        "n_resamples": 1000
+      }
+    }
+  }
+}

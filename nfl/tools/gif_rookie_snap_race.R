@@ -60,6 +60,7 @@ suppressPackageStartupMessages({
 })
 
 source("config.R")
+source("tools/axis_breaks.R")
 source("logging_utils.R")
 .LOG_SCRIPT <- "gif_rookie_snap_race.R"
 
@@ -139,7 +140,7 @@ for (w in week_seq) {
                     width = 0.032, inherit.aes = FALSE) +
     scale_color_manual(values = rookie_colors) +
     scale_y_continuous(limits = c(0, 105), breaks = seq(0, 100, 25)) +
-    scale_x_continuous(breaks = week_seq, limits = range(week_seq) + c(-0.3, 0.6)) +
+    scale_x_continuous(breaks = sparse_breaks(week_seq), limits = range(week_seq) + c(-0.3, 0.6)) +
     theme_elo_dark() +
     labs(x = "Week", y = "Offensive snap share (%)",
          title = sprintf("Rookie Offensive Snap-Share Ramp-Up through Week %d, %d", w, CURRENT_SEASON),

@@ -49,6 +49,7 @@ suppressPackageStartupMessages({
 })
 
 source("config.R")
+source("tools/axis_breaks.R")
 source("logging_utils.R")
 .LOG_SCRIPT <- "gif_qb_epa_race.R"
 
@@ -141,7 +142,7 @@ for (w in week_seq) {
                     width = 0.032, inherit.aes = FALSE) +
     scale_color_manual(values = qb_colors) +
     scale_y_reverse(breaks = 1:length(top10_ids)) +
-    scale_x_continuous(breaks = week_seq, limits = range(week_seq) + c(-0.3, 0.3)) +
+    scale_x_continuous(breaks = sparse_breaks(week_seq), limits = range(week_seq) + c(-0.3, 0.3)) +
     theme_elo_dark() +
     labs(x = "Week", y = "Rank by cumulative EPA/dropback (1 = best)",
          title = sprintf("Top-10 QB EPA/Play Trajectory through Week %d, %d", w, CURRENT_SEASON),

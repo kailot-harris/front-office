@@ -73,6 +73,20 @@ sessions also use.
 - If you change a history writer or add a history file, update `HISTORY_FILES` in
   `tools/commit_history.R` and run `tests/test_commit_history.R`.
 
+## Atomic writes; a broken history file is restored, never deleted (MLB-Analytics#292)
+- New writers of `cache/`, `data/history/` and `web/public/data/` files use `R/atomic_write.R` (loaded by
+  `config.R`): `write_rds_atomic()`, `write_json_atomic()`, `write_lines_atomic()`, `write_csv_atomic()`, or
+  `write_atomic(path, writer)`. Never `saveRDS()`/`write_json()`/`writeLines()`/`write.csv()` onto the target,
+  and never fall back to `file.copy()` over it.
+- The forecast ledger and `data/history/ratings_history.csv` are written append-only (a write that removes rows
+  on purpose passes `min_rows`; a file that drops old rows by design passes `count_old_rows`). A new ledger
+  season replaces the old file only when `data/forecast_ledger_archive/forecast_ledger_<old season>.json` already
+  holds all of its rows.
+- A 0-byte or unparseable `forecast_ledger.json`, `ratings_history.csv`, `offseason_monitor.json` or
+  `archive/offseason_2026_editions.json` is restored from git or the newest good copy in
+  `<BackupRoot>/mlb/<date>/`; never delete it (deleting it starts the history over or backfills it from
+  today's model). `logs/logs.duckdb` and `logs/logs_pending_*.tsv` exist only on disk and in that backup.
+
 ## Worktrees: never link to another checkout (incident 2026-11-16, MLB-Analytics#102)
 - Never junction, symlink or hardlink anything (`cache/`, `cache/<subfolder>`, `web/node_modules`,
   `renv/library`, ...) from a worktree into the primary checkout or any other checkout. `git worktree remove`

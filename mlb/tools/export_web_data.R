@@ -1196,7 +1196,8 @@ write_matchup_slate_files <- function(dataset, out_dir) {
   # sibling exports, since it is small and read by humans during debugging.
   index_obj <- dataset[setdiff(names(dataset), "matchups")]
   f_index <- file.path(out_dir, "matchups_index.json")
-  jsonlite::write_json(index_obj, f_index, pretty = TRUE, auto_unbox = TRUE, na = "null")
+  # Atomic (MLB-Analytics#292): the site reads these on every page load.
+  write_json_atomic(index_obj, f_index, pretty = TRUE, auto_unbox = TRUE, na = "null")
 
   # One file per slate, minified: these are fetched over the wire, never read by
   # hand, and pretty-printing them costs ~50% in transfer for nothing.
@@ -1204,7 +1205,7 @@ write_matchup_slate_files <- function(dataset, out_dir) {
   for (wk in dataset$available_weeks$week) {
     rows <- dataset$matchups[dataset$matchups$week == wk, , drop = FALSE]
     f_week <- file.path(weeks_dir, sprintf("week-%02d.json", wk))
-    jsonlite::write_json(rows, f_week, pretty = FALSE, auto_unbox = TRUE, na = "null")
+    write_json_atomic(rows, f_week, pretty = FALSE, auto_unbox = TRUE, na = "null")
     week_files <- c(week_files, f_week)
   }
 

@@ -74,6 +74,7 @@ suppressPackageStartupMessages({
 })
 
 source("config.R")
+source("tools/axis_breaks.R")
 source("logging_utils.R")
 .LOG_SCRIPT <- "gif_elo_rank_bump.R"
 source("tools/elo_history_data.R")
@@ -159,7 +160,8 @@ for (w in all_weeks) {
     geom_nfl_logos(data = frame_pts, aes(team_abbr = team, x = week, y = rank),
                     width = 0.028, inherit.aes = FALSE) +
     scale_y_reverse(breaks = 1:n_teams) +
-    scale_x_continuous(breaks = all_weeks, labels = week_labels) +
+    scale_x_continuous(breaks = sparse_breaks(all_weeks),
+                       labels = function(b) week_labels[match(b, all_weeks)]) +
     scale_color_manual(values = division_colors) +
     coord_cartesian(xlim = range(all_weeks) + c(-0.3, 0.3)) +
     theme_elo_dark() +

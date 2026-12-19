@@ -63,6 +63,7 @@ suppressPackageStartupMessages({
 })
 
 source("config.R")
+source("tools/axis_breaks.R")
 
 # ---- Shared dark theme (copied verbatim from docs/week5_elo_analysis.qmd) ----
 bg_dark     <- "#1e2228"
@@ -148,7 +149,7 @@ for (w in all_weeks) {
     geom_nfl_logos(data = tips_df, aes(x = week, y = cum_pd, team_abbr = team), width = 0.045,
                    inherit.aes = FALSE) +
     scale_color_manual(values = division_colors) +
-    scale_x_continuous(breaks = all_weeks, limits = range(all_weeks)) +
+    scale_x_continuous(breaks = sparse_breaks(all_weeks), limits = range(all_weeks)) +
     coord_cartesian(ylim = anim_ylim) +
     theme_elo_dark() +
     labs(x = "Week", y = "Cumulative point differential (PF \u2212 PA)",

@@ -1,0 +1,593 @@
+{
+  "issue": 439,
+  "phase": "rules",
+  "source_commit": "8d37e04564e1ba03e604242a053474f3035eda23",
+  "note": "Counts only. No margin, win share or forecast score is computed in this phase.",
+  "settings": {
+    "fit_seasons": [2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015],
+    "scored_fit": [2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015],
+    "holdout": [2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
+    "shown": 2026,
+    "w_grid": [1, 2, 3, 5, 8],
+    "lambda_grid": [0.0005, 0.001, 0.002, 0.005, 0.01, 0.02],
+    "sigma": 12.6,
+    "h_ref": 1.93,
+    "n_boot": 1000,
+    "n_boot_pred": 2000,
+    "seed": 439
+  },
+  "counts_fit_seasons": [
+    {
+      "season": 2002,
+      "games": 267,
+      "postseason": 11,
+      "regular": 256,
+      "neutral_listed": 1,
+      "played_elsewhere": 0,
+      "main_games": 256,
+      "ties": 1
+    },
+    {
+      "season": 2003,
+      "games": 267,
+      "postseason": 11,
+      "regular": 256,
+      "neutral_listed": 2,
+      "played_elsewhere": 0,
+      "main_games": 255,
+      "ties": 0
+    },
+    {
+      "season": 2004,
+      "games": 267,
+      "postseason": 11,
+      "regular": 256,
+      "neutral_listed": 1,
+      "played_elsewhere": 0,
+      "main_games": 256,
+      "ties": 0
+    },
+    {
+      "season": 2005,
+      "games": 267,
+      "postseason": 11,
+      "regular": 256,
+      "neutral_listed": 2,
+      "played_elsewhere": 4,
+      "main_games": 251,
+      "ties": 0
+    },
+    {
+      "season": 2006,
+      "games": 267,
+      "postseason": 11,
+      "regular": 256,
+      "neutral_listed": 1,
+      "played_elsewhere": 0,
+      "main_games": 256,
+      "ties": 0
+    },
+    {
+      "season": 2007,
+      "games": 267,
+      "postseason": 11,
+      "regular": 256,
+      "neutral_listed": 2,
+      "played_elsewhere": 0,
+      "main_games": 255,
+      "ties": 0
+    },
+    {
+      "season": 2008,
+      "games": 267,
+      "postseason": 11,
+      "regular": 256,
+      "neutral_listed": 3,
+      "played_elsewhere": 0,
+      "main_games": 254,
+      "ties": 1
+    },
+    {
+      "season": 2009,
+      "games": 267,
+      "postseason": 11,
+      "regular": 256,
+      "neutral_listed": 2,
+      "played_elsewhere": 1,
+      "main_games": 254,
+      "ties": 0
+    },
+    {
+      "season": 2010,
+      "games": 267,
+      "postseason": 11,
+      "regular": 256,
+      "neutral_listed": 3,
+      "played_elsewhere": 2,
+      "main_games": 252,
+      "ties": 0
+    },
+    {
+      "season": 2011,
+      "games": 267,
+      "postseason": 11,
+      "regular": 256,
+      "neutral_listed": 2,
+      "played_elsewhere": 1,
+      "main_games": 254,
+      "ties": 0
+    },
+    {
+      "season": 2012,
+      "games": 267,
+      "postseason": 11,
+      "regular": 256,
+      "neutral_listed": 2,
+      "played_elsewhere": 1,
+      "main_games": 254,
+      "ties": 1
+    },
+    {
+      "season": 2013,
+      "games": 267,
+      "postseason": 11,
+      "regular": 256,
+      "neutral_listed": 4,
+      "played_elsewhere": 0,
+      "main_games": 253,
+      "ties": 1
+    },
+    {
+      "season": 2014,
+      "games": 267,
+      "postseason": 11,
+      "regular": 256,
+      "neutral_listed": 5,
+      "played_elsewhere": 0,
+      "main_games": 252,
+      "ties": 1
+    },
+    {
+      "season": 2015,
+      "games": 267,
+      "postseason": 11,
+      "regular": 256,
+      "neutral_listed": 4,
+      "played_elsewhere": 0,
+      "main_games": 253,
+      "ties": 0
+    }
+  ],
+  "neutral_and_elsewhere_fit_seasons": [
+    {
+      "game_id": "2002_21_OAK_TB",
+      "season": 2002,
+      "game_type": "SB",
+      "home_team": "TB",
+      "away_team": "OAK",
+      "stadium": "Qualcomm Stadium",
+      "neutral": true,
+      "elsewhere": false
+    },
+    {
+      "game_id": "2003_08_MIA_SD",
+      "season": 2003,
+      "game_type": "REG",
+      "home_team": "SD",
+      "away_team": "MIA",
+      "stadium": "Sun Devil Stadium",
+      "neutral": true,
+      "elsewhere": false
+    },
+    {
+      "game_id": "2003_21_CAR_NE",
+      "season": 2003,
+      "game_type": "SB",
+      "home_team": "NE",
+      "away_team": "CAR",
+      "stadium": "Reliant Stadium",
+      "neutral": true,
+      "elsewhere": false
+    },
+    {
+      "game_id": "2004_21_NE_PHI",
+      "season": 2004,
+      "game_type": "SB",
+      "home_team": "PHI",
+      "away_team": "NE",
+      "stadium": "Alltel Stadium",
+      "neutral": true,
+      "elsewhere": false
+    },
+    {
+      "game_id": "2005_02_NYG_NO",
+      "season": 2005,
+      "game_type": "REG",
+      "home_team": "NO",
+      "away_team": "NYG",
+      "stadium": "Giants Stadium",
+      "neutral": false,
+      "elsewhere": true
+    },
+    {
+      "game_id": "2005_04_BUF_NO",
+      "season": 2005,
+      "game_type": "REG",
+      "home_team": "NO",
+      "away_team": "BUF",
+      "stadium": "Alamo Dome",
+      "neutral": false,
+      "elsewhere": true
+    },
+    {
+      "game_id": "2005_04_SF_ARI",
+      "season": 2005,
+      "game_type": "REG",
+      "home_team": "ARI",
+      "away_team": "SF",
+      "stadium": "Azteca Stadium",
+      "neutral": true,
+      "elsewhere": false
+    },
+    {
+      "game_id": "2005_06_ATL_NO",
+      "season": 2005,
+      "game_type": "REG",
+      "home_team": "NO",
+      "away_team": "ATL",
+      "stadium": "Alamo Dome",
+      "neutral": false,
+      "elsewhere": true
+    },
+    {
+      "game_id": "2005_16_DET_NO",
+      "season": 2005,
+      "game_type": "REG",
+      "home_team": "NO",
+      "away_team": "DET",
+      "stadium": "Alamo Dome",
+      "neutral": false,
+      "elsewhere": true
+    },
+    {
+      "game_id": "2005_21_SEA_PIT",
+      "season": 2005,
+      "game_type": "SB",
+      "home_team": "PIT",
+      "away_team": "SEA",
+      "stadium": "Ford Field",
+      "neutral": true,
+      "elsewhere": false
+    },
+    {
+      "game_id": "2006_21_IND_CHI",
+      "season": 2006,
+      "game_type": "SB",
+      "home_team": "CHI",
+      "away_team": "IND",
+      "stadium": "Dolphin Stadium",
+      "neutral": true,
+      "elsewhere": false
+    },
+    {
+      "game_id": "2007_08_NYG_MIA",
+      "season": 2007,
+      "game_type": "REG",
+      "home_team": "MIA",
+      "away_team": "NYG",
+      "stadium": "Wembley Stadium",
+      "neutral": true,
+      "elsewhere": false
+    },
+    {
+      "game_id": "2007_21_NYG_NE",
+      "season": 2007,
+      "game_type": "SB",
+      "home_team": "NE",
+      "away_team": "NYG",
+      "stadium": "University of Phoenix Stadium",
+      "neutral": true,
+      "elsewhere": false
+    },
+    {
+      "game_id": "2008_08_SD_NO",
+      "season": 2008,
+      "game_type": "REG",
+      "home_team": "NO",
+      "away_team": "SD",
+      "stadium": "Wembley Stadium",
+      "neutral": true,
+      "elsewhere": false
+    },
+    {
+      "game_id": "2008_14_MIA_BUF",
+      "season": 2008,
+      "game_type": "REG",
+      "home_team": "BUF",
+      "away_team": "MIA",
+      "stadium": "Rogers Centre",
+      "neutral": true,
+      "elsewhere": false
+    },
+    {
+      "game_id": "2008_21_PIT_ARI",
+      "season": 2008,
+      "game_type": "SB",
+      "home_team": "ARI",
+      "away_team": "PIT",
+      "stadium": "Raymond James Stadium",
+      "neutral": true,
+      "elsewhere": false
+    },
+    {
+      "game_id": "2009_07_NE_TB",
+      "season": 2009,
+      "game_type": "REG",
+      "home_team": "TB",
+      "away_team": "NE",
+      "stadium": "Wembley Stadium",
+      "neutral": true,
+      "elsewhere": false
+    },
+    {
+      "game_id": "2009_13_NYJ_BUF",
+      "season": 2009,
+      "game_type": "REG",
+      "home_team": "BUF",
+      "away_team": "NYJ",
+      "stadium": "Rogers Centre",
+      "neutral": false,
+      "elsewhere": true
+    },
+    {
+      "game_id": "2009_21_NO_IND",
+      "season": 2009,
+      "game_type": "SB",
+      "home_team": "IND",
+      "away_team": "NO",
+      "stadium": "Dolphin Stadium",
+      "neutral": true,
+      "elsewhere": false
+    },
+    {
+      "game_id": "2010_08_DEN_SF",
+      "season": 2010,
+      "game_type": "REG",
+      "home_team": "SF",
+      "away_team": "DEN",
+      "stadium": "Wembley Stadium",
+      "neutral": true,
+      "elsewhere": false
+    },
+    {
+      "game_id": "2010_09_CHI_BUF",
+      "season": 2010,
+      "game_type": "REG",
+      "home_team": "BUF",
+      "away_team": "CHI",
+      "stadium": "Rogers Centre",
+      "neutral": false,
+      "elsewhere": true
+    },
+    {
+      "game_id": "2010_14_NYG_MIN",
+      "season": 2010,
+      "game_type": "REG",
+      "home_team": "MIN",
+      "away_team": "NYG",
+      "stadium": "Ford Field",
+      "neutral": true,
+      "elsewhere": false
+    },
+    {
+      "game_id": "2010_15_CHI_MIN",
+      "season": 2010,
+      "game_type": "REG",
+      "home_team": "MIN",
+      "away_team": "CHI",
+      "stadium": "TCF Bank Stadium",
+      "neutral": false,
+      "elsewhere": true
+    },
+    {
+      "game_id": "2010_21_PIT_GB",
+      "season": 2010,
+      "game_type": "SB",
+      "home_team": "GB",
+      "away_team": "PIT",
+      "stadium": "Cowboys Stadium",
+      "neutral": true,
+      "elsewhere": false
+    },
+    {
+      "game_id": "2011_07_CHI_TB",
+      "season": 2011,
+      "game_type": "REG",
+      "home_team": "TB",
+      "away_team": "CHI",
+      "stadium": "Wembley Stadium",
+      "neutral": true,
+      "elsewhere": false
+    },
+    {
+      "game_id": "2011_08_WAS_BUF",
+      "season": 2011,
+      "game_type": "REG",
+      "home_team": "BUF",
+      "away_team": "WAS",
+      "stadium": "Rogers Centre",
+      "neutral": false,
+      "elsewhere": true
+    },
+    {
+      "game_id": "2011_21_NYG_NE",
+      "season": 2011,
+      "game_type": "SB",
+      "home_team": "NE",
+      "away_team": "NYG",
+      "stadium": "Lucas Oil Stadium",
+      "neutral": true,
+      "elsewhere": false
+    },
+    {
+      "game_id": "2012_08_NE_STL",
+      "season": 2012,
+      "game_type": "REG",
+      "home_team": "STL",
+      "away_team": "NE",
+      "stadium": "Wembley Stadium",
+      "neutral": true,
+      "elsewhere": false
+    },
+    {
+      "game_id": "2012_15_SEA_BUF",
+      "season": 2012,
+      "game_type": "REG",
+      "home_team": "BUF",
+      "away_team": "SEA",
+      "stadium": "Rogers Centre",
+      "neutral": false,
+      "elsewhere": true
+    },
+    {
+      "game_id": "2012_21_BAL_SF",
+      "season": 2012,
+      "game_type": "SB",
+      "home_team": "SF",
+      "away_team": "BAL",
+      "stadium": "Mercedes-Benz Superdome",
+      "neutral": true,
+      "elsewhere": false
+    },
+    {
+      "game_id": "2013_04_PIT_MIN",
+      "season": 2013,
+      "game_type": "REG",
+      "home_team": "MIN",
+      "away_team": "PIT",
+      "stadium": "Wembley Stadium",
+      "neutral": true,
+      "elsewhere": false
+    },
+    {
+      "game_id": "2013_08_SF_JAX",
+      "season": 2013,
+      "game_type": "REG",
+      "home_team": "JAX",
+      "away_team": "SF",
+      "stadium": "Wembley Stadium",
+      "neutral": true,
+      "elsewhere": false
+    },
+    {
+      "game_id": "2013_13_ATL_BUF",
+      "season": 2013,
+      "game_type": "REG",
+      "home_team": "BUF",
+      "away_team": "ATL",
+      "stadium": "Rogers Centre",
+      "neutral": true,
+      "elsewhere": false
+    },
+    {
+      "game_id": "2013_21_SEA_DEN",
+      "season": 2013,
+      "game_type": "SB",
+      "home_team": "DEN",
+      "away_team": "SEA",
+      "stadium": "MetLife Stadium",
+      "neutral": true,
+      "elsewhere": false
+    },
+    {
+      "game_id": "2014_04_MIA_OAK",
+      "season": 2014,
+      "game_type": "REG",
+      "home_team": "OAK",
+      "away_team": "MIA",
+      "stadium": "Wembley Stadium",
+      "neutral": true,
+      "elsewhere": false
+    },
+    {
+      "game_id": "2014_08_DET_ATL",
+      "season": 2014,
+      "game_type": "REG",
+      "home_team": "ATL",
+      "away_team": "DET",
+      "stadium": "Wembley Stadium",
+      "neutral": true,
+      "elsewhere": false
+    },
+    {
+      "game_id": "2014_10_DAL_JAX",
+      "season": 2014,
+      "game_type": "REG",
+      "home_team": "JAX",
+      "away_team": "DAL",
+      "stadium": "Wembley Stadium",
+      "neutral": true,
+      "elsewhere": false
+    },
+    {
+      "game_id": "2014_12_NYJ_BUF",
+      "season": 2014,
+      "game_type": "REG",
+      "home_team": "BUF",
+      "away_team": "NYJ",
+      "stadium": "Ford Field",
+      "neutral": true,
+      "elsewhere": false
+    },
+    {
+      "game_id": "2014_21_NE_SEA",
+      "season": 2014,
+      "game_type": "SB",
+      "home_team": "SEA",
+      "away_team": "NE",
+      "stadium": "University of Phoenix Stadium",
+      "neutral": true,
+      "elsewhere": false
+    },
+    {
+      "game_id": "2015_04_NYJ_MIA",
+      "season": 2015,
+      "game_type": "REG",
+      "home_team": "MIA",
+      "away_team": "NYJ",
+      "stadium": "Wembley Stadium",
+      "neutral": true,
+      "elsewhere": false
+    },
+    {
+      "game_id": "2015_07_BUF_JAX",
+      "season": 2015,
+      "game_type": "REG",
+      "home_team": "JAX",
+      "away_team": "BUF",
+      "stadium": "Wembley Stadium",
+      "neutral": true,
+      "elsewhere": false
+    },
+    {
+      "game_id": "2015_08_DET_KC",
+      "season": 2015,
+      "game_type": "REG",
+      "home_team": "KC",
+      "away_team": "DET",
+      "stadium": "Wembley Stadium",
+      "neutral": true,
+      "elsewhere": false
+    },
+    {
+      "game_id": "2015_21_CAR_DEN",
+      "season": 2015,
+      "game_type": "SB",
+      "home_team": "DEN",
+      "away_team": "CAR",
+      "stadium": "Levi's Stadium",
+      "neutral": true,
+      "elsewhere": false
+    }
+  ]
+}

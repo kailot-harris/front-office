@@ -44,6 +44,7 @@ if (!file.exists(viz_common_path)) {
   viz_common_path <- file.path(getwd(), "tools", "viz_common.R")
 }
 source(viz_common_path)
+source(file.path(dirname(viz_common_path), "axis_breaks.R"))
 
 config_path <- file.path(SCRIPT_DIR, "config.R")
 if (file.exists(config_path)) {
@@ -248,7 +249,7 @@ for (s in active_steps) {
       size = 2.9,
       fontface = "bold"
     ) +
-    scale_x_continuous(limits = c(-0.07 * x_max_limit, x_max_limit), breaks = 0:floor(x_max_limit)) +
+    scale_x_continuous(limits = c(-0.07 * x_max_limit, x_max_limit), breaks = sparse_breaks(0:floor(x_max_limit))) +
     scale_fill_manual(values = team_colors, guide = "none") +
     theme_nba_dark(base_size = 10) +
     theme(
