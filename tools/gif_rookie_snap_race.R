@@ -144,7 +144,9 @@ for (w in week_seq) {
     theme_elo_dark() +
     labs(x = "Week", y = "Offensive snap share (%)",
          title = sprintf("Rookie Offensive Snap-Share Ramp-Up through Week %d, %d", w, CURRENT_SEASON),
-         subtitle = "Top 10 CURRENT_SEASON rookies (QB/RB/WR/TE) by total offensive snaps; gaps = inactive/not yet active-rostered that week")
+         subtitle = "Top 10 CURRENT_SEASON rookies (QB/RB/WR/TE) by total offensive snaps; gaps = inactive/not yet active-rostered that week",
+         # Credit drawn into every frame so it travels with a downloaded file (NFL_analytics#450).
+         caption = "Source: Pro Football Reference via nflverse (snap counts)")
 
   fpath <- file.path(frame_dir, sprintf("frame_%02d.png", w))
   ggsave(fpath, p_frame, width = 11, height = 7, dpi = 120, bg = bg_dark)

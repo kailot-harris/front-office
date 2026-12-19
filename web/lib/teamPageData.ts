@@ -87,6 +87,8 @@ export interface TeamLeaderEntry {
   player: string;
   position: string | null;
   card: string;
+  /** The card's published `source` (credited under the table). */
+  source: string;
   rank: number;
   value: number;
   format: LeaderFormat;
@@ -225,6 +227,7 @@ export function buildTeamPageData(team: string, src: TeamPageSources): TeamPageD
         player: l.player,
         position: l.position,
         card: card.label,
+        source: card.source,
         rank: l.rank,
         value: l.value,
         format: card.format,

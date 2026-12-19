@@ -127,7 +127,7 @@ export default function GalleryClient({ mediaItems }: GalleryClientProps) {
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
             <span className="text-emerald-400">NFL</span> Automated Visualizations & Dynamic Race Gallery
           </h1>
-          <DataStamp generatedAt={generatedAtOf(mediaItems)} source={DATA_SOURCES.nflverse} />
+          <DataStamp generatedAt={generatedAtOf(mediaItems)} source={DATA_SOURCES.gallery} />
         </div>
         <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-emerald-400 via-emerald-500/40 to-transparent" />
       </div>

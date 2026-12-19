@@ -91,6 +91,8 @@ export interface PlayerLeaderEntry {
   format: LeaderFormat;
   lowerIsBetter: boolean;
   throughDate: string | null;
+  /** The card's published `source` (credited under the list). */
+  source: string;
   /** The row's published percentile and z-score props (front-office#386). */
   score?: StandardScoreData;
 }
@@ -204,6 +206,7 @@ export function leaderEntries(payload: PlayerLeadersPayload, id: string): Player
       format: card.format,
       lowerIsBetter: card.lower_is_better,
       throughDate: card.through_date,
+      source: card.source,
       score: leaderScore(row as LeaderRowWithScores, card, (payload as PlayerLeadersWithScores).standard_scores ?? null),
     });
   }

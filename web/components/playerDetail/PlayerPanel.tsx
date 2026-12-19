@@ -18,6 +18,7 @@ import { TeamLink } from '@/components/teamPage/TeamLink';
 import { NFL_TEAMS_METADATA } from '@/lib/teams';
 import { headshotSrc } from '@/lib/format';
 import { formatLeaderValue } from '@/components/LeagueLeadersPanel';
+import { LeaderSources } from '@/components/LeaderSources';
 import { standardScoreDisplay } from '@/components/fo-shared';
 import { ScoreCell, useScoreView } from '@/components/fo-shared/ScoreViewContext';
 import { RadarChart } from '@/components/playerDetail/DnaRadarChart';
@@ -427,6 +428,7 @@ function LeadersSection({ detail }: { detail: PlayerDetail }) {
           </li>
         ))}
       </ul>
+      <LeaderSources sources={detail.leaders.map((l) => l.source)} />
     </Section>
   );
 }
