@@ -15,6 +15,7 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -110,7 +111,7 @@ test('two sports fail (nba import, wnba token copy drift): both held, mlb and nf
   const r = simulateSync(root, { mlb: clean, nba: badImport('hoopR'), nfl: clean, wnba: driftTokens });
   assert.deepEqual(r.synced, ['mlb', 'nfl']);
   assert.deepEqual(Object.keys(r.held).sort(), ['nba', 'wnba']);
-  assert.match(r.held.wnba, /design-token check fails in a new way after the wnba pull/);
+  assert.match(r.held.wnba, /design-token check has failures new with the wnba pull/);
   assert.match(r.held.wnba, /wnba\/web\/app\/design-tokens\.css: drifted/);
 }));
 
@@ -146,13 +147,53 @@ test('the gate refuses bad usage with exit 2 (the workflow then holds that sport
   assert.equal(gate(['--sport', 'nba']).status, 2);
 });
 
-test('sync-sports.yml runs this gate per sport and holds on any exit but 0', () => {
-  const yml = readFileSync(join(REPO, '.github', 'workflows', 'sync-sports.yml'), 'utf8');
-  assert.match(yml, /node tools\/sync_sport_checks\.mjs --sport "\$sport"/);
-  assert.match(yml, /node tools\/sync_sport_checks\.mjs --record-baseline/);
-  assert.match(yml, /0\) checks_new=0 ;;/);
-  assert.match(yml, /\*\) checks_new=1; checks_out="# the sync check gate itself crashed/);
-});
+// --- design tokens: hold only for FAIL lines the baseline did not have ---
+const sha = (t) => createHash('sha256').update(t).digest('hex');
+function drift(root, sport) { write(root, `${sport}/${TOKENS}`, `/* drifted ${sport} */\n`); }
+
+test('tokens: baseline red, a pull that fixes a failure is kept', () => withRoot((root) => {
+  drift(root, 'nba'); drift(root, 'wnba');
+  const canon = readFileSync(join(root, 'assets', 'design-tokens.css'));
+  const r = simulateSync(root, { nba: { [TOKENS]: canon } });
+  assert.deepEqual(r.synced, SPORTS);
+}));
+
+test('tokens: a pull that fixes one failure and adds another is held', () => withRoot((root) => {
+  drift(root, 'nba'); drift(root, 'wnba');
+  const r = simulateSync(root, { nba: { [TOKENS]: '/* drifted differently */\n' } });
+  assert.deepEqual(Object.keys(r.held), ['nba']);
+  assert.match(r.held.nba, /failures new with the nba pull:\nFAIL nba\/web\/app\/design-tokens\.css: drifted/);
+}));
+
+test('tokens: baseline red, a pull that changes only ok lines is kept', () => withRoot((root) => {
+  drift(root, 'wnba');
+  rmSync(join(root, 'nba', ...TOKENS.split('/'))); // nba "missing (PENDING adoption)", an ok line
+  const canon = readFileSync(join(root, 'assets', 'design-tokens.css'));
+  const r = simulateSync(root, { nba: { [TOKENS]: canon } }); // now "identical", another ok line
+  assert.deepEqual(r.synced, SPORTS);
+}));
+
+test('tokens: baseline red, an unrelated pull is kept', () => withRoot((root) => {
+  drift(root, 'wnba');
+  const r = simulateSync(root, { nfl: clean });
+  assert.deepEqual(r.synced, SPORTS);
+}));
+
+test('tokens: a token release (canonical changed on main) has a route: each sport bringing the new copy is kept', () => withRoot((root) => {
+  const next = `${readFileSync(join(root, 'assets', 'design-tokens.css'), 'utf8')}\n/* release 2 */\n`;
+  writeFileSync(join(root, 'assets', 'design-tokens.css'), next);
+  writeFileSync(join(root, 'assets', 'design-tokens.sha256'), `${sha(next)}  design-tokens.css\n`);
+  const pulls = Object.fromEntries(SPORTS.map((s) => [s, { [TOKENS]: next }]));
+  const r = simulateSync(root, pulls);
+  assert.deepEqual(r.synced, SPORTS);
+}));
+
+test('a sport folder missing from the tree is held, not passed', () => withRoot((root) => {
+  rmSync(join(root, 'nfl'), { recursive: true, force: true });
+  const r = simulateSync(root, { mlb: clean });
+  assert.deepEqual(Object.keys(r.held), ['nfl']);
+  assert.match(r.held.nfl, /nfl\/ folder is missing/);
+}));
 
 let failed = 0;
 for (const { name, fn } of tests) {

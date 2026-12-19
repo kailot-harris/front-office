@@ -32,3 +32,8 @@ jobs:
       # The per-sport gate the subtree sync runs before it pushes (front-office#498).
       - name: Run sync check-gate tests
         run: node tools/test_sync_sport_checks.mjs
+
+      # Runs tools/sync_gate.sh (the hold decision and the undo of
+      # sync-sports.yml) against a scratch git repo with a stub gh.
+      - name: Run sync gate tests (hold, reset, crash, data-only)
+        run: bash tools/test_sync_gate.sh

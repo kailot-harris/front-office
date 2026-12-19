@@ -161,6 +161,10 @@ jobs:
           synced=''
           held=''
           hold_errors=0
+          crashed=''
+          SYNC_REF_NAME='${{ github.ref_name }}'
+          SYNC_RUN_URL='${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}'
+          . tools/sync_gate.sh
 
           # The two checks deploy.yml's nav-sync-check job runs before it
           # publishes (front-office#410 nav gate, below). Plain Node, no install.
@@ -195,7 +199,7 @@ jobs:
           # the place for each check. Its design-token baseline is recorded
           # here and again after every kept pull, like the nav and drift ones.
           checks_baseline="${RUNNER_TEMP}/sync_checks_baseline.txt"
-          node tools/sync_sport_checks.mjs --record-baseline "$checks_baseline" \
+          node tools/sync_sport_checks.mjs --record-baseline "$checks_baseline" --root . \
             || echo '::warning::could not record the design-token baseline; any design-token failure will hold the sport'
 
           # Accept comma-separated, space-separated, or mixed comma+space
@@ -256,128 +260,17 @@ jobs:
               continue
             fi
 
-            # DATA-ONLY PULLS (front-office#446): a pull that changes nothing
-            # outside <sport>/web/public/data and <sport>/data cannot change
-            # navigation or shared UI, so it skips the gate below.
-            # (Listed into a variable first: `git diff | grep -q` under
-            # pipefail can fail on SIGPIPE and pass for data-only.)
-            changed_files="$(git diff --name-only "$sport_before" HEAD)"
-            if [ -n "$changed_files" ] && ! printf '%s\n' "$changed_files" \
-                 | grep -vE "^${sport}/(web/public/data|data)/" >/dev/null; then
-              echo "$sport: data-only pull; nav and shared-UI checks skipped"
-              echo "$sport: new commits pulled"
-              synced="${synced}${synced:+, }${sport}"
-              continue
-            fi
-
-            # NAV GATE (front-office#410) and DRIFT GATE (front-office#446).
-            # A sport that adds, removes or renames a page needs a matching
-            # aggregator edit (nav/switcher.json, page counts, or the same
-            # navOrder.ts line in the other sports). A sport whose shared-UI
-            # copy (web/components/fo-shared/, lib/fo-shared.json) or one of the
-            # #130 shared files is out of step with the other sports fails
-            # check-drift on every pull request (WNBA, 2026-12-10, #409).
-            # Pushed straight to main, either mismatch blocks everyone: a nav
-            # mismatch fails deploy.yml's nav-sync-check, a drift mismatch fails
-            # every open PR. So: if this pull makes either set of checks fail in
-            # a new way, it goes to a pull request instead of main, and the other
-            # sports carry on. The fix is pushed to that PR's branch (nav) or
-            # lands in the sport repo (drift), and the pull follows.
-            #
-            # "In a new way" = failing with output different from before this
-            # pull. If main was already failing identically, holding this sport
-            # would not make main deployable, so it is pulled as before.
-            nav_new=0; drift_new=0
-            if ! nav_out="$(nav_checks 2>&1)"; then
-              if [ "$nav_out" = "$nav_baseline" ]; then
-                echo "::warning::$sport: nav checks were already failing the same way before this pull; pulled as usual"
-              else
-                nav_new=1
-              fi
-            fi
-            if ! drift_out="$(drift_checks 2>&1)"; then
-              if [ "$drift_out" = "$drift_baseline" ]; then
-                echo "::warning::$sport: shared-UI drift checks were already failing the same way before this pull; pulled as usual"
-              else
-                drift_new=1
-              fi
-            fi
-
-            # Exit 0 = pass, 10 = hold (fault in this sport's pull). Any other
-            # exit means the gate itself could not run: hold this sport and say
-            # so, rather than pass it unchecked. Other sports are judged on
-            # their own run, so this never holds them.
-            checks_rc=0
-            checks_out="$(node tools/sync_sport_checks.mjs --sport "$sport" --baseline "$checks_baseline" 2>&1)" || checks_rc=$?
-            case "$checks_rc" in
-              0) checks_new=0 ;;
-              10) checks_new=1 ;;
-              *) checks_new=1; checks_out="# the sync check gate itself crashed (exit ${checks_rc}); ${sport} held until it runs"$'\n'"$checks_out" ;;
-            esac
-            printf '%s\n' "$checks_out"
-
-            if [ "$nav_new" = 1 ] || [ "$drift_new" = 1 ] || [ "$checks_new" = 1 ]; then
-              # A nav break needs an aggregator edit on the held branch, so it
-              # takes the nav-hold branch even when another gate broke too.
-              # Drift and checks faults are fixed in the sport repo.
-              if [ "$nav_new" = 1 ]; then kind=nav; elif [ "$drift_new" = 1 ]; then kind=drift; else kind=checks; fi
-              what=''
-              [ "$nav_new" = 1 ] && what='nav'
-              [ "$drift_new" = 1 ] && what="${what}${what:+ and }shared-UI drift"
-              [ "$checks_new" = 1 ] && what="${what}${what:+ and }R import or design-token"
-              branch="sync/${kind}-hold-${sport}"
-              echo "::warning::$sport: this pull breaks the ${what} checks; holding it on ${branch} instead of ${{ github.ref_name }}"
-              failed_out=''
-              [ "$nav_new" = 1 ] && failed_out="$(printf '%s\n' '# nav checks' "$nav_out")"
-              [ "$drift_new" = 1 ] && failed_out="${failed_out}${failed_out:+$'\n'}$(printf '%s\n' '# shared-UI drift checks' "$drift_out")"
-              [ "$checks_new" = 1 ] && failed_out="${failed_out}${failed_out:+$'\n'}$(printf '%s\n' '# R import and design-token checks (tools/sync_sport_checks.mjs)' "$checks_out")"
-              printf '%s\n' "$failed_out"
-              if git ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
-                # Never force-push: the branch may already carry the aggregator
-                # fix. Newer sport commits are pulled by the first sync after
-                # that PR merges.
-                echo "$sport: ${branch} already exists; left as it is"
-              else
-                git push origin "HEAD:refs/heads/${branch}"
-                fix=''
-                [ "$nav_new" = 1 ] && fix="$(printf '%s\n' "$fix" \
-                  '**Nav:** push the matching aggregator change to this branch (`nav/switcher.json`, page counts via `node tools/fill_page_counts.mjs --write .`, or the same `navOrder.ts` edit in the other sports) and check that `node tools/check_sport_nav_sync.mjs` and `node tools/test_switcher_table.mjs` pass.')"
-                [ "$drift_new" = 1 ] && fix="$(printf '%s\n' "$fix" \
-                  "**Shared-UI drift:** bring ${sport}'s copy back in step in the sport repo (re-sync \`web/components/fo-shared/\` from this repo's \`shared-ui/\` with \`node tools/sync-fo-shared-ui.mjs <sport web dir>\`, or make the #130 shared files agree), and check that \`node tools/check_shared_file_drift.mjs\` and \`node tools/sync-fo-shared-ui.mjs --mirrors mlb/web nba/web nfl/web wnba/web\` pass. Once the sport repo is fixed, close this PR and delete the branch; the next sync pulls the fixed sport. If this is a planned shared-UI release, set the \`SHARED_UI_RELEASE\` repository variable, close this PR, delete the branch and re-run the sync.")"
-                [ "$checks_new" = 1 ] && fix="$(printf '%s\n' "$fix" \
-                  "**R import or design-token check:** fix it in the ${sport} repo (replace \`library()\`/\`require()\` of a heavy fetch package with a \`requireNamespace()\` guard, or bring \`web/app/design-tokens.css\` back to this repo's \`assets/design-tokens.css\`), then check that \`node tools/sync_sport_checks.mjs --record-baseline /tmp/b && node tools/sync_sport_checks.mjs --sport ${sport} --baseline /tmp/b\` passes on this branch. If the output says the gate itself crashed, fix the gate in this repo instead. Once the sport repo is fixed, close this PR and delete the branch; the next sync pulls the fixed sport.")"
-                body="$(printf '%s\n' \
-                  "The automated subtree pull of **${sport}** makes the ${what} checks fail, so it was held here instead of being pushed to \`${{ github.ref_name }}\` (front-office#410, front-office#446, front-office#498). The other sports kept syncing and deploying." \
-                  '' '**To finish:**' "$fix" \
-                  '' \
-                  'This PR was opened with the workflow token, so CI does not start on its own. The first push from a person or an agent starts it.' \
-                  '' '```' "$failed_out" '```' '' \
-                  "Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}")"
-                if gh pr create --base "${{ github.ref_name }}" --head "$branch" \
-                     --title "Held subtree pull: ${sport} ${what} change needs an update" \
-                     --body "$body"; then
-                  :
-                else
-                  echo "::error::$sport: pushed ${branch} but could not open its pull request (is 'Allow GitHub Actions to create pull requests' on?). Open it by hand."
-                  hold_errors=1
-                fi
-              fi
-              held="${held}${held:+, }${sport} (${kind})"
-              # Drop this sport's pull from what goes to main.
-              git reset --hard "$sport_before"
-              continue
-            fi
-
-            nav_baseline="$(nav_checks 2>&1 || true)"
-            drift_baseline="$(drift_checks 2>&1 || true)"
-            node tools/sync_sport_checks.mjs --record-baseline "$checks_baseline" \
-              || echo '::warning::could not re-record the design-token baseline'
-            echo "$sport: new commits pulled"
-            synced="${synced}${synced:+, }${sport}"
+            # Data-only check, nav gate (front-office#410), shared-UI drift
+            # gate (front-office#446) and checks gate (front-office#498) live in
+            # tools/sync_gate.sh so tools/test_sync_gate.sh can run them; read
+            # its header for the rules. It keeps the pull, or holds it on
+            # sync/<kind>-hold-<sport> and resets to $sport_before.
+            sync_gate_sport
           done
 
           echo "held=$held" >> "$GITHUB_OUTPUT"
           echo "hold_errors=$hold_errors" >> "$GITHUB_OUTPUT"
+          echo "crashed=$crashed" >> "$GITHUB_OUTPUT"
 
           if [ "$(git rev-parse HEAD)" = "$before" ]; then
             echo 'Nothing to sync; no push, no deploy.'
@@ -420,6 +313,7 @@ jobs:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
           HELD: ${{ steps.sync.outputs.held }}
           HOLD_ERRORS: ${{ steps.sync.outputs.hold_errors }}
+          CRASHED: ${{ steps.sync.outputs.crashed }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           echo "### Held by the sync gate: ${HELD}" >> "$GITHUB_STEP_SUMMARY"
@@ -428,6 +322,22 @@ jobs:
             MSG=$(printf '🟡 **Subtree pull held by the sync gate**\n- **Sports**: `%s`\n- **Why**: their pull breaks the nav, shared-UI drift, R import or design-token checks; see the sync/*-hold-* pull requests\n- **Run**: %s' "$HELD" "$RUN_URL")
             PAYLOAD=$(jq -n --arg content "$MSG" '{content: $content}')
             curl -fsS -H "Content-Type: application/json" -X POST -d "$PAYLOAD" "$DISCORD_WEBHOOK" || true
+          fi
+          if [ -n "${CRASHED:-}" ]; then
+            # A crashed gate is a bug in this repo, not a sport fault, and it
+            # holds every sport with a non-data pull until fixed: say so loudly
+            # and fail this step, which also fires the sync-failure alert.
+            {
+              echo "### GATE CRASHED for: ${CRASHED}"
+              echo "tools/sync_sport_checks.mjs could not run, so these sports were held although nothing is known to be wrong with them. **Owner action:** fix the gate in a pull request to this repo (the reason is in the sync step's log), merge it, close the \`sync/checks-hold-<sport>\` pull requests, delete their branches and re-run the sync."
+            } >> "$GITHUB_STEP_SUMMARY"
+            if [ -n "${DISCORD_WEBHOOK:-}" ]; then
+              MSG=$(printf '🔴 **Sync check gate crashed (not a sport fault)**\n- **Held because the gate could not run**: `%s`\n- **Do**: fix tools/sync_sport_checks.mjs on main, then close the sync/checks-hold-* PRs and re-run the sync\n- **Run**: %s' "$CRASHED" "$RUN_URL")
+              PAYLOAD=$(jq -n --arg content "$MSG" '{content: $content}')
+              curl -fsS -H "Content-Type: application/json" -X POST -d "$PAYLOAD" "$DISCORD_WEBHOOK" || true
+            fi
+            echo "::error::the sync check gate crashed for: ${CRASHED}"
+            exit 1
           fi
           # Pushed the branch but could not open the PR: fail so it is seen.
           [ "${HOLD_ERRORS:-0}" = "0" ]

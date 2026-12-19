@@ -19,11 +19,14 @@
  *   - Design tokens (`tools/check_design_tokens.mjs`): one of its parts is
  *     whether each sport's `web/app/design-tokens.css` still matches the
  *     canonical file, which a sport pull can break. The script checks all
- *     sports and the canonical file at once, so its output is compared with a
- *     baseline recorded before this pull (as the nav and drift gates do): hold
- *     only when the pull makes it fail in a NEW way. A fault that was already
- *     there before the pull (canonical file, contrast, another sport) holds
- *     nobody.
+ *     sports and the canonical file at once, so its FAIL lines are compared
+ *     with those of a baseline recorded before this pull: hold only for a FAIL
+ *     line the baseline did not have. A failure that was already there
+ *     (canonical file, contrast, another sport) holds nobody, and a pull that
+ *     removes failures or changes only `ok` lines is kept. An exit other than
+ *     0 or 1 means the check could not run: hold.
+ *   - A sport folder missing from the tree is refused (held): the scanner
+ *     itself would pass it, having nothing to scan.
  *   - Not here: the landing-page checks (`check-landing-page.yml`) test this
  *     repo's own landing tools and pages against fixtures and need a browser;
  *     no file a sport pull can change is an input. The git-noninteractive test
@@ -42,7 +45,7 @@
  */
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -64,10 +67,22 @@ export function tokensOutput(root) {
   return { status: r.status, text: `exit ${r.status === null ? `signal ${r.signal}` : r.status}\n${r.out}` };
 }
 
+/** The set of `FAIL ...` lines in a design-token output (or baseline file). */
+export function failLines(text) {
+  return new Set((text || '').split('\n').map((l) => l.trimEnd()).filter((l) => l.startsWith('FAIL ')));
+}
+
 /** Returns `{hold, reasons, notes}` for one sport's pulled tree. */
 export function judgeSport({ sport, root, baselineText, allowlist = null }) {
   const reasons = [];
   const notes = [];
+
+  // The scanner passes a missing sport folder (nothing to scan); here that
+  // would wave through a pull that deleted or renamed it, so refuse.
+  if (!existsSync(join(root, sport)) || !statSync(join(root, sport)).isDirectory()) {
+    reasons.push(`the ${sport}/ folder is missing from the tree; nothing was checked, so ${sport} is held`);
+    return { hold: true, reasons, notes };
+  }
 
   const importArgs = ['--sport', sport, '--root', root];
   if (allowlist) importArgs.push('--allowlist', allowlist);
@@ -78,8 +93,16 @@ export function judgeSport({ sport, root, baselineText, allowlist = null }) {
 
   const tok = tokensOutput(root);
   if (tok.status === 0) notes.push(`${sport}: design-token check passed`);
-  else if (baselineText !== null && tok.text === baselineText) notes.push(`${sport}: design-token check was already failing the same way before this pull; not held for it`);
-  else reasons.push(`design-token check fails in a new way after the ${sport} pull:\n${tok.text}`);
+  else if (tok.status !== 1) reasons.push(`design-token check could not run after the ${sport} pull; held until it runs:\n${tok.text}`);
+  else {
+    // Hold only for FAIL lines the baseline did not have. A pull that fixes a
+    // failure, or changes only `ok` lines, is kept; one that adds a failure
+    // is held even if it also fixes another.
+    const before = failLines(baselineText);
+    const added = [...failLines(tok.text)].filter((l) => !before.has(l));
+    if (added.length === 0) notes.push(`${sport}: design-token check was already failing before this pull and the pull adds no failure; not held for it`);
+    else reasons.push(`design-token check has failures new with the ${sport} pull:\n${added.join('\n')}\n\nFull output:\n${tok.text}`);
+  }
 
   return { hold: reasons.length > 0, reasons, notes };
 }
