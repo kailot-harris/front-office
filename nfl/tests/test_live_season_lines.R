@@ -161,11 +161,34 @@ ok("LSL-42 the join is by id: every match() in the exporter joins on an id colum
      !any(grepl("name", match_lines, fixed = TRUE)) && !grepl("merge_name", exp_src, fixed = TRUE),
    paste(trimws(match_lines), collapse = " | "))
 
+# A whole number read back from JSON is an integer while a constant or computed value is a double,
+# so identical() calls 1L and 1 different. Compare by value; NULL on one side only still fails
+# (NFL_analytics#445).
+same_number <- function(a, b) {
+  if (is.null(a) || is.null(b)) return(is.null(a) && is.null(b))
+  # Both sides must be numbers: as.numeric() alone would accept the string "1" or TRUE, which
+  # identical() rejected. integer against double is the one difference we mean to forgive.
+  is.numeric(a) && is.numeric(b) && length(a) == 1L && length(b) == 1L && isTRUE(a == b)
+}
+# The published envelope as it is read back: written with the exporter's JSON options, parsed
+# without simplification.
+via_json <- function(...) fromJSON(toJSON(list(...), auto_unbox = TRUE, null = "null", digits = NA), simplifyVector = FALSE)
+version_agrees <- function(j, expected) same_number(j$schema_version, expected)
+ok("LSL-50a: a version read back from JSON agrees with LIVE_SEASON_LINES_SCHEMA_VERSION", version_agrees(via_json(schema_version = LIVE_SEASON_LINES_SCHEMA_VERSION), LIVE_SEASON_LINES_SCHEMA_VERSION))
+ok("LSL-50b: a whole-number version agrees with the same value held as a double", version_agrees(via_json(schema_version = 1L), 1))
+ok("LSL-50c: a different version is caught, either way round", !version_agrees(via_json(schema_version = 2L), 1) && !version_agrees(via_json(schema_version = 1L), 2))
+ok("LSL-50d: a missing version, or a missing expected value, is caught", !version_agrees(via_json(other = 1L), 1) && !version_agrees(via_json(schema_version = 1L), NULL))
+ok("LSL-50e: a version published as text or as TRUE is caught, not coerced", !version_agrees(via_json(schema_version = "1"), 1) && !version_agrees(via_json(schema_version = TRUE), 1) && !version_agrees(via_json(schema_version = 1L), "1"))
+# NULL against NULL passes, as identical(NULL, NULL) did: nothing is published and nothing is expected, so
+# the two agree. That cannot hide a real miss at the call site, whose expected side is a config.R
+# constant (never NULL); a missing published version is caught by LSL-50d above.
+ok("LSL-50f: NULL against NULL agrees (pinned), NULL against a value does not", same_number(NULL, NULL) && !same_number(NULL, 1L) && !same_number(1L, NULL))
+
 committed <- WEB_JSON_LIVE_SEASON_LINES
 ok("LSL-50 committed live_season_lines.json exists and agrees with config.R",
    { if (!file.exists(committed)) FALSE else {
        j <- jsonlite::fromJSON(committed, simplifyVector = FALSE)
-       identical(j$schema_version, LIVE_SEASON_LINES_SCHEMA_VERSION) &&
+       version_agrees(j, LIVE_SEASON_LINES_SCHEMA_VERSION) &&
          identical(j$season_type, LIVE_SEASON_LINES_SEASON_TYPE) &&
          identical(j$season, as.integer(CURRENT_SEASON)) &&
          j$match_rate >= LIVE_SEASON_LINES_MIN_MATCH_RATE &&

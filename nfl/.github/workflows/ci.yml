@@ -41,9 +41,10 @@ name: CI
 # Two tiers (front-office#306). A pull request runs the PR tier: browser specs
 # on core routes plus the routes it changed (web/tests/e2e/routes.ts). A push to
 # main that changes web code, the nightly run and a dispatch run the full tier.
-# The scheduled data publishes (web/public/**) are gated locally before they
-# are committed, so they do not trigger a push run. The fabrication guard and
-# the front-office gates 5-7 run as steps of one quick-checks job.
+# The scheduled data publishes (web/public/data/**) run the quick checks and
+# the R pipeline tests on main, not the web tier (NFL_analytics#444): the local
+# publish gate runs the web contract suites but no R test. The fabrication
+# guard and the front-office gates 5-7 run as steps of one quick-checks job.
 on:
   pull_request:
   workflow_dispatch:
@@ -58,28 +59,45 @@ on:
   # restore (a PR cannot restore another PR's cache).
   schedule:
     - cron: '8 10 * * *'
-  # Pushes to main run CI for two things (front-office#306):
-  # - web code (not the published data under web/public): the full web tier,
-  #   which is what catches a full-tier failure that a pull request skipped.
+  # Pushes to main run CI for (front-office#306, NFL_analytics#444):
+  # - web code (not the media under web/public): the full web tier, which is
+  #   what catches a full-tier failure that a pull request skipped.
   # - the R dependency list. A pull request can restore caches saved on main
   #   but not ones saved by another pull request, so the R library cache has
   #   to be saved from main for later pull requests to reuse it.
-  # The quick-checks job classifies the push like a pull request, so a web
-  # push skips the R job and a dependency-list push runs both.
+  # - published data: the R pipeline tests. The scheduled
+  #   pipeline commits web/public/data straight to main; on 2026-12-18 a
+  #   publish broke an R test and main showed no failed check for three hours
+  #   (NFL_analytics#444). A data-only push runs the R job only
+  #   (.github/scripts/ci-changes.sh, CI_EVENT=push), never the web tier.
+  # The quick-checks job classifies the push, so a web push skips the R job
+  # and a dependency-list push runs both. Order matters: a later pattern
+  # overrides an earlier one, so web/public/data comes after the exclusion.
+  # R sources are not listed: a code change reaches main through a pull
+  # request, which already ran the R tests, and an R push here could start the
+  # full web tier (the classifier runs web too for files web tests read).
   push:
     branches: [ main ]
     paths:
       - '.github/r-dependencies.txt'
       - 'web/**'
       - '!web/public/**'
+      - 'web/public/data/**'
 
-# A new push to a PR makes the in-flight run obsolete, and so does a new push to
-# main: the newer main run tests every change the older one would have. The
-# event is in the group so a push to main never cancels the nightly run.
-# Manually dispatched and nightly runs are left to finish.
+# A new push to a PR makes the in-flight run obsolete. Manually dispatched and
+# nightly runs are left to finish; the event is in the group so a push to main
+# never cancels the nightly run.
+#
+# Pushes to main get a group of their own per commit here and cancel at job
+# level instead (the `web` and `r` jobs, NFL_analytics#444). A workflow-level
+# group would let a data-only publish cancel the run of an earlier web-code
+# push, whose web tier the publish run does not repeat. At job level a newer
+# push replaces only an older run's job of the same kind, which is safe: the
+# web and R jobs test the whole tree at the newer commit, a superset of the
+# older one, and the R job always runs every tests/test_*.R.
 concurrency:
-  group: ci-${{ github.ref }}-${{ github.event_name }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
+  group: ci-${{ github.ref }}-${{ github.event_name }}${{ github.event_name == 'push' && format('-{0}', github.sha) || '' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -158,6 +176,8 @@ jobs:
         env:
           EVENT_NAME: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
+          # A push to main classifies published data as R-only (NFL_analytics#444).
+          CI_EVENT: ${{ github.event_name }}
         run: |
           case "$EVENT_NAME" in
             pull_request)
@@ -241,9 +261,34 @@ jobs:
         timeout-minutes: 5
         run: node tools/fo-contract-checks/standard_scores_repo_check.mjs --sport nfl --repo .
 
+      # front-office runs tools/check_r_offline_imports.mjs over every sport's R
+      # files, but a subtree sync starts no checks there, so a fault used to be
+      # found only after it reached front-office main and then blocked every
+      # pull request there (front-office#497, #498). This runs the same rule here,
+      # from a byte-identical copy of the aggregator's scanner (front-office's
+      # shared-file drift check keeps the copies equal). Fix a hit with a lazy
+      # requireNamespace() guard; tools/r_offline_imports_allowlist.json holds
+      # only reviewed legacy lines.
+      - name: R offline-import check (front-office rule)
+        if: ${{ !cancelled() }}
+        timeout-minutes: 5
+        run: |
+          node tools/check_r_offline_imports.mjs --sport-repo nfl
+          node tools/test_r_offline_imports_sport.mjs nfl
+
   web:
     name: Web suite
     needs: changes
+    # A push run on main that will really run this job replaces an older push
+    # run's web job (see the workflow-level concurrency note). The condition
+    # repeats this job's `if:` on purpose: a push that will skip the job (a
+    # data-only publish) gets a group unique to its run, so it can never
+    # cancel a running web job whether or not GitHub applies a group to a
+    # skipped job. Every other event also gets a group unique to its run, so
+    # pull requests and nightly runs are unchanged.
+    concurrency:
+      group: ci-web-${{ (github.event_name == 'push' && (needs.changes.outputs.classified != 'true' || needs.changes.outputs.web == 'true')) && github.ref || github.run_id }}
+      cancel-in-progress: true
     # Runs unless `changes` succeeded and said web is untouched. If `changes`
     # itself fails, this still runs: a false skip is worse than a slow run.
     if: ${{ !cancelled() && (needs.changes.outputs.classified != 'true' || needs.changes.outputs.web == 'true') }}
@@ -418,6 +463,18 @@ jobs:
   r:
     name: R pipeline tests
     needs: changes
+    # Push runs on main that will really run this job share one group, so at
+    # most one R job runs and one waits; a newer push replaces only the waiting
+    # one (cancel-in-progress false: a running R job is never cancelled, so the
+    # lock slot it already holds is not wasted). The waiting run tests a tree
+    # that contains every older push. The condition repeats this job's `if:`:
+    # a push that will skip the job (web code only) gets a group unique to its
+    # run, so it can never cancel or queue behind an R job. Every other event
+    # also gets a group unique to its run, so pull requests and nightly runs
+    # are unchanged.
+    concurrency:
+      group: ci-r-${{ (github.event_name == 'push' && (needs.changes.outputs.classified != 'true' || needs.changes.outputs.r == 'true')) && github.ref || github.run_id }}
+      cancel-in-progress: false
     # Same rule as `web`, for the R side.
     if: ${{ !cancelled() && (needs.changes.outputs.classified != 'true' || needs.changes.outputs.r == 'true') }}
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
