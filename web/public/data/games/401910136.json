@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-19T07:26:54Z",
+  "generated_at": "2026-12-19T14:10:36Z",
   "sport": "nba",
   "endpoint": "game_detail",
   "season": 2027,
@@ -8,7 +8,7 @@
   "data": {
     "game_id": "401910136",
     "slate": 9,
-    "slate_label": "Week 9",
+    "slate_label": "Week 9 · Dec 15 – Dec 21",
     "game_date": "2026-12-18",
     "weekday": "Fri",
     "is_completed": true,
@@ -1005,10 +1005,83 @@
       "logged_forecast": {
         "prediction_timestamp": "2026-12-15T07:18:45Z",
         "log_source": "LOGGED_PREGAME",
-        "brier_component": null,
-        "log_loss_component": null
+        "brier_component": 0.005535,
+        "log_loss_component": 0.077313
       },
-      "entering_baselines": null,
+      "entering_baselines": [
+        {
+          "teamAbbr": "UTA",
+          "prior_games_n": 28,
+          "factors": [
+            {
+              "key": "efg_pct",
+              "entering": 53.5,
+              "realized": 67.3,
+              "difference": 13.8
+            },
+            {
+              "key": "tov_pct",
+              "entering": 15.3,
+              "realized": 17.7,
+              "difference": 2.4
+            },
+            {
+              "key": "oreb_pct",
+              "entering": 25.2,
+              "realized": 12.5,
+              "difference": -12.7
+            },
+            {
+              "key": "fta_rate",
+              "entering": 28.1,
+              "realized": 54.7,
+              "difference": 26.6
+            },
+            {
+              "key": "ortg",
+              "entering": 108.5,
+              "realized": 121.8,
+              "difference": 13.3
+            }
+          ]
+        },
+        {
+          "teamAbbr": "BOS",
+          "prior_games_n": 28,
+          "factors": [
+            {
+              "key": "efg_pct",
+              "entering": 54.2,
+              "realized": 64.4,
+              "difference": 10.2
+            },
+            {
+              "key": "tov_pct",
+              "entering": 13.2,
+              "realized": 6,
+              "difference": -7.2
+            },
+            {
+              "key": "oreb_pct",
+              "entering": 29.7,
+              "realized": 26.1,
+              "difference": -3.6
+            },
+            {
+              "key": "fta_rate",
+              "entering": 24.5,
+              "realized": 14.4,
+              "difference": -10.1
+            },
+            {
+              "key": "ortg",
+              "entering": 115.8,
+              "realized": 135.9,
+              "difference": 20.1
+            }
+          ]
+        }
+      ],
       "xgboost_shap": {
         "model_id": "xgboost_feature_fusion_v1",
         "model_label": "XGBoost Feature Fusion (TreeSHAP)",
@@ -2219,6 +2292,5 @@
         }
       ]
     }
-  },
-  "source": "nightly_preliminary"
+  }
 }
