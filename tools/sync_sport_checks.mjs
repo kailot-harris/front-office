@@ -23,8 +23,12 @@
  *     with those of a baseline recorded before this pull: hold only for a FAIL
  *     line the baseline did not have. A failure that was already there
  *     (canonical file, contrast, another sport) holds nobody, and a pull that
- *     removes failures or changes only `ok` lines is kept. An exit other than
- *     0 or 1 means the check could not run: hold.
+ *     removes failures or changes only `ok` lines is kept. The check could
+ *     not run, and the sport is held, when it exits other than 0 or 1, or
+ *     exits 1 with no FAIL line (Node exits 1 on an uncaught error, e.g. a
+ *     token copy that became a folder). A FAIL line carries the copy's hash,
+ *     so a sport already drifted that pulls a different wrong copy is held
+ *     as a new failure: the safe side, on purpose.
  *   - A sport folder missing from the tree is refused (held): the scanner
  *     itself would pass it, having nothing to scan.
  *   - Not here: the landing-page checks (`check-landing-page.yml`) test this
@@ -39,9 +43,10 @@
  *   node tools/sync_sport_checks.mjs --record-baseline <file> [--root <dir>]
  *   node tools/sync_sport_checks.mjs --sport <sport> --baseline <file> [--root <dir>] [--allowlist <path>]
  *
- * Exit codes: 0 = pass, 10 = hold this sport (reasons printed), 2 = bad usage.
- * The workflow treats any exit other than 0 and 10 as "hold, the gate itself
- * crashed".
+ * Exit codes: 0 = pass; 10 = hold this sport (reasons printed); 11 = hold,
+ * because a check could not run (reasons printed; reported apart from a
+ * sport fault); 2 = bad usage. tools/sync_gate.sh treats any other exit as
+ * "hold, the gate itself crashed".
  */
 
 import { spawnSync } from 'node:child_process';
@@ -52,6 +57,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = dirname(fileURLToPath(import.meta.url));
 export const SPORTS = ['mlb', 'nba', 'nfl', 'wnba'];
 export const HOLD = 10;
+export const UNRUN = 11;
 
 function run(script, args, env = {}) {
   const res = spawnSync(process.execPath, [join(__dirname, script), ...args], {
@@ -76,6 +82,7 @@ export function failLines(text) {
 export function judgeSport({ sport, root, baselineText, allowlist = null }) {
   const reasons = [];
   const notes = [];
+  let unrun = false;
 
   // The scanner passes a missing sport folder (nothing to scan); here that
   // would wave through a pull that deleted or renamed it, so refuse.
@@ -89,22 +96,29 @@ export function judgeSport({ sport, root, baselineText, allowlist = null }) {
   const imp = run('check_r_offline_imports.mjs', importArgs, { OFFLINE_R_GUARD_ROOT: '', OFFLINE_R_GUARD_ALLOWLIST: '' });
   if (imp.status === 0) notes.push(`${sport}: R offline-import check passed`);
   else if (imp.status === 1) reasons.push(`R offline-import check failed for ${sport}:\n${imp.out}`);
-  else reasons.push(`R offline-import check could not run for ${sport} (exit ${imp.status === null ? `signal ${imp.signal}` : imp.status}); held until it runs:\n${imp.out}`);
+  else {
+    unrun = true;
+    reasons.push(`R offline-import check could not run for ${sport} (exit ${imp.status === null ? `signal ${imp.signal}` : imp.status}); held until it runs:\n${imp.out}`);
+  }
 
   const tok = tokensOutput(root);
   if (tok.status === 0) notes.push(`${sport}: design-token check passed`);
-  else if (tok.status !== 1) reasons.push(`design-token check could not run after the ${sport} pull; held until it runs:\n${tok.text}`);
-  else {
+  else if (tok.status !== 1 || failLines(tok.text).size === 0) {
+    // Exit 1 with no FAIL line is a crash (Node's exit code for an uncaught
+    // error), not a failure: "could not run" must never count as "passed".
+    unrun = true;
+    reasons.push(`design-token check could not run after the ${sport} pull; held until it runs:\n${tok.text}`);
+  } else {
     // Hold only for FAIL lines the baseline did not have. A pull that fixes a
     // failure, or changes only `ok` lines, is kept; one that adds a failure
     // is held even if it also fixes another.
     const before = failLines(baselineText);
     const added = [...failLines(tok.text)].filter((l) => !before.has(l));
-    if (added.length === 0) notes.push(`${sport}: design-token check was already failing before this pull and the pull adds no failure; not held for it`);
+    if (added.length === 0) notes.push(`${sport}: design-token check has failures, all of them also in the baseline from before this pull; not held for it`);
     else reasons.push(`design-token check has failures new with the ${sport} pull:\n${added.join('\n')}\n\nFull output:\n${tok.text}`);
   }
 
-  return { hold: reasons.length > 0, reasons, notes };
+  return { hold: reasons.length > 0, unrun, reasons, notes };
 }
 
 function parseArgs(argv) {
@@ -144,7 +158,7 @@ function main() {
   for (const n of verdict.notes) console.log(n);
   if (verdict.hold) {
     for (const r of verdict.reasons) console.log(`# HOLD ${a.sport}: ${r}`);
-    process.exit(HOLD);
+    process.exit(verdict.unrun ? UNRUN : HOLD);
   }
 }
 

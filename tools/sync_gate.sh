@@ -13,9 +13,10 @@
 #     held when the pull makes them fail with output different from before.
 #   - checks gate (front-office#498): tools/sync_sport_checks.mjs, R offline
 #     imports of this sport's folder and design-token failures new to this
-#     pull. Exit 0 = pass, 10 = hold; any other exit = the gate itself
-#     crashed: the sport is held, and listed in `crashed` so the run reports
-#     it as a gate bug rather than a sport fault.
+#     pull. Exit 0 = pass, 10 = hold; 11 = hold because a check inside the
+#     gate could not run (listed in `unrun`); any other exit = the gate itself
+#     crashed (listed in `crashed`). Both lists make the run's last step fail
+#     and alert, after the other sports were pushed and the deploy dispatched.
 # A held pull is pushed to sync/<kind>-hold-<sport> (never force-pushed; an
 # existing branch is left as it is) with a pull request, then dropped from
 # what goes to main with `git reset --hard "$sport_before"`.
@@ -25,12 +26,12 @@
 #   functions nav_checks and drift_checks. SYNC_CHECKS_ARGS (optional) is
 #   passed to sync_sport_checks.mjs (the tests point it at a scratch
 #   allow-list); empty in the workflow.
-# Updates: synced, held, crashed, hold_errors, nav_baseline, drift_baseline,
+# Updates: synced, held, crashed, unrun, hold_errors, nav_baseline, drift_baseline,
 #   the file "$checks_baseline"; sets gate_result to kept, data-only or held.
 
 sync_gate_sport() {
   gate_result=''
-  local changed_files nav_new=0 drift_new=0 checks_new=0 checks_crashed=0
+  local changed_files nav_new=0 drift_new=0 checks_new=0 checks_crashed=0 checks_unrun=0
   local nav_out='' drift_out='' checks_out='' checks_rc=0
   local kind what branch failed_out fix body
 
@@ -74,6 +75,8 @@ sync_gate_sport() {
   case "$checks_rc" in
     0) ;;
     10) checks_new=1 ;;
+    11) checks_new=1; checks_unrun=1
+        checks_out="# CHECK COULD NOT RUN: a check inside tools/sync_sport_checks.mjs could not run for ${sport} (reason below), so nothing is known about this pull; ${sport} is held until it runs."$'\n'"$checks_out" ;;
     *) checks_new=1; checks_crashed=1
        checks_out="# GATE CRASHED: tools/sync_sport_checks.mjs exited ${checks_rc}. This is a fault in the gate, not in ${sport}; ${sport} is held until the gate runs."$'\n'"$checks_out" ;;
   esac
@@ -87,6 +90,7 @@ sync_gate_sport() {
     if [ "$nav_new" = 1 ]; then what='nav'; fi
     if [ "$drift_new" = 1 ]; then what="${what}${what:+ and }shared-UI drift"; fi
     if [ "$checks_crashed" = 1 ]; then what="${what}${what:+ and }(crashed) R import and design-token"
+    elif [ "$checks_unrun" = 1 ]; then what="${what}${what:+ and }(could not run) R import or design-token"
     elif [ "$checks_new" = 1 ]; then what="${what}${what:+ and }R import or design-token"; fi
     branch="sync/${kind}-hold-${sport}"
     echo "::warning::$sport: this pull breaks the ${what} checks; holding it on ${branch} instead of ${SYNC_REF_NAME}"
@@ -110,6 +114,8 @@ sync_gate_sport() {
         "**Shared-UI drift:** bring ${sport}'s copy back in step in the sport repo (re-sync \`web/components/fo-shared/\` from this repo's \`shared-ui/\` with \`node tools/sync-fo-shared-ui.mjs <sport web dir>\`, or make the #130 shared files agree), and check that \`node tools/check_shared_file_drift.mjs\` and \`node tools/sync-fo-shared-ui.mjs --mirrors mlb/web nba/web nfl/web wnba/web\` pass. Once the sport repo is fixed, close this PR and delete the branch; the next sync pulls the fixed sport. If this is a planned shared-UI release, set the \`SHARED_UI_RELEASE\` repository variable, close this PR, delete the branch and re-run the sync.")"; fi
       if [ "$checks_crashed" = 1 ]; then fix="$(printf '%s\n' "$fix" \
         "**Gate crashed:** this is not a fault in ${sport}. Fix \`tools/sync_sport_checks.mjs\` (or what it runs) in a pull request to this repo, then close this PR, delete the branch and re-run the sync. Every sport with a non-data pull is held the same way until then.")"
+      elif [ "$checks_unrun" = 1 ]; then fix="$(printf '%s\n' "$fix" \
+        "**Check could not run:** nothing is known to be wrong with ${sport}. The reason is below (for example an unreadable allow-list on this repo's main, or a token copy that is no longer a file). Fix that cause, then close this PR, delete the branch and re-run the sync.")"
       elif [ "$checks_new" = 1 ]; then fix="$(printf '%s\n' "$fix" \
         "**R import or design-token check:** a hit or a new design-token failure is fixed in the ${sport} repo: replace \`library()\`/\`require()\` of a heavy fetch package with a \`requireNamespace()\` guard, or bring \`web/app/design-tokens.css\` back to this repo's \`assets/design-tokens.css\`. Once the sport repo is fixed, close this PR and delete the branch; the next sync pulls the fixed sport. **Exception:** a \`STALE allow-list entry\` from this repo's central \`tools/r_offline_imports_allowlist.json\` (the sport removed a grandfathered line before its own allow-list reached this repo) is fixed here: remove that entry on this branch, check that \`node tools/check_r_offline_imports.mjs\` passes, and merge this PR.")"; fi
       body="$(printf '%s\n' \
@@ -128,6 +134,7 @@ sync_gate_sport() {
     fi
     held="${held}${held:+, }${sport} (${kind})"
     if [ "$checks_crashed" = 1 ]; then crashed="${crashed}${crashed:+, }${sport}"; fi
+    if [ "$checks_unrun" = 1 ]; then unrun="${unrun}${unrun:+, }${sport}"; fi
     # Drop this sport's pull from what goes to main.
     git reset --hard "$sport_before"
     gate_result=held
