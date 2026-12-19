@@ -4,7 +4,7 @@
 # Every pipeline stage entrypoint must resolve its own location instead of
 # setwd()-ing to a hardcoded absolute path. The original pattern
 #
-#     PROJECT_DIR <- "c:/Users/.../NBA Analytics"
+#     PROJECT_DIR <- "<an absolute path under a user folder>"
 #     if (dir.exists(PROJECT_DIR)) setwd(PROJECT_DIR)
 #     source("config.R")
 #
