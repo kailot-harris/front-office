@@ -23,7 +23,7 @@ export default function DefenseMethodologyPage() {
         <p>
           The four defense cards of the League Leaders boards on the Players page: sacks, tackles for loss and
           interceptions from nflverse player stats, and pressures from Pro Football Reference&apos;s weekly advanced
-          defense stats. They are season totals. Each card shows its own through date, its source and the minimum a
+          defense stats, republished by nflverse. They are season totals. Each card shows its own through date, its source and the minimum a
           player needs to qualify.
         </p>
       </MethodologySection>

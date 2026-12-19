@@ -13,6 +13,7 @@ import type { MatchupGame } from '@/lib/types';
 import { activateOnKey, ariaSort } from '@/lib/a11y';
 import { isFiniteNum, type SortDirection } from './utils';
 import { PlayerName } from '@/components/playerDetail/PlayerName';
+import { DATA_SOURCES } from '@/lib/dataStamp';
 
 export type BoxTeamFilter = 'both' | 'away' | 'home';
 
@@ -687,6 +688,12 @@ export const BoxScoreTab: React.FC<BoxScoreTabProps> = ({ matchup, detail, state
       <p className="text-[11px] text-slate-500 italic">
         Note: EPA is a model estimate published by nflreadr.
       </p>
+      {/* Snap share comes from the snap-count table (NFL_analytics#450); shown only when a share is. */}
+      {displayedPlayers.some((p) => p.snap_pct != null) && (
+        <p data-testid="box-snap-source" className="text-[11px] text-slate-500">
+          Snap%: {DATA_SOURCES.pfr} (snap counts).
+        </p>
+      )}
 
       {/* Injury Designations Table */}
       <div className="space-y-3 pt-3 border-t border-slate-800">

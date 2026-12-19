@@ -4,7 +4,7 @@
  * League leaders panel at the top of /players (NFL_analytics#230).
  *
  * Cards grouped as passing, rushing, receiving, defense and impact. Each card
- * shows the top 3 and expands to the top 10, with its own through date. Every
+ * shows the top 3 and expands to the top 10, with its own through date and source. Every
  * number comes from player_leaders.json; nothing is computed or filled in here.
  *
  * Score views (front-office#386, ScoreViewContext): the raw view (default) is exactly the
@@ -32,6 +32,7 @@ import {
 } from '@/components/fo-shared';
 import { showsZ, useNearViewport, useScoreView, zText, type ScoreView } from '@/components/fo-shared/ScoreViewContext';
 import { leaderScore, type LeaderRowWithScores, type PlayerLeadersWithScores } from '@/lib/standardScoreDisplay';
+import { leaderCardSource } from '@/lib/dataStamp';
 
 const COLLAPSED = 3;
 const EXPANDED = 10;
@@ -149,6 +150,7 @@ export function LeaderCardView({ card, block = null }: { card: LeaderCard; block
   const shown = expanded ? rows : rows.slice(0, COLLAPSED);
   const empty = rows.length === 0;
   const listId = `leaders-${card.key}-list`;
+  const sourceCredit = leaderCardSource(card.source);
   const emptyText = card.status === 'unavailable' ? (card.status_text ?? 'Data not available') : NOT_ENOUGH_GAMES;
 
   return (
@@ -224,11 +226,16 @@ export function LeaderCardView({ card, block = null }: { card: LeaderCard; block
           )}
         </>
       )}
-      <p className="text-[11px] text-slate-500 mt-auto">
-        {card.minimum_full_season == null
-          ? 'Season total, no minimum'
-          : `Minimum: ${formatNumber(card.minimum_full_season)} ${card.unit_label} over 17 games, scaled to team games played`}
-      </p>
+      <div className="mt-auto space-y-0.5 text-[11px] text-slate-500">
+        <p>
+          {card.minimum_full_season == null
+            ? 'Season total, no minimum'
+            : `Minimum: ${formatNumber(card.minimum_full_season)} ${card.unit_label} over 17 games, scaled to team games played`}
+        </p>
+        {/* Where the card's numbers come from, read from the card's own `source` (NFL_analytics#450).
+            No line when the card has none; the contract test fails the build on an empty source. */}
+        {sourceCredit && <p data-testid="leader-source">Source: {sourceCredit}</p>}
+      </div>
     </section>
   );
 }

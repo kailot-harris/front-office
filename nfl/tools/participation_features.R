@@ -104,7 +104,9 @@ fetch_participation_history <- function(force_refresh = FALSE) {
               min(seasons), max(seasons), CURRENT_SEASON))
   raw <- nflreadr::load_participation(seasons = seasons)
   trimmed <- raw |> select(any_of(.PARTICIPATION_COLUMNS)) |> rename(game_id = nflverse_game_id)
-  saveRDS(trimmed, CACHE_PARTICIPATION)
+  # Not committed (NFL_analytics#450; .gitignore names it): a fetched table, rebuilt here on
+  # first use. Atomic write (R/atomic_write.R, loaded by config.R).
+  write_rds_atomic(trimmed, CACHE_PARTICIPATION)
   cat(sprintf("Bootstrapped CACHE_PARTICIPATION with %d rows (%d columns).\n", nrow(trimmed), ncol(trimmed)))
   trimmed
 }

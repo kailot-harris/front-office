@@ -20,6 +20,9 @@ const ymd = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const groupKey = z.enum(['passing', 'rushing', 'receiving', 'defense', 'impact']);
 const unit = z.enum(['season_total', 'games', 'dropbacks', 'designed_carries', 'targets']);
 
+/** A card's `source`: at least one non-space character. */
+const cardSource = z.string().regex(/\S/, 'card source is empty');
+
 const row = z
   .object({
     rank: z.number().int().min(1),
@@ -60,7 +63,8 @@ const card = z
     status: z.enum(['ok', 'not_enough_games', 'unavailable']),
     status_text: z.string().nullable(),
     null_reason: z.string().nullable(),
-    source: z.string().min(1),
+    // The panel prints this as the card's credit (NFL_analytics#450): never empty or blank.
+    source: cardSource,
     refresh: z.enum(['pipeline_and_evening', 'pipeline_only']),
     formula: z.string().min(1),
     candidates: z.number().int().min(0),
@@ -155,6 +159,13 @@ describe('player_leaders.json shape', () => {
     expect(issues).toEqual([]);
   });
 
+  it('rejects a card whose source is empty or blank, and has none in the published file', () => {
+    expect(cardSource.safeParse('').success).toBe(false);
+    expect(cardSource.safeParse('  ').success).toBe(false);
+    expect(cardSource.safeParse('nflreadr::load_pbp()').success).toBe(true);
+    const data = loadRaw(FILE) as PlayerLeadersPayload;
+    for (const c of data.cards) expect(cardSource.safeParse(c.source).success, c.key).toBe(true);
+  });
   it('has exactly the owner-approved cards in each group, and no yards per route run', () => {
     for (const [g, keys] of Object.entries(EXPECTED_KEYS)) {
       expect(data.cards.filter((c) => c.group === g).map((c) => c.key)).toEqual(keys);
