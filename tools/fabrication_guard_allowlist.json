@@ -517,6 +517,60 @@
       "rule": "hardcoded_metric_vector",
       "pattern": "c\\(0\\.38, 0\\.5432, 0\\.67\\)",
       "justification": "MLB live WP (#433): sample pre-game probabilities in the JS-vs-R parity grid (lwp_parity_sample); test inputs, not published figures."
+    },
+    {
+      "file": "mlb/tests/testthat/test-players-hub-standard-scores.R",
+      "rule": "unreviewed_rng",
+      "pattern": "^runif\\(n, 0\\.1, 0\\.3\\)$",
+      "justification": "Synthetic test candidates in synthetic_cand(), drawn after set.seed(seed); unit-test input only, never published (front-office#493)."
+    },
+    {
+      "file": "mlb/tests/testthat/test-players-hub-standard-scores.R",
+      "rule": "hardcoded_metric_vector",
+      "pattern": "^c\\((?:10, 5, 0|20, 11, 0)\\)$",
+      "justification": "Hand-made starts/games inputs to phss_pitcher_group() that check the SP/RP split in a unit test; never published (front-office#493)."
+    },
+    {
+      "file": "wnba/tools/home_advantage_study.R",
+      "rule": "hardcoded_metric_vector",
+      "pattern": "^c\\(2019L, 2021L, 2022L(?:, 2023L, 2024L)?\\)$",
+      "justification": "Research study season split (FIT_SEASONS, and the smaller HA_DRY rehearsal split); season labels, not metric values; writes to docs/research by default (HA_OUT_DIR can redirect it) (front-office#493)."
+    },
+    {
+      "file": "wnba/tools/home_advantage_study.R",
+      "rule": "hardcoded_metric_vector",
+      "pattern": "^c\\(0\\.002, 0\\.005, 0\\.01, 0\\.02, 0\\.05\\)$",
+      "justification": "Research study tuning grid K_GRID searched by the fit; candidate settings, not published figures (front-office#493)."
+    },
+    {
+      "file": "wnba/tools/home_advantage_study.R",
+      "rule": "player_name_override",
+      "pattern": "^grepl\\(\"Commissioner's Cup Championship\", sc\\$notes_headline\\)$",
+      "justification": "Reads the Commissioner's Cup Championship event title from the schedule notes to cross-check the rule-based cup finals; an event title, not a player name (front-office#493)."
+    },
+    {
+      "file": "nfl/tools/home_advantage_study.R",
+      "rule": "unreviewed_rng",
+      "pattern": "^(?:sample\\.int\\(nrow\\((st|pairs|ts)\\), nrow\\(\\1\\), TRUE\\)|sample\\(ub, length\\(ub\\), TRUE\\))$",
+      "justification": "Bootstrap resampling of rows, seasons and blocks for confidence intervals, each after set.seed(SEED) with SEED fixed at 439; draws only reorder real games, they add no values; output goes to docs/research by default (HA_OUT_DIR can redirect it) (front-office#493)."
+    },
+    {
+      "file": "nfl/tools/home_advantage_study.R",
+      "rule": "unreviewed_rng",
+      "pattern": "^sample\\(0:40, sum\\(flip\\), TRUE\\)$",
+      "justification": "Look-ahead check: overwrites scores from 2010 on in a throwaway copy g2, refits, and stops unless nothing before 2010 changed; the random scores are never written, only the zero difference (front-office#493)."
+    },
+    {
+      "file": "nfl/tools/home_advantage_study.R",
+      "rule": "hardcoded_metric_vector",
+      "pattern": "^c\\((?:1L, 2L, 3L, 5L, 8L|0\\.0005, 0\\.001, 0\\.002, 0\\.005, 0\\.01, 0\\.02)\\)$",
+      "justification": "Research study tuning grids W_GRID and LAMBDA_GRID searched by the fit; candidate settings, not published figures (front-office#493)."
+    },
+    {
+      "file": "nfl/tools/home_advantage_amendment.R",
+      "rule": "unreviewed_rng",
+      "pattern": "^(?:sample\\.int\\(nrow\\((st|pairs|ts)\\), nrow\\(\\1\\), TRUE\\)|sample\\(ub, length\\(ub\\), TRUE\\))$",
+      "justification": "Same bootstrap resampling as the study script, each after set.seed(SEED) with SEED fixed at 439; draws only reorder real games; writes docs/research/home_advantage_amendment.json (front-office#493)."
     }
   ],
   "exclusions": [
