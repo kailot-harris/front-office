@@ -13,7 +13,7 @@
 
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -381,7 +381,7 @@ test('excluded file requires concrete allowlist justification and passes when ju
 });
 
 // ---------------------------------------------------------------------------
-// published_writer is decided by the write TARGET (front-office#492)
+// published_writer is decided by the write TARGET (kailot-harris/front-office#492)
 // ---------------------------------------------------------------------------
 
 /** Runs the guard on one R file (plus a clean build_ floor file) and reports whether it was scanned. */
@@ -526,7 +526,7 @@ test('local wrapper is followed through its call sites', () => {
 
 // Shapes of the four NBA_analytics research scripts that read the forecast
 // ledger and write only under docs/research/ and their own cache
-// (NBA_analytics#560, #571, #572, #573). Abridged fixtures, not the files.
+// (kailot-harris/NBA_analytics#560, kailot-harris/NBA_analytics#571, kailot-harris/NBA_analytics#572, kailot-harris/NBA_analytics#573). Abridged fixtures, not the files.
 const STUDY_SHAPES = {
   'nba/tools/q13_shape_study.R': [
     'source("pbp_cache_utils.R")',
@@ -619,14 +619,23 @@ const STUDY_SHAPES = {
   ],
 };
 
-test('NBA research study shapes (#560, #571, #572, #573) are no longer scanned', () => {
+test('NBA research study shapes (kailot-harris/NBA_analytics#560, kailot-harris/NBA_analytics#571, kailot-harris/NBA_analytics#572, kailot-harris/NBA_analytics#573) are dropped only inside the closed world', () => {
+  // kailot-harris/front-office#494, round 2: a study that sources a file the guard has not read,
+  // or calls a function it does not know (new.env(), a helper from another file), stays scanned
+  const DROPPED = new Set(['nba/tools/home_shape_study.R', 'nba/tools/absence_shape_study.R']);
   for (const [relPath, lines] of Object.entries(STUDY_SHAPES)) {
     // the old rule (any writer call + any mention of the folder) selected these shapes
     const stripped = stripRCommentsPreserveLines(lines.join('\n'));
     assert.ok(WRITER_CALL_RE.test(stripped) && PUBLISHED_TARGET_RE.test(stripped), `${relPath} should match the old rule`);
     const verdict = classifyPublishedWriter(stripped, { fileExists: (f) => ['pbp_cache_utils.R', 'tools/build_forecast_ledger.R'].includes(f) });
-    assert.equal(verdict.published, false, `${relPath}: ${verdict.reasons.join('; ')}`);
-    assertNotScanned(relPath, lines);
+    if (DROPPED.has(relPath)) {
+      assert.equal(verdict.published, false, `${relPath}: ${verdict.reasons.join('; ')}`);
+      assertNotScanned(relPath, lines);
+    } else {
+      assert.equal(verdict.published, true, relPath);
+      assert.match(verdict.reasons.join('\n'), /runs a file the guard has not read/, relPath);
+      assert.match(verdict.reasons.join('\n'), /new\.env\(\) at line \d+ is a function the guard does not know/, relPath);
+    }
   }
 });
 
@@ -794,7 +803,7 @@ test('every adversarial review shape the old rule scanned is still scanned', () 
   });
 });
 
-// Round-2 review fixtures (front-office#492). The old rule scanned every b* and
+// Round-2 review fixtures (kailot-harris/front-office#492). The old rule scanned every b* and
 // c* shape below; the new rule must too. d01 and d03 are research shapes that
 // read the published folder and write only to cache/ and docs/: not scanned.
 const FX_U = 'out <- resolve_out()';
@@ -1112,7 +1121,7 @@ test('round-3 rules each hold on their own', () => {
   // code from a file that is not a literal repo file
   const gen = ['saveRDS(x, "cache/a.rds")', 'led <- fromJSON(file.path(WEB_DATA_DIR, "a.json"))', 'source("cache/gen.R")'];
   assert.match(pub(gen, { fileExists: () => false }).reasons.join('\n'), /not a literal path to a file in the repo, run by source\(\)/);
-  assert.equal(pub(gen, { fileExists: (f) => f === 'cache/gen.R' }).published, false);
+  assert.equal(pub(gen, { fileExists: (f) => f === 'cache/gen.R', readSourced: (f) => (f === 'cache/gen.R' ? 'k <- 1\n' : null) }).published, false);
   // a name from a sourced file never makes a target clean
   assert.match(pub(['source("R/p.R")', 'led <- fromJSON(file.path(WEB_DATA_DIR, "a.json"))', 'saveRDS(x, OUT)'], { fileExists: () => true, sourcedTexts: ['OUT <- "cache/a.rds"\n'] }).reasons.join('\n'), /unresolved target: OUT/);
 });
@@ -1395,7 +1404,7 @@ test('#493 A5: only a literal-epsilon clip of a value or a literal-free stats::p
   for (const code of caught) assert.equal(ruleHits(code, rule), 1, String(code));
 });
 
-// ---- front-office#494 review (dd0e2538): fail closed --------------------------
+// ---- kailot-harris/front-office#494 review (dd0e2538): fail closed --------------------------
 // A selected file leaves published_writer ONLY when every writer call was fully
 // understood and every target is proven outside the folder. Every shape below
 // writes (or may write) into web/public/data and must stay scanned.
@@ -1406,7 +1415,7 @@ const keepAll = (table) => {
   for (const [name, src, opts] of table) assert.equal(kept(src, opts), true, `${name} must stay scanned:\n${src}`);
 };
 
-test('#494 M1: a function literal named like a writer never hides a real writer', () => {
+test('kailot-harris/front-office#494 M1: a function literal named like a writer never hides a real writer', () => {
   keepAll([
     ['list member', 'h <- list(write = function(x) x)\nwrite("1", "web/public/data/a.txt")'],
     ['$ member', 'io <- list()\nio$saveRDS <- function(x, p) message(p)\nsaveRDS(led, "web/public/data/a.rds")'],
@@ -1425,7 +1434,7 @@ test('#494 M1: a function literal named like a writer never hides a real writer'
   ]);
 });
 
-test('#494 M2: ggsave(path =) is a target, named, 4th positional or from the environment', () => {
+test('kailot-harris/front-office#494 M2: ggsave(path =) is a target, named, 4th positional or from the environment', () => {
   keepAll([
     ['named', 'ggplot2::ggsave("a.png", plot = pl, path = file.path("web","public","data"))'],
     ['env', 'ggplot2::ggsave("a.png", plot = pl, path = Sys.getenv("OUT"))'],
@@ -1434,7 +1443,7 @@ test('#494 M2: ggsave(path =) is a target, named, 4th positional or from the env
   assert.equal(kept('ggsave("a.png", pl, path = "docs/research")'), false);
 });
 
-test('#494 M3: a shortened argument name that R would match to a formal is not proven', () => {
+test('kailot-harris/front-office#494 M3: a shortened argument name that R would match to a formal is not proven', () => {
   keepAll([
     ['write.csv fil', 'write.csv(led, fil = "web/public/data/a.csv")'],
     ['write.csv2 fil', 'write.csv2(led, fil = "web/public/data/a.csv")'],
@@ -1449,7 +1458,7 @@ test('#494 M3: a shortened argument name that R would match to a formal is not p
   assert.equal(kept('readr::write_csv(led, path = "docs/a.csv")'), false);
 });
 
-test('#494 M4: a builder is clean only when its values can be listed', () => {
+test('kailot-harris/front-office#494 M4: a builder is clean only when its values can be listed', () => {
   keepAll([
     ['normalizePath root', 'root <- normalizePath("web/public")\nsaveRDS(led, file.path(root, "data", "a.rds"))'],
     ['normalizePath inline', 'saveRDS(led, file.path(normalizePath("web/public"), "data", "a.rds"))'],
@@ -1477,7 +1486,7 @@ test('#494 M4: a builder is clean only when its values can be listed', () => {
   ]) assert.equal(kept(ok), false, ok);
 });
 
-test('#494 M5: WRITER_FORMALS lists exactly WRITER_NAMES, cat() and the classifier-only writers', () => {
+test('kailot-harris/front-office#494 M5: WRITER_FORMALS lists exactly WRITER_NAMES, cat() and the classifier-only writers', () => {
   assert.deepEqual(Object.keys(guard.WRITER_FORMALS).sort(),
     [...new Set([...guard.WRITER_NAMES, 'cat', ...guard.CLASSIFIER_ONLY_WRITERS])].sort());
   keepAll([
@@ -1489,7 +1498,7 @@ test('#494 M5: WRITER_FORMALS lists exactly WRITER_NAMES, cat() and the classifi
   ]);
 });
 
-test('#494 M6: a name that a sourced file or load() can set is not proven', () => {
+test('kailot-harris/front-office#494 M6: a name that a sourced file or load() can set is not proven', () => {
   const src = 'out_dir <- "audit/out"\nsource("R/config.R")\nsaveRDS(led, file.path(out_dir, "a.rds"))';
   keepAll([
     ['source', src, { fileExists: () => true, sourcedTexts: ['out_dir <- Sys.getenv("FO_OUT_DIR")\n'] }],
@@ -1499,10 +1508,14 @@ test('#494 M6: a name that a sourced file or load() can set is not proven', () =
     ['sourced file loads code', src, { fileExists: () => true, sourcedTexts: ['f <- function() 1\nsource(Sys.getenv("X"), local = TRUE)\n'] }],
     ['replacement call', 'out <- "tmp/a.rds"\nsubstr(out, 1, 3) <- "web"\nsaveRDS(led, out)'],
   ]);
-  assert.equal(kept(src, { fileExists: () => true, sourcedTexts: ['helper <- function(x) x + 1\n'] }), false);
+  // the sourced file read and judged: the name it does not set stays proven
+  const helper = 'helper <- function(x) x + 1\n';
+  assert.equal(kept(src, { fileExists: () => true, sourcedTexts: [helper], readSourced: () => helper }), false);
+  // the same file, not read by the guard: not proven (kailot-harris/front-office#494, round 2)
+  assert.equal(kept(src, { fileExists: () => true, sourcedTexts: [helper] }), true);
 });
 
-test('#494 M7: a call whose function is computed is not proven', () => {
+test('kailot-harris/front-office#494 M7: a call whose function is computed is not proven', () => {
   keepAll([
     ['[[ ]]', 'ws <- loaders()\nws[["rds"]](led, "web/public/data/a.rds")\nwriteLines("done")'],
     ['call result', 'pick("rds")(led, file.path("web","public","data","a.rds"))\nwriteLines("done")'],
@@ -1511,7 +1524,7 @@ test('#494 M7: a call whose function is computed is not proven', () => {
   assert.equal(kept('if (season > 1) (x <- 2)\nsaveRDS(led, "docs/a.rds")'), false);
 });
 
-test('#494 S1-S3: symlink source, indirect directory change, obj$writer', () => {
+test('kailot-harris/front-office#494 S1-S3: symlink source, indirect directory change, obj$writer', () => {
   keepAll([
     ['S1 symlink', 'file.symlink("web/public/data", "outlink")\nsaveRDS(led, "outlink/a.rds")'],
     ['S2 do.call string', 'do.call("setwd", list("web/public"))\nsaveRDS(1, "data/a.rds")'],
@@ -1521,7 +1534,7 @@ test('#494 S1-S3: symlink source, indirect directory change, obj$writer', () => 
   ]);
 });
 
-test('#494 S5: the classifier rules the reviewer mutated each hold', () => {
+test('kailot-harris/front-office#494 S5: the classifier rules the reviewer mutated each hold', () => {
   // a local function's result as a target
   assert.equal(kept('out_path <- function(n) file.path("tmp", n)\nsaveRDS(led, out_path("a.rds"))'), true);
   // the hop limit: a chain longer than MAX_RESOLVE_HOPS is not proven
@@ -1542,6 +1555,220 @@ test('#494 S5: the classifier rules the reviewer mutated each hold', () => {
   for (const ok of ['saveRDS(led, "docs/a.rds")', 'write_rds_csv_pair_atomic(led, "tmp/a.rds", "tmp/a.csv")', 'saveRDS(led, tempfile(tmpdir = "cache"))', 'jsonlite::write_json(led, "docs/a.json")']) {
     assert.equal(kept(ok), false, ok);
   }
+});
+
+// ---- kailot-harris/front-office#494, round 2 (5c2854ab): the closed world ----
+// Shapes are the reviewer's minimal probes, made to call only known functions so
+// that each test exercises the one rule it names.
+const R2 = 'season <- 2026L\nsport <- "nba"\nlive <- TRUE\nfmt <- "json"\n';
+const keptR2 = (src, opts) => kept(R2 + src, opts);
+const dropAll = (table) => {
+  for (const [name, src, opts] of table) assert.equal(keptR2(src, opts), false, `${name} should be proven clean:\n${src}`);
+};
+const keepAllR2 = (table) => {
+  for (const [name, src, opts] of table) assert.equal(keptR2(src, opts), true, `${name} must stay scanned:\n${src}`);
+};
+const readOnly = (text) => ({ fileExists: () => true, sourcedTexts: [text], readSourced: () => text });
+
+test('kailot-harris/front-office#494 N1: a name inside a path builder is looked up where it is used', () => {
+  keepAllR2([
+    ['P04 parameter shadows a clean global', 'out_dir <- "cache"\nw <- function(x, out_dir) saveRDS(x, file.path(out_dir, "a.rds"))\nw(led, Sys.getenv("FO_OUT"))'],
+    ['P07b caller passes web/public, builder adds data', 'out_dir <- "cache"\nw <- function(x, out_dir) saveRDS(x, file.path(out_dir, "data", "a.rds"))\nw(led, "web/public")'],
+    ['P02 function-local name', 'out_dir <- "cache"\nrun <- function() {\n  out_dir <- Sys.getenv("FO_OUT")\n  saveRDS(led, file.path(out_dir, "a.rds"))\n}\nrun()'],
+    ['P02b paste0', 'out <- "cache/"\nrun <- function() {\n  out <- Sys.getenv("FO_OUT")\n  write.csv(led, paste0(out, "a.csv"))\n}\nrun()'],
+    ['P02c sprintf %s', 'root <- "cache"\nrun <- function(root = Sys.getenv("FO_OUT")) saveRDS(led, sprintf("%s/a.rds", root))\nrun()'],
+    ['P02d glue', 'root <- "cache"\nrun <- function() {\n  root <- Sys.getenv("FO_OUT")\n  saveRDS(led, glue::glue("{root}/a.rds"))\n}\nrun()'],
+    ['P03b for variable inside a function', 'd <- "cache"\nrun <- function(dirs) for (d in dirs) saveRDS(led, file.path(d, "a.rds"))\nrun(Sys.getenv("FO_OUT"))'],
+    ['if/else branch name', 'd <- "cache"\nrun <- function(d) saveRDS(led, if (live) file.path(d, "a.rds") else "cache/b.rds")\nrun("web/public/data")'],
+  ]);
+  dropAll([
+    ['P05 parameter, literal callers', 'w <- function(x, name) saveRDS(x, file.path("cache", name))\nw(led, "a.rds")'],
+    ['P06 function-local literal', 'run <- function() {\n  d <- "cache"\n  saveRDS(led, file.path(d, "a.rds"))\n}\nrun()'],
+    ['18b literal caller', 'run <- function(out_dir) saveRDS(led, file.path(out_dir, "a.rds"))\nrun("tmp")'],
+  ]);
+});
+
+test('kailot-harris/front-office#494 N2: a builder name defined in the file or by a sourced file is not the builder', () => {
+  keepAllR2([
+    ['A05 here() defined inside a function', 'main <- function() {\n  here <- function(...) file.path(Sys.getenv("FO_OUT"), ...)\n  saveRDS(led, here("cache", "a.rds"))\n}\nmain()'],
+    ['A05b file.path redefined inside a function', 'main <- function() {\n  file.path <- function(...) paste(Sys.getenv("FO_OUT"), ...)\n  saveRDS(led, file.path("cache", "a.rds"))\n}\nmain()'],
+    ['A05d here() at top level', 'here <- function(...) file.path(Sys.getenv("FO_OUT"), ...)\nsaveRDS(led, here("cache", "a.rds"))'],
+    ['A06 sourced file defines here()', 'source("R/paths.R")\nsaveRDS(led, here("cache", "a.rds"))', readOnly('here <- function(...) file.path(Sys.getenv("FO_OUT"), ...)\n')],
+    ['A06c sourced file defines glue()', 'source("R/paths.R")\nsaveRDS(led, glue("cache/a.rds"))', readOnly('glue <- function(x) file.path(Sys.getenv("FO_OUT"), x)\n')],
+    ['builder name bound to a value', 'path <- Sys.getenv("FO_OUT")\nsaveRDS(led, path("a.rds"))'],
+  ]);
+  dropAll([['the builder itself', 'saveRDS(led, here::here("cache", "a.rds"))']]);
+});
+
+test('kailot-harris/front-office#494 N3: the folder\'s parent or the working directory is not a proven target', () => {
+  keepAllR2([
+    ['D01 copy a data directory into web/public', 'file.copy("stage/data", "web/public", recursive = TRUE)'],
+    ['D01b with a trailing slash', 'file.copy("stage/data", "web/public/", recursive = TRUE)'],
+    ['D02 a link to web/public', 'file.symlink("web/public", "pub")\nsaveRDS(led, "pub/data/a.rds")'],
+    ['D03 file_move into web/public', 'fs::file_move("stage/data", "web/public")'],
+    ['web alone', 'file.copy("stage/public", "web", recursive = TRUE)'],
+    ['the working directory', 'file.copy("stage/web", ".", recursive = TRUE)'],
+    ['built parent', 'file.copy("stage/data", file.path("web", "public"), recursive = TRUE)'],
+  ]);
+  assert.equal(guard.literalIsFolderParent('cache/web/public'), true);
+  assert.equal(guard.literalIsFolderParent('cache/webs'), false);
+  assert.equal(guard.literalIsFolderParent(''), false);
+  dropAll([['a sibling folder', 'file.copy("stage/a.rds", "web/private/a.rds")']]);
+});
+
+test('kailot-harris/front-office#494 N4: every writer call the entry sees is a call the classifier judged', () => {
+  keepAllR2([
+    ['E02b backticked package', '`jsonlite`::write_json(led, "cache/a.json")'],
+    ['E02c quoted package', '"jsonlite"::write_json(led, "cache/a.json")'],
+    ['E01 method on a call result', 'io_for(sport)$write_json(led, "web/public/data/a.json")'],
+    ['cat after a backticked package', 'saveRDS(led, "cache/a.rds")\n`base`::cat("x", file = "cache/a.txt")'],
+  ]);
+  dropAll([['E02 plain package call (control)', 'jsonlite::write_json(led, "cache/a.json")']]);
+});
+
+test('kailot-harris/front-office#494 N5: a binding form the classifier does not follow keeps the file', () => {
+  keepAllR2([
+    ['B01 with()', 'out <- "cache/a.rds"\ncfg <- jsonlite::fromJSON("config.json")\nwith(cfg, saveRDS(led, out))'],
+    ['B01b within()', 'out <- "cache/a.rds"\ncfg <- jsonlite::fromJSON("config.json")\ncfg <- within(cfg, saveRDS(led, out))'],
+    ['B02 .GlobalEnv$out <-', 'out <- "cache/a.rds"\n.GlobalEnv$out <- Sys.getenv("FO_OUT")\nsaveRDS(led, out)'],
+    ['B02b environment()', 'out <- "cache/a.rds"\ne <- environment()\ne$out <- Sys.getenv("FO_OUT")\nsaveRDS(led, out)'],
+    ['B03b assign()', 'out <- "cache/a.rds"\nassign(value = Sys.getenv("FO_OUT"), x = "out")\nsaveRDS(led, out)'],
+    ['B04 %<-%', 'out <- "cache/a.rds"\nc(tmp, out) %<-% list("a", Sys.getenv("FO_OUT"))\nsaveRDS(led, out)'],
+    ['B08 %<>%', 'out <- "cache"\nout %<>% file.path(Sys.getenv("FO_OUT"), .)\nsaveRDS(led, out)'],
+    ['B10 delayedAssign()', 'out <- "cache/a.rds"\ndelayedAssign("out", Sys.getenv("FO_OUT"))\nsaveRDS(led, out)'],
+    ['A07 <<- into the enclosing function', 'run <- function() {\n  out <- "cache/a.rds"\n  out <<- "cache/b.rds"\n  saveRDS(led, out)\n}\nrun()'],
+    ['->>', '"cache/b.rds" ->> out\nsaveRDS(led, "cache/a.rds")'],
+    ['local(envir =)', 'out <- "cache/a.rds"\ncfg <- jsonlite::fromJSON("config.json")\nlocal(saveRDS(led, out), envir = cfg)'],
+  ]);
+  dropAll([
+    ['known operators', 'n <- 7 %/% 2 + 7 %% 2\nok <- "a" %in% c("a")\nsaveRDS(led, "cache/a.rds")'],
+    ['local() without envir', 'local({\n  saveRDS(led, "cache/a.rds")\n})'],
+  ]);
+});
+
+test('kailot-harris/front-office#494 N6: a number is a whole number token; a block is its last statement', () => {
+  keepAllR2([
+    ['C16 number then a pipe', 'saveRDS(led, 2026 |> file.path("cache"))'],
+    ['number then %>%', 'saveRDS(led, 2026 %>% file.path("cache"))'],
+    ['C16c block, last statement over two lines', 'saveRDS(led, {\n  x <- 1\n  2026 |>\n    file.path()\n})'],
+  ]);
+  dropAll([
+    ['a whole number', 'saveRDS(led, "cache/a.rds")\nwriteLines("x", sep = 2)'],
+    ['block with a literal last statement', 'saveRDS(led, {\n  x <- 1\n  "cache/a.rds"\n})'],
+  ]);
+});
+
+test('kailot-harris/front-office#494 N7: a sourced file that changes the working directory is not proven', () => {
+  keepAllR2([
+    ['F01 setwd in a sourced file', 'source("R/setup.R")\nsaveRDS(led, "data/a.rds")', readOnly('setwd("web/public")\n')],
+    ['F01b computed setwd', 'source("R/setup.R")\nsaveRDS(led, "data/a.rds")', readOnly('setwd(Sys.getenv("ROOT"))\n')],
+    ['nested source with a directory change', 'source("R/setup.R")\nsaveRDS(led, "data/a.rds")', { fileExists: () => true, readSourced: (p) => (p === 'R/setup.R' ? 'source("R/deep.R")\n' : 'withr::local_dir("web/public")\n') }],
+  ]);
+  dropAll([['a sourced file that only defines', 'source("R/setup.R")\nsaveRDS(led, "cache/a.rds")', readOnly('k <- 3\n')]]);
+  const why = classifyPublishedWriter(stripRCommentsPreserveLines(LED + 'source("R/setup.R")\nsaveRDS(led, "data/a.rds")'), readOnly('setwd("web/public")\n')).reasons.join('\n');
+  assert.match(why, /source\("R\/setup\.R"\) at line 3: it changes the working directory \(setwd\(\)\)/);
+});
+
+test('kailot-harris/front-office#494 N8: sprintf() is proven only for plain %s and %d/%i', () => {
+  keepAllR2([
+    ['C17c %x', 'saveRDS(led, sprintf("web/public/d%xta/a.rds", 10L))'],
+    ['C17d %.4s', 'saveRDS(led, sprintf("web/public/%.4s/a.rds", "database"))'],
+    ['%5s', 'saveRDS(led, sprintf("cache/%5s/a.rds", "x"))'],
+    ['%f of an unlisted value', 'saveRDS(led, sprintf("cache/%f.rds", nrow(led)))'],
+    ['%d of a listed non-integer', 'saveRDS(led, sprintf("cache/%d.rds", "web"))'],
+    ['%s of an unlisted value', 'saveRDS(led, sprintf("cache/%s.rds", nrow(led)))'],
+  ]);
+  dropAll([
+    ['%d of an unlisted value', 'saveRDS(led, sprintf("cache/study_%d.rds", nrow(led)))'],
+    ['%s of a listed value', 'saveRDS(led, sprintf("cache/%s.rds", "a"))'],
+    ['%i of a listed integer', 'saveRDS(led, sprintf("cache/%i.rds", 3L))'],
+  ]);
+});
+
+test('kailot-harris/front-office#494 N9: do.call() and apply calls must name a known function', () => {
+  keepAllR2([
+    ['E03 do.call with a computed name', 'out <- "cache/a.rds"\ndo.call(paste0("write_", fmt), list(led, out))'],
+    ['lapply with a computed function', 'saveRDS(led, "cache/a.rds")\nlapply(1:2, match.fun(fmt))'],
+    ['sapply with a parameter as function', 'saveRDS(led, "cache/a.rds")\nf <- function(g) sapply(1:2, g)\nf(sum)'],
+  ]);
+  dropAll([
+    ['do.call(rbind)', 'x <- do.call(rbind, list(led, led))\nsaveRDS(x, "cache/a.rds")'],
+    ['lapply with a function literal', 'x <- lapply(1:2, function(i) i + 1)\nsaveRDS(x, "cache/a.rds")'],
+  ]);
+});
+
+test('kailot-harris/front-office#494 N10: a call outside the closed world keeps the file', () => {
+  const LISTED = 'saveRDS(led, "cache/a.rds")\n';
+  keepAllR2([
+    ['file.create', LISTED + 'out <- Sys.getenv("O")\nfile.create(out)'],
+    ['system', LISTED + 'system(paste("cp -r stage/data", "web/public/"))'],
+    ['magick::image_write', LISTED + 'magick::image_write(img, file.path("cache", "a.png"))'],
+    ['unknown helper given only literals', LISTED + 'publish("x")'],
+    ['call on an object', LISTED + 'cfg <- jsonlite::fromJSON("c.json")\ncfg$run(1)'],
+    ['capture.output', LISTED + 'capture.output(print(1), file = "x.txt")'],
+  ]);
+  dropAll([['known calls only', 'x <- round(mean(led$p), 2)\nmessage(format(x))\n' + LISTED]]);
+  const why = classifyPublishedWriter(stripRCommentsPreserveLines(LED + LISTED + 'cfg$run(1)\npublish("x")'), {}).reasons.join('\n');
+  assert.match(why, /cfg\$run\(\) at line 4 is a call on an object the guard cannot follow/);
+  assert.match(why, /publish\(\) at line 5 is a function the guard does not know/);
+});
+
+test('kailot-harris/front-office#494 A3: a source() is proven only when the guard read and judged the file', () => {
+  keepAllR2([
+    ['unread file', 'source("R/x.R")\nsaveRDS(led, "cache/a.rds")', { fileExists: () => true }],
+    ['computed path', 'source(file.path("R", "x.R"))\nsaveRDS(led, "cache/a.rds")', readOnly('k <- 1\n')],
+    ['sourced file writes', 'source("R/x.R")\nsaveRDS(led, "cache/a.rds")', readOnly('saveRDS(1, "cache/b.rds")\n')],
+    ['sourced file calls an unknown function', 'source("R/x.R")\nsaveRDS(led, "cache/a.rds")', readOnly('k <- helper()\n')],
+    ['sourced file uses <<-', 'source("R/x.R")\nsaveRDS(led, "cache/a.rds")', readOnly('f <- function() k <<- 1\n')],
+    ['sourced file calls a method', 'source("R/x.R")\nsaveRDS(led, "cache/a.rds")', readOnly('k <- cfg$get(1)\n')],
+    ['sourced file sources an unread file', 'source("R/x.R")\nsaveRDS(led, "cache/a.rds")', { fileExists: () => true, readSourced: (p) => (p === 'R/x.R' ? 'source("R/y.R")\n' : null) }],
+    ['sourced name used as a target', 'source("R/x.R")\nsaveRDS(led, OUT)', readOnly('OUT <- "cache/a.rds"\n')],
+    ['sourced function result as a target', 'source("R/x.R")\nsaveRDS(led, out_path())', readOnly('out_path <- function() "cache/a.rds"\n')],
+  ]);
+  dropAll([
+    ['read and judged', 'source("R/x.R")\nsaveRDS(led, "cache/a.rds")', readOnly('k <- 1\nf <- function(x) round(x, 2)\n')],
+    ['its functions may be called', 'source("R/x.R")\nsaveRDS(f(led), "cache/a.rds")', readOnly('f <- function(x) round(x, 2)\n')],
+    ['nested, read and judged', 'source("R/x.R")\nsaveRDS(g(led), "cache/a.rds")', { fileExists: () => true, readSourced: (p) => (p === 'R/x.R' ? 'source("R/y.R")\n' : 'g <- function(x) x\n') }],
+  ]);
+  // a name the read file sets is unknown here even when no other file list names it
+  assert.equal(keptR2('source("R/x.R")\nOUT <- "cache/a.rds"\nsaveRDS(led, OUT)', { fileExists: () => true, readSourced: () => 'OUT <- Sys.getenv("O")\n' }), true);
+  const why = (text) => classifyPublishedWriter(stripRCommentsPreserveLines(LED + 'source("R/x.R")\nsaveRDS(led, "cache/a.rds")'), readOnly(text)).reasons.join('\n');
+  assert.match(why('saveRDS(1, "cache/b.rds")\n'), /it calls the writer saveRDS\(\)/);
+  assert.match(why('k <- cfg$get(1)\n'), /it calls cfg\$get\(\) on an object/);
+});
+
+test('kailot-harris/front-office#494 N11: file.link()\'s from side, and ->> names of a sourced file', () => {
+  keepAllR2([['file.link from the folder', 'file.link("web/public/data/a.json", "cache/a.json")']]);
+  const viaSourced = 'cfg_file <- "R/cfg.R"\nout_dir <- "cache"\nsaveRDS(led, file.path(out_dir, "a.rds"))';
+  assert.equal(keptR2(viaSourced, { sourcedTexts: ['Sys.getenv("O") ->> out_dir\n'] }), true);
+  assert.equal(keptR2(viaSourced, { sourcedTexts: ['set_out <- function() Sys.getenv("O") ->> out_dir\n'] }), true);
+  assert.equal(keptR2(viaSourced, { sourcedTexts: ['k <- 1\n'] }), false);
+});
+
+test('kailot-harris/front-office#494 round 2: a literal holding a code escape is not proven', () => {
+  keepAllR2([
+    ['\\x escape as the target', 'saveRDS(led, "web/pub\\x6cic/data/a.rds")'],
+    ['\\x escape inside a builder', 'saveRDS(led, file.path("web/pub\\x6cic", "data", "a.rds"))'],
+    ['octal escape', 'saveRDS(led, "web/pub\\154ic/data/a.rds")'],
+    ['\\u escape', 'saveRDS(led, "web/pub\\u006cic/data/a.rds")'],
+  ]);
+  dropAll([['an escaped backslash', 'saveRDS(led, "cache\\\\a.rds")']]);
+});
+
+test('kailot-harris/front-office#494 round 2: the reviewer\'s probe set gives the recorded verdict', () => {
+  const fixture = JSON.parse(readFileSync(join(__dirname, 'fixtures', 'fabrication_guard_probes_r2.json'), 'utf8'));
+  assert.equal(fixture.probes.length, 250);
+  const wrong = [];
+  for (const p of fixture.probes) {
+    const s = stripRCommentsPreserveLines(p.src);
+    const opts = p.sourcedTexts ? { fileExists: () => true, sourcedTexts: p.sourcedTexts } : {};
+    const onMain = guard.hasFileWriterCall(s) && PUBLISHED_TARGET_RE.test(s);
+    const got = !onMain ? 'not-on-main' : (guard.hasFileWriterCall(s) && classifyPublishedWriter(s, opts).published) ? 'kept' : 'dropped';
+    // a shape whose write can reach the folder is never dropped, whatever the fixture says
+    if (p.reviewer === 'K' && got === 'dropped') wrong.push(`${p.name}: dropped, must be kept`);
+    else if (got !== p.expect) wrong.push(`${p.name}: ${got}, recorded ${p.expect}`);
+  }
+  assert.deepEqual(wrong, []);
 });
 
 let passed = 0;

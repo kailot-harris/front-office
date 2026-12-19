@@ -11,22 +11,36 @@
  *      atomic helpers) or `cat(file = )`, other than `writeBin`/`writeChar`
  *      into one whole `raw()`/`rawConnection()` call, in a file referencing `WEB_DATA_DIR`, `WEB_JSON_*`, or
  *      `web/public/data` (front-office#493).
- *      Since front-office#492 such a file stays in the class unless
- *      classifyPublishedWriter() PROVES it clean. THE RULE (fail closed,
- *      front-office#494 review): a file is dropped ONLY when every writer
- *      call was fully understood and every target was positively proven
- *      outside the published folder. Anything the classifier cannot follow
- *      (an unknown call form or builder, an argument it cannot match, a
- *      shadowed or redefined name, state from source()/sys.source()/load(),
- *      a computed or indirect call, a directory change) means "not proven"
- *      and the file stays scanned. Merely reading a published file
- *      (fromJSON, readRDS, file.exists, ...) does not make a file a
- *      published writer. Not proven, by decision (front-office#492, round 3;
- *      front-office#491): escape sequences that spell the folder
- *      ("web/pub\x6cic/data"), values passed through Recall() or
- *      options()/getOption(), raw strings holding quotes (r"(["'])"), long
- *      chains of reverse assignments (quadratic time), and computed data
- *      handed to a function the guard does not list as a writer.
+ *      Since kailot-harris/front-office#492 such a file stays in the class
+ *      unless classifyPublishedWriter() PROVES it clean. THE RULE (fail
+ *      closed, kailot-harris/front-office#494): a file is dropped ONLY when
+ *      every call and every binding form in it is one the classifier knows
+ *      and has judged, and every write target is proven outside the
+ *      published folder. The closed world is:
+ *        - calls: the writers in WRITER_FORMALS (each target judged), the
+ *          file's own top-level functions (bodies judged in place), the
+ *          functions of a sourced file judged by the same rule, and the
+ *          names in KNOWN_FNS (readers, path builders, pure maths, data and
+ *          printing helpers, apply calls naming such a function), each only
+ *          while nothing in the file or a sourced file redefines it;
+ *        - bindings: `<-`, `=`, `->`, for loops and function parameters,
+ *          looked up in lexical scope at the point of use;
+ *        - source(): only of a literal path to a file of the sport that the
+ *          guard reads and judges by the same rule (no writes, no directory
+ *          change, known calls only);
+ *        - every writer call main's entry sees (WRITER_CALL_RE, cat(file =))
+ *          is a call the classifier judged.
+ *      Anything else (an unknown function, a call on an object, with(),
+ *      assign(), eval(), `<<-`, `->>`, `.GlobalEnv`, an environment, an
+ *      unknown %op%, a directory change, an unread sourced file, a target
+ *      that is the folder's parent) keeps the file scanned. Merely reading a
+ *      published file (fromJSON, readRDS, file.exists, ...) does not make a
+ *      file a published writer. Assumed, not proven: a package function
+ *      (`pkg::name`, or attached by library()) does what its name says in
+ *      KNOWN_FNS. Dropped by decision (kailot-harris/front-office#491): a
+ *      raw string holding quotes (r"(["'])"), which the string masking does
+ *      not read, may hide a call. Long chains of reverse assignments take
+ *      quadratic time.
  *   2. `pipeline_stage`: any R script sourced or run by `run_full_pipeline.R`
  *      (including via `pipeline_stages.R`).
  *   3. `build_or_export_floor`: any `build_*.R` or `export_*.R` filename floor.
@@ -710,7 +724,7 @@ export function scanFile(absPath, relPath) {
 }
 
 // ---------------------------------------------------------------------------
-// published_writer classification by write TARGET (front-office#492)
+// published_writer classification by write TARGET (kailot-harris/front-office#492)
 // ---------------------------------------------------------------------------
 //
 // Fail closed by inversion: a file that names the published folder leaves the
@@ -740,7 +754,7 @@ export function scanFile(absPath, relPath) {
 //      write_*_atomic, append_csv_rows_atomic, ...), whose path must be proven
 //      clean like saveRDS's. The target is clean
 //      only when EVERY part is a literal or an understood call (file.path,
-//      paste0, paste, sprintf with numeric or resolved %s values, glue without
+//      paste0, paste, sprintf with plain %s or %d/%i, glue without
 //      dot options, here, path, normalizePath, tempfile, file(), ...) with
 //      EVERY argument, named or positional, clean. Unknown: any other function
 //      (sub, gsub, str_replace included), Sys.getenv(), a name without an
@@ -758,7 +772,8 @@ export function scanFile(absPath, relPath) {
 //      (parse(text =), str2lang, evalq), when setwd()/with_dir()/local_dir()
 //      appears anywhere, or when source(), sys.source() or parse(file =) runs
 //      a file that is not a literal path to an R file of the sport (from the
-//      sport folder or the file's own folder; options.fileExists).
+//      sport folder or the file's own folder; options.fileExists) that the
+//      guard has read (options.readSourced) and judged (judgeSourcedText).
 //   d. Sinks. Any call that is not a reader, a path builder, a harmless or pure
 //      helper, a writer (judged in b) or a local function (its body is judged
 //      in place) keeps the file scanned when it gets a published value or a
@@ -773,37 +788,41 @@ export function scanFile(absPath, relPath) {
 //      taint (its text, literal parts joined, names the folder) and, for
 //      non-target uses only, to see whether it may be a path; as a writer
 //      target it is unknown.
-//   e. Verdict. Published or unknown in any of b to d keeps the file scanned.
+//   e. Verdict. Published or unknown in any of b to d, or a reason from g,
+//      keeps the file scanned.
 //
-// Not proven (documented in front-office#492): a value computed by an unknown
-// or local function, an apply call or a pure helper from data arguments is
-// data when handed to a call that is not a listed writer (as a writer TARGET
-// it is unknown); code that a sourced file runs is judged in that file, not
-// here; reader output indexed into (`cfg$out`) is data when handed to such a
-// call. Accepted limits (front-office#491): escape sequences spelling the
-// folder, Recall(), options() and getOption() channels, raw strings holding
-// quotes, and quadratic time on long reverse-assignment chains.
+//   g. The closed world (kailot-harris/front-office#494, round 2): every
+//      call, binding form and source() must be one the classifier knows (see
+//      the header); judgeSourcedText() applies the same test to a sourced
+//      file. Any other keeps the file scanned.
 //
-// Every exit that proves a target clean (front-office#494 review), and why it
-// is a proof:
-//   - resolve(): a quoted literal, after literalPublished() found it outside
-//     the folder: its one value is known.
-//   - resolve(): a number, TRUE, FALSE, NULL or NA: not a path in the folder.
+// Dropped by decision (kailot-harris/front-office#491): raw strings holding
+// quotes, which the string masking does not read. Assumed: a package function
+// does what its KNOWN_FNS name says.
+//
+// Every exit that proves a target clean (kailot-harris/front-office#494), and
+// why it is a proof (each applies only inside the closed world of g.):
+//   - resolve(): a quoted literal with no code escape (\x, \u, octal) that is
+//     neither in the folder nor its parent ("web", "web/public", "."): its one
+//     value is known and cannot reach the folder.
+//   - resolve(): a whole number token, TRUE, FALSE, NULL or NA: not a path.
 //   - resolve(): a path builder, tempdir(), stdout() and the like: only when
-//     litVals() lists EVERY value it can take and none is in the folder.
-//     litVals() returns null (not proven) for anything it cannot list.
-//   - resolve(): if/else and a name: only when every branch or every
-//     in-scope definition is clean (combineVerdicts); a name another file or
-//     load() can set is never clean (extSet).
+//     its name is not redefined and litVals() lists EVERY value it can take,
+//     none in the folder or its parent. litVals() returns null (not proven)
+//     for anything it cannot list; names inside are looked up at their file
+//     position; sprintf() is listed only for plain %s and %d/%i.
+//   - resolve(): if/else, a block (its last statement) and a name: only when
+//     every branch or every in-scope definition is clean (combineVerdicts); a
+//     name another file or load() can set is never clean (extSet).
 //   - writeVerdict(): a missing target only for a writer whose default is a
 //     known non-file (stdout() for writeLines(), "" for the console writers,
 //     NULL for sink()) or a relative file name ("data" for write()), with
 //     the working directory never changed in the file.
-//   - litVals(): a numeric sprintf() conversion of an unlisted value is
-//     listed as a digit: digits cannot spell the folder.
+//   - litVals(): an unlisted value for a plain %d or %i is a run of digits,
+//     which cannot spell the folder.
 //
 // collectTargetFiles() asks this only of files that pass hasFileWriterCall()
-// (the front-office#493 entry), so the class can only shrink against it.
+// (the kailot-harris/front-office#493 entry), so the class can only shrink against it.
 
 export const MAX_RESOLVE_HOPS = 8;
 
@@ -844,7 +863,7 @@ export const WRITER_FORMALS = {
   append_csv_rows_atomic: { formals: ['path', 'append_rows'], target: 'path' },
   write_prediction_log_atomic: { formals: ['df', 'path', 'writer'], target: 'path' },
   write_rds_csv_pair_atomic: { formals: ['df', 'rds_path', 'csv_path'], target: 'rds_path', also: ['csv_path'] },
-  // Classifier-only writers (CLASSIFIER_ONLY_WRITERS): not in the #493 entry,
+  // Classifier-only writers (CLASSIFIER_ONLY_WRITERS): not in the kailot-harris/front-office#493 entry,
   // but inside a selected file their targets must be proven like any other.
   sink: { formals: ['file'], target: 'file', default: 'NULL' },
   write_parquet: { formals: ['x', 'sink'], target: 'sink' },
@@ -865,7 +884,7 @@ export const WRITER_FORMALS = {
   cairo_pdf: { formals: ['filename'], target: 'filename' },
 };
 
-/** WRITER_FORMALS keys that are not in the #493 entry list (WRITER_NAMES) besides cat(). */
+/** WRITER_FORMALS keys that are not in the kailot-harris/front-office#493 entry list (WRITER_NAMES) besides cat(). */
 export const CLASSIFIER_ONLY_WRITERS = ['sink', 'write_parquet', 'write_feather', 'write_ipc_file', 'write_xlsx',
   'write_fst', 'qsave', 'saveWidget', 'download.file', 'file.link', 'png', 'jpeg', 'bmp', 'tiff', 'svg', 'pdf', 'cairo_pdf'];
 
@@ -942,6 +961,22 @@ const DIR_CHANGE_FNS = new Set(['setwd', 'with_dir', 'local_dir', 'with_wd', 'ch
 
 /** Calls that run code given as text: any of them keeps a file scanned. */
 const CODE_TEXT_FNS = new Set(['str2lang', 'str2expression', 'evalq']);
+
+/** Operators the classifier knows (kailot-harris/front-office#494, round 2): any other %op% may bind a name. */
+const KNOWN_OPS = new Set(['%in%', '%%', '%/%', '%*%', '%o%', '%>%', '%||%']);
+
+/** Calls that make or name an environment: through one, `e$x <-` or `[[<-` can set any name. */
+const ENV_FNS = new Set(['environment', 'globalenv', 'parent.frame', 'parent.env', 'sys.frame', 'sys.function',
+  'as.environment', 'topenv', 'emptyenv', 'baseenv', 'new.env', 'list2env']);
+
+/**
+ * The closed world (kailot-harris/front-office#494, round 2): the only functions a dropped file may call,
+ * besides the writers in WRITER_FORMALS (each target judged), its own top-level functions
+ * (judged in place) and the functions of sourced files judged by the same rule.
+ */
+export const KNOWN_FNS = new Set([...READER_FNS, ...PATH_BUILDER_FNS, ...PURE_FNS, ...HARMLESS_FNS, ...APPLY_FNS,
+  'cat', 'source', 'sys.source', 'do.call', 'tempdir', 'stdout', 'stderr', 'nullfile', 'basename', 'close']
+  .filter((n) => !ENV_FNS.has(n)));
 
 /** Constants R defines everywhere (data, not paths). */
 const R_CONSTANTS = new Set(['pi', 'letters', 'LETTERS', 'month.name', 'month.abb', 'T', 'F']);
@@ -1254,7 +1289,7 @@ function collectDefinitions(stripped, masked, fns, calls, sourced = false) {
         callersSeen = true;
         for (const p of f.params) {
           // a parameter a caller leaves out takes its default, which another file can
-          // override; it counts as unknown (front-office#492, round 2)
+          // override; it counts as unknown (kailot-harris/front-office#492, round 2)
           const a = matchArg(c.args, names, p.name);
           paramDefs.push(a ? { name: p.name, text: a.text, start: a.start, scope: f, param: true } : opaque(p, true));
         }
@@ -1365,6 +1400,21 @@ export function literalIsPublished(s) {
 }
 
 /**
+ * True when a literal path is the published folder's parent or the working directory
+ * ("web", "web/public", "."): copying, moving or linking a `data` directory there reaches the
+ * folder (kailot-harris/front-office#494, round 2, N3).
+ */
+export function literalIsFolderParent(s) {
+  const t = normalisePathLiteral(s).replace(/\/+$/, '');
+  return s !== '' && (t === '' || t === '.' || /(?:^|\/)web(?:\/public)?$/i.test(t));
+}
+
+/** True when a literal holds an escape (\x, \u, \U, octal) that could spell the folder. */
+function hasCodeEscape(raw) {
+  return /\\(?:[xuU]|[0-7])/.test(raw.replace(/\\\\/g, ''));
+}
+
+/**
  * Text before `pos` in the same R statement (masked text): back to `;`, an
  * unclosed opener, or a line break that does not continue the statement.
  * Comments are already gone, so a comment or any number of blank lines between
@@ -1415,18 +1465,82 @@ function parseSourcedText(text) {
     fns: efns.filter((f) => f.name).map((f) => [f.name, text.slice(f.bodyStart, f.end + 1)]),
     defs: allDefs.filter((d) => d.scope === null && !d.param).map((d) => [d.name, d.text]),
     // every name the file can set in the caller's environment: its top-level
-    // definitions and functions, and `<<-`/`->>`/assign() anywhere in it
+    // definitions and functions (collectDefinitions() binds `->>` at top level
+    // wherever it is), and `<<-` anywhere in it; a file that calls assign()
+    // makes every name unknown (loadsEnv)
     sets: new Set([
       ...allDefs.filter((d) => d.scope === null && !d.param).map((d) => d.name),
       ...efns.filter((f) => f.name && innermostScope(efns, f.start) === null).map((f) => f.name),
       ...[...em.matchAll(new RegExp(`(?<![A-Za-z0-9_.$@:])(${IDENT})\\s*(?:\\[\\[[^\\]\\n]*\\]\\]|\\[[^\\]\\n]*\\]|[$@]${IDENT})*\\s*<<-`, 'g'))].map((m) => m[1]),
-      ...[...em.matchAll(new RegExp(`->>\\s*(${IDENT})`, 'g'))].map((m) => m[1]),
     ]),
     // the file itself loads state or other code: any name may change
     loadsEnv: ecalls.some((c) => ENV_LOAD_FNS.has(c.bare) || c.bare === 'assign' || c.bare === 'eval' || c.bare === 'evalq'),
   };
   sourcedTextCache.set(text, out);
   return out;
+}
+
+/** The literal path a source()/sys.source()/parse(file =) call runs, or null. */
+function sourcedPath(c) {
+  const a = matchArg(c.args, c.bare === 'sys.source' ? ['file', 'envir'] : ['file'], 'file');
+  if (!a) return null;
+  const raw = a.text.trim();
+  const v = unquoteLiteral(raw);
+  return v !== null && /^["']/.test(raw) && maskStrings(raw).slice(1, -1).trim() === '' && !hasCodeEscape(raw) ? v : null;
+}
+
+/**
+ * Judges a file that a dropped file sources, by the closed-world rule
+ * (kailot-harris/front-office#494, round 2): it may call only KNOWN_FNS, its own top-level
+ * functions and functions of files it sources that pass the same test; it may
+ * not write, change directory, run code from text, use an environment, an
+ * unknown %op%, <<- or ->>, or source a file the guard cannot read. Returns
+ * { reasons, fns, sets, loadsEnv }: `fns` are functions a caller may call (they
+ * cannot write), `sets` names the file can set in the caller.
+ */
+export function judgeSourcedText(text, readSourced, depth = 0, seen = new Set()) {
+  const reasons = [];
+  const fnsOut = new Set();
+  const sets = new Set();
+  let loadsEnv = false;
+  if (depth > 6) return { reasons: ['sources nested more than 6 deep'], fns: fnsOut, sets, loadsEnv };
+  const st = stripRCommentsPreserveLines(text);
+  const sm = maskStrings(st);
+  const sfns = findFunctions(st, sm);
+  const scalls = findCalls(st, sm);
+  const sdefs = collectDefinitions(st, sm, sfns, scalls, true);
+  const top = new Set(sfns.filter((g) => g.name && innermostScope(sfns, g.start) === null).map((g) => g.name));
+  const named = new Set([...sdefs.map((d) => d.name), ...sfns.map((g) => g.name || g.looseName).filter(Boolean)]);
+  const nested = new Set();
+  for (const c of scalls) {
+    const key = c.member ?? c.bare;
+    if (WRITER_FORMALS[key] && (key !== 'cat' || c.args.some((a) => a.name === 'file'))) { reasons.push(`it calls the writer ${c.name}()`); continue; }
+    if (c.member) { reasons.push(`it calls ${c.name}() on an object`); continue; }
+    if (DIR_CHANGE_FNS.has(c.bare)) { reasons.push(`it changes the working directory (${c.bare}())`); continue; }
+    if (['source', 'sys.source'].includes(c.bare) || (c.bare === 'parse' && !c.args.some((a) => a.name === 'text'))) {
+      const p = sourcedPath(c);
+      const t = p === null ? null : readSourced(p);
+      if (t == null) { reasons.push(`it runs ${c.bare}() on a file the guard cannot read`); continue; }
+      if (seen.has(p)) continue;
+      const sub = judgeSourcedText(t, readSourced, depth + 1, new Set([...seen, p]));
+      reasons.push(...sub.reasons.map((x) => `${p}: ${x}`));
+      sub.fns.forEach((n) => nested.add(n));
+      sub.sets.forEach((n) => sets.add(n));
+      if (sub.loadsEnv) loadsEnv = true;
+      continue;
+    }
+    if (['load', 'attach'].includes(c.bare)) loadsEnv = true;
+    if (c.name === c.bare && (top.has(c.bare) || nested.has(c.bare))) continue;
+    if (KNOWN_FNS.has(c.bare) && !named.has(c.bare)) continue;
+    reasons.push(`it calls ${c.name}(), a function the guard does not know`);
+  }
+  for (const m of sm.matchAll(/<<-|->>|\.GlobalEnv\b|%[^%\n]*%/g)) {
+    if (!KNOWN_OPS.has(m[0])) reasons.push(`it uses ${m[0]}`);
+  }
+  sdefs.filter((d) => d.scope === null && !d.param).forEach((d) => sets.add(d.name));
+  top.forEach((n) => { sets.add(n); fnsOut.add(n); });
+  nested.forEach((n) => fnsOut.add(n));
+  return { reasons, fns: fnsOut, sets, loadsEnv };
 }
 
 export function classifyPublishedWriter(stripped, options = {}) {
@@ -1444,12 +1558,35 @@ export function classifyPublishedWriter(stripped, options = {}) {
   const localFns = new Set(fns.filter((f) => f.name && innermostScope(fns, f.start) === null).map((f) => f.name));
   const defs = collectDefinitions(stripped, masked, fns, calls, options.sourced === true);
   const isLocal = (c) => c.name === c.bare && localFns.has(c.bare);
-  // names another file or a saved state may set (front-office#494 review, M6): a name a
+  // names another file or a saved state may set (kailot-harris/front-office#494, M6): a name a
   // sourced file can set is never proven clean, and after load()/attach()/list2env(), or a
   // sourced file that loads code or state itself, no name is
   const extSets = new Set();
   let envOpaque = calls.some((c) => ['load', 'attach', 'list2env'].includes(c.bare));
   const extSet = (name) => envOpaque || extSets.has(name);
+  // sourced files, judged by the same rule (A3): a source() of a literal path the guard can read
+  // and that passes judgeSourcedText() is proven; its functions may then be called, and every
+  // name it can set is unknown here
+  const readSourced = typeof options.readSourced === 'function' ? options.readSourced : () => null;
+  const judgedFns = new Set();
+  const sourceReasons = [];
+  for (const c of calls) {
+    if (!['source', 'sys.source'].includes(c.bare) && !(c.bare === 'parse' && !c.args.some((a) => a.name === 'text'))) continue;
+    if (c.member || (c.name === c.bare && fns.some((g) => g.name === c.bare))) continue;
+    const p = sourcedPath(c);
+    const t = p === null ? null : readSourced(p);
+    if (t == null) { sourceReasons.push(`${c.bare}() at line ${lineAt(c.start)} runs a file the guard has not read`); continue; }
+    const j = judgeSourcedText(t, readSourced, 0, new Set([p]));
+    for (const x of j.reasons) sourceReasons.push(`${c.bare}("${p}") at line ${lineAt(c.start)}: ${x}`);
+    j.fns.forEach((n) => judgedFns.add(n));
+    j.sets.forEach((n) => extSets.add(n));
+    if (j.loadsEnv) envOpaque = true;
+  }
+  // a name with any definition in the file (any scope, any form) or set by a sourced file:
+  // as a builder it is not the builder (N2)
+  const definedNames = new Set([...defs.map((d) => d.name), ...fns.map((g) => g.name || g.looseName).filter(Boolean)]);
+  const redefined = (n) => definedNames.has(n) || extSets.has(n) || judgedFns.has(n) || extFnsSeen.has(n);
+  const extFnsSeen = new Set();
   const isReader = (n) => READER_FNS.has(n) && !localFns.has(n);
   const transparent = (n) => !localFns.has(n) && (PATH_BUILDER_FNS.has(n) || HARMLESS_FNS.has(n) || PURE_FNS.has(n));
   // a writer name is a writer whoever defines it, also as `obj$name(` or `obj@name(` (fail closed)
@@ -1497,11 +1634,14 @@ export function classifyPublishedWriter(stripped, options = {}) {
 
   // literal values an expression can take (null when any part is not a literal)
   const LIT_CAP = 32;
-  const litVals = (text, pos, hops, seen) => {
+  // `pos` is the file position of `text`; every lookup inside uses file positions
+  // (pos + offset of the part), so a parameter or local name is found in its own scope (N1)
+  const litVals = (text, pos0, hops, seen) => {
     const raw = text.trim();
+    const pos = pos0 + (text.length - text.trimStart().length);
     if (raw.length === 0 || hops > MAX_RESOLVE_HOPS) return null;
     const m0 = maskStrings(raw);
-    if (/^["']/.test(raw) && m0.slice(1, -1).trim() === '' && unquoteLiteral(raw) !== null) return [unquoteLiteral(raw)];
+    if (/^["']/.test(raw) && m0.slice(1, -1).trim() === '' && unquoteLiteral(raw) !== null) return hasCodeEscape(raw) ? null : [unquoteLiteral(raw)];
     if (/^\d+(?:\.\d+)?L?$/.test(raw)) return [raw.replace(/L$/, '')];
     if (raw.startsWith('(') && matchBracket(m0, 0) === m0.length - 1) return litVals(raw.slice(1, -1), pos + 1, hops + 1, seen);
     // `if (cond) a else b`: either branch (no else: NULL, which is not a path)
@@ -1511,8 +1651,8 @@ export function classifyPublishedWriter(stripped, options = {}) {
       if (close < 0) return null;
       const elseIdx = topLevelElse(m0.slice(close + 1));
       if (elseIdx < 0) return null;
-      const a = litVals(raw.slice(close + 1, close + 1 + elseIdx), pos, hops + 1, seen);
-      const b = litVals(raw.slice(close + 1 + elseIdx + 4), pos, hops + 1, seen);
+      const a = litVals(raw.slice(close + 1, close + 1 + elseIdx), pos + close + 1, hops + 1, seen);
+      const b = litVals(raw.slice(close + 1 + elseIdx + 4), pos + close + 1 + elseIdx + 4, hops + 1, seen);
       return a && b && a.length + b.length <= LIT_CAP ? [...a, ...b] : null;
     }
     const callM = m0.match(new RegExp(`^((?:${IDENT}:::?)?${IDENT})\\s*\\(`));
@@ -1521,9 +1661,10 @@ export function classifyPublishedWriter(stripped, options = {}) {
       const close = matchBracket(m0, open);
       if (close !== m0.trimEnd().length - 1) return null;
       const fn = bareName(callM[1]);
-      if (localFns.has(fn)) return null;
+      // a builder name defined anywhere in the file or by a sourced file is not the builder (N2)
+      if (redefined(fn)) return null;
       const args = callArgs(raw, m0, open, close);
-      const sub = (a) => litVals(a.text, a.start, hops + 1, seen);
+      const sub = (a) => litVals(a.text, pos + a.start, hops + 1, seen);
       const capped = (list) => (list.length > LIT_CAP ? null : list);
       // every argument but the value must itself list (it is ignored, but must be a literal)
       const firstValue = (formal, others) => {
@@ -1581,8 +1722,12 @@ export function classifyPublishedWriter(stripped, options = {}) {
               k += 1;
               if (!v) return null;
               const lv = sub(v);
-              // a number cannot spell the folder: an unlisted value for %d/%f/... is a digit
-              opts = lv ?? (/[dioxXfeEgGaA]$/.test(p) ? ['0'] : null);
+              // only plain %s and %d/%i are modelled (N8): %s hands on the listed value; %d/%i
+              // print an integer, so an unlisted value is a run of digits, which cannot spell
+              // the folder. Width, precision, flags and every other conversion are not proven.
+              if (p === '%s') opts = lv;
+              else if (p === '%d' || p === '%i') opts = lv ? (lv.every((x) => /^-?\d+$/.test(x)) ? lv : null) : ['0'];
+              else opts = null;
               if (opts === null) return null;
             }
             part = capped(part.flatMap((x) => opts.map((y) => x + y)));
@@ -1606,7 +1751,7 @@ export function classifyPublishedWriter(stripped, options = {}) {
             let opts = [p];
             if (/^\{.*\}$/.test(p)) {
               const e = p.slice(1, -1).trim();
-              opts = bindings.has(e) ? sub(bindings.get(e)) : litVals(e, a.start, hops + 1, seen);
+              opts = bindings.has(e) ? sub(bindings.get(e)) : litVals(e, pos + a.start, hops + 1, seen);
               if (opts === null) return null;
             }
             acc = capped(acc.flatMap((x) => opts.map((y) => x + y)));
@@ -1620,14 +1765,14 @@ export function classifyPublishedWriter(stripped, options = {}) {
       if (args.some((a) => a.name && !['sep', 'fsep'].includes(a.name))) return null;
       let sep = ['file.path', 'here', 'path'].includes(fn) ? '/' : fn === 'paste' ? ' ' : '';
       if (sepArg) {
-        const sv = litVals(sepArg.text, sepArg.start, hops + 1, seen);
+        const sv = sub(sepArg);
         if (sv === null || sv.length !== 1) return null;
         sep = sv[0];
       }
       let acc = [''];
       const parts = args.filter((a) => a !== sepArg);
       for (let k = 0; k < parts.length; k += 1) {
-        const v = litVals(parts[k].text, parts[k].start, hops + 1, seen);
+        const v = sub(parts[k]);
         if (v === null) return null;
         const next = [];
         for (const x of acc) for (const y of v) next.push(k === 0 ? y : x + sep + y);
@@ -1670,6 +1815,7 @@ export function classifyPublishedWriter(stripped, options = {}) {
     const parsed = parseSourcedText(text);
     for (const [name, body] of parsed.fns) {
       extFns.add(name);
+      extFnsSeen.add(name);
       if (!extFnBodies.has(name)) extFnBodies.set(name, []);
       extFnBodies.get(name).push(body);
     }
@@ -1727,7 +1873,7 @@ export function classifyPublishedWriter(stripped, options = {}) {
   const taintedDefs = new Set();
   // Only what a reader returns stops a published value: a published path passed
   // through a local function, an apply call, a pure helper or any other call is
-  // still published (front-office#492, round 3). The assignments that reach
+  // still published (kailot-harris/front-office#492, round 3). The assignments that reach
   // outside their own function (`<<-`, `->>`, assign()) taint by NAME, blind to
   // scope; `<-`, `=` (also inside grouping parentheses) and `->` (with the whole
   // statement on its left, across a pipe) bind only in their own function and
@@ -1802,16 +1948,26 @@ export function classifyPublishedWriter(stripped, options = {}) {
 
   // b. resolution of a target: 'clean' only when every part is a literal or an
   //    understood call with every argument clean
-  const resolve = (text, pos, hops, seen) => {
+  const resolve = (text, pos0, hops, seen) => {
     const raw = text.trim();
+    const pos = pos0 + (text.length - text.trimStart().length);
     if (raw.length === 0 || hops > MAX_RESOLVE_HOPS) return 'unknown';
     if (literalPublished(raw, pos)) return 'published';
     const m0 = maskStrings(raw);
-    if (/^["']/.test(raw) && unquoteLiteral(raw) !== null && m0.slice(1, -1).trim() === '') return 'clean';
-    if (/^-?\d/.test(raw) || /^(?:TRUE|FALSE|NULL|NA)$/.test(raw)) return 'clean';
+    if (/^["']/.test(raw) && unquoteLiteral(raw) !== null && m0.slice(1, -1).trim() === '') {
+      if (hasCodeEscape(raw)) return 'unknown';
+      return literalIsFolderParent(unquoteLiteral(raw)) ? 'unknown' : 'clean';
+    }
+    // a whole number token, not "starts with a digit" (N6)
+    if (/^-?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?L?$/.test(raw) || /^(?:TRUE|FALSE|NULL|NA)$/.test(raw)) return 'clean';
     if ((raw.startsWith('(') || raw.startsWith('{')) && matchBracket(m0, 0) === m0.length - 1) {
       const inner = raw.slice(1, -1);
-      return resolve(raw.startsWith('{') ? lastStatement(inner) : inner, pos + 1, hops + 1, seen);
+      if (raw.startsWith('(')) return resolve(inner, pos + 1, hops + 1, seen);
+      // a block's value is its last statement, found as R reads statements (N6)
+      const im = maskStrings(inner);
+      const end = im.trimEnd().length;
+      const left = statementLeft(im, end);
+      return resolve(inner.slice(end - left.length, end), pos + 1 + end - left.length, hops + 1, seen);
     }
     const ifm = m0.match(/^if\s*\(/);
     if (ifm) {
@@ -1820,7 +1976,8 @@ export function classifyPublishedWriter(stripped, options = {}) {
       const elseIdx = topLevelElse(m0.slice(close + 1));
       const a = elseIdx < 0 ? raw.slice(close + 1) : raw.slice(close + 1, close + 1 + elseIdx);
       const b = elseIdx < 0 ? 'NULL' : raw.slice(close + 1 + elseIdx + 4);
-      return combineVerdicts([resolve(a, pos, hops + 1, seen), resolve(b, pos, hops + 1, seen)]);
+      const bPos = elseIdx < 0 ? pos : pos + close + 1 + elseIdx + 4;
+      return combineVerdicts([resolve(a, pos + close + 1, hops + 1, seen), resolve(b, bPos, hops + 1, seen)]);
     }
     const callM = m0.match(new RegExp(`^((?:${IDENT}:::?)?${IDENT})\\s*\\(`));
     if (callM) {
@@ -1828,14 +1985,14 @@ export function classifyPublishedWriter(stripped, options = {}) {
       const close = matchBracket(m0, open);
       if (close !== m0.trimEnd().length - 1) return 'unknown';
       const fn = bareName(callM[1]);
-      if (localFns.has(fn)) return 'unknown';
-      const args = callArgs(raw, m0, open, close);
+      if (redefined(fn)) return 'unknown';
       // a builder is clean only when every value it can take is listed (litVals) and none is in
-      // the folder; a builder whose values cannot be listed is not proven (front-office#494 review, M4)
+      // the folder; a builder whose values cannot be listed is not proven (kailot-harris/front-office#494, M4)
       if (PATH_BUILDER_FNS.has(fn) || ['tempdir', 'stdout', 'stderr', 'nullfile', 'basename'].includes(fn)) {
         const vals = litVals(raw, pos, hops, seen);
         if (vals === null) return 'unknown';
-        return vals.some(literalIsPublished) ? 'published' : 'clean';
+        if (vals.some(literalIsPublished)) return 'published';
+        return vals.some(literalIsFolderParent) ? 'unknown' : 'clean';
       }
       return 'unknown';
     }
@@ -1936,14 +2093,14 @@ export function classifyPublishedWriter(stripped, options = {}) {
   const indirectNames = new Set([...writerNames, ...writingFns, ...DIR_CHANGE_FNS, ...CODE_TEXT_FNS]);
   // a function literal given a writer's, directory changer's or code runner's name anywhere
   // (`list(write = function`, `io$saveRDS <- function`, an R6 method, a default parameter):
-  // the guard cannot tell which one a call reaches (front-office#494 review, M1)
+  // the guard cannot tell which one a call reaches (kailot-harris/front-office#494, M1)
   const guardedNames = new Set([...writerNames, ...DIR_CHANGE_FNS, ...CODE_TEXT_FNS, 'source', 'sys.source', 'parse', 'do.call', 'get', 'match.fun']);
   for (const f of fns) {
     const n = f.looseName || f.name;
     if (n && guardedNames.has(n)) reasons.push(`a function named ${n} is defined at line ${lineAt(f.start)}`);
   }
   // a call whose function is computed (`ws[["rds"]](`, `pick("rds")(`): its arguments are
-  // not read, so the file is not proven (front-office#494 review, M7)
+  // not read, so the file is not proven (kailot-harris/front-office#494, M7)
   for (const m of masked.matchAll(/[\])]\s*\(/g)) {
     const close = m.index;
     const open = matchBracket2(masked, close);
@@ -2015,7 +2172,7 @@ export function classifyPublishedWriter(stripped, options = {}) {
       const a = matchArg(args, spec.formals, spec.target, spec.aliases || []);
       const positional = args.filter((x) => x.name === null).length;
       // R matches a shortened name (`fil =`) to a formal it starts: a name that is not an
-      // exact listed formal but starts one is not followed (front-office#494 review, M3)
+      // exact listed formal but starts one is not followed (kailot-harris/front-office#494, M3)
       const exactNames = new Set([...spec.formals, ...(spec.aliases || []), ...(spec.also || [])]);
       const unmodelledName = args.some((x) => x.name && !exactNames.has(x.name)
         && (spec.complete === true || spec.formals.some((f) => f !== '...' && f.startsWith(x.name))
@@ -2111,6 +2268,56 @@ export function classifyPublishedWriter(stripped, options = {}) {
         break;
       }
     }
+  }
+
+  // g. the closed world (kailot-harris/front-office#494, round 2). A file is dropped only when every call
+  //    and every binding form in it is one the classifier knows and has judged:
+  //    - a call is a writer in WRITER_FORMALS (its targets judged in d), a top-level function
+  //      of this file (its body is judged here, statement by statement), a function of a
+  //      sourced file that passed judgeSourcedText(), or a KNOWN_FNS name that nothing in the
+  //      file or its sourced files redefines; do.call() and apply calls must name such a
+  //      function or pass a function literal;
+  //    - a name is bound only by `<-`, `=`, `->`, a for loop or a function parameter;
+  //      `<<-`, `->>`, `.GlobalEnv`, environment objects and any %op% not in KNOWN_OPS
+  //      keep the file (assign(), delayedAssign(), with(), within(), eval() are unknown calls);
+  //    - every source() runs a file the guard has read and judged by the same rule;
+  //    - every match of the entry's writer regex (and cat() with file =) is a call judged in d.
+  const knownCallee = (text) => {
+    const t = text.trim();
+    if (/^(?:function\b|\\\(|~)/.test(t)) return true;
+    const u = /^["']/.test(t) ? unquoteLiteral(t) : t;
+    if (u === null || !new RegExp(`^(?:${IDENT}:::?)?${IDENT}$`).test(u)) return false;
+    const n = bareName(u);
+    if (u === n && (localFns.has(n) || judgedFns.has(n))) return true;
+    return KNOWN_FNS.has(n) && !redefined(n);
+  };
+  reasons.push(...sourceReasons);
+  for (const c of calls) {
+    const at = `at line ${lineAt(c.start)}`;
+    if (isWriterCall(c)) continue;
+    if (c.member) { reasons.push(`${c.name}() ${at} is a call on an object the guard cannot follow`); continue; }
+    const n = c.bare;
+    if (isLocal(c) || (c.name === n && judgedFns.has(n))) continue;
+    if (!KNOWN_FNS.has(n)) { reasons.push(`${c.name}() ${at} is a function the guard does not know`); continue; }
+    if (redefined(n) && !(c.name === n && localFns.has(n))) { reasons.push(`${c.name}() ${at} is redefined in this file or a sourced file`); continue; }
+    if (n === 'local' && c.args.some((a) => a.name === 'envir' || a.name === 'e')) { reasons.push(`local(envir =) ${at} runs code in another environment`); continue; }
+    if (APPLY_FNS.has(n) || n === 'do.call') {
+      const slot = c.args.find((a) => ['FUN', '.f', 'f', 'what'].includes(a.name))
+        || c.args.filter((a) => a.name === null)[n === 'do.call' || n === 'Reduce' || n === 'Map' || n === 'mapply' || n === 'Filter' ? 0 : n === 'apply' || n === 'tapply' ? 2 : 1];
+      if (!slot || !knownCallee(slot.text)) reasons.push(`${c.name}() ${at} runs a function the guard cannot name`);
+    }
+  }
+  for (const m of masked.matchAll(/<<-|->>|\.GlobalEnv\b|%[^%\n]*%/g)) {
+    if (!KNOWN_OPS.has(m[0])) reasons.push(`${m[0]} at line ${lineAt(m.index)} binds or reaches a name the guard does not follow`);
+  }
+  // B. every writer the entry sees must be a call judged in d (N4)
+  for (const m of masked.matchAll(new RegExp(WRITER_CALL_RE.source, 'g'))) {
+    const open = m.index + m[0].length - 1;
+    if (!calls.some((c) => c.openIdx === open && isWriterCall(c))) reasons.push(`${m[1]}( at line ${lineAt(m.index)} is a writer call the guard cannot judge`);
+  }
+  for (const m of masked.matchAll(CAT_CALL_RE)) {
+    const open = m.index + m[0].length - 1;
+    if (!calls.some((c) => c.openIdx === open && writerKey(c) === 'cat')) reasons.push(`cat( at line ${lineAt(m.index)} is a call the guard cannot judge`);
   }
 
   // f. verdict
@@ -2220,6 +2427,15 @@ function collectTargetFiles(rootDir) {
         return sportFileSet.has(rel);
       });
     };
+    // the text of a file a literal source() path names, so the classifier can judge it (A3)
+    const readSourcedFor = (file) => (lit) => {
+      if (typeof lit !== 'string' || lit === '' || isAbsolute(lit) || /^~/.test(lit)) return null;
+      for (const base of [sportDir, dirname(file.absPath)]) {
+        const rel = relative(rootDir, resolvePath(base, lit)).replace(/\\/g, '/');
+        if (strippedByPath.has(rel)) return strippedByPath.get(rel);
+      }
+      return null;
+    };
     for (const file of allSportRFiles) {
       const reasons = [];
       if (TARGET_FILE_RE.test(file.name)) {
@@ -2230,7 +2446,7 @@ function collectTargetFiles(rootDir) {
       }
       const stripped = strippedByPath.get(file.relPath) || '';
       if (hasFileWriterCall(stripped)
-        && classifyPublishedWriter(stripped, { sourced: sourcedByOthers(file), sourcedTexts: sourcedTexts(file), fileExists: existsFor(file) }).published) {
+        && classifyPublishedWriter(stripped, { sourced: sourcedByOthers(file), sourcedTexts: sourcedTexts(file), fileExists: existsFor(file), readSourced: readSourcedFor(file) }).published) {
         reasons.push('published_writer');
       }
       if (reasons.length > 0) {

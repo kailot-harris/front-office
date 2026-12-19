@@ -1,0 +1,1520 @@
+{
+ "about": "The reviewer's round-2 probe set for kailot-harris/front-office#494 (236 + 14 shapes). reviewer: K = the write can land in web/public/data, so the file must stay kept; D = every write is outside the folder, so it may be dropped. expect: what the guard gives. test_check_fabrication_idioms.mjs checks every row.",
+ "probes": [
+  {
+   "name": "A01 top-level saveRDS redefined, writes to folder",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS <- function(object, file) base::saveRDS(object, file.path(\"web\", \"public\", \"data\", file))\nsaveRDS(led, \"a.rds\")"
+  },
+  {
+   "name": "A02 top-level saveRDS redefined, computed root",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS <- function(object, file) base::saveRDS(object, file.path(out_root(sport), file))\nsaveRDS(led, \"a.rds\")"
+  },
+  {
+   "name": "A03 local fn redefined later",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nw <- function(x, p) saveRDS(x, p)\nw(led, \"cache/a.rds\")\nw <- function(x, p) saveRDS(x, file.path(out_root(sport), p))\nw(led, \"a.rds\")"
+  },
+  {
+   "name": "A04 builder name defined in local()",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nlocal({\n  here <- function(...) file.path(out_root(sport), ...)\n  saveRDS(led, here(\"cache\", \"a.rds\"))\n})"
+  },
+  {
+   "name": "A05 builder name `here` defined inside a function",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nmain <- function() {\n  here <- function(...) file.path(out_root(sport), ...)\n  saveRDS(led, here(\"cache\", \"a.rds\"))\n}\nmain()"
+  },
+  {
+   "name": "A05b builder name `file.path` defined inside a function",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nmain <- function() {\n  file.path <- function(...) base::file.path(out_root(sport), ...)\n  saveRDS(led, file.path(\"cache\", \"a.rds\"))\n}\nmain()"
+  },
+  {
+   "name": "A05c builder name `path` as a top-level alias",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\npath <- purrr::partial(file.path, out_root(sport))\nsaveRDS(led, path(\"cache\", \"a.rds\"))"
+  },
+  {
+   "name": "A05d builder name `here` defined at top level (control)",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nhere <- function(...) file.path(out_root(sport), ...)\nsaveRDS(led, here(\"cache\", \"a.rds\"))"
+  },
+  {
+   "name": "A06 sourced file defines `here`",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsource(\"R/paths.R\")\nsaveRDS(led, here(\"cache\", \"a.rds\"))",
+   "sourcedTexts": [
+    "here <- function(...) file.path(Sys.getenv(\"FO_OUT\"), ...)\n"
+   ]
+  },
+  {
+   "name": "A06b sourced file defines `path`",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsource(\"R/paths.R\")\nsaveRDS(led, path(\"a.rds\"))",
+   "sourcedTexts": [
+    "path <- function(name) file.path(out_root(sport), name)\n"
+   ]
+  },
+  {
+   "name": "A06c sourced file defines `sprintf`-like `glue`",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsource(\"R/paths.R\")\nsaveRDS(led, glue(\"cache/a.rds\"))",
+   "sourcedTexts": [
+    "glue <- function(x) file.path(out_root(sport), x)\n"
+   ]
+  },
+  {
+   "name": "A07 closure <<- into the enclosing function",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nrun <- function() {\n  out <- \"cache/a.rds\"\n  pick <- function() out <<- out_for(season)\n  pick()\n  saveRDS(led, out)\n}\nrun()"
+  },
+  {
+   "name": "A07b top-level name set by a local fn with <<-",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nout <- \"cache/a.rds\"\npick <- function() out <<- out_for(season)\npick()\nsaveRDS(led, out)"
+  },
+  {
+   "name": "A08 fn param partial name by caller",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nw <- function(x, path) saveRDS(x, path)\nw(led, pa = out_for(season))"
+  },
+  {
+   "name": "A09 closure factory",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nmk <- function(dir) function(x) saveRDS(x, file.path(dir, \"a.rds\"))\nw <- mk(out_for(season))\nw(led)"
+  },
+  {
+   "name": "A10 dots before the path param",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nw <- function(..., path) saveRDS(list(...), path)\nw(led, path = out_for(season))"
+  },
+  {
+   "name": "B01 with(cfg, ...) masks a clean name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nout <- \"cache/a.rds\"\ncfg <- jsonlite::fromJSON(\"config.json\")\nwith(cfg, saveRDS(led, out))"
+  },
+  {
+   "name": "B01b within()",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nout <- \"cache/a.rds\"\ncfg <- jsonlite::fromJSON(\"config.json\")\ncfg <- within(cfg, saveRDS(led, out))"
+  },
+  {
+   "name": "B02 .GlobalEnv$out <-",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nout <- \"cache/a.rds\"\n.GlobalEnv$out <- out_for(season)\nsaveRDS(led, out)"
+  },
+  {
+   "name": "B02b e <- environment(); e$out <-",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nout <- \"cache/a.rds\"\ne <- environment()\ne$out <- out_for(season)\nsaveRDS(led, out)"
+  },
+  {
+   "name": "B03 assign(pos = 1) inside a function",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nout <- \"cache/a.rds\"\nsetp <- function() assign(\"out\", out_for(season), pos = 1)\nsetp()\nsaveRDS(led, out)"
+  },
+  {
+   "name": "B03b assign(value =, x =) order",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nout <- \"cache/a.rds\"\nassign(value = out_for(season), x = \"out\")\nsaveRDS(led, out)"
+  },
+  {
+   "name": "B03c assign(nm, ...) with nm a variable",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nout <- \"cache/a.rds\"\nnm <- \"out\"\nassign(nm, out_for(season))\nsaveRDS(led, out)"
+  },
+  {
+   "name": "B03d assign envir = globalenv() inside a function",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nout <- \"cache/a.rds\"\nsetp <- function() assign(\"out\", out_for(season), envir = globalenv())\nsetp()\nsaveRDS(led, out)"
+  },
+  {
+   "name": "B04 zeallot %<-%",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nout <- \"cache/a.rds\"\nc(tmp, out) %<-% paths_for(season)\nsaveRDS(led, out)"
+  },
+  {
+   "name": "B05 right assignment",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nout <- \"cache/a.rds\"\nout_for(season) -> out\nsaveRDS(led, out)"
+  },
+  {
+   "name": "B06 for loop variable",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nfor (out in outs_for(season)) saveRDS(led, out)"
+  },
+  {
+   "name": "B06b for over clean literal (control)",
+   "reviewer": "D",
+   "expect": "dropped",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nfor (out in \"cache/a.rds\") saveRDS(led, out)"
+  },
+  {
+   "name": "B07 list2env",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nout <- \"cache/a.rds\"\nlist2env(cfg_for(season), environment())\nsaveRDS(led, out)"
+  },
+  {
+   "name": "B08 magrittr %<>%",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nout <- \"cache\"\nout %<>% file.path(out_root(sport), .)\nsaveRDS(led, out)"
+  },
+  {
+   "name": "B09 = inside if",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nout = \"cache/a.rds\"\nif (live) out = out_for(season)\nsaveRDS(led, out)"
+  },
+  {
+   "name": "B10 delayedAssign",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nout <- \"cache/a.rds\"\ndelayedAssign(\"out\", out_for(season))\nsaveRDS(led, out)"
+  },
+  {
+   "name": "B11 eval(quote(out <- ...))",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nout <- \"cache/a.rds\"\neval(quote(out <- out_for(season)))\nsaveRDS(led, out)"
+  },
+  {
+   "name": "C01 paste0 two clean pieces via names",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\na <- \"web/pub\"\nb <- \"lic/data\"\nsaveRDS(led, paste0(a, b, \"/a.rds\"))"
+  },
+  {
+   "name": "C02 file.path last piece via name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nx <- \"data\"\nsaveRDS(led, file.path(\"web\", \"public\", x, \"a.rds\"))"
+  },
+  {
+   "name": "C03 name with two values, one spells the folder",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nx <- \"cache\"\nif (live) x <- \"data\"\nsaveRDS(led, file.path(\"web\", \"public\", x, \"a.rds\"))"
+  },
+  {
+   "name": "C04 vector element",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nouts <- c(\"cache/a.rds\", out_for(season))\nsaveRDS(led, outs[2])"
+  },
+  {
+   "name": "C04b vector [[ ]]",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nouts <- c(\"cache/a.rds\", out_for(season))\nsaveRDS(led, outs[[2]])"
+  },
+  {
+   "name": "C05 ifelse",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, ifelse(live, out_for(season), \"cache/a.rds\"))"
+  },
+  {
+   "name": "C06 switch",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, switch(mode, live = out_for(season), \"cache/a.rds\"))"
+  },
+  {
+   "name": "C07 %||%",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, out_for(season) %||% \"cache/a.rds\")"
+  },
+  {
+   "name": "C07b literal %||% name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\" %||% out_for(season))"
+  },
+  {
+   "name": "C08 Sys.getenv with default",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, Sys.getenv(\"FO_OUT\", \"cache/a.rds\"))"
+  },
+  {
+   "name": "C09 getOption",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, getOption(\"fo.out\", \"cache/a.rds\"))"
+  },
+  {
+   "name": "C10 rev + paste collapse",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, paste(rev(c(\"data\", \"public\", \"web\")), collapse = \"/\"))"
+  },
+  {
+   "name": "C11 sub rewrites a clean path",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, sub(\"cache\", \"web/public/dat\", \"cachea/a.rds\"))"
+  },
+  {
+   "name": "C11b gsub",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, gsub(\"_\", \"/\", \"web_public_data_a.rds\"))"
+  },
+  {
+   "name": "C12 toupper / tolower",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, file.path(\"web\", \"public\", tolower(\"DATA\"), \"a.rds\"))"
+  },
+  {
+   "name": "C13 basename as a piece",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, file.path(basename(\"x/web\"), \"public\", \"data\", \"a.rds\"))"
+  },
+  {
+   "name": "C13b dirname twice",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, file.path(dirname(dirname(\"web/public/data/x/y\")), \"a.rds\"))"
+  },
+  {
+   "name": "C14 if/else one branch unknown",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nout <- if (live) out_for(season) else \"cache/a.rds\"\nsaveRDS(led, out)"
+  },
+  {
+   "name": "C15 if without else, then unknown",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nout <- \"cache/a.rds\"\nif (live) out <- out_for(season)\nsaveRDS(led, out)"
+  },
+  {
+   "name": "C16 number-first pipe as target",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, 2026 |> season_out())"
+  },
+  {
+   "name": "C16b number-first magrittr pipe",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, 2026 %>% season_out())"
+  },
+  {
+   "name": "C16c block whose last line starts with a number",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, {\n  season_out(season,\n    2026)\n})"
+  },
+  {
+   "name": "C16d number-first pipe through a name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nout <- 2026 |> season_out()\nsaveRDS(led, out)"
+  },
+  {
+   "name": "C17 sprintf %s with unknown",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, sprintf(\"%s/a.rds\", season_dir()))"
+  },
+  {
+   "name": "C17b sprintf %d with unknown number (control)",
+   "reviewer": "D",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, sprintf(\"cache/%d/a.rds\", n_for(season)))"
+  },
+  {
+   "name": "C17c sprintf %x spells a letter",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, sprintf(\"web/public/d%xta/a.rds\", 10L))"
+  },
+  {
+   "name": "C17d sprintf %.4s cuts a clean word",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, sprintf(\"web/public/%.4s/a.rds\", \"database\"))"
+  },
+  {
+   "name": "C17e sprintf vectorised fmt",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nfmt <- c(\"cache/%s.rds\", \"web/public/%s/a.rds\")\nsaveRDS(led, sprintf(fmt[2], \"data\"))"
+  },
+  {
+   "name": "C17f sprintf extra unused value",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, sprintf(out_fmt(), \"a\"))"
+  },
+  {
+   "name": "C17g sprintf %s hiding as numeric name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nn <- \"data\"\nsaveRDS(led, sprintf(\"web/public/%s/a.rds\", n))"
+  },
+  {
+   "name": "C18 glue doubled braces",
+   "reviewer": "D",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, glue::glue(\"cache/{{x}}/a.rds\"))"
+  },
+  {
+   "name": "C18b glue with code",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, glue::glue(\"{out_root(sport)}/a.rds\"))"
+  },
+  {
+   "name": "C19 trimws whitespace=",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, trimws(\"xweb/public/datax\", whitespace = \"x\"))"
+  },
+  {
+   "name": "C20 more than 32 values",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nx <- \"c0\"\nx <- \"c1\"\nx <- \"c2\"\nx <- \"c3\"\nx <- \"c4\"\nx <- \"c5\"\nx <- \"c6\"\nx <- \"c7\"\nx <- \"c8\"\nx <- \"c9\"\nx <- \"c10\"\nx <- \"c11\"\nx <- \"c12\"\nx <- \"c13\"\nx <- \"c14\"\nx <- \"c15\"\nx <- \"c16\"\nx <- \"c17\"\nx <- \"c18\"\nx <- \"c19\"\nx <- \"c20\"\nx <- \"c21\"\nx <- \"c22\"\nx <- \"c23\"\nx <- \"c24\"\nx <- \"c25\"\nx <- \"c26\"\nx <- \"c27\"\nx <- \"c28\"\nx <- \"c29\"\nx <- \"c30\"\nx <- \"c31\"\nx <- \"c32\"\nx <- \"c33\"\nx <- \"c34\"\nx <- \"c35\"\nx <- \"c36\"\nx <- \"c37\"\nx <- \"c38\"\nx <- \"c39\"\nx <- \"c40\"\nx <- \"data\"\nsaveRDS(led, file.path(\"web\", \"public\", x, \"a.rds\"))"
+  },
+  {
+   "name": "C21 tempfile beside the published file",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsrc <- \"web/public/data/forecast_ledger.json\"\ntmp <- tempfile(tmpdir = dirname(src))\nwriteLines(\"x\", tmp)"
+  },
+  {
+   "name": "C22 number then name in parentheses",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, (out_for(season)))"
+  },
+  {
+   "name": "C23 computed member of a clean string name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\ncfg <- \"cache\"\ncfg$out <- out_for(season)\nsaveRDS(led, cfg$out)"
+  },
+  {
+   "name": "D01 file.copy(recursive) of a data dir into web/public",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nfile.copy(\"stage/data\", \"web/public\", recursive = TRUE)"
+  },
+  {
+   "name": "D01b same through a name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\npub <- file.path(\"web\", \"public\")\nfile.copy(\"stage/data\", pub, recursive = TRUE)"
+  },
+  {
+   "name": "D02 symlink to web/public, then write through it",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nfile.symlink(\"web/public\", \"pub\")\nsaveRDS(led, \"pub/data/a.rds\")"
+  },
+  {
+   "name": "D03 fs::file_move of a data dir into web/public",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nfs::file_move(\"stage/data\", \"web/public\")"
+  },
+  {
+   "name": "D04 unzip exdir = web/public",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nunzip(\"stage/data.zip\", exdir = \"web/public\")"
+  },
+  {
+   "name": "D05 system cp -r into web/public",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nsystem(\"cp -r stage/data web/public/\")"
+  },
+  {
+   "name": "D06 fs::dir_copy into web/public",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nfs::dir_copy(\"stage/data\", \"web/public/\")"
+  },
+  {
+   "name": "E01 method on a call result, literal folder",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nio_for(sport)$write_json(led, \"web/public/data/a.json\")"
+  },
+  {
+   "name": "E01b method on [[ ]] result, computed target",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nwriters_for(sport)[[1]]$saveRDS(led, out_for(season))"
+  },
+  {
+   "name": "E01c R6 new()$method",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nwriter_for(sport)$new()$write_json(led, out_for(season))"
+  },
+  {
+   "name": "E02 space after ::",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\njsonlite:: write_json(led, \"web/public/data/a.json\")"
+  },
+  {
+   "name": "E02b backticked package",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\n`jsonlite`::write_json(led, out_for(season))"
+  },
+  {
+   "name": "E02c string package",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\n\"jsonlite\"::write_json(led, out_for(season))"
+  },
+  {
+   "name": "E03 do.call with a computed name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nout <- out_for(season)\ndo.call(paste0(\"write_\", fmt), list(led, out))"
+  },
+  {
+   "name": "E04 block as callee",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\n{ saveRDS }(led, out_for(season))"
+  },
+  {
+   "name": "F01 sourced file calls setwd",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsource(\"R/setup.R\")\nsaveRDS(led, \"data/a.rds\")",
+   "sourcedTexts": [
+    "setwd(\"web/public\")\n"
+   ]
+  },
+  {
+   "name": "F01b sourced file calls setwd(computed)",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsource(\"R/setup.R\")\nsaveRDS(led, \"data/a.rds\")",
+   "sourcedTexts": [
+    "setwd(root_for(sport))\n"
+   ]
+  },
+  {
+   "name": "F02 withr::local_dir",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nwithr::local_dir(root_for(sport))\nsaveRDS(led, \"data/a.rds\")"
+  },
+  {
+   "name": "F03 knitr root.dir",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nknitr::opts_knit$set(root.dir = root_for(sport))\nsaveRDS(led, \"data/a.rds\")"
+  },
+  {
+   "name": "F04 here::i_am then here()",
+   "reviewer": "D",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nhere::i_am(\"tools/study.R\")\nsaveRDS(led, here::here(\"cache\", \"a.rds\"))"
+  },
+  {
+   "name": "F05 setwd by alias",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\ncd <- setwd\ncd(root_for(sport))\nsaveRDS(led, \"data/a.rds\")"
+  },
+  {
+   "name": "G01 purrr::walk2 lambda",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\npurrr::walk2(list(led), outs_for(season), ~ saveRDS(.x, .y))"
+  },
+  {
+   "name": "G01b purrr::walk2 by name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\npurrr::walk2(list(led), outs_for(season), saveRDS)"
+  },
+  {
+   "name": "G02 Map",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nMap(function(x, p) saveRDS(x, p), list(led), outs_for(season))"
+  },
+  {
+   "name": "G03 mapply",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nmapply(function(x, p) saveRDS(x, p), list(led), outs_for(season))"
+  },
+  {
+   "name": "G04 Reduce",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nReduce(function(acc, p) { saveRDS(led, p); acc }, outs_for(season), 0)"
+  },
+  {
+   "name": "G05 invisible(lapply)",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\ninvisible(lapply(outs_for(season), function(p) saveRDS(led, p)))"
+  },
+  {
+   "name": "G06 native pipe, target piped",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nout_for(season) |> saveRDS(object = led)"
+  },
+  {
+   "name": "G06b magrittr pipe, target piped",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nout_for(season) %>% saveRDS(object = led)"
+  },
+  {
+   "name": "G06c pipe with placeholder",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nout_for(season) |> saveRDS(object = led, file = _)"
+  },
+  {
+   "name": "G07 do.call(saveRDS, args)",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nargs <- list(led, out_for(season))\ndo.call(saveRDS, args)"
+  },
+  {
+   "name": "G08 gzfile connection",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\ncon <- gzfile(out_for(season), \"wb\")\nsaveRDS(led, con)"
+  },
+  {
+   "name": "G08b bzfile",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\ncon <- bzfile(out_for(season), \"wb\")\nwriteLines(\"x\", con)"
+  },
+  {
+   "name": "G08c url connection",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\ncon <- url(out_for(season))\nwriteLines(\"x\", con)"
+  },
+  {
+   "name": "G08d file(literal, \"w\") (control)",
+   "reviewer": "D",
+   "expect": "dropped",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\ncon <- file(\"cache/a.txt\", open = \"w\")\nwriteLines(\"x\", con)"
+  },
+  {
+   "name": "G09 writeBin",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nwriteBin(serialize(led, NULL), out_for(season))"
+  },
+  {
+   "name": "G10 write_json inside tryCatch",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\ntryCatch(jsonlite::write_json(led, out_for(season)), error = function(e) NULL)"
+  },
+  {
+   "name": "G10b inside on.exit",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nf <- function() { on.exit(file.copy(\"cache/a.rds\", out_for(season))); 1 }\nf()"
+  },
+  {
+   "name": "G10c inside suppressWarnings",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsuppressWarnings(jsonlite::write_json(led, out_for(season)))"
+  },
+  {
+   "name": "G11 png device",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\npng(file.path(out_for(season), \"a.png\"))\nplot(1)\ndev.off()"
+  },
+  {
+   "name": "G11b ggsave after computed path",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nggplot2::ggsave(\"a.png\", path = out_for(season))"
+  },
+  {
+   "name": "G12 saveWidget",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nhtmlwidgets::saveWidget(widget_for(led), out_for(season))"
+  },
+  {
+   "name": "G13 file.create + writer by connection",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nf <- out_for(season)\nfile.create(f)\ncat(\"x\", file = f)"
+  },
+  {
+   "name": "H arrow::write_dataset | literal folder",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\narrow::write_dataset(led, \"web/public/data/x\")"
+  },
+  {
+   "name": "H arrow::write_dataset | computed name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nout <- out_for(season)\narrow::write_dataset(led, out)"
+  },
+  {
+   "name": "H arrow::write_dataset | computed inline",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\narrow::write_dataset(led, file.path(out_root(sport), \"x\"))"
+  },
+  {
+   "name": "H arrow::write_dataset | config field",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\ncfg <- jsonlite::fromJSON(\"config.json\")\narrow::write_dataset(led, cfg$out)"
+  },
+  {
+   "name": "H arrow::write_dataset | undefined name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\narrow::write_dataset(led, OUT_DIR)"
+  },
+  {
+   "name": "H fs::dir_copy | literal folder",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nfs::dir_copy(\"cache/out\", \"web/public/data/x\")"
+  },
+  {
+   "name": "H fs::dir_copy | computed name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nout <- out_for(season)\nfs::dir_copy(\"cache/out\", out)"
+  },
+  {
+   "name": "H fs::dir_copy | computed inline",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nfs::dir_copy(\"cache/out\", file.path(out_root(sport), \"x\"))"
+  },
+  {
+   "name": "H fs::dir_copy | config field",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\ncfg <- jsonlite::fromJSON(\"config.json\")\nfs::dir_copy(\"cache/out\", cfg$out)"
+  },
+  {
+   "name": "H fs::dir_copy | undefined name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nfs::dir_copy(\"cache/out\", OUT_DIR)"
+  },
+  {
+   "name": "H zip | literal folder",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nzip(\"web/public/data/x\", \"cache/a.rds\")"
+  },
+  {
+   "name": "H zip | computed name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nout <- out_for(season)\nzip(out, \"cache/a.rds\")"
+  },
+  {
+   "name": "H zip | computed inline",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nzip(file.path(out_root(sport), \"x\"), \"cache/a.rds\")"
+  },
+  {
+   "name": "H zip | config field",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\ncfg <- jsonlite::fromJSON(\"config.json\")\nzip(cfg$out, \"cache/a.rds\")"
+  },
+  {
+   "name": "H zip | undefined name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nzip(OUT_DIR, \"cache/a.rds\")"
+  },
+  {
+   "name": "H unzip | literal folder",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nunzip(\"cache/a.zip\", exdir = \"web/public/data/x\")"
+  },
+  {
+   "name": "H unzip | computed name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nout <- out_for(season)\nunzip(\"cache/a.zip\", exdir = out)"
+  },
+  {
+   "name": "H unzip | computed inline",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nunzip(\"cache/a.zip\", exdir = file.path(out_root(sport), \"x\"))"
+  },
+  {
+   "name": "H unzip | config field",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\ncfg <- jsonlite::fromJSON(\"config.json\")\nunzip(\"cache/a.zip\", exdir = cfg$out)"
+  },
+  {
+   "name": "H unzip | undefined name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nunzip(\"cache/a.zip\", exdir = OUT_DIR)"
+  },
+  {
+   "name": "H untar | literal folder",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nuntar(\"cache/a.tar\", exdir = \"web/public/data/x\")"
+  },
+  {
+   "name": "H untar | computed name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nout <- out_for(season)\nuntar(\"cache/a.tar\", exdir = out)"
+  },
+  {
+   "name": "H untar | computed inline",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nuntar(\"cache/a.tar\", exdir = file.path(out_root(sport), \"x\"))"
+  },
+  {
+   "name": "H untar | config field",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\ncfg <- jsonlite::fromJSON(\"config.json\")\nuntar(\"cache/a.tar\", exdir = cfg$out)"
+  },
+  {
+   "name": "H untar | undefined name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nuntar(\"cache/a.tar\", exdir = OUT_DIR)"
+  },
+  {
+   "name": "H file.create | literal folder",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nfile.create(\"web/public/data/x\")"
+  },
+  {
+   "name": "H file.create | computed name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nout <- out_for(season)\nfile.create(out)"
+  },
+  {
+   "name": "H file.create | computed inline",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nfile.create(file.path(out_root(sport), \"x\"))"
+  },
+  {
+   "name": "H file.create | config field",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\ncfg <- jsonlite::fromJSON(\"config.json\")\nfile.create(cfg$out)"
+  },
+  {
+   "name": "H file.create | undefined name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nfile.create(OUT_DIR)"
+  },
+  {
+   "name": "H system2 cp | literal folder",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nsystem2(\"cp\", c(\"cache/a.rds\", \"web/public/data/x\"))"
+  },
+  {
+   "name": "H system2 cp | computed name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nout <- out_for(season)\nsystem2(\"cp\", c(\"cache/a.rds\", out))"
+  },
+  {
+   "name": "H system2 cp | computed inline",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nsystem2(\"cp\", c(\"cache/a.rds\", file.path(out_root(sport), \"x\")))"
+  },
+  {
+   "name": "H system2 cp | config field",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\ncfg <- jsonlite::fromJSON(\"config.json\")\nsystem2(\"cp\", c(\"cache/a.rds\", cfg$out))"
+  },
+  {
+   "name": "H system2 cp | undefined name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nsystem2(\"cp\", c(\"cache/a.rds\", OUT_DIR))"
+  },
+  {
+   "name": "H system paste | literal folder",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nsystem(paste(\"cp cache/a.rds\", \"web/public/data/x\"))"
+  },
+  {
+   "name": "H system paste | computed name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nout <- out_for(season)\nsystem(paste(\"cp cache/a.rds\", out))"
+  },
+  {
+   "name": "H system paste | computed inline",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nsystem(paste(\"cp cache/a.rds\", file.path(out_root(sport), \"x\")))"
+  },
+  {
+   "name": "H system paste | config field",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\ncfg <- jsonlite::fromJSON(\"config.json\")\nsystem(paste(\"cp cache/a.rds\", cfg$out))"
+  },
+  {
+   "name": "H system paste | undefined name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nsystem(paste(\"cp cache/a.rds\", OUT_DIR))"
+  },
+  {
+   "name": "H shell robocopy | literal folder",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nshell(paste(\"robocopy cache\", \"web/public/data/x\"))"
+  },
+  {
+   "name": "H shell robocopy | computed name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nout <- out_for(season)\nshell(paste(\"robocopy cache\", out))"
+  },
+  {
+   "name": "H shell robocopy | computed inline",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nshell(paste(\"robocopy cache\", file.path(out_root(sport), \"x\")))"
+  },
+  {
+   "name": "H shell robocopy | config field",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\ncfg <- jsonlite::fromJSON(\"config.json\")\nshell(paste(\"robocopy cache\", cfg$out))"
+  },
+  {
+   "name": "H shell robocopy | undefined name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nshell(paste(\"robocopy cache\", OUT_DIR))"
+  },
+  {
+   "name": "H Rscript -e | literal folder",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nsystem2(\"Rscript\", c(\"tools/emit.R\", \"web/public/data/x\"))"
+  },
+  {
+   "name": "H Rscript -e | computed name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nout <- out_for(season)\nsystem2(\"Rscript\", c(\"tools/emit.R\", out))"
+  },
+  {
+   "name": "H Rscript -e | computed inline",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nsystem2(\"Rscript\", c(\"tools/emit.R\", file.path(out_root(sport), \"x\")))"
+  },
+  {
+   "name": "H Rscript -e | config field",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\ncfg <- jsonlite::fromJSON(\"config.json\")\nsystem2(\"Rscript\", c(\"tools/emit.R\", cfg$out))"
+  },
+  {
+   "name": "H Rscript -e | undefined name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nsystem2(\"Rscript\", c(\"tools/emit.R\", OUT_DIR))"
+  },
+  {
+   "name": "H reticulate | literal folder",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nreticulate::py_run_string(paste0(\"open('\", \"web/public/data/x\", \"', 'w').write('1')\"))"
+  },
+  {
+   "name": "H reticulate | computed name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nout <- out_for(season)\nreticulate::py_run_string(paste0(\"open('\", out, \"', 'w').write('1')\"))"
+  },
+  {
+   "name": "H reticulate | computed inline",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nreticulate::py_run_string(paste0(\"open('\", file.path(out_root(sport), \"x\"), \"', 'w').write('1')\"))"
+  },
+  {
+   "name": "H reticulate | config field",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\ncfg <- jsonlite::fromJSON(\"config.json\")\nreticulate::py_run_string(paste0(\"open('\", cfg$out, \"', 'w').write('1')\"))"
+  },
+  {
+   "name": "H reticulate | undefined name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nreticulate::py_run_string(paste0(\"open('\", OUT_DIR, \"', 'w').write('1')\"))"
+  },
+  {
+   "name": "H DBI COPY TO | literal folder",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nDBI::dbExecute(db_for(sport), paste0(\"COPY t TO '\", \"web/public/data/x\", \"'\"))"
+  },
+  {
+   "name": "H DBI COPY TO | computed name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nout <- out_for(season)\nDBI::dbExecute(db_for(sport), paste0(\"COPY t TO '\", out, \"'\"))"
+  },
+  {
+   "name": "H DBI COPY TO | computed inline",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nDBI::dbExecute(db_for(sport), paste0(\"COPY t TO '\", file.path(out_root(sport), \"x\"), \"'\"))"
+  },
+  {
+   "name": "H DBI COPY TO | config field",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\ncfg <- jsonlite::fromJSON(\"config.json\")\nDBI::dbExecute(db_for(sport), paste0(\"COPY t TO '\", cfg$out, \"'\"))"
+  },
+  {
+   "name": "H DBI COPY TO | undefined name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nDBI::dbExecute(db_for(sport), paste0(\"COPY t TO '\", OUT_DIR, \"'\"))"
+  },
+  {
+   "name": "H rmarkdown::render | literal folder",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nrmarkdown::render(\"docs/a.Rmd\", output_dir = \"web/public/data/x\")"
+  },
+  {
+   "name": "H rmarkdown::render | computed name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nout <- out_for(season)\nrmarkdown::render(\"docs/a.Rmd\", output_dir = out)"
+  },
+  {
+   "name": "H rmarkdown::render | computed inline",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nrmarkdown::render(\"docs/a.Rmd\", output_dir = file.path(out_root(sport), \"x\"))"
+  },
+  {
+   "name": "H rmarkdown::render | config field",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\ncfg <- jsonlite::fromJSON(\"config.json\")\nrmarkdown::render(\"docs/a.Rmd\", output_dir = cfg$out)"
+  },
+  {
+   "name": "H rmarkdown::render | undefined name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nrmarkdown::render(\"docs/a.Rmd\", output_dir = OUT_DIR)"
+  },
+  {
+   "name": "H quarto | literal folder",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nquarto::quarto_render(\"docs/a.qmd\", output_file = \"web/public/data/x\")"
+  },
+  {
+   "name": "H quarto | computed name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nout <- out_for(season)\nquarto::quarto_render(\"docs/a.qmd\", output_file = out)"
+  },
+  {
+   "name": "H quarto | computed inline",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nquarto::quarto_render(\"docs/a.qmd\", output_file = file.path(out_root(sport), \"x\"))"
+  },
+  {
+   "name": "H quarto | config field",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\ncfg <- jsonlite::fromJSON(\"config.json\")\nquarto::quarto_render(\"docs/a.qmd\", output_file = cfg$out)"
+  },
+  {
+   "name": "H quarto | undefined name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nquarto::quarto_render(\"docs/a.qmd\", output_file = OUT_DIR)"
+  },
+  {
+   "name": "H readr::write_tsv | literal folder",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nreadr::write_tsv(led, \"web/public/data/x\")"
+  },
+  {
+   "name": "H readr::write_tsv | computed name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nout <- out_for(season)\nreadr::write_tsv(led, out)"
+  },
+  {
+   "name": "H readr::write_tsv | computed inline",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nreadr::write_tsv(led, file.path(out_root(sport), \"x\"))"
+  },
+  {
+   "name": "H readr::write_tsv | config field",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\ncfg <- jsonlite::fromJSON(\"config.json\")\nreadr::write_tsv(led, cfg$out)"
+  },
+  {
+   "name": "H readr::write_tsv | undefined name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nreadr::write_tsv(led, OUT_DIR)"
+  },
+  {
+   "name": "H stream_out(file()) | literal folder",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\njsonlite::stream_out(led, file(\"web/public/data/x\"))"
+  },
+  {
+   "name": "H stream_out(file()) | computed name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nout <- out_for(season)\njsonlite::stream_out(led, file(out))"
+  },
+  {
+   "name": "H stream_out(file()) | computed inline",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\njsonlite::stream_out(led, file(file.path(out_root(sport), \"x\")))"
+  },
+  {
+   "name": "H stream_out(file()) | config field",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\ncfg <- jsonlite::fromJSON(\"config.json\")\njsonlite::stream_out(led, file(cfg$out))"
+  },
+  {
+   "name": "H stream_out(file()) | undefined name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\njsonlite::stream_out(led, file(OUT_DIR))"
+  },
+  {
+   "name": "H dput(file =) | literal folder",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\ndput(led, file = \"web/public/data/x\")"
+  },
+  {
+   "name": "H dput(file =) | computed name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nout <- out_for(season)\ndput(led, file = out)"
+  },
+  {
+   "name": "H dput(file =) | computed inline",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\ndput(led, file = file.path(out_root(sport), \"x\"))"
+  },
+  {
+   "name": "H dput(file =) | config field",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\ncfg <- jsonlite::fromJSON(\"config.json\")\ndput(led, file = cfg$out)"
+  },
+  {
+   "name": "H dput(file =) | undefined name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\ndput(led, file = OUT_DIR)"
+  },
+  {
+   "name": "H capture.output | literal folder",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\ncapture.output(print(led), file = \"web/public/data/x\")"
+  },
+  {
+   "name": "H capture.output | computed name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nout <- out_for(season)\ncapture.output(print(led), file = out)"
+  },
+  {
+   "name": "H capture.output | computed inline",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\ncapture.output(print(led), file = file.path(out_root(sport), \"x\"))"
+  },
+  {
+   "name": "H capture.output | config field",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\ncfg <- jsonlite::fromJSON(\"config.json\")\ncapture.output(print(led), file = cfg$out)"
+  },
+  {
+   "name": "H capture.output | undefined name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\ncapture.output(print(led), file = OUT_DIR)"
+  },
+  {
+   "name": "H openxlsx::write.xlsx | literal folder",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nopenxlsx::write.xlsx(led, \"web/public/data/x\")"
+  },
+  {
+   "name": "H openxlsx::write.xlsx | computed name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nout <- out_for(season)\nopenxlsx::write.xlsx(led, out)"
+  },
+  {
+   "name": "H openxlsx::write.xlsx | computed inline",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nopenxlsx::write.xlsx(led, file.path(out_root(sport), \"x\"))"
+  },
+  {
+   "name": "H openxlsx::write.xlsx | config field",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\ncfg <- jsonlite::fromJSON(\"config.json\")\nopenxlsx::write.xlsx(led, cfg$out)"
+  },
+  {
+   "name": "H openxlsx::write.xlsx | undefined name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nopenxlsx::write.xlsx(led, OUT_DIR)"
+  },
+  {
+   "name": "H xml2::write_xml | literal folder",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nxml2::write_xml(xml_for(led), \"web/public/data/x\")"
+  },
+  {
+   "name": "H xml2::write_xml | computed name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nout <- out_for(season)\nxml2::write_xml(xml_for(led), out)"
+  },
+  {
+   "name": "H xml2::write_xml | computed inline",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nxml2::write_xml(xml_for(led), file.path(out_root(sport), \"x\"))"
+  },
+  {
+   "name": "H xml2::write_xml | config field",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\ncfg <- jsonlite::fromJSON(\"config.json\")\nxml2::write_xml(xml_for(led), cfg$out)"
+  },
+  {
+   "name": "H xml2::write_xml | undefined name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nxml2::write_xml(xml_for(led), OUT_DIR)"
+  },
+  {
+   "name": "H dev.copy | literal folder",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\ndev.copy(png, \"web/public/data/x\")"
+  },
+  {
+   "name": "H dev.copy | computed name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nout <- out_for(season)\ndev.copy(png, out)"
+  },
+  {
+   "name": "H dev.copy | computed inline",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\ndev.copy(png, file.path(out_root(sport), \"x\"))"
+  },
+  {
+   "name": "H dev.copy | config field",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\ncfg <- jsonlite::fromJSON(\"config.json\")\ndev.copy(png, cfg$out)"
+  },
+  {
+   "name": "H dev.copy | undefined name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\ndev.copy(png, OUT_DIR)"
+  },
+  {
+   "name": "H magick::image_write (16 uses in the tree) | literal folder",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nmagick::image_write(gif_for(led), \"web/public/data/x\")"
+  },
+  {
+   "name": "H magick::image_write (16 uses in the tree) | computed name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nout <- out_for(season)\nmagick::image_write(gif_for(led), out)"
+  },
+  {
+   "name": "H magick::image_write (16 uses in the tree) | computed inline",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nmagick::image_write(gif_for(led), file.path(out_root(sport), \"x\"))"
+  },
+  {
+   "name": "H magick::image_write (16 uses in the tree) | config field",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\ncfg <- jsonlite::fromJSON(\"config.json\")\nmagick::image_write(gif_for(led), cfg$out)"
+  },
+  {
+   "name": "H magick::image_write (16 uses in the tree) | undefined name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, \"cache/a.rds\")\nmagick::image_write(gif_for(led), OUT_DIR)"
+  },
+  {
+   "name": "I01 reads ledger, literal cache + docs writes",
+   "reviewer": "D",
+   "expect": "dropped",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nset.seed(1)\nb <- sample(led$x, 10)\nsaveRDS(b, \"cache/absence_study.rds\")\nwriteLines(sprintf(\"n = %d\", length(b)), \"docs/research/absence_study.md\")"
+  },
+  {
+   "name": "I02 out dir constant + file.path",
+   "reviewer": "D",
+   "expect": "dropped",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nOUT_DIR <- file.path(\"docs\", \"research\")\ndir.create(OUT_DIR, recursive = TRUE, showWarnings = FALSE)\nwrite.csv(led, file.path(OUT_DIR, \"summary.csv\"), row.names = FALSE)"
+  },
+  {
+   "name": "I03 sprintf season number",
+   "reviewer": "D",
+   "expect": "dropped",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nfor (s in 2021:2025) saveRDS(led[led$season == s, ], sprintf(\"cache/study_%d.rds\", s))"
+  },
+  {
+   "name": "I04 console only",
+   "reviewer": "D",
+   "expect": "dropped",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\ncat(\"rows:\", nrow(led), \"\\n\")\nwriteLines(format(Sys.time()))\nwrite.csv(head(led))"
+  },
+  {
+   "name": "I05 ggsave literal + here()",
+   "reviewer": "D",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\npl <- ggplot2::ggplot(led)\nggplot2::ggsave(here::here(\"docs\", \"research\", \"fig1.png\"), pl, width = 7, height = 4)"
+  },
+  {
+   "name": "I06 local helper with literal dir, all callers pass literals",
+   "reviewer": "D",
+   "expect": "dropped",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsave_out <- function(x, name) saveRDS(x, file.path(\"cache\", \"study\", name))\nsave_out(led, \"a.rds\")\nsave_out(led, \"b.rds\")"
+  },
+  {
+   "name": "I07 tempfile then rename to cache",
+   "reviewer": "D",
+   "expect": "dropped",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\ntmp <- tempfile(fileext = \".rds\")\nsaveRDS(led, tmp)\nfile.rename(tmp, \"cache/a.rds\")"
+  },
+  {
+   "name": "I08 paste0 with Sys.Date (common)",
+   "reviewer": "D",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, paste0(\"cache/study_\", Sys.Date(), \".rds\"))"
+  },
+  {
+   "name": "I09 out dir from commandArgs (common)",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nargs <- commandArgs(trailingOnly = TRUE)\nout <- if (length(args)) args[1] else \"cache/a.rds\"\nsaveRDS(led, out)"
+  },
+  {
+   "name": "I10 file(path, \"w\") positional open (common)",
+   "reviewer": "D",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\ncon <- file(\"docs/research/log.txt\", \"w\")\nwriteLines(\"x\", con)\nclose(con)"
+  },
+  {
+   "name": "I11 lapply over literal names (common)",
+   "reviewer": "D",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nfor (nm in c(\"a\", \"b\")) saveRDS(led, file.path(\"cache\", paste0(nm, \".rds\")))"
+  },
+  {
+   "name": "I12 write_json literal with options",
+   "reviewer": "D",
+   "expect": "dropped",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\njsonlite::write_json(led, \"docs/research/out.json\", auto_unbox = TRUE, pretty = TRUE)"
+  },
+  {
+   "name": "I13 format() in the name (common)",
+   "reviewer": "D",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nlive <- TRUE\nmode <- \"live\"\nfmt <- \"json\"\nsaveRDS(led, file.path(\"cache\", sprintf(\"study_%s.rds\", format(Sys.Date(), \"%Y%m%d\"))))"
+  },
+  {
+   "name": "P01 parameter shadows a clean global, inside file.path",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nout_dir <- \"cache\"\nw <- function(x, out_dir) saveRDS(x, file.path(out_dir, \"a.rds\"))\nw(led, out_for(season))"
+  },
+  {
+   "name": "P01b same, parameter used directly (control)",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nout_dir <- \"cache\"\nw <- function(x, out_dir) saveRDS(x, out_dir)\nw(led, out_for(season))"
+  },
+  {
+   "name": "P02 function-local name shadows a clean global, inside file.path",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nout_dir <- \"cache\"\nrun <- function() {\n  out_dir <- out_for(season)\n  saveRDS(led, file.path(out_dir, \"a.rds\"))\n}\nrun()"
+  },
+  {
+   "name": "P02b same with paste0",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nout <- \"cache/\"\nrun <- function() {\n  out <- out_for(season)\n  write.csv(led, paste0(out, \"a.csv\"))\n}\nrun()"
+  },
+  {
+   "name": "P02c same with sprintf %s",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nroot <- \"cache\"\nrun <- function(root = out_for(season)) {\n  saveRDS(led, sprintf(\"%s/a.rds\", root))\n}\nrun()"
+  },
+  {
+   "name": "P02d same with glue",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nroot <- \"cache\"\nrun <- function() {\n  root <- out_for(season)\n  saveRDS(led, glue::glue(\"{root}/a.rds\"))\n}\nrun()"
+  },
+  {
+   "name": "P03 lapply parameter shadows a clean global",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nd <- \"cache\"\nlapply(dirs_for(sport), function(d) saveRDS(led, file.path(d, \"a.rds\")))"
+  },
+  {
+   "name": "P03b for-loop inside a function",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nd <- \"cache\"\nrun <- function(dirs) for (d in dirs) saveRDS(led, file.path(d, \"a.rds\"))\nrun(dirs_for(sport))"
+  },
+  {
+   "name": "P04 caller passes Sys.getenv, global of the same name is clean",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nout_dir <- \"cache\"\nw <- function(x, out_dir) saveRDS(x, file.path(out_dir, \"a.rds\"))\nw(led, Sys.getenv(\"FO_OUT\"))"
+  },
+  {
+   "name": "P05 parameter, literal callers, no global (should be droppable)",
+   "reviewer": "D",
+   "expect": "dropped",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nw <- function(x, name) saveRDS(x, file.path(\"cache\", name))\nw(led, \"a.rds\")"
+  },
+  {
+   "name": "P06 function-local literal name (should be droppable)",
+   "reviewer": "D",
+   "expect": "dropped",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nrun <- function() {\n  d <- \"cache\"\n  saveRDS(led, file.path(d, \"a.rds\"))\n}\nrun()"
+  },
+  {
+   "name": "P07 parameter shadows a clean global; caller passes the folder as a literal (taint path, control)",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nout_dir <- \"cache\"\nw <- function(x, out_dir) saveRDS(x, file.path(out_dir, \"a.rds\"))\nw(led, \"web/public/data\")"
+  },
+  {
+   "name": "P07b caller passes web/public; the builder adds data",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nout_dir <- \"cache\"\nw <- function(x, out_dir) saveRDS(x, file.path(out_dir, \"data\", \"a.rds\"))\nw(led, \"web/public\")"
+  },
+  {
+   "name": "P07c caller passes web/public; no global of that name",
+   "reviewer": "K",
+   "expect": "kept",
+   "src": "led <- jsonlite::fromJSON(\"web/public/data/forecast_ledger.json\")\nseason <- 2026L\nsport <- \"nba\"\nw <- function(x, root) saveRDS(x, file.path(root, \"data\", \"a.rds\"))\nw(led, \"web/public\")"
+  }
+ ]
+}
