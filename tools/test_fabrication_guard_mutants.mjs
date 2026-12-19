@@ -9,7 +9,7 @@
  * A mutant whose search text is no longer in the guard is reported as STALE
  * and also fails this script, so the list cannot rot silently.
  *
- * Usage: node tools/test_fabrication_guard_mutants.mjs   (about 1-2 minutes)
+ * Usage: node tools/test_fabrication_guard_mutants.mjs   (about 3 minutes)
  */
 
 import { spawnSync } from 'node:child_process';
@@ -31,8 +31,11 @@ const SUITE = join(__dirname, 'test_check_fabrication_idioms.mjs');
 //   refuses `c(...) * k` and `c(...) -> x`;
 // - A2 `fixed =` searched in every argument, not only after the second: the
 //   pattern and target must be the first two, so `fixed =` cannot be there;
-// - A5 inner argument count: pmin(pmax(v, lo, x)) fails the epsilon-bound
-//   test before the count matters.
+// - the `^` on the A3 increment regex: the match must also start at the
+//   occurrence (`m.index === 0`), so `counts[["live"]] <- 27L; <increment>`
+//   is refused either way (a table test pins that case);
+// (The A5 inner argument count is not equivalent: pmin(pmax(p, 1e-6, 0.4),
+// 1 - 1e-6) passes every other check; it has its own mutant below.)
 export const MUTANTS = [
   // Selection
   ['entry: lookbehind lets my_write_json( count', "`(?<![A-Za-z0-9_.])(${[...names]", "`(?<![A-Za-z0-9.])(${[...names]"],
@@ -45,6 +48,7 @@ export const MUTANTS = [
   ['A1: every writer may be in memory', "if (name !== 'writeBin' && name !== 'writeChar') return false;", ''],
   ['A1: any target starting with raw', '(?:raw|rawConnection)\\s*\\(/;', '(?:raw|rawConnection)/;'],
   ['A1: first positional argument read as target', 'named ?? positional[1]', 'named ?? positional[0]'],
+  ['A1: second positional argument beats con =', 'const target = named ?? positional[1];', 'const target = positional[1] ?? named;'],
   ['A1: con = argument ignored', 'const target = named ?? positional[1];', 'const target = positional[1];'],
   ['A1: target need not be one whole call', 'return IN_MEMORY_TARGET_RE.test(t) && isWholeCall(t);', 'return IN_MEMORY_TARGET_RE.test(t);'],
   ['A1: any pkg:: prefix on raw()', '(?:base::)?(?:raw|rawConnection)', '(?:[A-Za-z.]+::)?(?:raw|rawConnection)'],
@@ -64,9 +68,12 @@ export const MUTANTS = [
   ['A3: any number (0.5 passes)', '\\s*=\\s*0L$/.test(a.trim())', '\\s*=\\s*[0-9.]+L?$/.test(a.trim())'],
   ['A3: double 0 passes', '\\s*=\\s*0L$/.test(a.trim())', '\\s*=\\s*0(?:\\.0*)?L?$/.test(a.trim())'],
   ['A3: increment not required', 'return incs > 0;', 'return true;'],
+  ['A3: right-assignment and assign() ignored', '  if (rightOrAssign.test(after)) return false;\n', ''],
+  ['A3: <- / <<- writes not read', '    if (leftWrite.test(rest)) return false;\n', ''],
+  ['A3: statement-start = not read', '    if (atStatement && eqWrite.test(rest)) return false;\n', ''],
+  ['A3: extra indexes not read', "(?:\\\\[\\\\[[^\\\\]\\\\n]*\\\\]\\\\]|\\\\[[^\\\\]\\\\n]*\\\\]|\\\\$[A-Za-z_.][A-Za-z0-9_.]*)*\\\\s*`;", "(?:\\\\[\\\\[[^\\\\]\\\\n]*\\\\]\\\\]|\\\\[[^\\\\]\\\\n]*\\\\]|\\\\$[A-Za-z_.][A-Za-z0-9_.]*)?\\\\s*`;"],
   ['A3: any integer increment', '\\\\s*\\\\+\\\\s*1L?\\\\s*(?:$|[;}])', '\\\\s*\\\\+\\\\s*\\\\d+L?\\\\s*(?:$|[;}])'],
-  ['A3: other assignments allowed', '    if (lhs) return false;', ''],
-  ['A3: trailing code after c() allowed', "if (!/^\\s*;?\\s*$/.test(text.slice(endIndex", "if (false && !/^\\s*;?\\s*$/.test(text.slice(endIndex"],
+    ['A3: trailing code after c() allowed', "if (!/^\\s*;?\\s*$/.test(text.slice(endIndex", "if (false && !/^\\s*;?\\s*$/.test(text.slice(endIndex"],
   ['A3: lhs may contain $', '/^\\s*([A-Za-z_.][A-Za-z0-9_.]*)\\s*<-\\s*$/', '/^\\s*([A-Za-z_.][A-Za-z0-9_.$]*)\\s*<-\\s*$/'],
   ['A3: assignment line not required', 'if (!head) return false;', 'if (!head) return true;'],
   // A4
@@ -78,6 +85,7 @@ export const MUTANTS = [
   ['A4: non-literal elements accepted', 'if (!vecArgs.every((a) => NUM_ARG_RE.test(a.trim()))) continue;', ''],
   // A5
   ['A5: only the first inner argument checked', 'const valueArgs = innerArgs.filter(', 'const valueArgs = innerArgs.slice(0, 1).filter('],
+  ['A5: inner argument count not checked', 'outerArgs.length !== 2 || innerArgs.length !== 2', 'outerArgs.length !== 2'],
   ['A5: extra outer/inner arguments accepted', 'if (outerArgs.length !== 2 || innerArgs.length !== 2) return false;', ''],
   ['A5: 1 - clip (log-loss complement) treated as a rescale', '(!complement && /(?:[*/^]', '(/(?:[*/^]'],
   ['A5: arithmetic after the clip ignored', "|| /^[ \\t]*(?:[*/^]|[+-][ \\t]*\\.?\\d)/.test(after);", ';'],

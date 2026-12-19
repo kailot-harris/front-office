@@ -469,6 +469,7 @@ test('#493 A1: writeBin/writeChar into memory is not a file write; into anything
     ['writeBin(x, raw()', true],
     // round 2: the target must be one whole raw()/rawConnection() call
     ['writeBin(con = raw(), x)', false],
+    ['writeBin(v, raw(0), con = file(p_out, "wb"))', true],
     ['writeBin(x, base::raw(0))', false],
     ['writeBin(v, raw(0) |> open_target(p_out))', true],
     ['writeBin(v, raw(0) %>% { file(p_out, "wb") })', true],
@@ -555,6 +556,18 @@ test('#493 A3: only an integer 0L counter that the file increments is cleared', 
     [counter, 'other[[k]] <- other[[k]] + 1L'],
     ['counts <- c(live = 0L, season_final = 0L, archived = 0L); payload$x <- 1', inc],
     ['payload$counts <- c(live = 0L, season_final = 0L, archived = 0L)', 'payload$counts[[k]] <- payload$counts[[k]] + 1L'],
+    // round 3 (review-496 a3r_*): other write forms after one real increment
+    [counter, 'counts[["live"]] <- 27L; counts[["live"]] <- counts[["live"]] + 1L'],
+    [counter, inc, '27L -> counts[["live"]]'],
+    [counter, inc, '27L ->> counts'],
+    [counter, 'f <- function() {', inc, '  counts[["live"]] <<- 27L', '}'],
+    [counter, inc, 'if (TRUE) counts[["live"]] <- 27L'],
+    [counter, inc, 'counts[["live"]][1] <- 27L'],
+    [counter, inc, '(counts[["live"]] <- 27L)'],
+    [counter, inc, 'assign("counts", counts + 27L)'],
+    [counter, inc, 'counts = c(live = 27L, season_final = 0L, archived = 0L)'],
+    [counter, inc, 'counts = replace(counts, 1, 27L)'],
+    [counter, 'for (i in seq_len(27)) { counts[["live"]] <- counts[["live"]] + 1L }'],
   ];
   for (const code of caught) assert.ok(ruleHits(code, rule) >= 1, code.join(' | '));
 });

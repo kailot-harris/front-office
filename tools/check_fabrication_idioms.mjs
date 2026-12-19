@@ -478,19 +478,31 @@ function isZeroCounterInit(text, cIndex, endIndex, args) {
   const lineEnd = text.indexOf('\n', endIndex);
   if (!/^\s*;?\s*$/.test(text.slice(endIndex, lineEnd < 0 ? text.length : lineEnd))) return false;
   const v = escapeRe(head[1]);
-  // Every later statement that assigns to NAME must be a `+ 1L` increment of
-  // one element; earlier code (another function's NAME) is not read.
-  const inc = new RegExp(`^${v}\\[\\[?([^\\]\\n]+)\\]\\]?\\s*<-\\s*${v}\\[\\[?\\1\\]\\]?\\s*\\+\\s*1L?\\s*(?:$|[;}])`);
-  const assign = new RegExp(`(?<![A-Za-z0-9_.$@])${v}\\s*(?:\\[|\\$|<-|=(?!=))`, 'g');
+  // After the c(...), every write to NAME must be a statement-start
+  // `NAME[[i]] <- NAME[[i]] + 1L`. Any other write disqualifies, at any
+  // position on a line: `<-`, `<<-`, `->`, `->>`, extra indexes, a
+  // statement-start `=`, and `assign("NAME", ...)`. Earlier code (another
+  // function's NAME) is not read.
+  const after = text.slice(endIndex);
+  const rightOrAssign = new RegExp(`->>?\\s*${v}(?![A-Za-z0-9_.])|\\bassign\\s*\\(\\s*["']${v}["']`);
+  if (rightOrAssign.test(after)) return false;
+  const inc = new RegExp(`^${v}\\[\\[?([^\\]\\n]+)\\]\\]?\\s*<-\\s*${v}\\[\\[?\\1\\]\\]?\\s*\\+\\s*1L?\\s*(?:$|[;}])`, 'm');
+  const target = `${v}\\s*(?:\\[\\[[^\\]\\n]*\\]\\]|\\[[^\\]\\n]*\\]|\\$[A-Za-z_.][A-Za-z0-9_.]*)*\\s*`;
+  const leftWrite = new RegExp(`^${target}<<?-`);
+  const eqWrite = new RegExp(`^${target}=(?!=)`);
+  const occ = new RegExp(`(?<![A-Za-z0-9_.$@])${v}(?![A-Za-z0-9_.])`, 'g');
   let incs = 0;
-  for (const a of text.matchAll(assign)) {
-    if (a.index < endIndex) continue;
-    const ls = text.lastIndexOf('\n', a.index - 1) + 1;
-    if (!/^[\s;{]*$/.test(text.slice(ls, a.index)) && !/;\s*$/.test(text.slice(ls, a.index))) continue;
-    const rest = text.slice(a.index, (text.indexOf('\n', a.index) + 1 || text.length + 1) - 1);
-    if (inc.test(rest)) { incs++; continue; }
-    const lhs = /^[A-Za-z_.][A-Za-z0-9_.]*\s*(?:\[\[?[^\]\n]*\]\]?|\$[A-Za-z_.][A-Za-z0-9_.]*)?\s*(?:<-|=(?!=))/.exec(rest);
-    if (lhs) return false;
+  let skipUntil = 0;
+  for (const a of after.matchAll(occ)) {
+    if (a.index < skipUntil) continue;
+    const ls = after.lastIndexOf('\n', a.index - 1) + 1;
+    const lead = after.slice(ls, a.index);
+    const rest = after.slice(a.index);
+    const atStatement = /^[\s;{]*$/.test(lead) || /;\s*$/.test(lead);
+    const m = atStatement ? inc.exec(rest) : null;
+    if (m && m.index === 0) { incs += 1; skipUntil = a.index + m[0].length; continue; }
+    if (leftWrite.test(rest)) return false;
+    if (atStatement && eqWrite.test(rest)) return false;
   }
   return incs > 0;
 }
