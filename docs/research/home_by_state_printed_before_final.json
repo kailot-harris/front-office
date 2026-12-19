@@ -1,0 +1,148 @@
+{
+ "note": "Real-data figures printed before the final run whose output files were overwritten. Copied from the study session transcript; two or three decimals as printed.",
+ "smoke_run_2021_22": {
+  "printed_at": "2026-12-18 13:53 EST (18:53:35Z), smoke run on 2021-22 and 2026-27 with 20 resamples, first-pass code; second-derivation printout for 2021-22",
+  "cl_drop_per100": 1.72,
+  "rest_drop_per100": 1.87,
+  "cl_minus_rest_drop": -0.155,
+  "cl_drop_home_poss": 4333,
+  "cl_drop_road_poss": 4328
+ },
+ "run2": {
+  "printed_at": "2026-12-18 about 14:41 EST (19:41:38Z), second full run, code after the margin fix and before the play-row and vector fixes",
+  "groups": {
+   "older13": {
+    "CL|drop::per100": {
+     "estimate": 0.76,
+     "lo_game": -1.17,
+     "hi_game": 2.78,
+     "lo_date": -1.08,
+     "hi_date": 2.72
+    },
+    "CL|keep::per100": {
+     "estimate": -4.25,
+     "lo_game": -7.13,
+     "hi_game": -1.48,
+     "lo_date": -6.7,
+     "hi_date": -1.57
+    },
+    "REST|drop::per100": {
+     "estimate": 2.94,
+     "lo_game": 2.67,
+     "hi_game": 3.2,
+     "lo_date": 2.66,
+     "hi_date": 3.2
+    },
+    "REST|keep::per100": {
+     "estimate": 2.64,
+     "lo_game": 2.38,
+     "hi_game": 2.87,
+     "lo_date": 2.39,
+     "hi_date": 2.87
+    },
+    "CL_minus_REST|drop::per100": {
+     "estimate": -2.17,
+     "lo_game": -4.19,
+     "hi_game": -0.07,
+     "lo_date": -4.17,
+     "hi_date": -0.21
+    },
+    "CL_minus_REST|keep::per100": {
+     "estimate": -6.89,
+     "lo_game": -9.84,
+     "hi_game": -4.03,
+     "lo_date": -9.44,
+     "hi_date": -4.05
+    }
+   },
+   "older12_no_2020_21": {
+    "CL|drop::per100": {
+     "estimate": 0.88,
+     "lo_game": -1.29,
+     "hi_game": 2.94,
+     "lo_date": -0.98,
+     "hi_date": 2.9
+    },
+    "CL|keep::per100": {
+     "estimate": -4.47,
+     "lo_game": -7.35,
+     "hi_game": -1.77,
+     "lo_date": -7.11,
+     "hi_date": -1.77
+    },
+    "REST|drop::per100": {
+     "estimate": 3.08,
+     "lo_game": 2.81,
+     "hi_game": 3.35,
+     "lo_date": 2.82,
+     "hi_date": 3.35
+    },
+    "REST|keep::per100": {
+     "estimate": 2.78,
+     "lo_game": 2.54,
+     "hi_game": 3.03,
+     "lo_date": 2.54,
+     "hi_date": 3.03
+    },
+    "CL_minus_REST|drop::per100": {
+     "estimate": -2.2,
+     "lo_game": -4.36,
+     "hi_game": -0.05,
+     "lo_date": -4.22,
+     "hi_date": -0.14
+    },
+    "CL_minus_REST|keep::per100": {
+     "estimate": -7.25,
+     "lo_game": -10.14,
+     "hi_game": -4.44,
+     "lo_date": -10.04,
+     "hi_date": -4.55
+    }
+   },
+   "holdout": {
+    "CL|drop::per100": {
+     "estimate": 11.13,
+     "lo_game": 5.81,
+     "hi_game": 16.57,
+     "lo_date": 5.81,
+     "hi_date": 16.63
+    },
+    "CL|keep::per100": {
+     "estimate": 7.0,
+     "lo_game": -0.57,
+     "hi_game": 15.34,
+     "lo_date": -0.9,
+     "hi_date": 15.56
+    },
+    "REST|drop::per100": {
+     "estimate": 1.61,
+     "lo_game": 0.92,
+     "hi_game": 2.31,
+     "lo_date": 0.91,
+     "hi_date": 2.29
+    },
+    "REST|keep::per100": {
+     "estimate": 1.45,
+     "lo_game": 0.82,
+     "hi_game": 2.1,
+     "lo_date": 0.8,
+     "hi_date": 2.08
+    },
+    "CL_minus_REST|drop::per100": {
+     "estimate": 9.53,
+     "lo_game": 4.02,
+     "hi_game": 15.11,
+     "lo_date": 3.84,
+     "hi_date": 15.21
+    },
+    "CL_minus_REST|keep::per100": {
+     "estimate": 5.55,
+     "lo_game": -2.35,
+     "hi_game": 13.71,
+     "lo_date": -2.87,
+     "hi_date": 14.34
+    }
+   }
+  }
+ }
+}
