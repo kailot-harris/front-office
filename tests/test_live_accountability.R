@@ -102,12 +102,35 @@ ok("LA-22 live_params.json surfaces the same start date, with its provenance",
    identical(lp$accountability_start_date, SINCE) &&
      identical(lp$sources$accountability_start_date, "config.R LIVE_ACCOUNTABILITY_START_DATE"))
 
+# A whole number read back from JSON is an integer while a constant or computed value is a double,
+# so identical() calls 1L and 1 different. Compare by value; NULL on one side only still fails
+# (NFL_analytics#445).
+same_number <- function(a, b) {
+  if (is.null(a) || is.null(b)) return(is.null(a) && is.null(b))
+  # Both sides must be numbers: as.numeric() alone would accept the string "1" or TRUE, which
+  # identical() rejected. integer against double is the one difference we mean to forgive.
+  is.numeric(a) && is.numeric(b) && length(a) == 1L && length(b) == 1L && isTRUE(a == b)
+}
+# The published envelope as it is read back: written with the exporter's JSON options, parsed
+# without simplification.
+via_json <- function(...) fromJSON(toJSON(list(...), auto_unbox = TRUE, null = "null", digits = NA), simplifyVector = FALSE)
+version_agrees <- function(j, expected) same_number(j$schema_version, expected)
+ok("LA-30a: a version read back from JSON agrees with LIVE_ACCOUNTABILITY_SCHEMA_VERSION", version_agrees(via_json(schema_version = LIVE_ACCOUNTABILITY_SCHEMA_VERSION), LIVE_ACCOUNTABILITY_SCHEMA_VERSION))
+ok("LA-30b: a whole-number version agrees with the same value held as a double", version_agrees(via_json(schema_version = 1L), 1))
+ok("LA-30c: a different version is caught, either way round", !version_agrees(via_json(schema_version = 2L), 1) && !version_agrees(via_json(schema_version = 1L), 2))
+ok("LA-30d: a missing version, or a missing expected value, is caught", !version_agrees(via_json(other = 1L), 1) && !version_agrees(via_json(schema_version = 1L), NULL))
+ok("LA-30e: a version published as text or as TRUE is caught, not coerced", !version_agrees(via_json(schema_version = "1"), 1) && !version_agrees(via_json(schema_version = TRUE), 1) && !version_agrees(via_json(schema_version = 1L), "1"))
+# NULL against NULL passes, as identical(NULL, NULL) did: nothing is published and nothing is expected, so
+# the two agree. That cannot hide a real miss at the call site, whose expected side is a config.R
+# constant (never NULL); a missing published version is caught by LA-30d above.
+ok("LA-30f: NULL against NULL agrees (pinned), NULL against a value does not", same_number(NULL, NULL) && !same_number(NULL, 1L) && !same_number(1L, NULL))
+
 # ---- 4. committed file and wiring --------------------------------------------------------
 committed <- WEB_JSON_LIVE_ACCOUNTABILITY
 ok("LA-30 committed live_accountability.json exists and agrees with config.R",
    { if (!file.exists(committed)) FALSE else {
        j <- jsonlite::fromJSON(committed, simplifyVector = FALSE)
-       identical(j$since_date, SINCE) && identical(j$schema_version, LIVE_ACCOUNTABILITY_SCHEMA_VERSION) &&
+       identical(j$since_date, SINCE) && version_agrees(j, LIVE_ACCOUNTABILITY_SCHEMA_VERSION) &&
          j$game_count == length(j$games) &&
          all(vapply(j$games, function(x) identical(x$projection_basis, "logged_pregame") &&
                       as.character(x$game_date) >= SINCE, logical(1)))
