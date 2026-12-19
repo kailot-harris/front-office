@@ -17,12 +17,6 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import {
-  classifyPublishedWriter,
-  stripRCommentsPreserveLines,
-  PUBLISHED_TARGET_RE,
-  WRITER_CALL_RE,
-} from './check_fabrication_idioms.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(__dirname, '..');
@@ -30,6 +24,8 @@ const REPO_ROOT = join(__dirname, '..');
 // suite against a mutated copy of the guard.
 const GUARD_SCRIPT = process.env.FAB_GUARD_UNDER_TEST || join(__dirname, 'check_fabrication_idioms.mjs');
 const guard = await import(pathToFileURL(GUARD_SCRIPT).href);
+// every test, the classifier tests included, runs against the guard under test
+const { classifyPublishedWriter, stripRCommentsPreserveLines, PUBLISHED_TARGET_RE, WRITER_CALL_RE } = guard;
 const REAL_ALLOWLIST = join(__dirname, 'fabrication_guard_allowlist.json');
 
 const EMPTY_ALLOWLIST = JSON.stringify({ schema_version: '1.0', entries: [] }, null, 2);
@@ -1397,6 +1393,155 @@ test('#493 A5: only a literal-epsilon clip of a value or a literal-free stats::p
     'p <- pmin(pmax(stats::pnorm(z) * k, 1e-4), 1 - 1e-4)',
   ];
   for (const code of caught) assert.equal(ruleHits(code, rule), 1, String(code));
+});
+
+// ---- front-office#494 review (dd0e2538): fail closed --------------------------
+// A selected file leaves published_writer ONLY when every writer call was fully
+// understood and every target is proven outside the folder. Every shape below
+// writes (or may write) into web/public/data and must stay scanned.
+
+const LED = 'led <- jsonlite::fromJSON("web/public/data/forecast_ledger.json")\nseason <- max(led$season)\n';
+const kept = (src, opts = {}) => classifyPublishedWriter(stripRCommentsPreserveLines(LED + src), opts).published;
+const keepAll = (table) => {
+  for (const [name, src, opts] of table) assert.equal(kept(src, opts), true, `${name} must stay scanned:\n${src}`);
+};
+
+test('#494 M1: a function literal named like a writer never hides a real writer', () => {
+  keepAll([
+    ['list member', 'h <- list(write = function(x) x)\nwrite("1", "web/public/data/a.txt")'],
+    ['$ member', 'io <- list()\nio$saveRDS <- function(x, p) message(p)\nsaveRDS(led, "web/public/data/a.rds")'],
+    ['R6 method', 'Store <- R6::R6Class("Store", public = list(save = function(x) invisible(x)))\nsave(led, file = "web/public/data/a.RData")'],
+    ['default parameter', 'run <- function(save = function(x) x) save(1)\nsave(led, file = "web/public/data/a.RData")'],
+    ['setwd member', 'h <- list(setwd = function(x) x)\nsetwd("web/public")\nsaveRDS(1, "data/a.rds")'],
+    ['named argument', 'x <- tryCatch(1, write = function(e) NULL)\nwrite("1", "web/public/data/a.txt")'],
+    ['env target under member', 'h <- list(write = function(x) x)\nwrite("1", Sys.getenv("OUT"))'],
+    ['top-level non-writing redefinition', 'save <- function(...) invisible(NULL)\nsave(led, file = "audit/a.RData")'],
+    // the guard does not decide which definition a call reaches: a writer-named literal alone keeps the file
+    ['writer-named literal, clean write', 'h <- list(write = function(x) x)\nwrite("1", "audit/a.txt")'],
+    // a member or nested function is not local: an unknown call given an environment value is a sink
+    ['member function is not local', 'h <- list(publish = function(p) p)\npublish(Sys.getenv("OUT"))'],
+    ['nested function is not local', 'g <- function() { publish <- function(p) p; 1 }\npublish(Sys.getenv("OUT"))'],
+    ['pkg-qualified name of a local function', 'w <- function(p) saveRDS(led, "tmp/a.rds")\nmypkg::w(Sys.getenv("OUT"))'],
+  ]);
+});
+
+test('#494 M2: ggsave(path =) is a target, named, 4th positional or from the environment', () => {
+  keepAll([
+    ['named', 'ggplot2::ggsave("a.png", plot = pl, path = file.path("web","public","data"))'],
+    ['env', 'ggplot2::ggsave("a.png", plot = pl, path = Sys.getenv("OUT"))'],
+    ['positional', 'ggsave("a.png", pl, "png", "web/public/data")'],
+  ]);
+  assert.equal(kept('ggsave("a.png", pl, path = "docs/research")'), false);
+});
+
+test('#494 M3: a shortened argument name that R would match to a formal is not proven', () => {
+  keepAll([
+    ['write.csv fil', 'write.csv(led, fil = "web/public/data/a.csv")'],
+    ['write.csv2 fil', 'write.csv2(led, fil = "web/public/data/a.csv")'],
+    ['write.table fil env', 'write.table(led, fil = Sys.getenv("OUT"))'],
+    ['fwrite fil', 'data.table::fwrite(led, fil = "web/public/data/a.csv")'],
+    ['writeLines co', 'writeLines("x", co = "web/public/data/a.txt")'],
+    ['write_json pa', 'jsonlite::write_json(led, pa = "web/public/data/a.json")'],
+    ['file.copy t', 'file.copy("tmp/a", t = "web/public/data/a")'],
+    ['write_csv_atomic other name', 'write_csv_atomic(led, target = "web/public/data/a.csv")'],
+  ]);
+  assert.equal(kept('write.csv(led, file = "docs/a.csv", row.names = FALSE)'), false);
+  assert.equal(kept('readr::write_csv(led, path = "docs/a.csv")'), false);
+});
+
+test('#494 M4: a builder is clean only when its values can be listed', () => {
+  keepAll([
+    ['normalizePath root', 'root <- normalizePath("web/public")\nsaveRDS(led, file.path(root, "data", "a.rds"))'],
+    ['normalizePath inline', 'saveRDS(led, file.path(normalizePath("web/public"), "data", "a.rds"))'],
+    ['dirname', 'saveRDS(led, file.path(dirname("web/public/index.html"), "data", "a.rds"))'],
+    ['dirname chain', 'd <- dirname("web/public/x")\nsaveRDS(led, paste0(d, "/data/a.rds"))'],
+    ['path.expand', 'saveRDS(led, file.path(path.expand("~/site/web/public"), "data", "a.rds"))'],
+    ['as.character', 'saveRDS(led, paste0(as.character("web/public"), "/data/a.rds"))'],
+    ['trimws', 'saveRDS(led, file.path(trimws(" web/public "), "data", "a.rds"))'],
+    ['tempfile tmpdir', 'saveRDS(led, tempfile(tmpdir = file.path(normalizePath("web/public"), "data")))'],
+    ['file()', 'con <- file(file.path(normalizePath("web/public"), "data", "a.txt"), "w")\nwriteLines("x", con)'],
+    ['paste sep variable', 's <- "/"\nsaveRDS(led, paste("web", "public", "data", "a.rds", sep = s))'],
+    ['glue variable', 'd <- "public"\nsaveRDS(led, glue::glue("web/{d}/data/a.rds"))'],
+    ['glue named', 'saveRDS(led, glue::glue("{r}/data/a.rds", r = "web/public"))'],
+    ['sprintf variable piece', 'd <- "public"\nsaveRDS(led, sprintf("web/%s/data/a.rds", d))'],
+    ['here + normalizePath', 'saveRDS(led, file.path(normalizePath(here::here("web")), "public", "data", "a.rds"))'],
+    ['unlisted builder', 'saveRDS(led, file.path(normalizePath(out_root()), "a.rds"))'],
+    ['sprintf %s from the environment', 'saveRDS(led, sprintf("%s/a.rds", Sys.getenv("OUT")))'],
+    ['glue from the environment', 'root <- Sys.getenv("R")\nsaveRDS(led, glue::glue("{root}/a.rds"))'],
+  ]);
+  for (const ok of [
+    'saveRDS(led, file.path(normalizePath("docs"), "research", "a.rds"))',
+    'saveRDS(led, sprintf("docs/research/a_%d.rds", season))',
+    'saveRDS(led, file.path(tempdir(), "a.rds"))',
+    'saveRDS(led, file.path("cache", if (season > 1) "a.rds" else "b.rds"))',
+  ]) assert.equal(kept(ok), false, ok);
+});
+
+test('#494 M5: WRITER_FORMALS lists exactly WRITER_NAMES, cat() and the classifier-only writers', () => {
+  assert.deepEqual(Object.keys(guard.WRITER_FORMALS).sort(),
+    [...new Set([...guard.WRITER_NAMES, 'cat', ...guard.CLASSIFIER_ONLY_WRITERS])].sort());
+  keepAll([
+    ['file_move to listed file', 'saveRDS(led, "tmp/a.rds")\nf <- list.files("web/public/data", full.names = TRUE)[1]\nfs::file_move("tmp/a.rds", f)'],
+    ['file_move config', 'saveRDS(led, "tmp/a.rds")\ncfg <- jsonlite::fromJSON("config.json")\nfs::file_move("tmp/a.rds", cfg$out)'],
+    ['file_move data target', 'saveRDS(led, "tmp/a.rds")\nfs::file_move("tmp/a.rds", out_for(season))'],
+    ['sink data target', 'sink(out_for(season))\nprint(led)\nsink()\nwriteLines("x")'],
+    ['write_parquet data target', 'arrow::write_parquet(led, out_for(season))\nwriteLines("done")'],
+  ]);
+});
+
+test('#494 M6: a name that a sourced file or load() can set is not proven', () => {
+  const src = 'out_dir <- "audit/out"\nsource("R/config.R")\nsaveRDS(led, file.path(out_dir, "a.rds"))';
+  keepAll([
+    ['source', src, { fileExists: () => true, sourcedTexts: ['out_dir <- Sys.getenv("FO_OUT_DIR")\n'] }],
+    ['sys.source', src.replace('source(', 'sys.source('), { fileExists: () => true, sourcedTexts: ['out_dir <- cfg_dir()\n'] }],
+    ['sourced <<-', 'out_dir <- "audit/out"\nsource("R/config.R")\nset_out()\nsaveRDS(led, file.path(out_dir, "a.rds"))', { fileExists: () => true, sourcedTexts: ['set_out <- function() out_dir <<- Sys.getenv("FO_OUT_DIR")\n'] }],
+    ['load', 'out <- "tmp/a.rds"\nload("state.RData")\nsaveRDS(led, out)'],
+    ['sourced file loads code', src, { fileExists: () => true, sourcedTexts: ['f <- function() 1\nsource(Sys.getenv("X"), local = TRUE)\n'] }],
+    ['replacement call', 'out <- "tmp/a.rds"\nsubstr(out, 1, 3) <- "web"\nsaveRDS(led, out)'],
+  ]);
+  assert.equal(kept(src, { fileExists: () => true, sourcedTexts: ['helper <- function(x) x + 1\n'] }), false);
+});
+
+test('#494 M7: a call whose function is computed is not proven', () => {
+  keepAll([
+    ['[[ ]]', 'ws <- loaders()\nws[["rds"]](led, "web/public/data/a.rds")\nwriteLines("done")'],
+    ['call result', 'pick("rds")(led, file.path("web","public","data","a.rds"))\nwriteLines("done")'],
+    ['@ slot', 'obj@saveRDS(led, "web/public/data/a.rds")'],
+  ]);
+  assert.equal(kept('if (season > 1) (x <- 2)\nsaveRDS(led, "docs/a.rds")'), false);
+});
+
+test('#494 S1-S3: symlink source, indirect directory change, obj$writer', () => {
+  keepAll([
+    ['S1 symlink', 'file.symlink("web/public/data", "outlink")\nsaveRDS(led, "outlink/a.rds")'],
+    ['S2 do.call string', 'do.call("setwd", list("web/public"))\nsaveRDS(1, "data/a.rds")'],
+    ['S2 do.call name', 'do.call(setwd, list("web/public"))\nsaveRDS(1, "data/a.rds")'],
+    ['S2 with_tempdir', 'withr::with_tempdir(saveRDS(led, "a.rds"))'],
+    ['S3 obj$write_json', 'obj$write_json(led, out_for(season))'],
+  ]);
+});
+
+test('#494 S5: the classifier rules the reviewer mutated each hold', () => {
+  // a local function's result as a target
+  assert.equal(kept('out_path <- function(n) file.path("tmp", n)\nsaveRDS(led, out_path("a.rds"))'), true);
+  // the hop limit: a chain longer than MAX_RESOLVE_HOPS is not proven
+  const chain = ['v0 <- "tmp/a.rds"', ...Array.from({ length: guard.MAX_RESOLVE_HOPS + 3 }, (_, i) => `v${i + 1} <- v${i}`)];
+  assert.equal(kept(`${chain.join('\n')}\nsaveRDS(led, v${guard.MAX_RESOLVE_HOPS + 3})`), true);
+  // a missing target with no default
+  assert.equal(kept('jsonlite::write_json(led)'), true);
+  // code from text
+  assert.equal(kept('eval(str2lang("x <- 1"))\nsaveRDS(led, "docs/a.rds")'), true);
+  assert.equal(kept('evalq(x <- 1)\nsaveRDS(led, "docs/a.rds")'), true);
+  // the pair writer's second target
+  assert.equal(kept('write_rds_csv_pair_atomic(led, "tmp/a.rds", Sys.getenv("OUT"))'), true);
+  // tempfile(tmpdir =) from the environment
+  assert.equal(kept('saveRDS(led, tempfile(tmpdir = Sys.getenv("OUT")))'), true);
+  // an extra argument to a complete writer
+  assert.equal(kept('saveRDS(led, "docs/a.rds", TRUE, 2, "gzip", NULL, "extra")'), true);
+  // controls: each of these is proven clean
+  for (const ok of ['saveRDS(led, "docs/a.rds")', 'write_rds_csv_pair_atomic(led, "tmp/a.rds", "tmp/a.csv")', 'saveRDS(led, tempfile(tmpdir = "cache"))', 'jsonlite::write_json(led, "docs/a.json")']) {
+    assert.equal(kept(ok), false, ok);
+  }
 });
 
 let passed = 0;

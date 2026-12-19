@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Mutation check for the front-office#493 changes in
- * tools/check_fabrication_idioms.mjs.
+ * Mutation check for the front-office#493 changes and the front-office#492/#494
+ * classifier in tools/check_fabrication_idioms.mjs.
  *
  * Each mutant loosens or reverses one #493 check in a temporary copy of the
  * guard, then runs tools/test_check_fabrication_idioms.mjs against that copy
@@ -9,7 +9,10 @@
  * A mutant whose search text is no longer in the guard is reported as STALE
  * and also fails this script, so the list cannot rot silently.
  *
- * Usage: node tools/test_fabrication_guard_mutants.mjs   (about 3 minutes)
+ * The suite is first run on the unmutated guard; if it fails there, the script
+ * refuses to run the mutants.
+ *
+ * Usage: node tools/test_fabrication_guard_mutants.mjs   (about 30 minutes)
  */
 
 import { spawnSync } from 'node:child_process';
@@ -73,7 +76,7 @@ export const MUTANTS = [
   ['A3: statement-start = not read', '    if (atStatement && eqWrite.test(rest)) return false;\n', ''],
   ['A3: extra indexes not read', "(?:\\\\[\\\\[[^\\\\]\\\\n]*\\\\]\\\\]|\\\\[[^\\\\]\\\\n]*\\\\]|\\\\$[A-Za-z_.][A-Za-z0-9_.]*)*\\\\s*`;", "(?:\\\\[\\\\[[^\\\\]\\\\n]*\\\\]\\\\]|\\\\[[^\\\\]\\\\n]*\\\\]|\\\\$[A-Za-z_.][A-Za-z0-9_.]*)?\\\\s*`;"],
   ['A3: any integer increment', '\\\\s*\\\\+\\\\s*1L?\\\\s*(?:$|[;}])', '\\\\s*\\\\+\\\\s*\\\\d+L?\\\\s*(?:$|[;}])'],
-    ['A3: trailing code after c() allowed', "if (!/^\\s*;?\\s*$/.test(text.slice(endIndex", "if (false && !/^\\s*;?\\s*$/.test(text.slice(endIndex"],
+  ['A3: trailing code after c() allowed', "if (!/^\\s*;?\\s*$/.test(text.slice(endIndex", "if (false && !/^\\s*;?\\s*$/.test(text.slice(endIndex"],
   ['A3: lhs may contain $', '/^\\s*([A-Za-z_.][A-Za-z0-9_.]*)\\s*<-\\s*$/', '/^\\s*([A-Za-z_.][A-Za-z0-9_.$]*)\\s*<-\\s*$/'],
   ['A3: assignment line not required', 'if (!head) return false;', 'if (!head) return true;'],
   // A4
@@ -99,6 +102,45 @@ export const MUTANTS = [
   ['A5: literal check skips digits after a letter or *', '(?<![A-Za-z0-9_.])\\.?\\d', '(?<![A-Za-z0-9_.*])\\.?\\d'],
   ['A5: any pkg::pnorm', '/^(?:stats::)?pnorm\\s*\\(/', '/^(?:[A-Za-z.]+::)?pnorm\\s*\\('],
   ['A5: whole call not required', 'if (!STATS_PNORM_CALL_RE.test(t) || !isWholeCall(t)) return false;', 'if (!STATS_PNORM_CALL_RE.test(t)) return false;'],
+  // Classifier (front-office#492/#494): each mutant lets one shape that is not
+  // proven leave published_writer. The first group is the reviewer's list.
+  ['C: proof always clean', 'result.published = reasons.length > 0;', 'result.published = false;'],
+  ['C: sinks ignored', "for (const s of sinks) reasons.push(`${s.why} ${s.fn}() at line ${s.line}`);", ''],
+  ['C: unknown target counts clean', "else if (w.verdict !== 'clean') reasons.push(", 'else if (false) reasons.push('],
+  ['C: published target not a reason', "if (w.verdict === 'published') reasons.push(", 'if (false) reasons.push('],
+  ['C: setwd rule off', "if (DIR_CHANGE_FNS.has(c.bare) && !isLocal(c)) reasons.push(", 'if (false) reasons.push('],
+  ['C: local function result as target clean', "if (localFns.has(fn)) return 'unknown';", "if (localFns.has(fn)) return 'clean';"],
+  ['C: undefined name clean', "      if (found.defs.length === 0) return 'unknown';\n      const key", "      if (found.defs.length === 0) return 'clean';\n      const key"],
+  ['C: indirect writer use ignored', "reasons.push(`${name} used other than by a direct call at line ${lineAt(m.index)}`);", ''],
+  ['C: hop limit returns clean', "if (raw.length === 0 || hops > MAX_RESOLVE_HOPS) return 'unknown';", "if (raw.length === 0 || hops > MAX_RESOLVE_HOPS) return 'clean';"],
+  ['C: missing target without default clean', "verdict = spec.default ? 'clean' : 'unknown';", "verdict = 'clean';"],
+  ['C: source() rule off', 'if (!vals || !vals.every((v) => fileExists(v))) {', 'if (false) {'],
+  ['C: str2lang/evalq rule off', "if (CODE_TEXT_FNS.has(c.bare) && !isLocal(c)) reasons.push(", 'if (false) reasons.push('],
+  ['C: file_copy dropped from WRITER_FORMALS', "  file_copy: { formals: ['path', 'new_path', 'overwrite'], target: 'new_path' },\n", ''],
+  ['C: pair writer csv_path not checked', ", also: ['csv_path'] }", ' }'],
+  ['C: taint by name off', 'if (ids.some(({ id }) => taintedNames.has(id) || extTainted(id))) return true;', ''],
+  ['C: tempfile(tmpdir =) unchecked', "const dir = pick('tmpdir', '\\u0001tempdir');", "const dir = ['\\u0001tempdir'];"],
+  ['C: extra arguments to a complete writer allowed', '(spec.complete && positional > spec.formals.length) || ', ''],
+  // The fail-closed rules of the #494 review (M1-M7, S1-S3).
+  ['M1: nested and member functions count as local', 'const localFns = new Set(fns.filter((f) => f.name && innermostScope(fns, f.start) === null).map((f) => f.name));', 'const localFns = new Set(fns.map((f) => f.looseName || f.name).filter(Boolean));'],
+  ['M1: writer-named function literal ignored', 'if (n && guardedNames.has(n)) reasons.push(', 'if (false) reasons.push('],
+  ['M1: pkg::name counts as local', 'const isLocal = (c) => c.name === c.bare && localFns.has(c.bare);', 'const isLocal = (c) => localFns.has(c.bare) || localFns.has(c.name);'],
+  ['M2: ggsave(path =) not read', "target: 'filename', also: ['path'] }", "target: 'filename' }"],
+  ['M3: shortened argument names read only for complete writers', 'const unmodelledName = args.some((x) => x.name && !exactNames.has(x.name)', 'const unmodelledName = spec.complete === true && args.some((x) => x.name && !exactNames.has(x.name)'],
+  ['M4: unlisted builder clean', "if (vals === null) return 'unknown';", "if (vals === null) return 'clean';"],
+  ['M4: unlisted sprintf %s value read as a digit', "opts = lv ?? (/[dioxXfeEgGaA]$/.test(p) ? ['0'] : null);", "opts = lv ?? ['0'];"],
+  ['M4: unlisted glue piece dropped', "              if (opts === null) return null;\n            }\n            acc = capped", "              if (opts === null) opts = [''];\n            }\n            acc = capped"],
+  ['M5: file_move dropped from WRITER_FORMALS', "  file_move: { formals: ['path', 'new_path'], target: 'new_path' },\n", ''],
+  ['M6: names a sourced file sets stay clean', 'const extSet = (name) => envOpaque || extSets.has(name);', 'const extSet = (name) => false;'],
+  ['M6: load() ignored', "let envOpaque = calls.some((c) => ['load', 'attach', 'list2env'].includes(c.bare));", 'let envOpaque = false;'],
+  ['M6: sourced file that loads code ignored', '    if (parsed.loadsEnv) envOpaque = true;\n', ''],
+  ['M6: replacement calls ignored', "    defs.push({ name: m[1], text: OPAQUE, start: m.index, scope: innermostScope(fns, m.index), replacement: true });\n", ''],
+  ['M7: computed callee ignored', 'reasons.push(`a computed function is called at line ${lineAt(close)}`);', ''],
+  ['M7/S3: obj$writer( and obj@writer( not writers', 'const writerKey = (c) => c.member ?? c.bare;', 'const writerKey = (c) => c.bare;'],
+  ['S1: symlink source not checked', "'file.symlink': { formals: ['from', 'to'], target: 'to', also: ['from'] },", "'file.symlink': { formals: ['from', 'to'], target: 'to' },"],
+  ['S2: do.call(setwd) ignored', 'const indirectNames = new Set([...writerNames, ...writingFns, ...DIR_CHANGE_FNS, ...CODE_TEXT_FNS]);', 'const indirectNames = new Set([...writerNames, ...writingFns]);'],
+  ['S2: with_tempdir not a directory change', "'chdir', 'with_tempdir', 'local_tempdir']", "'chdir']"],
+  ['C: sink dropped from the classifier-only writers', "  sink: { formals: ['file'], target: 'file', default: 'NULL' },\n", ''],
 ];
 
 function main() {
@@ -108,6 +150,16 @@ function main() {
   const target = join(dir, 'check_fabrication_idioms.mjs');
   let bad = 0;
   try {
+    // Baseline: the unmutated guard must pass the suite, or no mutant result means anything.
+    writeFileSync(target, source, 'utf8');
+    const base = spawnSync(process.execPath, [SUITE], { env: { ...process.env, FAB_GUARD_UNDER_TEST: target }, encoding: 'utf8' });
+    if (base.status !== 0) {
+      console.error(`${base.stdout}${base.stderr}`);
+      console.error('test_fabrication_guard_mutants: REFUSED (the suite fails on the unmutated guard)');
+      process.exitCode = 1;
+      return;
+    }
+    console.log('baseline ok: the suite passes on the unmutated guard');
     for (const [name, from, to] of MUTANTS) {
       if (!source.includes(from)) {
         console.error(`STALE    ${name}`);
