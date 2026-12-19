@@ -1,0 +1,154 @@
+{
+  "issue": 439,
+  "phase": "fit",
+  "source_commit": "f2653d9848ceb485a47c9eecb8e7ac0aafb366be",
+  "walk_forward_choices": [
+    {
+      "season": 2005,
+      "W": 2,
+      "lambda": 0.0005
+    },
+    {
+      "season": 2006,
+      "W": 2,
+      "lambda": 0.001
+    },
+    {
+      "season": 2007,
+      "W": 5,
+      "lambda": 0.01
+    },
+    {
+      "season": 2008,
+      "W": 5,
+      "lambda": 0.0005
+    },
+    {
+      "season": 2009,
+      "W": 5,
+      "lambda": 0.0005
+    },
+    {
+      "season": 2010,
+      "W": 8,
+      "lambda": 0.0005
+    },
+    {
+      "season": 2011,
+      "W": 8,
+      "lambda": 0.0005
+    },
+    {
+      "season": 2012,
+      "W": 5,
+      "lambda": 0.0005
+    },
+    {
+      "season": 2013,
+      "W": 5,
+      "lambda": 0.0005
+    },
+    {
+      "season": 2014,
+      "W": 5,
+      "lambda": 0.0005
+    },
+    {
+      "season": 2015,
+      "W": 5,
+      "lambda": 0.0005
+    }
+  ],
+  "lookahead_check": {
+    "cut_date": "2010-09-09",
+    "max_change_terms": 0,
+    "max_change_strength": 0,
+    "choices_unchanged": true
+  },
+  "main": {
+    "label": "fit seasons 2005-2015, non-neutral regular season",
+    "games": 2788,
+    "ties": 4,
+    "too_few_to_judge": false,
+    "brier": [0.2176, 0.2223, 0.2174, 0.2175, 0.2176],
+    "logloss": [0.6242, 0.635, 0.6239, 0.624, 0.6244],
+    "diff_vs_ref": {
+      "zero": {
+        "mean": 0.0047,
+        "game": {
+          "lo": 0.0028,
+          "hi": 0.0066,
+          "n_blocks": 2788
+        },
+        "week": {
+          "lo": 0.0029,
+          "hi": 0.0067,
+          "n_blocks": 187
+        },
+        "team_season": {
+          "lo": 0.0028,
+          "hi": 0.0066,
+          "n_blocks": 352
+        },
+        "verdict": "worse"
+      },
+      "fixed": {
+        "mean": -0.0002,
+        "game": {
+          "lo": -0.001,
+          "hi": 0.0006,
+          "n_blocks": 2788
+        },
+        "week": {
+          "lo": -0.001,
+          "hi": 0.0007,
+          "n_blocks": 187
+        },
+        "team_season": {
+          "lo": -0.001,
+          "hi": 0.0007,
+          "n_blocks": 352
+        },
+        "verdict": "cannot be told apart"
+      },
+      "season_prev": {
+        "mean": -0.0001,
+        "game": {
+          "lo": -0.001,
+          "hi": 0.0007,
+          "n_blocks": 2788
+        },
+        "week": {
+          "lo": -0.0011,
+          "hi": 0.0008,
+          "n_blocks": 187
+        },
+        "team_season": {
+          "lo": -0.0009,
+          "hi": 0.0007,
+          "n_blocks": 352
+        },
+        "verdict": "cannot be told apart"
+      },
+      "dynamic": {
+        "mean": 0,
+        "game": {
+          "lo": -0.0007,
+          "hi": 0.0008,
+          "n_blocks": 2788
+        },
+        "week": {
+          "lo": -0.0007,
+          "hi": 0.0008,
+          "n_blocks": 187
+        },
+        "team_season": {
+          "lo": -0.0008,
+          "hi": 0.0008,
+          "n_blocks": 352
+        },
+        "verdict": "cannot be told apart"
+      }
+    }
+  }
+}
