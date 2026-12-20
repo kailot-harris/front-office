@@ -38,6 +38,30 @@ PARTICIPATION_ROLL_COLS <- c(
 # participation history strictly before the game (e.g. every team's first participation-era
 # game, or any team-game entirely before PARTICIPATION_MIN_SEASON).
 # ------------------------------------------------------------------------------------------
+# ------------------------------------------------------------------------------------------
+# read_participation_features(): the harness's only way to load CACHE_PARTICIPATION_FEATURES.
+# The file is not committed (NFL_analytics#450), so a fresh checkout does not have it. A
+# missing, unreadable or wrongly shaped file stops the run with the command that builds it:
+# the harness must never score the participation candidates with the features silently absent.
+# ------------------------------------------------------------------------------------------
+read_participation_features <- function(path = CACHE_PARTICIPATION_FEATURES) {
+  how <- "Build it first with: Rscript tools/participation_features.R (it downloads nflverse participation data, 2016 onward), then run this again."
+  if (!file.exists(path)) {
+    stop(sprintf("Participation features file not found: %s. It is not committed to the repo. %s", path, how),
+         call. = FALSE)
+  }
+  x <- tryCatch(readRDS(path), error = function(e) {
+    stop(sprintf("Participation features file cannot be read: %s (%s). %s", path, conditionMessage(e), how),
+         call. = FALSE)
+  })
+  if (!is.data.frame(x) || !all(c("team", "game_date") %in% names(x))) {
+    stop(sprintf("Participation features file is not a table with team and game_date columns: %s. %s", path, how),
+         call. = FALSE)
+  }
+  x$game_date <- as.Date(x$game_date)
+  x
+}
+
 attach_participation_asof <- function(games, part_features) {
   part_features <- part_features |> dplyr::arrange(team, game_date)
   by_team <- split(part_features, part_features$team)

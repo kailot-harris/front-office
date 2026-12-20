@@ -4,6 +4,7 @@ import { DefenseClient } from '@/components/defense/DefenseClient';
 import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
 import { HowToRead } from '@/components/HowToRead';
 import { DataStamp } from '@/components/DataStamp';
+import { DATA_SOURCES } from '@/lib/dataStamp';
 import { MethodologyLink } from '@/components/MethodologyNotes';
 
 export const metadata = {
@@ -21,10 +22,7 @@ export default function DefensePage() {
         <h1 className="text-3xl font-black tracking-tight text-white">
           <span className="text-fo-accent">NFL</span> Defense
         </h1>
-        <DataStamp
-          generatedAt={data?.generated_at}
-          source="nflverse (play-by-play, snap counts, player stats), Pro Football Reference charting"
-        />
+        <DataStamp generatedAt={data?.generated_at} source={DATA_SOURCES.defense} />
         <p className="text-slate-400 text-sm mt-1 max-w-3xl">
           Defense: pass rush and takeaways, coverage by corners and safeties, and what opponents did against each
           defense. <MethodologyLink href="/defense/methodology/" />

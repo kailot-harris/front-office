@@ -10,6 +10,7 @@ import { NFL_TEAMS_METADATA } from '@/lib/teams';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import { TeamFreshness } from '@/components/teamPage/TeamFreshness';
+import { LeaderSources } from '@/components/LeaderSources';
 import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
 import { PlayerName } from '@/components/playerDetail/PlayerName';
 import { DATA_SOURCES } from '@/lib/dataStamp';
@@ -340,6 +341,7 @@ function RosterSection({ roster, generatedAt }: { roster: NonNullable<TeamPageDa
               ))}
             </tbody>
           </table>
+          <LeaderSources sources={roster.leaders.map((l) => l.source)} className="mt-1 text-[11px] text-slate-500" />
         </div>
       ) : null}
       <p className="text-sm">

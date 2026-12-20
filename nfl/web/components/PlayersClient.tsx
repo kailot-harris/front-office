@@ -147,7 +147,7 @@ export default function PlayersClient({ initialQbs, dataGeneratedAt, qbScores = 
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-white">
             <span className="text-emerald-400">NFL</span> Quarterback Composite Ratings & Depth Chart
           </h1>
-          <DataStamp generatedAt={dataGeneratedAt ?? generatedAtOf(initialQbs)} source={DATA_SOURCES.nflverse} />
+          <DataStamp generatedAt={dataGeneratedAt ?? generatedAtOf(initialQbs)} source={DATA_SOURCES.players} />
           <p className="text-slate-400 text-sm mt-1 max-w-3xl">
             Quarterbacks: efficiency ratings and depth charts.{' '}
             <MethodologyLink href="/methodology/#quarterbacks" />
