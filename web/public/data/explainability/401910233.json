@@ -1,18 +1,18 @@
 {
   "schema_version": "1.0",
   "game_id": "401910233",
-  "generated_at": "2026-12-19T14:11:16Z",
+  "generated_at": "2026-12-20T07:21:31Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 9.56,
-    "predicted_home_win_prob": 0.7904,
-    "sigma_game": 11.8363,
+    "predicted_margin": 9.55,
+    "predicted_home_win_prob": 0.7902,
+    "sigma_game": 11.8345,
     "margin_waterfall": [
       {
         "key": "bottom_up",
         "label": "Bottom-up BPM",
-        "points": 2.13,
-        "detail": "35% BPM blend (OKC +8.93 vs MIA +2.83)"
+        "points": 2.14,
+        "detail": "35% BPM blend (OKC +8.98 vs MIA +2.88)"
       },
       {
         "key": "rapm",
@@ -24,13 +24,13 @@
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": 1.72,
-        "detail": "20% Shot/Fatigue blend (OKC +10.33 vs MIA +1.72)"
+        "detail": "20% Shot/Fatigue blend (OKC +10.38 vs MIA +1.77)"
       },
       {
         "key": "embeddings",
         "label": "Player embeddings",
         "points": 1.23,
-        "detail": "20% Embeddings blend (OKC +8.86 vs MIA +2.69)"
+        "detail": "20% Embeddings blend (OKC +8.91 vs MIA +2.74)"
       },
       {
         "key": "home_court",
@@ -43,12 +43,6 @@
         "label": "Schedule & travel",
         "points": 0.08,
         "detail": "MIA fatigue 0.08 minus OKC fatigue 0.00"
-      },
-      {
-        "key": "rounding",
-        "label": "Component rounding",
-        "points": 0.02,
-        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,

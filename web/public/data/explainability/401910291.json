@@ -1,18 +1,18 @@
 {
   "schema_version": "1.0",
   "game_id": "401910291",
-  "generated_at": "2026-12-19T14:11:16Z",
+  "generated_at": "2026-12-20T07:21:31Z",
   "data": {
     "projection_basis": "primary_ensemble",
     "predicted_margin": 3.63,
     "predicted_home_win_prob": 0.6193,
-    "sigma_game": 11.9534,
+    "sigma_game": 11.9562,
     "margin_waterfall": [
       {
         "key": "bottom_up",
         "label": "Bottom-up BPM",
         "points": -0.15,
-        "detail": "35% BPM blend (PHI +2.41 vs MIA +2.83)"
+        "detail": "35% BPM blend (PHI +2.46 vs MIA +2.88)"
       },
       {
         "key": "rapm",
@@ -23,14 +23,14 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": 0.51,
-        "detail": "20% Shot/Fatigue blend (PHI +4.25 vs MIA +1.72)"
+        "points": 0.5,
+        "detail": "20% Shot/Fatigue blend (PHI +4.29 vs MIA +1.77)"
       },
       {
         "key": "embeddings",
         "label": "Player embeddings",
         "points": -0.05,
-        "detail": "20% Embeddings blend (PHI +2.45 vs MIA +2.69)"
+        "detail": "20% Embeddings blend (PHI +2.50 vs MIA +2.74)"
       },
       {
         "key": "home_court",
@@ -43,6 +43,12 @@
         "label": "Schedule & travel",
         "points": 1.88,
         "detail": "MIA fatigue 1.88 minus PHI fatigue 0.00"
+      },
+      {
+        "key": "rounding",
+        "label": "Component rounding",
+        "points": 0.01,
+        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,
