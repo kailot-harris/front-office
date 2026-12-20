@@ -1,0 +1,734 @@
+{
+  "issue": 561,
+  "phase": "rules",
+  "skill": "stat-study v1.2",
+  "seed": 561,
+  "generated_at": "2026-12-18T13:31:35-0500",
+  "seasons": {
+    "fit": [2007, 2008, 2009, 2010, 2011, 2012, 2014, 2018, 2019, 2021, 2022, 2023, 2024],
+    "holdout": [2025, 2026],
+    "in_progress": 2027,
+    "dropped_by_rule": 2020,
+    "limited_crowds": 2021
+  },
+  "variants": {
+    "a": "fixed home term from the other fit seasons (reference, #559's a_shrunk)",
+    "b": "previous season's league home term",
+    "c_win": "league term, Elo-style update on wins",
+    "c_margin": "league term, Elo-style update on points margin",
+    "d_win": "per-team term, Elo-style update on wins",
+    "d_margin": "per-team term, Elo-style update on points margin",
+    "e_season": "per-team term from this season's earlier home and road games, shrunk by its reliability",
+    "e_prev": "per-team term from last season's home and road games, shrunk by the across-season r",
+    "f": "fixed league term plus rest-day difference, back-to-back flags and time zones crossed by the visitor"
+  },
+  "references": ["a", "b"],
+  "teams_named_before_results": ["DEN", "UTAH"],
+  "settings": {
+    "early_games": 20,
+    "grid_max_a": 41,
+    "grid_max_ha": 20,
+    "min_units": 30,
+    "rest_cap": 3,
+    "n_boot": 2000,
+    "logloss_clamp": 1e-06,
+    "k_grid_league_win": [0, 0.0001, 0.0002, 0.0005, 0.001, 0.002, 0.005, 0.01, 0.02, 0.05],
+    "k_grid_league_margin": [0, 5e-06, 1e-05, 0, 0, 0.0001, 0.0002, 0.0005, 0.001, 0.0025],
+    "k_grid_team_win": [0, 0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2],
+    "k_grid_team_margin": [0, 0, 0.0001, 0.0002, 0.0005, 0.001, 0.0025, 0.005, 0.01]
+  },
+  "games_by_set": [
+    {
+      "season": 2007,
+      "regular_all": 1207,
+      "regular_early": 313,
+      "regular_later": 894,
+      "postseason": 78
+    },
+    {
+      "season": 2008,
+      "regular_all": 1213,
+      "regular_early": 311,
+      "regular_later": 902,
+      "postseason": 83
+    },
+    {
+      "season": 2009,
+      "regular_all": 1228,
+      "regular_early": 309,
+      "regular_later": 919,
+      "postseason": 84
+    },
+    {
+      "season": 2010,
+      "regular_all": 1224,
+      "regular_early": 307,
+      "regular_later": 917,
+      "postseason": 82
+    },
+    {
+      "season": 2011,
+      "regular_all": 1218,
+      "regular_early": 312,
+      "regular_later": 906,
+      "postseason": 80
+    },
+    {
+      "season": 2012,
+      "regular_all": 986,
+      "regular_early": 308,
+      "regular_later": 678,
+      "postseason": 84
+    },
+    {
+      "season": 2014,
+      "regular_all": 1202,
+      "regular_early": 311,
+      "regular_later": 891,
+      "postseason": 86
+    },
+    {
+      "season": 2018,
+      "regular_all": 1211,
+      "regular_early": 311,
+      "regular_later": 900,
+      "postseason": 82
+    },
+    {
+      "season": 2019,
+      "regular_all": 1227,
+      "regular_early": 308,
+      "regular_later": 919,
+      "postseason": 81
+    },
+    {
+      "season": 2021,
+      "regular_all": 1080,
+      "regular_early": 311,
+      "regular_later": 769,
+      "postseason": 85
+    },
+    {
+      "season": 2022,
+      "regular_all": 1227,
+      "regular_early": 308,
+      "regular_later": 919,
+      "postseason": 87
+    },
+    {
+      "season": 2023,
+      "regular_all": 1224,
+      "regular_early": 307,
+      "regular_later": 917,
+      "postseason": 84
+    },
+    {
+      "season": 2024,
+      "regular_all": 1225,
+      "regular_early": 308,
+      "regular_later": 917,
+      "postseason": 82
+    }
+  ],
+  "games_by_set_total": {
+    "regular_all": 15472,
+    "regular_early": 4024,
+    "regular_later": 11448,
+    "postseason": 1078
+  },
+  "team_games_identical_to_559": [
+    {
+      "season": 2007,
+      "identical_to_559": true
+    },
+    {
+      "season": 2008,
+      "identical_to_559": true
+    },
+    {
+      "season": 2009,
+      "identical_to_559": true
+    },
+    {
+      "season": 2010,
+      "identical_to_559": true
+    },
+    {
+      "season": 2011,
+      "identical_to_559": true
+    },
+    {
+      "season": 2012,
+      "identical_to_559": true
+    },
+    {
+      "season": 2014,
+      "identical_to_559": true
+    },
+    {
+      "season": 2018,
+      "identical_to_559": true
+    },
+    {
+      "season": 2019,
+      "identical_to_559": true
+    },
+    {
+      "season": 2021,
+      "identical_to_559": true
+    },
+    {
+      "season": 2022,
+      "identical_to_559": true
+    },
+    {
+      "season": 2023,
+      "identical_to_559": true
+    },
+    {
+      "season": 2024,
+      "identical_to_559": true
+    }
+  ],
+  "schedule_fields": {
+    "rest_home": {
+      "1": 2403,
+      "2": 9308,
+      "3": 3761
+    },
+    "rest_away": {
+      "1": 4192,
+      "2": 8357,
+      "3": 2923
+    },
+    "tz_crossed_by_visitor": {
+      "0": 8538,
+      "1": 5442,
+      "2": 1121,
+      "3": 371
+    },
+    "back_to_back_home": 2403,
+    "back_to_back_away": 4192,
+    "time_zone_by_code": [
+      {
+        "code": "ATL",
+        "tz": -5
+      },
+      {
+        "code": "BKN",
+        "tz": -5
+      },
+      {
+        "code": "BOS",
+        "tz": -5
+      },
+      {
+        "code": "CHA",
+        "tz": -5
+      },
+      {
+        "code": "CHI",
+        "tz": -6
+      },
+      {
+        "code": "CLE",
+        "tz": -5
+      },
+      {
+        "code": "DAL",
+        "tz": -6
+      },
+      {
+        "code": "DEN",
+        "tz": -7
+      },
+      {
+        "code": "DET",
+        "tz": -5
+      },
+      {
+        "code": "GS",
+        "tz": -8
+      },
+      {
+        "code": "HOU",
+        "tz": -6
+      },
+      {
+        "code": "IND",
+        "tz": -5
+      },
+      {
+        "code": "LAC",
+        "tz": -8
+      },
+      {
+        "code": "LAL",
+        "tz": -8
+      },
+      {
+        "code": "MEM",
+        "tz": -6
+      },
+      {
+        "code": "MIA",
+        "tz": -5
+      },
+      {
+        "code": "MIL",
+        "tz": -6
+      },
+      {
+        "code": "MIN",
+        "tz": -6
+      },
+      {
+        "code": "NJ",
+        "tz": -5
+      },
+      {
+        "code": "NO",
+        "tz": -6
+      },
+      {
+        "code": "NY",
+        "tz": -5
+      },
+      {
+        "code": "OKC",
+        "tz": -6
+      },
+      {
+        "code": "ORL",
+        "tz": -5
+      },
+      {
+        "code": "PHI",
+        "tz": -5
+      },
+      {
+        "code": "PHX",
+        "tz": -7
+      },
+      {
+        "code": "POR",
+        "tz": -8
+      },
+      {
+        "code": "SA",
+        "tz": -6
+      },
+      {
+        "code": "SAC",
+        "tz": -8
+      },
+      {
+        "code": "SEA",
+        "tz": -8
+      },
+      {
+        "code": "TOR",
+        "tz": -5
+      },
+      {
+        "code": "UTAH",
+        "tz": -7
+      },
+      {
+        "code": "WSH",
+        "tz": -5
+      }
+    ],
+    "legacy_codes_placed": {
+      "NJ": "BKN",
+      "NJN": "BKN",
+      "SEA": "POR",
+      "NOK": "OKC"
+    },
+    "missing": "no venue field: games played at a neutral site (international games, the NBA Cup final) are counted at the listed home team's arena; offsets are standard time all season (Arizona's lack of daylight time is ignored); no flight or departure data"
+  },
+  "data_checks": {
+    "2007": {
+      "rows_in": 584903,
+      "games_by_season_type": {
+        "2": 1215,
+        "3": 79
+      },
+      "duplicate_rows_exact_dropped": 0,
+      "duplicate_keys_not_exact": 0,
+      "na_game_date": 0,
+      "na_period_number": 0,
+      "na_home_score": 0,
+      "na_away_score": 0,
+      "na_clock_display_value": 0,
+      "na_team_id_on_action_plays": 2338,
+      "regular_games": 1215,
+      "post_games": 79,
+      "regular_games_bad_any": 7,
+      "post_games_bad_any": 1,
+      "bad_regular_games_listed": "261117024 2006-11-17 CHI@SA; 270107016 2007-01-07 HOU@MIN; 270310001 2007-03-10 MIN@ATL; 270311005 2007-03-11 IND@CLE; 270321001 2007-03-21 MIA@ATL; 270323009 2007-03-23 WSH@GS; 270401011 2007-04-01 SA@IND",
+      "non_league_games_dropped": "270218032 WEST v EAST",
+      "league_teams": 30,
+      "tied_finals": 0,
+      "regular_games_kept": 1207,
+      "post_games_kept": 78,
+      "ot_games_kept": 89,
+      "season": 2007,
+      "source": "../fourth-quarter-556/cache/q4/pbp_2007.rds",
+      "md5": "8e8ea6dcf9dec0f7e3f50c018dae28d4"
+    },
+    "2008": {
+      "rows_in": 581843,
+      "games_by_season_type": {
+        "2": 1218,
+        "3": 84
+      },
+      "duplicate_rows_exact_dropped": 0,
+      "duplicate_keys_not_exact": 0,
+      "na_game_date": 0,
+      "na_period_number": 0,
+      "na_home_score": 0,
+      "na_away_score": 0,
+      "na_clock_display_value": 0,
+      "na_team_id_on_action_plays": 2286,
+      "regular_games": 1218,
+      "post_games": 84,
+      "regular_games_bad_any": 4,
+      "post_games_bad_any": 1,
+      "bad_regular_games_listed": "280102030 2008-01-02 CHI@CHA; 280213028 2008-02-13 NJ@TOR; 280220009 2008-02-20 BOS@GS; 280401024 2008-04-01 GS@SA",
+      "non_league_games_dropped": "280217032 WEST v EAST",
+      "league_teams": 30,
+      "tied_finals": 0,
+      "regular_games_kept": 1213,
+      "post_games_kept": 83,
+      "ot_games_kept": 65,
+      "season": 2008,
+      "source": "../fourth-quarter-556/cache/q4/pbp_2008.rds",
+      "md5": "e0fe568869cc525466bd0238c729a6d0"
+    },
+    "2009": {
+      "rows_in": 582144,
+      "games_by_season_type": {
+        "2": 1229,
+        "3": 84
+      },
+      "duplicate_rows_exact_dropped": 0,
+      "duplicate_keys_not_exact": 0,
+      "na_game_date": 0,
+      "na_period_number": 0,
+      "na_home_score": 0,
+      "na_away_score": 0,
+      "na_clock_display_value": 0,
+      "na_team_id_on_action_plays": 2277,
+      "regular_games": 1229,
+      "post_games": 84,
+      "regular_games_bad_any": 0,
+      "post_games_bad_any": 0,
+      "bad_regular_games_listed": "",
+      "non_league_games_dropped": "290215032 WEST v EAST",
+      "league_teams": 30,
+      "tied_finals": 0,
+      "regular_games_kept": 1228,
+      "post_games_kept": 84,
+      "ot_games_kept": 77,
+      "season": 2009,
+      "source": "../fourth-quarter-556/cache/q4/pbp_2009.rds",
+      "md5": "9278b038ade80362f7428997b3298cc4"
+    },
+    "2010": {
+      "rows_in": 583489,
+      "games_by_season_type": {
+        "2": 1226,
+        "3": 82
+      },
+      "duplicate_rows_exact_dropped": 0,
+      "duplicate_keys_not_exact": 0,
+      "na_game_date": 0,
+      "na_period_number": 0,
+      "na_home_score": 0,
+      "na_away_score": 0,
+      "na_clock_display_value": 0,
+      "na_team_id_on_action_plays": 2292,
+      "regular_games": 1226,
+      "post_games": 82,
+      "regular_games_bad_any": 1,
+      "post_games_bad_any": 0,
+      "bad_regular_games_listed": "291031018 2009-10-31 PHI@NY",
+      "non_league_games_dropped": "300214032 WEST v EAST",
+      "league_teams": 30,
+      "tied_finals": 0,
+      "regular_games_kept": 1224,
+      "post_games_kept": 82,
+      "ot_games_kept": 72,
+      "season": 2010,
+      "source": "../fourth-quarter-556/cache/q4/pbp_2010.rds",
+      "md5": "e08f28ad409da228b4ae38bfa254e510"
+    },
+    "2011": {
+      "rows_in": 583384,
+      "games_by_season_type": {
+        "2": 1227,
+        "3": 80
+      },
+      "duplicate_rows_exact_dropped": 0,
+      "duplicate_keys_not_exact": 0,
+      "na_game_date": 0,
+      "na_period_number": 0,
+      "na_home_score": 0,
+      "na_away_score": 0,
+      "na_clock_display_value": 0,
+      "na_team_id_on_action_plays": 2244,
+      "regular_games": 1227,
+      "post_games": 80,
+      "regular_games_bad_any": 8,
+      "post_games_bad_any": 0,
+      "bad_regular_games_listed": "301121023 2010-11-21 NO@SAC; 301122009 2010-11-22 DEN@GS; 301122010 2010-11-22 PHX@HOU; 301122014 2010-11-22 IND@MIA; 301122024 2010-11-22 ORL@SA; 301122025 2010-11-22 MIN@OKC; 301122026 2010-11-22 SAC@UTAH; 310412022 2011-04-12 MEM@POR",
+      "non_league_games_dropped": "310220032 WEST v EAST",
+      "league_teams": 30,
+      "tied_finals": 0,
+      "regular_games_kept": 1218,
+      "post_games_kept": 80,
+      "ot_games_kept": 87,
+      "season": 2011,
+      "source": "../fourth-quarter-556/cache/q4/pbp_2011.rds",
+      "md5": "5170f6be0e5a29df16a142a01662d587"
+    },
+    "2012": {
+      "rows_in": 476417,
+      "games_by_season_type": {
+        "2": 991,
+        "3": 84
+      },
+      "duplicate_rows_exact_dropped": 0,
+      "duplicate_keys_not_exact": 0,
+      "na_game_date": 0,
+      "na_period_number": 0,
+      "na_home_score": 0,
+      "na_away_score": 0,
+      "na_clock_display_value": 0,
+      "na_team_id_on_action_plays": 1838,
+      "regular_games": 991,
+      "post_games": 84,
+      "regular_games_bad_any": 4,
+      "post_games_bad_any": 0,
+      "bad_regular_games_listed": "311226027 2011-12-26 NJ@WSH; 320229007 2012-02-29 POR@DEN; 320229024 2012-02-29 CHI@SA; 320229029 2012-02-29 DAL@MEM",
+      "non_league_games_dropped": "320226031 EAST v WEST",
+      "league_teams": 30,
+      "tied_finals": 0,
+      "regular_games_kept": 986,
+      "post_games_kept": 84,
+      "ot_games_kept": 69,
+      "season": 2012,
+      "source": "../fourth-quarter-556/cache/q4/pbp_2012.rds",
+      "md5": "baf8ca5ee61465f2571549a52f363c26"
+    },
+    "2014": {
+      "rows_in": 591570,
+      "games_by_season_type": {
+        "2": 1226,
+        "3": 89
+      },
+      "duplicate_rows_exact_dropped": 0,
+      "duplicate_keys_not_exact": 0,
+      "na_game_date": 0,
+      "na_period_number": 0,
+      "na_home_score": 0,
+      "na_away_score": 0,
+      "na_clock_display_value": 0,
+      "na_team_id_on_action_plays": 2227,
+      "regular_games": 1226,
+      "post_games": 89,
+      "regular_games_bad_any": 23,
+      "post_games_bad_any": 3,
+      "bad_regular_games_listed": "400488887 2013-10-30 OKC@UTAH; 400488923 2013-11-04 HOU@LAC; 400488942 2013-11-06 DAL@OKC; 400488951 2013-11-08 OKC@DET; 400489061 2013-11-23 PHI@IND; 400489062 2013-11-23 NY@WSH; 400489110 2013-11-29 NO@PHI; 400489190 2013-12-10 PHX@LAL; 400489276 2013-12-21 DEN@LAC; 400489404 2014-01-10 WSH@IND; 400489435 2014-01-14 NY@CHA; 400489451 2014-01-16 NY@IND; 400489456 2014-01-17 MIA@PHI; 400489466 2014-01-18 MIA@CHA; 400489717 2014-02-24 LAC@NO; 400489731 2014-02-26 CLE@OKC; 400489748 2014-03-01 WSH@PHI; 400489849 2014-03-14 DEN@MIA; 400490012 2014-04-04 OKC@HOU; 400490014 2014-04-04 SAC@GS; 400490039 2014-04-09 BOS@ATL; 400490073 2014-04-13 OKC@IND; 400490080 2014-04-14 CHA@ATL",
+      "non_league_games_dropped": "400517994 WEST v EAST",
+      "league_teams": 30,
+      "tied_finals": 0,
+      "regular_games_kept": 1202,
+      "post_games_kept": 86,
+      "ot_games_kept": 86,
+      "season": 2014,
+      "source": "../fourth-quarter-556/cache/q4/pbp_2014.rds",
+      "md5": "0812852cc3438e2fd5202be2cb1e01c9"
+    },
+    "2018": {
+      "rows_in": 601641,
+      "games_by_season_type": {
+        "2": 1228,
+        "3": 82
+      },
+      "duplicate_rows_exact_dropped": 0,
+      "duplicate_keys_not_exact": 0,
+      "na_game_date": 0,
+      "na_period_number": 0,
+      "na_home_score": 0,
+      "na_away_score": 0,
+      "na_clock_display_value": 0,
+      "na_team_id_on_action_plays": 108,
+      "regular_games": 1228,
+      "post_games": 82,
+      "regular_games_bad_any": 15,
+      "post_games_bad_any": 0,
+      "bad_regular_games_listed": "400974769 2017-10-19 CHI@TOR; 400974772 2017-10-20 BOS@PHI; 400974777 2017-10-20 LAL@PHX; 400974793 2017-10-23 ATL@MIA; 400974828 2017-10-28 CLE@NO; 400975008 2017-11-22 BOS@MIA; 400975026 2017-11-24 NO@PHX; 400975166 2017-12-14 LAL@CLE; 400975223 2017-12-22 NO@ORL; 400975250 2017-12-26 MEM@PHX; 400975328 2018-01-06 CLE@ORL; 400975463 2018-01-26 LAL@CHI; 400975614 2018-02-22 NY@ORL; 400975746 2018-03-11 CLE@LAL; 400975760 2018-03-13 CLE@PHX",
+      "non_league_games_dropped": "401001760 STE v LEB; 401018033 USA v WORLD",
+      "league_teams": 30,
+      "tied_finals": 0,
+      "regular_games_kept": 1211,
+      "post_games_kept": 82,
+      "ot_games_kept": 64,
+      "season": 2018,
+      "source": "../fourth-quarter-556/cache/q4/pbp_2018.rds",
+      "md5": "0529b6e662a094d4eb82a7a7acf8a6b3"
+    },
+    "2019": {
+      "rows_in": 626302,
+      "games_by_season_type": {
+        "2": 1232,
+        "3": 82
+      },
+      "duplicate_rows_exact_dropped": 0,
+      "duplicate_keys_not_exact": 0,
+      "na_game_date": 0,
+      "na_period_number": 0,
+      "na_home_score": 0,
+      "na_away_score": 0,
+      "na_clock_display_value": 0,
+      "na_team_id_on_action_plays": 129,
+      "regular_games": 1232,
+      "post_games": 82,
+      "regular_games_bad_any": 3,
+      "post_games_bad_any": 1,
+      "bad_regular_games_listed": "401070968 2018-11-25 PHX@DET; 401071226 2019-01-01 DET@MIL; 401071626 2019-03-04 ATL@MIA",
+      "non_league_games_dropped": "401098037 GIA v LEB; 401098038 USA v WORLD",
+      "league_teams": 30,
+      "tied_finals": 0,
+      "regular_games_kept": 1227,
+      "post_games_kept": 81,
+      "ot_games_kept": 71,
+      "season": 2019,
+      "source": "../fourth-quarter-556/cache/q4/pbp_2019.rds",
+      "md5": "07b60c1e2a0bc785d9b464ffb5833a70"
+    },
+    "2021": {
+      "rows_in": 545461,
+      "games_by_season_type": {
+        "2": 1081,
+        "3": 85,
+        "5": 6
+      },
+      "duplicate_rows_exact_dropped": 0,
+      "duplicate_keys_not_exact": 0,
+      "na_game_date": 0,
+      "na_period_number": 0,
+      "na_home_score": 0,
+      "na_away_score": 0,
+      "na_clock_display_value": 0,
+      "na_team_id_on_action_plays": 112,
+      "regular_games": 1081,
+      "post_games": 85,
+      "regular_games_bad_any": 0,
+      "post_games_bad_any": 0,
+      "bad_regular_games_listed": "",
+      "non_league_games_dropped": "401306581 DUR v LEB",
+      "league_teams": 30,
+      "tied_finals": 0,
+      "regular_games_kept": 1080,
+      "post_games_kept": 85,
+      "ot_games_kept": 59,
+      "season": 2021,
+      "source": "../fourth-quarter-556/cache/q4/pbp_2021.rds",
+      "md5": "a52b9b7db47aac4216239444ab9585b1"
+    },
+    "2022": {
+      "rows_in": 617779,
+      "games_by_season_type": {
+        "2": 1231,
+        "3": 87,
+        "5": 6
+      },
+      "duplicate_rows_exact_dropped": 0,
+      "duplicate_keys_not_exact": 0,
+      "na_game_date": 0,
+      "na_period_number": 0,
+      "na_home_score": 0,
+      "na_away_score": 0,
+      "na_clock_display_value": 0,
+      "na_team_id_on_action_plays": 60,
+      "regular_games": 1231,
+      "post_games": 87,
+      "regular_games_bad_any": 3,
+      "post_games_bad_any": 0,
+      "bad_regular_games_listed": "401359840 2021-10-20 OKC@UTAH; 401360093 2021-11-24 CHA@ORL; 401360543 2022-01-26 LAC@ORL",
+      "non_league_games_dropped": "401410564 LEB v DUR",
+      "league_teams": 30,
+      "tied_finals": 0,
+      "regular_games_kept": 1227,
+      "post_games_kept": 87,
+      "ot_games_kept": 59,
+      "season": 2022,
+      "source": "../fourth-quarter-556/cache/q4/pbp_2022.rds",
+      "md5": "d6ebb38ea237567aff7acb611d5f56f6"
+    },
+    "2023": {
+      "rows_in": 620855,
+      "games_by_season_type": {
+        "2": 1231,
+        "3": 84,
+        "5": 6
+      },
+      "duplicate_rows_exact_dropped": 0,
+      "duplicate_keys_not_exact": 0,
+      "na_game_date": 0,
+      "na_period_number": 0,
+      "na_home_score": 0,
+      "na_away_score": 0,
+      "na_clock_display_value": 0,
+      "na_team_id_on_action_plays": 81,
+      "regular_games": 1231,
+      "post_games": 84,
+      "regular_games_bad_any": 6,
+      "post_games_bad_any": 0,
+      "bad_regular_games_listed": "401468281 2022-11-04 LAC@SA; 401468511 2022-12-05 PHI@HOU; 401468786 2023-01-12 CLE@POR; 401469046 2023-02-23 SA@DAL; 401469149 2023-03-09 UTAH@ORL; 401469200 2023-03-16 IND@MIL",
+      "non_league_games_dropped": "401524696 LEB v GIA",
+      "league_teams": 30,
+      "tied_finals": 0,
+      "regular_games_kept": 1224,
+      "post_games_kept": 84,
+      "ot_games_kept": 82,
+      "season": 2023,
+      "source": "../fourth-quarter-556/cache/q4/pbp_2023.rds",
+      "md5": "381f724a7e546ad3e7e14e991bfa2d9e"
+    },
+    "2024": {
+      "rows_in": 614447,
+      "games_by_season_type": {
+        "2": 1232,
+        "3": 82,
+        "5": 6
+      },
+      "duplicate_rows_exact_dropped": 0,
+      "duplicate_keys_not_exact": 0,
+      "na_game_date": 0,
+      "na_period_number": 0,
+      "na_home_score": 0,
+      "na_away_score": 0,
+      "na_clock_display_value": 0,
+      "na_team_id_on_action_plays": 1221,
+      "regular_games": 1232,
+      "post_games": 82,
+      "regular_games_bad_any": 6,
+      "post_games_bad_any": 0,
+      "bad_regular_games_listed": "401584717 2023-10-28 MEM@WSH; 401585387 2024-02-11 BOS@MIA; 401585411 2024-02-14 HOU@MEM; 401585412 2024-02-14 WSH@NO; 401585413 2024-02-14 SA@DAL; 401616465 2023-12-06 CHA@CHI",
+      "non_league_games_dropped": "401623259 EAST v WEST",
+      "league_teams": 30,
+      "tied_finals": 0,
+      "regular_games_kept": 1225,
+      "post_games_kept": 82,
+      "ot_games_kept": 62,
+      "season": 2024,
+      "source": "../fourth-quarter-556/cache/q4/pbp_2024.rds",
+      "md5": "3ce76b3f17b9de86159486f9e3a7f4b6"
+    }
+  },
+  "runtime_secs": 290.6612
+}
