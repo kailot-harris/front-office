@@ -44,6 +44,22 @@ source("variant_comparison.R")
 if (!exists("log_warn", mode = "function")) source("logging_utils.R")
 if (!exists("build_game_details", mode = "function")) source("tools/game_details_builder.R")
 
+# Team standard scores (front-office#479, NFL_analytics#436) are attached in
+# sections 2 and 4 below, so their functions must be loaded before the export
+# runs. Until NFL_analytics#458 this file was sourced only near the end of the
+# run, behind `if (exists(...))` guards, so both steps were skipped silently on
+# every pipeline run. A missing file is an error, not a skip.
+local({
+  roots <- unique(c(if (exists("PROJECT_DIR")) PROJECT_DIR, getwd()))
+  for (nm in c("standard_scores.R", "team_standard_scores.R")) {
+    f <- file.path(roots, "R", nm)
+    f <- f[file.exists(f)]
+    if (!length(f)) stop("export_web_datasets.R: cannot find R/", nm, call. = FALSE)
+    if (nm == "standard_scores.R" && exists("standard_scores", mode = "function")) next
+    sys.source(f[1], envir = globalenv())
+  }
+})
+
 # .build_pred_block_classification() lives in classification_metrics.R (sourced above) so
 # tools/refresh_live_results.R can rebuild the same blocks without dplyr (NFL_analytics#392).
 
@@ -445,9 +461,12 @@ run_export_web_datasets <- function() {
     total_teams  = length(standings_list),
     teams        = standings_list
   )
-  if (exists("attach_standings_standard_scores")) {
-    standings_data <- attach_standings_standard_scores(standings_data)
-  }
+  # A failure leaves the file without the fields and says so loudly (NFL_analytics#458).
+  standings_data <- tryCatch(attach_standings_standard_scores(standings_data), error = function(e) {
+    log_warn(sprintf("[TEAM STANDARD SCORES] standings_projections.json: fields not added (%s)", conditionMessage(e)),
+             script = "export_web_datasets")
+    standings_data
+  })
   write_json_clean(standings_data, "standings_projections.json")
 
   # ------------------------------------------------------------------------------
@@ -793,8 +812,14 @@ run_export_web_datasets <- function() {
       team_epa_list[[length(team_epa_list) + 1]] <- epa_obj
     }
   }
-  if (exists("attach_team_epa_standard_scores")) {
-    ep_ss <- attach_team_epa_standard_scores(team_epa_list, CURRENT_SEASON)
+  # A failure leaves team_epa_profiles.json without the fields, does not
+  # rewrite the sidecar, and says so loudly (NFL_analytics#458).
+  ep_ss <- tryCatch(attach_team_epa_standard_scores(team_epa_list, CURRENT_SEASON), error = function(e) {
+    log_warn(sprintf("[TEAM STANDARD SCORES] team_epa_profiles.json: fields and sidecar not written (%s)", conditionMessage(e)),
+             script = "export_web_datasets")
+    NULL
+  })
+  if (!is.null(ep_ss)) {
     team_epa_list <- ep_ss$rows
     write_json_clean(ep_ss$block, "team_epa_profiles.standard_scores.json")
   }
@@ -1040,13 +1065,12 @@ run_export_web_datasets <- function() {
   # written; existing keys are never changed. A failure leaves the file as written.
   local({
     f <- file.path(unique(c(if (exists("PROJECT_DIR")) PROJECT_DIR, getwd())), "R", "players_standard_scores.R")
-    ft <- file.path(unique(c(if (exists("PROJECT_DIR")) PROJECT_DIR, getwd())), "R", "team_standard_scores.R")
-    if (length(ft) && file.exists(ft[1])) source(ft[1], local = FALSE)
     f <- f[file.exists(f)]
     if (length(f)) {
       sys.source(f[1], envir = globalenv())
       ps_attach_published("qb_profiles", file.path(WEB_DATA_DIR, "player_qb_profiles.json"))
-    } else message(">>> [STANDARD SCORES] R/players_standard_scores.R not found; fields not added")
+    } else log_warn("[STANDARD SCORES] R/players_standard_scores.R not found; player_qb_profiles.json fields not added",
+                    script = "export_web_datasets")
   })
 
   # ------------------------------------------------------------------------------
