@@ -1,0 +1,680 @@
+{
+  "issue": 570,
+  "note": "added after the holdout was scored; decides nothing",
+  "n_boot": 2000,
+  "brier_pairs": [
+    {
+      "set": "fit_loso_regular_all",
+      "block": "season_week",
+      "blocks": 173,
+      "variant": "rest",
+      "games": 8396,
+      "brier_diff": -0.0013,
+      "lo": -0.002,
+      "hi": -0.0006,
+      "_row": "season_week.1"
+    },
+    {
+      "set": "fit_loso_regular_all",
+      "block": "season_week",
+      "blocks": 173,
+      "variant": "travel",
+      "games": 8396,
+      "brier_diff": -0.0001,
+      "lo": -0.0004,
+      "hi": 0.0002,
+      "_row": "season_week.2"
+    },
+    {
+      "set": "fit_loso_regular_all",
+      "block": "season_week",
+      "blocks": 173,
+      "variant": "both",
+      "games": 8396,
+      "brier_diff": -0.0014,
+      "lo": -0.0021,
+      "hi": -0.0006,
+      "_row": "season_week.3"
+    },
+    {
+      "set": "fit_loso_regular_all",
+      "block": "season_week",
+      "blocks": 173,
+      "variant": "prod_own",
+      "games": 8396,
+      "brier_diff": -0.0012,
+      "lo": -0.0018,
+      "hi": -0.0006,
+      "_row": "season_week.4"
+    },
+    {
+      "set": "fit_loso_regular_all",
+      "block": "season_week",
+      "blocks": 173,
+      "variant": "prod_addon",
+      "games": 8396,
+      "brier_diff": -0.0011,
+      "lo": -0.0017,
+      "hi": -0.0004,
+      "_row": "season_week.5"
+    },
+    {
+      "set": "fit_loso_regular_all",
+      "block": "season_week",
+      "blocks": 173,
+      "variant": "prod_scaled",
+      "games": 8396,
+      "brier_diff": -0.0012,
+      "lo": -0.0018,
+      "hi": -0.0005,
+      "_row": "season_week.6"
+    },
+    {
+      "set": "fit_loso_regular_all",
+      "block": "season_week",
+      "blocks": 173,
+      "variant": "prod_refit",
+      "games": 8396,
+      "brier_diff": -0.0013,
+      "lo": -0.002,
+      "hi": -0.0006,
+      "_row": "season_week.7"
+    },
+    {
+      "set": "fit_loso_regular_all",
+      "block": "home_team_season",
+      "blocks": 210,
+      "variant": "rest",
+      "games": 8396,
+      "brier_diff": -0.0013,
+      "lo": -0.0021,
+      "hi": -0.0005,
+      "_row": "home_team_season.1"
+    },
+    {
+      "set": "fit_loso_regular_all",
+      "block": "home_team_season",
+      "blocks": 210,
+      "variant": "travel",
+      "games": 8396,
+      "brier_diff": -0.0001,
+      "lo": -0.0004,
+      "hi": 0.0003,
+      "_row": "home_team_season.2"
+    },
+    {
+      "set": "fit_loso_regular_all",
+      "block": "home_team_season",
+      "blocks": 210,
+      "variant": "both",
+      "games": 8396,
+      "brier_diff": -0.0014,
+      "lo": -0.0023,
+      "hi": -0.0004,
+      "_row": "home_team_season.3"
+    },
+    {
+      "set": "fit_loso_regular_all",
+      "block": "home_team_season",
+      "blocks": 210,
+      "variant": "prod_own",
+      "games": 8396,
+      "brier_diff": -0.0012,
+      "lo": -0.0019,
+      "hi": -0.0005,
+      "_row": "home_team_season.4"
+    },
+    {
+      "set": "fit_loso_regular_all",
+      "block": "home_team_season",
+      "blocks": 210,
+      "variant": "prod_addon",
+      "games": 8396,
+      "brier_diff": -0.0011,
+      "lo": -0.0018,
+      "hi": -0.0003,
+      "_row": "home_team_season.5"
+    },
+    {
+      "set": "fit_loso_regular_all",
+      "block": "home_team_season",
+      "blocks": 210,
+      "variant": "prod_scaled",
+      "games": 8396,
+      "brier_diff": -0.0012,
+      "lo": -0.0019,
+      "hi": -0.0004,
+      "_row": "home_team_season.6"
+    },
+    {
+      "set": "fit_loso_regular_all",
+      "block": "home_team_season",
+      "blocks": 210,
+      "variant": "prod_refit",
+      "games": 8396,
+      "brier_diff": -0.0013,
+      "lo": -0.0021,
+      "hi": -0.0005,
+      "_row": "home_team_season.7"
+    },
+    {
+      "set": "holdout_regular_all",
+      "block": "season_week",
+      "blocks": 50,
+      "variant": "rest",
+      "games": 2458,
+      "brier_diff": -0.0005,
+      "lo": -0.0017,
+      "hi": 0.0009,
+      "_row": "season_week.11"
+    },
+    {
+      "set": "holdout_regular_all",
+      "block": "season_week",
+      "blocks": 50,
+      "variant": "travel",
+      "games": 2458,
+      "brier_diff": 0.0002,
+      "lo": -0.0004,
+      "hi": 0.0007,
+      "_row": "season_week.21"
+    },
+    {
+      "set": "holdout_regular_all",
+      "block": "season_week",
+      "blocks": 50,
+      "variant": "both",
+      "games": 2458,
+      "brier_diff": -0.0004,
+      "lo": -0.0016,
+      "hi": 0.001,
+      "_row": "season_week.31"
+    },
+    {
+      "set": "holdout_regular_all",
+      "block": "season_week",
+      "blocks": 50,
+      "variant": "prod_own",
+      "games": 2458,
+      "brier_diff": -0.0006,
+      "lo": -0.0019,
+      "hi": 0.0005,
+      "_row": "season_week.41"
+    },
+    {
+      "set": "holdout_regular_all",
+      "block": "season_week",
+      "blocks": 50,
+      "variant": "prod_addon",
+      "games": 2458,
+      "brier_diff": -0.0002,
+      "lo": -0.0016,
+      "hi": 0.001,
+      "_row": "season_week.51"
+    },
+    {
+      "set": "holdout_regular_all",
+      "block": "season_week",
+      "blocks": 50,
+      "variant": "prod_scaled",
+      "games": 2458,
+      "brier_diff": -0.0006,
+      "lo": -0.0019,
+      "hi": 0.0005,
+      "_row": "season_week.61"
+    },
+    {
+      "set": "holdout_regular_all",
+      "block": "season_week",
+      "blocks": 50,
+      "variant": "prod_refit",
+      "games": 2458,
+      "brier_diff": -0.0004,
+      "lo": -0.0018,
+      "hi": 0.0011,
+      "_row": "season_week.71"
+    },
+    {
+      "set": "holdout_regular_all",
+      "block": "home_team_season",
+      "blocks": 60,
+      "variant": "rest",
+      "games": 2458,
+      "brier_diff": -0.0005,
+      "lo": -0.0017,
+      "hi": 0.0007,
+      "_row": "home_team_season.11"
+    },
+    {
+      "set": "holdout_regular_all",
+      "block": "home_team_season",
+      "blocks": 60,
+      "variant": "travel",
+      "games": 2458,
+      "brier_diff": 0.0002,
+      "lo": -0.0004,
+      "hi": 0.0007,
+      "_row": "home_team_season.21"
+    },
+    {
+      "set": "holdout_regular_all",
+      "block": "home_team_season",
+      "blocks": 60,
+      "variant": "both",
+      "games": 2458,
+      "brier_diff": -0.0004,
+      "lo": -0.0018,
+      "hi": 0.0011,
+      "_row": "home_team_season.31"
+    },
+    {
+      "set": "holdout_regular_all",
+      "block": "home_team_season",
+      "blocks": 60,
+      "variant": "prod_own",
+      "games": 2458,
+      "brier_diff": -0.0006,
+      "lo": -0.0021,
+      "hi": 0.0009,
+      "_row": "home_team_season.41"
+    },
+    {
+      "set": "holdout_regular_all",
+      "block": "home_team_season",
+      "blocks": 60,
+      "variant": "prod_addon",
+      "games": 2458,
+      "brier_diff": -0.0002,
+      "lo": -0.0017,
+      "hi": 0.0014,
+      "_row": "home_team_season.51"
+    },
+    {
+      "set": "holdout_regular_all",
+      "block": "home_team_season",
+      "blocks": 60,
+      "variant": "prod_scaled",
+      "games": 2458,
+      "brier_diff": -0.0006,
+      "lo": -0.0021,
+      "hi": 0.001,
+      "_row": "home_team_season.61"
+    },
+    {
+      "set": "holdout_regular_all",
+      "block": "home_team_season",
+      "blocks": 60,
+      "variant": "prod_refit",
+      "games": 2458,
+      "brier_diff": -0.0004,
+      "lo": -0.002,
+      "hi": 0.0017,
+      "_row": "home_team_season.71"
+    }
+  ],
+  "lambda_second_path": {
+    "games": 8396,
+    "lambda_normal_equations_from_csv": 1.053,
+    "binned": [
+      {
+        "bin": "(-Inf,-0.005]",
+        "games": 2149,
+        "mean_S": -0.8511,
+        "mean_adjusted_margin": -0.9759
+      },
+      {
+        "bin": "(-0.005,0.995]",
+        "games": 4316,
+        "mean_S": 0.3163,
+        "mean_adjusted_margin": -0.2646
+      },
+      {
+        "bin": "(0.995,2]",
+        "games": 1217,
+        "mean_S": 1.6138,
+        "mean_adjusted_margin": 0.9982
+      },
+      {
+        "bin": "(2,3]",
+        "games": 664,
+        "mean_S": 2.2066,
+        "mean_adjusted_margin": 2.7207
+      },
+      {
+        "bin": "(3, Inf]",
+        "games": 50,
+        "mean_S": 4.3536,
+        "mean_adjusted_margin": 4.36
+      }
+    ],
+    "lambda_from_five_bins": 1.0231
+  },
+  "toronto_extended": {
+    "games_left_out": 82,
+    "games": 8314,
+    "lambda": 1.0184,
+    "lambda_game": [0.7571, 1.287]
+  },
+  "handcheck_box": [
+    {
+      "row": 1,
+      "season": 2018,
+      "team": "PHI",
+      "in_box": false,
+      "box_prev": null,
+      "box_rest": null,
+      "study_rest": 1,
+      "agree": null
+    },
+    {
+      "row": 2,
+      "season": 2014,
+      "team": "GS",
+      "in_box": false,
+      "box_prev": null,
+      "box_rest": null,
+      "study_rest": 1,
+      "agree": null
+    },
+    {
+      "row": 3,
+      "season": 2018,
+      "team": "NO",
+      "in_box": false,
+      "box_prev": null,
+      "box_rest": null,
+      "study_rest": 1,
+      "agree": null
+    },
+    {
+      "row": 4,
+      "season": 2019,
+      "team": "LAC",
+      "in_box": true,
+      "box_prev": "2018-12-29",
+      "box_rest": 2,
+      "study_rest": 2,
+      "agree": true
+    },
+    {
+      "row": 5,
+      "season": 2022,
+      "team": "GS",
+      "in_box": true,
+      "box_prev": "2022-03-07",
+      "box_rest": 0,
+      "study_rest": 0,
+      "agree": true
+    },
+    {
+      "row": 6,
+      "season": 2021,
+      "team": "DEN",
+      "in_box": true,
+      "box_prev": "2021-02-10",
+      "box_rest": 1,
+      "study_rest": 1,
+      "agree": true
+    },
+    {
+      "row": 7,
+      "season": 2014,
+      "team": "OKC",
+      "in_box": false,
+      "box_prev": null,
+      "box_rest": null,
+      "study_rest": 2,
+      "agree": null
+    },
+    {
+      "row": 8,
+      "season": 2023,
+      "team": "LAL",
+      "in_box": true,
+      "box_prev": "2023-03-03",
+      "box_rest": 1,
+      "study_rest": 1,
+      "agree": true
+    },
+    {
+      "row": 9,
+      "season": 2023,
+      "team": "DET",
+      "in_box": true,
+      "box_prev": "2023-02-03",
+      "box_rest": 0,
+      "study_rest": 0,
+      "agree": true
+    },
+    {
+      "row": 10,
+      "season": 2014,
+      "team": "ORL",
+      "in_box": false,
+      "box_prev": null,
+      "box_rest": null,
+      "study_rest": 0,
+      "agree": null
+    },
+    {
+      "row": 11,
+      "season": 2018,
+      "team": "IND",
+      "in_box": false,
+      "box_prev": null,
+      "box_rest": null,
+      "study_rest": 1,
+      "agree": null
+    },
+    {
+      "row": 12,
+      "season": 2018,
+      "team": "TOR",
+      "in_box": false,
+      "box_prev": null,
+      "box_rest": null,
+      "study_rest": 2,
+      "agree": null
+    },
+    {
+      "row": 13,
+      "season": 2023,
+      "team": "DEN",
+      "in_box": true,
+      "box_prev": "2023-02-25",
+      "box_rest": 0,
+      "study_rest": 0,
+      "agree": true
+    },
+    {
+      "row": 14,
+      "season": 2014,
+      "team": "PHI",
+      "in_box": false,
+      "box_prev": null,
+      "box_rest": null,
+      "study_rest": 0,
+      "agree": null
+    },
+    {
+      "row": 15,
+      "season": 2014,
+      "team": "UTAH",
+      "in_box": false,
+      "box_prev": null,
+      "box_rest": null,
+      "study_rest": 0,
+      "agree": null
+    },
+    {
+      "row": 16,
+      "season": 2018,
+      "team": "IND",
+      "in_box": false,
+      "box_prev": null,
+      "box_rest": null,
+      "study_rest": 2,
+      "agree": null
+    },
+    {
+      "row": 17,
+      "season": 2023,
+      "team": "DEN",
+      "in_box": true,
+      "box_prev": "2023-06-07",
+      "box_rest": 1,
+      "study_rest": 1,
+      "agree": true
+    },
+    {
+      "row": 18,
+      "season": 2021,
+      "team": "ORL",
+      "in_box": true,
+      "box_prev": "2021-01-22",
+      "box_rest": 1,
+      "study_rest": 1,
+      "agree": true
+    },
+    {
+      "row": 19,
+      "season": 2018,
+      "team": "NY",
+      "in_box": false,
+      "box_prev": null,
+      "box_rest": null,
+      "study_rest": 2,
+      "agree": null
+    },
+    {
+      "row": 20,
+      "season": 2021,
+      "team": "TOR",
+      "in_box": true,
+      "box_prev": "2021-04-21",
+      "box_rest": 2,
+      "study_rest": 2,
+      "agree": true
+    },
+    {
+      "row": 21,
+      "season": 2019,
+      "team": "DET",
+      "in_box": true,
+      "box_prev": "2018-11-07",
+      "box_rest": 1,
+      "study_rest": 1,
+      "agree": true
+    },
+    {
+      "row": 22,
+      "season": 2019,
+      "team": "MIN",
+      "in_box": true,
+      "box_prev": "2019-03-29",
+      "box_rest": 0,
+      "study_rest": 0,
+      "agree": true
+    },
+    {
+      "row": 23,
+      "season": 2018,
+      "team": "UTAH",
+      "in_box": false,
+      "box_prev": null,
+      "box_rest": null,
+      "study_rest": 0,
+      "agree": null
+    },
+    {
+      "row": 24,
+      "season": 2022,
+      "team": "UTAH",
+      "in_box": true,
+      "box_prev": "2021-12-18",
+      "box_rest": 1,
+      "study_rest": 1,
+      "agree": true
+    },
+    {
+      "row": 25,
+      "season": 2024,
+      "team": "OKC",
+      "in_box": true,
+      "box_prev": "2024-02-06",
+      "box_rest": 3,
+      "study_rest": 3,
+      "agree": true
+    },
+    {
+      "row": 26,
+      "season": 2019,
+      "team": "PHI",
+      "in_box": true,
+      "box_prev": "2018-12-19",
+      "box_rest": 2,
+      "study_rest": 2,
+      "agree": true
+    },
+    {
+      "row": 27,
+      "season": 2022,
+      "team": "MIL",
+      "in_box": true,
+      "box_prev": "2021-11-20",
+      "box_rest": 1,
+      "study_rest": 1,
+      "agree": true
+    },
+    {
+      "row": 28,
+      "season": 2019,
+      "team": "BOS",
+      "in_box": true,
+      "box_prev": "2019-04-09",
+      "box_rest": 4,
+      "study_rest": 4,
+      "agree": true
+    },
+    {
+      "row": 29,
+      "season": 2022,
+      "team": "MEM",
+      "in_box": true,
+      "box_prev": "2022-02-15",
+      "box_rest": 0,
+      "study_rest": 0,
+      "agree": true
+    },
+    {
+      "row": 30,
+      "season": 2024,
+      "team": "MIA",
+      "in_box": true,
+      "box_prev": "2023-11-30",
+      "box_rest": 1,
+      "study_rest": 1,
+      "agree": true
+    }
+  ],
+  "derived": {
+    "fit_components_outside": {
+      "count": 0,
+      "names": "",
+      "games": ""
+    },
+    "holdout_components_outside": {
+      "count": 3,
+      "names": "east time zone, altitude on a back-to-back, altitude rested",
+      "games": "701, 32, 89"
+    },
+    "season_gap_width_min": 3.7825,
+    "season_gap_width_max": 5.7326,
+    "era_gap_width_min": 1.5703,
+    "era_gap_width_max": 2.4909,
+    "handcheck_rows": 30,
+    "handcheck_tampa_miles_rows": 1,
+    "verdict_variants": 7,
+    "binned_slope_bins": 5
+  }
+}
