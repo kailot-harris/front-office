@@ -1,0 +1,244 @@
+{
+  "issue": 569,
+  "label": "added checks after review of #573; nothing re-scored; rules in absence_forecast_added_checks_rules.md",
+  "generated_at": "2026-12-19T11:13:33-0500",
+  "n_boot": 2000,
+  "seed": 569,
+  "team_season_block": [
+    {
+      "set": "fit_loso",
+      "comparison": "miss-ref",
+      "games": 15472,
+      "team_seasons": 390,
+      "brier_diff": -0.00258915868052801,
+      "lo_team_season": -0.00400457283998161,
+      "hi_team_season": -0.00119618263979986,
+      "frozen_verdict": "better",
+      "team_season_agrees": true
+    },
+    {
+      "set": "fit_loso",
+      "comparison": "value-ref",
+      "games": 15472,
+      "team_seasons": 390,
+      "brier_diff": -0.0026541192423942,
+      "lo_team_season": -0.00405166124370859,
+      "hi_team_season": -0.00125361148350146,
+      "frozen_verdict": "better",
+      "team_season_agrees": true
+    },
+    {
+      "set": "fit_loso",
+      "comparison": "value-miss",
+      "games": 15472,
+      "team_seasons": 390,
+      "brier_diff": -6.49605618661829e-05,
+      "lo_team_season": -0.000276531891538716,
+      "hi_team_season": 0.000153018968779625,
+      "frozen_verdict": "no different (checks disagree)",
+      "team_season_agrees": true
+    },
+    {
+      "set": "holdout",
+      "comparison": "miss-ref",
+      "games": 2458,
+      "team_seasons": 60,
+      "brier_diff": -0.00448289729716851,
+      "lo_team_season": -0.00778932728018633,
+      "hi_team_season": -0.00131731015629105,
+      "frozen_verdict": "better",
+      "team_season_agrees": true
+    },
+    {
+      "set": "holdout",
+      "comparison": "value-ref",
+      "games": 2458,
+      "team_seasons": 60,
+      "brier_diff": -0.00492189832208481,
+      "lo_team_season": -0.0081177502097276,
+      "hi_team_season": -0.001793283571744,
+      "frozen_verdict": "better",
+      "team_season_agrees": true
+    },
+    {
+      "set": "holdout",
+      "comparison": "value-miss",
+      "games": 2458,
+      "team_seasons": 60,
+      "brier_diff": -0.000439001024916294,
+      "lo_team_season": -0.00107264883235308,
+      "hi_team_season": 0.000173171486385312,
+      "frozen_verdict": "no different (checks disagree)",
+      "team_season_agrees": true
+    }
+  ],
+  "per_season": [
+    {
+      "season": 2007,
+      "set": "fit_loso",
+      "games": 1207,
+      "weeks": 25,
+      "miss_minus_ref": -0.00358729660038936,
+      "lo_week": -0.00631223173231996,
+      "hi_week": -0.000957274602616674,
+      "share_team_games_with_absent": 0.666942833471417
+    },
+    {
+      "season": 2008,
+      "set": "fit_loso",
+      "games": 1213,
+      "weeks": 25,
+      "miss_minus_ref": -0.00171378234217893,
+      "lo_week": -0.00331060677080365,
+      "hi_week": -1.52518979059987e-05,
+      "share_team_games_with_absent": 0.576669414674361
+    },
+    {
+      "season": 2009,
+      "set": "fit_loso",
+      "games": 1228,
+      "weeks": 25,
+      "miss_minus_ref": 0.000156856039705085,
+      "lo_week": -0.00242505916544918,
+      "hi_week": 0.00254948492309244,
+      "share_team_games_with_absent": 0.67385993485342
+    },
+    {
+      "season": 2010,
+      "set": "fit_loso",
+      "games": 1224,
+      "weeks": 25,
+      "miss_minus_ref": -0.000667785008797547,
+      "lo_week": -0.00264207894551396,
+      "hi_week": 0.00149101664049283,
+      "share_team_games_with_absent": 0.584558823529412
+    },
+    {
+      "season": 2011,
+      "set": "fit_loso",
+      "games": 1218,
+      "weeks": 25,
+      "miss_minus_ref": -0.00173964234131778,
+      "lo_week": -0.00372121949485712,
+      "hi_week": 0.000341430872638427,
+      "share_team_games_with_absent": 0.628899835796388
+    },
+    {
+      "season": 2012,
+      "set": "fit_loso",
+      "games": 986,
+      "weeks": 19,
+      "miss_minus_ref": -0.00200422013233448,
+      "lo_week": -0.00520103648805133,
+      "hi_week": 0.000922262048219732,
+      "share_team_games_with_absent": 0.685598377281947
+    },
+    {
+      "season": 2014,
+      "set": "fit_loso",
+      "games": 1202,
+      "weeks": 25,
+      "miss_minus_ref": -0.00293137050345943,
+      "lo_week": -0.00595632879967881,
+      "hi_week": -0.000353184803423621,
+      "share_team_games_with_absent": 0.631447587354409
+    },
+    {
+      "season": 2018,
+      "set": "fit_loso",
+      "games": 1211,
+      "weeks": 26,
+      "miss_minus_ref": -0.00367575742957411,
+      "lo_week": -0.00655985263194764,
+      "hi_week": -0.000670780913198768,
+      "share_team_games_with_absent": 0.694880264244426
+    },
+    {
+      "season": 2019,
+      "set": "fit_loso",
+      "games": 1227,
+      "weeks": 26,
+      "miss_minus_ref": -0.00163872168560833,
+      "lo_week": -0.00426851268730999,
+      "hi_week": 0.00080076577650001,
+      "share_team_games_with_absent": 0.696821515892421
+    },
+    {
+      "season": 2021,
+      "set": "fit_loso",
+      "games": 1080,
+      "weeks": 21,
+      "miss_minus_ref": -0.00506358640745386,
+      "lo_week": -0.00774821763611988,
+      "hi_week": -0.0025052189594452,
+      "share_team_games_with_absent": 0.781944444444444
+    },
+    {
+      "season": 2022,
+      "set": "fit_loso",
+      "games": 1227,
+      "weeks": 25,
+      "miss_minus_ref": -0.00575428316572902,
+      "lo_week": -0.00871903550023587,
+      "hi_week": -0.00282007215280016,
+      "share_team_games_with_absent": 0.8039934800326
+    },
+    {
+      "season": 2023,
+      "set": "fit_loso",
+      "games": 1224,
+      "weeks": 25,
+      "miss_minus_ref": -0.00230530399290258,
+      "lo_week": -0.00615971890177745,
+      "hi_week": 0.00118634038659785,
+      "share_team_games_with_absent": 0.772058823529412
+    },
+    {
+      "season": 2024,
+      "set": "fit_loso",
+      "games": 1225,
+      "weeks": 25,
+      "miss_minus_ref": -0.00293432744396154,
+      "lo_week": -0.00603188239070853,
+      "hi_week": 0.000219632527412754,
+      "share_team_games_with_absent": 0.731020408163265
+    },
+    {
+      "season": 2025,
+      "set": "holdout",
+      "games": 1229,
+      "weeks": 25,
+      "miss_minus_ref": -0.00467932638140655,
+      "lo_week": -0.00773092000514189,
+      "hi_week": -0.00194543421788585,
+      "share_team_games_with_absent": 0.77786818551668
+    },
+    {
+      "season": 2026,
+      "set": "holdout",
+      "games": 1229,
+      "weeks": 25,
+      "miss_minus_ref": -0.00428646821293048,
+      "lo_week": -0.00726718645744669,
+      "hi_week": -0.00102860855807671,
+      "share_team_games_with_absent": 0.79780309194467
+    }
+  ],
+  "strict_recount": {
+    "injury_file": "data/history/injury_history.csv",
+    "md5": "c031bac23c04065a6c3f7557d3abf5c1",
+    "absent_regulars": 84,
+    "listed_out_before_tip": 53,
+    "saved_in_holdout_objects": 53,
+    "rows_differing": 0
+  },
+  "garbage_rule": {
+    "QF_GARBAGE_RULE": [25, 20, 15],
+    "identical_to_c_25_20_15": true
+  },
+  "md5": {
+    "injury_history.csv": "c031bac23c04065a6c3f7557d3abf5c1",
+    "nba_player_box_2027.rds": "6c129310ec66f4569af16d645efaefde",
+    "player_box_scores_cache.rds": "783764ae5cdce1dafa2149a3b2249409"
+  }
+}

@@ -1,0 +1,1879 @@
+{
+  "issue": 569,
+  "phase": "fit",
+  "skill": "stat-study v1.2",
+  "seed": 569,
+  "generated_at": "2026-12-18T13:50:21-0500",
+  "label": "backtest; nothing here is a ledger forecast",
+  "settings": {
+    "fit_seasons": [2007, 2008, 2009, 2010, 2011, 2012, 2014, 2018, 2019, 2021, 2022, 2023, 2024],
+    "n_boot": 2000,
+    "models": {
+      "ref": "a_shrunk (#559 reference)",
+      "miss": "a_shrunk + missing-share difference",
+      "value": "a_shrunk + missing-share difference + value-weighted difference"
+    }
+  },
+  "audit": {
+    "reference_vs_559": {
+      "games": 16550,
+      "matched": 16550,
+      "max_abs_diff": 0,
+      "k_all": 9.8423,
+      "k_all_559": 9.8423
+    },
+    "look_ahead_slow_recompute": {
+      "team_games_checked": 300,
+      "max_abs_difference": 2.7756e-17
+    },
+    "look_ahead_scramble": {
+      "cut": "each season's median date; seconds and plus-minus on or after it replaced by random values",
+      "team_games_before_cut": 16362,
+      "unchanged_before_cut": 16362,
+      "team_games_after_cut_changed": 12171,
+      "team_games_after_cut": 16738
+    },
+    "k_fold": {
+      "2007": 9.4872,
+      "2008": 10.1138,
+      "2009": 9.9215,
+      "2010": 9.9474,
+      "2011": 10.0681,
+      "2012": 10.2048,
+      "2014": 10.0699,
+      "2018": 9.7693,
+      "2019": 9.8405,
+      "2021": 9.2631,
+      "2022": 9.5788,
+      "2023": 9.7317,
+      "2024": 9.938
+    }
+  },
+  "results": {
+    "games": 16550,
+    "absence": {
+      "set": "fit",
+      "regular_games": 15472,
+      "team_games": 30944,
+      "team_games_with_an_absent_regular": 21233,
+      "share_with_absent": 0.6862,
+      "missing_share_quartiles_when_any": {
+        "25%": 0.0837,
+        "50%": 0.131,
+        "75%": 0.2029
+      },
+      "missing_share_max": 0.8725,
+      "games_large_gap": 6544,
+      "absent_regulars_per_team_game": 1.2234
+    },
+    "scores": [
+      {
+        "set": "fit_loso_regular_all",
+        "model": "ref",
+        "games": 15472,
+        "weeks": 317,
+        "home_wins": 8989,
+        "brier": 0.2154,
+        "brier_lo_week": 0.2124,
+        "brier_hi_week": 0.2184,
+        "logloss": 0.6194,
+        "logloss_lo_week": 0.6127,
+        "logloss_hi_week": 0.6261,
+        "accuracy": 0.6534
+      },
+      {
+        "set": "fit_loso_regular_all",
+        "model": "miss",
+        "games": 15472,
+        "weeks": 317,
+        "home_wins": 8989,
+        "brier": 0.2128,
+        "brier_lo_week": 0.2096,
+        "brier_hi_week": 0.2158,
+        "logloss": 0.6133,
+        "logloss_lo_week": 0.6063,
+        "logloss_hi_week": 0.6201,
+        "accuracy": 0.6608
+      },
+      {
+        "set": "fit_loso_regular_all",
+        "model": "value",
+        "games": 15472,
+        "weeks": 317,
+        "home_wins": 8989,
+        "brier": 0.2127,
+        "brier_lo_week": 0.2095,
+        "brier_hi_week": 0.2158,
+        "logloss": 0.6132,
+        "logloss_lo_week": 0.6062,
+        "logloss_hi_week": 0.6201,
+        "accuracy": 0.6609
+      },
+      {
+        "set": "fit_loso_regular_all",
+        "model": "miss_leak",
+        "games": 15472,
+        "weeks": 317,
+        "home_wins": 8989,
+        "brier": 0.2122,
+        "brier_lo_week": 0.2089,
+        "brier_hi_week": 0.2151,
+        "logloss": 0.6119,
+        "logloss_lo_week": 0.6047,
+        "logloss_hi_week": 0.6186,
+        "accuracy": 0.6613
+      },
+      {
+        "set": "fit_loso_postseason",
+        "model": "ref",
+        "games": 1078,
+        "weeks": 124,
+        "home_wins": 682,
+        "brier": 0.218,
+        "brier_lo_week": 0.2091,
+        "brier_hi_week": 0.2266,
+        "logloss": 0.6265,
+        "logloss_lo_week": 0.6075,
+        "logloss_hi_week": 0.6452,
+        "accuracy": 0.6707
+      },
+      {
+        "set": "fit_loso_postseason",
+        "model": "miss",
+        "games": 1078,
+        "weeks": 124,
+        "home_wins": 682,
+        "brier": 0.2183,
+        "brier_lo_week": 0.2092,
+        "brier_hi_week": 0.2272,
+        "logloss": 0.627,
+        "logloss_lo_week": 0.6078,
+        "logloss_hi_week": 0.6464,
+        "accuracy": 0.666
+      },
+      {
+        "set": "fit_loso_postseason",
+        "model": "value",
+        "games": 1078,
+        "weeks": 124,
+        "home_wins": 682,
+        "brier": 0.2182,
+        "brier_lo_week": 0.2094,
+        "brier_hi_week": 0.2269,
+        "logloss": 0.6269,
+        "logloss_lo_week": 0.6081,
+        "logloss_hi_week": 0.646,
+        "accuracy": 0.6651
+      },
+      {
+        "set": "fit_loso_postseason",
+        "model": "miss_leak",
+        "games": 1078,
+        "weeks": 124,
+        "home_wins": 682,
+        "brier": 0.2181,
+        "brier_lo_week": 0.209,
+        "brier_hi_week": 0.2271,
+        "logloss": 0.6267,
+        "logloss_lo_week": 0.6072,
+        "logloss_hi_week": 0.6463,
+        "accuracy": 0.6716
+      },
+      {
+        "set": "fit_loso_regular_large_absence_gap",
+        "model": "ref",
+        "games": 6544,
+        "weeks": 305,
+        "home_wins": 3726,
+        "brier": 0.2125,
+        "brier_lo_week": 0.2078,
+        "brier_hi_week": 0.2169,
+        "logloss": 0.6125,
+        "logloss_lo_week": 0.6019,
+        "logloss_hi_week": 0.6228,
+        "accuracy": 0.6536
+      },
+      {
+        "set": "fit_loso_regular_large_absence_gap",
+        "model": "miss",
+        "games": 6544,
+        "weeks": 305,
+        "home_wins": 3726,
+        "brier": 0.2067,
+        "brier_lo_week": 0.2019,
+        "brier_hi_week": 0.2117,
+        "logloss": 0.599,
+        "logloss_lo_week": 0.5881,
+        "logloss_hi_week": 0.6101,
+        "accuracy": 0.6731
+      },
+      {
+        "set": "fit_loso_regular_large_absence_gap",
+        "model": "value",
+        "games": 6544,
+        "weeks": 305,
+        "home_wins": 3726,
+        "brier": 0.2067,
+        "brier_lo_week": 0.2019,
+        "brier_hi_week": 0.2117,
+        "logloss": 0.599,
+        "logloss_lo_week": 0.5878,
+        "logloss_hi_week": 0.6101,
+        "accuracy": 0.6734
+      },
+      {
+        "set": "fit_loso_regular_large_absence_gap",
+        "model": "miss_leak",
+        "games": 6544,
+        "weeks": 305,
+        "home_wins": 3726,
+        "brier": 0.2059,
+        "brier_lo_week": 0.201,
+        "brier_hi_week": 0.2108,
+        "logloss": 0.5971,
+        "logloss_lo_week": 0.5859,
+        "logloss_hi_week": 0.6083,
+        "accuracy": 0.6745
+      }
+    ],
+    "paired_differences": [
+      {
+        "set": "fit_loso_regular_all",
+        "model": "miss",
+        "against": "ref",
+        "games": 15472,
+        "brier_diff": -0.0026,
+        "lo_game": -0.0034,
+        "hi_game": -0.0019,
+        "lo_week": -0.0034,
+        "hi_week": -0.0018,
+        "logloss_diff": -0.006,
+        "logloss_lo_week": -0.0079,
+        "logloss_hi_week": -0.0043
+      },
+      {
+        "set": "fit_loso_regular_all",
+        "model": "value",
+        "against": "ref",
+        "games": 15472,
+        "brier_diff": -0.0027,
+        "lo_game": -0.0035,
+        "hi_game": -0.0019,
+        "lo_week": -0.0035,
+        "hi_week": -0.0019,
+        "logloss_diff": -0.0061,
+        "logloss_lo_week": -0.008,
+        "logloss_hi_week": -0.0044
+      },
+      {
+        "set": "fit_loso_regular_all",
+        "model": "miss_leak",
+        "against": "ref",
+        "games": 15472,
+        "brier_diff": -0.0032,
+        "lo_game": -0.0041,
+        "hi_game": -0.0024,
+        "lo_week": -0.0041,
+        "hi_week": -0.0024,
+        "logloss_diff": -0.0075,
+        "logloss_lo_week": -0.0093,
+        "logloss_hi_week": -0.0057
+      },
+      {
+        "set": "fit_loso_regular_all",
+        "model": "ref",
+        "against": "miss",
+        "games": 15472,
+        "brier_diff": 0.0026,
+        "lo_game": 0.0019,
+        "hi_game": 0.0034,
+        "lo_week": 0.0018,
+        "hi_week": 0.0034,
+        "logloss_diff": 0.006,
+        "logloss_lo_week": 0.0043,
+        "logloss_hi_week": 0.0079
+      },
+      {
+        "set": "fit_loso_regular_all",
+        "model": "value",
+        "against": "miss",
+        "games": 15472,
+        "brier_diff": -0.0001,
+        "lo_game": -0.0002,
+        "hi_game": 0.0001,
+        "lo_week": -0.0002,
+        "hi_week": 0.0001,
+        "logloss_diff": -0.0001,
+        "logloss_lo_week": -0.0004,
+        "logloss_hi_week": 0.0002
+      },
+      {
+        "set": "fit_loso_regular_all",
+        "model": "miss_leak",
+        "against": "miss",
+        "games": 15472,
+        "brier_diff": -0.0006,
+        "lo_game": -0.0011,
+        "hi_game": -0.0002,
+        "lo_week": -0.0011,
+        "hi_week": -0.0002,
+        "logloss_diff": -0.0015,
+        "logloss_lo_week": -0.0025,
+        "logloss_hi_week": -0.0004
+      },
+      {
+        "set": "fit_loso_postseason",
+        "model": "miss",
+        "against": "ref",
+        "games": 1078,
+        "brier_diff": 0.0003,
+        "lo_game": -0.0016,
+        "hi_game": 0.0022,
+        "lo_week": -0.0019,
+        "hi_week": 0.0024,
+        "logloss_diff": 0.0006,
+        "logloss_lo_week": -0.0041,
+        "logloss_hi_week": 0.0049
+      },
+      {
+        "set": "fit_loso_postseason",
+        "model": "value",
+        "against": "ref",
+        "games": 1078,
+        "brier_diff": 0.0002,
+        "lo_game": -0.0017,
+        "hi_game": 0.0022,
+        "lo_week": -0.0019,
+        "hi_week": 0.0023,
+        "logloss_diff": 0.0004,
+        "logloss_lo_week": -0.0041,
+        "logloss_hi_week": 0.0047
+      },
+      {
+        "set": "fit_loso_postseason",
+        "model": "miss_leak",
+        "against": "ref",
+        "games": 1078,
+        "brier_diff": 0.0002,
+        "lo_game": -0.002,
+        "hi_game": 0.0024,
+        "lo_week": -0.0023,
+        "hi_week": 0.0025,
+        "logloss_diff": 0.0002,
+        "logloss_lo_week": -0.005,
+        "logloss_hi_week": 0.0052
+      },
+      {
+        "set": "fit_loso_postseason",
+        "model": "ref",
+        "against": "miss",
+        "games": 1078,
+        "brier_diff": -0.0003,
+        "lo_game": -0.0022,
+        "hi_game": 0.0016,
+        "lo_week": -0.0024,
+        "hi_week": 0.0019,
+        "logloss_diff": -0.0006,
+        "logloss_lo_week": -0.0049,
+        "logloss_hi_week": 0.0041
+      },
+      {
+        "set": "fit_loso_postseason",
+        "model": "value",
+        "against": "miss",
+        "games": 1078,
+        "brier_diff": -0.0001,
+        "lo_game": -0.0005,
+        "hi_game": 0.0003,
+        "lo_week": -0.0004,
+        "hi_week": 0.0002,
+        "logloss_diff": -0.0002,
+        "logloss_lo_week": -0.001,
+        "logloss_hi_week": 0.0006
+      },
+      {
+        "set": "fit_loso_postseason",
+        "model": "miss_leak",
+        "against": "miss",
+        "games": 1078,
+        "brier_diff": -0.0001,
+        "lo_game": -0.0007,
+        "hi_game": 0.0004,
+        "lo_week": -0.0007,
+        "hi_week": 0.0005,
+        "logloss_diff": -0.0003,
+        "logloss_lo_week": -0.0016,
+        "logloss_hi_week": 0.001
+      },
+      {
+        "set": "fit_loso_regular_large_absence_gap",
+        "model": "miss",
+        "against": "ref",
+        "games": 6544,
+        "brier_diff": -0.0058,
+        "lo_game": -0.0075,
+        "hi_game": -0.0041,
+        "lo_week": -0.0075,
+        "hi_week": -0.004,
+        "logloss_diff": -0.0135,
+        "logloss_lo_week": -0.0174,
+        "logloss_hi_week": -0.0094
+      },
+      {
+        "set": "fit_loso_regular_large_absence_gap",
+        "model": "value",
+        "against": "ref",
+        "games": 6544,
+        "brier_diff": -0.0058,
+        "lo_game": -0.0076,
+        "hi_game": -0.0041,
+        "lo_week": -0.0075,
+        "hi_week": -0.004,
+        "logloss_diff": -0.0135,
+        "logloss_lo_week": -0.0174,
+        "logloss_hi_week": -0.0094
+      },
+      {
+        "set": "fit_loso_regular_large_absence_gap",
+        "model": "miss_leak",
+        "against": "ref",
+        "games": 6544,
+        "brier_diff": -0.0066,
+        "lo_game": -0.0085,
+        "hi_game": -0.0049,
+        "lo_week": -0.0083,
+        "hi_week": -0.0049,
+        "logloss_diff": -0.0154,
+        "logloss_lo_week": -0.0193,
+        "logloss_hi_week": -0.0116
+      },
+      {
+        "set": "fit_loso_regular_large_absence_gap",
+        "model": "ref",
+        "against": "miss",
+        "games": 6544,
+        "brier_diff": 0.0058,
+        "lo_game": 0.0041,
+        "hi_game": 0.0075,
+        "lo_week": 0.004,
+        "hi_week": 0.0075,
+        "logloss_diff": 0.0135,
+        "logloss_lo_week": 0.0094,
+        "logloss_hi_week": 0.0174
+      },
+      {
+        "set": "fit_loso_regular_large_absence_gap",
+        "model": "value",
+        "against": "miss",
+        "games": 6544,
+        "brier_diff": -0,
+        "lo_game": -0.0002,
+        "hi_game": 0.0002,
+        "lo_week": -0.0002,
+        "hi_week": 0.0002,
+        "logloss_diff": -0,
+        "logloss_lo_week": -0.0005,
+        "logloss_hi_week": 0.0005
+      },
+      {
+        "set": "fit_loso_regular_large_absence_gap",
+        "model": "miss_leak",
+        "against": "miss",
+        "games": 6544,
+        "brier_diff": -0.0008,
+        "lo_game": -0.0016,
+        "hi_game": -0.0001,
+        "lo_week": -0.0016,
+        "hi_week": -0.0001,
+        "logloss_diff": -0.0019,
+        "logloss_lo_week": -0.0036,
+        "logloss_hi_week": -0.0003
+      }
+    ],
+    "too_few": {},
+    "error_by_gap": [
+      {
+        "set": "fit_loso_ref",
+        "group": "home missing >=0.20 more",
+        "games": 1042,
+        "weeks": 284,
+        "mean_miss_diff": -0.2751,
+        "home_wins": 418,
+        "mean_forecast": 0.5242,
+        "home_win_share": 0.4012,
+        "error": -0.123,
+        "lo_game": -0.1514,
+        "hi_game": -0.0931,
+        "lo_week": -0.1503,
+        "hi_week": -0.0951,
+        "note": ""
+      },
+      {
+        "set": "fit_loso_ref",
+        "group": "home 0.10-0.20 more",
+        "games": 2147,
+        "weeks": 303,
+        "mean_miss_diff": -0.1418,
+        "home_wins": 1061,
+        "mean_forecast": 0.5521,
+        "home_win_share": 0.4942,
+        "error": -0.0579,
+        "lo_game": -0.0776,
+        "hi_game": -0.0388,
+        "lo_week": -0.079,
+        "hi_week": -0.038,
+        "note": ""
+      },
+      {
+        "set": "fit_loso_ref",
+        "group": "home 0.03-0.10 more",
+        "games": 2469,
+        "weeks": 304,
+        "mean_miss_diff": -0.0659,
+        "home_wins": 1368,
+        "mean_forecast": 0.5627,
+        "home_win_share": 0.5541,
+        "error": -0.0086,
+        "lo_game": -0.0268,
+        "hi_game": 0.0114,
+        "lo_week": -0.0272,
+        "hi_week": 0.0094,
+        "note": ""
+      },
+      {
+        "set": "fit_loso_ref",
+        "group": "within 0.03",
+        "games": 3844,
+        "weeks": 317,
+        "mean_miss_diff": 0.0001,
+        "home_wins": 2251,
+        "mean_forecast": 0.5788,
+        "home_win_share": 0.5856,
+        "error": 0.0068,
+        "lo_game": -0.0083,
+        "hi_game": 0.0213,
+        "lo_week": -0.0075,
+        "hi_week": 0.0212,
+        "note": ""
+      },
+      {
+        "set": "fit_loso_ref",
+        "group": "away 0.03-0.10 more",
+        "games": 2615,
+        "weeks": 303,
+        "mean_miss_diff": 0.0654,
+        "home_wins": 1644,
+        "mean_forecast": 0.5998,
+        "home_win_share": 0.6287,
+        "error": 0.0289,
+        "lo_game": 0.0119,
+        "hi_game": 0.0464,
+        "lo_week": 0.0109,
+        "hi_week": 0.0462,
+        "note": ""
+      },
+      {
+        "set": "fit_loso_ref",
+        "group": "away 0.10-0.20 more",
+        "games": 2209,
+        "weeks": 305,
+        "mean_miss_diff": 0.1421,
+        "home_wins": 1408,
+        "mean_forecast": 0.6078,
+        "home_win_share": 0.6374,
+        "error": 0.0296,
+        "lo_game": 0.0115,
+        "hi_game": 0.0491,
+        "lo_week": 0.0108,
+        "hi_week": 0.0489,
+        "note": ""
+      },
+      {
+        "set": "fit_loso_ref",
+        "group": "away missing >=0.20 more",
+        "games": 1146,
+        "weeks": 281,
+        "mean_miss_diff": 0.2812,
+        "home_wins": 839,
+        "mean_forecast": 0.6392,
+        "home_win_share": 0.7321,
+        "error": 0.093,
+        "lo_game": 0.0675,
+        "hi_game": 0.1183,
+        "lo_week": 0.0678,
+        "hi_week": 0.1169,
+        "note": ""
+      },
+      {
+        "set": "fit_loso_miss",
+        "group": "home missing >=0.20 more",
+        "games": 1042,
+        "weeks": 284,
+        "mean_miss_diff": -0.2751,
+        "home_wins": 418,
+        "mean_forecast": 0.4196,
+        "home_win_share": 0.4012,
+        "error": -0.0185,
+        "lo_game": -0.0466,
+        "hi_game": 0.0114,
+        "lo_week": -0.0448,
+        "hi_week": 0.009,
+        "note": ""
+      },
+      {
+        "set": "fit_loso_miss",
+        "group": "home 0.10-0.20 more",
+        "games": 2147,
+        "weeks": 303,
+        "mean_miss_diff": -0.1418,
+        "home_wins": 1061,
+        "mean_forecast": 0.498,
+        "home_win_share": 0.4942,
+        "error": -0.0038,
+        "lo_game": -0.0237,
+        "hi_game": 0.0153,
+        "lo_week": -0.0248,
+        "hi_week": 0.0165,
+        "note": ""
+      },
+      {
+        "set": "fit_loso_miss",
+        "group": "home 0.03-0.10 more",
+        "games": 2469,
+        "weeks": 304,
+        "mean_miss_diff": -0.0659,
+        "home_wins": 1368,
+        "mean_forecast": 0.5377,
+        "home_win_share": 0.5541,
+        "error": 0.0164,
+        "lo_game": -0.0019,
+        "hi_game": 0.0364,
+        "lo_week": -0.0022,
+        "hi_week": 0.0342,
+        "note": ""
+      },
+      {
+        "set": "fit_loso_miss",
+        "group": "within 0.03",
+        "games": 3844,
+        "weeks": 317,
+        "mean_miss_diff": 0.0001,
+        "home_wins": 2251,
+        "mean_forecast": 0.5792,
+        "home_win_share": 0.5856,
+        "error": 0.0064,
+        "lo_game": -0.0086,
+        "hi_game": 0.0208,
+        "lo_week": -0.0078,
+        "hi_week": 0.0207,
+        "note": ""
+      },
+      {
+        "set": "fit_loso_miss",
+        "group": "away 0.03-0.10 more",
+        "games": 2615,
+        "weeks": 303,
+        "mean_miss_diff": 0.0654,
+        "home_wins": 1644,
+        "mean_forecast": 0.6243,
+        "home_win_share": 0.6287,
+        "error": 0.0043,
+        "lo_game": -0.0128,
+        "hi_game": 0.0218,
+        "lo_week": -0.0136,
+        "hi_week": 0.0217,
+        "note": ""
+      },
+      {
+        "set": "fit_loso_miss",
+        "group": "away 0.10-0.20 more",
+        "games": 2209,
+        "weeks": 305,
+        "mean_miss_diff": 0.1421,
+        "home_wins": 1408,
+        "mean_forecast": 0.6595,
+        "home_win_share": 0.6374,
+        "error": -0.0221,
+        "lo_game": -0.0405,
+        "hi_game": -0.0027,
+        "lo_week": -0.0409,
+        "hi_week": -0.0026,
+        "note": ""
+      },
+      {
+        "set": "fit_loso_miss",
+        "group": "away missing >=0.20 more",
+        "games": 1146,
+        "weeks": 281,
+        "mean_miss_diff": 0.2812,
+        "home_wins": 839,
+        "mean_forecast": 0.7322,
+        "home_win_share": 0.7321,
+        "error": -0.0001,
+        "lo_game": -0.0249,
+        "hi_game": 0.0248,
+        "lo_week": -0.0244,
+        "hi_week": 0.0233,
+        "note": ""
+      },
+      {
+        "set": "fit_loso_value",
+        "group": "home missing >=0.20 more",
+        "games": 1042,
+        "weeks": 284,
+        "mean_miss_diff": -0.2751,
+        "home_wins": 418,
+        "mean_forecast": 0.4191,
+        "home_win_share": 0.4012,
+        "error": -0.0179,
+        "lo_game": -0.0463,
+        "hi_game": 0.0119,
+        "lo_week": -0.0447,
+        "hi_week": 0.0095,
+        "note": ""
+      },
+      {
+        "set": "fit_loso_value",
+        "group": "home 0.10-0.20 more",
+        "games": 2147,
+        "weeks": 303,
+        "mean_miss_diff": -0.1418,
+        "home_wins": 1061,
+        "mean_forecast": 0.4977,
+        "home_win_share": 0.4942,
+        "error": -0.0035,
+        "lo_game": -0.0233,
+        "hi_game": 0.0156,
+        "lo_week": -0.0245,
+        "hi_week": 0.0167,
+        "note": ""
+      },
+      {
+        "set": "fit_loso_value",
+        "group": "home 0.03-0.10 more",
+        "games": 2469,
+        "weeks": 304,
+        "mean_miss_diff": -0.0659,
+        "home_wins": 1368,
+        "mean_forecast": 0.5385,
+        "home_win_share": 0.5541,
+        "error": 0.0156,
+        "lo_game": -0.0026,
+        "hi_game": 0.0357,
+        "lo_week": -0.003,
+        "hi_week": 0.0335,
+        "note": ""
+      },
+      {
+        "set": "fit_loso_value",
+        "group": "within 0.03",
+        "games": 3844,
+        "weeks": 317,
+        "mean_miss_diff": 0.0001,
+        "home_wins": 2251,
+        "mean_forecast": 0.5795,
+        "home_win_share": 0.5856,
+        "error": 0.0061,
+        "lo_game": -0.009,
+        "hi_game": 0.0206,
+        "lo_week": -0.0081,
+        "hi_week": 0.0205,
+        "note": ""
+      },
+      {
+        "set": "fit_loso_value",
+        "group": "away 0.03-0.10 more",
+        "games": 2615,
+        "weeks": 303,
+        "mean_miss_diff": 0.0654,
+        "home_wins": 1644,
+        "mean_forecast": 0.6239,
+        "home_win_share": 0.6287,
+        "error": 0.0048,
+        "lo_game": -0.0124,
+        "hi_game": 0.0221,
+        "lo_week": -0.0132,
+        "hi_week": 0.0221,
+        "note": ""
+      },
+      {
+        "set": "fit_loso_value",
+        "group": "away 0.10-0.20 more",
+        "games": 2209,
+        "weeks": 305,
+        "mean_miss_diff": 0.1421,
+        "home_wins": 1408,
+        "mean_forecast": 0.6591,
+        "home_win_share": 0.6374,
+        "error": -0.0217,
+        "lo_game": -0.04,
+        "hi_game": -0.0022,
+        "lo_week": -0.0405,
+        "hi_week": -0.0023,
+        "note": ""
+      },
+      {
+        "set": "fit_loso_value",
+        "group": "away missing >=0.20 more",
+        "games": 1146,
+        "weeks": 281,
+        "mean_miss_diff": 0.2812,
+        "home_wins": 839,
+        "mean_forecast": 0.7324,
+        "home_win_share": 0.7321,
+        "error": -0.0003,
+        "lo_game": -0.0251,
+        "hi_game": 0.025,
+        "lo_week": -0.0247,
+        "hi_week": 0.0231,
+        "note": ""
+      }
+    ],
+    "calibration_by_gap_fifth": [
+      {
+        "set": "fit_loso_ref_fifths",
+        "group": "fifth 1",
+        "games": 3094,
+        "weeks": 303,
+        "mean_miss_diff": -0.188,
+        "home_wins": 1439,
+        "mean_forecast": 0.5427,
+        "home_win_share": 0.4651,
+        "error": -0.0776,
+        "lo_game": -0.0936,
+        "hi_game": -0.0606,
+        "lo_week": -0.095,
+        "hi_week": -0.0593,
+        "note": "",
+        "fifth_range": "-0.708 to -0.103"
+      },
+      {
+        "set": "fit_loso_ref_fifths",
+        "group": "fifth 2",
+        "games": 3094,
+        "weeks": 304,
+        "mean_miss_diff": -0.0592,
+        "home_wins": 1706,
+        "mean_forecast": 0.5648,
+        "home_win_share": 0.5514,
+        "error": -0.0134,
+        "lo_game": -0.0291,
+        "hi_game": 0.0028,
+        "lo_week": -0.0301,
+        "hi_week": 0.0017,
+        "note": "",
+        "fifth_range": "-0.103 to -0.012"
+      },
+      {
+        "set": "fit_loso_ref_fifths",
+        "group": "fifth 3",
+        "games": 3095,
+        "weeks": 317,
+        "mean_miss_diff": 0.0017,
+        "home_wins": 1817,
+        "mean_forecast": 0.5778,
+        "home_win_share": 0.5871,
+        "error": 0.0093,
+        "lo_game": -0.0073,
+        "hi_game": 0.0254,
+        "lo_week": -0.0072,
+        "hi_week": 0.026,
+        "note": "",
+        "fifth_range": "-0.012 to 0.022"
+      },
+      {
+        "set": "fit_loso_ref_fifths",
+        "group": "fifth 4",
+        "games": 3094,
+        "weeks": 304,
+        "mean_miss_diff": 0.0659,
+        "home_wins": 1944,
+        "mean_forecast": 0.6009,
+        "home_win_share": 0.6283,
+        "error": 0.0274,
+        "lo_game": 0.011,
+        "hi_game": 0.0429,
+        "lo_week": 0.012,
+        "hi_week": 0.0428,
+        "note": "",
+        "fifth_range": "0.022 to 0.108"
+      },
+      {
+        "set": "fit_loso_ref_fifths",
+        "group": "fifth 5",
+        "games": 3095,
+        "weeks": 305,
+        "mean_miss_diff": 0.1968,
+        "home_wins": 2083,
+        "mean_forecast": 0.6188,
+        "home_win_share": 0.673,
+        "error": 0.0543,
+        "lo_game": 0.0385,
+        "hi_game": 0.0702,
+        "lo_week": 0.039,
+        "hi_week": 0.0692,
+        "note": "",
+        "fifth_range": "0.108 to 0.873"
+      },
+      {
+        "set": "fit_loso_miss_fifths",
+        "group": "fifth 1",
+        "games": 3094,
+        "weeks": 303,
+        "mean_miss_diff": -0.188,
+        "home_wins": 1439,
+        "mean_forecast": 0.4711,
+        "home_win_share": 0.4651,
+        "error": -0.006,
+        "lo_game": -0.022,
+        "hi_game": 0.0103,
+        "lo_week": -0.0232,
+        "hi_week": 0.0116,
+        "note": "",
+        "fifth_range": "-0.708 to -0.103"
+      },
+      {
+        "set": "fit_loso_miss_fifths",
+        "group": "fifth 2",
+        "games": 3094,
+        "weeks": 304,
+        "mean_miss_diff": -0.0592,
+        "home_wins": 1706,
+        "mean_forecast": 0.5424,
+        "home_win_share": 0.5514,
+        "error": 0.0089,
+        "lo_game": -0.0067,
+        "hi_game": 0.0252,
+        "lo_week": -0.0078,
+        "hi_week": 0.024,
+        "note": "",
+        "fifth_range": "-0.103 to -0.012"
+      },
+      {
+        "set": "fit_loso_miss_fifths",
+        "group": "fifth 3",
+        "games": 3095,
+        "weeks": 317,
+        "mean_miss_diff": 0.0017,
+        "home_wins": 1817,
+        "mean_forecast": 0.5788,
+        "home_win_share": 0.5871,
+        "error": 0.0083,
+        "lo_game": -0.0083,
+        "hi_game": 0.0244,
+        "lo_week": -0.0081,
+        "hi_week": 0.0249,
+        "note": "",
+        "fifth_range": "-0.012 to 0.022"
+      },
+      {
+        "set": "fit_loso_miss_fifths",
+        "group": "fifth 4",
+        "games": 3094,
+        "weeks": 304,
+        "mean_miss_diff": 0.0659,
+        "home_wins": 1944,
+        "mean_forecast": 0.6256,
+        "home_win_share": 0.6283,
+        "error": 0.0027,
+        "lo_game": -0.0137,
+        "hi_game": 0.0184,
+        "lo_week": -0.0127,
+        "hi_week": 0.0184,
+        "note": "",
+        "fifth_range": "0.022 to 0.108"
+      },
+      {
+        "set": "fit_loso_miss_fifths",
+        "group": "fifth 5",
+        "games": 3095,
+        "weeks": 305,
+        "mean_miss_diff": 0.1968,
+        "home_wins": 2083,
+        "mean_forecast": 0.6869,
+        "home_win_share": 0.673,
+        "error": -0.0139,
+        "lo_game": -0.0296,
+        "hi_game": 0.002,
+        "lo_week": -0.029,
+        "hi_week": 0.0013,
+        "note": "",
+        "fifth_range": "0.108 to 0.873"
+      }
+    ],
+    "calibration_by_forecast_fifth": [
+      {
+        "model": "ref",
+        "fifth": 1,
+        "games": 3094,
+        "mean_forecast": 0.3321,
+        "home_wins": 1026,
+        "home_win_share": 0.3316,
+        "lowest": 0.0719,
+        "highest": 0.4327
+      },
+      {
+        "model": "ref",
+        "fifth": 2,
+        "games": 3094,
+        "mean_forecast": 0.4953,
+        "home_wins": 1533,
+        "home_win_share": 0.4955,
+        "lowest": 0.4328,
+        "highest": 0.5491
+      },
+      {
+        "model": "ref",
+        "fifth": 3,
+        "games": 3095,
+        "mean_forecast": 0.5903,
+        "home_wins": 1840,
+        "home_win_share": 0.5945,
+        "lowest": 0.5493,
+        "highest": 0.6319
+      },
+      {
+        "model": "ref",
+        "fifth": 4,
+        "games": 3094,
+        "mean_forecast": 0.6802,
+        "home_wins": 2084,
+        "home_win_share": 0.6736,
+        "lowest": 0.632,
+        "highest": 0.7329
+      },
+      {
+        "model": "ref",
+        "fifth": 5,
+        "games": 3095,
+        "mean_forecast": 0.807,
+        "home_wins": 2506,
+        "home_win_share": 0.8097,
+        "lowest": 0.7329,
+        "highest": 0.9645
+      },
+      {
+        "model": "miss",
+        "fifth": 1,
+        "games": 3094,
+        "mean_forecast": 0.3199,
+        "home_wins": 987,
+        "home_win_share": 0.319,
+        "lowest": 0.0599,
+        "highest": 0.4246
+      },
+      {
+        "model": "miss",
+        "fifth": 2,
+        "games": 3094,
+        "mean_forecast": 0.4907,
+        "home_wins": 1525,
+        "home_win_share": 0.4929,
+        "lowest": 0.4247,
+        "highest": 0.5452
+      },
+      {
+        "model": "miss",
+        "fifth": 3,
+        "games": 3095,
+        "mean_forecast": 0.5907,
+        "home_wins": 1851,
+        "home_win_share": 0.5981,
+        "lowest": 0.5453,
+        "highest": 0.6353
+      },
+      {
+        "model": "miss",
+        "fifth": 4,
+        "games": 3094,
+        "mean_forecast": 0.6871,
+        "home_wins": 2087,
+        "home_win_share": 0.6745,
+        "lowest": 0.6353,
+        "highest": 0.7426
+      },
+      {
+        "model": "miss",
+        "fifth": 5,
+        "games": 3095,
+        "mean_forecast": 0.8165,
+        "home_wins": 2539,
+        "home_win_share": 0.8204,
+        "lowest": 0.7426,
+        "highest": 0.9738
+      },
+      {
+        "model": "value",
+        "fifth": 1,
+        "games": 3094,
+        "mean_forecast": 0.3196,
+        "home_wins": 977,
+        "home_win_share": 0.3158,
+        "lowest": 0.0544,
+        "highest": 0.4254
+      },
+      {
+        "model": "value",
+        "fifth": 2,
+        "games": 3094,
+        "mean_forecast": 0.4906,
+        "home_wins": 1530,
+        "home_win_share": 0.4945,
+        "lowest": 0.4255,
+        "highest": 0.5454
+      },
+      {
+        "model": "value",
+        "fifth": 3,
+        "games": 3095,
+        "mean_forecast": 0.5908,
+        "home_wins": 1850,
+        "home_win_share": 0.5977,
+        "lowest": 0.5454,
+        "highest": 0.6348
+      },
+      {
+        "model": "value",
+        "fifth": 4,
+        "games": 3094,
+        "mean_forecast": 0.687,
+        "home_wins": 2091,
+        "home_win_share": 0.6758,
+        "lowest": 0.6348,
+        "highest": 0.7421
+      },
+      {
+        "model": "value",
+        "fifth": 5,
+        "games": 3095,
+        "mean_forecast": 0.8168,
+        "home_wins": 2541,
+        "home_win_share": 0.821,
+        "lowest": 0.7421,
+        "highest": 0.9749
+      }
+    ],
+    "fold_coefficients": [
+      {
+        "left_out": 2007,
+        "model": "ref",
+        "term": "",
+        "coef": 0.3793
+      },
+      {
+        "left_out": 2007,
+        "model": "ref",
+        "term": "D",
+        "coef": 0.1475
+      },
+      {
+        "left_out": 2007,
+        "model": "miss",
+        "term": "",
+        "coef": 0.3775
+      },
+      {
+        "left_out": 2007,
+        "model": "miss",
+        "term": "D",
+        "coef": 0.142
+      },
+      {
+        "left_out": 2007,
+        "model": "miss",
+        "term": "",
+        "coef": 1.7594
+      },
+      {
+        "left_out": 2007,
+        "model": "value",
+        "term": "",
+        "coef": 0.3775
+      },
+      {
+        "left_out": 2007,
+        "model": "value",
+        "term": "D",
+        "coef": 0.1371
+      },
+      {
+        "left_out": 2007,
+        "model": "value",
+        "term": "",
+        "coef": 1.6925
+      },
+      {
+        "left_out": 2007,
+        "model": "value",
+        "term": "",
+        "coef": 0.0998
+      },
+      {
+        "left_out": 2008,
+        "model": "ref",
+        "term": "",
+        "coef": 0.3722
+      },
+      {
+        "left_out": 2008,
+        "model": "ref",
+        "term": "D",
+        "coef": 0.1475
+      },
+      {
+        "left_out": 2008,
+        "model": "miss",
+        "term": "",
+        "coef": 0.3704
+      },
+      {
+        "left_out": 2008,
+        "model": "miss",
+        "term": "D",
+        "coef": 0.1417
+      },
+      {
+        "left_out": 2008,
+        "model": "miss",
+        "term": "",
+        "coef": 1.7851
+      },
+      {
+        "left_out": 2008,
+        "model": "value",
+        "term": "",
+        "coef": 0.3703
+      },
+      {
+        "left_out": 2008,
+        "model": "value",
+        "term": "D",
+        "coef": 0.1367
+      },
+      {
+        "left_out": 2008,
+        "model": "value",
+        "term": "",
+        "coef": 1.7188
+      },
+      {
+        "left_out": 2008,
+        "model": "value",
+        "term": "",
+        "coef": 0.0985
+      },
+      {
+        "left_out": 2009,
+        "model": "ref",
+        "term": "",
+        "coef": 0.3681
+      },
+      {
+        "left_out": 2009,
+        "model": "ref",
+        "term": "D",
+        "coef": 0.1458
+      },
+      {
+        "left_out": 2009,
+        "model": "miss",
+        "term": "",
+        "coef": 0.3654
+      },
+      {
+        "left_out": 2009,
+        "model": "miss",
+        "term": "D",
+        "coef": 0.1394
+      },
+      {
+        "left_out": 2009,
+        "model": "miss",
+        "term": "",
+        "coef": 1.8347
+      },
+      {
+        "left_out": 2009,
+        "model": "value",
+        "term": "",
+        "coef": 0.3652
+      },
+      {
+        "left_out": 2009,
+        "model": "value",
+        "term": "D",
+        "coef": 0.1346
+      },
+      {
+        "left_out": 2009,
+        "model": "value",
+        "term": "",
+        "coef": 1.7712
+      },
+      {
+        "left_out": 2009,
+        "model": "value",
+        "term": "",
+        "coef": 0.0956
+      },
+      {
+        "left_out": 2010,
+        "model": "ref",
+        "term": "",
+        "coef": 0.3733
+      },
+      {
+        "left_out": 2010,
+        "model": "ref",
+        "term": "D",
+        "coef": 0.1469
+      },
+      {
+        "left_out": 2010,
+        "model": "miss",
+        "term": "",
+        "coef": 0.3706
+      },
+      {
+        "left_out": 2010,
+        "model": "miss",
+        "term": "D",
+        "coef": 0.1406
+      },
+      {
+        "left_out": 2010,
+        "model": "miss",
+        "term": "",
+        "coef": 1.8129
+      },
+      {
+        "left_out": 2010,
+        "model": "value",
+        "term": "",
+        "coef": 0.3704
+      },
+      {
+        "left_out": 2010,
+        "model": "value",
+        "term": "D",
+        "coef": 0.1352
+      },
+      {
+        "left_out": 2010,
+        "model": "value",
+        "term": "",
+        "coef": 1.7393
+      },
+      {
+        "left_out": 2010,
+        "model": "value",
+        "term": "",
+        "coef": 0.1072
+      },
+      {
+        "left_out": 2011,
+        "model": "ref",
+        "term": "",
+        "coef": 0.3695
+      },
+      {
+        "left_out": 2011,
+        "model": "ref",
+        "term": "D",
+        "coef": 0.1469
+      },
+      {
+        "left_out": 2011,
+        "model": "miss",
+        "term": "",
+        "coef": 0.3681
+      },
+      {
+        "left_out": 2011,
+        "model": "miss",
+        "term": "D",
+        "coef": 0.1409
+      },
+      {
+        "left_out": 2011,
+        "model": "miss",
+        "term": "",
+        "coef": 1.784
+      },
+      {
+        "left_out": 2011,
+        "model": "value",
+        "term": "",
+        "coef": 0.3681
+      },
+      {
+        "left_out": 2011,
+        "model": "value",
+        "term": "D",
+        "coef": 0.1357
+      },
+      {
+        "left_out": 2011,
+        "model": "value",
+        "term": "",
+        "coef": 1.7123
+      },
+      {
+        "left_out": 2011,
+        "model": "value",
+        "term": "",
+        "coef": 0.1067
+      },
+      {
+        "left_out": 2012,
+        "model": "ref",
+        "term": "",
+        "coef": 0.3807
+      },
+      {
+        "left_out": 2012,
+        "model": "ref",
+        "term": "D",
+        "coef": 0.1504
+      },
+      {
+        "left_out": 2012,
+        "model": "miss",
+        "term": "",
+        "coef": 0.3786
+      },
+      {
+        "left_out": 2012,
+        "model": "miss",
+        "term": "D",
+        "coef": 0.1444
+      },
+      {
+        "left_out": 2012,
+        "model": "miss",
+        "term": "",
+        "coef": 1.7909
+      },
+      {
+        "left_out": 2012,
+        "model": "value",
+        "term": "",
+        "coef": 0.3786
+      },
+      {
+        "left_out": 2012,
+        "model": "value",
+        "term": "D",
+        "coef": 0.1403
+      },
+      {
+        "left_out": 2012,
+        "model": "value",
+        "term": "",
+        "coef": 1.7329
+      },
+      {
+        "left_out": 2012,
+        "model": "value",
+        "term": "",
+        "coef": 0.0841
+      },
+      {
+        "left_out": 2014,
+        "model": "ref",
+        "term": "",
+        "coef": 0.3804
+      },
+      {
+        "left_out": 2014,
+        "model": "ref",
+        "term": "D",
+        "coef": 0.1482
+      },
+      {
+        "left_out": 2014,
+        "model": "miss",
+        "term": "",
+        "coef": 0.3781
+      },
+      {
+        "left_out": 2014,
+        "model": "miss",
+        "term": "D",
+        "coef": 0.142
+      },
+      {
+        "left_out": 2014,
+        "model": "miss",
+        "term": "",
+        "coef": 1.7555
+      },
+      {
+        "left_out": 2014,
+        "model": "value",
+        "term": "",
+        "coef": 0.378
+      },
+      {
+        "left_out": 2014,
+        "model": "value",
+        "term": "D",
+        "coef": 0.1366
+      },
+      {
+        "left_out": 2014,
+        "model": "value",
+        "term": "",
+        "coef": 1.6823
+      },
+      {
+        "left_out": 2014,
+        "model": "value",
+        "term": "",
+        "coef": 0.1095
+      },
+      {
+        "left_out": 2018,
+        "model": "ref",
+        "term": "",
+        "coef": 0.3834
+      },
+      {
+        "left_out": 2018,
+        "model": "ref",
+        "term": "D",
+        "coef": 0.1477
+      },
+      {
+        "left_out": 2018,
+        "model": "miss",
+        "term": "",
+        "coef": 0.3823
+      },
+      {
+        "left_out": 2018,
+        "model": "miss",
+        "term": "D",
+        "coef": 0.1418
+      },
+      {
+        "left_out": 2018,
+        "model": "miss",
+        "term": "",
+        "coef": 1.7466
+      },
+      {
+        "left_out": 2018,
+        "model": "value",
+        "term": "",
+        "coef": 0.3824
+      },
+      {
+        "left_out": 2018,
+        "model": "value",
+        "term": "D",
+        "coef": 0.1371
+      },
+      {
+        "left_out": 2018,
+        "model": "value",
+        "term": "",
+        "coef": 1.6805
+      },
+      {
+        "left_out": 2018,
+        "model": "value",
+        "term": "",
+        "coef": 0.0966
+      },
+      {
+        "left_out": 2019,
+        "model": "ref",
+        "term": "",
+        "coef": 0.3765
+      },
+      {
+        "left_out": 2019,
+        "model": "ref",
+        "term": "D",
+        "coef": 0.1484
+      },
+      {
+        "left_out": 2019,
+        "model": "miss",
+        "term": "",
+        "coef": 0.3752
+      },
+      {
+        "left_out": 2019,
+        "model": "miss",
+        "term": "D",
+        "coef": 0.1424
+      },
+      {
+        "left_out": 2019,
+        "model": "miss",
+        "term": "",
+        "coef": 1.8111
+      },
+      {
+        "left_out": 2019,
+        "model": "value",
+        "term": "",
+        "coef": 0.3751
+      },
+      {
+        "left_out": 2019,
+        "model": "value",
+        "term": "D",
+        "coef": 0.1375
+      },
+      {
+        "left_out": 2019,
+        "model": "value",
+        "term": "",
+        "coef": 1.7431
+      },
+      {
+        "left_out": 2019,
+        "model": "value",
+        "term": "",
+        "coef": 0.1022
+      },
+      {
+        "left_out": 2021,
+        "model": "ref",
+        "term": "",
+        "coef": 0.3958
+      },
+      {
+        "left_out": 2021,
+        "model": "ref",
+        "term": "D",
+        "coef": 0.1471
+      },
+      {
+        "left_out": 2021,
+        "model": "miss",
+        "term": "",
+        "coef": 0.3934
+      },
+      {
+        "left_out": 2021,
+        "model": "miss",
+        "term": "D",
+        "coef": 0.1411
+      },
+      {
+        "left_out": 2021,
+        "model": "miss",
+        "term": "",
+        "coef": 1.7429
+      },
+      {
+        "left_out": 2021,
+        "model": "value",
+        "term": "",
+        "coef": 0.3934
+      },
+      {
+        "left_out": 2021,
+        "model": "value",
+        "term": "D",
+        "coef": 0.1356
+      },
+      {
+        "left_out": 2021,
+        "model": "value",
+        "term": "",
+        "coef": 1.6612
+      },
+      {
+        "left_out": 2021,
+        "model": "value",
+        "term": "",
+        "coef": 0.1182
+      },
+      {
+        "left_out": 2022,
+        "model": "ref",
+        "term": "",
+        "coef": 0.3978
+      },
+      {
+        "left_out": 2022,
+        "model": "ref",
+        "term": "D",
+        "coef": 0.1487
+      },
+      {
+        "left_out": 2022,
+        "model": "miss",
+        "term": "",
+        "coef": 0.3963
+      },
+      {
+        "left_out": 2022,
+        "model": "miss",
+        "term": "D",
+        "coef": 0.1427
+      },
+      {
+        "left_out": 2022,
+        "model": "miss",
+        "term": "",
+        "coef": 1.7107
+      },
+      {
+        "left_out": 2022,
+        "model": "value",
+        "term": "",
+        "coef": 0.3962
+      },
+      {
+        "left_out": 2022,
+        "model": "value",
+        "term": "D",
+        "coef": 0.1393
+      },
+      {
+        "left_out": 2022,
+        "model": "value",
+        "term": "",
+        "coef": 1.6612
+      },
+      {
+        "left_out": 2022,
+        "model": "value",
+        "term": "",
+        "coef": 0.0721
+      },
+      {
+        "left_out": 2023,
+        "model": "ref",
+        "term": "",
+        "coef": 0.3824
+      },
+      {
+        "left_out": 2023,
+        "model": "ref",
+        "term": "D",
+        "coef": 0.1481
+      },
+      {
+        "left_out": 2023,
+        "model": "miss",
+        "term": "",
+        "coef": 0.3812
+      },
+      {
+        "left_out": 2023,
+        "model": "miss",
+        "term": "D",
+        "coef": 0.1421
+      },
+      {
+        "left_out": 2023,
+        "model": "miss",
+        "term": "",
+        "coef": 1.8339
+      },
+      {
+        "left_out": 2023,
+        "model": "value",
+        "term": "",
+        "coef": 0.3811
+      },
+      {
+        "left_out": 2023,
+        "model": "value",
+        "term": "D",
+        "coef": 0.1374
+      },
+      {
+        "left_out": 2023,
+        "model": "value",
+        "term": "",
+        "coef": 1.7714
+      },
+      {
+        "left_out": 2023,
+        "model": "value",
+        "term": "",
+        "coef": 0.0987
+      },
+      {
+        "left_out": 2024,
+        "model": "ref",
+        "term": "",
+        "coef": 0.3956
+      },
+      {
+        "left_out": 2024,
+        "model": "ref",
+        "term": "D",
+        "coef": 0.1489
+      },
+      {
+        "left_out": 2024,
+        "model": "miss",
+        "term": "",
+        "coef": 0.3934
+      },
+      {
+        "left_out": 2024,
+        "model": "miss",
+        "term": "D",
+        "coef": 0.1434
+      },
+      {
+        "left_out": 2024,
+        "model": "miss",
+        "term": "",
+        "coef": 1.7895
+      },
+      {
+        "left_out": 2024,
+        "model": "value",
+        "term": "",
+        "coef": 0.3933
+      },
+      {
+        "left_out": 2024,
+        "model": "value",
+        "term": "D",
+        "coef": 0.1383
+      },
+      {
+        "left_out": 2024,
+        "model": "value",
+        "term": "",
+        "coef": 1.7204
+      },
+      {
+        "left_out": 2024,
+        "model": "value",
+        "term": "",
+        "coef": 0.1056
+      }
+    ],
+    "frozen": {
+      "ref": [
+        0.3811,
+        0.1479
+      ],
+      "miss": [
+        0.3792,
+        0.1419,
+        1.7814
+      ],
+      "value": [
+        0.3792,
+        0.137,
+        1.7145,
+        0.0995
+      ]
+    }
+  },
+  "runtime_secs": 39.2062
+}
