@@ -1,0 +1,264 @@
+{
+  "issue": 563,
+  "note": "added after review of PR #572; decides nothing; no rule, constant or verdict changed",
+  "n_boot": 2000,
+  "fit_games_csv": "docs/research/prior_season_fit_games.csv",
+  "elo_by_franchise": {
+    "games_with_a_renamed_team_key": 643,
+    "fit_games_whose_forecast_differs_by_season": {
+      "2007": 1285,
+      "2008": 1296,
+      "2009": 1312,
+      "2010": 1306,
+      "2011": 1298,
+      "2012": 1070,
+      "2014": 1288,
+      "2018": 1293,
+      "2019": 1308,
+      "2021": 1165,
+      "2022": 1314,
+      "2023": 1308,
+      "2024": 1307
+    },
+    "folds": {
+      "2007": {
+        "K": 21.63776,
+        "H": 62.98815,
+        "pull": 0.34767,
+        "converged": 1
+      },
+      "2008": {
+        "K": 21.45002,
+        "H": 61.04354,
+        "pull": 0.35901,
+        "converged": 1
+      },
+      "2009": {
+        "K": 22.081,
+        "H": 61.36296,
+        "pull": 0.38355,
+        "converged": 1
+      },
+      "2010": {
+        "K": 21.70267,
+        "H": 61.61968,
+        "pull": 0.37419,
+        "converged": 1
+      },
+      "2011": {
+        "K": 21.74797,
+        "H": 62.5682,
+        "pull": 0.37546,
+        "converged": 1
+      },
+      "2012": {
+        "K": 22.13107,
+        "H": 65.00569,
+        "pull": 0.37453,
+        "converged": 1
+      },
+      "2014": {
+        "K": 21.57288,
+        "H": 64.99612,
+        "pull": 0.35273,
+        "converged": 1
+      },
+      "2018": {
+        "K": 22.68077,
+        "H": 64.39519,
+        "pull": 0.36308,
+        "converged": 1
+      },
+      "2019": {
+        "K": 22.55465,
+        "H": 64.8711,
+        "pull": 0.361,
+        "converged": 1
+      },
+      "2021": {
+        "K": 22.12371,
+        "H": 70.9814,
+        "pull": 0.36291,
+        "converged": 1
+      },
+      "2022": {
+        "K": 23.15092,
+        "H": 68.52784,
+        "pull": 0.35384,
+        "converged": 1
+      },
+      "2023": {
+        "K": 22.8121,
+        "H": 68.13468,
+        "pull": 0.36704,
+        "converged": 1
+      },
+      "2024": {
+        "K": 22.04293,
+        "H": 67.56538,
+        "pull": 0.37684,
+        "converged": 1
+      }
+    },
+    "paired": [
+      {
+        "comparison": "d_elo_franchise minus d_elo",
+        "set": "regular_all",
+        "games": 15472,
+        "brier_diff": -0.00006,
+        "lo": -0.00013,
+        "hi": 1.34711e-06,
+        "date_lo": -0.00013,
+        "date_hi": -1.7675e-06,
+        "logloss_diff": -0.00016,
+        "logloss_lo": -0.00031,
+        "logloss_hi": -0.00001
+      },
+      {
+        "comparison": "d_elo_franchise minus a_shrunk",
+        "set": "regular_all",
+        "games": 15472,
+        "brier_diff": -0.00161,
+        "lo": -0.00284,
+        "hi": -0.00043,
+        "date_lo": -0.00287,
+        "date_hi": -0.00037,
+        "logloss_diff": -0.00372,
+        "logloss_lo": -0.00645,
+        "logloss_hi": -0.00111
+      },
+      {
+        "comparison": "d_elo_franchise minus d_elo",
+        "set": "regular_early",
+        "games": 4024,
+        "brier_diff": -0.0003,
+        "lo": -0.0005,
+        "hi": -0.00011,
+        "date_lo": -0.00049,
+        "date_hi": -0.00012,
+        "logloss_diff": -0.0007,
+        "logloss_lo": -0.00116,
+        "logloss_hi": -0.00029
+      },
+      {
+        "comparison": "d_elo_franchise minus a_shrunk",
+        "set": "regular_early",
+        "games": 4024,
+        "brier_diff": -0.00621,
+        "lo": -0.00946,
+        "hi": -0.00316,
+        "date_lo": -0.00941,
+        "date_hi": -0.00305,
+        "logloss_diff": -0.01394,
+        "logloss_lo": -0.02098,
+        "logloss_hi": -0.00719
+      },
+      {
+        "comparison": "d_elo_franchise minus d_elo",
+        "set": "regular_later",
+        "games": 11448,
+        "brier_diff": 0.00002,
+        "lo": -0.00003,
+        "hi": 0.00007,
+        "date_lo": -0.00003,
+        "date_hi": 0.00007,
+        "logloss_diff": 0.00004,
+        "logloss_lo": -0.00008,
+        "logloss_hi": 0.00015
+      },
+      {
+        "comparison": "d_elo_franchise minus a_shrunk",
+        "set": "regular_later",
+        "games": 11448,
+        "brier_diff": 0.00001,
+        "lo": -0.00126,
+        "hi": 0.00125,
+        "date_lo": -0.00117,
+        "date_hi": 0.00122,
+        "logloss_diff": -0.00013,
+        "logloss_lo": -0.00297,
+        "logloss_hi": 0.0026
+      }
+    ]
+  },
+  "c_minus_b": [
+    {
+      "phase": "fit seasons, leave-one-season-out",
+      "set": "regular_all",
+      "games": 15472,
+      "brier_diff": -0.0001,
+      "lo": -0.00024,
+      "hi": 0.00003,
+      "date_lo": -0.00025,
+      "date_hi": 0.00004,
+      "logloss_diff": -0.0002,
+      "logloss_lo": -0.00053,
+      "logloss_hi": 0.00012
+    },
+    {
+      "phase": "fit seasons, leave-one-season-out",
+      "set": "regular_early",
+      "games": 4024,
+      "brier_diff": -0.00011,
+      "lo": -0.00047,
+      "hi": 0.00022,
+      "date_lo": -0.00048,
+      "date_hi": 0.00025,
+      "logloss_diff": -0.00023,
+      "logloss_lo": -0.00102,
+      "logloss_hi": 0.00051
+    },
+    {
+      "phase": "fit seasons, leave-one-season-out",
+      "set": "regular_later",
+      "games": 11448,
+      "brier_diff": -0.0001,
+      "lo": -0.00025,
+      "hi": 0.00005,
+      "date_lo": -0.00025,
+      "date_hi": 0.00006,
+      "logloss_diff": -0.00019,
+      "logloss_lo": -0.00053,
+      "logloss_hi": 0.00015
+    },
+    {
+      "phase": "holdout (forecasts already scored; not re-scored)",
+      "set": "regular_all",
+      "games": 2458,
+      "brier_diff": -0.00024,
+      "lo": -0.00065,
+      "hi": 0.00015,
+      "date_lo": -0.00065,
+      "date_hi": 0.00014,
+      "logloss_diff": -0.00073,
+      "logloss_lo": -0.0017,
+      "logloss_hi": 0.00023
+    },
+    {
+      "phase": "holdout (forecasts already scored; not re-scored)",
+      "set": "regular_early",
+      "games": 622,
+      "brier_diff": 0.00115,
+      "lo": 0.00025,
+      "hi": 0.00208,
+      "date_lo": 0.00021,
+      "date_hi": 0.00216,
+      "logloss_diff": 0.00256,
+      "logloss_lo": 0.00038,
+      "logloss_hi": 0.00475
+    },
+    {
+      "phase": "holdout (forecasts already scored; not re-scored)",
+      "set": "regular_later",
+      "games": 1836,
+      "brier_diff": -0.00072,
+      "lo": -0.00114,
+      "hi": -0.00027,
+      "date_lo": -0.00109,
+      "date_hi": -0.00036,
+      "logloss_diff": -0.00184,
+      "logloss_lo": -0.00284,
+      "logloss_hi": -0.00076
+    }
+  ]
+}

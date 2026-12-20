@@ -1,0 +1,369 @@
+{
+  "issue": 563,
+  "phase": "rules",
+  "skill": "stat-study v1.2",
+  "seed": 563,
+  "generated_at": "2026-12-18T13:28:32-0500",
+  "builds_on": "NBA_analytics#559 (PR #560, branch research/q13-forecast-559, head edb38ab3)",
+  "seasons": {
+    "fit": [2007, 2008, 2009, 2010, 2011, 2012, 2014, 2018, 2019, 2021, 2022, 2023, 2024],
+    "holdout": [2025, 2026],
+    "in_progress": 2027,
+    "warm_up_only": [2006, 2013, 2017],
+    "dropped_by_rule": 2020,
+    "missing": [2015, 2016, 2020]
+  },
+  "team_game_tables": {
+    "dir": "cache/ps563",
+    "md5": {
+      "2006": "43831569c3896f999a3b120e03bfc78f",
+      "2007": "c1fe32d8ae05e8847cba0ee6940be17c",
+      "2008": "f0e6baea86316714ca7c1385ee28ab4f",
+      "2009": "3d16f255dd0d0be8cd35475927e15f50",
+      "2010": "3ea06ba4bc4c687706609237d0da9509",
+      "2011": "449aa4a40dd17ea72b3e3fe629882cce",
+      "2012": "f4a40065ca5d622a10177035c15afd6c",
+      "2013": "ce2290e2f2e1ef51ed4d075039c4eba6",
+      "2014": "20bf3687f53e8c3e11b1d363aa92a700",
+      "2017": "86fcf71700e38726a52ad269b449cb08",
+      "2018": "31b3de8d3beb7c07f17e79938c099b0d",
+      "2019": "d8c1f4656d7c93b624e2743352390de5",
+      "2021": "d75185e05e936ee23cfc3164d54662ba",
+      "2022": "b510f751efdfee39e42b1f6a80a740c3",
+      "2023": "db5887b9990a8542dbaddfd90a19acec",
+      "2024": "b710cc58a6f84fd01ce45c56ec3c0da9"
+    }
+  },
+  "franchise_map": {
+    "NJ": "BKN",
+    "NJN": "BKN",
+    "SEA": "OKC",
+    "NOH": "NO",
+    "NOK": "NO",
+    "NOP": "NO",
+    "GS": "GS",
+    "GSW": "GS",
+    "SA": "SA",
+    "SAS": "SA",
+    "NY": "NY",
+    "NYK": "NY",
+    "UTAH": "UTAH",
+    "UTA": "UTAH",
+    "WSH": "WSH",
+    "WAS": "WSH",
+    "PHO": "PHX",
+    "CHO": "CHA"
+  },
+  "abbreviations_by_season": [
+    {
+      "season": 2006,
+      "abbreviations": "ATL BOS CHA CHI CLE DAL DEN DET GS HOU IND LAC LAL MEM MIA MIL MIN NJ NO NY ORL PHI PHX POR SA SAC SEA TOR UTAH WSH"
+    },
+    {
+      "season": 2007,
+      "abbreviations": "ATL BOS CHA CHI CLE DAL DEN DET GS HOU IND LAC LAL MEM MIA MIL MIN NJ NO NY ORL PHI PHX POR SA SAC SEA TOR UTAH WSH"
+    },
+    {
+      "season": 2008,
+      "abbreviations": "ATL BOS CHA CHI CLE DAL DEN DET GS HOU IND LAC LAL MEM MIA MIL MIN NJ NO NY ORL PHI PHX POR SA SAC SEA TOR UTAH WSH"
+    },
+    {
+      "season": 2009,
+      "abbreviations": "ATL BOS CHA CHI CLE DAL DEN DET GS HOU IND LAC LAL MEM MIA MIL MIN NJ NO NY OKC ORL PHI PHX POR SA SAC TOR UTAH WSH"
+    },
+    {
+      "season": 2010,
+      "abbreviations": "ATL BOS CHA CHI CLE DAL DEN DET GS HOU IND LAC LAL MEM MIA MIL MIN NJ NO NY OKC ORL PHI PHX POR SA SAC TOR UTAH WSH"
+    },
+    {
+      "season": 2011,
+      "abbreviations": "ATL BOS CHA CHI CLE DAL DEN DET GS HOU IND LAC LAL MEM MIA MIL MIN NJ NO NY OKC ORL PHI PHX POR SA SAC TOR UTAH WSH"
+    },
+    {
+      "season": 2012,
+      "abbreviations": "ATL BOS CHA CHI CLE DAL DEN DET GS HOU IND LAC LAL MEM MIA MIL MIN NJ NO NY OKC ORL PHI PHX POR SA SAC TOR UTAH WSH"
+    },
+    {
+      "season": 2013,
+      "abbreviations": "ATL BKN BOS CHA CHI CLE DAL DEN DET GS HOU IND LAC LAL MEM MIA MIL MIN NO NY OKC ORL PHI PHX POR SA SAC TOR UTAH WSH"
+    },
+    {
+      "season": 2014,
+      "abbreviations": "ATL BKN BOS CHA CHI CLE DAL DEN DET GS HOU IND LAC LAL MEM MIA MIL MIN NO NY OKC ORL PHI PHX POR SA SAC TOR UTAH WSH"
+    },
+    {
+      "season": 2017,
+      "abbreviations": "ATL BKN BOS CHA CHI CLE DAL DEN DET GS HOU IND LAC LAL MEM MIA MIL MIN NO NY OKC ORL PHI PHX POR SA SAC TOR UTAH WSH"
+    },
+    {
+      "season": 2018,
+      "abbreviations": "ATL BKN BOS CHA CHI CLE DAL DEN DET GS HOU IND LAC LAL MEM MIA MIL MIN NO NY OKC ORL PHI PHX POR SA SAC TOR UTAH WSH"
+    },
+    {
+      "season": 2019,
+      "abbreviations": "ATL BKN BOS CHA CHI CLE DAL DEN DET GS HOU IND LAC LAL MEM MIA MIL MIN NO NY OKC ORL PHI PHX POR SA SAC TOR UTAH WSH"
+    },
+    {
+      "season": 2021,
+      "abbreviations": "ATL BKN BOS CHA CHI CLE DAL DEN DET GS HOU IND LAC LAL MEM MIA MIL MIN NO NY OKC ORL PHI PHX POR SA SAC TOR UTAH WSH"
+    },
+    {
+      "season": 2022,
+      "abbreviations": "ATL BKN BOS CHA CHI CLE DAL DEN DET GS HOU IND LAC LAL MEM MIA MIL MIN NO NY OKC ORL PHI PHX POR SA SAC TOR UTAH WSH"
+    },
+    {
+      "season": 2023,
+      "abbreviations": "ATL BKN BOS CHA CHI CLE DAL DEN DET GS HOU IND LAC LAL MEM MIA MIL MIN NO NY OKC ORL PHI PHX POR SA SAC TOR UTAH WSH"
+    },
+    {
+      "season": 2024,
+      "abbreviations": "ATL BKN BOS CHA CHI CLE DAL DEN DET GS HOU IND LAC LAL MEM MIA MIL MIN NO NY OKC ORL PHI PHX POR SA SAC TOR UTAH WSH"
+    }
+  ],
+  "previous_season_available": [
+    {
+      "season": 2007,
+      "teams": 30,
+      "teams_with_previous_season": 30,
+      "without": ""
+    },
+    {
+      "season": 2008,
+      "teams": 30,
+      "teams_with_previous_season": 30,
+      "without": ""
+    },
+    {
+      "season": 2009,
+      "teams": 30,
+      "teams_with_previous_season": 30,
+      "without": ""
+    },
+    {
+      "season": 2010,
+      "teams": 30,
+      "teams_with_previous_season": 30,
+      "without": ""
+    },
+    {
+      "season": 2011,
+      "teams": 30,
+      "teams_with_previous_season": 30,
+      "without": ""
+    },
+    {
+      "season": 2012,
+      "teams": 30,
+      "teams_with_previous_season": 30,
+      "without": ""
+    },
+    {
+      "season": 2014,
+      "teams": 30,
+      "teams_with_previous_season": 30,
+      "without": ""
+    },
+    {
+      "season": 2018,
+      "teams": 30,
+      "teams_with_previous_season": 30,
+      "without": ""
+    },
+    {
+      "season": 2019,
+      "teams": 30,
+      "teams_with_previous_season": 30,
+      "without": ""
+    },
+    {
+      "season": 2021,
+      "teams": 30,
+      "teams_with_previous_season": 0,
+      "without": "ATL BKN BOS CHA CHI CLE DAL DEN DET GS HOU IND LAC LAL MEM MIA MIL MIN NO NY OKC ORL PHI PHX POR SA SAC TOR UTAH WSH"
+    },
+    {
+      "season": 2022,
+      "teams": 30,
+      "teams_with_previous_season": 30,
+      "without": ""
+    },
+    {
+      "season": 2023,
+      "teams": 30,
+      "teams_with_previous_season": 30,
+      "without": ""
+    },
+    {
+      "season": 2024,
+      "teams": 30,
+      "teams_with_previous_season": 30,
+      "without": ""
+    }
+  ],
+  "models": {
+    "a_shrunk": "#559 full-game rating times n / (n + k), toward the league average (reference)",
+    "b_prior": "toward rho x last season's final rating, prior worth m games",
+    "c_fade": "as b, the prior's pull fading as exp(-n / tau)",
+    "d_elo": "plain Elo carried across seasons, pulled toward 1500 by a fitted share between seasons"
+  },
+  "references": ["a_shrunk", "home_record"],
+  "bounds": {
+    "rho": [0, 1.5],
+    "m": [0.5, 400],
+    "tau": [1, 1000],
+    "elo_K": [1, 80],
+    "elo_H": [0, 250],
+    "elo_pull": [0, 1]
+  },
+  "settings": {
+    "early_games": 20,
+    "grid_max": 41,
+    "min_units": 30,
+    "min_prior_games": 20,
+    "n_boot": 2000,
+    "n_boot_descriptive": 1000,
+    "logloss_clamp": 1e-06
+  },
+  "games_by_set": [
+    {
+      "season": 2007,
+      "regular_all": 1207,
+      "regular_early": 313,
+      "regular_later": 894,
+      "regular_with_prior": 1207,
+      "regular_with_prior_early": 313,
+      "regular_no_prior": 0,
+      "postseason": 78
+    },
+    {
+      "season": 2008,
+      "regular_all": 1213,
+      "regular_early": 311,
+      "regular_later": 902,
+      "regular_with_prior": 1213,
+      "regular_with_prior_early": 311,
+      "regular_no_prior": 0,
+      "postseason": 83
+    },
+    {
+      "season": 2009,
+      "regular_all": 1228,
+      "regular_early": 309,
+      "regular_later": 919,
+      "regular_with_prior": 1228,
+      "regular_with_prior_early": 309,
+      "regular_no_prior": 0,
+      "postseason": 84
+    },
+    {
+      "season": 2010,
+      "regular_all": 1224,
+      "regular_early": 307,
+      "regular_later": 917,
+      "regular_with_prior": 1224,
+      "regular_with_prior_early": 307,
+      "regular_no_prior": 0,
+      "postseason": 82
+    },
+    {
+      "season": 2011,
+      "regular_all": 1218,
+      "regular_early": 312,
+      "regular_later": 906,
+      "regular_with_prior": 1218,
+      "regular_with_prior_early": 312,
+      "regular_no_prior": 0,
+      "postseason": 80
+    },
+    {
+      "season": 2012,
+      "regular_all": 986,
+      "regular_early": 308,
+      "regular_later": 678,
+      "regular_with_prior": 986,
+      "regular_with_prior_early": 308,
+      "regular_no_prior": 0,
+      "postseason": 84
+    },
+    {
+      "season": 2014,
+      "regular_all": 1202,
+      "regular_early": 311,
+      "regular_later": 891,
+      "regular_with_prior": 1202,
+      "regular_with_prior_early": 311,
+      "regular_no_prior": 0,
+      "postseason": 86
+    },
+    {
+      "season": 2018,
+      "regular_all": 1211,
+      "regular_early": 311,
+      "regular_later": 900,
+      "regular_with_prior": 1211,
+      "regular_with_prior_early": 311,
+      "regular_no_prior": 0,
+      "postseason": 82
+    },
+    {
+      "season": 2019,
+      "regular_all": 1227,
+      "regular_early": 308,
+      "regular_later": 919,
+      "regular_with_prior": 1227,
+      "regular_with_prior_early": 308,
+      "regular_no_prior": 0,
+      "postseason": 81
+    },
+    {
+      "season": 2021,
+      "regular_all": 1080,
+      "regular_early": 311,
+      "regular_later": 769,
+      "regular_with_prior": 0,
+      "regular_with_prior_early": 0,
+      "regular_no_prior": 1080,
+      "postseason": 85
+    },
+    {
+      "season": 2022,
+      "regular_all": 1227,
+      "regular_early": 308,
+      "regular_later": 919,
+      "regular_with_prior": 1227,
+      "regular_with_prior_early": 308,
+      "regular_no_prior": 0,
+      "postseason": 87
+    },
+    {
+      "season": 2023,
+      "regular_all": 1224,
+      "regular_early": 307,
+      "regular_later": 917,
+      "regular_with_prior": 1224,
+      "regular_with_prior_early": 307,
+      "regular_no_prior": 0,
+      "postseason": 84
+    },
+    {
+      "season": 2024,
+      "regular_all": 1225,
+      "regular_early": 308,
+      "regular_later": 917,
+      "regular_with_prior": 1225,
+      "regular_with_prior_early": 308,
+      "regular_no_prior": 0,
+      "postseason": 82
+    }
+  ],
+  "games_by_set_total": {
+    "regular_all": 15472,
+    "regular_early": 4024,
+    "regular_later": 11448,
+    "regular_with_prior": 14392,
+    "regular_with_prior_early": 3713,
+    "regular_no_prior": 1080,
+    "postseason": 1078
+  },
+  "runtime_secs": 0.6227
+}

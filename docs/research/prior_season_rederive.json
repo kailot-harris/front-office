@@ -1,0 +1,184 @@
+{
+  "issue": 563,
+  "note": "second derivation by a different code path",
+  "correlations": [
+    {
+      "n": 1,
+      "this_vs_rest_rederived": 0.2805241,
+      "this_vs_rest_published": 0.2805,
+      "last_vs_rest_rederived": 0.58675026,
+      "last_vs_rest_published": 0.5868
+    },
+    {
+      "n": 6,
+      "this_vs_rest_rederived": 0.54486094,
+      "this_vs_rest_published": 0.5449,
+      "last_vs_rest_rederived": 0.57987388,
+      "last_vs_rest_published": 0.5799
+    },
+    {
+      "n": 8,
+      "this_vs_rest_rederived": 0.60589156,
+      "this_vs_rest_published": 0.6059,
+      "last_vs_rest_rederived": 0.57665568,
+      "last_vs_rest_published": 0.5767
+    },
+    {
+      "n": 10,
+      "this_vs_rest_rederived": 0.62240044,
+      "this_vs_rest_published": 0.6224,
+      "last_vs_rest_rederived": 0.57330031,
+      "last_vs_rest_published": 0.5733
+    },
+    {
+      "n": 20,
+      "this_vs_rest_rederived": 0.71933329,
+      "this_vs_rest_published": 0.7193,
+      "last_vs_rest_rederived": 0.55045651,
+      "last_vs_rest_published": 0.5505
+    },
+    {
+      "n": 41,
+      "this_vs_rest_rederived": 0.73857397,
+      "this_vs_rest_published": 0.7386,
+      "last_vs_rest_rederived": 0.50578023,
+      "last_vs_rest_published": 0.5058
+    }
+  ],
+  "season_to_season": {
+    "team_seasons": 360,
+    "r_rederived": 0.58908795,
+    "r_published": 0.5891
+  },
+  "holdout_brier_differences": [
+    {
+      "set": "regular_all",
+      "model": "b_prior",
+      "games": 2458,
+      "rederived": -0.00059972,
+      "published": -0.0006
+    },
+    {
+      "set": "regular_all",
+      "model": "c_fade",
+      "games": 2458,
+      "rederived": -0.00084316,
+      "published": -0.0008
+    },
+    {
+      "set": "regular_all",
+      "model": "d_elo",
+      "games": 2458,
+      "rederived": 0.00232041,
+      "published": 0.0023
+    },
+    {
+      "set": "regular_early",
+      "model": "b_prior",
+      "games": 622,
+      "rederived": -0.00384522,
+      "published": -0.0038
+    },
+    {
+      "set": "regular_early",
+      "model": "c_fade",
+      "games": 622,
+      "rederived": -0.00269353,
+      "published": -0.0027
+    },
+    {
+      "set": "regular_early",
+      "model": "d_elo",
+      "games": 622,
+      "rederived": 0.00685151,
+      "published": 0.0069
+    },
+    {
+      "set": "regular_later",
+      "model": "b_prior",
+      "games": 1836,
+      "rederived": 0.00049979,
+      "published": 0.0005
+    },
+    {
+      "set": "regular_later",
+      "model": "c_fade",
+      "games": 1836,
+      "rederived": -0.00021629,
+      "published": -0.0002
+    },
+    {
+      "set": "regular_later",
+      "model": "d_elo",
+      "games": 1836,
+      "rederived": 0.00078536,
+      "published": 0.0008
+    }
+  ],
+  "fit_brier_differences": [
+    {
+      "set": "regular_all",
+      "model": "b_prior",
+      "games": 15472,
+      "rederived": -0.00224634,
+      "published": -0.0022
+    },
+    {
+      "set": "regular_all",
+      "model": "c_fade",
+      "games": 15472,
+      "rederived": -0.00234973,
+      "published": -0.0023
+    },
+    {
+      "set": "regular_all",
+      "model": "d_elo",
+      "games": 15472,
+      "rederived": -0.00154278,
+      "published": -0.0015
+    },
+    {
+      "set": "regular_early",
+      "model": "b_prior",
+      "games": 4024,
+      "rederived": -0.00742233,
+      "published": -0.0074
+    },
+    {
+      "set": "regular_early",
+      "model": "c_fade",
+      "games": 4024,
+      "rederived": -0.0075371,
+      "published": -0.0075
+    },
+    {
+      "set": "regular_early",
+      "model": "d_elo",
+      "games": 4024,
+      "rederived": -0.00591187,
+      "published": -0.0059
+    },
+    {
+      "set": "regular_later",
+      "model": "b_prior",
+      "games": 11448,
+      "rederived": -0.00042697,
+      "published": -0.0004
+    },
+    {
+      "set": "regular_later",
+      "model": "c_fade",
+      "games": 11448,
+      "rederived": -0.00052635,
+      "published": -0.0005
+    },
+    {
+      "set": "regular_later",
+      "model": "d_elo",
+      "games": 11448,
+      "rederived": -7.02996603e-06,
+      "published": -7.0286e-06
+    }
+  ],
+  "max_abs_difference": 0.00004974
+}
