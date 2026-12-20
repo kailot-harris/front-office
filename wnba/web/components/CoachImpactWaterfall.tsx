@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { CoachingStaffMetric } from '@/lib/coachingTypes';
+import { COACHING_NO_DATA, CoachingStaffMetric } from '@/lib/coachingTypes';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 
@@ -23,10 +23,13 @@ export const CoachImpactWaterfall: React.FC<CoachImpactWaterfallProps> = ({ coac
   const atoLift = +(atoNet * 6.0).toFixed(1);
 
   // In-game review leverage (relative to ~40% league average challenge success)
-  const challengeLift = +((metrics.challengeSuccessRate - 0.40) * 2.0).toFixed(1);
+  // null when the team has no challenge rate: the step then shows "no data" and takes
+  // nothing out of the residual below, instead of being worked out from a stand-in rate.
+  const challengeLift =
+    metrics.challengeSuccessRate == null ? null : +((metrics.challengeSuccessRate - 0.40) * 2.0).toFixed(1);
 
   // System tactical residual (spacing, rotations, and synergy beyond roster talent)
-  const systemResidual = +(netLift - atoLift - challengeLift).toFixed(1);
+  const systemResidual = +(netLift - atoLift - (challengeLift ?? 0)).toFixed(1);
 
   const steps = [
     {
@@ -47,11 +50,14 @@ export const CoachImpactWaterfall: React.FC<CoachImpactWaterfallProps> = ({ coac
     },
     {
       label: 'In-Game Challenge Leverage',
-      subtext: 'Win equity added from official review overturns',
+      subtext:
+        challengeLift == null
+          ? 'No challenge rate on record for this team; any effect sits in the residual below'
+          : 'Win equity added from official review overturns',
       val: challengeLift,
-      delta: challengeLift >= 0 ? `+${challengeLift}` : `${challengeLift}`,
-      type: challengeLift >= 0 ? 'positive' : 'negative',
-      color: challengeLift >= 0 ? 'bg-emerald-500' : 'bg-rose-500',
+      delta: challengeLift == null ? COACHING_NO_DATA : challengeLift >= 0 ? `+${challengeLift}` : `${challengeLift}`,
+      type: challengeLift == null ? 'missing' : challengeLift >= 0 ? 'positive' : 'negative',
+      color: challengeLift == null ? 'bg-slate-700' : challengeLift >= 0 ? 'bg-emerald-500' : 'bg-rose-500',
     },
     {
       label: 'System & Tactical Residual',
@@ -114,6 +120,8 @@ export const CoachImpactWaterfall: React.FC<CoachImpactWaterfallProps> = ({ coac
                         ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
                         : step.type === 'negative'
                         ? 'bg-rose-500/10 text-rose-400 border border-rose-500/20'
+                        : step.type === 'missing'
+                        ? 'bg-slate-500/10 text-slate-300 border border-slate-500/20'
                         : 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20'
                     }`}
                   >
@@ -129,12 +137,12 @@ export const CoachImpactWaterfall: React.FC<CoachImpactWaterfallProps> = ({ coac
                 <div
                   className={`h-full ${step.color} transition-all duration-500`}
                   style={{
-                    width: `${Math.min(100, Math.max(8, (step.val / 44) * 100))}%`,
+                    width: step.val == null ? '0%' : `${Math.min(100, Math.max(8, (step.val / 44) * 100))}%`,
                   }}
                 />
               </div>
-              <span className="text-xs font-mono font-bold text-slate-100 w-12 text-right">
-                {step.val.toFixed(1)} W
+              <span className="text-xs font-mono font-bold text-slate-100 min-w-12 whitespace-nowrap text-right">
+                {step.val == null ? COACHING_NO_DATA : `${step.val.toFixed(1)} W`}
               </span>
             </div>
           </div>

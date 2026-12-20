@@ -834,7 +834,10 @@ test_that("Zero-arg and (seasons, force_refresh) backward-compatible calls resol
   shots_path <- file.path(sb, "wnba_shots_cache.rds")
   pbox_path <- file.path(sb, "player_box_scores_cache.rds")
 
-  saveRDS(tibble::tibble(season = as.integer(CURRENT_SEASON), game_date = as.Date("2026-08-30"), id = 1L), espn_path)
+  # One row per season in ALL_SEASONS: a cache that lacks a finished season is not accepted
+  # (WNBA_analytics#403) and would be rebuilt, which these default-argument calls must not do.
+  saveRDS(tibble::tibble(season = as.integer(ALL_SEASONS), game_date = as.Date("2026-08-30"),
+                         id = seq_along(ALL_SEASONS)), espn_path)
   saveRDS(list(
     possessions = tibble::tibble(season = as.integer(CURRENT_SEASON), game_id = "1022600001"),
     player_names = tibble::tibble(person_id = 1L, player_name = "Test"),
@@ -851,8 +854,8 @@ test_that("Zero-arg and (seasons, force_refresh) backward-compatible calls resol
     bind_sandbox_paths(env, espn_path, shots_path, pbox_path)
   }
 
-  expect_equal(nrow(pbp_env$load_or_build_wnba_espn_pbp_cache()), 1L)
-  expect_equal(nrow(pbp_env$load_or_build_wnba_espn_pbp_cache(ALL_SEASONS, FALSE)), 1L)
+  expect_equal(nrow(pbp_env$load_or_build_wnba_espn_pbp_cache()), length(ALL_SEASONS))
+  expect_equal(nrow(pbp_env$load_or_build_wnba_espn_pbp_cache(ALL_SEASONS, FALSE)), length(ALL_SEASONS))
 
   expect_equal(nrow(rapm_env$load_or_build_wnba_pbp_cache()$possessions), 1L)
   expect_equal(nrow(rapm_env$load_or_build_wnba_pbp_cache(ALL_SEASONS, FALSE)$possessions), 1L)

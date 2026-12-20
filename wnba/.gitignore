@@ -161,6 +161,10 @@ cache/shots_metadata.json
 cache/team_shot_quality.rds
 cache/travel_fatigue_metrics.rds
 cache/wnba_schedule_cache.rds
+# Raw play-by-play fetched through wehoop (WNBA_analytics#403): about 30 MB of third-party
+# rows, never committed. pbp_engine.R's load_or_build_wnba_espn_pbp_cache() rebuilds it when
+# it is missing (one season file per season). Exact path only.
+cache/wnba_espn_pbp_cache.rds
 data/box_scores_cache.rds
 data/team_embeddings.csv
 data/team_similarity_matrix.csv

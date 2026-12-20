@@ -531,13 +531,13 @@ export const CoachingStaffMetricSchema = z
       .strict(),
     metrics: z
       .object({
-        coachImpactRating: pct,
+        coachImpactRating: pct.nullable(),
         talentExpectedWins: finiteNumber.min(0).max(44),
         actualProjectedWins: finiteNumber.min(0).max(44),
         coachingWinsAdded: finiteNumber,
         atoOffensivePpp: finiteNumber.positive(),
         atoDefensivePppAllowed: finiteNumber.positive(),
-        challengeSuccessRate: prob,
+        challengeSuccessRate: prob.nullable(),
         atoOffPossessions: z.number().int().min(0),
         atoDefPossessions: z.number().int().min(0),
         challengeAttempts: z.number().int().min(0),
@@ -548,7 +548,7 @@ export const CoachingStaffMetricSchema = z
         atoMastery: pct,
         tacticalInnovation: pct,
         rotationEfficiency: pct,
-        inGameWpa: pct,
+        inGameWpa: pct.nullable(),
         playerDevelopment: pct,
       })
       .strict(),
