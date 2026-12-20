@@ -37,3 +37,9 @@ jobs:
       # sync-sports.yml) against a scratch git repo with a stub gh.
       - name: Run sync gate tests (hold, reset, crash, data-only)
         run: bash tools/test_sync_gate.sh
+
+      # The glue in sync-sports.yml: gate sourced, baseline recorded and gate
+      # called before the push; step order; the report step fails the run for
+      # a crashed gate or a check that could not run.
+      - name: Run sync workflow glue tests
+        run: node tools/test_sync_workflow_glue.mjs

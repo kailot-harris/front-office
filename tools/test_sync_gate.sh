@@ -26,6 +26,9 @@ printf '%s\n' "$*" >> "$GH_LOG"
 exit 0
 EOF
   chmod +x "$W/bin/gh"
+  # A git that can be told to fail `reset --hard` (FAIL_RESET=1).
+  printf '#!/usr/bin/env bash\nif [ "${FAIL_RESET:-0}" = 1 ] && [ "$1" = reset ]; then echo "reset refused (test)" >&2; exit 1; fi\nexec "%s" "$@"\n' "$(command -v git)" > "$W/bin/git"
+  chmod +x "$W/bin/git"
   cp "$REPO/tools/sync_gate.sh" "$REPO/tools/sync_sport_checks.mjs" "$REPO/tools/check_r_offline_imports.mjs" \
      "$REPO/tools/check_design_tokens.mjs" "$W/repo/tools/"
   printf '{"entries": []}\n' > "$W/repo/tools/r_offline_imports_allowlist.json"
@@ -41,39 +44,21 @@ EOF
   NAV_FAIL=''   # sport whose pull makes the nav stub fail
 }
 
-# Replays the workflow loop. Args: one "sport:relpath:content" per pulled file.
+# Replays the workflow loop in its own `bash -euo pipefail` process, the shell
+# options of the sync step, so `set -e` holds inside sync_gate_sport whatever
+# context the test calls this from (an `if` turns it off in the caller).
+# Args: one "sport:relpath:content" per pulled file. Writes $W/outputs and the
+# driver's exit code to $W/rc; like the workflow it pushes HEAD to origin main
+# after the loop only when HEAD moved.
 run_sync() {
-  (
-    cd "$W/repo"
-    export PATH="$W/bin:$PATH" GH_LOG="$W/gh.log"
-    SYNC_REF_NAME=main SYNC_RUN_URL=https://example.invalid/run
-    synced=''; held=''; hold_errors=0; crashed=''
-    nav_checks() { if [ -n "$NAV_FAIL" ] && [ -f "$NAV_FAIL/.nav-break" ]; then echo "nav broken by $NAV_FAIL"; return 1; fi; echo nav ok; }
-    drift_checks() { echo drift ok; }
-    # shellcheck source=/dev/null
-    . tools/sync_gate.sh
-    nav_baseline="$(nav_checks 2>&1 || true)"; drift_baseline="$(drift_checks 2>&1 || true)"
-    checks_baseline="$W/checks_baseline.txt"
-    node tools/sync_sport_checks.mjs --record-baseline "$checks_baseline" --root . >/dev/null
-    for sport in $SPORTS; do
-      sport_before="$(git rev-parse HEAD)"
-      local_changed=0
-      for spec in "$@"; do
-        s="${spec%%:*}"; rest="${spec#*:}"; rel="${rest%%:*}"; content="${rest#*:}"
-        [ "$s" = "$sport" ] || continue
-        mkdir -p "$(dirname "$sport/$rel")"; printf '%b' "$content" > "$sport/$rel"; local_changed=1
-      done
-      [ "$local_changed" = 1 ] || continue
-      git add -A && git -c user.name=t -c user.email=t@t commit -qm "pull $sport"
-      SYNC_CHECKS_ARGS="$(eval "echo \${CHECKS_ARGS_$sport:-}")"
-      sync_gate_sport > "$W/log.$sport" 2>&1
-      echo "$sport=$gate_result" >> "$W/results"
-    done
-    printf 'synced=%s\nheld=%s\ncrashed=%s\nhold_errors=%s\n' "$synced" "$held" "$crashed" "$hold_errors" > "$W/outputs"
-  )
+  local rc=0
+  W="$W" SPORTS="$SPORTS" NAV_FAIL="${NAV_FAIL:-}" bash -euo pipefail "$HERE/test_sync_gate_driver.sh" "$@" || rc=$?
+  echo "$rc" > "$W/rc"
 }
 
 out() { grep "^$1=" "$W/outputs" | cut -d= -f2-; }
+rc() { cat "$W/rc"; }
+origin_main() { git --git-dir="$W/origin.git" log --format=%s -1 refs/heads/main; }
 on_head() { (cd "$W/repo" && git log --format=%s | grep -qx "pull $1"); }
 branch_has() { git --git-dir="$W/origin.git" log --format=%s "refs/heads/$1" 2>/dev/null | grep -qx "pull $2"; }
 check() { local name="$1"; shift; if "$@"; then pass=$((pass+1)); echo "ok - $name"; else fail=$((fail+1)); echo "not ok - $name"; fi; }
@@ -117,7 +102,7 @@ t_data_only_skips() {
   new_world; export CHECKS_ARGS_nba='--no-such-flag x'   # would crash if the gate ran
   run_sync "nba:web/public/data/x.json:{}\n"
   unset CHECKS_ARGS_nba
-  [ "$(out synced)" = nba ] && grep -q 'data-only pull' "$W/log.nba"
+  [ "$(out synced)" = nba ] && [ -z "$(out held)" ] && on_head nba && grep -q 'data-only pull' "$W/log.nba"
   local r=$?; cleanup; return $r
 }
 t_r_in_data_dir_is_gated() {
@@ -147,6 +132,27 @@ t_gh_fails() {
   local r=$?; cleanup; return $r
 }
 
+t_check_could_not_run() {
+  new_world; printf 'not json' > "$W/repo/tools/r_offline_imports_allowlist.json"
+  (cd "$W/repo" && git -c user.name=t -c user.email=t@t commit -qam 'broken central list')
+  run_sync "mlb:R/n.R:$CLEAN" "nba:R/n.R:$CLEAN"
+  [ "$(rc)" = 0 ] && [ "$(out held)" = "mlb (checks), nba (checks)" ] && [ "$(out unrun)" = "mlb, nba" ] && [ -z "$(out crashed)" ] \
+    && ! on_head mlb && grep -q 'CHECK COULD NOT RUN' "$W/log.mlb" && grep -q 'Check could not run' "$W/gh.log"
+  local r=$?; cleanup; return $r
+}
+t_reset_fails_stops_before_push() {
+  new_world; export FAIL_RESET=1
+  run_sync "mlb:R/n.R:$CLEAN" "nfl:x.R:library(nflreadr)\n" "wnba:R/n.R:$CLEAN"
+  unset FAIL_RESET
+  [ "$(rc)" != 0 ] && [ "$(origin_main)" = base ] && [ ! -e "$W/outputs" ] && ! grep -q '^wnba=' "$W/results" 2>/dev/null
+  local r=$?; cleanup; return $r
+}
+t_kept_pull_pushed() {
+  new_world; run_sync "mlb:R/n.R:$CLEAN" "nfl:x.R:library(nflreadr)\n"
+  [ "$(rc)" = 0 ] && [ "$(origin_main)" = "pull mlb" ]
+  local r=$?; cleanup; return $r
+}
+
 check 'all clean: every sport kept, no hold branch, no PR' t_all_clean
 check 'one fails: only nfl held, reset off HEAD, hold branch pushed, PR asked for, reason logged' t_one_fails
 check 'two fail (import, token drift): nba and wnba held, mlb and nfl kept' t_two_fail
@@ -156,6 +162,9 @@ check 'data-only pull skips the gates' t_data_only_skips
 check 'an .R file under data/ is not data-only: gated and held' t_r_in_data_dir_is_gated
 check 'nav hold unchanged: nfl on sync/nav-hold-nfl, mlb kept' t_nav_hold_unchanged
 check 'existing hold branch: not pushed again, no new PR, still reset and held' t_existing_branch
+check 'a check inside the gate could not run (broken central allow-list): held, listed as unrun, not as crashed' t_check_could_not_run
+check 'a failed reset stops the run before anything is pushed to main' t_reset_fails_stops_before_push
+check 'kept pulls are pushed to main after the loop, held ones are not' t_kept_pull_pushed
 check 'PR cannot be opened: hold_errors=1, still held and reset' t_gh_fails
 
 echo "$pass/$((pass+fail)) tests passed"

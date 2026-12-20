@@ -70,8 +70,11 @@ function simulateSync(root, pulls) {
       synced.push(sport);
       gate(['--record-baseline', baseline, '--root', root]);
     } else {
-      // The workflow: 10 = hold; anything else = hold, gate crashed.
-      held[sport] = r.status === 10 ? out : `gate crashed (exit ${r.status}): ${out}`;
+      // The workflow: 10 = hold; 11 = hold, a check could not run; anything
+      // else = hold, the gate itself crashed.
+      held[sport] = r.status === 10 ? out
+        : r.status === 11 ? `could not run (exit 11): ${out}`
+          : `gate crashed (exit ${r.status}): ${out}`;
       for (const [rel, old] of Object.entries(before)) {
         const p = join(root, sport, rel);
         if (old === null) rmSync(p, { force: true });
@@ -126,6 +129,7 @@ test('the check itself crashes for one sport: that sport held and the reason say
   const r = simulateSync(root, { mlb: clean, nba: broken, nfl: clean, wnba: clean });
   assert.deepEqual(r.synced, ['mlb', 'nfl', 'wnba']);
   assert.deepEqual(Object.keys(r.held), ['nba']);
+  assert.match(r.held.nba, /^could not run \(exit 11\): /);
   assert.match(r.held.nba, /could not run for nba \(exit 2\)/);
 }));
 
@@ -193,6 +197,25 @@ test('a sport folder missing from the tree is held, not passed', () => withRoot(
   const r = simulateSync(root, { mlb: clean });
   assert.deepEqual(Object.keys(r.held), ['nfl']);
   assert.match(r.held.nfl, /nfl\/ folder is missing/);
+}));
+
+test('tokens: a token check that throws (copy turned into a folder) is held as could-not-run, not kept', () => withRoot((root) => {
+  // Baseline green. The check exits 1 with no FAIL line, so a FAIL-set
+  // compare alone would find nothing new and keep the pull.
+  rmSync(join(root, 'nba', ...TOKENS.split('/')));
+  const r2 = simulateSync(root, { nba: { [TOKENS + '/x']: 'a folder now\n' } });
+  // (This harness's undo leaves the new folder behind, so the sports after
+  // nba are held the same way; git reset in the workflow removes it.)
+  assert.ok(!r2.synced.includes('nba') && r2.held.nba, JSON.stringify(r2));
+  assert.match(r2.held.nba, /^could not run \(exit 11\): /);
+  assert.match(r2.held.nba, /design-token check could not run/);
+}));
+
+test('tokens: a sport already drifted that pulls a different wrong copy is held (the FAIL line carries the hash; holding is the safe side)', () => withRoot((root) => {
+  drift(root, 'nba');
+  const r = simulateSync(root, { nba: { [TOKENS]: '/* another wrong copy */\n' } });
+  assert.deepEqual(Object.keys(r.held), ['nba']);
+  assert.match(r.held.nba, /failures new with the nba pull/);
 }));
 
 let failed = 0;

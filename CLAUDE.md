@@ -57,8 +57,11 @@ request instead, and the other sports keep syncing and deploying.
   offline-import scan of that sport's folder, and the design-token check
   (held only when the pull makes it fail in a new way). A pull it fails goes
   to `sync/checks-hold-<sport>`; fix it in the sport repo, then close that PR
-  and delete its branch. If the gate itself cannot run, the sport is held and
-  the log says so. Tests: `node tools/test_sync_sport_checks.mjs`. The
+  and delete its branch. If the gate, or a check inside it, cannot run, the
+  sport is held, and the run's last step (after the push and the deploy
+  dispatch) fails with "GATE CRASHED" or "A CHECK COULD NOT RUN". Tests:
+  `node tools/test_sync_sport_checks.mjs`, `bash tools/test_sync_gate.sh`,
+  `node tools/test_sync_workflow_glue.mjs`. The
   scanner `tools/check_r_offline_imports.mjs` is a shared file: each sport
   repo carries a byte-identical copy and runs it on its own pull requests, so
   change it here and in all four sport repos in one round.
