@@ -175,7 +175,8 @@ run_participation_features <- function(force_refresh = FALSE) {
   participation <- fetch_participation_history(force_refresh = force_refresh)
   features <- build_participation_features(participation, pbp)
 
-  saveRDS(features, CACHE_PARTICIPATION_FEATURES)
+  # Atomic (R/atomic_write.R, loaded by config.R): a killed run never leaves a half-written file.
+  write_rds_atomic(features, CACHE_PARTICIPATION_FEATURES)
   cat(sprintf("Wrote %d team-game participation-feature rows (seasons %d-%d) to CACHE_PARTICIPATION_FEATURES.\n",
               nrow(features), min(features$season), max(features$season)))
   invisible(features)

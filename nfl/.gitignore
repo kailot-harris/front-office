@@ -138,9 +138,24 @@ logs/fo_contract_rejected/
 # Fetched third-party tables (NFL_analytics#450): each checkout builds its own copy on first
 # use and they are never committed. player_id_crosswalk.rds is refetched by
 # load_player_id_crosswalk() (player_id_crosswalk.R) when missing; participation_cache.rds by
-# tools/participation_features.R. Only these two files: the other tracked cache/ files stay.
+# tools/participation_features.R.
 cache/participation_cache.rds
 cache/player_id_crosswalk.rds
+
+# Also no longer committed (NFL_analytics#450). participation_features.rds is built by hand with
+# tools/participation_features.R for tools/model_backtest_harness.R, which stops with a clear
+# message when it is missing. The eight below it are outputs of research scripts that were
+# removed from this repo; nothing reads them and nothing can rebuild them. They remain in git
+# history. Exact paths only: every other tracked cache/ file stays tracked.
+cache/participation_features.rds
+cache/market_blend_weight_derivation.rds
+cache/market_blend_weight_sharpe_derivation.rds
+cache/longshot_odds_cap_derivation.rds
+cache/min_sample_games_for_stake_derivation.rds
+cache/market_disagreement_features.rds
+cache/qb_backup_market_bias_verification.rds
+cache/qb_backup_market_bias_gated_verification.rds
+cache/participation_sharpe_investigation.rds
 
 # Temp files of R/atomic_write.R (".<name>.<random>.tmp"). Normally deleted at once; one
 # left by a killed process must never be published or committed (NFL_analytics#416).
