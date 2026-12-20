@@ -1,0 +1,329 @@
+{
+  "games_csv": "cache/home_advantage/home_advantage_study_games.csv",
+  "games_csv_md5": "d337a239aa4b913507df31fdf69bf78a",
+  "source_commit": "b5ad330e1c16dd5fafb85e22a701ec22404b8101",
+  "results_commit": "4dc4d48711bc8a856d15b4124c2b2c0638616052",
+  "code_changes_after_holdout": ["906d652 study(#307): fetch script writes the cache through write_atomic()", "1ce2176 study(#307): render --check ignores trailing newlines, so it can check the live PR body", "14146c6 study(#307): season sets and grids as named helper constants; tuning input guard", "89fe440 study(#307): review fixes in the write-up and PR body, figures from the results", "7549278 study(#307): re-review fixes: fetch-commit derivation, ledger status, size range, test scope", "123bdfb study(#307): review round 3: unit-safe detectable sizes, widest block, uncounted rows, scored-once stop", "a224059 study(#307): keep the per-game table out of the repo (owner decision 2026-12-19)", "c782d4a study(#307): counts only in tracked files; fit stage never overwrites holdout results", "b5ad330 study(#307): counts-only rewrite edits only the ties block; post-holdout commit list quoting"],
+  "fetch_script_commit_run": "527bcc238482fbcbabe6a79e92c9f534df0587a0",
+  "fetch_script_commit_now": "906d6521be116c1d63f0a5d19790e72163316c1a",
+  "fetch": {
+    "files": 13,
+    "seasons": [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2025],
+    "total_mb": 204,
+    "min_mb": 6.5,
+    "max_mb": 16.5,
+    "first_utc": "2026-12-18T20:10:22Z",
+    "last_utc": "2026-12-18T20:11:38Z",
+    "host": "statsapi.mlb.com"
+  },
+  "season_rows_compared": 15,
+  "season_mismatches": 0,
+  "pooled_match": true,
+  "ledger": {
+    "rows_2026": 2469,
+    "matched": 2429,
+    "results_agree": 2429,
+    "study_games_not_in_ledger": 0,
+    "matched_away_from_park": 11,
+    "rows_not_study_games": 40,
+    "rows_not_study_games_why": {
+      "game type D, status Final": 16,
+      "game type F, status Final": 9,
+      "game type L, status Final": 10,
+      "game type W, status Final": 2,
+      "game type W, status Scheduled": 3
+    }
+  },
+  "blocks": {
+    "fit": {
+      "games": 26633,
+      "series": 8614,
+      "team_seasons": 330
+    },
+    "holdout": {
+      "games": 7265,
+      "series": 2344,
+      "team_seasons": 90
+    },
+    "with_2020_fit": {
+      "games": 27502,
+      "series": 8911,
+      "team_seasons": 360
+    }
+  },
+  "away_from_park_games": {
+    "games": 145,
+    "seasons": {
+      "2012": 2,
+      "2013": 1,
+      "2014": 3,
+      "2015": 3,
+      "2016": 1,
+      "2017": 10,
+      "2018": 6,
+      "2019": 11,
+      "2020": 29,
+      "2021": 48,
+      "2022": 3,
+      "2023": 5,
+      "2024": 8,
+      "2025": 4,
+      "2026": 11
+    },
+    "matches_results": true
+  },
+  "uncounted_regular_rows": [
+    {
+      "season": 2012,
+      "rows": 21,
+      "earlier_listings_of_played_games": 21,
+      "extra_listings_of_unplayed_games": 0,
+      "from_audit_table": 21,
+      "matches": true,
+      "status": {
+        "Postponed": 21
+      }
+    },
+    {
+      "season": 2013,
+      "rows": 37,
+      "earlier_listings_of_played_games": 37,
+      "extra_listings_of_unplayed_games": 0,
+      "from_audit_table": 37,
+      "matches": true,
+      "status": {
+        "Postponed": 37
+      }
+    },
+    {
+      "season": 2014,
+      "rows": 35,
+      "earlier_listings_of_played_games": 35,
+      "extra_listings_of_unplayed_games": 0,
+      "from_audit_table": 35,
+      "matches": true,
+      "status": {
+        "Postponed": 35
+      }
+    },
+    {
+      "season": 2015,
+      "rows": 37,
+      "earlier_listings_of_played_games": 37,
+      "extra_listings_of_unplayed_games": 0,
+      "from_audit_table": 37,
+      "matches": true,
+      "status": {
+        "Postponed": 37
+      }
+    },
+    {
+      "season": 2016,
+      "rows": 25,
+      "earlier_listings_of_played_games": 24,
+      "extra_listings_of_unplayed_games": 1,
+      "from_audit_table": 25,
+      "matches": true,
+      "status": {
+        "Postponed": 24
+      }
+    },
+    {
+      "season": 2017,
+      "rows": 39,
+      "earlier_listings_of_played_games": 39,
+      "extra_listings_of_unplayed_games": 0,
+      "from_audit_table": 39,
+      "matches": true,
+      "status": {
+        "Postponed": 39
+      }
+    },
+    {
+      "season": 2018,
+      "rows": 53,
+      "earlier_listings_of_played_games": 53,
+      "extra_listings_of_unplayed_games": 0,
+      "from_audit_table": 53,
+      "matches": true,
+      "status": {
+        "Postponed": 53
+      }
+    },
+    {
+      "season": 2019,
+      "rows": 38,
+      "earlier_listings_of_played_games": 37,
+      "extra_listings_of_unplayed_games": 1,
+      "from_audit_table": 38,
+      "matches": true,
+      "status": {
+        "Postponed": 37
+      }
+    },
+    {
+      "season": 2020,
+      "rows": 71,
+      "earlier_listings_of_played_games": 69,
+      "extra_listings_of_unplayed_games": 2,
+      "from_audit_table": 71,
+      "matches": true,
+      "status": {
+        "Postponed": 69
+      }
+    },
+    {
+      "season": 2021,
+      "rows": 74,
+      "earlier_listings_of_played_games": 74,
+      "extra_listings_of_unplayed_games": 0,
+      "from_audit_table": 74,
+      "matches": true,
+      "status": {
+        "Postponed": 74
+      }
+    },
+    {
+      "season": 2022,
+      "rows": 48,
+      "earlier_listings_of_played_games": 48,
+      "extra_listings_of_unplayed_games": 0,
+      "from_audit_table": 48,
+      "matches": true,
+      "status": {
+        "Postponed": 48
+      }
+    },
+    {
+      "season": 2023,
+      "rows": 39,
+      "earlier_listings_of_played_games": 39,
+      "extra_listings_of_unplayed_games": 0,
+      "from_audit_table": 39,
+      "matches": true,
+      "status": {
+        "Postponed": 39
+      }
+    },
+    {
+      "season": 2024,
+      "rows": 36,
+      "earlier_listings_of_played_games": 36,
+      "extra_listings_of_unplayed_games": 0,
+      "from_audit_table": 36,
+      "matches": true,
+      "status": {
+        "Postponed": 36
+      }
+    },
+    {
+      "season": 2025,
+      "rows": 30,
+      "earlier_listings_of_played_games": 30,
+      "extra_listings_of_unplayed_games": 0,
+      "from_audit_table": 30,
+      "matches": true,
+      "status": {
+        "Postponed": 30
+      }
+    },
+    {
+      "season": 2026,
+      "rows": 28,
+      "earlier_listings_of_played_games": 28,
+      "extra_listings_of_unplayed_games": 0,
+      "from_audit_table": 28,
+      "matches": true,
+      "status": {
+        "Postponed": 28
+      }
+    }
+  ],
+  "pitch_clock_by_game_precision": {
+    "games": 14498,
+    "ci_game_1000_seed_332": [-1.0406, 2.1985],
+    "ci_game_20000_seed_332": [-0.9679, 2.4443],
+    "json_ci_game": [-1.0406, 2.1985],
+    "json_reproduced": true
+  },
+  "holdout_forecast_rows": 7265,
+  "p0_matches_part1": true,
+  "c3_rows_equal_c1": 7265,
+  "games_by_source": [
+    {
+      "season": 2012,
+      "source": "api_fetch",
+      "games": 2430
+    },
+    {
+      "season": 2013,
+      "source": "api_fetch",
+      "games": 2431
+    },
+    {
+      "season": 2014,
+      "source": "api_fetch",
+      "games": 2430
+    },
+    {
+      "season": 2015,
+      "source": "api_fetch",
+      "games": 2429
+    },
+    {
+      "season": 2016,
+      "source": "api_fetch",
+      "games": 2427
+    },
+    {
+      "season": 2017,
+      "source": "api_fetch",
+      "games": 2430
+    },
+    {
+      "season": 2018,
+      "source": "api_fetch",
+      "games": 2431
+    },
+    {
+      "season": 2019,
+      "source": "api_fetch",
+      "games": 2429
+    },
+    {
+      "season": 2020,
+      "source": "api_fetch",
+      "games": 898
+    },
+    {
+      "season": 2021,
+      "source": "api_fetch",
+      "games": 2429
+    },
+    {
+      "season": 2022,
+      "source": "api_fetch",
+      "games": 2430
+    },
+    {
+      "season": 2023,
+      "source": "api_fetch",
+      "games": 2430
+    },
+    {
+      "season": 2025,
+      "source": "api_fetch",
+      "games": 2430
+    },
+    {
+      "season": 2024,
+      "source": "ingest_cache",
+      "games": 2429
+    },
+    {
+      "season": 2026,
+      "source": "ingest_cache",
+      "games": 2429
+    }
+  ]
+}

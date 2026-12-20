@@ -34,3 +34,6 @@ docs/internal/
 # Temp files from R/atomic_write.R (.<name>.<random>.tmp, MLB-Analytics#292). A run
 # stopped mid-write can leave one; the refresh workflow runs 'git add web/public/data'.
 .*.tmp
+
+# MLB-Analytics#307: per-game table kept out of the repo (owner, 2026-12-19); rebuilt into cache/home_advantage/
+/docs/research/home_advantage_study_games.csv

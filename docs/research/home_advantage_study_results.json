@@ -1,0 +1,1381 @@
+{
+  "settings": {
+    "issue": 307,
+    "seed": 307,
+    "stage": "holdout",
+    "skill": "stat-study v1.2",
+    "n_boot_descriptive": 1000,
+    "n_boot_predictive": 2000,
+    "fit_seasons": [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023],
+    "holdout_seasons": [2024, 2025, 2026],
+    "dropped_from_fit": 2020,
+    "rules": "docs/research/home_advantage_study_rules.md"
+  },
+  "part1": {
+    "file": "config.R",
+    "constant": "MLB_ELO_HOME_FIELD_ADVANTAGE",
+    "hfa_elo_points": 20,
+    "travel_constant": "MLB_ELO_TRAVEL_PENALTY_COEFFICIENT",
+    "travel_coef": -0.31,
+    "travel_points": 2.4605,
+    "total_home_points": 22.4605,
+    "p0_hfa_only": 0.5288,
+    "p0_with_travel": 0.5323,
+    "enters": "mlb_elo_engine.R simulate_elo_walkforward(): adj_home_elo <- base_home_elo + params$hfa + home_rest_adj + home_pitcher_adj; road side gets the travel term"
+  },
+  "audit": {
+    "per_season": {
+      "2012": {
+        "source": "api_fetch",
+        "rows_listed": 2489,
+        "regular_rows": 2451,
+        "games_kept": 2430,
+        "duplicate_listings_dropped": 0,
+        "ties_dropped": 0,
+        "not_final_status": [],
+        "postseason_games": 37,
+        "doubleheader_games": 40,
+        "scheduled_7_inning": 0,
+        "reverse_home_away": 0,
+        "linescore_known": 2430,
+        "extra_inning_games": 192
+      },
+      "2013": {
+        "source": "api_fetch",
+        "rows_listed": 2508,
+        "regular_rows": 2470,
+        "games_kept": 2431,
+        "duplicate_listings_dropped": 2,
+        "ties_dropped": 0,
+        "not_final_status": [],
+        "postseason_games": 38,
+        "doubleheader_games": 52,
+        "scheduled_7_inning": 0,
+        "reverse_home_away": 1,
+        "linescore_known": 2431,
+        "extra_inning_games": 243
+      },
+      "2014": {
+        "source": "api_fetch",
+        "rows_listed": 2504,
+        "regular_rows": 2471,
+        "games_kept": 2430,
+        "duplicate_listings_dropped": 6,
+        "ties_dropped": 0,
+        "not_final_status": [],
+        "postseason_games": 32,
+        "doubleheader_games": 56,
+        "scheduled_7_inning": 0,
+        "reverse_home_away": 0,
+        "linescore_known": 2430,
+        "extra_inning_games": 232
+      },
+      "2015": {
+        "source": "api_fetch",
+        "rows_listed": 2507,
+        "regular_rows": 2471,
+        "games_kept": 2429,
+        "duplicate_listings_dropped": 4,
+        "ties_dropped": 0,
+        "not_final_status": {
+          "Cancelled": 1
+        },
+        "postseason_games": 36,
+        "doubleheader_games": 58,
+        "scheduled_7_inning": 0,
+        "reverse_home_away": 3,
+        "linescore_known": 2429,
+        "extra_inning_games": 212
+      },
+      "2016": {
+        "source": "api_fetch",
+        "rows_listed": 2493,
+        "regular_rows": 2456,
+        "games_kept": 2427,
+        "duplicate_listings_dropped": 1,
+        "ties_dropped": 1,
+        "not_final_status": {
+          "Cancelled": 1,
+          "Postponed": 1
+        },
+        "postseason_games": 35,
+        "doubleheader_games": 28,
+        "scheduled_7_inning": 0,
+        "reverse_home_away": 0,
+        "linescore_known": 2427,
+        "extra_inning_games": 185
+      },
+      "2017": {
+        "source": "api_fetch",
+        "rows_listed": 2508,
+        "regular_rows": 2469,
+        "games_kept": 2430,
+        "duplicate_listings_dropped": 0,
+        "ties_dropped": 0,
+        "not_final_status": [],
+        "postseason_games": 38,
+        "doubleheader_games": 59,
+        "scheduled_7_inning": 0,
+        "reverse_home_away": 3,
+        "linescore_known": 2430,
+        "extra_inning_games": 182
+      },
+      "2018": {
+        "source": "api_fetch",
+        "rows_listed": 2520,
+        "regular_rows": 2487,
+        "games_kept": 2431,
+        "duplicate_listings_dropped": 2,
+        "ties_dropped": 0,
+        "not_final_status": {
+          "Cancelled": 1
+        },
+        "postseason_games": 33,
+        "doubleheader_games": 69,
+        "scheduled_7_inning": 0,
+        "reverse_home_away": 0,
+        "linescore_known": 2431,
+        "extra_inning_games": 216
+      },
+      "2019": {
+        "source": "api_fetch",
+        "rows_listed": 2510,
+        "regular_rows": 2472,
+        "games_kept": 2429,
+        "duplicate_listings_dropped": 4,
+        "ties_dropped": 0,
+        "not_final_status": {
+          "Postponed": 1
+        },
+        "postseason_games": 37,
+        "doubleheader_games": 66,
+        "scheduled_7_inning": 0,
+        "reverse_home_away": 0,
+        "linescore_known": 2429,
+        "extra_inning_games": 208
+      },
+      "2020": {
+        "source": "api_fetch",
+        "rows_listed": 1027,
+        "regular_rows": 973,
+        "games_kept": 898,
+        "duplicate_listings_dropped": 2,
+        "ties_dropped": 0,
+        "not_final_status": {
+          "Postponed": 2
+        },
+        "postseason_games": 53,
+        "doubleheader_games": 112,
+        "scheduled_7_inning": 111,
+        "reverse_home_away": 28,
+        "linescore_known": 898,
+        "extra_inning_games": 68
+      },
+      "2021": {
+        "source": "api_fetch",
+        "rows_listed": 2550,
+        "regular_rows": 2512,
+        "games_kept": 2429,
+        "duplicate_listings_dropped": 8,
+        "ties_dropped": 0,
+        "not_final_status": {
+          "Cancelled": 1
+        },
+        "postseason_games": 37,
+        "doubleheader_games": 118,
+        "scheduled_7_inning": 121,
+        "reverse_home_away": 1,
+        "linescore_known": 2429,
+        "extra_inning_games": 216
+      },
+      "2022": {
+        "source": "api_fetch",
+        "rows_listed": 2522,
+        "regular_rows": 2479,
+        "games_kept": 2430,
+        "duplicate_listings_dropped": 1,
+        "ties_dropped": 0,
+        "not_final_status": [],
+        "postseason_games": 40,
+        "doubleheader_games": 139,
+        "scheduled_7_inning": 0,
+        "reverse_home_away": 1,
+        "linescore_known": 2430,
+        "extra_inning_games": 216
+      },
+      "2023": {
+        "source": "api_fetch",
+        "rows_listed": 2517,
+        "regular_rows": 2476,
+        "games_kept": 2430,
+        "duplicate_listings_dropped": 7,
+        "ties_dropped": 0,
+        "not_final_status": [],
+        "postseason_games": 41,
+        "doubleheader_games": 70,
+        "scheduled_7_inning": 0,
+        "reverse_home_away": 0,
+        "linescore_known": 2430,
+        "extra_inning_games": 201
+      },
+      "2024": {
+        "source": "ingest_cache",
+        "rows_listed": 2998,
+        "regular_rows": 2469,
+        "games_kept": 2429,
+        "duplicate_listings_dropped": 3,
+        "ties_dropped": 0,
+        "not_final_status": {
+          "Cancelled": 1
+        },
+        "postseason_games": 43,
+        "doubleheader_games": 59,
+        "scheduled_7_inning": 0,
+        "reverse_home_away": 0,
+        "linescore_known": 0,
+        "extra_inning_games": 0
+      },
+      "2025": {
+        "source": "api_fetch",
+        "rows_listed": 2511,
+        "regular_rows": 2464,
+        "games_kept": 2430,
+        "duplicate_listings_dropped": 4,
+        "ties_dropped": 0,
+        "not_final_status": [],
+        "postseason_games": 47,
+        "doubleheader_games": 58,
+        "scheduled_7_inning": 0,
+        "reverse_home_away": 0,
+        "linescore_known": 2430,
+        "extra_inning_games": 209
+      },
+      "2026": {
+        "source": "ingest_cache",
+        "rows_listed": 2992,
+        "regular_rows": 2459,
+        "games_kept": 2429,
+        "duplicate_listings_dropped": 1,
+        "ties_dropped": 0,
+        "not_final_status": {
+          "Cancelled": 1
+        },
+        "postseason_games": 37,
+        "doubleheader_games": 50,
+        "scheduled_7_inning": 0,
+        "reverse_home_away": 0,
+        "linescore_known": 0,
+        "extra_inning_games": 0
+      }
+    },
+    "ties": {
+      "2016": 1
+    },
+    "series_check": {
+      "api_series": 11315,
+      "contig_series": 11318,
+      "api_split_by_contig": 18,
+      "contig_split_by_api": 14
+    },
+    "away_from_park": [
+      {
+        "season": 2012,
+        "venue": "Tokyo Dome",
+        "games": 2
+      },
+      {
+        "season": 2013,
+        "venue": "AT&T Park",
+        "games": 1
+      },
+      {
+        "season": 2014,
+        "venue": "Progressive Field",
+        "games": 1
+      },
+      {
+        "season": 2014,
+        "venue": "Sydney Cricket Ground",
+        "games": 2
+      },
+      {
+        "season": 2015,
+        "venue": "Tropicana Field",
+        "games": 3
+      },
+      {
+        "season": 2016,
+        "venue": "Fort Bragg Field",
+        "games": 1
+      },
+      {
+        "season": 2017,
+        "venue": "BB&T Ballpark",
+        "games": 1
+      },
+      {
+        "season": 2017,
+        "venue": "Citi Field",
+        "games": 3
+      },
+      {
+        "season": 2017,
+        "venue": "Miller Park",
+        "games": 3
+      },
+      {
+        "season": 2017,
+        "venue": "Tropicana Field",
+        "games": 3
+      },
+      {
+        "season": 2018,
+        "venue": "BB&T Ballpark",
+        "games": 1
+      },
+      {
+        "season": 2018,
+        "venue": "Estadio de Beisbol Monterrey",
+        "games": 3
+      },
+      {
+        "season": 2018,
+        "venue": "Hiram Bithorn Stadium",
+        "games": 2
+      },
+      {
+        "season": 2019,
+        "venue": "BB&T Ballpark",
+        "games": 1
+      },
+      {
+        "season": 2019,
+        "venue": "Estadio de Beisbol Monterrey",
+        "games": 4
+      },
+      {
+        "season": 2019,
+        "venue": "London Stadium",
+        "games": 2
+      },
+      {
+        "season": 2019,
+        "venue": "Oakland Coliseum",
+        "games": 1
+      },
+      {
+        "season": 2019,
+        "venue": "TD Ameritrade Park",
+        "games": 1
+      },
+      {
+        "season": 2019,
+        "venue": "Tokyo Dome",
+        "games": 2
+      },
+      {
+        "season": 2020,
+        "venue": "Angel Stadium",
+        "games": 1
+      },
+      {
+        "season": 2020,
+        "venue": "Busch Stadium",
+        "games": 1
+      },
+      {
+        "season": 2020,
+        "venue": "Citi Field",
+        "games": 1
+      },
+      {
+        "season": 2020,
+        "venue": "Citizens Bank Park",
+        "games": 2
+      },
+      {
+        "season": 2020,
+        "venue": "Fenway Park",
+        "games": 1
+      },
+      {
+        "season": 2020,
+        "venue": "Nationals Park",
+        "games": 3
+      },
+      {
+        "season": 2020,
+        "venue": "Oakland Coliseum",
+        "games": 2
+      },
+      {
+        "season": 2020,
+        "venue": "Oracle Park",
+        "games": 3
+      },
+      {
+        "season": 2020,
+        "venue": "Oriole Park at Camden Yards",
+        "games": 4
+      },
+      {
+        "season": 2020,
+        "venue": "Petco Park",
+        "games": 3
+      },
+      {
+        "season": 2020,
+        "venue": "PNC Park",
+        "games": 2
+      },
+      {
+        "season": 2020,
+        "venue": "Target Field",
+        "games": 1
+      },
+      {
+        "season": 2020,
+        "venue": "Wrigley Field",
+        "games": 3
+      },
+      {
+        "season": 2020,
+        "venue": "Yankee Stadium",
+        "games": 2
+      },
+      {
+        "season": 2021,
+        "venue": "Angel Stadium",
+        "games": 1
+      },
+      {
+        "season": 2021,
+        "venue": "BB&T Ballpark",
+        "games": 1
+      },
+      {
+        "season": 2021,
+        "venue": "Field of Dreams",
+        "games": 1
+      },
+      {
+        "season": 2021,
+        "venue": "Petco Park",
+        "games": 1
+      },
+      {
+        "season": 2021,
+        "venue": "Sahlen Field",
+        "games": 23
+      },
+      {
+        "season": 2021,
+        "venue": "TD Ballpark",
+        "games": 21
+      },
+      {
+        "season": 2022,
+        "venue": "Comerica Park",
+        "games": 1
+      },
+      {
+        "season": 2022,
+        "venue": "Field of Dreams",
+        "games": 1
+      },
+      {
+        "season": 2022,
+        "venue": "Muncy Bank Ballpark",
+        "games": 1
+      },
+      {
+        "season": 2023,
+        "venue": "Estadio Alfredo Harp Helu",
+        "games": 2
+      },
+      {
+        "season": 2023,
+        "venue": "London Stadium",
+        "games": 2
+      },
+      {
+        "season": 2023,
+        "venue": "Muncy Bank Ballpark",
+        "games": 1
+      },
+      {
+        "season": 2024,
+        "venue": "Estadio Alfredo Harp Helu",
+        "games": 2
+      },
+      {
+        "season": 2024,
+        "venue": "Gocheok Sky Dome",
+        "games": 2
+      },
+      {
+        "season": 2024,
+        "venue": "Journey Bank Ballpark",
+        "games": 1
+      },
+      {
+        "season": 2024,
+        "venue": "London Stadium",
+        "games": 2
+      },
+      {
+        "season": 2024,
+        "venue": "Rickwood Field",
+        "games": 1
+      },
+      {
+        "season": 2025,
+        "venue": "Bristol Motor Speedway",
+        "games": 1
+      },
+      {
+        "season": 2025,
+        "venue": "Journey Bank Ballpark",
+        "games": 1
+      },
+      {
+        "season": 2025,
+        "venue": "Tokyo Dome",
+        "games": 2
+      },
+      {
+        "season": 2026,
+        "venue": "Estadio Alfredo Harp Helu",
+        "games": 2
+      },
+      {
+        "season": 2026,
+        "venue": "Field of Dreams",
+        "games": 1
+      },
+      {
+        "season": 2026,
+        "venue": "Journey Bank Ballpark",
+        "games": 1
+      },
+      {
+        "season": 2026,
+        "venue": "Las Vegas Ballpark",
+        "games": 6
+      },
+      {
+        "season": 2026,
+        "venue": "Tropicana Field",
+        "games": 1
+      }
+    ],
+    "relocated": [
+      {
+        "season": 2012,
+        "home_name": "Atlanta Braves",
+        "venue_name": "Turner Field"
+      },
+      {
+        "season": 2013,
+        "home_name": "Atlanta Braves",
+        "venue_name": "Turner Field"
+      },
+      {
+        "season": 2014,
+        "home_name": "Atlanta Braves",
+        "venue_name": "Turner Field"
+      },
+      {
+        "season": 2015,
+        "home_name": "Atlanta Braves",
+        "venue_name": "Turner Field"
+      },
+      {
+        "season": 2016,
+        "home_name": "Atlanta Braves",
+        "venue_name": "Turner Field"
+      },
+      {
+        "season": 2020,
+        "home_name": "Texas Rangers",
+        "venue_name": "Globe Life Field"
+      },
+      {
+        "season": 2020,
+        "home_name": "Toronto Blue Jays",
+        "venue_name": "Sahlen Field"
+      },
+      {
+        "season": 2021,
+        "home_name": "Texas Rangers",
+        "venue_name": "Globe Life Field"
+      },
+      {
+        "season": 2022,
+        "home_name": "Texas Rangers",
+        "venue_name": "Globe Life Field"
+      },
+      {
+        "season": 2023,
+        "home_name": "Texas Rangers",
+        "venue_name": "Globe Life Field"
+      },
+      {
+        "season": 2024,
+        "home_name": "Texas Rangers",
+        "venue_name": "Globe Life Field"
+      },
+      {
+        "season": 2025,
+        "home_name": "Athletics",
+        "venue_name": "Sutter Health Park"
+      },
+      {
+        "season": 2025,
+        "home_name": "Tampa Bay Rays",
+        "venue_name": "George M. Steinbrenner Field"
+      },
+      {
+        "season": 2025,
+        "home_name": "Texas Rangers",
+        "venue_name": "Globe Life Field"
+      },
+      {
+        "season": 2026,
+        "home_name": "Athletics",
+        "venue_name": "Sutter Health Park"
+      },
+      {
+        "season": 2026,
+        "home_name": "Texas Rangers",
+        "venue_name": "Globe Life Field"
+      }
+    ],
+    "postseason_games": 584
+  },
+  "fit": {
+    "seasons": [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023],
+    "pooled": {
+      "games": 26633,
+      "home_wins": 14201,
+      "share": 0.5332,
+      "ci_game": [0.5273, 0.5392],
+      "ci_series": [0.5271, 0.5392],
+      "ci_team_season": [0.5236, 0.5417]
+    },
+    "by_season": [
+      {
+        "season": 2012,
+        "games": 2428,
+        "home_wins": 1294,
+        "share": 0.5329,
+        "ci_game": [0.514, 0.5523],
+        "ci_series": [0.5134, 0.5531],
+        "ci_team_season": [0.5074, 0.5609],
+        "series": 782,
+        "mean_home_runs": 4.4086,
+        "mean_road_runs": 4.2438,
+        "mean_diff_final": 0.1647,
+        "diff8_games": 2422,
+        "mean_diff_after8": 0.4207,
+        "home_wins_no_bottom9": 1083,
+        "home_wins_linescore_known": 1288
+      },
+      {
+        "season": 2013,
+        "games": 2430,
+        "home_wins": 1307,
+        "share": 0.5379,
+        "ci_game": [0.5181, 0.558],
+        "ci_series": [0.5177, 0.5586],
+        "ci_team_season": [0.506, 0.5716],
+        "series": 791,
+        "mean_home_runs": 4.1901,
+        "mean_road_runs": 4.142,
+        "mean_diff_final": 0.0481,
+        "diff8_games": 2422,
+        "mean_diff_after8": 0.2618,
+        "home_wins_no_bottom9": 1064,
+        "home_wins_linescore_known": 1303
+      },
+      {
+        "season": 2014,
+        "games": 2427,
+        "home_wins": 1288,
+        "share": 0.5307,
+        "ci_game": [0.5121, 0.5501],
+        "ci_series": [0.5122, 0.5493],
+        "ci_team_season": [0.5062, 0.5533],
+        "series": 784,
+        "mean_home_runs": 4.103,
+        "mean_road_runs": 4.0297,
+        "mean_diff_final": 0.0733,
+        "diff8_games": 2423,
+        "mean_diff_after8": 0.3269,
+        "home_wins_no_bottom9": 1061,
+        "home_wins_linescore_known": 1285
+      },
+      {
+        "season": 2015,
+        "games": 2426,
+        "home_wins": 1314,
+        "share": 0.5416,
+        "ci_game": [0.5214, 0.561],
+        "ci_series": [0.5217, 0.5621],
+        "ci_team_season": [0.5163, 0.5696],
+        "series": 785,
+        "mean_home_runs": 4.3479,
+        "mean_road_runs": 4.1579,
+        "mean_diff_final": 0.19,
+        "diff8_games": 2423,
+        "mean_diff_after8": 0.4333,
+        "home_wins_no_bottom9": 1105,
+        "home_wins_linescore_known": 1312
+      },
+      {
+        "season": 2016,
+        "games": 2426,
+        "home_wins": 1287,
+        "share": 0.5305,
+        "ci_game": [0.5095, 0.5511],
+        "ci_series": [0.5095, 0.5503],
+        "ci_team_season": [0.4998, 0.5612],
+        "series": 786,
+        "mean_home_runs": 4.5359,
+        "mean_road_runs": 4.4233,
+        "mean_diff_final": 0.1125,
+        "diff8_games": 2420,
+        "mean_diff_after8": 0.3893,
+        "home_wins_no_bottom9": 1093,
+        "home_wins_linescore_known": 1284
+      },
+      {
+        "season": 2017,
+        "games": 2420,
+        "home_wins": 1307,
+        "share": 0.5401,
+        "ci_game": [0.5207, 0.562],
+        "ci_series": [0.521, 0.5591],
+        "ci_team_season": [0.5169, 0.5628],
+        "series": 784,
+        "mean_home_runs": 4.7607,
+        "mean_road_runs": 4.5343,
+        "mean_diff_final": 0.2264,
+        "diff8_games": 2418,
+        "mean_diff_after8": 0.4338,
+        "home_wins_no_bottom9": 1102,
+        "home_wins_linescore_known": 1306
+      },
+      {
+        "season": 2018,
+        "games": 2425,
+        "home_wins": 1280,
+        "share": 0.5278,
+        "ci_game": [0.5072, 0.5472],
+        "ci_series": [0.5083, 0.5474],
+        "ci_team_season": [0.4944, 0.5591],
+        "series": 791,
+        "mean_home_runs": 4.5307,
+        "mean_road_runs": 4.3732,
+        "mean_diff_final": 0.1575,
+        "diff8_games": 2420,
+        "mean_diff_after8": 0.3992,
+        "home_wins_no_bottom9": 1063,
+        "home_wins_linescore_known": 1276
+      },
+      {
+        "season": 2019,
+        "games": 2418,
+        "home_wins": 1284,
+        "share": 0.531,
+        "ci_game": [0.5095, 0.5513],
+        "ci_series": [0.5103, 0.5508],
+        "ci_team_season": [0.4888, 0.5708],
+        "series": 779,
+        "mean_home_runs": 4.8222,
+        "mean_road_runs": 4.8193,
+        "mean_diff_final": 0.0029,
+        "diff8_games": 2411,
+        "mean_diff_after8": 0.2949,
+        "home_wins_no_bottom9": 1076,
+        "home_wins_linescore_known": 1278
+      },
+      {
+        "season": 2020,
+        "games": 869,
+        "home_wins": 483,
+        "share": 0.5558,
+        "ci_game": [0.5236, 0.5892],
+        "ci_series": [0.5219, 0.5907],
+        "ci_team_season": [0.5146, 0.5921],
+        "series": 297,
+        "mean_home_runs": 4.7699,
+        "mean_road_runs": 4.5409,
+        "mean_diff_final": 0.229,
+        "diff8_games": 785,
+        "mean_diff_after8": 0.5592,
+        "home_wins_no_bottom9": 368,
+        "home_wins_linescore_known": 437
+      },
+      {
+        "season": 2021,
+        "games": 2381,
+        "home_wins": 1284,
+        "share": 0.5393,
+        "ci_game": [0.5183, 0.5594],
+        "ci_series": [0.5175, 0.5604],
+        "ci_team_season": [0.5078, 0.5704],
+        "series": 775,
+        "mean_home_runs": 4.5821,
+        "mean_road_runs": 4.4469,
+        "mean_diff_final": 0.1352,
+        "diff8_games": 2273,
+        "mean_diff_after8": 0.4518,
+        "home_wins_no_bottom9": 1018,
+        "home_wins_linescore_known": 1225
+      },
+      {
+        "season": 2022,
+        "games": 2427,
+        "home_wins": 1294,
+        "share": 0.5332,
+        "ci_game": [0.5134, 0.5525],
+        "ci_series": [0.514, 0.5543],
+        "ci_team_season": [0.4979, 0.5691],
+        "series": 776,
+        "mean_home_runs": 4.3169,
+        "mean_road_runs": 4.2522,
+        "mean_diff_final": 0.0647,
+        "diff8_games": 2418,
+        "mean_diff_after8": 0.3325,
+        "home_wins_no_bottom9": 1080,
+        "home_wins_linescore_known": 1289
+      },
+      {
+        "season": 2023,
+        "games": 2425,
+        "home_wins": 1262,
+        "share": 0.5204,
+        "ci_game": [0.4998, 0.541],
+        "ci_series": [0.5006, 0.5405],
+        "ci_team_season": [0.4924, 0.5514],
+        "series": 781,
+        "mean_home_runs": 4.5918,
+        "mean_road_runs": 4.6313,
+        "mean_diff_final": -0.0396,
+        "diff8_games": 2423,
+        "mean_diff_after8": 0.2753,
+        "home_wins_no_bottom9": 1069,
+        "home_wins_linescore_known": 1261
+      }
+    ],
+    "trend": {
+      "seasons": [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023],
+      "games": 26633,
+      "slope_pts_per_season": -0.0639,
+      "ci_game": [-0.2423, 0.1077],
+      "ci_series": [-0.2457, 0.0978],
+      "ci_team_season": [-0.3173, 0.1958]
+    },
+    "dispersion": {
+      "seasons": [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023],
+      "chisq": 3.7706,
+      "df": 10,
+      "p_value": 0.9571,
+      "observed_var_pts2": 0.3877,
+      "chance_var_pts2": 1.028,
+      "between_season_sd_pts": 0
+    },
+    "sensitivity": {
+      "with_2020": {
+        "games": 27502,
+        "home_wins": 14684,
+        "share": 0.5339,
+        "ci_game": [0.5281, 0.5399],
+        "ci_series": [0.5282, 0.5401],
+        "ci_team_season": [0.5245, 0.5426]
+      },
+      "including_away_from_park": {
+        "games": 26726,
+        "home_wins": 14242,
+        "share": 0.5329,
+        "ci_game": [0.5268, 0.539],
+        "ci_series": [0.5273, 0.5395],
+        "ci_team_season": [0.5239, 0.5418]
+      },
+      "excluding_relocated": {
+        "games": 25986,
+        "home_wins": 13862,
+        "share": 0.5334,
+        "ci_game": [0.5273, 0.5399],
+        "ci_series": [0.5271, 0.5398],
+        "ci_team_season": [0.5238, 0.5426]
+      },
+      "excluding_scheduled_7_inning": {
+        "games": 26516,
+        "home_wins": 14142,
+        "share": 0.5333,
+        "ci_game": [0.5273, 0.5391],
+        "ci_series": [0.527, 0.5395],
+        "ci_team_season": [0.5242, 0.5428]
+      },
+      "trend_with_2020": {
+        "seasons": [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023],
+        "games": 27502,
+        "slope_pts_per_season": -0.0472,
+        "ci_game": [-0.2073, 0.1139],
+        "ci_series": [-0.2157, 0.1331],
+        "ci_team_season": [-0.3184, 0.2256]
+      }
+    },
+    "reliability": {
+      "grid": [
+        {
+          "n_per_half": 10,
+          "units": 330,
+          "r": -0.0423,
+          "ci": [-0.1531, 0.0665],
+          "spearman_brown": -0.0882
+        },
+        {
+          "n_per_half": 15,
+          "units": 330,
+          "r": -0.0682,
+          "ci": [-0.1791, 0.0441],
+          "spearman_brown": -0.1464
+        },
+        {
+          "n_per_half": 20,
+          "units": 329,
+          "r": -0.0744,
+          "ci": [-0.1789, 0.0347],
+          "spearman_brown": -0.1607
+        },
+        {
+          "n_per_half": 25,
+          "units": 329,
+          "r": -0.0522,
+          "ci": [-0.1432, 0.0434],
+          "spearman_brown": -0.1102
+        },
+        {
+          "n_per_half": 30,
+          "units": 329,
+          "r": -0.0375,
+          "ci": [-0.1375, 0.0647],
+          "spearman_brown": -0.0779
+        },
+        {
+          "n_per_half": 35,
+          "units": 329,
+          "r": -0.0125,
+          "ci": [-0.1148, 0.0996],
+          "spearman_brown": -0.0252
+        },
+        {
+          "n_per_half": 40,
+          "units": 288,
+          "r": -0.0483,
+          "ci": [-0.1545, 0.072],
+          "spearman_brown": -0.1015
+        }
+      ],
+      "variance_split": {
+        "team_seasons": 330,
+        "mean_H_pts": 6.6602,
+        "observed_var_pts2": 58.9962,
+        "chance_var_pts2": 60.5228,
+        "true_share_of_var": 0,
+        "true_sd_pts": 0
+      },
+      "first_n_vs_rest": [
+        {
+          "first_n": 20,
+          "units": 329,
+          "r": -0.1022
+        },
+        {
+          "first_n": 40,
+          "units": 288,
+          "r": -0.0934
+        }
+      ],
+      "persistence": {
+        "pairs": 300,
+        "r": -0.0014
+      },
+      "max_r": -0.0125,
+      "verdict": "do not rank"
+    },
+    "part4_fit": {
+      "C0_p0": 0.5323,
+      "C1_fit_share": 0.5332,
+      "C1_games": 26633,
+      "tune_seasons": [2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023],
+      "halflife_grid": ["250", "500", "1000", "2500", "5000", "10000", "Inf"],
+      "halflife_chosen": "Inf",
+      "tune_brier": {
+        "250": 0.2493,
+        "500": 0.2491,
+        "1000": 0.249,
+        "2500": 0.249,
+        "5000": 0.249,
+        "10000": 0.2489,
+        "Inf": 0.2489
+      }
+    }
+  },
+  "holdout": {
+    "by_season": [
+      {
+        "season": 2024,
+        "games": 2421,
+        "home_wins": 1265,
+        "share": 0.5225,
+        "ci_game": [0.5039, 0.5415],
+        "ci_series": [0.5033, 0.5405],
+        "ci_team_season": [0.493, 0.5494],
+        "series": 783,
+        "mean_home_runs": 4.3763,
+        "mean_road_runs": 4.4002,
+        "mean_diff_final": -0.024,
+        "diff8_games": 0,
+        "mean_diff_after8": null,
+        "home_wins_no_bottom9": null,
+        "home_wins_linescore_known": 0
+      },
+      {
+        "season": 2025,
+        "games": 2426,
+        "home_wins": 1318,
+        "share": 0.5433,
+        "ci_game": [0.5239, 0.5631],
+        "ci_series": [0.5236, 0.5639],
+        "ci_team_season": [0.513, 0.5739],
+        "series": 780,
+        "mean_home_runs": 4.4918,
+        "mean_road_runs": 4.4052,
+        "mean_diff_final": 0.0866,
+        "diff8_games": 2421,
+        "mean_diff_after8": 0.3796,
+        "home_wins_no_bottom9": 1094,
+        "home_wins_linescore_known": 1316
+      },
+      {
+        "season": 2026,
+        "games": 2418,
+        "home_wins": 1279,
+        "share": 0.5289,
+        "ci_game": [0.5091, 0.5484],
+        "ci_series": [0.509, 0.5494],
+        "ci_team_season": [0.5015, 0.5568],
+        "series": 781,
+        "mean_home_runs": 4.4992,
+        "mean_road_runs": 4.4404,
+        "mean_diff_final": 0.0587,
+        "diff8_games": 0,
+        "mean_diff_after8": null,
+        "home_wins_no_bottom9": null,
+        "home_wins_linescore_known": 0
+      }
+    ],
+    "pooled": {
+      "games": 7265,
+      "home_wins": 3862,
+      "share": 0.5316,
+      "ci_game": [0.5195, 0.5427],
+      "ci_series": [0.5209, 0.5434],
+      "ci_team_season": [0.5143, 0.5482]
+    },
+    "fit_vs_holdout": {
+      "label": "fit seasons minus holdout seasons",
+      "games_a": 26633,
+      "wins_a": 14201,
+      "share_a": 0.5332,
+      "games_b": 7265,
+      "wins_b": 3862,
+      "share_b": 0.5316,
+      "diff_pts": 0.1621,
+      "ci_game": [-1.1205, 1.3352],
+      "ci_series": [-1.1477, 1.3647],
+      "ci_team_season": [-1.7802, 2.0784]
+    },
+    "trend_all": {
+      "seasons": [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025, 2026],
+      "games": 33898,
+      "slope_pts_per_season": -0.0394,
+      "ci_game": [-0.1539, 0.0827],
+      "ci_series": [-0.1575, 0.0806],
+      "ci_team_season": [-0.2244, 0.1414]
+    },
+    "trend_all_with_2020": {
+      "seasons": [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+      "games": 34767,
+      "slope_pts_per_season": -0.0363,
+      "ci_game": [-0.1452, 0.0861],
+      "ci_series": [-0.1521, 0.0817],
+      "ci_team_season": [-0.2112, 0.1272]
+    },
+    "break_runner_rule": {
+      "label": "2012-2019 minus 2021-2026",
+      "games_a": 19400,
+      "wins_a": 10361,
+      "share_a": 0.5341,
+      "games_b": 14498,
+      "wins_b": 7702,
+      "share_b": 0.5312,
+      "diff_pts": 0.2826,
+      "ci_game": [-0.7718, 1.4205],
+      "ci_series": [-0.8222, 1.3384],
+      "ci_team_season": [-1.3861, 1.9214]
+    },
+    "break_pitch_clock": {
+      "label": "2021-2022 minus 2023-2026",
+      "games_a": 4808,
+      "wins_a": 2578,
+      "share_a": 0.5362,
+      "games_b": 9690,
+      "wins_b": 5124,
+      "share_b": 0.5288,
+      "diff_pts": 0.7397,
+      "ci_game": [-1.0406, 2.1985],
+      "ci_series": [-1.0604, 2.6367],
+      "ci_team_season": [-1.9812, 3.5232]
+    },
+    "dispersion_all": {
+      "seasons": [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025, 2026],
+      "chisq": 6.032,
+      "df": 13,
+      "p_value": 0.945,
+      "observed_var_pts2": 0.477,
+      "chance_var_pts2": 1.0281,
+      "between_season_sd_pts": 0
+    },
+    "sensitivity": {
+      "including_away_from_park": {
+        "games": 7288,
+        "home_wins": 3870,
+        "share": 0.531,
+        "ci_game": [0.5191, 0.5428],
+        "ci_series": [0.5186, 0.5424],
+        "ci_team_season": [0.5149, 0.5476]
+      },
+      "excluding_relocated": {
+        "games": 6785,
+        "home_wins": 3620,
+        "share": 0.5335,
+        "ci_game": [0.5214, 0.5455],
+        "ci_series": [0.5212, 0.5447],
+        "ci_team_season": [0.5158, 0.551]
+      }
+    },
+    "reliability_all": {
+      "grid": [
+        {
+          "n_per_half": 10,
+          "units": 420,
+          "r": -0.0387,
+          "ci": [-0.134, 0.0554],
+          "spearman_brown": -0.0806
+        },
+        {
+          "n_per_half": 15,
+          "units": 420,
+          "r": -0.074,
+          "ci": [-0.1658, 0.0252],
+          "spearman_brown": -0.1599
+        },
+        {
+          "n_per_half": 20,
+          "units": 419,
+          "r": -0.0689,
+          "ci": [-0.1606, 0.026],
+          "spearman_brown": -0.1479
+        },
+        {
+          "n_per_half": 25,
+          "units": 419,
+          "r": -0.0448,
+          "ci": [-0.1286, 0.0454],
+          "spearman_brown": -0.0939
+        },
+        {
+          "n_per_half": 30,
+          "units": 419,
+          "r": -0.0581,
+          "ci": [-0.153, 0.0381],
+          "spearman_brown": -0.1235
+        },
+        {
+          "n_per_half": 35,
+          "units": 419,
+          "r": -0.037,
+          "ci": [-0.1237, 0.0496],
+          "spearman_brown": -0.0767
+        },
+        {
+          "n_per_half": 40,
+          "units": 369,
+          "r": -0.0793,
+          "ci": [-0.1732, 0.0155],
+          "spearman_brown": -0.1722
+        }
+      ],
+      "variance_split": {
+        "team_seasons": 420,
+        "mean_H_pts": 6.5839,
+        "observed_var_pts2": 56.0423,
+        "chance_var_pts2": 60.5542,
+        "true_share_of_var": 0,
+        "true_sd_pts": 0
+      },
+      "first_n_vs_rest": [
+        {
+          "first_n": 20,
+          "units": 419,
+          "r": -0.1232
+        },
+        {
+          "first_n": 40,
+          "units": 369,
+          "r": -0.1075
+        }
+      ],
+      "persistence": {
+        "pairs": 390,
+        "r": 0.0305
+      },
+      "max_r": -0.037,
+      "verdict": "do not rank"
+    }
+  },
+  "part4": {
+    "games": 7265,
+    "home_wins": 3862,
+    "observed_share": 0.5316,
+    "C2_values": {
+      "2024": 0.5204,
+      "2025": 0.5225,
+      "2026": 0.5433
+    },
+    "halflife": "Inf",
+    "C0": {
+      "mean_forecast": 0.5323,
+      "brier": 0.249,
+      "brier_x1e4": 2490.03,
+      "logloss": 0.6912,
+      "diff_brier_x1e4": 0,
+      "ci_game_x1e4": [0, 0],
+      "ci_series_x1e4": [0, 0],
+      "ci_team_season_x1e4": [0, 0],
+      "diff_logloss_x1e4": 0,
+      "ci_logloss_series_x1e4": [0, 0],
+      "verdict": "cannot be told apart"
+    },
+    "C1": {
+      "mean_forecast": 0.5332,
+      "brier": 0.249,
+      "brier_x1e4": 2490.05,
+      "logloss": 0.6912,
+      "diff_brier_x1e4": 0.02,
+      "ci_game_x1e4": [-0.18, 0.22],
+      "ci_series_x1e4": [-0.19, 0.23],
+      "ci_team_season_x1e4": [-0.3, 0.33],
+      "diff_logloss_x1e4": 0.04,
+      "ci_logloss_series_x1e4": [-0.38, 0.47],
+      "verdict": "cannot be told apart"
+    },
+    "C2": {
+      "mean_forecast": 0.5287,
+      "brier": 0.2491,
+      "brier_x1e4": 2491.41,
+      "logloss": 0.6914,
+      "diff_brier_x1e4": 1.38,
+      "ci_game_x1e4": [-1.16, 3.75],
+      "ci_series_x1e4": [-1.12, 3.88],
+      "ci_team_season_x1e4": [-2.29, 5.14],
+      "diff_logloss_x1e4": 2.77,
+      "ci_logloss_series_x1e4": [-2.44, 7.72],
+      "verdict": "cannot be told apart"
+    },
+    "C3": {
+      "mean_forecast": 0.5332,
+      "brier": 0.249,
+      "brier_x1e4": 2490.05,
+      "logloss": 0.6912,
+      "diff_brier_x1e4": 0.02,
+      "ci_game_x1e4": [-0.19, 0.23],
+      "ci_series_x1e4": [-0.2, 0.24],
+      "ci_team_season_x1e4": [-0.29, 0.33],
+      "diff_logloss_x1e4": 0.04,
+      "ci_logloss_series_x1e4": [-0.38, 0.47],
+      "verdict": "cannot be told apart"
+    }
+  },
+  "part5": {
+    "rows": 2418,
+    "kinds": {
+      "backtest": 2418
+    },
+    "mean_forecast": 0.5245,
+    "observed_share": 0.5289,
+    "brier": 0.2452,
+    "label": "backtest; engine settings shipped after SB-8c, so in-sample for those settings; not logged before the games"
+  },
+  "sb8d": {
+    "test_seasons": [2018, 2019, 2021, 2022, 2023, 2024, 2025, 2026],
+    "games": 19435,
+    "hfa20_vs_testA_x1e4": {
+      "diff": -0.4,
+      "lo95": -1.3,
+      "hi95": 0.6
+    },
+    "prior_vs_testA_x1e4": {
+      "diff": -0.3,
+      "lo95": -1.5,
+      "hi95": 1.2
+    },
+    "prior_inseason_vs_testA_x1e4": {
+      "diff": -0.3,
+      "lo95": -1.5,
+      "hi95": 1.2
+    },
+    "season_estimates": {
+      "2012": 20.8,
+      "2013": 24.7,
+      "2014": 19.2,
+      "2015": 27.7,
+      "2016": 19.2,
+      "2017": 27.3,
+      "2018": 17.5,
+      "2019": 19.2,
+      "2020": 37.2,
+      "2021": 25.7,
+      "2022": 21.4,
+      "2023": 13.5,
+      "2024": 13.1,
+      "2025": 28.2,
+      "2026": 17.7
+    },
+    "lambda_by_fold": {
+      "2018": 0,
+      "2019": 0,
+      "2021": 0,
+      "2022": 0,
+      "2023": 0,
+      "2024": 0,
+      "2025": 0,
+      "2026": 0
+    },
+    "n0_by_fold": {
+      "2018": "off",
+      "2019": "off",
+      "2021": "off",
+      "2022": "off",
+      "2023": "off",
+      "2024": "off",
+      "2025": "off",
+      "2026": "off"
+    }
+  }
+}
