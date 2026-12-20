@@ -124,12 +124,29 @@ REM chore/nfl-week9-visual-media with uncommitted changes, and a later cleanup r
 REM `git checkout -- .` to force it clean, silently discarding 8 regenerated JSON
 REM files and a cache file. This guard never discards: any dirty work (tracked AND
 REM untracked, via -u) is `git stash -u`'d -- preserved, recoverable with
-REM `git stash pop`, never dropped -- before the checkout lands on main. If it
+REM `git stash apply <sha>`, never dropped -- before the checkout lands on main. If it
 REM cannot land cleanly on main for ANY reason (stash fails, checkout fails, HEAD
 REM isn't main afterward, or main is still dirty afterward), the wrapper fails
 REM loudly with a clear [ERROR] log line and a non-zero exit instead of silently
 REM running the pipeline from the wrong branch or against a half-clean tree.
 REM ------------------------------------------------------------------------------
+REM Resolve Rscript the same way the sibling wrappers do: prefer one already on
+REM PATH, else fall back to the newest "C:\Program Files\R\R-*" install. The
+REM `where` result is captured into WHERE_RC first so no %ERRORLEVEL% is ever read
+REM inside a parenthesized block (see the delayed-expansion note below).
+where Rscript >nul 2>&1
+set WHERE_RC=%ERRORLEVEL%
+if "%WHERE_RC%"=="0" (
+    set RSCRIPT=Rscript
+) else (
+    for /d %%i in ("C:\Program Files\R\R-*") do set RSCRIPT="%%i\bin\x64\Rscript.exe"
+)
+REM (Resolved before the checkout guard: its stash step runs tools\guard_stash.R.)
+if not defined RSCRIPT (
+    echo [ERROR] Checkout guard: no Rscript found on PATH or under "C:\Program Files\R" - refusing to run; the stash step needs tools\guard_stash.R. >> "%LOG_FILE%"
+    exit /b 1
+)
+
 git rev-parse --is-inside-work-tree >nul 2>&1
 if errorlevel 1 (
     echo [ERROR] Checkout guard: "%CD%" is not a git work tree - refusing to run. >> "%LOG_FILE%"
@@ -147,20 +164,15 @@ for %%F in ("%GUARD_STATUS_FILE%") do set GUARD_DIRTY_SIZE=%%~zF
 del /q "%GUARD_STATUS_FILE%" >nul 2>&1
 
 if not "%GUARD_DIRTY_SIZE%"=="0" (
-    set GUARD_PREV_STASH=none
-    for /f "usebackq delims=" %%S in (`git stash list "--format=%%H" -1 2^>nul`) do set GUARD_PREV_STASH=%%S
-    echo [GUARD] Working tree is dirty on "%PRE_BRANCH%" - stashing tracked+untracked changes before landing on main ^(nothing is discarded; recoverable via "git stash pop"^). >> "%LOG_FILE%"
-    git stash push -u -m "schedule_daily.bat-auto-stash" >> "%LOG_FILE%" 2>&1
+    echo [GUARD] Working tree is dirty on "%PRE_BRANCH%" - stashing tracked+untracked changes before landing on main ^(the guard_stash lines below say what the stash did and name the stash SHA^). >> "%LOG_FILE%"
+    REM NFL_analytics#454: tools\guard_stash.R runs `git stash push -u`, clears the
+    REM Windows ReadOnly attribute on untracked folders git removes first, and after a
+    REM partial stash puts back any untracked file git had already deleted. It prints
+    REM its own [GUARD]/[ERROR] lines and never drops, pops or applies a stash.
+    %RSCRIPT% "tools\guard_stash.R" "schedule_daily.bat-auto-stash" >> "%LOG_FILE%" 2>&1
     set STASH_RC=!ERRORLEVEL!
     if not "!STASH_RC!"=="0" (
-        set GUARD_NEW_STASH=none
-        for /f "usebackq delims=" %%S in (`git stash list "--format=%%H" -1 2^>nul`) do set GUARD_NEW_STASH=%%S
-        echo [ERROR] Checkout guard: git stash -u FAILED with exit code !STASH_RC! - refusing to run. Nothing was discarded; the dirty tree on "%PRE_BRANCH%" is untouched. >> "%LOG_FILE%"
-        if not "!GUARD_NEW_STASH!"=="!GUARD_PREV_STASH!" (
-            if not "!GUARD_NEW_STASH!"=="none" (
-                echo [ERROR] Checkout guard: Partial stash: !GUARD_NEW_STASH! ^(stash@{0}^) was created before failure ^(previous=!GUARD_PREV_STASH!^) - left intact ^(not dropped or popped^). >> "%LOG_FILE%"
-            )
-        )
+        echo [ERROR] Checkout guard: the stash step FAILED with exit code !STASH_RC! - refusing to run. See the guard_stash lines above for what git changed and what was put back. >> "%LOG_FILE%"
         exit /b 1
     )
 )
@@ -234,18 +246,6 @@ if defined NFL_FF_DONE (
 REM Each "exit /b" above is the LAST command of its block on purpose: under
 REM "cmd /c", an "exit /b N" followed by more commands in the same block makes
 REM the process exit code 0 instead of N.
-
-REM Resolve Rscript the same way the sibling wrappers do: prefer one already on
-REM PATH, else fall back to the newest "C:\Program Files\R\R-*" install. The
-REM `where` result is captured into WHERE_RC first so no %ERRORLEVEL% is ever read
-REM inside a parenthesized block (see the delayed-expansion note below).
-where Rscript >nul 2>&1
-set WHERE_RC=%ERRORLEVEL%
-if "%WHERE_RC%"=="0" (
-    set RSCRIPT=Rscript
-) else (
-    for /d %%i in ("C:\Program Files\R\R-*") do set RSCRIPT="%%i\bin\x64\Rscript.exe"
-)
 
 echo ================================================================== >> "%LOG_FILE%"
 echo NFL PIPELINE AUTOMATED RUN: %DATE% %TIME% >> "%LOG_FILE%"

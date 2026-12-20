@@ -119,7 +119,7 @@ tasks do not set it.
 
 Both wrappers run a guard immediately after `cd`-ing into the project directory, before
 touching R or the publish gate. If the checkout is dirty, it `git stash push -u`s the
-changes (tracked and untracked, never discarded — recoverable with `git stash pop`), then
+changes (tracked and untracked, never dropped — recoverable with `git stash apply <sha>`, using the SHA the guard logs; never `git stash pop`), then
 `git checkout main`s. If the stash, the checkout, the post-checkout branch, or the
 post-checkout tree state doesn't come out exactly right, the guard fails loudly: a
 `[ERROR] Checkout guard: ...` line in `logs\pipeline_execution.log` and a non-zero exit,
@@ -127,6 +127,20 @@ with no pipeline/gate run and nothing discarded. This exists because the primary
 is shared with interactive sessions and subagents — see `CLAUDE.md`'s "Shared-checkout
 safety (front-office issue #105)" section for the 2026-11-10 incident this fixes and the
 general rule (feature work in a worktree; primary checkout stays on `main` and clean).
+
+The stash itself runs through `tools/guard_stash.R` (NFL_analytics#454). `git stash push -u`
+can fail after it has saved the stash and deleted untracked files: on 2026-12-20 two empty
+untracked folders with the Windows ReadOnly attribute stopped git's clean-up, three untracked
+output files were lost from the tree, and the guard wrongly said the tree was "untouched".
+`guard_stash.R` clears ReadOnly on the untracked folders git is about to remove (only inside
+the repo, never through a junction), and after a partial stash puts every missing untracked
+file back from the stash's untracked parent (working tree only; the stash is kept, literal
+pathspecs) and logs exactly what was removed and restored. A restored file has the stashed
+content, but it is a git checkout, so its line endings follow `core.autocrlf`: with Git for
+Windows' default (`true`) an LF file comes back CRLF. The guard needs Rscript; if none is
+found it refuses to run. If stashes keep failing for another reason (for example a locked
+file), each run adds one more stash entry; check `git stash list` after repeated
+`[ERROR] Checkout guard` lines. Tests: `tests/test_guard_stash.R`.
 
 ---
 
