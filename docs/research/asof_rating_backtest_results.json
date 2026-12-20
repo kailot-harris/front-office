@@ -1,0 +1,2998 @@
+{
+  "settings": {
+    "issue": "kailot-harris/front-office#321",
+    "seed": 321,
+    "n_boot": 2000,
+    "skills": {
+      "stat_study": "stat-study v1.2",
+      "walk_forward": "walk-forward-backtest v1.0"
+    },
+    "source_commit": "b6c8ab26cd8490f4802506d8ac4787c7e42f5564",
+    "input_root": "WNBA_ASOF_INPUT_ROOT (primary checkout; absolute path not recorded)",
+    "season": 2026,
+    "timezone": "America/New_York",
+    "hca": 2.4,
+    "sigma_headline": 13.9704,
+    "sigma_headline_seasons": [2019, 2021, 2022, 2023, 2024, 2025],
+    "sigma_headline_n_games": 1383,
+    "sigma_by_season": {
+      "2019": 13.685,
+      "2021": 14.0445,
+      "2022": 13.4292,
+      "2023": 14.0695,
+      "2024": 12.9188,
+      "2025": 15.1252
+    },
+    "sigma_published": 14,
+    "sigma_2019_2026_recomputed": {
+      "n": 2006,
+      "sd": 14.0848
+    },
+    "rolling_window_config": 12,
+    "logloss_clamp": 0.0001,
+    "home_advantage_log_odds_2025": 0.231,
+    "pinned_hindsight": {
+      "file": "cache/projected_wnba_standings.rds",
+      "md5": "fecfd74bf13eaefa1f9ca312babbc633",
+      "net_rating": {
+        "New York Liberty": 12.29,
+        "Minnesota Lynx": 10.74,
+        "Las Vegas Aces": 9.38,
+        "Atlanta Dream": 8.06,
+        "Golden State Valkyries": 3.37,
+        "Dallas Wings": 1.66,
+        "Indiana Fever": 0.72,
+        "Phoenix Mercury": -1.63,
+        "Seattle Storm": -4.36,
+        "Los Angeles Sparks": -2.91,
+        "Washington Mystics": -4.3,
+        "Chicago Sky": -4.48,
+        "Portland Fire": -6.27,
+        "Connecticut Sun": -11.16,
+        "Toronto Tempo": -11.16
+      }
+    },
+    "scored": true,
+    "runtime_minutes": 1.48
+  },
+  "audit": {
+    "reproduction": {
+      "tolerance": 0.01,
+      "max_abs_diff": 0,
+      "pass": true,
+      "teams": [
+        {
+          "team": "Atlanta Dream",
+          "rebuilt": 8.06,
+          "published": 8.06,
+          "diff": 0,
+          "rebuilt_no_injuries": 7.69,
+          "asof_season_end_appearance_no_injuries": 7.4
+        },
+        {
+          "team": "Chicago Sky",
+          "rebuilt": -4.48,
+          "published": -4.48,
+          "diff": 0,
+          "rebuilt_no_injuries": 0.59,
+          "asof_season_end_appearance_no_injuries": 0.3
+        },
+        {
+          "team": "Connecticut Sun",
+          "rebuilt": -11.16,
+          "published": -11.16,
+          "diff": 0,
+          "rebuilt_no_injuries": -9.22,
+          "asof_season_end_appearance_no_injuries": -9.51
+        },
+        {
+          "team": "Dallas Wings",
+          "rebuilt": 1.66,
+          "published": 1.66,
+          "diff": 0,
+          "rebuilt_no_injuries": 1.8,
+          "asof_season_end_appearance_no_injuries": 1.51
+        },
+        {
+          "team": "Golden State Valkyries",
+          "rebuilt": 3.37,
+          "published": 3.37,
+          "diff": 0,
+          "rebuilt_no_injuries": 1.33,
+          "asof_season_end_appearance_no_injuries": 1.04
+        },
+        {
+          "team": "Indiana Fever",
+          "rebuilt": 0.72,
+          "published": 0.72,
+          "diff": 0,
+          "rebuilt_no_injuries": 2.57,
+          "asof_season_end_appearance_no_injuries": 3.03
+        },
+        {
+          "team": "Las Vegas Aces",
+          "rebuilt": 9.38,
+          "published": 9.38,
+          "diff": 0,
+          "rebuilt_no_injuries": 7.09,
+          "asof_season_end_appearance_no_injuries": 9.02
+        },
+        {
+          "team": "Los Angeles Sparks",
+          "rebuilt": -2.91,
+          "published": -2.91,
+          "diff": 0,
+          "rebuilt_no_injuries": -4.22,
+          "asof_season_end_appearance_no_injuries": -4.54
+        },
+        {
+          "team": "Minnesota Lynx",
+          "rebuilt": 10.74,
+          "published": 10.74,
+          "diff": 0,
+          "rebuilt_no_injuries": 9.83,
+          "asof_season_end_appearance_no_injuries": 10.94
+        },
+        {
+          "team": "New York Liberty",
+          "rebuilt": 12.29,
+          "published": 12.29,
+          "diff": 0,
+          "rebuilt_no_injuries": 11.3,
+          "asof_season_end_appearance_no_injuries": 11.01
+        },
+        {
+          "team": "Phoenix Mercury",
+          "rebuilt": -1.63,
+          "published": -1.63,
+          "diff": 0,
+          "rebuilt_no_injuries": -0.54,
+          "asof_season_end_appearance_no_injuries": -0.83
+        },
+        {
+          "team": "Portland Fire",
+          "rebuilt": -6.27,
+          "published": -6.27,
+          "diff": 0,
+          "rebuilt_no_injuries": -8,
+          "asof_season_end_appearance_no_injuries": -8.29
+        },
+        {
+          "team": "Seattle Storm",
+          "rebuilt": -4.36,
+          "published": -4.36,
+          "diff": 0,
+          "rebuilt_no_injuries": -4.65,
+          "asof_season_end_appearance_no_injuries": -4.94
+        },
+        {
+          "team": "Toronto Tempo",
+          "rebuilt": -11.16,
+          "published": -11.16,
+          "diff": 0,
+          "rebuilt_no_injuries": -9.22,
+          "asof_season_end_appearance_no_injuries": -9.51
+        },
+        {
+          "team": "Washington Mystics",
+          "rebuilt": -4.3,
+          "published": -4.3,
+          "diff": 0,
+          "rebuilt_no_injuries": -6.34,
+          "asof_season_end_appearance_no_injuries": -6.63
+        }
+      ],
+      "note": "Rebuilt with the full production inputs (player box, active rosters, injury cache) through the unchanged engine functions."
+    },
+    "no_look_ahead": {
+      "assert": {
+        "all_days_max_input_before_D": true,
+        "assert_stops_on_row_dated_D": true,
+        "tip_time_check_all_days": true,
+        "max_game_hours": 4,
+        "min_tip_gap_hours_after_allowance": 10
+      },
+      "poison": {
+        "days": [
+          {
+            "day": "2026-05-21",
+            "rows_poisoned": 7100,
+            "identical": true
+          },
+          {
+            "day": "2026-05-28",
+            "rows_poisoned": 6591,
+            "identical": true
+          },
+          {
+            "day": "2026-06-27",
+            "rows_poisoned": 4389,
+            "identical": true
+          },
+          {
+            "day": "2026-07-06",
+            "rows_poisoned": 3955,
+            "identical": true
+          },
+          {
+            "day": "2026-07-10",
+            "rows_poisoned": 3667,
+            "identical": true
+          },
+          {
+            "day": "2026-08-04",
+            "rows_poisoned": 2104,
+            "identical": true
+          },
+          {
+            "day": "2026-08-07",
+            "rows_poisoned": 1892,
+            "identical": true
+          },
+          {
+            "day": "2026-08-15",
+            "rows_poisoned": 1298,
+            "identical": true
+          },
+          {
+            "day": "2026-08-23",
+            "rows_poisoned": 713,
+            "identical": true
+          },
+          {
+            "day": "2026-08-27",
+            "rows_poisoned": 416,
+            "identical": true
+          }
+        ],
+        "pass": true
+      },
+      "truncation": {
+        "cut": "2026-07-15",
+        "days_compared": 64,
+        "days_identical": 64,
+        "pass": true
+      },
+      "rolling_fixture": {
+        "games_scored": 15,
+        "first_game_dropped": true,
+        "game2_uses_game1_only": true,
+        "as_coded_window_size": 12,
+        "as_coded_mean": 8,
+        "as_coded_n_games": 13,
+        "true12_mean_expected": 8.5,
+        "window11_mean": 8.5,
+        "window11_n_games": 12
+      },
+      "second_path_tempfile": {
+        "days": 30,
+        "identical": 30
+      }
+    },
+    "snapshot_log": [
+      {
+        "day": "2026-05-08",
+        "max_input_day": "2025-10-10",
+        "max_player_day_2026": null,
+        "n_player_rows": 37413,
+        "n_team_rows": 0,
+        "n_roster_players": 0,
+        "n_teams_rated": 0,
+        "tip_gap_hours": null
+      },
+      {
+        "day": "2026-05-09",
+        "max_input_day": "2026-05-08",
+        "max_player_day_2026": "2026-05-08",
+        "n_player_rows": 37485,
+        "n_team_rows": 6,
+        "n_roster_players": 63,
+        "n_teams_rated": 6,
+        "tip_gap_hours": 11
+      },
+      {
+        "day": "2026-05-10",
+        "max_input_day": "2026-05-09",
+        "max_player_day_2026": "2026-05-09",
+        "n_player_rows": 37577,
+        "n_team_rows": 14,
+        "n_roster_players": 144,
+        "n_teams_rated": 14,
+        "tip_gap_hours": 12
+      },
+      {
+        "day": "2026-05-12",
+        "max_input_day": "2026-05-10",
+        "max_player_day_2026": "2026-05-10",
+        "n_player_rows": 37674,
+        "n_team_rows": 22,
+        "n_roster_players": 156,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 43.5
+      },
+      {
+        "day": "2026-05-13",
+        "max_input_day": "2026-05-12",
+        "max_player_day_2026": "2026-05-12",
+        "n_player_rows": 37740,
+        "n_team_rows": 28,
+        "n_roster_players": 160,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17
+      },
+      {
+        "day": "2026-05-14",
+        "max_input_day": "2026-05-13",
+        "max_player_day_2026": "2026-05-13",
+        "n_player_rows": 37835,
+        "n_team_rows": 36,
+        "n_roster_players": 163,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17.5
+      },
+      {
+        "day": "2026-05-15",
+        "max_input_day": "2026-05-14",
+        "max_player_day_2026": "2026-05-14",
+        "n_player_rows": 37880,
+        "n_team_rows": 40,
+        "n_roster_players": 166,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17.5
+      },
+      {
+        "day": "2026-05-17",
+        "max_input_day": "2026-05-15",
+        "max_player_day_2026": "2026-05-15",
+        "n_player_rows": 37975,
+        "n_team_rows": 48,
+        "n_roster_players": 170,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 35.5
+      },
+      {
+        "day": "2026-05-18",
+        "max_input_day": "2026-05-17",
+        "max_player_day_2026": "2026-05-17",
+        "n_player_rows": 38068,
+        "n_team_rows": 56,
+        "n_roster_players": 172,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 21
+      },
+      {
+        "day": "2026-05-19",
+        "max_input_day": "2026-05-18",
+        "max_player_day_2026": "2026-05-18",
+        "n_player_rows": 38114,
+        "n_team_rows": 60,
+        "n_roster_players": 173,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 20
+      },
+      {
+        "day": "2026-05-20",
+        "max_input_day": "2026-05-19",
+        "max_player_day_2026": "2026-05-19",
+        "n_player_rows": 38139,
+        "n_team_rows": 62,
+        "n_roster_players": 173,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17
+      },
+      {
+        "day": "2026-05-21",
+        "max_input_day": "2026-05-20",
+        "max_player_day_2026": "2026-05-20",
+        "n_player_rows": 38215,
+        "n_team_rows": 68,
+        "n_roster_players": 176,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 18
+      },
+      {
+        "day": "2026-05-22",
+        "max_input_day": "2026-05-21",
+        "max_player_day_2026": "2026-05-21",
+        "n_player_rows": 38289,
+        "n_team_rows": 74,
+        "n_roster_players": 179,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17.5
+      },
+      {
+        "day": "2026-05-23",
+        "max_input_day": "2026-05-22",
+        "max_player_day_2026": "2026-05-22",
+        "n_player_rows": 38364,
+        "n_team_rows": 80,
+        "n_roster_players": 180,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 11
+      },
+      {
+        "day": "2026-05-24",
+        "max_input_day": "2026-05-23",
+        "max_player_day_2026": "2026-05-23",
+        "n_player_rows": 38438,
+        "n_team_rows": 86,
+        "n_roster_players": 182,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 15
+      },
+      {
+        "day": "2026-05-25",
+        "max_input_day": "2026-05-24",
+        "max_player_day_2026": "2026-05-24",
+        "n_player_rows": 38513,
+        "n_team_rows": 92,
+        "n_roster_players": 187,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 22
+      },
+      {
+        "day": "2026-05-27",
+        "max_input_day": "2026-05-25",
+        "max_player_day_2026": "2026-05-25",
+        "n_player_rows": 38562,
+        "n_team_rows": 96,
+        "n_roster_players": 190,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 41
+      },
+      {
+        "day": "2026-05-28",
+        "max_input_day": "2026-05-27",
+        "max_player_day_2026": "2026-05-27",
+        "n_player_rows": 38686,
+        "n_team_rows": 106,
+        "n_roster_players": 193,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 18
+      },
+      {
+        "day": "2026-05-29",
+        "max_input_day": "2026-05-28",
+        "max_player_day_2026": "2026-05-28",
+        "n_player_rows": 38734,
+        "n_team_rows": 110,
+        "n_roster_players": 193,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17.5
+      },
+      {
+        "day": "2026-05-30",
+        "max_input_day": "2026-05-29",
+        "max_player_day_2026": "2026-05-29",
+        "n_player_rows": 38831,
+        "n_team_rows": 118,
+        "n_roster_players": 195,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 11
+      },
+      {
+        "day": "2026-05-31",
+        "max_input_day": "2026-05-30",
+        "max_player_day_2026": "2026-05-30",
+        "n_player_rows": 38906,
+        "n_team_rows": 124,
+        "n_roster_players": 197,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 15.5
+      },
+      {
+        "day": "2026-06-01",
+        "max_input_day": "2026-05-31",
+        "max_player_day_2026": "2026-05-31",
+        "n_player_rows": 38928,
+        "n_team_rows": 126,
+        "n_roster_players": 197,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 24.5
+      },
+      {
+        "day": "2026-06-02",
+        "max_input_day": "2026-06-01",
+        "max_player_day_2026": "2026-06-01",
+        "n_player_rows": 38976,
+        "n_team_rows": 130,
+        "n_roster_players": 197,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17.5
+      },
+      {
+        "day": "2026-06-03",
+        "max_input_day": "2026-06-02",
+        "max_player_day_2026": "2026-06-02",
+        "n_player_rows": 39068,
+        "n_team_rows": 138,
+        "n_roster_players": 197,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17.5
+      },
+      {
+        "day": "2026-06-04",
+        "max_input_day": "2026-06-03",
+        "max_player_day_2026": "2026-06-03",
+        "n_player_rows": 39117,
+        "n_team_rows": 142,
+        "n_roster_players": 197,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17
+      },
+      {
+        "day": "2026-06-05",
+        "max_input_day": "2026-06-04",
+        "max_player_day_2026": "2026-06-04",
+        "n_player_rows": 39165,
+        "n_team_rows": 146,
+        "n_roster_players": 197,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 18.5
+      },
+      {
+        "day": "2026-06-06",
+        "max_input_day": "2026-06-05",
+        "max_player_day_2026": "2026-06-05",
+        "n_player_rows": 39240,
+        "n_team_rows": 152,
+        "n_roster_players": 197,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 11
+      },
+      {
+        "day": "2026-06-07",
+        "max_input_day": "2026-06-06",
+        "max_player_day_2026": "2026-06-06",
+        "n_player_rows": 39340,
+        "n_team_rows": 160,
+        "n_roster_players": 198,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 15
+      },
+      {
+        "day": "2026-06-08",
+        "max_input_day": "2026-06-07",
+        "max_player_day_2026": "2026-06-07",
+        "n_player_rows": 39391,
+        "n_team_rows": 164,
+        "n_roster_players": 199,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 20
+      },
+      {
+        "day": "2026-06-09",
+        "max_input_day": "2026-06-08",
+        "max_player_day_2026": "2026-06-08",
+        "n_player_rows": 39465,
+        "n_team_rows": 170,
+        "n_roster_players": 199,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17
+      },
+      {
+        "day": "2026-06-10",
+        "max_input_day": "2026-06-09",
+        "max_player_day_2026": "2026-06-09",
+        "n_player_rows": 39538,
+        "n_team_rows": 176,
+        "n_roster_players": 201,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17
+      },
+      {
+        "day": "2026-06-11",
+        "max_input_day": "2026-06-10",
+        "max_player_day_2026": "2026-06-10",
+        "n_player_rows": 39586,
+        "n_team_rows": 180,
+        "n_roster_players": 201,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17
+      },
+      {
+        "day": "2026-06-12",
+        "max_input_day": "2026-06-11",
+        "max_player_day_2026": "2026-06-11",
+        "n_player_rows": 39684,
+        "n_team_rows": 188,
+        "n_roster_players": 201,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17.5
+      },
+      {
+        "day": "2026-06-13",
+        "max_input_day": "2026-06-12",
+        "max_player_day_2026": "2026-06-12",
+        "n_player_rows": 39732,
+        "n_team_rows": 192,
+        "n_roster_players": 201,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 16
+      },
+      {
+        "day": "2026-06-14",
+        "max_input_day": "2026-06-13",
+        "max_player_day_2026": "2026-06-13",
+        "n_player_rows": 39832,
+        "n_team_rows": 200,
+        "n_roster_players": 201,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 13
+      },
+      {
+        "day": "2026-06-15",
+        "max_input_day": "2026-06-14",
+        "max_player_day_2026": "2026-06-14",
+        "n_player_rows": 39881,
+        "n_team_rows": 204,
+        "n_roster_players": 201,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 25
+      },
+      {
+        "day": "2026-06-16",
+        "max_input_day": "2026-06-15",
+        "max_player_day_2026": "2026-06-15",
+        "n_player_rows": 39952,
+        "n_team_rows": 210,
+        "n_roster_players": 201,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17
+      },
+      {
+        "day": "2026-06-17",
+        "max_input_day": "2026-06-16",
+        "max_player_day_2026": "2026-06-16",
+        "n_player_rows": 39976,
+        "n_team_rows": 212,
+        "n_roster_players": 201,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 20
+      },
+      {
+        "day": "2026-06-18",
+        "max_input_day": "2026-06-17",
+        "max_player_day_2026": "2026-06-17",
+        "n_player_rows": 40120,
+        "n_team_rows": 224,
+        "n_roster_players": 201,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17.5
+      },
+      {
+        "day": "2026-06-19",
+        "max_input_day": "2026-06-18",
+        "max_player_day_2026": "2026-06-18",
+        "n_player_rows": 40144,
+        "n_team_rows": 226,
+        "n_roster_players": 201,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 20
+      },
+      {
+        "day": "2026-06-20",
+        "max_input_day": "2026-06-19",
+        "max_player_day_2026": "2026-06-19",
+        "n_player_rows": 40216,
+        "n_team_rows": 232,
+        "n_roster_players": 201,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 11
+      },
+      {
+        "day": "2026-06-21",
+        "max_input_day": "2026-06-20",
+        "max_player_day_2026": "2026-06-20",
+        "n_player_rows": 40285,
+        "n_team_rows": 238,
+        "n_roster_players": 202,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 16
+      },
+      {
+        "day": "2026-06-22",
+        "max_input_day": "2026-06-21",
+        "max_player_day_2026": "2026-06-21",
+        "n_player_rows": 40354,
+        "n_team_rows": 244,
+        "n_roster_players": 204,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 19
+      },
+      {
+        "day": "2026-06-23",
+        "max_input_day": "2026-06-22",
+        "max_player_day_2026": "2026-06-22",
+        "n_player_rows": 40458,
+        "n_team_rows": 252,
+        "n_roster_players": 205,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 20
+      },
+      {
+        "day": "2026-06-24",
+        "max_input_day": "2026-06-23",
+        "max_player_day_2026": "2026-06-23",
+        "n_player_rows": 40482,
+        "n_team_rows": 254,
+        "n_roster_players": 205,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17.5
+      },
+      {
+        "day": "2026-06-25",
+        "max_input_day": "2026-06-24",
+        "max_player_day_2026": "2026-06-24",
+        "n_player_rows": 40577,
+        "n_team_rows": 262,
+        "n_roster_players": 205,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17
+      },
+      {
+        "day": "2026-06-26",
+        "max_input_day": "2026-06-25",
+        "max_player_day_2026": "2026-06-25",
+        "n_player_rows": 40646,
+        "n_team_rows": 268,
+        "n_roster_players": 205,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17.5
+      },
+      {
+        "day": "2026-06-27",
+        "max_input_day": "2026-06-26",
+        "max_player_day_2026": "2026-06-26",
+        "n_player_rows": 40720,
+        "n_team_rows": 274,
+        "n_roster_players": 206,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 12
+      },
+      {
+        "day": "2026-06-28",
+        "max_input_day": "2026-06-27",
+        "max_player_day_2026": "2026-06-27",
+        "n_player_rows": 40796,
+        "n_team_rows": 280,
+        "n_roster_players": 208,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 13
+      },
+      {
+        "day": "2026-06-30",
+        "max_input_day": "2026-06-28",
+        "max_player_day_2026": "2026-06-28",
+        "n_player_rows": 40888,
+        "n_team_rows": 288,
+        "n_roster_players": 208,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 44
+      },
+      {
+        "day": "2026-07-02",
+        "max_input_day": "2026-06-30",
+        "max_player_day_2026": "2026-06-30",
+        "n_player_rows": 40908,
+        "n_team_rows": 290,
+        "n_roster_players": 208,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 44.5
+      },
+      {
+        "day": "2026-07-03",
+        "max_input_day": "2026-07-02",
+        "max_player_day_2026": "2026-07-02",
+        "n_player_rows": 40985,
+        "n_team_rows": 296,
+        "n_roster_players": 209,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17.5
+      },
+      {
+        "day": "2026-07-04",
+        "max_input_day": "2026-07-03",
+        "max_player_day_2026": "2026-07-03",
+        "n_player_rows": 41026,
+        "n_team_rows": 300,
+        "n_roster_players": 209,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 11
+      },
+      {
+        "day": "2026-07-05",
+        "max_input_day": "2026-07-04",
+        "max_player_day_2026": "2026-07-04",
+        "n_player_rows": 41074,
+        "n_team_rows": 304,
+        "n_roster_players": 209,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 14
+      },
+      {
+        "day": "2026-07-06",
+        "max_input_day": "2026-07-05",
+        "max_player_day_2026": "2026-07-05",
+        "n_player_rows": 41120,
+        "n_team_rows": 308,
+        "n_roster_players": 210,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 20.5
+      },
+      {
+        "day": "2026-07-07",
+        "max_input_day": "2026-07-06",
+        "max_player_day_2026": "2026-07-06",
+        "n_player_rows": 41192,
+        "n_team_rows": 314,
+        "n_roster_players": 211,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 18
+      },
+      {
+        "day": "2026-07-08",
+        "max_input_day": "2026-07-07",
+        "max_player_day_2026": "2026-07-07",
+        "n_player_rows": 41239,
+        "n_team_rows": 318,
+        "n_roster_players": 211,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17
+      },
+      {
+        "day": "2026-07-09",
+        "max_input_day": "2026-07-08",
+        "max_player_day_2026": "2026-07-08",
+        "n_player_rows": 41312,
+        "n_team_rows": 324,
+        "n_roster_players": 212,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 18
+      },
+      {
+        "day": "2026-07-10",
+        "max_input_day": "2026-07-09",
+        "max_player_day_2026": "2026-07-09",
+        "n_player_rows": 41386,
+        "n_team_rows": 330,
+        "n_roster_players": 213,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17.5
+      },
+      {
+        "day": "2026-07-11",
+        "max_input_day": "2026-07-10",
+        "max_player_day_2026": "2026-07-10",
+        "n_player_rows": 41460,
+        "n_team_rows": 336,
+        "n_roster_players": 214,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 11
+      },
+      {
+        "day": "2026-07-12",
+        "max_input_day": "2026-07-11",
+        "max_player_day_2026": "2026-07-11",
+        "n_player_rows": 41526,
+        "n_team_rows": 342,
+        "n_roster_players": 215,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17
+      },
+      {
+        "day": "2026-07-13",
+        "max_input_day": "2026-07-12",
+        "max_player_day_2026": "2026-07-12",
+        "n_player_rows": 41624,
+        "n_team_rows": 350,
+        "n_roster_players": 216,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 18
+      },
+      {
+        "day": "2026-07-14",
+        "max_input_day": "2026-07-13",
+        "max_player_day_2026": "2026-07-13",
+        "n_player_rows": 41669,
+        "n_team_rows": 354,
+        "n_roster_players": 216,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 10
+      },
+      {
+        "day": "2026-07-15",
+        "max_input_day": "2026-07-14",
+        "max_player_day_2026": "2026-07-14",
+        "n_player_rows": 41722,
+        "n_team_rows": 358,
+        "n_roster_players": 216,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 13
+      },
+      {
+        "day": "2026-07-16",
+        "max_input_day": "2026-07-15",
+        "max_player_day_2026": "2026-07-15",
+        "n_player_rows": 41796,
+        "n_team_rows": 364,
+        "n_roster_players": 217,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 19
+      },
+      {
+        "day": "2026-07-17",
+        "max_input_day": "2026-07-16",
+        "max_player_day_2026": "2026-07-16",
+        "n_player_rows": 41822,
+        "n_team_rows": 366,
+        "n_roster_players": 217,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 20.5
+      },
+      {
+        "day": "2026-07-18",
+        "max_input_day": "2026-07-17",
+        "max_player_day_2026": "2026-07-17",
+        "n_player_rows": 41920,
+        "n_team_rows": 374,
+        "n_roster_players": 219,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 18
+      },
+      {
+        "day": "2026-07-19",
+        "max_input_day": "2026-07-18",
+        "max_player_day_2026": "2026-07-18",
+        "n_player_rows": 41995,
+        "n_team_rows": 380,
+        "n_roster_players": 219,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 12.5
+      },
+      {
+        "day": "2026-07-20",
+        "max_input_day": "2026-07-19",
+        "max_player_day_2026": "2026-07-19",
+        "n_player_rows": 42064,
+        "n_team_rows": 386,
+        "n_roster_players": 219,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 21
+      },
+      {
+        "day": "2026-07-22",
+        "max_input_day": "2026-07-20",
+        "max_player_day_2026": "2026-07-20",
+        "n_player_rows": 42161,
+        "n_team_rows": 394,
+        "n_roster_players": 219,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 37
+      },
+      {
+        "day": "2026-07-28",
+        "max_input_day": "2026-07-22",
+        "max_player_day_2026": "2026-07-22",
+        "n_player_rows": 42299,
+        "n_team_rows": 406,
+        "n_roster_players": 220,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 137.5
+      },
+      {
+        "day": "2026-07-29",
+        "max_input_day": "2026-07-28",
+        "max_player_day_2026": "2026-07-28",
+        "n_player_rows": 42418,
+        "n_team_rows": 416,
+        "n_roster_players": 221,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 18
+      },
+      {
+        "day": "2026-07-30",
+        "max_input_day": "2026-07-29",
+        "max_player_day_2026": "2026-07-29",
+        "n_player_rows": 42465,
+        "n_team_rows": 420,
+        "n_roster_players": 221,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 18
+      },
+      {
+        "day": "2026-07-31",
+        "max_input_day": "2026-07-30",
+        "max_player_day_2026": "2026-07-30",
+        "n_player_rows": 42538,
+        "n_team_rows": 426,
+        "n_roster_players": 222,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17.5
+      },
+      {
+        "day": "2026-08-01",
+        "max_input_day": "2026-07-31",
+        "max_player_day_2026": "2026-07-31",
+        "n_player_rows": 42614,
+        "n_team_rows": 432,
+        "n_roster_players": 222,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 11
+      },
+      {
+        "day": "2026-08-02",
+        "max_input_day": "2026-08-01",
+        "max_player_day_2026": "2026-08-01",
+        "n_player_rows": 42662,
+        "n_team_rows": 436,
+        "n_roster_players": 222,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 18
+      },
+      {
+        "day": "2026-08-03",
+        "max_input_day": "2026-08-02",
+        "max_player_day_2026": "2026-08-02",
+        "n_player_rows": 42757,
+        "n_team_rows": 444,
+        "n_roster_players": 223,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 18.5
+      },
+      {
+        "day": "2026-08-04",
+        "max_input_day": "2026-08-03",
+        "max_player_day_2026": "2026-08-03",
+        "n_player_rows": 42829,
+        "n_team_rows": 450,
+        "n_roster_players": 223,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 21
+      },
+      {
+        "day": "2026-08-05",
+        "max_input_day": "2026-08-04",
+        "max_player_day_2026": "2026-08-04",
+        "n_player_rows": 42853,
+        "n_team_rows": 452,
+        "n_roster_players": 223,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17
+      },
+      {
+        "day": "2026-08-06",
+        "max_input_day": "2026-08-05",
+        "max_player_day_2026": "2026-08-05",
+        "n_player_rows": 42951,
+        "n_team_rows": 460,
+        "n_roster_players": 223,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 18
+      },
+      {
+        "day": "2026-08-07",
+        "max_input_day": "2026-08-06",
+        "max_player_day_2026": "2026-08-06",
+        "n_player_rows": 43025,
+        "n_team_rows": 466,
+        "n_roster_players": 223,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17.5
+      },
+      {
+        "day": "2026-08-08",
+        "max_input_day": "2026-08-07",
+        "max_player_day_2026": "2026-08-07",
+        "n_player_rows": 43101,
+        "n_team_rows": 472,
+        "n_roster_players": 223,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 11.5
+      },
+      {
+        "day": "2026-08-09",
+        "max_input_day": "2026-08-08",
+        "max_player_day_2026": "2026-08-08",
+        "n_player_rows": 43174,
+        "n_team_rows": 478,
+        "n_roster_players": 223,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 12
+      },
+      {
+        "day": "2026-08-10",
+        "max_input_day": "2026-08-09",
+        "max_player_day_2026": "2026-08-09",
+        "n_player_rows": 43264,
+        "n_team_rows": 486,
+        "n_roster_players": 223,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 21
+      },
+      {
+        "day": "2026-08-11",
+        "max_input_day": "2026-08-10",
+        "max_player_day_2026": "2026-08-10",
+        "n_player_rows": 43313,
+        "n_team_rows": 490,
+        "n_roster_players": 223,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17.5
+      },
+      {
+        "day": "2026-08-12",
+        "max_input_day": "2026-08-11",
+        "max_player_day_2026": "2026-08-11",
+        "n_player_rows": 43380,
+        "n_team_rows": 496,
+        "n_roster_players": 225,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 18
+      },
+      {
+        "day": "2026-08-13",
+        "max_input_day": "2026-08-12",
+        "max_player_day_2026": "2026-08-12",
+        "n_player_rows": 43448,
+        "n_team_rows": 502,
+        "n_roster_players": 225,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17
+      },
+      {
+        "day": "2026-08-14",
+        "max_input_day": "2026-08-13",
+        "max_player_day_2026": "2026-08-13",
+        "n_player_rows": 43524,
+        "n_team_rows": 508,
+        "n_roster_players": 225,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17.5
+      },
+      {
+        "day": "2026-08-15",
+        "max_input_day": "2026-08-14",
+        "max_player_day_2026": "2026-08-14",
+        "n_player_rows": 43573,
+        "n_team_rows": 512,
+        "n_roster_players": 225,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 11
+      },
+      {
+        "day": "2026-08-16",
+        "max_input_day": "2026-08-15",
+        "max_player_day_2026": "2026-08-15",
+        "n_player_rows": 43645,
+        "n_team_rows": 518,
+        "n_roster_players": 225,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17
+      },
+      {
+        "day": "2026-08-17",
+        "max_input_day": "2026-08-16",
+        "max_player_day_2026": "2026-08-16",
+        "n_player_rows": 43722,
+        "n_team_rows": 524,
+        "n_roster_players": 225,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 23
+      },
+      {
+        "day": "2026-08-18",
+        "max_input_day": "2026-08-17",
+        "max_player_day_2026": "2026-08-17",
+        "n_player_rows": 43747,
+        "n_team_rows": 526,
+        "n_roster_players": 225,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17
+      },
+      {
+        "day": "2026-08-19",
+        "max_input_day": "2026-08-18",
+        "max_player_day_2026": "2026-08-18",
+        "n_player_rows": 43848,
+        "n_team_rows": 534,
+        "n_roster_players": 225,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 18.5
+      },
+      {
+        "day": "2026-08-20",
+        "max_input_day": "2026-08-19",
+        "max_player_day_2026": "2026-08-19",
+        "n_player_rows": 43900,
+        "n_team_rows": 538,
+        "n_roster_players": 227,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 18
+      },
+      {
+        "day": "2026-08-21",
+        "max_input_day": "2026-08-20",
+        "max_player_day_2026": "2026-08-20",
+        "n_player_rows": 43967,
+        "n_team_rows": 544,
+        "n_roster_players": 227,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17.5
+      },
+      {
+        "day": "2026-08-22",
+        "max_input_day": "2026-08-21",
+        "max_player_day_2026": "2026-08-21",
+        "n_player_rows": 44042,
+        "n_team_rows": 550,
+        "n_roster_players": 227,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17
+      },
+      {
+        "day": "2026-08-23",
+        "max_input_day": "2026-08-22",
+        "max_player_day_2026": "2026-08-22",
+        "n_player_rows": 44114,
+        "n_team_rows": 556,
+        "n_roster_players": 227,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 14
+      },
+      {
+        "day": "2026-08-24",
+        "max_input_day": "2026-08-23",
+        "max_player_day_2026": "2026-08-23",
+        "n_player_rows": 44216,
+        "n_team_rows": 564,
+        "n_roster_players": 229,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 21
+      },
+      {
+        "day": "2026-08-25",
+        "max_input_day": "2026-08-24",
+        "max_player_day_2026": "2026-08-24",
+        "n_player_rows": 44263,
+        "n_team_rows": 568,
+        "n_roster_players": 229,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17
+      },
+      {
+        "day": "2026-08-26",
+        "max_input_day": "2026-08-25",
+        "max_player_day_2026": "2026-08-25",
+        "n_player_rows": 44336,
+        "n_team_rows": 574,
+        "n_roster_players": 229,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17
+      },
+      {
+        "day": "2026-08-27",
+        "max_input_day": "2026-08-26",
+        "max_player_day_2026": "2026-08-26",
+        "n_player_rows": 44389,
+        "n_team_rows": 578,
+        "n_roster_players": 229,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 18
+      },
+      {
+        "day": "2026-08-28",
+        "max_input_day": "2026-08-27",
+        "max_player_day_2026": "2026-08-27",
+        "n_player_rows": 44441,
+        "n_team_rows": 582,
+        "n_roster_players": 229,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 17.5
+      },
+      {
+        "day": "2026-08-29",
+        "max_input_day": "2026-08-28",
+        "max_player_day_2026": "2026-08-28",
+        "n_player_rows": 44535,
+        "n_team_rows": 590,
+        "n_roster_players": 229,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 11
+      },
+      {
+        "day": "2026-08-30",
+        "max_input_day": "2026-08-29",
+        "max_player_day_2026": "2026-08-29",
+        "n_player_rows": 44583,
+        "n_team_rows": 594,
+        "n_roster_players": 230,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 13
+      },
+      {
+        "day": "2026-09-29",
+        "max_input_day": "2026-09-27",
+        "max_player_day_2026": "2026-08-30",
+        "n_player_rows": 44675,
+        "n_team_rows": 670,
+        "n_roster_players": 231,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 41.5
+      },
+      {
+        "day": "2026-09-30",
+        "max_input_day": "2026-09-29",
+        "max_player_day_2026": "2026-08-30",
+        "n_player_rows": 44675,
+        "n_team_rows": 674,
+        "n_roster_players": 231,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 18.5
+      },
+      {
+        "day": "2026-10-21",
+        "max_input_day": "2026-10-19",
+        "max_player_day_2026": "2026-08-30",
+        "n_player_rows": 44675,
+        "n_team_rows": 698,
+        "n_roster_players": 231,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 44
+      },
+      {
+        "day": "2026-10-24",
+        "max_input_day": "2026-10-21",
+        "max_player_day_2026": "2026-08-30",
+        "n_player_rows": 44675,
+        "n_team_rows": 700,
+        "n_roster_players": 231,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 61
+      },
+      {
+        "day": "2026-10-26",
+        "max_input_day": "2026-10-24",
+        "max_player_day_2026": "2026-08-30",
+        "n_player_rows": 44675,
+        "n_team_rows": 702,
+        "n_roster_players": 231,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 51
+      },
+      {
+        "day": "2026-10-29",
+        "max_input_day": "2026-10-26",
+        "max_player_day_2026": "2026-08-30",
+        "n_player_rows": 44675,
+        "n_team_rows": 704,
+        "n_roster_players": 231,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 60.5
+      },
+      {
+        "day": "2026-10-30",
+        "max_input_day": "2026-10-29",
+        "max_player_day_2026": "2026-08-30",
+        "n_player_rows": 44675,
+        "n_team_rows": 706,
+        "n_roster_players": 231,
+        "n_teams_rated": 15,
+        "tip_gap_hours": 27.5
+      }
+    ],
+    "fill_in_set": {
+      "published_json": 310,
+      "cache_rds": 310,
+      "played_without_log_row": 310,
+      "json_equals_rds": true,
+      "json_equals_no_log": true,
+      "unplayed_fill_in": 1
+    },
+    "hindsight_vs_published": {
+      "games": 310,
+      "equal_at_4dp_sigma14": 310
+    },
+    "rolling_vs_ledger_backtest_rows": {
+      "compared": 346,
+      "equal_at_4dp": 346
+    },
+    "baseline_vs_ledger": {
+      "compared": 302,
+      "equal": 302
+    },
+    "cold_start": {
+      "fill_in_games": 310,
+      "dropped": 8,
+      "kept": 302,
+      "dropped_games": [
+        {
+          "game_id": "401856890",
+          "day": "2026-05-08",
+          "home": "NY",
+          "away": "CON",
+          "home_prior": 0,
+          "away_prior": 0
+        },
+        {
+          "game_id": "401856891",
+          "day": "2026-05-08",
+          "home": "TOR",
+          "away": "WSH",
+          "home_prior": 0,
+          "away_prior": 0
+        },
+        {
+          "game_id": "401856892",
+          "day": "2026-05-08",
+          "home": "SEA",
+          "away": "GS",
+          "home_prior": 0,
+          "away_prior": 0
+        },
+        {
+          "game_id": "401856893",
+          "day": "2026-05-09",
+          "home": "IND",
+          "away": "DAL",
+          "home_prior": 0,
+          "away_prior": 0
+        },
+        {
+          "game_id": "401856894",
+          "day": "2026-05-09",
+          "home": "LV",
+          "away": "PHX",
+          "home_prior": 0,
+          "away_prior": 0
+        },
+        {
+          "game_id": "401856895",
+          "day": "2026-05-09",
+          "home": "POR",
+          "away": "CHI",
+          "home_prior": 0,
+          "away_prior": 0
+        },
+        {
+          "game_id": "401856899",
+          "day": "2026-05-09",
+          "home": "MIN",
+          "away": "ATL",
+          "home_prior": 0,
+          "away_prior": 0
+        },
+        {
+          "game_id": "401856898",
+          "day": "2026-05-10",
+          "home": "LA",
+          "away": "LV",
+          "home_prior": 0,
+          "away_prior": 1
+        }
+      ],
+      "rolling_arm_drops_same_games": true
+    },
+    "data_quality": {
+      "player_box_rows": 44675,
+      "player_box_rows_2026": 7262,
+      "player_box_2026_range": ["2026-05-08", "2026-08-30"],
+      "player_box_2026_season_types": {
+        "2": 7262
+      },
+      "player_box_seasons": {
+        "2019": 5188,
+        "2020": 3544,
+        "2021": 4602,
+        "2022": 5285,
+        "2023": 5774,
+        "2024": 5905,
+        "2025": 7115,
+        "2026": 7262
+      },
+      "player_box_2026_duplicate_game_athlete": 0,
+      "player_box_2026_minutes_na": 1271,
+      "player_box_2026_did_not_play": 1262,
+      "player_box_et_day_vs_game_date_mismatch": 0,
+      "team_box_rows_2026": 708,
+      "team_box_games_2026": 354,
+      "team_box_2026_range": ["2026-05-08", "2026-10-30"],
+      "team_box_2026_duplicate_game_team": 0,
+      "team_box_2026_non_franchise_rows": 0,
+      "team_box_2026_score_na": 0,
+      "team_box_et_day_vs_game_date_mismatch": [
+        {
+          "game_id": "401918311",
+          "game_date": "2026-10-31",
+          "et_start_day": "2026-10-30"
+        }
+      ],
+      "team_box_2026_games_missing_from_player_box": 53,
+      "team_box_2026_games_missing_from_player_box_first_day": "2026-09-17",
+      "team_box_2026_games_missing_from_player_box_before_2026_08_31": 0
+    },
+    "stale_rule": "A game is stale when any 2026 team-box game dated before its day is missing from the player box (the player box ends 2026-08-30 ).",
+    "input_md5_before": {
+      "player_box": "5a8ff04a3a1c51fa19c6175d9fc2631b",
+      "team_box": "82aa324563683e2494e4dfc32c15b305",
+      "rosters": "4f38d790549625a2ed90d4f094572d14",
+      "injuries": "42763195ae992476c0aa2fc35ace5bd6",
+      "standings": "fecfd74bf13eaefa1f9ca312babbc633",
+      "matchups_json": "80843b0f56c829af25197dcb7d6499ff",
+      "matchups_rds": "b4bcb1f917b839abc0484d4d9fff8a48",
+      "ledger_json": "be3c2ca13ab7f5bcad11ac790ac13898",
+      "pred_log": "057c126fd6e1c7eb8e5d71836c667a90"
+    },
+    "input_mtime": {
+      "player_box": "2026-09-12 00:23:16",
+      "team_box": "2026-11-06 12:07:40",
+      "rosters": "2026-11-06 12:17:18",
+      "injuries": "2026-11-06 12:17:18",
+      "standings": "2026-11-05 14:46:16",
+      "matchups_json": "2026-11-07 00:46:35",
+      "matchups_rds": "2026-11-06 17:13:54",
+      "ledger_json": "2026-12-10 11:41:26",
+      "pred_log": "2026-10-26 09:01:09"
+    },
+    "inputs_unchanged_during_run": true
+  },
+  "results": {
+    "headline_sigma": {
+      "regular_overall": {
+        "n_games": 293,
+        "n_days": 102,
+        "arms": {
+          "asof": {
+            "n": 293,
+            "brier": 0.2289,
+            "brier_ci": [0.2054, 0.2527],
+            "logloss": 0.6596,
+            "logloss_ci": [0.6035, 0.7175],
+            "accuracy": 0.6382,
+            "n_correct": 187,
+            "n_decided": 293
+          },
+          "hindsight": {
+            "n": 293,
+            "brier": 0.2087,
+            "brier_ci": [0.1832, 0.2358],
+            "logloss": 0.6121,
+            "logloss_ci": [0.5503, 0.6791],
+            "accuracy": 0.6826,
+            "n_correct": 200,
+            "n_decided": 293
+          },
+          "rolling_as_coded": {
+            "n": 293,
+            "brier": 0.2174,
+            "brier_ci": [0.195, 0.2428],
+            "logloss": 0.6373,
+            "logloss_ci": [0.5783, 0.7058],
+            "accuracy": 0.6758,
+            "n_correct": 198,
+            "n_decided": 293
+          },
+          "rolling_true12": {
+            "n": 293,
+            "brier": 0.2203,
+            "brier_ci": [0.1972, 0.2459],
+            "logloss": 0.6442,
+            "logloss_ci": [0.5855, 0.7127],
+            "accuracy": 0.6655,
+            "n_correct": 195,
+            "n_decided": 293
+          },
+          "coin": {
+            "n": 293,
+            "brier": 0.25,
+            "brier_ci": [0.25, 0.25],
+            "logloss": 0.6931,
+            "logloss_ci": [0.6931, 0.6931],
+            "accuracy": null,
+            "n_correct": null,
+            "n_decided": 0
+          },
+          "home_record": {
+            "n": 293,
+            "brier": 0.2122,
+            "brier_ci": [0.196, 0.2295],
+            "logloss": 0.613,
+            "logloss_ci": [0.578, 0.6504],
+            "accuracy": 0.6451,
+            "n_correct": 189,
+            "n_decided": 293
+          }
+        },
+        "paired": {
+          "hindsight_minus_asof": {
+            "brier_diff": -0.0202,
+            "brier_diff_ci": [-0.0314, -0.009],
+            "logloss_diff": -0.0475,
+            "logloss_diff_ci": [-0.0726, -0.0204]
+          },
+          "rolling_as_coded_minus_asof": {
+            "brier_diff": -0.0115,
+            "brier_diff_ci": [-0.0348, 0.0118],
+            "logloss_diff": -0.0223,
+            "logloss_diff_ci": [-0.0801, 0.037]
+          },
+          "rolling_true12_minus_asof": {
+            "brier_diff": -0.0086,
+            "brier_diff_ci": [-0.032, 0.0145],
+            "logloss_diff": -0.0154,
+            "logloss_diff_ci": [-0.0728, 0.0438]
+          },
+          "coin_minus_asof": {
+            "brier_diff": 0.0211,
+            "brier_diff_ci": [-0.0027, 0.0446],
+            "logloss_diff": 0.0335,
+            "logloss_diff_ci": [-0.0244, 0.0897]
+          },
+          "home_record_minus_asof": {
+            "brier_diff": -0.0167,
+            "brier_diff_ci": [-0.0361, 0.0031],
+            "logloss_diff": -0.0466,
+            "logloss_diff_ci": [-0.0929, -0.0008]
+          }
+        }
+      },
+      "regular_bin_1_5": {
+        "n_games": 41,
+        "n_days": 15,
+        "arms": {
+          "asof": {
+            "n": 41,
+            "brier": 0.2842,
+            "brier_ci": [0.2267, 0.3415],
+            "logloss": 0.7785,
+            "logloss_ci": [0.6437, 0.9132],
+            "accuracy": 0.5122,
+            "n_correct": 21,
+            "n_decided": 41
+          },
+          "hindsight": {
+            "n": 41,
+            "brier": 0.2508,
+            "brier_ci": [0.1857, 0.3155],
+            "logloss": 0.7149,
+            "logloss_ci": [0.5574, 0.8718],
+            "accuracy": 0.6341,
+            "n_correct": 26,
+            "n_decided": 41
+          },
+          "rolling_as_coded": {
+            "n": 41,
+            "brier": 0.3114,
+            "brier_ci": [0.2212, 0.3998],
+            "logloss": 0.9025,
+            "logloss_ci": [0.6425, 1.1855],
+            "accuracy": 0.4878,
+            "n_correct": 20,
+            "n_decided": 41
+          },
+          "rolling_true12": {
+            "n": 41,
+            "brier": 0.3114,
+            "brier_ci": [0.2212, 0.3998],
+            "logloss": 0.9025,
+            "logloss_ci": [0.6425, 1.1855],
+            "accuracy": 0.4878,
+            "n_correct": 20,
+            "n_decided": 41
+          },
+          "coin": {
+            "n": 41,
+            "brier": 0.25,
+            "brier_ci": [0.25, 0.25],
+            "logloss": 0.6931,
+            "logloss_ci": [0.6931, 0.6931],
+            "accuracy": null,
+            "n_correct": null,
+            "n_decided": 0
+          },
+          "home_record": {
+            "n": 41,
+            "brier": 0.2786,
+            "brier_ci": [0.2519, 0.3039],
+            "logloss": 0.7508,
+            "logloss_ci": [0.6956, 0.8036],
+            "accuracy": 0.3415,
+            "n_correct": 14,
+            "n_decided": 41
+          }
+        },
+        "paired": {
+          "hindsight_minus_asof": {
+            "brier_diff": -0.0334,
+            "brier_diff_ci": [-0.0745, 0.01],
+            "logloss_diff": -0.0636,
+            "logloss_diff_ci": [-0.1555, 0.0419]
+          },
+          "rolling_as_coded_minus_asof": {
+            "brier_diff": 0.0271,
+            "brier_diff_ci": [-0.0557, 0.1042],
+            "logloss_diff": 0.124,
+            "logloss_diff_ci": [-0.1063, 0.3566]
+          },
+          "rolling_true12_minus_asof": {
+            "brier_diff": 0.0271,
+            "brier_diff_ci": [-0.0557, 0.1042],
+            "logloss_diff": 0.124,
+            "logloss_diff_ci": [-0.1063, 0.3566]
+          },
+          "coin_minus_asof": {
+            "brier_diff": -0.0342,
+            "brier_diff_ci": [-0.0915, 0.0233],
+            "logloss_diff": -0.0853,
+            "logloss_diff_ci": [-0.2201, 0.0495]
+          },
+          "home_record_minus_asof": {
+            "brier_diff": -0.0056,
+            "brier_diff_ci": [-0.0519, 0.0412],
+            "logloss_diff": -0.0277,
+            "logloss_diff_ci": [-0.1409, 0.0839]
+          }
+        }
+      },
+      "regular_bin_6_15": {
+        "n_games": 75,
+        "n_days": 29,
+        "arms": {
+          "asof": {
+            "n": 75,
+            "brier": 0.1953,
+            "brier_ci": [0.1502, 0.2484],
+            "logloss": 0.5955,
+            "logloss_ci": [0.4793, 0.7373],
+            "accuracy": 0.7333,
+            "n_correct": 55,
+            "n_decided": 75
+          },
+          "hindsight": {
+            "n": 75,
+            "brier": 0.1773,
+            "brier_ci": [0.1302, 0.235],
+            "logloss": 0.5431,
+            "logloss_ci": [0.424, 0.6883],
+            "accuracy": 0.76,
+            "n_correct": 57,
+            "n_decided": 75
+          },
+          "rolling_as_coded": {
+            "n": 75,
+            "brier": 0.1835,
+            "brier_ci": [0.1454, 0.2311],
+            "logloss": 0.556,
+            "logloss_ci": [0.4637, 0.6746],
+            "accuracy": 0.7733,
+            "n_correct": 58,
+            "n_decided": 75
+          },
+          "rolling_true12": {
+            "n": 75,
+            "brier": 0.1878,
+            "brier_ci": [0.149, 0.235],
+            "logloss": 0.5678,
+            "logloss_ci": [0.4711, 0.6921],
+            "accuracy": 0.76,
+            "n_correct": 57,
+            "n_decided": 75
+          },
+          "coin": {
+            "n": 75,
+            "brier": 0.25,
+            "brier_ci": [0.25, 0.25],
+            "logloss": 0.6931,
+            "logloss_ci": [0.6931, 0.6931],
+            "accuracy": null,
+            "n_correct": null,
+            "n_decided": 0
+          },
+          "home_record": {
+            "n": 75,
+            "brier": 0.1966,
+            "brier_ci": [0.1738, 0.2216],
+            "logloss": 0.5818,
+            "logloss_ci": [0.5334, 0.6345],
+            "accuracy": 0.7333,
+            "n_correct": 55,
+            "n_decided": 75
+          }
+        },
+        "paired": {
+          "hindsight_minus_asof": {
+            "brier_diff": -0.018,
+            "brier_diff_ci": [-0.0419, 0.0062],
+            "logloss_diff": -0.0524,
+            "logloss_diff_ci": [-0.1017, -0.0009]
+          },
+          "rolling_as_coded_minus_asof": {
+            "brier_diff": -0.0118,
+            "brier_diff_ci": [-0.0445, 0.0231],
+            "logloss_diff": -0.0395,
+            "logloss_diff_ci": [-0.1264, 0.0457]
+          },
+          "rolling_true12_minus_asof": {
+            "brier_diff": -0.0075,
+            "brier_diff_ci": [-0.0383, 0.0258],
+            "logloss_diff": -0.0277,
+            "logloss_diff_ci": [-0.1141, 0.0542]
+          },
+          "coin_minus_asof": {
+            "brier_diff": 0.0547,
+            "brier_diff_ci": [0.0016, 0.0998],
+            "logloss_diff": 0.0976,
+            "logloss_diff_ci": [-0.0441, 0.2139]
+          },
+          "home_record_minus_asof": {
+            "brier_diff": 0.0013,
+            "brier_diff_ci": [-0.0408, 0.0417],
+            "logloss_diff": -0.0137,
+            "logloss_diff_ci": [-0.1292, 0.0907]
+          }
+        }
+      },
+      "regular_bin_16_plus": {
+        "n_games": 177,
+        "n_days": 63,
+        "arms": {
+          "asof": {
+            "n": 177,
+            "brier": 0.2303,
+            "brier_ci": [0.2007, 0.2603],
+            "logloss": 0.6592,
+            "logloss_ci": [0.5906, 0.7285],
+            "accuracy": 0.6271,
+            "n_correct": 111,
+            "n_decided": 177
+          },
+          "hindsight": {
+            "n": 177,
+            "brier": 0.2122,
+            "brier_ci": [0.1798, 0.2458],
+            "logloss": 0.6175,
+            "logloss_ci": [0.5371, 0.7008],
+            "accuracy": 0.661,
+            "n_correct": 117,
+            "n_decided": 177
+          },
+          "rolling_as_coded": {
+            "n": 177,
+            "brier": 0.21,
+            "brier_ci": [0.1838, 0.238],
+            "logloss": 0.6102,
+            "logloss_ci": [0.5493, 0.6762],
+            "accuracy": 0.678,
+            "n_correct": 120,
+            "n_decided": 177
+          },
+          "rolling_true12": {
+            "n": 177,
+            "brier": 0.2129,
+            "brier_ci": [0.1861, 0.2415],
+            "logloss": 0.6167,
+            "logloss_ci": [0.5552, 0.6831],
+            "accuracy": 0.6667,
+            "n_correct": 118,
+            "n_decided": 177
+          },
+          "coin": {
+            "n": 177,
+            "brier": 0.25,
+            "brier_ci": [0.25, 0.25],
+            "logloss": 0.6931,
+            "logloss_ci": [0.6931, 0.6931],
+            "accuracy": null,
+            "n_correct": null,
+            "n_decided": 0
+          },
+          "home_record": {
+            "n": 177,
+            "brier": 0.2035,
+            "brier_ci": [0.181, 0.2297],
+            "logloss": 0.5944,
+            "logloss_ci": [0.5455, 0.652],
+            "accuracy": 0.678,
+            "n_correct": 120,
+            "n_decided": 177
+          }
+        },
+        "paired": {
+          "hindsight_minus_asof": {
+            "brier_diff": -0.0181,
+            "brier_diff_ci": [-0.0303, -0.0052],
+            "logloss_diff": -0.0417,
+            "logloss_diff_ci": [-0.0721, -0.0091]
+          },
+          "rolling_as_coded_minus_asof": {
+            "brier_diff": -0.0203,
+            "brier_diff_ci": [-0.0491, 0.0093],
+            "logloss_diff": -0.049,
+            "logloss_diff_ci": [-0.113, 0.017]
+          },
+          "rolling_true12_minus_asof": {
+            "brier_diff": -0.0174,
+            "brier_diff_ci": [-0.0469, 0.0127],
+            "logloss_diff": -0.0425,
+            "logloss_diff_ci": [-0.109, 0.0265]
+          },
+          "coin_minus_asof": {
+            "brier_diff": 0.0197,
+            "brier_diff_ci": [-0.0103, 0.0493],
+            "logloss_diff": 0.0339,
+            "logloss_diff_ci": [-0.0353, 0.1026]
+          },
+          "home_record_minus_asof": {
+            "brier_diff": -0.0268,
+            "brier_diff_ci": [-0.0525, -0.0009],
+            "logloss_diff": -0.0648,
+            "logloss_diff_ci": [-0.1216, -0.007]
+          }
+        }
+      },
+      "regular_not_stale": {
+        "n_games": 293,
+        "n_days": 102,
+        "arms": {
+          "asof": {
+            "n": 293,
+            "brier": 0.2289,
+            "brier_ci": [0.2054, 0.2527],
+            "logloss": 0.6596,
+            "logloss_ci": [0.6035, 0.7175],
+            "accuracy": 0.6382,
+            "n_correct": 187,
+            "n_decided": 293
+          },
+          "hindsight": {
+            "n": 293,
+            "brier": 0.2087,
+            "brier_ci": [0.1832, 0.2358],
+            "logloss": 0.6121,
+            "logloss_ci": [0.5503, 0.6791],
+            "accuracy": 0.6826,
+            "n_correct": 200,
+            "n_decided": 293
+          },
+          "rolling_as_coded": {
+            "n": 293,
+            "brier": 0.2174,
+            "brier_ci": [0.195, 0.2428],
+            "logloss": 0.6373,
+            "logloss_ci": [0.5783, 0.7058],
+            "accuracy": 0.6758,
+            "n_correct": 198,
+            "n_decided": 293
+          },
+          "rolling_true12": {
+            "n": 293,
+            "brier": 0.2203,
+            "brier_ci": [0.1972, 0.2459],
+            "logloss": 0.6442,
+            "logloss_ci": [0.5855, 0.7127],
+            "accuracy": 0.6655,
+            "n_correct": 195,
+            "n_decided": 293
+          },
+          "coin": {
+            "n": 293,
+            "brier": 0.25,
+            "brier_ci": [0.25, 0.25],
+            "logloss": 0.6931,
+            "logloss_ci": [0.6931, 0.6931],
+            "accuracy": null,
+            "n_correct": null,
+            "n_decided": 0
+          },
+          "home_record": {
+            "n": 293,
+            "brier": 0.2122,
+            "brier_ci": [0.196, 0.2295],
+            "logloss": 0.613,
+            "logloss_ci": [0.578, 0.6504],
+            "accuracy": 0.6451,
+            "n_correct": 189,
+            "n_decided": 293
+          }
+        },
+        "paired": {
+          "hindsight_minus_asof": {
+            "brier_diff": -0.0202,
+            "brier_diff_ci": [-0.0314, -0.009],
+            "logloss_diff": -0.0475,
+            "logloss_diff_ci": [-0.0726, -0.0204]
+          },
+          "rolling_as_coded_minus_asof": {
+            "brier_diff": -0.0115,
+            "brier_diff_ci": [-0.0348, 0.0118],
+            "logloss_diff": -0.0223,
+            "logloss_diff_ci": [-0.0801, 0.037]
+          },
+          "rolling_true12_minus_asof": {
+            "brier_diff": -0.0086,
+            "brier_diff_ci": [-0.032, 0.0145],
+            "logloss_diff": -0.0154,
+            "logloss_diff_ci": [-0.0728, 0.0438]
+          },
+          "coin_minus_asof": {
+            "brier_diff": 0.0211,
+            "brier_diff_ci": [-0.0027, 0.0446],
+            "logloss_diff": 0.0335,
+            "logloss_diff_ci": [-0.0244, 0.0897]
+          },
+          "home_record_minus_asof": {
+            "brier_diff": -0.0167,
+            "brier_diff_ci": [-0.0361, 0.0031],
+            "logloss_diff": -0.0466,
+            "logloss_diff_ci": [-0.0929, -0.0008]
+          }
+        }
+      },
+      "regular_stale": {
+        "n_games": 0,
+        "n_days": 0
+      },
+      "postseason": {
+        "n_games": 9,
+        "n_days": 7,
+        "arms": {
+          "asof": {
+            "n": 9,
+            "brier": 0.2435,
+            "brier_ci": [0.1527, 0.3583],
+            "logloss": 0.6761,
+            "logloss_ci": [0.4789, 0.9269],
+            "accuracy": 0.5556,
+            "n_correct": 5,
+            "n_decided": 9
+          },
+          "hindsight": {
+            "n": 9,
+            "brier": 0.2443,
+            "brier_ci": [0.159, 0.3335],
+            "logloss": 0.6796,
+            "logloss_ci": [0.4997, 0.8665],
+            "accuracy": 0.5556,
+            "n_correct": 5,
+            "n_decided": 9
+          },
+          "rolling_as_coded": {
+            "n": 9,
+            "brier": 0.3022,
+            "brier_ci": [0.1722, 0.4795],
+            "logloss": 0.8278,
+            "logloss_ci": [0.526, 1.2524],
+            "accuracy": 0.4444,
+            "n_correct": 4,
+            "n_decided": 9
+          },
+          "rolling_true12": {
+            "n": 9,
+            "brier": 0.3183,
+            "brier_ci": [0.1833, 0.4859],
+            "logloss": 0.8725,
+            "logloss_ci": [0.5445, 1.3185],
+            "accuracy": 0.4444,
+            "n_correct": 4,
+            "n_decided": 9
+          },
+          "coin": {
+            "n": 9,
+            "brier": 0.25,
+            "brier_ci": [0.25, 0.25],
+            "logloss": 0.6931,
+            "logloss_ci": [0.6931, 0.6931],
+            "accuracy": null,
+            "n_correct": null,
+            "n_decided": 0
+          },
+          "home_record": {
+            "n": 9,
+            "brier": 0.2434,
+            "brier_ci": [0.1972, 0.2722],
+            "logloss": 0.6797,
+            "logloss_ci": [0.5864, 0.7377],
+            "accuracy": 0.5556,
+            "n_correct": 5,
+            "n_decided": 9
+          }
+        },
+        "paired": {
+          "hindsight_minus_asof": {
+            "brier_diff": 0.0008,
+            "brier_diff_ci": [-0.0334, 0.0258],
+            "logloss_diff": 0.0034,
+            "logloss_diff_ci": [-0.0729, 0.0585]
+          },
+          "rolling_as_coded_minus_asof": {
+            "brier_diff": 0.0587,
+            "brier_diff_ci": [-0.0141, 0.1364],
+            "logloss_diff": 0.1517,
+            "logloss_diff_ci": [-0.0269, 0.3586]
+          },
+          "rolling_true12_minus_asof": {
+            "brier_diff": 0.0748,
+            "brier_diff_ci": [0.0219, 0.136],
+            "logloss_diff": 0.1964,
+            "logloss_diff_ci": [0.0444, 0.402]
+          },
+          "coin_minus_asof": {
+            "brier_diff": 0.0065,
+            "brier_diff_ci": [-0.1083, 0.0973],
+            "logloss_diff": 0.017,
+            "logloss_diff_ci": [-0.2338, 0.2142]
+          },
+          "home_record_minus_asof": {
+            "brier_diff": -0,
+            "brier_diff_ci": [-0.1313, 0.1135],
+            "logloss_diff": 0.0036,
+            "logloss_diff_ci": [-0.28, 0.2453]
+          }
+        }
+      },
+      "all_games": {
+        "n_games": 302,
+        "n_days": 109,
+        "arms": {
+          "asof": {
+            "n": 302,
+            "brier": 0.2293,
+            "brier_ci": [0.2065, 0.2539],
+            "logloss": 0.6601,
+            "logloss_ci": [0.6054, 0.7184],
+            "accuracy": 0.6358,
+            "n_correct": 192,
+            "n_decided": 302
+          },
+          "hindsight": {
+            "n": 302,
+            "brier": 0.2097,
+            "brier_ci": [0.1845, 0.2373],
+            "logloss": 0.6141,
+            "logloss_ci": [0.5524, 0.6822],
+            "accuracy": 0.6788,
+            "n_correct": 205,
+            "n_decided": 302
+          },
+          "rolling_as_coded": {
+            "n": 302,
+            "brier": 0.2199,
+            "brier_ci": [0.1967, 0.2446],
+            "logloss": 0.6429,
+            "logloss_ci": [0.5862, 0.7095],
+            "accuracy": 0.6689,
+            "n_correct": 202,
+            "n_decided": 302
+          },
+          "rolling_true12": {
+            "n": 302,
+            "brier": 0.2232,
+            "brier_ci": [0.1998, 0.2483],
+            "logloss": 0.651,
+            "logloss_ci": [0.5927, 0.7193],
+            "accuracy": 0.6589,
+            "n_correct": 199,
+            "n_decided": 302
+          },
+          "coin": {
+            "n": 302,
+            "brier": 0.25,
+            "brier_ci": [0.25, 0.25],
+            "logloss": 0.6931,
+            "logloss_ci": [0.6931, 0.6931],
+            "accuracy": null,
+            "n_correct": null,
+            "n_decided": 0
+          },
+          "home_record": {
+            "n": 302,
+            "brier": 0.2132,
+            "brier_ci": [0.1971, 0.2295],
+            "logloss": 0.615,
+            "logloss_ci": [0.5805, 0.6508],
+            "accuracy": 0.6424,
+            "n_correct": 194,
+            "n_decided": 302
+          }
+        },
+        "paired": {
+          "hindsight_minus_asof": {
+            "brier_diff": -0.0196,
+            "brier_diff_ci": [-0.03, -0.0087],
+            "logloss_diff": -0.046,
+            "logloss_diff_ci": [-0.0716, -0.0195]
+          },
+          "rolling_as_coded_minus_asof": {
+            "brier_diff": -0.0094,
+            "brier_diff_ci": [-0.0324, 0.0144],
+            "logloss_diff": -0.0172,
+            "logloss_diff_ci": [-0.075, 0.043]
+          },
+          "rolling_true12_minus_asof": {
+            "brier_diff": -0.0061,
+            "brier_diff_ci": [-0.0293, 0.0174],
+            "logloss_diff": -0.0091,
+            "logloss_diff_ci": [-0.0676, 0.0512]
+          },
+          "coin_minus_asof": {
+            "brier_diff": 0.0207,
+            "brier_diff_ci": [-0.0039, 0.0435],
+            "logloss_diff": 0.0331,
+            "logloss_diff_ci": [-0.0253, 0.0877]
+          },
+          "home_record_minus_asof": {
+            "brier_diff": -0.0162,
+            "brier_diff_ci": [-0.0363, 0.0032],
+            "logloss_diff": -0.0451,
+            "logloss_diff_ci": [-0.0917, 0.0013]
+          }
+        }
+      }
+    },
+    "sensitivity_sigma14": {
+      "regular_overall": {
+        "n_games": 293,
+        "n_days": 102,
+        "arms": {
+          "asof": {
+            "n": 293,
+            "brier": 0.2289,
+            "brier_ci": [0.2054, 0.2526],
+            "logloss": 0.6594,
+            "logloss_ci": [0.6034, 0.7172],
+            "accuracy": 0.6382,
+            "n_correct": 187,
+            "n_decided": 293
+          },
+          "hindsight": {
+            "n": 293,
+            "brier": 0.2086,
+            "brier_ci": [0.1832, 0.2358],
+            "logloss": 0.612,
+            "logloss_ci": [0.5503, 0.6789],
+            "accuracy": 0.6826,
+            "n_correct": 200,
+            "n_decided": 293
+          },
+          "rolling_as_coded": {
+            "n": 293,
+            "brier": 0.2174,
+            "brier_ci": [0.1951, 0.2428],
+            "logloss": 0.6371,
+            "logloss_ci": [0.5783, 0.7055],
+            "accuracy": 0.6758,
+            "n_correct": 198,
+            "n_decided": 293
+          },
+          "rolling_true12": {
+            "n": 293,
+            "brier": 0.2202,
+            "brier_ci": [0.1972, 0.2459],
+            "logloss": 0.644,
+            "logloss_ci": [0.5855, 0.7124],
+            "accuracy": 0.6655,
+            "n_correct": 195,
+            "n_decided": 293
+          },
+          "coin": {
+            "n": 293,
+            "brier": 0.25,
+            "brier_ci": [0.25, 0.25],
+            "logloss": 0.6931,
+            "logloss_ci": [0.6931, 0.6931],
+            "accuracy": null,
+            "n_correct": null,
+            "n_decided": 0
+          },
+          "home_record": {
+            "n": 293,
+            "brier": 0.2122,
+            "brier_ci": [0.196, 0.2295],
+            "logloss": 0.613,
+            "logloss_ci": [0.578, 0.6504],
+            "accuracy": 0.6451,
+            "n_correct": 189,
+            "n_decided": 293
+          }
+        },
+        "paired": {
+          "hindsight_minus_asof": {
+            "brier_diff": -0.0202,
+            "brier_diff_ci": [-0.0314, -0.009],
+            "logloss_diff": -0.0475,
+            "logloss_diff_ci": [-0.0726, -0.0205]
+          },
+          "rolling_as_coded_minus_asof": {
+            "brier_diff": -0.0115,
+            "brier_diff_ci": [-0.0347, 0.0118],
+            "logloss_diff": -0.0223,
+            "logloss_diff_ci": [-0.0799, 0.0369]
+          },
+          "rolling_true12_minus_asof": {
+            "brier_diff": -0.0086,
+            "brier_diff_ci": [-0.0319, 0.0145],
+            "logloss_diff": -0.0154,
+            "logloss_diff_ci": [-0.0726, 0.0436]
+          },
+          "coin_minus_asof": {
+            "brier_diff": 0.0211,
+            "brier_diff_ci": [-0.0026, 0.0446],
+            "logloss_diff": 0.0337,
+            "logloss_diff_ci": [-0.024, 0.0897]
+          },
+          "home_record_minus_asof": {
+            "brier_diff": -0.0166,
+            "brier_diff_ci": [-0.0361, 0.0031],
+            "logloss_diff": -0.0464,
+            "logloss_diff_ci": [-0.0926, -0.0007]
+          }
+        }
+      },
+      "regular_bin_1_5": {
+        "n_games": 41,
+        "n_days": 15,
+        "arms": {
+          "asof": {
+            "n": 41,
+            "brier": 0.2841,
+            "brier_ci": [0.2266, 0.3413],
+            "logloss": 0.7781,
+            "logloss_ci": [0.6436, 0.9125],
+            "accuracy": 0.5122,
+            "n_correct": 21,
+            "n_decided": 41
+          },
+          "hindsight": {
+            "n": 41,
+            "brier": 0.2507,
+            "brier_ci": [0.1858, 0.3153],
+            "logloss": 0.7145,
+            "logloss_ci": [0.5574, 0.8711],
+            "accuracy": 0.6341,
+            "n_correct": 26,
+            "n_decided": 41
+          },
+          "rolling_as_coded": {
+            "n": 41,
+            "brier": 0.3112,
+            "brier_ci": [0.2212, 0.3995],
+            "logloss": 0.9016,
+            "logloss_ci": [0.6423, 1.1837],
+            "accuracy": 0.4878,
+            "n_correct": 20,
+            "n_decided": 41
+          },
+          "rolling_true12": {
+            "n": 41,
+            "brier": 0.3112,
+            "brier_ci": [0.2212, 0.3995],
+            "logloss": 0.9016,
+            "logloss_ci": [0.6423, 1.1837],
+            "accuracy": 0.4878,
+            "n_correct": 20,
+            "n_decided": 41
+          },
+          "coin": {
+            "n": 41,
+            "brier": 0.25,
+            "brier_ci": [0.25, 0.25],
+            "logloss": 0.6931,
+            "logloss_ci": [0.6931, 0.6931],
+            "accuracy": null,
+            "n_correct": null,
+            "n_decided": 0
+          },
+          "home_record": {
+            "n": 41,
+            "brier": 0.2786,
+            "brier_ci": [0.2519, 0.3039],
+            "logloss": 0.7508,
+            "logloss_ci": [0.6956, 0.8036],
+            "accuracy": 0.3415,
+            "n_correct": 14,
+            "n_decided": 41
+          }
+        },
+        "paired": {
+          "hindsight_minus_asof": {
+            "brier_diff": -0.0334,
+            "brier_diff_ci": [-0.0744, 0.01],
+            "logloss_diff": -0.0636,
+            "logloss_diff_ci": [-0.1553, 0.0417]
+          },
+          "rolling_as_coded_minus_asof": {
+            "brier_diff": 0.0271,
+            "brier_diff_ci": [-0.0557, 0.1041],
+            "logloss_diff": 0.1235,
+            "logloss_diff_ci": [-0.1063, 0.3554]
+          },
+          "rolling_true12_minus_asof": {
+            "brier_diff": 0.0271,
+            "brier_diff_ci": [-0.0557, 0.1041],
+            "logloss_diff": 0.1235,
+            "logloss_diff_ci": [-0.1063, 0.3554]
+          },
+          "coin_minus_asof": {
+            "brier_diff": -0.0341,
+            "brier_diff_ci": [-0.0913, 0.0234],
+            "logloss_diff": -0.0849,
+            "logloss_diff_ci": [-0.2194, 0.0495]
+          },
+          "home_record_minus_asof": {
+            "brier_diff": -0.0055,
+            "brier_diff_ci": [-0.0517, 0.0412],
+            "logloss_diff": -0.0273,
+            "logloss_diff_ci": [-0.1402, 0.084]
+          }
+        }
+      },
+      "regular_bin_6_15": {
+        "n_games": 75,
+        "n_days": 29,
+        "arms": {
+          "asof": {
+            "n": 75,
+            "brier": 0.1953,
+            "brier_ci": [0.1503, 0.2484],
+            "logloss": 0.5955,
+            "logloss_ci": [0.4794, 0.7369],
+            "accuracy": 0.7333,
+            "n_correct": 55,
+            "n_decided": 75
+          },
+          "hindsight": {
+            "n": 75,
+            "brier": 0.1773,
+            "brier_ci": [0.1303, 0.235],
+            "logloss": 0.5431,
+            "logloss_ci": [0.4242, 0.688],
+            "accuracy": 0.76,
+            "n_correct": 57,
+            "n_decided": 75
+          },
+          "rolling_as_coded": {
+            "n": 75,
+            "brier": 0.1835,
+            "brier_ci": [0.1455, 0.231],
+            "logloss": 0.5561,
+            "logloss_ci": [0.464, 0.6744],
+            "accuracy": 0.7733,
+            "n_correct": 58,
+            "n_decided": 75
+          },
+          "rolling_true12": {
+            "n": 75,
+            "brier": 0.1878,
+            "brier_ci": [0.1491, 0.235],
+            "logloss": 0.5679,
+            "logloss_ci": [0.4713, 0.6918],
+            "accuracy": 0.76,
+            "n_correct": 57,
+            "n_decided": 75
+          },
+          "coin": {
+            "n": 75,
+            "brier": 0.25,
+            "brier_ci": [0.25, 0.25],
+            "logloss": 0.6931,
+            "logloss_ci": [0.6931, 0.6931],
+            "accuracy": null,
+            "n_correct": null,
+            "n_decided": 0
+          },
+          "home_record": {
+            "n": 75,
+            "brier": 0.1966,
+            "brier_ci": [0.1738, 0.2216],
+            "logloss": 0.5818,
+            "logloss_ci": [0.5334, 0.6345],
+            "accuracy": 0.7333,
+            "n_correct": 55,
+            "n_decided": 75
+          }
+        },
+        "paired": {
+          "hindsight_minus_asof": {
+            "brier_diff": -0.018,
+            "brier_diff_ci": [-0.0419, 0.0062],
+            "logloss_diff": -0.0523,
+            "logloss_diff_ci": [-0.1015, -0.001]
+          },
+          "rolling_as_coded_minus_asof": {
+            "brier_diff": -0.0118,
+            "brier_diff_ci": [-0.0444, 0.0231],
+            "logloss_diff": -0.0394,
+            "logloss_diff_ci": [-0.1261, 0.0456]
+          },
+          "rolling_true12_minus_asof": {
+            "brier_diff": -0.0075,
+            "brier_diff_ci": [-0.0383, 0.0258],
+            "logloss_diff": -0.0276,
+            "logloss_diff_ci": [-0.1138, 0.0541]
+          },
+          "coin_minus_asof": {
+            "brier_diff": 0.0547,
+            "brier_diff_ci": [0.0016, 0.0997],
+            "logloss_diff": 0.0977,
+            "logloss_diff_ci": [-0.0437, 0.2137]
+          },
+          "home_record_minus_asof": {
+            "brier_diff": 0.0013,
+            "brier_diff_ci": [-0.0407, 0.0416],
+            "logloss_diff": -0.0137,
+            "logloss_diff_ci": [-0.1288, 0.0905]
+          }
+        }
+      },
+      "regular_bin_16_plus": {
+        "n_games": 177,
+        "n_days": 63,
+        "arms": {
+          "asof": {
+            "n": 177,
+            "brier": 0.2303,
+            "brier_ci": [0.2007, 0.2602],
+            "logloss": 0.659,
+            "logloss_ci": [0.5905, 0.7282],
+            "accuracy": 0.6271,
+            "n_correct": 111,
+            "n_decided": 177
+          },
+          "hindsight": {
+            "n": 177,
+            "brier": 0.2121,
+            "brier_ci": [0.1799, 0.2458],
+            "logloss": 0.6174,
+            "logloss_ci": [0.5372, 0.7004],
+            "accuracy": 0.661,
+            "n_correct": 117,
+            "n_decided": 177
+          },
+          "rolling_as_coded": {
+            "n": 177,
+            "brier": 0.21,
+            "brier_ci": [0.1838, 0.2379],
+            "logloss": 0.6102,
+            "logloss_ci": [0.5494, 0.6761],
+            "accuracy": 0.678,
+            "n_correct": 120,
+            "n_decided": 177
+          },
+          "rolling_true12": {
+            "n": 177,
+            "brier": 0.2129,
+            "brier_ci": [0.1862, 0.2415],
+            "logloss": 0.6166,
+            "logloss_ci": [0.5553, 0.6829],
+            "accuracy": 0.6667,
+            "n_correct": 118,
+            "n_decided": 177
+          },
+          "coin": {
+            "n": 177,
+            "brier": 0.25,
+            "brier_ci": [0.25, 0.25],
+            "logloss": 0.6931,
+            "logloss_ci": [0.6931, 0.6931],
+            "accuracy": null,
+            "n_correct": null,
+            "n_decided": 0
+          },
+          "home_record": {
+            "n": 177,
+            "brier": 0.2035,
+            "brier_ci": [0.181, 0.2297],
+            "logloss": 0.5944,
+            "logloss_ci": [0.5455, 0.652],
+            "accuracy": 0.678,
+            "n_correct": 120,
+            "n_decided": 177
+          }
+        },
+        "paired": {
+          "hindsight_minus_asof": {
+            "brier_diff": -0.0181,
+            "brier_diff_ci": [-0.0302, -0.0052],
+            "logloss_diff": -0.0417,
+            "logloss_diff_ci": [-0.072, -0.0091]
+          },
+          "rolling_as_coded_minus_asof": {
+            "brier_diff": -0.0203,
+            "brier_diff_ci": [-0.049, 0.0093],
+            "logloss_diff": -0.0488,
+            "logloss_diff_ci": [-0.1127, 0.017]
+          },
+          "rolling_true12_minus_asof": {
+            "brier_diff": -0.0173,
+            "brier_diff_ci": [-0.0468, 0.0127],
+            "logloss_diff": -0.0424,
+            "logloss_diff_ci": [-0.1087, 0.0264]
+          },
+          "coin_minus_asof": {
+            "brier_diff": 0.0197,
+            "brier_diff_ci": [-0.0102, 0.0493],
+            "logloss_diff": 0.0341,
+            "logloss_diff_ci": [-0.035, 0.1026]
+          },
+          "home_record_minus_asof": {
+            "brier_diff": -0.0268,
+            "brier_diff_ci": [-0.0524, -0.0009],
+            "logloss_diff": -0.0647,
+            "logloss_diff_ci": [-0.1213, -0.0069]
+          }
+        }
+      },
+      "postseason": {
+        "n_games": 9,
+        "n_days": 7,
+        "arms": {
+          "asof": {
+            "n": 9,
+            "brier": 0.2434,
+            "brier_ci": [0.1528, 0.358],
+            "logloss": 0.676,
+            "logloss_ci": [0.4792, 0.9262],
+            "accuracy": 0.5556,
+            "n_correct": 5,
+            "n_decided": 9
+          },
+          "hindsight": {
+            "n": 9,
+            "brier": 0.2443,
+            "brier_ci": [0.1591, 0.3333],
+            "logloss": 0.6795,
+            "logloss_ci": [0.5, 0.866],
+            "accuracy": 0.5556,
+            "n_correct": 5,
+            "n_decided": 9
+          },
+          "rolling_as_coded": {
+            "n": 9,
+            "brier": 0.302,
+            "brier_ci": [0.1723, 0.479],
+            "logloss": 0.8272,
+            "logloss_ci": [0.5262, 1.2507],
+            "accuracy": 0.4444,
+            "n_correct": 4,
+            "n_decided": 9
+          },
+          "rolling_true12": {
+            "n": 9,
+            "brier": 0.3181,
+            "brier_ci": [0.1834, 0.4854],
+            "logloss": 0.8718,
+            "logloss_ci": [0.5446, 1.3165],
+            "accuracy": 0.4444,
+            "n_correct": 4,
+            "n_decided": 9
+          },
+          "coin": {
+            "n": 9,
+            "brier": 0.25,
+            "brier_ci": [0.25, 0.25],
+            "logloss": 0.6931,
+            "logloss_ci": [0.6931, 0.6931],
+            "accuracy": null,
+            "n_correct": null,
+            "n_decided": 0
+          },
+          "home_record": {
+            "n": 9,
+            "brier": 0.2434,
+            "brier_ci": [0.1972, 0.2722],
+            "logloss": 0.6797,
+            "logloss_ci": [0.5864, 0.7377],
+            "accuracy": 0.5556,
+            "n_correct": 5,
+            "n_decided": 9
+          }
+        },
+        "paired": {
+          "hindsight_minus_asof": {
+            "brier_diff": 0.0009,
+            "brier_diff_ci": [-0.0333, 0.0258],
+            "logloss_diff": 0.0035,
+            "logloss_diff_ci": [-0.0727, 0.0584]
+          },
+          "rolling_as_coded_minus_asof": {
+            "brier_diff": 0.0586,
+            "brier_diff_ci": [-0.0141, 0.1361],
+            "logloss_diff": 0.1512,
+            "logloss_diff_ci": [-0.0269, 0.3577]
+          },
+          "rolling_true12_minus_asof": {
+            "brier_diff": 0.0747,
+            "brier_diff_ci": [0.0218, 0.1358],
+            "logloss_diff": 0.1958,
+            "logloss_diff_ci": [0.0443, 0.4009]
+          },
+          "coin_minus_asof": {
+            "brier_diff": 0.0066,
+            "brier_diff_ci": [-0.108, 0.0972],
+            "logloss_diff": 0.0171,
+            "logloss_diff_ci": [-0.2331, 0.214]
+          },
+          "home_record_minus_asof": {
+            "brier_diff": 0,
+            "brier_diff_ci": [-0.131, 0.1134],
+            "logloss_diff": 0.0037,
+            "logloss_diff_ci": [-0.2793, 0.245]
+          }
+        }
+      }
+    },
+    "calibration_fifths_regular": {
+      "asof": [
+        {
+          "fifth": 1,
+          "n": 59,
+          "mean_predicted": 0.242,
+          "home_wins": 21,
+          "observed": 0.3559,
+          "p_min": 0.103,
+          "p_max": 0.3294
+        },
+        {
+          "fifth": 2,
+          "n": 59,
+          "mean_predicted": 0.4254,
+          "home_wins": 24,
+          "observed": 0.4068,
+          "p_min": 0.3304,
+          "p_max": 0.5023
+        },
+        {
+          "fifth": 3,
+          "n": 59,
+          "mean_predicted": 0.576,
+          "home_wins": 34,
+          "observed": 0.5763,
+          "p_min": 0.504,
+          "p_max": 0.6344
+        },
+        {
+          "fifth": 4,
+          "n": 58,
+          "mean_predicted": 0.7062,
+          "home_wins": 42,
+          "observed": 0.7241,
+          "p_min": 0.635,
+          "p_max": 0.768
+        },
+        {
+          "fifth": 5,
+          "n": 58,
+          "mean_predicted": 0.8442,
+          "home_wins": 40,
+          "observed": 0.6897,
+          "p_min": 0.7717,
+          "p_max": 0.9451
+        }
+      ],
+      "hindsight": [
+        {
+          "fifth": 1,
+          "n": 59,
+          "mean_predicted": 0.1873,
+          "home_wins": 12,
+          "observed": 0.2034,
+          "p_min": 0.0659,
+          "p_max": 0.3049
+        },
+        {
+          "fifth": 2,
+          "n": 59,
+          "mean_predicted": 0.3936,
+          "home_wins": 27,
+          "observed": 0.4576,
+          "p_min": 0.3049,
+          "p_max": 0.492
+        },
+        {
+          "fifth": 3,
+          "n": 59,
+          "mean_predicted": 0.5769,
+          "home_wins": 33,
+          "observed": 0.5593,
+          "p_min": 0.4923,
+          "p_max": 0.6481
+        },
+        {
+          "fifth": 4,
+          "n": 58,
+          "mean_predicted": 0.7406,
+          "home_wins": 42,
+          "observed": 0.7241,
+          "p_min": 0.6481,
+          "p_max": 0.8034
+        },
+        {
+          "fifth": 5,
+          "n": 58,
+          "mean_predicted": 0.8831,
+          "home_wins": 47,
+          "observed": 0.8103,
+          "p_min": 0.8056,
+          "p_max": 0.9679
+        }
+      ],
+      "rolling_as_coded": [
+        {
+          "fifth": 1,
+          "n": 59,
+          "mean_predicted": 0.2323,
+          "home_wins": 14,
+          "observed": 0.2373,
+          "p_min": 0.0142,
+          "p_max": 0.3504
+        },
+        {
+          "fifth": 2,
+          "n": 59,
+          "mean_predicted": 0.4254,
+          "home_wins": 26,
+          "observed": 0.4407,
+          "p_min": 0.3545,
+          "p_max": 0.4785
+        },
+        {
+          "fifth": 3,
+          "n": 59,
+          "mean_predicted": 0.5635,
+          "home_wins": 35,
+          "observed": 0.5932,
+          "p_min": 0.48,
+          "p_max": 0.6236
+        },
+        {
+          "fifth": 4,
+          "n": 58,
+          "mean_predicted": 0.6851,
+          "home_wins": 43,
+          "observed": 0.7414,
+          "p_min": 0.6257,
+          "p_max": 0.7512
+        },
+        {
+          "fifth": 5,
+          "n": 58,
+          "mean_predicted": 0.8319,
+          "home_wins": 43,
+          "observed": 0.7414,
+          "p_min": 0.7517,
+          "p_max": 0.9444
+        }
+      ],
+      "rolling_true12": [
+        {
+          "fifth": 1,
+          "n": 59,
+          "mean_predicted": 0.2315,
+          "home_wins": 16,
+          "observed": 0.2712,
+          "p_min": 0.0142,
+          "p_max": 0.3575
+        },
+        {
+          "fifth": 2,
+          "n": 59,
+          "mean_predicted": 0.4222,
+          "home_wins": 27,
+          "observed": 0.4576,
+          "p_min": 0.3575,
+          "p_max": 0.4781
+        },
+        {
+          "fifth": 3,
+          "n": 59,
+          "mean_predicted": 0.5539,
+          "home_wins": 32,
+          "observed": 0.5424,
+          "p_min": 0.48,
+          "p_max": 0.6145
+        },
+        {
+          "fifth": 4,
+          "n": 58,
+          "mean_predicted": 0.6931,
+          "home_wins": 42,
+          "observed": 0.7241,
+          "p_min": 0.6236,
+          "p_max": 0.7626
+        },
+        {
+          "fifth": 5,
+          "n": 58,
+          "mean_predicted": 0.831,
+          "home_wins": 44,
+          "observed": 0.7586,
+          "p_min": 0.7635,
+          "p_max": 0.9564
+        }
+      ],
+      "home_record": [
+        {
+          "fifth": 1,
+          "n": 59,
+          "mean_predicted": 0.332,
+          "home_wins": 11,
+          "observed": 0.1864,
+          "p_min": 0.1784,
+          "p_max": 0.4176
+        },
+        {
+          "fifth": 2,
+          "n": 59,
+          "mean_predicted": 0.4616,
+          "home_wins": 36,
+          "observed": 0.6102,
+          "p_min": 0.418,
+          "p_max": 0.5192
+        },
+        {
+          "fifth": 3,
+          "n": 59,
+          "mean_predicted": 0.5592,
+          "home_wins": 27,
+          "observed": 0.4576,
+          "p_min": 0.5192,
+          "p_max": 0.5901
+        },
+        {
+          "fifth": 4,
+          "n": 58,
+          "mean_predicted": 0.635,
+          "home_wins": 37,
+          "observed": 0.6379,
+          "p_min": 0.5942,
+          "p_max": 0.6925
+        },
+        {
+          "fifth": 5,
+          "n": 58,
+          "mean_predicted": 0.7569,
+          "home_wins": 50,
+          "observed": 0.8621,
+          "p_min": 0.6944,
+          "p_max": 0.8546
+        }
+      ]
+    },
+    "second_derivation_regular": {
+      "asof": {
+        "brier": 0.2289,
+        "logloss": 0.6596
+      },
+      "hindsight": {
+        "brier": 0.2087,
+        "logloss": 0.6121
+      },
+      "rolling_as_coded": {
+        "brier": 0.2174,
+        "logloss": 0.6373
+      },
+      "rolling_true12": {
+        "brier": 0.2203,
+        "logloss": 0.6442
+      },
+      "coin": {
+        "brier": 0.25,
+        "logloss": 0.6931
+      },
+      "home_record": {
+        "brier": 0.2122,
+        "logloss": 0.613
+      }
+    },
+    "home_win_rate": {
+      "regular": {
+        "n": 293,
+        "home_wins": 161
+      },
+      "postseason": {
+        "n": 9,
+        "home_wins": 7
+      }
+    }
+  }
+}

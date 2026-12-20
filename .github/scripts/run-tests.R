@@ -72,7 +72,10 @@ RUN_TESTS_DIR <- c(
   "tests/test_commit_history.R",
   # WNBA#385: R/atomic_write.R and its call sites (temp folders only).
   "tests/test_atomic_write.R",
-  "tests/test_home_advantage.R"   # WNBA#398 home advantage study helpers
+  "tests/test_home_advantage.R",   # WNBA#398 home advantage study helpers
+  # WNBA#405: as-of backtest look-ahead proofs and rolling window fixture (synthetic, no cache).
+  "tests/unit/test_asof_rating_snapshot.R",
+  "tests/unit/test_rolling_margin_window.R"
 )
 
 # Deliberately not run, and why. Every entry here is a measured reason, not a
