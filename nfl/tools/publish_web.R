@@ -761,6 +761,12 @@ if (file.exists(file.path("tools", "write_data_manifest.R"))) {
 # must be <= its max_lag_days. lag <= 0 (off-season, or data ahead of the
 # schedule cache) passes. static: true with a static_reason is exempt.
 # Unknown schedule date => lag is not enforced and the report says so.
+# A not_game_dated dataset is aged by a time stamp instead of through_date: its
+# payload stamp, or, when it has none (stamp_source manifest:content_hash), the
+# time its writer last rebuilt it, from the local rebuild record
+# logs/rebuild_record.json (R/rebuild_record.R, NFL_analytics#456). A missing
+# or unreadable record, or no entry for the file, FAILS. A fresh checkout
+# therefore fails H until a compute run has written the record.
 # Reproduce a failure: delete or hand-edit data_manifest.json, then
 #   Rscript -e "source('tools/publish_web.R'); publish_web(dry_run = TRUE)"
 # ------------------------------------------------------------------------------
@@ -777,7 +783,9 @@ if (file.exists(file.path("tools", "write_data_manifest.R"))) {
 }
 
 .assert_manifest_and_coverage <- function(data_dir = WEB_DATA_DIR,
-                                          schedule_through_date = .pw_manifest_fallback_schedule_date(CACHE_SCHEDULES)) {
+                                          schedule_through_date = .pw_manifest_fallback_schedule_date(CACHE_SCHEDULES),
+                                          rebuild_record = if (exists("rebuild_record_path", mode = "function")) rebuild_record_path() else NA_character_,
+                                          now = Sys.time()) {
   res <- function(pass, summary, detail, lagging = character(0), missing = character(0)) {
     list(id = "H", name = "data manifest completeness + schedule lag",
          pass = pass, fatal = TRUE, summary = summary, detail = detail,
@@ -808,6 +816,9 @@ if (file.exists(file.path("tools", "write_data_manifest.R"))) {
                   if (is.na(sched_d)) "<unknown>" else format(sched_d),
                   if (is.na(sched_d)) " (lag not enforced)" else "")
   lagging <- character(0); missing <- character(0)
+  # NFL_analytics#456: undated files with no stamp of their own are judged by
+  # the local rebuild record (R/rebuild_record.R), read once here.
+  rec <- if (exists("rebuild_record_read", mode = "function")) rebuild_record_read(rebuild_record) else NULL
   for (f in on_disk) {
     e <- m$datasets[[f]]
     if (is.null(e)) {
@@ -838,14 +849,38 @@ if (file.exists(file.path("tools", "write_data_manifest.R"))) {
       next
     }
     if (identical(tds, "not_game_dated")) {
-      # Content carries no game date: freshness falls back to the generation
-      # stamp (never silently passed), and the line says so.
-      gd <- as.Date(substr(e$generated_at, 1, 10))
+      # Content carries no game date: freshness falls back to a time stamp
+      # (never silently passed), and the line says so. A payload stamp is
+      # written by the builder on every run, so it is used as is. A
+      # manifest:content_hash stamp only moves when the content changes, so
+      # these files are judged by when they were last REBUILT, from the local
+      # rebuild record (NFL_analytics#456). No record, no entry or a bad time
+      # fails closed.
+      stamp_lbl <- "generated_at"; stamp_val <- e$generated_at
+      if (identical(e$stamp_source, "manifest:content_hash")) {
+        rt <- if (is.null(rec)) NULL else rec$files[[f]]
+        why <- if (is.null(rec)) "record missing or unreadable; a compute run writes it"
+               else if (!f %in% names(rec$files)) "no entry for this file"
+               else if (is.null(rt)) "entry is null"
+               else if (!is.character(rt) || length(rt) != 1) sprintf("entry is not a time stamp (%s)", class(rt)[1])
+               else if (!iso_ok(rt)) sprintf("entry is not ISO-8601 UTC: %s", rt)
+               else if (as.POSIXct(rt, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC") > now + 86400)
+                 sprintf("rebuilt time %s is more than a day in the future (clock error or hand edit)", rt)
+               else NA_character_
+        if (!is.na(why)) {
+          missing <- c(missing, f)
+          rows <- c(rows, sprintf("    %-10s %-34s not game-dated, no stamp of its own, and no valid rebuilt time in the rebuild record (%s)",
+                                  "[MISSING]", f, why))
+          next
+        }
+        stamp_lbl <- "rebuilt_at"; stamp_val <- rt
+      }
+      gd <- as.Date(substr(stamp_val, 1, 10))
       lag <- if (is.na(sched_d)) NA_real_ else as.numeric(sched_d - gd)
       is_lag <- !is.na(lag) && lag > maxlag
       if (is_lag) lagging <- c(lagging, f)
-      rows <- c(rows, sprintf("    %-10s %-34s not game-dated; generated_at=%s lag_days=%s max_lag_days=%d%s",
-                              if (is_lag) "[LAGGING]" else "[UNDATED]", f, e$generated_at,
+      rows <- c(rows, sprintf("    %-10s %-34s not game-dated; %s=%s lag_days=%s max_lag_days=%d%s",
+                              if (is_lag) "[LAGGING]" else "[UNDATED]", f, stamp_lbl, stamp_val,
                               if (is.na(lag)) "n/a" else format(max(lag, 0)), as.integer(maxlag),
                               if (is.null(e$coverage_note)) "" else paste0(" (", e$coverage_note, ")")))
       next

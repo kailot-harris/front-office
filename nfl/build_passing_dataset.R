@@ -327,6 +327,8 @@ index_df <- bind_rows(passing_index) %>%
   arrange(team, desc(total_passes), player_name)
 
 write_json(index_df, index_path, auto_unbox = TRUE, pretty = TRUE, null = "null")
+# Gate H ages this undated file by when it was rebuilt (NFL_analytics#456).
+if (exists("rebuild_record_note", mode = "function")) rebuild_record_note(index_path)
 # Percentile and z-score fields (front-office#386): added to the file just
 # written; existing keys are never changed. A failure leaves the file as written.
 local({

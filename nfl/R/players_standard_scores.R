@@ -395,7 +395,7 @@ ps_strip_new_keys <- function(x) {
 #' is done too. Never raises: a failure leaves the files as the builder wrote
 #' them (no new keys) and returns the error text.
 ps_attach_published <- function(kind, path, season = if (exists("CURRENT_SEASON")) CURRENT_SEASON else NA,
-                                 ss = ps_minimums()) {
+                                 ss = ps_minimums(), note = TRUE) {
   tryCatch({
     switch(kind,
       qb_profiles = , clutch = , passing = {
@@ -405,6 +405,11 @@ ps_attach_published <- function(kind, path, season = if (exists("CURRENT_SEASON"
         out <- f(rows, season, ss)
         ps_write_json(out$data, path)
         ps_write_json(list(standard_scores = out$block), ps_sidecar_path(path))
+        # Gate H ages these undated files by when they were rebuilt (NFL_analytics#456).
+        # `note = FALSE` for tools that only re-read an existing file
+        # (tools/attach_players_standard_scores.R): that is not a rebuild.
+        if (isTRUE(note) && exists("rebuild_record_note", mode = "function"))
+          rebuild_record_note(c(path, ps_sidecar_path(path)))
         if (kind == "passing") {
           dir <- file.path(dirname(path), "passing")
           fs <- sort(list.files(dir, pattern = "[.]json$", full.names = TRUE))

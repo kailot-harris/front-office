@@ -55,6 +55,8 @@ logs/*.duckdb
 logs/*.duckdb.wal
 logs/*.log
 logs/logs_pending_*.tsv
+# Local rebuild record read by publish gate H (NFL_analytics#456); never committed.
+logs/rebuild_record.json
 
 # Raw play-by-play cache: excluded despite the cache/-is-tracked policy above.
 cache/pbp_cache.rds
