@@ -1,0 +1,112 @@
+{
+  "settings": {
+    "seed": 568,
+    "n": 30,
+    "near_lo_ft": 20,
+    "near_hi_ft": 24,
+    "groups": {
+      "2006-07 to 2013-14": [2007, 2008, 2009, 2010, 2011, 2012, 2014],
+      "2017-18 to 2023-24": [2018, 2019, 2021, 2022, 2023, 2024],
+      "2024-25 and 2025-26": [2025, 2026],
+      "2026-27 (in progress)": 2027
+    }
+  },
+  "pools": {
+    "event": {
+      "2006-07 to 2013-14": 2492803,
+      "2017-18 to 2023-24": 2204166,
+      "2024-25 and 2025-26": 766577,
+      "2026-27 (in progress)": 132323
+    },
+    "near_miss": {
+      "2006-07 to 2013-14": 66418,
+      "2017-18 to 2023-24": 23968
+    }
+  },
+  "automated_distance_rule": [
+    {
+      "group": "2006-07 to 2013-14",
+      "made_fg": 611105,
+      "with_distance": 611105,
+      "rule_three_but_two": 10657,
+      "rule_three": 119352,
+      "rule_two_but_three": 0,
+      "true_three": 108695,
+      "band_rule_three_but_two": 10415,
+      "band_rule_three": 29845,
+      "band_rule_two_but_three": 0,
+      "band_true_three": 19430,
+      "three_without_text": 356,
+      "dist_only_called_three": 11013,
+      "dist_only_called_three_was_two": 10657,
+      "dist_only_called_two_was_three": 0,
+      "dist_only_called_two": 491753,
+      "missed_rule_three": 211275,
+      "missed_rule_three_text_two_point": 608,
+      "missed_rule_three_distance_only": 17767
+    },
+    {
+      "group": "2017-18 to 2023-24",
+      "made_fg": 588293,
+      "with_distance": 588293,
+      "rule_three_but_two": 4199,
+      "rule_three": 176162,
+      "rule_two_but_three": 2,
+      "true_three": 171965,
+      "band_rule_three_but_two": 3989,
+      "band_rule_three": 34742,
+      "band_rule_two_but_three": 2,
+      "band_true_three": 30755,
+      "three_without_text": 14884,
+      "dist_only_called_three": 19081,
+      "dist_only_called_three_was_two": 4199,
+      "dist_only_called_two_was_three": 2,
+      "dist_only_called_two": 412131,
+      "missed_rule_three": 311571,
+      "missed_rule_three_text_two_point": 310,
+      "missed_rule_three_distance_only": 32066
+    },
+    {
+      "group": "2024-25 and 2025-26",
+      "made_fg": 204669,
+      "with_distance": 101983,
+      "rule_three_but_two": 313,
+      "rule_three": 63298,
+      "rule_two_but_three": 2702,
+      "true_three": 65687,
+      "band_rule_three_but_two": 309,
+      "band_rule_three": 7880,
+      "band_rule_two_but_three": 0,
+      "band_true_three": 7571,
+      "three_without_text": 3806,
+      "dist_only_called_three": 1417,
+      "dist_only_called_three_was_two": 313,
+      "dist_only_called_two_was_three": 0,
+      "dist_only_called_two": 68533,
+      "missed_rule_three": 117768,
+      "missed_rule_three_text_two_point": 1,
+      "missed_rule_three_distance_only": 0
+    },
+    {
+      "group": "2026-27 (in progress)",
+      "made_fg": 33336,
+      "with_distance": 33336,
+      "rule_three_but_two": 73,
+      "rule_three": 11103,
+      "rule_two_but_three": 0,
+      "true_three": 11030,
+      "band_rule_three_but_two": 73,
+      "band_rule_three": 2233,
+      "band_rule_two_but_three": 0,
+      "band_true_three": 2160,
+      "three_without_text": 1085,
+      "dist_only_called_three": 1158,
+      "dist_only_called_three_was_two": 73,
+      "dist_only_called_two_was_three": 0,
+      "dist_only_called_two": 22233,
+      "missed_rule_three": 20373,
+      "missed_rule_three_text_two_point": 0,
+      "missed_rule_three_distance_only": 0
+    }
+  ]
+}
