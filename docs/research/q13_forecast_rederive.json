@@ -1,0 +1,55 @@
+{
+  "issue": 559,
+  "note": "second derivation of the holdout regular-season Brier, different code path",
+  "generated_at": "2026-12-18T13:06:06-0500",
+  "results": [
+    {
+      "model": "b",
+      "games": 2458,
+      "brier_rederived": 0.215128,
+      "brier_study": 0.2151,
+      "study_games": 2458,
+      "abs_difference": 0.000028,
+      "largest_probability_gap_vs_csv": 4.999266e-06
+    },
+    {
+      "model": "b_shrunk",
+      "games": 2458,
+      "brier_rederived": 0.21127,
+      "brier_study": 0.2113,
+      "study_games": 2458,
+      "abs_difference": 0.00003,
+      "largest_probability_gap_vs_csv": 4.997471e-06
+    }
+  ],
+  "worked_game": {
+    "game_id": "401810713",
+    "date": "2026-02-27",
+    "home": "DET",
+    "away": "CLE",
+    "home_earlier_games": 57,
+    "home_q13_points_for": 5077,
+    "home_q13_possessions": 4389,
+    "home_q13_points_against": 4705,
+    "home_q13_opponent_possessions": 4392,
+    "home_rating": 8.548959,
+    "away_earlier_games": 60,
+    "away_q13_points_for": 5366,
+    "away_q13_possessions": 4634,
+    "away_q13_points_against": 5211,
+    "away_q13_opponent_possessions": 4659,
+    "away_rating": 3.948252,
+    "intercept": 0.373594,
+    "slope": 0.072694,
+    "forecast_b": 0.669967,
+    "k": 11.122731,
+    "intercept_shrunk": 0.38057,
+    "slope_shrunk": 0.123669,
+    "forecast_b_shrunk": 0.701254,
+    "home_points": 122,
+    "away_points": 119,
+    "home_won_box_cache": 1,
+    "brier_b": 0.108922,
+    "brier_b_shrunk": 0.089249
+  }
+}
