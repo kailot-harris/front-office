@@ -308,8 +308,9 @@ jobs:
           echo 'not prove client-side fetches resolve under the production basePath.'
 
       - name: Report held sports
-        # A held sport is not a failure of this run (the others deployed), but
-        # it needs a person: its PR waits for the matching aggregator change.
+        # A sport held for a fault of its own is not a failure of this run (the
+        # others deployed), but it needs a person: its PR waits for the fix.
+        # A crashed gate or a check that could not run does fail the run here.
         if: steps.sync.outputs.held != ''
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}

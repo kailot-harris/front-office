@@ -15,8 +15,9 @@
 #     imports of this sport's folder and design-token failures new to this
 #     pull. Exit 0 = pass, 10 = hold; 11 = hold because a check inside the
 #     gate could not run (listed in `unrun`); any other exit = the gate itself
-#     crashed (listed in `crashed`). Both lists make the run's last step fail
-#     and alert, after the other sports were pushed and the deploy dispatched.
+#     crashed (listed in `crashed`). Both lists make the "Report held sports"
+#     step fail and alert, after the other sports were pushed and the deploy
+#     dispatched; the sync-failure Discord notice then follows.
 # A held pull is pushed to sync/<kind>-hold-<sport> (never force-pushed; an
 # existing branch is left as it is) with a pull request, then dropped from
 # what goes to main with `git reset --hard "$sport_before"`.
