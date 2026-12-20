@@ -7,6 +7,7 @@ import { ModelVsRealitySection } from '@/components/fo-shared/ModelVsReality';
 import { ledgerGameHref, teamModelVsReality } from '@/lib/teamModelVsReality';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
+import { COACHING_NO_DATA } from '@/lib/coachingTypes';
 import { DataStamp } from '@/components/DataStamp';
 import { LiveResultStrip } from '@/components/live/LiveResultStrip';
 import { PlayerDetailProvider } from '@/components/playerDetail/PlayerDetailContext';
@@ -232,7 +233,11 @@ function CoachSection({ coach }: { coach: NonNullable<TeamPageData['coach']> }) 
         {h.tenureYears === 1 ? 'season' : 'seasons'})
       </p>
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-        <Stat label="Coach impact rating" value={m.coachImpactRating.toFixed(0)} note="0-100 composite" />
+        <Stat
+          label="Coach impact rating"
+          value={m.coachImpactRating == null ? COACHING_NO_DATA : m.coachImpactRating.toFixed(0)}
+          note={m.coachImpactRating == null ? 'not rated: no challenge rate' : '0-100 composite'}
+        />
         <Stat
           label="Wins vs roster talent"
           value={`${m.coachingWinsAdded > 0 ? '+' : ''}${m.coachingWinsAdded.toFixed(1)}`}
@@ -240,7 +245,11 @@ function CoachSection({ coach }: { coach: NonNullable<TeamPageData['coach']> }) 
         />
         <Stat label="After-timeout offense" value={m.atoOffensivePpp.toFixed(3)} note={`pts per possession, ${m.atoOffPossessions} poss.`} />
         <Stat label="After-timeout defense" value={m.atoDefensivePppAllowed.toFixed(3)} note="pts allowed per possession" />
-        <Stat label="Challenge success" value={pct(m.challengeSuccessRate)} note={`${m.challengeAttempts} challenges`} />
+        <Stat
+          label="Challenge success"
+          value={m.challengeSuccessRate == null ? COACHING_NO_DATA : pct(m.challengeSuccessRate)}
+          note={`${m.challengeAttempts} challenges`}
+        />
       </dl>
       <p className="text-sm">
         <Link href="/coaches" className="font-medium text-indigo-400 hover:underline">

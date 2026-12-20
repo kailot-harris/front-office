@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useRef } from 'react';
-import { RadarPercentiles } from '@/lib/coachingTypes';
+import { COACHING_NO_DATA, RadarPercentiles } from '@/lib/coachingTypes';
 import { Download } from 'lucide-react';
 import { exportSvgAsPng } from '@/lib/exportSvgAsPng';
 
@@ -38,11 +38,13 @@ export const CoachRadarProfile: React.FC<CoachRadarProfileProps> = ({
     };
   };
 
-  // Polygon points string for the data
+  // Polygon points string for the data. An axis with no value is left out of the
+  // shape (and gets no dot): drawing it at the centre would read as a measured zero.
   const polygonPoints = axes
-    .map((axis, i) => {
+    .flatMap((axis, i) => {
+      if (axis.value == null) return [];
       const { x, y } = getCoordinates(i, axis.value);
-      return `${x},${y}`;
+      return [`${x},${y}`];
     })
     .join(' ');
 
@@ -145,6 +147,7 @@ export const CoachRadarProfile: React.FC<CoachRadarProfileProps> = ({
 
           {/* Data Vertex Dots */}
           {axes.map((axis, i) => {
+            if (axis.value == null) return null;
             const point = getCoordinates(i, axis.value);
             return (
               <g key={i}>
@@ -189,7 +192,9 @@ export const CoachRadarProfile: React.FC<CoachRadarProfileProps> = ({
         {axes.map((axis) => (
           <div key={axis.key} className="flex justify-between items-center text-slate-400 bg-surface-raised/50 px-2 py-0.5 rounded border border-slate-800/80">
             <span className="truncate pr-1">{axis.label}</span>
-            <span className="font-mono font-bold text-indigo-400">{axis.value}th</span>
+            <span className="font-mono font-bold text-indigo-400">
+              {axis.value == null ? COACHING_NO_DATA : `${axis.value}th`}
+            </span>
           </div>
         ))}
       </div>

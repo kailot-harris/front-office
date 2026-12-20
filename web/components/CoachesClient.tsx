@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { CoachingStaffMetric } from '@/lib/coachingTypes';
+import { COACHING_NO_DATA, CoachingStaffMetric, byCoachImpactRatingDesc } from '@/lib/coachingTypes';
 import { TeamLogo } from '@/components/TeamLogo';
 import { TeamLink } from '@/components/teamPage/TeamLink';
 import { FollowedTeamMark, MyTeamsStyles, followedFirst, followedRow, useFollowedTeam } from '@/components/myTeams/wnbaMyTeams';
@@ -40,12 +40,12 @@ export const CoachesClient: React.FC<CoachesClientProps> = ({ initialData }) => 
 
         return matchesSearch;
       })
-      .sort((a, b) => b.metrics.coachImpactRating - a.metrics.coachImpactRating);
+      .sort(byCoachImpactRatingDesc);
   }, [initialData, searchTerm]);
 
   // Top KPI metrics
   const topCirCoach = useMemo(() => {
-    return [...initialData].sort((a, b) => b.metrics.coachImpactRating - a.metrics.coachImpactRating)[0];
+    return [...initialData].sort(byCoachImpactRatingDesc)[0];
   }, [initialData]);
 
   const topAtoCoach = useMemo(() => {
@@ -81,12 +81,19 @@ export const CoachesClient: React.FC<CoachesClientProps> = ({ initialData }) => 
                 points per possession specifically on possessions immediately following a timeout.
               </HowToRead>
             </div>
+            {initialData.some((c) => c.metrics.coachImpactRating == null) && (
+              <p className="mt-2 text-xs text-slate-300" data-testid="coaches-unrated-note">
+                A staff with fewer than 5 coach&apos;s challenges on record gets no challenge rate, no
+                in-game percentile and no Coach Impact Rating. Those show as &quot;{COACHING_NO_DATA}&quot;
+                and sort last; the rating is not rebuilt from the remaining parts.
+              </p>
+            )}
           </div>
 
           <div className="grid grid-cols-3 gap-3 p-3 bg-surface-raised/80 rounded-xl border border-slate-800/80 backdrop-blur-sm self-start md:self-auto">
             <div className="text-center px-3">
               <div className="text-xl font-bold text-indigo-400">
-                {topCirCoach?.metrics.coachImpactRating}
+                {topCirCoach?.metrics.coachImpactRating ?? COACHING_NO_DATA}
               </div>
               <div className="text-[11px] text-slate-400 uppercase font-semibold">Top CIR</div>
             </div>
@@ -206,7 +213,7 @@ export const CoachesClient: React.FC<CoachesClientProps> = ({ initialData }) => 
                         <div>
                           <div className="text-[11px] text-slate-400">CIR Score</div>
                           <div className="text-base font-extrabold text-indigo-400">
-                            {c.metrics.coachImpactRating}
+                            {c.metrics.coachImpactRating ?? COACHING_NO_DATA}
                           </div>
                         </div>
                         <div className="border-l border-slate-800 pl-3">
@@ -283,7 +290,10 @@ export const CoachesClient: React.FC<CoachesClientProps> = ({ initialData }) => 
                     <div>
                       <span className="text-slate-400 block text-[11px] sm:text-[10px]">Challenge Overturn</span>
                       <span className="font-semibold font-mono">
-                        {(selectedCoach.metrics.challengeSuccessRate * 100).toFixed(1)}% (n=
+                        {selectedCoach.metrics.challengeSuccessRate == null
+                          ? COACHING_NO_DATA
+                          : `${(selectedCoach.metrics.challengeSuccessRate * 100).toFixed(1)}%`}{' '}
+                        (n=
                         {selectedCoach.metrics.challengeAttempts})
                       </span>
                     </div>

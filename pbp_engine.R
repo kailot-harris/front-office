@@ -244,6 +244,13 @@ PBP_FEATURE_COLS <- c(
   s_data
 }
 
+# Requested seasons before `current_season` that have no rows in `pbp`. These are the seasons a
+# usable cache must hold: each is finished, so its season file exists and never changes. The
+# current season is deliberately not required (in the off-season, or right after CURRENT_SEASON
+# moves on, it has no rows yet); the schedule-driven refresh below looks after it.
+# The rule itself lives in R/espn_pbp_seasons.R so build_coaching_dataset.R applies the same one.
+source(file.path(PROJECT_DIR, "R", "espn_pbp_seasons.R"))
+
 load_or_build_wnba_espn_pbp_cache <- function(seasons = ALL_SEASONS,
                                               force_refresh = FALSE,
                                               cache_path = CACHE_PBP_EVENTS,
@@ -268,6 +275,21 @@ load_or_build_wnba_espn_pbp_cache <- function(seasons = ALL_SEASONS,
     now = now
   )
 
+  # An existing file that lacks a finished season is not accepted (WNBA_analytics#403): only
+  # the current season is ever refreshed, so such a file would be read as complete for good.
+  # It is rebuilt below and left in place, untouched, if that rebuild is incomplete too.
+  existing_missing <- if (isTRUE(state$cache_non_empty)) {
+    .wnba_espn_pbp_missing_seasons(state$existing_cache, seasons, current_season)
+  } else integer(0)
+  existing_ok <- isTRUE(state$cache_non_empty) && length(existing_missing) == 0L
+  if (isTRUE(state$cache_non_empty) && !existing_ok) {
+    message(sprintf("[PBP] %s lacks season(s) %s; not accepted as the cache. Rebuilding.",
+                    cache_path, paste(existing_missing, collapse = ", ")))
+    log_warn(sprintf("Existing PBP cache lacks season(s) %s; rebuilding.", paste(existing_missing, collapse = ", ")),
+             call = "load_or_build_wnba_espn_pbp_cache()", cache_path = cache_path)
+    state$decision <- "fetch"
+  }
+
   if (identical(state$decision, "cache")) {
     message(sprintf("[PBP] Loading cached play-by-play from: %s", cache_path))
     return(state$existing_cache)
@@ -291,7 +313,7 @@ load_or_build_wnba_espn_pbp_cache <- function(seasons = ALL_SEASONS,
     if (!"season" %in% names(s_data)) s_data$season <- as.integer(current_season)
     all_pbp <- wnba_replace_season_rows(state$existing_cache, s_data, target_season = current_season)
     if (!dir.exists(dirname(cache_path))) dir.create(dirname(cache_path), recursive = TRUE)
-    saveRDS(all_pbp, cache_path)
+    write_rds_atomic(all_pbp, cache_path)  # R/atomic_write.R: a killed run never leaves half a file
     message(sprintf("[PBP] Refreshed season %d (%d rows); total cached PBP rows: %d (%s).",
                     current_season, nrow(s_data), nrow(all_pbp), cache_path))
     log_info(sprintf("Refreshed season %d PBP (%d new rows, %d total rows).",
@@ -302,6 +324,12 @@ load_or_build_wnba_espn_pbp_cache <- function(seasons = ALL_SEASONS,
   }
 
   message("[PBP] Cache not found (or force_refresh=TRUE). Pulling per-season with retry/backoff...")
+  # The cache file is not committed (WNBA_analytics#403), so a checkout that has never run this
+  # stage, or one whose copy was removed, rebuilds it here: one wehoop season file per season.
+  message(sprintf("[PBP] %s is not committed to the repo; rebuilding it from %d season file(s) (%s), one request each.",
+                  basename(cache_path), length(seasons), paste(range(seasons), collapse = "-")))
+  log_info(sprintf("Rebuilding the PBP cache from %d season file(s).", length(seasons)),
+           call = "load_or_build_wnba_espn_pbp_cache()", seasons = length(seasons), cache_path = cache_path)
   season_dfs <- list()
 
   for (s in seasons) {
@@ -326,7 +354,7 @@ load_or_build_wnba_espn_pbp_cache <- function(seasons = ALL_SEASONS,
   }
 
   if (length(season_dfs) == 0) {
-    if (isTRUE(force_refresh) && isTRUE(state$cache_non_empty)) {
+    if (isTRUE(force_refresh) && existing_ok) {
       warning(sprintf("[PBP] Forced refresh failed for all seasons; keeping existing cache intact (%s).", cache_path))
       log_warn("Forced PBP refresh failed for all seasons; keeping existing cache intact.",
                call = "load_or_build_wnba_espn_pbp_cache()", cache_path = cache_path)
@@ -338,9 +366,31 @@ load_or_build_wnba_espn_pbp_cache <- function(seasons = ALL_SEASONS,
     return(NULL)
   }
 
+  # Fail closed (WNBA_analytics#403): a rebuild that lacks any finished season is never saved
+  # as the cache, because every later run would read it as complete. Nothing is written, so
+  # the next run tries again. This run gets the complete file that was already there (forced
+  # refresh only), or NULL, which is the "no play-by-play" path every caller already handles
+  # (the same return as a rebuild where every season fails). The partial table is not handed
+  # back: features built from it would look real while missing whole seasons.
+  rebuilt_missing <- setdiff(
+    .wnba_espn_pbp_missing_seasons(NULL, seasons, current_season),
+    suppressWarnings(as.integer(names(season_dfs))))
+  if (length(rebuilt_missing) > 0L) {
+    message(sprintf("[PBP] INCOMPLETE rebuild: season(s) %s could not be fetched. The cache was not saved (%s); the next run will try again.",
+                    paste(rebuilt_missing, collapse = ", "), cache_path))
+    log_error(sprintf("Incomplete PBP rebuild (season(s) %s missing); cache not saved.",
+                      paste(rebuilt_missing, collapse = ", ")),
+              call = "load_or_build_wnba_espn_pbp_cache()", cache_path = cache_path)
+    if (isTRUE(force_refresh) && existing_ok) {
+      warning(sprintf("[PBP] Forced refresh was incomplete; keeping existing cache intact (%s).", cache_path))
+      return(state$existing_cache)
+    }
+    return(NULL)
+  }
+
   all_pbp <- wnba_bind_rows_safe(season_dfs)
   if (!dir.exists(dirname(cache_path))) dir.create(dirname(cache_path), recursive = TRUE)
-  saveRDS(all_pbp, cache_path)
+  write_rds_atomic(all_pbp, cache_path)  # R/atomic_write.R: a killed run never leaves half a file
   message(sprintf("[PBP] Ingestion complete. Cached %d PBP event rows across %d/%d requested seasons.",
                   nrow(all_pbp), length(season_dfs), length(seasons)))
   log_info(sprintf("Cached %d total PBP event rows across %d/%d requested seasons.",

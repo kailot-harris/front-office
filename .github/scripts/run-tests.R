@@ -73,6 +73,8 @@ RUN_TESTS_DIR <- c(
   # WNBA#385: R/atomic_write.R and its call sites (temp folders only).
   "tests/test_atomic_write.R",
   "tests/test_home_advantage.R",   # WNBA#398 home advantage study helpers
+  "tests/test_untracked_espn_pbp_cache.R", # WNBA#403: the raw play-by-play cache is not committed
+  "tests/test_coaching_challenge.R",       # WNBA#407: no filled-in challenge rate on the coaching page
   # WNBA#405: as-of backtest look-ahead proofs and rolling window fixture (synthetic, no cache).
   "tests/unit/test_asof_rating_snapshot.R",
   "tests/unit/test_rolling_margin_window.R"

@@ -159,11 +159,44 @@ if (file.exists(pbp_cache_file)) {
 }
 
 # 2b. Challenge Overturn Rates & sample counts from ESPN PBP cache
+#
+# No challenge figure is ever filled in (WNBA_analytics#407):
+#   * The cache file is not committed (WNBA_analytics#403), so it can be absent, and a file
+#     written by older code can lack whole seasons. In either case this script stops before it
+#     writes anything: the coaching file already published and both coaching caches stay as they
+#     were, and the reason is logged. The pipeline runner records the stage as failed and goes on.
+#   * A team with fewer than CHALLENGE_MIN_ATTEMPTS challenges on record gets its real attempt
+#     count and NO rate (NA here, null in the JSON). It then has no in-game percentile and no
+#     Coach Impact Rating either: the rating is not rebuilt from the remaining parts, because a
+#     rating made of fewer parts would sit in the same list as full ones and not mean the same.
 espn_cache_file <- file.path(CACHE_DIR, "wnba_espn_pbp_cache.rds")
-ch_df <- NULL
+source(file.path(PROJECT_DIR, "R", "espn_pbp_seasons.R"))
+CHALLENGE_MIN_ATTEMPTS <- 5L
 
-if (file.exists(espn_cache_file)) {
-  espn_pbp <- readRDS(espn_cache_file)
+keep_published_coaching <- function(reason) {
+  msg <- sprintf(paste0("build_coaching_dataset.R: %s. Nothing was written: ",
+                        "web/public/data/coaching_metrics.json and the coaching caches are kept as they were."),
+                 reason)
+  cat(">>> [COACHING ENGINE] ", msg, "\n", sep = "")
+  if (exists("log_error")) log_error(msg, script = "build_coaching_dataset.R")
+  stop(msg, call. = FALSE)
+}
+
+if (!file.exists(espn_cache_file)) {
+  keep_published_coaching("cache/wnba_espn_pbp_cache.rds is missing, so there are no challenge counts")
+}
+espn_pbp <- tryCatch(readRDS(espn_cache_file), error = function(e) NULL)
+if (!is.data.frame(espn_pbp) || !"text" %in% names(espn_pbp)) {
+  keep_published_coaching("cache/wnba_espn_pbp_cache.rds cannot be read as a play-by-play table")
+}
+espn_missing_seasons <- .wnba_espn_pbp_missing_seasons(espn_pbp, ALL_SEASONS, CURRENT_SEASON)
+if (length(espn_missing_seasons) > 0L) {
+  keep_published_coaching(sprintf("cache/wnba_espn_pbp_cache.rds lacks season(s) %s, so challenge counts would be short",
+                                  paste(espn_missing_seasons, collapse = ", ")))
+}
+
+ch_df <- NULL
+{
   ch_rows <- espn_pbp[grep("coach's challenge", tolower(espn_pbp$text)), ]
   
   team_keywords <- list(
@@ -190,14 +223,14 @@ if (file.exists(espn_cache_file)) {
     kw <- paste(team_keywords[[tm]], collapse = "|")
     idx <- which(grepl(paste0("\\[.*(", kw, ").*\\]|(", kw, ").*coach's challenge"), tolower(ch_rows$text)))
     ch_attempts_list[[tm]] <- as.integer(length(idx))
-    if (length(idx) >= 5) {
+    if (length(idx) >= CHALLENGE_MIN_ATTEMPTS) {
       sub <- ch_rows[idx, ]
       overturned <- sum(grepl("call overturned|overturned", tolower(sub$text)))
       ch_rate_list[[tm]] <- round(overturned / nrow(sub), 3)
     } else {
-      # Fallback to overall league overturn rate if under 5-attempt threshold
-      overall_overturned <- sum(grepl("call overturned|overturned", tolower(ch_rows$text)))
-      ch_rate_list[[tm]] <- round(overall_overturned / nrow(ch_rows), 3)
+      # Too few challenges for a rate: no rate at all. (This used to borrow the league-wide
+      # rate and show it as the team's own.)
+      ch_rate_list[[tm]] <- NA_real_
     }
   }
   
@@ -240,21 +273,12 @@ compute_wnba_coaching_metrics <- function(reg) {
       )
   }
   
-  # Join authentic challenge metrics
-  if (!is.null(ch_df)) {
-    metrics_df <- metrics_df %>%
-      left_join(ch_df, by = "team_abbr") %>%
-      mutate(
-        challenge_attempts = coalesce(challenge_attempts, 0L),
-        challenge_success = coalesce(challenge_success, 0.400)
-      )
-  } else {
-    metrics_df <- metrics_df %>%
-      mutate(
-        challenge_attempts = 0L,
-        challenge_success = 0.400
-      )
-  }
+  # Join authentic challenge metrics. ch_df always exists here (the script stops above when the
+  # play-by-play cache is missing or short). A team with no matched rows has a real count of 0;
+  # its rate stays NA and is never replaced by a number.
+  metrics_df <- metrics_df %>%
+    left_join(ch_df, by = "team_abbr") %>%
+    mutate(challenge_attempts = coalesce(challenge_attempts, 0L))
   
   # Join model projections
   talent_wins_vec <- numeric(nrow(metrics_df))
@@ -289,11 +313,14 @@ compute_wnba_coaching_metrics <- function(reg) {
   # 3. Rotation efficiency percentile (talent execution depth)
   p_rot_vec <- pmin(99, pmax(1, round(percent_rank(metrics_df$talent_expected_wins) * 98 + 1)))
   # 4. In-game challenge equity percentile (challenge overturn rate)
+  #    percent_rank() ranks only the teams that have a rate and leaves the others NA.
   p_wpa_vec <- pmin(99, pmax(1, round(percent_rank(metrics_df$challenge_success) * 98 + 1)))
+  p_wpa_vec[is.nan(p_wpa_vec)] <- NA_real_   # a single rated team has nothing to be ranked against
   # 5. Overall development percentile (total projected wins)
   p_dev_vec <- pmin(99, pmax(1, round(percent_rank(metrics_df$actual_projected_wins) * 98 + 1)))
   
-  # Composite Coach Impact Rating (CIR: 0 - 100)
+  # Composite Coach Impact Rating (CIR: 0 - 100). NA for a team with no in-game percentile:
+  # no rating is published for it (see the note at section 2b).
   cir_vec <- round(0.35 * p_tac_vec + 0.35 * p_ato_vec + 0.15 * p_wpa_vec + 0.15 * p_dev_vec, 1)
   
   metrics_list <- list()
@@ -346,17 +373,16 @@ cache_metrics_path <- file.path(CACHE_DIR, "coaching_metrics.rds")
 public_json_path <- file.path(PROJECT_DIR, "web", "public", "data", "coaching_metrics.json")
 
 cat(sprintf(">>> Saving coaching staff registry to: %s\n", cache_reg_path))
-saveRDS(coaching_registry_raw, cache_reg_path)
+write_rds_atomic(coaching_registry_raw, cache_reg_path)
 
 cat(sprintf(">>> Saving compiled coaching metrics to: %s\n", cache_metrics_path))
-saveRDS(coaching_dataset, cache_metrics_path)
+write_rds_atomic(coaching_dataset, cache_metrics_path)
 
 cat(sprintf(">>> Exporting public JSON for Next.js to: %s\n", public_json_path))
-write_json(coaching_dataset, public_json_path, pretty = TRUE, auto_unbox = TRUE)
+# na = "null": a figure that was not measured is written as null, never as the text "NA".
+write_json_atomic(coaching_dataset, public_json_path, pretty = TRUE, auto_unbox = TRUE, na = "null")
 
 cat(">>> [SUCCESS] WNBA Coaching Analytics Dataset Construction Complete!\n")
-cat(sprintf(">>> Processed %d teams. Top CIR Head Coach: %s (%s, CIR: %.1f)\n",
-            length(coaching_dataset),
-            coaching_dataset[[1]]$headCoach$name,
-            coaching_dataset[[1]]$teamAbbr,
-            coaching_dataset[[1]]$metrics$coachImpactRating))
+n_unrated <- sum(vapply(coaching_dataset, function(t) is.na(t$metrics$coachImpactRating), logical(1)))
+cat(sprintf(">>> Processed %d teams; %d without a challenge rate and so without a Coach Impact Rating.\n",
+            length(coaching_dataset), n_unrated))
