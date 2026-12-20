@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910404",
-  "generated_at": "2026-12-20T07:21:31Z",
+  "generated_at": "2026-12-20T14:12:49Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": -8.86,
-    "predicted_home_win_prob": 0.2341,
-    "sigma_game": 12.2164,
+    "predicted_margin": -9.01,
+    "predicted_home_win_prob": 0.2301,
+    "sigma_game": 12.2026,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -23,8 +23,8 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": -2.39,
-        "detail": "20% Shot/Fatigue blend (DAL -1.44 vs CLE +10.49)"
+        "points": -2.54,
+        "detail": "20% Shot/Fatigue blend (DAL -2.24 vs CLE +10.47)"
       },
       {
         "key": "embeddings",
@@ -62,8 +62,8 @@
         {
           "feature": "diff_roll_stl",
           "label": "18-Game Steals Diff",
-          "feature_value": 2.3333,
-          "z_score": 1.4413,
+          "feature_value": 2.3889,
+          "z_score": 1.4755,
           "shap_log_odds": 0.2306,
           "shap_prob_approx": 0.0559
         },

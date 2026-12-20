@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910317",
-  "generated_at": "2026-12-20T07:21:31Z",
+  "generated_at": "2026-12-20T14:12:49Z",
   "data": {
     "projection_basis": "primary_ensemble",
     "predicted_margin": -4.39,
     "predicted_home_win_prob": 0.3592,
-    "sigma_game": 12.1749,
+    "sigma_game": 12.1747,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -24,7 +24,7 @@
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": -1.92,
-        "detail": "20% Shot/Fatigue blend (MIN +0.88 vs CLE +10.49)"
+        "detail": "20% Shot/Fatigue blend (MIN +0.86 vs CLE +10.47)"
       },
       {
         "key": "embeddings",
@@ -72,7 +72,7 @@
           "label": "18-Game True Shooting Diff",
           "feature_value": 0.0055,
           "z_score": 0.1824,
-          "shap_log_odds": 0.19683,
+          "shap_log_odds": 0.19674,
           "shap_prob_approx": 0.0478
         },
         {
@@ -80,7 +80,7 @@
           "label": "18-Game Scoring Diff (PPG)",
           "feature_value": 0.6667,
           "z_score": 0.114,
-          "shap_log_odds": -0.03866,
+          "shap_log_odds": -0.03875,
           "shap_prob_approx": -0.0096
         },
         {
@@ -88,8 +88,8 @@
           "label": "Schedule Fatigue Index Diff",
           "feature_value": 0,
           "z_score": 0.061,
-          "shap_log_odds": -0.03264,
-          "shap_prob_approx": -0.0081
+          "shap_log_odds": -0.0349,
+          "shap_prob_approx": -0.0086
         },
         {
           "feature": "style_similarity",
@@ -112,8 +112,8 @@
           "label": "18-Game eFG% Diff",
           "feature_value": 0.0159,
           "z_score": 0.4761,
-          "shap_log_odds": -0.0184,
-          "shap_prob_approx": -0.0045
+          "shap_log_odds": -0.01797,
+          "shap_prob_approx": -0.0044
         },
         {
           "feature": "diff_is_b2b",
@@ -142,10 +142,10 @@
         {
           "feature": "diff_roll_stl",
           "label": "18-Game Steals Diff",
-          "feature_value": 0.1667,
-          "z_score": 0.1072,
-          "shap_log_odds": 0.00433,
-          "shap_prob_approx": 0.0011
+          "feature_value": 0.2222,
+          "z_score": 0.1414,
+          "shap_log_odds": 0.00629,
+          "shap_prob_approx": 0.0015
         },
         {
           "feature": "diff_days_rest",
@@ -160,7 +160,7 @@
           "label": "18-Game Turnover Rate Diff",
           "feature_value": 0.0064,
           "z_score": 0.3448,
-          "shap_log_odds": -0.00161,
+          "shap_log_odds": -0.00157,
           "shap_prob_approx": -0.0004
         }
       ]

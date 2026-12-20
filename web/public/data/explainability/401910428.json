@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910428",
-  "generated_at": "2026-12-20T07:21:31Z",
+  "generated_at": "2026-12-20T14:12:49Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 6.32,
-    "predicted_home_win_prob": 0.6981,
-    "sigma_game": 12.178,
+    "predicted_margin": 6.31,
+    "predicted_home_win_prob": 0.6978,
+    "sigma_game": 12.1777,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -24,7 +24,7 @@
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": 1.15,
-        "detail": "20% Shot/Fatigue blend (CLE +10.49 vs DET +4.75)"
+        "detail": "20% Shot/Fatigue blend (CLE +10.47 vs DET +4.74)"
       },
       {
         "key": "embeddings",
@@ -43,12 +43,6 @@
         "label": "Schedule & travel",
         "points": 1.17,
         "detail": "DET fatigue 1.89 minus CLE fatigue 0.72"
-      },
-      {
-        "key": "rounding",
-        "label": "Component rounding",
-        "points": 0.01,
-        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,
@@ -70,7 +64,7 @@
           "label": "18-Game True Shooting Diff",
           "feature_value": 0.0065,
           "z_score": 0.2133,
-          "shap_log_odds": 0.19084,
+          "shap_log_odds": 0.19088,
           "shap_prob_approx": 0.0464
         },
         {
@@ -84,9 +78,9 @@
         {
           "feature": "diff_roll_stl",
           "label": "18-Game Steals Diff",
-          "feature_value": -1.6111,
-          "z_score": -0.9875,
-          "shap_log_odds": -0.11238,
+          "feature_value": -1.6667,
+          "z_score": -1.0218,
+          "shap_log_odds": -0.11247,
           "shap_prob_approx": -0.0279
         },
         {
@@ -118,7 +112,7 @@
           "label": "Back-to-Back Diff",
           "feature_value": -1,
           "z_score": -1.9777,
-          "shap_log_odds": 0.03072,
+          "shap_log_odds": 0.03076,
           "shap_prob_approx": 0.0076
         },
         {
