@@ -157,7 +157,7 @@ REM incident's 08:00 publish gate correctly refused on a dirty non-main HEAD, bu
 REM at 08:03 a different agent cleared the dirty tree with `git checkout -- .`
 REM before merging, silently discarding 8 regenerated JSON files and a cache file.
 REM This guard never discards: any dirty work (tracked AND untracked, via -u) is
-REM `git stash -u`'d -- preserved, recoverable with `git stash pop`, never dropped
+REM `git stash -u`'d -- preserved, recoverable with `git stash apply <sha>`, never dropped
 REM -- before the checkout lands on main. If it cannot land cleanly on main for ANY
 REM reason (stash fails, checkout fails, HEAD isn't main afterward, or main is
 REM still dirty afterward), the wrapper fails loudly with a clear [ERROR] log line
@@ -185,6 +185,10 @@ if "%WHERE_RC%"=="0" (
     set RSCRIPT=Rscript
 ) else (
     for /d %%i in ("C:\Program Files\R\R-*") do set RSCRIPT="%%i\bin\x64\Rscript.exe"
+)
+if not defined RSCRIPT (
+    echo [ERROR] Checkout guard: no Rscript found on PATH or under "C:\Program Files\R" - refusing to run; the stash step needs tools\guard_stash.R. >> "%LOG_FILE%"
+    exit /b 1
 )
 
 REM NFL_analytics#154: unlike schedule_daily.bat, the publish step's INPUT is the
@@ -215,40 +219,24 @@ if not "%GUARD_DIRTY_SIZE%"=="0" (
         )
         for %%F in ("!GUARD_OTHER!") do set GUARD_OTHER_SIZE=%%~zF
         if not "!GUARD_OTHER_SIZE!"=="0" (
-            set GUARD_PREV_STASH=none
-            for /f "usebackq delims=" %%S in (`git stash list "--format=%%H" -1 2^>nul`) do set GUARD_PREV_STASH=%%S
             echo [GUARD] Non-output files are dirty on main - stashing only those ^(pipeline output under PIPELINE_OUTPUT_DIRS is kept for the gate^). >> "%LOG_FILE%"
-            git stash push -u -m "schedule_publish.bat-auto-stash" --pathspec-from-file="!GUARD_OTHER!" --pathspec-file-nul >> "%LOG_FILE%" 2>&1
+            REM NFL_analytics#454: tools\guard_stash.R wraps git stash push -u; see schedule_daily.bat.
+            %RSCRIPT% "tools\guard_stash.R" "schedule_publish.bat-auto-stash" "!GUARD_OTHER!" >> "%LOG_FILE%" 2>&1
             set STASH_RC=!ERRORLEVEL!
             if not "!STASH_RC!"=="0" (
-                set GUARD_NEW_STASH=none
-                for /f "usebackq delims=" %%S in (`git stash list "--format=%%H" -1 2^>nul`) do set GUARD_NEW_STASH=%%S
-                echo [ERROR] Checkout guard: git stash -u FAILED with exit code !STASH_RC! - refusing to run. Nothing was discarded. >> "%LOG_FILE%"
-                if not "!GUARD_NEW_STASH!"=="!GUARD_PREV_STASH!" (
-                    if not "!GUARD_NEW_STASH!"=="none" (
-                        echo [ERROR] Checkout guard: Partial stash: !GUARD_NEW_STASH! ^(stash@{0}^) was created before failure ^(previous=!GUARD_PREV_STASH!^) - left intact ^(not dropped or popped^). >> "%LOG_FILE%"
-                    )
-                )
+                echo [ERROR] Checkout guard: the stash step FAILED with exit code !STASH_RC! - refusing to run. See the guard_stash lines above for what git changed and what was put back. >> "%LOG_FILE%"
                 exit /b 1
             )
         ) else (
             echo [GUARD] Only pipeline output is dirty on main - nothing to stash; leaving it for the gate. >> "%LOG_FILE%"
         )
     ) else (
-        set GUARD_PREV_STASH=none
-        for /f "usebackq delims=" %%S in (`git stash list "--format=%%H" -1 2^>nul`) do set GUARD_PREV_STASH=%%S
-        echo [GUARD] Working tree is dirty on "%PRE_BRANCH%" - stashing tracked+untracked changes before landing on main ^(nothing is discarded; recoverable via "git stash pop"^). >> "%LOG_FILE%"
-        git stash push -u -m "schedule_publish.bat-auto-stash" >> "%LOG_FILE%" 2>&1
+        echo [GUARD] Working tree is dirty on "%PRE_BRANCH%" - stashing tracked+untracked changes before landing on main ^(the guard_stash lines below say what the stash did and name the stash SHA^). >> "%LOG_FILE%"
+        REM NFL_analytics#454: tools\guard_stash.R wraps git stash push -u; see schedule_daily.bat.
+        %RSCRIPT% "tools\guard_stash.R" "schedule_publish.bat-auto-stash" >> "%LOG_FILE%" 2>&1
         set STASH_RC=!ERRORLEVEL!
         if not "!STASH_RC!"=="0" (
-            set GUARD_NEW_STASH=none
-            for /f "usebackq delims=" %%S in (`git stash list "--format=%%H" -1 2^>nul`) do set GUARD_NEW_STASH=%%S
-            echo [ERROR] Checkout guard: git stash -u FAILED with exit code !STASH_RC! - refusing to run. Nothing was discarded; the dirty tree on "%PRE_BRANCH%" is untouched. >> "%LOG_FILE%"
-            if not "!GUARD_NEW_STASH!"=="!GUARD_PREV_STASH!" (
-                if not "!GUARD_NEW_STASH!"=="none" (
-                    echo [ERROR] Checkout guard: Partial stash: !GUARD_NEW_STASH! ^(stash@{0}^) was created before failure ^(previous=!GUARD_PREV_STASH!^) - left intact ^(not dropped or popped^). >> "%LOG_FILE%"
-                )
-            )
+            echo [ERROR] Checkout guard: the stash step FAILED with exit code !STASH_RC! - refusing to run. See the guard_stash lines above for what git changed and what was put back. >> "%LOG_FILE%"
             exit /b 1
         )
     )
