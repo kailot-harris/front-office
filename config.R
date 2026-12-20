@@ -420,7 +420,9 @@ RATING_SHRINKAGE_GAMES_K <- 3.6
 # probability source" - is unchanged; the blend happens upstream, not in that file).
 #
 # EMPIRICALLY DERIVED 2026-09-17 - see tools/derive_market_blend_weight.R and
-# cache/market_blend_weight_derivation.rds for the full run. Walk-forward, out-of-sample,
+# cache/market_blend_weight_derivation.rds for the full run. (That script was later removed
+# and the .rds is no longer committed, NFL_analytics#450: the figures in this comment are the
+# record; the file itself is only in git history.) Walk-forward, out-of-sample,
 # optimized via stats::optimize() (golden-section search, not a grid search) minimizing Brier
 # score, seasons 2010-2025 (n=4,009 games) - restricted to this window because real historical
 # closing moneylines only exist in CACHE_SCHEDULES from 2010 onward (unlike RATING_SHRINKAGE_
@@ -521,7 +523,9 @@ ELO_K_FACTOR <- 28
 # non-deterministic behavior and should be re-verified, not assumed exact, before being cited.
 #
 # EMPIRICALLY BACKTESTED 2026-09-17 - see tools/derive_longshot_odds_cap.R and
-# cache/longshot_odds_cap_derivation.rds. Walk-forward, out-of-sample, quarter-Kelly staking
+# cache/longshot_odds_cap_derivation.rds. (That script was later removed and the .rds is
+# no longer committed, NFL_analytics#450: the figures in this comment are the record; the
+# file itself is only in git history.) Walk-forward, out-of-sample, quarter-Kelly staking
 # applied, production ensemble_ridge_elo formula, seasons 2010-2025 (same window as
 # n=56 Kelly-positive bets at this staking gate before any odds cap, optimized via
 # stats::optimize() (golden-section search, not a grid search) maximizing Sharpe over the cap
@@ -621,6 +625,8 @@ CACHE_SNAP_COUNTS     <- file.path(CACHE_DIR, "snap_counts_cache.rds")
 # data-availability wall, not a stale claim. CACHE_PARTICIPATION_FEATURES is the derived
 # per-team-per-game rolling table (personnel/box-count/pressure features), analogous to
 # CACHE_EPA_METRICS but for a fundamentally backtest-only, never-live-usable feature set.
+# The file is not committed (NFL_analytics#450): build it with tools/participation_features.R
+# before running tools/model_backtest_harness.R, which stops when it is missing.
 CACHE_PARTICIPATION_FEATURES <- file.path(CACHE_DIR, "participation_features.rds")
 PARTICIPATION_MIN_SEASON <- 2016L  # nflreadr::load_participation()'s own hard floor, verified live
 CACHE_NEXTGEN_STATS   <- file.path(CACHE_DIR, "nextgen_stats_cache.rds")

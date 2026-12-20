@@ -156,20 +156,15 @@ cat(sprintf("Kalman coverage in the scored window: %d/%d games.\n\n", sum(!is.na
 # game before that team has real participation history, exactly like every other as-of
 # attach in this harness.
 # ------------------------------------------------------------------------------------------
-if (file.exists(CACHE_PARTICIPATION_FEATURES)) {
-  cat("Attaching participation/personnel features (as-of, no lookahead)...\n")
-  part_features <- readRDS(CACHE_PARTICIPATION_FEATURES) |> mutate(game_date = as.Date(game_date))
-  games <- attach_participation_asof(games, part_features)
-  cat(sprintf("Games with real participation history for BOTH teams: %d/%d.\n\n",
-              sum(!is.na(games$home_off_personnel_11_rate_roll) & !is.na(games$away_off_personnel_11_rate_roll)),
-              nrow(games)))
-} else {
-  cat("CACHE_PARTICIPATION_FEATURES not found - run tools/participation_features.R first. Skipping participation candidates' real coverage (diffs will impute to 0 for every game).\n\n")
-  for (cn in PARTICIPATION_ROLL_COLS) {
-    games[[paste0("home_", cn)]] <- NA_real_
-    games[[paste0("away_", cn)]] <- NA_real_
-  }
-}
+# The features file is not committed (NFL_analytics#450). read_participation_features() stops
+# with the build command when it is missing: there is no run without it, because every
+# participation candidate would then be scored on empty features.
+cat("Attaching participation/personnel features (as-of, no lookahead)...\n")
+part_features <- read_participation_features(CACHE_PARTICIPATION_FEATURES)
+games <- attach_participation_asof(games, part_features)
+cat(sprintf("Games with real participation history for BOTH teams: %d/%d.\n\n",
+            sum(!is.na(games$home_off_personnel_11_rate_roll) & !is.na(games$away_off_personnel_11_rate_roll)),
+            nrow(games)))
 
 # ------------------------------------------------------------------------------------------
 # Shared building block every candidate's predict_fn() calls - the exact production blend
