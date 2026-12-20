@@ -121,7 +121,9 @@ attach_other <- function(kind, path) {
   pdir <- file.path(dirname(path), "passing")
   before_players <- if (kind == "passing") lapply(sort(list.files(pdir, "[.]json$", full.names = TRUE)), ps_read_json)
   season <- if (kind == "dna") before$season else CURRENT_SEASON
-  res <- ps_attach_published(kind, path, season = season)
+  # note = FALSE: re-attaching fields to an existing file is not a rebuild,
+  # so it must not refresh the gate's rebuild record (NFL_analytics#456).
+  res <- ps_attach_published(kind, path, season = season, note = FALSE)
   if (!identical(res, "ok")) stop(kind, ": ", res, call. = FALSE)
   same_after_strip(before, path)
   if (kind == "passing") {

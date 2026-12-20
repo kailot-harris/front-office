@@ -25,6 +25,9 @@ root_dir <- if (file.exists("config.R")) {
   getwd()
 }
 
+# Keep the local rebuild record (NFL_analytics#456) out of this checkout's logs/:
+# these tests write files with the real published names.
+Sys.setenv(NFL_REBUILD_RECORD = tempfile("rebuild_record_", fileext = ".json"))
 source(file.path(root_dir, "config.R"))
 
 failures <- 0L

@@ -30,7 +30,11 @@
 #                          the season schedule carried in matchups_current_week.json.
 #   * "not_game_dated"   - content carries no game date (profiles, indexes,
 #                          catalogs); through_date is null, coverage_note says
-#                          why, and the gate checks generated_at freshness instead.
+#                          why, and the gate checks freshness by a time stamp
+#                          instead: the payload stamp, or for a
+#                          manifest:content_hash file the local rebuild record
+#                          (R/rebuild_record.R, NFL_analytics#456), because
+#                          generated_at here is the last CONTENT change.
 #   through_date is NEVER derived from generated_at.
 # salary_cap_profiles.json is an annual CBA snapshot and is declared static.
 #

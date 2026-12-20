@@ -822,6 +822,9 @@ run_export_web_datasets <- function() {
   if (!is.null(ep_ss)) {
     team_epa_list <- ep_ss$rows
     write_json_clean(ep_ss$block, "team_epa_profiles.standard_scores.json")
+    # Gate H ages this undated file by when it was rebuilt (NFL_analytics#456).
+    if (exists("rebuild_record_note", mode = "function"))
+      rebuild_record_note(file.path(WEB_DATA_DIR, "team_epa_profiles.standard_scores.json"))
   }
   write_json_clean(team_epa_list, "team_epa_profiles.json")
 

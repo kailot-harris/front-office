@@ -32,6 +32,9 @@ ok <- function(label, cond) {
   }
 }
 
+# Keep the local rebuild record (NFL_analytics#456) out of this checkout's logs/:
+# these tests write files with the real published names.
+Sys.setenv(NFL_REBUILD_RECORD = tempfile("rebuild_record_", fileext = ".json"))
 source("config.R")
 source("build_player_leaders.R")
 DATA <- WEB_DATA_DIR
@@ -175,6 +178,30 @@ ok("clutch rows: camelCase fields beside each stat",
 qbs <- fromJSON(WEB_JSON_PLAYER_QB_PROFILES, simplifyVector = FALSE)
 ok("QB profile rows: snake_case fields beside off_epa_roll / off_cpoe_roll",
    all(c("off_epa_roll_percentile_league", "off_cpoe_roll_z_position") %in% names(qbs[[1]])))
+# Rebuild record (NFL_analytics#456). The roundtrips above wrote copies with
+# published names into temp folders: none may be noted.
+ok("temp copies with published names are never noted in the rebuild record",
+   is.null(rebuild_record_read()))
+local({
+  # Treat a temp folder as the published folder for this check only.
+  tmp <- tempfile("ps_rr_"); dir.create(tmp); on.exit(unlink(tmp, recursive = TRUE))
+  t <- file.path(tmp, "player_qb_profiles.json")
+  ps_write_json(ps_strip_new_keys(fromJSON(WEB_JSON_PLAYER_QB_PROFILES, simplifyVector = FALSE)), t)
+  old <- WEB_DATA_DIR; assign("WEB_DATA_DIR", tmp, envir = globalenv())
+  on.exit(assign("WEB_DATA_DIR", old, envir = globalenv()), add = TRUE)
+  suppressMessages(ps_attach_published("qb_profiles", t, note = FALSE))
+  ok("ps_attach_published(note = FALSE) (manual re-attach) does not note a rebuild",
+     is.null(rebuild_record_read()))
+  suppressMessages(ps_attach_published("qb_profiles", t))
+  r <- rebuild_record_read()
+  ok("ps_attach_published notes the file and its sidecar when in the published folder",
+     !is.null(r) && setequal(names(r$files), c("player_qb_profiles.json", "player_qb_profiles.standard_scores.json")))
+})
+ok("tools/attach_players_standard_scores.R re-attaches with note = FALSE",
+   any(grepl("ps_attach_published(kind, path, season = season, note = FALSE)",
+             readLines("tools/attach_players_standard_scores.R"), fixed = TRUE)))
+ok("tools/attach_team_standard_scores.R does not note the rebuild record",
+   !any(grepl("rebuild_record_note", readLines("tools/attach_team_standard_scores.R"), fixed = TRUE)))
 ok("ps_attach_published never raises: a missing file returns its error",
    !identical(suppressMessages(ps_attach_published("clutch", file.path(tempdir(), "nope.json"))), "ok"))
 ok("ps_strip_new_keys keeps a card's own key", identical(ps_strip_new_keys(pl)$cards[[1]]$key, pl$cards[[1]]$key))

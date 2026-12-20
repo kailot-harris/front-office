@@ -11,6 +11,16 @@ root <- normalizePath(getwd(), winslash = "/")
 source("tools/publish_web.R")   # sources config.R and the manifest helpers
 setwd(root)
 
+# Gate H ages undated files with no stamp of their own by the local rebuild
+# record (NFL_analytics#456; its own cases are in tests/test_rebuild_record_gate.R).
+# These tests are about everything else, so give every such file a fresh entry
+# in a temp record: the synthetic passing_index.json and the committed files.
+rr_path <- tempfile("rebuild_record_", fileext = ".json")
+Sys.setenv(NFL_REBUILD_RECORD = rr_path)
+rebuild_record_note(file.path(WEB_DATA_DIR, c("passing_index.json", names(fromJSON(file.path(WEB_DATA_DIR, "data_manifest.json"),
+                                                                                  simplifyVector = FALSE)$datasets))),
+                    path = rr_path, now = Sys.time(), data_dir = WEB_DATA_DIR)
+
 ok("sourcing defines helpers without writing", exists("write_data_manifest", mode = "function") &&
      exists(".assert_manifest_and_coverage", mode = "function"))
 
