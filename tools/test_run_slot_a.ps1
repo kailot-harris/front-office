@@ -22,6 +22,10 @@
        holds an A; nothing is left behind in the shell, user or machine
        environment.
 
+    No alert can leave this test. From section 3 on, the webhook variables are
+    cleared, HOME points at an empty folder (so ~/.Renviron is not read) and
+    Invoke-RestMethod is replaced by a counter. A forced slot failure shows it.
+
     powershell -NoProfile -ExecutionPolicy Bypass -File tools\test_run_slot_a.ps1
     Runs with Windows PowerShell 5.1 or PowerShell 7 (CI: pwsh on ubuntu).
 #>
@@ -100,7 +104,26 @@ Assert-That 'freshness: unreadable output is itself a failure' ($f.Count -eq 1 -
 
 $scratch = Join-Path ([System.IO.Path]::GetTempPath()) ('fo-slota-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 $savedRoot = $env:FRONT_OFFICE_ROOT
+$webhookNames = @('FRONT_OFFICE_DISCORD_WEBHOOK', 'DISCORD_WEBHOOK', 'DISCORD_WEBHOOK_URL')
+$savedAlertEnv = @{}
+foreach ($n in $webhookNames + 'HOME') { $savedAlertEnv[$n] = [Environment]::GetEnvironmentVariable($n) }
+$script:posts = 0
+function Invoke-RestMethod { $script:posts++ }
 try {
+    New-Item -ItemType Directory -Path $scratch -Force | Out-Null
+    foreach ($n in $webhookNames) { [Environment]::SetEnvironmentVariable($n, $null) }
+    $env:HOME = $scratch
+    Assert-That 'alerts: no webhook can be found from this test' ((Resolve-DiscordWebhook) -eq '')
+    # Control: the lookup does read both places, so the empty answer means something.
+    $fake = 'http://127.0.0.1:9/fake'
+    $env:DISCORD_WEBHOOK = $fake
+    Assert-That 'alerts: control, a webhook variable would be found' ((Resolve-DiscordWebhook) -eq $fake)
+    [Environment]::SetEnvironmentVariable('DISCORD_WEBHOOK', $null)
+    $renviron = Join-Path $scratch '.Renviron'
+    Set-Content -LiteralPath $renviron -Value "DISCORD_WEBHOOK_URL=$fake" -Encoding ascii
+    Assert-That 'alerts: control, a webhook in ~/.Renviron would be found' ((Resolve-DiscordWebhook) -eq $fake)
+    Remove-Item -LiteralPath $renviron -Force
+
     if ($onWindows) {
         $sportDir = Join-Path $scratch 'NBA Analytics'
         New-Item -ItemType Directory -Path $sportDir -Force | Out-Null
@@ -184,6 +207,11 @@ try {
                     $v = Get-Seen { Invoke-RefreshSlot -Slot $s -Sports nba -SkipSync }
                     Assert-That "marker: Invoke-RefreshSlot -Slot $s hands on $s" ($v -eq "[$s]") $v
                 }
+                # A slot that fails takes the real alert path and finds no webhook.
+                ${function:Invoke-LocalRefresh} = { [pscustomobject]@{ Ok = $false; Committed = $false } }
+                $out = (Invoke-RefreshSlot -Slot B -Sports nba -SkipSync 6>&1 | Out-String)
+                Assert-That 'alerts: a forced slot failure finds no webhook to post to' ($out -match 'finished WITH FAILURES: nba' -and $out -match 'no Discord webhook configured') $out
+                Assert-That 'alerts: nothing was posted' ($script:posts -eq 0) "$script:posts post(s)"
             }
             finally {
                 ${function:Invoke-LocalRefresh} = $realRefresh
@@ -215,6 +243,7 @@ try {
 }
 finally {
     $env:FRONT_OFFICE_ROOT = $savedRoot
+    foreach ($n in $savedAlertEnv.Keys) { [Environment]::SetEnvironmentVariable($n, $savedAlertEnv[$n]) }
     if (Test-Path -LiteralPath $scratch) { Remove-Item -LiteralPath $scratch -Recurse -Force }
 }
 
