@@ -35,7 +35,10 @@ test('the board switches to the schedule difficulty view, changes window and goe
 });
 
 test('?view=schedule opens the view and highlights a followed team in the table and the scatter', async ({ page }) => {
-  const team = SD.by_window[SD.default_window].rows[0].team;
+  // Late in a window some teams have no game left and so no point (#607): follow one that has games.
+  const w = SD.by_window[SD.default_window];
+  const played = w.rows.find((r: { scheduled_games_counted: number }) => r.scheduled_games_counted > 0);
+  const team = (played ?? w.rows[0]).team;
   await page.addInitScript((t) => {
     window.localStorage.setItem('fo-teams', JSON.stringify({ v: 1, teams: [{ sport: 'nba', team: t }] }));
   }, team);
@@ -43,7 +46,11 @@ test('?view=schedule opens the view and highlights a followed team in the table 
   const view = page.getByTestId('schedule-difficulty-view');
   await expect(view).toBeVisible();
   await expect(view.locator(`tr[data-team="${team}"]`)).toHaveAttribute('data-followed', 'true');
-  await expect(view.locator(`[data-testid="sd-point"][data-team="${team}"]`)).toHaveAttribute('data-followed', 'true');
+  if (played) {
+    await expect(view.locator(`[data-testid="sd-point"][data-team="${team}"]`)).toHaveAttribute('data-followed', 'true');
+  } else {
+    await expect(view.getByTestId('sd-point')).toHaveCount(0);
+  }
 });
 
 test('the methodology page states the four terms and that expected wins are separate', async ({ page }) => {
