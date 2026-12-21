@@ -857,11 +857,40 @@ get_prediction_log <- function() {
 # ratings. Only reached when nba_daily_forecast_active() is TRUE. Rows are
 # inserted through the same .upsert_predictions() as every other path, and
 # only for games with no row yet, so a weekly-logged row is never rewritten.
+# Only the 09:00 daily run logs (#600): `slot` is the marker its entry point
+# sets, the run must be inside the US Eastern morning window, and the ratings
+# must have been built after `run_started`, which run_full_pipeline.R records.
+# Any other run stops here and logs nothing. When the 09:00 run itself leaves
+# games without a forecast, it prints a ">>> [WARN]" line, the shape
+# publish_web.R's assertion D lists; slots B and C and hand runs do not.
 .log_game_day_predictions <- function(existing_log = NULL, persist = TRUE,
                                       now = Sys.time(), spine = NULL,
-                                      ratings = NULL, ratings_mtime = NULL) {
+                                      ratings = NULL, ratings_mtime = NULL,
+                                      slot = Sys.getenv(NBA_DAILY_FORECAST_SLOT_ENV),
+                                      run_started = get0("pipeline_start_time", envir = globalenv(),
+                                                         inherits = FALSE)) {
   dfl <- new.env(parent = environment())
   sys.source(file.path(PROJECT_DIR, "tools", "daily_forecast_logger.R"), envir = dfl)
+  allowed <- dfl$dfl_run_allowed(slot, run_started, now, tz = NBA_DAILY_FORECAST_TZ,
+                                 want_slot = NBA_DAILY_FORECAST_SLOT,
+                                 slot_env = NBA_DAILY_FORECAST_SLOT_ENV,
+                                 window_hours = NBA_DAILY_FORECAST_WINDOW_HOURS_ET)
+  warn_missed <- function(what, why) {
+    if (identical(as.character(slot), NBA_DAILY_FORECAST_SLOT)) {
+      cat(sprintf(">>> [WARN] prediction_accuracy_logger.R: %s without a logged forecast: %s\n", what, why))
+    }
+  }
+  if (!allowed$ok) {
+    cat(sprintf("[PREDICTION LOG] Game-day logging: nothing logged. %s.\n", allowed$reason))
+    if (is.null(existing_log)) existing_log <- get_prediction_log()
+    n <- tryCatch({
+      if (is.null(spine)) spine <- dfl$dfl_load_projector(PROJECT_DIR)$.pwp_spine()
+      dfl$dfl_unlogged_today(spine, now, existing_log, tz = NBA_DAILY_FORECAST_TZ)
+    }, error = function(e) NA_integer_)
+    if (is.na(n)) warn_missed("today's games (schedule unreadable, not counted) may be", allowed$reason)
+    else if (n > 0L) warn_missed(sprintf("%d game(s) today", n), allowed$reason)
+    return(existing_log)
+  }
   proj <- dfl$dfl_load_projector(PROJECT_DIR)
   if (is.null(spine)) spine <- proj$.pwp_spine()
   if (is.null(ratings)) {
@@ -871,7 +900,8 @@ get_prediction_log <- function() {
   }
   if (is.null(existing_log)) existing_log <- get_prediction_log()
 
-  out <- dfl$dfl_build_game_day(now, spine, ratings, ratings_mtime, existing_log, proj)
+  out <- dfl$dfl_build_game_day(now, spine, ratings, ratings_mtime, existing_log, proj,
+                                run_started = run_started)
   cat(sprintf("[PREDICTION LOG] Game-day logging: %d game(s) today.\n", nrow(out$report)))
   for (i in seq_len(nrow(out$report))) {
     r <- out$report[i, ]
@@ -880,6 +910,13 @@ get_prediction_log <- function() {
   }
   if (!isTRUE(out$ratings_ok)) {
     cat(sprintf("[PREDICTION LOG] WARNING: not logging from stale ratings (%s).\n", out$ratings_reason))
+  }
+  missed <- setdiff(out$report$decision, c("log", "already_logged"))
+  n_missed <- dfl$dfl_unlogged_today(spine, now, existing_log, tz = NBA_DAILY_FORECAST_TZ) -
+    (if (is.null(out$rows)) 0L else nrow(out$rows))
+  if (n_missed > 0L) {
+    warn_missed(sprintf("%d game(s) today", n_missed),
+                if (isTRUE(out$ratings_ok)) paste(missed, collapse = ", ") else out$ratings_reason)
   }
   if (is.null(out$rows) || nrow(out$rows) == 0L) return(existing_log)
 
@@ -901,10 +938,10 @@ log_todays_predictions <- function(slate = NULL, spine = NULL,
   if (is.null(slate)) {
     today <- Sys.Date()
     # Game-day logging (#515). Off until config.R's NBA_DAILY_FORECAST_ENABLED
-    # is TRUE and today is on or after NBA_DAILY_FORECAST_START; while off,
+    # is TRUE and today (US Eastern) is on or after NBA_DAILY_FORECAST_START; while off,
     # everything below runs exactly as before.
     if (exists("nba_daily_forecast_active", mode = "function") &&
-        nba_daily_forecast_active(today)) {
+        nba_daily_forecast_active(nba_forecast_today())) {
       return(invisible(.log_game_day_predictions(existing_log = existing_log,
                                                  persist = persist)))
     }

@@ -598,10 +598,34 @@ NBA_DAILY_FORECAST_CUTOFF_MINS <- 15
 # Game day is the date of game_start in this time zone.
 NBA_DAILY_FORECAST_TZ <- "America/New_York"
 
-nba_daily_forecast_active <- function(today = Sys.Date(),
+# Only the 09:00 daily run may log on the game-day path (#600). The 02:00 and
+# 18:00 refresh slots run the same schedule_daily.bat, so the entry point that
+# starts the 09:00 run (the aggregator's tools/run_slot_a.ps1) marks its child
+# processes with this environment variable. Missing or any other value: the
+# game-day path logs nothing and says why.
+NBA_DAILY_FORECAST_SLOT_ENV <- "FRONT_OFFICE_SLOT"
+NBA_DAILY_FORECAST_SLOT     <- "A"
+# The run must also start, and log, between 08:00 and 12:59 US Eastern: the same
+# morning window the shadow test uses (SHADOW_WINDOW_HOURS_ET). A daily run
+# started by hand in the afternoon therefore logs nothing.
+NBA_DAILY_FORECAST_WINDOW_HOURS_ET <- 8:12
+
+# Today's date for forecasts: US Eastern, whatever the machine's time zone.
+nba_forecast_today <- function(now = Sys.time()) {
+  as.Date(format(now, "%Y-%m-%d", tz = NBA_DAILY_FORECAST_TZ))
+}
+
+nba_daily_forecast_active <- function(today = nba_forecast_today(),
                                       enabled = NBA_DAILY_FORECAST_ENABLED,
                                       start = NBA_DAILY_FORECAST_START) {
   today <- as.Date(today)
   isTRUE(enabled) && length(today) == 1L && !is.na(today) &&
     !is.na(start) && today >= as.Date(start)
+}
+
+# Date the daily picture draws by default: the forecast date (US Eastern) once
+# game-day logging is on, the machine's own date until then.
+nba_picture_today <- function(now = Sys.time()) {
+  et <- nba_forecast_today(now)
+  if (isTRUE(nba_daily_forecast_active(et))) et else Sys.Date()
 }

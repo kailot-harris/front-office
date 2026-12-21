@@ -161,6 +161,79 @@ card <- plot_env$build_no_games_plot(as.Date("2026-07-04"), res$next_slate, TRUE
 ok("offseason title", identical(card$plot$labels$title, "NBA — Offseason for Jul 04, 2026"))
 
 # ------------------------------------------------------------------------------
+section("3b. Game-day logging on: the schedule decides whether a day is empty (#600)")
+# ------------------------------------------------------------------------------
+
+sched_path <- file.path(scratch, "schedule.rds")
+saveRDS(data.frame(
+  game_id = c("s1", "s2", "s3", "s4", "s5", "s6"),
+  game_date = as.Date(c("2026-10-25", "2026-10-25", "2026-10-27", "2026-10-27", "2026-10-28", "2026-10-29")),
+  home_short_display_name = c("H1", "H2", "H3", "H4", "TBD", "H6"),
+  away_short_display_name = c("A1", "A2", "A3", "A4", "TBD", "A6"),
+  status_type_name = c(rep("STATUS_SCHEDULED", 5), "STATUS_POSTPONED"),
+  stringsAsFactors = FALSE), sched_path)
+et_time <- function(x) as.POSIXct(x, tz = "America/New_York")
+run_sched <- function(date, active, sched = sched_path, now = et_time("2026-10-25 09:20:00")) {
+  suppressWarnings(suppressMessages(plot_env$plot_today_predictions(
+    target_date = as.Date(date), pred_log_file = log_path, cache_dir = cache_dir,
+    web_media_dir = media_dir, schedule_file = sched, daily_active = active, now = now)))
+}
+res <- run_sched("2026-10-25", TRUE)
+ok("games scheduled, none logged: not the no-games card",
+   identical(res$kind, "not_logged") && identical(res$n_games, 2L))
+ok("all eight outputs written for that date", all(file.exists(expected_outputs("2026-10-25"))))
+texts <- function(now) {
+  card <- plot_env$build_no_games_plot(as.Date("2026-10-25"), n_unlogged = 2L, now = et_time(now))
+  c(card$plot$labels$title, card$plot$labels$caption,
+    unlist(lapply(card$plot$layers, function(l) l$aes_params$label)))
+}
+card_text <- texts("2026-10-25 09:20:00")
+ok("card says forecasts are not logged yet and names 2 games",
+   any(grepl("Forecasts Not Logged Yet for Oct 25, 2026", card_text, fixed = TRUE)) &&
+     any(card_text == "2 NBA games on this date"))
+ok("card never says there are no games", !any(grepl("No Games|No NBA games", card_text)))
+ok("while the window is open the card says when it was true",
+   "As of Oct 25, 09:20 ET. Only the morning run logs forecasts, before 13:00 ET" %in% card_text)
+promise <- "Yet|morning run|appear here"
+ok("12:59 ET is still open", any(grepl("Not Logged Yet", texts("2026-10-25 12:59:59"))))
+for (n in c("2026-10-25 13:00:00", "2026-10-25 18:10:00", "2026-10-26 02:20:00")) {
+  t <- texts(n)
+  ok(sprintf("window closed (%s ET): says none were logged and promises nothing", n),
+     any(grepl("Forecasts Not Logged for Oct 25, 2026", t, fixed = TRUE)) &&
+       "No model forecasts were logged for this date" %in% t && !any(grepl(promise, t)))
+}
+# The real function hands its clock to the card.
+seen_now <- NULL; real_card <- plot_env$build_no_games_plot
+plot_env$build_no_games_plot <- function(..., now) { seen_now <<- now; real_card(..., now = now) }
+invisible(run_sched("2026-10-25", TRUE, now = et_time("2026-10-25 18:10:00")))
+plot_env$build_no_games_plot <- real_card
+ok("the picture is drawn for the time it runs", identical(seen_now, et_time("2026-10-25 18:10:00")))
+# Default date: the machine's until the switch is on, then US Eastern.
+cfg <- new.env(parent = globalenv())
+old_wd <- setwd(REPO_ROOT); invisible(capture.output(sys.source("config.R", envir = cfg))); setwd(old_wd)
+cfg$Sys.Date <- function() as.Date("2027-01-16")   # a machine already past midnight
+night_et <- et_time("2027-01-15 22:30:00")
+ok("switch off: default date is the machine's", cfg$nba_picture_today(night_et) == as.Date("2027-01-16"))
+cfg$nba_daily_forecast_active <- function(today, ...) TRUE
+ok("switch on: default date is US Eastern", cfg$nba_picture_today(night_et) == as.Date("2027-01-15"))
+ok("both picture scripts use that default",
+   !any(grepl("Sys.Date()", c(deparse(formals(plot_env$plot_today_predictions)$target_date),
+                              deparse(plot_env$parse_prediction_target_date),
+                              grep("target_date.*Sys.Date\\(\\)", readLines(file.path(REPO_ROOT, "tools", "refresh_slot_c.R")), value = TRUE)), fixed = TRUE)))
+ok("logged games still draw the slate", identical(run_sched("2026-10-22", TRUE)$kind, "game_day"))
+res <- run_sched("2026-10-26", TRUE)
+ok("a day with no scheduled game is still a no-games day", identical(res$kind, "no_games"))
+ok("next slate comes from the schedule",
+   identical(res$next_slate$date, as.Date("2026-10-27")) && identical(res$next_slate$n_games, 2L))
+ok("TBD placeholders do not count as games", identical(run_sched("2026-10-28", TRUE)$kind, "no_games"))
+ok("postponed games do not count as games", identical(run_sched("2026-10-29", TRUE)$kind, "no_games"))
+msg <- error_message(run_sched("2026-10-25", TRUE, file.path(scratch, "none.rds")))
+ok("missing schedule is an error, not a no-games card",
+   !is.na(msg) && grepl("Season schedule not found", msg, fixed = TRUE))
+res <- run_sched("2026-10-25", FALSE, file.path(scratch, "none.rds"))
+ok("switch off: same no-games card as before, schedule not read", identical(res$kind, "no_games"))
+
+# ------------------------------------------------------------------------------
 section("4. Missing or unreadable prediction log is an error")
 # ------------------------------------------------------------------------------
 

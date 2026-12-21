@@ -70,7 +70,7 @@ source("config.R")
   env
 }
 
-run_slot_c_refresh <- function(target_date = Sys.Date(),
+run_slot_c_refresh <- function(target_date = nba_picture_today(),
                                pred_log_file = file.path(CACHE_DIR, "prediction_accuracy_log.rds"),
                                cache_dir = CACHE_DIR,
                                web_media_dir = file.path(PROJECT_DIR, "web", "public", "media"),
@@ -123,7 +123,7 @@ local({
 
   opts <- commandArgs(trailingOnly = TRUE)
   known_flags <- c("--publish", "--dry-run", "--strict-warnings", "--skip-contracts")
-  target_date <- Sys.Date()
+  target_date <- nba_picture_today()
   unknown <- character(0)
   for (opt in opts) {
     if (grepl("^--date=", opt)) {

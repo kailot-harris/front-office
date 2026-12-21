@@ -10,6 +10,11 @@
 #   * If the target date has no games in the log, the script draws a "No Games Scheduled"
 #     card FOR THAT DATE (never another date's slate), names the next logged slate when
 #     one exists, writes it to the same four output paths, and finishes normally (exit 0).
+#   * With game-day logging on (#600) an empty log no longer means an empty day: only the
+#     09:00 run logs, so the schedule cache decides. Games scheduled but not logged draw a
+#     "Forecasts Not Logged Yet" card, or "Forecasts Not Logged" once the morning window
+#     (NBA_DAILY_FORECAST_WINDOW_HOURS_ET) has closed. An unreadable schedule is an error.
+#     The default date is then the US Eastern one (nba_picture_today() in config.R).
 #
 # Set NBA_SKIP_STAGE_AUTORUN=1 to source this file for its definitions alone (tests).
 PROJECT_ROOT <- local({
@@ -49,9 +54,9 @@ PRED_PLOT_PALETTE <- list(
 PRED_LOG_REQUIRED_COLS <- c("game_date", "home_team", "away_team",
                             "predicted_home_win_prob", "predicted_winner", "status")
 
-# Target date: --date=YYYY-MM-DD, or Sys.Date().
+# Target date: --date=YYYY-MM-DD, or today (nba_picture_today()).
 parse_prediction_target_date <- function(args = commandArgs(trailingOnly = TRUE)) {
-  target <- Sys.Date()
+  target <- nba_picture_today()
   for (arg in args) {
     if (grepl("^--date=", arg)) {
       target <- as.Date(sub("^--date=", "", arg))
@@ -105,6 +110,39 @@ is_between_seasons <- function(pred_log, target_date) {
   prev_season <- seasons[before][which.max(dates[before])]
   next_season <- seasons[after][which.min(dates[after])]
   !identical(prev_season, next_season)
+}
+
+# Game dates in the season schedule cache, one entry per game. Placeholder ("TBD"),
+# postponed and cancelled games are left out. Unreadable data is an error, like the log.
+load_scheduled_game_dates <- function(path) {
+  if (!file.exists(path)) {
+    stop(sprintf("Season schedule not found: %s. Cannot tell an empty day from forecasts not logged yet.", path),
+         call. = FALSE)
+  }
+  s <- tryCatch(as.data.frame(readRDS(path)), error = function(e) {
+    stop(sprintf("Season schedule is unreadable: %s (%s)", path, conditionMessage(e)), call. = FALSE)
+  })
+  need <- c("game_id", "game_date", "home_short_display_name", "away_short_display_name")
+  if (length(setdiff(need, names(s))) > 0) {
+    stop(sprintf("Season schedule %s is missing required column(s): %s", path,
+                 paste(setdiff(need, names(s)), collapse = ", ")), call. = FALSE)
+  }
+  off <- s$home_short_display_name %in% "TBD" | s$away_short_display_name %in% "TBD"
+  if ("status_type_name" %in% names(s)) {
+    off <- off | s$status_type_name %in% c("STATUS_POSTPONED", "STATUS_CANCELED")
+  }
+  s <- s[!off & !duplicated(s$game_id), , drop = FALSE]
+  dates <- as.Date(s$game_date)
+  dates[!is.na(dates)]
+}
+
+# Can the morning run still log target_date's games at `now`? FALSE once that day's
+# window has closed (US Eastern).
+forecast_window_open <- function(target_date, now = Sys.time()) {
+  today <- nba_forecast_today(now)
+  hour <- as.integer(format(now, "%H", tz = NBA_DAILY_FORECAST_TZ))
+  target_date > today ||
+    (target_date == today && hour <= max(NBA_DAILY_FORECAST_WINDOW_HOURS_ET))
 }
 
 build_game_day_plot <- function(today_games, target_date) {
@@ -170,11 +208,24 @@ build_game_day_plot <- function(today_games, target_date) {
 }
 
 # Fallback card for a date with no games: same palette, width and title/subtitle styling.
-build_no_games_plot <- function(target_date, next_slate = NULL, offseason = FALSE) {
+# `n_unlogged` > 0: the date has games but no logged forecast, and the card says so. The
+# picture stays up for hours, so before the window closes it says what was true when, and
+# after it closes it promises nothing.
+build_no_games_plot <- function(target_date, next_slate = NULL, offseason = FALSE, n_unlogged = 0L,
+                                now = Sys.time()) {
+  window_open <- forecast_window_open(target_date, now)
   pal <- PRED_PLOT_PALETTE
-  headline <- if (isTRUE(offseason)) "Offseason" else "No Games Scheduled"
-  body <- if (isTRUE(offseason)) "NBA offseason \u2014 no games on this date" else "No NBA games on this date"
-  next_line <- if (!is.null(next_slate)) {
+  headline <- if (n_unlogged > 0L) (if (window_open) "Forecasts Not Logged Yet" else "Forecasts Not Logged")
+    else if (isTRUE(offseason)) "Offseason" else "No Games Scheduled"
+  body <- if (n_unlogged > 0L) sprintf("%d NBA game%s on this date", n_unlogged, if (n_unlogged == 1L) "" else "s")
+    else if (isTRUE(offseason)) "NBA offseason \u2014 no games on this date" else "No NBA games on this date"
+  next_line <- if (n_unlogged > 0L) {
+    if (window_open) {
+      sprintf("As of %s ET. Only the morning run logs forecasts, before %d:00 ET",
+              format(now, "%b %d, %H:%M", tz = NBA_DAILY_FORECAST_TZ),
+              max(NBA_DAILY_FORECAST_WINDOW_HOURS_ET) + 1L)
+    } else "No model forecasts were logged for this date"
+  } else if (!is.null(next_slate)) {
     sprintf("Next slate: %s (%d game%s)", format(next_slate$date, "%a, %b %d"),
             next_slate$n_games, if (next_slate$n_games == 1) "" else "s")
   } else {
@@ -194,7 +245,7 @@ build_no_games_plot <- function(target_date, next_slate = NULL, offseason = FALS
       title    = paste0("NBA \u2014 ", headline, " for ", format(target_date, "%b %d, %Y")),
       subtitle = paste0("Season ", CURRENT_SEASON, " \u00b7 Generated ", format(Sys.Date(), "%b %d, %Y")),
       x = NULL, y = NULL,
-      caption = "Model projections appear here on game days \u00b7 NBA Analytics"
+      caption = if (n_unlogged > 0L) "NBA Analytics" else "Model projections appear here on game days \u00b7 NBA Analytics"
     ) +
     theme_void(base_size = 12) +
     theme(
@@ -240,10 +291,13 @@ write_prediction_graphics <- function(p, height, target_date, cache_dir, web_med
     today_png = today_png, today_gif = today_gif)
 }
 
-plot_today_predictions <- function(target_date = Sys.Date(),
+plot_today_predictions <- function(target_date = nba_picture_today(),
                                    pred_log_file = file.path(CACHE_DIR, "prediction_accuracy_log.rds"),
                                    cache_dir = CACHE_DIR,
-                                   web_media_dir = file.path(PROJECT_ROOT, "web", "public", "media")) {
+                                   web_media_dir = file.path(PROJECT_ROOT, "web", "public", "media"),
+                                   schedule_file = CACHE_MATCHUPS_SCHEDULE(MATCHUPS_HOOPR_SEASON),
+                                   daily_active = nba_daily_forecast_active(target_date),
+                                   now = Sys.time()) {
   target_date <- as.Date(target_date)
   pred_log <- load_prediction_log(pred_log_file)
   today_games <- pred_log |> filter(as.Date(game_date) == target_date)
@@ -257,6 +311,21 @@ plot_today_predictions <- function(target_date = Sys.Date(),
   }
 
   next_slate <- find_next_slate(pred_log, target_date)
+  if (isTRUE(daily_active)) {
+    sched_dates <- load_scheduled_game_dates(schedule_file)
+    n_unlogged <- sum(sched_dates == target_date)
+    if (n_unlogged > 0L) {
+      built <- build_no_games_plot(target_date, n_unlogged = n_unlogged, now = now)
+      paths <- write_prediction_graphics(built$plot, built$height, target_date, cache_dir, web_media_dir)
+      message(sprintf("%d NBA game(s) on %s but no forecast logged; wrote a not-logged card.",
+                      n_unlogged, target_date))
+      return(invisible(list(kind = "not_logged", target_date = target_date,
+                            n_games = n_unlogged, paths = paths)))
+    }
+    # The log no longer reaches past today, so the next slate comes from the schedule.
+    later <- sort(sched_dates[sched_dates > target_date])
+    if (length(later) > 0) next_slate <- list(date = later[1], n_games = sum(later == later[1]))
+  }
   offseason <- is_between_seasons(pred_log, target_date)
   built <- build_no_games_plot(target_date, next_slate, offseason)
   paths <- write_prediction_graphics(built$plot, built$height, target_date, cache_dir, web_media_dir)
