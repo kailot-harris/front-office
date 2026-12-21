@@ -25,6 +25,11 @@ PROJECT_DIR <- local({
 if (file.exists(file.path(PROJECT_DIR, "R", "atomic_write.R"))) {
   source(file.path(PROJECT_DIR, "R", "atomic_write.R"), local = TRUE)
 }
+# Local record of when each undated published file was last rebuilt (NBA_analytics#583):
+#   rebuild_record_note(), rebuild_record_read(), rebuild_record_path(). Read by gate H.
+if (file.exists(file.path(PROJECT_DIR, "R", "rebuild_record.R"))) {
+  source(file.path(PROJECT_DIR, "R", "rebuild_record.R"), local = TRUE)
+}
 
 CACHE_DIR   <- file.path(PROJECT_DIR, "cache")
 if (!dir.exists(CACHE_DIR)) dir.create(CACHE_DIR, recursive = TRUE)

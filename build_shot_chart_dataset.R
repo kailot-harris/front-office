@@ -536,6 +536,13 @@ build_shot_chart_dataset <- function(
   index_path <- file.path(web_data_dir, "shots_index.json")
   write_json_atomic(catalog_df, index_path, auto_unbox = TRUE, pretty = TRUE, na = "null", null = "null")
   cat(sprintf(">>> Wrote shot chart catalog with %d players to %s\n", nrow(catalog_df), index_path))
+  # Gate H ages this undated file by when it was rebuilt (NBA_analytics#583).
+  # An empty catalog means no shot matched any player, so it does not count.
+  if (nrow(catalog_df) > 0L) {
+    rebuild_record_note(index_path)
+  } else {
+    message(">>> [WARN] build_shot_chart_dataset.R: shots_index.json lists no players; not noted as rebuilt")
+  }
   cat(">>> [SUCCESS] 14-Zone dataset generation complete!\n")
 
   invisible(list(

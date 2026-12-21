@@ -24,8 +24,11 @@
 #                 "payload:<field path>". Payloads whose content carries no game
 #                 date (profiles, indexes, catalogs, cap sheets) get NULL,
 #                 through_date_source "not_game_dated" and a coverage_note; the
-#                 gate checks those on generated_at only and labels them
-#                 [UNDATED]. through_date is NEVER derived from generated_at, so
+#                 gate checks those on a time stamp only and labels them
+#                 [UNDATED]: generated_at when the payload carries its own stamp,
+#                 else the local rebuild record (R/rebuild_record.R,
+#                 NBA_analytics#583), because a carried-forward generated_at is
+#                 the last CONTENT change. through_date is NEVER derived from generated_at, so
 #                 a payload rebuilt today from a stale cache still reads stale.
 #   generated_at  the payload's own embedded stamp when it has one
 #                 (stamp_source "payload:<field>"). Otherwise content-hash
@@ -97,6 +100,7 @@ DM_DESCRIPTIONS <- list(
 #      generated_at is content-hash carry-forward, which only advances when the
 #      bytes change - and these change only when inputs move (the committed
 #      history shows gaps of up to ~7 days between real changes).
+#      Since NBA_analytics#583 the gate ages these by the rebuild record instead.
 DM_SPEC <- list(
   "cba_cap_sheet.json"               = list(builder = "build_cba_cap_dataset.R",    max_lag_days = 2L,
     coverage_note = "Cap/payroll snapshot; content carries no game date."),

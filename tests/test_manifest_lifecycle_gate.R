@@ -20,6 +20,12 @@ setwd(REPO_ROOT)
 source(file.path(REPO_ROOT, "tools", "publish_web.R"))
 source(file.path(REPO_ROOT, "tools", "write_data_manifest.R"))
 
+# Gate H ages undated files with no stamp of their own by the local rebuild
+# record (NBA_analytics#583; its own cases: tests/test_rebuild_record_gate.R).
+# These tests are about everything else, so the copy of the committed tree gets
+# every file noted in a temp record, never in this checkout's own.
+Sys.setenv(NBA_REBUILD_RECORD = tempfile("rebuild_record_", fileext = ".json"))
+
 n_pass <- 0L
 n_fail <- 0L
 check <- function(cond, label) {
@@ -132,6 +138,7 @@ writeLines(jsonlite::toJSON(real_m, auto_unbox = TRUE, null = "null", pretty = T
            file.path(md_copy, "data_manifest.json"))
 L_real <- .assert_lifecycle(md_copy)
 check(isTRUE(L_real$pass), "assertion L passes on rebuilt manifest for the committed web/public/data tree")
+suppressMessages(rebuild_record_note(file.path(md_copy, on_disk), data_dir = md_copy))
 H_real <- .assert_manifest_and_coverage(md_copy, schedule_through_date = real_m$schedule_through_date,
                                         schedule_path = file.path(md_copy, "no_cache.rds"))
 check(isTRUE(H_real$pass), "assertion H still passes when lifecycle = 'live' is present")
