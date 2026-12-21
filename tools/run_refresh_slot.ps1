@@ -1036,7 +1036,10 @@ function Send-SlotFailureAlert {
         # Heading of the alert. Defaults to the slot B/C wording; the slot A
         # wrapper (run_slot_a.ps1) and the live freshness check
         # (run_freshness_check.ps1) pass their own so one alert path serves all.
-        [string]   $Title = ''
+        [string]   $Title = '',
+        # Word in front of the listed items. Slot A passes another one when the
+        # run itself was fine (NBA forecasts not logged).
+        [string]   $Label = 'Failed'
     )
 
     if (-not $Title) { $Title = "Front Office Slot $Slot Refresh Failed" }
@@ -1054,7 +1057,7 @@ function Send-SlotFailureAlert {
     }
 
     $stampUtc = (Get-Date).ToUniversalTime().ToString('yyyy-MM-dd HH:mm:ss UTC')
-    $bodyText = "**$Title**`n- **Failed**: ``$summary```n- **Time**: $stampUtc"
+    $bodyText = "**$Title**`n- **$Label**: ``$summary```n- **Time**: $stampUtc"
     if ($LogFileName) {
         $bodyText += "`n- **Log**: ``$LogFileName``"
     }

@@ -32,10 +32,12 @@
            - a non-zero exit code, with the first [ERROR] line as the reason.
       4. If any is found, posts "Front Office Slot A Daily Run Failed: <sport>"
          naming the sport, each failing assertion, and the log path.
-      5. NBA only: if the run says games today have no logged forecast, or the
-         step that logs forecasts failed, posts "Front Office Slot A Forecasts
-         Not Logged: nba" with the count and the reason (NBA_analytics#600;
-         owner decision 2026-12-21). It is a separate alert because the run
+      5. NBA only: if the run says games today have no logged forecast, posts
+         "Front Office Slot A Forecasts Not Logged: nba" with the count and the
+         reason (NBA_analytics#600; owner decision 2026-12-21). If the step
+         that logs forecasts stopped with an error, the title is "Front Office
+         Slot A Forecast Logging Step Failed: nba"; that one does not depend on
+         NBA's daily-forecast switch. It is a separate alert because the run
          itself is healthy: exit code and slot guard are as for a good run.
          When the run also failed, the lines go into the one failure alert.
          A run that never starts prints nothing, so it raises nothing here.
@@ -305,8 +307,11 @@ function Invoke-SlotA {
     else {
         Write-Step "  slot A $($script:A.Sport) healthy: no failed assertion, exit 0"
         if ($missed.Count -gt 0) {
-            foreach ($m in $missed) { Write-Step "  NOT LOGGED: $m" }
-            Send-SlotFailureAlert -Slot 'A' -Title "Front Office Slot A Forecasts Not Logged: $($script:A.Sport)" `
+            # A crashed step is a failure whether or not forecasts were due.
+            $crashed = @($missed | Where-Object { $_ -like 'nba the step that logs forecasts failed:*' }).Count -gt 0
+            $what, $label = if ($crashed) { 'Forecast Logging Step Failed', 'Failed' } else { 'Forecasts Not Logged', 'Not logged' }
+            foreach ($m in $missed) { Write-Step "  ${label}: $m" }
+            Send-SlotFailureAlert -Slot 'A' -Title "Front Office Slot A ${what}: $($script:A.Sport)" -Label $label `
                 -FailedSteps $missed -LogFileName $logNote -WhatIfOnly:$script:A.DryRun
         }
         if (-not $script:A.DryRun -and $rc -eq 0) {

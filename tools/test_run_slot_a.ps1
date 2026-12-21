@@ -208,6 +208,31 @@ try {
             Set-Content -LiteralPath (Join-Path $sportDir 'schedule_daily.bat') -Value @('@echo off', $emit, 'exit /b 0') -Encoding ascii
             [void] (Invoke-SlotA 6>&1)
             Assert-That 'missed day: exactly one message goes to the posting command' ($script:bodies.Count -eq 1 -and $script:bodies[0] -match 'Forecasts Not Logged: nba' -and $script:bodies[0] -match '2 game\(s\) today') ($script:bodies -join ' | ')
+            Assert-That 'missed day: the message says "Not logged", not "Failed"' (($script:bodies -join '') -match '\*\*Not logged\*\*: ' -and ($script:bodies -join '') -notmatch 'Failed') ($script:bodies -join ' | ')
+            # The missed day counts as a good run: a second start is skipped.
+            Assert-That 'missed day: the slot guard stamp is written' (Test-Path -LiteralPath (Get-SlotGuardPath -Root $scratch -Key 'A-nba-schedule_daily.bat')) ''
+            $script:A.GuardHours = 3; $script:bodies = @()
+            $out = (Invoke-SlotA 6>&1 | Out-String)
+            Assert-That 'missed day: a second start within the guard window is skipped and sends nothing' ($script:bodies.Count -eq 0 -and $out -notmatch 'exit code') $out
+            $script:A.GuardHours = 0
+
+            $crash = "echo ^>^>^> [FAILED] prediction_accuracy_logger.R: cannot open the connection>> `"%~dp0pipeline_execution.log`""
+            Set-Content -LiteralPath (Join-Path $sportDir 'schedule_daily.bat') -Value @('@echo off', $crash, 'exit /b 0') -Encoding ascii
+            $script:bodies = @()
+            [void] (Invoke-SlotA 6>&1)
+            Assert-That 'crashed logging step: titled as a failed step, not as forecasts not logged' ($script:bodies.Count -eq 1 -and $script:bodies[0] -match 'Slot A Forecast Logging Step Failed: nba' -and $script:bodies[0] -match '\*\*Failed\*\*: ' -and $script:bodies[0] -notmatch 'Not Logged') ($script:bodies -join ' | ')
+            Set-Content -LiteralPath (Join-Path $sportDir 'schedule_daily.bat') -Value @('@echo off', $emit, $crash, 'exit /b 0') -Encoding ascii
+            $script:bodies = @()
+            [void] (Invoke-SlotA 6>&1)
+            Assert-That 'crashed step after a missed-games line: one message, titled as the failure, naming both' ($script:bodies.Count -eq 1 -and $script:bodies[0] -match 'Logging Step Failed: nba' -and $script:bodies[0] -match '2 game\(s\) today' -and $script:bodies[0] -match 'cannot open the connection') ($script:bodies -join ' | ')
+
+            # Existing failure alerts keep their exact text, for every sport.
+            foreach ($s in 'mlb', 'nba', 'nfl', 'wnba') {
+                $script:bodies = @()
+                Send-SlotFailureAlert -Slot 'A' -Title "Front Office Slot A Daily Run Failed: $s" -FailedSteps @("$s one", "$s two") -LogFileName 'x.log' 6>$null
+                $text = ($script:bodies[0] | ConvertFrom-Json).content -replace '\d{4}-\d\d-\d\d \d\d:\d\d:\d\d UTC', 'NOW'
+                Assert-That "failure alert text unchanged: $s" ($text -ceq "**Front Office Slot A Daily Run Failed: $s**`n- **Failed**: ``$s one, $s two```n- **Time**: NOW`n- **Log**: ``x.log``") $text
+            }
             $wnbaDir = Join-Path $scratch 'WNBA Analytics'
             New-Item -ItemType Directory -Path $wnbaDir -Force | Out-Null
             Set-Content -LiteralPath (Join-Path $wnbaDir 'schedule_daily.bat') -Value @('@echo off', $emit, 'exit /b 0') -Encoding ascii
