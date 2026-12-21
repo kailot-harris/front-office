@@ -22,6 +22,10 @@
        holds an A; nothing is left behind in the shell, user or machine
        environment.
 
+    5. The missed-forecast alert (NBA_analytics#600): Get-MissedForecasts on
+       the lines NBA prints, and end to end on Windows, both as a dry run and
+       through the real posting path with the posting command replaced.
+
     No alert can leave this test. From section 3 on, the webhook variables are
     cleared, HOME points at an empty folder (so ~/.Renviron is not read) and
     Invoke-RestMethod is replaced by a counter. A forced slot failure shows it.
@@ -92,6 +96,28 @@ $offseason = "[SKIPPED] Current month 08 is outside the NBA season window (Octob
 Assert-That 'an off-season skip raises nothing' (@(Get-SlotAFailures -Sport nba -LogText $offseason -ExitCode 0).Count -eq 0)
 Assert-That 'an empty log with exit 0 raises nothing' (@(Get-SlotAFailures -Sport nba -LogText '' -ExitCode 0).Count -eq 0)
 
+# --- 1b. Missed-forecast lines (section 5 has the end-to-end cases) ---------
+
+$missedLine = '>>> [WARN] prediction_accuracy_logger.R: 2 game(s) today without a logged forecast: the run started at 15:00 ET, outside the morning window 08:00-12:59 ET'
+$m = @(Get-MissedForecasts -LogText "banner`r`n$missedLine`r`n  [PASS] D. scan - 1 stage warning(s)`r`n    $missedLine`r`n")
+Assert-That 'missed forecasts: one entry with count and reason, the gate repeat dropped' ($m.Count -eq 1 -and $m[0] -eq 'nba 2 game(s) today without a logged forecast: the run started at 15:00 ET, outside the morning window 08:00-12:59 ET') ($m -join ' | ')
+$m = @(Get-MissedForecasts -LogText ">>> [WARN] prediction_accuracy_logger.R: today's games (schedule unreadable, not counted) may be without a logged forecast: ratings built before the run")
+Assert-That 'missed forecasts: an unreadable schedule is reported' ($m.Count -eq 1 -and $m[0] -like "nba today's games (schedule unreadable*") ($m -join ' | ')
+$m = @(Get-MissedForecasts -LogText '  >>> [FAILED] prediction_accuracy_logger.R: cannot open the connection')
+Assert-That 'missed forecasts: a crashed logging step is reported' ($m.Count -eq 1 -and $m[0] -eq 'nba the step that logs forecasts failed: cannot open the connection') ($m -join ' | ')
+$other = @(
+    '>>> [WARN] prediction_accuracy_logger.R: declared output prediction_accuracy_log.rds was NOT rewritten'
+    '>>> [WARN] build_x.R: 3 game(s) today without a logged forecast: not the logger'
+    '>>> [FAILED] build_x.R: cannot open the connection'
+    '[PREDICTION LOG] Game-day logging: nothing logged. FRONT_OFFICE_SLOT is not set.'
+) -join "`n"
+$m = @(Get-MissedForecasts -LogText $other)
+Assert-That 'missed forecasts: other warnings, other steps and plain log lines raise nothing' ($m.Count -eq 0) ($m -join ' | ')
+Assert-That 'missed forecasts: an empty log raises nothing' (@(Get-MissedForecasts -LogText '').Count -eq 0)
+$m = @(Get-MissedForecasts -LogText ($missedLine + ('x' * 400)))
+Assert-That 'missed forecasts: a very long reason is cut to 240 characters' ($m[0].Length -eq 240) "$($m[0].Length)"
+Assert-That 'missed forecasts: not a run failure by itself' (@(Get-SlotAFailures -Sport nba -LogText $missedLine -ExitCode 0).Count -eq 0)
+
 # --- 2. Freshness output parsing -------------------------------------------
 
 $json = '{"ok":false,"failing":["nba"],"results":[{"sport":"nba","status":"stale","reason":"nba model output generated_at 2026-12-08T14:09:31Z is 50.8h old (limit 26h)"},{"sport":"nfl","status":"ok","reason":"18.9h old"},{"sport":"wnba","status":"offseason","reason":"off-season"}]}'
@@ -153,6 +179,72 @@ try {
         Set-Content -LiteralPath (Join-Path $sportDir 'schedule_daily.bat') -Value @('@echo off', 'echo [OK] Publish gate passed.>> "%~dp0pipeline_execution.log"', 'exit /b 0') -Encoding ascii
         $out = (& $psExe -NoProfile -ExecutionPolicy Bypass -File $slotA -Sport nba -DryRun 2>&1 | Out-String)
         Assert-That 'healthy run: no alert' ($out -notmatch 'would post' -and $out -match 'healthy') $out
+
+        # --- 5. Missed-forecast alert, end to end.
+        $emit = "echo ^>^>^> [WARN] prediction_accuracy_logger.R: 2 game(s) today without a logged forecast: ratings built before this run>> `"%~dp0pipeline_execution.log`""
+        Set-Content -LiteralPath (Join-Path $sportDir 'schedule_daily.bat') -Value @('@echo off', $emit, 'exit /b 0') -Encoding ascii
+        $out = (& $psExe -NoProfile -ExecutionPolicy Bypass -File $slotA -Sport nba -DryRun 2>&1 | Out-String)
+        $rc = $LASTEXITCODE
+        Assert-That 'missed day: the alert names the sport, count and reason' ($out -match 'would post Discord failure alert: Front Office Slot A Forecasts Not Logged: nba: nba 2 game\(s\) today without a logged forecast: ratings built before this run') $out
+        Assert-That 'missed day: the alert points to the log' ($out -match ('would post.*' + [regex]::Escape((Join-Path $sportDir 'pipeline_execution.log')))) $out
+        Assert-That 'missed day: the run still counts as healthy, exit 0' ($rc -eq 0 -and $out -match 'healthy' -and $out -notmatch 'Daily Run Failed') "rc=$rc $out"
+        # The log still holds that line; the next run logs everything.
+        Set-Content -LiteralPath (Join-Path $sportDir 'schedule_daily.bat') -Value @('@echo off', 'echo [OK] logged>> "%~dp0pipeline_execution.log"', 'exit /b 0') -Encoding ascii
+        $out = (& $psExe -NoProfile -ExecutionPolicy Bypass -File $slotA -Sport nba -DryRun 2>&1 | Out-String)
+        Assert-That 'missed day: the next good run does not repeat the alert' ($out -notmatch 'would post' -and $out -match 'healthy') $out
+        Set-Content -LiteralPath (Join-Path $sportDir 'schedule_daily.bat') -Value @('@echo off', $emit, 'echo [ERROR] later step broke>> "%~dp0pipeline_execution.log"', 'exit /b 4') -Encoding ascii
+        $out = (& $psExe -NoProfile -ExecutionPolicy Bypass -File $slotA -Sport nba -DryRun 2>&1 | Out-String)
+        Assert-That 'missed day and a failed run: one alert naming both' (([regex]::Matches($out, 'would post')).Count -eq 1 -and $out -match 'Daily Run Failed: nba: .*exited 4: later step broke, nba 2 game\(s\) today') $out
+
+        # The real posting path, in this process, with a fake webhook and the
+        # posting command replaced by one that keeps the body.
+        $WORKSPACE_ROOT = $scratch
+        $script:A.Sport = 'nba'; $script:A.DryRun = $false; $script:A.GuardHours = 0
+        $script:bodies = @()
+        $countPosts = ${function:Invoke-RestMethod}
+        ${function:Invoke-RestMethod} = { param($Uri, $Method, $ContentType, $Body, $TimeoutSec) $script:bodies += $Body }
+        $env:DISCORD_WEBHOOK = $fake
+        try {
+            Set-Content -LiteralPath (Join-Path $sportDir 'schedule_daily.bat') -Value @('@echo off', $emit, 'exit /b 0') -Encoding ascii
+            [void] (Invoke-SlotA 6>&1)
+            Assert-That 'missed day: exactly one message goes to the posting command' ($script:bodies.Count -eq 1 -and $script:bodies[0] -match 'Forecasts Not Logged: nba' -and $script:bodies[0] -match '2 game\(s\) today') ($script:bodies -join ' | ')
+            Assert-That 'missed day: the message says "Not logged", not "Failed"' (($script:bodies -join '') -match '\*\*Not logged\*\*: ' -and ($script:bodies -join '') -notmatch 'Failed') ($script:bodies -join ' | ')
+            # The missed day counts as a good run: a second start is skipped.
+            Assert-That 'missed day: the slot guard stamp is written' (Test-Path -LiteralPath (Get-SlotGuardPath -Root $scratch -Key 'A-nba-schedule_daily.bat')) ''
+            $script:A.GuardHours = 3; $script:bodies = @()
+            $out = (Invoke-SlotA 6>&1 | Out-String)
+            Assert-That 'missed day: a second start within the guard window is skipped and sends nothing' ($script:bodies.Count -eq 0 -and $out -notmatch 'exit code') $out
+            $script:A.GuardHours = 0
+
+            $crash = "echo ^>^>^> [FAILED] prediction_accuracy_logger.R: cannot open the connection>> `"%~dp0pipeline_execution.log`""
+            Set-Content -LiteralPath (Join-Path $sportDir 'schedule_daily.bat') -Value @('@echo off', $crash, 'exit /b 0') -Encoding ascii
+            $script:bodies = @()
+            [void] (Invoke-SlotA 6>&1)
+            Assert-That 'crashed logging step: titled as a failed step, not as forecasts not logged' ($script:bodies.Count -eq 1 -and $script:bodies[0] -match 'Slot A Forecast Logging Step Failed: nba' -and $script:bodies[0] -match '\*\*Failed\*\*: ' -and $script:bodies[0] -notmatch 'Not Logged') ($script:bodies -join ' | ')
+            Set-Content -LiteralPath (Join-Path $sportDir 'schedule_daily.bat') -Value @('@echo off', $emit, $crash, 'exit /b 0') -Encoding ascii
+            $script:bodies = @()
+            [void] (Invoke-SlotA 6>&1)
+            Assert-That 'crashed step after a missed-games line: one message, titled as the failure, naming both' ($script:bodies.Count -eq 1 -and $script:bodies[0] -match 'Logging Step Failed: nba' -and $script:bodies[0] -match '2 game\(s\) today' -and $script:bodies[0] -match 'cannot open the connection') ($script:bodies -join ' | ')
+
+            # Existing failure alerts keep their exact text, for every sport.
+            foreach ($s in 'mlb', 'nba', 'nfl', 'wnba') {
+                $script:bodies = @()
+                Send-SlotFailureAlert -Slot 'A' -Title "Front Office Slot A Daily Run Failed: $s" -FailedSteps @("$s one", "$s two") -LogFileName 'x.log' 6>$null
+                $text = ($script:bodies[0] | ConvertFrom-Json).content -replace '\d{4}-\d\d-\d\d \d\d:\d\d:\d\d UTC', 'NOW'
+                Assert-That "failure alert text unchanged: $s" ($text -ceq "**Front Office Slot A Daily Run Failed: $s**`n- **Failed**: ``$s one, $s two```n- **Time**: NOW`n- **Log**: ``x.log``") $text
+            }
+            $wnbaDir = Join-Path $scratch 'WNBA Analytics'
+            New-Item -ItemType Directory -Path $wnbaDir -Force | Out-Null
+            Set-Content -LiteralPath (Join-Path $wnbaDir 'schedule_daily.bat') -Value @('@echo off', $emit, 'exit /b 0') -Encoding ascii
+            $script:A.Sport = 'wnba'; $script:bodies = @()
+            [void] (Invoke-SlotA 6>&1)
+            Assert-That 'missed day: only NBA raises this alert' ($script:bodies.Count -eq 0) ($script:bodies -join ' | ')
+        }
+        finally {
+            [Environment]::SetEnvironmentVariable('DISCORD_WEBHOOK', $null)
+            ${function:Invoke-RestMethod} = $countPosts
+            $script:A.Sport = 'nba'; $script:A.DryRun = $true; $script:A.GuardHours = -1
+        }
 
         # --- 4. Slot marker. The stand-in schedule_daily.bat writes down the
         # marker it was given. Invoke-ModelRefresh is the function slots B and C
