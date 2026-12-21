@@ -744,9 +744,14 @@ function Invoke-ModelRefresh {
         discards) anything dirty under a tag unique to this run, and only
         then pulled, with no autostash. Any guard failure skips this sport's
         model refresh and lets the rest of the slot continue.
+
+        The wrappers see FRONT_OFFICE_SLOT set to this slot's letter, so they
+        never inherit an "A" from the shell (NBA_analytics#600). Without
+        -SlotName they see "refresh".
     #>
     param(
         [string] $Sport,
+        [string] $SlotName = 'refresh',
         [switch] $WhatIfOnly
     )
 
@@ -823,6 +828,8 @@ function Invoke-ModelRefresh {
         }
         Write-Step "  $Sport model refresh: $($step -join ' ')"
         Push-Location $dir
+        $slotBefore = $env:FRONT_OFFICE_SLOT
+        $env:FRONT_OFFICE_SLOT = $SlotName
         try {
             # Out-Host, so the wrapper's printed lines stay visible but never
             # join this function's return value: an array holding them plus
@@ -831,7 +838,10 @@ function Invoke-ModelRefresh {
             & cmd.exe /c $bat @stepArgs | Out-Host
             $rc = $LASTEXITCODE
         }
-        finally { Pop-Location }
+        finally {
+            $env:FRONT_OFFICE_SLOT = $slotBefore
+            Pop-Location
+        }
         if ($rc -ne 0) {
             Write-Step "  $Sport model refresh FAILED: $($step[0]) exited $rc (see that sport's logs)"
             return $false
@@ -937,7 +947,7 @@ function Invoke-RefreshSlot {
 
         if ($committed) {
             Write-Step "  $sport has new results; refreshing standings and playoff probabilities"
-            $modelOk = Invoke-ModelRefresh -Sport $sport
+            $modelOk = Invoke-ModelRefresh -Sport $sport -SlotName $Slot
             if (-not $modelOk) { $failed += "$sport-model-refresh" }
 
             # The model refresh rebuilds the matchups JSON from scratch and
