@@ -213,15 +213,17 @@ write_fixtures <- function(dir, standings = TRUE, rapm = TRUE, sq = TRUE, sim = 
   }
 }
 
-run_season <- function(...) {
+run_season <- function(..., config = NULL) {
   dir <- tempfile("season_sim_")
   dir.create(dir)
   write_fixtures(dir, ...)
   file.copy(season_path, file.path(dir, "season_simulator.R"))
   # The simulator sources the ZS-1 helpers from R/ (front-office#383).
   dir.create(file.path(dir, "R"))
-  file.copy(file.path(dirname(season_path), "R", c("standard_scores.R", "projection_standard_scores.R", "projection_outliers.R", "season_schedule.R")),
+  file.copy(file.path(dirname(season_path), "R", c("standard_scores.R", "projection_standard_scores.R", "projection_outliers.R", "season_schedule.R",
+                                                         "atomic_write.R", "rebuild_record.R")),
             file.path(dir, "R"))
+  if (!is.null(config)) writeLines(config, file.path(dir, "config.R"))
   rscript <- file.path(R.home("bin"), "Rscript")
   old <- setwd(dir)
   on.exit(setwd(old), add = TRUE)
@@ -253,6 +255,31 @@ check("e2e full inputs: metadata gives the reason for the empty player projectio
         all(nzchar(vapply(full$meta$players_unavailable, `[[`, "", "reason"))))
 check("e2e full inputs: metadata carries the shot-quality xfg method and prior-bin count",
       full$meta$models$variant_shot_fatigue$xfg_prior_bins == 9L)
+
+# Rebuild record (NBA_analytics#583): the simulator notes its three undated files,
+# only after its own publish contract passed. This config.R stands in for the real one.
+rr_config <- c('CACHE_DIR <- file.path(getwd(), "cache")',
+               'WEB_DATA_DIR <- file.path(getwd(), "web", "public", "data")',
+               'source("R/atomic_write.R"); source("R/rebuild_record.R")')
+rr_read <- function(run) {
+  p <- file.path(run$dir, "cache", "rebuild_record.json")
+  if (file.exists(p)) names(fromJSON(p, simplifyVector = FALSE)$files) else character(0)
+}
+check("e2e rebuild record: a run without the helper says so in a line gate assertion D reports",
+      sum(grepl(">>> [WARN] season_simulator.R: R/rebuild_record.R is not loaded", full$log, fixed = TRUE)) == 1L)
+old_rr <- Sys.getenv("NBA_REBUILD_RECORD", NA); Sys.unsetenv("NBA_REBUILD_RECORD")
+noted <- run_season(config = rr_config)
+check("e2e rebuild record: a good run notes exactly the three undated projection files",
+      noted$status == 0L &&
+        setequal(rr_read(noted), c("projections_season_teams.json", "projections_season_players.json",
+                                   "projections_season_players.standard_scores.json")))
+# Break the contract: the published teams file differs from the cache copy.
+broken <- run_season(config = c(rr_config,
+  'write_json <- function(x, path, ...) jsonlite::write_json(if (grepl("web/public/data/projections_season_teams[.]json$", path)) list() else x, path, ...)'))
+check("e2e rebuild record: a run that fails its publish contract notes nothing",
+      broken$status != 0L && any(grepl("Projection publish contract failed", broken$log)) &&
+        length(rr_read(broken)) == 0L)
+if (!is.na(old_rr)) Sys.setenv(NBA_REBUILD_RECORD = old_rr)
 
 no_rapm <- run_season(rapm = FALSE)
 check("e2e RAPM missing: variant_rapm_* null with a reason for every team",

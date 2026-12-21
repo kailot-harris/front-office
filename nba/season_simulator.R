@@ -1351,6 +1351,15 @@ if (is.na(generated_at_ct) ||
 cat(sprintf("      Publish contract OK: 6 JSON artifacts rewritten and web copies match cache (%s, %s)\n",
             web_meta$generated_at, web_meta$season_label))
 
+# Gate H ages these undated files by when they were rebuilt (NBA_analytics#583).
+# Noted only here, after the publish contract above passed.
+if (exists("rebuild_record_note", mode = "function")) {
+  rebuild_record_note(c(web_teams_json, web_players_json, web_players_ss_json))
+} else {
+  # ">>> [WARN]" is the shape publish gate assertion D reports.
+  message(">>> [WARN] season_simulator.R: R/rebuild_record.R is not loaded, so the projection files are not noted as rebuilt; gate H will fail or age them")
+}
+
 cat("\n==================================================================\n")
 cat("      SEASON SIMULATOR RUN COMPLETED SUCCESSFULLY (<90s)          \n")
 cat("==================================================================\n\n")

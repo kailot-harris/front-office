@@ -58,6 +58,12 @@ team_embeddings.csv
 team_similarity_matrix.csv
 *.rds
 pipeline_execution.log
+# The rotated log (schedule_daily.bat moves the log here at 5 MiB, NBA_analytics#582).
+pipeline_execution.log.old
+# Temp files of the checkout guards. cmd creates them before `git status` runs,
+# so a guard would otherwise see its own file as a change (NBA_analytics#582).
+/.checkout_guard.tmp
+/.slotc_guard.tmp
 # Rejected copies kept by publish assertion V for 30 days (front-office#357).
 logs/fo_contract_rejected/
 # subagent-brief run logs (may contain sensitive output)

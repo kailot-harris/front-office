@@ -51,6 +51,54 @@ const row = (over: Partial<ScheduleDifficultyRow>): ScheduleDifficultyRow => ({
   ...over,
 });
 
+/** A team with no game left in the window, as published on the last day of a slate (#607). */
+const idle = (team: string, team_name: string) =>
+  row({
+    team,
+    team_name,
+    scheduled_games_counted: 0,
+    home_games: 0,
+    road_games: 0,
+    opponent_quality_pts: null,
+    home_court_pts: null,
+    travel_rest_pts: null,
+    own_rating_pts: null,
+    schedule_drag_pts: null,
+    expected_margin_pts: null,
+    model_margin_pts: null,
+    expected_wins: null,
+    null_reason: 'no scheduled games counted in this window',
+  });
+
+/** A one-window block built here, so these cases do not depend on the published file. */
+const fixedBlock = (rows: ScheduleDifficultyRow[]): ScheduleDifficultyBlock => {
+  const teams_with_games = rows.filter((r) => r.scheduled_games_counted > 0).length;
+  const window_ = {
+    window: 'next_slate' as const,
+    label: 'This week',
+    rule: 'Tuesday to Monday',
+    team_count: rows.length,
+    teams_with_games,
+    league_mean: teams_with_games
+      ? { opponent_quality_pts: 0, schedule_drag_pts: 0 }
+      : { opponent_quality_pts: null, schedule_drag_pts: null },
+    provisional_games_excluded: 0,
+    not_standings_games_excluded: 0,
+    rows,
+  };
+  return {
+    schema: 'fo.schedule_difficulty.v1',
+    sport: 'nba',
+    units: 'points per game',
+    as_of: null,
+    windows: ['next_slate'],
+    default_window: 'next_slate',
+    terms: [],
+    counts: { counted_games: 0, completed_games: 0, provisional_games_excluded: 0, not_standings_games_excluded: 0 },
+    by_window: { next_slate: window_ } as ScheduleDifficultyBlock['by_window'],
+  };
+};
+
 describe('sortScheduleRows', () => {
   it('puts the hardest schedule (lowest opponent quality + drag) first and teams with no games last', () => {
     const rows = [
@@ -87,7 +135,8 @@ describe('ScheduleDifficultyView', () => {
     const labels = within(sc).getByTestId('sd-quadrant-labels').textContent ?? '';
     for (const q of Object.values(SD_QUADRANTS)) expect(labels).toContain(q);
     const w = SD.by_window[SD.default_window];
-    expect(within(sc).getAllByTestId('sd-point')).toHaveLength(w.teams_with_games);
+    // queryAll: a published window in which no team has a game left has no points.
+    expect(within(sc).queryAllByTestId('sd-point')).toHaveLength(w.teams_with_games);
     expect(within(sc).getByRole('img').getAttribute('aria-label')).toMatch(/opponent quality/);
   });
 
@@ -140,15 +189,45 @@ describe('ScheduleDifficultyView', () => {
   });
 
   it('highlights followed teams in the table and the scatter (My Teams, #312)', () => {
-    const team = SD.by_window[SD.default_window].rows[0].team;
+    // Late in a window some teams have no game left and so no point (#607): follow one that has games.
+    const rows = SD.by_window[SD.default_window].rows;
+    const played = rows.find((r) => r.scheduled_games_counted > 0);
+    const team = (played ?? rows[0]).team;
     window.localStorage.setItem('fo-teams', JSON.stringify({ v: 1, teams: [{ sport: 'nba', team }] }));
     render(<ScheduleDifficultyView block={SD} methods={METHODS} />);
     const tr = document.querySelector<HTMLElement>(`tr[data-team="${team}"]`)!;
     expect(tr.getAttribute('data-followed')).toBe('true');
     expect(within(tr).getByTestId('followed-mark')).toBeInTheDocument();
+    if (!played) {
+      expect(screen.queryAllByTestId('sd-point')).toHaveLength(0);
+      const noGames = screen.getByTestId('sd-no-games').textContent;
+      for (const r of rows) expect(noGames).toContain(r.team_name);
+      return;
+    }
     const pt = document.querySelector<SVGGElement>(`[data-testid="sd-point"][data-team="${team}"]`)!;
+    expect(pt).not.toBeNull();
     expect(pt.getAttribute('data-followed')).toBe('true');
     expect(pt.querySelector('circle')!.getAttribute('stroke')).toBe('var(--fo-text)');
+  });
+
+  it('highlights a followed team with no games in the window in the table only (#607)', () => {
+    window.localStorage.setItem('fo-teams', JSON.stringify({ v: 1, teams: [{ sport: 'nba', team: 'BOS' }] }));
+    render(<ScheduleDifficultyView block={fixedBlock([idle('BOS', 'Celtics'), row({ team: 'NYK', team_name: 'Knicks' })])} />);
+    const tr = document.querySelector<HTMLElement>('tr[data-team="BOS"]')!;
+    expect(tr.getAttribute('data-followed')).toBe('true');
+    expect(within(tr).getByTestId('followed-mark')).toBeInTheDocument();
+    expect(within(tr).getByTestId('sd-null').textContent).toBe('no scheduled games counted in this window');
+    const points = screen.getAllByTestId('sd-point');
+    expect(points.map((p) => p.getAttribute('data-team'))).toEqual(['NYK']);
+    expect(points[0].getAttribute('data-followed')).toBeNull();
+    expect(screen.getByTestId('sd-no-games').textContent).toContain('Celtics');
+  });
+
+  it('draws an empty scatter and names every team when none has a game in the window (#607)', () => {
+    render(<ScheduleDifficultyView block={fixedBlock([idle('BOS', 'Celtics'), idle('NYK', 'Knicks')])} />);
+    expect(screen.queryAllByTestId('sd-point')).toHaveLength(0);
+    expect(screen.getByTestId('sd-no-games').textContent).toContain('Celtics, Knicks');
+    expect(screen.getByTestId('sd-scatter').innerHTML).not.toMatch(/NaN|Infinity/);
   });
 
   it('says expected wins are a separate figure', () => {

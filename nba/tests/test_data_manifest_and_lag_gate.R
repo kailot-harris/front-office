@@ -18,6 +18,12 @@ setwd(REPO_ROOT)
 source(file.path(REPO_ROOT, "tools", "publish_web.R"))
 source(file.path(REPO_ROOT, "tools", "write_data_manifest.R"))
 
+# Gate H ages undated files with no stamp of their own by the local rebuild
+# record (NBA_analytics#583; its own cases: tests/test_rebuild_record_gate.R).
+# These tests are about everything else, so the copy of the committed tree gets
+# every file noted in a temp record, never in this checkout's own.
+Sys.setenv(NBA_REBUILD_RECORD = tempfile("rebuild_record_", fileext = ".json"))
+
 n_pass <- 0L; n_fail <- 0L
 check <- function(cond, label) {
   if (isTRUE(cond)) { n_pass <<- n_pass + 1L; cat("  PASS:", label, "\n") }
@@ -112,6 +118,7 @@ check(all(top_keys %in% names(DM_SPEC)) &&
 md <- tempfile("dm_real_"); dir.create(md)
 file.copy(file.path(dd, on_disk), md)
 writeLines(jsonlite::toJSON(m, auto_unbox = TRUE, null = "null", pretty = TRUE), file.path(md, "data_manifest.json"))
+suppressMessages(rebuild_record_note(file.path(md, on_disk), data_dir = md))
 check(H(md, m$schedule_through_date)$pass, "H passes on the committed tree with the committed schedule date")
 check(H(md, NULL)$pass, "H passes on the committed tree offline")
 sched_tmp <- tempfile(fileext = ".rds")

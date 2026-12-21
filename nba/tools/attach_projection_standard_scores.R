@@ -9,6 +9,8 @@
 # write_json() settings, and writes the standard_scores block to the sidecar
 # web/public/data/projections_season_players.standard_scores.json. No existing
 # value changes. The season comes from projections_models_metadata.json.
+# This is not a rebuild, so it must never call rebuild_record_note(): that would
+# tell publish gate H the simulator had run (NBA_analytics#583).
 #
 # Usage: Rscript tools/attach_projection_standard_scores.R [data_dir]
 #        (data_dir defaults to web/public/data under the repo root)

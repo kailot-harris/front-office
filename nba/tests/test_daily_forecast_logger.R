@@ -16,6 +16,10 @@
 #      priced by the weekly projector's own function, and the forecast ledger
 #      built from them passes gate 5 (forecast_ledger_check.mjs) on top of the
 #      committed ledger.
+#   8. Cutover week in tools/project_week_predictions.R.
+#   9. Only the 09:00 daily run logs (#600): the slot marker, ratings built by
+#      this run, the morning window, and the US Eastern date. Without the
+#      marker (aggregator change not merged) nothing is logged.
 #
 # Needs no cache/: every input is a fixture. Usage:
 #   Rscript tests/test_daily_forecast_logger.R
@@ -78,6 +82,7 @@ fx_ratings <- local({
        n = 6L)
 })
 run_now <- utc("2027-01-01 14:00:00")          # 09:00 ET on game day
+run_start <- utc("2027-01-01 13:40:00")
 fresh_mtime <- utc("2027-01-01 13:55:00")
 empty_log <- lg$.empty_prediction_log()
 
@@ -119,6 +124,7 @@ run_version <- function(version, today, enabled = FALSE) {
   e$PRED_LOG_RDS <- file.path(sb, "log.rds"); e$PRED_LOG_CSV <- file.path(sb, "log.csv")
   e$NBA_DAILY_FORECAST_ENABLED <- enabled
   e$Sys.Date <- function() as.Date(today)
+  e$nba_forecast_today <- function(...) as.Date(today)
   saveRDS(fake_rows, file.path(sb, "fixed.rds"))
   writeLines(c(
     "main <- function(do_write = FALSE) {",
@@ -146,6 +152,14 @@ for (cs in list(list("2026-12-29", FALSE, "Tuesday, switch off"),
   ok(sprintf("%s: same printed lines", cs[[3]]), identical(o$out, n$out))
   ok(sprintf("%s: prediction log RDS and CSV byte-identical", cs[[3]]), identical(o$files, n$files))
 }
+# The marker the 09:00 run carries changes nothing while the switch is off.
+Sys.setenv(FRONT_OFFICE_SLOT = "A")
+for (d in c("2026-12-29", "2026-12-30", "2027-01-05")) {
+  o <- run_version("old", d); n <- run_version("new", d)
+  ok(sprintf("%s, switch off, slot marker set: same lines and files", d),
+     identical(o$out, n$out) && identical(o$files, n$files))
+}
+Sys.unsetenv("FRONT_OFFICE_SLOT")
 ok("Tuesday run really wrote the log (the comparison is not vacuous)",
    run_version("new", "2026-12-29")$wrote)
 ok("non-Tuesday run wrote nothing", !run_version("new", "2026-12-30")$wrote)
@@ -196,7 +210,8 @@ weekly <- tibble(game_id = "401900003", game_date = as.Date("2027-01-01"), seaso
 existing <- bind_rows(empty_log, weekly)
 gd_log <- lg$.log_game_day_predictions(existing_log = existing, persist = FALSE, now = run_now,
                                         spine = fx_spine, ratings = fx_ratings,
-                                        ratings_mtime = fresh_mtime)
+                                        ratings_mtime = fresh_mtime,
+                                        slot = "A", run_started = run_start)
 new_rows <- gd_log[gd_log$game_id != "401900003", ]
 ok("two new rows (the weekly-logged game is skipped)", nrow(new_rows) == 2L &&
      setequal(new_rows$game_id, c("401900002", "401900004")))
@@ -338,6 +353,139 @@ pwp_zero <- run_pwp_cutover(enabled = TRUE, start_date = "2027-01-12")
 ok("weekly main() switch ON when 0 games remain before START: exits 0 and writes nothing",
    pwp_zero$status == 0L && length(pwp_zero$ids) == 0L && !pwp_zero$csv_exists &&
      any(grepl("0 games before 2027-01-12", pwp_zero$out)))
+
+# ---- 9. only the 09:00 daily run logs (#600) -------------------------------------
+cat("only the 09:00 daily run logs\n")
+try_run <- function(slot = "A", run_started = run_start, mtime = fresh_mtime, now = run_now,
+                    spine = fx_spine) {
+  out <- capture.output(res <- lg$.log_game_day_predictions(
+    existing_log = existing, persist = FALSE, now = now, spine = spine, ratings = fx_ratings,
+    ratings_mtime = mtime, slot = slot, run_started = run_started))
+  list(added = nrow(res) - nrow(existing), same = identical(res, existing), out = paste(out, collapse = "\n"))
+}
+refused <- function(r, why) r$same && grepl("nothing logged", r$out, fixed = TRUE) && grepl(why, r$out, fixed = TRUE)
+ok("09:00 run logs (the refusals below are not vacuous)", try_run()$added == 2L)
+ok("no marker: logs nothing and says why", refused(try_run(slot = ""), "FRONT_OFFICE_SLOT is not set"))
+ok("NA marker: logs nothing", refused(try_run(slot = NA_character_), "not set"))
+ok("marker B (18:00): logs nothing and says why", refused(try_run(slot = "B"), "only the 09:00 daily run"))
+ok("marker C (02:00): logs nothing and says why", refused(try_run(slot = "C"), "only the 09:00 daily run"))
+for (m in c(" A", "A ", "a", "a ", "AA")) {
+  ok(sprintf("marker '%s' is not A: logs nothing", m), refused(try_run(slot = m), "only the 09:00 daily run"))
+}
+ok("unknown run start: logs nothing", refused(try_run(run_started = NULL), "start time of this pipeline run is unknown"))
+ok("run start in the future: logs nothing", refused(try_run(run_started = run_now + 60), "after the current time"))
+ok("run started on the previous Eastern day: logs nothing",
+   refused(try_run(run_started = utc("2027-01-01 04:30:00")), "started on 2026-12-31"))
+# The 02:00 slot wrote the ratings at 07:23Z the same day; the 09:00 run failed to rebuild them.
+night <- try_run(mtime = utc("2027-01-01 07:23:00"))
+ok("ratings from the 02:00 run, same day: logs nothing", night$same && grepl("before this run started", night$out))
+ok("ratings one second older than the run start: logs nothing", try_run(mtime = run_start - 1)$same)
+ok("shadow test path (no run start) still checks the day only",
+   dfl$dfl_ratings_fresh(utc("2027-01-01 07:23:00"), run_now)$ok)
+# A 09:14 ET tip-off, 14 minutes after this 09:00 ET run logs.
+early_tip <- fx_spine; early_tip$start_date[2] <- "2027-01-01T14:14Z"
+early_run <- try_run(spine = early_tip)
+ok("15-minute cut-off still holds on the 09:00 run",
+   early_run$added == 1L && grepl("401900002 Celtics at Knicks (2027-01-01T14:14:00Z): too_late", early_run$out, fixed = TRUE))
+# Morning window, 08:00-12:59 ET (13:00Z-17:59Z in winter), for the start and the logging time.
+at <- function(start, now) try_run(run_started = utc(start), mtime = utc(now) - 60, now = utc(now))
+ok("hand run at 15:00 ET with marker A and its own ratings: logs nothing and says why",
+   refused(at("2027-01-01 20:00:00", "2027-01-01 20:25:00"), "outside the morning window 08:00-12:59 ET"))
+ok("started 07:59 ET: logs nothing", refused(at("2027-01-01 12:59:59", "2027-01-01 13:20:00"), "outside the morning window"))
+ok("started 08:00 ET: logs", at("2027-01-01 13:00:00", "2027-01-01 13:20:00")$added == 2L)
+ok("still logging at 12:59 ET: logs", at("2027-01-01 17:30:00", "2027-01-01 17:59:59")$added == 2L)
+ok("reaches the logger at 13:00 ET: logs nothing", refused(at("2027-01-01 17:30:00", "2027-01-01 18:00:00"), "outside the morning window"))
+# A day the 09:00 run misses must reach publish_web.R's stage-warning scan
+# (assertion D). Its pattern is read from the source, so the two cannot drift.
+warn_re <- local({
+  src <- readLines(file.path(REPO_ROOT, "tools", "publish_web.R"), warn = FALSE)
+  l <- src[grep("^\\.scan_stage_warnings <- function", src) + 2L]
+  eval(parse(text = sub('^.*grep\\(("[^"]*").*$', "\\1", l))[[1]])
+})
+warned <- function(r) sum(grepl(warn_re, strsplit(r$out, "\n")[[1]]))
+missed_day <- at("2027-01-01 20:00:00", "2027-01-01 20:10:00")
+ok("marker A after the window: one [WARN] naming the games and the reason",
+   warned(missed_day) == 1L && grepl("[WARN] prediction_accuracy_logger.R: 2 game(s) today without a logged forecast: the run started at 15:00 ET", missed_day$out, fixed = TRUE))
+ok("marker A with ratings from the 02:00 run: one [WARN]",
+   warned(night) == 1L && grepl("2 game(s) today without a logged forecast: ratings built", night$out, fixed = TRUE))
+ok("marker A, one game inside the 15-minute cut-off: [WARN] for that game",
+   warned(early_run) == 1L && grepl("1 game(s) today without a logged forecast: too_late", early_run$out, fixed = TRUE))
+ok("a 09:00 run that logs every game: no [WARN]", warned(try_run()) == 0L)
+ok("no marker, B or C: no [WARN], they are not meant to log",
+   all(vapply(c("", "B", "C"), function(m) warned(try_run(slot = m)), numeric(1)) == 0))
+late_now <- list(run_started = utc("2027-01-01 20:00:00"), now = utc("2027-01-01 20:10:00"))
+ok("marker A refused on a day with no games: no [WARN]",
+   warned(try_run(run_started = late_now$run_started, now = late_now$now, spine = fx_spine[c(1, 5), ])) == 0L)
+# The schedule without today's two games that `existing` has no forecast for.
+unlogged_today <- fx_spine$game_date == as.Date("2027-01-01") & !fx_spine$game_id %in% existing$game_id
+ok("marker A refused when every game is already logged: no [WARN]", sum(unlogged_today) == 2L &&
+   warned(try_run(run_started = late_now$run_started, now = late_now$now, spine = fx_spine[!unlogged_today, ])) == 0L)
+off <- fx_spine; off$status_type_name <- "STATUS_SCHEDULED"; off$status_type_name[c(2, 4)] <- c("STATUS_POSTPONED", "STATUS_CANCELED")
+ok("postponed and cancelled games are not counted as missed",
+   warned(try_run(run_started = late_now$run_started, now = late_now$now, spine = off)) == 0L)
+bad_spine <- try_run(run_started = late_now$run_started, now = late_now$now, spine = function() NULL)
+ok("marker A refused and the schedule unreadable: still a [WARN], never an error",
+   bad_spine$same && warned(bad_spine) == 1L && grepl("schedule unreadable", bad_spine$out, fixed = TRUE))
+summer <- function(h) dfl$dfl_run_allowed("A", utc(paste0("2027-06-01 ", h, ":00:00")), utc(paste0("2027-06-01 ", h, ":05:00")))$ok
+ok("window follows daylight saving time: 12:00Z in June is 08:00 ET, 17:00Z is 13:00 ET", summer("12") && !summer("17"))
+ok("window equals the shadow test's", local({
+  s <- new.env(parent = globalenv()); sys.source(file.path(REPO_ROOT, "tools", "shadow_forecast_lib.R"), envir = s)
+  identical(lg$NBA_DAILY_FORECAST_WINDOW_HOURS_ET, s$SHADOW_WINDOW_HOURS_ET) }))
+
+# Defaults, end to end through log_todays_predictions() with the switch on: the
+# marker comes from the environment and the run start from run_full_pipeline.R's
+# global pipeline_start_time.
+dispatch <- function(marker, started) {
+  e <- load_logger()
+  sb <- tempfile("dfl-slot-"); dir.create(sb)
+  e$PRED_LOG_RDS <- file.path(sb, "log.rds"); e$PRED_LOG_CSV <- file.path(sb, "log.csv")
+  e$NBA_DAILY_FORECAST_ENABLED <- TRUE
+  e$nba_forecast_today <- function(...) as.Date("2027-01-01")
+  e$get_prediction_log <- function() existing
+  real <- e$.log_game_day_predictions
+  e$.log_game_day_predictions <- function(existing_log = NULL, persist = TRUE)
+    real(existing_log = existing_log, persist = persist, now = run_now, spine = fx_spine,
+         ratings = fx_ratings, ratings_mtime = fresh_mtime)
+  if (is.null(marker)) Sys.unsetenv("FRONT_OFFICE_SLOT") else Sys.setenv(FRONT_OFFICE_SLOT = marker)
+  if (!is.null(started)) assign("pipeline_start_time", started, envir = globalenv())
+  on.exit({ Sys.unsetenv("FRONT_OFFICE_SLOT")
+            if (!is.null(started)) rm("pipeline_start_time", envir = globalenv()) })
+  out <- capture.output(res <- e$log_todays_predictions())
+  list(n = nrow(res), wrote = file.exists(e$PRED_LOG_RDS), out = paste(out, collapse = "\n"))
+}
+d <- dispatch("A", run_start)
+ok("switch on, marker A, pipeline run: rows written", d$n == 3L && d$wrote)
+d <- dispatch(NULL, run_start)
+ok("switch on, no marker (aggregator change missing, or a run by hand): nothing written, log says so",
+   d$n == 1L && !d$wrote && grepl("nothing logged. FRONT_OFFICE_SLOT is not set", d$out, fixed = TRUE))
+for (m in c("B", "C")) {
+  d <- dispatch(m, run_start)
+  ok(sprintf("switch on, refresh slot marker %s: nothing written, log says so", m),
+     d$n == 1L && !d$wrote && grepl(sprintf('FRONT_OFFICE_SLOT is "%s"', m), d$out, fixed = TRUE))
+}
+d <- dispatch("A", NULL)
+ok("switch on, logger run outside the pipeline: nothing written", d$n == 1L && !d$wrote)
+ok("run_full_pipeline.R records pipeline_start_time before any stage", {
+  src <- readLines(file.path(REPO_ROOT, "run_full_pipeline.R"), warn = FALSE)
+  a <- grep("^pipeline_start_time <- Sys\\.time\\(\\)", src); b <- grep("^run_stage\\(", src)
+  length(a) == 1L && a < min(b)
+})
+ok("schedule_daily.bat, shared by all three runs, does not set the marker",
+   !any(grepl("FRONT_OFFICE_SLOT", readLines(file.path(REPO_ROOT, "schedule_daily.bat"), warn = FALSE))))
+
+# US Eastern date.
+ok("04:30Z on Jan 1 is still Dec 31 in New York",
+   lg$nba_forecast_today(utc("2027-01-01 04:30:00")) == as.Date("2026-12-31"))
+ok("05:00Z on Jan 1 is Jan 1 in New York",
+   lg$nba_forecast_today(utc("2027-01-01 05:00:00")) == as.Date("2027-01-01"))
+# The machine says Jan 1 but New York is still on Dec 31: the switch stays inactive.
+et <- load_logger()
+et$NBA_DAILY_FORECAST_ENABLED <- TRUE
+et$Sys.Date <- function() as.Date("2027-01-01")
+et$nba_forecast_today <- function(...) as.Date("2026-12-31")
+et$.log_game_day_predictions <- function(...) stop("game-day path reached")
+ok("the switch is judged on the Eastern date, not the machine's",
+   !fails(capture.output(et$log_todays_predictions(existing_log = existing))))
 
 cat(sprintf("\n%d checks, %d failure(s)\n", checks, failures))
 if (failures > 0L) quit(status = 1L)

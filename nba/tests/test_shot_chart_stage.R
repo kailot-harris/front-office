@@ -240,6 +240,45 @@ index_path <- file.path(sb_web, "shots_index.json")
 ok("sandbox shots_metadata.json written", file.exists(meta_path))
 ok("sandbox shots_index.json written", file.exists(index_path))
 
+# Rebuild record (NBA_analytics#583): the stage notes shots_index.json, and only
+# when it wrote the published folder itself.
+local({
+  rec <- tempfile("rebuild_record_", fileext = ".json")
+  old_rec <- Sys.getenv("NBA_REBUILD_RECORD", NA); Sys.setenv(NBA_REBUILD_RECORD = rec)
+  old_web <- env_default$WEB_DATA_DIR
+  on.exit({
+    env_default$WEB_DATA_DIR <- old_web
+    if (is.na(old_rec)) Sys.unsetenv("NBA_REBUILD_RECORD") else Sys.setenv(NBA_REBUILD_RECORD = old_rec)
+    unlink(rec)
+  })
+  build <- function() suppressMessages(capture.output(
+    env_default$build_shot_chart_dataset(season = cur_season, cache_dir = sb_cache, web_data_dir = sb_web)))
+  build()
+  ok("a build into another folder is not noted in the rebuild record", !file.exists(rec))
+  env_default$WEB_DATA_DIR <- sb_web
+  # The note must come after the write: a failed index write notes nothing.
+  real_write <- env_default$write_json_atomic
+  env_default$write_json_atomic <- function(x, path, ...) {
+    if (identical(basename(path), "shots_index.json")) stop("simulated index write failure")
+    real_write(x, path, ...)
+  }
+  res <- tryCatch({ build(); "ok" }, error = conditionMessage)
+  env_default$write_json_atomic <- real_write
+  ok("a build whose index write fails is not noted",
+     identical(res, "simulated index write failure") && !file.exists(rec))
+  # No shot matches any player: the catalog is empty and does not count.
+  pj <- file.path(sb_web, "projections_season_players.json"); keep <- readBin(pj, "raw", file.info(pj)$size)
+  idx_keep <- readBin(index_path, "raw", file.info(index_path)$size)
+  nobody <- fromJSON(pj); nobody$player_id <- paste0("99999", seq_len(nrow(nobody))); nobody$player_name <- paste("Nobody", seq_len(nrow(nobody)))
+  writeLines(toJSON(nobody, auto_unbox = TRUE, na = "null"), pj)
+  build()
+  ok("a build with an empty catalog is not noted", length(fromJSON(index_path)) == 0L && !file.exists(rec))
+  writeBin(keep, pj); writeBin(idx_keep, index_path)
+  build()
+  ok("a build into the published folder notes shots_index.json",
+     file.exists(rec) && identical(names(fromJSON(rec, simplifyVector = FALSE)$files), "shots_index.json"))
+})
+
 meta_2027 <- fromJSON(meta_path, simplifyVector = FALSE)
 idx_2027  <- fromJSON(index_path, simplifyVector = TRUE)
 parsed_gen <- pw_env$.pw_payload_generated_at(meta_path)

@@ -845,7 +845,13 @@ if (!dir.exists(WEB_MEDIA_DIR)) dir.create(WEB_MEDIA_DIR, recursive = TRUE)
 #   * when the schedule's latest completed game date is known, every non-static
 #     dataset's through_date trails it by at most max_lag_days (off-season, i.e.
 #     schedule <= through_date, passes); a static dataset passes only with a
-#     non-empty static_reason.
+#     non-empty static_reason;
+#   * a not_game_dated dataset is aged by a time stamp instead: its payload
+#     stamp, or, when it has none (stamp_source manifest:content_hash), the time
+#     its writer last REBUILT it, from the local record cache/rebuild_record.json
+#     (R/rebuild_record.R, NBA_analytics#583). A missing or unreadable record, one
+#     for another data folder, no entry, or a bad time FAILS. A checkout that has a schedule cache but has
+#     never run the pipeline therefore fails H.
 # With no schedule cache (CI, sandbox) only completeness is enforced, and the
 # summary says so. Every dataset gets a detail line so a dry run prints each
 # one's coverage date. Self-contained: works when write_data_manifest.R is not
@@ -883,10 +889,31 @@ if (!dir.exists(WEB_MEDIA_DIR)) dir.create(WEB_MEDIA_DIR, recursive = TRUE)
          pass = pass, fatal = TRUE, summary = summary, detail = detail), extra)
 }
 
+# Why the rebuild record gives no usable time for file `f`, or NULL when it does.
+.pw_rebuilt_problem <- function(rec, f, now = Sys.time(), web_data_dir = WEB_DATA_DIR) {
+  if (is.null(rec)) return("record missing or unreadable, or of another schema version; a pipeline run writes it")
+  if (!rebuild_record_is_for(rec, web_data_dir)) {
+    return(sprintf("record is for another data folder: %s", if (is.null(rec$data_dir)) "none named" else paste(rec$data_dir, collapse = " ")))
+  }
+  if (!f %in% names(rec$files)) {
+    return("no entry for this file: its writer failed or has not run yet, or does not call rebuild_record_note(), see R/rebuild_record.R")
+  }
+  rt <- rec$files[[f]]
+  if (is.null(rt)) return("entry is null")
+  if (!is.character(rt) || length(rt) != 1L) return(sprintf("entry is not a time stamp (%s)", class(rt)[1]))
+  if (!.pw_is_utc_iso(rt)) return(sprintf("entry is not ISO-8601 UTC: %s", rt))
+  if (as.POSIXct(rt, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC") > now + 86400) {
+    return(sprintf("rebuilt time %s is more than a day in the future (clock error or hand edit)", rt))
+  }
+  NULL
+}
+
 .assert_manifest_and_coverage <- function(web_data_dir = WEB_DATA_DIR,
                                           schedule_through_date = NULL,
                                           schedule_path = CACHE_MATCHUPS_SCHEDULE(MATCHUPS_HOOPR_SEASON),
-                                          kept = character(0)) {
+                                          kept = character(0),
+                                          rebuild_record = rebuild_record_path(),
+                                          now = Sys.time()) {
   mpath <- file.path(web_data_dir, .PW_MANIFEST_FILE)
   if (!file.exists(mpath)) {
     return(.pw_h_result(FALSE, sprintf("%s is absent", .PW_MANIFEST_FILE),
@@ -904,6 +931,7 @@ if (!dir.exists(WEB_MEDIA_DIR)) dir.create(WEB_MEDIA_DIR, recursive = TRUE)
   sched_known <- length(sched) == 1L && !is.na(sched)
 
   rows <- character(0); bad <- character(0)
+  rec <- rebuild_record_read(rebuild_record)
   for (f in on_disk) {
     e <- m$datasets[[f]]
     if (is.null(e)) {
@@ -945,17 +973,34 @@ if (!dir.exists(WEB_MEDIA_DIR)) dir.create(WEB_MEDIA_DIR, recursive = TRUE)
       next
     }
     if (identical(e$through_date_source, "not_game_dated") && is.na(td)) {
-      # Content carries no game date: checked on generated_at freshness only,
-      # never passed silently as fresh.
-      gdate <- as.Date(substr(e$generated_at, 1L, 10L))
+      # Content carries no game date: checked on a time stamp only, never passed
+      # silently as fresh. A payload stamp is used as is. A manifest:content_hash
+      # stamp only moves when the content changes, so these files are judged by
+      # when they were last REBUILT, from the local record (NBA_analytics#583).
+      stamp_lbl <- "generated"; stamp_val <- e$generated_at
+      if (identical(e$stamp_source, "manifest:content_hash")) {
+        why <- .pw_rebuilt_problem(rec, f, now, web_data_dir)
+        if (!is.null(why)) {
+          bad <- c(bad, f)
+          rows <- c(rows, sprintf("    %-10s %-36s no valid rebuilt time in the rebuild record (%s)",
+                                  "[NOREBUILD]", f, why))
+          next
+        }
+        # The schedule's dates are US Eastern game dates, so take the rebuild's
+        # Eastern date too: an evening run must not count as a day fresher.
+        stamp_lbl <- "rebuilt"
+        stamp_val <- format(as.POSIXct(rec$files[[f]], format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
+                            "%Y-%m-%d", tz = "America/New_York")
+      }
+      gdate <- as.Date(substr(stamp_val, 1L, 10L))
       if (length(lag_max) != 1L || is.na(lag_max)) {
         ok <- FALSE; lag <- NA_integer_
       } else {
         lag <- as.integer(sched - gdate); ok <- lag <= lag_max
       }
       if (!ok) bad <- c(bad, f)
-      rows <- c(rows, sprintf("    %-10s %-36s generated=%s lag=%sd max=%sd%s", if (ok) "[UNDATED]" else "[LAGGING]",
-                              f, format(gdate), ifelse(is.na(lag), "NA", max(lag, 0L)),
+      rows <- c(rows, sprintf("    %-10s %-36s %s=%s lag=%sd max=%sd%s", if (ok) "[UNDATED]" else "[LAGGING]",
+                              f, stamp_lbl, format(gdate), ifelse(is.na(lag), "NA", max(lag, 0L)),
                               ifelse(is.na(lag_max), "NA", lag_max),
                               if (.pw_nzstr(e$coverage_note)) paste0(" (", e$coverage_note, ")") else ""))
       next
