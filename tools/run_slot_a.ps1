@@ -35,6 +35,11 @@
       5. Exits with the script's own exit code, so Task Scheduler's Last Run
          Result means what it meant before.
 
+    Slot marker. The script it starts sees FRONT_OFFICE_SLOT=A, for that child
+    process only. Slots B and C run the same schedule_daily.bat and set their
+    own letter. NBA logs game-day forecasts only when it reads A
+    (NBA_analytics#600).
+
     An off-season "[SKIPPED]" run exits 0 with no [FAIL] line and raises
     nothing.
 
@@ -239,8 +244,13 @@ function Invoke-SlotA {
     # cmd /c ""<path with spaces>" args": the outer quotes are cmd's.
     $argLine = ($script:A.ScriptArgs | ForEach-Object { if ($_ -match '\s') { "`"$_`"" } else { $_ } }) -join ' '
     $cmdLine = "/d /c `"`"$scriptPath`" $argLine`""
-    $proc = Start-Process -FilePath $env:ComSpec -ArgumentList $cmdLine -WorkingDirectory $sportDir `
-        -NoNewWindow -Wait -PassThru
+    $slotBefore = $env:FRONT_OFFICE_SLOT
+    $env:FRONT_OFFICE_SLOT = 'A'
+    try {
+        $proc = Start-Process -FilePath $env:ComSpec -ArgumentList $cmdLine -WorkingDirectory $sportDir `
+            -NoNewWindow -Wait -PassThru
+    }
+    finally { $env:FRONT_OFFICE_SLOT = $slotBefore }
     $rc = $proc.ExitCode
     Write-Step "  exit code $rc"
 

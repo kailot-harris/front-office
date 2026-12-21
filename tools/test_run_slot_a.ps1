@@ -16,6 +16,16 @@
        - run_freshness_check.ps1 against the fixture site at a time when NBA
          is stale; it must print the alert and exit 1. Needs node.
 
+    4. The slot marker (NBA_analytics#600), Windows only: the script slot A
+       starts reads FRONT_OFFICE_SLOT=A; the same script started by slots B and
+       C reads B or C, also from one parent shell and when that shell already
+       holds an A; nothing is left behind in the shell, user or machine
+       environment.
+
+    No alert can leave this test. From section 3 on, the webhook variables are
+    cleared, HOME points at an empty folder (so ~/.Renviron is not read) and
+    Invoke-RestMethod is replaced by a counter. A forced slot failure shows it.
+
     powershell -NoProfile -ExecutionPolicy Bypass -File tools\test_run_slot_a.ps1
     Runs with Windows PowerShell 5.1 or PowerShell 7 (CI: pwsh on ubuntu).
 #>
@@ -94,7 +104,26 @@ Assert-That 'freshness: unreadable output is itself a failure' ($f.Count -eq 1 -
 
 $scratch = Join-Path ([System.IO.Path]::GetTempPath()) ('fo-slota-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
 $savedRoot = $env:FRONT_OFFICE_ROOT
+$webhookNames = @('FRONT_OFFICE_DISCORD_WEBHOOK', 'DISCORD_WEBHOOK', 'DISCORD_WEBHOOK_URL')
+$savedAlertEnv = @{}
+foreach ($n in $webhookNames + 'HOME') { $savedAlertEnv[$n] = [Environment]::GetEnvironmentVariable($n) }
+$script:posts = 0
+function Invoke-RestMethod { $script:posts++ }
 try {
+    New-Item -ItemType Directory -Path $scratch -Force | Out-Null
+    foreach ($n in $webhookNames) { [Environment]::SetEnvironmentVariable($n, $null) }
+    $env:HOME = $scratch
+    Assert-That 'alerts: no webhook can be found from this test' ((Resolve-DiscordWebhook) -eq '')
+    # Control: the lookup does read both places, so the empty answer means something.
+    $fake = 'http://127.0.0.1:9/fake'
+    $env:DISCORD_WEBHOOK = $fake
+    Assert-That 'alerts: control, a webhook variable would be found' ((Resolve-DiscordWebhook) -eq $fake)
+    [Environment]::SetEnvironmentVariable('DISCORD_WEBHOOK', $null)
+    $renviron = Join-Path $scratch '.Renviron'
+    Set-Content -LiteralPath $renviron -Value "DISCORD_WEBHOOK_URL=$fake" -Encoding ascii
+    Assert-That 'alerts: control, a webhook in ~/.Renviron would be found' ((Resolve-DiscordWebhook) -eq $fake)
+    Remove-Item -LiteralPath $renviron -Force
+
     if ($onWindows) {
         $sportDir = Join-Path $scratch 'NBA Analytics'
         New-Item -ItemType Directory -Path $sportDir -Force | Out-Null
@@ -124,9 +153,78 @@ try {
         Set-Content -LiteralPath (Join-Path $sportDir 'schedule_daily.bat') -Value @('@echo off', 'echo [OK] Publish gate passed.>> "%~dp0pipeline_execution.log"', 'exit /b 0') -Encoding ascii
         $out = (& $psExe -NoProfile -ExecutionPolicy Bypass -File $slotA -Sport nba -DryRun 2>&1 | Out-String)
         Assert-That 'healthy run: no alert' ($out -notmatch 'would post' -and $out -match 'healthy') $out
+
+        # --- 4. Slot marker. The stand-in schedule_daily.bat writes down the
+        # marker it was given. Invoke-ModelRefresh is the function slots B and C
+        # start it through; it needs a clean checkout with an origin.
+        # $WORKSPACE_ROOT is a script variable the dot-sourced slot script reads.
+        $seen = Join-Path $scratch 'seen.txt'
+        Set-Content -LiteralPath (Join-Path $sportDir 'schedule_daily.bat') -Value @('@echo off', "echo [%FRONT_OFFICE_SLOT%]>> `"$seen`"", 'exit /b 0') -Encoding ascii
+        $ErrorActionPreference = 'Continue'
+        & git -C $sportDir init --quiet -b main
+        & git -C $sportDir -c user.name=test -c user.email=test@example.invalid -c core.autocrlf=false add -A
+        & git -C $sportDir -c user.name=test -c user.email=test@example.invalid commit --quiet -m fixture
+        & git clone --quiet --bare $sportDir (Join-Path $scratch 'origin.git')
+        & git -C $sportDir remote add origin (Join-Path $scratch 'origin.git')
+        & git -C $sportDir fetch --quiet origin
+        $ErrorActionPreference = 'Stop'
+        $WORKSPACE_ROOT = $scratch
+        $script:A.Sport = 'nba'; $script:A.DryRun = $true
+
+        function Get-Seen { param([scriptblock] $Run)
+            if (Test-Path -LiteralPath $seen) { Remove-Item -LiteralPath $seen -Force }
+            [void] (& $Run)
+            if (Test-Path -LiteralPath $seen) { return ((Get-Content -LiteralPath $seen) -join ',') }
+            return '(not run)'
+        }
+        $savedSlot = $env:FRONT_OFFICE_SLOT
+        try {
+            $env:FRONT_OFFICE_SLOT = $null
+            $v = Get-Seen { Invoke-SlotA }
+            Assert-That 'marker: the script slot A starts reads A' ($v -eq '[A]') $v
+            Assert-That 'marker: slot A leaves nothing in the shell' ($null -eq $env:FRONT_OFFICE_SLOT) "$env:FRONT_OFFICE_SLOT"
+            $v = Get-Seen { Invoke-ModelRefresh -Sport nba -SlotName B }
+            Assert-That 'marker: slot B, same shell, right after slot A, reads B' ($v -eq '[B]') $v
+            $env:FRONT_OFFICE_SLOT = 'A'
+            $v = Get-Seen { Invoke-ModelRefresh -Sport nba -SlotName C }
+            Assert-That 'marker: slot C reads C even when the shell holds an A' ($v -eq '[C]') $v
+            Assert-That "marker: a refresh slot puts the shell's own value back" ($env:FRONT_OFFICE_SLOT -eq 'A') "$env:FRONT_OFFICE_SLOT"
+            $v = Get-Seen { Invoke-ModelRefresh -Sport nba }
+            Assert-That 'marker: a refresh with no slot name does not read A' ($v -eq '[refresh]') $v
+            $env:FRONT_OFFICE_SLOT = $null
+            $v = Get-Seen { & $psExe -NoProfile -ExecutionPolicy Bypass -File $slotA -Sport nba -DryRun }
+            Assert-That 'marker: run_slot_a.ps1 started as the task starts it gives A' ($v -eq '[A]') $v
+
+            # The whole slot path, from Invoke-RefreshSlot down, with the score
+            # refresh and the aggregator checkout guard replaced: it must hand its
+            # own letter on.
+            $realRefresh = ${function:Invoke-LocalRefresh}
+            $realGuard = ${function:Assert-ScheduledCheckoutSafety}
+            ${function:Invoke-LocalRefresh} = { [pscustomobject]@{ Ok = $true; Committed = $true } }
+            ${function:Assert-ScheduledCheckoutSafety} = { }
+            try {
+                foreach ($s in 'B', 'C') {
+                    $v = Get-Seen { Invoke-RefreshSlot -Slot $s -Sports nba -SkipSync }
+                    Assert-That "marker: Invoke-RefreshSlot -Slot $s hands on $s" ($v -eq "[$s]") $v
+                }
+                # A slot that fails takes the real alert path and finds no webhook.
+                ${function:Invoke-LocalRefresh} = { [pscustomobject]@{ Ok = $false; Committed = $false } }
+                $out = (Invoke-RefreshSlot -Slot B -Sports nba -SkipSync 6>&1 | Out-String)
+                Assert-That 'alerts: a forced slot failure finds no webhook to post to' ($out -match 'finished WITH FAILURES: nba' -and $out -match 'no Discord webhook configured') $out
+                Assert-That 'alerts: nothing was posted' ($script:posts -eq 0) "$script:posts post(s)"
+            }
+            finally {
+                ${function:Invoke-LocalRefresh} = $realRefresh
+                ${function:Assert-ScheduledCheckoutSafety} = $realGuard
+            }
+            foreach ($scope in 'User', 'Machine') {
+                Assert-That "marker: not in the $scope environment" ($null -eq [Environment]::GetEnvironmentVariable('FRONT_OFFICE_SLOT', $scope))
+            }
+        }
+        finally { $env:FRONT_OFFICE_SLOT = $savedSlot }
     }
     else {
-        Write-Host '[SKIP] slot A end-to-end runs a .bat; Windows only'
+        Write-Host '[SKIP] slot A end-to-end and slot marker cases run a .bat; Windows only'
     }
 
     if (Get-Command node -ErrorAction SilentlyContinue) {
@@ -145,6 +243,7 @@ try {
 }
 finally {
     $env:FRONT_OFFICE_ROOT = $savedRoot
+    foreach ($n in $savedAlertEnv.Keys) { [Environment]::SetEnvironmentVariable($n, $savedAlertEnv[$n]) }
     if (Test-Path -LiteralPath $scratch) { Remove-Item -LiteralPath $scratch -Recurse -Force }
 }
 
