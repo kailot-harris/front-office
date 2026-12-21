@@ -359,9 +359,9 @@ recompute_diagnostics <- function(rows, clamp = 1e-6) {
 #' Same ten 0.1-wide bins over predicted_win_prob as export_web_datasets.R
 #' section 7's calib_curve builder, so the two never disagree on shape - only
 #' this one is a pure function of the payload rows already in hand (no
-#' cache/accuracy_history.rds game_key parsing needed). Ties are already
-#' excluded by `done` upstream in recompute_diagnostics(), matching that same
-#' home_win definition.
+#' cache/accuracy_history.rds game_key parsing needed). A tie counts as a home
+#' loss here, as in that section and in the other season-wide figures; only the
+#' genuine/backtest blocks below leave ties out.
 #'
 #' @param home_win Integer 0/1 vector, one per completed game.
 #' @param p Numeric predicted home_win_prob vector, same length as home_win.
@@ -455,10 +455,11 @@ reconcile_diagnostics <- function(diag, metrics) {
 # ------------------------------------------------------------------------------
 #
 # tests/test_backfill_and_provenance.R BFP-7f asserts
-#   genuine_pregame.n_games + historical_backtest.n_games == completed matchups.
+#   games + excluded over both blocks == completed matchups.
 # Bumping n_games_graded alone (reconcile_diagnostics) broke it after every
 # results refresh until the next full run. So the two blocks are rebuilt here
-# from the same post-patch rows, graded the same way as the overall metrics.
+# from the same post-patch rows. A tie is ungraded in both blocks (NFL_analytics#460), as in
+# forecast_ledger.json and export_web_datasets.R; classification$excluded counts the ties.
 #
 # Which block a game belongs to is NOT re-decided here. export_forecast_ledger.R
 # already applies the rule (LOGGED_PREGAME and forecast generated before
@@ -481,11 +482,12 @@ read_ledger_kinds <- function(ledger_path) {
   stats::setNames(as.character(kinds), names(kinds))
 }
 
-#' Grade one track block from completed rows (same maths as recompute_diagnostics)
+#' Grade one track block from completed rows; ties are left out of every figure
 .rlr_track_block <- function(done, clamp = 1e-6) {
   cls <- if (exists(".build_pred_block_classification", mode = "function")) {
     .build_pred_block_classification(if (nrow(done) > 0L) done else NULL)
   } else NULL
+  done <- done[done$home_score != done$away_score, , drop = FALSE]
   if (nrow(done) == 0L) {
     return(list(n_games = 0L, accuracy = NA_real_, brier = NA_real_,
                 logloss = NA_real_, classification = cls))
@@ -518,6 +520,8 @@ recompute_track_blocks <- function(rows, kinds) {
 #' Write the rebuilt blocks into diag. Only fields recomputed here are replaced;
 #' anything else the pipeline put in a block is kept, except unavailable_reason,
 #' which is dropped once the block has games. n_games == 0 keeps null metrics.
+#' A new tie changes only classification$excluded (#460): n_games stays the same, so the
+#' block keeps the pipeline's own figures and just the tie count is updated.
 #' @return list(diag, changed)
 reconcile_track_blocks <- function(diag, blocks) {
   if (is.null(blocks)) return(list(diag = diag, changed = FALSE))
@@ -525,7 +529,18 @@ reconcile_track_blocks <- function(diag, blocks) {
   for (nm in c("genuine_pregame", "historical_backtest")) {
     old <- diag[[nm]]
     new <- blocks[[nm]]
-    if (!is.null(old) && is.list(old) && identical(as.integer(old$n_games), new$n_games)) next
+    if (!is.null(old) && is.list(old) && identical(as.integer(old$n_games), new$n_games)) {
+      new_ties <- new$classification$excluded
+      old_ties <- if (is.null(old$classification$excluded)) 0L else old$classification$excluded
+      if (is.null(new_ties) || as.integer(old_ties) == as.integer(new_ties)) next
+      if (is.null(old$classification)) {
+        diag[[nm]]$classification <- new$classification
+      } else {
+        diag[[nm]]$classification$excluded <- as.integer(new_ties)
+      }
+      changed <- TRUE
+      next
+    }
     blk <- if (is.list(old)) old else list()
     for (f in c("n_games", "accuracy", "brier", "logloss")) blk[[f]] <- new[[f]]
     if (!is.null(new$classification)) blk$classification <- new$classification

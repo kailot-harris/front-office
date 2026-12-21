@@ -240,6 +240,31 @@ resolve_elo_live <- function(sch, fatigue_path = if (exists("CACHE_FATIGUE_METRI
   })
 }
 
+#' Clear the grade on stored tied games (NFL_analytics#460)
+#'
+#' A tie is ungraded, as in the forecast ledger and `.rlr_grade()`. Step 10 only fills rows
+#' that have no scores yet, so a tie graded before that rule cannot correct itself. For every
+#' row whose two scores are equal this sets actual_winner, prediction_correct and brier_score
+#' to NA. Scores, actual_margin and every forecast column are left alone, and a second run
+#' changes nothing. A grade column the log does not have is skipped, not added.
+#' @param log Prediction log data frame.
+#' @return The log with tied games ungraded.
+ungrade_stored_ties <- function(log) {
+  if (is.null(log) || nrow(log) == 0) return(log)
+  grade_cols <- intersect(c("actual_winner", "prediction_correct", "brier_score"), names(log))
+  has_grade <- Reduce(`|`, lapply(grade_cols, function(col) !is.na(log[[col]])), rep(FALSE, nrow(log)))
+  graded_tie <- which(log$home_score == log$away_score & has_grade)
+  if (length(graded_tie) == 0) return(log)
+  removed <- vapply(graded_tie, function(i) {
+    values <- vapply(grade_cols, function(col) format(log[[col]][i], digits = 4), character(1))
+    sprintf("%s (%s)", log$game_id[i], paste(grade_cols, values, collapse = ", "))
+  }, character(1))
+  log_info(sprintf("Ungraded %d stored tie(s); values removed: %s", length(graded_tie),
+                   paste(removed, collapse = "; ")), script = .LOG_SCRIPT)
+  for (col in grade_cols) log[[col]][graded_tie] <- NA
+  log
+}
+
 #' Recover missing completed games via honest walk-forward backfill
 #'
 #' Single unified recovery path for finished games with no pre-game forecast.
@@ -797,10 +822,10 @@ run_prediction_accuracy_logger <- function(
             h_sc <- as.integer(sch_lookup$home_score[sch_idx])
             a_sc <- as.integer(sch_lookup$away_score[sch_idx])
             act_m <- as.numeric(h_sc - a_sc)
-            act_w <- if (act_m > 0) updated_log$home_team[r] else if (act_m < 0) updated_log$away_team[r] else "TIE"
-            h_won <- if (act_m > 0) 1.0 else if (act_m < 0) 0.0 else 0.5
-            pred_w <- updated_log$predicted_winner[r]
-            is_corr <- if (act_w == "TIE") FALSE else (pred_w == act_w)
+            # A tie has no winner and is ungraded: all three stay NA (NFL_analytics#460).
+            act_w <- if (act_m > 0) updated_log$home_team[r] else if (act_m < 0) updated_log$away_team[r] else NA_character_
+            h_won <- if (act_m > 0) 1.0 else if (act_m < 0) 0.0 else NA_real_
+            is_corr <- updated_log$predicted_winner[r] == act_w
             brier <- (h_won - updated_log$home_win_prob[r])^2
 
             updated_log$home_score[r]         <- h_sc
@@ -830,7 +855,8 @@ run_prediction_accuracy_logger <- function(
   )
   n_backtest_added <- (if (!is.null(updated_log)) nrow(updated_log) else 0L) - prior_n
 
-  final_log <- updated_log
+  # 10.6 Ungrade ties stored before NFL_analytics#460.
+  final_log <- ungrade_stored_ties(updated_log)
 
   # Persist log to cache. Atomic and append-only (NFL_analytics#416): a failed
   # write leaves the old log byte-identical, and the write is refused if it

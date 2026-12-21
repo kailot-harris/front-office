@@ -142,8 +142,14 @@ test_that("export_web_datasets attaches classification only inside genuine_prega
   gen_cls <- parsed$genuine_pregame$classification
   bt_cls <- parsed$historical_backtest$classification
 
-  expect_equal(gen_cls$games + gen_cls$excluded, parsed$genuine_pregame$n_games)
-  expect_equal(bt_cls$games + bt_cls$excluded, parsed$historical_backtest$n_games)
+  # n_games counts graded games; the tie b1 is only in classification$excluded (#460).
+  expect_equal(gen_cls$games, parsed$genuine_pregame$n_games)
+  expect_equal(bt_cls$games, parsed$historical_backtest$n_games)
+  expect_equal(parsed$historical_backtest$n_games, 2L)
+  expect_equal(parsed$historical_backtest$accuracy, 100)
+  expect_equal(parsed$historical_backtest$brier, 0.065)
+  expect_equal(parsed$historical_backtest$logloss, 0.2899)
+  expect_equal(round(bt_cls$metrics$accuracy * 100, 1), parsed$historical_backtest$accuracy)
   expect_equal(gen_cls$excluded, 0L)
   expect_equal(bt_cls$excluded, 1L)
   expect_equal(round(gen_cls$metrics$accuracy * 100, 1), parsed$genuine_pregame$accuracy)
@@ -168,7 +174,42 @@ test_that("export_web_datasets attaches classification only inside genuine_prega
   expect_null(empty_parsed$historical_backtest$classification$metrics$precision)
 })
 
-test_that("fixture prediction_accuracy_log reconciles games + excluded == n_games across tie", {
+test_that("a tied genuine forecast is ungraded in the exporter, whatever the log stored for it (#460)", {
+  tmp_dir <- tempfile("nfl_cls_tie_")
+  dir.create(tmp_dir, recursive = TRUE)
+  on.exit(unlink(tmp_dir, recursive = TRUE), add = TRUE)
+  exp_env <- .load_exporter_env(tmp_dir)
+
+  row <- function(id, p, hs, as_, ok, brier) data.frame(
+    game_id = id, week = 15L, home_team = "PIT", away_team = "BAL", log_source = "LOGGED_PREGAME",
+    home_win_prob = p, home_score = hs, away_score = as_, prediction_correct = ok,
+    brier_score = brier, stringsAsFactors = FALSE)
+  played <- rbind(row("a", 0.7, 24L, 10L, TRUE, 0.09), row("b", 0.6, 10L, 24L, FALSE, 0.36))
+  without <- exp_env$build_prediction_track_record_blocks(played)$genuine_pregame
+  for (tie in list(row("t", 0.656, 13L, 13L, NA, NA_real_), row("t", 0.656, 13L, 13L, FALSE, 0.0243))) {
+    with_tie <- exp_env$build_prediction_track_record_blocks(rbind(played, tie))$genuine_pregame
+    f <- c("n_games", "accuracy", "brier", "logloss")
+    expect_equal(with_tie[f], without[f])
+    expect_equal(with_tie$n_games, 2L)
+    expect_equal(with_tie$classification$excluded, 1L)
+  }
+  # Only a tie so far: no graded games, metrics null, the tie still counted.
+  only <- exp_env$build_prediction_track_record_blocks(row("t", 0.656, 13L, 13L, NA, NA_real_))$genuine_pregame
+  expect_equal(only$n_games, 0L)
+  expect_null(only$accuracy)
+  expect_equal(only$classification$excluded, 1L)
+
+  g <- exp_env$grade_matchup_result
+  expect_null(g(13L, 13L, "Pittsburgh Steelers", "Baltimore Ravens", 5.1, "Pittsburgh Steelers")$actual_winner)
+  expect_null(g(13L, 13L, "Pittsburgh Steelers", "Baltimore Ravens", 5.1, "Pittsburgh Steelers")$prediction_correct)
+  # A missing score is ungraded, not an error.
+  expect_equal(g(NA_integer_, 13L, "H", "A", 5.1, "H"), list(actual_winner = NULL, prediction_correct = NULL))
+  expect_equal(g(20L, 13L, "H", "A", 5.1, "H"), list(actual_winner = "H", prediction_correct = TRUE))
+  expect_equal(g(13L, 20L, "H", "A", 5.1, "H"), list(actual_winner = "A", prediction_correct = FALSE))
+  expect_equal(g(13L, 20L, "H", "A", NULL, "A"), list(actual_winner = "A", prediction_correct = TRUE))
+})
+
+test_that("fixture prediction_accuracy_log grades every game but the tie", {
   fixture_rds <- file.path(.repo_root, "tests/fixtures/prediction_accuracy_log_fixture.rds")
   skip_if_not(file.exists(fixture_rds), "prediction_accuracy_log_fixture.rds not present")
 
@@ -184,10 +225,10 @@ test_that("fixture prediction_accuracy_log reconciles games + excluded == n_game
   expect_equal(blocks$genuine_pregame$classification$games, 0L)
 
   bt <- blocks$historical_backtest
-  expect_equal(bt$n_games, 149L)
+  expect_equal(bt$n_games, 148L)
   expect_equal(bt$classification$games, 148L)
   expect_equal(bt$classification$excluded, 1L)
-  expect_equal(bt$classification$games + bt$classification$excluded, bt$n_games)
+  expect_equal(bt$classification$games, bt$n_games)
   expect_equal(
     col(bt$classification$breakdowns$period, "label"),
     sprintf("Week %d", 1:10)

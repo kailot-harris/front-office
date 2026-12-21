@@ -1010,6 +1010,89 @@ test_that("PAL-6 Game completion updates result fields while preserving pregame 
 })
 
 # ------------------------------------------------------------------------------
+# Test 6b: A tied game is ungraded (NFL_analytics#460)
+# ------------------------------------------------------------------------------
+test_that("PAL-6b A tie is ungraded, and ties stored with a grade are corrected once", {
+  temp_dir <- tempfile("test_pred_logger_tie_")
+  dir.create(temp_dir, recursive = TRUE)
+  on.exit(unlink(temp_dir, recursive = TRUE), add = TRUE)
+  p <- function(f) file.path(temp_dir, f)
+  result_cols <- c("actual_winner", "prediction_correct", "brier_score")
+
+  # Three real log rows: the week 5 tie, stored as "Tie" / TRUE; a decided game; and a third
+  # made into a logged forecast that has not been played yet.
+  log0 <- readRDS(file.path(root_dir, "tests", "fixtures", "prediction_accuracy_log_fixture.rds"))
+  stored_tie <- log0[log0$game_id == "2026_05_NYG_WAS", ]
+  decided <- log0[which(log0$home_score != log0$away_score)[1:2], ]
+  expect_equal(stored_tie$home_score, stored_tie$away_score)
+  expect_true(all(!is.na(stored_tie[result_cols])))
+  pending <- decided[2, ]
+  pending$log_source <- "LOGGED_PREGAME"
+  pending[c("home_score", "away_score")] <- NA_integer_
+  pending[c("actual_margin", "brier_score")] <- NA_real_
+  pending$actual_winner <- NA_character_
+  pending$prediction_correct <- NA
+  before <- rbind(stored_tie, decided[1, ], pending)
+  saveRDS(before, p("log.rds"))
+
+  sch <- before[c("game_id", "season", "week", "gameday", "weekday", "gametime", "home_team", "away_team", "location")]
+  sch$home_score <- c(27L, before$home_score[2], 13L)
+  sch$away_score <- c(27L, before$away_score[2], 13L)
+  saveRDS(sch, p("sch.rds"))
+  saveRDS(data.frame(), p("pm.rds"))
+  run <- function() run_prediction_accuracy_logger(
+    log_path = p("log.rds"), schedules_path = p("sch.rds"), projected_matchups_path = p("pm.rds"),
+    team_ratings_path = p("none.rds"), epa_path = p("none.rds"), fatigue_path = p("none.rds"),
+    qb_lookup = list(),
+    ridge_coefs = list(ridge_b_intercept = 2.24, ridge_b_raw = 0.19, ridge_b_prior = 0.09,
+                       ridge_b_raw_gp = 0.01, ridge_b_prior_gp = 0.0003),
+    as_of = as.POSIXct("2026-12-21 04:15:00", tz = "America/New_York"))
+  run()
+  after <- readRDS(p("log.rds"))
+  after <- after[match(before$game_id, after$game_id), ]
+
+  new_tie <- after$home_score[3] == 13L && after$away_score[3] == 13L && after$actual_margin[3] == 0 &&
+    all(is.na(after[3, result_cols]))
+  ok("PAL-6b-1 a newly finished tie gets its scores but no winner, grade or Brier score", new_tie)
+  expect_true(new_tie)
+
+  old_tie <- after$home_score[1] == 27L && after$actual_margin[1] == 0 && all(is.na(after[1, result_cols]))
+  ok("PAL-6b-2 a tie stored with a grade is ungraded, scores kept", old_tie)
+  expect_true(old_tie)
+
+  forecast_cols <- setdiff(names(before), c(result_cols, "home_score", "away_score", "actual_margin"))
+  same <- isTRUE(all.equal(after[forecast_cols], before[forecast_cols], check.attributes = FALSE)) &&
+    isTRUE(all.equal(after[2, result_cols], before[2, result_cols], check.attributes = FALSE))
+  ok("PAL-6b-3 forecast columns and decided games are unchanged", same)
+  expect_true(same)
+
+  run()
+  again <- readRDS(p("log.rds"))
+  idem <- isTRUE(all.equal(again[match(before$game_id, again$game_id), ], after, check.attributes = FALSE))
+  ok("PAL-6b-4 a second run changes nothing", idem)
+  expect_true(idem)
+
+  # A log without one of the grade columns still has its ties ungraded in the others.
+  partial <- ungrade_stored_ties(before[setdiff(names(before), "brier_score")])
+  part_ok <- is.na(partial$actual_winner[1]) && is.na(partial$prediction_correct[1]) &&
+    !"brier_score" %in% names(partial) && identical(partial$actual_winner[2], before$actual_winner[2])
+  ok("PAL-6b-6 a missing grade column does not stop the others being cleared", part_ok)
+  expect_true(part_ok)
+
+  # The walk-forward backfill leaves a tie ungraded too.
+  bf <- compute_walkforward_backfill(
+    sch = sch[1, ], epa = file.path(root_dir, "tests", "fixtures", "team_epa_metrics_fixture.rds"),
+    season = 2026L,
+    ridge_coefs = list(ridge_b_intercept = 2.24, ridge_b_raw = 0.19, ridge_b_prior = 0.09,
+                       ridge_b_raw_gp = 0.01, ridge_b_prior_gp = 0.0003),
+    qb_starter_table = data.frame(season = integer(0), week = integer(0), team = character(0),
+                                  gsis_id = character(0), stringsAsFactors = FALSE))
+  bf_tie <- nrow(bf) == 1L && bf$home_score == 27L && all(is.na(bf[result_cols]))
+  ok("PAL-6b-5 a backfilled tie has no winner, grade or Brier score", bf_tie)
+  expect_true(bf_tie)
+})
+
+# ------------------------------------------------------------------------------
 # Test 7: Production cache end-to-end run verification
 # ------------------------------------------------------------------------------
 test_that("PAL-7 Logger runs against real repository cache and verifies waterfall sum <= 0.02", {

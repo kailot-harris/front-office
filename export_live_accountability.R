@@ -30,7 +30,8 @@ if (!exists("LIVE_ACCOUNTABILITY_START_DATE") || !exists("WEB_JSON_LIVE_ACCOUNTA
 
 # The logged, completed, in-window rows of the prediction log, oldest first.
 # A row is gradable only with both a prediction and a result: predicted_winner comes from the
-# logged forecast, actual_winner only exists once the game finished.
+# logged forecast, actual_winner only exists once the game finished with a winner (a tie has
+# none and is ungraded, NFL_analytics#460).
 lac_gradable_rows <- function(log, since = LIVE_ACCOUNTABILITY_START_DATE) {
   need <- c("game_id", "gameday", "home_team", "away_team", "log_source",
             "predicted_winner", "home_win_prob", "actual_winner", "prediction_correct")
@@ -40,7 +41,8 @@ lac_gradable_rows <- function(log, since = LIVE_ACCOUNTABILITY_START_DATE) {
                          paste(miss, collapse = ", "))
   keep <- !is.na(log$log_source) & log$log_source == "LOGGED_PREGAME" &
     !is.na(log$predicted_winner) & nzchar(as.character(log$predicted_winner)) &
-    !is.na(log$actual_winner) & nzchar(as.character(log$actual_winner)) &
+    !is.na(log$actual_winner) &
+    (log$actual_winner == log$home_team | log$actual_winner == log$away_team) &
     !is.na(log$home_win_prob) &
     !is.na(log$gameday) & as.character(log$gameday) >= since
   rows <- log[keep, need, drop = FALSE]

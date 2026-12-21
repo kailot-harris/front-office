@@ -14,6 +14,7 @@ import { describe, expect, it } from 'vitest';
 import fs from 'fs';
 import path from 'path';
 import { DATASET_FILES, REPO_WEB_ROOT, loadRaw, matchups, media, qbs, standings, teamEpa } from '../helpers/datasets';
+import { refreshStateAllowed } from '../helpers/refreshState';
 
 const TYPES_SRC = fs.readFileSync(path.join(REPO_WEB_ROOT, 'lib', 'types.ts'), 'utf-8');
 
@@ -63,8 +64,10 @@ describe('lib/types.ts optional fields reflect real optionality', () => {
   it('MatchupGame completion fields travel together', () => {
     // A game is either fully graded (both scores + winner + correctness) or
     // carries none of them. A half-populated row would make MatchupCard render
-    // a score box with a blank in it.
+    // a score box with a blank in it. A tie carries both scores and nothing else;
+    // the next test pins that.
     const broken = matchups().matchups.filter((m) => {
+      if (m.is_completed && m.home_score != null && m.home_score === m.away_score) return false;
       const graded = [m.home_score, m.away_score, m.actual_winner, m.prediction_correct];
       const present = graded.filter((k) => k !== undefined && k !== null).length;
       return present !== 0 && present !== graded.length;
@@ -73,6 +76,19 @@ describe('lib/types.ts optional fields reflect real optionality', () => {
       broken.map((m) => m.game_id),
       'these games are partially graded — MatchupCard would render blank scores',
     ).toEqual([]);
+  });
+
+  it('a tied game is ungraded: no winner and no correctness (NFL_analytics#460)', () => {
+    // The committed payload still grades the week 5 tie until the first full publish after
+    // that fix, so CI excuses that one row. The publish gate never sets the allowance.
+    // Delete the exception once a rebuilt payload is on main.
+    const excused = (id: string) => refreshStateAllowed() && id === '2026_05_NYG_WAS';
+    const graded = matchups().matchups
+      .filter((m) => m.is_completed && m.home_score != null && m.home_score === m.away_score)
+      .filter((m) => (m.actual_winner ?? null) !== null || (m.prediction_correct ?? null) !== null)
+      .map((m) => m.game_id)
+      .filter((id) => !excused(id));
+    expect(graded, 'ties published with a winner or a grade').toEqual([]);
   });
 
   it('is_completed agrees with whether the score fields are populated', () => {

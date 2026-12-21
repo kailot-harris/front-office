@@ -295,10 +295,10 @@ compute_walkforward_backfill <- function(
     stop(sprintf("Points waterfall rounding step exceeds tolerance: max divergence = %.6f > 0.02", max_rounding))
   }
 
-  # 9. Realized game results & grading matching grade_walkforward_games
+  # 9. Realized game results & grading. A tie has no winner and is ungraded (NFL_analytics#460).
   act_margin <- target_games$home_score - target_games$away_score
-  home_win <- as.integer(target_games$home_score > target_games$away_score)
-  act_winner <- ifelse(act_margin > 0, target_games$home_team, ifelse(act_margin < 0, target_games$away_team, "Tie"))
+  home_win <- ifelse(act_margin == 0, NA_integer_, as.integer(act_margin > 0))
+  act_winner <- ifelse(act_margin > 0, target_games$home_team, ifelse(act_margin < 0, target_games$away_team, NA_character_))
   pred_winner <- ifelse(target_games$projected_margin >= 0, target_games$home_team, target_games$away_team)
   is_correct <- (target_games$home_win_prob > 0.5) == (home_win == 1L)
   brier <- (target_games$home_win_prob - home_win)^2
