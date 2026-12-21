@@ -1,30 +1,17 @@
 # Run this repo's own R test scripts and aggregate the results.
 #
 # Shaped after NBA Analytics/.github/scripts/run-tests.R -- one process per file,
-# so one file's global state cannot leak into the next -- but it CANNOT be that
-# file verbatim, for two reasons:
+# so one file's global state cannot leak into the next. The files are standalone
+# scripts or testthat files, run by path.
 #
-#   1. There is no testthat suite here. `tests/testthat/` does not exist and
-#      there is not one `test_that()` call in the repo. The tests are 7
-#      standalone scripts under tools/, each printing its own [PASS]/[FAIL]
-#      lines and exiting non-zero on failure. They are run by path.
-#
-#   2. Three of those 7 cannot run as a gate on a hosted runner. Running them anyway
-#      would produce a permanently red gate, which is a gate everybody learns
-#      to ignore. They are listed below with a reason each, and the list is
-#      enforced: an unclassified tools/test_*.R fails this script rather than
-#      being silently skipped.
-#
-# Counting note for anyone reconciling this against the planning docs: the
-# "14 files / 17 assertions" figure in NEXT_AGENT_PRIORITIES_20261026.md came
-# from grepping `test_that(`, of which this repo has ZERO. The real assertion
-# count is whatever the scripts' own [PASS]/[FAIL] lines report, which this
-# script totals.
+# Every test_*.R in the repo is either run or listed in SKIP with a reason
+# (test-classification.R); a new one that is in neither fails this script.
+# A run file also fails if it prints a failure, asserts nothing, or changes a
+# repo file (runner-rules.R).
 
 # ------------------------------------------------------------------ policy ---
 
-# Runs on a hosted Ubuntu runner. Verified green locally on main @ 8a98d89,
-# 2026-10-26, each in a clean process: 74 assertions across the four.
+# Runs on the CI runner (Linux; vars.CI_RUNNER or ubuntu-latest).
 RUN <- c(
   "tools/test_pure_functions.R",
   "tools/test_phase4_foundation.R",
@@ -33,10 +20,8 @@ RUN <- c(
   "tests/unit/test_schedule_completed_reconcile.R"
 )
 
-# Scripts under tests/ that run on a hosted runner too. Listed by path, not
-# globbed: most of tests/unit/ uses testthat, which is not in
-# .github/r-dependencies.txt. These are base R + jsonlite, print the same
-# [PASS]/[FAIL] lines and exit non-zero on failure. Each must exist on disk.
+# Scripts under tests/ and elsewhere that run too. Listed by path, not globbed.
+# Each must exist on disk.
 #   WNBA#250: off-season lifecycle scoping of publish_web.R F/I + assertion L,
 #             and tools/freeze_season.R freeze/thaw.
 #   Publish push step: fetch, rebase onto origin, retry once (throwaway git repos).
@@ -77,7 +62,41 @@ RUN_TESTS_DIR <- c(
   "tests/test_coaching_challenge.R",       # WNBA#407: no filled-in challenge rate on the coaching page
   # WNBA#405: as-of backtest look-ahead proofs and rolling window fixture (synthetic, no cache).
   "tests/unit/test_asof_rating_snapshot.R",
-  "tests/unit/test_rolling_margin_window.R"
+  "tests/unit/test_rolling_margin_window.R",
+  # WNBA#412: files that were in neither list. Temp-folder or fixture based, no
+  # network call. Production scripts with a command-line entry point are loaded
+  # with tests/helpers/source_without_entry.R.
+  "tests/test_axis_breaks.R",
+  "tests/test_gif_duration.R",
+  "tests/test_media_generated_at.R",        # throwaway git repos
+  "tests/test_player_leaders.R",
+  "tests/test_playoff_team_standard_scores.R",
+  "tests/test_readable_team_color.R",
+  "tests/test_render_weekly_gifs.R",        # spawns throwaway child scripts, incl. one that hangs on purpose (~10 s)
+  "tests/test_visual_media_index.R",        # throwaway git repos
+  "tests/test_web_deps_guard.R",            # fake installer, no npm
+  "tests/unit/test_classification_metrics.R",
+  "tests/unit/test_data_manifest_and_lag_gate.R",
+  "tests/unit/test_diagnostics_no_placeholders.R",
+  "tests/unit/test_finals_backtest_stage.R", # parses run_full_pipeline.R; one child Rscript probe, stages never run
+  "tests/unit/test_forecast_ledger.R",
+  "tests/unit/test_ingest_freshness.R",
+  "tests/unit/test_landing_digest.R",
+  "tests/unit/test_offseason_dag_end_to_end.R", # the git show checks skip on a shallow clone
+  "tests/unit/test_offseason_edition_cadence.R",
+  "tests/unit/test_offseason_ingestion.R",
+  "tests/unit/test_offseason_memo_milestones_encoding.R",
+  "tests/unit/test_offseason_memo_render.R",
+  "tests/unit/test_offseason_milestone_status.R",
+  "tests/unit/test_offseason_preseason_trigger.R",
+  "tests/unit/test_offseason_reconciliation.R",
+  "tests/unit/test_offseason_sentiment_pulse.R", # needs udpipe, sentimentr, lexicon and data/udpipe/
+  "tools/offseason/test_regex_extraction.R",
+  "tests/unit/test_pipeline_stage_registry.R",
+  "tests/unit/test_wire_items_schema.R",
+  "tests/unit/test_wnba_cache_refresh.R",   # engines loaded with their auto-run footer cut off; sandboxed caches
+  # The rule itself (.github/scripts/test-classification.R).
+  "tests/test_run_tests_classification.R"
 )
 
 # Deliberately not run, and why. Every entry here is a measured reason, not a
@@ -85,6 +104,8 @@ RUN_TESTS_DIR <- c(
 # test_phase4_props.R, test_phase4_wave4_verification.R) were deleted with the
 # odds and market wiring (WNBA#290-#292); they tested engines that no longer exist.
 SKIP <- c(
+  "tests/test_gallery_viz.R" =
+    "runs every real gallery chart script, which reads cache/ and deletes and rewrites cache/*.gif and *.png (a cache rebuild)",
   "tools/test_phase4_cleanup.R" =
     "spawns tools/ml_cv_benchmark.R, a full cross-validation run",
   "tools/test_db_embeddings.R" =
@@ -95,37 +116,36 @@ SKIP <- c(
 
 # ------------------------------------------------------------------- guard ---
 
-# Sys.glob, not `find` or git ls-files + a filter: tools/ cannot contain the
-# 64 vendored third-party suites under renv/library/ or the agent worktree
-# copies under .claude/, so the exclusion the brief asks for is structural
-# here rather than a pattern someone has to remember to maintain.
-present <- sort(c(Sys.glob(file.path("tools", "test_*.R")),
-                  Sys.glob(file.path("tests", "unit", "test_schedule_completed_reconcile.R"))))
+# The rules live in their own files so a test can exercise them.
+source(".github/scripts/test-classification.R")
+source(".github/scripts/runner-rules.R")
+if (requireNamespace("testthat", quietly = TRUE)) {
+  too_old <- testthat_problem(as.character(utils::packageVersion("testthat")))
+  if (!is.null(too_old)) stop(too_old)
+}
+present <- list_test_files(".")
 
 if (length(present) == 0L) {
-  stop("No tools/test_*.R found - is this running from the repository root?")
+  stop("No test files found - is this running from the repository root?")
 }
 
-classified <- c(RUN, names(SKIP))
-unclassified <- setdiff(present, classified)
-vanished     <- setdiff(classified, present)
+cls <- check_test_classification(present, c(RUN, RUN_TESTS_DIR), names(SKIP))
 
-if (length(unclassified)) {
+if (length(cls$unclassified)) {
   stop(sprintf(
     paste("These test files are new and not classified in .github/scripts/run-tests.R:\n  %s\n",
-          "Add each to RUN (if it is safe on a hosted runner) or to SKIP with a reason.",
+          "Add each to RUN / RUN_TESTS_DIR (if it is safe on a hosted runner) or to SKIP with a reason.",
           "Failing here is deliberate: a new test that silently never runs is worse",
           "than no test."),
-    paste(unclassified, collapse = "\n  ")))
+    paste(cls$unclassified, collapse = "\n  ")))
 }
-if (length(vanished)) {
+if (length(cls$vanished)) {
   stop(sprintf("Classified but missing from disk - remove from this script:\n  %s",
-               paste(vanished, collapse = "\n  ")))
+               paste(cls$vanished, collapse = "\n  ")))
 }
-missing_tests_dir <- RUN_TESTS_DIR[!file.exists(RUN_TESTS_DIR)]
-if (length(missing_tests_dir)) {
-  stop(sprintf("RUN_TESTS_DIR lists files missing from disk:\n  %s",
-               paste(missing_tests_dir, collapse = "\n  ")))
+if (length(cls$duplicated)) {
+  stop(sprintf("Classified more than once (or in both RUN and SKIP):\n  %s",
+               paste(cls$duplicated, collapse = "\n  ")))
 }
 RUN <- c(RUN, RUN_TESTS_DIR)
 
@@ -139,7 +159,10 @@ dir.create("logs", showWarnings = FALSE)
 
 rscript <- file.path(R.home("bin"), "Rscript")
 results <- data.frame(file = RUN, status = NA_integer_, pass = NA_integer_,
-                      fail = NA_integer_, stringsAsFactors = FALSE)
+                      fail = NA_integer_, skip = NA_integer_, problem = "",
+                      stringsAsFactors = FALSE)
+
+tree <- snapshot_tree(".")
 
 for (i in seq_along(RUN)) {
   f <- RUN[[i]]
@@ -149,25 +172,32 @@ for (i in seq_along(RUN)) {
   cat(paste(out, collapse = "\n"), "\n")
 
   results$status[[i]] <- if (is.null(st)) 0L else as.integer(st)
-  # The scripts do not share a harness, but they do share the [PASS]/[FAIL]
-  # line prefix, which is the only assertion signal there is to count.
-  results$pass[[i]] <- sum(grepl("[PASS]", out, fixed = TRUE))
-  results$fail[[i]] <- sum(grepl("[FAIL]", out, fixed = TRUE))
+  n <- count_results(out)
+  results$pass[[i]] <- n[["pass"]]
+  results$fail[[i]] <- n[["fail"]]
+  results$skip[[i]] <- n[["skip"]]
+  after <- snapshot_tree(".")
+  problem <- file_problem(results$status[[i]], n[["pass"]], n[["fail"]], changed_paths(tree, after))
+  tree <- after
+  if (!is.null(problem)) {
+    results$problem[[i]] <- problem
+    cat(sprintf(">>> %s FAILS: %s\n", f, problem))
+  }
 }
 
-failed <- results[results$status != 0L, , drop = FALSE]
+failed <- results[nzchar(results$problem), , drop = FALSE]
 
 lines <- c(
   sprintf("### R tests: %d of %d file(s) run, %d assertion(s) passed, %d failed, %d file-level failure(s)",
-          nrow(results), length(present) + length(RUN_TESTS_DIR), sum(results$pass), sum(results$fail), nrow(failed)),
+          nrow(results), length(present), sum(results$pass), sum(results$fail), nrow(failed)),
   "",
-  "| test file | exit code | [PASS] | [FAIL] |",
-  "| --- | --- | --- | --- |",
-  sprintf("| `%s` | %s | %d | %d |", results$file,
-          ifelse(results$status == 0L, "0 (pass)", paste0(results$status, " (fail)")),
-          results$pass, results$fail),
+  "| test file | result | passed | failed | skipped blocks |",
+  "| --- | --- | --- | --- | --- |",
+  sprintf("| `%s` | %s | %d | %d | %d |", results$file,
+          ifelse(nzchar(results$problem), paste("FAIL:", results$problem), "pass"),
+          results$pass, results$fail, results$skip),
   "",
-  sprintf("%d file(s) are deliberately not run on a hosted runner:", length(SKIP)),
+  sprintf("%d file(s) are deliberately not run:", length(SKIP)),
   "",
   "| test file | why not |",
   "| --- | --- |",

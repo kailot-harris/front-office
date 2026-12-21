@@ -31,6 +31,10 @@
 #   ranger      originally pulled in by the retired odds engine (removed,
 #               WNBA#291); no current user found, left in place so this
 #               change does not churn the CI library cache
+#   testthat    the testthat files in tests/ and tests/unit/ added to the runner in WNBA#412
+#               (it is not part of tidyverse)
+#   udpipe, sentimentr, lexicon  tools/offseason/sentiment_pulse.R; its test loads the
+#               model tracked under data/udpipe/ (WNBA#412)
 #   processx    render_weekly_gifs.R (runs each GIF script, kills its process tree on timeout)
 #
 # bcrypt, RSQLite and sys were removed with the control panel login (now in
@@ -46,3 +50,7 @@ httr
 jsonlite
 ranger
 processx
+testthat
+udpipe
+sentimentr
+lexicon

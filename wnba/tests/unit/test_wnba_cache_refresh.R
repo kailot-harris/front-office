@@ -71,8 +71,8 @@ load_engine_isolated <- function(script_path, expected_tail_regex = NULL) {
   env
 }
 
-pbp_env <- load_engine_isolated("pbp_engine.R", expected_tail_regex = "^if \\(!interactive\\(\\)\\)")
-rapm_env <- load_engine_isolated("rapm_engine.R", expected_tail_regex = "^if \\(!interactive\\(\\)\\)")
+pbp_env <- load_engine_isolated("pbp_engine.R", expected_tail_regex = "^if \\(!interactive\\(\\)")
+rapm_env <- load_engine_isolated("rapm_engine.R", expected_tail_regex = "^if \\(!interactive\\(\\)")
 sq_env <- load_engine_isolated("shot_quality_engine.R", expected_tail_regex = "^invisible\\(generate_team_shot_profiles\\(\\)\\)")
 pm_env <- load_engine_isolated("player_metrics.R", expected_tail_regex = NULL)
 

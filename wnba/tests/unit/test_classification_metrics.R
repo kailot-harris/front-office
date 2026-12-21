@@ -369,6 +369,8 @@ test_that("build_matchups_dataset attaches classification to each week and summa
   mu_env$MATCHUPS_RATINGS <- file.path(tmp_dir, "ratings.rds")
   mu_env$CACHE_MATCHUPS <- file.path(tmp_dir, "matchups_cache.rds")
   mu_env$WEB_JSON_MATCHUPS_SLATES <- file.path(tmp_dir, "matchups_slates.json")
+  # Without this the build overwrites the tracked web/public/data/forecast_factors.json with fixture rows (WNBA#412).
+  mu_env$WEB_JSON_FORECAST_FACTORS <- file.path(tmp_dir, "forecast_factors.json")
 
   capture.output(mu_env$build_matchups_dataset())
 

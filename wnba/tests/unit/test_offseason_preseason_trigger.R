@@ -38,7 +38,10 @@ suppressPackageStartupMessages({
 })
 
 # Source the preseason trigger module
-source(file.path("tools", "offseason", "check_preseason_trigger.R"))
+source(file.path("tests", "helpers", "source_without_entry.R"))
+# Production script with a live entry point: load its functions only.
+entry_output <- capture.output(source_without_entry(file.path("tools", "offseason", "check_preseason_trigger.R")))
+stopifnot("sourcing the trigger ran its entry point" = length(entry_output) == 0L)
 
 test_franchises <- c("ATL", "CHI", "CON", "DAL", "GS", "IND", "LV", "LA", "MIN", "NY", "PHX", "POR", "SEA", "TOR", "WSH")
 
