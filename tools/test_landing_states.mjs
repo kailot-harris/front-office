@@ -195,7 +195,7 @@ test('the digest names its sources beside the freshness chips (front-office#267,
   try {
     const line = page.getByTestId('dg-sources');
     assert.ok(await line.isVisible());
-    assert.match(await line.innerText(), /^Source: nflverse \(NFL\), ESPN via hoopR \(NBA\), ESPN via wehoop \(WNBA\), MLB Stats API and FanGraphs \(MLB\)\. Live scores: ESPN\.$/);
+    assert.match(await line.innerText(), /^Source: nflverse \(NFL\), ESPN via hoopR \(NBA\) and wehoop \(WNBA\), both SportsDataverse, CC BY 4\.0; MLB Stats API and FanGraphs \(MLB\)\. Live scores: ESPN\.$/);
     assert.deepEqual(errors, []);
   } finally { await context.close(); }
 });
