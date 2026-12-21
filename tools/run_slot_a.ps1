@@ -32,7 +32,14 @@
            - a non-zero exit code, with the first [ERROR] line as the reason.
       4. If any is found, posts "Front Office Slot A Daily Run Failed: <sport>"
          naming the sport, each failing assertion, and the log path.
-      5. Exits with the script's own exit code, so Task Scheduler's Last Run
+      5. NBA only: if the run says games today have no logged forecast, or the
+         step that logs forecasts failed, posts "Front Office Slot A Forecasts
+         Not Logged: nba" with the count and the reason (NBA_analytics#600;
+         owner decision 2026-12-21). It is a separate alert because the run
+         itself is healthy: exit code and slot guard are as for a good run.
+         When the run also failed, the lines go into the one failure alert.
+         A run that never starts prints nothing, so it raises nothing here.
+      6. Exits with the script's own exit code, so Task Scheduler's Last Run
          Result means what it meant before.
 
     Slot marker. The script it starts sees FRONT_OFFICE_SLOT=A, for that child
@@ -215,6 +222,33 @@ function Get-SlotAFailures {
     return $out.ToArray()
 }
 
+function Get-MissedForecasts {
+    <#
+        What NBA's morning run says about games it logged no forecast for, from
+        the log text it appended. Empty for a day with nothing missed. Matches
+        only the lines about forecasts from prediction_accuracy_logger.R
+        (NBA_analytics#600):
+          >>> [WARN] prediction_accuracy_logger.R: 2 game(s) today without a logged forecast: <reason>
+          >>> [FAILED] prediction_accuracy_logger.R: <error>
+        The publish gate prints the first line again in its own report, so
+        repeats are dropped. Pure: no I/O.
+    #>
+    param([AllowEmptyString()] [string] $LogText)
+    $out = New-Object System.Collections.Generic.List[string]
+    foreach ($l in @($LogText -split "`r?`n")) {
+        $text = ''
+        if ($l -match '>>> \[WARN\] prediction_accuracy_logger\.R: (.+ without a logged forecast: .+?)\s*$') {
+            $text = "nba $($Matches[1])"
+        }
+        elseif ($l -match '>>> \[FAILED\] prediction_accuracy_logger\.R: (.+?)\s*$') {
+            $text = "nba the step that logs forecasts failed: $($Matches[1])"
+        }
+        if ($text.Length -gt 240) { $text = $text.Substring(0, 237) + '...' }
+        if ($text -and -not $out.Contains($text)) { $out.Add($text) }
+    }
+    return $out.ToArray()
+}
+
 function Invoke-SlotA {
     $cfg = $SLOT_A[$script:A.Sport]
     $sportDir = Join-Path $WORKSPACE_ROOT $cfg.Dir
@@ -257,16 +291,24 @@ function Invoke-SlotA {
     $text = ''
     foreach ($l in $logs) { $text += (Read-LogSince $l $offsets[$l]) + "`n" }
     $failures = @(Get-SlotAFailures -Sport $script:A.Sport -LogText $text -ExitCode $rc)
+    $missed = @()
+    if ($script:A.Sport -eq 'nba') { $missed = @(Get-MissedForecasts -LogText $text) }
+    $logNote = ($logs -join '; ')
+    if ($script:CurrentLogFileName) { $logNote += "; wrapper: $script:CurrentLogFileName" }
 
     if ($failures.Count -gt 0) {
+        $failures += $missed
         foreach ($f in $failures) { Write-Step "  FAILED: $f" }
-        $logNote = ($logs -join '; ')
-        if ($script:CurrentLogFileName) { $logNote += "; wrapper: $script:CurrentLogFileName" }
         Send-SlotFailureAlert -Slot 'A' -Title "Front Office Slot A Daily Run Failed: $($script:A.Sport)" `
             -FailedSteps $failures -LogFileName $logNote -WhatIfOnly:$script:A.DryRun
     }
     else {
         Write-Step "  slot A $($script:A.Sport) healthy: no failed assertion, exit 0"
+        if ($missed.Count -gt 0) {
+            foreach ($m in $missed) { Write-Step "  NOT LOGGED: $m" }
+            Send-SlotFailureAlert -Slot 'A' -Title "Front Office Slot A Forecasts Not Logged: $($script:A.Sport)" `
+                -FailedSteps $missed -LogFileName $logNote -WhatIfOnly:$script:A.DryRun
+        }
         if (-not $script:A.DryRun -and $rc -eq 0) {
             Set-SlotGuardStamp -Root $WORKSPACE_ROOT -Key $guardKey -LogName $script:CurrentLogFileName
         }
