@@ -25,7 +25,7 @@ export default function DiagnosticsPage() {
                 <span className="text-accent-400">WNBA</span> Modeling Analysis & Diagnostics
               </span>
             </h1>
-            <DataStamp generatedAt={getPayloadGeneratedAt('projections_diagnostics.json')} source="ESPN game results via wehoop" />
+            <DataStamp generatedAt={getPayloadGeneratedAt('projections_diagnostics.json')} source="ESPN game results via wehoop (SportsDataverse, CC BY 4.0)" />
             <p className="text-slate-400 text-sm mt-1">
               Empirical reliability curves, Brier score, accuracy drift over time, and residual distributions from historical evaluations.
             </p>

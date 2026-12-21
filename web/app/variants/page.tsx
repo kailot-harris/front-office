@@ -27,7 +27,7 @@ export default function VariantsPage() {
                 <span className="text-accent-400">WNBA</span> Model Variants Breakout
               </span>
             </h1>
-            <DataStamp generatedAt={getPayloadGeneratedAt('variant_comparison.json')} source="ESPN game results via wehoop" />
+            <DataStamp generatedAt={getPayloadGeneratedAt('variant_comparison.json')} source="ESPN game results via wehoop (SportsDataverse, CC BY 4.0)" />
             <p className="text-slate-400 text-sm mt-1">
               Each model in the blend, graded on the same games.{' '}
               <MethodologyLink href="/variants/methodology/" />

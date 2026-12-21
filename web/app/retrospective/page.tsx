@@ -17,7 +17,7 @@ export default function RetrospectivePage() {
       <RetrospectiveClient
         teams={teams}
         bracketData={bracketData}
-        dataStamp={<DataStamp generatedAt={getPayloadGeneratedAt('playoff_bracket_2026.json')} source="ESPN box scores via wehoop" />}
+        dataStamp={<DataStamp generatedAt={getPayloadGeneratedAt('playoff_bracket_2026.json')} source="ESPN box scores via wehoop (SportsDataverse, CC BY 4.0)" />}
       />
     </div>
   );

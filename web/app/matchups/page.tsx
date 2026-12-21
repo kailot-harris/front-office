@@ -82,7 +82,7 @@ export default async function MatchupsPage() {
         data={data}
         bracket={bracket}
         finals={finals}
-        dataStamp={<DataStamp generatedAt={data.generated_at} source="ESPN schedules and box scores via wehoop" />}
+        dataStamp={<DataStamp generatedAt={data.generated_at} source="ESPN schedules and box scores via wehoop (SportsDataverse, CC BY 4.0)" />}
       />
     </div>
   );

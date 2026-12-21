@@ -68,7 +68,7 @@ export default function CapSheetPage() {
           Page Archived Pending Live Data
         </div>
         <h1 className="text-3xl font-bold text-white tracking-tight">Payroll &amp; Cap</h1>
-        <DataStamp generatedAt={getPayloadGeneratedAt('cba_cap_sheet.json')} source="WNBA CBA cap rules; rosters from ESPN via wehoop" />
+        <DataStamp generatedAt={getPayloadGeneratedAt('cba_cap_sheet.json')} source="WNBA CBA cap rules; rosters from ESPN via wehoop (SportsDataverse, CC BY 4.0)" />
         <p className="text-slate-400 max-w-xl mx-auto text-sm leading-relaxed">
           This feature has been archived pending integration with official WNBA contract feeds and verified payroll databases. Previously published player salary draws have been retired (GitHub issues #128, #140, #141).
         </p>
