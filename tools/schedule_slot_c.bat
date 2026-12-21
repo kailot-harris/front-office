@@ -66,6 +66,20 @@ if "%MODE_LABEL%"=="" (
     exit /b 2
 )
 
+REM Rscript is resolved before the checkout guard: its stash step runs
+REM tools\guard_stash.R (NBA_analytics#582). Without Rscript the run stops here
+REM even on a clean tree: every later step needs it.
+where Rscript >nul 2>&1
+if %ERRORLEVEL% equ 0 (
+    set RSCRIPT=Rscript
+) else (
+    for /d %%i in ("C:\Program Files\R\R-*") do set RSCRIPT="%%i\bin\x64\Rscript.exe"
+)
+if not defined RSCRIPT (
+    echo [ERROR] schedule_slot_c.bat: no Rscript found on PATH or under "C:\Program Files\R". The checkout guard needs it. Slot C NOT run. >> "%LOG_FILE%"
+    exit /b 3
+)
+
 REM Checkout-safety guard (front-office#105): ensure clean main before writing.
 set GUARD_TMP=%PROJECT_DIR%\.slotc_guard.tmp
 for /f "delims=" %%B in ('git rev-parse --abbrev-ref HEAD 2^>^&1') do set PRE_BRANCH=%%B
@@ -74,11 +88,20 @@ set DIRTY=0
 for %%A in ("%GUARD_TMP%") do if %%~zA GTR 0 set DIRTY=1
 del "%GUARD_TMP%" >nul 2>&1
 
+REM Kept out of the block below: cmd /c returns 0 for an "exit /b 3" that has more
+REM commands after it in an enclosing block.
+if "%DIRTY%"=="1" if not exist "%PROJECT_DIR%\tools\guard_stash.R" (
+    echo [ERROR] schedule_slot_c.bat: "%PROJECT_DIR%\tools\guard_stash.R" does not exist, so the dirty tree cannot be stashed. Nothing was changed. Slot C NOT run. >> "%LOG_FILE%"
+    exit /b 3
+)
+
 if "%DIRTY%"=="1" (
-    echo [GUARD] Working tree is dirty on "%PRE_BRANCH%" - stashing before checkout. >> "%LOG_FILE%"
-    git stash push -u -m "schedule_slot_c.bat auto-stash %DATE% %TIME%" >> "%LOG_FILE%" 2>&1
-    if errorlevel 1 (
-        echo [ERROR] schedule_slot_c.bat: git stash failed. Slot C NOT run. >> "%LOG_FILE%"
+    echo [GUARD] Working tree is dirty on "%PRE_BRANCH%" - stashing before checkout. The guard_stash lines below say what the stash did. >> "%LOG_FILE%"
+    REM NBA_analytics#582: wraps `git stash push -u`; see schedule_daily.bat.
+    %RSCRIPT% --vanilla "%PROJECT_DIR%\tools\guard_stash.R" "schedule_slot_c.bat auto-stash %DATE% %TIME%" >> "%LOG_FILE%" 2>&1
+    set STASH_RC=!ERRORLEVEL!
+    if not "!STASH_RC!"=="0" (
+        echo [ERROR] schedule_slot_c.bat: the stash step FAILED with exit code !STASH_RC!. Any guard_stash lines above say what git changed and what was put back; with no "Running git stash push" line, git stash was not run. Slot C NOT run. >> "%LOG_FILE%"
         exit /b 3
     )
 )
@@ -89,17 +112,27 @@ if errorlevel 1 (
     exit /b 3
 )
 
+REM Re-check, as schedule_daily.bat does: git stash can exit 0 and still leave
+REM something behind, for example an untracked folder that is its own git repo.
+for /f "delims=" %%B in ('git rev-parse --abbrev-ref HEAD 2^>^&1') do set POST_BRANCH=%%B
+git status --porcelain -u > "%GUARD_TMP%" 2>&1
+set POST_DIRTY=0
+for %%A in ("%GUARD_TMP%") do if %%~zA GTR 0 set POST_DIRTY=1
+del "%GUARD_TMP%" >nul 2>&1
+
+if not "%POST_BRANCH%"=="main" (
+    echo [ERROR] schedule_slot_c.bat: checkout-safety guard FAILED. HEAD=%POST_BRANCH% expected=main after "git checkout main". Slot C NOT run. >> "%LOG_FILE%"
+    exit /b 3
+)
+if "%POST_DIRTY%"=="1" (
+    echo [ERROR] schedule_slot_c.bat: checkout-safety guard FAILED. Branch is main but the tree is still dirty after stash+checkout. Slot C NOT run. >> "%LOG_FILE%"
+    exit /b 3
+)
+
 call "%PROJECT_DIR%\tools\ff_main.bat" "%LOG_FILE%"
 if errorlevel 1 (
     echo [ERROR] schedule_slot_c.bat: main could not be fast-forwarded. Slot C NOT run. >> "%LOG_FILE%"
     exit /b 4
-)
-
-where Rscript >nul 2>&1
-if %ERRORLEVEL% equ 0 (
-    set RSCRIPT=Rscript
-) else (
-    for /d %%i in ("C:\Program Files\R\R-*") do set RSCRIPT="%%i\bin\x64\Rscript.exe"
 )
 
 set PUB_HEAD_BEFORE=

@@ -112,13 +112,14 @@ REM write into %PROJECT_DIR%, so this guard runs BEFORE either, every
 REM scheduled run, no exceptions.
 REM
 REM   1. If the tree is dirty (tracked OR untracked), `git stash -u`
-REM      it under a labelled message. NOTHING is discarded.
+REM      it under a labelled message, through tools\guard_stash.R, which
+REM      also restores untracked files after a partial stash (#582).
 REM   2. `git checkout main`.
 REM   3. Verify HEAD really is main AND the tree is clean. If either
 REM      check fails, STOP: do not run the pipeline against the wrong
 REM      branch or a tree this guard could not land cleanly. A stash
 REM      created in step 1 is left in `git stash list` for a human or
-REM      agent to inspect and `git stash pop` -- this script never
+REM      agent to inspect and `git stash apply <sha>` -- this script never
 REM      drops or clears a stash itself.
 REM
 REM This is the minimum-acceptable fix from issue #105 (stash + land
@@ -126,6 +127,20 @@ REM on main + fail loud), not the "dedicated worktree" best fix, which
 REM needs a second checkout and a Task Scheduler env var this script
 REM cannot provision or verify on its own.
 REM ------------------------------------------------------------------
+REM Rscript is resolved before the checkout guard: its stash step runs
+REM tools\guard_stash.R (NBA_analytics#582). Without Rscript the run stops here
+REM even on a clean tree: every later step needs it.
+where Rscript >nul 2>&1
+if %ERRORLEVEL% equ 0 (
+    set RSCRIPT=Rscript
+) else (
+    for /d %%i in ("C:\Program Files\R\R-*") do set RSCRIPT="%%i\bin\x64\Rscript.exe"
+)
+if not defined RSCRIPT (
+    echo [ERROR] schedule_daily.bat: no Rscript found on PATH or under "C:\Program Files\R". The checkout guard needs it. Pipeline NOT run. >> "%LOG_FILE%"
+    exit /b 3
+)
+
 set GUARD_TMP=%PROJECT_DIR%\.checkout_guard.tmp
 echo ------------------------------------------------------------------ >> "%LOG_FILE%"
 echo NBA CHECKOUT-SAFETY GUARD: %DATE% %TIME% >> "%LOG_FILE%"
@@ -137,22 +152,25 @@ git status --porcelain -u > "%GUARD_TMP%" 2>&1
 set DIRTY=0
 for %%A in ("%GUARD_TMP%") do if %%~zA GTR 0 set DIRTY=1
 
+REM Kept out of the block below: cmd /c returns 0 for an "exit /b 3" that has more
+REM commands after it in an enclosing block.
+if "%DIRTY%"=="1" if not exist "%PROJECT_DIR%\tools\guard_stash.R" (
+    echo [ERROR] schedule_daily.bat: "%PROJECT_DIR%\tools\guard_stash.R" does not exist, so the dirty tree cannot be stashed. Nothing was changed. Pipeline NOT run. >> "%LOG_FILE%"
+    del "%GUARD_TMP%" >nul 2>&1
+    exit /b 3
+)
+
 if "%DIRTY%"=="1" (
-    set "GUARD_PREV_STASH=none"
-    for /f "delims=" %%s in ('git stash list --format^=%%H -1 2^>nul') do set "GUARD_PREV_STASH=%%s"
-    echo [GUARD] Working tree is dirty on branch "%PRE_BRANCH%" - stashing ^(git stash -u^) before checkout. >> "%LOG_FILE%"
-    git stash push -u -m "schedule_daily.bat auto-stash %DATE% %TIME%" >> "%LOG_FILE%" 2>&1
-    if errorlevel 1 (
-        set "GUARD_NEW_STASH=none"
-        for /f "delims=" %%s in ('git stash list --format^=%%H -1 2^>nul') do set "GUARD_NEW_STASH=%%s"
-        echo [ERROR] schedule_daily.bat: "git stash -u" FAILED on branch "%PRE_BRANCH%". Newest stash is now !GUARD_NEW_STASH! ^(before this run: !GUARD_PREV_STASH!^). >> "%LOG_FILE%"
-        REM A failed push can still have saved a stash (e.g. git saved it, then
-        REM could not delete an untracked file or folder). Git skips its reset,
-        REM so the tree keeps the changes AND a stash copy exists. Log the SHA;
-        REM never drop, pop, or discard anything.
-        if not "!GUARD_NEW_STASH!"=="!GUARD_PREV_STASH!" (
-            echo [ERROR] Partial stash: "git stash push -u" exited non-zero but DID create stash !GUARD_NEW_STASH! ^(stash@{0}^). The working tree may still be dirty, so the same changes may exist both in the tree and in that stash. The stash was left in place for inspection. >> "%LOG_FILE%"
-        )
+    echo [GUARD] Working tree is dirty on branch "%PRE_BRANCH%" - stashing ^(git stash -u^) before checkout. The guard_stash lines below say what the stash did. >> "%LOG_FILE%"
+    REM NBA_analytics#582: tools\guard_stash.R runs `git stash push -u` and, after a
+    REM partial stash, puts back the untracked files git had already deleted. It
+    REM logs its own [GUARD]/[ERROR] lines and never drops, pops or applies a stash.
+    REM Refusing after a successful restore is intended: the tree is still dirty
+    REM and its contents are also in the stash, so a person should look first.
+    %RSCRIPT% --vanilla "%PROJECT_DIR%\tools\guard_stash.R" "schedule_daily.bat auto-stash %DATE% %TIME%" >> "%LOG_FILE%" 2>&1
+    set STASH_RC=!ERRORLEVEL!
+    if not "!STASH_RC!"=="0" (
+        echo [ERROR] schedule_daily.bat: the stash step FAILED on branch "%PRE_BRANCH%" with exit code !STASH_RC!. Any guard_stash lines above say what git changed and what was put back; with no "Running git stash push" line, git stash was not run. >> "%LOG_FILE%"
         echo [ERROR] Refusing to touch this checkout further. Pipeline NOT run. >> "%LOG_FILE%"
         del "%GUARD_TMP%" >nul 2>&1
         exit /b 3
@@ -232,13 +250,6 @@ REM Each "exit /b" above is the LAST command of its block on purpose: under
 REM "cmd /c", an "exit /b N" followed by more commands in the same block makes
 REM the process exit code 0 instead of N (seen in the sandbox for #162).
 echo ------------------------------------------------------------------ >> "%LOG_FILE%"
-
-where Rscript >nul 2>&1
-if %ERRORLEVEL% equ 0 (
-    set RSCRIPT=Rscript
-) else (
-    for /d %%i in ("C:\Program Files\R\R-*") do set RSCRIPT="%%i\bin\x64\Rscript.exe"
-)
 
 echo Using Rscript: %RSCRIPT% >> "%LOG_FILE%"
 
