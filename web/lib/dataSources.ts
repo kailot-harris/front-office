@@ -10,29 +10,29 @@
  */
 export const DATA_SOURCES = {
   /** Season projections: schedule and team box scores (season_simulator.R, daily_ingest.R). */
-  standings: 'ESPN via hoopR',
+  standings: 'ESPN via hoopR (SportsDataverse, CC BY 4.0)',
   /** matchups_slates.json schedule_source: hoopR::load_nba_schedule; box scores from hoopR. */
-  matchups: 'ESPN via hoopR',
+  matchups: 'ESPN via hoopR (SportsDataverse, CC BY 4.0)',
   /** player_leaders.json sources: hoopR box scores; RAPM from load_nba_stats_possessions. */
-  players: 'ESPN box scores via hoopR; RAPM from NBA Stats possessions',
+  players: 'ESPN box scores via hoopR (SportsDataverse, CC BY 4.0); RAPM from NBA Stats possessions',
   /** build_defense_dataset.R / build_player_dna_dataset.R: hoopR play-by-play and box scores, ridge RAPM. */
-  defense: 'ESPN play-by-play via hoopR; RAPM from NBA Stats possessions',
-  playerDna: 'ESPN box scores and play-by-play via hoopR; RAPM from NBA Stats possessions',
+  defense: 'ESPN play-by-play via hoopR (SportsDataverse, CC BY 4.0); RAPM from NBA Stats possessions',
+  playerDna: 'ESPN box scores and play-by-play via hoopR (SportsDataverse, CC BY 4.0); RAPM from NBA Stats possessions',
   /** build_clutch_dataset.R: hoopR play-by-play and player box scores. */
-  clutch: 'ESPN play-by-play via hoopR',
+  clutch: 'ESPN play-by-play via hoopR (SportsDataverse, CC BY 4.0)',
   /** build_shot_chart_dataset.R: hoopR::load_nba_shots. */
-  shots: 'ESPN shot locations via hoopR',
+  shots: 'ESPN shot locations via hoopR (SportsDataverse, CC BY 4.0)',
   /** build_rotation_*.R: stints rebuilt from hoopR play-by-play. */
-  rotations: 'ESPN play-by-play via hoopR',
+  rotations: 'ESPN play-by-play via hoopR (SportsDataverse, CC BY 4.0)',
   /** build_momentum_dataset.R: hoopR team box, play-by-play and shots, plus the model's logged margins. */
-  momentum: 'ESPN via hoopR; the model’s logged pregame margins',
+  momentum: 'ESPN via hoopR (SportsDataverse, CC BY 4.0); the model’s logged pregame margins',
   /** playoff_simulator.R: simulations over the season model, fed by hoopR results. */
-  playoffs: 'ESPN results via hoopR; the model’s own simulations',
+  playoffs: 'ESPN results via hoopR (SportsDataverse, CC BY 4.0); the model’s own simulations',
   /** export_postseason.R: hoopR schedule and results; series predictions from playoff_simulator.R. */
-  postseason: 'ESPN schedule and results via hoopR; the Playoff Simulator’s series model',
+  postseason: 'ESPN schedule and results via hoopR (SportsDataverse, CC BY 4.0); the Playoff Simulator’s series model',
   /** prediction_accuracy_log.rds: logged pregame forecasts graded against hoopR results. */
-  diagnostics: 'the model’s logged pregame forecasts, graded against ESPN results via hoopR',
-  variants: 'the model’s logged pregame forecasts, graded against ESPN results via hoopR',
+  diagnostics: 'the model’s logged pregame forecasts, graded against ESPN results via hoopR (SportsDataverse, CC BY 4.0)',
+  variants: 'the model’s logged pregame forecasts, graded against ESPN results via hoopR (SportsDataverse, CC BY 4.0)',
   /** build_cba_cap_dataset.R: Basketball-Reference contracts; cap lines from the NBA's release. */
   capSheet: 'Basketball-Reference (payrolls); NBA official release (cap, tax and apron lines)',
 } as const;
