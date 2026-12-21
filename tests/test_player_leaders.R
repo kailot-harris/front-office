@@ -181,6 +181,8 @@ ok("bad summary stops", inherits(tryCatch(ple$pl_game_rows_from_espn(list(), "x"
 # ---------------------------------------------------------------------------
 cat("8. evening refresh (tools/refresh_live_results.R)\n")
 source(file.path(REPO_ROOT, "tools", "refresh_live_results.R"))
+# lifecycle_registry = NULL on every call below: the default is the real data/season_lifecycle.json, which
+# freezes player_leaders.json once the season is over, so these checks failed in the off-season (WNBA#412).
 d <- tempfile("plr_"); dir.create(d)
 m <- data.frame(game_id = c("401856890", "777"), game_date = c("2026-05-15", "2026-05-15"),
                 home_team = c("NY", "ATL"), away_team = c("CON", "LV"), is_completed = c(TRUE, FALSE),
@@ -212,28 +214,28 @@ bytes_before <- readBin(lp, "raw", file.info(lp)$size)
 scores <- function(dates) data.frame(game_id = "777", is_final = TRUE, home_score = 81L, away_score = 79L)
 
 # Failure path: summary fetch fails -> scores patched, leaders file untouched.
-r_fail <- suppressWarnings(refresh_live_results(dates = "2026-05-15", payload_path = mp, fetcher = scores,
+r_fail <- suppressWarnings(refresh_live_results(lifecycle_registry = NULL, dates = "2026-05-15", payload_path = mp, fetcher = scores,
                                                 digest_path = dp, summary_fetcher = function(id) NULL,
                                                 today = as.Date("2026-05-16")))
 ok("fetch failure: final score still patched", r_fail$n_changed == 1L && !is.null(r_fail$file))
 ok("fetch failure: leaders status reports it and file is byte-identical",
    grepl("^fetch_failed", r_fail$leaders$status) && is.null(r_fail$leaders$file) &&
      identical(readBin(lp, "raw", file.info(lp)$size), bytes_before))
-r_err <- refresh_live_results(dates = "2026-05-15", payload_path = mp, fetcher = scores,
+r_err <- refresh_live_results(lifecycle_registry = NULL, dates = "2026-05-15", payload_path = mp, fetcher = scores,
                               digest_path = dp, summary_fetcher = function(id) stop("boom"),
                               today = as.Date("2026-05-16"))
 ok("fetcher error is caught; leaders untouched", grepl("^error", r_err$leaders$status) &&
      identical(readBin(lp, "raw", file.info(lp)$size), bytes_before))
 
 # Success path: both games now final; 401856890 parses from the fixture, 777 has none -> all or nothing.
-r_partial <- suppressWarnings(refresh_live_results(dates = "2026-05-15", payload_path = mp, fetcher = scores,
+r_partial <- suppressWarnings(refresh_live_results(lifecycle_registry = NULL, dates = "2026-05-15", payload_path = mp, fetcher = scores,
   digest_path = dp, summary_fetcher = function(id) if (id == "401856890") fx else NULL, today = as.Date("2026-05-16")))
 ok("one of two summaries missing: all or nothing, file untouched",
    grepl("^fetch_failed: 777", r_partial$leaders$status) && identical(readBin(lp, "raw", file.info(lp)$size), bytes_before))
 pm <- jsonlite::fromJSON(mp, simplifyVector = TRUE); pm$matchups$is_completed[pm$matchups$game_id == "777"] <- FALSE
 pm$matchups$game_id[pm$matchups$game_id == "777"] <- "778"
 writeLines(jsonlite::toJSON(pm, auto_unbox = TRUE, na = "null", pretty = TRUE), mp)
-r_ok <- refresh_live_results(dates = character(0), payload_path = mp, fetcher = scores,
+r_ok <- refresh_live_results(lifecycle_registry = NULL, dates = character(0), payload_path = mp, fetcher = scores,
                              digest_path = dp, summary_fetcher = function(id) fx, today = as.Date("2026-05-16"))
 out <- jsonlite::fromJSON(lp, simplifyVector = FALSE)
 pts <- Filter(function(c) c$key == "pts", out$cards)[[1]]
@@ -241,11 +243,11 @@ ok("success: game added, through date set, cards rebuilt",
    r_ok$leaders$status == "updated" && r_ok$leaders$n_games == 1L && out$through_date == "2026-05-15" &&
      identical(unlist(out$season_totals$game_ids), "401856890") && pts$status == "ok")
 ok("success: team games played counted once per team", all(unlist(out$season_totals$team_games$games) == 1))
-r_again <- refresh_live_results(dates = character(0), payload_path = mp, fetcher = scores,
+r_again <- refresh_live_results(lifecycle_registry = NULL, dates = character(0), payload_path = mp, fetcher = scores,
                                 digest_path = dp, summary_fetcher = function(id) stop("must not be called"),
                                 today = as.Date("2026-05-16"))
 ok("re-run: up to date, nothing fetched", r_again$leaders$status == "up_to_date")
-ok("no leaders file -> nothing to patch", refresh_live_results(dates = character(0), payload_path = mp,
+ok("no leaders file -> nothing to patch", refresh_live_results(lifecycle_registry = NULL, dates = character(0), payload_path = mp,
    digest_path = dp, leaders_path = file.path(d, "absent.json"), today = as.Date("2026-05-16"))$leaders$status == "no_file")
 
 # Payload text carries no betting vocabulary. Term list per the front-office

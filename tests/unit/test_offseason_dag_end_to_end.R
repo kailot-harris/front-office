@@ -52,19 +52,17 @@ suppressPackageStartupMessages({
 
 # Source pipeline modules
 source(file.path("tests", "helpers", "offseason_fixtures.R"))
+source(file.path("tests", "helpers", "source_without_entry.R"))
 source(file.path("tools", "offseason", "wire_items_schema.R"))
-source(file.path("tools", "offseason", "ingest_sources.R"))
+source_without_entry(file.path("tools", "offseason", "ingest_sources.R"))
 source(file.path("tools", "offseason", "ingest_freshness.R"))
 source(file.path("tools", "offseason", "extract_regex.R"))
-source(file.path("tools", "offseason", "reconcile_state.R"))
+source_without_entry(file.path("tools", "offseason", "reconcile_state.R"))
 source(file.path("tools", "offseason", "render_memo.R"))
-source(file.path("tools", "offseason", "check_preseason_trigger.R"))
+source_without_entry(file.path("tools", "offseason", "check_preseason_trigger.R"))
 source(file.path("tools", "publish_web.R"))
 
-# Safely source build_offseason_monitor.R without triggering trailing CLI guard
-interactive <- function() TRUE
-source("build_offseason_monitor.R")
-rm(interactive)
+source_without_entry("build_offseason_monitor.R")
 
 # Ensure logs directory exists to prevent duckdb logging warnings
 dir.create("logs", showWarnings = FALSE)
@@ -73,26 +71,18 @@ dir.create("logs", showWarnings = FALSE)
 test_dir <- tempfile("test_dag_e2e_")
 dir.create(test_dir, recursive = TRUE, showWarnings = FALSE)
 
-manifest_prod <- file.path("cache", "ingestion_manifest.json")
-manifest_backup <- if (file.exists(manifest_prod)) readLines(manifest_prod) else NULL
-dry_run_archive_dir <- file.path("cache", "dry_run_archive")
-existed_dry_run_archive <- dir.exists(dry_run_archive_dir)
-
-on.exit({
-  unlink(test_dir, recursive = TRUE)
-  if (!is.null(manifest_backup)) {
-    writeLines(manifest_backup, manifest_prod)
-  } else if (file.exists(manifest_prod)) {
-    unlink(manifest_prod)
-  }
-  if (!existed_dry_run_archive && dir.exists(dry_run_archive_dir)) {
-    unlink(dry_run_archive_dir, recursive = TRUE)
-  }
-}, add = TRUE)
+# Nothing here writes the real cache/: every ingestion call takes a test_dir path
+# or is shadowed. So there is no backup and restore (a restore could put an old
+# manifest back over one a scheduled run had just written). run-tests.R's
+# change detection fails this file if that stops being true.
+# on.exit() does nothing at the top level of a script; a finalizer with
+# onexit = TRUE runs when Rscript ends, after a failed test too.
+cleanup_env <- new.env()
+invisible(reg.finalizer(cleanup_env, function(e) unlink(test_dir, recursive = TRUE), onexit = TRUE))
 
 baseline_path <- file.path("cache", "league_state_baseline.json")
 if (!file.exists(baseline_path)) {
-  source(file.path("tools", "offseason", "capture_baseline_s0.R"))
+  source_without_entry(file.path("tools", "offseason", "capture_baseline_s0.R"))
   capture_baseline_s0(output_path = baseline_path)
 }
 baseline_data <- jsonlite::fromJSON(baseline_path, simplifyVector = FALSE)
@@ -185,11 +175,10 @@ test_that("Property 2: Production path contains zero reads of official_wire_raw_
     system("git show 9d94d1c:build_offseason_monitor.R", intern = TRUE, ignore.stderr = TRUE),
     error = function(e) character(0)
   )
-  if (length(old_bom) > 0) {
-    old_fixture_read <- grep("official_wire_raw_samples\\.json", old_bom, value = TRUE)
-    expect_true(length(old_fixture_read) >= 1L)
+  skip_if(length(old_bom) == 0, "commit 9d94d1c is not in this checkout (shallow clone)")
+  old_fixture_read <- grep("official_wire_raw_samples\\.json", old_bom, value = TRUE)
+  expect_true(length(old_fixture_read) >= 1L)
     expect_true(any(grepl("official_wire_raw_samples\\.json", old_bom)))
-  }
 })
 
 # ==============================================================================
@@ -551,34 +540,33 @@ test_that("Property 7: Dry-run mode isolates simulated files and prevents staged
 # Criterion 6: Demonstration and documentation of failure against 9d94d1c
 # ==============================================================================
 test_that("Criterion 6: Documented regression audit confirming failure on 9d94d1c", {
-  # Audit check 1: 9d94d1c contains frozen fixture read
-  old_bom <- tryCatch(
-    system("git show 9d94d1c:build_offseason_monitor.R", intern = TRUE, ignore.stderr = TRUE),
-    error = function(e) character(0)
-  )
-  
-  if (length(old_bom) > 0) {
-    # 1. Old commit read official_wire_raw_samples.json directly
-    expect_true(any(grepl("official_wire_raw_samples\\.json", old_bom)))
-    
-    # 2. Old commit did not source ingest_freshness.R
-    expect_false(any(grepl("ingest_freshness\\.R", old_bom)))
-    
-    # 3. Old commit lacked generated_at in dataset definition
-    dataset_block_indices <- grep("dataset <- list\\(", old_bom)
-    if (length(dataset_block_indices) > 0) {
-      dataset_lines <- old_bom[dataset_block_indices[1]:(dataset_block_indices[1] + 15)]
-      expect_false(any(grepl("generated_at[[:space:]]*=", dataset_lines)))
-    }
-    
-    # 4. Old commit evaluated quiet week via naive length check
-    expect_true(any(grepl("is_quiet_week <- \\(length\\(confirmed_changes_list\\) == 0L\\)", old_bom)))
-  }
-  
   # Audit check 2: Current main resolves all 4 defects
   current_bom <- readLines("build_offseason_monitor.R")
   expect_false(any(grepl("data/fixtures/official_wire_raw_samples\\.json", current_bom)))
   expect_true(any(grepl("ingest_freshness\\.R", current_bom)))
   expect_true(any(grepl("generated_at = now_iso", current_bom)))
   expect_true(any(grepl("is_quiet_week <- can_assert_quiet_week", current_bom)))
+
+  # Audit check 1: 9d94d1c contains frozen fixture read
+  old_bom <- tryCatch(
+    system("git show 9d94d1c:build_offseason_monitor.R", intern = TRUE, ignore.stderr = TRUE),
+    error = function(e) character(0)
+  )
+
+  skip_if(length(old_bom) == 0, "commit 9d94d1c is not in this checkout (shallow clone)")
+  # 1. Old commit read official_wire_raw_samples.json directly
+  expect_true(any(grepl("official_wire_raw_samples\\.json", old_bom)))
+  
+  # 2. Old commit did not source ingest_freshness.R
+  expect_false(any(grepl("ingest_freshness\\.R", old_bom)))
+  
+  # 3. Old commit lacked generated_at in dataset definition
+  dataset_block_indices <- grep("dataset <- list\\(", old_bom)
+  if (length(dataset_block_indices) > 0) {
+    dataset_lines <- old_bom[dataset_block_indices[1]:(dataset_block_indices[1] + 15)]
+    expect_false(any(grepl("generated_at[[:space:]]*=", dataset_lines)))
+  }
+  
+  # 4. Old commit evaluated quiet week via naive length check
+  expect_true(any(grepl("is_quiet_week <- \\(length\\(confirmed_changes_list\\) == 0L\\)", old_bom)))
 })

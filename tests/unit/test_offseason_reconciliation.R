@@ -33,16 +33,16 @@ suppressPackageStartupMessages({
 })
 
 # Source state reconciler
-source(file.path("tools", "offseason", "reconcile_state.R"))
+source(file.path("tests", "helpers", "source_without_entry.R"))
+source_without_entry(file.path("tools", "offseason", "reconcile_state.R"))
 
 test_dir <- tempfile("test_reconciler_")
 dir.create(test_dir, recursive = TRUE, showWarnings = FALSE)
-on.exit(unlink(test_dir, recursive = TRUE), add = TRUE)
 
 baseline_path <- file.path("cache", "league_state_baseline.json")
 if (!file.exists(baseline_path)) {
   # If baseline doesn't exist, generate it for unit test
-  source(file.path("tools", "offseason", "capture_baseline_s0.R"))
+  source_without_entry(file.path("tools", "offseason", "capture_baseline_s0.R"))
   capture_baseline_s0(output_path = baseline_path)
 }
 
@@ -162,8 +162,9 @@ test_that("Rule 5 & 6 & 7: Strict key sorting, safe array serialization, and ato
   expect_equal(team_keys, sort(team_keys))
 })
 
-test_that("Production staged file write creates cache/league_state_staged.json", {
-  prod_staged <- file.path("cache", "league_state_staged.json")
+test_that("A staged write creates league_state_staged.json and its folder", {
+  # A temp folder, never the real cache/.
+  prod_staged <- file.path(test_dir, "cache", "league_state_staged.json")
   reconcile_offseason_state(
     baseline_path = baseline_path,
     deltas = list(),

@@ -35,9 +35,8 @@ suppressPackageStartupMessages({
 })
 
 # Source the builder without triggering its trailing CLI guard
-interactive <- function() TRUE
-source("build_offseason_monitor.R")
-rm(interactive)
+source(file.path("tests", "helpers", "source_without_entry.R"))
+source_without_entry("build_offseason_monitor.R")
 
 test_that("Confirmed, Tentative and Reported pass through; anything else is Tentative", {
   ms <- map_upcoming_milestones(list(

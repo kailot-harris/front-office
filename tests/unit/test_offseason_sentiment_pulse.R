@@ -142,7 +142,19 @@ test_that("A missing pinned udpipe model yields unavailable, never a fallback nu
   assign(".sp_udpipe_model_path",
          function() file.path(tempdir(), "no-such-model.udpipe"), envir = env)
 
-  res <- compute_media_sentiment_pulse(happy_items, scrape = FALSE)
+  # The gate checks the packages before the model file. Report them as present so
+  # this block reaches the model check on a machine without them too;
+  # a missing file is found before either package is used.
+  gate_env <- new.env(parent = env)
+  assign("requireNamespace", function(pkg, ...) TRUE, envir = gate_env)
+  gate <- .sp_scorer_unavailable_reason
+  environment(gate) <- gate_env
+  fn_env <- new.env(parent = environment(compute_media_sentiment_pulse))
+  assign(".sp_scorer_unavailable_reason", gate, envir = fn_env)
+  fn <- compute_media_sentiment_pulse
+  environment(fn) <- fn_env
+
+  res <- fn(happy_items, scrape = FALSE)
 
   expect_false(res$available)
   expect_null(res$meanSentiment)
@@ -160,6 +172,9 @@ test_that("A missing pinned udpipe model yields unavailable, never a fallback nu
 test_that("An unreadable pinned udpipe model yields unavailable, not a fallback number", {
   # A file that exists but is not a udpipe model: udpipe_load_model() raises,
   # and the scorer must degrade rather than reach for syuzhet.
+  skip_if_not_installed("udpipe")
+  skip_if_not_installed("sentimentr")
+
   bad <- file.path(tempdir(), "corrupt-model.udpipe")
   writeLines("this is not a udpipe model", bad)
   on.exit(unlink(bad), add = TRUE)
@@ -419,6 +434,10 @@ test_that("Unreachable source_url fails soft and falls back to the item's RSS te
   expect_null(scrape_article_body("http://this-host-does-not-exist.invalid/x", timeout_sec = 3))
   expect_null(scrape_article_body(NULL))
 
+  skip_if_not_installed("udpipe")
+  skip_if_not_installed("sentimentr")
+  skip_if(is.null(.sp_udpipe_model()), "pinned udpipe model not present")
+
   res <- compute_media_sentiment_pulse(bad_items, scrape = TRUE, timeout_sec = 3)
   expect_true(res$available)
   expect_equal(res$articleCount, 2L)
@@ -439,6 +458,10 @@ test_that("Memo renderer stays additive: absent argument changes nothing", {
   before <- do.call(render_7_block_memo, base_args)
   expect_false(grepl("Media Sentiment Pulse", before$markdown, fixed = TRUE))
   expect_null(render_block_media_sentiment(NULL))
+
+  skip_if_not_installed("udpipe")
+  skip_if_not_installed("sentimentr")
+  skip_if(is.null(.sp_udpipe_model()), "pinned udpipe model not present")
 
   pulse <- compute_media_sentiment_pulse(happy_items, scrape = FALSE)
   after <- do.call(render_7_block_memo, c(base_args, list(media_sentiment_pulse = pulse)))
@@ -641,6 +664,9 @@ test_that("Off-topic items are excluded and counted, never scored", {
   expect_false(item_is_wnba_relevant(items[[3]]))
   expect_false(item_is_wnba_relevant(items[[4]]))
 
+  skip_if_not_installed("udpipe")
+  skip_if_not_installed("sentimentr")
+  skip_if(is.null(.sp_udpipe_model()), "pinned udpipe model not present")
   res <- compute_media_sentiment_pulse(items, scrape = FALSE)
   expect_true(res$available)
   expect_equal(res$beatItemsSeen, 4L)
