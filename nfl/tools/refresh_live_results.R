@@ -49,9 +49,10 @@
 #
 # matchups_current_week.json cannot be patched alone. The contract suite asserts
 # that the number of completed matchups equals the LAST element of
-# model_diagnostics.json's `n_games_graded` series ("graded games reconcile with
-# the diagnostics game count"). Marking 14 new finals complete without touching
-# the diagnostics breaks that assertion, and therefore the publish gate.
+# model_diagnostics.json's `n_games_graded` series plus the tied games it names in
+# `ties_left_out` ("graded games reconcile with the diagnostics game count").
+# Marking 14 new finals complete without touching the diagnostics breaks that
+# assertion, and therefore the publish gate.
 #
 # That reconciliation is honourable to do here because the three season metrics
 # are a pure function of the committed payload: every graded row carries
@@ -309,19 +310,16 @@ apply_results <- function(rows, results, active_week) {
 #' function the pipeline itself grades with. The three details that matter, all
 #' taken from there rather than from first principles:
 #'
-#'   * EVERY completed game counts, ties included. `home_win` is
-#'     `home_score > away_score`, so a tie scores as a home loss and a
-#'     prediction of the home side is simply wrong. Excluding ties instead
-#'     changes the denominator and reports a different number: on the
-#'     2026-10-27 payload that is 67/106 = 63.2% against the pipeline's
-#'     67/107 = 62.6%.
+#'   * a tied game is left out, as summarise_graded_games() does (#460, owner
+#'     decision 2026-12-21). It is still a completed game, so its id is
+#'     returned in `ties_left_out`: completed = n_games_graded + those.
 #'   * the log-loss probability clamp is 1e-6 (`pmin(pmax(p, 1e-6), 1 - 1e-6)`),
 #'     not an arbitrary epsilon.
 #'   * the probability is the payload's own `home_win_prob`, which is the
 #'     exporter's record of `home_win_prob_prod`. Nothing is re-derived from
 #'     current ratings - that would be hindsight grading.
 #'
-#' Verified against the committed 2026-10-27 diagnostics: 107 games, accuracy
+#' Verified (with ties still counted) against the committed 2026-10-27 diagnostics: 107 games, accuracy
 #' 62.6% and Brier 0.2341 reproduced exactly; log loss comes back 0.6633 against
 #' a committed 0.6634. That last 1e-4 is not a bug to chase - the payload rounds
 #' `home_win_prob` to 3 decimals (0.605), while the pipeline computed its log
@@ -331,11 +329,15 @@ apply_results <- function(rows, results, active_week) {
 #'
 #' @param rows All matchup rows, post-patch.
 #' @param clamp Log-loss probability clamp, matching backtest_common.R.
-#' @return list(n_games_graded, overall_accuracy, overall_brier, overall_logloss)
-#'   or NULL when nothing is completed yet.
+#' @return list(n_games_graded, ties_left_out, overall_accuracy, overall_brier,
+#'   overall_logloss, calibration_curve) or NULL when nothing is graded yet (also when
+#'   every completed game was tied: accuracy_tracker.R records no row then either).
 recompute_diagnostics <- function(rows, clamp = 1e-6) {
   done <- rows[.rlr_is_true(rows$is_completed), , drop = FALSE]
   done <- done[!is.na(done$home_score) & !is.na(done$away_score), , drop = FALSE]
+  tied <- done$home_score == done$away_score
+  ties_left_out <- sort(as.character(done$game_id[tied]))
+  done <- done[!tied, , drop = FALSE]
   if (nrow(done) == 0) return(NULL)
 
   home_win <- as.integer(done$home_score > done$away_score)
@@ -347,6 +349,7 @@ recompute_diagnostics <- function(rows, clamp = 1e-6) {
 
   list(
     n_games_graded     = nrow(done),
+    ties_left_out      = ties_left_out,
     overall_accuracy   = round(mean(correct) * 100, 1),
     overall_brier      = round(mean((p - home_win)^2), 4),
     overall_logloss    = round(-mean(log(p_actual)), 4),
@@ -359,9 +362,8 @@ recompute_diagnostics <- function(rows, clamp = 1e-6) {
 #' Same ten 0.1-wide bins over predicted_win_prob as export_web_datasets.R
 #' section 7's calib_curve builder, so the two never disagree on shape - only
 #' this one is a pure function of the payload rows already in hand (no
-#' cache/accuracy_history.rds game_key parsing needed). Ties are already
-#' excluded by `done` upstream in recompute_diagnostics(), matching that same
-#' home_win definition.
+#' cache/accuracy_history.rds game_key parsing needed). recompute_diagnostics()
+#' leaves ties out before calling this, as that section does.
 #'
 #' @param home_win Integer 0/1 vector, one per completed game.
 #' @param p Numeric predicted home_win_prob vector, same length as home_win.
@@ -409,10 +411,16 @@ reconcile_diagnostics <- function(diag, metrics) {
   n <- length(diag$n_games_graded)
   if (n == 0) return(list(diag = diag, changed = FALSE))
 
-  if (identical(as.integer(diag$n_games_graded[n]),
-                as.integer(metrics$n_games_graded))) {
-    return(list(diag = diag, changed = FALSE))
-  }
+  # A payload from before #460 has no ties_left_out; its count may equal the new one
+  # by coincidence, so the ties are compared too.
+  same_count <- identical(as.integer(diag$n_games_graded[n]), as.integer(metrics$n_games_graded))
+  same_ties <- !is.null(diag$ties_left_out) &&
+    setequal(unlist(diag$ties_left_out), metrics$ties_left_out)
+  # A list, so that one id is still written as a JSON array.
+  if (!is.null(diag$ties_left_out)) diag$ties_left_out <- as.list(unlist(diag$ties_left_out))
+  if (same_count && same_ties) return(list(diag = diag, changed = FALSE))
+
+  diag$ties_left_out       <- as.list(metrics$ties_left_out)
 
   diag$n_games_graded[n]   <- metrics$n_games_graded
   diag$overall_accuracy[n] <- metrics$overall_accuracy
@@ -455,10 +463,11 @@ reconcile_diagnostics <- function(diag, metrics) {
 # ------------------------------------------------------------------------------
 #
 # tests/test_backfill_and_provenance.R BFP-7f asserts
-#   genuine_pregame.n_games + historical_backtest.n_games == completed matchups.
+#   games + excluded over both blocks == completed matchups.
 # Bumping n_games_graded alone (reconcile_diagnostics) broke it after every
 # results refresh until the next full run. So the two blocks are rebuilt here
-# from the same post-patch rows, graded the same way as the overall metrics.
+# from the same post-patch rows. A tie is ungraded in both blocks (NFL_analytics#460), as in
+# forecast_ledger.json and export_web_datasets.R; classification$excluded counts the ties.
 #
 # Which block a game belongs to is NOT re-decided here. export_forecast_ledger.R
 # already applies the rule (LOGGED_PREGAME and forecast generated before
@@ -481,11 +490,12 @@ read_ledger_kinds <- function(ledger_path) {
   stats::setNames(as.character(kinds), names(kinds))
 }
 
-#' Grade one track block from completed rows (same maths as recompute_diagnostics)
+#' Grade one track block from completed rows; ties are left out of every figure
 .rlr_track_block <- function(done, clamp = 1e-6) {
   cls <- if (exists(".build_pred_block_classification", mode = "function")) {
     .build_pred_block_classification(if (nrow(done) > 0L) done else NULL)
   } else NULL
+  done <- done[done$home_score != done$away_score, , drop = FALSE]
   if (nrow(done) == 0L) {
     return(list(n_games = 0L, accuracy = NA_real_, brier = NA_real_,
                 logloss = NA_real_, classification = cls))
@@ -518,6 +528,8 @@ recompute_track_blocks <- function(rows, kinds) {
 #' Write the rebuilt blocks into diag. Only fields recomputed here are replaced;
 #' anything else the pipeline put in a block is kept, except unavailable_reason,
 #' which is dropped once the block has games. n_games == 0 keeps null metrics.
+#' A new tie changes only classification$excluded (#460): n_games stays the same, so the
+#' block keeps the pipeline's own figures and just the tie count is updated.
 #' @return list(diag, changed)
 reconcile_track_blocks <- function(diag, blocks) {
   if (is.null(blocks)) return(list(diag = diag, changed = FALSE))
@@ -525,7 +537,18 @@ reconcile_track_blocks <- function(diag, blocks) {
   for (nm in c("genuine_pregame", "historical_backtest")) {
     old <- diag[[nm]]
     new <- blocks[[nm]]
-    if (!is.null(old) && is.list(old) && identical(as.integer(old$n_games), new$n_games)) next
+    if (!is.null(old) && is.list(old) && identical(as.integer(old$n_games), new$n_games)) {
+      new_ties <- new$classification$excluded
+      old_ties <- if (is.null(old$classification$excluded)) 0L else old$classification$excluded
+      if (is.null(new_ties) || as.integer(old_ties) == as.integer(new_ties)) next
+      if (is.null(old$classification)) {
+        diag[[nm]]$classification <- new$classification
+      } else {
+        diag[[nm]]$classification$excluded <- as.integer(new_ties)
+      }
+      changed <- TRUE
+      next
+    }
     blk <- if (is.list(old)) old else list()
     for (f in c("n_games", "accuracy", "brier", "logloss")) blk[[f]] <- new[[f]]
     if (!is.null(new$classification)) blk$classification <- new$classification

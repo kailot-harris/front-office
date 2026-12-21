@@ -265,6 +265,8 @@ export interface DiagnosticsDataset {
   season: number | number[];
   last_evaluated: string | string[];
   n_games_graded: number | number[];
+  /** Completed games behind the latest count that ended tied, so are not graded. */
+  ties_left_out?: string[];
   overall_accuracy: number | null | (number | null)[];
   overall_brier: number | null | (number | null)[];
   overall_logloss: number | null | (number | null)[];

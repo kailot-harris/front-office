@@ -40,6 +40,8 @@ fake_log <- do.call(rbind, list(
   log_row("2026_11_LV_DEN", log_source = "BACKTEST_PREWEEK"),                      # not a forecast
   log_row("2026_02_LV_DEN", gameday = "2026-09-14"),                               # before the window
   log_row("2026_14_NYJ_MIA", gameday = "2026-12-13", actual_winner = NA),          # not played yet
+  log_row("2026_15_KC_BUF", gameday = "2026-12-20", actual_winner = NA, prediction_correct = NA),     # tie (#460)
+  log_row("2026_16_KC_BUF", gameday = "2026-12-20", actual_winner = "TIE", prediction_correct = FALSE), # tie, old grade
   log_row("2026_14_SEA_SF", gameday = "2026-12-13", predicted_winner = NA),        # no logged pick
   log_row("2026_14_DAL_PHI", gameday = "2026-12-13", home_win_prob = NA)           # no logged probability
 ))

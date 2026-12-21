@@ -144,24 +144,27 @@ if (have_log) test_that("BFP-4 Points waterfall steps sum to projected margin wi
 # ------------------------------------------------------------------------------
 # Test 5: Model accuracy and Brier score reconciliation per D1
 # ------------------------------------------------------------------------------
-if (have_log) test_that("BFP-5 Walk-forward backtest matches Variant 1 benchmark (89/145 = 61.4%, Brier = 0.2242)", {
+if (have_log) test_that("BFP-5 Walk-forward backtest matches Variant 1 benchmark (88/144 graded = 61.1%, Brier = 0.2242)", {
   log_df <- readRDS(log_path)
   b26 <- log_df |> filter(season == 2026L, log_source == "BACKTEST_PREWEEK")
 
   # Select baseline benchmark games by explicit rule (independent of row order):
-  # 1. Closed Weeks 1-9 baseline (136 games): 84/136 = 61.8%, Brier = 0.2242
+  # 1. Closed Weeks 1-9 baseline (135 graded games): 83/135 = 61.5%, Brier = 0.2242
+  # Graded games only: the week 5 tie (2026_05_NYG_WAS, 27-27) is ungraded (NFL_analytics#460).
+  # It was stored as a correct pick, so these were 84/136 and 89/145 before that rule.
+  b26 <- b26 |> filter(home_score != away_score)
   b26_w9 <- b26 |> filter(week <= 9L)
   n_games_w9 <- nrow(b26_w9)
   n_correct_w9 <- sum(b26_w9$prediction_correct)
   acc_w9 <- n_correct_w9 / n_games_w9
   brier_w9 <- mean(b26_w9$brier_score)
 
-  expect_equal(n_games_w9, 136L)
-  expect_equal(n_correct_w9, 84L)
-  expect_equal(round(acc_w9 * 100, 1), 61.8)
+  expect_equal(n_games_w9, 135L)
+  expect_equal(n_correct_w9, 83L)
+  expect_equal(round(acc_w9 * 100, 1), 61.5)
   expect_equal(round(brier_w9, 4), 0.2242)
 
-  # 2. Phase 1 historical baseline (145 games prior to Week 10 late slate): 89/145 = 61.4%, Brier = 0.2242
+  # 2. Phase 1 historical baseline (144 graded games prior to Week 10 late slate): 88/144 = 61.1%, Brier = 0.2242
   late_w10_gids <- c("2026_10_LA_ARI", "2026_10_SEA_LV", "2026_10_SF_DAL", "2026_10_PIT_CIN")
   b26_bench <- b26 |> filter(week < 10L | (week == 10L & !game_id %in% late_w10_gids))
   n_games <- nrow(b26_bench)
@@ -169,17 +172,17 @@ if (have_log) test_that("BFP-5 Walk-forward backtest matches Variant 1 benchmark
   acc <- n_correct / n_games
   brier <- mean(b26_bench$brier_score)
 
-  cond_correct <- n_correct == 89L
-  cond_acc <- round(acc * 100, 1) == 61.4
+  cond_correct <- n_correct == 88L
+  cond_acc <- round(acc * 100, 1) == 61.1
   cond_brier <- round(brier, 4) == 0.2242
 
-  ok("BFP-5 Variant 1 accuracy and Brier match expected benchmark (89/145, 61.4%, 0.2242)",
+  ok("BFP-5 Variant 1 accuracy and Brier match expected benchmark (88/144 graded, 61.1%, 0.2242)",
      cond_correct && cond_acc && cond_brier,
      sprintf("Baseline (weeks 1-9 + early w10): %d/%d, Accuracy: %.1f%%, Brier: %.4f | Weeks 1-9: %d/%d (%.1f%%)",
              n_correct, n_games, acc * 100, brier, n_correct_w9, n_games_w9, acc_w9 * 100))
 
-  expect_equal(n_correct, 89L)
-  expect_equal(round(acc * 100, 1), 61.4)
+  expect_equal(n_correct, 88L)
+  expect_equal(round(acc * 100, 1), 61.1)
   expect_equal(round(brier, 4), 0.2242)
 })
 
@@ -239,6 +242,17 @@ test_that("BFP-7 model_diagnostics.json strictly separates genuine pregame and b
   in_range <- function(x, lo, hi) length(x) == 1L && is.numeric(x) && !is.na(x) && x >= lo && x <= hi
   acc_missing <- function(a) is.null(a) || length(a) == 0L || (is.atomic(a) && all(is.na(a)))
 
+  # n_games counts graded games and classification$excluded counts ties (NFL_analytics#460);
+  # together they are the completed games. A payload published before that rule counted ties
+  # in n_games of both blocks; that form still reconciles until the next full publish.
+  counts_match <- function(g, h, completed) {
+    cg <- g$classification; ch <- h$classification
+    all_games <- cg$games + cg$excluded + ch$games + ch$excluded
+    graded_only <- g$n_games == cg$games && h$n_games == ch$games
+    ties_counted <- g$n_games == cg$games + cg$excluded && h$n_games == ch$games + ch$excluded
+    isTRUE(all_games == completed) && (isTRUE(graded_only) || isTRUE(ties_counted))
+  }
+
   # Returns a named logical vector of invariant results for one diagnostics object.
   check_diag <- function(d, completed) {
     g <- d$genuine_pregame; h <- d$historical_backtest
@@ -252,7 +266,7 @@ test_that("BFP-7 model_diagnostics.json strictly separates genuine pregame and b
       backtest_acc = in_range(h$accuracy, 0, 100) || (isTRUE(h$n_games == 0) && acc_missing(h$accuracy)),
       backtest_brier = in_range(h$brier, 0, 1) || (isTRUE(h$n_games == 0) && acc_missing(h$brier)),
       sum_matches_completed = is_count(g$n_games) && is_count(h$n_games) &&
-        (g$n_games + h$n_games) == completed)
+        counts_match(g, h, completed))
   }
 
   res <- check_diag(diag, completed)
@@ -262,7 +276,7 @@ test_that("BFP-7 model_diagnostics.json strictly separates genuine pregame and b
   ok("BFP-7d genuine accuracy is null iff its n_games is 0", isTRUE(res[["genuine_acc_null_iff_zero"]]))
   ok("BFP-7e accuracy in [0,100] and Brier in [0,1] for both blocks",
      all(res[c("genuine_ranges", "genuine_brier", "backtest_acc", "backtest_brier")]))
-  ok("BFP-7f genuine + backtest n_games equals completed games in matchups_current_week.json",
+  ok("BFP-7f genuine + backtest n_games, plus ties, equals completed games in matchups_current_week.json",
      isTRUE(res[["sum_matches_completed"]]),
      sprintf("genuine %s + backtest %s vs completed %d",
              diag$genuine_pregame$n_games, diag$historical_backtest$n_games, completed))

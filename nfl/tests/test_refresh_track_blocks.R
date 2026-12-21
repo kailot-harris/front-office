@@ -2,7 +2,7 @@
 # tests/test_refresh_track_blocks.R  (NFL_analytics#392)
 #
 # A results refresh that marks a game completed must keep BFP-7f true:
-#   genuine_pregame.n_games + historical_backtest.n_games == completed matchups
+#   genuine_pregame.n_games + historical_backtest.n_games + ties == completed matchups
 # and each block's accuracy / Brier / log loss must equal a from-scratch
 # computation over that block's completed games. The block a game belongs to is
 # the `kind` export_forecast_ledger.R committed in forecast_ledger.json; a game
@@ -69,8 +69,10 @@ diag <- list(
   n_games_graded = list(3L), overall_accuracy = list(100), overall_brier = list(0.1),
   overall_logloss = list(0.5), brier_baseline = list(0.25), brier_improvement = list(60),
   calibration_curve = list(),
-  genuine_pregame = list(n_games = 2L, accuracy = 100, brier = 0.15, logloss = 0.5),
-  historical_backtest = list(n_games = 1L, accuracy = 100, brier = 0.16, logloss = 0.51)
+  genuine_pregame = list(n_games = 2L, accuracy = 100, brier = 0.15, logloss = 0.5,
+                         classification = list(games = 2L, excluded = 0L)),
+  historical_backtest = list(n_games = 1L, accuracy = 100, brier = 0.16, logloss = 0.51,
+                             classification = list(games = 1L, excluded = 0L))
 )
 
 paths <- list(m = file.path(tmp, "matchups_current_week.json"),
@@ -94,6 +96,7 @@ run <- function(add) {
 
 # Independent from-scratch grading of one block (no package code).
 scratch <- function(rows) {
+  rows <- rows[rows$home_score != rows$away_score, , drop = FALSE]  # a tie is ungraded (#460)
   hw <- as.integer(rows$home_score > rows$away_score)
   p <- rows$home_win_prob
   pc <- pmin(pmax(p, 1e-6), 1 - 1e-6)
@@ -106,11 +109,21 @@ check <- function(tag, genuine_ids, regraded) {
   d <- fromJSON(paths$d, simplifyVector = TRUE)
   done <- m[m$is_completed %in% TRUE, , drop = FALSE]
   g <- d$genuine_pregame; h <- d$historical_backtest
-  ok(sprintf("%s BFP-7f genuine + backtest n_games == completed matchups", tag),
-     g$n_games + h$n_games == nrow(done),
-     sprintf("genuine %d + backtest %d vs completed %d", g$n_games, h$n_games, nrow(done)))
-  ok(sprintf("%s n_games_graded tail == completed matchups", tag),
-     tail(unlist(d$n_games_graded), 1) == nrow(done))
+  n_ties <- g$classification$excluded + h$classification$excluded  # the published count
+  ok(sprintf("%s BFP-7f genuine + backtest n_games + excluded == completed matchups", tag),
+     g$n_games + h$n_games + n_ties == nrow(done),
+     sprintf("genuine %d + backtest %d + excluded %d vs completed %d", g$n_games, h$n_games, n_ties, nrow(done)))
+  tied_ids <- sort(done$game_id[done$home_score == done$away_score])
+  ok(sprintf("%s n_games_graded tail + ties == completed matchups", tag),
+     tail(unlist(d$n_games_graded), 1) + length(tied_ids) == nrow(done))
+  ok(sprintf("%s ties_left_out names exactly the tied games", tag),
+     identical(sort(as.character(unlist(d$ties_left_out))), as.character(tied_ids)))
+  s_all <- scratch(done)
+  ok(sprintf("%s season figures leave ties out", tag),
+     isTRUE(all.equal(tail(unlist(d$overall_accuracy), 1), s_all$acc)) &&
+       isTRUE(all.equal(tail(unlist(d$overall_brier), 1), s_all$brier)) &&
+       isTRUE(all.equal(tail(unlist(d$overall_logloss), 1), s_all$ll)) &&
+       sum(d$calibration_curve$count) == s_all$n)
   # Only a block whose game count changed is regraded; the other keeps the pipeline's
   # own (log-based) figures untouched until the next full run.
   for (blk in regraded) {
@@ -121,8 +134,9 @@ check <- function(tag, genuine_ids, regraded) {
          isTRUE(all.equal(b$brier, s$brier)) && isTRUE(all.equal(b$logloss, s$ll)),
        sprintf("n %d/%d acc %s/%s brier %s/%s ll %s/%s", b$n_games, s$n, b$accuracy, s$acc,
                b$brier, s$brier, b$logloss, s$ll))
-    ok(sprintf("%s %s classification games + excluded == n_games", tag, blk),
-       b$classification$games + b$classification$excluded == b$n_games)
+    ok(sprintf("%s %s classification games == n_games, ties excluded", tag, blk),
+       b$classification$games == b$n_games &&
+         b$classification$excluded == sum(done$home_score[sel] == done$away_score[sel]))
   }
 }
 
@@ -142,6 +156,39 @@ ok("R1 genuine n_games 2 -> 3", fromJSON(paths$d)$genuine_pregame$n_games == 3L)
 invisible(run(data.frame(game_id = "2026_10_KKK_LLL", season = 2026L, home_score = 30L, away_score = 3L)))
 check("R2", genuine_ids, "backtest")
 ok("R2 backtest n_games 1 -> 2", fromJSON(paths$d)$historical_backtest$n_games == 2L)
+
+# 2b. A game with a genuine row and a game with none both finish tied (#460): the blocks
+# keep their counts, and neither tie gets a winner or a grade.
+backtest_before <- fromJSON(paths$d)$historical_backtest
+genuine_before <- fromJSON(paths$d)$genuine_pregame[c("n_games", "accuracy", "brier", "logloss")]
+invisible(run(data.frame(game_id = "2026_10_III_JJJ", season = 2026L, home_score = 13L, away_score = 13L)))
+check("R2b", genuine_ids, character(0))
+backtest_after <- fromJSON(paths$d)$historical_backtest
+ok("R2b a refresh that brings in only a tie raises the block's excluded count",
+   identical(backtest_after$classification$excluded, 1L))
+backtest_after$classification$excluded <- backtest_before$classification$excluded
+ok("R2b nothing else in that block changes", identical(backtest_after, backtest_before))
+tie_row <- subset(fromJSON(paths$m)$matchups, game_id == "2026_10_III_JJJ")
+ok("R2b tied row is completed with no winner and no grade",
+   isTRUE(tie_row$is_completed) && is.na(tie_row$actual_winner) && is.na(tie_row$prediction_correct))
+ok("R2b a tie does not move the genuine figures",
+   identical(fromJSON(paths$d)$genuine_pregame[names(genuine_before)], genuine_before))
+ok("R2b one tie is written as a JSON array",
+   grepl('"ties_left_out": \\[\\s*"2026_10_III_JJJ"\\s*\\]', paste(readLines(paths$d), collapse = "\n")))
+# A payload from before the rule can hold the new count by coincidence: the ties still count.
+old_diag <- list(n_games_graded = 5L, overall_accuracy = 60, overall_brier = 0.2, overall_logloss = 0.6,
+                 brier_baseline = 0.25, brier_improvement = 20, last_evaluated = "2026-11-15 09:00:00")
+rec_old <- reconcile_diagnostics(old_diag, recompute_diagnostics(fromJSON(paths$m)$matchups))
+ok("R2b an old payload with the same count still gains its ties",
+   isTRUE(rec_old$changed) && identical(unlist(rec_old$diag$ties_left_out), "2026_10_III_JJJ"))
+tied <- fromJSON(paths$m)$matchups
+tied <- tied[tied$is_completed %in% TRUE, , drop = FALSE]
+tb2 <- recompute_track_blocks(tied, setNames(rep("genuine", nrow(tied)), tied$game_id))$genuine_pregame
+s2 <- scratch(tied)
+ok("R2b a tie in the genuine block is excluded, not counted as a miss",
+   tb2$n_games == s2$n && tb2$n_games == nrow(tied) - 1L && isTRUE(all.equal(tb2$accuracy, s2$acc)) &&
+     isTRUE(all.equal(tb2$brier, s2$brier)) && isTRUE(all.equal(tb2$logloss, s2$ll)) &&
+     tb2$classification$excluded == 1L)
 
 # 3. Re-run with nothing new: no file rewritten.
 before <- readLines(paths$d)

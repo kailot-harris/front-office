@@ -719,15 +719,19 @@ CACHE_RISK_STATE <- file.path(CACHE_DIR, "risk_state.rds")
 #       matchup              <character> - "AWAY @ HOME" display string
 #       predicted_winner     <character> - team abbreviation the model favored pre-game
 #       actual_winner        <character> - team abbreviation that actually won
-#       correct              <logical>   - predicted_winner == actual_winner
+#       correct              <logical>   - predicted_winner == actual_winner (both this and
+#                                          actual_winner are NA for a tied game, #460)
 #       predicted_win_prob   <numeric>   - model's pre-game home_win_prob (or winner-side prob)
 #   overall_accuracy   <numeric> - cumulative season-to-date accuracy across ALL graded games
 #                                  for `season` as of this run (not just newly_graded_games)
 #   overall_brier      <numeric> - cumulative season-to-date Brier score, same scope as above
 #   overall_logloss    <numeric> - cumulative season-to-date log-loss, same scope as above
 #   n_games_graded     <integer> - total count of games underlying the three cumulative metrics
-#                                  above (i.e. nrow() of issue #2's grade_walkforward_games()
-#                                  per_game table for `season`, as of this run)
+#                                  above (grade_walkforward_games()'s n_graded for `season`, as
+#                                  of this run). Tied games are left out (#460).
+#   ties_left_out      <character> - game_keys of the season's ties so far, joined by ";"
+#   tie_correction     <character> - NA, or how a row from before the tie rule was corrected
+#                                  (see tools/accuracy_history_ties.R)
 # This shape is designed to hold whatever issue #2's grade_walkforward_games() eventually
 # returns (documented there as list(per_game, by_week, overall_accuracy, overall_brier,
 # overall_logloss)) without needing a schema change once that function exists.

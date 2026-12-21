@@ -36,6 +36,7 @@ source("web_media_index.R")
 source("backtest_summary.R")
 source("classification_metrics.R")
 source("variant_comparison.R")
+source("tools/accuracy_history_ties.R")
 
 # log_warn()/log_info() live in logging_utils.R. run_full_pipeline.R already source()s it
 # before any stage runs, so this guard only fires when the exporter is invoked directly
@@ -63,11 +64,25 @@ local({
 # .build_pred_block_classification() lives in classification_metrics.R (sourced above) so
 # tools/refresh_live_results.R can rebuild the same blocks without dplyr (NFL_analytics#392).
 
+# Winner and grade of one finished game for matchups_current_week.json. A tie has no winner and
+# is ungraded, so both are NULL (NFL_analytics#460), as in .rlr_grade(). So is a missing score.
+grade_matchup_result <- function(h_score, a_score, h_name, a_name, proj_margin, pred_winner) {
+  if (!isTRUE(h_score != a_score)) return(list(actual_winner = NULL, prediction_correct = NULL))
+  winner <- if (h_score > a_score) h_name else a_name
+  list(actual_winner = winner,
+       prediction_correct = if (!is.null(proj_margin)) (proj_margin > 0) == (winner == h_name) else winner == pred_winner)
+}
+
+# n_games, accuracy, Brier and log loss cover graded games only. A tie is ungraded
+# (NFL_analytics#460), as in forecast_ledger.json; classification$excluded counts the ties.
 build_prediction_track_record_blocks <- function(pred_log_df) {
+  is_tie <- function(rows) rows$home_score == rows$away_score
   genuine_block <- if (!is.null(pred_log_df) && nrow(pred_log_df) > 0) {
     g_rows <- pred_log_df[pred_log_df$log_source == "LOGGED_PREGAME" &
                           !is.na(pred_log_df$home_score) &
                           !is.na(pred_log_df$away_score), , drop = FALSE]
+    g_all <- g_rows  # with ties, so classification can count them as excluded
+    g_rows <- g_rows[!is_tie(g_rows), , drop = FALSE]
     if (nrow(g_rows) > 0) {
       h_win <- as.integer(g_rows$home_score > g_rows$away_score)
       p <- pmin(pmax(as.numeric(g_rows$home_win_prob), 1e-6), 1 - 1e-6)
@@ -76,7 +91,7 @@ build_prediction_track_record_blocks <- function(pred_log_df) {
         accuracy       = round(mean(as.integer(g_rows$prediction_correct)) * 100, 1),
         brier          = round(mean(as.numeric(g_rows$brier_score)), 4),
         logloss        = round(-mean(h_win * log(p) + (1 - h_win) * log(1 - p)), 4),
-        classification = .build_pred_block_classification(g_rows)
+        classification = .build_pred_block_classification(g_all)
       )
     } else {
       list(
@@ -84,7 +99,7 @@ build_prediction_track_record_blocks <- function(pred_log_df) {
         accuracy       = NULL,
         brier          = NULL,
         logloss        = NULL,
-        classification = .build_pred_block_classification(NULL)
+        classification = .build_pred_block_classification(g_all)
       )
     }
   } else {
@@ -101,6 +116,8 @@ build_prediction_track_record_blocks <- function(pred_log_df) {
     b_rows <- pred_log_df[pred_log_df$log_source == "BACKTEST_PREWEEK" &
                           !is.na(pred_log_df$home_score) &
                           !is.na(pred_log_df$away_score), , drop = FALSE]
+    b_all <- b_rows
+    b_rows <- b_rows[!is_tie(b_rows), , drop = FALSE]
     if (nrow(b_rows) > 0) {
       h_win <- as.integer(b_rows$home_score > b_rows$away_score)
       p <- pmin(pmax(as.numeric(b_rows$home_win_prob), 1e-6), 1 - 1e-6)
@@ -109,7 +126,7 @@ build_prediction_track_record_blocks <- function(pred_log_df) {
         accuracy       = round(mean(as.integer(b_rows$prediction_correct)) * 100, 1),
         brier          = round(mean(as.numeric(b_rows$brier_score)), 4),
         logloss        = round(-mean(h_win * log(p) + (1 - h_win) * log(1 - p)), 4),
-        classification = .build_pred_block_classification(b_rows)
+        classification = .build_pred_block_classification(b_all)
       )
     } else {
       list(
@@ -118,7 +135,7 @@ build_prediction_track_record_blocks <- function(pred_log_df) {
         brier              = NA_real_,
         logloss            = NA_real_,
         unavailable_reason = "No backtest-graded games in prediction accuracy log",
-        classification     = .build_pred_block_classification(NULL)
+        classification     = .build_pred_block_classification(b_all)
       )
     }
   } else {
@@ -643,26 +660,9 @@ run_export_web_datasets <- function() {
           as.character(hist_record$predicted_winner)
         }
 
-        # Explicit tie handling (DATA-6)
-        if (is_done && h_score == a_score) {
-          act_winner <- "Tie"
-          pred_correct <- FALSE
-        } else {
-          act_winner <- if (h_score > a_score) {
-            h_name
-          } else if (a_score > h_score) {
-            a_name
-          } else if (!is.null(hist_record)) {
-            as.character(hist_record$actual_winner)
-          } else {
-            "Tie"
-          }
-          pred_correct <- if (!is.null(proj_margin)) {
-            (proj_margin > 0) == (act_winner == h_name)
-          } else {
-            (act_winner == pred_winner)
-          }
-        }
+        graded <- grade_matchup_result(h_score, a_score, h_name, a_name, proj_margin, pred_winner)
+        act_winner <- graded$actual_winner
+        pred_correct <- graded$prediction_correct
 
         # Look up entering power ratings from prediction accuracy log, eliminating 0.0
         if (!is.null(log_record) && !is.na(log_record$home_power_rating) && !is.na(log_record$away_power_rating)) {
@@ -680,7 +680,7 @@ run_export_web_datasets <- function() {
           } else if (a_score > h_score) {
             act_winner <- a_name
           } else {
-            act_winner <- "Tie"
+            act_winner <- NULL
           }
         } else {
           act_winner <- NULL
@@ -1086,6 +1086,7 @@ run_export_web_datasets <- function() {
     calib_curve <- list()
     if ("newly_graded_games" %in% names(acc_obj)) {
       all_g <- do.call(rbind, acc_obj[["newly_graded_games"]])
+      all_g <- all_g[!is.na(all_g$actual_winner), , drop = FALSE]  # a tie has no winner (#460)
       if (!is.null(all_g) && nrow(all_g) > 0) {
         parts <- strsplit(as.character(all_g$game_key), "\\|")
         all_g$home_team_name <- sapply(parts, function(p) p[4])
@@ -1128,6 +1129,8 @@ run_export_web_datasets <- function() {
     season              = acc_obj$season,
     last_evaluated      = as.character(acc_obj$run_timestamp),
     n_games_graded      = as.integer(acc_obj$n_games_graded),
+    # Ties behind the latest row, by game id (#460). completed games = graded + these.
+    ties_left_out       = as.list(ties_left_out_game_ids(tail(acc_obj$ties_left_out, 1), schedules_df)),
     overall_accuracy    = round(acc_obj$overall_accuracy * 100, 1),
     overall_brier       = round(acc_obj$overall_brier, 4),
     overall_logloss     = round(acc_obj$overall_logloss, 4),

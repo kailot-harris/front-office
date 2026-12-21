@@ -39,6 +39,7 @@ if (file.exists(file.path(.THIS_DIR, "config.R"))) {
 if (file.exists(file.path(.THIS_DIR, "classification_metrics.R"))) {
   source(file.path(.THIS_DIR, "classification_metrics.R"), local = TRUE)
 }
+source(file.path(.THIS_DIR, "tools", "accuracy_history_ties.R"), local = TRUE)  # -> tied_game_keys()
 
 if (!exists(".LOG_SCRIPT", inherits = FALSE)) {
   .LOG_SCRIPT <- "accuracy_governance.R"
@@ -184,6 +185,18 @@ run_nfl_accuracy_governance <- function(log_df = NULL) {
   all_games <- do.call(rbind, acc_obj$newly_graded_games)
   if (is.null(all_games) || nrow(all_games) == 0) {
     cat("[ACCURACY GOVERNANCE] Empty graded games table.\n")
+    return(invisible(FALSE))
+  }
+
+  # A tied game has no winner and is left out (NFL_analytics#460). The scores are checked too:
+  # if accuracy_tracker.R stopped before correcting its stored rows, they still name one.
+  ties <- if (exists("CACHE_SCHEDULES") && file.exists(CACHE_SCHEDULES)) {
+    sch <- readRDS(CACHE_SCHEDULES)
+    unlist(lapply(unique(sch$season), function(s) tied_game_keys(sch, s)))
+  }
+  all_games <- all_games[!is.na(all_games$actual_winner) & !all_games$game_key %in% ties, , drop = FALSE]
+  if (nrow(all_games) == 0) {
+    cat("[ACCURACY GOVERNANCE] Every graded game was tied.\n")
     return(invisible(FALSE))
   }
 

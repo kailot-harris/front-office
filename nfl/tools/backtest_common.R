@@ -206,6 +206,8 @@ empty_accuracy_history <- function() {
     overall_brier    = numeric(0),
     overall_logloss  = numeric(0),
     n_games_graded   = integer(0),
+    ties_left_out    = character(0),
+    tie_correction   = character(0),
     stringsAsFactors = FALSE
   ) |>
     dplyr::mutate(newly_graded_games = list())
@@ -261,6 +263,8 @@ load_accuracy_history <- function() {
 # incremental newly_graded_games rows - matches issue #2's grade_walkforward_games() output
 # shape (overall_accuracy/overall_brier/overall_logloss scoped to all graded games so far).
 #
+# `ties_left_out` = game_keys of the season's tied games so far, joined by ";" ("" = none).
+#
 # Returns the full updated history data.frame (existing rows + the new one), already persisted
 # to CACHE_ACCURACY_HISTORY.
 append_accuracy_history <- function(season,
@@ -269,7 +273,8 @@ append_accuracy_history <- function(season,
                                      overall_brier,
                                      overall_logloss,
                                      n_games_graded,
-                                     run_timestamp = Sys.time()) {
+                                     run_timestamp = Sys.time(),
+                                     ties_left_out = "") {
   existing <- load_accuracy_history()
 
   new_row <- data.frame(
@@ -279,6 +284,8 @@ append_accuracy_history <- function(season,
     overall_brier    = as.numeric(overall_brier),
     overall_logloss  = as.numeric(overall_logloss),
     n_games_graded   = as.integer(n_games_graded),
+    ties_left_out    = as.character(ties_left_out),
+    tie_correction   = NA_character_,
     stringsAsFactors = FALSE
   )
   new_row$newly_graded_games <- list(newly_graded_games)
@@ -288,6 +295,48 @@ append_accuracy_history <- function(season,
   # and a history with fewer rows than the file it replaces is refused.
   write_rds_atomic(updated, CACHE_ACCURACY_HISTORY, append_only = TRUE)
   updated
+}
+
+# summarise_graded_games(): the season's figures from its forecast games, one row per
+# completed game (week, away_full, home_full, home_win_prob_prod, home_margin, ...).
+#
+# A tied game is left out of accuracy, Brier and log loss (NFL_analytics#460, owner
+# decision 2026-12-21). It stays in per_game with actual_winner and correct NA, so a caller
+# can still see that it was played. `n_graded` is the number of games behind the figures:
+# use it, not nrow(per_game).
+summarise_graded_games <- function(games) {
+  games <- games |>
+    mutate(
+      home_win = ifelse(home_margin == 0, NA_integer_, as.integer(home_margin > 0)),
+      predicted_home_win = home_win_prob_prod > 0.5,
+      correct = as.integer(predicted_home_win == (home_win == 1L)),
+      actual_winner = ifelse(home_win == 1L, home_full, away_full),
+      predicted_winner = ifelse(predicted_home_win, home_full, away_full)
+    )
+
+  per_game <- games |>
+    arrange(week, desc(home_win_prob_prod)) |>
+    select(week, away_full, home_full, home_win_prob_prod, projected_margin, predicted_winner, actual_winner, correct, home_margin, ridge_fallback)
+
+  graded <- games |> filter(!is.na(home_win))
+  by_week <- graded |>
+    group_by(week) |>
+    summarise(
+      n = dplyr::n(),
+      accuracy = mean(correct),
+      brier = mean((home_win_prob_prod - home_win)^2),
+      .groups = "drop"
+    )
+
+  figure <- function(x) if (nrow(graded) == 0L) NA_real_ else mean(x)
+  p <- pmin(pmax(graded$home_win_prob_prod, 1e-6), 1 - 1e-6)
+
+  list(
+    per_game = per_game, by_week = by_week, n_graded = nrow(graded),
+    overall_accuracy = figure(graded$correct),
+    overall_brier = figure((graded$home_win_prob_prod - graded$home_win)^2),
+    overall_logloss = figure(-(graded$home_win * log(p) + (1 - graded$home_win) * log(1 - p)))
+  )
 }
 
 # grade_walkforward_games(): full walk-forward grading of a season's completed games against
@@ -317,7 +366,8 @@ append_accuracy_history <- function(season,
 # filtering itself, exactly as the original inline code did); `fatigue` = CACHE_FATIGUE_METRICS
 # (readRDS, no transform); `season` = single integer season to grade (e.g. CURRENT_SEASON).
 #
-# Returns list(per_game, by_week, overall_accuracy, overall_brier, overall_logloss) — the
+# Returns list(per_game, by_week, n_graded, overall_accuracy, overall_brier, overall_logloss),
+# ties left out of the figures (see summarise_graded_games()) — the
 # proposed shape from GitHub issue #2, used by the planned accuracy_tracker.R (issue #5).
 # ------------------------------------------------------------------------------------------
 grade_walkforward_games <- function(epa, sch, fatigue, season) {
@@ -334,7 +384,7 @@ grade_walkforward_games <- function(epa, sch, fatigue, season) {
 
   if (nrow(all_games) == 0) {
     return(list(
-      per_game = all_games, by_week = data.frame(), overall_accuracy = NA_real_,
+      per_game = all_games, by_week = data.frame(), n_graded = 0L, overall_accuracy = NA_real_,
       overall_brier = NA_real_, overall_logloss = NA_real_
     ))
   }
@@ -393,43 +443,12 @@ grade_walkforward_games <- function(epa, sch, fatigue, season) {
 
   if (nrow(games) == 0) {
     return(list(
-      per_game = games, by_week = data.frame(), overall_accuracy = NA_real_,
+      per_game = games, by_week = data.frame(), n_graded = 0L, overall_accuracy = NA_real_,
       overall_brier = NA_real_, overall_logloss = NA_real_
     ))
   }
 
-  games <- games |>
-    mutate(
-      predicted_home_win = home_win_prob_prod > 0.5,
-      correct = as.integer(predicted_home_win == (home_win == 1L)),
-      home_full = NFL_TEAMS[home_team],
-      away_full = NFL_TEAMS[away_team],
-      actual_winner = ifelse(home_win == 1, home_full, away_full),
-      predicted_winner = ifelse(predicted_home_win, home_full, away_full)
-    )
-
-  per_game <- games |>
-    arrange(week, desc(home_win_prob_prod)) |>
-    select(week, away_full, home_full, home_win_prob_prod, projected_margin, predicted_winner, actual_winner, correct, home_margin, ridge_fallback)
-
-  by_week <- games |>
-    group_by(week) |>
-    summarise(
-      n = dplyr::n(),
-      accuracy = mean(correct),
-      brier = mean((home_win_prob_prod - home_win)^2),
-      .groups = "drop"
-    )
-
-  overall_accuracy <- mean(games$correct)
-  overall_brier <- mean((games$home_win_prob_prod - games$home_win)^2)
-  overall_logloss <- {
-    p <- pmin(pmax(games$home_win_prob_prod, 1e-6), 1 - 1e-6)
-    -mean(games$home_win * log(p) + (1 - games$home_win) * log(1 - p))
-  }
-
-  list(
-    per_game = per_game, by_week = by_week, overall_accuracy = overall_accuracy,
-    overall_brier = overall_brier, overall_logloss = overall_logloss
+  summarise_graded_games(
+    games |> mutate(home_full = NFL_TEAMS[home_team], away_full = NFL_TEAMS[away_team])
   )
 }
