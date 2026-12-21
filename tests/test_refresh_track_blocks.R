@@ -113,8 +113,17 @@ check <- function(tag, genuine_ids, regraded) {
   ok(sprintf("%s BFP-7f genuine + backtest n_games + excluded == completed matchups", tag),
      g$n_games + h$n_games + n_ties == nrow(done),
      sprintf("genuine %d + backtest %d + excluded %d vs completed %d", g$n_games, h$n_games, n_ties, nrow(done)))
-  ok(sprintf("%s n_games_graded tail == completed matchups", tag),
-     tail(unlist(d$n_games_graded), 1) == nrow(done))
+  tied_ids <- sort(done$game_id[done$home_score == done$away_score])
+  ok(sprintf("%s n_games_graded tail + ties == completed matchups", tag),
+     tail(unlist(d$n_games_graded), 1) + length(tied_ids) == nrow(done))
+  ok(sprintf("%s ties_left_out names exactly the tied games", tag),
+     identical(sort(as.character(unlist(d$ties_left_out))), as.character(tied_ids)))
+  s_all <- scratch(done)
+  ok(sprintf("%s season figures leave ties out", tag),
+     isTRUE(all.equal(tail(unlist(d$overall_accuracy), 1), s_all$acc)) &&
+       isTRUE(all.equal(tail(unlist(d$overall_brier), 1), s_all$brier)) &&
+       isTRUE(all.equal(tail(unlist(d$overall_logloss), 1), s_all$ll)) &&
+       sum(d$calibration_curve$count) == s_all$n)
   # Only a block whose game count changed is regraded; the other keeps the pipeline's
   # own (log-based) figures untouched until the next full run.
   for (blk in regraded) {
@@ -164,6 +173,14 @@ ok("R2b tied row is completed with no winner and no grade",
    isTRUE(tie_row$is_completed) && is.na(tie_row$actual_winner) && is.na(tie_row$prediction_correct))
 ok("R2b a tie does not move the genuine figures",
    identical(fromJSON(paths$d)$genuine_pregame[names(genuine_before)], genuine_before))
+ok("R2b one tie is written as a JSON array",
+   grepl('"ties_left_out": \\[\\s*"2026_10_III_JJJ"\\s*\\]', paste(readLines(paths$d), collapse = "\n")))
+# A payload from before the rule can hold the new count by coincidence: the ties still count.
+old_diag <- list(n_games_graded = 5L, overall_accuracy = 60, overall_brier = 0.2, overall_logloss = 0.6,
+                 brier_baseline = 0.25, brier_improvement = 20, last_evaluated = "2026-11-15 09:00:00")
+rec_old <- reconcile_diagnostics(old_diag, recompute_diagnostics(fromJSON(paths$m)$matchups))
+ok("R2b an old payload with the same count still gains its ties",
+   isTRUE(rec_old$changed) && identical(unlist(rec_old$diag$ties_left_out), "2026_10_III_JJJ"))
 tied <- fromJSON(paths$m)$matchups
 tied <- tied[tied$is_completed %in% TRUE, , drop = FALSE]
 tb2 <- recompute_track_blocks(tied, setNames(rep("genuine", nrow(tied)), tied$game_id))$genuine_pregame

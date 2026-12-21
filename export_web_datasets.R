@@ -36,6 +36,7 @@ source("web_media_index.R")
 source("backtest_summary.R")
 source("classification_metrics.R")
 source("variant_comparison.R")
+source("tools/accuracy_history_ties.R")
 
 # log_warn()/log_info() live in logging_utils.R. run_full_pipeline.R already source()s it
 # before any stage runs, so this guard only fires when the exporter is invoked directly
@@ -1085,6 +1086,7 @@ run_export_web_datasets <- function() {
     calib_curve <- list()
     if ("newly_graded_games" %in% names(acc_obj)) {
       all_g <- do.call(rbind, acc_obj[["newly_graded_games"]])
+      all_g <- all_g[!is.na(all_g$actual_winner), , drop = FALSE]  # a tie has no winner (#460)
       if (!is.null(all_g) && nrow(all_g) > 0) {
         parts <- strsplit(as.character(all_g$game_key), "\\|")
         all_g$home_team_name <- sapply(parts, function(p) p[4])
@@ -1127,6 +1129,8 @@ run_export_web_datasets <- function() {
     season              = acc_obj$season,
     last_evaluated      = as.character(acc_obj$run_timestamp),
     n_games_graded      = as.integer(acc_obj$n_games_graded),
+    # Ties behind the latest row, by game id (#460). completed games = graded + these.
+    ties_left_out       = as.list(ties_left_out_game_ids(tail(acc_obj$ties_left_out, 1), schedules_df)),
     overall_accuracy    = round(acc_obj$overall_accuracy * 100, 1),
     overall_brier       = round(acc_obj$overall_brier, 4),
     overall_logloss     = round(acc_obj$overall_logloss, 4),

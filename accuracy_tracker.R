@@ -47,6 +47,7 @@ source("logging_utils.R")
 
 source("team_ratings_engine.R")      # -> compute_power_rating_points()
 source("tools/backtest_common.R")    # -> grade_walkforward_games(), accuracy-history cache helpers
+source("tools/accuracy_history_ties.R") # -> correct_accuracy_history_ties(), tied_game_keys()
 source("tools/qb_injury_features.R")
 source("tools/ridge_massey_model.R") # -> predict_ridge_massey_walkforward()
 source("tools/elo_model.R")          # -> run_elo_walkforward()
@@ -101,6 +102,14 @@ run_accuracy_tracker <- function() {
 
   current_keys <- .accuracy_tracker_game_key(CURRENT_SEASON, graded$per_game)
 
+  # One-time correction of rows written while a tie still counted as a home loss
+  # (NFL_analytics#460). Does nothing once every row is marked.
+  correct_accuracy_history_ties(
+    sch, log = function(m) log_info(m, script = .LOG_SCRIPT),
+    regraded = data.frame(game_key = current_keys, home_win_prob = graded$per_game$home_win_prob_prod,
+                          home_margin = graded$per_game$home_margin, stringsAsFactors = FALSE)
+  )
+
   history <- load_accuracy_history()
 
   # Union of every game_key recorded in any prior run's newly_graded_games list-column, across
@@ -126,6 +135,12 @@ run_accuracy_tracker <- function() {
     return(invisible(FALSE))
   }
 
+  if (graded$n_graded == 0L) {
+    log_info(sprintf("Every completed %d game so far was tied; there is no accuracy to record yet.", CURRENT_SEASON),
+             script = .LOG_SCRIPT)
+    return(invisible(FALSE))
+  }
+
   newly_graded <- graded$per_game[new_mask, , drop = FALSE]
   newly_graded_games <- data.frame(
     game_key            = current_keys[new_mask],
@@ -143,11 +158,12 @@ run_accuracy_tracker <- function() {
     overall_accuracy = graded$overall_accuracy,
     overall_brier = graded$overall_brier,
     overall_logloss = graded$overall_logloss,
-    n_games_graded = nrow(graded$per_game)
+    n_games_graded = graded$n_graded,
+    ties_left_out = paste(current_keys[current_keys %in% tied_game_keys(sch, CURRENT_SEASON)], collapse = ";")
   )
 
   log_info(sprintf("Appended accuracy-history row: %d newly-graded game(s) this run, %d total graded this season, accuracy=%.3f brier=%.4f logloss=%.4f.",
-                    nrow(newly_graded_games), nrow(graded$per_game),
+                    nrow(newly_graded_games), graded$n_graded,
                     graded$overall_accuracy, graded$overall_brier, graded$overall_logloss),
            script = .LOG_SCRIPT)
 
@@ -165,20 +181,22 @@ run_accuracy_tracker <- function() {
 
   game_fields <- lapply(seq_len(nrow(newly_graded_games)), function(i) {
     g <- newly_graded_games[i, ]
-    result_icon <- if (isTRUE(g$correct)) "✅ Correct" else "❌ Miss"
+    tied <- is.na(g$correct)
+    result_icon <- if (tied) "Not counted" else if (isTRUE(g$correct)) "✅ Correct" else "❌ Miss"
+    actual <- if (tied) "Tie" else g$actual_winner
     field_value <- paste0(
       "**Predicted:** `", g$predicted_winner, "` (", sprintf("%.1f%%", g$predicted_win_prob * 100), " win prob)\n",
-      "**Actual:** `", g$actual_winner, "` — ", result_icon
+      "**Actual:** `", actual, "` — ", result_icon
     )
     cat(sprintf("\n\U0001F4CA GAME: %s\n", g$matchup))
     cat(sprintf("   PREDICTED: %s (%.1f%%) | ACTUAL: %s | %s\n",
-                g$predicted_winner, g$predicted_win_prob * 100, g$actual_winner, result_icon))
+                g$predicted_winner, g$predicted_win_prob * 100, actual, result_icon))
     list(name = g$matchup, value = field_value, inline = FALSE)
   })
 
   summary_text <- sprintf(
     "**Season accuracy:** %.1f%% over %d game(s) • **Brier:** %.4f • **Log Loss:** %.4f",
-    graded$overall_accuracy * 100, nrow(graded$per_game), graded$overall_brier, graded$overall_logloss
+    graded$overall_accuracy * 100, graded$n_graded, graded$overall_brier, graded$overall_logloss
   )
   cat(sprintf("\nSUMMARY: %s\n", summary_text))
 

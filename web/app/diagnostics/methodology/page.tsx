@@ -16,6 +16,12 @@ export default function DiagnosticsMethodologyPage() {
           Night Football, Sunday Night Football, and Monday Night Football).
         </p>
       </MethodologySection>
+      <MethodologySection id="ties" title="Tied games">
+        <p>
+          A tied game has no winner to pick, so it is left out of the accuracy, Brier score, log loss and calibration
+          figures. The page names how many games were left out next to the graded total.
+        </p>
+      </MethodologySection>
     </MethodologyPage>
   );
 }

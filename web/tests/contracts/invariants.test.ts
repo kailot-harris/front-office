@@ -26,6 +26,8 @@ import {
   dnaDataset,
   variantComparison,
 } from '../helpers/datasets';
+import { gradedCountProblems } from '../helpers/gradedCount';
+import { refreshStateAllowed } from '../helpers/refreshState';
 import { COACHING_FIGURE_KEYS, COACHING_REMOVED_FIELDS } from './schemas';
 
 /** Tolerance for probabilities the export rounds to 3-4 decimals, per team. */
@@ -447,11 +449,26 @@ describe('matchups — projection coherence', () => {
   });
 
   it('graded games reconcile with the diagnostics game count', () => {
-    const completed = d.matchups.filter((m) => m.is_completed).length;
-    const graded = diagnostics().n_games_graded;
-    const latest = Array.isArray(graded) ? graded[graded.length - 1] : graded;
-    expect(completed, 'matchups and model_diagnostics disagree on how many games are in the books')
-      .toBe(latest);
+    // A tie is completed but not graded (NFL_analytics#460). The payload names each one, so
+    // the only games allowed to be missing from the count are the ones that ended level.
+    expect(gradedCountProblems(d.matchups, diagnostics(), refreshStateAllowed())).toEqual([]);
+  });
+
+  it('the graded-count check allows named ties and nothing else', () => {
+    const game = (id: string, home: number | null, away: number | null) =>
+      ({ game_id: id, is_completed: home !== null, home_score: home, away_score: away });
+    const games = [game('win', 20, 10), game('tie', 13, 13), game('loss', 7, 9), game('later', null, null)];
+    const check = (n: number[], ties?: string[], refreshed = false) =>
+      gradedCountProblems(games, { n_games_graded: n, ties_left_out: ties }, refreshed).length;
+
+    expect(check([1, 2], ['tie']), 'the tie is named and left out').toBe(0);
+    expect(check([1, 1], ['tie']), 'a decided game went missing').toBeGreaterThan(0);
+    expect(check([1, 3], ['tie']), 'the tie is named but still counted').toBeGreaterThan(0);
+    expect(check([1, 2], []), 'the tie is missing without being named').toBeGreaterThan(0);
+    expect(check([1, 1], ['tie', 'loss']), 'a decided game is named as a tie').toBeGreaterThan(0);
+    expect(check([1, 3]), 'a payload without the list never passes the publish gate').toBeGreaterThan(0);
+    expect(check([1, 3], undefined, true), 'a payload from before the rule, in the refresh state').toBe(0);
+    expect(check([1, 2], undefined, true), 'even then the counts must agree').toBeGreaterThan(0);
   });
 });
 

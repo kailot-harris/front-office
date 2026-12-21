@@ -34,6 +34,7 @@ export default function DiagnosticsClient({ data }: DiagnosticsClientProps) {
   const latestBrier = getLatest(data.overall_brier);
   const latestLogLoss = getLatest(data.overall_logloss);
   const latestGames = getLatest(data.n_games_graded);
+  const tiesLeftOut = data.ties_left_out?.length ?? 0;
   const latestImprovement = getLatest(data.brier_improvement);
 
   // Trajectory history
@@ -122,7 +123,7 @@ export default function DiagnosticsClient({ data }: DiagnosticsClientProps) {
             {metric(latestAccuracy, 1, '', '%')}
           </div>
           <p className="text-[11px] text-slate-400 mt-1">
-            Over {latestGames} graded regular-season games
+            Over {latestGames} graded regular-season games{tiesLeftOut > 0 && `, ${tiesLeftOut} ${tiesLeftOut === 1 ? 'tie' : 'ties'} left out`}
           </p>
         </div>
 

@@ -282,14 +282,20 @@ test_that("accuracy_governance and notify_pipeline_ops use genuine pre-game bloc
   acc_hist <- list(
     newly_graded_games = list(
       data.frame(
-        game_key = c("2026|10|MIA|BUF", "2026|10|LV|KC"),
-        predicted_win_prob = c(0.7, 0.8),
-        actual_winner = c("Buffalo Bills", "Kansas City Chiefs"),
+        # Two ties, both left out (NFL_analytics#460): one already without a winner, one
+        # still credited to the away team, as in a history not corrected yet.
+        game_key = c("2026|10|Miami Dolphins|Buffalo Bills", "2026|10|Las Vegas Raiders|Kansas City Chiefs",
+                     "2026|10|NYG|WAS", "2026|10|Baltimore Ravens|Pittsburgh Steelers"),
+        predicted_win_prob = c(0.7, 0.8, 0.9, 0.6),
+        actual_winner = c("Buffalo Bills", "Kansas City Chiefs", NA, "Baltimore Ravens"),
         stringsAsFactors = FALSE
       )
     )
   )
   saveRDS(acc_hist, gov_env$CACHE_ACCURACY_HISTORY)
+  gov_env$CACHE_SCHEDULES <- file.path(tmp_cache, "schedules.rds")
+  saveRDS(data.frame(season = 2026L, week = 10L, away_team = "BAL", home_team = "PIT",
+                     home_score = 13L, away_score = 13L), gov_env$CACHE_SCHEDULES)
 
   pred_log <- data.frame(
     game_id = c("g1", "g2", "b1"),
@@ -305,6 +311,9 @@ test_that("accuracy_governance and notify_pipeline_ops use genuine pre-game bloc
   capture.output({
     gov_res <- gov_env$run_nfl_accuracy_governance(log_df = pred_log)
   })
+  expect_equal(gov_res$total_games, 2L)
+  expect_equal(gov_res$su_accuracy, 1)
+  expect_equal(gov_res$brier_score, mean(c(0.3, 0.2)^2))
   expect_false(is.null(gov_res$classification))
   expect_equal(gov_res$classification$games, 2L)
   expect_equal(gov_res$classification$matrix$tp, 1L)

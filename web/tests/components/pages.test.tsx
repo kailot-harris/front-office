@@ -442,6 +442,15 @@ describe('DiagnosticsClient', () => {
     expect(container.textContent).toContain(Number(latest(data.overall_brier)).toFixed(4));
   });
 
+  it('says how many ties the accuracy leaves out, and nothing when there are none', () => {
+    const text = (ties?: string[]) =>
+      render(<DiagnosticsClient data={{ ...data, ties_left_out: ties }} />).container.textContent;
+    expect(text(['2026_05_NYG_WAS', '2026_15_BAL_PIT'])).toContain('graded regular-season games, 2 ties left out');
+    expect(text(['2026_05_NYG_WAS'])).toContain('graded regular-season games, 1 tie left out');
+    expect(text([])).not.toContain('left out');
+    expect(text(undefined)).not.toContain('left out');
+  });
+
   it('renders sigma and HFA from the dataset rather than a literal', () => {
     const { container } = render(<DiagnosticsClient data={data} />);
     expect(container.textContent).toContain(`${data.margin_sigma.toFixed(1)} pts`);

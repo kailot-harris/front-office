@@ -112,17 +112,17 @@ cat("Simulating Elo sequentially across full history (through the current season
 cat("=== Per-game results (production formula: ensemble ridge+elo, QB-injury-adjusted, market-blended) ===\n")
 for (i in seq_len(nrow(per_game))) {
   r <- per_game[i, ]
-  mark <- if (r$correct == 1) "correct" else "MISS"
+  mark <- if (is.na(r$correct)) "tie, not counted" else if (r$correct == 1) "correct" else "MISS"
   cat(sprintf("Wk%d %-28s @ %-28s HomeWinProb=%.3f Pred=%-24s Actual=%-24s [%s]\n",
               r$week, r$away_full, r$home_full, r$home_win_prob_prod,
-              r$predicted_winner, r$actual_winner, mark))
+              r$predicted_winner, if (is.na(r$correct)) "Tie" else r$actual_winner, mark))
 }
 
 cat("\n=== By week ===\n")
 print(as.data.frame(by_week), row.names = FALSE)
 
 cat(sprintf("\nOverall (n=%d games): accuracy=%.1f%%  Brier=%.4f  log-loss=%.4f\n",
-            nrow(per_game), 100 * overall_accuracy, overall_brier, overall_logloss))
+            result$n_graded, 100 * overall_accuracy, overall_brier, overall_logloss))
 cat("(Brier 0.25 / log-loss 0.693 = coin-flip baseline; lower is better for both.)\n")
 cat("\nCaveats: small sample (season-to-date only); uses TODAY's EPA/Elo/QB-starter state for\n")
 cat("as-of snapshots, not necessarily what a live run produced in real time that week; grades\n")

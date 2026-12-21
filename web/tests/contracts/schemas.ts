@@ -403,6 +403,7 @@ export const diagnosticsDatasetSchema = z.object({
   season: z.union([z.number().int(), z.array(z.number().int()).nonempty()]),
   last_evaluated: stringOrArray,
   n_games_graded: numberOrArray,
+  ties_left_out: z.array(z.string().regex(/^\d{4}_\d{2}_[A-Z]{2,3}_[A-Z]{2,3}$/)).optional(),
   overall_accuracy: nullableNumberOrArray,
   overall_brier: nullableNumberOrArray,
   overall_logloss: nullableNumberOrArray,
