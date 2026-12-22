@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910788",
-  "generated_at": "2026-12-22T07:22:28Z",
+  "generated_at": "2026-12-22T14:26:45Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 6.28,
-    "predicted_home_win_prob": 0.7009,
-    "sigma_game": 11.9185,
+    "predicted_margin": 6.12,
+    "predicted_home_win_prob": 0.6959,
+    "sigma_game": 11.935,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -23,8 +23,8 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": -0.07,
-        "detail": "20% Shot/Fatigue blend (CHI -6.56 vs SAC -6.22)"
+        "points": -0.22,
+        "detail": "20% Shot/Fatigue blend (CHI -6.89 vs SAC -5.77)"
       },
       {
         "key": "embeddings",
@@ -43,12 +43,6 @@
         "label": "Schedule & travel",
         "points": 2.02,
         "detail": "SAC fatigue 2.29 minus CHI fatigue 0.27"
-      },
-      {
-        "key": "rounding",
-        "label": "Component rounding",
-        "points": 0.01,
-        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,
@@ -68,8 +62,8 @@
         {
           "feature": "diff_roll_ts",
           "label": "18-Game True Shooting Diff",
-          "feature_value": 0.0493,
-          "z_score": 1.5289,
+          "feature_value": 0.049,
+          "z_score": 1.5203,
           "shap_log_odds": 0.75039,
           "shap_prob_approx": 0.1698
         },
@@ -84,8 +78,8 @@
         {
           "feature": "diff_roll_efg",
           "label": "18-Game eFG% Diff",
-          "feature_value": 0.0503,
-          "z_score": 1.4754,
+          "feature_value": 0.05,
+          "z_score": 1.4672,
           "shap_log_odds": 0.06743,
           "shap_prob_approx": 0.0166
         },
@@ -148,8 +142,8 @@
         {
           "feature": "diff_roll_tovp",
           "label": "18-Game Turnover Rate Diff",
-          "feature_value": -0.0037,
-          "z_score": -0.2193,
+          "feature_value": -0.0038,
+          "z_score": -0.2219,
           "shap_log_odds": -0.01139,
           "shap_prob_approx": -0.0028
         },

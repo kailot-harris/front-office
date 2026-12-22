@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910946",
-  "generated_at": "2026-12-22T07:22:28Z",
+  "generated_at": "2026-12-22T14:26:45Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": -3.11,
-    "predicted_home_win_prob": 0.3966,
-    "sigma_game": 11.8682,
+    "predicted_margin": -3.19,
+    "predicted_home_win_prob": 0.3941,
+    "sigma_game": 11.8706,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -23,8 +23,8 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": -0.53,
-        "detail": "20% Shot/Fatigue blend (MIN +0.71 vs HOU +3.35)"
+        "points": -0.61,
+        "detail": "20% Shot/Fatigue blend (MIN +0.19 vs HOU +3.25)"
       },
       {
         "key": "embeddings",
@@ -134,8 +134,8 @@
         {
           "feature": "diff_roll_blk",
           "label": "18-Game Blocks Diff",
-          "feature_value": -0.2222,
-          "z_score": -0.1532,
+          "feature_value": -0.2778,
+          "z_score": -0.1922,
           "shap_log_odds": 0.00654,
           "shap_prob_approx": 0.0016
         },
