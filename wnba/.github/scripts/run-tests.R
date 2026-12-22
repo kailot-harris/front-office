@@ -51,6 +51,7 @@ RUN_TESTS_DIR <- c(
   "tests/test_clutch_defense_standard_scores.R",
   "tests/test_live_wp.R",
   "tests/test_wpa.R",
+  "tests/test_flow_athlete_check.R",   # WNBA#421 flow athlete id guard (temp folders only)
   "tests/test_publish_fo_contract_checks.R",
   "tests/test_fo_contract_checks_vendor.R",
   # tools/commit_history.R: history committed apart from the publish (throwaway git repos).
