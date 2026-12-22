@@ -1,0 +1,480 @@
+{
+  "schema_version": 1,
+  "rules": "docs/research/hot_players_reliability_rules.md",
+  "skill": "stat-study v1.3",
+  "run_date": "2026-12-21",
+  "source_commit": "8e6e7ee44e1a629f95bbcbad870ea1325214a4a8",
+  "seasons": [2017, 2018, 2019, 2021, 2022, 2023, 2024, 2025, 2026],
+  "n_boot": 1000,
+  "seed": 20261221,
+  "bars": {
+    "ranked": 0.7,
+    "early_read": 0.5
+  },
+  "scales": {
+    "pra": {
+      "median_abs_skewness": 0.9,
+      "z_type": "plain"
+    },
+    "pts": {
+      "median_abs_skewness": 0.95,
+      "z_type": "plain"
+    },
+    "reb": {
+      "median_abs_skewness": 1.31,
+      "z_type": "sqrt"
+    },
+    "ast": {
+      "median_abs_skewness": 1.42,
+      "z_type": "sqrt"
+    },
+    "fg3m": {
+      "median_abs_skewness": 0.74,
+      "z_type": "plain"
+    },
+    "stl": {
+      "median_abs_skewness": 0.93,
+      "z_type": "plain"
+    },
+    "blk": {
+      "median_abs_skewness": 1.95,
+      "z_type": "sqrt"
+    }
+  },
+  "results": [
+    {
+      "window": 5,
+      "stat": "pra",
+      "r": 0.866,
+      "r_plain": 0.866,
+      "r_shown_scale": 0.866,
+      "r_low": 0.849,
+      "r_high": 0.879,
+      "spearman_brown": 0.928,
+      "deciding_day": 150,
+      "r_by_day": {
+        "60": 0.876,
+        "90": 0.88,
+        "120": 0.872,
+        "150": 0.866
+      },
+      "player_seasons": 2599,
+      "players": 826,
+      "seasons": 9,
+      "status": "ranked"
+    },
+    {
+      "window": 5,
+      "stat": "pts",
+      "r": 0.833,
+      "r_plain": 0.833,
+      "r_shown_scale": 0.833,
+      "r_low": 0.815,
+      "r_high": 0.849,
+      "spearman_brown": 0.909,
+      "deciding_day": 150,
+      "r_by_day": {
+        "60": 0.844,
+        "90": 0.853,
+        "120": 0.848,
+        "150": 0.833
+      },
+      "player_seasons": 2599,
+      "players": 826,
+      "seasons": 9,
+      "status": "ranked"
+    },
+    {
+      "window": 5,
+      "stat": "reb",
+      "r": 0.808,
+      "r_plain": 0.822,
+      "r_shown_scale": 0.808,
+      "r_low": 0.782,
+      "r_high": 0.828,
+      "spearman_brown": 0.894,
+      "deciding_day": 60,
+      "r_by_day": {
+        "60": 0.808,
+        "90": 0.814,
+        "120": 0.808,
+        "150": 0.814
+      },
+      "player_seasons": 2527,
+      "players": 762,
+      "seasons": 9,
+      "status": "ranked"
+    },
+    {
+      "window": 5,
+      "stat": "ast",
+      "r": 0.827,
+      "r_plain": 0.855,
+      "r_shown_scale": 0.827,
+      "r_low": 0.81,
+      "r_high": 0.845,
+      "spearman_brown": 0.905,
+      "deciding_day": 150,
+      "r_by_day": {
+        "60": 0.836,
+        "90": 0.833,
+        "120": 0.832,
+        "150": 0.827
+      },
+      "player_seasons": 2599,
+      "players": 826,
+      "seasons": 9,
+      "status": "ranked"
+    },
+    {
+      "window": 5,
+      "stat": "fg3m",
+      "r": 0.723,
+      "r_plain": 0.723,
+      "r_shown_scale": 0.723,
+      "r_low": 0.693,
+      "r_high": 0.75,
+      "spearman_brown": 0.839,
+      "deciding_day": 60,
+      "r_by_day": {
+        "60": 0.723,
+        "90": 0.736,
+        "120": 0.733,
+        "150": 0.727
+      },
+      "player_seasons": 2527,
+      "players": 762,
+      "seasons": 9,
+      "status": "ranked"
+    },
+    {
+      "window": 5,
+      "stat": "stl",
+      "r": 0.366,
+      "r_plain": 0.366,
+      "r_shown_scale": 0.366,
+      "r_low": 0.322,
+      "r_high": 0.406,
+      "spearman_brown": 0.536,
+      "deciding_day": 120,
+      "r_by_day": {
+        "60": 0.394,
+        "90": 0.415,
+        "120": 0.366,
+        "150": 0.404
+      },
+      "player_seasons": 2573,
+      "players": 794,
+      "seasons": 9,
+      "status": "hidden"
+    },
+    {
+      "window": 5,
+      "stat": "blk",
+      "r": 0.525,
+      "r_plain": 0.615,
+      "r_shown_scale": 0.525,
+      "r_low": 0.482,
+      "r_high": 0.565,
+      "spearman_brown": 0.688,
+      "deciding_day": 120,
+      "r_by_day": {
+        "60": 0.539,
+        "90": 0.556,
+        "120": 0.525,
+        "150": 0.541
+      },
+      "player_seasons": 2573,
+      "players": 794,
+      "seasons": 9,
+      "status": "early_read"
+    },
+    {
+      "window": 9,
+      "stat": "pra",
+      "r": 0.926,
+      "r_plain": 0.926,
+      "r_shown_scale": 0.926,
+      "r_low": 0.916,
+      "r_high": 0.935,
+      "spearman_brown": 0.962,
+      "deciding_day": 150,
+      "r_by_day": {
+        "60": 0.929,
+        "90": 0.929,
+        "120": 0.927,
+        "150": 0.926
+      },
+      "player_seasons": 2580,
+      "players": 799,
+      "seasons": 9,
+      "status": "ranked"
+    },
+    {
+      "window": 9,
+      "stat": "pts",
+      "r": 0.906,
+      "r_plain": 0.906,
+      "r_shown_scale": 0.906,
+      "r_low": 0.895,
+      "r_high": 0.915,
+      "spearman_brown": 0.951,
+      "deciding_day": 150,
+      "r_by_day": {
+        "60": 0.909,
+        "90": 0.914,
+        "120": 0.909,
+        "150": 0.906
+      },
+      "player_seasons": 2580,
+      "players": 799,
+      "seasons": 9,
+      "status": "ranked"
+    },
+    {
+      "window": 9,
+      "stat": "reb",
+      "r": 0.885,
+      "r_plain": 0.898,
+      "r_shown_scale": 0.885,
+      "r_low": 0.869,
+      "r_high": 0.898,
+      "spearman_brown": 0.939,
+      "deciding_day": 150,
+      "r_by_day": {
+        "60": 0.89,
+        "90": 0.888,
+        "120": 0.885,
+        "150": 0.885
+      },
+      "player_seasons": 2580,
+      "players": 799,
+      "seasons": 9,
+      "status": "ranked"
+    },
+    {
+      "window": 9,
+      "stat": "ast",
+      "r": 0.9,
+      "r_plain": 0.914,
+      "r_shown_scale": 0.9,
+      "r_low": 0.888,
+      "r_high": 0.911,
+      "spearman_brown": 0.947,
+      "deciding_day": 90,
+      "r_by_day": {
+        "60": 0.904,
+        "90": 0.9,
+        "120": 0.902,
+        "150": 0.901
+      },
+      "player_seasons": 2536,
+      "players": 757,
+      "seasons": 9,
+      "status": "ranked"
+    },
+    {
+      "window": 9,
+      "stat": "fg3m",
+      "r": 0.823,
+      "r_plain": 0.823,
+      "r_shown_scale": 0.823,
+      "r_low": 0.799,
+      "r_high": 0.844,
+      "spearman_brown": 0.903,
+      "deciding_day": 60,
+      "r_by_day": {
+        "60": 0.823,
+        "90": 0.835,
+        "120": 0.827,
+        "150": 0.834
+      },
+      "player_seasons": 2305,
+      "players": 723,
+      "seasons": 9,
+      "status": "ranked"
+    },
+    {
+      "window": 9,
+      "stat": "stl",
+      "r": 0.521,
+      "r_plain": 0.521,
+      "r_shown_scale": 0.521,
+      "r_low": 0.478,
+      "r_high": 0.562,
+      "spearman_brown": 0.685,
+      "deciding_day": 120,
+      "r_by_day": {
+        "60": 0.545,
+        "90": 0.545,
+        "120": 0.521,
+        "150": 0.541
+      },
+      "player_seasons": 2540,
+      "players": 771,
+      "seasons": 9,
+      "status": "early_read"
+    },
+    {
+      "window": 9,
+      "stat": "blk",
+      "r": 0.668,
+      "r_plain": 0.738,
+      "r_shown_scale": 0.668,
+      "r_low": 0.636,
+      "r_high": 0.699,
+      "spearman_brown": 0.801,
+      "deciding_day": 150,
+      "r_by_day": {
+        "60": 0.693,
+        "90": 0.682,
+        "120": 0.672,
+        "150": 0.668
+      },
+      "player_seasons": 2580,
+      "players": 799,
+      "seasons": 9,
+      "status": "early_read"
+    },
+    {
+      "window": 18,
+      "stat": "pra",
+      "r": 0.96,
+      "r_plain": 0.96,
+      "r_shown_scale": 0.96,
+      "r_low": 0.953,
+      "r_high": 0.965,
+      "spearman_brown": 0.979,
+      "deciding_day": 90,
+      "r_by_day": {
+        "90": 0.96,
+        "120": 0.961,
+        "150": 0.962
+      },
+      "player_seasons": 1623,
+      "players": 615,
+      "seasons": 9,
+      "status": "ranked"
+    },
+    {
+      "window": 18,
+      "stat": "pts",
+      "r": 0.95,
+      "r_plain": 0.95,
+      "r_shown_scale": 0.95,
+      "r_low": 0.943,
+      "r_high": 0.956,
+      "spearman_brown": 0.974,
+      "deciding_day": 90,
+      "r_by_day": {
+        "90": 0.95,
+        "120": 0.952,
+        "150": 0.952
+      },
+      "player_seasons": 1623,
+      "players": 615,
+      "seasons": 9,
+      "status": "ranked"
+    },
+    {
+      "window": 18,
+      "stat": "reb",
+      "r": 0.938,
+      "r_plain": 0.945,
+      "r_shown_scale": 0.938,
+      "r_low": 0.928,
+      "r_high": 0.945,
+      "spearman_brown": 0.968,
+      "deciding_day": 120,
+      "r_by_day": {
+        "90": 0.943,
+        "120": 0.938,
+        "150": 0.941
+      },
+      "player_seasons": 2242,
+      "players": 727,
+      "seasons": 9,
+      "status": "ranked"
+    },
+    {
+      "window": 18,
+      "stat": "ast",
+      "r": 0.947,
+      "r_plain": 0.955,
+      "r_shown_scale": 0.947,
+      "r_low": 0.939,
+      "r_high": 0.953,
+      "spearman_brown": 0.973,
+      "deciding_day": 120,
+      "r_by_day": {
+        "90": 0.948,
+        "120": 0.947,
+        "150": 0.947
+      },
+      "player_seasons": 2242,
+      "players": 727,
+      "seasons": 9,
+      "status": "ranked"
+    },
+    {
+      "window": 18,
+      "stat": "fg3m",
+      "r": 0.904,
+      "r_plain": 0.904,
+      "r_shown_scale": 0.904,
+      "r_low": 0.89,
+      "r_high": 0.916,
+      "spearman_brown": 0.95,
+      "deciding_day": 90,
+      "r_by_day": {
+        "90": 0.904,
+        "120": 0.907,
+        "150": 0.907
+      },
+      "player_seasons": 1623,
+      "players": 615,
+      "seasons": 9,
+      "status": "ranked"
+    },
+    {
+      "window": 18,
+      "stat": "stl",
+      "r": 0.681,
+      "r_plain": 0.681,
+      "r_shown_scale": 0.681,
+      "r_low": 0.648,
+      "r_high": 0.711,
+      "spearman_brown": 0.81,
+      "deciding_day": 90,
+      "r_by_day": {
+        "90": 0.681,
+        "120": 0.689,
+        "150": 0.699
+      },
+      "player_seasons": 1623,
+      "players": 615,
+      "seasons": 9,
+      "status": "early_read"
+    },
+    {
+      "window": 18,
+      "stat": "blk",
+      "r": 0.81,
+      "r_plain": 0.849,
+      "r_shown_scale": 0.81,
+      "r_low": 0.787,
+      "r_high": 0.831,
+      "spearman_brown": 0.895,
+      "deciding_day": 150,
+      "r_by_day": {
+        "90": 0.83,
+        "120": 0.823,
+        "150": 0.81
+      },
+      "player_seasons": 2420,
+      "players": 758,
+      "seasons": 9,
+      "status": "ranked"
+    }
+  ]
+}

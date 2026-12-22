@@ -20,6 +20,7 @@ const CASES: [string, string, string][] = [
   ['/momentum/methodology', 'today', 'Momentum'],
   ['/players', 'players', 'Ratings'],
   ['/players/leaders/methodology', 'players', 'Ratings'],
+  ['/hot-players', 'players', 'Hot Players'],
   ['/player-dna', 'players', 'Play Style'],
   ['/clutch', 'players', 'Clutch'],
   ['/defense', 'players', 'Defense'],
