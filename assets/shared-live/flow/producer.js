@@ -100,7 +100,7 @@ function siteTextArchive(rows, wpInputs, adapter, model) {
   const carried = plain.plays.findIndex((p) => p.text != null);
   if (carried >= 0) return { ok: false, error: `play ${carried}: the adapter put a provider sentence in the row (siteText on: rows carry none)` };
   // The game the wording reads: header and every row (NFL extra points look across the game).
-  const textless = plain.plays.map(({ text, ...r }) => r); // eslint-disable-line no-unused-vars
+  const textless = plain.plays.map(({ text, ...r }) => r); // eslint-disable-line @typescript-eslint/no-unused-vars
   const game = { home: plain.home, away: plain.away, periods: Math.max(...plain.plays.map((p) => p.period)), plays: textless };
   const site = [];
   for (let i = 0; i < n; i++) {
@@ -122,7 +122,7 @@ function siteTextArchive(rows, wpInputs, adapter, model) {
   }
   const built = assembleRows({ ...plain, plays: plain.plays.map((p, i) => ({ ...p, text: site[i] })) }, wpInputs, adapter, model, PLAY_TEXT_VERSION);
   if (!built.ok) return built;
-  const { textVersion, ...header } = built.archive; // eslint-disable-line no-unused-vars
+  const { textVersion, ...header } = built.archive; // eslint-disable-line @typescript-eslint/no-unused-vars
   const kept = Array.isArray(providerText) && providerText.some((t) => typeof t === 'string');
   const providerRows = kept ? { ...header, plays: built.archive.plays.map((p, i) => ({ ...p, text: providerText[i] })) } : null;
   return { ok: true, archive: built.archive, providerRows };

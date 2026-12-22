@@ -131,7 +131,7 @@ export function describePlayResult(sport, play, game) {
   if (!table) throw new PlayTextError(`sport: ${JSON.stringify(sport)} is not one of ${PLAY_TEXT_SPORTS.join(', ')}`);
   if (!isObj(play)) throw new PlayTextError('play: not an object');
   // The structural rule: the provider sentence is removed here, before any template runs.
-  // eslint-disable-next-line no-unused-vars
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const { text, ...row } = play;
   const out = table.describe(sport, Object.freeze(row), isObj(game) ? game : {}, GRAMMAR);
   if (!out || typeof out.text !== 'string' || out.text === '') throw new PlayTextError(`${sport}: no sentence for type ${JSON.stringify(row.type)}`);
