@@ -120,7 +120,7 @@ export function phrases() {
     'grabbed an offensive rebound', 'grabbed a defensive rebound', 'took a team rebound', 'grabbed a rebound',
     'came away with the steal', 'checked in for', 'checked in', 'went to the bench',
     'jumped for the ball against', 'won the tip to', 'controlled it', 'jump ball',
-    'called a timeout', 'The officials stopped play for a timeout', 'was called for', 'were called for',
+    'called a timeout', 'The officials stopped play for a timeout', 'A timeout was called', 'was called for', 'were called for',
     'was ejected', 'An ejection was called against the', 'An ejection was called',
     'challenged the call', 'A coach\'s challenge was reviewed', 'The officials reviewed the play',
     'The', 'quarter ended', 'overtime ended', 'The period ended', 'the', 'of', 'free throws', 'The game ended', 'Play logged for', 'Play logged',
@@ -181,7 +181,8 @@ export function describe(sport, row, game, g) {
   }
 
   if (/timeout/.test(label) && !/^no timeout$/.test(label)) {
-    if (/official/.test(label) || !team) return done('timeout-official', 'The officials stopped play for a timeout');
+    if (/official/.test(label)) return done('timeout-official', 'The officials stopped play for a timeout');
+    if (!team) return done('timeout', 'A timeout was called');
     return done('timeout', `${team} called a timeout`);
   }
 

@@ -119,7 +119,8 @@ export function describe(sport, row, game, g) {
   let m;
   // Pickoffs: the fielder who made the pickoff is not in the fields (it may be the catcher), so no one is named.
   if ((m = t.match(/^pickoff_caught_stealing_(2b|3b|home)$/))) return finish('pickoff-cs', `A runner was caught stealing ${BASE[m[1]]} on a pickoff throw`);
-  if ((m = t.match(/^caught_stealing_(2b|3b|home)$/))) return finish('caught-stealing', `A runner was caught stealing ${BASE[m[1]]} with ${batter.replace(/^A /, 'a ')} batting`);
+  // The batter is not named: what athleteNames[0] holds on runner events is not yet verified.
+  if ((m = t.match(/^caught_stealing_(2b|3b|home)$/))) return finish('caught-stealing', `A runner was caught stealing ${BASE[m[1]]}`);
   if ((m = t.match(/^pickoff_(1b|2b|3b)$/))) return finish('pickoff', `A runner was picked off at ${BASE[m[1]]}`);
   if ((m = t.match(/^stolen_base_(2b|3b|home)$/))) return finish('stolen-base', `A runner stole ${BASE[m[1]]}`);
   if (t === 'wild_pitch') return finish('wild-pitch', `${pitcher} threw a wild pitch`);

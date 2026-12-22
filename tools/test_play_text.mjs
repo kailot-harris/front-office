@@ -51,7 +51,7 @@ test('absent fields: no sport block, no names, no side, no game still give a def
   const bare = (type) => ({ order: 0, period: 1, side: null, type, scoring: false, athleteIds: [] });
   assert.equal(pt.describePlay('nba', bare('Jump Shot')), 'A player missed a jumper.');
   assert.equal(pt.describePlay('nba', bare('Defensive Rebound')), 'The team took a team rebound.');
-  assert.equal(pt.describePlay('nba', bare('Full Timeout')), 'The officials stopped play for a timeout.');
+  assert.equal(pt.describePlay('nba', bare('Full Timeout')), 'A timeout was called.');
   assert.equal(pt.describePlay('nba', { ...bare('End Period'), period: undefined }), 'The period ended.');
   assert.equal(pt.describePlay('nfl', bare('Rush')), 'The ball carrier ran.');
   assert.equal(pt.describePlay('nfl', bare('Pass Reception')), 'The passer completed a pass to a receiver.');
@@ -306,4 +306,9 @@ test('banned words: no string literal in the wording sources uses a banned word'
     const lits = src.match(/'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`|"(?:[^"\\\n]|\\.)*"/g) || [];
     for (const l of lits) assert.deepEqual(findBetTermsInText(l), [], `${f}: ${l}`);
   }
+});
+
+test('mlb: a null inside fielderPos throws', () => {
+  const row = MLB.find((p) => Array.isArray(p.mlb && p.mlb.fielderPos) && p.mlb.fielderPos.length);
+  assert.throws(() => pt.describePlay('mlb', { ...row, mlb: { ...row.mlb, fielderPos: [...row.mlb.fielderPos, null] } }, G), pt.PlayTextError);
 });

@@ -57,8 +57,8 @@ export function phrases() {
     'threw on the two-point try', 'ran on the two-point try', 'made a', 'missed a', 'field goal', 'field goal try was blocked by',
     'had a', 'blocked', 'punted', 'kicked off', 'returned it', 'fielded it', 'called for a fair catch', 'it went for a touchback',
     'went out of bounds', 'was downed', 'muffed it', 'landed short of the landing zone', 'tried an onside kick', 'did not try to advance it',
-    'was intercepted by', 'returned it for a touchdown', 'fumbled', 'forced by', 'recovered it', 'the offense kept the ball',
-    'the defense recovered', 'was flagged for', 'were flagged for', 'A penalty was called for', 'declined', 'offsetting',
+    'was intercepted by', 'was intercepted', 'scored a touchdown on the play', 'A touchdown was scored on the play', 'returned it for a touchdown', 'fumbled', 'forced by', 'recovered it', 'There was a fumble',
+    'was flagged for', 'were flagged for', 'A penalty was called for', 'declined', 'offsetting',
     'called, then replaced by another call', 'No play', 'Flag on the play', 'The play was reviewed', 'and reversed',
     'called a timeout', 'The officials stopped the clock', 'Two-minute warning', 'The', 'quarter ended', 'overtime ended', 'The first half ended',
     'Regulation ended', 'The game ended', 'was downed for a safety', 'A safety was scored', 'returned a two-point try for two points',
@@ -141,7 +141,9 @@ export function describe(sport, row, game, g) {
   const tdPat = () => {
     if (one('patPasser')) return g.sentence(`${one('patPasser')} threw on the two-point try`);
     if (one('patRusher')) return g.sentence(`${one('patRusher')} ran on the two-point try`);
-    if (one('kicker')) return g.sentence(`${one('kicker')} kicked the extra point try`);
+    // Only the PAT scorer role names the extra-point kicker: `kicker` on a kickoff-return play is
+    // the kickoff kicker, and on some rows it differs from the PAT scorer.
+    if (one('patScorer')) return g.sentence(`${one('patScorer')} kicked the extra point try`);
     return '';
   };
   const kickLen = kickYards !== null ? ` ${g.plural(kickYards, 'yard')}` : '';
@@ -212,7 +214,7 @@ export function describe(sport, row, game, g) {
       const k = one('kicker') || (team ? `${team} kicker` : 'The kicker');
       // The `blocker` role is not reliable in the archives (it names another player on some rows),
       // so the blocker is not named.
-      const td = t.endsWith('Touchdown') ? g.sentence(`${one('scorer') || one('returner') || 'The defense'} returned it for a touchdown`) : '';
+      const td = t.endsWith('Touchdown') ? g.sentence(one('scorer') ? `${one('scorer')} scored a touchdown on the play` : 'A touchdown was scored on the play') : '';
       return done('fg-blocked', `${k} had a field goal try blocked`, 'outline', td);
     }
     case 'Punt': {
@@ -233,17 +235,17 @@ export function describe(sport, row, game, g) {
     case 'Blocked Punt':
     case 'Blocked Punt Touchdown': {
       const p = one('punter') || (team ? `${team} punter` : 'The punter');
-      const td = t.endsWith('Touchdown') ? g.sentence(`${one('scorer') || 'The defense'} scored a touchdown on the play`) : '';
+      const td = t.endsWith('Touchdown') ? g.sentence(one('scorer') ? `${one('scorer')} scored a touchdown on the play` : 'A touchdown was scored on the play') : '';
       return done('punt-blocked', `${p} had a punt blocked${sit}`, 'outline', g.sentences(td, t.endsWith('Touchdown') ? tdPat() : ''));
     }
     case 'Pass Interception Return':
     case 'Interception Return Touchdown': {
       const who = passer || (team ? `${team} passer` : 'The passer');
-      const d = one('passDefender') || returner || 'the defense';
+      const d = one('passDefender');
       const ret = t.endsWith('Touchdown')
-        ? g.sentence(`${returner || d} returned it for a touchdown`)
-        : returner ? g.sentence(`${returner} returned it`) : '';
-      return done('interception', `${who} was intercepted by ${d}${sit}`, 'template', g.sentences(ret, stop, t.endsWith('Touchdown') ? tdPat() : ''));
+        ? g.sentence(`${one('scorer') || returner || d || 'The defense'} returned it for a touchdown`)
+        : ''; // No field shows a return (touchbacks and no-gain returns carry a returner too).
+      return done('interception', `${who} was intercepted${d ? ` by ${d}` : ''}${sit}`, 'template', g.sentences(ret, stop, t.endsWith('Touchdown') ? tdPat() : ''));
     }
     case 'Fumble Recovery (Own)':
     case 'Fumble Recovery (Opponent)':
@@ -251,25 +253,19 @@ export function describe(sport, row, game, g) {
     case 'Fumble Return Touchdown':
     case 'Muffed Punt Recovery (Opponent)': {
       const muff = t.startsWith('Muffed');
-      const rec0 = one('receiver');
-      const run0 = one('rusher');
+      // Only the fumbler role names a fumbler, and no lead-in play is stated: passer and receiver
+      // roles also appear on incompletions, and the roles carry no event order.
       const f = one('fumbler') || (muff ? returner : null);
       const sackBy = t.startsWith('Sack') ? all('sackedBy') : [];
-      // The play before the fumble, from the roles: a completed pass, a run, a sack.
-      const lead = passer && rec0 ? `${passer} completed a pass to ${rec0}${sit}; ` : run0 && run0 !== f ? `${run0} ran${sit}; ` : '';
-      const where = lead ? '' : sit;
       const first = muff
-        ? `${f || 'The returner'} muffed the punt`
-        : sackBy.length && passer
+        ? `${f || 'The returner'} muffed the punt${sit}`
+        : sackBy.length && passer && f === passer
           ? `${passer} was sacked by ${g.joinList(sackBy)} and fumbled${sit}`
-          : f && f === run0 && !rec0
-            ? `${f} ran and fumbled${sit}`
-            : `${lead}${f || rec0 || run0 || 'the ball carrier'} fumbled${where}`;
+          : f ? `${f} fumbled${sit}` : `There was a fumble${sit}`;
       const forced = one('forcedBy') && !muff ? `, forced by ${one('forcedBy')}` : '';
       const rec = one('recoverer');
-      const recov = rec ? `${rec} recovered it` : /Own/.test(t) ? 'the offense kept the ball' : 'the defense recovered';
-      const td = t.endsWith('Touchdown') ? g.sentence(`${one('scorer') || rec || 'The defense'} returned it for a touchdown`) : '';
-      return done('fumble', `${first}${forced}; ${recov}`, 'outline', g.sentences(td, t.endsWith('Touchdown') ? tdPat() : ''));
+      const td = t.endsWith('Touchdown') ? g.sentence(one('scorer') ? `${one('scorer')} scored a touchdown on the play` : 'A touchdown was scored on the play') : '';
+      return done('fumble', `${first}${forced}${rec ? `; ${rec} recovered it` : ''}`, 'outline', g.sentences(td, t.endsWith('Touchdown') ? tdPat() : ''));
     }
     case 'Safety': {
       const by = all('sackedBy');
