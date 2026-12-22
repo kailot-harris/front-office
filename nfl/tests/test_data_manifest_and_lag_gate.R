@@ -17,9 +17,11 @@ setwd(root)
 # in a temp record: the synthetic passing_index.json and the committed files.
 rr_path <- tempfile("rebuild_record_", fileext = ".json")
 Sys.setenv(NFL_REBUILD_RECORD = rr_path)
+# Gate H also ages every file against the clock (NFL_analytics#467), so the
+# synthetic cases pass `now` (2026-11-16) and the record is noted at that time.
 rebuild_record_note(file.path(WEB_DATA_DIR, c("passing_index.json", names(fromJSON(file.path(WEB_DATA_DIR, "data_manifest.json"),
                                                                                   simplifyVector = FALSE)$datasets))),
-                    path = rr_path, now = Sys.time(), data_dir = WEB_DATA_DIR)
+                    path = rr_path, now = as.POSIXct("2026-11-16 06:00:00", tz = "UTC"), data_dir = WEB_DATA_DIR)
 
 ok("sourcing defines helpers without writing", exists("write_data_manifest", mode = "function") &&
      exists(".assert_manifest_and_coverage", mode = "function"))
@@ -102,7 +104,7 @@ ok("schedule through date = max completed gameday in season", dm_schedule_throug
 
 # --- assertion H ----------------------------------------------------------------
 d <- mk(); write_data_manifest(d, schedule_through_date = "2026-11-15", now = now); m <- rd(d)
-h <- .assert_manifest_and_coverage(d, schedule_through_date = "2026-11-15")
+h <- .assert_manifest_and_coverage(d, schedule_through_date = "2026-11-15", now = now)
 ok("fresh manifest passes H", isTRUE(h$pass) && h$id == "H" && isTRUE(h$fatal))
 ok("dry-run detail lists every dataset",
    all(vapply(names(m$datasets), function(f) any(grepl(f, h$detail, fixed = TRUE)), logical(1))))
@@ -117,42 +119,42 @@ ok("static dataset passes and is marked [STATIC]", any(grepl("[STATIC]", h$detai
 # old content. The gate must fail on the game-dated payloads.
 ds <- mk(last_game = "2026-10-11", stamp = "2026-11-16T05:00:00Z")
 write_data_manifest(ds, schedule_through_date = "2026-11-15", now = now)
-h <- .assert_manifest_and_coverage(ds, schedule_through_date = "2026-11-15")
+h <- .assert_manifest_and_coverage(ds, schedule_through_date = "2026-11-15", now = now)
 ok("stale content with brand-new stamp FAILS H",
    !isTRUE(h$pass) && all(c("matchups_current_week.json", "coaching_profiles.json", "player_dna_profiles.json") %in% h$lagging) &&
      !"standings_projections.json" %in% h$lagging && !"salary_cap_profiles.json" %in% h$lagging)
 
-h <- .assert_manifest_and_coverage(d, schedule_through_date = "2026-12-20")
+h <- .assert_manifest_and_coverage(d, schedule_through_date = "2026-12-20", now = now)
 ok("schedule far ahead: game-dated and undated both [LAGGING]", !isTRUE(h$pass) &&
      all(c("matchups_current_week.json", "standings_projections.json") %in% h$lagging) &&
      !"salary_cap_profiles.json" %in% h$lagging)
 
-h <- .assert_manifest_and_coverage(d, schedule_through_date = "2026-02-08")
+h <- .assert_manifest_and_coverage(d, schedule_through_date = "2026-02-08", now = now)
 ok("off-season (schedule before through_date) passes", isTRUE(h$pass))
 
-h <- .assert_manifest_and_coverage(d2, schedule_through_date = NA_character_)
+h <- .assert_manifest_and_coverage(d2, schedule_through_date = NA_character_, now = now)
 ok("unknown schedule date: lag not enforced, passes", isTRUE(h$pass) && any(grepl("lag not enforced", h$detail)))
 
 writeLines('{"generated_at": "2026-11-15T05:00:00Z"}', file.path(d, "brand_new.json"))
-h <- .assert_manifest_and_coverage(d, schedule_through_date = "2026-11-15")
+h <- .assert_manifest_and_coverage(d, schedule_through_date = "2026-11-15", now = now)
 ok("unlisted file fails H with [MISSING]", !isTRUE(h$pass) && identical(h$missing, "brand_new.json"))
 invisible(file.remove(file.path(d, "brand_new.json")))
 
 wm <- function(x) writeLines(toJSON(x, auto_unbox = TRUE, null = "null"), file.path(d, "data_manifest.json"))
 mm <- m; mm$datasets$standings_projections.json$generated_at <- "yesterday"; wm(mm)
-h <- .assert_manifest_and_coverage(d, schedule_through_date = "2026-11-15")
+h <- .assert_manifest_and_coverage(d, schedule_through_date = "2026-11-15", now = now)
 ok("unstamped (non-ISO generated_at) entry fails H", !isTRUE(h$pass) && "standings_projections.json" %in% h$missing)
 
 mm <- m; mm$datasets$matchups_current_week.json$through_date_source <- "generated_at"; wm(mm)
-h <- .assert_manifest_and_coverage(d, schedule_through_date = "2026-11-15")
+h <- .assert_manifest_and_coverage(d, schedule_through_date = "2026-11-15", now = now)
 ok("through_date not sourced from payload fails H", !isTRUE(h$pass) && "matchups_current_week.json" %in% h$missing)
 
 mm <- m; mm$datasets$salary_cap_profiles.json$static_reason <- NULL; wm(mm)
-h <- .assert_manifest_and_coverage(d, schedule_through_date = "2026-11-15")
+h <- .assert_manifest_and_coverage(d, schedule_through_date = "2026-11-15", now = now)
 ok("static without static_reason fails H", !isTRUE(h$pass))
 
 invisible(file.remove(file.path(d, "data_manifest.json")))
-h <- .assert_manifest_and_coverage(d, schedule_through_date = "2026-11-15")
+h <- .assert_manifest_and_coverage(d, schedule_through_date = "2026-11-15", now = now)
 ok("absent manifest fails H", !isTRUE(h$pass) && any(grepl("[MISSING]", h$detail, fixed = TRUE)))
 
 # --- check lookup by id -----------------------------------------------------------
@@ -161,8 +163,16 @@ ok(".pw_check finds a check by id regardless of position",
      length(.pw_check(list(), "G")) == 0L)
 
 # --- committed manifest -----------------------------------------------------------
-h <- .assert_manifest_and_coverage(WEB_DATA_DIR, schedule_through_date = NA_character_)
-ok("committed web/public/data manifest passes H (coverage)", isTRUE(h$pass))
+# Judged at the moment the committed manifest was written (not today's clock,
+# which would make this test depend on how long ago main last published), with
+# a record noted at that moment.
+mt <- as.POSIXct(fromJSON(file.path(WEB_DATA_DIR, "data_manifest.json"))$generated_at, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+rr_c <- tempfile("rebuild_record_c_", fileext = ".json")
+rebuild_record_note(file.path(WEB_DATA_DIR, names(fromJSON(file.path(WEB_DATA_DIR, "data_manifest.json"), simplifyVector = FALSE)$datasets)),
+                    path = rr_c, now = mt, data_dir = WEB_DATA_DIR)
+h <- .assert_manifest_and_coverage(WEB_DATA_DIR, schedule_through_date = NA_character_, rebuild_record = rr_c, now = mt)
+ok("committed web/public/data manifest passes H (coverage and clock at its own write time)", isTRUE(h$pass))
+unlink(rr_c)
 
 unlink(c(d, d2, ds), recursive = TRUE)
 cat(sprintf("\n%d failure(s)\n", failures))

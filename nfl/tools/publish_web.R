@@ -767,6 +767,18 @@ if (file.exists(file.path("tools", "write_data_manifest.R"))) {
 # logs/rebuild_record.json (R/rebuild_record.R, NFL_analytics#456). A missing
 # or unreadable record, or no entry for the file, FAILS. A fresh checkout
 # therefore fails H until a compute run has written the record.
+# Clock check (NFL_analytics#467, owner choice D2, 2026-12-21): every non-static
+# file is ALSO aged against the clock (`now`), by when its writer last RAN, never
+# by a game date, so days with no games and the off-season do not age a file:
+# the payload stamp (rewritten every run), or the rebuild record for files with
+# no run stamp of their own (stamp_source manifest:content_hash, and the
+# catalogs in .PW_CLOCK_BY_RECORD whose stamp is a content time). Over
+# .PW_CLOCK_WARN_HOURS (48) the line says [CLOCK-WARN] and H's summary counts
+# it, without failing; over .PW_CLOCK_BLOCK_DAYS (8) H FAILS ([CLOCK-STALE]).
+# It applies when the schedule date is unknown too. A missing, unreadable or
+# future (> 1 day) time, or an unknown `now`, fails closed. Limits from the
+# 2026-11-20..12-21 history: every-run files at most 29.4 h old, player_wpa
+# 39.6 h; the 8 days match max_lag_days.
 # Reproduce a failure: delete or hand-edit data_manifest.json, then
 #   Rscript -e "source('tools/publish_web.R'); publish_web(dry_run = TRUE)"
 # ------------------------------------------------------------------------------
@@ -774,6 +786,29 @@ if (file.exists(file.path("tools", "write_data_manifest.R"))) {
 .pw_check <- function(checks, id) {
   hit <- Filter(function(ch) identical(ch$id, id), checks)
   if (length(hit)) hit[[1]] else list()
+}
+
+.PW_CLOCK_WARN_HOURS <- 48
+.PW_CLOCK_BLOCK_DAYS <- 8
+# Payload stamp is a CONTENT time, not a run time (the catalog's newest item;
+# player_wpa.json's stamp only moves when its content does): judged by the
+# rebuild record, which their writers note on every run.
+.PW_CLOCK_BY_RECORD <- c("visual_media_index.json",
+                         # build_wpa_dataset.R leaves an unchanged file and its old
+                         # generated_at in place; it notes every run in the record.
+                         "player_wpa.json")
+
+# Why a rebuild-record entry is not a usable time (NA when it is).
+.pw_record_problem <- function(f, rec, now, iso_ok) {
+  rt <- if (is.null(rec)) NULL else rec$files[[f]]
+  if (is.null(rec)) "record missing or unreadable; a compute run writes it"
+  else if (!f %in% names(rec$files)) "no entry for this file"
+  else if (is.null(rt)) "entry is null"
+  else if (!is.character(rt) || length(rt) != 1) sprintf("entry is not a time stamp (%s)", class(rt)[1])
+  else if (!iso_ok(rt)) sprintf("entry is not ISO-8601 UTC: %s", rt)
+  else if (!is.na(now) && as.POSIXct(rt, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC") > now + 86400)
+    sprintf("rebuilt time %s is more than a day in the future (clock error or hand edit)", rt)
+  else NA_character_
 }
 
 .pw_manifest_fallback_schedule_date <- function(schedules_path) {
@@ -791,6 +826,9 @@ if (file.exists(file.path("tools", "write_data_manifest.R"))) {
          pass = pass, fatal = TRUE, summary = summary, detail = detail,
          lagging = lagging, missing = missing)
   }
+  # An unknown or malformed `now` becomes NA, which fails every file below
+  # (NFL_analytics#467) instead of raising an R error inside the gate.
+  if (is.null(now) || length(now) != 1 || !inherits(now, "POSIXct")) now <- as.POSIXct(NA)
   mpath <- file.path(data_dir, "data_manifest.json")
   if (!file.exists(mpath)) {
     return(res(FALSE, "data_manifest.json is absent - cannot account for the payloads",
@@ -816,6 +854,7 @@ if (file.exists(file.path("tools", "write_data_manifest.R"))) {
                   if (is.na(sched_d)) "<unknown>" else format(sched_d),
                   if (is.na(sched_d)) " (lag not enforced)" else "")
   lagging <- character(0); missing <- character(0)
+  clock_stale <- character(0); clock_warn <- character(0)
   # NFL_analytics#456: undated files with no stamp of their own are judged by
   # the local rebuild record (R/rebuild_record.R), read once here.
   rec <- if (exists("rebuild_record_read", mode = "function")) rebuild_record_read(rebuild_record) else NULL
@@ -848,6 +887,43 @@ if (file.exists(file.path("tools", "write_data_manifest.R"))) {
       rows <- c(rows, sprintf("    %-10s %-34s max_lag_days / through_date_source / stamp_source missing", "[MISSING]", f))
       next
     }
+    # NFL_analytics#467: age against the clock by when the writer last ran.
+    if (is.na(now)) {
+      missing <- c(missing, f)
+      rows <- c(rows, sprintf("    %-10s %-34s current time unknown; file age against the clock cannot be judged", "[MISSING]", f))
+      next
+    }
+    by_record <- identical(e$stamp_source, "manifest:content_hash") || f %in% .PW_CLOCK_BY_RECORD
+    if (by_record) {
+      cwhy <- .pw_record_problem(f, rec, now, iso_ok)
+      if (!is.na(cwhy)) {
+        missing <- c(missing, f)
+        rows <- c(rows, sprintf("    %-10s %-34s no valid last-run time in the rebuild record (%s)",
+                                "[MISSING]", f, cwhy))
+        next
+      }
+      live_lbl <- "rebuilt_at"; live_val <- rec$files[[f]]
+    } else {
+      live_lbl <- "generated_at"; live_val <- e$generated_at
+    }
+    live_t <- as.POSIXct(live_val, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+    if (live_t > now + 86400) {
+      missing <- c(missing, f)
+      rows <- c(rows, sprintf("    %-10s %-34s %s=%s is more than a day in the future (clock error or hand edit)",
+                              "[MISSING]", f, live_lbl, live_val))
+      next
+    }
+    age_h <- as.numeric(difftime(now, live_t, units = "hours"))
+    if (age_h > .PW_CLOCK_BLOCK_DAYS * 24) {
+      clock_stale <- c(clock_stale, f)
+      rows <- c(rows, sprintf("    %-10s %-34s writer last ran %s=%s, %.1f days ago (limit %d days)",
+                              "[CLOCK-STALE]", f, live_lbl, live_val, age_h / 24, as.integer(.PW_CLOCK_BLOCK_DAYS)))
+    } else if (age_h > .PW_CLOCK_WARN_HOURS) {
+      clock_warn <- c(clock_warn, f)
+      rows <- c(rows, sprintf("    %-10s %-34s writer last ran %s=%s, %.0f h ago (warning over %d h, blocks over %d days)",
+                              "[CLOCK-WARN]", f, live_lbl, live_val, age_h,
+                              as.integer(.PW_CLOCK_WARN_HOURS), as.integer(.PW_CLOCK_BLOCK_DAYS)))
+    }
     if (identical(tds, "not_game_dated")) {
       # Content carries no game date: freshness falls back to a time stamp
       # (never silently passed), and the line says so. A payload stamp is
@@ -859,14 +935,7 @@ if (file.exists(file.path("tools", "write_data_manifest.R"))) {
       stamp_lbl <- "generated_at"; stamp_val <- e$generated_at
       if (identical(e$stamp_source, "manifest:content_hash")) {
         rt <- if (is.null(rec)) NULL else rec$files[[f]]
-        why <- if (is.null(rec)) "record missing or unreadable; a compute run writes it"
-               else if (!f %in% names(rec$files)) "no entry for this file"
-               else if (is.null(rt)) "entry is null"
-               else if (!is.character(rt) || length(rt) != 1) sprintf("entry is not a time stamp (%s)", class(rt)[1])
-               else if (!iso_ok(rt)) sprintf("entry is not ISO-8601 UTC: %s", rt)
-               else if (as.POSIXct(rt, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC") > now + 86400)
-                 sprintf("rebuilt time %s is more than a day in the future (clock error or hand edit)", rt)
-               else NA_character_
+        why <- .pw_record_problem(f, rec, now, iso_ok)
         if (!is.na(why)) {
           missing <- c(missing, f)
           rows <- c(rows, sprintf("    %-10s %-34s not game-dated, no stamp of its own, and no valid rebuilt time in the rebuild record (%s)",
@@ -879,7 +948,7 @@ if (file.exists(file.path("tools", "write_data_manifest.R"))) {
       lag <- if (is.na(sched_d)) NA_real_ else as.numeric(sched_d - gd)
       is_lag <- !is.na(lag) && lag > maxlag
       if (is_lag) lagging <- c(lagging, f)
-      rows <- c(rows, sprintf("    %-10s %-34s not game-dated; %s=%s lag_days=%s max_lag_days=%d%s",
+      if (!f %in% clock_stale) rows <- c(rows, sprintf("    %-10s %-34s not game-dated; %s=%s lag_days=%s max_lag_days=%d%s",
                               if (is_lag) "[LAGGING]" else "[UNDATED]", f, stamp_lbl, stamp_val,
                               if (is.na(lag)) "n/a" else format(max(lag, 0)), as.integer(maxlag),
                               if (is.null(e$coverage_note)) "" else paste0(" (", e$coverage_note, ")")))
@@ -894,15 +963,18 @@ if (file.exists(file.path("tools", "write_data_manifest.R"))) {
     lag <- if (is.na(sched_d)) NA_real_ else as.numeric(sched_d - td)
     is_lag <- !is.na(lag) && lag > maxlag
     if (is_lag) lagging <- c(lagging, f)
-    rows <- c(rows, sprintf("    %-10s %-34s through_date=%s lag_days=%s max_lag_days=%d",
+    if (!f %in% clock_stale) rows <- c(rows, sprintf("    %-10s %-34s through_date=%s lag_days=%s max_lag_days=%d",
                             if (is_lag) "[LAGGING]" else "[OK]", f, format(td),
                             if (is.na(lag)) "n/a" else format(max(lag, 0)), as.integer(maxlag)))
   }
-  pass <- length(lagging) == 0 && length(missing) == 0
-  res(pass,
-      sprintf("%d payload(s): %d missing/unstamped, %d lagging the schedule",
-              length(on_disk), length(missing), length(lagging)),
-      rows, lagging = lagging, missing = missing)
+  pass <- length(lagging) == 0 && length(missing) == 0 && length(clock_stale) == 0
+  r <- res(pass,
+           sprintf("%d payload(s): %d missing/unstamped, %d lagging the schedule, %d not run for over %d days, %d clock warning(s) over %d h",
+                   length(on_disk), length(missing), length(lagging), length(clock_stale),
+                   as.integer(.PW_CLOCK_BLOCK_DAYS), length(clock_warn), as.integer(.PW_CLOCK_WARN_HOURS)),
+           rows, lagging = lagging, missing = missing)
+  r$clock_stale <- clock_stale; r$clock_warn <- clock_warn
+  r
 }
 
 # ------------------------------------------------------------------------------
@@ -1569,6 +1641,8 @@ publish_web <- function(dry_run = TRUE,
     contracts_pass = isTRUE(.pw_check(checks, "G")$pass),
     manifest_missing = .pw_check(checks, "H")$missing,
     manifest_lagging = .pw_check(checks, "H")$lagging,
+    manifest_clock_stale = .pw_check(checks, "H")$clock_stale,
+    manifest_clock_warn = .pw_check(checks, "H")$clock_warn,
     fo_contract_reverted = .pw_check(checks, "J")$reverted,
     checks = checks, published = FALSE, steps = list()
   )
