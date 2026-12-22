@@ -1,0 +1,176 @@
+{
+  "note": "added after the run, exploratory (fix round 1, review findings 1-6)",
+  "primary_untested": {
+    "view_nights": 1400,
+    "view_nights_none_tested": 266,
+    "max_mean_tested_nights": 0.2466,
+    "max_view": "stl 18"
+  },
+  "chance_ratio": {
+    "by_view": [
+      {
+        "stat": "pra",
+        "window": 9,
+        "nights_tested": 89,
+        "mean_tested_nights": 0.1685,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.1698,
+        "real_mean": 0.8491,
+        "ratio_paired": 0.2
+      },
+      {
+        "stat": "pra",
+        "window": 18,
+        "nights_tested": 73,
+        "mean_tested_nights": 0.1644,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0943,
+        "real_mean": 1.9811,
+        "ratio_paired": 0.0476
+      },
+      {
+        "stat": "pts",
+        "window": 9,
+        "nights_tested": 89,
+        "mean_tested_nights": 0.1011,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0943,
+        "real_mean": 0.5094,
+        "ratio_paired": 0.1852
+      },
+      {
+        "stat": "pts",
+        "window": 18,
+        "nights_tested": 73,
+        "mean_tested_nights": 0.0959,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0566,
+        "real_mean": 1.434,
+        "ratio_paired": 0.0395
+      },
+      {
+        "stat": "reb",
+        "window": 9,
+        "nights_tested": 89,
+        "mean_tested_nights": 0.1573,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.1698,
+        "real_mean": 0.3962,
+        "ratio_paired": 0.4286
+      },
+      {
+        "stat": "reb",
+        "window": 18,
+        "nights_tested": 73,
+        "mean_tested_nights": 0.1096,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0189,
+        "real_mean": 0.7925,
+        "ratio_paired": 0.0238
+      },
+      {
+        "stat": "ast",
+        "window": 9,
+        "nights_tested": 89,
+        "mean_tested_nights": 0.1798,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.2642,
+        "real_mean": 1.0755,
+        "ratio_paired": 0.2456
+      },
+      {
+        "stat": "ast",
+        "window": 18,
+        "nights_tested": 73,
+        "mean_tested_nights": 0.2329,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.1321,
+        "real_mean": 2.2075,
+        "ratio_paired": 0.0598
+      },
+      {
+        "stat": "fg3m",
+        "window": 9,
+        "nights_tested": 89,
+        "mean_tested_nights": 0.1685,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.1887,
+        "real_mean": 0.3019,
+        "ratio_paired": 0.625
+      },
+      {
+        "stat": "fg3m",
+        "window": 18,
+        "nights_tested": 73,
+        "mean_tested_nights": 0.1096,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0755,
+        "real_mean": 0.4906,
+        "ratio_paired": 0.1538
+      },
+      {
+        "stat": "stl",
+        "window": 9,
+        "nights_tested": 89,
+        "mean_tested_nights": 0.2135,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.1321,
+        "real_mean": 0.2264,
+        "ratio_paired": 0.5833
+      },
+      {
+        "stat": "stl",
+        "window": 18,
+        "nights_tested": 73,
+        "mean_tested_nights": 0.2466,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.1698,
+        "real_mean": 0.1132,
+        "ratio_paired": 1.5
+      },
+      {
+        "stat": "blk",
+        "window": 9,
+        "nights_tested": 89,
+        "mean_tested_nights": 0.1124,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0377,
+        "real_mean": 0.2642,
+        "ratio_paired": 0.1429
+      },
+      {
+        "stat": "blk",
+        "window": 18,
+        "nights_tested": 73,
+        "mean_tested_nights": 0.0959,
+        "paired_nights": 53,
+        "shuffled_mean_paired": 0.0566,
+        "real_mean": 0.3019,
+        "ratio_paired": 0.1875
+      }
+    ],
+    "real_nights": 53,
+    "min_short_window": 0.1429,
+    "max_short_window": 0.625,
+    "min_short_view": "blk 9",
+    "max_short_view": "fg3m 9",
+    "views_above_tenth": 10,
+    "views": 14
+  },
+  "role": {
+    "listed": 580,
+    "min_shift": 8,
+    "minutes_shift": 43,
+    "zero_side": 16
+  },
+  "dating": {
+    "listed": 124,
+    "true_in_range": 60,
+    "planted_inside_window": 719,
+    "listed_inside_window": 61,
+    "planted_outside_window": 914,
+    "listed_outside_window": 63,
+    "median_since_listed": 16,
+    "median_since_unlisted": 15
+  }
+}

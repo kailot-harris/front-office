@@ -4,7 +4,7 @@
 
 **Live site:** https://kailot-harris.github.io/front-office/
 
-Front Office brings four leagues into one site with <span data-count="all">70</span> interactive pages. It's built for fans who want more than the box score: how good a team really is, why a game is forecast the way it is, which players share a style, and how payroll shapes a roster. Every number comes from public sports data and is refreshed automatically.
+Front Office brings four leagues into one site with <span data-count="all">71</span> interactive pages. It's built for fans who want more than the box score: how good a team really is, why a game is forecast the way it is, which players share a style, and how payroll shapes a roster. Every number comes from public sports data and is refreshed automatically.
 
 ---
 
@@ -13,7 +13,7 @@ Front Office brings four leagues into one site with <span data-count="all">70</s
 | League | Season status | How often it updates | Pages |
 | :--- | :--- | :--- | :---: |
 | [NFL](https://kailot-harris.github.io/front-office/nfl/) | In season | Every morning, plus score updates in the evening and again after the late games end | <span data-count="nfl">18</span> |
-| [NBA](https://kailot-harris.github.io/front-office/nba/) | In season | Every morning, plus score updates in the evening and again after the late games end | <span data-count="nba">19</span> |
+| [NBA](https://kailot-harris.github.io/front-office/nba/) | In season | Every morning, plus score updates in the evening and again after the late games end | <span data-count="nba">20</span> |
 | [WNBA](https://kailot-harris.github.io/front-office/wnba/) | Offseason | Weekly offseason report every Monday | <span data-count="wnba">16</span> |
 | [MLB](https://kailot-harris.github.io/front-office/mlb/) | Offseason | Weekly offseason report every Monday | <span data-count="mlb">17</span> |
 
@@ -33,7 +33,7 @@ Each league offers roughly the same set of tools, so once you learn one, the oth
 
 Not sure where to start? The [Walkthrough](https://kailot-harris.github.io/front-office/guide/) is organized around questions you might bring to the site. [How the Models Work](https://kailot-harris.github.io/front-office/how-it-works/) explains where the numbers come from.
 
-**Tip:** on the home page, press `/` and start typing (`clutch`, `cap`, `play style`) to search all <span data-count="all">70</span> pages at once.
+**Tip:** on the home page, press `/` and start typing (`clutch`, `cap`, `play style`) to search all <span data-count="all">71</span> pages at once.
 
 ---
 
