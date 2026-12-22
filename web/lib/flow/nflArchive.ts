@@ -401,6 +401,8 @@ export function summaryToArchive(
             awayAbbr: away.abbr,
             clauseSides,
             roster,
+            // NFL_analytics#470: an out-of-table penalty or kick fact is left out and marked, not fatal.
+            omitOutOfTable: true,
           },
           fieldStats,
         ),

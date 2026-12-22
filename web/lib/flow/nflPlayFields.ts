@@ -118,6 +118,12 @@ export const NflPlayFieldsShape = {
   spike: z.literal(true).optional(),
   scramble: z.literal(true).optional(),
   outOfBounds: z.literal(true).optional(),
+  /** A penalty fact on this play was left out or could not be confirmed (NFL_analytics#470): an entry
+   *  outside the field tables was dropped, or a bad structured value tied to no single clause was
+   *  discarded (every clause kept). Either way a penalty fact is unknown here, not absent. */
+  penaltyOmitted: z.literal(true).optional(),
+  /** The kick length was outside 0-99, so kickYards and kickResult were left out (NFL_analytics#470). */
+  kickOmitted: z.literal(true).optional(),
 };
 const NflPlayFieldsSchema = z.object(NflPlayFieldsShape).strict();
 export type NflPlayFields = z.infer<typeof NflPlayFieldsSchema>;
@@ -228,6 +234,9 @@ export interface PlayFieldInput {
   /** Sentence team code -> side for this game (gameClauseSides). */
   clauseSides: ReadonlyMap<string, 'home' | 'away'>;
   roster: RosterIndex | null;
+  /** When true (the archiver), a penalty or kick fact outside the tables is left out, marked and counted
+   *  instead of throwing (NFL_analytics#470). Default false: throw a PlayFieldError. */
+  omitOutOfTable?: boolean;
 }
 
 /** Counts per game, for the run log and the PR evidence. No sentence text is ever put here. */
@@ -242,6 +251,8 @@ export interface PlayFieldStats {
   disagreeStatus: number;
   /** Reversed plays whose final ruling cannot be told apart from the overturned one (text facts left out). */
   reversalUnseparated: number;
+  /** NFL_analytics#470: facts left out instead of failing the game. */
+  omitted: { clauseShape: number; clauseYards: number; structured: number; kick: number };
   /** Clauses checked against a structured penalty object. */
   structuredCompared: number;
   /** A structured penalty object that could not be tied to one clause of the sentence. */
@@ -265,6 +276,7 @@ export const emptyPlayFieldStats = (): PlayFieldStats => ({
   disagreeYards: 0,
   disagreeStatus: 0,
   reversalUnseparated: 0,
+  omitted: { clauseShape: 0, clauseYards: 0, structured: 0, kick: 0 },
   structuredCompared: 0,
   structuredUnattributed: 0,
   structuredOnly: 0,
@@ -306,6 +318,8 @@ export interface LiftedClause {
   enforcement: (typeof ENFORCEMENT_VALUES)[number];
   declined: boolean;
   offsetting: boolean;
+  /** Set only by a lenient lift: the tail fits no known shape, so the other values mean nothing. */
+  outOfTable?: true;
 }
 
 const CLAUSE_RE = /(?:PENALTY|Penalty) on ([A-Z]{2,3})(?:-([^,]+))?, ([^,]+?), /g;
@@ -315,7 +329,7 @@ const CLAUSE_RE = /(?:PENALTY|Penalty) on ([A-Z]{2,3})(?:-([^,]+))?, ([^,]+?), /
  * clause's tail does not fit one of the known shapes (spot, between downs,
  * placed, declined, superseded, plain offsetting).
  */
-export function liftPenaltyClauses(text: string): LiftedClause[] {
+export function liftPenaltyClauses(text: string, opts: { lenient?: boolean } = {}): LiftedClause[] {
   const hits: { m: RegExpExecArray; start: number; end: number }[] = [];
   CLAUSE_RE.lastIndex = 0;
   let m: RegExpExecArray | null;
@@ -345,6 +359,8 @@ export function liftPenaltyClauses(text: string): LiftedClause[] {
     else if (/^offsetting/.test(tail)) {
       offsetting = true;
       enforcement = 'none';
+    } else if (opts.lenient) {
+      return { teamAbbr: h.m[1], playerKey: null, foulKey: snakeKey(h.m[3]), yards: null, enforcement: 'none', declined: false, offsetting: false, outOfTable: true };
     } else throw new PlayFieldError(`penalty clause ${i + 1} has an enforcement shape outside the field table`);
     return {
       teamAbbr: h.m[1],
@@ -464,25 +480,52 @@ export function buildPlayFields(input: PlayFieldInput, stats: PlayFieldStats = e
   const play = playPartOf(body);
 
   // ---- penalties
-  const clauses = liftPenaltyClauses(body);
-  const sp = input.structured?.penalty ?? null;
-  if (sp?.yards != null && (!Number.isInteger(sp.yards) || sp.yards < 0 || sp.yards > PENALTY_YARDS_MAX)) {
-    throw new PlayFieldError(`structured penalty has ${sp.yards} yards, outside 0-${PENALTY_YARDS_MAX}`);
+  const lenient = input.omitOutOfTable === true;
+  const clauses = liftPenaltyClauses(body, { lenient });
+  let sp = input.structured?.penalty ?? null;
+  const badYards = (y: number | null | undefined) => y != null && (!Number.isInteger(y) || y < 0 || y > PENALTY_YARDS_MAX);
+  // Lenient only: entries left out (by clause index), and whether the play carries a penalty left out.
+  const omit = new Set<number>();
+  let penaltyOmitted = false;
+  const spBad = sp != null && badYards(sp.yards);
+  if (spBad && !lenient) {
+    throw new PlayFieldError(`structured penalty has ${sp!.yards} yards, outside 0-${PENALTY_YARDS_MAX}`);
   }
   let attributed = -1;
   if (sp && clauses.length === 1) attributed = 0;
   else if (sp && clauses.length > 1 && sp.foul) {
-    const same = clauses.flatMap((c, i) => (c.foulKey === sp.foul ? [i] : []));
+    const spFoul = sp.foul;
+    const same = clauses.flatMap((c, i) => (c.foulKey === spFoul ? [i] : []));
     if (same.length === 1) attributed = same[0];
+  }
+  if (spBad) {
+    // A bad structured value: leave out the clause it belongs to, or (not tied to one) drop the object.
+    stats.omitted.structured += 1;
+    penaltyOmitted = true;
+    if (attributed >= 0) omit.add(attributed);
+    sp = null;
+    attributed = -1;
   }
   if (sp && clauses.length === 0) stats.structuredOnly += 1;
   else if (sp && attributed < 0) stats.structuredUnattributed += 1;
 
-  const penalties: NflPenalty[] = clauses.map((c, i) => {
+  clauses.forEach((c, i) => {
+    if (c.outOfTable) {
+      stats.omitted.clauseShape += 1;
+      omit.add(i);
+    } else if (lenient && badYards(c.yards)) {
+      stats.omitted.clauseYards += 1;
+      omit.add(i);
+    }
+  });
+  if (omit.size > 0) penaltyOmitted = true;
+
+  const penalties: NflPenalty[] = clauses.flatMap((c, i) => {
     stats.penaltyClauses += 1;
+    if (omit.has(i)) return [];
     // The cap applies to every stated value, also one that a disagreement later leaves out.
     for (const y of [c.yards, i === attributed ? sp?.yards : null]) {
-      if (y != null && (!Number.isInteger(y) || y < 0 || y > PENALTY_YARDS_MAX)) {
+      if (badYards(y)) {
         throw new PlayFieldError(`penalty clause ${i + 1} has ${y} yards, outside 0-${PENALTY_YARDS_MAX}`);
       }
     }
@@ -525,9 +568,10 @@ export function buildPlayFields(input: PlayFieldInput, stats: PlayFieldStats = e
       e.declined = c.declined;
       e.offsetting = c.offsetting;
     }
-    return e;
+    return [e];
   });
   if (penalties.length > 0) out.penalties = penalties;
+  if (penaltyOmitted) out.penaltyOmitted = true;
   if (NO_PLAY_RE.test(body)) out.noPlay = true;
 
   // ---- pass and run (play part only: penalty clauses never set these)
@@ -548,10 +592,13 @@ export function buildPlayFields(input: PlayFieldInput, stats: PlayFieldStats = e
     const m = play.match(/(?:kicks|kicks onside|punts) (\d+) yards?/);
     if (m) {
       const y = Number(m[1]);
-      if (!(y >= 0 && y <= KICK_YARDS_MAX)) throw new PlayFieldError(`kick length ${y} is outside 0-${KICK_YARDS_MAX}`);
-      out.kickYards = y;
+      if (!(y >= 0 && y <= KICK_YARDS_MAX)) {
+        if (!lenient) throw new PlayFieldError(`kick length ${y} is outside 0-${KICK_YARDS_MAX}`);
+        stats.omitted.kick += 1;
+        out.kickOmitted = true;
+      } else out.kickYards = y;
     }
-    out.kickResult = kickResultOf(play, clauses.map((c) => c.foulKey));
+    if (!out.kickOmitted) out.kickResult = kickResultOf(play, clauses.map((c) => c.foulKey));
   }
 
   // ---- flags (reviewed and reversed read the whole sentence; the rest the final play part)

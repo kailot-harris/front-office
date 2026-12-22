@@ -294,6 +294,7 @@ async function main() {
             reviewObjects: fs_.reviewObjects,
             upheld: fs_.upheld,
             namesFilled: fs_.namesFilled,
+            omitted: fs_.omitted,
           });
           summary.newFiles += 1;
         }

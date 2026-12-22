@@ -47,8 +47,9 @@ if (process.argv[2] === '--summaries') {
   }
   process.exit(0);
 }
-const flowDir = process.argv[2] ?? path.join(WEB_ROOT, 'public', 'data', 'flow');
-const dataDir = process.argv[3] ?? path.join(WEB_ROOT, 'public', 'data');
+const POS = process.argv.slice(2).filter((a) => a !== '--lenient');
+const flowDir = POS[0] ?? path.join(WEB_ROOT, 'public', 'data', 'flow');
+const dataDir = POS[1] ?? path.join(WEB_ROOT, 'public', 'data');
 const roster = buildRosterIndex(readJson(path.join(dataDir, 'player_names.json')), readJson(path.join(dataDir, 'nfl_team_crosswalk.json')));
 
 // R/wpa.R wpa_play_class, penalty outcome only (ported line for line).
@@ -65,11 +66,14 @@ function oldPenalty(type, text, penalty) {
 }
 function newPenalty(type, nfl) {
   if (ADMIN.test(type)) return false;
-  return type === 'Penalty' || (nfl.penalty === true && (nfl.noPlay === true || (nfl.penalties ?? []).some((e) => e.enforcement === 'spot')));
+  // NFL_analytics#470: a play whose penalty entry was left out is a penalty play when flagged, never silently clean.
+  return type === 'Penalty' || (nfl.penalty === true && (nfl.penaltyOmitted === true || nfl.noPlay === true || (nfl.penalties ?? []).some((e) => e.enforcement === 'spot')));
 }
 
+// --lenient: run as the archiver does (NFL_analytics#470), leaving out-of-table facts out instead of failing.
+const LENIENT = process.argv.includes('--lenient');
 const bump = (o, k, n = 1) => (o[k] = (o[k] ?? 0) + n);
-const fields = ['penalties', 'noPlay', 'passDepth', 'passSide', 'runGap', 'kickYards', 'kickResult', 'reviewed', 'reversed', 'kneel', 'spike', 'scramble', 'outOfBounds'];
+const fields = ['penalties', 'noPlay', 'passDepth', 'passSide', 'runGap', 'kickYards', 'kickResult', 'reviewed', 'reversed', 'kneel', 'spike', 'scramble', 'outOfBounds', 'penaltyOmitted', 'kickOmitted'];
 const R = {
   files: 0, plays: 0, failedGames: 0, failReasons: {},
   playsWithValue: Object.fromEntries(fields.map((f) => [f, 0])),
@@ -92,6 +96,7 @@ for (const f of files) {
       out.push(buildPlayFields({
         type: p.type ?? '', text: p.text ?? '', penaltyFlag: p.nfl?.penalty === true, structured: null,
         participants: p.nfl?.participants ?? [], gameNames, homeAbbr: j.home.abbr, awayAbbr: j.away.abbr, clauseSides, roster,
+        omitOutOfTable: LENIENT,
       }, stats));
     }
   } catch (e) {
@@ -104,6 +109,8 @@ for (const f of files) {
   for (const [k, v] of Object.entries(stats.foulOther)) { R.foulOther += v; bump(R.foulOtherKeys, k, v); }
   R.teamSideNull += stats.teamSideNull;
   R.reversalUnseparated = (R.reversalUnseparated ?? 0) + stats.reversalUnseparated;
+  R.omitted ??= { clauseShape: 0, clauseYards: 0, structured: 0, kick: 0 };
+  for (const k of Object.keys(R.omitted)) R.omitted[k] += stats.omitted[k];
   j.plays.forEach((p, i) => {
     const x = out[i];
     R.plays += 1;

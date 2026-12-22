@@ -1,8 +1,9 @@
 /**
  * scripts/archive-flow.mjs end to end against a local stand-in feed
- * (NFL_analytics#469 review, S2): a final game whose play facts fall outside
- * the field tables is listed in the run summary's `errors`, no file is written
- * for it, it stays pending in the state file, and the run still exits 0.
+ * (NFL_analytics#470): a final game with a penalty clause outside the field
+ * tables is written without that clause's entry; the play keeps its text and
+ * is marked `penaltyOmitted`, the omission is counted in the run summary, and
+ * the game is not listed in `errors` or left pending.
  * The stand-in serves a captured summary with one play's sentence replaced by
  * an invented one carrying a 60-yard penalty (over the 49-yard cap).
  */
@@ -56,29 +57,34 @@ afterAll(() => {
 });
 
 describe('archive-flow.mjs: a game outside the field tables', () => {
-  it('is listed in errors, not written, left pending, and the run exits 0', async () => {
+  it('is written without the clause, marked and counted, and not left pending', async () => {
     const outDir = path.join(dir, 'flow');
     // The stand-in server runs on this thread, so the script runs as an async child.
     const r = await new Promise<{ status: number | null; stdout: string; stderr: string }>((resolve, reject) => {
-      {
-        const child = spawn(process.execPath, ['scripts/archive-flow.mjs', '--date', '2026-11-30', '--out-dir', outDir, '--data-dir', dir, '--delay-ms', '0'], {
-          cwd: WEB,
-          env: { ...process.env, NEXT_PUBLIC_NFL_LIVE_FEED_BASE: base },
-        });
-        let stdout = '';
-        let stderr = '';
-        child.stdout.on('data', (d) => (stdout += d));
-        child.stderr.on('data', (d) => (stderr += d));
-        child.on('error', reject);
-        child.on('close', (status) => resolve({ status, stdout, stderr }));
-      }
+      const child = spawn(process.execPath, ['scripts/archive-flow.mjs', '--date', '2026-11-30', '--out-dir', outDir, '--data-dir', dir, '--delay-ms', '0'], {
+        cwd: WEB,
+        env: { ...process.env, NEXT_PUBLIC_NFL_LIVE_FEED_BASE: base },
+      });
+      let stdout = '';
+      let stderr = '';
+      child.stdout.on('data', (d) => (stdout += d));
+      child.stderr.on('data', (d) => (stderr += d));
+      child.on('error', reject);
+      child.on('close', (status) => resolve({ status, stdout, stderr }));
     });
     expect(r.status, r.stderr).toBe(0);
     const summary = JSON.parse(r.stdout.trim().split('\n').pop()!);
-    expect(summary.errors).toEqual([expect.objectContaining({ gameId: GAME, error: expect.stringMatching(/^play \d+: penalty clause 1 has 60 yards/) })]);
-    expect(summary.written).toEqual([]);
-    expect(existsSync(path.join(outDir, `${GAME}.json`))).toBe(false);
+    expect(summary.errors).toEqual([]);
+    expect(summary.written).toEqual([GAME]);
+    expect(summary.playFields).toEqual([expect.objectContaining({ gameId: GAME, omitted: { clauseShape: 0, clauseYards: 1, structured: 0, kick: 0 } })]);
+    const file = path.join(outDir, `${GAME}.json`);
+    expect(existsSync(file)).toBe(true);
+    const archive = JSON.parse(readFileSync(file, 'utf-8')) as { plays: { text: string; nfl: Record<string, unknown> }[] };
+    const play = archive.plays.find((p) => p.text.includes('Face Mask, 60 yards'))!;
+    expect(play.nfl.penaltyOmitted).toBe(true);
+    expect(play.nfl.penalties).toBeUndefined();
+    expect(play.nfl.noPlay).toBe(true);
     const state = JSON.parse(readFileSync(path.join(outDir, '_state.json'), 'utf-8'));
-    expect(state.games[GAME].status).toBe('pending');
+    expect(state.games[GAME].status).not.toBe('pending');
   }, 90_000);
 });

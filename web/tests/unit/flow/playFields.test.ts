@@ -99,6 +99,50 @@ describe('penalties[] and noPlay', () => {
     expect([s.enforcement, s.yards, s.declined, s.offsetting]).toEqual(['superseded', null, false, false]);
   });
 
+  describe('NFL_analytics#470: omitOutOfTable leaves out, marks and counts instead of throwing', () => {
+    const lenient = (text: string, over: Partial<PlayFieldInput> = {}) => {
+      const stats = emptyPlayFieldStats();
+      return { f: buildPlayFields(input(text, { omitOutOfTable: true, ...over }), stats), stats };
+    };
+    it('an unknown enforcement shape: that entry out, the other kept, the play marked', () => {
+      const { f, stats } = lenient('Run. PENALTY on HHH-Q.Ramsey, False Start, rebroadcast pending. PENALTY on AWY-O.Brask, Face Mask, 15 yards, enforced at AWY 20.');
+      expect(f.penaltyOmitted).toBe(true);
+      expect(f.penalties).toEqual([expect.objectContaining({ foul: 'face_mask', yards: 15, teamSide: 'away' })]);
+      expect(stats.omitted).toEqual({ clauseShape: 1, clauseYards: 0, structured: 0, kick: 0 });
+      expect(stats.penaltyClauses).toBe(2);
+    });
+    it('yards over 49 in the sentence: that entry out, other facts kept', () => {
+      const { f, stats } = lenient('Pass. PENALTY on AWY-O.Brask, Defensive Pass Interference, 60 yards, enforced at AWY 1 - No Play.');
+      expect(f).toEqual({ penaltyOmitted: true, noPlay: true });
+      expect(stats.omitted.clauseYards).toBe(1);
+    });
+    it('bad structured yards tied to one clause: that entry out; not tied to one: object dropped, clauses kept', () => {
+      const one = lenient('Pass. PENALTY on AWY-O.Brask, Defensive Pass Interference, 10 yards, enforced at AWY 1 - No Play.', { structured: sp('defensive_pass_interference', 60) });
+      expect(one.f.penalties).toBeUndefined();
+      expect(one.f.penaltyOmitted).toBe(true);
+      expect(one.stats.omitted.structured).toBe(1);
+      const two = lenient('Pass. PENALTY on AWY-O.Brask, Face Mask, 15 yards, enforced at AWY 20. PENALTY on HHH-Q.Ramsey, Offensive Holding, 10 yards, enforced at HHH 30.', { structured: sp(null, 60) });
+      expect(two.f.penalties).toHaveLength(2);
+      expect(two.f.penaltyOmitted).toBe(true);
+      expect(two.stats.structuredCompared).toBe(0);
+      expect(two.stats.structuredUnattributed).toBe(0);
+    });
+    it('a kick length outside 0-99: kickYards and kickResult out, the play marked', () => {
+      const { f, stats } = lenient('Q.Ramsey punts 100 yards to AWY 0, Touchback.', { type: 'Punt', penaltyFlag: false });
+      expect(f).toEqual({ kickOmitted: true });
+      expect(stats.omitted.kick).toBe(1);
+    });
+    it('a clean play is unchanged and unmarked', () => {
+      const t = 'Pass. PENALTY on AWY-O.Brask, Face Mask, 15 yards, enforced at AWY 20.';
+      expect(lenient(t).f).toEqual(buildPlayFields(input(t)));
+      expect(lenient(t).f.penaltyOmitted).toBeUndefined();
+    });
+    it('the schema accepts the marks only as true', () => {
+      expect(assertInTables({ penaltyOmitted: true, kickOmitted: true })).toEqual({ penaltyOmitted: true, kickOmitted: true });
+      expect(() => assertInTables({ penaltyOmitted: false })).toThrow(PlayFieldError);
+    });
+  });
+
   it('an enforcement shape outside the table fails closed', () => {
     expect(() => buildPlayFields(input('Penalty. PENALTY on HHH-Q.Ramsey, False Start, rebroadcast pending.'))).toThrow(PlayFieldError);
   });
@@ -295,12 +339,16 @@ describe('archive contract and archiver', () => {
     expect(r.fieldStats.disagreeFoul + r.fieldStats.disagreeYards).toBe(0);
   });
 
-  it('a play outside the field tables fails the whole game: ok false, final, nothing to write', () => {
+  it('NFL_analytics#470: a clause outside the tables leaves the game written, that entry out, the play marked and counted', () => {
     const raw = JSON.parse(JSON.stringify(regFixture)) as { drives: { previous: { plays: { text: string }[] }[] } };
-    raw.drives.previous[0].plays[0].text = 'Kick. PENALTY on HHH-Q.Ramsey, False Start, 60 yards, enforced at HHH 30 - No Play.';
+    const t = 'Kick. PENALTY on HHH-Q.Ramsey, False Start, 60 yards, enforced at HHH 30 - No Play.';
+    raw.drives.previous[0].plays[0].text = t;
     const r = summaryToArchive(raw, new Date('2026-12-05T12:00:00Z'));
-    expect(r).toMatchObject({ ok: false, final: true });
-    expect(r.ok ? '' : r.error).toMatch(/^play \d+: penalty clause 1 has 60 yards/);
+    if (!r.ok) throw new Error(r.error);
+    const play = r.archive.plays.find((p) => p.text === t)!;
+    expect(play.nfl).toMatchObject({ penaltyOmitted: true, noPlay: true });
+    expect(play.nfl?.penalties).toBeUndefined();
+    expect(r.fieldStats.omitted).toEqual({ clauseShape: 0, clauseYards: 1, structured: 0, kick: 0 });
   });
 
   it('fills a missing participant name from the roster by ESPN id, never a present one', () => {
@@ -352,6 +400,7 @@ describe('review fixes (kailot-harris/NFL_analytics#469)', () => {
     const k = (t: string) => buildPlayFields(input(t, { type: 'Punt', penaltyFlag: false })).kickResult;
     expect(k('Q.Ramsey punts 44 yards to AWY 20, L.Venn to AWY 31 for 11 yards. FUMBLES, ball out of bounds at AWY 31.')).toBe('returned');
     expect(k('Q.Ramsey punts 44 yards to AWY 20, L.Venn MUFFS catch, ball out of bounds at AWY 18.')).toBe('muffed');
+    expect(k('Q.Ramsey punts 44 yards to AWY 20, L.Venn MUFFS catch, recovered by AWY-L.Venn at AWY 20. L.Venn to AWY 28 for 8 yards.')).toBe('muffed');
     expect(k('Q.Ramsey punts 44 yards to AWY 20, out of bounds.')).toBe('out_of_bounds');
   });
   it('S3: when nothing follows the reversal marker, no text fact is stored and it is counted', () => {
