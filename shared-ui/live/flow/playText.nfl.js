@@ -69,15 +69,14 @@ export function phrases() {
 /**
  * @returns {{ text: string, tier: 'template' | 'outline' | 'generic', key: string }}
  */
-const KICK_ROW = /^(?:Field Goal|Blocked Field Goal|Kickoff|Extra Point)/;
 const kickerCache = new WeakMap();
-/** Names that appear as `kicker` on a kicking row of this game; empty without the game's plays. */
+/** Names that appear in the `kicker` role on any row of this game; empty without the game's plays. */
 function gameKickers(game) {
   if (!game || typeof game !== 'object' || !Array.isArray(game.plays)) return new Set();
   if (kickerCache.has(game)) return kickerCache.get(game);
   const out = new Set();
   for (const p of game.plays) {
-    if (!p || !KICK_ROW.test(String(p.type ?? ''))) continue;
+    if (!p) continue;
     for (const q of (p.nfl && Array.isArray(p.nfl.participants)) ? p.nfl.participants : []) if (q && q.role === 'kicker' && typeof q.name === 'string') out.add(q.name.trim());
   }
   kickerCache.set(game, out);
@@ -159,8 +158,8 @@ export function describe(sport, row, game, g) {
     if (one('patRusher')) return g.sentence(`${one('patRusher')} ran on the two-point try`);
     // `patScorer` holds whoever scored the try: a kicker, a two-point runner or target, or a
     // defender on a blocked try. A kick is credited only when the PAT scorer is on the touchdown
-    // scorer's side and kicks elsewhere in the same game (a `kicker` on a field-goal, kickoff or
-    // extra-point row). Without the game's plays the try is not mentioned; the producer
+    // scorer's side and holds the `kicker` role on some row of the same game (a two-point
+    // runner or target never does). Without the game's plays the try is not mentioned; the producer
     // (kailot-harris/NBA_analytics#590) must supply a try type to say more.
     const defTry = sides.patScorer && sides.scorer && sides.patScorer !== sides.scorer;
     if (one('patScorer') && !defTry && gameKickers(game).has(one('patScorer'))) return g.sentence(`${one('patScorer')} kicked the extra point try`);

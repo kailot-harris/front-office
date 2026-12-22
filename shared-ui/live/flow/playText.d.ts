@@ -13,10 +13,16 @@ export interface PlayTextResult {
   key: string;
 }
 /** The archive header fields the wording reads: home, away, periods. */
+/**
+ * The game a play belongs to. Pass the whole archive: NFL extra points are credited only when the
+ * PAT scorer kicks elsewhere in the game, so without `plays` no extra point is ever mentioned.
+ */
 export interface PlayTextGame {
   home?: { name?: string; abbr?: string };
   away?: { name?: string; abbr?: string };
   periods?: number;
+  /** Every play row of the game (the archive's `plays`). */
+  plays?: object[];
 }
 
 /** One sentence for one play row; the row's `text` is ignored. Throws PlayTextError on a value outside the approved tables. */

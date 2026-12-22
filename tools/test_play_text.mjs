@@ -364,3 +364,10 @@ test('article: "an" before 8, 11, 18 and 80-89', () => {
   for (const w of ['8-yard', '11-yard', '18-yard', '80-yard', '86-yard', 'end']) assert.equal(pt.article(w), `an ${w}`);
   for (const w of ['1-yard', '7-yard', '10-yard', '12-yard', '110-yard', '19-yard', '28-yard', 'field']) assert.equal(pt.article(w), `a ${w}`);
 });
+
+test('types: PlayTextGame carries plays, documented as the whole archive', () => {
+  const dts = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../shared-ui/live/flow/playText.d.ts'), 'utf8');
+  const block = dts.slice(dts.indexOf('export interface PlayTextGame'), dts.indexOf('}\n', dts.indexOf('export interface PlayTextGame')));
+  assert.match(block, /plays\?: object\[\]/);
+  assert.match(dts, /Pass the whole archive/);
+});
