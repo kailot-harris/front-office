@@ -69,6 +69,21 @@ export function phrases() {
 /**
  * @returns {{ text: string, tier: 'template' | 'outline' | 'generic', key: string }}
  */
+const KICK_ROW = /^(?:Field Goal|Blocked Field Goal|Kickoff|Extra Point)/;
+const kickerCache = new WeakMap();
+/** Names that appear as `kicker` on a kicking row of this game; empty without the game's plays. */
+function gameKickers(game) {
+  if (!game || typeof game !== 'object' || !Array.isArray(game.plays)) return new Set();
+  if (kickerCache.has(game)) return kickerCache.get(game);
+  const out = new Set();
+  for (const p of game.plays) {
+    if (!p || !KICK_ROW.test(String(p.type ?? ''))) continue;
+    for (const q of (p.nfl && Array.isArray(p.nfl.participants)) ? p.nfl.participants : []) if (q && q.role === 'kicker' && typeof q.name === 'string') out.add(q.name.trim());
+  }
+  kickerCache.set(game, out);
+  return out;
+}
+
 export function describe(sport, row, game, g) {
   const s = g.isObj(row.nfl) ? row.nfl : {};
   const t = String(row.type ?? '').trim();
@@ -142,13 +157,13 @@ export function describe(sport, row, game, g) {
   const tdPat = () => {
     if (one('patPasser')) return g.sentence(`${one('patPasser')} threw on the two-point try`);
     if (one('patRusher')) return g.sentence(`${one('patRusher')} ran on the two-point try`);
-    // Only the PAT scorer role names the extra-point kicker: `kicker` on a kickoff-return play is
-    // the kickoff kicker, and on some rows it differs from the PAT scorer.
-    // `patScorer` can hold a defender on a blocked try, so the kick is credited only when nothing on
-    // the row points to a block or a defensive try: no blocker, and the PAT scorer on the touchdown
-    // scorer's side when both sides are known. Otherwise the try is not mentioned.
-    const defTry = roles.blocker || (sides.patScorer && sides.scorer && sides.patScorer !== sides.scorer);
-    if (one('patScorer') && !defTry) return g.sentence(`${one('patScorer')} kicked the extra point try`);
+    // `patScorer` holds whoever scored the try: a kicker, a two-point runner or target, or a
+    // defender on a blocked try. A kick is credited only when the PAT scorer is on the touchdown
+    // scorer's side and kicks elsewhere in the same game (a `kicker` on a field-goal, kickoff or
+    // extra-point row). Without the game's plays the try is not mentioned; the producer
+    // (kailot-harris/NBA_analytics#590) must supply a try type to say more.
+    const defTry = sides.patScorer && sides.scorer && sides.patScorer !== sides.scorer;
+    if (one('patScorer') && !defTry && gameKickers(game).has(one('patScorer'))) return g.sentence(`${one('patScorer')} kicked the extra point try`);
     return '';
   };
   const kickLen = kickYards !== null ? ` ${g.plural(kickYards, 'yard')}` : '';
@@ -228,13 +243,17 @@ export function describe(sport, row, game, g) {
     }
     case 'Kickoff': {
       const who = one('kicker') || (team ? `${team} kicker` : 'The kicker');
-      return done('kickoff', `${who} kicked off${kickLen}${kickOutcome()}`, 'template', stop);
+      // A scoring kickoff (a fumble returned for a touchdown) states it only with a scorer role.
+      const koTd = row.scoring === true && one('scorer') ? g.sentence(`${one('scorer')} scored a touchdown on the play`) : '';
+      return done('kickoff', `${who} kicked off${kickLen}${kickOutcome()}`, 'template', g.sentences(stop, koTd));
     }
     case 'Kickoff Return Touchdown':
     case 'Punt Return Touchdown': {
       const kicker = t.startsWith('Kickoff') ? one('kicker') : one('punter');
       const r = returner || one('scorer') || 'The returner';
       const what = t.startsWith('Kickoff') ? 'kickoff' : 'punt';
+      // A row marked not scoring (a touchdown taken off) states no touchdown.
+      if (row.scoring === false) return done('return-td', `${r} returned ${kicker ? `${kicker}'s` : 'the'} ${what}`, 'template', stop);
       return done('return-td', `${r} returned ${kicker ? `${kicker}'s` : 'the'} ${what} for a touchdown`, 'template', tdPat());
     }
     case 'Blocked Punt':

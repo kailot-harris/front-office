@@ -52,8 +52,8 @@ export function phrases() {
   return [
     ...Object.values(BATTED_BALLS), ...Object.values(FIELDER_NOUNS), ...Object.values(HIT_NOUNS), ...Object.values(POSITIONS), ...Object.values(STRIKEOUT_KINDS), ...Object.values(OUTS_BY_BALL),
     ...Object.values(BATTER), ...Object.values(BASE),
-    'struck out', 'was retired on a ball in play', 'to', 'A batter', 'The pitcher', 'A runner was caught stealing',
-    'A runner was picked off at', 'on a pickoff throw', 'hit', 'caught by the', 'fielded by the', 'threw a wild pitch', 'A passed ball was charged',
+    'struck out', 'was retired on a ball in play', 'to', 'A batter', 'The pitcher', 'A runner was thrown out trying to steal', 'after a pickoff throw',
+    'A runner was picked off at', 'hit', 'caught by the', 'fielded by the', 'threw a wild pitch', 'A passed ball was charged',
     'balked', 'A runner stole', 'A runner was put out on the bases', 'with', 'batting', 'run scored', 'runs scored',
     'The call was reviewed', 'out', 'outs', 'bases empty', 'bases loaded', 'runner on', 'runners on', 'and', 'Play logged with',
   ];
@@ -118,9 +118,9 @@ export function describe(sport, row, game, g) {
   // Base-running events: the runner is not in the fields, so the runner is not named.
   let m;
   // Pickoffs: the fielder who made the pickoff is not in the fields (it may be the catcher), so no one is named.
-  if ((m = t.match(/^pickoff_caught_stealing_(2b|3b|home)$/))) return finish('pickoff-cs', `A runner was caught stealing ${BASE[m[1]]} on a pickoff throw`);
+  if ((m = t.match(/^pickoff_caught_stealing_(2b|3b|home)$/))) return finish('pickoff-cs', `A runner was thrown out trying to steal ${BASE[m[1]]} after a pickoff throw`);
   // The batter is not named: what athleteNames[0] holds on runner events is not yet verified.
-  if ((m = t.match(/^caught_stealing_(2b|3b|home)$/))) return finish('caught-stealing', `A runner was caught stealing ${BASE[m[1]]}`);
+  if ((m = t.match(/^caught_stealing_(2b|3b|home)$/))) return finish('caught-stealing', `A runner was thrown out trying to steal ${BASE[m[1]]}`);
   if ((m = t.match(/^pickoff_(1b|2b|3b)$/))) return finish('pickoff', `A runner was picked off at ${BASE[m[1]]}`);
   if ((m = t.match(/^stolen_base_(2b|3b|home)$/))) return finish('stolen-base', `A runner stole ${BASE[m[1]]}`);
   if (t === 'wild_pitch') return finish('wild-pitch', `${pitcher} threw a wild pitch`);

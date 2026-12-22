@@ -321,11 +321,31 @@ test('nfl: the interceptor is the returner first, then the pass defender', () =>
   assert.match(s, /intercepted by Ian Pick/);
 });
 
-test('nfl: the extra point is credited only when nothing on the row points to a block or a defensive try', () => {
+test('nfl: the extra point is credited only to a same-side PAT scorer who kicks elsewhere in the game', () => {
   const base = [['Quinn Arc', 'passer'], ['Rex Lane', 'receiver'], ['Rex Lane', 'scorer']];
-  assert.match(pt.describePlay('nfl', nflRow('Passing Touchdown', [...base, ['Pete Kick', 'patScorer']]), G), /Pete Kick kicked the extra point try/);
-  assert.doesNotMatch(pt.describePlay('nfl', nflRow('Passing Touchdown', [...base, ['Bo Block', 'patScorer', 'away']]), G), /extra point/);
-  assert.doesNotMatch(pt.describePlay('nfl', nflRow('Passing Touchdown', [...base, ['Pete Kick', 'patScorer'], ['Bo Block', 'blocker', 'away']]), G), /extra point/);
+  const GK = { ...G, plays: [nflRow('Kickoff', [['Pete Kick', 'kicker']])] };
+  assert.match(pt.describePlay('nfl', nflRow('Passing Touchdown', [...base, ['Pete Kick', 'patScorer']]), GK), /Pete Kick kicked the extra point try/);
+  // A failed two-point runner held in patScorer never kicks in the game: nothing is said about the try.
+  assert.doesNotMatch(pt.describePlay('nfl', nflRow('Passing Touchdown', [...base, ['Rio Dash', 'patScorer']]), GK), /extra point/);
+  // Without the game's plays the kick cannot be shown, so nothing is said.
+  assert.doesNotMatch(pt.describePlay('nfl', nflRow('Passing Touchdown', [...base, ['Pete Kick', 'patScorer']]), G), /extra point/);
+  // A defender in patScorer (blocked try) is on the other side.
+  const GB = { ...G, plays: [nflRow('Kickoff', [['Bo Block', 'kicker', 'away']])] };
+  assert.doesNotMatch(pt.describePlay('nfl', nflRow('Passing Touchdown', [...base, ['Bo Block', 'patScorer', 'away']]), GB), /extra point/);
+  // A punt blocker on a blocked-punt touchdown does not drop a good extra point.
+  const s = pt.describePlay('nfl', nflRow('Blocked Punt Touchdown', [['Pat Boot', 'punter'], ['Bo Block', 'blocker', 'away'], ['Sky Score', 'scorer', 'away'], ['Kim Foot', 'patScorer', 'away']]), { ...G, plays: [nflRow('Kickoff', [['Kim Foot', 'kicker', 'away']])] });
+  assert.match(s, /Kim Foot kicked the extra point try/);
+});
+
+test('nfl: a return touchdown marked not scoring states no touchdown; a scoring kickoff with a scorer states one', () => {
+  assert.doesNotMatch(pt.describePlay('nfl', nflRow('Kickoff Return Touchdown', [['Kip Toe', 'kicker'], ['Ray Run', 'returner', 'away']], { scoring: false }), G), /touchdown/);
+  assert.match(pt.describePlay('nfl', nflRow('Kickoff', [['Kip Toe', 'kicker'], ['Sky Score', 'scorer']], { scoring: true }), G), /Sky Score scored a touchdown on the play/);
+  assert.doesNotMatch(pt.describePlay('nfl', nflRow('Kickoff', [['Kip Toe', 'kicker']], { scoring: true }), G), /touchdown/);
+});
+
+test('own-words: caught stealing with the runner named passes against an invented provider label', () => {
+  const site = pt.describePlay('mlb', { ...MLB.find((p) => /^caught_stealing_home$/.test(p.type)) }, G);
+  assert.equal(pt.ownWordsCheck(site, 'Ada Quill caught stealing home', ['Ada Quill']).pass, true);
 });
 
 test('nfl: a scoring fumble recovery with a scorer states the touchdown', () => {
