@@ -585,7 +585,8 @@ nba_lifecycle_sha256 <- function(path) {
   unname(as.character(tools::sha256sum(bytes = b)))
 }
 # ---------------------------------------------------------------------------
-# Game-day forecast logging (NBA_analytics#515). OFF.
+# Game-day forecast logging (NBA_analytics#515). ON from 2027-01-01 (owner's
+# go-ahead 2026-12-22; until then the weekly path runs exactly as before).
 #
 # Today the prediction log is filled once a week: on Tuesdays,
 # log_todays_predictions() runs tools/project_week_predictions.R for the whole
@@ -596,7 +597,9 @@ nba_lifecycle_sha256 <- function(path) {
 #   * NBA_DAILY_FORECAST_ENABLED is TRUE (flipping it needs the owner's yes), and
 #   * the run's date is on or after NBA_DAILY_FORECAST_START.
 # While it is FALSE nothing about the weekly path changes, whatever the date.
-NBA_DAILY_FORECAST_ENABLED <- FALSE
+# To undo: set it back to FALSE (and revert the weekly-page line in
+# web/components/GameDayForecastNote.tsx). Rows already logged stay.
+NBA_DAILY_FORECAST_ENABLED <- TRUE
 NBA_DAILY_FORECAST_START   <- as.Date("2027-01-01")
 # A forecast is refused when the run is less than this many minutes before
 # game_start (or after it).

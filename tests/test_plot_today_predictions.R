@@ -213,6 +213,7 @@ cfg <- new.env(parent = globalenv())
 old_wd <- setwd(REPO_ROOT); invisible(capture.output(sys.source("config.R", envir = cfg))); setwd(old_wd)
 cfg$Sys.Date <- function() as.Date("2027-01-16")   # a machine already past midnight
 night_et <- et_time("2027-01-15 22:30:00")
+cfg$NBA_DAILY_FORECAST_ENABLED <- FALSE                # the off case, whatever config.R ships
 ok("switch off: default date is the machine's", cfg$nba_picture_today(night_et) == as.Date("2027-01-16"))
 cfg$nba_daily_forecast_active <- function(today, ...) TRUE
 ok("switch on: default date is US Eastern", cfg$nba_picture_today(night_et) == as.Date("2027-01-15"))

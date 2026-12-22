@@ -7,6 +7,7 @@ import { DATA_SOURCES, payloadGeneratedAt } from '@/lib/dataSources';
 import { formatSeasonLabel } from '@/lib/season';
 import { HowToReadDisclosure } from '@/components/HowToReadDisclosure';
 import { MethodologyLink } from '@/components/MethodologyNotes';
+import { GameDayForecastNote } from '@/components/GameDayForecastNote';
 
 export const metadata = {
   title: 'Matchups: Weekly Slates, Projections & Graded Results | NBA Quantitative Analytics',
@@ -70,6 +71,7 @@ export default function MatchupsPage() {
               Two kinds of forecast appear here — logged pre-game (graded) and season ensemble (not graded).{' '}
               <MethodologyLink href="/matchups/methodology/#projection-basis">How they differ →</MethodologyLink>
             </p>
+            <GameDayForecastNote />
           </div>
 
           <div className="flex items-center gap-2.5 text-xs font-mono">
