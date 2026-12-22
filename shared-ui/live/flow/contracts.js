@@ -15,6 +15,8 @@
  *                                  modelInputs (one input per stored play),
  *                                  liveInput (the live view's current game state)
  *   replay and chart:              gameSec (x position of a play), burstOf (replay step)
+ *   optional siteText (boolean, off unless true): the producer writes each play's text with the
+ *   site's wording library and the rows carry no provider sentence (producer.js; NBA_analytics#590).
  */
 
 export const MODEL_KEYS = ['sport', 'version', 'homeWp'];
@@ -37,6 +39,7 @@ export function adapterProblems(a, only = ADAPTER_FUNCTIONS) {
   if (typeof a.sport !== 'string' || !a.sport) out.push('adapter.sport: not a non-empty string');
   if (!(Number.isInteger(a.regulationPeriods) && a.regulationPeriods >= 1)) out.push('adapter.regulationPeriods: not a whole number >= 1');
   for (const f of only) if (typeof a[f] !== 'function') out.push(`adapter.${f}: not a function`);
+  if (a.siteText !== undefined && typeof a.siteText !== 'boolean') out.push('adapter.siteText: not true or false');
   return out;
 }
 
