@@ -52,7 +52,7 @@ export function phrases() {
   return [
     ...Object.values(FOULS), ...Object.values(PASS_DEPTHS), ...Object.values(PASS_SIDES), ...Object.values(RUN_GAPS),
     'ran', 'for a gain of', 'for a loss of', 'for no gain', 'scrambled', 'knelt to run the clock', 'Tackled by',
-    'completed', 'pass to', 'a receiver', 'threw incomplete', 'intended for', 'broke it up', 'spiked the ball to stop the clock',
+    'completed', 'pass to', 'a receiver', 'threw incomplete', 'intended for', 'broke it up', 'stopped the clock with a spike',
     'was sacked by', 'was sacked', 'threw a', 'touchdown pass to', 'ran', 'yards for a touchdown', 'kicked the extra point try',
     'threw on the two-point try', 'ran on the two-point try', 'made a', 'missed a', 'field goal', 'field goal try was blocked by',
     'had a', 'blocked', 'punted', 'kicked off', 'returned it', 'fielded it', 'called for a fair catch', 'it went for a touchback',
@@ -89,6 +89,7 @@ export function describe(sport, row, game, g) {
   const kickResult = g.oneOf(s.kickResult, KICK_RESULTS, 'nfl.kickResult');
   const reviewed = g.flag(s.reviewed, 'nfl.reviewed');
   const reversed = g.flag(s.reversed, 'nfl.reversed');
+  if (reversed && !reviewed) throw new g.PlayTextError('nfl.reversed: true without nfl.reviewed');
   const kneel = g.flag(s.kneel, 'nfl.kneel');
   const spike = g.flag(s.spike, 'nfl.spike');
   const scramble = g.flag(s.scramble, 'nfl.scramble');
@@ -104,7 +105,10 @@ export function describe(sport, row, game, g) {
   const spotWords = spot ? (/^\D*50$/.test(spot) ? 'at midfield' : `at the ${spot}`) : null;
   const sit = Number.isInteger(s.down) && s.down >= 1 && s.down <= 4 && Number.isInteger(s.distance) && spotWords
     ? ` (${g.ordinal(s.down)} & ${s.distance} ${spotWords})` : '';
-  const gain = yards === null ? '' : yards > 0 ? ` for a gain of ${g.plural(yards, 'yard')}` : yards < 0 ? ` for a loss of ${g.plural(-yards, 'yard')}` : ' for no gain';
+  // The play's own yards only: a flag, a no-play, a review or a fumble on the play can fold other
+  // yards into `yards`, so the sentence then says no distance (it never guesses).
+  const ownYards = !(s.penalty === true || penalties.length > 0 || noPlay || reviewed || roles.fumbler || roles.forcedBy || roles.recoverer) ? yards : null;
+  const gain = ownYards === null ? '' : ownYards > 0 ? ` for a gain of ${g.plural(ownYards, 'yard')}` : ownYards < 0 ? ` for a loss of ${g.plural(-ownYards, 'yard')}` : ' for no gain';
   const stopNames = all('tackler', 'assistedBy');
   const stop = stopNames.length ? `Tackled by ${g.joinList(stopNames)}.` : '';
   const oob = outOfBounds ? ' and went out of bounds' : '';
@@ -142,7 +146,7 @@ export function describe(sport, row, game, g) {
   };
   const kickLen = kickYards !== null ? ` ${g.plural(kickYards, 'yard')}` : '';
   const returner = one('returner');
-  const kickOutcome = (returnYards) => {
+  const kickOutcome = () => {
     switch (kickResult) {
       case 'touchback': return '; it went for a touchback';
       case 'fair_catch': return returner ? `; ${returner} called for a fair catch` : '; fair catch';
@@ -156,8 +160,9 @@ export function describe(sport, row, game, g) {
       default: break;
     }
     if (!returner) return '';
-    if (returnYards === null || (returnYards === 0 && kickResult !== 'returned')) return `; ${returner} fielded it`;
-    return `; ${returner} returned it ${g.plural(returnYards, 'yard')}`;
+    // No field holds the return distance, and a fair catch looks like a short return in `yards`,
+    // so without kickResult the sentence only says who fielded the kick.
+    return kickResult === 'returned' ? `; ${returner} returned it` : `; ${returner} fielded it`;
   };
 
   switch (t) {
@@ -175,7 +180,7 @@ export function describe(sport, row, game, g) {
     }
     case 'Pass Incompletion': {
       const who = passer || (team ? `${team} passer` : 'The passer');
-      if (spike) return done('pass-spike', `${who} spiked the ball to stop the clock${sit}`);
+      if (spike) return done('pass-spike', `${who} stopped the clock with a spike${sit}`);
       const dir = [passDepth ? PASS_DEPTHS[passDepth] : '', passSide ? PASS_SIDES[passSide] : ''].filter(Boolean).join(' ');
       const rec = one('receiver');
       const pd = one('passDefender');
@@ -184,17 +189,17 @@ export function describe(sport, row, game, g) {
     case 'Sack': {
       const who = passer || (team ? `${team} passer` : 'The passer');
       const by = all('sackedBy');
-      const loss = yards !== null && yards < 0 ? ` for a loss of ${g.plural(-yards, 'yard')}` : yards === 0 ? ' for no loss' : '';
+      const loss = ownYards !== null && ownYards < 0 ? ` for a loss of ${g.plural(-ownYards, 'yard')}` : ownYards === 0 ? ' for no loss' : '';
       return done('sack', `${who} was sacked${by.length ? ` by ${g.joinList(by)}` : ''}${loss}${sit}`);
     }
     case 'Passing Touchdown': {
       const rec = one('receiver') || one('scorer') || 'a receiver';
-      const len = yards !== null ? `${yards}-yard ` : '';
+      const len = ownYards !== null ? `${ownYards}-yard ` : '';
       return done('pass-td', `${passer || (team ? `${team} passer` : 'The passer')} threw a ${len}touchdown pass to ${rec}`, 'template', tdPat());
     }
     case 'Rushing Touchdown': {
       const who = one('rusher') || one('scorer') || (team ? `${team} ball carrier` : 'The ball carrier');
-      return done('rush-td', `${who} ran${yards !== null ? ` ${g.plural(yards, 'yard')}` : ''} for a touchdown`, 'template', tdPat());
+      return done('rush-td', `${who} ran${ownYards !== null ? ` ${g.plural(ownYards, 'yard')}` : ''} for a touchdown`, 'template', tdPat());
     }
     case 'Field Goal Good':
     case 'Field Goal Missed': {
@@ -205,39 +210,39 @@ export function describe(sport, row, game, g) {
     case 'Blocked Field Goal':
     case 'Blocked Field Goal Touchdown': {
       const k = one('kicker') || (team ? `${team} kicker` : 'The kicker');
-      const b = one('blocker');
+      // The `blocker` role is not reliable in the archives (it names another player on some rows),
+      // so the blocker is not named.
       const td = t.endsWith('Touchdown') ? g.sentence(`${one('scorer') || one('returner') || 'The defense'} returned it for a touchdown`) : '';
-      return done('fg-blocked', `${k} had a field goal try blocked${b ? ` by ${b}` : ''}`, 'outline', td);
+      return done('fg-blocked', `${k} had a field goal try blocked`, 'outline', td);
     }
     case 'Punt': {
       const who = one('punter') || (team ? `${team} punter` : 'The punter');
-      return done('punt', `${who} punted${kickLen}${sit}${kickOutcome(yards)}`, 'template', stop);
+      return done('punt', `${who} punted${kickLen}${sit}${kickOutcome()}`, 'template', stop);
     }
     case 'Kickoff': {
       const who = one('kicker') || (team ? `${team} kicker` : 'The kicker');
-      return done('kickoff', `${who} kicked off${kickLen}${kickOutcome(yards)}`, 'template', stop);
+      return done('kickoff', `${who} kicked off${kickLen}${kickOutcome()}`, 'template', stop);
     }
     case 'Kickoff Return Touchdown':
     case 'Punt Return Touchdown': {
       const kicker = t.startsWith('Kickoff') ? one('kicker') : one('punter');
       const r = returner || one('scorer') || 'The returner';
       const what = t.startsWith('Kickoff') ? 'kickoff' : 'punt';
-      return done('return-td', `${r} returned ${kicker ? `${kicker}'s` : 'the'} ${what}${yards !== null ? ` ${g.plural(yards, 'yard')}` : ''} for a touchdown`, 'template', tdPat());
+      return done('return-td', `${r} returned ${kicker ? `${kicker}'s` : 'the'} ${what} for a touchdown`, 'template', tdPat());
     }
     case 'Blocked Punt':
     case 'Blocked Punt Touchdown': {
       const p = one('punter') || (team ? `${team} punter` : 'The punter');
-      const b = one('blocker');
       const td = t.endsWith('Touchdown') ? g.sentence(`${one('scorer') || 'The defense'} scored a touchdown on the play`) : '';
-      return done('punt-blocked', `${p} had a punt blocked${b ? ` by ${b}` : ''}${sit}`, 'outline', g.sentences(td, t.endsWith('Touchdown') ? tdPat() : ''));
+      return done('punt-blocked', `${p} had a punt blocked${sit}`, 'outline', g.sentences(td, t.endsWith('Touchdown') ? tdPat() : ''));
     }
     case 'Pass Interception Return':
     case 'Interception Return Touchdown': {
       const who = passer || (team ? `${team} passer` : 'The passer');
       const d = one('passDefender') || returner || 'the defense';
       const ret = t.endsWith('Touchdown')
-        ? g.sentence(`${returner || d} returned it${yards !== null ? ` ${g.plural(yards, 'yard')}` : ''} for a touchdown`)
-        : yards !== null && yards > 0 ? g.sentence(`${returner || d} returned it ${g.plural(yards, 'yard')}`) : '';
+        ? g.sentence(`${returner || d} returned it for a touchdown`)
+        : returner ? g.sentence(`${returner} returned it`) : '';
       return done('interception', `${who} was intercepted by ${d}${sit}`, 'template', g.sentences(ret, stop, t.endsWith('Touchdown') ? tdPat() : ''));
     }
     case 'Fumble Recovery (Own)':
@@ -246,13 +251,20 @@ export function describe(sport, row, game, g) {
     case 'Fumble Return Touchdown':
     case 'Muffed Punt Recovery (Opponent)': {
       const muff = t.startsWith('Muffed');
+      const rec0 = one('receiver');
+      const run0 = one('rusher');
       const f = one('fumbler') || (muff ? returner : null);
       const sackBy = t.startsWith('Sack') ? all('sackedBy') : [];
+      // The play before the fumble, from the roles: a completed pass, a run, a sack.
+      const lead = passer && rec0 ? `${passer} completed a pass to ${rec0}${sit}; ` : run0 && run0 !== f ? `${run0} ran${sit}; ` : '';
+      const where = lead ? '' : sit;
       const first = muff
         ? `${f || 'The returner'} muffed the punt`
         : sackBy.length && passer
           ? `${passer} was sacked by ${g.joinList(sackBy)} and fumbled${sit}`
-          : `${f || 'The ball carrier'} fumbled${sit}`;
+          : f && f === run0 && !rec0
+            ? `${f} ran and fumbled${sit}`
+            : `${lead}${f || rec0 || run0 || 'the ball carrier'} fumbled${where}`;
       const forced = one('forcedBy') && !muff ? `, forced by ${one('forcedBy')}` : '';
       const rec = one('recoverer');
       const recov = rec ? `${rec} recovered it` : /Own/.test(t) ? 'the offense kept the ball' : 'the defense recovered';
@@ -261,9 +273,12 @@ export function describe(sport, row, game, g) {
     }
     case 'Safety': {
       const by = all('sackedBy');
-      if (passer && by.length) return done('safety', `${passer} was sacked by ${g.joinList(by)} for a safety`, 'outline');
-      const who = one('rusher') || one('fumbler') || passer;
-      return done('safety', who ? `${who} was downed for a safety` : 'A safety was scored', 'outline');
+      // Only the two shapes the roles settle; anything else (an interception or a return downed in
+      // the end zone, a penalty) says only that a safety was scored.
+      const other = roles.passDefender || roles.returner || roles.fumbler || roles.recoverer;
+      if (passer && by.length && !other) return done('safety', `${passer} was sacked by ${g.joinList(by)} for a safety`, 'outline');
+      if (one('rusher') && !passer && !other) return done('safety', `${one('rusher')} was downed for a safety`, 'outline');
+      return done('safety', 'A safety was scored', 'outline');
     }
     case 'Defensive 2pt Conversion':
       return done('def-2pt', `${one('scorer') || 'The defense'} returned a two-point try for two points`, 'outline');
@@ -277,7 +292,9 @@ export function describe(sport, row, game, g) {
       return { key: 'penalty', tier: 'template', text: g.sentences(g.sentence(main), noPlay ? 'No play.' : '', reviewed ? `The play was reviewed${reversed ? ' and reversed' : ''}.` : '') };
     }
     case 'Timeout':
-      return fixed('timeout', team ? `${g.teamName(game, row.side)} called a timeout` : 'A team called a timeout');
+      // `side` on a timeout row is not the calling team (it follows the ball), and no field names
+      // the caller, so no team is named.
+      return fixed('timeout', 'A timeout was called');
     case 'Official Timeout':
       return fixed('timeout-official', 'The officials stopped the clock');
     case 'Two-minute warning':

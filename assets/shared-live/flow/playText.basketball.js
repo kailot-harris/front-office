@@ -80,7 +80,7 @@ export const FOULS = Object.freeze([
   [/loose ball/, 'a loose-ball foul'],
   [/take/, 'a take foul'],
   [/clear path/, 'a clear-path foul'],
-  [/away from play/, 'an away-from-play foul'],
+  [/away from play/, 'a foul away from the play'],
   [/personal|^foul$/, 'a personal foul'],
 ]);
 
@@ -121,7 +121,7 @@ export function phrases() {
     'came away with the steal', 'checked in for', 'checked in', 'went to the bench',
     'jumped for the ball against', 'won the tip to', 'controlled it', 'jump ball',
     'called a timeout', 'The officials stopped play for a timeout', 'was called for', 'were called for',
-    'on the bench', 'was ejected', 'had a player ejected', 'An ejection was called',
+    'was ejected', 'An ejection was called against the', 'An ejection was called',
     'challenged the call', 'A coach\'s challenge was reviewed', 'The officials reviewed the play',
     'The', 'quarter ended', 'overtime ended', 'The period ended', 'the', 'of', 'free throws', 'The game ended', 'Play logged for', 'Play logged',
     'A player', 'A shooter', 'turned the ball over', 'was called',
@@ -204,7 +204,8 @@ export function describe(sport, row, game, g) {
 
   if (/ejection/.test(label)) {
     if (A) return done('ejection', `${A} was ejected`);
-    return done('ejection', team ? `${team} had a player ejected` : 'An ejection was called');
+    // No athlete: it may be a coach, so no player is implied.
+    return done('ejection', team ? `An ejection was called against the ${team}` : 'An ejection was called');
   }
 
   if (/turnover|traveling/.test(label)) {
@@ -219,13 +220,15 @@ export function describe(sport, row, game, g) {
     if (!k) return generic();
     if (/double/.test(label) && A && B) return done('foul-double', `${A} and ${B} were called for ${k[1]}`);
     if (A) return done('foul', `${A} was called for ${k[1]}`);
-    if (team) return done('foul-team', `${team} were called for ${k[1]} on the bench`);
+    if (team) return done('foul-team', `${team} were called for ${k[1]}`);
     return done('foul-none', `${k[1]} was called`);
   }
 
   {
     const k = pick(VIOLATIONS, label);
-    if (k) return done('violation', `${actor || 'A player'} ${A || !team ? 'was' : 'were'} called for ${k[1]}`);
+    if (k && A) return done('violation', `${A} was called for ${k[1]}`);
+    if (k && team) return done('violation', `${team} were called for ${k[1]}`);
+    if (k) return done('violation', `${k[1]} was called`);
   }
   return generic();
 

@@ -130,6 +130,7 @@ export const NFL=[
  nf('Pass Reception',{participants:[QB,WR],penalty:true,noPlay:true,penalties:[{teamSide:'away',athleteId:'9',name:'Dee Fend',foul:'defensive_holding',yards:5,enforcement:'spot',declined:false,offsetting:true}]}),
  nf('Timeout',{}),
  nf('Timeout',{},{side:null}),
+ nf('Timeout',{},{side:'away'}),
  nf('Official Timeout',{}),
  nf('Two-minute warning',{}),
  nf('End Period',{},{period:3}),

@@ -59,12 +59,16 @@ export function checkSport(store, sport, siteRoot = null) {
   const dir = join(store, sport, 'flow-raw');
   if (!existsSync(dir)) {
     res.ok = false;
+    res.meanOverlap = 0;
     res.failures.push({ at: `${sport}/flow-raw`, why: 'no store folder for this sport' });
     return res;
   }
   for (const f of readdirSync(dir).filter(isArchive).sort()) {
     const raw = readJson(join(dir, f));
     res.games++;
+    // Count plays before any skip, so a skipped game leaves the sum open.
+    const n = (raw.plays || []).length;
+    res.plays += n;
     let site = null;
     if (siteRoot) {
       const sp = join(siteRoot, sport, f);
@@ -73,7 +77,6 @@ export function checkSport(store, sport, siteRoot = null) {
       if ((site.plays || []).length !== (raw.plays || []).length) { res.playCountMismatch.push(f); continue; }
     }
     (raw.plays || []).forEach((p, i) => {
-      res.plays++;
       let mine;
       let key = 'site';
       try {
@@ -110,7 +113,7 @@ export function checkSport(store, sport, siteRoot = null) {
   return res;
 }
 
-function main(argv) {
+export function main(argv) {
   const arg = (k) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : null; };
   const sports = (arg('--sport') || PLAY_TEXT_SPORTS.join(',')).split(',').map((s) => s.trim()).filter(Boolean);
   for (const s of sports) if (!PLAY_TEXT_SPORTS.includes(s)) { console.error(`unknown sport ${s}`); return 2; }
@@ -123,7 +126,8 @@ function main(argv) {
     if (r.generic) console.log(`  generic by type: ${JSON.stringify(r.genericByType)}`);
     if (r.failed) console.log(`  failed: ${JSON.stringify(r.failedByReason)}`);
     if (json) writeFileSync(json, JSON.stringify(r, null, 1));
-    return r.failed ? 1 : 0;
+    if (r.files === 0) console.error(`no archives in ${cov}`);
+    return r.failed || r.files === 0 ? 1 : 0;
   }
   const store = arg('--store') || process.env.PLAY_TEXT_STORE;
   if (!store) { console.error('no store: pass --store <dir> or set PLAY_TEXT_STORE'); return 2; }

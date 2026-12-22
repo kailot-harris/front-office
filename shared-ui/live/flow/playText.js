@@ -170,6 +170,8 @@ export const OWN_WORDS = Object.freeze({
   termsOfArt: Object.freeze([
     'two minute warning',
     'loose ball foul',
+    'clear path foul',
+    'double lane violation',
     'delay of game',
     'free throw',
     'jump ball',
@@ -229,6 +231,11 @@ export function ownWordsCheck(site, provider, strip = []) {
   const joined = a.join(' ');
   if (b.length > 0 && joined === b.join(' ') && !OWN_WORDS.termsOfArt.includes(joined)) {
     return { pass: false, rule: 'equal', overlap: 1, words: a.length };
+  }
+  // Containment: a provider sentence of three or more words copied whole
+  // into a longer site sentence fails, however much padding surrounds it.
+  if (b.length >= 3 && !OWN_WORDS.termsOfArt.includes(b.join(' ')) && (' ' + joined + ' ').includes(' ' + b.join(' ') + ' ')) {
+    return { pass: false, rule: 'contains', overlap: 1, words: a.length };
   }
   const ga = trigrams(a);
   if (ga.size === 0 || b.length === 0) return { pass: true, rule: null, overlap: 0, words: a.length };

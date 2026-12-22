@@ -26,7 +26,7 @@ Counts were taken read-only over the published flow archives on 2026-12-21:
    writes the shorter sentence (the "absent" column). It never guesses a value.
 4. **Names** are never stored as free text beyond the roster name fill (NBA_analytics D4/D8 work).
    A person's name is not a vocabulary value.
-5. **Word check.** No field name or value is a wagering term (aggregator gate 4 list).
+5. **Word check.** No field name or value uses a word from the aggregator gate 4 banned list.
 
 ## 1. `textVersion`
 
@@ -185,6 +185,11 @@ run time and is not kept in any repo.
 3. Fail when half or more of the site sentence's distinct word three-grams occur in the provider's
    sentence. For a site sentence under six words, a shared three-gram that lies inside or holds a
    term of art is not counted.
-4. Fail closed: plays compared plus plays with no provider sentence plus plays the library could
-   not word must equal plays present; a sport with no store folder, a game with no site archive or
+4. Fail when the provider's normalised sentence has three or more words and appears whole, word
+   for word, inside the site sentence (padding a copied sentence cannot pass), unless it is itself
+   a term of art. A provider sentence of one or two words after names are removed is a play-type
+   label (for example a foul or shot type), not a sentence; such labels are accepted terms, so the
+   three-gram rule cannot see them and containment does not apply.
+5. Fail closed: plays are counted per game before any skip; plays compared plus plays with no
+   provider sentence plus plays the library could not word must equal plays present; a sport with no store folder, a game with no site archive or
    a different number of plays fails.

@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as pt from '../shared-ui/live/flow/playText.js';
 import { findBetTermsInText } from '../scripts/predeploy_gate.mjs';
-import { checkSport, coverage } from './check_own_words.mjs';
+import { checkSport, coverage, main } from './check_own_words.mjs';
 import { G, NBA, NFL, MLB } from './fixtures/play-text/cases.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -59,7 +59,7 @@ test('absent fields: no sport block, no names, no side, no game still give a def
   assert.equal(pt.describePlay('nfl', bare('Penalty')), 'A penalty was called.');
   assert.equal(pt.describePlay('nfl', bare('Kickoff')), 'The kicker kicked off.');
   assert.equal(pt.describePlay('mlb', bare('single')), 'A batter singled.');
-  assert.equal(pt.describePlay('mlb', bare('pickoff_1b')), 'The pitcher picked off a runner at first.');
+  assert.equal(pt.describePlay('mlb', bare('pickoff_1b')), 'A runner was picked off at first.');
   assert.equal(pt.describePlay('mlb', bare('field_out')), 'A batter was retired on a ball in play.');
   assert.equal(pt.describePlay('mlb', bare('')), 'Play logged.');
   assert.equal(pt.describePlay('nba', bare(undefined)), 'Play logged.');
@@ -256,3 +256,54 @@ test('tool: coverage counts template, generic and failed plays', () => withStore
   assert.equal(r.generic, 1);
   assert.equal(r.failed, 1);
 }));
+
+test('own-words: 2 of 5 shared three-grams (0.4) passes; the threshold is 0.5, not lower', () => {
+  // carried the heavy crate into the barn: 7 words, 5 three-grams, 2 shared.
+  const r = pt.ownWordsCheck('Tom carried the heavy crate into the barn.', 'carried the heavy crate elsewhere', ['Tom']);
+  assert.equal(r.overlap, 2 / 5);
+  assert.equal(r.pass, true);
+});
+
+test('own-words: a site sentence of six or more words gets no term-of-art excuse', () => {
+  // made a free throw late tonight: 6 words, 4 three-grams; 2 shared hold "free throw".
+  const r = pt.ownWordsCheck('Ada Quill made a free throw late tonight.', 'Ada Quill made a free throw early', ['Ada Quill']);
+  assert.equal(r.overlap, 2 / 4);
+  assert.equal(r.pass, false);
+});
+
+test('own-words: a provider sentence of three or more words copied whole fails however it is padded', () => {
+  const r = pt.ownWordsCheck('Ada Quill dashed past the guard and then scored easily inside today with great flair.', 'Ada Quill dashed past the guard', ['Ada Quill']);
+  assert.ok(r.overlap < 0.5 || r.rule === 'contains');
+  assert.equal(r.pass, false);
+  assert.equal(r.rule, 'contains');
+  // Two-word provider labels are type labels, not sentences: not caught by containment.
+  assert.equal(pt.ownWordsCheck('Ada Quill was called for a loose ball foul in the paint.', 'Loose Ball', ['Ada Quill']).pass, true);
+});
+
+test('tool: a skipped game leaves the play sum open, and the guard names it', () => withStore((dir) => {
+  put(dir, 'nba/flow-raw/1.json', archive([shot('Ada Quill sinks a long two from the elbow')]));
+  mkdirSync(join(dir, 'site/nba'), { recursive: true });
+  const r = checkSport(dir, 'nba', join(dir, 'site'));
+  assert.equal(r.plays, 1);
+  assert.ok(r.failures.some((f) => /!= plays \(1\)/.test(f.why)), JSON.stringify(r.failures));
+}));
+
+test('tool: no store folder still reports a mean; coverage of an empty folder exits 1', () => withStore((dir) => {
+  assert.equal(checkSport(dir, 'nba').meanOverlap, 0);
+  mkdirSync(join(dir, 'empty'));
+  assert.equal(main(['--coverage', join(dir, 'empty'), '--sport', 'nba']), 1);
+}));
+
+test('nfl: reversed without reviewed throws', () => {
+  const row = NFL.find((p) => p.nfl.reversed);
+  assert.throws(() => pt.describePlay('nfl', { ...row, nfl: { ...row.nfl, reviewed: false } }, G), pt.PlayTextError);
+});
+
+test('banned words: no string literal in the wording sources uses a banned word', () => {
+  const root = join(dirname(fileURLToPath(import.meta.url)), '../shared-ui/live/flow');
+  for (const f of ['playText.js', 'playText.basketball.js', 'playText.nfl.js', 'playText.mlb.js']) {
+    const src = readFileSync(join(root, f), 'utf8');
+    const lits = src.match(/'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`|"(?:[^"\\\n]|\\.)*"/g) || [];
+    for (const l of lits) assert.deepEqual(findBetTermsInText(l), [], `${f}: ${l}`);
+  }
+});
