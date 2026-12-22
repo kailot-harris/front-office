@@ -333,6 +333,9 @@ test_that("publish_web .pw_do_publish stages added and deleted spatial files in-
   file.copy(file.path(REPO_ROOT, "config.R"), file.path(work, "config.R"))
   file.copy(file.path(REPO_ROOT, "logging_utils.R"), file.path(work, "logging_utils.R"))
   file.copy(file.path(REPO_ROOT, "tools", "publish_web.R"), file.path(work, "tools", "publish_web.R"))
+  # publish_web.R's zero-betting gate loads the shared name helper (MLB-Analytics#322).
+  dir.create(file.path(work, "R"), recursive = TRUE)
+  file.copy(file.path(REPO_ROOT, "R", "zero_betting_names.R"), file.path(work, "R", "zero_betting_names.R"))
   writeLines(c("/logs/", "/cache/"), file.path(work, ".gitignore"))
 
   git_in <- function(repo, args) {

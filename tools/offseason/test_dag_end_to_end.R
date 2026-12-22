@@ -544,6 +544,9 @@ make_publish_sandbox <- function(tag, backdate = character(0)) {
   dir.create(data_dir, recursive = TRUE, showWarnings = FALSE)
   file.copy(file.path(PROJECT_DIR, "tools", "publish_web.R"), file.path(root, "tools", "publish_web.R"))
   file.copy(file.path(PROJECT_DIR, c("config.R", "logging_utils.R")), root)
+  # publish_web.R loads the shared zero-betting name helper (MLB-Analytics#322).
+  dir.create(file.path(root, "R"), showWarnings = FALSE)
+  file.copy(file.path(PROJECT_DIR, "R", "zero_betting_names.R"), file.path(root, "R", "zero_betting_names.R"))
   # Keep config.R offline: it seeds MLB_TEAMS from this cache file when present
   # and only otherwise makes a live call. Gate A does not use the team table.
   teams_dir <- file.path(root, "cache", MLB_CACHE_STAGES[["id_crosswalk"]])

@@ -200,7 +200,11 @@ test_that("downstream guards still stop on a match", {
   # source (the definition is an assignment, not a call).
   count_guard_calls <- function(e) {
     if (is.call(e)) {
-      n <- if (identical(e[[1]], quote(validate_zero_betting))) 1L else 0L
+      # MLB-Analytics#322: the wire-item call in extract_regex.R is the
+      # stopping wire variant, which still stops on any non-exempt match.
+      n <- if (identical(e[[1]], quote(validate_zero_betting)) ||
+               identical(e[[1]], quote(validate_zero_betting_wire)) ||
+               identical(e[[1]], quote(zb_validate))) 1L else 0L
       return(n + sum(vapply(as.list(e), count_guard_calls, integer(1))))
     }
     0L

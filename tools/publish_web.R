@@ -224,6 +224,7 @@ suppressPackageStartupMessages({
 })
 source("logging_utils.R")
 source("config.R")
+source(file.path(MLB_ROOT_DIR, "R", "zero_betting_names.R"), local = TRUE)
 
 .PW_LOG_SCRIPT <- "publish_web.R"
 
@@ -508,6 +509,43 @@ source("config.R")
   "moneyline", "runline", "over/under", "\\bparlay\\b", "\\bvig\\b", "\\bjuice\\b", "\\bprop bet\\b"
 )
 
+# Files whose own player names may exempt a short whole-word match
+# (MLB-Analytics#322, owner: "Exempt the name"; rules in
+# R/zero_betting_names.R). Names are read only from the rows that list real
+# players: offseason_monitor.json editions[].confirmedChanges[] and
+# cbt_payroll_sheet.json teams[].contracts[], each with a B_/P_ player id.
+# Every other file keeps the plain check.
+.PW_NAME_EXEMPT_FILES <- c("offseason_monitor.json", "cbt_payroll_sheet.json")
+
+.pw_file_player_names <- function(f) {
+  if (!basename(f) %in% .PW_NAME_EXEMPT_FILES) return(character(0))
+  j <- tryCatch(jsonlite::fromJSON(f, simplifyVector = FALSE), error = function(e) NULL)
+  if (!is.list(j)) return(character(0))
+  rows <- if (identical(basename(f), "offseason_monitor.json")) {
+    unlist(lapply(j$editions, function(ed) if (is.list(ed)) ed$confirmedChanges), recursive = FALSE)
+  } else {
+    unlist(lapply(j$teams, function(tm) if (is.list(tm)) tm$contracts), recursive = FALSE)
+  }
+  zb_change_names(rows)
+}
+
+# Publish exempts only the words the run's own guards can exempt (the
+# FORBIDDEN_BETTING_TERMS list in tools/offseason/render_memo.R), so a word
+# the run stops on also fails here. File missing or unreadable: none.
+.pw_run_guard_exempt <- function() {
+  f <- file.path(MLB_ROOT_DIR, "tools", "offseason", "render_memo.R")
+  if (!file.exists(f)) return(character(0))
+  exprs <- tryCatch(parse(f, keep.source = FALSE), error = function(e) NULL)
+  for (e in exprs) {
+    if (is.call(e) && as.character(e[[1]])[1] %in% c("<-", "=") &&
+        identical(as.character(e[[2]]), "FORBIDDEN_BETTING_TERMS")) {
+      terms <- tryCatch(eval(e[[3]], baseenv()), error = function(err) character(0))
+      return(if (is.character(terms)) zb_name_exempt_patterns(terms) else character(0))
+    }
+  }
+  character(0)
+}
+
 .assert_zero_betting <- function(files) {
   violations <- character(0)
   for (f in files) {
@@ -523,7 +561,10 @@ source("config.R")
     }
     
     # Check forbidden wagering terms
-    for (term in .PW_FORBIDDEN_BETTING_TERMS) {
+    file_names <- .pw_file_player_names(f)
+    exempt_terms <- intersect(zb_name_exempt_patterns(.PW_FORBIDDEN_BETTING_TERMS), .pw_run_guard_exempt())
+    for (term_i in seq_along(.PW_FORBIDDEN_BETTING_TERMS)) {
+      term <- .PW_FORBIDDEN_BETTING_TERMS[[term_i]]
       matches <- grep(term, txt, ignore.case = TRUE)
       if (length(matches) > 0) {
         # Check against whitelisted context:
@@ -531,8 +572,16 @@ source("config.R")
         viol_lines <- txt[matches]
         whitelisted <- grepl("draft lottery|lottery odds|arbitration model probability|projection interval",
                              viol_lines, ignore.case = TRUE)
+        if (term %in% exempt_terms && length(file_names)) {
+          whitelisted <- whitelisted | vapply(viol_lines, zb_matches_inside_names, logical(1),
+                                              pattern = term, names = file_names, strip = exempt_terms,
+                                              USE.NAMES = FALSE)
+        }
         if (any(!whitelisted)) {
-          violations <- c(violations, sprintf("%s: forbidden betting term '%s'", basename(f), term))
+          # Pattern by position, never the word (it reaches the gate report
+          # and the Discord post).
+          violations <- c(violations, sprintf("%s: forbidden betting term (pattern %d of %d)", basename(f),
+                                              term_i, length(.PW_FORBIDDEN_BETTING_TERMS)))
         }
       }
     }
