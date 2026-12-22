@@ -12,10 +12,10 @@ export interface PlayTextResult {
   /** Which template wrote the sentence (for coverage counts). */
   key: string;
 }
-/** The archive header fields the wording reads: home, away, periods. */
 /**
  * The game a play belongs to. Pass the whole archive: NFL extra points are credited only when the
- * PAT scorer kicks elsewhere in the game, so without `plays` no extra point is ever mentioned.
+ * PAT scorer holds the `kicker` role on some row of the same game, so without `plays` no extra
+ * point is ever mentioned.
  */
 export interface PlayTextGame {
   home?: { name?: string; abbr?: string };

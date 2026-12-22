@@ -20,7 +20,9 @@
  *   2  adds `modelVersion`, the version of the win-probability model that wrote homeWp
  *      (owner decision 2026-12-11, record 0003 in front-office#438), and lets wpInputs carry
  *      other named numbers a model needs (MLB's model is not margin-based).
- * Readers accept both; the shared producer writes 2. A play's `text` may be null: the feed had
+ * Readers accept both; the shared producer writes 2. An archive whose play text the site's
+ * wording library wrote (playText.js, NBA_analytics#590) also carries `textVersion`, the
+ * wording version (PLAY-TEXT-FIELDS.md section 1); without it `text` is the feed's. A play's `text` may be null: the feed had
  * no description (two WNBA ejection plays in 2026, written by WNBA_analytics
  * build_live_wp_curves.R).
  */
@@ -63,6 +65,8 @@ export function archiveProblems(a) {
   if (!isInt(a.season)) out.push('season: not a whole number');
   if (typeof a.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(a.date)) out.push('date: not YYYY-MM-DD');
   if (!isIso(a.generatedAt)) out.push('generatedAt: not an ISO-8601 timestamp');
+  // Present only on archives whose play text the wording library wrote (NBA_analytics#590).
+  if (a.textVersion !== undefined && !(isInt(a.textVersion) && a.textVersion >= 1)) out.push('textVersion: not a whole number >= 1');
   if (a.status !== 'final') out.push('status: not "final"');
   checkTeam(a.home, 'home', out);
   checkTeam(a.away, 'away', out);

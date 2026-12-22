@@ -30,6 +30,12 @@ export interface ArchiveRows {
   home: FlowTeam;
   away: FlowTeam;
   plays: Omit<FlowPlay, 'order' | 'homeWp'>[];
+  /**
+   * Only with the adapter's `siteText` on: the provider's sentence for each play (string or
+   * null), kept out of the rows. The producer checks the site text against it in memory and
+   * hands it to the private store; it is never written to the archive.
+   */
+  providerText?: Array<string | null>;
 }
 
 /** The part of a game modelInputs reads: archive-shaped. */
@@ -51,6 +57,8 @@ export interface SportFlowAdapter<Input = unknown, LiveState = unknown> {
   // replay and chart
   gameSec(play: FlowPlay): number;
   burstOf(play: FlowPlay): number;
+  /** Site-written play text (NBA_analytics#590): off unless true. When true, the rows carry no provider sentence. */
+  siteText?: boolean;
 }
 
 export declare const MODEL_KEYS: readonly string[];

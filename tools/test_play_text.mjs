@@ -1,5 +1,6 @@
 // Tests for the play-wording library (shared-ui/live/flow/playText*.js) and the own-words check
-// (tools/check_own_words.mjs). kailot-harris/NBA_analytics#589, front-office#505.
+// (tools/check_own_words.mjs), and the shared producer's site-text switch (producer.js).
+// kailot-harris/NBA_analytics#589 and #590, front-office#505.
 // Run: node --test tools/test_play_text.mjs
 // Every row, name and sentence here is invented. No provider sentence appears in this file.
 import { test } from 'node:test';
@@ -12,6 +13,11 @@ import * as pt from '../shared-ui/live/flow/playText.js';
 import { findBetTermsInText } from '../scripts/predeploy_gate.mjs';
 import { checkSport, coverage, main } from './check_own_words.mjs';
 import { G, NBA, NFL, MLB } from './fixtures/play-text/cases.mjs';
+import * as PC from './fixtures/play-text/producer-cases.mjs';
+import * as producer from '../shared-ui/live/flow/producer.js';
+import { archiveProblems } from '../shared-ui/live/flow/archive.js';
+import { adapterProblems } from '../shared-ui/live/flow/contracts.js';
+import { createHash } from 'node:crypto';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const FLOW = join(HERE, '..', 'shared-ui/live/flow');
@@ -370,4 +376,158 @@ test('types: PlayTextGame carries plays, documented as the whole archive', () =>
   const block = dts.slice(dts.indexOf('export interface PlayTextGame'), dts.indexOf('}\n', dts.indexOf('export interface PlayTextGame')));
   assert.match(block, /plays\?: object\[\]/);
   assert.match(dts, /Pass the whole archive/);
+});
+
+// ---------------------------------------------------------------- the producer (NBA_analytics#590)
+// The switch-off hashes were taken from the producer on origin/main before #590 (commit 2fef52bd):
+// the same inputs must still give byte-identical output.
+
+const OFF_SHA256 = {
+  'mlb fixture, with wpInputs': [true, 'bf215a4abb20222208a10b363f7d473b7b8dc5e0820c51ba17d888ed07a74781'],
+  'mlb fixture, no wpInputs': [true, '61775f9ce493dad396f1b1703d173ebbc1419fcca0618016d84e14d812765f7f'],
+  'invented nfl, text set, margin inputs': [true, 'ea1a3ddf33172da1b883dbf7dd02c3182fbbeaff5150cf01e508261342436ad9'],
+  'invented nfl, no text, no wpInputs': [false, '32211afef64ea331f94b727024837b110e3902d327f5cbb2c5be98751c0e9d73'],
+};
+const sha = (v) => createHash('sha256').update(JSON.stringify(v)).digest('hex');
+const sportOf = (label) => (label.startsWith('mlb') ? 'mlb' : 'nfl');
+const nflOn = () => ({ ...PC.nflRows(), providerText: [...PC.NFL_PROVIDER] });
+const memStore = () => {
+  const files = new Map(), raw = new Map(), order = [];
+  return {
+    files, raw, order, state: null,
+    readState() { return this.state; }, writeState(s) { this.state = s; }, listArchives: () => [...files.values()], hasArchive: (id) => files.has(id),
+    writeArchive(id, a) { order.push(`archive ${id}`); files.set(id, a); },
+    writeProviderRows(id, r) { order.push(`raw ${id}`); raw.set(id, r); },
+  };
+};
+const listFeed = (rows) => ({ 'list/2026-10-04': [{ gameId: 'inv-1', startTime: '2026-10-04T17:00:00Z', final: true, calledOff: false, otPeriods: 0 }], rows });
+const producerAdapter = (feed, extra = {}) => ({
+  ...PC.toyAdapter('nfl', extra), regulationPeriods: 4, scheduleDate: (iso) => iso.slice(0, 10),
+  listGames: async (d, f) => ({ ok: true, games: await f(`list/${d}`) }),
+  buildArchive: async () => ({ ok: true, rows: structuredClone(feed.rows) }), wpInputsFor: () => null,
+});
+const runOnce = (adapter, store, extra = {}) => producer.runProducer({ adapter, model: PC.toyModel(), store, now: new Date('2026-10-05T04:00:00Z'), dates: ['2026-10-04'], fetchJson: async (u) => listFeed(null)[u], delayMs: 0, sleep: async () => {}, ...extra });
+
+test('producer, switch off (default, false or any non-true value): output is byte-identical to before #590', () => {
+  for (const siteText of [undefined, false, 'yes', 1]) {
+    for (const [label, rows, wp, mv] of PC.offCases()) {
+      const extra = siteText === undefined ? {} : { siteText };
+      const r = producer.assembleArchive(structuredClone(rows), wp, PC.toyAdapter(sportOf(label), extra), PC.toyModel(mv));
+      assert.deepEqual([r.ok, sha(r)], OFF_SHA256[label], `${label}, siteText ${JSON.stringify(siteText)}`);
+      if (r.ok) assert.equal('textVersion' in r.archive, false);
+    }
+  }
+  const r = producer.assembleArchive(nflOn(), null, PC.toyAdapter('nfl'), PC.toyModel());
+  assert.deepEqual(r, { ok: false, error: 'rows carry providerText but the adapter has siteText off' });
+});
+
+test('producer, switch on: site text from the fields with the whole game, textVersion, contract and own-words pass', () => {
+  const r = producer.assembleArchive(nflOn(), { margin: 3, sigma: 13 }, PC.toyAdapter('nfl', { siteText: true }), PC.toyModel());
+  assert.equal(r.ok, true, r.error);
+  const a = r.archive;
+  assert.deepEqual(archiveProblems(a), []);
+  assert.equal(a.textVersion, pt.PLAY_TEXT_VERSION);
+  assert.deepEqual(Object.keys(a).slice(5, 8), ['generatedAt', 'textVersion', 'status']);
+  a.plays.forEach((p, i) => assert.equal(p.text, pt.describePlay('nfl', p, a), `play ${i}`));
+  assert.match(a.plays[3].text, /Pete Kick kicked the extra point try/, 'the wording saw the whole game (the kick on play 0)');
+  const json = JSON.stringify(a);
+  for (const s of PC.NFL_PROVIDER) assert.equal(json.includes(s), false, 'no provider sentence in the archive');
+  assert.deepEqual(r.providerRows.plays.map((p) => p.text), PC.NFL_PROVIDER);
+  assert.equal('textVersion' in r.providerRows, false);
+  assert.deepEqual(r.providerRows.plays.map(({ text, ...p }) => p), a.plays.map(({ text, ...p }) => p));
+  // Without provider sentences there is nothing for the private store.
+  const bare = producer.assembleArchive(PC.nflRows(), null, PC.toyAdapter('nfl', { siteText: true }), PC.toyModel());
+  assert.equal(bare.ok, true);
+  assert.equal(bare.providerRows, null);
+});
+
+test('producer, switch on: the shared MLB fixture passes the contract and the own-words check (check_own_words layout)', () => {
+  const m = PC.mlbFixture();
+  const providerText = m.rows.plays.map((p) => p.text);
+  const rows = { ...m.rows, providerText, plays: m.rows.plays.map(({ text, ...p }) => p) };
+  const r = producer.assembleArchive(rows, m.wpInputs, PC.toyAdapter('mlb', { siteText: true }), PC.toyModel(m.modelVersion));
+  assert.equal(r.ok, true, r.error);
+  assert.deepEqual(archiveProblems(r.archive), []);
+  assert.equal(r.archive.plays.length, 74);
+  const dir = mkdtempSync(join(tmpdir(), 'pt590-'));
+  try {
+    mkdirSync(join(dir, 'store/mlb/flow-raw'), { recursive: true });
+    mkdirSync(join(dir, 'site/mlb'), { recursive: true });
+    writeFileSync(join(dir, 'store/mlb/flow-raw', `${m.rows.gameId}.json`), JSON.stringify(r.providerRows));
+    writeFileSync(join(dir, 'site/mlb', `${m.rows.gameId}.json`), JSON.stringify(r.archive));
+    const res = checkSport(join(dir, 'store'), 'mlb', join(dir, 'site'));
+    assert.equal(res.ok, true, JSON.stringify(res.failures.map((f) => [f.at, f.why])));
+    assert.equal(res.compared + res.noReference, 74);
+    assert.ok(res.compared > 0);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('producer, switch on: fails closed, and errors carry no sentence', () => {
+  const on = PC.toyAdapter('nfl', { siteText: true });
+  const err = (rows) => producer.assembleArchive(rows, null, on, PC.toyModel());
+  const withText = nflOn();
+  withText.plays[1] = { ...withText.plays[1], text: SENTINEL };
+  assert.match(err(withText).error, /^play 1: the adapter put a provider sentence in the row/);
+  assert.match(err({ ...nflOn(), providerText: PC.NFL_PROVIDER.slice(1) }).error, /^providerText: not a list of 4 entries/);
+  assert.match(err({ ...nflOn(), providerText: [null, 7, null, null] }).error, /^providerText\.1: not a string or null/);
+  const site2 = producer.assembleArchive(PC.nflRows(), null, on, PC.toyModel()).archive.plays[2].text;
+  const copied = err({ ...PC.nflRows(), providerText: [null, null, site2, null] });
+  assert.deepEqual(copied, { ok: false, error: 'play 2: failed the own-words check (rule equal)' });
+  const badField = PC.nflRows();
+  badField.plays[2].nfl.passDepth = SENTINEL;
+  const e = err(badField).error;
+  assert.equal(e, 'play 2: wording failed at nfl.passDepth');
+  for (const r of [err(withText), err(badField), copied]) assert.equal(JSON.stringify(r).includes(SENTINEL), false);
+  assert.equal(JSON.stringify(copied).includes(site2), false);
+});
+
+test('producer run, switch on: provider rows reach the private store before the archive; no writer or a failing writer archives nothing', async () => {
+  const feed = listFeed(nflOn());
+  const store = memStore();
+  const s = await runOnce(producerAdapter(feed, { siteText: true }), store, { fetchJson: async (u) => feed[u] });
+  assert.deepEqual(s.errors, []);
+  assert.deepEqual(store.order, ['raw inv-1', 'archive inv-1']);
+  assert.deepEqual(store.raw.get('inv-1').plays.map((p) => p.text), PC.NFL_PROVIDER);
+  assert.equal(store.files.get('inv-1').textVersion, pt.PLAY_TEXT_VERSION);
+
+  const noWriter = memStore();
+  delete noWriter.writeProviderRows;
+  const s2 = await runOnce(producerAdapter(feed, { siteText: true }), noWriter, { fetchJson: async (u) => feed[u] });
+  assert.deepEqual(s2.errors, ['game inv-1: siteText is on but the store has no private store writer']);
+  assert.equal(noWriter.files.size, 0);
+  assert.equal(noWriter.state.games['inv-1'].status, 'pending');
+
+  const failing = memStore();
+  failing.writeProviderRows = () => { throw new Error(`ENOENT: no such file or directory, open '${SENTINEL}'`); };
+  const s3 = await runOnce(producerAdapter(feed, { siteText: true }), failing, { fetchJson: async (u) => feed[u] });
+  assert.deepEqual(s3.errors, ['game inv-1: could not write the private store']);
+  assert.equal(failing.files.size, 0);
+
+  const dry = memStore();
+  const s4 = await runOnce(producerAdapter(feed, { siteText: true }), dry, { fetchJson: async (u) => feed[u], dryRun: true });
+  assert.deepEqual([s4.errors, s4.written, dry.raw.size, dry.files.size], [[], ['inv-1'], 0, 0]);
+
+  // Switch off: the store's writer is never called, as before #590.
+  const offFeed = listFeed({ ...PC.nflRows(), plays: PC.nflRows().plays.map((p, i) => ({ ...p, text: PC.NFL_PROVIDER[i] })) });
+  const off = memStore();
+  const s5 = await runOnce(producerAdapter(offFeed), off, { fetchJson: async (u) => offFeed[u] });
+  assert.deepEqual([s5.errors, off.order], [[], ['archive inv-1']]);
+});
+
+test('contract: textVersion and the adapter switch are checked', () => {
+  const a = producer.assembleArchive(PC.nflRows(), null, PC.toyAdapter('nfl', { siteText: true }), PC.toyModel()).archive;
+  for (const bad of [0, 1.5, '1', null]) assert.match(archiveProblems({ ...a, textVersion: bad }).join(), /textVersion: not a whole number >= 1/);
+  const { textVersion, ...noVersion } = a;
+  assert.deepEqual(archiveProblems(noVersion), []);
+  assert.match(adapterProblems({ sport: 'nfl', regulationPeriods: 4, siteText: 'yes' }, []).join(), /adapter\.siteText: not true or false/);
+  assert.deepEqual(adapterProblems({ sport: 'nfl', regulationPeriods: 4, siteText: true }, []), []);
+});
+
+test('types: the stale PlayTextGame comment is gone and the extra-point rule names the kicker role', () => {
+  const dts = readFileSync(join(FLOW, 'playText.d.ts'), 'utf8');
+  assert.doesNotMatch(dts, /The archive header fields the wording reads/);
+  assert.doesNotMatch(dts, /kicks elsewhere in the game/);
+  assert.match(dts, /`kicker` role on some row of the same game/);
 });

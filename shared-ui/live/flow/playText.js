@@ -19,7 +19,8 @@
  * ownWordsCheck(site, provider, strip) is the closeness test the conversion scripts run against
  * the private store (tools/check_own_words.mjs). See OWN_WORDS below for the rule.
  *
- * Nothing calls this module for published output yet (the producer change is NBA_analytics#590).
+ * The shared producer (producer.js) calls describePlay and ownWordsCheck for a sport whose
+ * adapter sets `siteText: true` (NBA_analytics#590); no sport has it on yet.
  *
  * SYNCED FILE: source front-office/shared-ui/live/flow/, copied by
  * front-office/tools/sync-fo-shared-ui.mjs. Never edit a sport repo copy.
