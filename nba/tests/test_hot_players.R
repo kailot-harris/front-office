@@ -1,0 +1,151 @@
+# ==============================================================================
+# tests/test_hot_players.R - Hot Players board (offline, made-up players)
+# Usage: Rscript tests/test_hot_players.R
+# ==============================================================================
+f <- sub("^--file=", "", commandArgs(FALSE)[grepl("^--file=", commandArgs(FALSE))])
+if (length(f) == 1L) setwd(file.path(dirname(normalizePath(f)), ".."))
+passes <- 0L; failures <- 0L
+ok <- function(label, cond) if (isTRUE(cond)) { passes <<- passes + 1L; cat("  PASS ", label, "\n") } else { failures <<- failures + 1L; cat("  FAIL ", label, "\n") }
+fails <- function(expr) inherits(try(expr, silent = TRUE), "try-error")
+Sys.setenv(NBA_SKIP_STAGE_AUTORUN = "1"); e <- new.env(parent = globalenv())
+sys.source("build_hot_players.R", envir = e); Sys.unsetenv("NBA_SKIP_STAGE_AUTORUN"); attach(e)
+
+D0 <- as.Date("2026-10-20")
+games <- function(id, n, pts, team = "LAL", min = 30, pos = "G", start = 0, name = paste("Player", id), stl = 1) data.frame(
+  game_id = sprintf("%s-%03d", id, start + seq_len(n)), season = 2027L, season_type = 2L, game_date = as.character(D0 + start + seq_len(n)),
+  athlete_id = id, athlete_display_name = name, team_abbreviation = team, opponent_team_abbreviation = "BOS",
+  athlete_position_abbreviation = pos, minutes = min, did_not_play = FALSE, points = pts, rebounds = 5, assists = seq_len(n) %% 3 + 1,
+  steals = stl, blocks = 0, three_point_field_goals_made = 2, stringsAsFactors = FALSE)
+
+cat("\n[1] Cleaning\n")
+b <- games("5000001", 12, 10)
+x <- rbind(b, transform(b[1, ], game_id = "allstar", team_abbreviation = "EAST"), transform(b[1, ], game_id = "dnp", did_not_play = TRUE, minutes = NA),
+           transform(b[1, ], game_id = "pre", season_type = 1L))
+ok("All-Star, did-not-play and preseason rows are left out", nrow(hp_clean_box(x)) == 12)
+ok("an exact copy under a second id is dropped", nrow(hp_clean_box(rbind(b, transform(b, athlete_id = "5000999")))) == 12)
+ok("a same-name pair with different stats stops the run", fails(hp_clean_box(rbind(b, transform(b, athlete_id = "5000999", points = 1)))))
+ok("missing points among played rows stops the run", fails(hp_clean_box(transform(b, points = NA_real_))))
+ok("rows without a name are not treated as copies", nrow(hp_clean_box(rbind(transform(b, athlete_display_name = NA), transform(b, athlete_id = "5000999", athlete_display_name = NA)))) == 24)
+
+cat("\n[2] Windows\n")
+d <- hp_clean_box(games("5000001", 19, c(rep(10, 10), rep(30, 9))))
+r <- hp_window_rows(d, 9L, max(d$date))
+ok("last 9 average uses only the last 9", r$now_pts == 30)
+ok("usual uses only the games before the window", r$usual_pts == 10 && r$earlier_games == 10)
+r <- hp_window_rows(d[-1, ], 9L, max(d$date))
+ok("usual is blank with 9 earlier games", is.na(r$usual_pts) && r$now_pts == 30)
+ok("under 15 minutes over the window is left out", is.null(hp_window_rows(hp_clean_box(games("5000001", 9, 10, min = 14.9)), 9L, D0 + 9)))
+ok("minutes are averaged over the window, not the season", is.null(hp_window_rows(hp_clean_box(games("5000001", 19, 10, min = c(rep(40, 10), rep(10, 9)))), 9L, D0 + 19)))
+ok("15 minutes exactly counts", nrow(hp_window_rows(hp_clean_box(games("5000001", 9, 10, min = 15)), 9L, D0 + 9)) == 1)
+ok("a last game 14 days ago counts, 15 does not", !is.null(hp_window_rows(d, 9L, max(d$date) + 14)) && is.null(hp_window_rows(d, 9L, max(d$date) + 15)))
+tr <- hp_clean_box(rbind(games("5000001", 5, 10, "LAL"), games("5000001", 4, 28, "GS", start = 5)))
+r <- hp_window_rows(tr, 9L, max(tr$date))
+ok("a traded player keeps both teams' games and shows the newest team", r$now_pts == 18 && r$team == "GS")
+ok("later games never change an earlier date's rows", identical(hp_window_rows(d, 9L, D0 + 12), hp_window_rows(d[d$date <= D0 + 12, ], 9L, D0 + 12)))
+
+cat("\n[3] Scores\n")
+now <- as.numeric(1:11)                                   # mean 6, SD sqrt(11)
+s <- hp_score(now, rep(6, 11), "plain")
+ok("z by hand: (11 - 6) / sqrt(11) = 1.51", s$z[11] == 1.51 && s$usual_z[11] == 0 && s$diff[11] == 1.51)
+s <- hp_score(now, c(rep(NA, 10), 4), "sqrt")
+ok("square-root scale by hand", s$z[11] == round((sqrt(11) - mean(sqrt(1:11))) / sd(sqrt(1:11)), 2) && s$usual_z[11] == round((2 - mean(sqrt(1:11))) / sd(sqrt(1:11)), 2))
+ok("a blank usual gives a blank difference, not 0", all(is.na(s$usual_z[1:10])) && all(is.na(s$diff[1:10])))
+ok("the difference is the two shown scores subtracted", s$diff[11] == round(s$z[11] - s$usual_z[11], 2))
+ok("fewer than 10 players: no scores", all(is.na(hp_score(1:9, 1:9, "plain")$z)))
+ok("everyone equal: no scores", all(is.na(hp_score(rep(3, 12), rep(3, 12), "plain")$z)))
+
+cat("\n[4] Payload\n")
+box <- do.call(rbind, lapply(1:12, function(i) games(as.character(5000000 + i), 19, i, team = if (i %% 2) "LAL" else "BOS", pos = c("G", "F", "C")[i %% 3 + 1], stl = i %% 4)))
+box$opponent_team_abbreviation <- ifelse(box$team_abbreviation == "LAL", "BOS", "LAL")
+rel <- list(scales = lapply(HP_STATS, function(x) list(z_type = "plain")), results = unlist(lapply(HP_WINDOWS, function(n) lapply(names(HP_STATS), function(s)
+  list(window = n, stat = s, r = 0.8, status = if (s == "stl") "early_read" else if (s == "blk") "hidden" else "ranked"))), recursive = FALSE))
+prior <- data.frame(player_id = c("5000001", "5000002"), last_season = 2026L)
+p <- hp_build_payload(hp_clean_box(box), rel, prior, c(LAL = "West", BOS = "East"), 2027L, as.POSIXct("2026-12-21", tz = "UTC"))
+nine <- p$boards[[2]]$players; get <- function(pl, s, f) pl$stats[[s]][[match(f, p$stat_fields)]]
+top <- Filter(function(q) q$player_id == "5000012", nine)[[1]]
+ok("season label and through date", p$season == "2026-27" && p$through_date == as.character(D0 + 19))
+ok("rank 1 is the highest average", get(top, "pts", "rank") == 1 && get(top, "pts", "avg") == 12)
+tie <- hp_build_payload(hp_clean_box(transform(box, points = ifelse(points == 11, 12, points))), rel, prior, c(LAL = "West", BOS = "East"), 2027L)$boards[[2]]$players
+ok("equal averages share a rank and the next one is skipped", identical(sort(vapply(tie, get, 0, "pts", "rank"))[1:3], c(1, 1, 3)))
+ok("early read: average shown, no z-score or rank", get(top, "stl", "avg") == 0 && is.na(get(top, "stl", "z")) && is.na(get(top, "stl", "rank")))
+ok("hidden stat is not in the file", is.null(top$stats$blk))
+ok("no difference result: the difference is left out", all(is.na(vapply(nine, get, 0, "pts", "diff"))) && p$windows[[2]]$stats[[2]]$diff_status == "hidden")
+drel <- list(results = list(list(window = 9L, stat = "pts", r = 0.75, status = "ranked")))
+pd <- hp_build_payload(hp_clean_box(box), rel, prior, c(LAL = "West", BOS = "East"), 2027L, diff_reliability = drel)
+pts9 <- Filter(function(s) s$key == "pts", pd$windows[[2]]$stats)[[1]]; topd <- Filter(function(q) q$player_id == "5000012", pd$boards[[2]]$players)[[1]]
+ok("a ranked difference is kept and labelled", pts9$diff_status == "ranked" && !is.na(get(topd, "pts", "diff")) && all(is.na(vapply(pd$boards[[1]]$players, get, 0, "pts", "diff"))))
+ok("last 18 games: usual blank with 1 earlier game", is.na(get(p$boards[[3]]$players[[1]], "pts", "usual_avg")))
+ok("a team with no conference stops the run", fails(hp_build_payload(hp_clean_box(box), rel, prior, c(LAL = "West"), 2027L)))
+ok("a missing reliability result stops the run", fails(hp_build_payload(hp_clean_box(box), list(scales = rel$scales, results = rel$results[-1]), prior, c(LAL = "West", BOS = "East"), 2027L)))
+emp <- hp_build_payload(hp_clean_box(box)[0, ], rel, prior, c(LAL = "West", BOS = "East"), 2028L)
+ok("a new season with no games yet: an empty board for that season", emp$season == "2027-28" && is.null(emp$through_date) && all(vapply(emp$windows, `[[`, 0L, "player_count") == 0))
+tmp <- tempfile("hpb"); dir.create(tmp); fp <- function(x) file.path(tmp, x)
+saveRDS(box[0, ], fp("box.rds")); jsonlite::write_json(rel, fp("rel.json"), auto_unbox = TRUE); write.csv(prior, fp("prior.csv"), row.names = FALSE)
+jsonlite::write_json(data.frame(team = c("LAL", "BOS"), conference = c("West", "East")), fp("teams.json"))
+bh <- function(box_path = fp("box.rds")) try(build_hot_players(2027L, box_path, fp("rel.json"), fp("rel.json"), fp("prior.csv"), fp("teams.json"), fp("out.json")), silent = TRUE)
+writeLines('{"season":"2026-27","through_date":"2026-12-20"}', fp("out.json"))
+ok("mid-season, zero rows: error, the good board is kept", inherits(bh(), "try-error") && grepl("2026-12-20", readLines(fp("out.json"))))
+ok("mid-season, missing box file: error, the good board is kept", inherits(bh(fp("none.rds")), "try-error") && grepl("2026-12-20", readLines(fp("out.json"))))
+writeLines('{"season":"2025-26","through_date":"2026-04-12"}', fp("out.json"))
+ok("new season, no games yet: an empty board replaces last season's", !inherits(bh(), "try-error") && jsonlite::fromJSON(fp("out.json"))$season == "2026-27")
+ok("new season, still no games: the empty board is written again", !inherits(bh(fp("none.rds")), "try-error"))
+saveRDS(box, fp("box2.rds")); writeLines('{"season":"2026-27","through_date":"2026-12-20"}', fp("out.json"))
+e2 <- bh(fp("box2.rds"))
+saveRDS(box[box$game_date <= as.character(D0 + 13), ], fp("box13.rds"))  # 156 games through 2026-11-02, under two weeks
+e4 <- bh(fp("box13.rds"))
+ok("a shorter input never rolls an open board back to an older date", inherits(e4, "try-error") && grepl("already runs later", e4) && identical(readLines(fp("out.json")), '{"season":"2026-27","through_date":"2026-12-20"}'))
+writeLines('{"season":"2026-27","through_date":"2026-11-02"}', fp("out.json"))
+ok("the same date again (a rerun) writes", !inherits(bh(fp("box13.rds")), "try-error") && jsonlite::fromJSON(fp("out.json"))$through_date == "2026-11-02")
+writeLines('{"season":"2025-26","through_date":"2026-04-12"}', fp("out.json"))
+ok("last season's later board does not stop this season's", !inherits(bh(fp("box13.rds")), "try-error"))
+ok("an empty board (null date) does not stop it", !hp_board_is_newer(fp("rel.json"), "2026-27", D0) && { writeLines('{"season":"2026-27","through_date":null}', fp("x.json")); !hp_board_is_newer(fp("x.json"), "2026-27", D0) })
+writeLines('{"season":"2026-27","through_date":"2026-12-20"}', fp("out.json"))
+ok("the stage itself runs the team check (2 of 30 teams in 19 days)", inherits(e2, "try-error") && grepl("teams in two weeks", e2) && grepl("2026-12-20", readLines(fp("out.json"))))
+saveRDS(box[0, ], fp("box.rds"))
+for (bad in c("", "{\"season\":\"2026-27\"", "{\"through_date\":null}", "{\"season\":2027}")) {
+  if (nzchar(bad)) writeLines(bad, fp("out.json")) else { unlink(fp("out.json")); file.create(fp("out.json")) }
+  ok(sprintf("an unreadable or season-less board is not overwritten (%s)", if (nzchar(bad)) bad else "0 bytes"), inherits(bh(), "try-error") && identical(readLines(fp("out.json"), warn = FALSE), if (nzchar(bad)) bad else character(0))) }
+ok("payload counts league games", p$league_games == 12 * 19 && p$rules$min_league_games == 150)
+early <- hp_build_payload(hp_clean_box(box[box$game_date <= as.character(D0 + 12), ]), rel, prior, c(LAL = "West", BOS = "East"), 2027L)
+ok("before 150 league games: an empty board, no date", early$league_games == 144 && is.null(early$through_date) && all(vapply(early$windows, `[[`, 0L, "player_count") == 0))
+writeLines('{"season":"2026-27","through_date":null}', fp("out.json")); saveRDS(box[box$game_date <= as.character(D0 + 12), ], fp("box3.rds"))
+ok("an early-season empty board may be rewritten nightly", !inherits(bh(fp("box3.rds")), "try-error"))
+ok("the difference is off on this board (owner 2026-12-21)", identical(HP_SHOW_DIFF, FALSE))
+ok("the stage writes no difference, even with results on file", all(unlist(lapply(jsonlite::fromJSON(fp("out.json"), simplifyVector = FALSE)$windows, function(w) vapply(w$stats, `[[`, "", "diff_status"))) == "hidden"))
+writeLines('{"season":"2026-27","through_date":"2026-12-20"}', fp("out.json"))
+saveRDS(box[box$game_date <= as.character(D0 + 8), ], fp("box100.rds"))  # 96 games, 8 days
+e3 <- bh(fp("box100.rds"))
+ok("a full board is not emptied by a 96-game input", inherits(e3, "try-error") && grepl("already open", e3) && identical(readLines(fp("out.json")), '{"season":"2026-27","through_date":"2026-12-20"}'))
+two <- hp_clean_box(rbind(games("5000001", 1, 10), transform(games("5000002", 1, 10, team = "BOS"), game_id = "5000001-001", opponent_team_abbreviation = "LAL")))
+ok("a game both teams played counts once", hp_build_payload(two, rel, prior, c(LAL = "West", BOS = "East"), 2027L)$league_games == 1)
+b149 <- hp_build_payload(hp_clean_box(box[1:149, ]), rel, prior, c(LAL = "West", BOS = "East"), 2027L)
+b150 <- hp_build_payload(hp_clean_box(box[1:150, ]), rel, prior, c(LAL = "West", BOS = "East"), 2027L)
+ok("149 league games: still waiting; 150: open", b149$league_games == 149 && is.null(b149$through_date) && b150$league_games == 150 && !is.null(b150$through_date))
+ok("a team missing after two weeks stops the run", fails(hp_check_teams(hp_clean_box(box))) && !fails(hp_check_teams(hp_clean_box(box[box$game_date <= as.character(D0 + 10), ]))))
+ok("last season's box scores stop the run", fails(hp_build_payload(hp_clean_box(box), rel, prior, c(LAL = "West", BOS = "East"), 2028L)))
+
+few <- hp_build_payload(hp_clean_box(box[box$athlete_id %in% sprintf("%d", 5000001:5000009), ]), rel, prior, c(LAL = "West", BOS = "East"), 2027L)
+ok("1 to 9 players in a window: the window is empty, never ranked without scores", all(vapply(few$windows, `[[`, 0L, "player_count") == 0) && !length(few$boards[[1]]$players))
+ok("no spread between players: no score, no rank", is.na(get(top, "fg3m", "z")) && is.na(get(top, "fg3m", "rank")))
+bn <- box; bn$athlete_display_name[bn$athlete_id == "5000012" & bn$game_id == "5000012-019"] <- NA; bn$athlete_display_name[bn$athlete_id == "5000011"] <- NA
+nm <- vapply(hp_build_payload(hp_clean_box(bn), rel, prior, c(LAL = "West", BOS = "East"), 2027L)$boards[[2]]$players, `[[`, "", "player")
+ok("a blank name falls back to an earlier one, else says so", "Player 5000012" %in% nm && "Name not listed" %in% nm && !anyNA(nm))
+
+cat("\n[5] Rookies\n")
+ok("known id FALSE, new id TRUE, old unlisted id unknown", identical(hp_rookie(c("5000001", "5000003", "2500000"), prior, 2027L), c(FALSE, TRUE, NA)))
+ok("a list that stops before last season gives unknown", all(is.na(hp_rookie(c("5000001", "5000003"), prior, 2028L))))
+pr <- read.csv("data/nba_prior_player_ids.csv", colClasses = c("character", "integer"))
+ok("committed list: unique ids, reaches 2025-26, holds LeBron James and Mario Hezonja", !anyDuplicated(pr$player_id) && max(pr$last_season) == 2026 && all(c("1966", "2991282") %in% pr$player_id))
+
+cat("\n[6] Wiring\n")
+run <- readLines("run_full_pipeline.R", warn = FALSE); man <- paste(readLines("tools/write_data_manifest.R", warn = FALSE), collapse = "\n")
+ok("pipeline stage declared once", sum(grepl('source("build_hot_players.R"', run, fixed = TRUE)) == 1 && !any(grepl('run_stage("build_hot_players.R"', run, fixed = TRUE)))
+ok("manifest has the description and builder", lengths(regmatches(man, gregexpr('"hot_players.json"', man))) == 2)
+ok("a failed stage logs the marker the publish gate reads", any(grepl(">>> [HOT-PLAYERS-FAILED]", run, fixed = TRUE)))
+up <- new.env(); sys.source("tools/update_prior_player_ids.R", envir = up)
+u <- up$merge_prior_ids(prior, c("5000002", "5000007"), 2027L)
+ok("the yearly update adds new ids and moves known ones on", identical(u$player_id, c("5000001", "5000002", "5000007")) && identical(u$last_season, c(2026L, 2027L, 2027L)))
+R <- jsonlite::fromJSON("docs/research/hot_players_reliability.json")
+ok("committed reliability result covers every stat and window at the bars", nrow(R$results) == 21 && all(R$results$status == ifelse(R$results$r >= .7, "ranked", ifelse(R$results$r >= .5, "early_read", "hidden"))))
+
+cat(sprintf("\n%d passed, %d failed\n", passes, failures)); if (failures) quit(status = 1)
