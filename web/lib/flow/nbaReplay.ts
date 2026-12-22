@@ -12,6 +12,7 @@ import type { BoxPlayer, BoxTeam, LivePlay } from '@/lib/live/espnAdapter';
 import { gameSecondsAt, periodLengthSec, periodStartGameSec } from '@/lib/live/liveClock';
 import { REGULATION_PERIODS } from '@/lib/gameClock';
 import type { FlowArchive, FlowPlay } from '@/lib/flow/nbaFlow';
+import { isBlockPlay, isStealPlay } from '@/lib/live/defensiveFields';
 import { burstEnds } from '@/components/fo-shared/live/flow/replay';
 
 /** Game seconds per replay burst (issue #371: 2 game-minutes). */
@@ -66,6 +67,7 @@ export function toLivePlays(a: Pick<FlowArchive, 'plays' | 'home' | 'away'>): Li
   }));
 }
 
+/** Fall-back only, for a play without its second athlete id (removed in NBA_analytics#593). */
 const STEAL_RE = /steals\)/;
 const BLOCK_RE = / blocks /;
 const isFreeThrow = (type: string) => type.startsWith('Free Throw');
@@ -126,7 +128,7 @@ export function nbaStatLinesAt(a: Pick<FlowArchive, 'plays' | 'home' | 'away'>, 
         shooter.pts += nba.points;
         const assister = get(p, 1);
         if (assister) assister.ast += 1;
-      } else if (BLOCK_RE.test(p.text)) {
+      } else if (isBlockPlay({ type: p.type, text: p.text, athleteIds: p.athleteIds, shooting: nba.shooting, scoring: p.scoring }, BLOCK_RE)) {
         const blocker = get(p, 1);
         if (blocker) blocker.blk += 1;
       }
@@ -144,7 +146,7 @@ export function nbaStatLinesAt(a: Pick<FlowArchive, 'plays' | 'home' | 'away'>, 
     if (isTurnoverType(p.type)) {
       const t = get(p, 0);
       if (t) t.tov += 1;
-      if (STEAL_RE.test(p.text)) {
+      if (isStealPlay({ type: p.type, text: p.text, athleteIds: p.athleteIds }, STEAL_RE)) {
         const s = get(p, 1);
         if (s) s.stl += 1;
       }
