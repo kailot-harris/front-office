@@ -31,7 +31,7 @@ env:
   # result. The coverage step below fails if a file listed in
   # tools/check_shared_file_drift.mjs is not matched here.
   DRIFT_PATHS: >-
-    ^shared-ui/|^(mlb|nba|nfl|wnba)/web/components/fo-shared/|^(mlb|nba|nfl|wnba)/web/lib/fo-shared[.]json$|^(mlb|nba|nfl|wnba)/web/tests/(unit|components)/|^(mlb|nba|nfl|wnba)/web/lib/(exportSvgAsPng|exportToCsv|basePath)[.]ts$|^(mlb|nba|nfl|wnba)/R/(gif_duration|media_generated_at)[.]R$|^(mlb|nba|nfl|wnba)/tests/test_(gif_duration|media_generated_at)[.]R$|^(mlb|nba|nfl|wnba)/tools/(git_noninteractive[.](ps1|cmd)|test_git_noninteractive[.]ps1|check_r_offline_imports[.]mjs|test_r_offline_imports_sport[.]mjs)$|^assets/(fo-my-teams[.]js|fo-themes[.]css)$|^tools/(check_shared_file_drift|sync-fo-shared-ui|test_sync_fo_shared_ui|test_fo_my_teams)[.]mjs$|^[.]github/workflows/check-shared-file-drift[.]yml$
+    ^shared-ui/|^(mlb|nba|nfl|wnba)/web/components/fo-shared/|^(mlb|nba|nfl|wnba)/web/lib/fo-shared[.]json$|^(mlb|nba|nfl|wnba)/web/tests/(unit|components)/|^(mlb|nba|nfl|wnba)/web/lib/(exportSvgAsPng|exportToCsv|basePath)[.]ts$|^(mlb|nba|nfl|wnba)/R/(gif_duration|media_generated_at)[.]R$|^(mlb|nba|nfl|wnba)/tests/test_(gif_duration|media_generated_at)[.]R$|^(mlb|nba|nfl|wnba)/tools/(git_noninteractive[.](ps1|cmd)|test_git_noninteractive[.]ps1|check_r_offline_imports[.]mjs|test_r_offline_imports_sport[.]mjs)$|^assets/(fo-my-teams[.]js|fo-themes[.]css)$|^tools/(check_shared_file_drift|sync-fo-shared-ui|test_sync_fo_shared_ui|test_fo_my_teams|test_play_text|check_own_words)[.]mjs$|^tools/fixtures/play-text/|^[.]github/workflows/check-shared-file-drift[.]yml$
 
 jobs:
   # Lists the pull request's files (GitHub API, no checkout) and says whether
@@ -137,3 +137,8 @@ jobs:
       # must read and write the same fo-teams value. Node 22 strips the .ts types itself.
       - name: Test My Teams storage parity
         run: node --test tools/test_fo_my_teams.mjs
+
+      # Play wording library and own-words check (NBA_analytics#589). Invented rows only:
+      # CI has no private store, so the check against provider sentences is not run here.
+      - name: Test the play wording library
+        run: node --test tools/test_play_text.mjs

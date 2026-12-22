@@ -222,7 +222,7 @@ test('producer: the gated run skips a date whose games are not due, and dry runs
 test('the shared flow modules import nothing outside shared-ui/live', () => {
   for (const f of readdirSync(FLOW).filter((n) => n.endsWith('.js'))) {
     const src = readFileSync(join(FLOW, f), 'utf8');
-    for (const m of src.matchAll(/\bfrom\s+'([^']+)'/g)) assert.match(m[1], /^\.\.?\/[\w/]+\.js$/, `${f} imports ${m[1]}`);
+    for (const m of src.matchAll(/\bfrom\s+'([^']+)'/g)) assert.match(m[1], /^\.\.?\/(?:\w+\/)*\w+(?:\.\w+)*\.js$/, `${f} imports ${m[1]}`);
     assert.doesNotMatch(src, /\brequire\(|node:/, `${f} must stay framework- and I/O-free`);
   }
   for (const f of readdirSync(FLOW).filter((n) => n.endsWith('.js'))) assert.ok(existsSync(join(FLOW, f.replace(/\.js$/, '.d.ts'))), `${f} has no .d.ts`);
