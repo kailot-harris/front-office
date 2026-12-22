@@ -21,6 +21,7 @@
 import type { LivePlay } from '@/lib/live/espnAdapter';
 import { NBA_WP_MODEL, nbaModelInputs } from '@/lib/flow/nbaFlow';
 import { isTurnover, livePossessionStates, owner, playSide, type PossessionContext, type PossessionState } from '@/lib/live/possession';
+import { isBlockPlay, isStealPlay } from '@/lib/live/defensiveFields';
 import { gameSecondsAt } from '@/lib/live/liveClock';
 
 export const SWING_COUNT = 5;
@@ -90,16 +91,17 @@ export interface KeyMoments {
   drought: Record<Side, number | null>;
 }
 
+/** Fall-back for the kind (removed in NBA_analytics#593) and, for now, the only source of the player's name. */
 const STEAL_RE = /\((.+?) steals\)/;
 const BLOCK_RE = /^(.+?) blocks /;
 
 /** What kind of play this was; `points` is the score change on it. */
-export function playKind(p: Pick<LivePlay, 'type' | 'text' | 'shooting' | 'scoring'>, points: number): PlayKind {
+export function playKind(p: Pick<LivePlay, 'type' | 'text' | 'shooting' | 'scoring'> & { athletes?: readonly string[] }, points: number): PlayKind {
   if (points === 3) return 'three';
   if (points === 2) return 'two';
   if (points === 1 || p.type.startsWith('Free Throw')) return 'free_throw';
-  if (isTurnover(p.type)) return STEAL_RE.test(p.text) ? 'steal' : 'turnover';
-  if (p.shooting && !p.scoring && BLOCK_RE.test(p.text)) return 'block';
+  if (isTurnover(p.type)) return isStealPlay({ type: p.type, text: p.text, athleteIds: p.athletes }, STEAL_RE) ? 'steal' : 'turnover';
+  if (isBlockPlay({ type: p.type, text: p.text, athleteIds: p.athletes, shooting: p.shooting, scoring: p.scoring }, BLOCK_RE)) return 'block';
   if (p.type === 'Offensive Rebound') return 'offensive_rebound';
   if (p.type === 'Defensive Rebound') return 'defensive_rebound';
   return 'other';
