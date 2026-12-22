@@ -13,6 +13,17 @@ import { adaptSummary } from '@/lib/live/espnAdapter';
 import { playHomeWps } from '@/lib/live/playWp';
 import { pregameMargin } from '@/components/fo-shared/live/wp/nflLiveWp';
 import type { LiveWpModel } from '@/components/fo-shared/live/wp/nflSituationWp';
+import {
+  PlayFieldError,
+  buildPlayFields,
+  emptyPlayFieldStats,
+  gameClauseSides,
+  gameNameIndex,
+  structuredFromSummaryPlay,
+  type PlayFieldStats,
+  type RosterIndex,
+  type StructuredPlay,
+} from '@/lib/flow/nflPlayFields';
 import { FLOW_SCHEMA_VERSION, FlowArchiveSchema, type FlowArchive, type FlowPlay, type NflParticipant } from '@/lib/flow/archiveSchema';
 
 const HeaderSchema = z.object({
@@ -51,6 +62,8 @@ interface RawExtras {
   distance: number | null;
   yardLine: number | null;
   yardsToEndzone: number | null;
+  /** The play's structured penalty and review objects (NFL_analytics#463). */
+  structured: StructuredPlay;
 }
 
 /** ESPN core API plays feed for one game: every play with its participants and their roles, in one page. */
@@ -201,6 +214,7 @@ function rawExtras(raw: unknown): Map<number, RawExtras> {
         distance: intOrNull(start.distance),
         yardLine: intOrNull(start.yardLine),
         yardsToEndzone: intOrNull(start.yardsToEndzone),
+        structured: structuredFromSummaryPlay(p),
       });
     }
   }
@@ -254,18 +268,28 @@ export function wpInputsForEvent(eventId: string, src: WpSources): ArchiveWpInpu
   return margin == null ? null : { margin, sigma: src.sigma, model: src.model };
 }
 
-export type ArchiveResult = { ok: true; archive: FlowArchive } | { ok: false; error: string; final: boolean };
+export type ArchiveResult =
+  | { ok: true; archive: FlowArchive; fieldStats: PlayFieldStats }
+  | { ok: false; error: string; final: boolean };
 
 /**
  * Build the archive file for a finished game, or say why not (`final: false` when ESPN does not mark it final yet).
  * `participants` (core API plays feed, see loadCoreParticipants) fills each play's `athleteIds` and
  * `nfl.participants`, joined on ESPN play id; without it, or for a play with no match, both are empty.
+ *
+ * Each play also gets the structured fields of NFL_analytics#463 (lib/flow/nflPlayFields.ts): the
+ * provider's structured penalty and review objects first, the stored sentence only for what they lack.
+ * `roster` (player_names.json through nfl_team_crosswalk.json) is the last fallback for a penalized
+ * player's id and fills a participant name the box score lacks; without it both are skipped.
+ * A play whose facts fall outside the field tables fails the whole game (`ok: false, final: true`):
+ * nothing is written, so no out-of-table value can reach a published file.
  */
 export function summaryToArchive(
   raw: unknown,
   generatedAt: Date,
   wp: ArchiveWpInputs | null = null,
   participants: ParticipantsByPlay | null = null,
+  roster: RosterIndex | null = null,
 ): ArchiveResult {
   const h = HeaderSchema.safeParse((raw as { header?: unknown } | null)?.header);
   if (!h.success) return { ok: false, error: `summary header failed the schema: ${h.error.issues[0]?.message ?? ''}`, final: false };
@@ -355,6 +379,50 @@ export function summaryToArchive(
       },
     });
   }
+  // Structured fields (#463), then names the box score lacks, from the roster.
+  const fieldStats = emptyPlayFieldStats();
+  const gameNames = gameNameIndex(plays.map((p) => ({ participants: p.nfl!.participants })));
+  const clauseSides = gameClauseSides(plays.map((p) => ({ text: p.text, participants: p.nfl!.participants })), home.abbr, away.abbr);
+  for (const play of plays) {
+    const nfl = play.nfl!;
+    const x = extras.get(nfl.seq);
+    try {
+      Object.assign(
+        nfl,
+        buildPlayFields(
+          {
+            type: play.type,
+            text: play.text,
+            penaltyFlag: nfl.penalty,
+            structured: x?.structured ?? null,
+            participants: nfl.participants,
+            gameNames,
+            homeAbbr: home.abbr,
+            awayAbbr: away.abbr,
+            clauseSides,
+            roster,
+            // NFL_analytics#470: an out-of-table penalty or kick fact is left out and marked, not fatal.
+            omitOutOfTable: true,
+          },
+          fieldStats,
+        ),
+      );
+    } catch (e) {
+      if (e instanceof PlayFieldError) return { ok: false, error: `play ${play.order}: ${e.message}`, final: true };
+      throw e;
+    }
+    if (roster) {
+      for (const who of nfl.participants) {
+        if (who.name != null) continue;
+        const name = roster.nameByEspn.get(who.athleteId);
+        if (name) {
+          who.name = name;
+          fieldStats.namesFilled += 1;
+        }
+      }
+    }
+  }
+
   const archive: FlowArchive = {
     schemaVersion: FLOW_SCHEMA_VERSION,
     sport: 'nfl',
@@ -371,5 +439,5 @@ export function summaryToArchive(
   };
   const v = FlowArchiveSchema.safeParse(archive);
   if (!v.success) return { ok: false, error: `archive failed the contract: ${v.error.issues[0]?.path.join('.')} ${v.error.issues[0]?.message}`, final: true };
-  return { ok: true, archive: v.data };
+  return { ok: true, archive: v.data, fieldStats };
 }

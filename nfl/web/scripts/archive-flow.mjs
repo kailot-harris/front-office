@@ -32,6 +32,14 @@
  * playersRetry: at most hourly, up to PLAYERS_RETRY_MAX times), listing it in
  * `playersFilled`, `playersStillMissing` or `playersGaveUp`.
  *
+ * Each play also carries the structured fields of NFL_analytics#463
+ * (lib/flow/nflPlayFields.ts; roster fallback from player_names.json through
+ * nfl_team_crosswalk.json). A game whose play facts fall outside the field
+ * tables is not written and is listed in `errors`; it is retried on later
+ * passes like any other unwritten final, and other games are unaffected.
+ * `playFields` lists, per game written, the counts worth an owner's eye
+ * (structured-vs-sentence disagreements, fouls stored as `other`, reviews).
+ *
  * Prints one JSON summary line (including `newFiles`) and, under GitHub
  * Actions, writes `new_files=<n>` to $GITHUB_OUTPUT.
  */
@@ -50,6 +58,7 @@ const { FlowArchiveSchema, FlowStateSchema, emptyFlowState } = await import('@/l
 const { afterArchived, afterNotFinal, afterPlayersFilled, afterPlayersMissing, computeMedians, decide, hasNoPlayers, playersRetry, withPlayersFrom } =
   await import('@/lib/flow/gate');
 const { etDate, loadCoreParticipants, summaryToArchive, wpInputsForEvent } = await import('@/lib/flow/nflArchive');
+const { buildRosterIndex } = await import('@/lib/flow/nflPlayFields');
 const { parseLiveWpModel } = await import('@/components/fo-shared/live/wp/nflSituationWp');
 
 // ---------- args ----------
@@ -160,6 +169,11 @@ async function main() {
   const before = json(state);
   let medians = computeMedians(readArchives(args.outDir), REGULATION_PERIODS);
   const wpSources = readWpSources(args.dataDir);
+  // Roster fallback (#463). Missing or unreadable files give an empty index: ids and names stay null.
+  const roster = buildRosterIndex(
+    readJsonOrNull(path.join(args.dataDir, 'player_names.json')),
+    readJsonOrNull(path.join(args.dataDir, 'nfl_team_crosswalk.json')),
+  );
 
   const backfill = Boolean(args.from);
   let dates;
@@ -192,6 +206,7 @@ async function main() {
     playersStillMissing: [],
     playersGaveUp: [],
     wouldRetryPlayers: [],
+    playFields: [],
     wpModel: wpSources.model ? wpSources.model.status : null,
     medians,
   };
@@ -238,7 +253,7 @@ async function main() {
       let rawSummary = null;
       try {
         rawSummary = await getJson(summaryUrl(base, g.eventId));
-        res = summaryToArchive(rawSummary, now, wp);
+        res = summaryToArchive(rawSummary, now, wp, null, roster);
       } catch (e) {
         res = { ok: false, final: g.state === 'post', error: String(e?.message ?? e) };
       }
@@ -248,7 +263,7 @@ async function main() {
         await pace();
         const core = await loadCoreParticipants(g.eventId, getJson);
         if (core.byPlay) {
-          const withPlayers = summaryToArchive(rawSummary, now, wp, core.byPlay);
+          const withPlayers = summaryToArchive(rawSummary, now, wp, core.byPlay, roster);
           if (withPlayers.ok) res = withPlayers;
           else {
             summary.withoutParticipants.push(g.eventId);
@@ -266,6 +281,21 @@ async function main() {
           mkdirSync(args.outDir, { recursive: true });
           writeFileSync(file, json(res.archive));
           summary.written.push(g.eventId);
+          const fs_ = res.fieldStats;
+          summary.playFields.push({
+            gameId: g.eventId,
+            penaltyClauses: fs_.penaltyClauses,
+            disagreeFoul: fs_.disagreeFoul,
+            disagreeYards: fs_.disagreeYards,
+            disagreeStatus: fs_.disagreeStatus,
+            structuredUnattributed: fs_.structuredUnattributed,
+            structuredOnly: fs_.structuredOnly,
+            foulOther: fs_.foulOther,
+            reviewObjects: fs_.reviewObjects,
+            upheld: fs_.upheld,
+            namesFilled: fs_.namesFilled,
+            omitted: fs_.omitted,
+          });
           summary.newFiles += 1;
         }
         const archivedEntry = afterArchived(d.entry, now);
@@ -308,7 +338,7 @@ async function main() {
       const core = await loadCoreParticipants(a.gameId, getJson);
       if (!core.byPlay) error = core.error;
       else {
-        const fresh = summaryToArchive(raw, now, wpInputsForEvent(a.gameId, wpSources), core.byPlay);
+        const fresh = summaryToArchive(raw, now, wpInputsForEvent(a.gameId, wpSources), core.byPlay, roster);
         if (!fresh.ok) error = fresh.error;
         else if (hasNoPlayers(fresh.archive)) error = 'the plays feed still lists no players';
         else {

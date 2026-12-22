@@ -16,6 +16,7 @@
  * are null; no substitute value is stored.
  */
 import { z } from 'zod';
+import { NflPlayFieldsShape } from '@/lib/flow/nflPlayFields';
 
 export const FLOW_SCHEMA_VERSION = 1;
 
@@ -86,6 +87,13 @@ export const NflPlayBlockSchema = z
      * ids from this list, in the same order.
      */
     participants: z.array(NflParticipantSchema),
+    /**
+     * Structured play facts (NFL_analytics#463): penalties[], noPlay, passDepth,
+     * passSide, runGap, kickYards, kickResult and the true-only flags. All
+     * optional: archives written before #463 have none, and each is written only
+     * when it has a value. Allowed values: lib/flow/nflPlayFields.ts.
+     */
+    ...NflPlayFieldsShape,
   })
   .strict();
 export type NflPlayBlock = z.infer<typeof NflPlayBlockSchema>;
