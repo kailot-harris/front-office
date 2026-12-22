@@ -126,6 +126,13 @@ export const ROUTES: RouteSpec[] = [
     expectsSearch: false,
   },
   {
+    path: '/change',
+    title: 'Change',
+    heading: 'Change',
+    dataMarkers: ['Season 20'],
+    expectsSearch: false,
+  },
+  {
     path: '/momentum/methodology',
     title: 'Momentum Board Methodology',
     heading: 'Momentum Board: methodology',

@@ -17,6 +17,8 @@ export const DATA_SOURCES = {
   players: 'ESPN box scores via hoopR (SportsDataverse, CC BY 4.0); RAPM from NBA Stats possessions',
   /** build_hot_players.R: hoopR player box scores. */
   hotPlayers: 'ESPN box scores via hoopR (SportsDataverse, CC BY 4.0)',
+  /** build_change_board.R: the same hoopR player box scores as Hot Players. */
+  changeBoard: 'ESPN box scores via hoopR (SportsDataverse, CC BY 4.0)',
   /** build_defense_dataset.R / build_player_dna_dataset.R: hoopR play-by-play and box scores, ridge RAPM. */
   defense: 'ESPN play-by-play via hoopR (SportsDataverse, CC BY 4.0); RAPM from NBA Stats possessions',
   playerDna: 'ESPN box scores and play-by-play via hoopR (SportsDataverse, CC BY 4.0); RAPM from NBA Stats possessions',

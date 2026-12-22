@@ -1,0 +1,209 @@
+{
+  "name": "change_board",
+  "skill": "stat-study v1.3",
+  "issue": 613,
+  "seed": 613,
+  "date": "2026-12-21",
+  "question": "When no player has really changed, how many players does the Change board list on a night, and when a player has changed, how far off is the estimate of when the change began?",
+  "unit": "one view (stat x window) on one night",
+  "views": {
+    "stats": [
+      "pra",
+      "pts",
+      "reb",
+      "ast",
+      "fg3m",
+      "stl",
+      "blk"
+    ],
+    "windows": [
+      9,
+      18
+    ]
+  },
+  "population": "NBA regular season, ESPN seasons 2017, 2018, 2019, 2021-2026 (2019-20 dropped: shutdown and bubble); 2026-27 not read",
+  "seasons": [
+    2017,
+    2018,
+    2019,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025,
+    2026
+  ],
+  "excluded_seasons": [
+    {
+      "season": 2020,
+      "why": "2019-20 shutdown and bubble"
+    },
+    {
+      "season": 2027,
+      "why": "season in progress, out of scope"
+    }
+  ],
+  "board": "R/change_board.R at the rules commit: cb_test_view() (cb_eligible, cb_rates, cb_shuffle_p b=2000 then 200000 when p<0.01, BH 10% per view) and cb_start() (b=1000), unchanged",
+  "nights": {
+    "first": "first date with 150 distinct regular-season game_ids in hp_clean_box() (HP_MIN_LEAGUE_GAMES)",
+    "no_change_every_days": 14,
+    "real_and_planted_every_days": 28,
+    "last": "season last regular-season date",
+    "runtime_decision": "made before any real run: synthetic timing 16 s (day 60), 63 s (day 120), 114 s (day 165) per night; at most 4 parallel R processes; 14-day nights for no-change runs, 28-day nights (1st, 3rd, ... of the 14-day nights) for real order and planted changes"
+  },
+  "runs": {
+    "shuffle1": "no change: each player-season stat lines (minutes + 7 stats) shuffled across his dates once",
+    "shuffle3": "no change: player-season games in date order cut into runs of 3 (last may be shorter), runs shuffled; nightly test unchanged",
+    "real": "real order",
+    "planted": "run shuffle1, 28-day nights, every view with a run-real median: 3 random eligible players; true start uniform over 3..min(40, games-10) back; up/down equal chance; stat from true start on multiplied by 1 +/- m/e (e = per-36 rate before true start, m = median |change36| of rows listed in that view in run real, all seasons pooled); e = 0 skipped and counted; down with f <= 0 planted up and counted; other players keep run shuffle1 p; planted p via cb_shuffle_p called as cb_test_view calls it; BH redone; dating error = |games_since(cb_start) - true games since| for planted players listed in the planted direction"
+  },
+  "primary": {
+    "what": "mean players listed (Improved + Slumped) per view per night, run shuffle1, all nights of all nine seasons, each of 14 views",
+    "bar": "pass if <= 1 in every view",
+    "also": "share of nights with anyone listed, k of N, per view"
+  },
+  "secondary": [
+    {
+      "name": "real_by_month",
+      "what": "run real listed count per view per night: median and range by calendar month, and per view"
+    },
+    {
+      "name": "dating_error",
+      "what": "planted dating error in games, pooled over views: median and 90th percentile, with planted n and listed n; per view"
+    },
+    {
+      "name": "display_rule",
+      "what": "pooled median dating error <= 3 games: date; 4-7: week; > 7: month"
+    }
+  ],
+  "checks": [
+    {
+      "name": "shuffle3_vs_shuffle1",
+      "what": "per view mean listed per night, run shuffle3 minus run shuffle1 (nights paired); report to owner if |difference| > 1 in any view"
+    },
+    {
+      "name": "season_left_out",
+      "what": "primary mean per view without each season in turn; name any season whose removal moves a view above 1"
+    },
+    {
+      "name": "planted_equivalence",
+      "what": "cb_test_view() on one planted night and view gives the same p and listed set as the planted reconstruction; shown failing once on a planted error"
+    }
+  ],
+  "blocks": [
+    {
+      "name": "season",
+      "count_expected": 9,
+      "note": "optimistic interval: 9 blocks"
+    },
+    {
+      "name": "season_month",
+      "count_expected": "about 50"
+    }
+  ],
+  "interval": {
+    "level": 95,
+    "method": "block bootstrap over nights grouped by block",
+    "resamples": 1000
+  },
+  "smallest_difference": {
+    "value": 1,
+    "units": "listed players per view per night",
+    "why": "the design no-change bar and its 3-game-run threshold; for dating error the display-rule cut points 3 and 7 games"
+  },
+  "verdict_rule": {
+    "pass": "show (launch when the owner agrees)",
+    "fail": "do not show until the owner decides",
+    "real_nearly_always_zero": "reported; owner decides whether to keep the board"
+  },
+  "known_scores": [],
+  "known_scores_note": "none: no Change-board figure on these seasons computed or seen; Tasks 1-2 used made-up players; the timing used synthetic data",
+  "data_files": [
+    {
+      "file": "player_box_2017.rds",
+      "bytes": 837877,
+      "md5": "12d0d87e164a0897e13a2dced393c4a3"
+    },
+    {
+      "file": "player_box_2018.rds",
+      "bytes": 839113,
+      "md5": "8565404249665dc7386951e9c29e7e22"
+    },
+    {
+      "file": "player_box_2019.rds",
+      "bytes": 843840,
+      "md5": "8561fc3222f3c8e7935d257bd2727dbe"
+    },
+    {
+      "file": "player_box_2021.rds",
+      "bytes": 806635,
+      "md5": "2776f2fa0a9f681c6dce8bb423188de7"
+    },
+    {
+      "file": "player_box_2022.rds",
+      "bytes": 887048,
+      "md5": "7197f956ef5b56d01d8edc488e30c447"
+    },
+    {
+      "file": "player_box_2023.rds",
+      "bytes": 884216,
+      "md5": "2e6a05d81acdc882a96ac8c3e68b446b"
+    },
+    {
+      "file": "player_box_2024_2026.rds",
+      "bytes": 2875747,
+      "md5": "783764ae5cdce1dafa2149a3b2249409"
+    }
+  ],
+  "data_dir_env": "HP_BOX_DIR",
+  "not_read": "player_box_2020.rds",
+  "loader": "readRDS() then hp_clean_box() (R/hot_players.R)",
+  "fetch": "none",
+  "rehearsal": "synthetic seasons generated by the study script with CB_SYNTHETIC=1, output to a temp folder; CB_N_BOOT shrinks counts and is refused unless CB_SYNTHETIC=1",
+  "seeds": {
+    "season_shuffle": "613 + 1000*(season-2000) + run (1 or 2)",
+    "nightly_test": "613 + days since 2000-01-01",
+    "plant": "613 + 1000*(season-2000) + 4",
+    "bootstrap": "set.seed(613)"
+  },
+  "base": "feat/change-board on top of main; not stacked on an unmerged PR",
+  "amendment_1": {
+    "date": "2026-12-22",
+    "time": "00:40",
+    "owner": "2026-12-22 \"Yes\" (design Amendment 1, item 2)",
+    "seen_before": "whole first run (results JSON and CSVs), second derivation, hand-check, change_board_addendum.json (43 of 580 minutes shift >= 8, 16 zero side, paired ratios), independent review and re-review; nothing of this check",
+    "question": "when a player's per-minute level never changes but his minutes do, how often does the board list him?",
+    "data": "per player-season: real games, dates and minutes in real order; per stat, season total S redistributed as rmultinom(1, S, prob = minutes/sum(minutes)); one draw per player-season per stat, players in id order, stats in listed order; pra from its own total",
+    "seed": "613 + 1000*(season-2000) + 5, set once per season",
+    "stats": ["pra", "pts", "reb", "ast", "fg3m", "blk"],
+    "windows": [9, 18],
+    "nights": "same as the shuffled-season primary: from 150 league games, every 14 days",
+    "board": "cb_test_view() unchanged; nightly seed 613 + days since 2000-01-01",
+    "primary": {
+      "what": "mean listed per view per night",
+      "bar": "pass if <= 1 in every view",
+      "intervals": "95%, 1000 block-bootstrap resamples, season (9, optimistic) and season-month blocks",
+      "check": "each season left out in turn"
+    },
+    "secondary": {
+      "ratio": "per view, this check's mean / real-games mean on the same (28-day) nights, against about 1 in 10",
+      "listed_rows": "share of listed rows with minutes-per-game change >= 8, and with a zero rate on one side"
+    },
+    "meaning": {
+      "pass": "a role change alone rarely gets a player listed",
+      "fail": "reported; any change to the board is the owner's decision"
+    },
+    "compute": {
+      "workers": 4,
+      "synthetic_timing_seconds": {
+        "day60": 19,
+        "day120": 68,
+        "day165": 91
+      },
+      "expected_minutes": "25 to 35"
+    },
+    "min_shift": 8,
+    "script": "tools/change_board_minutes_check.R",
+    "rehearsal": "made-up seasons with CB_SYNTHETIC"
+  }
+}

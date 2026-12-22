@@ -110,33 +110,52 @@ hp_build_payload <- function(d, reliability, prior, conferences, season, now = S
     stat_fields = HP_STAT_FIELDS, windows = windows, boards = board)
 }
 
+# The parts a board file must have besides its season. A file holding only a season
+# (or a season and a date) is not a board: it is never kept, rolled back to or
+# replaced as if it were one.
+HP_BOARD_PARTS <- c("windows", "boards")
+
+# The board on disk, or NULL when it is not a board: unreadable, no "YYYY-YY" season,
+# any of `parts` missing or not a list, or `check(board)` not TRUE (the change board
+# passes its own; Hot Players has none).
+hp_read_board <- function(path, parts = HP_BOARD_PARTS, check = NULL) {
+  old <- tryCatch(fromJSON(path, simplifyVector = FALSE), error = function(e) NULL)
+  if (!is.list(old) || !is.character(old$season) || length(old$season) != 1L || !grepl("^\\d{4}-\\d{2}$", old$season)) return(NULL)
+  if (!all(vapply(parts, function(k) is.list(old[[k]]), logical(1)))) return(NULL)
+  if (!is.null(check) && !isTRUE(check(old))) return(NULL)
+  old
+}
+
 # An empty board is written only before the season's first game: when there is no
 # board yet, the board is another season's, or it is this season's empty board.
 # Otherwise no games means bad input, so the run stops and the last good file stays.
-hp_may_write_empty <- function(output_json, season_label) {
+# `parts`: the board's own structure (the change board passes its own).
+hp_may_write_empty <- function(output_json, season_label, parts = HP_BOARD_PARTS, check = NULL) {
   if (!file.exists(output_json)) return(TRUE)
-  old <- tryCatch(fromJSON(output_json, simplifyVector = FALSE), error = function(e) NULL)
-  # An unreadable board, or one without a "YYYY-YY" season, is not proof the season
-  # has not started: stop rather than overwrite it.
-  if (!is.list(old) || !is.character(old$season) || !grepl("^\\d{4}-\\d{2}$", old$season)) return(FALSE)
+  old <- hp_read_board(output_json, parts, check)
+  # An unreadable board, or one without a "YYYY-YY" season or its parts, is not proof
+  # the season has not started: stop rather than overwrite it.
+  if (is.null(old)) return(FALSE)
   !identical(old$season, season_label) || is.null(old$through_date)
 }
 
 # TRUE when this season's board on disk already runs past `through` (owner 2026-12-21,
 # "Fix first"): a shorter input must not roll the board back to an older date. The
-# same date (a rerun) writes. An empty board (null date) or another season's never trips it.
-hp_board_is_newer <- function(output_json, season_label, through) {
+# same date (a rerun) writes. An empty board (null date), another season's, one that
+# is not a board, or a through_date that is not a date never trips it.
+hp_board_is_newer <- function(output_json, season_label, through, parts = HP_BOARD_PARTS, check = NULL) {
   if (!file.exists(output_json)) return(FALSE)
-  old <- tryCatch(fromJSON(output_json, simplifyVector = FALSE), error = function(e) NULL)
-  if (!is.list(old) || !identical(old$season, season_label) || !is.character(old$through_date)) return(FALSE)
-  isTRUE(as.Date(old$through_date) > as.Date(through))
+  old <- hp_read_board(output_json, parts, check)
+  if (is.null(old) || !identical(old$season, season_label) || !is.character(old$through_date) || length(old$through_date) != 1L) return(FALSE)
+  isTRUE(as.Date(old$through_date, format = "%Y-%m-%d") > as.Date(through))
 }
 
 # All 30 teams appear once the season is two weeks old; fewer means team codes
 # changed (e.g. GS to GSW) and a team is being dropped without notice.
-hp_check_teams <- function(d) {
+# `who`: the stage named in the error (the Change board passes its own).
+hp_check_teams <- function(d, who = "build_hot_players") {
   if (nrow(d) && as.numeric(max(d$date) - min(d$date)) >= 14 && length(unique(d$team)) < length(HP_NBA_TEAMS))
-    stop(sprintf("build_hot_players: only %d of %d teams in two weeks of games; missing %s", length(unique(d$team)),
+    stop(sprintf("%s: only %d of %d teams in two weeks of games; missing %s", who, length(unique(d$team)),
                  length(HP_NBA_TEAMS), paste(setdiff(HP_NBA_TEAMS, d$team), collapse = ", ")), call. = FALSE)
   invisible(TRUE)
 }

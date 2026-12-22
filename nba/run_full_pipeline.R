@@ -324,6 +324,21 @@ tryCatch({
                   gsub("[\r\n]+", " ", conditionMessage(e))))
 })
 
+# 9.177. Change board. Reads the current-season player box (ingest) and writes
+# web/public/data/change_board.json: players whose per-minute level over their last
+# 9 or 18 games differs from their own earlier games by more than chance explains.
+# ISOLATED like Hot Players: on a failure the last good file stays, and
+# publish_web.R does not block the other pages when it sees ">>> [CHANGE-BOARD-FAILED]".
+# Its own tryCatch, not run_stage(), for the same reason as the stage above.
+tryCatch({
+  message("\n>>> [STAGE] Change board (build_change_board.R)...")
+  source("build_change_board.R", local = FALSE)
+  message(">>> [COMPLETED] Change board.")
+}, error = function(e) {
+  message(sprintf(">>> [CHANGE-BOARD-FAILED] keeping the last good change_board.json: %s",
+                  gsub("[\r\n]+", " ", conditionMessage(e))))
+})
+
 # 9.18. Season win probability added (front-office#343, WP-1). Reads only the
 # published game-flow archives (web/public/data/flow/) and box scores (games/);
 # writes player_wpa.json, wpa_games/<id>.json and wpa_methodology.json. Also run

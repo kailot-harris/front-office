@@ -59,6 +59,7 @@ describe('Sidebar navigation', () => {
     '/variants',
     '/players',
     '/hot-players',
+    '/change',
     '/player-dna',
     '/defense',
     '/clutch',
