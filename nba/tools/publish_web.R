@@ -529,26 +529,60 @@ if (!dir.exists(WEB_MEDIA_DIR)) dir.create(WEB_MEDIA_DIR, recursive = TRUE)
   as.character(grep(">>> \\[CAP-SHEET-FAILED\\]", .pw_run_window(log_lines), value = TRUE))
 }
 
-.pw_kept_files <- function(log_lines) {
-  if (length(.pw_scan_cap_sheet_failures(log_lines))) "cba_cap_sheet.json" else character(0)
+# ISOLATED HOT PLAYERS FAILURE: same rule for hot_players.json.
+.pw_scan_hot_players_failures <- function(log_lines) {
+  as.character(grep(">>> \\[HOT-PLAYERS-FAILED\\]", .pw_run_window(log_lines), value = TRUE))
 }
 
-.assert_log_scan <- function(log_lines, fail_on_warnings) {
+# A kept hot_players.json is exempt only while it is this season's board; D then
+# reports how many days old it is (never fatal). A kept board from another season
+# is also exempt but D raises a WRONG SEASON warning (owner 2026-12-21: "Only alert").
+# A kept board older than .PW_HOT_PLAYERS_WARN_DAYS gets a [WARN] line in D (non-fatal).
+.PW_HOT_PLAYERS_WARN_DAYS <- 3L
+.pw_hot_players_kept <- function(web_data_dir = WEB_DATA_DIR, season = CURRENT_SEASON, now = Sys.time()) {
+  p <- file.path(web_data_dir, "hot_players.json")
+  j <- if (file.exists(p)) tryCatch(jsonlite::fromJSON(p, simplifyVector = FALSE), error = function(e) NULL)
+  want <- sprintf("%d-%02d", as.integer(season) - 1L, as.integer(season) %% 100L)
+  t <- if (is.character(j$generated_at)) as.POSIXct(j$generated_at, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC") else NA
+  list(ok = identical(j$season, want), readable = is.list(j) && is.character(j$season) && isTRUE(grepl("^\\d{4}-\\d{2}$", j$season)), season = if (is.character(j$season)) j$season else "none", want = want,
+       days = if (is.na(t)) NA_integer_ else as.integer(floor(difftime(now, t, units = "days"))))
+}
+
+.pw_kept_files <- function(log_lines, web_data_dir = WEB_DATA_DIR, season = CURRENT_SEASON) {
+  c(if (length(.pw_scan_cap_sheet_failures(log_lines))) "cba_cap_sheet.json",
+    if (length(.pw_scan_hot_players_failures(log_lines)) && .pw_hot_players_kept(web_data_dir, season)$readable) "hot_players.json",
+    character(0))
+}
+
+.assert_log_scan <- function(log_lines, fail_on_warnings, web_data_dir = WEB_DATA_DIR,
+                             season = CURRENT_SEASON, now = Sys.time()) {
   warns <- .scan_stage_warnings(log_lines)
   rot <- .scan_rotation_failures(log_lines)
   cap <- .pw_scan_cap_sheet_failures(log_lines)
+  hot <- .pw_scan_hot_players_failures(log_lines)
+  hk <- if (length(hot)) .pw_hot_players_kept(web_data_dir, season, now)
+  # Owner, 2026-12-21 ("Only alert"): a kept board from another season warns and never blocks.
+  hot_stale <- length(hot) > 0 && hk$readable && !hk$ok
+  hot_bad <- length(hot) > 0 && !hk$readable   # no readable board to keep: D fails
+  hot_old <- length(hot) > 0 && hk$ok && !is.na(hk$days) && hk$days > .PW_HOT_PLAYERS_WARN_DAYS
   list(id = "D", name = "stage [WARN]/[FAIL] scan of the pipeline log",
-       pass = !(fail_on_warnings && length(warns) > 0),
-       fatal = fail_on_warnings,
+       pass = !(fail_on_warnings && length(warns) > 0) && !hot_bad,
+       fatal = fail_on_warnings || hot_bad,
        warnings = warns,
        rotation_failures = rot,
        detail = c(if (length(warns)) paste0("    ", warns)
                   else "    no stage [WARN]/[FAIL] lines since the last run-start banner",
-                  if (length(c(rot, cap))) paste0("    [ISOLATED, never fatal] ", c(rot, cap))),
-       summary = sprintf("%d stage warning(s) surfaced%s%s%s", length(warns),
+                  if (length(c(rot, cap, if (!hot_bad) hot))) paste0("    [ISOLATED, never fatal] ", c(rot, cap, if (!hot_bad) hot)),
+                  if (hot_bad) paste0("    [BLOCK]    ", hot, " (no readable hot_players.json to keep)"),
+                  if (hot_stale) sprintf("    [WARN]     WRONG SEASON: the kept hot_players.json is season %s, not %s; the site shows last season's board until the stage succeeds", hk$season, hk$want),
+                  if (hot_old) sprintf("    [WARN]     the kept hot_players.json was built %d days ago; the Hot Players stage has failed since", hk$days)),
+       summary = sprintf("%d stage warning(s) surfaced%s%s%s%s", length(warns),
                          if (fail_on_warnings) " (fatal)" else " (reported, non-fatal)",
                          if (length(rot)) sprintf("; %d isolated rotation failure(s) (never fatal)", length(rot)) else "",
-                         if (length(cap)) "; cap sheet FAILED, last good file kept (never fatal)" else ""))
+                         if (length(cap)) "; cap sheet FAILED, last good file kept (never fatal)" else "",
+                         if (hot_bad) "; Hot Players FAILED and there is no readable board to keep (fatal)"
+                         else if (hot_stale) sprintf("; Hot Players FAILED, kept board is season %s, not %s (WARN: wrong season; not counted as a failure)", hk$season, hk$want)
+                         else if (length(hot)) sprintf("; Hot Players FAILED, last good file kept, built %s day(s) ago (%snot counted as a failure)", hk$days, if (hot_old) "WARN: stale; " else "") else ""))
 }
 
 # ------------------------------------------------------------------------------

@@ -258,7 +258,7 @@ function CoachSection({ coach }: { coach: NonNullable<TeamPageData['coach']> }) 
           note={`${m.challengeAttempts} challenges`}
         />
       </dl>
-      <DataFreshness generatedAt={coach.provenance.generatedAt} source="ESPN play-by-play via hoopR; the model’s own variants" testId="team-coach-freshness" />
+      <DataFreshness generatedAt={coach.provenance.generatedAt} source="ESPN play-by-play via hoopR (SportsDataverse, CC BY 4.0); the model’s own variants" testId="team-coach-freshness" />
       <p className="text-sm">
         <Link href="/coaches" className="font-medium text-indigo-400 hover:underline">
           All coaching staffs

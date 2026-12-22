@@ -140,6 +140,7 @@ export const EXPECTED_DATA_FILES = [
   // Halftime comeback study behind the /methodology section (front-office#380;
   // tools/build_halftime_comebacks.R; static in data_manifest.json).
   'halftime_comebacks.json',
+  'hot_players.json',
   // Append-only forecast ledger (tools/build_forecast_ledger.R): every game's
   // pre-game probability, genuine vs backtest, with two baselines and results.
   'forecast_ledger.json',
