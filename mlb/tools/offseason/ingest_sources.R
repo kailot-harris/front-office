@@ -102,6 +102,19 @@ validate_zero_betting <- function(text_vector) {
   TRUE
 }
 
+# Non-throwing twin of validate_zero_betting(), for third-party text only
+# (beat-feed items, MLB-Analytics#320). Returns the first matching pattern, or
+# NA_character_ when nothing matches. Text the site writes itself keeps using
+# validate_zero_betting(), which stops.
+first_betting_match <- function(text_vector) {
+  for (pattern in FORBIDDEN_BETTING_TERMS) {
+    if (any(grepl(pattern, text_vector, ignore.case = TRUE))) {
+      return(pattern)
+    }
+  }
+  NA_character_
+}
+
 # 30 MLB Teams Table
 MLB_TEAMS_30 <- data.frame(
   id = c(133, 144, 109, 110, 111, 112, 113, 114, 115, 145, 116, 117, 118, 108, 119, 146, 158, 142, 121, 147, 143, 134, 135, 136, 137, 138, 139, 140, 141, 120),
@@ -310,6 +323,7 @@ fetch_beat_feeds <- function(sources = BEAT_FEED_SOURCES, mock_fail = FALSE, tim
       sources_polled = length(sources),
       sources_succeeded = 0,
       claims_found = 0,
+      items_dropped = 0L,
       items = list()
     ))
   }
@@ -317,6 +331,7 @@ fetch_beat_feeds <- function(sources = BEAT_FEED_SOURCES, mock_fail = FALSE, tim
   sources_polled <- length(sources)
   sources_succeeded <- 0
   claims_found <- 0
+  items_dropped <- 0L
   items_list <- list()
   
   for (src in sources) {
@@ -347,8 +362,18 @@ fetch_beat_feeds <- function(sources = BEAT_FEED_SOURCES, mock_fail = FALSE, tim
             link <- if (!is.na(link_node)) xml2::xml_text(link_node) else ""
             desc <- if (!is.na(desc_node)) xml2::xml_text(desc_node) else ""
             
-            # Validate zero betting
-            validate_zero_betting(c(title, desc))
+            # Zero-betting policy on third-party text: drop the item, keep the
+            # run (MLB-Analytics#320). Log the source and the pattern only,
+            # never the item's text. It is not counted as found, and the source
+            # still counts as succeeded (it was fetched and parsed).
+            matched_pattern <- first_betting_match(c(title, desc))
+            if (!is.na(matched_pattern)) {
+              items_dropped <- items_dropped + 1L
+              claims_found <- claims_found - 1
+              message(sprintf(">>> [Beat Feeds] Dropped 1 item from '%s': matched zero-betting pattern '%s'",
+                              src$name, matched_pattern))
+              next
+            }
             
             items_list[[length(items_list) + 1]] <- list(
               title = title,
@@ -375,6 +400,7 @@ fetch_beat_feeds <- function(sources = BEAT_FEED_SOURCES, mock_fail = FALSE, tim
     sources_polled = sources_polled,
     sources_succeeded = sources_succeeded,
     claims_found = claims_found,
+    items_dropped = items_dropped,
     items = items_list
   )
 }
@@ -618,15 +644,16 @@ ingest_all <- function(start_date = derive_default_start_date(), end_date = Sys.
         status = beat_res$status,
         sources_polled = beat_res$sources_polled,
         sources_succeeded = beat_res$sources_succeeded,
-        claims_found = beat_res$claims_found
+        claims_found = beat_res$claims_found,
+        items_dropped = as.integer(beat_res$items_dropped)
       )
     )
   )
   
   manifest_path <- file.path(PROJECT_DIR, "cache", "ingestion_manifest.json")
   jsonlite::write_json(manifest, manifest_path, auto_unbox = TRUE, pretty = TRUE)
-  message(sprintf(">>> Manifest written to %s (Composite: %s, Items: %d)",
-                  manifest_path, composite_health, items_written))
+  message(sprintf(">>> Manifest written to %s (Composite: %s, Items: %d, Beat items dropped by zero-betting guard: %d)",
+                  manifest_path, composite_health, items_written, as.integer(beat_res$items_dropped)))
   
   list(
     manifest = manifest,
