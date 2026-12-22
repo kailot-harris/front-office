@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910349",
-  "generated_at": "2026-12-22T07:22:28Z",
+  "generated_at": "2026-12-22T14:26:45Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 13.09,
-    "predicted_home_win_prob": 0.8607,
-    "sigma_game": 12.0812,
+    "predicted_margin": 13.11,
+    "predicted_home_win_prob": 0.8602,
+    "sigma_game": 12.1276,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -23,8 +23,8 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": 2.26,
-        "detail": "20% Shot/Fatigue blend (POR +5.07 vs SAC -6.22)"
+        "points": 2.28,
+        "detail": "20% Shot/Fatigue blend (POR +5.63 vs SAC -5.77)"
       },
       {
         "key": "embeddings",
@@ -70,9 +70,9 @@
         {
           "feature": "diff_roll_ts",
           "label": "18-Game True Shooting Diff",
-          "feature_value": 0.0059,
-          "z_score": 0.1972,
-          "shap_log_odds": 0.17869,
+          "feature_value": 0.0057,
+          "z_score": 0.1886,
+          "shap_log_odds": 0.17867,
           "shap_prob_approx": 0.0435
         },
         {
@@ -88,8 +88,8 @@
           "label": "18-Game Scoring Diff (PPG)",
           "feature_value": 4,
           "z_score": 0.5796,
-          "shap_log_odds": -0.08967,
-          "shap_prob_approx": -0.0222
+          "shap_log_odds": -0.08994,
+          "shap_prob_approx": -0.0223
         },
         {
           "feature": "diff_roll_stl",
@@ -112,8 +112,8 @@
           "label": "Back-to-Back Diff",
           "feature_value": -1,
           "z_score": -1.9777,
-          "shap_log_odds": 0.01663,
-          "shap_prob_approx": 0.0041
+          "shap_log_odds": 0.02001,
+          "shap_prob_approx": 0.0049
         },
         {
           "feature": "diff_roll_ast",
@@ -150,18 +150,18 @@
         {
           "feature": "diff_roll_tovp",
           "label": "18-Game Turnover Rate Diff",
-          "feature_value": -0.0021,
-          "z_score": -0.1286,
-          "shap_log_odds": -0.00162,
-          "shap_prob_approx": -0.0004
+          "feature_value": -0.0022,
+          "z_score": -0.1312,
+          "shap_log_odds": -0.00498,
+          "shap_prob_approx": -0.0012
         },
         {
           "feature": "diff_roll_efg",
           "label": "18-Game eFG% Diff",
-          "feature_value": 0.0069,
-          "z_score": 0.2166,
-          "shap_log_odds": 0.00045,
-          "shap_prob_approx": 0.0001
+          "feature_value": 0.0067,
+          "z_score": 0.2083,
+          "shap_log_odds": 0.00072,
+          "shap_prob_approx": 0.0002
         }
       ]
     }
