@@ -26,6 +26,15 @@
 # Stored values do not move when the model is refit: a game whose file exists is
 # left alone unless rebuild = TRUE (as NBA's archive job writes each game once).
 #
+# Id guard (WNBA_analytics#421, R/flow_athlete_check.R): before a game is written,
+# every athleteIds entry must be on that game's own player box score
+# (CACHE_PLAYER_BOX, or $WNBA_PLAYER_BOX_RDS when set) and every id must carry one
+# name across the archives. A game that fails is not written and is listed in
+# the run's output; the run then stops with an error after the loop. Under
+# --rebuild a refused game keeps its previous file (never deleted), and the error
+# says how many. Plays whose
+# stored name is absent from the description are only reported.
+#
 # Usage: Rscript build_live_wp_curves.R [season] [--rebuild]   (default: the
 # season in matchups_slates.json). Not wired into run_full_pipeline.R yet.
 # ==============================================================================
@@ -39,6 +48,7 @@ suppressPackageStartupMessages(library(jsonlite))
 source("config.R")
 source("R/live_wp.R")
 source("R/live_possession.R")
+source("R/flow_athlete_check.R")
 
 FLOW_SCHEMA_VERSION <- 1L
 
@@ -192,6 +202,14 @@ load_season_pbp <- function(season) {
   p[p$season == season, , drop = FALSE]
 }
 
+load_season_box <- function(season) {
+  rds <- Sys.getenv("WNBA_PLAYER_BOX_RDS", "")
+  path <- if (nzchar(rds)) rds else CACHE_PLAYER_BOX
+  if (!file.exists(path)) return(NULL)   # every game then fails closed (no_box_score)
+  b <- as.data.frame(readRDS(path))
+  b[as.integer(b$season) == as.integer(season), , drop = FALSE]
+}
+
 run_live_wp_curves <- function(season = NULL, rebuild = FALSE) {
   pre <- read_pregame()
   if (is.null(season)) season <- pre$season
@@ -200,13 +218,21 @@ run_live_wp_curves <- function(season = NULL, rebuild = FALSE) {
   jsonlite::write_json(live_params_payload(season), WEB_JSON_LIVE_PARAMS, auto_unbox = TRUE, pretty = TRUE, digits = NA)
 
   p <- load_season_pbp(season)
+  box_ids <- flow_box_ids_by_game(load_season_box(season))
+  refused <- list(); unexplained <- 0L
   by_game <- split(seq_len(nrow(p)), as.character(p$game_id))
+  # Games being rebuilt are left out of the name scan, so their old files do not
+  # count against their new names.
+  on_disk <- flow_names_on_disk(WEB_FLOW_DIR, exclude = if (rebuild) names(by_game) else character(0))
   written <- 0L; kept <- 0L; skipped <- character(0); no_inputs <- character(0)
   for (gid in names(by_game)) {
     path <- file.path(WEB_FLOW_DIR, paste0(gid, ".json"))
     if (file.exists(path) && !rebuild) { kept <- kept + 1L; next }
     arch <- build_game_curve(p[by_game[[gid]], , drop = FALSE], pre$games[[gid]])
     if (is.null(arch)) { skipped <- c(skipped, gid); next }
+    chk <- flow_check_game(arch, box_ids[[gid]], on_disk)
+    if (!chk$ok) { refused[[gid]] <- chk$failures; next }
+    unexplained <- unexplained + sum(chk$absent$status == "unexplained")
     if (is.null(arch$wpInputs$margin)) no_inputs <- c(no_inputs, gid)
     writeLines(curve_json(arch), path, useBytes = TRUE)
     written <- written + 1L
@@ -215,6 +241,14 @@ run_live_wp_curves <- function(season = NULL, rebuild = FALSE) {
   cat(sprintf(">>> [DONE] live WP curves %s: %d written, %d kept, %d not final or not a league game, %d without pre-game inputs (homeWp null), %d slate games without play-by-play\n",
               season, written, kept, length(skipped), length(no_inputs), length(missing_pbp)))
   if (length(missing_pbp)) cat(">>> no play-by-play yet:", paste(missing_pbp, collapse = ", "), "\n")
+  if (unexplained) cat(sprintf(">>> [REPORT] %d athlete names absent from their play description (not on the known lists); run tools/check_flow_athletes.R\n", unexplained))
+  if (length(refused)) {
+    for (gid in names(refused)) { f <- refused[[gid]]
+      cat(sprintf(">>> [REFUSED] %s: %s\n", gid, paste(unique(paste0(f$check, ifelse(is.na(f$athlete_id), "", paste0(" ", f$athlete_id)))), collapse = "; "))) }
+    kept_old <- sum(file.exists(file.path(WEB_FLOW_DIR, paste0(names(refused), ".json"))))
+    stop(paste0(sprintf("build_live_wp_curves: %d game(s) not written, failed the athlete id check (WNBA_analytics#421)", length(refused)),
+                if (kept_old) sprintf("; %d of them keep their previous file, so the folder mixes old and new archives until they pass", kept_old) else ""))
+  }
   invisible(list(written = written, kept = kept, skipped = skipped, no_inputs = no_inputs, missing_pbp = missing_pbp))
 }
 
