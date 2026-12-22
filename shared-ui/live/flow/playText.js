@@ -51,7 +51,8 @@ const str = (v) => (typeof v === 'string' && v.trim() !== '' ? v.trim() : null);
 
 /** "a" or "an" before a word (by its first letter; the vocabulary has no silent-h words). */
 export function article(word) {
-  return /^[aeiou]/i.test(word) ? `an ${word}` : `a ${word}`;
+  // "an" before vowels and numbers said with a vowel sound: 8, 11, 18, 80-89 (and 8xx).
+  return /^(?:[aeiou]|8|1[18](?!\d))/i.test(word) ? `an ${word}` : `a ${word}`;
 }
 /** "1 yard", "5 yards". */
 export function plural(n, one, many = `${one}s`) {

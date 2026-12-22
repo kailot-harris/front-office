@@ -312,3 +312,35 @@ test('mlb: a null inside fielderPos throws', () => {
   const row = MLB.find((p) => Array.isArray(p.mlb && p.mlb.fielderPos) && p.mlb.fielderPos.length);
   assert.throws(() => pt.describePlay('mlb', { ...row, mlb: { ...row.mlb, fielderPos: [...row.mlb.fielderPos, null] } }, G), pt.PlayTextError);
 });
+
+const nflRow = (type, participants, extra = {}) => ({ order: 1, period: 1, side: 'home', type, scoring: false, athleteIds: [], ...extra,
+  nfl: { down: 2, distance: 7, ballOn: 'HOM 31', yards: 8, penalty: false, participants: participants.map(([name, role, side = 'home'], i) => ({ athleteId: String(i + 1), role, name, side })) } });
+
+test('nfl: the interceptor is the returner first, then the pass defender', () => {
+  const s = pt.describePlay('nfl', nflRow('Pass Interception Return', [['Quinn Arc', 'passer'], ['Dee Fend', 'passDefender', 'away'], ['Ian Pick', 'returner', 'away']]), G);
+  assert.match(s, /intercepted by Ian Pick/);
+});
+
+test('nfl: the extra point is credited only when nothing on the row points to a block or a defensive try', () => {
+  const base = [['Quinn Arc', 'passer'], ['Rex Lane', 'receiver'], ['Rex Lane', 'scorer']];
+  assert.match(pt.describePlay('nfl', nflRow('Passing Touchdown', [...base, ['Pete Kick', 'patScorer']]), G), /Pete Kick kicked the extra point try/);
+  assert.doesNotMatch(pt.describePlay('nfl', nflRow('Passing Touchdown', [...base, ['Bo Block', 'patScorer', 'away']]), G), /extra point/);
+  assert.doesNotMatch(pt.describePlay('nfl', nflRow('Passing Touchdown', [...base, ['Pete Kick', 'patScorer'], ['Bo Block', 'blocker', 'away']]), G), /extra point/);
+});
+
+test('nfl: a scoring fumble recovery with a scorer states the touchdown', () => {
+  const s = pt.describePlay('nfl', nflRow('Fumble Recovery (Own)', [['Rio Dash', 'fumbler'], ['Rex Lane', 'recoverer'], ['Rex Lane', 'scorer']], { scoring: true }), G);
+  assert.match(s, /Rex Lane scored a touchdown on the play/);
+  assert.doesNotMatch(pt.describePlay('nfl', nflRow('Fumble Recovery (Own)', [['Rio Dash', 'fumbler']], { scoring: true }), G), /touchdown/);
+});
+
+test('nfl: the defensive two-point try names the scorer before the returner', () => {
+  const s = pt.describePlay('nfl', nflRow('Defensive 2pt Conversion', [['Ray Run', 'returner', 'away'], ['Sky Score', 'scorer', 'away']]), G);
+  assert.match(pt.describePlay('nfl', nflRow('Defensive 2pt Conversion', [['Ray Run', 'returner', 'away']]), G), /^Ray Run/);
+  assert.match(s, /^Sky Score/);
+});
+
+test('article: "an" before 8, 11, 18 and 80-89', () => {
+  for (const w of ['8-yard', '11-yard', '18-yard', '80-yard', '86-yard', 'end']) assert.equal(pt.article(w), `an ${w}`);
+  for (const w of ['1-yard', '7-yard', '10-yard', '12-yard', '110-yard', '19-yard', '28-yard', 'field']) assert.equal(pt.article(w), `a ${w}`);
+});
