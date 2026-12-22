@@ -208,7 +208,7 @@ export default function PostseasonPage() {
         bracket={bracket}
         roundExtras={roundExtras}
         gameIds={gameIds}
-        dataStamp={<DataStamp generatedAt={getPayloadGeneratedAt('playoff_bracket_2026.json')} source="ESPN playoff box scores via wehoop" />}
+        dataStamp={<DataStamp generatedAt={getPayloadGeneratedAt('playoff_bracket_2026.json')} source="ESPN playoff box scores via wehoop (SportsDataverse, CC BY 4.0)" />}
       />
     </div>
   );

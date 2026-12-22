@@ -57,7 +57,7 @@ export default function PlayersPage() {
                 <span className="text-accent-400">WNBA</span> Player Ratings & Projections
               </span>
             </h1>
-            <DataStamp generatedAt={getPayloadGeneratedAt('player_leaders.json')} source="ESPN box scores via wehoop" />
+            <DataStamp generatedAt={getPayloadGeneratedAt('player_leaders.json')} source="ESPN box scores via wehoop (SportsDataverse, CC BY 4.0)" />
             <p className="text-slate-400 text-sm mt-1">
               Players: projected games, minutes, points, rebounds and assists.{' '}
               <MethodologyLink href="/methodology/#players" />

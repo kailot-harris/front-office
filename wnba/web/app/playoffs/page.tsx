@@ -41,7 +41,7 @@ export default function SeriesPage() {
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <PlayoffSeriesClient
         catalog={catalog}
-        dataStamp={<DataStamp generatedAt={getPayloadGeneratedAt('playoff_series_matchups.json')} source="ESPN box scores via wehoop" />}
+        dataStamp={<DataStamp generatedAt={getPayloadGeneratedAt('playoff_series_matchups.json')} source="ESPN box scores via wehoop (SportsDataverse, CC BY 4.0)" />}
       />
     </div>
   );

@@ -146,7 +146,7 @@ function ScheduleSection({ team, games, generatedAt }: { team: string; games: Te
   const upcoming = games.filter((g) => !g.is_completed);
   return (
     <div className="space-y-4">
-      <DataStamp generatedAt={generatedAt} source="ESPN schedules and box scores via wehoop" />
+      <DataStamp generatedAt={generatedAt} source="ESPN schedules and box scores via wehoop (SportsDataverse, CC BY 4.0)" />
       {/* Live scores and not-yet-published finals for today's games (front-office#351). */}
       <LiveResultStrip
         testId="team-live-results"
@@ -209,7 +209,7 @@ function RosterSection({ players }: { players: NonNullable<TeamPageData['roster'
 function CapSection({ cap, generatedAt }: { cap: NonNullable<TeamPageData['cap']>; generatedAt: string | null }) {
   return (
     <div className="space-y-3">
-      <DataStamp generatedAt={generatedAt} source="WNBA CBA cap rules; rosters from ESPN via wehoop" />
+      <DataStamp generatedAt={generatedAt} source="WNBA CBA cap rules; rosters from ESPN via wehoop (SportsDataverse, CC BY 4.0)" />
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label="Hard salary cap" value={money(cap.hardSalaryCap)} />
         <Stat label="Cap floor" value={money(cap.capFloor)} />
@@ -315,7 +315,7 @@ export default function TeamPage({ params }: { params: { team: string } }) {
         subtitle={
           <>
             {p ? <span>{p.conference}ern Conference</span> : null}
-            <DataStamp generatedAt={data.standingGeneratedAt} source="ESPN box scores and schedules via wehoop" />
+            <DataStamp generatedAt={data.standingGeneratedAt} source="ESPN box scores and schedules via wehoop (SportsDataverse, CC BY 4.0)" />
             {/* My Teams (front-office#315): saved in this browser only; renders "Follow" until hydrated. */}
             <div className="mt-2">
               <FollowButton sport="wnba" team={team} teamName={name} />

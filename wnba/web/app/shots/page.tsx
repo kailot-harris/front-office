@@ -62,7 +62,7 @@ export default function ShotsPage() {
                 <span className="text-accent-400">WNBA</span> Player Shot Charts & Hot Zones
               </span>
             </h1>
-            <DataStamp generatedAt={getPayloadGeneratedAt('shots_metadata.json')} source="WNBA Stats shot locations via wehoop" />
+            <DataStamp generatedAt={getPayloadGeneratedAt('shots_metadata.json')} source="WNBA Stats shot locations via wehoop (SportsDataverse, CC BY 4.0)" />
             <p className="text-slate-400 text-sm mt-1 max-w-3xl leading-relaxed">
               Shots: shooting by court zone, hot and cold.{' '}
               <MethodologyLink href="/methodology/#shots" />
