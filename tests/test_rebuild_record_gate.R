@@ -92,7 +92,10 @@ ok("rebuilt time more than a day in the future fails H", !isTRUE(h$pass) && SIDE
 wr("2026-12-21T05:00:00Z")
 ok("rebuilt time less than a day ahead (clock skew) passes", isTRUE(H()$pass))
 wr("2026-12-11T05:00:00Z")   # schedule 2026-12-19 - 8 days
-ok("exactly max_lag_days (8) passes", isTRUE(H()$pass))
+# Judged exactly 8 days after the rebuild (the clock limit too): at `today` the clock
+# check of NFL_analytics#467 would fail it, which test_gate_h_clock.R covers.
+ok("exactly max_lag_days (8) passes", isTRUE(.assert_manifest_and_coverage(d, schedule_through_date = SCHED, rebuild_record = rr,
+                                                                       now = as.POSIXct("2026-12-19 05:00:00", tz = "UTC"))$pass))
 wr("2026-12-10T23:59:59Z")   # 9 days
 ok("max_lag_days + 1 (9) fails as [LAGGING]", identical(H()$lagging, SIDE))
 

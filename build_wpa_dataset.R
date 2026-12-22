@@ -228,6 +228,11 @@ run_build_wpa_dataset <- function(data_dir = WEB_DATA_DIR, players_file = CACHE_
   stale <- setdiff(old, written)
   if (length(stale)) file.remove(stale)
   wpa_write_json(res$season, file.path(data_dir, "player_wpa.json"))
+  # NFL_analytics#467: an unchanged season file keeps its old generated_at (a
+  # content time), so gate H's clock check reads when this step last ran from
+  # the rebuild record, noted whether the file was rewritten or left as is.
+  if (exists("rebuild_record_note", mode = "function"))
+    rebuild_record_note(file.path(data_dir, "player_wpa.json"))
 
   s <- res$season
   message(sprintf(">>> [WPA] %d games, %d player rows, through %s; %.1f%% of named players on GSIS ids; split-half %s, ranked minimum %s",

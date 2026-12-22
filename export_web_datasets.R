@@ -279,6 +279,10 @@ run_export_web_datasets <- function() {
     file.copy(src, dst, overwrite = TRUE, copy.date = TRUE)
   }
   write_json_clean(media_index, "visual_media_index.json", na = "null")
+  # NFL_analytics#467: the catalog's own stamp is its newest item (a content
+  # time), so gate H's clock check reads when it was last written from here.
+  if (exists("rebuild_record_note", mode = "function"))
+    rebuild_record_note(file.path(WEB_DATA_DIR, "visual_media_index.json"))
 
   # ------------------------------------------------------------------------------
   # 2. Season Standings & Projections (standings_projections.json)
@@ -583,6 +587,8 @@ run_export_web_datasets <- function() {
     }
     media_index <- media_index[media_sel$keep]
     write_json_clean(media_index, "visual_media_index.json", na = "null")
+    if (exists("rebuild_record_note", mode = "function"))   # NFL_analytics#467, as above
+      rebuild_record_note(file.path(WEB_DATA_DIR, "visual_media_index.json"))
   }
 
   all_matchups_list <- list()

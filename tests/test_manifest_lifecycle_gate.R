@@ -75,7 +75,7 @@ ok("assertion L passes on live manifest (id = 'L', fatal = TRUE)",
    L_live$problems)
 
 # Existing assertion H stays compatible with lifecycle field
-h <- .assert_manifest_and_coverage(d, schedule_through_date = "2026-11-23")
+h <- .assert_manifest_and_coverage(d, schedule_through_date = "2026-11-23", now = now)  # clock check (NFL_analytics#467)
 ok("assertion H still passes with lifecycle present on all entries", isTRUE(h$pass), h$detail)
 
 # publish_web() wires .assert_lifecycle into its checks
