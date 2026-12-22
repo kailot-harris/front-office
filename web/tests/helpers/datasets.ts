@@ -141,6 +141,9 @@ export const EXPECTED_DATA_FILES = [
   // tools/build_halftime_comebacks.R; static in data_manifest.json).
   'halftime_comebacks.json',
   'hot_players.json',
+  // Change board (build_change_board.R): players whose per-minute level changed by more
+  // than chance usually explains, last 9 or 18 games against their own earlier games.
+  'change_board.json',
   // Append-only forecast ledger (tools/build_forecast_ledger.R): every game's
   // pre-game probability, genuine vs backtest, with two baselines and results.
   'forecast_ledger.json',

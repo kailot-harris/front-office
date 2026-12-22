@@ -19,6 +19,21 @@
       "static_reason": null,
       "lifecycle": "live"
     },
+    "change_board.json": {
+      "description": "Players whose points, rebounds, assists, threes or blocks per minute over their last 9 or 18 games differ from their own earlier games this season by more than chance usually explains (Change board page).",
+      "generated_at": "2026-12-22T13:23:12Z",
+      "through_date": null,
+      "through_date_source": "not_game_dated",
+      "stamp_source": "payload:generated_at",
+      "content_sha256": "06799ea3cbacbb48e49d0e5832370856773f7ed5368f92637404d984428622f6",
+      "coverage_note": "Regular-season games only, so its own through_date stands still in the All-Star break and playoffs; aged by when it was built.",
+      "source_season": "2026-27",
+      "builder": "build_change_board.R",
+      "max_lag_days": 2,
+      "static": false,
+      "static_reason": null,
+      "lifecycle": "live"
+    },
     "clutch_leverage_metrics.json": {
       "description": "Player performance in high-pressure, late-game moments (True Clutch Index page).",
       "generated_at": "2026-12-22T14:25:07Z",
