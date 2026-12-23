@@ -22,6 +22,20 @@ test('renders all four reliability charts and every minimum row', async ({ page 
   await expect(page.locator('[data-testid^="minimum-row-"]')).toHaveCount(DATA.minimums.length);
 });
 
+const LEADERS = JSON.parse(
+  fs.readFileSync(path.join(process.cwd(), 'public', 'data', 'player_leaders.json'), 'utf8'),
+) as { methods: { windows?: unknown }; windows?: { cards?: Record<string, unknown> }[] };
+
+test('section 10 lists every window stat and says the windows describe games already played', async ({ page }) => {
+  test.skip(!LEADERS.methods.windows || !LEADERS.windows?.some((w) => w.cards), 'no game windows in player_leaders.json');
+  await page.goto('/players/leaders/methodology', { waitUntil: 'networkidle' });
+  const section = page.locator('#recent-games');
+  await expect(section.getByRole('heading', { name: /Recent games/ })).toBeVisible();
+  await expect(section).toContainText('games already played');
+  const keys = Object.keys(LEADERS.windows!.find((w) => w.cards)!.cards!);
+  await expect(section.locator('[data-testid^="windows-row-"]')).toHaveCount(keys.length);
+});
+
 test.describe('at 375 px', () => {
   test.use({ viewport: { width: 375, height: 812 } });
 

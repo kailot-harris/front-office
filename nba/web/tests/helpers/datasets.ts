@@ -140,7 +140,6 @@ export const EXPECTED_DATA_FILES = [
   // Halftime comeback study behind the /methodology section (front-office#380;
   // tools/build_halftime_comebacks.R; static in data_manifest.json).
   'halftime_comebacks.json',
-  'hot_players.json',
   // Change board (build_change_board.R): players whose per-minute level changed by more
   // than chance usually explains, last 9 or 18 games against their own earlier games.
   'change_board.json',

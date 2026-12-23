@@ -24,7 +24,11 @@ import { DATA_DIR } from '../helpers/datasets';
 import { leaderCardReliability, leaderDisplayRank } from '@/lib/standardScoreDisplay';
 import type { StandardScoresBlock } from '@/components/fo-shared/standardScores';
 
-const FILE = path.join(DATA_DIR, 'player_leaders.json');
+// PLAYER_LEADERS_FILE checks another written file (for example one of the
+// shapes tests/test_leaders_windows.R writes with LW_CONTRACT_OUT set).
+const FILE = process.env.PLAYER_LEADERS_FILE
+  ? path.resolve(process.env.PLAYER_LEADERS_FILE)
+  : path.join(DATA_DIR, 'player_leaders.json');
 const RAW = fs.readFileSync(FILE, 'utf-8');
 const DATA = JSON.parse(RAW);
 const CONFIG_R = fs.readFileSync(path.join(process.cwd(), '..', 'config.R'), 'utf-8');
@@ -121,12 +125,14 @@ const CardSchema = z
     reliability_status: z.enum(['ranked', 'early_read', 'hidden', 'pending_335']).nullable().optional(),
     reliability_note: z.string().min(1).nullable().optional(),
     leaders: z.object({ all: z.array(RowSchema), G: z.array(RowSchema), F: z.array(RowSchema), C: z.array(RowSchema) }).strict(),
+    // Schema 2: conference x group x position views (checked in detail below).
+    views: z.record(z.object({ count: z.number().int().nonnegative(), rows: z.array(z.array(z.number().nullable())) }).strict()).optional(),
   })
   .strict();
 
 const PayloadSchema = z
   .object({
-    schema_version: z.literal(1),
+    schema_version: z.number().int().gte(1),
     generated_at: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/),
     season: z.string().regex(/^\d{4}-\d{2}$/),
     through_date: z.string().regex(DATE_RE).nullable(),
@@ -141,6 +147,19 @@ const PayloadSchema = z
       study_source_commit: z.string().regex(/^[0-9a-f]{40}$/),
       base_games: z.number().int(),
       minimums: z.array(z.object({ key: z.string(), minimum_full_season: z.number(), constant: z.string() }).passthrough()),
+      windows: z.object({
+        games: z.array(z.union([z.literal(5), z.literal(9), z.literal(18)])),
+        min_minutes_per_game: z.number().positive(),
+        active_days: z.number().int().positive(),
+        opens_after_league_games: z.number().int().nonnegative(),
+        qualifying_text: z.string().min(1),
+        opens_text: z.string().min(1),
+        description: z.string().min(1),
+        study: z.string().min(1),
+        ranked_bar: z.number().optional(),
+        early_read_bar: z.number().optional(),
+        early_read_text: z.string().min(1).optional(),
+      }).strict().optional(),
     }).passthrough(),
     sources: z.record(z.string()),
     season_totals: z.object({
@@ -155,8 +174,106 @@ const PayloadSchema = z
       outlier_abs_z: z.number().positive(),
       stats: z.record(StandardScoreStatSchema),
     }).strict().optional(),
+    // Schema 2 (leaders windows); detailed assertions are in the schema-2 block below.
+    default_window: z.literal('season').optional(),
+    players: z.object({ fields: z.array(z.string()), rows: z.array(z.array(z.union([z.string(), z.boolean(), z.null()]))) }).strict().optional(),
+    team_conferences: z.record(z.enum(['East', 'West'])).optional(),
+    filters: z.object({
+      position: z.array(z.object({ key: z.string(), label: z.string() }).strict()),
+      conference: z.array(z.object({ key: z.string(), label: z.string() }).strict()),
+      players: z.array(z.object({ key: z.string(), label: z.string() }).strict()),
+    }).strict().optional(),
+    windows: z.array(z.object({
+      games: z.union([z.literal(5), z.literal(9), z.literal(18)]),
+      status: z.enum(['open', 'waiting']),
+      league_games: z.number().int().nonnegative(),
+      opens_after_league_games: z.number().int().nonnegative(),
+      through_date: z.string().regex(DATE_RE).nullable(),
+      cards: z.record(z.object({
+        key: z.string(),
+        reliability_status: z.enum(['ranked', 'early_read', 'hidden', 'pending_335']).nullable().optional(),
+        reliability: z.number().nullable().optional(),
+        note: z.string().nullable().optional(),
+        views: z.record(z.object({ count: z.number().int().nonnegative(), rows: z.array(z.array(z.number().nullable())) }).strict()).optional(),
+        z_type: z.enum(['plain', 'log', 'sqrt', 'logit', 'normal_score']).nullable().optional(),
+      }).strict()).optional(),
+    }).strict()).optional(),
+    recent_games: z.object({ fields: z.array(z.string()), rows: z.array(z.array(z.union([z.string(), z.number(), z.null()]))) }).strict().optional(),
   })
   .strict();
+
+// Schema-2 checks, as functions so they run on this file and on the shapes
+// derived from it below.
+type LeaderView = { count: number; rows: (number | null)[][] };
+const WINDOW_STATS = ['pts', 'fg3m', 'ast', 'reb', 'stl', 'blk'];
+const VIEW_KEYS = ['all', 'East', 'West'].flatMap((c) =>
+  ['all', 'rookies'].flatMap((g) => ['all', 'G', 'F', 'C'].map((p) => `${c}.${g}.${p}`)),
+);
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function checkCardViews(d: any) {
+  const table = d.players.rows;
+  for (const c of d.cards) {
+    expect(c.views, c.key).toBeDefined();
+    expect(Object.keys(c.views).sort(), c.key).toEqual([...VIEW_KEYS].sort());
+    for (const pos of POSITIONS) {
+      const v: LeaderView = c.views[`all.all.${pos}`];
+      expect(v.rows.length, `${c.key}/${pos}`).toBe(c.leaders[pos].length);
+      v.rows.forEach((vr, i) => {
+        const l = c.leaders[pos][i];
+        expect(String(table[vr[0] as number][0]), `${c.key}/${pos}#${i} id`).toBe(l.player_id);
+        expect(vr[1], `${c.key}/${pos}#${i} rank`).toBe(l.rank);
+        expect(vr[2], `${c.key}/${pos}#${i} value`).toBe(l.value);
+      });
+    }
+  }
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function checkWindows(d: any) {
+  expect(d.default_window).toBe('season');
+  expect(d.windows.map((w: { games: number }) => w.games)).toEqual([5, 9, 18]);
+  for (const w of d.windows) {
+    if (w.status === 'waiting') {
+      expect(Object.keys(w.cards ?? {}), `waiting ${w.games}`).toHaveLength(0);
+      expect(w.through_date, `waiting ${w.games}`).toBeNull();
+    }
+    for (const k of Object.keys(w.cards ?? {})) expect(WINDOW_STATS, `window ${w.games} ${k}`).toContain(k);
+  }
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function checkWindowRanks(d: any) {
+  for (const w of d.windows) {
+    for (const wc of Object.values<{ key: string; reliability_status?: string | null; views?: Record<string, LeaderView> }>(w.cards ?? {})) {
+      const views = Object.values(wc.views ?? {});
+      // Anything but "ranked" (including no status at all) ranks nobody.
+      if (wc.reliability_status !== 'ranked') {
+        for (const v of views) for (const r of v.rows) expect(r[1], `window ${w.games} ${wc.key}`).toBeNull();
+      }
+      if (wc.reliability_status === 'hidden' || wc.reliability_status === 'pending_335') {
+        expect(views, `window ${w.games} ${wc.key}`).toHaveLength(0);
+      }
+    }
+  }
+}
+
+// Every view row's p (season cards and, when present, window cards) indexes the player table.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function checkIndices(d: any) {
+  const n = d.players.rows.length;
+  const all: LeaderView[] = [];
+  for (const c of d.cards) for (const v of Object.values<LeaderView>(c.views ?? {})) all.push(v);
+  for (const w of d.windows ?? []) {
+    for (const wc of Object.values<{ views?: Record<string, LeaderView> }>(w.cards ?? {})) all.push(...Object.values(wc.views ?? {}));
+  }
+  for (const v of all) {
+    expect(v.count).toBeGreaterThanOrEqual(v.rows.length);
+    for (const r of v.rows) {
+      expect(Number.isInteger(r[0]) && (r[0] as number) >= 0 && (r[0] as number) < n).toBe(true);
+    }
+  }
+}
 
 describe('player_leaders.json', () => {
   it('matches the schema', () => {
@@ -338,6 +455,97 @@ describe('player_leaders.json', () => {
     expect(leaderCardReliability(card(null), meta('early_read'))).toBe('early_read');
     // Box-score cards are not gated here.
     expect(leaderDisplayRank({ key: 'pts', kind: 'per_game' as const, reliability_status: null }, row, meta('hidden'))).toBe(1);
+  });
+
+  // Gated on content, not on schema_version alone: an evening refresh of a
+  // schema-1 file writes no player table, and a game-window failure (ruling R12)
+  // writes a schema-2 file without windows or recent_games. Whatever is present
+  // is checked in full.
+  it('carries schema-2 content only together: windows need the player table and recent_games', () => {
+    if (DATA.windows !== undefined) {
+      expect(DATA.players, 'windows without a player table').toBeDefined();
+      expect(DATA.recent_games, 'windows without recent_games').toBeDefined();
+    }
+    if (DATA.recent_games !== undefined) expect(DATA.windows, 'recent_games without windows').toBeDefined();
+    if (DATA.players !== undefined) expect(DATA.schema_version).toBeGreaterThanOrEqual(2);
+  });
+
+  describe.skipIf(DATA.players === undefined)('filtered views (when the file has a player table)', () => {
+    it('gives every card 24 views, and all.all.<pos> equals leaders[pos]', () => {
+      checkCardViews(DATA);
+    });
+    it('every season-card p is inside the player table', () => {
+      checkIndices(DATA);
+    });
+  });
+
+  describe.skipIf(DATA.windows === undefined)('game windows (when the file has them)', () => {
+    it('has windows 5, 9 and 18, with cards only for the six window stats', () => {
+      checkWindows(DATA);
+    });
+    it('ranks nobody in a window card that is not ranked, and every p is inside the player table', () => {
+      checkWindowRanks(DATA);
+      checkIndices(DATA);
+    });
+  });
+
+  it('stays within the size budget (1.5 MiB)', () => {
+    expect(Buffer.byteLength(RAW, 'utf-8')).toBeLessThanOrEqual(1_572_864);
+  });
+
+  // The shapes the writers can produce from this file pass the same checks.
+  describe('file shapes the writers produce', () => {
+    const clone = () => JSON.parse(RAW);
+    it('without windows and recent_games (a game-window failure, ruling R12)', () => {
+      const d = clone();
+      delete d.windows;
+      delete d.recent_games;
+      const r = PayloadSchema.safeParse(d);
+      expect(r.success, r.success ? '' : JSON.stringify(r.error.issues.slice(0, 5), null, 2)).toBe(true);
+      if (d.players !== undefined) {
+        checkCardViews(d);
+        checkIndices(d);
+      }
+    });
+    it('schema 1 (an evening refresh of a file without a player table)', () => {
+      const d = clone();
+      for (const k of ['players', 'team_conferences', 'filters', 'windows', 'recent_games', 'default_window']) delete d[k];
+      for (const c of d.cards) delete c.views;
+      d.schema_version = 1;
+      const r = PayloadSchema.safeParse(d);
+      expect(r.success, r.success ? '' : JSON.stringify(r.error.issues.slice(0, 5), null, 2)).toBe(true);
+    });
+    it('a waiting window has through_date null and no cards', () => {
+      // Self-contained: every block a schema-2 writer emits with windows is set
+      // here (as R/leaders_filters.R and R/leaders_windows.R write them), so the
+      // test does not depend on whether the committed file is schema 1 or 2.
+      // Only the season-card blocks come from the file; their views are dropped
+      // because the player table here is empty.
+      const waitingFile = (windows: unknown[]) => {
+        const d = clone();
+        for (const c of d.cards) delete c.views;
+        return {
+          ...d,
+          schema_version: 2,
+          default_window: 'season',
+          players: { fields: ['player_id', 'player', 'team', 'position', 'position_group', 'conference', 'rookie'], rows: [] },
+          team_conferences: { BOS: 'East', LAL: 'West' },
+          filters: {
+            position: POSITIONS.map((k) => ({ key: k, label: k === 'all' ? 'All' : k })),
+            conference: [{ key: 'all', label: 'All' }, { key: 'East', label: 'East' }, { key: 'West', label: 'West' }],
+            players: [{ key: 'all', label: 'All players' }, { key: 'rookies', label: 'Rookies' }],
+          },
+          windows,
+          recent_games: { fields: ['game_id', 'game_date', 'player_id', 'team', 'opp', 'min', ...WINDOW_STATS], rows: [] },
+        };
+      };
+      const d = waitingFile([5, 9, 18].map((games) => ({ games, status: 'waiting', through_date: null, league_games: 40, opens_after_league_games: 150 })));
+      const r = PayloadSchema.safeParse(d);
+      expect(r.success, r.success ? '' : JSON.stringify(r.error.issues.slice(0, 5), null, 2)).toBe(true);
+      checkWindows(d);
+      const noKey = waitingFile([{ games: 5, status: 'waiting', league_games: 40, opens_after_league_games: 150 }]);
+      expect(PayloadSchema.safeParse(noKey).success, 'a waiting window without through_date').toBe(false);
+    });
   });
 
   it('carries no betting vocabulary', () => {

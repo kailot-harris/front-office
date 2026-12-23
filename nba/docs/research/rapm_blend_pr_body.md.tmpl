@@ -1,0 +1,21 @@
+## Summary
+
+Research-only walk-forward backtest for `kailot-harris/NBA_analytics#261`: evaluates whether gradually blending 2026-27 possession data into 2025-26 player RAPM ratings (via prior-informed ridge with `RAPM_LAMBDA = {{settings.lambda|int}}` or uniform season-share mixing) improves 2026-27 NBA game forecasts over last-season-only RAPM.
+
+**Verdict:** **{{primary.verdict|str}}**. Over {{settings.n_games|int}} pre-game logged games ({{settings.n_week_blocks|int}} week blocks, optimistic; half-width detectable size {{primary.detectable_size_halfwidth|f4}}, {{settings.mde_power_pct|int}}%-power MDE {{primary.detectable_size_ll|f4}}), prior-informed ridge log-loss was {{primary.ridge_log_loss|f4}} vs {{primary.baseline_log_loss|f4}} baseline (diff {{primary.log_loss_diff|f4}}, {{settings.ci_level|int}}% CI {{primary.log_loss_ci_lo|f4}} to {{primary.log_loss_ci_hi|f4}}).
+
+## What changed
+
+- `R/rapm_blend.R`: walk-forward prior-informed ridge (`league_ppp`-centered), uniform season-share mix (`s = n_games / {{settings.total_season_games|int}}`), box-score date mapping, look-ahead guard, and block bootstrap helpers.
+- `tests/test_rapm_blend_lookahead.R`: synthetic look-ahead, asymmetric mutation, date-mapping, and defense-sign tests.
+- `tools/rapm_blend_study.R`: deterministic study script with `season_simulator.R` top-{{settings.rot_n|int}} rotation-weight team aggregation and automated {{settings.n_hc_target|int}}-game source check.
+- `tools/rapm_blend_render.R`: Recipe {{settings.n_amendment|int}} template renderer with `--check`.
+- `docs/research/rapm_blend_*`: rules (with Amendment {{settings.n_amendment|int}}), review summary, results JSON, per-game CSV, hand-check CSV, templates, literals, and rendered write-up.
+- `docs/research/STUDIES.md`: updated summary.
+
+## Verification
+
+- `Rscript tests/test_rapm_blend_lookahead.R`: PASS
+- `Rscript tools/rapm_blend_study.R`: PASS ({{settings.n_games|int}} games, `source_commit={{audit.source_commit|str}}`)
+- `Rscript tools/rapm_blend_render.R --check`: PASS
+- Research-only: nothing is wired into `rapm_engine.R`, pipelines, or any site page.

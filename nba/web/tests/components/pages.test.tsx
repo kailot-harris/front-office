@@ -58,7 +58,6 @@ describe('Sidebar navigation', () => {
     '/cap-sheet',
     '/variants',
     '/players',
-    '/hot-players',
     '/change',
     '/player-dna',
     '/defense',

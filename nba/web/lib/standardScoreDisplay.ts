@@ -195,6 +195,66 @@ export function leaderScore(
   return { ...data, value, sampleUnit: card.unit_label, lowerIsBetter };
 }
 
+/** What a last-N-games card knows about its own scores (from its window card in the file). */
+export interface LeaderWindowScoreContext {
+  games: number;
+  /** Qualifiers per position group in the window (the window card's all.all.<G|F|C> view counts). */
+  peerCount?: Partial<Record<'G' | 'F' | 'C', number>> | null;
+  /** The window's z scale, when the file carries it; without it the tooltip leaves z out. */
+  zType?: StandardScoreData['zType'];
+}
+
+/**
+ * leaderScore for a row of a last-N-games card. The season block supplies only the status
+ * (already the window's), unit and outlier threshold; everything that describes the
+ * season is replaced or dropped: the label names the window, the peer count comes from
+ * the window's own views (none if missing), no season minimum is paired with the window
+ * sample, and the z scale is the window's or unknown.
+ */
+export function leaderWindowScore(
+  row: LeaderRowWithScores,
+  card: Pick<LeaderCard, 'key' | 'label' | 'format' | 'lower_is_better' | 'kind' | 'unit_label'>,
+  block: StandardScoresBlock | null | undefined,
+  ctx: LeaderWindowScoreContext,
+): StandardScoreData {
+  const d = leaderScore(row, card, block);
+  const pos = row.position_group ?? null;
+  const n = pos ? ctx.peerCount?.[pos] : undefined;
+  return {
+    ...d,
+    season: `last ${ctx.games} games`,
+    peerCount: typeof n === 'number' && Number.isFinite(n) ? n : null,
+    sampleMinimum: null,
+    zType: ctx.zType ?? null,
+  };
+}
+
+/**
+ * The tooltip's props for a window row. The shared tooltip always names a z scale, so
+ * when the window's scale is not in the file the z (and the outlier sentence built on
+ * it) and the league z are left out of the tooltip rather than shown on the season's
+ * scale or with no scale at all.
+ */
+export function leaderWindowTooltipData(d: StandardScoreData): StandardScoreData {
+  return d.zType ? d : { ...d, z: null, leagueZ: null };
+}
+
+/**
+ * The qualifying line of a last-N-games card, from methods.windows (the same three
+ * conditions as its qualifying_text: N+ games this season, the minutes and the recent
+ * game); null when the file has no window rules.
+ */
+export function leaderWindowQualifying(
+  games: number,
+  rules: { min_minutes_per_game: number; active_days: number } | null | undefined,
+): string | null {
+  if (!rules) return null;
+  const mpg = rules.min_minutes_per_game;
+  const days = rules.active_days;
+  if (typeof mpg !== 'number' || !Number.isFinite(mpg) || typeof days !== 'number' || !Number.isFinite(days)) return null;
+  return `Qualifying: ${games}+ games, ${mpg.toLocaleString('en-US')}+ minutes a game over the last ${games} and a game in the last ${days} days`;
+}
+
 /** What the reliability rule allows a card to show (front-office#451). */
 export type LeaderReliability = 'ranked' | 'early_read' | 'hidden';
 

@@ -119,13 +119,6 @@ export const ROUTES: RouteSpec[] = [
     expectsSearch: false,
   },
   {
-    path: '/hot-players',
-    title: 'Hot Players',
-    heading: 'Hot Players',
-    dataMarkers: ['Season 20'],
-    expectsSearch: false,
-  },
-  {
     path: '/change',
     title: 'Change',
     heading: 'Change',
@@ -261,6 +254,7 @@ export const CORE_ROUTE_PATHS: string[] = [
  */
 export const OTHER_PAGE_PATHS: string[] = [
   '/teams',
+  '/hot-players',
   '/gallery',
   '/clutch/methodology',
   '/players/leaders/methodology',

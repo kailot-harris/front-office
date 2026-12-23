@@ -5,7 +5,7 @@ import { LeaderMethodology } from '@/components/LeaderMethodology';
 import type { LeaderMethodologyPayload } from '@/lib/leaderMethodologyTypes';
 import type { StandardScoresBlock } from '@/lib/types';
 import type { PlayerLeadersWithScores } from '@/lib/standardScoreDisplay';
-import type { StandardScoresMethodologyData } from '@/components/LeaderMethodology';
+import type { StandardScoresMethodologyData, WindowsMethodologyData } from '@/components/LeaderMethodology';
 
 async function getLeaderMethodology(): Promise<LeaderMethodologyPayload | null> {
   try {
@@ -31,17 +31,27 @@ async function readJson<T>(file: string): Promise<T | null> {
  * cards' (player_leaders.json) and the projections' sidecar. Read at build time; the
  * percentile section lists every stat in them and types no figure by hand.
  */
-async function getStandardScores(): Promise<StandardScoresMethodologyData | null> {
-  const [leaders, projections] = await Promise.all([
-    readJson<PlayerLeadersWithScores>('player_leaders.json'),
-    readJson<{ standard_scores?: StandardScoresBlock }>('projections_season_players.standard_scores.json'),
-  ]);
+async function getStandardScores(leaders: PlayerLeadersWithScores | null): Promise<StandardScoresMethodologyData | null> {
+  const projections = await readJson<{ standard_scores?: StandardScoresBlock }>(
+    'projections_season_players.standard_scores.json',
+  );
   const leadersBlock = leaders?.standard_scores ?? null;
   const projectionsBlock = projections?.standard_scores ?? null;
   if (!leadersBlock && !projectionsBlock) return null;
   return {
     leaders: leaders ? { cards: leaders.cards ?? [], block: leadersBlock } : null,
     projections: projectionsBlock,
+  };
+}
+
+/** Section 10: the game windows' rules and per-window reliability, from player_leaders.json. */
+function getWindows(leaders: PlayerLeadersWithScores | null): WindowsMethodologyData | null {
+  const methods = leaders?.methods?.windows;
+  if (!leaders || !methods || !leaders.windows?.length) return null;
+  return {
+    methods,
+    windows: leaders.windows,
+    cards: (leaders.cards ?? []).map((c) => ({ key: c.key, label: c.label })),
   };
 }
 
@@ -52,11 +62,16 @@ export const metadata = {
 };
 
 export default async function LeaderMethodologyPage() {
-  const [data, standardScores] = await Promise.all([getLeaderMethodology(), getStandardScores()]);
+  const [data, leaders] = await Promise.all([
+    getLeaderMethodology(),
+    readJson<PlayerLeadersWithScores>('player_leaders.json'),
+  ]);
+  const standardScores = await getStandardScores(leaders);
+  const windows = getWindows(leaders);
   return (
     <div className="container mx-auto max-w-7xl space-y-6 px-4 py-8">
       {data ? (
-        <LeaderMethodology data={data} standardScores={standardScores} />
+        <LeaderMethodology data={data} standardScores={standardScores} windows={windows} />
       ) : (
         <div className="space-y-2">
           <h1 className="text-2xl font-bold text-slate-100">League Leaders Methodology: Qualifying Minimums</h1>

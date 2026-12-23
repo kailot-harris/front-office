@@ -1,0 +1,73 @@
+{
+  "skill": "stat-study v1.3",
+  "issue": 261,
+  "seed": 261,
+  "base": "main",
+  "question": "Does gradually blending this season's possession data into last season's player RAPM ratings improve 2026-27 NBA game forecasts over using last season's ratings alone?",
+  "unit": "game",
+  "population": "2026-27 NBA regular-season games with pre-game logged forecasts in cache/prediction_accuracy_log.rds",
+  "primary": {
+    "name": "prior_informed_ridge_vs_baseline",
+    "description": "Walk-forward prior-informed ridge RAPM (shrunk toward 2025-26 prior with RAPM_LAMBDA = 3000, sum-to-zero gauge preserved, rookies shrunk toward 0) vs baseline 2025-26 RAPM on 2026-27 log-loss and Brier score."
+  },
+  "secondary": [
+    {
+      "name": "season_share_mix_vs_baseline",
+      "description": "Walk-forward season-share mix (s * current + (1 - s) * prior) vs baseline 2025-26 RAPM."
+    },
+    {
+      "name": "ensemble_weight_recheck",
+      "description": "Re-check the 25% ensemble weight with the winning RAPM variant."
+    }
+  ],
+  "smallest_difference": {
+    "log_loss": 0.002,
+    "brier": 0.001,
+    "rationale": "Differences smaller than 0.002 log-loss or 0.001 Brier over ~260 in-season games are below practical forecast impact."
+  },
+  "blocks": {
+    "primary_block": "week_block",
+    "n_boot": 2000,
+    "description": "ISO week blocks holding multiple games across teams."
+  },
+  "checks": [
+    "repro_logged_comp_rapm",
+    "gauge_constraint",
+    "lookahead_guard",
+    "second_derivation"
+  ],
+  "known_scores": "2026-27 resolved outcomes exist on disk in cache/prediction_accuracy_log.rds and were previously used in #146 (tools/study_rapm_prior_weight.R); no 2026-27 outcomes were scored or printed in this session prior to this rules commit.",
+  "data_files": [
+    {
+      "path": "cache/nba_possessions_2026.rds",
+      "bytes": 3534712,
+      "md5": "c34965c4c1771f49c800e8fe2def5614"
+    },
+    {
+      "path": "cache/nba_possessions_2027.rds",
+      "bytes": 1643770,
+      "md5": "1b965866a65c0e349e7221e29bb34f02"
+    },
+    {
+      "path": "cache/prediction_accuracy_log.rds",
+      "bytes": 92863,
+      "md5": "e600d7166404c9f56a91e061c7dba44f"
+    },
+    {
+      "path": "cache/rapm_ratings.rds",
+      "bytes": 23698,
+      "md5": "cf148c5a9844a0ab76c42c070a925060"
+    },
+    {
+      "path": "cache/matchups_schedule_2027.rds",
+      "bytes": 269973,
+      "md5": "d0687e96eb2e35a1f897ba7e37d494db"
+    },
+    {
+      "path": "cache/ensemble_team_ratings.rds",
+      "bytes": 1398,
+      "md5": "b1dfdf8c3ca20ae1f8ac79ea043b9230"
+    }
+  ],
+  "rehearsal": "Synthetic possession and schedule data in tests/test_rapm_blend_lookahead.R, excluded from real fit and holdout."
+}

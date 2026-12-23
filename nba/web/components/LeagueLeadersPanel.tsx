@@ -25,16 +25,35 @@
  * (leaderCardReliability in lib/standardScoreDisplay). A card with no through date
  * shows no date corner (front-office#450). Row values and tooltip values use one formatter
  * (formatStatValue), so they always round the same way.
+ *
+ * Game windows and filters (leaders windows, owner 2026-12-22): a Games control (All
+ * season, the default, or the last 5 / 9 / 18 games, kept in ?window=), a Conference
+ * control and a Players control (all or rookies) sit beside Position. In a window view
+ * the six windowed stats show that window's card (its own rows, reliability status and
+ * note, subtitled "Last N games, through <date>"); every other card keeps its season rows
+ * and says "All season only". Conference and Players apply in every view; All season with
+ * both at "all" renders card.leaders exactly as before. A filtered list of fewer than 10
+ * qualifiers says "N qualify". A file without windows (schema 1) hides the Games control,
+ * and one without views or a player table hides Conference and Players.
  */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { PlayerName } from '@/components/playerDetail/PlayerName';
 import type {
   LeaderCard,
+  LeaderConferenceKey,
   LeaderFormat,
+  LeaderPlayerGroupKey,
   LeaderPositionKey,
+  LeaderRow,
+  LeaderWindow,
+  LeaderWindowCard,
+  LeaderWindowKey,
+  LeaderWindowMethods,
   PlayerLeadersPayload,
 } from '@/lib/playerLeadersTypes';
+import { leaderViewKey, viewRows } from '@/lib/playerLeadersViews';
 import {
   OutlierMarker,
   StandardScoreTooltip,
@@ -50,7 +69,11 @@ import {
   leaderCardReliability,
   leaderDisplayRank,
   leaderScore,
+  leaderWindowQualifying,
+  leaderWindowScore,
+  leaderWindowTooltipData,
   positionHeaderLabel,
+  type LeaderWindowScoreContext,
   type LeaderRowWithScores,
   type PlayerLeadersWithScores,
 } from '@/lib/standardScoreDisplay';
@@ -140,14 +163,18 @@ function LeaderScore({
   block,
   view,
   live,
+  windowCtx,
 }: {
   row: LeaderRowWithScores;
   card: LeaderCard;
   block: StandardScoresBlock | null;
   view: ScoreView;
   live: boolean;
+  /** Set on a last-N-games card: the tooltip describes the window, not the season. */
+  windowCtx: LeaderWindowScoreContext | null;
 }) {
-  const data = leaderScore(row, card, block);
+  const data = windowCtx ? leaderWindowScore(row, card, block, windowCtx) : leaderScore(row, card, block);
+  const tip = windowCtx ? leaderWindowTooltipData(data) : data;
   const state = standardScoreDisplay(data);
   if (state === 'value') return null;
   if (view === 'z' && state === 'ranked' && !showsZ(data)) return null;
@@ -161,23 +188,92 @@ function LeaderScore({
     );
   }
   return (
-    <StandardScoreTooltip {...data} testId="leader-score">
+    <StandardScoreTooltip {...tip} testId="leader-score">
       {text}
     </StandardScoreTooltip>
   );
 }
 
+/** What one card shows in the current Games / Conference / Players / Position choice. */
+interface CardSlice {
+  rows: LeaderRow[];
+  /** Qualifier count of the view the rows come from; null on the unfiltered season list. */
+  count: number | null;
+  /** The window card shown in place of the season rows, if any. */
+  window: { games: number; through_date: string | null; card: LeaderWindowCard } | null;
+  /** A window view is on but this card has no window card: season rows, tagged. */
+  seasonOnly: boolean;
+}
+
+const SHORT_LIST = 10;
+
+function cardSlice(
+  data: PlayerLeadersPayload,
+  card: LeaderCard,
+  win: LeaderWindow | null,
+  conf: LeaderConferenceKey,
+  group: LeaderPlayerGroupKey,
+  position: LeaderPositionKey,
+): CardSlice {
+  const key = leaderViewKey(conf, group, position);
+  const wc = win && win.status === 'open' ? win.cards?.[card.key] : undefined;
+  if (win && wc) {
+    return {
+      rows: viewRows(data, wc, conf, group, position),
+      count: wc.views?.[key]?.count ?? 0,
+      window: { games: win.games, through_date: win.through_date, card: wc },
+      seasonOnly: false,
+    };
+  }
+  const seasonOnly = win !== null;
+  // All season, no conference or player filter: exactly the season list as before.
+  if (conf === 'all' && group === 'all') return { rows: card.leaders[position] ?? [], count: null, window: null, seasonOnly };
+  return { rows: viewRows(data, card, conf, group, position), count: card.views?.[key]?.count ?? 0, window: null, seasonOnly };
+}
+
+/**
+ * A window card read through the season card's own display: the window's reliability
+ * status (no status counts as below the bar) on the card and in the standard-scores
+ * block, so ranks, greying and score text follow the window, not the season. An early
+ * read with no note of its own takes the game-window study's text (methods.windows),
+ * never the season study's.
+ */
+function windowEffective(
+  card: LeaderCard,
+  block: StandardScoresBlock | null,
+  wc: LeaderWindowCard,
+  windowMethods: LeaderWindowMethods | null,
+): { card: LeaderCard; block: StandardScoresBlock | null } {
+  const status = wc.reliability_status ?? 'hidden';
+  const note = wc.note || (status === 'early_read' ? windowMethods?.early_read_text : null) || null;
+  const effCard: LeaderCard = { ...card, reliability_status: status, reliability_note: note };
+  const meta = block?.stats?.[card.key];
+  const effBlock =
+    block && meta
+      ? ({ ...block, stats: { ...block.stats, [card.key]: { ...meta, status } } } as StandardScoresBlock)
+      : block;
+  return { card: effCard, block: effBlock };
+}
+
 function LeaderCardView({
-  card,
-  position,
-  block,
+  card: seasonCard,
+  slice,
+  block: seasonBlock,
   view,
+  windowMethods = null,
 }: {
   card: LeaderCard;
-  position: LeaderPositionKey;
+  slice: CardSlice;
   block: StandardScoresBlock | null;
   view: ScoreView;
+  /** methods.windows: the window rules for the qualifying line and the early-read text. */
+  windowMethods?: LeaderWindowMethods | null;
 }) {
+  const win = slice.window;
+  const { card, block } = win
+    ? windowEffective(seasonCard, seasonBlock, win.card, windowMethods)
+    : { card: seasonCard, block: seasonBlock };
+  const qualifying = win ? leaderWindowQualifying(win.games, windowMethods) : null;
   const reliability = leaderCardReliability(card, block);
   const earlyRead = reliability === null ? block?.stats?.[card.key]?.status === 'early_read' : reliability === 'early_read';
   const hidden = reliability === 'hidden';
@@ -185,10 +281,25 @@ function LeaderCardView({
   const { ref, live, activate } = useNearViewport<HTMLElement>('200px 0px');
   const [expanded, setExpanded] = useState(false);
   // Below the bar: no rows, even if an older file still lists some.
-  const rows = hidden ? [] : (card.leaders[position] ?? []);
+  const rows = hidden ? [] : slice.rows;
   const shown = expanded ? rows : rows.slice(0, COLLAPSED);
   const empty = rows.length === 0;
   const listId = `leaders-${card.key}-list`;
+  const windowHidden = win ? `Not stable enough over the last ${win.games} games` : null;
+  const windowCtx: LeaderWindowScoreContext | null = win
+    ? {
+        games: win.games,
+        peerCount: Object.fromEntries(
+          (['G', 'F', 'C'] as const).flatMap((g) => {
+            const c = win.card.views?.[leaderViewKey('all', 'all', g)]?.count;
+            return typeof c === 'number' ? [[g, c]] : [];
+          }),
+        ),
+        zType: win.card.z_type ?? null,
+      }
+    : null;
+  // An empty filtered list (or window list) is a count, not a shortage of games.
+  const emptyByFilter = slice.count !== null && (win !== null || card.status === 'ok');
 
   return (
     <section
@@ -198,6 +309,7 @@ function LeaderCardView({
       data-testid={`leader-card-${card.key}`}
       data-status={card.status}
       data-score-status={block?.stats?.[card.key]?.status ?? 'none'}
+      data-window={win ? String(win.games) : 'season'}
       className="bg-surface-raised/60 border border-slate-800 rounded-xl p-4 flex flex-col gap-2"
       aria-labelledby={`leaders-${card.key}-title`}
     >
@@ -208,28 +320,52 @@ function LeaderCardView({
             <span className="ml-1 text-[11px] font-normal text-slate-400">(lowest leads)</span>
           )}
         </h4>
-        {card.through_date ? (
+        {!win && card.through_date ? (
           <span data-testid="leader-through" className="shrink-0 text-[11px] text-slate-400">
             Through {card.through_date}
           </span>
         ) : null}
       </header>
 
-      {card.noise_note && card.noise_note_text && !hidden && (
+      {win && (
+        <p data-testid="leader-window-subtitle" className="-mt-1 text-[11px] text-slate-400">
+          Last {win.games} games{win.through_date ? `, through ${win.through_date}` : ''}
+        </p>
+      )}
+      {slice.seasonOnly && (
+        <p className="-mt-1">
+          <span
+            data-testid="leader-season-only"
+            className="inline-block px-2 py-0.5 rounded-full border border-slate-700 text-[10px] font-semibold text-slate-400"
+          >
+            All season only
+          </span>
+        </p>
+      )}
+
+      {!win && card.noise_note && card.noise_note_text && !hidden && (
         <p data-testid="leader-noise-note" className="text-[11px] text-amber-300/90">
           {card.noise_note_text}
         </p>
       )}
 
-      {reliability !== null && reliability !== 'ranked' && (
+      {/* A hidden window card with no note says why once, in the box below. */}
+      {reliability !== null && reliability !== 'ranked' && !(hidden && windowHidden && !card.reliability_note) && (
         <p data-testid="leader-reliability-note" className="text-[11px] text-fo-muted">
-          {card.reliability_note || (hidden ? HIDDEN_FALLBACK : 'Early read: not stable enough to rank yet.')}
+          {card.reliability_note ||
+            (hidden ? HIDDEN_FALLBACK : 'Early read: not stable enough to rank yet.')}
         </p>
       )}
 
       {hidden ? (
         <div data-testid="leader-hidden" className="text-sm text-slate-300 py-2">
-          <p className="font-semibold">Not shown: below the reliability bar</p>
+          <p className="font-semibold">{windowHidden ?? 'Not shown: below the reliability bar'}</p>
+        </div>
+      ) : empty && emptyByFilter ? (
+        <div data-testid="leader-empty" className="text-sm text-slate-300 py-2">
+          <p data-testid="leader-short-list" className="font-semibold">
+            0 qualify
+          </p>
         </div>
       ) : empty ? (
         <div data-testid="leader-empty" className="text-sm text-slate-300 py-2">
@@ -240,6 +376,11 @@ function LeaderCardView({
         </div>
       ) : (
         <>
+          {slice.count !== null && slice.count < SHORT_LIST && (
+            <p data-testid="leader-short-list" className="text-[11px] text-slate-400">
+              {slice.count} qualify
+            </p>
+          )}
           <ol id={listId} className="text-sm divide-y divide-slate-800/70">
             {shown.map((r) => {
               const rank = leaderDisplayRank(card, r, block);
@@ -273,7 +414,7 @@ function LeaderCardView({
                   >
                     {formatLeaderValue(r.value, card.format)}
                   </span>
-                  <LeaderScore row={r} card={card} block={block} view={view} live={live} />
+                  <LeaderScore row={r} card={card} block={block} view={view} live={live} windowCtx={windowCtx} />
                 </li>
               );
             })}
@@ -291,6 +432,12 @@ function LeaderCardView({
           )}
         </>
       )}
+      {qualifying && (
+        <p data-testid="leader-window-qualifying" className="text-[11px] text-slate-500 mt-auto">
+          {qualifying}
+        </p>
+      )}
+      {!win && (
       <p data-testid="leader-minimum" className="text-[11px] text-slate-500 mt-auto">
         {card.minimum_rule === 'share_of_team_games' ? (
           <>
@@ -309,17 +456,87 @@ function LeaderCardView({
           </>
         )}
       </p>
+      )}
     </section>
   );
 }
 
-export function LeagueLeadersPanel({ data }: { data: PlayerLeadersPayload | null }) {
+/** ?window= value to a window key; anything but 5, 9 or 18 is the whole season. */
+export function parseLeaderWindow(value: string | null | undefined): LeaderWindowKey {
+  return value === '5' ? 5 : value === '9' ? 9 : value === '18' ? 18 : 'season';
+}
+
+function FilterGroup<K extends string | number>({
+  label,
+  ariaLabel,
+  testPrefix,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  ariaLabel: string;
+  testPrefix: string;
+  options: { key: K; label: string }[];
+  value: K;
+  onChange: (k: K) => void;
+}) {
+  return (
+    <div className="flex items-center gap-2">
+      <span className="text-[11px] font-semibold text-slate-500">{label}</span>
+      <div role="group" aria-label={ariaLabel} className="flex flex-wrap gap-1">
+        {options.map((o) => (
+          <button
+            key={String(o.key)}
+            type="button"
+            aria-pressed={value === o.key}
+            data-testid={`${testPrefix}-${o.key}`}
+            onClick={() => onChange(o.key)}
+            className={`px-3 py-1 rounded-full text-xs font-semibold border ${
+              value === o.key
+                ? 'bg-orange-500/20 text-orange-300 border-orange-500/40'
+                : 'text-slate-300 border-slate-700 hover:border-slate-500'
+            }`}
+          >
+            {o.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const DEFAULT_CONFERENCES: { key: LeaderConferenceKey; label: string }[] = [
+  { key: 'all', label: 'All' },
+  { key: 'East', label: 'East' },
+  { key: 'West', label: 'West' },
+];
+const DEFAULT_PLAYER_GROUPS: { key: LeaderPlayerGroupKey; label: string }[] = [
+  { key: 'all', label: 'All players' },
+  { key: 'rookies', label: 'Rookies' },
+];
+
+/**
+ * The panel, with the game window held by the caller (LeagueLeadersPanel keeps it in
+ * ?window=; LeagueLeadersPanelStatic, the server-rendered stand-in, keeps it locally).
+ */
+function LeagueLeadersBody({
+  data,
+  windowKey,
+  onWindowChange,
+}: {
+  data: PlayerLeadersPayload | null;
+  windowKey: LeaderWindowKey;
+  onWindowChange: (k: LeaderWindowKey) => void;
+}) {
   const [position, setPosition] = useState<LeaderPositionKey>('all');
+  const [conf, setConf] = useState<LeaderConferenceKey>('all');
+  const [group, setGroup] = useState<LeaderPlayerGroupKey>('all');
   const { view } = useScoreView();
 
   if (!data) {
     return (
-      <section data-testid="league-leaders" className="text-sm text-slate-400">
+      <section id="leaders" data-testid="league-leaders" className="text-sm text-slate-400">
         League leaders are unavailable right now.
       </section>
     );
@@ -327,9 +544,22 @@ export function LeagueLeadersPanel({ data }: { data: PlayerLeadersPayload | null
 
   const m = data.methods;
   const block = (data as PlayerLeadersWithScores).standard_scores ?? null;
+  const windows = Array.isArray(data.windows) ? data.windows : [];
+  // A window the file does not have (or schema 1) is the whole season.
+  const win = windowKey === 'season' ? null : (windows.find((w) => w.games === windowKey) ?? null);
+  const hasViews = !!data.players && data.cards.some((c) => c.views && !Array.isArray(c.views));
+  // Filters exist only where the file has the views behind them.
+  const confKey = hasViews ? conf : 'all';
+  const groupKey = hasViews ? group : 'all';
+  const gamesOptions: { key: LeaderWindowKey; label: string }[] = [
+    { key: 'season', label: 'All season' },
+    ...windows.map((w) => ({ key: w.games as LeaderWindowKey, label: `Last ${w.games}` })),
+  ];
+  const keyOf = (c: LeaderCard) => `${c.key}-${position}-${win ? win.games : 'season'}-${confKey}-${groupKey}`;
+
   return (
-    <section data-testid="league-leaders" aria-labelledby="league-leaders-title" className="space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+    <section id="leaders" data-testid="league-leaders" aria-labelledby="league-leaders-title" className="space-y-4">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
         <div>
           <h2 id="league-leaders-title" className="text-xl font-black text-white">
             League Leaders <span className="text-sm font-semibold text-slate-400">{data.season}</span>
@@ -338,34 +568,73 @@ export function LeagueLeadersPanel({ data }: { data: PlayerLeadersPayload | null
             Qualified players only. Each card&rsquo;s minimum scales with team games played.
           </p>
         </div>
-        <div role="group" aria-label="Filter leaders by position" className="flex gap-1">
-          {data.position_filters.map((p) => (
-            <button
-              key={p.key}
-              type="button"
-              aria-pressed={position === p.key}
-              data-testid={`leader-filter-${p.key}`}
-              onClick={() => setPosition(p.key)}
-              className={`px-3 py-1 rounded-full text-xs font-semibold border ${
-                position === p.key
-                  ? 'bg-orange-500/20 text-orange-300 border-orange-500/40'
-                  : 'text-slate-300 border-slate-700 hover:border-slate-500'
-              }`}
-            >
-              {p.label}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {windows.length > 0 && (
+            <FilterGroup
+              label="Games"
+              ariaLabel="Games window for the leaders"
+              testPrefix="leader-window"
+              options={gamesOptions}
+              value={win ? (win.games as LeaderWindowKey) : 'season'}
+              onChange={onWindowChange}
+            />
+          )}
+          {hasViews && (
+            <>
+              <FilterGroup
+                label="Conference"
+                ariaLabel="Filter leaders by conference"
+                testPrefix="leader-conf"
+                options={data.filters?.conference ?? DEFAULT_CONFERENCES}
+                value={confKey}
+                onChange={setConf}
+              />
+              <FilterGroup
+                label="Players"
+                ariaLabel="Filter leaders by player group"
+                testPrefix="leader-players"
+                options={data.filters?.players ?? DEFAULT_PLAYER_GROUPS}
+                value={groupKey}
+                onChange={setGroup}
+              />
+            </>
+          )}
+          <FilterGroup
+            label="Position"
+            ariaLabel="Filter leaders by position"
+            testPrefix="leader-filter"
+            options={data.position_filters}
+            value={position}
+            onChange={setPosition}
+          />
         </div>
       </div>
+      {win && win.status === 'waiting' && (
+        <p data-testid="leader-window-waiting" className="text-xs text-slate-300">
+          <span className="font-semibold">Last {win.games} games:</span> Opens after{' '}
+          {win.opens_after_league_games.toLocaleString('en-US')} league games ({win.league_games.toLocaleString('en-US')}{' '}
+          played so far). Every card shows the whole season until then.
+        </p>
+      )}
       <p className="text-[11px] text-slate-400">{m.position_note}</p>
       {block && view !== 'raw' && (
         <p data-testid="leader-percentile-note" className="text-[11px] text-slate-400">
           The small figure beside a value is its{' '}
-          {view === 'z'
-            ? `z-score among players at the same position (G, F or C), ${block.season}`
-            : positionHeaderLabel(block.season).replace(/^P/, 'p')}
-          ; open it for the {view === 'z' ? 'percentile' : 'z-score'}, the league line and the sample. Grey values marked
-          &ldquo;early read&rdquo; are not stable enough to rank yet.{' '}
+          {win && win.status === 'open' ? (
+            <>
+              {view === 'z' ? 'z-score' : 'percentile'} among players at the same position (G, F or C) over the last{' '}
+              {win.games} games; open it for the {view === 'z' ? 'percentile' : 'league line'} and the sample. Cards
+              marked &ldquo;All season only&rdquo; use the whole {block.season} season.
+            </>
+          ) : (
+            <>
+              {view === 'z'
+                ? `z-score among players at the same position (G, F or C), ${block.season}`
+                : positionHeaderLabel(block.season).replace(/^P/, 'p')}
+              ; open it for the {view === 'z' ? 'percentile' : 'z-score'}, the league line and the sample.
+            </>
+          )}{' '}
+          Grey values marked &ldquo;early read&rdquo; are not stable enough to rank yet.{' '}
           <Link
             href="/players/leaders/methodology#standard-scores"
             className="text-orange-400 hover:text-orange-300 underline underline-offset-2"
@@ -389,7 +658,14 @@ export function LeagueLeadersPanel({ data }: { data: PlayerLeadersPayload | null
             <h3 className="text-xs font-bold text-slate-400">{g.label}</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
               {cards.map((c) => (
-                <LeaderCardView key={`${c.key}-${position}`} card={c} position={position} block={block} view={view} />
+                <LeaderCardView
+                  key={keyOf(c)}
+                  card={c}
+                  slice={cardSlice(data, c, win, confKey, groupKey, position)}
+                  block={block}
+                  view={view}
+                  windowMethods={data.methods?.windows ?? null}
+                />
               ))}
             </div>
           </div>
@@ -447,4 +723,32 @@ export function LeagueLeadersPanel({ data }: { data: PlayerLeadersPayload | null
       </details>
     </section>
   );
+}
+
+/** The panel with its game window in ?window= (needs a Suspense boundary on the page). */
+export function LeagueLeadersPanel({ data }: { data: PlayerLeadersPayload | null }) {
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const pathname = usePathname();
+  const qs = searchParams?.toString() ?? '';
+  const [windowKey, setWindowKey] = useState<LeaderWindowKey>(() => parseLeaderWindow(searchParams?.get('window')));
+  // Follow the URL when it changes from outside (back / forward).
+  useEffect(() => {
+    setWindowKey(parseLeaderWindow(new URLSearchParams(qs).get('window')));
+  }, [qs]);
+  const onWindowChange = (k: LeaderWindowKey) => {
+    setWindowKey(k);
+    const params = new URLSearchParams(qs);
+    if (k === 'season') params.delete('window');
+    else params.set('window', String(k));
+    const next = params.toString();
+    router.replace(next ? `${pathname}?${next}` : pathname, { scroll: false });
+  };
+  return <LeagueLeadersBody data={data} windowKey={windowKey} onWindowChange={onWindowChange} />;
+}
+
+/** The server-rendered stand-in (Suspense fallback): All season, the window kept locally. */
+export function LeagueLeadersPanelStatic({ data }: { data: PlayerLeadersPayload | null }) {
+  const [windowKey, setWindowKey] = useState<LeaderWindowKey>('season');
+  return <LeagueLeadersBody data={data} windowKey={windowKey} onWindowChange={setWindowKey} />;
 }

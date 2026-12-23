@@ -529,20 +529,28 @@ if (!dir.exists(WEB_MEDIA_DIR)) dir.create(WEB_MEDIA_DIR, recursive = TRUE)
   as.character(grep(">>> \\[CAP-SHEET-FAILED\\]", .pw_run_window(log_lines), value = TRUE))
 }
 
-# ISOLATED BOARD FAILURES: the same rule for the Hot Players and Change boards.
-# Each board's stage logs its own marker and leaves its last good file.
-# `parts` and `check` repeat the builders' HP_BOARD_PARTS / CB_BOARD_PARTS and
-# cb_is_board (a Change board also has date_display and no Hot Players boards);
-# tests/test_change_board.R keeps them in step. check = NULL: parts only.
+# SKIPPED LEAGUE LEADERS GAME WINDOWS (ruling R12): the leaders stage writes
+# player_leaders.json without its Last 5/9/18 game windows and logs
+# ">>> [LEADERS] game windows skipped: <msg>". D lists that line as isolated and
+# names it in its summary, and never fails on it (not even with
+# fail_on_warnings): the season cards are published as usual.
+.pw_scan_leaders_windows_skipped <- function(log_lines) {
+  as.character(grep(">>> \\[LEADERS\\] game windows skipped:", .pw_run_window(log_lines), value = TRUE))
+}
+
+# ISOLATED BOARD FAILURES: the same rule as the cap sheet, for the Change board.
+# Its stage logs its own marker and leaves its last good file.
+# `parts` and `check` repeat the builder's CB_BOARD_PARTS and cb_is_board (a Change
+# board also has date_display and no `boards`); tests/test_change_board.R keeps them
+# in step. check = NULL: parts only. (The Hot Players board was retired into the
+# League Leaders windows; its marker and file are no longer read.)
 .PW_BOARDS <- list(
-  list(file = "hot_players.json",  marker = "HOT-PLAYERS-FAILED",  label = "Hot Players",  parts = c("windows", "boards"), check = NULL),
   list(file = "change_board.json", marker = "CHANGE-BOARD-FAILED", label = "Change board", parts = c("windows", "rules"),
        check = function(j) is.character(j$date_display) && length(j$date_display) == 1L && is.null(j$boards)))
 
 .pw_scan_board_failures <- function(log_lines, marker) {
   as.character(grep(sprintf(">>> \\[%s\\]", marker), .pw_run_window(log_lines), value = TRUE))
 }
-.pw_scan_hot_players_failures <- function(log_lines) .pw_scan_board_failures(log_lines, "HOT-PLAYERS-FAILED")
 
 # A kept board is exempt only while it is this season's board; D then reports how
 # many days old it is (never fatal). A kept board from another season is also exempt
@@ -561,8 +569,6 @@ if (!dir.exists(WEB_MEDIA_DIR)) dir.create(WEB_MEDIA_DIR, recursive = TRUE)
   list(ok = readable && identical(j$season, want), readable = readable, season = if (is.character(j$season)) j$season[1] else "none", want = want,
        days = if (is.na(t)) NA_integer_ else as.integer(floor(difftime(now, t, units = "days"))))
 }
-.pw_hot_players_kept <- function(web_data_dir = WEB_DATA_DIR, season = CURRENT_SEASON, now = Sys.time())
-  .pw_board_kept("hot_players.json", .PW_BOARDS[[1]]$parts, web_data_dir, season, now)
 
 # One board's failure state for D: hits (marker lines), k (kept file), stale (another
 # season's), bad (no readable board: D fails), old (kept board past the warn days).
@@ -587,9 +593,10 @@ if (!dir.exists(WEB_MEDIA_DIR)) dir.create(WEB_MEDIA_DIR, recursive = TRUE)
   warns <- .scan_stage_warnings(log_lines)
   rot <- .scan_rotation_failures(log_lines)
   cap <- .pw_scan_cap_sheet_failures(log_lines)
+  lws <- .pw_scan_leaders_windows_skipped(log_lines)
   bs <- lapply(.PW_BOARDS, .pw_board_state, log_lines = log_lines, web_data_dir = web_data_dir, season = season, now = now)
   any_bad <- any(vapply(bs, function(x) x$bad, logical(1)))   # a failed board with nothing readable to keep: D fails
-  isolated <- c(rot, cap, unlist(lapply(bs, function(x) if (!x$bad) x$hits)))
+  isolated <- c(rot, cap, lws, unlist(lapply(bs, function(x) if (!x$bad) x$hits)))
   board_detail <- unlist(lapply(bs, function(x) { f <- x$b$file; c(
     if (x$bad) paste0("    [BLOCK]    ", x$hits, sprintf(" (no readable %s to keep)", f)),
     # Owner, 2026-12-21 ("Only alert"): a kept board from another season warns and never blocks.
@@ -609,10 +616,11 @@ if (!dir.exists(WEB_MEDIA_DIR)) dir.create(WEB_MEDIA_DIR, recursive = TRUE)
                   else "    no stage [WARN]/[FAIL] lines since the last run-start banner",
                   if (length(isolated)) paste0("    [ISOLATED, never fatal] ", isolated),
                   board_detail),
-       summary = sprintf("%d stage warning(s) surfaced%s%s%s%s", length(warns),
+       summary = sprintf("%d stage warning(s) surfaced%s%s%s%s%s", length(warns),
                          if (fail_on_warnings) " (fatal)" else " (reported, non-fatal)",
                          if (length(rot)) sprintf("; %d isolated rotation failure(s) (never fatal)", length(rot)) else "",
                          if (length(cap)) "; cap sheet FAILED, last good file kept (never fatal)" else "",
+                         if (length(lws)) "; League Leaders game windows skipped (never fatal)" else "",
                          board_summary))
 }
 
