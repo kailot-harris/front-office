@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910816",
-  "generated_at": "2026-12-22T14:26:45Z",
+  "generated_at": "2026-12-23T14:25:15Z",
   "data": {
     "projection_basis": "primary_ensemble",
     "predicted_margin": 5.75,
-    "predicted_home_win_prob": 0.6851,
-    "sigma_game": 11.9271,
+    "predicted_home_win_prob": 0.6852,
+    "sigma_game": 11.9248,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -23,8 +23,8 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": 0.82,
-        "detail": "20% Shot/Fatigue blend (MEM -2.77 vs CHI -6.89)"
+        "points": 0.83,
+        "detail": "20% Shot/Fatigue blend (MEM -2.69 vs CHI -6.82)"
       },
       {
         "key": "embeddings",
@@ -43,12 +43,6 @@
         "label": "Schedule & travel",
         "points": -0.11,
         "detail": "CHI fatigue 2.04 minus MEM fatigue 2.15"
-      },
-      {
-        "key": "rounding",
-        "label": "Component rounding",
-        "points": 0.01,
-        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,
@@ -70,24 +64,24 @@
           "label": "18-Game True Shooting Diff",
           "feature_value": -0.0172,
           "z_score": -0.5124,
-          "shap_log_odds": -0.22901,
-          "shap_prob_approx": -0.057
+          "shap_log_odds": -0.22746,
+          "shap_prob_approx": -0.0566
         },
         {
           "feature": "diff_roll_dreb",
           "label": "18-Game Defensive Rebound Diff",
           "feature_value": 0.9444,
           "z_score": 0.3093,
-          "shap_log_odds": 0.09258,
-          "shap_prob_approx": 0.0227
+          "shap_log_odds": 0.09413,
+          "shap_prob_approx": 0.0231
         },
         {
           "feature": "diff_roll_tovp",
           "label": "18-Game Turnover Rate Diff",
-          "feature_value": 0.0083,
-          "z_score": 0.4515,
-          "shap_log_odds": -0.06243,
-          "shap_prob_approx": -0.0154
+          "feature_value": 0.0087,
+          "z_score": 0.4724,
+          "shap_log_odds": -0.06554,
+          "shap_prob_approx": -0.0162
         },
         {
           "feature": "diff_roll_oreb",

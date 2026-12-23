@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "game_id": "401910716",
-  "generated_at": "2026-12-22T14:26:45Z",
+  "generated_at": "2026-12-23T14:25:15Z",
   "data": {
     "projection_basis": "primary_ensemble",
     "predicted_margin": 4.02,
@@ -24,7 +24,7 @@
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": -1.37,
-        "detail": "20% Shot/Fatigue blend (UTA -12.60 vs SAC -5.77)"
+        "detail": "20% Shot/Fatigue blend (UTA -12.59 vs SAC -5.76)"
       },
       {
         "key": "embeddings",
@@ -62,24 +62,24 @@
       "away_prior_games_n": 28,
       "home_prior_games_n": 30,
       "base_value_log_odds": 0.23286,
-      "total_log_odds": 0.90033,
-      "predicted_home_win_prob": 0.711,
+      "total_log_odds": 0.87833,
+      "predicted_home_win_prob": 0.7065,
       "factors": [
         {
           "feature": "diff_roll_ts",
           "label": "18-Game True Shooting Diff",
           "feature_value": 0.0522,
           "z_score": 1.6179,
-          "shap_log_odds": 0.6761,
-          "shap_prob_approx": 0.1548
+          "shap_log_odds": 0.67475,
+          "shap_prob_approx": 0.1546
         },
         {
           "feature": "diff_roll_tovp",
           "label": "18-Game Turnover Rate Diff",
-          "feature_value": 0.0138,
-          "z_score": 0.7572,
-          "shap_log_odds": -0.14893,
-          "shap_prob_approx": -0.037
+          "feature_value": 0.0134,
+          "z_score": 0.7328,
+          "shap_log_odds": -0.16065,
+          "shap_prob_approx": -0.0399
         },
         {
           "feature": "diff_roll_dreb",
@@ -110,8 +110,8 @@
           "label": "18-Game Assists Diff",
           "feature_value": 4.1667,
           "z_score": 1.2642,
-          "shap_log_odds": -0.04088,
-          "shap_prob_approx": -0.0101
+          "shap_log_odds": -0.0498,
+          "shap_prob_approx": -0.0123
         },
         {
           "feature": "diff_roll_oreb",

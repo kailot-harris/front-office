@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910471",
-  "generated_at": "2026-12-22T14:26:45Z",
+  "generated_at": "2026-12-23T14:25:15Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 0.14,
-    "predicted_home_win_prob": 0.5047,
-    "sigma_game": 11.8201,
+    "predicted_margin": 0.13,
+    "predicted_home_win_prob": 0.5044,
+    "sigma_game": 11.8189,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -23,8 +23,8 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": -0.59,
-        "detail": "20% Shot/Fatigue blend (MIL -5.73 vs MEM -2.77)"
+        "points": -0.6,
+        "detail": "20% Shot/Fatigue blend (MIL -5.71 vs MEM -2.69)"
       },
       {
         "key": "embeddings",
@@ -68,10 +68,10 @@
         {
           "feature": "diff_roll_tovp",
           "label": "18-Game Turnover Rate Diff",
-          "feature_value": -0.0116,
-          "z_score": -0.6564,
-          "shap_log_odds": 0.17296,
-          "shap_prob_approx": 0.0421
+          "feature_value": -0.012,
+          "z_score": -0.6773,
+          "shap_log_odds": 0.17309,
+          "shap_prob_approx": 0.0422
         },
         {
           "feature": "diff_roll_pts",
@@ -86,7 +86,7 @@
           "label": "18-Game Defensive Rebound Diff",
           "feature_value": -0.4444,
           "z_score": -0.1457,
-          "shap_log_odds": -0.03608,
+          "shap_log_odds": -0.03613,
           "shap_prob_approx": -0.0089
         },
         {
@@ -102,7 +102,7 @@
           "label": "18-Game Offensive Rebound Diff",
           "feature_value": -0.8333,
           "z_score": -0.3609,
-          "shap_log_odds": -0.03557,
+          "shap_log_odds": -0.03561,
           "shap_prob_approx": -0.0088
         },
         {
@@ -166,7 +166,7 @@
           "label": "18-Game eFG% Diff",
           "feature_value": 0.0011,
           "z_score": 0.0473,
-          "shap_log_odds": 0.00171,
+          "shap_log_odds": 0.00166,
           "shap_prob_approx": 0.0004
         }
       ]

@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910517",
-  "generated_at": "2026-12-23T07:23:24Z",
+  "generated_at": "2026-12-23T14:25:15Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 7.47,
-    "predicted_home_win_prob": 0.7297,
-    "sigma_game": 12.2091,
+    "predicted_margin": 7.59,
+    "predicted_home_win_prob": 0.7327,
+    "sigma_game": 12.2245,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -23,8 +23,8 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": 1.82,
-        "detail": "20% Shot/Fatigue blend (TOR +4.48 vs CHA -4.64)"
+        "points": 1.94,
+        "detail": "20% Shot/Fatigue blend (TOR +5.10 vs CHA -4.62)"
       },
       {
         "key": "embeddings",
@@ -68,8 +68,8 @@
         {
           "feature": "diff_roll_tovp",
           "label": "18-Game Turnover Rate Diff",
-          "feature_value": -0.0327,
-          "z_score": -1.8326,
+          "feature_value": -0.0328,
+          "z_score": -1.8357,
           "shap_log_odds": 0.45523,
           "shap_prob_approx": 0.1076
         },
@@ -100,8 +100,8 @@
         {
           "feature": "diff_roll_ts",
           "label": "18-Game True Shooting Diff",
-          "feature_value": -0.0088,
-          "z_score": -0.2543,
+          "feature_value": -0.0091,
+          "z_score": -0.2634,
           "shap_log_odds": -0.08836,
           "shap_prob_approx": -0.0219
         },
@@ -140,8 +140,8 @@
         {
           "feature": "diff_roll_efg",
           "label": "18-Game eFG% Diff",
-          "feature_value": -0.0108,
-          "z_score": -0.2977,
+          "feature_value": -0.0111,
+          "z_score": -0.3064,
           "shap_log_odds": -0.03543,
           "shap_prob_approx": -0.0088
         },

@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910940",
-  "generated_at": "2026-12-22T14:26:45Z",
+  "generated_at": "2026-12-23T14:25:15Z",
   "data": {
     "projection_basis": "primary_ensemble",
     "predicted_margin": 4.3,
     "predicted_home_win_prob": 0.6419,
-    "sigma_game": 11.8318,
+    "sigma_game": 11.8313,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -24,7 +24,7 @@
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
         "points": 0.37,
-        "detail": "20% Shot/Fatigue blend (MIA +1.44 vs ORL -0.39)"
+        "detail": "20% Shot/Fatigue blend (MIA +1.46 vs ORL -0.37)"
       },
       {
         "key": "embeddings",
@@ -64,24 +64,24 @@
           "label": "18-Game True Shooting Diff",
           "feature_value": 0.0156,
           "z_score": 0.4937,
-          "shap_log_odds": 0.23037,
+          "shap_log_odds": 0.23011,
           "shap_prob_approx": 0.0558
         },
         {
           "feature": "diff_roll_tovp",
           "label": "18-Game Turnover Rate Diff",
-          "feature_value": -0.0083,
-          "z_score": -0.4725,
-          "shap_log_odds": 0.16364,
-          "shap_prob_approx": 0.0399
+          "feature_value": -0.0087,
+          "z_score": -0.4962,
+          "shap_log_odds": 0.16403,
+          "shap_prob_approx": 0.04
         },
         {
           "feature": "diff_roll_dreb",
           "label": "18-Game Defensive Rebound Diff",
           "feature_value": -1.1111,
           "z_score": -0.3642,
-          "shap_log_odds": -0.11742,
-          "shap_prob_approx": -0.0291
+          "shap_log_odds": -0.11769,
+          "shap_prob_approx": -0.0292
         },
         {
           "feature": "diff_roll_pts",
@@ -96,7 +96,7 @@
           "label": "Schedule Fatigue Index Diff",
           "feature_value": 0.5,
           "z_score": 0.4929,
-          "shap_log_odds": -0.05254,
+          "shap_log_odds": -0.0524,
           "shap_prob_approx": -0.013
         },
         {
