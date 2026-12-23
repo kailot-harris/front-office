@@ -113,6 +113,15 @@ test.describe('Redirects and navigation', () => {
     await page.waitForURL('**/?tab=table');
     expect(page.url()).toContain('/?tab=table');
   });
+
+  // Hot Players folded into the League Leaders panel; the old address must still land there.
+  test('/hot-players lands on /players with the 9-game window', async ({ page }) => {
+    await page.goto('/hot-players');
+    await page.waitForURL((url) => /\/players\/?$/.test(url.pathname) && url.searchParams.get('window') === '9');
+    expect(new URL(page.url()).pathname).toMatch(/\/players\/?$/);
+    expect(new URL(page.url()).searchParams.get('window')).toBe('9');
+    await expect(page.getByTestId('league-leaders')).toBeVisible();
+  });
 });
 
 /**

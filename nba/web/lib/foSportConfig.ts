@@ -34,7 +34,6 @@ export const SPORT_CONFIG: HubConfig = {
     ]),
     hub('players', 'players', [
       { label: 'Ratings', href: '/players' },
-      { label: 'Hot Players', href: '/hot-players' },
       { label: 'Change', href: '/change' },
       { label: 'Play Style', href: '/player-dna' },
       { label: 'Clutch', href: '/clutch' },

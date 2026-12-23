@@ -27,6 +27,81 @@ export interface LeaderRow {
   team_games_played: number;
 }
 
+/** Window options: the whole season, or a team-agnostic last 5 / 9 / 18 games. */
+export type LeaderWindowKey = 'season' | 5 | 9 | 18;
+export type LeaderConferenceKey = 'all' | 'East' | 'West';
+export type LeaderPlayerGroupKey = 'all' | 'rookies';
+
+/**
+ * One row of a view, an array in this order (PL_VIEW_ROW_FIELDS in R/leaders_filters.R).
+ * `p` indexes PlayerLeadersPayload.players.rows; rank is null on an unranked card.
+ */
+export const PL_VIEW_ROW_FIELDS = [
+  'p', 'rank', 'value', 'sample', 'required',
+  'percentile_position', 'z_position', 'percentile_league', 'z_league',
+] as const;
+export type LeaderViewRow = [
+  p: number,
+  rank: number | null,
+  value: number,
+  sample: number,
+  required: number,
+  percentile_position: number | null,
+  z_position: number | null,
+  percentile_league: number | null,
+  z_league: number | null,
+];
+
+/** A conference x player-group x position slice of a card; `count` is the qualifier count. */
+export interface LeaderView {
+  count: number;
+  rows: LeaderViewRow[];
+}
+
+/** View key: "<conference>.<group>.<position>", e.g. "East.rookies.G". */
+export type LeaderViewKey = `${LeaderConferenceKey}.${LeaderPlayerGroupKey}.${LeaderPositionKey}`;
+
+/** A stat's slice of one window. Hidden cards have no views (treat a missing view as zero rows). */
+export interface LeaderWindowCard {
+  key: string;
+  reliability_status?: 'ranked' | 'early_read' | 'hidden' | 'pending_335' | null;
+  reliability?: number | null;
+  note?: string | null;
+  views?: Partial<Record<LeaderViewKey, LeaderView>>;
+  /**
+   * The window's z scale (the game-window reliability study's `scales`). The panel shows
+   * a window z, and the league z, only when this is present.
+   */
+  z_type?: 'plain' | 'log' | 'sqrt' | 'logit' | 'normal_score' | null;
+}
+
+export interface LeaderWindow {
+  games: 5 | 9 | 18;
+  /** Waiting windows (too few league games yet) carry no cards. */
+  status: 'open' | 'waiting';
+  league_games: number;
+  opens_after_league_games: number;
+  through_date: string | null;
+  /** Keyed by stat key. */
+  cards?: Record<string, LeaderWindowCard>;
+}
+
+export interface LeaderFilterOption<K extends string = string> {
+  key: K;
+  label: string;
+}
+
+/** Player table: rows are arrays in `fields` order (player_id, player, team, position, position_group, conference, rookie). */
+export interface LeaderPlayerTable {
+  fields: string[];
+  rows: (string | boolean | null)[][];
+}
+
+export interface LeaderRecentGames {
+  fields: string[];
+  rows: (string | number | null)[][];
+}
+
 export interface LeaderCard {
   key: string;
   label: string;
@@ -62,6 +137,8 @@ export interface LeaderCard {
   reliability_status?: 'ranked' | 'early_read' | 'hidden' | 'pending_335' | null;
   reliability_note?: string | null;
   leaders: Record<LeaderPositionKey, LeaderRow[]>;
+  /** Schema 2: all 24 conference x group x position views of the season card. */
+  views?: Partial<Record<LeaderViewKey, LeaderView>>;
 }
 
 export interface LeaderMinimum {
@@ -74,6 +151,25 @@ export interface LeaderMinimum {
   rule?: 'share_of_team_games' | 'scaled_full_season';
   minimum_minutes_full_season?: number | null;
   minimum_minutes_constant?: string | null;
+}
+
+/**
+ * methods.windows: the Last 5 / 9 / 18 games rules, every figure from the R build's
+ * constants and the game-window reliability file (no number typed in the web code).
+ */
+export interface LeaderWindowMethods {
+  games: number[];
+  min_minutes_per_game: number;
+  active_days: number;
+  opens_after_league_games: number;
+  qualifying_text: string;
+  opens_text: string;
+  description: string;
+  study: string;
+  ranked_bar?: number;
+  early_read_bar?: number;
+  /** The game-window study's early-read reason, used when a window card has no note. */
+  early_read_text?: string;
 }
 
 export interface LeaderMethods {
@@ -91,6 +187,8 @@ export interface LeaderMethods {
   games_share_pct?: number;
   minimums: LeaderMinimum[];
   nulls: string;
+  /** Schema 2: the game windows' rules (absent in older files). */
+  windows?: LeaderWindowMethods;
 }
 
 export interface PlayerLeadersPayload {
@@ -109,4 +207,15 @@ export interface PlayerLeadersPayload {
     team_games: Record<string, (string | number)[]>;
     players: Record<string, (string | number | null)[]>;
   };
+  // Schema 2 (leaders windows); all optional so a schema-1 file still type-checks.
+  players?: LeaderPlayerTable;
+  team_conferences?: Record<string, 'East' | 'West'>;
+  filters?: {
+    position: LeaderFilterOption<LeaderPositionKey>[];
+    conference: LeaderFilterOption<LeaderConferenceKey>[];
+    players: LeaderFilterOption<LeaderPlayerGroupKey>[];
+  };
+  default_window?: LeaderWindowKey;
+  windows?: LeaderWindow[];
+  recent_games?: LeaderRecentGames;
 }

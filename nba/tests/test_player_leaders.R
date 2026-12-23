@@ -344,6 +344,14 @@ ok("success: team games played counted once per team", all(unlist(out$season_tot
 r_again <- refresh_live_results(dates = character(0), payload_path = mp, fetcher = scores,
                                 summary_fetcher = function(id) stop("must not be called"), today = as.Date("2026-11-24"))
 ok("re-run: up to date, nothing fetched", r_again$leaders$status == "up_to_date")
+ok("log line names the windows outcome (skipped_old_schema / skipped_error nights show up)",
+   exists(".rlr_leaders_log_line") &&
+     identical(.rlr_leaders_log_line(list(status = "updated", n_games = 2L, file = "x/player_leaders.json", windows = "skipped_error")),
+               "League leaders: updated (2 game(s) added), rewrote player_leaders.json; windows skipped_error") &&
+     identical(.rlr_leaders_log_line(list(status = "up_to_date", n_games = 0L, file = NULL)),
+               "League leaders: up_to_date (0 game(s) added)") &&
+     grepl("windows skipped_old_schema$", .rlr_leaders_log_line(list(status = "updated", n_games = 1L, file = "p.json",
+                                                                       windows = "skipped_old_schema"))))
 ok("no leaders file -> nothing to patch", refresh_live_results(dates = character(0), payload_path = mp,
    leaders_path = file.path(d, "absent.json"), today = as.Date("2026-11-24"))$leaders$status == "no_file")
 
@@ -351,6 +359,36 @@ ok("no leaders file -> nothing to patch", refresh_live_results(dates = character
 txt <- ple$pl_json_text(out)
 ok("no betting terms in the payload",
    !grepl("\\b(lines?|spreads?|picks?|props?|wagers?|edges?|bets?|betting|sportsbook|moneyline|parlay)\\b", txt, ignore.case = TRUE))
+
+# ---------------------------------------------------------------------------
+cat("9. methods.windows: the game windows' qualifying rules (leaders windows Task 7)\n")
+mw <- ple$pl_methods()$windows
+ok("methods.windows: values come from the HP_* constants",
+   is.list(mw) && identical(mw$min_minutes_per_game, ple$HP_MIN_MPG) && identical(mw$active_days, ple$HP_ACTIVE_DAYS) &&
+     identical(mw$opens_after_league_games, ple$HP_MIN_LEAGUE_GAMES) && identical(mw$games, ple$HP_WINDOWS))
+ok("methods.windows: the rule text names 15 minutes, 14 days and 150 league games",
+   grepl(sprintf("%s+ minutes a game", format(ple$HP_MIN_MPG)), mw$qualifying_text, fixed = TRUE) &&
+     grepl(sprintf("in the last %d days", ple$HP_ACTIVE_DAYS), mw$qualifying_text, fixed = TRUE) &&
+     grepl(sprintf("after %d league games", ple$HP_MIN_LEAGUE_GAMES), mw$opens_text, fixed = TRUE))
+ok("methods.windows: says the windows describe games already played",
+   grepl("games already played", mw$description, fixed = TRUE))
+ok("methods.windows: no forecasting words",
+   !grepl("predict|hot|trend|forecast", paste(unlist(mw), collapse = " "), ignore.case = TRUE))
+ok("methods.windows: no early-read text without the reliability file's bars", is.null(mw$early_read_text))
+ok("methods.windows: the description names the HP_WINDOWS sizes",
+   grepl(sprintf("The Last %s games options", ple$pl_join_and(ple$HP_WINDOWS)), mw$description, fixed = TRUE))
+mw7 <- ple$pl_window_methods(windows = c(3L, 7L, 12L, 20L))
+ok("methods.windows: the description follows the window sizes passed in",
+   grepl("The Last 3, 7, 12 and 20 games options", mw7$description, fixed = TRUE) &&
+     !grepl("5, 9 and 18", mw7$description, fixed = TRUE) && identical(mw7$games, c(3L, 7L, 12L, 20L)))
+ok("pl_join_and: one and two items", identical(ple$pl_join_and(9L), "9") && identical(ple$pl_join_and(c(5L, 9L)), "5 and 9"))
+bars <- list(ranked = 0.7, early_read = 0.5)
+mwb <- ple$pl_methods(list(bars = bars))$windows
+ok("methods.windows: early_read_text and bars from the reliability file",
+   identical(mwb$ranked_bar, 0.7) && identical(mwb$early_read_bar, 0.5) &&
+     grepl("0.50", mwb$early_read_text, fixed = TRUE) && grepl("0.70", mwb$early_read_text, fixed = TRUE))
+ok("methods.windows: early_read_text changes with the file's bars",
+   grepl("0.60", ple$pl_methods(list(bars = list(ranked = 0.8, early_read = 0.6)))$windows$early_read_text, fixed = TRUE))
 
 cat(sprintf("\n%d passed, %d failed\n", passes, failures))
 if (failures > 0L) quit(status = 1L)

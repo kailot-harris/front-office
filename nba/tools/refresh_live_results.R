@@ -529,6 +529,15 @@ refresh_live_results <- function(dates = NULL,
                payload$matchups)
 }
 
+# The run log's league-leaders line. `windows` (pl_refresh_leaders(): updated,
+# skipped_old_schema or skipped_error) is named whenever the file was rewritten,
+# so a night without game windows shows up in the log.
+.rlr_leaders_log_line <- function(leaders) {
+  sprintf("League leaders: %s (%d game(s) added)%s%s", leaders$status, as.integer(leaders$n_games %||% 0L),
+          if (is.null(leaders$file)) "" else sprintf(", rewrote %s", basename(leaders$file)),
+          if (is.null(leaders$windows)) "" else sprintf("; windows %s", leaders$windows))
+}
+
 # Entry point for the scheduled workflow.
 local({
   argv <- commandArgs(trailingOnly = FALSE)
@@ -558,10 +567,7 @@ local({
     cat(sprintf("Files rewritten: %s\n", basename(res$file)))
   }
   cat(sprintf("Landing digest: %s\n", if (is.null(res$digest)) "unchanged" else "rewritten"))
-  if (!is.null(res$leaders)) {
-    cat(sprintf("League leaders: %s (%d game(s) added)%s\n", res$leaders$status, res$leaders$n_games,
-                if (is.null(res$leaders$file)) "" else sprintf(", rewrote %s", basename(res$leaders$file))))
-  }
+  if (!is.null(res$leaders)) cat(.rlr_leaders_log_line(res$leaders), "\n", sep = "")
   if (!is.null(res$game_details)) {
     cat(sprintf("Game details: %s (%d updated, %d failed)\n",
                 res$game_details$status,

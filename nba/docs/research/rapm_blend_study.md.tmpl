@@ -1,0 +1,75 @@
+# Blend 2026-27 RAPM into the ensemble gradually (NBA_analytics#261)
+
+Skill: {{settings.skill|str}}. Source commit: {{audit.source_commit|str}}. Rules commit: {{audit.rules_commit|str}}. Script: `tools/rapm_blend_study.R`.
+Base: `main`.
+Rules: `docs/research/rapm_blend_rules.md` / `docs/research/rapm_blend_rules.json` (Amendment {{settings.n_amendment|int}} recorded).
+Research only: nothing here changes `rapm_engine.R`, the pipeline, or any site page.
+
+## Answer
+
+Over {{settings.n_games|int}} pre-game logged 2026-27 games ({{settings.n_week_blocks|int}} week blocks; interval optimistic under {{settings.n_hc_target|int}} blocks; {{settings.n_neutral_site|int}} of {{settings.n_games|int}} neutral-site), walk-forward prior-informed ridge RAPM achieved log-loss {{primary.ridge_log_loss|f4}} versus {{primary.baseline_log_loss|f4}} for last-season-only RAPM, a difference of {{primary.log_loss_diff|f4}} ({{settings.ci_level|int}}% week-block bootstrap interval {{primary.log_loss_ci_lo|f4}} to {{primary.log_loss_ci_hi|f4}}; {{settings.n_week_blocks|int}} week blocks, optimistic; half-width detectable size {{primary.detectable_size_halfwidth|f4}}, {{settings.mde_power_pct|int}}%-power MDE {{primary.detectable_size_ll|f4}}). Verdict: **{{primary.verdict|str}}**. Correct game picks were {{primary.ridge_correct|int}} of {{settings.n_games|int}} for prior-informed ridge versus {{primary.baseline_correct|int}} of {{settings.n_games|int}} for baseline.
+
+## Question
+
+- **Question:** Does gradually blending this season's possession data into last season's player RAPM ratings improve 2026-27 NBA game forecasts over using last season's ratings alone?
+- **Unit:** Game.
+- **Population:** 2026-27 NBA regular-season games with pre-game logged forecasts in `cache/prediction_accuracy_log.rds`.
+- **Primary comparison:** Prior-informed ridge RAPM (shrunk toward 2025-26 prior with `RAPM_LAMBDA = {{settings.lambda|int}}`, sum-to-zero gauge preserved, rookies shrunk toward {{settings.zero|int}}) vs baseline 2025-26 RAPM.
+- **Secondary comparisons:** ({{settings.n_amendment|int}}) Season-share mix (`s * current + (1 - s) * prior`, `s = n_games / {{settings.total_season_games|int}}`) vs baseline; ({{settings.n_secondary|int}}) exploratory in-sample re-check of the {{settings.w0_pct|int}}% ensemble weight on the winning variant (`{{secondary.winning_variant|str}}`).
+- **Smallest difference that matters:** {{settings.smallest_diff_ll|f4}} log-loss ({{settings.smallest_diff_brier|f4}} Brier).
+- **Blocks & checks:** `week_block` (ISO week, {{settings.n_boot|int}} block-bootstrap resamples); `repro_logged_comp_rapm`, `gauge_constraint`, `lookahead_guard`, `second_derivation`.
+- **Rehearsal:** Synthetic possession and schedule data in `tests/test_rapm_blend_lookahead.R`.
+
+## Data
+
+On-disk caches only (`nba_possessions_2026.rds`, `nba_possessions_2027.rds`, `prediction_accuracy_log.rds`, `rapm_ratings.rds`, `matchups_schedule_2027.rds`, `ensemble_team_ratings.rds`). `nba_possessions_2026.rds` has {{data_quality.n_possessions_2026_raw|int}} raw rows ({{data_quality.n_possessions_2026_clean|int}} clean across all prefixes, {{data_quality.n_possessions_2026_002_clean|int}} `002`-prefix regular-season clean rows across {{data_quality.n_games_2026_poss|int}} games). `nba_possessions_2027.rds` has {{data_quality.n_possessions_2027_raw|int}} raw rows ({{data_quality.n_possessions_2027_clean|int}} clean across {{data_quality.n_games_2027_poss|int}} games), mapped {{settings.n_match_ratio|int}}-to-{{settings.n_match_ratio|int}} to `matchups_schedule_2027.rds` dates by `(team_pair, team_points_sum)`; {{data_quality.n_sched_completed_not_in_p27|int}} completed schedule games were absent from `nba_possessions_2027.rds`. Waterfall in `prediction_accuracy_log.rds`: {{data_quality.n_lg_2027|int}} 2026-27 rows -> {{data_quality.n_lg_2027_resolved|int}} resolved -> {{data_quality.n_pregame_logged|int}} resolved with components and `prediction_timestamp < tip_utc` ({{data_quality.n_lg_2027_comps|int}} total rows with components including pending games).
+
+## Method
+
+For each unique game date in 2026-27, `tools/rapm_blend_study.R` filters cleaned `nba_possessions_2027.rds` to possessions strictly before that date, centers `points` on `league_ppp`, fits prior-informed ridge RAPM (`fit_prior_informed_rapm`) and uniform season-share RAPM (`fit_season_share_rapm`, `s = n_games / {{settings.total_season_games|int}}`) with `RAPM_LAMBDA = {{settings.lambda|int}}`, enforces the sum-to-zero gauge constraint (`check_rapm_blend_gauge`), aggregates team RAPM via `season_simulator.R` top-{{settings.rot_n|int}} rotation weights, and updates `comp_rapm` by {{settings.w0|f2}} times the team-level RAPM differential delta. Uncertainty is quantified via {{settings.n_boot|int}}-resample block bootstrap over `week_block` (`seed = {{settings.seed|int}}`).
+
+## Verification
+
+- **Reproduction check:** Max |p_base - logged predicted_home_win_prob| = {{audit.repro_max_prob_diff|f4}}.
+- **Second derivation:** `tools/rapm_blend_study.R` re-derives the headline log-loss difference directly from `docs/research/rapm_blend_per_game.csv` without calling `score_predictions` or `block_bootstrap_diff` (verified within {{settings.tol_str|str}}).
+- **Automated check:** `docs/research/rapm_blend_handcheck.csv` ({{audit.handcheck_n|int}} seeded random games checked against `matchups_schedule_2027.rds` final scores and `prediction_accuracy_log.rds` pre-game probabilities; {{audit.handcheck_errors|int}} of {{audit.handcheck_n|int}} mismatches).
+- **Look-ahead & defense-sign test:** `tests/test_rapm_blend_lookahead.R` passes on synthetic data with a planted 2028 season, asymmetric future mutations, scrambled `game_id` date mapping, and defense-sign verification.
+- **Render check:** `Rscript tools/rapm_blend_render.R --check` passes.
+- **Independent review:** `docs/research/rapm_blend_review.md`.
+
+## Data quality
+
+All {{data_quality.n_games_2027_poss|int}} possession games mapped {{settings.n_match_ratio|int}}-to-{{settings.n_match_ratio|int}} to `matchups_schedule_2027.rds` dates after normalizing {{settings.n_abbr_norm|int}} team abbreviations (`GS`->`GSW`, `NO`->`NOP`, `NY`->`NYK`, `SA`->`SAS`, `UTAH`->`UTA`, `WSH`->`WAS`). Non-counting possessions and out-of-range points were filtered out.
+
+## Findings
+
+| Variant | Log-loss | Diff vs Baseline ({{settings.ci_level|int}}% CI, {{settings.n_week_blocks|int}} week blocks, optimistic) | Brier | Correct |
+|---|---|---|---|---|
+| Baseline (2025-26 RAPM) | {{primary.baseline_log_loss|f4}} | {{settings.zero|int}} | {{primary.baseline_brier|f4}} | {{primary.baseline_correct|int}} of {{settings.n_games|int}} |
+| Prior-informed ridge (primary) | {{primary.ridge_log_loss|f4}} | {{primary.log_loss_diff|f4}} ({{primary.log_loss_ci_lo|f4}} to {{primary.log_loss_ci_hi|f4}}) | {{primary.ridge_brier|f4}} | {{primary.ridge_correct|int}} of {{settings.n_games|int}} |
+| Season-share mix (secondary) | {{secondary.share_log_loss|f4}} | {{secondary.share_log_loss_diff|f4}} ({{secondary.share_ci_lo|f4}} to {{secondary.share_ci_hi|f4}}) | {{secondary.share_brier|f4}} | {{secondary.share_correct|int}} of {{settings.n_games|int}} |
+
+Calibration: mean predicted home win probability was {{primary.calib_ridge_pred|f4}} (ridge) and {{primary.calib_base_pred|f4}} (baseline) vs {{primary.calib_obs|f4}} observed. Projection movement: mean |dp| = {{primary.mean_abs_dp|f4}}, max |dp| = {{primary.max_abs_dp|f4}}. Exploratory in-sample ensemble weight re-check on `{{secondary.winning_variant|str}}` hit the upper grid boundary at {{secondary.best_ensemble_weight|f2}} (log-loss {{secondary.best_ensemble_log_loss|f4}}). Per-game predictions are saved in `docs/research/rapm_blend_per_game.csv`.
+
+## What could be shown
+
+Nothing is wired into the pipeline or site. Keep the current 2025-26 prior-only RAPM in production until more 2026-27 week blocks accumulate.
+
+## Limits
+
+Only {{settings.n_week_blocks|int}} week blocks ({{settings.n_games|int}} games) are available so far in 2026-27, making block-bootstrap intervals optimistic and underpowered to separate small improvements from noise. `rapm_ratings.rds` uses current rosters rather than point-in-time historical rosters.
+
+## Not checked
+
+- Manual human reading of the {{settings.n_hc_target|int}}-game `rapm_blend_handcheck.csv` sample (automated source check only).
+- Fabrication guard scan of the {{settings.n_r_files|int}} study R files ({{settings.zero|int}} of {{settings.n_r_files|int}} scanned).
+- Live pipeline integration or `rapm_engine.R` runtime performance.
+- Postseason games (none in 2026-27 yet).
+
+## Reproduce
+
+```bash
+Rscript tests/test_rapm_blend_lookahead.R
+Rscript tools/rapm_blend_study.R
+Rscript tools/rapm_blend_render.R --check
+```
