@@ -212,4 +212,88 @@ describe('archived files with no players (core plays feed failed when written)',
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.error).toMatch(/play 5/);
   });
+
+  // NFL_analytics#464: after site text (NBA_analytics#590) the fresh build's sentences differ from an old file's.
+  const siteText = (a: typeof withPlayers) =>
+    ({ ...a, textVersion: 1, plays: a.plays.map((p) => ({ ...p, text: `site text ${p.order}` })) }) as typeof withPlayers;
+
+  it('withPlayersFrom fills players when every sentence differs but the stable fields match (site text)', () => {
+    const fresh = siteText(withPlayers);
+    expect(fresh.plays.every((p, i) => p.text !== REG.plays[i].text)).toBe(true);
+    const r = withPlayersFrom(REG, fresh);
+    if (!r.ok) throw new Error(r.error);
+    expect(hasNoPlayers(r.archive)).toBe(false);
+    r.archive.plays.forEach((p, i) => {
+      expect(p.text).toBe(REG.plays[i].text);
+      expect(p.nfl?.participants).toEqual(withPlayers.plays[i].nfl?.participants);
+    });
+    expect('textVersion' in r.archive).toBe(false);
+  });
+
+  it.each([
+    ['clock', (p: (typeof withPlayers)['plays'][number]) => ({ ...p, clockSec: p.clockSec + 1 })],
+    ['period', (p: (typeof withPlayers)['plays'][number]) => ({ ...p, period: p.period + 1 })],
+    ['type', (p: (typeof withPlayers)['plays'][number]) => ({ ...p, type: `${p.type} X` })],
+    ['score', (p: (typeof withPlayers)['plays'][number]) => ({ ...p, homeScore: p.homeScore + 1 })],
+    ['score', (p: (typeof withPlayers)['plays'][number]) => ({ ...p, awayScore: p.awayScore + 1 })],
+    ['side', (p: (typeof withPlayers)['plays'][number]) => ({ ...p, side: p.side === 'home' ? ('away' as const) : ('home' as const) })],
+    ['scoring', (p: (typeof withPlayers)['plays'][number]) => ({ ...p, scoring: !p.scoring })],
+    ['seq', (p: (typeof withPlayers)['plays'][number]) => ({ ...p, nfl: { ...p.nfl!, seq: p.nfl!.seq + 1 } })],
+    ['penalty', (p: (typeof withPlayers)['plays'][number]) => ({ ...p, nfl: { ...p.nfl!, penalty: !p.nfl!.penalty } })],
+    ['yards', (p: (typeof withPlayers)['plays'][number]) => ({ ...p, nfl: { ...p.nfl!, yards: (p.nfl!.yards ?? 0) + 1 } })],
+    ['order', (p: (typeof withPlayers)['plays'][number]) => ({ ...p, order: p.order + 1000 })],
+  ])('withPlayersFrom still refuses site text when a stable field (%s) really differs', (field, edit) => {
+    const fresh = siteText(withPlayers);
+    const r = withPlayersFrom(REG, { ...fresh, plays: fresh.plays.map((p, i) => (i === 7 ? edit(p) : p)) });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toBe(`play 7 ${field} changed since it was archived`);
+  });
+
+  // Listed here on purpose (not imported): dropping a key from the list in gate.ts fails its case.
+  const NFL_STABLE_KEYS = ['seq', 'driveId', 'teamId', 'penalty', 'turnover', 'yards', 'down', 'distance', 'yardLine'] as const;
+  it.each(NFL_STABLE_KEYS.map((k) => [k]))('withPlayersFrom refuses site text when the NFL block field %s differs', (k) => {
+    const fresh = siteText(withPlayers);
+    const bump = (v: unknown) => (typeof v === 'number' ? v + 1 : typeof v === 'boolean' ? !v : v == null ? 7 : `${String(v)}x`);
+    const plays = fresh.plays.map((p, i) => (i === 9 ? { ...p, nfl: { ...p.nfl!, [k]: bump(p.nfl![k]) } } : p));
+    const r = withPlayersFrom(REG, { ...fresh, plays } as typeof withPlayers);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toBe(`play 9 ${k} changed since it was archived`);
+  });
+
+  it('withPlayersFrom refuses a swapped pair of plays that share period, clock, type and both scores', () => {
+    // Two adjacent plays alike in every field the first version compared; only the provider's play id
+    // (and other stable fields) tell them apart once the sentences are not compared.
+    const twin = (q: (typeof withPlayers)['plays'][number], seq: number) => ({ ...q, period: 2, clockSec: 120, type: 'Timeout', homeScore: 7, awayScore: 3, nfl: { ...q.nfl!, seq } });
+    const base = withPlayers.plays.map((q, i) => (i === 10 ? twin(q, 9001) : i === 11 ? twin(q, 9002) : q));
+    const arch = { ...REG, plays: REG.plays.map((q, i) => (i === 10 || i === 11 ? { ...base[i], athleteIds: [], nfl: { ...base[i].nfl!, participants: [] } } : q)) };
+    const fresh = siteText({ ...withPlayers, plays: base });
+    expect(withPlayersFrom(arch, fresh).ok).toBe(true);
+    const swapped = fresh.plays.map((q, i) => (i === 10 ? { ...fresh.plays[11], order: 10 } : i === 11 ? { ...fresh.plays[10], order: 11 } : q));
+    const r = withPlayersFrom(arch, { ...fresh, plays: swapped });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toBe('play 10 seq changed since it was archived');
+  });
+
+  it.each([
+    ['a string', '1'],
+    ['a fraction', 1.5],
+    ['null', null],
+    ['negative', -1],
+  ])('withPlayersFrom refuses when a text version is %s (fail closed)', (_label, v) => {
+    const fresh = { ...siteText(withPlayers), textVersion: v } as unknown as typeof withPlayers;
+    const r = withPlayersFrom(REG, fresh);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toBe('text version is not a whole number');
+    const r2 = withPlayersFrom({ ...REG, textVersion: v } as unknown as typeof REG, siteText(withPlayers));
+    expect(r2.ok).toBe(false);
+  });
+
+  it('withPlayersFrom compares sentences when both files hold the same kind of text', () => {
+    const a = siteText(REG as typeof withPlayers);
+    const b = siteText(withPlayers);
+    expect(withPlayersFrom(a, b).ok).toBe(true);
+    const r = withPlayersFrom(a, { ...b, plays: b.plays.map((p, i) => (i === 3 ? { ...p, text: 'other' } : p)) });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.error).toBe('play 3 text changed since it was archived');
+  });
 });

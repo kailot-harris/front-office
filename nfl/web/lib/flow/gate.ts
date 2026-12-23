@@ -200,10 +200,53 @@ export function afterPlayersFilled(entry: FlowStateGame, now: Date): FlowStateGa
 }
 
 /**
+ * The text version of an archive (NBA_analytics#590 producer): null for an
+ * archive of the provider's own sentences (every file written before site
+ * text), a non-negative whole number for site text, or 'invalid' for anything
+ * else, which refuses the retry (fail closed: never guess the kind of text).
+ */
+export function textVersionOf(a: FlowArchive): number | null | 'invalid' {
+  if (!Object.prototype.hasOwnProperty.call(a, 'textVersion')) return null;
+  const v = (a as { textVersion?: unknown }).textVersion;
+  return typeof v === 'number' && Number.isInteger(v) && v >= 0 ? v : 'invalid';
+}
+
+/** NFL play-block fields that come from the provider's structured play, never from its sentence. */
+const NFL_STABLE = ['seq', 'driveId', 'teamId', 'penalty', 'turnover', 'yards', 'down', 'distance', 'yardLine'] as const;
+
+/**
+ * Why play `f` of a fresh build is not play `p` of the archive, or null when it
+ * is. Stable fields decide (NFL_analytics#464): order, period, clock, type,
+ * both scores, side, scoring and, for NFL, the provider's play id (`seq`),
+ * drive, team, penalty and turnover flags, yards, down, distance and yard line.
+ * The sentence is compared too, but only when both files hold the same kind of
+ * text: after site text (NBA_analytics#590) a fresh build's sentence differs
+ * from an old file's by design and says nothing about whether the play is the
+ * same.
+ */
+export function playMismatch(p: FlowArchive['plays'][number], f: FlowArchive['plays'][number], sameText: boolean): string | null {
+  if (f.order !== p.order) return 'order';
+  if (f.period !== p.period) return 'period';
+  if (f.clockSec !== p.clockSec) return 'clock';
+  if (f.type !== p.type) return 'type';
+  if (f.homeScore !== p.homeScore || f.awayScore !== p.awayScore) return 'score';
+  if (f.side !== p.side) return 'side';
+  if (f.scoring !== p.scoring) return 'scoring';
+  if ((p.nfl == null) !== (f.nfl == null)) return 'nfl';
+  if (p.nfl && f.nfl) {
+    for (const k of NFL_STABLE) if (p.nfl[k] !== f.nfl[k]) return k;
+  }
+  if (sameText && f.text !== p.text) return 'text';
+  return null;
+}
+
+/**
  * Copy the players from a fresh build of a game onto its archived file, leaving
- * everything else in the file as it was (win probabilities included: a later
- * build may no longer have the same pre-game inputs). Refuses when the fresh
- * build's plays are not the archived plays (count or text differ).
+ * everything else in the file as it was (win probabilities and text included: a
+ * later build may no longer have the same pre-game inputs). Refuses when the
+ * fresh build's plays are not the archived plays: the count differs, a stable
+ * field of a play differs, or (same kind of text only) its sentence differs;
+ * also when either file's text version is not a whole number. See playMismatch.
  */
 export function withPlayersFrom(
   archived: FlowArchive,
@@ -212,14 +255,23 @@ export function withPlayersFrom(
   if (fresh.plays.length !== archived.plays.length) {
     return { ok: false, error: `play count changed (${archived.plays.length} archived, ${fresh.plays.length} now)` };
   }
+  const va = textVersionOf(archived);
+  const vf = textVersionOf(fresh);
+  if (va === 'invalid' || vf === 'invalid') return { ok: false, error: 'text version is not a whole number' };
+  const sameText = va === vf;
+  let why: string | null = null;
   const plays = archived.plays.map((p, i) => {
     const f = fresh.plays[i];
-    if (f.text !== p.text) return null;
+    const m = playMismatch(p, f, sameText);
+    if (m != null) {
+      why ??= m;
+      return null;
+    }
     const out = { ...p, athleteIds: [...f.athleteIds] };
     if (p.nfl && f.nfl) out.nfl = { ...p.nfl, participants: f.nfl.participants.map((x) => ({ ...x })) };
     return out;
   });
   const bad = plays.findIndex((p) => p == null);
-  if (bad >= 0) return { ok: false, error: `play ${bad} text changed since it was archived` };
+  if (bad >= 0) return { ok: false, error: `play ${bad} ${why} changed since it was archived` };
   return { ok: true, archive: { ...archived, plays: plays as FlowArchive['plays'] } };
 }
