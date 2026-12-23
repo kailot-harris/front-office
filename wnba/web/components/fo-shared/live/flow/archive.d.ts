@@ -45,6 +45,8 @@ interface FlowArchiveBase {
   season: number;
   date: string;
   generatedAt: string;
+  /** The wording version (playText.js PLAY_TEXT_VERSION) when the site wrote every play's text; absent when `text` is the feed's. */
+  textVersion?: number;
   status: 'final';
   home: FlowTeam;
   away: FlowTeam;
