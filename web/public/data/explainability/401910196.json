@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "game_id": "401910196",
-  "generated_at": "2026-12-23T07:23:24Z",
+  "generated_at": "2026-12-23T14:25:15Z",
   "data": {
     "projection_basis": "logged_model_margin",
     "predicted_margin": 18.91,
@@ -77,7 +77,7 @@
           "label": "18-Game Defensive Rebound Diff",
           "feature_value": -2.3333,
           "z_score": -0.7646,
-          "shap_log_odds": -0.19619,
+          "shap_log_odds": -0.19605,
           "shap_prob_approx": -0.0488
         },
         {
@@ -99,10 +99,10 @@
         {
           "feature": "diff_roll_blk",
           "label": "18-Game Blocks Diff",
-          "feature_value": -2.1111,
-          "z_score": -1.479,
-          "shap_log_odds": -0.08009,
-          "shap_prob_approx": -0.0198
+          "feature_value": -2.0556,
+          "z_score": -1.44,
+          "shap_log_odds": -0.07817,
+          "shap_prob_approx": -0.0194
         },
         {
           "feature": "diff_roll_pts",
@@ -129,14 +129,6 @@
           "shap_prob_approx": 0.007
         },
         {
-          "feature": "diff_roll_stl",
-          "label": "18-Game Steals Diff",
-          "feature_value": 0.7778,
-          "z_score": 0.4835,
-          "shap_log_odds": 0.01531,
-          "shap_prob_approx": 0.0038
-        },
-        {
           "feature": "diff_roll_efg",
           "label": "18-Game eFG% Diff",
           "feature_value": 0.0168,
@@ -153,6 +145,14 @@
           "shap_prob_approx": -0.0036
         },
         {
+          "feature": "diff_roll_stl",
+          "label": "18-Game Steals Diff",
+          "feature_value": 0.7778,
+          "z_score": 0.4835,
+          "shap_log_odds": 0.01323,
+          "shap_prob_approx": 0.0033
+        },
+        {
           "feature": "style_similarity",
           "label": "16-D Style Embedding Cosine Sim",
           "feature_value": -0.1458,
@@ -165,7 +165,7 @@
           "label": "18-Game Assists Diff",
           "feature_value": 0.4444,
           "z_score": 0.1462,
-          "shap_log_odds": -0.00349,
+          "shap_log_odds": -0.00348,
           "shap_prob_approx": -0.0009
         }
       ]

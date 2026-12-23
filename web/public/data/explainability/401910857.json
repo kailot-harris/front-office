@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "game_id": "401910857",
-  "generated_at": "2026-12-23T07:23:24Z",
+  "generated_at": "2026-12-23T14:25:15Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 0.91,
-    "predicted_home_win_prob": 0.5304,
-    "sigma_game": 11.923,
+    "predicted_margin": 0.87,
+    "predicted_home_win_prob": 0.5291,
+    "sigma_game": 11.9216,
     "margin_waterfall": [
       {
         "key": "bottom_up",
@@ -23,8 +23,8 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": -0.11,
-        "detail": "20% Shot/Fatigue blend (WAS -7.45 vs CHI -6.89)"
+        "points": -0.16,
+        "detail": "20% Shot/Fatigue blend (WAS -7.62 vs CHI -6.82)"
       },
       {
         "key": "embeddings",
@@ -43,6 +43,12 @@
         "label": "Schedule & travel",
         "points": 0.59,
         "detail": "CHI fatigue 0.59 minus WAS fatigue 0.00"
+      },
+      {
+        "key": "rounding",
+        "label": "Component rounding",
+        "points": 0.01,
+        "detail": "2-decimal component rounding residual"
       }
     ],
     "schedule_context_available": true,
@@ -64,8 +70,8 @@
           "label": "18-Game True Shooting Diff",
           "feature_value": -0.0201,
           "z_score": -0.6022,
-          "shap_log_odds": -0.23286,
-          "shap_prob_approx": -0.058
+          "shap_log_odds": -0.2338,
+          "shap_prob_approx": -0.0582
         },
         {
           "feature": "diff_roll_dreb",
@@ -88,7 +94,7 @@
           "label": "18-Game Steals Diff",
           "feature_value": -1.2222,
           "z_score": -0.7481,
-          "shap_log_odds": -0.13451,
+          "shap_log_odds": -0.13446,
           "shap_prob_approx": -0.0334
         },
         {
@@ -132,20 +138,20 @@
           "shap_prob_approx": 0.0077
         },
         {
+          "feature": "diff_roll_blk",
+          "label": "18-Game Blocks Diff",
+          "feature_value": 1.2222,
+          "z_score": 0.8608,
+          "shap_log_odds": 0.00861,
+          "shap_prob_approx": 0.0021
+        },
+        {
           "feature": "diff_is_b2b",
           "label": "Back-to-Back Diff",
           "feature_value": 0,
           "z_score": 0.0726,
           "shap_log_odds": 0.00857,
           "shap_prob_approx": 0.0021
-        },
-        {
-          "feature": "diff_roll_blk",
-          "label": "18-Game Blocks Diff",
-          "feature_value": 1.2778,
-          "z_score": 0.8997,
-          "shap_log_odds": 0.00771,
-          "shap_prob_approx": 0.0019
         },
         {
           "feature": "diff_fatigue_index",

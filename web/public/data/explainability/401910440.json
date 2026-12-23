@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "game_id": "401910440",
-  "generated_at": "2026-12-23T07:23:24Z",
+  "generated_at": "2026-12-23T14:25:15Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": 1.93,
-    "predicted_home_win_prob": 0.5648,
+    "predicted_margin": 1.9,
+    "predicted_home_win_prob": 0.5638,
     "sigma_game": 11.8342,
     "margin_waterfall": [
       {
@@ -23,8 +23,8 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": -0.34,
-        "detail": "20% Shot/Fatigue blend (WAS -7.45 vs SAC -5.77)"
+        "points": -0.37,
+        "detail": "20% Shot/Fatigue blend (WAS -7.62 vs SAC -5.76)"
       },
       {
         "key": "embeddings",
@@ -76,9 +76,9 @@
         {
           "feature": "diff_roll_tovp",
           "label": "18-Game Turnover Rate Diff",
-          "feature_value": -0.0146,
-          "z_score": -0.8251,
-          "shap_log_odds": 0.36304,
+          "feature_value": -0.0151,
+          "z_score": -0.8495,
+          "shap_log_odds": 0.36319,
           "shap_prob_approx": 0.0868
         },
         {
@@ -110,7 +110,7 @@
           "label": "16-D Style Embedding Cosine Sim",
           "feature_value": 0.5789,
           "z_score": 2.457,
-          "shap_log_odds": 0.05153,
+          "shap_log_odds": 0.05146,
           "shap_prob_approx": 0.0127
         },
         {
@@ -118,7 +118,7 @@
           "label": "18-Game Defensive Rebound Diff",
           "feature_value": 1.5556,
           "z_score": 0.5095,
-          "shap_log_odds": 0.04262,
+          "shap_log_odds": 0.04255,
           "shap_prob_approx": 0.0105
         },
         {
@@ -132,8 +132,8 @@
         {
           "feature": "diff_roll_blk",
           "label": "18-Game Blocks Diff",
-          "feature_value": 2.3333,
-          "z_score": 1.6407,
+          "feature_value": 2.2778,
+          "z_score": 1.6017,
           "shap_log_odds": 0.02366,
           "shap_prob_approx": 0.0058
         },

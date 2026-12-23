@@ -1,11 +1,11 @@
 {
   "schema_version": "1.0",
   "game_id": "401910469",
-  "generated_at": "2026-12-22T14:26:45Z",
+  "generated_at": "2026-12-23T14:25:15Z",
   "data": {
     "projection_basis": "primary_ensemble",
-    "predicted_margin": -11.77,
-    "predicted_home_win_prob": 0.1609,
+    "predicted_margin": -11.79,
+    "predicted_home_win_prob": 0.1605,
     "sigma_game": 11.8788,
     "margin_waterfall": [
       {
@@ -23,8 +23,8 @@
       {
         "key": "shot_fatigue",
         "label": "Shot quality & fatigue",
-        "points": -2.75,
-        "detail": "20% Shot/Fatigue blend (BKN -9.55 vs NYK +4.22)"
+        "points": -2.77,
+        "detail": "20% Shot/Fatigue blend (BKN -9.53 vs NYK +4.30)"
       },
       {
         "key": "embeddings",
@@ -63,7 +63,7 @@
           "feature": "diff_roll_tovp",
           "label": "18-Game Turnover Rate Diff",
           "feature_value": 0.029,
-          "z_score": 1.6009,
+          "z_score": 1.6053,
           "shap_log_odds": -0.41794,
           "shap_prob_approx": -0.1041
         },
@@ -78,8 +78,8 @@
         {
           "feature": "diff_roll_ts",
           "label": "18-Game True Shooting Diff",
-          "feature_value": 0.0199,
-          "z_score": 0.6271,
+          "feature_value": 0.0203,
+          "z_score": 0.6378,
           "shap_log_odds": 0.23897,
           "shap_prob_approx": 0.0579
         },
@@ -110,8 +110,8 @@
         {
           "feature": "diff_roll_oreb",
           "label": "18-Game Offensive Rebound Diff",
-          "feature_value": 1.2778,
-          "z_score": 0.5612,
+          "feature_value": 1.2222,
+          "z_score": 0.5369,
           "shap_log_odds": 0.04427,
           "shap_prob_approx": 0.0109
         },
@@ -126,8 +126,8 @@
         {
           "feature": "diff_roll_efg",
           "label": "18-Game eFG% Diff",
-          "feature_value": 0.0123,
-          "z_score": 0.3728,
+          "feature_value": 0.0127,
+          "z_score": 0.3835,
           "shap_log_odds": -0.02199,
           "shap_prob_approx": -0.0054
         },

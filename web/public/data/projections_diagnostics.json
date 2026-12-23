@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-12-23T07:22:26Z",
-  "totalResolvedGames": 425,
-  "overallAccuracy": 0.6235,
-  "brierScore": 0.2292,
-  "brierSkillScore": 0.0832,
-  "logLoss": 0.651,
-  "homeWinRate": 0.5082,
-  "weightedCalibError": 0.0713,
+  "generated_at": "2026-12-23T14:23:26Z",
+  "totalResolvedGames": 428,
+  "overallAccuracy": 0.6192,
+  "brierScore": 0.2317,
+  "brierSkillScore": 0.073,
+  "logLoss": 0.6567,
+  "homeWinRate": 0.507,
+  "weightedCalibError": 0.0762,
   "calibration": [
     {
       "bin": "0-10%",
@@ -25,9 +25,9 @@
     {
       "bin": "20-30%",
       "midpoint": 0.25,
-      "count": 47,
-      "meanPredictedProb": 0.2576,
-      "empiricalWinRate": 0.2766
+      "count": 48,
+      "meanPredictedProb": 0.2572,
+      "empiricalWinRate": 0.2917
     },
     {
       "bin": "30-40%",
@@ -60,9 +60,9 @@
     {
       "bin": "70-80%",
       "midpoint": 0.75,
-      "count": 61,
-      "meanPredictedProb": 0.7512,
-      "empiricalWinRate": 0.5902
+      "count": 63,
+      "meanPredictedProb": 0.7519,
+      "empiricalWinRate": 0.5714
     },
     {
       "bin": "80-90%",
@@ -82,9 +82,9 @@
   "accuracyDrift": [
     {
       "season": "2027",
-      "games": 425,
-      "accuracy": 0.6235,
-      "brierScore": 0.2292
+      "games": 428,
+      "accuracy": 0.6192,
+      "brierScore": 0.2317
     }
   ],
   "residualDistribution": [
@@ -124,7 +124,7 @@
     },
     {
       "bucket": "-0.8 to -0.6",
-      "count": 30,
+      "count": 31,
       "label": "Severe Under-forecast",
       "topGames": [
         {
@@ -488,9 +488,18 @@
     },
     {
       "bucket": "0.6 to 0.8",
-      "count": 56,
+      "count": 58,
       "label": "Severe Over-forecast",
       "topGames": [
+        {
+          "gameId": "401910171",
+          "date": "2026-12-22",
+          "homeTeam": "Warriors",
+          "awayTeam": "Mavericks",
+          "predictedHomeWinProb": 0.7993,
+          "actualWinner": "Mavericks",
+          "residual": 0.7993
+        },
         {
           "gameId": null,
           "date": "2026-11-24",
@@ -526,15 +535,6 @@
           "predictedHomeWinProb": 0.7695,
           "actualWinner": "Pacers",
           "residual": 0.7695
-        },
-        {
-          "gameId": "401910055",
-          "date": "2026-11-29",
-          "homeTeam": "Pistons",
-          "awayTeam": "Magic",
-          "predictedHomeWinProb": 0.7685,
-          "actualWinner": "Magic",
-          "residual": 0.7685
         }
       ]
     },
@@ -592,21 +592,21 @@
     }
   ],
   "classification": {
-    "games": 425,
+    "games": 428,
     "excluded": 0,
     "matrix": {
       "tp": 157,
-      "fp": 101,
-      "fn": 59,
+      "fp": 103,
+      "fn": 60,
       "tn": 108
     },
     "metrics": {
-      "accuracy": 0.6235,
-      "precision": 0.6085,
-      "recall": 0.7269,
-      "specificity": 0.5167,
-      "f1": 0.6624,
-      "precisionAwayForecast": 0.6467
+      "accuracy": 0.6192,
+      "precision": 0.6038,
+      "recall": 0.7235,
+      "specificity": 0.5118,
+      "f1": 0.6583,
+      "precisionAwayForecast": 0.6429
     },
     "breakdowns": {
       "confidence": [
@@ -626,9 +626,9 @@
         },
         {
           "label": "70-80%",
-          "games": 108,
+          "games": 111,
           "correct": 70,
-          "accuracy": 0.6481,
+          "accuracy": 0.6306,
           "smallSample": false
         },
         {
@@ -642,16 +642,16 @@
       "side": [
         {
           "label": "Home team forecast to win",
-          "games": 258,
+          "games": 260,
           "correct": 157,
-          "accuracy": 0.6085,
+          "accuracy": 0.6038,
           "smallSample": false
         },
         {
           "label": "Away team forecast to win",
-          "games": 167,
+          "games": 168,
           "correct": 108,
-          "accuracy": 0.6467,
+          "accuracy": 0.6429,
           "smallSample": false
         }
       ],
@@ -664,14 +664,14 @@
           "smallSample": false
         },
         {
-          "label": "Hawks",
-          "games": 27,
+          "label": "Thunder",
+          "games": 28,
           "correct": 13,
-          "accuracy": 0.4815,
+          "accuracy": 0.4643,
           "smallSample": false
         },
         {
-          "label": "Thunder",
+          "label": "Hawks",
           "games": 27,
           "correct": 13,
           "accuracy": 0.4815,
@@ -706,6 +706,13 @@
           "smallSample": false
         },
         {
+          "label": "Pistons",
+          "games": 29,
+          "correct": 15,
+          "accuracy": 0.5172,
+          "smallSample": false
+        },
+        {
           "label": "Grizzlies",
           "games": 30,
           "correct": 16,
@@ -714,13 +721,6 @@
         },
         {
           "label": "Magic",
-          "games": 28,
-          "correct": 15,
-          "accuracy": 0.5357,
-          "smallSample": false
-        },
-        {
-          "label": "Pistons",
           "games": 28,
           "correct": 15,
           "accuracy": 0.5357,
@@ -748,14 +748,14 @@
           "smallSample": false
         },
         {
-          "label": "Hornets",
-          "games": 27,
+          "label": "Warriors",
+          "games": 28,
           "correct": 16,
-          "accuracy": 0.5926,
+          "accuracy": 0.5714,
           "smallSample": false
         },
         {
-          "label": "Warriors",
+          "label": "Hornets",
           "games": 27,
           "correct": 16,
           "accuracy": 0.5926,
@@ -777,23 +777,23 @@
         },
         {
           "label": "Raptors",
-          "games": 28,
+          "games": 29,
           "correct": 18,
-          "accuracy": 0.6429,
+          "accuracy": 0.6207,
           "smallSample": false
         },
         {
           "label": "Wizards",
-          "games": 28,
+          "games": 29,
           "correct": 18,
-          "accuracy": 0.6429,
+          "accuracy": 0.6207,
           "smallSample": false
         },
         {
           "label": "Mavericks",
-          "games": 26,
+          "games": 27,
           "correct": 17,
-          "accuracy": 0.6538,
+          "accuracy": 0.6296,
           "smallSample": false
         },
         {
@@ -884,22 +884,22 @@
         },
         {
           "label": "Dec 2026",
-          "games": 131,
+          "games": 134,
           "correct": 80,
-          "accuracy": 0.6107,
+          "accuracy": 0.597,
           "smallSample": false
         }
       ]
     }
   },
   "genuineForecast": {
-    "totalGames": 425,
-    "overallAccuracy": 0.6235,
-    "brierScore": 0.2292,
-    "brierSkillScore": 0.0832,
-    "logLoss": 0.651,
-    "homeWinRate": 0.5082,
-    "weightedCalibError": 0.0713,
+    "totalGames": 428,
+    "overallAccuracy": 0.6192,
+    "brierScore": 0.2317,
+    "brierSkillScore": 0.073,
+    "logLoss": 0.6567,
+    "homeWinRate": 0.507,
+    "weightedCalibError": 0.0762,
     "calibration": [
       {
         "bin": "0-10%",
@@ -918,9 +918,9 @@
       {
         "bin": "20-30%",
         "midpoint": 0.25,
-        "count": 47,
-        "meanPredictedProb": 0.2576,
-        "empiricalWinRate": 0.2766
+        "count": 48,
+        "meanPredictedProb": 0.2572,
+        "empiricalWinRate": 0.2917
       },
       {
         "bin": "30-40%",
@@ -953,9 +953,9 @@
       {
         "bin": "70-80%",
         "midpoint": 0.75,
-        "count": 61,
-        "meanPredictedProb": 0.7512,
-        "empiricalWinRate": 0.5902
+        "count": 63,
+        "meanPredictedProb": 0.7519,
+        "empiricalWinRate": 0.5714
       },
       {
         "bin": "80-90%",
@@ -975,9 +975,9 @@
     "accuracyDrift": [
       {
         "season": "2027",
-        "games": 425,
-        "accuracy": 0.6235,
-        "brierScore": 0.2292
+        "games": 428,
+        "accuracy": 0.6192,
+        "brierScore": 0.2317
       }
     ],
     "residualDistribution": [
@@ -1017,7 +1017,7 @@
       },
       {
         "bucket": "-0.8 to -0.6",
-        "count": 30,
+        "count": 31,
         "label": "Severe Under-forecast",
         "topGames": [
           {
@@ -1381,9 +1381,18 @@
       },
       {
         "bucket": "0.6 to 0.8",
-        "count": 56,
+        "count": 58,
         "label": "Severe Over-forecast",
         "topGames": [
+          {
+            "gameId": "401910171",
+            "date": "2026-12-22",
+            "homeTeam": "Warriors",
+            "awayTeam": "Mavericks",
+            "predictedHomeWinProb": 0.7993,
+            "actualWinner": "Mavericks",
+            "residual": 0.7993
+          },
           {
             "gameId": null,
             "date": "2026-11-24",
@@ -1419,15 +1428,6 @@
             "predictedHomeWinProb": 0.7695,
             "actualWinner": "Pacers",
             "residual": 0.7695
-          },
-          {
-            "gameId": "401910055",
-            "date": "2026-11-29",
-            "homeTeam": "Pistons",
-            "awayTeam": "Magic",
-            "predictedHomeWinProb": 0.7685,
-            "actualWinner": "Magic",
-            "residual": 0.7685
           }
         ]
       },
@@ -1485,21 +1485,21 @@
       }
     ],
     "classification": {
-      "games": 425,
+      "games": 428,
       "excluded": 0,
       "matrix": {
         "tp": 157,
-        "fp": 101,
-        "fn": 59,
+        "fp": 103,
+        "fn": 60,
         "tn": 108
       },
       "metrics": {
-        "accuracy": 0.6235,
-        "precision": 0.6085,
-        "recall": 0.7269,
-        "specificity": 0.5167,
-        "f1": 0.6624,
-        "precisionAwayForecast": 0.6467
+        "accuracy": 0.6192,
+        "precision": 0.6038,
+        "recall": 0.7235,
+        "specificity": 0.5118,
+        "f1": 0.6583,
+        "precisionAwayForecast": 0.6429
       },
       "breakdowns": {
         "confidence": [
@@ -1519,9 +1519,9 @@
           },
           {
             "label": "70-80%",
-            "games": 108,
+            "games": 111,
             "correct": 70,
-            "accuracy": 0.6481,
+            "accuracy": 0.6306,
             "smallSample": false
           },
           {
@@ -1535,16 +1535,16 @@
         "side": [
           {
             "label": "Home team forecast to win",
-            "games": 258,
+            "games": 260,
             "correct": 157,
-            "accuracy": 0.6085,
+            "accuracy": 0.6038,
             "smallSample": false
           },
           {
             "label": "Away team forecast to win",
-            "games": 167,
+            "games": 168,
             "correct": 108,
-            "accuracy": 0.6467,
+            "accuracy": 0.6429,
             "smallSample": false
           }
         ],
@@ -1557,14 +1557,14 @@
             "smallSample": false
           },
           {
-            "label": "Hawks",
-            "games": 27,
+            "label": "Thunder",
+            "games": 28,
             "correct": 13,
-            "accuracy": 0.4815,
+            "accuracy": 0.4643,
             "smallSample": false
           },
           {
-            "label": "Thunder",
+            "label": "Hawks",
             "games": 27,
             "correct": 13,
             "accuracy": 0.4815,
@@ -1599,6 +1599,13 @@
             "smallSample": false
           },
           {
+            "label": "Pistons",
+            "games": 29,
+            "correct": 15,
+            "accuracy": 0.5172,
+            "smallSample": false
+          },
+          {
             "label": "Grizzlies",
             "games": 30,
             "correct": 16,
@@ -1607,13 +1614,6 @@
           },
           {
             "label": "Magic",
-            "games": 28,
-            "correct": 15,
-            "accuracy": 0.5357,
-            "smallSample": false
-          },
-          {
-            "label": "Pistons",
             "games": 28,
             "correct": 15,
             "accuracy": 0.5357,
@@ -1641,14 +1641,14 @@
             "smallSample": false
           },
           {
-            "label": "Hornets",
-            "games": 27,
+            "label": "Warriors",
+            "games": 28,
             "correct": 16,
-            "accuracy": 0.5926,
+            "accuracy": 0.5714,
             "smallSample": false
           },
           {
-            "label": "Warriors",
+            "label": "Hornets",
             "games": 27,
             "correct": 16,
             "accuracy": 0.5926,
@@ -1670,23 +1670,23 @@
           },
           {
             "label": "Raptors",
-            "games": 28,
+            "games": 29,
             "correct": 18,
-            "accuracy": 0.6429,
+            "accuracy": 0.6207,
             "smallSample": false
           },
           {
             "label": "Wizards",
-            "games": 28,
+            "games": 29,
             "correct": 18,
-            "accuracy": 0.6429,
+            "accuracy": 0.6207,
             "smallSample": false
           },
           {
             "label": "Mavericks",
-            "games": 26,
+            "games": 27,
             "correct": 17,
-            "accuracy": 0.6538,
+            "accuracy": 0.6296,
             "smallSample": false
           },
           {
@@ -1777,9 +1777,9 @@
           },
           {
             "label": "Dec 2026",
-            "games": 131,
+            "games": 134,
             "correct": 80,
-            "accuracy": 0.6107,
+            "accuracy": 0.597,
             "smallSample": false
           }
         ]
@@ -2698,8 +2698,8 @@
     }
   },
   "rowCounts": {
-    "resolvedTotal": 3065,
-    "genuinePregame": 425,
+    "resolvedTotal": 3068,
+    "genuinePregame": 428,
     "seededHindsight": 2631
   }
 }

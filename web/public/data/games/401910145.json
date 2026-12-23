@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-20T14:12:07Z",
+  "generated_at": "2026-12-23T14:24:02Z",
   "sport": "nba",
   "endpoint": "game_detail",
   "season": 2027,
@@ -940,9 +940,9 @@
             },
             {
               "key": "fta_rate",
-              "entering": 30.1,
+              "entering": 30,
               "realized": 26.7,
-              "difference": -3.4
+              "difference": -3.3
             },
             {
               "key": "ortg",
@@ -1019,8 +1019,8 @@
           {
             "feature": "diff_roll_ts",
             "label": "18-Game True Shooting Diff",
-            "feature_value": 0,
-            "z_score": 0.016,
+            "feature_value": 0.0004,
+            "z_score": 0.0269,
             "shap_log_odds": 0.11621,
             "shap_prob_approx": 0.0284
           },
@@ -1035,8 +1035,8 @@
           {
             "feature": "diff_roll_tovp",
             "label": "18-Game Turnover Rate Diff",
-            "feature_value": 0.0079,
-            "z_score": 0.4298,
+            "feature_value": 0.008,
+            "z_score": 0.4345,
             "shap_log_odds": -0.08924,
             "shap_prob_approx": -0.0221
           },
@@ -1051,8 +1051,8 @@
           {
             "feature": "diff_roll_oreb",
             "label": "18-Game Offensive Rebound Diff",
-            "feature_value": 1.7222,
-            "z_score": 0.7553,
+            "feature_value": 1.6667,
+            "z_score": 0.7311,
             "shap_log_odds": 0.06244,
             "shap_prob_approx": 0.0153
           },
@@ -1099,8 +1099,8 @@
           {
             "feature": "diff_roll_efg",
             "label": "18-Game eFG% Diff",
-            "feature_value": -0.0021,
-            "z_score": -0.0456,
+            "feature_value": -0.0017,
+            "z_score": -0.0348,
             "shap_log_odds": -0.01917,
             "shap_prob_approx": -0.0047
           }
