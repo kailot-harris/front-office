@@ -57,6 +57,105 @@ ok("rushes, passes, sacks and interceptions are scrimmage plays",
    all(vapply(c("Rush", "Pass Reception", "Pass Incompletion", "Sack", "Pass Interception Return", "Safety"),
               wpa_play_class, "") == "scrimmage"))
 
+# ---- 1b. Penalty rule from the structured fields (NFL_analytics#464) -------------
+# The sentence below is written to contradict the fields, so each case passes only
+# when the fields decide (the replaced sentence will no longer carry the words).
+pen <- function(enforcement = "spot", declined = FALSE, offsetting = FALSE, teamSide = "home",
+                athleteId = "a1", yards = 5L) {
+  e <- list(teamSide = teamSide, athleteId = athleteId, foul = "offensive_holding", yards = yards,
+            enforcement = enforcement, declined = declined, offsetting = offsetting)
+  e[!vapply(e, is.null, logical(1))]
+}
+fld <- function(penalties = list(), noPlay = FALSE, penaltyOmitted = FALSE)
+  list(penalties = penalties, noPlay = noPlay, penaltyOmitted = penaltyOmitted)
+SITE <- "Site-written sentence."                    # no provider words at all
+OLD_YES <- "X. PENALTY on Y, Holding, 10 yards, enforced at NE 20 - No Play."
+OLD_NO <- "X. PENALTY on Y, Holding, declined."
+ok("fields absent, provider text: the old sentence rule is the fall-back",
+   wpa_play_class("Rush", OLD_YES, TRUE, NULL) == "penalty" && wpa_play_class("Rush", OLD_NO, TRUE, NULL) == "scrimmage")
+ok("fields absent, site text: fails closed (credited to no one), never word-matched",
+   wpa_play_class("Rush", SITE, TRUE, NULL, site_text = TRUE) == "penalty" &&
+     wpa_play_class("Rush", OLD_NO, TRUE, NULL, site_text = TRUE) == "penalty" &&
+     wpa_play_class("Rush", SITE, FALSE, NULL, site_text = TRUE) == "scrimmage" &&
+     wpa_play_class("Rush", SITE, TRUE, fld(list(pen("none", declined = TRUE))), site_text = TRUE) == "scrimmage")
+ok("penaltyOmitted wipes the play even when every kept entry is declined (conservative; owner question on #473)",
+   wpa_play_class("Rush", SITE, TRUE, fld(list(pen("none", declined = TRUE), pen("none", declined = TRUE, teamSide = "away")),
+                                         penaltyOmitted = TRUE)) == "penalty")
+ok("noPlay true is a penalty whatever the sentence says",
+   wpa_play_class("Pass Reception", SITE, TRUE, fld(list(pen("spot")), noPlay = TRUE)) == "penalty" &&
+     wpa_play_class("Pass Reception", OLD_NO, TRUE, fld(list(pen("none", declined = TRUE)), noPlay = TRUE)) == "penalty")
+ok("an entry enforced at a spot is a penalty; the sentence is not read",
+   wpa_play_class("Rush", SITE, TRUE, fld(list(pen("spot")))) == "penalty")
+ok("declined, between downs, placed and superseded entries leave the play to its players",
+   wpa_play_class("Rush", OLD_YES, TRUE, fld(list(pen("none", declined = TRUE)))) == "scrimmage" &&
+     wpa_play_class("Passing Touchdown", OLD_YES, TRUE, fld(list(pen("between_downs", yards = 15L)))) == "scrimmage" &&
+     wpa_play_class("Kickoff", OLD_YES, TRUE, fld(list(pen("placed")))) == "kick" &&
+     wpa_play_class("Rush", OLD_YES, TRUE, fld(list(pen("superseded")))) == "scrimmage")
+ok("more than one penalty on a play: any spot entry makes it a penalty, none leaves it to the players",
+   wpa_play_class("Rush", SITE, TRUE, fld(list(pen("none", declined = TRUE), pen("spot", teamSide = "away")))) == "penalty" &&
+     wpa_play_class("Rush", OLD_YES, TRUE, fld(list(pen("none", declined = TRUE), pen("between_downs", teamSide = "away")))) == "scrimmage")
+ok("offsetting penalties: with noPlay a penalty; offsetting without enforcement leaves the play to its players",
+   wpa_play_class("Pass Incompletion", SITE, TRUE,
+                  fld(list(pen("none", offsetting = TRUE), pen("none", offsetting = TRUE, teamSide = "away")), noPlay = TRUE)) == "penalty" &&
+     wpa_play_class("Pass Incompletion", OLD_YES, TRUE,
+                    fld(list(pen("none", offsetting = TRUE), pen("none", offsetting = TRUE, teamSide = "away")))) == "scrimmage" &&
+     wpa_play_class("Rush", SITE, TRUE, fld(list(pen("spot", offsetting = TRUE)))) == "penalty")
+ok("a penalty outside the roster table (no team side, no athlete) still decides by its ruling",
+   wpa_play_class("Rush", SITE, TRUE, fld(list(pen("spot", teamSide = NULL, athleteId = NULL)))) == "penalty" &&
+     wpa_play_class("Rush", OLD_YES, TRUE, fld(list(pen("none", declined = TRUE, teamSide = NULL, athleteId = NULL)))) == "scrimmage")
+ok("an unknown ruling (no enforcement stored) or a left-out penalty fact is a penalty, never silently clean",
+   wpa_play_class("Rush", SITE, TRUE, fld(list(pen(NULL, declined = NULL, offsetting = NULL)))) == "penalty" &&
+     wpa_play_class("Rush", SITE, TRUE, fld(penaltyOmitted = TRUE)) == "penalty")
+ok("an unflagged play is never a penalty play, fields or not; type Penalty always is",
+   wpa_play_class("Rush", OLD_YES, FALSE, fld(list(pen("spot")), noPlay = TRUE)) == "scrimmage" &&
+     wpa_play_class("Penalty", SITE, TRUE, fld(list(pen("none", declined = TRUE)))) == "penalty")
+ok("wpa_play_fields: NULL without any of the three fields, a list with any one of them",
+   is.null(wpa_play_fields(list(penalty = TRUE))) && is.null(wpa_play_fields(NULL)) &&
+     isTRUE(wpa_play_fields(list(penalty = TRUE, noPlay = TRUE))$noPlay) &&
+     length(wpa_play_fields(list(penalties = list(pen())))$penalties) == 1L &&
+     isTRUE(wpa_play_fields(list(penaltyOmitted = TRUE))$penaltyOmitted))
+local({
+  # Read path: an archive with the fields is credited from them (site-written text).
+  tmp <- tempfile(fileext = ".json")
+  on.exit(unlink(tmp))
+  mk <- function(order, type, nfl, wp) list(order = order, period = 1L, clockSec = 900 - order, side = "home", type = type,
+                                            text = SITE, homeWp = wp, nfl = nfl)
+  parts <- list(list(athleteId = "h1", role = "rusher", side = "home", name = "H One"))
+  fl <- list(status = "final", gameId = "g464", date = "2026-12-01", season = 2026L,
+             home = list(abbr = "KC", score = 21L), away = list(abbr = "BUF", score = 17L),
+             wpInputs = list(margin = 1, sigma = 13),
+             plays = list(mk(0L, "Rush", list(penalty = TRUE, participants = parts, noPlay = TRUE, penalties = list(pen("spot"))), 0.55),
+                          mk(1L, "Rush", list(penalty = TRUE, participants = parts, penalties = list(pen("none", declined = TRUE))), 0.60),
+                          mk(2L, "Rush", list(penalty = TRUE, participants = parts), 0.62)))
+  writeLines(jsonlite::toJSON(fl, auto_unbox = TRUE, null = "null"), tmp)
+  g <- wpa_read_game(tmp, list(KC = "KC", BUF = "BUF"))
+  cls <- vapply(g$plays, function(p) wpa_play_class(p$type, p$text, p$penalty, p$fields), character(1))
+  att <- wpa_attribute_game(g, rep(1, 3))
+  ok("read path: archived fields reach the rule (no-play wiped, declined credited, no fields falls back)",
+     identical(cls, c("penalty", "scrimmage", "scrimmage")) && identical(att$classes, cls) &&
+       !any(att$credits$play == 1L) && any(att$credits$play == 2L) && is.null(g$plays[[3]]$fields))
+  # The same file marked as site text: the play without fields is credited to no one, with a message.
+  fl$textVersion <- 1L
+  writeLines(jsonlite::toJSON(fl, auto_unbox = TRUE, null = "null"), tmp)
+  msg <- character(0)
+  g2 <- withCallingHandlers(wpa_read_game(tmp, list(KC = "KC", BUF = "BUF")),
+                            message = function(m) { msg <<- c(msg, conditionMessage(m)); invokeRestart("muffleMessage") })
+  att2 <- wpa_attribute_game(g2, rep(1, 3))
+  ok("read path, site-text archive: a flagged play without fields is credited to no one and counted",
+     isTRUE(g2$site_text) && identical(att2$classes, c("penalty", "scrimmage", "penalty")) &&
+       !any(att2$credits$play == 3L) && length(msg) == 1L && grepl("1 flagged play", msg))
+  # An explicit null textVersion is site text too (fail closed); a look-alike key is not.
+  read_raw <- function(json) { writeLines(json, tmp); suppressMessages(wpa_read_game(tmp, list(KC = "KC", BUF = "BUF"))) }
+  fl$textVersion <- NULL
+  base_json <- as.character(jsonlite::toJSON(fl, auto_unbox = TRUE, null = "null"))
+  with_key <- function(kv) sub("^\\{", paste0("{", kv, ","), base_json)
+  g_null <- read_raw(with_key('"textVersion":null'))
+  g_like <- read_raw(with_key('"textVersionX":1'))
+  ok("read path: textVersion null counts as site text (fail closed); a look-alike key textVersionX does not",
+     isTRUE(g_null$site_text) && identical(wpa_attribute_game(g_null, rep(1, 3))$classes[3], "penalty") &&
+       identical(g_like$site_text, FALSE) && identical(wpa_attribute_game(g_like, rep(1, 3))$classes[3], "scrimmage"))
+})
+
 # ---- Synthetic game ----------------------------------------------------------------
 # Home: QB h_qb, WR h_wr, RB h_rb, K h_k, returner h_kr, tacklers h_lb1, h_lb2.
 # Away: QB a_qb, WR a_wr, tacklers a_cb, a_s, kicker a_k, coverage a_gun.
@@ -82,7 +181,8 @@ plays <- list(
        text = "K punts 40 yards, fair catch by W."),
   play(10, "End of Game", "home", period = 4L, clock = 0)
 )
-wp <- c(0.62, 0.66, 0.67, 0.65, 0.63, 0.70, 0.74, 0.74, 0.85, 0.84, 1)
+# Synthetic curve (made up for this test) lives in a fixture, as the fabrication guard asks.
+wp <- as.numeric(unlist(jsonlite::fromJSON(file.path("tests", "fixtures", "wpa_synthetic_curve.json"))$home_wp))
 g <- list(game_id = "401000001", game_date = "2026-10-04", season = 2026L, home = "HOM", away = "AWY",
           start = 0.6, wp = wp, plays = plays, home_end = 1)
 g$player_side <- wpa_player_sides(g)

@@ -34,10 +34,12 @@
 #                ASSUMPTION 3); else unattributed. Kickers and punters get none.
 #   Field goals: kicker (wpa_offense); the other side's blocker or returner
 #     (wpa_defense_events), else unattributed.
-#   Penalties (ASSUMPTION 2): a Penalty play, a play wiped out ("No Play",
-#     "NULLIFIED") and a play with a penalty enforced during it go wholly to
-#     unattributed. Declined penalties and fouls enforced between downs leave
-#     the play to its players.
+#   Penalties (ASSUMPTION 2): a Penalty play, a play wiped out (noPlay) and a
+#     play with a penalty enforced during it (an entry enforced at a spot) go
+#     wholly to unattributed, read from the structured fields of
+#     NFL_analytics#463 (see wpa_play_class; the sentence only when an old
+#     archive has no fields). Declined penalties and fouls enforced between
+#     downs leave the play to its players.
 #   Timeouts, two-minute warnings and period ends: unattributed.
 #   No shared on-field part: the feed names only players involved in a play.
 #
@@ -68,22 +70,62 @@ WPA_RETURN_FALLBACK_ROLES <- c("blocker", "recoverer", "scorer")
 WPA_FG_DEFENCE_ROLES <- c("blocker", "returner", "tackler", "assistedBy", "recoverer", "scorer")
 
 #' "admin", "penalty", "field_goal", "kick" or "scrimmage".
-wpa_play_class <- function(type, text = "", penalty = FALSE) {
+#'
+#' Penalty credit (NFL_analytics#464, front-office#505) reads the structured
+#' play fields of NFL_analytics#463 when the archive carries them: a flagged play
+#' is a penalty play when it is a no-play, when an entry was enforced at a spot,
+#' when an entry's ruling is unknown (no enforcement stored), or when a penalty
+#' fact was left out (penaltyOmitted, NFL_analytics#470). Declined, offsetting
+#' without enforcement, superseded, placed and between-downs entries leave the
+#' play to its players. `fields` is NULL when the archive has none of penalties,
+#' noPlay and penaltyOmitted on this play (archives written before #463, or a
+#' flagged play whose sentence held no clause); only then is the old rule on the
+#' sentence used, as a fall-back (to be removed in NBA_analytics#593). The
+#' fall-back runs on the provider's own sentence only: when the archive holds
+#' site-written text (`site_text`, a top-level textVersion), a flagged play with
+#' no fields fails closed as a penalty play (credited to no one; counted by
+#' wpa_read_game), because site text carries no provider words to match.
+wpa_play_class <- function(type, text = "", penalty = FALSE, fields = NULL, site_text = FALSE) {
   t <- as.character(type %||% "")
-  x <- as.character(text %||% "")
   if (grepl(WPA_ADMIN_RE, t)) return("admin")
   if (t == "Penalty") return("penalty")
   if (isTRUE(penalty)) {
-    if (grepl(WPA_PENALTY_WIPED_RE, x)) return("penalty")
-    enforced <- gregexpr("enforced[^.]*", x)[[1]]
-    if (enforced[1] > 0L) {
-      parts <- regmatches(x, list(enforced))[[1]]
-      if (any(!grepl("between downs", parts))) return("penalty")
-    }
+    if (!is.null(fields)) {
+      if (wpa_penalty_from_fields(fields)) return("penalty")
+    } else if (isTRUE(site_text) || wpa_penalty_from_text(text)) return("penalty")
   }
   if (grepl("Field Goal", t)) return("field_goal")
   if (grepl("Kickoff|Punt", t)) return("kick")
   "scrimmage"
+}
+
+#' The structured rule: TRUE when the play's change goes to unattributed.
+wpa_penalty_from_fields <- function(fields) {
+  if (isTRUE(fields$noPlay) || isTRUE(fields$penaltyOmitted)) return(TRUE)
+  for (e in fields$penalties %||% list()) {
+    enf <- e$enforcement
+    if (is.null(enf) || identical(as.character(enf), "spot")) return(TRUE)
+  }
+  FALSE
+}
+
+#' The old rule on the sentence (fall-back only, when the play has no fields).
+wpa_penalty_from_text <- function(text) {
+  x <- as.character(text %||% "")
+  if (grepl(WPA_PENALTY_WIPED_RE, x)) return(TRUE)
+  enforced <- gregexpr("enforced[^.]*", x)[[1]]
+  if (enforced[1] > 0L) {
+    parts <- regmatches(x, list(enforced))[[1]]
+    if (any(!grepl("between downs", parts))) return(TRUE)
+  }
+  FALSE
+}
+
+#' The structured penalty fields of one archived play block (`p$nfl`), or NULL
+#' when it carries none of them.
+wpa_play_fields <- function(nfl) {
+  if (is.null(nfl) || !any(c("penalties", "noPlay", "penaltyOmitted") %in% names(nfl))) return(NULL)
+  list(penalties = nfl$penalties %||% list(), noPlay = isTRUE(nfl$noPlay), penaltyOmitted = isTRUE(nfl$penaltyOmitted))
 }
 
 wpa_other <- function(side) if (is.na(side)) NA_character_ else if (side == "home") "away" else "home"
@@ -147,16 +189,26 @@ wpa_read_game <- function(flow_path, team_map) {
     parts <- p$nfl$participants %||% list()
     list(order = as.integer(p$order), period = as.integer(p$period), clock = as.numeric(p$clockSec),
          side = .chr(p$side), type = as.character(p$type %||% ""), text = as.character(p$text %||% ""),
-         penalty = isTRUE(p$nfl$penalty),
+         penalty = isTRUE(p$nfl$penalty), fields = wpa_play_fields(p$nfl),
          ids = vapply(parts, function(r) .chr(r$athleteId), character(1)),
          roles = vapply(parts, function(r) .chr(r$role), character(1)),
          sides = vapply(parts, function(r) .chr(r$side), character(1)),
          names = vapply(parts, function(r) as.character(r$name %||% ""), character(1)),
          athlete_ids = vapply(p$athleteIds %||% list(), as.character, character(1)))
   })
+  # Site-written text (NBA_analytics#590 producer) is marked by a top-level textVersion. Any
+  # textVersion key counts, null included (fail closed, as web/lib/flow/gate.ts refuses it);
+  # the name is matched exactly, so a look-alike key such as textVersionX does not.
+  site_text <- "textVersion" %in% names(fl)
+  for (i in seq_along(pl)) pl[[i]]$site_text <- site_text
+  if (site_text) {
+    blind <- sum(vapply(pl, function(p) isTRUE(p$penalty) && is.null(p$fields) && p$type != "Penalty", logical(1)))
+    if (blind > 0L) message(sprintf("wpa_read_game: %s: %d flagged play(s) without penalty fields in a site-text archive credited to no one",
+                                    basename(flow_path), blind))
+  }
   hs <- as.numeric(fl$home$score); as_ <- as.numeric(fl$away$score)
   g <- list(
-    game_id = as.character(fl$gameId), game_date = as.character(fl$date), season = as.integer(fl$season),
+    site_text = site_text, game_id = as.character(fl$gameId), game_date = as.character(fl$date), season = as.integer(fl$season),
     home = code(fl$home$abbr), away = code(fl$away$abbr),
     start = stats::pnorm(as.numeric(m) / as.numeric(s)), wp = wp, plays = pl,
     home_end = if (hs > as_) 1 else if (hs < as_) 0 else 0.5
@@ -243,7 +295,7 @@ wpa_attribute_game <- function(g, importance, floor = WPA_NEUTRAL_FLOOR) {
     d <- g$wp[i] - prev
     prev <- g$wp[i]
     nd <- d / max(importance[i], floor)
-    cls <- wpa_play_class(p$type, p$text, p$penalty)
+    cls <- wpa_play_class(p$type, p$text, p$penalty, p$fields, isTRUE(p$site_text))
     classes[i] <- cls
     for (team in c("home", "away")) {
       sgn <- if (team == "home") 1 else -1
